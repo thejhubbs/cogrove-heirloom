@@ -4,26 +4,26 @@
 
 ## On the Word of `@The User`
 
-`@Accept a Landing` looks for an offer only when `@The User` asks. `@The User` agrees twice: once before an offer is read, and again before any work from the offer is brought onto this `@Machine`.
+`@Accept a Landing` looks for a contribution only when `@The User` asks. `@The User` agrees twice: once before a contribution is read, and again before any work from the contribution is brought onto this `@Machine`.
 
 ---
 
 ## Read Without Running
 
-An offer is read through GitHub, which returns the title, the summary and the difference and runs nothing. The report to `@The User` says what the offer installs, what it runs, which rules of `@The System` it changes and whether it helps this `@Grove`. The report names the commit that was read, and only that commit is brought in.
+A contribution is read through GitHub, which returns the title, the summary and the difference and runs nothing. The report to `@The User` says what the contribution installs, what it runs, which rules of `@The System` it changes and whether it helps this `@Grove`. The report names the commit that was read, and only that commit is brought in.
 
-Under `@Remote Quality Gate - When It Runs`, the `@Remote Quality Gate` of an offer runs from the check file the offer itself holds, so a passing run proves little until the offer has been read.
+Under `@Remote Quality Gate - When It Runs`, the `@Remote Quality Gate` of a contribution runs from the check file the contribution itself holds, so a passing run proves little until the contribution has been read.
 
 ---
 
 ## Tried Apart
 
-Work from an offer first reaches this `@Machine` in a `@Work Grove` or a `@Trial Work Grove`, apart from the `@Grove - Primary`, and passes the `@Quality Gate` there.
+Work from a contribution first reaches this `@Machine` in a `@Work Grove` or a `@Trial Work Grove`, apart from the `@Grove - Primary`, and passes the `@Quality Gate` there.
 
 ---
 
 ## Landed Through `@Make a Landing`
 
-Work from an offer lands as every other `@Staging Changeset` does. `@Sync a Grove` brings the commit that was read into a `@Work Grove`, this `@Grove` reworks whatever needs it, and `@Make a Landing` lands the result under a title and summary that this `@Grove` writes.
+Work from a contribution lands as every other `@Staging Changeset` does. `@Sync a Grove` brings the commit that was read into a `@Work Grove`, this `@Grove` reworks whatever needs it, and `@Make a Landing` lands the result under a title and summary that this `@Grove` writes.
 
-The `@Version Control Forge - Pull Request` of an offer is never merged directly, on GitHub or through a `@Command - Line`.
+The `@Version Control Forge - Pull Request` of a contribution is never merged directly, on GitHub or through a `@Command - Line`.

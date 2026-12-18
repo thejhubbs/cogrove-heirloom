@@ -4,19 +4,19 @@
 
 ## Built on the Other `@Staging Branch`
 
-The offer starts from the commit that the `@Staging Branch` of the other `@Grove` holds when the offer is made, and the offer asks to land on that `@Staging Branch`. The `@Grove` that contributes settles each conflict between its work and the work of the other `@Grove` before the offer is made.
+The contribution starts from the commit that the `@Staging Branch` of the other `@Grove` holds when the contribution is made, and the contribution asks to land on that `@Staging Branch`. The `@Grove` that contributes settles each conflict between its work and the work of the other `@Grove` before the contribution is made.
 
 ---
 
 ## By the Rules of the Other `@Grove`
 
-The offered work follows each `@Standard` of the other `@Grove` and passes the `@Quality Gate` of the other `@Grove` before the offer is made.
+The contributed work follows each `@Standard` of the other `@Grove` and passes the `@Quality Gate` of the other `@Grove` before the contribution is made.
 
 ---
 
 ## Its Title and Summary
 
-The offer carries a title and summary written as `@Staging Changeset - Its Title and Summary` describes. The summary says how the work helps the other `@Grove`. The summary also repeats each paragraph that begins with "Action needed:" in the summary of each `@Landing` the offer draws on.
+The contribution carries a title and summary written as `@Staging Changeset - Its Title and Summary` describes. The summary says how the work helps the other `@Grove`. The summary also repeats each paragraph that begins with "Action needed:" in the summary of each `@Landing` the contribution draws on.
 
 ---
 
