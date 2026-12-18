@@ -80,7 +80,12 @@ def orchard_groves(orchard: Path) -> list[Path]:
 
 def grove_named(orchard: Path, *, name: str) -> Path:
 	groves = orchard_groves(orchard)
-	for folder in groves:
-		if folder.name == name:
-			return folder
+	# A name can identify both the serving and working copies. Only accept
+	# a path when it exactly names one of the folders we found.
+	matches = [folder for folder in groves if folder.name == name or folder.relative_to(orchard).as_posix() == name]
+	if len(matches) == 1:
+		return matches[0]
+	if matches:
+		choices = " or ".join(folder.relative_to(orchard).as_posix() for folder in matches)
+		raise ValueError(f"More than one `@Grove` is named `{name}`. Give the path from the `@Orchard`: {choices}.")
 	raise ValueError(f"{orchard} holds no `@Grove` named `{name}`: {', '.join(folder.name for folder in groves)}")

@@ -184,6 +184,19 @@ def test_grove_named_finds_only_listed_groves_by_their_exact_name(tmp_path: Path
 			orchard_py_module.grove_named(orchard, name=name)
 
 
+def test_same_name_requires_the_exact_orchard_path(tmp_path: Path) -> None:
+	orchard = _orchard(tmp_path / "Orchard")
+	serving = _marked(orchard / "Attributes/Heirloom Grove")
+	working = _marked(orchard / "Subconcepts/Grove/Instances/Heirloom Grove")
+	with pytest.raises(ValueError, match="Attributes/Heirloom Grove or Subconcepts/Grove/Instances/Heirloom Grove"):
+		orchard_py_module.grove_named(orchard, name="Heirloom Grove")
+	for grove in (serving, working):
+		assert orchard_py_module.grove_named(orchard, name=grove.relative_to(orchard).as_posix()) == grove
+	for name in ("Attributes/../Attributes/Heirloom Grove", str(working), "Subconcepts/Grove/Instances/Missing"):
+		with pytest.raises(ValueError, match="holds no"):
+			orchard_py_module.grove_named(orchard, name=name)
+
+
 def test_only_the_reserved_path_makes_a_grove_the_heirloom(tmp_path: Path) -> None:
 	orchard = _orchard(tmp_path / "Orchard")
 	heirloom = _marked(orchard / "Attributes/Heirloom Grove")

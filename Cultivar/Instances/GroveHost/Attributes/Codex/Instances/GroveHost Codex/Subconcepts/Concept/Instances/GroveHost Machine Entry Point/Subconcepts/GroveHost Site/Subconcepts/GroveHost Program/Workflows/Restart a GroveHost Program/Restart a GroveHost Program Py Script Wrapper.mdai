@@ -19,7 +19,7 @@ pycli restart_a_grovehost_program_py_script
 
 #### Description
 
-The `@Grove - Name` of any application in the `@Orchard`, including the `@Heirloom`.
+The `@Grove - Name` if it identifies one copy, or the exact path from the `@Orchard` root. Where two copies share a name, use `Attributes/Heirloom Grove` for the serving copy or `Subconcepts/Grove/Instances/Heirloom Grove` for the working copy.
 
 #### Required
 
@@ -37,4 +37,4 @@ On exit 1, the JSON object is `{ "error": "<message>" }`.
 
 `@Restart a GroveHost Program Py Script` runs only in the `@Heirloom` of an `@Orchard` and fails outside an `@Orchard`. In another `@Grove` of the `@Orchard` or a `@Work Grove`, the error includes the `@Py CLI - Command - Line` to run in the `@Heirloom`.
 
-A restart fails if the `@Orchard` has no `@Grove` by that name or the last sync did not run a `@GroveHost Program` for that `@Grove`. If the `@Operating System` fails to restart the unit, the error includes the message from systemd.
+A restart fails if the argument does not identify exactly one `@Grove` or the last sync did not run a `@GroveHost Program` for that `@Grove`. If the `@Operating System` fails to restart the unit, the error includes the message from systemd.

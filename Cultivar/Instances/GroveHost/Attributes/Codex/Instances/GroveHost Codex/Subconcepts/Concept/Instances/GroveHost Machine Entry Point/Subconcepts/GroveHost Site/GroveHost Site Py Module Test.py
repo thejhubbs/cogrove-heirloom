@@ -58,7 +58,7 @@ def test_each_grove_is_listed_at_its_name_under_localhost(machine: _Machine) -> 
 		{
 			"grove": "Heirloom Grove",
 			"root": str(machine.heirloom),
-			"address": "http://heirloom-grove.localhost",
+			"address": "http://localhost",
 			"served": True,
 			"reason": None,
 			"folder": str(machine.page),
@@ -111,7 +111,7 @@ def test_the_list_never_holds_the_password(machine: _Machine) -> None:
 def test_under_a_domain_each_grove_is_listed_under_it(machine: _Machine) -> None:
 	_rent(machine)
 	assert [grove["address"] for grove in machine.listed()] == [
-		"https://heirloom-grove.robins-orchard.example",
+		"https://robins-orchard.example",
 		"https://guest-book.robins-orchard.example",
 		"https://sandbox.robins-orchard.example",
 	]
@@ -225,7 +225,7 @@ def test_an_orchard_under_a_dot_folder_serves_no_grove(machine: _Machine) -> Non
 	_hide(machine)
 	listed = machine.listed()
 	assert [(grove["address"], grove["served"]) for grove in listed] == [
-		("http://heirloom-grove.localhost", False),
+		("http://localhost", False),
 		("http://guest-book.localhost", False),
 		("http://sandbox.localhost", False),
 	]
@@ -314,7 +314,7 @@ def test_the_heirloom_reads_back_each_grove_and_its_address(machine: _Machine) -
 	path = grovehost_site_py_module.write_grovehost_site_list(orchard=machine.orchard, groves=machine.listed())
 	assert path == machine.heirloom / ".cache/grovehost-sites.json"
 	assert grovehost_site_py_module.listed_grovehost_sites(root=machine.heirloom) == [
-		{"grove": "Heirloom Grove", "address": "http://heirloom-grove.localhost"},
+		{"grove": "Heirloom Grove", "address": "http://localhost"},
 		{"grove": "Guest Book", "address": "http://guest-book.localhost"},
 		{"grove": "Sandbox", "address": "http://sandbox.localhost"},
 	]

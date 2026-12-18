@@ -409,11 +409,20 @@ def test_plant_refuses_a_name_that_makes_no_hostname(tmp_path: Path) -> None:
 	assert not (tmp_path / "Sand!box").exists()
 
 
+def test_a_working_copy_can_have_the_serving_groves_name(tmp_path: Path, monkeypatch) -> None:
+	orchard = tmp_path / "Orchard"
+	heirloom = _make_committed_grove(orchard_py_module.heirloom_folder(orchard))
+	destination = orchard_py_module.groves_folder(orchard) / heirloom.name
+	destination.parent.mkdir(parents=True)
+	planted = _plant(heirloom, sandbox=destination, monkeypatch=monkeypatch)
+	assert planted["name"] == heirloom.name
+
+
 def test_plant_refuses_a_hostname_another_grove_of_the_orchard_holds(tmp_path: Path) -> None:
 	heirloom = _make_committed_grove(orchard_py_module.heirloom_folder(tmp_path / "Orchard")).resolve()
 	groves = orchard_py_module.groves_folder(tmp_path / "Orchard")
 	planted = _make_grove(groves / "Tea Shop")
-	for name, holder in (("heirloom_grove", heirloom), ("tea_shop", planted), ("TEA-SHOP", planted)):
+	for name, holder in (("tea_shop", planted), ("TEA-SHOP", planted)):
 		with pytest.raises(
 			create_a_grove_py_module.CreateAGroveError,
 			match=re.escape(f"which the `@Grove` at {holder} holds"),

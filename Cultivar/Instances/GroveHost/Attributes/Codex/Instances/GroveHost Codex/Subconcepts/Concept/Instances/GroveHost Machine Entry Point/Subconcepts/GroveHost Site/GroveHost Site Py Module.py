@@ -126,11 +126,11 @@ def _password(grove: Path) -> str:
 # `@GroveHost Site`
 # ---------------------------------------------------------------------------
 
-def _grovehost_site(grove: Path, *, address: str, page: Path) -> GroveHostSiteRecord:
+def _grovehost_site(grove: Path, *, address: str, page: Path, heirloom: Path) -> GroveHostSiteRecord:
 	name = py_lib_py_module.url_name_from_concept(grove.name)
 	if not py_lib_py_module.is_hostname_label(name):
 		return GroveHostSiteRecord(grove=grove, name=name, reason=f"its name makes no hostname: `{name}`")
-	hostname = f"{name}.{address}"
+	hostname = address if grove == heirloom else f"{name}.{address}"
 	grovehost_site = GroveHostSiteRecord(
 		grove=grove,
 		name=name,
@@ -161,10 +161,9 @@ def _grovehost_site(grove: Path, *, address: str, page: Path) -> GroveHostSiteRe
 
 def grovehost_site_records(*, orchard: Path, address: str) -> list[GroveHostSiteRecord]:
 	groves = orchard_py_module.orchard_groves(orchard)
-	# The `@Heirloom` is listed first, and a `@Grove` that declares no folder shows
-	# its copy of the page.
-	page = groves[0] / _concept_path() / _PAGE_FOLDER
-	grovehost_sites = [_grovehost_site(grove, address=address, page=page) for grove in groves]
+	heirloom = orchard_py_module.heirloom_folder(orchard)
+	page = heirloom / _concept_path() / _PAGE_FOLDER
+	grovehost_sites = [_grovehost_site(grove, address=address, page=page, heirloom=heirloom) for grove in groves]
 	# A hostname belongs to one `@Grove`, so one that two `@Grove`s make
 	# serves neither.
 	listed: list[GroveHostSiteRecord] = []

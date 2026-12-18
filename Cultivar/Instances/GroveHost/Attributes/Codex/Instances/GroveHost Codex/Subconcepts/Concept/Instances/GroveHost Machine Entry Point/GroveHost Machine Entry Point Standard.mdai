@@ -40,7 +40,7 @@ The original configuration from the package stays alongside the `@GroveHost Mach
 
 ## Site Config
 
-Each `@GroveHost Machine Entry Point - Site Config` is a file in the `@GroveHost Machine Entry Point - Site Config - Folder` named `<Url Name>.caddy` after the `@Concept - Url Name` of its `@Grove`. `@The User` owns the file and every account can read it, including the `@GroveHost Machine Entry Point - Account`. Only `@Sync a GroveHost Machine Entry Point` writes the file, using what the `@Grove` declares.
+Each `@GroveHost Machine Entry Point - Site Config` is a file in the `@GroveHost Machine Entry Point - Site Config - Folder` named `heirloom.root.caddy` for the serving `@Heirloom` and `<Url Name>.caddy` after the `@Concept - Url Name` of each other `@Grove`. The dot in `heirloom.root` keeps the two files distinct even when the applications have the same name. `@The User` owns the file and every account can read it, including the `@GroveHost Machine Entry Point - Account`. Only `@Sync a GroveHost Machine Entry Point` writes the file, using what the `@Grove` declares.
 
 ### Folder
 
@@ -78,7 +78,7 @@ The `@GroveHost Machine Entry Point` includes everything the `@Operating System 
 
 ## At `localhost`
 
-When the `@GroveHost Machine Entry Point - Address` is `localhost`, Caddy listens on port 80, so a `@Grove` opens at `<grove>.localhost` without a port number.
+When the `@GroveHost Machine Entry Point - Address` is `localhost`, Caddy listens on port 80. The `@Heirloom` opens at `http://localhost` and each other `@Grove` at `http://<grove>.localhost`.
 
 ---
 
@@ -86,7 +86,7 @@ When the `@GroveHost Machine Entry Point - Address` is `localhost`, Caddy listen
 
 ### Domain
 
-`@The User` makes sure each name under the domain points to the `@Machine`.
+`@The User` makes sure both the domain itself and each name used under it point to the `@Machine`.
 
 ### Ports
 

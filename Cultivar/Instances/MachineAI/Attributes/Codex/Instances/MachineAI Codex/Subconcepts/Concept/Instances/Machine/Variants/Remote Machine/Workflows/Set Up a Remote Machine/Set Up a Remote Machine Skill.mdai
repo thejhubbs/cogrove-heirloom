@@ -88,7 +88,7 @@ Create a key on the `@Remote Machine` for this `@Grove` alone and add the public
 
 #### Clone the `@Grove`
 
-Ask `@The User` which web address they want before you clone the `@Grove`. Under `@Grove - Name`, the name of the `@Folder` on the server determines the hostname. The `@Folder` can have a different name on the `@Machine - Local`.
+Keep the same `@Grove - Name` on the `@Machine - Local` and the `@Remote Machine`. Check that the destination folder is available. If the application will be published, confirm its address with `@The User` before cloning.
 
 Clone the `@Main Branch` into the folder given by `@Orchard Py Module Wrapper - groves_folder` on the `@Remote Machine` and configure the deploy key in the clone so that only this `@Grove` uses it.
 

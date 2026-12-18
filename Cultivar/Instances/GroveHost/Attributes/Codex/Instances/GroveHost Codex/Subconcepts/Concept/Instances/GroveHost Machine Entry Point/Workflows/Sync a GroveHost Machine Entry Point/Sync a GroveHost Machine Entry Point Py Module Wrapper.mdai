@@ -155,7 +155,7 @@ If `entry_point_report` finds any part of the `@GroveHost Machine Entry Point` m
 
 ### Site Config
 
-Each served `@Grove` has one `@GroveHost Machine Entry Point - Site Config`, named and stored as `@GroveHost Machine Entry Point Standard - Site Config` specifies. Caddy serves the folder with dotfiles hidden. The configured address is `http://<name>.localhost` for `localhost` and `<name>.<domain>` for a domain.
+Each served `@Grove` has one `@GroveHost Machine Entry Point - Site Config`, named and stored as `@GroveHost Machine Entry Point Standard - Site Config` specifies. Caddy serves the folder with dotfiles hidden. The configured hostname follows `@GroveHost Site Standard - Hostname`. Only local addresses carry the `http://` prefix in the configuration.
 
 If the `@Grove` runs a `@GroveHost Program`, Caddy forwards requests under `/api/` to `127.0.0.1` on the declared port and serves the folder for all other requests.
 
@@ -175,7 +175,7 @@ After applying the configuration changes, the sync passes `groves` to `@GroveHos
 
 ### Answered
 
-After Caddy accepts or rejects the proposed configuration, the sync sends one request to each served `@Grove`. For `localhost`, the sync requests `http://127.0.0.1/` with the hostname of the `@Grove` as `host`. For a domain, the sync requests `https://<name>.<domain>/`.
+After Caddy accepts or rejects the proposed configuration, the sync sends one request to each served `@Grove`. For `localhost`, the sync requests `http://127.0.0.1/` with the hostname of the `@Grove` as `host`. For a domain, the sync requests `https://<domain>/` for the serving `@Heirloom` and `https://<name>.<domain>/` for each other `@Grove`.
 
 `status` is the result of `ask`. The sync sets `answered` to true for status 401 when the `@Grove` requires a password and for status 200 when it does not. The sync skips requests to any `@Grove` that is not served.
 

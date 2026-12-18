@@ -44,7 +44,7 @@ Path
 
 ##### Description
 
-The folder name of the `@Grove`.
+A unique folder name or the path from the `@Orchard` root, as accepted by `@Orchard Py Module Wrapper - grove_named`.
 
 ##### Required
 
@@ -100,4 +100,4 @@ dict
 
 ### Raises
 
-Raises `ValueError` before writing anything if `orchard` has no `@Grove` of that name, `@GroveHost Program Py Module Wrapper - write_declaration` rejects the service or an argument, or no port is free.
+Raises `ValueError` before writing anything if `primary_grove` does not identify exactly one `@Grove`, `@GroveHost Program Py Module Wrapper - write_declaration` rejects the service or an argument, or no port is free.

@@ -22,7 +22,7 @@ A working name. It becomes the name of the new `@Grove` `@Folder` once you have 
 
 #### Values
 
-A folder name unique on the `@Machine` (`@Grove - Name`).
+A `@Grove - Name` available in the destination folder.
 
 ### Notes
 
@@ -54,7 +54,7 @@ Read `@Grove`, `@Grove Narrative`, `@Orchard` and `@Readme`. Go on when you coul
 
 ### Settle It With `@The User`
 
-Ask `@The User` which `@Grove` to plant from, unless they have said. Name each `@Grove` of the `@Orchard`, with the `@Heirloom` as the default, and say that a link to one on GitHub works as well.
+Ask `@The User` which `@Grove` to plant from, unless they have said. Name each `@Grove` of the `@Orchard`, giving its path where two copies share a name. Offer the serving `@Heirloom` as the default. A link to a `@Grove` on GitHub works as well.
 
 In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, ask `@The User` where it goes.
 
@@ -62,7 +62,7 @@ Where they give a link, ask whether they want a new `@Grove` of their own, or th
 
 For a new `@Grove`, start with what `@The User` has told you the application is for. Draft the `README.md` with them from `@Readme File Template`. While the purpose is fresh, offer to capture where they want to take the application in a `@Grove Charter`. If they want one, draft it together before planting.
 
-Settle its name with them as well. It is the name of its `@Folder`. Hold it to `@Grove - Name`, beside the name of each `@Grove` of the `@Orchard`, that of the `@Heirloom` among them, and where it breaks a rule there, say which.
+Settle the new `@Grove - Name` with them. Check the folder and hostname under `@Create a Grove - Destination`. The serving `@Heirloom` leaves its name available under `Subconcepts/Grove/Instances/`.
 
 ### Plant It
 

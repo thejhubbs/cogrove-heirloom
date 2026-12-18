@@ -295,7 +295,7 @@ Path
 
 ##### Description
 
-The exact `@Folder` name of the `@Grove`.
+The exact `@Folder` name when it identifies one `@Grove`, or the exact path from the `@Orchard` root, such as `Attributes/Heirloom Grove` or `Subconcepts/Grove/Instances/Heirloom Grove`.
 
 ##### Required
 
@@ -311,7 +311,7 @@ Path
 
 ### Raises
 
-`ValueError` when no listed `@Grove` has that name. The message names the ones present.
+`ValueError` when no listed `@Grove` matches or more than one has that name. When two copies share a name, the message gives the paths to choose from.
 
 ---
 

@@ -72,7 +72,7 @@ dict
 
 ### Raises
 
-`CreateAGroveError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or has any `git status --porcelain` entry, untracked files included and gitignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when its name breaks `@Grove - Name`: it makes no hostname, or another `@Grove` of the destination's `@Orchard` holds its hostname, that of the `@Heirloom` among them. Also when git refuses a step of the start, or when a step in the new `@Grove` exits 1, carrying that step's `error`, or when `<name>~moved` is in the way of the move test. Progress and the children's stderr go to stderr.
+`CreateAGroveError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or has any `git status --porcelain` entry, untracked files included and gitignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when the name fails the hostname check in `@Create a Grove - Destination`. Also when git refuses a step of the start, or when a step in the new `@Grove` exits 1, carrying that step's `error`, or when `<name>~moved` is in the way of the move test. Progress and the children's stderr go to stderr.
 
 ### Move Test
 

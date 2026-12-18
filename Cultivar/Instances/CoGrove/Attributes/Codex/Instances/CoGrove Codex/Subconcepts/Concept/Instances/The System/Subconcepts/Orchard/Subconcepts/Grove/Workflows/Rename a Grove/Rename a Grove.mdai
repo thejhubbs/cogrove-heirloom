@@ -28,4 +28,4 @@ The `@Agent` works from another `@Folder` of the `@Orchard`, since one at work i
 
 ## The `@Heirloom` Keeps Its Name
 
-An `@Orchard` finds its `@Heirloom` by the name of its `@Folder` (`@Orchard - Place`), so that one is never renamed.
+An `@Orchard` finds its `@Heirloom` by the full path from the root (`@Orchard - Place`), so that one is never renamed.

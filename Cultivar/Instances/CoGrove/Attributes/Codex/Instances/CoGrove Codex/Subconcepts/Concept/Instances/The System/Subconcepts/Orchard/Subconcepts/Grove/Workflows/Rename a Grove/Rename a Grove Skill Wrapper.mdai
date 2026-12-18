@@ -32,7 +32,7 @@ The name it will carry.
 
 #### Values
 
-A folder name unique on the `@Machine` (`@Grove - Name`).
+A `@Grove - Name` available in the destination folder.
 
 ---
 

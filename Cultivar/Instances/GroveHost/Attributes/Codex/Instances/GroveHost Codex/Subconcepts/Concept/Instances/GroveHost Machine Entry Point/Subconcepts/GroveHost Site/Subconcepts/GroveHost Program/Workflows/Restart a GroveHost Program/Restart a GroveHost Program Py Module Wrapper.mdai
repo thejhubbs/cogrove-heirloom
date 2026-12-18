@@ -44,7 +44,7 @@ Path
 
 ##### Description
 
-The folder name of the `@Grove`.
+A unique folder name or the path from the `@Orchard` root, as accepted by `@Orchard Py Module Wrapper - grove_named`.
 
 ##### Required
 
@@ -74,6 +74,6 @@ dict
 
 ### Raises
 
-`ValueError` if `orchard` contains no `@Grove` named `primary_grove` or the last sync left that `@Grove` without a `@GroveHost Program` to restart.
+`ValueError` if `primary_grove` does not identify exactly one `@Grove` or the last sync left that `@Grove` without a `@GroveHost Program` to restart.
 
 `@Operating System Py Module Wrapper - OperatingSystemError` if `@Operating System Service Py Module Wrapper - restart_service` raises it.

@@ -22,11 +22,13 @@ _step = install_what_arrived_py_module.step
 def install(*, run_in_grove: Callable[..., dict] | None = None) -> list[dict]:
 	run = run_in_grove or create_a_grove_py_module.run_py_script
 	grove = py_bootstrap.GROVE_FOLDER_ROOT
-	heirloom = _serving_heirloom()
+	orchard = _serving_orchard()
+	heirloom = orchard_py_module.heirloom_folder(orchard) if orchard is not None else None
+	target = grove.relative_to(orchard).as_posix() if orchard is not None else grove.name
 	# `@GroveHost Machine Entry Point Standard - Operates from Heirloom`
 	where = f' -C "{heirloom}"' if heirloom is not None and heirloom != grove else ""
 	sites_line = f"pycli{where} {_SYNC}"
-	program_line = f'pycli{where} {_RESTART} --primary-grove "{grove.name}"'
+	program_line = f'pycli{where} {_RESTART} --primary-grove "{target}"'
 	if heirloom is None:
 		return [_step("grovehost_sites", command_line=sites_line, state=_NOT_NEEDED), _step("grovehost_program", command_line=program_line, state=_NOT_NEEDED)]
 	try:
@@ -43,11 +45,11 @@ def install(*, run_in_grove: Callable[..., dict] | None = None) -> list[dict]:
 				reason="the sync before it did not finish, so whether the `@Grove` runs a `@GroveHost Program` was not read",
 			),
 		]
-	return [_step("grovehost_sites", command_line=sites_line, state=_DONE), _program(synced, grove=grove, heirloom=heirloom, command_line=program_line, run=run)]
+	return [_step("grovehost_sites", command_line=sites_line, state=_DONE), _program(synced, grove=grove, target=target, heirloom=heirloom, command_line=program_line, run=run)]
 
 
-def _serving_heirloom() -> Path | None:
-	# The `@Heirloom` of an `@Orchard` that has an entry point. A `@Work Grove` is not
+def _serving_orchard() -> Path | None:
+	# The `@Orchard` whose `@Heirloom` has an entry point. A `@Work Grove` is not
 	# served, and an `@Artifact` that cannot be read is the entry point's own trouble.
 	_, orchard = orchard_py_module.orchard_place()
 	if orchard is None or py_lib_py_module.is_work_grove():
@@ -57,12 +59,12 @@ def _serving_heirloom() -> Path | None:
 		grovehost_machine_entry_point_py_module.orchard_address(root=heirloom)
 	except Exception:  # noqa: BLE001 - whatever the `@Artifact` says, what arrived still stands
 		return None
-	return heirloom
+	return orchard
 
 
-def _program(synced: dict, *, grove: Path, heirloom: Path, command_line: str, run: Callable[..., dict]) -> dict:
+def _program(synced: dict, *, grove: Path, target: str, heirloom: Path, command_line: str, run: Callable[..., dict]) -> dict:
 	name = "grovehost_program"
-	unit = next((served for served in synced.get("groves", []) if served.get("grove") == grove.name), {}).get("unit")
+	unit = next((served for served in synced.get("groves", []) if served.get("root") == str(grove)), {}).get("unit")
 	if not unit:
 		return _step(name, command_line=command_line, state=_NOT_NEEDED)
 	units = synced.get("units") or {}
@@ -70,7 +72,7 @@ def _program(synced: dict, *, grove: Path, heirloom: Path, command_line: str, ru
 		# The sync started it on the newer code a moment ago.
 		return _step(name, command_line=command_line, state=_DONE, unit=unit)
 	try:
-		restarted = run(_RESTART, root=heirloom, args=["--primary-grove", grove.name])
+		restarted = run(_RESTART, root=heirloom, args=["--primary-grove", target])
 	except RuntimeError as exc:
 		return _step(name, command_line=command_line, state=_FAILED, reason=install_what_arrived_py_module.said(exc), unit=unit)
 	if not restarted.get("running"):

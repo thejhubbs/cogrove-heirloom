@@ -72,7 +72,7 @@ The `@AI Chat - Hand Off` ends by naming `@Install a Grove`, then `@Set Up a Gro
 
 Required; its folder name is the name of the `@Grove`. The plant refuses a destination that exists and is not empty, one inside the source `@Grove`, and one inside any other `@Grove`.
 
-It refuses a name that makes no hostname, and, in an `@Orchard`, a name whose hostname another `@Grove` there holds, that of the `@Heirloom` among them (`@Grove - Name`). Each refusal says why.
+It checks that the `@Concept - Url Name` makes a valid hostname label and that no sibling `@Grove` already uses that label. The serving `@Heirloom` sits outside the folder of applications, so its name remains available there. Each refusal says why.
 
 ---
 

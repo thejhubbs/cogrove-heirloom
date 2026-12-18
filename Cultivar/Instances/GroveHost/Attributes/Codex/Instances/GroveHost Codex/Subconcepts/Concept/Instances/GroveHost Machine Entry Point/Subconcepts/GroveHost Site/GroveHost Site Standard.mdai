@@ -50,9 +50,11 @@ When a `@Grove` runs a `@GroveHost Program`, the `@GroveHost Program` handles re
 
 ## Hostname
 
-The `@GroveHost Site - Hostname` combines the `@Concept - Url Name` of the `@Grove` with the `@GroveHost Machine Entry Point - Address` of the `@Orchard`. For `My Grove`, the `@Concept - Url Name` is `my-grove`, so `My Grove` opens at `my-grove.localhost` on `localhost` or at `my-grove.<domain>` on a domain. No `@Grove` uses the bare domain.
+The `@Heirloom` at `Attributes/Heirloom Grove/` takes the `@GroveHost Machine Entry Point - Address` itself. It opens at `http://localhost` or `https://<domain>`.
 
-A cloned or renamed `@Grove` may have a name that breaks `@Grove - Name`. Any such name yields no hostname, so `@GroveHost` does not serve the `@Grove`.
+Each other `@GroveHost Site - Hostname` puts the `@Concept - Url Name` of the `@Grove` before that address. A working copy named `Heirloom Grove` opens at `http://heirloom-grove.localhost` or `https://heirloom-grove.<domain>`.
+
+The label must have 1 to 63 characters, each a letter from a to z, a digit or a hyphen, with a hyphen at neither end. If a name makes no such label, `@GroveHost` cannot serve that `@Grove`.
 
 If two `@Grove`s share a hostname, `@GroveHost` serves neither and `@Sync a GroveHost Machine Entry Point` names both in its report.
 

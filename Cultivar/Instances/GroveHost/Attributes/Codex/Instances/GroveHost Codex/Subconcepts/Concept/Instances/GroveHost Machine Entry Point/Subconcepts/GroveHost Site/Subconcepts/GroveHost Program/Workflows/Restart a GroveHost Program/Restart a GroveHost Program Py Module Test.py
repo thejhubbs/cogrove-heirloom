@@ -58,6 +58,14 @@ def test_a_grovehost_program_is_restarted_on_request(machine: _Machine) -> None:
 # Robin's `@Agent` restarts the `@GroveHost Program` of a `@Grove`...
 
 
+def test_a_shared_name_never_restarts_the_first_copy(machine: _Machine) -> None:
+	machine.sandbox.rename(machine.sandbox.with_name(machine.heirloom.name))
+	with pytest.raises(ValueError, match="More than one"):
+		machine.restart(machine.heirloom.name)
+	assert machine.ran == []
+	assert machine.restart("Subconcepts/Grove/Instances/Guest Book")["unit"] == _GUEST_BOOK
+
+
 # ...But it names a `@Grove` the `@Orchard` does not hold.
 def test_a_grove_the_orchard_does_not_hold_is_refused(machine: _Machine) -> None:
 	with pytest.raises(ValueError, match="holds no `@Grove` named `Guestbook`: Heirloom Grove, Guest Book, Sandbox"):

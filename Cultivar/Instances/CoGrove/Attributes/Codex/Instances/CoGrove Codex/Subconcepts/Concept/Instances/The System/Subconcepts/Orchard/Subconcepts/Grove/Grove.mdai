@@ -12,9 +12,9 @@ A `@Grove` holds a full copy of the code and prose that run it, and leans on not
 
 ## Name
 
-The name of a `@Grove` is the name of its `@Folder`, unique on the `@Machine` it is on. A `@Work Grove` goes by the name of the `@Grove` it sits in.
+The name of a `@Grove` is the name of its `@Folder`. Each clone of the same `@Grove` carries the same name. A `@Work Grove` goes by the name of the `@Grove` it sits in.
 
-The name makes a hostname: its `@Concept - Url Name` is 1 to 63 characters, none but the letters a to z, digits and hyphens, with a hyphen at neither end. No `@Grove` of an `@Orchard` shares its hostname with another, the `@Heirloom` included.
+A working copy of the `@Heirloom` can share its name with the serving copy. Their places in the `@Orchard` tell them apart (`@Orchard - Place`).
 
 ---
 

@@ -26,7 +26,7 @@ Another `@Cultivar` can look up the address of each `@Grove` in the `@Orchard` w
 
 ## Hostname
 
-A `@GroveHost Site` takes its `## Hostname` from the name of its `@Grove` and the `@GroveHost Machine Entry Point - Address`.
+The serving `@Heirloom` opens at the `@GroveHost Machine Entry Point - Address`. Each other `@Grove` opens under its own name at that address.
 
 ---
 

@@ -158,7 +158,10 @@ def sync_grovehost_machine_entry_point(
 			if text is None:
 				grovehost_site = replace(grovehost_site, folder=None, password=None, reason="Caddy gave no hash of its password")
 			else:
-				files[f"{grovehost_site.name}{_GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_SUFFIX}"] = text
+				# No ordinary hostname label contains a dot, even when the
+				# working copy has the same name as the `@Heirloom`.
+				stem = "heirloom.root" if grovehost_site.hostname == address else grovehost_site.name
+				files[f"{stem}{_GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_SUFFIX}"] = text
 		grovehost_sites.append(grovehost_site)
 
 	written: list[str] = []

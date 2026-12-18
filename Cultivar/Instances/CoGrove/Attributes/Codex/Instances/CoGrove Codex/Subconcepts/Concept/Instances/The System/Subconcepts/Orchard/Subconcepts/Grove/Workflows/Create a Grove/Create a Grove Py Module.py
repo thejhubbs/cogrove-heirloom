@@ -63,8 +63,10 @@ def _validate_destination(*, source: Path | None, destination: Path) -> None:
 	orchard = orchard_py_module.orchard_of(resolved)
 	if orchard is not None:
 		for grove in orchard_py_module.orchard_groves(orchard):
-			# A `@Grove` already at the destination is refused below, as a folder in the way.
-			if grove != resolved and py_lib_py_module.url_name_from_concept(grove.name) == url_name:
+			# Only siblings compete for a hostname. A folder at the destination is checked below.
+			if grove.parent != resolved.parent or grove == resolved:
+				continue
+			if py_lib_py_module.url_name_from_concept(grove.name) == url_name:
 				raise CreateAGroveError(
 					f"{destination} takes the hostname `{url_name}`, which the `@Grove` "
 					f"at {grove} holds; each `@Grove` of an `@Orchard` has its own"

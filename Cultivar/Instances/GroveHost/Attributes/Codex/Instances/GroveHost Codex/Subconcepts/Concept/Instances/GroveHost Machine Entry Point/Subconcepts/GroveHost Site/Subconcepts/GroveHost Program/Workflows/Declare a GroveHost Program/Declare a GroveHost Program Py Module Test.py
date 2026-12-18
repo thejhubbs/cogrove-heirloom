@@ -85,6 +85,16 @@ def test_a_grove_that_shares_its_port_is_given_another(machine: _Machine) -> Non
 
 
 # ...But the `@Agent` names a `@Grove` the `@Orchard` does not hold.
+def test_a_shared_name_needs_a_path_before_writing_a_declaration(machine: _Machine) -> None:
+	working = machine.sandbox.rename(machine.sandbox.with_name(machine.heirloom.name))
+	with pytest.raises(ValueError, match="More than one"):
+		machine.declare(machine.heirloom.name)
+	assert not _declaration(machine.heirloom).exists()
+	assert not _declaration(working).exists()
+	assert machine.declare(working.relative_to(machine.orchard).as_posix())["declaration"] == str(_declaration(working))
+	assert machine.declare(machine.heirloom.relative_to(machine.orchard).as_posix())["port"] == 18101
+
+
 def test_a_grove_the_orchard_does_not_hold_is_refused(machine: _Machine) -> None:
 	with pytest.raises(ValueError, match="holds no `@Grove` named `Guestbook`: Heirloom Grove, Guest Book, Sandbox"):
 		machine.declare("Guestbook")

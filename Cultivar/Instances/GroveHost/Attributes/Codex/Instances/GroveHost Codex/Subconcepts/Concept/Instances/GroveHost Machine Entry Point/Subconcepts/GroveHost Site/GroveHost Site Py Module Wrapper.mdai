@@ -14,7 +14,7 @@ import grovehost_site_py_module
 
 A frozen `GroveHostSiteRecord` for one `@Grove` in the `@Orchard`, as read by `grovehost_site_records`.
 
-`grove` is the `@Folder - Root` of the `@Grove` and `name` is its `@Concept - Url Name`. If the name cannot form a hostname, `hostname` and `address` are both `None`.
+`grove` is the `@Folder - Root` of the `@Grove` and `name` is its `@Concept - Url Name`. The `@Heirloom` takes the bare hostname under `@GroveHost Site Standard - Hostname`. If the name cannot form a hostname, `hostname` and `address` are both `None`.
 
 `folder` is the folder that `@GroveHost` serves. If `@GroveHost` cannot serve the `@Grove`, `folder` is `None` and `reason` explains why.
 
@@ -101,7 +101,7 @@ Returns the `entry` dictionary for each `GroveHostSiteRecord` from `grovehost_si
 
 Each dictionary has the keys `{ "grove", "root", "address", "served", "reason", "folder", "password", "service", "port", "grovehost_program_reason" }`.
 
-`grove` is the folder name of the `@Grove` and `root` is the path to that folder. The `address` is `http://<name>.localhost` or `https://<name>.<domain>`, or `None` if the name cannot form a hostname.
+`grove` is the folder name of the `@Grove` and `root` is the path to that folder. The `address` follows `@GroveHost Site Standard - Hostname`, or is `None` if the name cannot form a hostname. Use `root` to tell copies with the same name apart.
 
 `served` indicates whether `@GroveHost` can serve the `@Grove` as declared. When `served` is true, `folder` points to the declared folder or, by default, to the folder in the `@Heirloom` that contains the `@GroveHost Site - Assets Table - Placeholder Page`. When `served` is false, `folder` is `None` and `reason` explains why.
 
