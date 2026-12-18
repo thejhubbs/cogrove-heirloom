@@ -32,7 +32,7 @@ export default defineConfig({
   },
   test: {
     include: [
-      "Cultivar/Instances/**/* Ts Module Test.ts",
+      "Subconcepts/Cultivar/Instances/**/* Ts Module Test.ts",
     ],
     exclude: ["**/node_modules/**", "**/dist/**"],
     passWithNoTests: true,

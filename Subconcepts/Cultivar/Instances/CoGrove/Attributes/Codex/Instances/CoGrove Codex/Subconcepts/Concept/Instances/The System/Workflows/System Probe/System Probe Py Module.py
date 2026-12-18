@@ -1,0 +1,702 @@
+import fnmatch
+import shlex
+from pathlib import Path
+
+import py_bootstrap
+import asset_py_module
+import concept_py_module
+import mdai_file_py_module
+import cultivar_py_module
+import py_lib_py_module
+
+
+# Derived from the Collector vocabulary — `@Cultivar Py Module` owns the
+# canonical set; restating the Kinds here would say them twice.
+CONCEPT_KIND_CHOICES: tuple[str, ...] = tuple(
+	sorted(set(cultivar_py_module.COLLECTOR_KIND_BY_NAME.values()))
+)
+
+# `@Concept Py Module` owns what counts as a `@Facet`; Probe composes.
+_folder_ancestry = concept_py_module.folder_ancestry
+_facet_chains = concept_py_module.facet_chains
+
+
+def facet_choices() -> tuple[str, ...]:
+	return tuple(
+		sorted({name for chain in _facet_chains().values() for name in chain} | {"spec", "asset"})
+	)
+
+
+# Longest-first so the suffix of a compound `@Facet` wins over a bare one.
+def _facet_chain_suffixes_by_length() -> tuple[str, ...]:
+	return tuple(sorted(_facet_chains(), key=len, reverse=True))
+
+
+
+
+# ---------------------------------------------------------------------------
+# Public probe entry
+# ---------------------------------------------------------------------------
+
+def probe_system(
+	*,
+	cultivar: list[str] | None = None,
+	facet: list[str] | None = None,
+	concept_kind: list[str] | None = None,
+	parent_concept: str | None = None,
+	name_glob: str | None = None,
+	filetype: list[str] | None = None,
+	system_probe_records: list[dict] | None = None,
+) -> dict:
+	if facet:
+		unknown = sorted(set(facet) - set(facet_choices()))
+		if unknown:
+			raise ValueError(
+				f"unknown facet value(s): {', '.join(unknown)}."
+			)
+	if concept_kind:
+		unknown = sorted(set(concept_kind) - set(CONCEPT_KIND_CHOICES))
+		if unknown:
+			raise ValueError(
+				f"unknown concept-kind value(s): {', '.join(unknown)}."
+			)
+	# Validate each named `@Cultivar` up front; unknown names refuse loudly.
+	if cultivar:
+		for name in cultivar:
+			cultivar_py_module.resolve_cultivar(name)
+
+	if system_probe_records is None:
+		system_probe_records = scan_system_probe_records()
+
+	facet_set = set(facet) if facet else None
+	concept_kind_set = set(concept_kind) if concept_kind else None
+	cultivar_set = set(cultivar) if cultivar else None
+	filetype_set = set(filetype) if filetype else None
+
+	filtered = [
+		r for r in system_probe_records
+		if _passes_filters(
+			r,
+			facet_set=facet_set,
+			concept_kind_set=concept_kind_set,
+			parent_concept=parent_concept,
+			name_glob=name_glob,
+			cultivar_set=cultivar_set,
+			filetype_set=filetype_set,
+		)
+	]
+
+	return {
+		"scanned_count": len(system_probe_records),
+		"filtered_count": len(filtered),
+		"filters": {
+			"facet": sorted(facet_set) if facet_set else None,
+			"concept_kind": sorted(concept_kind_set) if concept_kind_set else None,
+			"parent_concept": parent_concept,
+			"name_glob": name_glob,
+			"cultivar": sorted(cultivar_set) if cultivar_set else None,
+			"filetype": sorted(filetype_set) if filetype_set else None,
+		},
+		"system_probe_records": filtered,
+	}
+
+
+def scan_system_probe_records() -> list[dict]:
+	git_set = py_lib_py_module.git_listed_set()
+	grove_folder_root = py_bootstrap.GROVE_FOLDER_ROOT.resolve()
+
+	system_probe_records: list[dict] = []
+	contents_by_path: dict[str, str] = {}
+
+	for abs_path in sorted(git_set):
+		cultivar_root = cultivar_py_module.find_cultivar_root(abs_path)
+		if cultivar_root is None:
+			# A file no `@Cultivar` holds is a `@System Probe - Root File`:
+			# it takes the `@Cultivar` of whatever claims it, in
+			# `_finalize_system_probe_records`.
+			system_probe_records.append(_root_file_system_probe_record(
+				abs_path=abs_path,
+				grove_path=abs_path.relative_to(grove_folder_root).as_posix(),
+			))
+			continue
+		# is_in_walk_scope only reads suffix/stem — abs path is fine.
+		if not cultivar_py_module.is_in_walk_scope(abs_path):
+			continue
+		try:
+			contents = abs_path.read_text(encoding="utf-8")
+		except (UnicodeDecodeError, OSError):
+			continue
+		grove_path = abs_path.relative_to(grove_folder_root).as_posix()
+		contents_by_path[grove_path] = contents
+		system_probe_record = _build_system_probe_record(
+			abs_path=abs_path,
+			grove_path=grove_path,
+			cultivar=cultivar_root.name,
+			contents=contents,
+		)
+		system_probe_records.append(system_probe_record)
+
+	_finalize_system_probe_records(system_probe_records, contents_by_path=contents_by_path)
+	system_probe_records.sort(key=lambda r: (r["cultivar"] or "", r["path"]))
+	return system_probe_records
+
+
+# ---------------------------------------------------------------------------
+# Path classification
+# ---------------------------------------------------------------------------
+
+def _is_cultivar_instance_folder(folder: Path) -> bool:
+	return folder.parent == py_bootstrap.GROVE_FOLDER_ROOT / py_bootstrap.CULTIVAR_INSTANCES
+
+
+def _concept_chain_from_folder(concept_folder: Path) -> list[str]:
+	# The `concept_chain` of a `@System Probe - Record`: the trailing Variants/ ancestry of the
+	# `@Concept - Folder`, ending at the `@Concept` itself. The
+	# `@Cultivar - Name` stands in for the `@Concept` the `@Cultivar` is, so a
+	# root-level Variants/ run still names its parent.
+	parts_rev: list[str] = []
+	cur = concept_folder
+	while not _is_cultivar_instance_folder(cur):
+		parts_rev.append(cur.name)
+		parent = cur.parent
+		if parent == cur:
+			raise RuntimeError(
+				f"`@Concept - Folder` {concept_folder} is not under {py_bootstrap.CULTIVAR_INSTANCES}/"
+			)
+		cur = parent
+	parts = (cur.name, *reversed(parts_rev))
+	return [
+		py_lib_py_module.identifier_from_concept(name)
+		for name in _folder_ancestry(parts)
+	]
+
+
+def _classify_path(abs_path: Path) -> dict[str, str | None]:
+	parent = abs_path.parent
+	stem = abs_path.stem
+
+	# Case 1: the `@Spec` (stem == parent.name). The `@Concept - Folder`
+	# carries the same name as the stem of its `@Spec`. Must run BEFORE suffix matching so a `@Concept - Name` ending in the
+	# name of a `@Facet` (e.g. ``File Template``) classifies as a `@Spec`.
+	if stem == parent.name:
+		return _with_kind(
+			concept_name=stem,
+			facet="spec",
+			facet_chain=["spec"],
+			concept_folder=parent,
+		)
+
+	# Case 2: a `@Facet` that is no `@Spec` (filename suffix match). The name of one `@Facet` nests in another as
+	# a suffix (" File Template" vs " Template"), so one stem can match
+	# several. Reverse-resolve by trying every matching suffix and keeping
+	# only classifications that pass the parent-folder rules; error loudly on 0
+	# or many viable results.
+	matching_suffixes = [
+		suf for suf in _facet_chain_suffixes_by_length() if stem.endswith(suf)
+	]
+	if matching_suffixes:
+		viable: list[tuple[str, dict[str, str | None]]] = []
+		errors: list[str] = []
+		for suf in matching_suffixes:
+			result = _classify_by_suffix(stem, matched_suffix=suf, parent=parent)
+			err = result.get("structural_error")
+			if err is None:
+				viable.append((suf, result))
+			else:
+				errors.append(err)
+		if len(viable) == 1:
+			return viable[0][1]
+		if len(viable) > 1:
+			options = ", ".join(
+				f"{suf.strip()!r} -> `@{res['concept']}`"
+				for suf, res in viable
+			)
+			return _structural_error(
+				f"ambiguous `@Facet` reverse-resolution for stem {stem!r}: "
+				f"multiple suffixes match under parent {parent.name!r}: "
+				f"{options}"
+			)
+		# 0 viable — surface the longest-suffix attempt's error (list is
+		# longest-first), which is the most specific failed candidate.
+		return _structural_error(errors[0])
+
+	# Case 3: structural error — no `@Spec` match, no suffix match.
+	return _classify_structural_fallthrough(stem, parent=parent)
+
+
+def _classify_by_suffix(
+	stem: str,
+	*,
+	matched_suffix: str,
+	parent: Path,
+) -> dict[str, str | None]:
+	prefix = stem[: -len(matched_suffix)]
+	chain = _facet_chains()[matched_suffix]
+	facet = chain[-1]
+
+	# Scratch skips the prefix == parent rule: its prefix names the note,
+	# not its `@Concept`. It's valid wherever its parent folder holds a `@Spec`
+	# (`<parent>/<parent>.mdai`) — the note prefix becomes the `concept`,
+	# the folder that holds the `@Spec` the parent_concept. Scratch is free-form working
+	# notes, not a `@Concept` of its own, so it routes around _with_kind
+	# (which derives kind/parent from a Collector the prefix has no folder
+	# under) and carries concept_kind None — and concept_chain None: the
+	# note name is not a graph node, so it has no is-a ancestry.
+	if facet == "scratch":
+		spec_path = parent / f"{parent.name}.mdai"
+		if spec_path.is_file():
+			return {
+				"facet": "scratch",
+				"facet_chain": chain,
+				"concept": prefix,
+				"concept_chain": None,
+				"concept_kind": None,
+				"parent_concept": parent.name,
+				"structural_error": None,
+			}
+		return _structural_error(
+			f"scratch file with prefix {prefix!r} but parent folder "
+			f"{parent.name!r} holds no `@Spec` "
+			f"(`{parent.name}/{parent.name}.mdai`); scratch sits beside a "
+			f"`@Spec`",
+		)
+
+	if _is_cultivar_instance_folder(parent):
+		# ``<X>/<X> <Suffix>.mdai`` — a `@Facet` in the `@Folder` of the
+		# `@Cultivar`, for the `@Concept` the `@Cultivar` is.
+		if prefix == parent.name:
+			return _with_kind(
+				concept_name=prefix,
+				facet=facet,
+				facet_chain=chain,
+				concept_folder=parent,
+			)
+		return _structural_error(
+			f"`@Facet` at `@Cultivar` root has prefix {prefix!r} but the "
+			f"`@Cultivar` is named {parent.name!r}; only "
+			f"``<X>/<X> <Facet>.mdai`` files are accepted at the root",
+		)
+
+	if parent.name == prefix:
+		return _with_kind(
+			concept_name=prefix,
+			facet=facet,
+			facet_chain=chain,
+			concept_folder=parent,
+		)
+
+	return _structural_error(
+		f"`@Facet` suffix {matched_suffix.strip()!r} but stem prefix "
+		f"{prefix!r} doesn't match parent folder {parent.name!r}",
+	)
+
+
+def _classify_structural_fallthrough(
+	stem: str,
+	*,
+	parent: Path,
+) -> dict[str, str | None]:
+	if _is_cultivar_instance_folder(parent):
+		return _structural_error(
+			f"file with no `@Facet` suffix at `@Cultivar` root has stem {stem!r} but the "
+			f"`@Cultivar` is named {parent.name!r}; only "
+			f"``<X>/<X>.mdai`` and ``<X>/<X> <Facet>.mdai`` sit at the root",
+		)
+	if parent.name in cultivar_py_module.COLLECTOR_NAMES:
+		return _structural_error(
+			f"bare file {stem!r} in collector {parent.name!r} violates "
+			f"`@Concept Kind Standard - Collector` -- a `@Concept` has a `@Concept - Folder`, "
+			f"as `<X>/<X>.mdai`",
+		)
+	return _structural_error(
+		"stem doesn't match parent folder, no `@Facet` suffix, not in a collector",
+	)
+
+
+def _with_kind(
+	*,
+	concept_name: str,
+	facet: str,
+	facet_chain: list[str],
+	concept_folder: Path,
+) -> dict[str, str | None]:
+	base: dict[str, str | None] = {
+		"facet": facet,
+		"facet_chain": facet_chain,
+		"concept": concept_name,
+		"concept_chain": _concept_chain_from_folder(concept_folder),
+		"structural_error": None,
+	}
+
+	folder_parent = concept_folder.parent
+
+	if _is_cultivar_instance_folder(concept_folder):
+		return {**base, "concept_kind": "instance", "parent_concept": "Cultivar"}
+
+	if folder_parent.name in cultivar_py_module.COLLECTOR_NAMES:
+		return {
+			**base,
+			"concept_kind": cultivar_py_module.COLLECTOR_KIND_BY_NAME[folder_parent.name],
+			"parent_concept": folder_parent.parent.name,
+		}
+
+	# No known collector and not the `@Folder` of a `@Cultivar` — structurally
+	# invalid per `@Collector`.
+	return _structural_error(
+		f"`@Concept - Folder` {concept_folder.name!r} under "
+		f"{folder_parent.name!r} but parent isn't a Collector "
+		f"(Variants/, Instances/, Subconcepts/, Attributes/, Workflows/, or Artifacts/) "
+		f"and isn't the `@Cultivar` root; every `@Concept` files under a "
+		f"`@Collector`"
+	)
+
+
+def _structural_error(message: str) -> dict[str, str | None]:
+	return {
+		"facet": None,
+		"facet_chain": None,
+		"concept": None,
+		"concept_chain": None,
+		"concept_kind": None,
+		"parent_concept": None,
+		"structural_error": message,
+	}
+
+
+# ---------------------------------------------------------------------------
+# Filter inclusion
+# ---------------------------------------------------------------------------
+
+def _passes_filters(
+	system_probe_record: dict,
+	*,
+	facet_set: set[str] | None,
+	concept_kind_set: set[str] | None,
+	parent_concept: str | None,
+	name_glob: str | None,
+	cultivar_set: set[str] | None,
+	filetype_set: set[str] | None,
+) -> bool:
+	if cultivar_set is not None and system_probe_record["cultivar"] not in cultivar_set:
+		return False
+	if facet_set is not None:
+		chain = system_probe_record.get("facet_chain")
+		if not chain or facet_set.isdisjoint(chain):
+			return False
+	if concept_kind_set is not None and system_probe_record["concept_kind"] not in concept_kind_set:
+		return False
+	if parent_concept is not None and system_probe_record["parent_concept"] != parent_concept:
+		return False
+	if name_glob is not None:
+		stem = Path(system_probe_record["path"]).stem
+		if not fnmatch.fnmatchcase(stem, name_glob):
+			return False
+	if filetype_set is not None:
+		suffix = Path(system_probe_record["path"]).suffix
+		if suffix not in filetype_set:
+			return False
+	return True
+
+
+# ---------------------------------------------------------------------------
+# Declared-asset classification
+# ---------------------------------------------------------------------------
+
+def _spec_contents(
+	spec_path: str,
+	*,
+	contents_by_path: dict[str, str] | None,
+) -> str:
+	if contents_by_path is not None:
+		return contents_by_path.get(spec_path, "")
+	try:
+		return (py_bootstrap.GROVE_FOLDER_ROOT / spec_path).read_text(encoding="utf-8")
+	except (UnicodeDecodeError, OSError):
+		return ""
+
+
+def _build_declared_assets_map(
+	system_probe_records: list[dict],
+	*,
+	contents_by_path: dict[str, str] | None = None,
+) -> dict[str, tuple[dict, str]]:
+	# Each file an `@Asset - Assets Table Section` claims, by its `@Grove - Path`,
+	# keyed to the `@Spec` that claims it and the path its row gives. A file
+	# has one owner, so a second claim on it is an error on the second `@Spec`.
+	declared: dict[str, tuple[dict, str]] = {}
+	for system_probe_record in system_probe_records:
+		if system_probe_record["facet"] != "spec":
+			continue
+		spec_path = system_probe_record["path"]
+		try:
+			paths = asset_py_module.parse_assets_table(
+				_spec_contents(spec_path, contents_by_path=contents_by_path)
+			)
+		except (mdai_file_py_module.MdaiAmbiguousAddressError, ValueError) as error:
+			system_probe_record["structural_error"] = str(error)
+			continue
+		for path in paths:
+			grove_path = asset_py_module.grove_path_of(path, spec_path=spec_path)
+			claimed = declared.get(grove_path)
+			if claimed is not None:
+				system_probe_record["structural_error"] = (
+					f"the `@Spec` of `@{system_probe_record['concept']}` claims {path!r} in "
+					f"`## Assets Table`, which `@{claimed[0]['concept']}` already claims"
+				)
+				continue
+			declared[grove_path] = (system_probe_record, path)
+	return declared
+
+
+def _apply_declared_asset_classification(
+	system_probe_records: list[dict],
+	*,
+	declared_map: dict[str, tuple[dict, str]],
+) -> None:
+	for system_probe_record in system_probe_records:
+		if system_probe_record["facet"] == "spec":
+			continue
+		claim = declared_map.get(system_probe_record["path"])
+		if claim is None:
+			continue
+		_take_concept(system_probe_record, owner=claim[0], facet_chain=["asset"])
+
+
+# The `@Concept` of a file is that of the `@Spec` that owns it, and so is its
+# `@Cultivar`, which a `@System Probe - Root File` has no other way to take.
+def _take_concept(system_probe_record: dict, *, owner: dict, facet_chain: list[str]) -> None:
+	system_probe_record["cultivar"] = owner["cultivar"]
+	system_probe_record["facet"] = facet_chain[-1]
+	system_probe_record["facet_chain"] = facet_chain
+	for field in ("concept", "concept_chain", "concept_kind", "parent_concept"):
+		system_probe_record[field] = owner[field]
+	system_probe_record["structural_error"] = None
+
+
+def _flag_missing_declared_assets(
+	*,
+	declared_map: dict[str, tuple[dict, str]],
+) -> None:
+	missing_by_spec: dict[str, tuple[dict, list[str]]] = {}
+	for grove_path, (spec_system_probe_record, path) in sorted(declared_map.items()):
+		if (py_bootstrap.GROVE_FOLDER_ROOT / grove_path).is_file():
+			continue
+		entry = missing_by_spec.setdefault(spec_system_probe_record["path"], (spec_system_probe_record, []))
+		entry[1].append(path)
+	for spec_system_probe_record, missing in missing_by_spec.values():
+		names = ", ".join(repr(p) for p in missing)
+		spec_system_probe_record["structural_error"] = (
+			f"the `@Spec` of `@{spec_system_probe_record['concept']}` declares asset(s) {names} in "
+			f"`## Assets Table` but no file is at that path"
+		)
+
+
+# ---------------------------------------------------------------------------
+# Root files
+# ---------------------------------------------------------------------------
+
+_UNCLAIMED_ROOT_FILE = (
+	"no `@Concept` claims this file: give it a row of the `## Assets Table` of "
+	"the `@Concept` that needs it, with a path that begins with `/`"
+)
+
+
+def _root_file_system_probe_record(*, abs_path: Path, grove_path: str) -> dict:
+	mdai_file_title, definition = (None, None)
+	if abs_path.suffix == ".mdai":
+		try:
+			document = mdai_file_py_module.MdaiFile.from_text(abs_path.read_text(encoding="utf-8"))
+			mdai_file_title, definition = document.mdai_file_title, document.definition
+		except (UnicodeDecodeError, OSError):
+			pass
+	return {
+		"cultivar": None,
+		"path": grove_path,
+		"facet": None,
+		"facet_chain": None,
+		"concept": None,
+		"concept_chain": None,
+		"concept_kind": None,
+		"parent_concept": None,
+		"mdai_file_title": mdai_file_title,
+		"definition": definition,
+		"structural_error": _UNCLAIMED_ROOT_FILE,
+	}
+
+
+# `@Probe Cache Output - Placement`: an output a tool reads from the `@Grove`
+# `@Folder - Root` sits there, under the `root_output_name` of its
+# declaration. `@Sync Probe Caches` writes it from the same field, and reads
+# this module, so the field is read here again and not imported.
+_CACHE_DECLARATION = "Cache Declaration"
+_ROOT_OUTPUT_NAME = "root_output_name"
+_PROBE_CACHE_OUTPUT_SUFFIX = " Probe Cache Output"
+
+
+def _root_probe_cache_outputs(
+	system_probe_records: list[dict],
+	*,
+	contents_by_path: dict[str, str] | None,
+) -> dict[str, dict]:
+	outputs: dict[str, dict] = {}
+	for system_probe_record in system_probe_records:
+		if system_probe_record["facet"] != "probe_cache":
+			continue
+		document = mdai_file_py_module.MdaiFile.from_text(
+			_spec_contents(system_probe_record["path"], contents_by_path=contents_by_path)
+		)
+		try:
+			section = document.get_mdai_heading(_CACHE_DECLARATION, required=False)
+			name = section.get_mdai_heading(_ROOT_OUTPUT_NAME, required=False) if section else None
+		except mdai_file_py_module.MdaiAmbiguousAddressError:
+			continue
+		if name is not None:
+			outputs[name.mdai_heading_body_text.strip()] = system_probe_record
+	return outputs
+
+
+def _apply_root_probe_cache_output_classification(
+	system_probe_records: list[dict],
+	*,
+	contents_by_path: dict[str, str] | None,
+) -> None:
+	outputs = _root_probe_cache_outputs(system_probe_records, contents_by_path=contents_by_path)
+	facet_chain = _facet_chains()[_PROBE_CACHE_OUTPUT_SUFFIX]
+	for system_probe_record in system_probe_records:
+		if system_probe_record["cultivar"] is not None:
+			continue
+		declaration = outputs.get(system_probe_record["path"])
+		if declaration is not None:
+			_take_concept(system_probe_record, owner=declaration, facet_chain=list(facet_chain))
+
+
+def _finalize_system_probe_records(
+	system_probe_records: list[dict],
+	*,
+	contents_by_path: dict[str, str] | None = None,
+) -> None:
+	declared_map = _build_declared_assets_map(
+		system_probe_records, contents_by_path=contents_by_path
+	)
+	_apply_declared_asset_classification(system_probe_records, declared_map=declared_map)
+	_apply_root_probe_cache_output_classification(
+		system_probe_records, contents_by_path=contents_by_path
+	)
+	_flag_missing_declared_assets(declared_map=declared_map)
+	_flag_unpaired_executable_module_facets(system_probe_records)
+
+
+# ---------------------------------------------------------------------------
+# Assembly of a `@System Probe - Record`
+# ---------------------------------------------------------------------------
+
+def _build_system_probe_record(
+	*,
+	abs_path: Path,
+	grove_path: str,
+	cultivar: str,
+	contents: str,
+) -> dict:
+	classification = _classify_path(abs_path)
+	if abs_path.suffix == ".mdai":
+		document = mdai_file_py_module.MdaiFile.from_text(contents)
+		mdai_file_title, definition = document.mdai_file_title, document.definition
+	else:
+		mdai_file_title, definition = (None, None)
+
+	return {
+		"cultivar": cultivar,
+		"path": grove_path,
+		"facet": classification["facet"],
+		"facet_chain": classification["facet_chain"],
+		"concept": classification["concept"],
+		"concept_chain": classification["concept_chain"],
+		"concept_kind": classification["concept_kind"],
+		"parent_concept": classification["parent_concept"],
+		"mdai_file_title": mdai_file_title,
+		"definition": definition,
+		"structural_error": classification["structural_error"],
+	}
+
+
+_MODULE_SUFFIX = "_module"
+_WRAPPER_SUFFIX = "_wrapper"
+
+
+def _flag_unpaired_executable_module_facets(system_probe_records: list[dict]) -> None:
+	# Every leaf `@Facet` names its own language (``py_module``, ``ts_module``),
+	# so pairing is a plain per-leaf suffix match. A leaf ending in
+	# ``_module`` (but not itself a ``_module_wrapper``) is an `@Executable Module`;
+	# it must have a sibling with the same leaf plus ``_wrapper`` in the same
+	# `@Cultivar` and `@Concept`.
+	present_by_concept: dict[tuple[str, str], set[str]] = {}
+	for system_probe_record in system_probe_records:
+		facet = system_probe_record.get("facet")
+		if facet is None:
+			continue
+		present_by_concept.setdefault((system_probe_record["cultivar"], system_probe_record["concept"]), set()).add(facet)
+
+	for system_probe_record in system_probe_records:
+		facet = system_probe_record.get("facet")
+		if facet is None:
+			continue
+		present = present_by_concept[(system_probe_record["cultivar"], system_probe_record["concept"])]
+		concept = system_probe_record["concept"]
+
+		if facet.endswith(_MODULE_SUFFIX):
+			executable_module_wrapper_facet = facet + _WRAPPER_SUFFIX
+			if executable_module_wrapper_facet not in present:
+				message = (
+					f"`@{concept}` carries a `{facet}` ({system_probe_record['path']!r}) "
+					f"but no matching `{executable_module_wrapper_facet}` -- the presence of an "
+					"`@Executable Module Wrapper` is the export marker per `@Executable Module Wrapper - Export Marker`"
+				)
+				system_probe_record.update(_structural_error(message))
+		elif facet.endswith(_MODULE_SUFFIX + _WRAPPER_SUFFIX):
+			executable_module_facet = facet[: -len(_WRAPPER_SUFFIX)]
+			if executable_module_facet not in present:
+				message = (
+					f"`@{concept}` carries a `{facet}` ({system_probe_record['path']!r}) "
+					f"but no matching `{executable_module_facet}` -- the `@Executable Module Wrapper` "
+					"documents an import target that doesn't exist"
+				)
+				system_probe_record.update(_structural_error(message))
+
+
+
+# ---------------------------------------------------------------------------
+# Filter-string translator
+# ---------------------------------------------------------------------------
+
+_FILTER_FLAG_MAP: dict[str, str] = {
+	"--facet": "facet",
+	"--cultivar": "cultivar",
+	"--concept-kind": "concept_kind",
+	"--parent-concept": "parent_concept",
+	"--name-glob": "name_glob",
+	"--filetype": "filetype",
+}
+
+
+def translate_filter(filter_string: str) -> dict:
+	tokens = shlex.split(filter_string)
+	kwargs: dict = {}
+	i = 0
+	while i < len(tokens):
+		tok = tokens[i]
+		if tok not in _FILTER_FLAG_MAP:
+			raise RuntimeError(
+				f"unrecognized filter flag {tok!r} in filter string {filter_string!r}"
+			)
+		kwarg_key = _FILTER_FLAG_MAP[tok]
+		if i + 1 >= len(tokens):
+			raise RuntimeError(
+				f"filter flag {tok!r} requires a value in filter string {filter_string!r}"
+			)
+		value = tokens[i + 1]
+		if kwarg_key in ("facet", "cultivar", "concept_kind", "filetype"):
+			kwargs.setdefault(kwarg_key, []).append(value)
+		else:
+			kwargs[kwarg_key] = value
+		i += 2
+	return kwargs

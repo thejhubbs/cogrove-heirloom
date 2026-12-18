@@ -21,7 +21,7 @@ build-backend = "setuptools.build_meta"
 py-modules = ["pycli_launcher"]
 
 [tool.pytest.ini_options]
-testpaths = ["Cultivar/Instances"]
+testpaths = ["Subconcepts/Cultivar/Instances"]
 python_files = ["* Test.py"]
 python_functions = ["test_*"]
 addopts = ["--import-mode=importlib"]
@@ -36,7 +36,7 @@ tmp_path_retention_count = 1
 
 # `@Py Gate` ruff invariant — default rule set only (E4/E7/E9 + F).
 [tool.ruff]
-src = ["Cultivar/Instances", "py_entry.py", "py_bootstrap.py", "pycli_launcher.py", "conftest.py"]
+src = ["Subconcepts/Cultivar/Instances", "py_entry.py", "py_bootstrap.py", "pycli_launcher.py", "conftest.py"]
 cache-dir = ".cache/ruff"
 
 [tool.ruff.lint]

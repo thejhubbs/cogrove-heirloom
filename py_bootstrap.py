@@ -98,8 +98,9 @@ def _parse_probe_cache(cache_path: Path, *, grove_folder_root: Path) -> list[tup
 
 _CENTRALIZED_MODULE_CACHE = "Module Probe Cache Output.mdai"
 _CENTRALIZED_SCRIPT_CACHE = "Script Probe Cache Output.mdai"
-# Where every cached path sits, and the two name endings the caches list.
-_SOURCE_ROOT = "Cultivar/Instances"
+# Bootstrap has to find the first package before it can import `@Cultivar Py Module`.
+# All Python callers use the same path relative to the Grove they are reading.
+CULTIVAR_INSTANCES = "Subconcepts/Cultivar/Instances"
 _PROGRAMMATIC_SUFFIXES = ("_py_module", "_py_script")
 
 
@@ -156,7 +157,7 @@ class _ModuleFinder(importlib.abc.MetaPathFinder):
 	The caches are a cache: a Programmatic Name is its file's stem,
 	lowercased, with underscores for spaces, so the tree alone answers
 	any name. A name the registry lacks, or whose registered file is
-	gone, is a miss and resolves from one walk of ``Cultivar/Instances``.
+	gone, is a miss and resolves from one walk of ``CULTIVAR_INSTANCES``.
 	The miss stays silent here; `@CoGrove Gate` and `@Check a Grove` are
 	where a stale cache is reported.
 	"""
@@ -173,7 +174,7 @@ class _ModuleFinder(importlib.abc.MetaPathFinder):
 			return None
 		if self._tree is None:
 			self._tree = {}
-			for source in (self._grove_folder_root / _SOURCE_ROOT).rglob("*.py"):
+			for source in (self._grove_folder_root / CULTIVAR_INSTANCES).rglob("*.py"):
 				# The same rule as `identifier_from_concept` in `@Py Lib`,
 				# which cannot be imported before this finder exists.
 				name = source.stem.lower().replace(" ", "_")

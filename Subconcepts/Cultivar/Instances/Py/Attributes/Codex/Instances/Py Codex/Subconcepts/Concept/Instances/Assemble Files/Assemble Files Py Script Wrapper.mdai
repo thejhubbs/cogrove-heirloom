@@ -1,0 +1,116 @@
+# Assemble Files Py Script Wrapper
+
+Read a set of files and folders in one call and return their contents as JSON.
+
+---
+
+## Use
+
+```
+pycli assemble_files_py_script
+	<input> <`@Grove - Path` of a file or folder>
+	<input> ...
+	[--deep]
+	[--key <JSON key strategy>]
+	[--ext <File suffix filter>]
+```
+
+---
+
+## Arguments Table
+
+### input
+
+#### Description
+
+One or more files and/or folders, each by its `@Grove - Path`; suffix a folder with #deep or #shallow to set its depth.
+
+#### Positional
+
+#### Repeatable
+
+#### Required
+
+#### Values
+
+Each a `@Grove - Path` of a file or a folder. Append `#deep` or `#shallow` to a path to set recursion for that input only; the suffix overrides the global `--deep` flag.
+
+### deep
+
+#### Description
+
+For folder inputs, recurse into all subfolders. Default: direct files only.
+
+#### Type
+
+bool
+
+#### Values
+
+Flag only. Unsuffixed folder inputs recurse into all subfolders; without it they include only direct files.
+
+### key
+
+#### Description
+
+JSON key strategy: stem, name, or path. Default: stem.
+
+#### Type
+
+str
+
+#### Values
+
+`stem`, `name`, or `path`.
+
+#### Default
+
+"stem"
+
+### ext
+
+#### Description
+
+Filter to files with this suffix (e.g. .mdai). Default: no filter.
+
+#### Type
+
+str
+
+#### Values
+
+File suffix filter (e.g. `.mdai`). Omitted includes all extensions.
+
+---
+
+## Returns
+
+### JSON Object
+
+#### input_count
+
+#### file_count
+
+#### files
+
+Key → contents mapping. File order inside `files` matches CLI input order across inputs and lexicographic order within each folder walk.
+
+#### skipped
+
+Present only when a file was not UTF-8 text, such as an image. The `@Grove - Path` of each such file, left out of `files`.
+
+---
+
+## Basic Invocation
+
+```
+pycli assemble_files_py_script "Subconcepts/Cultivar/Instances/<Cultivar>/Attributes/Codex/Instances/<Cultivar> Codex/Subconcepts/Concept/Instances/<Concept>/<Concept>.mdai"
+```
+
+---
+
+## Per-Input Depth Suffix Invocation
+
+```
+pycli assemble_files_py_script "Subconcepts/Cultivar/Instances/<Cultivar>#shallow" "Subconcepts/Cultivar/Instances/<Other Cultivar>/Subconcepts#deep" --key path
+```

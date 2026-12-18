@@ -1,0 +1,43 @@
+# Cultivar
+
+Lets a `@Grove` take on a new ability, or share one, without anyone having to hold the whole `@Grove` in mind.
+
+---
+
+## One Purpose
+
+Every `@Concept` in a `@Cultivar` serves the same purpose, which is what makes it a whole.
+
+---
+
+## Assumed Working
+
+A `@Cultivar` is assumed to be working until its own work calls. Whoever relies on a `@Cultivar` goes by what it promises, and has no need to know how it is built.
+
+---
+
+## Name
+
+The `@Concept - Name` of a `@Cultivar`. Where a `@Cultivar` is built on the work of a third party, the name of the third party still means the third party.
+
+---
+
+## Ecosystem
+
+Each `@Cultivar` of one `@Grove`, together, as peers under `Subconcepts/Cultivar/Instances/` (`@Cultivar Filesystem Template`). None sits inside another, and each one names in its `@Dependency` the others it uses. No two serve the same purpose, so each piece of work has one `@Cultivar` it belongs to.
+
+A `@Cultivar` runs only in a `@Cultivar - Ecosystem`, where each name it uses resolves. Outside one, it is kept or carried until a `@Grove` brings it in.
+
+---
+
+## `@Instance` `@Digest`
+
+Introduces a `@Cultivar` to someone new to it, in one quick read. It shows what no other file of the `@Cultivar` shows: how the parts come together to do what the whole is for.
+
+The reader comes away with a bird's eye view of the core structure, and understands the most important `@Concept`s, as they are commonly used.
+
+---
+
+## `@Instance` `@Router`
+
+Tells an `@Agent` at work outside the `@Cultivar` when to reach into it, for what that `@Agent` would otherwise do itself. Each `@Agent` is given it up front, before it would think to look.

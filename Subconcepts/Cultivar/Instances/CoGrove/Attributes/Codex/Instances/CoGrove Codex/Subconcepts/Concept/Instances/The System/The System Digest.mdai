@@ -1,0 +1,115 @@
+# The System Digest
+
+This `@Digest` gives an `@Agent` just enough to learn the rest of `@The System` from the files in a `@Grove`.
+
+---
+
+## How `@The System` Fits Together
+
+Each `@Machine` has one `@Orchard`. A single `@Orchard` can run any number of `@Grove`s.
+
+Each `@Grove` has a `@Cultivar - Ecosystem` of its own. Each `@Cultivar` sits alongside its peers at `Subconcepts/Cultivar/Instances/<Name>/`.
+
+`@The System` describes itself. Every `@Concept` that defines `@The System` has a file in the `@Grove`, so you can find every rule there.
+
+Nearly everything about `@The System` is written as `@Prose` in `.mdai` files. Each `@Code File` sits alongside the `.mdai` files.
+
+Each `@Concept` has a `@Folder` of its own. The `@Spec` tells the reader what the `@Concept` is and what it promises. The `@Facet` of each file beside the `@Spec` tells the reader which part of the `@Concept` the file holds.
+
+The more closely someone works with a `@Concept`, the more of its `@Concept - Folder` they read. `@Facet Digest - Finding Information` helps a reader choose which file to open first.
+
+### How to Open a `@Concept Reference`
+
+A `@Concept Reference` is a name in backticks with an `@` in front, as in `` `@<Stem>` ``. You can follow any `@Concept Reference` to the one file in the `@Cultivar - Ecosystem` with the matching stem. The text after the first ` - ` in a `@Concept Reference` names an `@Mdai Heading` in the file.
+
+To find a file by its stem, run `pycli system_probe_py_script --name-glob "<Stem>"`.
+
+---
+
+## What to Read Before You Work
+
+`@Start a Session` gives you enough to find your way around, but the work itself takes more reading. Read and search freely without asking anyone first. Read more files than you think you need.
+
+Before working with a `@Cultivar`, read its `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` it carries. Start with what the package is for and how it serves this application.
+
+Before changing a file, read the other files in its `@Concept - Folder`.
+
+Then find the `@Facet` of the file you plan to change. Read the `@Spec` of that `@Facet` and the files beside the `@Spec` to learn how to write a file of that kind.
+
+---
+
+## Tools of `@The System`
+
+Run `pycli` with no arguments to list every `@Py Script` in the `@Grove` and see what each one does. The `@Py Script Wrapper` beside each `@Py Script` describes all its arguments.
+
+### Tool Selection Threshold
+
+Should an `@Agent` reach for this tool of `@The System` before the tools of the `@Coding Agent Harness`? Include only the few tools where that choice matters most.
+
+### `@Start a Session`
+
+Begin the first turn of every `@AI Session` by running `pycli start_a_session_py_script`. The `@Start a Session Py Script` bundles the files you need to find your way around the `@Grove`.
+
+### `@Commit a Writeset`
+
+Commit every file you wrote before your turn ends, without waiting to be asked. Always use `@Commit a Writeset`. Open `@Commit a Writeset - The Message` with a one-line title that says what changed in at most 72 characters.
+
+#### `@Commit a Writeset Py Script Wrapper`
+
+```
+pycli commit_a_writeset_py_script --message <message> --paths '["<path>", ...]'
+```
+
+### `@Move Files`
+
+Use `@Move Files` to move a file or a `@Folder` so that everything that names it can still find it. To change the name of a `@Concept`, use `@Rename a Concept`.
+
+#### `@Move Files Py Script Wrapper`
+
+```
+pycli move_files_py_script --old-path <path> --new-path <path>
+```
+
+### `@System Probe`
+
+Use `@System Probe` to find files by the roles they play across every `@Cultivar` in the `@Grove`.
+
+#### `@System Probe Py Script Wrapper`
+
+```
+pycli system_probe_py_script
+	[--facet <slug>]
+	[--concept-kind <kind>]
+	[--parent-concept <name>]
+	[--name-glob <glob>]
+	[--cultivar <name>]
+	[--filetype <suffix>]
+```
+
+### `@Mdai Linter`
+
+Use the `@Mdai Linter` to check the `@Grove` for consistency and best practices.
+
+#### `@Mdai Linter Py Script Wrapper`
+
+```
+pycli mdai_linter_py_script
+```
+
+### `@Assemble Files`
+
+Use `@Assemble Files` to read a `@Folder` or a list of files in one call.
+
+#### `@Assemble Files Py Script Wrapper`
+
+```
+pycli assemble_files_py_script <input>[#deep|#shallow]
+	[<input>[#deep|#shallow] ...]
+	[--deep]
+	[--key {stem|name|path}]
+	[--ext <suffix>]
+```
+
+### `@Quality Gate`
+
+`pycli quality_gate_py_script` runs every `@Quality Gate - Check` of each filed `@Instance` and reports the file and line of each `@Quality Gate - Finding`. Add `--tier fast` to run only the `@Quality Gate - Check`s that take little enough time to run after every save.

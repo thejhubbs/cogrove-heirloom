@@ -1,0 +1,552 @@
+# Install Dependencies Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import install_dependencies_py_module
+```
+
+---
+
+## install
+
+Write `.gitignore`, `.ignore`, `.nvmrc`, `.python-version` and `@IDE Py Module Wrapper - recommended_extensions_path` at `<root>` whole from the declarations, and the floor of python into the `requires-python` of `pyproject.toml`, install into `<root>/.venv`, then write `package.json` whole and bring `node_modules/` in line with it through npm, run with `--engine-strict`. In an `@Heirloom` it writes no file git tracks, and npm installs what `package-lock.json` locks without writing it. Returns `mode`, `lockfile`, `venv`, `declared`, `ignore_files_written`, the name of each of `.gitignore` and `.ignore` whose lines the run changed, `version_files_written`, the name of each of `.nvmrc`, `.python-version` and `pyproject.toml` the run changed, `recommended_extensions_written`, true where the run changed `@IDE - Recommended Extensions`, `npm_declared`, the range `package.json` gives each npm package, and `package_json_written`, true where the run changed `package.json`.
+
+### Use
+
+```
+install(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict
+
+### Raises
+
+`InstallDependenciesError` when an `@Mdai Heading` or pip refuses the set, when a floor under `@Dependency - Commands` is not a lowest version, when two declarers give one npm package different ranges, when a line of a `@Dependency - Git Ignore - Keep Searchable` is not a line of its `@Dependency - Git Ignore`, naming the file and the line, when `pyproject.toml` holds no `requires-python` line, when npm is not on PATH or its install fails, and in an `@Heirloom` where the run would have to write a file git tracks, naming each such file. An npm package given two ranges, a line of Keep Searchable that its Git Ignore does not hold, and a file git tracks that the run would have to write in an `@Heirloom`, each stop the run before it writes anything. `NeedsBasePython` when the process is inside a `.venv` it has to delete; `@Install Dependencies Py Script` starts again under the base Python.
+
+---
+
+## InstallDependenciesError
+
+A `RuntimeError`.
+
+---
+
+## NeedsBasePython
+
+An `Exception`, not a `RuntimeError`.
+
+---
+
+## LOCKFILE_NAME
+
+`requirements.lock`, the lockfile `install` writes at the `@Grove` `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
+## NODE_PACKAGE_FILE_NAME
+
+`package.json`, which `install` writes at the `@Grove` `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
+## NODE_LOCKFILE_NAME
+
+`package-lock.json`, the lockfile npm resolves from `package.json` at the `@Grove` `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
+## GROVE_DEPENDENCY_INSTANCE
+
+`Grove Dependency Instance`, the name `dependency_files` gives `@Grove Dependency Instance`, where it gives each `@Dependency` the name of its `@Cultivar`.
+
+### Type
+
+str
+
+---
+
+## grove_dependency_file
+
+Where `@Grove Dependency Instance` sits under `<root>`: the same place it sits in this `@Grove`, whether or not the file exists.
+
+### Use
+
+```
+grove_dependency_file(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## dependency_files
+
+The file of every `@Dependency` under `Subconcepts/Cultivar/Instances`, as (`@Cultivar - Name`, path), sorted by `@Cultivar - Name`, then `grove_dependency_file` under `GROVE_DEPENDENCY_INSTANCE` where that file exists. A `@Cultivar` with no `@Dependency` is skipped. Every reader of a `@Dependency` reads these files, and no other.
+
+### Use
+
+```
+dependency_files(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[tuple[str, Path]]
+
+---
+
+## collect_declarations
+
+Read each file `dependency_files` gives.
+
+### Use
+
+```
+collect_declarations(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Declarations
+
+---
+
+## Declarations
+
+What `collect_declarations` returns: `packages`, each a frozen `name`, `specifier`, and declaring `cultivar`, the name `dependency_files` gives its file, `npm_packages` the same way, with its range as `specifier` and an empty one for any version, and `git_ignores`, one for each file of `dependency_files` with a `@Dependency - Git Ignore`, in that order. Each of `git_ignores` is a frozen `cultivar`, the `path` of its file, the `lines` of its fence, and `keep_searchable`, the lines of its `@Dependency - Git Ignore - Keep Searchable`. `commands` holds one for each `@Mdai Heading` of `@Dependency - Commands`, each a frozen `name`, `floor`, the numbers of its lowest version and empty for any version, and declaring `cultivar`. `ide_extensions` holds one for each `@Mdai Heading` of `@Dependency - IDE Extensions`, each a frozen `name` and declaring `cultivar`.
+
+---
+
+## declared_commands
+
+Each `@Command` that `@Dependency - Commands` names, sorted by name, held to the highest floor any `@Dependency` gives it.
+
+### Use
+
+```
+declared_commands(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Declarations
+
+### Returns
+
+#### Type
+
+list[DeclaredCommand]
+
+---
+
+## declared_ide_extensions
+
+Each extension of `declarations.ide_extensions` once, compared without case and sorted that way, as a `DeclaredIdeExtension`. The first spelling read is the one kept.
+
+### Use
+
+```
+declared_ide_extensions(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Declarations
+
+### Returns
+
+#### Type
+
+list[DeclaredIdeExtension]
+
+---
+
+## DeclaredIdeExtension
+
+A frozen `name`, and `cultivars`, each name `dependency_files` gives a file that declares it, in the order it reads them.
+
+---
+
+## DeclaredCommand
+
+What `declared_commands` returns for one `@Command`: a frozen `name`, `floor`, the numbers of its highest lowest version and empty where no `@Dependency` gives one, and `cultivars`, each declaring `cultivar` in the order `dependency_files` gives.
+
+---
+
+## requirement_tokens
+
+The declared set the `# declared:` line of the lockfile holds: normalized names and version ranges, sorted.
+
+### Use
+
+```
+requirement_tokens(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Declarations
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## normalize_pip_name
+
+Compare pip names the way pip does: case-insensitive, with `-`, `_`, and `.` alike.
+
+### Use
+
+```
+normalize_pip_name(
+	<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## declared_tokens
+
+The tokens from the `# declared:` line of a lockfile, or `None` when that line is absent.
+
+### Use
+
+```
+declared_tokens(
+	<text>
+)
+```
+
+### Arguments Table
+
+#### text
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+list[str] | None
+
+---
+
+## describe_declarations
+
+Which `@Cultivar` declared each package. Pip failures append this.
+
+### Use
+
+```
+describe_declarations(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Declarations
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## venv_python
+
+`.venv/bin/python`, when that file exists.
+
+### Use
+
+```
+venv_python(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Path | None
+
+---
+
+## venv_usable
+
+True when `venv_python` finds a Python, the `home` its `pyvenv.cfg` names still exists, and it starts.
+
+### Use
+
+```
+venv_usable(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## base_python
+
+The interpreter outside `<root>/.venv` that its `pyvenv.cfg` names: `executable`, else a Python under `home`. `None` when neither is a file outside the venv.
+
+### Use
+
+```
+base_python(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Path | None
+
+---
+
+## rerun_with_base_python
+
+Run `file` under the base Python from `pyvenv.cfg` and return the child's exit code.
+
+### Use
+
+```
+rerun_with_base_python(
+	<file>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### file
+
+##### Description
+
+The Python file to run again, in practice the caller's own `__file__`. The child is passed the arguments of the `@Command - Line` that started this process.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+int
+
+### Raises
+
+`InstallDependenciesError` when `pyvenv.cfg` names no base Python that exists.
