@@ -10,12 +10,6 @@ A page where what one `@Version Control Branch` holds is offered to another, sho
 
 ---
 
-## Fork
-
-A copy of a `@Version Control Repository` that another account holds on the forge. The forge accepts a `## Pull Request` to a repository only from a `@Version Control Branch` of that repository or of a `## Fork` of it.
-
----
-
 ## Release Page
 
 A page about one `@Version Control - Tag`, with a title and a text of its own, listed with those of every other.

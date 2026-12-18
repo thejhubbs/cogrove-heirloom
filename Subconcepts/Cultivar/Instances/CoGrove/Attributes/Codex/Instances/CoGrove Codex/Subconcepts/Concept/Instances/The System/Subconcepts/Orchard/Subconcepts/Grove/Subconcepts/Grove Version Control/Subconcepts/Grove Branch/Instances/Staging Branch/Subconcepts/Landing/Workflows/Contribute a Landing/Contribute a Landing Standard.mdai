@@ -23,9 +23,3 @@ The offer carries a title and summary written as `@Staging Changeset - Its Title
 ## Seen Before It Leaves
 
 `@The User` sees the whole difference, the title and the summary before any of them reaches GitHub. A `@Version Control - Push` to a public repository publishes the difference, so `@The User` approves the difference before the `@Version Control - Push`.
-
----
-
-## Carried by a Fork
-
-The account of `@The User` holds a `@Version Control Forge - Fork` of the other `@Remote Repository`, and the offer travels on a `@Version Control Branch` of that `@Version Control Forge - Fork`. When the `@Remote Repository` of the `@Grove` that contributes is itself a `@Version Control Forge - Fork` of the other `@Remote Repository`, it carries the offer.

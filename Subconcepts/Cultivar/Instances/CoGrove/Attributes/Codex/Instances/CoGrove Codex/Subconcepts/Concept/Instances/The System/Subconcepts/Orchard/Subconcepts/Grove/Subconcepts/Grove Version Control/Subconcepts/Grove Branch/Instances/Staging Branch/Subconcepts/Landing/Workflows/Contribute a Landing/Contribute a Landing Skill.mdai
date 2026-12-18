@@ -22,7 +22,7 @@ The other `@Grove`, given as the link to its `@Remote Repository`.
 
 #### Default
 
-Run `gh repo view --json isFork,parent` in this `@Grove`. When `origin` is a `@Version Control Forge - Fork`, the other `@Grove` is the repository `origin` was made from. Otherwise ask `@The User`.
+Ask `@The User`.
 
 ### Work
 
@@ -88,9 +88,9 @@ Write the title and summary as `@Contribute a Landing Standard - Its Title and S
 
 ### Open It
 
-`@Contribute a Landing Standard - Carried by a Fork` says where the offer travels. If `@The User` holds no `@Version Control Forge - Fork` of the other `@Remote Repository`, `gh repo fork <owner>/<name>` makes one. Follow `@Repository Administration - Care` and make the `@Version Control Forge - Fork` only when `@The User` agrees.
+Run `gh pr create --repo <owner>/<name> --base staging --head <account>:<branch> --no-maintainer-edit` with the approved title and summary. The `--no-maintainer-edit` flag keeps the owner of the other `@Grove` from pushing to the `@Version Control Branch` that holds the offer.
 
-Run `gh pr create --repo <owner>/<name> --base staging --head <account>:<branch> --no-maintainer-edit` with the approved title and summary. The `--no-maintainer-edit` flag keeps the owner of the other `@Grove` from pushing to the `@Version Control Forge - Fork`.
+GitHub may need a repository on the account of `@The User` to hold that `@Version Control Branch`. Follow `@Repository Administration - Care` and make one only when `@The User` agrees.
 
 If an offer from the same `@Version Control Branch` is already open, a `@Version Control - Push` to that `@Version Control Branch` updates the open offer, so open no other. Change the title or summary of an open offer only after `@The User` approves the new wording.
 
