@@ -82,7 +82,7 @@ str
 
 ## OperatingSystemError
 
-Raised where the `@Operating System` did not do an `@Operating System - Job`: it has no way to, or it refused. The message says which. A subclass of `RuntimeError`.
+A `RuntimeError` raised when the `@Operating System` has no way to carry out a request or refuses it. The message says which.
 
 ---
 
@@ -127,7 +127,7 @@ way_here(
 
 ##### Description
 
-The map of one `@Operating System - Job`, as `@Operating System Standard - A Job - The Map` shapes it.
+The map of one `@External Feature Wrapper` under `@Operating System Standard - Features - The Map`.
 
 ##### Positional
 
@@ -141,7 +141,7 @@ Mapping[str, Way | None]
 
 ##### Description
 
-What the job does, as a verb and its object, to follow "has no way to".
+What the caller is asking for, as a verb and its object, to follow "has no way to".
 
 ##### Required
 
@@ -163,7 +163,7 @@ Way
 
 ## resolve_systems
 
-Each `@Operating System` `@Instance` a process is on, and the warnings: each `@Instance` whose tests all hold, followed by each parent above it in turn, with none repeated. An `@Instance` with no test is reached only through a `@Variant` of it. No match is a warning, and so is a test of an unknown kind, which leaves its `@Instance` unmatched.
+Each `@Operating System` `@Instance` a process is on, and the warnings: each `@Instance` whose tests all hold, followed by each parent above it in turn, with none repeated. An `@Instance` with no test is reached only through a `@Variant` of it. On Linux, `@Unix OS - Detection` matches even when the distribution has no entry of its own. No match is a warning, and so is a test of an unknown kind, which leaves its `@Instance` unmatched.
 
 ### Use
 

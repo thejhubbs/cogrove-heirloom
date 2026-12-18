@@ -12,7 +12,7 @@ When one `@Operating System` descends from another `@Operating System`, or is th
 
 A fact sits on the `@Instance` of the most specific `@Operating System` it holds for, and on a parent where it holds for each `@Variant` of the parent. A `@Machine` whose `@Operating System` has no `@Instance` goes by the nearest one it can identify.
 
-A fact stays where it is likeliest to be looked for. How one `@Operating System` does an `@Operating System - Job` belongs to the `@Concept` of that job. What the `@Coding Agent Harness` or the `@IDE` does on one `@Operating System` alone belongs to the `@Instance` of the `@Coding Agent Harness` or of the `@IDE`, and names the `@Operating System` there. An `@Operating System` `@Instance` leaves a `@Concept Reference` to such a fact where that helps.
+A fact stays where it is likeliest to be looked for. How one `@Operating System` carries out a request belongs to the `@External Feature Wrapper` for that request. What the `@Coding Agent Harness` or the `@IDE` does on one `@Operating System` alone belongs to the `@Instance` of the `@Coding Agent Harness` or of the `@IDE`, and names the `@Operating System` there. An `@Operating System` `@Instance` leaves a `@Concept Reference` to such a fact where that helps.
 
 ---
 
@@ -26,33 +26,33 @@ A test reads what every process on the `@Operating System` can read. A variable 
 
 ---
 
-## A Job
-
-How an `@Operating System - Job` is built, so that each one reads like the last.
+## Features
 
 ### One `@Concept` Each
 
-A job is a `@Subconcept` of `@Operating System`, named `Operating System <Job>`. Its `@Spec` says what is promised wherever it runs. What one `@Operating System` does to keep that promise goes in its `@Standard`, under the name of that `@Operating System`, where a reader needs more than the code.
+Each `@External Feature Wrapper` of `@Operating System` is a `@Subconcept` named `Operating System <Feature>`. The `@Spec` of `@Operating System` names it and says what a caller can ask for. Its own `@Spec` gives the full promise wherever it runs.
 
-### Asked in the Words of the Job
+Where a reader needs more than the code to understand how one `@Operating System` keeps the promise, the feature's `@Standard` explains it under the name of that `@Operating System`.
 
-Each public name of a job says what is wanted, such as `turn_timer_on`, and takes nothing that only one `@Operating System` would understand. The `@Cultivar` that asks keeps why it asks, and what a limit or a name is for.
+### Asked in the Words of the Caller
+
+Each public name says what is wanted, such as `turn_timer_on`, and takes nothing that only one `@Operating System` would understand. The `@Cultivar` that asks keeps why it asks, and what a limit or a name is for.
 
 ### The Map
 
-The `@Py Module` of a job holds one map, `_WAYS`, from each `@Operating System` `@Instance` to its way to do the job. Every `@Instance` has a line.
+Each feature's `@Py Module` holds one map, `_WAYS`, from each `@Operating System` `@Instance` to the way it carries out the request. Every `@Instance` has a line.
 
-Each member of the family named under `@Operating System - Support` needs a way to keep the promise in the job's `@Spec`. Where a member uses its parent's way, its line names that way.
+Each member of the family named under `@Operating System - Support` needs a way to keep the promise in the feature's `@Spec`. Where a member uses its parent's way, its line names that way.
 
-Outside the family the line holds `None`. Inside the family `None` marks work still owed. A missing way never sends a job back to a parent.
+Outside the family the line holds `None`. Inside the family `None` marks work still owed. A missing way never sends a request back to a parent.
 
-A way is one `def` where the job is one act, and a class where the job is several. Each way in one map is called alike, and its names are the job's own, not those of the tool behind it.
+A way is one `def` for a single operation and a class for several. Each way in one map is called alike and uses the names the caller knows.
 
-`@Operating System Py Module Wrapper - way_here` picks the way. Nothing else in a job asks which `@Operating System` it is on.
+`@Operating System Py Module Wrapper - way_here` picks the way. Nothing else in the feature asks which `@Operating System` it is on.
 
 #### `@Example Block`
 
-A job that rings a bell. A Mac rings the one every Unix has. Windows sits outside the supported family.
+A caller asks the `@Operating System` to ring a bell. A Mac rings the one every Unix has. Windows sits outside the supported family.
 
 ```python
 _WAYS = {
@@ -71,11 +71,11 @@ def ring_bell(times: int) -> None:
 
 ### Failing
 
-A job that is not done raises `@Operating System Py Module Wrapper - OperatingSystemError`, whether there is no way to do it or the `@Operating System` refused, and the message says which. What the caller got wrong raises `ValueError`.
+When a request fails, the `@External Feature Wrapper` raises `@Operating System Py Module Wrapper - OperatingSystemError`, whether there is no way to do it or the `@Operating System` refused, and the message says which. What the caller got wrong raises `ValueError`.
 
 #### When a Failure Stops Nothing
 
-A job whose `@Spec` promises that a failure stops nothing catches the error itself, and returns the reason in its place. A job that does many at once carries on past the one that failed, and returns the reason for each.
+Where the feature's `@Spec` promises that a failure stops nothing, the feature catches the error and returns the reason. Where it handles several requests at once, it carries on past the one that failed and returns the reason for each failure.
 
 #### Never Half Done
 

@@ -142,12 +142,25 @@ def test_an_ai_session_on_windows_is_told_windows_with_no_warning(monkeypatch, t
 	assert "warnings" not in payload
 
 
-def test_a_system_with_no_instance_is_a_warning(monkeypatch, tmp_path) -> None:
+@pytest.mark.parametrize("release", [{"ID": "debian"}, {"ID": "fedora"}, {}])
+def test_a_session_on_linux_with_no_more_specific_match_is_told_unix(monkeypatch, tmp_path, release) -> None:
 	payload = _start_a_session(
 		monkeypatch=monkeypatch,
 		tmp_path=tmp_path,
 		environ=_IN_HARNESS,
 		platform="linux",
+		release=release,
+	)
+	assert payload["operating_systems"] == ["Unix OS"]
+	assert "warnings" not in payload
+
+
+def test_a_system_with_no_instance_is_a_warning(monkeypatch, tmp_path) -> None:
+	payload = _start_a_session(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+		platform="unknown",
 	)
 	assert payload["operating_systems"] == []
 	assert payload["warnings"] == ["no `@Operating System` `@Instance` matches this `@Machine`"]

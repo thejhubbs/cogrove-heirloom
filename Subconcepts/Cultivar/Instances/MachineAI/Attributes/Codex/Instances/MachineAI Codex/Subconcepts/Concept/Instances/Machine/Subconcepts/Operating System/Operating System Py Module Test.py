@@ -179,13 +179,21 @@ def _on(monkeypatch, *, platform: str, kernel: str, release: dict[str, str]) -> 
 	monkeypatch.setattr(operating_system_py_module, "release_fields", lambda: release)
 
 
-# WSL runs Ubuntu, so both match there, and the more specific one is the answer. A
-# Linux nothing names goes by the family.
+# The same detection records serve the session and each feature.
+def test_linux_cannot_select_a_family_with_no_matching_record(monkeypatch) -> None:
+	monkeypatch.setattr(operating_system_py_module, "system_records", lambda: [_record("Unix OS")])
+	_on(monkeypatch, platform="linux", kernel="6.8.0-generic", release={"ID": "debian"})
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="matches this"):
+		operating_system_py_module.this_system()
+
+
+# Each distribution carries its family. The most specific match answers.
 @pytest.mark.parametrize(
 	("platform", "kernel", "release", "system"),
 	[
 		("linux", "6.18.58.1-microsoft-standard-WSL2", {"ID": "ubuntu"}, "WSL OS"),
 		("linux", "6.8.0-52-generic", {"ID": "ubuntu"}, "Ubuntu OS"),
+		("linux", "6.8.0-generic", {"ID": "debian"}, "Unix OS"),
 		("linux", "6.12.9-arch1-1", {"ID": "arch"}, "Unix OS"),
 		("darwin", "25.1.0", {}, "Mac OS"),
 		("win32", "11", {}, "Windows OS"),
@@ -206,15 +214,15 @@ def test_the_way_of_this_system_is_given_and_a_gap_is_named(monkeypatch) -> None
 			operating_system_py_module.way_here(ways, job="boil water")
 
 
-# Windows can be identified even if a job mistakenly gives it a way.
-def test_a_filed_system_outside_the_family_cannot_run_a_job(monkeypatch) -> None:
+# Windows can be identified even if a feature mistakenly gives it a way.
+def test_a_filed_system_outside_the_family_cannot_run_a_feature(monkeypatch) -> None:
 	_on(monkeypatch, platform="win32", kernel="11", release={})
 	assert operating_system_py_module.this_system() == "Windows OS"
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match="Windows OS"):
 		operating_system_py_module.way_here({"Windows OS": "kettle"}, job="boil water")
 
 
-def test_an_unknown_platform_never_gets_a_unix_job(monkeypatch) -> None:
+def test_an_unknown_platform_never_gets_a_unix_feature(monkeypatch) -> None:
 	_on(monkeypatch, platform="unknown", kernel="", release={})
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match="matches this"):
 		operating_system_py_module.way_here({"Unix OS": "kettle"}, job="boil water")
@@ -229,13 +237,13 @@ def test_two_siblings_cannot_choose_a_way_by_file_order(monkeypatch) -> None:
 		operating_system_py_module.this_system()
 
 
-def test_a_job_on_wsl_uses_the_most_specific_way(monkeypatch) -> None:
+def test_a_feature_on_wsl_uses_the_most_specific_way(monkeypatch) -> None:
 	_on(monkeypatch, platform="linux", kernel="Microsoft", release={"ID": "ubuntu"})
 	ways = {"Unix OS": "pan", "Ubuntu OS": "pot", "WSL OS": "kettle"}
 	assert operating_system_py_module.way_here(ways, job="boil water") == "kettle"
 
 
-def test_a_variant_never_borrows_a_way_the_job_gave_only_to_its_parent(monkeypatch) -> None:
+def test_a_variant_never_borrows_a_way_the_feature_gave_only_to_its_parent(monkeypatch) -> None:
 	_on(monkeypatch, platform="linux", kernel="Microsoft", release={"ID": "ubuntu"})
 	ways = {"Ubuntu OS": "kettle", "WSL OS": None}
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match="WSL OS"):
@@ -271,20 +279,20 @@ def test_an_invalid_declaration_cannot_authorize_a_job(test_grove: Path, monkeyp
 		operating_system_py_module.way_here({"Mac OS": "kettle"}, job="boil water")
 
 
-# A new `@Operating System`, or a new job, leaves no gap unsaid.
-def test_the_ways_of_each_job_name_every_operating_system() -> None:
+# A new `@Operating System`, or a new feature, leaves no gap unsaid.
+def test_the_ways_of_each_feature_name_every_operating_system() -> None:
 	systems = {record.name for record in operating_system_py_module.system_records()}
-	jobs = sorted(Concept.parse(value="Operating System").collector("Subconcepts").glob("*/* Py Module.py"))
-	assert jobs
-	for job in jobs:
-		module = importlib.import_module(job.stem.lower().replace(" ", "_"))
-		assert set(module._WAYS) == systems, job.stem
-		assert module._WAYS["Windows OS"] is None, job.stem
+	features = sorted(Concept.parse(value="Operating System").collector("Subconcepts").glob("*/* Py Module.py"))
+	assert features
+	for feature in features:
+		module = importlib.import_module(feature.stem.lower().replace(" ", "_"))
+		assert set(module._WAYS) == systems, feature.stem
+		assert module._WAYS["Windows OS"] is None, feature.stem
 
 
 # Exercise the routes already in use. A new way can start working without changing these cases.
 @pytest.mark.parametrize(
-	("system", "jobs"),
+	("system", "features"),
 	[
 		("Unix OS", ("timer",)),
 		("Ubuntu OS", ("timer", "service")),
@@ -292,11 +300,11 @@ def test_the_ways_of_each_job_name_every_operating_system() -> None:
 		("Mac OS", ("timer", "service", "notification")),
 	],
 )
-def test_each_working_route_still_reaches_its_job(monkeypatch, system: str, jobs: tuple[str, ...]) -> None:
+def test_each_working_route_still_reaches_its_feature(monkeypatch, system: str, features: tuple[str, ...]) -> None:
 	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: system)
-	for job in jobs:
-		module = importlib.import_module(f"operating_system_{job}_py_module")
-		way = operating_system_py_module.way_here(module._WAYS, job=f"run {job}")
+	for feature in features:
+		module = importlib.import_module(f"operating_system_{feature}_py_module")
+		way = operating_system_py_module.way_here(module._WAYS, job=f"run {feature}")
 		assert callable(way)
 
 

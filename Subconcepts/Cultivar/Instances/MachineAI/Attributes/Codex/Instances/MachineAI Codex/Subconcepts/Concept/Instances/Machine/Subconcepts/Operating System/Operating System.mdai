@@ -8,21 +8,31 @@ Keeps what one `@Operating System` does differently from another out of the rest
 
 `@External System Wrapper - Support - Variant Supported`
 
-Support extends to the whole family of `@Unix OS`.
+Support extends to the whole family of `@Unix OS`. Every member must have a way to carry out each request below. A caller asks in the same words wherever it runs and learns why a request could not be met.
 
 ---
 
 ## Reach
 
-The timer needs the `crontab` entry in `@MachineAI Dependency`. The choice of login shell for a remote `@Command` sits under `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` and `@Sync a Remote Machine Skill - Preparation - Identify the Server`.
+`@Operating System Timer` needs the `crontab` entry in `@MachineAI Dependency`. The choice of login shell for a remote `@Command` sits under `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` and `@Sync a Remote Machine Skill - Preparation - Identify the Server`.
 
 ---
 
-## Job
+## Notification
 
-An `@External Feature Wrapper` through which a `@Grove` asks its `@Operating System` to do something, such as show an `@Operating System Notification`.
+`@Operating System Notification` is the `@External Feature Wrapper` for putting a message on the screen of `@The User`. The message can carry a link that a click opens even after the sender has exited.
 
-Every member of the supported family must have a way to do each job. A `@Grove` asks in the same words wherever it runs and learns why a job could not be done.
+---
+
+## Timer
+
+`@Operating System Timer` is the `@External Feature Wrapper` for running a `@Command - Line` every minute the `@Machine` is awake. A caller can check or turn off a timer by name.
+
+---
+
+## Service
+
+`@Operating System Service` is the `@External Feature Wrapper` for keeping a program running within the bounds the caller sets. Where the `@Operating System` cannot enforce those bounds, it refuses to start the program.
 
 ---
 
@@ -30,9 +40,9 @@ Every member of the supported family must have a way to do each job. A `@Grove` 
 
 What tells a running process which `@Operating System` it is on, whether `@The User` started the process or a schedule did. Where the `@Instance` of one `@Operating System` is a `@Variant` of another's, a process on the first is on both.
 
-The most specific match answers for the process. A Linux distribution with no match goes by `@Unix OS`. Where no system can be identified, or two matches leave no single most specific one, no job runs.
+`@Start a Session` names each match and its parents. The most specific match answers a request. A Linux distribution with no more specific match goes by `@Unix OS`. Where no system can be identified or the matches leave no single most specific one, the request goes no further.
 
-A process on `@Windows OS` can read what applies to it. It runs no job there. A `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
+`@Start a Session` can identify `@Windows OS` even though it falls outside the supported family. A `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
 
 ---
 

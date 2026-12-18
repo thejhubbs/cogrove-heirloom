@@ -29,7 +29,7 @@ class SystemRecord:
 	text: str
 
 
-# A job may ask many times in one process. Cache only the location in this
+# A feature may ask many times in one process. Cache only the location in this
 # `@Grove`, so a change to the declaration or detection tests takes effect at once.
 @lru_cache(maxsize=16)
 def _location(name: str, *, root: Path) -> Concept:
@@ -149,10 +149,7 @@ def this_system() -> str:
 		release=release_fields(),
 		kernel=kernel_release(),
 	)
-	# A Linux distribution with no entry of its own still belongs to the Unix family.
 	if not carried:
-		if sys.platform == "linux" and warnings == [NO_SYSTEM_DETECTED]:
-			return "Unix OS"
 		raise OperatingSystemError(", ".join(warnings))
 	parents = {record.parent for record in carried}
 	leaves = [record.name for record in carried if record.name not in parents]
