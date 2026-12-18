@@ -20,13 +20,9 @@ The timer needs the `crontab` entry in `@MachineAI Dependency`. The choice of lo
 
 ## Job
 
-Something a `@Grove` asks of its `@Operating System` in the same words wherever it runs. A job that cannot be done says why.
+An `@External Feature Wrapper` through which a `@Grove` asks its `@Operating System` to do something, such as show an `@Operating System Notification`.
 
-Every member of the family has a way to run an `@Operating System Timer`.
-
-`@Ubuntu OS`, `@WSL OS` and `@Mac OS` have a way to keep an `@Operating System Service` within its bounds.
-
-`@WSL OS` and `@Mac OS` have a way to show an `@Operating System Notification`.
+Every member of the supported family must have a way to do each job. A `@Grove` asks in the same words wherever it runs and learns why a job could not be done.
 
 ---
 

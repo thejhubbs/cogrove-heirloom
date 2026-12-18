@@ -40,9 +40,11 @@ Each public name of a job says what is wanted, such as `turn_timer_on`, and take
 
 ### The Map
 
-The `@Py Module` of a job holds one map, `_WAYS`, from each `@Operating System` `@Instance` to its way to do the job. Every `@Instance` has a line. Two that do the job the same way name the same way.
+The `@Py Module` of a job holds one map, `_WAYS`, from each `@Operating System` `@Instance` to its way to do the job. Every `@Instance` has a line.
 
-A line holds a way exactly where `@Operating System - Job` offers that job. Everywhere else it holds `None`, including outside the family named under `@Operating System - Support`. A missing way never sends a job back to a parent.
+Each member of the family named under `@Operating System - Support` needs a way to keep the promise in the job's `@Spec`. Where a member uses its parent's way, its line names that way.
+
+Outside the family the line holds `None`. Inside the family `None` marks work still owed. A missing way never sends a job back to a parent.
 
 A way is one `def` where the job is one act, and a class where the job is several. Each way in one map is called alike, and its names are the job's own, not those of the tool behind it.
 
@@ -50,7 +52,7 @@ A way is one `def` where the job is one act, and a class where the job is severa
 
 #### `@Example Block`
 
-A job that rings a bell. A Mac rings the one every Unix has, and nobody has found the bell on Windows.
+A job that rings a bell. A Mac rings the one every Unix has. Windows sits outside the supported family.
 
 ```python
 _WAYS = {

@@ -276,15 +276,28 @@ def test_the_ways_of_each_job_name_every_operating_system() -> None:
 	systems = {record.name for record in operating_system_py_module.system_records()}
 	jobs = sorted(Concept.parse(value="Operating System").collector("Subconcepts").glob("*/* Py Module.py"))
 	assert jobs
-	available = {
-		"Operating System Timer": {"Unix OS", "Ubuntu OS", "WSL OS", "Mac OS"},
-		"Operating System Service": {"Ubuntu OS", "WSL OS", "Mac OS"},
-		"Operating System Notification": {"WSL OS", "Mac OS"},
-	}
 	for job in jobs:
 		module = importlib.import_module(job.stem.lower().replace(" ", "_"))
 		assert set(module._WAYS) == systems, job.stem
-		assert {name for name, way in module._WAYS.items() if way is not None} == available[job.parent.name]
+		assert module._WAYS["Windows OS"] is None, job.stem
+
+
+# Exercise the routes already in use. A new way can start working without changing these cases.
+@pytest.mark.parametrize(
+	("system", "jobs"),
+	[
+		("Unix OS", ("timer",)),
+		("Ubuntu OS", ("timer", "service")),
+		("WSL OS", ("timer", "service", "notification")),
+		("Mac OS", ("timer", "service", "notification")),
+	],
+)
+def test_each_working_route_still_reaches_its_job(monkeypatch, system: str, jobs: tuple[str, ...]) -> None:
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: system)
+	for job in jobs:
+		module = importlib.import_module(f"operating_system_{job}_py_module")
+		way = operating_system_py_module.way_here(module._WAYS, job=f"run {job}")
+		assert callable(way)
 
 
 def _declare(root: Path, *, support: str) -> None:
