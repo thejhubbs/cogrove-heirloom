@@ -34,7 +34,7 @@ Deleting the `@Folder` of a `@Grove` leaves the `@Machine` running things for it
 
 #### Sending Work Back to the Repository a Fork Came From
 
-`@Contribute a Landing Skill Wrapper` offers everything the `@Version Control Forge - Fork` has landed as one `@Version Control Forge - Pull Request` that already holds the latest work of the `@Version Control Forge - Fork - Parent`. A `@Version Control Forge - Pull Request` opened directly can leave the other owner with conflicts to settle and can carry words `@The User` never approved.
+`@Contribute a Landing Skill Wrapper` offers everything the fork has landed as one `@Version Control Forge - Pull Request` that already holds the latest work of the `@Remote Repository` the fork was made from. A `@Version Control Forge - Pull Request` opened directly can leave the other owner with conflicts to settle and can carry words `@The User` never approved.
 
 #### Suggesting a Name, or Taking One Up
 
