@@ -1,15 +1,15 @@
 # Concept Hook
 
-Gives a `@Concept` a settled way to let others extend it, so that nobody has to invent one.
+A `@Concept Hook` gives others an established way to extend a `@Concept`.
 
 ---
 
 ## Provider
 
-The `@Concept` that offers the `@Concept Hook`. The `## Provider` says what it accepts and what comes of it, and never has to know who its `## Consumer`s are.
+The `## Provider` is the `@Concept` that offers the `@Concept Hook`. The `## Provider` says what it accepts and what happens next, without having to know who will take up the offer.
 
 ---
 
 ## Consumer
 
-Whatever takes up the offer, whether a file, a `@Concept` or a whole `@Cultivar`. A `## Consumer` names the `## Provider` in its own files and leaves the files of the `## Provider` as they are.
+A file, a `@Concept` or a whole `@Cultivar` becomes a `## Consumer` by taking up the offer. A `## Consumer` names the `## Provider` in its own files and leaves the files of the `## Provider` untouched.

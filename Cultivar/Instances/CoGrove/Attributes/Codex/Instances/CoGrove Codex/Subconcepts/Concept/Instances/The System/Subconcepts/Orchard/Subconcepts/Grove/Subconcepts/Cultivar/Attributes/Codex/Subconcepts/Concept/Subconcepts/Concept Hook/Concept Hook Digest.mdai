@@ -4,22 +4,22 @@
 
 ## Choose Your Hook
 
-The choice depends on who acts on what a `@Concept Hook - Consumer` writes, and on how much the `@Concept Hook - Consumer` has to write.
+Who acts on the answer, and how much does a `@Concept Hook - Consumer` need to write?
 
 ### `@Tag Hook`
 
-A `@Tag Hook` is a reminder in `@Prose` that points back to a `@Concept`, and a courtesy for the `@Agent` to uphold. It fits when knowing is enough and nothing breaks if the reminder is missed.
+Choose a `@Tag Hook` when a reminder is enough and nothing breaks if the reader misses it. A `@Tag Hook` points back to the `@Concept` that applies to the file. Honoring the reminder is a courtesy left to the `@Agent`.
 
 ### `@Heading Hook`
 
-A `@Heading Hook` is a section that the `@Concept Hook - Provider` collects from every `@Concept Hook - Consumer` at one moment of its work. It fits when every answer has to be acted on and each answer fits in one section.
+Choose a `@Heading Hook` when each answer fits in one section and the `@Concept Hook - Provider` has to act on every answer. At a particular point in its work, the `@Concept Hook - Provider` collects a section from each `@Concept Hook - Consumer`.
 
-Where a `@Concept` reads a section from each file of its own kind, such as each `@Instance` of it, the section is part of the layout of that file.
+When a `@Concept` reads a section from each file of its own kind, as it might from each of its own `@Instance`s, the section is part of the file layout.
 
 ### `@Instance Hook`
 
-An `@Instance Hook` is a collection of complex behavior, with a `@Concept` for each piece. It fits when a `@Concept Hook - Consumer` brings work of its own to run, such as a `@Skill` or code.
+Choose an `@Instance Hook` when a `@Concept Hook - Consumer` supplies work of its own, such as a `@Skill` or code, for the `@Concept Hook - Provider` to run. Each piece of work is complex enough to have a `@Concept` of its own.
 
 ### `@Facet` as a `@Concept Hook`
 
-A new `@Facet` is a kind of file that any `@Concept` can carry, which the `@Concept Hook - Provider` finds and acts on. It fits when each answer needs a whole file with a fixed layout. `@Facet Standard - A Facet a Cultivar Defines` says how a `@Cultivar` adds one.
+Choose a new `@Facet` when each answer needs a whole file with a fixed layout. Any `@Concept` can carry a file of that kind, and the `@Concept Hook - Provider` finds and acts on each one. `@Facet Standard - A Facet a Cultivar Defines` says how a `@Cultivar` adds one.
