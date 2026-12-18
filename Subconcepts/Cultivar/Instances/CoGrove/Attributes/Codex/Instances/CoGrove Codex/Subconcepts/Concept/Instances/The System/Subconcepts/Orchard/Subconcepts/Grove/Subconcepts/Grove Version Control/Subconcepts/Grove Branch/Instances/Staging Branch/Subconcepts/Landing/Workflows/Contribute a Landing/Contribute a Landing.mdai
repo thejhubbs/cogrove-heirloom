@@ -1,6 +1,6 @@
 # Contribute a Landing
 
-Offer what a `@Version Control Forge - Fork` has landed to its `@Version Control Forge - Fork - Parent`, whose owner decides what lands there.
+Offer what a fork has landed to the `@Remote Repository` the fork was made from, whose owner decides what lands there.
 
 ---
 
@@ -8,7 +8,7 @@ Offer what a `@Version Control Forge - Fork` has landed to its `@Version Control
 
 ### `@Outbound Messaging`
 
-The title and summary of the `@Version Control Forge - Pull Request` reach the owner of the `@Version Control Forge - Fork - Parent` under the name of `@The User`.
+The title and summary of the `@Version Control Forge - Pull Request` reach the owner of the `@Remote Repository` the fork was made from under the name of `@The User`.
 
 ---
 
@@ -16,15 +16,15 @@ The title and summary of the `@Version Control Forge - Pull Request` reach the o
 
 ### Work Flows Back
 
-Work that lands in a `@Grove` whose `@Remote Repository` is a `@Version Control Forge - Fork` can reach the `@Version Control Forge - Fork - Parent`.
+Work that lands in a `@Grove` whose `@Remote Repository` is a fork can reach the `@Remote Repository` the fork was made from.
 
-### The Owner of the Parent Decides
+### The Other Owner Decides
 
-`@Contribute a Landing` lands nothing on the `@Version Control Forge - Fork - Parent`. The owner of the `@Version Control Forge - Fork - Parent` reads what is offered and decides through `@Accept a Landing` whether it lands.
+`@Contribute a Landing` lands nothing on the `@Remote Repository` the fork was made from. The owner of the other `@Remote Repository` reads what is offered and decides through `@Accept a Landing` whether it lands.
 
 ### Nothing Left to Settle
 
-Everything offered has already landed on the `@Version Control Forge - Fork`. The offer also holds all the work that the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` held when the offer was made, so the owner of the `@Version Control Forge - Fork - Parent` can merge the offer as it stood then. The `@Grove` that contributes settles each conflict between its own work and the work of the `@Version Control Forge - Fork - Parent`.
+Everything offered has already landed on the fork. The offer also holds all the work that the `@Staging Branch` of the other `@Remote Repository` held when the offer was made, so the owner of the other `@Remote Repository` can merge the offer as it stood then. The `@Grove` that contributes settles each conflict between its own work and the work of the other `@Remote Repository`.
 
 ### Nothing Asked Is Lost
 

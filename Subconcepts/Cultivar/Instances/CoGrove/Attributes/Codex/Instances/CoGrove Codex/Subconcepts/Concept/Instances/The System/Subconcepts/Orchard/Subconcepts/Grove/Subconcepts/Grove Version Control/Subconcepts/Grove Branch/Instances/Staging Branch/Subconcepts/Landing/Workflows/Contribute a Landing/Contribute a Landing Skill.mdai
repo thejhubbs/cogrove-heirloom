@@ -12,7 +12,7 @@
 
 ## Goal
 
-Offer the owner of the `@Version Control Forge - Fork - Parent` everything this `@Grove` has landed that the `@Version Control Forge - Fork - Parent` lacks, as one `@Version Control Forge - Pull Request` they can read and merge without settling anything first.
+Offer the owner of the `@Remote Repository` the fork was made from everything this `@Grove` has landed that the other `@Remote Repository` lacks, as one `@Version Control Forge - Pull Request` they can read and merge without settling anything first.
 
 ---
 
@@ -24,11 +24,11 @@ Read `@Contribute a Landing` and `@Contribute a Landing Standard`.
 
 ### Check That `origin` Is a Fork
 
-Run `gh repo view --json isFork,parent` in the `@Grove` to learn whether `origin` is a `@Version Control Forge - Fork` and which repository is its `@Version Control Forge - Fork - Parent`. If `origin` is not a `@Version Control Forge - Fork`, tell `@The User` that `@Contribute a Landing Standard - Only From a Fork` rules out the contribution, and stop.
+Run `gh repo view --json isFork,parent` in the `@Grove` to learn whether `origin` is a fork and which repository the fork was made from. If `origin` is not a fork, tell `@The User` that `@Contribute a Landing Standard - Only From a Fork` rules out the contribution, and stop.
 
 ### See What Would Be Offered
 
-Run `gh api repos/<parent>/compare/staging...<owner>:staging` to learn how many commits the `@Staging Branch` of the `@Version Control Forge - Fork` is ahead of the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` and how many commits it is behind. If the `@Version Control Forge - Fork` is ahead by none, tell `@The User` there is nothing to contribute, and stop.
+Run `gh api repos/<parent>/compare/staging...<owner>:staging` to learn how many commits the `@Staging Branch` of the fork is ahead of the `@Staging Branch` of the other `@Remote Repository` and how many commits it is behind. If the fork is ahead by none, tell `@The User` there is nothing to contribute, and stop.
 
 Only work that has landed is offered. If `@The User` wants work on the `@Dev Branch` or in a `@Work Grove` included, land that work first.
 
@@ -36,13 +36,13 @@ Only work that has landed is offered. If `@The User` wants work on the `@Dev Bra
 
 ## The Steps
 
-### Catch Up With the Parent
+### Bring In What the Other Owner Landed
 
-If the `@Version Control Forge - Fork` is behind, run `@Sync a Grove Skill`, which brings in the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` and lands the sync on the `@Version Control Forge - Fork`. The owner of the `@Version Control Forge - Fork - Parent` may land more work while you catch up, so compare the two again after each `@Landing`. Continue once the `@Version Control Forge - Fork` is behind by none.
+If the fork is behind, run `@Sync a Grove Skill`, which brings in the `@Staging Branch` of the other `@Remote Repository` and lands the sync on the fork. The other owner may land more work while you catch up, so compare the two again after each `@Landing`. Continue once the fork is behind by none.
 
 #### The Source
 
-`@Sync a Grove` reads the `HEAD` of its source, and the `HEAD` of a link is the `@Main Branch`. Pass `@Sync a Grove Skill` a folder on the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` as its Source. Make that folder outside the `@Grove` with `git clone --single-branch --branch staging <link> <folder>`.
+`@Sync a Grove` reads the `HEAD` of its source, and the `HEAD` of a link is the `@Main Branch`. Pass `@Sync a Grove Skill` a folder on the `@Staging Branch` of the other `@Remote Repository` as its Source. Make that folder outside the `@Grove` with `git clone --single-branch --branch staging <link> <folder>`.
 
 ### Agree the Title and Summary With `@The User`
 
@@ -52,15 +52,15 @@ Under `@Outbound Messaging - Care`, show the title and summary to `@The User` an
 
 ### Open the Pull Request
 
-Run `gh pr create --repo <parent> --base staging --head <owner>:staging --no-maintainer-edit` with the approved title and summary. The `--no-maintainer-edit` flag keeps the owner of the `@Version Control Forge - Fork - Parent` from pushing to the `@Staging Branch` of the `@Version Control Forge - Fork`.
+Run `gh pr create --repo <parent> --base staging --head <owner>:staging --no-maintainer-edit` with the approved title and summary. The `--no-maintainer-edit` flag keeps the other owner from pushing to the `@Staging Branch` of the fork.
 
-If a `@Version Control Forge - Pull Request` from the `@Staging Branch` of the `@Version Control Forge - Fork` is already open, each newer `@Landing` has joined it, so open no other. Change the title or summary of the open `@Version Control Forge - Pull Request` only after `@The User` approves the new wording.
+If a `@Version Control Forge - Pull Request` from the `@Staging Branch` of the fork is already open, each newer `@Landing` has joined it, so open no other. Change the title or summary of the open `@Version Control Forge - Pull Request` only after `@The User` approves the new wording.
 
 ---
 
 ## Completeness Condition
 
-The owner of the `@Version Control Forge - Fork - Parent` has one open `@Version Control Forge - Pull Request` that holds each `@Landing` this `@Grove` made and the `@Version Control Forge - Fork - Parent` lacks. The `@Version Control Forge - Fork` was behind by none when the offer was made, and `@The User` approved the title and summary as sent. `@The User` has the address of the `@Version Control Forge - Pull Request` or knows what prevented the offer.
+The owner of the `@Remote Repository` the fork was made from has one open `@Version Control Forge - Pull Request` that holds each `@Landing` this `@Grove` made and the other `@Remote Repository` lacks. The fork was behind by none when the offer was made, and `@The User` approved the title and summary as sent. `@The User` has the address of the `@Version Control Forge - Pull Request` or knows what prevented the offer.
 
 ---
 

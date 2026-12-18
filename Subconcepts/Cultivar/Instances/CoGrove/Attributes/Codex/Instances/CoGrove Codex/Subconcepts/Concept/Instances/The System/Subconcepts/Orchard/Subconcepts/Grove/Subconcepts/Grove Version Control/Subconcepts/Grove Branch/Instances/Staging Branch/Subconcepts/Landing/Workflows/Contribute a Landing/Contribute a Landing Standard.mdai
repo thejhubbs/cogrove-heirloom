@@ -4,21 +4,21 @@
 
 ## Only From a Fork
 
-`@GitHub Forge` opens a `@Version Control Forge - Pull Request` between two repositories only from a `@Version Control Forge - Fork` to its `@Version Control Forge - Fork - Parent`. A `@Grove` contributes only when its `@Remote Repository` is a `@Version Control Forge - Fork` on `@GitHub Forge`.
+`@GitHub Forge` opens a `@Version Control Forge - Pull Request` between two repositories only from a fork to the repository the fork was made from. A `@Grove` contributes only when its `@Remote Repository` is a fork on `@GitHub Forge`.
 
 ---
 
 ## One Pull Request
 
-The offer is one `@Version Control Forge - Pull Request` from the `@Staging Branch` of the `@Version Control Forge - Fork` to the `@Staging Branch` of the `@Version Control Forge - Fork - Parent`. The offer holds each `@Landing` that the `@Version Control Forge - Fork` has and the `@Version Control Forge - Fork - Parent` lacks. A `@Landing` made on the `@Version Control Forge - Fork` while the `@Version Control Forge - Pull Request` is open joins the same offer.
+The offer is one `@Version Control Forge - Pull Request` from the `@Staging Branch` of the fork to the `@Staging Branch` of the `@Remote Repository` the fork was made from. The offer holds each `@Landing` that the fork has and the other `@Remote Repository` lacks. A `@Landing` made on the fork while the `@Version Control Forge - Pull Request` is open joins the same offer.
 
-Only the `@Grove` that contributes changes what is offered, so the `@Version Control Forge - Pull Request` refuses edits from the owner of the `@Version Control Forge - Fork - Parent`.
+Only the `@Grove` that contributes changes what is offered, so the `@Version Control Forge - Pull Request` refuses edits from the owner of the other `@Remote Repository`.
 
 ---
 
 ## Behind in Nothing
 
-When the offer is made, the `@Staging Branch` of the `@Version Control Forge - Fork` holds every commit on the `@Staging Branch` of the `@Version Control Forge - Fork - Parent`. The `@Grove` that contributes brings those commits in through `@Sync a Grove` and lands them on the `@Version Control Forge - Fork` first.
+When the offer is made, the `@Staging Branch` of the fork holds every commit on the `@Staging Branch` of the `@Remote Repository` the fork was made from. The `@Grove` that contributes brings those commits in through `@Sync a Grove` and lands them on the fork first.
 
 ---
 

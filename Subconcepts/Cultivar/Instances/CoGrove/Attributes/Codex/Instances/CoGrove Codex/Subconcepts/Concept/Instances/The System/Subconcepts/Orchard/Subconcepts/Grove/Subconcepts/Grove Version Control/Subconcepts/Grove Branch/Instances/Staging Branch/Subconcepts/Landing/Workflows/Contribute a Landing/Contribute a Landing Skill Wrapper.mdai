@@ -14,10 +14,10 @@ A pull request to the repository a fork was made from, sending a change back, co
 
 ## Outcome
 
-One open `@Version Control Forge - Pull Request` from the `@Staging Branch` of the `@Version Control Forge - Fork` to the `@Staging Branch` of its `@Version Control Forge - Fork - Parent`.
+One open `@Version Control Forge - Pull Request` from the `@Staging Branch` of the fork to the `@Staging Branch` of the `@Remote Repository` the fork was made from.
 
 ---
 
 ## Promise
 
-The offer will hold everything the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` held when the offer was made, so the owner of the `@Version Control Forge - Fork - Parent` will have nothing to settle before merging. Nothing will reach that owner under the name of `@The User` that `@The User` has not approved.
+The offer will hold everything the `@Staging Branch` of the `@Remote Repository` the fork was made from held when the offer was made, so the owner of the other `@Remote Repository` will have nothing to settle before merging. Nothing will reach that owner under the name of `@The User` that `@The User` has not approved.
