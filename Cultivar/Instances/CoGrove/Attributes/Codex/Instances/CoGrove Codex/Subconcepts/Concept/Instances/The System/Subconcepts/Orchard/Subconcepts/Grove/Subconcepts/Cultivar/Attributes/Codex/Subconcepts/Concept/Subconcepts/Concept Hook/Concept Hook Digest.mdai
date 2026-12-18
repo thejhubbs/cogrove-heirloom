@@ -4,22 +4,18 @@
 
 ## Choose Your Hook
 
-Who acts on the answer, and how much does a `@Concept Hook - Consumer` need to write?
-
 ### `@Tag Hook`
 
-Choose a `@Tag Hook` when a reminder is enough and nothing breaks if the reader misses it. A `@Tag Hook` points back to the `@Concept` that applies to the file. Honoring the reminder is a courtesy left to the `@Agent`.
+Use a `@Tag Hook` to tag a file with the name of a `@Concept`.
 
 ### `@Heading Hook`
 
-Choose a `@Heading Hook` when each answer fits in one section and the `@Concept Hook - Provider` has to act on every answer. At a particular point in its work, the `@Concept Hook - Provider` collects a section from each `@Concept Hook - Consumer`.
-
-When a `@Concept` reads a section from each file of its own kind, as it might from each of its own `@Instance`s, the section is part of the file layout.
+Use a `@Heading Hook` to call a `@Function` or follow instructions when something happens, such as when a `@Grove` changes its name.
 
 ### `@Instance Hook`
 
-Choose an `@Instance Hook` when a `@Concept Hook - Consumer` supplies work of its own, such as a `@Skill` or code, for the `@Concept Hook - Provider` to run. Each piece of work is complex enough to have a `@Concept` of its own.
+Use an `@Instance Hook` when the work needs a `@Concept` of its own, such as a `@Skill` to set up a `@Cultivar`.
 
 ### `@Facet` as a `@Concept Hook`
 
-Choose a new `@Facet` when each answer needs a whole file with a fixed layout. Any `@Concept` can carry a file of that kind, and the `@Concept Hook - Provider` finds and acts on each one. `@Facet Standard - A Facet a Cultivar Defines` says how a `@Cultivar` adds one.
+Use a `@Facet` to define a new kind of file that any `@Concept` can carry. `@Facet Standard - A Facet a Cultivar Defines` says how.

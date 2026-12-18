@@ -44,7 +44,7 @@ A `@Visitor` must enter the `## Password` to open a restricted `@GroveHost Site`
 
 ## Relies on the Name
 
-`@Rename a Grove - Offers a Heading Hook - Relies on the Name`
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
 Renaming a `@Grove` changes its `## Hostname`, so the old address stops working.
 
@@ -60,7 +60,7 @@ If the `@GroveHost Machine Entry Point` is `@GroveHost Machine Entry Point - In 
 
 ## Cleans Up on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Cleans Up on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
 A deleted `@Grove` has no `## Hostname`, so its address stops working. Until the next sync, `@GroveHost` still holds the `@GroveHost Machine Entry Point - Site Config` of the `@Grove` and keeps its `@GroveHost Program` running.
 

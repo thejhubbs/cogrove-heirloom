@@ -10,6 +10,6 @@ The base is one whole file, named by its stem. Whoever reads the amending file f
 
 ---
 
-## Offers a `@Tag Hook`
+## Provides a `@Tag Hook`
 
 A file that amends a base carries `@Amendment` as a `@Tag Hook - Tag`, and the text below the `@Tag Hook - Tag` is the `@Concept Reference` of the base. Whoever reads a file that carries the `@Tag Hook - Tag` reads the base in full first.

@@ -52,7 +52,7 @@ You can ask for a short explanation, the evidence behind a result or a summary o
 
 ## Relies on the Name
 
-`@Rename a Grove - Offers a Heading Hook - Relies on the Name`
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
 For each `@Folder`, `@Claude Code Harness` keeps every `@AI Chat` and the `@Coding Agent Harness - Memory` together in a project folder under `~/.claude/projects/`.
 
@@ -70,7 +70,7 @@ If the project folder for the new path does not yet exist, rename the old projec
 
 ## Cleans Up on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Cleans Up on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
 The project folder of a `@Grove` (`## Relies on the Name`) stays under `~/.claude/projects/` once the `@Grove` is gone, and so does that of each `@Work Grove` in it. A `@Grove` later made at the same path opens with each `@AI Chat` and the `@Coding Agent Harness - Memory` of the deleted one.
 

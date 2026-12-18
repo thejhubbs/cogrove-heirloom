@@ -58,7 +58,7 @@ The token never appears on a `@Command - Line`, in the output of a `@Py Script` 
 
 ## Relies on the Name
 
-`@Rename a Grove - Offers a Heading Hook - Relies on the Name`
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
 A `@Remote Repository` often shares the name of its `@Grove` but works just as well under another name.
 
@@ -72,7 +72,7 @@ If `@The User` agrees to the rename, run `gh repo rename <new-name> --repo <owne
 
 ## Stays After `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Stays After Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Stays After Grove Deletion`
 
 A `@Remote Repository` keeps everything that landed there after a `@Machine` deletes its clone, and another clone may still land there.
 

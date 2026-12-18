@@ -1,6 +1,6 @@
 # Heading Hook Py Script Wrapper
 
-Collect each section written for one offer of a `@Heading Hook`, across the `@Cultivar - Ecosystem`.
+Collect every section that uses the specified `@Heading Hook` across the `@Cultivar - Ecosystem`.
 
 ---
 
@@ -8,7 +8,7 @@ Collect each section written for one offer of a `@Heading Hook`, across the `@Cu
 
 ```
 pycli heading_hook_py_script
-	--heading-hook <offer>
+	--heading-hook <heading_hook>
 ```
 
 ---
@@ -19,7 +19,7 @@ pycli heading_hook_py_script
 
 #### Description
 
-The `@Concept Reference` of the offer, as each `@Concept Hook - Consumer` writes it on the first line of its section. Leave off the backticks, which a shell would run as a `@Command - Line`.
+The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consumer` writes it on the first line of the section. Omit the backticks so the shell does not run the `@Concept Reference` as a `@Command - Line`.
 
 #### Required
 
@@ -29,10 +29,10 @@ str
 
 #### Values
 
-`"<Provider> - Offers a Heading Hook - <Name>"`
+`"<Provider> - Provides a Heading Hook - <Name>"`
 
 ---
 
 ## Returns
 
-JSON with one key, `sections`: what `@Heading Hook Py Module Wrapper - collect` returns. A refusal returns `{"error": <message>}` with exit 1.
+The script returns a JSON object with the result of `@Heading Hook Py Module Wrapper - collect` under `sections`. If the `@Concept Reference` is invalid, the script returns `{"error": <message>}` and exits with status 1.

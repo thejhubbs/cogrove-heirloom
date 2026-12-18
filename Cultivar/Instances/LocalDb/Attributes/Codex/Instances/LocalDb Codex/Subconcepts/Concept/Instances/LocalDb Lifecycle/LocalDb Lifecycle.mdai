@@ -6,6 +6,6 @@ How the local database, and each `@Database Table` in it, is created, changed, a
 
 ## Raises Problems
 
-`@Start a Session - Offers a Heading Hook - Raises Problems`
+`@Start a Session - Provides a Heading Hook - Raises Problems`
 
 A database that already exists takes a change to a `@LocalDb Table` only when `@LocalDb Migrate` is run, per `@Sync LocalDb Schema`. Until then the difference reaches the `warnings` of `@Start a Session`, naming each `@Database Table` and the `@Py CLI - Command - Line` that migrates it, so it is not first learned of from the operation that needed the `@Database Table`.

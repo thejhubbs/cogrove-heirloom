@@ -34,6 +34,6 @@ Snapshots: `@LocalDb Data Backup`. Restoring one: `@LocalDb Data Restore`.
 
 ## Warns on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Warns on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
 
 `localdb.db` and each snapshot of it exist in the `@Folder` of the `@Grove` alone, so every row of every `@Database Table` is lost with it.

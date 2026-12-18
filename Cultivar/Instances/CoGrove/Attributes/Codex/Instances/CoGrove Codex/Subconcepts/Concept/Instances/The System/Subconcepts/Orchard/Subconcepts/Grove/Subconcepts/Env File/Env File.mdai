@@ -18,6 +18,6 @@ No commit carries `@Env File`, and no other user of the `@Machine` can read it.
 
 ## Warns on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Warns on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
 
 Each secret value in the `.env` exists in the `@Folder` of the `@Grove` alone. Name each key the `.env` holds, and never a value.

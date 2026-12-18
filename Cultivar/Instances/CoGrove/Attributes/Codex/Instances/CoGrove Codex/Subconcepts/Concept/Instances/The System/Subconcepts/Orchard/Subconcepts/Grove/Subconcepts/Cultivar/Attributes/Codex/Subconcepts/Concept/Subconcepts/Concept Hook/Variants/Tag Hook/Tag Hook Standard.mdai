@@ -4,28 +4,28 @@
 
 ## Using a Tag
 
-A file lists the tags it carries under `` ## `@Tag Hook` ``, which sits first in the `@Mdai Body` of the file. Each tag is an `@Mdai Heading` directly under `` ## `@Tag Hook` ``, written as the `@Concept Reference` of its `@Concept Hook - Provider`.
+A file lists its tags under `` ## `@Tag Hook` `` at the start of the `@Mdai Body`. Each tag is an `@Mdai Heading` one level below `` ## `@Tag Hook` `` and holds only the `@Concept Reference` of the `@Concept Hook - Provider`.
 
 ### Text
 
-The text below a tag can say why the file carries the tag, and names whatever the `@Concept Hook - Provider` of the tag asks for. Many tags need no text at all.
+The text below a tag can explain why the file carries it and includes anything the `@Concept Hook - Provider` requires. Many tags need no text.
 
 ---
 
-## Offering a Tag
+## Providing a Tag
 
-A `@Concept Hook - Provider` makes its offer under `` ## Offers a `@Tag Hook` `` on its own `@Spec`. The offer says what the tag asks of whoever reads a file that carries the tag and which files carry the tag, along with anything the `@Concept Hook - Provider` asks of the text below the tag.
+Under `` ## Provides a `@Tag Hook` `` on its `@Spec`, the `@Concept Hook - Provider` says which files carry the tag, what the reader does on seeing it and what text, if any, belongs below it.
 
 ### `@Example Block`
 
 ```
 # <Fragile>
 
-## Offers a `@Tag Hook`
+## Provides a `@Tag Hook`
 
-Whoever takes down a `@<Book>` whose file carries this tag reads the `@<Book>` at a table and never opens it flat. The file of each `@<Book>` with a loose binding carries the tag, and says below the tag what is loose.
+The file of each `@<Book>` with a loose binding carries this tag and says below it what has come loose. Anyone who takes down a tagged `@<Book>` reads it at a table and never opens it flat.
 ```
 
 ### On the `@Spec` of a Parent
 
-Under `@Variant - Family`, what a parent says under `` ## Offers a `@Tag Hook` `` holds for each `@Variant` of it, so a `@Variant` serves as a tag without that section on its own `@Spec`. A reader who follows a tag to a `@Spec` without the section finds the section on the `@Spec` of a parent.
+Under `@Variant - Family`, each `@Variant` inherits the `@Tag Hook` of its parent. If the `@Spec` of a `@Variant` has no `` ## Provides a `@Tag Hook` `` section, the reader looks for that section on the `@Spec` of a parent.

@@ -30,7 +30,7 @@ Untrusted text is kept only where the `@Grove` never commits it: in an `@Artifac
 
 ---
 
-## Offers a `@Tag Hook`
+## Provides a `@Tag Hook`
 
 Each file that holds untrusted text carries `@Untrusted Text` as a `@Tag Hook - Tag`, and so does each `@File Template` or table definition that shapes one, so that an `@Agent` who reads one cold knows what it holds.
 

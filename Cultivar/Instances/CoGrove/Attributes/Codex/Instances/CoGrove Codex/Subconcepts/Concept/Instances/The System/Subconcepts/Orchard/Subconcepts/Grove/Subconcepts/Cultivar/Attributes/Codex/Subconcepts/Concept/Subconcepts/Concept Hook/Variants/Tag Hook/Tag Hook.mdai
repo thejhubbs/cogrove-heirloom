@@ -1,20 +1,18 @@
 # Tag Hook
 
-Reminds whoever opens a file of a `@Concept` that bears on it.
+A `@Tag Hook` reminds the reader of a file that a `@Concept` applies to it.
 
 ---
 
 ## Tag
 
-A tag is the name of one `@Concept Hook - Provider`, carried by a file that the `@Concept Hook - Provider` bears on.
+A tag names the `@Concept Hook - Provider`. A reader can follow the tag to find out what the `@Concept Hook - Provider` asks of them.
 
 ---
 
 ## Using a Tag
 
-A file keeps the tags it carries together, so a reader can tell a tag from a section about the same `@Concept`. A reader who does not recognize a tag can follow the tag to its `@Concept Hook - Provider` and find out what the tag asks of them.
-
-Any `@Mdai File` can carry a tag, whatever its `@Facet`.
+Any `@Mdai File` can carry a tag, whatever its `@Facet`. A file keeps its tags together so a reader can tell a tag from a section about the same `@Concept`.
 
 ### `@Example Block`
 
@@ -32,7 +30,7 @@ The spine is loose.
 
 ---
 
-## Offering a Tag
+## Providing a Tag
 
 A `@Concept` can serve as a tag once its `@Spec` says what the tag asks of a reader.
 
@@ -40,6 +38,6 @@ A `@Concept` can serve as a tag once its `@Spec` says what the tag asks of a rea
 
 ## What a Tag Can Promise
 
-A tag works only when someone notices it. An `@Agent` that reads a tag decides what to do about it, and nothing in `@The System` catches a tag that is missing or does not belong.
+A tag works only when someone notices it. An `@Agent` that reads a tag decides what to do about it. Nothing in `@The System` checks whether a tag is missing or belongs on the file.
 
-That makes a tag easy to add and unsafe to build on. A `@Concept Hook - Provider` that has to collect every file that carries its tag offers a `@Heading Hook` instead.
+A `@Concept Hook - Provider` that needs to collect every tagged file uses a `@Heading Hook` instead.

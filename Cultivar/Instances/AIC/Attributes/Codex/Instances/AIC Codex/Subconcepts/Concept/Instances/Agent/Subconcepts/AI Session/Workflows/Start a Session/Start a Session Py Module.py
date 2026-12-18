@@ -32,8 +32,8 @@ _README = "README.md"
 _GROVE_CHARTER = "Grove Charter"
 _WORK_GROVE = "work_grove"
 _TRIAL_WORK_GROVE = "trial_work_grove"
-# The offer a `@Concept` answers to raise problems here.
-_RAISES_PROBLEMS = "`@Start a Session - Offers a Heading Hook - Raises Problems`"
+# Each `@Concept` that raises problems uses this `@Heading Hook`.
+_RAISES_PROBLEMS = "`@Start a Session - Provides a Heading Hook - Raises Problems`"
 # `files` is long enough that a reader may take it in more than one read, so what an `@Agent` acts on comes before it.
 _WARNINGS = "warnings"
 _FILES = "files"

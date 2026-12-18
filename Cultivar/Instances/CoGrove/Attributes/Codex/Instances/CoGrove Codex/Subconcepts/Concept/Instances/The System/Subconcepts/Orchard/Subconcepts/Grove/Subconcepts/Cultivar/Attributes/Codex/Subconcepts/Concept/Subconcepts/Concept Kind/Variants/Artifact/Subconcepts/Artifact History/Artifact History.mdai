@@ -52,6 +52,6 @@ A `@Work Grove` shares the common git folder of its `@Grove - Primary`, and with
 
 ## Warns on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Warns on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
 
 Each `@Artifact` of the `@Grove` and every earlier version of it exist in its `@Folder` alone. Each file under an `Artifacts/` collector is one. What `@The User` wrote there themselves, such as their `@User Profile`, is what no source can rebuild.

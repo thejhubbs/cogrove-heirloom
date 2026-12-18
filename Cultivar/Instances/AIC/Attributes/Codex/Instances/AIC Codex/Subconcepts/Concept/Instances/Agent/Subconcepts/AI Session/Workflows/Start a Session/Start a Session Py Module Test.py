@@ -267,19 +267,19 @@ def test_raised_problems_become_warnings(monkeypatch, tmp_path) -> None:
 
 # A library: its loans raise problems here, and so does the count of its shelves.
 _LIBRARY = "Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances"
-_RAISES = "## Raises Problems\n\n`@Start a Session - Offers a Heading Hook - Raises Problems`"
+_RAISES = "## Raises Problems\n\n`@Start a Session - Provides a Heading Hook - Raises Problems`"
 _LIBRARY_SPECS = {
 	"Loan Ledger": f"# Loan Ledger\n\nWho holds each book.\n\n---\n\n{_RAISES}\n\nA loan past its due date.\n",
 	"Shelf Count": f"# Shelf Count\n\nHow many books each shelf holds.\n\n---\n\n{_RAISES}\n\nA shelf that cannot be counted.\n",
-	# It speaks of the offer without answering it.
+	# The text mentions the `@Heading Hook` in a sentence.
 	"Reading Room": (
 		"# Reading Room\n\nWhere a book is read without a loan.\n\n---\n\n## Body\n\n"
-		"Nothing here is lent, so nothing here answers `@Start a Session - Offers a Heading Hook - Raises Problems`.\n"
+		"The Reading Room lends nothing and has no reason to use `@Start a Session - Provides a Heading Hook - Raises Problems`.\n"
 	),
 }
 
 
-def test_each_concept_that_answers_the_offer_raises_problems(test_grove: Path) -> None:
+def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path) -> None:
 	for concept, text in _LIBRARY_SPECS.items():
 		path = test_grove / _LIBRARY / concept / f"{concept}.mdai"
 		path.parent.mkdir(parents=True)

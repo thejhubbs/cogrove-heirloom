@@ -36,7 +36,7 @@ The `@Artifact` for a `@Remote Machine` tells a new `@Agent` how to connect, wha
 
 ## Stays After `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Stays After Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Stays After Grove Deletion`
 
 The server copy of a `@Grove` goes on running after the `@Machine - Local` deletes its own copy. The `@Artifact` that says how to reach the server goes with the `@Folder`.
 

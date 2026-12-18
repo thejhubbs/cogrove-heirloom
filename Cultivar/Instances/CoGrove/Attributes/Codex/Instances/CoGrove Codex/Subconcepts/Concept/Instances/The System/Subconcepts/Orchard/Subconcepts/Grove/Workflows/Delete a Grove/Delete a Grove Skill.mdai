@@ -37,10 +37,10 @@ Read `@Delete a Grove`. Where this `@AI Session` is in the `@Grove` to be delete
 
 ### Find What Takes Part
 
-Collect each `@Heading Hook` that `@Delete a Grove` offers.
+Collect each `@Heading Hook` that `@Delete a Grove` provides.
 
 ```
-pycli -C "<Grove>" heading_hook_py_script --heading-hook "Delete a Grove - Offers a Heading Hook - <Name>"
+pycli -C "<Grove>" heading_hook_py_script --heading-hook "Delete a Grove - Provides a Heading Hook - <Name>"
 ```
 
 Read the `answer` of each section, then look in the `@Grove` for what it speaks of. Go on when you could say what the `@Grove` holds that nothing else does, what is kept or running for it outside its `@Folder`, and what of it stands beyond this `@Machine`.

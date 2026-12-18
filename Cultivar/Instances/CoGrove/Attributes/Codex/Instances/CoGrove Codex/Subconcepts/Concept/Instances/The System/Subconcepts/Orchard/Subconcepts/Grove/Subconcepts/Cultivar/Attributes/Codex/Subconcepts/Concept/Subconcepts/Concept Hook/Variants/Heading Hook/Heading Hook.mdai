@@ -1,22 +1,20 @@
 # Heading Hook
 
-Lets a `@Concept` collect a section from every `@Concept` that takes part in one moment of its work, and act on each.
+A `@Heading Hook` lets a `@Concept` specify what to do when another `@Concept` reaches a particular point in its work.
 
 ---
 
-## Offering a `@Heading Hook`
+## Providing a `@Heading Hook`
 
-A `@Concept Hook - Provider` offers a `@Heading Hook` for one moment of its own work. When that moment comes, the `@Concept Hook - Provider` collects each section written for the `@Heading Hook` and acts on every one.
-
-The offer tells a `@Concept Hook - Consumer` when that moment comes, what to write and what comes of it.
+The `@Concept Hook - Provider` says when the `@Heading Hook` runs, what each `@Concept Hook - Consumer` writes and what the `@Concept Hook - Provider` does with it.
 
 ---
 
 ## Using a `@Heading Hook`
 
-A `@Concept Hook - Consumer` takes part by writing one section in a file of its own, and writing the section is all it takes to be collected. The section names the offer it answers, so a reader who meets the section can follow it back to the `@Concept Hook - Provider`.
+A `@Concept Hook - Consumer` uses a `@Heading Hook` by writing a section in one of its own files. The section names the `@Heading Hook` so the reader can follow it back to the `@Concept Hook - Provider`.
 
-What a `@Concept Hook - Provider` collects from a `@Concept Hook - Consumer` can be prose, code or both. The section holds the prose, and a `@Function` of the `@Concept Hook - Consumer` holds the code.
+A `@Heading Hook` can call for `@Prose`, `@Code` or both. The `@Concept Hook - Consumer` writes the prose in the section and the code in a `@Function`.
 
 ### `@Example Block`
 
@@ -25,7 +23,7 @@ What a `@Concept Hook - Provider` collects from a `@Concept Hook - Consumer` can
 
 ## Reports Overdue Loans
 
-`@<Front Desk> - Offers a Heading Hook - Reports Overdue Loans`
+`@<Front Desk> - Provides a Heading Hook - Reports Overdue Loans`
 
 A rare `@<Book>` is overdue if it is still out when the `@<Reading Room>` closes. The `@<Librarian>` on duty has to be told before going home.
 ```
@@ -34,10 +32,10 @@ A rare `@<Book>` is overdue if it is still out when the `@<Reading Room>` closes
 
 ## What the Consumer Can Count On
 
-Each time the moment comes, the `@Concept Hook - Provider` acts on every section written for its `@Heading Hook`. A section that leaves out what the offer asks for is a defect, and the `@Concept Hook - Provider` reports the defect, so no `@Concept Hook - Consumer` is passed over in silence.
+Each time the `@Heading Hook` runs, the `@Concept Hook - Provider` collects every section written for it and acts on each one. If a section leaves out something the `@Heading Hook` requires, the `@Concept Hook - Provider` reports what is missing.
 
 ---
 
 ## What the Provider Can Count On
 
-A `@Concept Hook - Provider` can rename what it offers without silently losing a `@Concept Hook - Consumer`. Each section that still answers the old name is reported.
+When a `@Concept Hook - Provider` renames a `@Heading Hook`, each section that still uses the old name is reported.

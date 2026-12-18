@@ -26,7 +26,7 @@ However far two `@Grove`s have diverged, an `@Agent` judges how to bring changes
 
 ## Warns on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Warns on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
 
 Each commit that no other copy holds is lost with the `@Folder`, along with each `@Version Control - Uncommitted` change and each stash.
 

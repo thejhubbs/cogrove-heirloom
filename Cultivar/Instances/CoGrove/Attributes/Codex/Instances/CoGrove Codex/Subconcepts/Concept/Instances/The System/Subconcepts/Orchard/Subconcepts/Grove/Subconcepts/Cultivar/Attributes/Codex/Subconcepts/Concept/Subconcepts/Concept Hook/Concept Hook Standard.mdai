@@ -4,12 +4,10 @@
 
 ## One Convention
 
-A `@Concept` that lets others extend it offers one of the established kinds of `@Concept Hook`.
+A `@Concept` that lets others extend it uses an established kind of `@Concept Hook`.
 
 ---
 
 ## `@Earn the Complexity`
 
-How little can a `@Concept Hook - Consumer` write and still give the `@Concept Hook - Provider` what it needs? `@Concept Hook Digest - Choose Your Hook` compares the options.
-
-Where several choices fit, the `@Concept Hook - Provider` favors a `@Tag Hook` first and a `@Heading Hook` next. An `@Instance Hook` or a new `@Facet` adds files that someone has to maintain, so each must carry something a single section cannot.
+The `@Concept Hook - Provider` asks the `@Concept Hook - Consumer` to write only what the `@Concept Hook` needs. `@Concept Hook Digest - Choose Your Hook` compares the options.

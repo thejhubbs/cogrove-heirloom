@@ -12,7 +12,7 @@ import heading_hook_py_module
 
 ## collect
 
-Each section written for one offer of a `@Heading Hook`, across the `@Cultivar - Ecosystem`.
+Collects every section that uses the specified `@Heading Hook` across the `@Cultivar - Ecosystem`.
 
 ### Use
 
@@ -28,7 +28,7 @@ collect(
 
 ##### Description
 
-The `@Concept Reference` of the offer, as each `@Concept Hook - Consumer` writes it on the first line of its section. It is read with or without its backticks and its `@`.
+The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consumer` writes it on the first line of the section. The caller can omit the backticks, the `@` or both.
 
 ##### Positional
 
@@ -40,7 +40,7 @@ str
 
 ### Returns
 
-One entry for each section, sorted by `concept`, then by `path`. A section in an `@Artifact` has no entry (`@Heading Hook Standard - Collecting - An Artifact Is Left Out`).
+`collect` returns one entry per section, sorted by `concept` and then by `path`. Under `@Heading Hook Standard - Collecting - An Artifact Is Left Out`, `collect` skips sections in an `@Artifact`.
 
 #### concept
 
@@ -52,11 +52,11 @@ The `@Grove - Path` of the file that holds the section.
 
 #### mdai_heading
 
-The title of the section, as the `@Concept Hook - Consumer` wrote it.
+The title of the section as the `@Concept Hook - Consumer` wrote it.
 
 #### answer
 
-What the section says below its first line, with each `@Mdai Heading` under it.
+Everything below the first line of the section, including each subsection.
 
 #### Type
 
@@ -64,4 +64,4 @@ list[dict]
 
 ### Raises
 
-`ValueError` when `heading_hook` is not the `@Concept Reference` of an offer, or leads to no offer.
+`collect` raises `ValueError` if `heading_hook` has the wrong form or names a `@Heading Hook` that cannot be found.

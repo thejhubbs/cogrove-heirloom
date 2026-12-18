@@ -24,7 +24,7 @@ An `@Agent` needs to know only which `@Work Grove` to use. A `@Work Grove` follo
 
 ## Relies on the Name
 
-`@Rename a Grove - Offers a Heading Hook - Relies on the Name`
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
 Git stores the full path between a `@Grove` and each of its `@Work Grove`s.
 

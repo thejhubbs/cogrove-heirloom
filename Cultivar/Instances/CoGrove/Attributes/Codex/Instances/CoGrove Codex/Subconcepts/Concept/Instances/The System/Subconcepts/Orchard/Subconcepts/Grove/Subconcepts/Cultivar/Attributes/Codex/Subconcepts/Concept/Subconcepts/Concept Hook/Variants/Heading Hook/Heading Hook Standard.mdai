@@ -4,42 +4,44 @@
 
 ## Using a `@Heading Hook`
 
-A `@Concept Hook - Consumer` writes a section titled with the name of the `@Heading Hook`. The first line of the section is the `@Concept Reference` of the offer, which is how a `@Concept Hook - Provider` tells whose section it is. The answer comes below.
+The `@Concept Hook - Consumer` gives the section the name of the `@Heading Hook`. The first line holds only the `@Concept Reference` of the `@Heading Hook`. The rest of the section holds what the `@Concept Hook - Provider` asks for.
 
-`@Mdai Linter` reports a first line that no longer leads to an offer.
+The `@Mdai Linter` reports a `@Concept Reference` that no longer leads to the `@Heading Hook`.
 
 ---
 
-## Offering a `@Heading Hook`
+## Providing a `@Heading Hook`
 
-A `@Concept Hook - Provider` makes its offers under `` ## Offers a `@Heading Hook` `` on its own `@Spec`, and gives each `@Heading Hook` an `@Mdai Heading` of its own there. The offer says when the `@Concept Hook - Provider` collects, what a `@Concept Hook - Consumer` writes and in which file, and what the `@Concept Hook - Provider` does with each section.
+The `@Concept Hook - Provider` gives each `@Heading Hook` its own `@Mdai Heading` under `` ## Provides a `@Heading Hook` `` on its `@Spec`.
 
-Where the `@Concept Hook - Provider` collects code, the offer also describes the `@Function` that the `@Executable Module` of each `@Concept Hook - Consumer` has to offer.
+For each `@Heading Hook`, the `@Concept Hook - Provider` says when it collects the sections, what each `@Concept Hook - Consumer` writes and in which file, and how it acts on each section.
+
+When the `@Concept Hook - Provider` calls a `@Function`, the `@Spec` also describes the `@Function` each `@Concept Hook - Consumer` defines in its `@Executable Module`.
 
 ### `@Example Block`
 
 ```
 # <Front Desk>
 
-## Offers a `@Heading Hook`
+## Provides a `@Heading Hook`
 
 ### Reports Overdue Loans
 
-A `@Concept` that lends says on its `@Spec` what can fall overdue and who has to be told. Each morning the `@<Front Desk>` calls `overdue` on the `@Py Module` of that `@Concept` and expects one line for each overdue `@<Loan>`.
+Each `@Concept` that lends says on its `@Spec` what can fall overdue and who needs to know. Each morning the `@<Front Desk>` calls `overdue` on the `@Py Module` of each lender and expects one line for each overdue `@<Loan>`.
 ```
 
 ---
 
 ## Name
 
-The name of a `@Heading Hook` finishes a sentence about the `@Concept Hook - Consumer`. "The Reading Room reports overdue loans" tells a reader what the section is for before they open the `@Spec` of the `@Concept Hook - Provider`.
+The name of a `@Heading Hook` completes a sentence about the `@Concept Hook - Consumer`. A reader who sees "The Reading Room reports overdue loans" knows what the section is for before opening the `@Spec` of the `@Concept Hook - Provider`.
 
 ---
 
 ## Collecting
 
-Code collects through `@Heading Hook Py Module Wrapper - collect`, and an `@Agent` collects through `@Heading Hook Py Script`, so every `@Heading Hook` is found the same way.
+Code collects sections through `@Heading Hook Py Module Wrapper - collect`. An `@Agent` collects the same sections through `@Heading Hook Py Script`.
 
 ### An `@Artifact` Is Left Out
 
-An `@Artifact` can hold `@Untrusted Text`, and a `@Concept Hook - Provider` acts on what it collects. A section in an `@Artifact` is never collected.
+An `@Artifact` can hold `@Untrusted Text`. Since the `@Concept Hook - Provider` acts on what it collects, the collector skips every `@Artifact`.

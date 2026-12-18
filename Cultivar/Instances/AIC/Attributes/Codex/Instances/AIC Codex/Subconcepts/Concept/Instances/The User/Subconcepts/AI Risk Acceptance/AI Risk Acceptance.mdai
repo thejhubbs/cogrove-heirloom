@@ -42,7 +42,7 @@ What an `@Agent` does while it works to keep the risk small.
 
 ---
 
-## Offers a `@Tag Hook`
+## Provides a `@Tag Hook`
 
 Each permission is a `@Tag Hook - Tag`. The `@Tag Hook - Tag` tells an `@Agent` that the work a file describes takes the permission, so the `@Agent` raises the permission where `## A Point Is Raised Once` calls for it, and takes the `### Care` of the permission as it works.
 

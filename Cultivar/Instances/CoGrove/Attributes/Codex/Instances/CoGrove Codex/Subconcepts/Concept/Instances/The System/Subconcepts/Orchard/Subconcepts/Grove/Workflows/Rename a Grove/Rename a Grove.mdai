@@ -10,7 +10,7 @@ The name of a `@Grove` is the name of its `@Folder` (`@Grove - Name`), so a rena
 
 ---
 
-## Offers a `@Heading Hook`
+## Provides a `@Heading Hook`
 
 ### Relies on the Name
 

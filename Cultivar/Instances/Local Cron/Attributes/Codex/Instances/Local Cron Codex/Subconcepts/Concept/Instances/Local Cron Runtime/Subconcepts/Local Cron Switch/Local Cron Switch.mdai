@@ -18,7 +18,7 @@ The switch turns on in the `@Grove - Primary` alone, since a second scheduler in
 
 ## Relies on the Name
 
-`@Rename a Grove - Offers a Heading Hook - Relies on the Name`
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
 The `@Operating System` holds the path of the `@Grove` while the switch is on, and the switch is found again by that path.
 
@@ -34,7 +34,7 @@ Turn the switch on again where it was on before.
 
 ## Cleans Up on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Cleans Up on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
 While the switch is on, the `@Operating System` starts `@Local Cron Tick` in the `@Folder` of the `@Grove` every minute, and goes on trying once the `@Folder` is gone.
 

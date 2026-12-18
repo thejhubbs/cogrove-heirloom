@@ -124,7 +124,7 @@ Once the sync brings in the newer copy of `@The System`, the `@Grove` gets a `@S
 
 ## Relies on the Name
 
-`@Rename a Grove - Offers a Heading Hook - Relies on the Name`
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
 A `@Grove` planted from another stores the path to its source as `upstream`.
 
@@ -136,7 +136,7 @@ In each other `@Grove` in the `@Orchard` where `git remote get-url upstream` ret
 
 ## Cleans Up on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Cleans Up on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
 A `@Grove` planted from the deleted one still names its path as `upstream`, and a sync there would look for a `@Folder` that is gone.
 

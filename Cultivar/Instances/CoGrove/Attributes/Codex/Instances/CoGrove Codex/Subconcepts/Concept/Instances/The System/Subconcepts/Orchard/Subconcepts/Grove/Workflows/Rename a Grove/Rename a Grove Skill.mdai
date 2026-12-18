@@ -49,7 +49,7 @@ Read `@Rename a Grove`. Where this `@AI Session` is in the `@Grove` to be rename
 ### Find What Relies on the Name
 
 ```
-pycli -C "<Grove>" heading_hook_py_script --heading-hook "Rename a Grove - Offers a Heading Hook - Relies on the Name"
+pycli -C "<Grove>" heading_hook_py_script --heading-hook "Rename a Grove - Provides a Heading Hook - Relies on the Name"
 ```
 
 Read the `answer` of each section it returns. Go on when you could say what each one asks for before the rename, what it asks for after, and which of it this `@Grove` calls for.

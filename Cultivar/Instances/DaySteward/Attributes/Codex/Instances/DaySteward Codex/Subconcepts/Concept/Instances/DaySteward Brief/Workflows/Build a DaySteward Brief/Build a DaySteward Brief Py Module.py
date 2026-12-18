@@ -14,7 +14,7 @@ from mdai_file_py_module import MdaiError, MdaiFile
 _ARTIFACT = "DaySteward Brief Artifact"
 _MATTER = "DaySteward Correspondence Matter"
 _SUMMARY = "Summary"
-# A file that holds untrusted text carries the tag, as `@Untrusted Text - Offers a Tag Hook` says.
+# A file that holds untrusted text carries the tag, as `@Untrusted Text - Provides a Tag Hook` says.
 _TAG_HOOK = "`@Tag Hook`"
 _UNTRUSTED_TEXT = "Untrusted Text"
 _SUGGESTED = "Suggested User Actions"

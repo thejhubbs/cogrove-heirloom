@@ -8,54 +8,52 @@ import system_probe_py_module
 from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNode
 
 
-# The `@Mdai Heading` each offer sits under (`@Heading Hook Standard - Offering a Heading Hook`),
-# as a `@Concept Reference` names it.
-_OFFERS = "Offers a Heading Hook"
+# `@Heading Hook Standard - Providing a Heading Hook`
+_PROVIDER_HEADING = "Provides a Heading Hook"
 
-# An offer as its `@Concept Reference` names it: the stem of the `@Concept Hook - Provider`,
-# then the path to the offer below it.
-_Offer = tuple[str, tuple[str, ...]]
+# The stem of the `@Concept Hook - Provider` and the path to the `@Heading Hook` on its `@Spec`.
+_HookReference = tuple[str, tuple[str, ...]]
 
 
-# An `@Mdai Heading` is matched without its case or the spaces around it, as `@Mdai Linter` matches one.
+# Like the `@Mdai Linter`, ignore case and surrounding spaces when matching an `@Mdai Heading`.
 def _key(mdai_heading: str) -> str:
 	return mdai_heading.strip().casefold()
 
 
-def _split(name: str) -> _Offer:
+def _split(name: str) -> _HookReference:
 	stem, mdai_heading_path = concept_reference_py_module.split_mdai_heading_path(name)
 	return stem, tuple(_key(mdai_heading) for mdai_heading in mdai_heading_path)
 
 
-def _offer(heading_hook: str) -> _Offer:
+def _resolve_hook(heading_hook: str) -> _HookReference:
 	name = heading_hook.strip().strip("`").removeprefix("@")
 	stem, mdai_heading_path = _split(name)
-	if len(mdai_heading_path) != 2 or mdai_heading_path[0] != _key(_OFFERS):
-		raise ValueError(f"{name!r} names no offer, which is written as <Provider> - {_OFFERS} - <Name>")
+	if len(mdai_heading_path) != 2 or mdai_heading_path[0] != _key(_PROVIDER_HEADING):
+		raise ValueError(f"{name!r} does not name a `@Heading Hook`. Expected <Provider> - {_PROVIDER_HEADING} - <Name>")
 	try:
-		offered = MdaiFile.read_concept_reference(name, required=False)
+		section = MdaiFile.read_concept_reference(name, required=False)
 	except MdaiError as exc:
-		raise ValueError(f"{name!r} cannot be followed to an offer: {exc}") from None
-	if offered is None:
-		raise ValueError(f"{name!r} leads to no offer on the `@Spec` of {stem!r}")
+		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: {exc}") from None
+	if section is None:
+		raise ValueError(f"{name!r} names no `@Heading Hook` on the `@Spec` of {stem!r}")
 	return stem, mdai_heading_path
 
 
-# The offer a line answers, where the line is one `@Concept Reference` and nothing else.
-def _answered(line: str) -> _Offer | None:
+# The first line must contain only the `@Concept Reference` of the `@Heading Hook`.
+def _reference(line: str) -> _HookReference | None:
 	match = concept_reference_py_module.CONCEPT_REFERENCE_RE.fullmatch(line.strip())
 	return _split(match.group(1)) if match is not None else None
 
 
-def _sections(mdai_heading_node: MdaiHeadingNode, *, offer: _Offer) -> Iterator[MdaiHeadingNode]:
+def _sections(mdai_heading_node: MdaiHeadingNode, *, hook: _HookReference) -> Iterator[MdaiHeadingNode]:
 	lines = mdai_heading_node.mdai_heading_body_text_lines
-	if lines and _answered(lines[0]) == offer:
+	if lines and _reference(lines[0]) == hook:
 		yield mdai_heading_node
 	for child in mdai_heading_node.mdai_headings:
-		yield from _sections(child, offer=offer)
+		yield from _sections(child, hook=hook)
 
 
-# What a section says below its first line, each `@Mdai Heading` under it included.
+# Keep everything after the first line, including all subsections.
 def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 	lines = mdai_heading_node.mdai_heading_body_lines
 	first = next(index for index, line in enumerate(lines) if line.strip())
@@ -63,21 +61,21 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 
 
 def collect(heading_hook: str) -> list[dict]:
-	offer = _offer(heading_hook)
-	mention = f"@{offer[0]} - "
+	hook = _resolve_hook(heading_hook)
+	mention = f"@{hook[0]} - "
 	sections: list[dict] = []
 	for system_probe_record in system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX])["system_probe_records"]:
 		path = system_probe_record["path"]
-		# `@Heading Hook Standard - Collecting - An Artifact Is Left Out`. A file that could
-		# not be classified has no `@Concept` to answer for its section.
+		# `@Heading Hook Standard - Collecting - An Artifact Is Left Out`
+		# An unclassified file has no known `@Concept Hook - Consumer`.
 		if system_probe_record["concept"] is None or py_lib_py_module.is_artifact_path(path):
 			continue
 		text = (py_bootstrap.GROVE_FOLDER_ROOT / path).read_text(encoding="utf-8")
-		# The parse decides; the substring only spares every other file a parse.
+		# Skip parsing files that never mention the `@Concept Hook - Provider`.
 		if mention not in text:
 			continue
 		for mdai_body_section in MdaiFile.from_text(text).mdai_body_sections:
-			for mdai_heading_node in _sections(mdai_body_section, offer=offer):
+			for mdai_heading_node in _sections(mdai_body_section, hook=hook):
 				sections.append({
 					"concept": system_probe_record["concept"],
 					"path": path,
