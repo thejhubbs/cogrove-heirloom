@@ -28,11 +28,13 @@ The `@External System Wrapper` identifies each part of its `@Concept - Reach` th
 
 ---
 
-## Selection
+## Declaration of Use
 
-The `@External System Wrapper` says how it chooses the outside system for a request and what happens when it cannot tell which one to use.
+The `@Spec` of the `@External System Wrapper` says what determines which outside system answers a request and what happens when that cannot be settled. The kind of support describes the relationship among the systems. The circumstances of the request determine whether there is a choice.
 
-A declaration naming a single fixed `@Instance` settles the choice. Where several independent `@Instance`s can be in use at once, choosing one for a request leaves other work free to use another. Within a `@Variant - Family`, the most specific matching member answers the request.
+A request about work already under way can have just one answer. A request to start work can leave the choice open, even within the same `@External System Wrapper`.
+
+Where `@The User` has a choice, one `@Artifact` holds the supported `@Instance`s in order of preference. A caller can name one for a request. Otherwise the first in the list answers. A choice leaves other requests and the order in the `@Artifact` alone.
 
 ---
 

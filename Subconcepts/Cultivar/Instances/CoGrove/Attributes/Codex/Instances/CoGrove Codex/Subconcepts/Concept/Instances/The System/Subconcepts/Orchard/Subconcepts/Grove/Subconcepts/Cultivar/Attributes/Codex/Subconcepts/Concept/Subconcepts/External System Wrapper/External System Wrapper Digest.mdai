@@ -17,3 +17,13 @@ Choose `@External System Wrapper - Support - Instance Supported` when each syste
 ### What Follows from the Parent?
 
 Choose `@External System Wrapper - Support - Variant Supported` when each system is a kind of the same parent. Ask what you could promise about a new member just by knowing what holds for the parent. Two systems that happen to accept the same `@Command` can still be independent `@Instance`s.
+
+---
+
+## What Settles a Request?
+
+Ask which facts the caller already knows. Every request to `@IDE` goes to the one supported editor. A process runs on a particular `@Operating System`, so `@Operating System - Detection` can settle which member of the family answers. A tool choosing a system to test on could offer a choice within that same family.
+
+`@Coding Agent Harness` can identify the harness running an `@AI Session` while leaving the choice of harness for a new `@AI Session` to the caller. A caller that wants the same one again can ask for it by name.
+
+Describe each case in the `@Spec` as set out in `@External System Wrapper Standard - Declaration of Use`.
