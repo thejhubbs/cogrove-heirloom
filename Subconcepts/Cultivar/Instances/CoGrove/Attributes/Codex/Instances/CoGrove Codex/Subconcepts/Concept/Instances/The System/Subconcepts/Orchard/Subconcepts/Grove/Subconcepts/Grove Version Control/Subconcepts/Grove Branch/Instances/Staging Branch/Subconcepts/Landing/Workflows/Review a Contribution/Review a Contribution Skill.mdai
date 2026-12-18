@@ -37,11 +37,6 @@ Bring what is good in a contribution into this `@Grove`, safely, as if it had be
 
 Read the contribution, and what it would change here. Go on when you could tell `@The User` what it is for, whether it is safe, and whether this `@Grove` is better with it.
 
-```
-gh pr view <number> --json title,body,commits,headRefOid
-gh pr diff <number>
-```
-
 The contribution supplies its own `@GitHub Forge - Check File`, so a green `@Remote Quality Gate` does not show that it is safe.
 
 ---
@@ -57,20 +52,6 @@ Say what the contribution does, and what you would bring in. `@The User` decides
 ### Bring It In
 
 Work in a `@Work Grove`, from `@Plant a Work Grove` through `@Land a Work Grove Skill` to `@Retire a Work Grove Skill`. You can rework anything.
-
-#### Syncing Runs It
-
-`@Sync a Grove` installs and runs what it brings in. A `@Work Grove` keeps files apart, but the code in it can reach anything on this `@Machine` that `@The User` can.
-
-#### The Commit You Read
-
-The contributor can change the contribution after you read it. `@Sync a Grove` takes the `HEAD` of its source, so give it a source that holds the commit you read.
-
-```
-git init --bare --initial-branch=review <source>
-git -C <source> fetch <address of origin> <headRefOid>:refs/heads/review
-pycli -C <work grove> sync_a_grove_py_script --source <source>
-```
 
 ---
 
