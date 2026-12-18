@@ -2,26 +2,30 @@
 
 ---
 
-## Only From a Fork
+## Built on the Other `@Staging Branch`
 
-`@GitHub Forge` opens a `@Version Control Forge - Pull Request` between two repositories only from a fork to the repository the fork was made from. A `@Grove` contributes only when its `@Remote Repository` is a fork on `@GitHub Forge`.
-
----
-
-## One Pull Request
-
-The offer is one `@Version Control Forge - Pull Request` from the `@Staging Branch` of the fork to the `@Staging Branch` of the `@Remote Repository` the fork was made from. The offer holds each `@Landing` that the fork has and the other `@Remote Repository` lacks. A `@Landing` made on the fork while the `@Version Control Forge - Pull Request` is open joins the same offer.
-
-Only the `@Grove` that contributes changes what is offered, so the `@Version Control Forge - Pull Request` refuses edits from the owner of the other `@Remote Repository`.
+The offer starts from the commit that the `@Staging Branch` of the other `@Grove` holds when the offer is made, and the offer asks to land on that `@Staging Branch`. The `@Grove` that contributes settles each conflict between its work and the work of the other `@Grove` before the offer is made.
 
 ---
 
-## Behind in Nothing
+## By the Rules of the Other `@Grove`
 
-When the offer is made, the `@Staging Branch` of the fork holds every commit on the `@Staging Branch` of the `@Remote Repository` the fork was made from. The `@Grove` that contributes brings those commits in through `@Sync a Grove` and lands them on the fork first.
+The offered work follows each `@Standard` of the other `@Grove` and passes the `@Quality Gate` of the other `@Grove` before the offer is made.
 
 ---
 
 ## Its Title and Summary
 
-The `@Version Control Forge - Pull Request` carries a title and summary written as `@Staging Changeset - Its Title and Summary` describes. The summary repeats each paragraph that begins with "Action needed:" in the summary of each `@Landing` offered. Whoever brings the accepted `@Landing` into another `@Grove` reads only the summary of that one `@Landing`.
+The offer carries a title and summary written as `@Staging Changeset - Its Title and Summary` describes. The summary says how the work helps the other `@Grove`. The summary also repeats each paragraph that begins with "Action needed:" in the summary of each `@Landing` the offer draws on.
+
+---
+
+## Seen Before It Leaves
+
+`@The User` sees the whole difference, the title and the summary before any of them reaches GitHub. A `@Version Control - Push` to a public repository publishes the difference, so `@The User` approves the difference before the `@Version Control - Push`.
+
+---
+
+## Carried by a Fork
+
+`@GitHub Forge` accepts a `@Version Control Forge - Pull Request` only from a `@Version Control Branch` of the same repository or of a fork of that repository. The offer travels on a `@Version Control Branch` of a fork of the other `@Remote Repository` that the account of `@The User` holds. When the `@Remote Repository` of the `@Grove` that contributes is such a fork, that `@Remote Repository` carries the offer.

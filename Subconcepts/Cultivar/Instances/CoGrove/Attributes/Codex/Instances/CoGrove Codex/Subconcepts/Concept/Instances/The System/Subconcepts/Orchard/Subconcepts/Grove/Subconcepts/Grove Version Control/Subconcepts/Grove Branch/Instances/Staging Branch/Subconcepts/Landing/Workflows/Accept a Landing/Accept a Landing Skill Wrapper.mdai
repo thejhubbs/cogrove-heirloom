@@ -1,6 +1,6 @@
 # Accept a Landing Skill Wrapper
 
-A pull request from a fork, a contribution from outside, reviewing and merging what someone else sent.
+A pull request from outside, a contribution from a stranger, reviewing what someone else sent.
 
 ---
 
@@ -19,20 +19,20 @@ Pull Request: <Number>
 
 #### Description
 
-The number of the pull request to take in.
+The number of the `@Version Control Forge - Pull Request` to evaluate.
 
 #### Default
 
-Each open one will be listed, and none read.
+Each open offer will be listed, and none will be read.
 
 ---
 
 ## Outcome
 
-A `@Landing` on the `@Staging Branch` for what was given, or a pull request left open or closed with the reason known.
+A verdict on the offer for `@The User`, and a `@Landing` of whatever `@The User` takes.
 
 ---
 
 ## Promise
 
-Nothing of a pull request will be read before `@The User` says so, or run on their `@Machine` before they have heard what it does. What is merged will be a `@Landing` like any other.
+Nothing from an offer will run on this `@Machine` before `@The User` has heard what it does. Whatever lands will be a sound `@Landing` of this `@Grove`, reworked wherever this `@Grove` needed it.

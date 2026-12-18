@@ -1,6 +1,6 @@
 # Contribute a Landing Skill Wrapper
 
-A pull request to the repository a fork was made from, sending a change back, contributing to the original.
+A pull request to someone else's repository, sending a fix or an improvement to another project, contributing back to where a `@Grove` came from.
 
 ---
 
@@ -8,16 +8,42 @@ A pull request to the repository a fork was made from, sending a change back, co
 
 ```
 `@Contribute a Landing Skill`
+`@Grove`: <Grove>
+Work: <Work>
 ```
+
+---
+
+## Arguments Table
+
+### `@Grove`
+
+#### Description
+
+The other `@Grove`, given as the link to its `@Remote Repository`.
+
+#### Default
+
+The repository that the `@Remote Repository` of this `@Grove` was forked from. When there is none, `@The User` will be asked.
+
+### Work
+
+#### Description
+
+The landed work to share, such as one `@Landing` or one change within a `@Landing`.
+
+#### Default
+
+`@The User` will be asked what to share.
 
 ---
 
 ## Outcome
 
-One open `@Version Control Forge - Pull Request` from the `@Staging Branch` of the fork to the `@Staging Branch` of the `@Remote Repository` the fork was made from.
+One open `@Version Control Forge - Pull Request` on the `@Remote Repository` of the other `@Grove`.
 
 ---
 
 ## Promise
 
-The offer will hold everything the `@Staging Branch` of the `@Remote Repository` the fork was made from held when the offer was made, so the owner of the other `@Remote Repository` will have nothing to settle before merging. Nothing will reach that owner under the name of `@The User` that `@The User` has not approved.
+The offer will build on where the other `@Grove` stands and will explain itself in full. Nothing will leave this `@Grove` that `@The User` has not seen and approved.
