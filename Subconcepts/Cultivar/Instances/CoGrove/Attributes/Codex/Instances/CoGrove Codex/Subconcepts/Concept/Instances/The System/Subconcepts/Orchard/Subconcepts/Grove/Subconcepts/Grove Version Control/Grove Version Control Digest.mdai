@@ -64,7 +64,7 @@ To restore an `@Artifact`, use the `@Artifact History Py Script Wrapper - Restor
 
 ### A Merge
 
-Each `@Version Control - Merge` goes through `@Bring Staging In`, `@Make a Landing` or `@Sync a Grove`. The `@Workflow` that starts the merge makes the merge commit. `@Make a Landing` merges each `@Staging Pull Request` it opened, and `@Accept a Landing` merges one that `@Give a Landing` opened from a fork.
+Each `@Version Control - Merge` goes through `@Bring Staging In`, `@Make a Landing` or `@Sync a Grove`. The `@Workflow` that starts the merge makes the merge commit. `@Make a Landing` merges each `@Staging Pull Request`.
 
 ### A Push
 

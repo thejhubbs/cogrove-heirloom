@@ -61,7 +61,7 @@ Install and run nothing of it until they say yes to bring it in.
 
 ### Merge It
 
-The `@Remote Quality Gate` of the pull request has to end green, and `gh pr checks <number> --watch` waits for it. GitHub holds the run of someone new for approval. Until it is approved, `gh pr checks` reports no check, and the run reads as ended with `action_required`. The yes to bring it in covers approving it.
+The `@Remote Quality Gate` of the pull request has to end green, and `gh pr checks <number> --watch` waits for it. Where GitHub holds the run of someone new for approval, the yes to bring it in covers approving it.
 
 Write the title and the summary of the `@Landing` as `@Make a Landing Skill` has them written. Those of the pull request are a draft. Keep each "Action needed:" that holds, in your own words.
 

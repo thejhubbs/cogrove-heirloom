@@ -108,8 +108,6 @@ The disk keeps the letter case a name was given, and finds the file under any ot
 
 ## Cleans Up on `@Orchard` Deletion
 
-`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
 
-`~/.zprofile` holds the line of `@Mac OS - Quirks - An Install Joins PATH in the Profile`, and may hold a note above the line that says what the line is for. Remove both, and leave the rest of `~/.zprofile` as it is.
-
-Removing the line needs no `@Grove`. A terminal that was open before keeps the old `PATH` until it is closed.
+Check `@Mac OS - Quirks - An Install Joins PATH in the Profile` against the current `~/.zprofile`. Once the last command that needs those paths has run, remove only the additions still exclusive to this `@Orchard` and their own comment. Preserve other edits to the same line. Check any links the installer made for the same commands before removing them. Remove the link alone and leave its target in place.

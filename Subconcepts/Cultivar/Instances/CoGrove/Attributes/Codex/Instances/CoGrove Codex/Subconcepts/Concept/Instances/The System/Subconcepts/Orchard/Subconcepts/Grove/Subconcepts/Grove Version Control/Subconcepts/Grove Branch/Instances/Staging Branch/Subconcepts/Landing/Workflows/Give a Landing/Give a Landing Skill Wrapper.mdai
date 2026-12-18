@@ -14,10 +14,10 @@ A pull request to the repository a fork was made from, sending a change upstream
 
 ## Outcome
 
-An open pull request for one `@Landing`, against the `@Staging Branch` of the `@Remote Repository` this one was forked from.
+One open pull request against the `@Staging Branch` of the `@Remote Repository` this one was forked from.
 
 ---
 
 ## Promise
 
-The `@Landing` will reach the other side ready to merge, with each conflict already settled here. No word will be sent that `@The User` has not approved.
+What the `@Grove` landed will reach the other side ready to merge, with each conflict already settled here. No word will be sent that `@The User` has not approved.

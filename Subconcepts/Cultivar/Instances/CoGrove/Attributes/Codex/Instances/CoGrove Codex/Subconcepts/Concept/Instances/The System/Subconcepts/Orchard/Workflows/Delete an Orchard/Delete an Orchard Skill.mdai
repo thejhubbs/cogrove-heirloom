@@ -17,7 +17,7 @@
 
 #### Description
 
-The `@Folder - Root` of the `@Orchard` to delete, with the `@Heirloom` and each `@Grove` in it (`@Orchard - Place`).
+The `@Folder - Root` of the `@Orchard` to remove from this `@Machine`.
 
 #### Required
 
@@ -25,73 +25,67 @@ The `@Folder - Root` of the `@Orchard` to delete, with the `@Heirloom` and each 
 
 ## Goal
 
-With `@The User`, take `@The System` off this `@Machine` for good, so that nothing of its own is left behind and nothing that others made is touched. They know beforehand what goes and what stays, and nothing left on the `@Machine` goes on looking for the `@Orchard`.
+Help `@The User` leave this `@Machine` free of the `@Orchard` and the work it runs. Protect everything they want to keep and everything other work relies on.
 
 ---
 
 ## Preparation
 
-### Work From Outside
+### Start Outside
 
-Where this `@AI Session` is inside the `@Orchard`, ask `@The User` to open `@AI Chat` in a `@Folder` outside it, and to ask there.
+If this `@AI Session` is inside the target, stop and give `@The User` the call to make from outside it, with the full path to this `@Skill` and the `@Orchard`.
 
-Outside the `@Orchard`, `@Start a Session` has no `@Grove` to run in. Work without its bundle, as `@Install a Grove Skill - Preparation - Work Without Start a Session` says. Read `@Delete an Orchard` and `@Delete a Grove`. Each run in a `@Grove` is `pycli -C "<Grove>"`.
+Work without the bundle as in `@Install a Grove Skill - Preparation - Work Without Start a Session`. Read `@Delete an Orchard` and `@Delete a Grove`. Resolve the supplied path and verify the root against `@Orchard - Place` and `@Orchard - Repository`. If the path is ambiguous or leads somewhere unexpected, settle the target with `@The User` before going further.
 
-### Learn the `@Machine`
+### Account for the Whole Folder
 
-Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that matches it and each parent above that `@Instance` in its `@Variant - Family`. Read `@Check a Grove`, which names each thing an install puts in place, and `@Install a Grove Skill`, which puts it there.
+Inspect the `@Orchard - Repository` itself for work held only here, including local commits, stashes and uncommitted changes. Account for the contents of the root even where git ignores them. Check for other filesystems mounted inside it and links to work elsewhere. Keep their contents outside the deletion.
 
-Go on when you know where an install on this `@Machine` writes outside the `@Orchard`, and which of what it brings others made.
+For each `@Grove`, including the serving `@Heirloom`, follow `@Delete a Grove Skill - Preparation - Find What Takes Part`. Include every `@Work Grove`. Judge what would be lost against copies that will survive the whole deletion.
 
-### Find What Each `@Grove` Holds
+### Account for the Machine
 
-For each `@Grove` of the `@Orchard`, the `@Heirloom` among them, find what takes part as `@Delete a Grove Skill - Preparation - Find What Takes Part` says.
-
-### Find What the `@Machine` Holds
-
-Collect in each `@Grove`, since one may speak of what another does not.
+Read the applicable `@Operating System` family and `@Install a Grove Skill` to find where the installation could have written. In each `@Grove` collect the sections for the whole `@Orchard`.
 
 ```
-pycli -C "<Grove>" heading_hook_py_script --heading-hook "Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion"
+pycli -C "<Grove>" heading_hook_py_script --heading-hook "Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion"
 ```
 
-Read the `answer` of each section, then look at the `@Machine` itself. An `@Agent` carried the install out, and may have left what no `@Concept` speaks of. Look for whatever names the `@Orchard` or a `@Folder` in it, and for what arrived on the `@Machine` when the `@Orchard` did.
+Read each `answer`. Where an older or incomplete copy cannot answer, inspect its files and the `@Machine` directly. Check for work left by missing `@Grove`s and changes the installer made on its own. A date or a matching name is a lead. Establish `@Delete an Orchard - What Belongs to the Orchard` from what each item contains and serves.
 
-Go on when you could say of each thing you found whether it is the `@Orchard`'s own (`@Delete an Orchard - What Is Its Own`) or stays (`@Delete an Orchard - What Others Made Stays`).
+Combine the findings into one plan. Keep the serving `@Heirloom` available until the last task that needs it. Omit repairs meant only for other `@Grove`s that will also go. If a loss or a running service remains unexplained, stop with the `@Orchard` intact and tell `@The User` what you could not establish.
 
 ---
 
 ## The Steps
 
-### Agree to All of It at Once
+### Agree on What Goes
 
-Give `@The User` one list, in plain words: what is lost for good, what is taken off the `@Machine`, and what stays. Where something on the list could still be kept, say how. Name what will take `@The User`, such as a password. In the same reply, ask them to close each editor window and each `@AI Chat` that is open in the `@Orchard`.
+Show `@The User` the full path and one list of what would be lost, what would stop working, what would be removed from the `@Machine` and what would remain. Say how to save each irreplaceable item, how to end anything still running elsewhere and where you need their help. Ask them to save any open work, close every window and `@AI Chat` in the `@Orchard` and approve the plan.
 
-Nothing is changed before they say yes to it. A no to one thing keeps that thing. A no to all of it ends the run with the `@Machine` as it stood.
+Wait for approval and confirmation that the windows are closed. A refusal ends the run without changes. For a partial answer, revise the plan and wait for agreement on the whole of it.
 
-### While the `@Orchard` Stands
+### While the Folder Stands
 
-Do what needs the `@Orchard` in order to be done: what each `@Concept` asks for before a delete, and whatever `pycli` turns off or takes down.
+Stop further writes and prevent scheduled work from restarting. Where a backup needs a running service, keep the service available until the backup is complete. Verify that each agreed copy is usable outside the deletion and includes the last writes. If anything to be kept is still at risk, stop.
 
-A run that stops between here and the end leaves the `@Orchard` standing with some of what ran for it turned off, or gone with part of the `@Machine` still to clear. Its `@AI Chat - Hand Off` says which, and what is left to turn on again or to take off.
+Shut down the remaining work that runs for the `@Orchard` and complete the agreed cleanup that needs a `@Grove`.
 
-### The `@Folder`
+Check that the target is still the approved root, the work has stopped and nothing new would be lost. Resolve any change with `@The User` before proceeding. Remove only the agreed `@Folder`, without following links or crossing mounts.
 
-Once `@The User` has said that each one is closed, `rm -rf "<Orchard>"`.
+### Finish Outside
 
-### What the `@Folder` Leaves
+Complete the remaining cleanup in dependency order. Check the `@Machine` again for anything that can still start or look for the `@Orchard`. Tell `@The User` what remains and where this `@AI Chat` is kept.
 
-Take off the rest of what the `@Orchard` alone held on the `@Machine`, each after the last thing that needs it. Then see for yourself that nothing of the `@Orchard`'s own is left on the `@Machine`.
+### If Work Stops Partway
+
+Leave an `@AI Chat - Hand Off` in this conversation. Say what has changed, where the saved work is, what can be turned back on and what still needs attention.
 
 ---
 
 ## Completeness Condition
 
-The `@Folder` of the `@Orchard` is gone with every `@Grove` in it, or everything stands as it was because `@The User` said no. Before anything changed, they knew what each `@Grove` alone held, and agreed to lose it.
-
-Nothing on the `@Machine` still runs for the `@Orchard` or looks for its `@Folder`, and nothing of its own is left there. Whatever others made stands as it stood.
-
-`@The User` knows what still stands beyond this `@Machine` and how to end it, and where this `@AI Chat` is kept.
+The approved `@Orchard` is gone and nothing on this `@Machine` still runs for it or tries to start it. What `@The User` chose to keep is usable outside the `@Orchard`. Other work remains intact. `@The User` can account for what stayed and what went, including any unfinished work if the deletion stopped early.
 
 ---
 

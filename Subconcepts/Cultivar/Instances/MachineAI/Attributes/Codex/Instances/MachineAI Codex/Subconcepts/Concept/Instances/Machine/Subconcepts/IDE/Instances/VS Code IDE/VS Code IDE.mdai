@@ -58,21 +58,23 @@ A terminal inside a window opened in WSL reaches the window through a socket nam
 
 ## Cleans Up on `@Grove` Deletion
 
-`@Delete a Grove - Offers a Heading Hook - Cleans Up on Grove Deletion`
+`@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
-VS Code keeps a storage folder for each `@Folder` it has opened, under `User/workspaceStorage` in its own data folder. That data folder is `~/Library/Application Support/Code` on `@Mac OS`, and `~/.config/Code` on `@Ubuntu OS`. The `workspace.json` in each storage folder names the `@Folder` it was kept for.
+### Before the Delete
+
+VS Code keeps workspace state under `User/workspaceStorage` in its data folder. Read `workspace.json` to match the decoded folder address to this `@Grove` or a `@Work Grove` in it. For a remote window, match the host or distribution as well as the path. Tell `@The User` which workspace state would be lost.
 
 ### After the Delete
 
-Remove each storage folder kept for the `@Grove`, or for a `@Work Grove` it held.
+Once the windows are closed, remove only the agreed storage folders dedicated to the deleted paths. Leave shared workspaces and the editor's shared records intact.
 
 ---
 
 ## Cleans Up on `@Orchard` Deletion
 
-`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
 
-A window opened at the `@Orchard` `@Folder - Root` has a storage folder of its own (`## Cleans Up on Grove Deletion`), which the delete of each `@Grove` leaves in place. Remove it once the `@Folder` of the `@Orchard` is gone. Removing it needs no `@Grove`.
+Apply `## Cleans Up on Grove Deletion` to storage for the `@Orchard` root and its other `@Folder`s too, including those of `@Grove`s already gone.
 
 ---
 

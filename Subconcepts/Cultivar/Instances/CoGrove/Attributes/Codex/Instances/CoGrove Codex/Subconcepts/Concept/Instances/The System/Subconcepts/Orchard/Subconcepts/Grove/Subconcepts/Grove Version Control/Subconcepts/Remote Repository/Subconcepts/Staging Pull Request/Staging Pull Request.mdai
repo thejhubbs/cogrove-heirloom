@@ -22,4 +22,4 @@ By default, `@Make a Landing` merges without waiting for `@The User` because app
 
 ## Held by the `@Workflow` Alone
 
-Only `@Make a Landing` and `@Accept a Landing` wait for the `@Remote Quality Gate`. Nothing blocks a merge outside them, including a merge on GitHub's own page. On a free account, `@GitHub Forge - Branch Protection` blocks no such merge.
+Only `@Make a Landing` waits for the `@Remote Quality Gate`. Nothing blocks a merge outside `@Make a Landing`, including a merge on GitHub's own page. On a free account, `@GitHub Forge - Branch Protection` blocks no such merge.

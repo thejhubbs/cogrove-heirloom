@@ -88,6 +88,6 @@ Remove the project folder of the `@Grove` and that of each `@Work Grove` it held
 
 ## Cleans Up on `@Orchard` Deletion
 
-`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
 
-An `@AI Chat` opened at the `@Orchard` `@Folder - Root` has a project folder of its own (`## Relies on the Name`), which the delete of each `@Grove` leaves in place. Remove it once the `@Folder` of the `@Orchard` is gone.
+An `@AI Chat` opened at the `@Orchard` root or in a `@Folder` that no longer holds a `@Grove` can have a project folder of its own. Apply `## Cleans Up on Grove Deletion` to those records too. Check the original paths in the records before removing a project folder. Distinct paths can give the same name under `## Relies on the Name`.
