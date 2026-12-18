@@ -32,7 +32,7 @@ On this `@Machine`, work from a contribution first runs in a `@Work Grove` or a 
 
 ## How the Work Lands
 
-A merge brings in the history of the whole contribution. When `@The User` accepts only part, the `@Work Grove` records the selected changes in its own history without merging the contributor's commits.
+A merge brings in the history of the whole contribution. When `@The User` accepts only part, the selected changes go into a new commit in the `@Work Grove` without merging the contributor's commits.
 
 This `@Grove` supplies its own title and summary. The accepted work passes the `@Quality Gate` and lands through `@Make a Landing` like any other `@Staging Changeset`.
 
