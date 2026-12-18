@@ -4,15 +4,17 @@
 
 ## Permission to Review
 
-`@Review a Contribution` looks for contributions only when `@The User` asks. An `@Agent` needs permission from `@The User` before reading a contribution and separate permission before bringing any of the work onto this `@Machine`.
+A contribution is a `@Version Control Forge - Pull Request` from another `@Version Control Repository`. An `@Agent` looks for contributions only when `@The User` asks.
+
+Permission to read a contribution covers only a review of the material GitHub shows. Bringing work onto this `@Machine` takes separate permission from `@The User`. Permission to try a change leaves the decision to land it open.
 
 ---
 
 ## Read Without Running
 
-GitHub supplies the title, summary and diff for review without running anything from the contribution on this `@Machine`.
+The `@AI Chat - Report` names the reviewed commit and explains how the proposed change would affect this `@Grove`, including any changes to the rules of `@The System`. Before deciding whether to proceed, `@The User` knows what would be installed, what would run, what it could reach on this `@Machine` and whether the change helps.
 
-The `@AI Chat - Report` tells `@The User` what the contribution installs, what it runs, which rules of `@The System` it changes and whether it helps this `@Grove`. The `@AI Chat - Report` names the exact commit reviewed. Only that commit may be brought in.
+Only work from the reviewed commit may be brought in. If the contributor sends a revision, the new work needs a review of its own.
 
 ### What a Passing Run Means
 
@@ -22,12 +24,16 @@ The `@Remote Quality Gate` runs the contributor's own `@GitHub Forge - Check Fil
 
 ## Where the Work Is Tried
 
-Work from a contribution first comes to this `@Machine` in a `@Work Grove` or a `@Trial Work Grove`, separate from the `@Grove - Primary`. The work must pass the `@Quality Gate` there.
+On this `@Machine`, work from a contribution first runs in a `@Work Grove` or a `@Trial Work Grove`. Either keeps edits apart from the `@Grove - Primary` but can hold copies of the `@Env File` and each `@Artifact` on the same `@Machine`.
+
+`@Sync Probe Caches` and `@Install What Arrived` can run incoming code during a sync, before the `@Quality Gate` starts.
 
 ---
 
 ## How the Work Lands
 
-`@Sync a Grove` brings the reviewed commit into a `@Work Grove` for any changes this `@Grove` needs. This `@Grove` supplies its own title and summary, and `@Make a Landing` lands the result like any other `@Staging Changeset`.
+A merge brings in the history of the whole contribution. When `@The User` accepts only part, the `@Work Grove` records the selected changes in its own history without merging the contributor's commits.
+
+This `@Grove` supplies its own title and summary. The accepted work passes the `@Quality Gate` and lands through `@Make a Landing` like any other `@Staging Changeset`.
 
 Nobody merges the contributor's `@Version Control Forge - Pull Request` directly, whether on GitHub or from a `@Command - Line`.

@@ -19,11 +19,11 @@ Pull Request: <Number>
 
 #### Description
 
-The number of the `@Version Control Forge - Pull Request` to review. When `@The User` names a contribution, they give permission to read it.
+The number of the `@Version Control Forge - Pull Request` to review. Naming a contribution authorizes the review alone.
 
 #### Default
 
-Open contributions will be listed for `@The User` without reading their contents.
+Open contributions to the `@Staging Branch` will be listed without reading their contents.
 
 ---
 
@@ -35,4 +35,4 @@ A recommendation for `@The User` and a `@Landing` for any work they accept.
 
 ## Promise
 
-Nothing from the contribution will run on this `@Machine` until `@The User` has heard what it does. Accepted work will be adapted wherever this `@Grove` needs a change and held to the same rules as any other `@Landing`.
+`@The User` will know what the proposed change would do here before anything from it runs on this `@Machine`. Only the work they accept will be landed, with any changes needed to fit this `@Grove`.
