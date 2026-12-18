@@ -32,6 +32,10 @@ The `@Machine` and sometimes another `@Grove` rely on the path to a `@Grove`'s `
 
 Deleting the `@Folder` of a `@Grove` leaves the `@Machine` running things for it, and takes with it work and settings that no other copy holds. `@Delete a Grove Skill Wrapper` puts all of it to `@The User` before anything is removed, then clears what the `@Folder` leaves behind.
 
+#### Sending Work Back to the Repository a Fork Came From
+
+`@Contribute a Landing Skill Wrapper` offers everything the `@Version Control Forge - Fork` has landed as one `@Version Control Forge - Pull Request` that already holds the latest work of the `@Version Control Forge - Fork - Parent`. A `@Version Control Forge - Pull Request` opened directly can leave the other owner with conflicts to settle and can carry words `@The User` never approved.
+
 #### Suggesting a Name, or Taking One Up
 
 `@Review a Concept Name Skill Wrapper` tests what a name tells a first-time reader and whether its words mean the same thing elsewhere in `@The System`. Anyone who proposed a name or already knows what it stands for can no longer read it as a newcomer would.
