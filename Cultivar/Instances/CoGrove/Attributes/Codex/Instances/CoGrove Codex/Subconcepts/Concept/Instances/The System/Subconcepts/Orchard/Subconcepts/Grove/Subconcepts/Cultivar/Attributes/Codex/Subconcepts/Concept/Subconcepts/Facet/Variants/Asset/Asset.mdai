@@ -1,6 +1,6 @@
 # Asset
 
-Tool-fixed files in a `@Concept - Folder` — names and locations external tooling requires, declared rather than suffix-derived.
+A file a `@Concept` declares by path because a tool or the application itself sets its name.
 
 ---
 
@@ -16,9 +16,15 @@ Tool-fixed files in a `@Concept - Folder` — names and locations external tooli
 
 ---
 
+## The Application
+
+The `@Grove` names its own files under `@Grove Standard - Named Files`. The `@Asset` declaration tells the tools where to find them. Their authority over the application follows `@Grove Standard - Hierarchy`.
+
+---
+
 ## Filename
 
-`@Facet Standard - Filename Convention` gives no `<Concept> Asset.<ext>` suffix — assets keep their tool-fixed names (`package.json`, `tsconfig.json`, `syntaxes/*.tmLanguage.json`, …). Like `@Spec`, `@Asset` is suffix-less and skipped in suffix derivation.
+`@Facet Standard - Filename Convention` gives no `<Concept> Asset.<ext>` suffix — these files keep their own names (`package.json`, `tsconfig.json`, `syntaxes/*.tmLanguage.json`, …). Like `@Spec`, `@Asset` is suffix-less and skipped in suffix derivation.
 
 ---
 
