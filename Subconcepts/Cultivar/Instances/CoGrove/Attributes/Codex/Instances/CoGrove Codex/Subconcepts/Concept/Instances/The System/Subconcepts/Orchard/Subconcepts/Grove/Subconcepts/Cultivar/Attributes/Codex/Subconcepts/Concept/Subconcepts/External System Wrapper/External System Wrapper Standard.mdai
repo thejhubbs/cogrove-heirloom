@@ -1,0 +1,49 @@
+# External System Wrapper Standard
+
+---
+
+## Declaration
+
+The `@Spec` of each `@External System Wrapper` has a section titled Support. The first line holds only a `@Concept Reference` to the `@Mdai Heading` in `@External System Wrapper` that names the kind of support.
+
+The section names the sole supported `@Instance`, identifies which independent `@Instance`s qualify for support, or names the `@Instance` at the head of the supported `@Variant - Family`.
+
+An `@Instance` can describe an outside system that the `@External System Wrapper` leaves unsupported.
+
+---
+
+## Filing
+
+The `@Spec` of the `@External System Wrapper` says what callers can ask for across all supported systems. Each `@Instance` holds the facts particular to one outside system. A fact shared by a whole `@Variant - Family` belongs to the parent. Each `@Variant` adds what sets it apart.
+
+When a job has a `@Concept` of its own, the ways to do that job on different systems belong together in the `@Concept` of the job.
+
+---
+
+## Reach
+
+The `@External System Wrapper` identifies each part of its `@Concept - Reach` that lies outside its `@Concept - Folder` and says where to find it. For a shared file, the `@External System Wrapper` identifies the individual entries it governs.
+
+---
+
+## Selection
+
+The `@External System Wrapper` says how it chooses the outside system for a request and what happens when it cannot tell which one to use.
+
+A declaration naming a single fixed `@Instance` settles the choice. Where several independent `@Instance`s can be in use at once, choosing one for a request leaves other work free to use another. Within a `@Variant - Family`, the most specific matching member answers the request.
+
+---
+
+## Isolation
+
+A caller in `@Code` or `@Prose` uses the terms of the `@External System Wrapper` both to ask for work and to act on the answer. The `@External System Wrapper` translates the request and the answer, including any failure, so the caller can decide what to do next without knowing which product answered.
+
+A review asks what each caller would have to change if one outside system replaced another. Any work needed solely to accommodate the replacement belongs within the `@Concept - Reach` of the `@External System Wrapper`.
+
+---
+
+## Fulfillment
+
+Before declaring support for an outside system, the author tries each promised operation on that system through the `@External System Wrapper`. The author checks the result a caller receives against the promise in the `@Spec`.
+
+Where the promise is to try, the author verifies that the `@External System Wrapper` made the attempt. A failure message alone leaves open whether the outside system refused or the `@External System Wrapper` had no way to try.
