@@ -20,7 +20,7 @@ The protections of `@Delete a Grove` apply to every `@Grove` in the `@Orchard`, 
 
 Outside its own `@Folder`, the `@Orchard` takes with it only what was put there for its exclusive use. A program can keep a separate `@Folder` for the `@Orchard` alone. An installer can add a line of its own to a file that other software uses.
 
-Shared tools, accounts and records that a program keeps among its own data stay in place. A package can serve other work even if the installation brought it here. Copies and services beyond this `@Machine` stay as they are.
+Shared tools, accounts and entries in a program's own history stay in place. A package can serve other work even if the installation brought it here. Copies and services beyond this `@Machine` stay as they are.
 
 ---
 
@@ -36,4 +36,4 @@ Before asking `@The User`, the `@Agent` collects the sections from each `@Grove`
 
 ## From Outside the `@Orchard`
 
-The `@AI Session` that removes the `@Orchard` runs outside it. An open window can keep its own records in use or write them back when it closes. The `@AI Chat` that records the deletion remains available to `@The User`.
+The `@AI Session` that removes the `@Orchard` runs outside it. An open window can keep its own files in use or write them back when it closes. The `@AI Chat` about the deletion remains available to `@The User`.

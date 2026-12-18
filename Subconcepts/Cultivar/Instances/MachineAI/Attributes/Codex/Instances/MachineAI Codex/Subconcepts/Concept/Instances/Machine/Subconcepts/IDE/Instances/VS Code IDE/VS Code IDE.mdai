@@ -66,7 +66,7 @@ VS Code keeps workspace state under `User/workspaceStorage` in its data folder. 
 
 ### After the Delete
 
-Once the windows are closed, remove only the agreed storage folders dedicated to the deleted paths. Leave shared workspaces and the editor's shared records intact.
+Once the windows are closed, remove only the agreed storage folders dedicated to the deleted paths. Leave shared workspaces and the editor's shared history intact.
 
 ---
 

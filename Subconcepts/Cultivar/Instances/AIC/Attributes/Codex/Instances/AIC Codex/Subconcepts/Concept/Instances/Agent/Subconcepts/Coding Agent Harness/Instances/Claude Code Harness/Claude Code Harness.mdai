@@ -90,4 +90,4 @@ Remove the project folder of the `@Grove` and that of each `@Work Grove` it held
 
 `@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
 
-An `@AI Chat` opened at the `@Orchard` root or in a `@Folder` that no longer holds a `@Grove` can have a project folder of its own. Apply `## Cleans Up on Grove Deletion` to those records too. Check the original paths in the records before removing a project folder. Distinct paths can give the same name under `## Relies on the Name`.
+An `@AI Chat` opened at the `@Orchard` root or in a `@Folder` that no longer holds a `@Grove` can have a project folder of its own. Apply `## Cleans Up on Grove Deletion` to those folders too. Check the original paths in the saved conversations before removing a project folder. Distinct paths can give the same name under `## Relies on the Name`.

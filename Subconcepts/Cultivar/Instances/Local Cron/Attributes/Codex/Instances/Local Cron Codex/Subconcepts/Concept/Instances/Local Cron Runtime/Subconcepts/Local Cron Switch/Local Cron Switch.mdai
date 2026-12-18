@@ -48,4 +48,4 @@ While the switch is on, the `@Operating System` starts `@Local Cron Tick` in the
 
 `@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
 
-A `@Grove` removed with its switch on can leave an `@Operating System Timer` behind. Under `@Operating System Timer Standard - crontab`, the line ends in `# CoGrove Local Cron: <path>`. Check that the full path lies inside this `@Orchard` and that the command starts `@Local Cron Tick` there. Remove only those leftover lines, preserving every other entry even when another path begins with the same letters.
+A `@Grove` removed with its switch on can leave an `@Operating System Timer` behind. Under `@Operating System Timer Standard - crontab`, the line ends in `# CoGrove Local Cron: <path>`. Check that the full path lies inside this `@Orchard` and that the `@Command - Line` starts `@Local Cron Tick` there. Remove only those leftover lines, preserving every other entry even when another path begins with the same letters.

@@ -70,6 +70,6 @@ Tell `@The User` which addresses will stop answering and what requires root unde
 
 ### While the `@Heirloom` Stands
 
-Stop each `@GroveHost Program` and prevent it from starting at boot or login. Stop and disable Caddy only where it serves this `@Orchard` alone. Remove only the confirmed files of this installation, including its service definitions and generated site configurations. Preserve unrelated sites, service data and logs.
+Stop each `@GroveHost Program` and prevent it from starting at boot or login. Stop and disable Caddy only where it serves this `@Orchard` alone. Remove only the confirmed files of this installation, including its service definitions and each `## Site Config`. Preserve unrelated websites, service data and logs.
 
 Where the installer saved the original `Caddyfile.as-installed`, restore it in place of the confirmed `## Main Config`. Leave the package installed. Verify that no active or scheduled service still uses the `@Orchard`. The sync in `@GroveHost Site - Cleans Up on Grove Deletion - After the Delete` serves surviving `@Grove`s only.
