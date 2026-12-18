@@ -197,7 +197,7 @@ str
 
 ## ai_chat_links
 
-Each `@AI Chat - Link` the harness opens, keyed `terminal` or `ide`. In the `terminal` link, `<grove>` is the folder of the `@Grove` and `<prompt>` the prompt, each URL-encoded. The `ide` link carries the `@IDE - URL Scheme` already, and its `<prompt>` is the prompt, URL-encoded.
+Each `@AI Chat - Link` the harness opens, keyed `terminal` or `ide`. In the `terminal` link, `<grove>` is the folder of the `@Grove` and `<prompt>` the prompt, each URL-encoded. The `ide` link is an `@IDE Launch - Link` into the extension. Its `<prompt>` takes the URL-encoded prompt.
 
 ### Use
 

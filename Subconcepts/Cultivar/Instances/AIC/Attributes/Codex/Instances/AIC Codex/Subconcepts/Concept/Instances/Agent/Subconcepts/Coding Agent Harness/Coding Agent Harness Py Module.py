@@ -9,7 +9,7 @@ from typing import Any
 
 import py_bootstrap
 from concept_py_module import Concept
-import ide_py_module
+import ide_launch_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -39,11 +39,9 @@ _TIERS = {
 _TIER_SUFFIX = " tier"
 _OUTPUT_TAIL = 4000
 
-_AI_CHAT_LINKS = {
-	"terminal": "claude-cli://open?cwd=<grove>&q=<prompt>",
-	"ide": "<scheme>://anthropic.claude-code/open?prompt=<prompt>",
-}
-_IDE_SCHEME_SLOT = "<scheme>"
+_TERMINAL_CHAT_LINK = "claude-cli://open?cwd=<grove>&q=<prompt>"
+_IDE_EXTENSION = "anthropic.claude-code"
+_CHAT_DESTINATION = "open?prompt=<prompt>"
 
 # Connectors: `claude mcp list` names each one turned on as
 # `claude.ai <name>: <address> - <state>`, among the MCP servers it lists. It
@@ -240,6 +238,7 @@ def connectors_address() -> str:
 # ---------------------------------------------------------------------------
 
 def ai_chat_links() -> dict[str, str]:
-	# The extension of the harness in the `@IDE` answers the scheme of the `@IDE`.
-	scheme = ide_py_module.url_scheme()
-	return {kind: link.replace(_IDE_SCHEME_SLOT, scheme) for kind, link in _AI_CHAT_LINKS.items()}
+	return {
+		"terminal": _TERMINAL_CHAT_LINK,
+		"ide": ide_launch_py_module.extension_link(_IDE_EXTENSION, destination=_CHAT_DESTINATION),
+	}

@@ -14,7 +14,7 @@ import ide_py_module
 
 ## IdeError
 
-A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed editor or the editor gives no value for what the caller asks.
+A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed editor or the editor gives no value for what the caller asks. `@IDE Launch` also raises it when it cannot make a link or send a request to open the editor.
 
 ---
 

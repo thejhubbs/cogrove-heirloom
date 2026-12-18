@@ -1,0 +1,189 @@
+# IDE Launch Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import ide_launch_py_module
+```
+
+---
+
+## launch
+
+Ask the editor to open now. The call returns when the `@IDE - CLI` accepts the request, even if the window stays open.
+
+### Use
+
+```
+launch(
+	<path>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Description
+
+A file or `@Folder`, relative to the working folder or absolute. Omit it to open the editor on its own.
+
+##### Positional
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`@IDE Py Module Wrapper - IdeError` when the editor cannot be identified, reached or started, refuses the request or fails to answer within 30 seconds.
+
+---
+
+## path_link
+
+Make an `@IDE Launch - Link` to a file or `@Folder`. Under `@WSL OS` the link opens in the distribution that made it.
+
+### Use
+
+```
+path_link(
+	<path>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Description
+
+A path on this `@Machine`. A relative path starts in the working folder. An existing `@Folder` opens as a folder and any other path as a file.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`@IDE Py Module Wrapper - IdeError` if the editor, system or distribution cannot be identified.
+
+---
+
+## extension_link
+
+Make an `@IDE Launch - Link` to a destination inside an extension without opening it.
+
+### Use
+
+```
+extension_link(
+	<extension_id>,
+	destination=<destination>
+)
+```
+
+### Arguments Table
+
+#### extension_id
+
+##### Description
+
+The ID under `@IDE - Extensions`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### destination
+
+##### Description
+
+The part the extension understands, relative to its ID. The caller URL-encodes values and can leave slots to fill before anyone follows the link.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`ValueError` for a malformed ID, an empty destination or one given as an absolute address or with unescaped spaces.
+
+`@IDE Py Module Wrapper - IdeError` if the editor gives no scheme.
+
+---
+
+## launch_extension
+
+Ask this `@Machine` to open the destination through the editor. A return means the request went through. The extension handles it from there.
+
+### Use
+
+```
+launch_extension(
+	<extension_id>,
+	destination=<destination>
+)
+```
+
+### Arguments Table
+
+#### extension_id
+
+##### Description
+
+The ID under `@IDE - Extensions`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### destination
+
+##### Description
+
+The same destination as for `## extension_link`, with each slot filled.
+
+##### Required
+
+##### Type
+
+str
+
+### Raises
+
+`ValueError` for the same reasons as `## extension_link` or if a slot still needs a value.
+
+`@IDE Py Module Wrapper - IdeError` if the link cannot be built or the program that opens links refuses, cannot be reached or fails to answer within 30 seconds.

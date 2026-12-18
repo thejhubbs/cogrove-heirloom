@@ -28,7 +28,7 @@ An `@Agent - Subagent` of the built-in type `Explore`, `Plan` or `web-fetch` sta
 
 An `@AI Chat - Link` can carry a prompt of up to 5,000 characters. `@AI Chat` marks the prompt as coming from an external link.
 
-A link into the `@IDE` uses the `@IDE - URL Scheme` and opens in the `@Claude Code Harness` extension.
+A link into the `@IDE` goes through `@IDE Launch` to the `@Claude Code Harness` extension. The extension opens `@AI Chat` with the prompt filled in.
 
 `@Claude Code Harness` registers `claude-cli://` the first time someone sends a prompt in an interactive `@AI Session` with `claude` in the terminal. The terminal link will not work for `@The User` if they have used only the extension.
 

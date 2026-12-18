@@ -139,11 +139,16 @@ def test_stderr_keeps_its_tail() -> None:
 
 
 def test_ai_chat_links_carry_their_slots(monkeypatch) -> None:
-	monkeypatch.setattr(harness.ide_py_module, "url_scheme", lambda: "padlink")
+	def _link(extension_id: str, *, destination: str) -> str:
+		assert extension_id == "anthropic.claude-code"
+		assert destination == "open?prompt=<prompt>"
+		return "padlink://chat/<prompt>"
+
+	monkeypatch.setattr(harness.ide_launch_py_module, "extension_link", _link)
 	links = harness.ai_chat_links()
 	assert set(links) == {"terminal", "ide"}
 	assert "<grove>" in links["terminal"] and "<prompt>" in links["terminal"]
-	assert links["ide"].startswith("padlink://") and "<prompt>" in links["ide"]
+	assert links["ide"] == "padlink://chat/<prompt>"
 	links["terminal"] = "changed"
 	assert harness.ai_chat_links()["terminal"] != "changed"
 
