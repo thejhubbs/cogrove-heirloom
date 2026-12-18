@@ -319,23 +319,15 @@ def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeyp
 	_declare_ide_extensions(tmp_path, cultivar="Beta", extensions=["local.cogrove-ide", "pub.tool"])
 	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["Pub.Tool"])
 	monkeypatch.setattr(check_a_grove_py_module, "_extension_id", lambda: "local.cogrove-ide")
-	monkeypatch.setattr(check_a_grove_py_module.ide_py_module, "cli", lambda: "pad")
-	monkeypatch.setattr(
-		check_a_grove_py_module.ide_py_module, "install_extension_line", lambda source: ["pad", "--add", str(source)]
-	)
-	listed: dict[str, set[str] | None] = {"now": None}
-	monkeypatch.setattr(check_a_grove_py_module, "_editor_extensions", lambda: listed["now"])
-	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert result["detail"].startswith("`pad` does not answer in this shell, so no extension could be asked for.")
-	listed["now"] = {"local.cogrove-ide", "pub.tool", "other.one"}
+	monkeypatch.setattr(check_a_grove_py_module.extensions, "install_command", lambda name: f"pad --add {name}")
+	monkeypatch.setattr(check_a_grove_py_module.extensions, "installed", lambda: {"local.cogrove-ide", "pub.tool", "other.one"})
 	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
 	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "local.cogrove-ide, Pub.Tool")
-	listed["now"] = {"other.one"}
+	monkeypatch.setattr(check_a_grove_py_module.extensions, "installed", lambda: {"other.one"})
 	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert result["detail"] == (
-		"not in `pad`: local.cogrove-ide (Beta): run install_a_cogrove_ide_extension_py_script; "
+		"Missing extensions: local.cogrove-ide (Beta): run install_a_cogrove_ide_extension_py_script; "
 		"Pub.Tool (Alpha, Beta): `pad --add Pub.Tool`"
 	)
 
@@ -357,20 +349,20 @@ def test_an_ide_extension_check_that_breaks_warns_and_leaves_the_report_ok(tmp_p
 	assert report["ok"] is True
 
 
-def test_the_ide_is_asked_through_its_list_line(monkeypatch) -> None:
-	monkeypatch.setattr(check_a_grove_py_module.ide_py_module, "list_extensions_line", lambda: ["pad", "--show"])
-	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda command: f"/bin/{command}")
-	ran: list[list[str]] = []
+def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_path: Path, monkeypatch) -> None:
+	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["pub.tool", "local.cogrove-ide"])
 
-	def _run(argv, **options):
-		ran.append(argv)
-		return subprocess.CompletedProcess(argv, 0, stdout="Installed here:\nlocal.cogrove-ide\n", stderr="")
+	def _decline(argv, **options):
+		return subprocess.CompletedProcess(
+			argv, 0, stdout="Command is only available in WSL or inside a Visual Studio Code terminal.\n", stderr=""
+		)
 
-	monkeypatch.setattr(check_a_grove_py_module.subprocess, "run", _run)
-	assert "local.cogrove-ide" in check_a_grove_py_module._editor_extensions()
-	assert ran == [["/bin/pad", "--show"]]
-	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda command: None)
-	assert check_a_grove_py_module._editor_extensions() is None
+	monkeypatch.setattr(check_a_grove_py_module.ide_py_module, "_run", _decline)
+	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
+	assert result["status"] == check_a_grove_py_module._WARN
+	assert "no session" in result["detail"]
+	assert "pub.tool" not in result["detail"]
+	assert "install_a_cogrove_ide_extension_py_script" not in result["detail"]
 
 
 def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:

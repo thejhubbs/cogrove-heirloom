@@ -1,0 +1,29 @@
+# IDE Extension Management
+
+`@IDE Extension Management` lets a caller find out which extensions the `@IDE` has, install or remove one and recommend a set for a workspace.
+
+---
+
+## Identity
+
+An extension has the same ID wherever a caller names it. Two spellings that differ only in case name the same extension.
+
+---
+
+## Installed Extensions
+
+A caller can ask which extensions are installed where they are working. An empty list means the editor has none there. If the editor cannot give a list, the caller learns why and can tell `@The User` that the check could not be made.
+
+---
+
+## Installation and Removal
+
+A caller can ask how to install an extension by ID or ask the `@IDE` to install it. Where the caller already has the package, the editor can install that copy.
+
+A caller can remove an extension by the same ID. After either change, `@IDE Extension Management` checks the editor's list and tells the caller if it cannot confirm the result.
+
+---
+
+## Recommendations
+
+A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it. Each person decides which of those extensions to install.

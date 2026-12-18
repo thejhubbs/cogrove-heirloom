@@ -24,7 +24,7 @@ Microsoft's Visual Studio Code.
 
 ## Extensions
 
-An extension goes by `publisher.name`. `code --install-extension <path to .vsix, or publisher.extension> --force` installs from a packaged file, or from the Marketplace by ID, and `--force` keeps it from asking. `code --list-extensions` lists each extension installed. `code --uninstall-extension <publisher.extension>` removes one.
+An extension goes by `publisher.name`. `code --install-extension <path to .vsix, or publisher.extension> --force` installs from a packaged file, or from the Marketplace by ID, and `--force` keeps it from asking. `code --list-extensions` lists the installed IDs, one per line. In a window opened into `@WSL OS`, the first line names the distribution. For Ubuntu it reads `Extensions installed on WSL: Ubuntu:`. `code --uninstall-extension <publisher.extension>` removes one.
 
 ---
 
@@ -56,7 +56,7 @@ A window opened in WSL runs each extension either on Windows or in WSL, and most
 
 ### A Remote CLI Can Refuse and Still Exit Successfully
 
-Without a connection to the editor, the remote `code` CLI can print that it needs WSL or a terminal inside VS Code and exit with zero. It can also report `Error when invoking the open command` that way. `@IDE Launch` treats either reply as a refusal.
+Without a connection to the editor, the remote `code` CLI can print that it needs WSL or a terminal inside VS Code and exit with zero. It can also report `Error when invoking the open command` or `Error when invoking the extension management command` that way. `@IDE Launch` and `@IDE Extension Management` treat these replies as refusals.
 
 ### A Restored Terminal in WSL Loses Its Window
 

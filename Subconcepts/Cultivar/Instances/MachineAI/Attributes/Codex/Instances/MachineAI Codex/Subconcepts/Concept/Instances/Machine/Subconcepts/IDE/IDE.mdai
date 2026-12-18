@@ -50,7 +50,7 @@ The files of a `@Grove` that tell the search of the `@IDE` what to leave out, an
 
 ## Extensions
 
-The ID an extension of the `@IDE` goes by, and how one is installed, listed and removed through `## CLI`.
+`@IDE Extension Management` is the `@External Feature Wrapper` for identifying, listing, installing, removing and recommending extensions. Each `@Instance` gives the form of an ID and the lines its `## CLI` accepts.
 
 ---
 
@@ -62,7 +62,7 @@ The files of a `@Grove` that the `@IDE` reads as its settings for that `@Grove`.
 
 ## Recommended Extensions
 
-The file of a `@Grove` that lists each extension the `@IDE` recommends there.
+The file of a `@Grove` that holds the list under `@IDE Extension Management - Recommendations`.
 
 ---
 

@@ -1,6 +1,7 @@
 import json
 import re
 import shlex
+import subprocess
 from pathlib import Path
 
 from concept_py_module import Concept
@@ -19,6 +20,7 @@ _EXTENSION_LINES = ("install", "list", "uninstall")
 _CODE_SPAN = re.compile(r"`([^`\n]+)`")
 _SLOT = re.compile(r"<[^>\n]*>")
 _SLOT_MARK = "\x00"
+_run = subprocess.run
 
 
 class IdeError(RuntimeError):
@@ -65,6 +67,31 @@ def cli() -> str:
 
 def url_scheme() -> str:
 	return _first_code_span(_URL_SCHEME)
+
+
+def request(line: list[str], *, timeout: int = 30) -> str:
+	try:
+		result = _run(
+			line,
+			stdin=subprocess.DEVNULL,
+			capture_output=True,
+			text=True,
+			errors="replace",
+			timeout=timeout,
+		)
+	except subprocess.TimeoutExpired as exc:
+		raise IdeError(f"{line[0]} did not answer within {timeout} seconds") from exc
+	except OSError as exc:
+		raise IdeError(f"Could not run {line[0]}: {exc}") from exc
+	# The remote CLI can decline a request and still exit successfully.
+	if result.stdout.startswith("Command is only available in WSL or inside a Visual Studio Code terminal"):
+		raise IdeError("The editor command has no session. Try again in a terminal inside the editor.")
+	if result.returncode or re.search(r"Error when invoking the (?:open|extension management) command:", result.stderr):
+		reason = (result.stderr or result.stdout).strip() or f"exit {result.returncode}"
+		if "vscode-ipc" in reason and "ENOENT" in reason:
+			raise IdeError("The terminal lost its editor window. Try again in a new terminal in that window.")
+		raise IdeError(f"{line[0]} refused the request: {reason}")
+	return result.stdout.strip()
 
 
 def _extension_line(kind: str, *, value: str | None) -> list[str]:

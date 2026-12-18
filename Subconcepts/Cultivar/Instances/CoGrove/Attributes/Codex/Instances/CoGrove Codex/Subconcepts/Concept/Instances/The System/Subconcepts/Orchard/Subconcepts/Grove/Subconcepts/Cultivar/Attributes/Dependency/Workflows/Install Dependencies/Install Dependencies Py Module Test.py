@@ -665,18 +665,23 @@ def test_ide_extensions_are_read_once_without_case_with_each_cultivar_that_decla
 	]
 
 
-def test_the_recommended_extensions_are_written_whole_and_only_where_they_differ(tmp_path: Path) -> None:
+def test_an_invalid_extension_names_its_declarer_before_the_install_writes(tmp_path: Path) -> None:
+	_write_dependency(tmp_path, cultivar="Alpha", packages=[], ide_extensions=["--bad.id"])
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Alpha.*--bad.id"):
+		install_dependencies_py_module.install(tmp_path)
+	assert not (tmp_path / ".gitignore").exists()
+
+
+def test_the_recommendations_are_written_only_when_the_editor_would_change_them(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, cultivar="Alpha", packages=[], ide_extensions=["pub.tool"])
 	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	path = tmp_path / install_dependencies_py_module.ide_py_module.recommended_extensions_path()
-	path.parent.mkdir(parents=True)
-	path.write_text('{"recommendations": ["undeclared.one"]}\n', encoding="utf-8")
-
-	assert install_dependencies_py_module._write_recommended_extensions(tmp_path, declarations=declarations) is True
-	assert path.read_text(encoding="utf-8") == install_dependencies_py_module.ide_py_module.recommended_extensions_text(
-		["pub.tool"]
-	)
-	assert install_dependencies_py_module._write_recommended_extensions(tmp_path, declarations=declarations) is False
+	names = [item.name for item in install_dependencies_py_module.declared_ide_extensions(declarations)]
+	recommend = install_dependencies_py_module._recommend
+	file = recommend(tmp_path, extension_ids=names, check_only=True)
+	assert file and not (tmp_path / file).exists()
+	assert recommend(tmp_path, extension_ids=names) == file
+	assert (tmp_path / file).is_file()
+	assert recommend(tmp_path, extension_ids=names) is None
 
 
 def test_this_grove_recommends_the_extension_of_each_gate_and_its_own() -> None:
@@ -726,7 +731,9 @@ def _in_step(root: Path) -> None:
 	install_dependencies_py_module._write_version_files(
 		root, floors=install_dependencies_py_module._floors(declarations)
 	)
-	install_dependencies_py_module._write_recommended_extensions(root, declarations=declarations)
+	install_dependencies_py_module._recommend(
+		root, extension_ids=[item.name for item in install_dependencies_py_module.declared_ide_extensions(declarations)]
+	)
 	install_dependencies_py_module._write_lock(
 		root, tokens=install_dependencies_py_module.requirement_tokens(declarations), freeze="croniter==1.0\n"
 	)
@@ -825,7 +832,8 @@ def test_in_an_heirloom_recommended_extensions_the_declarations_change_are_named
 		heirloom, cultivar="Alpha", packages=[("croniter", ">=1,<2")], ignore=[".env"], ide_extensions=["pub.tool"]
 	)
 	_in_step(heirloom)
-	recommended = install_dependencies_py_module.ide_py_module.recommended_extensions_path()
+	recommended = install_dependencies_py_module._recommend(heirloom, extension_ids=[], check_only=True)
+	assert recommended
 	(heirloom / recommended).write_text("{}\n", encoding="utf-8")
 	_as_cloned(heirloom)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))

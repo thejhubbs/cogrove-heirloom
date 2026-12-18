@@ -1,6 +1,6 @@
 # IDE Py Module Wrapper
 
-Each value is read from the `@Instance` named under `@IDE - Support`, where `@IDE File Template` says code finds it.
+The `@Instance` named under `@IDE - Support` gives the editor settings and the lines its `@IDE - CLI` accepts. `@IDE File Template` says where code reads them.
 
 ---
 
@@ -14,7 +14,7 @@ import ide_py_module
 
 ## IdeError
 
-A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed editor or the editor gives no value for what the caller asks. `@IDE Launch` also raises it when it cannot make a link or send a request to open the editor.
+A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed editor or the editor gives no value for what the caller asks. `@IDE Launch` and `@IDE Extension Management` also raise it when they cannot carry out a request.
 
 ---
 
@@ -69,6 +69,61 @@ url_scheme()
 #### Type
 
 str
+
+---
+
+## request
+
+Run a `@Command` for the `@IDE` and return what it wrote to standard output without surrounding whitespace. `@IDE Launch` and `@IDE Extension Management` use this to recognize an editor refusal even when the exit code is zero.
+
+### Use
+
+```
+request(
+	<line>,
+	timeout=<timeout>
+)
+```
+
+### Arguments Table
+
+#### line
+
+##### Description
+
+The `@Command` followed by its arguments, one per item.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### timeout
+
+##### Description
+
+How many seconds to wait for an answer.
+
+##### Type
+
+int
+
+##### Default
+
+30
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`## IdeError` if the request cannot be sent, is refused or times out.
 
 ---
 

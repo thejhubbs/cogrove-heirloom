@@ -78,7 +78,7 @@ dict
 
 ### ide extensions
 
-`warn` when the `@IDE - CLI` does not answer, and when it answers and does not list each of `@Dependency - IDE Extensions`, compared without case; the detail names who declares each, and gives the `@IDE Py Module Wrapper - install_extension_line` of its ID, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`. `warn` where the check raises. Never `fail`.
+`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `warn` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names who declares each missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`. A check that raises gives a `warn`. Never `fail`.
 
 ### gh login
 

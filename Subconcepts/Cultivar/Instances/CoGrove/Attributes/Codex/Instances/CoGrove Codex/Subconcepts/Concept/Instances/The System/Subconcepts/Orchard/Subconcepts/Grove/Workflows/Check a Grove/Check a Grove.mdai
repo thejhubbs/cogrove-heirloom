@@ -44,7 +44,7 @@ Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` 
 
 ### ide extensions
 
-Each of `@Dependency - IDE Extensions`, those of `@Grove Dependency Instance` among them, is installed in the `@IDE`. One that is not is a `warn`, naming who declares it and the `@Command - Line` that installs it. Where the `@IDE - CLI` does not answer in this shell, nothing could be asked, and that is a `warn` as well: it is expected in a shell outside the `@IDE`, and inside one it means the `@IDE - CLI` is on no `PATH`. Each person installs an extension in their own `@IDE`, so this check is never a `fail`.
+`@IDE Extension Management` lists the extensions installed where `@The User` is working. The check compares that list with `@Dependency - IDE Extensions`, including the declarations of `@Grove Dependency Instance`. For each missing extension a `warn` names who declared it and how to install it. If the list is unavailable, a `warn` explains why. In that case the check reports no extension missing. Each person chooses what to install in their own `@IDE`, so this check never gives a `fail`.
 
 ### gh login
 

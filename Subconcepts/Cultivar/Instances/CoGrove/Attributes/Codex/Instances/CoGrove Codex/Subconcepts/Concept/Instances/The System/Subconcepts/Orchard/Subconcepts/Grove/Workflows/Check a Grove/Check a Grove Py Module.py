@@ -15,6 +15,7 @@ from concept_py_module import Concept
 import install_dependencies_py_module
 import mdai_file_py_module
 import coding_agent_harness_py_module
+import ide_extension_management_py_module as extensions
 import ide_py_module
 import orchard_py_module
 import py_lib_py_module
@@ -465,32 +466,11 @@ def _extension_id() -> str | None:
 	return f"{data['publisher']}.{data['name']}"
 
 
-def _editor_extensions() -> set[str] | None:
-	# The `@IDE - CLI` answers only in a shell one of its windows reaches.
-	line = ide_py_module.list_extensions_line()
-	path = shutil.which(line[0])
-	if path is None:
-		return None
-	try:
-		result = subprocess.run(
-			[path, *line[1:]],
-			capture_output=True,
-			text=True,
-			stdin=subprocess.DEVNULL,
-			timeout=_VERSION_SECONDS,
-		)
-	except (OSError, subprocess.TimeoutExpired):
-		return None
-	if result.returncode != 0:
-		return None
-	return {line.strip() for line in result.stdout.splitlines() if line.strip()}
-
-
 def _extension_clears(extension: str, *, own: str | None) -> str:
 	# `@CoGrove IDE Extension` is packaged here, and no Marketplace holds it.
-	if own is not None and extension.casefold() == own.casefold():
+	if own is not None and extensions.extension_key(extension) == extensions.extension_key(own):
 		return f"run {_EXTENSION_INSTALL}"
-	return f"`{' '.join(ide_py_module.install_extension_line(extension))}`"
+	return f"`{extensions.install_command(extension)}`"
 
 
 def _check_ide_extensions(root: Path) -> dict:
@@ -500,29 +480,18 @@ def _check_ide_extensions(root: Path) -> dict:
 	)
 	if not declared:
 		return _result(name, status=_OK, detail="nothing declared under `@Dependency - IDE Extensions`")
-	command = ide_py_module.cli()
-	listed = _editor_extensions()
-	if listed is None:
-		# Nothing tells a shell outside the `@IDE` from one inside it where the
-		# `@IDE - CLI` is on no `PATH`, as on a Mac, so both are told the same.
-		return _result(
-			name,
-			status=_WARN,
-			detail=(
-				f"`{command}` does not answer in this shell, so no extension could be asked for. Outside the "
-				f"`@IDE` that is expected. Inside it, the `@Instance` of the `@IDE` says under Quirks what "
-				f"puts `{command}` on PATH"
-			),
-		)
-	installed = {extension.casefold() for extension in listed}
+	try:
+		installed = extensions.installed()
+	except ide_py_module.IdeError as exc:
+		return _result(name, status=_WARN, detail=f"Could not check installed extensions. {exc}")
 	own = _extension_id()
 	missing = [
 		f"{extension.name} ({', '.join(extension.cultivars)}): {_extension_clears(extension.name, own=own)}"
 		for extension in declared
-		if extension.name.casefold() not in installed
+		if extensions.extension_key(extension.name) not in installed
 	]
 	if missing:
-		return _result(name, status=_WARN, detail=f"not in `{command}`: {'; '.join(missing)}")
+		return _result(name, status=_WARN, detail=f"Missing extensions: {'; '.join(missing)}")
 	return _result(name, status=_OK, detail=", ".join(extension.name for extension in declared))
 
 

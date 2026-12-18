@@ -168,7 +168,7 @@ def editor(monkeypatch):
 	monkeypatch.setattr(ide_py_module, "url_scheme", lambda: "padlink")
 	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Unix OS")
 	run = Mock(return_value=subprocess.CompletedProcess([], 0, "", ""))
-	monkeypatch.setattr(launch, "_run", run)
+	monkeypatch.setattr(ide_py_module, "_run", run)
 	return run
 
 
