@@ -156,6 +156,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/IDE Py Module.py`. `@IDE Py Module Wrapper`
 
+### ide_extension_management_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/Subconcepts/IDE Extension Management/IDE Extension Management Py Module.py`. `@IDE Extension Management Py Module Wrapper`
+
 ### ide_launch_py_module
 
 Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/Subconcepts/IDE Launch/IDE Launch Py Module.py`. `@IDE Launch Py Module Wrapper`
