@@ -1,6 +1,6 @@
 # Contribute a Landing
 
-Offer work that landed in one `@Grove` to another `@Grove`, whose owner decides what to do with it.
+Offer work that landed in one `@Grove` to another `@Grove`.
 
 ---
 
@@ -14,22 +14,14 @@ The title and summary of the offer reach the owner of the other `@Grove` under t
 
 ## Promises
 
-### Any `@Grove` to Any Other
+### Reach Any `@Grove`
 
-A `@Grove` can offer work it has landed to any other `@Grove` whose `@Remote Repository` it can read. The two can belong to different owners and hold different applications. The offer is a `@Version Control Forge - Pull Request` on the `@Remote Repository` of the other `@Grove`.
+A `@Grove` can offer work it has landed to any other `@Grove` it can read, whoever owns the other `@Grove`.
 
-### The Other Owner Decides
+### Helpful Gift
 
-`@Contribute a Landing` changes nothing in the other `@Grove`. The owner of the other `@Grove` reads the offer and decides what to do with it.
+The offer builds on what the other `@Grove` holds now. It gives the full context of the change, so the owner of the other `@Grove` can understand the offer and take it easily.
 
-### Ready to Take
+### Safe For `@The User`
 
-The offer is built on what the other `@Grove` holds when the offer is made, so the owner of the other `@Grove` can read the offer and take it as it stands.
-
-### Only What Is Meant to Be Shared
-
-The offer holds the work `@The User` chose to share and nothing else from the `@Grove` that contributes.
-
-### Nothing Asked Is Lost
-
-Whoever brings the offered work into a `@Grove` learns every step that work asks of them.
+The offer shares only the difference `@The User` chose to share. Nothing else leaves the `@Grove` that contributes.
