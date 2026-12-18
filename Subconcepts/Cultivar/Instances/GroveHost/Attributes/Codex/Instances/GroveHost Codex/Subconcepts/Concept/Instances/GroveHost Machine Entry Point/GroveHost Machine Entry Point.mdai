@@ -55,3 +55,23 @@ One folder holds all the `## Site Config` files for the `@GroveHost Machine Entr
 ## Account
 
 The account on the `@Machine` that the `@GroveHost Machine Entry Point` runs under. Where its package provides an account of its own, separate from the account of `@The User`, it runs under that one.
+
+---
+
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+
+Where any part of the `@GroveHost Machine Entry Point` is installed, the `@Machine` holds the `## Main Config`, the `@GroveHost Machine Entry Point - Site Config - Folder` and each file the installer put in place. It can also be running Caddy as an `@Operating System Service`, and a `@GroveHost Program` for each `@Grove` that declares one.
+
+### While the `@Orchard` Stands
+
+`@Command - Run` `@Check a GroveHost Machine Entry Point Py Script Wrapper` in the `@Heirloom`, and keep its report. The report gives the path of each file and says which parts the `@Machine` holds, and nothing can give it once the `@Heirloom` is gone.
+
+Tell `@The User` the address of each `@Grove` that will stop answering.
+
+### Taking It Off
+
+Stop each `@GroveHost Program` and the Caddy service, and keep each from starting with the `@Machine`. Then remove each file the report named, with what each service kept for itself and what it printed. `@Operating System Service Standard` says where the `@Operating System` of this `@Machine` keeps each one, and which of them takes root.
+
+Where `Caddyfile.as-installed` stands beside the `## Main Config`, it becomes `Caddyfile` again.

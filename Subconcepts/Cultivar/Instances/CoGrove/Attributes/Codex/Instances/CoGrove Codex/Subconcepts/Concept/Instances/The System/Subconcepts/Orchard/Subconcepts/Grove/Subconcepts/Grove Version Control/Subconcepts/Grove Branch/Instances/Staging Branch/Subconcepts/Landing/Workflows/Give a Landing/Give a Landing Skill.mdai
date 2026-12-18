@@ -12,7 +12,7 @@
 
 ## Goal
 
-Put what this `@Grove` has landed before the owner of the `@Remote Repository` its own was forked from, as one pull request they can read and merge with nothing of yours left to settle.
+Put a `@Landing` of this `@Grove` before the owner of the `@Remote Repository` its own was forked from, as a pull request they can read and merge with nothing of yours left to settle.
 
 ---
 
@@ -24,7 +24,7 @@ Put what this `@Grove` has landed before the owner of the `@Remote Repository` i
 
 ### See What Would Be Given
 
-`gh api repos/<parent>/compare/staging...<owner>:staging` gives how far the `@Staging Branch` of the fork is ahead of the other, and how far behind. Ahead by nothing, there is nothing to give.
+`gh api repos/<parent>/compare/staging...<owner>:staging` gives how far the `@Staging Branch` of the fork is ahead of the other. Ahead by nothing, there is nothing to give.
 
 Only what has landed is given. Work the `@Dev Branch` or a `@Work Grove` still holds goes through `@Make a Landing Skill` first, where `@The User` wants it in.
 
@@ -32,31 +32,39 @@ Only what has landed is given. Work the `@Dev Branch` or a `@Work Grove` still h
 
 ## The Steps
 
-### Bring In What the Other Side Landed
+### Pick the `@Landing`
 
-Where the fork is behind, `@Sync a Grove Skill` brings the other `@Staging Branch` in, and `@Make a Landing Skill` lands it on the fork with whatever else is waiting. Give only once the fork is behind in nothing.
+The newest `@Landing` on the `@Staging Branch` of the fork, unless `@The User` names another.
 
-#### The Source
+### See That It Merges
+
+`git fetch <link> staging` brings the other `@Staging Branch` in as `FETCH_HEAD`, and moves nothing. `git merge-tree --write-tree FETCH_HEAD <landing>` then ends in 0 where the two merge, and names each file where they conflict.
+
+Where they merge, go on, however far behind the `@Landing` is. The other side lands while you work, and a `@Landing` brought up to it is behind again by the time it is given.
+
+#### Where They Conflict
+
+`@Sync a Grove Skill` brings the other `@Staging Branch` in, and `@Make a Landing Skill` lands it on the fork. Pick that `@Landing`.
 
 `@Sync a Grove` reads the `HEAD` of its source, and the `HEAD` of a link is its `@Main Branch`. Pass it a `@Folder` that is on the other `@Staging Branch`: a clone made for the run, outside the `@Grove`, as `git clone --single-branch --branch staging <link> <folder>` makes one.
 
 ### Settle the Words With `@The User`
 
-Write the title and the summary of the pull request as `@Make a Landing Skill` has those of a `@Staging Changeset` written. Where one `@Landing` is given, its own serve, less the number after its title. Carry each "Action needed:" of each `@Landing` given into the summary.
+Write the title and the summary of the pull request as `@Make a Landing Skill` has those of a `@Staging Changeset` written. Where one `@Landing` of the fork's own is given, its title and summary serve, less the number after its title. Carry each "Action needed:" of each `@Landing` given into the summary.
 
 `@Outbound Messaging - Care` holds here: show both to `@The User`, and open nothing until they have approved them as they stand.
 
 ### Open It
 
-`gh pr create --repo <parent> --base staging --head <owner>:staging --no-maintainer-edit`, with the title and the summary. `--no-maintainer-edit` keeps the other side from pushing to the `@Staging Branch` of the fork.
+`git push origin <landing>:refs/heads/<name>` puts the `@Landing` on the fork under a name of its own, a few lowercase words joined by hyphens. It is never forced.
 
-Where a pull request from the fork is already open, the newer `@Landing` has joined it, and none is opened. Change its title or its summary only with the same approval.
+`gh pr create --repo <parent> --base staging --head <owner>:<name> --no-maintainer-edit`, with the title and the summary, opens the pull request. `--no-maintainer-edit` keeps the other side from pushing to the fork.
 
 ---
 
 ## Completeness Condition
 
-The owner of the other `@Remote Repository` has one open pull request that holds each `@Landing` this `@Grove` made and they lack, behind in nothing, under words `@The User` approved; or `@The User` knows what holds it back. They have its address.
+The owner of the other `@Remote Repository` has an open pull request for the `@Landing` picked, which merges as it stands, under words `@The User` approved; or `@The User` knows what holds it back. They have its address.
 
 ---
 

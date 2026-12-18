@@ -83,3 +83,11 @@ Tell `@The User` that each `@AI Chat` held in the `@Grove` goes with it, and tha
 ### After the Delete
 
 Remove the project folder of the `@Grove` and that of each `@Work Grove` it held.
+
+---
+
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+
+An `@AI Chat` opened at the `@Orchard` `@Folder - Root` has a project folder of its own (`## Relies on the Name`), which the delete of each `@Grove` leaves in place. Remove it once the `@Folder` of the `@Orchard` is gone.

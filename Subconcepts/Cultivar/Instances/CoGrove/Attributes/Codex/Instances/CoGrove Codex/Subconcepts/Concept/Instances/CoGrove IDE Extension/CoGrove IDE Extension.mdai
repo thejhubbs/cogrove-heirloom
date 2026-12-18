@@ -34,6 +34,14 @@ This `@Concept - Folder` is itself the extension's native folder, so the files a
 
 ---
 
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+
+The `@IDE` keeps its installed copy of the extension once every `@Grove` is gone. `@Install a CoGrove IDE Extension Py Script Wrapper - Uninstall Invocation` removes the copy, from any `@Grove` that still stands.
+
+---
+
 ## Assets Table
 
 ### Manifest

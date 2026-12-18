@@ -56,6 +56,26 @@ A terminal inside a window opened in WSL reaches the window through a socket nam
 
 ---
 
+## Cleans Up on `@Grove` Deletion
+
+`@Delete a Grove - Offers a Heading Hook - Cleans Up on Grove Deletion`
+
+VS Code keeps a storage folder for each `@Folder` it has opened, under `User/workspaceStorage` in its own data folder. That data folder is `~/Library/Application Support/Code` on `@Mac OS`, and `~/.config/Code` on `@Ubuntu OS`. The `workspace.json` in each storage folder names the `@Folder` it was kept for.
+
+### After the Delete
+
+Remove each storage folder kept for the `@Grove`, or for a `@Work Grove` it held.
+
+---
+
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+
+A window opened at the `@Orchard` `@Folder - Root` has a storage folder of its own (`## Cleans Up on Grove Deletion`), which the delete of each `@Grove` leaves in place. Remove it once the `@Folder` of the `@Orchard` is gone. Removing it needs no `@Grove`.
+
+---
+
 ## Assets Table
 
 ### Settings

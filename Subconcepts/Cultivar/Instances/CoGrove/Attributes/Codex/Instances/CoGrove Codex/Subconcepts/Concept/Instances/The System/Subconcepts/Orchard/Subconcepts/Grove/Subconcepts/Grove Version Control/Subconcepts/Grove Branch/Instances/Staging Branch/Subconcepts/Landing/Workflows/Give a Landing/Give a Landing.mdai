@@ -1,6 +1,6 @@
 # Give a Landing
 
-Offer each `@Landing` a fork holds to the `@Remote Repository` the fork was made from, as one pull request against its `@Staging Branch`.
+Offer a `@Landing` a fork holds to the `@Remote Repository` the fork was made from, as a pull request against its `@Staging Branch`.
 
 ---
 
@@ -12,13 +12,13 @@ A `@Grove` whose `@Remote Repository` is a fork lands its work on the fork, thro
 
 ## What Is Given
 
-Each `@Landing` the `@Staging Branch` of the fork holds that the other `@Staging Branch` lacks, in one pull request. A `@Landing` made on the fork while the pull request is open joins it.
+One `@Landing` of the fork, picked when it is given, with each commit beneath it that the other `@Staging Branch` lacks. It is pushed to the fork under a name of its own, and the pull request is opened from that name, so a `@Landing` made on the fork afterward stays out of it.
 
 ---
 
-## Behind in Nothing
+## Merges as It Stands
 
-The `@Staging Branch` of the fork holds all that the other `@Staging Branch` holds before anything is given. A conflict between the two is then settled by whoever made the change, and the other side is given something it can merge as it stands.
+What is given merges into the other `@Staging Branch` with no conflict on the day it is given. Where the two conflict, the other `@Staging Branch` is brought in first, so the conflict is settled by whoever made the change. The other `@Staging Branch` goes on moving, and what was given is not brought up to it again while the two still merge.
 
 ---
 

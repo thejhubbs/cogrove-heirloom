@@ -62,7 +62,7 @@ On `not_pushed`, choose another name if the `@Remote Repository` already uses th
 
 #### Only `@Make a Landing` Merges
 
-As `@Staging Pull Request - Held by the Workflow Alone` explains, only `@Make a Landing` waits for the `@Remote Quality Gate`. Never bypass a status by merging the `@Staging Pull Request` outside `@Make a Landing`, whether on GitHub or through a separate call.
+As `@Staging Pull Request - Held by the Workflow Alone` explains, nothing else waits for the `@Remote Quality Gate` of the `@Staging Pull Request` that `@Make a Landing` opened. Never bypass a status by merging the `@Staging Pull Request` outside `@Make a Landing`, whether on GitHub or through a separate call.
 
 ---
 

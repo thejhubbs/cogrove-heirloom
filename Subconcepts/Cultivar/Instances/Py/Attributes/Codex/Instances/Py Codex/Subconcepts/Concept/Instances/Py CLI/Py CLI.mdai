@@ -94,6 +94,16 @@ python py_entry.py quality_gate_py_script --tier full
 
 ---
 
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion`
+
+`## Install` leaves the launcher in the user site of the Python that ran it, as the package `py-cli`, with the `pycli` console script beside it. Under that Python, `pip show -f py-cli` lists each file.
+
+`pip uninstall py-cli` removes them, with `--break-system-packages` where the `@Operating System` manages its own Python. It needs no `@Grove`, and it is run once nothing more needs `pycli`.
+
+---
+
 ## Assets Table
 
 ### Package File

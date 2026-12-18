@@ -1,0 +1,100 @@
+# Delete an Orchard Skill
+
+---
+
+## Use
+
+```
+`@Delete an Orchard Skill`
+`@Orchard`: <Orchard>
+```
+
+---
+
+## Arguments Table
+
+### `@Orchard`
+
+#### Description
+
+The `@Folder - Root` of the `@Orchard` to delete, with the `@Heirloom` and each `@Grove` in it (`@Orchard - Place`).
+
+#### Required
+
+---
+
+## Goal
+
+With `@The User`, take `@The System` off this `@Machine` for good, so that nothing of its own is left behind and nothing that others made is touched. They know beforehand what goes and what stays, and nothing left on the `@Machine` goes on looking for the `@Orchard`.
+
+---
+
+## Preparation
+
+### Work From Outside
+
+Where this `@AI Session` is inside the `@Orchard`, ask `@The User` to open `@AI Chat` in a `@Folder` outside it, and to ask there.
+
+Outside the `@Orchard`, `@Start a Session` has no `@Grove` to run in. Work without its bundle, as `@Install a Grove Skill - Preparation - Work Without Start a Session` says. Read `@Delete an Orchard` and `@Delete a Grove`. Each run in a `@Grove` is `pycli -C "<Grove>"`.
+
+### Learn the `@Machine`
+
+Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that matches it and each parent above that `@Instance` in its `@Variant - Family`. Read `@Check a Grove`, which names each thing an install puts in place, and `@Install a Grove Skill`, which puts it there.
+
+Go on when you know where an install on this `@Machine` writes outside the `@Orchard`, and which of what it brings others made.
+
+### Find What Each `@Grove` Holds
+
+For each `@Grove` of the `@Orchard`, the `@Heirloom` among them, find what takes part as `@Delete a Grove Skill - Preparation - Find What Takes Part` says.
+
+### Find What the `@Machine` Holds
+
+Collect in each `@Grove`, since one may speak of what another does not.
+
+```
+pycli -C "<Grove>" heading_hook_py_script --heading-hook "Delete an Orchard - Offers a Heading Hook - Cleans Up on Orchard Deletion"
+```
+
+Read the `answer` of each section, then look at the `@Machine` itself. An `@Agent` carried the install out, and may have left what no `@Concept` speaks of. Look for whatever names the `@Orchard` or a `@Folder` in it, and for what arrived on the `@Machine` when the `@Orchard` did.
+
+Go on when you could say of each thing you found whether it is the `@Orchard`'s own (`@Delete an Orchard - What Is Its Own`) or stays (`@Delete an Orchard - What Others Made Stays`).
+
+---
+
+## The Steps
+
+### Agree to All of It at Once
+
+Give `@The User` one list, in plain words: what is lost for good, what is taken off the `@Machine`, and what stays. Where something on the list could still be kept, say how. Name what will take `@The User`, such as a password. In the same reply, ask them to close each editor window and each `@AI Chat` that is open in the `@Orchard`.
+
+Nothing is changed before they say yes to it. A no to one thing keeps that thing. A no to all of it ends the run with the `@Machine` as it stood.
+
+### While the `@Orchard` Stands
+
+Do what needs the `@Orchard` in order to be done: what each `@Concept` asks for before a delete, and whatever `pycli` turns off or takes down.
+
+A run that stops between here and the end leaves the `@Orchard` standing with some of what ran for it turned off, or gone with part of the `@Machine` still to clear. Its `@AI Chat - Hand Off` says which, and what is left to turn on again or to take off.
+
+### The `@Folder`
+
+Once `@The User` has said that each one is closed, `rm -rf "<Orchard>"`.
+
+### What the `@Folder` Leaves
+
+Take off the rest of what the `@Orchard` alone held on the `@Machine`, each after the last thing that needs it. Then see for yourself that nothing of the `@Orchard`'s own is left on the `@Machine`.
+
+---
+
+## Completeness Condition
+
+The `@Folder` of the `@Orchard` is gone with every `@Grove` in it, or everything stands as it was because `@The User` said no. Before anything changed, they knew what each `@Grove` alone held, and agreed to lose it.
+
+Nothing on the `@Machine` still runs for the `@Orchard` or looks for its `@Folder`, and nothing of its own is left there. Whatever others made stands as it stood.
+
+`@The User` knows what still stands beyond this `@Machine` and how to end it, and where this `@AI Chat` is kept.
+
+---
+
+## Returns
+
+`@AI Chat - Response`
