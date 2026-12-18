@@ -38,7 +38,7 @@ Deleting the `@Folder` of a `@Grove` leaves the `@Machine` running things for it
 
 #### A Pull Request Arrives From Outside
 
-`@Accept a Landing Skill Wrapper` reads the offer and tells `@The User` what it does before anything from it runs here. A `@Version Control Forge - Pull Request` that is checked out or merged directly can run a stranger's code and change the `@Prose` an `@Agent` follows.
+`@Accept a Landing Skill Wrapper` reads the contribution and tells `@The User` what it does before anything from it runs here. A `@Version Control Forge - Pull Request` that is checked out or merged directly can run a stranger's code and change the `@Prose` an `@Agent` follows.
 
 #### Suggesting a Name, or Taking One Up
 
