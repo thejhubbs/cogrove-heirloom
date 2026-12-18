@@ -22,6 +22,8 @@ A `@Machine` can be the computer `@The User` sits at or a server with nobody at 
 
 A `@Cultivar` asks for an `@Operating System Notification` the same way whether the message will appear on a Mac or on the Windows desktop of a `@Machine` running WSL. The caller supplies the message. `@MachineAI` handles how to show it.
 
+A caller can ask `@Operating System Link` to open a URL now. A notification can carry the same URL for `@The User` to open later by clicking the message.
+
 The caller also names no system when it sets an `@Operating System Timer` or starts an `@Operating System Service`. Each `@External Feature Wrapper` makes the same promise across the supported family. A refusal after a request tells the caller what happened on that `@Machine`. Having no way to make the request leaves work for `@MachineAI`.
 
 #### `@IDE`

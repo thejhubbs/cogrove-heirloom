@@ -23,9 +23,10 @@ import operating_system_py_module
 # ---------------------------------------------------------------------------
 
 # The team saves a link before it knows which question to ask.
-def test_an_extension_link_can_wait_for_its_prompt(editor) -> None:
+def test_an_extension_link_can_wait_for_its_prompt(editor, open_link) -> None:
 	link = launch.extension_link("team.notes", destination="ask?q=<prompt>")
 	assert link == "padlink://team.notes/ask?q=<prompt>"
+	open_link.assert_not_called()
 	editor.assert_not_called()
 
 
@@ -73,12 +74,19 @@ def test_an_unrecognized_root_cannot_turn_into_a_local_link(wsl) -> None:
 		launch.path_link(Path("/notes/today"))
 
 
-# A teammate opens the conversation now, with the question already filled in.
-@pytest.mark.parametrize(("system", "opener"), [("Mac OS", "open"), ("Ubuntu OS", "xdg-open"), ("WSL OS", "xdg-open")])
-def test_opening_an_extension_uses_the_same_link_as_the_reminder(editor, monkeypatch, system, opener) -> None:
-	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: system)
+# A teammate opens the same link now, with the question already filled in.
+def test_opening_an_extension_hands_the_filled_link_to_the_system(editor, open_link) -> None:
 	assert launch.launch_extension("team.notes", destination="ask?q=A%20%26%20B") is None
-	assert editor.call_args.args[0] == [opener, "padlink://team.notes/ask?q=A%20%26%20B"]
+	open_link.assert_called_once_with("padlink://team.notes/ask?q=A%20%26%20B")
+	editor.assert_not_called()
+
+
+# The team hears why the request failed through the editor's usual error.
+def test_the_editor_reports_a_refused_link(editor, open_link) -> None:
+	open_link.side_effect = operating_system_py_module.OperatingSystemError("no application")
+	with pytest.raises(ide_py_module.IdeError, match="no application"):
+		launch.launch_extension("team.notes", destination="ask")
+	editor.assert_not_called()
 
 
 # A teammate pastes a whole link or leaves a space in the question.
@@ -86,16 +94,18 @@ def test_opening_an_extension_uses_the_same_link_as_the_reminder(editor, monkeyp
 	("extension", "destination"),
 	[("team/notes", "ask"), ("team.notes", ""), ("team.notes", "/ask"), ("team.notes", "https://site"), ("team.notes", "ask?q=a b")],
 )
-def test_a_bad_destination_never_reaches_the_editor(editor, extension, destination) -> None:
+def test_a_bad_destination_never_reaches_the_editor(editor, open_link, extension, destination) -> None:
 	with pytest.raises(ValueError):
 		launch.launch_extension(extension, destination=destination)
+	open_link.assert_not_called()
 	editor.assert_not_called()
 
 
 # The link is ready to save, but the team has yet to choose a question.
-def test_an_unfilled_link_cannot_be_opened(editor) -> None:
+def test_an_unfilled_link_cannot_be_opened(editor, open_link) -> None:
 	with pytest.raises(ValueError, match="slot"):
 		launch.launch_extension("team.notes", destination="ask?q=<prompt>")
+	open_link.assert_not_called()
 	editor.assert_not_called()
 
 
@@ -170,6 +180,13 @@ def editor(monkeypatch):
 	run = Mock(return_value=subprocess.CompletedProcess([], 0, "", ""))
 	monkeypatch.setattr(ide_py_module, "_run", run)
 	return run
+
+
+@pytest.fixture
+def open_link(monkeypatch):
+	opener = Mock()
+	monkeypatch.setattr(launch.operating_system_link_py_module, "open_link", opener)
+	return opener
 
 
 @pytest.fixture

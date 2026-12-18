@@ -1,0 +1,45 @@
+# Operating System Link Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import operating_system_link_py_module
+```
+
+---
+
+## open_link
+
+Give the `@Operating System` the URL unchanged. The call returns when the program that opens links reports success. The application can keep running after the caller exits.
+
+### Use
+
+```
+open_link(
+	<url>
+)
+```
+
+### Arguments Table
+
+#### url
+
+##### Description
+
+A URL with a scheme and a destination. The caller encodes any spaces or control characters before asking.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Raises
+
+`ValueError` for a missing scheme or destination, an unescaped space or a control character.
+
+`@Operating System Py Module Wrapper - OperatingSystemError` if the system cannot open links or the program that opens them refuses, cannot be reached or fails to answer within 30 seconds.

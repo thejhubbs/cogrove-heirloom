@@ -1,0 +1,15 @@
+# Operating System Link
+
+`@Operating System Link` asks the `@Operating System` to open a URL now with the application registered for it.
+
+---
+
+## Destination
+
+The caller supplies the complete URL, including any values the application needs. The `@Operating System` chooses the application for that address.
+
+---
+
+## Answer
+
+The caller learns whether the `@Operating System` accepted the request and, if it refused, why. What happens inside the application is up to that application.

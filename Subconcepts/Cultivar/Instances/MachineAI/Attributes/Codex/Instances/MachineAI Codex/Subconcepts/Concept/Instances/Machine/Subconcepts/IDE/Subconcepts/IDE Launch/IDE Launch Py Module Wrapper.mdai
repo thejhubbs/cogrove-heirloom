@@ -143,7 +143,7 @@ str
 
 ## launch_extension
 
-Ask this `@Machine` to open the destination through the editor. A return means the request went through. The extension handles it from there.
+Give the completed editor URL to `@Operating System Link`. A return means the request went through. The extension handles it from there.
 
 ### Use
 
@@ -186,4 +186,4 @@ str
 
 `ValueError` for the same reasons as `## extension_link` or if a slot still needs a value.
 
-`@IDE Py Module Wrapper - IdeError` if the link cannot be built or the program that opens links refuses, cannot be reached or fails to answer within 30 seconds.
+`@IDE Py Module Wrapper - IdeError` if the link cannot be built or `@Operating System Link Py Module Wrapper - open_link` reports that the request failed.

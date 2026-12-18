@@ -5,6 +5,7 @@ from urllib.parse import quote
 
 import ide_extension_management_py_module as extensions
 import ide_py_module
+import operating_system_link_py_module
 import operating_system_py_module
 
 
@@ -59,5 +60,7 @@ def launch_extension(extension_id: str, *, destination: str) -> None:
 	link = extension_link(extension_id, destination=destination)
 	if re.search(r"<[^<>]+>", destination):
 		raise ValueError("Fill in each slot before opening an extension destination")
-	opener = "open" if _system() == "Mac OS" else "xdg-open"
-	ide_py_module.request([opener, link])
+	try:
+		operating_system_link_py_module.open_link(link)
+	except operating_system_py_module.OperatingSystemError as exc:
+		raise ide_py_module.IdeError(str(exc)) from exc

@@ -18,4 +18,4 @@ A caller can ask for a link to the same file, `@Folder` or extension destination
 
 ## Inside an Extension
 
-The caller names the extension and the destination it understands. `@IDE Launch` handles how to reach that extension through the editor. The extension decides what happens once the request reaches it.
+The caller names the extension and the destination it understands. `@IDE Launch` builds the link that reaches that extension through the editor. To open it now, `@IDE Launch` gives the completed URL to `@Operating System Link`. The extension decides what happens once the request reaches it.

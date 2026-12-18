@@ -18,6 +18,12 @@ Support extends to the whole family of `@Unix OS`. Every member must have a way 
 
 ---
 
+## Link
+
+`@Operating System Link` is the `@External Feature Wrapper` for opening a URL now with the application registered for it.
+
+---
+
 ## Notification
 
 `@Operating System Notification` is the `@External Feature Wrapper` for putting a message on the screen of `@The User`. The message can carry a link that a click opens even after the sender has exited.
