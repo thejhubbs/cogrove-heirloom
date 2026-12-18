@@ -16,7 +16,9 @@ An `@Instance` can describe an outside system that the `@External System Wrapper
 
 The `@Spec` of the `@External System Wrapper` says what callers can ask for across all supported systems. Each `@Instance` holds the facts particular to one outside system. A fact shared by a whole `@Variant - Family` belongs to the parent. Each `@Variant` adds what sets it apart.
 
-When a job has a `@Concept` of its own, the ways to do that job on different systems belong together in the `@Concept` of the job.
+The `@External System Wrapper` identifies what each `@External Feature Wrapper` promises, directly or by `@Concept Reference`. Where the work has a `@Concept` of its own, the ways to do it on different systems belong together there.
+
+A `@Cultivar` that needs an `@External Feature Wrapper` can introduce it. The caller keeps its own reasons for asking. The work another caller can ask for in the same terms belongs within the `@Concept - Reach` of the `@External System Wrapper`.
 
 ---
 
@@ -44,6 +46,8 @@ A review asks what each caller would have to change if one outside system replac
 
 ## Fulfillment
 
-Before declaring support for an outside system, the author tries each promised operation on that system through the `@External System Wrapper`. The author checks the result a caller receives against the promise in the `@Spec`.
+Before declaring support for an outside system, the author tries every promised operation on it through the `@External System Wrapper`. Adding an `@External Feature Wrapper` calls for the same check in the other direction. The author tries its operations on every system already supported.
+
+The author checks the answer the caller receives against the promise, including any conditions the promise names.
 
 Where the promise is to try, the author verifies that the `@External System Wrapper` made the attempt. A failure message alone leaves open whether the outside system refused or the `@External System Wrapper` had no way to try.
