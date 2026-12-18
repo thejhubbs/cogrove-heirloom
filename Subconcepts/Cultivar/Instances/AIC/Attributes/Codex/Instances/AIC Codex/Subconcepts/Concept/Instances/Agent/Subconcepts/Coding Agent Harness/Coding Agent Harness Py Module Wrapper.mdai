@@ -12,19 +12,59 @@ import coding_agent_harness_py_module
 
 ## CodingAgentHarnessError
 
-A `RuntimeError`, raised where a `@Coding Agent Harness - Headless Run` cannot be started or is killed, or where a tier is unknown.
+A `RuntimeError` when a harness cannot be chosen or cannot start the requested work.
+
+---
+
+## supported_instances
+
+Maps each `@Instance` name under `@Coding Agent Harness - Support` to its file. The declaration determines membership. The order here carries no preference.
+
+### Use
+
+```
+supported_instances()
+```
+
+### Returns
+
+#### Type
+
+dict[str, Path]
+
+### Raises
+
+`CodingAgentHarnessError` when the declaration is unreadable, malformed or names a missing file.
 
 ---
 
 ## instance_path
 
-The file of `@Claude Code Harness`, the `@Instance` of the one harness.
+The file of the harness chosen under `@Coding Agent Harness - Declaration of Use`. An explicit name works even before the preference list is filled. A filled list names each supported harness once, in order from top to bottom.
 
 ### Use
 
 ```
-instance_path()
+instance_path(
+	preference=<preference>
+)
 ```
+
+### Arguments Table
+
+#### preference
+
+##### Description
+
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 ### Returns
 
@@ -32,70 +72,22 @@ instance_path()
 
 Path
 
+### Raises
+
+`CodingAgentHarnessError` for unknown names, a broken declaration or an unreadable or incomplete list when one is needed.
+
 ---
 
-## detected
+## terminal_chat_link
 
-Whether `environ` is that of a process inside the harness (`@Coding Agent Harness - Detection`).
+The `@AI Chat - Link` to a terminal in this `@Grove`, or `None` if the harness cannot offer the link or the prompt is too long. It leaves sending the prompt to `@The User`.
 
 ### Use
 
 ```
-detected(
-	<environ>
-)
-```
-
-### Arguments Table
-
-#### environ
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
-
-### Returns
-
-#### Type
-
-bool
-
----
-
-## not_detected_warning
-
-The warning given where `detected` is false.
-
-### Use
-
-```
-not_detected_warning()
-```
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## run_headless
-
-Runs one `@Coding Agent Harness - Headless Run` on `prompt` at `tier`, from the `@Grove` `@Folder - Root` with no stdin, and returns its `Reply`. Raises `CodingAgentHarnessError` where the harness is not on the `PATH` of `environ`, the tier is unknown, or the run outlasts `timeout` and is killed. A blank tier raises `ValueError`.
-
-### Use
-
-```
-run_headless(
-	prompt=<prompt>,
-	tier=<tier>,
-	environ=<environ>,
-	timeout=<timeout>
+terminal_chat_link(
+	<prompt>,
+	preference=<preference>
 )
 ```
 
@@ -103,17 +95,11 @@ run_headless(
 
 #### prompt
 
-##### Required
-
-##### Type
-
-str
-
-#### tier
-
 ##### Description
 
-A tier of `@Coding Agent Harness - AI Model Tiers`, as Assistant or Assistant Tier, in any letter case.
+The text to leave for `@The User` to review and send.
+
+##### Positional
 
 ##### Required
 
@@ -121,92 +107,26 @@ A tier of `@Coding Agent Harness - AI Model Tiers`, as Assistant or Assistant Ti
 
 str
 
-#### environ
+#### preference
 
 ##### Description
 
-The whole environment of the run. The harness is found on its `PATH`.
-
-##### Required
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
 
 ##### Type
 
-Mapping[str, str]
+str | None
 
-#### timeout
+##### Default
 
-##### Description
-
-Seconds before the run is killed, or `None` for no limit.
-
-##### Required
-
-##### Type
-
-float | None
+None
 
 ### Returns
 
 #### Type
 
-Reply
+str | None
 
----
+### Raises
 
-## Reply
-
-Frozen, what a `@Coding Agent Harness - Headless Run` gave back. `ok` is false where the run exits non-zero, prints no JSON object, or reports an error of its own. `text` is the reply, or, where no JSON object was printed, what went wrong and the end of what was printed. `ai_session_id` and `model` are those the reply names, `model` being the tier's where it names none, and each is `None` where no JSON object was printed. `raw` is the JSON object, empty where there was none. `exit_code` is the run's exit status, and `stderr` the end of its stderr.
-
----
-
-## connectors_on
-
-The `@Coding Agent Harness - Connectors - Neutral Name` of each connector turned on and connected, as the harness writes it, asked of the harness from the `@Grove` `@Folder - Root`. `None` where the harness is not on PATH, cannot be run, exits non-zero, or outlasts two minutes. The harness checks each connector over the network as it answers, so the call takes seconds.
-
-### Use
-
-```
-connectors_on()
-```
-
-### Returns
-
-#### Type
-
-set[str] | None
-
----
-
-## connectors_address
-
-Where a person turns a connector on, and signs in to it.
-
-### Use
-
-```
-connectors_address()
-```
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## ai_chat_links
-
-Each `@AI Chat - Link` the harness opens, keyed `terminal` or `ide`. In the `terminal` link, `<grove>` is the folder of the `@Grove` and `<prompt>` the prompt, each URL-encoded. The `ide` link is an `@IDE Launch - Link` into the extension. Its `<prompt>` takes the URL-encoded prompt.
-
-### Use
-
-```
-ai_chat_links()
-```
-
-### Returns
-
-#### Type
-
-dict[str, str]
+`CodingAgentHarnessError` for an unsettled choice of harness.

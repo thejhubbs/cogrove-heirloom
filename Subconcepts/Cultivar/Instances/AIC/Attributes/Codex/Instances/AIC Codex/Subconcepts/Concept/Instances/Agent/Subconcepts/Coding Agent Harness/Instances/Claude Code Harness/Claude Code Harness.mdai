@@ -1,6 +1,6 @@
 # Claude Code Harness
 
-Anthropic's Claude Code is the only `@Coding Agent Harness` that `@The System` supports. An `@Agent` runs in the terminal through the `claude` CLI or in the `@IDE` through an extension. `@Coding Agent Harness Py Module` holds every value the code needs from `@Claude Code Harness`.
+Anthropic's Claude Code runs an `@Agent` in a terminal through `claude` or through its extension in the `@IDE`.
 
 ---
 
@@ -12,17 +12,61 @@ To turn on a connector and sign in to it, go to `https://claude.ai/settings/conn
 
 ---
 
-## Quirks
+## Detection
+
+`CLAUDE_CODE_CHILD_SESSION` has been set since v2.1.172. `@Claude Code Harness` has read `AGENTS.md` since v2.1.277.
+
+`CLAUDECODE` also appears in integrated terminals of the `@IDE` where another harness could be running. It cannot identify the harness.
+
+---
+
+## IDE Extension
+
+`anthropic.claude-code`
+
+---
+
+## Model
+
+### Assistant Tier
+
+`opus` with `medium` effort.
+
+### Coding Tier
+
+`opus` with `high` effort.
+
+### Review Tier
+
+`opus` with `xhigh` effort.
+
+---
+
+## Memory
+
+Use `/memory` to review the notes and turn automatic memory on or off. The project folder under `## Relies on the Name` holds the notes for this `@Grove`.
+
+---
+
+## At Startup
 
 ### Instruction Files
 
-An `@Agent - Subagent` of the built-in type `Explore`, `Plan` or `web-fetch` starts without the `@Coding Agent Harness - Instruction File` and so never runs `@Start a Session`. An `@Agent - Subagent` of any other type receives the `@Coding Agent Harness - Instruction File`.
+An `@Agent - Subagent` of the built-in type `Explore`, `Plan` or `web-fetch` starts without the `@Coding Agent Harness Instruction File` and so never runs `@Start a Session`. An `@Agent - Subagent` of any other type receives the `@Coding Agent Harness Instruction File`.
 
-### Detection
+### A Request for Reasoning Is Refused
 
-`@Claude Code Harness` has set `CLAUDE_CODE_CHILD_SESSION` since v2.1.172 and has read `AGENTS.md` since v2.1.277. Checking `CLAUDE_CODE_CHILD_SESSION` therefore detects every version that reads `AGENTS.md`.
+The model refuses a prompt that asks an `@Agent` to reproduce its thinking word for word or in a prescribed form. The model also refuses a request for a dump of the context or a transcript of the `@AI Session`.
 
-`@Coding Agent Harness Py Module` ignores `CLAUDECODE` because the extensions for `@Claude Code Harness` also set it in the integrated terminal of the `@IDE`, where another AI tool could be running.
+The safeguards apply to the prompt and to anything that loads with it, such as the `@Coding Agent Harness Instruction File`, a `@Skill` or an `@Agent - Orchestrator - Dispatch Brief`.
+
+When the model refuses such a request, the run ends without a reply and the error contains `reasoning_extraction`. Resume the work in a new `@AI Session` because the safeguards can also block later messages in the original `@AI Session`.
+
+You can ask for a short explanation, the evidence behind a result or a summary of what the `@Agent` did.
+
+---
+
+## Quirks
 
 ### `@AI Chat` Links
 
@@ -38,29 +82,19 @@ On Linux, a login lasts one month and `@Claude Code Harness` saves it in `~/.cla
 
 When no browser is available, `claude auth login` prints an address and waits for you to paste a code into the terminal.
 
-### A Request for Reasoning Is Refused
-
-The model refuses a prompt that asks an `@Agent` to reproduce its thinking word for word or in a prescribed form. The model also refuses a request for a dump of the context or a transcript of the `@AI Session`.
-
-The safeguards apply to the prompt and to anything that loads with it, such as the `@Coding Agent Harness - Instruction File`, a `@Skill` or an `@Agent - Orchestrator - Dispatch Brief`.
-
-When the model refuses such a request, the run ends without a reply and the error contains `reasoning_extraction`. Resume the work in a new `@AI Session` because the safeguards can also block later messages in the original `@AI Session`.
-
-You can ask for a short explanation, the evidence behind a result or a summary of what the `@Agent` did.
-
 ---
 
 ## Relies on the Name
 
 `@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
-For each `@Folder`, `@Claude Code Harness` keeps every `@AI Chat` and the `@Coding Agent Harness - Memory` together in a project folder under `~/.claude/projects/`.
+For each `@Folder`, `@Claude Code Harness` keeps every `@AI Chat` and the `@Coding Agent Harness Memory` together in a project folder under `~/.claude/projects/`.
 
 To get the name of the project folder, take the full path of the `@Folder` and replace each character other than a letter or digit with a hyphen. The project folder for `/home/me/First Book` is `-home-me-First-Book`.
 
 ### After the Rename
 
-Move each `@AI Chat` and the `@Coding Agent Harness - Memory` before opening `@Claude Code Harness` in the renamed `@Grove`. At startup, `@Claude Code Harness` creates a project folder if none exists for the current path.
+Move each `@AI Chat` and the `@Coding Agent Harness Memory` before opening `@Claude Code Harness` in the renamed `@Grove`. At startup, `@Claude Code Harness` creates a project folder if none exists for the current path.
 
 If the project folder for the new path does not yet exist, rename the old project folder to match the new path. If the new project folder already exists, move the contents of the old project folder into the new one without overwriting anything.
 
@@ -72,7 +106,7 @@ If the project folder for the new path does not yet exist, rename the old projec
 
 `@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
-The project folder of a `@Grove` (`## Relies on the Name`) stays under `~/.claude/projects/` once the `@Grove` is gone, and so does that of each `@Work Grove` in it. A `@Grove` later made at the same path opens with each `@AI Chat` and the `@Coding Agent Harness - Memory` of the deleted one.
+The project folder of a `@Grove` (`## Relies on the Name`) stays under `~/.claude/projects/` once the `@Grove` is gone, and so does that of each `@Work Grove` in it. A `@Grove` later made at the same path opens with each `@AI Chat` and the `@Coding Agent Harness Memory` of the deleted one.
 
 `~/.claude.json` keeps the trust that `@The User` gave the `@Folder`. `@Claude Code Harness` rewrites that file while it runs, so the entry stays where it is.
 

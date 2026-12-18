@@ -60,7 +60,7 @@ Text under the title.
 
 #### opens
 
-The one link a click on the body opens. A link is `{"chat": <prompt>}`, an `@AI Chat - Link` with that prompt filled in.
+The link to offer when the chosen harness can open it. A link is `{"chat": <prompt>}`, an `@AI Chat - Link` with that prompt filled in.
 
 ---
 
@@ -68,13 +68,14 @@ The one link a click on the body opens. A link is `{"chat": <prompt>}`, an `@AI 
 
 Shows one alert per `@DaySteward Alert`, and returns `{shown, why}`. `shown` says whether the `@Operating System` took the alert. `why` says why it did not, and is `None` otherwise.
 
-On an `@Operating System` with no way to show an alert, it shows nothing and returns `shown` as false.
+An unavailable link or an unsettled choice of harness leaves the notification without a link. On an `@Operating System` with no way to show an alert, it shows nothing and returns `shown` as false.
 
 ### Use
 
 ```
 fire_alert(
-	<alert>
+	<alert>,
+	preference=<preference>
 )
 ```
 
@@ -93,6 +94,20 @@ An alert, per `checked_alert - Alert`.
 ##### Type
 
 dict
+
+#### preference
+
+##### Description
+
+The harness to ask for an `@AI Chat - Link`, following `@Coding Agent Harness - Declaration of Use`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 ### Returns
 

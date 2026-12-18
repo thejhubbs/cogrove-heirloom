@@ -1,6 +1,6 @@
 # DaySteward Alert Py Script Wrapper
 
-Show one desktop alert: a title, a body, and the link it opens.
+Show a desktop alert with an optional link to `@AI Chat`.
 
 ---
 
@@ -11,6 +11,7 @@ pycli daysteward_alert_py_script
 	--title <What happened>
 	[--body <What waits for the person>]
 	[--opens <JSON link the body opens>]
+	[--preference <harness name>]
 ```
 
 ---
@@ -43,11 +44,21 @@ str
 
 #### Description
 
-The one link a click on the body opens, as a JSON object: `{"chat": "<prompt>"}`, for `@AI Chat` with that prompt filled in.
+Use `{"chat": "<prompt>"}` to ask for an `@AI Chat - Link`. The alert still appears when the chosen harness has no link to offer.
 
 #### Type
 
 json.loads
+
+### preference
+
+#### Description
+
+The harness to ask for the link, following `@Coding Agent Harness - Declaration of Use`. This choice applies to one alert.
+
+#### Type
+
+str
 
 ---
 
@@ -63,7 +74,7 @@ json.loads
 
 ## Invocation
 
-An alert whose body opens `@AI Chat` to run a `@Skill`.
+Ask for a link to an `@AI Chat` with a `@Skill` in its prompt.
 
 ```
 pycli daysteward_alert_py_script --title "<title>" --body "<body>" --opens "{\"chat\": \"<prompt>\"}"

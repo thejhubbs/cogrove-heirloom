@@ -11,7 +11,7 @@ def main(argv: list[str] | None = None) -> int:
 
 	alert = {"title": args.title, "body": args.body, "opens": args.opens}
 	try:
-		shown = daysteward_alert_py_module.fire_alert(alert)
+		shown = daysteward_alert_py_module.fire_alert(alert, preference=args.preference)
 	except ValueError as exc:
 		emit_error(str(exc))
 		return 1

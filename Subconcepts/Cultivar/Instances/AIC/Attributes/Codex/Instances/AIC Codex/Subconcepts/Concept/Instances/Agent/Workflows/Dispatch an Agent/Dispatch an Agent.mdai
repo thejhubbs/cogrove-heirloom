@@ -4,8 +4,12 @@ How an `@Agent` is dispatched by a `@Py Script`.
 
 ---
 
-## Body
+## Work
 
-Dispatches a tested `@Skill` plus an opaque arguments object — never freeform instructions.
+The caller names a tested `@Skill` and gives its arguments. `@Dispatch an Agent` turns those into a prompt, asks for a `@Coding Agent Harness Model Tier` and gets the reply through `@Coding Agent Harness Headless Run`.
 
-The caller names a tier of `@Coding Agent Harness - AI Model Tiers`, never a model, and `@Coding Agent Harness` gives the `@Command - Line` and reads the reply.
+---
+
+## Choice of Harness
+
+An explicit preference answers first. Otherwise a dispatch from a running `@AI Session` stays with the harness that `@Coding Agent Harness Detection` identifies. With no single match, as when a schedule starts the work, `@Coding Agent Harness - Declaration of Use` supplies the default.

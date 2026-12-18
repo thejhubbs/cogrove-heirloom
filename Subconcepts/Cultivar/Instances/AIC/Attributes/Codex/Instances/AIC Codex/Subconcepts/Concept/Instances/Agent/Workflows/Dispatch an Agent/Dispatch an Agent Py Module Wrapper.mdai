@@ -12,7 +12,7 @@ import dispatch_an_agent_py_module
 
 ## dispatch_an_agent
 
-`@Dispatch an Agent`, through `@Coding Agent Harness Py Module Wrapper - run_headless`. Enforces a depth-5 recursion guard. Raises `ValueError` when `arguments` is not a dict or `tier` is blank. Raises `RuntimeError` on a `concept` that carries no `@Skill` or depth exceeded, and `@Coding Agent Harness Py Module Wrapper - CodingAgentHarnessError`, a `RuntimeError`, wherever `run_headless` raises it.
+`@Dispatch an Agent`, through `@Coding Agent Harness Headless Run Py Module Wrapper - run_headless`. Enforces a depth-5 recursion guard. Raises `ValueError` when `arguments` is not a dict or `tier` is blank. Raises `RuntimeError` on a `concept` that carries no `@Skill` or depth exceeded, and `@Coding Agent Harness Py Module Wrapper - CodingAgentHarnessError`, a `RuntimeError`, wherever `run_headless` raises it.
 
 ### Use
 
@@ -21,6 +21,7 @@ dispatch_an_agent(
 	concept=<concept>,
 	arguments=<arguments>,
 	tier=<tier>,
+	preference=<preference>,
 	timeout=<timeout>,
 	environ=<environ>
 )
@@ -62,11 +63,25 @@ str
 
 ##### Values
 
-A tier of `@Coding Agent Harness - AI Model Tiers` — `Assistant`, `Coding`, or `Review`, with or without the trailing `Tier`.
+A tier of `@Coding Agent Harness Model Tier` — `Assistant`, `Coding`, or `Review`, with or without the trailing `Tier`.
 
 ##### Default
 
 DEFAULT_TIER
+
+#### preference
+
+##### Description
+
+The harness name for this dispatch, with or without the final word `Harness`. Omit it to follow `@Dispatch an Agent - Choice of Harness`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 #### timeout
 
@@ -86,7 +101,7 @@ DEFAULT_TIMEOUT
 
 ##### Description
 
-The whole environment the dispatch reads and the child inherits. Defaults to the process environment.
+The environment the dispatch reads and passes on, with a new depth and with the signs of the parent harness removed before the child starts. Defaults to the process environment.
 
 ##### Type
 
@@ -98,7 +113,7 @@ None
 
 ### Returns
 
-The fields of `@Coding Agent Harness Py Module Wrapper - Reply`, as a dict: `{ok, text, ai_session_id, model, raw, exit_code, stderr}`.
+The fields of `@Coding Agent Harness Headless Run Py Module Wrapper - Reply`, as a dict: `{ok, text, ai_session_id, model, raw, exit_code, stderr}`.
 
 #### Type
 
@@ -118,7 +133,7 @@ float
 
 ## DEFAULT_TIER
 
-Default dispatch tier, `@Coding Agent Harness - AI Model Tiers - Assistant Tier`. Overridable per `dispatch_an_agent` call and via the `--tier` flag of `@Dispatch an Agent Py Script Wrapper`.
+Default dispatch tier, `@Coding Agent Harness Model Tier - Assistant Tier`. Overridable per `dispatch_an_agent` call and via the `--tier` flag of `@Dispatch an Agent Py Script Wrapper`.
 
 ### Type
 

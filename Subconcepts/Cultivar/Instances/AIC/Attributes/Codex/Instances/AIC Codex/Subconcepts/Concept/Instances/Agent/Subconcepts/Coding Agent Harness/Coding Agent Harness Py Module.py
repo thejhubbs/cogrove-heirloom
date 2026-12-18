@@ -1,244 +1,77 @@
-import json
-import re
-import shutil
-import subprocess
-from collections.abc import Mapping
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from urllib.parse import quote
 
 import py_bootstrap
-from concept_py_module import Concept
-import ide_launch_py_module
+from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
+from mdai_file_py_module import MdaiError, MdaiFile
+import py_lib_py_module
 
 
-# ---------------------------------------------------------------------------
-# Claude Code
-#
-# `@The System` supports one harness, `@Claude Code Harness`. Every value
-# particular to it is here, and nothing outside this module names it.
-# ---------------------------------------------------------------------------
-
-_INSTANCE = "Claude Code Harness"
-
-# `CLAUDECODE` is left out: Claude Code's IDE extensions set it in their
-# integrated terminals, where another AI tool could be running.
-_DETECTION = ("CLAUDE_CODE_CHILD_SESSION",)
-
-_BINARY = "claude"
-_PROMPT_FLAG = "-p"
-_HEADLESS_FLAGS = ("--output-format", "json", "--permission-mode", "bypassPermissions")
-_MODEL_FLAG = "--model"
-_EFFORT_FLAG = "--effort"
-
-_TIERS = {
-	"Assistant Tier": ("opus", "medium"),
-	"Coding Tier": ("opus", "high"),
-	"Review Tier": ("opus", "xhigh"),
-}
-_TIER_SUFFIX = " tier"
-_OUTPUT_TAIL = 4000
-
-_TERMINAL_CHAT_LINK = "claude-cli://open?cwd=<grove>&q=<prompt>"
-_IDE_EXTENSION = "anthropic.claude-code"
-_CHAT_DESTINATION = "open?prompt=<prompt>"
-
-# Connectors: `claude mcp list` names each one turned on as
-# `claude.ai <name>: <address> - <state>`, among the MCP servers it lists. It
-# checks each server over the network as it lists, so it is given time.
-_CONNECTORS_ARGS = ("mcp", "list")
-_CONNECTOR_PREFIX = "claude.ai "
-_CONNECTOR_LINE = re.compile(
-	rf"^{re.escape(_CONNECTOR_PREFIX)}(?P<name>.+?): \S+(?: \([^)]*\))? - (?P<state>.+)$"
-)
-_CONNECTED = "✔ Connected"
-_CONNECTORS_SECONDS = 120
-_CONNECTORS_ADDRESS = "https://claude.ai/settings/connectors"
+_FOLDER = Path(__file__).resolve().parent
+_SPEC = _FOLDER / "Coding Agent Harness.mdai"
+_ARTIFACT = "Coding Agent Harness Artifact"
+_PREFERENCE = _FOLDER / py_lib_py_module.ARTIFACTS_COLLECTOR / _ARTIFACT / f"{_ARTIFACT}.mdai"
+_INSTANCE_SUPPORT = "`@External System Wrapper - Support - Instance Supported`"
 
 
 class CodingAgentHarnessError(RuntimeError):
 	pass
 
 
-@dataclass(frozen=True)
-class _TierFill:
-	tier: str
-	model: str
-	effort: str
-
-
-@dataclass(frozen=True)
-class Reply:
-	ok: bool
-	text: str
-	ai_session_id: str | None
-	model: str | None
-	raw: dict[str, Any] = field(default_factory=dict)
-	exit_code: int = 0
-	stderr: str = ""
-
-
-_run_process = subprocess.run
-
-
-# ---------------------------------------------------------------------------
-# The harness itself
-# ---------------------------------------------------------------------------
-
-def instance_path() -> Path:
-	return Concept.parse(value=_INSTANCE).to_file_path()
-
-
-def detected(environ: Mapping[str, str]) -> bool:
-	for name in _DETECTION:
-		value = environ.get(name)
-		if value is not None and str(value).strip():
-			return True
-	return False
-
-
-def not_detected_warning() -> str:
-	return f"not running in `@{_INSTANCE}`, the one `@Coding Agent Harness` `@The System` supports"
-
-
-# ---------------------------------------------------------------------------
-# Headless Run
-# ---------------------------------------------------------------------------
-
-def _tier_fill(tier: str) -> _TierFill:
-	name = " ".join(tier.split())
-	if not name:
-		raise ValueError("tier must name a tier of `@Coding Agent Harness - AI Model Tiers`.")
-	if not name.casefold().endswith(_TIER_SUFFIX):
-		name = f"{name} Tier"
-	for heading, (model, effort) in _TIERS.items():
-		if heading.casefold() == name.casefold():
-			return _TierFill(tier=heading, model=model, effort=effort)
-	known = ", ".join(heading.removesuffix(" Tier") for heading in _TIERS)
-	raise CodingAgentHarnessError(f"unknown tier {tier!r}; known: {known}")
-
-
-def _command(*, prompt: str, fill: _TierFill, environ: Mapping[str, str]) -> list[str]:
-	binary = shutil.which(_BINARY, path=environ.get("PATH", ""))
-	if not binary:
-		raise CodingAgentHarnessError(f"{_BINARY} not found on PATH")
-	return [
-		binary,
-		_PROMPT_FLAG,
-		prompt,
-		*_HEADLESS_FLAGS,
-		_MODEL_FLAG,
-		fill.model,
-		_EFFORT_FLAG,
-		fill.effort,
-	]
-
-
-def _tail(text: str | None) -> str:
-	return (text or "")[-_OUTPUT_TAIL:]
-
-
-def _reply(stdout: str, *, exit_code: int, stderr: str, fill: _TierFill) -> Reply:
+def supported_instances() -> dict[str, Path]:
 	try:
-		raw = json.loads(stdout)
-	except json.JSONDecodeError as exc:
-		problem = f"did not return valid JSON: {exc}"
-	else:
-		if isinstance(raw, dict):
-			return Reply(
-				ok=exit_code == 0 and not raw.get("is_error", False),
-				text=str(raw.get("result", "")),
-				ai_session_id=raw.get("session_id"),
-				model=raw.get("model", fill.model),
-				raw=raw,
-				exit_code=exit_code,
-				stderr=_tail(stderr),
-			)
-		problem = f"returned JSON that is not an object: {type(raw).__name__}"
-	return Reply(
-		ok=False,
-		text=f"{_BINARY} {problem}; stdout: {_tail(stdout)}",
-		ai_session_id=None,
-		model=None,
-		exit_code=exit_code,
-		stderr=_tail(stderr),
-	)
+		support = MdaiFile.from_path(_SPEC).get_mdai_heading("Support")
+	except (OSError, MdaiError) as error:
+		raise CodingAgentHarnessError("Cannot read `@Coding Agent Harness - Support`") from error
+	kind, _, declaration = support.mdai_heading_body_text.partition("\n")
+	if kind != _INSTANCE_SUPPORT:
+		raise CodingAgentHarnessError(f"`@Coding Agent Harness - Support` must begin with {_INSTANCE_SUPPORT}")
+	instances = {}
+	for name in CONCEPT_REFERENCE_RE.findall(declaration):
+		if not is_concept_name_shape(name) or name in instances:
+			raise CodingAgentHarnessError(f"Invalid or repeated harness under Support: {name!r}")
+		path = _FOLDER / "Instances" / name / f"{name}.mdai"
+		if not path.is_file():
+			raise CodingAgentHarnessError(f"`@Coding Agent Harness - Support` names a missing harness: {name}")
+		instances[name] = path
+	if not instances:
+		raise CodingAgentHarnessError("`@Coding Agent Harness - Support` names no harnesses")
+	return instances
 
 
-def run_headless(
-	*,
-	prompt: str,
-	tier: str,
-	environ: Mapping[str, str],
-	timeout: float | None,
-) -> Reply:
-	fill = _tier_fill(tier)
-	argv = _command(prompt=prompt, fill=fill, environ=environ)
+def _first_preference(instances: dict[str, Path]) -> str:
 	try:
-		result = _run_process(
-			argv,
-			capture_output=True,
-			text=True,
-			encoding="utf-8",
-			stdin=subprocess.DEVNULL,
-			env=dict(environ),
-			cwd=py_bootstrap.GROVE_FOLDER_ROOT,
-			timeout=timeout,
-		)
-	except subprocess.TimeoutExpired as exc:
-		raise CodingAgentHarnessError(
-			f"{_BINARY} timed out after {timeout}s and was killed"
-		) from exc
-	except FileNotFoundError as exc:
-		raise CodingAgentHarnessError(f"failed to execute {_BINARY}: {exc}") from exc
-	return _reply(result.stdout, exit_code=result.returncode, stderr=result.stderr, fill=fill)
+		order = MdaiFile.from_path(_PREFERENCE).get_mdai_heading("Preference")
+	except (OSError, MdaiError) as error:
+		raise CodingAgentHarnessError(f"Fill `@{_ARTIFACT}` or name a harness for this request") from error
+	names = []
+	for line in order.mdai_heading_body_text_lines:
+		if not line.strip():
+			continue
+		number, _, entry = line.partition(". ")
+		match = CONCEPT_REFERENCE_RE.fullmatch(entry.strip())
+		if not number.isdecimal() or not match:
+			raise CodingAgentHarnessError(f"Expected a numbered harness reference in `@{_ARTIFACT}`")
+		names.append(match.group(1))
+	if len(names) != len(instances) or set(names) != instances.keys():
+		raise CodingAgentHarnessError(f"List each supported harness once in `@{_ARTIFACT}`: {', '.join(instances)}")
+	return names[0]
 
 
-# ---------------------------------------------------------------------------
-# Connectors
-# ---------------------------------------------------------------------------
-
-def _connectors(listing: str) -> set[str]:
-	found: set[str] = set()
-	for line in listing.splitlines():
-		match = _CONNECTOR_LINE.match(line.strip())
-		if match is not None and match.group("state").strip().startswith(_CONNECTED):
-			found.add(match.group("name").strip())
-	return found
+def instance_path(*, preference: str | None = None) -> Path:
+	instances = supported_instances()
+	if preference is None:
+		return instances[_first_preference(instances)]
+	key = " ".join(preference.split()).casefold()
+	for name, path in instances.items():
+		if key in (name.casefold(), name.removesuffix(" Harness").casefold()):
+			return path
+	raise CodingAgentHarnessError(f"Unknown harness {preference!r}. Choose from {', '.join(instances)}")
 
 
-def connectors_on() -> set[str] | None:
-	binary = shutil.which(_BINARY)
-	if not binary:
+def terminal_chat_link(prompt: str, *, preference: str | None = None) -> str | None:
+	path = instance_path(preference=preference)
+	if path.stem != "Claude Code Harness" or len(prompt) > 5000:
 		return None
-	try:
-		result = _run_process(
-			[binary, *_CONNECTORS_ARGS],
-			capture_output=True,
-			text=True,
-			encoding="utf-8",
-			errors="replace",
-			stdin=subprocess.DEVNULL,
-			cwd=py_bootstrap.GROVE_FOLDER_ROOT,
-			timeout=_CONNECTORS_SECONDS,
-		)
-	except (OSError, subprocess.TimeoutExpired):
-		return None
-	if result.returncode != 0:
-		return None
-	return _connectors(result.stdout)
-
-
-def connectors_address() -> str:
-	return _CONNECTORS_ADDRESS
-
-
-# ---------------------------------------------------------------------------
-# `@AI Chat - Link`
-# ---------------------------------------------------------------------------
-
-def ai_chat_links() -> dict[str, str]:
-	return {
-		"terminal": _TERMINAL_CHAT_LINK,
-		"ide": ide_launch_py_module.extension_link(_IDE_EXTENSION, destination=_CHAT_DESTINATION),
-	}
+	folder = quote(str(py_bootstrap.GROVE_FOLDER_ROOT), safe="")
+	return f"claude-cli://open?cwd={folder}&q={quote(prompt, safe='')}"

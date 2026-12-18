@@ -4,6 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 
 import py_bootstrap
 import orchard_py_module
@@ -339,7 +340,7 @@ def test_an_ide_extension_check_that_breaks_warns_and_leaves_the_report_ok(tmp_p
 				check_a_grove_py_module, name, lambda *args, _name=name: {"name": _name, "status": "ok", "detail": ""}
 			)
 
-	def boom(root):
+	def boom(root, *, environ):
 		raise RuntimeError("unreadable")
 
 	monkeypatch.setattr(check_a_grove_py_module, "_check_ide_extensions", boom)
@@ -424,10 +425,12 @@ def test_profile_reads_the_grove_and_harness_the_environment(tmp_path: Path, mon
 	assert check_a_grove_py_module._check_profile(tmp_path)["status"] == check_a_grove_py_module._OK
 	harness_environ = {"IN_THE_HARNESS": "1"}
 	monkeypatch.setattr(
-		check_a_grove_py_module.coding_agent_harness_py_module, "detected", lambda environ: environ == harness_environ
+		check_a_grove_py_module.harness_detection, "detected_instance",
+		lambda environ: Path("Running Harness.mdai") if environ == harness_environ else None,
 	)
 	assert check_a_grove_py_module._check_harness({})["status"] == check_a_grove_py_module._WARN
 	assert check_a_grove_py_module._check_harness(harness_environ)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_harness(harness_environ)["detail"] == "Running Harness"
 
 
 def test_probe_caches_notice_a_file_without_an_entry(tmp_path: Path) -> None:
@@ -466,9 +469,10 @@ def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_this_grove_reports_ok(monkeypatch) -> None:
-	monkeypatch.setattr(check_a_grove_py_module.coding_agent_harness_py_module, "detected", lambda environ: True)
-	# The harness is asked over the network; the `connectors` check has tests of its own.
-	monkeypatch.setattr(check_a_grove_py_module.coding_agent_harness_py_module, "connectors_on", lambda: None)
+	monkeypatch.setattr(
+		check_a_grove_py_module.harness_detection, "detected_instance", lambda environ: Path("Running Harness.mdai")
+	)
+	_connectors_on(monkeypatch=monkeypatch, on=None)
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
 	# Warns until the `@Grove` has the `@Main Branch` and its folder is on the `@Dev Branch`.
@@ -544,11 +548,34 @@ def _declare_connectors(root: Path, *, cultivar: str, connectors: list[str]) -> 
 
 
 def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:
-	# Only `@Coding Agent Harness Py Module` knows how the harness lists a connector.
-	monkeypatch.setattr(check_a_grove_py_module.coding_agent_harness_py_module, "connectors_on", lambda: on)
+	monkeypatch.setattr(
+		check_a_grove_py_module.coding_agent_harness_py_module, "instance_path", lambda: Path("Default Harness.mdai")
+	)
+	monkeypatch.setattr(check_a_grove_py_module.harness_connector, "connectors_on", lambda *, preference: on)
+	monkeypatch.setattr(
+		check_a_grove_py_module.harness_connector, "connectors_address", lambda *, preference: _ADDRESS
+	)
 
 
-_ADDRESS = check_a_grove_py_module.coding_agent_harness_py_module.connectors_address()
+_ADDRESS = "https://example.com/connectors"
+
+
+# Both the result and the directions to connect must belong to the harness checked.
+@pytest.mark.parametrize(("running", "expected"), [(None, "Default Harness"), ("Live", "Live Harness")])
+def test_the_running_harness_precedes_the_default(tmp_path: Path, monkeypatch, running, expected) -> None:
+	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
+	_connectors_on(monkeypatch=monkeypatch, on=None)
+	monkeypatch.setattr(
+		check_a_grove_py_module.harness_detection, "detected_instance",
+		lambda env: Path(f"{running} Harness.mdai") if running else None,
+	)
+	calls = []
+	for name in ("connectors_address", "connectors_on"):
+		monkeypatch.setattr(
+			check_a_grove_py_module.harness_connector, name, lambda *, preference: calls.append(preference)
+		)
+	check_a_grove_py_module._check_connectors(tmp_path, environ={})
+	assert calls == [expected, expected]
 
 
 def test_connectors_are_read_from_each_dependency_without_case(tmp_path: Path) -> None:
@@ -564,23 +591,24 @@ def test_connectors_are_read_from_each_dependency_without_case(tmp_path: Path) -
 
 def test_connectors_warn_of_each_one_not_on_with_who_declares_it(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	assert check_a_grove_py_module._check_connectors(tmp_path)["detail"] == "nothing declared under `@Dependency - Connectors`"
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
+	assert result["detail"] == "nothing declared under `@Dependency - Connectors`"
 	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
 	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
-	result = check_a_grove_py_module._check_connectors(tmp_path)
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
 	assert (result["status"], result["detail"]) == (
 		check_a_grove_py_module._WARN,
 		f"not turned on and connected: Google Docs (Alpha); turn each on at {_ADDRESS}",
 	)
 	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
-	result = check_a_grove_py_module._check_connectors(tmp_path)
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
 	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "Gmail, Google Calendar, Google Docs")
 
 
 def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
 	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
 	_connectors_on(monkeypatch=monkeypatch, on=None)
-	result = check_a_grove_py_module._check_connectors(tmp_path)
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert result["detail"].endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
 

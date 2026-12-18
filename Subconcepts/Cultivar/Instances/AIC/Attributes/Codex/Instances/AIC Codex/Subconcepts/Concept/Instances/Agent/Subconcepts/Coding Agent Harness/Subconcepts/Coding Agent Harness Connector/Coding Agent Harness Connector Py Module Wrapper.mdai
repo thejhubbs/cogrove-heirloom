@@ -1,0 +1,89 @@
+# Coding Agent Harness Connector Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import coding_agent_harness_connector_py_module
+```
+
+---
+
+## connectors_on
+
+Names the services the chosen harness reports as connected under `@Coding Agent Harness Connector - Neutral Name`. The empty set means none. `None` means the harness could not be checked, including when it takes longer than two minutes. The check can contact the service.
+
+### Use
+
+```
+connectors_on(
+	preference=<preference>
+)
+```
+
+### Arguments Table
+
+#### preference
+
+##### Description
+
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+set[str] | None
+
+### Raises
+
+`CodingAgentHarnessError` when the choice of harness cannot be settled.
+
+---
+
+## connectors_address
+
+The address where `@The User` can manage the connections for this harness.
+
+### Use
+
+```
+connectors_address(
+	preference=<preference>
+)
+```
+
+### Arguments Table
+
+#### preference
+
+##### Description
+
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`CodingAgentHarnessError` when the choice of harness cannot be settled.

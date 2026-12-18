@@ -15,6 +15,8 @@ from concept_py_module import Concept
 import install_dependencies_py_module
 import mdai_file_py_module
 import coding_agent_harness_py_module
+import coding_agent_harness_connector_py_module as harness_connector
+import coding_agent_harness_detection_py_module as harness_detection
 import ide_extension_management_py_module as extensions
 import ide_py_module
 import orchard_py_module
@@ -530,13 +532,14 @@ def _declared_connectors(root: Path) -> dict[str, list[str]]:
 	return {names[key]: cultivars[key] for key in sorted(names)}
 
 
-def _check_connectors(root: Path) -> dict:
+def _check_connectors(root: Path, *, environ: Mapping[str, str]) -> dict:
 	name = "connectors"
 	declared = _declared_connectors(root)
 	if not declared:
 		return _result(name, status=_OK, detail="nothing declared under `@Dependency - Connectors`")
-	where = coding_agent_harness_py_module.connectors_address()
-	on = coding_agent_harness_py_module.connectors_on()
+	harness = harness_detection.detected_instance(environ) or coding_agent_harness_py_module.instance_path()
+	where = harness_connector.connectors_address(preference=harness.stem)
+	on = harness_connector.connectors_on(preference=harness.stem)
 	if on is None:
 		return _result(
 			name,
@@ -582,9 +585,10 @@ def _check_profile(root: Path) -> dict:
 
 
 def _check_harness(environ: Mapping[str, str]) -> dict:
-	if not coding_agent_harness_py_module.detected(environ):
-		return _result("harness", status=_WARN, detail=coding_agent_harness_py_module.not_detected_warning())
-	return _result("harness", status=_OK, detail=coding_agent_harness_py_module.instance_path().stem)
+	harness = harness_detection.detected_instance(environ)
+	if harness is None:
+		return _result("harness", status=_WARN, detail=harness_detection.not_detected_warning())
+	return _result("harness", status=_OK, detail=harness.stem)
 
 
 # ---------------------------------------------------------------------------
@@ -619,7 +623,7 @@ def check(
 		_guard(name="ide extensions", run=lambda: _check_ide_extensions(root), status=_WARN),
 		_guard(name="gh login", run=lambda: _check_gh_login(root)),
 		# A connector each person turns on for themselves never fails the `@Grove`.
-		_guard(name="connectors", run=lambda: _check_connectors(root), status=_WARN),
+		_guard(name="connectors", run=lambda: _check_connectors(root, environ=env), status=_WARN),
 		_guard(name="user profile", run=lambda: _check_profile(root)),
 		_guard(name="harness", run=lambda: _check_harness(env)),
 	]

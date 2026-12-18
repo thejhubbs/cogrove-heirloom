@@ -84,7 +84,7 @@ def test_a_dispatch_that_ends_badly_fires_an_alert(grove, monkeypatch, reply, wh
 	assert grove["alerts"] == [
 		{
 			"title": "The sync did not finish",
-			"body": f"{why} Click to sync now.",
+			"body": f"{why} Ask for a RegisterBook sync to retry.",
 			"opens": {"chat": "`@Sync DaySteward RegisterBooks Skill`"},
 		}
 	]
@@ -100,7 +100,7 @@ def test_a_dispatch_that_cannot_run_fires_an_alert(grove, monkeypatch, raised) -
 	monkeypatch.setattr(dispatch_an_agent_py_module, "dispatch_an_agent", _dispatch_an_agent)
 	synced = sync_daysteward_registerbooks_py_module.sync_all()
 	assert (synced["ok"], synced["why"]) == (False, str(raised))
-	assert [alert["body"] for alert in grove["alerts"]] == [f"{raised} Click to sync now."]
+	assert [alert["body"] for alert in grove["alerts"]] == [f"{raised} Ask for a RegisterBook sync to retry."]
 
 
 def test_a_long_reason_is_cut_to_what_an_alert_holds(grove, monkeypatch) -> None:

@@ -14,6 +14,7 @@ def main(argv: list[str] | None = None) -> int:
 			concept=args.concept,
 			arguments=args.arguments,
 			tier=args.tier,
+			preference=args.preference,
 			timeout=args.timeout,
 		)
 		emit_json(result)

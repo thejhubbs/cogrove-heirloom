@@ -6,7 +6,7 @@ A `@DaySteward Connector Source` is an account that `@The User` connects through
 
 ## A Connector That Qualifies
 
-`@Coding Agent Harness - Connectors` defines a connector. An account qualifies as a source once a connector of the `@Coding Agent Harness` can access it through the login of `@The User`. `@Coding Agent Harness - Connectors - Turned On` explains where `@The User` signs in with their own account to turn on the connector.
+`@Coding Agent Harness Connector` defines a connector. An account qualifies as a source once a connector of the `@Coding Agent Harness` can access it through the login of `@The User`. `@Coding Agent Harness Connector - Turned On` explains where `@The User` signs in with their own account to turn on the connector.
 
 ---
 
@@ -30,7 +30,7 @@ Removing a source leaves its connector declarations intact because someone else 
 
 ## What It Feeds
 
-A connector can read messages, events or notes from an account. The account `@Artifact` lists each connector by its `@Coding Agent Harness - Connectors - Neutral Name` and stores the preferences of `@The User` for the one `@DaySteward RegisterBook` the source feeds. If a connector reads several kinds of content, each kind `@The User` wants has its own source.
+A connector can read messages, events or notes from an account. The account `@Artifact` lists each connector by its `@Coding Agent Harness Connector - Neutral Name` and stores the preferences of `@The User` for the one `@DaySteward RegisterBook` the source feeds. If a connector reads several kinds of content, each kind `@The User` wants has its own source.
 
 ---
 

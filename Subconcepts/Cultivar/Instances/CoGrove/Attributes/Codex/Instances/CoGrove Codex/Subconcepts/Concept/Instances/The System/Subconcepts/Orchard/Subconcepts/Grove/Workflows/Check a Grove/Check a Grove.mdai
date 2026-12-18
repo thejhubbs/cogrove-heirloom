@@ -52,6 +52,8 @@ Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` 
 
 ### connectors
 
+The check asks the running harness. Where `@Coding Agent Harness Detection` has no single answer, the check uses `@Coding Agent Harness - Declaration of Use` to ask the harness that would start new work.
+
 Each of `@Dependency - Connectors`, those of `@Grove Dependency Instance` among them, is turned on and connected in the `@Coding Agent Harness` on this `@Machine`, under the login of the person who uses it. One that is not is a `warn`, naming who declares it and where to turn it on. Where the `@Coding Agent Harness` cannot be asked, the check is a `warn` as well. Each person turns a connector on in their own account, so this check is never a `fail`.
 
 ### user profile
@@ -60,7 +62,7 @@ Each of `@Dependency - Connectors`, those of `@Grove Dependency Instance` among 
 
 ### harness
 
-The `@AI Session` runs in the `@Coding Agent Harness` (`@Coding Agent Harness - Detection`).
+`@Coding Agent Harness Detection` identifies the harness of this `@AI Session`.
 
 ---
 
