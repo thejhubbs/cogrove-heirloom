@@ -10,6 +10,7 @@
 
 ## `@Concept`s
 
+`@External System Wrapper`, where a whole `@Concept` handles what differs from one outside system to another.
 `@Executable Wrapper`, the `@Facet` beside a source that says what it does and how it is called, where the sentence holds for more than one kind.
 `@Skill Wrapper`, where it is the one beside a `@Skill`.
 `@Executable Module Wrapper`, where it is the one beside an `@Executable Module`, and the sentence holds in each language.
