@@ -11,6 +11,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["Cultivar/Instances/**/*.ts", "*.ts"],
+  "include": ["Subconcepts/Cultivar/Instances/**/*.ts", "*.ts"],
   "exclude": ["**/node_modules", "**/dist"]
 }

@@ -1,0 +1,38 @@
+# Heading Hook Py Script Wrapper
+
+Collect every section that uses the specified `@Heading Hook` across the `@Cultivar - Ecosystem`.
+
+---
+
+## Use
+
+```
+pycli heading_hook_py_script
+	--heading-hook <heading_hook>
+```
+
+---
+
+## Arguments Table
+
+### heading-hook
+
+#### Description
+
+The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consumer` writes it on the first line of the section. Omit the backticks so the shell does not run the `@Concept Reference` as a `@Command - Line`.
+
+#### Required
+
+#### Type
+
+str
+
+#### Values
+
+`"<Provider> - Provides a Heading Hook - <Name>"`
+
+---
+
+## Returns
+
+The script returns a JSON object with the result of `@Heading Hook Py Module Wrapper - collect` under `sections`. If the `@Concept Reference` is invalid, the script returns `{"error": <message>}` and exits with status 1.

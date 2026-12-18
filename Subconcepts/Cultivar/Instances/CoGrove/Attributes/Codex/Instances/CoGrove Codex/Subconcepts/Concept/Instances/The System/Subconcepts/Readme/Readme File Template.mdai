@@ -1,0 +1,41 @@
+# Readme File Template
+
+---
+
+## Instructions
+
+Write the `@Spec` of a new `@Grove` from the format through Promises. `@Spec Digest` shows what makes a promise good. The `README.md` adds Plant One.
+
+A new `@Grove` is at `@Grove Maturity - Pre-Alpha`, so Maturity is copied word for word until `@The User` moves it. Plant One is the same in every `@Grove`, and is copied word for word.
+
+---
+
+## Format
+
+```mdai
+# [ `@Grove - Name` ]
+
+[ What the `@Grove` is for, in one line. ]
+
+---
+
+## Maturity
+
+`@Grove Maturity - Pre-Alpha`: an idea being tried out, and any part of it can change or go.
+
+---
+
+## Promises
+
+### [ Promise | Repeat for each. ]
+
+[ What whoever uses the `@Grove` can count on. ]
+
+---
+
+## Plant One
+
+Give your `@Agent` the link to this page, and ask it to `@Create a Grove` from it.
+
+A first `@Grove` needs an `@Orchard` to grow in. Your `@Agent` can set one up from <https://github.com/thejhubbs/cogrove-orchard>.
+```

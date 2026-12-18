@@ -1,0 +1,59 @@
+# Artifact History
+
+A private `@Version Control Repository` that keeps every version of each `@Artifact` of a `@Grove - Primary`, and never leaves its `@Machine`.
+
+---
+
+## Tracked for One `@Grove`
+
+The `@Version Control Repository` of the `@Grove` either tracks a file for everyone who receives the `@Grove`, or ignores it. `@Artifact History` tracks each `@Artifact` for the `@Grove - Primary` alone, so a bad edit to an `@Artifact` can be undone, and the notes of `@The User` that no source can rebuild are kept.
+
+---
+
+## Where It Lives
+
+The git folder of `@Artifact History` is `artifacts/` inside the common git folder of the `@Grove`, and its working folder is the `@Grove` itself. A clone, a push and `@Create a Grove` each carry only the objects and refs of the `@Grove`'s own `@Version Control Repository`, so `@Artifact History` stays on the `@Machine`. The first commit creates it.
+
+---
+
+## What It Holds
+
+`@Artifact History` holds every file under an `Artifacts/` collector, and nothing else. A file that needs no history sits outside `Artifacts/`.
+
+---
+
+## How an `@Artifact` Reaches It
+
+### Through `@Commit a Writeset`
+
+Each `@Artifact` path in a writeset is committed to `@Artifact History` under the message of the writeset, once the `@Grove` has its own commit. The commit to the `@Grove` stands whatever happens to the one in `@Artifact History`.
+
+### Through the Sweep of `@Start a Session`
+
+`@Start a Session` commits every changed `@Artifact`, and the removal of each one that is gone, before the work of the `@AI Session` begins. An edit made outside `@Commit a Writeset`, a move and a commit to `@Artifact History` that failed each reach it there, and a bad edit made in an `@AI Session` can be undone to the state that `@AI Session` started from.
+
+### One Commit, Its Own Paths
+
+Each commit to `@Artifact History` takes only the paths it was given, so `@The User` and several `@Agent`s can commit to it from one `@Grove` at once.
+
+---
+
+## A Restore
+
+Give the current path under `@Cultivar Filesystem Template` to see the history of a file or folder, even for commits that held the packages directly under the `@Grove` root.
+
+An `@Artifact`, or one file of it, is restored from any commit of `@Artifact History` through `@Artifact History Py Script Wrapper`. A file the `@Artifact` gained since that commit is taken away with the rest. The restore is itself a commit of `@Artifact History`, so a restore is undone by restoring from the commit before it.
+
+---
+
+## The Primary Folder Alone
+
+A `@Work Grove` shares the common git folder of its `@Grove - Primary`, and with it the single index of `@Artifact History`. `@Artifact History` commits nothing from a `@Work Grove`, and refuses to be read or restored there. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
+
+---
+
+## Warns on `@Grove` Deletion
+
+`@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
+
+Each `@Artifact` of the `@Grove` and every earlier version of it exist in its `@Folder` alone. Each file under an `Artifacts/` collector is one. What `@The User` wrote there themselves, such as their `@User Profile`, is what no source can rebuild.

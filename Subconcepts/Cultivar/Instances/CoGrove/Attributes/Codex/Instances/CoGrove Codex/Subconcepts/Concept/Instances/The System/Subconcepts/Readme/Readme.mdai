@@ -1,0 +1,57 @@
+# Readme
+
+The `README.md` at the `@Folder - Root` of an `@Orchard`, and of each `@Grove`.
+
+---
+
+## Perspective
+
+A `README.md` is the window into an `@Orchard` or a `@Grove` before it is installed, as GitHub shows it. Its main reader is a human.
+
+---
+
+## What It Holds
+
+The README of an `@Orchard` holds each step a human takes themselves. The README of a `@Grove` holds what the `@Grove` promises, its `@Grove Maturity`, and the way to plant one like it.
+
+---
+
+## `@Orchard`
+
+Where a human starts, with nothing yet cloned. It says what the `@Orchard` holds, what has to be ready before the first step, and each step from the clone to the first `@AI Session` in the `@Heirloom`. It ends with how to create a `@Grove` of their own.
+
+---
+
+## `@Heirloom`
+
+The `@Heirloom` carries the README of the application `@The Publisher` ships.
+
+---
+
+## `@Grove`
+
+The README is `@Grove Standard - Hierarchy - Output`. Its title, introduction, Maturity and Promises come from the application's `@Spec` (`@Grove Standard - Named Files`). `@Readme File Template - Format - Plant One` tells the reader how to plant one like it.
+
+Change the `@Spec` to change what the application promises. Change Plant One in the template to change the shared instructions. `@Make a Landing` writes the README from both before the `@Quality Gate` runs.
+
+### Write It
+
+From the `@Folder - Root` of the application, with the Python of the `@Grove`:
+
+```bash
+.venv/bin/python -c "import py_bootstrap, readme_py_module; readme_py_module.write()"
+```
+
+---
+
+## Assets Table
+
+### Root Readme
+
+#### Path
+
+`/README.md`
+
+#### Description
+
+The `README.md` of this `@Grove`.

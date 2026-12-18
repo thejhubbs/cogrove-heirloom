@@ -1,0 +1,15 @@
+# Concept Hook
+
+A `@Concept Hook` lets one `@Concept` extend another without changing it.
+
+---
+
+## Provider
+
+The `## Provider` is the `@Concept` that defines the `@Concept Hook`. The `## Provider` says how the `@Concept Hook` works without having to know which `@Concept`s will use it.
+
+---
+
+## Consumer
+
+The `## Consumer` is the `@Concept` that uses the `@Concept Hook`. A `## Consumer` can start or stop using the `@Concept Hook` by changing only its own files.

@@ -1,4 +1,4 @@
-# Heirloom
+# Heirloom Grove
 
 A `@Grove` of pure potential - everything a `@Grove` needs to get itself started, and what it will come to need as it grows, ready to go.
 
@@ -28,4 +28,4 @@ Nobody asks for something ordinary and finds that the `@Grove` has never heard o
 
 Give your `@Agent` the link to this page, and ask it to `@Create a Grove` from it.
 
-A first `@Grove` needs an `@Orchard` to grow in. Your `@Agent` can set one up from https://github.com/thejhubbs/cogrove-orchard.
+A first `@Grove` needs an `@Orchard` to grow in. Your `@Agent` can set one up from <https://github.com/thejhubbs/cogrove-orchard>.

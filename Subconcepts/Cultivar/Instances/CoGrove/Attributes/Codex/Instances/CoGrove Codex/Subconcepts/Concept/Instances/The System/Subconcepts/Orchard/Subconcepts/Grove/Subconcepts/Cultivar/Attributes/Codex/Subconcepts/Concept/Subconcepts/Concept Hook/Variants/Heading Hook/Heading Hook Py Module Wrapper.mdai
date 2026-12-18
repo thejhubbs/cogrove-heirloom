@@ -1,0 +1,67 @@
+# Heading Hook Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import heading_hook_py_module
+```
+
+---
+
+## collect
+
+Collects every section that uses the specified `@Heading Hook` across the `@Cultivar - Ecosystem`.
+
+### Use
+
+```
+collect(
+	<heading_hook>
+)
+```
+
+### Arguments Table
+
+#### heading_hook
+
+##### Description
+
+The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consumer` writes it on the first line of the section. The caller can omit the backticks, the `@` or both.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+`collect` returns one entry per section, sorted by `concept` and then by `path`. Under `@Heading Hook Standard - Collecting - An Artifact Is Left Out`, `collect` skips sections in an `@Artifact`.
+
+#### concept
+
+The `@Concept - Name` of the `@Concept Hook - Consumer`.
+
+#### path
+
+The `@Grove - Path` of the file that holds the section.
+
+#### mdai_heading
+
+The title of the section as the `@Concept Hook - Consumer` wrote it.
+
+#### answer
+
+Everything below the first line of the section, including each subsection.
+
+#### Type
+
+list[dict]
+
+### Raises
+
+`collect` raises `ValueError` if `heading_hook` has the wrong form or names a `@Heading Hook` that cannot be found.

@@ -1,0 +1,43 @@
+# Tag Hook
+
+A `@Tag Hook` reminds the reader of a file that a `@Concept` applies to it.
+
+---
+
+## Tag
+
+A tag names the `@Concept Hook - Provider`. A reader can follow the tag to find out what the `@Concept Hook - Provider` asks of them.
+
+---
+
+## Using a Tag
+
+Any `@Mdai File` can carry a tag, whatever its `@Facet`. A file keeps its tags together so a reader can tell a tag from a section about the same `@Concept`.
+
+### `@Example Block`
+
+```
+# <Town Atlas>
+
+## `@Tag Hook`
+
+### `@<Fragile>`
+
+The spine is loose.
+
+### `@<Reading Room Only>`
+```
+
+---
+
+## Providing a Tag
+
+A `@Concept` can serve as a tag once its `@Spec` says what the tag asks of a reader.
+
+---
+
+## What a Tag Can Promise
+
+A tag works only when someone notices it. An `@Agent` that reads a tag decides what to do about it. Nothing in `@The System` checks whether a tag is missing or belongs on the file.
+
+A `@Concept Hook - Provider` that needs to collect every tagged file uses a `@Heading Hook` instead.

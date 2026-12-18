@@ -1,0 +1,79 @@
+# GroveHost Site Standard
+
+---
+
+## Declaration
+
+In each `@Grove`, `@GroveHost` looks for the `@GroveHost Site Artifact` at the same `@Grove - Path` as in the `@Heirloom`. A `@Grove` without a `@GroveHost Site Artifact` declares no folder and requires no password. If the `@GroveHost Site Artifact` exists but cannot be read, `@GroveHost` does not serve the `@Grove`.
+
+---
+
+## Declared Folder
+
+If the `@GroveHost Site - Folder` breaks any of these rules, `@GroveHost` does not serve the `@Grove`.
+
+### Inside Its `@Grove`
+
+The `@Folder - Root` of the `@Grove` holds `.env`, so the declared folder must exist inside the `@Grove` below that root.
+
+### A Path That Can Be Served
+
+Under `## Dotfiles Are Hidden`, even one dot-folder would hide every file, so no part of the full path may be a dot-folder. The path must contain no double quote, brace, backslash or line break because Caddy treats these characters as syntax in a `@GroveHost Machine Entry Point - Site Config`.
+
+### Links Stay Inside
+
+Every symbolic link in the declared folder must point inside that folder.
+
+---
+
+## Never in a `@Work Grove`
+
+`@GroveHost` never serves a `@Work Grove`. Once changes from a `@Work Grove` reach the `@Grove - Primary`, `@GroveHost Arrival` makes them available.
+
+---
+
+## Dotfiles Are Hidden
+
+A `@GroveHost Site` hides dotfiles and every file inside a dot-folder as a courtesy. Anyone with access to the `@GroveHost Site` may still see anything in the declared folder.
+
+---
+
+## Served Where It Sits
+
+`@GroveHost` serves the folder directly, so changes to files appear immediately. Changes to the declaration or password take effect after `@Sync a GroveHost Machine Entry Point` runs.
+
+The bare address opens the `index.html` in the folder and serves no page if that file is missing. If a `@Grove` requires a password, `@Sync a GroveHost Machine Entry Point` counts the prompt as an answer even without `index.html`. A `@Grove` with neither a password prompt nor an `index.html` appears in the sync report as unanswered.
+
+When a `@Grove` runs a `@GroveHost Program`, the `@GroveHost Program` handles requests under `/api/` as specified in `@GroveHost Program Standard - Service`, so the `@GroveHost Site` does not show files under `api/`.
+
+---
+
+## Hostname
+
+The `@Heirloom` at `Attributes/Heirloom Grove/` takes the `@GroveHost Machine Entry Point - Address` itself. It opens at `http://localhost` or `https://<domain>`.
+
+Each other `@GroveHost Site - Hostname` puts the `@Concept - Url Name` of the `@Grove` before that address. A working copy named `Heirloom Grove` opens at `http://heirloom-grove.localhost` or `https://heirloom-grove.<domain>`.
+
+The label must have 1 to 63 characters, each a letter from a to z, a digit or a hyphen, with a hyphen at neither end. If a name makes no such label, `@GroveHost` cannot serve that `@Grove`.
+
+If two `@Grove`s share a hostname, `@GroveHost` serves neither and `@Sync a GroveHost Machine Entry Point` names both in its report.
+
+---
+
+## Password
+
+A `@GroveHost Site` is open to anyone unless its `@Grove` requires a password. A required password protects everything at the `@GroveHost Site - Hostname`.
+
+`@The User` sets the `@GroveHost Site - Password` and decides who receives it. Following `@Env File Standard - Writing a Value`, `@The User` writes `GROVEHOST_SITE_PASSWORD=<password>` on one line in the `@Env File` of the `@Grove`. The `@GroveHost Machine Entry Point - Site Config` stores only the hash. `@GroveHost` never writes or displays the password.
+
+Along with the password, the browser asks for the `@Concept - Url Name` of the `@Grove` as the username.
+
+`@GroveHost` refuses to serve a `@Grove` that requires a password if `.env` is unreadable or the password is missing or empty.
+
+---
+
+## Placeholder Page
+
+The `@GroveHost Site - Assets Table - Placeholder Page` is a single plain page in a folder that contains nothing else.
+
+Every `@Grove` that declares no folder, including a new `@Grove`, shows the copy in the `@Heirloom`. The folder in the `@Heirloom` must also meet the rules under `### A Path That Can Be Served`. If the `@Orchard` sits under a dot-folder, `@GroveHost` cannot serve any `@Grove` in it.

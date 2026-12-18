@@ -1,0 +1,37 @@
+# Make a Landing
+
+Once the `@Staging Changeset` from this `@Grove` passes the `@Quality Gate`, land it.
+
+---
+
+## The `@Staging Branch` Stays Green
+
+The `@Staging Branch` advances only after `@Install Dependencies` succeeds and the `@Staging Changeset` passes the `@Quality Gate`.
+
+The `@Quality Gate` checks the files on disk, so the work that lands must match the work the `@Quality Gate` checked. Before and during the `@Quality Gate`, `@Make a Landing` refuses to proceed if the `@Grove` lacks anything on the `@Staging Branch` or contains anything `@Version Control - Uncommitted`, including files written during installation.
+
+After installation, `@Make a Landing` writes `@Readme - Grove`. When installation or writing the README changes a file, the file stays in the `@Grove`, ready to commit. The `@Quality Gate` waits for the next run.
+
+---
+
+## One Run
+
+`@Make a Landing` completes the `@Landing` in one run, so an `@Agent` never has to remember to finish it later.
+
+---
+
+## The `@Remote Quality Gate` Is Waited For
+
+For a `@Landing - Remote Landing`, `@Make a Landing` waits for the `@Remote Quality Gate` up to its time limit. If the `@Remote Quality Gate` fails, `@Make a Landing` stops and leaves the `@Staging Pull Request` open for the fix.
+
+---
+
+## The `@Staging Branch` Never Moves Under a `@Grove`
+
+`@Make a Landing` never moves the `@Staging Branch` while any `@Grove` has it checked out.
+
+---
+
+## A Withheld `@Landing` Says Why
+
+A refusal lists the waiting commits and everything blocking the `@Landing`. When git, GitHub or the installation stops `@Make a Landing`, the refusal includes the original message and the address of any open `@Staging Pull Request` for the `@Landing`.

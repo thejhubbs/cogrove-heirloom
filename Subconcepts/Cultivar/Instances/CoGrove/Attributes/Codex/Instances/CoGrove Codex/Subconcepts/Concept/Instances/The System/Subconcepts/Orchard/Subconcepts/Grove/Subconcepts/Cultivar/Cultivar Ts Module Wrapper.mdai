@@ -1,0 +1,184 @@
+# Cultivar Ts Module Wrapper
+
+---
+
+## Import
+
+```typescript
+import { … } from "cultivar_ts_module";
+```
+
+---
+
+## findGroveFolderRoot
+
+The nearest `@Grove - Primary` or `@Work Grove` above the file. Look for `Subconcepts/Cultivar/Instances/`. An earlier copy can still hold its packages at `Cultivar/Instances/` beside its own `py_entry.py`. Return `undefined` when there is no such folder or when the file's own folder is gone.
+
+### Use
+
+```
+findGroveFolderRoot(
+	<filePath>
+)
+```
+
+### Arguments Table
+
+#### filePath
+
+##### Positional
+
+##### Required
+
+##### Type
+
+string
+
+### Returns
+
+#### Type
+
+Promise<string | undefined>
+
+---
+
+## discoverCultivar
+
+Read the peers at the path `## findGroveFolderRoot` recognizes. Return `undefined` where the folder holds no `@Cultivar`.
+
+### Use
+
+```
+discoverCultivar(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+The candidate folder. It becomes `groveFolderRoot`, made absolute.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+string
+
+### Returns
+
+#### Type
+
+Promise<CultivarDiscovery | undefined>
+
+---
+
+## isInCultivarTree
+
+Whether a path lies under the packages of one `@Grove`. A `@Work Grove` keeps its own packages, so exactly one root claims each path.
+
+### Use
+
+```
+isInCultivarTree(
+	<filePath>,
+	{
+		groveFolderRoot: <groveFolderRoot>,
+		instancesRelative: <instancesRelative>
+	}
+)
+```
+
+### Arguments Table
+
+#### filePath
+
+##### Positional
+
+##### Required
+
+##### Type
+
+string
+
+#### groveFolderRoot
+
+##### Required
+
+##### Type
+
+string
+
+#### instancesRelative
+
+##### Type
+
+string
+
+##### Default
+
+CULTIVAR_INSTANCES_REL
+
+### Returns
+
+#### Type
+
+boolean
+
+---
+
+## CultivarDiscovery
+
+`groveFolderRoot`, always absolute, `instancesRelative`, the path to the collection from that root with forward slashes, and `cultivarRoots` (the `@Cultivar - Name` of each `@Cultivar` → the path of its `@Folder`).
+
+---
+
+## resolveSystemProbeRecordPath
+
+Pure `@Function` — the absolute filesystem path of a `@System Probe - Record`, from its `path`, a `@Grove - Path`, and the discovery's `groveFolderRoot`. No index of any kind required.
+
+### Use
+
+```
+resolveSystemProbeRecordPath(
+	<systemProbeRecord>,
+	{
+		discovery: <discovery>
+	}
+)
+```
+
+### Arguments Table
+
+#### systemProbeRecord
+
+##### Description
+
+Anything carrying a `path`, such as a `@CoGrove IDE Index` `StemCollisionSystemProbeRecord`. A full `SystemProbeRecord` is not required.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Pick<SystemProbeRecord, "path">
+
+#### discovery
+
+##### Required
+
+##### Type
+
+CultivarDiscovery
+
+### Returns
+
+#### Type
+
+string

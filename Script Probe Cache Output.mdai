@@ -6,264 +6,264 @@
 
 ### artifact_history_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Kind/Variants/Artifact/Subconcepts/Artifact History/Artifact History Py Script.py`. `@Artifact History Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Kind/Variants/Artifact/Subconcepts/Artifact History/Artifact History Py Script.py`. `@Artifact History Py Script Wrapper`
 
 ### assemble_files_py_script
 
-Path: `Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Concept/Instances/Assemble Files/Assemble Files Py Script.py`. `@Assemble Files Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Concept/Instances/Assemble Files/Assemble Files Py Script.py`. `@Assemble Files Py Script Wrapper`
 
 ### bring_staging_in_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Grove Branch/Instances/Staging Branch/Workflows/Bring Staging In/Bring Staging In Py Script.py`. `@Bring Staging In Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Grove Branch/Instances/Staging Branch/Workflows/Bring Staging In/Bring Staging In Py Script.py`. `@Bring Staging In Py Script Wrapper`
 
 ### build_a_daysteward_brief_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Brief/Workflows/Build a DaySteward Brief/Build a DaySteward Brief Py Script.py`. `@Build a DaySteward Brief Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Brief/Workflows/Build a DaySteward Brief/Build a DaySteward Brief Py Script.py`. `@Build a DaySteward Brief Py Script Wrapper`
 
 ### check_a_grove_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Check a Grove/Check a Grove Py Script.py`. `@Check a Grove Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Check a Grove/Check a Grove Py Script.py`. `@Check a Grove Py Script Wrapper`
 
 ### check_a_grovehost_machine_entry_point_py_script
 
-Path: `Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Workflows/Check a GroveHost Machine Entry Point/Check a GroveHost Machine Entry Point Py Script.py`. `@Check a GroveHost Machine Entry Point Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Workflows/Check a GroveHost Machine Entry Point/Check a GroveHost Machine Entry Point Py Script.py`. `@Check a GroveHost Machine Entry Point Py Script Wrapper`
 
 ### check_for_forbidden_words_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Reference/Subconcepts/System Term/Workflows/Check for Forbidden Words/Check for Forbidden Words Py Script.py`. `@Check for Forbidden Words Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Reference/Subconcepts/System Term/Workflows/Check for Forbidden Words/Check for Forbidden Words Py Script.py`. `@Check for Forbidden Words Py Script Wrapper`
 
 ### cogrove_gate_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/Quality Gate/Instances/CoGrove Gate/CoGrove Gate Py Script.py`. `@CoGrove Gate Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/Quality Gate/Instances/CoGrove Gate/CoGrove Gate Py Script.py`. `@CoGrove Gate Py Script Wrapper`
 
 ### commit_a_writeset_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Workflows/Commit a Writeset/Commit a Writeset Py Script.py`. `@Commit a Writeset Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Workflows/Commit a Writeset/Commit a Writeset Py Script.py`. `@Commit a Writeset Py Script Wrapper`
 
 ### create_a_grove_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Create a Grove/Create a Grove Py Script.py`. `@Create a Grove Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Create a Grove/Create a Grove Py Script.py`. `@Create a Grove Py Script Wrapper`
 
 ### create_a_remote_repository_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Remote Repository/Workflows/Create a Remote Repository/Create a Remote Repository Py Script.py`. `@Create a Remote Repository Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Remote Repository/Workflows/Create a Remote Repository/Create a Remote Repository Py Script.py`. `@Create a Remote Repository Py Script Wrapper`
 
 ### daysteward_alert_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Alert/DaySteward Alert Py Script.py`. `@DaySteward Alert Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Alert/DaySteward Alert Py Script.py`. `@DaySteward Alert Py Script Wrapper`
 
 ### daysteward_feed_source_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Variants/DaySteward Feed Source/DaySteward Feed Source Py Script.py`. `@DaySteward Feed Source Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Variants/DaySteward Feed Source/DaySteward Feed Source Py Script.py`. `@DaySteward Feed Source Py Script Wrapper`
 
 ### daysteward_page_source_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Variants/DaySteward Page Source/DaySteward Page Source Py Script.py`. `@DaySteward Page Source Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Variants/DaySteward Page Source/DaySteward Page Source Py Script.py`. `@DaySteward Page Source Py Script Wrapper`
 
 ### declare_a_grovehost_program_py_script
 
-Path: `Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Subconcepts/GroveHost Site/Subconcepts/GroveHost Program/Workflows/Declare a GroveHost Program/Declare a GroveHost Program Py Script.py`. `@Declare a GroveHost Program Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Subconcepts/GroveHost Site/Subconcepts/GroveHost Program/Workflows/Declare a GroveHost Program/Declare a GroveHost Program Py Script.py`. `@Declare a GroveHost Program Py Script Wrapper`
 
 ### delete_a_daysteward_registerbook_source_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Workflows/Delete a DaySteward RegisterBook Source/Delete a DaySteward RegisterBook Source Py Script.py`. `@Delete a DaySteward RegisterBook Source Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Workflows/Delete a DaySteward RegisterBook Source/Delete a DaySteward RegisterBook Source Py Script.py`. `@Delete a DaySteward RegisterBook Source Py Script Wrapper`
 
 ### discard_a_trial_work_grove_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Variants/Trial Work Grove/Workflows/Discard a Trial Work Grove/Discard a Trial Work Grove Py Script.py`. `@Discard a Trial Work Grove Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Variants/Trial Work Grove/Workflows/Discard a Trial Work Grove/Discard a Trial Work Grove Py Script.py`. `@Discard a Trial Work Grove Py Script Wrapper`
 
 ### dispatch_an_agent_py_script
 
-Path: `Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Workflows/Dispatch an Agent/Dispatch an Agent Py Script.py`. `@Dispatch an Agent Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Workflows/Dispatch an Agent/Dispatch an Agent Py Script.py`. `@Dispatch an Agent Py Script Wrapper`
 
 ### fire_daysteward_reminders_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Reminder/Workflows/Fire DaySteward Reminders/Fire DaySteward Reminders Py Script.py`. `@Fire DaySteward Reminders Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Reminder/Workflows/Fire DaySteward Reminders/Fire DaySteward Reminders Py Script.py`. `@Fire DaySteward Reminders Py Script Wrapper`
 
 ### heading_hook_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Hook/Variants/Heading Hook/Heading Hook Py Script.py`. `@Heading Hook Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Hook/Variants/Heading Hook/Heading Hook Py Script.py`. `@Heading Hook Py Script Wrapper`
 
 ### insert_a_daysteward_event_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Variants/DaySteward Calendar/Subconcepts/DaySteward Event/Workflows/Insert a DaySteward Event/Insert a DaySteward Event Py Script.py`. `@Insert a DaySteward Event Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Variants/DaySteward Calendar/Subconcepts/DaySteward Event/Workflows/Insert a DaySteward Event/Insert a DaySteward Event Py Script.py`. `@Insert a DaySteward Event Py Script Wrapper`
 
 ### insert_a_daysteward_reminder_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Reminder/Workflows/Insert a DaySteward Reminder/Insert a DaySteward Reminder Py Script.py`. `@Insert a DaySteward Reminder Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Reminder/Workflows/Insert a DaySteward Reminder/Insert a DaySteward Reminder Py Script.py`. `@Insert a DaySteward Reminder Py Script Wrapper`
 
 ### install_a_cogrove_ide_extension_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/CoGrove IDE Extension/Workflows/Install a CoGrove IDE Extension/Install a CoGrove IDE Extension Py Script.py`. `@Install a CoGrove IDE Extension Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/CoGrove IDE Extension/Workflows/Install a CoGrove IDE Extension/Install a CoGrove IDE Extension Py Script.py`. `@Install a CoGrove IDE Extension Py Script Wrapper`
 
 ### install_dependencies_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Dependency/Workflows/Install Dependencies/Install Dependencies Py Script.py`. `@Install Dependencies Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Dependency/Workflows/Install Dependencies/Install Dependencies Py Script.py`. `@Install Dependencies Py Script Wrapper`
 
 ### install_what_arrived_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Install What Arrived/Install What Arrived Py Script.py`. `@Install What Arrived Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Install What Arrived/Install What Arrived Py Script.py`. `@Install What Arrived Py Script Wrapper`
 
 ### local_cron_status_py_script
 
-Path: `Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Status/Local Cron Status Py Script.py`. `@Local Cron Status Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Status/Local Cron Status Py Script.py`. `@Local Cron Status Py Script Wrapper`
 
 ### local_cron_switch_py_script
 
-Path: `Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Switch/Local Cron Switch Py Script.py`. `@Local Cron Switch Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Switch/Local Cron Switch Py Script.py`. `@Local Cron Switch Py Script Wrapper`
 
 ### local_cron_tick_py_script
 
-Path: `Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Tick/Local Cron Tick Py Script.py`. `@Local Cron Tick Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Tick/Local Cron Tick Py Script.py`. `@Local Cron Tick Py Script Wrapper`
 
 ### localdb_data_backup_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/LocalDb Data Backup/LocalDb Data Backup Py Script.py`. `@LocalDb Data Backup Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/LocalDb Data Backup/LocalDb Data Backup Py Script.py`. `@LocalDb Data Backup Py Script Wrapper`
 
 ### localdb_data_restore_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/LocalDb Data Restore/LocalDb Data Restore Py Script.py`. `@LocalDb Data Restore Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/LocalDb Data Restore/LocalDb Data Restore Py Script.py`. `@LocalDb Data Restore Py Script Wrapper`
 
 ### localdb_delete_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Delete/LocalDb Delete Py Script.py`. `@LocalDb Delete Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Delete/LocalDb Delete Py Script.py`. `@LocalDb Delete Py Script Wrapper`
 
 ### localdb_drop_table_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Drop Table/LocalDb Drop Table Py Script.py`. `@LocalDb Drop Table Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Drop Table/LocalDb Drop Table Py Script.py`. `@LocalDb Drop Table Py Script Wrapper`
 
 ### localdb_get_count_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get Count/LocalDb Get Count Py Script.py`. `@LocalDb Get Count Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get Count/LocalDb Get Count Py Script.py`. `@LocalDb Get Count Py Script Wrapper`
 
 ### localdb_get_list_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get List/LocalDb Get List Py Script.py`. `@LocalDb Get List Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get List/LocalDb Get List Py Script.py`. `@LocalDb Get List Py Script Wrapper`
 
 ### localdb_get_record_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get Record/LocalDb Get Record Py Script.py`. `@LocalDb Get Record Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get Record/LocalDb Get Record Py Script.py`. `@LocalDb Get Record Py Script Wrapper`
 
 ### localdb_insert_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Insert/LocalDb Insert Py Script.py`. `@LocalDb Insert Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Insert/LocalDb Insert Py Script.py`. `@LocalDb Insert Py Script Wrapper`
 
 ### localdb_migrate_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Migrate/LocalDb Migrate Py Script.py`. `@LocalDb Migrate Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Migrate/LocalDb Migrate Py Script.py`. `@LocalDb Migrate Py Script Wrapper`
 
 ### localdb_rename_table_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Rename Table/LocalDb Rename Table Py Script.py`. `@LocalDb Rename Table Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Rename Table/LocalDb Rename Table Py Script.py`. `@LocalDb Rename Table Py Script Wrapper`
 
 ### localdb_seed_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Seed/LocalDb Seed Py Script.py`. `@LocalDb Seed Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Seed/LocalDb Seed Py Script.py`. `@LocalDb Seed Py Script Wrapper`
 
 ### localdb_update_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Update/LocalDb Update Py Script.py`. `@LocalDb Update Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Update/LocalDb Update Py Script.py`. `@LocalDb Update Py Script Wrapper`
 
 ### localdb_upsert_py_script
 
-Path: `Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Upsert/LocalDb Upsert Py Script.py`. `@LocalDb Upsert Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Upsert/LocalDb Upsert Py Script.py`. `@LocalDb Upsert Py Script Wrapper`
 
 ### make_a_landing_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Grove Branch/Instances/Staging Branch/Subconcepts/Landing/Workflows/Make a Landing/Make a Landing Py Script.py`. `@Make a Landing Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Grove Branch/Instances/Staging Branch/Subconcepts/Landing/Workflows/Make a Landing/Make a Landing Py Script.py`. `@Make a Landing Py Script Wrapper`
 
 ### make_a_release_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Grove Branch/Instances/Main Branch/Subconcepts/Release/Workflows/Make a Release/Make a Release Py Script.py`. `@Make a Release Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Grove Branch/Instances/Main Branch/Subconcepts/Release/Workflows/Make a Release/Make a Release Py Script.py`. `@Make a Release Py Script Wrapper`
 
 ### mdai_gate_py_script
 
-Path: `Cultivar/Instances/Mdai/Attributes/Codex/Instances/Mdai Codex/Subconcepts/Concept Shell/Instances/Quality Gate/Instances/Mdai Gate/Mdai Gate Py Script.py`. `@Mdai Gate Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Mdai/Attributes/Codex/Instances/Mdai Codex/Subconcepts/Concept Shell/Instances/Quality Gate/Instances/Mdai Gate/Mdai Gate Py Script.py`. `@Mdai Gate Py Script Wrapper`
 
 ### mdai_linter_py_script
 
-Path: `Cultivar/Instances/Mdai/Attributes/Codex/Instances/Mdai Codex/Subconcepts/Concept Shell/Instances/Prose Language/Variants/Mdai Language/Subconcepts/Mdai Linter/Mdai Linter Py Script.py`. `@Mdai Linter Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Mdai/Attributes/Codex/Instances/Mdai Codex/Subconcepts/Concept Shell/Instances/Prose Language/Variants/Mdai Language/Subconcepts/Mdai Linter/Mdai Linter Py Script.py`. `@Mdai Linter Py Script Wrapper`
 
 ### move_files_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Move Files/Move Files Py Script.py`. `@Move Files Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Move Files/Move Files Py Script.py`. `@Move Files Py Script Wrapper`
 
 ### plant_a_work_grove_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Workflows/Plant a Work Grove/Plant a Work Grove Py Script.py`. `@Plant a Work Grove Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Workflows/Plant a Work Grove/Plant a Work Grove Py Script.py`. `@Plant a Work Grove Py Script Wrapper`
 
 ### py_gate_py_script
 
-Path: `Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Concept Shell/Instances/Quality Gate/Instances/Py Gate/Py Gate Py Script.py`. `@Py Gate Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Concept Shell/Instances/Quality Gate/Instances/Py Gate/Py Gate Py Script.py`. `@Py Gate Py Script Wrapper`
 
 ### quality_gate_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/Quality Gate/Quality Gate Py Script.py`. `@Quality Gate Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/Quality Gate/Quality Gate Py Script.py`. `@Quality Gate Py Script Wrapper`
 
 ### rename_a_concept_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Workflows/Rename a Concept/Rename a Concept Py Script.py`. `@Rename a Concept Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Workflows/Rename a Concept/Rename a Concept Py Script.py`. `@Rename a Concept Py Script Wrapper`
 
 ### rename_a_cultivar_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Workflows/Rename a Cultivar/Rename a Cultivar Py Script.py`. `@Rename a Cultivar Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Workflows/Rename a Cultivar/Rename a Cultivar Py Script.py`. `@Rename a Cultivar Py Script Wrapper`
 
 ### restart_a_grovehost_program_py_script
 
-Path: `Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Subconcepts/GroveHost Site/Subconcepts/GroveHost Program/Workflows/Restart a GroveHost Program/Restart a GroveHost Program Py Script.py`. `@Restart a GroveHost Program Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Subconcepts/GroveHost Site/Subconcepts/GroveHost Program/Workflows/Restart a GroveHost Program/Restart a GroveHost Program Py Script.py`. `@Restart a GroveHost Program Py Script Wrapper`
 
 ### retire_a_work_grove_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Workflows/Retire a Work Grove/Retire a Work Grove Py Script.py`. `@Retire a Work Grove Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Workflows/Retire a Work Grove/Retire a Work Grove Py Script.py`. `@Retire a Work Grove Py Script Wrapper`
 
 ### review_a_system_term_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Reference/Subconcepts/System Term/Workflows/Review a System Term/Review a System Term Py Script.py`. `@Review a System Term Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Reference/Subconcepts/System Term/Workflows/Review a System Term/Review a System Term Py Script.py`. `@Review a System Term Py Script Wrapper`
 
 ### start_a_session_py_script
 
-Path: `Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/AI Session/Workflows/Start a Session/Start a Session Py Script.py`. `@Start a Session Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/AI Session/Workflows/Start a Session/Start a Session Py Script.py`. `@Start a Session Py Script Wrapper`
 
 ### stub_artifacts_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Kind/Variants/Artifact/Workflows/Stub Artifacts/Stub Artifacts Py Script.py`. `@Stub Artifacts Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Kind/Variants/Artifact/Workflows/Stub Artifacts/Stub Artifacts Py Script.py`. `@Stub Artifacts Py Script Wrapper`
 
 ### sync_a_daysteward_registerbook_source_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Workflows/Sync a DaySteward RegisterBook Source/Sync a DaySteward RegisterBook Source Py Script.py`. `@Sync a DaySteward RegisterBook Source Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Workflows/Sync a DaySteward RegisterBook Source/Sync a DaySteward RegisterBook Source Py Script.py`. `@Sync a DaySteward RegisterBook Source Py Script Wrapper`
 
 ### sync_a_grove_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Sync a Grove/Sync a Grove Py Script.py`. `@Sync a Grove Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Sync a Grove/Sync a Grove Py Script.py`. `@Sync a Grove Py Script Wrapper`
 
 ### sync_a_grovehost_machine_entry_point_py_script
 
-Path: `Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Workflows/Sync a GroveHost Machine Entry Point/Sync a GroveHost Machine Entry Point Py Script.py`. `@Sync a GroveHost Machine Entry Point Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Workflows/Sync a GroveHost Machine Entry Point/Sync a GroveHost Machine Entry Point Py Script.py`. `@Sync a GroveHost Machine Entry Point Py Script Wrapper`
 
 ### sync_daysteward_registerbooks_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Workflows/Sync DaySteward RegisterBooks/Sync DaySteward RegisterBooks Py Script.py`. `@Sync DaySteward RegisterBooks Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Workflows/Sync DaySteward RegisterBooks/Sync DaySteward RegisterBooks Py Script.py`. `@Sync DaySteward RegisterBooks Py Script Wrapper`
 
 ### sync_heirloom_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Attributes/Heirloom/Workflows/Sync Heirloom/Sync Heirloom Py Script.py`. `@Sync Heirloom Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Attributes/Heirloom/Workflows/Sync Heirloom/Sync Heirloom Py Script.py`. `@Sync Heirloom Py Script Wrapper`
 
 ### sync_probe_caches_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Facet/Variants/Probe Cache/Workflows/Sync Probe Caches/Sync Probe Caches Py Script.py`. `@Sync Probe Caches Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Facet/Variants/Probe Cache/Workflows/Sync Probe Caches/Sync Probe Caches Py Script.py`. `@Sync Probe Caches Py Script Wrapper`
 
 ### system_probe_py_script
 
-Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/System Probe/System Probe Py Script.py`. `@System Probe Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/System Probe/System Probe Py Script.py`. `@System Probe Py Script Wrapper`
 
 ### ts_gate_py_script
 
-Path: `Cultivar/Instances/Ts/Attributes/Codex/Instances/Ts Codex/Subconcepts/Concept Shell/Instances/Quality Gate/Instances/Ts Gate/Ts Gate Py Script.py`. `@Ts Gate Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/Ts/Attributes/Codex/Instances/Ts Codex/Subconcepts/Concept Shell/Instances/Quality Gate/Instances/Ts Gate/Ts Gate Py Script.py`. `@Ts Gate Py Script Wrapper`
 
 ### update_a_daysteward_event_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Variants/DaySteward Calendar/Subconcepts/DaySteward Event/Workflows/Update a DaySteward Event/Update a DaySteward Event Py Script.py`. `@Update a DaySteward Event Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Variants/DaySteward Calendar/Subconcepts/DaySteward Event/Workflows/Update a DaySteward Event/Update a DaySteward Event Py Script.py`. `@Update a DaySteward Event Py Script Wrapper`
 
 ### update_a_daysteward_reminder_py_script
 
-Path: `Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Reminder/Workflows/Update a DaySteward Reminder/Update a DaySteward Reminder Py Script.py`. `@Update a DaySteward Reminder Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Reminder/Workflows/Update a DaySteward Reminder/Update a DaySteward Reminder Py Script.py`. `@Update a DaySteward Reminder Py Script Wrapper`

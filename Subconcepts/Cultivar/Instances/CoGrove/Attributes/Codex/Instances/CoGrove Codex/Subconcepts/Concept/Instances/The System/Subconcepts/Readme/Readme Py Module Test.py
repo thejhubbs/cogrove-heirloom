@@ -1,0 +1,50 @@
+from pathlib import Path
+
+import pytest
+
+import py_bootstrap  # noqa: F401
+from mdai_file_py_module import MdaiFile, MdaiNotFoundError
+import readme_py_module
+
+
+def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) -> None:
+	declaration = next(test_grove.rglob("Grove.mdai"))
+	old = readme_py_module.application_path()
+	spec = test_grove / "Bakery Grove.mdai"
+	declaration.write_text(
+		declaration.read_text(encoding="utf-8").replace(f"/{old.name}", f"/{spec.name}"), encoding="utf-8"
+	)
+	text = (
+		"# Bakery Grove\n\nBread for everyone.\n\n---\n\n## Maturity\n\n`@Grove Maturity - Alpha`"
+		"\n\n---\n\n## Promises\n\n### Hours\n\nOpen daily.\n\n#### Sundays\n\nOpen at noon."
+	)
+	spec.write_text(text + "\n\n---\n\n## Notes\n\nOther work.\n", encoding="utf-8")
+	readme = test_grove / "README.md"
+	readme.unlink()
+	assert readme_py_module.write()
+	plant = MdaiFile.read_concept_reference("Readme File Template - Format - Plant One")
+	assert readme.read_text(encoding="utf-8") == f"{text}\n\n---\n\n## Plant One\n\n{plant}\n"
+	assert not readme_py_module.write()
+	spec.write_text(text.replace("noon", "ten") + "\n", encoding="utf-8")
+	assert readme_py_module.write()
+	assert "Open at ten." in readme.read_text(encoding="utf-8")
+
+
+def test_an_incomplete_spec_leaves_the_last_readme_alone(test_grove: Path) -> None:
+	path = readme_py_module.application_path()
+	readme = test_grove / "README.md"
+	before = readme.read_bytes()
+	path.write_text(f"# {path.stem}\n\nBread.\n\n---\n\n## Maturity\n\nAlpha.\n", encoding="utf-8")
+	with pytest.raises(MdaiNotFoundError, match="Promises"):
+		readme_py_module.write()
+	assert readme.read_bytes() == before
+
+
+def test_the_application_must_be_at_the_root(test_grove: Path) -> None:
+	declaration = next(test_grove.rglob("Grove.mdai"))
+	old = readme_py_module.application_path()
+	declaration.write_text(
+		declaration.read_text(encoding="utf-8").replace(f"/{old.name}", "/../Other.mdai"), encoding="utf-8"
+	)
+	with pytest.raises(ValueError, match="Application"):
+		readme_py_module.application_path()

@@ -1,0 +1,79 @@
+# Remote Repository
+
+A `@Remote Repository` is a copy of a `@Grove` on the `@Version Control Forge` chosen by `@The User`. It keeps tracked work beyond a single `@Machine` and is where each `@Staging Changeset` lands.
+
+---
+
+## A `@Grove` Has One
+
+A `@Grove` has a `@Remote Repository` when its `@Version Control Repository` has a `@Version Control - Remote` named `origin`. Under `@Grove - Planting`, a clone starts with a `@Remote Repository`. Under `@Create a Grove - Steps - No Origin`, a newly planted `@Grove` starts without one, even if its source has one. A `@Grove` without a `@Remote Repository` uses `@Landing - Local Landing` on its own `@Machine`. No step requires a `@Remote Repository`.
+
+`@Set Up a Grove` offers `@Create a Remote Repository`, but a `@Grove` gets a new `@Remote Repository` only when `@The User` asks for one.
+
+---
+
+## What It Holds
+
+A `@Remote Repository` backs up the tracked work of the `@Grove` that has landed, along with each incoming `@Staging Changeset`. It holds the `@Main Branch`, the `@Staging Branch` and the `@Version Control - Tag` of each `@Release`.
+
+The `@Grove` ignores each `@Artifact`, so `@Artifact History` keeps it on the `@Machine` and the `@Remote Repository` never receives it. Under `@Dev Branch - Private to One Clone`, the `@Dev Branch` stays in its clone. Until it lands, work on the `@Dev Branch` lives on just one `@Machine`.
+
+---
+
+## Where `@Machine`s Meet
+
+When a `@Grove` has a `@Remote Repository`, both the `@Staging Branch` and the `@Main Branch` advance there. Two `@Machine`s working on the same `@Grove` therefore never push over each other.
+
+---
+
+## How It Is Set
+
+### A Merge Commit Alone
+
+Each `@Staging Pull Request` must merge with a merge commit. Any other method would replace the original commits of the `@Staging Changeset` on the `@Staging Branch`. The commits would appear never to have landed, so `@Retire a Work Grove - Nothing Is Lost` would prevent retirement of the `@Work Grove`. A `@Dev Branch` kept after a `@Landing` would diverge permanently from the `@Staging Branch`.
+
+### The `@Version Control Branch` of a Merged `@Staging Changeset` Is Deleted
+
+Once the `@Staging Pull Request` merges, the `@Staging Changeset - Branch` is deleted to free the name for reuse. The `@Landing` preserves the commits and the name of the `@Staging Changeset`. Since a push is never forced, keeping the old `@Staging Changeset - Branch` would block a later push under the same name.
+
+### Set When It Is Made
+
+`@Create a Remote Repository` applies these settings at creation. For a `@Remote Repository` created another way, apply the settings directly on GitHub. No later check verifies the settings, so a change goes unnoticed until `@Make a Landing` behaves differently.
+
+---
+
+## The Token
+
+On each `@Machine`, every push and every call to the `@Remote Repository` uses the `@Version Control Forge - Token` that `gh auth token` returns for `github.com`. `@CoGrove Dependency` declares the `gh` `@Command`. `@The User` signs in once on each `@Machine` with `gh auth login --scopes workflow`. A push that includes a file under `.github/workflows/` requires the `workflow` scope.
+
+The token never appears on a `@Command - Line`, in the output of a `@Py Script` or in a commit. A `@Grove` can have a `@Remote Repository` before `@The User` signs in to `gh`, as a fresh clone on a new `@Machine` does. The `@Grove` cannot land or release on that `@Machine` until `gh` is signed in.
+
+---
+
+## The One Forge
+
+`@GitHub Forge` is the only supported `@Version Control Forge` for a `@Remote Repository`. Every other `@Version Control Forge` is untested, and `@Make a Landing` refuses it before pushing anything.
+
+---
+
+## Relies on the Name
+
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
+
+A `@Remote Repository` often shares the name of its `@Grove` but works just as well under another name.
+
+### After the Rename
+
+Ask `@The User` whether to rename the `@Remote Repository` too. Keep the name of the `@Remote Repository` the `@Heirloom` was cloned from.
+
+If `@The User` agrees to the rename, run `gh repo rename <new-name> --repo <owner>/<old-name>` using the hostname form of `@Grove - Name`. Then run `git remote set-url origin <new address>` in each clone. GitHub redirects the old address to the new one until another repository takes the old name.
+
+---
+
+## Stays After `@Grove` Deletion
+
+`@Delete a Grove - Provides a Heading Hook - Stays After Grove Deletion`
+
+A `@Remote Repository` keeps everything that landed there after a `@Machine` deletes its clone, and another clone may still land there.
+
+Tell `@The User` the address of the `@Remote Repository`, and name each other `@Grove` of the `@Orchard` whose `origin` is the same, the `@Heirloom` among them. `gh repo archive <owner>/<name>` closes it to new work and keeps it readable, and `gh repo delete <owner>/<name>` removes it for good.

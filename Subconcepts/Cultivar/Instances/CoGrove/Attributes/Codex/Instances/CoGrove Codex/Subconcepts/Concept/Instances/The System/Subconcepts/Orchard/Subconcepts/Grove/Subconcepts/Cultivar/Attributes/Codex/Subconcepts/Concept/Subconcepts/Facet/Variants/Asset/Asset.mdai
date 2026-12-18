@@ -1,0 +1,61 @@
+# Asset
+
+A file a `@Concept` declares by path because a tool or the application itself sets its name.
+
+---
+
+## Authority
+
+`@Facet Standard - Hierarchy - Content`
+
+---
+
+## Earns Its Place
+
+`@Asset` earns its place when a `@Concept` carries files whose names and paths are fixed by npm, vsce, TextMate, or other toolchain contracts. The `## Assets Table` of its `@Spec` names each one and gives its path; `@System Probe` classifies matching files as `facet: asset` and verifies declared paths exist on disk.
+
+---
+
+## The Application
+
+The `@Grove` names its own files under `@Grove Standard - Named Files`. The `@Asset` declaration tells the tools where to find them. Their authority over the application follows `@Grove Standard - Hierarchy`.
+
+---
+
+## Filename
+
+`@Facet Standard - Filename Convention` gives no `<Concept> Asset.<ext>` suffix — these files keep their own names (`package.json`, `tsconfig.json`, `syntaxes/*.tmLanguage.json`, …). Like `@Spec`, `@Asset` is suffix-less and skipped in suffix derivation.
+
+---
+
+## Assets Table Section
+
+On the `@Spec` of the `@Concept`, a dedicated `@Mdai Body Section` declares each asset.
+
+```mdai
+## Assets Table
+```
+
+### Name
+
+Each `@Mdai Heading` `### <name>` names one asset, for what it is: `Placeholder Page`, `Injection Grammar`. Where nothing says it better, the name is the filename with its first letter raised, as `Package.json`. Another file names the asset by that `@Mdai Heading`.
+
+### Path
+
+A `Path` column cell under each row gives the path of the file, in backticks (POSIX slashes, from the `@Concept - Folder`).
+
+### Root Path
+
+A path that begins with `/` is given from the `@Grove` `@Folder - Root`. It claims a file that a tool fixes outside every `@Cultivar`, as `/pyproject.toml` or `/.vscode/settings.json`, for the `@Concept` that needs it.
+
+### One Owner
+
+One row claims each file. A second row that claims the same file flags its `@Spec`.
+
+### Optional Description
+
+An optional `Description` column cell under a row describes the file's role. Prose never sits directly under the `@Mdai Heading` of a row (`@Mdai Table Standard - Malformed Child Shape - Stray Text`), so the description is always that cell.
+
+`@System Probe` honors the `@Asset - Assets Table Section` both ways: walked files matching a declared path classify as `facet: asset` on that `@Concept`, and in its `@Cultivar`; a declared path with no matching file on disk, or a row that gives no path, flags a structural error on that `@Spec`. A file that no `@Cultivar` holds, and no row claims, is flagged in turn (`@System Probe - Root File`).
+
+`@Move Files` rewrites the `Path` of a row when its file is renamed or moved inside the `@Concept - Folder`, and leaves its name. A `@Concept - Folder` that moves whole changes no row, and a file that leaves it leaves its row for `@System Probe` to flag. A `### Root Path` follows its file wherever it moves, and a `@Concept - Folder` that moves changes none.

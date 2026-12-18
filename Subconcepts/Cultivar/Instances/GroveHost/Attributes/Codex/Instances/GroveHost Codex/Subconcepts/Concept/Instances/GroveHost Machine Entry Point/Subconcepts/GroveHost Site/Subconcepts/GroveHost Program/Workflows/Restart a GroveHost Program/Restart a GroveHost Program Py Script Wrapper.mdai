@@ -1,0 +1,40 @@
+# Restart a GroveHost Program Py Script Wrapper
+
+Restart the `@GroveHost Program` for one `@Grove` to load the updated code.
+
+---
+
+## Use
+
+```
+pycli restart_a_grovehost_program_py_script
+	--primary-grove <primary-grove>
+```
+
+---
+
+## Arguments Table
+
+### primary-grove
+
+#### Description
+
+The `@Grove - Name` if it identifies one copy, or the exact path from the `@Orchard` root. Where two copies share a name, use `Attributes/Heirloom Grove` for the serving copy or `Subconcepts/Grove/Instances/Heirloom Grove` for the working copy.
+
+#### Required
+
+#### Type
+
+str
+
+---
+
+## Returns
+
+On exit 0, the JSON object lists `primary_grove` and `unit` and uses `running` to indicate whether the unit is running after the restart.
+
+On exit 1, the JSON object is `{ "error": "<message>" }`.
+
+`@Restart a GroveHost Program Py Script` runs only in the `@Heirloom` of an `@Orchard` and fails outside an `@Orchard`. In another `@Grove` of the `@Orchard` or a `@Work Grove`, the error includes the `@Py CLI - Command - Line` to run in the `@Heirloom`.
+
+A restart fails if the argument does not identify exactly one `@Grove` or the last sync did not run a `@GroveHost Program` for that `@Grove`. If the `@Operating System` fails to restart the unit, the error includes the message from systemd.

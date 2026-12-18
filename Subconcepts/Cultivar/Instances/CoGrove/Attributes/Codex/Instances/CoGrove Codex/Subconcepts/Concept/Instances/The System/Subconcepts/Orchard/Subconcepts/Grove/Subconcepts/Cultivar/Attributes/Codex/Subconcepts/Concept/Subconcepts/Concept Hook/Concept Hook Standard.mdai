@@ -1,0 +1,13 @@
+# Concept Hook Standard
+
+---
+
+## One Convention
+
+A `@Concept` that lets others extend it uses an established kind of `@Concept Hook`.
+
+---
+
+## `@Earn the Complexity`
+
+The `@Concept Hook - Provider` asks the `@Concept Hook - Consumer` to write only what the `@Concept Hook` needs. `@Concept Hook Digest - Choose Your Hook` compares the options.

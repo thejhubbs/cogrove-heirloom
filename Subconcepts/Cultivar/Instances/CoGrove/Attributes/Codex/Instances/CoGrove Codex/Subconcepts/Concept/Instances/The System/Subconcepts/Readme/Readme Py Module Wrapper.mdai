@@ -1,0 +1,71 @@
+# Readme Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import readme_py_module
+```
+
+---
+
+## application_path
+
+Find the `@Spec` named by `@Grove - Assets Table - Application - Path` in this copy of the `@Grove`.
+
+### Use
+
+```
+application_path()
+```
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## render
+
+Read the application and `@Readme File Template - Format - Plant One` as `@Mdai` and compose `@Readme - Grove`.
+
+### Use
+
+```
+render()
+```
+
+### Returns
+
+#### Type
+
+str
+
+#### Description
+
+The complete Markdown, including its final newline.
+
+---
+
+## write
+
+Write what `## render` gives to `README.md` at the `@Folder - Root`.
+
+### Use
+
+```
+write()
+```
+
+### Returns
+
+#### Type
+
+bool
+
+#### Description
+
+True when the file changed or was created. False leaves a matching file untouched.

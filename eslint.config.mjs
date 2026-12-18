@@ -18,7 +18,7 @@ export default tseslint.config(
 		ignores: ["**/node_modules/**", "**/*.js", "**/dist/**", "**/out/**"],
 	},
 	{
-		files: ["Cultivar/Instances/**/*.ts"],
+		files: ["Subconcepts/Cultivar/Instances/**/*.ts"],
 		rules: {
 			"@typescript-eslint/no-unused-vars": [
 				"error",
@@ -38,7 +38,7 @@ export default tseslint.config(
 		},
 	},
 	{
-		files: ["Cultivar/Instances/**/* Test.ts"],
+		files: ["Subconcepts/Cultivar/Instances/**/* Test.ts"],
 		rules: {
 			"@typescript-eslint/no-explicit-any": "off",
 		},

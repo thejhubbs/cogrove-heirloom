@@ -1,0 +1,87 @@
+# Create a Grove Skill
+
+---
+
+## Use
+
+```
+`@Create a Grove Skill`
+Name: <Name>
+Notes: <Notes>
+```
+
+---
+
+## Arguments Table
+
+### Name
+
+#### Description
+
+A working name. It becomes the name of the new `@Grove` `@Folder` once you have settled it with `@The User`.
+
+#### Values
+
+A `@Grove - Name` available in the destination folder.
+
+### Notes
+
+#### Description
+
+What `@The User` wants the `@Grove` for. It is where the talk starts, and the `@Spec` holds what they settle on.
+
+#### Values
+
+Prose.
+
+---
+
+## Goal
+
+With `@The User`, plant a new `@Grove` for what they want it for, whose `README.md` says that plainly to anyone who opens it, and leave them knowing how to begin there.
+
+---
+
+## Preparation
+
+### Learn What a `@Grove` Is
+
+Read `@Grove`, `@Grove Narrative`, `@Orchard` and `@Readme`. Go on when you could say what the `README.md` of a `@Grove` holds (`@Readme - Grove`), and where a new one is planted from (`@Heirloom - Default Grove`).
+
+---
+
+## The Steps
+
+### Settle It With `@The User`
+
+Ask `@The User` which `@Grove` to plant from, unless they have said. Name each `@Grove` of the `@Orchard`, giving its path where two copies share a name. Offer the serving `@Heirloom` as the default. A link to a `@Grove` on GitHub works as well.
+
+In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, ask `@The User` where it goes.
+
+Where they give a link, ask whether they want a new `@Grove` of their own, or that same `@Grove` on this `@Machine`, where what they land goes back to it. For the same one, plant nothing: `git clone <link> "<Groves>/<Name>"`, under the name it has, and tell them what comes next there, as `## Completeness Condition` says.
+
+For a new `@Grove`, start with what `@The User` has told you the application is for. Draft the `@Spec` with them through Promises in `@Readme File Template`. While the purpose is fresh, offer to capture where they want to take the application in a `@Grove Charter`. If they want one, draft it together before planting.
+
+Settle the new `@Grove - Name` with them. Check the folder and hostname under `@Create a Grove - Destination`. The serving `@Heirloom` leaves its name available under `Subconcepts/Grove/Instances/`.
+
+### Plant It
+
+`pycli create_a_grove_py_script "<Groves>/<Name>" --source "<Source>"`, where `<Source>` is the folder or the link they chose. It refuses while a folder it plants from has uncommitted work (`@Create a Grove - Steps - Clean Source`).
+
+Once planted, replace the source's `@Spec` with the draft under the new name. Write the `@Grove Charter` you settled on or remove the inherited one. Give each file its own title and path in `@Grove - Assets Table` as `@Grove Standard - Named Files` says. Remove the Application Charter row where there is no `@Charter`.
+
+Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit a Writeset` all of it in the new `@Grove`, through `pycli -C <new grove>`.
+
+Where `cultivars` in the report is not `ok`, its `reason` says what is left to do for the new `@Grove`, and how.
+
+---
+
+## Completeness Condition
+
+A new `@Grove` stands under a name that keeps `@Grove - Name`, planted from the commit its source holds, or the one they already had is cloned, with its `README.md` as it was. The `README.md` of a new one says what `@The User` wants it for, as `@Readme - Grove` has it, in words they would keep. Where a step under `cultivars` gave it an address, they have it. They know what comes next: the new `@Grove` opens as its own editor window, and its first `@AI Session` runs `@Install a Grove`, then `@Set Up a Grove`.
+
+---
+
+## Returns
+
+`@AI Chat - Response`

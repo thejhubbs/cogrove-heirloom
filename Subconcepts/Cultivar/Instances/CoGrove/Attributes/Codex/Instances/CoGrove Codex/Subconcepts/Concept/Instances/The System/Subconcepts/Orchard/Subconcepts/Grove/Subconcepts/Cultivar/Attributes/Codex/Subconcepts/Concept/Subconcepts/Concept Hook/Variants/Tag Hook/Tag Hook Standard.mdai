@@ -1,0 +1,31 @@
+# Tag Hook Standard
+
+---
+
+## Using a Tag
+
+A file lists its tags under `` ## `@Tag Hook` `` at the start of the `@Mdai Body`. Each tag is an `@Mdai Heading` one level below `` ## `@Tag Hook` `` and holds only the `@Concept Reference` of the `@Concept Hook - Provider`.
+
+### Text
+
+The text below a tag can explain why the file carries it and includes anything the `@Concept Hook - Provider` requires. Many tags need no text.
+
+---
+
+## Providing a Tag
+
+Under `` ## Provides a `@Tag Hook` `` on its `@Spec`, the `@Concept Hook - Provider` says which files carry the tag, what the reader does on seeing it and what text, if any, belongs below it.
+
+### `@Example Block`
+
+```
+# <Fragile>
+
+## Provides a `@Tag Hook`
+
+The file of each `@<Book>` with a loose binding carries this tag and says below it what has come loose. Anyone who takes down a tagged `@<Book>` reads it at a table and never opens it flat.
+```
+
+### On the `@Spec` of a Parent
+
+Under `@Variant - Family`, each `@Variant` inherits the `@Tag Hook` of its parent. If the `@Spec` of a `@Variant` has no `` ## Provides a `@Tag Hook` `` section, the reader looks for that section on the `@Spec` of a parent.

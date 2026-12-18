@@ -1,0 +1,41 @@
+# Heading Hook
+
+A `@Heading Hook` lets a `@Concept` specify what to do when another `@Concept` reaches a particular point in its work.
+
+---
+
+## Providing a `@Heading Hook`
+
+The `@Concept Hook - Provider` says when the `@Heading Hook` runs, what each `@Concept Hook - Consumer` writes and what the `@Concept Hook - Provider` does with it.
+
+---
+
+## Using a `@Heading Hook`
+
+A `@Concept Hook - Consumer` uses a `@Heading Hook` by writing a section in one of its own files. The section names the `@Heading Hook` so the reader can follow it back to the `@Concept Hook - Provider`.
+
+A `@Heading Hook` can call for `@Prose`, `@Code` or both. The `@Concept Hook - Consumer` writes the prose in the section and the code in a `@Function`.
+
+### `@Example Block`
+
+```
+# <Reading Room>
+
+## Reports Overdue Loans
+
+`@<Front Desk> - Provides a Heading Hook - Reports Overdue Loans`
+
+A rare `@<Book>` is overdue if it is still out when the `@<Reading Room>` closes. The `@<Librarian>` on duty has to be told before going home.
+```
+
+---
+
+## What the Consumer Can Count On
+
+Each time the `@Heading Hook` runs, the `@Concept Hook - Provider` collects every section written for it and acts on each one. If a section leaves out something the `@Heading Hook` requires, the `@Concept Hook - Provider` reports what is missing.
+
+---
+
+## What the Provider Can Count On
+
+When a `@Concept Hook - Provider` renames a `@Heading Hook`, each section that still uses the old name is reported.

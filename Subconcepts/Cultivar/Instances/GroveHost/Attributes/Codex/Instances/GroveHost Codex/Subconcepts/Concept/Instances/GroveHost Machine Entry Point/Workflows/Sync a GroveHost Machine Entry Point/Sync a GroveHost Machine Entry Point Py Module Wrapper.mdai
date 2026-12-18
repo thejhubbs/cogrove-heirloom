@@ -1,0 +1,188 @@
+# Sync a GroveHost Machine Entry Point Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import sync_a_grovehost_machine_entry_point_py_module
+```
+
+---
+
+## sync_grovehost_machine_entry_point
+
+For each `@Grove` that `@GroveHost Site Py Module Wrapper - grovehost_sites` lists as served, the sync writes a `@GroveHost Machine Entry Point - Site Config` to the `@GroveHost Machine Entry Point - Site Config - Folder`. The sync reloads Caddy, updates each `@GroveHost Program` as declared, lists each `@Grove` in the `@Heirloom` and checks each address and each `@GroveHost Program` port.
+
+The returned dictionary contains `ok`, `detail`, `orchard`, `address`, `grovehost_machine_entry_point_site_config_folder`, `written`, `removed`, `units` and `groves`. The `groves` list adds `status`, `answered`, `unit`, `running` and `port_answered` to each entry from `@GroveHost Site Py Module Wrapper - grovehost_sites`.
+
+`ok` is true when the sync has applied the configuration changes and Caddy has reloaded. If either step fails, `detail` identifies the failed step and includes the message from Caddy.
+
+### Use
+
+```
+sync_grovehost_machine_entry_point(
+	orchard=<orchard>,
+	address=<address>,
+	config_folder=<config_folder>,
+	system_folder=<system_folder>,
+	user=<user>,
+	run=<run>,
+	ask=<ask>,
+	wait=<wait>
+)
+```
+
+### Arguments Table
+
+#### orchard
+
+##### Description
+
+The `@Orchard` root passed to `@GroveHost Site Py Module Wrapper - grovehost_sites`.
+
+##### Required
+
+##### Type
+
+Path
+
+#### address
+
+##### Description
+
+The address passed to `@GroveHost Site Py Module Wrapper - grovehost_sites`.
+
+##### Required
+
+##### Type
+
+str
+
+#### config_folder
+
+##### Description
+
+`config_folder` defaults to `/etc/caddy` and holds Caddy's main config and the `@GroveHost Machine Entry Point - Site Config - Folder` named `sites`.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### system_folder
+
+##### Description
+
+The folder that represents `/` for `@Check a GroveHost Machine Entry Point Py Module Wrapper - entry_point_report`.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### user
+
+##### Description
+
+The account name of `@The User` passed to `@Check a GroveHost Machine Entry Point Py Module Wrapper - entry_point_report`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### run
+
+##### Description
+
+The sync calls `run(<argv>, stdin=<text>)` to run a `@Command - Line` on the `@Machine`, with `stdin` set to the text for standard input or `None`. The call returns the completed `@Command - Run`. A missing `@Command` or a timeout counts as a failed run. By default the sync uses `@Py Lib Py Module Wrapper - run_command_line`.
+
+##### Type
+
+Callable[..., subprocess.CompletedProcess[str]] | None
+
+##### Default
+
+None
+
+#### ask
+
+##### Description
+
+The sync calls `ask(<url>, host=<host>)` to send one `GET` request to `url`, using `host` as the `Host` header if supplied. The call returns the HTTP status or `None` if nothing answers. By default the sync sends the request itself.
+
+##### Type
+
+Callable[..., int | None] | None
+
+##### Default
+
+None
+
+#### wait
+
+##### Description
+
+The sync calls `wait(<seconds>)` between requests to a `@GroveHost Program` that just started or restarted. By default, `wait` sleeps for the specified number of seconds.
+
+##### Type
+
+Callable[[float], None] | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict
+
+### Raises
+
+If `entry_point_report` finds any part of the `@GroveHost Machine Entry Point` missing, the sync raises `ValueError` without writing anything. The error names each failed check and `@Install a GroveHost Machine Entry Point`.
+
+### Site Config
+
+Each served `@Grove` has one `@GroveHost Machine Entry Point - Site Config`, named and stored as `@GroveHost Machine Entry Point Standard - Site Config` specifies. Caddy serves the folder with dotfiles hidden. The configured hostname follows `@GroveHost Site Standard - Hostname`. Only local addresses carry the `http://` prefix in the configuration.
+
+If the `@Grove` runs a `@GroveHost Program`, Caddy forwards requests under `/api/` to `127.0.0.1` on the declared port and serves the folder for all other requests.
+
+### Password Hash
+
+If a `@Grove` requires a password, the sync passes the password to `caddy hash-password` on standard input. The `@GroveHost Machine Entry Point - Site Config` stores the hash with the `@Concept - Url Name` of the `@Grove` as the username. Caddy checks the password before forwarding requests to the `@GroveHost Program`. If Caddy returns no hash, `@GroveHost` does not serve the `@Grove` and `reason` explains why. The sync never includes the password in a `@Command - Line`, a file or the returned dictionary.
+
+### Landing
+
+In a temporary folder, `caddy validate` checks all proposed `@GroveHost Machine Entry Point - Site Config` files together with the main configuration for `address`. If validation fails, the sync leaves the `@GroveHost Machine Entry Point - Site Config - Folder` unchanged and skips the reload.
+
+If validation succeeds, the sync writes each new or changed `@GroveHost Machine Entry Point - Site Config` and removes each `.caddy` file in that folder that no longer belongs to a served `@Grove`. The sync then runs `caddy reload` under the account running the sync.
+
+### Each `@Grove` Listed
+
+After applying the configuration changes, the sync passes `groves` to `@GroveHost Site Py Module Wrapper - write_grovehost_site_list`.
+
+### Answered
+
+After Caddy accepts or rejects the proposed configuration, the sync sends one request to each served `@Grove`. For `localhost`, the sync requests `http://127.0.0.1/` with the hostname of the `@Grove` as `host`. For a domain, the sync requests `https://<domain>/` for the serving `@Heirloom` and `https://<name>.<domain>/` for each other `@Grove`.
+
+`status` is the result of `ask`. The sync sets `answered` to true for status 401 when the `@Grove` requires a password and for status 200 when it does not. The sync skips requests to any `@Grove` that is not served.
+
+### Each `@GroveHost Program`
+
+After applying the configuration changes, the sync passes each served `@Grove` that runs a `@GroveHost Program` to `@Operating System Service Py Module Wrapper - sync_services` and stores the result in `units`. If Caddy rejects the proposed configuration during validation, the sync leaves every `@GroveHost Program` untouched and `units` is `None`.
+
+For each synchronized `@GroveHost Program`, `unit` is the name returned by `@Operating System Service Py Module Wrapper - service_name` and `running` is the result of `@Operating System Service Py Module Wrapper - service_runs`. The `port_answered` field is true if `ask` receives any HTTP status from `http://127.0.0.1:<port>/`.
+
+For a `@GroveHost Program` that just started or restarted, the sync tries up to 20 times and calls `wait` for half a second between attempts. For any other synchronized `@GroveHost Program`, the sync tries once.

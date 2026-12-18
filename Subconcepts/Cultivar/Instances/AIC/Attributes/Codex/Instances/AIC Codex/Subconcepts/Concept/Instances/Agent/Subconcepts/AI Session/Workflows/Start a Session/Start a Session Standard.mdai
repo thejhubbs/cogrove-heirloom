@@ -1,0 +1,21 @@
+# Start a Session Standard
+
+---
+
+## Preload Threshold
+
+Does an `@Agent` need this file to understand `@The System`, to find its way through it, or to change it safely, whatever its work is? A file that passes is named in `@Start a Session Py Script Wrapper - Autoload`. Where one part of a file passes and the rest does not, the line names the `@Mdai Heading` of that part. Lean toward leaving one out: what serves one kind of work is read when that work comes, starting from the `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` of its `@Cultivar`.
+
+---
+
+## What the `@Machine` Is For
+
+When the `@Grove` sits in an `@Orchard`, the bundle gives its `@Orchard - Name` under `orchard.name`. The `@Spec` and optional `@Charter` come directly from the `@Orchard` root (`@Orchard Standard - Named Files`). Each goes into `files` under its own stem.
+
+An absent or blank file is left out quietly. Where a file cannot be read or its stem is already taken, the bundle gives a warning and keeps the other files.
+
+---
+
+## What the `@Grove` Is For
+
+The `@Spec` and optional `@Grove Charter` under `@Grove Standard - Named Files` are in every bundle, since all the work of a `@Grove` is held to them (`@Grove Standard - Hierarchy`). The bundle gives the name under `application` and each file under its stem. `@Start a Session Py Script Wrapper - Autoload` names neither, because it names only a file that every `@Grove` holds under the same `@Concept - Name`.

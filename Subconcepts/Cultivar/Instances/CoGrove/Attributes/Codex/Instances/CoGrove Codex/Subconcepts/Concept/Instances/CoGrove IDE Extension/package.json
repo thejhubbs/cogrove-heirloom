@@ -1,0 +1,247 @@
+{
+	"name": "cogrove-ide",
+	"displayName": "CoGrove IDE",
+	"description": "Shows what the Quality Gate of each Grove finds, where it finds it, and gives .mdai files, the Markdown dialect each Grove is written in, language support.",
+	"activationEvents": [
+		"workspaceContains:py_entry.py"
+	],
+	"version": "0.1.0",
+	"publisher": "local",
+	"private": true,
+	"engines": {
+		"vscode": "^1.74.0"
+	},
+	"main": "./dist/extension.js",
+	"files": [
+		"dist/extension.js",
+		"Assets/*.json",
+		"Assets/*.svg"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "cogrove-ide.runQualityGate",
+				"title": "CoGrove: Run Quality Gate"
+			}
+		],
+		"languages": [
+			{
+				"id": "mdai",
+				"aliases": [
+					"AI Markdown",
+					"mdai"
+				],
+				"extensions": [
+					".mdai"
+				],
+				"configuration": "./Assets/language-configuration.json",
+				"icon": {
+					"light": "./Assets/mdai.svg",
+					"dark": "./Assets/mdai.svg"
+				}
+			}
+		],
+		"grammars": [
+			{
+				"language": "mdai",
+				"scopeName": "text.html.markdown.mdai",
+				"path": "./Assets/mdai.tmLanguage.json"
+			},
+			{
+				"scopeName": "mdai.injection",
+				"path": "./Assets/mdai-injection.tmLanguage.json",
+				"injectTo": [
+					"text.html.markdown.mdai"
+				]
+			}
+		],
+		"configurationDefaults": {
+			"[mdai]": {
+				"editor.wordWrap": "on"
+			},
+			"editor.tokenColorCustomizations": {
+				"textMateRules": [
+					{
+						"scope": "text.html.markdown.mdai heading.1.markdown entity.name.section.markdown",
+						"settings": {
+							"foreground": "#6042c6",
+							"fontStyle": "bold underline"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.1.markdown punctuation.definition.heading.markdown",
+						"settings": {
+							"foreground": "#6042c6",
+							"fontStyle": "bold underline"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.2.markdown entity.name.section.markdown",
+						"settings": {
+							"foreground": "#a758dc",
+							"fontStyle": "bold underline"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.2.markdown punctuation.definition.heading.markdown",
+						"settings": {
+							"foreground": "#a758dc",
+							"fontStyle": "bold underline"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.3.markdown entity.name.section.markdown",
+						"settings": {
+							"foreground": "#e072e6",
+							"fontStyle": "bold italic underline"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.3.markdown punctuation.definition.heading.markdown",
+						"settings": {
+							"foreground": "#e072e6",
+							"fontStyle": "bold italic underline"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.4.markdown entity.name.section.markdown",
+						"settings": {
+							"foreground": "#f1b6e4",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.4.markdown punctuation.definition.heading.markdown",
+						"settings": {
+							"foreground": "#f1b6e4",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.5.markdown entity.name.section.markdown",
+						"settings": {
+							"foreground": "#e1adff",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.5.markdown punctuation.definition.heading.markdown",
+						"settings": {
+							"foreground": "#e1adff",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.6.markdown entity.name.section.markdown",
+						"settings": {
+							"foreground": "#f2deff",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai heading.6.markdown punctuation.definition.heading.markdown",
+						"settings": {
+							"foreground": "#f2deff",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai markup.bold",
+						"settings": {
+							"foreground": "#ffffff",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai punctuation.definition.bold.markdown",
+						"settings": {
+							"foreground": "#B5B5B5",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai markup.italic.markdown",
+						"settings": {
+							"foreground": "#ffffff",
+							"fontStyle": "italic"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai punctuation.definition.italic.markdown",
+						"settings": {
+							"foreground": "#B5B5B5",
+							"fontStyle": "italic"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai meta.separator.markdown",
+						"settings": {
+							"foreground": "#6dacff"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai markup.fenced_code.block.markdown",
+						"settings": {
+							"foreground": "#8a8f94"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai markup.inline.raw.string.markdown",
+						"settings": {
+							"foreground": "#7aa2ca"
+						}
+					},
+					{
+						"scope": "text.html.markdown.mdai punctuation.definition.raw.markdown",
+						"settings": {
+							"foreground": "#4c81b6",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "entity.name.tag.concept-ref.mdai",
+						"settings": {
+							"foreground": "#da9536",
+							"fontStyle": "bold"
+						}
+					},
+					{
+						"scope": "punctuation.definition.concept-ref.sigil.mdai",
+						"settings": {
+							"foreground": "#f3cd98"
+						}
+					},
+					{
+						"scope": "punctuation.definition.concept-ref.begin.mdai",
+						"settings": {
+							"foreground": "#7A6A4D"
+						}
+					},
+					{
+						"scope": "punctuation.definition.concept-ref.end.mdai",
+						"settings": {
+							"foreground": "#7A6A4D"
+						}
+					},
+					{
+						"scope": "entity.other.attribute-name.heading-ref.mdai",
+						"settings": {
+							"foreground": "#f3cd98"
+						}
+					},
+					{
+						"scope": "punctuation.separator.heading-ref.mdai",
+						"settings": {
+							"foreground": "#7A6A4D"
+						}
+					}
+				]
+			}
+		}
+	},
+	"scripts": {
+		"build": "node esbuild.js",
+		"watch": "node esbuild.js --watch",
+		"vscode:prepublish": "npm run build"
+	}
+}

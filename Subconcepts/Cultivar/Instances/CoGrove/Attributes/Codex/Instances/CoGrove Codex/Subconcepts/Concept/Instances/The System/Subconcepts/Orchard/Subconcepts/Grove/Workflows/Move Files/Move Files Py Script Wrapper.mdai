@@ -1,0 +1,57 @@
+# Move Files Py Script Wrapper
+
+Move or rename a file or folder and rewrite everything that names it.
+
+---
+
+## Use
+
+```
+pycli move_files_py_script
+	--old-path <current `@Grove - Path`>
+	--new-path <desired `@Grove - Path`>
+```
+
+---
+
+## Arguments Table
+
+### old-path
+
+#### Description
+
+Current path, as a `@Grove - Path`. Files and directories both valid.
+
+#### Required
+
+#### Type
+
+str
+
+### new-path
+
+#### Description
+
+Desired path, as a `@Grove - Path`. Files and directories both valid. Parent directory must already exist.
+
+#### Required
+
+#### Type
+
+str
+
+---
+
+## Returns
+
+JSON object with statistics from the move. A refusal or failure returns `{"error": <message>}` with exit 1.
+
+The move commits each tracked file it changed, and each `@Probe Cache` output it regenerated, so its caller commits none of them. A file git does not track moves or is rewritten on disk and stays uncommitted. A move is refused before anything moves while a merge is open in the `@Grove`, and where a tracked file it would commit holds uncommitted changes, each of which the refusal names.
+
+---
+
+## Invocation
+
+```
+pycli move_files_py_script --old-path "Subconcepts/Cultivar/Instances/<Cultivar>/Attributes/Codex/Instances/<Cultivar> Codex/Subconcepts/Concept/Instances/<Concept>" --new-path "Subconcepts/Cultivar/Instances/<Other Cultivar>/Attributes/Codex/Instances/<Other Cultivar> Codex/Subconcepts/Concept/Instances/<Concept>"
+```

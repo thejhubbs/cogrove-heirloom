@@ -1,0 +1,47 @@
+# Heading Hook Standard
+
+---
+
+## Using a `@Heading Hook`
+
+The `@Concept Hook - Consumer` gives the section the name of the `@Heading Hook`. The first line holds only the `@Concept Reference` of the `@Heading Hook`. The rest of the section holds what the `@Concept Hook - Provider` asks for.
+
+The `@Mdai Linter` reports a `@Concept Reference` that no longer leads to the `@Heading Hook`.
+
+---
+
+## Providing a `@Heading Hook`
+
+The `@Concept Hook - Provider` gives each `@Heading Hook` its own `@Mdai Heading` under `` ## Provides a `@Heading Hook` `` on its `@Spec`.
+
+For each `@Heading Hook`, the `@Concept Hook - Provider` says when it collects the sections, what each `@Concept Hook - Consumer` writes and in which file, and how it acts on each section.
+
+When the `@Concept Hook - Provider` calls a `@Function`, the `@Spec` also describes the `@Function` each `@Concept Hook - Consumer` defines in its `@Executable Module`.
+
+### `@Example Block`
+
+```
+# <Front Desk>
+
+## Provides a `@Heading Hook`
+
+### Reports Overdue Loans
+
+Each `@Concept` that lends says on its `@Spec` what can fall overdue and who needs to know. Each morning the `@<Front Desk>` calls `overdue` on the `@Py Module` of each lender and expects one line for each overdue `@<Loan>`.
+```
+
+---
+
+## Name
+
+The name of a `@Heading Hook` completes a sentence about the `@Concept Hook - Consumer`. A reader who sees "The Reading Room reports overdue loans" knows what the section is for before opening the `@Spec` of the `@Concept Hook - Provider`.
+
+---
+
+## Collecting
+
+Code collects sections through `@Heading Hook Py Module Wrapper - collect`. An `@Agent` collects the same sections through `@Heading Hook Py Script`.
+
+### An `@Artifact` Is Left Out
+
+An `@Artifact` can hold `@Untrusted Text`. Since the `@Concept Hook - Provider` acts on what it collects, the collector skips every `@Artifact`.

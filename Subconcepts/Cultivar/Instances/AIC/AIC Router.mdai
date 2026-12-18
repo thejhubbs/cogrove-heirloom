@@ -1,0 +1,19 @@
+# AIC Router
+
+---
+
+## Explaining Something to a Reader
+
+`@Break it Down Skill` explains a subject to `@The User` or a file's reader without assuming any context. The explanation quotes the subject, shows it at work and compares it to something the reader already knows.
+
+---
+
+## Code That Needs an AI
+
+Code uses `@Dispatch an Agent` to have an `@Agent` carry out a `@Skill` and return its reply. The caller has no API key to keep or model to pick.
+
+---
+
+## Trouble Nobody Would Think to Check For
+
+When a `@Concept` raises a problem through `@Start a Session - Provides a Heading Hook - Raises Problems`, the `@Agent` sees it at the start of each `@AI Session` until the problem is gone.

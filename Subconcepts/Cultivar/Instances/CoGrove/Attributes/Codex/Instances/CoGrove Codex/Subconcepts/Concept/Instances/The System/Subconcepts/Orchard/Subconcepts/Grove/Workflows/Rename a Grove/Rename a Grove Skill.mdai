@@ -1,0 +1,101 @@
+# Rename a Grove Skill
+
+---
+
+## Use
+
+```
+`@Rename a Grove Skill`
+`@Grove`: <Grove>
+New Name: <New Name>
+```
+
+---
+
+## Arguments Table
+
+### `@Grove`
+
+#### Description
+
+The `@Folder` of the `@Grove` to rename among the applications of `@The User` (`@Orchard - Place`).
+
+#### Required
+
+### New Name
+
+#### Description
+
+The name the `@Grove` will carry, settled with `@The User` where they gave none.
+
+#### Values
+
+A `@Grove - Name` available in the destination folder.
+
+---
+
+## Goal
+
+Give the `@Grove` its new name, along with everything that knew it by the old one, so that `@The User` opens it under the new name and goes on working.
+
+---
+
+## Preparation
+
+### Work From Outside
+
+Read `@Rename a Grove`. Where this `@AI Session` is in the `@Grove` to be renamed, ask `@The User` to open `@AI Chat` in another `@Grove` of the `@Orchard`, or in its `@Heirloom`, and to ask there. Each run in the `@Grove` is `pycli -C "<Grove>"`.
+
+### Find What Relies on the Name
+
+```
+pycli -C "<Grove>" heading_hook_py_script --heading-hook "Rename a Grove - Provides a Heading Hook - Relies on the Name"
+```
+
+Read the `answer` of each section it returns. Go on when you could say what each one asks for before the rename, what it asks for after, and which of it this `@Grove` calls for.
+
+### Find What Is Named for the `@Grove`
+
+A `@Cultivar` or a `@Concept` in the `@Grove` can carry its name, and so can its prose. `pycli -C "<Grove>" system_probe_py_script --name-glob "*<Old Name>*"` lists the files named for it, and `git -C "<Grove>" grep -n "<Old Name>"` each mention.
+
+---
+
+## The Steps
+
+### Agree to All of It at Once
+
+Check that the new folder is available and apply the hostname check in `@Create a Grove - Destination` to its siblings. Under `@Grove - Name`, a rename applies to the application. Identify its other clones so their owners can carry the name across. Ask whether the `@Grove` is for something new as well, since the promises of its `@Spec` and any `@Grove Charter` then change too.
+
+Give `@The User` one list: what is renamed inside the `@Grove`, what is done before the rename and after it, and what stops working, such as an address somebody may have kept. Nothing is changed before they say yes to it.
+
+### Inside the `@Grove`
+
+Carry the named `@Spec` and any `@Grove Charter` to the new name, with their titles, each `@Concept Reference` to them and their paths in `@Grove - Assets Table` (`@Grove Standard - Named Files`). Write the README under `@Readme - Grove - Write It`.
+
+`@Rename a Cultivar Skill` renames a `@Cultivar` named for the `@Grove`, and `@Rename a Concept Skill` a `@Concept`. Write what else changes, and `@Commit a Writeset` it in the `@Grove`.
+
+### Before
+
+Do what each `@Concept` you found asks for before the rename, and note what you find, since what comes after can rest on it.
+
+### The `@Folder`
+
+Ask `@The User` to close each editor window and each `@AI Chat` that is open in the `@Grove`, and wait until they say it is done. Then `mv "<Grove>" "<New Name>"`, beside where it was.
+
+### After
+
+Do what each one asks for after the rename, all of it before anything is opened in the `@Grove` under its new name.
+
+Then `pycli -C "<Grove>" start_a_session_py_script`, and read `warnings` in the bundle it names. One that the rename brought on is yours to clear.
+
+---
+
+## Completeness Condition
+
+The `@Grove` stands under its new name, and nothing on the `@Machine` or in the `@Orchard` still looks for it under the old one. What ran for it before the rename runs again, and what was off is still off. Everything in it that was named for it carries the new name, or kept the old one on the word of `@The User`. Its first `@AI Session` under the new name finds nothing left over from the rename. `@The User` knows what no longer answers under the old name.
+
+---
+
+## Returns
+
+`@AI Chat - Recap`
