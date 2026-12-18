@@ -6,6 +6,8 @@
 
 At the `@Folder - Root`, `<Name>.mdai` holds the `@Spec` of the application. Its `@Mdai File Title` is the `@Grove - Name`. It says what the application is for, names its `@Grove Maturity` and gives its promises under Promises. The optional `<Name> Charter.mdai` beside it holds its `@Grove Charter`.
 
+When choosing the name, check that each of these files has a stem of its own among the other files in this `@Grove`. A `@Concept Reference` to the application names its `@Spec` in this copy.
+
 `@Grove - Assets Table` names the `@Spec` under Application and the `@Charter` under Application Charter only where there is one. These paths travel with the application. A `@Work Grove` reads the same names as the `@Grove - Primary`.
 
 ---
