@@ -1,35 +1,31 @@
 # Contribute a Landing
 
-Offer each `@Landing` a fork holds to the `@Remote Repository` the fork was made from, as one pull request against its `@Staging Branch`.
+Offer what a `@Version Control Forge - Fork` has landed to its `@Version Control Forge - Fork - Parent`, whose owner decides what lands there.
 
 ---
 
-## Between Two Owners
-
-A `@Grove` whose `@Remote Repository` is a fork lands its work on the fork, through `@Make a Landing`, and whoever owns the other `@Remote Repository` decides what lands there. `@Contribute a Landing` opens the pull request and makes no `@Landing`. `@Accept a Landing` is how the other side takes it in.
-
----
-
-## What Is Given
-
-Each `@Landing` the `@Staging Branch` of the fork holds that the other `@Staging Branch` lacks, in one pull request. A `@Landing` made on the fork while the pull request is open joins it.
-
----
-
-## Behind in Nothing
-
-The `@Staging Branch` of the fork holds all that the other `@Staging Branch` holds before anything is given. A conflict between the two is then settled by whoever made the change, and the other side is given something it can merge as it stands.
-
----
-
-## Its Title and Summary
-
-The pull request carries a title and a summary, as each `@Staging Changeset` does. Its summary holds each "Action needed:" of each `@Landing` given, since whoever takes the accepted `@Landing` in reads the summary of that one alone.
-
----
-
-## `@AI Risk Acceptance`
+## `@Tag Hook`
 
 ### `@Outbound Messaging`
 
-The title and the summary reach the owner of another `@Remote Repository` under the name of `@The User`.
+The title and summary of the `@Version Control Forge - Pull Request` reach the owner of the `@Version Control Forge - Fork - Parent` under the name of `@The User`.
+
+---
+
+## Promises
+
+### Work Flows Back
+
+Work that lands in a `@Grove` whose `@Remote Repository` is a `@Version Control Forge - Fork` can reach the `@Version Control Forge - Fork - Parent`.
+
+### The Owner of the Parent Decides
+
+`@Contribute a Landing` lands nothing on the `@Version Control Forge - Fork - Parent`. The owner of the `@Version Control Forge - Fork - Parent` reads what is offered and decides through `@Accept a Landing` whether it lands.
+
+### Nothing Left to Settle
+
+Everything offered has already landed on the `@Version Control Forge - Fork`. The offer also holds all the work that the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` held when the offer was made, so the owner of the `@Version Control Forge - Fork - Parent` can merge the offer as it stood then. The `@Grove` that contributes settles each conflict between its own work and the work of the `@Version Control Forge - Fork - Parent`.
+
+### Nothing Asked Is Lost
+
+Whoever brings the accepted work into another `@Grove` learns every step that work asks of them.

@@ -12,51 +12,55 @@
 
 ## Goal
 
-Put what this `@Grove` has landed before the owner of the `@Remote Repository` its own was forked from, as one pull request they can read and merge with nothing of yours left to settle.
+Offer the owner of the `@Version Control Forge - Fork - Parent` everything this `@Grove` has landed that the `@Version Control Forge - Fork - Parent` lacks, as one `@Version Control Forge - Pull Request` they can read and merge without settling anything first.
 
 ---
 
 ## Preparation
 
-### See That It Applies
+### Learn the Rules
 
-`gh repo view --json isFork,parent`, run in the `@Grove`, says whether `origin` is a fork, and of which `@Remote Repository`. GitHub opens a pull request between the two only where it is. Where it is not, say so and stop.
+Read `@Contribute a Landing` and `@Contribute a Landing Standard`.
 
-### See What Would Be Given
+### Check That `origin` Is a Fork
 
-`gh api repos/<parent>/compare/staging...<owner>:staging` gives how far the `@Staging Branch` of the fork is ahead of the other, and how far behind. Ahead by nothing, there is nothing to give.
+Run `gh repo view --json isFork,parent` in the `@Grove` to learn whether `origin` is a `@Version Control Forge - Fork` and which repository is its `@Version Control Forge - Fork - Parent`. If `origin` is not a `@Version Control Forge - Fork`, tell `@The User` that `@Contribute a Landing Standard - Only From a Fork` rules out the contribution, and stop.
 
-Only what has landed is given. Work the `@Dev Branch` or a `@Work Grove` still holds goes through `@Make a Landing Skill` first, where `@The User` wants it in.
+### See What Would Be Offered
+
+Run `gh api repos/<parent>/compare/staging...<owner>:staging` to learn how many commits the `@Staging Branch` of the `@Version Control Forge - Fork` is ahead of the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` and how many commits it is behind. If the `@Version Control Forge - Fork` is ahead by none, tell `@The User` there is nothing to contribute, and stop.
+
+Only work that has landed is offered. If `@The User` wants work on the `@Dev Branch` or in a `@Work Grove` included, land that work first.
 
 ---
 
 ## The Steps
 
-### Bring In What the Other Side Landed
+### Catch Up With the Parent
 
-Where the fork is behind, `@Sync a Grove Skill` brings the other `@Staging Branch` in, and `@Make a Landing Skill` lands it on the fork with whatever else is waiting. Give only once the fork is behind in nothing.
+If the `@Version Control Forge - Fork` is behind, run `@Sync a Grove Skill`, which brings in the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` and lands the sync on the `@Version Control Forge - Fork`. The owner of the `@Version Control Forge - Fork - Parent` may land more work while you catch up, so compare the two again after each `@Landing`. Continue once the `@Version Control Forge - Fork` is behind by none.
 
 #### The Source
 
-`@Sync a Grove` reads the `HEAD` of its source, and the `HEAD` of a link is its `@Main Branch`. Pass it a `@Folder` that is on the other `@Staging Branch`: a clone made for the run, outside the `@Grove`, as `git clone --single-branch --branch staging <link> <folder>` makes one.
+`@Sync a Grove` reads the `HEAD` of its source, and the `HEAD` of a link is the `@Main Branch`. Pass `@Sync a Grove Skill` a folder on the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` as its Source. Make that folder outside the `@Grove` with `git clone --single-branch --branch staging <link> <folder>`.
 
-### Settle the Words With `@The User`
+### Agree the Title and Summary With `@The User`
 
-Write the title and the summary of the pull request as `@Make a Landing Skill` has those of a `@Staging Changeset` written. Where one `@Landing` is given, its own serve, less the number after its title. Carry each "Action needed:" of each `@Landing` given into the summary.
+Write the title and summary as `@Make a Landing Skill - The Steps - Land It - The Title and the Summary` describes. When the offer holds one `@Landing`, use the title and summary of that `@Landing` and drop the `@Staging Pull Request` number from the end of the title.
 
-`@Outbound Messaging - Care` holds here: show both to `@The User`, and open nothing until they have approved them as they stand.
+Under `@Outbound Messaging - Care`, show the title and summary to `@The User` and open nothing until `@The User` approves both as written.
 
-### Open It
+### Open the Pull Request
 
-`gh pr create --repo <parent> --base staging --head <owner>:staging --no-maintainer-edit`, with the title and the summary. `--no-maintainer-edit` keeps the other side from pushing to the `@Staging Branch` of the fork.
+Run `gh pr create --repo <parent> --base staging --head <owner>:staging --no-maintainer-edit` with the approved title and summary. The `--no-maintainer-edit` flag keeps the owner of the `@Version Control Forge - Fork - Parent` from pushing to the `@Staging Branch` of the `@Version Control Forge - Fork`.
 
-Where a pull request from the fork is already open, the newer `@Landing` has joined it, and none is opened. Change its title or its summary only with the same approval.
+If a `@Version Control Forge - Pull Request` from the `@Staging Branch` of the `@Version Control Forge - Fork` is already open, each newer `@Landing` has joined it, so open no other. Change the title or summary of the open `@Version Control Forge - Pull Request` only after `@The User` approves the new wording.
 
 ---
 
 ## Completeness Condition
 
-The owner of the other `@Remote Repository` has one open pull request that holds each `@Landing` this `@Grove` made and they lack, behind in nothing, under words `@The User` approved; or `@The User` knows what holds it back. They have its address.
+The owner of the `@Version Control Forge - Fork - Parent` has one open `@Version Control Forge - Pull Request` that holds each `@Landing` this `@Grove` made and the `@Version Control Forge - Fork - Parent` lacks. The `@Version Control Forge - Fork` was behind by none when the offer was made, and `@The User` approved the title and summary as sent. `@The User` has the address of the `@Version Control Forge - Pull Request` or knows what prevented the offer.
 
 ---
 

@@ -1,6 +1,6 @@
 # Contribute a Landing Skill Wrapper
 
-A pull request to the repository a fork was made from, sending a change upstream, contributing back.
+A pull request to the repository a fork was made from, sending a change back, contributing to the original.
 
 ---
 
@@ -14,10 +14,10 @@ A pull request to the repository a fork was made from, sending a change upstream
 
 ## Outcome
 
-One open pull request against the `@Staging Branch` of the `@Remote Repository` this one was forked from.
+One open `@Version Control Forge - Pull Request` from the `@Staging Branch` of the `@Version Control Forge - Fork` to the `@Staging Branch` of its `@Version Control Forge - Fork - Parent`.
 
 ---
 
 ## Promise
 
-What the `@Grove` landed will reach the other side ready to merge, with each conflict already settled here. No word will be sent that `@The User` has not approved.
+The offer will hold everything the `@Staging Branch` of the `@Version Control Forge - Fork - Parent` held when the offer was made, so the owner of the `@Version Control Forge - Fork - Parent` will have nothing to settle before merging. Nothing will reach that owner under the name of `@The User` that `@The User` has not approved.

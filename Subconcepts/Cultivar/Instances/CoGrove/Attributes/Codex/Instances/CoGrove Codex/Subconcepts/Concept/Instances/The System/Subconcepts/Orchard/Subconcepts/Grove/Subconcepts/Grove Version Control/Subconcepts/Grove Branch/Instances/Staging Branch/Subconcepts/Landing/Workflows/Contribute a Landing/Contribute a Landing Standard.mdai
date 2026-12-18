@@ -1,0 +1,27 @@
+# Contribute a Landing Standard
+
+---
+
+## Only From a Fork
+
+`@GitHub Forge` opens a `@Version Control Forge - Pull Request` between two repositories only from a `@Version Control Forge - Fork` to its `@Version Control Forge - Fork - Parent`. A `@Grove` contributes only when its `@Remote Repository` is a `@Version Control Forge - Fork` on `@GitHub Forge`.
+
+---
+
+## One Pull Request
+
+The offer is one `@Version Control Forge - Pull Request` from the `@Staging Branch` of the `@Version Control Forge - Fork` to the `@Staging Branch` of the `@Version Control Forge - Fork - Parent`. The offer holds each `@Landing` that the `@Version Control Forge - Fork` has and the `@Version Control Forge - Fork - Parent` lacks. A `@Landing` made on the `@Version Control Forge - Fork` while the `@Version Control Forge - Pull Request` is open joins the same offer.
+
+Only the `@Grove` that contributes changes what is offered, so the `@Version Control Forge - Pull Request` refuses edits from the owner of the `@Version Control Forge - Fork - Parent`.
+
+---
+
+## Behind in Nothing
+
+When the offer is made, the `@Staging Branch` of the `@Version Control Forge - Fork` holds every commit on the `@Staging Branch` of the `@Version Control Forge - Fork - Parent`. The `@Grove` that contributes brings those commits in through `@Sync a Grove` and lands them on the `@Version Control Forge - Fork` first.
+
+---
+
+## Its Title and Summary
+
+The `@Version Control Forge - Pull Request` carries a title and summary written as `@Staging Changeset - Its Title and Summary` describes. The summary repeats each paragraph that begins with "Action needed:" in the summary of each `@Landing` offered. Whoever brings the accepted `@Landing` into another `@Grove` reads only the summary of that one `@Landing`.
