@@ -234,6 +234,32 @@ def test_an_orchard_whose_path_systemd_would_misread_lacks_them_all(machine: _Ma
 	assert report["machine_files"] == []
 
 
+# ...and Robin opens the same `@Orchard` on a Mac, with the entry point installed
+# there. The one file the install writes is the LaunchAgent that runs Caddy, in Robin's
+# own folder, and the main config has Caddy answer on port 2015.
+def test_a_mac_with_its_entry_point_lacks_nothing(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	_move_to_a_mac(machine, monkeypatch=monkeypatch)
+	report = machine.report()
+	assert report["ok"] is True
+	assert [check["name"] for check in report["checks"]] == ["caddy", "service", "main config", "site config folder", "caddy view"]
+	assert [machine_file["path"] for machine_file in report["machine_files"]] == [
+		str(machine.system_folder / machine.home.relative_to("/") / "Library/LaunchAgents/orchard-caddy.plist")
+	]
+	assert "\thttp_port 2015\n" in report["main_config"]
+
+
+# ...But Robin opens the `@Orchard` on Windows, which keeps no service. The report
+# says so, and gives no file to put in place.
+def test_an_operating_system_that_keeps_no_service_lacks_the_service(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Windows OS")
+	report = machine.report()
+	assert _lacking(report) == ["service"]
+	assert _check(report, name="service")["detail"] == (
+		"`@Windows OS` has no way to keep a service within its bounds, and the entry point runs as a service"
+	)
+	assert (report["ok"], report["main_config"], report["main_config_path"], report["machine_files"]) == (False, None, None, [])
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
@@ -330,6 +356,23 @@ def machine(tmp_path: Path) -> _Machine:
 		Path(machine_file["path"]).parent.mkdir(parents=True, exist_ok=True)
 		Path(machine_file["path"]).write_text(machine_file["text"], encoding="utf-8")
 	return _Machine(home=home, orchard=orchard, config_folder=config_folder, system_folder=system_folder)
+
+
+# The same `@Orchard` on a Mac, as Robin's `@Agent` installed the entry point there:
+# Homebrew gave Caddy, the main config is the one a Mac calls for, and launchd holds
+# the LaunchAgent of Caddy, which runs.
+def _move_to_a_mac(machine: _Machine, *, monkeypatch: pytest.MonkeyPatch) -> None:
+	homebrew = machine.system_folder / "opt/homebrew"
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
+	monkeypatch.setenv("HOME", str(machine.home))
+	monkeypatch.setattr(shutil, "which", lambda command: str(homebrew / "bin" / command))
+	(homebrew / "bin").mkdir(parents=True)
+	(homebrew / "bin/caddy").write_text("", encoding="utf-8")
+	machine.answers["launchctl"] = "gui/501/orchard-caddy = {\n\tstate = running\n}\n"
+	machine.main_config.write_text(grovehost_machine_entry_point_py_module.main_config("localhost"), encoding="utf-8")
+	for machine_file in grovehost_machine_entry_point_py_module.machine_files(machine.orchard, user="robin", system_folder=machine.system_folder):
+		Path(machine_file["path"]).parent.mkdir(parents=True, exist_ok=True)
+		Path(machine_file["path"]).write_text(machine_file["text"], encoding="utf-8")
 
 
 # Where the install writes the file of a check, by the name of the check.

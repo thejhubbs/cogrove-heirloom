@@ -16,6 +16,8 @@ Check the `@GroveHost Machine Entry Point` for `orchard` at `address` without wr
 
 `machine_files` comes from `@GroveHost Machine Entry Point Py Module Wrapper - machine_files`. Each entry in `checks` has the form `{ "name", "status", "detail" }`, with `status` either `ok` or `lacking`. The report sets `ok` to true only when every check passes.
 
+On an `@Operating System` that keeps no service, the report holds the `caddy` and `service` checks alone. `main_config`, `main_config_path` and `grovehost_machine_entry_point_site_config_folder` are each `None` there, and `machine_files` is empty.
+
 ### Use
 
 ```

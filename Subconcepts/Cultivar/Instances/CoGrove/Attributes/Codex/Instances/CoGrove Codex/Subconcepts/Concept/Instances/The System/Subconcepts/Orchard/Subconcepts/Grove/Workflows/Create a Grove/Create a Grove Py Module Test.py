@@ -262,6 +262,17 @@ def test_plant_carries_no_tag_of_its_source_and_tags_its_start_v0_0(tmp_path: Pa
 	assert _read("rev-list", "--count", "v0.0..staging", root=sandbox) == "0"
 
 
+# ...and the git of the `@Machine` signs each tag.
+def test_plant_tags_its_start_with_a_plain_tag_where_git_signs_each_tag(tmp_path: Path, monkeypatch) -> None:
+	source = _make_committed_grove(tmp_path / "Base")
+	monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+	monkeypatch.setenv("GIT_CONFIG_KEY_0", "tag.gpgsign")
+	monkeypatch.setenv("GIT_CONFIG_VALUE_0", "true")
+	sandbox = tmp_path / "Sandbox"
+	_plant(source, sandbox=sandbox, monkeypatch=monkeypatch)
+	assert _read("cat-file", "-t", "refs/tags/v0.0", root=sandbox) == "commit"
+
+
 def test_plant_carries_only_the_history_that_leads_to_its_start(tmp_path: Path, monkeypatch) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
 	_git("branch", "-m", "dev", root=source)

@@ -11,12 +11,10 @@ import user_profile_py_module
 _LINKS = {"terminal": "term://open?cwd=<grove>&q=<prompt>", "ide": "ide://harness/open?prompt=<prompt>"}
 _PROMPT = "`@Walk a DaySteward Brief Skill`\nNotes: a & b, \"c\" <d>"
 _QUOTED_PROMPT = "%60%40Walk%20a%20DaySteward%20Brief%20Skill%60%0ANotes%3A%20a%20%26%20b%2C%20%22c%22%20%3Cd%3E"
-_REVIEW = {"label": "Review", "opens": {"chat": _PROMPT}}
 _BRIEF = {
 	"title": "Your Brief is ready",
 	"body": "1 message stands out. 1 event waits for approval.",
 	"opens": {"chat": _PROMPT},
-	"buttons": [_REVIEW],
 }
 
 
@@ -50,21 +48,18 @@ def test_an_alert_is_returned_whole_with_each_text_trimmed() -> None:
 		"title": "Standup in 10 minutes",
 		"body": None,
 		"opens": None,
-		"buttons": [],
 	}
 	alert = {
 		"title": "Your Brief is ready",
 		"body": " 1 event waits. ",
 		"opens": {"chat": " Walk it. "},
-		"buttons": [{"label": " Review ", "opens": {"chat": " Run it. "}}],
 	}
 	assert daysteward_alert_py_module.checked_alert(alert) == {
 		"title": "Your Brief is ready",
 		"body": "1 event waits.",
 		"opens": {"chat": "Walk it."},
-		"buttons": [{"label": "Review", "opens": {"chat": "Run it."}}],
 	}
-	assert daysteward_alert_py_module.checked_alert({"title": "x", "body": "  ", "opens": None, "buttons": None})["body"] is None
+	assert daysteward_alert_py_module.checked_alert({"title": "x", "body": "  ", "opens": None})["body"] is None
 
 
 def test_a_checked_alert_checks_the_same_again() -> None:
@@ -87,13 +82,7 @@ def test_a_checked_alert_checks_the_same_again() -> None:
 		({"title": "x", "opens": {"file": "Notes/My Brief.mdai"}}, "`opens` takes one link"),
 		({"title": "x", "opens": {"chat": "  "}}, "`opens` takes one link"),
 		({"title": "x", "opens": {"chat": 5}}, "`opens` takes one link"),
-		({"title": "x", "buttons": _REVIEW}, "`buttons` takes a list"),
-		({"title": "x", "buttons": [{"label": "Review"}]}, "Each button holds `label`, `opens`"),
-		({"title": "x", "buttons": [{**_REVIEW, "style": "big"}]}, "Each button holds `label`, `opens`"),
-		({"title": "x", "buttons": ["Review"]}, "Each button holds `label`, `opens`"),
-		({"title": "x", "buttons": [{"label": " ", "opens": {"chat": "b"}}]}, "A button's `label` takes text"),
-		({"title": "x", "buttons": [{"label": "Review", "opens": None}]}, "A button's `opens` takes one link"),
-		({"title": "x", "buttons": [_REVIEW] * 6}, "at most 5 buttons, got 6"),
+		({"title": "x", "buttons": [{"label": "Review", "opens": {"chat": "b"}}]}, "not `buttons`"),
 	],
 )
 def test_an_alert_out_of_shape_is_refused_and_nothing_shows(desktop, alert, said) -> None:
@@ -105,13 +94,7 @@ def test_an_alert_out_of_shape_is_refused_and_nothing_shows(desktop, alert, said
 	assert sent == []
 
 
-def test_five_buttons_fit(desktop) -> None:
-	sent = desktop()
-	assert daysteward_alert_py_module.fire_alert({"title": "x", "buttons": [_REVIEW] * 5})["shown"] is True
-	assert len(sent[0]["buttons"]) == 5
-
-
-def test_an_alert_is_a_notification_from_its_grove_whose_links_open_ai_chat(desktop) -> None:
+def test_an_alert_is_a_notification_from_its_grove_whose_link_opens_ai_chat(desktop) -> None:
 	sent = desktop()
 	assert daysteward_alert_py_module.fire_alert(_BRIEF) == {"shown": True, "why": None}
 	link = f"ide://harness/open?prompt={_QUOTED_PROMPT}"
@@ -120,7 +103,6 @@ def test_an_alert_is_a_notification_from_its_grove_whose_links_open_ai_chat(desk
 			"title": "Your Brief is ready",
 			"body": "1 message stands out. 1 event waits for approval.",
 			"opens": link,
-			"buttons": [{"label": "Review", "opens": link}],
 			"app_name": "Tea Shop",
 		}
 	]
@@ -130,7 +112,7 @@ def test_a_title_alone_is_a_notification_no_click_opens(desktop) -> None:
 	sent = desktop()
 	daysteward_alert_py_module.fire_alert({"title": "Standup in 10 minutes"})
 	assert sent == [
-		{"title": "Standup in 10 minutes", "body": None, "opens": None, "buttons": [], "app_name": "Tea Shop"}
+		{"title": "Standup in 10 minutes", "body": None, "opens": None, "app_name": "Tea Shop"}
 	]
 
 
@@ -143,10 +125,9 @@ def test_an_alert_the_machine_does_not_show_says_why(desktop) -> None:
 def test_where_the_user_does_not_work_in_the_ide_ai_chat_opens_in_a_terminal(desktop, grove, monkeypatch) -> None:
 	monkeypatch.setattr(user_profile_py_module, "works_in_ide", lambda: False)
 	sent = desktop()
-	daysteward_alert_py_module.fire_alert({**_BRIEF, "opens": None})
-	assert sent[0]["opens"] is None
+	daysteward_alert_py_module.fire_alert(_BRIEF)
 	quoted_root = str(grove).replace("/", "%2F").replace(" ", "%20")
-	assert [button["opens"] for button in sent[0]["buttons"]] == [f"term://open?cwd={quoted_root}&q={_QUOTED_PROMPT}"]
+	assert sent[0]["opens"] == f"term://open?cwd={quoted_root}&q={_QUOTED_PROMPT}"
 
 
 def test_the_py_script_fires_the_alert_it_is_given(desktop, capsys) -> None:
@@ -158,20 +139,17 @@ def test_the_py_script_fires_the_alert_it_is_given(desktop, capsys) -> None:
 		"1 event waits for approval.",
 		"--opens",
 		json.dumps({"chat": "Walk it."}),
-		"--buttons",
-		json.dumps([_REVIEW]),
 	]
 	assert daysteward_alert_py_script.main(argv) == 0
 	assert json.loads(capsys.readouterr().out) == {"shown": True, "why": None}
 	assert sent[0]["opens"] == "ide://harness/open?prompt=Walk%20it."
-	assert [button["label"] for button in sent[0]["buttons"]] == ["Review"]
 
 
 def test_the_py_script_takes_a_title_alone(desktop, capsys) -> None:
 	sent = desktop()
 	assert daysteward_alert_py_script.main(["--title", "Standup in 10 minutes"]) == 0
 	assert json.loads(capsys.readouterr().out)["shown"] is True
-	assert (sent[0]["body"], sent[0]["opens"], sent[0]["buttons"]) == (None, None, [])
+	assert (sent[0]["body"], sent[0]["opens"]) == (None, None)
 
 
 def test_the_py_script_exits_0_where_no_alert_shows(desktop, capsys) -> None:

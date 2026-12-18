@@ -79,6 +79,15 @@ def _is_inside(child: Path, *, parent: Path) -> bool:
 			return False
 
 
+def _differs_by_case_alone(*, old_abs: Path, new_abs: Path) -> bool:
+	# Pure string test -- no filesystem call, so it holds before existence
+	# is established, and gives the same answer on every disk.
+	return (
+		old_abs.as_posix().lower() == new_abs.as_posix().lower()
+		and old_abs.as_posix() != new_abs.as_posix()
+	)
+
+
 def _validate(
 	*,
 	old_abs: Path,
@@ -94,12 +103,8 @@ def _validate(
 	# old and new differ by case alone. The checks below fold case
 	# (``WindowsPath`` equality, ``is_relative_to``, ``exists``) and would
 	# misread such a rename as a no-op, a move-into-self, or a clobber;
-	# this flag carves each of them out. Pure string test -- no
-	# filesystem call, so it holds before existence is established.
-	case_only = (
-		old_abs.as_posix().lower() == new_abs.as_posix().lower()
-		and old_abs.as_posix() != new_abs.as_posix()
-	)
+	# this flag carves each of them out.
+	case_only = _differs_by_case_alone(old_abs=old_abs, new_abs=new_abs)
 
 	# Case-sensitive string comparison: ``WindowsPath.__eq__`` folds case,
 	# so ``==`` would call a case-only rename a no-op. A genuine no-op has
@@ -350,7 +355,40 @@ def _plan_move(
 		"rewrites": rewrites,
 		"h1_rewritten": h1_rewritten,
 		"committed": committed,
+		"by_case_alone": _differs_by_case_alone(old_abs=old_abs, new_abs=new_abs),
 	}
+
+
+# The name a rename by case alone rests at between its two commits.
+_HALFWAY_SUFFIX = "__caserename_tmp__"
+
+
+def _move_halfway(plan: dict) -> tuple[Path, dict[str, str]]:
+	# A rename by case alone is made in two moves, each with a commit of its
+	# own, by way of a name that differs by more than case. On a disk that
+	# folds case, as the disk of a Mac does, the old name still finds the
+	# file once it holds the new one, so git takes one file for two and
+	# refuses the commit. Each `@Machine` makes both moves, whatever its disk
+	# does, so that a rename leaves the same history wherever it is made.
+	old_abs = plan["old_abs"]
+	halfway_abs = plan["new_abs"].with_name(plan["new_abs"].name + _HALFWAY_SUFFIX)
+	# Each of these is read off the source, so before it moves.
+	halfway = _build_mapping(old_abs=old_abs, new_abs=halfway_abs)
+	message = grove_version_control_py_module.format_commit_message(
+		operation="@Move Files, first half", target_abs=old_abs
+	)
+	grove_version_control_py_module.move(old_abs=old_abs, new_abs=halfway_abs)
+	grove_folder_root = py_bootstrap.GROVE_FOLDER_ROOT
+	grove_version_control_py_module.commit_writeset(
+		[
+			grove_folder_root / side
+			for rel in plan["committed"]
+			if rel in halfway
+			for side in (rel, halfway[rel])
+		],
+		message=message,
+	)
+	return halfway_abs, halfway
 
 
 def _execute_move(plan: dict) -> dict:
@@ -370,7 +408,13 @@ def _execute_move(plan: dict) -> dict:
 			operation="@Move Files", target_abs=old_abs
 		)
 
-	grove_version_control_py_module.move(old_abs=old_abs, new_abs=new_abs)
+	# Where the source sits, and where git holds each file of it, when the
+	# move below is made.
+	source_abs = old_abs
+	held_at: dict[str, str] = {}
+	if plan["by_case_alone"]:
+		source_abs, held_at = _move_halfway(plan)
+	grove_version_control_py_module.move(old_abs=source_abs, new_abs=new_abs)
 
 	concept_rewrites: dict[str, dict[str, int]] = {}
 	programmatic_rewrites: dict[str, int] = {}
@@ -395,7 +439,7 @@ def _execute_move(plan: dict) -> dict:
 	# old side's deletion must be named or the rename commits half-done.
 	writeset: list[Path] = []
 	for rel in plan["committed"]:
-		writeset.append(grove_folder_root / rel)
+		writeset.append(grove_folder_root / held_at.get(rel, rel))
 		if rel in mapping:
 			writeset.append(grove_folder_root / mapping[rel])
 	committed = grove_version_control_py_module.commit_writeset(

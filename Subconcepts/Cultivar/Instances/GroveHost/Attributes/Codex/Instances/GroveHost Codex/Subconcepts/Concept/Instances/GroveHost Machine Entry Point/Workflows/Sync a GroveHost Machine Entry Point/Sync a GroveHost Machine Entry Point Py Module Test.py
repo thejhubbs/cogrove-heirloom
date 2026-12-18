@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import stat
 import subprocess
 from collections.abc import Sequence
@@ -211,6 +212,23 @@ def test_at_localhost_a_grove_is_asked_for_at_the_address_of_the_machine(machine
 		(200, True),
 		(401, True),
 		(200, True),
+	]
+
+
+#     ...And on a Mac, where Caddy answers on port 2015, each `@Grove` is asked for
+#        on that port, and listed with it.
+def test_on_a_mac_a_grove_is_asked_for_on_the_port_caddy_answers_on(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	_move_to_a_mac(machine, monkeypatch=monkeypatch)
+	report = machine.sync()
+	assert machine.asked == [
+		("http://127.0.0.1:2015/", "heirloom.localhost"),
+		("http://127.0.0.1:2015/", "guest-book.localhost"),
+		("http://127.0.0.1:2015/", "sandbox.localhost"),
+	]
+	assert [(grove["address"], grove["answered"]) for grove in report["groves"]] == [
+		("http://heirloom.localhost:2015", True),
+		("http://guest-book.localhost:2015", True),
+		("http://sandbox.localhost:2015", True),
 	]
 
 
@@ -656,8 +674,9 @@ class _Machine:
 		return subprocess.CompletedProcess(list(argv), returncode=code, stdout=printed, stderr=said)
 
 	def ask(self, url: str, *, host: str | None = None) -> int | None:
-		# A `@GroveHost Program` is asked on its port, at the address of the `@Machine` itself.
-		if url.startswith(_PORT_URL):
+		# A `@GroveHost Program` is asked on its port, at the address of the `@Machine` itself,
+		# by no hostname.
+		if host is None and url.startswith(_PORT_URL):
 			port = int(url.removeprefix(_PORT_URL).rstrip("/"))
 			self.asked_ports.append(port)
 			return None if port in self.silent else 404
@@ -712,6 +731,21 @@ def _install(machine: _Machine) -> None:
 	for machine_file in grovehost_machine_entry_point_py_module.machine_files(machine.orchard, user="robin", system_folder=machine.system_folder):
 		Path(machine_file["path"]).parent.mkdir(parents=True, exist_ok=True)
 		Path(machine_file["path"]).write_text(machine_file["text"], encoding="utf-8")
+
+
+# The same `@Orchard` on a Mac, as Robin's `@Agent` installed the entry point there:
+# Homebrew gave Caddy, the main config is the one a Mac calls for, and launchd holds
+# the LaunchAgent of Caddy, which runs.
+def _move_to_a_mac(machine: _Machine, *, monkeypatch: pytest.MonkeyPatch) -> None:
+	homebrew = machine.system_folder / "opt/homebrew"
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
+	monkeypatch.setenv("HOME", str(machine.home))
+	monkeypatch.setattr(shutil, "which", lambda command: str(homebrew / "bin" / command))
+	(homebrew / "bin").mkdir(parents=True)
+	(homebrew / "bin/caddy").write_text("", encoding="utf-8")
+	machine.answers["launchctl print"] = (0, "gui/501/orchard-caddy = {\n\tstate = running\n}\n", "")
+	(machine.config_folder / "Caddyfile").write_text(grovehost_machine_entry_point_py_module.main_config("localhost"), encoding="utf-8")
+	_install(machine)
 
 
 # The same `@Orchard` on the `@Remote Machine` Robin rents: its

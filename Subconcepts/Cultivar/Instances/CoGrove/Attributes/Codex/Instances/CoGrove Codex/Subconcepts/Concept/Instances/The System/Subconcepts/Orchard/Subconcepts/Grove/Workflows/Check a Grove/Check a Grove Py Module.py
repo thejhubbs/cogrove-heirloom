@@ -503,7 +503,17 @@ def _check_ide_extensions(root: Path) -> dict:
 	command = ide_py_module.cli()
 	listed = _editor_extensions()
 	if listed is None:
-		return _result(name, status=_OK, detail=f"`{command}` does not answer in this shell")
+		# Nothing tells a shell outside the `@IDE` from one inside it where the
+		# `@IDE - CLI` is on no `PATH`, as on a Mac, so both are told the same.
+		return _result(
+			name,
+			status=_WARN,
+			detail=(
+				f"`{command}` does not answer in this shell, so no extension could be asked for. Outside the "
+				f"`@IDE` that is expected. Inside it, the `@Instance` of the `@IDE` says under Quirks what "
+				f"puts `{command}` on PATH"
+			),
+		)
 	installed = {extension.casefold() for extension in listed}
 	own = _extension_id()
 	missing = [

@@ -54,4 +54,4 @@ One folder holds all the `## Site Config` files for the `@GroveHost Machine Entr
 
 ## Account
 
-The `@GroveHost Machine Entry Point` runs under its own account on the `@Machine`, separate from the account of `@The User`.
+The account on the `@Machine` that the `@GroveHost Machine Entry Point` runs under. Where its package provides an account of its own, separate from the account of `@The User`, it runs under that one.

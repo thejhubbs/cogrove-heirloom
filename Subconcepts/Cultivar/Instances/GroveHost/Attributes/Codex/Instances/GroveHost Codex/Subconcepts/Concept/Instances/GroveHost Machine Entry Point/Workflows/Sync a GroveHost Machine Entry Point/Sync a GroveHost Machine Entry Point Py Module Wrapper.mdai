@@ -63,7 +63,7 @@ str
 
 ##### Description
 
-`config_folder` defaults to `/etc/caddy` and holds Caddy's main config and the `@GroveHost Machine Entry Point - Site Config - Folder` named `sites`.
+`config_folder` holds Caddy's main config and the `@GroveHost Machine Entry Point - Site Config - Folder` named `sites`. It defaults as `@GroveHost Machine Entry Point Py Module Wrapper - main_config_path` has it.
 
 ##### Type
 
@@ -175,7 +175,7 @@ After applying the configuration changes, the sync passes `groves` to `@GroveHos
 
 ### Answered
 
-After Caddy accepts or rejects the proposed configuration, the sync sends one request to each served `@Grove`. For `localhost`, the sync requests `http://127.0.0.1/` with the hostname of the `@Grove` as `host`. For a domain, the sync requests `https://<domain>/` for the serving `@Heirloom` and `https://<name>.<domain>/` for each other `@Grove`.
+After Caddy accepts or rejects the proposed configuration, the sync sends one request to each served `@Grove`. For `localhost`, the sync requests `127.0.0.1` at the address `@GroveHost Machine Entry Point Py Module Wrapper - site_address` gives it, with the hostname of the `@Grove` as `host`. For a domain, the sync requests `https://<domain>/` for the serving `@Heirloom` and `https://<name>.<domain>/` for each other `@Grove`.
 
 `status` is the result of `ask`. The sync sets `answered` to true for status 401 when the `@Grove` requires a password and for status 200 when it does not. The sync skips requests to any `@Grove` that is not served.
 

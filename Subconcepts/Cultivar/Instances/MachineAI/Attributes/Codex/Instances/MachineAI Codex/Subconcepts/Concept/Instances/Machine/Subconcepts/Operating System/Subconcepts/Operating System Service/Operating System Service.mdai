@@ -8,7 +8,7 @@ A program of a `@Grove` that the `@Operating System` keeps running with nobody t
 
 ### Kept Running
 
-A service comes back when it stops, and when the `@Machine` restarts, until whoever asked for it takes it off.
+A service comes back when it stops, and after the `@Machine` restarts, until whoever asked for it takes it off. Where an `@Operating System` runs nothing of `@The User` before they log in, the service comes back as they do.
 
 ### Never Without Its Bounds
 
@@ -16,7 +16,7 @@ Whoever asks for a service says what it may see, and the `@Operating System` hol
 
 ### Root Once
 
-What a `## Kind` needs in place is put there once, and is the last time `@The User` is asked for root. Each service of that kind is started, changed and taken off without it.
+Where a `## Kind` needs something in place that takes root, it is put there once, and that is the last time `@The User` is asked for root. Each service of that kind is started, changed and taken off without it.
 
 ---
 

@@ -200,8 +200,11 @@ def test_the_login_path_is_the_one_the_profile_sets(tmp_path, monkeypatch) -> No
 	)
 	_login_shell_is_sh(monkeypatch, home=tmp_path)
 	monkeypatch.setenv("PATH", "/usr/bin:/bin")
-	# The profile of the `@Machine` may add folders after these.
-	assert (local_cron_tick_py_module._login_path() or "").startswith("/opt/tool/bin:/usr/bin:/bin")
+	path = local_cron_tick_py_module._login_path() or ""
+	# The `@Machine` orders the rest: a Mac puts folders of its own ahead of `/usr/bin`.
+	assert path.split(":")[0] == "/opt/tool/bin"
+	assert "Welcome back" not in path
+	assert "no newline" not in path
 
 
 @pytest.mark.parametrize(

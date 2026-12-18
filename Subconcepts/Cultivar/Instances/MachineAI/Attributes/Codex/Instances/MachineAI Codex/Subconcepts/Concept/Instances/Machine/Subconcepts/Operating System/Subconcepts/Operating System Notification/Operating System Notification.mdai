@@ -18,10 +18,10 @@ A notification the `@Operating System` has no way to show, or holds back, is ans
 
 ## App
 
-The name a notification shows as its sender, and the one `@The User` finds in the settings of the `@Operating System` to turn its notifications off.
+The name a notification is shown under. Where the `@Operating System` lets a process name the sender of its notification, the name is the sender, and the one `@The User` finds in the settings of the `@Operating System` to turn its notifications off.
 
 ---
 
-## Links
+## Link
 
-A notification carries links: at most one that a click on its body opens, and one for each of its buttons. The `@Operating System` opens the link, whether or not the process that showed the notification is still there.
+A notification carries at most one link, which a click on its body opens. The `@Operating System` opens the link, whether or not the process that showed the notification is still there.

@@ -88,7 +88,7 @@ def test_a_reminder_at_the_start_and_one_days_ahead_are_worked_out_the_same_way(
 def test_an_events_reminder_holds_only_the_words_it_was_given() -> None:
 	_event(location="Room 4")
 	reminder = insert_a_daysteward_reminder_py_module.insert_reminder({"event_key": "k1", "minutes_before": 10})
-	assert (reminder["title"], reminder["body"], reminder["opens"], reminder["buttons"]) == (None, None, None, None)
+	assert (reminder["title"], reminder["body"], reminder["opens"]) == (None, None, None)
 	titled = insert_a_daysteward_reminder_py_module.insert_reminder({"event_key": "k1", "minutes_before": 5, "title": "Call with Ada"})
 	assert (titled["title"], titled["body"]) == ("Call with Ada", None)
 
@@ -110,14 +110,12 @@ def test_an_alert_given_whole_is_kept_as_given() -> None:
 			"title": " Call with Ada ",
 			"body": "Bring the draft.",
 			"opens": {"chat": "`@Walk a DaySteward Brief Skill`"},
-			"buttons": [{"label": "Review", "opens": {"chat": "`@Walk a DaySteward Brief Skill`"}}],
 		}
 	)
 	assert daysteward_reminder_py_module.stored_alert(reminder) == {
 		"title": "Call with Ada",
 		"body": "Bring the draft.",
 		"opens": {"chat": "`@Walk a DaySteward Brief Skill`"},
-		"buttons": [{"label": "Review", "opens": {"chat": "`@Walk a DaySteward Brief Skill`"}}],
 	}
 
 

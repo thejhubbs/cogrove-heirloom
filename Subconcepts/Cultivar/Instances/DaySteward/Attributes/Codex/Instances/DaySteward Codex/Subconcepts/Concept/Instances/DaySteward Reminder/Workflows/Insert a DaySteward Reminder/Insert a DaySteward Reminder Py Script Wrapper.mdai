@@ -25,7 +25,7 @@ An event reminder requires `event_key` and either `minutes_before` or `fires_at`
 
 For a reminder without an event, supply a `title` and `fires_at` as an ISO-8601 time in `@Machine - Time`.
 
-Both kinds of reminder accept `title`, `body`, `opens` and `buttons` for the alert.
+Both kinds of reminder accept `title`, `body` and `opens` for the alert.
 
 #### Required
 

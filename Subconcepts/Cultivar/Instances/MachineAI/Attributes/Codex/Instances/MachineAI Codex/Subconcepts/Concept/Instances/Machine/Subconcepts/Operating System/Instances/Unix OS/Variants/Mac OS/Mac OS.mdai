@@ -12,4 +12,94 @@ platform darwin
 
 ## Shell
 
-`zsh`.
+`zsh`. A login shell, as `zsh -lc` starts, is the one a job with no terminal gets. It builds `PATH` from `/etc/paths` and then reads `~/.zprofile`, and it never reads `~/.zshrc`, which only a terminal does.
+
+---
+
+## Package Manager
+
+Homebrew, as `brew`, with no `sudo`. `brew --prefix` gives the folder Homebrew installs under, which is `/opt/homebrew` on Apple silicon. Where `brew` does not answer, Homebrew's own install script installs it, and asks for the password of `@The User`.
+
+### Packages
+
+#### caddy
+
+`caddy`. Homebrew starts no service for it.
+
+#### claude
+
+`claude`, from Anthropic's own install script, `curl -fsSL https://claude.ai/install.sh | bash`. It installs into `~/.local/bin`, where `@Mac OS - Quirks - An Install Joins PATH in the Profile` applies.
+
+#### crontab
+
+Part of the `@Operating System`.
+
+#### gh
+
+`gh`.
+
+#### git
+
+Part of the developer tools of Apple that `xcode-select --install` brings, which Homebrew installs with itself.
+
+#### node
+
+`node`, which carries npm.
+
+#### npm
+
+`node`.
+
+#### pip
+
+The formula of python, which carries pip.
+
+#### python
+
+The formula named for the floor that `@Dependency - Commands` gives python, such as `python@3.14`. It puts `python3.14` and `pip3.14` on `PATH`, and keeps `python` and `pip` in the folder `libexec/bin` under `brew --prefix python@3.14`, where `@Mac OS - Quirks - An Install Joins PATH in the Profile` applies.
+
+#### python venv
+
+The formula of python, which carries `venv`.
+
+#### terminal-notifier
+
+`terminal-notifier`, which shows each `@Operating System Notification`, where `@Mac OS - Quirks - A Notification Waits for Leave` applies.
+
+---
+
+## Quirks
+
+### No python and No pip
+
+A Mac answers to neither name. Its `python3` is Apple's own, which is older than the floor of python, and Homebrew puts its Python on `PATH` under the versioned names alone.
+
+### An Install Joins PATH in the Profile
+
+Nothing puts these folders on `PATH`: the `libexec/bin` that holds `python` and `pip`, the folder `~/Library/Python/<version>/bin` where `pip install --user` puts `pycli`, `~/.local/bin`, and the folder inside VS Code that holds `code` (`@VS Code IDE - Quirks - A Mac Keeps code Inside the App`). One line in `~/.zprofile` adds them, for a terminal and for a job with no terminal alike. For Python 3.14 on Apple silicon it is:
+
+```
+export PATH="/opt/homebrew/opt/python@3.14/libexec/bin:$HOME/Library/Python/3.14/bin:$HOME/.local/bin:/Applications/Visual Studio Code.app/Contents/Resources/app/bin:$PATH"
+```
+
+The first two folders carry the version of Python, so the line is written again when the floor of python rises. A new terminal reads the line, and one that was open before it was written does not.
+
+### The Node of nvm Reaches a Terminal Alone
+
+nvm loads from `~/.zshrc`, so a job with no terminal finds neither `node` nor `npm` where nvm installed them. The `node` of Homebrew is found by both.
+
+### A Notification Waits for Leave
+
+macOS shows nothing from `terminal-notifier` until `@The User` allows it, and run by its name it cannot ask. Started once as an app, with `open -n -a "$(brew --prefix terminal-notifier)/terminal-notifier.app" --args -message "<text>"`, it has macOS ask. The question comes as a banner that reads like any other notification, so `@The User` is told to expect it, and may turn it on under System Settings, Notifications instead. `terminal-notifier -diagnose` says whether it is allowed.
+
+### Each Notification Comes From terminal-notifier
+
+macOS names the app that sent a notification, and lets no process change the name. The name a notification is given shows under its title, and `@The User` turns each one off under terminal-notifier in System Settings, Notifications.
+
+### A Low Port of the Mac Itself Takes Root
+
+macOS refuses an account with no root each port below 1024 on `127.0.0.1` and on `::1`, and gives that account the same port on every address at once. `@Operating System Service Standard - Mac OS - An Installed Service` has what a service does there.
+
+### The Disk Folds Case
+
+The disk keeps the letter case a name was given, and finds the file under any other, so `Faq.md` and `FAQ.md` are one file. Asking whether a path exists does not say how its name is spelled. The listing of its folder does.

@@ -1,4 +1,7 @@
+import os
+import plistlib
 import re
+import shutil
 import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -20,8 +23,11 @@ import orchard_py_module
 # that is kept running, and each Tea Kettle is a service of one kind. Robin's `@Agent`
 # has put the files of that kind in place.
 #
-# The `@Machine` is plain folders under a temporary one. No test runs
-# `systemctl`: Staging, at the foot of this file, says what each
+# Robin later opens the same `@Orchard` on a Mac, where launchd keeps each service as
+# a LaunchAgent of Robin's own, and Homebrew installed the teapot.
+#
+# The `@Machine` is plain folders under a temporary one. No test runs `systemctl`
+# or `launchctl`: Staging, at the foot of this file, says what each
 # `@Command - Run` answers.
 
 
@@ -207,7 +213,7 @@ def test_the_boot_service_starts_what_the_last_sync_listed() -> None:
 # the `@Orchard` alone, which it only reads.
 def test_a_view_shows_an_installed_service_the_orchard_alone() -> None:
 	assert operating_system_service_py_module.view_file(
-		"teapot", title="The teapot", orchard=_ROBINS_ORCHARD, owner="kitchen"
+		"teapot", title="The teapot", orchard=_ROBINS_ORCHARD, owner="kitchen", command=_TEAPOT
 	) == {
 		"name": "teapot view",
 		"path": "/etc/systemd/system/teapot.service.d/kitchen.conf",
@@ -287,15 +293,279 @@ def test_an_ubuntu_without_systemd_says_so(machine: _Machine) -> None:
 		operating_system_service_py_module.service_state("teapot", run=machine.run)
 
 
+# service_config_folder, service_holds_loopback_port
+#
+# The `@Agent` asks where the teapot keeps its config, and whether it may answer on
+# port 80 of the `@Machine` itself. Its package gives it both.
+def test_an_installed_service_keeps_its_config_under_etc_and_holds_port_80() -> None:
+	assert operating_system_service_py_module.service_config_folder("teapot") == Path("/etc/teapot")
+	assert operating_system_service_py_module.service_holds_loopback_port("teapot", port=80) is True
+
+
+# On a Mac
+#
+# Robin opens the same `@Orchard` on a Mac, and the `@Agent` brings each Tea Kettle
+# in line there...
+
+
+# ...and Guest Book's is written as a LaunchAgent of Robin's own and loaded, with no root.
+# The LaunchAgent runs the Tea Kettle on the words in the `@Grove`, in a view that closes
+# every home folder and opens that `@Grove` alone, and writes nowhere else but where
+# a program keeps things for a moment. launchd starts it at login, and again two
+# seconds after it stops.
+def test_a_new_service_on_a_mac_is_an_launch_agent_in_a_view_of_its_grove(mac: _Mac) -> None:
+	assert mac.sync({"Guest Book": ["boil", "--cup", "Robin's Cup"]}) == {
+		"written": [_GUEST_BOOK_LAUNCH_AGENT],
+		"removed": [],
+		"started": [_GUEST_BOOK_LAUNCH_AGENT],
+		"restarted": [],
+		"failed": {},
+	}
+	grove = mac.grove("Guest Book")
+	assert (grove / ".cache/tea-kettle").read_text(encoding="utf-8") == "boil\n--cup\nRobin's Cup\n"
+	assert mac.ran == [
+		["launchctl", "print", f"gui/501/{_GUEST_BOOK_LAUNCH_AGENT}"],
+		["launchctl", "bootstrap", "gui/501", str(mac.launch_agent(_GUEST_BOOK_LAUNCH_AGENT))],
+	]
+	assert plistlib.loads(mac.launch_agent(_GUEST_BOOK_LAUNCH_AGENT).read_bytes()) == {
+		"Label": _GUEST_BOOK_LAUNCH_AGENT,
+		"ProgramArguments": [
+			"/usr/bin/sandbox-exec",
+			"-p",
+			"(version 1)\n"
+			"(allow default)\n"
+			"(deny file-write*)\n"
+			'(deny file-read* (subpath "/Users"))\n'
+			f'(allow file-read* file-write* (subpath "{grove}"))\n'
+			'(allow file-write* (subpath "/dev"))\n'
+			'(allow file-write* (subpath "/private/tmp"))\n'
+			'(allow file-write* (subpath "/private/var/tmp"))\n'
+			'(allow file-write* (subpath "/private/var/folders"))\n',
+			"/bin/sh",
+			"-c",
+			'IFS="\n"; set -f; exec "$@" $(cat "$0")',
+			f"{grove}/.cache/tea-kettle",
+			f"{grove}/bin/kettle",
+			f"{grove}/kettle.txt",
+		],
+		"WorkingDirectory": str(grove),
+		"RunAtLoad": True,
+		"KeepAlive": True,
+		"ThrottleInterval": 2,
+		"StandardOutPath": f"{mac.home}/Library/Logs/{_GUEST_BOOK_LAUNCH_AGENT}.log",
+		"StandardErrorPath": f"{mac.home}/Library/Logs/{_GUEST_BOOK_LAUNCH_AGENT}.log",
+	}
+
+
+# ...and the one whose words changed is restarted where it stands, since it reads
+# its words as it starts.
+def test_a_service_on_a_mac_that_changed_is_restarted(mac: _Mac) -> None:
+	mac.sync({"Guest Book": ["boil"], "Sandbox": ["boil"]})
+	done = len(mac.ran)
+	changed = mac.sync({"Guest Book": ["simmer"], "Sandbox": ["boil"]})
+	assert (changed["written"], changed["started"], changed["restarted"]) == ([_GUEST_BOOK_LAUNCH_AGENT], [], [_GUEST_BOOK_LAUNCH_AGENT])
+	assert mac.ran[done:] == [
+		["launchctl", "print", f"gui/501/{_GUEST_BOOK_LAUNCH_AGENT}"],
+		["launchctl", "kickstart", "-k", f"gui/501/{_GUEST_BOOK_LAUNCH_AGENT}"],
+	]
+
+
+# ...and the one that is no longer wanted is let go, and its LaunchAgent is taken away,
+# so no later login starts it.
+def test_a_service_on_a_mac_no_longer_wanted_is_taken_off(mac: _Mac) -> None:
+	mac.sync({"Guest Book": ["boil"], "Sandbox": ["boil"]})
+	done = len(mac.ran)
+	assert mac.sync({"Guest Book": ["boil"]})["removed"] == [_SANDBOX_LAUNCH_AGENT]
+	assert mac.ran[done:] == [
+		["launchctl", "print", f"gui/501/{_SANDBOX_LAUNCH_AGENT}"],
+		["launchctl", "bootout", f"gui/501/{_SANDBOX_LAUNCH_AGENT}"],
+	]
+	assert mac.loaded == {_GUEST_BOOK_LAUNCH_AGENT}
+	assert not mac.launch_agent(_SANDBOX_LAUNCH_AGENT).exists()
+	assert mac.launch_agent(_GUEST_BOOK_LAUNCH_AGENT).is_file()
+
+
+# ...But launchd will not load Guest Book's. The report says why, and Sandbox's is
+# started all the same.
+def test_one_service_launchd_refuses_holds_no_other_back(mac: _Mac) -> None:
+	mac.refused = {_GUEST_BOOK_LAUNCH_AGENT: "Bootstrap failed: 5: Input/output error"}
+	done = mac.sync({"Guest Book": ["boil"], "Sandbox": ["boil"]})
+	assert done["started"] == [_SANDBOX_LAUNCH_AGENT]
+	assert done["failed"] == {
+		_GUEST_BOOK_LAUNCH_AGENT: f"launchd did not start {_GUEST_BOOK_LAUNCH_AGENT}: Bootstrap failed: 5: Input/output error"
+	}
+
+
+# Robin keeps a `@Grove` named Café, and one named "Shed". Each LaunchAgent runs in the
+# folder its `@Grove` has, and its view holds the quotes as the profile reads them.
+@pytest.mark.parametrize(
+	("grove", "label", "opened"),
+	[
+		("Café", "tea-kettle@Groves-Caf\\xc3\\xa9", "Groves/Café"),
+		('"Shed"', "tea-kettle@Groves-\\x22Shed\\x22", 'Groves/\\"Shed\\"'),
+	],
+)
+def test_an_launch_agent_runs_in_the_folder_of_its_grove(mac: _Mac, grove: str, label: str, opened: str) -> None:
+	mac.grove(grove).mkdir()
+	assert mac.sync({grove: ["boil"]})["started"] == [label]
+	launch_agent = plistlib.loads(mac.launch_agent(label).read_bytes())
+	assert launch_agent["WorkingDirectory"] == str(mac.grove(grove))
+	assert f'(allow file-read* file-write* (subpath "{mac.orchard}/{opened}"))\n' in launch_agent["ProgramArguments"][2]
+
+
+# The `@Agent` asks after a Tea Kettle on the Mac, and it runs, or launchd holds no
+# such LaunchAgent.
+def test_a_service_on_a_mac_runs_where_launchd_gives_it_as_running(mac: _Mac) -> None:
+	guest_book, sandbox = mac.grove("Guest Book"), mac.grove("Sandbox")
+	mac.sync({"Guest Book": ["boil"]})
+	assert operating_system_service_py_module.service_runs(mac.kind, grove=guest_book, run=mac.run) is True
+	assert operating_system_service_py_module.service_runs(mac.kind, grove=sandbox, run=mac.run) is False
+
+
+# The code of Guest Book's Tea Kettle changed, and the `@Agent` restarts it...
+
+
+# ...and it is restarted where it stands.
+def test_a_restart_on_a_mac_starts_the_program_again(mac: _Mac) -> None:
+	mac.sync({"Guest Book": ["boil"]})
+	done = len(mac.ran)
+	operating_system_service_py_module.restart_service(mac.kind, grove=mac.grove("Guest Book"), run=mac.run)
+	assert mac.ran[done:] == [
+		["launchctl", "print", f"gui/501/{_GUEST_BOOK_LAUNCH_AGENT}"],
+		["launchctl", "kickstart", "-k", f"gui/501/{_GUEST_BOOK_LAUNCH_AGENT}"],
+	]
+
+
+# ...But Robin had let it go by hand, so it is loaded again.
+def test_a_restart_on_a_mac_loads_an_launch_agent_that_was_let_go(mac: _Mac) -> None:
+	mac.sync({"Guest Book": ["boil"]})
+	mac.loaded.clear()
+	operating_system_service_py_module.restart_service(mac.kind, grove=mac.grove("Guest Book"), run=mac.run)
+	assert mac.ran[-1] == ["launchctl", "bootstrap", "gui/501", str(mac.launch_agent(_GUEST_BOOK_LAUNCH_AGENT))]
+	assert mac.loaded == {_GUEST_BOOK_LAUNCH_AGENT}
+
+
+# ...But the kind runs another program since the last sync, so the LaunchAgent is written
+# again, and launchd lets go of the one it holds before it loads the new one.
+def test_a_restart_on_a_mac_loads_an_launch_agent_whose_file_changed(mac: _Mac) -> None:
+	mac.sync({"Guest Book": ["boil"]})
+	mac.launch_agent(_GUEST_BOOK_LAUNCH_AGENT).write_text("an older LaunchAgent", encoding="utf-8")
+	done = len(mac.ran)
+	operating_system_service_py_module.restart_service(mac.kind, grove=mac.grove("Guest Book"), run=mac.run)
+	assert [argv[1] for argv in mac.ran[done:]] == ["print", "bootout", "print", "bootstrap"]
+	assert plistlib.loads(mac.launch_agent(_GUEST_BOOK_LAUNCH_AGENT).read_bytes())["Label"] == _GUEST_BOOK_LAUNCH_AGENT
+
+
+# The `@Agent` asks what has to be in place on the Mac before a Tea Kettle is
+# started, and nothing waits on root: each LaunchAgent is Robin's own, written as it is
+# started.
+def test_a_kind_on_a_mac_waits_on_no_file(mac: _Mac) -> None:
+	assert operating_system_service_py_module.install_files(mac.kind, user="robin") == []
+
+
+# Homebrew gives the teapot and starts no service for it, so on a Mac its view is
+# the whole LaunchAgent: the teapot, run on what the `@Agent` names, reads the `@Orchard`
+# alone of all that sits in a home folder, and keeps what is its own under Homebrew.
+def test_a_view_on_a_mac_is_an_launch_agent_that_runs_the_installed_service(monkeypatch: pytest.MonkeyPatch) -> None:
+	_on_a_mac(monkeypatch, home=Path("/Users/robin"), homebrew=Path("/opt/homebrew"))
+	view = operating_system_service_py_module.view_file(
+		"teapot", title="The teapot", orchard=Path("/Users/robin/My Orchard"), owner="kitchen", command=_TEAPOT
+	)
+	assert (view["name"], view["path"]) == ("teapot view", "/Users/robin/Library/LaunchAgents/orchard-teapot.plist")
+	assert plistlib.loads(view["text"].encode("utf-8")) == {
+		"Label": "orchard-teapot",
+		"ProgramArguments": [
+			"/usr/bin/sandbox-exec",
+			"-p",
+			"(version 1)\n"
+			"(allow default)\n"
+			"(deny file-write*)\n"
+			'(deny file-read* (subpath "/Users"))\n'
+			'(allow file-read* (subpath "/Users/robin/My Orchard"))\n'
+			'(allow file-read* file-write* (subpath "/opt/homebrew/var/teapot"))\n'
+			'(allow file-read-metadata (literal "/Users"))\n'
+			'(allow file-read-metadata (literal "/Users/robin"))\n'
+			'(allow file-write* (subpath "/dev"))\n'
+			'(allow file-write* (subpath "/private/tmp"))\n'
+			'(allow file-write* (subpath "/private/var/tmp"))\n'
+			'(allow file-write* (subpath "/private/var/folders"))\n',
+			"/opt/homebrew/bin/teapot",
+			"steep",
+			"--pot",
+			"blue",
+		],
+		"EnvironmentVariables": {
+			"HOME": "/opt/homebrew/var/teapot",
+			"XDG_CONFIG_HOME": "/opt/homebrew/var/teapot",
+			"XDG_DATA_HOME": "/opt/homebrew/var/teapot",
+		},
+		"RunAtLoad": True,
+		"KeepAlive": True,
+		"ThrottleInterval": 2,
+		"StandardOutPath": "/Users/robin/Library/Logs/orchard-teapot.log",
+		"StandardErrorPath": "/Users/robin/Library/Logs/orchard-teapot.log",
+	}
+
+
+# The `@Agent` put the LaunchAgent of the teapot in place, and checks it...
+
+
+# ...and launchd holds it.
+def test_an_launch_agent_that_is_loaded_lacks_nothing(mac: _Mac) -> None:
+	view = mac.teapot_view()
+	mac.loaded.add("orchard-teapot")
+	assert operating_system_service_py_module.install_file_lacks(view, run=mac.run) is None
+
+
+# ...But the file was written and never loaded, so nothing keeps the teapot running.
+def test_an_launch_agent_that_was_never_loaded_says_so(mac: _Mac) -> None:
+	view = mac.teapot_view()
+	assert (
+		operating_system_service_py_module.install_file_lacks(view, run=mac.run)
+		== "orchard-teapot is not loaded, so launchd does not keep it running"
+	)
+
+
+# The `@Agent` asks after the teapot on the Mac...
+
+
+# ...and Homebrew has not installed it, or has and its LaunchAgent is not in place, or
+# the LaunchAgent is loaded from Robin's own folder and runs.
+def test_the_state_of_an_installed_service_on_a_mac(mac: _Mac) -> None:
+	assert _state(mac) == (False, False, False)
+	(mac.homebrew / "bin/teapot").write_text("", encoding="utf-8")
+	assert _state(mac) == (True, False, False)
+	mac.teapot_view()
+	mac.loaded.add("orchard-teapot")
+	assert _state(mac) == (True, True, True)
+
+
+# ...But Robin reaches the Mac from another `@Machine` and is not logged in at its
+# screen, where launchd keeps their LaunchAgents.
+def test_a_mac_nobody_is_logged_in_at_says_so(mac: _Mac) -> None:
+	mac.logged_in = False
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="launchd keeps no LaunchAgent for this account"):
+		operating_system_service_py_module.service_state("teapot", run=mac.run)
+
+
+# The `@Agent` asks where the teapot keeps its config on the Mac, and whether it
+# may answer on port 80 of the `@Machine` itself. Its config sits under Homebrew,
+# and macOS keeps each port below 1024 there for root.
+def test_an_installed_service_on_a_mac_keeps_its_config_under_homebrew_and_holds_no_low_port(mac: _Mac) -> None:
+	assert operating_system_service_py_module.service_config_folder("teapot") == mac.homebrew / "etc/teapot"
+	assert operating_system_service_py_module.service_holds_loopback_port("teapot", port=80) is False
+	assert operating_system_service_py_module.service_holds_loopback_port("teapot", port=2015) is True
+
+
 # An `@Operating System` with no way to keep the bounds
 #
-# Robin opens the same `@Orchard` on a Mac. No Tea Kettle is run there without its
+# Robin opens the same `@Orchard` on Windows. No Tea Kettle is run there without its
 # bounds: each way to start one refuses, and nothing is run.
 def test_no_service_runs_where_its_bounds_cannot_be_kept(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
-	with pytest.raises(operating_system_py_module.OperatingSystemError, match="`@Mac OS` has no way to keep a service within its bounds"):
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Windows OS")
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="`@Windows OS` has no way to keep a service within its bounds"):
 		machine.sync({"Guest Book": ["boil"]})
-	with pytest.raises(operating_system_py_module.OperatingSystemError, match="`@Mac OS` has no way to keep a service within its bounds"):
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="`@Windows OS` has no way to keep a service within its bounds"):
 		operating_system_service_py_module.install_files(machine.kind, user="robin")
 	assert machine.ran == []
 
@@ -308,6 +578,11 @@ _ROBINS_ORCHARD = Path("/home/robin/My Orchard")
 _GUEST_BOOK = "tea-kettle@Subconcepts-Grove-Instances-Guest\\x20Book.service"
 _SANDBOX = "tea-kettle@Subconcepts-Grove-Instances-Sandbox.service"
 _FILES = ("service template", "service rule", "boot service")
+# What launchd calls each Tea Kettle on the Mac.
+_GUEST_BOOK_LAUNCH_AGENT = "tea-kettle@Groves-Guest\\x20Book"
+_SANDBOX_LAUNCH_AGENT = "tea-kettle@Groves-Sandbox"
+# What runs the teapot, where its package starts no service for it.
+_TEAPOT = ("teapot", "steep", "--pot", "blue")
 
 
 def _kind(orchard: Path) -> operating_system_service_py_module.ServiceKind:
@@ -373,6 +648,93 @@ class _Machine:
 @pytest.fixture(autouse=True)
 def on_ubuntu(monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
+
+
+# The Mac Robin opens the `@Orchard` on: the home folder, the folder Homebrew
+# installs under, and what launchd holds.
+@dataclass
+class _Mac:
+	orchard: Path
+	home: Path
+	homebrew: Path
+	# The label of each LaunchAgent launchd holds.
+	loaded: set[str] = field(default_factory=set)
+	# What launchd says of each LaunchAgent it will not load, by its label.
+	refused: dict[str, str] = field(default_factory=dict)
+	# Whether Robin is logged in at the screen of the Mac.
+	logged_in: bool = True
+	# Each `@Command - Line` run, in order.
+	ran: list[list[str]] = field(default_factory=list)
+
+	@property
+	def kind(self) -> operating_system_service_py_module.ServiceKind:
+		return _kind(self.orchard)
+
+	def grove(self, name: str) -> Path:
+		return self.orchard / "Groves" / name
+
+	def launch_agent(self, label: str) -> Path:
+		return self.home / "Library/LaunchAgents" / f"{label}.plist"
+
+	def run(self, argv: Sequence[str], *, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
+		self.ran.append(list(argv))
+		verb, last = argv[1], argv[-1]
+		label = Path(last).stem if verb == "bootstrap" else last.removeprefix("gui/501/")
+		code, printed, said = 0, "", ""
+		if verb == "print" and last == "gui/501":
+			code = 0 if self.logged_in else 113
+		elif verb == "print" and label in self.loaded:
+			printed = f"gui/501/{label} = {{\n\tstate = running\n\tendpoints = {{\n\t\tstate = active\n\t}}\n}}\n"
+		elif verb == "print":
+			code, said = 113, f'Bad request.\nCould not find service "{label}" in domain for user gui: 501\n'
+		elif verb == "bootstrap" and label in self.refused:
+			code, said = 5, self.refused[label]
+		elif verb == "bootstrap":
+			self.loaded.add(label)
+		elif verb == "bootout":
+			self.loaded.discard(label)
+		return subprocess.CompletedProcess(list(argv), returncode=code, stdout=printed, stderr=said)
+
+	def sync(self, words: dict[str, Sequence[str]]) -> dict:
+		return operating_system_service_py_module.sync_services(
+			self.kind, words={self.grove(name): given for name, given in words.items()}, run=self.run
+		)
+
+	# The LaunchAgent of the teapot, written where the install puts it.
+	def teapot_view(self) -> dict:
+		view = operating_system_service_py_module.view_file(
+			"teapot", title="The teapot", orchard=self.orchard, owner="kitchen", command=_TEAPOT
+		)
+		Path(view["path"]).parent.mkdir(parents=True, exist_ok=True)
+		Path(view["path"]).write_text(view["text"], encoding="utf-8")
+		return view
+
+
+# The process runs on a Mac as Robin, whose home folder and Homebrew sit where given.
+def _on_a_mac(monkeypatch: pytest.MonkeyPatch, *, home: Path, homebrew: Path) -> None:
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
+	monkeypatch.setenv("HOME", str(home))
+	monkeypatch.setattr(os, "getuid", lambda: 501)
+	monkeypatch.setattr(shutil, "which", lambda command: str(homebrew / "bin" / command))
+
+
+# How the teapot stands on the Mac: installed, running, and started with the `@Machine`.
+def _state(mac: _Mac) -> tuple[bool, bool, bool]:
+	found = operating_system_service_py_module.service_state("teapot", run=mac.run)
+	return (found["installed"], found["running"], found["starts_with_machine"])
+
+
+# The Mac as the Scenario tells it: the same `@Orchard`, with no Tea Kettle yet.
+@pytest.fixture
+def mac(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Mac:
+	staged = _Mac(orchard=tmp_path / "Users/robin/Orchard", home=tmp_path / "Users/robin", homebrew=tmp_path / "opt/homebrew")
+	for grove in (staged.orchard / "Heirloom", staged.grove("Guest Book"), staged.grove("Sandbox")):
+		grove.mkdir(parents=True)
+		for marker in orchard_py_module.GROVE_MARKERS:
+			(grove / marker).write_text("", encoding="utf-8")
+	(staged.homebrew / "bin").mkdir(parents=True)
+	_on_a_mac(monkeypatch, home=staged.home, homebrew=staged.homebrew)
+	return staged
 
 
 # The `@Machine` as the Scenario tells it.

@@ -8,10 +8,8 @@ import localdb_get_list_py_module
 
 DATABASE_TABLE = "daysteward_reminder"
 
-# The parts of an alert a reminder holds as JSON text.
-_LINK_COLUMNS = ("opens", "buttons")
 _TIME_KEYS = ("minutes_before", "fires_at")
-_ALERT_KEYS = ("title", "body", "opens", "buttons")
+_ALERT_KEYS = ("title", "body", "opens")
 # The parts of an alert a reminder of an event takes from the event where it holds none.
 _EVENT_WORDS = ("title", "body")
 _KEYS = ("event_key", *_TIME_KEYS, *_ALERT_KEYS)
@@ -133,19 +131,16 @@ def alert_columns(alert: dict) -> dict:
 		"title": alert["title"],
 		"body": alert["body"],
 		"opens": json.dumps(alert["opens"]) if alert["opens"] else None,
-		"buttons": json.dumps(alert["buttons"]) if alert["buttons"] else None,
 	}
 
 
 def stored_alert(reminder: dict) -> dict:
-	alert = {"title": reminder["title"], "body": reminder["body"]}
-	for column in _LINK_COLUMNS:
-		held = reminder[column]
-		try:
-			alert[column] = json.loads(held) if held else None
-		except ValueError:
-			raise ValueError(f"`{column}` holds text that is not JSON: {held!r}.") from None
-	return alert
+	held = reminder["opens"]
+	try:
+		opens = json.loads(held) if held else None
+	except ValueError:
+		raise ValueError(f"`opens` holds text that is not JSON: {held!r}.") from None
+	return {"title": reminder["title"], "body": reminder["body"], "opens": opens}
 
 
 def remove_unfired(event_key: str) -> int:

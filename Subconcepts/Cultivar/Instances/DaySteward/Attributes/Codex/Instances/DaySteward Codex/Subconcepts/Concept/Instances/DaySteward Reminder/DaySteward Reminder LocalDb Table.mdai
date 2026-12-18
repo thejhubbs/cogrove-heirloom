@@ -50,16 +50,6 @@ string
 
 The link opened by the alert body, stored as JSON.
 
-### buttons
-
-#### type
-
-string
-
-#### description
-
-The alert buttons, stored as JSON.
-
 ### event_key
 
 #### type

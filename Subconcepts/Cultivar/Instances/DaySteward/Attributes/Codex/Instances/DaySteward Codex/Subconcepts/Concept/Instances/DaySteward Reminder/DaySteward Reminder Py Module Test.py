@@ -15,7 +15,6 @@ _ALERT = {
 	"title": "Standup",
 	"body": "Starts at 15:00.",
 	"opens": {"chat": "`@Walk a DaySteward Brief Skill`"},
-	"buttons": [{"label": "Review", "opens": {"chat": "`@Walk a DaySteward Brief Skill`"}}],
 }
 
 
@@ -54,21 +53,20 @@ def _titles() -> list[str]:
 def test_an_alert_is_stored_and_read_back_whole() -> None:
 	columns = daysteward_reminder_py_module.alert_columns(_ALERT)
 	assert columns["title"] == "Standup" and columns["body"] == "Starts at 15:00."
-	assert isinstance(columns["opens"], str) and isinstance(columns["buttons"], str)
+	assert isinstance(columns["opens"], str)
 	assert daysteward_reminder_py_module.stored_alert(columns) == _ALERT
 
 
 def test_an_alert_with_no_link_holds_none() -> None:
-	bare = {"title": "Standup", "body": None, "opens": None, "buttons": []}
+	bare = {"title": "Standup", "body": None, "opens": None}
 	columns = daysteward_reminder_py_module.alert_columns(bare)
-	assert columns == {"title": "Standup", "body": None, "opens": None, "buttons": None}
-	assert daysteward_reminder_py_module.stored_alert(columns) == {**bare, "buttons": None}
+	assert columns == bare
+	assert daysteward_reminder_py_module.stored_alert(columns) == bare
 
 
-@pytest.mark.parametrize("column", ["opens", "buttons"])
-def test_a_link_that_is_not_json_is_refused_by_its_column(column) -> None:
-	held = {**daysteward_reminder_py_module.alert_columns(_ALERT), column: "{not json"}
-	with pytest.raises(ValueError, match=f"`{column}` holds text that is not JSON"):
+def test_a_link_that_is_not_json_is_refused() -> None:
+	held = {**daysteward_reminder_py_module.alert_columns(_ALERT), "opens": "{not json"}
+	with pytest.raises(ValueError, match="`opens` holds text that is not JSON"):
 		daysteward_reminder_py_module.stored_alert(held)
 
 

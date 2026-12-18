@@ -105,7 +105,7 @@ If the `@GroveHost Machine Entry Point Artifact` is missing, is a stub or has no
 
 ## main_config
 
-Return the full text of Caddy's `@GroveHost Machine Entry Point Standard - Main Config` for the `@Orchard` at `address`, using the local configuration for `localhost` and the domain configuration for every other `address`.
+Return the full text of Caddy's `@GroveHost Machine Entry Point Standard - Main Config` for the `@Orchard` at `address`, using the local configuration for `localhost` and the domain configuration for every other `address`. The local configuration names the port Caddy answers on where that is not port 80.
 
 ### Use
 
@@ -139,6 +139,59 @@ str
 
 ---
 
+## site_address
+
+Where `hostname` opens for an `@Orchard` served at `address`: over HTTPS under a domain, and over HTTP at `localhost`, with the port `@GroveHost Machine Entry Point Standard` has Caddy answer on there, where that is not port 80.
+
+### Use
+
+```
+site_address(
+	<hostname>,
+	address=<address>
+)
+```
+
+### Arguments Table
+
+#### hostname
+
+##### Description
+
+The name asked for, such as the `@GroveHost Site - Hostname` of a `@Grove`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### address
+
+##### Description
+
+As `main_config` takes it.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`@Operating System Py Module Wrapper - OperatingSystemError` at `localhost`, on an `@Operating System` with no way to keep a service within its bounds.
+
+---
+
 ## main_config_path
 
 The path of the `@GroveHost Machine Entry Point - Main Config`: `Caddyfile` in `config_folder`.
@@ -157,7 +210,7 @@ main_config_path(
 
 ##### Description
 
-`config_folder` holds Caddy's configuration and defaults to `/etc/caddy`.
+`config_folder` holds Caddy's configuration and defaults to what `@Operating System Service Py Module Wrapper - service_config_folder` gives for Caddy.
 
 ##### Type
 
@@ -193,7 +246,7 @@ site_config_folder(
 
 ##### Description
 
-`config_folder` holds Caddy's configuration and defaults to `/etc/caddy`.
+`config_folder` holds Caddy's configuration and defaults to what `@Operating System Service Py Module Wrapper - service_config_folder` gives for Caddy.
 
 ##### Type
 

@@ -10,16 +10,6 @@ import operating_system_notification_py_module
 
 ---
 
-## BUTTON_LIMIT
-
-The most buttons a notification holds, on every `@Operating System`.
-
-### Type
-
-int
-
----
-
 ## show_notification
 
 Shows one notification, and returns `{shown, why}`. `shown` says whether the `@Operating System` took it. `why` says why it did not, and is `None` otherwise.
@@ -39,7 +29,7 @@ show_notification(
 
 ##### Description
 
-The whole of `{title, body, opens, buttons}`, per `show_notification - Notification`.
+The whole of `{title, body, opens}`, per `show_notification - Notification`.
 
 ##### Positional
 
@@ -80,7 +70,3 @@ Text under the title, or `None`.
 #### opens
 
 The URL a click on the body opens, or `None`.
-
-#### buttons
-
-A list of at most `BUTTON_LIMIT`, each `{label, opens}`: the button's text, and the URL it opens.

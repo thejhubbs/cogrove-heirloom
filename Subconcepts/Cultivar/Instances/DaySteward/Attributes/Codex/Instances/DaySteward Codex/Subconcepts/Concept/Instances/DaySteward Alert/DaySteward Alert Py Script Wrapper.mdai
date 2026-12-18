@@ -1,6 +1,6 @@
 # DaySteward Alert Py Script Wrapper
 
-Show one desktop alert: a title, a body, and the links it opens.
+Show one desktop alert: a title, a body, and the link it opens.
 
 ---
 
@@ -11,7 +11,6 @@ pycli daysteward_alert_py_script
 	--title <What happened>
 	[--body <What waits for the person>]
 	[--opens <JSON link the body opens>]
-	[--buttons <JSON list of buttons>]
 ```
 
 ---
@@ -50,16 +49,6 @@ The one link a click on the body opens, as a JSON object: `{"chat": "<prompt>"}`
 
 json.loads
 
-### buttons
-
-#### Description
-
-A JSON list of at most 5 buttons, each `{"label": "<text>", "opens": <link>}`, with the link as `opens` takes it.
-
-#### Type
-
-json.loads
-
 ---
 
 ## Returns
@@ -74,8 +63,8 @@ json.loads
 
 ## Invocation
 
-An alert whose button opens `@AI Chat` to run a `@Skill`.
+An alert whose body opens `@AI Chat` to run a `@Skill`.
 
 ```
-pycli daysteward_alert_py_script --title "<title>" --body "<body>" --buttons "[{\"label\": \"Review\", \"opens\": {\"chat\": \"<prompt>\"}}]"
+pycli daysteward_alert_py_script --title "<title>" --body "<body>" --opens "{\"chat\": \"<prompt>\"}"
 ```

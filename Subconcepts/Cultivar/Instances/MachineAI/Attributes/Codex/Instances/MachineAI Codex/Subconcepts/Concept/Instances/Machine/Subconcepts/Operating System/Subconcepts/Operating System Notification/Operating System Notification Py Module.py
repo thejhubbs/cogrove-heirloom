@@ -7,13 +7,12 @@ from pathlib import Path
 
 import operating_system_py_module
 
-# The most buttons a Windows toast shows, and so the most every notification holds.
-BUTTON_LIMIT = 5
 # What XML 1.0 holds no character for.
 _UNWRITABLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 # A job cron starts has no Windows folder on its `PATH`, so the full path.
 _POWERSHELL = Path("/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe")
 _TIMEOUT_SECONDS = 30
+_TERMINAL_NOTIFIER = "terminal-notifier"
 _ENABLED = "Enabled"
 # Reads the toast from its input as base64, so no character of it meets a
 # `@Command - Line` or the console's code page. The key it writes is what gives a
@@ -47,7 +46,7 @@ def _xml(text: str) -> str:
 
 
 def _toast_xml(notification: dict) -> str:
-	# Each link is opened by Windows itself, so a click still opens it once the
+	# The link is opened by Windows itself, so a click still opens it once the
 	# process that showed the toast has exited.
 	opening = '<toast duration="long">'
 	if notification["opens"] is not None:
@@ -55,15 +54,7 @@ def _toast_xml(notification: dict) -> str:
 	texts = "".join(
 		f"<text>{_xml(text)}</text>" for text in (notification["title"], notification["body"]) if text is not None
 	)
-	actions = "".join(
-		f'<action content="{_xml(button["label"])}" activationType="protocol" arguments="{_xml(button["opens"])}" />'
-		for button in notification["buttons"]
-	)
-	return (
-		f'{opening}<visual><binding template="ToastGeneric">{texts}</binding></visual>'
-		+ (f"<actions>{actions}</actions>" if actions else "")
-		+ "</toast>"
-	)
+	return f'{opening}<visual><binding template="ToastGeneric">{texts}</binding></visual></toast>'
 
 
 def _app_id(app_name: str) -> str:
@@ -97,11 +88,46 @@ def _windows_toast(notification: dict, *, app_name: str) -> None:
 		raise operating_system_py_module.OperatingSystemError(f"Windows holds notifications from {app_name} off: {said or 'unknown'}")
 
 
+def _typed(text: str) -> str:
+	# terminal-notifier takes one backslash off the front of each value, and
+	# misreads a value that begins with a bracket, a quote or a dash without one.
+	return "\\" + text
+
+
+def _run_terminal_notifier(arguments: list[str]) -> subprocess.CompletedProcess:
+	return subprocess.run(
+		[_TERMINAL_NOTIFIER, *arguments], capture_output=True, text=True, timeout=_TIMEOUT_SECONDS, check=False
+	)
+
+
+def _mac_banner(notification: dict, *, app_name: str) -> None:
+	# macOS names terminal-notifier as the sender of each banner, so the app name
+	# is a line of the banner itself: under the title, or as the body where
+	# there is none. macOS opens the link, since terminal-notifier exits at once.
+	arguments = ["-title", _typed(notification["title"])]
+	if notification["body"] is None:
+		arguments += ["-message", _typed(app_name)]
+	else:
+		arguments += ["-subtitle", _typed(app_name), "-message", _typed(notification["body"])]
+	if notification["opens"] is not None:
+		arguments += ["-open", notification["opens"]]
+	try:
+		done = _run_terminal_notifier(arguments)
+	except (OSError, subprocess.SubprocessError) as exc:
+		raise operating_system_py_module.OperatingSystemError(f"`{_TERMINAL_NOTIFIER}` does not run here: {exc}") from exc
+	if done.returncode != 0:
+		# Where macOS holds its notifications off, terminal-notifier says so, and how to turn them on.
+		said = " ".join((done.stderr or done.stdout).split())
+		raise operating_system_py_module.OperatingSystemError(
+			f"`{_TERMINAL_NOTIFIER}` did not show the notification: {said or 'it gave no reason'}"
+		)
+
+
 _WAYS = {
 	"Unix OS": None,
 	"Ubuntu OS": None,
 	"WSL OS": _windows_toast,
-	"Mac OS": None,
+	"Mac OS": _mac_banner,
 	"Windows OS": None,
 }
 
