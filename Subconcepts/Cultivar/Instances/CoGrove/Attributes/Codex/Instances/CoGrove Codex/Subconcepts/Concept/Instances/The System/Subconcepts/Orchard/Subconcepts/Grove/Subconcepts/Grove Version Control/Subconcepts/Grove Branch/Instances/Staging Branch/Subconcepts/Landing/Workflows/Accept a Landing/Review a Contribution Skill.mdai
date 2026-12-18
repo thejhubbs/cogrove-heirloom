@@ -1,11 +1,11 @@
-# Accept a Landing Skill
+# Review a Contribution Skill
 
 ---
 
 ## Use
 
 ```
-`@Accept a Landing Skill`
+`@Review a Contribution Skill`
 Pull Request: <Number>
 ```
 
