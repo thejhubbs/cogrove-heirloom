@@ -12,7 +12,7 @@ import make_a_landing_py_module
 
 ## make_a_landing
 
-`make_a_landing` creates a `@Landing` from `HEAD` in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails or leaves any file `@Version Control - Uncommitted`. After the install succeeds, `make_a_landing` runs the `@Quality Gate` and checks again that nothing changed during the run.
+`make_a_landing` creates a `@Landing` from `HEAD` in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails or leaves any file `@Version Control - Uncommitted`. After the install succeeds, `make_a_landing` calls `@Readme Py Module Wrapper - write` and stops if writing fails or changes `README.md`. With the README up to date, `make_a_landing` runs the `@Quality Gate` and checks again that nothing changed during the run.
 
 When `@Version Control Py Module Wrapper - has_remote` returns false, `make_a_landing` creates the `@Landing` with `git commit-tree`. The `@Landing` commit uses the tree of `HEAD` and has the `@Staging Branch` and `HEAD` as parents. The call to `git push . <commit>:refs/heads/staging` advances the `@Staging Branch` to the `@Landing` commit. Git refuses the push if the `@Staging Branch` has moved or is checked out in the `@Grove - Primary` or any `@Work Grove`.
 

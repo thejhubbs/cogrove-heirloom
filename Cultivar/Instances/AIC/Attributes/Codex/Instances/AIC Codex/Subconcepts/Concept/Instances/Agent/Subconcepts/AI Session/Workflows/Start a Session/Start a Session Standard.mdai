@@ -18,4 +18,4 @@ An absent or blank file is left out quietly. Where a file cannot be read or its 
 
 ## What the `@Grove` Is For
 
-The `README.md` of the `@Grove`, and its `@Grove Charter` where it has one, are in every bundle, since all the work of a `@Grove` is held to them (`@Grove Standard - Hierarchy`). `@Start a Session Py Script Wrapper - Autoload` names neither, because it names only a file that every `@Grove` holds under the same `@Concept - Name`.
+The `@Spec` and optional `@Grove Charter` under `@Grove Standard - Named Files` are in every bundle, since all the work of a `@Grove` is held to them (`@Grove Standard - Hierarchy`). The bundle gives the name under `application` and each file under its stem. `@Start a Session Py Script Wrapper - Autoload` names neither, because it names only a file that every `@Grove` holds under the same `@Concept - Name`.

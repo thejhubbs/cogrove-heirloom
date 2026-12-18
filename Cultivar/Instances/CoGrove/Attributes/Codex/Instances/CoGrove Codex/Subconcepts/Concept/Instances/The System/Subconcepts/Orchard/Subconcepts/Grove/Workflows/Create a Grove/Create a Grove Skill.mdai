@@ -28,7 +28,7 @@ A `@Grove - Name` available in the destination folder.
 
 #### Description
 
-What `@The User` wants the `@Grove` for. It is where the talk starts, and the `README.md` holds what they settle on.
+What `@The User` wants the `@Grove` for. It is where the talk starts, and the `@Spec` holds what they settle on.
 
 #### Values
 
@@ -60,7 +60,7 @@ In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_f
 
 Where they give a link, ask whether they want a new `@Grove` of their own, or that same `@Grove` on this `@Machine`, where what they land goes back to it. For the same one, plant nothing: `git clone <link> "<Groves>/<Name>"`, under the name it has, and tell them what comes next there, as `## Completeness Condition` says.
 
-For a new `@Grove`, start with what `@The User` has told you the application is for. Draft the `README.md` with them from `@Readme File Template`. While the purpose is fresh, offer to capture where they want to take the application in a `@Grove Charter`. If they want one, draft it together before planting.
+For a new `@Grove`, start with what `@The User` has told you the application is for. Draft the `@Spec` with them through Promises in `@Readme File Template`. While the purpose is fresh, offer to capture where they want to take the application in a `@Grove Charter`. If they want one, draft it together before planting.
 
 Settle the new `@Grove - Name` with them. Check the folder and hostname under `@Create a Grove - Destination`. The serving `@Heirloom` leaves its name available under `Subconcepts/Grove/Instances/`.
 
@@ -68,7 +68,9 @@ Settle the new `@Grove - Name` with them. Check the folder and hostname under `@
 
 `pycli create_a_grove_py_script "<Groves>/<Name>" --source "<Source>"`, where `<Source>` is the folder or the link they chose. It refuses while a folder it plants from has uncommitted work (`@Create a Grove - Steps - Clean Source`).
 
-Once it is planted, replace its `README.md` with the draft. Write the `@Grove Charter` you settled on, or remove any `@Grove Charter` inherited from the source when the new `@Grove` has none. `@Commit a Writeset` all of it in the new `@Grove`, through `pycli -C <new grove>`.
+Once planted, replace the source's `@Spec` with the draft under the new name. Write the `@Grove Charter` you settled on or remove the inherited one. Give each file its own title and path in `@Grove - Assets Table` as `@Grove Standard - Named Files` says. Remove the Application Charter row where there is no `@Charter`.
+
+Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit a Writeset` all of it in the new `@Grove`, through `pycli -C <new grove>`.
 
 Where `cultivars` in the report is not `ok`, its `reason` says what is left to do for the new `@Grove`, and how.
 

@@ -22,7 +22,7 @@ Read the bundle that contains this `@Skill`. Under `files`, an entry whose name 
 
 When `orchard.name` is present, use it as `<Name>`. Read `<Name>` and `<Name> Charter` in `files` first where present. The `@Spec` says what the applications share here. Let the purpose of this `@Machine` guide what you suggest installing, starting or running here.
 
-Read `README.md` and any `@Grove Charter`. Use what the application is for and where `@The User` wants to take it to guide the work of this `@AI Session`.
+Use `application` as `<Name>`. Read the `@Spec` under `<Name>` and any `@Grove Charter` under `<Name> Charter` in `files`. Use what the application is for and where `@The User` wants to take it to guide the work of this `@AI Session`.
 
 `orchard` gives the `@Orchard - Place` of this `@Grove`. When present, `folder` tells you whether you are working in the `@Grove - Primary` or in a `@Work Grove`.
 

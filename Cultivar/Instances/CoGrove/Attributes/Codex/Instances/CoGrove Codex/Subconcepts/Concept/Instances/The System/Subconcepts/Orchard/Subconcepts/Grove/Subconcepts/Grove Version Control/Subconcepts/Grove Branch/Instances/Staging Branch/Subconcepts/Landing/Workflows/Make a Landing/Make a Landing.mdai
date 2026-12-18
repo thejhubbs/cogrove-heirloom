@@ -10,7 +10,7 @@ The `@Staging Branch` advances only after `@Install Dependencies` succeeds and t
 
 The `@Quality Gate` checks the files on disk, so the work that lands must match the work the `@Quality Gate` checked. Before and during the `@Quality Gate`, `@Make a Landing` refuses to proceed if the `@Grove` lacks anything on the `@Staging Branch` or contains anything `@Version Control - Uncommitted`, including files written during installation.
 
-Files written during installation stay in the `@Grove`, ready to commit.
+After installation, `@Make a Landing` writes `@Readme - Grove`. When installation or writing the README changes a file, the file stays in the `@Grove`, ready to commit. The `@Quality Gate` waits for the next run.
 
 ---
 

@@ -1,12 +1,12 @@
 # Create a Grove
 
-Make a new `@Grove` with `@The User`: settle which `@Grove` to plant it from and what it is for, plant it, and write its `README.md`.
+Make a new `@Grove` with `@The User`: settle which `@Grove` to plant it from and what it is for, plant it, and write its `@Spec`.
 
 ---
 
 ## The `@Py Script` Plants, the `@Skill` Writes
 
-The plant is the same for every `@Grove`, so it is code: it starts a new folder from the commit its source holds and runs the install of the new `@Grove`. What a `@Grove` is for differs for every `@Grove` and is prose, so the `@Skill` talks it through and writes it into the `README.md` of the new `@Grove` (`@Readme - Grove`).
+The plant is the same for every `@Grove`, so it is code: it starts a new folder from the commit its source holds and runs the install of the new `@Grove`. What a `@Grove` is for differs for every `@Grove` and is prose, so the `@Skill` talks it through and writes the `@Spec` of the new `@Grove` (`@Grove Standard - Named Files`).
 
 ---
 

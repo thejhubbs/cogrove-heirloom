@@ -127,6 +127,18 @@ The `reason` field identifies a missing `name`, `title` or `summary` required by
 
 `@Install Dependencies` wrote files missing from the `@Staging Changeset`, as can happen when a declaration changes without a subsequent install. The `uncommitted` field lists the files the install wrote, which remain in the `@Grove`. The `@Quality Gate` did not run and nothing was pushed.
 
+### readme_failed
+
+#### Means
+
+Writing `README.md` failed before the `@Quality Gate` ran. The `reason` field says why.
+
+### readme_changed
+
+#### Means
+
+`@Readme Py Module Wrapper - write` wrote `README.md` and `uncommitted` lists it. The `@Quality Gate` did not run and nothing was pushed.
+
 ### red
 
 #### Means

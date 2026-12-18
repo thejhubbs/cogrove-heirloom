@@ -324,6 +324,10 @@ Path: `Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Con
 
 Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/Quality Gate/Quality Gate Py Module.py`. `@Quality Gate Py Module Wrapper`
 
+### readme_py_module
+
+Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Readme/Readme Py Module.py`. `@Readme Py Module Wrapper`
+
 ### remote_repository_py_module
 
 Path: `Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Remote Repository/Remote Repository Py Module.py`. `@Remote Repository Py Module Wrapper`

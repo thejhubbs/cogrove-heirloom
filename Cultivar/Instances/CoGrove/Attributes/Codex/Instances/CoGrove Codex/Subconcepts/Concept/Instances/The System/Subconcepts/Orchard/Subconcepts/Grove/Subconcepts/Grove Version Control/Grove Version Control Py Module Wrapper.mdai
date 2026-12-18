@@ -431,7 +431,7 @@ tuple[int, int] | None
 
 ## full_version
 
-Write out a version under `@Release - Versions`, such as `v0.2.3-alpha`. The `@Grove Maturity` comes from the `README.md` in `commit`.
+Write out a version under `@Release - Versions`, such as `v0.2.3-alpha`. Read the `@Grove Maturity` that `@Make a Landing` copied from the `@Spec` to `README.md` at `commit`.
 
 ### Use
 

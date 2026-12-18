@@ -74,6 +74,26 @@ The owner brings a license of their own, such as Apache-2.0, which adds a patent
 
 ## Assets Table
 
+### Application
+
+#### Path
+
+`/Heirloom Grove.mdai`
+
+#### Description
+
+The `@Spec` of this `@Grove`.
+
+### Application Charter
+
+#### Path
+
+`/Heirloom Grove Charter.mdai`
+
+#### Description
+
+Where `@The User` wants to take this `@Grove`.
+
 ### License
 
 #### Path

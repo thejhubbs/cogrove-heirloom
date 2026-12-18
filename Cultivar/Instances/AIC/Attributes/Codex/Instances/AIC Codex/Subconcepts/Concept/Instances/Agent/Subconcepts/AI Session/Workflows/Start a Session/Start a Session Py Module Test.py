@@ -1,5 +1,4 @@
 import json
-import shutil
 import subprocess
 import sys
 import threading
@@ -224,34 +223,24 @@ def test_no_tended_codebases(monkeypatch, tmp_path) -> None:
 	assert "warnings" not in payload
 
 
-# The Corner Bakery says what it is for on its front page. Once it knows where it is headed, it has a charter too.
-_GROVE_CHARTERS = (
-	"Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System"
-	"/Subconcepts/Orchard/Subconcepts/Grove/Attributes/Grove Charter/Instances"
-)
-
-
-def test_an_ai_session_is_told_what_its_grove_is_for(test_grove: Path) -> None:
-	shutil.rmtree(test_grove / _GROVE_CHARTERS, ignore_errors=True)
-	front_page = _write(test_grove, rel="README.md", text="# Corner Bakery\n\nBread for the whole street.\n")
-	assert start_a_session_py_module._purpose_files() == {"README.md": front_page.read_text(encoding="utf-8")}
-
-	charter = _write(
-		test_grove,
-		rel=f"{_GROVE_CHARTERS}/Bakery Charter/Bakery Charter.mdai",
-		text="# Bakery Charter\n\n---\n\n## Dream\n\nNobody on the street buys bread anywhere else.\n",
-	)
-	version_control_py_module.run_git("add", "-A", root=test_grove)
-	assert start_a_session_py_module._purpose_files() == {
-		"README.md": front_page.read_text(encoding="utf-8"),
-		"Bakery Charter": charter.read_text(encoding="utf-8"),
-	}
-
-
-def test_what_the_grove_is_for_reaches_the_bundle(monkeypatch, tmp_path) -> None:
-	monkeypatch.setattr(start_a_session_py_module, "_purpose_files", lambda: {"README.md": "# Corner Bakery\n"})
+def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path, monkeypatch, tmp_path) -> None:
+	name = "Corner Bakery"
+	declaration = next(test_grove.rglob("Grove.mdai"))
+	before = declaration.read_text(encoding="utf-8")
+	old = start_a_session_py_module.readme_py_module.application_path().stem
+	declaration.write_text(before.replace(f"/{old}.mdai", f"/{name}.mdai"), encoding="utf-8")
+	spec = _write(test_grove, rel=f"{name}.mdai", text=f"# {name}\n\nBread for the whole street.\n")
+	_write(test_grove, rel="README.md", text="Old promises.\n")
 	payload = _start_a_session(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
-	assert payload["files"]["README.md"] == "# Corner Bakery\n"
+	assert payload["application"] == name
+	assert payload["files"][name] == spec.read_text(encoding="utf-8")
+	assert "README.md" not in payload["files"]
+	assert f"{old} Charter" not in payload["files"]
+	assert f"{name} Charter" not in payload["files"]
+
+	charter = _write(test_grove, rel=f"{name} Charter.mdai", text=f"# {name} Charter\n\n---\n\n## Dream\n\nBread.\n")
+	payload = _start_a_session(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
+	assert payload["files"][charter.stem] == charter.read_text(encoding="utf-8")
 
 
 def test_raised_problems_become_warnings(monkeypatch, tmp_path) -> None:
@@ -516,7 +505,7 @@ def test_the_orchard_spec_cannot_replace_another_bundled_file(tmp_path: Path) ->
 	spec = _write(tmp_path, rel="Workshop.mdai", text="Machine")
 	files = {"Workshop": "Application"}
 	warnings = []
-	start_a_session_py_module._bundle_orchard_file(spec, files=files, warnings=warnings)
+	start_a_session_py_module._bundle_named_file(spec, files=files, warnings=warnings)
 	assert files == {"Workshop": "Application"}
 	assert len(warnings) == 1
 	assert str(spec) in warnings[0]
@@ -584,6 +573,7 @@ def test_on_the_dev_branch_bring_staging_in_is_run(grove: Path) -> None:
 
 
 def test_a_landing_from_the_dev_branch_is_brought_in_by_the_next_start(grove: Path, monkeypatch) -> None:
+	monkeypatch.setattr(make_a_landing_py_module.readme_py_module, "write", lambda: False)
 	# The edges of an `@AI Session` on the `@Dev Branch`: the start runs `@Bring Staging In`,
 	# the end makes a `@Landing`, and the next start takes it in. The verdict of the
 	# `@Quality Gate` is stood in for; it takes minutes.

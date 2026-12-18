@@ -4,6 +4,8 @@ import github_forge_py_module
 import remote_repository_py_module
 import py_lib_py_module
 import quality_gate_py_module
+import readme_py_module
+from mdai_file_py_module import MdaiError
 import grove_version_control_py_module
 import version_control_py_module
 import work_grove_py_module
@@ -71,6 +73,18 @@ def make_a_landing(
 	not_installed = _install(base)
 	if not_installed is not None:
 		return not_installed
+
+	try:
+		changed = readme_py_module.write()
+	except (MdaiError, ValueError, OSError, RuntimeError) as exc:
+		return _refused(base, status="readme_failed", reason=f"Writing README.md failed before the `@Quality Gate`: {exc}")
+	if changed:
+		return _refused(
+			base,
+			status="readme_changed",
+			reason="The application changed README.md. `@Commit a Writeset` it and run `@Make a Landing` again.",
+			uncommitted=["README.md"],
+		)
 
 	# The gate reads the files on disk, and a `@Landing` moves commits. With
 	# nothing uncommitted, the two agree, so the gate speaks for `head`.

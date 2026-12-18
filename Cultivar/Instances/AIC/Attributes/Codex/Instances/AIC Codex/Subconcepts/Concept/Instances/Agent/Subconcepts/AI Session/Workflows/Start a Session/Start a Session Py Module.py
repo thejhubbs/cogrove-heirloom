@@ -10,7 +10,7 @@ import py_bootstrap
 
 import artifact_history_py_module
 from concept_py_module import Concept
-from mdai_file_py_module import MdaiFile
+from mdai_file_py_module import MdaiError, MdaiFile
 import assemble_files_py_module
 import bring_staging_in_py_module
 import coding_agent_harness_py_module
@@ -19,7 +19,7 @@ import heading_hook_py_module
 import operating_system_py_module
 import orchard_py_module
 import py_lib_py_module
-import system_probe_py_module
+import readme_py_module
 import user_profile_py_module
 import grove_version_control_py_module
 import version_control_py_module
@@ -28,8 +28,6 @@ import work_grove_py_module
 
 _BUNDLE_RELATIVE = ".cache/start-a-session.json"
 _TENDED_CODEBASES_RELATIVE = "Tended Codebases"
-_README = "README.md"
-_GROVE_CHARTER = "Grove Charter"
 _WORK_GROVE = "work_grove"
 _TRIAL_WORK_GROVE = "trial_work_grove"
 # Each `@Concept` that raises problems uses this `@Heading Hook`.
@@ -98,8 +96,7 @@ def _raised_problems() -> list[str]:
 	return [problem for concept in concepts for problem in _problems_of(concept)]
 
 
-def _bundle_orchard_file(path: Path, *, files: dict[str, str], warnings: list[str]) -> None:
-	# The `@Orchard - Repository` holds these files outside the reach of the `@System Probe` of any `@Grove`.
+def _bundle_named_file(path: Path, *, files: dict[str, str], warnings: list[str]) -> None:
 	try:
 		text = path.read_text(encoding="utf-8")
 	except FileNotFoundError:
@@ -130,7 +127,7 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 		spec = orchard_py_module.spec_path(orchard)
 		payload["orchard"]["name"] = spec.stem
 		for path in (spec, orchard_py_module.charter_path(orchard)):
-			_bundle_orchard_file(path, files=payload[_FILES], warnings=warnings)
+			_bundle_named_file(path, files=payload[_FILES], warnings=warnings)
 	if in_work_grove:
 		payload["folder"] = {
 			"kind": _kind_of(version_control_branch),
@@ -278,17 +275,17 @@ def _bundled_files() -> dict[str, str]:
 	return files
 
 
-def _purpose_files() -> dict[str, str]:
-	# Autoload names only a file that every `@Grove` holds, and a `@Grove` may have no `@Grove Charter`.
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	charters = system_probe_py_module.probe_system(
-		facet=["spec"],
-		concept_kind=["instance"],
-		parent_concept=_GROVE_CHARTER,
-	)["system_probe_records"]
-	paths = {_README: root / _README}
-	paths.update({Path(charter["path"]).stem: root / charter["path"] for charter in charters})
-	return {name: path.read_text(encoding="utf-8") for name, path in paths.items() if path.is_file()}
+def _bundle_application(payload: dict, *, warnings: list[str]) -> None:
+	try:
+		spec = readme_py_module.application_path()
+	except (MdaiError, ValueError, OSError, RuntimeError) as exc:
+		warnings.append(f"Finding the application `@Spec` failed: {_said(exc)}")
+		return
+	payload["application"] = spec.stem
+	if not spec.is_file():
+		warnings.append(f"Missing application `@Spec` at {spec}.")
+	for path in (spec, spec.with_name(f"{spec.stem} Charter.mdai")):
+		_bundle_named_file(path, files=payload[_FILES], warnings=warnings)
 
 
 def _bundle_profile(
@@ -345,12 +342,13 @@ def start_a_session(
 	kernel: str | None = None,
 ) -> dict:
 	env: Mapping[str, str] = os.environ if environ is None else environ
-	bundle: dict = {_FILES: {**_bundled_files(), **_purpose_files()}}
+	bundle: dict = {_FILES: _bundled_files()}
 	_bundle_profile(
 		bundle,
 		environ=env,
 	)
 	warnings: list[str] = bundle.get(_WARNINGS, [])
+	_bundle_application(bundle, warnings=warnings)
 	_name_systems(
 		bundle,
 		environ=env,

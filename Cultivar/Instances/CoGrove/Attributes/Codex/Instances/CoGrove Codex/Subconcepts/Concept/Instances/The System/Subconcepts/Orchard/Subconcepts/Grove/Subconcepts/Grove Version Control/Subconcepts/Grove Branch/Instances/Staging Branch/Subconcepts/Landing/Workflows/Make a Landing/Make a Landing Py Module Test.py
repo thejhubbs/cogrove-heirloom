@@ -103,6 +103,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	for role in ("AUTHOR", "COMMITTER"):
 		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
 		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
+	monkeypatch.setattr(make_a_landing_py_module.readme_py_module, "render", lambda: "root\n")
 	root = tmp_path / "grove"
 	root.mkdir()
 	_git("init", "-q", "-b", "main", root=root)
@@ -207,6 +208,34 @@ def test_a_new_file_withholds_the_landing(grove: Path, gate: _Gate) -> None:
 	assert "1 commit to land" in result["reason"]
 	assert _head(grove, ref="staging") == staging_branch
 	assert gate.runs == 0
+
+
+def test_the_readme_has_to_be_in_the_commit_that_lands(grove: Path, gate: _Gate, monkeypatch) -> None:
+	_commit(grove, rel="a", text="a")
+	before = _git("rev-parse", "staging", root=grove)
+	monkeypatch.setattr(make_a_landing_py_module.readme_py_module, "render", lambda: "# Bakery\n")
+	result = _land()
+	assert result["status"] == "readme_changed"
+	assert result["uncommitted"] == ["README.md"]
+	assert gate.runs == 0
+	assert _git("rev-parse", "staging", root=grove) == before
+	assert (grove / "README.md").read_text(encoding="utf-8") == "# Bakery\n"
+	_commit(grove, rel="README.md", text="# Bakery\n")
+	assert _land()["status"] == "landed"
+	assert _git("show", "staging:README.md", root=grove).strip() == "# Bakery"
+
+
+def test_invalid_spec_stops_before_the_gate(grove: Path, gate: _Gate, monkeypatch) -> None:
+	def invalid() -> str:
+		raise ValueError("Missing Promises")
+
+	_commit(grove, rel="a", text="a")
+	monkeypatch.setattr(make_a_landing_py_module.readme_py_module, "render", invalid)
+	result = _land()
+	assert result["status"] == "readme_failed"
+	assert "Missing Promises" in result["reason"]
+	assert gate.runs == 0
+	assert (grove / "README.md").read_text(encoding="utf-8") == "root\n"
 
 
 def test_the_install_runs_in_the_grove_before_the_gate(grove: Path, gate: _Gate, install: _Install) -> None:
@@ -747,10 +776,12 @@ def remote_grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	for role in ("AUTHOR", "COMMITTER"):
 		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
 		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
+	monkeypatch.setattr(make_a_landing_py_module.readme_py_module, "render", lambda: "root\n")
 	root = tmp_path / "grove"
 	root.mkdir()
 	_git("init", "-q", "-b", "main", root=root)
 	_commit(root, rel=".gitignore", text=".env\n")
+	_commit(root, rel="README.md", text="root\n")
 	_git("branch", "staging", root=root)
 	_git("switch", "-q", "-c", "dev", root=root)
 	_git("clone", "-q", "--bare", str(root), str(tmp_path / "remote.git"), root=root)

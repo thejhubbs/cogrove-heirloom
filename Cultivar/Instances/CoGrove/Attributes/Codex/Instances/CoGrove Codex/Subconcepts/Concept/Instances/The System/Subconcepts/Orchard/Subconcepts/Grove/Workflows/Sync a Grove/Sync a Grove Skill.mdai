@@ -86,7 +86,7 @@ If you sync directly in the `@Grove`, tell `@The User` that the files will chang
 
 Run `pycli sync_a_grove_py_script` to merge. On `conflict`, use `--open` to open the merge for the files that need your judgment. If a status blocks the merge, explain the problem and leave it to its owner under `@Bring Staging In - A Blocked Merge Says Why`. Retry the merge once the owner has cleared the problem. On `merge_open`, find out who owns the merge before concluding or aborting it.
 
-An open merge blocks every commit in the folder. Finish the merge in this `@AI Session` or use `--abort` to restore the folder and tell `@The User` you aborted the merge. Leave generated files alone. Once no conflict markers remain, use `--conclude` to finish the merge and regenerate those files.
+An open merge blocks every commit in the folder. Finish the merge in this `@AI Session` or use `--abort` to restore the folder and tell `@The User` you aborted the merge. Leave `@Probe Cache` files alone. Resolve a conflict in `README.md` under `@Sync a Grove Standard - The Application` once the named files and template are settled. Once no conflict markers remain, use `--conclude` to finish the merge and regenerate those files.
 
 #### Reading Both Sides
 
@@ -119,6 +119,8 @@ After the merge, use `git diff -M --name-status --diff-filter=R <since> <commit>
 For each file on both lists, verify that the old path is gone and the new file contains the change from `@The User`. If git missed a move, reapply the change at the new location, delete the stray file and use `@Commit a Writeset` to commit both changes.
 
 ### Do What the Merge Left
+
+Even after a clean merge, check `@Sync a Grove Standard - The Application` against the files the `@Grove` held before the merge. Use `@Commit a Writeset` for any corrections.
 
 Read the summary of each incoming `@Landing` with `git log -1 --format=%b <commit>`. If a summary says "Action needed:", explain the required steps to `@The User` and complete them together.
 
