@@ -32,9 +32,13 @@ The `@Machine` and sometimes another `@Grove` rely on the path to a `@Grove`'s `
 
 Deleting the `@Folder` of a `@Grove` leaves the `@Machine` running things for it, and takes with it work and settings that no other copy holds. `@Delete a Grove Skill Wrapper` puts all of it to `@The User` before anything is removed, then clears what the `@Folder` leaves behind.
 
-#### Sending Work Back to the Repository a Fork Came From
+#### Sending Work to Another `@Grove`
 
-`@Contribute a Landing Skill Wrapper` offers everything the fork has landed as one `@Version Control Forge - Pull Request` that already holds the latest work of the `@Remote Repository` the fork was made from. A `@Version Control Forge - Pull Request` opened directly can leave the other owner with conflicts to settle and can carry words `@The User` never approved.
+`@Contribute a Landing Skill Wrapper` builds the work on what the other `@Grove` holds and shows `@The User` everything before it leaves. A `@Version Control Forge - Pull Request` opened directly can carry more of this `@Grove` than `@The User` meant to share.
+
+#### A Pull Request Arrives From Outside
+
+`@Accept a Landing Skill Wrapper` reads the offer and tells `@The User` what it does before anything from it runs here. A `@Version Control Forge - Pull Request` that is checked out or merged directly can run a stranger's code and change the `@Prose` an `@Agent` follows.
 
 #### Suggesting a Name, or Taking One Up
 
