@@ -28,6 +28,10 @@ Most names in a `@Grove` belong to a `@Concept`. `@Rename a Concept Skill Wrappe
 
 The `@Machine` and sometimes another `@Grove` rely on the path to a `@Grove`'s `@Folder`. Before renaming the `@Folder`, `@Rename a Grove Skill Wrapper` finds everything that relies on that path so nothing silently stops working.
 
+#### Uninstalling `@The System`
+
+Removing each `@Grove` separately leaves the serving `@Heirloom` and work the `@Machine` runs for the whole `@Orchard`. Start `@Delete an Orchard Skill Wrapper` outside the `@Orchard`.
+
 #### Deleting a `@Grove`
 
 Deleting the `@Folder` of a `@Grove` leaves the `@Machine` running things for it, and takes with it work and settings that no other copy holds. `@Delete a Grove Skill Wrapper` puts all of it to `@The User` before anything is removed, then clears what the `@Folder` leaves behind.
