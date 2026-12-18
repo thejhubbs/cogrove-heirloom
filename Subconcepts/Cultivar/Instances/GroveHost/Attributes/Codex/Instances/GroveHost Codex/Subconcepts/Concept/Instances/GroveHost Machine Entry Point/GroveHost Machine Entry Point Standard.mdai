@@ -16,7 +16,7 @@ The `@GroveHost Machine Entry Point` serves the whole `@Orchard`, so `@GroveHost
 
 ## Caddy
 
-The `@GroveHost Machine Entry Point` runs Caddy, the `@Command` declared in `@GroveHost Dependency`. Caddy runs as the service installed by its package, with the `## View of the Disk`.
+The `@GroveHost Machine Entry Point` runs Caddy, the `@Command` declared in `@GroveHost Dependency`. Caddy runs as an `@Operating System Service`, with the `## View of the Disk`.
 
 ---
 
@@ -28,13 +28,13 @@ The `@Heirloom` sets the `@GroveHost Machine Entry Point - Address` for the whol
 
 ## Main Config
 
-The `@GroveHost Machine Entry Point - Main Config` at `/etc/caddy/Caddyfile` imports each `@GroveHost Machine Entry Point - Site Config` from the `@GroveHost Machine Entry Point - Site Config - Folder`. The final site block returns 404 for any hostname no `@Grove` claims.
+The `@GroveHost Machine Entry Point - Main Config` is `Caddyfile`, in the folder where `@Operating System Service Standard` has a service installed by a package keep its configuration, which is `/etc/caddy` on `@Ubuntu OS`. It imports each `@GroveHost Machine Entry Point - Site Config` from the `@GroveHost Machine Entry Point - Site Config - Folder`. The final site block returns 404 for any hostname no `@Grove` claims.
 
 When the `@GroveHost Machine Entry Point - Address` is `localhost`, the `@GroveHost Machine Entry Point - Main Config` disables automatic HTTPS and binds Caddy only to `127.0.0.1`. For `localhost`, each `@GroveHost Machine Entry Point - Site Config` begins with `http://`.
 
 When the `@GroveHost Machine Entry Point - Address` is a domain, each `@GroveHost Machine Entry Point - Site Config` begins with the hostname alone. Caddy serves the `@GroveHost Site` over HTTPS and automatically obtains and renews its certificate through ports 80 and 443 without asking for a domain key.
 
-The original configuration from the package stays alongside the `@GroveHost Machine Entry Point - Main Config` as `Caddyfile.as-installed`, which later runs leave untouched.
+Any original configuration from the package stays alongside the `@GroveHost Machine Entry Point - Main Config` as `Caddyfile.as-installed`, which later runs leave untouched.
 
 ---
 
@@ -44,17 +44,17 @@ Each `@GroveHost Machine Entry Point - Site Config` is a file in the `@GroveHost
 
 ### Folder
 
-The `@GroveHost Machine Entry Point - Site Config - Folder` is `/etc/caddy/sites`, beside the `@GroveHost Machine Entry Point - Main Config`. Because `@The User` owns the folder, `@Sync a GroveHost Machine Entry Point` can write to it without root access. Running `caddy reload` also requires no root access.
+The `@GroveHost Machine Entry Point - Site Config - Folder` is `sites`, beside the `@GroveHost Machine Entry Point - Main Config`. Because `@The User` owns the folder, `@Sync a GroveHost Machine Entry Point` can write to it without root access. Running `caddy reload` also requires no root access.
 
 ---
 
 ## Account
 
-The Caddy package assigns the `@GroveHost Machine Entry Point - Account` named `caddy` to its service. The numeric user ID varies by `@Machine`, so `@GroveHost` always refers to the account by name.
+On `@Ubuntu OS`, the Caddy package assigns the `@GroveHost Machine Entry Point - Account` named `caddy` to its service. The numeric user ID varies by `@Machine`, so `@GroveHost` always refers to the account by name. On `@Mac OS`, the package provides no account, and Caddy runs as `@The User`, limited to its `## View of the Disk`.
 
 Caddy reaches the `@Orchard` through its `## View of the Disk`, so the home folder of `@The User` keeps the permissions set by the `@Operating System`. If an earlier installation granted other accounts access to the home folder, the installer restores the original permissions. `@The System` uses `@Py Lib Py Module Wrapper - write_closed` to write each secret so only the owner can read it.
 
-Nothing in a `@Grove` runs as `caddy`. Each `@GroveHost Program` runs as `@The User`.
+Nothing in a `@Grove` runs as Caddy does. Each `@GroveHost Program` runs as `@The User`, in a view that holds only its own `@Grove`.
 
 ---
 
@@ -68,17 +68,19 @@ Caddy can read the whole `@Orchard` so a `@Grove` can change which folder it ser
 
 ## Runner
 
-The service installed by the Caddy package starts automatically when the `@Machine` starts. A `@Machine` cannot run a `@GroveHost Machine Entry Point` if the service is missing or the `@Operating System` does not support an `@Operating System Service`.
+Caddy runs as the service installed by its package, or as one the install writes where the package starts none. The service starts automatically when the `@Machine` starts. A `@Machine` cannot run a `@GroveHost Machine Entry Point` if the service is missing or the `@Operating System` does not support an `@Operating System Service`.
 
 The service uses only the `@GroveHost Machine Entry Point - Main Config` and starts only after `caddy validate` accepts that file.
 
-The `@GroveHost Machine Entry Point` includes everything the `@Operating System Service - Kind` of each `@GroveHost Program` requires. The installer requests root access once to install the files those services need and configure the `## View of the Disk` for Caddy. No sync requires root access.
+The `@GroveHost Machine Entry Point` includes everything the `@Operating System Service - Kind` of each `@GroveHost Program` requires. The installer installs the files those services need and configures the `## View of the Disk` for Caddy, requesting root access once where the `@Operating System` requires root for it. No sync requires root access.
 
 ---
 
 ## At `localhost`
 
-When the `@GroveHost Machine Entry Point - Address` is `localhost`, Caddy listens on port 80. The `@Heirloom` opens at `http://localhost` and each other `@Grove` at `http://<grove>.localhost`.
+When the `@GroveHost Machine Entry Point - Address` is `localhost` and the service may hold port 80 of the `@Machine`, Caddy listens on port 80. The `@Heirloom` opens at `http://localhost` and each other `@Grove` at `http://<grove>.localhost`.
+
+Where the `@Operating System` keeps port 80 from the service, as `@Mac OS` does, Caddy listens on port 2015. The `@Heirloom` opens at `http://localhost:2015` and each other `@Grove` at `http://<grove>.localhost:2015`.
 
 ---
 

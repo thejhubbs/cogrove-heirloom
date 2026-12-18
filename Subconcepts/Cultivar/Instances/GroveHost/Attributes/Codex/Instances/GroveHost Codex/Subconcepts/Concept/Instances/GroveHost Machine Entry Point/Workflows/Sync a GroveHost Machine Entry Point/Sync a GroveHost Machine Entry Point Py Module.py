@@ -16,7 +16,8 @@ import py_lib_py_module
 
 
 _LOCALHOST = "localhost"
-_LOCAL_URL = "http://127.0.0.1/"
+# Where Caddy answers on the `@Machine` itself.
+_LOOPBACK = "127.0.0.1"
 _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_SUFFIX = ".caddy"
 # The service's account reads each `@GroveHost Machine Entry Point - Site Config`, and is not the account of `@The User`.
 _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_MODE = 0o644
@@ -196,7 +197,9 @@ def sync_grovehost_machine_entry_point(
 	for grovehost_site in grovehost_sites:
 		status = None
 		if grovehost_site.reason is None:
-			status = ask(_LOCAL_URL, host=grovehost_site.hostname) if local else ask(f"{grovehost_site.address}/", host=None)
+			# At `localhost` the name is sent as the host, so no name has to resolve.
+			local_url = f"{grovehost_machine_entry_point_py_module.site_address(_LOOPBACK, address=address)}/"
+			status = ask(local_url, host=grovehost_site.hostname) if local else ask(f"{grovehost_site.address}/", host=None)
 		# A `@Grove` that asks for a password answers by asking for it.
 		answered = grovehost_site.reason is None and status == (401 if grovehost_site.asked else 200)
 		entry = {**grovehost_site.entry(), "status": status, "answered": answered, "unit": None, "running": False, "port_answered": False}

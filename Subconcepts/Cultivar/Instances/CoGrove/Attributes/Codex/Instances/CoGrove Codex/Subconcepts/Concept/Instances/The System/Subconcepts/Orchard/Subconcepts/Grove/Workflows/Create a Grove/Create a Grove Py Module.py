@@ -248,7 +248,9 @@ def _start_from_source(*, source: Path | str, destination: Path) -> str:
 	)
 	_git("branch", _STAGING_BRANCH, _MAIN_BRANCH, root=destination)
 	# The plant's versions are its own: it counts each `@Landing` it makes from here.
-	_git("tag", _FIRST_TAG, _MAIN_BRANCH, root=destination)
+	# `--no-sign` keeps the tag plain on a `@Machine` whose git signs each tag: a
+	# signed tag takes a message, and git ends where nobody is there to type one.
+	_git("tag", "--no-sign", _FIRST_TAG, _MAIN_BRANCH, root=destination)
 	# The folder is empty and no one works in it yet, so this is where it is
 	# put on the `@Dev Branch`. The `@Main Branch` and the `@Staging Branch` stay checked
 	# out in no folder.

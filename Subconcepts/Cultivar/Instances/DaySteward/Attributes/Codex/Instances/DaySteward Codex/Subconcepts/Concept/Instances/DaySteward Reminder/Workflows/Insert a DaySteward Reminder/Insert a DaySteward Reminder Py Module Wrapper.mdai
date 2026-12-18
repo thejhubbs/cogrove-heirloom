@@ -75,7 +75,3 @@ The alert body. If an event reminder has no body, the alert shows the event's st
 #### opens
 
 The link that opens when `@The User` clicks the alert body, in the format `checked_alert` accepts.
-
-#### buttons
-
-The alert buttons in the format `checked_alert` accepts.

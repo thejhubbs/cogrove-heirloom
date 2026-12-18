@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 
 import grovehost_site_py_module
+import operating_system_py_module
 import orchard_py_module
 
 
@@ -302,6 +303,17 @@ def test_a_grove_that_declares_no_grovehost_program_runs_none(machine: _Machine)
 	assert [record.runs_grovehost_program for record in records] == [False, False, False]
 
 
+# ...But Robin opens the `@Orchard` on a Mac, where Caddy answers on port 2015, so
+# each address carries that port.
+def test_each_grove_on_a_mac_is_listed_with_the_port_caddy_answers_on(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
+	assert [grove["address"] for grove in machine.listed()] == [
+		"http://localhost:2015",
+		"http://guest-book.localhost:2015",
+		"http://sandbox.localhost:2015",
+	]
+
+
 # write_grovehost_site_list, listed_grovehost_sites
 #
 # `@Sync a GroveHost Machine Entry Point` lists each `@Grove` it found in the
@@ -345,6 +357,12 @@ def test_a_grove_with_no_list_is_refused(machine: _Machine) -> None:
 # ---------------------------------------------------------------------------
 # Staging
 # ---------------------------------------------------------------------------
+
+# The `@Machine` of the Scenario runs Ubuntu, whatever the tests themselves run on.
+@pytest.fixture(autouse=True)
+def on_ubuntu(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
+
 
 # The password Robin wrote for Guest Book.
 _PASSWORD = "made-up-pass"

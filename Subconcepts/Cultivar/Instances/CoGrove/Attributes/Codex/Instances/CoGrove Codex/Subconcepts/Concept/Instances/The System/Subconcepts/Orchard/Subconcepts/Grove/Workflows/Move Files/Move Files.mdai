@@ -7,3 +7,9 @@ The one way to rename or move a file or a `@Folder`, so that everything that nam
 ## Commits Only What It Wrote
 
 A move commits what it moved and what it rewrote, and nothing another actor left unfinished (`@Commit a Writeset - The Writeset`). A file git does not track moves or is rewritten on disk and stays uncommitted. A move that would commit a file holding uncommitted changes is refused before anything moves, and names each such file for its owner to commit.
+
+---
+
+## A Rename by Case Alone
+
+A rename that changes only the letter case of a name is made in two moves, each with a commit of its own, by way of a name that differs by more than case. Each `@Machine` makes both moves, so the rename is committed on a disk that folds case, and leaves the same history on every disk.

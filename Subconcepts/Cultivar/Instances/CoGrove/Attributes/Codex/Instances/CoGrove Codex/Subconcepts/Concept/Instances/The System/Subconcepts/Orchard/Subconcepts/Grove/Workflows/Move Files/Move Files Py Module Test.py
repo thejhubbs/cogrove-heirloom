@@ -392,6 +392,32 @@ def test_a_rename_that_changes_only_case_is_a_rename(fresh_shop: Path) -> None:
 	names = {path.name for path in (fresh_shop / "Subconcepts/Storefront").iterdir()}
 	assert "FAQ.md" in names
 	assert "Faq.md" not in names
+	# Git holds the file under its new name alone, and nothing is left to commit.
+	tracked = _tracked(fresh_shop)
+	assert "Subconcepts/Storefront/FAQ.md" in tracked
+	assert "Subconcepts/Storefront/Faq.md" not in tracked
+	assert _git("status", "--porcelain", shop=fresh_shop) == ""
+	# The rename took two commits, by way of a name that differs by more than case.
+	assert _git("log", "-2", "--format=%s", shop=fresh_shop).splitlines() == [
+		"@Move Files: @FAQ",
+		"@Move Files, first half: @Faq",
+	]
+
+
+# ...And it is a folder whose name changes by case alone: Storefront becomes StoreFront.
+def test_a_folder_renamed_by_case_alone_takes_each_file_inside_it(fresh_shop: Path) -> None:
+	before = sorted(path for path in _tracked(fresh_shop) if path.startswith("Subconcepts/Storefront/"))
+	move_files_py_module.perform_move(
+		old_path=_at("Subconcepts/Storefront"),
+		new_path=_at("Subconcepts/StoreFront"),
+	)
+	names = {path.name for path in (fresh_shop / "Subconcepts").iterdir()}
+	assert "StoreFront" in names
+	assert "Storefront" not in names
+	after = sorted(path for path in _tracked(fresh_shop) if path.startswith("Subconcepts/StoreFront/"))
+	assert after == [path.replace("/Storefront/", "/StoreFront/", 1) for path in before]
+	assert not [path for path in _tracked(fresh_shop) if path.startswith("Subconcepts/Storefront/")]
+	assert _git("status", "--porcelain", shop=fresh_shop) == ""
 
 
 # ...its `@Py Module`: the Backroom Widget's, renamed for a Stockroom Widget.

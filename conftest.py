@@ -68,6 +68,19 @@ def open_test_grove() -> Callable[[Path], AbstractContextManager[Path]]:
 	return _test_grove
 
 
+# Each test runs git as a `@Machine` with no settings of its own would, so
+# what the git of whoever runs the tests is set to, such as signing each tag,
+# changes no result. The identity is the one a commit needs where a test names none.
+@pytest.fixture(scope="session", autouse=True)
+def _git_reads_no_setting_of_the_machine(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+	config = tmp_path_factory.mktemp("git") / "config"
+	config.write_text("[user]\n\tname = t\n\temail = t@t\n", encoding="utf-8")
+	with pytest.MonkeyPatch.context() as patch:
+		patch.setenv("GIT_CONFIG_GLOBAL", str(config))
+		patch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+		yield
+
+
 # `@Py Gate` reads each failure of a run from the file `--failures-file` names, one
 # JSON object a line, since what pytest prints is written for people.
 def pytest_addoption(parser: pytest.Parser) -> None:

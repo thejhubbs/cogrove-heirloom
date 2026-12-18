@@ -137,10 +137,12 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 			"primary_grove_folder": str(grove),
 		}
 		return
+	# Swept on whichever `@Version Control Branch` the `@Grove - Primary` is on, so an `@Heirloom`,
+	# which takes no work and is never on the `@Dev Branch`, keeps each `@Artifact` written in it.
+	_sweep_artifact_history(warnings=warnings)
 	if version_control_branch != grove_version_control_py_module.DEV_BRANCH:
 		return
 	payload["folder"] = {"kind": "primary_grove", "dev_branch": version_control_branch, "path": str(root)}
-	_sweep_artifact_history(warnings=warnings)
 	work_groves =_open_work_groves(grove=grove, warnings=warnings)
 	if work_groves is not None:
 		payload["work_groves"] = work_groves

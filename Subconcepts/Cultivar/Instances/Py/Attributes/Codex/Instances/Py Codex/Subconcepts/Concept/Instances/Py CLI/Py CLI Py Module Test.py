@@ -378,6 +378,17 @@ def test_py_entry_refuses_without_a_venv(tmp_path: Path, monkeypatch, capsys) ->
 	assert "install_dependencies_py_script" in payload["error"]
 
 
+def test_py_entry_tells_a_python_below_the_floor_which_python_the_grove_needs() -> None:
+	said = py_entry.below_the_floor((3, 9, 6), floor_text="3.14\n")
+	assert "Python 3.9.6" in said
+	assert "Python 3.14 or newer" in said
+
+
+@pytest.mark.parametrize("version", [(3, 14, 0), (3, 15, 2), (4, 0, 0)])
+def test_py_entry_says_nothing_to_a_python_at_the_floor_or_above(version: tuple) -> None:
+	assert py_entry.below_the_floor(version, floor_text="3.14\n") == ""
+
+
 def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None: 0)

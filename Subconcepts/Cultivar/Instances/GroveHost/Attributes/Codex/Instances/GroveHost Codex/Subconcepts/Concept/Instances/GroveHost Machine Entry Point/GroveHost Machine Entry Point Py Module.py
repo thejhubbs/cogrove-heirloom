@@ -14,15 +14,15 @@ _TEMPLATE = "GroveHost Machine Entry Point File Template"
 _ADDRESS_MDAI_BODY_SECTION = "Address"
 _LOCALHOST = "localhost"
 
-# The service the package of Caddy installs.
+# The service of Caddy, by the name of its package.
 CADDY_SERVICE = "caddy"
-_CONFIG_FOLDER = Path("/etc/caddy")
 _MAIN_CONFIG = "Caddyfile"
 _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_FOLDER = "sites"
 
-# Where the `@GroveHost Machine Entry Point - Address` is `localhost`, Caddy makes no certificate and answers
-# the `@Machine` it runs on alone.
-_LOCAL_OPTIONS = "{\n\tauto_https off\n\tdefault_bind 127.0.0.1\n}\n\n"
+# The port of the web, which an address leaves unsaid.
+_WEB_PORT = 80
+# The port Caddy answers on at `localhost`, where its service may not hold `_WEB_PORT` there.
+_LOCAL_PORT_WITH_NO_ROOT = 2015
 # Each `@GroveHost Machine Entry Point - Site Config`, then the site block a name no `@Grove` claims falls to.
 _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIGS_THEN_NO_GROVE = f"import {_GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_FOLDER}/*.caddy\n\nhttp:// {{\n\trespond 404\n}}\n"
 
@@ -99,16 +99,39 @@ def orchard_address(*, root: Path | None = None) -> str:
 # Main config
 # ---------------------------------------------------------------------------
 
+def _local_port() -> int:
+	if operating_system_service_py_module.service_holds_loopback_port(CADDY_SERVICE, port=_WEB_PORT):
+		return _WEB_PORT
+	return _LOCAL_PORT_WITH_NO_ROOT
+
+
+def site_address(hostname: str, *, address: str) -> str:
+	if address != _LOCALHOST:
+		return f"https://{hostname}"
+	port = _local_port()
+	return f"http://{hostname}" if port == _WEB_PORT else f"http://{hostname}:{port}"
+
+
 def main_config(address: str) -> str:
-	return (_LOCAL_OPTIONS if address == _LOCALHOST else "") + _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIGS_THEN_NO_GROVE
+	if address != _LOCALHOST:
+		return _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIGS_THEN_NO_GROVE
+	# Where the `@GroveHost Machine Entry Point - Address` is `localhost`, Caddy makes no certificate and
+	# answers the `@Machine` it runs on alone.
+	port = _local_port()
+	options = ["auto_https off", "default_bind 127.0.0.1", *([] if port == _WEB_PORT else [f"http_port {port}"])]
+	return "{\n" + "".join(f"\t{option}\n" for option in options) + "}\n\n" + _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIGS_THEN_NO_GROVE
+
+
+def _config_folder(config_folder: Path | None) -> Path:
+	return Path(config_folder or operating_system_service_py_module.service_config_folder(CADDY_SERVICE))
 
 
 def main_config_path(*, config_folder: Path | None = None) -> Path:
-	return Path(config_folder or _CONFIG_FOLDER) / _MAIN_CONFIG
+	return _config_folder(config_folder) / _MAIN_CONFIG
 
 
 def site_config_folder(*, config_folder: Path | None = None) -> Path:
-	return Path(config_folder or _CONFIG_FOLDER) / _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_FOLDER
+	return _config_folder(config_folder) / _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_FOLDER
 
 
 # ---------------------------------------------------------------------------
@@ -120,7 +143,12 @@ def machine_files(orchard: Path, *, user: str, system_folder: Path | None = None
 	# `@Grove` alone.
 	return [
 		operating_system_service_py_module.view_file(
-			CADDY_SERVICE, title="Caddy", orchard=orchard, owner="grovehost", system_folder=system_folder
+			CADDY_SERVICE,
+			title="Caddy",
+			orchard=orchard,
+			owner="grovehost",
+			command=[CADDY_SERVICE, "run", "--config", str(main_config_path())],
+			system_folder=system_folder,
 		),
 		*operating_system_service_py_module.install_files(
 			grovehost_program_py_module.service_kind(orchard), user=user, system_folder=system_folder

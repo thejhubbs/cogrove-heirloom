@@ -42,7 +42,7 @@ Stop if the `@GroveHost Machine Entry Point - Address` is a domain and any name 
 
 ### Settle Root
 
-Most fixes in the report require root access under `@Grove Access`. To find out how an `@Agent` can get root access on this `@Machine`, read the applicable `@Operating System` `@Instance` and each parent above that `@Instance` in its `@Variant - Family`.
+`@Operating System Service Standard` says which fixes in the report require root access on the `@Operating System` of this `@Machine`, under `@Grove Access`. To find out how an `@Agent` can get root access on this `@Machine`, read the applicable `@Operating System` `@Instance` and each parent above that `@Instance` in its `@Variant - Family`.
 
 If the `@Artifact` for `@Grove Access` reserves root access for `@The User` or the `@Operating System` denies it to an `@Agent`, give `@The User` each `@Command - Line` that requires root access. Wait for `@The User` to run each one before continuing.
 
@@ -62,7 +62,7 @@ If `caddy` is missing, install it first with `@Install a Grove Skill` as describ
 
 #### Each File Beside Caddy's Config
 
-As root, install each file in `machine_files` at the path in the report, following `@Operating System Service Standard` for this `@Operating System`. Restart the Caddy service afterward so it uses its configured view of the disk.
+Install each file in `machine_files` at the path in the report, following `@Operating System Service Standard` for this `@Operating System`, as root where it says so. Restart the Caddy service afterward so it uses its configured view of the disk.
 
 #### The Home Folder
 

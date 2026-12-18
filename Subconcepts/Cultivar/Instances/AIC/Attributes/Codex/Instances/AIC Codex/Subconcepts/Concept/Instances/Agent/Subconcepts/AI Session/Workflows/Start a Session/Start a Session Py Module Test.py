@@ -550,6 +550,19 @@ def test_on_the_dev_branch_each_artifact_is_swept_into_artifact_history(grove: P
 	assert shown == "noted"
 
 
+def test_a_heirloom_on_the_main_branch_has_each_artifact_swept_too(tmp_path, monkeypatch) -> None:
+	orchard = tmp_path / "Orchard"
+	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
+	heirloom = _grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
+	_write(heirloom, rel=_SWEPT, text="noted")
+	payload, warnings = _tend()
+	assert (warnings, "folder" in payload) == ([], False)
+	shown = _run(
+		f"--git-dir={heirloom / '.git' / 'artifacts'}", f"--work-tree={heirloom}", "show", f"HEAD:{_SWEPT}", root=heirloom
+	)
+	assert shown == "noted"
+
+
 def test_a_sweep_that_fails_is_a_warning_and_the_session_goes_on(
 	grove: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

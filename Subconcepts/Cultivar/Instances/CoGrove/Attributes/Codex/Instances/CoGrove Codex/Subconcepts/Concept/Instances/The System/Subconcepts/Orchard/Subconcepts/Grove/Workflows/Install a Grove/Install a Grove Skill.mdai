@@ -28,7 +28,7 @@ Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that 
 
 ### Read the Check
 
-From the `@Grove` `@Folder - Root`, `@Command - Run` `python py_entry.py check_a_grove_py_script`, which runs where `pycli` does not. It needs a Python as new as `@Py Dependency` asks for, and the `@Instance` of the `@Operating System` says how to install one where the `@Machine` has none. Where `python` does not answer, `python3` runs it, and the check reports the missing name.
+From the `@Grove` `@Folder - Root`, `@Command - Run` `python py_entry.py check_a_grove_py_script`, which runs where `pycli` does not. It needs a Python as new as `@Py Dependency` asks for. On an older one it checks nothing, and says which Python the `@Grove` needs. The `@Instance` of the `@Operating System` says how to install one where the `@Machine` has none new enough. Where `python` does not answer, `python3` runs it, and the check reports the missing name.
 
 Each finding that is not `ok` says what clears it (`@Check a Grove - Checks`), such as a `@Command - Line` the `@Grove` runs itself, or the `@Operating System`, as its `@Instance` says under Package Manager.
 

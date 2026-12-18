@@ -1,6 +1,10 @@
+import os
+import plistlib
 import re
+import shutil
 import string
 import subprocess
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,6 +65,8 @@ _UNIT_OWN = frozenset('%$"\\:\n\r')
 # systemd keeps each of these as it is in the name of an instance, and escapes
 # every other byte.
 _INSTANCE_KEPT = frozenset(string.ascii_letters + string.digits + ":_.")
+# One byte of a name, as `_escaped` writes each byte systemd does not keep.
+_ESCAPED_BYTE = re.compile(r"\\x([0-9a-f]{2})")
 # A name an account of the `@Machine` can have, which a rule and a unit hold as it is.
 _USER_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 _UNIT_FOLDER = "etc/systemd/system"
@@ -101,6 +107,15 @@ def _escaped(text: str) -> str:
 	return "".join(escaped)
 
 
+def _unescaped(key: str) -> str:
+	# What `%I` gives a template: the path a key was made from.
+	pieces = _ESCAPED_BYTE.split(key)
+	return b"".join(
+		bytes([int(piece, 16)]) if index % 2 else piece.replace("-", "/").encode("ascii")
+		for index, piece in enumerate(pieces)
+	).decode("utf-8")
+
+
 class _Systemd:
 	@staticmethod
 	def key(kind: ServiceKind, *, grove: Path) -> str:
@@ -120,20 +135,20 @@ class _Systemd:
 			)
 
 	@classmethod
-	def start(cls, name: str, *, run: _Run) -> None:
-		cls._tell("start", name=name, run=run)
+	def start(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
+		cls._tell("start", name=cls.name(kind, key=key), run=run)
 
 	@classmethod
-	def stop(cls, name: str, *, run: _Run) -> None:
-		cls._tell("stop", name=name, run=run)
+	def stop(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
+		cls._tell("stop", name=cls.name(kind, key=key), run=run)
 
 	@classmethod
-	def restart(cls, name: str, *, run: _Run) -> None:
-		cls._tell("restart", name=name, run=run)
+	def restart(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
+		cls._tell("restart", name=cls.name(kind, key=key), run=run)
 
-	@staticmethod
-	def runs(name: str, *, run: _Run) -> bool:
-		return run(["systemctl", "is-active", name]).stdout.strip() == "active"
+	@classmethod
+	def runs(cls, kind: ServiceKind, *, key: str, run: _Run) -> bool:
+		return run(["systemctl", "is-active", cls.name(kind, key=key)]).stdout.strip() == "active"
 
 	@staticmethod
 	def _shown(unit: str, *, run: _Run) -> dict[str, str] | None:
@@ -235,7 +250,8 @@ class _Systemd:
 		]
 
 	@staticmethod
-	def view_file(service: str, *, title: str, orchard: Path, owner: str) -> tuple[str, str, str]:
+	def view_file(service: str, *, title: str, orchard: Path, owner: str, command: Sequence[str]) -> tuple[str, str, str]:
+		# The package of the service gives the unit that runs `command`, so the view is all that is added.
 		return (
 			f"{service} view",
 			f"{_UNIT_FOLDER}/{service}.service.d/{owner}.conf",
@@ -244,6 +260,224 @@ class _Systemd:
 			"ProtectHome=tmpfs\n"
 			f'BindReadOnlyPaths="{_unit_path(orchard)}"\n',
 		)
+
+	@staticmethod
+	def config_folder(service: str) -> Path:
+		return Path("/etc") / service
+
+	@staticmethod
+	def holds_loopback_port(service: str, *, port: int) -> bool:
+		# The package of a service that answers the web gives it each port below 1024.
+		return True
+
+
+# ---------------------------------------------------------------------------
+# launchd
+# ---------------------------------------------------------------------------
+
+# In the home folder of `@The User`: where launchd reads each LaunchAgent as they log in, and
+# where a LaunchAgent keeps what its program prints.
+_LAUNCH_AGENT_FOLDER = "Library/LaunchAgents"
+_LOG_FOLDER = "Library/Logs"
+# The home folder of each account sits here, so a view closes it, and opens what the
+# service may see.
+_HOMES = Path("/Users")
+# What a program writes outside its view: the devices, and what it keeps for a moment.
+_SCRATCH = ("/dev", "/private/tmp", "/private/var/tmp", "/private/var/folders")
+# Run by `sh`: takes each line of the file named first as one word, and becomes the
+# program named after it, started on those words.
+_ON_ITS_WORDS = 'IFS="\n"; set -f; exec "$@" $(cat "$0")'
+_SECONDS_BETWEEN_STARTS = 2
+# launchd says a LaunchAgent is let go a moment before it is, and loads none it still
+# holds, so it is asked this many times, this far apart.
+_LET_GO_ASKS = 20
+_LET_GO_SECONDS = 0.25
+_RUNNING = re.compile(r"^\tstate = running$", re.MULTILINE)
+
+
+def _homebrew() -> Path:
+	# The folder Homebrew installs under, which is `/opt/homebrew` on Apple silicon.
+	return Path(shutil.which("brew") or "/opt/homebrew/bin/brew").parent.parent
+
+
+def _quoted(path: Path) -> str:
+	# Between double quotes, a profile reads a backslash and a double quote as its own.
+	return '"' + str(path).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _profile(*, reads: Sequence[Path], writes: Sequence[Path]) -> str:
+	# A later rule overrules an earlier one. Nothing is written but what the view opens
+	# and `_SCRATCH`, and nothing of a home folder is read but what the view opens.
+	lines = ["(version 1)", "(allow default)", "(deny file-write*)", f"(deny file-read* (subpath {_quoted(_HOMES)}))"]
+	lines += [f"(allow file-read* (subpath {_quoted(path)}))" for path in reads]
+	lines += [f"(allow file-read* file-write* (subpath {_quoted(path)}))" for path in writes]
+	# A program finds its own folder by asking after each folder above it, and learns
+	# no more of one than that it is there.
+	above = sorted({parent for path in (*reads, *writes) for parent in path.parents if parent.is_relative_to(_HOMES)})
+	lines += [f"(allow file-read-metadata (literal {_quoted(parent)}))" for parent in above]
+	lines += [f'(allow file-write* (subpath "{path}"))' for path in _SCRATCH]
+	return "\n".join(lines) + "\n"
+
+
+class _Launchd:
+	@staticmethod
+	def key(kind: ServiceKind, *, grove: Path) -> str:
+		return _escaped(grove.relative_to(kind.orchard).as_posix())
+
+	@staticmethod
+	def name(kind: ServiceKind, *, key: str) -> str:
+		return f"{kind.name}@{key}"
+
+	@staticmethod
+	def _installed(service: str) -> str:
+		# Homebrew names a LaunchAgent of its own for the service, which runs with no view.
+		return f"orchard-{service}"
+
+	@staticmethod
+	def _domain() -> str:
+		return f"gui/{os.getuid()}"
+
+	@staticmethod
+	def _launch_agent_path(label: str) -> Path:
+		return Path.home() / _LAUNCH_AGENT_FOLDER / f"{label}.plist"
+
+	@staticmethod
+	def _launch_agent_text(
+		label: str, *, profile: str, program: Sequence[str], folder: Path | None = None, variables: dict[str, str] | None = None
+	) -> str:
+		log = str(Path.home() / _LOG_FOLDER / f"{label}.log")
+		launch_agent: dict = {
+			"Label": label,
+			"ProgramArguments": ["/usr/bin/sandbox-exec", "-p", profile, *program],
+			"RunAtLoad": True,
+			"KeepAlive": True,
+			"ThrottleInterval": _SECONDS_BETWEEN_STARTS,
+			"StandardOutPath": log,
+			"StandardErrorPath": log,
+		}
+		if folder is not None:
+			launch_agent["WorkingDirectory"] = str(folder)
+		if variables is not None:
+			launch_agent["EnvironmentVariables"] = variables
+		return plistlib.dumps(launch_agent).decode("utf-8")
+
+	@classmethod
+	def _launch_agent(cls, kind: ServiceKind, *, key: str) -> str:
+		grove = kind.orchard / _unescaped(key)
+		return cls._launch_agent_text(
+			cls.name(kind, key=key),
+			profile=_profile(reads=[], writes=[grove]),
+			# The words are read as the program starts, so a restart takes up a change in them.
+			program=["/bin/sh", "-c", _ON_ITS_WORDS, str(grove / _words_file(kind)), *(str(grove / part) for part in kind.command)],
+			folder=grove,
+		)
+
+	@classmethod
+	def _shown(cls, label: str, *, run: _Run) -> str | None:
+		result = run(["launchctl", "print", f"{cls._domain()}/{label}"])
+		return result.stdout if result.returncode == 0 else None
+
+	@staticmethod
+	def _tell(arguments: Sequence[str], *, act: str, label: str, run: _Run) -> None:
+		result = run(["launchctl", *arguments])
+		if result.returncode != 0:
+			raise operating_system_py_module.OperatingSystemError(
+				f"launchd did not {act} {label}: {py_lib_py_module.last_line(result)}"
+			)
+
+	@classmethod
+	def _load(cls, label: str, *, act: str, run: _Run) -> None:
+		# launchd reads the file of a LaunchAgent once, as it loads it, so one it holds is let go first.
+		if cls._shown(label, run=run) is not None:
+			cls._tell(["bootout", f"{cls._domain()}/{label}"], act=act, label=label, run=run)
+			for _ in range(_LET_GO_ASKS):
+				if cls._shown(label, run=run) is None:
+					break
+				time.sleep(_LET_GO_SECONDS)
+		cls._tell(["bootstrap", cls._domain(), str(cls._launch_agent_path(label))], act=act, label=label, run=run)
+
+	@classmethod
+	def start(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
+		label = cls.name(kind, key=key)
+		_land(cls._launch_agent_path(label), text=cls._launch_agent(kind, key=key))
+		cls._load(label, act="start", run=run)
+
+	@classmethod
+	def stop(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
+		label = cls.name(kind, key=key)
+		if cls._shown(label, run=run) is not None:
+			cls._tell(["bootout", f"{cls._domain()}/{label}"], act="stop", label=label, run=run)
+		# With its file gone, launchd loads the LaunchAgent at no later login.
+		cls._launch_agent_path(label).unlink(missing_ok=True)
+
+	@classmethod
+	def restart(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
+		label = cls.name(kind, key=key)
+		if _land(cls._launch_agent_path(label), text=cls._launch_agent(kind, key=key)) or cls._shown(label, run=run) is None:
+			cls._load(label, act="restart", run=run)
+		else:
+			cls._tell(["kickstart", "-k", f"{cls._domain()}/{label}"], act="restart", label=label, run=run)
+
+	@classmethod
+	def runs(cls, kind: ServiceKind, *, key: str, run: _Run) -> bool:
+		shown = cls._shown(cls.name(kind, key=key), run=run)
+		return shown is not None and _RUNNING.search(shown) is not None
+
+	@classmethod
+	def state(cls, service: str, *, run: _Run) -> dict[str, bool]:
+		# launchd keeps the LaunchAgents of an account from its login at the screen of the `@Machine` on.
+		if run(["launchctl", "print", cls._domain()]).returncode != 0:
+			raise operating_system_py_module.OperatingSystemError(
+				"launchd keeps no LaunchAgent for this account, which is not logged in at the screen of the `@Machine`"
+			)
+		label = cls._installed(service)
+		shown = cls._shown(label, run=run)
+		return {
+			# Homebrew gives the program and starts no service, so the LaunchAgent is one of the install files.
+			"installed": (_homebrew() / "bin" / service).is_file(),
+			"running": shown is not None and _RUNNING.search(shown) is not None,
+			# A LaunchAgent starts at each login from the day it is loaded.
+			"starts_with_machine": shown is not None,
+		}
+
+	@classmethod
+	def lacking(cls, install_file: dict, *, run: _Run) -> str | None:
+		label = Path(install_file["path"]).stem
+		if cls._shown(label, run=run) is None:
+			return f"{label} is not loaded, so launchd does not keep it running"
+		return None
+
+	@staticmethod
+	def install_files(kind: ServiceKind, *, user: str) -> list[tuple[str, str, str]]:
+		# `@The User` owns each LaunchAgent, which a sync writes, so nothing waits on root.
+		return []
+
+	@classmethod
+	def view_file(cls, service: str, *, title: str, orchard: Path, owner: str, command: Sequence[str]) -> tuple[str, str, str]:
+		# Homebrew starts no service, so the LaunchAgent that runs `command` is written whole, view and all.
+		label = cls._installed(service)
+		homebrew = _homebrew()
+		# What the service keeps for itself sits under Homebrew, since its view closes the home folder.
+		state = homebrew / "var" / service
+		return (
+			f"{service} view",
+			str(cls._launch_agent_path(label).relative_to("/")),
+			cls._launch_agent_text(
+				label,
+				profile=_profile(reads=[orchard], writes=[state]),
+				program=[str(homebrew / "bin" / command[0]), *command[1:]],
+				variables={"HOME": str(state), "XDG_CONFIG_HOME": str(state), "XDG_DATA_HOME": str(state)},
+			),
+		)
+
+	@staticmethod
+	def config_folder(service: str) -> Path:
+		return _homebrew() / "etc" / service
+
+	@staticmethod
+	def holds_loopback_port(service: str, *, port: int) -> bool:
+		# macOS keeps each port below 1024 on the loopback address for root.
+		return port >= 1024
 
 
 # ---------------------------------------------------------------------------
@@ -254,12 +488,12 @@ _WAYS = {
 	"Unix OS": None,
 	"Ubuntu OS": _Systemd,
 	"WSL OS": _Systemd,
-	"Mac OS": None,
+	"Mac OS": _Launchd,
 	"Windows OS": None,
 }
 
 
-def _way() -> type[_Systemd]:
+def _way() -> type[_Systemd] | type[_Launchd]:
 	# A service is never run without the bounds it was given, so an
 	# `@Operating System` with no way to keep them runs none.
 	return operating_system_py_module.way_here(_WAYS, job="keep a service within its bounds")
@@ -274,8 +508,20 @@ def install_files(kind: ServiceKind, *, user: str, system_folder: Path | None = 
 	return [_at(install_file, system_folder=system_folder) for install_file in _way().install_files(kind, user=user)]
 
 
-def view_file(service: str, *, title: str, orchard: Path, owner: str, system_folder: Path | None = None) -> dict:
-	return _at(_way().view_file(service, title=title, orchard=orchard, owner=owner), system_folder=system_folder)
+def view_file(
+	service: str, *, title: str, orchard: Path, owner: str, command: Sequence[str], system_folder: Path | None = None
+) -> dict:
+	return _at(
+		_way().view_file(service, title=title, orchard=orchard, owner=owner, command=command), system_folder=system_folder
+	)
+
+
+def service_config_folder(service: str) -> Path:
+	return _way().config_folder(service)
+
+
+def service_holds_loopback_port(service: str, *, port: int) -> bool:
+	return _way().holds_loopback_port(service, port=port)
 
 
 def install_file_lacks(install_file: dict, *, run: Callable[..., subprocess.CompletedProcess[str]] | None = None) -> str | None:
@@ -301,7 +547,8 @@ def service_name(kind: ServiceKind, *, grove: Path) -> str:
 
 
 def service_runs(kind: ServiceKind, *, grove: Path, run: Callable[..., subprocess.CompletedProcess[str]] | None = None) -> bool:
-	return _way().runs(service_name(kind, grove=grove), run=run or py_lib_py_module.run_command_line)
+	way = _way()
+	return way.runs(kind, key=way.key(kind, grove=grove), run=run or py_lib_py_module.run_command_line)
 
 
 def service_is_kept(kind: ServiceKind, *, grove: Path) -> bool:
@@ -309,41 +556,44 @@ def service_is_kept(kind: ServiceKind, *, grove: Path) -> bool:
 
 
 def restart_service(kind: ServiceKind, *, grove: Path, run: Callable[..., subprocess.CompletedProcess[str]] | None = None) -> None:
-	_way().restart(service_name(kind, grove=grove), run=run or py_lib_py_module.run_command_line)
+	way = _way()
+	way.restart(kind, key=way.key(kind, grove=grove), run=run or py_lib_py_module.run_command_line)
 
 
 def sync_services(kind: ServiceKind, *, words: dict[Path, Sequence[str]], run: Callable[..., subprocess.CompletedProcess[str]] | None = None) -> dict:
 	run = run or py_lib_py_module.run_command_line
 	way = _way()
 	keys = {grove: way.key(kind, grove=grove) for grove in words}
-	names = {grove: way.name(kind, key=key) for grove, key in keys.items()}
-	before = {way.name(kind, key=key) for key in _listed(kind)}
+	before = set(_listed(kind))
+
+	def _name(key: str) -> str:
+		return way.name(kind, key=key)
 
 	failed: dict[str, str] = {}
 
 	def _done(act: Callable[..., None], *, among: Sequence[str]) -> list[str]:
 		# One service that fails holds no other back.
 		done = []
-		for name in among:
+		for key in among:
 			try:
-				act(name, run=run)
-				done.append(name)
+				act(kind, key=key, run=run)
+				done.append(_name(key))
 			except operating_system_py_module.OperatingSystemError as exc:
-				failed[name] = str(exc)
+				failed[_name(key)] = str(exc)
 		return done
 
-	removed = _done(way.stop, among=sorted(before - set(names.values())))
+	removed = _done(way.stop, among=sorted(before - set(keys.values()), key=_name))
 
 	written: list[str] = []
 	new: list[str] = []
 	changed: list[str] = []
-	for grove, name in sorted(names.items(), key=lambda item: item[1]):
+	for grove, key in sorted(keys.items(), key=lambda item: _name(item[1])):
 		if _land(grove / _words_file(kind), text="".join(f"{word}\n" for word in words[grove])):
-			written.append(name)
-			if name in before:
-				changed.append(name)
-		if name not in before:
-			new.append(name)
+			written.append(_name(key))
+			if key in before:
+				changed.append(key)
+		if key not in before:
+			new.append(key)
 	# What starts each service with the `@Machine` reads the list, so the list is
 	# in place before anything starts.
 	_land(_list_path(kind), text="".join(f"{key}\n" for key in sorted(keys.values())))

@@ -1,3 +1,5 @@
+import plistlib
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +23,8 @@ import py_lib_py_module
 # runs a `@Py Script` of `@GroveHost`, which first finds the `@Orchard` it acts on
 # and where that `@Orchard` is served, then the main config that address calls
 # for, and what the install writes beside it. Robin later thinks of renting a
-# `@Remote Machine` for the same `@Orchard`, under `robins-orchard.example`.
+# `@Remote Machine` for the same `@Orchard`, under `robins-orchard.example`, and of
+# opening it on a Mac, where Homebrew installed Caddy.
 #
 # The `@Orchard` is plain folders under a temporary one.
 
@@ -193,6 +196,43 @@ def test_the_remote_main_config() -> None:
 	)
 
 
+# ...where the `@GroveHost Machine Entry Point - Address` is `localhost` on the Mac: macOS keeps port 80
+# of the `@Machine` itself for root, so Caddy answers on port 2015.
+def test_the_local_main_config_on_a_mac(mac: None) -> None:
+	assert grovehost_machine_entry_point_py_module.main_config("localhost") == (
+		"{\n"
+		"\tauto_https off\n"
+		"\tdefault_bind 127.0.0.1\n"
+		"\thttp_port 2015\n"
+		"}\n"
+		"\n"
+		"import sites/*.caddy\n"
+		"\n"
+		"http:// {\n"
+		"\trespond 404\n"
+		"}\n"
+	)
+
+
+# site_address
+#
+# The `@Agent` gives Robin the address Sandbox opens at...
+
+
+# ...at `localhost`, over HTTP with no port, and under the domain, over HTTPS.
+def test_a_grove_opens_at_its_name() -> None:
+	assert grovehost_machine_entry_point_py_module.site_address("sandbox.localhost", address="localhost") == "http://sandbox.localhost"
+	assert (
+		grovehost_machine_entry_point_py_module.site_address("sandbox.robins-orchard.example", address="robins-orchard.example")
+		== "https://sandbox.robins-orchard.example"
+	)
+
+
+# ...But at `localhost` on the Mac, the address carries the port Caddy answers on.
+def test_a_grove_on_a_mac_opens_at_its_name_and_port(mac: None) -> None:
+	assert grovehost_machine_entry_point_py_module.site_address("sandbox.localhost", address="localhost") == "http://sandbox.localhost:2015"
+
+
 # main_config_path, site_config_folder
 #
 # The `@Agent` asks where the main config and the
@@ -203,6 +243,12 @@ def test_the_remote_main_config() -> None:
 def test_the_entry_points_files_sit_in_caddys_config_folder() -> None:
 	assert grovehost_machine_entry_point_py_module.main_config_path() == Path("/etc/caddy/Caddyfile")
 	assert grovehost_machine_entry_point_py_module.site_config_folder() == Path("/etc/caddy/sites")
+
+
+#     ...And on the Mac, Caddy's config folder sits under Homebrew.
+def test_the_entry_points_files_on_a_mac_sit_under_homebrew(mac: None) -> None:
+	assert grovehost_machine_entry_point_py_module.main_config_path() == Path("/opt/homebrew/etc/caddy/Caddyfile")
+	assert grovehost_machine_entry_point_py_module.site_config_folder() == Path("/opt/homebrew/etc/caddy/sites")
 
 
 #     ...And in the folder a caller names in its place.
@@ -230,6 +276,20 @@ def test_caddy_sees_the_orchard_and_each_grovehost_program_its_grove() -> None:
 	]
 	assert 'ProtectHome=tmpfs\nBindReadOnlyPaths="/home/robin/My Orchard"\n' in files[0]["text"]
 	assert 'NoNewPrivileges=yes\nProtectHome=tmpfs\nBindPaths="/home/robin/My Orchard/%I"\n' in files[1]["text"]
+
+
+#     ...And on the Mac, where Homebrew starts no service for Caddy, the install
+#        writes one file: the LaunchAgent that runs Caddy on the main config, in a view
+#        that holds the `@Orchard` alone, to read. Each `@GroveHost Program` waits on
+#        no file.
+def test_on_a_mac_the_install_writes_the_launch_agent_of_caddy(mac: None) -> None:
+	files = grovehost_machine_entry_point_py_module.machine_files(Path("/Users/robin/My Orchard"), user="robin")
+	assert [(machine_file["name"], machine_file["path"]) for machine_file in files] == [
+		("caddy view", "/Users/robin/Library/LaunchAgents/orchard-caddy.plist"),
+	]
+	sandbox_exec, flag, profile, *caddy = plistlib.loads(files[0]["text"].encode("utf-8"))["ProgramArguments"]
+	assert caddy == ["/opt/homebrew/bin/caddy", "run", "--config", "/opt/homebrew/etc/caddy/Caddyfile"]
+	assert '(deny file-read* (subpath "/Users"))\n(allow file-read* (subpath "/Users/robin/My Orchard"))\n' in profile
 
 
 #     ...And under the folder a caller names in place of `/`.
@@ -261,6 +321,14 @@ def test_each_file_goes_under_the_folder_given(tmp_path: Path) -> None:
 @pytest.fixture(autouse=True)
 def on_ubuntu(monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
+
+
+# The Mac Robin thinks of: Robin's account, with Homebrew where it installs on Apple silicon.
+@pytest.fixture
+def mac(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
+	monkeypatch.setenv("HOME", "/Users/robin")
+	monkeypatch.setattr(shutil, "which", lambda command: f"/opt/homebrew/bin/{command}")
 
 
 # Where Robin keeps the `@Orchard` the install writes for.
