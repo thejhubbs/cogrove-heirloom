@@ -1,6 +1,6 @@
 # Contribute a Landing
 
-Offer what a fork has landed to the `@Remote Repository` the fork was made from, whose owner decides what lands there.
+Offer work that landed in one `@Grove` to another `@Grove`, whose owner decides what to do with it.
 
 ---
 
@@ -8,24 +8,28 @@ Offer what a fork has landed to the `@Remote Repository` the fork was made from,
 
 ### `@Outbound Messaging`
 
-The title and summary of the `@Version Control Forge - Pull Request` reach the owner of the `@Remote Repository` the fork was made from under the name of `@The User`.
+The title and summary of the offer reach the owner of the other `@Grove` under the name of `@The User`.
 
 ---
 
 ## Promises
 
-### Work Flows Back
+### Any `@Grove` to Any Other
 
-Work that lands in a `@Grove` whose `@Remote Repository` is a fork can reach the `@Remote Repository` the fork was made from.
+A `@Grove` can offer work it has landed to any other `@Grove` whose `@Remote Repository` it can read. The two can belong to different owners and hold different applications. The offer is a `@Version Control Forge - Pull Request` on the `@Remote Repository` of the other `@Grove`.
 
 ### The Other Owner Decides
 
-`@Contribute a Landing` lands nothing on the `@Remote Repository` the fork was made from. The owner of the other `@Remote Repository` reads what is offered and decides through `@Accept a Landing` whether it lands.
+`@Contribute a Landing` changes nothing in the other `@Grove`. The owner of the other `@Grove` reads the offer and decides what to do with it.
 
-### Nothing Left to Settle
+### Ready to Take
 
-Everything offered has already landed on the fork. The offer also holds all the work that the `@Staging Branch` of the other `@Remote Repository` held when the offer was made, so the owner of the other `@Remote Repository` can merge the offer as it stood then. The `@Grove` that contributes settles each conflict between its own work and the work of the other `@Remote Repository`.
+The offer is built on what the other `@Grove` holds when the offer is made, so the owner of the other `@Grove` can read the offer and take it as it stands.
+
+### Only What Is Meant to Be Shared
+
+The offer holds the work `@The User` chose to share and nothing else from the `@Grove` that contributes.
 
 ### Nothing Asked Is Lost
 
-Whoever brings the accepted work into another `@Grove` learns every step that work asks of them.
+Whoever brings the offered work into a `@Grove` learns every step that work asks of them.
