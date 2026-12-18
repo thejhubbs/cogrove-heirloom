@@ -16,7 +16,7 @@ Code uses `@Dispatch an Agent` to have an `@Agent` carry out a `@Skill` and retu
 
 #### Trouble Nobody Would Think to Check For
 
-When a `@Concept` raises a problem through `@Start a Session - Offers a Heading Hook - Raises Problems`, the `@Agent` sees it at the start of each `@AI Session` until the problem is gone.
+When a `@Concept` raises a problem through `@Start a Session - Provides a Heading Hook - Raises Problems`, the `@Agent` sees it at the start of each `@AI Session` until the problem is gone.
 
 ### `@CoGrove Router`
 
