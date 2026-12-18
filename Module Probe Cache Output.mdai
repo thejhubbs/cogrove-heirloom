@@ -156,6 +156,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/IDE Py Module.py`. `@IDE Py Module Wrapper`
 
+### ide_launch_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/Subconcepts/IDE Launch/IDE Launch Py Module.py`. `@IDE Launch Py Module Wrapper`
+
 ### insert_a_daysteward_event_py_module
 
 Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Variants/DaySteward Calendar/Subconcepts/DaySteward Event/Workflows/Insert a DaySteward Event/Insert a DaySteward Event Py Module.py`. `@Insert a DaySteward Event Py Module Wrapper`
