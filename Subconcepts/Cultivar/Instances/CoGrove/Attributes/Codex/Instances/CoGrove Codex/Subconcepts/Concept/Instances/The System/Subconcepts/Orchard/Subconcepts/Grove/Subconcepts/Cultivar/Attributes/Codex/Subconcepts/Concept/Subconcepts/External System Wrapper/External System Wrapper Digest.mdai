@@ -1,0 +1,19 @@
+# External System Wrapper Digest
+
+---
+
+## Choose the Kind of Support
+
+An `@External System Wrapper` with one `@Instance` could offer any of the three kinds of support. Ask what would happen if a second system could do the work.
+
+### Would the Second Replace the First?
+
+Choose `@External System Wrapper - Support - Uniquely Supported` when taking on a second system would end support for the first by design. That is why `@IDE` names one editor for everyone.
+
+### Could Both Work Side by Side?
+
+Choose `@External System Wrapper - Support - Instance Supported` when each system stands on its own. Even if a request goes to just one of them, another request can go to the other at the same time.
+
+### What Follows from the Parent?
+
+Choose `@External System Wrapper - Support - Variant Supported` when each system is a kind of the same parent. Ask what you could promise about a new member just by knowing what holds for the parent. Two systems that happen to accept the same `@Command` can still be independent `@Instance`s.

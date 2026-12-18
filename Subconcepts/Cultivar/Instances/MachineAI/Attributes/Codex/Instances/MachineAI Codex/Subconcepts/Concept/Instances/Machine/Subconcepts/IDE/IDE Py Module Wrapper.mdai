@@ -1,6 +1,6 @@
 # IDE Py Module Wrapper
 
-Each value is read from the one `@Instance` of `@IDE`, where `@IDE File Template` says code finds it.
+Each value is read from the `@Instance` named under `@IDE - Support`, where `@IDE File Template` says code finds it.
 
 ---
 
@@ -14,13 +14,13 @@ import ide_py_module
 
 ## IdeError
 
-A `RuntimeError`, raised where `@IDE` has other than one `@Instance`, or where the `@Instance` gives no value that is asked for.
+A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed editor or the editor gives no value for what the caller asks.
 
 ---
 
 ## instance_path
 
-The file of the one `@Instance` of `@IDE`.
+The file of the editor named under `@IDE - Support`. The first line declares `@External System Wrapper - Support - Uniquely Supported`. The only `@Concept Reference` after it names the `@Instance`.
 
 ### Use
 
@@ -90,7 +90,7 @@ install_extension_line(
 
 ##### Description
 
-The packaged file of the extension, or its ID as `publisher.name`.
+The packaged file of the extension, or its ID under `@IDE - Extensions`.
 
 ##### Positional
 
@@ -144,7 +144,7 @@ uninstall_extension_line(
 
 ##### Description
 
-The extension as `publisher.name`.
+The ID of the extension under `@IDE - Extensions`.
 
 ##### Positional
 
@@ -198,7 +198,7 @@ recommended_extensions_text(
 
 ##### Description
 
-Each extension as `publisher.name`.
+The ID of each extension under `@IDE - Extensions`.
 
 ##### Positional
 

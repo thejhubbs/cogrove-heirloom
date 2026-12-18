@@ -1,6 +1,6 @@
 # VS Code IDE
 
-Microsoft's Visual Studio Code, the one `@IDE` `@The System` answers for.
+Microsoft's Visual Studio Code.
 
 ---
 
@@ -24,7 +24,7 @@ Microsoft's Visual Studio Code, the one `@IDE` `@The System` answers for.
 
 ## Extensions
 
-`code --install-extension <path to .vsix, or publisher.extension> --force` installs from a packaged file, or from the Marketplace by ID, and `--force` keeps it from asking. `code --list-extensions` lists each extension installed. `code --uninstall-extension <publisher.extension>` removes one.
+An extension goes by `publisher.name`. `code --install-extension <path to .vsix, or publisher.extension> --force` installs from a packaged file, or from the Marketplace by ID, and `--force` keeps it from asking. `code --list-extensions` lists each extension installed. `code --uninstall-extension <publisher.extension>` removes one.
 
 ---
 

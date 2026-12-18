@@ -4,14 +4,12 @@ import shlex
 from pathlib import Path
 
 from concept_py_module import Concept
-from mdai_file_py_module import MdaiFile
+from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
+from mdai_file_py_module import MdaiError, MdaiFile
 
-
-# `@The System` answers for one `@IDE`, and its `@Instance` is the one file that
-# names the product. Each value here is read from that file, so a move to another
-# editor writes its `@Instance` and changes nothing in this module.
 
 _CONCEPT = "IDE"
+_UNIQUE_SUPPORT = "`@External System Wrapper - Support - Uniquely Supported`"
 _CLI = "CLI"
 _URL_SCHEME = "URL Scheme"
 _EXTENSIONS = "Extensions"
@@ -28,17 +26,22 @@ class IdeError(RuntimeError):
 
 
 def instance_path() -> Path:
-	folder = Concept.parse(value=_CONCEPT).collector("Instances")
-	found = (
-		[child / f"{child.name}.mdai" for child in sorted(folder.iterdir())]
-		if folder.is_dir()
-		else []
-	)
-	found = [path for path in found if path.is_file()]
-	if len(found) != 1:
-		names = ", ".join(path.stem for path in found) or "none"
-		raise IdeError(f"`@{_CONCEPT}` answers for one `@Instance`; found {names}")
-	return found[0]
+	ide = Concept.parse(value=_CONCEPT)
+	try:
+		support = MdaiFile.from_path(ide.to_file_path()).get_mdai_heading("Support")
+	except (OSError, MdaiError) as error:
+		raise IdeError("Cannot read `@IDE - Support`") from error
+	kind, _, declaration = support.mdai_heading_body_text.partition("\n")
+	if kind != _UNIQUE_SUPPORT:
+		raise IdeError(f"`@IDE - Support` must begin with {_UNIQUE_SUPPORT}")
+	names = CONCEPT_REFERENCE_RE.findall(declaration)
+	if len(names) != 1 or not is_concept_name_shape(names[0]):
+		raise IdeError("`@IDE - Support` must name one `@Instance`")
+	name = names[0]
+	path = ide.collector("Instances") / name / f"{name}.mdai"
+	if not path.is_file():
+		raise IdeError(f"`@IDE - Support` names {name}, which is missing from {path}")
+	return path
 
 
 def _body(mdai_heading: str) -> str:
