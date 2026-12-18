@@ -201,6 +201,7 @@ def restore(path: str, *, commit: str, root: Path | None = None) -> str:
 	if found.returncode != 0:
 		raise ValueError(f"`@Artifact History` holds no commit {commit}")
 	source = found.stdout.strip()
+	restore_from = source
 	if not _list("ls-tree", "-r", "--name-only", "-z", source, "--", rel, history=history, root=root):
 		earlier = rel.removeprefix("Subconcepts/")
 		if not _list("ls-tree", "-r", "--name-only", "-z", source, "--", earlier, history=history, root=root):
@@ -208,10 +209,10 @@ def restore(path: str, *, commit: str, root: Path | None = None) -> str:
 		# Give the old tree its current prefix for this restore alone. Git can then
 		# compare the same path in the source and the index, even for a whole folder.
 		tree = _git("rev-parse", f"{source}^{{tree}}", history=history, root=root).strip()
-		source = _git("mktree", stdin_text=f"040000 tree {tree}\tSubconcepts\n", history=history, root=root).strip()
+		restore_from = _git("mktree", stdin_text=f"040000 tree {tree}\tSubconcepts\n", history=history, root=root).strip()
 	# Not in overlay mode, so a file the `@Artifact` gained since that commit is
 	# taken away with the rest of the restore.
-	_git("restore", f"--source={source}", "--worktree", "--", rel, history=history, root=root)
+	_git("restore", f"--source={restore_from}", "--worktree", "--", rel, history=history, root=root)
 	head = commit_paths([rel], message=f"Restore {rel} from {source[:12]}", root=root)
 	if head is None:
 		raise RuntimeError(f"the restore of {rel} was not committed to `@Artifact History`")

@@ -135,7 +135,8 @@ def test_history_and_restore_reach_the_packages_before_the_move(grove: Path, fol
 	after = artifact_history_py_module.sweep(message="after")
 	path = Path(_NOTE).parent.as_posix() if folder else _NOTE
 	assert [entry["commit"] for entry in artifact_history_py_module.log(path)] == [after, first]
-	artifact_history_py_module.restore(path, commit=first)
+	artifact_history_py_module.restore(path, commit="HEAD^")
+	assert artifact_history_py_module.log(path)[0]["message"] == f"Restore {path} from {first[:12]}"
 	assert note.read_text(encoding="utf-8") == "before"
 	assert not old.exists()
 	assert extra.exists() == (not folder)
