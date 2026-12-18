@@ -326,7 +326,8 @@ def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeyp
 	listed: dict[str, set[str] | None] = {"now": None}
 	monkeypatch.setattr(check_a_grove_py_module, "_editor_extensions", lambda: listed["now"])
 	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
-	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "`pad` does not answer in this shell")
+	assert result["status"] == check_a_grove_py_module._WARN
+	assert result["detail"].startswith("`pad` does not answer in this shell, so no extension could be asked for.")
 	listed["now"] = {"local.cogrove-ide", "pub.tool", "other.one"}
 	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
 	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "local.cogrove-ide, Pub.Tool")

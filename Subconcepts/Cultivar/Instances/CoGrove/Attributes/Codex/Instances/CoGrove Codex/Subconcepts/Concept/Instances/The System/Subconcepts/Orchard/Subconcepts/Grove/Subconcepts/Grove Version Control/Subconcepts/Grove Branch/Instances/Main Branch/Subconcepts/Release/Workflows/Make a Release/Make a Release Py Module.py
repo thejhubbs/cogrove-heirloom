@@ -272,7 +272,9 @@ def _release_on_machine(base: dict, *, number: tuple[int, int]) -> dict:
 				f"{(push.stderr or push.stdout).strip()}"
 			),
 		)
-	made = version_control_py_module.run_git_raw("tag", tag, staging_branch)
+	# `--no-sign` keeps the tag plain on a `@Machine` whose git signs each tag, as
+	# the tag of a `@Release - Remote Release` is on every `@Machine`.
+	made = version_control_py_module.run_git_raw("tag", "--no-sign", tag, staging_branch)
 	if made.returncode != 0:
 		return _half_made(base, tag=tag, said=(made.stderr or made.stdout).strip())
 	return _released(base, number=number)

@@ -9,7 +9,7 @@ import daysteward_alert_py_module
 def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 
-	alert = {"title": args.title, "body": args.body, "opens": args.opens, "buttons": args.buttons}
+	alert = {"title": args.title, "body": args.body, "opens": args.opens}
 	try:
 		shown = daysteward_alert_py_module.fire_alert(alert)
 	except ValueError as exc:

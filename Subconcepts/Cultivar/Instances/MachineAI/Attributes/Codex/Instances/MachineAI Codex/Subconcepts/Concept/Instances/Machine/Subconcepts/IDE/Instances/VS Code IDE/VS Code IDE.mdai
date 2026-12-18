@@ -42,6 +42,10 @@ Microsoft's Visual Studio Code, the one `@IDE` `@The System` answers for.
 
 ## Quirks
 
+### A Mac Keeps code Inside the App
+
+On a Mac, `code` is on no `PATH`, in a terminal of VS Code or outside one. It sits in `/Applications/Visual Studio Code.app/Contents/Resources/app/bin`, a folder that `@Mac OS - Quirks - An Install Joins PATH in the Profile` adds.
+
 ### An Extension Installs Once on Each Side of WSL
 
 A window opened in WSL runs each extension either on Windows or in WSL, and most run in WSL. An extension installed on Windows alone shows dimmed and disabled in that window, and is installed again in WSL.

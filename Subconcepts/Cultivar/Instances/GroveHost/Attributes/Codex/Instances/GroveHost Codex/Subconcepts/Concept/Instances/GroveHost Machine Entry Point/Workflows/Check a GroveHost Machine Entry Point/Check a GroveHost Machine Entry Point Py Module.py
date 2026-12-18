@@ -105,12 +105,27 @@ def entry_point_report(
 	user: str | None = None,
 	run: Callable[..., subprocess.CompletedProcess[str]] | None = None,
 ) -> dict:
-	main_config_path = grovehost_machine_entry_point_py_module.main_config_path(config_folder=config_folder)
-	site_config_folder = grovehost_machine_entry_point_py_module.site_config_folder(config_folder=config_folder)
 	run = run or py_lib_py_module.run_command_line
-	checks = [
-		_check_caddy(run),
-		_check_service(run),
+	checks = [_check_caddy(run), _check_service(run)]
+	report = {
+		"ok": False,
+		"orchard": str(orchard),
+		"address": address,
+		"main_config": None,
+		"main_config_path": None,
+		"grovehost_machine_entry_point_site_config_folder": None,
+		"machine_files": [],
+		"checks": checks,
+	}
+	try:
+		main_config = grovehost_machine_entry_point_py_module.main_config(address)
+		main_config_path = grovehost_machine_entry_point_py_module.main_config_path(config_folder=config_folder)
+		site_config_folder = grovehost_machine_entry_point_py_module.site_config_folder(config_folder=config_folder)
+	except operating_system_py_module.OperatingSystemError:
+		# The service check has said that this `@Operating System` keeps no service, and
+		# where it keeps none there is no place for a file of the entry point.
+		return report
+	checks += [
 		_check_main_config(main_config_path, address=address),
 		_check_grovehost_machine_entry_point_site_config_folder(site_config_folder),
 	]
@@ -119,12 +134,10 @@ def entry_point_report(
 	)
 	checks += machine_file_checks
 	return {
+		**report,
 		"ok": all(check["status"] == _OK for check in checks),
-		"orchard": str(orchard),
-		"address": address,
-		"main_config": grovehost_machine_entry_point_py_module.main_config(address),
+		"main_config": main_config,
 		"main_config_path": str(main_config_path),
 		"grovehost_machine_entry_point_site_config_folder": str(site_config_folder),
 		"machine_files": machine_files,
-		"checks": checks,
 	}

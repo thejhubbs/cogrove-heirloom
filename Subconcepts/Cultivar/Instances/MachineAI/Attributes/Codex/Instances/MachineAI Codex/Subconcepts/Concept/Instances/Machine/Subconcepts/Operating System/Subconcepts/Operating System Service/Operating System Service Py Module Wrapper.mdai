@@ -18,7 +18,7 @@ Frozen `name`, `title`, `orchard` and `command`, for one `@Operating System Serv
 
 ## install_files
 
-Each file that has to be in place before a service of `kind` is started, as `{name, path, text}`. Writing one takes root.
+Each file that has to be in place before a service of `kind` is started, as `{name, path, text}`. Writing one takes root, and an `@Operating System` that keeps such a service with no root gives none.
 
 ### Use
 
@@ -82,7 +82,7 @@ list[dict]
 
 ## view_file
 
-The file that gives a service a package installed its `@Operating System Service - View` of `orchard`, as `{name, path, text}`. Writing it takes root.
+The file that gives a service a package installed its `@Operating System Service - View` of `orchard`, as `{name, path, text}`. Where the package starts no service of its own, the file is the service whole, and runs `command` in that view. `@Operating System Service Standard` says, for each `@Operating System`, who writes the file.
 
 ### Use
 
@@ -92,6 +92,7 @@ view_file(
 	title=<title>,
 	orchard=<orchard>,
 	owner=<owner>,
+	command=<command>,
 	system_folder=<system_folder>
 )
 ```
@@ -102,7 +103,7 @@ view_file(
 
 ##### Description
 
-The name its package gives the service.
+The name its package gives the service, which is the name of its `@Command`.
 
 ##### Positional
 
@@ -147,6 +148,18 @@ Who gives the view, in lowercase, which names the file.
 ##### Type
 
 str
+
+#### command
+
+##### Description
+
+The `@Command - Line` that runs the service, which begins with its `@Command`. A package that starts the service gives it already, and there it goes unread.
+
+##### Required
+
+##### Type
+
+Sequence[str]
 
 #### system_folder
 
@@ -227,7 +240,7 @@ str | None
 
 ## service_state
 
-How a service a package installed stands, as `{installed, running, starts_with_machine}`, each true or false.
+How a service a package installed stands, as `{installed, running, starts_with_machine}`, each true or false. Where the package starts no service of its own, `installed` is whether its `@Command` is there, and the other two speak of the service `view_file` gives.
 
 ### Use
 
@@ -277,6 +290,95 @@ dict[str, bool]
 ### Raises
 
 `@Operating System Py Module Wrapper - OperatingSystemError` where the `@Operating System` has no way to keep a service, or does not answer for one.
+
+---
+
+## service_config_folder
+
+The folder a service a package installed keeps its config in.
+
+### Use
+
+```
+service_config_folder(
+	<service>
+)
+```
+
+### Arguments Table
+
+#### service
+
+##### Description
+
+As `view_file` takes it.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Path
+
+### Raises
+
+`@Operating System Py Module Wrapper - OperatingSystemError` on an `@Operating System` with no way to keep a service within its bounds.
+
+---
+
+## service_holds_loopback_port
+
+Whether a service a package installed may hold `port` on the loopback address, the one the `@Machine` keeps to itself.
+
+### Use
+
+```
+service_holds_loopback_port(
+	<service>,
+	port=<port>
+)
+```
+
+### Arguments Table
+
+#### service
+
+##### Description
+
+As `view_file` takes it.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### port
+
+##### Required
+
+##### Type
+
+int
+
+### Returns
+
+#### Type
+
+bool
+
+### Raises
+
+As `service_config_folder` raises.
 
 ---
 

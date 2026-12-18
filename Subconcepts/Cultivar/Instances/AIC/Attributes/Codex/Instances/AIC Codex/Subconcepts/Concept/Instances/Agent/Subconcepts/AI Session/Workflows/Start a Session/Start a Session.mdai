@@ -42,7 +42,7 @@ In the `@Grove` on the `@Dev Branch`, `@Start a Session` runs `@Bring Staging In
 
 ## Each `@Artifact` as the `@AI Session` Found It
 
-In the `@Grove - Primary` on the `@Dev Branch`, `@Start a Session` sweeps `@Artifact History` before it runs `@Bring Staging In`, so a bad edit made in the `@AI Session` can be undone to the state the `@AI Session` started from.
+In the `@Grove - Primary`, `@Start a Session` sweeps `@Artifact History` before anything else changes the `@Folder`, so a bad edit made in the `@AI Session` can be undone to the state the `@AI Session` started from. It sweeps on whichever `@Version Control Branch` the `@Folder` is on, so an `@Heirloom` keeps each `@Artifact` written in it.
 
 ---
 

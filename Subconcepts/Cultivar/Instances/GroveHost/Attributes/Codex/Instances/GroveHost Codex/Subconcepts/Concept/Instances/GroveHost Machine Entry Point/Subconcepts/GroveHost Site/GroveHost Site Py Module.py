@@ -6,6 +6,7 @@ from pathlib import Path
 import py_bootstrap
 
 import env_file_py_module
+import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import mdai_file_py_module
 import orchard_py_module
@@ -135,7 +136,7 @@ def _grovehost_site(grove: Path, *, address: str, page: Path, heirloom: Path) ->
 		grove=grove,
 		name=name,
 		hostname=hostname,
-		address=f"{'http' if address == _LOCALHOST else 'https'}://{hostname}",
+		address=grovehost_machine_entry_point_py_module.site_address(hostname, address=address),
 	)
 	try:
 		grovehost_site = replace(grovehost_site, grovehost_program=grovehost_program_py_module.declared_grovehost_program(grove))

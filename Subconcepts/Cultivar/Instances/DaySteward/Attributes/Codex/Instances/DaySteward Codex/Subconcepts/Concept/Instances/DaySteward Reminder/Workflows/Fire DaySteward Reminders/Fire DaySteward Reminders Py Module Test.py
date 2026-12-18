@@ -89,7 +89,7 @@ def test_a_reminder_that_is_due_fires_as_its_alert_and_is_marked(grove) -> None:
 	reminder = _reminder(event_key="k1", minutes_before=10)
 	fired = fire_daysteward_reminders_py_module.fire_reminders()
 	assert grove["alerts"] == [
-		{"title": "Standup", "body": "Starts at 15:00.", "opens": None, "buttons": []}
+		{"title": "Standup", "body": "Starts at 15:00.", "opens": None}
 	]
 	assert fired == {
 		"due": 1,
@@ -114,7 +114,7 @@ def test_an_events_reminder_shows_the_event_as_it_is_when_it_fires(grove) -> Non
 	update_a_daysteward_event_py_module.update_event("k1", changes={"title": "Daily standup", "location": "Room 5,\n  second floor"})
 	fired = fire_daysteward_reminders_py_module.fire_reminders()
 	assert grove["alerts"] == [
-		{"title": "Daily standup", "body": "Starts at 15:00. Where: Room 5, second floor", "opens": None, "buttons": []}
+		{"title": "Daily standup", "body": "Starts at 15:00. Where: Room 5, second floor", "opens": None}
 	]
 	assert fired["reminders"][0]["title"] == "Daily standup"
 
@@ -158,7 +158,6 @@ def test_the_alert_that_fires_is_the_whole_alert_the_reminder_holds(grove) -> No
 		"title": "Call the dentist",
 		"body": "Ask about Thursday.",
 		"opens": {"chat": "`@Walk a DaySteward Brief Skill`"},
-		"buttons": [{"label": "Review", "opens": {"chat": "`@Walk a DaySteward Brief Skill`"}}],
 	}
 	_reminder(fires_at="2026-11-10T14:50:00", **alert)
 	fire_daysteward_reminders_py_module.fire_reminders()
@@ -281,7 +280,7 @@ def test_where_no_alert_shows_a_reminder_is_still_marked(grove) -> None:
 	"broken, why",
 	[
 		({"opens": "{not json"}, "`opens` holds text that is not JSON"),
-		({"buttons": json.dumps([{"label": "Review"}])}, "Each button holds"),
+		({"opens": json.dumps({"file": "Notes/My Brief.mdai"})}, "`opens` takes one link"),
 		({"title": "  "}, "`title` takes text"),
 	],
 )

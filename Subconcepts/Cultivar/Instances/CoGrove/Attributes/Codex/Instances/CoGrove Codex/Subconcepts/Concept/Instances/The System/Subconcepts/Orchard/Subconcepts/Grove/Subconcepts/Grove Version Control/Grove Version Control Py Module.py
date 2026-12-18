@@ -352,65 +352,14 @@ def _git_mv(
 	return version_control_py_module.run_git_raw(*args)
 
 
-# Case-only rename (e.g. ``Mdai`` vs ``MDAI``) needs a two-step
-# dance through a distinct intermediate name: a direct ``git mv -f``
-# renames a case-only FILE fine but fails on a case-only DIRECTORY
-# ("Invalid argument" on Windows), and ``shutil`` / ``os.rename``
-# mis-target because the destination "exists" under case folding.
-# Each leg is an ordinary (non-folding) rename, so files and
-# directories both work; ``git mv`` adds each one and keeps the
-# index's old→new tracking intact.
-def _move_case_only(*, old_abs: Path, new_abs: Path) -> None:
-	rel_old = py_lib_py_module.grove_path(old_abs)
-	rel_new = py_lib_py_module.grove_path(new_abs)
-	tmp_abs = new_abs.with_name(new_abs.name + "__caserename_tmp__")
-	rel_tmp = py_lib_py_module.grove_path(tmp_abs)
-
-	leg1 = _git_mv(rel_src=rel_old, rel_dst=rel_tmp)
-	if leg1.returncode == 0:
-		leg2 = _git_mv(rel_src=rel_tmp, rel_dst=rel_new)
-		if leg2.returncode != 0:
-			raise RuntimeError(
-				"case-only rename failed mid-flight (left at "
-				f"{rel_tmp!r}): {leg2.stderr.strip() or '<empty>'}"
-			)
-		return
-
-	# Untracked source: git won't ``mv`` it. Two-step os.rename.
-	try:
-		os.rename(old_abs, tmp_abs)
-		os.rename(tmp_abs, new_abs)
-	except OSError as os_err:
-		raise RuntimeError(
-			f"case-only rename failed.\n"
-			f"  git mv error: {leg1.stderr.strip() or '<empty>'}\n"
-			f"  os.rename error: {os_err}"
-		) from os_err
-
-
 def move(*, old_abs: Path, new_abs: Path) -> None:
 	rel_old = py_lib_py_module.grove_path(old_abs)
 	rel_new = py_lib_py_module.grove_path(new_abs)
 
-	# A case-only rename cannot go through a plain ``git mv`` — the
-	# destination IS the source under case folding, and ``git mv -f``
-	# still fails outright on directories. Route through the
-	# temp-name dance instead.
-	case_only = False
-	try:
-		case_only = (
-			old_abs.samefile(new_abs)
-			and old_abs.as_posix() != new_abs.as_posix()
-		)
-	except OSError:
-		case_only = False
-
-	if case_only:
-		_move_case_only(old_abs=old_abs, new_abs=new_abs)
-		return
-
 	# ``git mv`` lands a source inside an existing folder, and the
-	# ``shutil`` fallback overwrites an existing file.
+	# ``shutil`` fallback overwrites an existing file. On a disk that folds
+	# case, the source under a new case exists as well, and `@Move Files`
+	# makes that rename by way of another name.
 	if new_abs.exists():
 		raise ValueError(f"destination already exists: {rel_new}")
 

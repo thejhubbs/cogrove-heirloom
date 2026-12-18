@@ -5,6 +5,7 @@ import pytest
 import py_bootstrap  # noqa: F401
 
 import grovehost_site_py_module
+import operating_system_py_module
 import orchard_directory_web_builder_site_py_module
 import orchard_py_module
 
@@ -116,6 +117,13 @@ def test_a_grove_with_no_list_is_refused(orchard: Path) -> None:
 # ---------------------------------------------------------------------------
 # Staging
 # ---------------------------------------------------------------------------
+
+# Noor's `@Machine - Local` runs Ubuntu, whatever the tests themselves run on, so each
+# address is asked for with no port.
+@pytest.fixture(autouse=True)
+def on_ubuntu(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
+
 
 # The folder of a `@Grove`, with the two root files that make it one.
 def _plant(grove: Path) -> None:

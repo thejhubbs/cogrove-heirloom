@@ -38,6 +38,52 @@ A polkit rule lets the account of `@The User` start, stop and restart a service 
 
 The account of `@The User` cannot turn a service on at boot, so a boot service, `<kind>s.service`, starts each one the `@Heirloom` lists. It runs as `@The User`, and so starts nothing their account could not.
 
+### An Installed Service
+
+The package of a service gives it its unit, and its config folder, `/etc/<service>`. The `@Operating System Service - View` of the service is a drop-in beside that unit. The package of a service that answers the web gives it each port below 1024.
+
 ### Putting It in Place
 
 Each file is owned by root and read by every account, in a folder made where it is missing. `systemctl daemon-reload` then has systemd read them, `systemctl enable` turns the boot service on, and an installed service that was given a view is restarted.
+
+---
+
+## `@Mac OS`
+
+launchd keeps each service, as a LaunchAgent of `@The User`. launchd holds the LaunchAgents of an account from its login at the screen of the `@Machine` on, so a Mac that `@The User` is not logged in at keeps none.
+
+### LaunchAgent
+
+launchd has no template, so each service has a LaunchAgent of its own: a file in `~/Library/LaunchAgents`, named for the service. The name of a service of an `@Operating System Service - Kind` is `<kind>@`, then the path of its `@Grove` from the `@Orchard`, escaped as it is on `@Ubuntu OS`. A sync writes the LaunchAgent as it starts the service, and takes the LaunchAgent away as it stops the service.
+
+Each program the LaunchAgent starts is named by its path, so the LaunchAgent rests on no `PATH`. The program reads the `@Operating System Service - Words` from the `@Grove` as it starts, so a restart takes up a change in them. launchd starts a service again two seconds after it stops, however often that is. What the service prints is kept in `~/Library/Logs`, in a file named for the service.
+
+### View
+
+Each LaunchAgent starts its program through `sandbox-exec`, under a profile that closes `/Users` and opens what the service may see. Each folder above what the profile opens answers only that it is there. A link that leaves the `@Operating System Service - View` leads nowhere. What sits outside `/Users`, such as the Python of the `@Machine`, is still there to read.
+
+`@The User` owns folders outside `/Users` on a Mac, such as the one Homebrew installs under. The profile therefore lets the service write only what its view opens to writing, and where a program keeps things for a moment. Under any profile, a program that runs as another account, such as `sudo`, is refused.
+
+Apple marks `sandbox-exec` as deprecated, and ships it.
+
+### No Root
+
+`@The User` owns each LaunchAgent, and loads, restarts and lets go of one with `launchctl`, so nothing asks for root, and an `@Operating System Service - Kind` waits on no file before its first service.
+
+The profile closes each LaunchAgent to the service it bounds. Anything else that runs as `@The User` can change a LaunchAgent.
+
+### At Login
+
+A LaunchAgent comes back when `@The User` logs in, since nothing of theirs runs before that.
+
+### An Installed Service
+
+Homebrew starts no service for a package, and the LaunchAgent `brew services` writes holds no view. The LaunchAgent of a service a package installed is named `orchard-<service>`, and is the service whole: it runs the `@Command` of the service, from the `bin` of Homebrew, in a view of the `@Orchard`.
+
+The config folder of the service is `etc/<service>` under the folder Homebrew installs under. What the service keeps for itself sits in `var/<service>` there, which its view opens to writing, and `HOME` and the XDG folders of the service name that folder.
+
+macOS keeps each port below 1024 on the loopback address for root, and gives an account the same port on every address at once.
+
+### Putting It in Place
+
+The LaunchAgent of an installed service is written as `@The User`, in a folder made where it is missing, and `launchctl bootstrap gui/<uid> <file>` loads it. launchd reads the file once, as it loads it, so a LaunchAgent it already holds is let go first, with `launchctl bootout gui/<uid>/<name>`.

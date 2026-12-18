@@ -11,10 +11,9 @@ import operating_system_py_module
 _KETTLE = {
 	"title": "The kettle is on",
 	"body": "Tea in 4 minutes.",
-	"opens": "https://tea.test/kettle",
-	"buttons": [{"label": "Stop it", "opens": "tea://stop?why=too+hot&now=1"}],
+	"opens": "tea://kettle?why=too+hot&now=1",
 }
-_TITLE_ALONE = {"title": "The kettle is on", "body": None, "opens": None, "buttons": []}
+_TITLE_ALONE = {"title": "The kettle is on", "body": None, "opens": None}
 
 
 @pytest.fixture(autouse=True)
@@ -48,16 +47,14 @@ def _toast(sent: list[dict]) -> ElementTree.Element:
 	return ElementTree.fromstring(sent[0]["xml"])
 
 
-def test_a_notification_shows_as_a_toast_whose_links_windows_opens(windows) -> None:
+def test_a_notification_shows_as_a_toast_whose_link_windows_opens(windows) -> None:
 	sent = windows()
 	assert _show(_KETTLE) == {"shown": True, "why": None}
 	toast = _toast(sent)
-	assert toast.attrib == {"activationType": "protocol", "launch": "https://tea.test/kettle", "duration": "long"}
+	assert toast.attrib == {"activationType": "protocol", "launch": "tea://kettle?why=too+hot&now=1", "duration": "long"}
 	assert toast.find("visual/binding").attrib == {"template": "ToastGeneric"}
 	assert [text.text for text in toast.findall("visual/binding/text")] == ["The kettle is on", "Tea in 4 minutes."]
-	assert [action.attrib for action in toast.findall("actions/action")] == [
-		{"content": "Stop it", "activationType": "protocol", "arguments": "tea://stop?why=too+hot&now=1"}
-	]
+	assert toast.find("actions") is None
 
 
 def test_a_toast_carries_the_name_of_its_app(windows) -> None:
@@ -72,14 +69,6 @@ def test_a_title_alone_is_a_toast_no_click_opens(windows) -> None:
 	toast = _toast(sent)
 	assert toast.attrib == {"duration": "long"}
 	assert [text.text for text in toast.findall("visual/binding/text")] == ["The kettle is on"]
-	assert toast.find("actions") is None
-
-
-def test_a_toast_holds_as_many_buttons_as_a_notification_can(windows) -> None:
-	sent = windows()
-	limit = operating_system_notification_py_module.BUTTON_LIMIT
-	_show({**_KETTLE, "buttons": _KETTLE["buttons"] * limit})
-	assert len(_toast(sent).findall("actions/action")) == limit
 
 
 def test_text_from_anywhere_is_written_as_text(windows) -> None:
@@ -89,14 +78,92 @@ def test_text_from_anywhere_is_written_as_text(windows) -> None:
 		{
 			"title": "<b>Tom & \"Jerry's\"</b> \x07rang\x00",
 			"body": body,
-			"opens": None,
-			"buttons": [{"label": "Say \"hi\" & <go>", "opens": "tea://say?a=1&b=\"2\""}],
+			"opens": "tea://say?a=1&b=\"2\"",
 		}
 	)
 	toast = _toast(sent)
 	assert [text.text for text in toast.findall("visual/binding/text")] == ["<b>Tom & \"Jerry's\"</b> rang", body]
-	assert toast.find("actions/action").attrib["content"] == "Say \"hi\" & <go>"
-	assert toast.find("actions/action").attrib["arguments"] == "tea://say?a=1&b=\"2\""
+	assert toast.attrib["launch"] == "tea://say?a=1&b=\"2\""
+
+
+@pytest.fixture
+def mac(monkeypatch):
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
+
+	def _mac(*, exit_code: int = 0, stderr: str = "", raises: Exception | None = None) -> list[list[str]]:
+		sent: list[list[str]] = []
+
+		def _run(arguments: list[str]) -> subprocess.CompletedProcess:
+			sent.append(arguments)
+			if raises is not None:
+				raise raises
+			return subprocess.CompletedProcess(args=[], returncode=exit_code, stdout="", stderr=stderr)
+
+		monkeypatch.setattr(operating_system_notification_py_module, "_run_terminal_notifier", _run)
+		return sent
+
+	return _mac
+
+
+def test_on_a_mac_a_notification_shows_as_a_banner_whose_link_macos_opens(mac) -> None:
+	sent = mac()
+	assert _show(_KETTLE) == {"shown": True, "why": None}
+	assert sent == [
+		[
+			"-title", "\\The kettle is on",
+			"-subtitle", "\\Tea Shop",
+			"-message", "\\Tea in 4 minutes.",
+			"-open", "tea://kettle?why=too+hot&now=1",
+		]
+	]
+
+
+def test_on_a_mac_a_title_alone_names_its_app_as_the_body_and_no_click_opens(mac) -> None:
+	sent = mac()
+	assert _show(_TITLE_ALONE) == {"shown": True, "why": None}
+	assert sent == [["-title", "\\The kettle is on", "-message", "\\Tea Shop"]]
+
+
+def test_on_a_mac_text_that_begins_like_an_option_or_a_list_is_shown_as_text(mac) -> None:
+	sent = mac()
+	_show({"title": "[Tea] is ready", "body": "-o milk", "opens": None})
+	assert sent[0] == ["-title", "\\[Tea] is ready", "-subtitle", "\\Tea Shop", "-message", "\\-o milk"]
+
+
+def test_on_a_mac_notifications_held_off_are_not_shown_and_say_why(mac) -> None:
+	mac(exit_code=3, stderr="Notifications are turned off for this application.\nEnable them in System Settings > Notifications.\n")
+	assert _show(_KETTLE) == {
+		"shown": False,
+		"why": (
+			"`terminal-notifier` did not show the notification: Notifications are turned off for this "
+			"application. Enable them in System Settings > Notifications.."
+		),
+	}
+
+
+@pytest.mark.parametrize(
+	"raised",
+	[FileNotFoundError(2, "No such file or directory"), subprocess.TimeoutExpired(cmd="terminal-notifier", timeout=30)],
+)
+def test_on_a_mac_with_no_terminal_notifier_nothing_shows_and_nothing_is_raised(mac, raised) -> None:
+	mac(raises=raised)
+	shown = _show(_KETTLE)
+	assert shown["shown"] is False
+	assert shown["why"].startswith("`terminal-notifier` does not run here: ")
+
+
+def test_terminal_notifier_is_started_by_its_name_and_given_each_argument(monkeypatch) -> None:
+	seen: dict = {}
+
+	def _run(command_line: list[str], **options) -> subprocess.CompletedProcess:
+		seen["command_line"] = command_line
+		seen["options"] = options
+		return subprocess.CompletedProcess(args=command_line, returncode=0, stdout="", stderr="")
+
+	monkeypatch.setattr(subprocess, "run", _run)
+	assert operating_system_notification_py_module._run_terminal_notifier(["-message", "\\Tea"]).returncode == 0
+	assert seen["command_line"] == ["terminal-notifier", "-message", "\\Tea"]
+	assert (seen["options"]["timeout"], seen["options"]["capture_output"]) == (30, True)
 
 
 def test_a_system_with_no_way_to_show_one_shows_nothing_and_says_so(windows, monkeypatch) -> None:

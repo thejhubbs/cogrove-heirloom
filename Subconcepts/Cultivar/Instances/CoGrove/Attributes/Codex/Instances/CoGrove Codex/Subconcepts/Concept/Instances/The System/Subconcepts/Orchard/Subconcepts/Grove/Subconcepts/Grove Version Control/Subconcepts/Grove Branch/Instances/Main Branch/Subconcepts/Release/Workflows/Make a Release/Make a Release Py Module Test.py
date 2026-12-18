@@ -537,6 +537,15 @@ def test_without_a_remote_the_main_branch_moves_on_the_machine_and_is_tagged_the
 	assert _git("status", "--porcelain", root=grove) == ""
 
 
+# ...and the git of the `@Machine` signs each tag.
+def test_without_a_remote_the_tag_is_a_plain_one_where_git_signs_each_tag(grove: Path) -> None:
+	staging_branch = _land(grove, name="first")
+	_git("config", "tag.gpgsign", "true", root=grove)
+	result = make_a_release_py_module.make_a_release(release=staging_branch)
+	assert (result["ok"], result["status"]) == (True, "released")
+	assert _git("cat-file", "-t", "refs/tags/v0.1", root=grove).strip() == "commit"
+
+
 # The `@Main Branch` was given a commit of its own on the `@Machine`.
 def test_without_a_remote_a_main_branch_that_parted_is_not_moved(grove: Path) -> None:
 	staging_branch = _land(grove, name="first")
