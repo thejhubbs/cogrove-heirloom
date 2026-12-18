@@ -54,9 +54,9 @@ import sync_a_grovehost_machine_entry_point_py_module
 def test_a_sync_lands_a_grovehost_machine_entry_point_site_config_for_each_grove(machine: _Machine) -> None:
 	report = machine.sync()
 	assert report["ok"] is True
-	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom.caddy", "sandbox.caddy"]
+	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom-grove.caddy", "sandbox.caddy"]
 	assert [(grove["grove"], grove["served"], grove["answered"]) for grove in report["groves"]] == [
-		("Heirloom", True, True),
+		("Heirloom Grove", True, True),
 		("Guest Book", True, True),
 		("Sandbox", True, True),
 	]
@@ -107,7 +107,7 @@ def test_the_file_of_a_local_grove_that_asks_for_a_password(machine: _Machine) -
 #        page it ships, from the `@Heirloom`'s own copy.
 def test_a_grove_that_declares_no_folder_shows_the_page_it_ships(machine: _Machine) -> None:
 	machine.sync()
-	assert f'\troot * "{machine.page}"\n' in (machine.grovehost_machine_entry_point_site_config_folder / "heirloom.caddy").read_text(encoding="utf-8")
+	assert f'\troot * "{machine.page}"\n' in (machine.grovehost_machine_entry_point_site_config_folder / "heirloom-grove.caddy").read_text(encoding="utf-8")
 
 
 #     ...And where the `@GroveHost Machine Entry Point - Address` is a domain, a
@@ -180,7 +180,7 @@ def test_a_grovehost_machine_entry_point_site_config_is_open_to_the_services_acc
 def test_at_localhost_a_grove_is_asked_for_at_the_address_of_the_machine(machine: _Machine) -> None:
 	report = machine.sync()
 	assert machine.asked == [
-		("http://127.0.0.1/", "heirloom.localhost"),
+		("http://127.0.0.1/", "heirloom-grove.localhost"),
 		("http://127.0.0.1/", "guest-book.localhost"),
 		("http://127.0.0.1/", "sandbox.localhost"),
 	]
@@ -199,7 +199,7 @@ def test_a_remote_grove_is_asked_for_over_https(machine: _Machine) -> None:
 	machine.statuses["sandbox"] = None
 	report = machine.sync()
 	assert machine.asked == [
-		("https://heirloom.robins-orchard.example/", None),
+		("https://heirloom-grove.robins-orchard.example/", None),
 		("https://guest-book.robins-orchard.example/", None),
 		("https://sandbox.robins-orchard.example/", None),
 	]
@@ -213,7 +213,7 @@ def test_a_remote_grove_is_asked_for_over_https(machine: _Machine) -> None:
 def test_a_sync_with_nothing_new_writes_nothing(machine: _Machine) -> None:
 	first = machine.sync()
 	second = machine.sync()
-	assert first["written"] == ["guest-book.caddy", "heirloom.caddy", "sandbox.caddy"]
+	assert first["written"] == ["guest-book.caddy", "heirloom-grove.caddy", "sandbox.caddy"]
 	assert (second["ok"], second["written"], second["removed"]) == (True, [], [])
 	assert machine.ran[-1][0][:2] == ["caddy", "reload"]
 
@@ -227,7 +227,7 @@ def test_the_file_of_a_grove_no_longer_there_is_removed(machine: _Machine) -> No
 	(machine.grovehost_machine_entry_point_site_config_folder / "notes.txt").write_text("the sync writes this folder\n", encoding="utf-8")
 	report = machine.sync()
 	assert report["removed"] == ["old-shed.caddy"]
-	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom.caddy", "notes.txt", "sandbox.caddy"]
+	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom-grove.caddy", "notes.txt", "sandbox.caddy"]
 
 
 # ...But Sandbox's folder is gone since the last sync. Its
@@ -238,7 +238,7 @@ def test_a_grove_that_is_not_served_stops_no_other(machine: _Machine) -> None:
 	_declare(machine.sandbox, folder="Missing")
 	report = machine.sync()
 	assert (report["ok"], report["removed"]) == (True, ["sandbox.caddy"])
-	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom.caddy"]
+	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom-grove.caddy"]
 	sandbox = _grove(report["groves"], name="Sandbox")
 	assert (sandbox["served"], sandbox["status"], sandbox["answered"]) == (False, None, False)
 	assert ("http://127.0.0.1/", "sandbox.localhost") not in machine.asked[3:]
@@ -253,7 +253,7 @@ def test_a_sync_of_an_orchard_under_a_dot_folder_removes_each_file(machine: _Mac
 	done = len(machine.ran)
 	report = machine.sync()
 	assert (report["ok"], report["written"]) == (True, [])
-	assert report["removed"] == ["guest-book.caddy", "heirloom.caddy", "sandbox.caddy"]
+	assert report["removed"] == ["guest-book.caddy", "heirloom-grove.caddy", "sandbox.caddy"]
 	assert _texts(machine.grovehost_machine_entry_point_site_config_folder) == {}
 	assert [grove["answered"] for grove in report["groves"]] == [False, False, False]
 	assert len(machine.asked) == 3
@@ -267,7 +267,7 @@ def test_a_password_caddy_does_not_hash_leaves_its_grove_unserved(machine: _Mach
 	report = machine.sync()
 	guest_book = _grove(report["groves"], name="Guest Book")
 	assert (guest_book["served"], guest_book["reason"], guest_book["folder"]) == (False, "Caddy gave no hash of its password", None)
-	assert (report["ok"], sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder))) == (True, ["heirloom.caddy", "sandbox.caddy"])
+	assert (report["ok"], sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder))) == (True, ["heirloom-grove.caddy", "sandbox.caddy"])
 
 
 # ...But Caddy refuses the new set. The `@GroveHost Machine Entry Point - Site Config - Folder`
@@ -292,7 +292,7 @@ def test_a_reload_that_fails_is_reported(machine: _Machine) -> None:
 	report = machine.sync()
 	assert report["ok"] is False
 	assert report["detail"].endswith("Caddy did not reload: Error: sending configuration to instance: connection refused")
-	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom.caddy", "sandbox.caddy"]
+	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom-grove.caddy", "sandbox.caddy"]
 
 
 # ...But an address does not answer as its `@Grove` should.
@@ -353,7 +353,7 @@ def test_the_grovehost_program_of_a_grove_is_started(machine: _Machine) -> None:
 	_run_grovehost_program(machine.guest_book, port=18100)
 	report = machine.sync()
 	assert (machine.guest_book / ".cache/grovehost-program").read_text(encoding="utf-8") == "serve_guest_book_py_service\n--port\n18100\n"
-	assert (machine.heirloom / ".cache/grovehost-programs").read_text(encoding="utf-8") == "Groves-Guest\\x20Book\n"
+	assert (machine.heirloom / ".cache/grovehost-programs").read_text(encoding="utf-8") == "Subconcepts-Grove-Instances-Guest\\x20Book\n"
 	command_lines = [argv for argv, _ in machine.ran]
 	assert command_lines.index(["caddy", "reload", "--config", str(machine.config_folder / "Caddyfile")]) < command_lines.index(
 		["systemctl", "--no-ask-password", "start", _GUEST_BOOK]
@@ -374,7 +374,7 @@ def test_the_grovehost_program_of_a_grove_is_started(machine: _Machine) -> None:
 	}
 	assert _grove(machine.listed(), name="Guest Book")["port"] == 18100
 	assert json.loads((machine.heirloom / ".cache/grovehost-sites.json").read_text(encoding="utf-8")) == [
-		{"grove": "Heirloom", "address": "http://heirloom.localhost"},
+		{"grove": "Heirloom Grove", "address": "http://heirloom-grove.localhost"},
 		{"grove": "Guest Book", "address": "http://guest-book.localhost"},
 		{"grove": "Sandbox", "address": "http://sandbox.localhost"},
 	]
@@ -452,11 +452,11 @@ def test_two_groves_on_one_port_run_neither_grovehost_program(machine: _Machine)
 def test_a_set_caddy_refuses_changes_no_grovehost_program(machine: _Machine) -> None:
 	_run_grovehost_program(machine.guest_book, port=18100)
 	(machine.heirloom / ".cache").mkdir()
-	(machine.heirloom / ".cache/grovehost-programs").write_text("Groves-Old\\x20Shed\n", encoding="utf-8")
+	(machine.heirloom / ".cache/grovehost-programs").write_text("Subconcepts-Grove-Instances-Old\\x20Shed\n", encoding="utf-8")
 	machine.answers["caddy validate"] = (1, "", "Error: adapting config using caddyfile: unrecognized directive: rot\n")
 	report = machine.sync()
 	assert (report["ok"], report["units"]) == (False, None)
-	assert _texts(machine.heirloom / ".cache") == {"grovehost-programs": "Groves-Old\\x20Shed\n"}
+	assert _texts(machine.heirloom / ".cache") == {"grovehost-programs": "Subconcepts-Grove-Instances-Old\\x20Shed\n"}
 	assert _program_command_lines(machine) == []
 	assert _grove(report["groves"], name="Guest Book")["unit"] is None
 
@@ -544,8 +544,8 @@ _HASH = "$2a$14$MadeUpHashOfTheMadeUpPassword.For.A.Test"
 _SERVING = "LoadState=loaded\nActiveState=active\nUnitFileState=enabled"
 
 # The unit that runs the `@GroveHost Program` of each `@Grove` that declares one.
-_GUEST_BOOK = "grovehost-program@Groves-Guest\\x20Book.service"
-_SANDBOX = "grovehost-program@Groves-Sandbox.service"
+_GUEST_BOOK = "grovehost-program@Subconcepts-Grove-Instances-Guest\\x20Book.service"
+_SANDBOX = "grovehost-program@Subconcepts-Grove-Instances-Sandbox.service"
 
 # `@GroveHost Site`, as its path from the `@Grove` `@Folder - Root`. Each
 # `@Grove` holds its declaration there, and the `@Heirloom` its copy of the page.
@@ -587,7 +587,7 @@ class _Machine:
 	# The status the address of each `@Grove` answers with, by the Url Name
 	# of the `@Grove`. `None` is an address nothing answers at.
 	statuses: dict[str, int | None] = field(
-		default_factory=lambda: {"heirloom": 200, "sandbox": 200, "guest-book": 401}
+		default_factory=lambda: {"heirloom-grove": 200, "sandbox": 200, "guest-book": 401}
 	)
 	# Each `@Command - Line` run with what it was given on standard input, and
 	# each address asked for with the hostname sent, in order.

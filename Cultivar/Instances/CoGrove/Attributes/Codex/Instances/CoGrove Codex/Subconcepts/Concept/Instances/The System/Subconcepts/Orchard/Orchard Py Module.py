@@ -21,8 +21,8 @@ HEIRLOOM_CHANNELS = (
 # The two root files that make every other file of a `@Grove` importable.
 GROVE_MARKERS = ("py_entry.py", "py_bootstrap.py")
 
-_HEIRLOOM_FOLDER = Path("Heirloom")
-_GROVES_FOLDER = Path("Groves")
+_HEIRLOOM_FOLDER = Path("Attributes/Heirloom Grove")
+_GROVES_FOLDER = Path("Subconcepts/Grove/Instances")
 
 
 def is_grove(folder: Path) -> bool:

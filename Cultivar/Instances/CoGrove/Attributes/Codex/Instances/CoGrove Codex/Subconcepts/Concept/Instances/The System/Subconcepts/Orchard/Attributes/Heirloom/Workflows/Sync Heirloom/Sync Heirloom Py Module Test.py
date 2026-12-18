@@ -19,7 +19,7 @@ import sync_heirloom_py_module
 # tagged `v0.0`.
 #
 # The `@Orchard` of `@The User` holds an `@Heirloom`, a clone of that remote on the
-# `@Heirloom - Channel` they chose, beside an empty `Groves/`. They filled one `@Artifact` in it,
+# `@Heirloom - Channel` they chose, with no other `@Grove` yet. They filled one `@Artifact` in it,
 # which git ignores, and keep a note of their own at its root, which git does
 # not track.
 #

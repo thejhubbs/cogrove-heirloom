@@ -35,7 +35,7 @@ def test_the_directory_lists_each_grove_with_its_address(orchard: Path) -> None:
 	_sync(orchard, address="localhost")
 	assert orchard_directory_web_builder_site_py_module.get_groves({}, root=orchard_py_module.heirloom_folder(orchard)) == {
 		"groves": [
-			{"name": "Heirloom", "address": "http://heirloom.localhost"},
+			{"name": "Heirloom Grove", "address": "http://heirloom-grove.localhost"},
 			{"name": "Bakery", "address": "http://bakery.localhost"},
 			{"name": "Reading List", "address": "http://reading-list.localhost"},
 		]
@@ -55,7 +55,7 @@ def test_each_address_is_the_one_this_machine_serves(orchard: Path) -> None:
 	_sync(orchard, address="noors-orchard.example")
 	listed = orchard_directory_web_builder_site_py_module.get_groves({}, root=orchard_py_module.heirloom_folder(orchard))
 	assert [grove["address"] for grove in listed["groves"]] == [
-		"https://heirloom.noors-orchard.example",
+		"https://heirloom-grove.noors-orchard.example",
 		"https://bakery.noors-orchard.example",
 		"https://reading-list.noors-orchard.example",
 	]

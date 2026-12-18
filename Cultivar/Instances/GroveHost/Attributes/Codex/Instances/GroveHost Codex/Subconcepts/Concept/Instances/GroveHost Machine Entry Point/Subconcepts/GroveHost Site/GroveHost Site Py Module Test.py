@@ -35,7 +35,7 @@ import orchard_py_module
 # Robin's `@Agent` reads the list, and each `@Grove` is served.
 def test_each_grove_of_the_orchard_is_served(machine: _Machine) -> None:
 	assert [(grove["grove"], grove["served"]) for grove in machine.listed()] == [
-		("Heirloom", True),
+		("Heirloom Grove", True),
 		("Guest Book", True),
 		("Sandbox", True),
 	]
@@ -56,9 +56,9 @@ def test_each_grove_of_the_orchard_is_served(machine: _Machine) -> None:
 def test_each_grove_is_listed_at_its_name_under_localhost(machine: _Machine) -> None:
 	assert machine.listed() == [
 		{
-			"grove": "Heirloom",
+			"grove": "Heirloom Grove",
 			"root": str(machine.heirloom),
-			"address": "http://heirloom.localhost",
+			"address": "http://heirloom-grove.localhost",
 			"served": True,
 			"reason": None,
 			"folder": str(machine.page),
@@ -111,7 +111,7 @@ def test_the_list_never_holds_the_password(machine: _Machine) -> None:
 def test_under_a_domain_each_grove_is_listed_under_it(machine: _Machine) -> None:
 	_rent(machine)
 	assert [grove["address"] for grove in machine.listed()] == [
-		"https://heirloom.robins-orchard.example",
+		"https://heirloom-grove.robins-orchard.example",
 		"https://guest-book.robins-orchard.example",
 		"https://sandbox.robins-orchard.example",
 	]
@@ -123,7 +123,7 @@ def test_under_a_domain_each_grove_is_listed_under_it(machine: _Machine) -> None
 def test_a_grove_may_ask_for_a_password_and_declare_no_folder(machine: _Machine) -> None:
 	_declare(machine.heirloom, password=True)
 	(machine.heirloom / ".env").write_text(f"GROVEHOST_SITE_PASSWORD={_PASSWORD}\n", encoding="utf-8")
-	heirloom = _grove(machine.listed(), name="Heirloom")
+	heirloom = _grove(machine.listed(), name="Heirloom Grove")
 	assert (heirloom["served"], heirloom["folder"], heirloom["password"]) == (True, str(machine.page), True)
 
 
@@ -135,7 +135,7 @@ def test_a_grove_whose_name_makes_no_hostname_is_not_served(machine: _Machine) -
 	notes = _grove(listed, name="Notes & Things")
 	assert (notes["address"], notes["served"]) == (None, False)
 	assert "makes no hostname: `notes-&-things`" in notes["reason"]
-	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom", "Guest Book", "Sandbox"]
+	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom Grove", "Guest Book", "Sandbox"]
 
 
 # ...But Robin renamed a `@Grove` in place to `guest_book`, which makes the
@@ -225,11 +225,11 @@ def test_an_orchard_under_a_dot_folder_serves_no_grove(machine: _Machine) -> Non
 	_hide(machine)
 	listed = machine.listed()
 	assert [(grove["address"], grove["served"]) for grove in listed] == [
-		("http://heirloom.localhost", False),
+		("http://heirloom-grove.localhost", False),
 		("http://guest-book.localhost", False),
 		("http://sandbox.localhost", False),
 	]
-	assert _grove(listed, name="Heirloom")["reason"] == (
+	assert _grove(listed, name="Heirloom Grove")["reason"] == (
 		f"the path of its folder holds the dot-folder `.orchards`, which hides every file in it: {machine.page}"
 	)
 	assert f"`.orchards`, which hides every file in it: {machine.sandbox / 'Web'}" in _grove(listed, name="Sandbox")["reason"]
@@ -253,7 +253,7 @@ def test_a_declaration_that_cannot_be_read_is_not_served(machine: _Machine, writ
 	sandbox = _grove(listed, name="Sandbox")
 	assert sandbox["served"] is False
 	assert sandbox["reason"].startswith("its declaration cannot be read")
-	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom", "Guest Book"]
+	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom Grove", "Guest Book"]
 
 
 # ...But Guest Book asks for a password and none can be had.
@@ -314,7 +314,7 @@ def test_the_heirloom_reads_back_each_grove_and_its_address(machine: _Machine) -
 	path = grovehost_site_py_module.write_grovehost_site_list(orchard=machine.orchard, groves=machine.listed())
 	assert path == machine.heirloom / ".cache/grovehost-sites.json"
 	assert grovehost_site_py_module.listed_grovehost_sites(root=machine.heirloom) == [
-		{"grove": "Heirloom", "address": "http://heirloom.localhost"},
+		{"grove": "Heirloom Grove", "address": "http://heirloom-grove.localhost"},
 		{"grove": "Guest Book", "address": "http://guest-book.localhost"},
 		{"grove": "Sandbox", "address": "http://sandbox.localhost"},
 	]

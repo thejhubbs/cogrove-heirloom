@@ -13,5 +13,5 @@ A `@Py Script` is asked for by its `@Py Script Wrapper`, in place of the `@Py CL
 ```
 `@Command - Run` `npm ci`
 `@Command - Run` `systemctl enable --now caddy`, as root
-`@Command - Run` `@Install Dependencies Py Script Wrapper`, from `Heirloom/`
+`@Command - Run` `@Install Dependencies Py Script Wrapper`, from `Attributes/Heirloom Grove/`
 ```

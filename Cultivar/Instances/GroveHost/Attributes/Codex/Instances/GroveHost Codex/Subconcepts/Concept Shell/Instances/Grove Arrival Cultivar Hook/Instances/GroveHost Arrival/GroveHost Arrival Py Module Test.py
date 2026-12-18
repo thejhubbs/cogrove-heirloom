@@ -7,7 +7,7 @@ import orchard_py_module
 import grovehost_arrival_py_module
 
 
-# An `@Orchard` whose `@Heirloom` holds the entry point, and a bakery in `Groves/`
+# An `@Orchard` whose `@Heirloom` holds the entry point, and a bakery in the same `@Orchard`
 # that new work has just arrived in. Each `@Command - Run` is stood in for.
 
 _SYNC = "sync_a_grovehost_machine_entry_point_py_script"
@@ -36,7 +36,7 @@ class _Served:
 			return {
 				"ok": True,
 				"units": {"started": self.started, "restarted": []},
-				"groves": [{"grove": "Heirloom", "unit": None}, {"grove": "Bakery", "unit": self.unit}],
+				"groves": [{"grove": "Heirloom Grove", "unit": None}, {"grove": "Bakery", "unit": self.unit}],
 			}
 		return {"running": self.running}
 

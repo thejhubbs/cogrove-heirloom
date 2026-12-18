@@ -30,7 +30,7 @@ The name of the `@Orchard` is the name of its root `@Folder`. It gives `@The Use
 
 A `@Grove` belongs to an `@Orchard` as soon as its `@Folder` is in place. The positions of the `@Folder`s alone tell each `@Grove` which `@Orchard` it belongs to and which `@Grove` serves it.
 
-An `@Orchard` holds both `Heirloom/` and `Groves/` at its root. The `@Grove` at `Heirloom/` serves the `@Orchard`. Each other `@Grove` is planted or cloned directly under `Groves/`. A `@Grove` anywhere else sits outside an `@Orchard`.
+An `@Orchard` holds both `Attributes/Heirloom Grove/` and `Subconcepts/Grove/Instances/`. The `@Grove` at `Attributes/Heirloom Grove/` serves the `@Orchard`. Each other `@Grove` is planted or cloned directly under `Subconcepts/Grove/Instances/`. A `@Grove` anywhere else sits outside an `@Orchard`.
 
 The `@Heirloom` is an `@Instance` of `@Grove`. Its place apart from the other applications marks its role as an `@Attribute` of the `@Orchard` (`@Heirloom - Serves the Orchard`).
 

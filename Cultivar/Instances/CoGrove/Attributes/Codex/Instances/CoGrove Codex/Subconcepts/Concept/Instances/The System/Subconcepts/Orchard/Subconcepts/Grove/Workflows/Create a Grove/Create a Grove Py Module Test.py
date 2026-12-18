@@ -70,7 +70,7 @@ def test_validate_destination_refuses_nesting_and_clutter(tmp_path: Path) -> Non
 	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="not a `@Grove`"):
 		create_a_grove_py_module._validate_destination(source=tmp_path / "nowhere", destination=tmp_path / "X")
 	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):
-		create_a_grove_py_module._validate_destination(source=source, destination=source / "Groves/X")
+		create_a_grove_py_module._validate_destination(source=source, destination=source / "Nested/X")
 	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="contains the source"):
 		create_a_grove_py_module._validate_destination(source=source, destination=tmp_path)
 	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):
@@ -151,8 +151,8 @@ def test_run_py_script_returns_the_child_json(tmp_path: Path, monkeypatch) -> No
 def test_plant_validates_before_writing(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
 	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):
-		create_a_grove_py_module.plant(source / "Groves/Sandbox", source=source)
-	assert not (source / "Groves").exists()
+		create_a_grove_py_module.plant(source / "Nested/Sandbox", source=source)
+	assert not (source / "Nested").exists()
 
 
 def test_plant_starts_from_the_commit_its_source_holds(tmp_path: Path, monkeypatch) -> None:
@@ -413,7 +413,7 @@ def test_plant_refuses_a_hostname_another_grove_of_the_orchard_holds(tmp_path: P
 	heirloom = _make_committed_grove(orchard_py_module.heirloom_folder(tmp_path / "Orchard")).resolve()
 	groves = orchard_py_module.groves_folder(tmp_path / "Orchard")
 	planted = _make_grove(groves / "Tea Shop")
-	for name, holder in (("heirloom", heirloom), ("tea_shop", planted), ("TEA-SHOP", planted)):
+	for name, holder in (("heirloom_grove", heirloom), ("tea_shop", planted), ("TEA-SHOP", planted)):
 		with pytest.raises(
 			create_a_grove_py_module.CreateAGroveError,
 			match=re.escape(f"which the `@Grove` at {holder} holds"),
