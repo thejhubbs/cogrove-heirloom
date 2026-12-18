@@ -1,4 +1,4 @@
-# Give a Landing
+# Contribute a Landing
 
 Offer each `@Landing` a fork holds to the `@Remote Repository` the fork was made from, as one pull request against its `@Staging Branch`.
 
@@ -6,7 +6,7 @@ Offer each `@Landing` a fork holds to the `@Remote Repository` the fork was made
 
 ## Between Two Owners
 
-A `@Grove` whose `@Remote Repository` is a fork lands its work on the fork, through `@Make a Landing`, and whoever owns the other `@Remote Repository` decides what lands there. `@Give a Landing` opens the pull request and makes no `@Landing`. `@Accept a Landing` is how the other side takes it in.
+A `@Grove` whose `@Remote Repository` is a fork lands its work on the fork, through `@Make a Landing`, and whoever owns the other `@Remote Repository` decides what lands there. `@Contribute a Landing` opens the pull request and makes no `@Landing`. `@Accept a Landing` is how the other side takes it in.
 
 ---
 
