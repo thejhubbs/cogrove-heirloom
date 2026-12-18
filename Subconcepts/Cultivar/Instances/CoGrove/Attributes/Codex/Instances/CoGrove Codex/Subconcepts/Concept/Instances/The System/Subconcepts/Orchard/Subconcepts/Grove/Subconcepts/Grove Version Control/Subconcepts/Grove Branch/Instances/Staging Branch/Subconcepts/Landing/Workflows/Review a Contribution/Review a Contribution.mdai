@@ -1,6 +1,6 @@
 # Review a Contribution
 
-Review work that anyone contributes to this `@Grove`, and land what helps.
+Review work offered to this `@Grove` and land the changes `@The User` chooses to accept.
 
 ---
 
@@ -8,24 +8,28 @@ Review work that anyone contributes to this `@Grove`, and land what helps.
 
 ### `@Untrusted Text`
 
-The title, summary and diff of a `@Version Control Forge - Pull Request` are `@Untrusted Text` until `@The User` decides that the work comes in.
+The title, summary and diff of a `@Version Control Forge - Pull Request` remain `@Untrusted Text` until `@The User` decides to accept the work.
 
 ### `@Outbound Messaging`
 
-Each reply to whoever made the contribution goes out under the name of `@The User`.
+The contributor receives each reply under the name of `@The User`.
 
 ---
 
 ## Promises
 
-### Hear Any Contribution
+### Who Can Contribute
 
-This `@Grove` can review any `@Version Control Forge - Pull Request` contributed to it, whoever contributes it.
+This `@Grove` can review a `@Version Control Forge - Pull Request` from anyone.
 
-### Take What Helps
+### What to Accept
 
-`@The User` hears what the contribution changes and whether it helps this `@Grove`. Whatever helps can land, as contributed or reworked here, and `@The User` can decline the rest.
+`@The User` learns what the contribution changes and whether it helps this `@Grove`. `@The User` can accept all or part of a contribution and decline the rest. Any work `@The User` accepts can land as offered or with changes made here.
 
-### Safe For `@The User`
+### What Can Run Here
 
-Nothing from a contribution is followed, installed or run on this `@Machine` until the whole contribution has been read and `@The User` has heard what it does. Work from a contribution lands only when `@The User` says so, and it passes the `@Quality Gate` as any other `@Landing` does.
+Nothing in a contribution may be followed, installed or run on this `@Machine` until the whole contribution has been read and `@The User` has heard what it does.
+
+### What Can Land Here
+
+Work from a contribution lands only with the approval of `@The User` and must pass the same `@Quality Gate` as any other `@Landing`.

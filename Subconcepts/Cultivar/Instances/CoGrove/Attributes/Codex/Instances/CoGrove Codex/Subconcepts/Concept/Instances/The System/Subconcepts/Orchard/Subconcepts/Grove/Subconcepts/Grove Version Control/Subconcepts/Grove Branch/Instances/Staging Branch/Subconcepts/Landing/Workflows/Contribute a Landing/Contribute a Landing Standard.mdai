@@ -2,24 +2,26 @@
 
 ---
 
-## Built on the Other `@Staging Branch`
+## Where the Contribution Starts
 
-The contribution starts from the commit that the `@Staging Branch` of the other `@Grove` holds when the contribution is made, and the contribution asks to land on that `@Staging Branch`. The `@Grove` that contributes settles each conflict between its work and the work of the other `@Grove` before the contribution is made.
+The contribution asks to land on the `@Staging Branch` of the other `@Grove`. Its starting point is the latest commit on that `@Staging Branch` when the contribution is offered.
 
----
-
-## By the Rules of the Other `@Grove`
-
-The contributed work follows each `@Standard` of the other `@Grove` and passes the `@Quality Gate` of the other `@Grove` before the contribution is made.
+The contributing `@Grove` resolves any conflicts with the work in the other `@Grove` before offering the change.
 
 ---
 
-## Its Title and Summary
+## Which Rules Apply
 
-The contribution carries a title and summary written as `@Staging Changeset - Its Title and Summary` describes. The summary says how the work helps the other `@Grove`. The summary also repeats each paragraph that begins with "Action needed:" in the summary of each `@Landing` the contribution draws on.
+Before the change is offered, the work must meet every `@Standard` of the other `@Grove` and pass its `@Quality Gate`.
 
 ---
 
-## Seen Before It Leaves
+## Title and Summary
 
-`@The User` sees the whole difference, the title and the summary before any of them reaches GitHub. A `@Version Control - Push` to a public repository publishes the difference, so `@The User` approves the difference before the `@Version Control - Push`.
+The title and summary follow `@Staging Changeset - Its Title and Summary`. The summary explains how the change helps the other `@Grove` and repeats every paragraph beginning with "Action needed:" from the summary of each `@Landing` the contribution draws on.
+
+---
+
+## Approval Before Publication
+
+`@The User` sees the full diff, title and summary before any of them reaches GitHub. A `@Version Control - Push` to a public `@Version Control Repository` publishes the diff, so `@The User` must approve the diff before the push.

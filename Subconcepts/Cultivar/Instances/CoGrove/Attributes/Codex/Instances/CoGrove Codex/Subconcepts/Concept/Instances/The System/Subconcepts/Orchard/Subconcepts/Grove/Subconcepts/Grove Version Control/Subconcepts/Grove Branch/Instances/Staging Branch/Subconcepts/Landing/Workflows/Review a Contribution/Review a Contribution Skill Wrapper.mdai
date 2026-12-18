@@ -1,6 +1,6 @@
 # Review a Contribution Skill Wrapper
 
-A pull request from outside, a contribution from a stranger, reviewing what someone else sent.
+Review a `@Version Control Forge - Pull Request` from another project or a contribution from a stranger.
 
 ---
 
@@ -19,20 +19,20 @@ Pull Request: <Number>
 
 #### Description
 
-The number of the `@Version Control Forge - Pull Request` to review.
+The number of the `@Version Control Forge - Pull Request` to review. When `@The User` names a contribution, they give permission to read it.
 
 #### Default
 
-Each open contribution will be listed, and none will be read.
+Open contributions will be listed for `@The User` without reading their contents.
 
 ---
 
 ## Outcome
 
-A verdict on the contribution for `@The User`, and a `@Landing` of whatever `@The User` takes.
+A recommendation for `@The User` and a `@Landing` for any work they accept.
 
 ---
 
 ## Promise
 
-Nothing from a contribution will run on this `@Machine` before `@The User` has heard what it does. Whatever lands will be a sound `@Landing` of this `@Grove`, reworked wherever this `@Grove` needed it.
+Nothing from the contribution will run on this `@Machine` until `@The User` has heard what it does. Accepted work will be adapted wherever this `@Grove` needs a change and held to the same rules as any other `@Landing`.

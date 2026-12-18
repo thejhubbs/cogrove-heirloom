@@ -22,13 +22,13 @@ Deleting the `@Folder` of a `@Grove` leaves the `@Machine` running things for it
 
 ## Sending Work to Another `@Grove`
 
-`@Contribute a Landing Skill Wrapper` builds the work on what the other `@Grove` holds and shows `@The User` everything before it leaves. A `@Version Control Forge - Pull Request` opened directly can carry more of this `@Grove` than `@The User` meant to share.
+Opening a `@Version Control Forge - Pull Request` directly can share more work than `@The User` intended. `@Contribute a Landing Skill Wrapper` builds the change on the other `@Staging Branch` and shows `@The User` exactly what would be shared.
 
 ---
 
-## A Pull Request Arrives From Outside
+## A Contribution From Another `@Version Control Repository`
 
-`@Review a Contribution Skill Wrapper` reads the contribution and tells `@The User` what it does before anything from it runs here. A `@Version Control Forge - Pull Request` that is checked out or merged directly can run a stranger's code and change the `@Prose` an `@Agent` follows.
+Checking out or merging a contributor's `@Version Control Forge - Pull Request` directly can run a stranger's code and change the `@Prose` an `@Agent` follows. `@Review a Contribution Skill Wrapper` tells `@The User` what the contribution does before anything from it runs here.
 
 ---
 

@@ -2,28 +2,32 @@
 
 ---
 
-## On the Word of `@The User`
+## Permission to Review
 
-`@Review a Contribution` looks for a contribution only when `@The User` asks. `@The User` agrees twice: once before a contribution is read, and again before any work from the contribution is brought onto this `@Machine`.
+`@Review a Contribution` looks for contributions only when `@The User` asks. An `@Agent` needs permission from `@The User` before reading a contribution and separate permission before bringing any of the work onto this `@Machine`.
 
 ---
 
 ## Read Without Running
 
-A contribution is read through GitHub, which returns the title, the summary and the difference and runs nothing. The report to `@The User` says what the contribution installs, what it runs, which rules of `@The System` it changes and whether it helps this `@Grove`. The report names the commit that was read, and only that commit is brought in.
+GitHub supplies the title, summary and diff for review without running anything from the contribution on this `@Machine`.
 
-Under `@Remote Quality Gate - When It Runs`, the `@Remote Quality Gate` of a contribution runs from the check file the contribution itself holds, so a passing run proves little until the contribution has been read.
+The `@AI Chat - Report` tells `@The User` what the contribution installs, what it runs, which rules of `@The System` it changes and whether it helps this `@Grove`. The `@AI Chat - Report` names the exact commit reviewed. Only that commit may be brought in.
 
----
+### What a Passing Run Means
 
-## Tried Apart
-
-Work from a contribution first reaches this `@Machine` in a `@Work Grove` or a `@Trial Work Grove`, apart from the `@Grove - Primary`, and passes the `@Quality Gate` there.
+The `@Remote Quality Gate` runs the contributor's own `@GitHub Forge - Check File`, so a passing run tells the reviewer little until they have read the contribution.
 
 ---
 
-## Landed Through `@Make a Landing`
+## Where the Work Is Tried
 
-Work from a contribution lands as every other `@Staging Changeset` does. `@Sync a Grove` brings the commit that was read into a `@Work Grove`, this `@Grove` reworks whatever needs it, and `@Make a Landing` lands the result under a title and summary that this `@Grove` writes.
+Work from a contribution first comes to this `@Machine` in a `@Work Grove` or a `@Trial Work Grove`, separate from the `@Grove - Primary`. The work must pass the `@Quality Gate` there.
 
-The `@Version Control Forge - Pull Request` of a contribution is never merged directly, on GitHub or through a `@Command - Line`.
+---
+
+## How the Work Lands
+
+`@Sync a Grove` brings the reviewed commit into a `@Work Grove` for any changes this `@Grove` needs. This `@Grove` supplies its own title and summary, and `@Make a Landing` lands the result like any other `@Staging Changeset`.
+
+Nobody merges the contributor's `@Version Control Forge - Pull Request` directly, whether on GitHub or from a `@Command - Line`.
