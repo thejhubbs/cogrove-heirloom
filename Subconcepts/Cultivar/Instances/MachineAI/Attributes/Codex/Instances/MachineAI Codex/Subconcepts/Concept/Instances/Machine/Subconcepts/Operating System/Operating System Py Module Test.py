@@ -206,14 +206,92 @@ def test_the_way_of_this_system_is_given_and_a_gap_is_named(monkeypatch) -> None
 			operating_system_py_module.way_here(ways, job="boil water")
 
 
+# Windows can be identified even if a job mistakenly gives it a way.
+def test_a_filed_system_outside_the_family_cannot_run_a_job(monkeypatch) -> None:
+	_on(monkeypatch, platform="win32", kernel="11", release={})
+	assert operating_system_py_module.this_system() == "Windows OS"
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="Windows OS"):
+		operating_system_py_module.way_here({"Windows OS": "kettle"}, job="boil water")
+
+
+def test_an_unknown_platform_never_gets_a_unix_job(monkeypatch) -> None:
+	_on(monkeypatch, platform="unknown", kernel="", release={})
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="matches this"):
+		operating_system_py_module.way_here({"Unix OS": "kettle"}, job="boil water")
+
+
+def test_two_siblings_cannot_choose_a_way_by_file_order(monkeypatch) -> None:
+	monkeypatch.setattr(operating_system_py_module, "system_records", lambda: RECORDS)
+	_on(monkeypatch, platform="linux", kernel="", release={})
+	monkeypatch.setenv("INSIDE_NAME", "kitchen")
+	monkeypatch.setenv("VERSION_MARK", "1")
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="Inside, Version"):
+		operating_system_py_module.this_system()
+
+
+def test_a_job_on_wsl_uses_the_most_specific_way(monkeypatch) -> None:
+	_on(monkeypatch, platform="linux", kernel="Microsoft", release={"ID": "ubuntu"})
+	ways = {"Unix OS": "pan", "Ubuntu OS": "pot", "WSL OS": "kettle"}
+	assert operating_system_py_module.way_here(ways, job="boil water") == "kettle"
+
+
+def test_a_variant_never_borrows_a_way_the_job_gave_only_to_its_parent(monkeypatch) -> None:
+	_on(monkeypatch, platform="linux", kernel="Microsoft", release={"ID": "ubuntu"})
+	ways = {"Ubuntu OS": "kettle", "WSL OS": None}
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="WSL OS"):
+		operating_system_py_module.way_here(ways, job="boil water")
+
+
+def test_the_declaration_admits_the_whole_family_and_only_that_family(harbor: Path, monkeypatch) -> None:
+	_declare(harbor, support="`@External System Wrapper - Support - Variant Supported`\n\n`@Harbor OS`")
+	ways = {name: name for name in [*_HARBOR, "Ubuntu OS"]}
+	for system in ways:
+		monkeypatch.setattr(operating_system_py_module, "this_system", lambda name=system: name)
+		if system in _HARBOR:
+			assert operating_system_py_module.way_here(ways, job="boil water") == system
+		else:
+			with pytest.raises(operating_system_py_module.OperatingSystemError, match="Ubuntu OS"):
+				operating_system_py_module.way_here(ways, job="boil water")
+
+
+@pytest.mark.parametrize(
+	"support",
+	[
+		"",
+		"`@External System Wrapper - Support - Instance Supported`\n\n`@Unix OS`",
+		"`@External System Wrapper - Support - Variant Supported`\n\n`@Unix OS` and `@Windows OS`",
+		"`@External System Wrapper - Support - Variant Supported`\n\n`@Ubuntu OS`",
+		"`@External System Wrapper - Support - Variant Supported`\n\n`@Missing OS`",
+	],
+)
+def test_an_invalid_declaration_cannot_authorize_a_job(test_grove: Path, monkeypatch, support: str) -> None:
+	_declare(test_grove, support=support)
+	_on(monkeypatch, platform="darwin", kernel="", release={})
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="Operating System - Support"):
+		operating_system_py_module.way_here({"Mac OS": "kettle"}, job="boil water")
+
+
 # A new `@Operating System`, or a new job, leaves no gap unsaid.
 def test_the_ways_of_each_job_name_every_operating_system() -> None:
 	systems = {record.name for record in operating_system_py_module.system_records()}
 	jobs = sorted(Concept.parse(value="Operating System").collector("Subconcepts").glob("*/* Py Module.py"))
 	assert jobs
+	available = {
+		"Operating System Timer": {"Unix OS", "Ubuntu OS", "WSL OS", "Mac OS"},
+		"Operating System Service": {"Ubuntu OS", "WSL OS", "Mac OS"},
+		"Operating System Notification": {"WSL OS", "Mac OS"},
+	}
 	for job in jobs:
 		module = importlib.import_module(job.stem.lower().replace(" ", "_"))
 		assert set(module._WAYS) == systems, job.stem
+		assert {name for name, way in module._WAYS.items() if way is not None} == available[job.parent.name]
+
+
+def _declare(root: Path, *, support: str) -> None:
+	path = Concept.parse(value="Operating System").to_file_path()
+	path.write_text(f"# Operating System\n\n---\n\n## Support\n\n{support}\n", encoding="utf-8")
+	version_control_py_module.run_git("add", "-A", root=root)
+	version_control_py_module.run_git("commit", "-q", "-m", "Declare the supported family", root=root)
 
 
 # Where each `@Operating System` of the harbor is filed, from the `@Collector` of `@Instance`.

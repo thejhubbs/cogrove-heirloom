@@ -4,23 +4,39 @@ Keeps what one `@Operating System` does differently from another out of the rest
 
 ---
 
-## Built for Unix
+## Support
 
-`@The System` is built for one family, on purpose, and answers for each `@Operating System` whose `@Instance` is in the `@Variant - Family` of `@Unix OS`.
+`@External System Wrapper - Support - Variant Supported`
 
-Windows is not answered for. The work stays general enough that an `@Agent` could carry it there, with `@Windows OS` as its guide.
+Support extends to the whole family of `@Unix OS`.
+
+---
+
+## Reach
+
+The timer needs the `crontab` entry in `@MachineAI Dependency`. The choice of login shell for a remote `@Command` sits under `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` and `@Sync a Remote Machine Skill - Preparation - Identify the Server`.
 
 ---
 
 ## Job
 
-Something a `@Grove` asks of its `@Operating System` that each one does its own way, such as an `@Operating System Notification`. Each job is asked for in the same words on every `@Operating System`, and one that is not done says so.
+Something a `@Grove` asks of its `@Operating System` in the same words wherever it runs. A job that cannot be done says why.
+
+Every member of the family has a way to run an `@Operating System Timer`.
+
+`@Ubuntu OS`, `@WSL OS` and `@Mac OS` have a way to keep an `@Operating System Service` within its bounds.
+
+`@WSL OS` and `@Mac OS` have a way to show an `@Operating System Notification`.
 
 ---
 
 ## Detection
 
 What tells a running process which `@Operating System` it is on, whether `@The User` started the process or a schedule did. Where the `@Instance` of one `@Operating System` is a `@Variant` of another's, a process on the first is on both.
+
+The most specific match answers for the process. A Linux distribution with no match goes by `@Unix OS`. Where no system can be identified, or two matches leave no single most specific one, no job runs.
+
+A process on `@Windows OS` can read what applies to it. It runs no job there. A `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
 
 ---
 

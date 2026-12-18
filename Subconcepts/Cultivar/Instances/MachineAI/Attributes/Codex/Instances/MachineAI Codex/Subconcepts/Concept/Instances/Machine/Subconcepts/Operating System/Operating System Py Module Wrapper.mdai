@@ -88,7 +88,7 @@ Raised where the `@Operating System` did not do an `@Operating System - Job`: it
 
 ## this_system
 
-The name of the `@Operating System` `@Instance` this process is on: of those `resolve_systems` finds, the one that is parent to no other. `Unix OS` where none matches.
+The most specific `@Instance` this process is on, even outside the supported family, as `@Operating System - Detection` describes.
 
 ### Use
 
@@ -102,11 +102,15 @@ this_system()
 
 str
 
+### Raises
+
+`OperatingSystemError` when the process cannot identify one most specific system.
+
 ---
 
 ## way_here
 
-The way `ways` gives for `this_system`.
+The way `ways` gives for `this_system` within the family named under `@Operating System - Support`. After the first line, the only `@Concept Reference` there names the head of the family.
 
 ### Use
 
@@ -153,7 +157,7 @@ Way
 
 ### Raises
 
-`OperatingSystemError` where `ways` gives none.
+`OperatingSystemError` where the family or system is unclear, the system falls outside the family, or `ways` gives no way for that system.
 
 ---
 

@@ -10,7 +10,7 @@ When one `@Operating System` descends from another `@Operating System`, or is th
 
 ## Filing
 
-A fact sits on the `@Instance` of the most specific `@Operating System` it holds for, and on a parent where it holds for each `@Variant` of the parent. A `@Machine` whose `@Operating System` has no `@Instance` goes by the nearest one.
+A fact sits on the `@Instance` of the most specific `@Operating System` it holds for, and on a parent where it holds for each `@Variant` of the parent. A `@Machine` whose `@Operating System` has no `@Instance` goes by the nearest one it can identify.
 
 A fact stays where it is likeliest to be looked for. How one `@Operating System` does an `@Operating System - Job` belongs to the `@Concept` of that job. What the `@Coding Agent Harness` or the `@IDE` does on one `@Operating System` alone belongs to the `@Instance` of the `@Coding Agent Harness` or of the `@IDE`, and names the `@Operating System` there. An `@Operating System` `@Instance` leaves a `@Concept Reference` to such a fact where that helps.
 
@@ -40,7 +40,9 @@ Each public name of a job says what is wanted, such as `turn_timer_on`, and take
 
 ### The Map
 
-The `@Py Module` of a job holds one map, `_WAYS`, from each `@Operating System` `@Instance` to its way to do the job. Every `@Instance` has a line, and `None` says that there is no way there yet. Two that do the job the same way name the same way.
+The `@Py Module` of a job holds one map, `_WAYS`, from each `@Operating System` `@Instance` to its way to do the job. Every `@Instance` has a line. Two that do the job the same way name the same way.
+
+A line holds a way exactly where `@Operating System - Job` offers that job. Everywhere else it holds `None`, including outside the family named under `@Operating System - Support`. A missing way never sends a job back to a parent.
 
 A way is one `def` where the job is one act, and a class where the job is several. Each way in one map is called alike, and its names are the job's own, not those of the tool behind it.
 

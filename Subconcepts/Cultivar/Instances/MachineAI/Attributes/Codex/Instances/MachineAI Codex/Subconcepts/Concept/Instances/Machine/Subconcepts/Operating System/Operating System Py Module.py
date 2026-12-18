@@ -2,17 +2,19 @@ import os
 import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from platform import freedesktop_os_release, release as platform_release
 
-from concept_py_module import Concept
-from mdai_file_py_module import MdaiFile, MdaiKeyLine
+import py_bootstrap
+
+from concept_py_module import Concept, folder_ancestry
+from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
+from mdai_file_py_module import MdaiError, MdaiFile, MdaiKeyLine
 
 
 NO_SYSTEM_DETECTED = "no `@Operating System` `@Instance` matches this `@Machine`"
-# What a `@Machine` goes by where no `@Instance` matches it: the family `@The System` is
-# built for.
-_NEAREST = "Unix OS"
+_VARIANT_SUPPORT = "`@External System Wrapper - Support - Variant Supported`"
 
 
 class OperatingSystemError(RuntimeError):
@@ -27,8 +29,15 @@ class SystemRecord:
 	text: str
 
 
+# A job may ask many times in one process. Cache only the location in this
+# `@Grove`, so a change to the declaration or detection tests takes effect at once.
+@lru_cache(maxsize=16)
+def _location(name: str, *, root: Path) -> Concept:
+	return Concept.parse(value=name)
+
+
 def system_records() -> list[SystemRecord]:
-	home = Concept.parse(value="Operating System")
+	home = _location("Operating System", root=py_bootstrap.GROVE_FOLDER_ROOT)
 	records = _records_in(home.collector("Instances"), parent=None)
 	return sorted(records, key=lambda record: record.name)
 
@@ -133,21 +142,50 @@ def resolve_systems(
 
 
 def this_system() -> str:
-	carried, _ = resolve_systems(
+	carried, warnings = resolve_systems(
 		system_records(),
 		environ=os.environ,
 		platform=sys.platform,
 		release=release_fields(),
 		kernel=kernel_release(),
 	)
-	# The one that is parent to no other: on WSL, `@WSL OS` and not the `@Ubuntu OS` it runs.
+	# A Linux distribution with no entry of its own still belongs to the Unix family.
+	if not carried:
+		if sys.platform == "linux" and warnings == [NO_SYSTEM_DETECTED]:
+			return "Unix OS"
+		raise OperatingSystemError(", ".join(warnings))
 	parents = {record.parent for record in carried}
-	return next((record.name for record in carried if record.name not in parents), _NEAREST)
+	leaves = [record.name for record in carried if record.name not in parents]
+	if len(leaves) != 1:
+		raise OperatingSystemError(f"Cannot choose one `@Operating System` from {', '.join(leaves)}")
+	return leaves[0]
+
+
+def _supported_root() -> str:
+	home = _location("Operating System", root=py_bootstrap.GROVE_FOLDER_ROOT)
+	try:
+		support = MdaiFile.from_path(home.to_file_path()).get_mdai_heading("Support")
+	except (OSError, MdaiError) as error:
+		raise OperatingSystemError("Cannot read `@Operating System - Support`") from error
+	kind, _, declaration = support.mdai_heading_body_text.partition("\n")
+	if kind != _VARIANT_SUPPORT:
+		raise OperatingSystemError(f"`@Operating System - Support` must begin with {_VARIANT_SUPPORT}")
+	names = CONCEPT_REFERENCE_RE.findall(declaration)
+	if len(names) != 1 or not is_concept_name_shape(names[0]):
+		raise OperatingSystemError("`@Operating System - Support` must name one family")
+	root = names[0]
+	if not (home.collector("Instances") / root / f"{root}.mdai").is_file():
+		raise OperatingSystemError(f"`@Operating System - Support` must name a family head, found {root}")
+	return root
 
 
 def way_here[Way](ways: Mapping[str, Way | None], *, job: str) -> Way:
 	system = this_system()
+	root = _supported_root()
 	way = ways.get(system)
 	if way is None:
 		raise OperatingSystemError(f"`@{system}` has no way to {job}")
+	member = _location(system, root=py_bootstrap.GROVE_FOLDER_ROOT)
+	if folder_ancestry(member.to_folder_path().parts)[0] != root:
+		raise OperatingSystemError(f"`@{system}` falls outside the supported family of `@{root}`")
 	return way
