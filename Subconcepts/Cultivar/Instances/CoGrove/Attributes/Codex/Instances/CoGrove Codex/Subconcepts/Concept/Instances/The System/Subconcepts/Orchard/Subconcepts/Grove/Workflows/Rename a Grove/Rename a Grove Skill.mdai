@@ -64,7 +64,7 @@ A `@Cultivar` or a `@Concept` in the `@Grove` can carry its name, and so can its
 
 ### Agree to All of It at Once
 
-Check that the new folder is available and apply the hostname check in `@Create a Grove - Destination` to its siblings. Under `@Grove - Name`, a rename applies to the application. Identify its other clones so their owners can carry the name across. Ask whether the `@Grove` is for something new as well, since the promises of its `@Spec` and any `@Grove Charter` then change too.
+Check the file names under `@Grove Standard - Named Files`, the availability of the new folder and the hostname among its siblings (`@Create a Grove - Destination`). Under `@Grove - Name`, a rename applies to the application. Identify its other clones so their owners can carry the name across. Ask whether the `@Grove` is for something new as well, since the promises of its `@Spec` and any `@Grove Charter` then change too.
 
 Give `@The User` one list: what is renamed inside the `@Grove`, what is done before the rename and after it, and what stops working, such as an address somebody may have kept. Nothing is changed before they say yes to it.
 
@@ -84,7 +84,7 @@ Ask `@The User` to close each editor window and each `@AI Chat` that is open in 
 
 ### After
 
-Do what each one asks for after the rename, all of it before anything is opened in the `@Grove` under its new name.
+Carry out each section before opening the `@Grove` under its new name. Reconnect each remaining `@Work Grove` first. Restore the installed tools before starting anything that uses them.
 
 Then `pycli -C "<Grove>" start_a_session_py_script`, and read `warnings` in the bundle it names. One that the rename brought on is yours to clear.
 

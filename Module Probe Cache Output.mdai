@@ -40,6 +40,26 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/Coding Agent Harness/Coding Agent Harness Py Module.py`. `@Coding Agent Harness Py Module Wrapper`
 
+### coding_agent_harness_connector_py_module
+
+Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/Coding Agent Harness/Subconcepts/Coding Agent Harness Connector/Coding Agent Harness Connector Py Module.py`. `@Coding Agent Harness Connector Py Module Wrapper`
+
+### coding_agent_harness_detection_py_module
+
+Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/Coding Agent Harness/Subconcepts/Coding Agent Harness Detection/Coding Agent Harness Detection Py Module.py`. `@Coding Agent Harness Detection Py Module Wrapper`
+
+### coding_agent_harness_headless_run_py_module
+
+Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/Coding Agent Harness/Subconcepts/Coding Agent Harness Headless Run/Coding Agent Harness Headless Run Py Module.py`. `@Coding Agent Harness Headless Run Py Module Wrapper`
+
+### coding_agent_harness_ide_extension_py_module
+
+Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/Coding Agent Harness/Subconcepts/Coding Agent Harness IDE Extension/Coding Agent Harness IDE Extension Py Module.py`. `@Coding Agent Harness IDE Extension Py Module Wrapper`
+
+### coding_agent_harness_model_tier_py_module
+
+Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/Coding Agent Harness/Subconcepts/Coding Agent Harness Model/Subconcepts/Coding Agent Harness Model Tier/Coding Agent Harness Model Tier Py Module.py`. `@Coding Agent Harness Model Tier Py Module Wrapper`
+
 ### cogrove_gate_py_module
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/Quality Gate/Instances/CoGrove Gate/CoGrove Gate Py Module.py`. `@CoGrove Gate Py Module Wrapper`
@@ -155,6 +175,14 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 ### ide_py_module
 
 Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/IDE Py Module.py`. `@IDE Py Module Wrapper`
+
+### ide_extension_management_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/Subconcepts/IDE Extension Management/IDE Extension Management Py Module.py`. `@IDE Extension Management Py Module Wrapper`
+
+### ide_launch_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/IDE/Subconcepts/IDE Launch/IDE Launch Py Module.py`. `@IDE Launch Py Module Wrapper`
 
 ### insert_a_daysteward_event_py_module
 
@@ -279,6 +307,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 ### operating_system_py_module
 
 Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/Operating System/Operating System Py Module.py`. `@Operating System Py Module Wrapper`
+
+### operating_system_link_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/Operating System/Subconcepts/Operating System Link/Operating System Link Py Module.py`. `@Operating System Link Py Module Wrapper`
 
 ### operating_system_notification_py_module
 

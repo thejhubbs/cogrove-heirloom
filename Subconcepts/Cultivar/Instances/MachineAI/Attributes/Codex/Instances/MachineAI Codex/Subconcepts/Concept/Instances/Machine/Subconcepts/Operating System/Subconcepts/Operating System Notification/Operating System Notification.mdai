@@ -12,7 +12,7 @@ Whoever shows a notification gives it the same parts on every `@Operating System
 
 ### Says When It Did Not Show
 
-A notification the `@Operating System` has no way to show, or holds back, is answered with the reason, and stops nothing.
+Each supported `@Operating System` is asked to show the notification. When there is no screen to show it on or the `@Operating System` refuses, the caller gets the reason and the rest of the work goes on.
 
 ---
 

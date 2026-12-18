@@ -1,0 +1,11 @@
+# Coding Agent Harness IDE Extension
+
+Identifies the extension that brings a chosen `@Coding Agent Harness` into the `@IDE`.
+
+---
+
+## Which Extension?
+
+The caller can ask for the ID of the extension for a harness. With that ID, `@IDE Extension Management` can recommend, find, install or remove it.
+
+`@The User` can start an `@AI Chat` there. Whether a link can also carry a prompt there is a separate question for `@Coding Agent Harness IDE Chat Link`.

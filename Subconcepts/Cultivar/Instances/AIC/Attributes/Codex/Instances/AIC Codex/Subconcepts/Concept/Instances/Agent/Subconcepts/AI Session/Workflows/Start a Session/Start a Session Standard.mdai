@@ -4,7 +4,13 @@
 
 ## Preload Threshold
 
-Does an `@Agent` need this file to understand `@The System`, to find its way through it, or to change it safely, whatever its work is? A file that passes is named in `@Start a Session Py Script Wrapper - Autoload`. Where one part of a file passes and the rest does not, the line names the `@Mdai Heading` of that part. Lean toward leaving one out: what serves one kind of work is read when that work comes, starting from the `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` of its `@Cultivar`.
+Does an `@Agent` need this file to understand `@The System`, to find its way through it, or to change it safely, whatever its work is? A file that passes for every harness is named in `@Start a Session Py Script Wrapper - Autoload`. Where one part of a file passes and the rest does not, the line names the `@Mdai Heading` of that part. Lean toward leaving one out: what serves one kind of work is read when that work comes, starting from the `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` of its `@Cultivar`.
+
+---
+
+## Which Harness Is Running
+
+The At Startup section of the `@Instance` identified by `@Coding Agent Harness Detection` holds what an `@Agent` in that harness always needs. The bundle adds that section alone. If detection gives no single answer, the bundle carries a warning and leaves out the instructions particular to each harness.
 
 ---
 

@@ -21,8 +21,15 @@ class _Crontab:
 	@classmethod
 	def _read(cls) -> list[str]:
 		result = cls._answer(["-l"])
-		# Exit 1 with "no crontab for <user>" is an empty crontab.
-		return result.stdout.splitlines() if result.returncode == 0 else []
+		if result.returncode == 0:
+			return result.stdout.splitlines()
+		reason = result.stderr.strip()
+		message = reason.removeprefix("crontab: ")
+		if result.returncode == 1 and not result.stdout and message.startswith("no crontab for ") and "\n" not in message:
+			return []
+		# A write replaces the whole table. Never guess that an unreadable one is empty.
+		detail = reason or f"exit {result.returncode}"
+		raise operating_system_py_module.OperatingSystemError(f"`crontab` could not list the timers: {detail}")
 
 	@classmethod
 	def _write(cls, lines: Sequence[str]) -> None:

@@ -42,7 +42,7 @@ bool
 
 ### Raises
 
-`@Operating System Py Module Wrapper - OperatingSystemError` where this `@Operating System` has no way to run a timer.
+`@Operating System Py Module Wrapper - OperatingSystemError` where this `@Operating System` has no way to run a timer or cannot read the schedule.
 
 ---
 
@@ -102,7 +102,7 @@ Sequence[str]
 
 ### Raises
 
-`@Operating System Py Module Wrapper - OperatingSystemError` where this `@Operating System` has no way to run a timer, or refuses the change.
+`@Operating System Py Module Wrapper - OperatingSystemError` where this `@Operating System` has no way to run a timer, cannot read the schedule or refuses the change.
 
 ---
 
@@ -132,4 +132,4 @@ str
 
 ### Raises
 
-`@Operating System Py Module Wrapper - OperatingSystemError` where this `@Operating System` has no way to run a timer, or refuses the change.
+`@Operating System Py Module Wrapper - OperatingSystemError` where this `@Operating System` has no way to run a timer, cannot read the schedule or refuses the change.

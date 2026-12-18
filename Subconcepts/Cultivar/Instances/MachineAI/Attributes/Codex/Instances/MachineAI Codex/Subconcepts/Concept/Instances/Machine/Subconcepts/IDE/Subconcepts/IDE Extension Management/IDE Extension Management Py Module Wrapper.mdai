@@ -1,0 +1,270 @@
+# IDE Extension Management Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import ide_extension_management_py_module
+```
+
+---
+
+## extension_key
+
+The spelling to use when comparing IDs under `@IDE Extension Management - Identity`.
+
+### Use
+
+```
+extension_key(
+	<extension_id>
+)
+```
+
+### Arguments Table
+
+#### extension_id
+
+##### Description
+
+The ID the `@IDE` recognizes under `@IDE - Extensions`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`ValueError` for a malformed extension ID.
+
+---
+
+## installed
+
+The `## extension_key` of each extension the editor lists where this process runs. An empty set means the editor answered with an empty list.
+
+### Use
+
+```
+installed()
+```
+
+### Returns
+
+#### Type
+
+set[str]
+
+### Raises
+
+`@IDE Py Module Wrapper - IdeError` if the editor cannot be reached, fails to answer within 30 seconds, refuses or gives an unreadable list.
+
+---
+
+## install_command
+
+The `@Command - Line` to show someone who wants to install the extension from the editor's catalog. This leaves the editor as it is.
+
+### Use
+
+```
+install_command(
+	<extension_id>
+)
+```
+
+### Arguments Table
+
+#### extension_id
+
+##### Description
+
+The ID the `@IDE` recognizes under `@IDE - Extensions`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`ValueError` for a malformed extension ID.
+
+`@IDE Py Module Wrapper - IdeError` if the editor gives no way to install the extension.
+
+---
+
+## install
+
+Ask the editor to install the extension, then check that `## installed` includes it. The editor has two minutes to install it.
+
+### Use
+
+```
+install(
+	<extension_id>,
+	package=<package>
+)
+```
+
+### Arguments Table
+
+#### extension_id
+
+##### Description
+
+The ID the `@IDE` recognizes under `@IDE - Extensions`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### package
+
+##### Description
+
+An existing package to install. Omit it to install from the editor's catalog.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`ValueError` for a malformed extension ID.
+
+`@IDE Py Module Wrapper - IdeError` if the editor refuses, cannot be reached or fails to confirm the result.
+
+---
+
+## uninstall
+
+Ask the editor to remove the extension, then check that it has left the list under `## installed`.
+
+### Use
+
+```
+uninstall(
+	<extension_id>
+)
+```
+
+### Arguments Table
+
+#### extension_id
+
+##### Description
+
+The ID the `@IDE` recognizes under `@IDE - Extensions`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Raises
+
+`ValueError` for a malformed extension ID.
+
+`@IDE Py Module Wrapper - IdeError` if the editor refuses, cannot be reached or fails to confirm the result.
+
+---
+
+## recommend
+
+Replace `@IDE - Recommended Extensions` for this workspace. Return the path relative to `root` if the file changed or would change, and `None` when it already agrees.
+
+### Use
+
+```
+recommend(
+	<root>,
+	extension_ids=<extension_ids>,
+	check_only=<check_only>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+The workspace `@Folder`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### extension_ids
+
+##### Description
+
+The complete set. IDs appear once each, sorted without case, with the first spelling supplied. An empty list clears the recommendations.
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### check_only
+
+##### Description
+
+When true, report the change without writing a file or creating a folder.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+### Returns
+
+#### Type
+
+str | None
+
+### Raises
+
+`ValueError` for a malformed extension ID.
+
+`@IDE Py Module Wrapper - IdeError` if the editor gives no file or format, or the file cannot be read or written.

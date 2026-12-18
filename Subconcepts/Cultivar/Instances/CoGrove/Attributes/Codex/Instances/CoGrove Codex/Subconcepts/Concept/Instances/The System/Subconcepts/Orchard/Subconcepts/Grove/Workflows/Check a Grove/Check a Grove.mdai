@@ -44,13 +44,15 @@ Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` 
 
 ### ide extensions
 
-Each of `@Dependency - IDE Extensions`, those of `@Grove Dependency Instance` among them, is installed in the `@IDE`. One that is not is a `warn`, naming who declares it and the `@Command - Line` that installs it. Where the `@IDE - CLI` does not answer in this shell, nothing could be asked, and that is a `warn` as well: it is expected in a shell outside the `@IDE`, and inside one it means the `@IDE - CLI` is on no `PATH`. Each person installs an extension in their own `@IDE`, so this check is never a `fail`.
+`@IDE Extension Management` lists the extensions installed where `@The User` is working. The check compares that list with `@Dependency - IDE Extensions`, including the declarations of `@Grove Dependency Instance`. For each missing extension a `warn` names who declared it and how to install it. If the list is unavailable, a `warn` explains why. In that case the check reports no extension missing. Each person chooses what to install in their own `@IDE`, so this check never gives a `fail`.
 
 ### gh login
 
 `gh auth status` passes, since a `@Grove` that lands on a `@Remote Repository` signs in to it with the login of `gh` (`@Remote Repository - The Token`). One that fails is a `warn`, with `gh auth login --scopes workflow`. A `@Grove` with no `@Remote Repository`, and the `@Heirloom`, which lands nothing, sign in to nothing.
 
 ### connectors
+
+The check asks the running harness. Where `@Coding Agent Harness Detection` has no single answer, the check uses `@Coding Agent Harness - Declaration of Use` to ask the harness that would start new work.
 
 Each of `@Dependency - Connectors`, those of `@Grove Dependency Instance` among them, is turned on and connected in the `@Coding Agent Harness` on this `@Machine`, under the login of the person who uses it. One that is not is a `warn`, naming who declares it and where to turn it on. Where the `@Coding Agent Harness` cannot be asked, the check is a `warn` as well. Each person turns a connector on in their own account, so this check is never a `fail`.
 
@@ -60,7 +62,7 @@ Each of `@Dependency - Connectors`, those of `@Grove Dependency Instance` among 
 
 ### harness
 
-The `@AI Session` runs in the `@Coding Agent Harness` (`@Coding Agent Harness - Detection`).
+`@Coding Agent Harness Detection` identifies the harness of this `@AI Session`.
 
 ---
 

@@ -55,7 +55,7 @@ When a `@Skill` specifies how to dispatch work, the `@Agent - Orchestrator` foll
 
 An `@Agent - Orchestrator` that started in an `@AI Chat` with `@The User` dispatches through its `@Coding Agent Harness`. An `@Agent - Orchestrator` started by a `@Py Script` uses `@Dispatch an Agent`.
 
-When dispatching through a `@Coding Agent Harness`, the `@Agent - Orchestrator` chooses a kind of `@Agent - Subagent` that receives the `@Coding Agent Harness - Instruction File` so the child begins with `@Start a Session` just as its parent did.
+When dispatching through a `@Coding Agent Harness`, the `@Agent - Orchestrator` chooses a kind of `@Agent - Subagent` that receives the `@Coding Agent Harness Instruction File` so the child begins with `@Start a Session` just as its parent did.
 
 ---
 
@@ -149,7 +149,7 @@ Under `## Orchestrator Exit Threshold`, each `@Agent` passes what it cannot acco
 
 ## Memory
 
-Little belongs in `@Coding Agent Harness - Memory` because it stays on one `@Machine`.
+A later `@Agent` can work in another harness or on another `@Machine` with none of the same `@Coding Agent Harness Memory`.
 
 ### Permission
 
@@ -161,7 +161,7 @@ A direction `@The User` gave for one case can easily become a rule they never me
 
 ### Where a Note Belongs
 
-A note about `@The System` belongs in `@The System`, where the next `@Agent` can find it.
+A correction to `@The System` belongs in the `@Code` or `@Prose` at fault, where the next `@Agent` can find it. Saving a workaround in private memory leaves the fault in place.
 
 A note about `@The User` belongs in their `@User Profile`, where they can read and change it. `@Start a Session` includes the `@User Profile` in every `@AI Session` in the `@Grove`.
 

@@ -34,6 +34,10 @@ release ID=ubuntu
 
 `claude`, from Anthropic's own install script, `curl -fsSL https://claude.ai/install.sh | bash`, as `@The User` and not as root. It installs into `~/.local/bin`, where `@Ubuntu OS - Quirks - The User Bin Folder Joins PATH at Login` applies.
 
+#### codex
+
+`codex`, from OpenAI's installer, `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, as `@The User`. Check `codex --version` in a fresh login shell so a scheduled job can find it too.
+
 #### crontab
 
 `cron`, which also runs the service that fires each line of a crontab.

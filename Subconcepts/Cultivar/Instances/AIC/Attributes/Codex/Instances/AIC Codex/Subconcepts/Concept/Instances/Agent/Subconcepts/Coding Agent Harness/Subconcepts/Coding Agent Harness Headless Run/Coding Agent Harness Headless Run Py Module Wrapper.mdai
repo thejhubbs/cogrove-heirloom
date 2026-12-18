@@ -1,0 +1,109 @@
+# Coding Agent Harness Headless Run Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import coding_agent_harness_headless_run_py_module
+```
+
+---
+
+## run_headless
+
+Runs one `@Coding Agent Harness Headless Run` at the `@Grove` `@Folder - Root`. The selected harness receives the prompt and the model and effort chosen for the tier. It has no interactive input.
+
+### Use
+
+```
+run_headless(
+	prompt=<prompt>,
+	tier=<tier>,
+	environ=<environ>,
+	timeout=<timeout>,
+	preference=<preference>
+)
+```
+
+### Arguments Table
+
+#### prompt
+
+##### Description
+
+The prompt for the run.
+
+##### Required
+
+##### Type
+
+str
+
+#### tier
+
+##### Description
+
+A `@Coding Agent Harness Model Tier` in any case, with or without the final word `Tier`.
+
+##### Required
+
+##### Type
+
+str
+
+#### environ
+
+##### Description
+
+The environment for the child, including `PATH`. The signs used by `@Coding Agent Harness Detection` are removed before launch.
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+#### timeout
+
+##### Description
+
+The time limit in seconds, or `None` to wait without a limit.
+
+##### Required
+
+##### Type
+
+float | None
+
+#### preference
+
+##### Description
+
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Reply
+
+### Raises
+
+`ValueError` for a blank tier. `@Coding Agent Harness Py Module Wrapper - CodingAgentHarnessError` for a bad choice of harness or tier, a launch failure or a timeout.
+
+---
+
+## Reply
+
+The frozen answer to one run. `ok` requires a successful exit and a complete, nonempty answer. `text` holds the answer or the failure. `ai_session_id` holds the ID the harness gave the run, when available. `model` comes from the reply or the chosen tier. It is `None` for invalid JSON.
+
+`raw` holds the reply object, the final message and turn for a stream of events, or an empty object for invalid JSON. `exit_code` gives the exit status and `stderr` the last 4,000 characters of the error stream.

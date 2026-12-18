@@ -1,0 +1,66 @@
+# Review a Contribution Skill
+
+---
+
+## Use
+
+```
+`@Review a Contribution Skill`
+Pull Request: <Number>
+```
+
+---
+
+## Arguments Table
+
+### Pull Request
+
+#### Description
+
+The `@Version Control Forge - Pull Request` to review.
+
+#### Default
+
+List the open ones, and let `@The User` choose.
+
+---
+
+## Goal
+
+Bring what is good in a contribution into this `@Grove`, safely, as if it had been made here.
+
+---
+
+## Preparation
+
+### Learn What It Is
+
+Read the contribution, and what it would change here. Go on when you could tell `@The User` what it is for, whether it is safe, and whether this `@Grove` is better with it.
+
+The contribution supplies its own `@GitHub Forge - Check File`, so a green `@Remote Quality Gate` does not show that it is safe.
+
+---
+
+## The Steps
+
+### Check In
+
+`@AI Chat - Report`
+
+Say what the contribution does, and what you would bring in. `@The User` decides.
+
+### Bring It In
+
+Work in a `@Work Grove`, from `@Plant a Work Grove` through `@Land a Work Grove Skill` to `@Retire a Work Grove Skill`. You can rework anything.
+
+---
+
+## Completeness Condition
+
+`@The User` knew what the contribution does before any of it ran here, and chose what came in. What came in has landed, does what it was offered for, and reads as if it had been made here. Nothing else of the contribution is left on this `@Machine`, and `@The User` has settled what the contributor hears.
+
+---
+
+## Returns
+
+`@AI Chat - Recap`

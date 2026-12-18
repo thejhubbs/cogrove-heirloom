@@ -1,0 +1,49 @@
+# Contribute a Landing Skill Wrapper
+
+Send a fix to another project, open a `@Version Control Forge - Pull Request`, give an improvement back to the `@Grove` this one came from.
+
+---
+
+## Use
+
+```
+`@Contribute a Landing Skill`
+`@Grove`: <Grove>
+Work: <Work>
+```
+
+---
+
+## Arguments Table
+
+### `@Grove`
+
+#### Description
+
+The link to the `@Remote Repository` of the `@Grove` that will receive the contribution.
+
+#### Default
+
+`@The User` will be asked for the link.
+
+### Work
+
+#### Description
+
+The work to share, such as a whole `@Landing` or a single change within it.
+
+#### Default
+
+`@The User` will be asked what to share.
+
+---
+
+## Outcome
+
+An open `@Version Control Forge - Pull Request` on the `@Remote Repository` of the other `@Grove`.
+
+---
+
+## Promise
+
+The contribution will fit the other `@Grove` as if it had been made there, and only what `@The User` has seen and approved will be shared.

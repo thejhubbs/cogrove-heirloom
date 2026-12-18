@@ -1,86 +1,80 @@
 # Coding Agent Harness
 
-The software an `@Agent` runs in. `@The System` supports one, `@Claude Code Harness`, and this `@Concept` is where the two meet: the rest of `@The System` asks for what it needs in the terms below, and only this `@Concept` knows the product that answers.
+The software an `@Agent` runs in. This `@External System Wrapper` lets the rest of `@The System` ask for the same work whichever harness does it.
 
 ---
 
-## Promises
+## Support
 
-### One Harness
+`@External System Wrapper - Support - Instance Supported`
 
-`@The System` is built and tested on `@Claude Code Harness` alone, and answers for no other harness.
+`@Claude Code Harness` and `@Codex Harness` can work side by side.
 
-### Change Stays Inside
+---
 
-Whatever harness `@The System` runs on, the rest of it works the same. A change in the harness, or a move to another one, changes this `@Concept` and what lies in its `## Reach`, and nothing else in `@The System`. This is where `@AIC - Promises - Abstraction Over a Changing AI Field` is kept for the harness.
+## Declaration of Use
+
+`@Coding Agent Harness Detection` tells a process which harness started it.
+
+For new work a caller can name either supported `@Instance`. Otherwise the first entry in `@Coding Agent Harness Artifact` answers. An unknown name or an order that cannot be read leaves the request unanswered. A caller that wants the harness already in use can ask for it by name, as `@Dispatch an Agent` does.
 
 ---
 
 ## Reach
 
-What lies outside this `@Concept` and is still its own: each line it needs in `@AIC Dependency`, such as a file of the harness that git ignores, each line that names its `@Instance` in `@Start a Session Py Script Wrapper - Autoload`, and each value `@The User` holds for the harness, such as its login.
+`@AIC Dependency` lists the `@Command`s, editor extensions and files to ignore for the harnesses. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
+
+The lines that name the harnesses in the setup instructions belong here too. Find them under Before You Start and With an `@Agent` in `@Readme - Orchard`, under `Plant your first grove` on the `@CoGrove` page and under `Start here` on the `@Orchard` directory page. Each page carries those lines in `Assets/index.html`.
+
+The `AGENTS.md` at the `@Grove` `@Folder - Root` brings each `@Agent` into `@The System`. Each person signs in to the harnesses and connects their own accounts outside the `@Grove`.
 
 ---
 
 ## Detection
 
-What tells a process that it runs inside the harness.
+`@Coding Agent Harness Detection` is the `@External Feature Wrapper` for identifying the harness of a running `@AI Session`.
 
 ---
 
 ## Instruction File
 
-The harness gives an `@Agent` the `AGENTS.md` of its `@Folder`, and of each `@Folder` above it, at the start of each `@AI Session`, so that `@Start a Session` is its first turn.
+`@Coding Agent Harness Instruction File` is the `@External Feature Wrapper` that brings each `@Agent` to `@Start a Session`.
 
 ---
 
 ## Headless Run
 
-An `@AI Session` started from a `@Command - Line` on one prompt, which ends with one reply. Nobody is there to answer a prompt, so it approves each tool for itself. `@Dispatch an Agent` starts one.
+`@Coding Agent Harness Headless Run` is the `@External Feature Wrapper` for running a prompt and returning one reply without anyone there to answer questions.
 
 ---
 
-## AI Model Tiers
+## IDE Extension
 
-Which model a `## Headless Run` runs on. A caller names a tier, never a model, and the harness fills it with a model and an effort level.
-
-### Assistant Tier
-
-Answers, asks questions, and provides information.
-
-### Coding Tier
-
-Scoped implementation: the ordinary loop of an `@Agent`.
-
-### Review Tier
-
-Agentic, long-term and high-thinking.
-
----
-
-## Connectors
-
-A connector brings a service to an `@Agent` through the harness, under the login of one person. Each person turns a connector on, and signs in to it, in their own account, so no file of the `@Grove` holds one. Only an `@Agent` in the harness can call a connector, so code reaches the same service through a `@Command` of its own.
-
-### Neutral Name
-
-A connector is named apart from any harness by the name the harness lists it under, after the harness's own prefix, such as `Gmail` or `Google Calendar`. Two names that differ only in case name one connector.
-
-### Turned On
-
-The harness says which connectors a person has turned on and connected, and where they turn one on.
+`@Coding Agent Harness IDE Extension` is the `@External Feature Wrapper` for identifying the extension that brings the harness into the `@IDE`.
 
 ---
 
 ## `@AI Chat` Links
 
-Each `@AI Chat - Link` the harness opens: one into a terminal, and one into the `@IDE`.
+Where the harness can open a prompt for `@The User` to read and send, a caller can ask for an `@AI Chat - Link` into a terminal or a `@Coding Agent Harness IDE Chat Link`. Some harnesses offer neither.
+
+---
+
+## AI Model Tiers
+
+`@Coding Agent Harness Model` is the `@External Feature Wrapper` for choosing a model and its effort by `@Coding Agent Harness Model Tier`.
+
+---
+
+## Connectors
+
+`@Coding Agent Harness Connector` is the `@External Feature Wrapper` for reaching the services `@The User` connects and checking which are available.
 
 ---
 
 ## Memory
 
-Notes the harness keeps for an `@Agent` from one `@AI Session` to the next, and loads at the start of each. They sit on the `@Machine`, outside every `@Grove`, so they reach only the `@AI Session`s of that `@Machine`. `@Agent Standard - Memory` says what belongs there.
+`@Coding Agent Harness Memory` is the `@External Feature Wrapper` for finding and controlling what the harness carries from one `@AI Session` to the next.
 
 ---
 

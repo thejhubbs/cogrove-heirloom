@@ -1,17 +1,16 @@
 import json
 import re
 import shlex
+import subprocess
 from pathlib import Path
 
 from concept_py_module import Concept
-from mdai_file_py_module import MdaiFile
+from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
+from mdai_file_py_module import MdaiError, MdaiFile
 
-
-# `@The System` answers for one `@IDE`, and its `@Instance` is the one file that
-# names the product. Each value here is read from that file, so a move to another
-# editor writes its `@Instance` and changes nothing in this module.
 
 _CONCEPT = "IDE"
+_UNIQUE_SUPPORT = "`@External System Wrapper - Support - Uniquely Supported`"
 _CLI = "CLI"
 _URL_SCHEME = "URL Scheme"
 _EXTENSIONS = "Extensions"
@@ -21,6 +20,7 @@ _EXTENSION_LINES = ("install", "list", "uninstall")
 _CODE_SPAN = re.compile(r"`([^`\n]+)`")
 _SLOT = re.compile(r"<[^>\n]*>")
 _SLOT_MARK = "\x00"
+_run = subprocess.run
 
 
 class IdeError(RuntimeError):
@@ -28,17 +28,22 @@ class IdeError(RuntimeError):
 
 
 def instance_path() -> Path:
-	folder = Concept.parse(value=_CONCEPT).collector("Instances")
-	found = (
-		[child / f"{child.name}.mdai" for child in sorted(folder.iterdir())]
-		if folder.is_dir()
-		else []
-	)
-	found = [path for path in found if path.is_file()]
-	if len(found) != 1:
-		names = ", ".join(path.stem for path in found) or "none"
-		raise IdeError(f"`@{_CONCEPT}` answers for one `@Instance`; found {names}")
-	return found[0]
+	ide = Concept.parse(value=_CONCEPT)
+	try:
+		support = MdaiFile.from_path(ide.to_file_path()).get_mdai_heading("Support")
+	except (OSError, MdaiError) as error:
+		raise IdeError("Cannot read `@IDE - Support`") from error
+	kind, _, declaration = support.mdai_heading_body_text.partition("\n")
+	if kind != _UNIQUE_SUPPORT:
+		raise IdeError(f"`@IDE - Support` must begin with {_UNIQUE_SUPPORT}")
+	names = CONCEPT_REFERENCE_RE.findall(declaration)
+	if len(names) != 1 or not is_concept_name_shape(names[0]):
+		raise IdeError("`@IDE - Support` must name one `@Instance`")
+	name = names[0]
+	path = ide.collector("Instances") / name / f"{name}.mdai"
+	if not path.is_file():
+		raise IdeError(f"`@IDE - Support` names {name}, which is missing from {path}")
+	return path
 
 
 def _body(mdai_heading: str) -> str:
@@ -62,6 +67,31 @@ def cli() -> str:
 
 def url_scheme() -> str:
 	return _first_code_span(_URL_SCHEME)
+
+
+def request(line: list[str], *, timeout: int = 30) -> str:
+	try:
+		result = _run(
+			line,
+			stdin=subprocess.DEVNULL,
+			capture_output=True,
+			text=True,
+			errors="replace",
+			timeout=timeout,
+		)
+	except subprocess.TimeoutExpired as exc:
+		raise IdeError(f"{line[0]} did not answer within {timeout} seconds") from exc
+	except OSError as exc:
+		raise IdeError(f"Could not run {line[0]}: {exc}") from exc
+	# The remote CLI can decline a request and still exit successfully.
+	if result.stdout.startswith("Command is only available in WSL or inside a Visual Studio Code terminal"):
+		raise IdeError("The editor command has no session. Try again in a terminal inside the editor.")
+	if result.returncode or re.search(r"Error when invoking the (?:open|extension management) command:", result.stderr):
+		reason = (result.stderr or result.stdout).strip() or f"exit {result.returncode}"
+		if "vscode-ipc" in reason and "ENOENT" in reason:
+			raise IdeError("The terminal lost its editor window. Try again in a new terminal in that window.")
+		raise IdeError(f"{line[0]} refused the request: {reason}")
+	return result.stdout.strip()
 
 
 def _extension_line(kind: str, *, value: str | None) -> list[str]:

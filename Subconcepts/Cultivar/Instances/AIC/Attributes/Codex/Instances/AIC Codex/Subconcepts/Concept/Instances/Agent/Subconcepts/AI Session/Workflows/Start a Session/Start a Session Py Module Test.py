@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import coding_agent_harness_py_module as harnesses
 import py_bootstrap
 import orchard_py_module
 import make_a_landing_py_module
@@ -74,9 +75,9 @@ def _start_a_session(
 		tend_folder or (lambda payload, *, warnings: None),
 	)
 	monkeypatch.setattr(
-		start_a_session_py_module.coding_agent_harness_py_module,
-		"detected",
-		lambda environ: environ == _IN_HARNESS,
+		start_a_session_py_module.harness_detection,
+		"detected_instance",
+		lambda environ: next(iter(harnesses.supported_instances().values())) if environ == _IN_HARNESS else None,
 	)
 	# The `@Machine` running the test is not the one under test.
 	return start_a_session_py_module.start_a_session(
@@ -93,14 +94,15 @@ def test_match(monkeypatch, tmp_path) -> None:
 		tmp_path=tmp_path,
 		environ=_IN_HARNESS,
 	)
-	# Autoload names each part of the harness's own file by its heading, and the bundle holds that part alone.
-	harness = start_a_session_py_module.coding_agent_harness_py_module.instance_path()
+	# Only the running harness contributes instructions, even when several are supported.
+	harness, *others = harnesses.supported_instances().values()
 	parts = _parts_of(harness, payload=payload)
-	assert parts
-	for name, part in parts.items():
-		assert part.startswith("### " + name.rsplit(" - ", 1)[-1] + "\n")
-		assert part in harness.read_text(encoding="utf-8")
+	assert list(parts) == [f"{harness.stem} - At Startup"]
+	part = next(iter(parts.values()))
+	assert part.startswith("## At Startup\n")
+	assert part in harness.read_text(encoding="utf-8")
 	assert harness.stem not in payload["files"]
+	assert all(not _parts_of(other, payload=payload) for other in others)
 	assert payload["files"]["User Profile Artifact"] == "notes"
 	assert payload["files"]["Grove Version Control Digest"]
 	assert "warnings" not in payload
@@ -142,12 +144,25 @@ def test_an_ai_session_on_windows_is_told_windows_with_no_warning(monkeypatch, t
 	assert "warnings" not in payload
 
 
-def test_a_system_with_no_instance_is_a_warning(monkeypatch, tmp_path) -> None:
+@pytest.mark.parametrize("release", [{"ID": "debian"}, {"ID": "fedora"}, {}])
+def test_a_session_on_linux_with_no_more_specific_match_is_told_unix(monkeypatch, tmp_path, release) -> None:
 	payload = _start_a_session(
 		monkeypatch=monkeypatch,
 		tmp_path=tmp_path,
 		environ=_IN_HARNESS,
 		platform="linux",
+		release=release,
+	)
+	assert payload["operating_systems"] == ["Unix OS"]
+	assert "warnings" not in payload
+
+
+def test_a_system_with_no_instance_is_a_warning(monkeypatch, tmp_path) -> None:
+	payload = _start_a_session(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+		platform="unknown",
 	)
 	assert payload["operating_systems"] == []
 	assert payload["warnings"] == ["no `@Operating System` `@Instance` matches this `@Machine`"]
@@ -159,10 +174,9 @@ def test_no_match(monkeypatch, tmp_path) -> None:
 		tmp_path=tmp_path,
 		environ={},
 	)
-	harness = start_a_session_py_module.coding_agent_harness_py_module
-	assert _parts_of(harness.instance_path(), payload=payload)
+	assert all(not _parts_of(path, payload=payload) for path in harnesses.supported_instances().values())
 	assert payload["files"]["Grove Version Control Digest"]
-	assert payload["warnings"] == [harness.not_detected_warning()]
+	assert payload["warnings"] == [start_a_session_py_module.harness_detection.not_detected_warning()]
 
 
 def test_no_profile(monkeypatch, tmp_path) -> None:
@@ -172,7 +186,7 @@ def test_no_profile(monkeypatch, tmp_path) -> None:
 		environ=_IN_HARNESS,
 		profile=None,
 	)
-	assert _parts_of(start_a_session_py_module.coding_agent_harness_py_module.instance_path(), payload=payload)
+	assert _parts_of(next(iter(harnesses.supported_instances().values())), payload=payload)
 	assert "User Profile Artifact" not in payload["files"]
 	assert any(
 		"`@User Profile Artifact` is unfilled" in warning

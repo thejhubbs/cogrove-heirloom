@@ -1,0 +1,65 @@
+# Codex Harness
+
+OpenAI's Codex runs an `@Agent` in a terminal or through its extension in the `@IDE`.
+
+---
+
+## Detection
+
+`CODEX_THREAD_ID` identifies the `@AI Session` that started a process. An installed extension alone says nothing about which harness started it.
+
+---
+
+## IDE Extension
+
+`openai.chatgpt`
+
+An `@Agent` can work in the extension. A link to the desktop application opens a different destination. Neither an `@IDE` link nor a terminal link that fills in a prompt is offered here.
+
+---
+
+## Connectors
+
+Use `/apps` in the CLI to find an app and `/plugins` to manage plugins. `https://chatgpt.com/apps` opens the app directory.
+
+The app server gives the enabled apps with tools the `@Agent` can use through `app/installed`. `app/read` gives the tools of an app. `Google Drive` can include `Google Docs`. A caller asking for `Google Docs` needs the document tools to be available.
+
+---
+
+## Model
+
+### Assistant Tier
+
+`gpt-6.3-astra` with `medium` effort.
+
+### Coding Tier
+
+`gpt-6.3-astra` with `high` effort.
+
+### Review Tier
+
+`gpt-6.3-astra` with `xhigh` effort.
+
+---
+
+## Memory
+
+`codex features list` shows whether `memories` is on. Where it is on, `/memories` controls whether an `@AI Chat` draws on earlier notes and whether it contributes to later ones.
+
+The CLI and the extension on the same host share the local store under `CODEX_HOME`, normally `~/.codex`. The harness generates those files. Use its controls to manage them.
+
+---
+
+## At Startup
+
+### Instruction Files
+
+`@Codex Harness` looks from the project root down to the working folder. It reads one instruction file per folder, giving `AGENTS.override.md` priority over `AGENTS.md`. Start in the `@Grove` at its `@Folder - Root` so its `@Coding Agent Harness Instruction File` brings you to `@Start a Session`.
+
+---
+
+## Quirks
+
+### Login
+
+Sign in through the extension or `codex login`. The CLI and extension must be working on the intended host and account to see the same connectors.

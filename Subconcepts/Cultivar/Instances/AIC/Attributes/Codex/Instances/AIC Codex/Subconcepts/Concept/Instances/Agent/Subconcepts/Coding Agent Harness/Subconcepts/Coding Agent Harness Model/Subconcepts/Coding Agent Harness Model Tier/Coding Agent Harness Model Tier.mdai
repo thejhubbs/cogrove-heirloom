@@ -1,0 +1,27 @@
+# Coding Agent Harness Model Tier
+
+The kind of thinking a caller asks for, whichever `@Coding Agent Harness` supplies the model.
+
+---
+
+## Assistant Tier
+
+Answer a question or find and explain a fact.
+
+---
+
+## Coding Tier
+
+Carry out a change with a clear scope and check the result.
+
+---
+
+## Review Tier
+
+Think through work that takes sustained judgment, such as finding a flaw that spans several `@Concept`s.
+
+---
+
+## How the Tiers Differ
+
+Two tiers can use the same model at different levels of effort. The same tier can take a different model, a different level of effort or both on another `@Coding Agent Harness`.

@@ -1,7 +1,10 @@
+from pathlib import Path
+
 import pytest
 
 import dispatch_an_agent_py_module
-import coding_agent_harness_py_module
+import dispatch_an_agent_py_script
+import coding_agent_harness_headless_run_py_module as headless_run
 
 
 @pytest.fixture
@@ -17,13 +20,13 @@ def skill_stub(monkeypatch) -> None:
 def harness_run(monkeypatch) -> dict:
 	captured: dict = {}
 
-	def fake_run(*, prompt, tier, environ, timeout):
-		captured.update(prompt=prompt, tier=tier, environ=environ, timeout=timeout)
-		return coding_agent_harness_py_module.Reply(
+	def fake_run(*, prompt, tier, environ, timeout, preference):
+		captured.update(prompt=prompt, tier=tier, environ=environ, timeout=timeout, preference=preference)
+		return headless_run.Reply(
 			ok=True, text="done", ai_session_id="s", model="m", raw={"any": "thing"}, exit_code=0, stderr=""
 		)
 
-	monkeypatch.setattr(coding_agent_harness_py_module, "run_headless", fake_run)
+	monkeypatch.setattr(headless_run, "run_headless", fake_run)
 	return captured
 
 
@@ -40,7 +43,26 @@ def test_dispatch_gives_the_harness_its_prompt_and_tier(skill_stub, harness_run)
 	}
 	assert harness_run["prompt"] == "Invoke `@Book Skill`."
 	assert harness_run["tier"] == dispatch_an_agent_py_module.DEFAULT_TIER
+	assert harness_run["preference"] is None
 	assert harness_run["timeout"] == dispatch_an_agent_py_module.DEFAULT_TIMEOUT
+
+
+# A nested dispatch follows the running harness. An explicit choice takes precedence.
+@pytest.mark.parametrize(("choice", "expected"), [(None, "Parent Harness"), ("Other", "Other")])
+def test_dispatch_owns_alignment_with_the_parent(
+	skill_stub, harness_run, monkeypatch, choice: str | None, expected: str
+) -> None:
+	monkeypatch.setattr(
+		dispatch_an_agent_py_module.harness_detection, "detected_instance", lambda env: Path("Parent Harness.mdai")
+	)
+	dispatch_an_agent_py_module.dispatch_an_agent(concept="Book", environ={}, preference=choice)
+	assert harness_run["preference"] == expected
+
+
+# A command-line preference reaches the same dispatch as a module call.
+def test_the_script_passes_the_explicit_choice(skill_stub, harness_run) -> None:
+	assert dispatch_an_agent_py_script.main(["--concept", "Book", "--preference", "Chosen"]) == 0
+	assert harness_run["preference"] == "Chosen"
 
 
 def test_arguments_tier_and_timeout_reach_the_harness(skill_stub, harness_run) -> None:

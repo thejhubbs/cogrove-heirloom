@@ -6,22 +6,22 @@ A `@Staging Changeset` groups commits from one `@Version Control Branch` to land
 
 ## Landed Whole
 
-The files in a `@Landing` match those in its `@Staging Changeset` exactly, so a `@Version Control - Revert` undoes the entire `@Staging Changeset`.
+The files in a `@Landing` match those in its `@Staging Changeset` exactly, so a `@Version Control - Revert` of the `@Landing` undoes the entire `@Staging Changeset`.
 
 ---
 
 ## Its Name
 
-A `@Staging Changeset` from a `@Work Grove` takes its name from the `@Work Grove - Branch`. Because all Direct work shares the `@Dev Branch`, a `@Staging Changeset` from the `@Grove - Primary` gets its name when it lands.
+A `@Staging Changeset` from a `@Work Grove` takes its name from the `@Work Grove - Branch`. All Direct work shares the `@Dev Branch`, so a `@Staging Changeset` from the `@Grove - Primary` gets its name when it lands.
 
 ---
 
 ## Its Title and Summary
 
-Each `@Landing` carries the title and summary of its `@Staging Changeset`, so the history of the `@Staging Branch` shows one titled merge commit per `@Staging Changeset`. Like `@Commit a Writeset - The Message - Title`, the title says what changed.
+The title says what changed, just as `@Commit a Writeset - The Message - Title` does. Each `@Landing` takes its title and summary from the `@Staging Changeset`, so the history of the `@Staging Branch` shows one titled merge commit per `@Staging Changeset`.
 
 ---
 
 ## Branch
 
-The `@Staging Changeset` is pushed to a `@Version Control Branch` of the same name on the `@Remote Repository`. After the `@Landing`, the remote `@Version Control Branch` named for the `@Staging Changeset` is deleted.
+For a `@Landing - Remote Landing`, the `@Staging Changeset` is pushed to a `@Version Control Branch` of the same name on the `@Remote Repository`. The `@Remote Repository` deletes that `@Version Control Branch` after the `@Landing`.

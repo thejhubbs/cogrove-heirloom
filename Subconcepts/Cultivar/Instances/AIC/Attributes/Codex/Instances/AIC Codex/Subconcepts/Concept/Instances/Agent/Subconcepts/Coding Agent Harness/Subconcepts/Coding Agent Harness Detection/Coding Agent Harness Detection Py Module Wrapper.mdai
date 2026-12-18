@@ -1,0 +1,103 @@
+# Coding Agent Harness Detection Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import coding_agent_harness_detection_py_module
+```
+
+---
+
+## detected_instance
+
+The file of the harness running this `@AI Session`. Reads the first code span under Detection in each supported `@Instance` as the name of an environment variable. Exactly one must have a nonblank value. Returns `None` when there is no single match.
+
+### Use
+
+```
+detected_instance(
+	<environ>
+)
+```
+
+### Arguments Table
+
+#### environ
+
+##### Description
+
+The environment the process received.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+Path | None
+
+### Raises
+
+`CodingAgentHarnessError` if the declaration or the signs it points to cannot be read.
+
+---
+
+## not_detected_warning
+
+The warning for `@Start a Session` and `@Check a Grove` when detection has no single answer.
+
+### Use
+
+```
+not_detected_warning()
+```
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## child_environment
+
+A copy for a new `@Coding Agent Harness Headless Run`, with the signs of the parent removed. The child supplies its own.
+
+### Use
+
+```
+child_environment(
+	<environ>
+)
+```
+
+### Arguments Table
+
+#### environ
+
+##### Description
+
+The environment the process received.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+dict[str, str]

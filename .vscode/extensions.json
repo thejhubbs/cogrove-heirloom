@@ -4,6 +4,7 @@
 		"charliermarsh.ruff",
 		"dbaeumer.vscode-eslint",
 		"local.cogrove-ide",
+		"openai.chatgpt",
 		"streetsidesoftware.code-spell-checker"
 	]
 }

@@ -1,5 +1,9 @@
 # Unix OS
 
-The family `@The System` is built for: each `@Operating System` that descends from Unix.
+The family of `@Operating System`s descended from Unix.
 
 ---
+
+## Detection
+
+platform linux

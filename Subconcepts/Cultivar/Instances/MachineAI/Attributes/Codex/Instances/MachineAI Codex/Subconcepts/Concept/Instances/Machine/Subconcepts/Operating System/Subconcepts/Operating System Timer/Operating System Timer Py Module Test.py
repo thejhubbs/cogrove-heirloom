@@ -1,5 +1,6 @@
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -27,7 +28,7 @@ def crontab(monkeypatch):
 		held["text"] = options["input"]
 		return subprocess.CompletedProcess(command_line, 0, stdout="", stderr="")
 
-	monkeypatch.setattr(subprocess, "run", _run)
+	monkeypatch.setattr(operating_system_timer_py_module, "subprocess", SimpleNamespace(run=_run))
 	return held
 
 
@@ -69,6 +70,19 @@ def test_turning_one_off_leaves_every_other_line(crontab) -> None:
 	assert crontab["text"] == _BACKUP
 
 
+@pytest.mark.parametrize("reason", ["permission denied", "no crontab for me\npermission denied"])
+def test_a_refused_read_never_replaces_the_schedule(crontab, monkeypatch, reason: str) -> None:
+	def _refuse(command_line: list[str], **options) -> subprocess.CompletedProcess:
+		assert command_line == ["crontab", "-l"]
+		return subprocess.CompletedProcess(command_line, 1, stdout="", stderr=reason)
+
+	monkeypatch.setattr(operating_system_timer_py_module, "subprocess", SimpleNamespace(run=_refuse))
+	for act in (_turn_on, operating_system_timer_py_module.turn_timer_off, operating_system_timer_py_module.timer_is_on):
+		with pytest.raises(operating_system_py_module.OperatingSystemError, match="permission denied"):
+			act(_NAME)
+	assert crontab["text"] == _BACKUP
+
+
 def test_a_refused_change_is_raised_and_the_crontab_stands(crontab) -> None:
 	crontab["refuses"] = True
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match="you are not allowed"):
@@ -80,7 +94,7 @@ def test_a_machine_whose_cron_was_never_installed_says_so(crontab, monkeypatch) 
 	def _missing(command_line: list[str], **options) -> subprocess.CompletedProcess:
 		raise FileNotFoundError(2, "No such file or directory")
 
-	monkeypatch.setattr(subprocess, "run", _missing)
+	monkeypatch.setattr(operating_system_timer_py_module, "subprocess", SimpleNamespace(run=_missing))
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match="`crontab` does not run here"):
 		_turn_on()
 

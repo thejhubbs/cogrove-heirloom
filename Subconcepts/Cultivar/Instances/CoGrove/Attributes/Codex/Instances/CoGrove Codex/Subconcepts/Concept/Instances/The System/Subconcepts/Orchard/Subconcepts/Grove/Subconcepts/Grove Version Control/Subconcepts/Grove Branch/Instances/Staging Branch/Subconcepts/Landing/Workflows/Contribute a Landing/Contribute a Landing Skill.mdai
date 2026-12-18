@@ -1,0 +1,79 @@
+# Contribute a Landing Skill
+
+---
+
+## Use
+
+```
+`@Contribute a Landing Skill`
+`@Grove`: <Grove>
+Work: <Work>
+```
+
+---
+
+## Arguments Table
+
+### `@Grove`
+
+#### Description
+
+The `@Grove` to contribute to, by the link to its `@Remote Repository`.
+
+#### Default
+
+Ask `@The User`.
+
+### Work
+
+#### Description
+
+What to share, out of what has landed here.
+
+#### Default
+
+Ask `@The User`.
+
+---
+
+## Goal
+
+Offer another `@Grove` work that its owner will be glad to accept, as if it had been made there.
+
+---
+
+## Preparation
+
+### Learn Where It Is Going
+
+Read the other `@Grove`, and the work to share. Go on when you could tell the owner what the work would do for the other `@Grove`, and where it belongs there.
+
+---
+
+## The Steps
+
+### Build It
+
+Build on the `@Staging Branch` of the other `@Grove`, where the contribution asks to land. You can rework anything.
+
+### Check In
+
+`@AI Chat - Report`
+
+Show `@The User` the contribution as the owner would receive it. Nothing leaves this `@Machine` until `@The User` approves.
+
+### Offer It
+
+Open the `@Version Control Forge - Pull Request`, or update the one already open for this work.
+
+---
+
+## Completeness Condition
+
+The owner of the other `@Grove` has one open `@Version Control Forge - Pull Request` for the work, sees from it alone why they would want it, and could accept it as it stands. `@The User` approved everything that was shared, just as it was sent, and knows where to find it.
+
+---
+
+## Returns
+
+`@AI Chat - Recap`

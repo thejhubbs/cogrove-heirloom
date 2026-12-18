@@ -20,7 +20,7 @@ Each `@AI Session` in an installed `@Grove` opens with `@Start a Session`, which
 
 All that an `@Agent` reads first reaches it in one bundle, so that none of it is skipped.
 
-The bundle carries each file, or part of one, that passes `@Start a Session Standard - Preload Threshold`.
+The bundle carries each file, or part of one, that passes `@Start a Session Standard - Preload Threshold`. `@Coding Agent Harness Detection` determines which harness's instructions belong there.
 
 ---
 
@@ -64,4 +64,4 @@ In the `@Grove - Primary` on the `@Dev Branch`, `@Start a Session` names each op
 
 A failure in any duty of the folder becomes a warning, and the bundle is still written.
 
-The same holds where the `@User Profile` is unfilled, where no `@Operating System` `@Instance` matches the `@Machine`, and where the `@AI Session` is not running in the `@Coding Agent Harness`.
+The same holds where the `@User Profile` is unfilled, where no `@Operating System` `@Instance` matches the `@Machine`, and where `@Coding Agent Harness Detection` cannot identify a single harness.

@@ -166,10 +166,10 @@ def test_terminal_notifier_is_started_by_its_name_and_given_each_argument(monkey
 	assert (seen["options"]["timeout"], seen["options"]["capture_output"]) == (30, True)
 
 
-def test_a_system_with_no_way_to_show_one_shows_nothing_and_says_so(windows, monkeypatch) -> None:
-	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
+def test_a_missing_way_reports_the_gap_without_claiming_an_attempt(windows, monkeypatch) -> None:
+	monkeypatch.setitem(operating_system_notification_py_module._WAYS, "WSL OS", None)
 	sent = windows()
-	assert _show(_KETTLE) == {"shown": False, "why": "`@Ubuntu OS` has no way to show a notification."}
+	assert _show(_KETTLE) == {"shown": False, "why": "`@WSL OS` has no way to show a notification."}
 	assert sent == []
 
 

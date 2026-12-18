@@ -46,7 +46,7 @@ When `@The User` names the `@Orchard`, the root `@Folder`, its named files and t
 
 ## Instruction File
 
-The `AGENTS.md` at the `@Orchard` `@Folder - Root` also reaches each `@Agent` that works in a `@Grove` below, because a `@Coding Agent Harness - Instruction File` is loaded from every `@Folder` above. It says that it applies at the `@Orchard` `@Folder - Root` alone, and otherwise holds only the way to `ORCHARD.md`, which holds what an `@Agent` working there follows.
+The `AGENTS.md` at the `@Orchard` `@Folder - Root` can also reach an `@Agent` that works in a `@Grove` below, depending on how far the harness looks for a `@Coding Agent Harness Instruction File`. It says that it applies at the `@Orchard` `@Folder - Root` alone, and otherwise holds only the way to `ORCHARD.md`, which holds what an `@Agent` working there follows.
 
 ---
 

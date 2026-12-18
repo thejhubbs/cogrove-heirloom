@@ -4,6 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 
 import py_bootstrap
 import orchard_py_module
@@ -319,23 +320,15 @@ def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeyp
 	_declare_ide_extensions(tmp_path, cultivar="Beta", extensions=["local.cogrove-ide", "pub.tool"])
 	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["Pub.Tool"])
 	monkeypatch.setattr(check_a_grove_py_module, "_extension_id", lambda: "local.cogrove-ide")
-	monkeypatch.setattr(check_a_grove_py_module.ide_py_module, "cli", lambda: "pad")
-	monkeypatch.setattr(
-		check_a_grove_py_module.ide_py_module, "install_extension_line", lambda source: ["pad", "--add", str(source)]
-	)
-	listed: dict[str, set[str] | None] = {"now": None}
-	monkeypatch.setattr(check_a_grove_py_module, "_editor_extensions", lambda: listed["now"])
-	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert result["detail"].startswith("`pad` does not answer in this shell, so no extension could be asked for.")
-	listed["now"] = {"local.cogrove-ide", "pub.tool", "other.one"}
+	monkeypatch.setattr(check_a_grove_py_module.extensions, "install_command", lambda name: f"pad --add {name}")
+	monkeypatch.setattr(check_a_grove_py_module.extensions, "installed", lambda: {"local.cogrove-ide", "pub.tool", "other.one"})
 	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
 	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "local.cogrove-ide, Pub.Tool")
-	listed["now"] = {"other.one"}
+	monkeypatch.setattr(check_a_grove_py_module.extensions, "installed", lambda: {"other.one"})
 	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert result["detail"] == (
-		"not in `pad`: local.cogrove-ide (Beta): run install_a_cogrove_ide_extension_py_script; "
+		"Missing extensions: local.cogrove-ide (Beta): run install_a_cogrove_ide_extension_py_script; "
 		"Pub.Tool (Alpha, Beta): `pad --add Pub.Tool`"
 	)
 
@@ -347,7 +340,7 @@ def test_an_ide_extension_check_that_breaks_warns_and_leaves_the_report_ok(tmp_p
 				check_a_grove_py_module, name, lambda *args, _name=name: {"name": _name, "status": "ok", "detail": ""}
 			)
 
-	def boom(root):
+	def boom(root, *, environ):
 		raise RuntimeError("unreadable")
 
 	monkeypatch.setattr(check_a_grove_py_module, "_check_ide_extensions", boom)
@@ -357,20 +350,20 @@ def test_an_ide_extension_check_that_breaks_warns_and_leaves_the_report_ok(tmp_p
 	assert report["ok"] is True
 
 
-def test_the_ide_is_asked_through_its_list_line(monkeypatch) -> None:
-	monkeypatch.setattr(check_a_grove_py_module.ide_py_module, "list_extensions_line", lambda: ["pad", "--show"])
-	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda command: f"/bin/{command}")
-	ran: list[list[str]] = []
+def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_path: Path, monkeypatch) -> None:
+	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["pub.tool", "local.cogrove-ide"])
 
-	def _run(argv, **options):
-		ran.append(argv)
-		return subprocess.CompletedProcess(argv, 0, stdout="Installed here:\nlocal.cogrove-ide\n", stderr="")
+	def _decline(argv, **options):
+		return subprocess.CompletedProcess(
+			argv, 0, stdout="Command is only available in WSL or inside a Visual Studio Code terminal.\n", stderr=""
+		)
 
-	monkeypatch.setattr(check_a_grove_py_module.subprocess, "run", _run)
-	assert "local.cogrove-ide" in check_a_grove_py_module._editor_extensions()
-	assert ran == [["/bin/pad", "--show"]]
-	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda command: None)
-	assert check_a_grove_py_module._editor_extensions() is None
+	monkeypatch.setattr(check_a_grove_py_module.ide_py_module, "_run", _decline)
+	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
+	assert result["status"] == check_a_grove_py_module._WARN
+	assert "no session" in result["detail"]
+	assert "pub.tool" not in result["detail"]
+	assert "install_a_cogrove_ide_extension_py_script" not in result["detail"]
 
 
 def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:
@@ -432,10 +425,12 @@ def test_profile_reads_the_grove_and_harness_the_environment(tmp_path: Path, mon
 	assert check_a_grove_py_module._check_profile(tmp_path)["status"] == check_a_grove_py_module._OK
 	harness_environ = {"IN_THE_HARNESS": "1"}
 	monkeypatch.setattr(
-		check_a_grove_py_module.coding_agent_harness_py_module, "detected", lambda environ: environ == harness_environ
+		check_a_grove_py_module.harness_detection, "detected_instance",
+		lambda environ: Path("Running Harness.mdai") if environ == harness_environ else None,
 	)
 	assert check_a_grove_py_module._check_harness({})["status"] == check_a_grove_py_module._WARN
 	assert check_a_grove_py_module._check_harness(harness_environ)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_harness(harness_environ)["detail"] == "Running Harness"
 
 
 def test_probe_caches_notice_a_file_without_an_entry(tmp_path: Path) -> None:
@@ -474,9 +469,10 @@ def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_this_grove_reports_ok(monkeypatch) -> None:
-	monkeypatch.setattr(check_a_grove_py_module.coding_agent_harness_py_module, "detected", lambda environ: True)
-	# The harness is asked over the network; the `connectors` check has tests of its own.
-	monkeypatch.setattr(check_a_grove_py_module.coding_agent_harness_py_module, "connectors_on", lambda: None)
+	monkeypatch.setattr(
+		check_a_grove_py_module.harness_detection, "detected_instance", lambda environ: Path("Running Harness.mdai")
+	)
+	_connectors_on(monkeypatch=monkeypatch, on=None)
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
 	# Warns until the `@Grove` has the `@Main Branch` and its folder is on the `@Dev Branch`.
@@ -552,11 +548,34 @@ def _declare_connectors(root: Path, *, cultivar: str, connectors: list[str]) -> 
 
 
 def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:
-	# Only `@Coding Agent Harness Py Module` knows how the harness lists a connector.
-	monkeypatch.setattr(check_a_grove_py_module.coding_agent_harness_py_module, "connectors_on", lambda: on)
+	monkeypatch.setattr(
+		check_a_grove_py_module.coding_agent_harness_py_module, "instance_path", lambda: Path("Default Harness.mdai")
+	)
+	monkeypatch.setattr(check_a_grove_py_module.harness_connector, "connectors_on", lambda *, preference: on)
+	monkeypatch.setattr(
+		check_a_grove_py_module.harness_connector, "connectors_address", lambda *, preference: _ADDRESS
+	)
 
 
-_ADDRESS = check_a_grove_py_module.coding_agent_harness_py_module.connectors_address()
+_ADDRESS = "https://example.com/connectors"
+
+
+# Both the result and the directions to connect must belong to the harness checked.
+@pytest.mark.parametrize(("running", "expected"), [(None, "Default Harness"), ("Live", "Live Harness")])
+def test_the_running_harness_precedes_the_default(tmp_path: Path, monkeypatch, running, expected) -> None:
+	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
+	_connectors_on(monkeypatch=monkeypatch, on=None)
+	monkeypatch.setattr(
+		check_a_grove_py_module.harness_detection, "detected_instance",
+		lambda env: Path(f"{running} Harness.mdai") if running else None,
+	)
+	calls = []
+	for name in ("connectors_address", "connectors_on"):
+		monkeypatch.setattr(
+			check_a_grove_py_module.harness_connector, name, lambda *, preference: calls.append(preference)
+		)
+	check_a_grove_py_module._check_connectors(tmp_path, environ={})
+	assert calls == [expected, expected]
 
 
 def test_connectors_are_read_from_each_dependency_without_case(tmp_path: Path) -> None:
@@ -572,23 +591,24 @@ def test_connectors_are_read_from_each_dependency_without_case(tmp_path: Path) -
 
 def test_connectors_warn_of_each_one_not_on_with_who_declares_it(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	assert check_a_grove_py_module._check_connectors(tmp_path)["detail"] == "nothing declared under `@Dependency - Connectors`"
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
+	assert result["detail"] == "nothing declared under `@Dependency - Connectors`"
 	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
 	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
-	result = check_a_grove_py_module._check_connectors(tmp_path)
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
 	assert (result["status"], result["detail"]) == (
 		check_a_grove_py_module._WARN,
 		f"not turned on and connected: Google Docs (Alpha); turn each on at {_ADDRESS}",
 	)
 	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
-	result = check_a_grove_py_module._check_connectors(tmp_path)
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
 	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "Gmail, Google Calendar, Google Docs")
 
 
 def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
 	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
 	_connectors_on(monkeypatch=monkeypatch, on=None)
-	result = check_a_grove_py_module._check_connectors(tmp_path)
+	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert result["detail"].endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
 
