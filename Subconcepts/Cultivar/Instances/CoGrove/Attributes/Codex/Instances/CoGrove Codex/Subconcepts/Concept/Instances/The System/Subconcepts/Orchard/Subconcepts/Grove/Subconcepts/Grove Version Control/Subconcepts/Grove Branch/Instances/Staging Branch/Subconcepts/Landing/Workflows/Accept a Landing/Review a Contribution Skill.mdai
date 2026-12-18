@@ -35,7 +35,7 @@ Tell `@The User` what a contribution changes and whether it helps this `@Grove` 
 
 ### Learn the Rules
 
-Read `@Accept a Landing` and `@Accept a Landing Standard`.
+Read `@Accept a Landing` and `@Review a Contribution Standard`.
 
 ### Know What You Are Reading
 
@@ -51,11 +51,11 @@ Run `gh pr list --base staging` to list each open `@Version Control Forge - Pull
 
 ### Read It
 
-Run `gh pr view <number>` and `gh pr diff <number>`, and read everything they return. Give `@The User` the report that `@Accept a Landing Standard - Read Without Running` describes, and recommend whether to take the whole contribution, take part of it, rework it or decline it.
+Run `gh pr view <number>` and `gh pr diff <number>`, and read everything they return. Give `@The User` the report that `@Review a Contribution Standard - Read Without Running` describes, and recommend whether to take the whole contribution, take part of it, rework it or decline it.
 
 ### Bring In What `@The User` Takes
 
-Follow `@Accept a Landing Standard - Tried Apart` and `@Accept a Landing Standard - Landed Through Make a Landing`. `@Plant a Work Grove` plants the `@Work Grove`. In the `@Work Grove`, run `@Sync a Grove Skill`, rework the result with `@The User`, then run `@Land a Work Grove Skill` and `@Retire a Work Grove Skill`.
+Follow `@Review a Contribution Standard - Tried Apart` and `@Review a Contribution Standard - Landed Through Make a Landing`. `@Plant a Work Grove` plants the `@Work Grove`. In the `@Work Grove`, run `@Sync a Grove Skill`, rework the result with `@The User`, then run `@Land a Work Grove Skill` and `@Retire a Work Grove Skill`.
 
 When `@The User` wants to see the `@Quality Gate` run before deciding, use a `@Trial Work Grove` and remove it with `@Discard a Trial Work Grove` whatever they decide.
 
