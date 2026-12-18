@@ -16,20 +16,14 @@ The `@Spec` of an `@External System Wrapper` says which outside systems it suppo
 
 An `@External System Wrapper` offers work only where it has a way to carry it out. When the promise is to try, making the attempt keeps that promise even if the outside system refuses.
 
----
-
-## Uniquely Supported
+### Uniquely Supported
 
 The `@External System Wrapper` supports a single `@Instance` by design. A new choice takes the place of the old one.
 
----
-
-## `@Instance` Supported
+### `@Instance` Supported
 
 Each `@Instance` the `@External System Wrapper` supports stands on its own and can be used alongside the others.
 
----
-
-## `@Variant` Supported
+### `@Variant` Supported
 
 The `@External System Wrapper` supports the `@Variant - Family` of an `@Instance`. Support for each `@Variant` builds on support for its parent and accounts for what the `@Variant` does differently.
