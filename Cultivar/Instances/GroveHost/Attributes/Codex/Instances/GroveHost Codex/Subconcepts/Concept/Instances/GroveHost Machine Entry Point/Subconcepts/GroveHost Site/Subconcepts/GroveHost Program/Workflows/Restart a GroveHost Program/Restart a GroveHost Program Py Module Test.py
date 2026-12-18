@@ -60,7 +60,7 @@ def test_a_grovehost_program_is_restarted_on_request(machine: _Machine) -> None:
 
 # ...But it names a `@Grove` the `@Orchard` does not hold.
 def test_a_grove_the_orchard_does_not_hold_is_refused(machine: _Machine) -> None:
-	with pytest.raises(ValueError, match="holds no `@Grove` named `Guestbook`: Heirloom, Guest Book, Sandbox"):
+	with pytest.raises(ValueError, match="holds no `@Grove` named `Guestbook`: Heirloom Grove, Guest Book, Sandbox"):
 		machine.restart("Guestbook")
 	assert machine.ran == []
 
@@ -120,7 +120,7 @@ def on_ubuntu(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 # The unit that runs the `@GroveHost Program` of Guest Book.
-_GUEST_BOOK = "grovehost-program@Groves-Guest\\x20Book.service"
+_GUEST_BOOK = "grovehost-program@Subconcepts-Grove-Instances-Guest\\x20Book.service"
 
 
 # The `@Machine` Robin works on: the `@Orchard`, with what each `@Command - Run`

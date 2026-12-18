@@ -86,7 +86,7 @@ def test_a_grove_that_shares_its_port_is_given_another(machine: _Machine) -> Non
 
 # ...But the `@Agent` names a `@Grove` the `@Orchard` does not hold.
 def test_a_grove_the_orchard_does_not_hold_is_refused(machine: _Machine) -> None:
-	with pytest.raises(ValueError, match="holds no `@Grove` named `Guestbook`: Heirloom, Guest Book, Sandbox"):
+	with pytest.raises(ValueError, match="holds no `@Grove` named `Guestbook`: Heirloom Grove, Guest Book, Sandbox"):
 		machine.declare("Guestbook")
 
 

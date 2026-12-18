@@ -323,7 +323,7 @@ def machine(tmp_path: Path) -> _Machine:
 	orchard.mkdir(parents=True)
 	home.chmod(0o751)
 	(config_folder / "sites").mkdir(parents=True)
-	(config_folder / "sites/heirloom.caddy").write_text("http://heirloom.localhost {\n}\n", encoding="utf-8")
+	(config_folder / "sites/heirloom-grove.caddy").write_text("http://heirloom-grove.localhost {\n}\n", encoding="utf-8")
 	(config_folder / "Caddyfile").write_text(grovehost_machine_entry_point_py_module.main_config("localhost"), encoding="utf-8")
 	system_folder = tmp_path / "system"
 	for machine_file in grovehost_machine_entry_point_py_module.machine_files(orchard, user="robin", system_folder=system_folder):

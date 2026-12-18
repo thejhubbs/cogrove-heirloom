@@ -63,7 +63,7 @@ JSON. Exit 0: `name`, `destination`, `source`, `install_dependencies`, `commit` 
 From the `@Heirloom`, plant Sandbox in the same `@Orchard` (`@Orchard - Place`).
 
 ```
-pycli create_a_grove_py_script ../Groves/Sandbox
+pycli create_a_grove_py_script ../../Subconcepts/Grove/Instances/Sandbox
 ```
 
 ---
@@ -71,5 +71,5 @@ pycli create_a_grove_py_script ../Groves/Sandbox
 ## Invocation With a Link
 
 ```
-pycli create_a_grove_py_script ../Groves/Sandbox --source https://github.com/<owner>/<repository>
+pycli create_a_grove_py_script ../../Subconcepts/Grove/Instances/Sandbox --source https://github.com/<owner>/<repository>
 ```

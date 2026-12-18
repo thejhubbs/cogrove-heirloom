@@ -440,7 +440,7 @@ def test_a_heirloom_is_left_as_cloned_and_is_given_no_remote(
 	assert _git("remote", root=heirloom) == ""
 
 
-# The same folder sits inside `Groves/`, where a planted `@Grove` sits.
+# The same folder sits among the other applications of the `@Orchard`.
 def test_a_grove_inside_groves_is_given_one(
 	tmp_path: Path, github: _GitHub, monkeypatch: pytest.MonkeyPatch
 ) -> None:

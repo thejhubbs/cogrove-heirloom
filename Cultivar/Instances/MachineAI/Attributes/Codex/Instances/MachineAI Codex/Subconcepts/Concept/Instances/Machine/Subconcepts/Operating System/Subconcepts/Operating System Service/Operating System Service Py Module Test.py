@@ -40,7 +40,7 @@ def test_a_new_service_is_started(machine: _Machine) -> None:
 		"failed": {},
 	}
 	assert (machine.grove("Guest Book") / ".cache/tea-kettle").read_text(encoding="utf-8") == "boil\n--cup\nRobin's Cup\n"
-	assert machine.listed() == "Groves-Guest\\x20Book\n"
+	assert machine.listed() == "Subconcepts-Grove-Instances-Guest\\x20Book\n"
 	assert machine.ran == [["systemctl", "--no-ask-password", "start", _GUEST_BOOK]]
 
 
@@ -74,11 +74,11 @@ def test_a_service_that_changed_is_restarted(machine: _Machine) -> None:
 # ...and the one that is no longer wanted is stopped, and leaves the list.
 def test_a_service_no_longer_wanted_is_stopped(machine: _Machine) -> None:
 	machine.sync({"Guest Book": ["boil"], "Sandbox": ["boil"]})
-	assert machine.listed() == "Groves-Guest\\x20Book\nGroves-Sandbox\n"
+	assert machine.listed() == "Subconcepts-Grove-Instances-Guest\\x20Book\nSubconcepts-Grove-Instances-Sandbox\n"
 	done = len(machine.ran)
 	assert machine.sync({"Guest Book": ["boil"]})["removed"] == [_SANDBOX]
 	assert machine.ran[done:] == [["systemctl", "--no-ask-password", "stop", _SANDBOX]]
-	assert machine.listed() == "Groves-Guest\\x20Book\n"
+	assert machine.listed() == "Subconcepts-Grove-Instances-Guest\\x20Book\n"
 
 
 # ...and with none wanted at all, the list is left empty.
@@ -104,10 +104,10 @@ def test_one_service_that_fails_holds_no_other_back(machine: _Machine) -> None:
 @pytest.mark.parametrize(
 	("grove", "name"),
 	[
-		("Heirloom", "tea-kettle@Heirloom.service"),
-		("Groves/Guest Book", "tea-kettle@Groves-Guest\\x20Book.service"),
-		("Groves/Bake-Off", "tea-kettle@Groves-Bake\\x2dOff.service"),
-		("Groves/Café", "tea-kettle@Groves-Caf\\xc3\\xa9.service"),
+		("Attributes/Heirloom Grove", "tea-kettle@Attributes-Heirloom\\x20Grove.service"),
+		("Subconcepts/Grove/Instances/Guest Book", "tea-kettle@Subconcepts-Grove-Instances-Guest\\x20Book.service"),
+		("Subconcepts/Grove/Instances/Bake-Off", "tea-kettle@Subconcepts-Grove-Instances-Bake\\x2dOff.service"),
+		("Subconcepts/Grove/Instances/Café", "tea-kettle@Subconcepts-Grove-Instances-Caf\\xc3\\xa9.service"),
 		(".hidden", "tea-kettle@\\x2ehidden.service"),
 	],
 )
@@ -197,7 +197,7 @@ def test_the_boot_service_starts_what_the_last_sync_listed() -> None:
 	assert path == "/etc/systemd/system/tea-kettles.service"
 	assert "Type=oneshot\nUser=robin\n" in text
 	assert (
-		'ExecStart=/usr/bin/xargs --arg-file "/home/robin/My Orchard/Heirloom/.cache/tea-kettles" --delimiter \\n '
+		'ExecStart=/usr/bin/xargs --arg-file "/home/robin/My Orchard/Attributes/Heirloom Grove/.cache/tea-kettles" --delimiter \\n '
 		"--no-run-if-empty -I {} systemctl --no-ask-password --no-block start tea-kettle@{}.service\n"
 	) in text
 	assert text.endswith("[Install]\nWantedBy=multi-user.target\n")
@@ -305,8 +305,8 @@ def test_no_service_runs_where_its_bounds_cannot_be_kept(machine: _Machine, monk
 # ---------------------------------------------------------------------------
 
 _ROBINS_ORCHARD = Path("/home/robin/My Orchard")
-_GUEST_BOOK = "tea-kettle@Groves-Guest\\x20Book.service"
-_SANDBOX = "tea-kettle@Groves-Sandbox.service"
+_GUEST_BOOK = "tea-kettle@Subconcepts-Grove-Instances-Guest\\x20Book.service"
+_SANDBOX = "tea-kettle@Subconcepts-Grove-Instances-Sandbox.service"
 _FILES = ("service template", "service rule", "boot service")
 
 

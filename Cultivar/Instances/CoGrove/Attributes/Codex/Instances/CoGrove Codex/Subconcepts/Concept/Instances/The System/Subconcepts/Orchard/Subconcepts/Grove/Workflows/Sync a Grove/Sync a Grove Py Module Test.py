@@ -14,7 +14,7 @@ import version_control_py_module
 # Scenario
 # ---------------------------------------------------------------------------
 
-# The `@Orchard` of `@The User` holds an `@Heirloom` and, inside `Groves/`, a `@Grove` planted
+# The `@Orchard` of `@The User` holds an `@Heirloom` and a `@Grove` planted
 # from it the way `@Create a Grove` plants one: a `@Version Control Repository` of its own that starts
 # at the commit the `@Heirloom` held, with a `@Main Branch`, a `@Staging Branch`, a
 # `@Dev Branch`, a `v0.0`, and no `@Remote Repository`. `@The User` has since changed their
@@ -52,7 +52,7 @@ def test_a_grove_takes_what_arrived_in_the_heirloom_and_keeps_its_own_work(
 	# One merge commit, whose parents are the commit the `@Dev Branch` held and that of
 	# the `@Heirloom`.
 	assert _parents(orchard.grove) == [was, arrived]
-	assert _title(orchard.grove) == f"Merge Heirloom at {arrived[:8]} into dev"
+	assert _title(orchard.grove) == f"Merge Heirloom Grove at {arrived[:8]} into dev"
 	assert _git("status", "--porcelain", root=orchard.grove) == ""
 
 
@@ -140,7 +140,7 @@ def test_a_conflict_is_named_and_nothing_is_opened_until_asked(orchard: _Orchard
 	# The message is the one the merge was opened with, and no list of what conflicted.
 	arrived = _head(orchard.heirloom)
 	assert _git("log", "-1", "--format=%B", root=orchard.grove).strip() == (
-		f"Merge Heirloom at {arrived[:8]} into dev"
+		f"Merge Heirloom Grove at {arrived[:8]} into dev"
 	)
 
 
@@ -518,7 +518,7 @@ def test_a_grove_with_no_shared_history_is_refused_and_offered_the_commit_it_nam
 	assert result["first_commits"] == [
 		{
 			"commit": _git("rev-list", "--max-parents=0", "HEAD", root=orchard.grove).strip(),
-			"name": f"Plant Bakery from Heirloom at {orchard.planted_from}",
+			"name": f"Plant Bakery from Heirloom Grove at {orchard.planted_from}",
 		}
 	]
 	assert _refs(orchard.grove) == was

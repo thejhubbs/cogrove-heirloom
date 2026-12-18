@@ -326,7 +326,7 @@ The source is the `@Heirloom`, and `origin` points to the same `@Remote Reposito
 From any folder in the `@Orchard`, use the copy of `@Sync a Grove` in the `@Heirloom` to preview a sync of one `@Grove`.
 
 ```
-pycli -C "/home/me/Orchard/Heirloom" sync_a_grove_py_script --folder "/home/me/Orchard/Groves/My Grove" --preview
+pycli -C "/home/me/CoGrove Orchard/Attributes/Heirloom Grove" sync_a_grove_py_script --folder "/home/me/CoGrove Orchard/Subconcepts/Grove/Instances/My Grove" --preview
 ```
 
 Run the merge in a `@Work Grove` if its `@Grove` has its own copy of `@Sync a Grove`.
