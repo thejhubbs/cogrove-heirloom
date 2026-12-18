@@ -68,7 +68,7 @@ Each `@Version Control - Merge` goes through `@Bring Staging In`, `@Make a Landi
 
 ### A Push
 
-`@Make a Landing` pushes a `@Staging Changeset`, and `@Make a Release` pushes a `@Release`. `@Create a Remote Repository` makes the first push to a new `@Remote Repository`.
+`@Make a Landing` pushes a `@Staging Changeset`, and `@Make a Release` pushes a `@Release`. `@Create a Remote Repository` makes the first push to a new `@Remote Repository`. `@Contribute a Landing` pushes an offer for another `@Grove`.
 
 ### A Pull
 

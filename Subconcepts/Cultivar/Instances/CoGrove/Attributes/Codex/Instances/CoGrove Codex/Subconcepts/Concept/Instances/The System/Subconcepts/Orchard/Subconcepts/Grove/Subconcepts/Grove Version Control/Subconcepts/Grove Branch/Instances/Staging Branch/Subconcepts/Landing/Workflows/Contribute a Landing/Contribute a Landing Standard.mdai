@@ -28,4 +28,4 @@ The offer carries a title and summary written as `@Staging Changeset - Its Title
 
 ## Carried by a Fork
 
-`@GitHub Forge` accepts a `@Version Control Forge - Pull Request` only from a `@Version Control Branch` of the same repository or of a fork of that repository. The offer travels on a `@Version Control Branch` of a fork of the other `@Remote Repository` that the account of `@The User` holds. When the `@Remote Repository` of the `@Grove` that contributes is such a fork, that `@Remote Repository` carries the offer.
+The account of `@The User` holds a `@Version Control Forge - Fork` of the other `@Remote Repository`, and the offer travels on a `@Version Control Branch` of that `@Version Control Forge - Fork`. When the `@Remote Repository` of the `@Grove` that contributes is itself a `@Version Control Forge - Fork` of the other `@Remote Repository`, it carries the offer.

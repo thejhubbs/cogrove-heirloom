@@ -12,7 +12,7 @@
 
 An offer is read through GitHub, which returns the title, the summary and the difference and runs nothing. The report to `@The User` says what the offer installs, what it runs, which rules of `@The System` it changes and whether it helps this `@Grove`. The report names the commit that was read, and only that commit is brought in.
 
-`@GitHub Forge` runs the `@Remote Quality Gate` of a `@Version Control Forge - Pull Request` from the check file that the `@Version Control Forge - Pull Request` itself holds. A passing `@Remote Quality Gate` therefore proves little until the offer has been read.
+Under `@Remote Quality Gate - When It Runs`, the `@Remote Quality Gate` of an offer runs from the check file the offer itself holds, so a passing run proves little until the offer has been read.
 
 ---
 

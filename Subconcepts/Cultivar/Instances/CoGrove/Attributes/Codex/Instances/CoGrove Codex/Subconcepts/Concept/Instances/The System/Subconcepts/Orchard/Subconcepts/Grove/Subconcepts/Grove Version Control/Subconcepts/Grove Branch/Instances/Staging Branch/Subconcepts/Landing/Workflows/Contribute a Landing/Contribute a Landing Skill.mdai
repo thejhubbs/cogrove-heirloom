@@ -22,7 +22,7 @@ The other `@Grove`, given as the link to its `@Remote Repository`.
 
 #### Default
 
-Run `gh repo view --json isFork,parent` in this `@Grove`. When `origin` is a fork, the other `@Grove` is the repository `origin` was forked from. Otherwise ask `@The User`.
+Run `gh repo view --json isFork,parent` in this `@Grove`. When `origin` is a `@Version Control Forge - Fork`, the other `@Grove` is the repository `origin` was made from. Otherwise ask `@The User`.
 
 ### Work
 
@@ -74,7 +74,7 @@ When this `@Grove` takes in the work of the other `@Grove` anyway, run `@Sync a 
 
 `@Sync a Grove` reads the `HEAD` of its source, and the `HEAD` of a link is the `@Main Branch`. Pass `@Sync a Grove Skill` a folder on the other `@Staging Branch` as its Source. Make that folder outside this `@Grove` with `git clone --single-branch --branch staging <link> <folder>`.
 
-The owner of the other `@Grove` may land more work while you catch up, so compare the two again with `gh api repos/<other>/compare/staging...<account>:staging` after each `@Landing`.
+The owner of the other `@Grove` may land more work while you catch up, so compare the two again with `gh api repos/<owner>/<name>/compare/staging...<account>:staging` after each `@Landing`.
 
 #### Apart From This `@Grove`
 
@@ -88,9 +88,9 @@ Write the title and summary as `@Contribute a Landing Standard - Its Title and S
 
 ### Open It
 
-`@Contribute a Landing Standard - Carried by a Fork` says where the offer travels. If `@The User` holds no fork of the other `@Remote Repository`, `gh repo fork <other>` makes one. Follow `@Repository Administration - Care` and make the fork only when `@The User` agrees.
+`@Contribute a Landing Standard - Carried by a Fork` says where the offer travels. If `@The User` holds no `@Version Control Forge - Fork` of the other `@Remote Repository`, `gh repo fork <owner>/<name>` makes one. Follow `@Repository Administration - Care` and make the `@Version Control Forge - Fork` only when `@The User` agrees.
 
-Run `gh pr create --repo <other> --base staging --head <account>:<branch> --no-maintainer-edit` with the approved title and summary. The `--no-maintainer-edit` flag keeps the owner of the other `@Grove` from pushing to the fork.
+Run `gh pr create --repo <owner>/<name> --base staging --head <account>:<branch> --no-maintainer-edit` with the approved title and summary. The `--no-maintainer-edit` flag keeps the owner of the other `@Grove` from pushing to the `@Version Control Forge - Fork`.
 
 If an offer from the same `@Version Control Branch` is already open, a `@Version Control - Push` to that `@Version Control Branch` updates the open offer, so open no other. Change the title or summary of an open offer only after `@The User` approves the new wording.
 

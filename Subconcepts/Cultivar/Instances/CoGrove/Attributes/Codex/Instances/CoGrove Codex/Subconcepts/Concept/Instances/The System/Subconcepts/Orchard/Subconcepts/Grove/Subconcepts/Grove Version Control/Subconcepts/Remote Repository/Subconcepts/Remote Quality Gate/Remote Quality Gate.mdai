@@ -16,6 +16,8 @@ The `@Remote Quality Gate` saves the JSON from the `@Quality Gate` in a file so 
 
 The `@Remote Quality Gate` checks the proposed merge result for each `@Staging Pull Request` and also runs on every push to the `@Staging Branch`. For a `@Release - Remote Release`, `@Make a Release` reads the result for the current commit on the `@Staging Branch`. `.github/workflows/quality-gate.yml` sets the time limit. Only a successful run is green.
 
+The `@Remote Quality Gate` also runs for each `@Version Control Forge - Pull Request` that another repository offers to the `@Staging Branch`. `@GitHub Forge` takes the check file for that run from the `@Version Control Forge - Pull Request` itself. By default, `@GitHub Forge` holds the run of a first-time contributor until the owner of the `@Remote Repository` approves it.
+
 ---
 
 ## It Runs After the `@Machine`

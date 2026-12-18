@@ -24,7 +24,7 @@ The other `@Grove`, given as the link to its `@Remote Repository`.
 
 #### Default
 
-The repository that the `@Remote Repository` of this `@Grove` was forked from. When there is none, `@The User` will be asked.
+When the `@Remote Repository` of this `@Grove` is a `@Version Control Forge - Fork`, the repository it was made from. Otherwise `@The User` will be asked.
 
 ### Work
 
