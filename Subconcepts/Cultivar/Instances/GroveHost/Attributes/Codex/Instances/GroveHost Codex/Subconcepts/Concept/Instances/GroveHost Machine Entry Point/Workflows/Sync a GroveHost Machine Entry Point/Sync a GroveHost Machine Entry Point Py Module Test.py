@@ -221,12 +221,12 @@ def test_on_a_mac_a_grove_is_asked_for_on_the_port_caddy_answers_on(machine: _Ma
 	_move_to_a_mac(machine, monkeypatch=monkeypatch)
 	report = machine.sync()
 	assert machine.asked == [
-		("http://127.0.0.1:2015/", "heirloom.localhost"),
+		("http://127.0.0.1:2015/", "localhost"),
 		("http://127.0.0.1:2015/", "guest-book.localhost"),
 		("http://127.0.0.1:2015/", "sandbox.localhost"),
 	]
 	assert [(grove["address"], grove["answered"]) for grove in report["groves"]] == [
-		("http://heirloom.localhost:2015", True),
+		("http://localhost:2015", True),
 		("http://guest-book.localhost:2015", True),
 		("http://sandbox.localhost:2015", True),
 	]

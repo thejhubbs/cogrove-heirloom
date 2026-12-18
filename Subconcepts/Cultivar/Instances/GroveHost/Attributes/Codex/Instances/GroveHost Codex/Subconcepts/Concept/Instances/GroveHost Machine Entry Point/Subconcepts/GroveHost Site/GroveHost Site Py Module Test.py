@@ -308,7 +308,7 @@ def test_a_grove_that_declares_no_grovehost_program_runs_none(machine: _Machine)
 def test_each_grove_on_a_mac_is_listed_with_the_port_caddy_answers_on(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Mac OS")
 	assert [grove["address"] for grove in machine.listed()] == [
-		"http://heirloom.localhost:2015",
+		"http://localhost:2015",
 		"http://guest-book.localhost:2015",
 		"http://sandbox.localhost:2015",
 	]

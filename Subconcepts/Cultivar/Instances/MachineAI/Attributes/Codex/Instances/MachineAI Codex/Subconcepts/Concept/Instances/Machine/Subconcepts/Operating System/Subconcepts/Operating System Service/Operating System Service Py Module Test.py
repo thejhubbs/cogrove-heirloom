@@ -401,8 +401,8 @@ def test_one_service_launchd_refuses_holds_no_other_back(mac: _Mac) -> None:
 @pytest.mark.parametrize(
 	("grove", "label", "opened"),
 	[
-		("Café", "tea-kettle@Groves-Caf\\xc3\\xa9", "Groves/Café"),
-		('"Shed"', "tea-kettle@Groves-\\x22Shed\\x22", 'Groves/\\"Shed\\"'),
+		("Café", "tea-kettle@Subconcepts-Grove-Instances-Caf\\xc3\\xa9", "Subconcepts/Grove/Instances/Café"),
+		('"Shed"', "tea-kettle@Subconcepts-Grove-Instances-\\x22Shed\\x22", 'Subconcepts/Grove/Instances/\\"Shed\\"'),
 	],
 )
 def test_an_launch_agent_runs_in_the_folder_of_its_grove(mac: _Mac, grove: str, label: str, opened: str) -> None:
@@ -579,8 +579,8 @@ _GUEST_BOOK = "tea-kettle@Subconcepts-Grove-Instances-Guest\\x20Book.service"
 _SANDBOX = "tea-kettle@Subconcepts-Grove-Instances-Sandbox.service"
 _FILES = ("service template", "service rule", "boot service")
 # What launchd calls each Tea Kettle on the Mac.
-_GUEST_BOOK_LAUNCH_AGENT = "tea-kettle@Groves-Guest\\x20Book"
-_SANDBOX_LAUNCH_AGENT = "tea-kettle@Groves-Sandbox"
+_GUEST_BOOK_LAUNCH_AGENT = "tea-kettle@Subconcepts-Grove-Instances-Guest\\x20Book"
+_SANDBOX_LAUNCH_AGENT = "tea-kettle@Subconcepts-Grove-Instances-Sandbox"
 # What runs the teapot, where its package starts no service for it.
 _TEAPOT = ("teapot", "steep", "--pot", "blue")
 
@@ -671,7 +671,7 @@ class _Mac:
 		return _kind(self.orchard)
 
 	def grove(self, name: str) -> Path:
-		return self.orchard / "Groves" / name
+		return orchard_py_module.groves_folder(self.orchard) / name
 
 	def launch_agent(self, label: str) -> Path:
 		return self.home / "Library/LaunchAgents" / f"{label}.plist"
@@ -726,12 +726,9 @@ def _state(mac: _Mac) -> tuple[bool, bool, bool]:
 
 # The Mac as the Scenario tells it: the same `@Orchard`, with no Tea Kettle yet.
 @pytest.fixture
-def mac(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Mac:
+def mac(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage_orchard) -> _Mac:
 	staged = _Mac(orchard=tmp_path / "Users/robin/Orchard", home=tmp_path / "Users/robin", homebrew=tmp_path / "opt/homebrew")
-	for grove in (staged.orchard / "Heirloom", staged.grove("Guest Book"), staged.grove("Sandbox")):
-		grove.mkdir(parents=True)
-		for marker in orchard_py_module.GROVE_MARKERS:
-			(grove / marker).write_text("", encoding="utf-8")
+	stage_orchard(staged.orchard, ("Guest Book", "Sandbox"))
 	(staged.homebrew / "bin").mkdir(parents=True)
 	_on_a_mac(monkeypatch, home=staged.home, homebrew=staged.homebrew)
 	return staged
