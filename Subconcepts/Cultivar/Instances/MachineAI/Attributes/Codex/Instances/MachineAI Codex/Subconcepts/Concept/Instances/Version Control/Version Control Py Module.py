@@ -591,10 +591,15 @@ def _commit_paths(
 			raise RuntimeError(f"Could not read the current commit: {result.stderr.strip()}")
 		return result.stdout.strip()
 
-	asked = list(dict.fromkeys(paths))
-	for path in asked:
-		if not path or "\0" in path or PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
+	named = []
+	for path in paths:
+		pure = PurePosixPath(path)
+		if not path or "\0" in path or pure.is_absolute() or ".." in pure.parts:
 			raise ValueError(f"Expected a path inside the folder: {path!r}")
+		# Git lists what changed as `notes/one`, so `notes/` and `./notes` have
+		# to read as `notes` before the two are compared.
+		named.append(pure.as_posix())
+	asked = list(dict.fromkeys(named))
 	head = current()
 	if not asked:
 		return head

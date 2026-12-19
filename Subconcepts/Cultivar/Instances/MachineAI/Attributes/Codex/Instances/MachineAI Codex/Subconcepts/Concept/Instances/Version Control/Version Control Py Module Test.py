@@ -344,6 +344,17 @@ def test_commit_rejects_a_list_that_could_name_another_file(grove: Path) -> None
 	assert _git("diff", "--cached", "--name-only", root=grove) == ""
 
 
+# A path typed by hand or completed by a shell can close a folder with a slash
+# or start from the current folder.
+def test_a_path_is_committed_however_its_author_spells_it(grove: Path) -> None:
+	for rel, spelled in (("notes/one", "notes/"), ("two", "./two"), ("notes/three", "notes//three")):
+		_write(grove, rel=rel)
+		before = version_control_py_module.current_commit()
+		after = version_control_py_module.commit_paths([spelled], message=f"add {rel}")
+		assert version_control_py_module.changed_paths(old=before, new=after) == [rel]
+	assert version_control_py_module.uncommitted_paths() == []
+
+
 def test_commit_and_move_a_folder_from_the_first_commit_onward(grove: Path) -> None:
 	other = grove.parent / "new"
 	other.mkdir()
