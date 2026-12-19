@@ -124,6 +124,10 @@ Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/Grove
 
 Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Workflows/Delete a DaySteward RegisterBook Source/Delete a DaySteward RegisterBook Source Py Module.py`. `@Delete a DaySteward RegisterBook Source Py Module Wrapper`
 
+### dependency_py_module
+
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Dependency/Dependency Py Module.py`. `@Dependency Py Module Wrapper`
+
 ### discard_a_trial_work_grove_py_module
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Variants/Trial Work Grove/Workflows/Discard a Trial Work Grove/Discard a Trial Work Grove Py Module.py`. `@Discard a Trial Work Grove Py Module Wrapper`
