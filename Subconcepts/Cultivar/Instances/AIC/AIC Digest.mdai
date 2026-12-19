@@ -60,4 +60,4 @@ A `@Backlog Item` describes work left for later and gives whoever takes it up ev
 
 A `@Coding Agent Harness` is the software an `@Agent` runs in. A running `@AI Session` has a harness of its own. For new work a caller can choose among the harnesses under `@Coding Agent Harness - Support` or use the preference of `@The User`.
 
-The rest of `@The System` asks for what it needs in general terms, so a change of model or `@Coding Agent Harness` calls for changes in just one place.
+The rest of `@The System` asks for what it needs in general terms, so a change of model calls for changes in just one place. A change of `@Coding Agent Harness` also touches the few places that `@Coding Agent Harness - Reach` lists.
