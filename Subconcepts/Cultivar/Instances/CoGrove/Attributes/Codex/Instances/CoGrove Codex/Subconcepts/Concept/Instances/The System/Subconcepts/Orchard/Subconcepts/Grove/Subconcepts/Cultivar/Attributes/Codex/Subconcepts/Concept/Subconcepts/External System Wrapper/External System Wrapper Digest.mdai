@@ -14,6 +14,4 @@ An `@Instance` can help a caller recognize a system outside the supported family
 
 `@Coding Agent Harness - Support` names the harnesses a caller can use. The order in which they appear there carries no preference. A running `@AI Session` already has a harness. For new work the caller can name one or leave the choice to the preference of `@The User`.
 
-When a request names a particular inbox, only that inbox can answer. A request to read every configured inbox needs them all. Neither request leaves a choice open.
-
-Describe each case in the `@Spec` as set out in `@External System Wrapper Standard - Declaration of Use`.
+When a request names a particular inbox, only that inbox can answer, so the request leaves no choice open.

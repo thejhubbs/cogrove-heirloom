@@ -12,11 +12,11 @@ An `@Instance` can describe an outside system that the `@External System Wrapper
 
 ## Filing
 
-The `@Spec` of the `@External System Wrapper` says what callers can ask for across all supported systems. Each `@Instance` holds the facts particular to one outside system. A fact shared by a whole `@Variant - Family` belongs to the parent. Each `@Variant` adds what sets it apart.
+The `@Spec` of the `@External System Wrapper` says what callers can ask for across all supported systems. Each `@Instance` holds the facts particular to one outside system.
 
 The `@External System Wrapper` identifies what each `@External Feature Wrapper` promises, directly or by `@Concept Reference`. Where the work has a `@Concept` of its own, the ways to do it on different systems belong together there.
 
-A `@Cultivar` that needs an `@External Feature Wrapper` can introduce it. The caller keeps its own reasons for asking. The work another caller can ask for in the same terms belongs within the `@Concept - Reach` of the `@External System Wrapper`.
+A `@Cultivar` that needs an `@External Feature Wrapper` can add it. Whatever another caller could ask for in the same terms belongs within the `@Concept - Reach` of the `@External System Wrapper`. The reason for asking stays with the caller.
 
 ---
 

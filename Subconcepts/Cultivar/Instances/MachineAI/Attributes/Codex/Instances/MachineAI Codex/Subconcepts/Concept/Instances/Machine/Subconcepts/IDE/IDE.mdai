@@ -1,6 +1,6 @@
 # IDE
 
-Lets the rest of `@The System` work with the editor `@The User` is in without knowing which product it is, so that a move to another editor changes nothing there.
+An `@External System Wrapper` that lets the rest of `@The System` work with the editor `@The User` is in without knowing which product it is, so that a move to another editor changes nothing there.
 
 ---
 
