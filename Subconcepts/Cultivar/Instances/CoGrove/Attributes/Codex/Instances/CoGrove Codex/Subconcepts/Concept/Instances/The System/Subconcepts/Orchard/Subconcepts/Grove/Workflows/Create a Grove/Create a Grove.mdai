@@ -58,7 +58,7 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 Rename the folder, run `@Start a Session` there through `pycli`, rename it back.
 
-### Each `@Cultivar`
+### Each Participating `@Concept`
 
 The new `@Grove` then runs the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`. A source too old to hold `@Install What Arrived` is planted all the same, and the report says so.
 

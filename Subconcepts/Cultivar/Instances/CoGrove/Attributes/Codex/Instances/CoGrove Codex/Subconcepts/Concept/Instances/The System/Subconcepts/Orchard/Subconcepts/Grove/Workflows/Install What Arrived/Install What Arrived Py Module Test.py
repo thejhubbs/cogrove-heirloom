@@ -37,12 +37,12 @@ def _arrive(bakery: _Grove, *, tmp_path: Path) -> dict:
 	return install_what_arrived_py_module.install_what_arrived(root=tmp_path, run_in_grove=bakery.run)
 
 
-def test_the_install_runs_first_then_each_cultivar_then_the_check(bakery: _Grove, tmp_path: Path) -> None:
+def test_the_install_runs_first_then_each_concept_then_the_check(bakery: _Grove, tmp_path: Path) -> None:
 	oven = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="done")
 	bakery.gives[_ARRIVED] = {"ok": True, "steps": [oven]}
 	bakery.gives[_CHECK] = {"checks": [{"name": "git", "status": "ok"}, {"name": "launcher", "status": "warn"}]}
 	result = _arrive(bakery, tmp_path=tmp_path)
-	assert bakery.ran == [_INSTALL, f"{_ARRIVED} --cultivars", _CHECK]
+	assert bakery.ran == [_INSTALL, f"{_ARRIVED} --concepts", _CHECK]
 	assert result["ok"] is True
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "oven", "check"]
 	assert result["install_dependencies"] == {"mode": "lock"}
@@ -51,25 +51,25 @@ def test_the_install_runs_first_then_each_cultivar_then_the_check(bakery: _Grove
 
 def test_without_consumers_the_grove_still_installs_and_checks(bakery: _Grove, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(install_what_arrived_py_module.heading_hook_py_module, "collect", lambda hook: [])
-	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_cultivars())
+	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts())
 	result = _arrive(bakery, tmp_path=tmp_path)
 	assert result["ok"] is True
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "check"]
 
 
-def test_a_failed_install_holds_each_cultivar_and_is_said(bakery: _Grove, tmp_path: Path) -> None:
+def test_a_failed_install_holds_each_concept_and_is_said(bakery: _Grove, tmp_path: Path) -> None:
 	bakery.fails[_INSTALL] = "pip refused\nflour==2.0"
 	result = _arrive(bakery, tmp_path=tmp_path)
 	assert result["ok"] is False
 	assert [(step["step"], step["state"]) for step in result["steps"]] == [
-		("dependencies", "failed"), ("cultivars", "held"), ("check", "done")
+		("dependencies", "failed"), ("concepts", "held"), ("check", "done")
 	]
 	assert "`pycli install_dependencies_py_script` (pip refused flour==2.0)" in result["reason"]
-	assert f"`pycli {_ARRIVED} --cultivars`" in result["reason"]
+	assert f"`pycli {_ARRIVED} --concepts`" in result["reason"]
 
 
 # The work that arrived is too old to hold this `@Workflow`, or a step of its own broke.
-def test_a_grove_that_cannot_run_the_cultivars_says_so(bakery: _Grove, tmp_path: Path) -> None:
+def test_a_grove_that_cannot_run_the_concepts_says_so(bakery: _Grove, tmp_path: Path) -> None:
 	bakery.fails[_ARRIVED] = "no such `@Py Script`"
 	result = _arrive(bakery, tmp_path=tmp_path)
 	assert result["ok"] is False
@@ -95,7 +95,7 @@ def test_a_section_on_the_spec_offers_work_but_a_mention_does_not(test_grove: Pa
 	assert "Bakery Counter" not in installers
 
 
-def test_a_cultivar_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_concept_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatch) -> None:
 	done = install_what_arrived_py_module.step("shelf", command_line="pycli stock", state="done")
 
 	def broken() -> list[dict]:
@@ -107,7 +107,7 @@ def test_a_cultivar_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatc
 	}
 	monkeypatch.setattr(install_what_arrived_py_module, "_installers", lambda: ["Oven Arrival", "Shelf Arrival"])
 	monkeypatch.setattr(install_what_arrived_py_module.importlib, "import_module", modules.__getitem__)
-	failed, other = install_what_arrived_py_module.install_cultivars()
+	failed, other = install_what_arrived_py_module.install_concepts()
 	assert (failed["step"], failed["state"], failed["reason"]) == ("Oven Arrival", "failed", "the oven is cold")
 	assert other == done
 

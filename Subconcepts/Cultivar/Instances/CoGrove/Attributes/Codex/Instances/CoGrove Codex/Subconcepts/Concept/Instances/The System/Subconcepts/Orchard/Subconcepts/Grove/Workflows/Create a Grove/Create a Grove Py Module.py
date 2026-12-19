@@ -323,11 +323,11 @@ def _move_test(*, destination: Path, python: Path) -> dict:
 	return report
 
 
-def _install_cultivars(*, destination: Path, python: Path) -> dict:
+def _install_concepts(*, destination: Path, python: Path) -> dict:
 	# `@Install What Arrived` imports this, so it is run and not imported. A source can
 	# be too old to hold it.
 	try:
-		return run_py_script("install_what_arrived_py_script", root=destination, args=["--cultivars"], python=python)
+		return run_py_script("install_what_arrived_py_script", root=destination, args=["--concepts"], python=python)
 	except CreateAGroveError as exc:
 		return {"ok": False, "steps": [], "reason": str(exc)}
 
@@ -362,7 +362,7 @@ def plant(
 	probe_cache = run_py_script("sync_probe_caches_py_script", root=destination, python=python)
 	moved = _move_test(destination=destination, python=python) if run_move_test else {"skipped": True}
 	# Last, once the folder is back under its own name.
-	cultivars = _install_cultivars(destination=destination, python=python)
+	concepts = _install_concepts(destination=destination, python=python)
 
 	return {
 		"name": name,
@@ -374,6 +374,6 @@ def plant(
 			"generated_count": probe_cache.get("generated_count"),
 		},
 		"move_test": moved,
-		"cultivars": cultivars,
+		"concepts": concepts,
 		"next": _NEXT,
 	}

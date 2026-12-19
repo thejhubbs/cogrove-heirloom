@@ -8,8 +8,8 @@ import install_what_arrived_py_module
 
 def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
-	if args.cultivars:
-		emit_json(install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_cultivars()))
+	if args.concepts:
+		emit_json(install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts()))
 	else:
 		emit_json(install_what_arrived_py_module.install_what_arrived())
 	return 0

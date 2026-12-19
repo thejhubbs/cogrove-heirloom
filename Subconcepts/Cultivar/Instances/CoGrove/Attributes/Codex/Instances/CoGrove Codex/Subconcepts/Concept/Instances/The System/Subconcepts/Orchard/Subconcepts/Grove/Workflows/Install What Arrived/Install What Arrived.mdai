@@ -12,7 +12,7 @@ Git carries each tracked file and nothing else. A package, a database and a runn
 
 ## One Owner
 
-Each `@Workflow` that brings work into a `@Grove` leaves installation to `@Install What Arrived`. Each `@Cultivar` keeps its own steps beside the work they apply to.
+Each `@Workflow` that brings work into a `@Grove` leaves installation to `@Install What Arrived`. Each `@Concept` keeps its own steps beside the work they apply to.
 
 ---
 
@@ -22,7 +22,7 @@ Each `@Workflow` that brings work into a `@Grove` leaves installation to `@Insta
 
 `@Install Dependencies` runs first, whatever arrived, since every other step runs on what it installs.
 
-### Each `@Cultivar`
+### Each Participating `@Concept`
 
 Once `@Install Dependencies` succeeds, `@Install What Arrived` collects every section for `### Runs When Work Arrives`. A failure in one leaves the others free to run.
 

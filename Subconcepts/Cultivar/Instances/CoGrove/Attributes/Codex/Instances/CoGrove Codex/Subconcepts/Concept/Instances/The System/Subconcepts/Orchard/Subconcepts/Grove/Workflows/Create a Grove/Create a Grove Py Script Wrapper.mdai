@@ -54,7 +54,7 @@ bool
 
 ## Returns
 
-JSON. Exit 0: `name`, `destination`, `source`, `install_dependencies`, `commit` (the commit the new `@Grove` starts from, which is the one its source held), `probe_cache`, `move_test` (`ok`, `command_line`, `launcher`, and `error` on failure; or `skipped`), `cultivars` (as `pycli install_what_arrived_py_script --cultivars` gives it), and `next`, which names `@Install a Grove`, then `@Set Up a Grove`. Exit 1: `{ "error": "<message>" }`. Progress goes to stderr.
+JSON. Exit 0: `name`, `destination`, `source`, `install_dependencies`, `commit` (the commit the new `@Grove` starts from, which is the one its source held), `probe_cache`, `move_test` (`ok`, `command_line`, `launcher`, and `error` on failure; or `skipped`), `concepts` (as `pycli install_what_arrived_py_script --concepts` gives it), and `next`, which names `@Install a Grove`, then `@Set Up a Grove`. Exit 1: `{ "error": "<message>" }`. Progress goes to stderr.
 
 ---
 
