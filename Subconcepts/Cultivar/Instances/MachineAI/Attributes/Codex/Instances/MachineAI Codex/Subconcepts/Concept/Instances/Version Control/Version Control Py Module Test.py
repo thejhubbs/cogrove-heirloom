@@ -102,6 +102,55 @@ def test_a_commit_holds_itself_and_each_commit_behind_it(grove: Path) -> None:
 		version_control_py_module.is_ancestor(ancestor="0" * 39 + "1", descendant=second)
 
 
+def test_an_unavailable_system_cannot_report_an_empty_repository(
+	grove: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	monkeypatch.setenv("PATH", str(grove / "nowhere"))
+	with pytest.raises(RuntimeError, match="Could not run"):
+		version_control_py_module.has_remote()
+	with pytest.raises(RuntimeError, match="Could not run"):
+		version_control_py_module.uncommitted_paths()
+
+
+def test_a_filename_keeps_its_own_line_breaks_through_a_commit(grove: Path) -> None:
+	name = "first\rsecond\r\nthird"
+	_write(grove, rel=name)
+	assert version_control_py_module.uncommitted_paths() == [name]
+	commit = version_control_py_module.commit_paths([name], message="new file")
+	assert version_control_py_module.text_at(name, commit=commit) == "x"
+	assert version_control_py_module.uncommitted_paths() == []
+
+
+def test_a_branch_name_cannot_ask_for_an_earlier_commit(grove: Path) -> None:
+	current = _commit(grove, message="another")
+	version_control_py_module.create_branch("ready", commit=current)
+	with pytest.raises(ValueError):
+		version_control_py_module.branch_commit("ready^")
+	assert version_control_py_module.branch_commit("ready") == current
+
+
+def test_a_request_to_advance_to_an_older_version_fails(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	current = _commit(grove, message="another")
+	with pytest.raises(RuntimeError):
+		version_control_py_module.fast_forward(first, expected=current)
+	assert version_control_py_module.current_commit() == current
+
+
+def test_existing_repository_data_cannot_become_a_private_history(grove: Path) -> None:
+	for name in ("objects", "refs", "config", "worktrees"):
+		with pytest.raises(ValueError):
+			version_control_py_module.private_history(name)
+	assert not (grove / ".git" / "objects" / "HEAD").exists()
+	name = "private"
+	folder = version_control_py_module.private_history_folder(name)
+	folder.mkdir()
+	(folder / "mine").write_text("leave here", encoding="utf-8")
+	with pytest.raises(RuntimeError):
+		version_control_py_module.private_history(name)
+	assert list(folder.iterdir()) == [folder / "mine"]
+
+
 # Listing remotes in a folder without a repository is a failed read.
 def test_a_failed_remote_lookup_is_distinct_from_a_repository_with_no_remote(tmp_path: Path) -> None:
 	with pytest.raises(RuntimeError, match="remote"):
@@ -330,6 +379,8 @@ def test_a_push_preserves_the_other_writers_work_and_uses_only_the_requested_nam
 	_git("branch", "local-only", root=grove)
 	_git("branch", "ready", root=grove)
 	_git("tag", "one", root=grove)
+	_git("tag", "-a", "local-only-tag", "-m", "keep here", root=grove)
+	_git("config", "push.followTags", "true", root=grove)
 	version_control_py_module.push(branches={"ready": None}, tags=["one"])
 	second = _commit(grove, message="next")
 	version_control_py_module.push(branches={"review": second}, tags=[])

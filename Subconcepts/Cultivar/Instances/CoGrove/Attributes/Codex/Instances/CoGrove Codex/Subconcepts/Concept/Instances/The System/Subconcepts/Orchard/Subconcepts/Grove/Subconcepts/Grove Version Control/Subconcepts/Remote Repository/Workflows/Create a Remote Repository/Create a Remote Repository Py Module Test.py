@@ -669,7 +669,9 @@ def pushes(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 	def noted(args: list[str], **kwargs: object) -> subprocess.CompletedProcess:
 		if "push" in args:
 			assert not any(arg.startswith(("+", "-f", "--force")) for arg in args)
-			seen.append(args[args.index("push") + 2:])
+			options = args[args.index("push") + 2:]
+			assert options[0] == "--no-follow-tags"
+			seen.append(options[1:])
 		return run(args, **kwargs)
 
 	monkeypatch.setattr(github_forge_py_module.subprocess, "run", noted)

@@ -108,9 +108,12 @@ def test_a_staging_changeset_is_pushed_under_its_name_and_the_folder_stays_on_it
 	grove: Path,
 ) -> None:
 	head = _head(grove)
+	_git("tag", "-a", "private", "-m", "stay here", root=grove)
+	_git("config", "push.followTags", "true", root=grove)
 	remote_repository_py_module.push_staging_changeset(
 		remote_repository_py_module.open_remote(), commit=head, name=_NAME
 	)
+	assert _git("tag", "--list", "private", root=_bare(grove)) == ""
 	assert _head(_bare(grove), ref=f"refs/heads/{_NAME}") == head
 	assert _git("symbolic-ref", "--short", "HEAD", root=grove).strip() == "dev"
 	assert _git("branch", "--list", _NAME, root=grove) == ""

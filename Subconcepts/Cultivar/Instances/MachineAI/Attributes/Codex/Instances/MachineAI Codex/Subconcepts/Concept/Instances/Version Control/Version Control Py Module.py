@@ -23,19 +23,21 @@ _SCP_ADDRESS = re.compile(r"^(?:[^/@:]+@)?([^/:]+):(.+)$")
 def _run(
 	*args: str, stdin_text: str | None = None, root: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
-	# stdin_text feeds a payload to git's stdin (e.g. a NUL-separated
-	# pathspec via ``--pathspec-from-file=-``), keeping an unbounded path
-	# list off the argv and clear of the length cap of a `@Command - Line`.
+	# Binary pipes keep line endings intact in filenames, file contents and
+	# NUL-separated path lists. A long list can travel over stdin in one call.
 	try:
-		return subprocess.run(
+		result = subprocess.run(
 			["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
 			capture_output=True,
-			text=True,
-			encoding="utf-8",
-			input=stdin_text,
+			input=stdin_text.encode("utf-8", errors="surrogateescape") if stdin_text is not None else None,
 		)
 	except OSError as exc:
 		raise RuntimeError(f"Could not run Git: {exc}") from None
+	return subprocess.CompletedProcess(
+		result.args, result.returncode,
+		result.stdout.decode("utf-8", errors="surrogateescape"),
+		result.stderr.decode("utf-8", errors="replace"),
+	)
 
 
 def _git(*args: str, root: Path | None = None, stdin_text: str | None = None) -> str:
@@ -222,10 +224,13 @@ def push(
 		specs.append(f"{ref}:{ref}")
 	if not specs:
 		return
+	# Both transports pass these arguments after the remote address.
+	# An inherited push.followTags must never publish an unrequested tag.
+	updates = ["--no-follow-tags", *specs]
 	if send is None:
-		_remote_git("push", REMOTE_NAME, *specs, root=root)
+		_remote_git("push", REMOTE_NAME, *updates, root=root)
 	else:
-		send(refspecs=specs)
+		send(refspecs=updates)
 
 
 def follow_branch(
@@ -315,7 +320,7 @@ def commit_of(name: str, *, root: Path | None = None) -> str | None:
 
 
 def branch_commit(name: str, *, root: Path | None = None) -> str | None:
-	return commit_of(f"refs/heads/{name}", root=root)
+	return commit_of(_ref("heads", name=name, root=root), root=root)
 
 
 def valid_branch_name(name: str, *, root: Path | None = None) -> bool:
@@ -660,8 +665,13 @@ def untracked_in_the_way(*, old: str, new: str, root: Path | None = None) -> lis
 # ---------------------------------------------------------------------------
 
 def private_history_folder(name: str, *, root: Path | None = None) -> Path:
-	if not name or Path(name).name != name or name in (".", ".."):
-		raise ValueError("A private history needs one folder name.")
+	# Some metadata folders appear only once a feature is first used.
+	reserved = {
+		".", "..", "branches", "config", "head", "hooks", "index", "info", "logs",
+		"modules", "objects", "packed-refs", "refs", "reftable", "worktrees",
+	}
+	if not name or Path(name).name != name or name.casefold() in reserved:
+		raise ValueError("A private history needs a folder name of its own.")
 	common = _git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)
 	return Path(common.removesuffix("\n")).resolve() / name
 
@@ -724,7 +734,9 @@ def private_history(name: str, *, root: Path | None = None) -> PrivateHistory:
 	# Pass the working folder each time. Moving it never leaves an old path
 	# in the separate repository.
 	history = PrivateHistory(folder=folder, location=location)
-	if not (location / "HEAD").is_file():
+	if location.is_symlink() or (location.exists() and not (location / "HEAD").is_file()):
+		raise RuntimeError(f"The location for the private history is already in use: {location}")
+	if not location.exists():
 		_git("init", "-q", "--bare", f"--initial-branch={name}", str(location), root=folder)
 		history._git("config", "status.showUntrackedFiles", "no")
 	return history
@@ -754,6 +766,10 @@ def merging_commit(*, root: Path | None = None) -> str | None:
 def fast_forward(commit: str, *, expected: str, root: Path | None = None) -> None:
 	if current_commit(root=root) != expected:
 		raise RuntimeError("The open folder moved while the work was reviewed.")
+	# Git reports success for an older target that is already part of
+	# this history. That would leave the caller at the wrong version.
+	if not is_ancestor(ancestor=expected, descendant=commit, root=root):
+		raise RuntimeError("The requested version would leave out local history.")
 	_git("merge", "--ff-only", "--no-overwrite-ignore", "-q", commit, root=root)
 
 

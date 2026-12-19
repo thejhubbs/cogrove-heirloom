@@ -814,6 +814,10 @@ None
 
 str | None
 
+### Raises
+
+`ValueError` if the name cannot name a `@Version Control Branch`.
+
 ---
 
 ## valid_branch_name
@@ -1752,7 +1756,7 @@ None
 
 ### Raises
 
-`RuntimeError` if the folder has moved, the two histories have parted or a file stands in the way.
+`RuntimeError` if the folder has moved, the target lacks local history or a file stands in the way.
 
 ---
 
@@ -1973,6 +1977,10 @@ None
 
 Path
 
+### Raises
+
+`ValueError` for a path or a name reserved for the repository itself.
+
 ---
 
 ## private_history
@@ -2015,6 +2023,10 @@ None
 #### Type
 
 PrivateHistory
+
+### Raises
+
+`ValueError` for a reserved name. `RuntimeError` if another file or folder occupies the location.
 
 ---
 
