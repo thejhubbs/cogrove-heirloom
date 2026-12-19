@@ -212,6 +212,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Install What Arrived/Install What Arrived Py Module.py`. `@Install What Arrived Py Module Wrapper`
 
+### linter_py_module
+
+Path: `Subconcepts/Cultivar/Instances/LangAI/Attributes/Codex/Instances/LangAI Codex/Subconcepts/Concept/Instances/Expression Modality/Subconcepts/Language/Subconcepts/Linter/Linter Py Module.py`. `@Linter Py Module Wrapper`
+
 ### local_cron_status_py_module
 
 Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Status/Local Cron Status Py Module.py`. `@Local Cron Status Py Module Wrapper`
@@ -360,6 +364,10 @@ Path: `Subconcepts/Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Sub
 
 Path: `Subconcepts/Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Concept/Instances/Py Lib/Py Lib Py Module.py`. `@Py Lib Py Module Wrapper`
 
+### py_linter_py_module
+
+Path: `Subconcepts/Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Concept Shell/Instances/Code Language/Variants/Py Language/Subconcepts/Py Linter/Py Linter Py Module.py`. `@Py Linter Py Module Wrapper`
+
 ### py_script_wrapper_py_module
 
 Path: `Subconcepts/Cultivar/Instances/Py/Attributes/Codex/Instances/Py Codex/Subconcepts/Concept Shell/Instances/Executable Script Wrapper/Variants/Py Script Wrapper/Py Script Wrapper Py Module.py`. `@Py Script Wrapper Py Module Wrapper`
@@ -439,6 +447,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 ### ts_gate_py_module
 
 Path: `Subconcepts/Cultivar/Instances/Ts/Attributes/Codex/Instances/Ts Codex/Subconcepts/Concept Shell/Instances/Quality Gate/Instances/Ts Gate/Ts Gate Py Module.py`. `@Ts Gate Py Module Wrapper`
+
+### ts_linter_py_module
+
+Path: `Subconcepts/Cultivar/Instances/Ts/Attributes/Codex/Instances/Ts Codex/Subconcepts/Concept Shell/Instances/Code Language/Variants/Ts Language/Subconcepts/Ts Linter/Ts Linter Py Module.py`. `@Ts Linter Py Module Wrapper`
 
 ### update_a_daysteward_event_py_module
 
