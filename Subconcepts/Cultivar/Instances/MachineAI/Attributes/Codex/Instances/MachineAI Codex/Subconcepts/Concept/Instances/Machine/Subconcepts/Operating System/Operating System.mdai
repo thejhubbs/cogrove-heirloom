@@ -46,7 +46,7 @@ What tells a running process which `@Operating System` it is on, whether `@The U
 
 `@Start a Session` names each match and its parents. The most specific match answers a request. A Linux distribution with no more specific match goes by `@Unix OS`. Where no system can be identified or the matches leave no single most specific one, the request goes no further.
 
-`@Start a Session` can identify `@Windows OS` even though it falls outside the supported family. A `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
+`@Windows OS` falls outside the supported family, and `@Start a Session` cannot run on it. A `@Grove` on a Windows `@Machine` runs under `@WSL OS`, which `@Start a Session` identifies there.
 
 ---
 
