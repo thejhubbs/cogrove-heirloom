@@ -6,16 +6,16 @@
 
 ### `@Tag Hook`
 
-Use a `@Tag Hook` to tag a file with the name of a `@Concept`.
+Use a `@Tag Hook` when a reader needs to know that a `@Concept` applies to a file.
 
 ### `@Heading Hook`
 
-Use a `@Heading Hook` to call a `@Function` or follow instructions when something happens, such as when a `@Grove` changes its name.
+Use a `@Heading Hook` when each contribution fits in one section and the `@Concept Hook - Provider` needs to find and act on every one. `@Rename a Grove` follows the instructions in each section that says what relies on the name of the `@Grove`.
 
 ### `@Instance Hook`
 
-Use an `@Instance Hook` when the work needs a `@Concept` of its own, such as a `@Skill` to set up a `@Cultivar`.
+Use an `@Instance Hook` when each contribution needs a `@Concept` of its own, such as a `@Skill` to set up a `@Cultivar`.
 
 ### `@Facet` as a `@Concept Hook`
 
-Use a `@Facet` to define a new kind of file that any `@Concept` can carry. `@Facet Standard - A Facet a Cultivar Defines` says how.
+Use a `@Facet` when any `@Concept` can contribute a whole file in a shared format. `@Facet Standard - A Facet a Cultivar Defines` says how to define one.
