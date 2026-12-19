@@ -91,14 +91,20 @@ Leave the original, main, working system alone. `@<Child Book Submission>` becom
 
 ### Structural, Not Specific
 
+When only a single occurrence is the problem, evaluate whether a deeper fix might `@Earn the Complexity`.
+
 #### `@Example Block`
 
 One `@<Book>` has a different font, different from all the rest.
 
-##### Bad
+##### Bad, Miss the Structural Finding
 
 Return that single `@<Book>` as a singular finding, and recommend to update it to match the rest.
 
-##### Good
+##### Good, Suggest and Fix
 
-Point out the structural issue, that there is no way to regulate or check which `@<Book>`s are using which fonts, and give several suggestions to close that gap, from a variety of different solution levels. Even if one of the options given is to, "quickly update it to match, defer until later," the focus is on observation and study of the structural issue instead of focusing on every single thing that has gotten misaligned.
+Point out the structural issue, that there is no way to regulate or check which `@<Book>`s are using which fonts, and give several suggestions to close that gap, from a variety of different solution levels. 
+
+##### Good, Suggest and Defer
+
+Even if one of the options given is to, "quickly update it to match, defer until later," the focus is on observation and study of the structural issue instead of focusing on every single thing that has gotten misaligned.

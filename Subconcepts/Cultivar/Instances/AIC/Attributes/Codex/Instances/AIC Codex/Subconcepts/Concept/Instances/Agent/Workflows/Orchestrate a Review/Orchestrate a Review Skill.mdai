@@ -67,10 +67,6 @@ Check what the reviewer changed as closely as you checked what it found.
 
 Whatever `@The User` agrees to can go to the reviewer, as the fixes did. What is too large for this `@AI Session` goes on a `@Backlog Item`, through `@Create a Backlog Item Skill`.
 
-### Capture the Lessons
-
-Where `@The User` would have sorted or judged a finding differently, work out the lesson with them. A lesson that holds for any review goes in `@Orchestrate a Review Digest`. A lesson about one kind of review goes in the `@Digest` of that review.
-
 ---
 
 ## Completeness Condition

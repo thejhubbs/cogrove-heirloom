@@ -24,6 +24,4 @@ When setup ends, `@The User` can begin work in the `@Grove` and knows what is st
 
 ### Takes Part in `@Grove` Setup
 
-A `@Concept` takes part when it needs to fill several `@Artifact`s in a particular order or has a step that belongs to no single `@Artifact`. On its `@Spec`, the `@Concept` names the `@Skill` that sets it up and says when to run it.
-
-`@Set Up a Grove` collects these sections and follows each one with `@The User` before going through the remaining `@Artifact`s one at a time. Each `@Skill` leaves every `@Artifact` it answers for filled or stubbed.
+A `@Concept` takes part when it needs to collect information or a choice from `@The User` during the creation of a `@Grove`.
