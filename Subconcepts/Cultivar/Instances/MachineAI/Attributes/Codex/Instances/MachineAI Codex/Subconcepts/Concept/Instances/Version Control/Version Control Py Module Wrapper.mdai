@@ -204,19 +204,86 @@ str
 
 ## has_remote
 
-Whether this `@Version Control Repository` has a `@Version Control - Remote` named `origin`.
+Whether the `@Version Control Repository` has a `@Version Control - Remote` named `origin`.
 
 ### Use
 
 ```
-has_remote()
+has_remote(
+	root=<root>
+)
 ```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ### Returns
 
 #### Type
 
 bool
+
+### Raises
+
+`RuntimeError` if the list of remotes cannot be read. Only a successful read can return false.
+
+---
+
+## remote_address
+
+The address of a `@Version Control - Remote`, before any change this `@Machine` makes to reach it.
+
+### Use
+
+```
+remote_address(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The address or `None` when the name has no address.
+
+#### Type
+
+str | None
+
+### Raises
+
+`RuntimeError` if the settings cannot be read.
 
 ---
 

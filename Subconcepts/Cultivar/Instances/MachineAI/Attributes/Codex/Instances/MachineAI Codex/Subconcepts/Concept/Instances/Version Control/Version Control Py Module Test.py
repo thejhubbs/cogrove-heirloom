@@ -123,6 +123,12 @@ def test_a_commit_holds_itself_and_each_commit_behind_it(grove: Path) -> None:
 		version_control_py_module.is_ancestor(ancestor="0" * 39 + "1", descendant=second)
 
 
+# Listing remotes in a folder without a repository is a failed read.
+def test_a_failed_remote_lookup_is_distinct_from_a_repository_with_no_remote(tmp_path: Path) -> None:
+	with pytest.raises(RuntimeError, match="remote"):
+		version_control_py_module.has_remote(root=tmp_path)
+
+
 def test_a_remote_is_one_named_origin(grove: Path) -> None:
 	assert not version_control_py_module.has_remote()
 	_git("remote", "add", "upstream", str(grove), root=grove)

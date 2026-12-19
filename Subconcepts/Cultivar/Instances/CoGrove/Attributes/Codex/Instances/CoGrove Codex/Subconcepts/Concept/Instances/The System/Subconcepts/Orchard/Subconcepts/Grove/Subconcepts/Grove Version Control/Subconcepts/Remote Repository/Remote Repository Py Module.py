@@ -65,10 +65,9 @@ class NotGitHub(github_forge_py_module.Refused):
 # ---------------------------------------------------------------------------
 
 def open_remote() -> github_forge_py_module.Remote:
-	# The address as it is written. `git remote get-url` gives it rewritten
-	# by any `insteadOf`, which can name another way to the same host.
-	listed = version_control_py_module.run_git_raw("config", "--get", f"remote.{_REMOTE}.url")
-	address = listed.stdout.strip() if listed.returncode == 0 else ""
+	address = version_control_py_module.remote_address(_REMOTE)
+	if address is None:
+		raise RuntimeError(f"No address was found for `{_REMOTE}`.")
 	found = github_forge_py_module.repository_at(address)
 	if found is None:
 		raise NotGitHub(
@@ -254,7 +253,7 @@ def _progress(message: str) -> None:
 def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
 	# Only a `@Grove` that lands on a `@Remote Repository` signs in to one. The `@Heirloom` is left as
 	# cloned, and lands nothing.
-	if _REMOTE not in version_control_py_module.run_git_raw("remote", root=root).stdout.split():
+	if not version_control_py_module.has_remote(root=root):
 		return "ok", "no `@Remote Repository`, so nothing signs in to one"
 	if orchard_py_module.orchard_place(root=root)[0] == orchard_py_module.HEIRLOOM_GROVE:
 		return "ok", "`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`"

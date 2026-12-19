@@ -302,7 +302,7 @@ def _lacking(root: Path, *, needed: tuple[str, ...]) -> list[str]:
 	missing = [version_control_branch for version_control_branch in needed if not _has_version_control_branch(root, version_control_branch=version_control_branch)]
 	if not missing:
 		return []
-	remote = _REMOTE_NAME in version_control_py_module.run_git_raw("remote", root=root).stdout.split()
+	remote = version_control_py_module.has_remote(root=root)
 	warnings = []
 	for version_control_branch in missing:
 		# A missing `@Main Branch` or `@Staging Branch` is fetched from the `@Version Control - Remote`

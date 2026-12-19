@@ -21,7 +21,10 @@ def make_a_release(
 			"a `@Release` is made of the commit the `@Staging Branch` holds, as the `@Make a Release - Report` gives it under "
 			f"`staging_branch`, and `{release}` is no commit id"
 		)
-	base: dict = {"remote": version_control_py_module.has_remote()}
+	try:
+		base: dict = {"remote": version_control_py_module.has_remote()}
+	except RuntimeError as exc:
+		return _refused({"remote": None}, reason=f"Could not tell where to release. Nothing moved. {exc}")
 	remote = None
 	if base["remote"]:
 		try:
@@ -42,6 +45,8 @@ def make_a_release(
 					"Nothing moved."
 				),
 			)
+		except RuntimeError as exc:
+			return _refused(base, reason=f"Could not read the remote address. Nothing moved. {exc}")
 	# With a `@Remote Repository`, the `@Main Branch`, the `@Staging Branch` and the
 	# tags are read from it, and this `@Machine` is asked only for the history behind
 	# them. Nothing here is fetched.

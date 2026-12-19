@@ -46,8 +46,24 @@ def run_git_list(*args: str, root: Path | None = None) -> list[str]:
 # `@Version Control - Remote`
 # ---------------------------------------------------------------------------
 
-def has_remote() -> bool:
-	return REMOTE_NAME in run_git_raw("remote").stdout.split()
+def has_remote(*, root: Path | None = None) -> bool:
+	# Only a successful listing can establish that this repository stands alone.
+	return REMOTE_NAME in run_git("remote", root=root).splitlines()
+
+
+def remote_address(name: str, *, root: Path | None = None) -> str | None:
+	# Read the address as given. The machine can rewrite it for transport.
+	return _setting(f"remote.{name}.url", root=root)
+
+
+def _setting(key: str, *, root: Path | None = None, local: bool = False) -> str | None:
+	scope = ["--local"] if local else []
+	result = run_git_raw("config", *scope, "--get", key, root=root)
+	if result.returncode == 1:
+		return None
+	if result.returncode:
+		raise RuntimeError(f"Could not read {key}: {result.stderr.strip()}")
+	return result.stdout.strip() or None
 
 
 def fetch(*refspecs: str, seconds: int = 60) -> str | None:

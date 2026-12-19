@@ -28,7 +28,7 @@ github_forge_py_module.Remote
 
 ### Raises
 
-`open_remote` raises `NotGitHub` for an `origin` address outside `github.com`. If `gh` is missing from PATH or fails to return a single token for `github.com`, as when signed out, `open_remote` raises `NoToken` with `LOGIN_LINE` in the message.
+`open_remote` raises `RuntimeError` if it cannot read the address of `origin`. It raises `NotGitHub` for an `origin` address outside `github.com`. If `gh` is missing from PATH or fails to return a single token for `github.com`, as when signed out, `open_remote` raises `NoToken` with `LOGIN_LINE` in the message.
 
 ---
 

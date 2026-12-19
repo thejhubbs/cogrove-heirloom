@@ -78,7 +78,7 @@ For any other status, with or without `--release`, the result from `@Make a Rele
 
 Once `@Make a Release` reads the `@Main Branch` and `@Staging Branch`, every result includes the `@Make a Release - Report`, even a refusal.
 
-`remote` indicates whether the `@Grove` has a `@Remote Repository`. The `main_branch` and `staging_branch` fields identify the current commits on the `@Main Branch` and `@Staging Branch`. `@Make a Release` reads both from the `@Remote Repository` if the `@Grove` has one and from this `@Machine` otherwise.
+`remote` indicates whether the `@Grove` has a `@Remote Repository`. If that cannot be determined, `@Make a Release` refuses with `remote` set to null. The `main_branch` and `staging_branch` fields identify the current commits on the `@Main Branch` and `@Staging Branch`. `@Make a Release` reads both from the `@Remote Repository` if the `@Grove` has one and from this `@Machine` otherwise.
 
 `landings` lists each `@Landing` since the last `@Release`, newest first. Each entry includes `commit`, `title` and `version`, such as `v0.2.3`. On `released`, `landings` is the changelog for the `@Release`.
 

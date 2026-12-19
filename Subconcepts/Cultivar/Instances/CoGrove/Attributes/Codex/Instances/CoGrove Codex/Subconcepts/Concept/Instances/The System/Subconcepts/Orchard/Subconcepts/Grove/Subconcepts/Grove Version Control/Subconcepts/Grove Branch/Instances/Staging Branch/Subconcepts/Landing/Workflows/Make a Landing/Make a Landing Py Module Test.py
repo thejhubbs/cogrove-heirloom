@@ -593,6 +593,24 @@ def test_a_staging_branch_that_moves_while_the_remote_quality_gate_runs_is_not_l
 	assert _git("log", "-1", "--format=%s", "staging", root=github.bare).strip() == "landed elsewhere"
 
 
+# The repository has a remote but cannot report it. A local landing would go to the wrong place.
+def test_a_failed_remote_lookup_cannot_land_locally(
+	remote_grove: Path, github: _GitHub, gate: _Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	_commit(remote_grove, rel="a.txt", text="a")
+	before = _head(remote_grove, ref="staging")
+
+	def unreadable() -> bool:
+		raise RuntimeError("cannot read remotes")
+
+	monkeypatch.setattr(make_a_landing_py_module.version_control_py_module, "has_remote", unreadable)
+	result = _land()
+	assert result["status"] == "refused"
+	assert "cannot read remotes" in result["reason"]
+	assert _head(remote_grove, ref="staging") == _head(github.bare, ref="staging") == before
+	assert not github.asked and not gate.runs
+
+
 def test_a_grove_with_a_remote_and_no_token_stops_before_anything_is_pushed(
 	remote_grove: Path, gate: _Gate, github: _GitHub, monkeypatch: pytest.MonkeyPatch
 ) -> None:

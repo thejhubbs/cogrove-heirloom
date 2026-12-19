@@ -50,7 +50,11 @@ def make_a_landing(
 	# Asked before the install and the gate run, and of this `@Machine` alone, so a `@Grove` that
 	# cannot open a `@Staging Pull Request` learns it at once and nothing is pushed.
 	remote = None
-	if version_control_py_module.has_remote():
+	try:
+		has_remote = version_control_py_module.has_remote()
+	except RuntimeError as exc:
+		return _refused(base, reason=f"Could not tell where to land. Nothing moved. {exc}")
+	if has_remote:
 		try:
 			remote = remote_repository_py_module.open_remote()
 		except remote_repository_py_module.NoToken as exc:
@@ -69,6 +73,8 @@ def make_a_landing(
 					f"`@Grove` takes no `@Staging Pull Request` from here: {exc}. Nothing was pushed."
 				),
 			)
+		except RuntimeError as exc:
+			return _refused(base, reason=f"Could not read the remote address. Nothing was pushed. {exc}")
 
 	not_installed = _install(base)
 	if not_installed is not None:

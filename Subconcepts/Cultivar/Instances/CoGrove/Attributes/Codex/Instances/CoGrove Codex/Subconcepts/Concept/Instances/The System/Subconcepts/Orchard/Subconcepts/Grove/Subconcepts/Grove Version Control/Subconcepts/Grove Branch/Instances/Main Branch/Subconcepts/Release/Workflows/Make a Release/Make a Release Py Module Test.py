@@ -292,6 +292,30 @@ def test_the_landings_are_read_from_the_staging_branch_of_the_remote_and_not_the
 	assert [landing["title"] for landing in result["landings"]] == ["landed-elsewhere"]
 
 
+# The remote was known at the report and can no longer be identified at approval.
+def test_a_failed_remote_lookup_cannot_turn_an_approved_release_into_a_local_one(
+	remote_grove: Path, github: _GitHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	_land(remote_grove, name="first")
+	_push(remote_grove)
+	before = _head(remote_grove, ref="main")
+	report = _release(None)
+	assert report["remote"] and report["status"] == "ready"
+	github.asked.clear()
+
+	def unreadable() -> bool:
+		raise RuntimeError("cannot read remotes")
+
+	monkeypatch.setattr(make_a_release_py_module.version_control_py_module, "has_remote", unreadable)
+	result = _release(report["staging_branch"])
+	assert result["status"] == "refused"
+	assert "cannot read remotes" in result["reason"]
+	assert result["remote"] is None
+	assert _head(remote_grove, ref="main") == _head(github.bare, ref="main") == before
+	assert _tags(remote_grove) == _tags(github.bare) == ["v0.0"]
+	assert not github.asked
+
+
 # A `@Release` was made from another `@Machine`, and neither the `@Main Branch` nor the tag on this one followed it.
 def test_a_release_made_elsewhere_is_read_from_the_remote(
 	remote_grove: Path, github: _GitHub
