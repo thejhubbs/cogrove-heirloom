@@ -64,7 +64,7 @@ Skip this section for an `@Heirloom` (`@Orchard - Place`), which keeps its offic
 
 If `git config --get create-a-remote-repository.made` prints an address, run `@Create a Remote Repository Skill` to finish the earlier setup, even if `git remote` lists `origin`. Skip the offer when resuming setup or when `origin` already exists.
 
-Otherwise, ask `@The User` whether they want a private copy of their landed work on their own GitHub account. Explain that each `@Landing` would go through a `@Staging Pull Request` and that the `@Remote Quality Gate` uses their account's allowance of minutes, starting with the first push.
+Otherwise, ask `@The User` whether they want a private copy of their landed work on their own GitHub account, where it stays safe if something happens to this `@Machine`. Explain that each `@Landing` would go through a `@Staging Pull Request` and that the `@Remote Quality Gate` uses their account's allowance of minutes, starting with the first push.
 
 If they agree, run `@Create a Remote Repository Skill`. If they decline, keep making each `@Landing` on this `@Machine`. They can ask for a `@Remote Repository` later.
 
