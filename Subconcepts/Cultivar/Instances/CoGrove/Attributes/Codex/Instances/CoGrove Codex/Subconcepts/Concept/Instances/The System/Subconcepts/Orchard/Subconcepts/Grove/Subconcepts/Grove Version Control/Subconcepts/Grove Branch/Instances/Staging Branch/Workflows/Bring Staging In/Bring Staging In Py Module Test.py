@@ -291,6 +291,7 @@ def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(
 
 	def meanwhile(**kwargs):
 		result = preview(**kwargs)
+		monkeypatch.setattr(version_control_py_module, "preview_merge", preview)
 		_on_staging_branch(grove, change=lambda side: _add_concept(side, name="later"))
 		return result
 

@@ -3105,7 +3105,7 @@ tuple[str, list[str]]
 
 ## begin_merge
 
-Open a merge of the inspected commit. Leave it open for the caller to settle and conclude or abort.
+Open a merge of the inspected commit. Leave it open for the caller to settle and conclude or abort. A refusal opens nothing.
 
 ### Use
 
@@ -3122,6 +3122,10 @@ begin_merge(
 ### Arguments Table
 
 #### commit
+
+##### Description
+
+A full or unambiguous abbreviated commit id.
 
 ##### Positional
 
@@ -3179,7 +3183,7 @@ None
 
 ### Raises
 
-`RuntimeError` if the current commit has moved from `expected` or the merge could not start.
+`ValueError` if `commit` is not the id of a commit here. `RuntimeError` if the current commit has moved from `expected`, the merge would overwrite unfinished work or the merge could not start.
 
 ---
 

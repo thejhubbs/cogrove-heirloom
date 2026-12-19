@@ -811,22 +811,30 @@ def begin_merge(
 	commit: str, *, expected: str, name: str | None = None, message: str | None = None,
 	root: Path | None = None,
 ) -> None:
+	# Settle the id before anything opens. A name could have moved since the
+	# preview, and a short id would not match the open merge below.
+	incoming = commit_of(commit, id_only=True, root=root)
+	if incoming is None:
+		raise ValueError(f"Invalid commit id: {commit}")
 	if current_commit(root=root) != expected:
 		raise RuntimeError("The open folder moved after the preview.")
-	# A name contributes only to the message. Always merge the exact
-	# commit inspected in the preview, even if the name now points elsewhere.
+	# Git refuses to lose other unfinished work, but a merge writes over an
+	# ignored file without a word and an abort then deletes it.
+	merged, _ = preview_merge(head=expected, commit=incoming, root=root)
+	in_the_way = untracked_in_the_way(old=expected, new=merged, root=root)
+	if in_the_way:
+		raise RuntimeError(f"The merge would overwrite untracked files: {', '.join(in_the_way)}")
+	# The name contributes only to the message.
 	if message is None and name is not None:
 		here = current_version_control_branch(root=root)
 		message = f"Merge branch '{name}'"
 		if here is not None and here != "master":
 			message += f" into {here}"
 	said = [] if message is None else ["-m", message]
-	result = _run(
-		"merge", "--no-commit", "--no-ff", "--no-overwrite-ignore", *said, commit, root=root
-	)
+	result = _run("merge", "--no-commit", "--no-ff", *said, incoming, root=root)
 	# Git also exits 1 after opening a merge with conflicts. A refusal to
 	# start can leave another writer's merge open. Never abort that one.
-	if result.returncode not in (0, 1) or merging_commit(root=root) != commit:
+	if result.returncode not in (0, 1) or merging_commit(root=root) != incoming:
 		detail = (result.stderr or result.stdout).strip()
 		raise RuntimeError(f"The merge refused to start: {detail}")
 

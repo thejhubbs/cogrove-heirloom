@@ -69,6 +69,113 @@ def test_a_merge_open_in_a_worktree_is_seen_from_that_folder_alone(
 	assert version_control_py_module.merge_in_progress()
 
 
+# Two writers changed one plan, and the folder holds a note nobody has committed.
+def test_a_conflict_is_previewed_settled_and_concluded_without_taking_other_work(grove: Path) -> None:
+	head, incoming = _conflict(grove)
+	assert version_control_py_module.merge_blockers(incoming, head=head) == []
+	_, conflicts = version_control_py_module.preview_merge(head=head, commit=incoming)
+	assert conflicts == ["plan"]
+	assert not version_control_py_module.merge_in_progress()
+	assert (grove / "plan").read_text(encoding="utf-8") == "mine"
+	version_control_py_module.begin_merge(incoming, expected=head)
+	assert version_control_py_module.merging_commit() == incoming
+	assert version_control_py_module.conflicting_paths() == ["plan"]
+	assert version_control_py_module.unresolved_paths(excluding=set()) == ["plan"]
+	(grove / "plan").write_text("both", encoding="utf-8")
+	assert version_control_py_module.unresolved_paths(excluding=set()) == []
+	version_control_py_module.finish_merge(include=set())
+	merged = version_control_py_module.current_commit()
+	for side in (head, incoming):
+		assert version_control_py_module.is_ancestor(ancestor=side, descendant=merged)
+	assert version_control_py_module.text_at("plan", commit=merged) == "both"
+	assert version_control_py_module.text_at("note", commit=merged) == "start"
+	assert version_control_py_module.uncommitted_paths() == ["note"]
+
+
+def test_an_aborted_merge_leaves_the_folder_as_it_was(grove: Path) -> None:
+	head, incoming = _conflict(grove)
+	version_control_py_module.begin_merge(incoming, expected=head)
+	version_control_py_module.abort_merge()
+	assert not version_control_py_module.merge_in_progress()
+	assert version_control_py_module.current_commit() == head
+	assert (grove / "plan").read_text(encoding="utf-8") == "mine"
+	assert not (grove / "arrived").exists()
+	assert (grove / "note").read_text(encoding="utf-8") == "unfinished"
+
+
+# A generated file is made again after a merge, so neither side of it needs judging.
+def test_the_local_side_of_a_conflict_can_be_kept_even_where_it_was_deleted(grove: Path) -> None:
+	_save(grove, files={"index": "old", "retired index": "old", "plan": "draft"})
+	head, incoming = _two_writers(
+		grove,
+		ours={"index": "mine", "retired index": None, "plan": "mine"},
+		theirs={"index": "theirs", "retired index": "theirs", "plan": "theirs"},
+	)
+	version_control_py_module.begin_merge(incoming, expected=head)
+	generated = {"index", "retired index"}
+	version_control_py_module.keep_local_files(generated)
+	assert (grove / "index").read_text(encoding="utf-8") == "mine"
+	assert not (grove / "retired index").exists()
+	assert version_control_py_module.unresolved_paths(excluding=generated) == ["plan"]
+
+
+def test_unfinished_work_a_merge_would_take_in_or_lose_is_named_first(grove: Path) -> None:
+	head, incoming = _conflict(grove)
+	(grove / "plan").write_text("half done", encoding="utf-8")
+	_write(grove, rel="prepared")
+	_git("add", "prepared", root=grove)
+	assert version_control_py_module.merge_blockers(incoming, head=head) == ["plan", "prepared"]
+
+
+# An ignored file, a new one, an edit and a file prepared for a commit: no commit
+# holds any of them, so a merge that wrote over one would lose it for good.
+@pytest.mark.parametrize(
+	("rel", "prepared"), [("ignored/key", False), ("new", False), ("plan", False), ("apart", True)]
+)
+def test_a_merge_never_opens_over_work_no_commit_holds(grove: Path, rel: str, prepared: bool) -> None:
+	_save(grove, files={"plan": "draft"})
+	head, incoming = _two_writers(
+		grove, ours={"mine": "mine"}, theirs={"ignored/key": "theirs", "new": "theirs", "plan": "theirs"}
+	)
+	work = _write(grove, rel=rel)
+	if prepared:
+		_git("add", rel, root=grove)
+	with pytest.raises(RuntimeError):
+		version_control_py_module.begin_merge(incoming, expected=head)
+	assert not version_control_py_module.merge_in_progress()
+	assert version_control_py_module.current_commit() == head
+	assert work.read_text(encoding="utf-8") == "x"
+
+
+# A file this side stopped tracking and now ignores stays where it is, since the
+# merge has nothing to write there.
+def test_an_ignored_file_out_of_the_way_holds_no_merge_back(grove: Path) -> None:
+	_save(grove, files={"ignored/key": "shared"})
+	head, incoming = _two_writers(grove, ours={"ignored/key": None}, theirs={"theirs": "theirs"})
+	kept = _write(grove, rel="ignored/key")
+	version_control_py_module.begin_merge(incoming, expected=head)
+	assert version_control_py_module.merging_commit() == incoming
+	assert kept.read_text(encoding="utf-8") == "x"
+
+
+# A reviewer can read an id out in short. A name can move after the review.
+def test_a_merge_opens_from_a_short_id_and_never_from_a_name(grove: Path) -> None:
+	head, incoming = _two_writers(grove, ours={"mine": "mine"}, theirs={"theirs": "theirs"})
+	with pytest.raises(ValueError):
+		version_control_py_module.begin_merge("theirs", expected=head)
+	assert not version_control_py_module.merge_in_progress()
+	version_control_py_module.begin_merge(incoming[:10].upper(), expected=head)
+	assert version_control_py_module.merging_commit() == incoming
+
+
+def test_a_merge_reviewed_before_another_commit_is_refused(grove: Path) -> None:
+	head, incoming = _two_writers(grove, ours={"mine": "mine"}, theirs={"theirs": "theirs"})
+	_commit(grove, message="another writer's")
+	with pytest.raises(RuntimeError, match="moved"):
+		version_control_py_module.begin_merge(incoming, expected=head)
+	assert not version_control_py_module.merge_in_progress()
+
+
 def test_the_version_control_branch_that_is_open_is_read_from_git(grove: Path) -> None:
 	_git("switch", "-q", "-c", "book", root=grove)
 	assert version_control_py_module.current_version_control_branch() == "book"
@@ -533,6 +640,37 @@ def _write(root: Path, *, rel: str) -> Path:
 def _commit(root: Path, *, message: str) -> str:
 	_git("commit", "-q", "--allow-empty", "-m", message, root=root)
 	return _git("rev-parse", "HEAD", root=root).strip()
+
+
+def _save(root: Path, *, files: dict[str, str | None]) -> str:
+	# Each file as its writer leaves it, with `None` for one they delete.
+	for rel, text in files.items():
+		path = root / rel
+		if text is None:
+			path.unlink()
+		else:
+			path.parent.mkdir(parents=True, exist_ok=True)
+			path.write_text(text, encoding="utf-8")
+	_git("add", "--all", "--force", "--", *files, root=root)
+	return _commit(root, message="saved")
+
+
+def _two_writers(
+	root: Path, *, ours: dict[str, str | None], theirs: dict[str, str | None]
+) -> tuple[str, str]:
+	# Two lines of work from one commit, with the folder open on the first. The
+	# other is named `theirs`.
+	_git("switch", "-q", "-c", "theirs", root=root)
+	incoming = _save(root, files=theirs)
+	_git("switch", "-q", "-", root=root)
+	return _save(root, files=ours), incoming
+
+
+def _conflict(root: Path) -> tuple[str, str]:
+	_save(root, files={"plan": "draft", "note": "start"})
+	commits = _two_writers(root, ours={"plan": "mine"}, theirs={"plan": "theirs", "arrived": "new"})
+	(root / "note").write_text("unfinished", encoding="utf-8")
+	return commits
 
 
 @pytest.fixture
