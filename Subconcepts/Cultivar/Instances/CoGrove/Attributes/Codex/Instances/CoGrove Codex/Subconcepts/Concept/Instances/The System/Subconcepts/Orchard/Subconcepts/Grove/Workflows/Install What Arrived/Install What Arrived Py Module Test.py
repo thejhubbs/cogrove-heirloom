@@ -88,8 +88,7 @@ def test_a_section_on_the_spec_offers_work_but_a_mention_does_not(test_grove: Pa
 		path = test_grove / _BAKERY / concept / f"{concept}.mdai"
 		path.parent.mkdir(parents=True)
 		path.write_text(f"# {concept}\n\n---\n\n{text}", encoding="utf-8")
-	version_control_py_module.run_git("add", "-A", root=test_grove)
-	version_control_py_module.run_git("commit", "-q", "-m", "Open the bakery", root=test_grove)
+	version_control_py_module.commit_paths(["."], message="Open the bakery", root=test_grove)
 	installers = install_what_arrived_py_module._installers()
 	assert "Bakery Oven" in installers
 	assert "Bakery Counter" not in installers

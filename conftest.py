@@ -40,8 +40,8 @@ def _test_grove(folder: Path) -> Iterator[Path]:
 		for role in ("AUTHOR", "COMMITTER"):
 			patch.setenv(f"GIT_{role}_NAME", "t")
 			patch.setenv(f"GIT_{role}_EMAIL", "t@t")
-		for args in (("init", "-q", "-b", "dev"), ("add", "-A"), ("commit", "-q", "-m", "root")):
-			version_control_py_module.run_git(*args, root=copy)
+		version_control_py_module.start_repository("dev", root=copy)
+		version_control_py_module.commit_paths(["."], message="root", root=copy)
 		patch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", copy)
 		# Each `@Facet` of the `@Cultivar - Ecosystem` is read once per process, so what was read is forgotten
 		# on the way in, and again on the way out.

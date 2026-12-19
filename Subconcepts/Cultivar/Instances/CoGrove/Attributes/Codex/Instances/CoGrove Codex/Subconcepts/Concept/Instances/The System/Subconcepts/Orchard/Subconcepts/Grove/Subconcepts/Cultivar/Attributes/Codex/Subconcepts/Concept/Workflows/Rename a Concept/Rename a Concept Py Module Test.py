@@ -510,8 +510,7 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 	with open_test_grove(tmp_path_factory.mktemp("shop")) as grove:
 		for path, text in _SHOP.items():
 			_write(grove / _SHOP_ROOT / path, text=text)
-		version_control_py_module.run_git("add", "-A", root=grove)
-		version_control_py_module.run_git("commit", "-q", "-m", "The shop opens", root=grove)
+		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
 		yield grove / _SHOP_ROOT
 
 
@@ -566,13 +565,9 @@ def _cultivar_cache(shop: Path) -> Path:
 	return cache
 
 
-def _git(*args: str, shop: Path) -> str:
-	return version_control_py_module.run_git(*args, root=_grove(shop))
-
-
-# Each file of the shop git tracks, by its path under the shop's root.
+# Each file of the shop under version control, by its path under the shop's root.
 def _tracked(shop: Path) -> list[str]:
-	return _in_the_shop(_git("ls-files", "-z", "--", _SHOP_ROOT, shop=shop).split("\0"))
+	return _in_the_shop(version_control_py_module.tracked_paths(root=_grove(shop)))
 
 
 # The copy holds each file the `@Grove` tracks, this one among them, and a
@@ -584,20 +579,25 @@ def _in_the_shop(paths: Iterable[str]) -> list[str]:
 	return sorted(path.removeprefix(root) for path in paths if path.startswith(root))
 
 
-# The last commit, as its hash and its message.
+# The last commit, by id and title.
 def _last_commit(shop: Path) -> str:
-	return _git("log", "-1", "--format=%H %s", shop=shop)
+	root = _grove(shop)
+	head = version_control_py_module.current_commit(root=root)
+	_, title = version_control_py_module.commits(since=None, until=head, root=root)[0]
+	return f"{head} {title}\n"
 
 
 # The message of each commit made in a copy after its first, which holds
 # the `@Grove` as it was copied.
 def _commits_after_the_first(shop: Path) -> list[str]:
-	return _git("log", "--format=%s", shop=shop).splitlines()[:-1]
+	root = _grove(shop)
+	head = version_control_py_module.current_commit(root=root)
+	return [title for _, title in version_control_py_module.commits(since=None, until=head, root=root)][:-1]
 
 
-# What `git status` lists: nothing, once a rename has committed all it did.
+# Nothing remains uncommitted once a rename has committed all it did.
 def _uncommitted(shop: Path) -> str:
-	return _git("status", "--porcelain", "-z", shop=shop)
+	return version_control_py_module.describe_uncommitted(root=_grove(shop))
 
 
 # Nothing was moved, added or committed inside the block.

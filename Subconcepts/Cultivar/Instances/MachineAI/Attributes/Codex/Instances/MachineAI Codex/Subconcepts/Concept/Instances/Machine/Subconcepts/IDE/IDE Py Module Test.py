@@ -168,8 +168,7 @@ def _file_pad() -> Path:
 def _declare(root: Path, *, support: str) -> None:
 	path = Concept.parse(value="IDE").to_file_path()
 	path.write_text(f"# IDE\n\n---\n\n{support}\n", encoding="utf-8")
-	version_control_py_module.run_git("add", "-A", root=root)
-	version_control_py_module.run_git("commit", "-q", "-m", "Choose an editor", root=root)
+	version_control_py_module.commit_paths(["."], message="Choose an editor", root=root)
 
 
 @pytest.fixture

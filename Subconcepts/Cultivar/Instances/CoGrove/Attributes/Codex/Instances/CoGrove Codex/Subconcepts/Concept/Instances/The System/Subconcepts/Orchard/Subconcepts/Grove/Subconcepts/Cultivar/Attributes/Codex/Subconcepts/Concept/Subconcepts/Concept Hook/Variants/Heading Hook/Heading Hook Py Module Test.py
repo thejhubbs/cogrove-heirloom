@@ -31,7 +31,7 @@ import version_control_py_module
 
 # The copy contains the files listed in Staging, and the Front Desk can collect sections.
 def test_the_library_is_staged_and_the_front_desk_collects(library: Path, overdue: list[dict]) -> None:
-	listed = version_control_py_module.run_git("ls-files", "-z", "--", _LIBRARY_ROOT, root=library).split("\0")
+	listed = [path for path in version_control_py_module.tracked_paths(root=library) if path.startswith(f"{_LIBRARY_ROOT}/")]
 	assert sorted(path for path in listed if path) == sorted(_FILES)
 	assert overdue
 
@@ -217,8 +217,7 @@ def library(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterat
 	with open_test_grove(tmp_path_factory.mktemp("library")) as grove:
 		for path, text in _FILES.items():
 			_write(grove / path, text=text)
-		version_control_py_module.run_git("add", "-A", root=grove)
-		version_control_py_module.run_git("commit", "-q", "-m", "The library opens", root=grove)
+		version_control_py_module.commit_paths(["."], message="The library opens", root=grove)
 		_write(grove / _GUEST_BOOK, text=_GUEST_BOOK_TEXT)
 		yield grove
 

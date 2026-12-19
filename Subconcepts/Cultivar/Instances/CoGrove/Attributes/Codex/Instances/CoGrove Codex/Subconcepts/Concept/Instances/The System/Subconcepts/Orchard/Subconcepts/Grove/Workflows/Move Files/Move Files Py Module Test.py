@@ -1,3 +1,4 @@
+import subprocess
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -93,7 +94,7 @@ def test_a_move_that_keeps_the_files_name_rewrites_nothing(fresh_shop: Path) -> 
 		"asset_rewrites": {},
 		"total_asset_rows_rewritten": 0,
 		"h1_rewritten": False,
-		"committed": _git("rev-parse", "HEAD", shop=fresh_shop).strip(),
+		"committed": version_control_py_module.current_commit(root=_grove(fresh_shop)),
 	}
 
 
@@ -107,7 +108,7 @@ def test_a_file_git_has_never_seen_moves_and_stays_uncommitted(fresh_shop: Path)
 		new_path=_at("Subconcepts/Cash Register/Restock Ideas Scratch.mdai"),
 	)
 	assert (fresh_shop / "Subconcepts/Cash Register/Restock Ideas Scratch.mdai").is_file()
-	assert _uncommitted(fresh_shop) == f"?? {_at('Subconcepts/Cash Register/Restock Ideas Scratch.mdai')}\0"
+	assert _uncommitted(fresh_shop) == f"?? {_at('Subconcepts/Cash Register/Restock Ideas Scratch.mdai')}"
 
 
 # ...But nothing can be moved from the path we give.
@@ -243,7 +244,8 @@ def test_an_uncommitted_edit_inside_the_folder_that_moves_is_refused(fresh_shop:
 def test_an_edit_held_by_add_in_a_file_the_move_rewrites_is_refused(fresh_shop: Path) -> None:
 	module = "Subconcepts/Fancy Gadget/Fancy Gadget Ts Module.ts"
 	_write(fresh_shop / module, text=_SHOP[module] + "// In blue.\n")
-	_git("add", "--", _at(module), shop=fresh_shop)
+	# Simulate an edit already prepared outside the workflow.
+	subprocess.run(["git", "-C", str(_grove(fresh_shop)), "add", "--", _at(module)], check=True)
 	with _refused(fresh_shop, reason=f"uncommitted changes .+: {_at(module)}$"):
 		move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
 
@@ -324,14 +326,16 @@ def test_a_file_that_is_not_utf8_is_passed_over(renamed_shop: Path) -> None:
 # ...and one commit holds the rename and each file it rewrote.
 def test_the_commit_holds_the_rename_and_each_file_it_rewrote(renamed_shop: Path, the_rename: dict) -> None:
 	commit = the_rename["committed"]
-	assert _git("log", "-1", "--format=%s", commit, shop=renamed_shop) == "@Move Files: @Assemble a Fancy Gadget\n"
-	held = _git("diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", "-z", commit, shop=renamed_shop)
-	assert _in_the_shop(held.split("\0")) == sorted([_BUILD, _ASSEMBLE, *_NAME_THE_WORKFLOW])
+	root = _grove(renamed_shop)
+	history = version_control_py_module.commits(since=None, until=commit, root=root)
+	assert history[0] == (commit, "@Move Files: @Assemble a Fancy Gadget")
+	held = version_control_py_module.changed_paths(old=history[1][0], new=commit, root=root)
+	assert _in_the_shop(held) == sorted([_BUILD, _ASSEMBLE, *_NAME_THE_WORKFLOW])
 
 
 #     ...But the shopkeeper was halfway through rewording the Returns Policy, and that edit is still theirs to commit.
 def test_an_edit_someone_else_left_uncommitted_stays_uncommitted(renamed_shop: Path) -> None:
-	assert _uncommitted(renamed_shop) == f" M {_at(_HALF_MADE_EDIT)}\0"
+	assert _uncommitted(renamed_shop) == f" M {_at(_HALF_MADE_EDIT)}"
 
 
 #     ...And a note git has never seen names the `@Workflow`. It follows the
@@ -342,7 +346,7 @@ def test_a_file_git_has_never_seen_follows_the_rename_and_stays_uncommitted(fres
 	_write(fresh_shop / note, text=text)
 	move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
 	assert _text(fresh_shop / note) == _followed(text)
-	assert _uncommitted(fresh_shop) == f"?? {_at(note)}\0"
+	assert _uncommitted(fresh_shop) == f"?? {_at(note)}"
 
 
 # ...and the statistics count each `@Concept Reference` that followed, file by file.
@@ -396,9 +400,11 @@ def test_a_rename_that_changes_only_case_is_a_rename(fresh_shop: Path) -> None:
 	tracked = _tracked(fresh_shop)
 	assert "Subconcepts/Storefront/FAQ.md" in tracked
 	assert "Subconcepts/Storefront/Faq.md" not in tracked
-	assert _git("status", "--porcelain", shop=fresh_shop) == ""
+	assert _uncommitted(fresh_shop) == ""
 	# The rename took two commits, by way of a name that differs by more than case.
-	assert _git("log", "-2", "--format=%s", shop=fresh_shop).splitlines() == [
+	root = _grove(fresh_shop)
+	head = version_control_py_module.current_commit(root=root)
+	assert [title for _, title in version_control_py_module.commits(since=None, until=head, root=root)[:2]] == [
 		"@Move Files: @FAQ",
 		"@Move Files, first half: @Faq",
 	]
@@ -417,7 +423,7 @@ def test_a_folder_renamed_by_case_alone_takes_each_file_inside_it(fresh_shop: Pa
 	after = sorted(path for path in _tracked(fresh_shop) if path.startswith("Subconcepts/StoreFront/"))
 	assert after == [path.replace("/Storefront/", "/StoreFront/", 1) for path in before]
 	assert not [path for path in _tracked(fresh_shop) if path.startswith("Subconcepts/Storefront/")]
-	assert _git("status", "--porcelain", shop=fresh_shop) == ""
+	assert _uncommitted(fresh_shop) == ""
 
 
 # ...its `@Py Module`: the Backroom Widget's, renamed for a Stockroom Widget.
@@ -497,7 +503,7 @@ def test_a_file_git_has_never_seen_goes_with_its_folder_and_stays_uncommitted(fr
 	)
 	moved = "Subconcepts/Fancy Gadget/Subconcepts/Sales Digest/Monthly Ideas Scratch.mdai"
 	assert (fresh_shop / moved).is_file()
-	assert _uncommitted(fresh_shop) == f"?? {_at(moved)}\0"
+	assert _uncommitted(fresh_shop) == f"?? {_at(moved)}"
 
 
 # We move a file the Storefront's `@Spec` names in its `@Asset - Assets Table Section`...
@@ -817,8 +823,7 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 		for path, text in _SHOP.items():
 			_write(root / path, text=text)
 		_write(grove / _SHOP_SIGN, text="Fancy Gadgets\n")
-		_git("add", "-A", shop=root)
-		_git("commit", "-q", "-m", "The shop opens", shop=root)
+		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
 		yield root
 
 
@@ -874,13 +879,9 @@ def _grove(shop: Path) -> Path:
 	return shop.parents[len(Path(py_bootstrap.CULTIVAR_INSTANCES).parts)]
 
 
-def _git(*args: str, shop: Path) -> str:
-	return version_control_py_module.run_git(*args, root=_grove(shop))
-
-
-# Each file of the shop git tracks, by its path under the shop's root.
+# Each file of the shop under version control, by its path under the shop's root.
 def _tracked(shop: Path) -> list[str]:
-	return _in_the_shop(_git("ls-files", "-z", "--", _SHOP_ROOT, shop=shop).split("\0"))
+	return _in_the_shop(version_control_py_module.tracked_paths(root=_grove(shop)))
 
 
 # The copy holds each file the `@Grove` tracks, this one among them, and a
@@ -892,14 +893,17 @@ def _in_the_shop(paths: Iterable[str]) -> list[str]:
 	return sorted(path.removeprefix(root) for path in paths if path.startswith(root))
 
 
-# The last commit, as its hash and its message.
+# The last commit, by id and title.
 def _last_commit(shop: Path) -> str:
-	return _git("log", "-1", "--format=%H %s", shop=shop)
+	root = _grove(shop)
+	head = version_control_py_module.current_commit(root=root)
+	_, title = version_control_py_module.commits(since=None, until=head, root=root)[0]
+	return f"{head} {title}\n"
 
 
-# What `git status` lists: nothing, once a move has committed all it did.
+# Nothing remains uncommitted once a move has committed all it did.
 def _uncommitted(shop: Path) -> str:
-	return _git("status", "--porcelain", "-z", shop=shop)
+	return version_control_py_module.describe_uncommitted(root=_grove(shop))
 
 
 # A refusal: the call inside the block raises ValueError for this reason,
@@ -914,5 +918,10 @@ def _refused(shop: Path, *, reason: str) -> Iterator[None]:
 
 # A merge left open: a commit made beside the last one, merged and not concluded.
 def _open_a_merge(shop: Path) -> None:
-	beside = _git("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "A commit beside the last", shop=shop).strip()
-	_git("merge", "--no-commit", "--no-ff", beside, shop=shop)
+	root = _grove(shop)
+	head = version_control_py_module.current_commit(root=root)
+	side = root.parent / "beside"
+	version_control_py_module.open_worktree(side, name="beside", commit=head, root=root)
+	(side / "new").write_text("a new file", encoding="utf-8")
+	commit = version_control_py_module.commit_paths(["new"], message="A commit beside the last", root=side)
+	version_control_py_module.begin_merge(commit, expected=head, root=root)

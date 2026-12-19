@@ -7,74 +7,53 @@ import py_bootstrap
 import version_control_py_module
 
 
-def _git(*args: str, root: Path) -> str:
-	return subprocess.run(
-		["git", "-C", str(root), *args],
-		check=True,
-		capture_output=True,
-		text=True,
-	).stdout
+# ---------------------------------------------------------------------------
+# Scenario
+# ---------------------------------------------------------------------------
+
+# Several writers keep their work in separate folders and exchange it
+# through a local repository. No network service is needed.
 
 
-def _write(root: Path, *, rel: str) -> Path:
-	path = root / rel
-	path.parent.mkdir(parents=True, exist_ok=True)
-	path.write_text("x", encoding="utf-8")
-	return path
-
-
-def _commit(root: Path, *, message: str) -> str:
-	_git("commit", "-q", "--allow-empty", "-m", message, root=root)
-	return _git("rev-parse", "HEAD", root=root).strip()
-
-
-@pytest.fixture
-def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-	for role in ("AUTHOR", "COMMITTER"):
-		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
-		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
-	_git("init", "-q", root=tmp_path)
-	(tmp_path / ".gitignore").write_text("ignored/\n", encoding="utf-8")
-	_git("add", ".gitignore", root=tmp_path)
-	_git("commit", "-q", "-m", "root", root=tmp_path)
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	return tmp_path
-
-
-def _diverge(root: Path) -> None:
-	# A `@Version Control Branch` named `theirs` that rewrites the one file the current one rewrites.
-	shared = _write(root, rel="shared.txt")
-	_git("add", "shared.txt", root=root)
-	_git("commit", "-q", "-m", "base", root=root)
-	_git("branch", "theirs", root=root)
-	shared.write_text("ours", encoding="utf-8")
-	_git("commit", "-q", "-am", "ours", root=root)
-	_git("switch", "-q", "theirs", root=root)
-	shared.write_text("theirs", encoding="utf-8")
-	_git("commit", "-q", "-am", "theirs", root=root)
-	_git("switch", "-q", "-", root=root)
-
-
-def _merge_theirs(root: Path) -> None:
-	# The conflict leaves the merge open, and git exits 1 to say so.
-	result = subprocess.run(
-		["git", "-C", str(root), "merge", "theirs"], capture_output=True, text=True
-	)
-	assert result.returncode == 1, result.stderr
-
-
-def test_git_that_exits_non_zero_is_raised_only_by_the_form_that_raises(grove: Path) -> None:
-	assert version_control_py_module.run_git_raw("rev-parse", "nowhere").returncode != 0
-	with pytest.raises(RuntimeError, match="git rev-parse failed"):
-		version_control_py_module.run_git("rev-parse", "nowhere")
-
+# ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
 
 def test_a_listed_name_is_kept_whole_whatever_it_holds(grove: Path) -> None:
 	_write(grove, rel="a name.txt")
 	_write(grove, rel="line\nbreak.txt")
-	listed = version_control_py_module.run_git_list("ls-files", "--others", "--exclude-standard", "-z")
+	listed = version_control_py_module.uncommitted_paths()
 	assert sorted(listed) == ["a name.txt", "line\nbreak.txt"]
 
+
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
+# A transport and embedded credentials change how the same project is reached.
+def test_the_same_repository_can_have_several_addresses() -> None:
+	assert version_control_py_module.same_repository(
+		"writer@host:owner/work.git", right="https://writer:token@HOST/owner/work"
+	)
+	assert not version_control_py_module.same_repository(
+		"writer@host:owner/work.git", right="https://host/other/work"
+	)
+	assert version_control_py_module.repository_name("writer@host:owner/work.git") == "work"
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+def test_git_that_exits_non_zero_is_raised_only_by_the_form_that_raises(grove: Path) -> None:
+	assert version_control_py_module._run("rev-parse", "nowhere").returncode != 0
+	with pytest.raises(RuntimeError, match="git rev-parse failed"):
+		version_control_py_module._git("rev-parse", "nowhere")
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
 
 def test_a_merge_open_in_a_worktree_is_seen_from_that_folder_alone(
 	grove: Path, monkeypatch: pytest.MonkeyPatch
@@ -135,14 +114,6 @@ def test_a_remote_is_one_named_origin(grove: Path) -> None:
 	assert not version_control_py_module.has_remote()
 	_git("remote", "add", "origin", str(grove), root=grove)
 	assert version_control_py_module.has_remote()
-
-
-def _remote(grove: Path) -> Path:
-	# A bare `@Version Control Repository` `grove` calls `origin`, holding what `grove` holds now.
-	remote = grove.with_name(f"{grove.name}-remote.git")
-	_git("clone", "-q", "--bare", str(grove), str(remote), root=grove)
-	_git("remote", "add", "origin", str(remote), root=grove)
-	return remote
 
 
 def test_reading_the_remote_brings_its_commit_and_tags_without_moving_the_open_branch(grove: Path) -> None:
@@ -418,3 +389,71 @@ def test_reversing_an_integration_leaves_its_original_and_the_next_commit_to_the
 	assert version_control_py_module.revert(reversed_commit) == paths
 	assert file.read_bytes() == b"\x00\xfe"
 	assert (grove / "someone else").read_bytes() == b"x"
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+def _git(*args: str, root: Path) -> str:
+	return subprocess.run(
+		["git", "-C", str(root), *args],
+		check=True,
+		capture_output=True,
+		text=True,
+	).stdout
+
+
+def _write(root: Path, *, rel: str) -> Path:
+	path = root / rel
+	path.parent.mkdir(parents=True, exist_ok=True)
+	path.write_text("x", encoding="utf-8")
+	return path
+
+
+def _commit(root: Path, *, message: str) -> str:
+	_git("commit", "-q", "--allow-empty", "-m", message, root=root)
+	return _git("rev-parse", "HEAD", root=root).strip()
+
+
+@pytest.fixture
+def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+	for role in ("AUTHOR", "COMMITTER"):
+		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
+		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
+	_git("init", "-q", root=tmp_path)
+	(tmp_path / ".gitignore").write_text("ignored/\n", encoding="utf-8")
+	_git("add", ".gitignore", root=tmp_path)
+	_git("commit", "-q", "-m", "root", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	return tmp_path
+
+
+def _diverge(root: Path) -> None:
+	# A `@Version Control Branch` named `theirs` that rewrites the one file the current one rewrites.
+	shared = _write(root, rel="shared.txt")
+	_git("add", "shared.txt", root=root)
+	_git("commit", "-q", "-m", "base", root=root)
+	_git("branch", "theirs", root=root)
+	shared.write_text("ours", encoding="utf-8")
+	_git("commit", "-q", "-am", "ours", root=root)
+	_git("switch", "-q", "theirs", root=root)
+	shared.write_text("theirs", encoding="utf-8")
+	_git("commit", "-q", "-am", "theirs", root=root)
+	_git("switch", "-q", "-", root=root)
+
+
+def _merge_theirs(root: Path) -> None:
+	# The conflict leaves the merge open, and git exits 1 to say so.
+	result = subprocess.run(
+		["git", "-C", str(root), "merge", "theirs"], capture_output=True, text=True
+	)
+	assert result.returncode == 1, result.stderr
+
+
+def _remote(grove: Path) -> Path:
+	# A bare `@Version Control Repository` `grove` calls `origin`, holding what `grove` holds now.
+	remote = grove.with_name(f"{grove.name}-remote.git")
+	_git("clone", "-q", "--bare", str(grove), str(remote), root=grove)
+	_git("remote", "add", "origin", str(remote), root=grove)
+	return remote

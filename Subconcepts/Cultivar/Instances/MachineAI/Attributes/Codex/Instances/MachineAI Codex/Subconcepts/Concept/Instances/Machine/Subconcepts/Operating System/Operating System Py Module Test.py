@@ -311,8 +311,7 @@ def test_each_working_route_still_reaches_its_feature(monkeypatch, system: str, 
 def _declare(root: Path, *, support: str) -> None:
 	path = Concept.parse(value="Operating System").to_file_path()
 	path.write_text(f"# Operating System\n\n---\n\n## Support\n\n{support}\n", encoding="utf-8")
-	version_control_py_module.run_git("add", "-A", root=root)
-	version_control_py_module.run_git("commit", "-q", "-m", "Declare the supported family", root=root)
+	version_control_py_module.commit_paths(["."], message="Declare the supported family", root=root)
 
 
 # Where each `@Operating System` of the harbor is filed, from the `@Collector` of `@Instance`.
@@ -331,6 +330,5 @@ def harbor(test_grove: Path) -> Path:
 		spec = instances / folder / f"{name}.mdai"
 		spec.parent.mkdir(parents=True)
 		spec.write_text(f"# {name}\n\n---\n", encoding="utf-8")
-	version_control_py_module.run_git("add", "-A", root=test_grove)
-	version_control_py_module.run_git("commit", "-q", "-m", "File the harbor", root=test_grove)
+	version_control_py_module.commit_paths(["."], message="File the harbor", root=test_grove)
 	return test_grove

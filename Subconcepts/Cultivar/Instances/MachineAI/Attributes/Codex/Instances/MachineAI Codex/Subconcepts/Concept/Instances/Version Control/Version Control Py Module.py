@@ -20,7 +20,7 @@ _SCP_ADDRESS = re.compile(r"^(?:[^/@:]+@)?([^/:]+):(.+)$")
 # Running git
 # ---------------------------------------------------------------------------
 
-def run_git_raw(
+def _run(
 	*args: str, stdin_text: str | None = None, root: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
 	# stdin_text feeds a payload to git's stdin (e.g. a NUL-separated
@@ -38,20 +38,16 @@ def run_git_raw(
 		raise RuntimeError(f"Could not run Git: {exc}") from None
 
 
-def run_git(*args: str, root: Path | None = None) -> str:
-	return _checked(*args, root=root)
-
-
-def _checked(*args: str, root: Path | None, stdin_text: str | None = None) -> str:
-	result = run_git_raw(*args, root=root, stdin_text=stdin_text)
+def _git(*args: str, root: Path | None = None, stdin_text: str | None = None) -> str:
+	result = _run(*args, root=root, stdin_text=stdin_text)
 	if result.returncode:
 		detail = (result.stderr or result.stdout).strip()
 		raise RuntimeError(f"git {args[0]} failed: {detail}")
 	return result.stdout
 
 
-def run_git_list(*args: str, root: Path | None = None) -> list[str]:
-	return [p for p in run_git(*args, root=root).split("\0") if p]
+def _paths(*args: str, root: Path | None = None) -> list[str]:
+	return [p for p in _git(*args, root=root).split("\0") if p]
 
 
 # ---------------------------------------------------------------------------
@@ -63,16 +59,16 @@ def start_repository(name: str, *, source: str | None = None, root: Path) -> str
 	# needs an empty folder and must never switch an existing worktree.
 	if (root / ".git").exists() or (source is not None and any(root.iterdir())):
 		raise RuntimeError(f"Cannot start a new repository in {root}.")
-	run_git("init", "-q", f"--initial-branch={name}", root=root)
+	_git("init", "-q", f"--initial-branch={name}", root=root)
 	if source is None:
 		return None
 	commit = source_commit(source, root=root)
-	run_git("switch", "-q", "-C", name, commit, root=root)
+	_git("switch", "-q", "-C", name, commit, root=root)
 	return commit
 
 
 def create_branch(name: str, *, commit: str, root: Path | None = None) -> None:
-	run_git("branch", "--", name, commit, root=root)
+	_git("branch", "--", name, commit, root=root)
 
 
 def local_source(address: str) -> Path | None:
@@ -113,12 +109,12 @@ def missing_branch_instruction(name: str, *, start: str | None, root: Path | Non
 # ---------------------------------------------------------------------------
 
 def add_remote(name: str, *, address: str, root: Path | None = None) -> None:
-	run_git("remote", "add", "--", name, address, root=root)
+	_git("remote", "add", "--", name, address, root=root)
 
 
 def has_remote(*, root: Path | None = None) -> bool:
 	# Only a successful listing can establish that this repository stands alone.
-	return REMOTE_NAME in run_git("remote", root=root).splitlines()
+	return REMOTE_NAME in _git("remote", root=root).splitlines()
 
 
 def remote_address(name: str, *, as_written: bool = False, root: Path | None = None) -> str | None:
@@ -127,12 +123,12 @@ def remote_address(name: str, *, as_written: bool = False, root: Path | None = N
 	address = _setting(f"remote.{name}.url", root=root)
 	if address is None or as_written:
 		return address
-	return run_git("remote", "get-url", name, root=root).strip()
+	return _git("remote", "get-url", name, root=root).strip()
 
 
 def _setting(key: str, *, root: Path | None = None, local: bool = False) -> str | None:
 	scope = ["--local"] if local else []
-	result = run_git_raw("config", *scope, "--get", key, root=root)
+	result = _run("config", *scope, "--get", key, root=root)
 	if result.returncode == 1:
 		return None
 	if result.returncode:
@@ -147,9 +143,9 @@ def pending_remote(*, root: Path | None = None) -> str | None:
 def remember_pending_remote(address: str | None, *, root: Path | None = None) -> None:
 	if address is None:
 		if pending_remote(root=root) is not None:
-			run_git("config", "--local", "--unset", _PENDING_REMOTE, root=root)
+			_git("config", "--local", "--unset", _PENDING_REMOTE, root=root)
 	else:
-		run_git("config", "--local", _PENDING_REMOTE, address, root=root)
+		_git("config", "--local", _PENDING_REMOTE, address, root=root)
 
 
 def display_address(address: str) -> str:
@@ -201,7 +197,7 @@ def remote_names(
 
 def _ref(kind: str, *, name: str, root: Path | None) -> str:
 	ref = f"refs/{kind}/{name}"
-	if run_git_raw("check-ref-format", ref, root=root).returncode:
+	if _run("check-ref-format", ref, root=root).returncode:
 		raise ValueError(f"Invalid name: {name}")
 	return ref
 
@@ -306,11 +302,11 @@ def _remote_refusal(output: str) -> str:
 # ---------------------------------------------------------------------------
 
 def current_commit(*, root: Path | None = None) -> str:
-	return run_git("rev-parse", "--verify", "HEAD", root=root).strip()
+	return _git("rev-parse", "--verify", "HEAD", root=root).strip()
 
 
 def commit_of(name: str, *, root: Path | None = None) -> str | None:
-	result = run_git_raw("rev-parse", "-q", "--verify", "--end-of-options", f"{name}^{{commit}}", root=root)
+	result = _run("rev-parse", "-q", "--verify", "--end-of-options", f"{name}^{{commit}}", root=root)
 	if result.returncode == 1:
 		return None
 	if result.returncode:
@@ -323,7 +319,7 @@ def branch_commit(name: str, *, root: Path | None = None) -> str | None:
 
 
 def valid_branch_name(name: str, *, root: Path | None = None) -> bool:
-	result = run_git_raw("check-ref-format", "--branch", name, root=root)
+	result = _run("check-ref-format", "--branch", name, root=root)
 	# A shorthand for another name, such as @{-1}, is no name of its own.
 	return result.returncode == 0 and result.stdout.rstrip("\n") == name
 
@@ -333,7 +329,7 @@ def valid_commit_id(name: str) -> bool:
 
 
 def common_commit(*, left: str, right: str, root: Path | None = None) -> str | None:
-	result = run_git_raw("merge-base", left, right, root=root)
+	result = _run("merge-base", left, right, root=root)
 	if result.returncode == 1:
 		return None
 	if result.returncode:
@@ -342,14 +338,14 @@ def common_commit(*, left: str, right: str, root: Path | None = None) -> str | N
 
 
 def is_ancestor(*, ancestor: str, descendant: str, root: Path | None = None) -> bool:
-	result = run_git_raw("merge-base", "--is-ancestor", ancestor, descendant, root=root)
+	result = _run("merge-base", "--is-ancestor", ancestor, descendant, root=root)
 	if result.returncode not in (0, 1):
 		raise RuntimeError(f"git merge-base failed: {result.stderr.strip()}")
 	return result.returncode == 0
 
 
 def current_version_control_branch(*, root: Path | None = None) -> str | None:
-	result = run_git_raw("symbolic-ref", "-q", "HEAD", root=root)
+	result = _run("symbolic-ref", "-q", "HEAD", root=root)
 	if result.returncode == 1:
 		return None
 	if result.returncode:
@@ -364,7 +360,7 @@ def advance_branch(name: str, *, expected: str, commit: str, root: Path | None =
 		raise RuntimeError(f"Moving `{name}` there would lose history.")
 	if any(tree.version_control_branch == name for tree in registered_worktrees(root=root).values()):
 		raise RuntimeError(f"`{name}` is open in a folder.")
-	run_git("update-ref", f"refs/heads/{name}", commit, expected, root=root)
+	_git("update-ref", f"refs/heads/{name}", commit, expected, root=root)
 
 
 def integrate_branch(
@@ -372,7 +368,7 @@ def integrate_branch(
 ) -> str:
 	if not is_ancestor(ancestor=expected, descendant=commit, root=root):
 		raise RuntimeError(f"The work lacks part of the history of `{name}`.")
-	merged = run_git(
+	merged = _git(
 		"commit-tree", f"{commit}^{{tree}}", "-p", expected, "-p", commit,
 		"-m", title, "-m", summary, root=root,
 	).strip()
@@ -397,48 +393,48 @@ def first_commits(commit: str, *, root: Path | None = None) -> list[tuple[str, s
 
 
 def _titles(*args: str, root: Path | None) -> list[tuple[str, str]]:
-	listed = run_git("log", "-z", "--format=%H%x00%s", *args, "--", root=root)
+	listed = _git("log", "-z", "--format=%H%x00%s", *args, "--", root=root)
 	parts = listed.removesuffix("\0").split("\0") if listed else []
 	return list(zip(parts[::2], parts[1::2], strict=True))
 
 
 def commit_count(*, since: str, until: str, root: Path | None = None) -> int:
-	return int(run_git("rev-list", "--count", f"{since}..{until}", "--", root=root))
+	return int(_git("rev-list", "--count", f"{since}..{until}", "--", root=root))
 
 
 def changed_paths(*, old: str, new: str, removed_only: bool = False, root: Path | None = None) -> list[str]:
 	options = ["--diff-filter=D"] if removed_only else []
-	return run_git_list("diff", "--name-only", "--no-renames", "-z", *options, old, new, "--", root=root)
+	return _paths("diff", "--name-only", "--no-renames", "-z", *options, old, new, "--", root=root)
 
 
 def same_files(*, left: str, right: str, root: Path | None = None) -> bool:
-	trees = run_git("rev-parse", f"{left}^{{tree}}", f"{right}^{{tree}}", root=root).splitlines()
+	trees = _git("rev-parse", f"{left}^{{tree}}", f"{right}^{{tree}}", root=root).splitlines()
 	return trees[0] == trees[1]
 
 
 def join_history(commit: str, *, expected: str, message: str, root: Path | None = None) -> str:
 	# The files, including any work on disk, stay as they were.
-	joined = run_git(
+	joined = _git(
 		"commit-tree", f"{expected}^{{tree}}", "-p", expected, "-p", commit, "-m", message, root=root
 	).strip()
-	run_git("update-ref", "-m", message.splitlines()[0], "HEAD", joined, expected, root=root)
+	_git("update-ref", "-m", message.splitlines()[0], "HEAD", joined, expected, root=root)
 	return joined
 
 
 def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:
-	return bool(run_git_list("--literal-pathspecs", "ls-tree", "--name-only", "-z", commit, "--", path, root=root))
+	return bool(_paths("--literal-pathspecs", "ls-tree", "--name-only", "-z", commit, "--", path, root=root))
 
 
 def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
 	if not holds_path(path, commit=commit, root=root):
 		return None
-	return run_git("cat-file", "blob", f"{commit}:{path}", root=root)
+	return _git("cat-file", "blob", f"{commit}:{path}", root=root)
 
 
 def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str] | None:
 	if not holds_path(path, commit=commit, root=root):
 		return None
-	return run_git_list("ls-tree", "-d", "--name-only", "-z", f"{commit}:{path}", root=root)
+	return _paths("ls-tree", "-d", "--name-only", "-z", f"{commit}:{path}", root=root)
 
 
 def revert(commit: str, *, root: Path | None = None) -> list[str]:
@@ -449,9 +445,9 @@ def revert(commit: str, *, root: Path | None = None) -> list[str]:
 	held = commit_of(commit, root=root)
 	if held is None or not is_ancestor(ancestor=held, descendant=current_commit(root=root), root=root):
 		raise RuntimeError("The current history does not include that commit.")
-	parents = run_git("rev-list", "-1", "--parents", held, "--", root=root).split()[1:]
+	parents = _git("rev-list", "-1", "--parents", held, "--", root=root).split()[1:]
 	span = [parents[0], held] if parents else ["--root", held]
-	paths = run_git_list("diff-tree", "-r", "--no-commit-id", "--name-only", "--no-renames", "-z", *span, root=root)
+	paths = _paths("diff-tree", "-r", "--no-commit-id", "--name-only", "--no-renames", "-z", *span, root=root)
 	if not paths:
 		return []
 	if set(paths).intersection(uncommitted_paths(root=root)):
@@ -465,7 +461,7 @@ def revert(commit: str, *, root: Path | None = None) -> list[str]:
 
 
 def tags(*, prefix: str = "", root: Path | None = None) -> dict[str, str]:
-	listed = run_git("for-each-ref", "--format=%(objectname) %(refname:strip=2)", "refs/tags", root=root)
+	listed = _git("for-each-ref", "--format=%(objectname) %(refname:strip=2)", "refs/tags", root=root)
 	found = {}
 	for line in listed.splitlines():
 		held, _, name = line.partition(" ")
@@ -476,7 +472,7 @@ def tags(*, prefix: str = "", root: Path | None = None) -> dict[str, str]:
 
 def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
 	# Keep a plain tag even where a machine signs tags by default.
-	run_git("tag", "--no-sign", "--", name, commit, root=root)
+	_git("tag", "--no-sign", "--", name, commit, root=root)
 
 
 # ---------------------------------------------------------------------------
@@ -489,7 +485,7 @@ def listed_paths(
 	# The index can list the same path for both sides of a conflict.
 	prefix = f"{under}/" if under else ""
 	paths = [f"{prefix}*/{name}", f"{prefix}{name}"] if name else [prefix] if prefix else []
-	listed = run_git_list("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *paths, root=root)
+	listed = _paths("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *paths, root=root)
 	return list(dict.fromkeys(listed))
 
 
@@ -501,17 +497,17 @@ def ignored_paths(
 	pattern = f":(glob){under}/**/{folder}/**"
 	if name is not None:
 		pattern += f"/{name}"
-	return run_git_list("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", pattern, root=root)
+	return _paths("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", pattern, root=root)
 
 
 def folders_under(path: str, *, commit: str, root: Path | None = None) -> list[str]:
-	return run_git_list(
+	return _paths(
 		"--literal-pathspecs", "ls-tree", "-r", "-d", "--name-only", "-z", commit, "--", path, root=root
 	)
 
 
 def tracked_paths(*, root: Path | None = None) -> list[str]:
-	return sorted(set(run_git_list("ls-files", "--cached", "-z", root=root)))
+	return sorted(set(_paths("ls-files", "--cached", "-z", root=root)))
 
 
 def move_path(path: str, *, destination: str, root: Path | None = None) -> None:
@@ -519,7 +515,7 @@ def move_path(path: str, *, destination: str, root: Path | None = None) -> None:
 	target = folder / destination
 	if target.exists() or target.is_symlink():
 		raise ValueError(f"destination already exists: {destination}")
-	run_git("mv", "--", path, destination, root=root)
+	_git("mv", "--", path, destination, root=root)
 
 
 def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str:
@@ -545,14 +541,14 @@ def _commit_paths(
 		# One commit even for a list longer than the command line can hold.
 		# A name containing a line break or a wildcard is still one literal name.
 		if inputs is None:
-			return _checked(*options, *args, root=folder)
-		return _checked(
+			return _git(*options, *args, root=folder)
+		return _git(
 			*options, *args, "--pathspec-from-file=-", "--pathspec-file-nul",
 			root=folder, stdin_text="\0".join(inputs),
 		)
 
 	def current() -> str | None:
-		result = run_git_raw(*options, "rev-parse", "-q", "--verify", "HEAD", root=folder)
+		result = _run(*options, "rev-parse", "-q", "--verify", "HEAD", root=folder)
 		if result.returncode == 1:
 			return None
 		if result.returncode:
@@ -593,14 +589,14 @@ def _commit_paths(
 
 
 def _prepared_paths(*, root: Path | None = None) -> list[str]:
-	return sorted(set(run_git_list("diff", "--cached", "--name-only", "--no-renames", "-z", root=root)))
+	return sorted(set(_paths("diff", "--cached", "--name-only", "--no-renames", "-z", root=root)))
 
 
 def describe_uncommitted(*, root: Path | None = None) -> str:
 	# Do not make a caller parse status letters or the extra path Git
 	# supplies for a rename. Keep the existing display for a dirty source.
 	lines = []
-	changes = iter(run_git_list("status", "--porcelain", "-z", root=root))
+	changes = iter(_paths("status", "--porcelain", "-z", root=root))
 	for entry in changes:
 		lines.append(entry)
 		if "R" in entry[:2] or "C" in entry[:2]:
@@ -612,9 +608,9 @@ def uncommitted_paths(*, tracked_only: bool = False, root: Path | None = None) -
 	# The working copy can match the last commit even while the index holds
 	# an edit. Include both comparisons, also in a repository with no commits.
 	paths = set(_prepared_paths(root=root))
-	paths.update(run_git_list("diff", "--name-only", "--no-renames", "-z", root=root))
+	paths.update(_paths("diff", "--name-only", "--no-renames", "-z", root=root))
 	if not tracked_only:
-		paths.update(run_git_list("ls-files", "--others", "--exclude-standard", "-z", root=root))
+		paths.update(_paths("ls-files", "--others", "--exclude-standard", "-z", root=root))
 	return sorted(paths)
 
 
@@ -624,12 +620,12 @@ def untracked_in_the_way(*, old: str, new: str, root: Path | None = None) -> lis
 	# word, and refuses over an untracked one, so each is named before
 	# anything moves. Git is asked what is untracked, since on a disk that
 	# folds case a file renamed by case alone is on disk already.
-	arriving = run_git_list(
+	arriving = _paths(
 		"diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", old, new, root=root
 	)
 	if not arriving:
 		return []
-	untracked = run_git_list("ls-files", "--others", "--directory", "-z", root=root)
+	untracked = _paths("ls-files", "--others", "--directory", "-z", root=root)
 	files = {path for path in untracked if not path.endswith("/")}
 	folders = tuple(path for path in untracked if path.endswith("/"))
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
@@ -650,7 +646,7 @@ def untracked_in_the_way(*, old: str, new: str, root: Path | None = None) -> lis
 def private_history_folder(name: str, *, root: Path | None = None) -> Path:
 	if not name or Path(name).name != name or name in (".", ".."):
 		raise ValueError("A private history needs one folder name.")
-	common = run_git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)
+	common = _git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)
 	return Path(common.removesuffix("\n")).resolve() / name
 
 
@@ -660,13 +656,13 @@ class PrivateHistory:
 	location: Path
 
 	def _git(self, *args: str, stdin_text: str | None = None) -> str:
-		return _checked(
+		return _git(
 			"--literal-pathspecs", f"--git-dir={self.location}", f"--work-tree={self.folder}",
 			*args, root=self.folder, stdin_text=stdin_text,
 		)
 
 	def _commit(self, name: str) -> str | None:
-		result = run_git_raw(
+		result = _run(
 			f"--git-dir={self.location}", "rev-parse", "--verify", "-q", "--end-of-options",
 			f"{name}^{{commit}}", root=self.folder,
 		)
@@ -713,7 +709,7 @@ def private_history(name: str, *, root: Path | None = None) -> PrivateHistory:
 	# in the separate repository.
 	history = PrivateHistory(folder=folder, location=location)
 	if not (location / "HEAD").is_file():
-		run_git("init", "-q", "--bare", f"--initial-branch={name}", str(location), root=folder)
+		_git("init", "-q", "--bare", f"--initial-branch={name}", str(location), root=folder)
 		history._git("config", "status.showUntrackedFiles", "no")
 	return history
 
@@ -742,14 +738,14 @@ def merging_commit(*, root: Path | None = None) -> str | None:
 def fast_forward(commit: str, *, expected: str, root: Path | None = None) -> None:
 	if current_commit(root=root) != expected:
 		raise RuntimeError("The open folder moved while the work was reviewed.")
-	run_git("merge", "--ff-only", "--no-overwrite-ignore", "-q", commit, root=root)
+	_git("merge", "--ff-only", "--no-overwrite-ignore", "-q", commit, root=root)
 
 
 def preview_merge(*, head: str, commit: str, root: Path | None = None) -> tuple[str, list[str]]:
 	# The tree the merge would give, and each path that conflicts in it. Exit
 	# 1 is a conflicted preview. The tree's id comes first, and the names
 	# follow it. Nothing on disk is touched.
-	result = run_git_raw(
+	result = _run(
 		"merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", head, commit,
 		root=root,
 	)
@@ -773,7 +769,7 @@ def begin_merge(
 		if here is not None and here != "master":
 			message += f" into {here}"
 	said = [] if message is None else ["-m", message]
-	result = run_git_raw(
+	result = _run(
 		"merge", "--no-commit", "--no-ff", "--no-overwrite-ignore", *said, commit, root=root
 	)
 	# Git also exits 1 after opening a merge with conflicts. A refusal to
@@ -784,21 +780,21 @@ def begin_merge(
 
 
 def conflicting_paths(*, root: Path | None = None) -> list[str]:
-	return sorted(set(run_git_list("diff", "--name-only", "--diff-filter=U", "-z", root=root)))
+	return sorted(set(_paths("diff", "--name-only", "--diff-filter=U", "-z", root=root)))
 
 
 def keep_local_files(paths: set[str], *, root: Path | None = None) -> None:
 	# Only touch actual conflicts. A path missing from stage 2 was removed
 	# locally. A failed read of a present file must never imply deletion.
 	own: dict[str, bool] = {}
-	for entry in run_git_list("ls-files", "--unmerged", "-z", root=root):
+	for entry in _paths("ls-files", "--unmerged", "-z", root=root):
 		info, _, path = entry.partition("\t")
 		if path in paths:
 			own[path] = own.get(path, False) or info.endswith(" 2")
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
 	for path, present in own.items():
 		if present:
-			run_git("--literal-pathspecs", "restore", "--ours", "--worktree", "--", path, root=root)
+			_git("--literal-pathspecs", "restore", "--ours", "--worktree", "--", path, root=root)
 		else:
 			(folder / path).unlink(missing_ok=True)
 
@@ -816,7 +812,7 @@ def unresolved_paths(*, excluding: set[str], root: Path | None = None) -> list[s
 def _resolved_on_disk(*, root: Path | None) -> set[str]:
 	# If someone prepared a version with markers and then resolved them
 	# on disk, conclude with that resolution. Other edits stay out.
-	edited = set(run_git_list("diff", "--name-only", "--no-renames", "-z", root=root))
+	edited = set(_paths("diff", "--name-only", "--no-renames", "-z", root=root))
 	candidates = edited.intersection(_prepared_paths(root=root)).difference(conflicting_paths(root=root))
 	if not candidates:
 		return set()
@@ -856,16 +852,16 @@ def finish_merge(*, include: set[str], root: Path | None = None) -> None:
 		path for path in include if path in tracked or (folder / path).exists()
 	}
 	if paths:
-		_checked(
+		_git(
 			"--literal-pathspecs", "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul",
 			root=root, stdin_text="\0".join(sorted(paths)),
 		)
 	# Omit the commented list of conflicts even when no editor opens.
-	run_git("commit", "--no-edit", "--cleanup=strip", "-q", root=root)
+	_git("commit", "--no-edit", "--cleanup=strip", "-q", root=root)
 
 
 def abort_merge(*, root: Path | None = None) -> None:
-	run_git("merge", "--abort", root=root)
+	_git("merge", "--abort", root=root)
 
 
 # ---------------------------------------------------------------------------
@@ -880,12 +876,12 @@ def primary_worktree(*, root: Path | None = None) -> Path:
 
 
 def is_linked_worktree(*, root: Path | None = None) -> bool:
-	common = run_git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)
+	common = _git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)
 	return worktree_state_folder(root=root) != Path(common.removesuffix("\n")).resolve()
 
 
 def open_worktree(folder: Path, *, name: str, commit: str, root: Path | None = None) -> None:
-	run_git("worktree", "add", "-q", "-b", name, "--", str(folder), commit, root=root)
+	_git("worktree", "add", "-q", "-b", name, "--", str(folder), commit, root=root)
 
 
 def remove_worktree(
@@ -898,7 +894,7 @@ def remove_worktree(
 		raise RuntimeError(f"{folder} is not a separate folder open on `{name}`.")
 	options = ["--force"] if discard else []
 	try:
-		run_git("worktree", "remove", *options, "--", str(location), root=root)
+		_git("worktree", "remove", *options, "--", str(location), root=root)
 	except RuntimeError:
 		# A process can keep a file open past the removal. Once registration
 		# ends it is safe for the caller to report the leftover folder.
@@ -909,16 +905,16 @@ def remove_worktree(
 def delete_branch(name: str, *, expected: str, root: Path | None = None) -> None:
 	if any(tree.version_control_branch == name for tree in registered_worktrees(root=root).values()):
 		raise RuntimeError(f"`{name}` is still open in a folder.")
-	run_git("update-ref", "-d", f"refs/heads/{name}", expected, root=root)
+	_git("update-ref", "-d", f"refs/heads/{name}", expected, root=root)
 
 
 def worktree_state_folder(*, root: Path | None = None) -> Path:
-	location = run_git("rev-parse", "--path-format=absolute", "--git-dir", root=root)
+	location = _git("rev-parse", "--path-format=absolute", "--git-dir", root=root)
 	return Path(location.removesuffix("\n")).resolve()
 
 
 def worktree_root(*, root: Path | None = None) -> Path | None:
-	result = run_git_raw("rev-parse", "--show-toplevel", root=root)
+	result = _run("rev-parse", "--show-toplevel", root=root)
 	if result.returncode:
 		return None
 	return Path(result.stdout.removesuffix("\n")).resolve()
@@ -933,7 +929,7 @@ class Worktree:
 
 def registered_worktrees(*, root: Path | None = None) -> dict[Path, Worktree]:
 	found: dict[Path, Worktree] = {}
-	listed = run_git("worktree", "list", "--porcelain", "-z", root=root)
+	listed = _git("worktree", "list", "--porcelain", "-z", root=root)
 	for block in listed.split("\0\0"):
 		fields = dict(line.partition(" ")[::2] for line in block.split("\0"))
 		if "worktree" not in fields:

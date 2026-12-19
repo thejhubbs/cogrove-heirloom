@@ -255,8 +255,7 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 		for root, files in ((_SHOP_ROOT, _SHOP), (_STALL_ROOT, _STALL)):
 			for path, text in files.items():
 				_write(grove / root / path, text=text)
-		version_control_py_module.run_git("add", "-A", root=grove)
-		version_control_py_module.run_git("commit", "-q", "-m", "The shop opens", root=grove)
+		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
 		yield grove / _SHOP_ROOT
 
 
@@ -303,34 +302,35 @@ def _cultivar_cache(cultivar: Path) -> Path:
 	return cache
 
 
-def _git(*args: str, cultivar: Path) -> str:
-	return version_control_py_module.run_git(*args, root=_grove(cultivar))
-
-
-# Each file of a `@Cultivar` git tracks, by its path under the root of the
+# Each file of a `@Cultivar` under version control, by its path under the root of the
 # `@Cultivar`. The copy holds each file the `@Grove` tracks, this one among
 # them, and a test reads what it wrote, so the list is cut down to the one
 # `@Cultivar`.
 def _tracked(cultivar: Path) -> list[str]:
 	root = cultivar.relative_to(_grove(cultivar)).as_posix()
-	listed = _git("ls-files", "-z", "--", root, cultivar=cultivar).split("\0")
-	return sorted(path.removeprefix(f"{root}/") for path in listed if path)
+	listed = version_control_py_module.tracked_paths(root=_grove(cultivar))
+	return sorted(path.removeprefix(f"{root}/") for path in listed if path.startswith(f"{root}/"))
 
 
-# The last commit, as its hash and its message.
+# The last commit, by id and title.
 def _last_commit(cultivar: Path) -> str:
-	return _git("log", "-1", "--format=%H %s", cultivar=cultivar)
+	root = _grove(cultivar)
+	head = version_control_py_module.current_commit(root=root)
+	_, title = version_control_py_module.commits(since=None, until=head, root=root)[0]
+	return f"{head} {title}\n"
 
 
 # The message of each commit made in a copy after its first, which holds
 # the `@Grove` as it was copied.
 def _commits_after_the_first(cultivar: Path) -> list[str]:
-	return _git("log", "--format=%s", cultivar=cultivar).splitlines()[:-1]
+	root = _grove(cultivar)
+	head = version_control_py_module.current_commit(root=root)
+	return [title for _, title in version_control_py_module.commits(since=None, until=head, root=root)][:-1]
 
 
-# What `git status` lists: nothing, once a rename has committed all it did.
+# Nothing remains uncommitted once a rename has committed all it did.
 def _uncommitted(cultivar: Path) -> str:
-	return _git("status", "--porcelain", "-z", cultivar=cultivar)
+	return version_control_py_module.describe_uncommitted(root=_grove(cultivar))
 
 
 # A refusal: the call inside the block raises ValueError for this reason,

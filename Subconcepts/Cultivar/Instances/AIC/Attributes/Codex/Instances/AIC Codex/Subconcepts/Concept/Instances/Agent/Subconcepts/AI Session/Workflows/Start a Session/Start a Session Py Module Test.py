@@ -287,8 +287,7 @@ def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path) -> No
 		path = test_grove / _LIBRARY / concept / f"{concept}.mdai"
 		path.parent.mkdir(parents=True)
 		path.write_text(text, encoding="utf-8")
-	version_control_py_module.run_git("add", "-A", root=test_grove)
-	version_control_py_module.run_git("commit", "-q", "-m", "The library opens", root=test_grove)
+	version_control_py_module.commit_paths(["."], message="The library opens", root=test_grove)
 	raisers = start_a_session_py_module._raisers_of_problems()
 	assert {"Loan Ledger", "Shelf Count"} <= set(raisers)
 	assert "Reading Room" not in raisers
