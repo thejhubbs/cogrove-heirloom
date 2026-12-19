@@ -317,7 +317,7 @@ def _staging_changeset(base: dict, *, name: str | None, title: str | None, summa
 	elif name in _VERSION_CONTROL_BRANCHES or not version_control_py_module.valid_branch_name(name):
 		return _unnamed(
 			base,
-			said=f"cannot be named `{name}`: its name is one git takes for a `@Version Control Branch`, and none of "
+			said=f"cannot be named `{name}`: its name must suit a `@Version Control Branch`, and none of "
 			f"{', '.join(f'`{version_control_branch}`' for version_control_branch in _VERSION_CONTROL_BRANCHES)}. Run again with another name",
 		)
 	if not title:

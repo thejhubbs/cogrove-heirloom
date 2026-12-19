@@ -84,7 +84,7 @@ def is_artifact_path(rel: str) -> bool:
 	return rel.startswith(prefix) and ARTIFACTS_COLLECTOR in rel[len(prefix):].split("/")
 
 
-def git_listed_paths(name: str | None = None) -> list[str]:
+def listed_paths(name: str | None = None) -> list[str]:
 	# `@Artifact History` keeps these files separately, but the ecosystem
 	# still includes them.
 	listed = version_control_py_module.listed_paths(name=name)
@@ -94,12 +94,12 @@ def git_listed_paths(name: str | None = None) -> list[str]:
 	return list(dict.fromkeys(listed + artifacts))
 
 
-def git_listed_files() -> list[Path]:
-	return [py_bootstrap.GROVE_FOLDER_ROOT / p for p in git_listed_paths()]
+def listed_files() -> list[Path]:
+	return [py_bootstrap.GROVE_FOLDER_ROOT / p for p in listed_paths()]
 
 
-def git_listed_set() -> set[Path]:
-	return {p.resolve() for p in git_listed_files()}
+def listed_set() -> set[Path]:
+	return {p.resolve() for p in listed_files()}
 
 
 def identifier_from_concept(concept: str) -> str:

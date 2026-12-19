@@ -24,7 +24,7 @@ COLLECTOR_KIND_BY_NAME: dict[str, str] = {
 def ecosystem_paths() -> list[str]:
 	prefix = f"{py_bootstrap.CULTIVAR_INSTANCES}/"
 	return [
-		path for path in py_lib_py_module.git_listed_paths()
+		path for path in py_lib_py_module.listed_paths()
 		if path.startswith(prefix)
 	]
 

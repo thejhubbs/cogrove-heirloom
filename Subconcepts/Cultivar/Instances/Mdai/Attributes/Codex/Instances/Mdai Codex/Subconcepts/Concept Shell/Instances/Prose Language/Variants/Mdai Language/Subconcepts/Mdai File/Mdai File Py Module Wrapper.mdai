@@ -114,7 +114,7 @@ MdaiFile
 
 ### from_stem
 
-Resolve `stem` to its one `<stem>.mdai`, then `from_path`. No match raises `MdaiResolutionAbsentError`; more than one raises `MdaiResolutionCollisionError`. Resolution runs over `@Py Lib Py Module Wrapper - git_listed_paths`, so an untracked new file and an `@Artifact` both resolve by stem.
+Resolve `stem` to its one `<stem>.mdai`, then `from_path`. No match raises `MdaiResolutionAbsentError`; more than one raises `MdaiResolutionCollisionError`. Resolution runs over `@Py Lib Py Module Wrapper - listed_paths`, so an untracked new file and an `@Artifact` both resolve by stem.
 
 #### Use
 

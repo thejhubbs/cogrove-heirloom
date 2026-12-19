@@ -79,9 +79,9 @@ def _code_concept_reference_findings_by_path(
 	context: mdai_file_py_module.MdaiResolutionContext,
 ) -> dict[str, list[dict]]:
 	# Root files (`py_bootstrap.py`, `esbuild.js`, `pyproject.toml`) are
-	# outside the probe. The same git listing the renamer walks.
+	# outside the probe. This is the same listing the renamer walks.
 	grouped: dict[str, list[dict]] = {}
-	for path in py_lib_py_module.git_listed_files():
+	for path in py_lib_py_module.listed_files():
 		if path.suffix not in concept_reference_py_module.CODE_CONCEPT_REFERENCE_SUFFIXES:
 			continue
 		if not path.is_file():

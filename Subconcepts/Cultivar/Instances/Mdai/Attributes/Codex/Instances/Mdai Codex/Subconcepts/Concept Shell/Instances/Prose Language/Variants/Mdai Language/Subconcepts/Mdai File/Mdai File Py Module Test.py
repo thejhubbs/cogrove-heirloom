@@ -216,7 +216,7 @@ def test_from_stem_raises_a_typed_error_on_collision(
 	def two_matches(name: str | None = None) -> list[str]:
 		return ["A/Ambiguous Stem.mdai", "B/Ambiguous Stem.mdai"]
 
-	monkeypatch.setattr(py_lib_py_module, "git_listed_paths", two_matches)
+	monkeypatch.setattr(py_lib_py_module, "listed_paths", two_matches)
 	with pytest.raises(_ResolutionCollision):
 		_Document.from_stem("Ambiguous Stem")
 

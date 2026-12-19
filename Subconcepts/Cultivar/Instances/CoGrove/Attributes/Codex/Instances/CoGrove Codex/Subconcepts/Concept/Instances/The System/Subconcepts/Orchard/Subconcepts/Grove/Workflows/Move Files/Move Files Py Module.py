@@ -205,7 +205,7 @@ def _plan_rewrites(
 	rewrites: dict[str, dict] = {}
 	h1_rewritten = False
 
-	for path in py_lib_py_module.git_listed_files():
+	for path in py_lib_py_module.listed_files():
 		ext = path.suffix
 		if ext not in _PROGRAMMATIC_TOKEN_SUFFIXES or not path.is_file():
 			continue
@@ -361,8 +361,8 @@ def _move_halfway(plan: dict) -> tuple[Path, dict[str, str]]:
 	# A rename by case alone is made in two moves, each with a commit of its
 	# own, by way of a name that differs by more than case. On a disk that
 	# folds case, as the disk of a Mac does, the old name still finds the
-	# file once it holds the new one, so git takes one file for two and
-	# refuses the commit. Each `@Machine` makes both moves, whatever its disk
+	# file once it holds the new one, so a commit could take one file for two and
+	# fail. Each `@Machine` makes both moves, whatever its disk
 	# does, so that a rename leaves the same history wherever it is made.
 	old_abs = plan["old_abs"]
 	halfway_abs = plan["new_abs"].with_name(plan["new_abs"].name + _HALFWAY_SUFFIX)
@@ -402,7 +402,7 @@ def _execute_move(plan: dict) -> dict:
 			operation="@Move Files", target_abs=old_abs
 		)
 
-	# Where the source sits, and where git holds each file of it, when the
+	# Where the source sits, and where the history holds each file of it, when the
 	# move below is made.
 	source_abs = old_abs
 	held_at: dict[str, str] = {}

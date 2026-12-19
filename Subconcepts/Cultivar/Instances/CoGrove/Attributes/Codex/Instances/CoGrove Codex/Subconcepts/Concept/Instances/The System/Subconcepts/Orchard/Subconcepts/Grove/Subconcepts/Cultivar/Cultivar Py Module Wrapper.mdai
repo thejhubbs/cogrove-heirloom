@@ -12,7 +12,7 @@ import cultivar_py_module
 
 ## ecosystem_paths
 
-The `@Grove - Path` of every listed file under `Subconcepts/Cultivar/Instances/`, each `@Artifact` included, from `@Py Lib Py Module Wrapper - git_listed_paths`.
+The `@Grove - Path` of every listed file under `Subconcepts/Cultivar/Instances/`, each `@Artifact` included, from `@Py Lib Py Module Wrapper - listed_paths`.
 
 ### Use
 

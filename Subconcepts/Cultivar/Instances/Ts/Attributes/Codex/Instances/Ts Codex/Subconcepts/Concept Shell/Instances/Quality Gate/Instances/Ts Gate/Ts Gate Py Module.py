@@ -281,7 +281,7 @@ _NAMED_EXPORT = re.compile(
 
 def _ts_module_wrapper_findings() -> list[_Finding]:
 	findings: list[_Finding] = []
-	for path in sorted(py_lib_py_module.git_listed_files()):
+	for path in sorted(py_lib_py_module.listed_files()):
 		ts_module_wrapper = path.with_name(f"{path.stem} Wrapper.mdai")
 		if not path.name.endswith(" Ts Module.ts") or not path.is_file() or not ts_module_wrapper.is_file():
 			continue

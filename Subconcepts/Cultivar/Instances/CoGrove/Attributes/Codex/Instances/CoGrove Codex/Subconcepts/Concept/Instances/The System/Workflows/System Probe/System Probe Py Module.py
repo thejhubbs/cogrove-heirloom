@@ -102,13 +102,13 @@ def probe_system(
 
 
 def scan_system_probe_records() -> list[dict]:
-	git_set = py_lib_py_module.git_listed_set()
+	allowed_files = py_lib_py_module.listed_set()
 	grove_folder_root = py_bootstrap.GROVE_FOLDER_ROOT.resolve()
 
 	system_probe_records: list[dict] = []
 	contents_by_path: dict[str, str] = {}
 
-	for abs_path in sorted(git_set):
+	for abs_path in sorted(allowed_files):
 		cultivar_root = cultivar_py_module.find_cultivar_root(abs_path)
 		if cultivar_root is None:
 			# A file no `@Cultivar` holds is a `@System Probe - Root File`:

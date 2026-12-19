@@ -87,7 +87,7 @@ def test_an_unmerged_file_is_listed_once(
 	assert _git("ls-files", root=tmp_path).stdout.split().count("shared.txt") == 3
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 
-	assert py_lib_py_module.git_listed_paths().count("shared.txt") == 1
+	assert py_lib_py_module.listed_paths().count("shared.txt") == 1
 
 
 def test_a_url_name_writes_each_underscore_as_a_hyphen() -> None:

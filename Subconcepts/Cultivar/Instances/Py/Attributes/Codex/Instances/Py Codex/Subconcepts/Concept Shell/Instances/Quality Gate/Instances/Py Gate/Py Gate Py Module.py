@@ -125,7 +125,7 @@ def _lock_lines(lock_text: str) -> dict[str, int]:
 
 def _py_module_wrapper_findings() -> list[_Finding]:
 	findings: list[_Finding] = []
-	for path in sorted(py_lib_py_module.git_listed_files()):
+	for path in sorted(py_lib_py_module.listed_files()):
 		if path.suffix != ".py" or not path.is_file():
 			continue
 		tree = ast.parse(path.read_text(encoding="utf-8"))

@@ -30,7 +30,7 @@ def lint() -> list[Finding]:
 	if any(finding.code in ("tool-missing", "tool-unread") for finding in findings):
 		return findings
 	unparsed = {finding.path for finding in findings if finding.code == "invalid-syntax"}
-	for path in sorted(py_lib_py_module.git_listed_files()):
+	for path in sorted(py_lib_py_module.listed_files()):
 		if path.suffix != ".py" or not path.is_file():
 			continue
 		relative = py_lib_py_module.grove_path(path)

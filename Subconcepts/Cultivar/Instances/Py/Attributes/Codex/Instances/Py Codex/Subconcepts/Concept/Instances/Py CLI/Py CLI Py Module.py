@@ -35,7 +35,7 @@ def discover_py_cli_commands() -> list[PyCliCommand]:
 			for facet in (_PY_SCRIPT_FACET, _SERVICE_FACET):
 				if executable_wrapper.name != f"{concept} {facet} Wrapper.mdai":
 					continue
-				# The sibling comes from the folder, not git: an untracked
+				# Read the sibling directly from the folder. An untracked
 				# `@Py Script Wrapper` or `@Py Service Wrapper` must not fail
 				# discovery for every other `@Py Script` and `@Py Service`.
 				definition = mdai_file_py_module.MdaiFile.from_path(executable_wrapper).definition

@@ -321,14 +321,14 @@ bool
 
 ---
 
-## git_listed_paths
+## listed_paths
 
-The one listing every tool reads: tracked files, untracked files, and each `@Artifact`, each as its `@Grove - Path` in POSIX form, named once. Every other gitignored file stays out. Raises `RuntimeError` on git failure.
+The files of the `@Grove`, each named once by its `@Grove - Path`. Include tracked files, new files and each `@Artifact`. Leave out other ignored files. Raise `RuntimeError` if `@Version Control` cannot list the files.
 
 ### Use
 
 ```
-git_listed_paths(
+listed_paths(
 	<name>
 )
 ```
@@ -359,14 +359,14 @@ list[str]
 
 ---
 
-## git_listed_files
+## listed_files
 
-`git_listed_paths()` as absolute `Path`s.
+`listed_paths()` as absolute `Path`s.
 
 ### Use
 
 ```
-git_listed_files()
+listed_files()
 ```
 
 ### Returns
@@ -377,14 +377,14 @@ list[Path]
 
 ---
 
-## git_listed_set
+## listed_set
 
-`git_listed_files()` as a set of resolved absolute `Path`s — the membership-test form for git allow-lists.
+`listed_files()` as a set of resolved absolute `Path`s for checking whether a file belongs to the listing.
 
 ### Use
 
 ```
-git_listed_set()
+listed_set()
 ```
 
 ### Returns

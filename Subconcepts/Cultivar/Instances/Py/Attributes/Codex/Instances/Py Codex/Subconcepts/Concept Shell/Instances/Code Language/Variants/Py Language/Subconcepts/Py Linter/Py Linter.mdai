@@ -26,7 +26,7 @@ An import needed only for its effect on startup can carry the mark shown in `@Py
 
 ### Named Arguments
 
-`@Linter - Named Arguments` applies to every git-listed Python file. `self` and `cls` leave room for the subject. Tests and fixtures can take the parameters pytest supplies.
+`@Linter - Named Arguments` applies to each Python file in `@Py Lib Py Module Wrapper - listed_files`. `self` and `cls` leave room for the subject. Tests and fixtures can take the parameters pytest supplies.
 
 ---
 

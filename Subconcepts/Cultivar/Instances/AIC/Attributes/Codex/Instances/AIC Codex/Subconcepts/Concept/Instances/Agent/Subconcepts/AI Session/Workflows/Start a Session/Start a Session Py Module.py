@@ -262,7 +262,7 @@ def _bundled_files() -> dict[str, str]:
 	autoload = _autoload()
 	whole = assemble_files_py_module.assemble(
 		inputs=[str(path) for _, path, mdai_heading_path in autoload if not mdai_heading_path],
-		git_set=py_lib_py_module.git_listed_set(),
+		allowed_files=py_lib_py_module.listed_set(),
 		strategy="stem",
 		ext_filter=".mdai",
 		default_deep=False,
@@ -271,7 +271,7 @@ def _bundled_files() -> dict[str, str]:
 	for name, path, mdai_heading_path in autoload:
 		if mdai_heading_path:
 			files[name] = _part(path, mdai_heading_path=mdai_heading_path)
-		# A file git does not list is left out of the bundle, as `@Assemble Files` leaves it.
+		# The bundle uses the same file listing as `@Assemble Files`.
 		elif path.stem in whole:
 			files[path.stem] = whole[path.stem]
 	return files

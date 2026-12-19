@@ -120,7 +120,7 @@ def install_after_merge(result: dict, *, root: Path | None = None, run_in_grove:
 		**result,
 		"steps": arrived["steps"],
 		"findings": arrived["findings"],
-		# What a step wrote that git lists. What it listed before is someone else's.
+		# Leave out unfinished work already in the folder when the step started.
 		"left_changed": sorted(set(version_control_py_module.uncommitted_paths(root=root)) - before),
 	}
 	if arrived["ok"]:

@@ -209,7 +209,7 @@ def _file_rows(
 
 def list_mentions(term: system_term_py_module.SystemTerm) -> list[dict]:
 	rows: list[dict] = []
-	for path in sorted(py_lib_py_module.git_listed_files()):
+	for path in sorted(py_lib_py_module.listed_files()):
 		if not path.is_file():
 			continue
 		rel = py_lib_py_module.grove_path(path)
@@ -358,7 +358,7 @@ def survey(*, limit: int = 50) -> dict:
 	lines: Counter = Counter()
 	mdai_headings: Counter = Counter()
 	files: dict[str, set[str]] = {}
-	for path in py_lib_py_module.git_listed_files():
+	for path in py_lib_py_module.listed_files():
 		rel = py_lib_py_module.grove_path(path)
 		if (
 			not rel.endswith(mdai_file_py_module.MDAI_SUFFIX)

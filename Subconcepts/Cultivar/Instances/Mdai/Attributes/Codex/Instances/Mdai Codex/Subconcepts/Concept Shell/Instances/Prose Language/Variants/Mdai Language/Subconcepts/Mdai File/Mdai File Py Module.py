@@ -1205,7 +1205,7 @@ class MdaiFile(_MdaiNodeOwner):
 	def from_stem(cls, stem: str) -> MdaiFile:
 		filename = f"{stem}{MDAI_SUFFIX}"
 		matches = [
-			line for line in py_lib_py_module.git_listed_paths(filename)
+			line for line in py_lib_py_module.listed_paths(filename)
 			if line == filename or line.endswith(f"/{filename}")
 		]
 		if not matches:
@@ -1419,7 +1419,7 @@ class MdaiFile(_MdaiNodeOwner):
 			return None
 
 		# Lazy so a bare `import mdai_file_py_module` -- and, through it,
-		# `MDAI_SUFFIX` -- does not drag in the git subprocess surface of
+		# `MDAI_SUFFIX` -- does not load the dependencies of
 		# `@Grove Version Control`.
 		import grove_version_control_py_module
 
@@ -2221,13 +2221,13 @@ def _scan_column_order(
 @dataclass(frozen=True)
 class MdaiResolutionContext:
 	# What one lint pass resolves each `@Concept Reference` against: every
-	# stem git lists, read once, so judging each `@Concept Reference` in each
+	# listed stem, read once, so judging each `@Concept Reference` in each
 	# file never lists the `@Version Control Repository` again. `@Mdai Linter` builds one and injects it into every
 	# `doc.lint(context=...)` call in a pass. `stem_paths` is that same
 	# listing, so judgment of a
 	# `@Concept Reference Standard - Format - Heading Path`
 	# loads targets through `from_path` instead of `from_stem`
-	# (each `from_stem` would spawn `git ls-files`). Parsed targets cache
+	# (each `from_stem` would list the files again). Parsed targets cache
 	# on the instance; the walk never lints or follows a `@Concept Reference`
 	# in the target.
 	stems: frozenset[str]
@@ -2240,7 +2240,7 @@ class MdaiResolutionContext:
 	def from_system_probe_records(
 		cls, system_probe_records: Sequence[dict]
 	) -> MdaiResolutionContext:
-		# A `@Concept Reference` names the stem of any file git lists, not
+		# A `@Concept Reference` names the stem of any listed file, not
 		# only an `.mdai` one. `@System Probe Py Module` is a `.py` `@Facet`
 		# with no `.mdai` beside it, and `@Module Probe Cache Output` sits at
 		# the `@Grove` `@Folder - Root`, outside the `@Cultivar - Ecosystem` that
@@ -2248,7 +2248,7 @@ class MdaiResolutionContext:
 		# which is what `from_stem` and `Concept.parse` can resolve, and each
 		# `@System Probe - Record` is folded in too, so one the caller
 		# passes is never silently ignored.
-		listed = py_lib_py_module.git_listed_set()
+		listed = py_lib_py_module.listed_set()
 		stems = {
 			Path(system_probe_record["path"]).stem
 			for system_probe_record in system_probe_records
