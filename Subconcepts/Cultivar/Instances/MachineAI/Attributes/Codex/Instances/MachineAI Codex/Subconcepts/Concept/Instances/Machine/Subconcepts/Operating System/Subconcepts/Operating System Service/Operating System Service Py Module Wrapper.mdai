@@ -546,7 +546,7 @@ As `service_name` raises.
 
 ## restart_service
 
-Restarts the service of `kind` in `grove`, with no password asked.
+Restarts the service of `kind` in `grove`, with no password asked. Once the restart goes through, the next `sync_services` has nothing to try again for the service.
 
 ### Use
 
@@ -604,7 +604,7 @@ None
 
 ## sync_services
 
-Brings every service of `kind` in line with `words`: starts each new one, restarts each whose words changed, stops each that `words` leaves out, and touches no other. Returns `{written, removed, started, restarted, failed}`. `written`, `removed`, `started` and `restarted` are each a list of what `service_name` gives, and `written` is each one whose words were written. `failed` gives the reason for each service the `@Operating System` would not start, restart or stop, by that name, and such a service holds no other back.
+Brings every service of `kind` in line with `words`: starts each new one, restarts each whose words changed, stops each that `words` leaves out, and tries again each that the `@Operating System` last refused to start, restart or stop. It touches no other, so one that `@The User` stopped stays stopped. One that is tried again and is still in `words` is restarted, which starts it where it does not run. Returns `{written, removed, started, restarted, failed}`. `written`, `removed`, `started` and `restarted` are each a list of what `service_name` gives, and `written` is each one whose words were written. `failed` gives the reason for each service the `@Operating System` would not start, restart or stop, by that name, and such a service holds no other back.
 
 ### Use
 

@@ -10,9 +10,11 @@ A service of a `@Operating System Service - Kind` runs as `@The User`, so it wri
 
 ## In the `@Grove`
 
-The `@Operating System Service - Words` sit in the `@Grove`, in `.cache/<kind>`, one on each line, so a word that holds a space stays whole. The `@Heirloom` lists each service the last sync left running in `.cache/<kind>s`. Both are written before anything is started.
+The `@Operating System Service - Words` sit in the `@Grove`, in `.cache/<kind>`, one on each line, so a word that holds a space stays whole. The `@Heirloom` lists each service the last sync was asked for in `.cache/<kind>s`. Both are written before anything is started.
 
-A service whose words did not change is left as it runs, so whoever changes the code a service runs asks for a restart.
+A service that failed to start stays on that list, since the list is what starts each service with the `@Machine`. The `@Heirloom` keeps each service whose last start, restart or stop failed on a list of its own, `.cache/<kind>s-failed`, and each sync tries those again.
+
+A service whose words did not change, and whose last request went through, is left as it is, running or stopped by `@The User`. Whoever changes the code a service runs asks for a restart.
 
 ---
 
