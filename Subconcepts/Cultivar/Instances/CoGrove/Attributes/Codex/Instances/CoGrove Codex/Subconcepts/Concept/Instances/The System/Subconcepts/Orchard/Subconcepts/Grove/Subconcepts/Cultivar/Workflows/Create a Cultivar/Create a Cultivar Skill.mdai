@@ -83,7 +83,7 @@ Gather each `@New Cultivar Form - Use Case`, then the products, libraries and se
 
 Once a working name exists, open the `@New Cultivar Form` per `@New Cultivar Form - Name`, and write down the purpose first. Where `@The User` wants a `@Charter`, develop the `@Horizon`s with them from their notes. Fill the form in passes, each held to `@New Cultivar Form Standard`. `@Commit a Writeset` after each pass, so that an `@AI Session` can end at any of them.
 
-Walk each `@New Cultivar Form - User Story` through the Folder Layout and the Design. Test each outside system as `@New Cultivar Form Standard - Outside Interfaces` asks.
+Walk each `@New Cultivar Form - User Story` through the Folder Layout and the Design. Test each outside system as `@New Cultivar Form Standard - Outside Interfaces` asks. An `@External System Wrapper` in the Folder Layout keeps what is particular to an outside system out of the rest of the Design.
 
 Planning is done when a review of the whole form as `@The Architect`, against `@The System` and the code, changes nothing, and Open Questions is empty. Cut as readily as you add (`@New Cultivar Form - Scope`).
 

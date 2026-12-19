@@ -44,7 +44,7 @@ Each feature's `@Py Module` holds one map, `_WAYS`, from each `@Operating System
 
 Each member of the family named under `@Operating System - Support` needs a way to keep the promise in the feature's `@Spec`. Where a member uses its parent's way, its line names that way.
 
-Outside the family the line holds `None`. Inside the family `None` marks work still owed. A missing way never sends a request back to a parent.
+Outside the family the line holds `None`. A missing way never sends a request back to a parent.
 
 A way is one `def` for a single operation and a class for several. Each way in one map is called alike and uses the names the caller knows.
 

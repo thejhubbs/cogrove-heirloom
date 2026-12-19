@@ -9,9 +9,3 @@ An `@External Feature Wrapper` lets a caller ask for one thing `@The System` req
 The promise says what the caller can ask for, when it can be done and what answer the caller gets. Those terms hold whichever supported system does the work.
 
 Where a product cannot do the work on its own, the `@External Feature Wrapper` can enlist another tool to keep the same promise.
-
----
-
-## When a Request Fails
-
-A supported system can refuse a request. If the `@External Feature Wrapper` has no way to make the attempt, the work is still owed under `@Spec - Promises - The Gap Is Intentional`.

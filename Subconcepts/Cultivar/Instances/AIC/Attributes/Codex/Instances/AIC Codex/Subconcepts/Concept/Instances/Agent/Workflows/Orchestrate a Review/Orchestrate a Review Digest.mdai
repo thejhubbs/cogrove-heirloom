@@ -25,6 +25,10 @@ A `@Impact Buckets - Buckets - Foundational Tension` lies between statements tha
 
 When nothing in `@The System` stands behind one side, that side is simply what has to change, and the finding is a `@Impact Buckets - Buckets - Functionality Change`.
 
+### Unfinished Work Is Not a Side
+
+`@The System` is always partway through being built, so a reviewer will find places where the code does not keep a rule yet. The rule stands, and the code catches up. A sentence that makes room for the gap is what has to change, and the gap is no tension.
+
 ### The Conflict in the Middle
 
 Show who runs into the conflict and what happens to them, whether it has happened yet or only could. Statements that never meet in any such case are only different from each other.

@@ -4,9 +4,9 @@
 
 ## What Does Support Cover?
 
-Read the declaration as a caller would. `@IDE - Support` names the editor every request uses. `@Operating System - Support` names the head of a family. Each new member inherits the promises made to the whole family.
+Every promise made to a supported family holds for a new member of that family.
 
-An `@Instance` can help a caller recognize a system outside the supported family. `@Operating System - Detection` recognizes `@Windows OS`. A `@Grove` there runs under `@WSL OS`.
+An `@Instance` alone does not make a system supported. `@Windows OS` has an `@Instance` so that `@Operating System - Detection` can recognize it, and a `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
 
 ---
 
