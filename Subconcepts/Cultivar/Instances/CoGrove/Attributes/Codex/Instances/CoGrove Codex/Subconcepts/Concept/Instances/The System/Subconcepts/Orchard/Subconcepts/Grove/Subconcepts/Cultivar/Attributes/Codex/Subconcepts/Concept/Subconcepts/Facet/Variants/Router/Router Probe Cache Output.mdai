@@ -62,6 +62,12 @@ An `@Artifact` keeps a path or a choice of `@The User` on their `@Machine` and o
 
 ### `@DaySteward Router`
 
+#### Reading an Account
+
+Ask `@E Mail Read Skill Wrapper` for messages, `@E Calendar Read Skill Wrapper` for occurrences or `@E Document Read Skill Wrapper` for document text and origins. Each takes a named account and a scope. To read the bytes of a published calendar, use `@E Calendar Read Py Module Wrapper`.
+
+Use `@Set Up a DaySteward RegisterBook Source Skill Wrapper` when `@The User` wants a `@DaySteward RegisterBook` to gather from that place.
+
 #### Telling `@The User` Something From Code
 
 A `@DaySteward Alert` notifies `@The User` on their desktop and, when clicked, can open `@AI Chat` with a prompt already filled in.

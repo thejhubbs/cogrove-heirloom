@@ -92,6 +92,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Alert/DaySteward Alert Py Module.py`. `@DaySteward Alert Py Module Wrapper`
 
+### daysteward_connector_source_py_module
+
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Subconcepts/DaySteward RegisterBook Source/Variants/DaySteward Connector Source/DaySteward Connector Source Py Module.py`. `@DaySteward Connector Source Py Module Wrapper`
+
 ### daysteward_event_py_module
 
 Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward RegisterBook/Variants/DaySteward Calendar/Subconcepts/DaySteward Event/DaySteward Event Py Module.py`. `@DaySteward Event Py Module Wrapper`
@@ -127,6 +131,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 ### dispatch_an_agent_py_module
 
 Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances/Agent/Workflows/Dispatch an Agent/Dispatch an Agent Py Module.py`. `@Dispatch an Agent Py Module Wrapper`
+
+### e_calendar_read_py_module
+
+Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/E Calendar/Subconcepts/E Calendar Read/E Calendar Read Py Module.py`. `@E Calendar Read Py Module Wrapper`
 
 ### env_file_py_module
 
