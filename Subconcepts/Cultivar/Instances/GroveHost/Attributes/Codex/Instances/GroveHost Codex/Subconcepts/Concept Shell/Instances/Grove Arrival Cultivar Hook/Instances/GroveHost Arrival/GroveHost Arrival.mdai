@@ -1,12 +1,14 @@
 # GroveHost Arrival
 
-When new work arrives, the `@Grove Arrival Cultivar Hook` for `@GroveHost` updates each `@GroveHost Site` in the `@Orchard` to match its current declaration and makes sure the `@GroveHost Program` for this `@Grove` runs the new code.
+`@GroveHost Arrival` puts the work that arrived in a `@Grove` into service.
 
 ---
 
-## Whatever Arrived
+## Runs When Work Arrives
 
-`@GroveHost Arrival` runs for every change because it cannot tell which files a `@GroveHost Site` or a `@GroveHost Program` depends on.
+`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
+
+`@GroveHost Arrival` updates each `@GroveHost Site` in the `@Orchard` to match its declaration and makes sure the `@GroveHost Program` for this `@Grove` runs the new code. Any file that arrived can affect what a `@GroveHost Site` serves or a `@GroveHost Program` runs.
 
 ---
 

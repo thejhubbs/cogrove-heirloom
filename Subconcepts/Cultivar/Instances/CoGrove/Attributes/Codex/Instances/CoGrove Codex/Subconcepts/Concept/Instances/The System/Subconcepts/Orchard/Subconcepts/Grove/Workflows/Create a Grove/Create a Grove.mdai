@@ -60,7 +60,7 @@ Rename the folder, run `@Start a Session` there through `pycli`, rename it back.
 
 ### Each `@Cultivar`
 
-Each `@Cultivar` then takes its own steps in the new `@Grove`, as it does wherever work arrives (`@Grove Arrival Cultivar Hook`). A source too old to hold `@Install What Arrived` is planted all the same, and the report says so.
+The new `@Grove` then runs the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`. A source too old to hold `@Install What Arrived` is planted all the same, and the report says so.
 
 ### What Comes Next
 

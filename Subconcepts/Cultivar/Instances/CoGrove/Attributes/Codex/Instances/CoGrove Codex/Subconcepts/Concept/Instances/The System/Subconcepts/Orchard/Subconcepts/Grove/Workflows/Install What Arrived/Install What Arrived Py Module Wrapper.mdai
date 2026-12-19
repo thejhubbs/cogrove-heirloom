@@ -166,7 +166,7 @@ str
 
 ## install_cultivars
 
-Run `install()` of the `@Py Module` of each filed `@Instance` of `@Grove Arrival Cultivar Hook`, in the order of their names, and return every step they give. One that raises gives one `FAILED` step, and the others still run. It acts on the `@Grove` whose code is running.
+Collect `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives` in the `@Grove` whose code is running. Call `install()` on the `@Py Module` of each responding `@Concept` in name order and return every step. A failed import or call gives one `FAILED` step and the remaining calls still run.
 
 ### Use
 

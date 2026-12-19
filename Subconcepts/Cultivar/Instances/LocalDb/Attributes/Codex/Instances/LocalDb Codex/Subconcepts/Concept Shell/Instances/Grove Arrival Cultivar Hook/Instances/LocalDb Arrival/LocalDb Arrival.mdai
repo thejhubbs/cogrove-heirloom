@@ -1,6 +1,14 @@
 # LocalDb Arrival
 
-`@LocalDb`'s `@Grove Arrival Cultivar Hook` `@Instance`: the live database is brought in line with each `@LocalDb Table` that arrived, through `@LocalDb Migrate`.
+`@LocalDb Arrival` keeps the live database in step with the files that arrived.
+
+---
+
+## Runs When Work Arrives
+
+`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
+
+`@LocalDb Arrival` uses `@LocalDb Migrate` to bring an existing database in line with each `@LocalDb Table` that arrived.
 
 ---
 

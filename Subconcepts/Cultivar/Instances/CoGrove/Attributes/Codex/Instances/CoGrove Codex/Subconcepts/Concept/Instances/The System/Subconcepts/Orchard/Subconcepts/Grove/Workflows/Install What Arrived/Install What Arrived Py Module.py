@@ -5,8 +5,8 @@ from pathlib import Path
 import py_bootstrap
 
 import create_a_grove_py_module
+import heading_hook_py_module
 import py_lib_py_module
-import system_probe_py_module
 import version_control_py_module
 
 
@@ -18,7 +18,7 @@ FAILED = "failed"
 HELD = "held"
 _LEFT = (FAILED, HELD)
 
-_HOOK = "Grove Arrival Cultivar Hook"
+_RUNS_WHEN_WORK_ARRIVES = "`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`"
 _PY_SCRIPT = "install_what_arrived_py_script"
 _CULTIVARS_FLAG = "--cultivars"
 _INSTALL = "install_dependencies_py_script"
@@ -44,18 +44,13 @@ def said(exc: BaseException) -> str:
 # Each `@Cultivar`
 # ---------------------------------------------------------------------------
 
-def _filed() -> list[str]:
-	payload = system_probe_py_module.probe_system(
-		facet=["spec"],
-		concept_kind=["instance"],
-		parent_concept=_HOOK,
-	)
-	return sorted(record["concept"] for record in payload["system_probe_records"])
+def _installers() -> list[str]:
+	return [section["concept"] for section in heading_hook_py_module.collect(_RUNS_WHEN_WORK_ARRIVES)]
 
 
 def install_cultivars() -> list[dict]:
 	steps: list[dict] = []
-	for concept in _filed():
+	for concept in _installers():
 		try:
 			py_module = importlib.import_module(py_lib_py_module.identifier_from_concept(concept) + "_py_module")
 			steps.extend(py_module.install())
