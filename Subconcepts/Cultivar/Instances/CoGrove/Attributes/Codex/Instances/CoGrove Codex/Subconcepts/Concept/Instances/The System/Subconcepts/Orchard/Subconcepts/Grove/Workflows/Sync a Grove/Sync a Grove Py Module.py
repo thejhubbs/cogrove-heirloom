@@ -36,11 +36,11 @@ def sync_a_grove(
 	found = _find(folder, source=source)
 	if isinstance(found, dict):
 		return found
-	root, base = found
+	root, base, address = found
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(base)
-		base = _read_source({**base, **_folder_base(root)}, root=root)
+		base = _read_source({**base, **_folder_base(root)}, address=address, root=root)
 		if reviewed is not None and reviewed != (base["head"], base["commit"]):
 			return _refused(
 				base,
@@ -73,8 +73,8 @@ def preview_sync(*, folder: Path | None = None, source: str | None = None) -> di
 	found = _find(folder, source=source)
 	if isinstance(found, dict):
 		return found
-	root, base = found
-	base = _read_source(base, root=root)
+	root, base, address = found
+	base = _read_source(base, address=address, root=root)
 	if _holds(base, root=root):
 		return {**base, "ok": True, "status": "current"}
 	since = _shared(base, root=root)
@@ -102,11 +102,11 @@ def join_histories(planted_from: str, *, folder: Path | None = None, source: str
 	found = _find(folder, source=source)
 	if isinstance(found, dict):
 		return found
-	root, base = found
+	root, base, address = found
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(base)
-		base = _read_source(base, root=root)
+		base = _read_source(base, address=address, root=root)
 		head, commit = base["head"], base["commit"]
 		if version_control_py_module.merge_in_progress(root=root):
 			return _refused(
@@ -222,7 +222,7 @@ def _folder_base(root: Path) -> dict:
 	}
 
 
-def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict] | dict:
+def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] | dict:
 	# Each refusal is decided here, before anything is fetched or opened.
 	root = _folder(folder)
 	grove = py_lib_py_module.primary_grove_folder(root=root)
@@ -251,9 +251,12 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict] | dic
 			),
 		)
 	heirloom = None if orchard is None else orchard_py_module.heirloom_folder(orchard)
-	base = {**_folder_base(root), "source": source or str(heirloom)}
-	if heirloom is None or Path(base["source"]) != heirloom:
-		return root, base
+	# Keep the address used to connect out of every report, including
+	# refusals before the source is read.
+	address = source or str(heirloom)
+	base = {**_folder_base(root), "source": version_control_py_module.display_address(address, abbreviate=False)}
+	if heirloom is None or Path(address) != heirloom:
+		return root, base, address
 	own = version_control_py_module.remote_address(_REMOTE, root=root)
 	official = version_control_py_module.remote_address(_REMOTE, root=heirloom)
 	if own is not None and official is not None and version_control_py_module.same_repository(own, right=official):
@@ -266,7 +269,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict] | dic
 				"and what lands there reaches the `@Heirloom` from it. Nothing changed."
 			),
 		)
-	return root, base
+	return root, base, address
 
 
 # ---------------------------------------------------------------------------
@@ -277,8 +280,8 @@ def _name(base: dict) -> str:
 	return version_control_py_module.repository_name(base["source"])
 
 
-def _read_source(base: dict, *, root: Path) -> dict:
-	return {**base, "commit": version_control_py_module.source_commit(base["source"], root=root)}
+def _read_source(base: dict, *, address: str, root: Path) -> dict:
+	return {**base, "commit": version_control_py_module.source_commit(address, root=root)}
 
 
 def _holds(base: dict, *, root: Path) -> bool:

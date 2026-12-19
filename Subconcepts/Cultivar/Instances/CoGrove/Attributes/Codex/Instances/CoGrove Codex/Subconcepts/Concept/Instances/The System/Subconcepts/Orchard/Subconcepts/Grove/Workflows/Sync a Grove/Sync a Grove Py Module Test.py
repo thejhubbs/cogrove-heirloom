@@ -442,6 +442,25 @@ def test_a_preview_says_what_would_arrive_and_changes_nothing(orchard: _Orchard)
 	assert _git("status", "--porcelain", root=orchard.grove) == ""
 
 
+def test_a_source_sign_in_stays_out_of_the_preview_and_refusals(
+	orchard: _Orchard, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	address = "https://someone:private@host.invalid/other.git"
+	arrived = orchard.land("a-page", files={"page.txt": "reviewed"})
+	monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+	monkeypatch.setenv("GIT_CONFIG_KEY_0", f"url.{orchard.heirloom.as_uri()}.insteadOf")
+	monkeypatch.setenv("GIT_CONFIG_VALUE_0", address)
+	preview = sync_a_grove_py_module.preview_sync(source=address)
+	assert preview["commit"] == arrived
+	assert preview["source"] == "https://host.invalid/other.git"
+	assert "private" not in json.dumps(preview)
+	with grove_version_control_py_module.merge_turn(root=orchard.grove) as mine:
+		assert mine
+		busy = orchard.sync(source=address)
+	assert busy["status"] == "busy"
+	assert "private" not in json.dumps(busy)
+
+
 @pytest.mark.parametrize("moved", ["source", "local"])
 def test_a_reviewed_sync_stops_when_either_commit_changes(
 	orchard: _Orchard, capsys: pytest.CaptureFixture[str], moved: str

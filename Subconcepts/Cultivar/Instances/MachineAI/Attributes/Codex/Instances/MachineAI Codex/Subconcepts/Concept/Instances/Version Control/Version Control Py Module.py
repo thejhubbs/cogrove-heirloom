@@ -74,9 +74,11 @@ def create_branch(name: str, *, commit: str, root: Path | None = None) -> None:
 
 
 def local_source(address: str) -> Path | None:
-	if "://" in address or _SCP_ADDRESS.match(address):
+	# A drive letter on Windows is part of the local path.
+	path = Path(address)
+	if "://" in address or (not path.drive and _SCP_ADDRESS.match(address)):
 		return None
-	return Path(address).resolve()
+	return path.resolve()
 
 
 def has_commits(*, root: Path | None = None) -> bool:
@@ -150,8 +152,9 @@ def remember_pending_remote(address: str | None, *, root: Path | None = None) ->
 		_git("config", "--local", _PENDING_REMOTE, address, root=root)
 
 
-def display_address(address: str) -> str:
-	return _SIGN_IN.sub("://", address).removesuffix(".git")
+def display_address(address: str, *, abbreviate: bool = True) -> str:
+	shown = _SIGN_IN.sub("://", address)
+	return shown.removesuffix(".git") if abbreviate else shown
 
 
 def same_repository(left: str, *, right: str) -> bool:
@@ -163,7 +166,7 @@ def _repository_key(address: str) -> str:
 	if "://" in text:
 		host, _, path = text.split("://", 1)[1].partition("/")
 		host = host.rsplit("@", 1)[-1]
-	elif scp := _SCP_ADDRESS.match(text):
+	elif not Path(text).drive and (scp := _SCP_ADDRESS.match(text)):
 		host, path = scp[1], scp[2]
 	else:
 		return str(Path(text).resolve())

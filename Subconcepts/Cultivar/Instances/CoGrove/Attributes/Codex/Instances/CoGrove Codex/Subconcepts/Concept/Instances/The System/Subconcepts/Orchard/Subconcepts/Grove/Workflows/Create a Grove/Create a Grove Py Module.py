@@ -326,7 +326,7 @@ def plant(
 	return {
 		"name": name,
 		"destination": str(destination),
-		"source": str(source),
+		"source": version_control_py_module.display_address(str(source), abbreviate=False),
 		"install_dependencies": dependencies,
 		"commit": commit,
 		"probe_cache": {

@@ -66,6 +66,8 @@ True
 
 ### Returns
 
+The `source` in the result omits any sign-in embedded in the URL.
+
 #### Type
 
 dict

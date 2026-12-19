@@ -137,7 +137,7 @@ For every other status, the result also includes `error` set to `reason`. Other 
 
 Every result includes `folder`, the target folder. Except for `heirloom` and `no_orchard`, results also include `version_control_branch` and `head`. The current `@Version Control Branch` appears in `version_control_branch`, which is null when the folder has no `@Version Control Branch` open. The `head` field identifies the commit at the end of the run.
 
-The `source` field names the source folder or link. The results for `heirloom`, `no_orchard`, `--conclude` and `--abort` omit `source`. After reading the `@Heirloom`, `@Sync a Grove Py Script` returns its current commit in `commit`. With `--conclude`, the incoming `commit` comes from the open merge itself.
+The `source` field names the source folder or link without a sign-in embedded in the URL. The results for `heirloom`, `no_orchard`, `--conclude` and `--abort` omit `source`. After reading the `@Heirloom`, `@Sync a Grove Py Script` returns its current commit in `commit`. With `--conclude`, the incoming `commit` comes from the open merge itself.
 
 When a sync finds incoming work or concludes a merge, the result describes what is arriving. The `since` field marks the last time the `@Grove` took in the `@Heirloom` by naming the newest commit the current `@Version Control Branch` and the `@Heirloom - Channel` share. The `commits` and `files` fields count incoming commits and the files they changed. The `landings` list gives the `commit` and `title` of each incoming `@Landing`, newest first.
 

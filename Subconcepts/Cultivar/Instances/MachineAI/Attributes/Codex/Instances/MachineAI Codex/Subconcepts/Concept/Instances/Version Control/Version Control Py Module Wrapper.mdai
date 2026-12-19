@@ -14,9 +14,19 @@ Local requests need no connection. A request for the current state of a remote i
 
 ---
 
+## SYSTEM_NAME
+
+The name of the system that answers requests, for display in a report.
+
+### Type
+
+str
+
+---
+
 ## REMOTE_NAME
 
-The `@Version Control - Remote` that each call here asks, `origin`.
+The default `@Version Control - Remote` for sharing work, `origin`.
 
 ### Type
 
@@ -26,11 +36,356 @@ str
 
 ## UPSTREAM_NAME
 
-The `@Version Control - Remote` a `@Grove` was planted from (`@Create a Grove - Steps - Upstream`), `upstream`. No call here asks it.
+The `@Version Control - Remote` named `upstream` that identifies the source of a `@Grove` under `@Create a Grove - Steps - Upstream`.
 
 ### Type
 
 str
+
+---
+
+## start_repository
+
+Start a `@Version Control Repository` in the given folder, open on `name`.
+
+### Use
+
+```
+start_repository(
+	<name>,
+	source=<source>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### source
+
+##### Description
+
+Start with the files and history at this source’s current commit. Leave its other names, tags, private history and local changes behind. A copy starts in an empty folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+The source commit id, or `None` for an empty history.
+
+#### Type
+
+str | None
+
+### Raises
+
+`RuntimeError` if the folder already holds a repository or the copy fails.
+
+---
+
+## create_branch
+
+Start a new local `@Version Control Branch` at an existing commit without opening it in any folder.
+
+### Use
+
+```
+create_branch(
+	<name>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## local_source
+
+The absolute path of a local source. Return `None` for an address reached through a transport.
+
+### Use
+
+```
+local_source(
+	<address>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Path | None
+
+---
+
+## has_commits
+
+Whether the open line of work holds a commit.
+
+### Use
+
+```
+has_commits(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## commit_identity
+
+Whether the settings for authorship are complete, with a description of what is in place or how to provide what is missing.
+
+### Use
+
+```
+commit_identity(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+tuple[bool, str]
+
+---
+
+## open_branch_instruction
+
+The `@Command - Line` to open the named `@Version Control Branch` before work starts, creating it at `start` if supplied. Run nothing.
+
+### Use
+
+```
+open_branch_instruction(
+	<name>,
+	start=<start>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### start
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## missing_branch_instruction
+
+The `@Command - Line` to supply a missing `@Version Control Branch`. Take it from the remote where present. Otherwise start it at `start`, or rename the first line of work where `start` is absent. Run nothing.
+
+### Use
+
+```
+missing_branch_instruction(
+	<name>,
+	start=<start>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### start
+
+##### Required
+
+##### Type
+
+str | None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## add_remote
+
+Name another `@Version Control Repository` locally. Leave an existing name alone and report a failure if the name is taken.
+
+### Use
+
+```
+add_remote(
+	<name>,
+	address=<address>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### address
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ---
 
@@ -134,22 +489,91 @@ str | None
 
 ---
 
-## commit_of
+## pending_remote
 
-Resolve the id or name of a commit or a `@Version Control - Tag` to the full commit id. Return `None` when it names no commit here.
+The address kept for an unfinished setup of a `@Version Control - Remote` in this repository, or `None` when none is pending.
 
 ### Use
 
 ```
-commit_of(
-	<name>,
+pending_remote(
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### name
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## remember_pending_remote
+
+Keep the address of a `@Version Control - Remote` here for the next attempt at setup. Give `None` to clear it when setup finishes.
+
+### Use
+
+```
+remember_pending_remote(
+	<address>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str | None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## display_address
+
+Give the address for a report without a sign-in embedded in a URL.
+
+### Use
+
+```
+display_address(
+	<address>,
+	abbreviate=<abbreviate>
+)
+```
+
+### Arguments Table
+
+#### address
 
 ##### Positional
 
@@ -159,130 +583,11 @@ commit_of(
 
 str
 
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str | None
-
----
-
-## is_ancestor
-
-Whether the history of `descendant` includes `ancestor`. Each commit includes itself.
-
-### Use
-
-```
-is_ancestor(
-	ancestor=<ancestor>,
-	descendant=<descendant>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### ancestor
-
-##### Required
-
-##### Type
-
-str
-
-#### descendant
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-bool
-
-### Raises
-
-`RuntimeError` when either commit is unknown.
-
----
-
-## current_version_control_branch
-
-The name of the `@Version Control Branch` open in the folder, or `None` when the folder has none open.
-
-### Use
-
-```
-current_version_control_branch(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str | None
-
----
-
-## uncommitted_paths
-
-Each `@Version Control - Uncommitted` path, sorted. Include work another author has prepared, even if the file on disk has since changed back.
-
-### Use
-
-```
-uncommitted_paths(
-	tracked_only=<tracked_only>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### tracked_only
+#### abbreviate
 
 ##### Description
 
-Leave out new files outside the care of `@Version Control`.
+Omit the usual repository suffix. Give `False` to preserve the source path in full.
 
 ##### Type
 
@@ -290,193 +595,13 @@ bool
 
 ##### Default
 
-False
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
+True
 
 ### Returns
 
 #### Type
-
-list[str]
-
----
-
-## untracked_in_the_way
-
-Each untracked or ignored file that would be overwritten when moving from `old` to `new`, by the incoming path it blocks.
-
-### Use
-
-```
-untracked_in_the_way(
-	old=<old>,
-	new=<new>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### old
-
-##### Required
-
-##### Type
 
 str
-
-#### new
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[str]
-
----
-
-## merge_in_progress
-
-Whether a `@Version Control - Merge` is open in this folder.
-
-### Use
-
-```
-merge_in_progress(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-bool
-
----
-
-## preview_merge
-
-Return a version for comparing the files a merge would give, and each conflicting path in order. Leave the files, the open merge and all `@Version Control Branch` names alone.
-
-### Use
-
-```
-preview_merge(
-	head=<head>,
-	commit=<commit>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### head
-
-##### Required
-
-##### Type
-
-str
-
-#### commit
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-tuple[str, list[str]]
-
----
-
-## Worktree
-
-Frozen `version_control_branch` (the `@Version Control Branch` open there, or `None` when none is), `bare` (whether it is a `@Version Control Repository` with no files of its own), and `gone` (whether its `@Folder` was deleted), for one `@Version Control Worktree`.
-
----
-
-## registered_worktrees
-
-Every `@Version Control Worktree` of this repository by absolute path, including the primary folder and any whose registration outlived the folder.
-
-### Use
-
-```
-registered_worktrees(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-dict[Path, Worktree]
 
 ---
 
@@ -550,6 +675,130 @@ str
 #### Type
 
 str
+
+---
+
+## RemoteNames
+
+The current names on a `@Version Control - Remote`. `branches` maps each `@Version Control Branch` name to its commit id. `tags` maps each `@Version Control - Tag` name to its value, as `## tags` does locally.
+
+---
+
+## remote_names
+
+Ask the remote which names it holds now. The files and local names stay in place.
+
+### Use
+
+```
+remote_names(
+	read=<read>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### read
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[[], dict[str, str]] | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+RemoteNames
+
+---
+
+## push
+
+Send the chosen work to the remote. No other name is sent. No work is sent for an empty selection.
+
+### Use
+
+```
+push(
+	branches=<branches>,
+	tags=<tags>,
+	send=<send>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### branches
+
+##### Description
+
+The names to update, each with a commit id or `None` to send the local `@Version Control Branch` of that name.
+
+##### Required
+
+##### Type
+
+dict[str, str | None]
+
+#### tags
+
+##### Description
+
+Local tags to send under their own names.
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### send
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[..., None] | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+A refusal if an update would lose history or replace an existing tag. A supplied transfer keeps its own refusal.
 
 ---
 
@@ -773,6 +1022,49 @@ str
 
 ---
 
+## commit_of
+
+Resolve the id or name of a commit or a `@Version Control - Tag` to the full commit id. Return `None` when it names no commit here.
+
+### Use
+
+```
+commit_of(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
 ## branch_commit
 
 The commit at the tip of a named local `@Version Control Branch`, or `None` when it holds none. A tag of the same name makes no difference.
@@ -897,7 +1189,7 @@ bool
 
 ## common_commit
 
-A latest commit both histories hold, or `None` when the two share none.
+A most recent commit the two histories share, or `None` if they share none.
 
 ### Use
 
@@ -926,6 +1218,92 @@ str
 ##### Type
 
 str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## is_ancestor
+
+Whether the history of `descendant` includes `ancestor`. Each commit includes itself.
+
+### Use
+
+```
+is_ancestor(
+	ancestor=<ancestor>,
+	descendant=<descendant>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### ancestor
+
+##### Required
+
+##### Type
+
+str
+
+#### descendant
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+### Raises
+
+`RuntimeError` when either commit is unknown.
+
+---
+
+## current_version_control_branch
+
+The name of the `@Version Control Branch` open in the folder, or `None` when the folder has none open.
+
+### Use
+
+```
+current_version_control_branch(
+	root=<root>
+)
+```
+
+### Arguments Table
 
 #### root
 
@@ -1585,6 +1963,55 @@ list[str] | None
 
 ---
 
+## revert
+
+Undo the changes a commit brought into this history, leaving the reversal on disk for a separate `@Version Control - Commit`. Reversing a merge undoes all the work it brought in.
+
+### Use
+
+```
+revert(
+	<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The paths of the reversal.
+
+#### Type
+
+list[str]
+
+### Raises
+
+`RuntimeError` if a merge is open, the commit is outside the current history, a path holds unfinished work or the reversal cannot be applied.
+
+---
+
 ## tags
 
 Each local `@Version Control - Tag` whose name starts with `prefix`, keyed by name. Give its value to `## commit_of` to read the commit.
@@ -1678,19 +2105,113 @@ None
 
 ---
 
-## merging_commit
+## ignore_files
 
-The commit an open `@Version Control - Merge` is bringing into this folder, or `None` if no merge is open.
+Give the text of each file that keeps paths out of the history and allows selected paths back into searches. No file is written.
 
 ### Use
 
 ```
-merging_commit(
+ignore_files(
+	<groups>,
+	ignored_source=<ignored_source>,
+	searchable_source=<searchable_source>
+)
+```
+
+### Arguments Table
+
+#### groups
+
+##### Description
+
+Each group gives a label, the patterns to ignore and the subset to keep searchable. Keep the given order.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[tuple[str, tuple[str, ...], tuple[str, ...]]]
+
+#### ignored_source
+
+##### Description
+
+Tell a reader where to change the exclusions.
+
+##### Required
+
+##### Type
+
+str
+
+#### searchable_source
+
+##### Description
+
+Tell a reader where to change the exceptions.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The text to write at each relative path.
+
+#### Type
+
+dict[str, str]
+
+---
+
+## listed_paths
+
+The tracked files and new files outside `@Version Control - Ignored`, once each as relative paths.
+
+### Use
+
+```
+listed_paths(
+	name=<name>,
+	under=<under>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
+
+#### name
+
+##### Description
+
+Limit the list to this file name or pattern, at any depth.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### under
+
+##### Description
+
+Limit the list to this folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 #### root
 
@@ -1706,27 +2227,96 @@ None
 
 #### Type
 
-str | None
+list[str]
 
 ---
 
-## fast_forward
+## ignored_paths
 
-Bring the open folder forward from `expected` to `commit`. Keep untracked and ignored files safe.
+Each ignored path in folders of the given name under `under`, at any depth.
 
 ### Use
 
 ```
-fast_forward(
-	<commit>,
-	expected=<expected>,
+ignored_paths(
+	under=<under>,
+	folder=<folder>,
+	name=<name>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### commit
+#### under
+
+##### Required
+
+##### Type
+
+str
+
+#### folder
+
+##### Description
+
+One folder name.
+
+##### Required
+
+##### Type
+
+str
+
+#### name
+
+##### Description
+
+Limit the list to this file name or pattern.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## folders_under
+
+The paths of the folders held under `path` at the given commit, at every depth.
+
+### Use
+
+```
+folders_under(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
 
 ##### Positional
 
@@ -1736,7 +2326,7 @@ fast_forward(
 
 str
 
-#### expected
+#### commit
 
 ##### Required
 
@@ -1754,41 +2344,11 @@ Path | None
 
 None
 
-### Raises
-
-`RuntimeError` if the folder has moved, the target lacks local history or a file stands in the way.
-
----
-
-## worktree_root
-
-The top folder of the `@Version Control Worktree` at or above `root`, or `None` when none can be found.
-
-### Use
-
-```
-worktree_root(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
 ### Returns
 
 #### Type
 
-Path | None
+list[str]
 
 ---
 
@@ -1936,6 +2496,135 @@ str
 
 ---
 
+## describe_uncommitted
+
+A description of unfinished work for display, including new files. An empty string means the folder is clean. For the paths themselves use `## uncommitted_paths`.
+
+### Use
+
+```
+describe_uncommitted(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## uncommitted_paths
+
+Each `@Version Control - Uncommitted` path, sorted. Include work another author has prepared, even if the file on disk has since changed back.
+
+### Use
+
+```
+uncommitted_paths(
+	tracked_only=<tracked_only>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### tracked_only
+
+##### Description
+
+Leave out new files outside the care of `@Version Control`.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## untracked_in_the_way
+
+Each untracked or ignored file that would be overwritten when moving from `old` to `new`, by the incoming path it blocks.
+
+### Use
+
+```
+untracked_in_the_way(
+	old=<old>,
+	new=<new>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### old
+
+##### Required
+
+##### Type
+
+str
+
+#### new
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
 ## private_history_folder
 
 Where a named private history belongs on this `@Machine`, even before its first use.
@@ -1980,53 +2669,6 @@ Path
 ### Raises
 
 `ValueError` for a path or a name reserved for the repository itself.
-
----
-
-## private_history
-
-Open a private history of files in this folder, creating the history if absent. Its commits stay on this `@Machine` when the main history is copied or shared.
-
-### Use
-
-```
-private_history(
-	<name>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-PrivateHistory
-
-### Raises
-
-`ValueError` for a reserved name. `RuntimeError` if another file or folder occupies the location.
 
 ---
 
@@ -2179,6 +2821,53 @@ str
 
 ---
 
+## private_history
+
+Open a private history of files in this folder, creating the history if absent. Its commits stay on this `@Machine` when the main history is copied or shared.
+
+### Use
+
+```
+private_history(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+PrivateHistory
+
+### Raises
+
+`ValueError` for a reserved name. `RuntimeError` if another file or folder occupies the location.
+
+---
+
 ## merge_blockers
 
 Each file that would carry unfinished work into the merge or lose that work. Return the paths in order, before opening anything.
@@ -2232,6 +2921,170 @@ list[str]
 ### Raises
 
 `RuntimeError` when the histories have no common commit.
+
+---
+
+## merge_in_progress
+
+Whether a `@Version Control - Merge` is open in this folder.
+
+### Use
+
+```
+merge_in_progress(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## merging_commit
+
+The commit an open `@Version Control - Merge` is bringing into this folder, or `None` if no merge is open.
+
+### Use
+
+```
+merging_commit(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## fast_forward
+
+Bring the open folder forward from `expected` to `commit`. Keep untracked and ignored files safe.
+
+### Use
+
+```
+fast_forward(
+	<commit>,
+	expected=<expected>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the folder has moved, the target lacks local history or a file stands in the way.
+
+---
+
+## preview_merge
+
+Return a version for comparing the files a merge would give, and each conflicting path in order. Leave the files, the open merge and all `@Version Control Branch` names alone.
+
+### Use
+
+```
+preview_merge(
+	head=<head>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### head
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+tuple[str, list[str]]
 
 ---
 
@@ -2490,221 +3343,6 @@ None
 
 ---
 
-## worktree_state_folder
-
-A folder for local state such as locks, separate for each `@Version Control Worktree` and outside the files it tracks.
-
-### Use
-
-```
-worktree_state_folder(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-Path
-
----
-
-## listed_paths
-
-The tracked files and new files outside `@Version Control - Ignored`, once each as relative paths.
-
-### Use
-
-```
-listed_paths(
-	name=<name>,
-	under=<under>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Description
-
-Limit the list to this file name or pattern, at any depth.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### under
-
-##### Description
-
-Limit the list to this folder.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[str]
-
----
-
-## ignored_paths
-
-Each ignored path in folders of the given name under `under`, at any depth.
-
-### Use
-
-```
-ignored_paths(
-	under=<under>,
-	folder=<folder>,
-	name=<name>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### under
-
-##### Required
-
-##### Type
-
-str
-
-#### folder
-
-##### Description
-
-One folder name.
-
-##### Required
-
-##### Type
-
-str
-
-#### name
-
-##### Description
-
-Limit the list to this file name or pattern.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[str]
-
----
-
-## folders_under
-
-The paths of the folders held under `path` at the given commit, at every depth.
-
-### Use
-
-```
-folders_under(
-	<path>,
-	commit=<commit>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### path
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### commit
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[str]
-
----
-
 ## primary_worktree
 
 The primary folder of the `@Version Control Repository`, including when called from another `@Version Control Worktree`.
@@ -2943,154 +3581,46 @@ None
 
 ---
 
-## start_repository
+## worktree_state_folder
 
-Start a `@Version Control Repository` in the given folder, open on `name`.
+A folder for local state such as locks, separate for each `@Version Control Worktree` and outside the files it tracks.
 
 ### Use
 
 ```
-start_repository(
-	<name>,
-	source=<source>,
+worktree_state_folder(
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### name
-
-##### Positional
-
-##### Required
+#### root
 
 ##### Type
 
-str
-
-#### source
-
-##### Description
-
-Start with the files and history at this source’s current commit. Leave its other names, tags, private history and local changes behind. A copy starts in an empty folder.
-
-##### Type
-
-str | None
+Path | None
 
 ##### Default
 
 None
 
-#### root
+### Returns
 
-##### Required
-
-##### Type
+#### Type
 
 Path
 
-### Returns
-
-The source commit id, or `None` for an empty history.
-
-#### Type
-
-str | None
-
-### Raises
-
-`RuntimeError` if the folder already holds a repository or the copy fails.
-
 ---
 
-## create_branch
+## worktree_root
 
-Start a new local `@Version Control Branch` at an existing commit without opening it in any folder.
+The top folder of the `@Version Control Worktree` at or above `root`, or `None` when none can be found.
 
 ### Use
 
 ```
-create_branch(
-	<name>,
-	commit=<commit>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### commit
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
----
-
-## local_source
-
-The absolute path of a local source. Return `None` for an address reached through a transport.
-
-### Use
-
-```
-local_source(
-	<address>
-)
-```
-
-### Arguments Table
-
-#### address
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-Path | None
-
----
-
-## has_commits
-
-Whether the open line of work holds a commit.
-
-### Use
-
-```
-has_commits(
+worktree_root(
 	root=<root>
 )
 ```
@@ -3111,18 +3641,24 @@ None
 
 #### Type
 
-bool
+Path | None
 
 ---
 
-## commit_identity
+## Worktree
 
-Whether the settings for authorship are complete, with a description of what is in place or how to provide what is missing.
+One `@Version Control Worktree`. The field `version_control_branch` names the `@Version Control Branch` open there or holds `None`. The field `bare` is true for a repository with no working files. The field `gone` is true when a folder has disappeared but its registration remains.
+
+---
+
+## registered_worktrees
+
+Every `@Version Control Worktree` of this repository by absolute path, including the primary folder and any whose registration outlived the folder.
 
 ### Use
 
 ```
-commit_identity(
+registered_worktrees(
 	root=<root>
 )
 ```
@@ -3143,525 +3679,4 @@ None
 
 #### Type
 
-tuple[bool, str]
-
----
-
-## open_branch_instruction
-
-The `@Command - Line` to open the named `@Version Control Branch` before work starts, creating it at `start` if supplied. Run nothing.
-
-### Use
-
-```
-open_branch_instruction(
-	<name>,
-	start=<start>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### start
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## missing_branch_instruction
-
-The `@Command - Line` to supply a missing `@Version Control Branch`. Take it from the remote where present. Otherwise start it at `start`, or rename the first line of work where `start` is absent. Run nothing.
-
-### Use
-
-```
-missing_branch_instruction(
-	<name>,
-	start=<start>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### start
-
-##### Required
-
-##### Type
-
-str | None
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## add_remote
-
-Name another `@Version Control Repository` locally. Leave an existing name alone and report a failure if the name is taken.
-
-### Use
-
-```
-add_remote(
-	<name>,
-	address=<address>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### address
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
----
-
-## SYSTEM_NAME
-
-The name of the system that answers requests, for display in a report.
-
-### Type
-
-str
-
----
-
-## describe_uncommitted
-
-A description of unfinished work for display, including new files. An empty string means the folder is clean. For the paths themselves use `## uncommitted_paths`.
-
-### Use
-
-```
-describe_uncommitted(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## pending_remote
-
-The address kept for an unfinished setup of a `@Version Control - Remote` in this repository, or `None` when none is pending.
-
-### Use
-
-```
-pending_remote(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str | None
-
----
-
-## remember_pending_remote
-
-Keep the address of a `@Version Control - Remote` here for the next attempt at setup. Give `None` to clear it when setup finishes.
-
-### Use
-
-```
-remember_pending_remote(
-	<address>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### address
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str | None
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
----
-
-## display_address
-
-The address for a report, without a sign-in embedded in a URL or a repository suffix.
-
-### Use
-
-```
-display_address(
-	<address>
-)
-```
-
-### Arguments Table
-
-#### address
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## RemoteNames
-
-The current names on a `@Version Control - Remote`. `branches` maps each `@Version Control Branch` name to its commit id. `tags` maps each `@Version Control - Tag` name to its value, as `## tags` does locally.
-
----
-
-## remote_names
-
-Ask the remote which names it holds now. The files and local names stay in place.
-
-### Use
-
-```
-remote_names(
-	read=<read>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### read
-
-##### Description
-
-The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
-
-##### Type
-
-Callable[[], dict[str, str]] | None
-
-##### Default
-
-None
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-RemoteNames
-
----
-
-## push
-
-Send the chosen work to the remote. No other name is sent. No work is sent for an empty selection.
-
-### Use
-
-```
-push(
-	branches=<branches>,
-	tags=<tags>,
-	send=<send>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### branches
-
-##### Description
-
-The names to update, each with a commit id or `None` to send the local `@Version Control Branch` of that name.
-
-##### Required
-
-##### Type
-
-dict[str, str | None]
-
-#### tags
-
-##### Description
-
-Local tags to send under their own names.
-
-##### Required
-
-##### Type
-
-list[str]
-
-#### send
-
-##### Description
-
-The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
-
-##### Type
-
-Callable[..., None] | None
-
-##### Default
-
-None
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Raises
-
-A refusal if an update would lose history or replace an existing tag. A supplied transfer keeps its own refusal.
-
----
-
-## revert
-
-Undo the changes a commit brought into this history, leaving the reversal on disk for a separate `@Version Control - Commit`. Reversing a merge undoes all the work it brought in.
-
-### Use
-
-```
-revert(
-	<commit>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### commit
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-The paths of the reversal.
-
-#### Type
-
-list[str]
-
-### Raises
-
-`RuntimeError` if a merge is open, the commit is outside the current history, a path holds unfinished work or the reversal cannot be applied.
-
----
-
-## ignore_files
-
-Give the text of each file that keeps paths out of the history and allows selected paths back into searches. No file is written.
-
-### Use
-
-```
-ignore_files(
-	<groups>,
-	ignored_source=<ignored_source>,
-	searchable_source=<searchable_source>
-)
-```
-
-### Arguments Table
-
-#### groups
-
-##### Description
-
-Each group gives a label, the patterns to ignore and the subset to keep searchable. Keep the given order.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[tuple[str, tuple[str, ...], tuple[str, ...]]]
-
-#### ignored_source
-
-##### Description
-
-Tell a reader where to change the exclusions.
-
-##### Required
-
-##### Type
-
-str
-
-#### searchable_source
-
-##### Description
-
-Tell a reader where to change the exceptions.
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-The text to write at each relative path.
-
-#### Type
-
-dict[str, str]
+dict[Path, Worktree]

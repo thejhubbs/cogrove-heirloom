@@ -186,6 +186,19 @@ def test_plant_from_a_link_starts_from_the_commit_its_repository_holds(tmp_path:
 	assert _read("remote", "get-url", "upstream", root=sandbox) == source.as_uri()
 
 
+def test_plant_reports_the_source_without_its_sign_in(tmp_path: Path, monkeypatch) -> None:
+	source = _make_committed_grove(tmp_path / "Base")
+	address = "https://someone:private@host.invalid/base.git"
+	# Reach a real local source by this address, without contacting a service.
+	monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+	monkeypatch.setenv("GIT_CONFIG_KEY_0", f"url.{source.as_uri()}.insteadOf")
+	monkeypatch.setenv("GIT_CONFIG_VALUE_0", address)
+	result = _plant(address, sandbox=tmp_path / "Copy", monkeypatch=monkeypatch)
+	assert result["commit"] == _read("rev-parse", "HEAD", root=source)
+	assert result["source"] == "https://host.invalid/base.git"
+	assert "private" not in json.dumps(result)
+
+
 def test_plant_starts_each_version_control_branch_at_that_commit_and_is_on_the_dev_branch(tmp_path: Path, monkeypatch) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
 	_git("branch", "-m", "trunk", root=source)

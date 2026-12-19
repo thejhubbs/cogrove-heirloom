@@ -22,7 +22,7 @@ A merge commit keeps both sides as parents. The first follows the line that took
 
 A fetch brings over history. Its destination determines whether a local name moves. Reading a remote version leaves the open files alone. A pull can then advance to the commit the caller chose.
 
-The sign-in on this `@Machine` applies to ordinary transfers. `@GitHub Forge` supplies its own sign-in for the transfers it makes.
+The sign-in on this `@Machine` applies to ordinary transfers. `@GitHub Forge` supplies its own sign-in for the transfers it makes. `@Version Control Py Module Wrapper - push` gives both transfers the selected names and disables `push.followTags` for that push. A report of a source address omits a sign-in embedded in its URL.
 
 ---
 
@@ -82,9 +82,9 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 ## Configuration
 
-`@MachineAI Dependency` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there.
+`@MachineAI Dependency` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there. `@Windows OS - Quirks - A Long Path Needs core.longpaths` gives the setting for long paths. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` gives the credential helper for that setup.
 
-`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@Dependency - Git Ignore` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Install Dependencies` writes both files. An exclusion for one `@Machine` belongs in `.git/info/exclude`.
+`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@Dependency - Git Ignore` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Install Dependencies - Assets Table - Gitignore` and `@Install Dependencies - Assets Table - Ignore` identify the files that `@Install Dependencies` writes from `@Version Control Py Module Wrapper - ignore_files`. An exclusion for one `@Machine` belongs in `.git/info/exclude`.
 
 The `git` and `git identity` findings under `@Check a Grove - Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
 
