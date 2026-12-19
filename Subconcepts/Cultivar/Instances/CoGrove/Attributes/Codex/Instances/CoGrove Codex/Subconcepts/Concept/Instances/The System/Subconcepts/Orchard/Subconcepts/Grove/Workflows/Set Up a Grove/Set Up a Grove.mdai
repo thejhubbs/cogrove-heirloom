@@ -1,20 +1,22 @@
 # Set Up a Grove
 
-Give this `@Grove` what only `@The User` can supply and help them make the choices each `@Concept` leaves to them.
+Give this `@Grove` what only `@The User` can supply, so that it is ready to use and fitted to them.
 
 ---
 
-## Body
+## Promises
 
-When setting up a new `@Orchard`, offer `@The User` a name for this `@Machine` and a chance to say what it is for. The name and purpose serve every `@Grove` here (`@Orchard Standard - Named Files`).
+### Asked Once
 
-A planted `@Grove` holds no `@Artifact`, so every `@Concept Reference` to one starts out broken (`@Artifact Standard - Filling`).
+During setup, `@The User` is asked for everything the `@Grove` waits on from them, so that no `@Agent` later has to stop its work and ask for it.
 
-A `@Grove` other than an `@Heirloom` has its owner choose its license (`@Grove - License`), since the `LICENSE` it was planted with offers their own work on the terms of the `@Heirloom` once the `@Grove` is public. On a no, the `LICENSE` stays as planted. An `@Heirloom` keeps the license of `@The Publisher`.
+### Each Choice Is Theirs
 
-A no that `@The User` gives to a warning that is theirs to call is written under `@User Profile - Declined Warnings`, so that no `@Agent` puts the warning to them again.
+`@The User` makes each choice knowing what it means, and can leave any choice for later.
 
-Setup ends with each `@Artifact` filled or stubbed, each warning that `@Start a Session` or `@Check a Grove` carries answered by `@The User`, the license chosen or left as planted, and the `@Grove` passing its `@Quality Gate`.
+### Ready to Use
+
+When setup ends, `@The User` can begin work in the `@Grove` and knows what is still unfinished.
 
 ---
 
