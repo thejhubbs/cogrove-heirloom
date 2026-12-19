@@ -36,7 +36,7 @@ The `@Main Branch`, the `@Staging Branch` and the `@Dev Branch` each start at th
 
 ### No Origin
 
-`origin` is where a `@Grove` lands its work, and the plant is given none, whatever its source has. A plain clone would leave `origin` pointing at the source, and the new `@Grove` would then be taken for one with a `@Remote Repository` and would try to land its work through a `@Staging Pull Request` there. A plant that should have a remote is given one of its own afterward, by `@Create a Remote Repository`, which `@Set Up a Grove` offers.
+`origin` is where a `@Grove` lands its work, and the plant is given none, whatever its source has. A plain clone would leave `origin` pointing at the source, and the new `@Grove` would then be taken for one with a `@Remote Repository` and would try to land its work through a `@Staging Pull Request` there. A plant that should have a remote is given one of its own afterward, by `@Create a Remote Repository`.
 
 ### Upstream
 
@@ -64,7 +64,7 @@ The new `@Grove` then runs the steps contributed through `@Install What Arrived 
 
 ### What Comes Next
 
-The `@AI Chat - Hand Off` ends by naming `@Install a Grove`, then `@Set Up a Grove`, which `@The User` runs in the first `@AI Session` opened in the new `@Grove`. Create writes what the `@Grove` tracks, and Set Up what git ignores.
+The `@AI Chat - Hand Off` ends by naming `@Install a Grove`, then `@Set Up a Grove`, which `@The User` runs in the first `@AI Session` opened in the new `@Grove`.
 
 ---
 

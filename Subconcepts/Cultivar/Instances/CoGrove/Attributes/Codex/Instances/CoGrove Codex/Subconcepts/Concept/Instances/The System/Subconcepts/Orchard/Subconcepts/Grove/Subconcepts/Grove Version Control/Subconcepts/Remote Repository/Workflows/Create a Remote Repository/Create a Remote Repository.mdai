@@ -12,12 +12,6 @@ Create a private `@Remote Repository` for a `@Grove` on the account of `@The Use
 
 ---
 
-## When It Runs
-
-When a `@Grove` has no `@Remote Repository`, `@Set Up a Grove` offers to create one. `@The User` can also ask for a `@Remote Repository` at any later time. Under `@Remote Repository - A Grove Has One`, a `@Grove` works just as well without a `@Remote Repository`, so `@Create a Remote Repository` runs only on request.
-
----
-
 ## The Acceptance Comes First
 
 A newly planted `@Grove` starts without an acceptance. Before any call to GitHub, the `@Agent` raises `@Repository Administration` with `@The User`.
