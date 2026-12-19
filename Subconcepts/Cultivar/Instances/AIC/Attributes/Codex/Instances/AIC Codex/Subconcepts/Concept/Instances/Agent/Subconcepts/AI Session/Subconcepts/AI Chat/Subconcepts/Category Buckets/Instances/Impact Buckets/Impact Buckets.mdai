@@ -1,0 +1,47 @@
+# Impact Buckets
+
+Buckets for what a finding changes about the work `@The User` has under way.
+
+---
+
+## Use
+
+Sort a list with `@Category Buckets`.
+
+---
+
+## Buckets
+
+### Foundational Tension
+
+Two parts conflict at the foundation, or one part was misjudged and key decisions now rest on it. Each side can have strong support in `@The System` and still imply something the other rules out. No finding is more serious.
+
+An entry shows what each side holds, what has been built on it, and where the two fail to meet. The entry surfaces the tension and leaves it unsolved, because `@The User` has to see it before anyone builds around it.
+
+### Feature Request
+
+The end goal has grown, and reaching it takes something that has not been built. Nothing that exists is a mistake. The work has not gone this far yet.
+
+An entry says what `@The User` could do that they cannot do now, and weighs whether the addition would `@Earn the Complexity`.
+
+### Functionality Change
+
+The end goal stands, and the way `@The System` goes about it has to change.
+
+An entry says how the work is done now, how it would be done instead, and what else would feel the change.
+
+### Fixes & Polish
+
+The goal and the approach both stand, and something was wrong in how a step was carried out.
+
+The whole bucket is a tally of what was done.
+
+#### `@Example Block`
+
+```
+5 wording fixes and 1 small bug in code. 3 files are 66% shorter. 2 `@Spec`s were split into the right `@Facet`s.
+```
+
+### Cut
+
+The finding is wrong, or acting on it would gain nothing. The report leaves it out.

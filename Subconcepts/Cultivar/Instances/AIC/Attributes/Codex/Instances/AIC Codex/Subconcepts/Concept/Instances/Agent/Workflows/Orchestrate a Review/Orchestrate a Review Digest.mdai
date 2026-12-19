@@ -1,0 +1,33 @@
+# Orchestrate a Review Digest
+
+---
+
+## Most Findings Are Noise
+
+About half of what a large review returns is wrong. Much of the rest is true and small, and one or two findings matter. A report that passes most of the review along has not been filtered.
+
+---
+
+## Surface a Tension, Leave It Unsolved
+
+A reviewer that meets a conflict tends to offer a way around it. The workaround makes a `@Impact Buckets - Buckets - Foundational Tension` look like a small change, and the conflict goes unseen.
+
+### `@Example Block`
+
+Two crews build a `@<Bridge>`, one from each bank. The halves do not meet in the middle.
+
+#### Bad
+
+Do not pass along the workaround as if it were the finding.
+
+```
+Functionality Change: The halves of the `@<Bridge>` are out of line. Connect them with a walkway that zigzags from one to the other.
+```
+
+#### Good
+
+Show `@The User` both banks, and what led each crew to build where it did.
+
+```
+Foundational Tension: The halves of the `@<Bridge>` will not meet. The north crew built toward the road, and the south crew built toward the rail line. The plan promises the same `@<Bridge>` to both.
+```
