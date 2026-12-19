@@ -8,6 +8,52 @@ About half of what a large review returns is wrong. Much of the rest is true and
 
 ---
 
+## Finding a Foundational Tension
+
+### Both Statements Are Solid
+
+A `@Impact Buckets - Buckets - Foundational Tension` lies between statements that are each right on their own and cannot all be kept. Write each side as a plain sentence that `@The User` would agree with before they read the other.
+
+When nothing in `@The System` stands behind one side, that side is simply what has to change, and the finding is a `@Impact Buckets - Buckets - Functionality Change`.
+
+### The Conflict in the Middle
+
+Show who runs into the conflict and what happens to them, whether it has happened yet or only could. Statements that never meet in any such case are only different from each other.
+
+### The Finding Is a Symptom
+
+A reviewer reports the place where a tension came to the surface. The tension itself is a question further up that nobody has settled. Whatever was built to live with it points the way there, such as a special case, a step done by hand or a rule in another `@Concept` that would otherwise have no reason to exist.
+
+End on the question, in words `@The User` can answer.
+
+### The Call Can Be at Fault
+
+A reviewer can trip over the wording of its own call and report the trouble as a fault in `@The System`. Compare the finding with what the reviewer was told before looking for a tension behind it.
+
+### Whose Opening Is It? `@Example Block`
+
+```
+"Opening `@<The Library>` gets the building ready, once each morning."
+"Everyone who comes in to work goes through the same opening, whoever sent them."
+
+The conflict: Five assistants are sent in to shelve. On the way in, each of them finds the same broken lamp, and each of them calls the electrician.
+
+The question: Does the opening belong to the day, or to the person coming in?
+```
+
+### Whose List Is It? `@Example Block`
+
+```
+"What is left to do stays in `@<The Library>`, for whoever works the next shift."
+"The notebook of a `@<Librarian>` is their own, and goes home with them."
+
+The conflict: The list of what is left to do is kept in the notebook. The next shift opens with an old copy of the list, or with none.
+
+The question: Does the list belong to `@<The Library>`, or to the `@<Librarian>`?
+```
+
+---
+
 ## Surface a Tension, Leave It Unsolved
 
 A reviewer that meets a conflict tends to offer a way around it. The workaround makes a `@Impact Buckets - Buckets - Foundational Tension` look like a small change, and the conflict goes unseen.
