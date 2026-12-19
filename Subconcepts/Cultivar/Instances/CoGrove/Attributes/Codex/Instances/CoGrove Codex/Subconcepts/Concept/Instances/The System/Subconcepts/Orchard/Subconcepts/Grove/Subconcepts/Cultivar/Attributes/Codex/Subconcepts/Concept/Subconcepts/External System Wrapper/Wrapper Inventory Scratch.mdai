@@ -1,0 +1,72 @@
+# Wrapper Inventory Scratch
+
+A working inventory of what the `@Heirloom Grove` asks outside systems to do. For each candidate, name the caller, what it needs and what the caller would have to learn if the product changed. Use `@External System Wrapper Standard - Isolation` to judge the result.
+
+---
+
+<!-- mdai-no-lint -->
+
+---
+
+## Open Topics
+
+A. Optional installation of a `@Dependency`. How does a caller know what is available when only some supported systems are installed?
+
+B. IDE Extension Builder. Where does writing the `@CoGrove IDE Extension` belong? `@IDE Extension Management` already handles installing extensions.
+
+C. `@Version Control`. Leave it and `@Version Control Forge` for a separate review.
+
+---
+
+## Three Declared Wrappers
+
+- `@IDE` is Uniquely Supported. `@VS Code IDE` provides launch and extension management.
+- `@Operating System` is Variant Supported. The family of `@Unix OS` provides links, notifications, timers and services.
+- `@Coding Agent Harness` is Instance Supported. `@Claude Code Harness` and `@Codex Harness` can work side by side. `@Coding Agent Harness Detection` identifies the harness of a running session. A caller starting work can choose one.
+
+### Codex Chat Link
+
+With `openai.chatgpt` 26.1215.40051, `vscode://openai.chatgpt/?prompt=Grove%20link%20check` opened a new chat after confirmation. Whether the draft contained `Grove link check` remains unverified. Offer a `@Coding Agent Harness IDE Chat Link` only when the text arrives intact, editable and unsent. The desktop app is a different destination.
+
+---
+
+## Strong Candidates
+
+### The database behind `@LocalDb`
+
+`@Local Cron Tick` needs to claim a due run once, even when two ticks race. It calls `@LocalDb Upsert` with `last_fired_at IS ? AND last_status IS NOT ?`. The check and write already happen together. The caller still has to express the comparison in SQL, including how to compare a missing value.
+
+`@LocalDb Records - Where SQL` explicitly accepts that expression. Could a caller describe the conditions for an atomic write without knowing SQLite syntax? That would let `@Local Cron` decide when a run is due and leave the comparison to `@LocalDb`.
+
+### The web server behind `@GroveHost Machine Entry Point`
+
+A `@Grove` names a folder to serve and may supply a program for `/api/`. `@Sync a GroveHost Machine Entry Point` writes Caddy configuration, sets up password protection, routes requests and validates the result. `@GroveHost Site Standard - Declared Folder - A Path That Can Be Served` also rules out characters because Caddy reads them as syntax.
+
+Which limits on a folder would survive replacing Caddy? Keeping files inside the declared folder is a promise to the `@Grove`. Quoting a path belongs with the server that reads it. `@Operating System Service` already keeps the process running.
+
+---
+
+## Other Candidates
+
+### Remote access
+
+`@Set Up a Remote Machine Skill` and `@Sync a Remote Machine Skill` both teach an `@Agent` to run a command through SSH. `@Remote Machine File Template` records the SSH shortcut. Would `@Remote Machine - Way In` cover connecting by name and running a command? The login shell already belongs to `@Operating System - Reach`.
+
+### Mail, calendars and documents
+
+`@Coding Agent Harness Connector` reports which services the harness says are connected. `@DaySteward Connector Source` leaves reading it to the `@Agent`. Look separately at finding messages for `@DaySteward Inbox`, reading occurrences for `@DaySteward Calendar` and pulling notes for `@DaySteward Notebook`. If the same calendar moved from Google Calendar to another provider, what would a caller have to change to recognize a rescheduled event?
+
+`@DaySteward Feed Source - Key` already keeps the identity of a rescheduled occurrence. A calendar feed, an account and a page can all supply events. Of those three, only the account goes through a connector.
+
+### The browser on the visitor's machine
+
+The Copy button in `@Orchard Directory Web Builder Site`, in `Assets/site.js`, asks `navigator.clipboard.writeText` to copy a starter prompt. On refusal it says “Select it”. The clipboard belongs to the visitor. A request to the host's `@Operating System` could reach the wrong machine. Watch for other sites asking for the same browser behavior.
+
+---
+
+## Where the Existing Home May Be Enough
+
+- `@Web Builder Route Server` translates between Starlette, Uvicorn and a site’s functions. A route receives plain values and returns a result. Switching the public web server and switching the route framework are independent changes.
+- `@Py Gate` and `@Ts Gate` turn results from linters, test runners and package audits into findings for `@Quality Gate`. Look for callers interpreting tool output themselves. Ruff and ESLint check different languages and both can be needed in one run.
+- `@Operating System - Package Manager` and `@Operating System - Shell` already describe how machines differ. Optional installation raises a separate question about what a `@Grove` requires.
+- `@Operating System Timer` wakes `@Local Cron`. The schedule, missed runs and competing claims belong to `@Local Cron`. `croniter` interprets the schedule. It never starts a job.
