@@ -46,7 +46,7 @@ An `@Artifact` can depend on changes in the `@Landing`, such as a moved or renam
 
 ## The `@Version Control Branch`
 
-Before deleting the `@Work Grove - Branch`, `@Retire a Work Grove` checks that the `@Staging Branch` contains its commits. Git checks against a different `@Version Control Branch`.
+Before deleting the `@Work Grove - Branch`, `@Retire a Work Grove` checks that the `@Staging Branch` contains its commits.
 
 ---
 

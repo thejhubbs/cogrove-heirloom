@@ -1033,4 +1033,4 @@ Path
 
 ### Raises
 
-A failed step raises `RuntimeError` with the underlying diagnostics. A path outside the `@Grove` `@Folder` or an existing destination other than a change of case raises `ValueError`.
+A failed step raises `RuntimeError` with the underlying diagnostics. A path outside the `@Grove` `@Folder` or an existing destination raises `ValueError`.
