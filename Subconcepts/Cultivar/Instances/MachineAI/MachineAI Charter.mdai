@@ -20,7 +20,7 @@ A `@Grove` can be worked on at one `@Machine` and run on another.
 
 With help from an `@Agent`, `@The User` can take a `@Grove` from the `@Machine` where they build it to one where others can reach it, without knowing how to run a server. The server location, access details and account owner are written down where the next `@Agent` can find them. Released work runs on the server as it did on the original `@Machine`, or the reason for the difference is clear.
 
-By asking an `@Agent`, `@The User` can use any `@Machine` they can access for any purpose. Whoever has access to a `@Machine` decides what reaches it, and each outside service decides who can gain access through it.
+By asking an `@Agent`, `@The User` can use any `@Machine` they can access for any purpose.
 
 Every other `@Cultivar` asks for what it needs from a `@Machine` in the same terms, even on a new `@Operating System`.
 
