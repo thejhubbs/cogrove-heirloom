@@ -44,6 +44,10 @@ A `@Work Grove` is preferable for a sync of any size. The sync forms one named `
 
 In the cases below, `@Sync a Grove` explains why it refused and changes nothing.
 
+### After a Preview
+
+When a caller supplies the local and incoming commits from the preview, the sync reads both versions again and refuses to merge if either changed. A sync without a preview takes the current versions.
+
 ### In an `@Heirloom`
 
 `@Sync a Grove` merges nothing into an `@Heirloom` because an `@Heirloom` receives updates from the official remote through `@Sync Heirloom`.

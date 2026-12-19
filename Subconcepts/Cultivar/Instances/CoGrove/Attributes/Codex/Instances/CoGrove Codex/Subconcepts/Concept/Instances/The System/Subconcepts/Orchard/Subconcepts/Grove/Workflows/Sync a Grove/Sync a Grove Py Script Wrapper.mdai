@@ -11,6 +11,8 @@ pycli sync_a_grove_py_script
 	[--folder <folder>]
 	[--source <folder or link>]
 	[--preview]
+	[--reviewed-head <head>]
+	[--reviewed-commit <commit>]
 	[--open]
 	[--conclude]
 	[--abort]
@@ -58,6 +60,26 @@ Show what a sync would bring without merging, moving a `@Version Control Branch`
 #### Type
 
 bool
+
+### reviewed-head
+
+#### Description
+
+The full local `head` from the preview. Pass with `--reviewed-commit` for a merge, with or without `--open`. If either version has changed, the merge stops with `preview_changed`. Omitting both asks for the current versions.
+
+#### Type
+
+str
+
+### reviewed-commit
+
+#### Description
+
+The full incoming `commit` from the same preview as `--reviewed-head`.
+
+#### Type
+
+str
 
 ### open
 
@@ -196,6 +218,16 @@ Only `--planted-from` returns `joined`. The current `@Version Control Branch` ga
 #### Keys
 
 The `was` field identifies the previous commit of the `@Grove`. The `planted_from` field gives the full ID of the commit joined to it. The `changed` list is empty because the join changed no files.
+
+### preview_changed
+
+#### Means
+
+The local commit or the incoming commit differs from the reviewed version. Nothing was merged. Run `--preview` again to see the changes.
+
+#### Keys
+
+`head` and `commit` identify the versions the run found. `reason` explains why the merge stopped.
 
 ### conflict
 

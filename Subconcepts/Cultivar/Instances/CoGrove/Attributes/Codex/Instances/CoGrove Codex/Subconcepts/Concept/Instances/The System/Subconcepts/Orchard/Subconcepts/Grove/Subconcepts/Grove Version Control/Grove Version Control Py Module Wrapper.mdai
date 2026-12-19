@@ -707,7 +707,7 @@ str
 
 ##### Description
 
-The keys to include in every result, such as the current `@Version Control Branch` and the incoming commit. If the `@Version Control Branch` advances, the new `head` takes precedence over any `head` in `base`.
+The keys to include in every result, such as the current `@Version Control Branch` and the incoming commit. When `base` includes `head`, the local commit must still match it or the call raises `RuntimeError`. An advance replaces `head` with the new commit in the result.
 
 ##### Required
 

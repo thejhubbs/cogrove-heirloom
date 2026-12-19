@@ -84,7 +84,11 @@ If you sync directly in the `@Grove`, tell `@The User` that the files will chang
 
 ### Merge and Settle
 
-Run `pycli sync_a_grove_py_script` to merge. On `conflict`, use `--open` to open the merge for the files that need your judgment. If a status blocks the merge, explain the problem and leave it to its owner under `@Bring Staging In - A Blocked Merge Says Why`. Retry the merge once the owner has cleared the problem. On `merge_open`, find out who owns the merge before concluding or aborting it.
+Run `pycli sync_a_grove_py_script --reviewed-head <head> --reviewed-commit <commit>` using both full ids from the preview. On `conflict`, repeat that call with `--open` to open the merge for the files that need your judgment.
+
+On `preview_changed`, preview again in the chosen folder. Planting a `@Work Grove` can change the starting point, and new work may have arrived at the source. Show `@The User` what changed and confirm the revised sync before merging with both new ids.
+
+If a status blocks the merge, explain the problem and leave it to its owner under `@Bring Staging In - A Blocked Merge Says Why`. Retry the merge once the owner has cleared the problem. On `merge_open`, find out who owns the merge before concluding or aborting it.
 
 An open merge blocks every commit in the folder. Finish the merge in this `@AI Session` or use `--abort` to restore the folder and tell `@The User` you aborted the merge. Leave `@Probe Cache` files alone. Resolve a conflict in `README.md` under `@Sync a Grove Standard - The Application` once the named files and template are settled. Once no conflict markers remain, use `--conclude` to finish the merge and regenerate those files.
 

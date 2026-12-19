@@ -25,6 +25,7 @@ sync_a_grove(
 	folder=<folder>,
 	source=<source>,
 	open_merge=<open_merge>,
+	reviewed=<reviewed>,
 	run_in_grove=<run_in_grove>
 )
 ```
@@ -73,6 +74,20 @@ bool
 
 False
 
+#### reviewed
+
+##### Description
+
+The `head` and `commit` from `## preview_sync`, in that order. If either has changed, return `preview_changed` before merging. With `None` the caller asks for the current versions.
+
+##### Type
+
+tuple[str, str] | None
+
+##### Default
+
+None
+
 #### run_in_grove
 
 ##### Description
@@ -89,7 +104,7 @@ None
 
 ### Returns
 
-The result includes `ok`, `status` and the keys listed for that status in `@Sync a Grove Py Script Wrapper - Status Table`. Possible statuses are `current`, `brought_in`, `unfinished`, `opened`, `conflict`, `blocked`, `in_the_way`, `busy`, `merge_open`, `no_shared_history`, `heirloom`, `no_orchard` and `cloned`. On refusal, `ok` is false and `reason` explains why in a passage to read aloud.
+The result includes `ok`, `status` and the keys listed for that status in `@Sync a Grove Py Script Wrapper - Status Table`. Possible statuses are `current`, `preview_changed`, `brought_in`, `unfinished`, `opened`, `conflict`, `blocked`, `in_the_way`, `busy`, `merge_open`, `no_shared_history`, `heirloom`, `no_orchard` and `cloned`. On refusal, `ok` is false and `reason` explains why in a passage to read aloud.
 
 #### Type
 

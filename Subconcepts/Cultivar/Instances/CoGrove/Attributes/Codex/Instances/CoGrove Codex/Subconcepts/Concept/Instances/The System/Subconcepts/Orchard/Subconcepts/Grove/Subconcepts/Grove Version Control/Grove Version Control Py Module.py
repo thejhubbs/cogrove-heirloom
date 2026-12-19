@@ -289,6 +289,8 @@ def merge_in(
 	root: Path | None = None,
 ) -> dict:
 	head = version_control_py_module.current_commit(root=root)
+	if base.get("head", head) != head:
+		raise RuntimeError("The open folder moved while the incoming work was being read. Nothing was merged.")
 	if version_control_py_module.merge_in_progress(root=root):
 		return _merge_refused(
 			base,

@@ -30,6 +30,7 @@ def sync_a_grove(
 	folder: Path | None = None,
 	source: str | None = None,
 	open_merge: bool = False,
+	reviewed: tuple[str, str] | None = None,
 	run_in_grove: Callable[..., dict] | None = None,
 ) -> dict:
 	found = _find(folder, source=source)
@@ -39,7 +40,16 @@ def sync_a_grove(
 	with grove_version_control_py_module.merge_turn(root=root) as mine:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(base)
-		base = _read_source(base, root=root)
+		base = _read_source({**base, **_folder_base(root)}, root=root)
+		if reviewed is not None and reviewed != (base["head"], base["commit"]):
+			return _refused(
+				base,
+				status="preview_changed",
+				reason=(
+					"The local work or the source changed after the preview. Nothing was merged. "
+					"Run `@Sync a Grove Py Script Wrapper` with `--preview` again."
+				),
+			)
 		if _holds(base, root=root):
 			return {**base, "ok": True, "status": "current"}
 		since = _shared(base, root=root)

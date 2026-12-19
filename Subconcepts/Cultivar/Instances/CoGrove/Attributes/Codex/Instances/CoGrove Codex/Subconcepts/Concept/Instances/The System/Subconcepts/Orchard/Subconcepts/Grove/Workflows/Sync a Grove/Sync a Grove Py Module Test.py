@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import pytest
 import py_bootstrap
 import orchard_py_module
 import sync_a_grove_py_module
+import sync_a_grove_py_script
 import grove_version_control_py_module
 import version_control_py_module
 
@@ -438,6 +440,73 @@ def test_a_preview_says_what_would_arrive_and_changes_nothing(orchard: _Orchard)
 	assert _refs(orchard.grove) == was
 	assert not _merge_open(orchard.grove)
 	assert _git("status", "--porcelain", root=orchard.grove) == ""
+
+
+@pytest.mark.parametrize("moved", ["source", "local"])
+def test_a_reviewed_sync_stops_when_either_commit_changes(
+	orchard: _Orchard, capsys: pytest.CaptureFixture[str], moved: str
+) -> None:
+	orchard.land("reviewed", files={"page.txt": "reviewed"})
+	assert sync_a_grove_py_script.main(["--preview"]) == 0
+	preview = json.loads(capsys.readouterr().out)
+	if moved == "source":
+		orchard.land("later", files={"page.txt": "later"})
+	else:
+		_commit(orchard.grove, files={"mine": "later"}, message="a later local commit")
+	before = (_refs(orchard.grove), _files(orchard.grove))
+	code = sync_a_grove_py_script.main([
+		"--reviewed-head", preview["head"], "--reviewed-commit", preview["commit"], "--open"
+	])
+	result = json.loads(capsys.readouterr().out)
+	assert (code, result["status"]) == (1, "preview_changed")
+	assert (result["head"], result["commit"]) == (_head(orchard.grove), _head(orchard.heirloom))
+	assert (_refs(orchard.grove), _files(orchard.grove)) == before
+	assert not _merge_open(orchard.grove)
+	# A new review can authorize exactly that pair.
+	preview = sync_a_grove_py_module.preview_sync()
+	result = sync_a_grove_py_module.sync_a_grove(
+		reviewed=(preview["head"], preview["commit"]), run_in_grove=orchard.machine.run_in_grove
+	)
+	assert result["status"] == "brought_in"
+	assert (orchard.grove / "page.txt").read_text(encoding="utf-8") == ("later" if moved == "source" else "reviewed")
+
+
+def test_a_partial_review_never_turns_into_a_request_for_the_latest_version(
+	orchard: _Orchard, capsys: pytest.CaptureFixture[str]
+) -> None:
+	source = orchard.land("one", files={"page.txt": "one"})
+	before = _head(orchard.grove)
+	for args in (
+		["--reviewed-head", before],
+		["--reviewed-commit", source],
+		["--reviewed-head", before, "--reviewed-commit", source, "--preview"],
+	):
+		assert sync_a_grove_py_script.main(args) == 1
+		assert "together for a merge" in json.loads(capsys.readouterr().out)["error"]
+	assert _head(orchard.grove) == before
+	assert not (orchard.grove / "page.txt").exists()
+
+
+def test_a_local_commit_during_the_source_read_stops_the_reviewed_merge(
+	orchard: _Orchard, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	source = orchard.land("one", files={"page.txt": "one"})
+	before = _head(orchard.grove)
+	read = version_control_py_module.source_commit
+
+	def meanwhile(address: str, *, root: Path) -> str:
+		commit = read(address, root=root)
+		_commit(root, files={"mine": "later"}, message="another writer")
+		return commit
+
+	monkeypatch.setattr(version_control_py_module, "source_commit", meanwhile)
+	with pytest.raises(RuntimeError, match="open folder moved"):
+		sync_a_grove_py_module.sync_a_grove(
+			reviewed=(before, source), run_in_grove=orchard.machine.run_in_grove
+		)
+	assert not _merge_open(orchard.grove)
+	assert not (orchard.grove / "page.txt").exists()
+	assert (orchard.grove / "mine").read_text(encoding="utf-8") == "later"
 
 
 def test_a_preview_of_a_grove_that_holds_the_heirlooms_commit_says_so(orchard: _Orchard) -> None:
