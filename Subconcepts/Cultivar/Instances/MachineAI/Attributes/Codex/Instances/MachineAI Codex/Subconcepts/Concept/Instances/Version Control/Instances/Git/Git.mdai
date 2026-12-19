@@ -74,6 +74,10 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 `git diff -M --name-status --diff-filter=R <since> <until> --` shows likely moves. Git estimates them by comparing contents and can miss a file that changed substantially. `git diff --no-renames --name-only <since> <until> --` lists all changed paths. `git --literal-pathspecs ls-files --others --directory -- "<folder>"` finds untracked files, including ignored ones.
 
+### Find a Mention
+
+`git grep -n -F -e "<text>"` lists each line of a tracked file that holds the text. Exit 1 means no line holds it.
+
 ### Read a Message
 
 `git log -1 --format=%b <commit>` gives the body of a commit message. `git --literal-pathspecs log <since>..<until> -- "<path>"` gives the history of one path in that span. `git --literal-pathspecs log -1 --format=%cs -- "<path>"` gives the date of its last commit.

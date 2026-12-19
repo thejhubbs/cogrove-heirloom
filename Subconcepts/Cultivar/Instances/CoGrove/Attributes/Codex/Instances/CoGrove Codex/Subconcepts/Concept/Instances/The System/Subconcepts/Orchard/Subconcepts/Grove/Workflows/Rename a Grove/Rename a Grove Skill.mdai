@@ -56,7 +56,7 @@ Read the `answer` of each section it returns. Go on when you could say what each
 
 ### Find What Is Named for the `@Grove`
 
-A `@Cultivar` or a `@Concept` in the `@Grove` can carry its name, and so can its prose. `pycli -C "<Grove>" system_probe_py_script --name-glob "*<Old Name>*"` lists the files named for it, and `git -C "<Grove>" grep -n "<Old Name>"` each mention.
+A `@Cultivar` or a `@Concept` in the `@Grove` can carry its name, and so can its prose. `pycli -C "<Grove>" system_probe_py_script --name-glob "*<Old Name>*"` lists the files named for it. Follow `@Version Control - From a Terminal` to find each mention of `<Old Name>` in the `@Grove`.
 
 ---
 
