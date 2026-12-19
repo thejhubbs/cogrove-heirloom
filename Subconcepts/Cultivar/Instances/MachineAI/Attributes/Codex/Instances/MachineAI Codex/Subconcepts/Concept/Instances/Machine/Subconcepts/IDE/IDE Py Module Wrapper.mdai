@@ -20,7 +20,7 @@ A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed edito
 
 ## instance_path
 
-The file of the editor named under `@IDE - Support`. The first line declares `@External System Wrapper - Support - Uniquely Supported`. The only `@Concept Reference` after it names the `@Instance`.
+The file of the editor named by the single `@Concept Reference` under `@IDE - Support`.
 
 ### Use
 

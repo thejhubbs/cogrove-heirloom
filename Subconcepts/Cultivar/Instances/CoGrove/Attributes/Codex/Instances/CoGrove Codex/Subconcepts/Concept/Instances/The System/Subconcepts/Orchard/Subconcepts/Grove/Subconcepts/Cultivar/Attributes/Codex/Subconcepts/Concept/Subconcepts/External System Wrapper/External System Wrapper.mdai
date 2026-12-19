@@ -15,15 +15,3 @@ What differs from one outside system to another stays within the `@Concept - Rea
 The `@Spec` of an `@External System Wrapper` says which outside systems it supports. Every promise in that `@Spec` holds for every supported system. How the `@External System Wrapper` keeps a promise can vary from one system to the next.
 
 An `@External System Wrapper` offers work only where it has a way to carry it out. When the promise is to try, making the attempt keeps that promise even if the outside system refuses.
-
-### Uniquely Supported
-
-The `@External System Wrapper` supports a single `@Instance` by design. A new choice takes the place of the old one.
-
-### `@Instance` Supported
-
-Each `@Instance` the `@External System Wrapper` supports stands on its own and can be used alongside the others.
-
-### `@Variant` Supported
-
-The `@External System Wrapper` supports the `@Variant - Family` of an `@Instance`. Support for each `@Variant` builds on support for its parent and accounts for what the `@Variant` does differently.

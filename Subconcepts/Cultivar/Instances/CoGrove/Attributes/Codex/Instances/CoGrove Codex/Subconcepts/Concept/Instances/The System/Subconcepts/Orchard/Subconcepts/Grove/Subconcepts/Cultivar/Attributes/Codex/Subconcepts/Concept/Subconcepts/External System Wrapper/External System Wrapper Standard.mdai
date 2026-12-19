@@ -4,9 +4,7 @@
 
 ## Declaration
 
-The `@Spec` of each `@External System Wrapper` has a section titled Support. The first line holds only a `@Concept Reference` to the `@Mdai Heading` in `@External System Wrapper` that names the kind of support.
-
-The section names the sole supported `@Instance`, identifies which independent `@Instance`s qualify for support, or names the `@Instance` at the head of the supported `@Variant - Family`.
+The `@Spec` of each `@External System Wrapper` names the systems it supports in a section titled Support. Use a `@Concept Reference` for each supported `@Instance`. Where support extends to a whole `@Variant - Family`, name its head and say that the family is supported.
 
 An `@Instance` can describe an outside system that the `@External System Wrapper` leaves unsupported.
 
@@ -30,11 +28,11 @@ The `@External System Wrapper` identifies each part of its `@Concept - Reach` th
 
 ## Declaration of Use
 
-The `@Spec` of the `@External System Wrapper` says what determines which outside system answers a request and what happens when that cannot be settled. The kind of support describes the relationship among the systems. The circumstances of the request determine whether there is a choice.
+The `@Spec` of the `@External System Wrapper` says how to determine which systems answer a request and what happens when that cannot be settled.
 
 A request about work already under way can have just one answer. A request to start work can leave the choice open, even within the same `@External System Wrapper`.
 
-Where `@The User` has a choice, one `@Artifact` holds the supported `@Instance`s in order of preference. A caller can name one for a request. Otherwise the first in the list answers. A choice leaves other requests and the order in the `@Artifact` alone.
+When a caller can choose one system or leave the choice open, one `@Artifact` holds the supported `@Instance`s in the order `@The User` prefers. A caller can name one for a request. Otherwise the first in the list answers. A choice leaves other requests and the order in the `@Artifact` alone.
 
 ---
 

@@ -251,7 +251,7 @@ def test_a_variant_never_borrows_a_way_the_feature_gave_only_to_its_parent(monke
 
 
 def test_the_declaration_admits_the_whole_family_and_only_that_family(harbor: Path, monkeypatch) -> None:
-	_declare(harbor, support="`@External System Wrapper - Support - Variant Supported`\n\n`@Harbor OS`")
+	_declare(harbor, support="Support extends to the family of `@Harbor OS`.")
 	ways = {name: name for name in [*_HARBOR, "Ubuntu OS"]}
 	for system in ways:
 		monkeypatch.setattr(operating_system_py_module, "this_system", lambda name=system: name)
@@ -266,10 +266,10 @@ def test_the_declaration_admits_the_whole_family_and_only_that_family(harbor: Pa
 	"support",
 	[
 		"",
-		"`@External System Wrapper - Support - Instance Supported`\n\n`@Unix OS`",
-		"`@External System Wrapper - Support - Variant Supported`\n\n`@Unix OS` and `@Windows OS`",
-		"`@External System Wrapper - Support - Variant Supported`\n\n`@Ubuntu OS`",
-		"`@External System Wrapper - Support - Variant Supported`\n\n`@Missing OS`",
+		"The whole family.",
+		"`@Unix OS` and `@Windows OS`",
+		"`@Ubuntu OS`",
+		"`@Missing OS`",
 	],
 )
 def test_an_invalid_declaration_cannot_authorize_a_job(test_grove: Path, monkeypatch, support: str) -> None:

@@ -14,7 +14,6 @@ from mdai_file_py_module import MdaiError, MdaiFile, MdaiKeyLine
 
 
 NO_SYSTEM_DETECTED = "no `@Operating System` `@Instance` matches this `@Machine`"
-_VARIANT_SUPPORT = "`@External System Wrapper - Support - Variant Supported`"
 
 
 class OperatingSystemError(RuntimeError):
@@ -164,10 +163,7 @@ def _supported_root() -> str:
 		support = MdaiFile.from_path(home.to_file_path()).get_mdai_heading("Support")
 	except (OSError, MdaiError) as error:
 		raise OperatingSystemError("Cannot read `@Operating System - Support`") from error
-	kind, _, declaration = support.mdai_heading_body_text.partition("\n")
-	if kind != _VARIANT_SUPPORT:
-		raise OperatingSystemError(f"`@Operating System - Support` must begin with {_VARIANT_SUPPORT}")
-	names = CONCEPT_REFERENCE_RE.findall(declaration)
+	names = CONCEPT_REFERENCE_RE.findall(support.mdai_heading_body_text)
 	if len(names) != 1 or not is_concept_name_shape(names[0]):
 		raise OperatingSystemError("`@Operating System - Support` must name one family")
 	root = names[0]
