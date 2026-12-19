@@ -586,3 +586,44 @@ str
 ## NotGitHub
 
 A `@GitHub Forge Py Module Wrapper - Refused` raised when the `origin` address of the `@Grove` is outside GitHub.
+
+---
+
+## check_grove
+
+Return the status and detail of `gh login` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
+
+`warn` when `root` has an `origin`, is not the `@Heirloom`, and `@Remote Repository Py Module Wrapper - signed_in` is false. The detail ends with `gh auth login --scopes workflow`.
+
+### Use
+
+```
+check_grove(
+	root=<root>,
+	environ=<environ>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+#### environ
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+tuple[str, str]

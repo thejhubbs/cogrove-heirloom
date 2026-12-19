@@ -6,7 +6,7 @@ Report what this `@Grove` is missing, in one pass that survives a broken `pycli`
 
 ## Checks
 
-Each check reports `ok`, `warn`, or `fail` with one line of detail and what clears it, such as a `@Command - Line` the `@Grove` runs itself, or the `@Operating System` `@Instance` of the `@Machine` where the `@Operating System` installs it. A check that raises reports the gravest status it can give, with the exception; the others still run. `ok` on the report is true when no check failed; warnings do not clear it to false.
+Each check reports `ok`, `warn`, or `fail` with one line of detail and what clears it, such as a `@Command - Line` the `@Grove` runs itself, or the `@Operating System` `@Instance` of the `@Machine` where the `@Operating System` installs it. A check that raises reports the gravest status it can give and the exception. The others still run. `ok` on the report is true when no check failed.
 
 ### commands
 
@@ -42,27 +42,17 @@ Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` 
 
 `npm ls` finds in `node_modules/` each package that `package.json` needs, and each package that those need in turn, at a version its range allows.
 
-### ide extensions
+---
 
-`@IDE Extension Management` lists the extensions installed where `@The User` is working. The check compares that list with `@Dependency - IDE Extensions`, including the declarations of `@Grove Dependency Instance`. For each missing extension a `warn` names who declared it and how to install it. If the list is unavailable, a `warn` explains why. In that case the check reports no extension missing. Each person chooses what to install in their own `@IDE`, so this check never gives a `fail`.
+## Provides a `@Heading Hook`
 
-### gh login
+### Checks Its Requirements
 
-`gh auth status` passes, since a `@Grove` that lands on a `@Remote Repository` signs in to it with the login of `gh` (`@Remote Repository - The Token`). One that fails is a `warn`, with `gh auth login --scopes workflow`. A `@Grove` with no `@Remote Repository`, and the `@Heirloom`, which lands nothing, sign in to nothing.
+After the checks above, `@Check a Grove` collects one section on the `@Spec` of each `@Concept` that checks a requirement of its own. After the `@Concept Reference`, write an H3 of the form `### <check name> (warn on error)` or `### <check name> (fail on error)`. Give the check a distinct, stable name. `@Sync Heirloom` uses it to recognize a new finding. The status in parentheses is the gravest the check can give. Under that H3 say what the check requires and how to clear a finding.
 
-### connectors
+Each such `@Concept` defines `check_grove(*, root, environ)` in its `@Py Module`. It takes the `@Grove` folder and the process environment and returns a pair of strings, the status and one line of detail. It must run before anything is installed.
 
-The check asks the running harness. Where `@Coding Agent Harness Detection` has no single answer, the check uses `@Coding Agent Harness - Declaration of Use` to ask the harness that would start new work.
-
-Each of `@Dependency - Connectors`, those of `@Grove Dependency Instance` among them, is turned on and connected in the `@Coding Agent Harness` on this `@Machine`, under the login of the person who uses it. One that is not is a `warn`, naming who declares it and where to turn it on. Where the `@Coding Agent Harness` cannot be asked, the check is a `warn` as well. Each person turns a connector on in their own account, so this check is never a `fail`.
-
-### user profile
-
-`@User Profile Artifact` is filled, and its `@User Profile - Editor`, where it is written, names `@IDE`.
-
-### harness
-
-`@Coding Agent Harness Detection` identifies the harness of this `@AI Session`.
+`@Check a Grove` adds each answer to the same report. If a `@Py Module` cannot load or a check raises, its entry takes the status in parentheses and the others still run. If the sections cannot be collected, `requirement checks` reports `fail` alongside the checks above.
 
 ---
 

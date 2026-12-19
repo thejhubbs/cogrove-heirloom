@@ -50,3 +50,17 @@ def test_editor_follows_root(tmp_path) -> None:
 	path.parent.mkdir(parents=True)
 	path.write_text("# User Profile Artifact\n\n---\n\n## Editor\n\nI work in the `@IDE`.\n", encoding="utf-8")
 	assert user_profile_py_module.works_in_ide(root=tmp_path) is True
+
+
+def test_check_grove_reads_the_profile_and_its_editor(tmp_path: Path) -> None:
+	assert user_profile_py_module.check_grove(root=tmp_path, environ={})[0] == "warn"
+	profile = user_profile_py_module.profile_path(root=tmp_path)
+	profile.parent.mkdir(parents=True)
+	profile.write_text("# User Profile Artifact\n", encoding="utf-8")
+	assert user_profile_py_module.check_grove(root=tmp_path, environ={})[0] == "ok"
+	profile.write_text("# User Profile Artifact\n\n---\n\n## Editor\n\nsome editor\n", encoding="utf-8")
+	result = user_profile_py_module.check_grove(root=tmp_path, environ={})
+	assert result[0] == "warn"
+	assert "'some editor'" in result[1]
+	profile.write_text("# User Profile Artifact\n\n---\n\n## Editor\n\n`@IDE`\n", encoding="utf-8")
+	assert user_profile_py_module.check_grove(root=tmp_path, environ={})[0] == "ok"

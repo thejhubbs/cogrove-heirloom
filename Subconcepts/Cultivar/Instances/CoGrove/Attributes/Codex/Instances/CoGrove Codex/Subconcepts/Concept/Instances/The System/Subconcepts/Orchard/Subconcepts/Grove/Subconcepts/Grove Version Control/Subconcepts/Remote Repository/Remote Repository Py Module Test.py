@@ -8,6 +8,7 @@ import pytest
 
 import py_bootstrap
 import github_forge_py_module
+import orchard_py_module
 import remote_repository_py_module
 
 
@@ -518,6 +519,36 @@ def test_each_thing_make_a_landing_reads_is_asked_for_and_a_refusal_names_its_pe
 	assert checked[1]["permission"] == "Actions at read"
 	assert checked[1]["said"].startswith("GitHub answered 403: Resource not accessible")
 	assert [asked["method"] for asked in github.asked] == ["GET", "GET"]
+
+
+def test_a_grove_with_a_remote_checks_its_login(grove: Path, monkeypatch) -> None:
+	_gh_answering(grove, monkeypatch=monkeypatch, token=None)
+	status, detail = remote_repository_py_module.check_grove(root=grove, environ={})
+	assert status == "warn"
+	assert detail.startswith("gh auth status fails")
+	assert detail.endswith("; gh auth login --scopes workflow")
+	assert _gh_asked(grove) == ["auth status --hostname github.com"]
+	_gh_answering(grove, monkeypatch=monkeypatch, token=_TOKEN)
+	assert remote_repository_py_module.check_grove(root=grove, environ={}) == ("ok", "gh auth status passes")
+
+
+def test_a_grove_without_a_remote_needs_no_login(grove: Path) -> None:
+	_git("remote", "remove", "origin", root=grove)
+	assert remote_repository_py_module.check_grove(root=grove, environ={}) == (
+		"ok", "no `@Remote Repository`, so nothing signs in to one",
+	)
+	assert _gh_asked(grove) == []
+
+
+def test_an_heirloom_needs_no_login_even_with_a_remote(grove: Path, stage_orchard) -> None:
+	orchard = stage_orchard(grove.parent / "Orchard", ())
+	heirloom = orchard_py_module.heirloom_folder(orchard)
+	_git("init", "-q", root=heirloom)
+	_git("remote", "add", "origin", "https://github.com/t/grove.git", root=heirloom)
+	assert remote_repository_py_module.check_grove(root=heirloom, environ={}) == (
+		"ok", "`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`",
+	)
+	assert _gh_asked(grove) == []
 
 
 # ---------------------------------------------------------------------------

@@ -268,3 +268,44 @@ str | None
 `ValueError` for a malformed extension ID.
 
 `@IDE Py Module Wrapper - IdeError` if the editor gives no file or format, or the file cannot be read or written.
+
+---
+
+## check_grove
+
+Return the status and detail of `ide extensions` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
+
+`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `warn` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names who declares each missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`.
+
+### Use
+
+```
+check_grove(
+	root=<root>,
+	environ=<environ>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+#### environ
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+tuple[str, str]

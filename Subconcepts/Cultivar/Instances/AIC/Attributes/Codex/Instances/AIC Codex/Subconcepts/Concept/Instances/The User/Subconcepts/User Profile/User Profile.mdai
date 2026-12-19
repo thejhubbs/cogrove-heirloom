@@ -31,3 +31,13 @@ A no to a warning that is not theirs to call leaves the warning standing, so the
 ### Declinable Warning Threshold
 
 Would clearing this warning mean choosing to take on something the `@Grove` offers but does not need in order to run, such as turning a feature on, giving a secret, or installing an optional `@Command`? Only such a warning takes a no. Where the answer is unclear, treat the warning as something to fix.
+
+---
+
+## Checks Its Requirements
+
+`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
+
+### user profile (fail on error)
+
+Warn when `@User Profile Artifact` is missing or its `@User Profile - Editor` is filled with anything other than `@IDE`. `@Set Up a Grove` fills the profile.

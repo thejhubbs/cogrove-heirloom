@@ -33,3 +33,10 @@ def child_environment(environ: Mapping[str, str]) -> dict[str, str]:
 	for key in _signals():
 		child.pop(key, None)
 	return child
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	harness = detected_instance(environ)
+	if harness is None:
+		return "warn", not_detected_warning()
+	return "ok", harness.stem

@@ -113,3 +113,44 @@ None
 #### Type
 
 bool
+
+---
+
+## check_grove
+
+Return the status and detail of `user profile` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
+
+`warn` when `@User Profile Artifact` is unfilled, or when `@User Profile - Editor` is written and does not name `@IDE`.
+
+### Use
+
+```
+check_grove(
+	root=<root>,
+	environ=<environ>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+#### environ
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+tuple[str, str]

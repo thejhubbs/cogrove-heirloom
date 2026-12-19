@@ -2,9 +2,13 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Mapping
+from pathlib import Path
 from threading import Timer
 
 import py_bootstrap
+import coding_agent_harness_detection_py_module as harness_detection
+import dependency_py_module
 from coding_agent_harness_py_module import CodingAgentHarnessError, instance_path
 
 
@@ -145,3 +149,26 @@ def connectors_address(*, preference: str | None = None) -> str:
 		return _ADDRESSES[name]
 	except KeyError as error:
 		raise CodingAgentHarnessError(f"No connector settings for {name}") from error
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	declared = dependency_py_module.declared_names(root, section="Connectors")
+	if not declared:
+		return "ok", "nothing declared under `@Dependency - Connectors`"
+	harness = harness_detection.detected_instance(environ) or instance_path()
+	where = connectors_address(preference=harness.stem)
+	on = connectors_on(preference=harness.stem)
+	if on is None:
+		return "warn", (
+			"the `@Coding Agent Harness` cannot be asked which connectors are on, so these go unchecked: "
+			f"{', '.join(declared)}; each is turned on at {where}"
+		)
+	turned_on = {connector.casefold() for connector in on}
+	missing = [
+		f"{connector} ({', '.join(cultivars)})"
+		for connector, cultivars in declared.items()
+		if connector.casefold() not in turned_on
+	]
+	if missing:
+		return "warn", f"not turned on and connected: {'; '.join(missing)}; turn each on at {where}"
+	return "ok", ", ".join(declared)

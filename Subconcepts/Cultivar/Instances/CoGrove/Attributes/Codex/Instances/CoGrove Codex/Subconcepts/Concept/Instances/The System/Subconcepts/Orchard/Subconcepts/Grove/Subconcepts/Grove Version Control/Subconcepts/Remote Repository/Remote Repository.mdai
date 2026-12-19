@@ -56,6 +56,16 @@ The token never appears on a `@Command - Line`, in the output of a `@Py Script` 
 
 ---
 
+## Checks Its Requirements
+
+`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
+
+### gh login (fail on error)
+
+`gh auth status` passes, since a `@Grove` that lands on a `@Remote Repository` signs in to it with the login of `gh` (`@Remote Repository - The Token`). One that fails is a `warn`, with `gh auth login --scopes workflow`. A `@Grove` with no `@Remote Repository`, and the `@Heirloom`, which lands nothing, sign in to nothing.
+
+---
+
 ## Takes Part in `@Grove` Setup
 
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`

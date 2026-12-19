@@ -3,9 +3,12 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Mapping
+from pathlib import Path
 
 import github_forge_py_module
 import grove_version_control_py_module
+import orchard_py_module
 import version_control_py_module
 
 
@@ -246,3 +249,18 @@ def _ended(remote: github_forge_py_module.Remote, *, run: dict) -> dict:
 
 def _progress(message: str) -> None:
 	print(message, file=sys.stderr)
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	# Only a `@Grove` that lands on a `@Remote Repository` signs in to one. The `@Heirloom` is left as
+	# cloned, and lands nothing.
+	if _REMOTE not in version_control_py_module.run_git_raw("remote", root=root).stdout.split():
+		return "ok", "no `@Remote Repository`, so nothing signs in to one"
+	if orchard_py_module.orchard_place(root=root)[0] == orchard_py_module.HEIRLOOM_GROVE:
+		return "ok", "`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`"
+	if not signed_in():
+		return "warn", (
+			"gh auth status fails, so nothing lands or releases on the `@Remote Repository`; "
+			f"{LOGIN_LINE}"
+		)
+	return "ok", "gh auth status passes"

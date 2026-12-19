@@ -72,13 +72,13 @@ One H3 per `@Command` the `@Cultivar` runs and the `@Operating System` installs,
 
 ## Connectors
 
-One H3 per connector of the `@Coding Agent Harness` that the `@Cultivar` reaches a service through, by its `@Coding Agent Harness Connector - Neutral Name`, with no body. Names compare without case. `@Check a Grove` reads every `@Dependency`.
+One H3 per connector of the `@Coding Agent Harness` that the `@Cultivar` reaches a service through, by its `@Coding Agent Harness Connector - Neutral Name`, with no body. Names compare without case. `@Coding Agent Harness Connector - Checks Its Requirements` reads every `@Dependency`.
 
 ---
 
 ## IDE Extensions
 
-One H3 per extension of the `@IDE` that the `@Cultivar` is worked on with, by its ID as `@IDE - Extensions` names it, with no body. Names compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions` whole from every `@Dependency`, and `@Check a Grove` holds the `@IDE` to each.
+One H3 per extension of the `@IDE` that the `@Cultivar` is worked on with, by its ID as `@IDE - Extensions` names it, with no body. Names compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions` whole from every `@Dependency`, and `@IDE Extension Management - Checks Its Requirements` holds the `@IDE` to each.
 
 ---
 

@@ -1,3 +1,4 @@
+import importlib
 import json
 import os
 import re
@@ -11,18 +12,9 @@ from pathlib import Path
 
 import py_bootstrap
 
-from concept_py_module import Concept
 import install_dependencies_py_module
-import mdai_file_py_module
-import coding_agent_harness_py_module
-import coding_agent_harness_connector_py_module as harness_connector
-import coding_agent_harness_detection_py_module as harness_detection
-import ide_extension_management_py_module as extensions
-import ide_py_module
 import orchard_py_module
 import py_lib_py_module
-import remote_repository_py_module
-import user_profile_py_module
 import grove_version_control_py_module
 import version_control_py_module
 
@@ -45,14 +37,13 @@ _LAUNCHER_NAME = "pycli_launcher.py"
 _EDITABLE_MARKERS = ("py_cli", "py-cli")
 _PY_MODULE_SUFFIX = " Py Module.py"
 _PY_SCRIPT_SUFFIX = " Py Script.py"
-_CONNECTORS_MDAI_BODY_SECTION = "Connectors"
+_CHECKS_ITS_REQUIREMENTS = "`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`"
+_CHECK_HEADING = re.compile(r"### (\S(?:.*\S)?) \((warn|fail) on error\)")
 _VERSION_RE = re.compile(r"\d+(?:\.\d+)*")
 # An `@Operating System` that splits `venv` out of its Python leaves out `ensurepip`,
 # which every new `.venv` needs.
 _VENV_MODULE = "ensurepip"
 _IDENTITY_KEYS = ("user.name", "user.email")
-_EXTENSION_CONCEPT = "CoGrove IDE Extension"
-_EXTENSION_INSTALL = "install_a_cogrove_ide_extension_py_script"
 _VERSION_SECONDS = 20
 _SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 # The whole tree: without `--all`, npm reads only the packages `package.json`
@@ -456,150 +447,60 @@ def _check_node_modules(root: Path) -> dict:
 	return _result(name, status=_WARN, detail=f"npm ls finds {problems[0]}{more}; run install_dependencies_py_script")
 
 
-def _extension_id() -> str | None:
+def _contribution(concept: str, *, root: Path, environ: Mapping[str, str], on_error: str) -> tuple[str, str]:
+	module = importlib.import_module(py_lib_py_module.identifier_from_concept(concept) + "_py_module")
+	answer = module.check_grove(root=root, environ=environ)
+	if not isinstance(answer, tuple) or len(answer) != 2:
+		raise ValueError(f"{concept}.check_grove must return (status, detail)")
+	status, detail = answer
+	if not isinstance(status, str) or status not in (_OK, _WARN, on_error) or not isinstance(detail, str):
+		raise ValueError(f"{concept}.check_grove returned an invalid status or detail")
+	return status, detail
+
+
+def _requirements(root: Path, *, environ: Mapping[str, str], names: set[str]) -> list[dict]:
 	try:
-		folder = Concept.parse(value=_EXTENSION_CONCEPT).to_folder_path()
-	except RuntimeError:
-		return None
-	package = folder / "package.json"
-	if not package.is_file():
-		return None
-	data = json.loads(package.read_text(encoding="utf-8"))
-	return f"{data['publisher']}.{data['name']}"
+		# A missing collector must leave the built-in checks available.
+		import heading_hook_py_module
 
+		sections = heading_hook_py_module.collect(_CHECKS_ITS_REQUIREMENTS)
+	except Exception as exc:  # noqa: BLE001 - report the gap even when git is missing
+		return [_result(
+			"requirement checks",
+			status=_FAIL,
+			detail=f"Could not collect {_CHECKS_ITS_REQUIREMENTS}. Check git and the hook, then rerun. {type(exc).__name__}: {exc}",
+		)]
 
-def _extension_clears(extension: str, *, own: str | None) -> str:
-	# `@CoGrove IDE Extension` is packaged here, and no Marketplace holds it.
-	if own is not None and extensions.extension_key(extension) == extensions.extension_key(own):
-		return f"run {_EXTENSION_INSTALL}"
-	return f"`{extensions.install_command(extension)}`"
-
-
-def _check_ide_extensions(root: Path) -> dict:
-	name = "ide extensions"
-	declared = install_dependencies_py_module.declared_ide_extensions(
-		install_dependencies_py_module.collect_declarations(root)
-	)
-	if not declared:
-		return _result(name, status=_OK, detail="nothing declared under `@Dependency - IDE Extensions`")
-	try:
-		installed = extensions.installed()
-	except ide_py_module.IdeError as exc:
-		return _result(name, status=_WARN, detail=f"Could not check installed extensions. {exc}")
-	own = _extension_id()
-	missing = [
-		f"{extension.name} ({', '.join(extension.cultivars)}): {_extension_clears(extension.name, own=own)}"
-		for extension in declared
-		if extensions.extension_key(extension.name) not in installed
-	]
-	if missing:
-		return _result(name, status=_WARN, detail=f"Missing extensions: {'; '.join(missing)}")
-	return _result(name, status=_OK, detail=", ".join(extension.name for extension in declared))
-
-
-def _check_gh_login(root: Path) -> dict:
-	name = "gh login"
-	# Only a `@Grove` that lands on a `@Remote Repository` signs in to one. The `@Heirloom` is left as
-	# cloned, and lands nothing.
-	if _REMOTE_NAME not in version_control_py_module.run_git_raw("remote", root=root).stdout.split():
-		return _result(name, status=_OK, detail="no `@Remote Repository`, so nothing signs in to one")
-	if orchard_py_module.orchard_place(root=root)[0] == orchard_py_module.HEIRLOOM_GROVE:
-		return _result(name, status=_OK, detail="`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`")
-	if not remote_repository_py_module.signed_in():
-		return _result(
-			name,
-			status=_WARN,
-			detail="gh auth status fails, so nothing lands or releases on the `@Remote Repository`; "
-			f"{remote_repository_py_module.LOGIN_LINE}",
-		)
-	return _result(name, status=_OK, detail="gh auth status passes")
-
-
-def _declared_connectors(root: Path) -> dict[str, list[str]]:
-	# Names compare without case, and the first spelling read is the one reported.
-	names: dict[str, str] = {}
-	cultivars: dict[str, list[str]] = {}
-	for cultivar, path in install_dependencies_py_module.dependency_files(root):
-		document = mdai_file_py_module.MdaiFile.from_path(path)
-		mdai_body_section = document.get_mdai_heading(_CONNECTORS_MDAI_BODY_SECTION, required=False)
-		if mdai_body_section is None:
-			continue
-		for child in mdai_body_section.mdai_headings:
-			connector = child.mdai_heading.strip()
-			key = connector.casefold()
-			names.setdefault(key, connector)
-			cultivars.setdefault(key, []).append(cultivar)
-	return {names[key]: cultivars[key] for key in sorted(names)}
-
-
-def _check_connectors(root: Path, *, environ: Mapping[str, str]) -> dict:
-	name = "connectors"
-	declared = _declared_connectors(root)
-	if not declared:
-		return _result(name, status=_OK, detail="nothing declared under `@Dependency - Connectors`")
-	harness = harness_detection.detected_instance(environ) or coding_agent_harness_py_module.instance_path()
-	where = harness_connector.connectors_address(preference=harness.stem)
-	on = harness_connector.connectors_on(preference=harness.stem)
-	if on is None:
-		return _result(
-			name,
-			status=_WARN,
-			detail="the `@Coding Agent Harness` cannot be asked which connectors are on, so these go unchecked: "
-			f"{', '.join(declared)}; each is turned on at {where}",
-		)
-	turned_on = {connector.casefold() for connector in on}
-	missing = [
-		f"{connector} ({', '.join(cultivars)})"
-		for connector, cultivars in declared.items()
-		if connector.casefold() not in turned_on
-	]
-	if missing:
-		return _result(
-			name,
-			status=_WARN,
-			detail=f"not turned on and connected: {'; '.join(missing)}; turn each on at {where}",
-		)
-	return _result(name, status=_OK, detail=", ".join(declared))
-
-
-def _check_profile(root: Path) -> dict:
-	path = user_profile_py_module.profile_path(root=root)
-	if not path.is_file():
-		return _result(
-			"user profile",
-			status=_WARN,
-			detail=f"`@{path.stem}` is unfilled; `@Set Up a Grove` fills it",
-		)
-	editor = user_profile_py_module.editor(root=root)
-	if editor is not None and not user_profile_py_module.works_in_ide(root=root):
-		return _result(
-			"user profile",
-			status=_WARN,
-			detail=(
-				f"`@User Profile - Editor` holds {editor!r}; write "
-				f"{user_profile_py_module.IDE_CONCEPT_REFERENCE} there, or leave it out "
-				"where `@The User` works in a terminal"
-			),
-		)
-	return _result("user profile", status=_OK, detail=str(path))
-
-
-def _check_harness(environ: Mapping[str, str]) -> dict:
-	harness = harness_detection.detected_instance(environ)
-	if harness is None:
-		return _result("harness", status=_WARN, detail=harness_detection.not_detected_warning())
-	return _result("harness", status=_OK, detail=harness.stem)
+	checks = []
+	for section in sections:
+		concept = section["concept"]
+		name = f"{concept} requirements"
+		on_error = _FAIL
+		try:
+			heading = section["answer"].partition("\n")[0]
+			match = _CHECK_HEADING.fullmatch(heading)
+			if not match:
+				raise ValueError("Expected ### <check name> (warn on error) or ### <check name> (fail on error)")
+			if match[1] in names:
+				raise ValueError(f"Duplicate check name {match[1]!r}")
+			name, on_error = match.groups()
+			status, detail = _contribution(concept, root=root, environ=environ, on_error=on_error)
+		except Exception as exc:  # noqa: BLE001 - the next check may still work
+			status, detail = on_error, f"{type(exc).__name__}: {exc}"
+		names.add(name)
+		checks.append(_result(name, status=status, detail=detail))
+	return checks
 
 
 # ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
-def _guard(*, name: str, run: Callable[[], dict], status: str = _FAIL) -> dict:
+def _guard(*, name: str, run: Callable[[], dict]) -> dict:
 	try:
 		return run()
 	except Exception as exc:  # noqa: BLE001 - one broken check must not hide the rest
-		return _result(name, status=status, detail=f"{type(exc).__name__}: {exc}")
+		return _result(name, status=_FAIL, detail=f"{type(exc).__name__}: {exc}")
 
 
 def check(
@@ -619,14 +520,8 @@ def check(
 		_guard(name="venv", run=lambda: _check_venv(root)),
 		_guard(name="probe caches", run=lambda: _check_probe_caches(root)),
 		_guard(name="node modules", run=lambda: _check_node_modules(root)),
-		# An extension each person installs in their own editor never fails the `@Grove`.
-		_guard(name="ide extensions", run=lambda: _check_ide_extensions(root), status=_WARN),
-		_guard(name="gh login", run=lambda: _check_gh_login(root)),
-		# A connector each person turns on for themselves never fails the `@Grove`.
-		_guard(name="connectors", run=lambda: _check_connectors(root, environ=env), status=_WARN),
-		_guard(name="user profile", run=lambda: _check_profile(root)),
-		_guard(name="harness", run=lambda: _check_harness(env)),
 	]
+	checks.extend(_requirements(root, environ=env, names={item["name"] for item in checks}))
 	return {
 		"ok": all(item["status"] != _FAIL for item in checks),
 		"root": str(root),

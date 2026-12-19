@@ -87,3 +87,44 @@ str
 ### Raises
 
 `CodingAgentHarnessError` when the choice of harness cannot be settled.
+
+---
+
+## check_grove
+
+Return the status and detail of `connectors` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
+
+Checks the running harness, or the first preference where no single harness is detected. `warn` for each of `@Dependency - Connectors` that `@Coding Agent Harness Connector Py Module Wrapper - connectors_on` does not name, compared without case. The detail names who declares each, and ends with `@Coding Agent Harness Connector Py Module Wrapper - connectors_address`. `warn` where `connectors_on` is `None`.
+
+### Use
+
+```
+check_grove(
+	root=<root>,
+	environ=<environ>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+#### environ
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+tuple[str, str]
