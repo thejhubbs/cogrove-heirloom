@@ -112,11 +112,49 @@ def _event(occurrence: icalendar.Event, *, repeats: bool) -> dict:
 	}
 
 
+def _date_value(prop: object) -> date | datetime | None:
+	try:
+		value = getattr(prop, "dt", None)
+	except ValueError:
+		# Missing, repeated or undecodable fields have no single date.
+		return None
+	if isinstance(value, datetime) and value.tzinfo is None and getattr(prop, "params", {}).get("TZID"):
+		# An unknown named zone must not turn into a floating local time.
+		return None
+	return value if isinstance(value, date) else None
+
+
+def _time_problem(component: icalendar.Event) -> str | None:
+	# Expansion can normalize a bad end into a plausible event. Check the
+	# supplied dates first, while the distinction is still available.
+	if "DTSTART" not in component:
+		return "It holds no start."
+	start = _date_value(component["DTSTART"])
+	if start is None:
+		return "It holds no single readable start."
+	if "RECURRENCE-ID" in component and _date_value(component["RECURRENCE-ID"]) is None:
+		return "Its original occurrence time cannot be read."
+	if "DURATION" in component:
+		try:
+			duration = getattr(component["DURATION"], "dt", None)
+		except ValueError:
+			duration = None
+		if not isinstance(duration, timedelta) or duration < timedelta() or "DTEND" in component:
+			return "Its duration is missing, negative or conflicts with its end."
+	if "DTEND" in component:
+		end = _date_value(component["DTEND"])
+		if end is None or isinstance(start, datetime) != isinstance(end, datetime):
+			return "Its end cannot be read in the same form as its start."
+		if _stored(end) < _stored(start) or (not isinstance(start, datetime) and end == start):
+			return "It ends too early for its start."
+	return None
+
+
 def _unreadable(component: icalendar.Event, *, why: str) -> dict:
-	start = component.get("DTSTART")
+	start = _date_value(component.get("DTSTART"))
 	return {
 		"title": _text(component.get("SUMMARY")) or "Untitled",
-		"starts_at": _stored(start.dt) if start is not None else None,
+		"starts_at": _stored(start) if start is not None else None,
 		"why": why,
 	}
 
@@ -137,21 +175,22 @@ def read_icalendar(body: bytes, *, start: datetime, end: datetime) -> tuple[list
 	events: dict[str, dict] = {}
 	unreadable: list[dict] = []
 	for series in _series(calendar):
-		unreadable += [
-			_unreadable(component, why="It holds no start.")
+		problems = [
+			_unreadable(component, why=why)
 			for component in series
-			if "DTSTART" not in component
+			if (why := _time_problem(component)) is not None
 		]
-		series = [component for component in series if "DTSTART" in component]
-		if not series:
+		# Expanding a series without a broken exception could restore a
+		# meeting at a time the owner has already moved or cancelled.
+		if problems:
+			unreadable.extend(problems)
 			continue
 		repeats = any(mark in component for component in series for mark in _REPEAT_PROPERTIES)
 		try:
 			occurrences = _occurrences(series, start=start, end=end)
-		except Exception as exc:
-			# One event the library cannot expand is one unreadable event, and
-			# the rest of the feed is still read.
-			why = f"Its repeat could not be read: {' '.join(str(exc).split())}"
+		except Exception:
+			# A library error may include the private bytes it was given.
+			why = "Its repeat could not be read: check the recurrence rule and dates."
 			unreadable.append(_unreadable(series[0], why=why))
 			continue
 		for occurrence in occurrences:

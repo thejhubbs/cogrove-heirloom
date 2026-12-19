@@ -72,7 +72,7 @@ tuple[list[dict], list[dict]]
 
 #### Description
 
-The first list gives `{identity, title, starts_at, ends_at, all_day, location, description, cancelled, repeats}` for each occurrence, ordered by start and title. The second gives `{title, starts_at, why}` for each item that could not be read. An empty second list means no known omissions.
+The first list gives `{identity, title, starts_at, ends_at, all_day, location, description, cancelled, repeats}` for each occurrence, ordered by start and title. The second gives `{title, starts_at, why}` for each item that could not be read. An empty second list means no known omissions. A broken start, end or original occurrence time sets its series aside so a moved occurrence cannot reappear at the old time. Other series still come through.
 
 `identity` uses the UID within this feed and, for repeats, the original occurrence time. Without a UID it uses the title and that time. A second occurrence with the same identity counts as unreadable.
 
