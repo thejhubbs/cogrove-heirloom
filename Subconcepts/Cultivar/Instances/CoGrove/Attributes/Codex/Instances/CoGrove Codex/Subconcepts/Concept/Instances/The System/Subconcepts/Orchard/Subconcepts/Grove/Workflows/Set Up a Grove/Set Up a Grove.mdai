@@ -1,6 +1,6 @@
 # Set Up a Grove
 
-Give this `@Grove` what only `@The User` holds: each `@Artifact` it names, an answer to each warning `@Start a Session` or `@Check a Grove` carries, their word on whether it is kept on GitHub, and their choice of what others may do with their work.
+Give this `@Grove` what only `@The User` can supply and help them make the choices each `@Concept` leaves to them.
 
 ---
 
@@ -10,13 +10,11 @@ When setting up a new `@Orchard`, offer `@The User` a name for this `@Machine` a
 
 A planted `@Grove` holds no `@Artifact`, so every `@Concept Reference` to one starts out broken (`@Artifact Standard - Filling`).
 
-A `@Grove` that has no `@Remote Repository` is offered one, since whether a `@Grove` is kept beyond its `@Machine` is `@The User`'s to say. On a yes, `@Create a Remote Repository` makes it, after `@The User` has accepted what a token on their account can do. On a no, nothing changes, and the `@Grove` keeps landing on its `@Machine` (`@Landing - Local Landing`). An `@Heirloom` is not asked, since its remote is the official one.
-
 A `@Grove` other than an `@Heirloom` has its owner choose its license (`@Grove - License`), since the `LICENSE` it was planted with offers their own work on the terms of the `@Heirloom` once the `@Grove` is public. On a no, the `LICENSE` stays as planted. An `@Heirloom` keeps the license of `@The Publisher`.
 
 A no that `@The User` gives to a warning that is theirs to call is written under `@User Profile - Declined Warnings`, so that no `@Agent` puts the warning to them again.
 
-Setup ends with each `@Artifact` filled or stubbed, each warning that `@Start a Session` or `@Check a Grove` carries answered by `@The User`, the offer of a remote answered, the license chosen or left as planted, and the `@Grove` passing its `@Quality Gate`.
+Setup ends with each `@Artifact` filled or stubbed, each warning that `@Start a Session` or `@Check a Grove` carries answered by `@The User`, the license chosen or left as planted, and the `@Grove` passing its `@Quality Gate`.
 
 ---
 
@@ -24,6 +22,6 @@ Setup ends with each `@Artifact` filled or stubbed, each warning that `@Start a 
 
 ### Takes Part in `@Grove` Setup
 
-A `@Cultivar` takes part when it needs to fill several `@Artifact`s in a particular order or has a step that belongs to no single `@Artifact`. On its `@Spec`, the `@Cultivar` names the `@Skill` that sets it up.
+A `@Concept` takes part when it needs to fill several `@Artifact`s in a particular order or has a step that belongs to no single `@Artifact`. On its `@Spec`, the `@Concept` names the `@Skill` that sets it up and says when to run it.
 
-`@Set Up a Grove` collects these sections and runs each named `@Skill` with `@The User` before going through the remaining `@Artifact`s one at a time. Each `@Skill` leaves every `@Artifact` it answers for filled or stubbed.
+`@Set Up a Grove` collects these sections and follows each one with `@The User` before going through the remaining `@Artifact`s one at a time. Each `@Skill` leaves every `@Artifact` it answers for filled or stubbed.

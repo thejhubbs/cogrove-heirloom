@@ -28,7 +28,7 @@ Read `@Set Up a Grove`. Go on when you know each thing this `@Grove` waits on fr
 pycli heading_hook_py_script --heading-hook "Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup"
 ```
 
-Read the `answer` of each section to find the `@Skill` to run with `@The User`.
+Read the `answer` of each section to find which `@Skill` to run with `@The User` and when.
 
 #### Each Unfilled `@Artifact`
 
@@ -50,9 +50,9 @@ When the file is missing, blank or still just a template, ask “What do you use
 
 One sentence under Framing is enough (`@Orchard Standard - What the Machine Is For`). Give the file the title `<Name> Charter` and keep any other text they have written. If they skip the question, leave the file as it is and go on.
 
-### Set Up Each Participating `@Cultivar`
+### Set Up Each Participating `@Concept`
 
-With `@The User`, run the `@Skill` named in each section. If you already completed a `@Skill` as a prerequisite during this setup, continue with the next section.
+With `@The User`, follow each section and run its `@Skill` when the section calls for it. If you already completed a `@Skill` as a prerequisite during this setup, continue with the next section.
 
 ### Settle the Rest
 
@@ -61,16 +61,6 @@ What is left can be taken in any order.
 #### Each `@Artifact`
 
 For each `@Artifact` still unfilled, follow `@Artifact Standard - Filling`. Its parent is the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. Use the setup its parent carries or ask `@The User` for what its `@File Template` needs. Stub each `@Artifact` they skip or that nothing fills yet.
-
-#### A Remote
-
-A `@Grove` whose `git remote` lists `origin` has a `@Remote Repository`, and an `@Heirloom` (`@Orchard - Place`) keeps the official one, so neither is offered one. Where `git config --get create-a-remote-repository.made` prints an address, an earlier run made a `@Remote Repository` and stopped halfway, and `@Create a Remote Repository Skill` finishes it.
-
-Any other `@Grove` is offered one. Say what it means in these words, or plainer ones:
-
-"A private copy of this `@Grove` would be made on your own GitHub account, so what it has landed is kept beyond this `@Machine`. From then on each `@Landing` is made through a `@Staging Pull Request` there, with a `@Remote Quality Gate` that runs the Quality Gate on GitHub. Its run draws on your account's own allowance of minutes."
-
-On a yes, run `@Create a Remote Repository Skill`. On a no, nothing changes, and they can ask for one at any later time.
 
 #### A License
 
@@ -100,7 +90,7 @@ Write a no there for a warning that passes `@User Profile - Declined Warnings - 
 
 ## Completeness Condition
 
-`@The User` could begin work in this `@Grove` now. Each `@Artifact` it names is filled as its parent says, or stubbed where they skipped it or nothing fills it yet. Each warning that `@Start a Session` or `@Check a Grove` carries has their answer, with each no that can be kept written on their `@User Profile`, and they chose whether the `@Grove` is kept on GitHub knowing what that means. They chose what others may do with their work, or left the `LICENSE` as planted knowing what it offers once the `@Grove` is public. The `@Quality Gate` passes, or each failure left is before them. They know each `@Artifact` that was stubbed, anything still broken, and the address of the `@Remote Repository` where one was made.
+`@The User` could begin work in this `@Grove` now. They understand the choices each participating `@Concept` offered and know the outcome of each one. Each `@Artifact` the `@Grove` names is filled as its parent says, or stubbed where they skipped it or nothing fills it yet. Each warning that `@Start a Session` or `@Check a Grove` carries has their answer, with each no that can be kept written on their `@User Profile`. They chose what others may do with their work, or left the `LICENSE` as planted knowing what it offers once the `@Grove` is public. The `@Quality Gate` passes, or each failure left is before them. They know each `@Artifact` that was stubbed and anything still broken.
 
 ---
 

@@ -8,7 +8,7 @@ A `@Remote Repository` is a copy of a `@Grove` on the `@Version Control Forge` c
 
 A `@Grove` has a `@Remote Repository` when its `@Version Control Repository` has a `@Version Control - Remote` named `origin`. Under `@Grove - Planting`, a clone starts with a `@Remote Repository`. Under `@Create a Grove - Steps - No Origin`, a newly planted `@Grove` starts without one, even if its source has one. A `@Grove` without a `@Remote Repository` uses `@Landing - Local Landing` on its own `@Machine`. No step requires a `@Remote Repository`.
 
-`@Set Up a Grove` offers `@Create a Remote Repository`, but a `@Grove` gets a new `@Remote Repository` only when `@The User` asks for one.
+A `@Grove` gets a new `@Remote Repository` only when `@The User` asks for one.
 
 ---
 
@@ -53,6 +53,20 @@ The token never appears on a `@Command - Line`, in the output of a `@Py Script` 
 ## The One Forge
 
 `@GitHub Forge` is the only supported `@Version Control Forge` for a `@Remote Repository`. Every other `@Version Control Forge` is untested, and `@Make a Landing` refuses it before pushing anything.
+
+---
+
+## Takes Part in `@Grove` Setup
+
+`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
+
+Skip this section for an `@Heirloom` (`@Orchard - Place`), which keeps its official `@Remote Repository`.
+
+If `git config --get create-a-remote-repository.made` prints an address, run `@Create a Remote Repository Skill` to finish the earlier setup, even if `git remote` lists `origin`. Skip the offer when resuming setup or when `origin` already exists.
+
+Otherwise, ask `@The User` whether they want a private copy of their landed work on their own GitHub account. Explain that each `@Landing` would go through a `@Staging Pull Request` and that the `@Remote Quality Gate` uses their account's allowance of minutes, starting with the first push.
+
+If they agree, run `@Create a Remote Repository Skill`. If they decline, keep making each `@Landing` on this `@Machine`. They can ask for a `@Remote Repository` later.
 
 ---
 
