@@ -62,7 +62,7 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 
 def collect(heading_hook: str) -> list[dict]:
 	hook = _resolve_hook(heading_hook)
-	mention = f"@{hook[0]} - "
+	mention = f"@{hook[0]}"
 	sections: list[dict] = []
 	for system_probe_record in system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX])["system_probe_records"]:
 		path = system_probe_record["path"]

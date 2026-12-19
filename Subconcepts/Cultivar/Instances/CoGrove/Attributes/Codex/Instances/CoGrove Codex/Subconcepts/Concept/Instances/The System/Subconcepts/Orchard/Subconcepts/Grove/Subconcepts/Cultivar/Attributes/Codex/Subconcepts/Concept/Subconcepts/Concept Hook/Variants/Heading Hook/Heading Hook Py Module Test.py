@@ -18,7 +18,8 @@ import version_control_py_module
 #
 # The Reading Room reports overdue loans and includes a subsection. The Map
 # Room uses both hooks and puts its section on overdue loans under Lending.
-# The Periodicals desk writes the heading path in lower case.
+# The Periodicals desk writes the heading path in lower case. The Music Room
+# leaves an extra space after the name of the Front Desk.
 #
 # The Bindery only mentions the hook in a sentence. A visitor has copied a
 # section into the Guest Book, an `@Artifact` of the Reading Room.
@@ -46,6 +47,7 @@ def test_the_library_is_staged_and_the_front_desk_collects(library: Path, overdu
 def test_each_section_for_the_hook_is_collected(overdue: list[dict]) -> None:
 	assert [(section["concept"], section["path"], section["mdai_heading"]) for section in overdue] == [
 		(_MAP_ROOM, _spec(_MAP_ROOM), "Reports Overdue Loans"),
+		(_MUSIC_ROOM, _spec(_MUSIC_ROOM), "Reports Overdue Loans"),
 		(_PERIODICALS, _spec(_PERIODICALS), "Reports Overdue Loans"),
 		(_READING_ROOM, _spec(_READING_ROOM), "Reports Overdue Loans"),
 	]
@@ -64,6 +66,11 @@ def test_a_section_under_another_mdai_heading_is_collected(overdue: list[dict]) 
 #     ...And the lower-case heading path from the Periodicals desk still matches.
 def test_the_heading_path_is_case_insensitive(overdue: list[dict]) -> None:
 	assert _answer(overdue, concept=_PERIODICALS) == "A magazine is overdue after a week."
+
+
+#     ...And the Music Room leaves two spaces before the first hyphen.
+def test_extra_space_after_the_provider_still_matches(overdue: list[dict]) -> None:
+	assert _answer(overdue, concept=_MUSIC_ROOM) == "A score is overdue after two weeks."
 
 
 # ...But the Bindery only mentions the hook in a sentence and stays off the list.
@@ -130,6 +137,7 @@ _CONCEPTS = "Subconcepts/Cultivar/Instances/Town Library/Attributes/Codex/Instan
 _FRONT_DESK = "Front Desk"
 _READING_ROOM = "Reading Room"
 _MAP_ROOM = "Map Room"
+_MUSIC_ROOM = "Music Room"
 _PERIODICALS = "Periodicals"
 _BINDERY = "Bindery"
 
@@ -169,6 +177,10 @@ _FILES: dict[str, str] = {
 		"## Lending\n\nA map leaves the room for one day.\n\n"
 		f"### Reports Overdue Loans\n\n{_OVERDUE}\n\nA map is overdue after one day.\n\n---\n\n"
 		f"## Closes for a Holiday\n\n{_HOLIDAY}\n\nThe atlas case is locked.\n"
+	),
+	_spec(_MUSIC_ROOM): (
+		"# Music Room\n\n---\n\n"
+		"## Reports Overdue Loans\n\n`@Front Desk  - Provides a Heading Hook - Reports Overdue Loans`\n\nA score is overdue after two weeks.\n"
 	),
 	_spec(_PERIODICALS): (
 		"# Periodicals\n\n---\n\n"
