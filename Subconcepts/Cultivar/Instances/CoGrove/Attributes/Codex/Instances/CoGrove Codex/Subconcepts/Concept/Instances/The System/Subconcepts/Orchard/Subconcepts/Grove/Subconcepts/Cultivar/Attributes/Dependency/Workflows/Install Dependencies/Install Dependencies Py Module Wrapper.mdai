@@ -94,7 +94,7 @@ str
 
 ## GROVE_DEPENDENCY_INSTANCE
 
-`Grove Dependency Instance`, the name `dependency_files` gives `@Grove Dependency Instance`, where it gives each `@Dependency` the name of its `@Cultivar`.
+The name from `@Dependency Py Module Wrapper - GROVE_DEPENDENCY_INSTANCE`.
 
 ### Type
 
@@ -104,7 +104,7 @@ str
 
 ## grove_dependency_file
 
-Where `@Grove Dependency Instance` sits under `<root>`: the same place it sits in this `@Grove`, whether or not the file exists.
+Use `@Dependency Py Module Wrapper - grove_dependency_file` to locate `@Grove Dependency Instance`.
 
 ### Use
 
@@ -136,7 +136,7 @@ Path
 
 ## dependency_files
 
-The file of every `@Dependency` under `Subconcepts/Cultivar/Instances`, as (`@Cultivar - Name`, path), sorted by `@Cultivar - Name`, then `grove_dependency_file` under `GROVE_DEPENDENCY_INSTANCE` where that file exists. A `@Cultivar` with no `@Dependency` is skipped. Every reader of a `@Dependency` reads these files, and no other.
+Use `@Dependency Py Module Wrapper - dependency_files` to find the files the installer reads.
 
 ### Use
 

@@ -10,12 +10,9 @@ from pathlib import Path
 
 import py_bootstrap
 
-import concept_py_module
-import ide_extension_management_py_module as extensions
-import ide_py_module
+import dependency_py_module
 import mdai_file_py_module
 import orchard_py_module
-import cultivar_py_module
 
 
 # No third-party imports. This runs before the packages it installs exist.
@@ -26,12 +23,7 @@ NODE_LOCKFILE_NAME = "package-lock.json"
 _PYTHON_VERSION_FILE = ".python-version"
 _NODE_VERSION_FILE = ".nvmrc"
 _PYPROJECT = "pyproject.toml"
-# The plain-text name `@Grove Dependency Instance` is read under, where each
-# `@Dependency` is read under the name of its `@Cultivar`.
-GROVE_DEPENDENCY_INSTANCE = "Grove Dependency Instance"
-
-_GROVE_DEPENDENCY = "Grove Dependency"
-_INSTANCES_COLLECTOR = "Instances"
+GROVE_DEPENDENCY_INSTANCE = dependency_py_module.GROVE_DEPENDENCY_INSTANCE
 
 _DECLARED_PREFIX = "# declared:"
 _COMMANDS_MDAI_BODY_SECTION = "Commands"
@@ -179,28 +171,11 @@ def describe_declarations(declarations: Declarations) -> str:
 # ---------------------------------------------------------------------------
 
 def dependency_files(root: Path) -> list[tuple[str, Path]]:
-	# The one walk. Check a Grove reads these same files.
-	found: list[tuple[str, Path]] = []
-	for cultivar_root in cultivar_py_module.iter_peer_cultivars(root):
-		path = _dependency_file(cultivar_root)
-		if path is None:
-			continue
-		found.append((cultivar_root.name, path))
-	grove = grove_dependency_file(root)
-	if grove.is_file():
-		found.append((GROVE_DEPENDENCY_INSTANCE, grove))
-	return found
+	return dependency_py_module.dependency_files(root)
 
 
 def grove_dependency_file(root: Path) -> Path:
-	# `@Grove Dependency Instance` sits at the same place in whichever `@Grove`
-	# `root` is.
-	collector = concept_py_module.Concept.parse(_GROVE_DEPENDENCY).collector(_INSTANCES_COLLECTOR)
-	return (
-		root
-		/ collector.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
-		/ f"{GROVE_DEPENDENCY_INSTANCE}/{GROVE_DEPENDENCY_INSTANCE}.mdai"
-	)
+	return dependency_py_module.grove_dependency_file(root)
 
 
 def collect_declarations(root: Path) -> Declarations:
@@ -214,14 +189,6 @@ def collect_declarations(root: Path) -> Declarations:
 		if git_ignore is not None:
 			declarations.git_ignores.append(git_ignore)
 	return declarations
-
-
-def _dependency_file(cultivar_root: Path) -> Path | None:
-	name = cultivar_root.name
-	path = cultivar_root / (
-		f"Attributes/Dependency/Instances/{name} Dependency/{name} Dependency.mdai"
-	)
-	return path if path.is_file() else None
 
 
 def _read_dependency(
@@ -297,7 +264,9 @@ class DeclaredIdeExtension:
 
 
 def declared_ide_extensions(declarations: Declarations) -> list[DeclaredIdeExtension]:
-	# Names compare without case, and the first spelling read is the one kept.
+	# Reading commands and packages before installation must work without the editor.
+	import ide_extension_management_py_module as extensions
+
 	names: dict[str, str] = {}
 	cultivars: dict[str, list[str]] = {}
 	for extension in declarations.ide_extensions:
@@ -808,6 +777,9 @@ def _write_version_files(root: Path, *, floors: dict[str, tuple[int, ...]]) -> l
 # ---------------------------------------------------------------------------
 
 def _recommend(root: Path, *, extension_ids: list[str], check_only: bool = False) -> str | None:
+	import ide_extension_management_py_module as extensions
+	import ide_py_module
+
 	try:
 		return extensions.recommend(root, extension_ids=extension_ids, check_only=check_only)
 	except ide_py_module.IdeError as exc:
