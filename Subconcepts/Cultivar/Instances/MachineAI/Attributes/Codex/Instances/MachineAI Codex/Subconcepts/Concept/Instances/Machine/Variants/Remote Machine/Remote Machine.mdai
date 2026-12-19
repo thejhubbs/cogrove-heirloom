@@ -24,7 +24,7 @@ A `@Grove` is deployed to a `@Remote Machine` only when `@The User` asks. Each l
 
 ## The Server Copy of a `@Grove`
 
-The server copy of a `@Grove` holds and runs only released work, and all development takes place in other copies. Each `@Artifact` belongs to the `@Remote Machine` alone, as does everything else git leaves untracked.
+A `@Grove` that `@The User` deploys to a `@Remote Machine` holds and runs only released work there. The `@Heirloom` that serves the `@Orchard` on a `@Remote Machine` follows its `@Heirloom - Channel`, so it can hold unreleased work from the `@Staging Branch`. All development takes place in other copies. Each `@Artifact` belongs to the `@Remote Machine` alone, as does everything else git leaves untracked.
 
 ---
 
