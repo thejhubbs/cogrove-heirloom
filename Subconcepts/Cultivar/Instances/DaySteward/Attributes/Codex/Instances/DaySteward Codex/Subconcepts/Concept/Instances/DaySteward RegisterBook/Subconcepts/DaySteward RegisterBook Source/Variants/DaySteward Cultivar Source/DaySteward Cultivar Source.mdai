@@ -18,7 +18,7 @@ The `@Agent` reads the source according to the `@Concept` in the peer `@Cultivar
 
 ## Offering
 
-The peer `@Cultivar` uses its `@Grove Set Up Cultivar Hook` to offer the source to `@The User` and set it up like any other source.
+The peer `@Cultivar` uses `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup` to offer the source to `@The User` and set it up like any other source.
 
 ---
 

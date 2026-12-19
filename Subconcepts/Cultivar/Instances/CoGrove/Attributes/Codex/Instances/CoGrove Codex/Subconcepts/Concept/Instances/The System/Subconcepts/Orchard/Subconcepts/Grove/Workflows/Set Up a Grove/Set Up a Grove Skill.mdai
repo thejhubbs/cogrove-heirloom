@@ -22,9 +22,13 @@ With `@The User`, give this `@Grove` what only they hold, so that it is ready to
 
 Read `@Set Up a Grove`. Go on when you know each thing this `@Grove` waits on from `@The User`.
 
-#### Each Filed Set Up
+#### Find Who Takes Part in `@Grove` Setup
 
-A `@Cultivar` whose set up is a whole of its own files it on `@Grove Set Up Cultivar Hook`. `pycli system_probe_py_script --parent-concept "Grove Set Up Cultivar Hook" --facet skill` lists each one.
+```
+pycli heading_hook_py_script --heading-hook "Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup"
+```
+
+Read the `answer` of each section to find the `@Skill` to run with `@The User`.
 
 #### Each Unfilled `@Artifact`
 
@@ -46,9 +50,9 @@ When the file is missing, blank or still just a template, ask “What do you use
 
 One sentence under Framing is enough (`@Orchard Standard - What the Machine Is For`). Give the file the title `<Name> Charter` and keep any other text they have written. If they skip the question, leave the file as it is and go on.
 
-### Run Each Filed Set Up
+### Set Up Each Participating `@Cultivar`
 
-Run the `@Skill` of each filed set up with `@The User` first, since each fills its `@Artifact`s in an order of its own, and leaves each it answers for filled or stubbed (`@Grove Set Up Cultivar Hook - Aggregation`).
+With `@The User`, run the `@Skill` named in each section. If you already completed a `@Skill` as a prerequisite during this setup, continue with the next section.
 
 ### Settle the Rest
 
@@ -56,7 +60,7 @@ What is left can be taken in any order.
 
 #### Each `@Artifact`
 
-Its parent is the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. The parent says how it is filled (`@Artifact Standard - Filling`): by the setup the parent carries, or from its `@File Template`, asking `@The User` for what it needs. One they skip, or that nothing fills yet, is stubbed.
+For each `@Artifact` still unfilled, follow `@Artifact Standard - Filling`. Its parent is the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. Use the setup its parent carries or ask `@The User` for what its `@File Template` needs. Stub each `@Artifact` they skip or that nothing fills yet.
 
 #### A Remote
 

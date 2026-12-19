@@ -19,3 +19,11 @@ Each `@Grove` decides exactly what to show, and `@GroveHost` serves what the `@G
 ### Secure
 
 What a `@Grove` does not declare stays out of reach, whatever else the `@Machine` holds.
+
+---
+
+## Takes Part in `@Grove` Setup
+
+`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
+
+Run `@Set Up GroveHost Skill` with `@The User`.
