@@ -4,6 +4,12 @@ A `@System Term` tells a writer which `@Concept` a word names in each context an
 
 ---
 
+## Provides an `@Instance Hook`
+
+A `@Cultivar` files an `@Instance` when writers need to agree on what a word means or how to use it. Each `@Instance` contributes the rules for one word to the vocabulary of the `@Grove`. Each time `@Check for Forbidden Words` checks a change, it gathers the forbidden uses from every filed `@Instance`.
+
+---
+
 ## Bare Use
 
 A word is bare if it is neither part of a `@Concept Reference` nor used as `## Allows` prescribes.

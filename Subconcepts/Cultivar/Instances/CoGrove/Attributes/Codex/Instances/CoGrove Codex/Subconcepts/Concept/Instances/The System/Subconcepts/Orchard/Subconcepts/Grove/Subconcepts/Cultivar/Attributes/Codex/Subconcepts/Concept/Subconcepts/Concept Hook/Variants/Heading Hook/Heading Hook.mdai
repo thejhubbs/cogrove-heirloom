@@ -6,7 +6,7 @@ A `@Heading Hook` lets a `@Concept` specify what to do when another `@Concept` r
 
 ## Providing a `@Heading Hook`
 
-The `@Concept Hook - Provider` says when the `@Heading Hook` runs, what each `@Concept Hook - Consumer` writes and what the `@Concept Hook - Provider` does with it.
+The `@Concept Hook - Provider` has work to do even when nobody uses the `@Heading Hook`. The `@Concept Hook - Provider` says when in that work it calls for a response, what each `@Concept Hook - Consumer` supplies and how it acts on each response.
 
 ---
 

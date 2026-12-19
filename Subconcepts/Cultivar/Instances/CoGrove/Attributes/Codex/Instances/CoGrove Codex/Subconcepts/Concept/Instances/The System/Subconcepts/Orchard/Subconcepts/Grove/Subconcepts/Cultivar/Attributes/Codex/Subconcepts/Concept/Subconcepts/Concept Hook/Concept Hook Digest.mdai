@@ -10,12 +10,22 @@ Use a `@Tag Hook` when a reader needs to know that a `@Concept` applies to a fil
 
 ### `@Heading Hook`
 
-Use a `@Heading Hook` when each contribution fits in one section and the `@Concept Hook - Provider` needs to find and act on every one. `@Rename a Grove` follows the instructions in each section that says what relies on the name of the `@Grove`.
+Use a `@Heading Hook` when a `@Concept` needs to respond to something another `@Concept` does. If the work sounds like “when a `@Grove` changes its name, do this,” the response belongs in a section of the `@Concept` that needs to act.
 
 ### `@Instance Hook`
 
-Use an `@Instance Hook` when each contribution needs a `@Concept` of its own, such as a `@Skill` to set up a `@Cultivar`.
+Use an `@Instance Hook` when the `@Concept Hook - Provider` defines what belongs in a collection and each `@Instance` contributes a member.
 
 ### `@Facet` as a `@Concept Hook`
 
 Use a `@Facet` when any `@Concept` can contribute a whole file in a shared format. `@Facet Standard - A Facet a Cultivar Defines` says how to define one.
+
+---
+
+## What If Nobody Contributes?
+
+Could the `@Concept Hook - Provider` still do the job it promised if nobody contributed?
+
+`@Delete a Grove` still deletes the `@Grove` when nobody needs to clean up afterward. A `@Concept` that does need to clean up uses a `@Heading Hook`.
+
+With no `@Instance` of `@Quality Gate`, there is no `@Quality Gate - Check` to run. With no `@Instance` of `@System Term`, there are no rules for words to apply. In each case the `@Instance Hook` lets the contributors define the work itself.

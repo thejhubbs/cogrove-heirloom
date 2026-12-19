@@ -6,7 +6,7 @@ A `@Concept Hook` lets one `@Concept` extend another without changing it.
 
 ## Provider
 
-The `## Provider` is the `@Concept` that defines the `@Concept Hook`. The `## Provider` says how the `@Concept Hook` works without having to know which `@Concept`s will use it.
+The `## Provider` is the `@Concept` that defines the `@Concept Hook`. The `## Provider` says what a `## Consumer` can contribute and what happens to the contribution, without having to know in advance who will contribute.
 
 ---
 

@@ -1,0 +1,21 @@
+# Instance Hook Standard
+
+---
+
+## Providing an `@Instance Hook`
+
+Under `` ## Provides an `@Instance Hook` `` on its `@Spec`, the `@Concept Hook - Provider` says what each `@Instance` supplies, when it gathers the contributions and what it does with them.
+
+A reader of the `@Spec` can tell when to file an `@Instance` and how to name it.
+
+---
+
+## Using an `@Instance Hook`
+
+The `@Concept Hook - Consumer` files the `@Instance` in its own `@Codex`. When the `@Concept Hook - Provider` belongs to another `@Codex`, the `@Concept Hook - Consumer` files the `@Instance` through a `@Concept Shell`.
+
+---
+
+## Collecting
+
+The `@Concept Hook - Provider` uses `@System Probe` to find each `@Instance` filed under it across the `@Cultivar - Ecosystem`.

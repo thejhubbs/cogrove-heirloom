@@ -1,29 +1,15 @@
 # Instance Hook
 
-An `@Instance Hook` lets a `@Cultivar` file work for another `@Concept` to run.
+An `@Instance Hook` lets a `@Concept` gather contributions from every `@Instance` filed under it.
 
 ---
 
 ## Providing an `@Instance Hook`
 
-An `@Instance Hook` is a `@Concept` whose `@Spec` answers the following questions, each under its own `@Mdai Heading`.
-
-### Name
-
-How does the `@Concept Hook - Consumer` name the `@Instance`?
-
-### Earns Its Place
-
-When does a `@Cultivar` need to file an `@Instance`?
-
-### Aggregation
-
-What does each `@Instance` have to provide, and when does the `@Concept Hook - Provider` run it?
+The `@Concept Hook - Provider` defines what each `@Instance` can supply and how it uses the collection as a whole. The collection can consist of rules to apply or work to run. Until someone files an `@Instance`, the collection is empty.
 
 ---
 
 ## Using an `@Instance Hook`
 
-A `@Cultivar` uses an `@Instance Hook` by filing an `@Instance` in its own `@Codex`. When the `@Instance Hook` belongs to another `@Cultivar`, the `@Concept Hook - Consumer` files the `@Instance` through a `@Concept Shell`. The `@Instance` travels with the `@Cultivar` that filed it.
-
-Once the `@Instance` is filed, the `@Concept Hook - Provider` finds it through `@System Probe`.
+Once a `@Concept Hook - Consumer` files an `@Instance` of the `@Concept Hook - Provider`, the next collection includes it without any further registration.
