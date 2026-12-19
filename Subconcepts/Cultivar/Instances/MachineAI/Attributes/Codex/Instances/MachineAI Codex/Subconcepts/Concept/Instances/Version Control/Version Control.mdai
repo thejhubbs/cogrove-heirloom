@@ -4,6 +4,18 @@ Keeping the history of a set of files, so that what was made can be recovered, c
 
 ---
 
+## History
+
+A caller can read the commits that led to a version, compare two versions and recover a file as it stood at a commit. Each commit has an id and a message.
+
+---
+
+## Lineage
+
+A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled integration identifies the work it brought in. How much of the history inside that work stays separately readable depends on the system.
+
+---
+
 ## Tracked
 
 A file whose history a `@Version Control Repository` keeps.

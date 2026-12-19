@@ -23,13 +23,16 @@ def run_git_raw(
 	# stdin_text feeds a payload to git's stdin (e.g. a NUL-separated
 	# pathspec via ``--pathspec-from-file=-``), keeping an unbounded path
 	# list off the argv and clear of the length cap of a `@Command - Line`.
-	return subprocess.run(
-		["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
-		capture_output=True,
-		text=True,
-		encoding="utf-8",
-		input=stdin_text,
-	)
+	try:
+		return subprocess.run(
+			["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
+			capture_output=True,
+			text=True,
+			encoding="utf-8",
+			input=stdin_text,
+		)
+	except OSError as exc:
+		raise RuntimeError(f"Could not run Git: {exc}") from None
 
 
 def run_git(*args: str, root: Path | None = None) -> str:
@@ -154,9 +157,40 @@ def _remote_refusal(output: str) -> str:
 # `@Version Control Branch`
 # ---------------------------------------------------------------------------
 
+def current_commit(*, root: Path | None = None) -> str:
+	return run_git("rev-parse", "--verify", "HEAD", root=root).strip()
+
+
 def commit_of(name: str, *, root: Path | None = None) -> str | None:
-	result = run_git_raw("rev-parse", "-q", "--verify", f"{name}^{{commit}}", root=root)
-	return result.stdout.strip() if result.returncode == 0 else None
+	result = run_git_raw("rev-parse", "-q", "--verify", "--end-of-options", f"{name}^{{commit}}", root=root)
+	if result.returncode == 1:
+		return None
+	if result.returncode:
+		raise RuntimeError(f"Could not read the commit: {result.stderr.strip()}")
+	return result.stdout.strip()
+
+
+def branch_commit(name: str, *, root: Path | None = None) -> str | None:
+	return commit_of(f"refs/heads/{name}", root=root)
+
+
+def valid_branch_name(name: str, *, root: Path | None = None) -> bool:
+	result = run_git_raw("check-ref-format", "--branch", name, root=root)
+	# A shorthand for another name, such as @{-1}, is no name of its own.
+	return result.returncode == 0 and result.stdout.rstrip("\n") == name
+
+
+def valid_commit_id(name: str) -> bool:
+	return re.fullmatch(r"[0-9a-f]{7,40}|[0-9a-f]{64}", name) is not None
+
+
+def common_commit(*, left: str, right: str, root: Path | None = None) -> str | None:
+	result = run_git_raw("merge-base", left, right, root=root)
+	if result.returncode == 1:
+		return None
+	if result.returncode:
+		raise RuntimeError(f"Could not compare the histories: {result.stderr.strip()}")
+	return result.stdout.strip()
 
 
 def is_ancestor(*, ancestor: str, descendant: str, root: Path | None = None) -> bool:
@@ -167,8 +201,111 @@ def is_ancestor(*, ancestor: str, descendant: str, root: Path | None = None) -> 
 
 
 def current_version_control_branch(*, root: Path | None = None) -> str | None:
-	result = run_git_raw("symbolic-ref", "--short", "-q", "HEAD", root=root)
-	return result.stdout.strip() if result.returncode == 0 else None
+	result = run_git_raw("symbolic-ref", "-q", "HEAD", root=root)
+	if result.returncode == 1:
+		return None
+	if result.returncode:
+		raise RuntimeError(f"Could not read the open `@Version Control Branch`: {result.stderr.strip()}")
+	return result.stdout.strip().removeprefix("refs/heads/")
+
+
+def advance_branch(name: str, *, expected: str, commit: str, root: Path | None = None) -> None:
+	# The old value is part of the write. Even an intervening move onto
+	# another ancestor of the new commit invalidates the caller's review.
+	if not is_ancestor(ancestor=expected, descendant=commit, root=root):
+		raise RuntimeError(f"Moving `{name}` there would lose history.")
+	if any(tree.version_control_branch == name for tree in registered_worktrees(root=root).values()):
+		raise RuntimeError(f"`{name}` is open in a folder.")
+	run_git("update-ref", f"refs/heads/{name}", commit, expected, root=root)
+
+
+def integrate_branch(
+	name: str, *, expected: str, commit: str, title: str, summary: str, root: Path | None = None
+) -> str:
+	if not is_ancestor(ancestor=expected, descendant=commit, root=root):
+		raise RuntimeError(f"The work lacks part of the history of `{name}`.")
+	merged = run_git(
+		"commit-tree", f"{commit}^{{tree}}", "-p", expected, "-p", commit,
+		"-m", title, "-m", summary, root=root,
+	).strip()
+	advance_branch(name, expected=expected, commit=merged, root=root)
+	return merged
+
+
+# ---------------------------------------------------------------------------
+# `@Version Control - History` and `@Version Control - Lineage`
+# ---------------------------------------------------------------------------
+
+def commits(
+	*, since: str | None, until: str, integrations_only: bool = False, root: Path | None = None
+) -> list[tuple[str, str]]:
+	options = ["--first-parent", "--merges"] if integrations_only else []
+	span = until if since is None else f"{since}..{until}"
+	return _titles(*options, span, root=root)
+
+
+def first_commits(commit: str, *, root: Path | None = None) -> list[tuple[str, str]]:
+	return _titles("--max-parents=0", commit, root=root)
+
+
+def _titles(*args: str, root: Path | None) -> list[tuple[str, str]]:
+	listed = run_git("log", "-z", "--format=%H%x00%s", *args, "--", root=root)
+	parts = listed.removesuffix("\0").split("\0") if listed else []
+	return list(zip(parts[::2], parts[1::2], strict=True))
+
+
+def commit_count(*, since: str, until: str, root: Path | None = None) -> int:
+	return int(run_git("rev-list", "--count", f"{since}..{until}", "--", root=root))
+
+
+def changed_paths(*, old: str, new: str, removed_only: bool = False, root: Path | None = None) -> list[str]:
+	options = ["--diff-filter=D"] if removed_only else []
+	return run_git_list("diff", "--name-only", "--no-renames", "-z", *options, old, new, "--", root=root)
+
+
+def same_files(*, left: str, right: str, root: Path | None = None) -> bool:
+	trees = run_git("rev-parse", f"{left}^{{tree}}", f"{right}^{{tree}}", root=root).splitlines()
+	return trees[0] == trees[1]
+
+
+def join_history(commit: str, *, expected: str, message: str, root: Path | None = None) -> str:
+	# The files, including any work on disk, stay as they were.
+	joined = run_git(
+		"commit-tree", f"{expected}^{{tree}}", "-p", expected, "-p", commit, "-m", message, root=root
+	).strip()
+	run_git("update-ref", "-m", message.splitlines()[0], "HEAD", joined, expected, root=root)
+	return joined
+
+
+def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:
+	return bool(run_git_list("--literal-pathspecs", "ls-tree", "--name-only", "-z", commit, "--", path, root=root))
+
+
+def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
+	if not holds_path(path, commit=commit, root=root):
+		return None
+	return run_git("cat-file", "blob", f"{commit}:{path}", root=root)
+
+
+def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str] | None:
+	if not holds_path(path, commit=commit, root=root):
+		return None
+	return run_git_list("ls-tree", "-d", "--name-only", "-z", f"{commit}:{path}", root=root)
+
+
+def tags(*, prefix: str = "", root: Path | None = None) -> dict[str, str]:
+	listed = run_git("for-each-ref", "--format=%(objectname) %(refname:strip=2)", "refs/tags", root=root)
+	found = {}
+	for line in listed.splitlines():
+		held, _, name = line.partition(" ")
+		if name.startswith(prefix):
+			found[name] = held
+	return found
+
+
+def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
+	# Keep a plain tag even where a machine signs tags by default.
+	run_git("tag", "--no-sign", "--", name, commit, root=root)
 
 
 # ---------------------------------------------------------------------------
@@ -179,12 +316,14 @@ def paths_held_by_add(*, root: Path | None = None) -> list[str]:
 	return sorted(set(run_git_list("diff", "--cached", "--name-only", "--no-renames", "-z", root=root)))
 
 
-def uncommitted_paths(*, root: Path | None = None) -> list[str]:
-	# What ``git status`` lists. A path that is `@Version Control - Ignored` is
-	# not listed.
-	tracked = run_git_list("diff", "HEAD", "--name-only", "--no-renames", "-z", root=root)
-	untracked = run_git_list("ls-files", "--others", "--exclude-standard", "-z", root=root)
-	return sorted(set(tracked) | set(untracked))
+def uncommitted_paths(*, tracked_only: bool = False, root: Path | None = None) -> list[str]:
+	# The working copy can match the last commit even while the index holds
+	# an edit. Include both comparisons, also in a repository with no commits.
+	paths = set(paths_held_by_add(root=root))
+	paths.update(run_git_list("diff", "--name-only", "--no-renames", "-z", root=root))
+	if not tracked_only:
+		paths.update(run_git_list("ls-files", "--others", "--exclude-standard", "-z", root=root))
+	return sorted(paths)
 
 
 def untracked_in_the_way(*, old: str, new: str, root: Path | None = None) -> list[str]:
@@ -217,10 +356,18 @@ def untracked_in_the_way(*, old: str, new: str, root: Path | None = None) -> lis
 # ---------------------------------------------------------------------------
 
 def merge_in_progress(*, root: Path | None = None) -> bool:
-	# Asked of git, never read from ``.git/MERGE_HEAD``: in a
-	# `@Version Control Worktree` ``.git`` is a file, and ``MERGE_HEAD`` sits
-	# under ``.git/worktrees/<name>/`` of the folder that holds the history.
-	return run_git_raw("rev-parse", "-q", "--verify", "MERGE_HEAD", root=root).returncode == 0
+	return merging_commit(root=root) is not None
+
+
+def merging_commit(*, root: Path | None = None) -> str | None:
+	# In a linked worktree the state belongs to that folder alone.
+	return commit_of("MERGE_HEAD", root=root)
+
+
+def fast_forward(commit: str, *, expected: str, root: Path | None = None) -> None:
+	if current_commit(root=root) != expected:
+		raise RuntimeError("The open folder moved while the work was reviewed.")
+	run_git("merge", "--ff-only", "--no-overwrite-ignore", "-q", commit, root=root)
 
 
 def preview_merge(*, head: str, commit: str, root: Path | None = None) -> tuple[str, list[str]]:
@@ -240,6 +387,13 @@ def preview_merge(*, head: str, commit: str, root: Path | None = None) -> tuple[
 # ---------------------------------------------------------------------------
 # `@Version Control Worktree`
 # ---------------------------------------------------------------------------
+
+def worktree_root(*, root: Path | None = None) -> Path | None:
+	result = run_git_raw("rev-parse", "--show-toplevel", root=root)
+	if result.returncode:
+		return None
+	return Path(result.stdout.removesuffix("\n")).resolve()
+
 
 @dataclass(frozen=True)
 class Worktree:

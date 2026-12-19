@@ -82,5 +82,5 @@ def _base() -> dict:
 	return {
 		"version_control_branch": version_control_py_module.current_version_control_branch(),
 		"staging_branch": staging_branch,
-		"head": version_control_py_module.run_git("rev-parse", "HEAD").strip(),
+		"head": version_control_py_module.current_commit(),
 	}

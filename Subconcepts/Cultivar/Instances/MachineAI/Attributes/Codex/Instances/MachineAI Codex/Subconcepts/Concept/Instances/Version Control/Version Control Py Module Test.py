@@ -202,3 +202,63 @@ def test_a_worktree_of_a_bare_repository_is_named_beside_the_bare_one(grove: Pat
 	registered = version_control_py_module.registered_worktrees(root=grove / "beside")
 	assert registered[bare.resolve()].bare
 	assert not registered[(grove / "beside").resolve()].bare
+
+
+def test_a_branch_and_tag_can_name_different_commits_with_the_same_name(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	_git("branch", "ready", root=grove)
+	second = _commit(grove, message="next")
+	version_control_py_module.make_tag("ready", commit=second)
+	assert version_control_py_module.branch_commit("ready") == first
+	assert version_control_py_module.tags(prefix="rea") == {"ready": second}
+	assert version_control_py_module.commits(since=first, until=second) == [(second, "next")]
+	assert version_control_py_module.commits(since=second, until=second) == []
+	assert version_control_py_module.common_commit(left=second, right=first) == first
+	assert version_control_py_module.same_files(left=first, right=second)
+	assert version_control_py_module.first_commits(second) == [(first, "root")]
+	assert version_control_py_module.text_at("missing", commit=first) is None
+	with pytest.raises(RuntimeError):
+		version_control_py_module.make_tag("ready", commit=first)
+	assert version_control_py_module.tags()["ready"] == second
+
+
+def test_history_distinguishes_a_missing_path_from_an_unreadable_commit(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	_write(grove, rel="[old]/sub/note")
+	_git("add", "-A", root=grove)
+	last = _commit(grove, message="folder")
+	assert version_control_py_module.folders_at("[old]", commit=first) is None
+	assert version_control_py_module.folders_at("[old]", commit=last) == ["sub"]
+	assert version_control_py_module.text_at("[old]/sub/note", commit=last) == "x"
+	assert version_control_py_module.changed_paths(old=last, new=first, removed_only=True) == ["[old]/sub/note"]
+	with pytest.raises(RuntimeError):
+		version_control_py_module.holds_path("[old]", commit="nowhere")
+	with pytest.raises(RuntimeError):
+		version_control_py_module.common_commit(left=first, right="nowhere")
+
+
+def test_a_local_move_cannot_discard_work_or_pass_another_writers_update(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	_git("branch", "ready", root=grove)
+	next_commit = _commit(grove, message="one")
+	last = _commit(grove, message="two")
+	version_control_py_module.advance_branch("ready", expected=first, commit=next_commit)
+	with pytest.raises(RuntimeError):
+		version_control_py_module.advance_branch("ready", expected=first, commit=last)
+	with pytest.raises(RuntimeError):
+		version_control_py_module.advance_branch("ready", expected=next_commit, commit=first)
+	with pytest.raises(RuntimeError):
+		version_control_py_module.integrate_branch(
+			"ready", expected=next_commit, commit=first, title="too early", summary="missing one"
+		)
+	assert version_control_py_module.branch_commit("ready") == next_commit
+	assert version_control_py_module.current_commit() == last
+
+
+def test_prepared_work_is_visible_even_if_the_file_on_disk_matches_the_commit(grove: Path) -> None:
+	path = grove / ".gitignore"
+	original = path.read_bytes()
+	path.write_bytes(b"later/")
+	_git("add", ".gitignore", root=grove)
+	path.write_bytes(original)
+	assert version_control_py_module.uncommitted_paths(tracked_only=True) == [".gitignore"]

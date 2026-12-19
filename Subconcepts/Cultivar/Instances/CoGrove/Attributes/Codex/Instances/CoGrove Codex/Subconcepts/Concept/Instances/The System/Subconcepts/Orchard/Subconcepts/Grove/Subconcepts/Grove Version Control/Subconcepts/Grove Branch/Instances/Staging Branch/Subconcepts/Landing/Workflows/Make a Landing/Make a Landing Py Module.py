@@ -23,7 +23,7 @@ _INSTALL = "install_dependencies_py_script"
 def make_a_landing(
 	*, name: str | None = None, title: str | None = None, summary: str | None = None
 ) -> dict:
-	head = _head()
+	head = version_control_py_module.current_commit()
 	staging_branch = grove_version_control_py_module.staging_branch_commit()
 	if staging_branch is None:
 		raise RuntimeError("this `@Grove` has no `@Staging Branch`")
@@ -103,7 +103,7 @@ def make_a_landing(
 			findings=[finding for finding in gate["findings"] if finding["severity"] == "error"],
 		)
 	uncommitted = version_control_py_module.uncommitted_paths()
-	if _head() != head or uncommitted or version_control_py_module.merge_in_progress():
+	if version_control_py_module.current_commit() != head or uncommitted or version_control_py_module.merge_in_progress():
 		return _refused(
 			base,
 			status="changed",
@@ -116,25 +116,16 @@ def make_a_landing(
 	if remote is not None:
 		return _land_on_remote(base, staging_changeset=staging_changeset, remote=remote)
 
-	# The `@Staging Changeset` holds the `@Staging Branch` already, so the merge of the
-	# two has its own tree, and the commit is made from it with no `@Grove` on the
-	# `@Staging Branch` and no file touched.
-	landing = version_control_py_module.run_git(
-		"commit-tree", f"{head}^{{tree}}",
-		"-p", staging_branch,
-		"-p", head,
-		"-m", staging_changeset["title"],
-		"-m", staging_changeset["summary"],
-	).strip()
-	# Git refuses this push when the `@Staging Branch` has moved since it was read,
-	# and when any `@Grove` has it open.
-	push = version_control_py_module.run_git_raw("push", ".", f"{landing}:refs/heads/{_STAGING_BRANCH}")
-	if push.returncode != 0:
-		return _refused(
-			base,
-			status="push_refused",
-			reason=f"git refused to move the `@Staging Branch`: {(push.stderr or push.stdout).strip()}",
+	try:
+		landing = version_control_py_module.integrate_branch(
+			_STAGING_BRANCH,
+			expected=staging_branch,
+			commit=head,
+			title=staging_changeset["title"],
+			summary=staging_changeset["summary"],
 		)
+	except RuntimeError as exc:
+		return _refused(base, status="push_refused", reason=f"The `@Staging Branch` did not move. {exc}")
 	return {**base, "ok": True, "status": "landed", "staging_branch": landing, "name": staging_changeset["name"]}
 
 
@@ -323,7 +314,7 @@ def _staging_changeset(base: dict, *, name: str | None, title: str | None, summa
 		name = version_control_branch
 	elif not name:
 		return _unnamed(base, said="has no name. Run again with a name, a title and a summary")
-	elif name in _VERSION_CONTROL_BRANCHES or not _is_version_control_branch_name(name):
+	elif name in _VERSION_CONTROL_BRANCHES or not version_control_py_module.valid_branch_name(name):
 		return _unnamed(
 			base,
 			said=f"cannot be named `{name}`: its name is one git takes for a `@Version Control Branch`, and none of "
@@ -345,10 +336,6 @@ def _unnamed(base: dict, *, said: str) -> dict:
 		status="unnamed",
 		reason=f"You have {_count(base)} to land, and the `@Staging Changeset` {said}.",
 	)
-
-
-def _is_version_control_branch_name(name: str) -> bool:
-	return version_control_py_module.run_git_raw("check-ref-format", "--branch", name).returncode == 0
 
 
 def _in_the_way(base: dict) -> dict | None:
@@ -396,13 +383,7 @@ def _count(base: dict) -> str:
 
 
 def _waiting(*, staging_branch: str, head: str) -> list[dict]:
-	listed = version_control_py_module.run_git("log", "--format=%H%x00%s", f"{staging_branch}..{head}")
-	waiting = []
-	for line in listed.splitlines():
-		sha, _, subject = line.partition("\0")
-		waiting.append({"sha": sha, "subject": subject})
-	return waiting
-
-
-def _head() -> str:
-	return version_control_py_module.run_git("rev-parse", "HEAD").strip()
+	return [
+		{"sha": commit, "subject": title}
+		for commit, title in version_control_py_module.commits(since=staging_branch, until=head)
+	]

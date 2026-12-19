@@ -97,7 +97,7 @@ dict
 
 ### Raises
 
-`sync_a_grove` raises `ValueError` if `folder` is not the `@Folder - Root` of a `@Grove`. `sync_a_grove` raises `RuntimeError` if the source cannot be read, the source has no commit or a git step fails. Before raising the error, `sync_a_grove` tries to abort any merge it opened and says whether the abort succeeded.
+`sync_a_grove` raises `ValueError` if `folder` is not the `@Folder - Root` of a `@Grove`. `sync_a_grove` raises `RuntimeError` if the source cannot be read, the source has no commit or a `@Version Control` operation fails. Before raising the error, `sync_a_grove` tries to abort any merge it opened and says whether the abort succeeded.
 
 ---
 
@@ -160,7 +160,7 @@ As `sync_a_grove`.
 
 ## join_histories
 
-When the current `@Version Control Branch` of the `@Grove` at `folder` shares no commit with the `@Heirloom`, join their histories at the commit the `@Grove` was planted from. Under `@Sync a Grove - A Grove Planted Before History Was Kept - The Join`, `join_histories` uses `git commit-tree` to make one commit with the current tree. The parents of the join commit are the previous commit on the `@Version Control Branch` and `planted_from`, in that order.
+When the current `@Version Control Branch` of the `@Grove` at `folder` shares no commit with the `@Heirloom`, join their histories at the commit the `@Grove` was planted from. Under `@Sync a Grove - A Grove Planted Before History Was Kept - The Join`, `join_histories` calls `@Version Control Py Module Wrapper - join_history`. The new commit keeps the files as they stand and identifies `planted_from` as the point the two histories share.
 
 `join_histories` moves the `@Version Control Branch` to the new commit only if it still points to the commit read at the start. The join changes no file in the commit or on disk and leaves the index untouched.
 
@@ -287,7 +287,7 @@ dict
 
 ### Raises
 
-`conclude_sync` raises `ValueError` for the same reason as `sync_a_grove` and `RuntimeError` when no merge is open or a git step fails.
+`conclude_sync` raises `ValueError` for the same reason as `sync_a_grove` and `RuntimeError` when no merge is open or a `@Version Control` operation fails.
 
 ---
 
@@ -329,4 +329,4 @@ dict
 
 ### Raises
 
-`abort_sync` raises `ValueError` for the same reason as `sync_a_grove` and `RuntimeError` when no merge is open or git refuses the abort.
+`abort_sync` raises `ValueError` for the same reason as `sync_a_grove` and `RuntimeError` when no merge is open or `@Version Control` refuses the abort.

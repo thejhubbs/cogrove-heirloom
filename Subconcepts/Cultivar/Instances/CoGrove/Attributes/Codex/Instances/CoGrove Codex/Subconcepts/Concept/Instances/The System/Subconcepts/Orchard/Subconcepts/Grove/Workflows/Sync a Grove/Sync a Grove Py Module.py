@@ -12,7 +12,7 @@ import grove_version_control_py_module
 import version_control_py_module
 
 
-# Every step is taken in the folder being synced, through git and through
+# Every step is taken in the folder being synced, through `@Version Control` and through
 # that folder's own entry file. The folder can be that of another `@Grove`, whose copy
 # of the code is older than the one running, so nothing here imports or
 # assumes what that copy holds.
@@ -128,8 +128,10 @@ def join_histories(planted_from: str, *, folder: Path | None = None, source: str
 					"so the `@Grove` cannot have been planted from it there. Nothing was joined."
 				),
 			)
-		tree = _tree(planted, root=root)
-		if not any(_tree(first, root=root) == tree for first in _first_commits(head, root=root)):
+		if not any(
+			version_control_py_module.same_files(left=first, right=planted, root=root)
+			for first, _ in version_control_py_module.first_commits(head, root=root)
+		):
 			return _refused(
 				base,
 				status="not_planted_from",
@@ -140,24 +142,16 @@ def join_histories(planted_from: str, *, folder: Path | None = None, source: str
 					"was planted from."
 				),
 			)
-		# One commit with the tree of the `@Grove` itself and two parents: the commit
-		# the `@Version Control Branch` the `@Grove` is on held, and the one the `@Grove`
-		# was planted from. No file changes, in the commit or on disk, and git now
-		# knows where the two parted. The `@Version Control Branch` moves only if it still
-		# holds the commit that was read.
 		name = py_lib_py_module.primary_grove_folder(root=root).name
-		joined = version_control_py_module.run_git(
-			"commit-tree", f"{head}^{{tree}}", "-p", head, "-p", planted, "-m",
-			(
+		joined = version_control_py_module.join_history(
+			planted,
+			expected=head,
+			message=(
 				f"Join {name} to {_name(base)} at {planted}\n\n"
 				f"{name} was planted from that commit before a plant kept its source's history. "
-				"This commit changes no file. It names that commit as a parent, so that git knows "
-				"where the two parted."
+				"This commit changes no file. It names where the two parted."
 			),
 			root=root,
-		).strip()
-		version_control_py_module.run_git(
-			"update-ref", "-m", f"Sync a Grove: join to {_name(base)}", "HEAD", joined, head, root=root
 		)
 		return {
 			**base,
@@ -166,7 +160,7 @@ def join_histories(planted_from: str, *, folder: Path | None = None, source: str
 			"was": head,
 			"head": joined,
 			"planted_from": planted,
-			"changed": version_control_py_module.run_git_list("diff", "--name-only", "--no-renames", "-z", head, joined, root=root),
+			"changed": version_control_py_module.changed_paths(old=head, new=joined, root=root),
 		}
 
 
@@ -202,8 +196,7 @@ def abort_sync(*, folder: Path | None = None) -> dict:
 
 def _folder(folder: Path | None) -> Path:
 	root = (py_bootstrap.GROVE_FOLDER_ROOT if folder is None else folder).resolve()
-	top = version_control_py_module.run_git_raw("rev-parse", "--show-toplevel", root=root)
-	if not root.is_dir() or top.returncode != 0 or Path(top.stdout.strip()).resolve() != root:
+	if not root.is_dir() or version_control_py_module.worktree_root(root=root) != root:
 		raise ValueError(
 			f"{root} is not the folder of a `@Grove`, or that of a `@Work Grove` in one, "
 			"so there is nothing to sync there"
@@ -215,7 +208,7 @@ def _folder_base(root: Path) -> dict:
 	return {
 		"folder": str(root),
 		"version_control_branch": version_control_py_module.current_version_control_branch(root=root),
-		"head": version_control_py_module.run_git("rev-parse", "HEAD", root=root).strip(),
+		"head": version_control_py_module.current_commit(root=root),
 	}
 
 
@@ -243,7 +236,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict] | dic
 			{"folder": str(root)},
 			status="no_orchard",
 			reason=(
-				f"{grove} sits in no `@Orchard`, so there is no `@Heirloom` beside it to read, and its git "
+				f"{grove} sits in no `@Orchard`, so there is no `@Heirloom` beside it to read, and its `@Version Control Repository` "
 				f"names no `{_UPSTREAM}`. Nothing changed."
 			),
 		)
@@ -285,22 +278,15 @@ def _holds(base: dict, *, root: Path) -> bool:
 
 
 def _shared(base: dict, *, root: Path) -> str | None:
-	# Where the folder last took the source in, which git keeps: the newest
-	# commit both histories hold. Two histories that share none have none.
-	result = version_control_py_module.run_git_raw("merge-base", base["head"], base["commit"], root=root)
-	if result.returncode not in (0, 1):
-		raise RuntimeError(f"git merge-base failed: {result.stderr.strip()}")
-	return result.stdout.strip() or None
+	return version_control_py_module.common_commit(left=base["head"], right=base["commit"], root=root)
 
 
 def _arriving(base: dict, *, since: str, root: Path) -> dict:
 	commit = base["commit"]
 	return {
 		"since": since,
-		"commits": int(
-			version_control_py_module.run_git("rev-list", "--count", f"{since}..{commit}", root=root).strip()
-		),
-		"files": len(version_control_py_module.run_git_list("diff", "--name-only", "--no-renames", "-z", since, commit, root=root)),
+		"commits": version_control_py_module.commit_count(since=since, until=commit, root=root),
+		"files": len(version_control_py_module.changed_paths(old=since, new=commit, root=root)),
 		"landings": grove_version_control_py_module.landings(since=since, until=commit, root=root),
 	}
 
@@ -308,7 +294,7 @@ def _arriving(base: dict, *, since: str, root: Path) -> dict:
 def _merging(base: dict, *, root: Path) -> dict:
 	# What the open merge brings in, read from the merge itself, so a run that
 	# concludes reports what arrived as the run that opened it did.
-	commit = version_control_py_module.commit_of("MERGE_HEAD", root=root)
+	commit = version_control_py_module.merging_commit(root=root)
 	if commit is None:
 		return {}
 	since = _shared({**base, "commit": commit}, root=root)
@@ -331,11 +317,9 @@ def _cultivars(commit: str, *, root: Path) -> list[str]:
 	# The common ancestor, the source and the application can span a move of
 	# the packages. Compare their names under the path each commit held.
 	for instances in (py_bootstrap.CULTIVAR_INSTANCES, "Cultivar/Instances"):
-		listed = version_control_py_module.run_git_raw(
-			"ls-tree", "-d", "--name-only", "-z", f"{commit}:{instances}", root=root
-		)
-		if listed.returncode == 0:
-			return [name for name in listed.stdout.split("\0") if name]
+		listed = version_control_py_module.folders_at(instances, commit=commit, root=root)
+		if listed is not None:
+			return listed
 	return []
 
 
@@ -357,8 +341,7 @@ def _regenerate(root: Path, *, run_in_grove: Callable[..., dict] | None) -> list
 
 def _no_shared_history(base: dict, *, root: Path) -> dict:
 	head, commit = base["head"], base["commit"]
-	firsts = _first_commits(head, root=root)
-	titles = {first: _title(first, root=root) for first in firsts}
+	titles = dict(version_control_py_module.first_commits(head, root=root))
 	named = [
 		(first, match[1]) for first, title in titles.items() if (match := _PLANTED.match(title))
 	]
@@ -368,12 +351,12 @@ def _no_shared_history(base: dict, *, root: Path) -> dict:
 			for first, planted in named
 			if version_control_py_module.commit_of(planted, root=root) is not None
 			and version_control_py_module.is_ancestor(ancestor=planted, descendant=commit, root=root)
-			and _tree(first, root=root) == _tree(planted, root=root)
+			and version_control_py_module.same_files(left=first, right=planted, root=root)
 		),
 		None,
 	)
 	opening = (
-		f"The `@Version Control Branch` the `@Grove` is on shares no commit with {_name(base)}, so git cannot tell where the "
+		f"The `@Version Control Branch` the `@Grove` is on shares no commit with {_name(base)}, so `@Version Control` cannot tell where the "
 		"two parted, and nothing was merged."
 	)
 	if offered is not None:
@@ -398,21 +381,9 @@ def _no_shared_history(base: dict, *, root: Path) -> dict:
 		base,
 		status="no_shared_history",
 		reason=f"{opening} {told}",
-		first_commits=[{"commit": first, "name": titles[first]} for first in firsts],
+		first_commits=[{"commit": first, "name": title} for first, title in titles.items()],
 		planted_from=offered,
 	)
-
-
-def _first_commits(head: str, *, root: Path) -> list[str]:
-	return version_control_py_module.run_git("rev-list", "--max-parents=0", head, root=root).split()
-
-
-def _title(commit: str, *, root: Path) -> str:
-	return version_control_py_module.run_git("log", "-1", "--format=%s", commit, root=root).strip()
-
-
-def _tree(commit: str, *, root: Path) -> str:
-	return version_control_py_module.run_git("rev-parse", f"{commit}^{{tree}}", root=root).strip()
 
 
 # ---------------------------------------------------------------------------

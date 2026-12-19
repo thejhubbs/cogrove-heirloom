@@ -592,7 +592,7 @@ def test_without_a_remote_a_main_branch_open_in_a_folder_is_not_moved_under_it(
 	_git("worktree", "add", "-q", str(tmp_path / "holds-main"), "main", root=grove)
 	result = make_a_release_py_module.make_a_release(release=staging_branch)
 	assert (result["ok"], result["status"]) == (False, "refused")
-	assert "git did not move" in result["reason"]
+	assert "`@Main Branch` did not move" in result["reason"]
 	assert _head(grove, ref="main") == main_branch
 	assert _tags(grove) == ["v0.0"]
 

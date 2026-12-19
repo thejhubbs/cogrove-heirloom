@@ -34,7 +34,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 		return elsewhere
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	version_control_branch = version_control_py_module.current_version_control_branch()
-	head = _head()
+	head = version_control_py_module.current_commit()
 	base: dict = {"heirloom": str(root), "version_control_branch": version_control_branch, "head": head}
 	if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
 		on = f"on `{version_control_branch}`" if version_control_branch else "on no `@Version Control Branch`"
@@ -78,14 +78,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
 	# files it reads are still the same commit.
 	before = _check(run_in_grove, root=root)
-	moved = version_control_py_module.run_git_raw(
-		"merge", "--ff-only", "--no-overwrite-ignore", "-q", remote
-	)
-	if moved.returncode != 0:
-		raise RuntimeError(
-			"git did not move the `@Heirloom - Channel`, and nothing changed: "
-			f"{' '.join((moved.stderr or moved.stdout).split())}"
-		)
+	version_control_py_module.fast_forward(remote, expected=head)
 	try:
 		return _carried(
 			base,
@@ -133,10 +126,13 @@ def _elsewhere() -> dict | None:
 
 def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 	heirloom_channel = base["version_control_branch"]
-	changed = version_control_py_module.run_git_list("diff", "HEAD", "--name-only", "--no-renames", "-z")
+	changed = version_control_py_module.uncommitted_paths(tracked_only=True)
 	commits = []
 	if not version_control_py_module.is_ancestor(ancestor=head, descendant=remote):
-		commits = _commits(f"{remote}..{head}")
+		commits = [
+			{"commit": commit, "name": title}
+			for commit, title in version_control_py_module.commits(since=remote, until=head)
+		]
 	merge_open = version_control_py_module.merge_in_progress()
 	if not (changed or commits or merge_open):
 		return None
@@ -166,9 +162,6 @@ def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 
 
 def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
-	# Git writes a tracked file over an ignored one without a word, and
-	# refuses over an untracked one. Neither is ever touched here, so each is
-	# named before anything moves.
 	in_the_way = version_control_py_module.untracked_in_the_way(old=old, new=new)
 	if not in_the_way:
 		return None
@@ -177,7 +170,7 @@ def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
 		status="blocked",
 		reason=(
 			f"The newer `@Heirloom` tracks {_count(len(in_the_way), noun='file')} at a path where this "
-			"folder holds a file git does not track, and a file git does not track is never "
+			"folder holds an untracked file. An untracked file is never "
 			f"touched, so nothing moved: {_named(in_the_way)}. Move each aside, and run again."
 		),
 		in_the_way=in_the_way,
@@ -196,13 +189,13 @@ def _carried(
 	run_in_grove: Callable[..., dict],
 ) -> dict:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	head = _head()
-	changed = version_control_py_module.run_git_list("diff", "--name-only", "--no-renames", "-z", old, head)
+	head = version_control_py_module.current_commit()
+	changed = version_control_py_module.changed_paths(old=old, new=head)
 	report = {
 		**base,
 		"was": old,
 		"head": head,
-		"commits": int(version_control_py_module.run_git("rev-list", "--count", f"{old}..{head}").strip()),
+		"commits": version_control_py_module.commit_count(since=old, until=head),
 		"files": len(changed),
 		"landings": grove_version_control_py_module.landings(since=old, until=head),
 		"versions": _versions(old=old, new=head),
@@ -216,7 +209,7 @@ def _carried(
 		steps=arrived["steps"],
 		findings=_new_findings(before=before, after=arrived["findings"]),
 		# A tracked file a step wrote, which the next sync would refuse over.
-		left_changed=version_control_py_module.run_git_list("diff", "HEAD", "--name-only", "--no-renames", "-z"),
+		left_changed=version_control_py_module.uncommitted_paths(tracked_only=True),
 	)
 	if arrived["ok"]:
 		return {**report, "ok": True, "status": "synced"}
@@ -278,19 +271,6 @@ def _new_findings(*, before: dict | None, after: list[dict]) -> list[dict]:
 
 def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
 	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
-
-def _head() -> str:
-	return version_control_py_module.run_git("rev-parse", "HEAD").strip()
-
-
-def _commits(span: str) -> list[dict]:
-	listed = version_control_py_module.run_git("log", "--format=%H%x00%s", span)
-	commits = []
-	for line in listed.splitlines():
-		sha, _, subject = line.partition("\0")
-		commits.append({"commit": sha, "name": subject})
-	return commits
 
 
 def _count(number: int, *, noun: str) -> str:

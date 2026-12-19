@@ -18,13 +18,6 @@ def _known_to_head(rel: str) -> bool:
 	return version_control_py_module.run_git_raw("cat-file", "-e", f"HEAD:{rel}").returncode == 0
 
 
-def _current_head(*, root: Path | None = None) -> str:
-	head = version_control_py_module.run_git_raw("rev-parse", "HEAD", root=root)
-	if head.returncode != 0:
-		raise RuntimeError(f"git rev-parse HEAD failed: {head.stderr.strip()}")
-	return head.stdout.strip()
-
-
 MAIN_BRANCH = "main"
 STAGING_BRANCH = "staging"
 DEV_BRANCH = "dev"
@@ -43,26 +36,16 @@ TITLE_LIMIT = 72
 
 
 def staging_branch_commit() -> str | None:
-	result = version_control_py_module.run_git_raw("rev-parse", "-q", "--verify", f"refs/heads/{STAGING_BRANCH}^{{commit}}")
-	return result.stdout.strip() if result.returncode == 0 else None
+	return version_control_py_module.branch_commit(STAGING_BRANCH)
 
 
 def landings(*, since: str | None, until: str, root: Path | None = None) -> list[dict]:
-	# A `@Landing` is one merge commit on the `@Staging Branch` itself. A merge
-	# inside a `@Staging Changeset` is not, and is not counted.
-	listed = version_control_py_module.run_git(
-		"log",
-		"--first-parent",
-		"--merges",
-		"--format=%H%x00%s",
-		until if since is None else f"{since}..{until}",
-		root=root,
-	)
-	found = []
-	for line in listed.splitlines():
-		sha, _, subject = line.partition("\0")
-		found.append({"commit": sha, "title": subject})
-	return found
+	return [
+		{"commit": commit, "title": title}
+		for commit, title in version_control_py_module.commits(
+			since=since, until=until, integrations_only=True, root=root
+		)
+	]
 
 
 def title_fault(title: str) -> str | None:
@@ -74,16 +57,7 @@ def title_fault(title: str) -> str | None:
 
 
 def release_tags() -> dict[str, str]:
-	listed = version_control_py_module.run_git(
-		"for-each-ref",
-		"--format=%(objectname) %(refname:strip=2)",
-		f"refs/tags/{RELEASE_TAG_LETTER}*",
-	)
-	tags = {}
-	for line in listed.splitlines():
-		held, _, name = line.partition(" ")
-		tags[name] = held
-	return tags
+	return version_control_py_module.tags(prefix=RELEASE_TAG_LETTER)
 
 
 def release_tag(number: tuple[int, int]) -> str:
@@ -92,9 +66,6 @@ def release_tag(number: tuple[int, int]) -> str:
 
 
 def numbered_releases(tags: dict[str, str]) -> dict[tuple[int, int], str | None]:
-	# Each `@Release` by its major and minor number, with the commit its tag points at. A tag
-	# made by a raw `git tag` can hold an object of its own, which is followed
-	# to its commit, and one this `@Machine` does not hold is kept with no commit.
 	numbered = {}
 	for name, held in tags.items():
 		match = _RELEASE_TAG.match(name)
@@ -118,8 +89,8 @@ def last_release(numbered: dict[tuple[int, int], str | None], *, until: str) -> 
 def full_version(number: tuple[int, int], *, landings: int, commit: str) -> str:
 	# The `@Grove Maturity` is read from the `README.md` that `commit` holds, so a
 	# version says what was true there, whatever the folder has changed since.
-	readme = version_control_py_module.run_git_raw("show", f"{commit}:{_README}")
-	named = _MATURITY.search(readme.stdout) if readme.returncode == 0 else None
+	readme = version_control_py_module.text_at(_README, commit=commit)
+	named = _MATURITY.search(readme) if readme is not None else None
 	maturity = named[1] if named is not None else _UNNAMED_MATURITY
 	version = f"{release_tag(number)}.{landings}"
 	if maturity == _UNMARKED_MATURITY:
@@ -139,13 +110,8 @@ def current_version() -> str | None:
 
 
 def stranded_artifacts(*, old_head: str, head: str, root: Path | None = None) -> list[str]:
-	# Git moves tracked files alone. A folder that a move of `HEAD` emptied of
-	# them can still hold an ``Artifacts/`` collector, which stays where it
-	# was. Each is named and none is moved: where it belongs now is the
-	# call of `@The User`.
-	gone = version_control_py_module.run_git_list(
-		"diff", "--name-only", "--no-renames", "--diff-filter=D", "-z", old_head, head, root=root
-	)
+	# A folder cleared of tracked files can still hold an `@Artifact`.
+	gone = version_control_py_module.changed_paths(old=old_head, new=head, removed_only=True, root=root)
 	folders = {
 		parent.as_posix()
 		for rel in gone
@@ -160,7 +126,7 @@ def stranded_artifacts(*, old_head: str, head: str, root: Path | None = None) ->
 		on_disk = (root or py_bootstrap.GROVE_FOLDER_ROOT) / collector
 		if not on_disk.is_dir() or not any(path.is_file() for path in on_disk.rglob("*")):
 			continue
-		if not version_control_py_module.run_git_list("ls-tree", "-r", "--name-only", "-z", head, "--", folder, root=root):
+		if not version_control_py_module.holds_path(folder, commit=head, root=root):
 			stranded.append(collector)
 	return stranded
 
@@ -283,7 +249,7 @@ def _commit_tracked(
 	# return current HEAD instead of failing ``git commit``. Checked after
 	# ``git add`` so newly tracked paths are visible to ``git diff HEAD``.
 	if not pathspec or not _writeset_differs_from_head(pathspec):
-		return _current_head()
+		return version_control_py_module.current_commit()
 	commit = version_control_py_module.run_git_raw(
 		"commit",
 		"-m",
@@ -295,7 +261,7 @@ def _commit_tracked(
 	if commit.returncode != 0:
 		detail = (commit.stderr or commit.stdout or "").strip()
 		raise RuntimeError(f"git commit failed: {detail}")
-	return _current_head()
+	return version_control_py_module.current_commit()
 
 
 def commit(
@@ -444,7 +410,7 @@ def merge_in(
 	message: str | None = None,
 	root: Path | None = None,
 ) -> dict:
-	head = _current_head(root=root)
+	head = version_control_py_module.current_commit(root=root)
 	if version_control_py_module.merge_in_progress(root=root):
 		return _merge_refused(
 			base,
@@ -536,7 +502,7 @@ def conclude_merge_in(
 ) -> dict:
 	if not version_control_py_module.merge_in_progress(root=root):
 		raise RuntimeError("no merge is open in this folder")
-	head = _current_head(root=root)
+	head = version_control_py_module.current_commit(root=root)
 	generated = set(generated_paths())
 	_take_own_side(sorted(set(_unmerged(root=root)) & generated), root=root)
 	# All that `@Version Control - Add` holds is read, so a file added by a raw
@@ -592,7 +558,7 @@ def _abort_own(*, old_head: str, root: Path | None) -> str:
 	# This run's merge is open only while HEAD has not moved: once its commit
 	# is made, a merge open in the folder is not this run's.
 	try:
-		if _current_head(root=root) != old_head or not version_control_py_module.merge_in_progress(root=root):
+		if version_control_py_module.current_commit(root=root) != old_head or not version_control_py_module.merge_in_progress(root=root):
 			return "No merge was left open."
 		result = version_control_py_module.run_git_raw("merge", "--abort", root=root)
 	except Exception as exc:  # noqa: BLE001 - said beside the error that led here
@@ -657,7 +623,7 @@ def _brought_in(
 	regenerate_error: str | None = None,
 	root: Path | None,
 ) -> dict:
-	head = _current_head(root=root)
+	head = version_control_py_module.current_commit(root=root)
 	result = {
 		**base,
 		"ok": True,
@@ -665,7 +631,7 @@ def _brought_in(
 		"head": head,
 		"fast_forward": fast_forward,
 		"regenerated": regenerated,
-		"changed": version_control_py_module.run_git_list("diff", "--name-only", "--no-renames", "-z", old_head, head, root=root),
+		"changed": version_control_py_module.changed_paths(old=old_head, new=head, root=root),
 		"stranded_artifacts": stranded_artifacts(old_head=old_head, head=head, root=root),
 	}
 	if regenerate_error is not None:

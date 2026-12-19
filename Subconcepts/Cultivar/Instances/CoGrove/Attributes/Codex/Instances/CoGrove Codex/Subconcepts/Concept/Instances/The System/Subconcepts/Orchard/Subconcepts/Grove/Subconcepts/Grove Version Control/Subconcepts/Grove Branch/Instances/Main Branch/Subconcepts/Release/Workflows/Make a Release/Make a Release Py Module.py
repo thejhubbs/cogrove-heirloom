@@ -1,5 +1,3 @@
-import re
-
 import github_forge_py_module
 import remote_repository_py_module
 import grove_version_control_py_module
@@ -9,14 +7,13 @@ import version_control_py_module
 _MAIN_BRANCH = grove_version_control_py_module.MAIN_BRANCH
 _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
 _TAG_LETTER = grove_version_control_py_module.RELEASE_TAG_LETTER
-_ASKED_FOR = re.compile(r"^[0-9a-f]{7,40}$")
 
 
 def make_a_release(
 	*, release: str | None = None, title: str | None = None, notes: str | None = None, major: bool = False
 ) -> dict:
 	asked_for = None if release is None else release.strip().lower()
-	if asked_for is not None and _ASKED_FOR.match(asked_for) is None:
+	if asked_for is not None and not version_control_py_module.valid_commit_id(asked_for):
 		raise ValueError(
 			"a `@Release` is made of the commit the `@Staging Branch` holds, as the `@Make a Release - Report` gives it under "
 			f"`staging_branch`, and `{release}` is no commit id"
@@ -266,22 +263,14 @@ def _release_on_remote(
 def _release_on_machine(base: dict, *, number: tuple[int, int]) -> dict:
 	tag = grove_version_control_py_module.release_tag(number)
 	staging_branch = base["staging_branch"]
-	# Never forced, so git refuses a move that is not a fast-forward, and any
-	# move while a folder has the `@Main Branch` open.
-	push = version_control_py_module.run_git_raw("push", ".", f"{staging_branch}:refs/heads/{_MAIN_BRANCH}")
-	if push.returncode != 0:
-		return _refused(
-			base,
-			reason=(
-				"git did not move the `@Main Branch`, so nothing moved and no tag was made: "
-				f"{(push.stderr or push.stdout).strip()}"
-			),
-		)
-	# `--no-sign` keeps the tag plain on a `@Machine` whose git signs each tag, as
-	# the tag of a `@Release - Remote Release` is on every `@Machine`.
-	made = version_control_py_module.run_git_raw("tag", "--no-sign", tag, staging_branch)
-	if made.returncode != 0:
-		return _half_made(base, tag=tag, said=(made.stderr or made.stdout).strip())
+	try:
+		version_control_py_module.advance_branch(_MAIN_BRANCH, expected=base["main_branch"], commit=staging_branch)
+	except RuntimeError as exc:
+		return _refused(base, reason=f"The `@Main Branch` did not move and no tag was made. {exc}")
+	try:
+		version_control_py_module.make_tag(tag, commit=staging_branch)
+	except RuntimeError as exc:
+		return _half_made(base, tag=tag, said=str(exc))
 	return _released(base, number=number)
 
 
@@ -322,7 +311,7 @@ def _version_control_branches_on_remote(remote: github_forge_py_module.Remote) -
 def _version_control_branches_on_machine() -> dict:
 	version_control_branches = {}
 	for version_control_branch, said in ((_MAIN_BRANCH, "`@Main Branch`"), (_STAGING_BRANCH, "`@Staging Branch`")):
-		version_control_branches[version_control_branch] = version_control_py_module.commit_of(f"refs/heads/{version_control_branch}")
+		version_control_branches[version_control_branch] = version_control_py_module.branch_commit(version_control_branch)
 		if version_control_branches[version_control_branch] is None:
 			raise RuntimeError(f"this `@Grove` has no {said}")
 	return {

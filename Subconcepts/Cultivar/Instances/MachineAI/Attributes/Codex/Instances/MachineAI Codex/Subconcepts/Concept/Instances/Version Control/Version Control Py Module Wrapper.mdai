@@ -304,7 +304,7 @@ str | None
 
 ## commit_of
 
-The commit `name` resolves to, or `None` where this `@Version Control Repository` holds none under that name. A tag that holds an object of its own is followed to its commit.
+Resolve the id or name of a commit or a `@Version Control - Tag` to the full commit id. Return `None` when it names no commit here.
 
 ### Use
 
@@ -319,10 +319,6 @@ commit_of(
 
 #### name
 
-##### Description
-
-A commit's id, or any name git resolves to one, such as `refs/heads/main`.
-
 ##### Positional
 
 ##### Required
@@ -332,10 +328,6 @@ A commit's id, or any name git resolves to one, such as `refs/heads/main`.
 str
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -355,7 +347,7 @@ str | None
 
 ## is_ancestor
 
-Whether `descendant` holds `ancestor`: true when the two are one commit, or when `ancestor` is somewhere in `descendant`'s history.
+Whether the history of `descendant` includes `ancestor`. Each commit includes itself.
 
 ### Use
 
@@ -371,10 +363,6 @@ is_ancestor(
 
 #### ancestor
 
-##### Description
-
-A commit, by its id or any name git resolves to one.
-
 ##### Required
 
 ##### Type
@@ -383,10 +371,6 @@ str
 
 #### descendant
 
-##### Description
-
-A commit, given the same way.
-
 ##### Required
 
 ##### Type
@@ -394,10 +378,6 @@ A commit, given the same way.
 str
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -415,13 +395,13 @@ bool
 
 ### Raises
 
-`RuntimeError` when git cannot compare the two, as when one of them is no commit this `@Version Control Repository` holds.
+`RuntimeError` when either commit is unknown.
 
 ---
 
 ## current_version_control_branch
 
-The `@Version Control Branch` the folder is on, or `None` when its `HEAD` is detached.
+The name of the `@Version Control Branch` open in the folder, or `None` when the folder has none open.
 
 ### Use
 
@@ -434,10 +414,6 @@ current_version_control_branch(
 ### Arguments Table
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -493,23 +469,34 @@ list[str]
 
 ## uncommitted_paths
 
-Each path that is `@Version Control - Uncommitted` in the `@Folder`, sorted, as `git status` lists them.
+Each `@Version Control - Uncommitted` path, sorted. Include work another author has prepared, even if the file on disk has since changed back.
 
 ### Use
 
 ```
 uncommitted_paths(
+	tracked_only=<tracked_only>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### tracked_only
 
 ##### Description
 
-The `@Folder` to ask, where it is not the one the code runs in.
+Leave out new files outside the care of `@Version Control`.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
 
 ##### Type
 
@@ -595,7 +582,7 @@ list[str]
 
 ## merge_in_progress
 
-Whether a `@Version Control - Merge` is open in the `@Folder`. A `@Version Control Worktree` keeps `MERGE_HEAD` outside its own `@Folder`, so git is asked.
+Whether a `@Version Control - Merge` is open in this folder.
 
 ### Use
 
@@ -608,10 +595,6 @@ merge_in_progress(
 ### Arguments Table
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -967,3 +950,1054 @@ str
 ### Raises
 
 `RuntimeError` when the commit or its history cannot be read.
+
+---
+
+## current_commit
+
+The commit open in this `@Version Control Worktree`.
+
+### Use
+
+```
+current_commit(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` if there is no current commit.
+
+---
+
+## branch_commit
+
+The commit at the tip of a named local `@Version Control Branch`, or `None` when it holds none. A tag of the same name makes no difference.
+
+### Use
+
+```
+branch_commit(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## valid_branch_name
+
+Whether the name can be given to a `@Version Control Branch`.
+
+### Use
+
+```
+valid_branch_name(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## valid_commit_id
+
+Whether the text has the form of a full or abbreviated commit id.
+
+### Use
+
+```
+valid_commit_id(
+	<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## common_commit
+
+A latest commit both histories hold, or `None` when the two share none.
+
+### Use
+
+```
+common_commit(
+	left=<left>,
+	right=<right>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### left
+
+##### Required
+
+##### Type
+
+str
+
+#### right
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## advance_branch
+
+Move a local `@Version Control Branch` forward from the commit the caller reviewed. Leave the open files alone.
+
+### Use
+
+```
+advance_branch(
+	<name>,
+	expected=<expected>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is open in a folder, has moved from `expected` or would lose history.
+
+---
+
+## integrate_branch
+
+Bring the work through `commit` into a local `@Version Control Branch` as one titled merge. The work must already include `expected`. Return the id of the merge.
+
+### Use
+
+```
+integrate_branch(
+	<name>,
+	expected=<expected>,
+	commit=<commit>,
+	title=<title>,
+	summary=<summary>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### title
+
+##### Required
+
+##### Type
+
+str
+
+#### summary
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` if the histories have parted or `## advance_branch` would refuse.
+
+---
+
+## commits
+
+The commits held at `until` and absent at `since`, newest first, each by id and title.
+
+### Use
+
+```
+commits(
+	since=<since>,
+	until=<until>,
+	integrations_only=<integrations_only>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### since
+
+##### Description
+
+`None` takes the whole history.
+
+##### Required
+
+##### Type
+
+str | None
+
+#### until
+
+##### Required
+
+##### Type
+
+str
+
+#### integrations_only
+
+##### Description
+
+Give only the merges onto this line of work. Leave out merges within the work they brought in.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[tuple[str, str]]
+
+---
+
+## first_commits
+
+Each starting point in the history of `commit`, by id and title.
+
+### Use
+
+```
+first_commits(
+	<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[tuple[str, str]]
+
+---
+
+## commit_count
+
+How many commits `until` holds that `since` lacks.
+
+### Use
+
+```
+commit_count(
+	since=<since>,
+	until=<until>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### since
+
+##### Required
+
+##### Type
+
+str
+
+#### until
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+int
+
+---
+
+## changed_paths
+
+Each path that changed between the commits. A move gives both paths.
+
+### Use
+
+```
+changed_paths(
+	old=<old>,
+	new=<new>,
+	removed_only=<removed_only>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### old
+
+##### Required
+
+##### Type
+
+str
+
+#### new
+
+##### Required
+
+##### Type
+
+str
+
+#### removed_only
+
+##### Description
+
+Give only paths `old` holds and `new` lacks.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## same_files
+
+Whether the two commits hold the same files at the same paths, with the same contents and permissions.
+
+### Use
+
+```
+same_files(
+	left=<left>,
+	right=<right>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### left
+
+##### Required
+
+##### Type
+
+str
+
+#### right
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## join_history
+
+Give the current line of work a shared history through `commit` and return the new commit id. Keep every file as it stands, including uncommitted work.
+
+### Use
+
+```
+join_history(
+	<commit>,
+	expected=<expected>,
+	message=<message>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` if the current commit has moved from `expected`.
+
+---
+
+## holds_path
+
+Whether the commit holds this file or folder.
+
+### Use
+
+```
+holds_path(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## text_at
+
+The text of this file at the given commit, or `None` if the path was absent.
+
+### Use
+
+```
+text_at(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## folders_at
+
+The names of the immediate subfolders at the given commit. Return `None` if the folder was absent.
+
+### Use
+
+```
+folders_at(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str] | None
+
+---
+
+## tags
+
+Each local `@Version Control - Tag` whose name starts with `prefix`, keyed by name. Give its value to `## commit_of` to read the commit.
+
+### Use
+
+```
+tags(
+	prefix=<prefix>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### prefix
+
+##### Type
+
+str
+
+##### Default
+
+""
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+---
+
+## make_tag
+
+Name the commit with a local `@Version Control - Tag`.
+
+### Use
+
+```
+make_tag(
+	<name>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is already taken.
+
+---
+
+## merging_commit
+
+The commit an open `@Version Control - Merge` is bringing into this folder, or `None` if no merge is open.
+
+### Use
+
+```
+merging_commit(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## fast_forward
+
+Bring the open folder forward from `expected` to `commit`. Keep untracked and ignored files safe.
+
+### Use
+
+```
+fast_forward(
+	<commit>,
+	expected=<expected>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the folder has moved, the two histories have parted or a file stands in the way.
+
+---
+
+## worktree_root
+
+The top folder of the `@Version Control Worktree` at or above `root`, or `None` when none can be found.
+
+### Use
+
+```
+worktree_root(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path | None

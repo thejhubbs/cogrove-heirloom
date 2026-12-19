@@ -331,6 +331,18 @@ def test_a_commit_made_while_the_gate_runs_refuses_the_landing(
 	assert _head(grove, ref="staging") == staging_branch
 
 
+def test_staging_moving_onto_part_of_the_reviewed_work_invalidates_a_local_landing(
+	grove: Path, gate: _Gate
+) -> None:
+	_commit(grove, rel="first.txt", text="first")
+	earlier = _head(grove)
+	_commit(grove, rel="second.txt", text="second")
+	gate.during = lambda: _git("update-ref", "refs/heads/staging", earlier, root=grove)
+
+	assert _land()["status"] == "push_refused"
+	assert _head(grove, ref="staging") == earlier
+
+
 def test_an_edit_made_while_the_gate_runs_refuses_the_landing(
 	grove: Path, gate: _Gate
 ) -> None:
