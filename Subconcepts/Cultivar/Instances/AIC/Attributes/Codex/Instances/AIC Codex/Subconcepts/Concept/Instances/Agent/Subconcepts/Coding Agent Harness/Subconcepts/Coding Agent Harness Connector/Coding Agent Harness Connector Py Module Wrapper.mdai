@@ -52,7 +52,7 @@ set[str] | None
 
 ## connectors_address
 
-The address where `@The User` can manage the connections for this harness.
+The address where `@The User` can manage the connections for this harness: the first code span under Connectors in the chosen `@Instance`.
 
 ### Use
 
@@ -86,7 +86,7 @@ str
 
 ### Raises
 
-`CodingAgentHarnessError` when the choice of harness cannot be settled.
+`CodingAgentHarnessError` when the choice of harness cannot be settled, or when the Connectors section of the chosen `@Instance` opens on no address.
 
 ---
 

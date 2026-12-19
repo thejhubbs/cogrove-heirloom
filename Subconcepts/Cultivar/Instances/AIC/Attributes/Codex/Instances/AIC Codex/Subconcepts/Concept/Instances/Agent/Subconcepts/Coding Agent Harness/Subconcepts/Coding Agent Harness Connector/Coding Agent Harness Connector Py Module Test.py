@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import coding_agent_harness_connector_py_module as connector
+import coding_agent_harness_py_module as harness
 
 
 # ---------------------------------------------------------------------------
@@ -16,22 +17,38 @@ import coding_agent_harness_connector_py_module as connector
 # A Grove needs Gmail, Calendar and Docs. A service can be connected on one
 # harness, disabled on another, or impossible to check just now.
 
+_ADDRESS = "https://example.com/connectors"
+
 
 # ---------------------------------------------------------------------------
 # Smoke
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize(("name", "address"), [
-	("Claude Code", "https://claude.ai/settings/connectors"),
-	("Codex", "https://chatgpt.com/apps"),
-])
-def test_settings_belong_to_the_chosen_harness(name: str, address: str) -> None:
-	assert connector.connectors_address(preference=name) == address
+def test_each_harness_has_settings_of_its_own() -> None:
+	addresses = [connector.connectors_address(preference=name) for name in harness.supported_instances()]
+	assert all(address.startswith("https://") for address in addresses)
+	assert len(set(addresses)) == len(addresses)
 
 
 # ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
+
+# A service that moves its settings page is followed by editing its `@Instance` alone.
+def test_the_address_is_the_one_the_instance_opens_on(tmp_path: Path, monkeypatch) -> None:
+	_instance(tmp_path, monkeypatch=monkeypatch, body=f"## Connectors\n\nGo to `{_ADDRESS}`, or use `/apps`.")
+	assert connector.connectors_address(preference="Book") == _ADDRESS
+
+
+# Directions that lead nowhere must not reach a person as if they were an address.
+@pytest.mark.parametrize("body", [
+	"## Detection\n\n`BOOK`", "## Connectors\n\nAsk at the desk.", f"## Connectors\n\nUse `/apps` or `{_ADDRESS}`.",
+])
+def test_an_instance_that_opens_on_no_address_is_refused(tmp_path: Path, monkeypatch, body: str) -> None:
+	_instance(tmp_path, monkeypatch=monkeypatch, body=body)
+	with pytest.raises(harness.CodingAgentHarnessError, match="Book Harness - Connectors"):
+		connector.connectors_address(preference="Book")
+
 
 def test_connectors_on_names_each_connector_connected_without_the_prefix(tmp_path: Path, monkeypatch) -> None:
 	machine = _claude_listing(tmp_path, monkeypatch=monkeypatch, listing=_LISTING)
@@ -222,6 +239,12 @@ def _declare_connectors(root: Path, *, cultivar: str, connectors: list[str]) -> 
 	(folder / f"{cultivar} Dependency.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _instance(folder: Path, *, monkeypatch, body: str) -> None:
+	path = folder / "Book Harness.mdai"
+	path.write_text(f"# Book Harness\n\n---\n\n{body}\n", encoding="utf-8")
+	monkeypatch.setattr(connector, "instance_path", lambda *, preference: path)
+
+
 def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:
 	monkeypatch.setattr(
 		connector, "instance_path", lambda: Path("Default Harness.mdai")
@@ -230,6 +253,3 @@ def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:
 	monkeypatch.setattr(
 		connector, "connectors_address", lambda *, preference: _ADDRESS
 	)
-
-
-_ADDRESS = "https://example.com/connectors"

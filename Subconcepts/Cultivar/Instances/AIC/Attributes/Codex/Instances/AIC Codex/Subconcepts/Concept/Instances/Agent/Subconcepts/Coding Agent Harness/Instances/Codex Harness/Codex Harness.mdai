@@ -20,7 +20,7 @@ An `@Agent` can work in the extension. A link to the desktop application opens a
 
 ## Connectors
 
-Use `/apps` in the CLI to find an app and `/plugins` to manage plugins. `https://chatgpt.com/apps` opens the app directory.
+`https://chatgpt.com/apps` opens the app directory. Use `/apps` in the CLI to find an app and `/plugins` to manage plugins.
 
 The app server gives the enabled apps with tools the `@Agent` can use through `app/installed`. `app/read` gives the tools of an app. `Google Drive` can include `Google Docs`. A caller asking for `Google Docs` needs the document tools to be available.
 
