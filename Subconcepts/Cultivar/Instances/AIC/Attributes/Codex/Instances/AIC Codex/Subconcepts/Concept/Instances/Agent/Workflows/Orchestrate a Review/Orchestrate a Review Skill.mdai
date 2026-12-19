@@ -43,13 +43,13 @@ What you and `@The User` expect of the review stays between the two of you. A re
 
 ### Ground With `@The User`
 
-While the reviewer works, learn what is under review and what relies on it, and talk with `@The User` about where they are taking it. Go on when you could judge a finding without the word of the reviewer, and say which findings would change what `@The User` does next.
+While the reviewer works, learn what is under review and what relies on it, and talk with `@The User` about where they are taking it. Read `@Orchestrate a Review Digest - Judging the Work` while you form your own view. Go on when you could judge a finding without the word of the reviewer, and say which findings would change what `@The User` does next.
 
 ### Filter
 
 A finding is a claim until you have held it against the files it is about. The problem and the solution offered for it are separate claims, and either can be right without the other.
 
-Sort what you found to be true into `@Impact Buckets`. `@Orchestrate a Review Digest` shows how `@The User` reads the results of an `@Agent`.
+Use `@Orchestrate a Review Digest - Judging a Review` to weigh what came back. Sort what you found to be true into `@Impact Buckets`.
 
 ### Settle the Fixes
 
