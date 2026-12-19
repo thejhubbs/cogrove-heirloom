@@ -414,7 +414,7 @@ def test_a_planted_grove_with_a_remote_of_its_own_is_synced(orchard: _Orchard) -
 	],
 )
 def test_one_repository_is_known_by_each_spelling_of_its_address(left: str, right: str, same: bool) -> None:
-	assert sync_a_grove_py_module._same_repository(left, right=right) is same
+	assert version_control_py_module.same_repository(left, right=right) is same
 
 
 # preview_sync

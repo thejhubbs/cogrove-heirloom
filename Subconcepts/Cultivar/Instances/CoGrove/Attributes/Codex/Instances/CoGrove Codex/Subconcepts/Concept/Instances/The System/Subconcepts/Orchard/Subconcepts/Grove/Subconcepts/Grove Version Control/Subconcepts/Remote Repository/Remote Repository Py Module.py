@@ -65,7 +65,7 @@ class NotGitHub(github_forge_py_module.Refused):
 # ---------------------------------------------------------------------------
 
 def open_remote() -> github_forge_py_module.Remote:
-	address = version_control_py_module.remote_address(_REMOTE)
+	address = version_control_py_module.remote_address(_REMOTE, as_written=True)
 	if address is None:
 		raise RuntimeError(f"No address was found for `{_REMOTE}`.")
 	found = github_forge_py_module.repository_at(address)

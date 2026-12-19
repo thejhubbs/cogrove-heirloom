@@ -60,24 +60,19 @@ def _regenerate() -> list[str]:
 
 
 def _follow_remote() -> dict:
-	# In a `@Grove` where work is done, neither the `@Grove` nor a
-	# `@Work Grove` has the `@Staging Branch` checked out, so
-	# `@Staging Branch - Fetch` moves it and touches no file. Git refuses where the one
-	# on this `@Machine` and that of the `@Remote Repository` have parted, and nothing is
-	# forced. A `@Grove` with no `@Remote Repository` is not asked, and its report
-	# carries neither key.
 	if not version_control_py_module.has_remote():
 		return {}
-	said = version_control_py_module.fetch(f"{_STAGING_BRANCH}:{_STAGING_BRANCH}")
-	if said is None:
-		return {"fetched": True}
-	return {
-		"fetched": False,
-		"fetch_error": (
-			f"The `@Staging Branch` did not follow `{_REMOTE}`, so the one on this `@Machine` is "
-			f"what was brought in: {said}"
-		),
-	}
+	try:
+		version_control_py_module.follow_branch(_STAGING_BRANCH)
+	except RuntimeError as exc:
+		return {
+			"fetched": False,
+			"fetch_error": (
+				f"The `@Staging Branch` did not follow `{_REMOTE}`, so the one on this `@Machine` is "
+				f"what was brought in: {exc}"
+			),
+		}
+	return {"fetched": True}
 
 
 def _base() -> dict:

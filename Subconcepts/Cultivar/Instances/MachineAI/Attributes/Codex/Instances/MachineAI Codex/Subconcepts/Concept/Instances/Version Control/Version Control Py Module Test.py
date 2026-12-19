@@ -145,7 +145,7 @@ def _remote(grove: Path) -> Path:
 	return remote
 
 
-def test_a_fetch_brings_a_version_control_branch_and_each_tag_that_points_into_it(grove: Path) -> None:
+def test_reading_the_remote_brings_its_commit_and_tags_without_moving_the_open_branch(grove: Path) -> None:
 	remote = _remote(grove)
 	version_control_branch = version_control_py_module.current_version_control_branch()
 	other = grove.with_name(f"{grove.name}-other")
@@ -153,19 +153,17 @@ def test_a_fetch_brings_a_version_control_branch_and_each_tag_that_points_into_i
 	pushed = _commit(other, message="made elsewhere")
 	_git("tag", "v1", root=other)
 	_git("push", "-q", "origin", version_control_branch, "v1", root=other)
-	tracking = f"refs/remotes/origin/{version_control_branch}"
-	assert version_control_py_module.fetch(f"refs/heads/{version_control_branch}:{tracking}") is None
-	assert version_control_py_module.commit_of(tracking) == pushed
+	assert version_control_py_module.remote_branch_commit(version_control_branch) == pushed
 	assert version_control_py_module.commit_of("refs/tags/v1") == pushed
-	# The `@Version Control Branch` the folder is on is where it was: a `@Version Control - Fetch` moves only what it names.
+	# The `@Version Control Branch` the folder is on is where it was: the caller only asked to read.
 	assert version_control_py_module.commit_of("HEAD") != pushed
 
 
-def test_a_fetch_that_fails_says_why_in_one_line_and_raises_nothing(grove: Path) -> None:
+def test_following_an_unreachable_remote_explains_why_in_one_line(grove: Path) -> None:
 	_git("remote", "add", "origin", str(grove.with_name("nowhere.git")), root=grove)
-	said = version_control_py_module.fetch("book:book")
-	assert "does not appear to be a git repository" in said
-	assert "\n" not in said
+	with pytest.raises(RuntimeError, match="does not appear to be a git repository") as refused:
+		version_control_py_module.follow_branch("book")
+	assert "\n" not in str(refused.value)
 
 
 def test_a_name_git_does_not_hold_resolves_to_no_commit(grove: Path) -> None:

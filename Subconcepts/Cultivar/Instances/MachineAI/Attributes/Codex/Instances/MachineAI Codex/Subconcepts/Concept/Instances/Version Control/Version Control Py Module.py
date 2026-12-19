@@ -9,7 +9,8 @@ import py_bootstrap
 
 REMOTE_NAME = "origin"
 UPSTREAM_NAME = "upstream"
-_SIGN_IN = re.compile(r"://[^/@\s]+@")
+_SIGN_IN = re.compile(r"://[^/\s]+@")
+_SCP_ADDRESS = re.compile(r"^(?:[^/@:]+@)?([^/:]+):(.+)$")
 
 
 # ---------------------------------------------------------------------------
@@ -51,9 +52,13 @@ def has_remote(*, root: Path | None = None) -> bool:
 	return REMOTE_NAME in run_git("remote", root=root).splitlines()
 
 
-def remote_address(name: str, *, root: Path | None = None) -> str | None:
-	# Read the address as given. The machine can rewrite it for transport.
-	return _setting(f"remote.{name}.url", root=root)
+def remote_address(name: str, *, as_written: bool = False, root: Path | None = None) -> str | None:
+	# The machine can rewrite an address for transport. The identity of a host comes
+	# from the original address even on a machine that reaches it another way.
+	address = _setting(f"remote.{name}.url", root=root)
+	if address is None or as_written:
+		return address
+	return run_git("remote", "get-url", name, root=root).strip()
 
 
 def _setting(key: str, *, root: Path | None = None, local: bool = False) -> str | None:
@@ -66,32 +71,77 @@ def _setting(key: str, *, root: Path | None = None, local: bool = False) -> str 
 	return result.stdout.strip() or None
 
 
-def fetch(*refspecs: str, seconds: int = 60) -> str | None:
-	# Signed in as git itself is on the `@Machine`, and never forced: git refuses
-	# a refspec whose two sides have parted. A remote that never answers is
-	# waited on no longer than `seconds`. What went wrong comes back as one
-	# line, and nothing is raised, since a `@Machine` that is offline is no error.
+def same_repository(left: str, *, right: str) -> bool:
+	return _repository_key(left) == _repository_key(right)
+
+
+def _repository_key(address: str) -> str:
+	text = address.strip()
+	if "://" in text:
+		host, _, path = text.split("://", 1)[1].partition("/")
+		host = host.rsplit("@", 1)[-1]
+	elif scp := _SCP_ADDRESS.match(text):
+		host, path = scp[1], scp[2]
+	else:
+		return str(Path(text).resolve())
+	return f"{host.lower()}/{path.strip('/').removesuffix('.git')}"
+
+
+def repository_name(address: str) -> str:
+	return Path(_repository_key(address)).name.removesuffix(".git")
+
+
+def follow_branch(name: str, *, root: Path | None = None) -> None:
+	# A local branch as the destination makes Git reject a move backwards or under an open folder.
+	ref = f"refs/heads/{name}"
+	_remote_git("fetch", REMOTE_NAME, f"{ref}:{ref}", root=root)
+
+
+def remote_branch_commit(name: str, *, seconds: int = 60, root: Path | None = None) -> str:
+	tracking = f"refs/remotes/{REMOTE_NAME}/{name}"
+	_remote_git("fetch", REMOTE_NAME, f"refs/heads/{name}:{tracking}", seconds=seconds, root=root)
+	commit = commit_of(tracking, root=root)
+	if commit is None:
+		raise RuntimeError(f"The remote gave no commit for `{name}`.")
+	return commit
+
+
+def source_commit(source: str, *, root: Path | None = None) -> str:
+	# Asking about a separate history takes no tag or branch name into this one.
+	listed = _remote_git("ls-remote", "--", source, "HEAD", root=root)
+	commit = next(iter(listed.split()), None)
+	if commit is None:
+		raise RuntimeError(f"{repository_name(source)} holds no commit.")
+	if commit_of(commit, root=root) is None:
+		_remote_git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "--", source, "HEAD", root=root)
+		if commit_of(commit, root=root) is None:
+			raise RuntimeError(f"{repository_name(source)} moved while it was read. Run again.")
+	return commit
+
+
+def _remote_git(*args: str, root: Path | None, seconds: int = 60) -> str:
 	try:
 		result = subprocess.run(
-			["git", "-C", str(py_bootstrap.GROVE_FOLDER_ROOT), "fetch", REMOTE_NAME, *refspecs],
+			["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
 			capture_output=True,
 			text=True,
 			encoding="utf-8",
 			errors="replace",
 			stdin=subprocess.DEVNULL,
 			timeout=seconds,
-			# A remote that wants a password is not answered from an `@AI Session`
-			# nobody is watching.
 			env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
 		)
 	except subprocess.TimeoutExpired:
-		return f"it gave no answer in {seconds} seconds"
-	if result.returncode == 0:
-		return None
-	return _fetch_refusal(result.stderr or result.stdout) or f"git fetch exited {result.returncode}"
+		raise RuntimeError(f"it gave no answer in {seconds} seconds") from None
+	except OSError as exc:
+		raise RuntimeError(f"Could not run Git: {exc}") from None
+	if result.returncode:
+		said = _remote_refusal(result.stderr or result.stdout)
+		raise RuntimeError(said or f"git {args[0]} exited {result.returncode}")
+	return result.stdout
 
 
-def _fetch_refusal(output: str) -> str:
+def _remote_refusal(output: str) -> str:
 	# Git says why on the line it marks, and follows it with advice. An
 	# address can carry a sign-in, which is kept out of the report.
 	lines = [line.strip() for line in output.splitlines() if line.strip()]

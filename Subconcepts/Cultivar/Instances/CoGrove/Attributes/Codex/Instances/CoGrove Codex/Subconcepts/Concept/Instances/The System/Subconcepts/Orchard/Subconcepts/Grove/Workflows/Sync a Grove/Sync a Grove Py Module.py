@@ -23,8 +23,6 @@ _REGENERATE = "sync_probe_caches_py_script"
 # What `@Create a Grove` wrote as a plant's first commit, before a plant kept
 # its source's history: the plant's name, its source's, and the source's commit.
 _PLANTED = re.compile(r"^Plant .+ from .+ at ([0-9a-f]{40})$")
-_SIGN_IN = re.compile(r"^[^/@]+@")
-_SCP_ADDRESS = re.compile(r"^(?:[^/@:]+@)?([^/:]+):(?!/)(.+)$")
 
 
 def sync_a_grove(
@@ -239,7 +237,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict] | dic
 	if source is not None:
 		source = str(Path(source).resolve()) if Path(source).is_dir() else source
 	else:
-		source = _address(root, remote=_UPSTREAM)
+		source = version_control_py_module.remote_address(_UPSTREAM, root=root)
 	if source is None and orchard is None:
 		return _refused(
 			{"folder": str(root)},
@@ -253,8 +251,9 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict] | dic
 	base = {**_folder_base(root), "source": source or str(heirloom)}
 	if heirloom is None or Path(base["source"]) != heirloom:
 		return root, base
-	own, official = _address(root, remote=_REMOTE), _address(heirloom, remote=_REMOTE)
-	if own is not None and official is not None and _same_repository(own, right=official):
+	own = version_control_py_module.remote_address(_REMOTE, root=root)
+	official = version_control_py_module.remote_address(_REMOTE, root=heirloom)
+	if own is not None and official is not None and version_control_py_module.same_repository(own, right=official):
 		return _refused(
 			base,
 			status="cloned",
@@ -267,55 +266,16 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict] | dic
 	return root, base
 
 
-def _address(root: Path, *, remote: str) -> str | None:
-	result = version_control_py_module.run_git_raw("remote", "get-url", remote, root=root)
-	return result.stdout.strip() if result.returncode == 0 and result.stdout.strip() else None
-
-
-def _same_repository(left: str, *, right: str) -> bool:
-	return _repository_key(left) == _repository_key(right)
-
-
-def _repository_key(address: str) -> str:
-	# One `@Remote Repository` is reached by several spellings of its address: with or
-	# without a sign-in, a trailing slash or `.git`, and over https or ssh.
-	text = address.strip()
-	scp = _SCP_ADDRESS.match(text)
-	if "://" in text:
-		host, _, path = _SIGN_IN.sub("", text.split("://", 1)[1]).partition("/")
-	elif scp is not None:
-		host, path = scp[1], scp[2]
-	else:
-		return str(Path(text).resolve())
-	return f"{host.lower()}/{path.strip('/').removesuffix('.git')}"
-
-
 # ---------------------------------------------------------------------------
 # The Commit of the Source
 # ---------------------------------------------------------------------------
 
 def _name(base: dict) -> str:
-	return Path(base["source"]).name.removesuffix(".git")
+	return version_control_py_module.repository_name(base["source"])
 
 
 def _read_source(base: dict, *, root: Path) -> dict:
-	# The commit the source holds, taken by its path or its link, which git reads
-	# alike. The fetch takes no tag and writes no ref, so the folder
-	# gains the commit and the history behind it and nothing else. A folder
-	# that holds the commit already is not asked to fetch.
-	source = base["source"]
-	commit = next(iter(version_control_py_module.run_git("ls-remote", source, "HEAD", root=root).split()), None)
-	if commit is None:
-		raise RuntimeError(f"{source} holds no commit, so there is nothing to bring in")
-	if version_control_py_module.commit_of(commit, root=root) is None:
-		version_control_py_module.run_git(
-			"fetch", "-q", "--no-tags", "--no-write-fetch-head", source, "HEAD", root=root
-		)
-		if version_control_py_module.commit_of(commit, root=root) is None:
-			raise RuntimeError(
-				f"{source} moved while it was read, and nothing changed; run again"
-			)
-	return {**base, "commit": commit}
+	return {**base, "commit": version_control_py_module.source_commit(base["source"], root=root)}
 
 
 def _holds(base: dict, *, root: Path) -> bool:

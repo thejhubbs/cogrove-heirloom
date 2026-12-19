@@ -14,7 +14,7 @@ import sync_a_grove_py_module
 
 `@Sync a Grove` merges the current commit from `source` into the current `@Version Control Branch` of the `@Grove` at `folder`. Before reading the source, `sync_a_grove` refuses to sync a folder that belongs to an `@Heirloom` or has no source. When the source is the `@Heirloom`, `sync_a_grove` also refuses to proceed if the `@Grove` and the `@Heirloom` share an `origin`. What this file says about the `@Heirloom` applies to whichever source the call reads.
 
-`sync_a_grove` takes the folder's merge lock through `@Grove Version Control Py Module Wrapper - merge_turn` and reads the source commit with `git ls-remote`. If the folder lacks the source commit, `sync_a_grove` fetches it by path or link with `git fetch --no-tags --no-write-fetch-head`, without naming a remote or writing a ref.
+`sync_a_grove` takes the merge lock for the folder and reads the source history through `@Version Control Py Module Wrapper - source_commit`. Each `@Grove` keeps its own tags.
 
 If the current `@Version Control Branch` shares no commit with the `@Heirloom`, `sync_a_grove` returns `no_shared_history`. Otherwise, `@Grove Version Control Py Module Wrapper - merge_in` handles the merge. The folder's own entry file runs `sync_probe_caches_py_script` to regenerate the files `@Sync Probe Caches Py Module Wrapper - generated_paths` identifies. Once the merge concludes, `@Install What Arrived Py Module Wrapper - install_after_merge` runs each step in the folder.
 

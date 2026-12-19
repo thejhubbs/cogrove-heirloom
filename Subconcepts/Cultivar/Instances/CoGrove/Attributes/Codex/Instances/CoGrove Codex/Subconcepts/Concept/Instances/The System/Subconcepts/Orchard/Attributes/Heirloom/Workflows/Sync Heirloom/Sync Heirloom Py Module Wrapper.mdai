@@ -14,7 +14,7 @@ import sync_heirloom_py_module
 
 `sync_heirloom` updates the `@Heirloom` running this code through `@Sync Heirloom`. `sync_heirloom` stops before the fetch unless the folder is an `@Heirloom` on the `@Main Branch` or the `@Staging Branch` with a `@Version Control - Remote` named `origin`.
 
-Next, `sync_heirloom` calls `@Version Control Py Module Wrapper - fetch` to fetch the `@Heirloom - Channel` and its tags, allowing the remote up to 5 minutes to respond.
+`sync_heirloom` asks for the current commit of the `@Heirloom - Channel` and its tags, allowing the remote up to 5 minutes to respond.
 
 `sync_heirloom` requires an `@Heirloom` left as cloned even when the remote has nothing new. An untracked file at a path the newer `@Heirloom` tracks also blocks the update. If an update is available and neither condition applies, `sync_heirloom` fast-forwards the `@Heirloom - Channel` with `git merge --ff-only --no-overwrite-ignore`.
 

@@ -56,21 +56,14 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 				"follow. An `@Heirloom` is a clone of the official remote. Nothing changed."
 			),
 		)
-	tracking = f"refs/remotes/{_REMOTE}/{version_control_branch}"
-	said = version_control_py_module.fetch(
-		f"refs/heads/{version_control_branch}:{tracking}", seconds=_FETCH_SECONDS
-	)
-	if said is not None:
+	try:
+		remote = version_control_py_module.remote_branch_commit(version_control_branch, seconds=_FETCH_SECONDS)
+	except RuntimeError as exc:
 		return _refused(
 			base,
 			status="unreachable",
-			reason=(
-				f"The official remote gave nothing for `{version_control_branch}`, so nothing changed: {said}"
-			),
+			reason=f"The official remote gave nothing for `{version_control_branch}`, so nothing changed: {exc}",
 		)
-	remote = version_control_py_module.commit_of(tracking)
-	if remote is None:
-		raise RuntimeError(f"the fetch left no commit at {tracking}, and nothing moved")
 	base["remote"] = remote
 
 	parted = _not_as_cloned(base, head=head, remote=remote)
