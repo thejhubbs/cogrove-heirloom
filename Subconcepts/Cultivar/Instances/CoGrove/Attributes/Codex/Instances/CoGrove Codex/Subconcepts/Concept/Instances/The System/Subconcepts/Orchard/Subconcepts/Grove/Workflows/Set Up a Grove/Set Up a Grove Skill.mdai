@@ -12,7 +12,7 @@
 
 ## Goal
 
-With `@The User`, give this `@Grove` what only they hold, so that it is ready to use and fitted to them. Settle each thing it waits on from them, make plain what each of their choices means, and leave it passing its `@Quality Gate`.
+With `@The User`, give this `@Grove` what only they hold, so that it is ready to use and fitted to them.
 
 ---
 
@@ -20,19 +20,17 @@ With `@The User`, give this `@Grove` what only they hold, so that it is ready to
 
 ### Learn What Waits on Them
 
-Read `@Set Up a Grove`. Go on when you know each thing this `@Grove` waits on from `@The User`.
-
-#### Find Who Takes Part in `@Grove` Setup
+Read `@Set Up a Grove`, then collect each section written for its `@Heading Hook`.
 
 ```
 pycli heading_hook_py_script --heading-hook "Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup"
 ```
 
-Read the `answer` of each section to find which `@Skill` to run with `@The User` and when.
-
-#### Each Unfilled `@Artifact`
+The `answer` of each section says what one `@Concept` settles with `@The User`, and when.
 
 `@Command - Run` `@Mdai Linter Py Script Wrapper`. Each `concept-reference-broken` finding whose name fits `@Artifact Standard - Naming Convention` is an `@Artifact` to fill. Any other broken `@Concept Reference` is a fault: name it at the end, and leave it.
+
+Go on when you know each thing this `@Grove` waits on from `@The User`.
 
 ---
 
@@ -50,23 +48,19 @@ When the file is missing, blank or still just a template, ask “What do you use
 
 One sentence under Framing is enough (`@Orchard Standard - What the Machine Is For`). Give the file the title `<Name> Charter` and keep any other text they have written. If they skip the question, leave the file as it is and go on.
 
-### Set Up Each Participating `@Concept`
+### Settle Each Thing With `@The User`
 
-With `@The User`, follow each section and run its `@Skill` when the section calls for it. If you already completed a `@Skill` as a prerequisite during this setup, continue with the next section.
+#### Each Participating `@Concept` Comes First
 
-### Settle the Rest
+Follow each section before you fill an `@Artifact` on its own, since a section can fill several in an order of its own. A `@Skill` you already ran as a prerequisite during this setup needs no second run.
 
-What is left can be taken in any order.
+#### Each Remaining `@Artifact`
 
-#### Each `@Artifact`
+`@Artifact Standard - Filling` says how an `@Artifact` is filled or stubbed. An `@Artifact` belongs to the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`.
 
-For each `@Artifact` still unfilled, follow `@Artifact Standard - Filling`. Its parent is the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. Use the setup its parent carries or ask `@The User` for what its `@File Template` needs. Stub each `@Artifact` they skip or that nothing fills yet.
+#### Each Warning Comes After
 
-### Answer Each Warning
-
-Once the rest is settled, `@Command - Run` `@Start a Session Py Script Wrapper` and `@Check a Grove Py Script Wrapper`, since what was filled clears many of their warnings. Put to `@The User` each warning either still carries that they have not declined under `@User Profile - Declined Warnings`, and act on their answer.
-
-Write a no there for a warning that passes `@User Profile - Declined Warnings - Declinable Warning Threshold`. A no to any other warning leaves it standing, so tell `@The User` what clears it.
+Filling an `@Artifact` clears many warnings, so `@Command - Run` `@Start a Session Py Script Wrapper` and `@Check a Grove Py Script Wrapper` once the rest is settled. Put to `@The User` each warning they have not declined, and act on their answer. `@User Profile - Declined Warnings` says which no is written down. A no to any other warning leaves the warning standing, so tell `@The User` what clears it.
 
 ### Pass the `@Quality Gate`
 
