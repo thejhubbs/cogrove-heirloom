@@ -46,6 +46,20 @@ def test_a_timer_is_one_line_that_runs_every_minute_in_its_folder(crontab) -> No
 	)
 
 
+def test_a_percent_sign_is_kept_from_cron_which_reads_it_as_a_line_break(crontab) -> None:
+	name = "Tea Shop kettle: /home/me/100% Tea"
+	operating_system_timer_py_module.turn_timer_on(
+		name, folder=Path("/home/me/100% Tea"), command_line=["/home/me/100% Tea/bin/kettle", "--label", "%H"]
+	)
+	assert crontab["text"] == (
+		f"{_BACKUP}* * * * * cd '/home/me/100\\% Tea' && '/home/me/100\\% Tea/bin/kettle' --label \\%H "
+		">/dev/null 2>&1 # Tea Shop kettle: /home/me/100\\% Tea\n"
+	)
+	assert operating_system_timer_py_module.timer_is_on(name) is True
+	operating_system_timer_py_module.turn_timer_off(name)
+	assert crontab["text"] == _BACKUP
+
+
 def test_turning_one_on_again_leaves_one(crontab) -> None:
 	_turn_on()
 	once = crontab["text"]
