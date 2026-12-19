@@ -12,9 +12,11 @@ Use a `@Tag Hook` when a reader needs to know that a `@Concept` applies to a fil
 
 Use a `@Heading Hook` when a `@Concept` needs to respond to something another `@Concept` does. If the work sounds like “when a `@Grove` changes its name, do this,” the response belongs in a section of the `@Concept` that needs to act.
 
+A response can call for a whole `@Skill`. A `@Cultivar` that takes part in `@Set Up a Grove` names its setup `@Skill` in a section on its own `@Spec`.
+
 ### `@Instance Hook`
 
-Use an `@Instance Hook` when the `@Concept Hook - Provider` defines what belongs in a collection and each `@Instance` contributes a member.
+Use an `@Instance Hook` when a `@Concept` defines what each `@Instance` supplies and gathers those contributions to use together.
 
 ### `@Facet` as a `@Concept Hook`
 
@@ -26,6 +28,6 @@ Use a `@Facet` when any `@Concept` can contribute a whole file in a shared forma
 
 Could the `@Concept Hook - Provider` still do the job it promised if nobody contributed?
 
-`@Delete a Grove` still deletes the `@Grove` when nobody needs to clean up afterward. A `@Concept` that does need to clean up uses a `@Heading Hook`.
+`@Delete a Grove` still deletes the `@Grove` when nobody needs to clean up. A `@Concept` that does need to clean up uses a `@Heading Hook`.
 
-With no `@Instance` of `@Quality Gate`, there is no `@Quality Gate - Check` to run. With no `@Instance` of `@System Term`, there are no rules for words to apply. In each case the `@Instance Hook` lets the contributors define the work itself.
+With no `@Instance` of `@Quality Gate`, there are no `@Quality Gate - Check`s to run. With no `@Instance` of `@System Term`, `@Check for Forbidden Words` has no words to flag. In each case the `@Instance Hook` lets the contributors define the work itself.

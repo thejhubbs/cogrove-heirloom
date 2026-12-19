@@ -6,7 +6,7 @@ An `@Instance Hook` lets a `@Concept` gather contributions from every `@Instance
 
 ## Providing an `@Instance Hook`
 
-The `@Concept Hook - Provider` defines what each `@Instance` can supply and how it uses the collection as a whole. The collection can consist of rules to apply or work to run. Until someone files an `@Instance`, the collection is empty.
+The `@Concept Hook - Provider` defines what each `@Instance` must supply and how it uses the contributions together. The `@Instance`s determine which rules to apply or what work to run.
 
 ---
 
