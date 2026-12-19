@@ -13,3 +13,11 @@ What `@Local Cron` stores about its own runs: when each `@Cron Schedule` last fi
 ## Overlap Lock
 
 The per-schedule `last_status` value `running` doubles as the overlap lock: `@Local Cron Tick` claims it when a job fires and replaces it with `success` or `error` when the job ends. A tick that dies mid-job leaves its lock behind; `@Local Cron Tick Standard - Firing Policy - Timeout` releases it once it has outlived the job timeout.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+Before renaming a `@Concept` with a `@Cron Schedule`, check `@Local Cron Status` and let any run of that schedule finish. Tell `@The User` that the first `@Local Cron Tick` to find the schedule enabled under a fresh name runs it immediately. The last run and the lock in `@Cron Run` belong to the old name.

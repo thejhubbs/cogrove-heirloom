@@ -3,3 +3,11 @@
 The one way a `@Concept` changes its name, so that each thing that carries the name takes the new one.
 
 ---
+
+## Provides a `@Heading Hook`
+
+### Relies on a `@Concept` Name
+
+A `@Concept` can still look for data under the old name after every `@Concept Reference` carries the new one. When a rename calls for more than moving files and rewriting what names them, the `@Concept` that relies on the name says on its `@Spec` which renames affect it and what to do before or after each one.
+
+The `@Agent` collects the sections while planning the rename and carries out each one that applies to any `@Concept` in the batch.

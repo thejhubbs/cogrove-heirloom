@@ -32,6 +32,14 @@ Turn the switch on again where it was on before.
 
 ---
 
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+The `@Operating System Timer` keeps the `@Py CLI - Command` of `@Local Cron Tick`. Before renaming `@Local Cron Tick`, check `pycli local_cron_switch_py_script`. If the switch is on, turn it off before the rename and back on afterwards to register the new name.
+
+---
+
 ## Cleans Up on `@Grove` Deletion
 
 `@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`

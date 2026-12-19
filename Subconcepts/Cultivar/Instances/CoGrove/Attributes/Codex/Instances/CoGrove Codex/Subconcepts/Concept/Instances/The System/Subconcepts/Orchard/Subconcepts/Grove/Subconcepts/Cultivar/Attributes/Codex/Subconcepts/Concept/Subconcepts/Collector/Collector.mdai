@@ -7,3 +7,11 @@ Plural-named `<Kind>s/` folder for one `@Concept Kind`.
 ## Body
 
 `@Collector`s are plural.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+When a `@Concept Kind` changes its name, give each of its `@Collector`s the new plural and update the `@Code` that recognizes those folders.

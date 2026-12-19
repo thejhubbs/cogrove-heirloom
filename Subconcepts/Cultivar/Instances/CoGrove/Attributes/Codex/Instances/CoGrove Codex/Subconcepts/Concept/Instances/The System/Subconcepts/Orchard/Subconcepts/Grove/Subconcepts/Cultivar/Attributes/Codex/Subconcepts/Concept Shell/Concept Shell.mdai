@@ -7,3 +7,11 @@ A `@Codex`'s re-declaration of a `@Concept` homed in another `@Codex`, so its `@
 ## Home
 
 A `@Concept Shell` gives a place to declare a child `@Concept` of any `@Concept Kind` using a `@Collector`. It links to another `@Concept` by resolving to exactly one `@Concept` in another `@Codex`.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+Before renaming a `@Concept`, find each `@Concept Shell` that bears its name in another `@Codex`. Use `@Move Files` to give each of those folders the new name so that its children still belong to the same `@Concept`.
