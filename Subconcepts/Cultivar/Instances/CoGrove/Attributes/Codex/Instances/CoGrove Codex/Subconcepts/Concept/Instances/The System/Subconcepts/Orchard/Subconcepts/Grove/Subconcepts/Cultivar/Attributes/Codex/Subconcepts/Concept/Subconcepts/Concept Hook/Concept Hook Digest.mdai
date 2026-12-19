@@ -12,7 +12,7 @@ Use a `@Tag Hook` when a reader needs to know that a `@Concept` applies to a fil
 
 Use a `@Heading Hook` when a `@Concept` needs to respond to something another `@Concept` does. If the work sounds like “when a `@Grove` changes its name, do this,” the response belongs in a section of the `@Concept` that needs to act.
 
-A response can call for a whole `@Skill`. A `@Cultivar` that takes part in `@Set Up a Grove` names its setup `@Skill` in a section on its own `@Spec`.
+A response can call for a whole `@Skill`. A `@Concept` that takes part in `@Set Up a Grove` names its setup `@Skill` in a section on its own `@Spec`.
 
 ### `@Instance Hook`
 
