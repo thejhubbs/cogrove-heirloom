@@ -12,65 +12,29 @@
 
 ## Goal
 
-With `@The User`, give this `@Grove` what only they hold, so that it is ready to use and fitted to them.
+Inform `@The User` of `@The System`, and ask them for all personal information and preferences required to prepare the `@Grove` for use.
 
 ---
 
 ## Preparation
 
-### Learn What Waits on Them
-
-Read `@Set Up a Grove`, then collect each section written for its `@Heading Hook`.
-
-```
-pycli heading_hook_py_script --heading-hook "Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup"
-```
-
-The `answer` of each section says what one `@Concept` settles with `@The User`, and when.
-
-`@Command - Run` `@Mdai Linter Py Script Wrapper`. Each `concept-reference-broken` finding whose name fits `@Artifact Standard - Naming Convention` is an `@Artifact` to fill. Any other broken `@Concept Reference` is a fault: name it at the end, and leave it.
-
-Go on when you know each thing this `@Grove` waits on from `@The User`.
+Study `@The System`.
 
 ---
 
 ## The Steps
 
-### What Is This `@Machine` For?
+The `@Heading Hook` shows what else `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`.
 
-Skip this step outside an `@Orchard`. Use `orchard.path` and `orchard.name` from `@Start a Session`. Follow the `AGENTS.md` at that root for changes to the `@Orchard`.
+`@User Profile - Declined Warnings` says how to answer each warning that `@Start a Session` or `@Check a Grove` still carries.
 
-During initial setup, if `@The User` has yet to choose a name, offer to keep the folder name or use a name of their own for this computer. Keep the folder and its files together under `@Orchard Standard - Named Files`. A change to an installed path can affect every application here. Check what relies on that path before moving it. Leave a name already chosen alone.
-
-Look for `<Name> Charter.mdai` beside `<Name>.mdai`. If either still carries the old name, bring the names into agreement before creating anything. If the `@Charter` already says what this `@Machine` is for, use that answer. If the file is unreadable, leave it alone.
-
-When the file is missing, blank or still just a template, ask “What do you use this computer for?” Tell `@The User` that `@Start a Session` will read their answer in every `@Grove` here and that the `@Orchard - Repository` will keep it.
-
-One sentence under Framing is enough (`@Orchard Standard - What the Machine Is For`). Give the file the title `<Name> Charter` and keep any other text they have written. If they skip the question, leave the file as it is and go on.
-
-### Settle Each Thing With `@The User`
-
-#### Each Participating `@Concept` Comes First
-
-Follow each section before you fill an `@Artifact` on its own, since a section can fill several in an order of its own. A `@Skill` you already ran as a prerequisite during this setup needs no second run.
-
-#### Each Remaining `@Artifact`
-
-`@Artifact Standard - Filling` says how an `@Artifact` is filled or stubbed. An `@Artifact` belongs to the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`.
-
-#### Each Warning Comes After
-
-Filling an `@Artifact` clears many warnings, so `@Command - Run` `@Start a Session Py Script Wrapper` and `@Check a Grove Py Script Wrapper` once the rest is settled. Put to `@The User` each warning they have not declined, and act on their answer. `@User Profile - Declined Warnings` says which no is written down. A no to any other warning leaves the warning standing, so tell `@The User` what clears it.
-
-### Pass the `@Quality Gate`
-
-`@Run a Quality Gate Pass Skill`.
+`@Run a Quality Gate Pass Skill` makes sure everything has caught up.
 
 ---
 
 ## Completeness Condition
 
-`@The User` could begin work in this `@Grove` now. They understand the choices each participating `@Concept` offered and know the outcome of each one. Each `@Artifact` the `@Grove` names is filled as its parent says, or stubbed where they skipped it or nothing fills it yet. Each warning that `@Start a Session` or `@Check a Grove` carries has their answer, with each no that can be kept written on their `@User Profile`. The `@Quality Gate` passes, or each failure left is before them. They know each `@Artifact` that was stubbed and anything still broken.
+`@The User` could begin work in this `@Grove` now, aware of where they're at, and where to go next. 
 
 ---
 
