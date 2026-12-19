@@ -2,6 +2,15 @@
 
 ---
 
+## The Size of a Problem
+
+When trying to evaluate the size of a problem, ask the following questions:
+
+How does `@The User` actually run into this scenario?
+Who runs into it today?
+
+---
+
 ## Most Findings Are Noise
 
 About half of what a large review returns is wrong. Much of the rest is true and small, and one or two findings matter. A report that passes most of the review along has not been filtered.
