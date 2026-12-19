@@ -34,4 +34,6 @@ Each `@Web Builder Site` is distinctly `@The User`'s own. What it is for, who op
 
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
-Run `@Set Up Web Builder Skill` with `@The User`.
+In the `@Heirloom`, give `@Orchard Directory Web Builder Site` to `@GroveHost` as `@Create a Web Builder Site Skill - The Steps - Implementation - Give the Web Builder Site to GroveHost` says.
+
+In any other `@Grove`, ask `@The User` whether it has something to show yet. If it does, run `@Create a Web Builder Site Skill`.
