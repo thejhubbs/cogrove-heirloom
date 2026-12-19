@@ -6,7 +6,7 @@ Runs one prompt through a chosen `@Coding Agent Harness` with nobody there to an
 
 ## One Prompt
 
-The caller gives a prompt, a `@Coding Agent Harness Model Tier` and, where it has a preference, a `@Coding Agent Harness`. The run starts in the `@Grove` at its `@Folder - Root`. It works with the permissions available to it without waiting for a person to answer.
+The caller gives a prompt, a `@Coding Agent Harness Model Tier` and, where it has a preference, a `@Coding Agent Harness`. The run starts in the `@Grove` at its `@Folder - Root`. The run has the same access to the `@Machine` on every `@Coding Agent Harness`, and never waits for a person to answer.
 
 ---
 

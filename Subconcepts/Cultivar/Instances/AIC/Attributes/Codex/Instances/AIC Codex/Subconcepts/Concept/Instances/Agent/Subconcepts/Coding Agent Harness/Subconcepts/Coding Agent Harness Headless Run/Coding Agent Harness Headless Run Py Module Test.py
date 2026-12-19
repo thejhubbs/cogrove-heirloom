@@ -47,12 +47,14 @@ def test_one_reply_from_the_requested_harness(
 	if binary == "claude":
 		assert argv[argv.index("-p") + 1] == prompt
 		assert argv[argv.index("--effort") + 1] == model.effort
+		assert argv[argv.index("--permission-mode") + 1] == "bypassPermissions"
 		assert argv[argv.index("--output-format") + 1] == "json"
 		assert captured["stdin"] == subprocess.DEVNULL
 		assert reply.model == "m"
 	else:
 		assert argv[1:3] == ["exec", "--json"]
-		assert argv[argv.index("--sandbox") + 1] == "workspace-write"
+		assert argv[argv.index("--sandbox") + 1] == "danger-full-access"
+		assert argv[argv.index('approval_policy="never"') - 1] == "-c"
 		assert argv[argv.index("-c") + 1] == f'model_reasoning_effort="{model.effort}"'
 		assert argv[-1] == "-" and captured["input"] == prompt
 		assert reply.model == model.model
