@@ -86,7 +86,7 @@ One H3 per extension of the `@IDE` that the `@Cultivar` is worked on with, by it
 
 A fenced block of gitignore lines. `@Install Dependencies` writes the `.gitignore` of the `@Grove` whole, from the `## Git Ignore` of every `@Dependency`, so each line of `.gitignore` is declared in the `@Dependency` of the `@Cultivar` that needs it, or in `@Grove Dependency Instance` where the `@Grove` needs it.
 
-An ignore line that `@The User` wants for themselves goes in `.git/info/exclude`, which no commit carries, and which git also reads in every `@Work Grove` of the `@Grove`.
+An ignore line that `@The User` wants for themselves belongs in no `@Dependency`. `@Git - Configuration` says where an exclusion for one `@Machine` goes.
 
 ### Keep Searchable
 
