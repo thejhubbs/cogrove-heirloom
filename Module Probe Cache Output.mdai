@@ -162,7 +162,7 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 ### grovehost_arrival_py_module
 
-Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept Shell/Instances/Grove Arrival Cultivar Hook/Instances/GroveHost Arrival/GroveHost Arrival Py Module.py`. `@GroveHost Arrival Py Module Wrapper`
+Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Subconcepts/GroveHost Arrival/GroveHost Arrival Py Module.py`. `@GroveHost Arrival Py Module Wrapper`
 
 ### grovehost_machine_entry_point_py_module
 
