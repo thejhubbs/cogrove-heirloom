@@ -222,7 +222,7 @@ Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Loca
 
 ### localdb_arrival_py_module
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept Shell/Instances/Grove Arrival Cultivar Hook/Instances/LocalDb Arrival/LocalDb Arrival Py Module.py`. `@LocalDb Arrival Py Module Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Arrival/LocalDb Arrival Py Module.py`. `@LocalDb Arrival Py Module Wrapper`
 
 ### localdb_connection_py_module
 
