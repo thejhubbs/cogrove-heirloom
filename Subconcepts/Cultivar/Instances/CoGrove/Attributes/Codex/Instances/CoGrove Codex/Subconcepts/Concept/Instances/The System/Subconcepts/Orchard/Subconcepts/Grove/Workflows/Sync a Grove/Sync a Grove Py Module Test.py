@@ -331,6 +331,15 @@ def test_a_folder_that_is_no_grove_is_turned_back(orchard: _Orchard) -> None:
 		sync_a_grove_py_module.sync_a_grove(folder=orchard.grove / "concepts")
 
 
+# The `@Grove` was renamed, and a `@Work Grove` planted from it still looks for the old folder.
+def test_a_folder_whose_repository_cannot_be_read_is_not_called_no_grove(orchard: _Orchard, tmp_path: Path) -> None:
+	apart = tmp_path / "apart"
+	_git("worktree", "add", "-q", "-b", "work/apart", str(apart), root=orchard.grove)
+	orchard.grove.rename(orchard.grove.with_name("Renamed"))
+	with pytest.raises(RuntimeError, match="Could not read the repository"):
+		sync_a_grove_py_module.sync_a_grove(folder=apart)
+
+
 # `@Sync a Grove` is run in the `@Heirloom` itself.
 def test_a_heirloom_is_refused(orchard: _Orchard, monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", orchard.heirloom)

@@ -3630,7 +3630,7 @@ Path
 
 ## worktree_root
 
-The top folder of the `@Version Control Worktree` at or above `root`, or `None` when none can be found.
+The top folder of the `@Version Control Worktree` at or above `root`, or `None` when there is none.
 
 ### Use
 
@@ -3657,6 +3657,10 @@ None
 #### Type
 
 Path | None
+
+### Raises
+
+`RuntimeError` when there is a repository that cannot be read, such as one that belongs to another account on the `@Machine`.
 
 ---
 

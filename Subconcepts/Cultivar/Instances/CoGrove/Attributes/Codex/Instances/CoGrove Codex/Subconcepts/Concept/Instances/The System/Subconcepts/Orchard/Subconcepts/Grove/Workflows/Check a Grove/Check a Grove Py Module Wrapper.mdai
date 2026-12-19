@@ -58,7 +58,7 @@ dict
 
 ### git
 
-`fail` when `root` has no `@Version Control Repository` or no current commit. A `@Work Grove` warns when there is no `@Staging Branch`. The `@Heirloom` warns unless it is on the `@Main Branch` or the `@Staging Branch`. Any other `@Grove` warns for a missing `@Main Branch` or `@Staging Branch` and when the folder is off the `@Dev Branch`.
+`fail` when `root` has no `@Version Control Repository` or no current commit. A `@Version Control Repository` that cannot be read gives `fail` as well, with the reason in the detail. A `@Work Grove` warns when there is no `@Staging Branch`. The `@Heirloom` warns unless it is on the `@Main Branch` or the `@Staging Branch`. Any other `@Grove` warns for a missing `@Main Branch` or `@Staging Branch` and when the folder is off the `@Dev Branch`.
 
 Each warning includes the appropriate `@Command - Line` from `@Version Control Py Module Wrapper - missing_branch_instruction` or `@Version Control Py Module Wrapper - open_branch_instruction` where one applies. When nothing warns, the detail names the current commit and the `@Version Control Branch`.
 

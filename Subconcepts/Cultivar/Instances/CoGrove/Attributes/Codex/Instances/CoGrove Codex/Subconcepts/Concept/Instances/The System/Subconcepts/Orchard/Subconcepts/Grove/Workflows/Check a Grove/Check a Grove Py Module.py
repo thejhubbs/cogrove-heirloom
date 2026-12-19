@@ -243,7 +243,11 @@ def _check_launcher(root: Path) -> dict:
 
 
 def _check_repository(root: Path) -> dict:
-	if version_control_py_module.worktree_root(root=root) != root.resolve():
+	try:
+		top = version_control_py_module.worktree_root(root=root)
+	except RuntimeError as exc:
+		return _result(_SYSTEM, status=_FAIL, detail=" ".join(str(exc).split()))
+	if top != root.resolve():
 		return _result(
 			_SYSTEM,
 			status=_FAIL,

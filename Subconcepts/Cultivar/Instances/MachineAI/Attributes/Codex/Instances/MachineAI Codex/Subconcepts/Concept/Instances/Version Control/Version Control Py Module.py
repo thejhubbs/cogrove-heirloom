@@ -967,9 +967,14 @@ def worktree_state_folder(*, root: Path | None = None) -> Path:
 
 def worktree_root(*, root: Path | None = None) -> Path | None:
 	result = _run("rev-parse", "--show-toplevel", root=root)
-	if result.returncode:
-		return None
-	return Path(result.stdout.removesuffix("\n")).resolve()
+	if result.returncode == 0:
+		return Path(result.stdout.removesuffix("\n")).resolve()
+	# Git fails alike where there is no repository and where it cannot read the
+	# one it found. Only the second leaves a `.git` at or above the folder.
+	here = (root or py_bootstrap.GROVE_FOLDER_ROOT).resolve()
+	if any((folder / ".git").exists() for folder in (here, *here.parents)):
+		raise RuntimeError(f"Could not read the repository: {result.stderr.strip()}")
+	return None
 
 
 @dataclass(frozen=True)

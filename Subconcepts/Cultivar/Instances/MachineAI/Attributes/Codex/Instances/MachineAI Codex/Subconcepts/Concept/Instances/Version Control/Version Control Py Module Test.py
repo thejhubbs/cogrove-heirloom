@@ -157,6 +157,21 @@ def test_a_failed_remote_lookup_is_distinct_from_a_repository_with_no_remote(tmp
 		version_control_py_module.has_remote(root=tmp_path)
 
 
+# A `@Version Control Worktree` points at its primary folder, so moving that
+# folder leaves it pointing at nothing.
+def test_a_repository_that_cannot_be_read_is_distinct_from_a_folder_with_none(tmp_path: Path) -> None:
+	assert version_control_py_module.worktree_root(root=tmp_path) is None
+	primary = tmp_path / "primary"
+	primary.mkdir()
+	_git("init", "-q", root=primary)
+	apart = tmp_path / "apart"
+	version_control_py_module.open_worktree(apart, name="apart", commit=_commit(primary, message="start"), root=primary)
+	assert version_control_py_module.worktree_root(root=apart) == apart.resolve()
+	primary.rename(tmp_path / "moved")
+	with pytest.raises(RuntimeError, match="Could not read the repository"):
+		version_control_py_module.worktree_root(root=apart)
+
+
 def test_a_remote_is_one_named_origin(grove: Path) -> None:
 	assert not version_control_py_module.has_remote()
 	_git("remote", "add", "upstream", str(grove), root=grove)

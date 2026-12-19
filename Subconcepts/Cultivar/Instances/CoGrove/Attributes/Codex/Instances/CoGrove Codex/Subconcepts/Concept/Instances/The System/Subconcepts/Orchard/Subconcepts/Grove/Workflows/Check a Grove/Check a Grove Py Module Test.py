@@ -154,6 +154,23 @@ def _commit(root: Path) -> None:
 	_git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "root", root=root)
 
 
+# A `@Work Grove` whose `@Grove - Primary` was moved has a repository it cannot reach,
+# and planting another `@Grove` would not bring it back.
+def test_git_says_why_a_repository_cannot_be_read(tmp_path: Path) -> None:
+	grove = tmp_path / "Grove"
+	grove.mkdir()
+	_git("init", "-q", "--initial-branch=staging", root=grove)
+	_commit(grove)
+	work_grove = tmp_path / "alpha"
+	_git("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), root=grove)
+	grove.rename(tmp_path / "Renamed")
+	result = check_a_grove_py_module._check_repository(work_grove)
+	assert result["status"] == check_a_grove_py_module._FAIL
+	assert str(grove) in result["detail"]
+	assert "planted by" not in result["detail"]
+	assert "\n" not in result["detail"]
+
+
 def test_git_warns_of_each_version_control_branch_a_primary_grove_lacks_and_of_one_off_the_dev_branch(tmp_path: Path) -> None:
 	_git("init", "-q", "--initial-branch=master", root=tmp_path)
 	_commit(tmp_path)
