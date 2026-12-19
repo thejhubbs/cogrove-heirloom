@@ -1,6 +1,7 @@
 import os
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -10,6 +11,7 @@ import py_bootstrap
 SYSTEM_NAME = "git"
 REMOTE_NAME = "origin"
 UPSTREAM_NAME = "upstream"
+_PENDING_REMOTE = "create-a-remote-repository.made"
 _SIGN_IN = re.compile(r"://[^/\s]+@")
 _SCP_ADDRESS = re.compile(r"^(?:[^/@:]+@)?([^/:]+):(.+)$")
 
@@ -138,6 +140,22 @@ def _setting(key: str, *, root: Path | None = None, local: bool = False) -> str 
 	return result.stdout.strip() or None
 
 
+def pending_remote(*, root: Path | None = None) -> str | None:
+	return _setting(_PENDING_REMOTE, root=root, local=True)
+
+
+def remember_pending_remote(address: str | None, *, root: Path | None = None) -> None:
+	if address is None:
+		if pending_remote(root=root) is not None:
+			run_git("config", "--local", "--unset", _PENDING_REMOTE, root=root)
+	else:
+		run_git("config", "--local", _PENDING_REMOTE, address, root=root)
+
+
+def display_address(address: str) -> str:
+	return _SIGN_IN.sub("://", address).removesuffix(".git")
+
+
 def same_repository(left: str, *, right: str) -> bool:
 	return _repository_key(left) == _repository_key(right)
 
@@ -158,15 +176,81 @@ def repository_name(address: str) -> str:
 	return Path(_repository_key(address)).name.removesuffix(".git")
 
 
-def follow_branch(name: str, *, root: Path | None = None) -> None:
-	# A local branch as the destination makes Git reject a move backwards or under an open folder.
-	ref = f"refs/heads/{name}"
-	_remote_git("fetch", REMOTE_NAME, f"{ref}:{ref}", root=root)
+@dataclass(frozen=True)
+class RemoteNames:
+	branches: dict[str, str]
+	tags: dict[str, str]
+
+
+def remote_names(
+	*, read: Callable[[], dict[str, str]] | None = None, root: Path | None = None
+) -> RemoteNames:
+	if read is None:
+		listed = _remote_git("ls-remote", "--refs", REMOTE_NAME, root=root)
+		held = {}
+		for line in listed.splitlines():
+			value, ref = line.split("\t", 1)
+			held[ref] = value
+	else:
+		held = read()
+	return RemoteNames(
+		branches={ref.removeprefix("refs/heads/"): value for ref, value in held.items() if ref.startswith("refs/heads/")},
+		tags={ref.removeprefix("refs/tags/"): value for ref, value in held.items() if ref.startswith("refs/tags/")},
+	)
+
+
+def _ref(kind: str, *, name: str, root: Path | None) -> str:
+	ref = f"refs/{kind}/{name}"
+	if run_git_raw("check-ref-format", ref, root=root).returncode:
+		raise ValueError(f"Invalid name: {name}")
+	return ref
+
+
+def push(
+	*, branches: dict[str, str | None], tags: list[str], send: Callable[..., None] | None = None,
+	root: Path | None = None,
+) -> None:
+	# Build only ordinary, non-forcing updates. In particular, an empty
+	# request must not fall through to Git's configured default push.
+	specs = []
+	for name, commit in branches.items():
+		ref = _ref("heads", name=name, root=root)
+		if commit is not None:
+			held = commit_of(commit, root=root) if valid_commit_id(commit) else None
+			if held is None or not held.startswith(commit):
+				raise ValueError(f"Invalid commit id: {commit}")
+			commit = held
+		specs.append(f"{commit or ref}:{ref}")
+	for name in tags:
+		ref = _ref("tags", name=name, root=root)
+		specs.append(f"{ref}:{ref}")
+	if not specs:
+		return
+	if send is None:
+		_remote_git("push", REMOTE_NAME, *specs, root=root)
+	else:
+		send(refspecs=specs)
+
+
+def follow_branch(
+	name: str, *, tag: str | None = None, receive: Callable[..., None] | None = None, root: Path | None = None
+) -> None:
+	# A local branch as the destination rejects a move backwards or under an open folder.
+	ref = _ref("heads", name=name, root=root)
+	specs = [f"{ref}:{ref}"]
+	if tag is not None:
+		ref = _ref("tags", name=tag, root=root)
+		specs.append(f"{ref}:{ref}")
+	if receive is None:
+		_remote_git("fetch", REMOTE_NAME, *specs, root=root)
+	else:
+		receive(refspecs=specs)
 
 
 def remote_branch_commit(name: str, *, seconds: int = 60, root: Path | None = None) -> str:
+	ref = _ref("heads", name=name, root=root)
 	tracking = f"refs/remotes/{REMOTE_NAME}/{name}"
-	_remote_git("fetch", REMOTE_NAME, f"refs/heads/{name}:{tracking}", seconds=seconds, root=root)
+	_remote_git("fetch", REMOTE_NAME, f"{ref}:{tracking}", seconds=seconds, root=root)
 	commit = commit_of(tracking, root=root)
 	if commit is None:
 		raise RuntimeError(f"The remote gave no commit for `{name}`.")
@@ -355,6 +439,29 @@ def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str]
 	if not holds_path(path, commit=commit, root=root):
 		return None
 	return run_git_list("ls-tree", "-d", "--name-only", "-z", f"{commit}:{path}", root=root)
+
+
+def revert(commit: str, *, root: Path | None = None) -> list[str]:
+	# Reverse the change relative to the receiving line, including for a
+	# titled merge. Applying the patch leaves the index out of the operation.
+	if merge_in_progress(root=root):
+		raise RuntimeError("A merge is open in this folder.")
+	held = commit_of(commit, root=root)
+	if held is None or not is_ancestor(ancestor=held, descendant=current_commit(root=root), root=root):
+		raise RuntimeError("The current history does not include that commit.")
+	parents = run_git("rev-list", "-1", "--parents", held, "--", root=root).split()[1:]
+	span = [parents[0], held] if parents else ["--root", held]
+	paths = run_git_list("diff-tree", "-r", "--no-commit-id", "--name-only", "--no-renames", "-z", *span, root=root)
+	if not paths:
+		return []
+	if set(paths).intersection(uncommitted_paths(root=root)):
+		raise RuntimeError("The reversal would affect unfinished work.")
+	patch = _binary(
+		"diff-tree", "-r", "-p", "--no-commit-id", "--binary", "--no-renames", "--no-ext-diff",
+		"--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", *span, root=root,
+	)
+	_binary("apply", "--reverse", "--whitespace=nowarn", "-", root=root, data=patch)
+	return paths
 
 
 def tags(*, prefix: str = "", root: Path | None = None) -> dict[str, str]:

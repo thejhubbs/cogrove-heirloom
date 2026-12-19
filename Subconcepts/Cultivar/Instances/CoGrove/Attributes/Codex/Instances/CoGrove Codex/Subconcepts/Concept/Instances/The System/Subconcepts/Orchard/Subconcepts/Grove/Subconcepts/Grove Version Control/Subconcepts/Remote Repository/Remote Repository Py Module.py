@@ -4,6 +4,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Mapping
+from functools import partial
 from pathlib import Path
 
 import github_forge_py_module
@@ -140,29 +141,30 @@ def check_make_a_landing_access(remote: github_forge_py_module.Remote) -> list[d
 # ---------------------------------------------------------------------------
 
 def push_staging_changeset(remote: github_forge_py_module.Remote, *, commit: str, name: str) -> None:
-	# The commit is pushed under the name of the `@Staging Changeset` in one step, so the `@Grove`
-	# stays on the `@Version Control Branch` it is on. Nothing is forced: a name the
-	# `@Remote Repository` holds with other commits is refused by git.
-	github_forge_py_module.push(remote, refspecs=[f"{commit}:refs/heads/{name}"])
+	version_control_py_module.push(
+		branches={name: commit}, tags=[], send=partial(github_forge_py_module.push, remote)
+	)
 
 
-def push_refs(remote: github_forge_py_module.Remote, *, refs: list[str]) -> None:
-	# Each ref goes under its own name, and nothing is forced: a ref the
-	# remote holds with other commits is refused by git.
-	github_forge_py_module.push(
-		remote, refspecs=[f"{ref}:{ref}" for ref in refs], seconds=_FIRST_PUSH_SECONDS
+def published_names(remote: github_forge_py_module.Remote) -> version_control_py_module.RemoteNames:
+	return version_control_py_module.remote_names(read=partial(github_forge_py_module.remote_refs, remote))
+
+
+def publish_names(remote: github_forge_py_module.Remote, *, branches: list[str], tags: list[str]) -> None:
+	version_control_py_module.push(
+		branches=dict.fromkeys(branches),
+		tags=tags,
+		send=partial(github_forge_py_module.push, remote, seconds=_FIRST_PUSH_SECONDS),
 	)
 
 
 def follow_staging_branch(remote: github_forge_py_module.Remote) -> None:
-	github_forge_py_module.fetch(remote, refspecs=[f"{_STAGING_BRANCH}:{_STAGING_BRANCH}"])
+	version_control_py_module.follow_branch(_STAGING_BRANCH, receive=partial(github_forge_py_module.fetch, remote))
 
 
 def follow_release(remote: github_forge_py_module.Remote, *, tag: str) -> None:
-	# Neither is forced, so the `@Main Branch` moves only forward and the `@Version Control - Tag`
-	# is taken only where this `@Machine` holds none of its name.
-	github_forge_py_module.fetch(
-		remote, refspecs=[f"{_MAIN_BRANCH}:{_MAIN_BRANCH}", f"refs/tags/{tag}:refs/tags/{tag}"]
+	version_control_py_module.follow_branch(
+		_MAIN_BRANCH, tag=tag, receive=partial(github_forge_py_module.fetch, remote)
 	)
 
 

@@ -216,18 +216,15 @@ str
 
 ---
 
-## push_refs
+## published_names
 
-Pushes each ref in `refs` to the `@Remote Repository` under its own name, using the same authentication as `push_staging_changeset`. Git refuses to overwrite other commits because the push is never forced.
-
-`push_refs` sends the `@Main Branch`, the `@Staging Branch` and tags to a new `@Remote Repository`. The first push carries the entire history of the `@Grove`, so the timeout is 10 minutes. Only `push_staging_changeset` pushes a `@Staging Changeset`.
+Read the current `@Version Control Branch` names and tags on the `@Remote Repository` with its own sign-in.
 
 ### Use
 
 ```
-push_refs(
-	<remote>,
-	refs=<refs>
+published_names(
+	<remote>
 )
 ```
 
@@ -243,11 +240,53 @@ push_refs(
 
 github_forge_py_module.Remote
 
-#### refs
+### Returns
 
-##### Description
+#### Type
 
-Full ref names, such as `refs/heads/main` and `refs/tags/v0.0`.
+version_control_py_module.RemoteNames
+
+### Raises
+
+`@GitHub Forge Py Module Wrapper - Refused` if the remote cannot be read.
+
+---
+
+## publish_names
+
+Push the named local `@Version Control Branch`s and tags under their own names to a new `@Remote Repository`. The first push carries the entire history of the `@Grove`, so the timeout is 10 minutes. Only `push_staging_changeset` pushes a `@Staging Changeset`.
+
+### Use
+
+```
+publish_names(
+	<remote>,
+	branches=<branches>,
+	tags=<tags>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+github_forge_py_module.Remote
+
+#### branches
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### tags
 
 ##### Required
 
@@ -257,7 +296,7 @@ list[str]
 
 ### Raises
 
-`@GitHub Forge Py Module Wrapper - Refused` with git's reason. If git says the token cannot create or update a workflow, the refusal names Workflows at write as the `permission`. This can happen when the push includes a file under `.github/workflows/`. `push_staging_changeset` raises the same exception.
+`@GitHub Forge Py Module Wrapper - Refused` if the remote refuses the push. A refusal to create or update a workflow names Workflows at write as the `permission`. `push_staging_changeset` raises the same exception.
 
 ---
 

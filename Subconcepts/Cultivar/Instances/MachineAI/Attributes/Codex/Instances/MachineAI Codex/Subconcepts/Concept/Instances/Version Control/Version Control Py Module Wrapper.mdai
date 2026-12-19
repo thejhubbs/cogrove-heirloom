@@ -723,13 +723,15 @@ str
 
 ## follow_branch
 
-Bring the named local `@Version Control Branch` up to date with `origin`. Leave the open folder alone.
+Bring the named local `@Version Control Branch` up to date with the remote. Leave the open folder alone.
 
 ### Use
 
 ```
 follow_branch(
 	<name>,
+	tag=<tag>,
+	receive=<receive>,
 	root=<root>
 )
 ```
@@ -746,6 +748,34 @@ follow_branch(
 
 str
 
+#### tag
+
+##### Description
+
+Also bring over this `@Version Control - Tag` under its own name.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### receive
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[..., None] | None
+
+##### Default
+
+None
+
 #### root
 
 ##### Type
@@ -758,7 +788,7 @@ None
 
 ### Raises
 
-`RuntimeError` when the remote is unreachable, the histories have parted or the move would change an open folder.
+`RuntimeError` when the remote is unreachable, the histories have parted or the move would change an open folder. A supplied transfer keeps its own refusal.
 
 ---
 
@@ -3453,3 +3483,277 @@ None
 #### Type
 
 str
+
+---
+
+## pending_remote
+
+The address kept for an unfinished setup of a `@Version Control - Remote` in this repository, or `None` when none is pending.
+
+### Use
+
+```
+pending_remote(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## remember_pending_remote
+
+Keep the address of a `@Version Control - Remote` here for the next attempt at setup. Give `None` to clear it when setup finishes.
+
+### Use
+
+```
+remember_pending_remote(
+	<address>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str | None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## display_address
+
+The address for a report, without a sign-in embedded in a URL or a repository suffix.
+
+### Use
+
+```
+display_address(
+	<address>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## RemoteNames
+
+The current names on a `@Version Control - Remote`. `branches` maps each `@Version Control Branch` name to its commit id. `tags` maps each `@Version Control - Tag` name to its value, as `## tags` does locally.
+
+---
+
+## remote_names
+
+Ask the remote which names it holds now. The files and local names stay in place.
+
+### Use
+
+```
+remote_names(
+	read=<read>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### read
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[[], dict[str, str]] | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+RemoteNames
+
+---
+
+## push
+
+Send the chosen work to the remote. No other name is sent. No work is sent for an empty selection.
+
+### Use
+
+```
+push(
+	branches=<branches>,
+	tags=<tags>,
+	send=<send>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### branches
+
+##### Description
+
+The names to update, each with a commit id or `None` to send the local `@Version Control Branch` of that name.
+
+##### Required
+
+##### Type
+
+dict[str, str | None]
+
+#### tags
+
+##### Description
+
+Local tags to send under their own names.
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### send
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[..., None] | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+A refusal if an update would lose history or replace an existing tag. A supplied transfer keeps its own refusal.
+
+---
+
+## revert
+
+Undo the changes a commit brought into this history, leaving the reversal on disk for a separate `@Version Control - Commit`. Reversing a merge undoes all the work it brought in.
+
+### Use
+
+```
+revert(
+	<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The paths of the reversal.
+
+#### Type
+
+list[str]
+
+### Raises
+
+`RuntimeError` if a merge is open, the commit is outside the current history, a path holds unfinished work or the reversal cannot be applied.

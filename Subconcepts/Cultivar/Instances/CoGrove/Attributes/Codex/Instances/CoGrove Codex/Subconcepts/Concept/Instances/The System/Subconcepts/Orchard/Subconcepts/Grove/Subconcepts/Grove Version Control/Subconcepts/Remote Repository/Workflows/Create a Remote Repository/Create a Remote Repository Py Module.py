@@ -1,4 +1,3 @@
-import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -13,10 +12,6 @@ import version_control_py_module
 _MAIN_BRANCH = grove_version_control_py_module.MAIN_BRANCH
 _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
 _REMOTE = version_control_py_module.REMOTE_NAME
-# Where the `@Grove`'s own git config keeps the address of a `@Remote Repository`
-# that a run made and has not finished. It is what tells a later run that `origin` is
-# the one made here, and it is removed once nothing is left to do.
-_MADE_KEY = "create-a-remote-repository.made"
 
 _DONE = "done"
 _ALREADY = "already"
@@ -66,12 +61,12 @@ class _Run:
 	pushed: dict = field(default_factory=dict)
 	github_forge_branch_protection: dict | None = None
 	notes: list[str] = field(default_factory=list)
-	_held: dict[str, str] | None = None
+	_held: version_control_py_module.RemoteNames | None = None
 
-	def held(self) -> dict[str, str]:
+	def held(self) -> version_control_py_module.RemoteNames:
 		# Asked of the remote once, so a run pushes only what it lacks.
 		if self._held is None:
-			self._held = github_forge_py_module.remote_refs(self.remote)
+			self._held = remote_repository_py_module.published_names(self.remote)
 		return self._held
 
 
@@ -88,17 +83,17 @@ def create_a_remote_repository(*, name: str | None = None) -> dict:
 				"the official one, and it is given no other. Nothing was made."
 			),
 		)
-	made = _made()
+	made = version_control_py_module.pending_remote()
 	if made is None and version_control_py_module.has_remote():
 		return _refused(
 			base,
 			status="has_remote",
 			reason=(
-				f"This `@Grove` already has a remote: git holds one named `{_REMOTE}`. "
+				f"This `@Grove` already has a remote named `{_REMOTE}`. "
 				"Nothing was made."
 			),
 		)
-	missing = [version_control_branch for version_control_branch in (_MAIN_BRANCH, _STAGING_BRANCH) if _commit(f"refs/heads/{version_control_branch}") is None]
+	missing = [version_control_branch for version_control_branch in (_MAIN_BRANCH, _STAGING_BRANCH) if version_control_py_module.branch_commit(version_control_branch) is None]
 	if missing:
 		named = " and no ".join(_VERSION_CONTROL_BRANCHES[version_control_branch] for version_control_branch in missing)
 		return _refused(
@@ -158,15 +153,16 @@ def _create(base: dict, *, grove: str, asked: str | None) -> dict:
 	result = {**base, **_named(remote), "private": True}
 	# Written before anything else is tried, so a run that is cut off after
 	# this line is still found by the next.
-	kept = version_control_py_module.run_git_raw("config", "--local", _MADE_KEY, remote.address)
-	if kept.returncode != 0:
+	try:
+		version_control_py_module.remember_pending_remote(remote.address)
+	except RuntimeError as exc:
 		return _refused(
 			result,
 			status="unfinished",
 			reason=(
 				f"GitHub made the repository at {result['address']}, and this `@Machine` could not write "
-				"it to the git config of the `@Grove`, so nothing else was done and a run made "
-				f"again will not find it. The repository is left as it is. {_git_said(kept)}"
+				"it to the local settings of the `@Grove`, so nothing else was done and a run made "
+				f"again will not find it. The repository is left as it is. {exc}"
 			),
 			steps=_listed(run.states),
 		)
@@ -188,7 +184,7 @@ def _finish(base: dict, *, made: str, asked: str | None) -> dict:
 				base,
 				status="unfinished",
 				reason=(
-					f"An earlier run made the repository at {made.removesuffix('.git')}, and `{_REMOTE}` "
+					f"An earlier run made the repository at {version_control_py_module.display_address(made)}, and `{_REMOTE}` "
 					f"could not be added for it: {added}"
 				),
 			)
@@ -213,7 +209,7 @@ def _finish(base: dict, *, made: str, asked: str | None) -> dict:
 			base,
 			status="has_remote",
 			reason=(
-				f"An earlier run made the repository at {made.removesuffix('.git')} and did not finish "
+				f"An earlier run made the repository at {version_control_py_module.display_address(made)} and did not finish "
 				f"it, and `{_REMOTE}` now names another place, so this run touches neither. "
 				"Nothing was pushed."
 			),
@@ -251,7 +247,10 @@ def _carry_out(result: dict, *, run: _Run, status: str) -> dict:
 		except _Halted as halted:
 			return _unfinished(result, run=run, step=step, halted=halted)
 	# Nothing is left, so the next run is told that this `@Grove` has a remote.
-	version_control_py_module.run_git_raw("config", "--local", "--unset", _MADE_KEY)
+	try:
+		version_control_py_module.remember_pending_remote(None)
+	except RuntimeError as exc:
+		run.notes.append(f"The remote is ready but this `@Machine` still marks setup as unfinished. {exc}")
 	run.notes.append(_MINUTES)
 	return {
 		**result,
@@ -266,26 +265,23 @@ def _carry_out(result: dict, *, run: _Run, status: str) -> dict:
 
 def _push_version_control_branch(run: _Run, *, step: str, version_control_branch: str) -> str:
 	# The `@Main Branch` goes first and alone, so GitHub takes it for the default of the `@Remote Repository`.
-	ref = f"refs/heads/{version_control_branch}"
-	commit = _commit(ref)
+	commit = version_control_py_module.branch_commit(version_control_branch)
+	if commit is None:
+		raise _Halted(f"{version_control_branch} is no longer here")
 	state = _ALREADY
-	if run.held().get(ref) != commit:
-		remote_repository_py_module.push_refs(run.remote, refs=[ref])
+	if run.held().branches.get(version_control_branch) != commit:
+		remote_repository_py_module.publish_names(run.remote, branches=[version_control_branch], tags=[])
 		state = _DONE
 	run.pushed[step] = commit
 	return state
 
 
 def _push_tags(run: _Run) -> str:
-	listed = version_control_py_module.run_git("for-each-ref", "--format=%(objectname) %(refname)", "refs/tags")
-	local = {}
-	for line in listed.splitlines():
-		held, _, ref = line.partition(" ")
-		local[ref] = held
-	lacking = sorted(ref for ref, held in local.items() if run.held().get(ref) != held)
+	local = version_control_py_module.tags()
+	lacking = sorted(name for name, held in local.items() if run.held().tags.get(name) != held)
 	if lacking:
-		remote_repository_py_module.push_refs(run.remote, refs=lacking)
-	run.pushed["tags"] = sorted(ref.removeprefix("refs/tags/") for ref in local)
+		remote_repository_py_module.publish_names(run.remote, branches=[], tags=lacking)
+	run.pushed["tags"] = sorted(local)
 	return _DONE if lacking else _ALREADY
 
 
@@ -357,28 +353,17 @@ def _named(remote: github_forge_py_module.Remote) -> dict:
 	return {
 		"name": remote.repo,
 		"repository": f"{remote.owner}/{remote.repo}",
-		"address": remote.address.removesuffix(".git"),
+		"address": version_control_py_module.display_address(remote.address),
 	}
 
 
 def _add_origin(address: str) -> str | None:
-	added = version_control_py_module.run_git_raw("remote", "add", _REMOTE, address)
-	return None if added.returncode == 0 else _git_said(added)
-
-
-def _git_said(result: subprocess.CompletedProcess[str]) -> str:
-	return " ".join((result.stderr or result.stdout).split())
-
-
-def _made() -> str | None:
-	found = version_control_py_module.run_git_raw("config", "--local", "--get", _MADE_KEY)
-	return (found.stdout.strip() or None) if found.returncode == 0 else None
+	try:
+		version_control_py_module.add_remote(_REMOTE, address=address)
+	except RuntimeError as exc:
+		return str(exc)
+	return None
 
 
 def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
 	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
-
-def _commit(name: str) -> str | None:
-	result = version_control_py_module.run_git_raw("rev-parse", "-q", "--verify", f"{name}^{{commit}}")
-	return result.stdout.strip() if result.returncode == 0 else None

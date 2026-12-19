@@ -448,8 +448,8 @@ def test_no_repository_is_asked_for_without_a_token(
 def test_refs_are_pushed_under_their_own_names(grove: Path) -> None:
 	_git("branch", "-f", "staging", "HEAD", root=grove)
 	_git("tag", "v0.0", "main", root=grove)
-	remote_repository_py_module.push_refs(
-		remote_repository_py_module.open_remote(), refs=["refs/heads/staging", "refs/tags/v0.0"]
+	remote_repository_py_module.publish_names(
+		remote_repository_py_module.open_remote(), branches=["staging"], tags=["v0.0"]
 	)
 	bare = _bare(grove)
 	assert _head(bare, ref="refs/heads/staging") == _head(grove)
@@ -465,8 +465,8 @@ def test_a_ref_the_remote_holds_with_other_commits_is_not_forced(grove: Path) ->
 	_git("update-ref", "refs/heads/staging", theirs, root=bare)
 	_git("branch", "-f", "staging", "HEAD", root=grove)
 	with pytest.raises(github_forge_py_module.Refused):
-		remote_repository_py_module.push_refs(
-			remote_repository_py_module.open_remote(), refs=["refs/heads/staging"]
+		remote_repository_py_module.publish_names(
+			remote_repository_py_module.open_remote(), branches=["staging"], tags=[]
 		)
 	assert _head(bare, ref="refs/heads/staging") == theirs
 

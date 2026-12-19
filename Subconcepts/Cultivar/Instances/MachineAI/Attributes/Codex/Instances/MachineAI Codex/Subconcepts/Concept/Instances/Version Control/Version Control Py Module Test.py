@@ -351,3 +351,70 @@ def test_a_new_repository_can_take_a_source_without_importing_its_names(grove: P
 	assert version_control_py_module.first_commits(commit, root=folder) == [(commit, "root")]
 	with pytest.raises(RuntimeError):
 		version_control_py_module.start_repository("again", source=str(grove), root=folder)
+
+
+def test_a_push_preserves_the_other_writers_work_and_uses_only_the_requested_names(grove: Path) -> None:
+	_remote(grove)
+	first = version_control_py_module.current_commit()
+	_git("branch", "local-only", root=grove)
+	_git("branch", "ready", root=grove)
+	_git("tag", "one", root=grove)
+	version_control_py_module.push(branches={"ready": None}, tags=["one"])
+	second = _commit(grove, message="next")
+	version_control_py_module.push(branches={"review": second}, tags=[])
+	held = version_control_py_module.remote_names()
+	assert "local-only" not in held.branches
+	assert held.branches["ready"] == first
+	assert held.branches["review"] == second
+	assert held.tags == {"one": first}
+	with pytest.raises(RuntimeError):
+		version_control_py_module.push(branches={"review": first}, tags=[])
+	with pytest.raises(ValueError):
+		version_control_py_module.push(branches={"review": "0" * 40}, tags=[])
+	with pytest.raises(ValueError):
+		version_control_py_module.push(branches={"review:other": second}, tags=[])
+	version_control_py_module.push(branches={}, tags=[])
+	assert version_control_py_module.remote_names() == held
+	version_control_py_module.follow_branch("review", tag="one")
+	assert version_control_py_module.branch_commit("review") == second
+
+
+def test_remote_setup_resumes_locally_and_clears_only_its_own_address(grove: Path) -> None:
+	address = "https://example.invalid/account/book.git"
+	assert version_control_py_module.pending_remote() is None
+	version_control_py_module.remember_pending_remote(address)
+	assert version_control_py_module.pending_remote() == address
+	assert not version_control_py_module.has_remote()
+	version_control_py_module.add_remote("origin", address=address)
+	version_control_py_module.remember_pending_remote(None)
+	assert version_control_py_module.pending_remote() is None
+	assert version_control_py_module.remote_address("origin") == address
+	assert version_control_py_module.display_address("https://who:private@example.invalid/book.git") == "https://example.invalid/book"
+
+
+def test_reversing_an_integration_leaves_its_original_and_the_next_commit_to_the_caller(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	version_control_py_module.create_branch("ready", commit=first)
+	file = _write(grove, rel="work[1]")
+	file.write_bytes(b"\x00\xfe")
+	next_commit = version_control_py_module.commit_paths(["work[1]"], message="binary")
+	merged = version_control_py_module.integrate_branch(
+		"ready", expected=first, commit=next_commit, title="one", summary="include the work"
+	)
+	version_control_py_module.fast_forward(merged, expected=next_commit)
+	file.write_bytes(b"unfinished")
+	with pytest.raises(RuntimeError, match="unfinished"):
+		version_control_py_module.revert(merged)
+	assert file.read_bytes() == b"unfinished"
+	file.write_bytes(b"\x00\xfe")
+	_write(grove, rel="someone else")
+	paths = version_control_py_module.revert(merged)
+	assert paths == ["work[1]"]
+	assert not file.exists()
+	assert version_control_py_module.current_commit() == merged
+	assert version_control_py_module.uncommitted_paths() == ["someone else", "work[1]"]
+	reversed_commit = version_control_py_module.commit_paths(paths, message="reverse")
+	assert version_control_py_module.is_ancestor(ancestor=merged, descendant=reversed_commit)
+	assert version_control_py_module.revert(reversed_commit) == paths
+	assert file.read_bytes() == b"\x00\xfe"
+	assert (grove / "someone else").read_bytes() == b"x"
