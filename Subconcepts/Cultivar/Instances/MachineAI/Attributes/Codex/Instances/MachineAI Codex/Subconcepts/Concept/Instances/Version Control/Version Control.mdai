@@ -94,7 +94,7 @@ Bring work from a `## Remote` into a local `@Version Control Branch`. A caller c
 
 ## From a Terminal
 
-`@Git - From a Terminal` gives the `@Command - Line`s for work outside a `@Workflow` and for the steps a `@Workflow` asks an `@Agent` to take.
+Follow `@Grove Version Control Standard - Access Control` in a `@Grove`. When a `@Workflow` calls for a step at a terminal, find its `@Command - Line` in `@Git - From a Terminal`. The same instructions apply to work for which there is no `@Workflow`.
 
 ---
 

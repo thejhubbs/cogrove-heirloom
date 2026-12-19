@@ -31,7 +31,7 @@ str
 
 #### Values
 
-Git must accept the name for a `@Version Control Branch`. The names of the `@Main Branch`, `@Staging Branch` and `@Dev Branch` are reserved. In a `@Work Grove`, only the `@Work Grove - Branch` name is valid.
+`@Version Control Py Module Wrapper - valid_branch_name` must accept the name. The names of the `@Main Branch`, `@Staging Branch` and `@Dev Branch` are reserved. In a `@Work Grove`, only the `@Work Grove - Branch` name is valid.
 
 ### title
 
@@ -81,7 +81,7 @@ For a `@Landing - Remote Landing`, the result includes `name` after the push and
 
 The `@Staging Branch` now holds the `@Landing`. The `staging_branch` field identifies the `@Landing` commit and `name` identifies the `@Staging Changeset`.
 
-For a `@Landing - Remote Landing`, `fetched` indicates whether this `@Machine` updated its `@Staging Branch` to match the `@Remote Repository`. If `fetched` is false, `fetch_error` explains why in git's own words and the `@Landing` still stands.
+For a `@Landing - Remote Landing`, `fetched` indicates whether this `@Machine` updated its `@Staging Branch` to match the `@Remote Repository`. If `fetched` is false, `fetch_error` gives the reason and the `@Landing` still stands.
 
 ### nothing_waiting
 
@@ -97,7 +97,7 @@ The `@Staging Branch` already contains every commit on the current `@Version Con
 
 `reason` says what held `@Make a Landing` back.
 
-Before installation, `@Make a Landing` refuses to proceed in a `@Trial Work Grove`, during an open merge or when `git status` lists files. The `uncommitted` field lists the files from `git status`. A `@Remote Repository` outside GitHub or a `@Remote Repository` for which `gh` returns no token also stops the run before installation. Nothing was pushed.
+Before installation, `@Make a Landing` refuses to proceed in a `@Trial Work Grove`, during an open merge or when any work is `@Version Control - Uncommitted`. The `uncommitted` field lists the paths. A `@Remote Repository` outside GitHub or a `@Remote Repository` for which `gh` returns no token also stops the run before installation. Nothing was pushed.
 
 After the `@Quality Gate` ran, GitHub refused a call or the merge, could not be reached or returned an unexpected response. A refusal at this stage can also mean that the `@Remote Quality Gate` never started. The `@Staging Changeset` was pushed and the `@Staging Pull Request` may be open.
 
@@ -149,19 +149,19 @@ The `@Quality Gate` failed. The `findings` field lists each `@Quality Gate - Fin
 
 #### Means
 
-`HEAD` moved, a file changed, or a merge opened while the `@Quality Gate` ran. The `uncommitted` field lists the files that `git status` shows now.
+The current commit changed, a file changed or a merge opened while the `@Quality Gate` ran. The `uncommitted` field lists the paths with unfinished work now.
 
 ### push_refused
 
 #### Means
 
-For a `@Landing - Local Landing`, git refused to advance the `@Staging Branch` because it had moved in the meantime or a `@Grove` had it checked out.
+For a `@Landing - Local Landing`, `@Version Control` refused to advance the `@Staging Branch` because it had moved in the meantime or a `@Grove` had it open.
 
 ### not_pushed
 
 #### Means
 
-Git failed to push the `@Staging Changeset` to the `@Remote Repository`, and the `reason` field explains why in git's own words. Git refuses the push if the `@Remote Repository` already uses the name for other commits. No `@Staging Pull Request` was opened.
+`@Version Control` failed to push the `@Staging Changeset` to the `@Remote Repository`, and the `reason` field explains why in the original words of the refusal. The push fails if the `@Remote Repository` already uses the name for other commits. No `@Staging Pull Request` was opened.
 
 ### remote_quality_gate_running
 

@@ -39,7 +39,7 @@ The result from `@Create a Remote Repository Py Module Wrapper - create_a_remote
 
 ### Exit 1
 
-For any other status, `@Create a Remote Repository Py Script` adds `error` to the result and sets it to the value of `reason`. If the call fails without returning a status, as when a git step fails on this `@Machine`, the output is `{"error": <message>}` alone.
+For any other status, `@Create a Remote Repository Py Script` adds `error` to the result and sets it to the value of `reason`. If the call fails without returning a status, as when `@Version Control` fails on this `@Machine`, the output is `{"error": <message>}` alone.
 
 ### The Report
 
@@ -127,4 +127,4 @@ GitHub refused to create the `@Remote Repository`, could not be reached or retur
 
 The `@Remote Repository` was created, but a later step failed. The `steps` field shows which steps finished and which remain, and `reason` summarizes the same information in a sentence. The run leaves the `@Remote Repository` as it is. A retry completes the remaining steps without repeating completed work.
 
-A retry looks for the same `@Remote Repository`. If it no longer exists, as when `@The User` deleted it on GitHub, use `git` directly to restore the `@Grove` to its state without a remote. Run `git config --unset create-a-remote-repository.made` followed by `git remote remove origin`.
+A retry looks for the same `@Remote Repository`. If it no longer exists, as when `@The User` deleted it on GitHub, confirm the deletion before clearing the saved address. Remove `origin` only if it still identifies that same repository. Follow `@Version Control - From a Terminal` for both steps.

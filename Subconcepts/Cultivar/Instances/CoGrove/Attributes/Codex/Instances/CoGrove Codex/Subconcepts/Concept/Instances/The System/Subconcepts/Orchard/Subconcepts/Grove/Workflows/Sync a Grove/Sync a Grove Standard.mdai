@@ -36,4 +36,4 @@ A sync is small if the preview lists one or two `@Landing`s, no files in `confli
 
 ## No Guessed Commit
 
-For a `@Grove` planted before history was kept, `@Sync a Grove Py Script` must verify the commit used to join the histories, whether `@Sync a Grove Py Script` suggested it or `@The User` supplied it. With the wrong commit, git treats every earlier change in the `@Heirloom` as one the `@Grove` already received, so the sync silently skips those changes.
+For a `@Grove` planted before history was kept, `@Sync a Grove Py Script` must verify the commit used to join the histories, whether `@Sync a Grove Py Script` suggested it or `@The User` supplied it. With the wrong commit, the sync treats every earlier change in the `@Heirloom` as one the `@Grove` already received, so the sync silently skips those changes.

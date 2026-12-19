@@ -72,7 +72,7 @@ The token never appears on a `@Command - Line`, in the output of a `@Py Script` 
 
 Skip this section for an `@Heirloom` (`@Orchard - Place`), which keeps its official `@Remote Repository`.
 
-If `git config --get create-a-remote-repository.made` prints an address, run `@Create a Remote Repository Skill` to finish the earlier setup, even if `git remote` lists `origin`. Skip the offer when resuming setup or when `origin` already exists.
+Follow `@Version Control - From a Terminal` to check for unfinished setup and list the local links to other repositories. Stop if either check fails. If an address was saved, run `@Create a Remote Repository Skill` to finish the earlier setup, even if `origin` already exists. Skip the offer when resuming setup or when `origin` already exists.
 
 Otherwise, ask `@The User` whether they want a private copy of their landed work on their own GitHub account, where it stays safe if something happens to this `@Machine`. Explain that each `@Landing` would go through a `@Staging Pull Request` and that the `@Remote Quality Gate` uses their account's allowance of minutes, starting with the first push.
 
@@ -90,7 +90,7 @@ A `@Remote Repository` often shares the name of its `@Grove` but works just as w
 
 Ask `@The User` whether to rename the `@Remote Repository` too. Keep the name of the `@Remote Repository` the `@Heirloom` was cloned from.
 
-If `@The User` agrees to the rename, run `gh repo rename <new-name> --repo <owner>/<old-name>` using the hostname form of `@Grove - Name`. Then run `git remote set-url origin <new address>` in each clone. GitHub redirects the old address to the new one until another repository takes the old name.
+If `@The User` agrees to the rename, run `gh repo rename <new-name> --repo <owner>/<old-name>` using the hostname form of `@Grove - Name`. Then follow `@Version Control - From a Terminal` to change the address of `origin` in each clone that points to the renamed repository. GitHub redirects the old address to the new one until another repository takes the old name.
 
 ---
 

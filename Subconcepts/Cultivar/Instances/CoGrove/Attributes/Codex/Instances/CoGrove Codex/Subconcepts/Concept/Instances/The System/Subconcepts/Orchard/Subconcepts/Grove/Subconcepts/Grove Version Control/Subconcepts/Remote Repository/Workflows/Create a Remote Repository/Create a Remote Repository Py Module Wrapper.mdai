@@ -54,4 +54,4 @@ dict
 
 ### Raises
 
-A failed git operation on this `@Machine` raises `RuntimeError`. When git or GitHub refuses a remote operation, `create_a_remote_repository` returns a status without raising an exception.
+A failed `@Version Control` operation on this `@Machine` raises `RuntimeError`. When `@Version Control` or GitHub refuses a remote operation, `create_a_remote_repository` returns a status without raising an exception.

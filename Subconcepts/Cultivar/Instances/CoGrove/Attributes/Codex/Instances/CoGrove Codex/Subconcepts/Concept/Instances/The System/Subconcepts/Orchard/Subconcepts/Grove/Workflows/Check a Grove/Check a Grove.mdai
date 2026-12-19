@@ -22,13 +22,13 @@ The Python of the `@Machine`, the one each `.venv` is made from, has `venv`, whi
 
 ### git
 
-The `@Grove` has a `@Version Control Repository` with a `HEAD`, which `@Version Control` needs. Each kind of `@Grove` is then held to each `@Version Control Branch` it needs. A `@Grove - Primary` where work is done is on the `@Dev Branch`, and has the `@Staging Branch` and the `@Main Branch`. The `@Heirloom`, left as cloned, is on its `@Heirloom - Channel`, and is asked for no other `@Version Control Branch`; on a `@Dev Branch` it no longer passes, since no work is made in it. A `@Work Grove` is on the `@Work Grove - Branch` and is held to the `@Staging Branch` alone.
+The `@Grove` has a `@Version Control Repository` with a current commit. Each kind of `@Grove` is then held to each `@Version Control Branch` it needs. A `@Grove - Primary` where work is done is on the `@Dev Branch`, and has the `@Staging Branch` and the `@Main Branch`. The `@Heirloom`, left as cloned, is on its `@Heirloom - Channel`, and is asked for no other `@Version Control Branch`; on a `@Dev Branch` it no longer passes, since no work is made in it. A `@Work Grove` is on the `@Work Grove - Branch` and is held to the `@Staging Branch` alone.
 
 A clone has only the `@Version Control Branch` it was cloned onto, so the detail gives the `@Command - Line` that makes each of the `@Main Branch` and the `@Staging Branch` the `@Grove` lacks: a `@Version Control - Pull` from the `@Remote Repository` where the `@Grove` has one, and otherwise a `@Command - Line` that makes it from the other of the two.
 
 ### git identity
 
-`user.name` and `user.email` are set, since every `@Grove` commits.
+`@Version Control Py Module Wrapper - commit_identity` confirms each commit can carry the name and email of its author.
 
 ### venv
 

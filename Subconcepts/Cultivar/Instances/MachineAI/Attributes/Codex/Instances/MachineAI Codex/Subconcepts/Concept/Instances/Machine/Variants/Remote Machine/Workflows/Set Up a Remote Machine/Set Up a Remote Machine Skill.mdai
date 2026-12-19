@@ -90,11 +90,7 @@ Create a key on the `@Remote Machine` for this `@Grove` alone and add the public
 
 Keep the same `@Grove - Name` on the `@Machine - Local` and the `@Remote Machine`. Check that the destination folder is available. If the application will be published, confirm its address with `@The User` before cloning.
 
-Clone the `@Main Branch` into the folder given by `@Orchard Py Module Wrapper - groves_folder` on the `@Remote Machine` and configure the deploy key in the clone so that only this `@Grove` uses it.
-
-```
-git clone -b main -c core.sshCommand="ssh -i <key> -o IdentitiesOnly=yes" <SSH address> "<Folder name>"
-```
+Follow `@Version Control - From a Terminal` to copy the `@Main Branch` into the folder given by `@Orchard Py Module Wrapper - groves_folder` on the `@Remote Machine`. Use the SSH address and configure the deploy key in the clone so that only this `@Grove` uses it.
 
 #### Install and Configure the Clone
 

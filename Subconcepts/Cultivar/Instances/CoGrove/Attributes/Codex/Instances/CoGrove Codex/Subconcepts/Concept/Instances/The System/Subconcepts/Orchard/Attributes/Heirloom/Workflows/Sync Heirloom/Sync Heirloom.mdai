@@ -18,7 +18,7 @@ The official remote is the one the `@Heirloom` was cloned from. `@Sync Heirloom`
 
 `@Sync Heirloom` only fast-forwards. The sync never merges, commits, rebases or forces an update, so the `@Heirloom` ends up with exactly the same commits as the official remote.
 
-As in `@Bring Staging In - The Remote Comes First`, the fetch uses the same credentials as git on this `@Machine`. An `@Heirloom` holds no token.
+As in `@Bring Staging In - The Remote Comes First`, `@Version Control` uses the sign-in on this `@Machine`. An `@Heirloom` holds no token.
 
 ---
 
@@ -28,9 +28,9 @@ As in `@Bring Staging In - The Remote Comes First`, the fetch uses the same cred
 
 ---
 
-## What Git Does Not Track Is Never Touched
+## Untracked Files Stay in Place
 
-The sync leaves every untracked file untouched, including ignored files and every `@Artifact`. If the newer `@Heirloom` tracks a file at a path occupied by an untracked file, the sync lists each such path and moves nothing. Git alone could silently overwrite an ignored file.
+The sync leaves every untracked file untouched, including ignored files and every `@Artifact`. If the newer `@Heirloom` tracks a file at a path occupied by an untracked file, the sync lists each such path and moves nothing.
 
 ---
 

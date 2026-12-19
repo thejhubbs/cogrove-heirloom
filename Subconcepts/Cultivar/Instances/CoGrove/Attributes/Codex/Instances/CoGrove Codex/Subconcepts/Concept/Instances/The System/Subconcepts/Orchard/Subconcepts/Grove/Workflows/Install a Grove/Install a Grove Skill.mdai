@@ -40,7 +40,7 @@ Each finding that is not `ok` says what clears it (`@Check a Grove - Checks`), s
 
 Clear each finding that needs nobody, and run the check again after each one. Take each `fail` before each `warn`, and what the `@Operating System` installs before what the `@Grove` installs itself, since the `@Grove` runs each `@Command - Line` of its own on what the `@Operating System` gives it.
 
-In a `@Grove` that was cloned and is no `@Heirloom` (`@Orchard - Place`), the `git` finding needs nobody. Each `@Command - Line` it gives makes a `@Version Control Branch` the clone lacks, or puts the folder on a new `@Dev Branch` at the `@Staging Branch`, which is done before any work is made there. A `@Grove` that only runs on a `@Remote Machine` takes no work, so it stays on the `@Main Branch`.
+In a `@Grove` that was cloned and is no `@Heirloom` (`@Orchard - Place`), the finding about the `@Version Control Repository` needs nobody. Each `@Command - Line` it gives makes a `@Version Control Branch` the clone lacks, or puts the folder on a new `@Dev Branch` at the `@Staging Branch`, which is done before any work is made there. A `@Grove` that only runs on a `@Remote Machine` takes no work, so it stays on the `@Main Branch`.
 
 ### Ask Once
 
@@ -48,7 +48,7 @@ Once nothing is left that needs nobody, put all that this install needs from `@T
 
 #### What Takes `@The User`
 
-A password, a browser, a permission window, or a value only they hold, such as their name. Give them the `@Command - Line` that does it.
+A password, a browser, a permission window, or a value only they hold, such as their name. Give them the `@Command - Line` that does it. For the name and email each commit carries, use `@Version Control - From a Terminal`.
 
 In an `@Heirloom` (`@Orchard - Place`), which `@Heirloom - Channel` it follows: the `@Main Branch` for each `@Release`, or the `@Staging Branch` for each `@Landing`. Say which `@Version Control Branch` it is on now, and recommend the `@Main Branch` unless they want work before it is released. A fresh clone is on the `@Main Branch`.
 
@@ -56,7 +56,7 @@ In an `@Heirloom` (`@Orchard - Place`), which `@Heirloom - Channel` it follows: 
 
 ```
 ## Next Install Steps
-- **Git identity:** the name and email your commits carry. `git config --global user.name "<name>"`, then `git config --global user.email "<email>"`.
+- Give me the **name and email** you want your commits to carry.
 - **`@Heirloom - Channel`:** this `@Heirloom` is on the `@Main Branch`, so it takes each `@Release`. I recommend keeping it there. If you want the newest work before it is released, say `staging`.
 ```
 
@@ -66,7 +66,7 @@ Clear each item with its answer, and run the check again until it is clean.
 
 #### The Channel of an `@Heirloom`
 
-Where `@The User` chose another `@Heirloom - Channel` than the one the `@Heirloom` is on, `git switch` puts it there. The switch is made here because no `@Agent` has work in an `@Heirloom` for it to change (`@Grove Version Control Standard - Access Control - Protected - A Folder in Use`), and git alone keeps the choice. An `@Heirloom` is never put on a `@Dev Branch`. A switch puts it where this `@Machine` last fetched the `@Heirloom - Channel`, and `@Sync Heirloom` brings it up to date.
+Where `@The User` chose another `@Heirloom - Channel` than the one the `@Heirloom` is on, follow `@Version Control - From a Terminal` to open the chosen `@Version Control Branch`. The switch is made here because no `@Agent` has work in an `@Heirloom` for it to change (`@Grove Version Control Standard - Access Control - Protected - A Folder in Use`), and `@Version Control` keeps the choice. An `@Heirloom` is never put on a `@Dev Branch`. A switch opens the local version of the `@Heirloom - Channel`, and `@Sync Heirloom` brings it up to date.
 
 ---
 

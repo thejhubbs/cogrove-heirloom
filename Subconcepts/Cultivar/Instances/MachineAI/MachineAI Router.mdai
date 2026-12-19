@@ -2,9 +2,11 @@
 
 ---
 
-## Asking git Something From Code
+## Working With `@Version Control`
 
-`@Version Control Py Module Wrapper` answers common questions about git, such as which files are uncommitted or whether a merge would conflict. It returns each path intact, even when the path contains spaces.
+Use `@Version Control Py Module Wrapper` to commit named paths, compare histories, preview a merge or work in separate folders. A request for a remote version includes reading it. Local work needs no connection.
+
+`@Grove Version Control` gives the `@Workflow` for each operation in a `@Grove`. When a step calls for work at a terminal, see `@Version Control - From a Terminal`.
 
 ---
 

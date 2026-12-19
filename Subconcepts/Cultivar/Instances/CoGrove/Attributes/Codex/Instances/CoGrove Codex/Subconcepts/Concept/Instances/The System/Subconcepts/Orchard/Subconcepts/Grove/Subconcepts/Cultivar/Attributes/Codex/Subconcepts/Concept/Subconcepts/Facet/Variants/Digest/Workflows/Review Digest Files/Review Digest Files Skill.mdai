@@ -41,7 +41,7 @@ Bring each `@Digest` file back in line with what it was derived from, and leave 
 
 ### Put the Stalest First
 
-`pycli system_probe_py_script --facet digest` lists every `@Digest` file, and `git log -1 --format=%cs -- <path>` gives the day of a file's last commit.
+`pycli system_probe_py_script --facet digest` lists every `@Digest` file. Follow `@Version Control - From a Terminal` to find the day of each file's last commit.
 
 The file left longest without a change is first in line, so that a run cut short has covered the stalest.
 

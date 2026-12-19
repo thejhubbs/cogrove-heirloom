@@ -12,7 +12,7 @@ The plant is the same for every `@Grove`, so it is code: it starts a new folder 
 
 ## Source
 
-The `@Grove` a new one is planted from: a folder on the `@Machine`, or the link to a repository. Each gives the commit its `HEAD` is on, so the link to a `@Grove` with a `@Remote Repository` gives its `@Main Branch`.
+The `@Grove` a new one is planted from: a folder on the `@Machine`, or the link to a repository. Each gives its current commit, so the link to a `@Grove` with a `@Remote Repository` gives its `@Main Branch`.
 
 ---
 
@@ -26,7 +26,7 @@ Refuses while the source `@Grove` holds any `@Version Control - Uncommitted` wor
 
 ### Source Commit
 
-The new `@Folder` is given a `@Version Control Repository` of its own, and takes from the source the commit that the source holds, with the history that leads to it. No first commit of its own is made, so the two `@Grove`s share every commit up to that point, and git keeps the point where they parted. That point is what `@Sync a Grove` merges from, when the `@Grove` later takes in what is new in the `@Heirloom`. A shared history promises no clean merge between the two, and each `@Grove` still changes as freely as it likes.
+The new `@Folder` is given a `@Version Control Repository` of its own, and takes from the source the commit that the source holds, with the history that leads to it. No first commit of its own is made, so the two `@Grove`s share every commit up to that point, and `@Version Control - Lineage` identifies where they parted. That point is what `@Sync a Grove` merges from, when the `@Grove` later takes in what is new in the `@Heirloom`. A shared history promises no clean merge between the two, and each `@Grove` still changes as freely as it likes.
 
 Nothing else of the `@Version Control Repository` of the source travels: no other `@Version Control Branch`, no `@Work Grove - Branch`, no stash and no reflog. Each tracked file is checked out as that commit has it.
 
@@ -48,7 +48,7 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 ### Install
 
-`@Install Dependencies` under a Python outside any `.venv`. Where the install leaves a file that is `@Version Control - Tracked` changed, the `@Dev Branch` takes the change through `@Commit a Writeset`, as it takes any other. No commit of the plant is made with raw `git`, since the new `@Grove` has a `HEAD` from its start.
+`@Install Dependencies` under a Python outside any `.venv`. Where the install leaves a file that is `@Version Control - Tracked` changed, the `@Dev Branch` takes the change through `@Commit a Writeset`, as it takes any other. The new `@Grove` already has a current commit when installation begins.
 
 ### Caches
 

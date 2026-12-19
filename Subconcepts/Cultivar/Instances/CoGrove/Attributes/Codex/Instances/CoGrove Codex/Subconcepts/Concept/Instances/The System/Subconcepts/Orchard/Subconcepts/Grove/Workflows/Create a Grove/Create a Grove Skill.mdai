@@ -58,7 +58,7 @@ Ask `@The User` which `@Grove` to plant from, unless they have said. Name each `
 
 In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, ask `@The User` where it goes.
 
-Where they give a link, ask whether they want a new `@Grove` of their own, or that same `@Grove` on this `@Machine`, where what they land goes back to it. For the same one, plant nothing: `git clone <link> "<Groves>/<Name>"`, under the name it has, and tell them what comes next there, as `## Completeness Condition` says.
+Where they give a link, ask whether they want a new `@Grove` of their own, or that same `@Grove` on this `@Machine`, where what they land goes back to it. For the same one, follow `@Version Control - From a Terminal` to copy the repository at the link into `<Groves>/<Name>` under its existing name. Tell them what comes next there, as `## Completeness Condition` says.
 
 For a new `@Grove`, start with what `@The User` has told you the application is for. Draft the `@Spec` with them through Promises in `@Readme File Template`. While the purpose is fresh, offer to capture where they want to take the application in a `@Grove Charter`. If they want one, draft it together before planting.
 

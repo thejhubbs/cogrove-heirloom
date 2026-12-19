@@ -10,9 +10,9 @@ Fast-forward the `@Heirloom - Channel` of this `@Heirloom` to the commit on the 
 pycli sync_heirloom_py_script
 ```
 
-`@Sync Heirloom Py Script` takes no arguments and runs in the folder of the `@Heirloom`. From another folder, use `pycli -C "<Heirloom>"` to run `@Sync Heirloom Py Script` in the `@Heirloom`. The fetch uses the existing git login on this `@Machine`, so `@Sync Heirloom Py Script` reads no token.
+`@Sync Heirloom Py Script` takes no arguments and runs in the folder of the `@Heirloom`. From another folder, use `pycli -C "<Heirloom>"` to run `@Sync Heirloom Py Script` in the `@Heirloom`. `@Version Control` uses the sign-in on this `@Machine`, so `@Sync Heirloom Py Script` reads no token.
 
-If many changes have landed, the fetch and the installation that follows can each take several minutes.
+If many changes have landed, the download and the installation that follows can each take several minutes.
 
 ---
 
@@ -24,11 +24,11 @@ The result of `@Sync Heirloom Py Module Wrapper - sync_heirloom` with status `sy
 
 ### Exit 1
 
-For every other status, the result also includes `error` with the same value as `reason`. An error without a status, such as a git failure, returns only `{"error": <message>}`. If the `@Heirloom - Channel` has already advanced, the message says so.
+For every other status, the result also includes `error` with the same value as `reason`. An error without a status, such as a failure of `@Version Control`, returns only `{"error": <message>}`. If the `@Heirloom - Channel` has already advanced, the message says so.
 
 ### The Report
 
-Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null for a detached `HEAD`. The `head` field identifies the local commit at the end of the run. Once the remote responds, `remote` identifies its commit for the `@Heirloom - Channel`.
+Every result except `not_a_heirloom` includes `heirloom`, `version_control_branch` and `head`. The `heirloom` field names the folder. The `version_control_branch` field names the current `@Version Control Branch` or is null if none is open. The `head` field identifies the local commit at the end of the run. Once the remote responds, `remote` identifies its commit for the `@Heirloom - Channel`.
 
 In the `synced` and `unfinished` results, `was` identifies the local commit before the update. The `commits` and `files` fields count the incoming commits and the files they changed.
 
@@ -84,7 +84,7 @@ The `@Heirloom` has local commits missing from the remote, changes to tracked fi
 
 #### Keys
 
-`commits` lists the `commit` and `name` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from `HEAD`. The `reason` field also reports any open merge.
+`commits` lists the `commit` and `name` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from the current commit. The `reason` field also reports any open merge.
 
 ### blocked
 
@@ -100,11 +100,11 @@ An untracked local file occupies a path that the newer `@Heirloom` tracks. The `
 
 #### Means
 
-The fetch failed and nothing changed. The `@Machine` may be offline or git may be signed out. The remote may lack the `@Heirloom - Channel` or have moved it backward, a change git refuses to follow.
+The remote version could not be read. The `@Machine` may be offline, its sign-in may have expired or the remote may lack the `@Heirloom - Channel`. The local version stays where it was.
 
 #### Keys
 
-`reason` ends with the original git message after removing any credentials from the remote address.
+`reason` ends with the message from `@Version Control` after removing any credentials from the remote address.
 
 ### no_heirloom_channel
 
@@ -120,7 +120,7 @@ The `@Heirloom` is on neither the `@Main Branch` nor the `@Staging Branch`. With
 
 #### Means
 
-Nothing changed because git has no remote named `origin` for this folder.
+Nothing changed because there is no remote named `origin` for this folder.
 
 #### Keys
 

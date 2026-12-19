@@ -18,7 +18,7 @@ Merging a commit into a `@Version Control Branch` works the same way in every `@
 
 ## Where It Comes From
 
-`@Sync a Grove` uses any source supplied for the run, which lets `@Sync Heirloom` offer updates from the `@Heirloom` to every `@Grove`. Without an explicit source, `@Sync a Grove` uses `upstream` if git names one under `@Create a Grove - Steps - Upstream`. With neither an explicit source nor an `upstream`, `@Sync a Grove` uses the `@Heirloom` of the `@Orchard`. Everything said here about the `@Heirloom` applies to the chosen source.
+`@Sync a Grove` uses any source supplied for the run, which lets `@Sync Heirloom` offer updates from the `@Heirloom` to every `@Grove`. Without an explicit source, `@Sync a Grove` uses `upstream` if the `@Grove` has one under `@Create a Grove - Steps - Upstream`. With neither an explicit source nor an `upstream`, `@Sync a Grove` uses the `@Heirloom` of the `@Orchard`. Everything said here about the `@Heirloom` applies to the chosen source.
 
 `@Sync a Grove` reads the current commit from the source by path or link and never writes to the source. The sync takes no tags, so the `@Grove` keeps its own version history under `@Release - Versions - Where the Count Starts`.
 
@@ -84,7 +84,7 @@ If the `@Grove` deleted a `@Cultivar` that the `@Heirloom` ships and has since c
 
 ### A File the `@Heirloom` Moved
 
-When the `@Heirloom` moves a file, git uses similarity to identify the file and carry changes from the `@Grove` to the new path. Git can miss a move if either side changed the file substantially, so the `@Agent` checks that each moved file ended up in the right place.
+When the `@Heirloom` moves a file, the merge can carry changes from the `@Grove` to the new path. A merge can miss a move if either side changed the file substantially, so the `@Agent` checks that each moved file ended up in the right place.
 
 ### An Artifact
 
@@ -100,7 +100,7 @@ After `@Sync a Grove` completes the `@Version Control - Merge`, `@Install What A
 
 ## A `@Grove` Planted Before History Was Kept
 
-A `@Grove` planted under `@Create a Grove - Steps - Source Commit` shares its history with the `@Heirloom`. An older `@Grove` began with its own first commit and shares no commit with the `@Heirloom`, so git cannot tell where their histories diverged.
+A `@Grove` planted under `@Create a Grove - Steps - Source Commit` shares its history with the `@Heirloom`. An older `@Grove` began with its own first commit and shares no commit with the `@Heirloom`, so `@Version Control` cannot tell where their histories diverged.
 
 ### Refused Until Told
 
@@ -112,7 +112,7 @@ A single merge commit joins the history of the `@Grove` to that of the `@Heirloo
 
 ### Run From the `@Heirloom`'s Copy
 
-An older `@Grove` may have a copy of `@The System` that predates this `@Workflow`. The `@Agent` runs the copy of `@Sync a Grove Py Script` in the `@Heirloom` and passes the folder of the `@Grove` to sync. Each step runs in the specified `@Folder` through git and the entry file in that `@Folder`. The sync makes no assumptions about what the `@Grove` contains.
+An older `@Grove` may have a copy of `@The System` that predates this `@Workflow`. The `@Agent` runs the copy of `@Sync a Grove Py Script` in the `@Heirloom` and passes the folder of the `@Grove` to sync. Each step runs in the specified `@Folder` through `@Version Control` and the entry file in that `@Folder`. The sync makes no assumptions about what the `@Grove` contains.
 
 ### Made in the `@Grove`
 
@@ -130,7 +130,7 @@ A `@Grove` planted from another stores the path to its source as `upstream`.
 
 ### After the Rename
 
-In each other `@Grove` in the `@Orchard` where `git remote get-url upstream` returns the old path, run `git remote set-url upstream "<new path>"`.
+In each other `@Grove` in the `@Orchard`, follow `@Version Control - From a Terminal` to check the address of `upstream`. If it is the old path, change it to the new path.
 
 ---
 
@@ -146,4 +146,4 @@ Note the `origin` address of the `@Grove`, where it has one.
 
 ### After the Delete
 
-In each other `@Grove` in the `@Orchard` where `git remote get-url upstream` returns the path of the deleted `@Grove`, run `git remote set-url upstream <address>` with the `origin` address you noted. Where the deleted `@Grove` had no `origin`, run `git remote remove upstream`, and `@Sync a Grove` there then uses the `@Heirloom`.
+In each other `@Grove` in the `@Orchard`, follow `@Version Control - From a Terminal` to check the address of `upstream`. If it is the path of the deleted `@Grove`, change it to the `origin` address you noted. Where the deleted `@Grove` had no `origin`, remove the local link named `upstream` so `@Sync a Grove` uses the `@Heirloom`.

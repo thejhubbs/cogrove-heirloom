@@ -110,7 +110,7 @@ The `@Main Branch` now points to the same commit as the `@Staging Branch`. The r
 
 For a `@Release - Remote Release`, `page` is the address of the `@Release - Page`. If GitHub refused to publish the page, `page` is null and `page_error` explains why, but the `@Release` still stands.
 
-For a `@Release - Remote Release`, `@Make a Release` advanced the `@Main Branch` and created the tag on the `@Remote Repository`. The `fetched` field indicates whether this `@Machine` fetched both updates. A failed fetch leaves the `@Release` intact, with `fetched` set to false and `fetch_error` explaining why in git's own words.
+For a `@Release - Remote Release`, `@Make a Release` advanced the `@Main Branch` and created the tag on the `@Remote Repository`. The `fetched` field indicates whether this `@Machine` received both updates. A failed local update leaves the `@Release` intact, with `fetched` set to false and `fetch_error` giving the reason.
 
 ### refused
 
@@ -118,7 +118,7 @@ For a `@Release - Remote Release`, `@Make a Release` advanced the `@Main Branch`
 
 The `@Release` cannot be made, and `reason` says why. Nothing moved, no tag was made, and nothing was repaired.
 
-A refusal can mean that nothing has landed since the last `@Release`. For a `@Release - Local Release`, git refuses to move the `@Main Branch` while any folder has it checked out.
+A refusal can mean that nothing has landed since the last `@Release`. For a `@Release - Local Release`, `@Version Control` refuses to move the `@Main Branch` while any folder has it open.
 
 For a `@Release - Remote Release`, the `@Remote Repository` may lack a token or be hosted outside GitHub. GitHub may be unreachable, refuse a read or refuse to advance the `@Main Branch`. A missing `@Remote Quality Gate` run for the current commit on the `@Staging Branch` also blocks the `@Release`.
 
@@ -158,4 +158,4 @@ A `@Landing` arrived after the `@Make a Release - Report` was read, so the commi
 
 #### Means
 
-The `@Main Branch` advanced to the current commit on the `@Staging Branch`, but the missing tag leaves the `@Release` incomplete. The `reason` field contains the message from git or GitHub. Running `@Make a Release` again creates the missing tag.
+The `@Main Branch` advanced to the current commit on the `@Staging Branch`, but the missing tag leaves the `@Release` incomplete. The `reason` field contains the message from `@Version Control` or GitHub. Running `@Make a Release` again creates the missing tag.

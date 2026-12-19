@@ -26,7 +26,7 @@ An `@Agent` needs to know only which `@Work Grove` to use. A `@Work Grove` follo
 
 `@Rename a Grove - Provides a Heading Hook - Relies on the Name`
 
-Git stores the full path between a `@Grove` and each of its `@Work Grove`s.
+Moving the `@Grove - Primary` can break the link to each `@Work Grove`.
 
 ### Before the Rename
 
@@ -34,4 +34,4 @@ Land or retire each `@Work Grove` that is finished.
 
 ### After the Rename
 
-Running `git worktree repair` in the `@Grove` with the `@Folder` of each remaining `@Work Grove` reconnects them all.
+From the `@Grove - Primary`, follow `@Version Control - From a Terminal` to reconnect the folder of each remaining `@Work Grove`.

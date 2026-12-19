@@ -40,7 +40,7 @@ On `remote_quality_gate_running`, wait a few minutes and run `@Make a Landing Py
 
 #### What Holds It Back
 
-On `behind` or `push_refused`, the `@Staging Branch` moved on this `@Machine` or on the `@Remote Repository`. Run `@Bring Staging In Skill` before trying again. If git reports that the `@Staging Branch` is checked out, tell `@The User` which `@Grove` has it checked out.
+On `behind` or `push_refused`, the `@Staging Branch` moved on this `@Machine` or on the `@Remote Repository`. Run `@Bring Staging In Skill` before trying again. If `@Version Control` reports that the `@Staging Branch` is open in a folder, tell `@The User` which `@Grove` has it open.
 
 On `install_changed`, `@Install Dependencies Py Script` generated the files listed in `uncommitted` from the declarations in the `@Staging Changeset`. Every file in `uncommitted` belongs in the `@Staging Changeset`, so use `@Commit a Writeset` to commit all the listed files and try again.
 
@@ -68,7 +68,7 @@ As `@Staging Pull Request - Held by the Workflow Alone` explains, only `@Make a 
 
 ## Completeness Condition
 
-The `@Staging Branch` contains a `@Landing` made only through `@Make a Landing`, or `@The User` knows what blocked it in the original words of git or GitHub. You left any work outside this `@Staging Changeset` that blocked the `@Landing` untouched.
+The `@Staging Branch` contains a `@Landing` made only through `@Make a Landing`, or `@The User` knows what blocked it in the original words of `@Version Control` or GitHub. You left any work outside this `@Staging Changeset` that blocked the `@Landing` untouched.
 
 The title and summary of the `@Landing` explain what changed and why. `@The User` has the title of the `@Staging Changeset`, the commit of the `@Landing` and the address of the `@Staging Pull Request` if one was opened.
 
