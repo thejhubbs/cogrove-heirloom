@@ -91,7 +91,7 @@ Each other kind of place in `@Review a System Term Digest - Scope`. Code that me
 
 List the lines of the pass with `@Review a System Term Py Script Wrapper`, a `--place` for each kind of place it takes, and cut them into batches sized by how much judgment they take. A word of the pass that is not one of `@System Term - Catch`, such as a short form of a `@Concept - Name`, is listed on its own, and its lines go out with the batches.
 
-Dispatch an `@Agent - Subagent` for each batch, as many as the judgment needs rather than as few as the size allows, with one `@Agent Standard - Dispatch Brief` they all share: the `@System Term`, and the test that tells each of its `@Concept`s from the others, taken from the `@Spec` of each. Each edits its own batch and nothing else. You do the committing, and you alone run anything that writes for the whole `@Grove`. Copy each file git does not track before an `@Agent` edits it, since nothing else can bring it back.
+Dispatch an `@Agent - Subagent` for each batch, as many as the judgment needs rather than as few as the size allows, with one `@Agent Standard - Dispatch Brief` they all share: the `@System Term`, and the test that tells each of its `@Concept`s from the others, taken from the `@Spec` of each. Each edits its own batch and nothing else. You do the committing, and you alone run anything that writes for the whole `@Grove`. Copy each untracked file before an `@Agent` edits it, since nothing else can bring it back.
 
 Read each `@AI Chat - Report` side by side with what its `@Agent` changed. No `@Agent` sees what the others decided, so settle once each thing two of them settled differently, then list the word again: the lines the first listing missed show up now.
 

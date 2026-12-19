@@ -61,7 +61,7 @@ Say what you found, what you would change and why. Nothing is moved before `@The
 
 Do what the check-in agreed. `@Move Files` moves a `@Concept`, `@Rename a Concept Skill` renames one, `@Create a Concept Skill` gives one a `@Concept - Folder` of its own, and `@Consolidate a Concept Skill` brings one that is too slight home into the one above it.
 
-A move changes the path of each file git does not track, in every `@Grove` that holds the `@Concept` (`@Bring Staging In - An Artifact Stays Behind`).
+A move changes the path of each untracked file, in every `@Grove` that holds the `@Concept` (`@Bring Staging In - An Artifact Stays Behind`).
 
 ---
 

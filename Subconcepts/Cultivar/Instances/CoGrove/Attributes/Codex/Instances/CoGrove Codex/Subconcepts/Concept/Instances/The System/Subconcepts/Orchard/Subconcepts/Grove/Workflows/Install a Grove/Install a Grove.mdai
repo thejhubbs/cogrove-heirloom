@@ -10,7 +10,7 @@ Put what this `@Grove` needs onto the `@Machine` it sits on, with `@The User`, u
 
 A `@Grove` planted by `@Create a Grove` arrives mostly installed. A `@Grove` cloned onto a `@Machine` new to it starts with nothing.
 
-An `@Heirloom` is left as cloned, and follows the `@Heirloom - Channel` that `@The User` chooses: the `@Main Branch` for each `@Release`, or the `@Staging Branch` for each `@Landing`. It is put on that one, and git alone keeps the choice. From then on `@Sync Heirloom` is what brings it up to date. Work is made in any other cloned `@Grove`. A clone has only the `@Version Control Branch` it was cloned onto, so each of the `@Main Branch` and the `@Staging Branch` it lacks is made, and it is moved onto a new `@Dev Branch` at the `@Staging Branch` before any work is made there. A clone that only runs on a `@Remote Machine` stays on the `@Main Branch`, since no work is made in it.
+An `@Heirloom` is left as cloned, and follows the `@Heirloom - Channel` that `@The User` chooses: the `@Main Branch` for each `@Release`, or the `@Staging Branch` for each `@Landing`. It is put on that one, and `@Version Control` alone keeps the choice. From then on `@Sync Heirloom` is what brings it up to date. Work is made in any other cloned `@Grove`. A clone has only the `@Version Control Branch` it was cloned onto, so each of the `@Main Branch` and the `@Staging Branch` it lacks is made, and it is moved onto a new `@Dev Branch` at the `@Staging Branch` before any work is made there. A clone that only runs on a `@Remote Machine` stays on the `@Main Branch`, since no work is made in it.
 
 ---
 

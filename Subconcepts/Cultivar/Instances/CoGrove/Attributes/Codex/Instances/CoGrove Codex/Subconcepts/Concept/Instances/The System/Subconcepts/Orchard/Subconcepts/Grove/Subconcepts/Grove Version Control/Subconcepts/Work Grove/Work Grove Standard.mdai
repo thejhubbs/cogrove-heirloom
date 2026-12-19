@@ -10,7 +10,7 @@ Can an `@Agent` finish the work as one self-contained task in about twenty to th
 
 ## Place
 
-A `@Work Grove` occupies `.worktrees/<name>/` inside the `@Grove` that created it and opens in its own window. Git ignores `.worktrees/`, so the `@Grove` lists no files from the `@Work Grove` and each stem resolves only once.
+A `@Work Grove` occupies `.worktrees/<name>/` inside the `@Grove` that created it and opens in its own window. `@Version Control` ignores `.worktrees/`, so the `@Grove` lists no files from the `@Work Grove` and each stem resolves only once.
 
 ---
 

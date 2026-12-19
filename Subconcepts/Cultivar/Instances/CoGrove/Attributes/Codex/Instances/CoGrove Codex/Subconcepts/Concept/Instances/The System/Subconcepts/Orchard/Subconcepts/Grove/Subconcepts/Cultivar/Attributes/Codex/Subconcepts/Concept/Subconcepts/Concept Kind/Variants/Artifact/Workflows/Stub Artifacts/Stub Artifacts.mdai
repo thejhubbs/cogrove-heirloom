@@ -12,7 +12,7 @@ It serves a checkout that nobody sets up, so that each `@Concept Reference` to a
 
 ## The List Is Read
 
-Each one is found from the `@File Template`s that git tracks: a template whose Format block is titled `<Concept> Artifact` names the `@Artifact` of the `@Concept` that carries it. A new template is therefore covered with no change here.
+Each one is found from the `@File Template`s that `@Version Control` tracks: a template whose Format block is titled `<Concept> Artifact` names the `@Artifact` of the `@Concept` that carries it. A new template is therefore covered with no change here.
 
 ---
 

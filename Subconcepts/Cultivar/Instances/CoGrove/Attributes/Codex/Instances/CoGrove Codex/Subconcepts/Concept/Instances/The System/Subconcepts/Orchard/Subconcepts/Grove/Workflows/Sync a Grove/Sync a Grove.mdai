@@ -70,13 +70,13 @@ If the `@Grove` already contains the current commit of the `@Heirloom`, `@Sync a
 
 ## What Is Arriving
 
-Before opening a merge, the `@Agent` tells `@The User` what would arrive, naming each `@Landing` by its title from `@Staging Changeset - Its Title and Summary`. The list covers changes in the `@Heirloom` since the newest commit the two histories share. Git keeps track of that starting point, so nobody has to write it down separately.
+Before opening a merge, the `@Agent` tells `@The User` what would arrive, naming each `@Landing` by its title from `@Staging Changeset - Its Title and Summary`. The list covers changes in the `@Heirloom` since the newest commit the two histories share. `@Version Control` keeps track of that starting point, so nobody has to write it down separately.
 
 ---
 
 ## What Takes Judgment
 
-Git handles changes made by only one side, and the `@Agent` and `@The User` settle the rest together.
+`@Version Control` handles changes made by only one side, and the `@Agent` and `@The User` settle the rest together.
 
 ### Text Both Sides Changed
 
@@ -112,7 +112,7 @@ A `@Grove` planted under `@Create a Grove - Steps - Source Commit` shares its hi
 
 ### The Join
 
-A single merge commit joins the history of the `@Grove` to that of the `@Heirloom`. The join keeps every file in the `@Grove` unchanged and names the original source commit as a parent. Git can then tell where the two histories diverged, just as it can for a newly planted `@Grove`. The sync itself follows as a second merge.
+A single merge commit joins the history of the `@Grove` to that of the `@Heirloom`. The join keeps every file in the `@Grove` unchanged and names the original source commit as a parent. `@Version Control` can then tell where the two histories diverged, just as it can for a newly planted `@Grove`. The sync itself follows as a second merge.
 
 ### Run From the `@Heirloom`'s Copy
 

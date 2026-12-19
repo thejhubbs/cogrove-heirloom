@@ -50,9 +50,9 @@ Before deleting the `@Work Grove - Branch`, `@Retire a Work Grove` checks that t
 
 ---
 
-## A Removal Git Cannot Finish
+## A Removal That Cannot Finish
 
-If a process keeps a file open inside the `@Work Grove`, git unregisters the `@Work Grove` and deletes what it can. `@Retire a Work Grove` lists the remaining files and leaves them in place. Whoever has a remaining file open closes it.
+If a process keeps a file open inside the `@Work Grove`, `@Version Control` unregisters the `@Work Grove` and deletes what it can. `@Retire a Work Grove` lists the remaining files and leaves them in place. Whoever has a remaining file open closes it.
 
 ---
 

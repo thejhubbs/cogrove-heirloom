@@ -245,7 +245,7 @@ dict
 
 ### Raises
 
-The same exceptions as `sync_a_grove`. `join_histories` also raises `RuntimeError` if Git lacks the name and email needed to commit or the current `@Version Control Branch` moves during the join.
+The same exceptions as `sync_a_grove`. `join_histories` also raises `RuntimeError` if `@Version Control` lacks the name and email needed to commit or the current `@Version Control Branch` moves during the join.
 
 ---
 

@@ -6,7 +6,7 @@ The one way to rename or move a file or a `@Folder`, so that everything that nam
 
 ## Commits Only What It Wrote
 
-A move commits what it moved and what it rewrote, and nothing another actor left unfinished (`@Commit a Writeset - The Writeset`). A file git does not track moves or is rewritten on disk and stays uncommitted. A move that would commit a file holding uncommitted changes is refused before anything moves, and names each such file for its owner to commit.
+A move commits what it moved and what it rewrote, and nothing another actor left unfinished (`@Commit a Writeset - The Writeset`). An untracked file moves or is rewritten on disk and stays uncommitted. A move that would commit a file holding uncommitted changes is refused before anything moves, and names each such file for its owner to commit.
 
 ---
 

@@ -137,7 +137,7 @@ An `@Agent` may find that its commits have disappeared, that its `@Version Contr
 
 ### Why Recovery Waits
 
-The `@Agent` dispatches no more work and changes nothing in git to recover. The `@Agent` neither reapplies the lost work nor undoes what someone else wrote. When each `@Agent` tries to undo the repairs of another, the damage grows.
+The `@Agent` dispatches no more work and changes nothing in `@Version Control` to recover. The `@Agent` neither reapplies the lost work nor undoes what someone else wrote. When each `@Agent` tries to undo the repairs of another, the damage grows.
 
 ### What the Parent Learns
 

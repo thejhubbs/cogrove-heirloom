@@ -42,7 +42,7 @@ The scheme the editor registers for an `@IDE Launch - Link`.
 
 ## Ignore Files
 
-The files of a `@Grove` that tell the search of the `@IDE` what to leave out, and what to bring back that git leaves out.
+The files of a `@Grove` that tell the search of the `@IDE` what to leave out, and what to bring back that `@Version Control` leaves out.
 
 ---
 

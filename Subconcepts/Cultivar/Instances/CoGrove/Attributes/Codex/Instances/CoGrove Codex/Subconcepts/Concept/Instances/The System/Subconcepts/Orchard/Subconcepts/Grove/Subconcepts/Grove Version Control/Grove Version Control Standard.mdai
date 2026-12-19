@@ -24,7 +24,7 @@ An `@Agent` may perform any other operation the task requires without asking per
 
 ## Left Undone by a Merge
 
-Git brings only tracked files into a `@Folder`, so a `@Version Control - Merge`, a fast-forward and planting all leave the rest to be done separately.
+`@Version Control` brings only tracked files into a `@Folder`, so a `@Version Control - Merge`, a fast-forward and planting all leave the rest to be done separately.
 
 ### What the Files Ask For
 

@@ -26,7 +26,7 @@ Where neither file says what the `@Grove` is for, settle that with `@The User` f
 
 ### Learn What Is There
 
-Learn what each `@Cultivar` does for this `@Grove`, and what makes this `@Grove` its own. Much of that is in each `@Artifact` and in the database, which git does not track. Go on when you could follow something `@The User` needs from where it starts to where they have it, and say where it breaks off.
+Learn what each `@Cultivar` does for this `@Grove`, and what makes this `@Grove` its own. Much of that is in each `@Artifact` and in the database, which no commit of the `@Grove` holds. Go on when you could follow something `@The User` needs from where it starts to where they have it, and say where it breaks off.
 
 ### What Only This Review Sees
 

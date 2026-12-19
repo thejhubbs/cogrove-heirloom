@@ -34,7 +34,7 @@ A `@Quality Gate - Check` is `fast` when it reads only the files of the `@Grove`
 
 ## Coverage
 
-A `@Quality Gate - Check` finds what it reads from the `@Grove` itself, such as each file git lists, and names no file of its own to read.
+A `@Quality Gate - Check` finds what it reads from the `@Grove` itself, such as each file `@Version Control` lists, and names no file of its own to read.
 
 ---
 

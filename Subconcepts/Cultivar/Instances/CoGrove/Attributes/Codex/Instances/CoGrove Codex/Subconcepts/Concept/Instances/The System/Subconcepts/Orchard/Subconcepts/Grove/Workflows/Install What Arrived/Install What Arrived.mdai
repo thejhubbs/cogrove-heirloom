@@ -6,7 +6,7 @@ Put what new work brought into a `@Grove` to use there, so that the `@Grove` run
 
 ## Why It Is Needed
 
-Git carries each tracked file and nothing else. A package, a database and a running program each stay as they were until something brings them in line with the files that arrived.
+`@Version Control` carries each tracked file and nothing else. A package, a database and a running program each stay as they were until something brings them in line with the files that arrived.
 
 ---
 
@@ -36,7 +36,7 @@ Once `@Install Dependencies` succeeds, `@Install What Arrived` collects every se
 
 ### Runs When Work Arrives
 
-A `@Concept` uses this `@Heading Hook` when it needs to bring something outside git into line with the files that arrived. On its `@Spec`, the `@Concept` says what it brings up to date.
+A `@Concept` uses this `@Heading Hook` when it needs to bring something outside `@Version Control` into line with the files that arrived. On its `@Spec`, the `@Concept` says what it brings up to date.
 
 For each section, `@Install What Arrived` calls `install()` on the `@Py Module` of the `@Concept` with no arguments. The `@Function` returns a list of steps in the form `@Install What Arrived Py Module Wrapper - step` gives.
 

@@ -183,7 +183,7 @@ bool
 
 ## artifact_files
 
-`artifact_files` lists every `@Artifact` file on disk at any depth under `folder`. In both the `@Grove - Primary` and a `@Work Grove`, `artifact_files` finds each `@Artifact` among the files git ignores. The sorted paths are relative to `folder` and use forward slashes.
+`artifact_files` lists every `@Artifact` file on disk at any depth under `folder`. In both the `@Grove - Primary` and a `@Work Grove`, `artifact_files` finds each `@Artifact` among the files `@Version Control` ignores. The sorted paths are relative to `folder` and use forward slashes.
 
 ### Use
 
@@ -217,7 +217,7 @@ list[str]
 
 ### Raises
 
-`artifact_files` raises `RuntimeError` when git cannot list `folder`.
+`artifact_files` raises `RuntimeError` when `@Version Control` cannot list `folder`.
 
 ---
 
@@ -350,7 +350,7 @@ list[dict]
 
 ## files_under
 
-`files_under` lists every file at any depth under `folder` so the caller can see what remains if git could not finish removing the `@Work Grove`. The sorted paths are relative to `folder` and use forward slashes.
+`files_under` lists every file at any depth under `folder` so the caller can see what remains if `@Version Control` could not finish removing the `@Work Grove`. The sorted paths are relative to `folder` and use forward slashes.
 
 ### Use
 

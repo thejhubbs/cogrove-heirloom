@@ -30,4 +30,4 @@ All `@Database Table`s in a `@Grove` share one `@LocalDb Data`, regardless of wh
 
 #### `@LocalDb Data Backup` Is the Way Back
 
-Git keeps no copy of `@LocalDb Data`, so `@LocalDb Data Backup` saves copies for recovery. While the `@Local Cron Switch` is on, `@Local Cron` takes a backup each day.
+`@Version Control` keeps no copy of `@LocalDb Data`, so `@LocalDb Data Backup` saves copies for recovery. While the `@Local Cron Switch` is on, `@Local Cron` takes a backup each day.
