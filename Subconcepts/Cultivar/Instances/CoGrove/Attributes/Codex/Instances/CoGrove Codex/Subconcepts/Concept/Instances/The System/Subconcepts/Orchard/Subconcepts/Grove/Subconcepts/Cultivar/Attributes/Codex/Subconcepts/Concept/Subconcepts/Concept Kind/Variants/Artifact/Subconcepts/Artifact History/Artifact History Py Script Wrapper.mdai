@@ -32,7 +32,7 @@ str
 
 #### Description
 
-A commit of `@Artifact History`, in any form git takes, such as an id or `<id>~1`. Omitted lists the history of `path` and changes nothing.
+The id of a commit of `@Artifact History`, as listed under `## Returns`. Omitted lists the history of `path` and changes nothing.
 
 #### Type
 

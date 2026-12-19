@@ -12,7 +12,7 @@ The `@Version Control Repository` of the `@Grove` either tracks a file for every
 
 ## Where It Lives
 
-The git folder of `@Artifact History` is `artifacts/` inside the common git folder of the `@Grove`, and its working folder is the `@Grove` itself. A clone, a push and `@Create a Grove` each carry only the objects and refs of the `@Grove`'s own `@Version Control Repository`, so `@Artifact History` stays on the `@Machine`. The first commit creates it.
+`@Artifact History` uses `@Version Control Repository - Private History` for the files of the `@Grove - Primary`. A copy of the `@Grove` carries none of that history, even when `@Create a Grove` starts another `@Grove` from it.
 
 ---
 
@@ -48,7 +48,7 @@ An `@Artifact`, or one file of it, is restored from any commit of `@Artifact His
 
 ## The Primary Folder Alone
 
-A `@Work Grove` shares the common git folder of its `@Grove - Primary`, and with it the single index of `@Artifact History`. `@Artifact History` commits nothing from a `@Work Grove`, and refuses to be read or restored there. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
+Each `@Work Grove` has its own files. `@Artifact History` commits nothing from a `@Work Grove`, and refuses to be read or restored there. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
 
 ---
 

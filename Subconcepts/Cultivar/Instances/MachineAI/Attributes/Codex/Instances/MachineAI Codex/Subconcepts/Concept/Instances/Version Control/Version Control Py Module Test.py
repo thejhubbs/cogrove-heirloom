@@ -262,3 +262,51 @@ def test_prepared_work_is_visible_even_if_the_file_on_disk_matches_the_commit(gr
 	_git("add", ".gitignore", root=grove)
 	path.write_bytes(original)
 	assert version_control_py_module.uncommitted_paths(tracked_only=True) == [".gitignore"]
+
+
+def test_commit_covers_only_the_named_paths_and_preserves_a_neighbors_prepared_edit(grove: Path) -> None:
+	wanted = "word[1].txt"
+	neighbor = "word1.txt"
+	_write(grove, rel=wanted)
+	elsewhere = _write(grove, rel=neighbor)
+	_git("add", neighbor, root=grove)
+	elsewhere.write_text("a second edit", encoding="utf-8")
+	odd = "line\nbreak*"
+	_write(grove, rel=odd)
+	_write(grove, rel="line\nbreak-two")
+	before = version_control_py_module.current_commit()
+	paths = [wanted, odd, wanted, "never here"]
+	after = version_control_py_module.commit_paths(paths, message="just mine")
+	assert version_control_py_module.changed_paths(old=before, new=after) == [odd, wanted]
+	assert version_control_py_module.commit_paths(paths, message="again") == after
+	assert _git("show", f":{neighbor}", root=grove) == "x"
+	assert elsewhere.read_text(encoding="utf-8") == "a second edit"
+	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == [neighbor]
+	(grove / wanted).unlink()
+	last = version_control_py_module.commit_paths([wanted], message="remove")
+	assert version_control_py_module.changed_paths(old=after, new=last) == [wanted]
+	assert _git("show", f":{neighbor}", root=grove) == "x"
+
+
+def test_commit_rejects_a_list_that_could_name_another_file(grove: Path) -> None:
+	_write(grove, rel="mine")
+	for unsafe in ("", "../neighbor", "/elsewhere", "mine\0theirs"):
+		with pytest.raises(ValueError):
+			version_control_py_module.commit_paths(["mine", unsafe], message="invalid")
+	assert _git("diff", "--cached", "--name-only", root=grove) == ""
+
+
+def test_commit_and_move_a_folder_from_the_first_commit_onward(grove: Path) -> None:
+	other = grove.parent / "new"
+	other.mkdir()
+	_git("init", "-q", root=other)
+	_write(other, rel="old/a")
+	_write(other, rel="old/b")
+	first = version_control_py_module.commit_paths(["old"], message="first", root=other)
+	version_control_py_module.move_path("old", destination="new", root=other)
+	assert version_control_py_module.tracked_paths(root=other) == ["new/a", "new/b"]
+	second = version_control_py_module.commit_paths(["old", "new"], message="move", root=other)
+	assert version_control_py_module.changed_paths(old=first, new=second, root=other) == [
+		"new/a", "new/b", "old/a", "old/b",
+	]
+	assert version_control_py_module.uncommitted_paths(root=other) == []

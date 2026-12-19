@@ -36,9 +36,14 @@ def run_git_raw(
 
 
 def run_git(*args: str, root: Path | None = None) -> str:
-	result = run_git_raw(*args, root=root)
-	if result.returncode != 0:
-		raise RuntimeError(f"git {args[0]} failed: {result.stderr.strip()}")
+	return _checked(*args, root=root)
+
+
+def _checked(*args: str, root: Path | None, stdin_text: str | None = None) -> str:
+	result = run_git_raw(*args, root=root, stdin_text=stdin_text)
+	if result.returncode:
+		detail = (result.stderr or result.stdout).strip()
+		raise RuntimeError(f"git {args[0]} failed: {detail}")
 	return result.stdout
 
 
@@ -309,8 +314,90 @@ def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
 
 
 # ---------------------------------------------------------------------------
-# What is not committed
+# Paths and `@Version Control - Commit`
 # ---------------------------------------------------------------------------
+
+def tracked_paths(*, root: Path | None = None) -> list[str]:
+	return sorted(set(run_git_list("ls-files", "--cached", "-z", root=root)))
+
+
+def move_path(path: str, *, destination: str, root: Path | None = None) -> None:
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	target = folder / destination
+	if target.exists() or target.is_symlink():
+		raise ValueError(f"destination already exists: {destination}")
+	run_git("mv", "--", path, destination, root=root)
+
+
+def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str:
+	# Even a commit that would have nothing to do must refuse here. An
+	# addition to the index of an open merge could be lost on abort.
+	if merge_in_progress(root=root):
+		raise RuntimeError("A merge is open in this folder. Conclude or abort the merge first.")
+	commit = _commit_paths(paths, message=message, root=root)
+	if commit is None:
+		raise RuntimeError("There is no commit and no change to commit.")
+	return commit
+
+
+def _commit_paths(
+	paths: list[str], *, message: str, root: Path | None, history: Path | None = None
+) -> str | None:
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	options = ["--literal-pathspecs"]
+	if history is not None:
+		options.extend([f"--git-dir={history}", f"--work-tree={folder}"])
+
+	def git(*args: str, inputs: list[str] | None = None) -> str:
+		# One commit even for a list longer than the command line can hold.
+		# A name containing a line break or a wildcard is still one literal name.
+		if inputs is None:
+			return _checked(*options, *args, root=folder)
+		return _checked(
+			*options, *args, "--pathspec-from-file=-", "--pathspec-file-nul",
+			root=folder, stdin_text="\0".join(inputs),
+		)
+
+	def current() -> str | None:
+		result = run_git_raw(*options, "rev-parse", "-q", "--verify", "HEAD", root=folder)
+		if result.returncode == 1:
+			return None
+		if result.returncode:
+			raise RuntimeError(f"Could not read the current commit: {result.stderr.strip()}")
+		return result.stdout.strip()
+
+	asked = list(dict.fromkeys(paths))
+	for path in asked:
+		if not path or "\0" in path or PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
+			raise ValueError(f"Expected a path inside the folder: {path!r}")
+	head = current()
+	if not asked:
+		return head
+	present = [path for path in asked if (folder / path).exists() or (folder / path).is_symlink()]
+	if present:
+		# A separate history can track files ignored by the main repository.
+		force = ["--force"] if history is not None else []
+		git("add", *force, inputs=present)
+	selected = set(present)
+	# A move may have removed a path this repository never held.
+	if head and len(present) != len(asked):
+		for path in asked:
+			if path not in selected and git("ls-tree", "-z", "--name-only", head, "--", path):
+				selected.add(path)
+	if not selected:
+		return head
+	if head:
+		changed = git("diff", "--name-only", "--no-renames", "-z", head, "--").split("\0")
+		if not any(
+			path in selected or any(parent.as_posix() in selected for parent in PurePosixPath(path).parents)
+			for path in changed if path
+		):
+			return head
+	# The index can hold work outside this request. --only leaves it there.
+	command = ["commit"] if history is None else ["-c", "commit.gpgsign=false", "commit", "--no-verify"]
+	git(*command, "--only", "-q", "-m", message, inputs=[path for path in asked if path in selected])
+	return current()
+
 
 def paths_held_by_add(*, root: Path | None = None) -> list[str]:
 	return sorted(set(run_git_list("diff", "--cached", "--name-only", "--no-renames", "-z", root=root)))
@@ -349,6 +436,81 @@ def untracked_in_the_way(*, old: str, new: str, root: Path | None = None) -> lis
 		elif rel.startswith(folders) and (folder / rel).exists():
 			in_the_way.append(rel)
 	return in_the_way
+
+
+# ---------------------------------------------------------------------------
+# `@Version Control Repository - Private History`
+# ---------------------------------------------------------------------------
+
+def private_history_folder(name: str, *, root: Path | None = None) -> Path:
+	if not name or Path(name).name != name or name in (".", ".."):
+		raise ValueError("A private history needs one folder name.")
+	common = run_git("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)
+	return Path(common.removesuffix("\n")).resolve() / name
+
+
+@dataclass(frozen=True)
+class PrivateHistory:
+	folder: Path
+	location: Path
+
+	def _git(self, *args: str, stdin_text: str | None = None) -> str:
+		return _checked(
+			"--literal-pathspecs", f"--git-dir={self.location}", f"--work-tree={self.folder}",
+			*args, root=self.folder, stdin_text=stdin_text,
+		)
+
+	def _commit(self, name: str) -> str | None:
+		result = run_git_raw(
+			f"--git-dir={self.location}", "rev-parse", "--verify", "-q", "--end-of-options",
+			f"{name}^{{commit}}", root=self.folder,
+		)
+		if result.returncode == 1:
+			return None
+		if result.returncode:
+			raise RuntimeError(f"Could not read the private history: {result.stderr.strip()}")
+		return result.stdout.strip()
+
+	def tracked_paths(self) -> list[str]:
+		return [path for path in self._git("ls-files", "-z").split("\0") if path]
+
+	def commit_paths(self, paths: list[str], *, message: str) -> str | None:
+		return _commit_paths(paths, message=message, root=self.folder, history=self.location)
+
+	def log(self, paths: list[str]) -> list[tuple[str, str, str]]:
+		if not paths or self._commit("HEAD") is None:
+			return []
+		listed = self._git("log", "-z", "--format=%H%x00%cI%x00%s", "--", *paths)
+		parts = listed.removesuffix("\0").split("\0") if listed else []
+		return list(zip(parts[::3], parts[1::3], parts[2::3], strict=True))
+
+	def restore(self, path: str, *, commit: str, added_parent: str | None = None) -> str:
+		source = self._commit(commit)
+		if source is None:
+			raise ValueError(f"The private history holds no commit {commit}")
+		restore_from = source
+		if not self._git("ls-tree", "-r", "--name-only", "-z", source, "--", path):
+			# A folder may have acquired a parent since the version being
+			# restored. Attach the older tree under it for this restore alone.
+			earlier = path.removeprefix(f"{added_parent}/") if added_parent else path
+			if earlier == path or not self._git("ls-tree", "-r", "--name-only", "-z", source, "--", earlier):
+				raise ValueError(f"{path} is not in commit {source[:12]} of the private history")
+			tree = self._git("rev-parse", f"{source}^{{tree}}").strip()
+			restore_from = self._git("mktree", "-z", stdin_text=f"040000 tree {tree}\t{added_parent}\0").strip()
+		self._git("restore", f"--source={restore_from}", "--worktree", "--", path)
+		return source
+
+
+def private_history(name: str, *, root: Path | None = None) -> PrivateHistory:
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	location = private_history_folder(name, root=folder)
+	# Pass the working folder each time. Moving it never leaves an old path
+	# in the separate repository.
+	history = PrivateHistory(folder=folder, location=location)
+	if not (location / "HEAD").is_file():
+		run_git("init", "-q", "--bare", f"--initial-branch={name}", str(location), root=folder)
+		history._git("config", "status.showUntrackedFiles", "no")
+	return history
 
 
 # ---------------------------------------------------------------------------

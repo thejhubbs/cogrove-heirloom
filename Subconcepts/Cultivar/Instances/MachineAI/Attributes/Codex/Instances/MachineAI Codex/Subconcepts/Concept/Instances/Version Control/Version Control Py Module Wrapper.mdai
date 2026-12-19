@@ -2001,3 +2001,382 @@ None
 #### Type
 
 Path | None
+
+---
+
+## tracked_paths
+
+Each `@Version Control - Tracked` path in the folder, once and in order.
+
+### Use
+
+```
+tracked_paths(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## move_path
+
+Move one tracked file or folder, keeping it tracked. The move remains uncommitted.
+
+### Use
+
+```
+move_path(
+	<path>,
+	destination=<destination>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### destination
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`ValueError` if the destination exists. `RuntimeError` if the move fails, including for an untracked source.
+
+---
+
+## commit_paths
+
+Commit the changes at the given paths with one message, including new files and deletions. A folder stands for its contents. Leave work at other paths alone, including work already prepared for a commit.
+
+### Use
+
+```
+commit_paths(
+	<paths>,
+	message=<message>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+Literal paths relative to the folder.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The new commit id or, when the paths are unchanged, the current id.
+
+#### Type
+
+str
+
+### Raises
+
+`ValueError` for a path outside the folder. `RuntimeError` if a merge is open, the commit fails or there is no commit to return.
+
+---
+
+## private_history_folder
+
+Where a named private history belongs on this `@Machine`, even before its first use.
+
+### Use
+
+```
+private_history_folder(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## private_history
+
+Open a private history of files in this folder, creating the history if absent. Its commits stay on this `@Machine` when the main history is copied or shared.
+
+### Use
+
+```
+private_history(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+PrivateHistory
+
+---
+
+## PrivateHistory
+
+A separate local history returned by `## private_history`. Its files live in `folder` and its history in `location`.
+
+### tracked_paths
+
+The paths this history keeps.
+
+#### Use
+
+```
+<history>.tracked_paths()
+```
+
+#### Returns
+
+##### Type
+
+list[str]
+
+### commit_paths
+
+Commit only the given paths to this history, including changes to files the main history ignores. Return the resulting commit id, or `None` when the history is still empty.
+
+#### Use
+
+```
+<history>.commit_paths(
+	<paths>,
+	message=<message>
+)
+```
+
+#### Arguments Table
+
+##### paths
+
+###### Positional
+
+###### Required
+
+###### Type
+
+list[str]
+
+##### message
+
+###### Required
+
+###### Type
+
+str
+
+#### Returns
+
+##### Type
+
+str | None
+
+### log
+
+The id, date and title of each commit that changed any of the paths, newest first.
+
+#### Use
+
+```
+<history>.log(
+	<paths>
+)
+```
+
+#### Arguments Table
+
+##### paths
+
+###### Positional
+
+###### Required
+
+###### Type
+
+list[str]
+
+#### Returns
+
+##### Type
+
+list[tuple[str, str, str]]
+
+### restore
+
+Restore the file or folder on disk, including the removal of files this history gained there since `commit`. Return the full id of the source commit. The restore remains uncommitted.
+
+#### Use
+
+```
+<history>.restore(
+	<path>,
+	commit=<commit>,
+	added_parent=<added_parent>
+)
+```
+
+#### Arguments Table
+
+##### path
+
+###### Positional
+
+###### Required
+
+###### Type
+
+str
+
+##### commit
+
+###### Required
+
+###### Type
+
+str
+
+##### added_parent
+
+###### Description
+
+A top folder the path gained after the source commit. Look under the old path if the current one was absent.
+
+###### Type
+
+str | None
+
+###### Default
+
+None
+
+#### Returns
+
+##### Type
+
+str
+
+#### Raises
+
+`ValueError` if the commit or path is absent.

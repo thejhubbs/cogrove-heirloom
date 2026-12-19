@@ -259,15 +259,9 @@ def _plan_rewrites(
 
 def _uncommitted_in(paths: Iterable[str]) -> tuple[list[str], list[str]]:
 	# `@Commit a Writeset - The Writeset`: a move commits only what it wrote.
-	# Of the paths it touches, each that git tracks is committed, and each
-	# that git does not track moves or is rewritten on disk and stays
-	# uncommitted, as an `@Artifact` does. A tracked one whose changes are
-	# not yet committed holds another actor's unfinished work, which the
-	# commit of the move would carry into history.
-	tracked = set(version_control_py_module.run_git_list("ls-files", "--cached", "-z"))
-	changed = set(version_control_py_module.run_git_list(
-		"diff", "HEAD", "--name-only", "--no-renames", "-z",
-	))
+	# A tracked file with changes holds someone's unfinished work.
+	tracked = set(version_control_py_module.tracked_paths())
+	changed = set(version_control_py_module.uncommitted_paths(tracked_only=True))
 	committed = sorted({rel for rel in paths if rel in tracked})
 	return committed, [rel for rel in committed if rel in changed]
 

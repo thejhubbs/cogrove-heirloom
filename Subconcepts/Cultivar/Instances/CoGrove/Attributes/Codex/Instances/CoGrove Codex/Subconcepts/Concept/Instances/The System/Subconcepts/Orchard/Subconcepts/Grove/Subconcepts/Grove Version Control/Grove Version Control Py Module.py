@@ -14,10 +14,6 @@ import py_lib_py_module
 import version_control_py_module
 
 
-def _known_to_head(rel: str) -> bool:
-	return version_control_py_module.run_git_raw("cat-file", "-e", f"HEAD:{rel}").returncode == 0
-
-
 MAIN_BRANCH = "main"
 STAGING_BRANCH = "staging"
 DEV_BRANCH = "dev"
@@ -131,21 +127,6 @@ def stranded_artifacts(*, old_head: str, head: str, root: Path | None = None) ->
 	return stranded
 
 
-def _writeset_differs_from_head(pathspec: list[str]) -> bool:
-	# Path-by-path: ``git diff`` does not accept ``--pathspec-from-file``,
-	# and splatting a large writeset as argv can pass the length limit of a
-	# `@Command - Line`. Short-circuits on the first change.
-	for rel in pathspec:
-		diff = version_control_py_module.run_git_raw("diff", "--quiet", "HEAD", "--", rel)
-		if diff.returncode == 1:
-			return True
-		if diff.returncode != 0:
-			raise RuntimeError(
-				f"git diff --quiet HEAD failed: {diff.stderr.strip()}"
-			)
-	return False
-
-
 def commit_writeset(
 	writeset: list[Path],
 	*,
@@ -159,18 +140,11 @@ def _commit_writeset(
 	*,
 	message: str,
 ) -> tuple[str, dict | None]:
-	# An `@Artifact` is tracked by `@Artifact History`, and the repository of
-	# the `@Grove` ignores it. It is dropped here, the one commit path, so no
-	# caller filters its own writeset; git would refuse the ignored path only
-	# after `@Version Control - Add` took the rest. It goes to
-	# `@Artifact History` once the `@Grove` has its commit.
-	artifacts = [
-		rel for rel in (py_lib_py_module.grove_path(p) for p in writeset)
-		if py_lib_py_module.is_artifact_path(rel)
-	]
-	head = _commit_tracked(
-		[p for p in writeset if not py_lib_py_module.is_artifact_path(py_lib_py_module.grove_path(p))],
-		message=message,
+	# The `@Grove` gets its commit first. `@Artifact History` keeps its own.
+	paths = [py_lib_py_module.grove_path(path) for path in writeset]
+	artifacts = [path for path in paths if py_lib_py_module.is_artifact_path(path)]
+	head = version_control_py_module.commit_paths(
+		[path for path in paths if not py_lib_py_module.is_artifact_path(path)], message=message
 	)
 	return head, (_commit_artifacts(artifacts, message=message) if artifacts else None)
 
@@ -179,7 +153,7 @@ def _commit_artifacts(artifacts: list[str], *, message: str) -> dict:
 	# `@Artifact History` is a net under the work, and never holds the
 	# commit to the `@Grove` back: whatever goes wrong is told, and the next
 	# sweep of `@Start a Session` takes each path. What happened is returned
-	# too, since the `HEAD` of the `@Grove` does not move for an `@Artifact`.
+	# too, since the current commit of the `@Grove` does not move for an `@Artifact`.
 	if py_lib_py_module.is_work_grove():
 		return {
 			"paths": artifacts,
@@ -195,73 +169,6 @@ def _commit_artifacts(artifacts: list[str], *, message: str) -> dict:
 		print(said, file=sys.stderr)
 		return {"paths": artifacts, "error": said}
 	return {"paths": artifacts, "committed": sha}
-
-
-def _commit_tracked(
-	writeset: list[Path],
-	*,
-	message: str,
-) -> str:
-	# ``git add`` is idempotent on repeated paths. Only on-disk paths
-	# are added: a deleted path (the old side of a rename) can't be
-	# ``git add``ed, and its deletion is captured by the pathspec
-	# commit below.
-	#
-	# Pathspecs travel on git's stdin (NUL-separated, via
-	# ``--pathspec-from-file=-``) rather than as argv: a large writeset of
-	# deeply-nested paths can pass the length limit of a `@Command - Line`
-	# when splatted as arguments. stdin has no such cap and keeps the whole
-	# writeset in a single atomic commit.
-	#
-	# Refused before ``git add`` while a merge is open. Git refuses the
-	# pathspec commit below during a merge, and by then `@Version Control - Add`
-	# would hold the writeset with the merge, where an abort wipes it. A writeset
-	# that matched HEAD would return as committed with the merge still open.
-	if version_control_py_module.merge_in_progress():
-		raise RuntimeError(
-			"a merge is open in this folder, so `@Version Control - Add` took "
-			"nothing and nothing was committed; conclude or abort the merge first"
-		)
-	rels = list(dict.fromkeys(py_lib_py_module.grove_path(p) for p in writeset))
-	present = {
-		py_lib_py_module.grove_path(p) for p in writeset if p.exists()
-	}
-	to_add = [r for r in rels if r in present]
-	if to_add:
-		add = version_control_py_module.run_git_raw(
-			"add",
-			"--pathspec-from-file=-",
-			"--pathspec-file-nul",
-			stdin_text="\0".join(to_add),
-		)
-		if add.returncode != 0:
-			raise RuntimeError(f"git add failed: {add.stderr.strip()}")
-	# Pathspec-scoped commit (``--only`` semantics): commits exactly the
-	# writeset paths, per `@Commit a Writeset - The Writeset`
-	# -- what another actor has put in `@Version Control - Add`
-	# stays there, untouched. A gone path that HEAD never
-	# tracked (the old side of an untracked-source fallback move) would
-	# make the pathspec error, so it is dropped.
-	pathspec = [
-		r for r in rels if r in present or _known_to_head(r)
-	]
-	# Idempotent re-runs (writeset already matches HEAD) are success:
-	# return current HEAD instead of failing ``git commit``. Checked after
-	# ``git add`` so newly tracked paths are visible to ``git diff HEAD``.
-	if not pathspec or not _writeset_differs_from_head(pathspec):
-		return version_control_py_module.current_commit()
-	commit = version_control_py_module.run_git_raw(
-		"commit",
-		"-m",
-		message,
-		"--pathspec-from-file=-",
-		"--pathspec-file-nul",
-		stdin_text="\0".join(pathspec),
-	)
-	if commit.returncode != 0:
-		detail = (commit.stderr or commit.stdout or "").strip()
-		raise RuntimeError(f"git commit failed: {detail}")
-	return version_control_py_module.current_commit()
 
 
 def commit(
@@ -308,48 +215,26 @@ def format_commit_message(*, operation: str, target_abs: Path) -> str:
 	return f"{operation}: @{target_abs.stem}"
 
 
-def _git_mv(
-	*, rel_src: str, rel_dst: str, force: bool = False
-) -> subprocess.CompletedProcess[str]:
-	args = ["mv"]
-	if force:
-		args.append("-f")
-	args += [rel_src, rel_dst]
-	return version_control_py_module.run_git_raw(*args)
-
-
 def move(*, old_abs: Path, new_abs: Path) -> None:
 	rel_old = py_lib_py_module.grove_path(old_abs)
 	rel_new = py_lib_py_module.grove_path(new_abs)
 
-	# ``git mv`` lands a source inside an existing folder, and the
-	# ``shutil`` fallback overwrites an existing file. On a disk that folds
-	# case, the source under a new case exists as well, and `@Move Files`
-	# makes that rename by way of another name.
-	if new_abs.exists():
+	if new_abs.exists() or new_abs.is_symlink():
 		raise ValueError(f"destination already exists: {rel_new}")
 
-	# The repository of the `@Grove` never tracks an `@Artifact`, and
-	# ``git mv`` tracks its destination whatever the ignore rules say, so a move into an
-	# ``Artifacts/`` collector skips it. The commit then takes the source
-	# out of git.
-	git_error = "not run: the destination is an Artifact"
+	# An `@Artifact` stays out of the history of the `@Grove`. An untracked
+	# source can also move on disk without going through `@Version Control`.
+	reason = "the destination is an `@Artifact`"
 	if not py_lib_py_module.is_artifact_path(rel_new):
-		result = _git_mv(rel_src=rel_old, rel_dst=rel_new)
-		if result.returncode == 0:
+		try:
+			version_control_py_module.move_path(rel_old, destination=rel_new)
 			return
-		git_error = (result.stderr or "").strip() or "<empty>"
-	# The filesystem move also covers an untracked source (a just-created
-	# file git won't ``mv``). On its failure, both sides of the story
-	# surface.
+		except RuntimeError as exc:
+			reason = str(exc)
 	try:
 		shutil.move(str(old_abs), str(new_abs))
-	except Exception as shutil_err:
-		raise RuntimeError(
-			f"move failed.\n"
-			f"  git mv error: {git_error}\n"
-			f"  shutil.move error: {shutil_err}"
-		) from shutil_err
+	except OSError as exc:
+		raise RuntimeError(f"Move failed through `@Version Control` ({reason}) and on disk ({exc}).") from exc
 
 
 # ---------------------------------------------------------------------------
