@@ -4,6 +4,14 @@ How an `@Agent` is dispatched by a `@Py Script`.
 
 ---
 
+## `@Tag Hook`
+
+### `@Unattended AI Session`
+
+The dispatched `@Agent` has nobody in its `@AI Chat`, even while `@The User` is talking with the `@Agent` that asked for the dispatch.
+
+---
+
 ## Work
 
 The caller names a tested `@Skill` and gives its arguments. `@Dispatch an Agent` turns those into a prompt, asks for a `@Coding Agent Harness Model Tier` and gets the reply through `@Coding Agent Harness Headless Run`.
