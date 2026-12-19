@@ -14,6 +14,8 @@ import sync_a_daysteward_registerbook_source_py_module
 
 Open a read of one source under `@DaySteward RegisterBook Source - Sync State` and return `{source, kind, record, sync_state, events}`. The result includes the source name and kind, the `@Grove - Path` of its `@Artifact` and its Sync State. The `events` list includes every calendar event from this source that has not ended, ordered by `starts_at`.
 
+When a `@DaySteward Connector Source` links an account, `account` also gives `{name, path, wrapper}` as described in `@DaySteward Connector Source Py Module Wrapper - account`. A direct source retains the original result.
+
 ### Use
 
 ```
@@ -46,7 +48,7 @@ dict
 
 ### Raises
 
-Raises `ValueError` if no source `@Artifact` matches the name.
+Raises `ValueError` if no source `@Artifact` matches the name or the declared account cannot be resolved.
 
 ---
 
@@ -105,7 +107,7 @@ dict
 
 ## close_read
 
-Close the open read by checking its decisions, writing the source's events and updating its Sync State. Return `{source, inserted, updated, cancelled, sync_state}` with counts of events added to the calendar, updated and cancelled.
+Check the account link again before accepting a read. Close the open read by checking its decisions, writing the source's events and updating its Sync State. Return `{source, inserted, updated, cancelled, sync_state}` with counts of events added to the calendar, updated and cancelled.
 
 `close_read` checks every proposed write before writing anything, so a refusal changes nothing. The writes do not form a single transaction. If a failure interrupts the writes, closing the read again uses the same keys and writes the same rows.
 
@@ -162,7 +164,7 @@ The `@Py Script` for this kind of source writes `{source, read_at, from, to, eve
 
 `close_read` rejects a file in another format or from another source. `close_read` ignores a file whose `read_at` precedes the start time stored under Read Began. If `read_at` is at or after Read Began, `close_read` processes the file regardless of what `read` contains.
 
-For each calendar event from this source whose key appears in the file, `@Update a DaySteward Event` updates the event to match the file. If the file omits the key of an event from this source, `close_read` cancels the event only if it starts at or after `from` but before `to`. Missing events that have ended or are already cancelled stay unchanged.
+For each calendar event from this source whose key appears in the file, `@Update a DaySteward Event` updates the event to match the file. If the file omits the key of an event from this source, `close_read` cancels the event only if it starts at or after `from` but before `to`. Missing events that have ended or are already cancelled stay unchanged. A nonempty `unreadable` list makes the file incomplete. In that case, `close_read` applies known changes and explicit cancellations but leaves missing events alone.
 
 If the file lists no events and this rule would cancel any, `close_read` refuses the read unless `close_read - Read - cancelled` names every event the rule would cancel.
 
@@ -176,7 +178,7 @@ List each event from the read file to put on the calendar as `{key, batch, troub
 
 #### events
 
-List each event the `@Agent` read directly as an object with columns `key`, `title`, `starts_at`, `ends_at`, `all_day`, `location`, `cancelled`, `batch` and `trouble`. `close_read` rejects any other column. An entry with a `key` updates the matching calendar event from this source. Without a key, `close_read` derives one from the source, `title` and `starts_at`, so writing the same event twice produces one row.
+List each event the `@Agent` read directly as an object with fields `key`, `identity`, `title`, `starts_at`, `ends_at`, `all_day`, `location`, `cancelled`, `batch` and `trouble`. `close_read` rejects any other field. An entry with a `key` updates the matching calendar event from this source. An entry with a nonempty `identity` gives the occurrence in full. Code derives its key from the source name and that identity. Supplying both is an error. Without either, `close_read` derives the key from the source, `title` and `starts_at`.
 
 #### cancelled
 

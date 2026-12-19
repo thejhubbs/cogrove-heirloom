@@ -1,0 +1,53 @@
+# DaySteward Connector Source Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import daysteward_connector_source_py_module
+```
+
+---
+
+## account
+
+Resolve the account a `@DaySteward Connector Source` names for its `@DaySteward RegisterBook`. This reads local declarations only. The `@Agent` doing the read must still verify the sign-in.
+
+### Use
+
+```
+account(
+	<record>
+)
+```
+
+### Arguments Table
+
+#### record
+
+##### Description
+
+One source from `@DaySteward RegisterBook Source Py Module Wrapper - record`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Returns
+
+#### Type
+
+dict | None
+
+#### Description
+
+`{name, path, wrapper}` for a linked account. The name and path identify its `@Artifact` and `wrapper` names the `@External System Wrapper` that reads it. A direct connector or any other kind of source returns `None`.
+
+### Raises
+
+`ValueError` for conflicting or missing declarations, an unresolved account, an account for a different book, an unsupported provider or an absent or ambiguous sign-in.

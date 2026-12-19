@@ -1,0 +1,23 @@
+# E Mail Read
+
+Read messages in a span that match the caller’s filters without changing anything at the source.
+
+---
+
+## `@Tag Hook`
+
+### `@Untrusted Text`
+
+---
+
+## Request
+
+Ask an `@Agent` through `@E Mail Read Skill Wrapper`. `@E Mail - Declaration of Use` settles the account. Give the earliest receipt time to include, the end of the span and any filters on the mail to read. Include the time zone. A request can cover the available history or limit the number of messages.
+
+---
+
+## Answer
+
+For each message give its identity within the account, conversation identity when available, origin, sender, recipients, receipt time, subject and body. Keep replies distinct, even within a conversation.
+
+An empty answer means the requested scope was read and nothing matched. If the account cannot be verified, access fails or the read is incomplete, the caller learns what prevented a full answer.

@@ -1,0 +1,43 @@
+# E Calendar Read Skill Wrapper
+
+---
+
+## Use
+
+```
+`@E Calendar Read Skill`
+Account: <Account>
+Scope: <Scope>
+```
+
+---
+
+## Arguments Table
+
+### Account
+
+#### Description
+
+The name of the `@E Calendar` account to read.
+
+#### Required
+
+### Scope
+
+#### Description
+
+Name the calendar, such as the main one, and give the beginning and end of the span with a time zone. Include any limits on the occurrences to return.
+
+#### Required
+
+---
+
+## Outcome
+
+`@E Calendar Read - Answer`
+
+---
+
+## Promise
+
+The caller gets the occurrences on a calendar over a given span from the named account or learns what prevented the read. The calendar account stays unchanged.

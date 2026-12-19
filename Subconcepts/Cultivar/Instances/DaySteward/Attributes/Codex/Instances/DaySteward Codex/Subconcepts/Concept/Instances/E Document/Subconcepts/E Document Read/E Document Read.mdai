@@ -1,0 +1,23 @@
+# E Document Read
+
+Read the text and origin of selected documents without changing anything at the source.
+
+---
+
+## `@Tag Hook`
+
+### `@Untrusted Text`
+
+---
+
+## Request
+
+Ask an `@Agent` through `@E Document Read Skill Wrapper`. `@E Document - Declaration of Use` settles the account. Give a document address or a bounded selection, such as documents in a named folder matching a title. Include any limit on the number of documents to read.
+
+---
+
+## Answer
+
+For each document give its identity within the account, origin, title and body text in reading order. Keep section and tab names with the text they introduce. Include the modification time when supplied.
+
+An empty answer means the requested scope was read and nothing matched. If the account cannot be verified, access fails or the read is incomplete, the caller learns what prevented a full answer.

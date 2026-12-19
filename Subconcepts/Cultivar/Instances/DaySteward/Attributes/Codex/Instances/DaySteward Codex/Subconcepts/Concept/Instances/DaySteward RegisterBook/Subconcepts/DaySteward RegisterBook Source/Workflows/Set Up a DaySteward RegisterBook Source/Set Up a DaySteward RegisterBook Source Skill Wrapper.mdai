@@ -40,7 +40,7 @@ Ask `@The User` which `@DaySteward RegisterBook` the source feeds.
 
 ## Outcome
 
-The `@Artifact` for the source and the results of the first read.
+The named source, its link to a private account where applicable and the outcome of setup. Starting fresh saves a time without reading old messages. Updating an existing source preserves its progress.
 
 ---
 

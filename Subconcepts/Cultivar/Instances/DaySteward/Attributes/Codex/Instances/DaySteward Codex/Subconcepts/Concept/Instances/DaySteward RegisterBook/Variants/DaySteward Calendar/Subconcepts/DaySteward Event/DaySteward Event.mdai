@@ -54,7 +54,7 @@ An event with no end ends as it starts.
 
 ## Key
 
-Each event holds a key no other event shares. Code keys each event a sync writes from its source and from what tells the event apart there, such as its UID in a feed, or its title and start where an `@Agent` read the event, so the same event written twice is one row.
+Each event holds a key no other event shares. Code keys each event a sync writes from its source and from what tells the event apart there, such as the identity from `@E Calendar Read` or, in its absence, the title and start, so the same event written twice is one row.
 
 ---
 

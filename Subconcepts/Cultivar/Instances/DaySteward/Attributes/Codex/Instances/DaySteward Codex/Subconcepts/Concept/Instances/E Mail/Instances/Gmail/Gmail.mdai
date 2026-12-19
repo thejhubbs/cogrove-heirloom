@@ -1,0 +1,23 @@
+# Gmail
+
+A mailbox reached through `@Coding Agent Harness Connector`.
+
+---
+
+## Connector
+
+`Gmail`
+
+---
+
+## Identity
+
+Match the email address on the signed-in mailbox profile. The sender, an alias in a message and the address of a recipient cannot establish the signed-in account.
+
+---
+
+## Reading
+
+Search for message IDs. For a timed search use `after` and `before` with Unix seconds, widening the lower bound by a second where needed. Use the internal receipt time to settle the edges. Apply mailbox filters in the search, and follow page tokens within the requested scope.
+
+Read the individual messages by ID. A thread can also contain older or excluded messages. Keep the thread ID for grouping, the message ID for identity and the mailbox and message ID for the origin. Read the text of the body, including its parts, once. A snippet alone may omit the request in the message. Leave attachments alone.

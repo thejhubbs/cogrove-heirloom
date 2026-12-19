@@ -1,6 +1,6 @@
 # DaySteward RegisterBook Source
 
-A `@DaySteward RegisterBook Source`, such as a mail account, calendar feed or web page, supplies one kind of information to `@The User`.
+A `@DaySteward RegisterBook Source` tells one `@DaySteward RegisterBook` what to gather from one place for `@The User`.
 
 ---
 
@@ -12,7 +12,7 @@ Each source is an `@Artifact` named by `@The User` and formatted according to th
 
 ## What It Feeds
 
-A source feeds one `@DaySteward RegisterBook`. When one place supplies several kinds of information, set up a separately named source for each `@DaySteward RegisterBook` it feeds. An account whose connector reads both meetings and notes needs a source for each.
+A source feeds one `@DaySteward RegisterBook`. When one place supplies several kinds of information, set up a separately named source for each `@DaySteward RegisterBook` it feeds. A `@DaySteward Connector Source` can name an account another source already uses. Each source keeps its own preferences and read times.
 
 ---
 
@@ -54,7 +54,7 @@ A source keeps its name because each event it adds to the calendar carries that 
 
 ## Dropping
 
-`@Delete a DaySteward RegisterBook Source` removes the source and its events.
+`@Delete a DaySteward RegisterBook Source` removes the source and its events. Any account it names stays in place.
 
 ---
 

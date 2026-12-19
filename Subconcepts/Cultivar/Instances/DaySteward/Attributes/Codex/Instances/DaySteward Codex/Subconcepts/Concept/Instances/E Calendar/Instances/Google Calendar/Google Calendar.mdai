@@ -1,0 +1,31 @@
+# Google Calendar
+
+A calendar reached through `@Coding Agent Harness Connector`.
+
+---
+
+## Connector
+
+`Google Calendar`
+
+---
+
+## Identity
+
+Match the email address on the signed-in profile. A calendar shared with that account can have a different owner.
+
+---
+
+## Reading
+
+Use `primary` for the main calendar. Resolve any other calendar to its exact calendar ID before reading. If the name fits several, report the ambiguity. Search that calendar with explicit bounds and follow page tokens within the same span. Read individual occurrences. An all-day end date is already exclusive.
+
+Keep the event link as the origin when supplied. Report explicit cancellations. A missing occurrence could have moved beyond the span. A guest’s reply belongs to that guest.
+
+### Occurrence Identity
+
+Give the calendar ID and event ID as two lines of one string, separated by a single newline. Always use `primary` for the main calendar. For a repeat with a series ID and an original start, give three lines instead, in order.
+
+1. The calendar ID.
+2. The series ID.
+3. The original occurrence start, even after a move. Use `YYYY-MM-DD` for an all-day occurrence and `YYYY-MM-DDTHH:MM:SSZ` in UTC for a timed one.

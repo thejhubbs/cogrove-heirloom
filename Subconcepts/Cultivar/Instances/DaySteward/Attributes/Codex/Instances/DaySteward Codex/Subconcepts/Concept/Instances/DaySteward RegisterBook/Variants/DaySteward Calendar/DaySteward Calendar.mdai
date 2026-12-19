@@ -6,7 +6,7 @@ The `@DaySteward RegisterBook` for events: the native calendar, where each sourc
 
 ## Native Calendar
 
-The `@Database Table` of `@DaySteward Event` is the native calendar. Each event a sync writes lands Unapproved, and waits for the answer of `@The User`.
+`@E Calendar Read` supplies outside occurrences. The `@Database Table` of `@DaySteward Event` is the native calendar. Each event a sync writes lands Unapproved, and waits for the answer of `@The User`.
 
 A `@Cultivar` puts an event of its own on the calendar through `@Insert a DaySteward Event`.
 

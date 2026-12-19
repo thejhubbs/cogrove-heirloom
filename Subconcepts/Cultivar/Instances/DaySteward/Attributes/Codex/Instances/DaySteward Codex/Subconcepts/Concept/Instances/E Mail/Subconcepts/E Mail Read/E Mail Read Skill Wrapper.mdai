@@ -1,0 +1,43 @@
+# E Mail Read Skill Wrapper
+
+---
+
+## Use
+
+```
+`@E Mail Read Skill`
+Account: <Account>
+Scope: <Scope>
+```
+
+---
+
+## Arguments Table
+
+### Account
+
+#### Description
+
+The name of the `@E Mail` account to read.
+
+#### Required
+
+### Scope
+
+#### Description
+
+Give the earliest receipt time to include, the end of the span and any filters on the mail to read. Include the time zone. A request can cover the available history or limit the number of messages.
+
+#### Required
+
+---
+
+## Outcome
+
+`@E Mail Read - Answer`
+
+---
+
+## Promise
+
+The caller gets messages in a span that match the caller’s filters from the named account or learns what prevented the read. The mailbox stays unchanged.

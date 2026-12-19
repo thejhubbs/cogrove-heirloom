@@ -12,4 +12,4 @@ A message is kept as part of a `@DaySteward Correspondence Matter`.
 
 ## What Is Read
 
-A read takes in only the messages that could concern this `@Grove`. A plain filter in `@DaySteward Inbox Artifact` or in a source's preferences, such as a sender or a channel, goes into the search itself.
+`@E Mail Read Skill Wrapper` supplies mail from a linked account. Instant messages and mail can belong to the same matter. A read takes in only the messages that could concern this `@Grove`. A plain filter in `@DaySteward Inbox Artifact` or in a source's preferences, such as a sender or a channel, goes into the search itself.

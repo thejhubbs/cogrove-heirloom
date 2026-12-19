@@ -1,0 +1,25 @@
+# E Calendar Read
+
+Read the occurrences on a calendar over a given span without changing anything at the source.
+
+---
+
+## `@Tag Hook`
+
+### `@Untrusted Text`
+
+---
+
+## Request
+
+Ask an `@Agent` through `@E Calendar Read Skill Wrapper`. `@E Calendar - Declaration of Use` settles the account. Name the calendar, such as the main one, and give the beginning and end of the span with a time zone. Include any limits on the occurrences to return.
+
+For a published feed, `@E Calendar Read Py Module Wrapper` takes the bytes and a local time span. It expands repeating events and reports unreadable items separately.
+
+---
+
+## Answer
+
+For each occurrence give its identity within the calendar, origin, title, start, end when known, all-day status, location, description and any cancellation the calendar reports. Distinguish what moved from what disappeared.
+
+An empty answer means the requested scope was read and nothing matched. If the account cannot be verified, access fails or the read is incomplete, the caller learns what prevented a full answer.

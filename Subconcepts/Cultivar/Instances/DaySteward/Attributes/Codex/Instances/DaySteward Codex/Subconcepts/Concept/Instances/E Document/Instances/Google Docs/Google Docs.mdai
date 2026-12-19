@@ -1,0 +1,23 @@
+# Google Docs
+
+Documents reached through `@Coding Agent Harness Connector`.
+
+---
+
+## Connector
+
+`Google Docs`
+
+---
+
+## Identity
+
+Match the email address on the signed-in profile of the service providing access. Where the tools come through Google Drive, use its profile. Ownership of a shared document says who owns it, independently of who is reading.
+
+---
+
+## Reading
+
+Resolve a supplied document link to its ID. When looking up documents by name or folder, use metadata first. Restrict the search to the native `application/vnd.google-apps.document` type and exclude trashed files. Follow page tokens within the selection. A matching title on a PDF or a Word file does not identify a native document.
+
+Read the document by ID. Include all tabs in scope and preserve their order. Use the document ID as its identity and its returned link as the origin. Search snippets cannot stand in for the body. Leave discussion threads and linked files alone.

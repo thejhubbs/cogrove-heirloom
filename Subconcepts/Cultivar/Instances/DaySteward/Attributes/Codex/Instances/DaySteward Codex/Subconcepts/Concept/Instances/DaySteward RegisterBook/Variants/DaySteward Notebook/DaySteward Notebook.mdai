@@ -12,4 +12,4 @@ Each note is a `@DaySteward Note`. A note kept in an outside notes system is pul
 
 ## Pulled Once
 
-A notes source is scanned once, at its first sync, which takes in each note that `@DaySteward RegisterBook - General Rules` and `@DaySteward RegisterBook Source - Preferences` name. After that no sync reads it, and a note is pulled or pushed only when `@The User` asks.
+`@E Document Read Skill Wrapper` supplies text and origin for a copy from a linked account. A notes source is scanned once, at its first sync, which takes in each note that `@DaySteward RegisterBook - General Rules` and `@DaySteward RegisterBook Source - Preferences` name. After that no sync reads it, and a note is pulled or pushed only when `@The User` asks.

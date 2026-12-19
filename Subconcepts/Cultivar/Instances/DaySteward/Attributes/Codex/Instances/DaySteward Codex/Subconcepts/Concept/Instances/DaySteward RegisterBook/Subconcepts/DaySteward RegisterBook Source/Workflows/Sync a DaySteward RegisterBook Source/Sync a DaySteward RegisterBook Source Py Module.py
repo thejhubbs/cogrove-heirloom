@@ -5,6 +5,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import daysteward_connector_source_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import insert_a_daysteward_event_py_module
@@ -17,7 +18,7 @@ _LAND_KEYS = ("key", "batch", "trouble")
 _FILE_COLUMNS = ("title", "starts_at", "ends_at", "all_day", "location", "cancelled")
 # What an `@Agent` says of an event it read itself. The answer of `@The User` and the
 # source are never a read's to give.
-_AGENT_COLUMNS = ("key", *_FILE_COLUMNS, "batch", "trouble")
+_AGENT_COLUMNS = ("key", "identity", *_FILE_COLUMNS, "batch", "trouble")
 _TEXT_COLUMNS = ("title", "location", "batch", "trouble")
 
 
@@ -131,6 +132,7 @@ def _read_file(record: dict, *, began: str) -> dict | None:
 	return {
 		"from": times["from"],
 		"to": times["to"],
+		"complete": not held.get("unreadable"),
 		"events": {
 			event["key"]: {column: event[column] for column in _FILE_COLUMNS if column in event}
 			for event in events
@@ -160,6 +162,10 @@ def _plan_file(plan: _Plan, *, file: dict, land: list, cancelled: list, now: dat
 		raise ValueError(
 			f"The read file holds no event keyed {', '.join(unknown)}. Name each key as the file gives it."
 		)
+	# An unreadable occurrence may be the missing one. Only explicit
+	# cancellations can settle that case.
+	if not file["complete"]:
+		return
 	# An event the source no longer lists, inside what was read of it, is cancelled.
 	gone = [
 		key
@@ -191,12 +197,17 @@ def _plan_events(plan: _Plan, *, events: list) -> None:
 			raise ValueError(
 				f"A read gives an event's {_named(_AGENT_COLUMNS)}, not {_named(extra)}."
 			)
-		values = {column: value for column, value in event.items() if column != "key"}
+		values = {column: value for column, value in event.items() if column not in ("key", "identity")}
+		if "identity" in event:
+			if event.get("key") is not None:
+				raise ValueError("An event takes either a held `key` or a source `identity`.")
+			if not isinstance(event["identity"], str) or not event["identity"].strip():
+				raise ValueError("An event's `identity` must be nonempty text.")
 		if event.get("key") is not None:
 			plan.change(plan.held_key(event["key"]), values=values)
 			continue
 		whole = _checked(values, event={**values, "key": "new"})
-		identity = f"{whole['title']}\n{whole['starts_at']}"
+		identity = event.get("identity", f"{whole['title']}\n{whole['starts_at']}")
 		key = daysteward_event_py_module.source_key(plan.name, identity=identity)
 		plan.place(key, values=values, new=values)
 
@@ -217,6 +228,7 @@ def _plan(read: object, *, record: dict, now: datetime) -> _Plan:
 	began = daysteward_registerbook_source_py_module.sync_state(record)["read_began"]
 	if began is None:
 		raise ValueError(f"No read of {name} is open. A read is opened before it closes.")
+	daysteward_connector_source_py_module.account(record)
 	read = _checked_read(read)
 	calendar = _calendar()
 	plan = _Plan(
@@ -251,6 +263,7 @@ def _plan(read: object, *, record: dict, now: datetime) -> _Plan:
 
 def open_read(source: str) -> dict:
 	record = daysteward_registerbook_source_py_module.record(source)
+	account = daysteward_connector_source_py_module.account(record)
 	now = _now()
 	state = daysteward_registerbook_source_py_module.read_began(record, now=now)
 	events = [
@@ -262,6 +275,7 @@ def open_read(source: str) -> dict:
 		"source": record["name"],
 		"kind": record["kind"],
 		"record": record["path"],
+		**({"account": account} if account is not None else {}),
 		"sync_state": state,
 		"events": events,
 	}

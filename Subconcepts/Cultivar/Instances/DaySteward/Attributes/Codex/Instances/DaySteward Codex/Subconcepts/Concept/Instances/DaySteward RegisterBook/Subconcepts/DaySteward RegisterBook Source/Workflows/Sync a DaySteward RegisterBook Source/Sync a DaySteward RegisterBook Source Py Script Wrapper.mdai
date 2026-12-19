@@ -59,7 +59,7 @@ json.loads
 
 Close the open read with a JSON object as described in `@Sync a DaySteward RegisterBook Source Py Module Wrapper - close_read`. Every key in the JSON object is optional.
 
-Use `land` to list events from the read file to put on the calendar, each as `{key, batch, trouble}`. Use `events` to list each event the `@Agent` read directly, by column. Use `cancelled` to list the keys of events the source no longer lists.
+Use `land` to list events from the read file to put on the calendar, each as `{key, batch, trouble}`. Use `events` to list each event the `@Agent` read directly, with either its existing `key` or the `identity` from `@E Calendar Read` where available. Use `cancelled` to list the keys of events known to be cancelled.
 
 If the `@Py Script` for the source's kind wrote a read file during the read, `--read` processes that file regardless of the JSON contents. Use `{}` to close a read with no further decisions.
 
@@ -84,6 +84,8 @@ str
 ### Open
 
 `{"source", "kind", "record", "sync_state", "events"}` includes the source name and kind, the path to its `@Artifact`, its `@DaySteward RegisterBook Source - Sync State` and all calendar events from this source that have not ended.
+
+When a `@DaySteward Connector Source` links an account, `account` also gives `{name, path, wrapper}` as described in `@DaySteward Connector Source Py Module Wrapper - account`. A direct source retains the original result.
 
 ### Check
 
