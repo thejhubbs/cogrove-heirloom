@@ -82,6 +82,22 @@ def test_positional_overflow_allows_only_the_subject_positional() -> None:
 	]
 
 
+# A callback used by a nested function leaves unrelated declarations alone.
+def test_a_callback_excuses_only_the_declaration_its_caller_uses() -> None:
+	tree = ast.parse(
+		"def order(a, b): return a - b\n"
+		"def by_title(books):\n"
+		"    return sorted(books, key=cmp_to_key(order))\n"
+		"def arrange():\n"
+		"    def order(a, b): return a + b\n"
+		"    return order(1, 2)\n"
+		"def lend(book, days): pass\n"
+		"def by_date(lend):\n"
+		"    return cmp_to_key(lend)\n"
+	)
+	assert [line for line, _ in py_linter_py_module._positional_overflow(tree, is_test=False)] == [5, 7]
+
+
 # pytest chooses which fixtures a test takes by name.
 def test_positional_overflow_lets_pytest_set_test_and_fixture_signatures() -> None:
 	tree = ast.parse(

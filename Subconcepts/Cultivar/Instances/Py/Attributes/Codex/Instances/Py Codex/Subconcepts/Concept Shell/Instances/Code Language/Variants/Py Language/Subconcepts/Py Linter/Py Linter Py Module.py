@@ -63,16 +63,54 @@ def _ruff_findings(report: list[dict]) -> list[Finding]:
 	]
 
 
+def _callbacks(tree: ast.Module) -> set[ast.FunctionDef | ast.AsyncFunctionDef]:
+	# A use as a value (passed, assigned or stored) belongs to the declaration
+	# in that scope. Only an unbound name can refer to an enclosing declaration.
+	called = {call.func for call in ast.walk(tree) if isinstance(call, ast.Call)}
+	callbacks: set[ast.FunctionDef | ast.AsyncFunctionDef] = set()
+
+	def free_values(scope: ast.AST) -> set[str]:
+		functions: list[ast.FunctionDef | ast.AsyncFunctionDef] = []
+		bound: set[str] = set()
+		values: set[str] = set()
+		nested: set[str] = set()
+		pending = list(ast.iter_child_nodes(scope))
+		while pending:
+			node = pending.pop()
+			if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+				if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+					functions.append(node)
+				if not isinstance(node, ast.Lambda):
+					bound.add(node.name)
+				nested.update(free_values(node))
+				continue
+			if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+				nested.update(free_values(node))
+				continue
+			if isinstance(node, ast.Name):
+				if isinstance(node.ctx, ast.Store):
+					bound.add(node.id)
+				elif isinstance(node.ctx, ast.Load) and node not in called:
+					values.add(node.id)
+			elif isinstance(node, ast.arg):
+				bound.add(node.arg)
+			elif isinstance(node, ast.alias):
+				bound.add(node.asname or node.name.partition(".")[0])
+			pending.extend(ast.iter_child_nodes(node))
+
+		# A method can close over an outer function, but not the class body.
+		if not isinstance(scope, ast.ClassDef):
+			values.update(nested)
+		callbacks.update(function for function in functions if function.name in values)
+		free = values - bound
+		return free | nested if isinstance(scope, ast.ClassDef) else free
+
+	free_values(tree)
+	return callbacks
+
+
 def _positional_overflow(tree: ast.Module, *, is_test: bool) -> list[tuple[int, str]]:
-	# A `@Function` used as a value (passed, assigned, or stored) is a callback, and
-	# a method of a class extending a base from outside the `@Grove` follows that
-	# base's protocol: in both, the caller sets the signature.
-	called = {id(call.func) for call in ast.walk(tree) if isinstance(call, ast.Call)}
-	used_as_value = {
-		node.id
-		for node in ast.walk(tree)
-		if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and id(node) not in called
-	}
+	callbacks = _callbacks(tree)
 	imports = _imported_names(tree)
 	owners = {
 		node: cls
@@ -86,11 +124,12 @@ def _positional_overflow(tree: ast.Module, *, is_test: bool) -> list[tuple[int, 
 		if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
 			continue
 		decorators = [ast.unparse(decorator) for decorator in node.decorator_list]
-		if (node.name.startswith("__") and node.name.endswith("__")) or node.name in used_as_value:
+		if (node.name.startswith("__") and node.name.endswith("__")) or node in callbacks:
 			continue
 		if is_test and (node.name.startswith("test_") or any("fixture" in d for d in decorators)):
 			continue
 		owner = owners.get(node)
+		# The base sets the signature of a protocol method.
 		if owner is not None and _extends_external(owner, imports=imports):
 			continue
 		positional = node.args.posonlyargs + node.args.args
