@@ -75,7 +75,7 @@ def test_a_commit_during_a_merge_is_refused_before_add(grove: Path) -> None:
 	with pytest.raises(RuntimeError, match="merge is open"):
 		grove_version_control_py_module.commit_writeset([spec], message="edit")
 	assert _SPEC not in _git("diff", "--cached", "--name-only", root=grove)
-	# `@Version Control - Add` took nothing, so the edit outlives the abort that would have wiped it.
+	# The refusal left the edit outside the merge, so it outlives the abort.
 	_git("merge", "--abort", root=grove)
 	assert spec.read_text(encoding="utf-8") == "edited"
 
@@ -105,7 +105,7 @@ def test_an_artifact_beside_a_tracked_file_is_left_out(grove: Path) -> None:
 	sha = grove_version_control_py_module.commit_writeset([spec, note], message="both")
 	committed = _git("show", "--name-only", "--format=", sha, root=grove).split()
 	assert committed == [_SPEC]
-	# `@Version Control - Add` holds nothing, and the note is still on disk, ignored.
+	# The index holds no change, and the note is still on disk, ignored.
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert note.is_file()
 
@@ -196,7 +196,7 @@ def test_a_record_moved_into_an_artifacts_collector_leaves_git(grove: Path) -> N
 		[note.parent, record.parent], message="move"
 	)
 	assert note.is_file()
-	# Git holds neither side, and `@Version Control - Add` holds nothing.
+	# Git holds neither side, and the index holds no change.
 	assert _git("ls-files", root=grove).split() == [".gitignore"]
 	assert _git("status", "--porcelain", root=grove) == ""
 
@@ -209,7 +209,7 @@ def test_a_collector_moved_to_artifacts_leaves_git(grove: Path) -> None:
 	grove_version_control_py_module.move(old_abs=instances, new_abs=artifacts)
 	grove_version_control_py_module.commit_writeset([artifacts, instances], message="move")
 	assert (grove / _ARTIFACT).is_file()
-	# Git holds neither folder, and `@Version Control - Add` holds nothing.
+	# Git holds neither folder, and the index holds no change.
 	assert _git("ls-files", root=grove).split() == [".gitignore"]
 	assert _git("status", "--porcelain", root=grove) == ""
 

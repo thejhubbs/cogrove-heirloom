@@ -44,7 +44,7 @@ An installation step wrote each file in `left_changed` from the declarations it 
 
 Tell `@The User` about each conflict in an authored file. Use `--open` to open the merge only after `@The User` agrees to resolve the conflict now.
 
-An open merge blocks every commit in the folder, so resolve it promptly. For each file in `conflicts`, `git show :2:<path>` shows the local version and `git show :3:<path>` shows the version from the `@Staging Branch`. Write the file to preserve the intent of both versions. Leave generated files alone because concluding the merge regenerates them. Use `--conclude` to finish the merge or `--abort` to abandon it.
+An open merge blocks every commit in the folder, so resolve it promptly. For each file in `conflicts`, follow `@Version Control - From a Terminal` to read the local version and the version from the `@Staging Branch`. Write the file to preserve the intent of both versions. Leave generated files alone because concluding the merge regenerates them. Use `--conclude` to finish the merge or `--abort` to abandon it.
 
 ---
 

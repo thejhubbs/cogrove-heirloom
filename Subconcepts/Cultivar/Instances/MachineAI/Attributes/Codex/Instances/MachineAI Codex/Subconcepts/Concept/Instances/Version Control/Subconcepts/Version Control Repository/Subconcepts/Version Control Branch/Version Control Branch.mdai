@@ -1,5 +1,9 @@
 # Version Control Branch
 
-A name for one course that the history of a `@Version Control Repository` takes. It moves forward with each `@Version Control - Commit` made on it.
+The `@External Feature Wrapper` for a named line of work in a `@Version Control Repository`. A caller can start one at a chosen commit, find the version it holds and advance it as the work grows.
 
 ---
+
+## When Work Moves
+
+A change that depends on the version a caller inspected fails if the name has since moved. A caller can retire a name without disturbing another line of work or a folder still using that name.

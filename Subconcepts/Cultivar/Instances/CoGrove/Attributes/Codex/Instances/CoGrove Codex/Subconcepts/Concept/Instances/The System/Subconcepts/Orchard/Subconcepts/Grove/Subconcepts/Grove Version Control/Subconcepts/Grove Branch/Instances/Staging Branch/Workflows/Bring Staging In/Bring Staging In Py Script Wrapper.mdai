@@ -63,7 +63,7 @@ For `unfinished`, `busy`, `blocked`, `in_the_way`, `conflict`, `merge_open` or `
 
 ### The Remote
 
-In a `@Grove` with a `@Remote Repository`, a run without flags always includes `fetched` in the result, regardless of status. A `fetched` value of true means the `@Staging Branch` on this `@Machine` followed the one in the `@Remote Repository`. If `fetched` is false, the run continued with the local `@Staging Branch` and `fetch_error` gives Git's explanation on one line without any sign-in details from the `@Remote Repository` address. Without a `@Remote Repository`, the result omits both `fetched` and `fetch_error`.
+In a `@Grove` with a `@Remote Repository`, a run without flags always includes `fetched` in the result, regardless of status. A `fetched` value of true means the `@Staging Branch` on this `@Machine` followed the one in the `@Remote Repository`. If `fetched` is false, the run continued with the local `@Staging Branch` and `fetch_error` gives the reason on one line without any sign-in details from the `@Remote Repository` address. Without a `@Remote Repository`, the result omits both `fetched` and `fetch_error`.
 
 ---
 
@@ -127,7 +127,7 @@ As requested with `--open`, the merge remains open for conflicts in authored fil
 
 #### Means
 
-A file in `@Version Control - Add` blocks the merge, as does any uncommitted file the `@Staging Branch` also changed. No merge opened.
+Work that the merge would include by mistake blocks it, as does any uncommitted file the `@Staging Branch` also changed. No merge opened.
 
 #### Keys
 

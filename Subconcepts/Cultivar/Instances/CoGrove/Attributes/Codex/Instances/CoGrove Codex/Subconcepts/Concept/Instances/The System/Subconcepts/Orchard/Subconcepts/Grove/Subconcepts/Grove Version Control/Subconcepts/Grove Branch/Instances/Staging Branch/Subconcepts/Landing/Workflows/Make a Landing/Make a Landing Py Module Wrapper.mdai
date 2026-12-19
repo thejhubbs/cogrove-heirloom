@@ -22,7 +22,7 @@ When `@Version Control Py Module Wrapper - has_remote` returns true, `make_a_lan
 
 For a `@Landing - Remote Landing`, once the `@Quality Gate` passes, `make_a_landing` pushes the reviewed commit under the name of the `@Staging Changeset`, opens the `@Staging Pull Request` and waits for the `@Remote Quality Gate`. The call blocks for as long as `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate` waits.
 
-Before opening the `@Staging Pull Request` and again after the wait, `make_a_landing` checks whether the `@Staging Changeset` is behind the `@Staging Branch` on the `@Remote Repository`. The `@Staging Pull Request` merges only if the `@Remote Quality Gate` is green and the `@Staging Changeset` is up to date. After the merge, `@Staging Branch - Fetch` updates the `@Staging Branch` on this `@Machine`.
+Before opening the `@Staging Pull Request` and again after the wait, `make_a_landing` checks whether the `@Staging Changeset` is behind the `@Staging Branch` on the `@Remote Repository`. The `@Staging Pull Request` merges only if the `@Remote Quality Gate` is green and the `@Staging Changeset` is up to date. After the merge, `@Staging Branch - Following the Remote` updates the `@Staging Branch` on this `@Machine`.
 
 ### Use
 

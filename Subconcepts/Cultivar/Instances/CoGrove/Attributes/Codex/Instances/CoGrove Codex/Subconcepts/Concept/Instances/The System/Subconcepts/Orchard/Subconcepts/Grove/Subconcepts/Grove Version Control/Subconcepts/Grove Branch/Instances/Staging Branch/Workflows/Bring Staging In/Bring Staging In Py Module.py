@@ -28,7 +28,6 @@ def bring_staging_in(*, open_merge: bool = False) -> dict:
 				generated_paths=sync_probe_caches_py_module.generated_paths,
 				regenerate=_regenerate,
 				open_merge=open_merge,
-				# Named, not given by commit id, so git's message reads "Merge branch 'staging'".
 				merge_as=_STAGING_BRANCH,
 			)
 		)

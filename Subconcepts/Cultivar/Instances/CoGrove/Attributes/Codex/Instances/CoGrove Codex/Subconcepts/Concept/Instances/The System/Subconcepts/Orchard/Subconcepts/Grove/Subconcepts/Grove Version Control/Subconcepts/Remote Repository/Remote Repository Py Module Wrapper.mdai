@@ -263,7 +263,7 @@ list[str]
 
 ## follow_staging_branch
 
-Performs `@Staging Branch - Fetch` on this `@Machine` using the same authentication as `push_staging_changeset`. The `@Staging Branch` can only advance and stays in place while checked out in any folder.
+Performs `@Staging Branch - Following the Remote` on this `@Machine` using the same authentication as `push_staging_changeset`. The `@Staging Branch` can only advance and stays in place while checked out in any folder.
 
 ### Use
 
@@ -293,7 +293,7 @@ github_forge_py_module.Remote
 
 ## follow_release
 
-Runs `@Version Control - Fetch` for the `@Main Branch` and one `@Version Control - Tag` using the same authentication as `push_staging_changeset`. Neither update is forced. The `@Main Branch` can only advance and stays in place while checked out in any folder. The fetch adds the `@Version Control - Tag` only if this `@Machine` has none with that name.
+Updates the local `@Main Branch` and one `@Version Control - Tag` using the same authentication as `push_staging_changeset`. Neither update is forced. The `@Main Branch` can only advance and stays in place while checked out in any folder. The update adds the `@Version Control - Tag` only if this `@Machine` has none with that name.
 
 ### Use
 

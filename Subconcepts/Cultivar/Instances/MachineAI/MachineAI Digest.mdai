@@ -30,9 +30,9 @@ The caller also names no system when it sets an `@Operating System Timer` or sta
 
 The `@IDE` is the editor `@The User` works in. `@IDE` names the one editor `@The System` supports.
 
-### `@Version Control` Is git, Whatever It Is Used For
+### `@Version Control`
 
-`@Version Control` describes how git and GitHub work in any project, while `@Grove Version Control`, part of `@CoGrove`, describes how a `@Grove` uses them.
+`@Version Control` keeps the history of a codebase and brings work together. `@Grove Version Control` decides how a `@Grove` uses those operations, including when work can land. `@Version Control Forge` hosts a shared copy and its reviews.
 
 ### `@Remote Machine`
 

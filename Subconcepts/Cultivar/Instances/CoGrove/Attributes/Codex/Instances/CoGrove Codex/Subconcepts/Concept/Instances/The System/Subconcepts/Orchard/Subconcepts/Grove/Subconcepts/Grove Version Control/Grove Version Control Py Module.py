@@ -2,7 +2,6 @@ import fcntl
 import os
 import re
 import shutil
-import subprocess
 import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -241,7 +240,6 @@ def move(*, old_abs: Path, new_abs: Path) -> None:
 # Merging a Commit In
 # ---------------------------------------------------------------------------
 
-_CONFLICT_MARKERS = ("<<<<<<< ", ">>>>>>> ")
 # Named for the first `@Workflow` that took turns, and kept: a run of an older
 # copy of the code in the same folder still waits on this one.
 _TURN_NAME = "cogrove-bring-staging-in.lock"
@@ -249,15 +247,10 @@ _TURN_NAME = "cogrove-bring-staging-in.lock"
 
 @contextmanager
 def merge_turn(*, root: Path | None = None) -> Iterator[bool]:
-	# One run at a time in a folder, whichever `@Workflow` it belongs to. The lock
-	# file sits in the folder's own git dir, so a `@Work Grove` and the `@Grove - Primary`
-	# each take turns apart and `git status` never lists it. The lock belongs to the
-	# `@Operating System`, held by an open handle, so a run that dies lets go of
-	# it at once.
-	git_dir = version_control_py_module.run_git(
-		"rev-parse", "--path-format=absolute", "--git-dir", root=root
-	)
-	fd = os.open(Path(git_dir.strip()) / _TURN_NAME, os.O_RDWR | os.O_CREAT)
+	# Each folder takes its own turns. The `@Operating System` releases
+	# the lock as soon as the process exits.
+	state = version_control_py_module.worktree_state_folder(root=root)
+	fd = os.open(state / _TURN_NAME, os.O_RDWR | os.O_CREAT)
 	try:
 		try:
 			fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -305,20 +298,14 @@ def merge_in(
 	if version_control_py_module.is_ancestor(ancestor=commit, descendant=head, root=root):
 		return {**base, "ok": True, "status": "current"}
 
-	merge_base = version_control_py_module.run_git("merge-base", head, commit, root=root).strip()
-	incoming = set(
-		version_control_py_module.run_git_list("diff", "--name-only", "--no-renames", "-z", merge_base, commit, root=root)
-	)
-	blocking = sorted(
-		set(version_control_py_module.paths_held_by_add(root=root)) | (set(version_control_py_module.uncommitted_paths(root=root)) & incoming)
-	)
+	blocking = version_control_py_module.merge_blockers(commit, head=head, root=root)
 	if blocking:
 		return _merge_refused(
 			base,
 			status="blocked",
 			reason=(
 				f"{_opening(label)} was not brought in. These files "
-				"are in `@Version Control - Add`, or uncommitted and changed in it too. `@Commit a Writeset` them first: "
+				"hold work the merge would include or overwrite. `@Commit a Writeset` them first: "
 				+ ", ".join(blocking)
 			),
 			blocking=blocking,
@@ -326,7 +313,7 @@ def merge_in(
 
 	# Decided before anything is opened, from a preview that touches nothing
 	# on disk: what would conflict, and what the merge would write where the
-	# folder holds a file git does not track.
+	# folder holds an untracked file.
 	fast_forward = version_control_py_module.is_ancestor(ancestor=head, descendant=commit, root=root)
 	merged, conflicts = (
 		(commit, []) if fast_forward else version_control_py_module.preview_merge(head=head, commit=commit, root=root)
@@ -338,13 +325,13 @@ def merge_in(
 			status="in_the_way",
 			reason=(
 				f"{_opening(label)} was not brought in. It tracks a file at each of these paths, "
-				"where this folder holds a file git does not track, and a file git does not track "
+				"where this folder holds an untracked file. An untracked file "
 				"is never written over. Move each aside, and run again: " + ", ".join(in_the_way)
 			),
 			in_the_way=in_the_way,
 		)
 	if fast_forward:
-		_git_or_raise("merge", "--ff-only", "-q", commit, root=root)
+		version_control_py_module.fast_forward(commit, expected=head, root=root)
 		return _brought_in(base, old_head=head, fast_forward=True, regenerated=False, root=root)
 
 	generated = set(generated_paths())
@@ -352,15 +339,7 @@ def merge_in(
 	if authored and not open_merge:
 		return _merge_conflict(base, label=label, authored=authored)
 
-	# A `@Version Control Branch` is merged by its name, so git's own message names it.
-	# Any other commit is given the message its caller wrote for it.
-	said = () if message is None else ("-m", message)
-	merge = version_control_py_module.run_git_raw("merge", "--no-commit", "--no-ff", *said, merge_as or commit, root=root)
-	# Exit 0 or 1 is a merge this run opened. Any other exit is git refusing
-	# to start one, and a merge open now is someone else's to settle.
-	if merge.returncode not in (0, 1) or not version_control_py_module.merge_in_progress(root=root):
-		detail = (merge.stderr or merge.stdout).strip()
-		raise RuntimeError(f"git merge refused to start: {detail}")
+	version_control_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
 	try:
 		return _settle(
 			base,
@@ -372,7 +351,7 @@ def merge_in(
 			root=root,
 		)
 	except BaseException as exc:
-		aborted = _abort_own(old_head=head, root=root)
+		aborted = _abort_own(old_head=head, incoming=commit, root=root)
 		if not isinstance(exc, Exception):
 			raise
 		raise RuntimeError(f"{_said(exc)}. {aborted}") from exc
@@ -389,11 +368,8 @@ def conclude_merge_in(
 		raise RuntimeError("no merge is open in this folder")
 	head = version_control_py_module.current_commit(root=root)
 	generated = set(generated_paths())
-	_take_own_side(sorted(set(_unmerged(root=root)) & generated), root=root)
-	# All that `@Version Control - Add` holds is read, so a file added by a raw
-	# `git add` while it still held a marker is caught as well.
-	merged = set(_unmerged(root=root)) | set(version_control_py_module.paths_held_by_add(root=root))
-	marked = sorted(path for path in merged - generated if _holds_marker(path, root=root))
+	version_control_py_module.keep_local_files(generated, root=root)
+	marked = version_control_py_module.unresolved_paths(excluding=generated, root=root)
 	if marked:
 		return _merge_refused(
 			base,
@@ -407,7 +383,7 @@ def conclude_merge_in(
 def abort_merge_in(*, base: dict, root: Path | None = None) -> dict:
 	if not version_control_py_module.merge_in_progress(root=root):
 		raise RuntimeError("no merge is open in this folder")
-	_git_or_raise("merge", "--abort", root=root)
+	version_control_py_module.abort_merge(root=root)
 	return {**base, "ok": True, "status": "aborted"}
 
 
@@ -421,13 +397,13 @@ def _settle(
 	open_merge: bool,
 	root: Path | None,
 ) -> dict:
-	_take_own_side(sorted(set(_unmerged(root=root)) & generated), root=root)
+	version_control_py_module.keep_local_files(generated, root=root)
 	# Read again from the merge itself. The preview was of the commit a moment
 	# earlier, and a conflict it missed is never concluded with its markers
 	# or left open unasked.
-	authored = sorted(set(_unmerged(root=root)) - generated)
+	authored = sorted(set(version_control_py_module.conflicting_paths(root=root)) - generated)
 	if authored and not open_merge:
-		_git_or_raise("merge", "--abort", root=root)
+		version_control_py_module.abort_merge(root=root)
 		return _merge_conflict(base, label=label, authored=authored)
 	if authored:
 		return {
@@ -439,18 +415,16 @@ def _settle(
 	return _conclude(base, old_head=old_head, generated=generated, regenerate=regenerate, root=root)
 
 
-def _abort_own(*, old_head: str, root: Path | None) -> str:
-	# This run's merge is open only while HEAD has not moved: once its commit
-	# is made, a merge open in the folder is not this run's.
+def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
 	try:
-		if version_control_py_module.current_commit(root=root) != old_head or not version_control_py_module.merge_in_progress(root=root):
-			return "No merge was left open."
-		result = version_control_py_module.run_git_raw("merge", "--abort", root=root)
+		if (
+			version_control_py_module.current_commit(root=root) != old_head
+			or version_control_py_module.merging_commit(root=root) != incoming
+		):
+			return "No merge of this run was left open."
+		version_control_py_module.abort_merge(root=root)
 	except Exception as exc:  # noqa: BLE001 - said beside the error that led here
 		return f"The merge it opened may still be open: {_said(exc)}"
-	if result.returncode != 0:
-		detail = (result.stderr or result.stdout).strip()
-		return f"The merge it opened is still open: {detail}"
 	return "The merge it had opened was aborted."
 
 
@@ -462,33 +436,14 @@ def _conclude(
 	regenerate: Callable[[], list[str]],
 	root: Path | None,
 ) -> dict:
-	# Regenerated before `@Version Control - Add`, so the merge commit carries outputs drawn
-	# from the merged tree. A tree that breaks a rule of `@Mdai Linter Standard - Ecosystem Rules` cannot be
-	# regenerated; it concludes with the folder's own side of each generated
-	# file, and the gate reports the break.
+	# If the merged files cannot regenerate, keep the local outputs
+	# and let the `@Quality Gate` report the break.
 	regenerate_error = None
 	try:
 		generated = generated | set(regenerate())
 	except Exception as exc:  # noqa: BLE001 - reported, and the gate judges it
 		regenerate_error = f"{type(exc).__name__}: {exc}"
-	# The merge's own paths and the generated files, never the folder at
-	# large: another actor's dirty file stays out of the merge commit. A
-	# generated file the merged tree does not hold has nothing to add.
-	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
-	tracked = set(_tracked(sorted(generated), root=root))
-	to_add = sorted(
-		set(_unmerged(root=root))
-		| {path for path in generated if path in tracked or (folder / path).exists()}
-	)
-	if to_add:
-		_git_or_raise(
-			"add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul",
-			stdin_text="\0".join(to_add),
-			root=root,
-		)
-	# Git lists each file that conflicted under the message on a `#` line, and
-	# keeps those lines where no editor opens, so `--cleanup=strip` drops them.
-	_git_or_raise("commit", "--no-edit", "--cleanup=strip", "-q", root=root)
+	version_control_py_module.finish_merge(include=generated, root=root)
 	return _brought_in(
 		base,
 		old_head=old_head,
@@ -546,47 +501,3 @@ def _opening(label: str) -> str:
 
 def _said(exc: BaseException) -> str:
 	return str(exc) or type(exc).__name__
-
-
-def _tracked(paths: list[str], *, root: Path | None) -> list[str]:
-	# Which of `paths` the index holds. Each is read as a path and never as a
-	# pattern, since a file's name can hold a bracket or a star.
-	if not paths:
-		return []
-	return version_control_py_module.run_git_list("--literal-pathspecs", "ls-files", "-z", "--", *paths, root=root)
-
-
-def _unmerged(*, root: Path | None) -> list[str]:
-	return sorted(set(version_control_py_module.run_git_list("diff", "--name-only", "--diff-filter=U", "-z", root=root)))
-
-
-def _take_own_side(paths: list[str], *, root: Path | None) -> None:
-	# A generated file is read by the tools that regenerate it, so its
-	# conflict markers never stay on disk: the folder's own side goes back,
-	# and the file stays unmerged until the merge concludes.
-	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
-	for rel in paths:
-		target = folder / rel
-		own = subprocess.run(
-			["git", "-C", str(folder), "cat-file", "-p", f":2:{rel}"],
-			capture_output=True,
-		)
-		if own.returncode == 0:
-			target.write_bytes(own.stdout)
-		elif target.exists():
-			target.unlink()
-
-
-def _holds_marker(rel: str, *, root: Path | None) -> bool:
-	path = (root or py_bootstrap.GROVE_FOLDER_ROOT) / rel
-	if not path.is_file():
-		return False
-	lines = path.read_bytes().decode("utf-8", errors="replace").splitlines()
-	return any(line.startswith(_CONFLICT_MARKERS) for line in lines)
-
-
-def _git_or_raise(*args: str, stdin_text: str | None = None, root: Path | None = None) -> None:
-	result = version_control_py_module.run_git_raw(*args, stdin_text=stdin_text, root=root)
-	if result.returncode != 0:
-		detail = (result.stderr or result.stdout).strip()
-		raise RuntimeError(f"git {args[0]} failed: {detail}")

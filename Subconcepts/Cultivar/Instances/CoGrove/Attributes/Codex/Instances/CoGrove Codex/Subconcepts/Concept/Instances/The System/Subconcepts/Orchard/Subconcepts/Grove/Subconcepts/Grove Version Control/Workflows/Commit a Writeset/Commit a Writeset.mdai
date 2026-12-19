@@ -8,7 +8,7 @@ Commit exactly the files their author wrote, and nothing else the folder holds.
 
 "I commit what I wrote; I leave what others have yet to commit."
 
-A commit includes exactly the paths its author wrote and listed in the writeset. Any files someone else put in `@Version Control - Add` or left `@Version Control - Uncommitted` stay as they were. Several authors can commit from the same folder without including each other's unfinished work. Naming each file also helps prevent accidental commits of private files.
+A commit includes exactly the paths its author wrote and listed in the writeset. Every other file stays as its author left it, including any changes prepared for another commit. Several authors can commit from the same folder without including each other's unfinished work. Naming each file also helps prevent accidental commits of private files.
 
 ### Mechanical `@Py Script`
 
@@ -16,7 +16,7 @@ A mechanical `@Py Script` commits exactly the paths it wrote, under a templated 
 
 ### Artifacts
 
-`@Commit a Writeset` commits each listed `@Artifact` path to `@Artifact History` and the remaining paths to the `@Grove`, using the same message for both commits. The commit to the `@Grove` comes first and stands even if the `@Artifact History` commit fails. An `@Artifact` does not move `HEAD` in the `@Grove`, so the result says what happened to each one. If the `@Artifact History` commit fails, the error appears in the result and on stderr, and the next `@Start a Session` picks up the `@Artifact`.
+`@Commit a Writeset` commits each listed `@Artifact` path to `@Artifact History` and the remaining paths to the `@Grove`, using the same message for both commits. The commit to the `@Grove` comes first and stands even if the `@Artifact History` commit fails. An `@Artifact` leaves the current commit of the `@Grove` in place, so the result says what happened to each one. If the `@Artifact History` commit fails, the error appears in the result and on stderr, and the next `@Start a Session` picks up the `@Artifact`.
 
 ---
 
@@ -72,4 +72,4 @@ Once committed, a change belongs to the `@Grove`. Under `@Agent Standard - Decid
 
 ## While a Merge Is Open
 
-While a `@Version Control - Merge` is open in the `@Grove`, `@Commit a Writeset` refuses before `@Version Control - Add` stages anything, so aborting the `@Version Control - Merge` loses no edit.
+While a `@Version Control - Merge` is open in the `@Grove`, `@Commit a Writeset` refuses before touching the writeset, so aborting the `@Version Control - Merge` loses no edit.

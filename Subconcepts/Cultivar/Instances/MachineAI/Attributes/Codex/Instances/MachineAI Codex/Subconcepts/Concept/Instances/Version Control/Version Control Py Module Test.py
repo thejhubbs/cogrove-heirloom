@@ -106,7 +106,7 @@ def test_uncommitted_paths_lists_what_git_status_lists(grove: Path) -> None:
 	_git("add", "added.txt", root=grove)
 	_write(grove, rel="new.txt")
 	_write(grove, rel="ignored/note.txt")
-	assert version_control_py_module.paths_held_by_add() == ["added.txt"]
+	assert version_control_py_module.uncommitted_paths(tracked_only=True) == ["added.txt", "tracked.txt"]
 	# The ignored file is not listed, as `git status` does not list it.
 	assert version_control_py_module.uncommitted_paths() == ["added.txt", "new.txt", "tracked.txt"]
 

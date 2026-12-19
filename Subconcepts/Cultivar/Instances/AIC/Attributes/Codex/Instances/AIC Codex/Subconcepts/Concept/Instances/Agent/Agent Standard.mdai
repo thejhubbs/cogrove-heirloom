@@ -117,7 +117,7 @@ An `@Agent - Live` may offer to fix a small issue it notices in passing, especia
 
 #### Uncommitted Changes
 
-A change left `@Version Control - Uncommitted` counts as a small issue whether or not it has been through `@Version Control - Add`.
+A change left `@Version Control - Uncommitted` counts as a small issue, even when its author has prepared it for a commit.
 
 #### Minor `@Linter` Findings
 

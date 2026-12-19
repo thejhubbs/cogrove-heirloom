@@ -1,18 +1,32 @@
 # Version Control
 
-Keeping the history of a set of files, so that what was made can be recovered, compared, and brought together with what was made elsewhere.
+The `@External System Wrapper` that keeps the history of a set of files. A caller can recover earlier work, compare versions and bring together work done in different places.
+
+---
+
+## Support
+
+`@Git`
+
+---
+
+## Declaration of Use
+
+`@Git` answers every request, including one to start a new `@Version Control Repository`. A request about existing work belongs to the repository of the specified folder. If the system is unavailable or cannot read that repository, the caller gets a failure.
+
+Local work needs no connection. A request about the current state of a `## Remote` includes reading it. If that fails, the caller knows the answer is unavailable and can decide whether to use a local version.
 
 ---
 
 ## History
 
-A caller can read the commits that led to a version, compare two versions and recover a file as it stood at a commit. Each commit has an id and a message.
+Each `## Commit` has an id and a message. A caller can read the commits that led to a version, compare the files at two versions and recover a file as it stood at a commit.
 
 ---
 
 ## Lineage
 
-A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled integration identifies the work it brought in. How much of the history inside that work stays separately readable depends on the system.
+A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled `## Merge` identifies the work it brought in. The system decides how much of the history within that work stays separately readable.
 
 ---
 
@@ -24,58 +38,66 @@ A file whose history a `@Version Control Repository` keeps.
 
 ## Ignored
 
-A file that a `@Version Control Repository` keeps out of its history on purpose. Another `@Version Control Repository` can still hold it as `## Tracked`.
+A file a `@Version Control Repository` leaves out of its history on purpose. Another `@Version Control Repository` can still hold it as `## Tracked`.
 
 ---
 
 ## Uncommitted
 
-What differs from the last `## Commit`: a change to a `## Tracked` file, or a new file that is not `## Ignored`.
-
----
-
-## Add
-
-Chooses what the next `## Commit` will hold.
+Work that has yet to enter the history, including changes and deletions of `## Tracked` files and new files outside `## Ignored`. A caller can ask which paths hold such work.
 
 ---
 
 ## Commit
 
-Writes what `## Add` holds into the history as one point, with a message.
+Keep the changes at the named paths as one point in the history, with a message. Work at other paths stays as its author left it, even in a shared `@Version Control Worktree`. When the named paths already match the current version, return that version.
 
 ---
 
 ## Merge
 
-Brings the history of one `@Version Control Branch` into another. It is open from when it starts until it is committed or aborted.
+Bring a chosen version into the current line of work. A caller can preview the result and see which files would conflict before changing any file. Work that the merge would overwrite or draw in by mistake blocks it.
+
+A caller can leave a conflict open, inspect each side, then conclude or abort the merge. Unrelated edits survive either choice. A caller can also bring work into a `@Version Control Branch` as one titled merge without opening that version in a folder.
 
 ---
 
 ## Revert
 
-Makes a new `## Commit` that undoes an earlier one, which stays in the history.
-
----
-
-## Fetch
-
-Brings over what a `## Remote` holds, and changes no file.
-
----
-
-## Push
-
-Sends what `## Commit` wrote to a `## Remote`.
+Undo the changes a commit brought in. The original stays in the history. The reversal stays `## Uncommitted` until the caller commits it.
 
 ---
 
 ## Tag
 
-Gives a `## Commit` a lasting name.
+Give a commit a lasting name. A caller can list the names and find the commit each one names. An existing name stays where it is.
 
 ---
 
 ## Remote
 
-The name a `@Version Control Repository` keeps for another `@Version Control Repository`.
+A name for another `@Version Control Repository`. A caller can read its current version and compare the incoming work without changing the files in the open folder.
+
+---
+
+## Push
+
+Send chosen work to a `## Remote`. A push that would displace someone else's history is refused.
+
+---
+
+## Pull
+
+Bring work from a `## Remote` into a local `@Version Control Branch`. A caller can advance a separate local copy without disturbing the open folder. When the caller reviewed a particular version, only that version can come in under that approval.
+
+---
+
+## From a Terminal
+
+`@Git - From a Terminal` gives the `@Command - Line`s for work outside a `@Workflow` and for the steps a `@Workflow` asks an `@Agent` to take.
+
+---
+
+## Reach
+
+`@Version Control Repository`, `@Version Control Branch` and `@Version Control Worktree` hold the promises for the codebase, its lines of work and their folders. `@Git - Configuration` identifies the entries outside this folder.

@@ -53,7 +53,7 @@ str
 
 #### Description
 
-Show what a sync would bring without merging, moving a `@Version Control Branch` or changing a file. If the folder lacks the `@Heirloom` commit, the preview fetches it into the `@Version Control Repository` of that `@Folder` without adding a ref.
+Show what a sync would bring without merging, moving a `@Version Control Branch` or changing a file. If the folder lacks the `@Heirloom` commit, the preview reads its history without moving a local name.
 
 #### Type
 
@@ -109,11 +109,11 @@ The result of the `@Function` the flags chose from `@Sync a Grove Py Module Wrap
 
 ### Exit 1
 
-For every other status, the result also includes `error` set to `reason`. Other errors return only `{"error": <message>}`, as when the folder is not a `@Grove` `@Folder` or Git refuses a step.
+For every other status, the result also includes `error` set to `reason`. Other errors return only `{"error": <message>}`, as when the folder is not a `@Grove` `@Folder` or `@Version Control` refuses a step.
 
 ### The Report
 
-Every result includes `folder`, the target folder. Except for `heirloom` and `no_orchard`, results also include `version_control_branch` and `head`. The current `@Version Control Branch` appears in `version_control_branch`, which is null for a detached `HEAD`. The `head` field identifies the commit at the end of the run.
+Every result includes `folder`, the target folder. Except for `heirloom` and `no_orchard`, results also include `version_control_branch` and `head`. The current `@Version Control Branch` appears in `version_control_branch`, which is null when the folder has no `@Version Control Branch` open. The `head` field identifies the commit at the end of the run.
 
 The `source` field names the source folder or link. The results for `heirloom`, `no_orchard`, `--conclude` and `--abort` omit `source`. After reading the `@Heirloom`, `@Sync a Grove Py Script` returns its current commit in `commit`. With `--conclude`, the incoming `commit` comes from the open merge itself.
 
@@ -211,7 +211,7 @@ A file that is not generated conflicts, and no merge was opened.
 
 #### Means
 
-A file in `@Version Control - Add` blocks the merge, as does any uncommitted file the `@Heirloom` also changed. No merge opened.
+Work that the merge would include by mistake blocks it, as does any uncommitted file the `@Heirloom` also changed. No merge opened.
 
 #### Keys
 
@@ -303,7 +303,7 @@ The folder is the `@Heirloom` of the `@Orchard`, or a `@Work Grove` of that `@He
 
 #### Means
 
-The target `@Grove` is outside any `@Orchard`, so it has no `@Heirloom` to read. Git has no `upstream` for this `@Grove` either, and nothing changed.
+The target `@Grove` is outside any `@Orchard`, so it has no `@Heirloom` to read. This `@Grove` has no `upstream` either, and nothing changed.
 
 #### Keys
 
@@ -313,7 +313,7 @@ The target `@Grove` is outside any `@Orchard`, so it has no `@Heirloom` to read.
 
 #### Means
 
-The source is the `@Heirloom`, and `origin` points to the same `@Remote Repository` in both the `@Grove` and the `@Heirloom`. The `@Grove` is a clone of the `@Remote Repository` and was never planted from the `@Heirloom`. The comparison ignores sign-in details, the protocol and a trailing `.git`. Nothing changed.
+The source is the `@Heirloom`, and `origin` points to the same `@Remote Repository` in both the `@Grove` and the `@Heirloom`. The `@Grove` is a clone of the `@Remote Repository` and was never planted from the `@Heirloom`. `@Version Control Py Module Wrapper - same_repository` compares the addresses. Nothing changed.
 
 #### Keys
 

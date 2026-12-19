@@ -12,7 +12,7 @@ import bring_staging_in_py_module
 
 ## bring_staging_in
 
-`bring_staging_in` runs `@Bring Staging In` in this `@Grove`, starting with `@Staging Branch - Fetch` when `@Version Control Py Module Wrapper - has_remote` returns true. The fetch times out after 60 seconds, and Git refuses it if the `@Staging Branch` on this `@Machine` has diverged from the one in the `@Remote Repository`. If the fetch fails, `bring_staging_in` reports the failure and continues with the `@Staging Branch` on this `@Machine`.
+`bring_staging_in` runs `@Bring Staging In` in this `@Grove`, starting with `@Staging Branch - Following the Remote` when `@Version Control Py Module Wrapper - has_remote` returns true. The update times out after 60 seconds. If the histories have parted or the update otherwise fails, `bring_staging_in` reports the failure and continues with the local `@Staging Branch`.
 
 `@Grove Version Control Py Module Wrapper - merge_in` brings the `@Staging Branch` into the current `@Version Control Branch`. The merge changes nothing when the current `@Version Control Branch` already contains every commit on the `@Staging Branch`. With no commits of its own, the current `@Version Control Branch` fast-forwards to the `@Staging Branch`. Otherwise, a preview checks for conflicts before the merge opens.
 
@@ -56,15 +56,15 @@ dict
 
 ### Raises
 
-`bring_staging_in` raises `RuntimeError` if the `@Version Control Repository` has no `@Staging Branch` or a Git step fails. Before raising the exception, `bring_staging_in` tries to abort any merge it opened and says whether the abort succeeded.
+`bring_staging_in` raises `RuntimeError` if the `@Version Control Repository` has no `@Staging Branch` or a `@Version Control` operation fails. Before raising the exception, `bring_staging_in` tries to abort any merge it opened and says whether the abort succeeded.
 
 ---
 
 ## conclude_merge
 
-`conclude_merge` completes a merge that `bring_staging_in` opened. Like `bring_staging_in`, `conclude_merge` takes the merge lock and installs what arrived, but skips the fetch.
+`conclude_merge` completes a merge that `bring_staging_in` opened. Like `bring_staging_in`, `conclude_merge` takes the merge lock and installs what arrived, without asking the remote again.
 
-`conclude_merge` restores the local version of each conflicting generated file. If a file the merge added or left unmerged still contains a conflict marker, `conclude_merge` returns `unresolved` and leaves the merge open. Otherwise, `conclude_merge` regenerates the files, stages only the paths the merge left unmerged and the generated files, then commits with Git's own merge message.
+`conclude_merge` restores the local version of each conflicting generated file. If a file the merge added or left unmerged still contains a conflict marker, `conclude_merge` returns `unresolved` and leaves the merge open. Otherwise, `conclude_merge` regenerates the files and commits the merge with the resolutions, the generated files and the original message.
 
 ### Use
 
@@ -82,7 +82,7 @@ dict
 
 ### Raises
 
-`conclude_merge` raises `RuntimeError` when no merge is open or a git step fails.
+`conclude_merge` raises `RuntimeError` when no merge is open or a `@Version Control` operation fails.
 
 ---
 
@@ -106,4 +106,4 @@ dict
 
 ### Raises
 
-`abort_merge` raises `RuntimeError` when no merge is open or git refuses the abort.
+`abort_merge` raises `RuntimeError` when no merge is open or `@Version Control` refuses the abort.

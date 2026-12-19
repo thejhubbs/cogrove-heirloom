@@ -28,9 +28,9 @@ In a `@Grove` where work is done, neither the `@Grove - Primary` nor any `@Work 
 
 ---
 
-## Fetch
+## Following the Remote
 
-A `@Version Control - Fetch` updates the `@Staging Branch` to match the copy on the `@Remote Repository`.
+The local `@Staging Branch` follows the copy on the `@Remote Repository` through `@Version Control - Pull`. If the two histories have parted or a folder has the local one open, the caller gets a refusal and the local copy stays in place.
 
 ---
 

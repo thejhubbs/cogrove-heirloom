@@ -431,42 +431,6 @@ str | None
 
 ---
 
-## paths_held_by_add
-
-Each path that `@Version Control - Add` holds in the `@Folder`, sorted.
-
-### Use
-
-```
-paths_held_by_add(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[str]
-
----
-
 ## uncommitted_paths
 
 Each `@Version Control - Uncommitted` path, sorted. Include work another author has prepared, even if the file on disk has since changed back.
@@ -516,7 +480,7 @@ list[str]
 
 ## untracked_in_the_way
 
-Each path that `new` holds and `old` lacks at which the folder holds a file git does not track, whether or not git ignores it. Git writes a tracked file over an ignored one without a word, and refuses over an untracked one, so a caller that is about to move the folder from `old` to `new` names each such path first and moves nothing. It reads the folder and changes nothing in it.
+Each untracked or ignored file that would be overwritten when moving from `old` to `new`, by the incoming path it blocks.
 
 ### Use
 
@@ -532,10 +496,6 @@ untracked_in_the_way(
 
 #### old
 
-##### Description
-
-The commit the folder holds, given as `commit_of` takes one.
-
 ##### Required
 
 ##### Type
@@ -544,10 +504,6 @@ str
 
 #### new
 
-##### Description
-
-What the folder would hold after the move: a commit, or a tree such as the one `preview_merge` gives.
-
 ##### Required
 
 ##### Type
@@ -555,10 +511,6 @@ What the folder would hold after the move: a commit, or a tree such as the one `
 str
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -573,10 +525,6 @@ None
 #### Type
 
 list[str]
-
-### Raises
-
-`RuntimeError` when git cannot compare the two.
 
 ---
 
@@ -614,7 +562,7 @@ bool
 
 ## preview_merge
 
-What merging `commit` into `head` would give, read with `git merge-tree` and without touching the folder: the id of the tree the merge would leave, and each path that would conflict in it, sorted. The tree is written into the object store of the `@Version Control Repository` and nothing points at it.
+Return a version for comparing the files a merge would give, and each conflicting path in order. Leave the files, the open merge and all `@Version Control Branch` names alone.
 
 ### Use
 
@@ -630,10 +578,6 @@ preview_merge(
 
 #### head
 
-##### Description
-
-The commit merged into, given as `commit_of` takes one.
-
 ##### Required
 
 ##### Type
@@ -642,10 +586,6 @@ str
 
 #### commit
 
-##### Description
-
-The commit brought in, given the same way.
-
 ##### Required
 
 ##### Type
@@ -653,10 +593,6 @@ The commit brought in, given the same way.
 str
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -671,10 +607,6 @@ None
 #### Type
 
 tuple[str, list[str]]
-
-### Raises
-
-`RuntimeError` when git cannot preview the merge, as when the two share no history.
 
 ---
 
@@ -2380,3 +2312,346 @@ str
 #### Raises
 
 `ValueError` if the commit or path is absent.
+
+---
+
+## merge_blockers
+
+Each file that would carry unfinished work into the merge or lose that work. Return the paths in order, before opening anything.
+
+### Use
+
+```
+merge_blockers(
+	<commit>,
+	head=<head>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### head
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`RuntimeError` when the histories have no common commit.
+
+---
+
+## begin_merge
+
+Open a merge of the inspected commit. Leave it open for the caller to settle and conclude or abort.
+
+### Use
+
+```
+begin_merge(
+	<commit>,
+	expected=<expected>,
+	name=<name>,
+	message=<message>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### name
+
+##### Description
+
+A name for the incoming work in the default message. The commit id still decides what comes in.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### message
+
+##### Description
+
+An explicit message takes precedence over the default.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the current commit has moved from `expected` or the merge could not start.
+
+---
+
+## conflicting_paths
+
+Each path awaiting a choice in the open merge, in order.
+
+### Use
+
+```
+conflicting_paths(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## keep_local_files
+
+Put the local side of each listed conflict back on disk until the merge concludes, including a local deletion. Leave other paths alone.
+
+### Use
+
+```
+keep_local_files(
+	<paths>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Positional
+
+##### Required
+
+##### Type
+
+set[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## unresolved_paths
+
+The paths of the open merge that still hold a conflict marker, apart from the paths in `excluding`.
+
+### Use
+
+```
+unresolved_paths(
+	excluding=<excluding>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### excluding
+
+##### Required
+
+##### Type
+
+set[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## finish_merge
+
+Commit the open merge with the resolutions on disk and the additional files named in `include`. Leave other edits on disk out of the commit.
+
+### Use
+
+```
+finish_merge(
+	include=<include>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### include
+
+##### Required
+
+##### Type
+
+set[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if there is no open merge or the commit fails.
+
+---
+
+## abort_merge
+
+Abort the open merge, leaving unrelated edits in the folder.
+
+### Use
+
+```
+abort_merge(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## worktree_state_folder
+
+A folder for local state such as locks, separate for each `@Version Control Worktree` and outside the files it tracks.
+
+### Use
+
+```
+worktree_state_folder(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path

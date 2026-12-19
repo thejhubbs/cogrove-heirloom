@@ -1,0 +1,55 @@
+# Git
+
+`@Git` keeps the history of a `@Version Control Repository` on the `@Machine`. The `git` `@Command` supplies the operations of `@Version Control`.
+
+---
+
+## Local Files
+
+The index holds the changes prepared for a commit. `@Version Control - Commit` prepares the named paths and commits those paths alone. Work already in the index can block a merge even when the incoming work leaves those files alone.
+
+A linked worktree has a file named `.git` where the primary folder has a directory. Each worktree has its own index and merge state. A separate bare repository inside the common directory keeps a `@Version Control Repository - Private History`.
+
+---
+
+## History
+
+A merge commit keeps both sides as parents. The first follows the line that took the work in. The other keeps the individual commits of the incoming work available, even after its name is retired.
+
+---
+
+## Exchanging Work
+
+A fetch brings over history. Its destination determines whether a local name moves. Reading a remote version leaves the open files alone. A pull can then advance to the commit the caller chose.
+
+The sign-in on this `@Machine` applies to ordinary transfers. `@GitHub Forge` supplies its own sign-in for the transfers it makes.
+
+---
+
+## From a Terminal
+
+### Review a Remote Version
+
+In the receiving folder, `git fetch origin <name>` brings over the named version. Read its full id with `git rev-parse FETCH_HEAD` and the local id with `git rev-parse HEAD`. Keep both ids for the review. `git log --oneline <local>..<incoming>` lists the incoming work and `git show <incoming>:<path>` reads a file there.
+
+### Advance the Open Folder
+
+Check that `git branch --show-current` names the intended line of work and `git rev-parse HEAD` still gives the local id reviewed. With that settled, `git merge --ff-only --no-overwrite-ignore <incoming>` advances to the reviewed id. A move that would leave out local commits fails.
+
+### Read a Conflict
+
+`git show :1:<path>` reads the common starting point. `git show :2:<path>` reads the local version and `git show :3:<path>` reads the incoming version. A side that deleted the file has no copy to read.
+
+### Read a Message
+
+`git log -1 --format=%b <commit>` gives the body of a commit message. `git log <since>..<until> -- <path>` gives the changes to one path in that span.
+
+---
+
+## Configuration
+
+`@MachineAI Dependency` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there.
+
+`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@Dependency - Git Ignore` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Install Dependencies` writes both files. An exclusion for one `@Machine` belongs in `.git/info/exclude`.
+
+The `git` invocations and `GIT_` settings in the setup and assertions of `@Py Module Test` files and `conftest.py` exercise the implementation on temporary repositories.

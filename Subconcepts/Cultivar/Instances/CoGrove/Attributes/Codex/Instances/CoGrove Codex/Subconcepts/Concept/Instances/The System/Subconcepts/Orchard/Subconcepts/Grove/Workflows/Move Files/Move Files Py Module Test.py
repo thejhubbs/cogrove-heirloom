@@ -239,7 +239,7 @@ def test_an_uncommitted_edit_inside_the_folder_that_moves_is_refused(fresh_shop:
 		)
 
 
-#     ...The edit is already in `@Version Control - Add`: the Fancy Gadget's `@Ts Module`, which names the `@Workflow`.
+#     ...The author has already prepared the edit for a commit in the Fancy Gadget's `@Ts Module`, which names the `@Workflow`.
 def test_an_edit_held_by_add_in_a_file_the_move_rewrites_is_refused(fresh_shop: Path) -> None:
 	module = "Subconcepts/Fancy Gadget/Fancy Gadget Ts Module.ts"
 	_write(fresh_shop / module, text=_SHOP[module] + "// In blue.\n")

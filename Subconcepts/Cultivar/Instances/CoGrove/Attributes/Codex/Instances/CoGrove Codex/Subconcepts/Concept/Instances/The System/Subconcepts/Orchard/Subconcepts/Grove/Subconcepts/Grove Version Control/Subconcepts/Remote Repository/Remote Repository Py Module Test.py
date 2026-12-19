@@ -404,7 +404,7 @@ def test_the_local_main_branch_and_the_tag_follow_a_release(grove: Path) -> None
 	remote_repository_py_module.follow_release(remote_repository_py_module.open_remote(), tag="v0.1")
 	assert _head(grove, ref="main") == landed
 	assert _head(grove, ref="refs/tags/v0.1") == landed
-	# Moving the `@Staging Branch` is left to `@Staging Branch - Fetch`.
+	# Moving the `@Staging Branch` is left to `@Staging Branch - Following the Remote`.
 	assert _head(grove, ref="staging") == staging_branch
 
 

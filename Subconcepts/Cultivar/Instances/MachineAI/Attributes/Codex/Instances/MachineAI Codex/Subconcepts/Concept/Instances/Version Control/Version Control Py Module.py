@@ -399,14 +399,14 @@ def _commit_paths(
 	return current()
 
 
-def paths_held_by_add(*, root: Path | None = None) -> list[str]:
+def _prepared_paths(*, root: Path | None = None) -> list[str]:
 	return sorted(set(run_git_list("diff", "--cached", "--name-only", "--no-renames", "-z", root=root)))
 
 
 def uncommitted_paths(*, tracked_only: bool = False, root: Path | None = None) -> list[str]:
 	# The working copy can match the last commit even while the index holds
 	# an edit. Include both comparisons, also in a repository with no commits.
-	paths = set(paths_held_by_add(root=root))
+	paths = set(_prepared_paths(root=root))
 	paths.update(run_git_list("diff", "--name-only", "--no-renames", "-z", root=root))
 	if not tracked_only:
 		paths.update(run_git_list("ls-files", "--others", "--exclude-standard", "-z", root=root))
@@ -517,6 +517,14 @@ def private_history(name: str, *, root: Path | None = None) -> PrivateHistory:
 # `@Version Control - Merge`
 # ---------------------------------------------------------------------------
 
+def merge_blockers(commit: str, *, head: str, root: Path | None = None) -> list[str]:
+	base = common_commit(left=head, right=commit, root=root)
+	if base is None:
+		raise RuntimeError("The two versions share no history.")
+	incoming = set(changed_paths(old=base, new=commit, root=root))
+	return sorted(set(_prepared_paths(root=root)) | (set(uncommitted_paths(root=root)) & incoming))
+
+
 def merge_in_progress(*, root: Path | None = None) -> bool:
 	return merging_commit(root=root) is not None
 
@@ -546,9 +554,123 @@ def preview_merge(*, head: str, commit: str, root: Path | None = None) -> tuple[
 	return tree.strip(), sorted({name for name in names if name})
 
 
+def begin_merge(
+	commit: str, *, expected: str, name: str | None = None, message: str | None = None,
+	root: Path | None = None,
+) -> None:
+	if current_commit(root=root) != expected:
+		raise RuntimeError("The open folder moved after the preview.")
+	# A name contributes only to the message. Always merge the exact
+	# commit inspected in the preview, even if the name now points elsewhere.
+	if message is None and name is not None:
+		here = current_version_control_branch(root=root)
+		message = f"Merge branch '{name}'"
+		if here is not None and here != "master":
+			message += f" into {here}"
+	said = [] if message is None else ["-m", message]
+	result = run_git_raw(
+		"merge", "--no-commit", "--no-ff", "--no-overwrite-ignore", *said, commit, root=root
+	)
+	# Git also exits 1 after opening a merge with conflicts. A refusal to
+	# start can leave another writer's merge open. Never abort that one.
+	if result.returncode not in (0, 1) or merging_commit(root=root) != commit:
+		detail = (result.stderr or result.stdout).strip()
+		raise RuntimeError(f"The merge refused to start: {detail}")
+
+
+def conflicting_paths(*, root: Path | None = None) -> list[str]:
+	return sorted(set(run_git_list("diff", "--name-only", "--diff-filter=U", "-z", root=root)))
+
+
+def keep_local_files(paths: set[str], *, root: Path | None = None) -> None:
+	# Only touch actual conflicts. A path missing from stage 2 was removed
+	# locally. A failed read of a present file must never imply deletion.
+	own: dict[str, bool] = {}
+	for entry in run_git_list("ls-files", "--unmerged", "-z", root=root):
+		info, _, path = entry.partition("\t")
+		if path in paths:
+			own[path] = own.get(path, False) or info.endswith(" 2")
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	for path, present in own.items():
+		if present:
+			run_git("--literal-pathspecs", "restore", "--ours", "--worktree", "--", path, root=root)
+		else:
+			(folder / path).unlink(missing_ok=True)
+
+
+def unresolved_paths(*, excluding: set[str], root: Path | None = None) -> list[str]:
+	# Inspect even a file someone already marked resolved by hand.
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	paths = set(conflicting_paths(root=root)) | set(_prepared_paths(root=root))
+	return [
+		path for path in sorted(paths - excluding)
+		if (item := folder / path).is_file() and not item.is_symlink() and _has_marker(item.read_bytes())
+	]
+
+
+def _resolved_on_disk(*, root: Path | None) -> set[str]:
+	# If someone prepared a version with markers and then resolved them
+	# on disk, conclude with that resolution. Other edits stay out.
+	edited = set(run_git_list("diff", "--name-only", "--no-renames", "-z", root=root))
+	candidates = edited.intersection(_prepared_paths(root=root)).difference(conflicting_paths(root=root))
+	if not candidates:
+		return set()
+	resolved = set()
+	for path in candidates.intersection(tracked_paths(root=root)):
+		data = _binary("cat-file", "blob", f":{path}", root=root)
+		if _has_marker(data):
+			resolved.add(path)
+	return resolved
+
+
+def _binary(*args: str, root: Path | None, data: bytes | None = None) -> bytes:
+	try:
+		result = subprocess.run(
+			["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
+			capture_output=True, input=data,
+		)
+	except OSError as exc:
+		raise RuntimeError(f"Could not run Git: {exc}") from None
+	if result.returncode:
+		raise RuntimeError(result.stderr.decode("utf-8", errors="replace").strip())
+	return result.stdout
+
+
+def _has_marker(data: bytes) -> bool:
+	return any(line.startswith((b"<<<<<<< ", b">>>>>>> ")) for line in data.splitlines())
+
+
+def finish_merge(*, include: set[str], root: Path | None = None) -> None:
+	if not merge_in_progress(root=root):
+		raise RuntimeError("No merge is open in this folder.")
+	# Take the edits to the conflicting files and the requested outputs,
+	# never other work in the folder.
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	tracked = set(tracked_paths(root=root)) if include else set()
+	paths = set(conflicting_paths(root=root)) | _resolved_on_disk(root=root) | {
+		path for path in include if path in tracked or (folder / path).exists()
+	}
+	if paths:
+		_checked(
+			"--literal-pathspecs", "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul",
+			root=root, stdin_text="\0".join(sorted(paths)),
+		)
+	# Omit the commented list of conflicts even when no editor opens.
+	run_git("commit", "--no-edit", "--cleanup=strip", "-q", root=root)
+
+
+def abort_merge(*, root: Path | None = None) -> None:
+	run_git("merge", "--abort", root=root)
+
+
 # ---------------------------------------------------------------------------
 # `@Version Control Worktree`
 # ---------------------------------------------------------------------------
+
+def worktree_state_folder(*, root: Path | None = None) -> Path:
+	location = run_git("rev-parse", "--path-format=absolute", "--git-dir", root=root)
+	return Path(location.removesuffix("\n")).resolve()
+
 
 def worktree_root(*, root: Path | None = None) -> Path | None:
 	result = run_git_raw("rev-parse", "--show-toplevel", root=root)
