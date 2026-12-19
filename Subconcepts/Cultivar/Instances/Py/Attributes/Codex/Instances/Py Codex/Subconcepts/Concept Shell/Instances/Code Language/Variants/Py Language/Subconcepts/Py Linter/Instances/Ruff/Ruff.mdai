@@ -1,0 +1,13 @@
+# Ruff
+
+`@Ruff` supplies the Python diagnostics that `@Py Linter` supplements with its own enforcement of `@Linter - Named Arguments`.
+
+---
+
+## Configuration
+
+`[tool.ruff]` in `@Py CLI - Assets Table - Package File` holds the source roots and cache location. `[tool.ruff.lint]` selects the `E4`, `E7`, `E9` and `F` families.
+
+Each `# noqa:` directive in Python or in an example names the rules `@Ruff` skips on that line. `@Py File File Template - Format` shows the `# noqa: F401` directive for `@Py Linter - Coverage - Startup Imports`.
+
+`@Py Dependency` declares the `ruff` package and the `charliermarsh.ruff` extension. `@Install Dependencies` carries those entries into `requirements.lock` and `.vscode/extensions.json`. `@Install Dependencies Py Module Test` checks the package and extension declarations by name.

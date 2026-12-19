@@ -1,0 +1,194 @@
+# Linter Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import linter_py_module
+```
+
+---
+
+## run_linter
+
+Run a tool at the `@Grove` `@Folder - Root` and read its JSON report from stdout. The tool writes its own messages for people to stderr.
+
+### Use
+
+```
+run_linter(
+	<command>,
+	tool=<tool>,
+	dependency=<dependency>,
+	config=<config>,
+	translate=<translate>
+)
+```
+
+### Arguments Table
+
+#### command
+
+##### Description
+
+The program and its arguments, or `None` if the installation lacks the tool.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str] | None
+
+#### tool
+
+##### Description
+
+The name to show on a failed run.
+
+##### Required
+
+##### Type
+
+str
+
+#### dependency
+
+##### Description
+
+The `@Grove - Path` of the file that answers for a missing installation.
+
+##### Required
+
+##### Type
+
+str
+
+#### config
+
+##### Description
+
+The `@Grove - Path` of the file that answers for a failed run.
+
+##### Required
+
+##### Type
+
+str
+
+#### translate
+
+##### Description
+
+Reads the entries of one report. A missing field, wrong type or invalid value raises `KeyError`, `TypeError` or `ValueError`.
+
+##### Required
+
+##### Type
+
+Callable[[list[dict]], list[Finding]]
+
+### Returns
+
+The findings from `translate` under `@Quality Gate Py Module Wrapper - tool_findings`. A tool that cannot start gives one `tool-missing` error. A missing or unreadable report gives one `tool-unread` error even when the tool exits successfully.
+
+#### Type
+
+list[Finding]
+
+---
+
+## source_finding
+
+Read one source diagnostic that a language extension also marks.
+
+### Use
+
+```
+source_finding(
+	<filename>,
+	code=<code>,
+	message=<message>,
+	severity=<severity>,
+	start_line=<start_line>,
+	end_line=<end_line>
+)
+```
+
+### Arguments Table
+
+#### filename
+
+##### Description
+
+An absolute path inside the `@Grove` or a `@Grove - Path`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### code
+
+##### Required
+
+##### Type
+
+str
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+#### severity
+
+##### Required
+
+##### Type
+
+str
+
+##### Values
+
+`error`, `warning`
+
+#### start_line
+
+##### Required
+
+##### Type
+
+int | None
+
+#### end_line
+
+##### Description
+
+The last line of the diagnostic. `None` uses the first line.
+
+##### Required
+
+##### Type
+
+int | None
+
+### Returns
+
+One `@Quality Gate Py Module Wrapper - Finding`.
+
+#### Type
+
+Finding
+
+### Raises
+
+`TypeError` or `ValueError` if the diagnostic has no usable file, code or message, or its severity or line range is invalid.

@@ -2,13 +2,6 @@
 
 ---
 
-## Ruleset Source
-
-`@Linter - Ruleset Source`
-Authored
-
----
-
 ## Linter Rules
 
 Per-file findings. Each code in `## Rules Table` names its severity and the `@Mdai Heading` it enforces. On a freshly parsed file, `start_line` and `end_line` are lines of that source text; after a mutation they follow the current revision. An `mdai` fence is checked where it sits, per `@Mdai Fence Standard`. A file carrying a `## No-Lint Directive` contributes what its form leaves on. A file the pass itself cannot read contributes one `lint-crash` error, and the pass continues.

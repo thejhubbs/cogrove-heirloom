@@ -12,7 +12,7 @@ import ts_gate_py_module
 
 ## checks
 
-Each `@Quality Gate - Check` of `@Ts Gate`. `vitest`, `tsc` and `eslint` run from the `node_modules/.bin` that `@Install Dependencies Py Script` fills, at the `@Grove` `@Folder - Root`, and where one is missing its `@Quality Gate - Check` fails on `package.json`, naming `pycli install_dependencies_py_script`.
+Each `@Quality Gate - Check` of `@Ts Gate`. `vitest` and `tsc` run from the `node_modules/.bin` that `@Install Dependencies Py Script` fills, at the `@Grove` `@Folder - Root`, and where one is missing its `@Quality Gate - Check` fails on `package.json`, naming `pycli install_dependencies_py_script`.
 
 ### Use
 
@@ -34,9 +34,9 @@ list[quality_gate_py_module.Check]
 
 `fast`. `tsc --pretty false` through the root `tsconfig.json`, over every `.ts` file in the `@Grove`: `Subconcepts/Cultivar/Instances` and `vitest.config.ts`, extension scaffolds included. Each diagnostic keeps its file, line, code and whole message, and one that names no file sits on `tsconfig.json`.
 
-### eslint
+### `@Ts Linter`
 
-`fast`. `eslint -f json Subconcepts/Cultivar/Instances`. Each message keeps its file, lines and rule, and its severity: a warning stays a `warning`.
+`fast`. `@Ts Linter Py Module Wrapper - lint` supplies the findings for the whole `@Grove`.
 
 ### npm audit
 

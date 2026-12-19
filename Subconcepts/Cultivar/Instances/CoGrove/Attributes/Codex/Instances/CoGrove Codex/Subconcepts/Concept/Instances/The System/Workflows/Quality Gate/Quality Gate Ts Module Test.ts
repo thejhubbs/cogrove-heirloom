@@ -10,7 +10,7 @@ function finding(check: string, { gate = "Py Gate" }: { gate?: string } = {}): G
 }
 
 function run({ tier, started, failing }: { tier: "fast" | "full"; started: string; failing: string[] }): GatePayload {
-	const names = tier === "fast" ? ["ruff"] : ["ruff", "pytest"];
+	const names = tier === "fast" ? ["Py Linter"] : ["Py Linter", "pytest"];
 	return {
 		ok: failing.length === 0,
 		tier,
@@ -27,7 +27,7 @@ describe("viewOf", () => {
 
 	it("takes a fast check from a fast run newer than the full run", () => {
 		const view = viewOf({
-			full: run({ tier: "full", started: "2026-12-14T01:00:00+00:00", failing: ["ruff", "pytest"] }),
+			full: run({ tier: "full", started: "2026-12-14T01:00:00+00:00", failing: ["Py Linter", "pytest"] }),
 			fast: run({ tier: "fast", started: "2026-12-14T01:05:00+00:00", failing: [] }),
 		});
 		expect(view.failed).toBe(1);
@@ -37,7 +37,7 @@ describe("viewOf", () => {
 
 	it("takes every check from a full run newer than the fast run", () => {
 		const view = viewOf({
-			fast: run({ tier: "fast", started: "2026-12-14T01:00:00+00:00", failing: ["ruff"] }),
+			fast: run({ tier: "fast", started: "2026-12-14T01:00:00+00:00", failing: ["Py Linter"] }),
 			full: run({ tier: "full", started: "2026-12-14T01:05:00+00:00", failing: [] }),
 		});
 		expect(view).toMatchObject({ ran: true, ok: true, failed: 0, findings: [] });

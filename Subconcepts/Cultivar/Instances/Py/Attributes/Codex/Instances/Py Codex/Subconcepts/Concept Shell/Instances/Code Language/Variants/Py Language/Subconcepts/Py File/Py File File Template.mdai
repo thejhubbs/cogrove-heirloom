@@ -4,7 +4,7 @@
 
 ## Instructions
 
-`@Py File Standard - Imports` says which file carries the `py_bootstrap` line, and when it carries `# noqa: F401`.
+`@Py File Standard - Imports` says which file imports `py_bootstrap` and when to mark that import as intentional.
 
 ---
 

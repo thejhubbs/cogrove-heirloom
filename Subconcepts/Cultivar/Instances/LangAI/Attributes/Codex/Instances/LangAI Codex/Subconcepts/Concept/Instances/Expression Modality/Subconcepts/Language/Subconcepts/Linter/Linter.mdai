@@ -1,23 +1,23 @@
 # Linter
 
-Mechanical enforcement of the rules on the files of a `@Codex`. `@Editor Tool` is the other half, which takes judgment.
+A `@Linter` reports where the files of a `@Codex` break rules that can be checked mechanically.
 
 ---
 
 ## Contract
 
-A `@Linter` reports where the files of a `@Codex` break its rules, and the `@Quality Gate` `@Instance` of its `@Cultivar` runs it as one `@Quality Gate - Check`, reaching it the way its `## Ruleset Source` allows.
+A `@Cultivar` runs its `@Linter` as one `@Quality Gate - Check`. The `@Linter` gives a `@Quality Gate - Finding` for each violation. A run that gives no readable answer fails even when the tool reports success.
 
 ---
 
-## Ruleset Source
+## Installed Tools
 
-Where the rules of a `@Language` come from, along with the code that checks them. Each `@Language` settles it for its own `@Linter`.
+Where a `@Language` uses an installed tool, its `@Linter` is the `@External System Wrapper`. Each supported tool must catch the violations the `@Language` requires, accept the same exceptions and give each violation the same `@Quality Gate - Finding - Severity`.
 
-### Authored
+A `@Language` can also adopt rules that come with a tool. The configuration of each supported `@Instance` settles which additional rules apply and which can fail the `@Quality Gate - Check`.
 
-The `@Cultivar` invents the rules, so the code that checks them is its own, kept in the `@Grove`. It is large, since the shape is bespoke and nothing off the shelf knows it. The gate imports it and calls it for its findings. `@Mdai Linter` is one.
+---
 
-### Vendored
+## Named Arguments
 
-The rules ship with an installed tool, configured in the `@Grove`. The gate runs the tool, and passes on each finding from the structured output of the tool as the tool gave it, with no rule of ours added to it or taken from it. `@Py Linter` is one.
+A `@Language` that adopts this `@External Feature Wrapper` requires its `@Linter` to report each violation of `@Function Standard - Named Arguments` as a `named-arguments` error on the declaration. A callback can take the signature its caller sets whether it is written at the call or named elsewhere.

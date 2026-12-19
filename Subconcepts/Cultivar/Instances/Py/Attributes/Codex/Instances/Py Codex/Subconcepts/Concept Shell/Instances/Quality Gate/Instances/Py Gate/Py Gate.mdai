@@ -1,5 +1,5 @@
 # Py Gate
 
-The `@Quality Gate` `@Instance` of `@Py`: every test passes, `@Py Linter` is clean over the Python of the `@Grove`, `pip-audit` finds no advisory against `requirements.lock`, every `@Py Module` holds to `@Executable Module Wrapper - Public Surface`, and every `@Function` holds to `@Function Standard - Named Arguments`.
+The `@Quality Gate` `@Instance` of `@Py`: every test passes, `@Py Linter` is clean over the Python of the `@Grove`, `pip-audit` finds no advisory against `requirements.lock`, and every `@Py Module` holds to `@Executable Module Wrapper - Public Surface`.
 
 ---

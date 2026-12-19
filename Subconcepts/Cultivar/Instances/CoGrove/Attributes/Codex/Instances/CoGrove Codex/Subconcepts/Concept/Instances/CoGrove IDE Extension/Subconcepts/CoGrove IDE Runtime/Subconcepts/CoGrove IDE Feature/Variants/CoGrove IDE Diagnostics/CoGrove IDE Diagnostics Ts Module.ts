@@ -11,9 +11,6 @@ const COLLECTION_NAME = "cogrove-ide";
 // A finding of `@Mdai Linter` carries the source `mdai`, and each other the name of its gate.
 const MDAI_SOURCE = "mdai";
 const MDAI_GATE = "Mdai Gate";
-// The ruff, ESLint and TypeScript extensions mark these as a file is typed, so the
-// editor would show each twice. The verdict still counts them.
-const MARKED_BY_THEIR_OWN_EXTENSION = new Set(["ruff", "eslint", "typecheck"]);
 const MDAI_SELECTOR: vscode.DocumentSelector = { language: "mdai" };
 
 const CODE_CONCEPT_REFERENCE_BROKEN = "concept-reference-broken";
@@ -91,7 +88,7 @@ class DiagnosticsDriver implements vscode.Disposable {
 			return marks;
 		};
 		for (const finding of view.findings) {
-			if (!MARKED_BY_THEIR_OWN_EXTENSION.has(finding.check)) {
+			if (!finding.marked_by_extension) {
 				marksAt(finding.path).findings.push(finding);
 			}
 		}

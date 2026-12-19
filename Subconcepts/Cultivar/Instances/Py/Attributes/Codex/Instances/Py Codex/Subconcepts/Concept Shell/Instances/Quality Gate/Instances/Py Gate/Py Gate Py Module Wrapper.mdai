@@ -30,9 +30,9 @@ list[quality_gate_py_module.Check]
 
 `full`. `python -m pytest` from the `@Grove` `@Folder - Root`, with each failure read from what `conftest.py` writes to `--failures-file`. A failure sits on the line that failed where that line is in the file of its test, and on the line of the test otherwise. A run that fails, and writes no failure to that file, is read against `pyproject.toml`, which configures pytest.
 
-### ruff
+### `@Py Linter`
 
-`fast`. `python -m ruff check --output-format json` over `Subconcepts/Cultivar/Instances` and each file of `@Py File Standard - Not a Facet`, under the rules of `@Py Linter`. Each finding keeps its file, lines and code.
+`fast`. `@Py Linter Py Module Wrapper - lint` supplies the findings for the whole `@Grove`.
 
 ### pip-audit
 
@@ -41,7 +41,3 @@ list[quality_gate_py_module.Check]
 ### `@Py Module Wrapper`
 
 `fast`. Each `@Py Module` holds to `@Executable Module Wrapper - Public Surface`, with the Use and the rows of every `@Executable Module Wrapper - Public Surface - Function Entry` agreeing with the signature in the source, a method inherited from a base it holds included. Each finding sits on the line of its `@Mdai Heading` in the `@Py Module Wrapper`. Outside an `@Executable Test`, no `.py` file reaches an underscore name of another `@Py Module`, and each reach sits on its own line.
-
-### named arguments
-
-`fast`. Each `@Function` in a git-listed `.py` file holds to `@Function Standard - Named Arguments`: at most one positional parameter after `self` or `cls`. Its caller sets the signature of a `@Function` used as a value, a method of a class extending an imported base from outside the `@Grove`, a dunder method, and a pytest test or fixture. Each finding sits on the line of its `@Function`.

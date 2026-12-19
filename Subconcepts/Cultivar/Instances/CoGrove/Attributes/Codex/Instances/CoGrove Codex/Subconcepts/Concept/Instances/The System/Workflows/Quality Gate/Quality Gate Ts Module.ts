@@ -13,6 +13,7 @@ export interface GateFinding {
 	severity: "error" | "warning";
 	start_line: number | null;
 	end_line: number | null;
+	marked_by_extension?: boolean;
 }
 
 export interface GateCheck {

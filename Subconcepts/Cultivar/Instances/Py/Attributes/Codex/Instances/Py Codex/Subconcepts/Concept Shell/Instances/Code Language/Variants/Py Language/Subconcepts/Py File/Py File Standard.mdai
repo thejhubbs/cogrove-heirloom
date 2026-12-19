@@ -5,7 +5,7 @@
 ## Imports
 
 `@Code File - Imports`
-`import py_bootstrap` precedes each import by programmatic name (`@Py Module - Resolver`). A `@Py Script` or a `@Py Service` is the first file its interpreter runs, and carries the import. A `@Py Module` loads only after the bootstrap has run, and carries it only to read `GROVE_FOLDER_ROOT`. Where the name `py_bootstrap` goes unreferenced, the import carries `# noqa: F401`. Each import from outside the `@Grove`, the standard library or an installed package, sits above it.
+`import py_bootstrap` precedes each import by programmatic name (`@Py Module - Resolver`). A `@Py Script` or a `@Py Service` is the first file its interpreter runs, and carries the import. A `@Py Module` loads only after the bootstrap has run, and carries it only to read `GROVE_FOLDER_ROOT`. Where the name `py_bootstrap` goes unreferenced, mark the import as intentional under `@Py Linter - Coverage - Startup Imports`. Each import from outside the `@Grove`, the standard library or an installed package, sits above it.
 
 ---
 

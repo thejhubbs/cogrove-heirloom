@@ -1,5 +1,5 @@
 # CoGrove IDE Diagnostics
 
-Marks each finding of `@Mdai Linter` on the file it is in, and offers a fix for a `@Concept Reference` that names nothing (`@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits`).
+Shows each `@Quality Gate - Finding` at the file and line that need attention and offers a fix for a `@Concept Reference` that names nothing.
 
 ---

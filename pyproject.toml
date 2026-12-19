@@ -34,7 +34,6 @@ cache_dir = ".cache/pytest"
 tmp_path_retention_policy = "failed"
 tmp_path_retention_count = 1
 
-# `@Py Gate` ruff invariant — default rule set only (E4/E7/E9 + F).
 [tool.ruff]
 src = ["Subconcepts/Cultivar/Instances", "py_entry.py", "py_bootstrap.py", "pycli_launcher.py", "conftest.py"]
 cache-dir = ".cache/ruff"

@@ -104,7 +104,7 @@ python py_entry.py quality_gate_py_script --tier full
 
 #### Description
 
-What `pip install --user .` reads to install `pycli` (`## Install`). Its `requires-python` is written by `@Install Dependencies - Floors`. It also holds the settings of pytest (`@Py Module Test - Collection`) and of ruff (`@Py Linter`), each described where it is used.
+What `pip install --user .` reads to install `pycli` (`## Install`). Its `requires-python` is written by `@Install Dependencies - Floors`. It also holds settings for `@Py Module Test - Collection` and `@Py Linter`.
 
 ### Entry
 

@@ -35,6 +35,7 @@ class Finding:
 	severity: _Severity = "error"
 	start_line: int | None = None
 	end_line: int | None = None
+	marked_by_extension: bool = False
 
 
 @dataclass(frozen=True)
