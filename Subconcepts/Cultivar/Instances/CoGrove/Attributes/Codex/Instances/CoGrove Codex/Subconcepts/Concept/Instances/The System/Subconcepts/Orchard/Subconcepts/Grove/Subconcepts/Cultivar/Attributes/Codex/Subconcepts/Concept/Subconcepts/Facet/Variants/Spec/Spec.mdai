@@ -18,9 +18,11 @@ Key enforcer of `@Intent Over Implementation`- everything it bounds can be rebui
 
 Whoever has read the `@Spec` of a `@Concept` knows what they can count on from it, without reading further. Each other file of the `@Concept` is held to what its `@Spec` says.
 
-### The Gap Is Intentional
+### The Promise Pulls the Code Forward
 
-A `@Spec` holds its `@Concept` to what it should already be. Where `@The System` falls short of a `@Spec`, the shortfall stays in view, as work still owed. 
+A `@Spec` says what its `@Concept` should already be. Where the code falls short of a good promise, the promise stands as written and the code changes to keep it.
+
+The promise already says what to build. A sentence beside the promise that excuses or lists the shortfall weakens the promise.
 
 ---
 
