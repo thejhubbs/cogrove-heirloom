@@ -479,6 +479,22 @@ def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
 # Paths and `@Version Control - Commit`
 # ---------------------------------------------------------------------------
 
+def ignore_files(
+	groups: list[tuple[str, tuple[str, ...], tuple[str, ...]]], *, ignored_source: str, searchable_source: str
+) -> dict[str, str]:
+	ignored = [f"# {ignored_source}", "# An ignore line of your own goes in .git/info/exclude."]
+	searchable = [
+		f"# {searchable_source}",
+		"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
+	]
+	for label, patterns, exceptions in groups:
+		if patterns:
+			ignored.extend(["", f"# {label}", *patterns])
+		if exceptions:
+			searchable.extend(["", f"# {label}", *("!" + line for line in exceptions)])
+	return {".gitignore": "\n".join(ignored) + "\n", ".ignore": "\n".join(searchable) + "\n"}
+
+
 def listed_paths(
 	*, name: str | None = None, under: str | None = None, root: Path | None = None
 ) -> list[str]:

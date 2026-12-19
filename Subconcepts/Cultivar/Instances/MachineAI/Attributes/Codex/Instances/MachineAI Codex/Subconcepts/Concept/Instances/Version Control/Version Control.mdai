@@ -38,7 +38,7 @@ A file whose history a `@Version Control Repository` keeps.
 
 ## Ignored
 
-A file a `@Version Control Repository` leaves out of its history on purpose. Another `@Version Control Repository` can still hold it as `## Tracked`.
+A file a `@Version Control Repository` leaves out of its history on purpose. Another `@Version Control Repository` can still hold it as `## Tracked`. A caller can ask for the files that set these exclusions and let selected paths stay searchable.
 
 ---
 

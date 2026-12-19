@@ -3589,3 +3589,67 @@ list[str]
 ### Raises
 
 `RuntimeError` if a merge is open, the commit is outside the current history, a path holds unfinished work or the reversal cannot be applied.
+
+---
+
+## ignore_files
+
+Give the text of each file that keeps paths out of the history and allows selected paths back into searches. No file is written.
+
+### Use
+
+```
+ignore_files(
+	<groups>,
+	ignored_source=<ignored_source>,
+	searchable_source=<searchable_source>
+)
+```
+
+### Arguments Table
+
+#### groups
+
+##### Description
+
+Each group gives a label, the patterns to ignore and the subset to keep searchable. Keep the given order.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[tuple[str, tuple[str, ...], tuple[str, ...]]]
+
+#### ignored_source
+
+##### Description
+
+Tell a reader where to change the exclusions.
+
+##### Required
+
+##### Type
+
+str
+
+#### searchable_source
+
+##### Description
+
+Tell a reader where to change the exceptions.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The text to write at each relative path.
+
+#### Type
+
+dict[str, str]

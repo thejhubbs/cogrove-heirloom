@@ -13,6 +13,7 @@ import py_bootstrap
 import dependency_py_module
 import mdai_file_py_module
 import orchard_py_module
+import version_control_py_module
 
 
 # No third-party imports. This runs before the packages it installs exist.
@@ -653,40 +654,19 @@ def _root(root: Path | None) -> Path:
 # Ignore files
 # ---------------------------------------------------------------------------
 
-_GITIGNORE = ".gitignore"
-_IGNORE = ".ignore"
-
-# Each file says what writes it, so whoever opens it to add a line puts the
-# line where it lasts.
-_IGNORE_FILE_HEADERS: dict[str, tuple[str, ...]] = {
-	_GITIGNORE: (
-		"# pycli install_dependencies_py_script writes this file whole, from the Git Ignore of each Dependency and of the Grove Dependency Instance.",
-		"# An ignore line of your own goes in .git/info/exclude.",
-	),
-	_IGNORE: (
-		"# pycli install_dependencies_py_script writes this file whole, from the Keep Searchable of each Dependency and of the Grove Dependency Instance.",
-		"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
-	),
-}
-
-
 def _render_ignore_files(declarations: Declarations) -> dict[str, str]:
-	# One group per `@Cultivar`, so a change to the lines of one merges beside
-	# a change to the lines of another.
-	files = {name: list(header) for name, header in _IGNORE_FILE_HEADERS.items()}
-	for git_ignore in declarations.git_ignores:
-		_add_group(files[_GITIGNORE], cultivar=git_ignore.cultivar, lines=git_ignore.lines)
-		_add_group(
-			files[_IGNORE],
-			cultivar=git_ignore.cultivar,
-			lines=tuple("!" + line for line in git_ignore.keep_searchable),
+	# Keep each declarer's lines together. Each file names the source to edit.
+	def source(heading: str) -> str:
+		return (
+			f"pycli install_dependencies_py_script writes this file whole, from the {heading} "
+			"of each Dependency and of the Grove Dependency Instance."
 		)
-	return {name: "\n".join(lines) + "\n" for name, lines in files.items()}
 
-
-def _add_group(file_lines: list[str], *, cultivar: str, lines: tuple[str, ...]) -> None:
-	if lines:
-		file_lines.extend(["", f"# {cultivar}", *lines])
+	return version_control_py_module.ignore_files(
+		[(group.cultivar, group.lines, group.keep_searchable) for group in declarations.git_ignores],
+		ignored_source=source("Git Ignore"),
+		searchable_source=source("Keep Searchable"),
+	)
 
 
 def _stale_ignore_files(root: Path, *, declarations: Declarations) -> dict[str, str]:
@@ -709,8 +689,7 @@ def _write_ignore_files(root: Path, *, declarations: Declarations) -> list[str]:
 
 
 def _refuse_unfenced_keep_searchable(root: Path, *, declarations: Declarations) -> None:
-	# `.ignore` brings back only what `.gitignore` leaves out, so a line of
-	# Keep Searchable that its Git Ignore does not hold brings back nothing.
+	# Only a path excluded from the history needs to be made searchable again.
 	unfenced = [
 		f"{_shown_path(git_ignore.path, root=root)} holds {line!r}"
 		for git_ignore in declarations.git_ignores
@@ -935,7 +914,7 @@ def _tracked_writes(
 	package_json_text: str,
 	floors: dict[str, tuple[int, ...]],
 ) -> list[str]:
-	# Each file git tracks that the install would have to write, and why.
+	# Each tracked file that the install would have to write, and why.
 	found = [
 		f"{name}, which the declarations change"
 		for name in [
@@ -981,7 +960,7 @@ def _refuse_tracked_writes(
 	)
 	if found:
 		raise InstallDependenciesError(
-			"An `@Heirloom` keeps each file git tracks as cloned, and the install would have to write "
+			"An `@Heirloom` keeps each tracked file as cloned, and the install would have to write "
 			+ "; ".join(found)
 			+ ". The install has written nothing."
 		)
