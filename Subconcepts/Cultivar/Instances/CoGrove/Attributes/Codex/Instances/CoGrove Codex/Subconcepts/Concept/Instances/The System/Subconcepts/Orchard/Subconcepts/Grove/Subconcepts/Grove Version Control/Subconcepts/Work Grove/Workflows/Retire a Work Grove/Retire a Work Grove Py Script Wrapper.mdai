@@ -122,7 +122,7 @@ The `@Work Grove - Branch` holds commits the `@Staging Branch` lacks, so nothing
 
 #### Keys
 
-The `commits` list contains `{"sha", "subject"}` for each missing commit.
+For each missing commit the `commits` list gives its id in `sha` and title in `subject`.
 
 ### unsettled
 

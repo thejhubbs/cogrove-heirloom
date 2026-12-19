@@ -39,7 +39,7 @@ make_a_release(
 
 ##### Description
 
-Pass `None` for the `@Make a Release - Report` alone. To make the `@Release`, pass the full commit ID for the `@Staging Branch` from the `@Make a Release - Report` or a prefix of at least seven characters. `@Make a Release` refuses if the `@Staging Branch` now points to a different commit.
+Pass `None` for the `@Make a Release - Report` alone. To make the `@Release`, pass the full commit ID for the `@Staging Branch` from the `@Make a Release - Report` or an unambiguous abbreviation accepted by `@Version Control Py Module Wrapper - commit_of` with `id_only`. `@Make a Release` refuses if the `@Staging Branch` now points to a different commit.
 
 ##### Type
 

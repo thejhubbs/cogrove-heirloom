@@ -12,7 +12,7 @@ _TAG_LETTER = grove_version_control_py_module.RELEASE_TAG_LETTER
 def make_a_release(
 	*, release: str | None = None, title: str | None = None, notes: str | None = None, major: bool = False
 ) -> dict:
-	asked_for = None if release is None else release.strip().lower()
+	asked_for = None if release is None else release.strip()
 	if asked_for is not None and not version_control_py_module.valid_commit_id(asked_for):
 		raise ValueError(
 			"a `@Release` is made of the commit the `@Staging Branch` holds, as the `@Make a Release - Report` gives it under "
@@ -119,7 +119,16 @@ def make_a_release(
 			return held
 	if asked_for is None:
 		return {**base, "ok": True, "status": "ready"}
-	if not staging_branch.startswith(asked_for):
+	approved = version_control_py_module.commit_of(asked_for, id_only=True)
+	if approved is None:
+		return _refused(
+			base,
+			reason=(
+				f"`{asked_for}` does not identify a single commit here. Nothing moved. "
+				"Read the `@Make a Release - Report` again and use the full commit id."
+			),
+		)
+	if approved != staging_branch:
 		return _refused(
 			base,
 			status="staging_branch_moved",

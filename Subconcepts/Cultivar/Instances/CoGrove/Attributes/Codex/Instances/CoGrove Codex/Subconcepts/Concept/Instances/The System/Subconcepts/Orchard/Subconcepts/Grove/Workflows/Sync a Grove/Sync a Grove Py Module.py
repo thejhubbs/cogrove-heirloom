@@ -22,7 +22,7 @@ _UPSTREAM = version_control_py_module.UPSTREAM_NAME
 _REGENERATE = "sync_probe_caches_py_script"
 # What `@Create a Grove` wrote as a plant's first commit, before a plant kept
 # its source's history: the plant's name, its source's, and the source's commit.
-_PLANTED = re.compile(r"^Plant .+ from .+ at ([0-9a-f]{40})$")
+_PLANTED = re.compile(r"^Plant .+ from .+ at (\S+)$")
 
 
 def sync_a_grove(
@@ -356,13 +356,14 @@ def _no_shared_history(base: dict, *, root: Path) -> dict:
 	head, commit = base["head"], base["commit"]
 	titles = dict(version_control_py_module.first_commits(head, root=root))
 	named = [
-		(first, match[1]) for first, title in titles.items() if (match := _PLANTED.match(title))
+		(first, match[1]) for first, title in titles.items()
+		if (match := _PLANTED.match(title)) and version_control_py_module.valid_commit_id(match[1])
 	]
 	offered = next(
 		(
 			planted
-			for first, planted in named
-			if version_control_py_module.commit_of(planted, root=root) is not None
+			for first, name in named
+			if (planted := version_control_py_module.commit_of(name, id_only=True, root=root)) is not None
 			and version_control_py_module.is_ancestor(ancestor=planted, descendant=commit, root=root)
 			and version_control_py_module.same_files(left=first, right=planted, root=root)
 		),

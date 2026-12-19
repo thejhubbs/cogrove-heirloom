@@ -224,6 +224,34 @@ def test_a_worktree_of_a_bare_repository_is_named_beside_the_bare_one(grove: Pat
 	assert not registered[(grove / "beside").resolve()].bare
 
 
+def test_a_repository_with_longer_commit_ids_can_resolve_an_approval(grove: Path) -> None:
+	folder = grove.with_name("longer-ids")
+	folder.mkdir()
+	_git("init", "-q", "--object-format=sha256", root=folder)
+	_write(folder, rel="work")
+	commit = version_control_py_module.commit_paths(["work"], message="start", root=folder)
+	assert len(commit) == 64
+	for name in (commit[:8], commit[:-1], commit):
+		assert version_control_py_module.valid_commit_id(name)
+		assert version_control_py_module.commit_of(name, id_only=True, root=folder) == commit
+
+
+def test_an_approved_id_cannot_be_redirected_by_a_branch_or_tag_of_that_name(grove: Path) -> None:
+	reviewed = version_control_py_module.current_commit()
+	later = _commit(grove, message="later")
+	short = reviewed[:8]
+	version_control_py_module.create_branch(short, commit=later)
+	version_control_py_module.make_tag(short, commit=later)
+	assert version_control_py_module.commit_of(short, id_only=True) == reviewed
+	assert version_control_py_module.commit_of(short.upper(), id_only=True) == reviewed
+	assert version_control_py_module.commit_of(reviewed.upper(), id_only=True) == reviewed
+	assert version_control_py_module.branch_commit(short) == later
+	assert version_control_py_module.commit_of("HEAD", id_only=True) is None
+	assert version_control_py_module.commit_of(reviewed[:6], id_only=True) is None
+	tree = _git("rev-parse", "HEAD^{tree}", root=grove).strip()
+	assert version_control_py_module.commit_of(tree, id_only=True) is None
+
+
 def test_a_branch_and_tag_can_name_different_commits_with_the_same_name(grove: Path) -> None:
 	first = version_control_py_module.current_commit()
 	_git("branch", "ready", root=grove)

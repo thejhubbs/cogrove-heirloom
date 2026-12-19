@@ -82,7 +82,7 @@ None
 
 The result includes `ok`, `status`, `version_control_branch`, `staging_branch`, `head`, `waiting` and any additional fields listed for that status in `@Make a Landing Py Script Wrapper - Status Table`. For a `@Landing - Remote Landing`, the result also includes the fields in `@Make a Landing Py Script Wrapper - Returns - The Remote`.
 
-`version_control_branch` is null when the folder has no `@Version Control Branch` open. Both `staging_branch` and `head` are commit IDs. The `waiting` list contains `{"sha", "subject"}` for each commit missing from the `@Staging Branch`, newest first.
+`version_control_branch` is null when the folder has no `@Version Control Branch` open. Both `staging_branch` and `head` are commit IDs. The `waiting` list gives the commit id in `sha` and title in `subject` for each commit missing from the `@Staging Branch`, newest first.
 
 On `landed`, `staging_branch` identifies the `@Landing` commit and `name` identifies the `@Staging Changeset`. On refusal, `ok` is false and the result includes a `reason` suitable to read aloud.
 

@@ -217,8 +217,8 @@ def push(
 	for name, commit in branches.items():
 		ref = _ref("heads", name=name, root=root)
 		if commit is not None:
-			held = commit_of(commit, root=root) if valid_commit_id(commit) else None
-			if held is None or not held.startswith(commit):
+			held = commit_of(commit, id_only=True, root=root)
+			if held is None:
 				raise ValueError(f"Invalid commit id: {commit}")
 			commit = held
 		specs.append(f"{commit or ref}:{ref}")
@@ -313,7 +313,19 @@ def current_commit(*, root: Path | None = None) -> str:
 	return _git("rev-parse", "--verify", "HEAD", root=root).strip()
 
 
-def commit_of(name: str, *, root: Path | None = None) -> str | None:
+def commit_of(name: str, *, id_only: bool = False, root: Path | None = None) -> str | None:
+	if id_only:
+		# An approval can name an abbreviated id. A branch or tag with
+		# that spelling must never redirect the approval to another commit.
+		if not valid_commit_id(name):
+			return None
+		matches = _git("rev-parse", f"--disambiguate={name.lower()}", root=root).splitlines()
+		if len(matches) != 1:
+			return None
+		name = matches[0]
+		if _git("cat-file", "-t", name, root=root).strip() != "commit":
+			return None
+		return name
 	result = _run("rev-parse", "-q", "--verify", "--end-of-options", f"{name}^{{commit}}", root=root)
 	if result.returncode == 1:
 		return None
@@ -333,7 +345,7 @@ def valid_branch_name(name: str, *, root: Path | None = None) -> bool:
 
 
 def valid_commit_id(name: str) -> bool:
-	return re.fullmatch(r"[0-9a-f]{7,40}|[0-9a-f]{64}", name) is not None
+	return re.fullmatch(r"[0-9a-fA-F]{7,64}", name) is not None
 
 
 def common_commit(*, left: str, right: str, root: Path | None = None) -> str | None:

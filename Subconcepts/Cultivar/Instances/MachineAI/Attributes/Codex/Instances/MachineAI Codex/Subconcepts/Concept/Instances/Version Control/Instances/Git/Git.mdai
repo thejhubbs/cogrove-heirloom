@@ -14,6 +14,8 @@ A linked worktree has a file named `.git` where the primary folder has a directo
 
 ## History
 
+A commit id uses hexadecimal digits. `@Version Control` accepts either letter case and an abbreviation of at least seven characters when only one object matches and it is a commit. Names of tags and lines of work cannot stand in for an approved id.
+
 A merge commit keeps both sides as parents. The first follows the line that took the work in. The other keeps the individual commits of the incoming work available, even after its name is retired.
 
 ---

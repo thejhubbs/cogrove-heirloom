@@ -138,6 +138,26 @@ def test_make_a_release_takes_the_commit_by_its_first_characters(
 	assert _head(github.bare, ref="main") == staging_branch
 
 
+def test_a_release_keeps_the_spelling_of_a_reviewed_id_for_version_control(
+	remote_grove: Path, github: _GitHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	_land(remote_grove, name="first")
+	staging_branch = _push(remote_grove)
+	system = make_a_release_py_module.version_control_py_module
+	resolve = system.commit_of
+	asked = "ReviewedVersion"
+
+	def commit_of(name: str, *, id_only: bool = False) -> str | None:
+		if id_only:
+			return staging_branch if name == asked else None
+		return resolve(name)
+
+	monkeypatch.setattr(system, "valid_commit_id", lambda name: name == asked)
+	monkeypatch.setattr(system, "commit_of", commit_of)
+	assert _release(asked)["status"] == "released"
+	assert _head(github.bare, ref="main") == staging_branch
+
+
 # Another `@Landing` is made after the `@Make a Release - Report` was read, and before the yes.
 def test_make_a_release_asked_for_another_commit_than_the_staging_branch_holds_moves_nothing(
 	remote_grove: Path, github: _GitHub
@@ -151,6 +171,20 @@ def test_make_a_release_asked_for_another_commit_than_the_staging_branch_holds_m
 	assert (result["ok"], result["status"]) == (False, "staging_branch_moved")
 	assert reported in result["reason"] and staging_branch in result["reason"]
 	assert _head(github.bare, ref="main") == main_branch
+	assert _tags(github.bare) == ["v0.0"]
+	assert github.moves == []
+
+
+def test_a_release_needs_one_identifiable_commit(
+	remote_grove: Path, github: _GitHub
+) -> None:
+	_land(remote_grove, name="first")
+	_push(remote_grove)
+	main = _head(github.bare, ref="main")
+	result = _release("0" * 40)
+	assert result["status"] == "refused"
+	assert "full commit id" in result["reason"]
+	assert _head(github.bare, ref="main") == main
 	assert _tags(github.bare) == ["v0.0"]
 	assert github.moves == []
 

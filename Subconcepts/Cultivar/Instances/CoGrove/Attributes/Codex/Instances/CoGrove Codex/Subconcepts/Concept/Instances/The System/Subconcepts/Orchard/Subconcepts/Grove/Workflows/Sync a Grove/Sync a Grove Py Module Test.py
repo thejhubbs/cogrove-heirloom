@@ -635,6 +635,17 @@ def test_a_grove_with_no_shared_history_is_refused_and_offered_the_commit_it_nam
 	assert sync_a_grove_py_module.preview_sync(folder=orchard.grove)["status"] == "no_shared_history"
 
 
+def test_a_plant_message_can_identify_the_source_by_an_abbreviation(
+	old_orchard: _Orchard,
+) -> None:
+	orchard = old_orchard
+	grove = orchard.grove.with_name("Another")
+	_old_plant(grove, source=orchard.heirloom, named=orchard.planted_from[:8].upper(), files_of=orchard.planted_from)
+	result = sync_a_grove_py_module.preview_sync(folder=grove)
+	assert result["status"] == "no_shared_history"
+	assert result["planted_from"] == orchard.planted_from
+
+
 def test_the_join_changes_no_file_and_names_the_commit_the_grove_was_planted_from(
 	old_orchard: _Orchard,
 ) -> None:

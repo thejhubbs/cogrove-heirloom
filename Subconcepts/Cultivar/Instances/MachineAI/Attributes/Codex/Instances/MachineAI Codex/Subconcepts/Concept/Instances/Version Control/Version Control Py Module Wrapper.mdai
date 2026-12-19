@@ -1031,6 +1031,7 @@ Resolve the id or name of a commit or a `@Version Control - Tag` to the full com
 ```
 commit_of(
 	<name>,
+	id_only=<id_only>,
 	root=<root>
 )
 ```
@@ -1046,6 +1047,20 @@ commit_of(
 ##### Type
 
 str
+
+#### id_only
+
+##### Description
+
+Accept only a full or unambiguous abbreviated commit id. Ignore any `@Version Control Branch` or `@Version Control - Tag` with the same spelling.
+
+##### Type
+
+bool
+
+##### Default
+
+False
 
 #### root
 
@@ -1157,7 +1172,7 @@ bool
 
 ## valid_commit_id
 
-Whether the text has the form of a full or abbreviated commit id.
+Whether the text has the form of a full or abbreviated commit id. Use `## commit_of` with `id_only` to check which commit it identifies.
 
 ### Use
 

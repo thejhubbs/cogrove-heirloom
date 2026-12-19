@@ -26,7 +26,7 @@ For a `@Release - Remote Release`, both forms take a few seconds to read from Gi
 
 #### Description
 
-To make the `@Release`, pass the full commit ID from `staging_branch` in the `@Make a Release - Report` or a prefix of at least seven characters. If the `@Staging Branch` now points to another commit, `@Make a Release` refuses to release changes that `@The User` did not approve.
+To make the `@Release`, pass the full commit ID from `staging_branch` in the `@Make a Release - Report` or an unambiguous abbreviation accepted by `@Version Control Py Module Wrapper - commit_of` with `id_only`. If the `@Staging Branch` now points to another commit, `@Make a Release` refuses to release changes that `@The User` did not approve.
 
 #### Type
 
@@ -118,7 +118,7 @@ For a `@Release - Remote Release`, `@Make a Release` advanced the `@Main Branch`
 
 The `@Release` cannot be made, and `reason` says why. Nothing moved, no tag was made, and nothing was repaired.
 
-A refusal can mean that nothing has landed since the last `@Release`. For a `@Release - Local Release`, `@Version Control` refuses to move the `@Main Branch` while any folder has it open.
+A refusal can mean that nothing has landed since the last `@Release`. When an abbreviation identifies no single commit, read the report again and use the full id. For a `@Release - Local Release`, `@Version Control` refuses to move the `@Main Branch` while any folder has it open.
 
 For a `@Release - Remote Release`, the `@Remote Repository` may lack a token or be hosted outside GitHub. GitHub may be unreachable, refuse a read or refuse to advance the `@Main Branch`. A missing `@Remote Quality Gate` run for the current commit on the `@Staging Branch` also blocks the `@Release`.
 
