@@ -122,9 +122,9 @@ A `@Concept` declares its own `@Database Table` in a `@LocalDb Table`. Use `@Loc
 
 ### `@MachineAI Router`
 
-#### Working With `@Version Control`
+#### Reaching `@Version Control` From Code
 
-Use `@Version Control Py Module Wrapper` to commit named paths, compare histories, preview a merge or work in separate folders. A request for a remote version includes reading it. Local work needs no connection.
+Code uses `@Version Control Py Module Wrapper` to commit named paths, compare histories, preview a merge or work in separate folders. A request for a remote version includes reading it. Local work needs no connection.
 
 `@Grove Version Control` gives the `@Workflow` for each operation in a `@Grove`. When a step calls for work at a terminal, see `@Version Control - From a Terminal`.
 
