@@ -46,6 +46,10 @@ release ID=ubuntu
 
 `gh`, from the `apt` sources Ubuntu ships with. The `gh` of Ubuntu 22.04 is older than 2.17, the first `gh` with `gh auth token`.
 
+#### git
+
+`git`, from the `apt` sources Ubuntu ships with. The `git` of Ubuntu 22.04 is older than 2.38, the first `git` that can preview a merge. `ppa:git-core/ppa`, which the maintainers of git keep for Ubuntu, has a newer one.
+
 #### node
 
 `nodejs`, from NodeSource's `apt` repository for the major version of the floor that `@Dependency - Commands` gives node, which NodeSource's `setup_<major>.x` script adds. The `nodejs` of NodeSource carries npm in it. The `npm` of the Ubuntu archive is a package apart and older than the floor of npm, and apt removes it as it installs the `nodejs` of NodeSource.
