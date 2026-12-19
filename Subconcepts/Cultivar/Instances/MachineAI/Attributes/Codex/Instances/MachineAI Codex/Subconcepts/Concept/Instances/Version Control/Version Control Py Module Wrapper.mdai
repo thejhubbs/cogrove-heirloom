@@ -804,7 +804,7 @@ A refusal if an update would lose history or replace an existing tag. A supplied
 
 ## follow_branch
 
-Bring the named local `@Version Control Branch` up to date with the remote. Leave the open folder alone.
+Bring the named local `@Version Control Branch` up to date with the remote. Each `@Version Control - Tag` the remote holds on that history arrives too, even when the work itself is already here. Leave the open folder alone.
 
 ### Use
 

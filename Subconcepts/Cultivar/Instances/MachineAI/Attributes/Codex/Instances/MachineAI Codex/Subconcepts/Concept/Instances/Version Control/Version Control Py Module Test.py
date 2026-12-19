@@ -194,6 +194,20 @@ def test_reading_the_remote_brings_its_commit_and_tags_without_moving_the_open_b
 	assert version_control_py_module.commit_of("HEAD") != pushed
 
 
+# The version of a `@Grove` is counted from the tags on its history. A `@Release`
+# made on one `@Machine` tags work another already has.
+def test_following_a_branch_brings_each_tag_on_its_history(grove: Path) -> None:
+	remote = _remote(grove)
+	shared = version_control_py_module.current_version_control_branch()
+	released = version_control_py_module.current_commit()
+	_git("switch", "-q", "-c", "mine", root=grove)
+	version_control_py_module.follow_branch(shared)
+	assert version_control_py_module.tags() == {}
+	_git("tag", "v0.1", shared, root=remote)
+	version_control_py_module.follow_branch(shared)
+	assert version_control_py_module.tags() == {"v0.1": released}
+
+
 def test_following_an_unreachable_remote_explains_why_in_one_line(grove: Path) -> None:
 	_git("remote", "add", "origin", str(grove.with_name("nowhere.git")), root=grove)
 	with pytest.raises(RuntimeError, match="does not appear to be a git repository") as refused:
