@@ -62,20 +62,6 @@ What is left can be taken in any order.
 
 For each `@Artifact` still unfilled, follow `@Artifact Standard - Filling`. Its parent is the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. Use the setup its parent carries or ask `@The User` for what its `@File Template` needs. Stub each `@Artifact` they skip or that nothing fills yet.
 
-#### A License
-
-An `@Heirloom` keeps the license of `@The Publisher`, so an `@Heirloom` is not asked. A `@Grove` whose `LICENSE` already names `@The User`, or whoever owns their work, has its answer.
-
-For any other `@Grove`, say what the `LICENSE` means in these words, or plainer ones:
-
-"This `@Grove` came with the MIT License of the `@Heirloom`. Once the `@Grove` is public, that license reads as though your own work is free for anyone to reuse too. You can keep it that way, keep your own work to yourself, or bring a license of your own."
-
-Lay out the choices of `@Grove - License`, with `@Grove - License - Open` first, and ask who owns the work. Write the `LICENSE` as the choice they make says.
-
-What you tell them is general information. Where they are unsure which license fits, or who owns the work, they look into it themselves, and https://choosealicense.com is a place to start.
-
-On a no, the `LICENSE` stays as planted, and they can choose at any later time, before they make the `@Grove` public.
-
 ### Answer Each Warning
 
 Once the rest is settled, `@Command - Run` `@Start a Session Py Script Wrapper` and `@Check a Grove Py Script Wrapper`, since what was filled clears many of their warnings. Put to `@The User` each warning either still carries that they have not declined under `@User Profile - Declined Warnings`, and act on their answer.
@@ -90,7 +76,7 @@ Write a no there for a warning that passes `@User Profile - Declined Warnings - 
 
 ## Completeness Condition
 
-`@The User` could begin work in this `@Grove` now. They understand the choices each participating `@Concept` offered and know the outcome of each one. Each `@Artifact` the `@Grove` names is filled as its parent says, or stubbed where they skipped it or nothing fills it yet. Each warning that `@Start a Session` or `@Check a Grove` carries has their answer, with each no that can be kept written on their `@User Profile`. They chose what others may do with their work, or left the `LICENSE` as planted knowing what it offers once the `@Grove` is public. The `@Quality Gate` passes, or each failure left is before them. They know each `@Artifact` that was stubbed and anything still broken.
+`@The User` could begin work in this `@Grove` now. They understand the choices each participating `@Concept` offered and know the outcome of each one. Each `@Artifact` the `@Grove` names is filled as its parent says, or stubbed where they skipped it or nothing fills it yet. Each warning that `@Start a Session` or `@Check a Grove` carries has their answer, with each no that can be kept written on their `@User Profile`. The `@Quality Gate` passes, or each failure left is before them. They know each `@Artifact` that was stubbed and anything still broken.
 
 ---
 

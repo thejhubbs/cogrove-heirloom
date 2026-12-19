@@ -72,6 +72,24 @@ The owner brings a license of their own, such as Apache-2.0, which adds a patent
 
 ---
 
+## Takes Part in `@Grove` Setup
+
+`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
+
+Skip this section for an `@Heirloom`, which keeps the license of `@The Publisher`, and for a `@Grove` whose `LICENSE` already names `@The User` or whoever owns their work.
+
+For any other `@Grove`, say what the `LICENSE` means in these words, or plainer ones:
+
+"This `@Grove` came with the MIT License of the `@Heirloom`. Once the `@Grove` is public, that license reads as though your own work is free for anyone to reuse too. You can keep it that way, keep your own work to yourself, or bring a license of your own."
+
+Lay out the choices under `## License`, with `### Open` first, and ask who owns the work. Write the `LICENSE` as the choice they make says.
+
+What you tell them is general information. Where they are unsure which license fits, or who owns the work, they look into it themselves, and https://choosealicense.com is a place to start.
+
+On a no, the `LICENSE` stays as planted, and they can choose at any later time, before they make the `@Grove` public.
+
+---
+
 ## Assets Table
 
 ### Application
