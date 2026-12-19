@@ -135,7 +135,7 @@ dict
 
 ### Raises
 
-`retire` raises `RetireAWorkGroveError` if `name` is invalid for a `@Work Grove` or nothing exists under that name. When the `@Folder` belongs to a `@Work Grove` on another `@Version Control Branch`, `retire` raises `RetireAWorkGroveError`. A missing `@Staging Branch` in the `@Grove - Primary` or a failed git operation also raises `RetireAWorkGroveError`.
+`retire` raises `RetireAWorkGroveError` if `name` is invalid for a `@Work Grove` or nothing exists under that name. When the `@Folder` belongs to a `@Work Grove` on another `@Version Control Branch`, `retire` raises `RetireAWorkGroveError`. A missing `@Staging Branch` in the `@Grove - Primary` or a failed `@Version Control` operation also raises `RetireAWorkGroveError`.
 
 ---
 

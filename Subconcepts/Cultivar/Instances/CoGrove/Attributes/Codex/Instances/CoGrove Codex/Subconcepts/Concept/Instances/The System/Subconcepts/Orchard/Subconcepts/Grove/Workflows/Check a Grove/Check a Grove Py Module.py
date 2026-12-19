@@ -28,7 +28,7 @@ _FAIL = "fail"
 _MAIN_BRANCH = grove_version_control_py_module.MAIN_BRANCH
 _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
 _DEV_BRANCH = grove_version_control_py_module.DEV_BRANCH
-_REMOTE_NAME = version_control_py_module.REMOTE_NAME
+_SYSTEM = version_control_py_module.SYSTEM_NAME
 _VERSION_CONTROL_BRANCH_USES = {
 	_MAIN_BRANCH: "`@Main Branch`, which `@Make a Release` moves",
 	_STAGING_BRANCH: "`@Staging Branch`, which every folder starts from, brings in and lands on",
@@ -43,7 +43,6 @@ _VERSION_RE = re.compile(r"\d+(?:\.\d+)*")
 # An `@Operating System` that splits `venv` out of its Python leaves out `ensurepip`,
 # which every new `.venv` needs.
 _VENV_MODULE = "ensurepip"
-_IDENTITY_KEYS = ("user.name", "user.email")
 _VERSION_SECONDS = 20
 _SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 # The whole tree: without `--all`, npm reads only the packages `package.json`
@@ -243,23 +242,22 @@ def _check_launcher(root: Path) -> dict:
 	return _result("launcher", status=_OK, detail=f"pycli at {on_path}; launcher {installed}")
 
 
-def _check_git(root: Path) -> dict:
-	if not (root / ".git").exists():
+def _check_repository(root: Path) -> dict:
+	if version_control_py_module.worktree_root(root=root) != root.resolve():
 		return _result(
-			"git",
+			_SYSTEM,
 			status=_FAIL,
-			detail="not a git repository; a `@Grove` is planted by `@Create a Grove` or cloned from its remote, "
+			detail="No `@Version Control Repository` here. A `@Grove` is planted by `@Create a Grove` or cloned from its remote, "
 			"and brings its history",
 		)
-	head = version_control_py_module.run_git_raw("rev-parse", "--verify", "-q", "HEAD", root=root)
-	if head.returncode != 0:
+	if not version_control_py_module.has_commits(root=root):
 		return _result(
-			"git",
-			status=_FAIL,
-			detail="no commit yet; `@Version Control` needs a HEAD, which a planted or cloned `@Grove` has from its start",
+			_SYSTEM, status=_FAIL,
+			detail="no commit yet. A planted or cloned `@Grove` has a commit from its start",
 		)
-	version_control_branch = _version_control_branch(root)
-	where = f" on {version_control_branch}" if version_control_branch else " on a detached HEAD"
+	head = version_control_py_module.current_commit(root=root)
+	version_control_branch = version_control_py_module.current_version_control_branch(root=root)
+	where = f" on {version_control_branch}" if version_control_branch else " on no `@Version Control Branch`"
 	# Each kind of `@Grove` is held to each `@Version Control Branch` it needs. A `@Work Grove` is
 	# on the `@Work Grove - Branch` and needs the `@Staging Branch`, which it starts from and
 	# lands on. An `@Heirloom` left as cloned follows the `@Heirloom - Channel` and needs no
@@ -271,75 +269,39 @@ def _check_git(root: Path) -> dict:
 		if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
 			warnings.append(
 				f"`@Heirloom` is{where}, not on the `@Main Branch` or the `@Staging Branch`, the two an "
-				f"`@Heirloom - Channel` can be; work is made in a `@Grove` of your own (git switch {_MAIN_BRANCH} "
-				f"for each `@Release` or git switch {_STAGING_BRANCH} for each `@Landing`, by `@The User`, once "
+				f"`@Heirloom - Channel` can be; work is made in a `@Grove` of your own ({version_control_py_module.open_branch_instruction(_MAIN_BRANCH)} "
+				f"for each `@Release` or {version_control_py_module.open_branch_instruction(_STAGING_BRANCH)} for each `@Landing`, by `@The User`, once "
 				"nothing made here is left to carry out)"
 			)
 	else:
 		warnings = _lacking(root, needed=(_MAIN_BRANCH, _STAGING_BRANCH))
 		if version_control_branch != _DEV_BRANCH:
-			enter = (
-				f"git switch {_DEV_BRANCH}"
-				if _has_version_control_branch(root, version_control_branch=_DEV_BRANCH)
-				else f"git switch -c {_DEV_BRANCH} {_STAGING_BRANCH}"
-			)
+			start = None if version_control_py_module.branch_commit(_DEV_BRANCH, root=root) else _STAGING_BRANCH
+			enter = version_control_py_module.open_branch_instruction(_DEV_BRANCH, start=start)
 			warnings.append(
 				f"`@Grove` is{where}, not on the `@Dev Branch`, where Direct work is made ({enter})"
 			)
 	if warnings:
-		return _result("git", status=_WARN, detail="; ".join(warnings))
-	return _result("git", status=_OK, detail=f"HEAD {head.stdout.strip()[:12]}{where}")
-
-
-def _has_version_control_branch(root: Path, *, version_control_branch: str) -> bool:
-	found = version_control_py_module.run_git_raw("rev-parse", "--verify", "-q", f"refs/heads/{version_control_branch}", root=root)
-	return found.returncode == 0
+		return _result(_SYSTEM, status=_WARN, detail="; ".join(warnings))
+	return _result(_SYSTEM, status=_OK, detail=f"Commit {head[:12]}{where}")
 
 
 def _lacking(root: Path, *, needed: tuple[str, ...]) -> list[str]:
-	# A clone has only the `@Version Control Branch` it was cloned onto, so each one it lacks
-	# is named with the `@Command - Line` that makes it.
-	missing = [version_control_branch for version_control_branch in needed if not _has_version_control_branch(root, version_control_branch=version_control_branch)]
-	if not missing:
-		return []
-	remote = version_control_py_module.has_remote(root=root)
 	warnings = []
-	for version_control_branch in missing:
-		# A missing `@Main Branch` or `@Staging Branch` is fetched from the `@Version Control - Remote`
-		# where there is one. Without one, the two start at one commit, so either is made from the other.
-		if remote:
-			makes = f"git fetch {_REMOTE_NAME} {version_control_branch}:{version_control_branch}"
-		elif version_control_branch == _STAGING_BRANCH:
-			makes = f"git branch {_STAGING_BRANCH} {_MAIN_BRANCH}"
-		elif _has_version_control_branch(root, version_control_branch=_STAGING_BRANCH):
-			makes = f"git branch {_MAIN_BRANCH} {_STAGING_BRANCH}"
-		else:
-			makes = f"git branch -m <first branch> {_MAIN_BRANCH}"
-		warnings.append(f"no {_VERSION_CONTROL_BRANCH_USES[version_control_branch]} ({makes})")
+	for name in needed:
+		if version_control_py_module.branch_commit(name, root=root) is not None:
+			continue
+		start = _MAIN_BRANCH if name == _STAGING_BRANCH else _STAGING_BRANCH
+		if name == _MAIN_BRANCH and version_control_py_module.branch_commit(start, root=root) is None:
+			start = None
+		makes = version_control_py_module.missing_branch_instruction(name, start=start, root=root)
+		warnings.append(f"no {_VERSION_CONTROL_BRANCH_USES[name]} ({makes})")
 	return warnings
 
 
-def _version_control_branch(root: Path) -> str | None:
-	result = version_control_py_module.run_git_raw("symbolic-ref", "-q", "--short", "HEAD", root=root)
-	if result.returncode != 0:
-		return None
-	return result.stdout.strip() or None
-
-
-def _check_git_identity(root: Path) -> dict:
-	missing = [
-		key
-		for key in _IDENTITY_KEYS
-		if not version_control_py_module.run_git_raw("config", "--get", key, root=root).stdout.strip()
-	]
-	if missing:
-		return _result(
-			"git identity",
-			status=_FAIL,
-			detail=f"{' and '.join(missing)} unset, and every commit needs both; "
-			"git config --global <key> <value> for each, with `@The User`'s own name and email",
-		)
-	return _result("git identity", status=_OK, detail=f"{' and '.join(_IDENTITY_KEYS)} are set")
+def _check_commit_identity(root: Path) -> dict:
+	ready, detail = version_control_py_module.commit_identity(root=root)
+	return _result(f"{_SYSTEM} identity", status=_OK if ready else _FAIL, detail=detail)
 
 
 def _check_venv(root: Path) -> dict:
@@ -371,16 +333,9 @@ def _check_venv(root: Path) -> dict:
 
 
 def _listed_code_files(root: Path) -> list[str]:
-	result = version_control_py_module.run_git_raw(
-		"ls-files", "--cached", "--others", "--exclude-standard", "-z",
-		"--", py_bootstrap.CULTIVAR_INSTANCES,
-		root=root,
-	)
-	if result.returncode != 0:
-		raise RuntimeError((result.stderr or "git ls-files failed").strip())
 	return [
 		item
-		for item in result.stdout.split("\0")
+		for item in version_control_py_module.listed_paths(under=py_bootstrap.CULTIVAR_INSTANCES, root=root)
 		if item.endswith((_PY_MODULE_SUFFIX, _PY_SCRIPT_SUFFIX))
 	]
 
@@ -464,11 +419,11 @@ def _requirements(root: Path, *, environ: Mapping[str, str], names: set[str]) ->
 		import heading_hook_py_module
 
 		sections = heading_hook_py_module.collect(_CHECKS_ITS_REQUIREMENTS)
-	except Exception as exc:  # noqa: BLE001 - report the gap even when git is missing
+	except Exception as exc:  # noqa: BLE001 - report the gap even when `@Version Control` is unavailable
 		return [_result(
 			"requirement checks",
 			status=_FAIL,
-			detail=f"Could not collect {_CHECKS_ITS_REQUIREMENTS}. Check git and the hook, then rerun. {type(exc).__name__}: {exc}",
+			detail=f"Could not collect {_CHECKS_ITS_REQUIREMENTS}. Check `@Version Control` and the hook, then rerun. {type(exc).__name__}: {exc}",
 		)]
 
 	checks = []
@@ -515,8 +470,8 @@ def check(
 		_guard(name="commands", run=lambda: _check_commands(root)),
 		_guard(name="python venv", run=lambda: _check_python_venv(root)),
 		_guard(name="launcher", run=lambda: _check_launcher(root)),
-		_guard(name="git", run=lambda: _check_git(root)),
-		_guard(name="git identity", run=lambda: _check_git_identity(root)),
+		_guard(name=_SYSTEM, run=lambda: _check_repository(root)),
+		_guard(name=f"{_SYSTEM} identity", run=lambda: _check_commit_identity(root)),
 		_guard(name="venv", run=lambda: _check_venv(root)),
 		_guard(name="probe caches", run=lambda: _check_probe_caches(root)),
 		_guard(name="node modules", run=lambda: _check_node_modules(root)),

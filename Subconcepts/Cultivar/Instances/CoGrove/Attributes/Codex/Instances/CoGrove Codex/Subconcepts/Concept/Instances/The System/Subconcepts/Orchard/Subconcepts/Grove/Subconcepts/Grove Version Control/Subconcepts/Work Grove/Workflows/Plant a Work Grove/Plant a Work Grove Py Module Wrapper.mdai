@@ -16,7 +16,7 @@ Plant the `@Work Grove` named `name` from the `@Staging Branch`. `@Work Grove Py
 
 Copy `.env` from the `@Grove - Primary`. From the list that `@Work Grove Py Module Wrapper - artifact_files` returns for the `@Grove - Primary`, copy each `@Artifact` whose `@Concept` has a `@Folder` in the starting commit.
 
-With `trial` set to `True`, plant a `@Trial Work Grove` on the `@Trial Work Grove - Branch` returned by `trial_work_grove_branch`. The `@Grove` at `root` supplies both the starting commit (`HEAD`) and the files to copy.
+With `trial` set to `True`, plant a `@Trial Work Grove` on the `@Trial Work Grove - Branch` returned by `trial_work_grove_branch`. The `@Grove` at `root` supplies both the starting commit and the files to copy.
 
 If the `@Work Grove` is already registered at that path on the expected `@Version Control Branch`, resume planting and copy only missing files. Run `install_dependencies_py_script` and `check_a_grove_py_script` in the `@Work Grove` through `@Create a Grove Py Module Wrapper - run_py_script`. Return the fields listed in `@Plant a Work Grove Py Script Wrapper - Returns`.
 

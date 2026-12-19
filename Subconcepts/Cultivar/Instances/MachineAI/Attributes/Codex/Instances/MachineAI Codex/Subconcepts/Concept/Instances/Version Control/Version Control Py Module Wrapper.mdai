@@ -618,7 +618,7 @@ Frozen `version_control_branch` (the `@Version Control Branch` open there, or `N
 
 ## registered_worktrees
 
-Each `@Version Control Worktree` git has registered for the `@Version Control Repository`, the first `@Folder` of it included, and one whose `@Folder` was deleted included.
+Every `@Version Control Worktree` of this repository by absolute path, including the primary folder and any whose registration outlived the folder.
 
 ### Use
 
@@ -632,10 +632,6 @@ registered_worktrees(
 
 #### root
 
-##### Description
-
-Any `@Folder` of the `@Version Control Repository`. Defaults to `py_bootstrap.GROVE_FOLDER_ROOT`.
-
 ##### Type
 
 Path | None
@@ -646,15 +642,9 @@ None
 
 ### Returns
 
-Each resolved `@Folder` path to its `Worktree`.
-
 #### Type
 
 dict[Path, Worktree]
-
-### Raises
-
-`RuntimeError` when git cannot list them.
 
 ---
 
@@ -2655,3 +2645,811 @@ None
 #### Type
 
 Path
+
+---
+
+## listed_paths
+
+The tracked files and new files outside `@Version Control - Ignored`, once each as relative paths.
+
+### Use
+
+```
+listed_paths(
+	name=<name>,
+	under=<under>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Description
+
+Limit the list to this file name or pattern, at any depth.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### under
+
+##### Description
+
+Limit the list to this folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## ignored_paths
+
+Each ignored path in folders of the given name under `under`, at any depth.
+
+### Use
+
+```
+ignored_paths(
+	under=<under>,
+	folder=<folder>,
+	name=<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### under
+
+##### Required
+
+##### Type
+
+str
+
+#### folder
+
+##### Description
+
+One folder name.
+
+##### Required
+
+##### Type
+
+str
+
+#### name
+
+##### Description
+
+Limit the list to this file name or pattern.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## folders_under
+
+The paths of the folders held under `path` at the given commit, at every depth.
+
+### Use
+
+```
+folders_under(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## primary_worktree
+
+The primary folder of the `@Version Control Repository`, including when called from another `@Version Control Worktree`.
+
+### Use
+
+```
+primary_worktree(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## is_linked_worktree
+
+Whether this `@Version Control Worktree` is a secondary folder of the same `@Version Control Repository`.
+
+### Use
+
+```
+is_linked_worktree(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## open_worktree
+
+Open a separate folder on a new `@Version Control Branch` starting at `commit`. Other folders keep the versions and edits they have.
+
+### Use
+
+```
+open_worktree(
+	<folder>,
+	name=<name>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is taken or the folder cannot be opened there.
+
+---
+
+## remove_worktree
+
+Remove the separate folder open on `name`. Leave the `@Version Control Branch` in place. If an open file survives the removal, the folder can still exist on disk.
+
+### Use
+
+```
+remove_worktree(
+	<folder>,
+	name=<name>,
+	discard=<discard>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+#### discard
+
+##### Description
+
+Allow the removal to discard uncommitted work.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the folder is the primary one, is open on another name or cannot be removed.
+
+---
+
+## delete_branch
+
+Retire the local name. Keep the shared history.
+
+### Use
+
+```
+delete_branch(
+	<name>,
+	expected=<expected>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is open in any folder or has moved from `expected`.
+
+---
+
+## start_repository
+
+Start a `@Version Control Repository` in the given folder, open on `name`.
+
+### Use
+
+```
+start_repository(
+	<name>,
+	source=<source>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### source
+
+##### Description
+
+Start with the files and history at this source’s current commit. Leave its other names, tags, private history and local changes behind. A copy starts in an empty folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+The source commit id, or `None` for an empty history.
+
+#### Type
+
+str | None
+
+### Raises
+
+`RuntimeError` if the folder already holds a repository or the copy fails.
+
+---
+
+## create_branch
+
+Start a new local `@Version Control Branch` at an existing commit without opening it in any folder.
+
+### Use
+
+```
+create_branch(
+	<name>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## local_source
+
+The absolute path of a local source. Return `None` for an address reached through a transport.
+
+### Use
+
+```
+local_source(
+	<address>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Path | None
+
+---
+
+## has_commits
+
+Whether the open line of work holds a commit.
+
+### Use
+
+```
+has_commits(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## commit_identity
+
+Whether the settings for authorship are complete, with a description of what is in place or how to provide what is missing.
+
+### Use
+
+```
+commit_identity(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+tuple[bool, str]
+
+---
+
+## open_branch_instruction
+
+The `@Command - Line` to open the named `@Version Control Branch` before work starts, creating it at `start` if supplied. Run nothing.
+
+### Use
+
+```
+open_branch_instruction(
+	<name>,
+	start=<start>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### start
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## missing_branch_instruction
+
+The `@Command - Line` to supply a missing `@Version Control Branch`. Take it from the remote where present. Otherwise start it at `start`, or rename the first line of work where `start` is absent. Run nothing.
+
+### Use
+
+```
+missing_branch_instruction(
+	<name>,
+	start=<start>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### start
+
+##### Required
+
+##### Type
+
+str | None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## add_remote
+
+Name another `@Version Control Repository` locally. Leave an existing name alone and report a failure if the name is taken.
+
+### Use
+
+```
+add_remote(
+	<name>,
+	address=<address>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### address
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## SYSTEM_NAME
+
+The name of the system that answers requests, for display in a report.
+
+### Type
+
+str
+
+---
+
+## describe_uncommitted
+
+A description of unfinished work for display, including new files. An empty string means the folder is clean. For the paths themselves use `## uncommitted_paths`.
+
+### Use
+
+```
+describe_uncommitted(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str

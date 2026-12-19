@@ -5,16 +5,8 @@ import version_control_py_module
 import work_grove_py_module
 
 
-_HEADS = "refs/heads/"
-
-
 class DiscardATrialWorkGroveError(RuntimeError):
 	pass
-
-
-def _commit_of(ref: str, *, root: Path) -> str | None:
-	result = version_control_py_module.run_git_raw("rev-parse", "-q", "--verify", f"{ref}^{{commit}}", root=root)
-	return result.stdout.strip() if result.returncode == 0 else None
 
 
 def _refused(base: dict, *, status: str, reason: str, **extra) -> dict:
@@ -34,15 +26,15 @@ def _left_over(base: dict, *, folder: Path, trial_work_grove_branch_deleted: str
 	)
 
 
-def _delete_trial_work_grove_branch(ref: str, *, grove: Path) -> str | None:
+def _delete_trial_work_grove_branch(name: str, *, grove: Path) -> str | None:
 	# Read once its `@Work Grove` is gone, when no commit can still land on it.
-	commit = _commit_of(ref, root=grove)
+	commit = version_control_py_module.branch_commit(name, root=grove)
 	if commit is None:
 		return None
-	deletion = version_control_py_module.run_git_raw("update-ref", "-d", ref, commit, root=grove)
-	if deletion.returncode != 0:
-		detail = (deletion.stderr or deletion.stdout or "").strip()
-		raise DiscardATrialWorkGroveError(f"git update-ref failed in {grove}: {detail}")
+	try:
+		version_control_py_module.delete_branch(name, expected=commit, root=grove)
+	except RuntimeError as exc:
+		raise DiscardATrialWorkGroveError(str(exc)) from exc
 	return commit
 
 
@@ -55,7 +47,6 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 	except (ValueError, RuntimeError) as exc:
 		raise DiscardATrialWorkGroveError(str(exc)) from exc
 	base = {"name": name, "trial_work_grove_branch": trial_work_grove_branch, "work_grove": str(folder), "primary_grove_folder": str(grove)}
-	ref = _HEADS + trial_work_grove_branch
 	if work_grove_py_module.runs_inside(folder, root=root):
 		return _refused(
 			base,
@@ -71,7 +62,7 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 		raise DiscardATrialWorkGroveError(
 			f"{folder} is a `@Work Grove` on {registered[folder].version_control_branch or 'no `@Version Control Branch`'}, which is no trial; it is left alone"
 		)
-	if not is_registered and _commit_of(ref, root=grove) is None:
+	if not is_registered and version_control_py_module.branch_commit(trial_work_grove_branch, root=grove) is None:
 		if folder.exists():
 			return _left_over(base, folder=folder, trial_work_grove_branch_deleted=None)
 		raise DiscardATrialWorkGroveError(
@@ -87,17 +78,11 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 				reason=f"{folder} holds a link to a folder outside it, which a removal could delete through. Remove each link first.",
 				links=links,
 			)
-		removal = version_control_py_module.run_git_raw("worktree", "remove", "--force", str(folder), root=grove)
-		if removal.returncode != 0 and folder in version_control_py_module.registered_worktrees(root=grove):
-			detail = (removal.stderr or removal.stdout or "").strip()
-			return _refused(
-				base,
-				status="remove_refused",
-				reason=f"git refused to remove {folder}, and removed nothing: {detail}",
-			)
-	# A removal git could not finish unregisters the worktree and deletes
-	# all it can, leaving what a process holds open.
-	trial_work_grove_branch_deleted = _delete_trial_work_grove_branch(ref, grove=grove)
+		try:
+			version_control_py_module.remove_worktree(folder, name=trial_work_grove_branch, discard=True, root=grove)
+		except RuntimeError as exc:
+			return _refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
+	trial_work_grove_branch_deleted = _delete_trial_work_grove_branch(trial_work_grove_branch, grove=grove)
 	if folder.exists():
 		return _left_over(base, folder=folder, trial_work_grove_branch_deleted=trial_work_grove_branch_deleted)
 	return {**base, "ok": True, "status": "discarded", "removed": is_registered, "trial_work_grove_branch_deleted": trial_work_grove_branch_deleted}

@@ -63,7 +63,7 @@ dict
 
 ### Raises
 
-`discard` raises `DiscardATrialWorkGroveError` for a failed git operation or a `name` that is invalid for a `@Work Grove`. `discard` also raises `DiscardATrialWorkGroveError` if neither the `@Folder` nor the `@Trial Work Grove - Branch` exists or if the `@Work Grove` in the `@Folder` is not on the expected `@Trial Work Grove - Branch`.
+`discard` raises `DiscardATrialWorkGroveError` for a failed `@Version Control` operation or a `name` that is invalid for a `@Work Grove`. `discard` also raises `DiscardATrialWorkGroveError` if neither the `@Folder` nor the `@Trial Work Grove - Branch` exists or if the `@Work Grove` in the `@Folder` is not on the expected `@Trial Work Grove - Branch`.
 
 ---
 

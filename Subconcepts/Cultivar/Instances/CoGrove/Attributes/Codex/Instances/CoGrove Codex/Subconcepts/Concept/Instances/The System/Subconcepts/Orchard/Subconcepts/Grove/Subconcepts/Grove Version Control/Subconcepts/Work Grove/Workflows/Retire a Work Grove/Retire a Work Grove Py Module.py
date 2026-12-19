@@ -22,27 +22,6 @@ class RetireAWorkGroveError(RuntimeError):
 	pass
 
 
-def _git_raw(*args: str, root: Path):
-	return version_control_py_module.run_git_raw(*args, root=root)
-
-
-def _git(*args: str, root: Path) -> str:
-	result = _git_raw(*args, root=root)
-	if result.returncode != 0:
-		detail = (result.stderr or result.stdout or "").strip()
-		raise RetireAWorkGroveError(f"git {args[0]} failed in {root}: {detail}")
-	return result.stdout
-
-
-def _listed(*args: str, root: Path) -> list[str]:
-	return [item for item in _git(*args, root=root).split("\0") if item]
-
-
-def _commit_of(ref: str, *, root: Path) -> str | None:
-	result = _git_raw("rev-parse", "-q", "--verify", f"{ref}^{{commit}}", root=root)
-	return result.stdout.strip() if result.returncode == 0 else None
-
-
 def _names(name: str, *, root: Path | None) -> dict:
 	try:
 		work_grove_branch = work_grove_py_module.work_grove_branch(name)
@@ -168,20 +147,14 @@ def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 # What would be lost
 # ---------------------------------------------------------------------------
 
-def _uncommitted(folder: Path) -> list[str]:
-	# What is `@Version Control - Uncommitted` in the folder.
-	tracked = _listed("diff", "HEAD", "--name-only", "--no-renames", "-z", root=folder)
-	untracked = _listed("ls-files", "--others", "--exclude-standard", "-z", root=folder)
-	return sorted(set(tracked) | set(untracked))
-
-
-def _missing_from_staging_branch(*, grove: Path, work_grove_branch: str) -> list[dict]:
-	log = _git("log", "--format=%H%x09%s", f"{_STAGING_BRANCH}..refs/heads/{work_grove_branch}", root=grove)
-	commits = []
-	for line in log.splitlines():
-		sha, _tab, subject = line.partition("\t")
-		commits.append({"sha": sha, "subject": subject})
-	return commits
+def _missing_from_staging_branch(*, grove: Path, commit: str) -> list[dict]:
+	staging = version_control_py_module.branch_commit(_STAGING_BRANCH, root=grove)
+	if staging is None:
+		raise RetireAWorkGroveError("The `@Staging Branch` is missing")
+	return [
+		{"sha": held, "subject": title}
+		for held, title in version_control_py_module.commits(since=staging, until=commit, root=grove)
+	]
 
 
 # ---------------------------------------------------------------------------
@@ -189,9 +162,10 @@ def _missing_from_staging_branch(*, grove: Path, work_grove_branch: str) -> list
 # ---------------------------------------------------------------------------
 
 def _not_landed(base: dict, *, grove: Path) -> dict | None:
-	if _commit_of(f"refs/heads/{base['work_grove_branch']}", root=grove) is None:
+	commit = version_control_py_module.branch_commit(base["work_grove_branch"], root=grove)
+	if commit is None:
 		return None
-	commits = _missing_from_staging_branch(grove=grove, work_grove_branch=base["work_grove_branch"])
+	commits = _missing_from_staging_branch(grove=grove, commit=commit)
 	if not commits:
 		return None
 	return _refused(
@@ -203,13 +177,13 @@ def _not_landed(base: dict, *, grove: Path) -> dict | None:
 
 
 def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) -> dict | None:
-	if _commit_of("MERGE_HEAD", root=folder) is not None:
+	if version_control_py_module.merge_in_progress(root=folder):
 		return _refused(
 			base,
 			status="merge_open",
 			reason=f"A merge is open in {folder}. Conclude or abort it there first.",
 		)
-	uncommitted = _uncommitted(folder)
+	uncommitted = version_control_py_module.uncommitted_paths(root=folder)
 	if uncommitted:
 		return _refused(
 			base,
@@ -250,15 +224,15 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 
 
 def _delete_work_grove_branch(*, grove: Path, work_grove_branch: str) -> str | None:
-	# Checked against the `@Staging Branch` here, since `git branch -d` checks against
-	# another `@Version Control Branch`. The old value makes git refuse a
-	# `@Work Grove - Branch` that moved since.
-	commit = _commit_of(f"refs/heads/{work_grove_branch}", root=grove)
+	commit = version_control_py_module.branch_commit(work_grove_branch, root=grove)
 	if commit is None:
 		return None
-	if _missing_from_staging_branch(grove=grove, work_grove_branch=work_grove_branch):
+	if _missing_from_staging_branch(grove=grove, commit=commit):
 		raise RetireAWorkGroveError(f"{work_grove_branch} gained a commit the `@Staging Branch` lacks, so it was kept")
-	_git("update-ref", "-d", f"refs/heads/{work_grove_branch}", commit, root=grove)
+	try:
+		version_control_py_module.delete_branch(work_grove_branch, expected=commit, root=grove)
+	except RuntimeError as exc:
+		raise RetireAWorkGroveError(str(exc)) from exc
 	return commit
 
 
@@ -267,7 +241,7 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 	folder = Path(base["work_grove"])
 	grove = Path(base["primary_grove_folder"])
 	work_grove_branch = base["work_grove_branch"]
-	if _commit_of(f"refs/heads/{_STAGING_BRANCH}", root=grove) is None:
+	if version_control_py_module.branch_commit(_STAGING_BRANCH, root=grove) is None:
 		raise RetireAWorkGroveError("this `@Grove - Primary` has no `@Staging Branch` to check the `@Work Grove` against")
 	if work_grove_py_module.runs_inside(folder, root=root):
 		return _refused(
@@ -286,7 +260,7 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 	is_registered = folder in registered
 	if is_registered and registered[folder].version_control_branch != work_grove_branch:
 		raise RetireAWorkGroveError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}; it is left alone")
-	if not is_registered and _commit_of(f"refs/heads/{work_grove_branch}", root=grove) is None:
+	if not is_registered and version_control_py_module.branch_commit(work_grove_branch, root=grove) is None:
 		if folder.exists():
 			return _left_over(base, folder=folder, work_grove_branch_deleted=None)
 		raise RetireAWorkGroveError(f"there is no `@Work Grove` named {name}: no folder at {folder} and no {work_grove_branch}")
@@ -301,17 +275,10 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 		return held_back
 
 	if is_registered:
-		removal = _git_raw("worktree", "remove", str(folder), root=grove)
-		if removal.returncode != 0:
-			detail = (removal.stderr or removal.stdout or "").strip()
-			if folder in version_control_py_module.registered_worktrees(root=grove):
-				return _refused(
-					base,
-					status="remove_refused",
-					reason=f"git refused to remove {folder}, and removed nothing: {detail}",
-				)
-	# A removal git could not finish unregisters the worktree and deletes
-	# all it can, leaving what a process holds open.
+		try:
+			version_control_py_module.remove_worktree(folder, name=work_grove_branch, root=grove)
+		except RuntimeError as exc:
+			return _refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
 	work_grove_branch_deleted = _delete_work_grove_branch(grove=grove, work_grove_branch=work_grove_branch)
 	if folder.exists():
 		return _left_over(base, folder=folder, work_grove_branch_deleted=work_grove_branch_deleted)

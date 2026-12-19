@@ -45,23 +45,9 @@ def is_trial_work_grove_branch(version_control_branch: str | None) -> bool:
 
 
 def artifact_files(folder: Path) -> list[str]:
-	# Git ignores each `Artifacts/` collector whole, so it names the
-	# collector and the walk below lists its files at any depth.
-	files: list[str] = []
-	listed = version_control_py_module.run_git(
-		"ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z",
-		"--", py_bootstrap.CULTIVAR_INSTANCES,
-		root=folder,
-	)
-	for entry in (item for item in listed.split("\0") if item):
-		if not py_lib_py_module.is_artifact_path(entry.rstrip("/")):
-			continue
-		if not entry.endswith("/"):
-			files.append(entry)
-			continue
-		for parent, _children, names in os.walk(folder / entry):
-			files.extend((Path(parent) / name).relative_to(folder).as_posix() for name in names)
-	return sorted(files)
+	return sorted(version_control_py_module.ignored_paths(
+		under=py_bootstrap.CULTIVAR_INSTANCES, folder=py_lib_py_module.ARTIFACTS_COLLECTOR, root=folder
+	))
 
 
 def artifact_of(path: str) -> tuple[str, str]:

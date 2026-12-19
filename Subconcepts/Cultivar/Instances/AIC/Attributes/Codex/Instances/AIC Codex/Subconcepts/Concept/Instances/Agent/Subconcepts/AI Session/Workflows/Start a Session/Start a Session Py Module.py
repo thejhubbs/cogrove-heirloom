@@ -57,20 +57,20 @@ def _tended_codebases(root: Path, *, warnings: list[str]) -> list[dict]:
 	codebases: list[dict] = []
 	for folder in sorted(p for p in root.iterdir() if p.is_dir()):
 		label = f"{_TENDED_CODEBASES_RELATIVE}/{folder.name}"
-		# Without its own .git, git would walk up and report the `@Version Control Repository` of the `@Grove`.
-		if not (folder / ".git").exists():
-			warnings.append(f"{label} is not a git repository")
-			continue
-		version_control_branch = version_control_py_module.run_git_raw("branch", "--show-current", root=folder)
-		status = version_control_py_module.run_git_raw("status", "--porcelain", root=folder)
-		if version_control_branch.returncode != 0 or status.returncode != 0:
-			detail = (version_control_branch.stderr or status.stderr).strip()
-			warnings.append(f"{label}: git failed: {detail}")
+		# A folder inside the `@Grove` must have its own history.
+		try:
+			if version_control_py_module.worktree_root(root=folder) != folder.resolve():
+				warnings.append(f"{label} is not a {version_control_py_module.SYSTEM_NAME} repository")
+				continue
+			version_control_branch = version_control_py_module.current_version_control_branch(root=folder)
+			dirty = bool(version_control_py_module.uncommitted_paths(root=folder))
+		except RuntimeError as exc:
+			warnings.append(f"{label}: `@Version Control` failed. {exc}")
 			continue
 		codebases.append({
 			"name": folder.name,
-			"version_control_branch": version_control_branch.stdout.strip() or None,
-			"dirty": bool(status.stdout.strip()),
+			"version_control_branch": version_control_branch,
+			"dirty": dirty,
 		})
 	return codebases
 

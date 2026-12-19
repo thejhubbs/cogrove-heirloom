@@ -125,25 +125,25 @@ def test_git_identity_fails_on_either_key_unset(tmp_path: Path, monkeypatch) -> 
 	for scope in ("GLOBAL", "SYSTEM"):
 		monkeypatch.setenv(f"GIT_CONFIG_{scope}", str(tmp_path / "absent"))
 	_git("init", "-q", root=tmp_path)
-	result = check_a_grove_py_module._check_git_identity(tmp_path)
+	result = check_a_grove_py_module._check_commit_identity(tmp_path)
 	assert result["status"] == check_a_grove_py_module._FAIL
 	assert "user.name and user.email unset" in result["detail"]
 	_git("config", "user.name", "t", root=tmp_path)
-	result = check_a_grove_py_module._check_git_identity(tmp_path)
+	result = check_a_grove_py_module._check_commit_identity(tmp_path)
 	assert result["status"] == check_a_grove_py_module._FAIL
 	assert "user.email unset" in result["detail"]
 	_git("config", "user.email", "t@t", root=tmp_path)
-	assert check_a_grove_py_module._check_git_identity(tmp_path)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_commit_identity(tmp_path)["status"] == check_a_grove_py_module._OK
 
 
 def test_git_needs_a_repository_and_a_head(tmp_path: Path) -> None:
-	assert check_a_grove_py_module._check_git(tmp_path)["status"] == check_a_grove_py_module._FAIL
+	assert check_a_grove_py_module._check_repository(tmp_path)["status"] == check_a_grove_py_module._FAIL
 	_git("init", "-q", "--initial-branch=main", root=tmp_path)
-	assert "no commit" in check_a_grove_py_module._check_git(tmp_path)["detail"]
+	assert "no commit" in check_a_grove_py_module._check_repository(tmp_path)["detail"]
 	_commit(tmp_path)
 	_git("branch", "staging", root=tmp_path)
 	_git("switch", "-q", "-c", "dev", root=tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on dev")
 
@@ -157,7 +157,7 @@ def _commit(root: Path) -> None:
 def test_git_warns_of_each_version_control_branch_a_primary_grove_lacks_and_of_one_off_the_dev_branch(tmp_path: Path) -> None:
 	_git("init", "-q", "--initial-branch=master", root=tmp_path)
 	_commit(tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "no `@Main Branch`" in result["detail"]
 	assert "git branch -m <first branch> main" in result["detail"]
@@ -166,18 +166,18 @@ def test_git_warns_of_each_version_control_branch_a_primary_grove_lacks_and_of_o
 	assert "`@Grove` is on master, not on the `@Dev Branch`" in result["detail"]
 	assert "git switch -c dev staging" in result["detail"]
 	_git("branch", "-m", "master", "main", root=tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "no `@Main Branch`" not in result["detail"]
 	assert "no `@Staging Branch`" in result["detail"]
 	assert "`@Grove` is on main, not on the `@Dev Branch`" in result["detail"]
 	_git("branch", "staging", root=tmp_path)
 	_git("branch", "dev", root=tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert "no `@Staging Branch`" not in result["detail"]
 	assert "(git switch dev)" in result["detail"]
 	_git("switch", "-q", "--detach", root=tmp_path)
-	assert "`@Grove` is on a detached HEAD" in check_a_grove_py_module._check_git(tmp_path)["detail"]
+	assert "`@Grove` is on no `@Version Control Branch`" in check_a_grove_py_module._check_repository(tmp_path)["detail"]
 
 
 def test_git_gives_a_clone_the_fetch_that_makes_each_version_control_branch_it_lacks(tmp_path: Path) -> None:
@@ -189,18 +189,18 @@ def test_git_gives_a_clone_the_fetch_that_makes_each_version_control_branch_it_l
 	clone = tmp_path / "clone"
 	_git("clone", "-q", "-b", "staging", str(remote), str(clone), root=tmp_path)
 	_git("switch", "-q", "-c", "dev", root=clone)
-	result = check_a_grove_py_module._check_git(clone)
+	result = check_a_grove_py_module._check_repository(clone)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "no `@Main Branch`" in result["detail"]
 	assert "(git fetch origin main:main)" in result["detail"]
 	assert "no `@Staging Branch`" not in result["detail"]
 	_git("fetch", "-q", "origin", "main:main", root=clone)
-	assert check_a_grove_py_module._check_git(clone)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_repository(clone)["status"] == check_a_grove_py_module._OK
 	# A clone onto the `@Main Branch` lacks the `@Staging Branch`, and is told the same way.
 	other = tmp_path / "other"
 	_git("clone", "-q", str(remote), str(other), root=tmp_path)
 	_git("switch", "-q", "-c", "dev", root=other)
-	assert "(git fetch origin staging:staging)" in check_a_grove_py_module._check_git(other)["detail"]
+	assert "(git fetch origin staging:staging)" in check_a_grove_py_module._check_repository(other)["detail"]
 
 
 def test_git_passes_a_heirloom_on_the_main_branch_or_the_staging_branch_and_never_on_the_dev_branch(tmp_path: Path) -> None:
@@ -211,20 +211,20 @@ def test_git_passes_a_heirloom_on_the_main_branch_or_the_staging_branch_and_neve
 		_git("init", "-q", "--initial-branch=main", root=folder)
 		_commit(folder)
 	# An `@Heirloom` left as cloned has the `@Heirloom - Channel`, and needs no other `@Version Control Branch`.
-	result = check_a_grove_py_module._check_git(heirloom)
+	result = check_a_grove_py_module._check_repository(heirloom)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on main")
-	assert "`@Grove` is on main, not on the `@Dev Branch`" in check_a_grove_py_module._check_git(planted)["detail"]
+	assert "`@Grove` is on main, not on the `@Dev Branch`" in check_a_grove_py_module._check_repository(planted)["detail"]
 	_git("switch", "-q", "-c", "staging", root=heirloom)
-	result = check_a_grove_py_module._check_git(heirloom)
+	result = check_a_grove_py_module._check_repository(heirloom)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on staging")
 	_git("switch", "-q", "-c", "dev", root=heirloom)
-	result = check_a_grove_py_module._check_git(heirloom)
+	result = check_a_grove_py_module._check_repository(heirloom)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "`@Heirloom` is on dev, not on the `@Main Branch` or the `@Staging Branch`" in result["detail"]
 	_git("switch", "-q", "--detach", root=heirloom)
-	assert "`@Heirloom` is on a detached HEAD" in check_a_grove_py_module._check_git(heirloom)["detail"]
+	assert "`@Heirloom` is on no `@Version Control Branch`" in check_a_grove_py_module._check_repository(heirloom)["detail"]
 
 
 def test_git_holds_a_work_grove_to_the_staging_branch_alone(tmp_path: Path) -> None:
@@ -236,14 +236,14 @@ def test_git_holds_a_work_grove_to_the_staging_branch_alone(tmp_path: Path) -> N
 	_git("switch", "-q", "-c", "dev", root=grove)
 	work_grove = grove / ".worktrees/alpha"
 	_git("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), "staging", root=grove)
-	result = check_a_grove_py_module._check_git(work_grove)
+	result = check_a_grove_py_module._check_repository(work_grove)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on work/alpha")
 	# Neither the `@Main Branch` nor the `@Dev Branch` is asked of it.
 	_git("branch", "-m", "main", "trunk", root=grove)
-	assert check_a_grove_py_module._check_git(work_grove)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_repository(work_grove)["status"] == check_a_grove_py_module._OK
 	_git("branch", "-m", "staging", "book", root=grove)
-	result = check_a_grove_py_module._check_git(work_grove)
+	result = check_a_grove_py_module._check_repository(work_grove)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert result["detail"].startswith("no `@Staging Branch`")
 	assert "no `@Main Branch`" not in result["detail"]

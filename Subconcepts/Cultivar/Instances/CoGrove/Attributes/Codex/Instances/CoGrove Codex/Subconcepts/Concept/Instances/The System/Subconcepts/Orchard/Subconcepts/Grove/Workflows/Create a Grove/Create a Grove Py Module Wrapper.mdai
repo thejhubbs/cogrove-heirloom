@@ -72,7 +72,7 @@ dict
 
 ### Raises
 
-`CreateAGroveError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or has any `git status --porcelain` entry, untracked files included and gitignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when the name fails the hostname check in `@Create a Grove - Destination`. Also when git refuses a step of the start, or when a step in the new `@Grove` exits 1, carrying that step's `error`, or when `<name>~moved` is in the way of the move test. Progress and the children's stderr go to stderr.
+`CreateAGroveError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or contains `@Version Control - Uncommitted` work, new files included and ignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when the name fails the hostname check in `@Create a Grove - Destination`. Also when `@Version Control` refuses a step of the start, or when a step in the new `@Grove` exits 1, carrying that step's `error`, or when `<name>~moved` is in the way of the move test. Progress and the children's stderr go to stderr.
 
 ### Move Test
 
@@ -165,7 +165,7 @@ dict
 
 ## copy_tracked
 
-Copy every file `source` tracks into `destination`, each at its own path. A file git ignores, or does not track yet, stays behind. Returns the number of files copied.
+Copy every file `source` tracks into `destination`, each at its own path. An ignored or untracked file stays behind. Returns the number of files copied.
 
 ### Use
 
@@ -210,7 +210,7 @@ int
 
 ### Raises
 
-`CreateAGroveError` when `git ls-files` fails in `source`.
+`CreateAGroveError` when the list of tracked files cannot be read in `source`.
 
 ---
 

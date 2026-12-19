@@ -310,3 +310,44 @@ def test_commit_and_move_a_folder_from_the_first_commit_onward(grove: Path) -> N
 		"new/a", "new/b", "old/a", "old/b",
 	]
 	assert version_control_py_module.uncommitted_paths(root=other) == []
+
+
+def test_two_open_folders_keep_their_edits_and_names_separate(grove: Path) -> None:
+	before = version_control_py_module.current_commit()
+	side = grove.parent / "work\napart"
+	version_control_py_module.open_worktree(side, name="side", commit=before)
+	assert version_control_py_module.is_linked_worktree(root=side)
+	assert version_control_py_module.primary_worktree(root=side) == grove.resolve()
+	assert version_control_py_module.worktree_state_folder(root=side) != version_control_py_module.worktree_state_folder()
+	_write(side, rel="local")
+	assert not version_control_py_module.uncommitted_paths()
+	assert version_control_py_module.uncommitted_paths(root=side) == ["local"]
+	with pytest.raises(RuntimeError):
+		version_control_py_module.remove_worktree(side, name="side")
+	with pytest.raises(RuntimeError):
+		version_control_py_module.remove_worktree(side, name="another", discard=True)
+	with pytest.raises(RuntimeError):
+		version_control_py_module.delete_branch("side", expected=before)
+	assert (side / "local").read_text(encoding="utf-8") == "x"
+	held = version_control_py_module.commit_paths(["local"], message="separate", root=side)
+	version_control_py_module.remove_worktree(side, name="side")
+	with pytest.raises(RuntimeError):
+		version_control_py_module.delete_branch("side", expected=before)
+	assert version_control_py_module.branch_commit("side") == held
+	assert version_control_py_module.current_commit() == before
+
+
+def test_a_new_repository_can_take_a_source_without_importing_its_names(grove: Path) -> None:
+	commit = version_control_py_module.current_commit()
+	version_control_py_module.make_tag("source-tag", commit=commit)
+	folder = grove.parent / "fresh"
+	folder.mkdir()
+	assert version_control_py_module.start_repository("new", source=str(grove), root=folder) == commit
+	assert version_control_py_module.current_version_control_branch(root=folder) == "new"
+	assert not version_control_py_module.has_remote(root=folder)
+	assert version_control_py_module.tags(root=folder) == {}
+	version_control_py_module.create_branch("extra", commit=commit, root=folder)
+	assert version_control_py_module.branch_commit("extra", root=folder) == commit
+	assert version_control_py_module.first_commits(commit, root=folder) == [(commit, "root")]
+	with pytest.raises(RuntimeError):
+		version_control_py_module.start_repository("again", source=str(grove), root=folder)

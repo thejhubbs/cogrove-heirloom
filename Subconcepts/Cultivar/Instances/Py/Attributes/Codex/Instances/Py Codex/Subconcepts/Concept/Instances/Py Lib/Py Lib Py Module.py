@@ -68,30 +68,15 @@ def write_closed(path: Path, *, content: bytes) -> None:
 		handle.write(content)
 
 
-def _git_dirs(root: Path | None) -> tuple[Path, Path]:
-	# The git dir of a `@Work Grove` sits under that of the `@Grove` it sits in, which is
-	# the common dir they share; in the `@Grove` the two are one.
-	stdout = version_control_py_module.run_git("rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir", root=root)
-	own, common = (Path(line.strip()).resolve() for line in stdout.splitlines()[:2])
-	return own, common
-
-
 def primary_grove_folder(*, root: Path | None = None) -> Path:
-	return _git_dirs(root)[1].parent
+	return version_control_py_module.primary_worktree(root=root)
 
 
 def is_work_grove(*, root: Path | None = None) -> bool:
-	own, common = _git_dirs(root)
-	return own != common
+	return version_control_py_module.is_linked_worktree(root=root)
 
 
 ARTIFACTS_COLLECTOR = "Artifacts"
-
-# The repository of the `@Grove` ignores an `@Artifact`, which `@Artifact History`
-# tracks, and it is still part of the `@Cultivar - Ecosystem`. Only its
-# collectors are listed: every ignored file would pull in node_modules,
-# .venv, and caches.
-_ARTIFACTS_PATHSPEC = f":(glob){py_bootstrap.CULTIVAR_INSTANCES}/**/{ARTIFACTS_COLLECTOR}/**"
 
 
 def is_artifact_path(rel: str) -> bool:
@@ -100,17 +85,13 @@ def is_artifact_path(rel: str) -> bool:
 
 
 def git_listed_paths(name: str | None = None) -> list[str]:
-	listed = ["ls-files", "--cached", "--others", "--exclude-standard", "-z"]
-	artifacts = ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--"]
-	if name is None:
-		artifacts.append(_ARTIFACTS_PATHSPEC)
-	else:
-		listed += ["--", f"*/{name}", name]
-		artifacts.append(f"{_ARTIFACTS_PATHSPEC}/{name}")
-	stdout = version_control_py_module.run_git(*listed) + version_control_py_module.run_git(*artifacts)
-	# Once each: while a merge holds a conflict, git names the unmerged
-	# file once for every side of it.
-	return list(dict.fromkeys(p for p in stdout.split("\0") if p))
+	# `@Artifact History` keeps these files separately, but the ecosystem
+	# still includes them.
+	listed = version_control_py_module.listed_paths(name=name)
+	artifacts = version_control_py_module.ignored_paths(
+		under=py_bootstrap.CULTIVAR_INSTANCES, folder=ARTIFACTS_COLLECTOR, name=name
+	)
+	return list(dict.fromkeys(listed + artifacts))
 
 
 def git_listed_files() -> list[Path]:

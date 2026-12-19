@@ -22,7 +22,7 @@ What the plant does, in order. Each `@Py Script` run in the new `@Grove` goes th
 
 ### Clean Source
 
-Refuses while `git status` in the folder of the source `@Grove` lists anything, untracked files included. Uncommitted work means `@The User` or an `@Agent` is mid-change, and a plant takes only what is committed. What it leaves behind reaches the new `@Grove` later, once it is committed in the source, through `@Sync a Grove`. There is no override: `@Commit a Writeset`, or let the work finish.
+Refuses while the source `@Grove` holds any `@Version Control - Uncommitted` work, untracked files included. Uncommitted work means `@The User` or an `@Agent` is mid-change, and a plant takes only what is committed. What it leaves behind reaches the new `@Grove` later, once it is committed in the source, through `@Sync a Grove`. There is no override: `@Commit a Writeset`, or let the work finish.
 
 ### Source Commit
 
