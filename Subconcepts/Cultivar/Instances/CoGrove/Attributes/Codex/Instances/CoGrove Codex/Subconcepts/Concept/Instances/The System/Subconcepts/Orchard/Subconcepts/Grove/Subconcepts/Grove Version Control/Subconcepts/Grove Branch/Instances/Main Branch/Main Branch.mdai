@@ -36,7 +36,7 @@ A `@Release` marks a major checkpoint. `@Make a Landing` does not make a `@Relea
 
 ## On Another `@Machine`
 
-For a `@Release - Remote Release`, `@Make a Release` advances the `@Main Branch` on the `@Remote Repository` and leaves the `@Main Branch` on every other `@Machine` where it was. Development does not depend on the local `@Main Branch`. A `@Remote Machine` runs the version on its own `@Main Branch` until `@Sync a Remote Machine` updates it.
+For a `@Release - Remote Release`, `@Make a Release` advances the `@Main Branch` on the `@Remote Repository` and leaves the `@Main Branch` on every other `@Machine` where it was. Development does not depend on the local `@Main Branch`. A `@Grove` that `@The User` deploys to a `@Remote Machine` runs the version on its own `@Main Branch` there until `@Sync a Remote Machine` updates it.
 
 ---
 
