@@ -16,6 +16,13 @@ from version_control_forge_py_module import Refused
 
 
 # ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+# Publication takes a single call.
+
+
+# ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
@@ -33,3 +40,24 @@ def test_a_page_is_published_for_the_existing_tag(monkeypatch: pytest.MonkeyPatc
 	send.return_value = github_forge_py_module.Answer(status=422, headers={}, body=b"{}")
 	with pytest.raises(Refused):
 		forge_release_page_py_module.make_release_page(remote, tag="v1", title="Title", text="Notes")
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# The page has no private operations.
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# The host receives the title and notes as given.
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+# The test supplies the two replies directly.

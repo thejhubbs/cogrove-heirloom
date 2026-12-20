@@ -76,7 +76,7 @@ Remote
 
 ### Raises
 
-`@Version Control Forge Py Module Wrapper - NameTaken` for a name the account holds, `@Version Control Forge Py Module Wrapper - SignInRequired` when signed out, or `@Version Control Forge Py Module Wrapper - Refused` for any other refusal. A repository already made stays on the account.
+`@Version Control Forge Py Module Wrapper - NameTaken` for a name the account holds, `@Version Control Forge Py Module Wrapper - SignInRequired` when signed out, or `@Version Control Forge Py Module Wrapper - Refused` for any other refusal. A repository already made stays on the account. The caller gets no address to push to unless the host confirms the requested name and private visibility.
 
 ---
 

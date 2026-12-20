@@ -17,7 +17,7 @@ from version_control_forge_py_module import Refused, Remote
 
 
 # ---------------------------------------------------------------------------
-# Public Unit Tests
+# Smoke
 # ---------------------------------------------------------------------------
 
 # No pull request is open for the `@Version Control Branch` yet.
@@ -27,16 +27,19 @@ def test_a_pull_request_is_opened_where_none_is(github: Mock) -> None:
 		_opened(), head=_NAME, base=_BASE, title="a title", body="a body"
 	)
 	assert opened == _OPENED
-	assert f"head=t%3A{_NAME}" in github.call_args_list[0].kwargs["url"] and f"base={_BASE}" in github.call_args_list[0].kwargs["url"]
+	query = github.call_args_list[0].kwargs["url"]
+	assert f"head=t%3A{_NAME}" in query and f"base={_BASE}" in query
 	assert json.loads(github.call_args_list[1].kwargs["body"]) == {
 		"title": "a title", "head": _NAME, "base": _BASE, "body": "a body"
 	}
 
 
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
 # A pull request is open for the `@Version Control Branch`, and another for one of another name.
-def test_a_pull_request_already_open_is_used_and_brought_up_to_date(
-	github: Mock
-) -> None:
+def test_a_pull_request_already_open_is_used_and_brought_up_to_date(github: Mock) -> None:
 	other = {**_PULL_REQUEST, "number": 8, "head": {"ref": "another"}}
 	github.side_effect = [_answer([other, _PULL_REQUEST]), _answer(_PULL_REQUEST)]
 	opened = forge_pull_request_py_module.open_pull_request(
@@ -53,11 +56,8 @@ def test_a_reopened_pull_request_is_closed_first(github: Mock) -> None:
 	assert [json.loads(call.kwargs["body"]) for call in github.call_args_list] == [{"state": "closed"}, {"state": "open"}]
 
 
-
 # A pull request is merged.
-def test_a_merge_names_the_commit_it_expects_and_is_a_merge_commit(
-	github: Mock
-) -> None:
+def test_a_merge_names_the_commit_it_expects_and_is_a_merge_commit(github: Mock) -> None:
 	github.return_value = _answer({"merged": True, "sha": "b" * 40, "message": "ok"})
 	merged = forge_pull_request_py_module.merge(
 		_opened(),
@@ -91,6 +91,20 @@ def test_a_merge_github_refuses_gives_what_github_said(github: Mock) -> None:
 		)
 	assert "409" in str(refusal.value)
 	assert "Head branch was modified" in str(refusal.value)
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# Opening and updating a proposal cover the reply parser.
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# The proposal has no rules specific to one caller.
 
 
 # ---------------------------------------------------------------------------

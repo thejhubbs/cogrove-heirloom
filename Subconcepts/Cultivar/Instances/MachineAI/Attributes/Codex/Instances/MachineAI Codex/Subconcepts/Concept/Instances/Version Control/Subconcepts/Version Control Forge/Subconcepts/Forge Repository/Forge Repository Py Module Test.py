@@ -18,7 +18,7 @@ from version_control_forge_py_module import NameTaken, Refused, Remote
 
 
 # ---------------------------------------------------------------------------
-# Public Unit Tests
+# Smoke
 # ---------------------------------------------------------------------------
 
 # GitHub is asked for a new `@Version Control Repository` on the token's account, as a `@Grove`
@@ -34,11 +34,14 @@ def test_a_repository_is_made_private_on_the_tokens_own_account(github: Mock) ->
 	assert _TOKEN not in repr(remote)
 
 
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
 # The account already holds a `@Version Control Repository` of that name.
-def test_a_name_the_account_holds_is_refused_as_taken_in_githubs_words(
-	github: Mock
-) -> None:
-	github.return_value = _answer(status=422,
+def test_a_name_the_account_holds_is_refused_as_taken_in_githubs_words(github: Mock) -> None:
+	github.return_value = _answer(
+		status=422,
 		body={
 			"message": "Repository creation failed.",
 			"errors": [
@@ -60,10 +63,9 @@ def test_a_name_the_account_holds_is_refused_as_taken_in_githubs_words(
 
 
 # GitHub refuses the `@Version Control Repository` for another reason than its name.
-def test_another_refusal_to_make_a_repository_is_not_taken_for_a_name_held(
-	github: Mock
-) -> None:
-	github.return_value = _answer(status=422,
+def test_another_refusal_to_make_a_repository_is_not_taken_for_a_name_held(github: Mock) -> None:
+	github.return_value = _answer(
+		status=422,
 		body={"message": "Validation Failed", "errors": [{"field": "name", "message": "is too long"}]},
 	)
 	with pytest.raises(Refused) as refusal:
@@ -72,9 +74,7 @@ def test_another_refusal_to_make_a_repository_is_not_taken_for_a_name_held(
 
 
 # GitHub answers that it made the `@Version Control Repository`, and that it is public.
-def test_a_repository_github_did_not_make_private_is_said_to_be_left_as_it_is(
-	github: Mock
-) -> None:
+def test_a_repository_github_did_not_make_private_is_said_to_be_left_as_it_is(github: Mock) -> None:
 	github.return_value = _answer(status=201, body={**_MADE, "private": False})
 	with pytest.raises(Refused) as refusal:
 		forge_repository_py_module.create_repository(name="field-notes")
@@ -82,10 +82,19 @@ def test_a_repository_github_did_not_make_private_is_said_to_be_left_as_it_is(
 	assert "left as it is" in str(refusal.value)
 
 
+# The account reports a different name. The caller must never push to it.
+def test_a_different_name_is_not_returned_as_the_requested_repository(github: Mock) -> None:
+	github.return_value = _answer(status=201, body={**_MADE, "name": "other-notes"})
+	with pytest.raises(Refused) as refusal:
+		forge_repository_py_module.create_repository(name="field-notes")
+	assert "someone/other-notes" in str(refusal.value)
+	assert "field-notes" in str(refusal.value)
+	assert "Nothing was pushed" in str(refusal.value)
+	assert github.call_count == 1
+
+
 # GitHub answers that it made the `@Version Control Repository`, and does not say whose it is.
-def test_a_new_repository_answered_in_a_shape_not_expected_is_still_said_to_be_made(
-	github: Mock
-) -> None:
+def test_a_new_repository_answered_in_a_shape_not_expected_is_still_said_to_be_made(github: Mock) -> None:
 	github.return_value = _answer(status=201, body={"name": "field-notes"})
 	with pytest.raises(Refused) as refusal:
 		forge_repository_py_module.create_repository(name="field-notes")
@@ -102,6 +111,7 @@ def test_a_new_repository_answered_in_a_shape_not_expected_is_still_said_to_be_m
 		("a" * 101, False),
 		("", False),
 		("two words", False),
+		("notes\n", False),
 		("notes.git", False),
 		("..", False),
 		("caf\u00e9", False),
@@ -142,7 +152,7 @@ def test_merge_settings_preserve_lineage_and_are_verified(monkeypatch: pytest.Mo
 		),
 	],
 )
-def test_whether_github_offers_github_forge_branch_protection_is_read_and_nothing_is_set(
+def test_checking_for_branch_protection_sets_nothing(
 	github: Mock, status: int, message: str | None, answered: dict
 ) -> None:
 	body = {"url": "https://api.github.com/x"} if message is None else {"message": message}
@@ -154,7 +164,7 @@ def test_whether_github_offers_github_forge_branch_protection_is_read_and_nothin
 
 # The `@Version Control Branch` is not on the remote, or GitHub fails.
 @pytest.mark.parametrize(("status", "message"), [(404, "Branch not found"), (500, "Server Error")])
-def test_an_answer_that_says_nothing_of_github_forge_branch_protection_is_refused(
+def test_a_missing_branch_or_failed_read_is_not_an_answer_about_protection(
 	github: Mock, status: int, message: str
 ) -> None:
 	github.return_value = _answer(status=status, body={"message": message})
@@ -163,6 +173,20 @@ def test_an_answer_that_says_nothing_of_github_forge_branch_protection_is_refuse
 			_opened(), version_control_branch=_BASE
 		)
 	assert message in str(refusal.value)
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# The creation and settings tests cover both internal checks.
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# The same repository settings serve each caller.
 
 
 # ---------------------------------------------------------------------------

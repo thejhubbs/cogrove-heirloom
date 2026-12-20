@@ -16,6 +16,13 @@ from version_control_forge_py_module import Refused, Remote
 
 
 # ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+# The replies are supplied by the tests.
+
+
+# ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
@@ -97,7 +104,6 @@ def test_a_password_that_holds_an_at_sign_is_kept_out_of_the_report() -> None:
 	assert github_forge_py_module.brief(detail, remote=_opened()) == "refused https://other.invalid/project.git"
 
 
-
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
@@ -110,6 +116,13 @@ def test_no_redirect_is_followed_for_the_caller() -> None:
 		isinstance(held, github_forge_py_module._NoRedirect)
 		for held in github_forge_py_module._OPENER.handlers
 	)
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# The client handles the same requests for all features.
 
 
 # ---------------------------------------------------------------------------
@@ -164,7 +177,6 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
 		raise AssertionError("a test reached for the network")
 
 	monkeypatch.setattr(github_forge_py_module, "_send", reached)
-
 
 
 @pytest.fixture

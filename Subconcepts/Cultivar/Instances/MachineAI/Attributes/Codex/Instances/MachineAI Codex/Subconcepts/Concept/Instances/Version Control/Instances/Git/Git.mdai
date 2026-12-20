@@ -98,6 +98,6 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 The `git` and `git identity` findings under `@Check a Grove - Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
 
-The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The three `git config` lines in `@GitHub Forge - Assets Table - Workflow File` give the tests a name, email and default line of work.
+The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The three `git config` lines in the file for `@Remote Quality Gate`, identified by `@Version Control Forge - Reach`, give the tests a name, email and default line of work.
 
 The `git` invocations and `GIT_` settings in the setup and assertions of `@Py Module Test` files and `conftest.py` exercise the implementation on temporary repositories.

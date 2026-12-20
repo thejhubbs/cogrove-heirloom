@@ -17,7 +17,7 @@ from version_control_forge_py_module import Refused, Remote
 
 
 # ---------------------------------------------------------------------------
-# Public Unit Tests
+# Smoke
 # ---------------------------------------------------------------------------
 
 def test_only_the_newest_run_for_the_requested_commit_and_check_counts(send: Mock) -> None:
@@ -38,6 +38,10 @@ def test_only_the_newest_run_for_the_requested_commit_and_check_counts(send: Moc
 	url = send.call_args.kwargs["url"]
 	assert "event=push" in url and f"head_sha={head}" in url
 
+
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
 
 def test_a_check_before_it_starts_and_while_it_runs(send: Mock) -> None:
 	head = "a" * 40
@@ -69,6 +73,21 @@ def test_failed_steps_are_read_without_forwarding_the_login_to_the_log_server(se
 	]
 	assert "Authorization" not in send.call_args.kwargs["headers"]
 	assert send.call_args.kwargs["url"] == _LOG_ADDRESS
+
+
+# An error in a log can quote credentials from two different operations.
+def test_log_lines_hide_the_token_and_a_password_with_an_at_sign(send: Mock) -> None:
+	head = "a" * 40
+	log = f"failed {_TOKEN} at https://owner:p@ss@other.invalid/project"
+	send.side_effect = [
+		_answer({"workflow_runs": [_run(head, status="completed", conclusion="failure")]}),
+		_answer({"jobs": [_JOB]}),
+		github_forge_py_module.Answer(status=302, headers={"location": _LOG_ADDRESS}, body=b""),
+		github_forge_py_module.Answer(status=200, headers={}, body=log.encode()),
+	]
+	report = forge_check_py_module.read(_opened(), name="quality-gate", commit=head, pull_request=False)
+	(step,) = report["failed_steps"]
+	assert step["lines"] == ["failed <token> at https://other.invalid/project"]
 
 
 # A job can fail before its first step. A missing log still leaves its name.
@@ -151,6 +170,13 @@ def test_a_long_log_is_cut_to_its_last_lines() -> None:
 	)
 	assert len(lines) == 80
 	assert lines[-1] == "line 499"
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# The run is read the same way for any named check.
 
 
 # ---------------------------------------------------------------------------

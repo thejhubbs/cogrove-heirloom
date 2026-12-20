@@ -17,6 +17,13 @@ from version_control_forge_py_module import Refused, SignInRequired, Unsupported
 
 
 # ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+# Each address can be recognized on its own.
+
+
+# ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
@@ -31,6 +38,8 @@ from version_control_forge_py_module import Refused, SignInRequired, Unsupported
 		("https://gitlab.com/t/grove.git", None),
 		("/srv/git/grove.git", None),
 		("https://github.com/t", None),
+		("https://github.com/t/..", None),
+		("https://github.com/t/.", None),
 		("", None),
 	],
 )
@@ -116,3 +125,24 @@ def test_a_workflow_file_that_cannot_be_pushed_names_the_missing_access() -> Non
 	assert refusal.permission == "Workflows at write"
 	assert "takes Workflows at write" in str(refusal)
 	assert forge_authentication_py_module.transfer_refusal("not permitted").permission is None
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# The sign-in tests exercise the command through the public calls.
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# The same sign-in serves each caller.
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+# Each test supplies its own login and replies.

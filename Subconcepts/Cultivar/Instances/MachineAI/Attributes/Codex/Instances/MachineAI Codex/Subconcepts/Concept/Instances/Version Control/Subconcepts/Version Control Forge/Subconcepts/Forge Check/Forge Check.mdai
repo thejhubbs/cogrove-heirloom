@@ -6,7 +6,7 @@ The `@External Feature Wrapper` for reading the result of an automated check on 
 
 ## Account Usage
 
-`@Forge Check Py Module Wrapper - USAGE` says how a run on a private repository counts against the account.
+`@GitHub Forge - Check File` explains how a run on a private repository counts against the account. `@Forge Check Py Module Wrapper - USAGE` gives that information to callers.
 
 ---
 

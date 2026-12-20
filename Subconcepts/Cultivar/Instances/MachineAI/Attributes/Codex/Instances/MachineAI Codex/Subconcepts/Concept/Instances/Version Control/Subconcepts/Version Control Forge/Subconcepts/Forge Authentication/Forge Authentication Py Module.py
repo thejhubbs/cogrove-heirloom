@@ -32,8 +32,10 @@ _VISIBLE = re.compile(r"^[\x21-\x7e]+$")
 
 
 def repository_at(address: str) -> tuple[str, str] | None:
-	match = _ADDRESS.match(address)
-	return None if match is None else (match["owner"], match["repo"])
+	match = _ADDRESS.fullmatch(address)
+	if match is None or match["repo"] in (".", ".."):
+		return None
+	return match["owner"], match["repo"]
 
 
 def open_remote(address: str) -> Remote:

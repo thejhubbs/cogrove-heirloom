@@ -16,6 +16,13 @@ from version_control_remote_py_module import Access
 
 
 # ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+# The shared values need no running service.
+
+
+# ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
@@ -25,6 +32,18 @@ def test_the_address_is_the_one_for_the_transfer_and_the_password_stays_private(
 	assert remote.address == access.address and "private" not in repr(remote)
 
 
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# The shared types have no private operations.
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# A change of host should leave callers and their tests alone.
 def test_only_the_forge_knows_its_host() -> None:
 	home = Concept.parse(value="Version Control Forge").to_folder_path()
 	for rel in version_control_py_module.listed_paths(under="Subconcepts"):
@@ -45,3 +64,10 @@ def test_only_the_forge_knows_its_host() -> None:
 				assert path.is_relative_to(home), rel
 			if "git_py_module" in names:
 				assert not path.is_relative_to(home), rel
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+# Each test supplies its own address or reads the actual imports.

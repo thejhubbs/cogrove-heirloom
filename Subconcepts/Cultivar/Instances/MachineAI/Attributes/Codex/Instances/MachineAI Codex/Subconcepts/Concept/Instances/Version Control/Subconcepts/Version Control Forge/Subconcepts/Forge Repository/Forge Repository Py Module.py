@@ -11,7 +11,7 @@ _REPOSITORY_NAME = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
 
 def name_problem(name: str) -> str | None:
 	if (
-		_REPOSITORY_NAME.match(name) is not None
+		_REPOSITORY_NAME.fullmatch(name) is not None
 		and name not in (".", "..")
 		and not name.lower().endswith(".git")
 	):
@@ -50,6 +50,12 @@ def create_repository(*, name: str) -> Remote:
 		raise Refused(
 			f"GitHub made `{github_forge_py_module.brief(f'{login}/{made}', remote=asked)}` and did not make it "
 			"private, so nothing was pushed to it. The repository is left as it is."
+		)
+	if made != name:
+		actual = github_forge_py_module.brief(f"{login}/{made}", remote=asked)
+		raise Refused(
+			f"GitHub made `{actual}` under a different name than `{name}`. "
+			"Nothing was pushed to it. The repository is left as it is."
 		)
 	return github_forge_py_module.remote(owner=login, repo=made, token=token)
 
