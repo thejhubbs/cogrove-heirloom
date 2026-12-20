@@ -7,7 +7,9 @@ import quality_gate_py_module
 import readme_py_module
 from mdai_file_py_module import MdaiError
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_remote_py_module
 import work_grove_py_module
 
 
@@ -28,7 +30,7 @@ def make_a_landing(
 	if staging_branch is None:
 		raise RuntimeError("this `@Grove` has no `@Staging Branch`")
 	base = {
-		"version_control_branch": version_control_py_module.current_version_control_branch(),
+		"version_control_branch": version_control_branch_py_module.current_version_control_branch(),
 		"staging_branch": staging_branch,
 		"head": head,
 		"waiting": _waiting(staging_branch=staging_branch, head=head),
@@ -51,7 +53,7 @@ def make_a_landing(
 	# cannot open a `@Staging Pull Request` learns it at once and nothing is pushed.
 	remote = None
 	try:
-		has_remote = version_control_py_module.has_remote()
+		has_remote = version_control_remote_py_module.has_remote()
 	except RuntimeError as exc:
 		return _refused(base, reason=f"Could not tell where to land. Nothing moved. {exc}")
 	if has_remote:
@@ -117,7 +119,7 @@ def make_a_landing(
 		return _land_on_remote(base, staging_changeset=staging_changeset, remote=remote)
 
 	try:
-		landing = version_control_py_module.integrate_branch(
+		landing = version_control_branch_py_module.integrate_branch(
 			_STAGING_BRANCH,
 			expected=staging_branch,
 			commit=head,
@@ -314,7 +316,7 @@ def _staging_changeset(base: dict, *, name: str | None, title: str | None, summa
 		name = version_control_branch
 	elif not name:
 		return _unnamed(base, said="has no name. Run again with a name, a title and a summary")
-	elif name in _VERSION_CONTROL_BRANCHES or not version_control_py_module.valid_branch_name(name):
+	elif name in _VERSION_CONTROL_BRANCHES or not version_control_branch_py_module.valid_branch_name(name):
 		return _unnamed(
 			base,
 			said=f"cannot be named `{name}`: its name must suit a `@Version Control Branch`, and none of "

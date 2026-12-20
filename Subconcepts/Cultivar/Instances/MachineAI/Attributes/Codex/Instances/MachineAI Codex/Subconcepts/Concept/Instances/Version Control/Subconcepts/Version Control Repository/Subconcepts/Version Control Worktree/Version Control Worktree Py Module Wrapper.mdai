@@ -1,0 +1,303 @@
+# Version Control Worktree Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import version_control_worktree_py_module
+```
+
+---
+
+## worktree_root
+
+The top folder of the `@Version Control Worktree` at or above `root`, or `None` when there is none.
+
+### Use
+
+```
+worktree_root(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path | None
+
+### Raises
+
+`RuntimeError` when there is a repository that cannot be read, such as one that belongs to another account on the `@Machine`.
+
+---
+
+## worktree_state_folder
+
+A folder for local state such as locks, separate for each `@Version Control Worktree` and outside the files it tracks.
+
+### Use
+
+```
+worktree_state_folder(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## is_linked_worktree
+
+Whether this `@Version Control Worktree` is a secondary folder of the same `@Version Control Repository`.
+
+### Use
+
+```
+is_linked_worktree(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## primary_worktree
+
+The primary folder of the `@Version Control Repository`, including when called from another `@Version Control Worktree`.
+
+### Use
+
+```
+primary_worktree(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## Worktree
+
+One `@Version Control Worktree`. The field `version_control_branch` names the `@Version Control Branch` open there or holds `None`. The field `bare` is true for a repository with no working files. The field `gone` is true when a folder has disappeared but its registration remains.
+
+---
+
+## registered_worktrees
+
+Every `@Version Control Worktree` of this repository by absolute path, including the primary folder and any whose registration outlived the folder.
+
+### Use
+
+```
+registered_worktrees(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[Path, Worktree]
+
+---
+
+## open_worktree
+
+Open a separate folder on a new `@Version Control Branch` starting at `commit`. Other folders keep the versions and edits they have.
+
+### Use
+
+```
+open_worktree(
+	<folder>,
+	name=<name>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is taken or the folder cannot be opened there.
+
+---
+
+## remove_worktree
+
+Remove the separate folder open on `name`. Leave the `@Version Control Branch` in place. If an open file survives the removal, the folder can still exist on disk.
+
+### Use
+
+```
+remove_worktree(
+	<folder>,
+	name=<name>,
+	discard=<discard>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+#### discard
+
+##### Description
+
+Allow the removal to discard uncommitted work.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the folder is the primary one, is open on another name or cannot be removed.

@@ -615,7 +615,7 @@ def test_a_failed_remote_lookup_cannot_land_locally(
 	def unreadable() -> bool:
 		raise RuntimeError("cannot read remotes")
 
-	monkeypatch.setattr(make_a_landing_py_module.version_control_py_module, "has_remote", unreadable)
+	monkeypatch.setattr(make_a_landing_py_module.version_control_remote_py_module, "has_remote", unreadable)
 	result = _land()
 	assert result["status"] == "refused"
 	assert "cannot read remotes" in result["reason"]

@@ -10,7 +10,9 @@ import py_bootstrap
 import concept_py_module
 import move_files_py_module
 import sync_probe_caches_py_module
+import version_control_merge_py_module
 import version_control_py_module
+import version_control_worktree_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -921,7 +923,7 @@ def _open_a_merge(shop: Path) -> None:
 	root = _grove(shop)
 	head = version_control_py_module.current_commit(root=root)
 	side = root.parent / "beside"
-	version_control_py_module.open_worktree(side, name="beside", commit=head, root=root)
+	version_control_worktree_py_module.open_worktree(side, name="beside", commit=head, root=root)
 	(side / "new").write_text("a new file", encoding="utf-8")
 	commit = version_control_py_module.commit_paths(["new"], message="A commit beside the last", root=side)
-	version_control_py_module.begin_merge(commit, expected=head, root=root)
+	version_control_merge_py_module.begin_merge(commit, expected=head, root=root)

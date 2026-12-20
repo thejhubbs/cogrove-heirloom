@@ -152,6 +152,10 @@ Path: `Subconcepts/Cultivar/Instances/LangAI/Attributes/Codex/Instances/LangAI C
 
 Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DaySteward Codex/Subconcepts/Concept/Instances/DaySteward Reminder/Workflows/Fire DaySteward Reminders/Fire DaySteward Reminders Py Module.py`. `@Fire DaySteward Reminders Py Module Wrapper`
 
+### git_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Instances/Git/Git Py Module.py`. `@Git Py Module Wrapper`
+
 ### github_forge_py_module
 
 Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Subconcepts/Version Control Forge/Instances/GitHub Forge/GitHub Forge Py Module.py`. `@GitHub Forge Py Module Wrapper`
@@ -467,6 +471,26 @@ Path: `Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/S
 ### version_control_py_module
 
 Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Version Control Py Module.py`. `@Version Control Py Module Wrapper`
+
+### version_control_branch_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Subconcepts/Version Control Repository/Subconcepts/Version Control Branch/Version Control Branch Py Module.py`. `@Version Control Branch Py Module Wrapper`
+
+### version_control_merge_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Subconcepts/Version Control Merge/Version Control Merge Py Module.py`. `@Version Control Merge Py Module Wrapper`
+
+### version_control_remote_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Subconcepts/Version Control Repository/Subconcepts/Version Control Remote/Version Control Remote Py Module.py`. `@Version Control Remote Py Module Wrapper`
+
+### version_control_repository_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Subconcepts/Version Control Repository/Version Control Repository Py Module.py`. `@Version Control Repository Py Module Wrapper`
+
+### version_control_worktree_py_module
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Subconcepts/Version Control Repository/Subconcepts/Version Control Worktree/Version Control Worktree Py Module.py`. `@Version Control Worktree Py Module Wrapper`
 
 ### web_builder_route_server_py_module
 

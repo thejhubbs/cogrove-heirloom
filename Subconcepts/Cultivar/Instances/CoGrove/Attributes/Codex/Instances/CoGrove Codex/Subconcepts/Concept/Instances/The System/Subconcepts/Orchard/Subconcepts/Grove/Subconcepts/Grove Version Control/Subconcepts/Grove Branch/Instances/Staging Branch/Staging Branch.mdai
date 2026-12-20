@@ -30,7 +30,7 @@ In a `@Grove` where work is done, neither the `@Grove - Primary` nor any `@Work 
 
 ## Following the Remote
 
-The local `@Staging Branch` follows the copy on the `@Remote Repository` through `@Version Control - Pull`. If the two histories have parted or a folder has the local one open, the caller gets a refusal and the local copy stays in place.
+The local `@Staging Branch` follows the copy on the `@Remote Repository` through `@Version Control Remote - Pull`. If the two histories have parted or a folder has the local one open, the caller gets a refusal and the local copy stays in place.
 
 ---
 

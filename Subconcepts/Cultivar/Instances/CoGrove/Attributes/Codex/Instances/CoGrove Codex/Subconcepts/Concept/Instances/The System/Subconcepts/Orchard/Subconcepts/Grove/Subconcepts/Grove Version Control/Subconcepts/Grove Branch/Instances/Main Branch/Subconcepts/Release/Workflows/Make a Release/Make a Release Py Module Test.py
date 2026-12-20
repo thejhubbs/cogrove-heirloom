@@ -340,7 +340,7 @@ def test_a_failed_remote_lookup_cannot_turn_an_approved_release_into_a_local_one
 	def unreadable() -> bool:
 		raise RuntimeError("cannot read remotes")
 
-	monkeypatch.setattr(make_a_release_py_module.version_control_py_module, "has_remote", unreadable)
+	monkeypatch.setattr(make_a_release_py_module.version_control_remote_py_module, "has_remote", unreadable)
 	result = _release(report["staging_branch"])
 	assert result["status"] == "refused"
 	assert "cannot read remotes" in result["reason"]

@@ -16,7 +16,10 @@ import install_dependencies_py_module
 import orchard_py_module
 import py_lib_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_repository_py_module
+import version_control_worktree_py_module
 
 
 # No third-party imports. This runs on a `@Grove` with nothing installed.
@@ -244,7 +247,7 @@ def _check_launcher(root: Path) -> dict:
 
 def _check_repository(root: Path) -> dict:
 	try:
-		top = version_control_py_module.worktree_root(root=root)
+		top = version_control_worktree_py_module.worktree_root(root=root)
 	except RuntimeError as exc:
 		return _result(_SYSTEM, status=_FAIL, detail=" ".join(str(exc).split()))
 	if top != root.resolve():
@@ -254,13 +257,13 @@ def _check_repository(root: Path) -> dict:
 			detail="No `@Version Control Repository` here. A `@Grove` is planted by `@Create a Grove` or cloned from its remote, "
 			"and brings its history",
 		)
-	if not version_control_py_module.has_commits(root=root):
+	if not version_control_repository_py_module.has_commits(root=root):
 		return _result(
 			_SYSTEM, status=_FAIL,
 			detail="no commit yet. A planted or cloned `@Grove` has a commit from its start",
 		)
 	head = version_control_py_module.current_commit(root=root)
-	version_control_branch = version_control_py_module.current_version_control_branch(root=root)
+	version_control_branch = version_control_branch_py_module.current_version_control_branch(root=root)
 	where = f" on {version_control_branch}" if version_control_branch else " on no `@Version Control Branch`"
 	# Each kind of `@Grove` is held to each `@Version Control Branch` it needs. A `@Work Grove` is
 	# on the `@Work Grove - Branch` and needs the `@Staging Branch`, which it starts from and
@@ -273,15 +276,15 @@ def _check_repository(root: Path) -> dict:
 		if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
 			warnings.append(
 				f"`@Heirloom` is{where}, not on the `@Main Branch` or the `@Staging Branch`, the two an "
-				f"`@Heirloom - Channel` can be; work is made in a `@Grove` of your own ({version_control_py_module.open_branch_instruction(_MAIN_BRANCH)} "
-				f"for each `@Release` or {version_control_py_module.open_branch_instruction(_STAGING_BRANCH)} for each `@Landing`, by `@The User`, once "
+				f"`@Heirloom - Channel` can be; work is made in a `@Grove` of your own ({version_control_branch_py_module.open_branch_instruction(_MAIN_BRANCH)} "
+				f"for each `@Release` or {version_control_branch_py_module.open_branch_instruction(_STAGING_BRANCH)} for each `@Landing`, by `@The User`, once "
 				"nothing made here is left to carry out)"
 			)
 	else:
 		warnings = _lacking(root, needed=(_MAIN_BRANCH, _STAGING_BRANCH))
 		if version_control_branch != _DEV_BRANCH:
-			start = None if version_control_py_module.branch_commit(_DEV_BRANCH, root=root) else _STAGING_BRANCH
-			enter = version_control_py_module.open_branch_instruction(_DEV_BRANCH, start=start)
+			start = None if version_control_branch_py_module.branch_commit(_DEV_BRANCH, root=root) else _STAGING_BRANCH
+			enter = version_control_branch_py_module.open_branch_instruction(_DEV_BRANCH, start=start)
 			warnings.append(
 				f"`@Grove` is{where}, not on the `@Dev Branch`, where Direct work is made ({enter})"
 			)
@@ -293,18 +296,18 @@ def _check_repository(root: Path) -> dict:
 def _lacking(root: Path, *, needed: tuple[str, ...]) -> list[str]:
 	warnings = []
 	for name in needed:
-		if version_control_py_module.branch_commit(name, root=root) is not None:
+		if version_control_branch_py_module.branch_commit(name, root=root) is not None:
 			continue
 		start = _MAIN_BRANCH if name == _STAGING_BRANCH else _STAGING_BRANCH
-		if name == _MAIN_BRANCH and version_control_py_module.branch_commit(start, root=root) is None:
+		if name == _MAIN_BRANCH and version_control_branch_py_module.branch_commit(start, root=root) is None:
 			start = None
-		makes = version_control_py_module.missing_branch_instruction(name, start=start, root=root)
+		makes = version_control_branch_py_module.missing_branch_instruction(name, start=start, root=root)
 		warnings.append(f"no {_VERSION_CONTROL_BRANCH_USES[name]} ({makes})")
 	return warnings
 
 
 def _check_commit_identity(root: Path) -> dict:
-	ready, detail = version_control_py_module.commit_identity(root=root)
+	ready, detail = version_control_repository_py_module.commit_identity(root=root)
 	return _result(f"{_SYSTEM} identity", status=_OK if ready else _FAIL, detail=detail)
 
 

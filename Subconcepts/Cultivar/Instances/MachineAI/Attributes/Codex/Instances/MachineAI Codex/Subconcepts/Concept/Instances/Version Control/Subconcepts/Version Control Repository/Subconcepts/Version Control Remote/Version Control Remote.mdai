@@ -1,0 +1,15 @@
+# Version Control Remote
+
+The `@External Feature Wrapper` for exchanging work with another `@Version Control Repository`, which goes by a name here. A caller can read its current version and compare the incoming work without changing the files in the open folder.
+
+---
+
+## Push
+
+Send chosen work to a `@Version Control Remote`. A push that would displace someone else's history is refused.
+
+---
+
+## Pull
+
+Bring work from a `@Version Control Remote` into a local `@Version Control Branch`. A caller can advance a separate local copy without disturbing the open folder. When the caller reviewed a particular version, only that version can come in under that approval.

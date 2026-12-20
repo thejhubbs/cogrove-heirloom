@@ -10,6 +10,7 @@ import sync_a_grove_py_module
 import sync_a_grove_py_script
 import grove_version_control_py_module
 import version_control_py_module
+import version_control_remote_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -425,7 +426,7 @@ def test_a_planted_grove_with_a_remote_of_its_own_is_synced(orchard: _Orchard) -
 	],
 )
 def test_one_repository_is_known_by_each_spelling_of_its_address(left: str, right: str, same: bool) -> None:
-	assert version_control_py_module.same_repository(left, right=right) is same
+	assert version_control_remote_py_module.same_repository(left, right=right) is same
 
 
 # preview_sync
@@ -520,14 +521,14 @@ def test_a_local_commit_during_the_source_read_stops_the_reviewed_merge(
 ) -> None:
 	source = orchard.land("one", files={"page.txt": "one"})
 	before = _head(orchard.grove)
-	read = version_control_py_module.source_commit
+	read = version_control_remote_py_module.source_commit
 
 	def meanwhile(address: str, *, root: Path) -> str:
 		commit = read(address, root=root)
 		_commit(root, files={"mine": "later"}, message="another writer")
 		return commit
 
-	monkeypatch.setattr(version_control_py_module, "source_commit", meanwhile)
+	monkeypatch.setattr(version_control_remote_py_module, "source_commit", meanwhile)
 	with pytest.raises(RuntimeError, match="open folder moved"):
 		sync_a_grove_py_module.sync_a_grove(
 			reviewed=(before, source), run_in_grove=orchard.machine.run_in_grove

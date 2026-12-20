@@ -98,7 +98,7 @@ A merge leaves every `@Artifact` untouched, so a move can leave an `Artifacts/` 
 
 ## Each Through Its Own `@Workflow`
 
-After `@Sync a Grove` completes the `@Version Control - Merge`, `@Install What Arrived` runs in the same folder. The `@Quality Gate` runs next and the sync lands like any other `@Staging Changeset`. Each step uses its existing `@Workflow` exclusively.
+After `@Sync a Grove` completes the `@Version Control Merge`, `@Install What Arrived` runs in the same folder. The `@Quality Gate` runs next and the sync lands like any other `@Staging Changeset`. Each step uses its existing `@Workflow` exclusively.
 
 ---
 

@@ -9,7 +9,9 @@ import py_bootstrap
 import install_what_arrived_py_module
 import py_lib_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_worktree_py_module
 import work_grove_py_module
 
 
@@ -32,10 +34,10 @@ def _step(message: str) -> None:
 # ---------------------------------------------------------------------------
 
 def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: Path, trial: bool) -> tuple[str, bool]:
-	registered = version_control_py_module.registered_worktrees(root=grove)
+	registered = version_control_worktree_py_module.registered_worktrees(root=grove)
 	start = (
 		version_control_py_module.current_commit(root=source) if trial
-		else version_control_py_module.branch_commit(_STAGING_BRANCH, root=grove)
+		else version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
 	)
 	if start is None:
 		raise PlantAWorkGroveError(f"{source} has no `@Staging Branch`, which the `@Work Grove` starts from")
@@ -44,17 +46,17 @@ def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: 
 			raise PlantAWorkGroveError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}")
 		if not folder.is_dir():
 			raise PlantAWorkGroveError(f"{folder} is registered and gone. Retire this `@Work Grove` before planting again.")
-		held = version_control_py_module.branch_commit(work_grove_branch, root=grove)
+		held = version_control_branch_py_module.branch_commit(work_grove_branch, root=grove)
 		common = version_control_py_module.common_commit(left=held, right=start, root=grove) if held else None
 		if common is None:
 			raise PlantAWorkGroveError(f"Cannot find the starting commit of {work_grove_branch}")
 		return common, True
 	if folder.exists():
 		raise PlantAWorkGroveError(f"{folder} is in the way and is not a `@Work Grove`")
-	if version_control_py_module.branch_commit(work_grove_branch, root=grove) is not None:
+	if version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is not None:
 		raise PlantAWorkGroveError(f"{work_grove_branch} already exists with no `@Work Grove`. Choose another name")
 	_step(f"{folder.name}: opening {work_grove_branch} at {start}")
-	version_control_py_module.open_worktree(folder, name=work_grove_branch, commit=start, root=grove)
+	version_control_worktree_py_module.open_worktree(folder, name=work_grove_branch, commit=start, root=grove)
 	return start, False
 
 
@@ -102,8 +104,8 @@ def _check_summary(report: dict) -> dict:
 
 
 def _dev_branch_ahead(grove: Path) -> int | None:
-	staging = version_control_py_module.branch_commit(_STAGING_BRANCH, root=grove)
-	dev = version_control_py_module.branch_commit(_DEV_BRANCH, root=grove)
+	staging = version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
+	dev = version_control_branch_py_module.branch_commit(_DEV_BRANCH, root=grove)
 	if staging is None or dev is None:
 		return None
 	return version_control_py_module.commit_count(since=staging, until=dev, root=grove)
@@ -124,7 +126,7 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 	# A `@Trial Work Grove` takes what the `@Folder` it is planted from holds. Any other
 	# `@Work Grove` takes what the `@Staging Branch` holds, and what is
 	# `@Grove Version Control Standard - Left Undone by a Merge` from the `@Grove`.
-	source = version_control_py_module.worktree_root(root=root) if trial else grove
+	source = version_control_worktree_py_module.worktree_root(root=root) if trial else grove
 	if source is None:
 		raise PlantAWorkGroveError("Could not find the source folder")
 	try:

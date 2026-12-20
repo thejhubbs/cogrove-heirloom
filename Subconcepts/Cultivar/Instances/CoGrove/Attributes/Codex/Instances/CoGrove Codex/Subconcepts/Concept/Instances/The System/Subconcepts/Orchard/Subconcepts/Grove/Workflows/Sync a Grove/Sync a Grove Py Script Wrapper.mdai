@@ -345,7 +345,7 @@ The target `@Grove` is outside any `@Orchard`, so it has no `@Heirloom` to read.
 
 #### Means
 
-The source is the `@Heirloom`, and `origin` points to the same `@Remote Repository` in both the `@Grove` and the `@Heirloom`. The `@Grove` is a clone of the `@Remote Repository` and was never planted from the `@Heirloom`. `@Version Control Py Module Wrapper - same_repository` compares the addresses. Nothing changed.
+The source is the `@Heirloom`, and `origin` points to the same `@Remote Repository` in both the `@Grove` and the `@Heirloom`. The `@Grove` is a clone of the `@Remote Repository` and was never planted from the `@Heirloom`. `@Version Control Remote Py Module Wrapper - same_repository` compares the addresses. Nothing changed.
 
 #### Keys
 

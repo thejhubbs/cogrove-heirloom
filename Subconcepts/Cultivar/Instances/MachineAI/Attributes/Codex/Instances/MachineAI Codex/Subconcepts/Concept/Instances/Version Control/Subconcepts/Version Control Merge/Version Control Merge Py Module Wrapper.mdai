@@ -1,0 +1,474 @@
+# Version Control Merge Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import version_control_merge_py_module
+```
+
+---
+
+## merge_blockers
+
+Each file that would carry unfinished work into the merge or lose that work. Return the paths in order, before opening anything.
+
+### Use
+
+```
+merge_blockers(
+	<commit>,
+	head=<head>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### head
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`RuntimeError` when the histories have no common commit.
+
+---
+
+## untracked_in_the_way
+
+Each untracked or ignored file that would be overwritten when moving from `old` to `new`, by the incoming path it blocks.
+
+### Use
+
+```
+untracked_in_the_way(
+	old=<old>,
+	new=<new>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### old
+
+##### Required
+
+##### Type
+
+str
+
+#### new
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## preview_merge
+
+Return a version for comparing the files a merge would give, and each conflicting path in order. Leave the files, the open merge and all `@Version Control Branch` names alone.
+
+### Use
+
+```
+preview_merge(
+	head=<head>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### head
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+tuple[str, list[str]]
+
+---
+
+## fast_forward
+
+Bring the open folder forward from `expected` to `commit`. Keep untracked and ignored files safe.
+
+### Use
+
+```
+fast_forward(
+	<commit>,
+	expected=<expected>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the folder has moved, the target lacks local history or a file stands in the way.
+
+---
+
+## begin_merge
+
+Open a merge of the inspected commit. Leave it open for the caller to settle and conclude or abort. A refusal opens nothing.
+
+### Use
+
+```
+begin_merge(
+	<commit>,
+	expected=<expected>,
+	name=<name>,
+	message=<message>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Description
+
+A full or unambiguous abbreviated commit id.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### name
+
+##### Description
+
+A name for the incoming work in the default message. The commit id still decides what comes in.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### message
+
+##### Description
+
+An explicit message takes precedence over the default.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`ValueError` if `commit` is not the id of a commit here. `RuntimeError` if the current commit has moved from `expected`, the merge would overwrite unfinished work or the merge could not start.
+
+---
+
+## conflicting_paths
+
+Each path awaiting a choice in the open merge, in order.
+
+### Use
+
+```
+conflicting_paths(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## keep_local_files
+
+Put the local side of each listed conflict back on disk until the merge concludes, including a local deletion. Leave other paths alone.
+
+### Use
+
+```
+keep_local_files(
+	<paths>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Positional
+
+##### Required
+
+##### Type
+
+set[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## unresolved_paths
+
+The paths of the open merge that still hold a conflict marker, apart from the paths in `excluding`.
+
+### Use
+
+```
+unresolved_paths(
+	excluding=<excluding>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### excluding
+
+##### Required
+
+##### Type
+
+set[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## finish_merge
+
+Commit the open merge with the resolutions on disk and the additional files named in `include`. Leave other edits on disk out of the commit.
+
+### Use
+
+```
+finish_merge(
+	include=<include>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### include
+
+##### Required
+
+##### Type
+
+set[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if there is no open merge or the commit fails.
+
+---
+
+## abort_merge
+
+Abort the open merge, leaving unrelated edits in the folder.
+
+### Use
+
+```
+abort_merge(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None

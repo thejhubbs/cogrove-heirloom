@@ -1,7 +1,9 @@
 import github_forge_py_module
 import remote_repository_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_remote_py_module
 
 
 _MAIN_BRANCH = grove_version_control_py_module.MAIN_BRANCH
@@ -19,7 +21,7 @@ def make_a_release(
 			f"`staging_branch`, and `{release}` is no commit id"
 		)
 	try:
-		base: dict = {"remote": version_control_py_module.has_remote()}
+		base: dict = {"remote": version_control_remote_py_module.has_remote()}
 	except RuntimeError as exc:
 		return _refused({"remote": None}, reason=f"Could not tell where to release. Nothing moved. {exc}")
 	remote = None
@@ -273,7 +275,7 @@ def _release_on_machine(base: dict, *, number: tuple[int, int]) -> dict:
 	tag = grove_version_control_py_module.release_tag(number)
 	staging_branch = base["staging_branch"]
 	try:
-		version_control_py_module.advance_branch(_MAIN_BRANCH, expected=base["main_branch"], commit=staging_branch)
+		version_control_branch_py_module.advance_branch(_MAIN_BRANCH, expected=base["main_branch"], commit=staging_branch)
 	except RuntimeError as exc:
 		return _refused(base, reason=f"The `@Main Branch` did not move and no tag was made. {exc}")
 	try:
@@ -320,7 +322,7 @@ def _version_control_branches_on_remote(remote: github_forge_py_module.Remote) -
 def _version_control_branches_on_machine() -> dict:
 	version_control_branches = {}
 	for version_control_branch, said in ((_MAIN_BRANCH, "`@Main Branch`"), (_STAGING_BRANCH, "`@Staging Branch`")):
-		version_control_branches[version_control_branch] = version_control_py_module.branch_commit(version_control_branch)
+		version_control_branches[version_control_branch] = version_control_branch_py_module.branch_commit(version_control_branch)
 		if version_control_branches[version_control_branch] is None:
 			raise RuntimeError(f"this `@Grove` has no {said}")
 	return {

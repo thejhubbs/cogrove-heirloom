@@ -12,7 +12,7 @@ import bring_staging_in_py_module
 
 ## bring_staging_in
 
-`bring_staging_in` runs `@Bring Staging In` in this `@Grove`, starting with `@Staging Branch - Following the Remote` when `@Version Control Py Module Wrapper - has_remote` returns true. The update times out after 60 seconds. If the histories have parted or the update otherwise fails, `bring_staging_in` reports the failure and continues with the local `@Staging Branch`.
+`bring_staging_in` runs `@Bring Staging In` in this `@Grove`, starting with `@Staging Branch - Following the Remote` when `@Version Control Remote Py Module Wrapper - has_remote` returns true. The update times out after 60 seconds. If the histories have parted or the update otherwise fails, `bring_staging_in` reports the failure and continues with the local `@Staging Branch`.
 
 `@Grove Version Control Py Module Wrapper - merge_in` brings the `@Staging Branch` into the current `@Version Control Branch`. The merge changes nothing when the current `@Version Control Branch` already contains every commit on the `@Staging Branch`. With no commits of its own, the current `@Version Control Branch` fast-forwards to the `@Staging Branch`. Otherwise, a preview checks for conflicts before the merge opens.
 

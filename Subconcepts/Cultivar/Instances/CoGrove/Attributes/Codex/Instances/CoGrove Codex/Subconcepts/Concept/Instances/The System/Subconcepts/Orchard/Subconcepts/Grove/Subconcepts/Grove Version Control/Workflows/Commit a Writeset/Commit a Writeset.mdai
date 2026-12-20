@@ -72,4 +72,4 @@ Once committed, a change belongs to the `@Grove`. Under `@Agent Standard - Decid
 
 ## While a Merge Is Open
 
-While a `@Version Control - Merge` is open in the `@Grove`, `@Commit a Writeset` refuses before touching the writeset, so aborting the `@Version Control - Merge` loses no edit.
+While a `@Version Control Merge` is open in the `@Grove`, `@Commit a Writeset` refuses before touching the writeset, so aborting the `@Version Control Merge` loses no edit.

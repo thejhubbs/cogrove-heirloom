@@ -8,14 +8,17 @@ import orchard_py_module
 import py_lib_py_module
 import stub_artifacts_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
+import version_control_merge_py_module
 import version_control_py_module
+import version_control_remote_py_module
 
 
 # Each `@Py Module` this one calls is imported above, so it is loaded before the
 # `@Heirloom - Channel` moves. Once that has moved, the files on disk are the newer
 # ones, and each `@Py Script` is run by a new process, which reads those.
 
-_REMOTE = version_control_py_module.REMOTE_NAME
+_REMOTE = version_control_remote_py_module.REMOTE_NAME
 _PY_SCRIPT = "sync_heirloom_py_script"
 # A sync can bring months of history, so the remote is given longer than
 # `@Bring Staging In` gives it.
@@ -33,7 +36,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	if elsewhere is not None:
 		return elsewhere
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	version_control_branch = version_control_py_module.current_version_control_branch()
+	version_control_branch = version_control_branch_py_module.current_version_control_branch()
 	head = version_control_py_module.current_commit()
 	base: dict = {"heirloom": str(root), "version_control_branch": version_control_branch, "head": head}
 	if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
@@ -47,7 +50,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 				"`@Install a Grove` puts an `@Heirloom` on its `@Heirloom - Channel`."
 			),
 		)
-	if not version_control_py_module.has_remote():
+	if not version_control_remote_py_module.has_remote():
 		return _refused(
 			base,
 			status="no_remote",
@@ -57,7 +60,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 			),
 		)
 	try:
-		remote = version_control_py_module.remote_branch_commit(version_control_branch, seconds=_FETCH_SECONDS)
+		remote = version_control_remote_py_module.remote_branch_commit(version_control_branch, seconds=_FETCH_SECONDS)
 	except RuntimeError as exc:
 		return _refused(
 			base,
@@ -78,7 +81,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
 	# files it reads are still the same commit.
 	before = _check(run_in_grove, root=root)
-	version_control_py_module.fast_forward(remote, expected=head)
+	version_control_merge_py_module.fast_forward(remote, expected=head)
 	try:
 		return _carried(
 			base,
@@ -162,7 +165,7 @@ def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 
 
 def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
-	in_the_way = version_control_py_module.untracked_in_the_way(old=old, new=new)
+	in_the_way = version_control_merge_py_module.untracked_in_the_way(old=old, new=new)
 	if not in_the_way:
 		return None
 	return _refused(

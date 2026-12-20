@@ -1,0 +1,597 @@
+# Git Py Module Wrapper
+
+Runs `git` for the code of `@Version Control` alone. Every other caller asks `@Version Control` for what it needs.
+
+---
+
+## Import
+
+```python
+import git_py_module
+```
+
+---
+
+## run
+
+Run `git` and return what it answered, whatever its exit code.
+
+### Use
+
+```
+run(
+	<args>...,
+	stdin_text=<stdin_text>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### args
+
+##### Description
+
+The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
+
+##### Positional
+
+##### Repeatable
+
+##### Type
+
+str
+
+#### stdin_text
+
+##### Description
+
+Text to send to `git`, for a list too long for a `@Command - Line`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+subprocess.CompletedProcess[str]
+
+### Raises
+
+`RuntimeError` when `git` cannot start.
+
+---
+
+## read
+
+Run `git` and return what it printed.
+
+### Use
+
+```
+read(
+	<args>...,
+	root=<root>,
+	stdin_text=<stdin_text>
+)
+```
+
+### Arguments Table
+
+#### args
+
+##### Description
+
+The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
+
+##### Positional
+
+##### Repeatable
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### stdin_text
+
+##### Description
+
+Text to send to `git`, for a list too long for a `@Command - Line`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` with git's own words when `git` fails.
+
+---
+
+## read_paths
+
+Run `git` with `-z` and return each path it lists, whole even where a name holds a line break.
+
+### Use
+
+```
+read_paths(
+	<args>...,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### args
+
+##### Description
+
+The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
+
+##### Positional
+
+##### Repeatable
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`RuntimeError` with git's own words when `git` fails.
+
+---
+
+## read_bytes
+
+Run `git` on content that may not be text and return the bytes it printed.
+
+### Use
+
+```
+read_bytes(
+	<args>...,
+	root=<root>,
+	data=<data>
+)
+```
+
+### Arguments Table
+
+#### args
+
+##### Description
+
+The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
+
+##### Positional
+
+##### Repeatable
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### data
+
+##### Description
+
+Bytes to send to `git`.
+
+##### Type
+
+bytes | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bytes
+
+### Raises
+
+`RuntimeError` with git's own words when `git` fails.
+
+---
+
+## setting
+
+The value of one git setting, or `None` where it is unset.
+
+### Use
+
+```
+setting(
+	<key>,
+	root=<root>,
+	local=<local>
+)
+```
+
+### Arguments Table
+
+#### key
+
+##### Description
+
+The full name of the setting, such as `user.name`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### local
+
+##### Description
+
+Read only what this repository sets for itself.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+### Returns
+
+#### Type
+
+str | None
+
+### Raises
+
+`RuntimeError` when the settings cannot be read.
+
+---
+
+## ref
+
+The full name git gives a line of work or a tag, so that neither can be taken for the other.
+
+### Use
+
+```
+ref(
+	<kind>,
+	name=<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### kind
+
+##### Description
+
+`heads` for a line of work or `tags` for a tag.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`ValueError` when git would refuse the name.
+
+---
+
+## exchange
+
+Run a `git` `@Command - Line` that reaches a `@Version Control Remote` and return what it printed. Nobody is asked for a sign-in.
+
+### Use
+
+```
+exchange(
+	<args>...,
+	seconds=<seconds>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### args
+
+##### Description
+
+The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
+
+##### Positional
+
+##### Repeatable
+
+##### Type
+
+str
+
+#### seconds
+
+##### Description
+
+How long to wait for an answer.
+
+##### Type
+
+int
+
+##### Default
+
+60
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` with the reason in one line, free of any sign-in, when the exchange fails or takes longer than `seconds`.
+
+---
+
+## without_sign_in
+
+The same text with the sign-in taken out of every address in it.
+
+### Use
+
+```
+without_sign_in(
+	<text>
+)
+```
+
+### Arguments Table
+
+#### text
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## prepared_paths
+
+Each path with a change waiting in the index, in order.
+
+### Use
+
+```
+prepared_paths(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`RuntimeError` when the index cannot be read.
+
+---
+
+## commit_paths
+
+Commit the changes at the named paths alone. Whatever else waits in the index stays there.
+
+### Use
+
+```
+commit_paths(
+	<paths>,
+	message=<message>,
+	history=<history>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+Each path relative to the folder. A folder stands for everything in it.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+#### history
+
+##### Description
+
+The folder of a separate repository to commit to, which can also hold a file the main one ignores.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The current commit id, which is unchanged when the paths already match it. `None` when there is still no commit.
+
+#### Type
+
+str | None
+
+### Raises
+
+`ValueError` for a path outside the folder. `RuntimeError` when the commit fails.

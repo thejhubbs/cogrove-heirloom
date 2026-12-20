@@ -3,7 +3,7 @@ from pathlib import Path
 
 import py_bootstrap
 import py_lib_py_module
-import version_control_py_module
+import version_control_repository_py_module
 import work_grove_py_module
 
 
@@ -19,13 +19,13 @@ class NotHere(ValueError):
 # ---------------------------------------------------------------------------
 
 def history_folder(*, root: Path | None = None) -> Path:
-	return version_control_py_module.private_history_folder(_HISTORY_FOLDER, root=root)
+	return version_control_repository_py_module.private_history_folder(_HISTORY_FOLDER, root=root)
 
 
-def _open(*, root: Path | None) -> version_control_py_module.PrivateHistory | None:
+def _open(*, root: Path | None) -> version_control_repository_py_module.PrivateHistory | None:
 	if py_lib_py_module.is_work_grove(root=root):
 		return None
-	return version_control_py_module.private_history(_HISTORY_FOLDER, root=root)
+	return version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=root)
 
 
 # ---------------------------------------------------------------------------
@@ -78,7 +78,7 @@ def sweep(*, message: str, root: Path | None = None) -> str | None:
 # Reading and restoring
 # ---------------------------------------------------------------------------
 
-def _opened_for_a_reader(*, root: Path | None) -> version_control_py_module.PrivateHistory:
+def _opened_for_a_reader(*, root: Path | None) -> version_control_repository_py_module.PrivateHistory:
 	history = _open(root=root)
 	if history is None:
 		raise NotHere(

@@ -4,11 +4,13 @@ import install_what_arrived_py_module
 import py_lib_py_module
 import sync_probe_caches_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_remote_py_module
 
 
 _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
-_REMOTE = version_control_py_module.REMOTE_NAME
+_REMOTE = version_control_remote_py_module.REMOTE_NAME
 
 
 def bring_staging_in(*, open_merge: bool = False) -> dict:
@@ -59,10 +61,10 @@ def _regenerate() -> list[str]:
 
 
 def _follow_remote() -> dict:
-	if not version_control_py_module.has_remote():
+	if not version_control_remote_py_module.has_remote():
 		return {}
 	try:
-		version_control_py_module.follow_branch(_STAGING_BRANCH)
+		version_control_remote_py_module.follow_branch(_STAGING_BRANCH)
 	except RuntimeError as exc:
 		return {
 			"fetched": False,
@@ -79,7 +81,7 @@ def _base() -> dict:
 	if staging_branch is None:
 		raise RuntimeError("this `@Grove` has no `@Staging Branch`")
 	return {
-		"version_control_branch": version_control_py_module.current_version_control_branch(),
+		"version_control_branch": version_control_branch_py_module.current_version_control_branch(),
 		"staging_branch": staging_branch,
 		"head": version_control_py_module.current_commit(),
 	}

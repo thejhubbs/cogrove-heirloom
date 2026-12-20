@@ -7,7 +7,7 @@ import py_bootstrap
 import artifact_history_py_module
 import grove_version_control_py_module
 import py_lib_py_module
-import version_control_py_module
+import version_control_branch_py_module
 
 
 _SPEC = "Subconcepts/Cultivar/Instances/P/Thing/Thing.mdai"
@@ -230,7 +230,7 @@ def _commit(root: Path, *, message: str) -> str:
 
 
 def test_a_landing_is_a_merge_commit_on_the_staging_branch_itself(grove: Path) -> None:
-	version_control_branch = version_control_py_module.current_version_control_branch()
+	version_control_branch = version_control_branch_py_module.current_version_control_branch()
 	start = _git("rev-parse", "HEAD", root=grove).strip()
 	# A `@Staging Changeset` that holds a merge of its own, which is not on the `@Staging Branch` itself.
 	_git("switch", "-q", "-c", "piece", root=grove)

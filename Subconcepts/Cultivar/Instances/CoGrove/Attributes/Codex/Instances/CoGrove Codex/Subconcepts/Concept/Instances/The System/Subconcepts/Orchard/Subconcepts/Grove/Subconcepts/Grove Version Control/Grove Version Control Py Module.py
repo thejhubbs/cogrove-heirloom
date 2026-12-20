@@ -10,7 +10,10 @@ from pathlib import Path, PurePosixPath
 import py_bootstrap
 import artifact_history_py_module
 import py_lib_py_module
+import version_control_branch_py_module
+import version_control_merge_py_module
 import version_control_py_module
+import version_control_worktree_py_module
 
 
 MAIN_BRANCH = "main"
@@ -31,7 +34,7 @@ TITLE_LIMIT = 72
 
 
 def staging_branch_commit() -> str | None:
-	return version_control_py_module.branch_commit(STAGING_BRANCH)
+	return version_control_branch_py_module.branch_commit(STAGING_BRANCH)
 
 
 def landings(*, since: str | None, until: str, root: Path | None = None) -> list[dict]:
@@ -249,7 +252,7 @@ _TURN_NAME = "cogrove-bring-staging-in.lock"
 def merge_turn(*, root: Path | None = None) -> Iterator[bool]:
 	# Each folder takes its own turns. The `@Operating System` releases
 	# the lock as soon as the process exits.
-	state = version_control_py_module.worktree_state_folder(root=root)
+	state = version_control_worktree_py_module.worktree_state_folder(root=root)
 	fd = os.open(state / _TURN_NAME, os.O_RDWR | os.O_CREAT)
 	try:
 		try:
@@ -300,7 +303,7 @@ def merge_in(
 	if version_control_py_module.is_ancestor(ancestor=commit, descendant=head, root=root):
 		return {**base, "ok": True, "status": "current"}
 
-	blocking = version_control_py_module.merge_blockers(commit, head=head, root=root)
+	blocking = version_control_merge_py_module.merge_blockers(commit, head=head, root=root)
 	if blocking:
 		return _merge_refused(
 			base,
@@ -318,9 +321,9 @@ def merge_in(
 	# folder holds an untracked file.
 	fast_forward = version_control_py_module.is_ancestor(ancestor=head, descendant=commit, root=root)
 	merged, conflicts = (
-		(commit, []) if fast_forward else version_control_py_module.preview_merge(head=head, commit=commit, root=root)
+		(commit, []) if fast_forward else version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
 	)
-	in_the_way = version_control_py_module.untracked_in_the_way(old=head, new=merged, root=root)
+	in_the_way = version_control_merge_py_module.untracked_in_the_way(old=head, new=merged, root=root)
 	if in_the_way:
 		return _merge_refused(
 			base,
@@ -333,7 +336,7 @@ def merge_in(
 			in_the_way=in_the_way,
 		)
 	if fast_forward:
-		version_control_py_module.fast_forward(commit, expected=head, root=root)
+		version_control_merge_py_module.fast_forward(commit, expected=head, root=root)
 		return _brought_in(base, old_head=head, fast_forward=True, regenerated=False, root=root)
 
 	generated = set(generated_paths())
@@ -341,7 +344,7 @@ def merge_in(
 	if authored and not open_merge:
 		return _merge_conflict(base, label=label, authored=authored)
 
-	version_control_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
+	version_control_merge_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
 	try:
 		return _settle(
 			base,
@@ -370,8 +373,8 @@ def conclude_merge_in(
 		raise RuntimeError("no merge is open in this folder")
 	head = version_control_py_module.current_commit(root=root)
 	generated = set(generated_paths())
-	version_control_py_module.keep_local_files(generated, root=root)
-	marked = version_control_py_module.unresolved_paths(excluding=generated, root=root)
+	version_control_merge_py_module.keep_local_files(generated, root=root)
+	marked = version_control_merge_py_module.unresolved_paths(excluding=generated, root=root)
 	if marked:
 		return _merge_refused(
 			base,
@@ -385,7 +388,7 @@ def conclude_merge_in(
 def abort_merge_in(*, base: dict, root: Path | None = None) -> dict:
 	if not version_control_py_module.merge_in_progress(root=root):
 		raise RuntimeError("no merge is open in this folder")
-	version_control_py_module.abort_merge(root=root)
+	version_control_merge_py_module.abort_merge(root=root)
 	return {**base, "ok": True, "status": "aborted"}
 
 
@@ -399,13 +402,13 @@ def _settle(
 	open_merge: bool,
 	root: Path | None,
 ) -> dict:
-	version_control_py_module.keep_local_files(generated, root=root)
+	version_control_merge_py_module.keep_local_files(generated, root=root)
 	# Read again from the merge itself. The preview was of the commit a moment
 	# earlier, and a conflict it missed is never concluded with its markers
 	# or left open unasked.
-	authored = sorted(set(version_control_py_module.conflicting_paths(root=root)) - generated)
+	authored = sorted(set(version_control_merge_py_module.conflicting_paths(root=root)) - generated)
 	if authored and not open_merge:
-		version_control_py_module.abort_merge(root=root)
+		version_control_merge_py_module.abort_merge(root=root)
 		return _merge_conflict(base, label=label, authored=authored)
 	if authored:
 		return {
@@ -424,7 +427,7 @@ def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
 			or version_control_py_module.merging_commit(root=root) != incoming
 		):
 			return "No merge of this run was left open."
-		version_control_py_module.abort_merge(root=root)
+		version_control_merge_py_module.abort_merge(root=root)
 	except Exception as exc:  # noqa: BLE001 - said beside the error that led here
 		return f"The merge it opened may still be open: {_said(exc)}"
 	return "The merge it had opened was aborted."
@@ -445,7 +448,7 @@ def _conclude(
 		generated = generated | set(regenerate())
 	except Exception as exc:  # noqa: BLE001 - reported, and the gate judges it
 		regenerate_error = f"{type(exc).__name__}: {exc}"
-	version_control_py_module.finish_merge(include=generated, root=root)
+	version_control_merge_py_module.finish_merge(include=generated, root=root)
 	return _brought_in(
 		base,
 		old_head=old_head,

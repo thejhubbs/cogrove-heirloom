@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 import bring_staging_in_py_module
 import grove_version_control_py_module
+import version_control_merge_py_module
 import version_control_py_module
 
 
@@ -287,15 +288,15 @@ def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="first"))
 	reviewed = _head(grove, ref="staging")
 	_add_concept(grove, name="local")
-	preview = version_control_py_module.preview_merge
+	preview = version_control_merge_py_module.preview_merge
 
 	def meanwhile(**kwargs):
 		result = preview(**kwargs)
-		monkeypatch.setattr(version_control_py_module, "preview_merge", preview)
+		monkeypatch.setattr(version_control_merge_py_module, "preview_merge", preview)
 		_on_staging_branch(grove, change=lambda side: _add_concept(side, name="later"))
 		return result
 
-	monkeypatch.setattr(version_control_py_module, "preview_merge", meanwhile)
+	monkeypatch.setattr(version_control_merge_py_module, "preview_merge", meanwhile)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
 	assert result["staging_branch"] == reviewed
@@ -313,7 +314,7 @@ def test_a_conflict_the_preview_missed_opens_nothing_unasked(
 	_write(grove, rel="README.md", text="one\nDEV\nthree\n")
 	_commit_all(grove, message="dev")
 	head = _head(grove)
-	monkeypatch.setattr(version_control_py_module, "preview_merge", lambda **_: ("HEAD", []))
+	monkeypatch.setattr(version_control_merge_py_module, "preview_merge", lambda **_: ("HEAD", []))
 
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "conflict"
@@ -483,11 +484,11 @@ def test_a_work_grove_runs_bring_staging_in_as_the_primary_grove_does(
 def _reads_the_folder_a_moment_early(monkeypatch: pytest.MonkeyPatch) -> None:
 	# The run that reads the folder next sees it as it was a moment before
 	# another run opened its merge: no merge open, nothing added or changed.
-	for name, before in (
-		("merge_in_progress", False),
-		("merge_blockers", []),
+	for module, name, before in (
+		(version_control_py_module, "merge_in_progress", False),
+		(version_control_merge_py_module, "merge_blockers", []),
 	):
-		real = getattr(version_control_py_module, name)
+		real = getattr(module, name)
 		asked: list[bool] = []
 
 		def read(*args, real=real, before=before, asked=asked, **kwargs):
@@ -496,7 +497,7 @@ def _reads_the_folder_a_moment_early(monkeypatch: pytest.MonkeyPatch) -> None:
 				return before
 			return real(*args, **kwargs)
 
-		monkeypatch.setattr(version_control_py_module, name, read)
+		monkeypatch.setattr(module, name, read)
 
 
 def test_a_second_run_waits_on_the_first_mid_merge(

@@ -12,11 +12,11 @@ import sync_heirloom_py_module
 
 ## sync_heirloom
 
-`sync_heirloom` updates the `@Heirloom` running this code through `@Sync Heirloom`. `sync_heirloom` stops before contacting the remote unless the folder is an `@Heirloom` on the `@Main Branch` or the `@Staging Branch` with a `@Version Control - Remote` named `origin`.
+`sync_heirloom` updates the `@Heirloom` running this code through `@Sync Heirloom`. `sync_heirloom` stops before contacting the remote unless the folder is an `@Heirloom` on the `@Main Branch` or the `@Staging Branch` with a `@Version Control Remote` named `origin`.
 
 `sync_heirloom` asks for the current commit of the `@Heirloom - Channel` and its tags, allowing the remote up to 5 minutes to respond.
 
-`sync_heirloom` requires an `@Heirloom` left as cloned even when the remote has nothing new. An untracked file at a path the newer `@Heirloom` tracks also blocks the update. If an update is available and neither condition applies, `sync_heirloom` fast-forwards the `@Heirloom - Channel` through `@Version Control Py Module Wrapper - fast_forward`.
+`sync_heirloom` requires an `@Heirloom` left as cloned even when the remote has nothing new. An untracked file at a path the newer `@Heirloom` tracks also blocks the update. If an update is available and neither condition applies, `sync_heirloom` fast-forwards the `@Heirloom - Channel` through `@Version Control Merge Py Module Wrapper - fast_forward`.
 
 After the `@Heirloom - Channel` advances, `@Install What Arrived Py Module Wrapper - install_what_arrived` runs the required steps. Each step that calls a `@Py Script` uses `run_in_grove` to start a new process so the updated code runs.
 

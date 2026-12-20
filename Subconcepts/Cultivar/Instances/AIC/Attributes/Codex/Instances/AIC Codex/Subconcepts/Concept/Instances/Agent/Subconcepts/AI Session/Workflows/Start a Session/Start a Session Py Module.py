@@ -22,7 +22,9 @@ import py_lib_py_module
 import readme_py_module
 import user_profile_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_worktree_py_module
 import work_grove_py_module
 
 
@@ -59,10 +61,10 @@ def _tended_codebases(root: Path, *, warnings: list[str]) -> list[dict]:
 		label = f"{_TENDED_CODEBASES_RELATIVE}/{folder.name}"
 		# A folder inside the `@Grove` must have its own history.
 		try:
-			if version_control_py_module.worktree_root(root=folder) != folder.resolve():
+			if version_control_worktree_py_module.worktree_root(root=folder) != folder.resolve():
 				warnings.append(f"{label} is not a {version_control_py_module.SYSTEM_NAME} repository")
 				continue
-			version_control_branch = version_control_py_module.current_version_control_branch(root=folder)
+			version_control_branch = version_control_branch_py_module.current_version_control_branch(root=folder)
 			dirty = bool(version_control_py_module.uncommitted_paths(root=folder))
 		except RuntimeError as exc:
 			warnings.append(f"{label}: `@Version Control` failed. {exc}")
@@ -113,7 +115,7 @@ def _bundle_named_file(path: Path, *, files: dict[str, str], warnings: list[str]
 
 def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 	try:
-		version_control_branch = version_control_py_module.current_version_control_branch()
+		version_control_branch = version_control_branch_py_module.current_version_control_branch()
 		in_work_grove = py_lib_py_module.is_work_grove()
 		grove = py_lib_py_module.primary_grove_folder()
 		place, orchard = orchard_py_module.orchard_place()
@@ -192,7 +194,7 @@ def _bring_staging_in(*, warnings: list[str]) -> dict:
 
 def _open_work_groves(*, grove: Path, warnings: list[str]) -> list[dict] | None:
 	try:
-		registered = version_control_py_module.registered_worktrees()
+		registered = version_control_worktree_py_module.registered_worktrees()
 	except RuntimeError as exc:
 		warnings.append(f"Listing each open `@Work Grove` failed: {_said(exc)}")
 		return None

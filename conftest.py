@@ -11,6 +11,7 @@ import concept_py_module
 import create_a_grove_py_module
 import orchard_py_module
 import version_control_py_module
+import version_control_repository_py_module
 
 
 @pytest.fixture
@@ -40,7 +41,7 @@ def _test_grove(folder: Path) -> Iterator[Path]:
 		for role in ("AUTHOR", "COMMITTER"):
 			patch.setenv(f"GIT_{role}_NAME", "t")
 			patch.setenv(f"GIT_{role}_EMAIL", "t@t")
-		version_control_py_module.start_repository("dev", root=copy)
+		version_control_repository_py_module.start_repository("dev", root=copy)
 		version_control_py_module.commit_paths(["."], message="root", root=copy)
 		patch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", copy)
 		# Each `@Facet` of the `@Cultivar - Ecosystem` is read once per process, so what was read is forgotten

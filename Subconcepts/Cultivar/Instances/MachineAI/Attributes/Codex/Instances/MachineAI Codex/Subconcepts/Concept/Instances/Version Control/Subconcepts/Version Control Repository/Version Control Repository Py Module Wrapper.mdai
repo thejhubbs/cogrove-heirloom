@@ -1,0 +1,378 @@
+# Version Control Repository Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import version_control_repository_py_module
+```
+
+---
+
+## start_repository
+
+Start a `@Version Control Repository` in the given folder, open on `name`.
+
+### Use
+
+```
+start_repository(
+	<name>,
+	source=<source>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### source
+
+##### Description
+
+Start with the files and history at this source’s current commit. Leave its other names, tags, private history and local changes behind. A copy starts in an empty folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+The source commit id, or `None` for an empty history.
+
+#### Type
+
+str | None
+
+### Raises
+
+`RuntimeError` if the folder already holds a repository or the copy fails.
+
+---
+
+## has_commits
+
+Whether the open line of work holds a commit.
+
+### Use
+
+```
+has_commits(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## commit_identity
+
+Whether the settings for authorship are complete, with a description of what is in place or how to provide what is missing.
+
+### Use
+
+```
+commit_identity(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+tuple[bool, str]
+
+---
+
+## private_history_folder
+
+Where a named private history belongs on this `@Machine`, even before its first use.
+
+### Use
+
+```
+private_history_folder(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+### Raises
+
+`ValueError` for a path or a name reserved for the repository itself.
+
+---
+
+## PrivateHistory
+
+A separate local history returned by `## private_history`. Its files live in `folder` and its history in `location`.
+
+### tracked_paths
+
+The paths this history keeps.
+
+#### Use
+
+```
+<history>.tracked_paths()
+```
+
+#### Returns
+
+##### Type
+
+list[str]
+
+### commit_paths
+
+Commit only the given paths to this history, including changes to files the main history ignores. Return the resulting commit id, or `None` when the history is still empty.
+
+#### Use
+
+```
+<history>.commit_paths(
+	<paths>,
+	message=<message>
+)
+```
+
+#### Arguments Table
+
+##### paths
+
+###### Positional
+
+###### Required
+
+###### Type
+
+list[str]
+
+##### message
+
+###### Required
+
+###### Type
+
+str
+
+#### Returns
+
+##### Type
+
+str | None
+
+### log
+
+The id, date and title of each commit that changed any of the paths, newest first.
+
+#### Use
+
+```
+<history>.log(
+	<paths>
+)
+```
+
+#### Arguments Table
+
+##### paths
+
+###### Positional
+
+###### Required
+
+###### Type
+
+list[str]
+
+#### Returns
+
+##### Type
+
+list[tuple[str, str, str]]
+
+### restore
+
+Restore the file or folder on disk, including the removal of files this history gained there since `commit`. Return the full id of the source commit. The restore remains uncommitted.
+
+#### Use
+
+```
+<history>.restore(
+	<path>,
+	commit=<commit>,
+	added_parent=<added_parent>
+)
+```
+
+#### Arguments Table
+
+##### path
+
+###### Positional
+
+###### Required
+
+###### Type
+
+str
+
+##### commit
+
+###### Required
+
+###### Type
+
+str
+
+##### added_parent
+
+###### Description
+
+A top folder the path gained after the source commit. Look under the old path if the current one was absent.
+
+###### Type
+
+str | None
+
+###### Default
+
+None
+
+#### Returns
+
+##### Type
+
+str
+
+#### Raises
+
+`ValueError` if the commit or path is absent.
+
+---
+
+## private_history
+
+Open a private history of files in this folder, creating the history if absent. Its commits stay on this `@Machine` when the main history is copied or shared.
+
+### Use
+
+```
+private_history(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+PrivateHistory
+
+### Raises
+
+`ValueError` for a reserved name. `RuntimeError` if another file or folder occupies the location.

@@ -40,7 +40,7 @@ The `@Main Branch`, the `@Staging Branch` and the `@Dev Branch` each start at th
 
 ### Upstream
 
-A plant from anything but the `@Heirloom` keeps the path or the link of its source as the `@Version Control - Remote` `upstream`, which is where `@Sync a Grove` then brings new work from. Nothing is ever pushed there.
+A plant from anything but the `@Heirloom` keeps the path or the link of its source as the `@Version Control Remote` `upstream`, which is where `@Sync a Grove` then brings new work from. Nothing is ever pushed there.
 
 ### First Version
 

@@ -18,7 +18,7 @@ Creates a `@Remote Repository` for this `@Grove` as described in `@Create a Remo
 
 Next, `create_a_remote_repository` sets the merge settings, checks the read permissions required by `@Make a Landing` and asks GitHub whether it offers `@GitHub Forge - Branch Protection`. The first failure stops the run and leaves the `@Remote Repository` as it stands.
 
-From creation until setup finishes, `@Version Control Py Module Wrapper - pending_remote` gives the address of the `@Remote Repository`. If a later call finds that address, it resumes setup of the same `@Remote Repository`, adds `origin` if missing and completes only the remaining steps.
+From creation until setup finishes, `@Version Control Remote Py Module Wrapper - pending_remote` gives the address of the `@Remote Repository`. If a later call finds that address, it resumes setup of the same `@Remote Repository`, adds `origin` if missing and completes only the remaining steps.
 
 ### Use
 

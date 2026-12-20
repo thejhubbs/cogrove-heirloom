@@ -6,4 +6,4 @@ The `@External Feature Wrapper` for a named line of work in a `@Version Control 
 
 ## When Work Moves
 
-A change that depends on the version a caller inspected fails if the name has since moved. A caller can retire a name without disturbing another line of work or a folder still using that name.
+A change that depends on the version a caller inspected fails if the name has since moved. A caller can bring work in as one titled `@Version Control Merge` without opening the `@Version Control Branch` in a folder. A caller can retire a name without disturbing another line of work or a folder still using that name.

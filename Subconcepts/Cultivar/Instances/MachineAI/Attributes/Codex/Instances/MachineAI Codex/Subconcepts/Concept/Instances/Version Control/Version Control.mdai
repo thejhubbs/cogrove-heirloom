@@ -18,6 +18,24 @@ Local work needs no connection. A request about the current state of a `## Remot
 
 ---
 
+## `@Version Control Repository`
+
+`@Version Control Repository` is the `@External Feature Wrapper` for a codebase and its history.
+
+---
+
+## `@Version Control Branch`
+
+`@Version Control Branch` is the `@External Feature Wrapper` for a named line of work.
+
+---
+
+## `@Version Control Worktree`
+
+`@Version Control Worktree` is the `@External Feature Wrapper` for working on files in a `@Folder`.
+
+---
+
 ## History
 
 Each `## Commit` has an id and a message. A caller can read the commits that led to a version, compare the files at two versions and recover a file as it stood at a commit.
@@ -56,9 +74,7 @@ Keep the changes at the named paths as one point in the history, with a message.
 
 ## Merge
 
-Bring a chosen version into the current line of work. A caller can preview the result and see which files would conflict before changing any file. Work that the merge would overwrite or draw in by mistake blocks it.
-
-A caller can leave a conflict open, inspect each side, then conclude or abort the merge. Unrelated edits survive either choice. A caller can also bring work into a `@Version Control Branch` as one titled merge without opening that version in a folder.
+`@Version Control Merge` is the `@External Feature Wrapper` for bringing a chosen version into the current line of work.
 
 ---
 
@@ -70,19 +86,7 @@ Give a commit a lasting name. A caller can list the names and find the commit ea
 
 ## Remote
 
-A name for another `@Version Control Repository`. A caller can read its current version and compare the incoming work without changing the files in the open folder.
-
----
-
-## Push
-
-Send chosen work to a `## Remote`. A push that would displace someone else's history is refused.
-
----
-
-## Pull
-
-Bring work from a `## Remote` into a local `@Version Control Branch`. A caller can advance a separate local copy without disturbing the open folder. When the caller reviewed a particular version, only that version can come in under that approval.
+`@Version Control Remote` is the `@External Feature Wrapper` for exchanging work with another `@Version Control Repository`.
 
 ---
 
@@ -94,4 +98,4 @@ Follow `@Grove Version Control Standard - Access Control` in a `@Grove`. When a 
 
 ## Reach
 
-`@Version Control Repository`, `@Version Control Branch` and `@Version Control Worktree` hold the promises for the codebase, its lines of work and their folders. `@Git - Configuration` identifies the entries outside this folder.
+`@Git - Configuration` identifies the entries outside this folder.

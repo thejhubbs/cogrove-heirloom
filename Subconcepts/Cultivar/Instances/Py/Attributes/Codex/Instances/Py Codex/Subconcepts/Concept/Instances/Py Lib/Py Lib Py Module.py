@@ -10,6 +10,7 @@ from typing import Any
 
 import py_bootstrap
 import version_control_py_module
+import version_control_worktree_py_module
 
 
 def configure_utf8_stdout() -> None:
@@ -69,11 +70,11 @@ def write_closed(path: Path, *, content: bytes) -> None:
 
 
 def primary_grove_folder(*, root: Path | None = None) -> Path:
-	return version_control_py_module.primary_worktree(root=root)
+	return version_control_worktree_py_module.primary_worktree(root=root)
 
 
 def is_work_grove(*, root: Path | None = None) -> bool:
-	return version_control_py_module.is_linked_worktree(root=root)
+	return version_control_worktree_py_module.is_linked_worktree(root=root)
 
 
 ARTIFACTS_COLLECTOR = "Artifacts"

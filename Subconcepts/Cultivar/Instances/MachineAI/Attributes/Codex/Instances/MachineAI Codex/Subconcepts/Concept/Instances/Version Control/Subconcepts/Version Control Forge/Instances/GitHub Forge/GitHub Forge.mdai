@@ -6,11 +6,11 @@
 
 ### Contents at write
 
-The caller can make a `@Version Control - Push` and create a `@Version Control Forge - Release Page`.
+The caller can make a `@Version Control Remote - Push` and create a `@Version Control Forge - Release Page`.
 
 ### Workflows at write
 
-The caller can include the file for a `@Version Control Forge - Check` in a `@Version Control - Push`.
+The caller can include the file for a `@Version Control Forge - Check` in a `@Version Control Remote - Push`.
 
 ### Pull requests at write
 

@@ -31,7 +31,7 @@ str
 
 #### Values
 
-`@Version Control Py Module Wrapper - valid_branch_name` must accept the name. The names of the `@Main Branch`, `@Staging Branch` and `@Dev Branch` are reserved. In a `@Work Grove`, only the `@Work Grove - Branch` name is valid.
+`@Version Control Branch Py Module Wrapper - valid_branch_name` must accept the name. The names of the `@Main Branch`, `@Staging Branch` and `@Dev Branch` are reserved. In a `@Work Grove`, only the `@Work Grove - Branch` name is valid.
 
 ### title
 

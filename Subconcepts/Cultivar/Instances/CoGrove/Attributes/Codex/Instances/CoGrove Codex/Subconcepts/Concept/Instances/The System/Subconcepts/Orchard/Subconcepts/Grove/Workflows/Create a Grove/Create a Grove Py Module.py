@@ -12,7 +12,10 @@ import install_dependencies_py_module
 import orchard_py_module
 import py_lib_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_remote_py_module
+import version_control_repository_py_module
 
 
 # No third-party imports. The new `@Grove` has no .venv until this plants it.
@@ -204,13 +207,13 @@ def run_py_script(
 
 
 def _start_from_source(*, source: Path | str, destination: Path) -> str:
-	_step(f"{destination.name}: starting from the commit {version_control_py_module.repository_name(str(source))} holds")
+	_step(f"{destination.name}: starting from the commit {version_control_remote_py_module.repository_name(str(source))} holds")
 	try:
-		commit = version_control_py_module.start_repository(_DEV_BRANCH, source=str(source), root=destination)
+		commit = version_control_repository_py_module.start_repository(_DEV_BRANCH, source=str(source), root=destination)
 		if commit is None:
 			raise CreateAGroveError("The source holds no commit")
 		for name in (_MAIN_BRANCH, _STAGING_BRANCH):
-			version_control_py_module.create_branch(name, commit=commit, root=destination)
+			version_control_branch_py_module.create_branch(name, commit=commit, root=destination)
 		# The new `@Grove` counts its own releases and landings.
 		version_control_py_module.make_tag(_FIRST_TAG, commit=commit, root=destination)
 		return commit
@@ -297,7 +300,7 @@ def plant(
 	run_move_test: bool = True,
 ) -> dict:
 	source = py_bootstrap.GROVE_FOLDER_ROOT if source is None else source
-	folder = version_control_py_module.local_source(str(source))
+	folder = version_control_remote_py_module.local_source(str(source))
 	_validate_destination(source=folder, destination=destination)
 	if folder is not None:
 		_require_clean(folder)
@@ -310,8 +313,8 @@ def plant(
 	commit = _start_from_source(source=source, destination=destination)
 	if folder is None or orchard_py_module.orchard_place(root=folder)[0] != orchard_py_module.HEIRLOOM_GROVE:
 		try:
-			version_control_py_module.add_remote(
-				version_control_py_module.UPSTREAM_NAME, address=str(source), root=destination
+			version_control_remote_py_module.add_remote(
+				version_control_remote_py_module.UPSTREAM_NAME, address=str(source), root=destination
 			)
 		except RuntimeError as exc:
 			raise CreateAGroveError(str(exc)) from exc
@@ -326,7 +329,7 @@ def plant(
 	return {
 		"name": name,
 		"destination": str(destination),
-		"source": version_control_py_module.display_address(str(source), abbreviate=False),
+		"source": version_control_remote_py_module.display_address(str(source), abbreviate=False),
 		"install_dependencies": dependencies,
 		"commit": commit,
 		"probe_cache": {

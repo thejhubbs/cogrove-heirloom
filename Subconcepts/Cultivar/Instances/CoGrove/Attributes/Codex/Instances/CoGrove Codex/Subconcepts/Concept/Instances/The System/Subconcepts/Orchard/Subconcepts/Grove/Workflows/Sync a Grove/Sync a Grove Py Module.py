@@ -9,7 +9,11 @@ import orchard_py_module
 import py_lib_py_module
 import sync_probe_caches_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
+import version_control_merge_py_module
 import version_control_py_module
+import version_control_remote_py_module
+import version_control_worktree_py_module
 
 
 # Every step is taken in the folder being synced, through `@Version Control` and through
@@ -17,8 +21,8 @@ import version_control_py_module
 # of the code is older than the one running, so nothing here imports or
 # assumes what that copy holds.
 
-_REMOTE = version_control_py_module.REMOTE_NAME
-_UPSTREAM = version_control_py_module.UPSTREAM_NAME
+_REMOTE = version_control_remote_py_module.REMOTE_NAME
+_UPSTREAM = version_control_remote_py_module.UPSTREAM_NAME
 _REGENERATE = "sync_probe_caches_py_script"
 # What `@Create a Grove` wrote as a plant's first commit, before a plant kept
 # its source's history: the plant's name, its source's, and the source's commit.
@@ -85,7 +89,7 @@ def preview_sync(*, folder: Path | None = None, source: str | None = None) -> di
 	conflicts: list[str] = []
 	if not fast_forward:
 		generated = sync_probe_caches_py_module.generated_paths()
-		_, conflicting = version_control_py_module.preview_merge(head=head, commit=commit, root=root)
+		_, conflicting = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
 		conflicts = [path for path in conflicting if path not in generated]
 	return {
 		**base,
@@ -206,7 +210,7 @@ def abort_sync(*, folder: Path | None = None) -> dict:
 
 def _folder(folder: Path | None) -> Path:
 	root = (py_bootstrap.GROVE_FOLDER_ROOT if folder is None else folder).resolve()
-	if not root.is_dir() or version_control_py_module.worktree_root(root=root) != root:
+	if not root.is_dir() or version_control_worktree_py_module.worktree_root(root=root) != root:
 		raise ValueError(
 			f"{root} is not the folder of a `@Grove`, or that of a `@Work Grove` in one, "
 			"so there is nothing to sync there"
@@ -217,7 +221,7 @@ def _folder(folder: Path | None) -> Path:
 def _folder_base(root: Path) -> dict:
 	return {
 		"folder": str(root),
-		"version_control_branch": version_control_py_module.current_version_control_branch(root=root),
+		"version_control_branch": version_control_branch_py_module.current_version_control_branch(root=root),
 		"head": version_control_py_module.current_commit(root=root),
 	}
 
@@ -240,7 +244,7 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	if source is not None:
 		source = str(Path(source).resolve()) if Path(source).is_dir() else source
 	else:
-		source = version_control_py_module.remote_address(_UPSTREAM, root=root)
+		source = version_control_remote_py_module.remote_address(_UPSTREAM, root=root)
 	if source is None and orchard is None:
 		return _refused(
 			{"folder": str(root)},
@@ -254,12 +258,12 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 	# Keep the address used to connect out of every report, including
 	# refusals before the source is read.
 	address = source or str(heirloom)
-	base = {**_folder_base(root), "source": version_control_py_module.display_address(address, abbreviate=False)}
+	base = {**_folder_base(root), "source": version_control_remote_py_module.display_address(address, abbreviate=False)}
 	if heirloom is None or Path(address) != heirloom:
 		return root, base, address
-	own = version_control_py_module.remote_address(_REMOTE, root=root)
-	official = version_control_py_module.remote_address(_REMOTE, root=heirloom)
-	if own is not None and official is not None and version_control_py_module.same_repository(own, right=official):
+	own = version_control_remote_py_module.remote_address(_REMOTE, root=root)
+	official = version_control_remote_py_module.remote_address(_REMOTE, root=heirloom)
+	if own is not None and official is not None and version_control_remote_py_module.same_repository(own, right=official):
 		return _refused(
 			base,
 			status="cloned",
@@ -277,11 +281,11 @@ def _find(folder: Path | None, *, source: str | None) -> tuple[Path, dict, str] 
 # ---------------------------------------------------------------------------
 
 def _name(base: dict) -> str:
-	return version_control_py_module.repository_name(base["source"])
+	return version_control_remote_py_module.repository_name(base["source"])
 
 
 def _read_source(base: dict, *, address: str, root: Path) -> dict:
-	return {**base, "commit": version_control_py_module.source_commit(address, root=root)}
+	return {**base, "commit": version_control_remote_py_module.source_commit(address, root=root)}
 
 
 def _holds(base: dict, *, root: Path) -> bool:

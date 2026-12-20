@@ -6,7 +6,7 @@ A `@Remote Repository` is a copy of a `@Grove` on the `@Version Control Forge` c
 
 ## A `@Grove` Has One
 
-A `@Grove` has a `@Remote Repository` when its `@Version Control Repository` has a `@Version Control - Remote` named `origin`. Under `@Grove - Planting`, a clone starts with a `@Remote Repository`. Under `@Create a Grove - Steps - No Origin`, a newly planted `@Grove` starts without one, even if its source has one. A `@Grove` without a `@Remote Repository` uses `@Landing - Local Landing` on its own `@Machine`. No step requires a `@Remote Repository`.
+A `@Grove` has a `@Remote Repository` when its `@Version Control Repository` has a `@Version Control Remote` named `origin`. Under `@Grove - Planting`, a clone starts with a `@Remote Repository`. Under `@Create a Grove - Steps - No Origin`, a newly planted `@Grove` starts without one, even if its source has one. A `@Grove` without a `@Remote Repository` uses `@Landing - Local Landing` on its own `@Machine`. No step requires a `@Remote Repository`.
 
 A `@Grove` gets a new `@Remote Repository` only when `@The User` asks for one.
 

@@ -5,7 +5,9 @@ from pathlib import Path
 
 import py_lib_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_worktree_py_module
 import work_grove_py_module
 
 
@@ -148,7 +150,7 @@ def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 # ---------------------------------------------------------------------------
 
 def _missing_from_staging_branch(*, grove: Path, commit: str) -> list[dict]:
-	staging = version_control_py_module.branch_commit(_STAGING_BRANCH, root=grove)
+	staging = version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
 	if staging is None:
 		raise RetireAWorkGroveError("The `@Staging Branch` is missing")
 	return [
@@ -162,7 +164,7 @@ def _missing_from_staging_branch(*, grove: Path, commit: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def _not_landed(base: dict, *, grove: Path) -> dict | None:
-	commit = version_control_py_module.branch_commit(base["work_grove_branch"], root=grove)
+	commit = version_control_branch_py_module.branch_commit(base["work_grove_branch"], root=grove)
 	if commit is None:
 		return None
 	commits = _missing_from_staging_branch(grove=grove, commit=commit)
@@ -224,13 +226,13 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 
 
 def _delete_work_grove_branch(*, grove: Path, work_grove_branch: str) -> str | None:
-	commit = version_control_py_module.branch_commit(work_grove_branch, root=grove)
+	commit = version_control_branch_py_module.branch_commit(work_grove_branch, root=grove)
 	if commit is None:
 		return None
 	if _missing_from_staging_branch(grove=grove, commit=commit):
 		raise RetireAWorkGroveError(f"{work_grove_branch} gained a commit the `@Staging Branch` lacks, so it was kept")
 	try:
-		version_control_py_module.delete_branch(work_grove_branch, expected=commit, root=grove)
+		version_control_branch_py_module.delete_branch(work_grove_branch, expected=commit, root=grove)
 	except RuntimeError as exc:
 		raise RetireAWorkGroveError(str(exc)) from exc
 	return commit
@@ -241,7 +243,7 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 	folder = Path(base["work_grove"])
 	grove = Path(base["primary_grove_folder"])
 	work_grove_branch = base["work_grove_branch"]
-	if version_control_py_module.branch_commit(_STAGING_BRANCH, root=grove) is None:
+	if version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove) is None:
 		raise RetireAWorkGroveError("this `@Grove - Primary` has no `@Staging Branch` to check the `@Work Grove` against")
 	if work_grove_py_module.runs_inside(folder, root=root):
 		return _refused(
@@ -254,13 +256,13 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 		)
 
 	try:
-		registered = version_control_py_module.registered_worktrees(root=grove)
+		registered = version_control_worktree_py_module.registered_worktrees(root=grove)
 	except RuntimeError as exc:
 		raise RetireAWorkGroveError(str(exc)) from exc
 	is_registered = folder in registered
 	if is_registered and registered[folder].version_control_branch != work_grove_branch:
 		raise RetireAWorkGroveError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}; it is left alone")
-	if not is_registered and version_control_py_module.branch_commit(work_grove_branch, root=grove) is None:
+	if not is_registered and version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is None:
 		if folder.exists():
 			return _left_over(base, folder=folder, work_grove_branch_deleted=None)
 		raise RetireAWorkGroveError(f"there is no `@Work Grove` named {name}: no folder at {folder} and no {work_grove_branch}")
@@ -276,7 +278,7 @@ def retire(name: str, *, settled: str | None = None, root: Path | None = None) -
 
 	if is_registered:
 		try:
-			version_control_py_module.remove_worktree(folder, name=work_grove_branch, root=grove)
+			version_control_worktree_py_module.remove_worktree(folder, name=work_grove_branch, root=grove)
 		except RuntimeError as exc:
 			return _refused(base, status="remove_refused", reason=f"Could not remove {folder}. {exc}")
 	work_grove_branch_deleted = _delete_work_grove_branch(grove=grove, work_grove_branch=work_grove_branch)

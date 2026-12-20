@@ -226,7 +226,7 @@ str | None
 
 ## landings
 
-Return the `commit` and `title` of each `@Landing` through `until`, newest first, omitting any `@Version Control - Merge` within a `@Staging Changeset`.
+Return the `commit` and `title` of each `@Landing` through `until`, newest first, omitting any `@Version Control Merge` within a `@Staging Changeset`.
 
 ### Use
 
@@ -655,7 +655,7 @@ Merge `commit` into the current `@Version Control Branch` of the `@Grove` with t
 
 `merge_in` does nothing when the current `@Version Control Branch` already contains `commit`. If the current `@Version Control Branch` has no commits of its own, `merge_in` fast-forwards it.
 
-Before opening a merge, `merge_in` lists any work that the merge would include or overwrite through `@Version Control Py Module Wrapper - merge_blockers`. If untracked files block the merge, the refusal lists each path returned by `untracked_in_the_way`.
+Before opening a merge, `merge_in` lists any work that the merge would include or overwrite through `@Version Control Merge Py Module Wrapper - merge_blockers`. If untracked files block the merge, the refusal lists each path returned by `untracked_in_the_way`.
 
 If a preview finds conflicts only in generated files, `merge_in` merges, regenerates the files and concludes the merge in one call. A conflict in any other file blocks the merge unless `open_merge` is set. `merge_in` concludes or aborts only a merge it opened itself.
 

@@ -9,7 +9,7 @@ import py_bootstrap
 
 import create_a_grove_py_module
 import orchard_py_module
-import version_control_py_module
+import version_control_remote_py_module
 
 
 def _make_grove(folder: Path) -> Path:
@@ -235,10 +235,10 @@ def test_plant_is_given_no_origin_and_names_its_source_upstream(tmp_path: Path, 
 	sandbox = tmp_path / "Sandbox"
 	_plant(source, sandbox=sandbox, monkeypatch=monkeypatch)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", source)
-	assert version_control_py_module.has_remote()
+	assert version_control_remote_py_module.has_remote()
 	# No remote of the source's own comes along, and nothing lands in the source.
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", sandbox)
-	assert not version_control_py_module.has_remote()
+	assert not version_control_remote_py_module.has_remote()
 	assert _read("remote", root=sandbox) == "upstream"
 	assert _read("remote", "get-url", "upstream", root=sandbox) == str(source.resolve())
 	assert _read("for-each-ref", "refs/remotes", root=sandbox) == ""

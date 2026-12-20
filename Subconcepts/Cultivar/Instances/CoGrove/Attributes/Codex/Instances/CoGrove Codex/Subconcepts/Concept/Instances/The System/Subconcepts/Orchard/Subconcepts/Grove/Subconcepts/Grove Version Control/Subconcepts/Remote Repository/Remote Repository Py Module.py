@@ -10,12 +10,12 @@ from pathlib import Path
 import github_forge_py_module
 import grove_version_control_py_module
 import orchard_py_module
-import version_control_py_module
+import version_control_remote_py_module
 
 
 _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
 _MAIN_BRANCH = grove_version_control_py_module.MAIN_BRANCH
-_REMOTE = version_control_py_module.REMOTE_NAME
+_REMOTE = version_control_remote_py_module.REMOTE_NAME
 # The file of the `@Remote Quality Gate`, at the place `@GitHub Forge - Check File` fixes for it.
 _REMOTE_QUALITY_GATE_FILE = ".github/workflows/quality-gate.yml"
 # The token is the one `gh` holds for its login on this `@Machine`.
@@ -66,7 +66,7 @@ class NotGitHub(github_forge_py_module.Refused):
 # ---------------------------------------------------------------------------
 
 def open_remote() -> github_forge_py_module.Remote:
-	address = version_control_py_module.remote_address(_REMOTE, as_written=True)
+	address = version_control_remote_py_module.remote_address(_REMOTE, as_written=True)
 	if address is None:
 		raise RuntimeError(f"No address was found for `{_REMOTE}`.")
 	found = github_forge_py_module.repository_at(address)
@@ -141,17 +141,17 @@ def check_make_a_landing_access(remote: github_forge_py_module.Remote) -> list[d
 # ---------------------------------------------------------------------------
 
 def push_staging_changeset(remote: github_forge_py_module.Remote, *, commit: str, name: str) -> None:
-	version_control_py_module.push(
+	version_control_remote_py_module.push(
 		branches={name: commit}, tags=[], send=partial(github_forge_py_module.push, remote)
 	)
 
 
-def published_names(remote: github_forge_py_module.Remote) -> version_control_py_module.RemoteNames:
-	return version_control_py_module.remote_names(read=partial(github_forge_py_module.remote_refs, remote))
+def published_names(remote: github_forge_py_module.Remote) -> version_control_remote_py_module.RemoteNames:
+	return version_control_remote_py_module.remote_names(read=partial(github_forge_py_module.remote_refs, remote))
 
 
 def publish_names(remote: github_forge_py_module.Remote, *, branches: list[str], tags: list[str]) -> None:
-	version_control_py_module.push(
+	version_control_remote_py_module.push(
 		branches=dict.fromkeys(branches),
 		tags=tags,
 		send=partial(github_forge_py_module.push, remote, seconds=_FIRST_PUSH_SECONDS),
@@ -159,11 +159,11 @@ def publish_names(remote: github_forge_py_module.Remote, *, branches: list[str],
 
 
 def follow_staging_branch(remote: github_forge_py_module.Remote) -> None:
-	version_control_py_module.follow_branch(_STAGING_BRANCH, receive=partial(github_forge_py_module.fetch, remote))
+	version_control_remote_py_module.follow_branch(_STAGING_BRANCH, receive=partial(github_forge_py_module.fetch, remote))
 
 
 def follow_release(remote: github_forge_py_module.Remote, *, tag: str) -> None:
-	version_control_py_module.follow_branch(
+	version_control_remote_py_module.follow_branch(
 		_MAIN_BRANCH, tag=tag, receive=partial(github_forge_py_module.fetch, remote)
 	)
 
@@ -255,7 +255,7 @@ def _progress(message: str) -> None:
 def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
 	# Only a `@Grove` that lands on a `@Remote Repository` signs in to one. The `@Heirloom` is left as
 	# cloned, and lands nothing.
-	if not version_control_py_module.has_remote(root=root):
+	if not version_control_remote_py_module.has_remote(root=root):
 		return "ok", "no `@Remote Repository`, so nothing signs in to one"
 	if orchard_py_module.orchard_place(root=root)[0] == orchard_py_module.HEIRLOOM_GROVE:
 		return "ok", "`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`"

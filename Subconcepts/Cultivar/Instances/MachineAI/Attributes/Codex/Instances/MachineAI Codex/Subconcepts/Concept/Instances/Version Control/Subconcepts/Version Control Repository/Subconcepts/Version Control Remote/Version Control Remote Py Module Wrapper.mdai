@@ -1,0 +1,704 @@
+# Version Control Remote Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import version_control_remote_py_module
+```
+
+---
+
+## REMOTE_NAME
+
+The default `@Version Control Remote` for sharing work, `origin`.
+
+### Type
+
+str
+
+---
+
+## UPSTREAM_NAME
+
+The `@Version Control Remote` named `upstream` that identifies the source of a `@Grove` under `@Create a Grove - Steps - Upstream`.
+
+### Type
+
+str
+
+---
+
+## add_remote
+
+Name another `@Version Control Repository` locally. Leave an existing name alone and report a failure if the name is taken.
+
+### Use
+
+```
+add_remote(
+	<name>,
+	address=<address>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### address
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## has_remote
+
+Whether the `@Version Control Repository` has a `@Version Control Remote` named `origin`.
+
+### Use
+
+```
+has_remote(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+### Raises
+
+`RuntimeError` if the list of remotes cannot be read. Only a successful read can return false.
+
+---
+
+## remote_address
+
+The address this `@Machine` uses for a `@Version Control Remote`.
+
+### Use
+
+```
+remote_address(
+	<name>,
+	as_written=<as_written>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### as_written
+
+##### Description
+
+Return the original address, even where the `@Machine` uses another to reach it.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The address or `None` when the name has none.
+
+#### Type
+
+str | None
+
+### Raises
+
+`RuntimeError` if the settings cannot be read.
+
+---
+
+## display_address
+
+Give the address for a report without a sign-in embedded in a URL.
+
+### Use
+
+```
+display_address(
+	<address>,
+	abbreviate=<abbreviate>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### abbreviate
+
+##### Description
+
+Omit the usual repository suffix. Give `False` to preserve the source path in full.
+
+##### Type
+
+bool
+
+##### Default
+
+True
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## same_repository
+
+Whether two addresses name the same `@Version Control Repository`, allowing for differences in sign-in and transport.
+
+### Use
+
+```
+same_repository(
+	<left>,
+	right=<right>
+)
+```
+
+### Arguments Table
+
+#### left
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### right
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## repository_name
+
+The name of a `@Version Control Repository` at this address.
+
+### Use
+
+```
+repository_name(
+	<address>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## local_source
+
+The absolute path of a local source. Return `None` for an address reached through a transport.
+
+### Use
+
+```
+local_source(
+	<address>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Path | None
+
+---
+
+## pending_remote
+
+The address kept for an unfinished setup of a `@Version Control Remote` in this repository, or `None` when none is pending.
+
+### Use
+
+```
+pending_remote(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## remember_pending_remote
+
+Keep the address of a `@Version Control Remote` here for the next attempt at setup. Give `None` to clear it when setup finishes.
+
+### Use
+
+```
+remember_pending_remote(
+	<address>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str | None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## RemoteNames
+
+The current names on a `@Version Control Remote`. `branches` maps each `@Version Control Branch` name to its commit id. `tags` maps each `@Version Control - Tag` name to its value, as `@Version Control Py Module Wrapper - tags` does locally.
+
+---
+
+## remote_names
+
+Ask the remote which names it holds now. The files and local names stay in place.
+
+### Use
+
+```
+remote_names(
+	read=<read>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### read
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[[], dict[str, str]] | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+RemoteNames
+
+---
+
+## remote_branch_commit
+
+Read the current commit on a `@Version Control Branch` of `origin`, bringing over its history and tags without moving any local `@Version Control Branch`.
+
+### Use
+
+```
+remote_branch_commit(
+	<name>,
+	seconds=<seconds>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### seconds
+
+##### Description
+
+How long to wait for the remote.
+
+##### Type
+
+int
+
+##### Default
+
+60
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` when the remote does not supply the commit in time.
+
+---
+
+## source_commit
+
+Read the current commit of another `@Version Control Repository` and make its history available here. Leave local names and files alone.
+
+### Use
+
+```
+source_commit(
+	<source>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Description
+
+A path or address.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` when the commit or its history cannot be read.
+
+---
+
+## push
+
+Send the chosen work to the remote. No other name is sent. No work is sent for an empty selection.
+
+### Use
+
+```
+push(
+	branches=<branches>,
+	tags=<tags>,
+	send=<send>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### branches
+
+##### Description
+
+The names to update, each with a commit id or `None` to send the local `@Version Control Branch` of that name.
+
+##### Required
+
+##### Type
+
+dict[str, str | None]
+
+#### tags
+
+##### Description
+
+Local tags to send under their own names.
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### send
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[..., None] | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+A refusal if an update would lose history or replace an existing tag. A supplied transfer keeps its own refusal.
+
+---
+
+## follow_branch
+
+Bring the named local `@Version Control Branch` up to date with the remote. Each `@Version Control - Tag` the remote holds on that history arrives too, even when the work itself is already here. Leave the open folder alone.
+
+### Use
+
+```
+follow_branch(
+	<name>,
+	tag=<tag>,
+	receive=<receive>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### tag
+
+##### Description
+
+Also bring over this `@Version Control - Tag` under its own name.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### receive
+
+##### Description
+
+The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+
+##### Type
+
+Callable[..., None] | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` when the remote is unreachable, the histories have parted or the move would change an open folder. A supplied transfer keeps its own refusal.
