@@ -113,13 +113,17 @@ def _mac_banner(notification: dict, *, app_name: str) -> None:
 		arguments += ["-open", notification["opens"]]
 	try:
 		done = _run_terminal_notifier(arguments)
+	except FileNotFoundError as exc:
+		raise operating_system_py_module.OperatingSystemError(
+			f"`{_TERMINAL_NOTIFIER}` is missing. Run `brew install {_TERMINAL_NOTIFIER}` and check PATH"
+		) from exc
 	except (OSError, subprocess.SubprocessError) as exc:
 		raise operating_system_py_module.OperatingSystemError(f"`{_TERMINAL_NOTIFIER}` does not run here: {exc}") from exc
 	if done.returncode != 0:
 		# Where macOS holds its notifications off, terminal-notifier says so, and how to turn them on.
 		said = " ".join((done.stderr or done.stdout).split())
 		raise operating_system_py_module.OperatingSystemError(
-			f"`{_TERMINAL_NOTIFIER}` did not show the notification: {said or 'it gave no reason'}"
+			f"`{_TERMINAL_NOTIFIER}` did not show the notification: {said.rstrip('.') or 'it gave no reason'}"
 		)
 
 

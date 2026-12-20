@@ -136,17 +136,21 @@ def test_on_a_mac_notifications_held_off_are_not_shown_and_say_why(mac) -> None:
 		"shown": False,
 		"why": (
 			"`terminal-notifier` did not show the notification: Notifications are turned off for this "
-			"application. Enable them in System Settings > Notifications.."
+			"application. Enable them in System Settings > Notifications."
 		),
 	}
 
 
-@pytest.mark.parametrize(
-	"raised",
-	[FileNotFoundError(2, "No such file or directory"), subprocess.TimeoutExpired(cmd="terminal-notifier", timeout=30)],
-)
-def test_on_a_mac_with_no_terminal_notifier_nothing_shows_and_nothing_is_raised(mac, raised) -> None:
-	mac(raises=raised)
+def test_a_mac_without_the_notifier_needs_the_command(mac) -> None:
+	mac(raises=FileNotFoundError(2, "No such file or directory"))
+	shown = _show(_KETTLE)
+	assert shown["shown"] is False
+	assert "brew install terminal-notifier" in shown["why"]
+	assert "System Settings" not in shown["why"]
+
+
+def test_a_timeout_does_not_ask_for_another_install(mac) -> None:
+	mac(raises=subprocess.TimeoutExpired(cmd="terminal-notifier", timeout=30))
 	shown = _show(_KETTLE)
 	assert shown["shown"] is False
 	assert shown["why"].startswith("`terminal-notifier` does not run here: ")
