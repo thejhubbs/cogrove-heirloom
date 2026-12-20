@@ -1,0 +1,33 @@
+# Measures Guide Attention
+
+An `@Agent` can measure far more of the work than it can read closely. Use the measure to choose where to look and the work there to judge what needs changing.
+
+---
+
+## Body
+
+A useful measure can be a poor target. The longest `@Spec` may have several promises tangled together or a long table exactly where it belongs. Shortening either file brings the number down. Only a reader can say what became easier to understand.
+
+---
+
+## Test
+
+Once the measure has drawn attention here, what in the work itself warrants a change?
+
+---
+
+## `@Example Block`
+
+The library wants to find books its readers struggle to get.
+
+### Bad
+
+```
+Buy a second copy of every book reserved ten times this month.
+```
+
+### Good
+
+```
+Start with the most frequently reserved books. Find out how long readers wait and what would get a copy to them sooner.
+```
