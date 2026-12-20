@@ -43,9 +43,17 @@ The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judgin
 
 ## The Steps
 
+### Check What Belongs on the Card
+
+Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. What would you ask for if nobody had suggested a solution?
+
 ### Advance One Stage
 
 What would it take to reach the next stage that applies to this work? Do that work and bring the card up to date.
+
+Keep what you found distinct from what has been decided. Where two promises pull in different directions, follow `@Orchestrate a Review Digest - Judging the Work - Finding a Foundational Tension`. Leave an open question visible even when you can recommend an answer.
+
+Change any setting on the card as the work warrants, including its name, `@Backlog Item - Category` and `@Backlog Item - Readiness`. Name the work as you understand it now. While the solution is open, choose a name that will still fit if the proposed solution changes.
 
 ---
 
