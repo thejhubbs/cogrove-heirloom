@@ -1,0 +1,49 @@
+# Tend a Grove Skill
+
+---
+
+## Use
+
+```
+`@Tend a Grove Skill`
+```
+
+---
+
+## Goal
+
+Choose the `@Backlog Item` most worth doing now for this `@Grove` and advance it one stage through `@Review a Backlog Item Skill`.
+
+---
+
+## Preparation
+
+Read the application files under `@Grove Standard - Named Files`. Use `@Grove Maturity` to tell what the people this `@Grove` serves should be able to count on today.
+
+Read `@Backlog Item` and look through the open cards. Check what the strongest candidates say against the work itself. Where a card gives a reason to wait, find out whether that reason still holds.
+
+---
+
+## The Steps
+
+### Choose One Card
+
+What would someone gain if this work went ahead now? Use `@Orchestrate a Review Digest - Judging the Work` to weigh that gain against what would have to wait.
+
+If no card warrants work you can undertake now, leave the `@Grove` as it stands and say why in the `@AI Chat - Report`.
+
+### Advance the Card
+
+Run `@Review a Backlog Item Skill` once on the chosen card. In that review, judge the size of the next stage before undertaking it. If it is too large to take as a whole, divide the work on that card and stop there. Give each piece an outcome someone can check. Keep the card at the stage the work has actually reached.
+
+---
+
+## Completeness Condition
+
+`@The User` can tell why this work deserved the pass and what changed. Whoever picks up the card can see what is settled and what still stands in the way. The decision to go on rests with `@The User`.
+
+---
+
+## Returns
+
+`@AI Chat - Report`

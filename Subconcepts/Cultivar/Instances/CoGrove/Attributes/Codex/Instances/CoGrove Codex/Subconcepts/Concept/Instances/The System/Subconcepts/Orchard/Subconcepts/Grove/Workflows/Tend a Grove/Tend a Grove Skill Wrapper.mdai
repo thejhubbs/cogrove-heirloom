@@ -1,0 +1,21 @@
+# Tend a Grove Skill Wrapper
+
+---
+
+## Use
+
+```
+`@Tend a Grove Skill`
+```
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` on the choice and how far the work got.
+
+---
+
+## Promise
+
+At most one `@Backlog Item` will be taken up for one stage. Where the work is divided, the pieces will be left on that card for another pass. If nothing warrants work now, the `@Grove` will be left as it stands.
