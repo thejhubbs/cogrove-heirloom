@@ -1,0 +1,19 @@
+# WSL OS File Template
+
+---
+
+## Instructions
+
+`@Operating System Py Script` files this `@Artifact` when `@Operating System - Detection` finds `@WSL OS` or one of its variants here. Put requirements shared by those systems in the format below.
+
+---
+
+## Format
+
+```mdai
+# WSL OS Artifact
+
+---
+
+## Detected
+```

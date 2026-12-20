@@ -1,0 +1,25 @@
+# Operating System Py Script Wrapper
+
+File the `@Artifact` of each `@Operating System` detected here and leave stubs for the rest of the supported family.
+
+---
+
+## Use
+
+```
+pycli operating_system_py_script
+```
+
+---
+
+## Returns
+
+JSON from `@Operating System Py Module Wrapper - file_artifacts` with exit 0, or `{"error": "<message>"}` with exit 1 where detection, reading, preserving or writing failed.
+
+---
+
+## Before Installation
+
+```
+python py_entry.py operating_system_py_script
+```

@@ -30,7 +30,7 @@ As in `@Bring Staging In - The Remote Comes First`, `@Version Control` uses the 
 
 ## Untracked Files Stay in Place
 
-The sync leaves every untracked file untouched, including ignored files and every `@Artifact`. If the newer `@Heirloom` tracks a file at a path occupied by an untracked file, the sync lists each such path and moves nothing.
+The move leaves each untracked file in place, including ignored files and each `@Artifact`. Once the move succeeds the steps of `@Install What Arrived` can refresh the local files they manage. If the newer `@Heirloom` tracks a file at a path occupied by an untracked file, the sync lists each such path and moves nothing.
 
 ---
 
@@ -72,7 +72,7 @@ As in `@Bring Staging In - An Artifact Stays Behind`, the sync names each `Artif
 
 ### Artifacts Wanted
 
-After the update, the sync lists the `@Artifact`s missing from the `@Heirloom` according to `@Stub Artifacts - The List Is Read`.
+After `@Install What Arrived` has refreshed the local choices, the sync lists each `@Artifact` still missing from the `@Heirloom` according to `@Stub Artifacts - The List Is Read`. A file written by `@Operating System Py Script` needs no further attention.
 
 ---
 

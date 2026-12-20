@@ -25,3 +25,9 @@ The name a notification is shown under. Where the `@Operating System` lets a pro
 ## Link
 
 A notification carries at most one link, which a click on its body opens. The `@Operating System` opens the link, whether or not the process that showed the notification is still there.
+
+---
+
+## On a Mac
+
+If `@Check a Grove` reports that `terminal-notifier` is missing, install it as `@Mac OS - Package Manager` directs. If it is installed but no notification appears, run `terminal-notifier -diagnose`. Where notifications are off, give the app permission as `@Mac OS - Quirks - A Notification Waits for Leave` describes.

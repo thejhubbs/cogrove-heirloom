@@ -205,10 +205,10 @@ def _carried(
 		"stranded_artifacts": grove_version_control_py_module.stranded_artifacts(
 			old_head=old, head=head
 		),
-		**_artifacts_wanted(root),
 	}
 	arrived = install_what_arrived_py_module.install_what_arrived(root=root, run_in_grove=run_in_grove)
 	report.update(
+		**_artifacts_wanted(root),
 		steps=arrived["steps"],
 		findings=_new_findings(before=before, after=arrived["findings"]),
 		# A tracked file a step wrote, which the next sync would refuse over.

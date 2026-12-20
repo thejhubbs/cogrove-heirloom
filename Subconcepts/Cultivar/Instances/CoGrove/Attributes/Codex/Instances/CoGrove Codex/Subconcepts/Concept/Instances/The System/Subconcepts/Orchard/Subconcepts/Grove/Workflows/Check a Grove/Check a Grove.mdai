@@ -58,7 +58,7 @@ Each such `@Concept` defines `check_grove(*, root, environ)` in its `@Py Module`
 
 ## Entry
 
-`@Check a Grove` is one of the two that `@Py CLI - Grove Resolution` allows with no `.venv`.
+`@Py CLI - Grove Resolution` allows `@Operating System Py Script`, `@Check a Grove` and `@Install Dependencies` before `.venv` exists. `@Git` must be able to list the files before the hooks can collect their declarations.
 
 ---
 

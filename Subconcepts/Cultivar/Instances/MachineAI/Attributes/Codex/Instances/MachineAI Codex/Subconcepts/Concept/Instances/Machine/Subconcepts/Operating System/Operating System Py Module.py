@@ -8,6 +8,9 @@ from platform import freedesktop_os_release, release as platform_release
 
 import py_bootstrap
 
+import artifact_history_py_module
+import install_what_arrived_py_module
+import py_lib_py_module
 from concept_py_module import Concept, folder_ancestry
 from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
 from mdai_file_py_module import MdaiError, MdaiFile, MdaiKeyLine
@@ -182,3 +185,60 @@ def way_here[Way](ways: Mapping[str, Way | None], *, job: str) -> Way:
 	if folder_ancestry(member.to_folder_path().parts)[0] != root:
 		raise OperatingSystemError(f"`@{system}` falls outside the supported family of `@{root}`")
 	return way
+
+
+# ---------------------------------------------------------------------------
+# The local declarations of the systems detected here
+# ---------------------------------------------------------------------------
+
+def _contents(template: Path, *, title: str) -> str:
+	body = MdaiFile.from_path(template).get_mdai_heading("Format").mdai_heading_body_text
+	if not body.startswith("```mdai\n") or not body.endswith("\n```"):
+		raise OperatingSystemError(f"{template} needs one mdai fence under Format")
+	text = body.removeprefix("```mdai\n").removesuffix("```")
+	file = MdaiFile.from_text(text)
+	if file.mdai_file_title != title or not file.mdai_body_sections:
+		raise OperatingSystemError(f"{template} needs the title {title} and a body")
+	return text
+
+
+def file_artifacts() -> dict:
+	root = py_bootstrap.GROVE_FOLDER_ROOT
+	family = _supported_root()
+	records = {record.name: record for record in system_records()}
+	detected = [this_system()]
+	while parent := records[detected[-1]].parent:
+		detected.append(parent)
+	if detected[-1] != family:
+		raise OperatingSystemError(f"`@{detected[0]}` falls outside the supported family of `@{family}`")
+
+	# Read the templates before changing any file. The others get stubs even
+	# where an earlier checkout still has the declarations of another machine.
+	changes: dict[Path, str] = {}
+	for name in records:
+		folder = _location(name, root=root).to_folder_path()
+		if folder_ancestry(folder.parts)[0] != family:
+			continue
+		title = f"{name} Artifact"
+		path = folder / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
+		template = folder / f"{name} File Template.mdai"
+		text = _contents(template, title=title) if name in detected else MdaiFile.create(mdai_file_title=title).render()
+		if not path.is_file() or path.read_bytes() != text.encode("utf-8"):
+			changes[path] = text
+	if changes and not py_lib_py_module.is_work_grove(root=root):
+		for path in changes:
+			if path.is_file():
+				artifact_history_py_module.preserve(path.relative_to(root).as_posix(), root=root)
+	for path, text in changes.items():
+		path.parent.mkdir(parents=True, exist_ok=True)
+		path.write_text(text, encoding="utf-8", newline="\n")
+	return {"detected": detected, "written": [path.relative_to(root).as_posix() for path in changes]}
+
+
+def install() -> list[dict]:
+	result = file_artifacts()
+	return [install_what_arrived_py_module.step(
+		"operating system", command_line="pycli operating_system_py_script",
+		state=install_what_arrived_py_module.DONE if result["written"] else install_what_arrived_py_module.NOT_NEEDED,
+		**result,
+	)]

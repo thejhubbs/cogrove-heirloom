@@ -63,9 +63,8 @@ from py_lib_py_module import configure_utf8_stdout, emit_error  # noqa: E402
 
 _INSTALL_PY_SCRIPT = "install_dependencies_py_script"
 # Each `@Py Script` that runs on the Python of the `@Machine` when `.venv` is missing:
-# the one that creates it, and the one that reports it missing. Both are
-# stdlib-only.
-_NO_VENV_PY_SCRIPTS = (_INSTALL_PY_SCRIPT, "check_a_grove_py_script")
+# file the local requirements, check the folder or create the environment.
+_NO_VENV_PY_SCRIPTS = (_INSTALL_PY_SCRIPT, "check_a_grove_py_script", "operating_system_py_script")
 
 
 def venv_python(root: Path) -> Path | None:
