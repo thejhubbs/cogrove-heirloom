@@ -1,0 +1,38 @@
+# Review a Contribution Skill Wrapper
+
+Someone opened a `@Version Control Forge - Pull Request`, a stranger or another project sent a fix.
+
+---
+
+## Use
+
+```
+`@Review a Contribution Skill`
+Pull Request: <Number>
+```
+
+---
+
+## Arguments Table
+
+### Pull Request
+
+#### Description
+
+The number of the `@Version Control Forge - Pull Request` that holds the contribution.
+
+#### Default
+
+The open contributions will be listed for `@The User` to choose from.
+
+---
+
+## Outcome
+
+A `@Landing` of the work `@The User` accepts.
+
+---
+
+## Promise
+
+The contribution will be understood before any of it runs here, and what `@The User` accepts will fit this `@Grove` as if it had been made here.

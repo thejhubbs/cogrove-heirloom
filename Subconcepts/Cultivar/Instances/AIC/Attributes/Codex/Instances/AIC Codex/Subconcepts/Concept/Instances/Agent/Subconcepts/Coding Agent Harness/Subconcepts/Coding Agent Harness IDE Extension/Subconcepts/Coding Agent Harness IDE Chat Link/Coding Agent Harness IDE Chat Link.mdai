@@ -1,0 +1,15 @@
+# Coding Agent Harness IDE Chat Link
+
+An `@AI Chat - Link` that opens the extension of a `@Coding Agent Harness` in the `@IDE` with a prompt ready for `@The User` to read.
+
+---
+
+## When a Link Is Available
+
+The harness supplies the extension ID and the destination within that extension. `@IDE Launch` makes the link. Opening it leaves the prompt for `@The User` to send or change.
+
+---
+
+## When a Link Is Unavailable
+
+A caller learns when the chosen extension has no known way to open the prompt. It can show the prompt for `@The User` to take to an `@AI Chat`. It cannot count on this shortcut for every `@Coding Agent Harness`.

@@ -1,6 +1,6 @@
 # IDE Py Module Wrapper
 
-Each value is read from the one `@Instance` of `@IDE`, where `@IDE File Template` says code finds it.
+The `@Instance` named under `@IDE - Support` gives the editor settings and the lines its `@IDE - CLI` accepts. `@IDE File Template` says where code reads them.
 
 ---
 
@@ -14,13 +14,13 @@ import ide_py_module
 
 ## IdeError
 
-A `RuntimeError`, raised where `@IDE` has other than one `@Instance`, or where the `@Instance` gives no value that is asked for.
+A `RuntimeError`, raised when `@IDE - Support` fails to identify one filed editor or the editor gives no value for what the caller asks. `@IDE Launch` and `@IDE Extension Management` also raise it when they cannot carry out a request.
 
 ---
 
 ## instance_path
 
-The file of the one `@Instance` of `@IDE`.
+The file of the editor named under `@IDE - Support`. The first line declares `@External System Wrapper - Support - Uniquely Supported`. The only `@Concept Reference` after it names the `@Instance`.
 
 ### Use
 
@@ -72,6 +72,61 @@ str
 
 ---
 
+## request
+
+Run a `@Command` for the `@IDE` and return what it wrote to standard output without surrounding whitespace. `@IDE Launch` and `@IDE Extension Management` use this to recognize an editor refusal even when the exit code is zero.
+
+### Use
+
+```
+request(
+	<line>,
+	timeout=<timeout>
+)
+```
+
+### Arguments Table
+
+#### line
+
+##### Description
+
+The `@Command` followed by its arguments, one per item.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### timeout
+
+##### Description
+
+How many seconds to wait for an answer.
+
+##### Type
+
+int
+
+##### Default
+
+30
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`## IdeError` if the request cannot be sent, is refused or times out.
+
+---
+
 ## install_extension_line
 
 The `@Command - Line` under `@IDE - Extensions` that installs an extension from `source`, as a list of arguments that starts with the `@IDE - CLI`, with `source` in place of its `<...>`.
@@ -90,7 +145,7 @@ install_extension_line(
 
 ##### Description
 
-The packaged file of the extension, or its ID as `publisher.name`.
+The packaged file of the extension, or its ID under `@IDE - Extensions`.
 
 ##### Positional
 
@@ -144,7 +199,7 @@ uninstall_extension_line(
 
 ##### Description
 
-The extension as `publisher.name`.
+The ID of the extension under `@IDE - Extensions`.
 
 ##### Positional
 
@@ -198,7 +253,7 @@ recommended_extensions_text(
 
 ##### Description
 
-Each extension as `publisher.name`.
+The ID of each extension under `@IDE - Extensions`.
 
 ##### Positional
 

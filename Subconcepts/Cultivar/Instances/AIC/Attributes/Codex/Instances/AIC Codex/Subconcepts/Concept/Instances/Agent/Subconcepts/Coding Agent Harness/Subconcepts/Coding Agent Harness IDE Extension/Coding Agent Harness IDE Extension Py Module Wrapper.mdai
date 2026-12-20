@@ -1,0 +1,104 @@
+# Coding Agent Harness IDE Extension Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import coding_agent_harness_ide_extension_py_module
+```
+
+---
+
+## extension_id
+
+The first code span under IDE Extension in the chosen `@Instance`, checked by `@IDE Extension Management`.
+
+### Use
+
+```
+extension_id(
+	preference=<preference>
+)
+```
+
+### Arguments Table
+
+#### preference
+
+##### Description
+
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`CodingAgentHarnessError` when the harness or extension cannot be identified.
+
+---
+
+## ide_chat_link
+
+A `@Coding Agent Harness IDE Chat Link` to the chosen extension, made by `@IDE Launch`. Returns `None` if the extension cannot offer that link or the prompt is too long. This opens nothing.
+
+### Use
+
+```
+ide_chat_link(
+	<prompt>,
+	preference=<preference>
+)
+```
+
+### Arguments Table
+
+#### prompt
+
+##### Description
+
+The text to leave for `@The User` to review and send.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### preference
+
+##### Description
+
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+### Raises
+
+`CodingAgentHarnessError` when the harness or extension cannot be identified.

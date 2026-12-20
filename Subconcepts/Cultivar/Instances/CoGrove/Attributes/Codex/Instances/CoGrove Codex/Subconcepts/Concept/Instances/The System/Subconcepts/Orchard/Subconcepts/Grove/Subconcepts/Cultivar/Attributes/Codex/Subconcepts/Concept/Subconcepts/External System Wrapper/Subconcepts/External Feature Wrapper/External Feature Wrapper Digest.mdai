@@ -1,0 +1,23 @@
+# External Feature Wrapper Digest
+
+---
+
+## What Would a Second Product Have to Do?
+
+Ask what the caller would lose if a different product took over. The answer helps identify the `@External Feature Wrapper`.
+
+### One Product Can Do Two Jobs
+
+One product can serve as both `@IDE` and `@Coding Agent Harness`. Suppose a second harness cannot install an editor extension. Which role did the first product play when it installed one? That request belongs to `@IDE - Extensions`.
+
+### A Quirk Can Matter
+
+A product might keep notes in a folder named after the place where the work was done. A move can then leave the notes behind. The person making the move needs to know that quirk. To decide whether there is an `@External Feature Wrapper` here, ask what, if anything, the caller needs every product to remember.
+
+---
+
+## Who Else Would Need This?
+
+One caller wants to remind someone about a meeting. Another wants to tell them a long calculation has finished. Both can ask for an `@Operating System Notification`. Each caller knows when to send the message and what it should say. Neither needs to discover how to put it on the screen.
+
+When one `@Cultivar` uncovers a need like this, it can add the shared work to the `@External System Wrapper` responsible for it. The first caller may run on just one `@Machine`. `@External System Wrapper Standard - Fulfillment` still calls for a trial on each supported system.

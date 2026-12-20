@@ -36,6 +36,14 @@ Removing each `@Grove` separately leaves the serving `@Heirloom` and work the `@
 
 Deleting the `@Folder` of a `@Grove` leaves the `@Machine` running things for it, and takes with it work and settings that no other copy holds. `@Delete a Grove Skill Wrapper` puts all of it to `@The User` before anything is removed, then clears what the `@Folder` leaves behind.
 
+#### Sending Work to Another `@Grove`
+
+Opening a `@Version Control Forge - Pull Request` directly can share more work than `@The User` intended. `@Contribute a Landing Skill Wrapper` builds the change on the other `@Staging Branch` and shows `@The User` exactly what would be shared.
+
+#### A Contribution From Another `@Version Control Repository`
+
+Checking out or merging a contributor's `@Version Control Forge - Pull Request` directly can run a stranger's code and change the `@Prose` an `@Agent` follows. `@Review a Contribution Skill Wrapper` tells `@The User` what the contribution does before anything from it runs here.
+
 #### Suggesting a Name, or Taking One Up
 
 `@Review a Concept Name Skill Wrapper` tests what a name tells a first-time reader and whether its words mean the same thing elsewhere in `@The System`. Anyone who proposed a name or already knows what it stands for can no longer read it as a newcomer would.
@@ -118,7 +126,7 @@ A `@Concept` declares its own `@Database Table` in a `@LocalDb Table`. Use `@Loc
 
 #### Reaching the `@Operating System` From Code
 
-Code can request an `@Operating System - Job`, such as showing a notification or keeping a program running, with the same call on every `@Operating System`. The result tells the caller if the job could not be done.
+Use `@Operating System Link` to open a URL now, `@Operating System Notification` to show a message, `@Operating System Timer` to run a `@Command - Line` every minute and `@Operating System Service` to keep a program running within its bounds. Each takes the same request on every supported `@Operating System`.
 
 #### Something on a Server
 

@@ -78,7 +78,7 @@ dict
 
 ### ide extensions
 
-`warn` when the `@IDE - CLI` does not answer, and when it answers and does not list each of `@Dependency - IDE Extensions`, compared without case; the detail names who declares each, and gives the `@IDE Py Module Wrapper - install_extension_line` of its ID, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`. `warn` where the check raises. Never `fail`.
+`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `warn` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names who declares each missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`. A check that raises gives a `warn`. Never `fail`.
 
 ### gh login
 
@@ -86,7 +86,7 @@ dict
 
 ### connectors
 
-`warn` for each of `@Dependency - Connectors` that `@Coding Agent Harness Py Module Wrapper - connectors_on` does not name, compared without case; the detail names who declares each, and ends with `@Coding Agent Harness Py Module Wrapper - connectors_address`. `warn` where `connectors_on` is `None`, and where the check raises. Never `fail`.
+Checks the running harness, or the first preference where no single harness is detected. `warn` for each of `@Dependency - Connectors` that `@Coding Agent Harness Connector Py Module Wrapper - connectors_on` does not name, compared without case; the detail names who declares each, and ends with `@Coding Agent Harness Connector Py Module Wrapper - connectors_address`. `warn` where `connectors_on` is `None`, and where the check raises. Never `fail`.
 
 ### user profile
 
@@ -94,4 +94,4 @@ dict
 
 ### harness
 
-`warn` when the environment is not that of the `@Coding Agent Harness` (`@Coding Agent Harness Py Module Wrapper - detected`).
+The name from `@Coding Agent Harness Detection Py Module Wrapper - detected_instance`, or `warn` where there is no single match.

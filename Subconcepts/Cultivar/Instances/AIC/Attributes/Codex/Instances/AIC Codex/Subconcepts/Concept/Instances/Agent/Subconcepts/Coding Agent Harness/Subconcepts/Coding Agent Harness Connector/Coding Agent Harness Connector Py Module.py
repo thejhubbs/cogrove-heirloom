@@ -1,0 +1,147 @@
+import json
+import re
+import shutil
+import subprocess
+from threading import Timer
+
+import py_bootstrap
+from coding_agent_harness_py_module import CodingAgentHarnessError, instance_path
+
+
+_SECONDS = 120
+_CLAUDE = "Claude Code Harness"
+_CODEX = "Codex Harness"
+_ADDRESSES = {
+	_CLAUDE: "https://claude.ai/settings/connectors",
+	_CODEX: "https://chatgpt.com/apps",
+}
+_CONNECTOR_LINE = re.compile(r"^claude\.ai (?P<name>.+?): \S+(?: \([^)]*\))? - (?P<state>.+)$")
+_run_process = subprocess.run
+
+
+def _claude_connectors(binary: str) -> set[str] | None:
+	result = _run_process(
+		[binary, "mcp", "list"],
+		capture_output=True,
+		text=True,
+		encoding="utf-8",
+		errors="replace",
+		stdin=subprocess.DEVNULL,
+		cwd=py_bootstrap.GROVE_FOLDER_ROOT,
+		timeout=_SECONDS,
+	)
+	if result.returncode != 0:
+		return None
+	found = set()
+	for line in result.stdout.splitlines():
+		match = _CONNECTOR_LINE.match(line.strip())
+		if match is not None and match.group("state").strip().startswith("✔ Connected"):
+			found.add(match.group("name").strip())
+	return found
+
+
+def _query(server: subprocess.Popen, *, number: int, method: str, params: dict) -> dict:
+	request = {"id": number, "method": method, "params": params}
+	server.stdin.write(json.dumps(request) + "\n")
+	server.stdin.flush()
+	for line in server.stdout:
+		message = json.loads(line)
+		if not isinstance(message, dict):
+			break
+		if message.get("id") != number or "method" in message:
+			continue
+		if isinstance(message.get("result"), dict):
+			return message["result"]
+		break
+	raise ValueError(f"No reply to {method}")
+
+
+def _apps(reply: dict) -> list[dict]:
+	apps = reply.get("apps")
+	if not isinstance(apps, list) or not all(isinstance(app, dict) for app in apps):
+		raise ValueError("Cannot read the list of apps")
+	return apps
+
+
+def _installed(server: subprocess.Popen) -> set[str]:
+	_query(server, number=1, method="initialize", params={
+		"clientInfo": {"name": "cogrove", "title": "CoGrove", "version": "1.0"},
+	})
+	server.stdin.write('{"method":"initialized","params":{}}\n')
+	reply = _query(server, number=2, method="app/installed", params={"forceRefresh": True})
+	found = set()
+	inspect = set()
+	for app in _apps(reply):
+		if not isinstance(app.get("enabled"), bool) or not isinstance(app.get("callable"), bool):
+			raise ValueError("Missing app status")
+		if app["enabled"] and app["callable"]:
+			name = app.get("runtimeName")
+			if not name or name == "Google Drive":
+				inspect.add(app["id"])
+			else:
+				found.add(name)
+	if inspect:
+		# A Drive connection can include Docs. Check the actual document tools.
+		details = _query(server, number=3, method="app/read", params={
+			"appIds": sorted(inspect), "includeTools": True,
+		})
+		for app in _apps(details):
+			inspect.remove(app["id"])
+			found.add(app["name"])
+			if app["name"] == "Google Drive":
+				tools = app["toolSummaries"]
+				if not isinstance(tools, list) or not all(isinstance(tool, dict) for tool in tools):
+					raise ValueError("Missing document tool status")
+				if any(
+					tool["name"] in {"get_document", "get_document_text"} and tool.get("isEnabled", True) is True
+					for tool in tools
+				):
+					found.add("Google Docs")
+		if inspect:
+			raise ValueError("Missing installed app details")
+	return found
+
+
+def _codex_connectors(binary: str) -> set[str]:
+	# The deadline covers startup, all replies and shutdown, even on a partial line.
+	with subprocess.Popen(
+		[binary, "app-server", "--listen", "stdio://"],
+		stdin=subprocess.PIPE,
+		stdout=subprocess.PIPE,
+		stderr=subprocess.DEVNULL,
+		text=True,
+		encoding="utf-8",
+		cwd=py_bootstrap.GROVE_FOLDER_ROOT,
+	) as server:
+		deadline = Timer(_SECONDS, server.kill)
+		deadline.start()
+		try:
+			installed = _installed(server)
+			server.stdin.close()
+			server.wait(timeout=2)
+			return installed
+		finally:
+			deadline.cancel()
+			if server.poll() is None:
+				server.kill()
+
+
+def connectors_on(*, preference: str | None = None) -> set[str] | None:
+	name = instance_path(preference=preference).stem
+	if name not in _ADDRESSES:
+		raise CodingAgentHarnessError(f"Cannot check connectors for {name}")
+	binary = shutil.which("claude" if name == _CLAUDE else "codex")
+	if not binary:
+		return None
+	try:
+		return _claude_connectors(binary) if name == _CLAUDE else _codex_connectors(binary)
+	except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+		return None
+
+
+def connectors_address(*, preference: str | None = None) -> str:
+	name = instance_path(preference=preference).stem
+	try:
+		return _ADDRESSES[name]
+	except KeyError as error:
+		raise CodingAgentHarnessError(f"No connector settings for {name}") from error

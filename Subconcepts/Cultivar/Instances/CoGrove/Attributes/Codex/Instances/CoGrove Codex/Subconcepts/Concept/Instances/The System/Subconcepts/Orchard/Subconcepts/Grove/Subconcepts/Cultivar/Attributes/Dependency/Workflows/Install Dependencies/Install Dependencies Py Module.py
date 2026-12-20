@@ -11,6 +11,7 @@ from pathlib import Path
 import py_bootstrap
 
 import concept_py_module
+import ide_extension_management_py_module as extensions
 import ide_py_module
 import mdai_file_py_module
 import orchard_py_module
@@ -300,7 +301,10 @@ def declared_ide_extensions(declarations: Declarations) -> list[DeclaredIdeExten
 	names: dict[str, str] = {}
 	cultivars: dict[str, list[str]] = {}
 	for extension in declarations.ide_extensions:
-		key = extension.name.casefold()
+		try:
+			key = extensions.extension_key(extension.name)
+		except ValueError as exc:
+			raise InstallDependenciesError(f"{extension.cultivar}: {exc}") from exc
 		names.setdefault(key, extension.name)
 		cultivars.setdefault(key, []).append(extension.cultivar)
 	return [
@@ -581,9 +585,9 @@ def install(root: Path | None = None) -> dict:
 	root = _root(root)
 	declarations = collect_declarations(root)
 	tokens = requirement_tokens(declarations)
-	# Before anything is written: an npm package given two ranges, or a line of
-	# Keep Searchable that its Git Ignore does not hold, stops the run.
+	# Check the npm ranges, extension IDs and Keep Searchable lines before writing anything.
 	npm_ranges = _npm_ranges(declarations)
+	extension_ids = [item.name for item in declared_ide_extensions(declarations)]
 	_refuse_unfenced_keep_searchable(root, declarations=declarations)
 	floors = _floors(declarations)
 	package_json_text = _package_json_text(npm_ranges, floors=floors)
@@ -601,7 +605,7 @@ def install(root: Path | None = None) -> dict:
 	# version files need nothing but the declarations.
 	ignore_files_written = _write_ignore_files(root, declarations=declarations)
 	version_files_written = _write_version_files(root, floors=floors)
-	recommended_extensions_written = _write_recommended_extensions(root, declarations=declarations)
+	recommended_extensions_written = _recommend(root, extension_ids=extension_ids) is not None
 	mode = "lock"
 	if _lock_matches(root, tokens=tokens):
 		if not venv_usable(root):
@@ -803,25 +807,11 @@ def _write_version_files(root: Path, *, floors: dict[str, tuple[int, ...]]) -> l
 # Recommended extensions
 # ---------------------------------------------------------------------------
 
-def _recommended_extensions_text(declarations: Declarations) -> str:
-	return ide_py_module.recommended_extensions_text(
-		[extension.name for extension in declared_ide_extensions(declarations)]
-	)
-
-
-def _recommended_extensions_stale(root: Path, *, declarations: Declarations) -> bool:
-	path = root / ide_py_module.recommended_extensions_path()
-	held = path.read_text(encoding="utf-8") if path.is_file() else None
-	return held != _recommended_extensions_text(declarations)
-
-
-def _write_recommended_extensions(root: Path, *, declarations: Declarations) -> bool:
-	if not _recommended_extensions_stale(root, declarations=declarations):
-		return False
-	path = root / ide_py_module.recommended_extensions_path()
-	path.parent.mkdir(parents=True, exist_ok=True)
-	path.write_text(_recommended_extensions_text(declarations), encoding="utf-8", newline="\n")
-	return True
+def _recommend(root: Path, *, extension_ids: list[str], check_only: bool = False) -> str | None:
+	try:
+		return extensions.recommend(root, extension_ids=extension_ids, check_only=check_only)
+	except ide_py_module.IdeError as exc:
+		raise InstallDependenciesError(str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -981,8 +971,11 @@ def _tracked_writes(
 			*_stale_version_files(root, floors=floors),
 		]
 	]
-	if _recommended_extensions_stale(root, declarations=declarations):
-		found.append(f"{ide_py_module.recommended_extensions_path()}, which the declarations change")
+	recommendations = _recommend(
+		root, extension_ids=[item.name for item in declared_ide_extensions(declarations)], check_only=True
+	)
+	if recommendations is not None:
+		found.append(f"{recommendations}, which the declarations change")
 	if not (root / LOCKFILE_NAME).is_file():
 		found.append(f"{LOCKFILE_NAME}, which is missing")
 	elif not _lock_matches(root, tokens=tokens):

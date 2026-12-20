@@ -1,0 +1,21 @@
+# IDE Launch
+
+`@IDE Launch` takes `@The User` to a destination in the `@IDE`, either when asked or when they follow a link.
+
+---
+
+## Open Now
+
+A caller can start the `@IDE` on its own or ask it to open a file, a `@Folder` or a destination inside an extension. The caller learns whether the request went through and, if it failed, why.
+
+---
+
+## Link
+
+A caller can ask for a link to the same file, `@Folder` or extension destination without opening the `@IDE`. The link still leads there after the process that made it has ended.
+
+---
+
+## Inside an Extension
+
+The caller names the extension and the destination it understands. `@IDE Launch` builds the link that reaches that extension through the editor. To open it now, `@IDE Launch` gives the completed URL to `@Operating System Link`. The extension decides what happens once the request reaches it.

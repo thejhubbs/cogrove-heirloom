@@ -10,19 +10,21 @@
 
 ## `@Concept`s
 
-`@Staging Pull Request`, where it is the page of a `@Staging Changeset`, opened to the `@Staging Branch`.
+`@Staging Pull Request` names the page where a `@Staging Changeset` is proposed for the `@Staging Branch`.
+
+`@Version Control Forge - Pull Request` names any other such page, including one for a contribution from another `@Version Control Repository`.
 
 ---
 
 ## Allows
 
-The words of GitHub: its permission Pull requests, its `pull_request` event, its `/pulls` address and what it answers.
+GitHub uses its own wording for the Pull requests permission, the `pull_request` event, the `/pulls` address and the responses it returns.
 
 ---
 
 ## Watches
 
-GitHub's own, that is no page of a `@Staging Changeset`: one to the `@Main Branch`, or the feature of the host itself.
+Watch for GitHub's wording outside the page for a `@Staging Changeset`, such as a proposal to merge into the `@Main Branch` or a mention of the GitHub feature itself.
 "pull request"
 
 ---

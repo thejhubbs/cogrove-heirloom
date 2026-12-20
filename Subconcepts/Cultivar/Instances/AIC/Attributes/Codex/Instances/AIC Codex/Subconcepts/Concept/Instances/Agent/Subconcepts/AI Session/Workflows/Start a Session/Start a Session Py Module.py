@@ -13,7 +13,7 @@ from concept_py_module import Concept
 from mdai_file_py_module import MdaiError, MdaiFile
 import assemble_files_py_module
 import bring_staging_in_py_module
-import coding_agent_harness_py_module
+import coding_agent_harness_detection_py_module as harness_detection
 import concept_reference_py_module
 import heading_hook_py_module
 import operating_system_py_module
@@ -296,10 +296,16 @@ def _bundle_profile(
 	environ: Mapping[str, str],
 ) -> dict:
 	warnings: list[str] = []
-	if not coding_agent_harness_py_module.detected(environ):
-		warnings.append(coding_agent_harness_py_module.not_detected_warning())
-	# An `@Artifact` is not in the `@Grove`'s own commits and may not be filled yet, so Autoload cannot name it.
 	files: dict[str, str] = payload[_FILES]
+	try:
+		harness = harness_detection.detected_instance(environ)
+		if harness is None:
+			warnings.append(harness_detection.not_detected_warning())
+		else:
+			files[f"{harness.stem} - At Startup"] = _part(harness, mdai_heading_path=["At Startup"])
+	except (MdaiError, OSError, RuntimeError) as exc:
+		warnings.append(f"Reading the instructions for the current `@Coding Agent Harness` failed: {_said(exc)}")
+	# An `@Artifact` is not in the `@Grove`'s own commits and may not be filled yet, so Autoload cannot name it.
 	path = user_profile_py_module.profile_path()
 	if path.is_file():
 		if path.stem in files:

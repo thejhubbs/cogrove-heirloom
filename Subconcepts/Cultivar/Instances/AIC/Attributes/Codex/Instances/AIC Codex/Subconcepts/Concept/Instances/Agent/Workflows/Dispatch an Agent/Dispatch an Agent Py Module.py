@@ -5,7 +5,8 @@ import os
 from collections.abc import Mapping
 from typing import Any
 
-import coding_agent_harness_py_module
+import coding_agent_harness_detection_py_module as harness_detection
+import coding_agent_harness_headless_run_py_module as headless_run
 from concept_py_module import Concept
 
 logging.basicConfig(level=logging.INFO)
@@ -37,6 +38,7 @@ def dispatch_an_agent(
 	concept: str,
 	arguments: dict | None = None,
 	tier: str = DEFAULT_TIER,
+	preference: str | None = None,
 	timeout: float | None = DEFAULT_TIMEOUT,
 	environ: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
@@ -60,7 +62,14 @@ def dispatch_an_agent(
 	child[_DEPTH_ENV_VAR] = str(current_depth + 1)
 	if timeout == 0:
 		timeout = None
-	reply = coding_agent_harness_py_module.run_headless(
+	# A nested dispatch stays with its parent unless the caller names another
+	# harness. A scheduled job has no parent and uses the Grove's preference.
+	if preference is None:
+		parent = harness_detection.detected_instance(env)
+		if parent is not None:
+			preference = parent.stem
+	reply = headless_run.run_headless(
+		preference=preference,
 		prompt=_prompt(skill_name, arguments=arguments),
 		tier=tier,
 		environ=child,

@@ -1,0 +1,9 @@
+# Coding Agent Harness Model
+
+The model a `@Coding Agent Harness` puts to work on a prompt, with the effort the work calls for.
+
+---
+
+## Choice
+
+The caller asks for a `@Coding Agent Harness Model Tier`. The chosen `@Coding Agent Harness` supplies a model from its own family and the effort to use with it. A change in what one family offers can change either choice without changing the request.

@@ -30,7 +30,7 @@ def _failed(why: str) -> dict:
 	shown = daysteward_alert_py_module.fire_alert(
 		{
 			"title": "The sync did not finish",
-			"body": f"{line} Click to sync now.",
+			"body": f"{line} Ask for a RegisterBook sync to retry.",
 			"opens": {"chat": f"`@{CONCEPT} Skill`"},
 		}
 	)

@@ -1,26 +1,34 @@
 # Remote Quality Gate
 
-The `@Remote Quality Gate` runs the `@Quality Gate` as a `@Version Control Forge - Check` on the `@Remote Repository`. Readers can verify that the changes on the `@Staging Branch` passed the `@Quality Gate` without having to trust the `@Machine` they came from.
+The `@Remote Quality Gate` runs the `@Quality Gate` as a `@Version Control Forge - Check` on the `@Remote Repository`. Anyone who can see the result can verify that the work on the `@Staging Branch` passed without having to trust the `@Machine` it came from.
 
 ---
 
 ## The Same Gate
 
-The `@Remote Quality Gate` has no logic of its own. Its file, `.github/workflows/quality-gate.yml`, installs the `@Grove`, uses `@Stub Artifacts` to write a stub for each `@Artifact` that `@The System` names, then runs the `@Quality Gate`. `@GitHub Forge - Check File` determines where the file belongs. The `## Assets Table` claims the file outside the `@Cultivar - Ecosystem`.
+The `@Remote Quality Gate` uses the same logic as the local `@Quality Gate`. The file `.github/workflows/quality-gate.yml` installs the `@Grove`, uses `@Stub Artifacts` to supply a stub for each `@Artifact` that `@The System` names, then runs the `@Quality Gate`. `@GitHub Forge - Check File` determines where the file belongs. The `## Assets Table` claims the file outside the `@Cultivar - Ecosystem`.
 
-The `@Remote Quality Gate` saves the JSON from the `@Quality Gate` in a file so the log of a failed run ends with readable findings. The JSON file goes in the run's temporary folder outside the `@Grove`. Inside the `@Grove`, a file that no `@Concept` claims would fail the very `@Quality Gate` that produced it.
+The `@Remote Quality Gate` saves the JSON output in the temporary `@Folder` for the run so the log ends with readable findings when a run fails. The `@Folder` must be outside the `@Grove` because the `@Quality Gate` would flag its own output as a file no `@Concept` claims.
 
 ---
 
 ## When It Runs
 
-The `@Remote Quality Gate` checks the proposed merge result for each `@Staging Pull Request` and also runs on every push to the `@Staging Branch`. For a `@Release - Remote Release`, `@Make a Release` reads the result for the current commit on the `@Staging Branch`. `.github/workflows/quality-gate.yml` sets the time limit. Only a successful run is green.
+The `@Remote Quality Gate` checks the result of the proposed merge for each `@Staging Pull Request` and runs again on every push to the `@Staging Branch`. For a `@Release - Remote Release`, `@Make a Release` reads the result for the current commit on the `@Staging Branch`.
+
+The file `.github/workflows/quality-gate.yml` sets the time limit. Only a successful run is green.
+
+### Contributions From Another `@Version Control Repository`
+
+The `@Remote Quality Gate` also runs for each `@Version Control Forge - Pull Request` from another `@Version Control Repository` to the `@Staging Branch`. For that run, `@GitHub Forge` takes the `@GitHub Forge - Check File` from the contribution itself. By default, a run for a first-time contributor waits for approval from the owner of the `@Remote Repository`.
 
 ---
 
-## It Runs After the `@Machine`
+## What Must Pass Before a `@Landing`
 
-The `@Quality Gate` runs first on the `@Machine` and then on the `@Remote Repository`, both times through `@Quality Gate Py Script` alone. Only the local run reads each `@Artifact` because the `@Remote Repository` holds none. Others can see the `@Remote Quality Gate` result. A `@Staging Changeset` lands only when both checks pass.
+For a `@Landing - Remote Landing`, the `@Quality Gate` runs first on the `@Machine` and then on the `@Remote Repository`. Both runs use only `@Quality Gate Py Script` and both must pass before the `@Staging Changeset` lands.
+
+Only the local run reads the actual contents of each `@Artifact` because the `@Remote Repository` holds none. Others can see the result of the `@Remote Quality Gate`.
 
 ---
 

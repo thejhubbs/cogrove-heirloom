@@ -28,6 +28,22 @@ A `.venv` whose `pyvenv.cfg` `home` is gone, or whose Python will not start, is 
 
 ---
 
+## Relies on the Name
+
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
+
+Launchers such as `.venv/bin/pip` keep the full path to Python. After a move, `.venv/bin/python` can still run while `.venv/bin/pip` looks for Python in the old folder.
+
+### Before the Rename
+
+Look for `.venv` in the `@Grove - Primary` and each `@Work Grove` that will stay. Note where you find one.
+
+### After the Rename
+
+Once Git can reach each `@Work Grove` again, rebuild each environment before restarting anything that uses it. At each new path, move `.venv` aside to an unused name under `.cache/`. Run `pycli -C "<Grove>" install_dependencies_py_script` with that new path. Check that `"<Grove>/.venv/bin/pip" --version` shows the new path and `"<Grove>/.venv/bin/pip" check` passes before discarding the saved environment.
+
+---
+
 ## Git Ignore
 
 Outside an `@Heirloom`, each run writes `.gitignore` and `.ignore` at the `@Grove` `@Folder - Root` whole, from the `@Dependency - Git Ignore` of each `@Cultivar` and of `@Grove Dependency Instance`, so a line that none of them declares is gone once the run ends. In `.gitignore`, the lines of each `@Cultivar` sit together under a `@Comment` that holds the name of the `@Cultivar` in plain text, and the lines of `@Grove Dependency Instance` sit under its own name the same way, so a change to the lines of one declarer merges beside a change to the lines of another without a conflict. `.ignore` holds each line of each `@Dependency - Git Ignore - Keep Searchable` with a `!` before it, grouped the same way.

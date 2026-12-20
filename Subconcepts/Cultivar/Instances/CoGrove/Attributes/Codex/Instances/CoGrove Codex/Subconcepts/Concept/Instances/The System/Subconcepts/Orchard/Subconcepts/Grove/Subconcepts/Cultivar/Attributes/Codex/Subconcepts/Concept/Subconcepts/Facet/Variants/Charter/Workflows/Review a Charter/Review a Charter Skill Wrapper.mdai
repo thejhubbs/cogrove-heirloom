@@ -26,7 +26,7 @@ The `@Charter` to review.
 
 #### Values
 
-A `@Concept Reference` to the file that holds the `@Charter`.
+A `@Concept Reference` to the `@Charter` in this `@Grove`, or the path to `<Name> Charter.mdai` at the `@Orchard` root.
 
 ### Notes
 

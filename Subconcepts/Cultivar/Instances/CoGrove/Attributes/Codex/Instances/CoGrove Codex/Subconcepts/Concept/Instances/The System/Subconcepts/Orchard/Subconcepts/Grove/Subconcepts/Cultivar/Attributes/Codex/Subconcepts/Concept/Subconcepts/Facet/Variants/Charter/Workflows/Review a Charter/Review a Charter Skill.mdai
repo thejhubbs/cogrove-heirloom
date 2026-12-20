@@ -24,7 +24,7 @@ The `@Charter` to review.
 
 #### Values
 
-A `@Concept Reference` to the file that holds the `@Charter`.
+A `@Concept Reference` to the `@Charter` in this `@Grove`, or the path to `<Name> Charter.mdai` at the `@Orchard` root.
 
 ### Notes
 
@@ -51,6 +51,8 @@ With `@The User`, make the `@Charter` clear enough for someone who knows the pro
 Read `@Charter`, `@Horizon`, and `@Horizon Standard`. Go on when you could tell a strong `@Horizon` from a weak one, and say what makes the difference.
 
 ### Learn the `@Concept`
+
+For the `@Orchard`, use `orchard.path` and `orchard.name` from `@Start a Session` to find the pair and follow the `AGENTS.md` at that root.
 
 Read the `@Spec` and `@Charter` of the `@Concept` together. Look at how people use the `@Concept`. Go on when you can say what problem it answers and where the `@Charter` says otherwise or leaves the answer unclear.
 

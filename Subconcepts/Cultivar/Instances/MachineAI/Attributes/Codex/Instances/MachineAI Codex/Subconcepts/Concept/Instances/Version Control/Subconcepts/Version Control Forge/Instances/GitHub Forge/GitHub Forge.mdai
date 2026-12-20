@@ -6,38 +6,38 @@
 
 ### Contents at write
 
-A `@Version Control - Push`, and making a `@Version Control Forge - Release Page`.
+The caller can make a `@Version Control - Push` and create a `@Version Control Forge - Release Page`.
 
 ### Workflows at write
 
-A `@Version Control - Push` that carries the file of a `@Version Control Forge - Check`.
+The caller can include the file for a `@Version Control Forge - Check` in a `@Version Control - Push`.
 
 ### Pull requests at write
 
-Opening a `@Version Control Forge - Pull Request`, and merging one.
+The caller can open and merge a `@Version Control Forge - Pull Request`.
 
 ### Actions at read
 
-Reading the run of a `@Version Control Forge - Check`.
+The caller can read the details of a `@Version Control Forge - Check` run.
 
 ### Administration at write
 
-Making a repository and changing its settings. It cannot be given without deleting one, or making one public.
+Permission to create a `@Version Control Repository` and change its settings also grants permission to delete it or make it public.
 
 ---
 
 ## Squash and Rebase
 
-Two other ways to merge a `@Version Control Forge - Pull Request`, each a setting of the repository that can be turned off.
+Squash and rebase are alternative ways to merge a `@Version Control Forge - Pull Request`. The owner of a `@Version Control Repository` can disable each method separately.
 
 ---
 
 ## Branch Protection
 
-A free account protects no `@Version Control Branch` of a private repository.
+On a free account, GitHub offers no `## Branch Protection` for any `@Version Control Branch` in a private `@Version Control Repository`.
 
 ---
 
 ## Check File
 
-Under `.github/workflows/`.
+The file that defines a `@Version Control Forge - Check` belongs under `.github/workflows/`.

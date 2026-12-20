@@ -3,14 +3,13 @@ import json
 import pytest
 
 import coding_agent_harness_py_module
+import coding_agent_harness_ide_extension_py_module as harness_extension
 import daysteward_alert_py_module
 import daysteward_alert_py_script
 import operating_system_notification_py_module
 import user_profile_py_module
 
-_LINKS = {"terminal": "term://open?cwd=<grove>&q=<prompt>", "ide": "ide://harness/open?prompt=<prompt>"}
 _PROMPT = "`@Walk a DaySteward Brief Skill`\nNotes: a & b, \"c\" <d>"
-_QUOTED_PROMPT = "%60%40Walk%20a%20DaySteward%20Brief%20Skill%60%0ANotes%3A%20a%20%26%20b%2C%20%22c%22%20%3Cd%3E"
 _BRIEF = {
 	"title": "Your Brief is ready",
 	"body": "1 message stands out. 1 event waits for approval.",
@@ -24,7 +23,12 @@ def grove(tmp_path, monkeypatch):
 	root.mkdir()
 	monkeypatch.setattr(daysteward_alert_py_module, "_root", lambda: root)
 	monkeypatch.setattr(user_profile_py_module, "works_in_ide", lambda: True)
-	monkeypatch.setattr(coding_agent_harness_py_module, "ai_chat_links", lambda: dict(_LINKS))
+	monkeypatch.setattr(
+		harness_extension, "ide_chat_link", lambda prompt, *, preference: "ide://example/" + prompt.split()[0]
+	)
+	monkeypatch.setattr(
+		coding_agent_harness_py_module, "terminal_chat_link", lambda prompt, *, preference: "term://example/"
+	)
 	return root
 
 
@@ -97,7 +101,7 @@ def test_an_alert_out_of_shape_is_refused_and_nothing_shows(desktop, alert, said
 def test_an_alert_is_a_notification_from_its_grove_whose_link_opens_ai_chat(desktop) -> None:
 	sent = desktop()
 	assert daysteward_alert_py_module.fire_alert(_BRIEF) == {"shown": True, "why": None}
-	link = f"ide://harness/open?prompt={_QUOTED_PROMPT}"
+	link = "ide://example/`@Walk"
 	assert sent == [
 		{
 			"title": "Your Brief is ready",
@@ -106,6 +110,23 @@ def test_an_alert_is_a_notification_from_its_grove_whose_link_opens_ai_chat(desk
 			"app_name": "Tea Shop",
 		}
 	]
+
+
+# A missing shortcut must never silently open another harness or disclose the prompt.
+@pytest.mark.parametrize("unfilled", [True, False])
+def test_an_alert_without_a_link_still_shows(desktop, monkeypatch, unfilled: bool) -> None:
+	def _no_link(prompt, *, preference):
+		assert (prompt, preference) == (_PROMPT, "Another Harness")
+		if unfilled:
+			raise coding_agent_harness_py_module.CodingAgentHarnessError("Unfilled preference")
+		return None
+
+	monkeypatch.setattr(harness_extension, "ide_chat_link", _no_link)
+	sent = desktop()
+	answer = daysteward_alert_py_module.fire_alert(_BRIEF, preference="Another Harness")
+	assert answer["shown"]
+	assert sent[0]["opens"] is None
+	assert sent[0]["body"] == _BRIEF["body"]
 
 
 def test_a_title_alone_is_a_notification_no_click_opens(desktop) -> None:
@@ -122,12 +143,11 @@ def test_an_alert_the_machine_does_not_show_says_why(desktop) -> None:
 	assert daysteward_alert_py_module.fire_alert(_BRIEF) == answer
 
 
-def test_where_the_user_does_not_work_in_the_ide_ai_chat_opens_in_a_terminal(desktop, grove, monkeypatch) -> None:
+def test_where_the_user_does_not_work_in_the_ide_ai_chat_opens_in_a_terminal(desktop, monkeypatch) -> None:
 	monkeypatch.setattr(user_profile_py_module, "works_in_ide", lambda: False)
 	sent = desktop()
 	daysteward_alert_py_module.fire_alert(_BRIEF)
-	quoted_root = str(grove).replace("/", "%2F").replace(" ", "%20")
-	assert sent[0]["opens"] == f"term://open?cwd={quoted_root}&q={_QUOTED_PROMPT}"
+	assert sent[0]["opens"] == "term://example/"
 
 
 def test_the_py_script_fires_the_alert_it_is_given(desktop, capsys) -> None:
@@ -142,7 +162,18 @@ def test_the_py_script_fires_the_alert_it_is_given(desktop, capsys) -> None:
 	]
 	assert daysteward_alert_py_script.main(argv) == 0
 	assert json.loads(capsys.readouterr().out) == {"shown": True, "why": None}
-	assert sent[0]["opens"] == "ide://harness/open?prompt=Walk%20it."
+	assert sent[0]["opens"] == "ide://example/Walk"
+
+
+# An alert from the command line can direct its prompt to a particular harness.
+def test_a_one_time_harness_preference_reaches_the_link(desktop, monkeypatch) -> None:
+	sent = desktop()
+	monkeypatch.setattr(
+		harness_extension, "ide_chat_link", lambda prompt, *, preference: f"ide://{preference}/chat"
+	)
+	argv = ["--title", "Brief", "--opens", json.dumps({"chat": "Read it."}), "--preference", "Editor"]
+	assert daysteward_alert_py_script.main(argv) == 0
+	assert sent[0]["opens"] == "ide://Editor/chat"
 
 
 def test_the_py_script_takes_a_title_alone(desktop, capsys) -> None:

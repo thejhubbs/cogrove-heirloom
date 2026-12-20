@@ -1,27 +1,27 @@
 # Version Control Forge
 
-What hosts a `@Version Control Repository`, and adds what git has none of.
+A `@Version Control Forge` hosts a `@Version Control Repository` and provides services beyond those git offers.
 
 ---
 
 ## Pull Request
 
-A page where what one `@Version Control Branch` holds is offered to another, shown whole, and merged.
+A `## Pull Request` is a page where someone proposes merging changes from one `@Version Control Branch` into another. The page shows the full change and lets anyone with permission merge it.
 
 ---
 
 ## Release Page
 
-A page about one `@Version Control - Tag`, with a title and a text of its own, listed with those of every other.
+A `## Release Page` describes one `@Version Control - Tag`. Each page has its own title and text and appears alongside the other releases.
 
 ---
 
 ## Check
 
-Something run on a `@Version Control - Commit`, and whether it passed.
+A `## Check` runs against a `@Version Control - Commit` and shows whether it passed.
 
 ---
 
 ## Token
 
-What signs in a call. It can do only what it was given, and a call it may not make is refused with the permission it lacked.
+A `## Token` authenticates a request. If the `## Token` lacks a required permission, the `@Version Control Forge` refuses the request and names the missing permission.

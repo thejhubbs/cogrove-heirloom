@@ -18,11 +18,13 @@ A `@Machine` can be the computer `@The User` sits at or a server with nobody at 
 
 `@The System` is built for Unix. On Windows, a `@Grove` runs inside WSL.
 
-##### A Job Is Asked For in the Same Words Everywhere
+##### The Same Request Everywhere
 
-Each `@Operating System` has its own way to show a notification or keep a program running. For each `@Operating System - Job`, another `@Cultivar` says what it needs done and leaves the details to `@MachineAI`.
+A `@Cultivar` asks for an `@Operating System Notification` the same way whether the message will appear on a Mac or on the Windows desktop of a `@Machine` running WSL. The caller supplies the message. `@MachineAI` handles how to show it.
 
-A `@Cultivar` can request the same job everywhere. `@MachineAI` reports any job it cannot complete, including a job it does not yet support on a particular `@Operating System`.
+A caller can ask `@Operating System Link` to open a URL now. A notification can carry the same URL for `@The User` to open later by clicking the message.
+
+The caller also names no system when it sets an `@Operating System Timer` or starts an `@Operating System Service`. Each `@External Feature Wrapper` makes the same promise across the supported family. A refusal after a request tells the caller what happened on that `@Machine`. Having no way to make the request leaves work for `@MachineAI`.
 
 #### `@IDE`
 

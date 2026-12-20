@@ -1,0 +1,70 @@
+# Coding Agent Harness Model Tier Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import coding_agent_harness_model_tier_py_module
+```
+
+---
+
+## TierFill
+
+The chosen `harness` name, `tier` name, `model` and `effort`, all strings. A frozen value for one request.
+
+---
+
+## model_for
+
+The model and effort the chosen harness gives this tier. Under Model in the `@Instance`, each tier has its own `@Mdai Heading`. Its first code span names the model and the second gives the effort.
+
+### Use
+
+```
+model_for(
+	<tier>,
+	preference=<preference>
+)
+```
+
+### Arguments Table
+
+#### tier
+
+##### Description
+
+A `@Coding Agent Harness Model Tier` in any case, with or without the final word `Tier`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### preference
+
+##### Description
+
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+TierFill
+
+### Raises
+
+`ValueError` for a blank tier. `CodingAgentHarnessError` for a harness that cannot be chosen, an unknown tier or an unreadable choice.

@@ -1,6 +1,6 @@
 # DaySteward Alert
 
-An `@Operating System Notification` from the `@Grove` to `@The User`, whose link opens `@AI Chat`.
+An `@Operating System Notification` from the `@Grove` to `@The User`, which can carry a link into `@AI Chat`.
 
 ---
 
@@ -10,6 +10,8 @@ An alert carries at most one link, which a click on its body opens.
 
 ### `@AI Chat` Link
 
-`@AI Chat` opens through an `@AI Chat - Link` of the `@Coding Agent Harness`: in the `@IDE` where `@User Profile - Editor` says `@The User` works in it, and in a terminal otherwise.
+The chosen `@Coding Agent Harness` can offer an `@AI Chat - Link` into the `@IDE` where `@User Profile - Editor` says `@The User` works in it, and into a terminal otherwise.
+
+If the harness cannot be chosen or offers no link to that destination, the alert still shows its title and body. The prompt stays out of the notification text.
 
 `@The User` reads the prompt and presses Enter. A link never sends one. The prompt typically names a `@Skill` to run.

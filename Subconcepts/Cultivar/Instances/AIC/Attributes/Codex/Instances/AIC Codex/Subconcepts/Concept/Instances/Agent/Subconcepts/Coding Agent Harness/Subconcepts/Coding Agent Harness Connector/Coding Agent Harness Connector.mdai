@@ -1,0 +1,23 @@
+# Coding Agent Harness Connector
+
+Lets an `@Agent` reach a service through the account `@The User` connected to a `@Coding Agent Harness`.
+
+---
+
+## Neutral Name
+
+A caller asks for a service by the name `@The System` uses for it, such as `Gmail` or `Google Docs`. Case makes no difference. The harness can offer a service on its own or as part of a larger collection.
+
+---
+
+## Turned On
+
+A caller can find out which services the chosen harness reports as connected and where `@The User` can manage the connections. If the harness cannot be checked, the caller learns that the answer is unknown.
+
+A connection belongs to the person signed in. Access to a particular message or document still depends on what that account can reach.
+
+---
+
+## Who Can Use One
+
+An `@Agent` in the harness can use a connector. Where `@Code` itself needs the service, it uses a `@Command` of its own. The `@Grove` keeps no login for a connector.

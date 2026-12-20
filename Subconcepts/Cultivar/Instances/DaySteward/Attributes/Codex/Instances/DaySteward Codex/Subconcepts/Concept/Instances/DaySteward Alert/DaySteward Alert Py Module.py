@@ -1,9 +1,9 @@
-import urllib.parse
 from pathlib import Path
 
 import py_bootstrap
 
 import coding_agent_harness_py_module
+import coding_agent_harness_ide_extension_py_module as harness_extension
 import operating_system_notification_py_module
 import user_profile_py_module
 
@@ -56,28 +56,25 @@ def _root() -> Path:
 	return py_bootstrap.GROVE_FOLDER_ROOT
 
 
-def _ai_chat_link_url(prompt: str, *, template: str) -> str:
-	filled = {
-		"<grove>": urllib.parse.quote(str(_root()), safe=""),
-		"<prompt>": urllib.parse.quote(prompt, safe=""),
-	}
-	for slot, value in filled.items():
-		template = template.replace(slot, value)
-	return template
-
-
-def _link_url(link: dict | None) -> str | None:
+def _link_url(link: dict | None, *, preference: str | None) -> str | None:
 	if link is None:
 		return None
-	# `@AI Chat` opens in the `@IDE` where `@The User` works in it, and in a terminal otherwise.
-	kind = "ide" if user_profile_py_module.works_in_ide() else "terminal"
-	return _ai_chat_link_url(link["chat"], template=coding_agent_harness_py_module.ai_chat_links()[kind])
+	try:
+		if user_profile_py_module.works_in_ide():
+			return harness_extension.ide_chat_link(link["chat"], preference=preference)
+		return coding_agent_harness_py_module.terminal_chat_link(link["chat"], preference=preference)
+	except coding_agent_harness_py_module.CodingAgentHarnessError:
+		# A missing preference must not silence the alert, even about setup itself.
+		return None
 
 
-def fire_alert(alert: dict) -> dict:
+def fire_alert(alert: dict, *, preference: str | None = None) -> dict:
 	alert = checked_alert(alert)
 	return operating_system_notification_py_module.show_notification(
-		{"title": alert["title"], "body": alert["body"], "opens": _link_url(alert["opens"])},
+		{
+			"title": alert["title"], "body": alert["body"],
+			"opens": _link_url(alert["opens"], preference=preference),
+		},
 		# The name of a `@Grove` is its folder's name.
 		app_name=_root().name,
 	)

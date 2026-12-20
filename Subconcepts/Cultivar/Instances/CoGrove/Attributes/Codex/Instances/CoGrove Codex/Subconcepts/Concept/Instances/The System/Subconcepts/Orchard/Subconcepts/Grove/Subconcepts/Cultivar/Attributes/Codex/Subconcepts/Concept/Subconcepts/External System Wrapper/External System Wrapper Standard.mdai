@@ -1,0 +1,55 @@
+# External System Wrapper Standard
+
+---
+
+## Declaration
+
+The `@Spec` of each `@External System Wrapper` has a section titled Support. The first line holds only a `@Concept Reference` to the `@Mdai Heading` in `@External System Wrapper` that names the kind of support.
+
+The section names the sole supported `@Instance`, identifies which independent `@Instance`s qualify for support, or names the `@Instance` at the head of the supported `@Variant - Family`.
+
+An `@Instance` can describe an outside system that the `@External System Wrapper` leaves unsupported.
+
+---
+
+## Filing
+
+The `@Spec` of the `@External System Wrapper` says what callers can ask for across all supported systems. Each `@Instance` holds the facts particular to one outside system. A fact shared by a whole `@Variant - Family` belongs to the parent. Each `@Variant` adds what sets it apart.
+
+The `@External System Wrapper` identifies what each `@External Feature Wrapper` promises, directly or by `@Concept Reference`. Where the work has a `@Concept` of its own, the ways to do it on different systems belong together there.
+
+A `@Cultivar` that needs an `@External Feature Wrapper` can introduce it. The caller keeps its own reasons for asking. The work another caller can ask for in the same terms belongs within the `@Concept - Reach` of the `@External System Wrapper`.
+
+---
+
+## Reach
+
+The `@External System Wrapper` identifies each part of its `@Concept - Reach` that lies outside its `@Concept - Folder` and says where to find it. For a shared file, the `@External System Wrapper` identifies the individual entries it governs.
+
+---
+
+## Declaration of Use
+
+The `@Spec` of the `@External System Wrapper` says what determines which outside system answers a request and what happens when that cannot be settled. The kind of support describes the relationship among the systems. The circumstances of the request determine whether there is a choice.
+
+A request about work already under way can have just one answer. A request to start work can leave the choice open, even within the same `@External System Wrapper`.
+
+Where `@The User` has a choice, one `@Artifact` holds the supported `@Instance`s in order of preference. A caller can name one for a request. Otherwise the first in the list answers. A choice leaves other requests and the order in the `@Artifact` alone.
+
+---
+
+## Isolation
+
+A caller in `@Code` or `@Prose` uses the terms of the `@External System Wrapper` both to ask for work and to act on the answer. The `@External System Wrapper` translates the request and the answer, including any failure, so the caller can decide what to do next without knowing which product answered.
+
+A review asks what each caller would have to change if one outside system replaced another. Any work needed solely to accommodate the replacement belongs within the `@Concept - Reach` of the `@External System Wrapper`.
+
+---
+
+## Fulfillment
+
+Before declaring support for an outside system, the author tries every promised operation on it through the `@External System Wrapper`. Adding an `@External Feature Wrapper` calls for the same check in the other direction. The author tries its operations on every system already supported.
+
+The author checks the answer the caller receives against the promise, including any conditions the promise names.
+
+Where the promise is to try, the author verifies that the `@External System Wrapper` made the attempt. A failure message alone leaves open whether the outside system refused or the `@External System Wrapper` had no way to try.

@@ -1,0 +1,17 @@
+# Coding Agent Harness Memory
+
+Notes a `@Coding Agent Harness` can carry from one `@AI Session` into another outside the `@Grove`.
+
+---
+
+## What the Harness Keeps
+
+Each `@Instance` says where `@The User` can find and control the notes the harness keeps. A later `@Agent` may have different notes or none at all.
+
+---
+
+## Where a Correction Belongs
+
+If a private note steers an `@Agent` around a fault in `@The System`, the fault remains for the next `@Agent`. Put the correction where both will find it, in the `@Code` or `@Prose` that needs the change.
+
+`@Agent Standard - Memory` governs what an `@Agent` may store, when to ask `@The User` and what belongs in `@User Profile`.

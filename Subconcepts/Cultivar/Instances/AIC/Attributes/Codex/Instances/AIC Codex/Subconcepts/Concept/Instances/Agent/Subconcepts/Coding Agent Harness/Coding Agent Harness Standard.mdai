@@ -4,12 +4,14 @@
 
 ## Only Here
 
-Nothing outside `@Coding Agent Harness` and its `@Coding Agent Harness - Reach` names the product, builds its `@Command - Line`, or reads or writes a file of its own. It asks in the terms of `@Coding Agent Harness`, through `@Coding Agent Harness Py Module Wrapper`, and each value particular to the harness that code uses sits in `@Coding Agent Harness Py Module` alone.
+A caller uses the terms of `@Coding Agent Harness` and its `@External Feature Wrapper`s. A product name, `@Command - Line`, file or setting particular to a harness stays within `@Coding Agent Harness - Reach` or the `@Coding Agent Harness` folder.
 
-A file the harness keeps in the `@Grove` is ignored through `@AIC Dependency - Git Ignore`, which is in its `@Coding Agent Harness - Reach`.
+Each `@Instance` describes the facts of one product. Where the way to do a job differs, the `@External Feature Wrapper` for that job keeps the ways together.
+
+A file the harness keeps in the `@Grove` is ignored through `@AIC Dependency - Git Ignore`.
 
 ---
 
-## Build on What It Offers
+## Preference
 
-What `@The System` builds outside `@Coding Agent Harness` rests on a section of `@Coding Agent Harness`.
+A `@Py Module` that offers a choice of harness takes one optional `preference` string. It asks `@Coding Agent Harness Py Module Wrapper - instance_path` to settle the choice and uses the answer throughout the request. Failure with one harness gives the caller a failure. Only the caller can ask for another.
