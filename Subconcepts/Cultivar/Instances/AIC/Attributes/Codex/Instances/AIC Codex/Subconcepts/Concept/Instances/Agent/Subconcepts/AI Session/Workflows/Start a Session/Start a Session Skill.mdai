@@ -20,6 +20,8 @@ Get this `@Grove` ready for work with `@The User`. Settle what this opening foun
 
 Read the report that contains this `@Skill`. It belongs to this opening alone.
 
+Run `@Prepare an Agent` before you act on the report, so that you settle it under the instructions now in this folder. If a broken install keeps `@Prepare an Agent` from running, settle the install first, starting with what `bring_staging_in` says is left to do. Then prepare before you settle the rest.
+
 ---
 
 ## The Steps
@@ -27,6 +29,8 @@ Read the report that contains this `@Skill`. It belongs to this opening alone.
 ### Settle the Update
 
 If the report includes `bring_staging_in`, follow `@Bring Staging In Skill` with that result, even when `ok` is true. A second run can say `current` while work from this opening still needs you.
+
+If settling the update brings in more work, run `@Prepare an Agent` again before you go on.
 
 ### Act on Each Warning
 
@@ -36,7 +40,7 @@ Resolve each problem in `warnings` or tell `@The User` what stands in the way. T
 
 ## Completeness Condition
 
-This `@Grove` is ready for `@Prepare an Agent` or `@The User` knows what blocked the opening. You have accounted for everything this update brought in and left the work of `@The User` untouched unless they agreed to a change.
+This `@Grove` is ready for work or `@The User` knows what blocks it. You know the instructions as they now stand. You have accounted for everything this update brought in and left the work of `@The User` untouched unless they agreed to a change.
 
 ---
 

@@ -6,7 +6,7 @@ Give each `@Agent` the current instructions for its own folder and `@Coding Agen
 
 ## First Turn
 
-Every `@Agent` runs `@Prepare an Agent` on its own first turn. The `@Agent - Live` comes from `@Start a Session`. An `@Agent` dispatched by another `@Agent` or by a schedule comes straight here.
+Every `@Agent` runs `@Prepare an Agent` on its own first turn. The `@Agent - Live` opens the `@AI Session` first, so that what the update brought in is there to read, and acts on what the opening found afterward. An `@Agent` dispatched by another `@Agent` or by a schedule comes straight here.
 
 ---
 

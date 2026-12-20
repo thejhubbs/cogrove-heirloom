@@ -12,7 +12,9 @@ The `@Agent - Live` gets the `@Grove` ready for an `@AI Session` and tells `@The
 
 ## First Turn
 
-The `@Agent - Live` runs `@Start a Session` once, before `@Prepare an Agent` reads what arrived. Each opening keeps its own report so another opening in the same folder can never hide what the first has to settle.
+The `@Agent - Live` opens the `@AI Session` once. The opening brings in the update before `@Prepare an Agent` reads the instructions, and the `@Agent - Live` settles what the opening found after reading them. When the install is too broken for `@Prepare an Agent` to run, the `@Agent - Live` settles the install first.
+
+Each opening keeps its own report until the `@Agent - Live` has settled it, so another opening in the same folder can never hide what the first has to settle.
 
 ---
 

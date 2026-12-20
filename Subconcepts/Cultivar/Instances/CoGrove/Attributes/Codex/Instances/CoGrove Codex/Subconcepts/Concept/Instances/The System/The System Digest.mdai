@@ -48,7 +48,7 @@ Should an `@Agent` reach for this tool of `@The System` before the tools of the 
 
 ### `@Start a Session` and `@Prepare an Agent`
 
-Only the `@Agent - Live` runs `pycli start_a_session_py_script` to open an `@AI Session`. Every `@Agent` runs `pycli prepare_an_agent_py_script` on its first turn to read the instructions in its own folder. The `@Agent - Live` does this after the opening.
+Only the `@Agent - Live` runs `pycli start_a_session_py_script` to open an `@AI Session`. Every `@Agent` runs `pycli prepare_an_agent_py_script` on its first turn to read the instructions in its own folder. The `@Agent - Live` does this after opening the `@AI Session` and before carrying out `@Start a Session Skill`.
 
 ### `@Commit a Writeset`
 
