@@ -91,6 +91,31 @@ def test_exact_version_is_refused(tmp_path: Path) -> None:
 	assert "requirements.lock" in str(raised.value)
 
 
+@pytest.mark.parametrize(("kind", "value"), [
+	("packages", ">=bad"), ("packages", "~=1"), ("packages", ">=1,<"),
+	("npm_packages", ">="), ("npm_packages", "^1.0 || ?"), ("npm_packages", "file:../local"),
+])
+def test_bad_ranges_name_the_file_before_writing_anything(tmp_path: Path, kind: str, value: str) -> None:
+	entries = {"packages": [], kind: [("tool", value)]}
+	_write_dependency(tmp_path, concept="Reader", ignore=["*.notes"], **entries)
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Reader.mdai declares tool"):
+		install_dependencies_py_module.install(tmp_path)
+	assert not (tmp_path / ".gitignore").exists()
+	assert not (tmp_path / ".venv").exists()
+
+
+def test_prereleases_and_compound_ranges_keep_their_meaning(tmp_path: Path) -> None:
+	_write_dependency(
+		tmp_path, concept="Reader", packages=[("paper", ">=1.0rc1, !=1.2.*, <2")],
+		npm_packages=[("print", ">=1.2.3-beta.1 <2.0.0 || 4.x"), ("desk", "1.0 - 2.1")],
+	)
+	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
+	assert install_dependencies_py_module.requirement_tokens(declarations) == ["paper>=1.0rc1,!=1.2.*,<2"]
+	assert install_dependencies_py_module.npm_ranges(declarations) == {
+		"desk": "1.0 - 2.1", "print": ">=1.2.3-beta.1 <2.0.0 || 4.x",
+	}
+
+
 def test_declarations_union_ranges_and_ignore_fences(tmp_path: Path) -> None:
 	_write_dependency(
 		tmp_path,

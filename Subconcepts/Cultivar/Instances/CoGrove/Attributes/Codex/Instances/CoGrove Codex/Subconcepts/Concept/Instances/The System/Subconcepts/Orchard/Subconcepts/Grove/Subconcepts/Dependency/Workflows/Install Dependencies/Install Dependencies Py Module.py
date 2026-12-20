@@ -34,9 +34,21 @@ _PYTHON = "python"
 _NODE = "node"
 _NPM = "npm"
 _REQUIRES_PYTHON_RE = re.compile(r"^requires-python\s*=.*$", re.MULTILINE)
-_SPECIFIER_RE = re.compile(
-	r"^(?:<=|>=|~=|!=|<|>)[^,]+(?:,(?:<=|>=|~=|!=|<|>)[^,]+)*$"
+# Reject broken declarations before changing the environment. Pip and npm
+# resolve the versions. These checks need to run even without either tool.
+_PIP_RELEASE = r"v?(?:\d+!)?\d+(?:\.\d+)*"
+_PIP_VERSION = (
+	_PIP_RELEASE
+	+ r"(?:[-._]?(?:a|b|c|rc|alpha|beta|pre|preview)[-._]?\d*)?"
+	r"(?:-\d+|[-._]?(?:post|rev|r)[-._]?\d*)?(?:[-._]?dev[-._]?\d*)?"
 )
+_PIP_BOUND = re.compile(
+	rf"(?:(?:<=|>=|<|>|~=){_PIP_VERSION}|!=(?:{_PIP_RELEASE}\.\*|{_PIP_VERSION}(?:\+[\w.-]+)?))",
+	re.IGNORECASE,
+)
+_NPM_VERSION = r"v?(?:\d+|[xX*])(?:\.(?:\d+|[xX*])){0,2}(?:-[\w.-]+)?(?:\+[\w.-]+)?"
+_NPM_BOUND = rf"(?:(?:[<>]=?|~>?|=|\^) ?)?{_NPM_VERSION}"
+_NPM_RANGE = re.compile(rf"(?:{_NPM_VERSION} - {_NPM_VERSION}|{_NPM_BOUND}(?: {_NPM_BOUND})*)")
 _NETWORK_MARKERS = (
 	"Name or service not known",
 	"Temporary failure in name resolution",
@@ -130,7 +142,10 @@ def _clean_specifier(mdai_heading_body_text: str, *, path: str, package: str) ->
 			f"{path} declares {package} as {specifier}, an exact version. "
 			"Exact versions belong in requirements.lock; write a range."
 		)
-	if _SPECIFIER_RE.fullmatch(specifier) is None:
+	if any(
+		not _PIP_BOUND.fullmatch(bound) or (bound.startswith("~=") and "." not in bound)
+		for bound in specifier.split(",")
+	):
 		raise InstallDependenciesError(
 			f"{path} declares {package} with {specifier!r}, "
 			"which is not a pip version range."
@@ -198,7 +213,7 @@ def collect_declarations(root: Path) -> Declarations:
 			elif item.kind == "Npm Packages":
 				# A range such as >=1.2 <2 needs its space.
 				specifier = " ".join(value.split())
-				if specifier and not re.fullmatch(r"[0-9vVxX*~^<>= .|+-]+(?:[-+][\w.-]+)?", specifier):
+				if specifier and any(not _NPM_RANGE.fullmatch(part.strip()) for part in specifier.split("||")):
 					raise InstallDependenciesError(f"{path} declares {name} with an invalid npm range {specifier!r}")
 				declarations.npm_packages.append(_PackageDeclaration(name, specifier, path))
 			elif item.kind == "Commands":
