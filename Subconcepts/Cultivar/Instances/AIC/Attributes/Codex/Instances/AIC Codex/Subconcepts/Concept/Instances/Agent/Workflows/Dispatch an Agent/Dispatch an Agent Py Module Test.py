@@ -41,7 +41,7 @@ def test_dispatch_gives_the_harness_its_prompt_and_tier(skill_stub, harness_run)
 		"exit_code": 0,
 		"stderr": "",
 	}
-	assert harness_run["prompt"] == "Invoke `@Book Skill`."
+	assert harness_run["prompt"] == "You were dispatched to work without the user present. Invoke `@Book Skill`."
 	assert harness_run["tier"] == dispatch_an_agent_py_module.DEFAULT_TIER
 	assert harness_run["preference"] is None
 	assert harness_run["timeout"] == dispatch_an_agent_py_module.DEFAULT_TIMEOUT
@@ -69,7 +69,9 @@ def test_arguments_tier_and_timeout_reach_the_harness(skill_stub, harness_run) -
 	dispatch_an_agent_py_module.dispatch_an_agent(
 		concept="Book", arguments={"chapter": 1}, tier="Review", timeout=0, environ={}
 	)
-	assert harness_run["prompt"] == 'Invoke `@Book Skill` with the following arguments: {"chapter":1}.'
+	assert harness_run["prompt"] == (
+		'You were dispatched to work without the user present. Invoke `@Book Skill` with the following arguments: {"chapter":1}.'
+	)
 	assert harness_run["tier"] == "Review"
 	assert harness_run["timeout"] is None
 
@@ -82,6 +84,7 @@ def test_the_child_environment_is_the_callers_and_marks_its_depth(monkeypatch, s
 	)
 	assert harness_run["environ"]["DISPATCH_AN_AGENT_TEST_CALLER_ONLY"] == "1"
 	assert harness_run["environ"]["_DISPATCH_AN_AGENT_DEPTH"] == "3"
+	assert harness_run["prompt"].startswith("You were dispatched")
 	assert "DISPATCH_AN_AGENT_TEST_PROCESS_ONLY" not in harness_run["environ"]
 
 

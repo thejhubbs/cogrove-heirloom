@@ -20,13 +20,13 @@ Close this `@AI Session` so that `@The User` can step away with nothing forgotte
 
 ### Discard Each Trial
 
-Once `@The User` has nothing more for this `@AI Session`, discard each `@Trial Work Grove` it planted, after what that trial proved has left it (`@Trial Work Grove - Never Lands`).
+Once `@The User` has nothing more for this `@AI Session`, check that you discarded each `@Trial Work Grove` you planted under `@Trial Work Grove Standard - What Differs - It Ends`.
 
 `@Command - Run` `@Discard a Trial Work Grove Py Script Wrapper`
 
 ### `@Commit a Writeset`
 
-Commit whatever this `@AI Session` wrote and has not yet committed.
+Commit whatever you wrote and have yet to commit.
 
 ### Meet the `@Staging Branch`
 

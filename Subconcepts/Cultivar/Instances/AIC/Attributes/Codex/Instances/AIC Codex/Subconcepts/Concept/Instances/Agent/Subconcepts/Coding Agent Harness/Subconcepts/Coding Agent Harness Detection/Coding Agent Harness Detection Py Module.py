@@ -25,7 +25,7 @@ def detected_instance(environ: Mapping[str, str]) -> Path | None:
 
 
 def not_detected_warning() -> str:
-	return "Could not identify one `@Coding Agent Harness` for this `@AI Session`"
+	return "Could not identify one `@Coding Agent Harness` for this `@Agent`"
 
 
 def child_environment(environ: Mapping[str, str]) -> dict[str, str]:

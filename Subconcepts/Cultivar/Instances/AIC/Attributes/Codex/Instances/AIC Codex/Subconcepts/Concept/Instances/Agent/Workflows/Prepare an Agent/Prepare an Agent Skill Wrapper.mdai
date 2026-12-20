@@ -1,0 +1,15 @@
+# Prepare an Agent Skill Wrapper
+
+---
+
+## Use
+
+```
+`@Prepare an Agent Skill`
+```
+
+---
+
+## Promise
+
+Each `@Agent` will begin work with the instructions in force in its folder when it arrived.

@@ -12,49 +12,31 @@
 
 ## Goal
 
-Get your bearings in `@The System` and make sure this `@Grove` is up to date with the `@Staging Branch`. Before you take up your first task, tell `@The User` what needs their attention.
+Get this `@Grove` ready for work with `@The User`. Settle what this opening found and tell `@The User` what still needs their attention.
 
 ---
 
 ## Preparation
 
-Read the bundle that contains this `@Skill`. Under `files`, an entry whose name includes an `@Mdai Heading` holds only that part of the file. Every other entry under `files` holds a whole file, so you need not open it again.
-
-When `orchard.name` is present, use it as `<Name>`. Read `<Name>` and `<Name> Charter` in `files` first where present. The `@Spec` says what the applications share here. Let the purpose of this `@Machine` guide what you suggest installing, starting or running here.
-
-Use `application` as `<Name>`. Read the `@Spec` under `<Name>` and any `@Grove Charter` under `<Name> Charter` in `files`. Use what the application is for and where `@The User` wants to take it to guide the work of this `@AI Session`.
-
-`orchard` gives the `@Orchard - Place` of this `@Grove`. When present, `folder` tells you whether you are working in the `@Grove - Primary` or in a `@Work Grove`.
-
-Read the entries for your `@Coding Agent Harness` to learn what to expect from it.
-
-`operating_systems` names each `@Operating System` `@Instance` that applies to this `@Machine`. Read every listed `@Instance` before you install anything or act outside the terminal, even to show an `@Operating System Notification`, open a link or start the `@IDE`.
+Read the report that contains this `@Skill`. It belongs to this opening alone.
 
 ---
 
 ## The Steps
 
+### Settle the Update
+
+If the report includes `bring_staging_in`, follow `@Bring Staging In Skill` with that result, even when `ok` is true. A second run can say `current` while work from this opening still needs you.
+
 ### Act on Each Warning
 
-The bundle lists one problem per line under `warnings` and omits the key when there are none. Treat any warning that `@The User` has declined under `@User Profile - Declined Warnings` as settled. Act on every other warning.
-
-### Read the Result of `@Bring Staging In`
-
-On the `@Dev Branch`, read the result of `@Bring Staging In` under `bring_staging_in`. `@Bring Staging In Py Script Wrapper - Status Table` explains each status that `@Bring Staging In` returns.
-
-If `ok` is false, follow `@Bring Staging In Skill - The Steps`.
-
-If `ok` is true, treat each entry in `findings` as a warning about something this `@Machine` still needs for the work that arrived.
+Resolve each problem in `warnings` or tell `@The User` what stands in the way. Treat a warning that `@The User` has declined under `@User Profile - Declined Warnings` as settled.
 
 ---
 
 ## Completeness Condition
 
-You know your way around `@The System` and understand what this `@Grove` is for.
-
-You have resolved each warning, found that `@The User` already declined it, or brought it to `@The User` because only they could resolve it.
-
-The `@Grove` is up to date with the `@Staging Branch`, or `@The User` knows what stands in the way. You have left the work of `@The User` untouched unless they agreed to a change.
+This `@Grove` is ready for `@Prepare an Agent` or `@The User` knows what blocked the opening. You have accounted for everything this update brought in and left the work of `@The User` untouched unless they agreed to a change.
 
 ---
 
@@ -62,4 +44,4 @@ The `@Grove` is up to date with the `@Staging Branch`, or `@The User` knows what
 
 `@AI Chat - Recap`
 
-When the bundle gives a `version`, the `@AI Chat - Recap` mentions it in a few words, such as "We're at v0.2.3-alpha."
+When the report gives a `version`, mention it in a few words, such as "We're at v0.2.3-alpha."

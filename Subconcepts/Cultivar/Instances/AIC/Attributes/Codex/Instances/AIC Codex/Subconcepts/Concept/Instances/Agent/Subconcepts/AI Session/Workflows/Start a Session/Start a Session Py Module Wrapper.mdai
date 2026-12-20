@@ -12,96 +12,21 @@ import start_a_session_py_module
 
 ## start_a_session
 
-Build the bundle of `@Start a Session` and write it to `.cache/start-a-session.json`.
-
-Of what `@Start a Session` does in the `@Grove` on the `@Dev Branch`, this runs `@Bring Staging In`. A merge that waits on `@The User` is left for the `@Agent`.
+Sweep `@Artifact History` in the `@Grove - Primary` and run `@Bring Staging In` on the `@Dev Branch`. The `@Agent - Live` deals with the result before `@Prepare an Agent` reads the instructions.
 
 ### Use
 
 ```
-start_a_session(
-	environ=<environ>,
-	platform=<platform>,
-	release=<release>,
-	kernel=<kernel>
-)
+start_a_session()
 ```
-
-### Arguments Table
-
-#### environ
-
-##### Description
-
-The environment that `@Coding Agent Harness` detection and each `env` test of `@Operating System Standard - Detection` are read from. Defaults to the process environment.
-
-##### Type
-
-Mapping[str, str] | None
-
-##### Default
-
-None
-
-#### platform
-
-##### Description
-
-What each `platform` test of `@Operating System Standard - Detection` is compared to. Defaults to Python's `sys.platform`.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### release
-
-##### Description
-
-Where each `release` test of `@Operating System Standard - Detection` is read from. Defaults to the release file of the `@Machine`.
-
-##### Type
-
-Mapping[str, str] | None
-
-##### Default
-
-None
-
-#### kernel
-
-##### Description
-
-What each `kernel` test of `@Operating System Standard - Detection` is searched in. Defaults to the kernel release of the `@Machine` itself.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
 
 ### Returns
 
-`files` is name → contents of each file, or part of one, that `@Start a Session - The Bundle` names. A whole file goes by its stem. A part goes by its line of `@Start a Session Py Script Wrapper - Autoload` without the backticks and the `@`, and holds that `@Mdai Heading` with all under it. The section under `@Start a Session Standard - Which Harness Is Running` goes by the name of the `@Instance` followed by ` - At Startup`. `operating_systems` is the name of each `@Operating System` `@Instance` the `@Machine` is on, as `@Operating System Py Module Wrapper - resolve_systems` gives them, empty when none matches. `tended_codebases` when any `@Tended Codebase` is present: `{"name", "version_control_branch", "dirty"}` each, `version_control_branch` null when detached. `warnings` when detection, the profile, a `Tended Codebases/` folder or a folder duty needs attention, and one line for each problem a `@Concept` raises (`@Start a Session - Provides a Heading Hook - Raises Problems`), or one line where its reading itself fails.
+The report includes `@Start a Session Skill` in `files` and one line in `warnings` for each problem the opening ran into or a `@Concept` raised under `@Start a Session - Provides a Heading Hook - Raises Problems`. An empty `warnings` is omitted.
 
-`warnings` is the first key and `files` the last, so that what an `@Agent` acts on is read before what orients it.
+#### tended_codebases
 
-#### application
-
-The stem of the `@Spec` declared under `@Grove - Assets Table - Application`. The `@Spec` and optional `@Grove Charter` appear in `files` under `<Name>` and `<Name> Charter`. A missing declaration gives a warning.
-
-#### orchard
-
-On every `@Version Control Branch`, `place` is what `@Orchard Py Module Wrapper - orchard_place` gives. In an `@Orchard`, `path` is its root and `name` is its `@Orchard - Name`. The `@Spec` and optional `@Charter` appear in `files` under `<Name>` and `<Name> Charter` when available. Outside an `@Orchard`, `path` is null and `name` is absent.
-
-#### folder
-
-Which `@Grove` the `@AI Session` is in. In the `@Grove - Primary` on the `@Dev Branch`: `{"kind": "primary_grove", "dev_branch", "path"}`. In a `@Work Grove`: `{"kind": "work_grove", "name", "work_grove_branch", "path", "primary_grove_folder"}`, with `kind` `trial_work_grove` in a `@Trial Work Grove`. Absent on any other `@Version Control Branch`.
+For each `@Tended Codebase` when present, `{"name", "version_control_branch", "dirty"}`. The branch is null when detached.
 
 #### bring_staging_in
 
@@ -111,50 +36,6 @@ On the `@Dev Branch`: the `@Bring Staging In Py Module Wrapper - bring_staging_i
 
 On the `@Dev Branch`: the current version of the `@Grove`, such as `v0.2.3-alpha`, as `@Grove Version Control Py Module Wrapper - current_version` gives it once `@Bring Staging In` has run. Null when the `@Grove` has none.
 
-#### work_groves
-
-On the `@Dev Branch`: `{"name", "kind", "work_grove_branch", "path"}` for each open `@Work Grove`, `kind` as `folder` gives it, empty when none is.
-
 #### Type
 
 dict
-
-### Raises
-
-`RuntimeError` — missing or empty Autoload, or a bundle key collision. `ValueError` — assemble failure.
-
----
-
-## bundle_path
-
-On-disk path of the bundle file.
-
-### Use
-
-```
-bundle_path()
-```
-
-### Returns
-
-#### Type
-
-Path
-
----
-
-## resolve_autoload_inputs
-
-The absolute path of each file that `@Start a Session Py Script Wrapper - Autoload` names.
-
-### Use
-
-```
-resolve_autoload_inputs()
-```
-
-### Returns
-
-#### Type
-
-list[str]

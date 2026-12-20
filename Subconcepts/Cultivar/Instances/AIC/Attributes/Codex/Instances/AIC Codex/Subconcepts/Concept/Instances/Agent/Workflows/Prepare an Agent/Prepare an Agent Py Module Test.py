@@ -1,0 +1,461 @@
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import py_bootstrap
+
+import artifact_history_py_module
+import bring_staging_in_py_module
+import coding_agent_harness_py_module as harnesses
+import orchard_py_module
+import prepare_an_agent_py_module
+import prepare_an_agent_py_script
+import start_a_session_py_module
+
+
+# ---------------------------------------------------------------------------
+# Scenario
+# ---------------------------------------------------------------------------
+
+# An agent arrives in a folder which other agents may still be changing.
+# The opening belongs to whoever is working directly with the user.
+
+
+# ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+def test_each_call_gets_a_file_of_its_own(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	payload = {"files": {"Hello": "# Hello\n"}}
+	first = prepare_an_agent_py_module.write_bundle(payload, prefix="prepare-")
+	second = prepare_an_agent_py_module.write_bundle({"new": True}, prefix="prepare-")
+	assert first != second
+	assert first.parent == tmp_path / ".cache"
+	assert json.loads(first.read_text(encoding="utf-8")) == payload
+	assert json.loads(second.read_text(encoding="utf-8")) == {"new": True}
+
+
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
+def test_match(monkeypatch, tmp_path) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+	)
+	# Only the running harness contributes instructions, even when several are supported.
+	harness, *others = harnesses.supported_instances().values()
+	parts = _parts_of(harness, payload=payload)
+	assert list(parts) == [f"{harness.stem} - At Startup"]
+	part = next(iter(parts.values()))
+	assert part.startswith("## At Startup\n")
+	assert part in harness.read_text(encoding="utf-8")
+	assert harness.stem not in payload["files"]
+	assert all(not _parts_of(other, payload=payload) for other in others)
+	assert payload["files"]["User Profile Artifact"] == "notes"
+	assert payload["files"]["Grove Version Control Digest"]
+	assert "warnings" not in payload
+
+
+def test_an_agent_under_wsl_is_told_its_system_and_each_base(monkeypatch, tmp_path) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+		platform="linux",
+		release={"ID": "ubuntu"},
+		kernel="6.18.58.1-microsoft-standard-WSL2",
+	)
+	assert sorted(payload["operating_systems"]) == ["Ubuntu OS", "Unix OS", "WSL OS"]
+	assert "WSL OS" not in payload["files"]
+	assert "warnings" not in payload
+
+
+def test_an_agent_on_ubuntu_alone_is_told_it_and_no_wsl(monkeypatch, tmp_path) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+		platform="linux",
+		release={"ID": "ubuntu"},
+	)
+	assert payload["operating_systems"] == ["Ubuntu OS", "Unix OS"]
+	assert "warnings" not in payload
+
+
+def test_an_agent_on_windows_is_told_windows_with_no_warning(monkeypatch, tmp_path) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+	)
+	assert payload["operating_systems"] == ["Windows OS"]
+	assert "warnings" not in payload
+
+
+@pytest.mark.parametrize("release", [{"ID": "debian"}, {"ID": "fedora"}, {}])
+def test_an_agent_on_linux_with_no_more_specific_match_is_told_unix(monkeypatch, tmp_path, release) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+		platform="linux",
+		release=release,
+	)
+	assert payload["operating_systems"] == ["Unix OS"]
+	assert "warnings" not in payload
+
+
+def test_a_system_with_no_instance_is_a_warning(monkeypatch, tmp_path) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+		platform="unknown",
+	)
+	assert payload["operating_systems"] == []
+	assert payload["warnings"] == ["no `@Operating System` `@Instance` matches this `@Machine`"]
+
+
+def test_no_match(monkeypatch, tmp_path) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ={},
+	)
+	assert all(not _parts_of(path, payload=payload) for path in harnesses.supported_instances().values())
+	assert payload["files"]["Grove Version Control Digest"]
+	assert payload["warnings"] == [prepare_an_agent_py_module.harness_detection.not_detected_warning()]
+
+
+def test_no_profile(monkeypatch, tmp_path) -> None:
+	payload = _prepare(
+		monkeypatch=monkeypatch,
+		tmp_path=tmp_path,
+		environ=_IN_HARNESS,
+		profile=None,
+	)
+	assert _parts_of(next(iter(harnesses.supported_instances().values())), payload=payload)
+	assert "User Profile Artifact" not in payload["files"]
+	assert any(
+		"`@User Profile Artifact` is unfilled" in warning
+		for warning in payload["warnings"]
+	)
+
+
+def test_what_is_acted_on_is_written_before_the_files(monkeypatch, tmp_path) -> None:
+	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ={})
+	assert list(payload)[0] == "warnings"
+	assert list(payload)[-1] == "files"
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+def test_an_agent_on_another_branch_knows_where_it_is(tmp_path, monkeypatch) -> None:
+	root = _grove(tmp_path / "grove", monkeypatch=monkeypatch, first="master")
+	payload, warnings = _folder()
+	assert payload["orchard"] == {"place": "no_orchard", "path": None}
+	assert payload["folder"] == {"kind": "primary_grove", "version_control_branch": "master", "path": str(root)}
+	assert warnings == []
+
+
+def test_a_heirloom_left_on_the_main_branch_is_named(tmp_path, monkeypatch) -> None:
+	orchard = tmp_path / "Orchard"
+	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
+	_grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
+	payload, warnings = _folder()
+	assert payload["orchard"] == {"place": "heirloom_grove", "path": str(orchard.resolve()), "name": orchard.name}
+	assert payload["folder"]["kind"] == "primary_grove"
+	assert payload["files"] == {}
+	assert warnings == []
+
+
+def test_the_heirloom_and_another_grove_read_the_same_machine_purpose(tmp_path, monkeypatch) -> None:
+	orchard = tmp_path / "Bakery Orchard"
+	heirloom = _grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
+	sandbox = _grove(orchard_py_module.groves_folder(orchard) / "Sandbox", monkeypatch=monkeypatch, first="main")
+	work = sandbox / ".worktrees" / "alpha"
+	_run("worktree", "add", "-q", "-b", "work/alpha", str(work), "main", root=sandbox)
+	spec = "# Bakery Orchard\n\nThe bakery can try a new recipe without changing the menu.\n"
+	purpose = "# Bakery Orchard Charter\n\n---\n\n## Framing\n\nWe test new recipes here.\n"
+	(orchard / "Bakery Orchard.mdai").write_text(spec, encoding="utf-8")
+	(orchard / "Bakery Orchard Charter.mdai").write_text(purpose, encoding="utf-8")
+	(orchard / "Other Charter.mdai").write_text("Another purpose", encoding="utf-8")
+	for root, place in ((sandbox, "inside_groves"), (work, "inside_groves"), (heirloom, "heirloom_grove")):
+		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
+		payload, warnings = _folder()
+		assert payload["orchard"]["place"] == place
+		assert payload["orchard"]["name"] == "Bakery Orchard"
+		assert payload["files"] == {"Bakery Orchard": spec, "Bakery Orchard Charter": purpose}
+		assert warnings == []
+
+
+def test_an_empty_orchard_charter_is_optional_and_an_unreadable_one_gives_a_warning(tmp_path, monkeypatch) -> None:
+	orchard = tmp_path / "Workshop"
+	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
+	_grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
+	spec = "# Workshop\n\nEach project has its own tools.\n"
+	orchard_py_module.spec_path(orchard).write_text(spec, encoding="utf-8")
+	charter = orchard_py_module.charter_path(orchard)
+	payload, warnings = _folder()
+	assert payload["files"] == {"Workshop": spec}
+	assert warnings == []
+	charter.write_text("  \n", encoding="utf-8")
+	payload, warnings = _folder()
+	assert payload["files"] == {"Workshop": spec}
+	assert warnings == []
+
+	charter.write_bytes(b"\xff")
+	payload, warnings = _folder()
+	assert payload["files"] == {"Workshop": spec}
+	assert len(warnings) == 1
+	assert str(charter) in warnings[0]
+
+
+def test_the_named_charter_survives_a_missing_or_unreadable_spec(tmp_path, monkeypatch) -> None:
+	orchard = tmp_path / "Workshop"
+	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
+	_grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
+	orchard_py_module.charter_path(orchard).write_text("Try new tools here.", encoding="utf-8")
+	payload, warnings = _folder()
+	assert payload["files"] == {"Workshop Charter": "Try new tools here."}
+	assert warnings == []
+	spec = orchard_py_module.spec_path(orchard)
+	spec.write_bytes(b"\xff")
+	payload, warnings = _folder()
+	assert payload["files"] == {"Workshop Charter": "Try new tools here."}
+	assert len(warnings) == 1
+	assert str(spec) in warnings[0]
+
+
+def test_the_orchard_spec_cannot_replace_another_bundled_file(tmp_path: Path) -> None:
+	spec = _write(tmp_path, rel="Workshop.mdai", text="Machine")
+	files = {"Workshop": "Application"}
+	warnings = []
+	prepare_an_agent_py_module._bundle_named_file(spec, files=files, warnings=warnings)
+	assert files == {"Workshop": "Application"}
+	assert len(warnings) == 1
+	assert str(spec) in warnings[0]
+
+
+def test_a_grove_inside_groves_is_named_on_the_dev_branch(tmp_path, monkeypatch) -> None:
+	orchard = tmp_path / "Orchard"
+	orchard_py_module.heirloom_folder(orchard).mkdir(parents=True)
+	root = _grove(orchard_py_module.groves_folder(orchard) / "Sandbox", monkeypatch=monkeypatch, first="main")
+	_run("switch", "-q", "-c", "dev", root=root)
+	payload, _ = _folder()
+	assert payload["orchard"] == {"place": "inside_groves", "path": str(orchard.resolve()), "name": orchard.name}
+	assert payload["folder"]["kind"] == "primary_grove"
+
+
+def test_each_open_work_grove_is_named(grove: Path) -> None:
+	work_grove = grove / ".worktrees" / "alpha"
+	_run("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), "staging", root=grove)
+	payload, warnings = _folder()
+	assert payload["work_groves"] == [
+		{"name": "alpha", "kind": "work_grove", "work_grove_branch": "work/alpha", "path": str(work_grove.resolve())},
+	]
+	assert warnings == []
+
+
+def test_an_open_trial_is_named_as_a_trial(grove: Path) -> None:
+	trial = grove / ".worktrees" / "alpha"
+	_run("worktree", "add", "-q", "-b", "trial/alpha", str(trial), "dev", root=grove)
+	payload, warnings = _folder()
+	assert payload["work_groves"] == [
+		{"name": "alpha", "kind": "trial_work_grove", "work_grove_branch": "trial/alpha", "path": str(trial.resolve())},
+	]
+	assert warnings == []
+
+
+def test_a_trial_and_a_work_grove_open_side_by_side_are_told_apart(grove: Path) -> None:
+	_run("worktree", "add", "-q", "-b", "trial/alpha", str(grove / ".worktrees" / "alpha"), "dev", root=grove)
+	_run("worktree", "add", "-q", "-b", "work/beta", str(grove / ".worktrees" / "beta"), "staging", root=grove)
+	payload, _ = _folder()
+	assert [each["kind"] for each in payload["work_groves"]] == ["trial_work_grove", "work_grove"]
+
+
+def test_an_agent_in_a_work_grove_is_told_where_it_is(grove: Path, monkeypatch) -> None:
+	work_grove = grove / ".worktrees" / "alpha"
+	_run("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), "staging", root=grove)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", work_grove)
+	head = _head(work_grove)
+	payload, warnings = _folder()
+	assert payload == {
+		"files": {},
+		"orchard": {"place": "no_orchard", "path": None},
+		"folder": {
+			"kind": "work_grove",
+			"name": "alpha",
+			"work_grove_branch": "work/alpha",
+			"path": str(work_grove),
+			"primary_grove_folder": str(grove.resolve()),
+		},
+	}
+	assert warnings == []
+	assert _head(work_grove) == head
+
+
+def test_an_agent_in_a_trial_is_told_its_kind(grove: Path, monkeypatch) -> None:
+	trial = grove / ".worktrees" / "alpha"
+	_run("worktree", "add", "-q", "-b", "trial/alpha", str(trial), "dev", root=grove)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", trial)
+	payload, warnings = _folder()
+	assert payload["folder"] == {
+		"kind": "trial_work_grove",
+		"name": "alpha",
+		"work_grove_branch": "trial/alpha",
+		"path": str(trial),
+		"primary_grove_folder": str(grove.resolve()),
+	}
+	assert warnings == []
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path, monkeypatch, tmp_path) -> None:
+	name = "Corner Bakery"
+	declaration = next(test_grove.rglob("Grove.mdai"))
+	before = declaration.read_text(encoding="utf-8")
+	old = prepare_an_agent_py_module.readme_py_module.application_path().stem
+	declaration.write_text(before.replace(f"/{old}.mdai", f"/{name}.mdai"), encoding="utf-8")
+	spec = _write(test_grove, rel=f"{name}.mdai", text=f"# {name}\n\nBread for the whole street.\n")
+	_write(test_grove, rel="README.md", text="Old promises.\n")
+	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
+	assert payload["application"] == name
+	assert payload["files"][name] == spec.read_text(encoding="utf-8")
+	assert "README.md" not in payload["files"]
+	assert f"{old} Charter" not in payload["files"]
+	assert f"{name} Charter" not in payload["files"]
+
+	charter = _write(test_grove, rel=f"{name} Charter.mdai", text=f"# {name} Charter\n\n---\n\n## Dream\n\nBread.\n")
+	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
+	assert payload["files"][charter.stem] == charter.read_text(encoding="utf-8")
+
+
+def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+	def opening(*args, **kwargs):
+		pytest.fail("an agent preparing to work repeated a duty of the live opening")
+
+	monkeypatch.setattr(artifact_history_py_module, "sweep", opening)
+	monkeypatch.setattr(bring_staging_in_py_module, "bring_staging_in", opening)
+	monkeypatch.setattr(start_a_session_py_module, "_raised_problems", opening)
+	standard = next(test_grove.rglob("Agent Standard.mdai"))
+	original = standard.read_text(encoding="utf-8")
+	monkeypatch.delenv("CLAUDE_CODE_CHILD_SESSION", raising=False)
+	monkeypatch.delenv("_DISPATCH_AN_AGENT_DEPTH", raising=False)
+	monkeypatch.setenv("CODEX_THREAD_ID", "live")
+	first = _prepare_file(test_grove, capsys)
+	edited = original + "\n---\n\n## Today's Work\n\nRead the new menu.\n"
+	standard.write_text(edited, encoding="utf-8")
+	# The harness can dispatch a reviewer without setting a Python dispatch depth.
+	reviewer = _prepare_file(test_grove, capsys)
+	monkeypatch.setenv("_DISPATCH_AN_AGENT_DEPTH", "2")
+	monkeypatch.delenv("CODEX_THREAD_ID")
+	monkeypatch.setenv("CLAUDE_CODE_CHILD_SESSION", "nested")
+	nested = _prepare_file(test_grove, capsys)
+	monkeypatch.setenv("_DISPATCH_AN_AGENT_DEPTH", "1")
+	scheduled = _prepare_file(test_grove, capsys)
+
+	assert len({first, reviewer, nested, scheduled}) == 4
+	for path in (first, reviewer, nested, scheduled):
+		payload = json.loads(path.read_text(encoding="utf-8"))
+		assert "bring_staging_in" not in payload
+		assert "Start a Session Skill" not in payload["files"]
+		assert payload["files"]["Prepare an Agent Skill"]
+		assert payload["files"]["Agent Standard"] == (original if path == first else edited)
+		assert payload["folder"]["path"] == str(test_grove)
+		harness = "Codex Harness" if path in (first, reviewer) else "Claude Code Harness"
+		assert [key for key in payload["files"] if key.endswith(" - At Startup")] == [f"{harness} - At Startup"]
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+_IN_HARNESS = {"IN_THE_HARNESS": "1"}
+
+
+def _prepare_file(root: Path, capsys) -> Path:
+	assert prepare_an_agent_py_script.main([]) == 0
+	return root / json.loads(capsys.readouterr().out)["bundle_path"]
+
+
+def _prepare(*, monkeypatch, tmp_path, environ, profile="notes", platform="win32", release=None, kernel=""):
+	profile_path = tmp_path / "User Profile Artifact.mdai"
+	if profile is not None:
+		profile_path.write_text(profile, encoding="utf-8")
+	monkeypatch.setattr(prepare_an_agent_py_module.user_profile_py_module, "profile_path", lambda: profile_path)
+	monkeypatch.setattr(prepare_an_agent_py_module, "_bundle_folder", lambda payload, *, warnings: None)
+	monkeypatch.setattr(
+		prepare_an_agent_py_module.harness_detection,
+		"detected_instance",
+		lambda environ: next(iter(harnesses.supported_instances().values())) if environ == _IN_HARNESS else None,
+	)
+	return prepare_an_agent_py_module.prepare_an_agent(environ=environ, platform=platform, release=release or {}, kernel=kernel)
+
+
+def _parts_of(path: Path, *, payload: dict) -> dict[str, str]:
+	return {name: text for name, text in payload["files"].items() if name.startswith(path.stem + " - ")}
+
+
+def _run(*args: str, root: Path) -> str:
+	return subprocess.run(
+		["git", "-C", str(root), *args],
+		check=True,
+		capture_output=True,
+		text=True,
+	).stdout
+
+
+def _head(root: Path, *, ref: str = "HEAD") -> str:
+	return _run("rev-parse", ref, root=root).strip()
+
+
+def _write(root: Path, *, rel: str, text: str) -> Path:
+	path = root / rel
+	path.parent.mkdir(parents=True, exist_ok=True)
+	path.write_text(text, encoding="utf-8")
+	return path
+
+
+def _commit_all(root: Path, *, message: str) -> None:
+	_run("add", "-A", root=root)
+	_run("commit", "-q", "-m", message, root=root)
+
+
+def _grove(root: Path, *, monkeypatch: pytest.MonkeyPatch, first: str) -> Path:
+	for role in ("AUTHOR", "COMMITTER"):
+		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
+		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
+	root.mkdir(parents=True)
+	_run("init", "-q", "-b", first, root=root)
+	_write(root, rel="README.md", text="one\ntwo\nthree\n")
+	_write(root, rel=".gitignore", text="Artifacts/\n.worktrees/\n")
+	_commit_all(root, message="root")
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
+	return root
+
+
+@pytest.fixture
+def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+	root = _grove(tmp_path / "grove", monkeypatch=monkeypatch, first="main")
+	_run("branch", "staging", root=root)
+	_run("switch", "-q", "-c", "dev", root=root)
+	return root
+
+
+def _folder() -> tuple[dict, list[str]]:
+	payload: dict = {"files": {}}
+	warnings: list[str] = []
+	prepare_an_agent_py_module._bundle_folder(payload, warnings=warnings)
+	return payload, warnings

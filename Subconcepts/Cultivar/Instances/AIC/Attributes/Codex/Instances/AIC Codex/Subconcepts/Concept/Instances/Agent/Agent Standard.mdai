@@ -49,13 +49,19 @@ A worker sends reminders. `@The User` asked for retries in the worker alone but 
 
 ---
 
+## Working Without `@The User`
+
+Before changing a file of an `@Artifact` in the `@Grove - Primary`, an unattended `@Agent` runs `@Artifact History Py Script Wrapper - Preserve Invocation` for that file. If the earlier edit cannot be saved, the `@Agent` leaves the file alone and reports the problem.
+
+---
+
 ## Means of Dispatch
 
 When a `@Skill` specifies how to dispatch work, the `@Agent - Orchestrator` follows the `@Skill`. Otherwise, the way the `@Agent - Orchestrator` started determines how it dispatches work.
 
 An `@Agent - Orchestrator` that started in an `@AI Chat` with `@The User` dispatches through its `@Coding Agent Harness`. An `@Agent - Orchestrator` started by a `@Py Script` uses `@Dispatch an Agent`.
 
-When dispatching through a `@Coding Agent Harness`, the `@Agent - Orchestrator` chooses a kind of `@Agent - Subagent` that receives the `@Coding Agent Harness Instruction File` so the child begins with `@Start a Session` just as its parent did.
+When dispatching through a `@Coding Agent Harness`, the `@Agent - Orchestrator` chooses a kind of `@Agent - Subagent` that receives the `@Coding Agent Harness Instruction File` so the child runs `@Prepare an Agent` in its own folder.
 
 ---
 
@@ -65,7 +71,7 @@ The `@Agent - Orchestrator - Dispatch Brief` sets out the scope of the work and 
 
 ### What a `@Concept Reference` Can Say
 
-An `@Agent - Subagent` can follow a `@Concept Reference` because it begins with the same `@Start a Session` as its parent and has the same tools. Wherever a `@Concept Reference` will do, the `@Agent - Orchestrator` lets it stand alone. A summary or restatement can drift from the source.
+An `@Agent - Subagent` can follow a `@Concept Reference` because `@Prepare an Agent` gives it the current instructions and it has the same tools as its parent. Wherever a `@Concept Reference` will do, the `@Agent - Orchestrator` lets it stand alone. A summary or restatement can drift from the source.
 
 ### Findings and Evidence
 
@@ -163,7 +169,7 @@ A direction `@The User` gave for one case can easily become a rule they never me
 
 A correction to `@The System` belongs in the `@Code` or `@Prose` at fault, where the next `@Agent` can find it. Saving a workaround in private memory leaves the fault in place.
 
-A note about `@The User` belongs in their `@User Profile`, where they can read and change it. `@Start a Session` includes the `@User Profile` in every `@AI Session` in the `@Grove`.
+A note about `@The User` belongs in their `@User Profile`, where they can read and change it. `@Prepare an Agent` gives each `@Agent` the `@User Profile` of its `@Grove`.
 
 ---
 

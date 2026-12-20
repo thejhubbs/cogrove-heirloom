@@ -58,7 +58,7 @@ The AI doing the work. Said where another tool says assistant or bot.
 
 #### `@AI Session`
 
-One sitting of an `@Agent`, from its first turn to its wrap-up.
+One sitting of `@The User` and an `@Agent - Live` together in `@AI Chat`.
 
 ### Sample Lines
 

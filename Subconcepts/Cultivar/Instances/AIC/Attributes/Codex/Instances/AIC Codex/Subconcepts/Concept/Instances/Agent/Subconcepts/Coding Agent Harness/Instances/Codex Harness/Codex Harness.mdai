@@ -6,7 +6,7 @@ OpenAI's Codex runs an `@Agent` in a terminal or through its extension in the `@
 
 ## Detection
 
-`CODEX_THREAD_ID` identifies the `@AI Session` that started a process. An installed extension alone says nothing about which harness started it.
+`CODEX_THREAD_ID` identifies the thread that started a process. An installed extension alone says nothing about which harness started it.
 
 ---
 
@@ -54,7 +54,7 @@ The CLI and the extension on the same host share the local store under `CODEX_HO
 
 ### Instruction Files
 
-`@Codex Harness` looks from the project root down to the working folder. It reads one instruction file per folder, giving `AGENTS.override.md` priority over `AGENTS.md`. Start in the `@Grove` at its `@Folder - Root` so its `@Coding Agent Harness Instruction File` brings you to `@Start a Session`.
+`@Codex Harness` looks from the project root down to the working folder. It reads one instruction file per folder, giving `AGENTS.override.md` priority over `AGENTS.md`. Start in the `@Grove` at its `@Folder - Root` so its `@Coding Agent Harness Instruction File` brings you to `@Prepare an Agent`.
 
 ---
 

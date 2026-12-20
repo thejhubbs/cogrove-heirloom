@@ -1,5 +1,9 @@
 # AI Session
 
-One sitting of an `@Agent`, from its first turn to its wrap-up.
+One sitting of `@The User` and an `@Agent - Live` together in `@AI Chat`.
 
 ---
+
+## Opening and Close
+
+The `@Agent - Live` alone runs `@Start a Session` and `@End a Session`. Each `@Agent` dispatched during the sitting runs `@Prepare an Agent` without opening another `@AI Session`. A schedule can dispatch an `@Agent` when there is no `@AI Session` at all.

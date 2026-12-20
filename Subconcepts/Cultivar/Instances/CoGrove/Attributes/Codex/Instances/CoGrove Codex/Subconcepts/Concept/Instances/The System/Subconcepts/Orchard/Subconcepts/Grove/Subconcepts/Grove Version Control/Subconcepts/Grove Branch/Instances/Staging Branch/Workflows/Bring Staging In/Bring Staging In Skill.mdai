@@ -16,11 +16,17 @@ Bring the changes from the `@Staging Branch` into the current `@Version Control 
 
 ---
 
+## Preparation
+
+Use the `bring_staging_in` result already in hand during `@Start a Session`. For a new update, run `pycli bring_staging_in_py_script`.
+
+---
+
 ## The Steps
 
 ### Read the Status
 
-Run `pycli bring_staging_in_py_script` to bring in the `@Staging Branch` wherever no decision is needed. Use `@Bring Staging In Py Script Wrapper - Status Table` to interpret the result and run `@Bring Staging In Py Script` again as often as needed.
+Use `@Bring Staging In Py Script Wrapper - Status Table` to interpret the result. A `failed` result from `@Start a Session` gives the reason the call failed. Settle what the result reports before trying again.
 
 A `fetch_error` means this `@Machine` could not update its `@Staging Branch` from the `@Remote Repository`, so the run used the local `@Staging Branch`. The usual cause of a `fetch_error` is an offline `@Machine`.
 
@@ -34,9 +40,11 @@ A `busy` result means another run is using this folder, often in another `@AI Se
 
 #### What Arrived
 
-When `@Bring Staging In` brings in the `@Staging Branch`, it also runs each step of `@Install What Arrived`. A `regenerate_error` means the merged tree breaks one of the `@Mdai Linter Standard - Ecosystem Rules`, so use `@Run a Quality Gate Pass Skill` to fix the violation with an ordinary commit.
+Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true. A `regenerate_error` means the merged tree breaks one of the `@Mdai Linter Standard - Ecosystem Rules`, so use `@Run a Quality Gate Pass Skill` to fix the violation with an ordinary commit.
 
-On `unfinished`, the changes are already in place and `reason` lists the remaining steps. Retry a failed step if the error looks temporary, such as an unreachable package index. Each step on hold needs your judgment. If `@The User` would lose anything by proceeding, ask them to decide too. Resolve each entry in `findings` as described in `@Install a Grove Skill`.
+On `unfinished`, the changes are already in place and `reason` lists the remaining steps. Retry a failed step if the error looks temporary, such as an unreachable package index. Each step on hold needs your judgment. If `@The User` would lose anything by proceeding, ask them to decide too.
+
+Resolve each entry in `findings` as described in `@Install a Grove Skill`.
 
 An installation step wrote each file in `left_changed` from the declarations it found, often because a lock file arrived out of date with those declarations. Use `@Commit a Writeset` to commit each file in `left_changed` where its declarations are committed.
 

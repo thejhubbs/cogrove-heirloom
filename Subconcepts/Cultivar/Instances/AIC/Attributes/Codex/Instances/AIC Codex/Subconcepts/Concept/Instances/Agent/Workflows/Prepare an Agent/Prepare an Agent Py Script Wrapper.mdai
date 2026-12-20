@@ -1,0 +1,44 @@
+# Prepare an Agent Py Script Wrapper
+
+Read the current instructions for this `@Agent` in this `@Grove`.
+
+---
+
+## Use
+
+```
+pycli prepare_an_agent_py_script
+```
+
+---
+
+## Returns
+
+### Exit 0
+
+`{"bundle_path": "<path>"}` gives the `@Grove - Path` of this call's own file under `.cache/`. The file holds the result of `@Prepare an Agent Py Module Wrapper - prepare_an_agent`.
+
+Remove only the file at this `bundle_path` once you have finished with it.
+
+### Exit 1
+
+`{"error": "<reason>"}` says what kept the bundle from being written.
+
+---
+
+## Autoload
+
+`@Prepare an Agent Skill`
+`@The System Digest`
+`@Agent`
+`@Agent Standard`
+`@AI Chat`
+`@CoGrove Digest`
+`@AIC Digest`
+`@Mdai Digest`
+`@Prose Standard`
+`@House Voice Example`
+`@Grove Version Control Digest`
+`@AI Worldview Tenet Probe Cache Output`
+`@Cultivar Probe Cache Output`
+`@Router Probe Cache Output`

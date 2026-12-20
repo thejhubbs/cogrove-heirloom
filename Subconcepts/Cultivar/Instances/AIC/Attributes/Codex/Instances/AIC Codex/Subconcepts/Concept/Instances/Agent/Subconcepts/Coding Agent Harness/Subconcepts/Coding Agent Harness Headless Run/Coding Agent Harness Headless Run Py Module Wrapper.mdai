@@ -104,6 +104,6 @@ Reply
 
 ## Reply
 
-The frozen answer to one run. `ok` requires a successful exit and a complete, nonempty answer. `text` holds the answer or the failure. `ai_session_id` holds the ID the harness gave the run, when available. `model` comes from the reply or the chosen tier. It is `None` for invalid JSON.
+The frozen answer to one run. `ok` requires a successful exit and a complete, nonempty answer. `text` holds the answer or the failure. `ai_session_id` holds the ID the harness gave the run, when available. A headless run opens no `@AI Session`. `model` comes from the reply or the chosen tier. It is `None` for invalid JSON.
 
 `raw` holds the reply object, the final message and turn for a stream of events, or an empty object for invalid JSON. `exit_code` gives the exit status and `stderr` the last 4,000 characters of the error stream.

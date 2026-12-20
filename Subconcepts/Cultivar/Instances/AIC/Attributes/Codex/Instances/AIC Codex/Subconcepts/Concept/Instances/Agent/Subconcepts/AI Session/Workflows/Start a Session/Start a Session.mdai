@@ -1,6 +1,6 @@
 # Start a Session
 
-The opening of an `@AI Session`, which gives the `@Agent` all it has to know before it works, and readies the `@Grove` it works in.
+The `@Agent - Live` gets the `@Grove` ready for an `@AI Session` and tells `@The User` what needs their attention.
 
 ---
 
@@ -12,15 +12,7 @@ The opening of an `@AI Session`, which gives the `@Agent` all it has to know bef
 
 ## First Turn
 
-Each `@AI Session` in an installed `@Grove` opens with `@Start a Session`, which orients the `@Agent`. The bundle carries `@Start a Session Skill`, which turns what it reports into what the `@Agent` does first.
-
----
-
-## The Bundle
-
-All that an `@Agent` reads first reaches it in one bundle, so that none of it is skipped.
-
-The bundle carries each file, or part of one, that passes `@Start a Session Standard - Preload Threshold`. `@Coding Agent Harness Detection` determines which harness's instructions belong there.
+The `@Agent - Live` runs `@Start a Session` once, before `@Prepare an Agent` reads what arrived. Each opening keeps its own report so another opening in the same folder can never hide what the first has to settle.
 
 ---
 
@@ -46,22 +38,6 @@ In the `@Grove - Primary`, `@Start a Session` sweeps `@Artifact History` before 
 
 ---
 
-## The Place Is Named
-
-On every `@Version Control Branch`, `@Start a Session` names where the `@Grove` sits in its `@Orchard` (`@Orchard - Place`). A `@Grove` outside an `@Orchard` is named as such, and `@Start a Session` still runs in it.
-
----
-
-## A `@Work Grove` Is Named
-
-Run inside a `@Work Grove`, `@Start a Session` names it, its kind, its `@Work Grove - Branch`, and the `@Grove - Primary` `@Folder`, which is how an `@Agent` dispatched there learns where it is.
-
-In the `@Grove - Primary` on the `@Dev Branch`, `@Start a Session` names each open `@Work Grove` and its kind, so an `@Agent` there knows what work stands apart from the `@Dev Branch`.
-
----
-
 ## The `@AI Session` Goes On
 
-A failure in any duty of the folder becomes a warning, and the bundle is still written.
-
-The same holds where the `@User Profile` is unfilled, where no `@Operating System` `@Instance` matches the `@Machine`, and where `@Coding Agent Harness Detection` cannot identify a single harness.
+A problem with a duty of the folder becomes a warning in the report. The `@Agent - Live` can still act on each result the opening obtained.

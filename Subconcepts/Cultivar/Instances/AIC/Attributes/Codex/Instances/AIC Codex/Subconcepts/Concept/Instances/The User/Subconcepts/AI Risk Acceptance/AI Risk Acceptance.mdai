@@ -78,6 +78,10 @@ An acceptance settles the risk of its permission, so no `@Agent` asks `@The User
 
 The answer of `@The User` on a permission is its `@Artifact`, filled from `@AI Risk Acceptance File Template`. Consent is `@The User`'s own, so a `@Grove` planted from this one starts with none.
 
+### When a Permission Changes Name
+
+The answer follows the permission. If `@Bring Staging In` leaves the `@Artifact` behind, the answer still stands while the `@Artifact` awaits its move.
+
 ### Reach
 
 What the answer reaches on this `@Machine`: the account, the token or the whole `@Machine`, and where `@The User` narrowed or widened the permission. It leaves out what the `@Spec` of the permission already says.

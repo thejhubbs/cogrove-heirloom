@@ -19,14 +19,15 @@ DEFAULT_TIER = "Assistant"
 
 
 def _prompt(skill: str, *, arguments: dict) -> str:
+	prompt = f"You were dispatched to work without the user present. Invoke `@{skill}`"
 	if arguments:
 		args_clause = json.dumps(
 			arguments,
 			ensure_ascii=False,
 			separators=(",", ":"),
 		)
-		return f"Invoke `@{skill}` with the following arguments: {args_clause}."
-	return f"Invoke `@{skill}`."
+		prompt += f" with the following arguments: {args_clause}"
+	return prompt + "."
 
 
 def _resolve_skill(concept: str) -> str:
