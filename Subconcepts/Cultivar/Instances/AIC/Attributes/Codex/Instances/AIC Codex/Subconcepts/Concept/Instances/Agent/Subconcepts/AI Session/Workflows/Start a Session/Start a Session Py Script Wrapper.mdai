@@ -8,7 +8,22 @@ Open an `@AI Session` for the `@Agent - Live`.
 
 ```
 pycli start_a_session_py_script
+	[--problems]
 ```
+
+---
+
+## Arguments Table
+
+### problems
+
+#### Description
+
+Only collect what each `@Concept` raises under `@Start a Session - Provides a Heading Hook - Raises Problems`. No `@AI Session` is opened.
+
+#### Type
+
+bool
 
 ---
 
@@ -19,6 +34,8 @@ pycli start_a_session_py_script
 `{"bundle_path": "<path>"}` gives the `@Grove - Path` of this opening's own file under `.cache/`. Read the result of `@Start a Session Py Module Wrapper - start_a_session` there even if the update failed.
 
 Remove only the file at this `bundle_path` once you have finished with it.
+
+With `--problems`, the output is `{"problems": [<line>, ...]}` and no file is written.
 
 ### Exit 1
 

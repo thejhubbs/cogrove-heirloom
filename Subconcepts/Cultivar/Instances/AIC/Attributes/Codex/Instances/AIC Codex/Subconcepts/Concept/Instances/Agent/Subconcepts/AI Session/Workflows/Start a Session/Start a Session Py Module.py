@@ -7,6 +7,7 @@ import py_bootstrap
 import artifact_history_py_module
 import bring_staging_in_py_module
 from concept_py_module import Concept
+import create_a_grove_py_module
 import grove_version_control_py_module
 import heading_hook_py_module
 import py_lib_py_module
@@ -15,6 +16,8 @@ import version_control_py_module
 import version_control_worktree_py_module
 
 
+_PY_SCRIPT = "start_a_session_py_script"
+_PROBLEMS_FLAG = "--problems"
 _TENDED_CODEBASES_RELATIVE = "Tended Codebases"
 _RAISES_PROBLEMS = "`@Start a Session - Provides a Heading Hook - Raises Problems`"
 # A second live opening may have to wait for a fetch and install in the same folder.
@@ -64,12 +67,22 @@ def _problems_of(concept: str) -> list[str]:
 		return [f"`@{concept}` failed: {_said(exc)}"]
 
 
-def _raised_problems() -> list[str]:
+def collect_problems() -> list[str]:
 	try:
 		concepts = _raisers_of_problems()
 	except Exception as exc:
 		return [f"Finding each `@Concept` that raises problems failed: {_said(exc)}"]
 	return [problem for concept in concepts for problem in _problems_of(concept)]
+
+
+def _raised_problems() -> list[str]:
+	# This process loaded its code before the update. A new one reads the code that arrived.
+	try:
+		return create_a_grove_py_module.run_py_script(
+			_PY_SCRIPT, root=py_bootstrap.GROVE_FOLDER_ROOT, args=(_PROBLEMS_FLAG,)
+		)["problems"]
+	except Exception as exc:
+		return [f"Collecting the problems each `@Concept` raises failed: {_said(exc)}"]
 
 
 def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
@@ -82,7 +95,7 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 	except Exception as exc:
 		warnings.append(f"Reading which folder this is failed: {_said(exc)}")
 		return
-	payload["bring_staging_in"] = _bring_staging_in(warnings=warnings)
+	payload["bring_staging_in"] = _bring_staging_in()
 	try:
 		payload["version"] = grove_version_control_py_module.current_version()
 	except Exception as exc:
@@ -102,7 +115,7 @@ def _sweep_artifact_history(*, warnings: list[str]) -> None:
 		warnings.append(f"`@Artifact History` was not swept: {_said(exc)}")
 
 
-def _bring_staging_in(*, warnings: list[str]) -> dict:
+def _bring_staging_in() -> dict:
 	try:
 		result = bring_staging_in_py_module.bring_staging_in()
 		given_up_at = time.monotonic() + _TURN_WAIT_SECONDS
@@ -110,11 +123,7 @@ def _bring_staging_in(*, warnings: list[str]) -> dict:
 			time.sleep(_TURN_POLL_SECONDS)
 			result = bring_staging_in_py_module.bring_staging_in()
 	except Exception as exc:
-		reason = f"The `@Staging Branch` was not brought in: {_said(exc)}"
-		warnings.append(reason)
-		return {"ok": False, "status": "failed", "reason": reason}
-	if result["status"] == "merge_open":
-		warnings.append(result["reason"])
+		return {"ok": False, "status": "failed", "reason": f"The `@Staging Branch` was not brought in: {_said(exc)}"}
 	return result
 
 

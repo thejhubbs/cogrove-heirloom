@@ -12,7 +12,7 @@ import start_a_session_py_module
 
 ## start_a_session
 
-Sweep `@Artifact History` in the `@Grove - Primary` and run `@Bring Staging In` on the `@Dev Branch`. The `@Agent - Live` deals with the result before `@Prepare an Agent` reads the instructions.
+Sweep `@Artifact History` in the `@Grove - Primary` and run `@Bring Staging In` on the `@Dev Branch`. Then run `collect_problems` in a new process, so that it reads the code that arrived.
 
 ### Use
 
@@ -22,7 +22,7 @@ start_a_session()
 
 ### Returns
 
-The report includes `@Start a Session Skill` in `files` and one line in `warnings` for each problem the opening ran into or a `@Concept` raised under `@Start a Session - Provides a Heading Hook - Raises Problems`. An empty `warnings` is omitted.
+The report includes `@Start a Session Skill` in `files` and one line in `warnings` for each problem the opening ran into or a `@Concept` raised under `@Start a Session - Provides a Heading Hook - Raises Problems`. A problem with the update is in `bring_staging_in` alone. An empty `warnings` is omitted.
 
 #### tended_codebases
 
@@ -30,7 +30,7 @@ For each `@Tended Codebase` when present, `{"name", "version_control_branch", "d
 
 #### bring_staging_in
 
-On the `@Dev Branch`: the `@Bring Staging In Py Module Wrapper - bring_staging_in` result, never `opened`. A `busy` one is asked for again, for up to twenty seconds, before it is given. One status comes from `@Start a Session` itself: `failed`, when it raised. Its `reason` is also a warning, as is a `merge_open` reason.
+On the `@Dev Branch`: the `@Bring Staging In Py Module Wrapper - bring_staging_in` result, never `opened`. A `busy` one is asked for again, for up to twenty seconds, before it is given. One status comes from `@Start a Session` itself: `failed`, when it raised, with what it raised in `reason`.
 
 #### version
 
@@ -39,3 +39,21 @@ On the `@Dev Branch`: the current version of the `@Grove`, such as `v0.2.3-alpha
 #### Type
 
 dict
+
+---
+
+## collect_problems
+
+Call `problems()` on the `@Py Module` of each `@Concept` that uses `@Start a Session - Provides a Heading Hook - Raises Problems`, with the code this process has loaded. A `@Concept` whose reading fails gives one line that says so, and each other `@Concept` is still read. One line alone says when the search for them fails.
+
+### Use
+
+```
+collect_problems()
+```
+
+### Returns
+
+#### Type
+
+list[str]

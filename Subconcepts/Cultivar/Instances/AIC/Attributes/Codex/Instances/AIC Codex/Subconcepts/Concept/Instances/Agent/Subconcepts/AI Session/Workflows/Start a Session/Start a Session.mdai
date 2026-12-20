@@ -22,13 +22,13 @@ The `@Agent - Live` runs `@Start a Session` once, before `@Prepare an Agent` rea
 
 A `@Concept` raises a problem at the start of each `@AI Session` when it has trouble that would otherwise show only to someone who thought to ask. On its `@Spec`, the `@Concept` says what the trouble is. Its `@Py Module` has a `problems` `@Function`, which takes no argument and gives each problem as one line, and each line becomes a warning.
 
-`@Start a Session` reads each `@Concept` in no set order. A `@Concept` whose reading fails gives one warning that says so, while every other is still read.
+Once any update is in, `@Start a Session` reads each `@Concept` as it then stands, in no set order. A `@Concept` whose reading fails gives one warning that says so, while every other is still read.
 
 ---
 
 ## `@AI Session` on the `@Dev Branch`
 
-In the `@Grove` on the `@Dev Branch`, `@Start a Session` runs `@Bring Staging In`, and works with `@The User` until the `@Folder` is on a clean slate. Where more than one `@AI Session` opens in the `@Folder` at once, each waits its turn. It never opens a merge on its own: a merge opens only when `@The User` chooses to resolve a conflict there.
+In the `@Grove` on the `@Dev Branch`, `@Start a Session` runs `@Bring Staging In`, and works with `@The User` until what arrived is settled or they know what blocks it. Where more than one `@AI Session` opens in the `@Folder` at once, each waits its turn.
 
 ---
 
@@ -40,4 +40,4 @@ In the `@Grove - Primary`, `@Start a Session` sweeps `@Artifact History` before 
 
 ## The `@AI Session` Goes On
 
-A problem with a duty of the folder becomes a warning in the report. The `@Agent - Live` can still act on each result the opening obtained.
+When a duty of the folder runs into a problem, the opening carries on and its report says what went wrong. The `@Agent - Live` can still act on each result the opening obtained.

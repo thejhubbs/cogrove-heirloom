@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
+import create_a_grove_py_module
 import orchard_py_module
 import make_a_landing_py_module
 import start_a_session_py_module
@@ -87,7 +88,7 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 	)
 	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=broken))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: [overdue]))
-	assert start_a_session_py_module._raised_problems() == [
+	assert start_a_session_py_module.collect_problems() == [
 		f"`@{shelf_count}` failed: the shelf is locked",
 		overdue,
 	]
@@ -98,8 +99,18 @@ def test_a_failed_search_is_one_warning(monkeypatch) -> None:
 		raise OSError("the catalogue is gone")
 
 	monkeypatch.setattr(start_a_session_py_module, "_raisers_of_problems", broken)
-	assert start_a_session_py_module._raised_problems() == [
+	assert start_a_session_py_module.collect_problems() == [
 		"Finding each `@Concept` that raises problems failed: the catalogue is gone"
+	]
+
+
+def test_problems_that_cannot_be_collected_are_one_warning(monkeypatch) -> None:
+	def fails(*_args: object, **_kwargs: object) -> dict:
+		raise RuntimeError("no .venv in this `@Grove`")
+
+	monkeypatch.setattr(start_a_session_py_module.create_a_grove_py_module, "run_py_script", fails)
+	assert start_a_session_py_module._raised_problems() == [
+		"Collecting the problems each `@Concept` raises failed: no .venv in this `@Grove`"
 	]
 
 
@@ -208,7 +219,7 @@ def test_an_authored_conflict_opens_nothing(grove: Path) -> None:
 	assert not _merge_open(grove)
 
 
-def test_a_merge_left_open_is_a_warning(grove: Path) -> None:
+def test_a_merge_left_open_is_reported_and_left_open(grove: Path) -> None:
 	_on_staging_branch(grove, rel="README.md", text="one\nSTAGING\nthree\n")
 	_write(grove, rel="README.md", text="one\nDEV\nthree\n")
 	_commit_all(grove, message="dev")
@@ -219,16 +230,16 @@ def test_a_merge_left_open_is_a_warning(grove: Path) -> None:
 	assert _merge_open(grove)
 	payload, warnings = _tend()
 	assert payload["bring_staging_in"]["status"] == "merge_open"
-	assert warnings == [payload["bring_staging_in"]["reason"]]
+	assert warnings == []
 	assert _merge_open(grove), "a merge someone else opened is theirs to close"
 
 
-def test_a_grove_with_no_staging_branch_is_a_warning(tmp_path, monkeypatch) -> None:
+def test_a_grove_with_no_staging_branch_says_so(tmp_path, monkeypatch) -> None:
 	_grove(tmp_path / "grove", monkeypatch=monkeypatch, first="dev")
 	payload, warnings = _tend()
 	assert payload["bring_staging_in"]["status"] == "failed"
-	assert warnings == [payload["bring_staging_in"]["reason"]]
-	assert "no `@Staging Branch`" in warnings[0]
+	assert "no `@Staging Branch`" in payload["bring_staging_in"]["reason"]
+	assert warnings == []
 
 
 def test_a_failed_bring_in_leaves_no_merge_open(grove: Path, monkeypatch) -> None:
@@ -244,8 +255,8 @@ def test_a_failed_bring_in_leaves_no_merge_open(grove: Path, monkeypatch) -> Non
 	monkeypatch.setattr(start_a_session_py_module.grove_version_control_py_module, "_conclude", fails)
 	payload, warnings = _tend()
 	assert payload["bring_staging_in"]["status"] == "failed"
-	assert warnings == [payload["bring_staging_in"]["reason"]]
-	assert "boom. The merge it had opened was aborted" in warnings[0]
+	assert "boom. The merge it had opened was aborted" in payload["bring_staging_in"]["reason"]
+	assert warnings == []
 	assert not _merge_open(grove)
 	assert _head(grove) == head
 
@@ -299,6 +310,28 @@ def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path) -> No
 	raisers = start_a_session_py_module._raisers_of_problems()
 	assert {"Loan Ledger", "Shelf Count"} <= set(raisers)
 	assert "Reading Room" not in raisers
+
+
+def test_a_problem_is_read_by_the_code_that_arrived(test_grove: Path) -> None:
+	# A Landing has the ledger call a `@Function` it adds to `@Py Lib`, which the opening
+	# loaded before the update. The opening runs as `@The User` meets it, in a process of its own.
+	ledger = f"{_LIBRARY}/Loan Ledger/Loan Ledger"
+	_write(test_grove, rel=f"{ledger}.mdai", text=_LIBRARY_SPECS["Loan Ledger"])
+	_write(test_grove, rel=f"{ledger} Py Module.py", text="def problems() -> list[str]:\n\treturn []\n")
+	_leave_out_the_install(test_grove)
+	_run("branch", "staging", root=test_grove)
+	side = test_grove.parent / "side"
+	_run("worktree", "add", "-q", str(side), "staging", root=test_grove)
+	_write(side, rel=f"{ledger} Py Module.py", text=_LEDGER)
+	_append(next(side.rglob("Py Lib Py Module.py")), text=_OVERDUE)
+	_commit_all(side, message="Tell of each overdue loan")
+	_run("worktree", "remove", str(side), root=test_grove)
+	_lend_the_venv(test_grove)
+
+	opened = create_a_grove_py_module.run_py_script("start_a_session_py_script", root=test_grove)
+	report = json.loads((test_grove / opened["bundle_path"]).read_text(encoding="utf-8"))
+	assert report["bring_staging_in"]["status"] == "brought_in"
+	assert "A loan of The Long Way Home is three weeks overdue." in report["warnings"]
 
 
 def test_a_work_grove_neither_sweeps_nor_updates(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -395,6 +428,19 @@ _LIBRARY_SPECS = {
 }
 
 
+_LEDGER = """import py_lib_py_module
+
+
+def problems() -> list[str]:
+	return [py_lib_py_module.overdue("The Long Way Home")]
+"""
+_OVERDUE = """
+
+def overdue(title: str) -> str:
+	return f"A loan of {title} is three weeks overdue."
+"""
+
+
 def _report(monkeypatch, *, tmp_path, codebases=None, raised_problems=None) -> dict:
 	monkeypatch.setattr(start_a_session_py_module, "_raised_problems", lambda: raised_problems or [])
 	monkeypatch.setattr(start_a_session_py_module, "_tended_codebases_root", lambda: codebases or tmp_path / "none")
@@ -403,8 +449,26 @@ def _report(monkeypatch, *, tmp_path, codebases=None, raised_problems=None) -> d
 
 
 def _install_with(monkeypatch, *, run) -> None:
-	install = start_a_session_py_module.bring_staging_in_py_module.install_what_arrived_py_module
-	monkeypatch.setattr(install.create_a_grove_py_module, "run_py_script", run)
+	def stood_in(name: str, **kwargs: object) -> dict:
+		return {"problems": []} if name == "start_a_session_py_script" else run(name, **kwargs)
+
+	monkeypatch.setattr(create_a_grove_py_module, "run_py_script", stood_in)
+
+
+def _leave_out_the_install(root: Path) -> None:
+	# A process of its own takes no stand-in, so the copy itself holds one.
+	_append(
+		next(root.rglob("Install What Arrived Py Module.py")),
+		text="\n\ndef install_after_merge(result: dict, **_: object) -> dict:\n\treturn result\n",
+	)
+	_commit_all(root, message="Leave out the install")
+
+
+def _lend_the_venv(root: Path) -> None:
+	# The folder is real because `.gitignore` leaves out `.venv/` only as a folder.
+	(root / ".venv").mkdir()
+	for held in Path(sys.prefix).iterdir():
+		(root / ".venv" / held.name).symlink_to(held)
 
 
 def _open(root: Path, *, capsys) -> Path:
@@ -438,6 +502,10 @@ def _write(root: Path, *, rel: str, text: str) -> Path:
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text(text, encoding="utf-8")
 	return path
+
+
+def _append(path: Path, *, text: str) -> None:
+	path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
 
 
 def _commit_all(root: Path, *, message: str) -> None:
