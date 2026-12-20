@@ -12,7 +12,7 @@ Every request uses `@VS Code IDE`.
 
 ## Reach
 
-The editor determines where the files under `## Workspace Settings` and `## Recommended Extensions` sit and how to write them. Under `@Dependency - IDE Extensions`, each `@Cultivar` names the extensions it needs by the IDs the editor recognizes.
+The editor determines where the files under `## Workspace Settings` and `## Recommended Extensions` sit and how to write them. Under `@Dependency - IDE Extensions`, each file that needs an extension names it by the ID the editor recognizes.
 
 The editor sets the layout of the `@CoGrove IDE Extension - Native Folder` and the format of its manifest. It calls `@CoGrove IDE Extension Startup` and supplies the API that `@CoGrove IDE Extension` uses.
 
