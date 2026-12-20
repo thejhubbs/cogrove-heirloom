@@ -107,3 +107,11 @@ macOS refuses an account with no root each port below 1024 on `127.0.0.1` and on
 ### The Disk Folds Case
 
 The disk keeps the letter case a name was given, and finds the file under any other, so `Faq.md` and `FAQ.md` are one file. Asking whether a path exists does not say how its name is spelled. The listing of its folder does.
+
+---
+
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
+
+Check `@Mac OS - Quirks - An Install Joins PATH in the Profile` against the current `~/.zprofile`. Once the last `@Command` that needs those paths has run, remove only the additions still exclusive to this `@Orchard` and any note that describes only those additions. Preserve other edits to the same line. Check any links the installer made for the same `@Command`s before removing them. Remove the link alone and leave its target in place.

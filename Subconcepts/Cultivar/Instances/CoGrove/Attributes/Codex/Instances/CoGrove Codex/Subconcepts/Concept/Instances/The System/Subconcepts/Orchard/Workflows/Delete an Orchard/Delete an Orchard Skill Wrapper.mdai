@@ -1,0 +1,32 @@
+# Delete an Orchard Skill Wrapper
+
+Uninstall `@The System` from one `@Machine`.
+
+---
+
+## Use
+
+```
+`@Delete an Orchard Skill`
+`@Orchard`: <Orchard>
+```
+
+Start in a `@Folder` outside the `@Orchard`.
+
+---
+
+## Arguments Table
+
+### `@Orchard`
+
+#### Description
+
+The full path of the `@Orchard` to remove, including all its `@Grove`s.
+
+#### Required
+
+---
+
+## Promise
+
+Nothing will be lost without the agreement of `@The User`. A completed deletion will leave nothing running for the `@Orchard` and keep shared tools and other work intact.

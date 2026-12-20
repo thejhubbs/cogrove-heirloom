@@ -55,3 +55,21 @@ One folder holds all the `## Site Config` files for the `@GroveHost Machine Entr
 ## Account
 
 The account on the `@Machine` that the `@GroveHost Machine Entry Point` runs under. Where its package provides an account of its own, separate from the account of `@The User`, it runs under that one.
+
+---
+
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
+
+### Before Agreement
+
+Run `@Check a GroveHost Machine Entry Point Py Script Wrapper` in the serving `@Heirloom`. The report describes what the installation expects. Compare it with the actual configuration and running services, including those of `@Grove`s already gone. Where the report is unavailable or describes a different `@Operating System`, inspect the installation against `@GroveHost Machine Entry Point Standard` and `@Operating System Service Standard` directly.
+
+Tell `@The User` which addresses will stop answering and what requires root under `@Grove Access`. Resolve any shared use of Caddy or changes to the reported files before agreeing on what can go.
+
+### While the `@Heirloom` Stands
+
+Stop each `@GroveHost Program` and prevent it from starting at boot or login. Stop and disable Caddy only where it serves this `@Orchard` alone. Remove only the confirmed files of this installation, including its service definitions and each `## Site Config`. Preserve unrelated websites, service data and logs.
+
+Where the installer saved the original `Caddyfile.as-installed`, restore it in place of the confirmed `## Main Config`. Leave the package installed. Verify that no active or scheduled service still uses the `@Orchard`. The sync in `@GroveHost Site - Cleans Up on Grove Deletion - After the Delete` serves surviving `@Grove`s only.

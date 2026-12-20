@@ -34,6 +34,14 @@ This `@Concept - Folder` is itself the extension's native folder, so the files a
 
 ---
 
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
+
+Check the installed extensions in the `@IDE` for `local.cogrove-ide`. An installed copy serves every `@Grove` opened there. If the copy serves only this `@Orchard`, use `@Install a CoGrove IDE Extension Py Script Wrapper - Uninstall Invocation` in a `@Grove` before removing it. Check the installed list again afterward.
+
+---
+
 ## Assets Table
 
 ### Manifest

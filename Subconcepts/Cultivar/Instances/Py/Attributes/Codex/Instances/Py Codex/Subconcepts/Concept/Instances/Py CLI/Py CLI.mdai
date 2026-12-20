@@ -94,6 +94,16 @@ python py_entry.py quality_gate_py_script --tier full
 
 ---
 
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
+
+The launcher from `## Install` serves every `@Grove` on the `@Machine`, even one outside the `@Orchard`. Keep it if another `@Grove` needs it.
+
+Use the Python that installed the launcher. Check `python -m pip show -f py-cli` against the user site and the launcher in use. Once the last call to `pycli` is done, `python -m pip uninstall py-cli` removes that installation. Use `--break-system-packages` only for the verified user installation where the `@Operating System` requires it. Leave other Python installations and shared folders intact.
+
+---
+
 ## Assets Table
 
 ### Package File
