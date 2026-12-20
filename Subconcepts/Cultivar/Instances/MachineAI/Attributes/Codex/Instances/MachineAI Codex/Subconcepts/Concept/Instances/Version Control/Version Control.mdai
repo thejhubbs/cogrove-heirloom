@@ -26,7 +26,7 @@ Each `## Commit` has an id and a message. A caller can read the commits that led
 
 ## Lineage
 
-A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled `## Merge` identifies the work it brought in. The system decides how much of the history within that work stays separately readable.
+A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled `## Merge` identifies the work it brought in, and each `## Commit` of that work stays in the history under its own id.
 
 ---
 
@@ -59,12 +59,6 @@ Keep the changes at the named paths as one point in the history, with a message.
 Bring a chosen version into the current line of work. A caller can preview the result and see which files would conflict before changing any file. Work that the merge would overwrite or draw in by mistake blocks it.
 
 A caller can leave a conflict open, inspect each side, then conclude or abort the merge. Unrelated edits survive either choice. A caller can also bring work into a `@Version Control Branch` as one titled merge without opening that version in a folder.
-
----
-
-## Revert
-
-Undo the changes a commit brought in. The original stays in the history. The reversal stays `## Uncommitted` until the caller commits it.
 
 ---
 

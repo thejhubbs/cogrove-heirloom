@@ -457,29 +457,6 @@ def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str]
 	return _paths("ls-tree", "-d", "--name-only", "-z", f"{commit}:{path}", root=root)
 
 
-def revert(commit: str, *, root: Path | None = None) -> list[str]:
-	# Reverse the change relative to the receiving line, including for a
-	# titled merge. Applying the patch leaves the index out of the operation.
-	if merge_in_progress(root=root):
-		raise RuntimeError("A merge is open in this folder.")
-	held = commit_of(commit, root=root)
-	if held is None or not is_ancestor(ancestor=held, descendant=current_commit(root=root), root=root):
-		raise RuntimeError("The current history does not include that commit.")
-	parents = _git("rev-list", "-1", "--parents", held, "--", root=root).split()[1:]
-	span = [parents[0], held] if parents else ["--root", held]
-	paths = _paths("diff-tree", "-r", "--no-commit-id", "--name-only", "--no-renames", "-z", *span, root=root)
-	if not paths:
-		return []
-	if set(paths).intersection(uncommitted_paths(root=root)):
-		raise RuntimeError("The reversal would affect unfinished work.")
-	patch = _binary(
-		"diff-tree", "-r", "-p", "--no-commit-id", "--binary", "--no-renames", "--no-ext-diff",
-		"--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", *span, root=root,
-	)
-	_binary("apply", "--reverse", "--whitespace=nowarn", "-", root=root, data=patch)
-	return paths
-
-
 def tags(*, prefix: str = "", root: Path | None = None) -> dict[str, str]:
 	listed = _git("for-each-ref", "--format=%(objectname) %(refname:strip=2)", "refs/tags", root=root)
 	found = {}

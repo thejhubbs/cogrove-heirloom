@@ -439,6 +439,20 @@ def test_a_local_move_cannot_discard_work_or_pass_another_writers_update(grove: 
 	assert version_control_py_module.current_commit() == last
 
 
+# A `@Grove` knows work has landed by its own commits. A merge that folded them into
+# one would leave finished work looking as if it never landed.
+def test_each_commit_a_titled_merge_brings_in_keeps_its_own_id(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	_git("branch", "ready", root=grove)
+	work = [_commit(grove, message=message) for message in ("one", "two")]
+	merged = version_control_py_module.integrate_branch(
+		"ready", expected=first, commit=work[-1], title="both", summary="two pieces of work"
+	)
+	held = version_control_py_module.commits(since=first, until=merged)
+	assert {commit for commit, _ in held} == {merged, *work}
+	assert version_control_py_module.commits(since=first, until=merged, integrations_only=True) == [(merged, "both")]
+
+
 def test_prepared_work_is_visible_even_if_the_file_on_disk_matches_the_commit(grove: Path) -> None:
 	path = grove / ".gitignore"
 	original = path.read_bytes()
@@ -587,34 +601,6 @@ def test_remote_setup_resumes_locally_and_clears_only_its_own_address(grove: Pat
 	assert version_control_py_module.pending_remote() is None
 	assert version_control_py_module.remote_address("origin") == address
 	assert version_control_py_module.display_address("https://who:private@example.invalid/book.git") == "https://example.invalid/book"
-
-
-def test_reversing_an_integration_leaves_its_original_and_the_next_commit_to_the_caller(grove: Path) -> None:
-	first = version_control_py_module.current_commit()
-	version_control_py_module.create_branch("ready", commit=first)
-	file = _write(grove, rel="work[1]")
-	file.write_bytes(b"\x00\xfe")
-	next_commit = version_control_py_module.commit_paths(["work[1]"], message="binary")
-	merged = version_control_py_module.integrate_branch(
-		"ready", expected=first, commit=next_commit, title="one", summary="include the work"
-	)
-	version_control_py_module.fast_forward(merged, expected=next_commit)
-	file.write_bytes(b"unfinished")
-	with pytest.raises(RuntimeError, match="unfinished"):
-		version_control_py_module.revert(merged)
-	assert file.read_bytes() == b"unfinished"
-	file.write_bytes(b"\x00\xfe")
-	_write(grove, rel="someone else")
-	paths = version_control_py_module.revert(merged)
-	assert paths == ["work[1]"]
-	assert not file.exists()
-	assert version_control_py_module.current_commit() == merged
-	assert version_control_py_module.uncommitted_paths() == ["someone else", "work[1]"]
-	reversed_commit = version_control_py_module.commit_paths(paths, message="reverse")
-	assert version_control_py_module.is_ancestor(ancestor=merged, descendant=reversed_commit)
-	assert version_control_py_module.revert(reversed_commit) == paths
-	assert file.read_bytes() == b"\x00\xfe"
-	assert (grove / "someone else").read_bytes() == b"x"
 
 
 # ---------------------------------------------------------------------------

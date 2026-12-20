@@ -42,4 +42,4 @@ For a `@Release - Remote Release`, `@Make a Release` advances the `@Main Branch`
 
 ## Never Moved Back
 
-The `@Main Branch` never moves backward because an outside reader may already have a copy. A faulty `@Release` is reversed on the `@Staging Branch` as described in `@Staging Branch - A Landing Is Taken Back`, and a new `@Release` publishes the correction. The faulty `@Release` keeps its `@Version Control - Tag` and its place in history.
+The `@Main Branch` never moves backward because an outside reader may already have a copy. A new `@Release` corrects a faulty one. The faulty `@Release` keeps its `@Version Control - Tag` and its place in history.

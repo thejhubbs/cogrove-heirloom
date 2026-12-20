@@ -6,7 +6,7 @@ A `@Staging Changeset` groups commits from one `@Version Control Branch` to land
 
 ## Landed Whole
 
-The files in a `@Landing` match those in its `@Staging Changeset` exactly, so a `@Version Control - Revert` of the `@Landing` undoes the entire `@Staging Changeset`.
+The files in a `@Landing` match those in its `@Staging Changeset` exactly.
 
 ---
 

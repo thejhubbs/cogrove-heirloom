@@ -36,7 +36,7 @@ The `@Grove` runs its own copy of `@Sync Probe Caches` in a new process so the m
 
 ## Better in a `@Work Grove`
 
-A `@Work Grove` is preferable for a sync of any size. The sync forms one named `@Staging Changeset`, so `@Staging Branch - A Landing Is Taken Back` allows the whole `@Landing` to be reversed at once. The `@Grove - Primary` stays usable while the `@Agent` resolves conflicts. A small sync with no conflicts can run on the `@Dev Branch` in the `@Grove - Primary` and land from there.
+A `@Work Grove` is preferable for a sync of any size. The sync forms one named `@Staging Changeset`, and the `@Grove - Primary` stays usable while the `@Agent` resolves conflicts. A small sync with no conflicts can run on the `@Dev Branch` in the `@Grove - Primary` and land from there.
 
 ---
 

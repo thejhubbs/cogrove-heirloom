@@ -1978,55 +1978,6 @@ list[str] | None
 
 ---
 
-## revert
-
-Undo the changes a commit brought into this history, leaving the reversal on disk for a separate `@Version Control - Commit`. Reversing a merge undoes all the work it brought in.
-
-### Use
-
-```
-revert(
-	<commit>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### commit
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-The paths of the reversal.
-
-#### Type
-
-list[str]
-
-### Raises
-
-`RuntimeError` if a merge is open, the commit is outside the current history, a path holds unfinished work or the reversal cannot be applied.
-
----
-
 ## tags
 
 Each local `@Version Control - Tag` whose name starts with `prefix`, keyed by name. Give its value to `## commit_of` to read the commit.

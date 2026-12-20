@@ -50,7 +50,7 @@ After the update, run `pycli install_what_arrived_py_script` on the `@Remote Mac
 
 ### Verify the Deployment
 
-Open the web address of the `@Grove` if it has one, and test each part of the `@Grove` the update affected. If the `@Grove` fails to run, find the cause on the `@Remote Machine` and tell `@The User` before changing anything else. To undo a faulty `@Release`, follow `@Main Branch - Never Moved Back` and make a new `@Landing` that reverses the changes, then release the correction.
+Open the web address of the `@Grove` if it has one, and test each part of the `@Grove` the update affected. If the `@Grove` fails to run, find the cause on the `@Remote Machine` and tell `@The User` before changing anything else. To correct a faulty `@Release`, follow `@Main Branch - Never Moved Back` and make a new `@Landing` with the correction, then release it.
 
 ---
 

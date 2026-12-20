@@ -34,14 +34,6 @@ The local `@Staging Branch` follows the copy on the `@Remote Repository` through
 
 ---
 
-## A `@Landing` Is Taken Back
-
-A new `@Staging Changeset` undoes a faulty `@Landing` by including a `@Version Control - Revert` of that `@Landing`. The `@Version Control - Revert` stays `@Version Control - Uncommitted` in the `@Grove` until `@Commit a Writeset` commits it there. The new `@Staging Changeset` lands like any other.
-
-The `@Staging Branch` already contains the commits from the original `@Staging Changeset`, so a second `@Version Control - Merge` adds nothing and cannot restore the work. Only a `@Version Control - Revert` of the earlier `@Version Control - Revert` restores the work.
-
----
-
 ## Where It Starts
 
 Under `@Create a Grove - Steps - Each Version Control Branch`, the `@Staging Branch`, `@Main Branch` and `@Dev Branch` all start at the initial `@Version Control - Commit` of a newly planted `@Grove`. A cloned `@Grove` uses the `@Staging Branch` from its `@Remote Repository`, so every `@Machine` works from the same `@Staging Branch`.
