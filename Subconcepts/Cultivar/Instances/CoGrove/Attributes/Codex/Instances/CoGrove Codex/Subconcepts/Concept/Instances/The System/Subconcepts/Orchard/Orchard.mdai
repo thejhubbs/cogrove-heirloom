@@ -41,3 +41,13 @@ The `@Heirloom` is an `@Instance` of `@Grove`. Its place apart from the other ap
 `@The User` first clones the `@Version Control Repository` of the `@Orchard`. It holds what belongs to the `@Orchard` itself, including the way to set up the first `@Grove`. Each `@Grove`, including the `@Heirloom`, keeps a `@Version Control Repository` of its own.
 
 It changes so rarely that nobody thinks of its push. An `@Agent` that commits a change to it offers `@The User` the push right away.
+
+---
+
+## Takes Part in `@Grove` Setup
+
+`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
+
+Where `@The User` has yet to choose a name for this computer, offer to keep the folder name or use a name of their own, before anything else is set up. A new name moves every `@Grove` here, including the one being set up, so each `@Grove` then needs what `@Rename a Grove - Provides a Heading Hook - Relies on the Name` asks for. `@Orchard Standard - Named Files` says what carries the name.
+
+Where no `@Charter` says what this `@Machine` is for yet, ask `@The User` what they use this computer for, and write their answer as `@Orchard Standard - What the Machine Is For` says.

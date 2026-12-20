@@ -65,7 +65,7 @@ What `perform_move` raises.
 
 ## perform_move
 
-One move of several: plans, executes, and commits, then has `@Concept Py Module` forget the `@Cultivar - Ecosystem` it read before the move. Each `@Probe Cache` output is left as it was, for a caller that regenerates them once its last move is made. A file git does not track moves or is rewritten on disk and stays uncommitted. Raises `ValueError` before anything moves: on validation refuse, while a merge is open in the folder, and where a tracked file the move would commit holds uncommitted changes, each of which it names.
+One move of several: plans, executes, and commits, then has `@Concept Py Module` forget the `@Cultivar - Ecosystem` it read before the move. Each `@Probe Cache` output is left as it was, for a caller that regenerates them once its last move is made. An untracked file moves or is rewritten on disk and stays uncommitted. Raises `ValueError` before anything moves: on validation refuse, while a merge is open in the folder, and where a tracked file the move would commit holds uncommitted changes, each of which it names.
 
 ### Use
 

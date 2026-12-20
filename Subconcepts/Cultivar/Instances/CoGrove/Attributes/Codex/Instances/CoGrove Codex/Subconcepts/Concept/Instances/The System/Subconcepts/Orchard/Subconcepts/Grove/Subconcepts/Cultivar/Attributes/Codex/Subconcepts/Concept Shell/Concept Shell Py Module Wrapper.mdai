@@ -133,7 +133,7 @@ list[str]
 
 ## concept_shell_problems
 
-One problem per folder under an `Instances/` collector that breaks `@Concept Shell`: an `@Instance` without its `@Spec` outside a `@Codex`'s `Concept Shell/Instances/`, or a `@Concept Shell` that sits outside an `@Instance` of `@Codex`, carries a `@Spec`, or does not resolve to exactly one `@Concept - Folder` in another `@Codex`. Built from git on each call.
+One problem per folder under an `Instances/` collector that breaks `@Concept Shell`: an `@Instance` without its `@Spec` outside a `@Codex`'s `Concept Shell/Instances/`, or a `@Concept Shell` that sits outside an `@Instance` of `@Codex`, carries a `@Spec`, or does not resolve to exactly one `@Concept - Folder` in another `@Codex`. Each call reads the current file listing.
 
 ### Use
 

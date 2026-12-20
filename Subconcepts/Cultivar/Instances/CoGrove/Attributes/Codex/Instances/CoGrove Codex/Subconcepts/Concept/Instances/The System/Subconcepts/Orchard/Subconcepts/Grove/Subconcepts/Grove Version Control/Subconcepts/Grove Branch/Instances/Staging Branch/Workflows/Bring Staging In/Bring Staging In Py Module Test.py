@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 import bring_staging_in_py_module
 import grove_version_control_py_module
+import version_control_merge_py_module
 import version_control_py_module
 
 
@@ -281,16 +282,39 @@ def test_an_authored_conflict_opens_nothing_unasked(grove: Path, install: _Insta
 	] * len(_ARRIVAL)
 
 
+def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(
+	grove: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="first"))
+	reviewed = _head(grove, ref="staging")
+	_add_concept(grove, name="local")
+	preview = version_control_merge_py_module.preview_merge
+
+	def meanwhile(**kwargs):
+		result = preview(**kwargs)
+		monkeypatch.setattr(version_control_merge_py_module, "preview_merge", preview)
+		_on_staging_branch(grove, change=lambda side: _add_concept(side, name="later"))
+		return result
+
+	monkeypatch.setattr(version_control_merge_py_module, "preview_merge", meanwhile)
+	result = bring_staging_in_py_module.bring_staging_in()
+	assert result["status"] == "brought_in"
+	assert result["staging_branch"] == reviewed
+	assert _head(grove, ref="staging") != reviewed
+	assert _head(grove, ref="HEAD^2") == reviewed
+	assert (grove / "concepts/first.txt").exists()
+	assert not (grove / "concepts/later.txt").exists()
+
+
 def test_a_conflict_the_preview_missed_opens_nothing_unasked(
 	grove: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-	# The `@Staging Branch` can move between the preview and the merge, so the merge
-	# itself has the last word on what conflicts.
+	# Even a mistaken preview cannot excuse an unresolved conflict.
 	_on_staging_branch(grove, change=_edit_readme)
 	_write(grove, rel="README.md", text="one\nDEV\nthree\n")
 	_commit_all(grove, message="dev")
 	head = _head(grove)
-	monkeypatch.setattr(version_control_py_module, "preview_merge", lambda **_: ("HEAD", []))
+	monkeypatch.setattr(version_control_merge_py_module, "preview_merge", lambda **_: ("HEAD", []))
 
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "conflict"
@@ -315,6 +339,9 @@ def test_a_marker_added_by_a_raw_git_add_is_still_refused(grove: Path) -> None:
 	refused = bring_staging_in_py_module.conclude_merge()
 	assert refused["status"] == "unresolved"
 	assert version_control_py_module.merge_in_progress()
+	_write(grove, rel="README.md", text="one\nBOTH\nthree\n")
+	assert bring_staging_in_py_module.conclude_merge()["status"] == "brought_in"
+	assert _git("show", "HEAD:README.md", root=grove) == "one\nBOTH\nthree\n"
 
 
 def test_an_opened_merge_keeps_no_marker_in_a_generated_file(grove: Path) -> None:
@@ -457,21 +484,20 @@ def test_a_work_grove_runs_bring_staging_in_as_the_primary_grove_does(
 def _reads_the_folder_a_moment_early(monkeypatch: pytest.MonkeyPatch) -> None:
 	# The run that reads the folder next sees it as it was a moment before
 	# another run opened its merge: no merge open, nothing added or changed.
-	for name, before in (
-		("merge_in_progress", False),
-		("paths_held_by_add", []),
-		("uncommitted_paths", []),
+	for module, name, before in (
+		(version_control_py_module, "merge_in_progress", False),
+		(version_control_merge_py_module, "merge_blockers", []),
 	):
-		real = getattr(version_control_py_module, name)
+		real = getattr(module, name)
 		asked: list[bool] = []
 
-		def read(*, root=None, real=real, before=before, asked=asked):
+		def read(*args, real=real, before=before, asked=asked, **kwargs):
 			if not asked:
 				asked.append(True)
 				return before
-			return real(root=root)
+			return real(*args, **kwargs)
 
-		monkeypatch.setattr(version_control_py_module, name, read)
+		monkeypatch.setattr(module, name, read)
 
 
 def test_a_second_run_waits_on_the_first_mid_merge(
@@ -667,7 +693,7 @@ def test_a_remote_that_never_answers_is_given_up_on(
 			raise subprocess.TimeoutExpired(command_line, kwargs["timeout"])
 		return real_run(command_line, **kwargs)
 
-	monkeypatch.setattr(grove_version_control_py_module.subprocess, "run", run)
+	monkeypatch.setattr(subprocess, "run", run)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "current"
 	assert result["fetched"] is False
@@ -687,7 +713,7 @@ def test_a_sign_in_held_in_the_remote_address_stays_out_of_the_report(
 			)
 		return real_run(command_line, **kwargs)
 
-	monkeypatch.setattr(grove_version_control_py_module.subprocess, "run", run)
+	monkeypatch.setattr(subprocess, "run", run)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert "s3cret" not in result["fetch_error"]
 	assert "https://host.invalid/grove.git/" in result["fetch_error"]

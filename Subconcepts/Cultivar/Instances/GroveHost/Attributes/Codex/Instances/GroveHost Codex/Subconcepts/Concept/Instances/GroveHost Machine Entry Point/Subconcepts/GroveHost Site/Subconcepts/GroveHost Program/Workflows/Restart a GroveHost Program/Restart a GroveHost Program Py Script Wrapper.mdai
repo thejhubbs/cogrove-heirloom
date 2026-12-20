@@ -37,4 +37,4 @@ On exit 1, the JSON object is `{ "error": "<message>" }`.
 
 `@Restart a GroveHost Program Py Script` runs only in the `@Heirloom` of an `@Orchard` and fails outside an `@Orchard`. In another `@Grove` of the `@Orchard` or a `@Work Grove`, the error includes the `@Py CLI - Command - Line` to run in the `@Heirloom`.
 
-A restart fails if the argument does not identify exactly one `@Grove` or the last sync did not run a `@GroveHost Program` for that `@Grove`. If the `@Operating System` fails to restart the unit, the error includes the message from systemd.
+A restart fails if the argument does not identify exactly one `@Grove` or the last sync did not run a `@GroveHost Program` for that `@Grove`. If the `@Operating System` fails to restart the unit, the error includes the reason it gave.

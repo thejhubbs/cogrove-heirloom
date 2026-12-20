@@ -16,7 +16,8 @@
 `@Agent - Live`, where it is the one in `@AI Chat` with `@The User`.
 `@Coding Agent Harness`, where it is the software an `@Agent` runs in.
 `@Dispatch an Agent`, where it is the dispatch a `@Py Script` makes.
-`@AI Session`, where it is one sitting of an `@Agent`.
+`@AI Session`, where it is one sitting of `@The User` and an `@Agent - Live`.
+`@Prepare an Agent`, where it is how an `@Agent` gets its instructions on its first turn.
 
 ---
 

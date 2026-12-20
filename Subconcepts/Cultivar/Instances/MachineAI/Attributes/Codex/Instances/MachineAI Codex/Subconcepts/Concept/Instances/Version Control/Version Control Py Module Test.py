@@ -4,8 +4,231 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_remote_py_module
 
+
+# ---------------------------------------------------------------------------
+# Scenario
+# ---------------------------------------------------------------------------
+
+# Several writers keep their work in separate folders and exchange it
+# through a local repository. No network service is needed.
+
+
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
+def test_a_listed_name_is_kept_whole_whatever_it_holds(grove: Path) -> None:
+	_write(grove, rel="a name.txt")
+	_write(grove, rel="line\nbreak.txt")
+	listed = version_control_py_module.uncommitted_paths()
+	assert sorted(listed) == ["a name.txt", "line\nbreak.txt"]
+
+
+def test_a_merge_open_in_a_worktree_is_seen_from_that_folder_alone(
+	grove: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	_diverge(grove)
+	worktree = grove / "worktree"
+	_git("worktree", "add", "-q", str(worktree), "-b", "work", root=grove)
+	_merge_theirs(worktree)
+	# In a `@Version Control Worktree` `.git` is a file, and its MERGE_HEAD sits elsewhere.
+	assert (worktree / ".git").is_file()
+	assert not version_control_py_module.merge_in_progress()
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", worktree)
+	assert version_control_py_module.merge_in_progress()
+
+
+def test_uncommitted_paths_lists_what_git_status_lists(grove: Path) -> None:
+	tracked = _write(grove, rel="tracked.txt")
+	_git("add", "tracked.txt", root=grove)
+	_commit(grove, message="tracked")
+	tracked.write_text("edited", encoding="utf-8")
+	_write(grove, rel="added.txt")
+	_git("add", "added.txt", root=grove)
+	_write(grove, rel="new.txt")
+	_write(grove, rel="ignored/note.txt")
+	assert version_control_py_module.uncommitted_paths(tracked_only=True) == ["added.txt", "tracked.txt"]
+	# The ignored file is not listed, as `git status` does not list it.
+	assert version_control_py_module.uncommitted_paths() == ["added.txt", "new.txt", "tracked.txt"]
+
+
+def test_a_commit_holds_itself_and_each_commit_behind_it(grove: Path) -> None:
+	first = _git("rev-parse", "HEAD", root=grove).strip()
+	second = _git("commit-tree", "HEAD^{tree}", "-p", first, "-m", "second", root=grove).strip()
+	side = _git("commit-tree", "HEAD^{tree}", "-p", first, "-m", "side", root=grove).strip()
+	assert version_control_py_module.is_ancestor(ancestor=first, descendant=second)
+	assert version_control_py_module.is_ancestor(ancestor=second, descendant=second)
+	assert not version_control_py_module.is_ancestor(ancestor=second, descendant=first)
+	assert not version_control_py_module.is_ancestor(ancestor=side, descendant=second)
+	with pytest.raises(RuntimeError):
+		version_control_py_module.is_ancestor(ancestor="0" * 39 + "1", descendant=second)
+
+
+def test_an_unavailable_system_cannot_report_an_empty_repository(
+	grove: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	monkeypatch.setenv("PATH", str(grove / "nowhere"))
+	with pytest.raises(RuntimeError, match="Could not run"):
+		version_control_remote_py_module.has_remote()
+	with pytest.raises(RuntimeError, match="Could not run"):
+		version_control_py_module.uncommitted_paths()
+
+
+def test_a_filename_keeps_its_own_line_breaks_through_a_commit(grove: Path) -> None:
+	name = "first\rsecond\r\nthird"
+	_write(grove, rel=name)
+	assert version_control_py_module.uncommitted_paths() == [name]
+	commit = version_control_py_module.commit_paths([name], message="new file")
+	assert version_control_py_module.text_at(name, commit=commit) == "x"
+	assert version_control_py_module.uncommitted_paths() == []
+
+
+def test_a_name_git_does_not_hold_resolves_to_no_commit(grove: Path) -> None:
+	head = _git("rev-parse", "HEAD", root=grove).strip()
+	assert version_control_py_module.commit_of("HEAD") == head
+	assert version_control_py_module.commit_of("refs/heads/nowhere") is None
+	# A tag with a message of its own holds an object, which is followed.
+	_git("tag", "-a", "v0", "-m", "the first", root=grove)
+	assert _git("rev-parse", "refs/tags/v0", root=grove).strip() != head
+	assert version_control_py_module.commit_of("refs/tags/v0") == head
+
+
+def test_a_repository_with_longer_commit_ids_can_resolve_an_approval(grove: Path) -> None:
+	folder = grove.with_name("longer-ids")
+	folder.mkdir()
+	_git("init", "-q", "--object-format=sha256", root=folder)
+	_write(folder, rel="work")
+	commit = version_control_py_module.commit_paths(["work"], message="start", root=folder)
+	assert len(commit) == 64
+	for name in (commit[:8], commit[:-1], commit):
+		assert version_control_py_module.valid_commit_id(name)
+		assert version_control_py_module.commit_of(name, id_only=True, root=folder) == commit
+
+
+def test_an_approved_id_cannot_be_redirected_by_a_branch_or_tag_of_that_name(grove: Path) -> None:
+	reviewed = version_control_py_module.current_commit()
+	later = _commit(grove, message="later")
+	short = reviewed[:8]
+	version_control_branch_py_module.create_branch(short, commit=later)
+	version_control_py_module.make_tag(short, commit=later)
+	assert version_control_py_module.commit_of(short, id_only=True) == reviewed
+	assert version_control_py_module.commit_of(short.upper(), id_only=True) == reviewed
+	assert version_control_py_module.commit_of(reviewed.upper(), id_only=True) == reviewed
+	assert version_control_branch_py_module.branch_commit(short) == later
+	assert version_control_py_module.commit_of("HEAD", id_only=True) is None
+	assert version_control_py_module.commit_of(reviewed[:6], id_only=True) is None
+	tree = _git("rev-parse", "HEAD^{tree}", root=grove).strip()
+	assert version_control_py_module.commit_of(tree, id_only=True) is None
+
+
+def test_a_branch_and_tag_can_name_different_commits_with_the_same_name(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	_git("branch", "ready", root=grove)
+	second = _commit(grove, message="next")
+	version_control_py_module.make_tag("ready", commit=second)
+	assert version_control_branch_py_module.branch_commit("ready") == first
+	assert version_control_py_module.tags(prefix="rea") == {"ready": second}
+	assert version_control_py_module.commits(since=first, until=second) == [(second, "next")]
+	assert version_control_py_module.commits(since=second, until=second) == []
+	assert version_control_py_module.common_commit(left=second, right=first) == first
+	assert version_control_py_module.same_files(left=first, right=second)
+	assert version_control_py_module.first_commits(second) == [(first, "root")]
+	assert version_control_py_module.text_at("missing", commit=first) is None
+	with pytest.raises(RuntimeError):
+		version_control_py_module.make_tag("ready", commit=first)
+	assert version_control_py_module.tags()["ready"] == second
+
+
+def test_history_distinguishes_a_missing_path_from_an_unreadable_commit(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	_write(grove, rel="[old]/sub/note")
+	_git("add", "-A", root=grove)
+	last = _commit(grove, message="folder")
+	assert version_control_py_module.folders_at("[old]", commit=first) is None
+	assert version_control_py_module.folders_at("[old]", commit=last) == ["sub"]
+	assert version_control_py_module.text_at("[old]/sub/note", commit=last) == "x"
+	assert version_control_py_module.changed_paths(old=last, new=first, removed_only=True) == ["[old]/sub/note"]
+	with pytest.raises(RuntimeError):
+		version_control_py_module.holds_path("[old]", commit="nowhere")
+	with pytest.raises(RuntimeError):
+		version_control_py_module.common_commit(left=first, right="nowhere")
+
+
+def test_prepared_work_is_visible_even_if_the_file_on_disk_matches_the_commit(grove: Path) -> None:
+	path = grove / ".gitignore"
+	original = path.read_bytes()
+	path.write_bytes(b"later/")
+	_git("add", ".gitignore", root=grove)
+	path.write_bytes(original)
+	assert version_control_py_module.uncommitted_paths(tracked_only=True) == [".gitignore"]
+
+
+def test_commit_covers_only_the_named_paths_and_preserves_a_neighbors_prepared_edit(grove: Path) -> None:
+	wanted = "word[1].txt"
+	neighbor = "word1.txt"
+	_write(grove, rel=wanted)
+	elsewhere = _write(grove, rel=neighbor)
+	_git("add", neighbor, root=grove)
+	elsewhere.write_text("a second edit", encoding="utf-8")
+	odd = "line\nbreak*"
+	_write(grove, rel=odd)
+	_write(grove, rel="line\nbreak-two")
+	before = version_control_py_module.current_commit()
+	paths = [wanted, odd, wanted, "never here"]
+	after = version_control_py_module.commit_paths(paths, message="just mine")
+	assert version_control_py_module.changed_paths(old=before, new=after) == [odd, wanted]
+	assert version_control_py_module.commit_paths(paths, message="again") == after
+	assert _git("show", f":{neighbor}", root=grove) == "x"
+	assert elsewhere.read_text(encoding="utf-8") == "a second edit"
+	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == [neighbor]
+	(grove / wanted).unlink()
+	last = version_control_py_module.commit_paths([wanted], message="remove")
+	assert version_control_py_module.changed_paths(old=after, new=last) == [wanted]
+	assert _git("show", f":{neighbor}", root=grove) == "x"
+
+
+def test_commit_rejects_a_list_that_could_name_another_file(grove: Path) -> None:
+	_write(grove, rel="mine")
+	for unsafe in ("", "../neighbor", "/elsewhere", "mine\0theirs"):
+		with pytest.raises(ValueError):
+			version_control_py_module.commit_paths(["mine", unsafe], message="invalid")
+	assert _git("diff", "--cached", "--name-only", root=grove) == ""
+
+
+# A path typed by hand or completed by a shell can close a folder with a slash
+# or start from the current folder.
+def test_a_path_is_committed_however_its_author_spells_it(grove: Path) -> None:
+	for rel, spelled in (("notes/one", "notes/"), ("two", "./two"), ("notes/three", "notes//three")):
+		_write(grove, rel=rel)
+		before = version_control_py_module.current_commit()
+		after = version_control_py_module.commit_paths([spelled], message=f"add {rel}")
+		assert version_control_py_module.changed_paths(old=before, new=after) == [rel]
+	assert version_control_py_module.uncommitted_paths() == []
+
+
+def test_commit_and_move_a_folder_from_the_first_commit_onward(grove: Path) -> None:
+	other = grove.parent / "new"
+	other.mkdir()
+	_git("init", "-q", root=other)
+	_write(other, rel="old/a")
+	_write(other, rel="old/b")
+	first = version_control_py_module.commit_paths(["old"], message="first", root=other)
+	version_control_py_module.move_path("old", destination="new", root=other)
+	assert version_control_py_module.tracked_paths(root=other) == ["new/a", "new/b"]
+	second = version_control_py_module.commit_paths(["old", "new"], message="move", root=other)
+	assert version_control_py_module.changed_paths(old=first, new=second, root=other) == [
+		"new/a", "new/b", "old/a", "old/b",
+	]
+	assert version_control_py_module.uncommitted_paths(root=other) == []
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
 
 def _git(*args: str, root: Path) -> str:
 	return subprocess.run(
@@ -61,140 +284,3 @@ def _merge_theirs(root: Path) -> None:
 		["git", "-C", str(root), "merge", "theirs"], capture_output=True, text=True
 	)
 	assert result.returncode == 1, result.stderr
-
-
-def test_git_that_exits_non_zero_is_raised_only_by_the_form_that_raises(grove: Path) -> None:
-	assert version_control_py_module.run_git_raw("rev-parse", "nowhere").returncode != 0
-	with pytest.raises(RuntimeError, match="git rev-parse failed"):
-		version_control_py_module.run_git("rev-parse", "nowhere")
-
-
-def test_a_listed_name_is_kept_whole_whatever_it_holds(grove: Path) -> None:
-	_write(grove, rel="a name.txt")
-	_write(grove, rel="line\nbreak.txt")
-	listed = version_control_py_module.run_git_list("ls-files", "--others", "--exclude-standard", "-z")
-	assert sorted(listed) == ["a name.txt", "line\nbreak.txt"]
-
-
-def test_a_merge_open_in_a_worktree_is_seen_from_that_folder_alone(
-	grove: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	_diverge(grove)
-	worktree = grove / "worktree"
-	_git("worktree", "add", "-q", str(worktree), "-b", "work", root=grove)
-	_merge_theirs(worktree)
-	# In a `@Version Control Worktree` `.git` is a file, and its MERGE_HEAD sits elsewhere.
-	assert (worktree / ".git").is_file()
-	assert not version_control_py_module.merge_in_progress()
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", worktree)
-	assert version_control_py_module.merge_in_progress()
-
-
-def test_the_version_control_branch_that_is_open_is_read_from_git(grove: Path) -> None:
-	_git("switch", "-q", "-c", "book", root=grove)
-	assert version_control_py_module.current_version_control_branch() == "book"
-	_git("switch", "-q", "--detach", root=grove)
-	assert version_control_py_module.current_version_control_branch() is None
-
-
-def test_uncommitted_paths_lists_what_git_status_lists(grove: Path) -> None:
-	tracked = _write(grove, rel="tracked.txt")
-	_git("add", "tracked.txt", root=grove)
-	_commit(grove, message="tracked")
-	tracked.write_text("edited", encoding="utf-8")
-	_write(grove, rel="added.txt")
-	_git("add", "added.txt", root=grove)
-	_write(grove, rel="new.txt")
-	_write(grove, rel="ignored/note.txt")
-	assert version_control_py_module.paths_held_by_add() == ["added.txt"]
-	# The ignored file is not listed, as `git status` does not list it.
-	assert version_control_py_module.uncommitted_paths() == ["added.txt", "new.txt", "tracked.txt"]
-
-
-def test_a_commit_holds_itself_and_each_commit_behind_it(grove: Path) -> None:
-	first = _git("rev-parse", "HEAD", root=grove).strip()
-	second = _git("commit-tree", "HEAD^{tree}", "-p", first, "-m", "second", root=grove).strip()
-	side = _git("commit-tree", "HEAD^{tree}", "-p", first, "-m", "side", root=grove).strip()
-	assert version_control_py_module.is_ancestor(ancestor=first, descendant=second)
-	assert version_control_py_module.is_ancestor(ancestor=second, descendant=second)
-	assert not version_control_py_module.is_ancestor(ancestor=second, descendant=first)
-	assert not version_control_py_module.is_ancestor(ancestor=side, descendant=second)
-	with pytest.raises(RuntimeError):
-		version_control_py_module.is_ancestor(ancestor="0" * 39 + "1", descendant=second)
-
-
-def test_a_remote_is_one_named_origin(grove: Path) -> None:
-	assert not version_control_py_module.has_remote()
-	_git("remote", "add", "upstream", str(grove), root=grove)
-	assert not version_control_py_module.has_remote()
-	_git("remote", "add", "origin", str(grove), root=grove)
-	assert version_control_py_module.has_remote()
-
-
-def _remote(grove: Path) -> Path:
-	# A bare `@Version Control Repository` `grove` calls `origin`, holding what `grove` holds now.
-	remote = grove.with_name(f"{grove.name}-remote.git")
-	_git("clone", "-q", "--bare", str(grove), str(remote), root=grove)
-	_git("remote", "add", "origin", str(remote), root=grove)
-	return remote
-
-
-def test_a_fetch_brings_a_version_control_branch_and_each_tag_that_points_into_it(grove: Path) -> None:
-	remote = _remote(grove)
-	version_control_branch = version_control_py_module.current_version_control_branch()
-	other = grove.with_name(f"{grove.name}-other")
-	_git("clone", "-q", str(remote), str(other), root=grove)
-	pushed = _commit(other, message="made elsewhere")
-	_git("tag", "v1", root=other)
-	_git("push", "-q", "origin", version_control_branch, "v1", root=other)
-	tracking = f"refs/remotes/origin/{version_control_branch}"
-	assert version_control_py_module.fetch(f"refs/heads/{version_control_branch}:{tracking}") is None
-	assert version_control_py_module.commit_of(tracking) == pushed
-	assert version_control_py_module.commit_of("refs/tags/v1") == pushed
-	# The `@Version Control Branch` the folder is on is where it was: a `@Version Control - Fetch` moves only what it names.
-	assert version_control_py_module.commit_of("HEAD") != pushed
-
-
-def test_a_fetch_that_fails_says_why_in_one_line_and_raises_nothing(grove: Path) -> None:
-	_git("remote", "add", "origin", str(grove.with_name("nowhere.git")), root=grove)
-	said = version_control_py_module.fetch("book:book")
-	assert "does not appear to be a git repository" in said
-	assert "\n" not in said
-
-
-def test_a_name_git_does_not_hold_resolves_to_no_commit(grove: Path) -> None:
-	head = _git("rev-parse", "HEAD", root=grove).strip()
-	assert version_control_py_module.commit_of("HEAD") == head
-	assert version_control_py_module.commit_of("refs/heads/nowhere") is None
-	# A tag with a message of its own holds an object, which is followed.
-	_git("tag", "-a", "v0", "-m", "the first", root=grove)
-	assert _git("rev-parse", "refs/tags/v0", root=grove).strip() != head
-	assert version_control_py_module.commit_of("refs/tags/v0") == head
-
-
-def test_each_worktree_is_named_with_its_version_control_branch_and_whether_it_is_bare_or_gone(grove: Path) -> None:
-	_git("branch", "-m", "book", root=grove)
-	_git("worktree", "add", "-q", "-b", "alpha", ".worktrees/alpha", root=grove)
-	_git("worktree", "add", "-q", "--detach", ".worktrees/loose", root=grove)
-	_git("worktree", "add", "-q", "-b", "lost", ".worktrees/lost", root=grove)
-	(grove / ".worktrees/lost").rename(grove.with_name(f"{grove.name}-lost"))
-
-	registered = version_control_py_module.registered_worktrees(root=grove / ".worktrees/alpha")
-
-	def worktree(version_control_branch: str | None, *, gone: bool = False) -> version_control_py_module.Worktree:
-		return version_control_py_module.Worktree(version_control_branch=version_control_branch, bare=False, gone=gone)
-
-	assert registered == {
-		grove.resolve(): worktree("book"),
-		(grove / ".worktrees/alpha").resolve(): worktree("alpha"),
-		(grove / ".worktrees/loose").resolve(): worktree(None),
-		(grove / ".worktrees/lost").resolve(): worktree("lost", gone=True),
-	}
-
-
-def test_a_worktree_of_a_bare_repository_is_named_beside_the_bare_one(grove: Path) -> None:
-	bare = _remote(grove)
-	_git("worktree", "add", "-q", "--detach", str(grove / "beside"), root=bare)
-	registered = version_control_py_module.registered_worktrees(root=grove / "beside")
-	assert registered[bare.resolve()].bare
-	assert not registered[(grove / "beside").resolve()].bare

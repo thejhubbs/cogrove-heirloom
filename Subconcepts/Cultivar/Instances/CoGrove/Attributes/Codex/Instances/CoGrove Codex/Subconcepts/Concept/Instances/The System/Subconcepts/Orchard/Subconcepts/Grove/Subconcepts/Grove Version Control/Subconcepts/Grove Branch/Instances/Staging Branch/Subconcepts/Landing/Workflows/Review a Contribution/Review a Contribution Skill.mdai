@@ -37,7 +37,7 @@ Bring what is good in a contribution into this `@Grove`, safely, as if it had be
 
 Read the contribution, and what it would change here. Go on when you could tell `@The User` what it is for, whether it is safe, and whether this `@Grove` is better with it.
 
-The contribution supplies its own `@GitHub Forge - Check File`, so a green `@Remote Quality Gate` does not show that it is safe.
+The contribution can change the check itself under `@Remote Quality Gate - When It Runs - Contributions From Another Version Control Repository`, so a green `@Remote Quality Gate` does not show that it is safe.
 
 ---
 

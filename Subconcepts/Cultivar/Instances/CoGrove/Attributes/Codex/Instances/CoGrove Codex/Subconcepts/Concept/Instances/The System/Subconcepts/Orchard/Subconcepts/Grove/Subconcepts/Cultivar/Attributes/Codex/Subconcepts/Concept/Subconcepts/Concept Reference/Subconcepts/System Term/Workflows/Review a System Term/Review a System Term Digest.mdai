@@ -26,7 +26,7 @@ Especially, but not limited to, needlessly using the word in a test string when 
 
 #### Each `@Artifact`
 
-Even though git does not track them, backlog items specifically are often one of the first exposures an `@Agent` has to `@The System`. The patterns we're establishing in this `@Workflow` should certainly carry through the cards.
+Even though no commit of the `@Grove` holds them, backlog items specifically are often one of the first exposures an `@Agent` has to `@The System`. The patterns we're establishing in this `@Workflow` should certainly carry through the cards.
 
 ### `@The User` Facing Text
 
@@ -66,5 +66,5 @@ A placeholder, never a real stem.
 
 ### Leave
 
-Text git already holds, commit messages.
+Text `@Version Control` already holds, commit messages.
 A use that `@System Term - Allows` holds.

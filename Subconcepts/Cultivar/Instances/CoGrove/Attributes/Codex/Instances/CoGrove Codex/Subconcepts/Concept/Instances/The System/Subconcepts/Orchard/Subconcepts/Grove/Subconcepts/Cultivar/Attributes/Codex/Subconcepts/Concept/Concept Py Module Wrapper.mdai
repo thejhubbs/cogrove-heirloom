@@ -48,7 +48,7 @@ tuple[str, ...]
 
 ## concept_chains
 
-The is-a graph across the `@Cultivar - Ecosystem`: every `Variants/` hop is a node whose value is its full ancestry, root included, each name a `@Concept - Programmatic Name`. Validates every declaration against its `@Spec` home — raises `RuntimeError` on a declaration with no home, two homes for one name, or a `@Concept` declared again outside a `@Concept Shell`. Built from git on first call and cached for the process; importing `@Concept Py Module` walks nothing.
+The is-a graph across the `@Cultivar - Ecosystem`: every `Variants/` hop is a node whose value is its full ancestry, root included, each name a `@Concept - Programmatic Name`. Validates every declaration against its `@Spec` home — raises `RuntimeError` on a declaration with no home, two homes for one name, or a `@Concept` declared again outside a `@Concept Shell`. The first call reads the file listing and keeps the result for the process. Importing `@Concept Py Module` walks nothing.
 
 ### Use
 
@@ -122,7 +122,7 @@ dict[str, list[str]]
 
 ## Concept
 
-Resolved identity for a `@Concept` + `@Facet`. Equality is `name` + `facet`; `path` is derived state. Each `to_*` member reads stored state, with no second git hit.
+Resolved identity for a `@Concept` + `@Facet`. Equality is `name` + `facet`; `path` is derived state. Each `to_*` member reads stored state, without listing the files again.
 
 ### parse
 
@@ -387,7 +387,7 @@ Path
 
 Resolve a `@Concept - Name` to the `@Concept - Folder` that carries it.
 
-Resolves against `@Py Lib Py Module Wrapper - git_listed_paths`.
+Resolves against `@Py Lib Py Module Wrapper - listed_paths`.
 
 ### Use
 

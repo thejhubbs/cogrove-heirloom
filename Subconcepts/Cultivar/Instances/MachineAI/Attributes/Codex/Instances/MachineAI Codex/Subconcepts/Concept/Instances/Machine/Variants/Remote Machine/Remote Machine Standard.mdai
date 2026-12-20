@@ -4,4 +4,6 @@
 
 ## On the `@Main Branch`
 
-A `@Grove` that runs on a `@Remote Machine` is a clone that stays on the `@Main Branch`. The server clone has no `@Dev Branch` because `@Start a Session` merges the `@Staging Branch` into the `@Dev Branch` and could bring in unreleased work.
+A `@Grove` that `@The User` deploys to a `@Remote Machine` is a clone that stays on the `@Main Branch`. The clone has no `@Dev Branch` because `@Start a Session` merges the `@Staging Branch` into the `@Dev Branch` and could bring in unreleased work.
+
+The `@Heirloom` that serves the `@Orchard` on a `@Remote Machine` stays on its `@Heirloom - Channel`.

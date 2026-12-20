@@ -8,19 +8,13 @@ Create a private `@Remote Repository` for a `@Grove` on the account of `@The Use
 
 ### `@Repository Administration`
 
-`@Create a Remote Repository` uses the token that `gh` holds for its login on this `@Machine`, as described in `@Remote Repository - The Token`.
-
----
-
-## When It Runs
-
-When a `@Grove` has no `@Remote Repository`, `@Set Up a Grove` offers to create one. `@The User` can also ask for a `@Remote Repository` at any later time. Under `@Remote Repository - A Grove Has One`, a `@Grove` works just as well without a `@Remote Repository`, so `@Create a Remote Repository` runs only on request.
+`@Create a Remote Repository` uses the sign-in from `@Forge Authentication` on this `@Machine`, as described in `@Remote Repository - The Token`.
 
 ---
 
 ## The Acceptance Comes First
 
-A newly planted `@Grove` starts without an acceptance. Before any call to GitHub, the `@Agent` raises `@Repository Administration` with `@The User`.
+A newly planted `@Grove` starts without an acceptance. Before any call to the forge, the `@Agent` raises `@Repository Administration` with `@The User`.
 
 ### Settled Before the `@Py Script` Runs
 
@@ -42,7 +36,7 @@ Under `@Heirloom - Promises - Passed Down`, the `@Heirloom` stays as cloned and 
 
 ### A `@Grove` With No Token
 
-If `gh` supplies no token on this `@Machine`, `@Create a Remote Repository` tells `@The User` before calling GitHub and gives them `gh auth login --scopes workflow`.
+If `@Forge Authentication` supplies no token on this `@Machine`, `@Create a Remote Repository` gives `@The User` the `@Command - Line` to sign in before it makes any request of the forge.
 
 ### A Folder Without Its `@Main Branch` or `@Staging Branch`
 
@@ -52,9 +46,9 @@ The new `@Remote Repository` needs both the `@Main Branch` and the `@Staging Bra
 
 ## Private, on `@The User`'s Own Account
 
-`@Create a Remote Repository` always creates a private `@Remote Repository` on the account that owns the token. Only `@The User` decides whether to make it public and makes that change on GitHub.
+`@Create a Remote Repository` always creates a private `@Remote Repository` on the account that owns the token. Only `@The User` decides whether to make it public and makes that change on the forge.
 
-Unless `@The User` chooses another name, the `@Remote Repository` takes the hostname form of `@Grove - Name`. If the account already uses the proposed name, `@Create a Remote Repository` returns GitHub's own refusal. `@Create a Remote Repository` tries no other name because `@The User` would not expect a `@Remote Repository` under a name they never chose.
+Unless `@The User` chooses another name, the `@Remote Repository` takes the hostname form of `@Grove - Name`. If the account already uses the proposed name, `@Create a Remote Repository` returns the forge's own refusal. `@Create a Remote Repository` tries no other name because `@The User` would not expect a `@Remote Repository` under a name they never chose.
 
 ---
 
@@ -68,21 +62,21 @@ Only during setup does `@Create a Remote Repository` push the entire `@Staging B
 
 ## Set as a Remote Is Set
 
-`@Create a Remote Repository` applies the settings in `@Remote Repository - How It Is Set` and succeeds only after GitHub confirms each setting.
+`@Create a Remote Repository` applies the settings in `@Remote Repository - How It Is Set` and succeeds only after the forge confirms each setting.
 
 ---
 
 ## What the Account Cannot Do
 
-The account's plan determines which features the `@Remote Repository` supports. `@Create a Remote Repository` checks each limit with GitHub and tells `@The User` what the account cannot do.
+The account's plan determines which features the `@Remote Repository` supports. `@Create a Remote Repository` checks each limit with the forge and tells `@The User` what the account cannot do.
 
 ### Branch Protection
 
-`@Create a Remote Repository` checks whether GitHub offers `@GitHub Forge - Branch Protection` for the new `@Remote Repository` and returns GitHub's answer. Under `@Staging Pull Request - Held by the Workflow Alone`, nothing on the `@Remote Repository` blocks a `@Staging Pull Request` when GitHub offers no protection. The check never enables protection, even when GitHub offers it.
+`@Create a Remote Repository` asks whether the host offers `@Forge Repository - Branch Protection` and reports the answer. The check leaves the settings alone. Under `@Staging Pull Request - Held by the Workflow Alone`, only `@Make a Landing` waits for the `@Remote Quality Gate`.
 
-### The Minutes of the `@Remote Quality Gate`
+### What a Run Costs
 
-The `@Remote Quality Gate` runs on GitHub for each `@Staging Pull Request` and each push to the `@Staging Branch`, including the first push. `@Create a Remote Repository` explains that every run uses the account's own minutes. The token of the `@Grove` cannot read the remaining balance, so the result omits it.
+The `@Remote Quality Gate` runs on the forge for each `@Staging Pull Request` and each push to the `@Staging Branch`, including the first push. `@Create a Remote Repository` explains what a run costs under `@Forge Check - Account Usage`.
 
 ### What `@Make a Landing` Reads
 
@@ -91,6 +85,8 @@ The `@Remote Quality Gate` runs on GitHub for each `@Staging Pull Request` and e
 ---
 
 ## A Run That Stops Halfway
+
+From creation until setup finishes, `@Create a Remote Repository` keeps the address in `create-a-remote-repository.made` under `@Version Control Repository - Local Settings`. Use that key when following `@Version Control - From a Terminal` to check for unfinished setup.
 
 If a step fails after creation, the `@Remote Repository` stays in place and the result lists exactly which steps finished and which remain. A rerun completes only the remaining steps.
 
@@ -102,4 +98,4 @@ Only the `@Machine` that created the `@Remote Repository` recognizes an unfinish
 
 ## A Refusal Names the Permission
 
-When GitHub refuses a call, `@Create a Remote Repository` names the permission GitHub requires from `@GitHub Forge - Permissions` so `@The User` knows what their token lacks.
+When the forge names a missing permission under `@Forge Authentication - Access`, `@Create a Remote Repository` gives it to `@The User` with the step that needed it.

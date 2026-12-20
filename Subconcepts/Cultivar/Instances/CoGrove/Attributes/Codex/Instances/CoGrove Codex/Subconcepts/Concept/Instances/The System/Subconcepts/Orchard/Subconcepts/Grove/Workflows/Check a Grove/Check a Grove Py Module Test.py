@@ -1,12 +1,15 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import py_bootstrap
+import heading_hook_py_module
 import orchard_py_module
 
 import check_a_grove_py_module
@@ -122,25 +125,25 @@ def test_git_identity_fails_on_either_key_unset(tmp_path: Path, monkeypatch) -> 
 	for scope in ("GLOBAL", "SYSTEM"):
 		monkeypatch.setenv(f"GIT_CONFIG_{scope}", str(tmp_path / "absent"))
 	_git("init", "-q", root=tmp_path)
-	result = check_a_grove_py_module._check_git_identity(tmp_path)
+	result = check_a_grove_py_module._check_commit_identity(tmp_path)
 	assert result["status"] == check_a_grove_py_module._FAIL
 	assert "user.name and user.email unset" in result["detail"]
 	_git("config", "user.name", "t", root=tmp_path)
-	result = check_a_grove_py_module._check_git_identity(tmp_path)
+	result = check_a_grove_py_module._check_commit_identity(tmp_path)
 	assert result["status"] == check_a_grove_py_module._FAIL
 	assert "user.email unset" in result["detail"]
 	_git("config", "user.email", "t@t", root=tmp_path)
-	assert check_a_grove_py_module._check_git_identity(tmp_path)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_commit_identity(tmp_path)["status"] == check_a_grove_py_module._OK
 
 
 def test_git_needs_a_repository_and_a_head(tmp_path: Path) -> None:
-	assert check_a_grove_py_module._check_git(tmp_path)["status"] == check_a_grove_py_module._FAIL
+	assert check_a_grove_py_module._check_repository(tmp_path)["status"] == check_a_grove_py_module._FAIL
 	_git("init", "-q", "--initial-branch=main", root=tmp_path)
-	assert "no commit" in check_a_grove_py_module._check_git(tmp_path)["detail"]
+	assert "no commit" in check_a_grove_py_module._check_repository(tmp_path)["detail"]
 	_commit(tmp_path)
 	_git("branch", "staging", root=tmp_path)
 	_git("switch", "-q", "-c", "dev", root=tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on dev")
 
@@ -151,10 +154,32 @@ def _commit(root: Path) -> None:
 	_git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "root", root=root)
 
 
+# A `@Work Grove` whose `@Grove - Primary` was moved has a repository it cannot reach,
+# and planting another `@Grove` would not bring it back.
+def test_git_says_why_a_repository_cannot_be_read(tmp_path: Path) -> None:
+	grove = tmp_path / "Grove"
+	grove.mkdir()
+	_git("init", "-q", "--initial-branch=staging", root=grove)
+	_commit(grove)
+	work_grove = tmp_path / "alpha"
+	_git("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), root=grove)
+	grove.rename(tmp_path / "Renamed")
+	# Git can name either the missing folder or the file that points to it.
+	with pytest.raises(subprocess.CalledProcessError) as failure:
+		_git("rev-parse", "--show-toplevel", root=work_grove)
+	reason = " ".join(failure.value.stderr.split())
+	assert reason
+	result = check_a_grove_py_module._check_repository(work_grove)
+	assert result["status"] == check_a_grove_py_module._FAIL
+	assert reason in result["detail"]
+	assert "planted by" not in result["detail"]
+	assert "\n" not in result["detail"]
+
+
 def test_git_warns_of_each_version_control_branch_a_primary_grove_lacks_and_of_one_off_the_dev_branch(tmp_path: Path) -> None:
 	_git("init", "-q", "--initial-branch=master", root=tmp_path)
 	_commit(tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "no `@Main Branch`" in result["detail"]
 	assert "git branch -m <first branch> main" in result["detail"]
@@ -163,18 +188,18 @@ def test_git_warns_of_each_version_control_branch_a_primary_grove_lacks_and_of_o
 	assert "`@Grove` is on master, not on the `@Dev Branch`" in result["detail"]
 	assert "git switch -c dev staging" in result["detail"]
 	_git("branch", "-m", "master", "main", root=tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "no `@Main Branch`" not in result["detail"]
 	assert "no `@Staging Branch`" in result["detail"]
 	assert "`@Grove` is on main, not on the `@Dev Branch`" in result["detail"]
 	_git("branch", "staging", root=tmp_path)
 	_git("branch", "dev", root=tmp_path)
-	result = check_a_grove_py_module._check_git(tmp_path)
+	result = check_a_grove_py_module._check_repository(tmp_path)
 	assert "no `@Staging Branch`" not in result["detail"]
 	assert "(git switch dev)" in result["detail"]
 	_git("switch", "-q", "--detach", root=tmp_path)
-	assert "`@Grove` is on a detached HEAD" in check_a_grove_py_module._check_git(tmp_path)["detail"]
+	assert "`@Grove` is on no `@Version Control Branch`" in check_a_grove_py_module._check_repository(tmp_path)["detail"]
 
 
 def test_git_gives_a_clone_the_fetch_that_makes_each_version_control_branch_it_lacks(tmp_path: Path) -> None:
@@ -186,18 +211,18 @@ def test_git_gives_a_clone_the_fetch_that_makes_each_version_control_branch_it_l
 	clone = tmp_path / "clone"
 	_git("clone", "-q", "-b", "staging", str(remote), str(clone), root=tmp_path)
 	_git("switch", "-q", "-c", "dev", root=clone)
-	result = check_a_grove_py_module._check_git(clone)
+	result = check_a_grove_py_module._check_repository(clone)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "no `@Main Branch`" in result["detail"]
 	assert "(git fetch origin main:main)" in result["detail"]
 	assert "no `@Staging Branch`" not in result["detail"]
 	_git("fetch", "-q", "origin", "main:main", root=clone)
-	assert check_a_grove_py_module._check_git(clone)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_repository(clone)["status"] == check_a_grove_py_module._OK
 	# A clone onto the `@Main Branch` lacks the `@Staging Branch`, and is told the same way.
 	other = tmp_path / "other"
 	_git("clone", "-q", str(remote), str(other), root=tmp_path)
 	_git("switch", "-q", "-c", "dev", root=other)
-	assert "(git fetch origin staging:staging)" in check_a_grove_py_module._check_git(other)["detail"]
+	assert "(git fetch origin staging:staging)" in check_a_grove_py_module._check_repository(other)["detail"]
 
 
 def test_git_passes_a_heirloom_on_the_main_branch_or_the_staging_branch_and_never_on_the_dev_branch(tmp_path: Path) -> None:
@@ -208,20 +233,20 @@ def test_git_passes_a_heirloom_on_the_main_branch_or_the_staging_branch_and_neve
 		_git("init", "-q", "--initial-branch=main", root=folder)
 		_commit(folder)
 	# An `@Heirloom` left as cloned has the `@Heirloom - Channel`, and needs no other `@Version Control Branch`.
-	result = check_a_grove_py_module._check_git(heirloom)
+	result = check_a_grove_py_module._check_repository(heirloom)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on main")
-	assert "`@Grove` is on main, not on the `@Dev Branch`" in check_a_grove_py_module._check_git(planted)["detail"]
+	assert "`@Grove` is on main, not on the `@Dev Branch`" in check_a_grove_py_module._check_repository(planted)["detail"]
 	_git("switch", "-q", "-c", "staging", root=heirloom)
-	result = check_a_grove_py_module._check_git(heirloom)
+	result = check_a_grove_py_module._check_repository(heirloom)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on staging")
 	_git("switch", "-q", "-c", "dev", root=heirloom)
-	result = check_a_grove_py_module._check_git(heirloom)
+	result = check_a_grove_py_module._check_repository(heirloom)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert "`@Heirloom` is on dev, not on the `@Main Branch` or the `@Staging Branch`" in result["detail"]
 	_git("switch", "-q", "--detach", root=heirloom)
-	assert "`@Heirloom` is on a detached HEAD" in check_a_grove_py_module._check_git(heirloom)["detail"]
+	assert "`@Heirloom` is on no `@Version Control Branch`" in check_a_grove_py_module._check_repository(heirloom)["detail"]
 
 
 def test_git_holds_a_work_grove_to_the_staging_branch_alone(tmp_path: Path) -> None:
@@ -233,14 +258,14 @@ def test_git_holds_a_work_grove_to_the_staging_branch_alone(tmp_path: Path) -> N
 	_git("switch", "-q", "-c", "dev", root=grove)
 	work_grove = grove / ".worktrees/alpha"
 	_git("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), "staging", root=grove)
-	result = check_a_grove_py_module._check_git(work_grove)
+	result = check_a_grove_py_module._check_repository(work_grove)
 	assert result["status"] == check_a_grove_py_module._OK
 	assert result["detail"].endswith(" on work/alpha")
 	# Neither the `@Main Branch` nor the `@Dev Branch` is asked of it.
 	_git("branch", "-m", "main", "trunk", root=grove)
-	assert check_a_grove_py_module._check_git(work_grove)["status"] == check_a_grove_py_module._OK
+	assert check_a_grove_py_module._check_repository(work_grove)["status"] == check_a_grove_py_module._OK
 	_git("branch", "-m", "staging", "book", root=grove)
-	result = check_a_grove_py_module._check_git(work_grove)
+	result = check_a_grove_py_module._check_repository(work_grove)
 	assert result["status"] == check_a_grove_py_module._WARN
 	assert result["detail"].startswith("no `@Staging Branch`")
 	assert "no `@Main Branch`" not in result["detail"]
@@ -301,71 +326,6 @@ def test_launcher_compares_the_installed_copy(tmp_path: Path, monkeypatch) -> No
 	assert check_a_grove_py_module._check_launcher(tmp_path)["status"] == check_a_grove_py_module._OK
 
 
-def _declare_ide_extensions(root: Path, *, cultivar: str, extensions: list[str]) -> None:
-	folder = root / f"Subconcepts/Cultivar/Instances/{cultivar}/Attributes/Dependency/Instances/{cultivar} Dependency"
-	folder.mkdir(parents=True)
-	lines = [f"# {cultivar} Dependency", "", "---", "", "## IDE Extensions", ""]
-	for extension in extensions:
-		lines.extend([f"### {extension}", ""])
-	(folder / f"{cultivar} Dependency.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeypatch) -> None:
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
-	assert (result["status"], result["detail"]) == (
-		check_a_grove_py_module._OK,
-		"nothing declared under `@Dependency - IDE Extensions`",
-	)
-	_declare_ide_extensions(tmp_path, cultivar="Beta", extensions=["local.cogrove-ide", "pub.tool"])
-	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["Pub.Tool"])
-	monkeypatch.setattr(check_a_grove_py_module, "_extension_id", lambda: "local.cogrove-ide")
-	monkeypatch.setattr(check_a_grove_py_module.extensions, "install_command", lambda name: f"pad --add {name}")
-	monkeypatch.setattr(check_a_grove_py_module.extensions, "installed", lambda: {"local.cogrove-ide", "pub.tool", "other.one"})
-	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
-	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "local.cogrove-ide, Pub.Tool")
-	monkeypatch.setattr(check_a_grove_py_module.extensions, "installed", lambda: {"other.one"})
-	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert result["detail"] == (
-		"Missing extensions: local.cogrove-ide (Beta): run install_a_cogrove_ide_extension_py_script; "
-		"Pub.Tool (Alpha, Beta): `pad --add Pub.Tool`"
-	)
-
-
-def test_an_ide_extension_check_that_breaks_warns_and_leaves_the_report_ok(tmp_path: Path, monkeypatch) -> None:
-	for name in dir(check_a_grove_py_module):
-		if name.startswith("_check_") and name != "_check_ide_extensions":
-			monkeypatch.setattr(
-				check_a_grove_py_module, name, lambda *args, _name=name: {"name": _name, "status": "ok", "detail": ""}
-			)
-
-	def boom(root, *, environ):
-		raise RuntimeError("unreadable")
-
-	monkeypatch.setattr(check_a_grove_py_module, "_check_ide_extensions", boom)
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	report = check_a_grove_py_module.check(environ={})
-	assert _statuses(report)["ide extensions"] == check_a_grove_py_module._WARN
-	assert report["ok"] is True
-
-
-def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_path: Path, monkeypatch) -> None:
-	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["pub.tool", "local.cogrove-ide"])
-
-	def _decline(argv, **options):
-		return subprocess.CompletedProcess(
-			argv, 0, stdout="Command is only available in WSL or inside a Visual Studio Code terminal.\n", stderr=""
-		)
-
-	monkeypatch.setattr(check_a_grove_py_module.ide_py_module, "_run", _decline)
-	result = check_a_grove_py_module._check_ide_extensions(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert "no session" in result["detail"]
-	assert "pub.tool" not in result["detail"]
-	assert "install_a_cogrove_ide_extension_py_script" not in result["detail"]
-
-
 def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:
 	# An `npm` of a few lines, which keeps what it was asked and prints `said`.
 	npm = folder / "npm"
@@ -411,28 +371,6 @@ def test_node_modules_names_what_npm_finds_and_the_install(tmp_path: Path, monke
 	)
 
 
-def test_profile_reads_the_grove_and_harness_the_environment(tmp_path: Path, monkeypatch) -> None:
-	assert check_a_grove_py_module._check_profile(tmp_path)["status"] == check_a_grove_py_module._WARN
-	profile = check_a_grove_py_module.user_profile_py_module.profile_path(root=tmp_path)
-	profile.parent.mkdir(parents=True)
-	profile.write_text("# User Profile Artifact\n", encoding="utf-8")
-	assert check_a_grove_py_module._check_profile(tmp_path)["status"] == check_a_grove_py_module._OK
-	profile.write_text("# User Profile Artifact\n\n---\n\n## Editor\n\nsome editor\n", encoding="utf-8")
-	result = check_a_grove_py_module._check_profile(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert "'some editor'" in result["detail"]
-	profile.write_text("# User Profile Artifact\n\n---\n\n## Editor\n\n`@IDE`\n", encoding="utf-8")
-	assert check_a_grove_py_module._check_profile(tmp_path)["status"] == check_a_grove_py_module._OK
-	harness_environ = {"IN_THE_HARNESS": "1"}
-	monkeypatch.setattr(
-		check_a_grove_py_module.harness_detection, "detected_instance",
-		lambda environ: Path("Running Harness.mdai") if environ == harness_environ else None,
-	)
-	assert check_a_grove_py_module._check_harness({})["status"] == check_a_grove_py_module._WARN
-	assert check_a_grove_py_module._check_harness(harness_environ)["status"] == check_a_grove_py_module._OK
-	assert check_a_grove_py_module._check_harness(harness_environ)["detail"] == "Running Harness"
-
-
 def test_probe_caches_notice_a_file_without_an_entry(tmp_path: Path) -> None:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	assert check_a_grove_py_module._check_probe_caches(root)["status"] == check_a_grove_py_module._OK
@@ -468,169 +406,95 @@ def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
 	json.dumps(report)
 
 
-def test_this_grove_reports_ok(monkeypatch) -> None:
-	monkeypatch.setattr(
-		check_a_grove_py_module.harness_detection, "detected_instance", lambda environ: Path("Running Harness.mdai")
-	)
-	_connectors_on(monkeypatch=monkeypatch, on=None)
+def test_the_grove_still_checks_itself_without_participants(monkeypatch) -> None:
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [])
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
-	# Warns until the `@Grove` has the `@Main Branch` and its folder is on the `@Dev Branch`.
-	assert statuses["git"] != check_a_grove_py_module._FAIL
-	assert statuses["venv"] == check_a_grove_py_module._OK
-	assert statuses["probe caches"] == check_a_grove_py_module._OK
-	assert statuses["node modules"] == check_a_grove_py_module._OK
-	assert statuses["harness"] == check_a_grove_py_module._OK
-
-
-
-def _gh_answering(folder: Path, *, monkeypatch, logged_in: bool) -> None:
-	# A `gh` of a few lines, ahead of the rest of PATH, which keeps what it was asked.
-	machine = folder / "machine"
-	machine.mkdir(exist_ok=True)
-	gh = machine / "gh"
-	gh.write_text(
-		f'#!/bin/sh\necho "$*" >> "{machine}/asked"\nexit {0 if logged_in else 1}\n', encoding="utf-8"
-	)
-	gh.chmod(0o755)
-	if not os.environ.get("PATH", "").startswith(f"{machine}{os.pathsep}"):
-		monkeypatch.setenv("PATH", f"{machine}{os.pathsep}{os.environ.get('PATH', '')}")
-
-
-def test_gh_login_warns_a_grove_with_a_remote_where_gh_auth_status_fails(tmp_path: Path, monkeypatch) -> None:
-	grove = tmp_path / "grove"
-	grove.mkdir()
-	_git("init", "-q", root=grove)
-	_gh_answering(tmp_path, monkeypatch=monkeypatch, logged_in=False)
-	result = check_a_grove_py_module._check_gh_login(grove)
-	assert (result["status"], result["detail"]) == (
-		check_a_grove_py_module._OK,
-		"no `@Remote Repository`, so nothing signs in to one",
-	)
-	_git("remote", "add", "origin", "https://github.com/t/grove.git", root=grove)
-	result = check_a_grove_py_module._check_gh_login(grove)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert result["detail"].startswith("gh auth status fails")
-	assert result["detail"].endswith("; gh auth login --scopes workflow")
-	assert (tmp_path / "machine" / "asked").read_text(encoding="utf-8").splitlines() == [
-		"auth status --hostname github.com"
-	]
-	_gh_answering(tmp_path, monkeypatch=monkeypatch, logged_in=True)
-	assert check_a_grove_py_module._check_gh_login(grove)["status"] == check_a_grove_py_module._OK
-
-
-# A `@Grove` with a `@Remote Repository`, every other check passing, and `gh` logged out. The `@Grove`
-# is made here, since the one the tests run in may have no `@Remote Repository`.
-def test_a_gh_logged_out_warns_and_leaves_the_report_ok(tmp_path: Path, monkeypatch) -> None:
-	grove = tmp_path / "grove"
-	grove.mkdir()
-	_git("init", "-q", root=grove)
-	_git("remote", "add", "origin", "https://github.com/t/grove.git", root=grove)
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
-	for name in dir(check_a_grove_py_module):
-		if name.startswith("_check_") and name != "_check_gh_login":
-			monkeypatch.setattr(
-				check_a_grove_py_module, name, lambda *args, _name=name: {"name": _name, "status": "ok", "detail": ""}
-			)
-	_gh_answering(tmp_path, monkeypatch=monkeypatch, logged_in=False)
-	report = check_a_grove_py_module.check(environ={})
-	assert _statuses(report)["gh login"] == check_a_grove_py_module._WARN
-	assert report["ok"] is True
-
-
-def _declare_connectors(root: Path, *, cultivar: str, connectors: list[str]) -> None:
-	folder = root / f"Subconcepts/Cultivar/Instances/{cultivar}/Attributes/Dependency/Instances/{cultivar} Dependency"
-	folder.mkdir(parents=True)
-	lines = [f"# {cultivar} Dependency", "", "---", "", "## Connectors", ""]
-	for connector in connectors:
-		lines.extend([f"### {connector}", ""])
-	(folder / f"{cultivar} Dependency.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:
-	monkeypatch.setattr(
-		check_a_grove_py_module.coding_agent_harness_py_module, "instance_path", lambda: Path("Default Harness.mdai")
-	)
-	monkeypatch.setattr(check_a_grove_py_module.harness_connector, "connectors_on", lambda *, preference: on)
-	monkeypatch.setattr(
-		check_a_grove_py_module.harness_connector, "connectors_address", lambda *, preference: _ADDRESS
-	)
-
-
-_ADDRESS = "https://example.com/connectors"
-
-
-# Both the result and the directions to connect must belong to the harness checked.
-@pytest.mark.parametrize(("running", "expected"), [(None, "Default Harness"), ("Live", "Live Harness")])
-def test_the_running_harness_precedes_the_default(tmp_path: Path, monkeypatch, running, expected) -> None:
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
-	_connectors_on(monkeypatch=monkeypatch, on=None)
-	monkeypatch.setattr(
-		check_a_grove_py_module.harness_detection, "detected_instance",
-		lambda env: Path(f"{running} Harness.mdai") if running else None,
-	)
-	calls = []
-	for name in ("connectors_address", "connectors_on"):
-		monkeypatch.setattr(
-			check_a_grove_py_module.harness_connector, name, lambda *, preference: calls.append(preference)
-		)
-	check_a_grove_py_module._check_connectors(tmp_path, environ={})
-	assert calls == [expected, expected]
-
-
-def test_connectors_are_read_from_each_dependency_without_case(tmp_path: Path) -> None:
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	assert check_a_grove_py_module._declared_connectors(tmp_path) == {}
-	_declare_connectors(tmp_path, cultivar="Beta", connectors=["Gmail", "Google Docs"])
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["gmail"])
-	assert check_a_grove_py_module._declared_connectors(tmp_path) == {
-		"gmail": ["Alpha", "Beta"],
-		"Google Docs": ["Beta"],
+	assert set(statuses) == {
+		"commands", "python venv", "launcher", "git", "git identity", "venv", "probe caches", "node modules",
 	}
+	assert statuses["git"] != "fail"
+	assert statuses["venv"] == statuses["probe caches"] == statuses["node modules"] == "ok"
 
 
-def test_connectors_warn_of_each_one_not_on_with_who_declares_it(tmp_path: Path, monkeypatch) -> None:
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
-	assert result["detail"] == "nothing declared under `@Dependency - Connectors`"
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
-	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
-	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
-	assert (result["status"], result["detail"]) == (
-		check_a_grove_py_module._WARN,
-		f"not turned on and connected: Google Docs (Alpha); turn each on at {_ADDRESS}",
-	)
-	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
-	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
-	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "Gmail, Google Calendar, Google Docs")
+def test_collection_failure_names_the_gap_and_keeps_the_builtin_results(monkeypatch) -> None:
+	def unavailable(hook):
+		raise RuntimeError("git ls-files failed")
 
-
-def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
-	_connectors_on(monkeypatch=monkeypatch, on=None)
-	result = check_a_grove_py_module._check_connectors(tmp_path, environ={})
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert result["detail"].endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
-
-
-# Every other check passes, and a declared connector is off or its check breaks.
-def test_a_connector_off_or_broken_warns_and_leaves_the_report_ok(tmp_path: Path, monkeypatch) -> None:
-	for name in dir(check_a_grove_py_module):
-		if name.startswith("_check_") and name != "_check_connectors":
-			monkeypatch.setattr(
-				check_a_grove_py_module, name, lambda *args, _name=name: {"name": _name, "status": "ok", "detail": ""}
-			)
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Google Docs"])
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	_connectors_on(monkeypatch=monkeypatch, on=set())
+	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
 	report = check_a_grove_py_module.check(environ={})
-	assert _statuses(report)["connectors"] == check_a_grove_py_module._WARN
-	assert report["ok"] is True
+	assert report["ok"] is False
+	assert "commands" in _statuses(report)
+	assert "node modules" in _statuses(report)
+	assert _statuses(report)["requirement checks"] == "fail"
+	assert "git ls-files failed" in report["checks"][-1]["detail"]
 
-	def boom(root):
+
+def test_each_check_keeps_its_name_and_severity_even_when_it_cannot_run(monkeypatch) -> None:
+	env = {"SESSION": "example"}
+	sections = [
+		{"concept": "Missing Tool", "answer": "### editor (warn on error)"},
+		{"concept": "Broken Tool", "answer": "### service (warn on error)"},
+		{"concept": "Working Tool", "answer": "### setup (fail on error)\n\nCheck setup."},
+	]
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections)
+	monkeypatch.setitem(sys.modules, "missing_tool_py_module", None)
+
+	def broken(*, root, environ):
 		raise RuntimeError("unreadable")
 
-	monkeypatch.setattr(check_a_grove_py_module, "_check_connectors", boom)
-	report = check_a_grove_py_module.check(environ={})
-	assert _statuses(report)["connectors"] == check_a_grove_py_module._WARN
+	def working(*, root, environ):
+		assert root == py_bootstrap.GROVE_FOLDER_ROOT and environ is env
+		return "ok", "ready"
+
+	monkeypatch.setitem(sys.modules, "broken_tool_py_module", SimpleNamespace(check_grove=broken))
+	monkeypatch.setitem(sys.modules, "working_tool_py_module", SimpleNamespace(check_grove=working))
+	# Isolate the report verdict from the state of this machine.
+	monkeypatch.setattr(check_a_grove_py_module, "_guard", lambda *, name, run: {"name": name, "status": "ok", "detail": ""})
+	report = check_a_grove_py_module.check(environ=env)
 	assert report["ok"] is True
+	assert _statuses(report)["editor"] == _statuses(report)["service"] == "warn"
+	assert "ModuleNotFoundError" in report["checks"][-3]["detail"]
+	assert "unreadable" in report["checks"][-2]["detail"]
+	assert report["checks"][-1] == {"name": "setup", "status": "ok", "detail": "ready"}
+
+
+@pytest.mark.parametrize(("answer", "explanation"), [
+	("missing heading", "Expected"),
+	("### git (warn on error)", "Duplicate"),
+	("### setup (fail on error)", "invalid status"),
+])
+def test_a_bad_contribution_cannot_replace_a_check_or_break_the_report(monkeypatch, answer, explanation) -> None:
+	sections = [{"concept": "Example Tool", "answer": answer}]
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections)
+	module = SimpleNamespace(check_grove=lambda **kwargs: ("unknown", object()))
+	monkeypatch.setitem(sys.modules, "example_tool_py_module", module)
+	checks = check_a_grove_py_module._requirements(Path.cwd(), environ={}, names={"git"})
+	assert checks[0]["status"] == "fail"
+	assert checks[0]["name"] != "git"
+	assert explanation in checks[0]["detail"]
+	json.dumps(checks)
+
+
+def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) -> None:
+	# With just git on PATH, no editor, harness or remote service can be contacted.
+	machine = tmp_path / "bin"
+	machine.mkdir()
+	(machine / "git").symlink_to(shutil.which("git"))
+	assert not (test_grove / ".venv").exists()
+	env = {**os.environ, "PATH": str(machine), "PYTHONPATH": "", "CODEX_THREAD_ID": "1", "CLAUDE_CODE_CHILD_SESSION": ""}
+	result = subprocess.run(
+		[sys.executable, "-S", "py_entry.py", "check_a_grove_py_script"],
+		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
+	)
+	report = json.loads(result.stdout)
+	statuses = _statuses(report)
+	assert report["ok"] is False
+	assert statuses["venv"] == statuses["launcher"] == "fail"
+	assert statuses["probe caches"] == statuses["harness"] == statuses["forge sign-in"] == "ok"
+	assert statuses["connectors"] == statuses["ide extensions"] == statuses["user profile"] == "warn"
+	details = {item["name"]: item["detail"] for item in report["checks"]}
+	assert "Could not check installed extensions" in details["ide extensions"]
+	assert "cannot be asked" in details["connectors"]
+	assert "requirement checks" not in statuses
+	assert all(set(check) == {"name", "status", "detail"} for check in report["checks"])

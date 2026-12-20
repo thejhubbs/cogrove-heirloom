@@ -26,11 +26,11 @@ def _format_mdai_file_title(template: Path) -> str | None:
 
 def named_artifacts(*, root: Path | None = None) -> list[str]:
 	root = root or py_bootstrap.GROVE_FOLDER_ROOT
-	listed = version_control_py_module.run_git(
-		"ls-files", "-z", "--", f"*{_TEMPLATE_SUFFIX}{mdai_file_py_module.MDAI_SUFFIX}", root=root
-	)
+	suffix = _TEMPLATE_SUFFIX + mdai_file_py_module.MDAI_SUFFIX
 	named: list[str] = []
-	for rel in sorted(item for item in listed.split("\0") if item):
+	for rel in version_control_py_module.tracked_paths(root=root):
+		if not rel.endswith(suffix):
+			continue
 		template = root / rel
 		name = template.stem.removesuffix(_TEMPLATE_SUFFIX) + _ARTIFACT_SUFFIX
 		# A template in which the `@Mdai File Title` is a placeholder shapes an

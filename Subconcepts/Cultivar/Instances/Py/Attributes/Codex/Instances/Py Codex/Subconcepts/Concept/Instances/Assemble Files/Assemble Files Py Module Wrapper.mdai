@@ -29,7 +29,7 @@ Pure assembly logic: resolve each input, walk every input at its effective depth
 ```
 assemble(
 	inputs=<inputs>,
-	git_set=<git_set>,
+	allowed_files=<allowed_files>,
 	strategy=<strategy>,
 	ext_filter=<ext_filter>,
 	default_deep=<default_deep>
@@ -50,11 +50,11 @@ Each a `@Grove - Path` of a file or a folder. A folder path may end in `#deep` o
 
 list[str]
 
-#### git_set
+#### allowed_files
 
 ##### Description
 
-The only files that may be read, as resolved absolute paths; `py_lib_py_module.git_listed_set()` supplies the usual set. A file outside it is left out without an error.
+The only files that may be read, as resolved absolute paths. `@Py Lib Py Module Wrapper - listed_set` supplies the usual set. A file outside it is left out without an error.
 
 ##### Required
 

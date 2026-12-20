@@ -1,8 +1,16 @@
+import json
 import re
 import shlex
+from collections.abc import Mapping
 from pathlib import Path
 
+from concept_py_module import Concept
+import dependency_py_module
 import ide_py_module
+
+
+_EXTENSION_CONCEPT = "CoGrove IDE Extension"
+_EXTENSION_INSTALL = "install_a_cogrove_ide_extension_py_script"
 
 
 def extension_key(extension_id: str) -> str:
@@ -62,3 +70,46 @@ def recommend(root: Path, *, extension_ids: list[str], check_only: bool = False)
 	except (OSError, UnicodeError) as exc:
 		raise ide_py_module.IdeError(f"Could not manage extension recommendations in {path}: {exc}") from exc
 	return relative
+
+
+def _extension_id() -> str | None:
+	try:
+		folder = Concept.parse(value=_EXTENSION_CONCEPT).to_folder_path()
+	except RuntimeError:
+		return None
+	package = folder / "package.json"
+	if not package.is_file():
+		return None
+	data = json.loads(package.read_text(encoding="utf-8"))
+	return f"{data['publisher']}.{data['name']}"
+
+
+def _extension_clears(extension: str, *, own: str | None) -> str:
+	# `@CoGrove IDE Extension` is packaged here, and no Marketplace holds it.
+	if own is not None and extension_key(extension) == extension_key(own):
+		return f"run {_EXTENSION_INSTALL}"
+	return f"`{install_command(extension)}`"
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	declared = dependency_py_module.declared_names(root, section="IDE Extensions")
+	if not declared:
+		return "ok", "nothing declared under `@Dependency - IDE Extensions`"
+	for extension, cultivars in declared.items():
+		try:
+			extension_key(extension)
+		except ValueError as exc:
+			return "warn", f"{cultivars[0]}: {exc}"
+	try:
+		present = installed()
+	except ide_py_module.IdeError as exc:
+		return "warn", f"Could not check installed extensions. {exc}"
+	own = _extension_id()
+	missing = [
+		f"{extension} ({', '.join(cultivars)}): {_extension_clears(extension, own=own)}"
+		for extension, cultivars in declared.items()
+		if extension_key(extension) not in present
+	]
+	if missing:
+		return "warn", f"Missing extensions: {'; '.join(missing)}"
+	return "ok", ", ".join(declared)

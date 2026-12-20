@@ -1,0 +1,81 @@
+# Version Control Forge Py Module Wrapper
+
+The repository and refusals shared by the features of `@Version Control Forge`.
+
+---
+
+## Import
+
+```python
+import version_control_forge_py_module
+```
+
+---
+
+## Refused
+
+A `RuntimeError` that gives the reason a request failed, with sign-in details removed.
+
+### permission
+
+The permission named by the host, or `None` when no permission was given.
+
+#### Type
+
+str | None
+
+---
+
+## UnsupportedHost
+
+A `Refused` when no supported forge recognizes the address.
+
+---
+
+## SignInRequired
+
+A `Refused` with the instruction for signing in on this `@Machine`.
+
+---
+
+## NameTaken
+
+A `Refused` when the account already holds a repository of the requested name.
+
+---
+
+## Remote
+
+A hosted repository, opened with the sign-in on this `@Machine`. The caller passes it to a feature of `@Version Control Forge`. Only its `access` goes to `@Version Control Remote` for a transfer.
+
+### owner
+
+The account that owns the repository.
+
+#### Type
+
+str
+
+### repo
+
+The name of the repository under its owner.
+
+#### Type
+
+str
+
+### access
+
+The address and sign-in for this repository. Keep them together and out of reports.
+
+#### Type
+
+Access
+
+### address
+
+The address without the sign-in.
+
+#### Type
+
+str

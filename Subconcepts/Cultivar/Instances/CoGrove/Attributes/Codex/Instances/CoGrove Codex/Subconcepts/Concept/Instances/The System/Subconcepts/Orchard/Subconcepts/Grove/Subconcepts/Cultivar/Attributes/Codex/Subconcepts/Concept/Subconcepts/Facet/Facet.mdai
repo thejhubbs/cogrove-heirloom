@@ -27,3 +27,11 @@ The `@Concept - Folder` of the `@Facet` itself, where it defines itself.
 ## Record
 
 A file that plays the `@Facet` for some `@Concept`, in the `@Concept - Folder` of that `@Concept`.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+Before renaming a `@Facet`, use `@System Probe` to find each `@Facet - Record` that carries its name as a suffix. Use `@Move Files` to change the suffix on each of those files. A longer suffix can end in the same words and belong to a different `@Facet`.

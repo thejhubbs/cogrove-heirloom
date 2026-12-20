@@ -1,20 +1,20 @@
 # Repository Administration
 
-An `@Agent` holds access to `@The User`'s GitHub account, through a connector of the `@Coding Agent Harness` or a token, that makes a `@Version Control Repository` there, changes its settings, makes it public, and deletes it. A fine-grained token keeps all of these under one permission, `@GitHub Forge - Permissions - Administration at write`, so granting one grants them all.
+An `@Agent` can hold access to `@The User`'s account on a `@Version Control Forge` through a connector of the `@Coding Agent Harness` or a token. The permission to create a `@Version Control Repository` and change its settings can also let the `@Agent` make it public or delete it. `@Forge Authentication - Access` describes the reach of the sign-in.
 
 ---
 
 ## Risk
 
-An `@Agent`, by mistake or misled by something it read, deletes a `@Version Control Repository`, overwrites its history, changes its settings, or makes public what was private, in any `@Version Control Repository` that access reaches. At its worst, one that lived on GitHub alone is deleted, or private work is made public and read before anyone notices.
+An `@Agent`, by mistake or misled by something it read, deletes a `@Version Control Repository`, overwrites its history, changes its settings, or makes public what was private, in any `@Version Control Repository` that access reaches. At its worst, one that lived on the forge alone is deleted, or private work is made public and read before anyone notices.
 
 ---
 
 ## Way Back
 
-Each clone of a `@Version Control Repository` keeps its history, and the `@Grove` on the `@Machine` is a clone of its `@Remote Repository`. A `@Version Control Repository` that lived on GitHub alone has no clone, so nothing of it is left once it is deleted. Nothing takes back the reading of what was made public.
+Each clone of a `@Version Control Repository` keeps its history, and the `@Grove` on the `@Machine` is a clone of its `@Remote Repository`. A `@Version Control Repository` that lived on the forge alone has no clone, so nothing of it is left once it is deleted. Nothing takes back the reading of what was made public.
 
-A connector or a fine-grained token can be limited to the `@Version Control Repository`s it is needed for, and an `@Agent` recommends that when `@The User` sets one up. The login of `gh` reaches every `@Version Control Repository` on the account.
+A connector or a fine-grained token can be limited to the `@Version Control Repository`s it is needed for, and an `@Agent` recommends that when `@The User` sets one up. A sign-in can reach every `@Version Control Repository` on the account.
 
 ---
 

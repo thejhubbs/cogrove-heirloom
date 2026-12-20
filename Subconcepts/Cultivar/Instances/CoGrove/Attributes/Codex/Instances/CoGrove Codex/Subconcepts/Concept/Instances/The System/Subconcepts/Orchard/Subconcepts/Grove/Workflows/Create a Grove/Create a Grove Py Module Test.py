@@ -9,7 +9,7 @@ import py_bootstrap
 
 import create_a_grove_py_module
 import orchard_py_module
-import version_control_py_module
+import version_control_remote_py_module
 
 
 def _make_grove(folder: Path) -> Path:
@@ -148,6 +148,45 @@ def test_run_py_script_returns_the_child_json(tmp_path: Path, monkeypatch) -> No
 	}
 
 
+@pytest.mark.parametrize("launcher", ["pycli", None])
+def test_move_test_prepares_an_agent_in_the_moved_grove(tmp_path: Path, monkeypatch, launcher: str | None) -> None:
+	destination = _make_grove(tmp_path / "New Grove")
+	moved = tmp_path / "New Grove~moved"
+	(destination / ".cache").mkdir()
+	other = destination / ".cache/prepare-an-agent-other.json"
+	other.write_text("untouched", encoding="utf-8")
+	monkeypatch.setattr(create_a_grove_py_module.shutil, "which", lambda _: launcher)
+
+	def run(command_line, *, cwd, **kwargs):
+		assert Path(cwd) == moved
+		assert moved.is_dir() and not destination.exists()
+		launch = [launcher, "-C", str(moved)] if launcher else ["python", str(moved / "py_entry.py")]
+		assert command_line == [*launch, "prepare_an_agent_py_script"]
+		bundle = ".cache/prepare-an-agent-test.json"
+		(moved / bundle).write_text("{}", encoding="utf-8")
+		return subprocess.CompletedProcess(command_line, 0, stdout=json.dumps({"bundle_path": bundle}))
+
+	monkeypatch.setattr(create_a_grove_py_module.subprocess, "run", run)
+	report = create_a_grove_py_module._move_test(destination=destination, python=Path("python"))
+	assert report["ok"]
+	assert destination.is_dir() and not moved.exists()
+	assert list((destination / ".cache").iterdir()) == [other]
+
+
+def test_move_test_leaves_a_file_outside_the_cache_alone(tmp_path: Path, monkeypatch) -> None:
+	destination = _make_grove(tmp_path / "New Grove")
+	note = destination / "prepare-an-agent-note.json"
+	note.write_text("keep this", encoding="utf-8")
+	reply = json.dumps({"bundle_path": note.name})
+	monkeypatch.setattr(
+		create_a_grove_py_module.subprocess, "run",
+		lambda args, **kwargs: subprocess.CompletedProcess(args, 0, stdout=reply),
+	)
+	report = create_a_grove_py_module._move_test(destination=destination, python=Path("python"))
+	assert not report["ok"] and "unexpected bundle path" in report["error"]
+	assert note.read_text(encoding="utf-8") == "keep this"
+
+
 def test_plant_validates_before_writing(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
 	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):
@@ -186,6 +225,19 @@ def test_plant_from_a_link_starts_from_the_commit_its_repository_holds(tmp_path:
 	assert _read("remote", "get-url", "upstream", root=sandbox) == source.as_uri()
 
 
+def test_plant_reports_the_source_without_its_sign_in(tmp_path: Path, monkeypatch) -> None:
+	source = _make_committed_grove(tmp_path / "Base")
+	address = "https://someone:private@host.invalid/base.git"
+	# Reach a real local source by this address, without contacting a service.
+	monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+	monkeypatch.setenv("GIT_CONFIG_KEY_0", f"url.{source.as_uri()}.insteadOf")
+	monkeypatch.setenv("GIT_CONFIG_VALUE_0", address)
+	result = _plant(address, sandbox=tmp_path / "Copy", monkeypatch=monkeypatch)
+	assert result["commit"] == _read("rev-parse", "HEAD", root=source)
+	assert result["source"] == "https://host.invalid/base.git"
+	assert "private" not in json.dumps(result)
+
+
 def test_plant_starts_each_version_control_branch_at_that_commit_and_is_on_the_dev_branch(tmp_path: Path, monkeypatch) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
 	_git("branch", "-m", "trunk", root=source)
@@ -222,10 +274,10 @@ def test_plant_is_given_no_origin_and_names_its_source_upstream(tmp_path: Path, 
 	sandbox = tmp_path / "Sandbox"
 	_plant(source, sandbox=sandbox, monkeypatch=monkeypatch)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", source)
-	assert version_control_py_module.has_remote()
+	assert version_control_remote_py_module.has_remote()
 	# No remote of the source's own comes along, and nothing lands in the source.
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", sandbox)
-	assert not version_control_py_module.has_remote()
+	assert not version_control_remote_py_module.has_remote()
 	assert _read("remote", root=sandbox) == "upstream"
 	assert _read("remote", "get-url", "upstream", root=sandbox) == str(source.resolve())
 	assert _read("for-each-ref", "refs/remotes", root=sandbox) == ""

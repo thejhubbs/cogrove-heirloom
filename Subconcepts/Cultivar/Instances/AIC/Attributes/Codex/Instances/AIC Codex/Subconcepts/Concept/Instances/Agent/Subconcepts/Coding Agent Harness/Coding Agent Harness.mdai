@@ -6,8 +6,6 @@ The software an `@Agent` runs in. This `@External System Wrapper` lets the rest 
 
 ## Support
 
-`@External System Wrapper - Support - Instance Supported`
-
 `@Claude Code Harness` and `@Codex Harness` can work side by side.
 
 ---
@@ -32,13 +30,13 @@ The `AGENTS.md` at the `@Grove` `@Folder - Root` brings each `@Agent` into `@The
 
 ## Detection
 
-`@Coding Agent Harness Detection` is the `@External Feature Wrapper` for identifying the harness of a running `@AI Session`.
+`@Coding Agent Harness Detection` is the `@External Feature Wrapper` for identifying the harness an `@Agent` is running in.
 
 ---
 
 ## Instruction File
 
-`@Coding Agent Harness Instruction File` is the `@External Feature Wrapper` that brings each `@Agent` to `@Start a Session`.
+`@Coding Agent Harness Instruction File` is the `@External Feature Wrapper` that brings each `@Agent` to `@Prepare an Agent`.
 
 ---
 

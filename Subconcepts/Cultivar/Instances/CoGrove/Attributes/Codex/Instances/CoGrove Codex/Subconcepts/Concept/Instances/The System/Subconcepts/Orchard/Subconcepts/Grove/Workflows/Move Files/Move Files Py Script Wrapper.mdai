@@ -46,7 +46,7 @@ str
 
 JSON object with statistics from the move. A refusal or failure returns `{"error": <message>}` with exit 1.
 
-The move commits each tracked file it changed, and each `@Probe Cache` output it regenerated, so its caller commits none of them. A file git does not track moves or is rewritten on disk and stays uncommitted. A move is refused before anything moves while a merge is open in the `@Grove`, and where a tracked file it would commit holds uncommitted changes, each of which the refusal names.
+The move commits each tracked file it changed, and each `@Probe Cache` output it regenerated, so its caller commits none of them. An untracked file moves or is rewritten on disk and stays uncommitted. A move is refused before anything moves while a merge is open in the `@Grove`, and where a tracked file it would commit holds uncommitted changes, each of which the refusal names.
 
 ---
 

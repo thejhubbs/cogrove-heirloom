@@ -52,15 +52,15 @@ Use `/memory` to review the notes and turn automatic memory on or off. The proje
 
 ### Instruction Files
 
-An `@Agent - Subagent` of the built-in type `Explore`, `Plan` or `web-fetch` starts without the `@Coding Agent Harness Instruction File` and so never runs `@Start a Session`. An `@Agent - Subagent` of any other type receives the `@Coding Agent Harness Instruction File`.
+An `@Agent - Subagent` of the built-in type `Explore`, `Plan` or `web-fetch` starts without the `@Coding Agent Harness Instruction File` and so misses `@Prepare an Agent`. An `@Agent - Subagent` of any other type receives the `@Coding Agent Harness Instruction File`.
 
 ### A Request for Reasoning Is Refused
 
-The model refuses a prompt that asks an `@Agent` to reproduce its thinking word for word or in a prescribed form. The model also refuses a request for a dump of the context or a transcript of the `@AI Session`.
+The model refuses a prompt that asks an `@Agent` to reproduce its thinking word for word or in a prescribed form. The model also refuses a request for a dump of the context or a transcript of the conversation.
 
 The safeguards apply to the prompt and to anything that loads with it, such as the `@Coding Agent Harness Instruction File`, a `@Skill` or an `@Agent - Orchestrator - Dispatch Brief`.
 
-When the model refuses such a request, the run ends without a reply and the error contains `reasoning_extraction`. Resume the work in a new `@AI Session` because the safeguards can also block later messages in the original `@AI Session`.
+When the model refuses such a request, the run ends without a reply and the error contains `reasoning_extraction`. Resume the work in a new conversation because the safeguards can also block later messages in the original conversation.
 
 You can ask for a short explanation, the evidence behind a result or a summary of what the `@Agent` did.
 
@@ -74,7 +74,7 @@ An `@AI Chat - Link` can carry a prompt of up to 5,000 characters. `@AI Chat` ma
 
 A link into the `@IDE` goes through `@IDE Launch` to the `@Claude Code Harness` extension. The extension opens `@AI Chat` with the prompt filled in.
 
-`@Claude Code Harness` registers `claude-cli://` the first time someone sends a prompt in an interactive `@AI Session` with `claude` in the terminal. The terminal link will not work for `@The User` if they have used only the extension.
+`@Claude Code Harness` registers `claude-cli://` the first time someone sends a prompt in an `@AI Session` with `claude` in the terminal. The terminal link will not work for `@The User` if they have used only the extension.
 
 ### Login
 

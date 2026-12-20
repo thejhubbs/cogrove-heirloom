@@ -1,5 +1,6 @@
 import os
 import subprocess
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -83,13 +84,25 @@ def test_a_native_windows_process_never_tries_a_unix_opener(opener, monkeypatch)
 
 # With no program registered the team gets whatever reason the desktop gave.
 @pytest.mark.parametrize(
-	("out", "err", "reason"),
-	[("", "no method available", "no method available"), ("no application", "", "no application"), ("", "", "exit 3")],
+	("says", "reason"),
+	[("echo no method available >&2", "no method available"), ("echo no application", "no application"), (":", "exit 3")],
 )
-def test_a_refusal_gives_the_reason(opener, out, err, reason) -> None:
-	opener.return_value = subprocess.CompletedProcess([], 3, out, err)
+def test_a_refusal_gives_the_reason(stand_in, says, reason) -> None:
+	stand_in(f"{says}\nexit 3")
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match=reason):
 		links.open_link("notes:today")
+
+
+# The link starts a browser, which keeps the output of the opener open until a teammate
+# closes it. The team has its answer as soon as the opener is done.
+def test_a_browser_left_open_holds_back_no_answer(stand_in, monkeypatch) -> None:
+	monkeypatch.setattr(links, "_TIMEOUT_SECONDS", 5)
+	browser = stand_in("(while [ -e open ]; do sleep 0.05; done) &\nexit 0") / "open"
+	browser.touch()
+	try:
+		assert links.open_link("https://example.org") is None
+	finally:
+		browser.unlink()
 
 
 # Sometimes the program that opens links is missing or never responds.
@@ -114,16 +127,11 @@ def test_an_unreachable_opener_explains_what_happened(opener, failure, reason) -
 # ---------------------------------------------------------------------------
 
 # A question containing shell punctuation reaches a stand-in opener as written.
-def test_the_process_receives_one_unchanged_argument(tmp_path, monkeypatch) -> None:
-	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
-	monkeypatch.chdir(tmp_path)
-	monkeypatch.setenv("PATH", str(tmp_path))
-	opener = tmp_path / "xdg-open"
-	opener.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > received\n', encoding="utf-8")
-	opener.chmod(0o700)
+def test_the_process_receives_one_unchanged_argument(stand_in) -> None:
+	folder = stand_in('printf "%s\\n" "$@" > received')
 	url = "notes://team.pad/ask?q=A%20%26%20B&price=$5#today"
 	links.open_link(url)
-	assert (tmp_path / "received").read_text(encoding="utf-8") == url + "\n"
+	assert (folder / "received").read_text(encoding="utf-8") == url + "\n"
 
 
 # ---------------------------------------------------------------------------
@@ -136,3 +144,20 @@ def opener(monkeypatch):
 	run = Mock(return_value=subprocess.CompletedProcess([], 0, "", ""))
 	monkeypatch.setattr(links, "_run", run)
 	return run
+
+
+# A real process in place of the opener, which runs the lines it is given in a folder of
+# its own.
+@pytest.fixture
+def stand_in(tmp_path, monkeypatch):
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
+	monkeypatch.chdir(tmp_path)
+	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.defpath}")
+
+	def write(lines: str) -> Path:
+		script = tmp_path / "xdg-open"
+		script.write_text(f"#!/bin/sh\n{lines}\n", encoding="utf-8")
+		script.chmod(0o700)
+		return tmp_path
+
+	return write

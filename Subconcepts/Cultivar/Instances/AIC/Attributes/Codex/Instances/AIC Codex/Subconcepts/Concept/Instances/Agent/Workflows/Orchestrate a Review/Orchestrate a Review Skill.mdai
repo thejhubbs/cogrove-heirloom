@@ -1,0 +1,82 @@
+# Orchestrate a Review Skill
+
+---
+
+## Use
+
+```
+`@Orchestrate a Review Skill`
+`@Skill`: <Skill>
+```
+
+---
+
+## Arguments Table
+
+### `@Skill`
+
+#### Description
+
+The work to dispatch, and the source of every finding you filter. It is mostly meant for a `@Skill` that reviews something.
+
+#### Required
+
+#### Values
+
+The call of a `@Skill`, with the arguments it takes.
+
+---
+
+## Goal
+
+Bring `@The User` the few findings of a review that bear on the big picture, told as what each one changes, so that they can make the decisions that are theirs.
+
+---
+
+## The Steps
+
+### Dispatch the Reviewer
+
+Dispatch one `@Agent - Subagent` with the call alone (`@Agent Standard - Dispatch Brief`). Ask it to return its `@AI Chat - Report` before it changes anything.
+
+What you and `@The User` expect of the review stays between the two of you. A reviewer that knows what is wanted looks for that and little else.
+
+### Ground With `@The User`
+
+While the reviewer works, learn what is under review and what relies on it, and talk with `@The User` about where they are taking it. Read `@Orchestrate a Review Digest - Judging the Work` while you form your own view. Go on when you could judge a finding without the word of the reviewer, and say which findings would change what `@The User` does next.
+
+### Filter
+
+A finding is a claim until you have held it against the files it is about. The problem and the solution offered for it are separate claims, and either can be right without the other.
+
+Use `@Orchestrate a Review Digest - Judging a Review` to weigh what came back. Sort what you found to be true into `@Impact Buckets`.
+
+### Settle the Fixes
+
+Answer the reviewer in the place of `@The User`, and have it carry out the `@Impact Buckets - Buckets - Fixes & Polish`. A fix to something that a larger finding may change waits for the decision on that finding.
+
+Check what the reviewer changed as closely as you checked what it found.
+
+### Report
+
+`@AI Chat - Report` - `@Impact Buckets`
+
+`@The User` has not read the files under review. Start each entry from what the part is for, and go from there to what the finding changes.
+
+#### Carry Out What Was Agreed
+
+Whatever `@The User` agrees to can go to the reviewer, as the fixes did. What is too large for this `@AI Session` goes on a `@Backlog Item`, through `@Create a Backlog Item Skill`.
+
+---
+
+## Completeness Condition
+
+`@The User` reads the `@AI Chat - Report` once and knows where their work stands: what is at stake, what each decision would set in motion, and which decisions are theirs. Each entry is true, and each is one they are glad to have been shown. Nothing that bears on the big picture was cut or passed off as a small fix.
+
+Each fix is right, so that the tally is all `@The User` needs to see of it.
+
+---
+
+## Returns
+
+`@AI Chat - Recap`

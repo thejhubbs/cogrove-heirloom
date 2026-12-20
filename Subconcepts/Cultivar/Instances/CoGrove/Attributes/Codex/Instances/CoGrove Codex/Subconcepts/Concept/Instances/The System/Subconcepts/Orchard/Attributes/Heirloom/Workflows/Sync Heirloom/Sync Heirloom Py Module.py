@@ -8,14 +8,17 @@ import orchard_py_module
 import py_lib_py_module
 import stub_artifacts_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
+import version_control_merge_py_module
 import version_control_py_module
+import version_control_remote_py_module
 
 
 # Each `@Py Module` this one calls is imported above, so it is loaded before the
 # `@Heirloom - Channel` moves. Once that has moved, the files on disk are the newer
 # ones, and each `@Py Script` is run by a new process, which reads those.
 
-_REMOTE = version_control_py_module.REMOTE_NAME
+_REMOTE = version_control_remote_py_module.REMOTE_NAME
 _PY_SCRIPT = "sync_heirloom_py_script"
 # A sync can bring months of history, so the remote is given longer than
 # `@Bring Staging In` gives it.
@@ -33,8 +36,8 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	if elsewhere is not None:
 		return elsewhere
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	version_control_branch = version_control_py_module.current_version_control_branch()
-	head = _head()
+	version_control_branch = version_control_branch_py_module.current_version_control_branch()
+	head = version_control_py_module.current_commit()
 	base: dict = {"heirloom": str(root), "version_control_branch": version_control_branch, "head": head}
 	if version_control_branch not in orchard_py_module.HEIRLOOM_CHANNELS:
 		on = f"on `{version_control_branch}`" if version_control_branch else "on no `@Version Control Branch`"
@@ -47,7 +50,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 				"`@Install a Grove` puts an `@Heirloom` on its `@Heirloom - Channel`."
 			),
 		)
-	if not version_control_py_module.has_remote():
+	if not version_control_remote_py_module.has_remote():
 		return _refused(
 			base,
 			status="no_remote",
@@ -56,21 +59,14 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 				"follow. An `@Heirloom` is a clone of the official remote. Nothing changed."
 			),
 		)
-	tracking = f"refs/remotes/{_REMOTE}/{version_control_branch}"
-	said = version_control_py_module.fetch(
-		f"refs/heads/{version_control_branch}:{tracking}", seconds=_FETCH_SECONDS
-	)
-	if said is not None:
+	try:
+		remote = version_control_remote_py_module.remote_branch_commit(version_control_branch, seconds=_FETCH_SECONDS)
+	except RuntimeError as exc:
 		return _refused(
 			base,
 			status="unreachable",
-			reason=(
-				f"The official remote gave nothing for `{version_control_branch}`, so nothing changed: {said}"
-			),
+			reason=f"The official remote gave nothing for `{version_control_branch}`, so nothing changed: {exc}",
 		)
-	remote = version_control_py_module.commit_of(tracking)
-	if remote is None:
-		raise RuntimeError(f"the fetch left no commit at {tracking}, and nothing moved")
 	base["remote"] = remote
 
 	parted = _not_as_cloned(base, head=head, remote=remote)
@@ -85,14 +81,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
 	# files it reads are still the same commit.
 	before = _check(run_in_grove, root=root)
-	moved = version_control_py_module.run_git_raw(
-		"merge", "--ff-only", "--no-overwrite-ignore", "-q", remote
-	)
-	if moved.returncode != 0:
-		raise RuntimeError(
-			"git did not move the `@Heirloom - Channel`, and nothing changed: "
-			f"{' '.join((moved.stderr or moved.stdout).split())}"
-		)
+	version_control_merge_py_module.fast_forward(remote, expected=head)
 	try:
 		return _carried(
 			base,
@@ -140,10 +129,13 @@ def _elsewhere() -> dict | None:
 
 def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 	heirloom_channel = base["version_control_branch"]
-	changed = version_control_py_module.run_git_list("diff", "HEAD", "--name-only", "--no-renames", "-z")
+	changed = version_control_py_module.uncommitted_paths(tracked_only=True)
 	commits = []
 	if not version_control_py_module.is_ancestor(ancestor=head, descendant=remote):
-		commits = _commits(f"{remote}..{head}")
+		commits = [
+			{"commit": commit, "name": title}
+			for commit, title in version_control_py_module.commits(since=remote, until=head)
+		]
 	merge_open = version_control_py_module.merge_in_progress()
 	if not (changed or commits or merge_open):
 		return None
@@ -173,10 +165,7 @@ def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 
 
 def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
-	# Git writes a tracked file over an ignored one without a word, and
-	# refuses over an untracked one. Neither is ever touched here, so each is
-	# named before anything moves.
-	in_the_way = version_control_py_module.untracked_in_the_way(old=old, new=new)
+	in_the_way = version_control_merge_py_module.untracked_in_the_way(old=old, new=new)
 	if not in_the_way:
 		return None
 	return _refused(
@@ -184,7 +173,7 @@ def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:
 		status="blocked",
 		reason=(
 			f"The newer `@Heirloom` tracks {_count(len(in_the_way), noun='file')} at a path where this "
-			"folder holds a file git does not track, and a file git does not track is never "
+			"folder holds an untracked file. An untracked file is never "
 			f"touched, so nothing moved: {_named(in_the_way)}. Move each aside, and run again."
 		),
 		in_the_way=in_the_way,
@@ -203,13 +192,13 @@ def _carried(
 	run_in_grove: Callable[..., dict],
 ) -> dict:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	head = _head()
-	changed = version_control_py_module.run_git_list("diff", "--name-only", "--no-renames", "-z", old, head)
+	head = version_control_py_module.current_commit()
+	changed = version_control_py_module.changed_paths(old=old, new=head)
 	report = {
 		**base,
 		"was": old,
 		"head": head,
-		"commits": int(version_control_py_module.run_git("rev-list", "--count", f"{old}..{head}").strip()),
+		"commits": version_control_py_module.commit_count(since=old, until=head),
 		"files": len(changed),
 		"landings": grove_version_control_py_module.landings(since=old, until=head),
 		"versions": _versions(old=old, new=head),
@@ -223,7 +212,7 @@ def _carried(
 		steps=arrived["steps"],
 		findings=_new_findings(before=before, after=arrived["findings"]),
 		# A tracked file a step wrote, which the next sync would refuse over.
-		left_changed=version_control_py_module.run_git_list("diff", "HEAD", "--name-only", "--no-renames", "-z"),
+		left_changed=version_control_py_module.uncommitted_paths(tracked_only=True),
 	)
 	if arrived["ok"]:
 		return {**report, "ok": True, "status": "synced"}
@@ -285,19 +274,6 @@ def _new_findings(*, before: dict | None, after: list[dict]) -> list[dict]:
 
 def _refused(base: dict, *, status: str, reason: str, **extra: object) -> dict:
 	return {**base, "ok": False, "status": status, "reason": reason, **extra}
-
-
-def _head() -> str:
-	return version_control_py_module.run_git("rev-parse", "HEAD").strip()
-
-
-def _commits(span: str) -> list[dict]:
-	listed = version_control_py_module.run_git("log", "--format=%H%x00%s", span)
-	commits = []
-	for line in listed.splitlines():
-		sha, _, subject = line.partition("\0")
-		commits.append({"commit": sha, "name": subject})
-	return commits
 
 
 def _count(number: int, *, noun: str) -> str:

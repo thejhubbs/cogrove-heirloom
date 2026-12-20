@@ -72,13 +72,13 @@ One H3 per `@Command` the `@Cultivar` runs and the `@Operating System` installs,
 
 ## Connectors
 
-One H3 per connector of the `@Coding Agent Harness` that the `@Cultivar` reaches a service through, by its `@Coding Agent Harness Connector - Neutral Name`, with no body. Names compare without case. `@Check a Grove` reads every `@Dependency`.
+One H3 per connector of the `@Coding Agent Harness` that the `@Cultivar` reaches a service through, by its `@Coding Agent Harness Connector - Neutral Name`, with no body. Names compare without case. `@Coding Agent Harness Connector - Checks Its Requirements` reads every `@Dependency`.
 
 ---
 
 ## IDE Extensions
 
-One H3 per extension of the `@IDE` that the `@Cultivar` is worked on with, by its ID as `@IDE - Extensions` names it, with no body. Names compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions` whole from every `@Dependency`, and `@Check a Grove` holds the `@IDE` to each.
+One H3 per extension of the `@IDE` that the `@Cultivar` is worked on with, by its ID as `@IDE - Extensions` names it, with no body. Names compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions` whole from every `@Dependency`, and `@IDE Extension Management - Checks Its Requirements` holds the `@IDE` to each.
 
 ---
 
@@ -86,7 +86,7 @@ One H3 per extension of the `@IDE` that the `@Cultivar` is worked on with, by it
 
 A fenced block of gitignore lines. `@Install Dependencies` writes the `.gitignore` of the `@Grove` whole, from the `## Git Ignore` of every `@Dependency`, so each line of `.gitignore` is declared in the `@Dependency` of the `@Cultivar` that needs it, or in `@Grove Dependency Instance` where the `@Grove` needs it.
 
-An ignore line that `@The User` wants for themselves goes in `.git/info/exclude`, which no commit carries, and which git also reads in every `@Work Grove` of the `@Grove`.
+An ignore line that `@The User` wants for themselves belongs in no `@Dependency`. `@Git - Configuration` says where an exclusion for one `@Machine` goes.
 
 ### Keep Searchable
 

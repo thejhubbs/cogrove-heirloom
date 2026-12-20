@@ -8,4 +8,4 @@ Remove one source and every event it supplied to `@DaySteward Calendar`.
 
 Deleting a source removes each `@DaySteward Event` from that source, the answers `@The User` gave for those events and each associated `@DaySteward Reminder` that has yet to fire. An `@Agent` deletes the source only after `@The User` confirms the deletion.
 
-The `@Grove` keeps every `@DaySteward Correspondence Matter` and `@DaySteward Note` from the source because both belong to the `@Grove` regardless of where they came from.
+An account named by a `@DaySteward Connector Source` remains available to other callers. The `@Grove` keeps every `@DaySteward Correspondence Matter` and `@DaySteward Note` from the source because both belong to the `@Grove` regardless of where they came from.

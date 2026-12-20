@@ -10,7 +10,6 @@ from mdai_file_py_module import MdaiError, MdaiFile
 
 
 _CONCEPT = "IDE"
-_UNIQUE_SUPPORT = "`@External System Wrapper - Support - Uniquely Supported`"
 _CLI = "CLI"
 _URL_SCHEME = "URL Scheme"
 _EXTENSIONS = "Extensions"
@@ -33,10 +32,7 @@ def instance_path() -> Path:
 		support = MdaiFile.from_path(ide.to_file_path()).get_mdai_heading("Support")
 	except (OSError, MdaiError) as error:
 		raise IdeError("Cannot read `@IDE - Support`") from error
-	kind, _, declaration = support.mdai_heading_body_text.partition("\n")
-	if kind != _UNIQUE_SUPPORT:
-		raise IdeError(f"`@IDE - Support` must begin with {_UNIQUE_SUPPORT}")
-	names = CONCEPT_REFERENCE_RE.findall(declaration)
+	names = CONCEPT_REFERENCE_RE.findall(support.mdai_heading_body_text)
 	if len(names) != 1 or not is_concept_name_shape(names[0]):
 		raise IdeError("`@IDE - Support` must name one `@Instance`")
 	name = names[0]

@@ -10,7 +10,7 @@ In an unforeseen case, an `@Agent` decides what to do by considering the purpose
 
 #### Shared History
 
-Nobody rewrites or deletes history that others have or build on. A forced `@Version Control - Push` and `git reset --hard` are forbidden, as is any operation with the same effect. Running `git reset --hard` can move a `@Version Control Branch` back and discard every `@Version Control - Uncommitted` edit.
+Nobody rewrites or deletes history that others have or build on. A forced `@Version Control Remote - Push` and `git reset --hard` are forbidden, as is any operation with the same effect. Running `git reset --hard` can move a `@Version Control Branch` back and discard every `@Version Control - Uncommitted` edit.
 
 #### A Folder in Use
 
@@ -18,13 +18,13 @@ Switching the `@Version Control Branch` changes the files for everyone in the `@
 
 ### Open to an `@Agent`
 
-An `@Agent` may perform any other operation the task requires without asking permission, including a `@Version Control - Push` without force. If `@The System` provides a `@Workflow` for an operation, the `@Agent` must use it because it runs checks that a direct `@Command - Line` would skip.
+An `@Agent` may perform any other operation the task requires without asking permission, including a `@Version Control Remote - Push` without force. If `@The System` provides a `@Workflow` for an operation, the `@Agent` must use it because it runs checks that a direct `@Command - Line` would skip.
 
 ---
 
 ## Left Undone by a Merge
 
-Git brings only tracked files into a `@Folder`, so a `@Version Control - Merge`, a fast-forward and planting all leave the rest to be done separately.
+`@Version Control` brings only tracked files into a `@Folder`, so a `@Version Control Merge`, a fast-forward and planting all leave the rest to be done separately.
 
 ### What the Files Ask For
 

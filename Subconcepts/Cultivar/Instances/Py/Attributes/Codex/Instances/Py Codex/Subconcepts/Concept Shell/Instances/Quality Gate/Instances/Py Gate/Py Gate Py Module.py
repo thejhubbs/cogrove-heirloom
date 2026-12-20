@@ -12,20 +12,13 @@ import py_bootstrap
 
 import executable_module_wrapper_py_module
 import py_lib_py_module
+import py_linter_py_module
 import quality_gate_py_module
 
 
 _GROVE_FOLDER_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
 _Finding = quality_gate_py_module.Finding
 
-_RUFF_PATHS = [
-	py_bootstrap.CULTIVAR_INSTANCES,
-	"py_entry.py",
-	"py_bootstrap.py",
-	"pycli_launcher.py",
-	"conftest.py",
-]
-# pytest and ruff are configured there, so it answers for a run of either that cannot be read.
 _PYPROJECT = "pyproject.toml"
 # Every package each `@Dependency` declares, at the versions installed. pyproject.toml
 # declares none, so auditing it would always pass.
@@ -70,39 +63,6 @@ def _test_failure(failure: dict) -> _Finding:
 		code="test-failed",
 		message=f"{name} failed{when}: {failure['message']}",
 	)
-
-
-def _ruff_findings() -> list[_Finding]:
-	result = subprocess.run(
-		[sys.executable, "-m", "ruff", "check", "--output-format", "json", *_RUFF_PATHS],
-		cwd=str(_GROVE_FOLDER_ROOT),
-		capture_output=True,
-		text=True,
-	)
-	sys.stderr.write(result.stderr)
-	try:
-		reported = json.loads(result.stdout)
-	except json.JSONDecodeError:
-		reported = []
-	findings = [_ruff_finding(entry) for entry in reported]
-	return quality_gate_py_module.tool_findings(
-		findings, returncode=result.returncode, path=_PYPROJECT, tool="python -m ruff check"
-	)
-
-
-def _ruff_finding(entry: dict) -> _Finding:
-	return _Finding(
-		path=_grove_path(entry["filename"]),
-		start_line=entry["location"]["row"],
-		end_line=entry["end_location"]["row"],
-		code=entry["code"] or entry.get("name") or "ruff",
-		message=entry["message"],
-	)
-
-
-def _grove_path(filename: str) -> str:
-	path = Path(filename)
-	return py_lib_py_module.grove_path(path if path.is_absolute() else _GROVE_FOLDER_ROOT / path)
 
 
 def _pip_audit_findings() -> list[_Finding]:
@@ -165,7 +125,7 @@ def _lock_lines(lock_text: str) -> dict[str, int]:
 
 def _py_module_wrapper_findings() -> list[_Finding]:
 	findings: list[_Finding] = []
-	for path in sorted(py_lib_py_module.git_listed_files()):
+	for path in sorted(py_lib_py_module.listed_files()):
 		if path.suffix != ".py" or not path.is_file():
 			continue
 		tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -395,100 +355,10 @@ def _private_reaches(tree: ast.Module) -> list[tuple[int, str]]:
 	return reaches
 
 
-def _named_arguments_findings() -> list[_Finding]:
-	findings: list[_Finding] = []
-	for path in sorted(py_lib_py_module.git_listed_files()):
-		if path.suffix != ".py" or not path.is_file():
-			continue
-		tree = ast.parse(path.read_text(encoding="utf-8"))
-		is_test = path.stem.endswith(" Test") or path.name == "conftest.py"
-		findings.extend(
-			_Finding(
-				path=py_lib_py_module.grove_path(path),
-				start_line=line,
-				end_line=line,
-				code="named-arguments",
-				message=message,
-			)
-			for line, message in _positional_overflow(tree, is_test=is_test)
-		)
-	return findings
-
-
-def _positional_overflow(tree: ast.Module, *, is_test: bool) -> list[tuple[int, str]]:
-	# A `@Function` used as a value (passed, assigned, or stored) is a callback, and
-	# a method of a class extending a base from outside the `@Grove` follows that
-	# base's protocol: in both, the caller sets the signature.
-	called = {id(call.func) for call in ast.walk(tree) if isinstance(call, ast.Call)}
-	used_as_value = {
-		node.id
-		for node in ast.walk(tree)
-		if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and id(node) not in called
-	}
-	imports = _imported_names(tree)
-	owners = {
-		node: cls
-		for cls in ast.walk(tree)
-		if isinstance(cls, ast.ClassDef)
-		for node in cls.body
-		if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-	}
-	findings: list[tuple[int, str]] = []
-	for node in ast.walk(tree):
-		if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-			continue
-		decorators = [ast.unparse(decorator) for decorator in node.decorator_list]
-		if (node.name.startswith("__") and node.name.endswith("__")) or node.name in used_as_value:
-			continue
-		if is_test and (node.name.startswith("test_") or any("fixture" in d for d in decorators)):
-			continue
-		owner = owners.get(node)
-		if owner is not None and _extends_external(owner, imports=imports):
-			continue
-		positional = node.args.posonlyargs + node.args.args
-		if owner is not None and "staticmethod" not in decorators:
-			positional = positional[1:]
-		count = len(positional) + (1 if node.args.vararg else 0)
-		if count > 1:
-			findings.append(
-				(
-					node.lineno,
-					f"`{node.name}` takes {count} positional parameters; "
-					"`@Function Standard - Named Arguments` allows one",
-				)
-			)
-	return sorted(findings)
-
-
-def _imported_names(tree: ast.Module) -> dict[str, str]:
-	names: dict[str, str] = {}
-	for node in ast.walk(tree):
-		if isinstance(node, ast.Import):
-			for alias in node.names:
-				if alias.asname:
-					names[alias.asname] = alias.name
-				else:
-					head = alias.name.partition(".")[0]
-					names[head] = head
-		elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-			for alias in node.names:
-				names[alias.asname or alias.name] = f"{node.module}.{alias.name}"
-	return names
-
-
-def _extends_external(cls: ast.ClassDef, *, imports: dict[str, str]) -> bool:
-	for base in cls.bases:
-		head = ast.unparse(base).partition(".")[0]
-		if head in imports and not imports[head].partition(".")[0].endswith("_py_module"):
-			return True
-	return False
-
-
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
 		quality_gate_py_module.Check(name="pytest", tier="full", run=_pytest_findings),
-		quality_gate_py_module.Check(name="ruff", tier="fast", run=_ruff_findings),
+		quality_gate_py_module.Check(name="Py Linter", tier="fast", run=py_linter_py_module.lint),
 		quality_gate_py_module.Check(name="pip-audit", tier="full", run=_pip_audit_findings),
 		quality_gate_py_module.Check(name="`@Py Module Wrapper`", tier="fast", run=_py_module_wrapper_findings),
-		quality_gate_py_module.Check(name="named arguments", tier="fast", run=_named_arguments_findings),
 	]

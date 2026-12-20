@@ -208,7 +208,7 @@ def test_a_file_git_does_not_track_at_an_arriving_path_stops_the_sync(orchard: _
 def test_the_install_runs_each_time_the_heirloom_channel_moves(orchard: _Orchard) -> None:
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	result = orchard.sync()
-	assert orchard.machine.ran == [_CHECK, _INSTALL, _CULTIVARS, _CHECK]
+	assert orchard.machine.ran == [_CHECK, _INSTALL, _ARRIVED_STEPS, _CHECK]
 	assert orchard.machine.ran_in == [orchard.heirloom] * 4
 	assert _states(result) == {
 		"dependencies": "done",
@@ -224,7 +224,7 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 		files={"requirements.lock": "seedlib==2.0\n", "package-lock.json": '{"lockfileVersion": 4}\n'},
 	)
 	result = orchard.sync()
-	assert orchard.machine.ran == [_CHECK, _INSTALL, _CULTIVARS, _CHECK]
+	assert orchard.machine.ran == [_CHECK, _INSTALL, _ARRIVED_STEPS, _CHECK]
 	assert _states(result)["dependencies"] == "done"
 
 
@@ -268,9 +268,9 @@ def test_a_step_that_fails_is_reported_with_its_command_line_and_holds_what_rest
 	failed = _step(result, name="dependencies")
 	assert (failed["state"], failed["command_line"]) == ("failed", f"pycli {_INSTALL}")
 	assert "pip refused seedlib==2.0" in failed["reason"]
-	assert _states(result)["cultivars"] == "held"
-	assert _CULTIVARS not in orchard.machine.ran
-	for command_line in (f"pycli {_INSTALL}", f"pycli {_CULTIVARS}"):
+	assert _states(result)["concepts"] == "held"
+	assert _ARRIVED_STEPS not in orchard.machine.ran
+	for command_line in (f"pycli {_INSTALL}", f"pycli {_ARRIVED_STEPS}"):
 		assert f"`{command_line}`" in result["reason"]
 
 
@@ -387,7 +387,7 @@ def test_an_artifact_the_newer_heirloom_names_and_the_folder_lacks_is_reported(
 
 _CHECK = "check_a_grove_py_script"
 _INSTALL = "install_dependencies_py_script"
-_CULTIVARS = "install_what_arrived_py_script --cultivars"
+_ARRIVED_STEPS = "install_what_arrived_py_script --concepts"
 
 _CONCEPTS = "Subconcepts/Cultivar/Instances/Seed Shop"
 _SEED = f"{_CONCEPTS}/Seed"
@@ -484,7 +484,7 @@ class _Machine:
 			return {"ok": True, "root": str(root), "checks": [*found, _ok("git")]}
 		if name == _INSTALL:
 			return {"mode": "lock"}
-		if name == _CULTIVARS.split()[0]:
+		if name == _ARRIVED_STEPS.split()[0]:
 			return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}]}
 		return {}
 

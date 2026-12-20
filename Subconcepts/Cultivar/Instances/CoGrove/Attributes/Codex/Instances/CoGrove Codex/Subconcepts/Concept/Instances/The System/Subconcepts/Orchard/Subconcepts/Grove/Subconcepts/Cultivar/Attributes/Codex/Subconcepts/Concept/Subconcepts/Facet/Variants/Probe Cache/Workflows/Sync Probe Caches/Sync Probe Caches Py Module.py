@@ -61,8 +61,7 @@ def output_paths() -> list[Path]:
 
 
 def generated_paths() -> set[str]:
-	# Each output by its path from the `@Grove` `@Folder - Root`, which is how git names a
-	# file. A merge asks this to tell a generated file from an authored one.
+	# A merge uses the `@Grove - Path` to tell a generated file from an authored one.
 	return {py_lib_py_module.grove_path(path) for path in output_paths()}
 
 

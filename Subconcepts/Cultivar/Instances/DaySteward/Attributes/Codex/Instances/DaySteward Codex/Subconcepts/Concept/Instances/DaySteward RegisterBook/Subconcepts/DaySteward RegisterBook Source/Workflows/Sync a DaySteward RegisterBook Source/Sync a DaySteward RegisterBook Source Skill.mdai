@@ -31,7 +31,7 @@ Any `@DaySteward RegisterBook Source` by its `@Artifact` name.
 
 ### Open the Read
 
-`@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`. `@Sync a DaySteward RegisterBook Source Py Script` returns the path to the source's `@Artifact`, the kind of source, its Sync State and every calendar event from this source that has not ended.
+`@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`. `@Sync a DaySteward RegisterBook Source Py Script` returns the path to the source's `@Artifact`, the kind of source, its Sync State and every calendar event from this source that has not ended. A linked source also returns `account` with the account name, its path and the `@External System Wrapper` that reads it. If opening fails, go to Note a Failed Read.
 
 ### Read the Rules
 
@@ -51,9 +51,19 @@ Read messages from the time of the Last Successful Read onward. For a source wit
 
 For events, read as far into the future as the rules say to plan.
 
+#### A Linked Account
+
+Use the account name from `--open` as `Account`. Follow the matching `@Skill` in this harness. Keep the source name for closing the read.
+
+- For `@E Mail`, run `@E Mail Read Skill`. Give `Scope` the message filters and the span up to Read Began. Apply `@DaySteward Inbox - What Is Read`.
+- For `@E Calendar`, run `@E Calendar Read Skill`. Give `Scope` the requested calendar and planning span. Include occurrences already being followed so changes are visible.
+- For `@E Document`, run `@E Document Read Skill`. Give `Scope` only the documents the rules call for under `@DaySteward Notebook - Pulled Once`.
+
+Use explicit time zones. If the linked read fails or comes back incomplete, go to Note a Failed Read. Never substitute a different account or try the direct connector as a fallback.
+
 ### Note a Failed Read
 
-If you cannot read the source, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--error` and one line saying why. Describe the failure in your `@AI Chat - Response` and stop here.
+If you cannot open or finish the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--error` and one line saying why. For a connector, name the harness and what access it lacked. Keep sign-in details and outside content out of the error. Describe the failure in your `@AI Chat - Response` and stop here.
 
 ### Decide What Lands
 
@@ -67,7 +77,9 @@ If the rules say to offer several events together for one approval by `@The User
 
 If the `@Py Script` for this kind of source read the events, use the file it wrote. Name each event that should land on the calendar by its key in the file. The file marks events already on the calendar, and code updates those events to match the source.
 
-If you read the events yourself, compare them with the events from this source already on the calendar. For each event that changed at the source, give the updated event with its key. If the source no longer lists an event, name it as cancelled.
+For a read through `@E Calendar Read Skill`, give each selected occurrence in full with its stable `identity`. Keep using the same identity through a move. For a match to an older event kept by title and time, use its existing `key` instead. Never give both.
+
+For other events you read yourself, compare them with the events already held from the same source. Give a changed event with its existing key. Only cancel a held event when the source confirms cancellation or a complete read establishes it is gone. A filter, a shortened span or an incomplete read cannot establish that.
 
 A source such as a weekly schedule may show a recurring event without listing every occurrence. Work out how the event repeats and give each occurrence as a separate event as far into the future as the rules say to plan.
 

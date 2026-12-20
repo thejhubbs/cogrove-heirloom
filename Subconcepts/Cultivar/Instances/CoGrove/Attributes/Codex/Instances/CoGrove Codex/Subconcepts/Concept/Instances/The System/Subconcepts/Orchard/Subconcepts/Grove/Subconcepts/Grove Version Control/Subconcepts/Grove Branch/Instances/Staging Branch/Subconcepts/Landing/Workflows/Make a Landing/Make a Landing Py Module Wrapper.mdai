@@ -12,15 +12,17 @@ import make_a_landing_py_module
 
 ## make_a_landing
 
-`make_a_landing` creates a `@Landing` from `HEAD` in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails or leaves any file `@Version Control - Uncommitted`. After the install succeeds, `make_a_landing` calls `@Readme Py Module Wrapper - write` and stops if writing fails or changes `README.md`. With the README up to date, `make_a_landing` runs the `@Quality Gate` and checks again that nothing changed during the run.
+`make_a_landing` creates a `@Landing` from the current commit in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails or leaves any file `@Version Control - Uncommitted`. After the install succeeds, `make_a_landing` calls `@Readme Py Module Wrapper - write` and stops if writing fails or changes `README.md`. With the README up to date, `make_a_landing` runs the `@Quality Gate` and checks again that nothing changed during the run.
 
-When `@Version Control Py Module Wrapper - has_remote` returns false, `make_a_landing` creates the `@Landing` with `git commit-tree`. The `@Landing` commit uses the tree of `HEAD` and has the `@Staging Branch` and `HEAD` as parents. The call to `git push . <commit>:refs/heads/staging` advances the `@Staging Branch` to the `@Landing` commit. Git refuses the push if the `@Staging Branch` has moved or is checked out in the `@Grove - Primary` or any `@Work Grove`.
+If the list of remotes cannot be read, `make_a_landing` refuses before installation or any push.
 
-When `@Version Control Py Module Wrapper - has_remote` returns true, `make_a_landing` uses `@Remote Repository Py Module` to make the `@Landing` on the `@Remote Repository` alone. Before installation, `make_a_landing` reads the `@Remote Repository` details and token.
+When `@Version Control Remote Py Module Wrapper - has_remote` returns false, `make_a_landing` asks `@Version Control Branch Py Module Wrapper - integrate_branch` for a titled merge. The `@Landing` holds the files the `@Quality Gate` checked. The move fails if the `@Staging Branch` has moved since the review or is open in any folder.
 
-For a `@Landing - Remote Landing`, once the `@Quality Gate` passes, `make_a_landing` pushes `HEAD` under the name of the `@Staging Changeset`, opens the `@Staging Pull Request` and waits for the `@Remote Quality Gate`. The call blocks for as long as `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate` waits.
+When `@Version Control Remote Py Module Wrapper - has_remote` returns true, `make_a_landing` uses `@Remote Repository Py Module` to prepare the `@Staging Pull Request` and `@Forge Pull Request` to merge it. Before installation, `make_a_landing` reads the `@Remote Repository` details and token.
 
-Before opening the `@Staging Pull Request` and again after the wait, `make_a_landing` checks whether the `@Staging Changeset` is behind the `@Staging Branch` on the `@Remote Repository`. The `@Staging Pull Request` merges only if the `@Remote Quality Gate` is green and the `@Staging Changeset` is up to date. After the merge, `@Staging Branch - Fetch` updates the `@Staging Branch` on this `@Machine`.
+For a `@Landing - Remote Landing`, once the `@Quality Gate` passes, `make_a_landing` pushes the reviewed commit under the name of the `@Staging Changeset`, opens the `@Staging Pull Request` and waits for the `@Remote Quality Gate`. The call blocks for as long as `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate` waits.
+
+Before opening the `@Staging Pull Request` and again after the wait, `make_a_landing` checks whether the `@Staging Changeset` is behind the `@Staging Branch` on the `@Remote Repository`. The `@Staging Pull Request` merges only if the `@Remote Quality Gate` is green and the `@Staging Changeset` is up to date. After the merge, `@Staging Branch - Following the Remote` updates the `@Staging Branch` on this `@Machine`.
 
 ### Use
 
@@ -80,7 +82,7 @@ None
 
 The result includes `ok`, `status`, `version_control_branch`, `staging_branch`, `head`, `waiting` and any additional fields listed for that status in `@Make a Landing Py Script Wrapper - Status Table`. For a `@Landing - Remote Landing`, the result also includes the fields in `@Make a Landing Py Script Wrapper - Returns - The Remote`.
 
-`version_control_branch` is null when `HEAD` is detached. Both `staging_branch` and `head` are commit IDs. The `waiting` list contains `{"sha", "subject"}` for each commit missing from the `@Staging Branch`, newest first.
+`version_control_branch` is null when the folder has no `@Version Control Branch` open. Both `staging_branch` and `head` are commit IDs. The `waiting` list gives the commit id in `sha` and title in `subject` for each commit missing from the `@Staging Branch`, newest first.
 
 On `landed`, `staging_branch` identifies the `@Landing` commit and `name` identifies the `@Staging Changeset`. On refusal, `ok` is false and the result includes a `reason` suitable to read aloud.
 
@@ -90,4 +92,4 @@ dict
 
 ### Raises
 
-`make_a_landing` raises `RuntimeError` if the `@Version Control Repository` lacks a `@Staging Branch` or a git step on this `@Machine` fails. For a failed install or a remote operation refused by git or GitHub, `make_a_landing` returns a status without raising an exception.
+`make_a_landing` raises `RuntimeError` if the `@Version Control Repository` lacks a `@Staging Branch` or the local history cannot be read. For a failed install or a refused move or a refusal from the remote, `make_a_landing` returns a status without raising an exception.

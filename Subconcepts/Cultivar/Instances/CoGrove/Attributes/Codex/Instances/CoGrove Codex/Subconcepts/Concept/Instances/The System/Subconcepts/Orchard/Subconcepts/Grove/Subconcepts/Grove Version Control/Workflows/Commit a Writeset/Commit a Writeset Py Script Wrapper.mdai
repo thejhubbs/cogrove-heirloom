@@ -44,7 +44,7 @@ json.loads
 
 ## Returns
 
-The result `{"committed": <sha>}` gives the new commit's SHA, or the current `HEAD` SHA if every path already matches `HEAD` or is an `@Artifact`. A refusal or Git failure returns `{"error": <message>}` with exit 1. If a merge is open in the folder, `@Commit a Writeset` refuses before `@Version Control - Add` stages anything.
+The result `{"committed": <id>}` gives the new commit id, or the current id if every path already matches the current commit or is an `@Artifact`. A refusal or failure returns `{"error": <message>}` with exit 1. An open merge blocks `@Commit a Writeset` before it touches the writeset.
 
 For a writeset that includes an `@Artifact`, `artifact_history` lists the `paths` and one outcome. The `committed` key identifies the `@Artifact History` commit. A `@Work Grove` keeps no `@Artifact History`, so its outcome is `not_kept`. On failure, `artifact_history` includes `error` and the same error goes to stderr without affecting the top-level `committed` value.
 

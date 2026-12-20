@@ -1,6 +1,6 @@
 # Windows OS
 
-Microsoft Windows, with a `@Grove` run on it directly.
+Microsoft Windows, where a `@Grove` runs under `@WSL OS`. Read `@WSL OS` next, and install the `@Grove` and work in it from the Linux side. `@WSL OS - Quirks - Reaching It From Windows` says how to run a `@Command - Line` there.
 
 ---
 

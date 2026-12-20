@@ -6,7 +6,7 @@ The `@Remote Quality Gate` runs the `@Quality Gate` as a `@Version Control Forge
 
 ## The Same Gate
 
-The `@Remote Quality Gate` uses the same logic as the local `@Quality Gate`. The file `.github/workflows/quality-gate.yml` installs the `@Grove`, uses `@Stub Artifacts` to supply a stub for each `@Artifact` that `@The System` names, then runs the `@Quality Gate`. `@GitHub Forge - Check File` determines where the file belongs. The `## Assets Table` claims the file outside the `@Cultivar - Ecosystem`.
+The `@Remote Quality Gate` uses the same logic as the local `@Quality Gate`. The `quality-gate` check installs the `@Grove`, uses `@Stub Artifacts` to supply a stub for each `@Artifact` that `@The System` names, then runs the `@Quality Gate`. `@Version Control Forge - Reach` identifies its file.
 
 The `@Remote Quality Gate` saves the JSON output in the temporary `@Folder` for the run so the log ends with readable findings when a run fails. The `@Folder` must be outside the `@Grove` because the `@Quality Gate` would flag its own output as a file no `@Concept` claims.
 
@@ -16,11 +16,11 @@ The `@Remote Quality Gate` saves the JSON output in the temporary `@Folder` for 
 
 The `@Remote Quality Gate` checks the result of the proposed merge for each `@Staging Pull Request` and runs again on every push to the `@Staging Branch`. For a `@Release - Remote Release`, `@Make a Release` reads the result for the current commit on the `@Staging Branch`.
 
-The file `.github/workflows/quality-gate.yml` sets the time limit. Only a successful run is green.
+The file for the check sets the time limit. Only a successful run is green.
 
 ### Contributions From Another `@Version Control Repository`
 
-The `@Remote Quality Gate` also runs for each `@Version Control Forge - Pull Request` from another `@Version Control Repository` to the `@Staging Branch`. For that run, `@GitHub Forge` takes the `@GitHub Forge - Check File` from the contribution itself. By default, a run for a first-time contributor waits for approval from the owner of the `@Remote Repository`.
+The `@Remote Quality Gate` also runs for each `@Version Control Forge - Pull Request` from another `@Version Control Repository` to the `@Staging Branch`. The contribution can change the check itself. The owner of the `@Remote Repository` may have to approve the run.
 
 ---
 
@@ -29,13 +29,3 @@ The `@Remote Quality Gate` also runs for each `@Version Control Forge - Pull Req
 For a `@Landing - Remote Landing`, the `@Quality Gate` runs first on the `@Machine` and then on the `@Remote Repository`. Both runs use only `@Quality Gate Py Script` and both must pass before the `@Staging Changeset` lands.
 
 Only the local run reads the actual contents of each `@Artifact` because the `@Remote Repository` holds none. Others can see the result of the `@Remote Quality Gate`.
-
----
-
-## Assets Table
-
-### Workflow File
-
-#### Path
-
-`/.github/workflows/quality-gate.yml`

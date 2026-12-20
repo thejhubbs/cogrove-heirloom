@@ -1,0 +1,15 @@
+# Version Control Merge
+
+The `@External Feature Wrapper` for bringing a chosen version into the current line of work. A caller can see what would happen before any file changes.
+
+---
+
+## Before It Opens
+
+A caller can preview the result and see which files would conflict. Work that the merge would overwrite or draw in by mistake blocks it.
+
+---
+
+## An Open Conflict
+
+A caller can leave a conflict open, inspect each side, then conclude or abort the merge. Unrelated edits survive either choice.

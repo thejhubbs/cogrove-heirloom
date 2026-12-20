@@ -28,4 +28,4 @@ Setup starts where the last run stopped and skips any work already done, whether
 
 ### No `@Grove` Goes Unasked
 
-Setting up access alone installs nothing on the `@Remote Machine`. If `@The User` asks to deploy this `@Grove`, the server uses a GitHub deploy key that can read only the `@Remote Repository` for this `@Grove` and cannot push changes.
+Setting up access alone installs nothing on the `@Remote Machine`. If `@The User` asks to deploy this `@Grove`, the server uses a deploy key that can read only the `@Remote Repository` for this `@Grove` and cannot push changes.

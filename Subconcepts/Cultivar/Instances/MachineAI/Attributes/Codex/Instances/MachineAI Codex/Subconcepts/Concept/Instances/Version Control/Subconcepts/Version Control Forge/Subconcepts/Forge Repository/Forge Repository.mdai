@@ -1,0 +1,15 @@
+# Forge Repository
+
+The `@External Feature Wrapper` for making and configuring a repository on a `@Version Control Forge`. A caller can check a name, create a private repository on the signed-in account and learn its address.
+
+---
+
+## Merge Settings
+
+The caller can require a merge that preserves `@Version Control - Lineage` and ask for the source `@Version Control Branch` to be deleted after the merge. The forge checks that the settings took effect.
+
+---
+
+## Branch Protection
+
+The host can restrict who may move a `@Version Control Branch` or what must pass before it moves. A caller can ask whether the host offers this protection without setting it.

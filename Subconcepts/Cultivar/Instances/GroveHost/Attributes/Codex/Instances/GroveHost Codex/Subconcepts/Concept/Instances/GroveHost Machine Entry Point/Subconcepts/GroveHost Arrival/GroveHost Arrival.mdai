@@ -1,0 +1,17 @@
+# GroveHost Arrival
+
+`@GroveHost Arrival` puts the work that arrived in a `@Grove` into service.
+
+---
+
+## Runs When Work Arrives
+
+`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
+
+`@GroveHost Arrival` updates each `@GroveHost Site` in the `@Orchard` to match its declaration and makes sure the `@GroveHost Program` for this `@Grove` runs the new code. Any file that arrived can affect what a `@GroveHost Site` serves or a `@GroveHost Program` runs.
+
+---
+
+## Where There Is Nothing to Serve
+
+`@GroveHost Arrival` has no work to do in a `@Work Grove`, in a `@Grove` outside an `@Orchard` or in an `@Orchard` where the `@GroveHost Machine Entry Point - In Place` condition does not yet hold.

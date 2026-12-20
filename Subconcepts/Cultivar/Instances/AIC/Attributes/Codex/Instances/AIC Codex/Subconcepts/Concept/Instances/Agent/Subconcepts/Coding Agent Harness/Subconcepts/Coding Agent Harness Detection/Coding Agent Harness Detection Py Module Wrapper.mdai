@@ -12,7 +12,7 @@ import coding_agent_harness_detection_py_module
 
 ## detected_instance
 
-The file of the harness running this `@AI Session`. Reads the first code span under Detection in each supported `@Instance` as the name of an environment variable. Exactly one must have a nonblank value. Returns `None` when there is no single match.
+The file of the harness running this `@Agent`. Reads the first code span under Detection in each supported `@Instance` as the name of an environment variable. Exactly one must have a nonblank value. Returns `None` when there is no single match.
 
 ### Use
 
@@ -52,7 +52,7 @@ Path | None
 
 ## not_detected_warning
 
-The warning for `@Start a Session` and `@Check a Grove` when detection has no single answer.
+The warning for `@Prepare an Agent` and `@Check a Grove` when detection has no single answer.
 
 ### Use
 
@@ -101,3 +101,44 @@ Mapping[str, str]
 #### Type
 
 dict[str, str]
+
+---
+
+## check_grove
+
+Return the status and detail of `harness` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
+
+The name from `@Coding Agent Harness Detection Py Module Wrapper - detected_instance`, or `warn` where there is no single match.
+
+### Use
+
+```
+check_grove(
+	root=<root>,
+	environ=<environ>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+#### environ
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+tuple[str, str]

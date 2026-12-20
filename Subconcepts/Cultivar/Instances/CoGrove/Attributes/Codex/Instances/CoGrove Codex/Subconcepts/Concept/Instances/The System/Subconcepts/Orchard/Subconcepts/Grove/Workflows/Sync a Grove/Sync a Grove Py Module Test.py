@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -6,8 +7,10 @@ import pytest
 import py_bootstrap
 import orchard_py_module
 import sync_a_grove_py_module
+import sync_a_grove_py_script
 import grove_version_control_py_module
 import version_control_py_module
+import version_control_remote_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -329,6 +332,15 @@ def test_a_folder_that_is_no_grove_is_turned_back(orchard: _Orchard) -> None:
 		sync_a_grove_py_module.sync_a_grove(folder=orchard.grove / "concepts")
 
 
+# The `@Grove` was renamed, and a `@Work Grove` planted from it still looks for the old folder.
+def test_a_folder_whose_repository_cannot_be_read_is_not_called_no_grove(orchard: _Orchard, tmp_path: Path) -> None:
+	apart = tmp_path / "apart"
+	_git("worktree", "add", "-q", "-b", "work/apart", str(apart), root=orchard.grove)
+	orchard.grove.rename(orchard.grove.with_name("Renamed"))
+	with pytest.raises(RuntimeError, match="Could not read the repository"):
+		sync_a_grove_py_module.sync_a_grove(folder=apart)
+
+
 # `@Sync a Grove` is run in the `@Heirloom` itself.
 def test_a_heirloom_is_refused(orchard: _Orchard, monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", orchard.heirloom)
@@ -414,7 +426,7 @@ def test_a_planted_grove_with_a_remote_of_its_own_is_synced(orchard: _Orchard) -
 	],
 )
 def test_one_repository_is_known_by_each_spelling_of_its_address(left: str, right: str, same: bool) -> None:
-	assert sync_a_grove_py_module._same_repository(left, right=right) is same
+	assert version_control_remote_py_module.same_repository(left, right=right) is same
 
 
 # preview_sync
@@ -438,6 +450,92 @@ def test_a_preview_says_what_would_arrive_and_changes_nothing(orchard: _Orchard)
 	assert _refs(orchard.grove) == was
 	assert not _merge_open(orchard.grove)
 	assert _git("status", "--porcelain", root=orchard.grove) == ""
+
+
+def test_a_source_sign_in_stays_out_of_the_preview_and_refusals(
+	orchard: _Orchard, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	address = "https://someone:private@host.invalid/other.git"
+	arrived = orchard.land("a-page", files={"page.txt": "reviewed"})
+	monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+	monkeypatch.setenv("GIT_CONFIG_KEY_0", f"url.{orchard.heirloom.as_uri()}.insteadOf")
+	monkeypatch.setenv("GIT_CONFIG_VALUE_0", address)
+	preview = sync_a_grove_py_module.preview_sync(source=address)
+	assert preview["commit"] == arrived
+	assert preview["source"] == "https://host.invalid/other.git"
+	assert "private" not in json.dumps(preview)
+	with grove_version_control_py_module.merge_turn(root=orchard.grove) as mine:
+		assert mine
+		busy = orchard.sync(source=address)
+	assert busy["status"] == "busy"
+	assert "private" not in json.dumps(busy)
+
+
+@pytest.mark.parametrize("moved", ["source", "local"])
+def test_a_reviewed_sync_stops_when_either_commit_changes(
+	orchard: _Orchard, capsys: pytest.CaptureFixture[str], moved: str
+) -> None:
+	orchard.land("reviewed", files={"page.txt": "reviewed"})
+	assert sync_a_grove_py_script.main(["--preview"]) == 0
+	preview = json.loads(capsys.readouterr().out)
+	if moved == "source":
+		orchard.land("later", files={"page.txt": "later"})
+	else:
+		_commit(orchard.grove, files={"mine": "later"}, message="a later local commit")
+	before = (_refs(orchard.grove), _files(orchard.grove))
+	code = sync_a_grove_py_script.main([
+		"--reviewed-head", preview["head"], "--reviewed-commit", preview["commit"], "--open"
+	])
+	result = json.loads(capsys.readouterr().out)
+	assert (code, result["status"]) == (1, "preview_changed")
+	assert (result["head"], result["commit"]) == (_head(orchard.grove), _head(orchard.heirloom))
+	assert (_refs(orchard.grove), _files(orchard.grove)) == before
+	assert not _merge_open(orchard.grove)
+	# A new review can authorize exactly that pair.
+	preview = sync_a_grove_py_module.preview_sync()
+	result = sync_a_grove_py_module.sync_a_grove(
+		reviewed=(preview["head"], preview["commit"]), run_in_grove=orchard.machine.run_in_grove
+	)
+	assert result["status"] == "brought_in"
+	assert (orchard.grove / "page.txt").read_text(encoding="utf-8") == ("later" if moved == "source" else "reviewed")
+
+
+def test_a_partial_review_never_turns_into_a_request_for_the_latest_version(
+	orchard: _Orchard, capsys: pytest.CaptureFixture[str]
+) -> None:
+	source = orchard.land("one", files={"page.txt": "one"})
+	before = _head(orchard.grove)
+	for args in (
+		["--reviewed-head", before],
+		["--reviewed-commit", source],
+		["--reviewed-head", before, "--reviewed-commit", source, "--preview"],
+	):
+		assert sync_a_grove_py_script.main(args) == 1
+		assert "together for a merge" in json.loads(capsys.readouterr().out)["error"]
+	assert _head(orchard.grove) == before
+	assert not (orchard.grove / "page.txt").exists()
+
+
+def test_a_local_commit_during_the_source_read_stops_the_reviewed_merge(
+	orchard: _Orchard, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	source = orchard.land("one", files={"page.txt": "one"})
+	before = _head(orchard.grove)
+	read = version_control_remote_py_module.source_commit
+
+	def meanwhile(address: str, *, root: Path) -> str:
+		commit = read(address, root=root)
+		_commit(root, files={"mine": "later"}, message="another writer")
+		return commit
+
+	monkeypatch.setattr(version_control_remote_py_module, "source_commit", meanwhile)
+	with pytest.raises(RuntimeError, match="open folder moved"):
+		sync_a_grove_py_module.sync_a_grove(
+			reviewed=(before, source), run_in_grove=orchard.machine.run_in_grove
+		)
+	assert not _merge_open(orchard.grove)
+	assert not (orchard.grove / "page.txt").exists()
+	assert (orchard.grove / "mine").read_text(encoding="utf-8") == "later"
 
 
 def test_a_preview_of_a_grove_that_holds_the_heirlooms_commit_says_so(orchard: _Orchard) -> None:
@@ -545,6 +643,17 @@ def test_a_grove_with_no_shared_history_is_refused_and_offered_the_commit_it_nam
 	assert _refs(orchard.grove) == was
 	assert not _merge_open(orchard.grove)
 	assert sync_a_grove_py_module.preview_sync(folder=orchard.grove)["status"] == "no_shared_history"
+
+
+def test_a_plant_message_can_identify_the_source_by_an_abbreviation(
+	old_orchard: _Orchard,
+) -> None:
+	orchard = old_orchard
+	grove = orchard.grove.with_name("Another")
+	_old_plant(grove, source=orchard.heirloom, named=orchard.planted_from[:8].upper(), files_of=orchard.planted_from)
+	result = sync_a_grove_py_module.preview_sync(folder=grove)
+	assert result["status"] == "no_shared_history"
+	assert result["planted_from"] == orchard.planted_from
 
 
 def test_the_join_changes_no_file_and_names_the_commit_the_grove_was_planted_from(

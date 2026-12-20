@@ -34,11 +34,10 @@ def test_the_declaration_selects_one_of_the_filed_editors(instance: Path) -> Non
 	("support", "message"),
 	[
 		("", "Cannot read"),
-		("## Support\n\n`@Pad IDE`", "must begin"),
-		("## Support\n\n`@External System Wrapper - Support - Instance Supported`\n\n`@Pad IDE`", "must begin"),
-		("## Support\n\n`@External System Wrapper - Support - Uniquely Supported`", "must name one"),
-		("## Support\n\n`@External System Wrapper - Support - Uniquely Supported`\n\n`@Pad IDE` and `@VS Code IDE`", "must name one"),
-		("## Support\n\n`@External System Wrapper - Support - Uniquely Supported`\n\n`@Lost IDE`", "Lost IDE"),
+		("## Support", "must name one"),
+		("## Support\n\nChoose an editor.", "must name one"),
+		("## Support\n\n`@Pad IDE` and `@VS Code IDE`", "must name one"),
+		("## Support\n\n`@Lost IDE`", "Lost IDE"),
 	],
 )
 def test_an_invalid_choice_never_falls_back_to_the_only_file(test_grove: Path, support: str, message: str) -> None:
@@ -127,7 +126,7 @@ def test_only_a_change_to_support_switches_the_editor(test_grove: Path) -> None:
 # Staging
 # ---------------------------------------------------------------------------
 
-_SUPPORT = "## Support\n\n`@External System Wrapper - Support - Uniquely Supported`\n\n"
+_SUPPORT = "## Support\n\n"
 
 _INSTANCE = """# Pad IDE
 
@@ -169,8 +168,7 @@ def _file_pad() -> Path:
 def _declare(root: Path, *, support: str) -> None:
 	path = Concept.parse(value="IDE").to_file_path()
 	path.write_text(f"# IDE\n\n---\n\n{support}\n", encoding="utf-8")
-	version_control_py_module.run_git("add", "-A", root=root)
-	version_control_py_module.run_git("commit", "-q", "-m", "Choose an editor", root=root)
+	version_control_py_module.commit_paths(["."], message="Choose an editor", root=root)
 
 
 @pytest.fixture

@@ -22,7 +22,7 @@ def listing(monkeypatch):
 	def install(*paths: str) -> None:
 		monkeypatch.setattr(
 			py_lib_py_module,
-			"git_listed_paths",
+			"listed_paths",
 			lambda name=None: [*_INSTANCE_HEADS, *paths],
 		)
 

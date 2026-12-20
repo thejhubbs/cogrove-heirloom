@@ -30,7 +30,7 @@ Each `@Quality Gate - Finding` is marked at its severity, whether or not its fil
 
 ### Left to Their Own Extensions
 
-The checks `ruff`, `eslint` and `typecheck` are not marked, since the ruff, ESLint and TypeScript extensions mark them as a file is typed. The verdict still counts them.
+Where a language extension already marks a `@Quality Gate - Finding` as a file is typed, `@CoGrove IDE Diagnostics` leaves the mark to that extension. The verdict still counts the finding. A failure to run the same `@Quality Gate - Check` gets a mark of its own.
 
 ### Quick Fix
 

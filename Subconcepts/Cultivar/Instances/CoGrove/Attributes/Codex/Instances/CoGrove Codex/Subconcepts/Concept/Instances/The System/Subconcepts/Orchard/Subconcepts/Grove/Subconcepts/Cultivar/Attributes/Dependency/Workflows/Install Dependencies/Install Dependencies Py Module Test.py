@@ -118,7 +118,17 @@ def _package_json(declarations: install_dependencies_py_module.Declarations) -> 
 
 # The text of an ignore file: the lines it opens on, then `groups`.
 def _with_header(name: str, *, groups: str) -> str:
-	return "\n".join(install_dependencies_py_module._IGNORE_FILE_HEADERS[name]) + "\n" + groups
+	headers = {
+		".gitignore": (
+			"# pycli install_dependencies_py_script writes this file whole, from the Git Ignore of each Dependency and of the Grove Dependency Instance.",
+			"# An ignore line of your own goes in .git/info/exclude.",
+		),
+		".ignore": (
+			"# pycli install_dependencies_py_script writes this file whole, from the Keep Searchable of each Dependency and of the Grove Dependency Instance.",
+			"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
+		),
+	}
+	return "\n".join(headers[name]) + "\n" + groups
 
 
 def test_normalize_pip_name_folds_case_and_separators() -> None:

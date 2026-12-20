@@ -1,16 +1,35 @@
 # Py Linter
 
-Mechanical enforcement of Python source, through `ruff`.
+The `@External System Wrapper` that checks the Python of a `@Grove` under the `@Linter - Contract`.
 
 ---
 
-## Ruleset Source
+## Support
 
-`@Linter - Ruleset Source`
-Vendored
+`@Ruff`
 
 ---
 
-## Config
+## Declaration of Use
 
-`[tool.ruff]` in `pyproject.toml` at the `@Grove` `@Folder - Root`. `[tool.ruff.lint]` selects the default rule set, E4/E7/E9 + F only, so a broader enable is a deliberate diff. `ruff` itself is declared in `@Py Dependency`.
+Every request goes to `@Ruff`. If `@Ruff` is unavailable, the caller gets an error on `requirements.lock` that says how to install it.
+
+---
+
+## Coverage
+
+`@Py Linter` checks the Python under `Subconcepts/Cultivar/Instances` and the files of `@Py File Standard - Not a Facet`. `@Py Linter` reports syntax errors and unused imports as errors.
+
+### Startup Imports
+
+An import needed only for its effect on startup can carry the mark shown in `@Py File File Template - Format`. Only the marked import is excused.
+
+### Named Arguments
+
+`@Linter - Named Arguments` applies to each Python file in `@Py Lib Py Module Wrapper - listed_files`. `self` and `cls` leave room for the subject. Tests and fixtures can take the parameters pytest supplies.
+
+---
+
+## Reach
+
+`@Ruff - Configuration` identifies the settings, directives and dependencies outside the `@Py Linter` folder.

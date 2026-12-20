@@ -32,7 +32,7 @@ For a `@Release - Remote Release`, `@The User` reads and approves both the `@Rel
 
 ## Half Made
 
-`@Make a Release` moves the `@Main Branch` first, then creates the `@Version Control - Tag`. If creating the `@Version Control - Tag` fails, `@Make a Release` tells `@The User` the `@Release` is half made. Running `@Make a Release` again creates the missing `@Version Control - Tag`.
+`@Make a Release` moves the `@Main Branch` first, then creates the `@Version Control - Tag`. For a `@Release - Remote Release`, `@Version Control Remote` sends each name to the `@Remote Repository` with the approved commit. Only then does `@Forge Release Page` publish the page. If creating the `@Version Control - Tag` fails, `@Make a Release` tells `@The User` the `@Release` is half made. Running `@Make a Release` again creates the missing `@Version Control - Tag`.
 
 ---
 

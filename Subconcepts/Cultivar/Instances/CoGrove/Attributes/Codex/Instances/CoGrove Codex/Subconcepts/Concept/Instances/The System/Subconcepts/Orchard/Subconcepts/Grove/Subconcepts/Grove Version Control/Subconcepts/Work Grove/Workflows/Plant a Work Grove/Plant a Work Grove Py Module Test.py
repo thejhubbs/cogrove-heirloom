@@ -61,7 +61,7 @@ def steps(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Path]]:
 				"ok": True,
 				"checks": [
 					{"name": "git", "status": "ok", "detail": ""},
-					{"name": "gh login", "status": "warn", "detail": "gh auth status fails"},
+					{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"},
 				],
 			}
 		return {}
@@ -113,7 +113,7 @@ def test_plant_makes_a_whole_work_grove_from_the_staging_branch(grove: Path, ste
 	]
 	assert planted["check_a_grove"] == {
 		"ok": True,
-		"not_ok": [{"name": "gh login", "status": "warn", "detail": "gh auth status fails"}],
+		"not_ok": [{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"}],
 	}
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _git("status", "--porcelain", root=work_grove) == ""

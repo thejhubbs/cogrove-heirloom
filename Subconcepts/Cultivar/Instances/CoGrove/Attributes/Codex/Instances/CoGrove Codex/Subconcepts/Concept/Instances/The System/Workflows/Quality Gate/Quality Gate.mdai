@@ -10,6 +10,12 @@ A `@Cultivar` files an `@Instance` when it has a `## Check` of its own to hold t
 
 ---
 
+## Provides an `@Instance Hook`
+
+A `@Cultivar` contributes its `## Check`s through an `@Instance` named `<Cultivar Name> Gate`. On a run across the `@Cultivar - Ecosystem`, the `@Quality Gate` gathers the `## Check`s of every filed `@Instance` and runs each one the requested `## Tier` calls for.
+
+---
+
 ## One Verdict
 
 The `@Quality Gate` passes only when no `## Check` of any filed `@Instance` fails, and its verdict is one answer for the whole `@Cultivar - Ecosystem`. A `## Check` that cannot run fails, so nothing passes because it went unread.

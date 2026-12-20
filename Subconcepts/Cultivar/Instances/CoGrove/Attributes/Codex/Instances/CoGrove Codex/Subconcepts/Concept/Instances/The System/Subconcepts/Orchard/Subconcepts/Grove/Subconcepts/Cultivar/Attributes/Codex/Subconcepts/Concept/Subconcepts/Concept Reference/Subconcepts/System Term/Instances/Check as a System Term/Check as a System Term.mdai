@@ -10,6 +10,7 @@
 
 ## `@Concept`s
 
+`@Forge Check`, where it is the feature the host supplies.
 `@Remote Quality Gate`, where it is the `@Quality Gate` run on the `@Remote Repository`.
 `@Check a Grove`, where it is the `@Workflow` that reads what a `@Grove` needs.
 `@Quality Gate - Check`, where it is one rule that an `@Instance` of `@Quality Gate` holds the `@Cultivar - Ecosystem` to.
@@ -24,4 +25,4 @@ The verb, and the name of a step `@Check a Grove` takes.
 
 ## Watches
 
-GitHub's own, that is no `@Remote Quality Gate`: the feature of the host itself.
+A check the host runs outside `@Remote Quality Gate`.

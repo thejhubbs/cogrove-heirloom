@@ -34,23 +34,23 @@ Run `@Make a Release Skill` if `@The User` asked for a `@Release` or wants to de
 
 ### Show What Would Change
 
-In the server copy of the `@Grove`, use `@Version Control - Fetch` and compare the current commit with `origin/main`. Someone else may have advanced the `@Main Branch` since the last `@Release` you made, so the update may include more changes than you expect.
+In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to compare the current commit with the `@Main Branch` on the `@Remote Repository`. Keep the two commit ids for the update. Someone else may have advanced the `@Main Branch` since the last `@Release` you made, so the update may include more changes than you expect.
 
-Read each `@Dependency` on `origin/main` to see whether the `@Remote Machine` needs a newer version of a `@Command`. Tell `@The User` when an upgrade will affect other `@Grove`s on the same server.
+Read each `@Dependency` at the incoming commit to see whether the `@Remote Machine` needs a newer version of a `@Command`. Tell `@The User` when an upgrade will affect other `@Grove`s on the same server.
 
 Show `@The User` the title of each `@Landing`, explain what you need to install and wait for approval before making changes. If `@The User` already approved the same `@Landing`s in the `@Make a Release - Report` and nothing else has changed, that approval still applies.
 
 ### Update the Server Copy
 
-Install any required `@Command` upgrades first. Without those upgrades, the installation could fail after git updates the files, leaving the `@Grove` with new files and old packages.
+Install any required `@Command` upgrades first. Without those upgrades, the installation could fail after the files change, leaving the `@Grove` with new files and old packages.
 
-In the server copy of the `@Grove`, run `git merge --ff-only origin/main` on the `@Main Branch`. If git refuses, leave the server copy intact. Explain to `@The User` what changed on the server and recommend whether to bring those changes back to the `@Machine - Local` for a `@Landing` or discard them.
+In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to advance the open `@Main Branch` from the local id you reviewed to the incoming id `@The User` approved. If `@Version Control` refuses, leave the server copy intact. Explain to `@The User` what changed on the server and recommend whether to bring those changes back to the `@Machine - Local` for a `@Landing` or discard them.
 
 After the update, run `pycli install_what_arrived_py_script` on the `@Remote Machine` and resolve each step that returns a `reason`. The server copy stays on the `@Main Branch`, so leave the warning about the `@Dev Branch` alone.
 
 ### Verify the Deployment
 
-Open the web address of the `@Grove` if it has one, and test each part of the `@Grove` the update affected. If the `@Grove` fails to run, find the cause on the `@Remote Machine` and tell `@The User` before changing anything else. To undo a faulty `@Release`, follow `@Main Branch - Never Moved Back` and make a new `@Landing` that reverses the changes, then release the correction.
+Open the web address of the `@Grove` if it has one, and test each part of the `@Grove` the update affected. If the `@Grove` fails to run, find the cause on the `@Remote Machine` and tell `@The User` before changing anything else. To correct a faulty `@Release`, follow `@Main Branch - Never Moved Back` and make a new `@Landing` with the correction, then release it.
 
 ---
 

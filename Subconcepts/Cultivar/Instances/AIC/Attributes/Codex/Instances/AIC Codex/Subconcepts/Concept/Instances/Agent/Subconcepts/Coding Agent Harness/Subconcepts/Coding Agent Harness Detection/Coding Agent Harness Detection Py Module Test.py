@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 import coding_agent_harness_detection_py_module as detection
@@ -47,3 +49,8 @@ def test_the_child_can_identify_itself() -> None:
 	assert "CODEX_THREAD_ID" in parent
 	child["CLAUDE_CODE_CHILD_SESSION"] = "2"
 	assert detection.detected_instance(child).stem == "Claude Code Harness"
+
+
+def test_check_grove_reports_the_running_harness_or_warns(tmp_path: Path) -> None:
+	assert detection.check_grove(root=tmp_path, environ={}) == ("warn", detection.not_detected_warning())
+	assert detection.check_grove(root=tmp_path, environ={"CODEX_THREAD_ID": "1"}) == ("ok", "Codex Harness")

@@ -1,0 +1,212 @@
+# Forge Authentication Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import forge_authentication_py_module
+```
+
+---
+
+## LOGIN_LINE
+
+The `@Command - Line` to give `@The User` when sign-in is needed.
+
+### Type
+
+str
+
+---
+
+## repository_at
+
+Recognize the host and repository without asking for a sign-in.
+
+### Use
+
+```
+repository_at(
+	<address>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The owner and repository name, or `None` when this forge does not recognize the address.
+
+#### Type
+
+tuple[str, str] | None
+
+---
+
+## open_remote
+
+Open the repository named by the address as written on this `@Machine`.
+
+### Use
+
+```
+open_remote(
+	<address>
+)
+```
+
+### Arguments Table
+
+#### address
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+A `@Version Control Forge Py Module Wrapper - Remote` to use for calls and transfers.
+
+#### Type
+
+Remote
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - UnsupportedHost` for an unrecognized address or `@Version Control Forge Py Module Wrapper - SignInRequired` for a missing sign-in.
+
+---
+
+## read_token
+
+For use inside `@Version Control Forge` when making a repository. Read the sign-in for the account that will own it.
+
+### Use
+
+```
+read_token()
+```
+
+### Returns
+
+The secret token. Never print it or pass it on a `@Command - Line`.
+
+#### Type
+
+str
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - SignInRequired` if the login is unavailable.
+
+---
+
+## signed_in
+
+Ask the host whether the login on this `@Machine` works. A missing login or no answer gives `False`.
+
+### Use
+
+```
+signed_in()
+```
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## refused_read
+
+Try a read on the repository. Leave it untouched.
+
+### Use
+
+```
+refused_read(
+	<remote>,
+	of=<of>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### of
+
+##### Description
+
+`"pull requests"` or `"check runs"`.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The refusal, or `None` when the account can read it.
+
+#### Type
+
+Refused | None
+
+---
+
+## transfer_refusal
+
+Give the caller the refusal from `@Version Control Remote` with the permission the host identified, if any.
+
+### Use
+
+```
+transfer_refusal(
+	<reason>
+)
+```
+
+### Arguments Table
+
+#### reason
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Refused

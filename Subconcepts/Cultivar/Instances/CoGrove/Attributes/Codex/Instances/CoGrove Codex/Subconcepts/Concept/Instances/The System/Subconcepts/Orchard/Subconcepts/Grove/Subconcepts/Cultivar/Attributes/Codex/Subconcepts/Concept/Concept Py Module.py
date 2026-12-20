@@ -252,7 +252,7 @@ def facet_chains() -> dict[str, list[str]]:
 
 # The `@Facet` vocabulary of the `@Cultivar - Ecosystem` — the suffixes of
 # `@Facet Standard - Filename Convention`, not per-fixture. Built on first use, not at import, so importing
-# `@Concept Py Module` never walks git.
+# `@Concept Py Module` asks for the file listing only on demand.
 @lru_cache(maxsize=1)
 def _facet_suffixes_by_length() -> tuple[str, ...]:
 	return tuple(sorted(facet_chains(), key=len, reverse=True))
@@ -272,7 +272,7 @@ def _facet_display_by_programmatic() -> dict[str, str]:
 def path_to_concept(stem: str) -> Path:
 	spec_name = f"{stem}/{stem}{mdai_file_py_module.MDAI_SUFFIX}"
 	matches = [
-		line for line in py_lib_py_module.git_listed_paths(spec_name)
+		line for line in py_lib_py_module.listed_paths(spec_name)
 		if _SPEC_PATH_RE.match(line)
 		and line.endswith(f"/{spec_name}")
 	]
@@ -288,7 +288,7 @@ def path_to_concept(stem: str) -> Path:
 
 def path_to_file(stem: str) -> Path:
 	matches = [
-		line for line in py_lib_py_module.git_listed_paths(f"{stem}.*")
+		line for line in py_lib_py_module.listed_paths(f"{stem}.*")
 		if Path(line).stem == stem
 	]
 	if len(matches) == 0:
@@ -577,7 +577,7 @@ def _parse_path_token(
 ) -> tuple[str, str, Path]:
 	raw = Path(token)
 	abs_path = raw if raw.is_absolute() else (py_bootstrap.GROVE_FOLDER_ROOT / raw)
-	# On-disk file: identity from the path itself (no git).
+	# On-disk file: identity from the path itself.
 	existing = _identity_from_existing_path(
 		abs_path, explicit_facet=explicit_facet
 	)

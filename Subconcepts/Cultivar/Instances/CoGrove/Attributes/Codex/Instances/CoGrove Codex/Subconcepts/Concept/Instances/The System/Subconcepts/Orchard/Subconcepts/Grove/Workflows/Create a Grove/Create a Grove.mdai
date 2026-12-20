@@ -12,7 +12,7 @@ The plant is the same for every `@Grove`, so it is code: it starts a new folder 
 
 ## Source
 
-The `@Grove` a new one is planted from: a folder on the `@Machine`, or the link to a repository. Each gives the commit its `HEAD` is on, so the link to a `@Grove` with a `@Remote Repository` gives its `@Main Branch`.
+The `@Grove` a new one is planted from: a folder on the `@Machine`, or the link to a repository. Each gives its current commit, so the link to a `@Grove` with a `@Remote Repository` gives its `@Main Branch`.
 
 ---
 
@@ -22,11 +22,11 @@ What the plant does, in order. Each `@Py Script` run in the new `@Grove` goes th
 
 ### Clean Source
 
-Refuses while `git status` in the folder of the source `@Grove` lists anything, untracked files included. Uncommitted work means `@The User` or an `@Agent` is mid-change, and a plant takes only what is committed. What it leaves behind reaches the new `@Grove` later, once it is committed in the source, through `@Sync a Grove`. There is no override: `@Commit a Writeset`, or let the work finish.
+Refuses while the source `@Grove` holds any `@Version Control - Uncommitted` work, untracked files included. Uncommitted work means `@The User` or an `@Agent` is mid-change, and a plant takes only what is committed. What it leaves behind reaches the new `@Grove` later, once it is committed in the source, through `@Sync a Grove`. There is no override: `@Commit a Writeset`, or let the work finish.
 
 ### Source Commit
 
-The new `@Folder` is given a `@Version Control Repository` of its own, and takes from the source the commit that the source holds, with the history that leads to it. No first commit of its own is made, so the two `@Grove`s share every commit up to that point, and git keeps the point where they parted. That point is what `@Sync a Grove` merges from, when the `@Grove` later takes in what is new in the `@Heirloom`. A shared history promises no clean merge between the two, and each `@Grove` still changes as freely as it likes.
+The new `@Folder` is given a `@Version Control Repository` of its own, and takes from the source the commit that the source holds, with the history that leads to it. No first commit of its own is made, so the two `@Grove`s share every commit up to that point, and `@Version Control - Lineage` identifies where they parted. That point is what `@Sync a Grove` merges from, when the `@Grove` later takes in what is new in the `@Heirloom`. A shared history promises no clean merge between the two, and each `@Grove` still changes as freely as it likes.
 
 Nothing else of the `@Version Control Repository` of the source travels: no other `@Version Control Branch`, no `@Work Grove - Branch`, no stash and no reflog. Each tracked file is checked out as that commit has it.
 
@@ -36,11 +36,11 @@ The `@Main Branch`, the `@Staging Branch` and the `@Dev Branch` each start at th
 
 ### No Origin
 
-`origin` is where a `@Grove` lands its work, and the plant is given none, whatever its source has. A plain clone would leave `origin` pointing at the source, and the new `@Grove` would then be taken for one with a `@Remote Repository` and would try to land its work through a `@Staging Pull Request` there. A plant that should have a remote is given one of its own afterward, by `@Create a Remote Repository`, which `@Set Up a Grove` offers.
+`origin` is where a `@Grove` lands its work, and the plant is given none, whatever its source has. A plain clone would leave `origin` pointing at the source, and the new `@Grove` would then be taken for one with a `@Remote Repository` and would try to land its work through a `@Staging Pull Request` there. A plant that should have a remote is given one of its own afterward, by `@Create a Remote Repository`.
 
 ### Upstream
 
-A plant from anything but the `@Heirloom` keeps the path or the link of its source as the `@Version Control - Remote` `upstream`, which is where `@Sync a Grove` then brings new work from. Nothing is ever pushed there.
+A plant from anything but the `@Heirloom` keeps the path or the link of its source as the `@Version Control Remote` `upstream`, which is where `@Sync a Grove` then brings new work from. Nothing is ever pushed there.
 
 ### First Version
 
@@ -48,7 +48,7 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 ### Install
 
-`@Install Dependencies` under a Python outside any `.venv`. Where the install leaves a file that is `@Version Control - Tracked` changed, the `@Dev Branch` takes the change through `@Commit a Writeset`, as it takes any other. No commit of the plant is made with raw `git`, since the new `@Grove` has a `HEAD` from its start.
+`@Install Dependencies` under a Python outside any `.venv`. Where the install leaves a file that is `@Version Control - Tracked` changed, the `@Dev Branch` takes the change through `@Commit a Writeset`, as it takes any other. The new `@Grove` already has a current commit when installation begins.
 
 ### Caches
 
@@ -56,15 +56,15 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 ### Move Test
 
-Rename the folder, run `@Start a Session` there through `pycli`, rename it back.
+Rename the folder, run `@Prepare an Agent` there through `pycli`, then rename it back.
 
-### Each `@Cultivar`
+### Each Participating `@Concept`
 
-Each `@Cultivar` then takes its own steps in the new `@Grove`, as it does wherever work arrives (`@Grove Arrival Cultivar Hook`). A source too old to hold `@Install What Arrived` is planted all the same, and the report says so.
+The new `@Grove` then runs the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`. A source too old to hold `@Install What Arrived` is planted all the same, and the report says so.
 
 ### What Comes Next
 
-The `@AI Chat - Hand Off` ends by naming `@Install a Grove`, then `@Set Up a Grove`, which `@The User` runs in the first `@AI Session` opened in the new `@Grove`. Create writes what the `@Grove` tracks, and Set Up what git ignores.
+The `@AI Chat - Hand Off` ends by naming `@Install a Grove`, then `@Set Up a Grove`, which `@The User` runs in the first `@AI Session` opened in the new `@Grove`.
 
 ---
 

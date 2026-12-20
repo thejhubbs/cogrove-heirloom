@@ -49,7 +49,7 @@ str
 
 ### Returns
 
-`commit_writeset` returns the new commit's SHA. When every path in `writeset` already matches `HEAD` or is an `@Artifact`, `commit_writeset` returns the current `HEAD` SHA without making a new commit in the `@Grove`.
+`commit_writeset` returns the new commit id. When every path in `writeset` already matches the current commit or is an `@Artifact`, it returns the current id without making a new commit in the `@Grove`.
 
 #### Type
 
@@ -57,7 +57,7 @@ str
 
 ### Raises
 
-A failed Git operation raises `RuntimeError`. If a merge is open in the folder, `commit_writeset` raises `RuntimeError` before `@Version Control - Add` stages anything. A path outside the `@Grove` `@Folder` raises `ValueError`.
+A failed `@Version Control` operation raises `RuntimeError`. If a merge is open in the folder, `commit_writeset` raises `RuntimeError` before touching the writeset. A path outside the `@Grove` `@Folder` raises `ValueError`.
 
 ---
 
@@ -102,7 +102,7 @@ list[str]
 
 ### Returns
 
-The result is `{"committed": <sha>}` with the SHA returned by `commit_writeset`. When `paths` includes an `@Artifact`, the result also includes `artifact_history` with a `paths` list naming the `@Artifact` paths. The second key in `artifact_history` is `committed` for the `@Artifact History` commit, `not_kept` in a `@Work Grove` or `error` on failure.
+The result is `{"committed": <sha>}` with the commit id returned by `commit_writeset`. When `paths` includes an `@Artifact`, the result also includes `artifact_history` with a `paths` list naming the `@Artifact` paths. The second key in `artifact_history` is `committed` for the `@Artifact History` commit, `not_kept` in a `@Work Grove` or `error` on failure.
 
 #### Type
 
@@ -110,7 +110,7 @@ dict
 
 ### Raises
 
-`commit` raises `ValueError` if `paths` or `message` is empty, `message` has the wrong format or `paths` includes a folder. A failed Git operation or an open merge in the folder raises `RuntimeError`.
+`commit` raises `ValueError` if `paths` or `message` is empty, `message` has the wrong format or `paths` includes a folder. A failed `@Version Control` operation or an open merge in the folder raises `RuntimeError`.
 
 ---
 
@@ -226,7 +226,7 @@ str | None
 
 ## landings
 
-Return the `commit` and `title` of each `@Landing` through `until`, newest first, omitting any `@Version Control - Merge` within a `@Staging Changeset`.
+Return the `commit` and `title` of each `@Landing` through `until`, newest first, omitting any `@Version Control Merge` within a `@Staging Changeset`.
 
 ### Use
 
@@ -286,7 +286,7 @@ list[dict]
 
 ### Raises
 
-`landings` raises `RuntimeError` if Git cannot read the range from `since` to `until`, as when either commit is missing from this `@Version Control Repository`.
+`landings` raises `RuntimeError` if `@Version Control` cannot read the range from `since` to `until`, as when either commit is missing from this `@Version Control Repository`.
 
 ---
 
@@ -511,7 +511,7 @@ str | None
 
 ## stranded_artifacts
 
-When `HEAD` moves from `old_head` to `head`, Git moves only tracked files, so moving or renaming a `@Concept - Folder` can leave its `@Artifact`s behind. `stranded_artifacts` returns the sorted `@Grove - Path`s of the `Artifacts/` folders left on disk where the move removed all tracked files, without moving the folders.
+When the folder moves from `old_head` to `head`, only tracked files move with it, so moving or renaming a `@Concept - Folder` can leave its `@Artifact`s behind. `stranded_artifacts` returns the sorted `@Grove - Path`s of the `Artifacts/` folders left on disk where the move removed all tracked files, without moving the folders.
 
 ### Use
 
@@ -575,7 +575,7 @@ list[str]
 
 `merge_turn` is a context manager that tries to acquire the folder's merge lock and yields whether it succeeded. All `@Workflow`s that merge in a folder, including `@Bring Staging In` and `@Sync a Grove`, share the lock so only one merge can run there at a time.
 
-The `@Operating System` locks a file in the folder's own Git directory. Each `@Work Grove` has a lock separate from the `@Grove - Primary`, and `git status` never lists the file. The lock is released as soon as the process exits. If `merge_turn` yields false, the caller changes nothing and returns `merge_busy`.
+The `@Operating System` locks a file in the local state of the `@Version Control Worktree`. Each `@Work Grove` has a lock separate from the `@Grove - Primary`. The lock is released as soon as the process exits. If `merge_turn` yields false, the caller changes nothing and returns `merge_busy`.
 
 ### Use
 
@@ -655,7 +655,7 @@ Merge `commit` into the current `@Version Control Branch` of the `@Grove` with t
 
 `merge_in` does nothing when the current `@Version Control Branch` already contains `commit`. If the current `@Version Control Branch` has no commits of its own, `merge_in` fast-forwards it.
 
-Before opening a merge, `merge_in` lists every file in `@Version Control - Add` and every uncommitted file that `commit` also changed. If untracked files block the merge, the refusal lists each path returned by `untracked_in_the_way`.
+Before opening a merge, `merge_in` lists any work that the merge would include or overwrite through `@Version Control Merge Py Module Wrapper - merge_blockers`. If untracked files block the merge, the refusal lists each path returned by `untracked_in_the_way`.
 
 If a preview finds conflicts only in generated files, `merge_in` merges, regenerates the files and concludes the merge in one call. A conflict in any other file blocks the merge unless `open_merge` is set. `merge_in` concludes or aborts only a merge it opened itself.
 
@@ -707,7 +707,7 @@ str
 
 ##### Description
 
-The keys to include in every result, such as the current `@Version Control Branch` and the incoming commit. If the `@Version Control Branch` advances, the new `head` takes precedence over any `head` in `base`.
+The keys to include in every result, such as the current `@Version Control Branch` and the incoming commit. When `base` includes `head`, the local commit must still match it or the call raises `RuntimeError`. An advance replaces `head` with the new commit in the result.
 
 ##### Required
 
@@ -757,7 +757,7 @@ False
 
 ##### Description
 
-A name to pass to Git in place of the commit ID, such as a `@Version Control Branch` name. Git uses that name in its default merge message.
+A name for the incoming work in the default message. Only the commit that was previewed can come in, even if the name has moved.
 
 ##### Type
 
@@ -771,7 +771,7 @@ None
 
 ##### Description
 
-Supply the merge commit's message or let git write its own.
+Supply the message of the merge commit or use the default.
 
 ##### Type
 
@@ -805,7 +805,7 @@ dict
 
 ### Raises
 
-`merge_in` raises `RuntimeError` if a Git operation fails or the two commits share no history. Before raising the exception, `merge_in` tries to abort any merge it opened and says whether the abort succeeded.
+`merge_in` raises `RuntimeError` if a `@Version Control` operation fails or the two commits share no history. Before raising the exception, `merge_in` tries to abort any merge it opened and says whether the abort succeeded.
 
 ---
 
@@ -813,7 +813,7 @@ dict
 
 Hold the folder's merge lock while concluding a merge that `merge_in` left open. `conclude_merge_in` restores the local version of each conflicting generated file. If a file the merge added or left unmerged still contains a conflict marker, `conclude_merge_in` returns `unresolved` and leaves the merge open.
 
-Otherwise, `conclude_merge_in` regenerates the files, stages only the paths the merge left unmerged and the generated files, then commits with the original merge message.
+Otherwise, `conclude_merge_in` regenerates the files and commits the merge with the resolutions, the generated files and the original message.
 
 ### Use
 
@@ -888,7 +888,7 @@ dict
 
 ### Raises
 
-`conclude_merge_in` raises `RuntimeError` when no merge is open or a git step fails.
+`conclude_merge_in` raises `RuntimeError` when no merge is open or a `@Version Control` operation fails.
 
 ---
 
@@ -943,7 +943,7 @@ dict
 
 ### Raises
 
-`abort_merge_in` raises `RuntimeError` when no merge is open or git refuses the abort.
+`abort_merge_in` raises `RuntimeError` when no merge is open or `@Version Control` refuses the abort.
 
 ---
 
@@ -1033,4 +1033,4 @@ Path
 
 ### Raises
 
-A failed step raises `RuntimeError` with the underlying diagnostics. A path outside the `@Grove` `@Folder` or an existing destination other than a change of case raises `ValueError`.
+A failed step raises `RuntimeError` with the underlying diagnostics. A path outside the `@Grove` `@Folder` or an existing destination raises `ValueError`.

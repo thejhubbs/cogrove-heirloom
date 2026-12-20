@@ -15,21 +15,10 @@ def test_each_node_tool_names_the_install_where_node_modules_lacks_it(
 	for findings in (
 		ts_gate_py_module._vitest_findings(),
 		ts_gate_py_module._tsc_findings(),
-		ts_gate_py_module._eslint_findings(),
 	):
 		(finding,) = findings
 		assert (finding.path, finding.code, finding.severity) == ("package.json", "tool-missing", "error")
 		assert "pycli install_dependencies_py_script" in finding.message
-
-
-def test_a_node_tool_that_fails_and_writes_nothing_is_an_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(ts_gate_py_module, "_GROVE_FOLDER_ROOT", tmp_path)
-	tool = tmp_path / "node_modules/.bin/eslint"
-	tool.parent.mkdir(parents=True)
-	tool.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
-	tool.chmod(0o755)
-	(finding,) = ts_gate_py_module._eslint_findings()
-	assert (finding.path, finding.code) == ("eslint.config.mjs", "tool-unread")
 
 
 # What `vitest run --reporter=json --includeTaskLocation` gives for a failing test and a passing one.
@@ -83,21 +72,7 @@ def test_each_tsc_diagnostic_keeps_its_place_and_its_whole_message() -> None:
 		("tsconfig.json", None, "TS5023"),
 	]
 	assert findings[1].message.endswith("\nProperty 'b' is missing in type 'A'.")
-
-
-# What `eslint -f json` gives for a warning, and for a file it cannot parse.
-def test_an_eslint_warning_stays_a_warning_and_a_parse_error_has_a_code() -> None:
-	file = str(_ROOT / "Shelf/Lint Ts Module.ts")
-	warning = ts_gate_py_module._eslint_finding(
-		{"ruleId": "prefer-const", "severity": 1, "message": "'n' is never reassigned.", "line": 1, "column": 5, "endLine": 1, "endColumn": 17},
-		file=file,
-	)
-	assert (warning.path, warning.start_line, warning.severity, warning.code) == ("Shelf/Lint Ts Module.ts", 1, "warning", "prefer-const")
-	fatal = ts_gate_py_module._eslint_finding(
-		{"ruleId": None, "fatal": True, "severity": 2, "message": "Parsing error: Unexpected token :", "line": 1, "column": 19},
-		file=file,
-	)
-	assert (fatal.severity, fatal.code) == ("error", "parse-error")
+	assert [finding.marked_by_extension for finding in findings] == [True, True, False]
 
 
 def test_an_advisory_sits_on_the_line_of_its_package_in_the_lockfile() -> None:
@@ -110,7 +85,7 @@ def test_each_check_has_its_tier() -> None:
 	assert {check.name: check.tier for check in ts_gate_py_module.checks()} == {
 		"vitest": "full",
 		"typecheck": "fast",
-		"eslint": "fast",
+		"Ts Linter": "fast",
 		"npm audit": "full",
 		"`@Ts Module Wrapper`": "fast",
 	}

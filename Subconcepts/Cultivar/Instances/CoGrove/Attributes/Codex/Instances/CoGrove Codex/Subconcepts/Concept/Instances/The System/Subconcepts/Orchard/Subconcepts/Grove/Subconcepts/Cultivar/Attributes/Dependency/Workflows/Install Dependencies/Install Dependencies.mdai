@@ -40,7 +40,7 @@ Look for `.venv` in the `@Grove - Primary` and each `@Work Grove` that will stay
 
 ### After the Rename
 
-Once Git can reach each `@Work Grove` again, rebuild each environment before restarting anything that uses it. At each new path, move `.venv` aside to an unused name under `.cache/`. Run `pycli -C "<Grove>" install_dependencies_py_script` with that new path. Check that `"<Grove>/.venv/bin/pip" --version` shows the new path and `"<Grove>/.venv/bin/pip" check` passes before discarding the saved environment.
+Once `@Version Control` can reach each `@Work Grove` again, rebuild each environment before restarting anything that uses it. At each new path, move `.venv` aside to an unused name under `.cache/`. Run `pycli -C "<Grove>" install_dependencies_py_script` with that new path. Check that `"<Grove>/.venv/bin/pip" --version` shows the new path and `"<Grove>/.venv/bin/pip" check` passes before discarding the saved environment.
 
 ---
 
@@ -80,9 +80,9 @@ npm alone judges what `node_modules/` holds. `node_modules/.package-lock.json`, 
 
 ## In an `@Heirloom`
 
-An `@Heirloom` is left as cloned, so the install changes no file git tracks there. npm installs exactly what `package-lock.json` locks into `node_modules/`, and writes neither `package-lock.json` nor `package.json`, whichever version of npm the `@Machine` runs.
+An `@Heirloom` is left as cloned, so the install changes no `@Version Control - Tracked` file there. npm installs exactly what `package-lock.json` locks into `node_modules/`, and writes neither `package-lock.json` nor `package.json`, whichever version of npm the `@Machine` runs.
 
-Where the install would have to write a file git tracks, it stops before it writes anything, and names each such file. npm judges whether `package-lock.json` locks what `package.json` asks for. A `requirements.lock` that `pip install -r` will not install on this `@Machine` fails the install, and is kept.
+Where the install would have to write a `@Version Control - Tracked` file, it stops before it writes anything, and names each such file. npm judges whether `package-lock.json` locks what `package.json` asks for. A `requirements.lock` that `pip install -r` will not install on this `@Machine` fails the install, and is kept.
 
 ---
 
@@ -122,7 +122,7 @@ Written whole by `## Git Ignore`.
 
 #### Description
 
-Written whole by `## Git Ignore`. ripgrep and the search of the `@IDE` read it beside `.gitignore`, and each `!` line keeps a path that git ignores searchable.
+Written whole by `## Git Ignore`. ripgrep and the search of the `@IDE` read it beside `.gitignore`, and each `!` line keeps a path that `@Version Control` ignores searchable.
 
 ### Node Version
 

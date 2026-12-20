@@ -97,11 +97,31 @@ def test_one_preference_orders_every_choice(order: Path) -> None:
 	assert detection.detected_instance(env).stem == "Codex Harness"
 
 
+# A filed harness outside the declaration cannot answer a request.
+def test_only_declared_harnesses_can_be_chosen(spec: Path) -> None:
+	spec.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\nUse `@Codex Harness`.\n")
+	assert harness.instance_path(preference="Codex").stem == "Codex Harness"
+	with pytest.raises(harness.CodingAgentHarnessError, match="Unknown harness"):
+		harness.instance_path(preference="Claude Code")
+
+
+@pytest.mark.parametrize(
+	("support", "message"),
+	[
+		("", "Cannot read"),
+		("## Support\n\nChoose a harness.", "names no harnesses"),
+		("## Support\n\n`@Codex Harness`\n\n`@Codex Harness`", "repeated harness"),
+	],
+)
+def test_an_invalid_declaration_stops_the_request(spec: Path, support: str, message: str) -> None:
+	spec.write_text(f"# Coding Agent Harness\n\n---\n\n{support}\n")
+	with pytest.raises(harness.CodingAgentHarnessError, match=message):
+		harness.instance_path(preference="Codex")
+
+
 # A support declaration cannot point outside its own Instances collector.
-def test_an_unfiled_harness_cannot_be_selected(tmp_path: Path, monkeypatch) -> None:
-	spec = tmp_path / "Coding Agent Harness.mdai"
-	spec.write_text(harness._SPEC.read_text().replace("Codex Harness", "Other Harness"))
-	monkeypatch.setattr(harness, "_SPEC", spec)
+def test_an_unfiled_harness_cannot_be_selected(spec: Path) -> None:
+	spec.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\n`@Other Harness`\n")
 	with pytest.raises(harness.CodingAgentHarnessError, match="Other Harness"):
 		harness.instance_path(preference="Other")
 
@@ -119,6 +139,13 @@ _ORDER = """# Coding Agent Harness Artifact
 1. `@Claude Code Harness`
 2. `@Codex Harness`
 """
+
+
+@pytest.fixture
+def spec(tmp_path: Path, monkeypatch) -> Path:
+	path = tmp_path / "Coding Agent Harness.mdai"
+	monkeypatch.setattr(harness, "_SPEC", path)
+	return path
 
 
 @pytest.fixture

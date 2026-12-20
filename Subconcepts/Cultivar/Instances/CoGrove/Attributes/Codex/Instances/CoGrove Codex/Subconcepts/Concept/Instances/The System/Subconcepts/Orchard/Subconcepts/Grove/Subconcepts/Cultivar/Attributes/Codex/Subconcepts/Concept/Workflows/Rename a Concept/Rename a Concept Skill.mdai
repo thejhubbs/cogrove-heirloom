@@ -48,13 +48,19 @@ Give the `@Concept` its new name everywhere it is carried, along with everything
 
 ## Preparation
 
+### Find What Relies on a `@Concept` Name
+
+```
+pycli heading_hook_py_script --heading-hook "Rename a Concept - Provides a Heading Hook - Relies on a Concept Name"
+```
+
+Read the `answer` of each section. If a section leaves out when it applies or what to do, report what is missing.
+
 ---
 
 ## The Steps
 
 ### Plan
-
-Given the following concerns, come up with a recommendation.
 
 #### Review the Name
 
@@ -62,17 +68,19 @@ Given the following concerns, come up with a recommendation.
 
 #### Study How Far It Reaches
 
-Read the `@Concept` and examine `@The System` to see how far it reaches. Go on when you could list everything the new name calls for, old to new, and say which of it `@Rename a Concept Py Script Wrapper` does not carry.
+Read the `@Concept` and examine `@The System` to see how far it reaches. For each `@Concept` that will change its name, work out which sections apply and what `@Rename a Concept Py Script Wrapper` will leave for you to do.
 
 ### Confirm the Batch
 
 `@AI Chat - Report`
 
-Give everything the rename reaches as one list, old to new, marking what the `@Py Script` will not carry.
+Give `@The User` one list of everything the rename reaches, old name to new. Mark what the `@Py Script` will leave for you to do before or after each rename and say what will work differently.
 
 ### Make It
 
-`@Command - Run` `@Rename a Concept Py Script Wrapper` for what it carries, and carry the rest as you judge best. Where a call stops, the moves before it stand: settle that rename before the next.
+For each rename, do what the applicable sections ask for before the move. Run `@Rename a Concept Py Script Wrapper` for the changes it can make, then do what the sections ask for afterwards.
+
+If a call stops, the moves already made stand. Settle that rename before the next. Finish the rest of the plan as you judge best.
 
 ---
 

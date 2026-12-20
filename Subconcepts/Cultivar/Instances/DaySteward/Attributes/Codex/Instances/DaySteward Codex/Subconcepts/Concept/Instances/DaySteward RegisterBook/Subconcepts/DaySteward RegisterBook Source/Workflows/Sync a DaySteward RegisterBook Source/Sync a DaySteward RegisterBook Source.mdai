@@ -28,13 +28,13 @@ Code writes only events from the source being read and follows the rules of `@Da
 
 When the `@Py Script` for this kind of source reads the events, the `@Agent` names each event that lands by its key. Each event keeps the time the `@Py Script` found at the source.
 
-When the read closes, code uses the file the `@Py Script` wrote during this read to update existing calendar events from this source, regardless of which events the `@Agent` names. Code cancels an event the source no longer lists if it falls within the days read and has not ended.
+When the read closes, code uses the file the `@Py Script` wrote during this read to update existing calendar events from this source, regardless of which events the `@Agent` names. Code cancels an event the source no longer lists if it falls within the days read and has not ended. If the feed reports unreadable occurrences, omission alone leaves the event and its approvals in place.
 
 If the source lists no events but the calendar still shows upcoming events from that source within the days read, the read probably failed. Cancelling all those events would drop every answer and reminder. When an empty read would cancel events, code refuses the read and writes nothing unless the `@Agent` names each affected event as cancelled.
 
 ### Read by the `@Agent`
 
-When the `@Agent` reads the events directly, it gives each event in full and includes the key for each event already on the calendar. Code uses the title and start time to key a new event, so writing the same event twice produces one row.
+For an occurrence from `@E Calendar Read`, the `@Agent` supplies its identity. Code combines it with the source name so a move updates the same row. An event already matched to a saved key can use that key instead. Without either, code combines the source name with the title and start time.
 
 ---
 

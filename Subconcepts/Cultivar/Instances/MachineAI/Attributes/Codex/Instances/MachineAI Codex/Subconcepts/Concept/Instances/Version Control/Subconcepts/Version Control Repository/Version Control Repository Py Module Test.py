@@ -1,0 +1,89 @@
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import py_bootstrap
+import version_control_branch_py_module
+import version_control_py_module
+import version_control_remote_py_module
+import version_control_repository_py_module
+
+
+# ---------------------------------------------------------------------------
+# Scenario
+# ---------------------------------------------------------------------------
+
+# Several writers keep their work in separate folders and exchange it
+# through a local repository. No network service is needed.
+
+
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
+def test_each_repository_keeps_its_own_settings(grove: Path) -> None:
+	key = "example.setup"
+	assert version_control_repository_py_module.local_setting(key) is None
+	version_control_repository_py_module.set_local_setting(key, value="first")
+	version_control_repository_py_module.set_local_setting(key, value="second")
+	assert version_control_repository_py_module.local_setting(key) == "second"
+	version_control_repository_py_module.set_local_setting(key, value=None)
+	version_control_repository_py_module.set_local_setting(key, value=None)
+	assert version_control_repository_py_module.local_setting(key) is None
+
+
+def test_existing_repository_data_cannot_become_a_private_history(grove: Path) -> None:
+	for name in ("objects", "refs", "config", "worktrees"):
+		with pytest.raises(ValueError):
+			version_control_repository_py_module.private_history(name)
+	assert not (grove / ".git" / "objects" / "HEAD").exists()
+	name = "private"
+	folder = version_control_repository_py_module.private_history_folder(name)
+	folder.mkdir()
+	(folder / "mine").write_text("leave here", encoding="utf-8")
+	with pytest.raises(RuntimeError):
+		version_control_repository_py_module.private_history(name)
+	assert list(folder.iterdir()) == [folder / "mine"]
+
+
+def test_a_new_repository_can_take_a_source_without_importing_its_names(grove: Path) -> None:
+	commit = version_control_py_module.current_commit()
+	version_control_py_module.make_tag("source-tag", commit=commit)
+	folder = grove.parent / "fresh"
+	folder.mkdir()
+	assert version_control_repository_py_module.start_repository("new", source=str(grove), root=folder) == commit
+	assert version_control_branch_py_module.current_version_control_branch(root=folder) == "new"
+	assert not version_control_remote_py_module.has_remote(root=folder)
+	assert version_control_py_module.tags(root=folder) == {}
+	version_control_branch_py_module.create_branch("extra", commit=commit, root=folder)
+	assert version_control_branch_py_module.branch_commit("extra", root=folder) == commit
+	assert version_control_py_module.first_commits(commit, root=folder) == [(commit, "root")]
+	with pytest.raises(RuntimeError):
+		version_control_repository_py_module.start_repository("again", source=str(grove), root=folder)
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+def _git(*args: str, root: Path) -> str:
+	return subprocess.run(
+		["git", "-C", str(root), *args],
+		check=True,
+		capture_output=True,
+		text=True,
+	).stdout
+
+
+@pytest.fixture
+def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+	for role in ("AUTHOR", "COMMITTER"):
+		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
+		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
+	_git("init", "-q", root=tmp_path)
+	(tmp_path / ".gitignore").write_text("ignored/\n", encoding="utf-8")
+	_git("add", ".gitignore", root=tmp_path)
+	_git("commit", "-q", "-m", "root", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	return tmp_path

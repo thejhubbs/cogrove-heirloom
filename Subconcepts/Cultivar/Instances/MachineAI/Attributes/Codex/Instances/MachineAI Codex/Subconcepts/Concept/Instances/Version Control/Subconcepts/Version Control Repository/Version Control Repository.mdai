@@ -1,5 +1,15 @@
 # Version Control Repository
 
-One place where git keeps a history: each `@Version Control - Commit`, each `@Version Control Branch` and each `@Version Control - Tag` in it. One history can sit in several, as it does once a `@Version Control Repository` is cloned.
+The `@External Feature Wrapper` for a codebase and its history. A caller can start a new history or take a copy of an existing one, with the same starting files and shared `@Version Control - Lineage`.
 
 ---
+
+## Private History
+
+A second history can keep files in the same folder, including ones the first ignores. Its commits stay on this `@Machine` when the first history is copied or shared. A caller can read the changes to a file or folder and restore it from a chosen commit.
+
+---
+
+## Local Settings
+
+A caller can read, save or clear a named value in the repository on this `@Machine`. The value stays here when the work is shared.

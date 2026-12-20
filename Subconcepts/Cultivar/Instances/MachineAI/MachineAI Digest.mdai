@@ -24,15 +24,15 @@ A `@Cultivar` asks for an `@Operating System Notification` the same way whether 
 
 A caller can ask `@Operating System Link` to open a URL now. A notification can carry the same URL for `@The User` to open later by clicking the message.
 
-The caller also names no system when it sets an `@Operating System Timer` or starts an `@Operating System Service`. Each `@External Feature Wrapper` makes the same promise across the supported family. A refusal after a request tells the caller what happened on that `@Machine`. Having no way to make the request leaves work for `@MachineAI`.
+The caller also names no system when it sets an `@Operating System Timer` or starts an `@Operating System Service`. Each `@External Feature Wrapper` makes the same promise across the supported family. A refusal after a request tells the caller what happened on that `@Machine`.
 
 #### `@IDE`
 
 The `@IDE` is the editor `@The User` works in. `@IDE` names the one editor `@The System` supports.
 
-### `@Version Control` Is git, Whatever It Is Used For
+### `@Version Control`
 
-`@Version Control` describes how git and GitHub work in any project, while `@Grove Version Control`, part of `@CoGrove`, describes how a `@Grove` uses them.
+`@Version Control` keeps the history of a codebase and brings work together. `@Grove Version Control` decides how a `@Grove` uses those operations, including when work can land. `@Version Control Forge` hosts a shared copy and its reviews.
 
 ### `@Remote Machine`
 
@@ -40,9 +40,9 @@ A `@Remote Machine` is a server `@The User` can access and use for any purpose. 
 
 `@Set Up a Remote Machine` gives `@The User` access to the server and deploys a `@Grove` there if they ask.
 
-#### A `@Grove` There Runs What Was Released
+#### A Deployed `@Grove` Runs What Was Released
 
-A `@Grove` on a `@Remote Machine` receives and runs only released work, and all development happens elsewhere. The server copy keeps its own `@Artifact`s, secrets and data.
+A `@Grove` that `@The User` deploys to a `@Remote Machine` receives and runs only released work. The `@Heirloom` that serves the `@Orchard` there follows the `@Heirloom - Channel` `@The User` chose. All development happens elsewhere. The server copy keeps its own `@Artifact`s, secrets and data.
 
 #### A `@Release` Does Not Arrive by Itself
 

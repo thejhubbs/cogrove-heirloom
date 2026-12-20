@@ -62,7 +62,7 @@ The result includes status `listed` or `retired` along with `name`, `work_grove_
 
 ### Exit 1
 
-For any other status, `error` contains the same message as `reason`. `@Retire a Work Grove Py Script` returns only `{"error": <message>}` for an invalid `@Work Grove` name or a name with nothing left to remove. The same error format applies when the `@Grove - Primary` lacks a `@Staging Branch`, the `@Folder` belongs to a `@Work Grove` on another `@Version Control Branch` or a git operation fails.
+For any other status, `error` contains the same message as `reason`. `@Retire a Work Grove Py Script` returns only `{"error": <message>}` for an invalid `@Work Grove` name or a name with nothing left to remove. The same error format applies when the `@Grove - Primary` lacks a `@Staging Branch`, the `@Folder` belongs to a `@Work Grove` on another `@Version Control Branch` or a `@Version Control` operation fails.
 
 ---
 
@@ -122,7 +122,7 @@ The `@Work Grove - Branch` holds commits the `@Staging Branch` lacks, so nothing
 
 #### Keys
 
-The `commits` list contains `{"sha", "subject"}` for each missing commit.
+For each missing commit the `commits` list gives its id in `sha` and title in `subject`.
 
 ### unsettled
 
@@ -148,13 +148,13 @@ The `links` list contains `{"path", "target"}` for each link to an outside folde
 
 #### Means
 
-Git refused the removal and removed nothing.
+`@Version Control` refused the removal and removed nothing.
 
 ### leftover
 
 #### Means
 
-The `@Folder` is no longer registered as a `@Work Grove` of the `@Grove - Primary`. A process kept files open in the `@Folder` while git removed the rest. If the `@Work Grove - Branch` still existed and the `@Staging Branch` contained its commits, the `@Work Grove - Branch` was deleted.
+The `@Folder` is no longer registered as a `@Work Grove` of the `@Grove - Primary`. A process kept files open in the `@Folder` while `@Version Control` removed the rest. If the `@Work Grove - Branch` still existed and the `@Staging Branch` contained its commits, the `@Work Grove - Branch` was deleted.
 
 #### Keys
 

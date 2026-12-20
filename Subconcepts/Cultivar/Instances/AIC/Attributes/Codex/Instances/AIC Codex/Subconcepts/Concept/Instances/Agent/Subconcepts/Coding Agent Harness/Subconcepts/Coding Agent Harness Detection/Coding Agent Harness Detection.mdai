@@ -1,6 +1,6 @@
 # Coding Agent Harness Detection
 
-Identifies the `@Coding Agent Harness` running the current `@AI Session` from the environment it gives a process.
+Identifies the `@Coding Agent Harness` running this `@Agent` from the environment it gives a process.
 
 ---
 
@@ -12,12 +12,22 @@ One match identifies the harness. With no match, or with signs of more than one,
 
 ---
 
-## At the Start of an `@AI Session`
+## On the First Turn
 
-`@Start a Session` gives the `@Agent` the instructions particular to the harness it finds. Where it cannot tell, it warns the `@Agent` and gives it only the instructions the harnesses share.
+`@Prepare an Agent` gives the `@Agent` the instructions particular to the harness it finds. Where it cannot tell, it warns the `@Agent` and gives it only the instructions the harnesses share.
 
 ---
 
 ## A New Process
 
 When `@Coding Agent Harness Headless Run` starts a harness, it leaves the signs of the parent behind. The new harness supplies its own.
+
+---
+
+## Checks Its Requirements
+
+`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
+
+### harness (fail on error)
+
+Name the harness running this `@Agent`. When the environment identifies none or more than one, warn that the harness could not be identified.

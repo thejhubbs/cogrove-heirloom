@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import coding_agent_harness_connector_py_module as connector
+import coding_agent_harness_py_module as harness
 
 
 # ---------------------------------------------------------------------------
@@ -16,22 +17,38 @@ import coding_agent_harness_connector_py_module as connector
 # A Grove needs Gmail, Calendar and Docs. A service can be connected on one
 # harness, disabled on another, or impossible to check just now.
 
+_ADDRESS = "https://example.com/connectors"
+
 
 # ---------------------------------------------------------------------------
 # Smoke
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize(("name", "address"), [
-	("Claude Code", "https://claude.ai/settings/connectors"),
-	("Codex", "https://chatgpt.com/apps"),
-])
-def test_settings_belong_to_the_chosen_harness(name: str, address: str) -> None:
-	assert connector.connectors_address(preference=name) == address
+def test_each_harness_has_settings_of_its_own() -> None:
+	addresses = [connector.connectors_address(preference=name) for name in harness.supported_instances()]
+	assert all(address.startswith("https://") for address in addresses)
+	assert len(set(addresses)) == len(addresses)
 
 
 # ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
+
+# A service that moves its settings page is followed by editing its `@Instance` alone.
+def test_the_address_is_the_one_the_instance_opens_on(tmp_path: Path, monkeypatch) -> None:
+	_instance(tmp_path, monkeypatch=monkeypatch, body=f"## Connectors\n\nGo to `{_ADDRESS}`, or use `/apps`.")
+	assert connector.connectors_address(preference="Book") == _ADDRESS
+
+
+# Directions that lead nowhere must not reach a person as if they were an address.
+@pytest.mark.parametrize("body", [
+	"## Detection\n\n`BOOK`", "## Connectors\n\nAsk at the desk.", f"## Connectors\n\nUse `/apps` or `{_ADDRESS}`.",
+])
+def test_an_instance_that_opens_on_no_address_is_refused(tmp_path: Path, monkeypatch, body: str) -> None:
+	_instance(tmp_path, monkeypatch=monkeypatch, body=body)
+	with pytest.raises(harness.CodingAgentHarnessError, match="Book Harness - Connectors"):
+		connector.connectors_address(preference="Book")
+
 
 def test_connectors_on_names_each_connector_connected_without_the_prefix(tmp_path: Path, monkeypatch) -> None:
 	machine = _claude_listing(tmp_path, monkeypatch=monkeypatch, listing=_LISTING)
@@ -80,6 +97,48 @@ def test_a_stalled_server_is_ended(tmp_path: Path, monkeypatch) -> None:
 	_apps(tmp_path, monkeypatch=monkeypatch, reply={}, stall=True)
 	monkeypatch.setattr(connector, "_SECONDS", 0.1)
 	assert connector.connectors_on(preference="Codex") is None
+
+
+# Both the result and the directions to connect must belong to the harness checked.
+@pytest.mark.parametrize(("running", "expected"), [(None, "Default Harness"), ("Live", "Live Harness")])
+def test_the_running_harness_precedes_the_default(tmp_path: Path, monkeypatch, running, expected) -> None:
+	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
+	_connectors_on(monkeypatch=monkeypatch, on=None)
+	monkeypatch.setattr(
+		connector.harness_detection, "detected_instance",
+		lambda env: Path(f"{running} Harness.mdai") if running else None,
+	)
+	calls = []
+	for name in ("connectors_address", "connectors_on"):
+		monkeypatch.setattr(
+			connector, name, lambda *, preference: calls.append(preference)
+		)
+	connector.check_grove(root=tmp_path, environ={})
+	assert calls == [expected, expected]
+
+
+def test_connectors_warn_of_each_one_not_on_with_who_declares_it(tmp_path: Path, monkeypatch) -> None:
+	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
+	result = connector.check_grove(root=tmp_path, environ={})
+	assert result[1] == "nothing declared under `@Dependency - Connectors`"
+	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
+	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
+	result = connector.check_grove(root=tmp_path, environ={})
+	assert result == (
+		"warn",
+		f"not turned on and connected: Google Docs (Alpha); turn each on at {_ADDRESS}",
+	)
+	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
+	result = connector.check_grove(root=tmp_path, environ={})
+	assert result == ("ok", "Gmail, Google Calendar, Google Docs")
+
+
+def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
+	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
+	_connectors_on(monkeypatch=monkeypatch, on=None)
+	result = connector.check_grove(root=tmp_path, environ={})
+	assert result[0] == "warn"
+	assert result[1].endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
 
 
 # ---------------------------------------------------------------------------
@@ -169,3 +228,28 @@ if line:
 	binary.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} -c {shlex.quote(code)} \"$@\"\n")
 	binary.chmod(0o755)
 	monkeypatch.setenv("PATH", str(folder))
+
+
+def _declare_connectors(root: Path, *, cultivar: str, connectors: list[str]) -> None:
+	folder = root / f"Subconcepts/Cultivar/Instances/{cultivar}/Attributes/Dependency/Instances/{cultivar} Dependency"
+	folder.mkdir(parents=True)
+	lines = [f"# {cultivar} Dependency", "", "---", "", "## Connectors", ""]
+	for name in connectors:
+		lines.extend([f"### {name}", ""])
+	(folder / f"{cultivar} Dependency.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _instance(folder: Path, *, monkeypatch, body: str) -> None:
+	path = folder / "Book Harness.mdai"
+	path.write_text(f"# Book Harness\n\n---\n\n{body}\n", encoding="utf-8")
+	monkeypatch.setattr(connector, "instance_path", lambda *, preference: path)
+
+
+def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:
+	monkeypatch.setattr(
+		connector, "instance_path", lambda: Path("Default Harness.mdai")
+	)
+	monkeypatch.setattr(connector, "connectors_on", lambda *, preference: on)
+	monkeypatch.setattr(
+		connector, "connectors_address", lambda *, preference: _ADDRESS
+	)

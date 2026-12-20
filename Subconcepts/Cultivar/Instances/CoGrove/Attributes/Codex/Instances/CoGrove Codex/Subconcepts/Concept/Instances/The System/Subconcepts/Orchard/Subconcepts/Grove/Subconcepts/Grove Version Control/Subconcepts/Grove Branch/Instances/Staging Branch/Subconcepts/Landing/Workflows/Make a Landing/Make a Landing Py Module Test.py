@@ -1,15 +1,17 @@
 import base64
 import json
-import os
 import subprocess
-import urllib.parse
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
 import py_bootstrap
-import github_forge_py_module
+import forge_authentication_py_module
+import forge_check_py_module
+import forge_pull_request_py_module
+from version_control_forge_py_module import Refused, Remote, SignInRequired, UnsupportedHost
+from version_control_remote_py_module import Access
 import make_a_landing_py_module
 import make_a_landing_py_script
 import remote_repository_py_module
@@ -54,11 +56,8 @@ class _Gate:
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-	def reached(**_: object) -> None:
-		raise AssertionError("a test reached for the network")
-
-	monkeypatch.setattr(github_forge_py_module, "_send", reached)
-	# Git is left the one transport that stays on this `@Machine`.
+	# Never read the real sign-in, even if a test points at the wrong host.
+	monkeypatch.setattr(forge_authentication_py_module, "open_remote", _open)
 	monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
 
 
@@ -331,6 +330,18 @@ def test_a_commit_made_while_the_gate_runs_refuses_the_landing(
 	assert _head(grove, ref="staging") == staging_branch
 
 
+def test_staging_moving_onto_part_of_the_reviewed_work_invalidates_a_local_landing(
+	grove: Path, gate: _Gate
+) -> None:
+	_commit(grove, rel="first.txt", text="first")
+	earlier = _head(grove)
+	_commit(grove, rel="second.txt", text="second")
+	gate.during = lambda: _git("update-ref", "refs/heads/staging", earlier, root=grove)
+
+	assert _land()["status"] == "staging_branch_refused"
+	assert _head(grove, ref="staging") == earlier
+
+
 def test_an_edit_made_while_the_gate_runs_refuses_the_landing(
 	grove: Path, gate: _Gate
 ) -> None:
@@ -374,7 +385,7 @@ def test_the_staging_branch_open_in_a_folder_refuses_the_move(
 	_git("worktree", "add", "-q", str(tmp_path / "holds-staging"), "staging", root=grove)
 	staging_branch = _head(grove, ref="staging")
 	result = _land()
-	assert result["status"] == "push_refused"
+	assert result["status"] == "staging_branch_refused"
 	assert _head(grove, ref="staging") == staging_branch
 
 
@@ -438,14 +449,12 @@ def test_a_trial_makes_no_landing(grove: Path, gate: _Gate, monkeypatch: pytest.
 # A `@Grove` with a remote
 # ---------------------------------------------------------------------------
 
-# The `origin` of the `@Grove` is an address on GitHub, which git is told to find in a
-# bare `@Version Control Repository` on this `@Machine`. GitHub's API is a stand-in that keeps each
-# pull request and its runs, and merges in that bare `@Version Control Repository`, so
-# `@Make a Landing` runs whole and reaches nothing.
+# The `@Remote Repository` lives in a bare repository here. A stand-in
+# for the forge proposes work, checks it and merges the reviewed version.
 
 
 def test_a_green_remote_quality_gate_lands_on_the_remote_and_the_local_staging_branch_follows(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	_commit(remote_grove, rel="b.txt", text="b")
@@ -455,50 +464,48 @@ def test_a_green_remote_quality_gate_lands_on_the_remote_and_the_local_staging_b
 	assert result["status"] == "landed"
 	assert result["ok"] is True
 	assert result["name"] == _NAME
-	assert result["staging_pull_request"] == "https://github.com/t/grove/pull/1"
+	assert result["staging_pull_request"] == _PROPOSAL
 	assert result["fetched"] is True
-	assert result["reopened"] is False
-	landing = _head(github.bare, ref="staging")
+	assert result["retried"] is False
+	landing = _head(forge.bare, ref="staging")
 	assert result["staging_branch"] == landing
 	# The `@Landing` on the `@Remote Repository` has the `@Staging Branch` as it stood and the
 	# `@Staging Changeset` as parents.
-	assert _git("rev-list", "--parents", "-n", "1", landing, root=github.bare).split() == [
+	assert _git("rev-list", "--parents", "-n", "1", landing, root=forge.bare).split() == [
 		landing, staging_branch, dev_branch
 	]
-	assert _git("log", "-1", "--format=%B", landing, root=github.bare).strip() == f"{_TITLE} (#1)\n\n{_SUMMARY}"
+	assert _git("log", "-1", "--format=%B", landing, root=forge.bare).strip() == f"{_TITLE} (#1)\n\n{_SUMMARY}"
 	# The `@Staging Branch` on this `@Machine` followed by a fetch, and the `@Grove` stayed as it was.
 	assert _head(remote_grove, ref="staging") == landing
 	assert _git("symbolic-ref", "--short", "HEAD", root=remote_grove).strip() == "dev"
 	assert _head(remote_grove) == dev_branch
 	assert _git("status", "--porcelain", root=remote_grove) == ""
-	# The `@Staging Pull Request` carries the title and the summary, and leaves its commits to GitHub.
-	(pull_request,) = github.pull_requests
+	# The `@Staging Pull Request` carries the title and the summary, and leaves its commits to the forge.
+	(pull_request,) = forge.pull_requests
 	assert (pull_request["title"], pull_request["base"], pull_request["head"]) == (_TITLE, "staging", _NAME)
 	assert pull_request["body"] == _SUMMARY
 	# The merge named the commit the `@Staging Changeset` was expected to hold.
-	assert github.merges == [
-		{"commit_title": f"{_TITLE} (#1)", "commit_message": _SUMMARY, "sha": dev_branch, "merge_method": "merge"}
-	]
+	assert forge.merges == [{"title": _TITLE, "message": _SUMMARY, "commit": dev_branch}]
 	assert gate.runs == 1
 
 
 def test_a_remote_landing_makes_no_merge_commit_on_the_machine(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	staging_branch = _head(remote_grove, ref="staging")
-	github.conclusion = "failure"
+	forge.conclusion = "failure"
 	_land()
 	assert _head(remote_grove, ref="staging") == staging_branch
-	assert _head(github.bare, ref="staging") == staging_branch
+	assert _head(forge.bare, ref="staging") == staging_branch
 
 
 def test_a_red_remote_quality_gate_stops_make_a_landing_and_names_each_failed_step(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	staging_branch = _head(remote_grove, ref="staging")
-	github.conclusion = "failure"
+	forge.conclusion = "failure"
 	result = _land()
 	assert result["status"] == "remote_quality_gate_red"
 	assert result["ok"] is False
@@ -507,181 +514,203 @@ def test_a_red_remote_quality_gate_stops_make_a_landing_and_names_each_failed_st
 		{"job": "gate", "step": "Quality Gate", "lines": ["file-title-mismatch in Broken.mdai"]}
 	]
 	assert "gate, Quality Gate" in result["reason"]
-	assert result["run"] == "https://github.com/t/grove/actions/runs/1"
-	assert result["staging_pull_request"] == "https://github.com/t/grove/pull/1"
-	assert github.merges == []
-	assert _head(github.bare, ref="staging") == staging_branch
+	assert result["run"] == "https://host.invalid/check/1"
+	assert result["staging_pull_request"] == _PROPOSAL
+	assert forge.merges == []
+	assert _head(forge.bare, ref="staging") == staging_branch
 	# The `@Staging Changeset` stays pushed and its `@Staging Pull Request` open, for the fix to land on.
-	assert github.pull_requests[0]["state"] == "open"
-	assert _head(github.bare, ref=f"refs/heads/{_NAME}") == _head(remote_grove)
+	assert forge.pull_requests[0]["state"] == "open"
+	assert _head(forge.bare, ref=f"refs/heads/{_NAME}") == _head(remote_grove)
 
 
 def test_a_fix_lands_on_the_staging_pull_request_the_red_run_left_open(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	github.conclusion = "failure"
+	forge.conclusion = "failure"
 	assert _land()["status"] == "remote_quality_gate_red"
 	_commit(remote_grove, rel="a.txt", text="fixed")
-	github.conclusion = "success"
+	forge.conclusion = "success"
 	result = _land()
 	assert result["status"] == "landed"
-	assert result["staging_pull_request"] == "https://github.com/t/grove/pull/1"
-	assert len(github.pull_requests) == 1
+	assert result["staging_pull_request"] == _PROPOSAL
+	assert len(forge.pull_requests) == 1
 
 
-def test_a_remote_quality_gate_that_has_not_started_is_started_by_reopening_once(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+def test_a_remote_quality_gate_that_has_not_started_is_started_by_retrying_once(
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	github.starts_on = "reopen"
+	forge.starts_on = "retry"
 	result = _land()
 	assert result["status"] == "landed"
-	assert result["reopened"] is True
-	assert github.pull_requests[0]["reopened"] == 1
+	assert result["retried"] is True
+	assert forge.pull_requests[0]["retries"] == 1
 
 
 def test_a_remote_quality_gate_that_never_starts_is_reported_and_nothing_lands(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	staging_branch = _head(remote_grove, ref="staging")
-	github.starts_on = "never"
+	forge.starts_on = "never"
 	result = _land()
 	assert result["status"] == "refused"
-	assert result["reopened"] is True
-	assert "closed and reopened once" in result["reason"]
-	assert github.pull_requests[0]["reopened"] == 1
-	assert github.merges == []
-	assert _head(github.bare, ref="staging") == staging_branch
+	assert result["retried"] is True
+	assert "second request for a run" in result["reason"]
+	assert forge.pull_requests[0]["retries"] == 1
+	assert forge.merges == []
+	assert _head(forge.bare, ref="staging") == staging_branch
 
 
 def test_a_remote_quality_gate_still_running_when_the_wait_ends_is_reported_and_nothing_lands(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	github.conclusion = None
+	forge.conclusion = None
 	result = _land()
 	assert result["status"] == "remote_quality_gate_running"
-	assert github.clock == 15 * 60
-	assert github.merges == []
+	assert forge.clock == 15 * 60
+	assert forge.merges == []
 
 
 def test_a_staging_branch_another_machine_moved_sends_the_folder_to_bring_staging_in(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	github.land_elsewhere()
+	forge.land_elsewhere()
 	result = _land()
 	assert result["status"] == "behind"
 	assert result["ok"] is False
 	assert "Run `@Bring Staging In`" in result["reason"]
 	# Seen before a `@Staging Pull Request` is opened.
-	assert github.pull_requests == []
-	assert github.merges == []
+	assert forge.pull_requests == []
+	assert forge.merges == []
 
 
 def test_a_staging_branch_that_moves_while_the_remote_quality_gate_runs_is_not_landed_on(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	github.during_remote_quality_gate = github.land_elsewhere
+	forge.during_remote_quality_gate = forge.land_elsewhere
 	result = _land()
 	assert result["status"] == "behind"
-	assert result["staging_pull_request"] == "https://github.com/t/grove/pull/1"
-	assert github.merges == []
-	assert _git("log", "-1", "--format=%s", "staging", root=github.bare).strip() == "landed elsewhere"
+	assert result["staging_pull_request"] == _PROPOSAL
+	assert forge.merges == []
+	assert _git("log", "-1", "--format=%s", "staging", root=forge.bare).strip() == "landed elsewhere"
+
+
+# The repository has a remote but cannot report it. A local landing would go to the wrong place.
+def test_a_failed_remote_lookup_cannot_land_locally(
+	remote_grove: Path, forge: _Forge, gate: _Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	_commit(remote_grove, rel="a.txt", text="a")
+	before = _head(remote_grove, ref="staging")
+
+	def unreadable() -> bool:
+		raise RuntimeError("cannot read remotes")
+
+	monkeypatch.setattr(make_a_landing_py_module.version_control_remote_py_module, "has_remote", unreadable)
+	result = _land()
+	assert result["status"] == "refused"
+	assert "cannot read remotes" in result["reason"]
+	assert _head(remote_grove, ref="staging") == _head(forge.bare, ref="staging") == before
+	assert not forge.pull_requests and not gate.runs
 
 
 def test_a_grove_with_a_remote_and_no_token_stops_before_anything_is_pushed(
-	remote_grove: Path, gate: _Gate, github: _GitHub, monkeypatch: pytest.MonkeyPatch
+	remote_grove: Path, gate: _Gate, forge: _Forge, monkeypatch: pytest.MonkeyPatch
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	_gh_answering(remote_grove.parent, monkeypatch=monkeypatch, token=None)
+
+	def no_access(address: str) -> Remote:
+		raise SignInRequired("Sign in on this machine")
+
+	monkeypatch.setattr(forge_authentication_py_module, "open_remote", no_access)
 	result = _land()
 	assert result["status"] == "refused"
 	assert result["ok"] is False
-	assert "gh auth login --scopes workflow" in result["reason"]
+	assert "Sign in on this machine" in result["reason"]
 	assert "Nothing was pushed" in result["reason"]
-	assert _git("branch", "--list", _NAME, root=github.bare) == ""
-	assert github.asked == []
+	assert _git("branch", "--list", _NAME, root=forge.bare) == ""
+	assert forge.pull_requests == []
 	assert gate.runs == 0
 
 
 def test_an_install_that_fails_on_a_grove_with_a_remote_pushes_nothing(
-	remote_grove: Path, gate: _Gate, github: _GitHub, install: _Install
+	remote_grove: Path, gate: _Gate, forge: _Forge, install: _Install
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	install.fails = "pip could not reach the index"
 	result = _land()
 	assert result["status"] == "install_failed"
-	assert _git("branch", "--list", _NAME, root=github.bare) == ""
-	assert github.asked == []
+	assert _git("branch", "--list", _NAME, root=forge.bare) == ""
+	assert forge.pull_requests == []
 	assert gate.runs == 0
 
 
 def test_a_remote_on_another_host_stops_before_anything_is_pushed(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	_git("remote", "set-url", "origin", "https://gitlab.com/t/grove.git", root=remote_grove)
+	_git("remote", "set-url", "origin", "https://unknown.invalid/t/grove.git", root=remote_grove)
 	result = _land()
 	assert result["status"] == "refused"
 	assert "takes no `@Staging Pull Request` from here" in result["reason"]
-	assert github.asked == []
+	assert forge.pull_requests == []
 	assert gate.runs == 0
 
 
-def test_a_merge_github_refuses_leaves_the_staging_branch_where_it_was(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+def test_a_merge_forge_refuses_leaves_the_staging_branch_where_it_was(
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	staging_branch = _head(remote_grove, ref="staging")
-	github.before_merge = lambda: github.add_to_staging_changeset(_NAME)
+	forge.before_merge = lambda: forge.add_to_staging_changeset(_NAME)
 	result = _land()
 	assert result["status"] == "refused"
 	assert result["ok"] is False
-	assert "Head branch was modified" in result["reason"]
-	assert _head(github.bare, ref="staging") == staging_branch
+	assert "The proposal changed after review" in result["reason"]
+	assert _head(forge.bare, ref="staging") == staging_branch
 	assert _head(remote_grove, ref="staging") == staging_branch
 
 
 def test_a_push_the_remote_refuses_opens_no_staging_pull_request(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	github.refuse_pushes()
+	forge.refuse_pushes()
 	result = _land()
 	assert result["status"] == "not_pushed"
 	assert "no room" in result["reason"]
-	assert github.asked == []
+	assert forge.pull_requests == []
 
 
-def test_a_call_github_refuses_stops_make_a_landing_with_what_github_said(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+def test_a_call_forge_refuses_stops_make_a_landing_with_what_forge_said(
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	staging_branch = _head(remote_grove, ref="staging")
-	github.refuse_opening = True
+	forge.refuse_opening = True
 	result = _land()
 	assert result["status"] == "refused"
-	assert "GitHub answered 422: Validation Failed" in result["reason"]
-	assert _head(github.bare, ref="staging") == staging_branch
+	assert "The host refused the proposal." in result["reason"]
+	assert _head(forge.bare, ref="staging") == staging_branch
 
 
-def test_an_answer_in_a_shape_not_expected_stops_make_a_landing(
-	remote_grove: Path, gate: _Gate, github: _GitHub
+def test_a_refusal_to_read_the_run_stops_make_a_landing(
+	remote_grove: Path, gate: _Gate, forge: _Forge
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	github.runs_shape = {"runs": []}
+	forge.refuse_check = True
 	result = _land()
 	assert result["status"] == "refused"
-	assert "a shape that is not known here" in result["reason"]
-	assert github.merges == []
+	assert "Cannot read the run" in result["reason"]
+	assert forge.merges == []
 
 
 def test_a_local_staging_branch_that_cannot_follow_does_not_take_the_landing_back(
-	remote_grove: Path, gate: _Gate, github: _GitHub, tmp_path: Path
+	remote_grove: Path, gate: _Gate, forge: _Forge, tmp_path: Path
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
 	staging_branch = _head(remote_grove, ref="staging")
@@ -692,12 +721,12 @@ def test_a_local_staging_branch_that_cannot_follow_does_not_take_the_landing_bac
 	assert result["ok"] is True
 	assert result["fetched"] is False
 	assert "did not follow" in result["fetch_error"]
-	assert result["staging_branch"] == _head(github.bare, ref="staging")
+	assert result["staging_branch"] == _head(forge.bare, ref="staging")
 	assert _head(remote_grove, ref="staging") == staging_branch
 
 
 def test_a_work_grove_lands_on_the_remote_under_its_work_grove_branch(
-	remote_grove: Path, gate: _Gate, github: _GitHub, monkeypatch: pytest.MonkeyPatch
+	remote_grove: Path, gate: _Gate, forge: _Forge, monkeypatch: pytest.MonkeyPatch
 ) -> None:
 	work_grove = remote_grove.parent / "alpha"
 	_git("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), "staging", root=remote_grove)
@@ -706,9 +735,9 @@ def test_a_work_grove_lands_on_the_remote_under_its_work_grove_branch(
 	result = _land(name=None)
 	assert result["status"] == "landed"
 	assert result["name"] == "work/alpha"
-	assert github.pull_requests[0]["head"] == "work/alpha"
-	landing = _head(github.bare, ref="staging")
-	assert _git("log", "-1", "--format=%s", landing, root=github.bare).strip() == f"{_TITLE} (#1)"
+	assert forge.pull_requests[0]["head"] == "work/alpha"
+	landing = _head(forge.bare, ref="staging")
+	assert _git("log", "-1", "--format=%s", landing, root=forge.bare).strip() == f"{_TITLE} (#1)"
 	assert _head(remote_grove, ref="staging") == landing
 
 
@@ -716,21 +745,19 @@ def test_a_work_grove_lands_on_the_remote_under_its_work_grove_branch(
 def test_the_token_appears_in_nothing_the_py_script_prints(
 	remote_grove: Path,
 	gate: _Gate,
-	github: _GitHub,
+	forge: _Forge,
 	capsys: pytest.CaptureFixture[str],
 	ending: str,
 ) -> None:
 	_commit(remote_grove, rel="a.txt", text="a")
-	# GitHub and git each repeat the sign-in they were sent, wherever they can.
-	github.repeats_the_sign_in = True
 	if ending == "red":
-		github.conclusion = "failure"
+		forge.conclusion = "failure"
 	if ending == "refused_call":
-		github.refuse_opening = True
+		forge.refuse_opening = True
 	if ending == "refused_push":
-		github.refuse_pushes()
+		forge.refuse_pushes()
 	if ending == "no_run":
-		github.starts_on = "never"
+		forge.starts_on = "never"
 	code = make_a_landing_py_script.main(["--name", _NAME, "--title", _TITLE, "--summary", _SUMMARY])
 	printed = capsys.readouterr()
 	status = json.loads(printed.out)["status"]
@@ -745,30 +772,18 @@ def test_the_token_appears_in_nothing_the_py_script_prints(
 		assert _TOKEN not in text
 		assert _BASIC not in text
 	# The stand-in did repeat it, so the scrub is what kept it out.
-	assert github.repeated or ending in ("green", "no_run")
 
 
-_TOKEN = "github_pat_STANDIN0123456789"
-_BASIC = base64.b64encode(f"x-access-token:{_TOKEN}".encode()).decode()
-_API = "https://api.github.com/repos/t/grove"
-_LOG_ADDRESS = "https://logs.example.invalid/job/1"
+_TOKEN = "private-test-token"
+_BASIC = base64.b64encode(f"author:{_TOKEN}".encode()).decode()
+_ADDRESS = "https://host.invalid/t/grove.git"
+_PROPOSAL = "https://host.invalid/t/grove/proposals/1"
 
 
-@pytest.fixture(autouse=True)
-def gh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	_gh_answering(tmp_path, monkeypatch=monkeypatch, token=_TOKEN)
-
-
-def _gh_answering(folder: Path, *, monkeypatch: pytest.MonkeyPatch, token: str | None) -> None:
-	# A `gh` of one line, ahead of the rest of PATH: logged in where it has a token
-	# to give, and logged out where `token` is None.
-	machine = folder / "machine"
-	machine.mkdir(exist_ok=True)
-	gh = machine / "gh"
-	gh.write_text("#!/bin/sh\n" + ("exit 1\n" if token is None else f"printf '%s\\n' '{token}'\n"), encoding="utf-8")
-	gh.chmod(0o755)
-	if not os.environ.get("PATH", "").startswith(f"{machine}{os.pathsep}"):
-		monkeypatch.setenv("PATH", f"{machine}{os.pathsep}{os.environ.get('PATH', '')}")
+def _open(address: str) -> Remote:
+	if address != _ADDRESS:
+		raise UnsupportedHost("Unsupported repository address")
+	return Remote(owner="t", repo="grove", access=Access(address=address, username="author", password=_TOKEN))
 
 
 @pytest.fixture
@@ -785,45 +800,38 @@ def remote_grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_git("branch", "staging", root=root)
 	_git("switch", "-q", "-c", "dev", root=root)
 	_git("clone", "-q", "--bare", str(root), str(tmp_path / "remote.git"), root=root)
-	_git("remote", "add", "origin", "https://github.com/t/grove.git", root=root)
+	_git("remote", "add", "origin", "https://host.invalid/t/grove.git", root=root)
 	_git(
-		"config", f"url.{tmp_path / 'remote'}.insteadOf", "https://github.com/t/grove", root=root
+		"config", f"url.{tmp_path / 'remote'}.insteadOf", "https://host.invalid/t/grove", root=root
 	)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	return root
 
 
 @pytest.fixture
-def github(remote_grove: Path, monkeypatch: pytest.MonkeyPatch) -> _GitHub:
-	stand_in = _GitHub(remote_grove.parent / "remote.git")
-	monkeypatch.setattr(github_forge_py_module, "_send", stand_in.send)
+def forge(remote_grove: Path, monkeypatch: pytest.MonkeyPatch) -> _Forge:
+	stand_in = _Forge(remote_grove.parent / "remote.git")
+	monkeypatch.setattr(forge_pull_request_py_module, "open_pull_request", stand_in.propose)
+	monkeypatch.setattr(forge_pull_request_py_module, "retry_checks", stand_in.retry)
+	monkeypatch.setattr(forge_pull_request_py_module, "merge", stand_in.merge)
+	monkeypatch.setattr(forge_check_py_module, "read", stand_in.read)
 	monkeypatch.setattr(remote_repository_py_module, "_sleep", stand_in.sleep)
 	monkeypatch.setattr(remote_repository_py_module, "_now", lambda: stand_in.clock)
 	return stand_in
 
 
-class _GitHub:
-	# GitHub as `@Make a Landing` meets it: each pull request, the runs of the `@Remote Quality Gate` with
-	# their jobs and log, a comparison, and a merge. Its `@Version Control Repository` is the bare
-	# one the `@Grove` pushes to, so what it merges is what was pushed.
+class _Forge:
 	def __init__(self, bare: Path) -> None:
 		self.bare = bare
 		self.clock = 0
-		self.asked: list[dict] = []
 		self.pull_requests: list[dict] = []
-		self.runs: list[dict] = []
 		self.merges: list[dict] = []
-		# How the `@Remote Quality Gate` goes: what starts its run, how many times it reads
-		# as running, and how it ends. `None` is a run that never ends.
 		self.starts_on = "open"
-		self.running_for = 2
 		self.conclusion: str | None = "success"
 		self.during_remote_quality_gate: Callable[[], object] | None = None
 		self.before_merge: Callable[[], object] | None = None
 		self.refuse_opening = False
-		self.runs_shape: object = None
-		self.repeats_the_sign_in = False
-		self.repeated = False
+		self.refuse_check = False
 
 	def sleep(self, seconds: int) -> None:
 		self.clock += seconds
@@ -850,163 +858,55 @@ class _GitHub:
 			'#!/bin/sh\necho "no room, $GIT_CONFIG_VALUE_0" >&2\nexit 1\n', encoding="utf-8"
 		)
 		hook.chmod(0o755)
-		self.repeated = True
 
-	def send(
-		self, *, method: str, url: str, headers: dict[str, str], body: bytes | None, limit: int
-	) -> github_forge_py_module._Answer:
-		self.asked.append({"method": method, "url": url})
-		if url == _LOG_ADDRESS:
-			# The log's own address refuses a request that carries a sign-in.
-			if "Authorization" in headers:
-				return self._answer(status=403, body={"message": "refused"})
-			said = f", sent by {_TOKEN}" if self.repeats_the_sign_in else ""
-			self.repeated = self.repeated or self.repeats_the_sign_in
-			log = f"2026-11-24T18:00:21.0000000Z file-title-mismatch in Broken.mdai{said}"
-			return github_forge_py_module._Answer(status=200, headers={}, body=log.encode("utf-8"))
-		assert url.startswith(_API), url
-		assert headers["Authorization"] == f"Bearer {_TOKEN}"
-		path, _, query = url.removeprefix(_API).partition("?")
-		asked = dict(urllib.parse.parse_qsl(query))
-		sent = json.loads(body) if body else {}
-		parts = path.strip("/").split("/")
-		if parts[0] == "compare":
-			return self._compare(parts[1])
-		if parts == ["pulls"] and method == "GET":
-			name = asked["head"].partition(":")[2]
-			return self._answer(status=200, body=[
-				self._shown(pull_request)
-				for pull_request in self.pull_requests
-				if pull_request["state"] == "open" and pull_request["head"] == name
-			])
-		if parts == ["pulls"] and method == "POST":
-			return self._open(sent, authorization=headers["Authorization"])
-		if parts[0] == "pulls" and len(parts) == 2 and method == "PATCH":
-			return self._patch(self._pull_request(parts[1]), sent=sent)
-		if parts[0] == "pulls" and parts[2:] == ["merge"] and method == "PUT":
-			return self._merge(self._pull_request(parts[1]), sent=sent)
-		if parts == ["actions", "runs"]:
-			return self._list_runs(asked["head_sha"])
-		if parts[:2] == ["actions", "runs"] and parts[3:] == ["jobs"]:
-			return self._answer(status=200, body={"jobs": [self._job()]})
-		if parts[:2] == ["actions", "jobs"] and parts[3:] == ["logs"]:
-			return github_forge_py_module._Answer(
-				status=302, headers={"location": _LOG_ADDRESS}, body=b""
-			)
-		raise AssertionError(f"the stand-in knows no {method} {path}")
-
-	def _answer(self, *, status: int, body: object) -> github_forge_py_module._Answer:
-		return github_forge_py_module._Answer(
-			status=status, headers={}, body=json.dumps(body).encode("utf-8")
-		)
-
-	def _pull_request(self, number: str) -> dict:
-		return next(pull_request for pull_request in self.pull_requests if pull_request["number"] == int(number))
-
-	def _compare(self, basehead: str) -> github_forge_py_module._Answer:
-		base, _, head = basehead.partition("...")
-		behind = _git("rev-list", "--count", f"{head}..{base}", root=self.bare).strip()
-		ahead = _git("rev-list", "--count", f"{base}..{head}", root=self.bare).strip()
-		return self._answer(status=200, body={"behind_by": int(behind), "ahead_by": int(ahead)})
-
-	def _open(self, sent: dict, *, authorization: str) -> github_forge_py_module._Answer:
+	def propose(self, remote: Remote, *, head: str, base: str, title: str, body: str) -> dict:
+		assert remote.address == _ADDRESS
 		if self.refuse_opening:
-			said = f" for {authorization}" if self.repeats_the_sign_in else ""
-			self.repeated = self.repeated or self.repeats_the_sign_in
-			return self._answer(
-				status=422, body={"message": "Validation Failed", "errors": [{"message": f"No commits{said}"}]}
-			)
-		number = len(self.pull_requests) + 1
-		pull_request = {
-			"number": number,
-			"html_url": f"https://github.com/t/grove/pull/{number}",
-			"state": "open",
-			"title": sent["title"],
-			"body": sent["body"],
-			"base": sent["base"],
-			"head": sent["head"],
-			"reopened": 0,
-		}
-		self.pull_requests.append(pull_request)
-		if self.starts_on == "open":
-			self._start_run(pull_request)
-		return self._answer(status=201, body=self._shown(pull_request))
+			raise Refused("The host refused the proposal.")
+		if not self.pull_requests:
+			self.pull_requests.append({"state": "open", "retries": 0, "head": head, "base": base})
+		(proposal,) = self.pull_requests
+		assert (proposal["head"], proposal["base"]) == (head, base)
+		proposal.update(title=title, body=body)
+		return {"number": 1, "address": _PROPOSAL}
 
-	def _shown(self, pull_request: dict) -> dict:
-		return {**pull_request, "head": {"ref": pull_request["head"]}, "base": {"ref": pull_request["base"]}}
+	def retry(self, remote: Remote, *, pull_request: dict) -> None:
+		assert pull_request["address"] == _PROPOSAL
+		self.pull_requests[0]["retries"] += 1
 
-	def _patch(self, pull_request: dict, *, sent: dict) -> github_forge_py_module._Answer:
-		if sent.get("state") == "open" and pull_request["state"] == "closed":
-			pull_request["reopened"] += 1
-			if self.starts_on in ("open", "reopen"):
-				self._start_run(pull_request)
-		pull_request.update(sent)
-		return self._answer(status=200, body=self._shown(pull_request))
-
-	def _start_run(self, pull_request: dict) -> None:
-		number = len(self.runs) + 1
-		self.runs.append({
-			"id": number,
-			"head_sha": _head(self.bare, ref=f"refs/heads/{pull_request['head']}"),
-			"asked": 0,
-			"html_url": f"https://github.com/t/grove/actions/runs/{number}",
-		})
-
-	def _list_runs(self, head: str) -> github_forge_py_module._Answer:
-		if self.runs_shape is not None:
-			return self._answer(status=200, body=self.runs_shape)
-		# While a `@Staging Pull Request` is open, a push to the `@Staging Changeset - Branch` starts a run for the new commit.
-		for pull_request in self.pull_requests:
-			pushed = pull_request["state"] == "open" and self.starts_on == "open"
-			if pushed and _head(self.bare, ref=f"refs/heads/{pull_request['head']}") == head:
-				if not any(run["head_sha"] == head for run in self.runs):
-					self._start_run(pull_request)
-		listed = []
-		for run in self.runs:
-			if run["head_sha"] != head:
-				continue
-			run["asked"] += 1
-			if run["asked"] == 1 and self.during_remote_quality_gate is not None:
-				self.during_remote_quality_gate()
-			done = self.conclusion is not None and run["asked"] > self.running_for
-			listed.append({
-				"id": run["id"],
-				"head_sha": run["head_sha"],
-				"html_url": run["html_url"],
-				"path": ".github/workflows/quality-gate.yml",
-				"status": "completed" if done else "in_progress",
-				"conclusion": self.conclusion if done else None,
-			})
-		return self._answer(status=200, body={"workflow_runs": listed})
-
-	def _job(self) -> dict:
+	def read(self, remote: Remote, *, name: str, commit: str, pull_request: bool) -> dict:
+		assert name == "quality-gate" and pull_request
+		(proposal,) = self.pull_requests
+		assert _head(self.bare, ref=f"refs/heads/{proposal['head']}") == commit
+		if self.refuse_check:
+			raise Refused("Cannot read the run")
+		if self.starts_on == "never" or (self.starts_on == "retry" and not proposal["retries"]):
+			return {"state": "missing", "run": None, "conclusion": None, "failed_steps": []}
+		if self.during_remote_quality_gate:
+			self.during_remote_quality_gate()
+			self.during_remote_quality_gate = None
+		state = {None: "running", "success": "green", "failure": "red"}[self.conclusion]
+		failure = {"job": "gate", "step": "Quality Gate", "lines": ["file-title-mismatch in Broken.mdai"]}
 		return {
-			"id": 1,
-			"name": "gate",
-			"conclusion": "failure",
-			"steps": [
-				{"name": "Install", "conclusion": "success"},
-				{"name": "Quality Gate", "conclusion": "failure"},
-			],
+			"state": state, "run": "https://host.invalid/check/1", "conclusion": self.conclusion,
+			"failed_steps": [failure] if state == "red" else [],
 		}
 
-	def _merge(self, pull_request: dict, *, sent: dict) -> github_forge_py_module._Answer:
+	def merge(self, remote: Remote, *, pull_request: dict, commit: str, title: str, message: str) -> str:
+		assert pull_request["address"] == _PROPOSAL
 		if self.before_merge is not None:
 			self.before_merge()
-		ref = f"refs/heads/{pull_request['head']}"
-		if sent["sha"] != _head(self.bare, ref=ref):
-			return self._answer(
-				status=409, body={"message": "Head branch was modified. Review and try the merge again."}
-			)
-		self.merges.append(sent)
+		(proposal,) = self.pull_requests
+		ref = f"refs/heads/{proposal['head']}"
+		if commit != _head(self.bare, ref=ref):
+			raise Refused("The proposal changed after review")
+		self.merges.append({"title": title, "message": message, "commit": commit})
 		tree = _git("merge-tree", "--write-tree", "staging", ref, root=self.bare).strip()
 		merge = _git(
 			"commit-tree", tree, "-p", "staging", "-p", ref,
-			"-m", sent["commit_title"], "-m", sent["commit_message"],
-			root=self.bare,
+			"-m", f"{title} (#{pull_request['number']})", "-m", message, root=self.bare,
 		).strip()
 		_git("update-ref", "refs/heads/staging", merge, root=self.bare)
-		# The `@Remote Repository` is set to delete the `@Staging Changeset - Branch` once it is merged.
 		_git("update-ref", "-d", ref, root=self.bare)
-		pull_request["state"] = "closed"
-		return self._answer(status=200, body={"sha": merge, "merged": True, "message": "Pull Request successfully merged"})
+		proposal["state"] = "closed"
+		return merge

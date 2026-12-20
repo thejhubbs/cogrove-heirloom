@@ -103,6 +103,68 @@ def test_one_service_that_fails_holds_no_other_back(machine: _Machine) -> None:
 	assert done["failed"] == {_GUEST_BOOK: f"systemd did not start {_GUEST_BOOK}: Unit is masked."}
 
 
+# ...and Guest Book's is still wanted, so it stays on the list that starts each one with
+# the `@Machine`, and each sync tries it again until it runs. Robin stops it after that,
+# and it stays stopped.
+def test_a_start_that_failed_is_tried_again_until_it_runs(machine: _Machine) -> None:
+	machine.refused = {_GUEST_BOOK: "Unit is masked."}
+	for _ in range(2):
+		assert list(machine.sync({"Guest Book": ["boil"]})["failed"]) == [_GUEST_BOOK]
+		assert machine.listed() == "Subconcepts-Grove-Instances-Guest\\x20Book\n"
+	machine.refused = {}
+	done = len(machine.ran)
+	again = machine.sync({"Guest Book": ["boil"]})
+	assert (again["restarted"], again["failed"]) == ([_GUEST_BOOK], {})
+	assert machine.ran[done:] == [["systemctl", "--no-ask-password", "restart", _GUEST_BOOK]]
+	done = len(machine.ran)
+	machine.sync({"Guest Book": ["boil"]})
+	assert machine.ran[done:] == []
+
+
+# ...But systemd will not restart Guest Book's on its new words. They are in the `@Grove`
+# by then, and the next sync still knows that the Tea Kettle runs on the old ones.
+def test_a_restart_that_failed_is_tried_again(machine: _Machine) -> None:
+	machine.sync({"Guest Book": ["boil"]})
+	machine.refused = {_GUEST_BOOK: "Access denied"}
+	assert list(machine.sync({"Guest Book": ["simmer"]})["failed"]) == [_GUEST_BOOK]
+	machine.refused = {}
+	done = len(machine.ran)
+	again = machine.sync({"Guest Book": ["simmer"]})
+	assert (again["written"], again["restarted"], again["failed"]) == ([], [_GUEST_BOOK], {})
+	assert machine.ran[done:] == [["systemctl", "--no-ask-password", "restart", _GUEST_BOOK]]
+	done = len(machine.ran)
+	machine.sync({"Guest Book": ["simmer"]})
+	assert machine.ran[done:] == []
+
+
+# ...But systemd will not stop Sandbox's, which is no longer wanted. It leaves the list, so
+# it does not start with the `@Machine`, and the next sync tries to stop it again.
+def test_a_stop_that_failed_is_tried_again(machine: _Machine) -> None:
+	machine.sync({"Sandbox": ["boil"]})
+	machine.refused = {_SANDBOX: "Access denied"}
+	assert list(machine.sync({})["failed"]) == [_SANDBOX]
+	assert machine.listed() == ""
+	machine.refused = {}
+	done = len(machine.ran)
+	again = machine.sync({})
+	assert (again["removed"], again["failed"]) == ([_SANDBOX], {})
+	assert machine.ran[done:] == [["systemctl", "--no-ask-password", "stop", _SANDBOX]]
+	done = len(machine.ran)
+	machine.sync({})
+	assert machine.ran[done:] == []
+
+
+# ...and where Sandbox wants its Tea Kettle back before the stop went through, the one
+# still running is restarted, so that it takes up its new words.
+def test_a_service_wanted_again_after_a_failed_stop_is_restarted(machine: _Machine) -> None:
+	machine.sync({"Sandbox": ["boil"]})
+	machine.refused = {_SANDBOX: "Access denied"}
+	machine.sync({})
+	machine.refused = {}
+	assert machine.sync({"Sandbox": ["simmer"]})["restarted"] == [_SANDBOX]
+	assert machine.listed() == "Subconcepts-Grove-Instances-Sandbox\n"
+
+
 # service_name
 #
 # Each service is named for the path of its `@Grove` from the `@Orchard`, escaped as
@@ -152,6 +214,18 @@ def test_a_restart_that_is_refused_says_why(machine: _Machine) -> None:
 	machine.answers["restart"] = (1, "", "Unit is masked.\n")
 	with pytest.raises(operating_system_py_module.OperatingSystemError, match="did not restart .*: Unit is masked"):
 		operating_system_service_py_module.restart_service(machine.kind, grove=machine.grove("Guest Book"), run=machine.run)
+
+
+# ...and one that goes through makes good a start that failed, so the next sync leaves the
+# Tea Kettle as it is, stopped by Robin or not.
+def test_a_restart_settles_a_start_that_failed(machine: _Machine) -> None:
+	machine.refused = {_GUEST_BOOK: "Unit is masked."}
+	machine.sync({"Guest Book": ["boil"]})
+	machine.refused = {}
+	operating_system_service_py_module.restart_service(machine.kind, grove=machine.grove("Guest Book"), run=machine.run)
+	done = len(machine.ran)
+	machine.sync({"Guest Book": ["boil"]})
+	assert machine.ran[done:] == []
 
 
 # install_files, view_file
@@ -394,6 +468,15 @@ def test_one_service_launchd_refuses_holds_no_other_back(mac: _Mac) -> None:
 	assert done["failed"] == {
 		_GUEST_BOOK_LAUNCH_AGENT: f"launchd did not start {_GUEST_BOOK_LAUNCH_AGENT}: Bootstrap failed: 5: Input/output error"
 	}
+
+
+# ...and the next sync loads it, where launchd now will.
+def test_a_start_that_launchd_refused_is_tried_again(mac: _Mac) -> None:
+	mac.refused = {_GUEST_BOOK_LAUNCH_AGENT: "Bootstrap failed: 5: Input/output error"}
+	mac.sync({"Guest Book": ["boil"]})
+	mac.refused = {}
+	assert mac.sync({"Guest Book": ["boil"]})["failed"] == {}
+	assert mac.loaded == {_GUEST_BOOK_LAUNCH_AGENT}
 
 
 # Robin keeps a `@Grove` named Café, and one named "Shed". Each LaunchAgent runs in the

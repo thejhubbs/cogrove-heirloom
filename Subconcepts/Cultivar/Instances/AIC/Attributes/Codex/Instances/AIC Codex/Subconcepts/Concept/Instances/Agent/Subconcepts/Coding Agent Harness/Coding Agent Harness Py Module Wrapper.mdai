@@ -18,7 +18,7 @@ A `RuntimeError` when a harness cannot be chosen or cannot start the requested w
 
 ## supported_instances
 
-Maps each `@Instance` name under `@Coding Agent Harness - Support` to its file. The declaration determines membership. The order here carries no preference.
+Maps each harness named by a `@Concept Reference` under `@Coding Agent Harness - Support` to its file. The section names at least one `@Instance` and names each only once. The order here carries no preference.
 
 ### Use
 

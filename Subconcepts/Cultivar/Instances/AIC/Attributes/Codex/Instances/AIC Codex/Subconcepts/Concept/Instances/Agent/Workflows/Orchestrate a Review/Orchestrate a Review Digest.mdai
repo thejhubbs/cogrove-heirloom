@@ -1,0 +1,163 @@
+# Orchestrate a Review Digest
+
+---
+
+## Judging the Work
+
+What would you change if nobody had suggested a solution? Follow the work from the person who needs it through what `@The System` already does for them. Once you can say where it falls short, hold the proposal to that need. When an `@Agent` says the work is done, try the same case again.
+
+A change can serve the person who asked for it and still leave the next person with a problem. `@Review The System Digest - Misses` shows how an `@Agent` can overlook the qualities in `@The System - Promises` even while improving one part.
+
+### The Size of a Problem
+
+Who runs into the problem today? How does `@The User` get there, and what does it cost them? For a use still to come, `@Earn the Complexity` asks who will need it and how soon.
+
+### Half-Solution
+
+A complicated way of obeying a rule can be the first sign that the rule itself needs another look. `@Spec Digest - The Promise Is Judged as a Promise` helps tell a poor promise from a good one the work has yet to keep.
+
+#### `@Example Block`
+
+The `@<Library>` asks the `@<Librarian>` to write the due date inside each `@<Book>`. The inside covers are filling up.
+
+##### Bad
+
+Do not plan to rebind each `@<Book>` when the cover fills up.
+
+##### Good
+
+Find out why the date goes inside the `@<Book>`. The `@<Reader>` needs to find the date while reading, so a `@<Circulation Card>` slipped inside the cover will do.
+
+### Impractical Edge Case
+
+An `@Agent` can invent a case by putting together two things that never happen at the same time. Try telling the story of how someone gets there before asking every reader to learn what to do about it.
+
+#### `@Example Block`
+
+The `@<Binding Procedure>` describes a `@<Book>` before it has a cover. The `@<Shelving Procedure>` says to look on the cover for the call number.
+
+##### Bad
+
+Do not devise a way to find the call number by title for a `@<Book>` with no cover.
+
+##### Good
+
+Leave both instructions alone. Every `@<Book>` goes to the shelf after it comes back from the bindery.
+
+### Carve Outs
+
+When one new case needs an exception everywhere it goes, reconsider what it shares with the others. `@Coordinate Over Differentiate - Differentiate Over Exceptionalize` shows when the difference deserves a place of its own.
+
+#### `@Example Block`
+
+For a contest, children bring journals to the `@<Library>` to be bound and lent from a special shelf.
+
+##### Bad
+
+Do not make a journal a special kind of `@<Book>` that every step from binding through checkout has to recognize and treat differently.
+
+##### Good
+
+Give `@<Child Book Submission>` the work of the contest. Leave the ordinary lending procedure in charge wherever a journal goes out just like any other `@<Book>`.
+
+### Structural, Not Specific
+
+Even a single occurrence can reveal what will let the next one through. Trace the occurrence to its cause and show `@The User` what they could change there. Whether a deeper fix would `@Earn the Complexity` now is a separate decision.
+
+#### `@Example Block`
+
+One `@<Book>` in a series went to press in the wrong font. Each typesetter chooses the font afresh, and the proofs are checked only for spelling.
+
+##### Bad
+
+Do not stop at “Correct the font in the next printing.”
+
+##### Good
+
+Show what would prevent a repeat and when the change would pay.
+
+```
+Suggest and fix
+
+With a new title going to press every week, give the series a common typesetting sheet. A check at proof time would also catch a typesetter who picked the wrong sheet.
+
+Suggest and defer
+
+Correct the font in the next printing. A common sheet would spare each typesetter the choice, but the series is complete. Make the sheet when another title is commissioned.
+```
+
+### Finding a Foundational Tension
+
+A special case, a step done by hand or a rule in an unexpected place can be how someone learned to live with a decision nobody made. Follow the symptom back to what each part was built to do and what else now depends on it.
+
+#### Both Statements Are Solid
+
+For a conflict between promises, write each side as a plain sentence `@The User` would agree with before reading the other. Show who runs into the conflict and what happens to them, whether it has happened yet or only could.
+
+Where nothing in `@The System` stands behind one side, a `@Impact Buckets - Buckets - Functionality Change` may settle the matter. Where key decisions already rest on a mistaken premise, `@The User` needs to see what rests on it before any of those decisions can be made again.
+
+#### Unfinished Work Is Not a Side
+
+Where the code falls short of a good promise, the promise stands and the code catches up. A sentence that excuses the shortfall weakens the promise.
+
+#### The Question
+
+End a `@Impact Buckets - Buckets - Foundational Tension` on the question the two sides leave for `@The User`, in words they can answer.
+
+##### Whose Opening Is It? `@Example Block`
+
+```
+"Opening `@<The Library>` gets the building ready, once each morning."
+"Everyone who comes in to work goes through the same opening, whoever sent them."
+
+Five assistants are sent in to shelve. On the way in, each of them finds the same broken lamp, and each of them calls the electrician.
+
+Does the opening belong to the day, or to the person coming in?
+```
+
+##### Whose List Is It? `@Example Block`
+
+```
+"What is left to do stays in `@<The Library>`, for whoever works the next shift."
+"The notebook of a `@<Librarian>` is their own, and goes home with them."
+
+The list of what is left to do is kept in the notebook. The next shift opens with an old copy of the list, or with none.
+
+Does the list belong to `@<The Library>`, or to the `@<Librarian>`?
+```
+
+#### Surface a Tension, Leave It Unsolved
+
+A workaround can make a `@Impact Buckets - Buckets - Foundational Tension` look like a small change and hide the decision from `@The User`.
+
+##### `@Example Block`
+
+Two crews build a `@<Bridge>`, one from each bank. The halves do not meet in the middle.
+
+###### Bad
+
+Do not pass along the workaround as if it were the finding.
+
+```
+Connect the halves of the `@<Bridge>` with a walkway that zigzags from one to the other.
+```
+
+###### Good
+
+Show both banks and what led each crew to build where it did.
+
+```
+The north crew built toward the road and the south crew toward the rail line. The plan promises both a straight crossing. Which route is the `@<Bridge>` meant to serve?
+```
+
+---
+
+## Judging a Review
+
+### Most Findings Are Noise
+
+Much of what a large review returns can be wrong, and much of the rest true and small. Passing most of it along leaves `@The User` to do the filtering. The finding that matters can be one the reviewer passed over quickly, especially when several small faults point to the same cause.
+
+### The Call Can Be at Fault
+
+A reviewer can trip over the wording of its own call and report the trouble as a fault in `@The System`. Compare the finding with what the reviewer was told before looking for a tension behind it.

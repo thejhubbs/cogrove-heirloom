@@ -1,6 +1,6 @@
 # Start a Session
 
-The opening of an `@AI Session`, which gives the `@Agent` all it has to know before it works, and readies the `@Grove` it works in.
+The `@Agent - Live` gets the `@Grove` ready for an `@AI Session` and tells `@The User` what needs their attention.
 
 ---
 
@@ -12,15 +12,9 @@ The opening of an `@AI Session`, which gives the `@Agent` all it has to know bef
 
 ## First Turn
 
-Each `@AI Session` in an installed `@Grove` opens with `@Start a Session`, which orients the `@Agent`. The bundle carries `@Start a Session Skill`, which turns what it reports into what the `@Agent` does first.
+The `@Agent - Live` opens the `@AI Session` once. The opening brings in the update before `@Prepare an Agent` reads the instructions, and the `@Agent - Live` settles what the opening found after reading them. When the install is too broken for `@Prepare an Agent` to run, the `@Agent - Live` settles the install first.
 
----
-
-## The Bundle
-
-All that an `@Agent` reads first reaches it in one bundle, so that none of it is skipped.
-
-The bundle carries each file, or part of one, that passes `@Start a Session Standard - Preload Threshold`. `@Coding Agent Harness Detection` determines which harness's instructions belong there.
+Each opening keeps its own report until the `@Agent - Live` has settled it, so another opening in the same folder can never hide what the first has to settle.
 
 ---
 
@@ -30,13 +24,13 @@ The bundle carries each file, or part of one, that passes `@Start a Session Stan
 
 A `@Concept` raises a problem at the start of each `@AI Session` when it has trouble that would otherwise show only to someone who thought to ask. On its `@Spec`, the `@Concept` says what the trouble is. Its `@Py Module` has a `problems` `@Function`, which takes no argument and gives each problem as one line, and each line becomes a warning.
 
-`@Start a Session` reads each `@Concept` in no set order. A `@Concept` whose reading fails gives one warning that says so, while every other is still read.
+Once any update is in, `@Start a Session` reads each `@Concept` as it then stands, in no set order. A `@Concept` whose reading fails gives one warning that says so, while every other is still read.
 
 ---
 
 ## `@AI Session` on the `@Dev Branch`
 
-In the `@Grove` on the `@Dev Branch`, `@Start a Session` runs `@Bring Staging In`, and works with `@The User` until the `@Folder` is on a clean slate. Where more than one `@AI Session` opens in the `@Folder` at once, each waits its turn. It never opens a merge on its own: a merge opens only when `@The User` chooses to resolve a conflict there.
+In the `@Grove` on the `@Dev Branch`, `@Start a Session` runs `@Bring Staging In`, and works with `@The User` until what arrived is settled or they know what blocks it. Where more than one `@AI Session` opens in the `@Folder` at once, each waits its turn.
 
 ---
 
@@ -46,22 +40,6 @@ In the `@Grove - Primary`, `@Start a Session` sweeps `@Artifact History` before 
 
 ---
 
-## The Place Is Named
-
-On every `@Version Control Branch`, `@Start a Session` names where the `@Grove` sits in its `@Orchard` (`@Orchard - Place`). A `@Grove` outside an `@Orchard` is named as such, and `@Start a Session` still runs in it.
-
----
-
-## A `@Work Grove` Is Named
-
-Run inside a `@Work Grove`, `@Start a Session` names it, its kind, its `@Work Grove - Branch`, and the `@Grove - Primary` `@Folder`, which is how an `@Agent` dispatched there learns where it is.
-
-In the `@Grove - Primary` on the `@Dev Branch`, `@Start a Session` names each open `@Work Grove` and its kind, so an `@Agent` there knows what work stands apart from the `@Dev Branch`.
-
----
-
 ## The `@AI Session` Goes On
 
-A failure in any duty of the folder becomes a warning, and the bundle is still written.
-
-The same holds where the `@User Profile` is unfilled, where no `@Operating System` `@Instance` matches the `@Machine`, and where `@Coding Agent Harness Detection` cannot identify a single harness.
+When a duty of the folder runs into a problem, the opening carries on and its report says what went wrong. The `@Agent - Live` can still act on each result the opening obtained.

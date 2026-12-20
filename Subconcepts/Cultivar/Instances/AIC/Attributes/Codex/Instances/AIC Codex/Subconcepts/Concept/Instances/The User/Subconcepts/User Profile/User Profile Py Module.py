@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from pathlib import Path
 
 from mdai_file_py_module import MdaiFile
@@ -35,3 +36,17 @@ def editor(*, root: Path | None = None) -> str | None:
 def works_in_ide(*, root: Path | None = None) -> bool:
 	text = editor(root=root)
 	return text is not None and IDE_CONCEPT_REFERENCE in text
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	path = profile_path(root=root)
+	if not path.is_file():
+		return "warn", f"`@{path.stem}` is unfilled; `@Set Up a Grove` fills it"
+	configured = editor(root=root)
+	if configured is not None and not works_in_ide(root=root):
+		return "warn", (
+			f"`@User Profile - Editor` holds {configured!r}; write "
+			f"{IDE_CONCEPT_REFERENCE} there, or leave it out "
+			"where `@The User` works in a terminal"
+		)
+	return "ok", str(path)

@@ -205,7 +205,7 @@ def _plan_rewrites(
 	rewrites: dict[str, dict] = {}
 	h1_rewritten = False
 
-	for path in py_lib_py_module.git_listed_files():
+	for path in py_lib_py_module.listed_files():
 		ext = path.suffix
 		if ext not in _PROGRAMMATIC_TOKEN_SUFFIXES or not path.is_file():
 			continue
@@ -259,15 +259,9 @@ def _plan_rewrites(
 
 def _uncommitted_in(paths: Iterable[str]) -> tuple[list[str], list[str]]:
 	# `@Commit a Writeset - The Writeset`: a move commits only what it wrote.
-	# Of the paths it touches, each that git tracks is committed, and each
-	# that git does not track moves or is rewritten on disk and stays
-	# uncommitted, as an `@Artifact` does. A tracked one whose changes are
-	# not yet committed holds another actor's unfinished work, which the
-	# commit of the move would carry into history.
-	tracked = set(version_control_py_module.run_git_list("ls-files", "--cached", "-z"))
-	changed = set(version_control_py_module.run_git_list(
-		"diff", "HEAD", "--name-only", "--no-renames", "-z",
-	))
+	# A tracked file with changes holds someone's unfinished work.
+	tracked = set(version_control_py_module.tracked_paths())
+	changed = set(version_control_py_module.uncommitted_paths(tracked_only=True))
 	committed = sorted({rel for rel in paths if rel in tracked})
 	return committed, [rel for rel in committed if rel in changed]
 
@@ -367,8 +361,8 @@ def _move_halfway(plan: dict) -> tuple[Path, dict[str, str]]:
 	# A rename by case alone is made in two moves, each with a commit of its
 	# own, by way of a name that differs by more than case. On a disk that
 	# folds case, as the disk of a Mac does, the old name still finds the
-	# file once it holds the new one, so git takes one file for two and
-	# refuses the commit. Each `@Machine` makes both moves, whatever its disk
+	# file once it holds the new one, so a commit could take one file for two and
+	# fail. Each `@Machine` makes both moves, whatever its disk
 	# does, so that a rename leaves the same history wherever it is made.
 	old_abs = plan["old_abs"]
 	halfway_abs = plan["new_abs"].with_name(plan["new_abs"].name + _HALFWAY_SUFFIX)
@@ -408,7 +402,7 @@ def _execute_move(plan: dict) -> dict:
 			operation="@Move Files", target_abs=old_abs
 		)
 
-	# Where the source sits, and where git holds each file of it, when the
+	# Where the source sits, and where the history holds each file of it, when the
 	# move below is made.
 	source_abs = old_abs
 	held_at: dict[str, str] = {}

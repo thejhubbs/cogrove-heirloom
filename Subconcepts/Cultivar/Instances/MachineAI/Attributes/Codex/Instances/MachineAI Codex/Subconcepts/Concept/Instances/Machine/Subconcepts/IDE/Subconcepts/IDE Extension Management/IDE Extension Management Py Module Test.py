@@ -134,6 +134,52 @@ def test_recommendations_replace_the_whole_set_without_installing_anything(edito
 	editor.assert_not_called()
 
 
+def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeypatch) -> None:
+	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
+	result = extensions.check_grove(root=tmp_path, environ={})
+	assert result == (
+		"ok",
+		"nothing declared under `@Dependency - IDE Extensions`",
+	)
+	_declare_ide_extensions(tmp_path, cultivar="Beta", extensions=["local.cogrove-ide", "pub.tool"])
+	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["Pub.Tool"])
+	monkeypatch.setattr(extensions, "_extension_id", lambda: "local.cogrove-ide")
+	monkeypatch.setattr(extensions, "install_command", lambda name: f"pad --add {name}")
+	monkeypatch.setattr(extensions, "installed", lambda: {"local.cogrove-ide", "pub.tool", "other.one"})
+	result = extensions.check_grove(root=tmp_path, environ={})
+	assert result == ("ok", "local.cogrove-ide, Pub.Tool")
+	monkeypatch.setattr(extensions, "installed", lambda: {"other.one"})
+	result = extensions.check_grove(root=tmp_path, environ={})
+	assert result[0] == "warn"
+	assert result[1] == (
+		"Missing extensions: local.cogrove-ide (Beta): run install_a_cogrove_ide_extension_py_script; "
+		"Pub.Tool (Alpha, Beta): `pad --add Pub.Tool`"
+	)
+
+
+def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_path: Path, monkeypatch) -> None:
+	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["pub.tool", "local.cogrove-ide"])
+
+	def _decline(argv, **options):
+		return subprocess.CompletedProcess(
+			argv, 0, stdout="Command is only available in WSL or inside a Visual Studio Code terminal.\n", stderr=""
+		)
+
+	monkeypatch.setattr(ide_py_module, "_run", _decline)
+	result = extensions.check_grove(root=tmp_path, environ={})
+	assert result[0] == "warn"
+	assert "no session" in result[1]
+	assert "pub.tool" not in result[1]
+	assert "install_a_cogrove_ide_extension_py_script" not in result[1]
+
+
+def test_an_invalid_extension_names_who_declared_it(tmp_path: Path) -> None:
+	_declare_ide_extensions(tmp_path, cultivar="Alpha", extensions=["--bad.id"])
+	status, detail = extensions.check_grove(root=tmp_path, environ={})
+	assert status == "warn"
+	assert "Alpha" in detail and "--bad.id" in detail
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
@@ -183,3 +229,12 @@ def editor(monkeypatch):
 	run = Mock(return_value=_reply(""))
 	monkeypatch.setattr(ide_py_module, "_run", run)
 	return run
+
+
+def _declare_ide_extensions(root: Path, *, cultivar: str, extensions: list[str]) -> None:
+	folder = root / f"Subconcepts/Cultivar/Instances/{cultivar}/Attributes/Dependency/Instances/{cultivar} Dependency"
+	folder.mkdir(parents=True)
+	lines = [f"# {cultivar} Dependency", "", "---", "", "## IDE Extensions", ""]
+	for extension in extensions:
+		lines.extend([f"### {extension}", ""])
+	(folder / f"{cultivar} Dependency.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")

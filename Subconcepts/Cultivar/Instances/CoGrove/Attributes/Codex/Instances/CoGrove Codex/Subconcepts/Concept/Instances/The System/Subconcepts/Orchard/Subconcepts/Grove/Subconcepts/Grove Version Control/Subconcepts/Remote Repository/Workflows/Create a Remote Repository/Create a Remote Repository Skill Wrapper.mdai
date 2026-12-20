@@ -17,11 +17,11 @@ Name: <Name>
 
 #### Description
 
-A different GitHub name for the `@Remote Repository` if `@The User` requests one.
+A different name for the `@Remote Repository` if `@The User` requests one.
 
 #### Values
 
-A name GitHub accepts unchanged under `@Create a Remote Repository Py Script Wrapper - Arguments Table - name`.
+A name the forge accepts unchanged under `@Create a Remote Repository Py Script Wrapper - Arguments Table - name`.
 
 #### Default
 

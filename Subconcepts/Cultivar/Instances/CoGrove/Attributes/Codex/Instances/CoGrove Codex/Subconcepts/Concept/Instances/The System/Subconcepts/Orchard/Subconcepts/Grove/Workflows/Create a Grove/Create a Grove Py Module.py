@@ -12,7 +12,10 @@ import install_dependencies_py_module
 import orchard_py_module
 import py_lib_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_remote_py_module
+import version_control_repository_py_module
 
 
 # No third-party imports. The new `@Grove` has no .venv until this plants it.
@@ -23,7 +26,7 @@ _DEV_BRANCH = grove_version_control_py_module.DEV_BRANCH
 _FIRST_TAG = grove_version_control_py_module.FIRST_RELEASE_TAG
 
 _MOVE_SUFFIX = "~moved"
-_MOVE_TEST_PY_SCRIPT = "start_a_session_py_script"
+_MOVE_TEST_PY_SCRIPT = "prepare_an_agent_py_script"
 _NEXT = (
 	"Open the new `@Grove` and ask its `@Agent` for `@Install a Grove`, then "
 	"`@Set Up a Grove`, which fills what is personal to it."
@@ -95,20 +98,11 @@ def _require_clean(source: Path) -> None:
 	# Untracked files block too: they never travel, but they mean someone is
 	# mid-change, and a plant starts from a commit, so it takes nothing that
 	# is not committed yet.
-	entries = _git("status", "--porcelain", "-z", root=source).split("\0")
-	changes: list[str] = []
-	skip = False
-	for entry in entries:
-		if skip:
-			# The original path of a rename or copy.
-			skip = False
-			continue
-		if not entry:
-			continue
-		changes.append(entry)
-		skip = entry[0] in "RC"
-	if changes:
-		listing = "\n".join(changes)
+	try:
+		listing = version_control_py_module.describe_uncommitted(root=source)
+	except RuntimeError as exc:
+		raise CreateAGroveError(str(exc)) from exc
+	if listing:
 		raise CreateAGroveError(
 			f"{source.name} has uncommitted changes; `@Commit a Writeset` them or let the "
 			f"work in progress finish before planting:\n{listing}"
@@ -122,16 +116,10 @@ def _require_clean(source: Path) -> None:
 def _tracked_files(source: Path) -> list[Path]:
 	# Tracked only. Ignored files hold the personal and generated state
 	# (.env, .venv, each `@Artifact`, caches) that a copy must not carry.
-	result = subprocess.run(
-		["git", "-C", str(source), "ls-files", "-z"],
-		capture_output=True,
-		text=True,
-		encoding="utf-8",
-	)
-	if result.returncode != 0:
-		detail = (result.stderr or result.stdout or "git ls-files failed").strip()
-		raise CreateAGroveError(detail)
-	return [Path(item) for item in result.stdout.split("\0") if item]
+	try:
+		return [Path(item) for item in version_control_py_module.tracked_paths(root=source)]
+	except RuntimeError as exc:
+		raise CreateAGroveError(str(exc)) from exc
 
 
 def copy_tracked(*, source: Path, destination: Path) -> int:
@@ -218,57 +206,26 @@ def run_py_script(
 	return payload
 
 
-def _git(*args: str, root: Path) -> str:
-	# run_git would raise RuntimeError; this keeps the error of this `@Workflow` itself.
-	result = version_control_py_module.run_git_raw(*args, root=root)
-	if result.returncode != 0:
-		detail = (result.stderr or result.stdout or "").strip()
-		raise CreateAGroveError(f"git {args[0]} failed in {root}: {detail}")
-	return result.stdout
-
-
 def _start_from_source(*, source: Path | str, destination: Path) -> str:
-	# A `@Version Control Repository` of its own that holds the commit the source `@Folder` is on and the
-	# history behind it, so git knows where the two part. A fetch by path or by link
-	# sends only what that commit reaches, so no other `@Version Control Branch`, no `@Work Grove - Branch`,
-	# no stash and no reflog travels, and `--no-tags` leaves each tag
-	# behind. It names no `origin`, where a clone would leave one pointing
-	# at the source, and the plant would then be taken for a `@Grove` with a
-	# `@Remote Repository`.
-	_step(f"{destination.name}: starting from the commit {source} holds")
-	_git("init", "-q", f"--initial-branch={_DEV_BRANCH}", root=destination)
-	_git(
-		"fetch",
-		"-q",
-		"--no-tags",
-		"--no-write-fetch-head",
-		str(source),
-		f"HEAD:refs/heads/{_MAIN_BRANCH}",
-		root=destination,
-	)
-	_git("branch", _STAGING_BRANCH, _MAIN_BRANCH, root=destination)
-	# The plant's versions are its own: it counts each `@Landing` it makes from here.
-	# `--no-sign` keeps the tag plain on a `@Machine` whose git signs each tag: a
-	# signed tag takes a message, and git ends where nobody is there to type one.
-	_git("tag", "--no-sign", _FIRST_TAG, _MAIN_BRANCH, root=destination)
-	# The folder is empty and no one works in it yet, so this is where it is
-	# put on the `@Dev Branch`. The `@Main Branch` and the `@Staging Branch` stay checked
-	# out in no folder.
-	_git("switch", "-q", "-C", _DEV_BRANCH, _MAIN_BRANCH, root=destination)
-	return _git("rev-parse", "HEAD", root=destination).strip()
-
-
-def _uncommitted(destination: Path) -> list[str]:
-	tracked = _git("diff", "HEAD", "--name-only", "--no-renames", "-z", root=destination)
-	untracked = _git("ls-files", "--others", "--exclude-standard", "-z", root=destination)
-	return sorted({path for path in (tracked + untracked).split("\0") if path})
+	_step(f"{destination.name}: starting from the commit {version_control_remote_py_module.repository_name(str(source))} holds")
+	try:
+		commit = version_control_repository_py_module.start_repository(_DEV_BRANCH, source=str(source), root=destination)
+		if commit is None:
+			raise CreateAGroveError("The source holds no commit")
+		for name in (_MAIN_BRANCH, _STAGING_BRANCH):
+			version_control_branch_py_module.create_branch(name, commit=commit, root=destination)
+		# The new `@Grove` counts its own releases and landings.
+		version_control_py_module.make_tag(_FIRST_TAG, commit=commit, root=destination)
+		return commit
+	except RuntimeError as exc:
+		raise CreateAGroveError(str(exc)) from exc
 
 
 def _commit_what_the_install_wrote(*, destination: Path, python: Path) -> None:
-	# The install can leave a tracked file changed, as when it writes `.gitignore`
-	# anew from the declarations, or the lock file. The plant has a HEAD from its
-	# start, so the `@Dev Branch` takes that as it takes any change.
-	paths = _uncommitted(destination)
+	try:
+		paths = version_control_py_module.uncommitted_paths(root=destination)
+	except RuntimeError as exc:
+		raise CreateAGroveError(str(exc)) from exc
 	if not paths:
 		return
 	run_py_script(
@@ -320,14 +277,23 @@ def _move_test(*, destination: Path, python: Path) -> dict:
 	}
 	if result.returncode != 0:
 		report["error"] = (result.stdout or result.stderr or "").strip()[-2000:]
+	else:
+		# The move check has no reader to take away its own Autoload.
+		try:
+			bundle = Path(json.loads(result.stdout)["bundle_path"])
+			if bundle.parent != Path(".cache") or not bundle.match("prepare-an-agent-*.json"):
+				raise ValueError(f"unexpected bundle path: {bundle}")
+			(destination / bundle).unlink()
+		except (KeyError, TypeError, ValueError, OSError) as exc:
+			return {**report, "ok": False, "error": f"Checking the Autoload failed: {exc}"}
 	return report
 
 
-def _install_cultivars(*, destination: Path, python: Path) -> dict:
+def _install_concepts(*, destination: Path, python: Path) -> dict:
 	# `@Install What Arrived` imports this, so it is run and not imported. A source can
 	# be too old to hold it.
 	try:
-		return run_py_script("install_what_arrived_py_script", root=destination, args=["--cultivars"], python=python)
+		return run_py_script("install_what_arrived_py_script", root=destination, args=["--concepts"], python=python)
 	except CreateAGroveError as exc:
 		return {"ok": False, "steps": [], "reason": str(exc)}
 
@@ -343,7 +309,7 @@ def plant(
 	run_move_test: bool = True,
 ) -> dict:
 	source = py_bootstrap.GROVE_FOLDER_ROOT if source is None else source
-	folder = None if "://" in str(source) else Path(source).resolve()
+	folder = version_control_remote_py_module.local_source(str(source))
 	_validate_destination(source=folder, destination=destination)
 	if folder is not None:
 		_require_clean(folder)
@@ -355,25 +321,30 @@ def plant(
 	destination.mkdir(parents=True, exist_ok=True)
 	commit = _start_from_source(source=source, destination=destination)
 	if folder is None or orchard_py_module.orchard_place(root=folder)[0] != orchard_py_module.HEIRLOOM_GROVE:
-		_git("remote", "add", version_control_py_module.UPSTREAM_NAME, str(source), root=destination)
+		try:
+			version_control_remote_py_module.add_remote(
+				version_control_remote_py_module.UPSTREAM_NAME, address=str(source), root=destination
+			)
+		except RuntimeError as exc:
+			raise CreateAGroveError(str(exc)) from exc
 
 	dependencies = run_py_script("install_dependencies_py_script", root=destination, python=python)
 	_commit_what_the_install_wrote(destination=destination, python=python)
 	probe_cache = run_py_script("sync_probe_caches_py_script", root=destination, python=python)
 	moved = _move_test(destination=destination, python=python) if run_move_test else {"skipped": True}
 	# Last, once the folder is back under its own name.
-	cultivars = _install_cultivars(destination=destination, python=python)
+	concepts = _install_concepts(destination=destination, python=python)
 
 	return {
 		"name": name,
 		"destination": str(destination),
-		"source": str(source),
+		"source": version_control_remote_py_module.display_address(str(source), abbreviate=False),
 		"install_dependencies": dependencies,
 		"commit": commit,
 		"probe_cache": {
 			"generated_count": probe_cache.get("generated_count"),
 		},
 		"move_test": moved,
-		"cultivars": cultivars,
+		"concepts": concepts,
 		"next": _NEXT,
 	}

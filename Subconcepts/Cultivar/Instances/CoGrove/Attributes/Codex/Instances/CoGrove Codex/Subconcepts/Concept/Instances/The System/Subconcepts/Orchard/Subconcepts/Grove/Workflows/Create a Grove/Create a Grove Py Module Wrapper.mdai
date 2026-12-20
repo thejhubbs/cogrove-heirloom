@@ -12,7 +12,7 @@ import create_a_grove_py_module
 
 ## plant
 
-Plant a `@Grove` at `destination` from `source`, per `@Create a Grove - Steps`. The new `@Folder` is given a `@Version Control Repository` of its own that holds the commit `source` is on and the history that leads to it, fetched from `source` by its path or its link, so no first commit of its own is made. The `@Main Branch`, the `@Staging Branch` and the `@Dev Branch` start at that commit, it is tagged `v0.0`, and the folder is put on the `@Dev Branch`. The new `@Version Control Repository` has no `origin`, and names `source` as its `upstream` unless `source` is the folder of the `@Heirloom`. From `source` it takes no tag, no other `@Version Control Branch`, no stash and no reflog. The plant then installs dependencies, commits on the `@Dev Branch` whatever the install left changed among the files the `@Grove` tracks, through `commit_a_writeset_py_script`, regenerates the probe caches, and takes the step of each `@Cultivar` (`@Grove Arrival Cultivar Hook`). Each step in the new `@Grove` goes through `run_py_script` with the Python outside the `.venv` of this `@Grove`. Returns `name`, `destination`, `source`, `install_dependencies`, `commit`, `probe_cache`, `move_test`, `cultivars`, and `next`, which names `@Install a Grove`, then `@Set Up a Grove`. `commit` is the commit the plant starts from, which is the one `source` held.
+Plant a `@Grove` at `destination` from `source`, per `@Create a Grove - Steps`. The new `@Folder` is given a `@Version Control Repository` of its own that holds the commit `source` is on and the history that leads to it, fetched from `source` by its path or its link, so no first commit of its own is made. The `@Main Branch`, the `@Staging Branch` and the `@Dev Branch` start at that commit, it is tagged `v0.0`, and the folder is put on the `@Dev Branch`. The new `@Version Control Repository` has no `origin`, and names `source` as its `upstream` unless `source` is the folder of the `@Heirloom`. From `source` it takes no tag, no other `@Version Control Branch`, no stash and no reflog. The plant then installs dependencies, commits on the `@Dev Branch` whatever the install left changed among the files the `@Grove` tracks, through `commit_a_writeset_py_script`, regenerates the probe caches, and runs `@Install What Arrived Py Script` with `--concepts`. Each step in the new `@Grove` goes through `run_py_script` with the Python outside the `.venv` of this `@Grove`. Returns `name`, `destination`, `source`, `install_dependencies`, `commit`, `probe_cache`, `move_test`, `concepts`, and `next`, which names `@Install a Grove`, then `@Set Up a Grove`. `commit` is the commit the plant starts from, which is the one `source` held.
 
 ### Use
 
@@ -66,17 +66,19 @@ True
 
 ### Returns
 
+The `source` in the result omits any sign-in embedded in the URL.
+
 #### Type
 
 dict
 
 ### Raises
 
-`CreateAGroveError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or has any `git status --porcelain` entry, untracked files included and gitignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when the name fails the hostname check in `@Create a Grove - Destination`. Also when git refuses a step of the start, or when a step in the new `@Grove` exits 1, carrying that step's `error`, or when `<name>~moved` is in the way of the move test. Progress and the children's stderr go to stderr.
+`CreateAGroveError` before anything is written when `source` is a folder that is not a `@Grove` (no `py_entry.py` and `py_bootstrap.py`) or contains `@Version Control - Uncommitted` work, new files included and ignored files excluded; or when `destination` has no folder name, exists and is not an empty folder, sits inside `source` or contains it, or has a `@Grove` as an ancestor; or when the name fails the hostname check in `@Create a Grove - Destination`. Also when `@Version Control` refuses a step of the start, or when a step in the new `@Grove` exits 1, carrying that step's `error`, or when `<name>~moved` is in the way of the move test. Progress and the children's stderr go to stderr.
 
 ### Move Test
 
-With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `start_a_session_py_script` runs there through the installed `pycli` (or `python py_entry.py` when `pycli` is not on PATH), and the `@Grove` is renamed back. `move_test` is `ok`, `command_line`, `launcher`, and `error` on failure; a rename the filesystem refuses is reported there, not raised. Without it, `move_test` is `{"skipped": true}`.
+With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `prepare_an_agent_py_script` runs there through the installed `pycli` (or `python py_entry.py` when `pycli` is absent from PATH), and the `@Grove` is renamed back. The check removes the bundle it requested. `move_test` gives `ok`, `command_line`, `launcher` and, on failure, `error`. A rename the filesystem refuses is reported there. Without the test, `move_test` is `{"skipped": true}`.
 
 ---
 
@@ -165,7 +167,7 @@ dict
 
 ## copy_tracked
 
-Copy every file `source` tracks into `destination`, each at its own path. A file git ignores, or does not track yet, stays behind. Returns the number of files copied.
+Copy every file `source` tracks into `destination`, each at its own path. An ignored or untracked file stays behind. Returns the number of files copied.
 
 ### Use
 
@@ -210,7 +212,7 @@ int
 
 ### Raises
 
-`CreateAGroveError` when `git ls-files` fails in `source`.
+`CreateAGroveError` when the list of tracked files cannot be read in `source`.
 
 ---
 

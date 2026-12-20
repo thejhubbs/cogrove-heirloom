@@ -1,197 +1,234 @@
-import os
 import re
-import subprocess
-from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
+import git_py_module
 import py_bootstrap
 
 
-REMOTE_NAME = "origin"
-UPSTREAM_NAME = "upstream"
-_SIGN_IN = re.compile(r"://[^/@\s]+@")
+SYSTEM_NAME = "git"
 
 
 # ---------------------------------------------------------------------------
-# Running git
+# `@Version Control - History` and `@Version Control - Lineage`
 # ---------------------------------------------------------------------------
 
-def run_git_raw(
-	*args: str, stdin_text: str | None = None, root: Path | None = None
-) -> subprocess.CompletedProcess[str]:
-	# stdin_text feeds a payload to git's stdin (e.g. a NUL-separated
-	# pathspec via ``--pathspec-from-file=-``), keeping an unbounded path
-	# list off the argv and clear of the length cap of a `@Command - Line`.
-	return subprocess.run(
-		["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
-		capture_output=True,
-		text=True,
-		encoding="utf-8",
-		input=stdin_text,
-	)
+def current_commit(*, root: Path | None = None) -> str:
+	return git_py_module.read("rev-parse", "--verify", "HEAD", root=root).strip()
 
 
-def run_git(*args: str, root: Path | None = None) -> str:
-	result = run_git_raw(*args, root=root)
-	if result.returncode != 0:
-		raise RuntimeError(f"git {args[0]} failed: {result.stderr.strip()}")
-	return result.stdout
-
-
-def run_git_list(*args: str, root: Path | None = None) -> list[str]:
-	return [p for p in run_git(*args, root=root).split("\0") if p]
-
-
-# ---------------------------------------------------------------------------
-# `@Version Control - Remote`
-# ---------------------------------------------------------------------------
-
-def has_remote() -> bool:
-	return REMOTE_NAME in run_git_raw("remote").stdout.split()
-
-
-def fetch(*refspecs: str, seconds: int = 60) -> str | None:
-	# Signed in as git itself is on the `@Machine`, and never forced: git refuses
-	# a refspec whose two sides have parted. A remote that never answers is
-	# waited on no longer than `seconds`. What went wrong comes back as one
-	# line, and nothing is raised, since a `@Machine` that is offline is no error.
-	try:
-		result = subprocess.run(
-			["git", "-C", str(py_bootstrap.GROVE_FOLDER_ROOT), "fetch", REMOTE_NAME, *refspecs],
-			capture_output=True,
-			text=True,
-			encoding="utf-8",
-			errors="replace",
-			stdin=subprocess.DEVNULL,
-			timeout=seconds,
-			# A remote that wants a password is not answered from an `@AI Session`
-			# nobody is watching.
-			env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
-		)
-	except subprocess.TimeoutExpired:
-		return f"it gave no answer in {seconds} seconds"
-	if result.returncode == 0:
+def commit_of(name: str, *, id_only: bool = False, root: Path | None = None) -> str | None:
+	if id_only:
+		# An approval can name an abbreviated id. A branch or tag with
+		# that spelling must never redirect the approval to another commit.
+		if not valid_commit_id(name):
+			return None
+		matches = git_py_module.read("rev-parse", f"--disambiguate={name.lower()}", root=root).splitlines()
+		if len(matches) != 1:
+			return None
+		name = matches[0]
+		if git_py_module.read("cat-file", "-t", name, root=root).strip() != "commit":
+			return None
+		return name
+	result = git_py_module.run("rev-parse", "-q", "--verify", "--end-of-options", f"{name}^{{commit}}", root=root)
+	if result.returncode == 1:
 		return None
-	return _fetch_refusal(result.stderr or result.stdout) or f"git fetch exited {result.returncode}"
+	if result.returncode:
+		raise RuntimeError(f"Could not read the commit: {result.stderr.strip()}")
+	return result.stdout.strip()
 
 
-def _fetch_refusal(output: str) -> str:
-	# Git says why on the line it marks, and follows it with advice. An
-	# address can carry a sign-in, which is kept out of the report.
-	lines = [line.strip() for line in output.splitlines() if line.strip()]
-	marked = [line for line in lines if line.startswith(("fatal:", "error:", "!"))]
-	said = (marked or lines or [""])[0]
-	return _SIGN_IN.sub("://", " ".join(said.split()))
+def valid_commit_id(name: str) -> bool:
+	return re.fullmatch(r"[0-9a-fA-F]{7,64}", name) is not None
 
 
-# ---------------------------------------------------------------------------
-# `@Version Control Branch`
-# ---------------------------------------------------------------------------
-
-def commit_of(name: str, *, root: Path | None = None) -> str | None:
-	result = run_git_raw("rev-parse", "-q", "--verify", f"{name}^{{commit}}", root=root)
-	return result.stdout.strip() if result.returncode == 0 else None
+def common_commit(*, left: str, right: str, root: Path | None = None) -> str | None:
+	result = git_py_module.run("merge-base", left, right, root=root)
+	if result.returncode == 1:
+		return None
+	if result.returncode:
+		raise RuntimeError(f"Could not compare the histories: {result.stderr.strip()}")
+	return result.stdout.strip()
 
 
 def is_ancestor(*, ancestor: str, descendant: str, root: Path | None = None) -> bool:
-	result = run_git_raw("merge-base", "--is-ancestor", ancestor, descendant, root=root)
+	result = git_py_module.run("merge-base", "--is-ancestor", ancestor, descendant, root=root)
 	if result.returncode not in (0, 1):
 		raise RuntimeError(f"git merge-base failed: {result.stderr.strip()}")
 	return result.returncode == 0
 
 
-def current_version_control_branch(*, root: Path | None = None) -> str | None:
-	result = run_git_raw("symbolic-ref", "--short", "-q", "HEAD", root=root)
-	return result.stdout.strip() if result.returncode == 0 else None
+def commits(
+	*, since: str | None, until: str, integrations_only: bool = False, root: Path | None = None
+) -> list[tuple[str, str]]:
+	options = ["--first-parent", "--merges"] if integrations_only else []
+	span = until if since is None else f"{since}..{until}"
+	return _titles(*options, span, root=root)
 
 
-# ---------------------------------------------------------------------------
-# What is not committed
-# ---------------------------------------------------------------------------
-
-def paths_held_by_add(*, root: Path | None = None) -> list[str]:
-	return sorted(set(run_git_list("diff", "--cached", "--name-only", "--no-renames", "-z", root=root)))
+def first_commits(commit: str, *, root: Path | None = None) -> list[tuple[str, str]]:
+	return _titles("--max-parents=0", commit, root=root)
 
 
-def uncommitted_paths(*, root: Path | None = None) -> list[str]:
-	# What ``git status`` lists. A path that is `@Version Control - Ignored` is
-	# not listed.
-	tracked = run_git_list("diff", "HEAD", "--name-only", "--no-renames", "-z", root=root)
-	untracked = run_git_list("ls-files", "--others", "--exclude-standard", "-z", root=root)
-	return sorted(set(tracked) | set(untracked))
+def _titles(*args: str, root: Path | None) -> list[tuple[str, str]]:
+	listed = git_py_module.read("log", "-z", "--format=%H%x00%s", *args, "--", root=root)
+	parts = listed.removesuffix("\0").split("\0") if listed else []
+	return list(zip(parts[::2], parts[1::2], strict=True))
 
 
-def untracked_in_the_way(*, old: str, new: str, root: Path | None = None) -> list[str]:
-	# Each path `new` holds and `old` lacks, where the folder holds a file git
-	# does not track. Git writes a tracked file over an ignored one without a
-	# word, and refuses over an untracked one, so each is named before
-	# anything moves. Git is asked what is untracked, since on a disk that
-	# folds case a file renamed by case alone is on disk already.
-	arriving = run_git_list(
-		"diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", old, new, root=root
+def commit_count(*, since: str, until: str, root: Path | None = None) -> int:
+	return int(git_py_module.read("rev-list", "--count", f"{since}..{until}", "--", root=root))
+
+
+def changed_paths(*, old: str, new: str, removed_only: bool = False, root: Path | None = None) -> list[str]:
+	options = ["--diff-filter=D"] if removed_only else []
+	return git_py_module.read_paths("diff", "--name-only", "--no-renames", "-z", *options, old, new, "--", root=root)
+
+
+def same_files(*, left: str, right: str, root: Path | None = None) -> bool:
+	trees = git_py_module.read("rev-parse", f"{left}^{{tree}}", f"{right}^{{tree}}", root=root).splitlines()
+	return trees[0] == trees[1]
+
+
+def join_history(commit: str, *, expected: str, message: str, root: Path | None = None) -> str:
+	# The files, including any work on disk, stay as they were.
+	joined = git_py_module.read(
+		"commit-tree", f"{expected}^{{tree}}", "-p", expected, "-p", commit, "-m", message, root=root
+	).strip()
+	git_py_module.read("update-ref", "-m", message.splitlines()[0], "HEAD", joined, expected, root=root)
+	return joined
+
+
+def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:
+	return bool(git_py_module.read_paths("--literal-pathspecs", "ls-tree", "--name-only", "-z", commit, "--", path, root=root))
+
+
+def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
+	if not holds_path(path, commit=commit, root=root):
+		return None
+	return git_py_module.read("cat-file", "blob", f"{commit}:{path}", root=root)
+
+
+def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str] | None:
+	if not holds_path(path, commit=commit, root=root):
+		return None
+	return git_py_module.read_paths("ls-tree", "-d", "--name-only", "-z", f"{commit}:{path}", root=root)
+
+
+def folders_under(path: str, *, commit: str, root: Path | None = None) -> list[str]:
+	return git_py_module.read_paths(
+		"--literal-pathspecs", "ls-tree", "-r", "-d", "--name-only", "-z", commit, "--", path, root=root
 	)
-	if not arriving:
-		return []
-	untracked = run_git_list("ls-files", "--others", "--directory", "-z", root=root)
-	files = {path for path in untracked if not path.endswith("/")}
-	folders = tuple(path for path in untracked if path.endswith("/"))
+
+
+# ---------------------------------------------------------------------------
+# `@Version Control - Tag`
+# ---------------------------------------------------------------------------
+
+def tags(*, prefix: str = "", root: Path | None = None) -> dict[str, str]:
+	listed = git_py_module.read("for-each-ref", "--format=%(objectname) %(refname:strip=2)", "refs/tags", root=root)
+	found = {}
+	for line in listed.splitlines():
+		held, _, name = line.partition(" ")
+		if name.startswith(prefix):
+			found[name] = held
+	return found
+
+
+def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
+	# Keep a plain tag even where a machine signs tags by default.
+	git_py_module.read("tag", "--no-sign", "--", name, commit, root=root)
+
+
+# ---------------------------------------------------------------------------
+# Paths and `@Version Control - Commit`
+# ---------------------------------------------------------------------------
+
+def ignore_files(
+	groups: list[tuple[str, tuple[str, ...], tuple[str, ...]]], *, ignored_source: str, searchable_source: str
+) -> dict[str, str]:
+	ignored = [f"# {ignored_source}", "# An ignore line of your own goes in .git/info/exclude."]
+	searchable = [
+		f"# {searchable_source}",
+		"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
+	]
+	for label, patterns, exceptions in groups:
+		if patterns:
+			ignored.extend(["", f"# {label}", *patterns])
+		if exceptions:
+			searchable.extend(["", f"# {label}", *("!" + line for line in exceptions)])
+	return {".gitignore": "\n".join(ignored) + "\n", ".ignore": "\n".join(searchable) + "\n"}
+
+
+def listed_paths(
+	*, name: str | None = None, under: str | None = None, root: Path | None = None
+) -> list[str]:
+	# The index can list the same path for both sides of a conflict.
+	prefix = f"{under}/" if under else ""
+	paths = [f"{prefix}*/{name}", f"{prefix}{name}"] if name else [prefix] if prefix else []
+	listed = git_py_module.read_paths("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *paths, root=root)
+	return list(dict.fromkeys(listed))
+
+
+def ignored_paths(
+	*, under: str, folder: str, name: str | None = None, root: Path | None = None
+) -> list[str]:
+	# Narrow the walk to the requested folders rather than traversing every
+	# ignored dependency, build output and cache on disk.
+	pattern = f":(glob){under}/**/{folder}/**"
+	if name is not None:
+		pattern += f"/{name}"
+	return git_py_module.read_paths("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", pattern, root=root)
+
+
+def tracked_paths(*, root: Path | None = None) -> list[str]:
+	return sorted(set(git_py_module.read_paths("ls-files", "--cached", "-z", root=root)))
+
+
+def move_path(path: str, *, destination: str, root: Path | None = None) -> None:
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
-	in_the_way = []
-	for rel in arriving:
-		parents = {parent.as_posix() for parent in PurePosixPath(rel).parents}
-		if rel in files or f"{rel}/" in folders or parents & files:
-			in_the_way.append(rel)
-		elif rel.startswith(folders) and (folder / rel).exists():
-			in_the_way.append(rel)
-	return in_the_way
+	target = folder / destination
+	if target.exists() or target.is_symlink():
+		raise ValueError(f"destination already exists: {destination}")
+	git_py_module.read("mv", "--", path, destination, root=root)
 
 
-# ---------------------------------------------------------------------------
-# `@Version Control - Merge`
-# ---------------------------------------------------------------------------
+def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str:
+	# Even a commit that would have nothing to do must refuse here. An
+	# addition to the index of an open merge could be lost on abort.
+	if merge_in_progress(root=root):
+		raise RuntimeError("A merge is open in this folder. Conclude or abort the merge first.")
+	commit = git_py_module.commit_paths(paths, message=message, root=root)
+	if commit is None:
+		raise RuntimeError("There is no commit and no change to commit.")
+	return commit
+
+
+def describe_uncommitted(*, root: Path | None = None) -> str:
+	# Do not make a caller parse status letters or the extra path Git
+	# supplies for a rename. Keep the existing display for a dirty source.
+	lines = []
+	changes = iter(git_py_module.read_paths("status", "--porcelain", "-z", root=root))
+	for entry in changes:
+		lines.append(entry)
+		if "R" in entry[:2] or "C" in entry[:2]:
+			next(changes)
+	return "\n".join(lines)
+
+
+def uncommitted_paths(*, tracked_only: bool = False, root: Path | None = None) -> list[str]:
+	# The working copy can match the last commit even while the index holds
+	# an edit. Include both comparisons, also in a repository with no commits.
+	paths = set(git_py_module.prepared_paths(root=root))
+	paths.update(git_py_module.read_paths("diff", "--name-only", "--no-renames", "-z", root=root))
+	if not tracked_only:
+		paths.update(git_py_module.read_paths("ls-files", "--others", "--exclude-standard", "-z", root=root))
+	return sorted(paths)
+
 
 def merge_in_progress(*, root: Path | None = None) -> bool:
-	# Asked of git, never read from ``.git/MERGE_HEAD``: in a
-	# `@Version Control Worktree` ``.git`` is a file, and ``MERGE_HEAD`` sits
-	# under ``.git/worktrees/<name>/`` of the folder that holds the history.
-	return run_git_raw("rev-parse", "-q", "--verify", "MERGE_HEAD", root=root).returncode == 0
+	return merging_commit(root=root) is not None
 
 
-def preview_merge(*, head: str, commit: str, root: Path | None = None) -> tuple[str, list[str]]:
-	# The tree the merge would give, and each path that conflicts in it. Exit
-	# 1 is a conflicted preview. The tree's id comes first, and the names
-	# follow it. Nothing on disk is touched.
-	result = run_git_raw(
-		"merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", head, commit,
-		root=root,
-	)
-	if result.returncode not in (0, 1):
-		raise RuntimeError(f"git merge-tree failed: {result.stderr.strip()}")
-	tree, *names = result.stdout.split("\0")
-	return tree.strip(), sorted({name for name in names if name})
-
-
-# ---------------------------------------------------------------------------
-# `@Version Control Worktree`
-# ---------------------------------------------------------------------------
-
-@dataclass(frozen=True)
-class Worktree:
-	version_control_branch: str | None
-	bare: bool
-	gone: bool
-
-
-def registered_worktrees(*, root: Path | None = None) -> dict[Path, Worktree]:
-	found: dict[Path, Worktree] = {}
-	for block in run_git("worktree", "list", "--porcelain", root=root).strip().split("\n\n"):
-		fields = dict(line.partition(" ")[::2] for line in block.splitlines())
-		if "worktree" not in fields:
-			continue
-		found[Path(fields["worktree"]).resolve()] = Worktree(
-			version_control_branch=fields.get("branch", "").removeprefix("refs/heads/") or None,
-			bare="bare" in fields,
-			# Git marks an entry prunable when its folder is gone.
-			gone="prunable" in fields,
-		)
-	return found
+def merging_commit(*, root: Path | None = None) -> str | None:
+	# In a linked worktree the state belongs to that folder alone.
+	return commit_of("MERGE_HEAD", root=root)

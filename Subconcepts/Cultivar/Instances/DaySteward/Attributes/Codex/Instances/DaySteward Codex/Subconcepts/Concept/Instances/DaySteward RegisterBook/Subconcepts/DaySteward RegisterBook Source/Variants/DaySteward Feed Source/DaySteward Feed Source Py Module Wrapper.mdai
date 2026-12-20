@@ -12,7 +12,7 @@ import daysteward_feed_source_py_module
 
 ## read_feed
 
-`read_feed` fetches one `@DaySteward Feed Source` at the address in its `@Artifact` and expands repeating events into individual occurrences. After assigning each occurrence a key, `read_feed` writes the results to a file under `.cache/`.
+`read_feed` fetches one `@DaySteward Feed Source` at the address in its `@Artifact` and passes the bytes to `@E Calendar Read Py Module Wrapper`. After pairing each occurrence’s identity with the source name to make a key, `read_feed` writes the results to a file under `.cache/`.
 
 `read_feed` returns a dictionary containing `{file, source, from, to, events, held, unreadable}`. The `file` field gives the `@Grove - Path` of the output file, `source` names the feed, and `from` and `to` mark the span read. The `events` count covers all occurrences read, `held` counts those already in `@DaySteward Calendar`, and `unreadable` counts occurrences that could not be read.
 
@@ -79,7 +79,7 @@ The file at `@DaySteward RegisterBook Source Py Module Wrapper - read_file_path`
 
 The file lists occurrences in order by `starts_at`, then `title`, with `{key, title, starts_at, ends_at, all_day, location, description, cancelled, repeats, held}` for each occurrence.
 
-The `key` combines the source name with the event UID. For a repeating event, the key also includes the time originally scheduled for the occurrence, so rescheduling an occurrence leaves its key intact. For an event without a UID, `read_feed` combines the source name and title with the start time, using the original recurrence time for a moved occurrence.
+`@DaySteward Feed Source - Key` gives the `key`. A move that keeps the same occurrence identity leaves its key intact.
 
 The fields `starts_at`, `ends_at`, `all_day` and `cancelled` follow the `@Database Table` for `@DaySteward Event`, with true and false in place of `1` and `0`. `read_feed` converts times with a time zone to `@Machine - Time` and treats floating times as `@Machine - Time`. An event with a date but no time lasts all day and ends at midnight after its last day. If the feed specifies no end, `ends_at` has no value.
 

@@ -1,0 +1,15 @@
+# Forge Pull Request
+
+The `@External Feature Wrapper` for proposing a merge from one `@Version Control Branch` into another. The proposal has an address where someone can inspect the changes. A caller can open a proposal or update the one already open for that work.
+
+---
+
+## Merge
+
+A caller names the source commit it reviewed. If the source has moved, the request fails. A successful merge preserves `@Version Control - Lineage` and gives the caller the resulting commit.
+
+---
+
+## Checks
+
+A caller can ask for another attempt to start the checks on the proposal.

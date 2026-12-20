@@ -66,7 +66,7 @@ list[Path]
 
 ## generated_paths
 
-The `@Grove - Path` of every `@Probe Cache` output, which is how git names a file, read as `output_paths` reads them. A merge asks it which of the files in conflict are generated, so that each is regenerated and none is merged (`@Bring Staging In - Generated Files Are Regenerated`). Writes nothing.
+The `@Grove - Path` of every `@Probe Cache` output, which is how `@Version Control` names a file, read as `output_paths` reads them. A merge asks it which of the files in conflict are generated, so that each is regenerated and none is merged (`@Bring Staging In - Generated Files Are Regenerated`). Writes nothing.
 
 ### Use
 

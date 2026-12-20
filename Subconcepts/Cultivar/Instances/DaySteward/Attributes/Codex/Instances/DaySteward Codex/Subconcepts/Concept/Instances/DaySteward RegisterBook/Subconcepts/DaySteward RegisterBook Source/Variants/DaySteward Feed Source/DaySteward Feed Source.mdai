@@ -12,22 +12,22 @@ A calendar feed published by its owner at an address supplies only `@DaySteward 
 
 ## Address
 
-The address alone may grant access to a feed, as with a private Google Calendar link. Only the `@Artifact` for the feed stores its address, and code never writes or prints the address.
+The address alone may grant access to a feed, as with a private calendar link. Only the `@Artifact` for the feed stores its address, and code never writes or prints the address.
 
 ---
 
 ## Reading
 
-`@DaySteward Feed Source Py Script` fetches the feed, expands repeating events into individual occurrences over the requested days and assigns each occurrence a key. `@DaySteward Feed Source Py Script` writes the occurrences to a file and returns its path. The `@Agent` reads the file of occurrences to identify which events to include.
+`@DaySteward Feed Source Py Script` fetches the feed. `@E Calendar Read Py Module Wrapper` expands the bytes into occurrences over the requested days. The source pairs each identity with its own name to give the occurrence a local key. `@DaySteward Feed Source Py Script` writes the occurrences to a file and returns its path. The `@Agent` reads the file of occurrences to identify which events to include.
 
 ---
 
 ## Key
 
-An event takes its `@DaySteward Event - Key` from its UID. For each occurrence of a repeating event, the key also includes the time originally scheduled for that occurrence. When the owner reschedules an event or occurrence, the key stays the same and the calendar updates the time on the existing event.
+The source name and the occurrence identity from `@E Calendar Read Py Module Wrapper - read_icalendar` determine the `@DaySteward Event - Key`. A rescheduled occurrence that keeps its identity updates the existing event.
 
 ---
 
 ## Time
 
-`@DaySteward Feed Source Py Script` converts times with a time zone to `@Machine - Time` and treats times without a zone as `@Machine - Time`. An event with a date but no time is an all-day event under `@DaySteward Event - Time`.
+`@E Calendar Read Py Module Wrapper` converts times with a time zone to `@Machine - Time` and treats times without a zone as `@Machine - Time`. An event with a date but no time is an all-day event under `@DaySteward Event - Time`.

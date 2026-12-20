@@ -4,101 +4,28 @@
 
 ## Misses
 
+The same habits that lead an `@Agent` to fall short of `@The System - Promises` can keep the next `@Agent` from seeing where the work fell short.
+
 ### Long-Living
 
-An `@Agent` misses this when it writes a claim that nothing carries out, or leaves a claim standing after what carried it out has changed.
+An `@Agent` writes a claim that nothing carries out, or leaves the claim standing after what carried it out has changed. Whoever takes the claim at its word builds the next change on it.
 
 #### Drift
 
-Drift builds up across one `@AI Session` after another: each change is reasonable on its own, and the sum drifts from one design. An `@Agent` made most of it, and misses it for the same reasons it made it.
+Each `@AI Session` can leave the part it touched better than it found it. Only someone who reads the parts together may notice how far they have drifted from one design.
 
 ### Idiomatic
 
-An `@Agent` misses this when it brings its own mental model to a problem an earlier `@AI Session` already solved, and solves the problem again in a shape of its own.
+An `@Agent` recognizes a familiar problem and solves it the way it knows. An earlier `@AI Session` may already have solved the same problem here in a shape the `@Agent` overlooked.
 
 ### Simplicity
 
-An `@Agent` misses this because it overbuilds: it closes every gap with the same intensity, whether or not the gap matters.
-
-An `@Agent` misses this because adding is cheaper for it than understanding what already exists, so where overlapping work sits in several places, adding another won over fixing the one that was there.
+An `@Agent` can give every gap the same attention, however little turns on closing it. Where several parts already do much the same work, adding another can be easier than finding out how the others came to overlap.
 
 ### Discoverability
 
-An `@Agent` misses this in both directions: what it understood stays in `@AI Chat`, where the `@Grove` can't reach it, or it writes down so much that what a reader needs is buried under what they would have done anyway.
+What an `@Agent` learned can stay in `@AI Chat`, out of reach of the next `@AI Session`. An `@Agent` that writes down everything it learned can bury the one thing a reader needs under all the things the reader would have done anyway.
 
----
+### Self-Contained
 
-## Catches
-
-### Half-Solution
-
-A scaffold built to work around a foundational claim that nobody thought to challenge. It is broken, or more complicated than the problem it serves, and the fix is to challenge the claim.
-
-#### `@Example Block`
-
-The `@<Book>` `@Spec` describes, "Writing the due date on the inside of the `@<Book>`" when it is checked out. This is followed literally, and dates and names start to be written directly on the inside cover.
-
-##### Bad
-
-A later `@Agent` notices the front cover on a `@<Book>` is getting full, so it creates `@<Rebind the Front Cover of a Book>`.
-
-##### Good
-
-Create `@<Circulation Card>` and do it the right way.
-
-### Impractical Edge Case
-
-A solution designed for a problem that was never likely to arise. It costs, exponentially, whatever it takes to read and keep, and protects nothing.
-
-#### `@Example Block`
-
-A `@<Book>` has both a `@<Binding Procedure>` and a `@<Shelving Procedure>`, which are followed at different times.
-
-An `@Agent` notices that: 
-
-A. During the `@<Binding Procedure>`, it mentions, "before the `@<Book>` has a cover"
-B. During the `@<Shelving Procedure>`, it mentions, "look on the cover of the `@<Book>` for its call number."
-
-##### Bad
-
-The `@Agent` realizes it would not know what to do if asked to shelve a book with no cover, so it invents, "`@<Find a Call Number from a Title>`", without realizing, we would never shelve a book with no cover; that doesn't need to be said.
-
-##### Good
-
-Leave it alone.
-
-### Carve Outs
-
-A part that names another part, to make an exception for it or to send it down a path of its own.
-
-#### `@Example Block`
-
-A library has a contest where children can submit their journals to be bound and stored on a special shelf to "check out". 
-
-##### Bad
-
-File a variant of `@<Book>`, along with introducing special steps in "bind", "enter", and "check out", specifically for children's books. Many parts are skipped, and simplified.
-
-This adds unneeded complexity for a procedure that's quite different, and quite underused, at its core.
-
-##### Good
-
-Leave the original, main, working system alone. `@<Child Book Submission>` becomes its own `@Concept` with its own procedures.
-
----
-
-## Results
-
-### Structural, Not Specific
-
-#### `@Example Block`
-
-One `@<Book>` has a different font, different from all the rest.
-
-##### Bad
-
-Return that single `@<Book>` as a singular finding, and recommend to update it to match the rest.
-
-##### Good
-
-Point out the structural issue, that there is no way to regulate or check which `@<Book>`s are using which fonts, and give several suggestions to close that gap, from a variety of different solution levels. Even if one of the options given is to, "quickly update it to match, defer until later," the focus is on observation and study of the structural issue instead of focusing on every single thing that has gotten misaligned.
+An `@Agent` can rely on a tool that happens to be installed on one `@Machine`. Someone planting the same `@Grove` on another `@Machine` has only what the `@Grove` brings along or knows to ask for.

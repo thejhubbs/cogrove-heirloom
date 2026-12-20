@@ -10,157 +10,31 @@ import version_control_py_module
 
 ---
 
-## run_git_raw
+## SYSTEM_NAME
 
-Run one git `@Command - Line` rooted at `root` and return the raw `CompletedProcess` without raising.
+The name of the system that answers requests, for display in a report.
 
-### Use
-
-```
-run_git_raw(
-	<args>...,
-	stdin_text=<stdin_text>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### args
-
-##### Description
-
-The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
-
-##### Positional
-
-##### Repeatable
-
-##### Type
-
-str
-
-#### stdin_text
-
-##### Description
-
-Text fed to git's stdin — the channel for payloads too large for argv, e.g. a NUL-separated `--pathspec-from-file=-` pathspec.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### root
-
-##### Description
-
-The `@Folder` git runs in. Defaults to `py_bootstrap.GROVE_FOLDER_ROOT`.
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-subprocess.CompletedProcess[str]
-
----
-
-## run_git
-
-`run_git_raw` that returns stdout on exit 0 and raises `RuntimeError` on non-zero exit.
-
-### Use
-
-```
-run_git(
-	<args>...,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### args
-
-##### Description
-
-The git subcommand and its arguments, one string each, such as `"status", "--short"`. `git` itself is left out.
-
-##### Positional
-
-##### Repeatable
-
-##### Type
-
-str
-
-#### root
-
-##### Description
-
-The `@Folder` git runs in. Defaults to `py_bootstrap.GROVE_FOLDER_ROOT`.
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
+### Type
 
 str
 
 ---
 
-## run_git_list
+## current_commit
 
-`run_git` for a `@Command - Run` that ends each name it lists with a NUL, as `-z` has one do. A name is kept whole whatever it holds, a line break included.
+The commit open in this `@Version Control Worktree`.
 
 ### Use
 
 ```
-run_git_list(
-	<args>...,
+current_commit(
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### args
-
-##### Description
-
-The git subcommand and its arguments, one string each, such as `"ls-files", "-z"`. `git` itself is left out.
-
-##### Positional
-
-##### Repeatable
-
-##### Type
-
-str
-
 #### root
-
-##### Description
-
-The `@Folder` git runs in. Defaults to `py_bootstrap.GROVE_FOLDER_ROOT`.
 
 ##### Type
 
@@ -174,114 +48,24 @@ None
 
 #### Type
 
-list[str]
+str
 
 ### Raises
 
-`RuntimeError` when git exits non-zero.
-
----
-
-## REMOTE_NAME
-
-The `@Version Control - Remote` that each call here asks, `origin`.
-
-### Type
-
-str
-
----
-
-## UPSTREAM_NAME
-
-The `@Version Control - Remote` a `@Grove` was planted from (`@Create a Grove - Steps - Upstream`), `upstream`. No call here asks it.
-
-### Type
-
-str
-
----
-
-## has_remote
-
-Whether this `@Version Control Repository` has a `@Version Control - Remote` named `origin`.
-
-### Use
-
-```
-has_remote()
-```
-
-### Returns
-
-#### Type
-
-bool
-
----
-
-## fetch
-
-Fetch from the remote named `origin`, signed in as git itself is on the `@Machine`, and say what went wrong where it did. Nothing is forced: git refuses a refspec whose two sides have parted. A remote that wants a password is not asked for one, and one that gives no answer is given up on after `seconds`.
-
-### Use
-
-```
-fetch(
-	<refspecs>...,
-	seconds=<seconds>
-)
-```
-
-### Arguments Table
-
-#### refspecs
-
-##### Description
-
-Each refspec git is given, one string each, such as `"<version_control_branch>:<version_control_branch>"`.
-
-##### Positional
-
-##### Repeatable
-
-##### Type
-
-str
-
-#### seconds
-
-##### Description
-
-How long the remote is waited on.
-
-##### Type
-
-int
-
-##### Default
-
-60
-
-### Returns
-
-`None` once the fetch is made. Otherwise one line saying why it was not, in git's own words, with any sign-in the remote's address holds left out.
-
-#### Type
-
-str | None
+`RuntimeError` if there is no current commit.
 
 ---
 
 ## commit_of
 
-The commit `name` resolves to, or `None` where this `@Version Control Repository` holds none under that name. A tag that holds an object of its own is followed to its commit.
+Resolve the id or name of a commit or a `@Version Control - Tag` to the full commit id. Return `None` when it names no commit here.
 
 ### Use
 
 ```
 commit_of(
 	<name>,
+	id_only=<id_only>,
 	root=<root>
 )
 ```
@@ -289,10 +73,6 @@ commit_of(
 ### Arguments Table
 
 #### name
-
-##### Description
-
-A commit's id, or any name git resolves to one, such as `refs/heads/main`.
 
 ##### Positional
 
@@ -302,11 +82,103 @@ A commit's id, or any name git resolves to one, such as `refs/heads/main`.
 
 str
 
-#### root
+#### id_only
 
 ##### Description
 
-The `@Folder` to ask, where it is not the one the code runs in.
+Accept only a full or unambiguous abbreviated commit id. Ignore any `@Version Control Branch` or `@Version Control - Tag` with the same spelling.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## valid_commit_id
+
+Whether the text has the form of a full or abbreviated commit id. Use `## commit_of` with `id_only` to check which commit it identifies.
+
+### Use
+
+```
+valid_commit_id(
+	<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## common_commit
+
+A most recent commit the two histories share, or `None` if they share none.
+
+### Use
+
+```
+common_commit(
+	left=<left>,
+	right=<right>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### left
+
+##### Required
+
+##### Type
+
+str
+
+#### right
+
+##### Required
+
+##### Type
+
+str
+
+#### root
 
 ##### Type
 
@@ -326,7 +198,7 @@ str | None
 
 ## is_ancestor
 
-Whether `descendant` holds `ancestor`: true when the two are one commit, or when `ancestor` is somewhere in `descendant`'s history.
+Whether the history of `descendant` includes `ancestor`. Each commit includes itself.
 
 ### Use
 
@@ -342,10 +214,6 @@ is_ancestor(
 
 #### ancestor
 
-##### Description
-
-A commit, by its id or any name git resolves to one.
-
 ##### Required
 
 ##### Type
@@ -354,10 +222,6 @@ str
 
 #### descendant
 
-##### Description
-
-A commit, given the same way.
-
 ##### Required
 
 ##### Type
@@ -365,10 +229,6 @@ A commit, given the same way.
 str
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -386,29 +246,439 @@ bool
 
 ### Raises
 
-`RuntimeError` when git cannot compare the two, as when one of them is no commit this `@Version Control Repository` holds.
+`RuntimeError` when either commit is unknown.
 
 ---
 
-## current_version_control_branch
+## commits
 
-The `@Version Control Branch` the folder is on, or `None` when its `HEAD` is detached.
+The commits held at `until` and absent at `since`, newest first, each by id and title.
 
 ### Use
 
 ```
-current_version_control_branch(
+commits(
+	since=<since>,
+	until=<until>,
+	integrations_only=<integrations_only>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### since
 
 ##### Description
 
-The `@Folder` to ask, where it is not the one the code runs in.
+`None` takes the whole history.
+
+##### Required
+
+##### Type
+
+str | None
+
+#### until
+
+##### Required
+
+##### Type
+
+str
+
+#### integrations_only
+
+##### Description
+
+Give only the merges onto this line of work. Leave out merges within the work they brought in.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[tuple[str, str]]
+
+---
+
+## first_commits
+
+Each starting point in the history of `commit`, by id and title.
+
+### Use
+
+```
+first_commits(
+	<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[tuple[str, str]]
+
+---
+
+## commit_count
+
+How many commits `until` holds that `since` lacks.
+
+### Use
+
+```
+commit_count(
+	since=<since>,
+	until=<until>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### since
+
+##### Required
+
+##### Type
+
+str
+
+#### until
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+int
+
+---
+
+## changed_paths
+
+Each path that changed between the commits. A move gives both paths.
+
+### Use
+
+```
+changed_paths(
+	old=<old>,
+	new=<new>,
+	removed_only=<removed_only>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### old
+
+##### Required
+
+##### Type
+
+str
+
+#### new
+
+##### Required
+
+##### Type
+
+str
+
+#### removed_only
+
+##### Description
+
+Give only paths `old` holds and `new` lacks.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## same_files
+
+Whether the two commits hold the same files at the same paths, with the same contents and permissions.
+
+### Use
+
+```
+same_files(
+	left=<left>,
+	right=<right>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### left
+
+##### Required
+
+##### Type
+
+str
+
+#### right
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## join_history
+
+Give the current line of work a shared history through `commit` and return the new commit id. Keep every file as it stands, including uncommitted work.
+
+### Use
+
+```
+join_history(
+	<commit>,
+	expected=<expected>,
+	message=<message>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` if the current commit has moved from `expected`.
+
+---
+
+## holds_path
+
+Whether the commit holds this file or folder.
+
+### Use
+
+```
+holds_path(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## text_at
+
+The text of this file at the given commit, or `None` if the path was absent.
+
+### Use
+
+```
+text_at(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
 
 ##### Type
 
@@ -426,25 +696,93 @@ str | None
 
 ---
 
-## paths_held_by_add
+## folders_at
 
-Each path that `@Version Control - Add` holds in the `@Folder`, sorted.
+The names of the immediate subfolders at the given commit. Return `None` if the folder was absent.
 
 ### Use
 
 ```
-paths_held_by_add(
+folders_at(
+	<path>,
+	commit=<commit>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
 #### root
 
-##### Description
+##### Type
 
-The `@Folder` to ask, where it is not the one the code runs in.
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str] | None
+
+---
+
+## folders_under
+
+The paths of the folders held under `path` at the given commit, at every depth.
+
+### Use
+
+```
+folders_under(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
 
 ##### Type
 
@@ -459,28 +797,503 @@ None
 #### Type
 
 list[str]
+
+---
+
+## tags
+
+Each local `@Version Control - Tag` whose name starts with `prefix`, keyed by name. Give its value to `## commit_of` to read the commit.
+
+### Use
+
+```
+tags(
+	prefix=<prefix>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### prefix
+
+##### Type
+
+str
+
+##### Default
+
+""
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+---
+
+## make_tag
+
+Name the commit with a local `@Version Control - Tag`.
+
+### Use
+
+```
+make_tag(
+	<name>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is already taken.
+
+---
+
+## ignore_files
+
+Give the text of each file that keeps paths out of the history and allows selected paths back into searches. No file is written.
+
+### Use
+
+```
+ignore_files(
+	<groups>,
+	ignored_source=<ignored_source>,
+	searchable_source=<searchable_source>
+)
+```
+
+### Arguments Table
+
+#### groups
+
+##### Description
+
+Each group gives a label, the patterns to ignore and the subset to keep searchable. Keep the given order.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[tuple[str, tuple[str, ...], tuple[str, ...]]]
+
+#### ignored_source
+
+##### Description
+
+Tell a reader where to change the exclusions.
+
+##### Required
+
+##### Type
+
+str
+
+#### searchable_source
+
+##### Description
+
+Tell a reader where to change the exceptions.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The text to write at each relative path.
+
+#### Type
+
+dict[str, str]
+
+---
+
+## listed_paths
+
+The tracked files and new files outside `@Version Control - Ignored`, once each as relative paths.
+
+### Use
+
+```
+listed_paths(
+	name=<name>,
+	under=<under>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Description
+
+Limit the list to this file name or pattern, at any depth.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### under
+
+##### Description
+
+Limit the list to this folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## ignored_paths
+
+Each ignored path in folders of the given name under `under`, at any depth.
+
+### Use
+
+```
+ignored_paths(
+	under=<under>,
+	folder=<folder>,
+	name=<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### under
+
+##### Required
+
+##### Type
+
+str
+
+#### folder
+
+##### Description
+
+One folder name.
+
+##### Required
+
+##### Type
+
+str
+
+#### name
+
+##### Description
+
+Limit the list to this file name or pattern.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## tracked_paths
+
+Each `@Version Control - Tracked` path in the folder, once and in order.
+
+### Use
+
+```
+tracked_paths(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## move_path
+
+Move one tracked file or folder, keeping it tracked. The move remains uncommitted.
+
+### Use
+
+```
+move_path(
+	<path>,
+	destination=<destination>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### destination
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`ValueError` if the destination exists. `RuntimeError` if the move fails, including for an untracked source.
+
+---
+
+## commit_paths
+
+Commit the changes at the given paths with one message, including new files and deletions. A folder stands for its contents. Leave work at other paths alone, including work already prepared for a commit.
+
+### Use
+
+```
+commit_paths(
+	<paths>,
+	message=<message>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+Literal paths relative to the folder.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The new commit id or, when the paths are unchanged, the current id.
+
+#### Type
+
+str
+
+### Raises
+
+`ValueError` for a path outside the folder. `RuntimeError` if a merge is open, the commit fails or there is no commit to return.
+
+---
+
+## describe_uncommitted
+
+A description of unfinished work for display, including new files. An empty string means the folder is clean. For the paths themselves use `## uncommitted_paths`.
+
+### Use
+
+```
+describe_uncommitted(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
 
 ---
 
 ## uncommitted_paths
 
-Each path that is `@Version Control - Uncommitted` in the `@Folder`, sorted, as `git status` lists them.
+Each `@Version Control - Uncommitted` path, sorted. Include work another author has prepared, even if the file on disk has since changed back.
 
 ### Use
 
 ```
 uncommitted_paths(
+	tracked_only=<tracked_only>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### tracked_only
 
 ##### Description
 
-The `@Folder` to ask, where it is not the one the code runs in.
+Leave out new files outside the care of `@Version Control`.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### root
 
 ##### Type
 
@@ -495,78 +1308,12 @@ None
 #### Type
 
 list[str]
-
----
-
-## untracked_in_the_way
-
-Each path that `new` holds and `old` lacks at which the folder holds a file git does not track, whether or not git ignores it. Git writes a tracked file over an ignored one without a word, and refuses over an untracked one, so a caller that is about to move the folder from `old` to `new` names each such path first and moves nothing. It reads the folder and changes nothing in it.
-
-### Use
-
-```
-untracked_in_the_way(
-	old=<old>,
-	new=<new>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### old
-
-##### Description
-
-The commit the folder holds, given as `commit_of` takes one.
-
-##### Required
-
-##### Type
-
-str
-
-#### new
-
-##### Description
-
-What the folder would hold after the move: a commit, or a tree such as the one `preview_merge` gives.
-
-##### Required
-
-##### Type
-
-str
-
-#### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-list[str]
-
-### Raises
-
-`RuntimeError` when git cannot compare the two.
 
 ---
 
 ## merge_in_progress
 
-Whether a `@Version Control - Merge` is open in the `@Folder`. A `@Version Control Worktree` keeps `MERGE_HEAD` outside its own `@Folder`, so git is asked.
+Whether a `@Version Control Merge` is open in this folder.
 
 ### Use
 
@@ -579,10 +1326,6 @@ merge_in_progress(
 ### Arguments Table
 
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -600,51 +1343,21 @@ bool
 
 ---
 
-## preview_merge
+## merging_commit
 
-What merging `commit` into `head` would give, read with `git merge-tree` and without touching the folder: the id of the tree the merge would leave, and each path that would conflict in it, sorted. The tree is written into the object store of the `@Version Control Repository` and nothing points at it.
+The commit an open `@Version Control Merge` is bringing into this folder, or `None` if no merge is open.
 
 ### Use
 
 ```
-preview_merge(
-	head=<head>,
-	commit=<commit>,
+merging_commit(
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### head
-
-##### Description
-
-The commit merged into, given as `commit_of` takes one.
-
-##### Required
-
-##### Type
-
-str
-
-#### commit
-
-##### Description
-
-The commit brought in, given the same way.
-
-##### Required
-
-##### Type
-
-str
-
 #### root
-
-##### Description
-
-The `@Folder` to ask, where it is not the one the code runs in.
 
 ##### Type
 
@@ -658,56 +1371,4 @@ None
 
 #### Type
 
-tuple[str, list[str]]
-
-### Raises
-
-`RuntimeError` when git cannot preview the merge, as when the two share no history.
-
----
-
-## Worktree
-
-Frozen `version_control_branch` (the `@Version Control Branch` open there, or `None` when none is), `bare` (whether it is a `@Version Control Repository` with no files of its own), and `gone` (whether its `@Folder` was deleted), for one `@Version Control Worktree`.
-
----
-
-## registered_worktrees
-
-Each `@Version Control Worktree` git has registered for the `@Version Control Repository`, the first `@Folder` of it included, and one whose `@Folder` was deleted included.
-
-### Use
-
-```
-registered_worktrees(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Description
-
-Any `@Folder` of the `@Version Control Repository`. Defaults to `py_bootstrap.GROVE_FOLDER_ROOT`.
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-Each resolved `@Folder` path to its `Worktree`.
-
-#### Type
-
-dict[Path, Worktree]
-
-### Raises
-
-`RuntimeError` when git cannot list them.
+str | None

@@ -1,20 +1,30 @@
 # GitHub Forge
 
+GitHub hosts repositories at `github.com`. `@Forge Authentication` accepts their HTTPS and SSH addresses. For a transfer, it gives `@Version Control Remote` an HTTPS address and the token that `gh auth token --hostname github.com` returns on this `@Machine`.
+
+---
+
+## Repository Name
+
+GitHub accepts 1 to 100 letters, digits, hyphens, underscores and periods. `@Forge Repository` refuses `.`, `..`, an ending of `.git` and any name GitHub would rewrite.
+
 ---
 
 ## Permissions
 
+The login of `gh` can reach every repository on the account. A fine-grained token can limit which repositories it reaches. Its `### Administration at write` permission covers both creation and deletion.
+
 ### Contents at write
 
-The caller can make a `@Version Control - Push` and create a `@Version Control Forge - Release Page`.
+The caller can make a `@Version Control Remote - Push`, merge a `@Version Control Forge - Pull Request` and create a `@Version Control Forge - Release Page`.
 
 ### Workflows at write
 
-The caller can include the file for a `@Version Control Forge - Check` in a `@Version Control - Push`.
+The caller can include the file for a `@Version Control Forge - Check` in a `@Version Control Remote - Push`.
 
 ### Pull requests at write
 
-The caller can open and merge a `@Version Control Forge - Pull Request`.
+The caller can open and update a `@Version Control Forge - Pull Request`.
 
 ### Actions at read
 
@@ -28,7 +38,9 @@ Permission to create a `@Version Control Repository` and change its settings als
 
 ## Squash and Rebase
 
-Squash and rebase are alternative ways to merge a `@Version Control Forge - Pull Request`. The owner of a `@Version Control Repository` can disable each method separately.
+Squash and rebase both replace the commits under review. To preserve `@Version Control - Lineage`, `@Forge Repository` enables merge commits and disables squash and rebase. To free the name after a merge, it can also enable automatic deletion of the source `@Version Control Branch`.
+
+`@Forge Pull Request` gives GitHub the reviewed commit id and asks for a merge commit. The title ends with `(#<number>)`, which GitHub links to the proposal. Closing and reopening the proposal gives a missing check another chance to start.
 
 ---
 
@@ -40,4 +52,50 @@ On a free account, GitHub offers no `## Branch Protection` for any `@Version Con
 
 ## Check File
 
-The file that defines a `@Version Control Forge - Check` belongs under `.github/workflows/`.
+`@Forge Check` looks for `.github/workflows/<name>.yml` in the runs of GitHub Actions. A proposed merge uses the `pull_request` event. Work already shared uses `push`. The account pays for private runs out of its allowance of minutes.
+
+For a contribution from another repository, the proposed changes can alter the file that runs. A first-time contributor may need the owner's approval before the run starts.
+
+---
+
+## From a Terminal
+
+Use the owner and repository from the address being worked on. A name alone can refer to a different repository on the signed-in account.
+
+### Sign In
+
+Only `@The User` signs in. Give them `gh auth login --scopes workflow` to run in their own terminal. The `workflow` scope lets a push carry a check file. `gh auth refresh --scopes <scope>` adds a missing scope. `gh auth status --hostname github.com` checks the login. Read what it prints, since some versions exit 0 for a login that failed. Never print the token.
+
+### Rename
+
+`gh repo rename <new-name> --repo <owner>/<old-name>` changes the name. GitHub redirects the old address until another repository takes that name. Change the address in each clone.
+
+### Archive or Delete
+
+`gh repo archive <owner>/<name>` closes the repository to new work and keeps it readable. `gh repo delete <owner>/<name>` removes it for good. Each requires a request from `@The User` for that repository under `@Repository Administration - Care`.
+
+### Verify the Host
+
+Compare the SSH host key against the keys GitHub publishes through `gh api meta` before trusting it on a new `@Machine`.
+
+### Publish a Missing Page
+
+For an approved page whose tag already exists, use `gh release create <version> --repo <owner>/<name> --verify-tag --title "<title>" --notes "<text>"`. Pass the complete approved title and notes as single arguments.
+
+---
+
+## Configuration
+
+`@MachineAI Dependency` declares the `gh` `@Command` and its minimum version. The `gh` entries under `@Mac OS - Package Manager` and `@Ubuntu OS - Package Manager` give the sources. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` describes a sign-in shared with Windows.
+
+The `## Assets Table` identifies the file for `@Remote Quality Gate`. Its events, jobs and time limit belong here. The `git config` lines belong to `@Git - Configuration`.
+
+---
+
+## Assets Table
+
+### Workflow File
+
+#### Path
+
+`/.github/workflows/quality-gate.yml`

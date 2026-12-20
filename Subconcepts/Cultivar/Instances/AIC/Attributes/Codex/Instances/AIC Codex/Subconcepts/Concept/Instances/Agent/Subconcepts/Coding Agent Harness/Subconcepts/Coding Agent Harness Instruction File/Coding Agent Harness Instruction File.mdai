@@ -1,14 +1,14 @@
 # Coding Agent Harness Instruction File
 
-An `AGENTS.md` that brings an `@Agent` to `@Start a Session` on its first turn in a `@Grove`.
+The `AGENTS.md` that tells an `@Agent` how to begin work in a `@Grove`.
 
 ---
 
 ## Entry into a `@Grove`
 
-Each supported `@Coding Agent Harness` gives an `@Agent` working at the `@Grove` `@Folder - Root` the instructions in `AGENTS.md` there before it begins work. The instructions bring the `@Agent` to `@Start a Session Skill` through `@Start a Session Py Script Wrapper`.
+Each supported `@Coding Agent Harness` gives an `@Agent` working at the `@Grove` `@Folder - Root` the instructions in `AGENTS.md` there before it begins work. The `@Agent - Live` opens an `@AI Session` through `@Start a Session Py Script Wrapper`. Every `@Agent` gets its own instructions through `@Prepare an Agent Py Script Wrapper`.
 
-The same holds for the `@Agent - Subagent`s an `@Agent - Orchestrator` chooses under `@Agent Standard - Means of Dispatch`.
+Under `@Agent Standard - Means of Dispatch` the `@Agent - Orchestrator` chooses an `@Agent - Subagent` that receives these instructions.
 
 ---
 

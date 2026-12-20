@@ -6,13 +6,13 @@ Put what new work brought into a `@Grove` to use there, so that the `@Grove` run
 
 ## Why It Is Needed
 
-Git carries each tracked file and nothing else. A package, a database and a running program each stay as they were until something brings them in line with the files that arrived.
+`@Version Control` carries each tracked file and nothing else. A package, a database and a running program each stay as they were until something brings them in line with the files that arrived.
 
 ---
 
 ## One Owner
 
-Each `@Workflow` that brings work into a `@Grove` ends in this one, and takes none of its steps itself. A step that arriving work comes to need is added here, or is filed by the `@Cultivar` that needs it.
+Each `@Workflow` that brings work into a `@Grove` leaves installation to `@Install What Arrived`. Each `@Concept` keeps its own steps beside the work they apply to.
 
 ---
 
@@ -22,13 +22,25 @@ Each `@Workflow` that brings work into a `@Grove` ends in this one, and takes no
 
 `@Install Dependencies` runs first, whatever arrived, since every other step runs on what it installs.
 
-### Each `@Cultivar`
+### Each Participating `@Concept`
 
-Each filed `@Instance` of `@Grove Arrival Cultivar Hook` then takes its own steps. None is named here, and one that fails holds up no other.
+Once `@Install Dependencies` succeeds, `@Install What Arrived` collects every section for `### Runs When Work Arrives`. A failure in one leaves the others free to run.
 
 ### What the `@Grove` Still Lacks
 
 `@Check a Grove` runs last, and what it finds is cleared as `@Install a Grove` clears it.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Runs When Work Arrives
+
+A `@Concept` uses this `@Heading Hook` when it needs to bring something outside `@Version Control` into line with the files that arrived. On its `@Spec`, the `@Concept` says what it brings up to date.
+
+For each section, `@Install What Arrived` calls `install()` on the `@Py Module` of the `@Concept` with no arguments. The `@Function` returns a list of steps in the form `@Install What Arrived Py Module Wrapper - step` gives.
+
+Since `@Install What Arrived` calls `install()` on every arrival, each `@Concept` decides whether it has work to do. It holds back any step that could lose work of `@The User` and reports the reason for an `@Agent` to judge.
 
 ---
 

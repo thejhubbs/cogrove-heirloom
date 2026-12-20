@@ -25,7 +25,7 @@ def detected_instance(environ: Mapping[str, str]) -> Path | None:
 
 
 def not_detected_warning() -> str:
-	return "Could not identify one `@Coding Agent Harness` for this `@AI Session`"
+	return "Could not identify one `@Coding Agent Harness` for this `@Agent`"
 
 
 def child_environment(environ: Mapping[str, str]) -> dict[str, str]:
@@ -33,3 +33,10 @@ def child_environment(environ: Mapping[str, str]) -> dict[str, str]:
 	for key in _signals():
 		child.pop(key, None)
 	return child
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	harness = detected_instance(environ)
+	if harness is None:
+		return "warn", not_detected_warning()
+	return "ok", harness.stem

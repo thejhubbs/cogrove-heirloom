@@ -44,3 +44,5 @@ Until it is filled or stubbed, a `@Concept Reference` to it is broken. That is t
 
 A 1:1 `@Artifact` is `<Concept> Artifact`. 
 The name of a 1:M `@Artifact` is custom. 
+
+The file of an `@Artifact` goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. The parent of a 1:1 `@Artifact` is the `@Concept` its name carries.

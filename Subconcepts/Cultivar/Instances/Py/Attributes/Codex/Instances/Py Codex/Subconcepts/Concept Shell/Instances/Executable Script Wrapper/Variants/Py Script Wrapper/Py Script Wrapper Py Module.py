@@ -32,7 +32,7 @@ class _RefusingArgumentParser(argparse.ArgumentParser):
 def pycli_parser(*, file: str, argv: list[str] | None = None) -> argparse.Namespace:
 	py_lib_py_module.configure_utf8_stdout()
 
-	# Beside the file on disk, not through the git index: `@Py CLI`
+	# Read the adjacent file directly. `@Py CLI`
 	# discovers each `@Py Script` and each `@Py Service` by walking the
 	# filesystem, so an untracked one must still find its
 	# `@Executable Wrapper`.

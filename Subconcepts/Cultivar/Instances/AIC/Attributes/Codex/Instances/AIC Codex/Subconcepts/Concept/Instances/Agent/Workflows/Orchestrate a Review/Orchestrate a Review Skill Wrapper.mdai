@@ -1,0 +1,40 @@
+# Orchestrate a Review Skill Wrapper
+
+A large review, a second opinion on what a review found, a review that returns too much noise.
+
+---
+
+## Use
+
+```
+`@Orchestrate a Review Skill`
+`@Skill`: <Skill>
+```
+
+---
+
+## Arguments Table
+
+### `@Skill`
+
+#### Description
+
+The work to have done and then filtered. It is mostly meant for a `@Skill` that reviews something.
+
+#### Required
+
+#### Values
+
+The call of a `@Skill`, with the arguments it takes.
+
+---
+
+## Outcome
+
+An `@AI Chat - Report`, sorted into `@Impact Buckets`.
+
+---
+
+## Promise
+
+`@The User` will hear what the review means for their work, and can rely on each finding they are given. Small faults will be put right without troubling them, and whatever would change the work itself will wait for their decision.

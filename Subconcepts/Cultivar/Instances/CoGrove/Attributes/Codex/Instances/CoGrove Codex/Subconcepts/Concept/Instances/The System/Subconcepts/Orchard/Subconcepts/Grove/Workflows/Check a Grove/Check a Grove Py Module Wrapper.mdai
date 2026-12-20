@@ -12,7 +12,7 @@ import check_a_grove_py_module
 
 ## check
 
-Run every check below against the `@Grove` it runs in and `environ`. Returns `ok`, `root`, and `checks`, each `{ "name", "status", "detail" }` with `status` one of `ok`, `warn`, `fail`; `ok` is false when any check fails. A check that raises is reported with the exception, as `warn` for `ide extensions` and `connectors`, and `fail` for each other check; nothing propagates.
+Run the checks below and those collected through `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`. Return `root`, `checks` and `ok`. Each entry in `checks` gives `name`, `status` and `detail`. A status of `fail` makes `ok` false. A status of `ok` or `warn` leaves it alone.
 
 ### Use
 
@@ -28,7 +28,7 @@ check(
 
 ##### Description
 
-The environment the `harness` check detects from. Defaults to the process environment.
+The environment passed to each `check_grove`. Defaults to the process environment.
 
 ##### Type
 
@@ -58,11 +58,13 @@ dict
 
 ### git
 
-`fail` when `root` has no `@Version Control Repository` or no `HEAD`. Otherwise each kind of `@Grove` has its own warnings, which share the one detail. A `@Work Grove` warns when there is no `@Staging Branch`. The `@Heirloom` warns when it is on any `@Version Control Branch` but the `@Main Branch` or the `@Staging Branch`, or on a detached `HEAD`. Any other `@Grove` warns for each of the `@Main Branch` and the `@Staging Branch` that does not exist, and when it is on any `@Version Control Branch` but the `@Dev Branch` or on a detached `HEAD`. A missing `@Main Branch` or `@Staging Branch` is named with the `@Command - Line` that makes it: `git fetch origin <version_control_branch>:<version_control_branch>` where the `@Version Control Repository` has a `@Version Control - Remote` named `origin`, and otherwise `git branch` from the other of the two. Such a `@Grove - Primary` off the `@Dev Branch` is given `git switch dev` where the `@Dev Branch` exists, and `git switch -c dev staging` where it does not. When nothing warns, the detail names `HEAD` and the `@Version Control Branch` the `@Grove` is on.
+`fail` when `root` has no `@Version Control Repository` or no current commit. A `@Version Control Repository` that cannot be read gives `fail` as well, with the reason in the detail. A `@Work Grove` warns when there is no `@Staging Branch`. The `@Heirloom` warns unless it is on the `@Main Branch` or the `@Staging Branch`. Any other `@Grove` warns for a missing `@Main Branch` or `@Staging Branch` and when the folder is off the `@Dev Branch`.
+
+Each warning includes the appropriate `@Command - Line` from `@Version Control Branch Py Module Wrapper - missing_branch_instruction` or `@Version Control Branch Py Module Wrapper - open_branch_instruction` where one applies. When nothing warns, the detail names the current commit and the `@Version Control Branch`.
 
 ### git identity
 
-`fail` when `user.name` or `user.email` is unset.
+`fail` when `@Version Control Repository Py Module Wrapper - commit_identity` reports a missing name or email.
 
 ### venv
 
@@ -76,22 +78,6 @@ dict
 
 `warn` when `package.json` is missing, when npm is not on PATH, or when `npm ls` over the whole tree names a problem, such as a package that `node_modules/` lacks or holds at a version its range does not allow. The detail gives the first problem npm names, and how many more there are.
 
-### ide extensions
+### requirement checks
 
-`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `warn` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names who declares each missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`. A check that raises gives a `warn`. Never `fail`.
-
-### gh login
-
-`warn` when `root` has an `origin`, is not the `@Heirloom`, and `@Remote Repository Py Module Wrapper - signed_in` is false. The detail ends with `gh auth login --scopes workflow`.
-
-### connectors
-
-Checks the running harness, or the first preference where no single harness is detected. `warn` for each of `@Dependency - Connectors` that `@Coding Agent Harness Connector Py Module Wrapper - connectors_on` does not name, compared without case; the detail names who declares each, and ends with `@Coding Agent Harness Connector Py Module Wrapper - connectors_address`. `warn` where `connectors_on` is `None`, and where the check raises. Never `fail`.
-
-### user profile
-
-`warn` when `@User Profile Artifact` is unfilled, or when `@User Profile - Editor` is written and does not name `@IDE`.
-
-### harness
-
-The name from `@Coding Agent Harness Detection Py Module Wrapper - detected_instance`, or `warn` where there is no single match.
+`fail` if the sections cannot be collected. A broken section or a duplicate check name gives a failure naming the `@Concept`. A check that raises or returns an invalid answer takes the gravest status its section allows.

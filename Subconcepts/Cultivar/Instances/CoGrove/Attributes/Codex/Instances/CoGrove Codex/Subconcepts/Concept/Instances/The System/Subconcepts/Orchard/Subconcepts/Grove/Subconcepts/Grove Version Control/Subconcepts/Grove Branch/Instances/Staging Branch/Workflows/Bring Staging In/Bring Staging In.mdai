@@ -12,7 +12,7 @@ Bring changes from the `@Staging Branch` into the current `@Version Control Bran
 
 ## The Remote Comes First
 
-In a `@Grove` with a `@Remote Repository`, `@Bring Staging In` starts with `@Staging Branch - Fetch` to include changes that a teammate or another `@Machine` landed. If this `@Machine` cannot reach the `@Remote Repository`, `@Bring Staging In` says so in one line and uses the local `@Staging Branch`.
+In a `@Grove` with a `@Remote Repository`, `@Bring Staging In` starts with `@Staging Branch - Following the Remote` to include changes that a teammate or another `@Machine` landed. If this `@Machine` cannot reach the `@Remote Repository`, `@Bring Staging In` says so in one line and uses the local `@Staging Branch`.
 
 ---
 
@@ -28,7 +28,7 @@ A run concludes or aborts only a merge it opened itself. A failed run aborts its
 
 ## Opens Only When Asked
 
-When no decision is needed, `@Bring Staging In` concludes the merge so an unattended `@AI Session` leaves no merge open in the `@Grove - Primary` or a `@Work Grove`. If an authored file conflicts, `@Bring Staging In` names the file without opening a merge. An `@Agent` ready to resolve the conflict asks `@Bring Staging In` to open the merge and uses the same `@Workflow` to conclude or abort it.
+When no decision is needed, `@Bring Staging In` concludes the merge so an unattended `@Agent` leaves no merge open in the `@Grove - Primary` or a `@Work Grove`. If an authored file conflicts, `@Bring Staging In` names the file without opening a merge. An `@Agent` ready to resolve the conflict asks `@Bring Staging In` to open the merge and uses the same `@Workflow` to conclude or abort it.
 
 ---
 
@@ -40,7 +40,7 @@ When no decision is needed, `@Bring Staging In` concludes the merge so an unatte
 
 ## A Blocked Merge Says Why
 
-Before opening a merge, `@Bring Staging In` names each file that blocks it. Any file in `@Version Control - Add` blocks the merge, as does any `@Version Control - Uncommitted` file that the `@Staging Branch` changed. Only the owner can clear the obstruction by committing the file.
+Before opening a merge, `@Bring Staging In` names each file that blocks it. The merge stops if it would take in someone’s unfinished work or change a file that is `@Version Control - Uncommitted`. Only the owner can clear the obstruction by committing the file.
 
 `@Bring Staging In` never overwrites a file that is not `@Version Control - Tracked`, even if the file is `@Version Control - Ignored`. If the `@Staging Branch` contains a file at the same path, `@Bring Staging In` lists each conflicting path and opens no merge. Only the owner can move the file aside to clear the path.
 

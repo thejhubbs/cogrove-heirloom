@@ -90,4 +90,4 @@ dict
 
 ### Raises
 
-`RuntimeError` when git cannot list the files of the `@Grove`, and `@Mdai File Py Module Wrapper - MdaiNotFoundError` when a tracked `@File Template` holds no Format `@Mdai Body Section`.
+`RuntimeError` when `@Version Control` cannot list the files of the `@Grove`, and `@Mdai File Py Module Wrapper - MdaiNotFoundError` when a tracked `@File Template` holds no Format `@Mdai Body Section`.

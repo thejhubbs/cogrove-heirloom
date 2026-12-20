@@ -16,11 +16,11 @@ import make_a_release_py_module
 
 If `release` names a commit and nothing blocks the `@Release`, `make_a_release` makes the `@Release`. For a `@Release - Remote Release`, `make_a_release` then publishes the `@Release - Page`.
 
-When `@Version Control Py Module Wrapper - has_remote` returns true, `make_a_release` uses `@Remote Repository Py Module` to read the `@Main Branch`, the `@Staging Branch` and the tags from the `@Remote Repository`. Only the underlying history comes from this `@Machine`, so preparing the `@Make a Release - Report` requires no fetch. `make_a_release` checks the `@Remote Quality Gate` once for the current commit on the `@Staging Branch` without waiting for the run to finish.
+When `@Version Control Remote Py Module Wrapper - has_remote` returns true, `make_a_release` uses `@Remote Repository Py Module` to read the `@Main Branch`, the `@Staging Branch` and the tags from the `@Remote Repository`. Only the underlying history comes from this `@Machine`, so preparing the `@Make a Release - Report` requires no fetch. `make_a_release` checks the `@Remote Quality Gate` once for the current commit on the `@Staging Branch` without waiting for the run to finish.
 
-For a `@Release - Remote Release`, `@Make a Release` advances the `@Main Branch` and creates the tag on the `@Remote Repository`, then fetches both to this `@Machine`.
+For a `@Release - Remote Release`, `@Version Control Remote` sends the approved commit to the `@Main Branch` and gives it the tag on the `@Remote Repository`. `@Forge Release Page` publishes the approved page. `@Version Control Remote` brings the `@Main Branch` and the tag back to this `@Machine`.
 
-When `@Version Control Py Module Wrapper - has_remote` returns false, `make_a_release` reads everything from this `@Machine` and skips the `@Remote Quality Gate`. `@Make a Release` advances the `@Main Branch` with `git push . <commit>:refs/heads/main` and creates the tag with `git tag`. Git refuses the move if it would not be a fast-forward or if any folder has the `@Main Branch` checked out.
+When `@Version Control Remote Py Module Wrapper - has_remote` returns false, `make_a_release` reads everything from this `@Machine` and skips the `@Remote Quality Gate`. `@Make a Release` asks `@Version Control Branch Py Module Wrapper - advance_branch` to advance the `@Main Branch` from the commit it read, then `@Version Control Py Module Wrapper - make_tag` to name the new `@Release`. A change to the `@Main Branch` in the meantime or a folder with it open blocks the move.
 
 ### Use
 
@@ -39,7 +39,7 @@ make_a_release(
 
 ##### Description
 
-Pass `None` for the `@Make a Release - Report` alone. To make the `@Release`, pass the full commit ID for the `@Staging Branch` from the `@Make a Release - Report` or a prefix of at least seven characters. `@Make a Release` refuses if the `@Staging Branch` now points to a different commit.
+Pass `None` for the `@Make a Release - Report` alone. To make the `@Release`, pass the full commit ID for the `@Staging Branch` from the `@Make a Release - Report` or an unambiguous abbreviation accepted by `@Version Control Py Module Wrapper - commit_of` with `id_only`. `@Make a Release` refuses if the `@Staging Branch` now points to a different commit.
 
 ##### Type
 
@@ -95,7 +95,7 @@ False
 
 The dictionary includes `ok`, `status`, the fields from `@Make a Release Py Script Wrapper - Returns - The Report` and any additional fields listed for that status in `@Make a Release Py Script Wrapper - Status Table`.
 
-Only `ready` and `released` set `ok` to true. Every other status indicates a refusal and includes a `reason` suitable to read aloud. If a refusal occurs before `make_a_release` reads the `@Main Branch` and `@Staging Branch`, as when a token is missing, `remote` is the only field from the `@Make a Release - Report`.
+Only `ready` and `released` set `ok` to true. Every other status indicates a refusal and includes a `reason` suitable to read aloud. If a refusal occurs before `make_a_release` reads the `@Main Branch` and `@Staging Branch`, as when a token is missing, `remote` is the only field from the `@Make a Release - Report`. It is null when the list of remotes could not be read.
 
 #### Type
 
@@ -105,4 +105,4 @@ dict
 
 An invalid commit ID in `release` causes `make_a_release` to raise `ValueError`.
 
-`make_a_release` raises `RuntimeError` if a `@Grove` without a `@Remote Repository` lacks the `@Main Branch` or the `@Staging Branch`, or if a git step on this `@Machine` fails. When git or GitHub refuses a request, `make_a_release` returns a status without raising an exception.
+`make_a_release` raises `RuntimeError` if a `@Grove` without a `@Remote Repository` lacks the `@Main Branch` or the `@Staging Branch`, or if the local history cannot be read. When `@Version Control` refuses a move or a tag, `make_a_release` returns a status without raising an exception.

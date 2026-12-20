@@ -11,7 +11,6 @@ _FOLDER = Path(__file__).resolve().parent
 _SPEC = _FOLDER / "Coding Agent Harness.mdai"
 _ARTIFACT = "Coding Agent Harness Artifact"
 _PREFERENCE = _FOLDER / py_lib_py_module.ARTIFACTS_COLLECTOR / _ARTIFACT / f"{_ARTIFACT}.mdai"
-_INSTANCE_SUPPORT = "`@External System Wrapper - Support - Instance Supported`"
 
 
 class CodingAgentHarnessError(RuntimeError):
@@ -23,11 +22,8 @@ def supported_instances() -> dict[str, Path]:
 		support = MdaiFile.from_path(_SPEC).get_mdai_heading("Support")
 	except (OSError, MdaiError) as error:
 		raise CodingAgentHarnessError("Cannot read `@Coding Agent Harness - Support`") from error
-	kind, _, declaration = support.mdai_heading_body_text.partition("\n")
-	if kind != _INSTANCE_SUPPORT:
-		raise CodingAgentHarnessError(f"`@Coding Agent Harness - Support` must begin with {_INSTANCE_SUPPORT}")
 	instances = {}
-	for name in CONCEPT_REFERENCE_RE.findall(declaration):
+	for name in CONCEPT_REFERENCE_RE.findall(support.mdai_heading_body_text):
 		if not is_concept_name_shape(name) or name in instances:
 			raise CodingAgentHarnessError(f"Invalid or repeated harness under Support: {name!r}")
 		path = _FOLDER / "Instances" / name / f"{name}.mdai"

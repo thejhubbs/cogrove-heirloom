@@ -24,8 +24,20 @@ Where `@The User` works in the `@IDE`, this `@Mdai Body Section` names `@IDE` by
 
 ## Declined Warnings
 
-A no that `@The User` gives to a warning that is theirs to call is written on `@User Profile Artifact`, under an `@Mdai Body Section` titled Declined Warnings, as a line of prose that names the warning it answers. The warning is still raised in full, so an `@Agent` still sees what is so. An `@Agent` that reads the no beside the warning treats the warning as settled, and does not put it to `@The User` again. `@The User` takes a no back by deleting its line.
+When `@The User` gives a no to a warning that is theirs to call, the `@Agent` that hears the no writes it on `@User Profile Artifact`, under an `@Mdai Body Section` titled Declined Warnings, as a line of prose that names the warning it answers. The warning is still raised in full, so an `@Agent` still sees what is so. An `@Agent` that reads the no beside the warning treats the warning as settled, and does not put it to `@The User` again. `@The User` takes a no back by deleting its line.
+
+A no to a warning that is not theirs to call leaves the warning standing, so the `@Agent` tells `@The User` what clears it.
 
 ### Declinable Warning Threshold
 
 Would clearing this warning mean choosing to take on something the `@Grove` offers but does not need in order to run, such as turning a feature on, giving a secret, or installing an optional `@Command`? Only such a warning takes a no. Where the answer is unclear, treat the warning as something to fix.
+
+---
+
+## Checks Its Requirements
+
+`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
+
+### user profile (fail on error)
+
+Warn when `@User Profile Artifact` is missing or its `@User Profile - Editor` is filled with anything other than `@IDE`. `@Set Up a Grove` fills the profile.

@@ -1,6 +1,6 @@
 # Start a Session Py Script Wrapper
 
-Bundle everything an `@Agent` reads first into one file, the autoload, and other system files.
+Open an `@AI Session` for the `@Agent - Live`.
 
 ---
 
@@ -8,9 +8,22 @@ Bundle everything an `@Agent` reads first into one file, the autoload, and other
 
 ```
 pycli start_a_session_py_script
+	[--problems]
 ```
 
-No arguments.
+---
+
+## Arguments Table
+
+### problems
+
+#### Description
+
+Only collect what each `@Concept` raises under `@Start a Session - Provides a Heading Hook - Raises Problems`. No `@AI Session` is opened.
+
+#### Type
+
+bool
 
 ---
 
@@ -18,27 +31,12 @@ No arguments.
 
 ### Exit 0
 
-`{"bundle_path"}` — a pointer at `.cache/start-a-session.json`, not the payload.
+`{"bundle_path": "<path>"}` gives the `@Grove - Path` of this opening's own file under `.cache/`. Read the result of `@Start a Session Py Module Wrapper - start_a_session` there even if the update failed.
+
+Remove only the file at this `bundle_path` once you have finished with it.
+
+With `--problems`, the output is `{"problems": [<line>, ...]}` and no file is written.
 
 ### Exit 1
 
-JSON `error` — common causes: not in a `@Version Control Repository`, autoload input not found, file unreadable.
-
----
-
-## Autoload
-
-`@Start a Session Skill`
-`@The System Digest`
-`@Agent`
-`@Agent Standard`
-`@AI Chat`
-`@CoGrove Digest`
-`@AIC Digest`
-`@Mdai Digest`
-`@Prose Standard`
-`@House Voice Example`
-`@Grove Version Control Digest`
-`@AI Worldview Tenet Probe Cache Output`
-`@Cultivar Probe Cache Output`
-`@Router Probe Cache Output`
+`{"error": "<reason>"}` says what kept the report from being written.

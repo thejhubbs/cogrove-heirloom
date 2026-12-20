@@ -1,0 +1,124 @@
+# Dependency Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import dependency_py_module
+```
+
+---
+
+## GROVE_DEPENDENCY_INSTANCE
+
+`Grove Dependency Instance`, the name `dependency_files` gives `@Grove Dependency Instance`, where it gives each `@Dependency` the name of its `@Cultivar`.
+
+### Type
+
+str
+
+---
+
+## grove_dependency_file
+
+Where `@Grove Dependency Instance` sits under `<root>`: the same place it sits in this `@Grove`, whether or not the file exists.
+
+### Use
+
+```
+grove_dependency_file(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## dependency_files
+
+The file of every `@Dependency` under `Subconcepts/Cultivar/Instances`, as (`@Cultivar - Name`, path), sorted by `@Cultivar - Name`, then `grove_dependency_file` under `GROVE_DEPENDENCY_INSTANCE` where that file exists. A `@Cultivar` with no `@Dependency` is skipped. Every reader of a `@Dependency` reads these files, and no other.
+
+### Use
+
+```
+dependency_files(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[tuple[str, Path]]
+
+---
+
+## declared_names
+
+Read the H3 names under `section` in each file from `dependency_files`. Match without case, keep the first spelling and list everyone who declares each name in the order read. Return the names sorted without case.
+
+### Use
+
+```
+declared_names(
+	<root>,
+	section=<section>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### section
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict[str, list[str]]

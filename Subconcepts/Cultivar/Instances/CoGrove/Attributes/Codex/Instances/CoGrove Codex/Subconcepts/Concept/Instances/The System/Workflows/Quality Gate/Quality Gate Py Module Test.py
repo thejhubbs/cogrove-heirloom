@@ -51,6 +51,7 @@ def test_an_error_fails_its_check_and_the_gate(monkeypatch: pytest.MonkeyPatch) 
 			"severity": "error",
 			"start_line": 4,
 			"end_line": 4,
+			"marked_by_extension": False,
 		}
 	]
 
@@ -131,11 +132,11 @@ def test_the_errors_and_the_verdict_end_stderr(monkeypatch: pytest.MonkeyPatch, 
 
 
 def test_a_tool_that_fails_unread_is_an_error() -> None:
-	assert quality_gate_py_module.tool_findings([], returncode=0, path="package.json", tool="eslint") == []
-	(finding,) = quality_gate_py_module.tool_findings([], returncode=2, path="package.json", tool="eslint")
+	assert quality_gate_py_module.tool_findings([], returncode=0, path="package.json", tool="lint") == []
+	(finding,) = quality_gate_py_module.tool_findings([], returncode=2, path="package.json", tool="lint")
 	assert (finding.path, finding.code, finding.severity) == ("package.json", "tool-unread", "error")
-	assert quality_gate_py_module.tool_findings([_ERROR], returncode=1, path="package.json", tool="eslint") == [_ERROR]
-	assert len(quality_gate_py_module.tool_findings([_WARNING], returncode=1, path="package.json", tool="eslint")) == 2
+	assert quality_gate_py_module.tool_findings([_ERROR], returncode=1, path="package.json", tool="lint") == [_ERROR]
+	assert len(quality_gate_py_module.tool_findings([_WARNING], returncode=1, path="package.json", tool="lint")) == 2
 
 
 def test_each_filed_gate_is_found_with_the_path_of_its_py_module() -> None:

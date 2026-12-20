@@ -2,19 +2,21 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Mapping
+from pathlib import Path
 from threading import Timer
 
 import py_bootstrap
+import coding_agent_harness_detection_py_module as harness_detection
+import dependency_py_module
 from coding_agent_harness_py_module import CodingAgentHarnessError, instance_path
+from mdai_file_py_module import MdaiError, MdaiFile
 
 
 _SECONDS = 120
 _CLAUDE = "Claude Code Harness"
 _CODEX = "Codex Harness"
-_ADDRESSES = {
-	_CLAUDE: "https://claude.ai/settings/connectors",
-	_CODEX: "https://chatgpt.com/apps",
-}
+_COMMANDS = {_CLAUDE: "claude", _CODEX: "codex"}
 _CONNECTOR_LINE = re.compile(r"^claude\.ai (?P<name>.+?): \S+(?: \([^)]*\))? - (?P<state>.+)$")
 _run_process = subprocess.run
 
@@ -128,9 +130,9 @@ def _codex_connectors(binary: str) -> set[str]:
 
 def connectors_on(*, preference: str | None = None) -> set[str] | None:
 	name = instance_path(preference=preference).stem
-	if name not in _ADDRESSES:
+	if name not in _COMMANDS:
 		raise CodingAgentHarnessError(f"Cannot check connectors for {name}")
-	binary = shutil.which("claude" if name == _CLAUDE else "codex")
+	binary = shutil.which(_COMMANDS[name])
 	if not binary:
 		return None
 	try:
@@ -140,8 +142,35 @@ def connectors_on(*, preference: str | None = None) -> set[str] | None:
 
 
 def connectors_address(*, preference: str | None = None) -> str:
-	name = instance_path(preference=preference).stem
+	path = instance_path(preference=preference)
 	try:
-		return _ADDRESSES[name]
-	except KeyError as error:
-		raise CodingAgentHarnessError(f"No connector settings for {name}") from error
+		body = MdaiFile.from_path(path).get_mdai_heading("Connectors").mdai_heading_body_text
+	except (OSError, MdaiError) as error:
+		raise CodingAgentHarnessError(f"Cannot read `@{path.stem} - Connectors`") from error
+	address = body.split("`", 2)
+	if len(address) != 3 or not address[1].startswith("https://"):
+		raise CodingAgentHarnessError(f"`@{path.stem} - Connectors` needs to open on the address of its settings")
+	return address[1]
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	declared = dependency_py_module.declared_names(root, section="Connectors")
+	if not declared:
+		return "ok", "nothing declared under `@Dependency - Connectors`"
+	harness = harness_detection.detected_instance(environ) or instance_path()
+	where = connectors_address(preference=harness.stem)
+	on = connectors_on(preference=harness.stem)
+	if on is None:
+		return "warn", (
+			"the `@Coding Agent Harness` cannot be asked which connectors are on, so these go unchecked: "
+			f"{', '.join(declared)}; each is turned on at {where}"
+		)
+	turned_on = {connector.casefold() for connector in on}
+	missing = [
+		f"{connector} ({', '.join(cultivars)})"
+		for connector, cultivars in declared.items()
+		if connector.casefold() not in turned_on
+	]
+	if missing:
+		return "warn", f"not turned on and connected: {'; '.join(missing)}; turn each on at {where}"
+	return "ok", ", ".join(declared)

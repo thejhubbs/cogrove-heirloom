@@ -1,0 +1,29 @@
+# Ts Linter Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import ts_linter_py_module
+```
+
+---
+
+## lint
+
+Check `@Ts Linter - Coverage` in the current `@Grove`.
+
+### Use
+
+```
+lint()
+```
+
+### Returns
+
+Each `@Quality Gate - Finding` under the `@Linter - Contract`, including `@Ts Linter - Coverage - Named Arguments`. A missing installation gives a `tool-missing` error. A failed run with no readable findings gives a `tool-unread` error on the configuration file.
+
+#### Type
+
+list[Finding]

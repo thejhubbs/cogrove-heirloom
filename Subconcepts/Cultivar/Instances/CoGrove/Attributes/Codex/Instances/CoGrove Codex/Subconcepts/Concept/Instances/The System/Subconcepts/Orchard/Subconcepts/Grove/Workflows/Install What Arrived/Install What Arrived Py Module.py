@@ -5,8 +5,8 @@ from pathlib import Path
 import py_bootstrap
 
 import create_a_grove_py_module
+import heading_hook_py_module
 import py_lib_py_module
-import system_probe_py_module
 import version_control_py_module
 
 
@@ -18,9 +18,9 @@ FAILED = "failed"
 HELD = "held"
 _LEFT = (FAILED, HELD)
 
-_HOOK = "Grove Arrival Cultivar Hook"
+_RUNS_WHEN_WORK_ARRIVES = "`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`"
 _PY_SCRIPT = "install_what_arrived_py_script"
-_CULTIVARS_FLAG = "--cultivars"
+_CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
 _CHECK = "check_a_grove_py_script"
 _CHECK_OK = "ok"
@@ -41,26 +41,21 @@ def said(exc: BaseException) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Each `@Cultivar`
+# Each Participating `@Concept`
 # ---------------------------------------------------------------------------
 
-def _filed() -> list[str]:
-	payload = system_probe_py_module.probe_system(
-		facet=["spec"],
-		concept_kind=["instance"],
-		parent_concept=_HOOK,
-	)
-	return sorted(record["concept"] for record in payload["system_probe_records"])
+def _installers() -> list[str]:
+	return [section["concept"] for section in heading_hook_py_module.collect(_RUNS_WHEN_WORK_ARRIVES)]
 
 
-def install_cultivars() -> list[dict]:
+def install_concepts() -> list[dict]:
 	steps: list[dict] = []
-	for concept in _filed():
+	for concept in _installers():
 		try:
 			py_module = importlib.import_module(py_lib_py_module.identifier_from_concept(concept) + "_py_module")
 			steps.extend(py_module.install())
 		except Exception as exc:  # noqa: BLE001 - one that fails is reported, and every other still runs
-			steps.append(step(concept, command_line=f"pycli {_PY_SCRIPT} {_CULTIVARS_FLAG}", state=FAILED, reason=said(exc)))
+			steps.append(step(concept, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=said(exc)))
 	return steps
 
 
@@ -76,19 +71,19 @@ def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[...
 	run = run_in_grove or create_a_grove_py_module.run_py_script
 	installed, dependencies = _run(run, name="dependencies", py_script=_INSTALL, root=root)
 	if installed is None:
-		cultivars = [
+		concepts = [
 			step(
-				"cultivars",
-				command_line=f"pycli {_PY_SCRIPT} {_CULTIVARS_FLAG}",
+				"concepts",
+				command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}",
 				state=HELD,
 				reason="the install did not finish, and the newer code may need what it installs",
 			)
 		]
 	else:
-		ran, taken = _run(run, name="cultivars", py_script=_PY_SCRIPT, root=root, args=(_CULTIVARS_FLAG,))
-		cultivars = [taken] if ran is None else list(ran.get("steps", []))
+		ran, taken = _run(run, name="concepts", py_script=_PY_SCRIPT, root=root, args=(_CONCEPTS_FLAG,))
+		concepts = [taken] if ran is None else list(ran.get("steps", []))
 	checked, check = _run(run, name="check", py_script=_CHECK, root=root)
-	steps = [dependencies, *cultivars, check]
+	steps = [dependencies, *concepts, check]
 	return {
 		**verdict(steps),
 		"install_dependencies": installed,
@@ -125,7 +120,7 @@ def install_after_merge(result: dict, *, root: Path | None = None, run_in_grove:
 		**result,
 		"steps": arrived["steps"],
 		"findings": arrived["findings"],
-		# What a step wrote that git lists. What it listed before is someone else's.
+		# Leave out unfinished work already in the folder when the step started.
 		"left_changed": sorted(set(version_control_py_module.uncommitted_paths(root=root)) - before),
 	}
 	if arrived["ok"]:

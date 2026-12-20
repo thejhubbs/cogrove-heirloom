@@ -1,5 +1,0 @@
-# Set Up GroveHost
-
-The `@Grove Set Up Cultivar Hook` for `@GroveHost` fills in `@GroveHost Machine Entry Point Artifact` in the `@Heirloom` and writes a stub in another `@Grove` of the `@Orchard`. The hook declares the `@GroveHost Site` for this `@Grove` or writes a stub if the `@Orchard` has no `@GroveHost Machine Entry Point`. If the `@Grove` declares no `@GroveHost Program`, the hook writes a stub for `@GroveHost Program Artifact`.
-
----

@@ -12,7 +12,7 @@ The `@Version Control Repository` of the `@Grove` either tracks a file for every
 
 ## Where It Lives
 
-The git folder of `@Artifact History` is `artifacts/` inside the common git folder of the `@Grove`, and its working folder is the `@Grove` itself. A clone, a push and `@Create a Grove` each carry only the objects and refs of the `@Grove`'s own `@Version Control Repository`, so `@Artifact History` stays on the `@Machine`. The first commit creates it.
+`@Artifact History` uses `@Version Control Repository - Private History` for the files of the `@Grove - Primary`. A copy of the `@Grove` carries none of that history, even when `@Create a Grove` starts another `@Grove` from it.
 
 ---
 
@@ -32,6 +32,10 @@ Each `@Artifact` path in a writeset is committed to `@Artifact History` under th
 
 `@Start a Session` commits every changed `@Artifact`, and the removal of each one that is gone, before the work of the `@AI Session` begins. An edit made outside `@Commit a Writeset`, a move and a commit to `@Artifact History` that failed each reach it there, and a bad edit made in an `@AI Session` can be undone to the state that `@AI Session` started from.
 
+### Before an Unattended Edit
+
+In the `@Grove - Primary`, `@Artifact History Py Script Wrapper - Preserve Invocation` keeps the earlier edit to one file of an `@Artifact` recoverable without taking in anyone's work on another file.
+
 ### One Commit, Its Own Paths
 
 Each commit to `@Artifact History` takes only the paths it was given, so `@The User` and several `@Agent`s can commit to it from one `@Grove` at once.
@@ -48,7 +52,7 @@ An `@Artifact`, or one file of it, is restored from any commit of `@Artifact His
 
 ## The Primary Folder Alone
 
-A `@Work Grove` shares the common git folder of its `@Grove - Primary`, and with it the single index of `@Artifact History`. `@Artifact History` commits nothing from a `@Work Grove`, and refuses to be read or restored there. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
+Each `@Work Grove` has its own files. `@Artifact History` commits nothing from a `@Work Grove`, and refuses to be read or restored there. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
 
 ---
 

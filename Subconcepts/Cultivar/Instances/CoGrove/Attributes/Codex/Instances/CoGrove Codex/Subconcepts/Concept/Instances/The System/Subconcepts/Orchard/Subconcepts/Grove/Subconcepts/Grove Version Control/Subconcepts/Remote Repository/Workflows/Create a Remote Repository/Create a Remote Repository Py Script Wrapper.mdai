@@ -1,6 +1,6 @@
 # Create a Remote Repository Py Script Wrapper
 
-Create a private `@Remote Repository` on the GitHub account that owns the token. Add it as `origin` for this `@Grove`, push the `@Main Branch`, the `@Staging Branch` and every tag, and configure the `@Remote Repository` for `@Make a Landing`.
+Create a private `@Remote Repository` on the account that owns the token. Add it as `origin` for this `@Grove`, push the `@Main Branch`, the `@Staging Branch` and every tag, and configure the `@Remote Repository` for `@Make a Landing`.
 
 ---
 
@@ -11,7 +11,7 @@ pycli create_a_remote_repository_py_script
 	[--name <name>]
 ```
 
-No step in `@Create a Remote Repository` undoes the creation of a `@Remote Repository` on GitHub. Under `@Create a Remote Repository - The Acceptance Comes First`, run `@Create a Remote Repository Py Script` only after `@The User` has agreed and their acceptance has been written in an `@Artifact`. `@Create a Remote Repository Py Script` does not check for that `@Artifact`.
+No step in `@Create a Remote Repository` undoes the creation of a `@Remote Repository` on the forge. Under `@Create a Remote Repository - The Acceptance Comes First`, run `@Create a Remote Repository Py Script` only after `@The User` has agreed and their acceptance has been written in an `@Artifact`. `@Create a Remote Repository Py Script` does not check for that `@Artifact`.
 
 The first push carries the entire history of the `@Grove` and has a 10-minute time limit.
 
@@ -23,7 +23,7 @@ The first push carries the entire history of the `@Grove` and has a 10-minute ti
 
 #### Description
 
-The name of the `@Remote Repository` on GitHub defaults to the hostname form of `@Grove - Name`, so `My Grove` becomes `my-grove`. A name must contain 1 to 100 letters, digits, hyphens, underscores or periods and must not end in `.git`.
+The name of the `@Remote Repository` on the forge defaults to the hostname form of `@Grove - Name`, so `My Grove` becomes `my-grove`. `@Forge Repository Py Module Wrapper - name_problem` explains any refusal of a name that the host would change.
 
 #### Type
 
@@ -39,23 +39,23 @@ The result from `@Create a Remote Repository Py Module Wrapper - create_a_remote
 
 ### Exit 1
 
-For any other status, `@Create a Remote Repository Py Script` adds `error` to the result and sets it to the value of `reason`. If the call fails without returning a status, as when a git step fails on this `@Machine`, the output is `{"error": <message>}` alone.
+For any other status, `@Create a Remote Repository Py Script` adds `error` to the result and sets it to the value of `reason`. If the call fails without returning a status, as when `@Version Control` fails on this `@Machine`, the output is `{"error": <message>}` alone.
 
 ### The Report
 
-Every result includes `grove`, the name of the `@Grove`. Once the `@Remote Repository` is known, the result also includes `name`, `repository` in the form `<owner>/<name>` and `address`, the URL of its GitHub page. If this run created the `@Remote Repository` and GitHub confirmed it was private, `private` is true.
+Every result includes `grove`, the name of the `@Grove`. Once the `@Remote Repository` is known, the result also includes `name`, `repository` in the form `<owner>/<name>` and `address`, the URL of its page. If this run created the `@Remote Repository` and the forge confirmed it was private, `private` is true.
 
-`steps` lists each `step` and its `state` in order. The steps are `repository`, `origin`, `main_branch`, `staging_branch`, `tags`, `settings`, `token` and `github_forge_branch_protection`.
+`steps` lists each `step` and its `state` in order. The steps are `repository`, `origin`, `main_branch`, `staging_branch`, `tags`, `settings`, `token` and `branch_protection`.
 
 A `state` of `done` means this run completed the step. A step marked `already` was complete when this run began and was skipped. The step that stopped the run has `state` set to `failed`, and every following step is `waiting`.
 
-The failed step includes `reason` in git's or GitHub's own words. Its `permission` field names the permission GitHub required for the refused call or is null if GitHub named none.
+The failed step includes `reason` in the words of `@Version Control` or `@Version Control Forge`. Its `permission` field names the permission the forge required for the refused call or is null if the forge named none.
 
 `pushed` lists what the `@Remote Repository` received. The `main_branch` and `staging_branch` fields identify the commits on the `@Main Branch` and `@Staging Branch` respectively. The `tags` field lists each tag by name.
 
-`github_forge_branch_protection` is null until the run checks whether GitHub offers `@GitHub Forge - Branch Protection` for this `@Remote Repository`. The `offered` field gives the answer. If GitHub does not offer protection, `said` contains its explanation.
+`branch_protection` is null until the run checks whether the forge offers `@Forge Repository - Branch Protection` for this `@Remote Repository`. The `offered` field gives the answer. If the forge does not offer protection, `said` contains its explanation.
 
-The `notes` field tells `@The User` in complete sentences whether GitHub offers `@GitHub Forge - Branch Protection` on this account and what the token could read. The notes also explain how the `@Remote Quality Gate` uses the account’s allowance of minutes.
+The `notes` field tells `@The User` in complete sentences whether the forge offers `@Forge Repository - Branch Protection` on this account and what the token could read. The notes also explain what each run of the `@Remote Quality Gate` costs under `@Forge Check - Account Usage`.
 
 Neither stdout nor stderr includes the token of the `@Grove`.
 
@@ -101,25 +101,25 @@ Nothing was created because the folder lacks the `@Main Branch`, the `@Staging B
 
 #### Means
 
-GitHub would not accept the supplied name unchanged, or the name differs from that of the `@Remote Repository` an earlier run started setting up. Nothing was created.
+The forge would not accept the supplied name unchanged, or the name differs from that of the `@Remote Repository` an earlier run started setting up. Nothing was created.
 
 ### no_token
 
 #### Means
 
-On this `@Machine`, `gh` returned no token, as can happen when `gh` is missing or nobody has signed in. The `reason` field names `gh auth login --scopes workflow`. Nothing was created.
+`@Forge Authentication` found no token on this `@Machine`. The `reason` field gives the `@Command - Line` to sign in. Nothing was created.
 
 ### name_taken
 
 #### Means
 
-The account already has a `@Version Control Repository` with that name. The `reason` field gives GitHub's own words. Nothing was created and no other name was tried.
+The account already has a `@Version Control Repository` with that name. The `reason` field gives the forge's own words. Nothing was created and no other name was tried.
 
-### github_refused
+### forge_refused
 
 #### Means
 
-GitHub refused to create the `@Remote Repository`, could not be reached or returned an unexpected response. The `reason` field explains what happened and `permission` identifies any permission GitHub named. The `@Grove` received no `@Remote Repository`. If `reason` says GitHub created one, the run left it untouched.
+The forge refused to create the `@Remote Repository`, could not be reached or returned an unexpected response. The `reason` field explains what happened and `permission` identifies any permission the forge named. The `@Grove` received no `@Remote Repository`. If `reason` says the forge created one, the run left it untouched.
 
 ### unfinished
 
@@ -127,4 +127,4 @@ GitHub refused to create the `@Remote Repository`, could not be reached or retur
 
 The `@Remote Repository` was created, but a later step failed. The `steps` field shows which steps finished and which remain, and `reason` summarizes the same information in a sentence. The run leaves the `@Remote Repository` as it is. A retry completes the remaining steps without repeating completed work.
 
-A retry looks for the same `@Remote Repository`. If it no longer exists, as when `@The User` deleted it on GitHub, use `git` directly to restore the `@Grove` to its state without a remote. Run `git config --unset create-a-remote-repository.made` followed by `git remote remove origin`.
+A retry looks for the same `@Remote Repository`. If it no longer exists, as when `@The User` deleted it on the forge, confirm the deletion before clearing the setting under `@Create a Remote Repository - A Run That Stops Halfway`. Remove `origin` only if it still identifies that same repository. Follow `@Version Control - From a Terminal` for both steps.

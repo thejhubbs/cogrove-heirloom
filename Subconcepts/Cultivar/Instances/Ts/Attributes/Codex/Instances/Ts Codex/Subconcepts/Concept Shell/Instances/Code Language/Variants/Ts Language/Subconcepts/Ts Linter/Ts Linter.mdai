@@ -1,26 +1,31 @@
 # Ts Linter
 
-Mechanical enforcement of TypeScript source, through `eslint`.
+The `@External System Wrapper` that checks the TypeScript of a `@Grove` under the `@Linter - Contract`.
 
 ---
 
-## Ruleset Source
+## Support
 
-`@Linter - Ruleset Source`
-Vendored
-
----
-
-## Config
-
-`eslint.config.mjs` at the `@Grove` `@Folder - Root`: the recommended `eslint` and `typescript-eslint` sets, plus `@Function Standard - Named Arguments` as a `no-restricted-syntax` rule. `@Ts Dependency` declares both packages.
+`@ESLint`
 
 ---
 
-## Assets Table
+## Declaration of Use
 
-### Config
+Every request goes to the `@ESLint` installation of the `@Grove`. If `@ESLint` is unavailable, the caller gets an error on `package.json` that says how to install it.
 
-#### Path
+---
 
-`/eslint.config.mjs`
+## Coverage
+
+`@Ts Linter` checks the TypeScript under `Subconcepts/Cultivar/Instances`. `@Ts Linter` reports syntax errors and unused variables as errors. A variable or parameter whose name starts with `_` can be left unused.
+
+### Named Arguments
+
+`@Linter - Named Arguments` applies in the form that `@Ts File Standard - Code Shape` gives it.
+
+---
+
+## Reach
+
+`@ESLint - Configuration` identifies the settings and dependencies outside the `@Ts Linter` folder.

@@ -2,28 +2,16 @@
 
 ---
 
-## Choose the Kind of Support
+## What Does Support Cover?
 
-An `@External System Wrapper` with one `@Instance` could offer any of the three kinds of support. Ask what would happen if a second system could do the work.
+Every promise made to a supported family holds for a new member of that family.
 
-### Would the Second Replace the First?
-
-Choose `@External System Wrapper - Support - Uniquely Supported` when taking on a second system would end support for the first by design. That is why `@IDE` names one editor for everyone.
-
-### Could Both Work Side by Side?
-
-Choose `@External System Wrapper - Support - Instance Supported` when each system stands on its own. Even if a request goes to just one of them, another request can go to the other at the same time.
-
-### What Follows from the Parent?
-
-Choose `@External System Wrapper - Support - Variant Supported` when each system is a kind of the same parent. Ask what you could promise about a new member just by knowing what holds for the parent. Two systems that happen to accept the same `@Command` can still be independent `@Instance`s.
+An `@Instance` alone does not make a system supported. `@Windows OS` has an `@Instance` so that `@Operating System - Detection` can recognize it, and a `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
 
 ---
 
 ## What Settles a Request?
 
-Ask which facts the caller already knows. Every request to `@IDE` goes to the one supported editor. A process runs on a particular `@Operating System`, so `@Operating System - Detection` can settle which member of the family answers. A tool choosing a system to test on could offer a choice within that same family.
+`@Coding Agent Harness - Support` names the harnesses a caller can use. The order in which they appear there carries no preference. A running `@Agent` already has a harness. For new work the caller can name one or leave the choice to the preference of `@The User`.
 
-`@Coding Agent Harness` can identify the harness running an `@AI Session` while leaving the choice of harness for a new `@AI Session` to the caller. A caller that wants the same one again can ask for it by name.
-
-Describe each case in the `@Spec` as set out in `@External System Wrapper Standard - Declaration of Use`.
+When a request names a particular inbox, only that inbox can answer, so the request leaves no choice open.

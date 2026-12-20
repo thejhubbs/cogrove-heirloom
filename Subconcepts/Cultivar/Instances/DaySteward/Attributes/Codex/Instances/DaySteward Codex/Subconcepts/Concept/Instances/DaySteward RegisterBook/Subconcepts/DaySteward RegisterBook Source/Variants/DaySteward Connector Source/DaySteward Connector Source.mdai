@@ -1,41 +1,45 @@
 # DaySteward Connector Source
 
-A `@DaySteward Connector Source` is an account that `@The User` connects through the `@Coding Agent Harness` with their own login.
-
----
-
-## A Connector That Qualifies
-
-`@Coding Agent Harness Connector` defines a connector. An account qualifies as a source once a connector of the `@Coding Agent Harness` can access it through the login of `@The User`. `@Coding Agent Harness Connector - Turned On` explains where `@The User` signs in with their own account to turn on the connector.
-
----
-
-## The Source Is Personal, the Connector Is Shared
-
-The source `@Artifact` stores one person's preferences and `@DaySteward RegisterBook Source - Sync State`. `@Artifact History` tracks the `@Artifact`, which is never committed to the `@Grove`. The connector is declared for the whole `@Grove` in `@Grove Dependency Instance` using the format in `@Dependency - Connectors`.
-
-### Setting Up Declares It
-
-Setup adds each connector named in the source `@Artifact` to `@Grove Dependency Instance` unless already declared there. Declaring a connector makes it available to everyone in the `@Grove`, and `@The User` turns it on by signing in with their own account.
-
-### Dropping Leaves It
-
-Removing a source leaves its connector declarations intact because someone else may still use them.
-
-### Chosen for Each `@Grove`
-
-`@DaySteward Dependency` declares no connectors because each `@Grove` chooses which accounts to read.
+A `@DaySteward Connector Source` connects one account to one `@DaySteward RegisterBook` through a `@Coding Agent Harness Connector`.
 
 ---
 
 ## What It Feeds
 
-A connector can read messages, events or notes from an account. The account `@Artifact` lists each connector by its `@Coding Agent Harness Connector - Neutral Name` and stores the preferences of `@The User` for the one `@DaySteward RegisterBook` the source feeds. If a connector reads several kinds of content, each kind `@The User` wants has its own source.
+The account identifies where to read. The source says what to bring into this book and keeps its own `@DaySteward RegisterBook Source - Sync State`. The same account can serve several sources and other callers. A book can gather from several accounts, even with the same provider.
+
+### Mail
+
+An `@E Mail` account supplies messages to `@DaySteward Inbox` through `@E Mail Read Skill Wrapper`. The inbox also takes instant messages and can follow a conversation across both.
+
+### Events
+
+An `@E Calendar` account supplies occurrences to `@DaySteward Calendar` through `@E Calendar Read Skill Wrapper`. The book decides what lands and keeps approvals and reminders.
+
+### Documents
+
+An `@E Document` account supplies text and origins to `@DaySteward Notebook` through `@E Document Read Skill Wrapper`. The book decides which documents to copy under `@DaySteward Notebook - Pulled Once`.
+
+---
+
+## Setup
+
+Find the named account among the `@Artifact`s of the corresponding `@External System Wrapper`. To add one, use its `@File Template`. Its provider must appear under Support and give the `@Coding Agent Harness Connector - Neutral Name`. Declare that service in `@Grove Dependency Instance` under `@Dependency - Connectors` if missing. `@DaySteward Dependency` leaves this choice to each `@Grove`.
+
+If a new provider is needed, add its instructions as an `@Instance` of the corresponding `@External System Wrapper` and verify its read under `@External System Wrapper Standard - Fulfillment` before declaring support. A new account with a supported provider needs only its own `@Artifact`.
+
+Have `@The User` sign in as described in `@Coding Agent Harness Connector - Turned On`. Verify the sign-in against the provider’s instructions before linking it. Put one `@Concept Reference` to the account under `Account` in the source. Keep both `@Artifact`s private. Removing a source leaves the account and the service declaration available to others.
+
+### Direct Connectors
+
+For another kind of information, such as messages from a team channel, name the service directly under `Connector`. Keep the instructions for identifying the intended account there. A connector alone cannot establish which account is signed in.
+
+An existing direct source stays readable. When setting it up again for a supported provider, confirm the account and replace only `Connector` with `Account`. Keep the source name, preferences and Sync State. Leave an uncertain match for `@The User` to resolve. For a different account, create a separate source so it starts with its own history.
 
 ---
 
 ## Reading
 
-The `@Agent` uses the connector's tools to read the account and reads the events itself. Both a dispatched `@Agent` and an `@Agent` in `@AI Chat` with `@The User` can use the connectors `@The User` has enabled.
+`@DaySteward Connector Source Py Module Wrapper - account` resolves a link locally. The `@Agent` doing the read verifies access through its own harness. A sign-in during setup says nothing about a later unattended read.
 
-A sync only reads from the connector, even if the connector can also send.
+Use the read for the linked account. For a direct connector, verify the intended sign-in and read through the named service. Always leave outside data untouched. An uncertain account, missing access or incomplete read fails the sync for this source alone.

@@ -1,0 +1,62 @@
+# Review a Backlog Item Skill
+
+---
+
+## Use
+
+```
+`@Review a Backlog Item Skill`
+`@Backlog Item`: <Backlog Item>
+```
+
+---
+
+## Arguments Table
+
+### `@Backlog Item`
+
+#### Description
+
+The card to take up.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Goal
+
+Advance a `@Backlog Item` one stage in `@Backlog Item - Readiness`, then check back with `@The User`.
+
+---
+
+## Preparation
+
+Read `@Backlog Item` and `@Backlog Item File Template` to see how a piece of work is kept on a card for someone to pick up later.
+
+The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Decide for yourself which stage the work has reached.
+
+---
+
+## The Steps
+
+### Advance One Stage
+
+What would it take to reach the next stage that applies to this work? Do that work and bring the card up to date.
+
+---
+
+## Completeness Condition
+
+Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
+
+From your `@AI Chat - Report`, `@The User` can tell where the work stands and why. It is up to them whether to go on.
+
+---
+
+## Returns
+
+`@AI Chat - Report`

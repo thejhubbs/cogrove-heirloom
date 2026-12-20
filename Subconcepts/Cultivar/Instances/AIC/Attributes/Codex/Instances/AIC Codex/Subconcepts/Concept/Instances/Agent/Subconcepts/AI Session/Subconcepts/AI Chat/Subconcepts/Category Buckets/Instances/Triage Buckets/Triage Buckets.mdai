@@ -1,6 +1,6 @@
 # Triage Buckets
 
-Three buckets for how settled an answer is.
+Buckets for how settled an answer is.
 
 ---
 
@@ -55,7 +55,7 @@ This is an invalid issue for the current context (incorrect assumption, or out o
 
 ### What Should Happen
 
-[ What that is wrong, and what should happen instead.]
+[ Why that is wrong, and what should happen instead. ]
 
 ### Recommendation
 

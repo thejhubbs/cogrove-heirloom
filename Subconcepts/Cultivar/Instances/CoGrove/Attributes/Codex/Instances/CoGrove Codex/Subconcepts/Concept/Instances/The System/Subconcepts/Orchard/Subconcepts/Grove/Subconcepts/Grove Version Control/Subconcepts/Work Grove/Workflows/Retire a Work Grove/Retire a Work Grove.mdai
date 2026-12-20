@@ -46,13 +46,13 @@ An `@Artifact` can depend on changes in the `@Landing`, such as a moved or renam
 
 ## The `@Version Control Branch`
 
-Before deleting the `@Work Grove - Branch`, `@Retire a Work Grove` checks that the `@Staging Branch` contains its commits. Git checks against a different `@Version Control Branch`.
+Before deleting the `@Work Grove - Branch`, `@Retire a Work Grove` checks that the `@Staging Branch` contains its commits.
 
 ---
 
-## A Removal Git Cannot Finish
+## A Removal That Cannot Finish
 
-If a process keeps a file open inside the `@Work Grove`, git unregisters the `@Work Grove` and deletes what it can. `@Retire a Work Grove` lists the remaining files and leaves them in place. Whoever has a remaining file open closes it.
+If a process keeps a file open inside the `@Work Grove`, `@Version Control` unregisters the `@Work Grove` and deletes what it can. `@Retire a Work Grove` lists the remaining files and leaves them in place. Whoever has a remaining file open closes it.
 
 ---
 

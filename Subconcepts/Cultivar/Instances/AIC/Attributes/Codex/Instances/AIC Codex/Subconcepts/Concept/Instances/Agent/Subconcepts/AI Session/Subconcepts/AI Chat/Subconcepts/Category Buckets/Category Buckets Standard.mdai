@@ -6,7 +6,7 @@
 
 The `@Agent` and `@The User` need a way to communicate specifically about each item.
 
-### Continuous Numbering Example Block
+### Continuous Numbering `@Example Block`
 
 Each item should have a number. Sub-questions can get a letter.
 
@@ -39,7 +39,7 @@ Those are 10 items. Oh, and did you want to look at [ another, related, but diff
 
 #### Bad, Combined Items
 
-Do not combine items into one, even if its small. They are a whole list, one bounded decision, or start a letter.
+Do not combine items into one, even if it's small. They are a whole list, one bounded decision, or start a letter.
 
 ```
 9. [ This is an item to look at. ] [ There is also this issue, too. ]

@@ -1,6 +1,50 @@
 # Version Control
 
-Keeping the history of a set of files, so that what was made can be recovered, compared, and brought together with what was made elsewhere.
+The `@External System Wrapper` that keeps the history of a set of files. A caller can recover earlier work, compare versions and bring together work done in different places.
+
+---
+
+## Support
+
+`@Git`
+
+---
+
+## Declaration of Use
+
+`@Git` answers every request, including one to start a new `@Version Control Repository`. A request about existing work belongs to the repository of the specified folder. If the system is unavailable or cannot read that repository, the caller gets a failure.
+
+Local work needs no connection. A request about the current state of a `## Remote` includes reading it. If that fails, the caller knows the answer is unavailable and can decide whether to use a local version.
+
+---
+
+## `@Version Control Repository`
+
+`@Version Control Repository` is the `@External Feature Wrapper` for a codebase and its history.
+
+---
+
+## `@Version Control Branch`
+
+`@Version Control Branch` is the `@External Feature Wrapper` for a named line of work.
+
+---
+
+## `@Version Control Worktree`
+
+`@Version Control Worktree` is the `@External Feature Wrapper` for working on files in a `@Folder`.
+
+---
+
+## History
+
+Each `## Commit` has an id and a message. A caller can read the commits that led to a version, compare the files at two versions and recover a file as it stood at a commit.
+
+---
+
+## Lineage
+
+A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled `## Merge` identifies the work it brought in. The system decides how much of the history within that work stays separately readable.
 
 ---
 
@@ -12,58 +56,46 @@ A file whose history a `@Version Control Repository` keeps.
 
 ## Ignored
 
-A file that a `@Version Control Repository` keeps out of its history on purpose. Another `@Version Control Repository` can still hold it as `## Tracked`.
+A file a `@Version Control Repository` leaves out of its history on purpose. Another `@Version Control Repository` can still hold it as `## Tracked`. A caller can ask for the files that set these exclusions and let selected paths stay searchable.
 
 ---
 
 ## Uncommitted
 
-What differs from the last `## Commit`: a change to a `## Tracked` file, or a new file that is not `## Ignored`.
-
----
-
-## Add
-
-Chooses what the next `## Commit` will hold.
+Work that has yet to enter the history, including changes and deletions of `## Tracked` files and new files outside `## Ignored`. A caller can ask which paths hold such work.
 
 ---
 
 ## Commit
 
-Writes what `## Add` holds into the history as one point, with a message.
+Keep the changes at the named paths as one point in the history, with a message. Work at other paths stays as its author left it, even in a shared `@Version Control Worktree`. When the named paths already match the current version, return that version.
 
 ---
 
 ## Merge
 
-Brings the history of one `@Version Control Branch` into another. It is open from when it starts until it is committed or aborted.
-
----
-
-## Revert
-
-Makes a new `## Commit` that undoes an earlier one, which stays in the history.
-
----
-
-## Fetch
-
-Brings over what a `## Remote` holds, and changes no file.
-
----
-
-## Push
-
-Sends what `## Commit` wrote to a `## Remote`.
+`@Version Control Merge` is the `@External Feature Wrapper` for bringing a chosen version into the current line of work.
 
 ---
 
 ## Tag
 
-Gives a `## Commit` a lasting name.
+Give a commit a lasting name. A caller can list the names and find the commit each one names. An existing name stays where it is.
 
 ---
 
 ## Remote
 
-The name a `@Version Control Repository` keeps for another `@Version Control Repository`.
+`@Version Control Remote` is the `@External Feature Wrapper` for exchanging work with another `@Version Control Repository`.
+
+---
+
+## From a Terminal
+
+Follow `@Grove Version Control Standard - Access Control` in a `@Grove`. When a `@Workflow` calls for a step at a terminal, find its `@Command - Line` in `@Git - From a Terminal`. The same instructions apply to work for which there is no `@Workflow`.
+
+---
+
+## Reach
+
+`@Git - Configuration` identifies the entries outside this folder.

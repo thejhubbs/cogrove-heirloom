@@ -13,6 +13,7 @@ from mdai_file_py_module import MdaiFile
 import executable_module_wrapper_py_module
 import py_lib_py_module
 import quality_gate_py_module
+import ts_linter_py_module
 
 
 _GROVE_FOLDER_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
@@ -25,7 +26,6 @@ _INSTALL_PY_SCRIPT = "install_dependencies_py_script"
 _PACKAGE_JSON = "package.json"
 _VITEST_CONFIG = "vitest.config.ts"
 _TSCONFIG = "tsconfig.json"
-_ESLINT_CONFIG = "eslint.config.mjs"
 
 
 def _node_tool(name: str) -> str | None:
@@ -147,6 +147,7 @@ def _tsc_diagnostics(text: str) -> list[_Finding]:
 					severity=placed["severity"],
 					code=placed["code"],
 					message=placed["message"],
+					marked_by_extension=True,
 				)
 			)
 		elif unplaced:
@@ -157,41 +158,6 @@ def _tsc_diagnostics(text: str) -> list[_Finding]:
 			# tsc indents each further line of the message before it.
 			findings[-1] = dataclasses.replace(findings[-1], message=f"{findings[-1].message}\n{line.strip()}")
 	return findings
-
-
-def _eslint_findings() -> list[_Finding]:
-	eslint = _node_tool("eslint")
-	if eslint is None:
-		return _missing("eslint")
-	with tempfile.TemporaryDirectory() as folder:
-		report_file = Path(folder) / "eslint.json"
-		result = subprocess.run(
-			[eslint, "-f", "json", "-o", str(report_file), py_bootstrap.CULTIVAR_INSTANCES],
-			cwd=str(_GROVE_FOLDER_ROOT),
-			stdout=sys.stderr,
-			stderr=sys.stderr,
-		)
-		report = _read_json(report_file)
-	findings = [
-		_eslint_finding(message, file=file["filePath"])
-		for file in (report if isinstance(report, list) else [])
-		for message in file.get("messages", [])
-	]
-	return quality_gate_py_module.tool_findings(
-		findings, returncode=result.returncode, path=_ESLINT_CONFIG, tool=f"eslint {py_bootstrap.CULTIVAR_INSTANCES}"
-	)
-
-
-def _eslint_finding(message: dict, *, file: str) -> _Finding:
-	return _Finding(
-		path=_grove_path(file),
-		start_line=message.get("line"),
-		end_line=message.get("endLine") or message.get("line"),
-		# ESLint gives 1 for a warning and 2 for an error.
-		severity="warning" if message.get("severity") == 1 else "error",
-		code=message.get("ruleId") or ("parse-error" if message.get("fatal") else "eslint"),
-		message=message["message"],
-	)
 
 
 def _package_roots() -> list[Path]:
@@ -315,7 +281,7 @@ _NAMED_EXPORT = re.compile(
 
 def _ts_module_wrapper_findings() -> list[_Finding]:
 	findings: list[_Finding] = []
-	for path in sorted(py_lib_py_module.git_listed_files()):
+	for path in sorted(py_lib_py_module.listed_files()):
 		ts_module_wrapper = path.with_name(f"{path.stem} Wrapper.mdai")
 		if not path.name.endswith(" Ts Module.ts") or not path.is_file() or not ts_module_wrapper.is_file():
 			continue
@@ -651,7 +617,7 @@ def checks() -> list[quality_gate_py_module.Check]:
 	return [
 		quality_gate_py_module.Check(name="vitest", tier="full", run=_vitest_findings),
 		quality_gate_py_module.Check(name="typecheck", tier="fast", run=_tsc_findings),
-		quality_gate_py_module.Check(name="eslint", tier="fast", run=_eslint_findings),
+		quality_gate_py_module.Check(name="Ts Linter", tier="fast", run=ts_linter_py_module.lint),
 		quality_gate_py_module.Check(name="npm audit", tier="full", run=_npm_audit_findings),
 		quality_gate_py_module.Check(name="`@Ts Module Wrapper`", tier="fast", run=_ts_module_wrapper_findings),
 	]

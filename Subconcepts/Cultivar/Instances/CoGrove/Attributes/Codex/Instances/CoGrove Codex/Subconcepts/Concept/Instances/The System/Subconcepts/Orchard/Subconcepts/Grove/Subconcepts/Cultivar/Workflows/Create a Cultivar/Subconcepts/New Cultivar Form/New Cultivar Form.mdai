@@ -36,4 +36,4 @@ Everything the form's Folder Layout and Design hold is built. Planning is where 
 
 ## Life
 
-A form is filled from one `@AI Session` to the next, and committed after each pass. Once its `@Cultivar` is built, the form is deleted; git keeps it.
+A form is filled from one `@AI Session` to the next, and committed after each pass. Once its `@Cultivar` is built, the form is deleted; `@Version Control` keeps it.

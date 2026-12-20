@@ -6,7 +6,7 @@ OpenAI's Codex runs an `@Agent` in a terminal or through its extension in the `@
 
 ## Detection
 
-`CODEX_THREAD_ID` identifies the `@AI Session` that started a process. An installed extension alone says nothing about which harness started it.
+`CODEX_THREAD_ID` identifies the thread that started a process. An installed extension alone says nothing about which harness started it.
 
 ---
 
@@ -20,7 +20,7 @@ An `@Agent` can work in the extension. A link to the desktop application opens a
 
 ## Connectors
 
-Use `/apps` in the CLI to find an app and `/plugins` to manage plugins. `https://chatgpt.com/apps` opens the app directory.
+`https://chatgpt.com/apps` opens the app directory. Use `/apps` in the CLI to find an app and `/plugins` to manage plugins.
 
 The app server gives the enabled apps with tools the `@Agent` can use through `app/installed`. `app/read` gives the tools of an app. `Google Drive` can include `Google Docs`. A caller asking for `Google Docs` needs the document tools to be available.
 
@@ -54,7 +54,7 @@ The CLI and the extension on the same host share the local store under `CODEX_HO
 
 ### Instruction Files
 
-`@Codex Harness` looks from the project root down to the working folder. It reads one instruction file per folder, giving `AGENTS.override.md` priority over `AGENTS.md`. Start in the `@Grove` at its `@Folder - Root` so its `@Coding Agent Harness Instruction File` brings you to `@Start a Session`.
+`@Codex Harness` looks from the project root down to the working folder. It reads one instruction file per folder, giving `AGENTS.override.md` priority over `AGENTS.md`. Start in the `@Grove` at its `@Folder - Root` so its `@Coding Agent Harness Instruction File` brings you to `@Prepare an Agent`.
 
 ---
 
@@ -63,3 +63,27 @@ The CLI and the extension on the same host share the local store under `CODEX_HO
 ### Login
 
 Sign in through the extension or `codex login`. The CLI and extension must be working on the intended host and account to see the same connectors.
+
+---
+
+## Cleans Up on `@Grove` Deletion
+
+`@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
+
+`@Codex Harness` files each `@AI Chat` by date under `sessions` in `CODEX_HOME`, or in `archived_sessions` once archived. The first line of each file gives the `id` of the `@AI Chat` and the `cwd` where it began. `config.toml` keeps the trust `@The User` gave a `@Folder` under `[projects."<path>"]`.
+
+### Before the Delete
+
+Find each `@AI Chat` that began in the `@Grove` or in a `@Work Grove` it holds. Tell `@The User` which ones would go with the `@Grove`.
+
+### After the Delete
+
+Run `codex delete --force <id>` for each `@AI Chat` that `@The User` agreed to lose. Remove the `[projects."<path>"]` entry of each deleted `@Folder` from `config.toml`, leaving every other setting intact.
+
+---
+
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
+
+Apply `## Cleans Up on Grove Deletion` to the `@Orchard` root and its other `@Folder`s too, including those of `@Grove`s already gone.

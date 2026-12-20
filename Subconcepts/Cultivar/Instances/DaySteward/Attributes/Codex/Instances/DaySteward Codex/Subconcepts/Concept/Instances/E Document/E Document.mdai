@@ -1,0 +1,27 @@
+# E Document
+
+An `@External System Wrapper` for reading text from documents in a named account.
+
+---
+
+## Support
+
+`@Google Docs`
+
+---
+
+## Declaration of Use
+
+The caller names one private `@Artifact` of `@E Document`. Its `Provider` names one supported `@Instance` and its `Identity` identifies the sign-in. Two accounts with the same provider can be used independently. If either the account or its provider is uncertain, the read stops.
+
+---
+
+## Reach
+
+The provider gives the `@Coding Agent Harness Connector - Neutral Name` to declare under `@Dependency - Connectors` in `@Grove Dependency Instance`. `@The User` signs in through the harness.
+
+---
+
+## Read
+
+`@E Document Read` is the `@External Feature Wrapper` for the text and origin of selected documents.

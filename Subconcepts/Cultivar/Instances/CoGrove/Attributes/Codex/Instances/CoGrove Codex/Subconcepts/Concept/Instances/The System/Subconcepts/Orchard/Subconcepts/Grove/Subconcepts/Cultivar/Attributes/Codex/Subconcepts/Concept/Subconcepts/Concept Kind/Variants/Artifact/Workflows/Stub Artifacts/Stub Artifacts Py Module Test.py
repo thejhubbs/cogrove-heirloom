@@ -36,7 +36,7 @@ import version_control_py_module
 # The shop's three templates are in the checkout as Staging lists them, and
 # both runs came back with what each wrote and kept.
 def test_the_shop_is_staged_and_the_py_script_runs(checkout: Path, the_runs: tuple[dict, dict]) -> None:
-	listed = version_control_py_module.run_git("ls-files", "-z", "--", _SHOP_ROOT, root=checkout).split("\0")
+	listed = [path for path in version_control_py_module.tracked_paths(root=checkout) if path.startswith(f"{_SHOP_ROOT}/")]
 	assert sorted(path for path in listed if path) == sorted(f"{_SHOP_ROOT}/{path}" for path in _TEMPLATES)
 	for result in the_runs:
 		assert sorted(result) == ["kept", "written"]
@@ -177,8 +177,7 @@ def checkout(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Itera
 	with open_test_grove(tmp_path_factory.mktemp("checkout")) as grove:
 		for path, text in _TEMPLATES.items():
 			_write(grove / _SHOP_ROOT / path, text=text)
-		version_control_py_module.run_git("add", "-A", root=grove)
-		version_control_py_module.run_git("commit", "-q", "-m", "The shop opens", root=grove)
+		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
 		_write(grove / _record(_CALENDAR), text=_FILLED_CALENDAR)
 		yield grove
 

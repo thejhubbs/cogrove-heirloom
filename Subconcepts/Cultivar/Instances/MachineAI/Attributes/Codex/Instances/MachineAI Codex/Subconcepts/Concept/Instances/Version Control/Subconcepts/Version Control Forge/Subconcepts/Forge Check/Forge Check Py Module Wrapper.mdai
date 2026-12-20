@@ -1,0 +1,98 @@
+# Forge Check Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import forge_check_py_module
+```
+
+---
+
+## USAGE
+
+What one run on a private repository costs the account, in words for `@The User`.
+
+### Type
+
+str
+
+---
+
+## read
+
+Read the newest matching run once. The caller decides whether to wait.
+
+### Use
+
+```
+read(
+	<remote>,
+	name=<name>,
+	commit=<commit>,
+	pull_request=<pull_request>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### name
+
+##### Description
+
+The name of the check, such as `quality-gate`.
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Description
+
+The source commit under review or the commit pushed.
+
+##### Required
+
+##### Type
+
+str
+
+#### pull_request
+
+##### Description
+
+`True` for the result of a proposal. `False` for a run following a push.
+
+##### Required
+
+##### Type
+
+bool
+
+### Returns
+
+`state` is `missing` when there is no matching run, `running` until it finishes, `green` on success and `red` on any other finish. `run` gives the address and `conclusion` gives the outcome. Each is null until available.
+
+For a red run, `failed_steps` lists the `job`, the failed `step` or null, and `lines` from the end of its log. If the log is unavailable the entry carries `log_error` and an empty list of lines.
+
+#### Type
+
+dict
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` when the host refuses the request, cannot be reached or gives an unreadable answer.

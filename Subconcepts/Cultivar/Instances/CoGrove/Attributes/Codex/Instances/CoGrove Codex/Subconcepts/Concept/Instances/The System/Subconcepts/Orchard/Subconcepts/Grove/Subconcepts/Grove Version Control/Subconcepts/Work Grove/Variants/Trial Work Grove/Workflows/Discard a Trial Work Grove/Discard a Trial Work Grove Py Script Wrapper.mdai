@@ -40,7 +40,7 @@ The result includes status `discarded` along with `name`, `trial_work_grove_bran
 
 ### Exit 1
 
-For any status other than `discarded`, the result includes `error` set to `reason`. Only `{"error": <message>}` is returned if the name is invalid for a `@Work Grove`, neither the `@Folder` nor the `@Trial Work Grove - Branch` exists, the `@Work Grove` in that `@Folder` is not on the expected `@Trial Work Grove - Branch`, or a Git operation fails.
+For any status other than `discarded`, the result includes `error` set to `reason`. Only `{"error": <message>}` is returned if the name is invalid for a `@Work Grove`, neither the `@Folder` nor the `@Trial Work Grove - Branch` exists, the `@Work Grove` in that `@Folder` is not on the expected `@Trial Work Grove - Branch`, or a `@Version Control` operation fails.
 
 ---
 
@@ -78,13 +78,13 @@ The `links` list contains `{"path", "target"}` for each link to an outside folde
 
 #### Means
 
-Git refused the removal and removed nothing.
+`@Version Control` refused the removal and removed nothing.
 
 ### leftover
 
 #### Means
 
-The `@Folder` is no longer a `@Work Grove` of the `@Grove - Primary` but still contains files a process kept open while Git removed the rest. Git deleted the `@Trial Work Grove - Branch` if it still existed.
+The `@Folder` is no longer a `@Work Grove` of the `@Grove - Primary` but still contains files a process kept open while `@Version Control` removed the rest. `@Version Control` deleted the `@Trial Work Grove - Branch` if it still existed.
 
 #### Keys
 

@@ -38,8 +38,8 @@ def _command(*, prompt: str, fill: TierFill, environ: Mapping[str, str]) -> list
 	elif fill.harness == _CODEX:
 		command = "codex"
 		args = [
-			"exec", "--json", "--sandbox", "workspace-write", "--model", fill.model,
-			"-c", f'model_reasoning_effort="{fill.effort}"', "-",
+			"exec", "--json", "--sandbox", "danger-full-access", "--model", fill.model,
+			"-c", f'model_reasoning_effort="{fill.effort}"', "-c", 'approval_policy="never"', "-",
 		]
 	else:
 		raise CodingAgentHarnessError(f"No headless command for {fill.harness}")

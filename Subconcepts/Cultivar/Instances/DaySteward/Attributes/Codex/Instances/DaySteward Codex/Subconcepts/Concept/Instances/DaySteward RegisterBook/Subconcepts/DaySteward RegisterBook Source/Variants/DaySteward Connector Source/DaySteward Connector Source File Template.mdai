@@ -4,38 +4,44 @@
 
 ## Instructions
 
-Create an `@Artifact` for one account using the name `@The User` gives the account. Keep only the preferences `@Mdai Body Section` for the `@DaySteward RegisterBook` this account feeds. Code adds `@DaySteward RegisterBook Source - Sync State` after the last `@Mdai Body Section`.
+Create one private `@Artifact` per source. Keep either Account or Connector as described in `@DaySteward Connector Source - Setup`. Keep only the preferences for the `@DaySteward RegisterBook` this source feeds. Code adds `@DaySteward RegisterBook Source - Sync State` at the end.
 
 ---
 
 ## Format
 
 ```mdai
-# [ The name `@The User` gives the account. ]
+# [ The name `@The User` gives this source. ]
 
-[ Describe the account in one line. ]
+[ What this source brings into the book. ]
+
+---
+
+## Account
+
+[ One `@Concept Reference` to a private `@Artifact` of `@E Mail`, `@E Calendar` or `@E Document`. ]
 
 ---
 
 ## Connector
 
-[ Give the `@Coding Agent Harness Connector - Neutral Name` of each connector used to read the account. If several connectors read the account, explain what each one does. ]
+[ For a direct source only, give each `@Coding Agent Harness Connector - Neutral Name`, what to read there and how to identify the right sign-in. ]
 
 ---
 
 ## DaySteward Inbox Preferences
 
-[ Say which messages to include or exclude and whether the first read should include the account's history or start from now. ]
+[ Say which messages to include or exclude and whether to read the history or start from now. ]
 
 ---
 
 ## DaySteward Calendar Preferences
 
-[ Say which events from this account's calendar `@The User` follows and which to leave out. Specify how far ahead to include events, which events to group for a single approval and when to offer a reminder. ]
+[ Name the calendar to read. Say which events to follow, how far ahead to plan, which approvals to group and when to offer a reminder. ]
 
 ---
 
 ## DaySteward Notebook Preferences
 
-[ Say which kinds of notes to include. ]
+[ Say which documents or notes to copy and where to find them. ]
 ```

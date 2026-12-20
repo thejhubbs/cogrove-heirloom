@@ -15,3 +15,11 @@ Everything under an `@Mdai Heading`, up to the next one of the same level or sha
 ### Text
 
 The part of the `## Body` above the next `@Mdai Heading` of any level.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+When a rename changes a `@Concept Reference` in an `@Mdai Heading`, the address of the `@Mdai Heading` changes with it. Update each `@Concept Reference Standard - Format - Heading Path` that leads to or through the `@Mdai Heading` and each mention in the same file. Run `@Mdai Linter` to find any that still use the old address.

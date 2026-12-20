@@ -1,0 +1,29 @@
+# E Calendar
+
+An `@External System Wrapper` for reading occurrences from a named calendar over a span of time.
+
+---
+
+## Support
+
+`@Google Calendar`
+
+---
+
+## Declaration of Use
+
+The caller names one private `@Artifact` of `@E Calendar`. Its `Provider` names one supported `@Instance` and its `Identity` identifies the sign-in. Two accounts with the same provider can be used independently. If either the account or its provider is uncertain, the read stops.
+
+A caller that already has an iCalendar feed supplies its bytes directly to `@E Calendar Read Py Module Wrapper`. The feed itself identifies the calendar.
+
+---
+
+## Reach
+
+The provider gives the `@Coding Agent Harness Connector - Neutral Name` to declare under `@Dependency - Connectors` in `@Grove Dependency Instance`. `@The User` signs in through the harness. The `icalendar` and `recurring-ical-events` entries in `@DaySteward Dependency - Python Packages` supply the reader for a published feed.
+
+---
+
+## Read
+
+`@E Calendar Read` is the `@External Feature Wrapper` for the occurrences on a calendar over a given span.

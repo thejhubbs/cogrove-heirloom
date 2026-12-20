@@ -84,21 +84,17 @@ Every `@Grove` on the `@Remote Machine` shares the same `@Command`s, so tell `@T
 
 #### Read-Only Deploy Key
 
-Create a key on the `@Remote Machine` for this `@Grove` alone and add the public key to the `@Remote Repository` as a read-only deploy key. Verify the GitHub host key against the keys GitHub publishes through `gh api meta`.
+Create a key on the `@Remote Machine` for this `@Grove` alone and add the public key to the `@Remote Repository` as a read-only deploy key. Follow `@Version Control Forge - From a Terminal` to verify the host key.
 
 #### Clone the `@Grove`
 
 Keep the same `@Grove - Name` on the `@Machine - Local` and the `@Remote Machine`. Check that the destination folder is available. If the application will be published, confirm its address with `@The User` before cloning.
 
-Clone the `@Main Branch` into the folder given by `@Orchard Py Module Wrapper - groves_folder` on the `@Remote Machine` and configure the deploy key in the clone so that only this `@Grove` uses it.
-
-```
-git clone -b main -c core.sshCommand="ssh -i <key> -o IdentitiesOnly=yes" <SSH address> "<Folder name>"
-```
+Follow `@Version Control - From a Terminal` to copy the `@Main Branch` into the folder given by `@Orchard Py Module Wrapper - groves_folder` on the `@Remote Machine`. Use the SSH address and configure the deploy key in the clone so that only this `@Grove` uses it.
 
 #### Install and Configure the Clone
 
-Run `@Install a Grove Skill` and then `@Set Up a Grove Skill` in the clone. The clone stays on the `@Main Branch` and never makes a `@Landing`, so it needs neither a `@Dev Branch` nor a login for `gh`. List both warnings under `@User Profile - Declined Warnings` in the clone so later `@Agent`s leave both settings alone.
+Run `@Install a Grove Skill` and then `@Set Up a Grove Skill` in the clone. The clone stays on the `@Main Branch` and never makes a `@Landing`, so it needs neither a `@Dev Branch` nor a sign-in with `@Forge Authentication`. List both warnings under `@User Profile - Declined Warnings` in the clone so later `@Agent`s leave both settings alone.
 
 `@The User` decides whether to enable schedules and whether to publish the `@Grove` on the web. Before publishing anything, explain who will have access and what each `@Visitor` will see.
 

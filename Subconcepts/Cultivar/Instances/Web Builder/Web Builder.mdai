@@ -27,3 +27,13 @@ Every `@Web Builder Site` is built the same way, whichever `@Agent` builds it, s
 ### `@The User`'s Own
 
 Each `@Web Builder Site` is distinctly `@The User`'s own. What it is for, who opens it and how it looks are theirs to say.
+
+---
+
+## Takes Part in `@Grove` Setup
+
+`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
+
+In the `@Heirloom`, give `@Orchard Directory Web Builder Site` to `@GroveHost` as `@Create a Web Builder Site Skill - The Steps - Implementation - Give the Web Builder Site to GroveHost` says.
+
+In any other `@Grove`, ask `@The User` whether it has something to show yet. If it does, run `@Create a Web Builder Site Skill`.

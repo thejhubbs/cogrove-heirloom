@@ -1,0 +1,43 @@
+# E Document Read Skill Wrapper
+
+---
+
+## Use
+
+```
+`@E Document Read Skill`
+Account: <Account>
+Scope: <Scope>
+```
+
+---
+
+## Arguments Table
+
+### Account
+
+#### Description
+
+The name of the `@E Document` account to read.
+
+#### Required
+
+### Scope
+
+#### Description
+
+Give a document address or a bounded selection, such as documents in a named folder matching a title. Include any limit on the number of documents to read.
+
+#### Required
+
+---
+
+## Outcome
+
+`@E Document Read - Answer`
+
+---
+
+## Promise
+
+The caller gets the text and origin of selected documents from the named account or learns what prevented the read. The document account stays unchanged.

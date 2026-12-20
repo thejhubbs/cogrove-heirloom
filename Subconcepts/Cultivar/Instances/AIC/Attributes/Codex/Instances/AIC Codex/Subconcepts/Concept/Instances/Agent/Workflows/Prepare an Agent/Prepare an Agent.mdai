@@ -1,0 +1,25 @@
+# Prepare an Agent
+
+Give each `@Agent` the current instructions for its own folder and `@Coding Agent Harness`.
+
+---
+
+## First Turn
+
+Every `@Agent` runs `@Prepare an Agent` on its own first turn. The `@Agent - Live` opens the `@AI Session` first, so that what the update brought in is there to read, and acts on what the opening found afterward. An `@Agent` dispatched by another `@Agent` or by a schedule comes straight here.
+
+---
+
+## The Bundle
+
+Each `@Agent` receives a separate reading of the files and sections that pass `@Prepare an Agent Standard - Preload Threshold`. An edit made during an `@AI Session` reaches the next `@Agent` dispatched there, however many others stand between it and the `@Agent - Live`.
+
+The bundle warns the `@Agent` when the `@User Profile` is unfilled, when no `@Operating System` matches this `@Machine` or when `@Coding Agent Harness Detection` cannot identify a single harness.
+
+---
+
+## Where the Work Is
+
+Each `@Agent` learns the `@Orchard - Place` of this `@Grove` and whether it has the `@Grove - Primary` or a `@Work Grove`. In a `@Work Grove` the `@Agent` learns the kind of `@Work Grove`, its `@Work Grove - Branch` and the location of the `@Grove - Primary`.
+
+In the `@Grove - Primary` on the `@Dev Branch`, the `@Agent` learns which work stands apart in each open `@Work Grove`.

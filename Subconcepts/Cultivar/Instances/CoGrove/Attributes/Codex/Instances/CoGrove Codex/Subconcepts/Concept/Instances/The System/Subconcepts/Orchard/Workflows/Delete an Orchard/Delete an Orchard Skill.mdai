@@ -35,7 +35,7 @@ Help `@The User` leave this `@Machine` free of the `@Orchard` and the work it ru
 
 If this `@AI Session` is inside the target, stop and give `@The User` the call to make from outside it, with the full path to this `@Skill` and the `@Orchard`.
 
-Work without the bundle as in `@Install a Grove Skill - Preparation - Work Without Start a Session`. Read `@Delete an Orchard` and `@Delete a Grove`. Resolve the supplied path and verify the root against `@Orchard - Place` and `@Orchard - Repository`. If the path is ambiguous or leads somewhere unexpected, settle the target with `@The User` before going further.
+Work without the Autoload as in `@Install a Grove Skill - Preparation - Work Without the Autoload`. Read `@Delete an Orchard` and `@Delete a Grove`. Resolve the supplied path and verify the root against `@Orchard - Place` and `@Orchard - Repository`. If the path is ambiguous or leads somewhere unexpected, settle the target with `@The User` before going further.
 
 ### Account for the Whole Folder
 

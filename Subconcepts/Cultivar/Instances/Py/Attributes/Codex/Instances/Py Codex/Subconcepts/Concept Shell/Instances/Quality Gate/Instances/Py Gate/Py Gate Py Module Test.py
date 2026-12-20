@@ -47,37 +47,6 @@ def test_private_reaches_flags_underscore_names_on_another_py_module() -> None:
 	]
 
 
-def test_positional_overflow_allows_only_the_subject_positional() -> None:
-	tree = ast.parse(
-		"import importlib.abc\n"
-		"def ok(subject, *, other): pass\n"
-		"def wide(subject, other): pass\n"
-		"def variadic(*args, root): pass\n"
-		"def mixed(root, *args): pass\n"
-		"def fake(name, path): pass\n"
-		"patch(shutil, 'which', fake)\n"
-		"def replacement(self, *args): pass\n"
-		"Popen.__init__ = replacement\n"
-		"class Thing:\n"
-		"    def method(self, subject, *, other): pass\n"
-		"    def wide_method(self, subject, other): pass\n"
-		"    def __eq__(self, other): pass\n"
-		"    @staticmethod\n"
-		"    def pair(left, right): pass\n"
-		"class Finder(importlib.abc.MetaPathFinder):\n"
-		"    def find_spec(self, fullname, path, target=None): pass\n"
-		"class Local(Thing):\n"
-		"    def extra(self, first, second): pass\n"
-	)
-	assert py_gate_py_module._positional_overflow(tree, is_test=False) == [
-		(3, "`wide` takes 2 positional parameters; `@Function Standard - Named Arguments` allows one"),
-		(5, "`mixed` takes 2 positional parameters; `@Function Standard - Named Arguments` allows one"),
-		(12, "`wide_method` takes 2 positional parameters; `@Function Standard - Named Arguments` allows one"),
-		(15, "`pair` takes 2 positional parameters; `@Function Standard - Named Arguments` allows one"),
-		(19, "`extra` takes 2 positional parameters; `@Function Standard - Named Arguments` allows one"),
-	]
-
-
 def _shape(signature) -> tuple:
 	return (
 		[
@@ -155,18 +124,6 @@ def test_normalize_expression_ignores_spacing_and_quote_style() -> None:
 	assert py_gate_py_module._normalize_expression("not ( valid") == "not ( valid"
 
 
-def test_positional_overflow_lets_pytest_set_test_and_fixture_signatures() -> None:
-	tree = ast.parse(
-		"@pytest.fixture\n"
-		"def shop(tmp_path, monkeypatch): pass\n"
-		"def test_thing(tmp_path, monkeypatch): pass\n"
-		"def _helper(root, name): pass\n"
-	)
-	assert py_gate_py_module._positional_overflow(tree, is_test=True) == [
-		(4, "`_helper` takes 2 positional parameters; `@Function Standard - Named Arguments` allows one"),
-	]
-
-
 def test_a_test_failure_sits_on_its_failing_line_in_its_own_file() -> None:
 	failure = {
 		"nodeid": "Shelf/Shelf Test.py::test_one_is_two",
@@ -211,32 +168,6 @@ def test_an_error_of_collection_sits_on_its_file() -> None:
 	assert finding.message == "Shelf/Broken Test.py failed in collect: ModuleNotFoundError: No module named 'shelf'"
 
 
-# What `ruff check --output-format json` gives, with the paths of this `@Grove`.
-def test_a_ruff_finding_keeps_its_file_lines_and_code() -> None:
-	entry = {
-		"code": "F401",
-		"end_location": {"column": 11, "row": 1},
-		"filename": str(py_gate_py_module._GROVE_FOLDER_ROOT / "Shelf/Unused Py Module.py"),
-		"location": {"column": 8, "row": 1},
-		"message": "`sys` imported but unused",
-		"name": "unused-import",
-		"severity": "error",
-	}
-	finding = py_gate_py_module._ruff_finding(entry)
-	assert (finding.path, finding.start_line, finding.end_line, finding.code) == ("Shelf/Unused Py Module.py", 1, 1, "F401")
-
-
-def test_a_ruff_syntax_error_has_a_code() -> None:
-	entry = {
-		"code": "invalid-syntax",
-		"end_location": {"column": 1, "row": 3},
-		"filename": str(py_gate_py_module._GROVE_FOLDER_ROOT / "Shelf/Bad Py Module.py"),
-		"location": {"column": 1, "row": 3},
-		"message": "unexpected EOF while parsing",
-	}
-	assert py_gate_py_module._ruff_finding(entry).code == "invalid-syntax"
-
-
 # What `pip-audit -f json` gives: names as PEP 503 writes them.
 def test_an_advisory_sits_on_the_line_of_its_package_in_the_lockfile() -> None:
 	report = {
@@ -259,8 +190,7 @@ def test_an_advisory_sits_on_the_line_of_its_package_in_the_lockfile() -> None:
 def test_the_tests_and_the_audit_are_full_and_the_rest_fast() -> None:
 	assert {check.name: check.tier for check in py_gate_py_module.checks()} == {
 		"pytest": "full",
-		"ruff": "fast",
+		"Py Linter": "fast",
 		"pip-audit": "full",
 		"`@Py Module Wrapper`": "fast",
-		"named arguments": "fast",
 	}

@@ -1,0 +1,29 @@
+# E Mail File Template
+
+---
+
+## Instructions
+
+Use one private `@Artifact` per mailbox, named by `@The User`. Reuse it wherever that account is read. Keep sign-in secrets out of the `@Grove`. Each caller keeps its own selection and progress.
+
+---
+
+## Format
+
+```mdai
+# [ The name of this mailbox. ]
+
+[ What `@The User` uses this account for. ]
+
+---
+
+## Provider
+
+[ One `@Concept Reference` to an `@Instance` in `@E Mail - Support`. ]
+
+---
+
+## Identity
+
+[ The exact sign-in address or identifier the provider can confirm, on one line. ]
+```

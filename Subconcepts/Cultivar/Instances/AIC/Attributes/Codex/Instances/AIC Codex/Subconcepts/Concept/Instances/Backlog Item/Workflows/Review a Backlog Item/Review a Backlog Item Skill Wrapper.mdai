@@ -1,0 +1,40 @@
+# Review a Backlog Item Skill Wrapper
+
+Advance a backlog card one stage.
+
+---
+
+## Use
+
+```
+`@Review a Backlog Item Skill`
+`@Backlog Item`: <Backlog Item>
+```
+
+---
+
+## Arguments Table
+
+### `@Backlog Item`
+
+#### Description
+
+The card to review at any stage of `@Backlog Item - Readiness`.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` on where the work stands.
+
+---
+
+## Promise
+
+An open card will be left at the stage the work has actually reached. `@The User` will be consulted before another stage is taken up.

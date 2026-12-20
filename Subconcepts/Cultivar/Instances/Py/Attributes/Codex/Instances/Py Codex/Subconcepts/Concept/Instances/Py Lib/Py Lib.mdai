@@ -14,7 +14,7 @@ Exactly one `@Py Lib` exists in the `@Grove`. Owned by `@Py`, declared inside `@
 
 One `@Py Module` `@Facet` — `@Py Lib Py Module`, import contract at `@Py Lib Py Module Wrapper`, registered as `py_lib_py_module` via `py_bootstrap`.
 
-Shared runtime substrate — stdout/JSON emission, the `run_main` exit backstop, and git probes. Domain logic lives in each peer `@Py Module` (`@Cultivar Py Module`, `@Mdai File Py Module`).
+`@Py Lib` writes JSON to stdout, handles exits through `run_main` and lists the files of a `@Grove`. `@Version Control` supplies the tracked, new and ignored paths. `@Py Lib` includes each `@Artifact` in the listing.
 
 ---
 

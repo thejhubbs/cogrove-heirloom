@@ -14,6 +14,12 @@ def main(argv: list[str] | None = None) -> int:
 	if chosen > 1:
 		emit_error("pass one of --preview, --open, --conclude, --abort and --planted-from")
 		return 1
+	reviewed = None
+	if args.reviewed_head is not None or args.reviewed_commit is not None:
+		if args.reviewed_head is None or args.reviewed_commit is None or (chosen and not args.open):
+			emit_error("pass --reviewed-head and --reviewed-commit together for a merge, with or without --open")
+			return 1
+		reviewed = (args.reviewed_head, args.reviewed_commit)
 	folder = None if args.folder is None else Path(args.folder)
 	try:
 		if args.preview:
@@ -25,7 +31,9 @@ def main(argv: list[str] | None = None) -> int:
 		elif args.planted_from is not None:
 			result = sync_a_grove_py_module.join_histories(args.planted_from, folder=folder, source=args.source)
 		else:
-			result = sync_a_grove_py_module.sync_a_grove(folder=folder, source=args.source, open_merge=args.open)
+			result = sync_a_grove_py_module.sync_a_grove(
+				folder=folder, source=args.source, open_merge=args.open, reviewed=reviewed
+			)
 	except (ValueError, RuntimeError) as exc:
 		emit_error(str(exc))
 		return 1

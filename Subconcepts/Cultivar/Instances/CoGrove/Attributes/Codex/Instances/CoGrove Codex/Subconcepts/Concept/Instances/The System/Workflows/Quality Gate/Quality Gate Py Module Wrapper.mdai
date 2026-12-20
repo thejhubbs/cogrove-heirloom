@@ -12,7 +12,7 @@ import quality_gate_py_module
 
 ## Finding
 
-One `@Quality Gate - Finding`, as a `@Quality Gate - Check` gives it: `path`, a `@Grove - Path`; `message`; `code`; `severity`, `"error"` or `"warning"`, which defaults to `"error"`; and `start_line` and `end_line`, counted from 1, each `None` where no line answers for it.
+One `@Quality Gate - Finding`, as a `@Quality Gate - Check` gives it: `path`, a `@Grove - Path`; `message`; `code`; `severity`, `"error"` or `"warning"`, which defaults to `"error"`; and `start_line` and `end_line`, counted from 1, each `None` where no line answers for it. `marked_by_extension` defaults to `False`. Set it to `True` when a language extension already marks this finding as the file is typed.
 
 ---
 
@@ -210,7 +210,7 @@ Each `@Quality Gate - Check` that ran, as `{gate, check, tier, ok}`.
 
 #### findings
 
-Each `@Quality Gate - Finding`, as `{gate, check, path, message, code, severity, start_line, end_line}`.
+Each `@Quality Gate - Finding`, as `{gate, check, path, message, code, severity, start_line, end_line, marked_by_extension}`.
 
 #### Type
 

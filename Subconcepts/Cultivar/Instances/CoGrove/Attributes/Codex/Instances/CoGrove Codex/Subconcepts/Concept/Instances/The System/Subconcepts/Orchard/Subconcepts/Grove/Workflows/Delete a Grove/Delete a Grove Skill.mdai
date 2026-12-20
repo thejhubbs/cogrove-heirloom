@@ -33,7 +33,7 @@ With `@The User`, remove the `@Grove` from this `@Machine` for good, so that the
 
 ### Work From Outside
 
-Read `@Delete a Grove`. Where this `@AI Session` is in the `@Grove` to be deleted, ask `@The User` to open `@AI Chat` in another `@Grove` of the `@Orchard`, or in its `@Heirloom`, and to ask there. Each run in the `@Grove` is `pycli -C "<Grove>"`.
+Read `@Delete a Grove`. If you are working inside the `@Grove` to be deleted, ask `@The User` to open `@AI Chat` in another `@Grove` of the `@Orchard`, or in its `@Heirloom`, and to ask there. Each run in the `@Grove` is `pycli -C "<Grove>"`.
 
 ### Find What Takes Part
 

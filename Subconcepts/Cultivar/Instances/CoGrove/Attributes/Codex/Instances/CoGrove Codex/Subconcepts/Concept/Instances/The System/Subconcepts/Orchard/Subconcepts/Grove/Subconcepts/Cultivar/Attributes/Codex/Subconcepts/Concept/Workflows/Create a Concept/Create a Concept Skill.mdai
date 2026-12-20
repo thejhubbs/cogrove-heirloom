@@ -46,6 +46,8 @@ Prose.
 
 Read the `@Spec` and each `@Template` of `@Concept` - they are the schema you work against, and the one the talk in `@AI Chat` works with. Read each `@Facet` of `@Concept` and get a full understanding of the purpose and shape of a `@Concept`.
 
+Read `@Review a Concept Skill` to understand what the finished `@Concept` will be judged on. Use `@Orchestrate a Review Digest - Judging the Work` to weigh the idea against what `@The System` already does.
+
 ### Ground with `@The User`
 
 #### For a New `@Concept`
@@ -99,7 +101,7 @@ Do not capture all information given to you just yet. Fill in the Definition and
 
 Move toward implementable. Surface and resolve open questions, draft the approach, work the structure with `@The User`. Hold off on the materialization itself; the goal is a plan that `### Implementation` lands cleanly.
 
-Consider each `@Facet` and `@Concept Kind` the new `@Concept` needs to carry, and anything else the `@Concept` may need to work as expected.
+Consider each `@Facet` and `@Concept Kind` the new `@Concept` needs to carry, and anything else the `@Concept` may need to work as expected. Where the `@Concept` needs something from a product outside the `@Grove`, plan for it to ask through an `@External System Wrapper`.
 
 Outline the needed files, per `@Folder Layout`, in the `@Create a Concept File Template - Format - Folder Layout Construction` section of the new `@Spec` file. Each path follows `@Concept Kind Standard - Collector` and `@Concept Standard - Record Path`.
 

@@ -12,10 +12,10 @@ KEY_STRATEGIES = ("stem", "name", "path")
 def _passes_filters(
 	candidate: Path,
 	*,
-	git_set: set[Path],
+	allowed_files: set[Path],
 	ext_filter: str | None,
 ) -> bool:
-	if candidate.resolve() not in git_set:
+	if candidate.resolve() not in allowed_files:
 		return False
 	if ext_filter is not None and candidate.suffix != ext_filter:
 		return False
@@ -26,11 +26,11 @@ def _walk_input(
 	input_path: Path,
 	*,
 	deep: bool,
-	git_set: set[Path],
+	allowed_files: set[Path],
 	ext_filter: str | None,
 ) -> Iterator[Path]:
 	if input_path.is_file():
-		if _passes_filters(input_path, git_set=git_set, ext_filter=ext_filter):
+		if _passes_filters(input_path, allowed_files=allowed_files, ext_filter=ext_filter):
 			yield input_path
 		return
 
@@ -43,7 +43,7 @@ def _walk_input(
 		candidates = sorted(p for p in input_path.iterdir() if p.is_file())
 
 	for candidate in candidates:
-		if _passes_filters(candidate, git_set=git_set, ext_filter=ext_filter):
+		if _passes_filters(candidate, allowed_files=allowed_files, ext_filter=ext_filter):
 			yield candidate
 
 
@@ -68,7 +68,7 @@ def _resolve_input_depth(input_str: str, *, default_deep: bool) -> tuple[str, bo
 def assemble(
 	*,
 	inputs: list[str],
-	git_set: set[Path],
+	allowed_files: set[Path],
 	strategy: str,
 	ext_filter: str | None,
 	default_deep: bool,
@@ -88,7 +88,7 @@ def assemble(
 		if not input_path.exists():
 			raise ValueError(f"input not found: {path_str}")
 
-		for file_path in _walk_input(input_path, deep=deep, git_set=git_set, ext_filter=ext_filter):
+		for file_path in _walk_input(input_path, deep=deep, allowed_files=allowed_files, ext_filter=ext_filter):
 			rel = py_lib_py_module.grove_path(file_path)
 			try:
 				contents = file_path.read_text(encoding="utf-8")

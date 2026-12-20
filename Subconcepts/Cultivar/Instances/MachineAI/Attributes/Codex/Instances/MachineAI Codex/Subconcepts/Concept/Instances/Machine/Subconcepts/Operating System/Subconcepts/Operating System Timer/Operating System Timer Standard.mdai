@@ -6,7 +6,7 @@
 
 On Linux and macOS, a timer is one line in the crontab of `@The User`, which ends in `# <name>`.
 
-cron refuses a line past 1000 characters, its name among them. The line sets no variable, so a `@Command - Line` that needs more than the few variables cron gives sets them itself.
+cron reads a percent sign in a line as a line break, so each one is written `\%`, in the name as well. cron refuses a line past 1000 characters, its name among them. The line sets no variable, so a `@Command - Line` that needs more than the few variables cron gives sets them itself.
 
 ---
 

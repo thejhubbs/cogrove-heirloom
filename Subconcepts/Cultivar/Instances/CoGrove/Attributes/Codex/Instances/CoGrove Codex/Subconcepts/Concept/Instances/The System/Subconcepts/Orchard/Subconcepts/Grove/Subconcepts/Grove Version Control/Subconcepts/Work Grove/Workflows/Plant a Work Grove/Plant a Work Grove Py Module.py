@@ -9,12 +9,13 @@ import py_bootstrap
 import install_what_arrived_py_module
 import py_lib_py_module
 import grove_version_control_py_module
+import version_control_branch_py_module
 import version_control_py_module
+import version_control_worktree_py_module
 import work_grove_py_module
 
 
 _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
-_HEADS = "refs/heads/"
 _DEV_BRANCH = grove_version_control_py_module.DEV_BRANCH
 _ENV_FILE = ".env"
 _PARTIAL_SUFFIX = ".planting"
@@ -28,53 +29,34 @@ def _step(message: str) -> None:
 	print(message, file=sys.stderr)
 
 
-def _git(*args: str, root: Path) -> str:
-	result = version_control_py_module.run_git_raw(*args, root=root)
-	if result.returncode != 0:
-		detail = (result.stderr or result.stdout or "").strip()
-		raise PlantAWorkGroveError(f"git {args[0]} failed in {root}: {detail}")
-	return result.stdout
-
-
-def _listed(*args: str, root: Path) -> list[str]:
-	return [item for item in _git(*args, root=root).split("\0") if item]
-
-
-def _commit_of(ref: str, *, root: Path) -> str | None:
-	result = version_control_py_module.run_git_raw("rev-parse", "-q", "--verify", f"{ref}^{{commit}}", root=root)
-	return result.stdout.strip() if result.returncode == 0 else None
-
-
 # ---------------------------------------------------------------------------
 # The worktree
 # ---------------------------------------------------------------------------
 
-def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: Path, ref: str) -> tuple[str, bool]:
-	# A worktree already registered here on its `@Work Grove - Branch` is a plant a rerun
-	# finishes. It started where that `@Work Grove - Branch` leaves the ref it was planted at.
-	try:
-		registered = version_control_py_module.registered_worktrees(root=grove)
-	except RuntimeError as exc:
-		raise PlantAWorkGroveError(str(exc)) from exc
+def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: Path, trial: bool) -> tuple[str, bool]:
+	registered = version_control_worktree_py_module.registered_worktrees(root=grove)
+	start = (
+		version_control_py_module.current_commit(root=source) if trial
+		else version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
+	)
+	if start is None:
+		raise PlantAWorkGroveError(f"{source} has no `@Staging Branch`, which the `@Work Grove` starts from")
 	if folder.resolve() in registered:
 		if registered[folder.resolve()].version_control_branch != work_grove_branch:
 			raise PlantAWorkGroveError(f"{folder} is a `@Work Grove` on another `@Version Control Branch` than {work_grove_branch}")
 		if not folder.is_dir():
-			raise PlantAWorkGroveError(
-				f"{folder} is registered and gone; `git -C {grove} worktree prune` forgets it"
-			)
-		return _git("merge-base", work_grove_branch, ref, root=source).strip(), True
+			raise PlantAWorkGroveError(f"{folder} is registered and gone. Retire this `@Work Grove` before planting again.")
+		held = version_control_branch_py_module.branch_commit(work_grove_branch, root=grove)
+		common = version_control_py_module.common_commit(left=held, right=start, root=grove) if held else None
+		if common is None:
+			raise PlantAWorkGroveError(f"Cannot find the starting commit of {work_grove_branch}")
+		return common, True
 	if folder.exists():
 		raise PlantAWorkGroveError(f"{folder} is in the way and is not a `@Work Grove`")
-	if _commit_of(_HEADS + work_grove_branch, root=grove) is not None:
-		raise PlantAWorkGroveError(f"{work_grove_branch} already exists with no `@Work Grove`; choose another name")
-	started_at = ref.removeprefix(_HEADS)
-	start = _commit_of(ref, root=source)
-	if start is None:
-		lacking = "commit" if ref == "HEAD" else "`@Staging Branch`"
-		raise PlantAWorkGroveError(f"{source} has no {lacking}, which the `@Work Grove` starts from")
-	_step(f"{folder.name}: git worktree add on {work_grove_branch} from {started_at}")
-	_git("worktree", "add", "-q", "-b", work_grove_branch, str(folder), start, root=grove)
+	if version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is not None:
+		raise PlantAWorkGroveError(f"{work_grove_branch} already exists with no `@Work Grove`. Choose another name")
+	_step(f"{folder.name}: opening {work_grove_branch} at {start}")
+	version_control_worktree_py_module.open_worktree(folder, name=work_grove_branch, commit=start, root=grove)
 	return start, False
 
 
@@ -95,7 +77,7 @@ def _copy_missing(*, source: Path, target: Path) -> bool:
 
 
 def _copy_artifacts(*, source: Path, folder: Path, commit: str) -> dict:
-	held = set(_listed("ls-tree", "-r", "-d", "--name-only", "-z", commit, "--", py_bootstrap.CULTIVAR_INSTANCES, root=source))
+	held = set(version_control_py_module.folders_under(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=source))
 	copied: set[str] = set()
 	left_behind: set[str] = set()
 	files = 0
@@ -122,18 +104,16 @@ def _check_summary(report: dict) -> dict:
 
 
 def _dev_branch_ahead(grove: Path) -> int | None:
-	if any(_commit_of(_HEADS + version_control_branch, root=grove) is None for version_control_branch in (_STAGING_BRANCH, _DEV_BRANCH)):
+	staging = version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
+	dev = version_control_branch_py_module.branch_commit(_DEV_BRANCH, root=grove)
+	if staging is None or dev is None:
 		return None
-	return int(_git("rev-list", "--count", f"{_STAGING_BRANCH}..{_DEV_BRANCH}", root=grove).strip())
+	return version_control_py_module.commit_count(since=staging, until=dev, root=grove)
 
 
 # ---------------------------------------------------------------------------
 # Plant
 # ---------------------------------------------------------------------------
-
-def _folder_of(root: Path | None) -> Path:
-	return Path(_git("rev-parse", "--show-toplevel", root=root or py_bootstrap.GROVE_FOLDER_ROOT).strip()).resolve()
-
 
 def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 	began = time.monotonic()
@@ -146,9 +126,15 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 	# A `@Trial Work Grove` takes what the `@Folder` it is planted from holds. Any other
 	# `@Work Grove` takes what the `@Staging Branch` holds, and what is
 	# `@Grove Version Control Standard - Left Undone by a Merge` from the `@Grove`.
-	source = _folder_of(root) if trial else grove
-	ref = "HEAD" if trial else _HEADS + _STAGING_BRANCH
-	start, resumed = _add_worktree(grove=grove, folder=folder, work_grove_branch=work_grove_branch, source=source, ref=ref)
+	source = version_control_worktree_py_module.worktree_root(root=root) if trial else grove
+	if source is None:
+		raise PlantAWorkGroveError("Could not find the source folder")
+	try:
+		start, resumed = _add_worktree(
+			grove=grove, folder=folder, work_grove_branch=work_grove_branch, source=source, trial=trial
+		)
+	except RuntimeError as exc:
+		raise PlantAWorkGroveError(str(exc)) from exc
 
 	try:
 		_step(f"{name}: copying {_ENV_FILE} and each @Artifact")
@@ -160,7 +146,7 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		if not arrived["ok"]:
 			raise RuntimeError(arrived["reason"])
 	# RuntimeError covers `@Plant a Work Grove Py Module Wrapper - PlantAWorkGroveError`,
-	# `@Create a Grove Py Module Wrapper - CreateAGroveError`, and a git listing that fails.
+	# `@Create a Grove Py Module Wrapper - CreateAGroveError`, and a failed listing.
 	except (RuntimeError, OSError) as exc:
 		again = f"plant_a_work_grove_py_script {name}" + (" --trial" if trial else "")
 		raise PlantAWorkGroveError(

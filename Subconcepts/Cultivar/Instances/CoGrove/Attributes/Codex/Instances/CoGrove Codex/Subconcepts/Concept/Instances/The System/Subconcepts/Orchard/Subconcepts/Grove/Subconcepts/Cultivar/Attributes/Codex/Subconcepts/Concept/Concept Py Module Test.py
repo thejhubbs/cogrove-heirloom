@@ -10,7 +10,7 @@ import py_lib_py_module
 def listing(monkeypatch):
 	def install(*paths: str) -> None:
 		monkeypatch.setattr(
-			py_lib_py_module, "git_listed_paths", lambda name=None: list(paths)
+			py_lib_py_module, "listed_paths", lambda name=None: list(paths)
 		)
 		concept_py_module.forget_ecosystem()
 
@@ -123,7 +123,7 @@ def test_a_moved_ecosystem_is_read_again_only_once_forgotten(listing, monkeypatc
 
 	monkeypatch.setattr(
 		py_lib_py_module,
-		"git_listed_paths",
+		"listed_paths",
 		lambda name=None: [
 			"Subconcepts/Cultivar/Instances/P/Facet/Facet.mdai",
 			"Subconcepts/Cultivar/Instances/P/Facet/Variants/New Kind/New Kind.mdai",

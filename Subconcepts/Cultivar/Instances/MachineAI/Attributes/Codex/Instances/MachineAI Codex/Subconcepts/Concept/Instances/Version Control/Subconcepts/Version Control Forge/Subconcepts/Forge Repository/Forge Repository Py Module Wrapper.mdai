@@ -1,0 +1,177 @@
+# Forge Repository Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import forge_repository_py_module
+```
+
+---
+
+## name_problem
+
+Check the proposed name before making a repository.
+
+### Use
+
+```
+name_problem(
+	<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+A reason to choose another name or `None` if the host accepts it as given.
+
+#### Type
+
+str | None
+
+---
+
+## create_repository
+
+Make a private repository on the signed-in account. No work is sent and no local name changes.
+
+### Use
+
+```
+create_repository(
+	name=<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The new `@Version Control Forge Py Module Wrapper - Remote` after the host confirms it is private.
+
+#### Type
+
+Remote
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - NameTaken` for a name the account holds, `@Version Control Forge Py Module Wrapper - SignInRequired` when signed out, or `@Version Control Forge Py Module Wrapper - Refused` for any other refusal. A repository already made stays on the account. The caller gets no address to push to unless the host confirms the requested name and private visibility.
+
+---
+
+## configure_merges
+
+Apply `@Forge Repository - Merge Settings` and check what the host kept.
+
+### Use
+
+```
+configure_merges(
+	<remote>,
+	delete_branch=<delete_branch>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### delete_branch
+
+##### Description
+
+Delete the source `@Version Control Branch` on the host once its work merges.
+
+##### Required
+
+##### Type
+
+bool
+
+### Returns
+
+`True` if the settings changed. A repository already configured takes no write.
+
+#### Type
+
+bool
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` when the host refuses the request, cannot be reached or gives an unreadable answer.
+
+---
+
+## branch_protection
+
+Ask whether the host offers `@Forge Repository - Branch Protection` for this `@Version Control Branch`. Leave the settings alone.
+
+### Use
+
+```
+branch_protection(
+	<remote>,
+	version_control_branch=<version_control_branch>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### version_control_branch
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+`offered` says whether protection is available. When it is unavailable, `said` gives the reason.
+
+#### Type
+
+dict
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` when the host refuses the request, cannot be reached or gives an unreadable answer.

@@ -40,7 +40,7 @@ The current version of a `@Grove` ends with the `@Grove Maturity` that the `@Spe
 
 ### Which `@Landing`s Count
 
-Only a `@Landing` made in the `@Grove` itself counts. The count excludes both a `@Version Control - Merge` inside a `@Staging Changeset` and any `@Landing` from another `@Grove` whose history a `@Staging Changeset` brings in through `@Sync a Grove` or otherwise.
+Only a `@Landing` made in the `@Grove` itself counts. The count excludes both a `@Version Control Merge` inside a `@Staging Changeset` and any `@Landing` from another `@Grove` whose history a `@Staging Changeset` brings in through `@Sync a Grove` or otherwise.
 
 ### A Changelog
 

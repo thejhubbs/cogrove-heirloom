@@ -12,7 +12,7 @@ The `@Main Branch` contains only released work and is the default `@Version Cont
 
 ## An Outside Reader
 
-Anyone cloning a `@Grove` gets the `@Main Branch` by default. GitHub displays the `@Main Branch` when someone opens the `@Remote Repository`, and a web server serves the `@Main Branch` unless configured otherwise. Outside readers therefore see what the `@Grove` has released unless they request something else.
+Anyone cloning a `@Grove` gets the `@Main Branch` by default. The forge displays the `@Main Branch` when someone opens the `@Remote Repository`, and a web server serves the `@Main Branch` unless configured otherwise. Outside readers therefore see what the `@Grove` has released unless they request something else.
 
 ---
 
@@ -36,10 +36,10 @@ A `@Release` marks a major checkpoint. `@Make a Landing` does not make a `@Relea
 
 ## On Another `@Machine`
 
-For a `@Release - Remote Release`, `@Make a Release` advances the `@Main Branch` on the `@Remote Repository` and leaves the `@Main Branch` on every other `@Machine` where it was. Development does not depend on the local `@Main Branch`. A `@Remote Machine` runs the version on its own `@Main Branch` until `@Sync a Remote Machine` updates it.
+For a `@Release - Remote Release`, `@Make a Release` advances the `@Main Branch` on the `@Remote Repository` and leaves the `@Main Branch` on every other `@Machine` where it was. Development does not depend on the local `@Main Branch`. A `@Grove` that `@The User` deploys to a `@Remote Machine` runs the version on its own `@Main Branch` there until `@Sync a Remote Machine` updates it.
 
 ---
 
 ## Never Moved Back
 
-The `@Main Branch` never moves backward because an outside reader may already have a copy. A faulty `@Release` is reversed on the `@Staging Branch` as described in `@Staging Branch - A Landing Is Taken Back`, and a new `@Release` publishes the correction. The faulty `@Release` keeps its `@Version Control - Tag` and its place in history.
+The `@Main Branch` never moves backward because an outside reader may already have a copy. A new `@Release` corrects a faulty one. The faulty `@Release` keeps its `@Version Control - Tag` and its place in history.

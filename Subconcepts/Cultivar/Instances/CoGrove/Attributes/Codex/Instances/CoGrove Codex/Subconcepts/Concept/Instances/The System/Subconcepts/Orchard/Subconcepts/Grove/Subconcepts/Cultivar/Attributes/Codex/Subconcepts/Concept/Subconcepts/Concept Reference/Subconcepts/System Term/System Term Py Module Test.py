@@ -585,6 +585,5 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 		path = grove / _FILED
 		path.parent.mkdir(parents=True, exist_ok=True)
 		path.write_bytes(_SYSTEM_TERM.encode("utf-8"))
-		version_control_py_module.run_git("add", "-A", root=grove)
-		version_control_py_module.run_git("commit", "-q", "-m", "The shop settles a word", root=grove)
+		version_control_py_module.commit_paths(["."], message="The shop settles a word", root=grove)
 		yield grove

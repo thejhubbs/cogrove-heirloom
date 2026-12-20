@@ -8,8 +8,13 @@ import operating_system_py_module
 
 class _Crontab:
 	@staticmethod
-	def _marker(name: str) -> str:
-		return f"# {name}"
+	def _escaped(text: str) -> str:
+		# cron reads a percent sign as a line break, unless a backslash stands before it.
+		return text.replace("%", "\\%")
+
+	@classmethod
+	def _marker(cls, name: str) -> str:
+		return cls._escaped(f"# {name}")
 
 	@staticmethod
 	def _answer(arguments: Sequence[str], *, text: str | None = None) -> subprocess.CompletedProcess[str]:
@@ -47,8 +52,8 @@ class _Crontab:
 
 	@classmethod
 	def turn_on(cls, name: str, *, folder: Path, command_line: Sequence[str]) -> None:
-		line = f"* * * * * cd {shlex.quote(str(folder))} && {shlex.join(command_line)} >/dev/null 2>&1 {cls._marker(name)}"
-		cls._write([*cls._others(name), line])
+		command = cls._escaped(f"cd {shlex.quote(str(folder))} && {shlex.join(command_line)}")
+		cls._write([*cls._others(name), f"* * * * * {command} >/dev/null 2>&1 {cls._marker(name)}"])
 
 	@classmethod
 	def turn_off(cls, name: str) -> None:

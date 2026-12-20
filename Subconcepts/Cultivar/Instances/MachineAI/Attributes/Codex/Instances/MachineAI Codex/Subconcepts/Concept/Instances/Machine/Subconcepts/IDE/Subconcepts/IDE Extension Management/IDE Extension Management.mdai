@@ -27,3 +27,13 @@ A caller can remove an extension by the same ID. After either change, `@IDE Exte
 ## Recommendations
 
 A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it. Each person decides which of those extensions to install.
+
+---
+
+## Checks Its Requirements
+
+`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
+
+### ide extensions (warn on error)
+
+List the extensions installed where `@The User` is working. The check compares that list with `@Dependency - IDE Extensions`, including the declarations of `@Grove Dependency Instance`. For each missing extension a `warn` names who declared it and how to install it. If the list is unavailable, a `warn` explains why. In that case the check reports no extension missing. Each person chooses what to install in their own `@IDE`, so this check never gives a `fail`.

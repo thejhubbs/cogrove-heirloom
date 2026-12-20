@@ -34,12 +34,17 @@ def _words_file(kind: ServiceKind) -> str:
 
 
 def _list_path(kind: ServiceKind) -> Path:
-	# In the `@Heirloom`, the key of each service the last sync left running.
+	# In the `@Heirloom`, the key of each service the last sync was asked for. What starts
+	# each service with the `@Machine` reads it, so one that failed to start stays on it.
 	return orchard_py_module.heirloom_folder(kind.orchard) / f".cache/{kind.name}s"
 
 
-def _listed(kind: ServiceKind) -> list[str]:
-	path = _list_path(kind)
+def _failed_path(kind: ServiceKind) -> Path:
+	# In the `@Heirloom`, the key of each service whose last start, restart or stop failed.
+	return orchard_py_module.heirloom_folder(kind.orchard) / f".cache/{kind.name}s-failed"
+
+
+def _keys(path: Path) -> list[str]:
 	if not path.is_file():
 		return []
 	return [line for line in path.read_text(encoding="utf-8").splitlines() if line]
@@ -54,6 +59,14 @@ def _land(path: Path, *, text: str) -> bool:
 	new.write_text(text, encoding="utf-8")
 	new.replace(path)
 	return True
+
+
+def _land_failed(kind: ServiceKind, *, keys: set[str]) -> None:
+	path = _failed_path(kind)
+	if keys:
+		_land(path, text="".join(f"{key}\n" for key in sorted(keys)))
+	else:
+		path.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------
@@ -552,24 +565,29 @@ def service_runs(kind: ServiceKind, *, grove: Path, run: Callable[..., subproces
 
 
 def service_is_kept(kind: ServiceKind, *, grove: Path) -> bool:
-	return _way().key(kind, grove=grove) in _listed(kind)
+	return _way().key(kind, grove=grove) in _keys(_list_path(kind))
 
 
 def restart_service(kind: ServiceKind, *, grove: Path, run: Callable[..., subprocess.CompletedProcess[str]] | None = None) -> None:
 	way = _way()
-	way.restart(kind, key=way.key(kind, grove=grove), run=run or py_lib_py_module.run_command_line)
+	key = way.key(kind, grove=grove)
+	way.restart(kind, key=key, run=run or py_lib_py_module.run_command_line)
+	# The service runs on its words now, so the next sync has nothing to try again.
+	_land_failed(kind, keys=set(_keys(_failed_path(kind))) - {key})
 
 
 def sync_services(kind: ServiceKind, *, words: dict[Path, Sequence[str]], run: Callable[..., subprocess.CompletedProcess[str]] | None = None) -> dict:
 	run = run or py_lib_py_module.run_command_line
 	way = _way()
 	keys = {grove: way.key(kind, grove=grove) for grove in words}
-	before = set(_listed(kind))
+	before = set(_keys(_list_path(kind)))
+	unsettled = set(_keys(_failed_path(kind)))
 
 	def _name(key: str) -> str:
 		return way.name(kind, key=key)
 
 	failed: dict[str, str] = {}
+	failed_keys: set[str] = set()
 
 	def _done(act: Callable[..., None], *, among: Sequence[str]) -> list[str]:
 		# One service that fails holds no other back.
@@ -580,19 +598,23 @@ def sync_services(kind: ServiceKind, *, words: dict[Path, Sequence[str]], run: C
 				done.append(_name(key))
 			except operating_system_py_module.OperatingSystemError as exc:
 				failed[_name(key)] = str(exc)
+				failed_keys.add(key)
 		return done
 
-	removed = _done(way.stop, among=sorted(before - set(keys.values()), key=_name))
+	removed = _done(way.stop, among=sorted((before | unsettled) - set(keys.values()), key=_name))
 
 	written: list[str] = []
 	new: list[str] = []
 	changed: list[str] = []
 	for grove, key in sorted(keys.items(), key=lambda item: _name(item[1])):
-		if _land(grove / _words_file(kind), text="".join(f"{word}\n" for word in words[grove])):
+		rewritten = _land(grove / _words_file(kind), text="".join(f"{word}\n" for word in words[grove]))
+		if rewritten:
 			written.append(_name(key))
-			if key in before:
-				changed.append(key)
-		if key not in before:
+		# A restart starts a service that does not run, and puts one that does on its
+		# words, so it makes good whichever of the three failed.
+		if key in unsettled or (rewritten and key in before):
+			changed.append(key)
+		elif key not in before:
 			new.append(key)
 	# What starts each service with the `@Machine` reads the list, so the list is
 	# in place before anything starts.
@@ -601,4 +623,5 @@ def sync_services(kind: ServiceKind, *, words: dict[Path, Sequence[str]], run: C
 	# A service whose words did not change is left as it runs, or as `@The User`
 	# stopped it.
 	started, restarted = _done(way.start, among=new), _done(way.restart, among=changed)
+	_land_failed(kind, keys=failed_keys)
 	return {"written": written, "removed": removed, "started": started, "restarted": restarted, "failed": failed}

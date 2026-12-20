@@ -17,14 +17,14 @@
 `@Trial Work Grove - Branch`, where that `@Work Grove` is a trial.
 `@Staging Changeset - Branch`, where it is the one a `@Staging Changeset` is pushed as.
 `@Heirloom - Channel`, where it is the one an `@Heirloom` is on.
-`@GitHub Forge - Branch Protection`, where it is whether GitHub keeps one from being moved.
+`@Forge Repository - Branch Protection`, where it is whether the host keeps one from being moved.
 `@Version Control Branch`, where it is any other, or any of them.
 
 ---
 
 ## Allows
 
-A `@Command - Line` of git, and what git or GitHub prints.
+A `@Command - Line` and the output of `@Version Control` or `@Version Control Forge`.
 "branch protection"
 A path that code can take, as "branch of the code", "dead branch" and "branch of a use".
 "branch of the code", "dead branch", "branch of a use"

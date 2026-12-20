@@ -61,6 +61,8 @@ When `@The User` skips the `@DaySteward RegisterBook`, write the stub of its `@A
 
 Run `@Set Up a DaySteward RegisterBook Source Skill` for each source. As a courtesy, offer each place already set up as a source for another `@DaySteward RegisterBook` before any new one, since it is already connected.
 
+Offer each existing account of `@E Mail`, `@E Calendar` or `@E Document` that fits the book and has no source here yet. Two accounts can use the same service.
+
 After those places, offer each connector that `@Grove Dependency Instance` declares under `@Dependency - Connectors` and that fits this `@DaySteward RegisterBook`, where no source of this `@DaySteward RegisterBook` reads through it yet, since the `@Grove` has chosen it already. A connector fits when its tools read the kind of thing this `@DaySteward RegisterBook` holds, as you judge from the tools it offers. A connector that fits and that you miss is no fault, since `@The User` can still name it as a source.
 
 ---

@@ -1,0 +1,187 @@
+# Prepare an Agent Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import prepare_an_agent_py_module
+```
+
+---
+
+## prepare_an_agent
+
+Read the instructions as they stand in this folder. Each call is independent of any `@Start a Session` report.
+
+### Use
+
+```
+prepare_an_agent(
+	environ=<environ>,
+	platform=<platform>,
+	release=<release>,
+	kernel=<kernel>
+)
+```
+
+### Arguments Table
+
+#### environ
+
+##### Description
+
+The environment that `@Coding Agent Harness` detection and each `env` test of `@Operating System Standard - Detection` are read from. Defaults to the process environment.
+
+##### Type
+
+Mapping[str, str] | None
+
+##### Default
+
+None
+
+#### platform
+
+##### Description
+
+What each `platform` test of `@Operating System Standard - Detection` is compared to. Defaults to Python's `sys.platform`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### release
+
+##### Description
+
+Where each `release` test of `@Operating System Standard - Detection` is read from. Defaults to the release file of the `@Machine`.
+
+##### Type
+
+Mapping[str, str] | None
+
+##### Default
+
+None
+
+#### kernel
+
+##### Description
+
+What each `kernel` test of `@Operating System Standard - Detection` is searched in. Defaults to the kernel release of the `@Machine` itself.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+`files` holds the reading from `@Prepare an Agent - The Bundle`. Each whole file goes by its stem, each part by the line of `@Prepare an Agent Py Script Wrapper - Autoload` without the backticks and the `@`. Each part includes the `@Mdai Heading` and everything under it. The section for `@Prepare an Agent Standard - Which Harness Is Running` goes by the name of the `@Instance` followed by ` - At Startup`.
+
+`operating_systems` lists the `@Operating System` `@Instance` names from `@Operating System Py Module Wrapper - resolve_systems`. The list is empty when none matches.
+
+The bundle puts `warnings` first when there is anything to act on, one line for each problem, and `files` last.
+
+#### application
+
+The stem of the `@Spec` declared under `@Grove - Assets Table - Application`. The `@Spec` and optional `@Grove Charter` appear in `files` under `<Name>` and `<Name> Charter`. A missing declaration gives a warning.
+
+#### orchard
+
+On every `@Version Control Branch`, `place` is what `@Orchard Py Module Wrapper - orchard_place` gives. In an `@Orchard`, `path` is its root and `name` is its `@Orchard - Name`. The `@Spec` and optional `@Charter` appear in `files` under `<Name>` and `<Name> Charter` when available. Outside an `@Orchard`, `path` is null and `name` is absent.
+
+#### folder
+
+The `@Grove - Primary` on the `@Dev Branch` gives `{"kind": "primary_grove", "dev_branch", "path"}`. On any other `@Version Control Branch` the folder gives `version_control_branch` in place of `dev_branch`. A detached folder gives null for `version_control_branch`.
+
+A `@Work Grove` gives `{"kind": "work_grove", "name", "work_grove_branch", "path", "primary_grove_folder"}`. A `@Trial Work Grove` gives `trial_work_grove` as its `kind`.
+
+#### work_groves
+
+On the `@Dev Branch`: `{"name", "kind", "work_grove_branch", "path"}` for each open `@Work Grove`, `kind` as `folder` gives it, empty when none is.
+
+#### Type
+
+dict
+
+### Raises
+
+`RuntimeError` — missing or empty Autoload, or a bundle key collision. `ValueError` — assemble failure.
+
+---
+
+## resolve_autoload_inputs
+
+The absolute path of each file that `@Prepare an Agent Py Script Wrapper - Autoload` names.
+
+### Use
+
+```
+resolve_autoload_inputs()
+```
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## write_bundle
+
+Write the result to a new file for this call alone.
+
+### Use
+
+```
+write_bundle(
+	<payload>,
+	prefix=<prefix>
+)
+```
+
+### Arguments Table
+
+#### payload
+
+##### Description
+
+The result of `prepare_an_agent` or `@Start a Session Py Module Wrapper - start_a_session`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### prefix
+
+##### Description
+
+The start of the filename in `.cache/`.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The absolute path of the file.
+
+#### Type
+
+Path

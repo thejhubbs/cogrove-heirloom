@@ -1,5 +1,9 @@
 # Version Control Worktree
 
-A `@Folder` where the files of a `@Version Control Repository` are worked on. One `@Version Control Repository` can have several, which share its history, and each has a `@Version Control Branch` of its own open there or has none.
+The `@External Feature Wrapper` for working on files in a `@Folder`. Several folders on the same disk can hold different versions of one `@Version Control Repository` at once. The folders share history and keep their unfinished edits separate.
 
 ---
+
+## Working Apart
+
+A caller can find the primary folder, list the other folders and tell which `@Version Control Branch` is open in each, if any. A folder can be opened or removed without switching the version anyone else has open. Removing a folder with unfinished work requires an explicit request to discard it.

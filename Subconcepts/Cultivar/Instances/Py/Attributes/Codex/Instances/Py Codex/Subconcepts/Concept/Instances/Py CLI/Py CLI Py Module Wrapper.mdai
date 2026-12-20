@@ -18,7 +18,7 @@ Frozen dataclass for one `@Py CLI - Command`, carrying `cultivar` (str), `name` 
 
 ## discover_py_cli_commands
 
-Walk every `@Cultivar` (via `@Cultivar Py Module Wrapper - iter_peer_cultivars`) for ``<concept> Py Script Wrapper.mdai`` and ``<concept> Py Service Wrapper.mdai`` files. For each, derive the name from the `@Concept` and its `@Facet` via `@Py Lib Py Module Wrapper - identifier_from_concept`, which ends it in `_py_script` or `_py_service`, take the adjacent ``<concept> Py Script.py`` or ``<concept> Py Service.py`` as its file, and read the `@Mdai Definition` of the `@Executable Wrapper` (empty string when it has none). Return the sorted list. Discovery is filesystem-based — it uses neither `@System Probe` nor git, so an untracked `@Py Script Wrapper` or `@Py Service Wrapper` lists like a committed one.
+Walk every `@Cultivar` (via `@Cultivar Py Module Wrapper - iter_peer_cultivars`) for ``<concept> Py Script Wrapper.mdai`` and ``<concept> Py Service Wrapper.mdai`` files. For each, derive the name from the `@Concept` and its `@Facet` via `@Py Lib Py Module Wrapper - identifier_from_concept`, which ends it in `_py_script` or `_py_service`, take the adjacent ``<concept> Py Script.py`` or ``<concept> Py Service.py`` as its file, and read the `@Mdai Definition` of the `@Executable Wrapper` (empty string when it has none). Return the sorted list. Discovery is filesystem-based — it uses neither `@System Probe` nor `@Version Control`, so an untracked `@Py Script Wrapper` or `@Py Service Wrapper` lists like a committed one.
 
 ### Use
 

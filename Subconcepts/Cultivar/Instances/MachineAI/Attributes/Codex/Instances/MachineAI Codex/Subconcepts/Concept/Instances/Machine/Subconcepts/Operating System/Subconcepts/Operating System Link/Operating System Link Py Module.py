@@ -1,5 +1,6 @@
 import os
 import subprocess
+import tempfile
 from urllib.parse import urlsplit
 
 import operating_system_py_module
@@ -11,15 +12,19 @@ _run = subprocess.run
 
 def _ask(url: str, *, command: str, env: dict[str, str] | None = None) -> None:
 	try:
-		result = _run(
-			[command, url],
-			env=env,
-			stdin=subprocess.DEVNULL,
-			capture_output=True,
-			text=True,
-			errors="replace",
-			timeout=_TIMEOUT_SECONDS,
-		)
+		# A browser the opener starts can hold its output open until the browser is closed.
+		# A file is waited on by nobody, so the answer comes once the opener itself exits.
+		with tempfile.TemporaryFile() as output:
+			result = _run(
+				[command, url],
+				env=env,
+				stdin=subprocess.DEVNULL,
+				stdout=output,
+				stderr=subprocess.STDOUT,
+				timeout=_TIMEOUT_SECONDS,
+			)
+			output.seek(0)
+			said = output.read().decode("utf-8", errors="replace").strip()
 	except subprocess.TimeoutExpired as exc:
 		raise operating_system_py_module.OperatingSystemError(
 			f"{command} did not answer within {_TIMEOUT_SECONDS} seconds"
@@ -27,8 +32,9 @@ def _ask(url: str, *, command: str, env: dict[str, str] | None = None) -> None:
 	except OSError as exc:
 		raise operating_system_py_module.OperatingSystemError(f"Could not run {command}: {exc}") from exc
 	if result.returncode:
-		reason = result.stderr.strip() or result.stdout.strip() or f"exit {result.returncode}"
-		raise operating_system_py_module.OperatingSystemError(f"{command} could not open the link: {reason}")
+		raise operating_system_py_module.OperatingSystemError(
+			f"{command} could not open the link: {said or f'exit {result.returncode}'}"
+		)
 
 
 def _desktop(url: str) -> None:

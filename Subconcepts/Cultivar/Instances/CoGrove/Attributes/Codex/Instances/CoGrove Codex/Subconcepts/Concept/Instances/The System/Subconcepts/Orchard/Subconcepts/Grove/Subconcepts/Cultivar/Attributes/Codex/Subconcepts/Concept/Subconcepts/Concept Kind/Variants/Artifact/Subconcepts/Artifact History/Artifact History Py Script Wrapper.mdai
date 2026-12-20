@@ -1,6 +1,6 @@
 # Artifact History Py Script Wrapper
 
-List the commits of an `@Artifact` in `@Artifact History`, or restore it from one of them.
+Preserve one file, list the commits of an `@Artifact` in `@Artifact History` or restore it from one of them.
 
 ---
 
@@ -9,7 +9,7 @@ List the commits of an `@Artifact` in `@Artifact History`, or restore it from on
 ```
 pycli artifact_history_py_script
 	--path <Grove Path of an Artifact, or of one file of it>
-	[--restore <commit>]
+	[--preserve | --restore <commit>]
 ```
 
 ---
@@ -28,11 +28,21 @@ The current `@Grove - Path` of an `@Artifact` folder, or of one file in it, even
 
 str
 
+### preserve
+
+#### Description
+
+Save any earlier edit to this one file before changing it. The file on disk stays as it is.
+
+#### Type
+
+bool
+
 ### restore
 
 #### Description
 
-A commit of `@Artifact History`, in any form git takes, such as an id or `<id>~1`. Omitted lists the history of `path` and changes nothing.
+The id of a commit of `@Artifact History`, as listed under `## Returns`. With neither flag `@Artifact History Py Script` lists the history of `path` and changes nothing.
 
 #### Type
 
@@ -46,11 +56,17 @@ str
 
 `{"path": <path>, "history": [{"commit", "date", "message"}, ...]}`, newest first.
 
+### Preserve
+
+`{"preserved": <path>, "committed": <id>}` identifies the commit after saving. An unchanged file leaves the commit as it was. The ID is null if there is no history yet and no edit to save.
+
 ### Restore
 
 `{"restored": <path>, "from": <commit>, "committed": <id>}`, where `committed` is the commit of `@Artifact History` that holds the restore.
 
 ### Refusal
+
+Pass only one flag. `--preserve` refuses a folder.
 
 `{"error": <message>}` with exit 1: in a `@Work Grove`, for a path that is not an `@Artifact`, for a commit `@Artifact History` does not hold, and for a path that commit does not hold.
 
@@ -60,6 +76,14 @@ str
 
 ```
 pycli artifact_history_py_script --path "<path>"
+```
+
+---
+
+## Preserve Invocation
+
+```
+pycli artifact_history_py_script --path "<file>" --preserve
 ```
 
 ---

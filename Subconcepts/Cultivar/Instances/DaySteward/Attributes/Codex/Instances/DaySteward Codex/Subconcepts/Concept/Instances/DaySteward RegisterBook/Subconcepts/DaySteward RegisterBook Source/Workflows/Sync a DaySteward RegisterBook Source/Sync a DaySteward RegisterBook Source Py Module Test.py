@@ -310,6 +310,17 @@ def test_a_land_key_the_calendar_holds_takes_the_batch_and_trouble_given(tmp_pat
 	assert (row["batch"], row["attending"]) == ("standups", 1)
 
 
+def test_an_unreadable_occurrence_cannot_cancel_a_saved_event_by_omission(tmp_path) -> None:
+	_held("missing", attending=True)
+	_held("seen")
+	sync_a_daysteward_registerbook_source_py_module.open_read(SOURCE)
+	_file(tmp_path, events=[_occurrence("seen", title="Revised")], unreadable=[{"title": "Unreadable"}])
+	assert _counts(sync_a_daysteward_registerbook_source_py_module.close_read(SOURCE, read={})) == (0, 1, 0)
+	assert _stored("seen")["title"] == "Revised"
+	assert _stored("missing")["attending"] == 1
+	assert _stored("missing")["cancelled"] == 0
+
+
 def test_an_event_gone_from_the_file_inside_what_it_read_is_cancelled(tmp_path) -> None:
 	_held("gone", attending=True, batch="standups")
 	_held("kept", starts_at="2026-11-12T15:00:00", ends_at="2026-11-12T15:30:00")
@@ -671,4 +682,32 @@ def test_the_py_script_exits_1_and_says_why_on_a_read_that_is_refused(capsys) ->
 		assert main(["--source", SOURCE, mode, json.dumps({"events": [{"title": "Yoga"}]})]) == 1
 		assert "An event needs `starts_at`" in json.loads(capsys.readouterr().out)["error"]
 	assert _rows() == []
+	assert _rows() == []
+
+
+def test_outside_identities_keep_simultaneous_events_distinct_through_a_move() -> None:
+	sync = sync_a_daysteward_registerbook_source_py_module
+	first = {"identity": "first", "title": "Call", "starts_at": "2026-11-12T18:00"}
+	second = {**first, "identity": "second"}
+	sync.open_read(SOURCE)
+	assert _counts(sync.close_read(SOURCE, read={"events": [first, second]})) == (2, 0, 0)
+	key = daysteward_event_py_module.source_key(SOURCE, identity="first")
+	update_a_daysteward_event_py_module.update_event(key, changes={"attending": True})
+	sync.open_read(SOURCE)
+	moved = {**first, "starts_at": "2026-11-12T19:00", "title": "Later call"}
+	sync.check_read(SOURCE, read={"events": [moved]})
+	assert _stored(key)["attending"]
+	assert _counts(sync.close_read(SOURCE, read={"events": [moved]})) == (0, 1, 0)
+	assert _stored(key)["attending"] is None
+	assert [row["title"] for row in _rows()] == ["Call", "Later call"]
+
+
+@pytest.mark.parametrize("fields", [
+	{"key": "held", "identity": "also"}, {"identity": " "}, {"identity": None}, {"identity": 1},
+])
+def test_an_ambiguous_or_invalid_outside_identity_is_refused(fields) -> None:
+	sync = sync_a_daysteward_registerbook_source_py_module
+	sync.open_read(SOURCE)
+	with pytest.raises(ValueError, match="identity"):
+		sync.close_read(SOURCE, read={"events": [{"title": "Call", "starts_at": "2026-11-12T18:00", **fields}]})
 	assert _rows() == []

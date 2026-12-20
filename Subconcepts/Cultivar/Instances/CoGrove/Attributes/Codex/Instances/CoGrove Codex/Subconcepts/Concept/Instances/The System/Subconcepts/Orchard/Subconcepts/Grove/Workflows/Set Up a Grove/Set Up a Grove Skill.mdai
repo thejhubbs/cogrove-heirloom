@@ -12,91 +12,29 @@
 
 ## Goal
 
-With `@The User`, give this `@Grove` what only they hold, so that it is ready to use and fitted to them. Settle each thing it waits on from them, make plain what each of their choices means, and leave it passing its `@Quality Gate`.
+Inform `@The User` of `@The System`, and ask them for all personal information and preferences required to prepare the `@Grove` for use.
 
 ---
 
 ## Preparation
 
-### Learn What Waits on Them
-
-Read `@Set Up a Grove`. Go on when you know each thing this `@Grove` waits on from `@The User`.
-
-#### Each Filed Set Up
-
-A `@Cultivar` whose set up is a whole of its own files it on `@Grove Set Up Cultivar Hook`. `pycli system_probe_py_script --parent-concept "Grove Set Up Cultivar Hook" --facet skill` lists each one.
-
-#### Each Unfilled `@Artifact`
-
-`@Command - Run` `@Mdai Linter Py Script Wrapper`. Each `concept-reference-broken` finding whose name fits `@Artifact Standard - Naming Convention` is an `@Artifact` to fill. Any other broken `@Concept Reference` is a fault: name it at the end, and leave it.
+Study `@The System`.
 
 ---
 
 ## The Steps
 
-### What Is This `@Machine` For?
+The `@Heading Hook` shows what else `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`.
 
-Skip this step outside an `@Orchard`. Use `orchard.path` and `orchard.name` from `@Start a Session`. Follow the `AGENTS.md` at that root for changes to the `@Orchard`.
+`@User Profile - Declined Warnings` says how to answer each warning that `@Start a Session`, `@Prepare an Agent` or `@Check a Grove` still carries.
 
-During initial setup, if `@The User` has yet to choose a name, offer to keep the folder name or use a name of their own for this computer. Keep the folder and its files together under `@Orchard Standard - Named Files`. A change to an installed path can affect every application here. Check what relies on that path before moving it. Leave a name already chosen alone.
-
-Look for `<Name> Charter.mdai` beside `<Name>.mdai`. If either still carries the old name, bring the names into agreement before creating anything. If the `@Charter` already says what this `@Machine` is for, use that answer. If the file is unreadable, leave it alone.
-
-When the file is missing, blank or still just a template, ask “What do you use this computer for?” Tell `@The User` that `@Start a Session` will read their answer in every `@Grove` here and that the `@Orchard - Repository` will keep it.
-
-One sentence under Framing is enough (`@Orchard Standard - What the Machine Is For`). Give the file the title `<Name> Charter` and keep any other text they have written. If they skip the question, leave the file as it is and go on.
-
-### Run Each Filed Set Up
-
-Run the `@Skill` of each filed set up with `@The User` first, since each fills its `@Artifact`s in an order of its own, and leaves each it answers for filled or stubbed (`@Grove Set Up Cultivar Hook - Aggregation`).
-
-### Settle the Rest
-
-What is left can be taken in any order.
-
-#### Each `@Artifact`
-
-Its parent is the `@Concept` its name carries, and its file goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. The parent says how it is filled (`@Artifact Standard - Filling`): by the setup the parent carries, or from its `@File Template`, asking `@The User` for what it needs. One they skip, or that nothing fills yet, is stubbed.
-
-#### A Remote
-
-A `@Grove` whose `git remote` lists `origin` has a `@Remote Repository`, and an `@Heirloom` (`@Orchard - Place`) keeps the official one, so neither is offered one. Where `git config --get create-a-remote-repository.made` prints an address, an earlier run made a `@Remote Repository` and stopped halfway, and `@Create a Remote Repository Skill` finishes it.
-
-Any other `@Grove` is offered one. Say what it means in these words, or plainer ones:
-
-"A private copy of this `@Grove` would be made on your own GitHub account, so what it has landed is kept beyond this `@Machine`. From then on each `@Landing` is made through a `@Staging Pull Request` there, with a `@Remote Quality Gate` that runs the Quality Gate on GitHub. Its run draws on your account's own allowance of minutes."
-
-On a yes, run `@Create a Remote Repository Skill`. On a no, nothing changes, and they can ask for one at any later time.
-
-#### A License
-
-An `@Heirloom` keeps the license of `@The Publisher`, so an `@Heirloom` is not asked. A `@Grove` whose `LICENSE` already names `@The User`, or whoever owns their work, has its answer.
-
-For any other `@Grove`, say what the `LICENSE` means in these words, or plainer ones:
-
-"This `@Grove` came with the MIT License of the `@Heirloom`. Once the `@Grove` is public, that license reads as though your own work is free for anyone to reuse too. You can keep it that way, keep your own work to yourself, or bring a license of your own."
-
-Lay out the choices of `@Grove - License`, with `@Grove - License - Open` first, and ask who owns the work. Write the `LICENSE` as the choice they make says.
-
-What you tell them is general information. Where they are unsure which license fits, or who owns the work, they look into it themselves, and https://choosealicense.com is a place to start.
-
-On a no, the `LICENSE` stays as planted, and they can choose at any later time, before they make the `@Grove` public.
-
-### Answer Each Warning
-
-Once the rest is settled, `@Command - Run` `@Start a Session Py Script Wrapper` and `@Check a Grove Py Script Wrapper`, since what was filled clears many of their warnings. Put to `@The User` each warning either still carries that they have not declined under `@User Profile - Declined Warnings`, and act on their answer.
-
-Write a no there for a warning that passes `@User Profile - Declined Warnings - Declinable Warning Threshold`. A no to any other warning leaves it standing, so tell `@The User` what clears it.
-
-### Pass the `@Quality Gate`
-
-`@Run a Quality Gate Pass Skill`.
+`@Run a Quality Gate Pass Skill` makes sure everything has caught up.
 
 ---
 
 ## Completeness Condition
 
-`@The User` could begin work in this `@Grove` now. Each `@Artifact` it names is filled as its parent says, or stubbed where they skipped it or nothing fills it yet. Each warning that `@Start a Session` or `@Check a Grove` carries has their answer, with each no that can be kept written on their `@User Profile`, and they chose whether the `@Grove` is kept on GitHub knowing what that means. They chose what others may do with their work, or left the `LICENSE` as planted knowing what it offers once the `@Grove` is public. The `@Quality Gate` passes, or each failure left is before them. They know each `@Artifact` that was stubbed, anything still broken, and the address of the `@Remote Repository` where one was made.
+`@The User` could begin work in this `@Grove` now, aware of where they're at, and where to go next. 
 
 ---
 

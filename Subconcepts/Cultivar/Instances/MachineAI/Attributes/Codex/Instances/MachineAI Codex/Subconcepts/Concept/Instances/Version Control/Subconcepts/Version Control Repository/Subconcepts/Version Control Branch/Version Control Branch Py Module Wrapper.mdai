@@ -1,0 +1,464 @@
+# Version Control Branch Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import version_control_branch_py_module
+```
+
+---
+
+## create_branch
+
+Start a new local `@Version Control Branch` at an existing commit without opening it in any folder.
+
+### Use
+
+```
+create_branch(
+	<name>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## branch_commit
+
+The commit at the tip of a named local `@Version Control Branch`, or `None` when it holds none. A tag of the same name makes no difference.
+
+### Use
+
+```
+branch_commit(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+### Raises
+
+`ValueError` if the name cannot name a `@Version Control Branch`.
+
+---
+
+## valid_branch_name
+
+Whether the name can be given to a `@Version Control Branch`.
+
+### Use
+
+```
+valid_branch_name(
+	<name>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## current_version_control_branch
+
+The name of the `@Version Control Branch` open in the folder, or `None` when the folder has none open.
+
+### Use
+
+```
+current_version_control_branch(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+---
+
+## advance_branch
+
+Move a local `@Version Control Branch` forward from the commit the caller reviewed. Leave the open files alone.
+
+### Use
+
+```
+advance_branch(
+	<name>,
+	expected=<expected>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is open in a folder, has moved from `expected` or would lose history.
+
+---
+
+## integrate_branch
+
+Bring the work through `commit` into a local `@Version Control Branch` as one titled merge. The work must already include `expected`. Return the id of the merge.
+
+### Use
+
+```
+integrate_branch(
+	<name>,
+	expected=<expected>,
+	commit=<commit>,
+	title=<title>,
+	summary=<summary>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### title
+
+##### Required
+
+##### Type
+
+str
+
+#### summary
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`RuntimeError` if the histories have parted or `## advance_branch` would refuse.
+
+---
+
+## delete_branch
+
+Retire the local name. Keep the shared history.
+
+### Use
+
+```
+delete_branch(
+	<name>,
+	expected=<expected>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the name is open in any folder or has moved from `expected`.
+
+---
+
+## open_branch_instruction
+
+The `@Command - Line` to open the named `@Version Control Branch` before work starts, creating it at `start` if supplied. Run nothing.
+
+### Use
+
+```
+open_branch_instruction(
+	<name>,
+	start=<start>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### start
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## missing_branch_instruction
+
+The `@Command - Line` to supply a missing `@Version Control Branch`. Take it from the remote where present. Otherwise start it at `start`, or rename the first line of work where `start` is absent. Run nothing.
+
+### Use
+
+```
+missing_branch_instruction(
+	<name>,
+	start=<start>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### start
+
+##### Required
+
+##### Type
+
+str | None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
