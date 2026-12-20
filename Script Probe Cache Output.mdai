@@ -188,6 +188,10 @@ Path: `Subconcepts/Cultivar/Instances/Mdai/Attributes/Codex/Instances/Mdai Codex
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Move Files/Move Files Py Script.py`. `@Move Files Py Script Wrapper`
 
+### operating_system_py_script
+
+Path: `Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/Operating System/Operating System Py Script.py`. `@Operating System Py Script Wrapper`
+
 ### plant_a_work_grove_py_script
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Work Grove/Workflows/Plant a Work Grove/Plant a Work Grove Py Script.py`. `@Plant a Work Grove Py Script Wrapper`
