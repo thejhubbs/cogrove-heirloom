@@ -8,4 +8,4 @@ The `@External Feature Wrapper` for signing in to a `@Version Control Forge`. A 
 
 The repository address and sign-in travel together to `@Version Control Remote`. A failed read names the missing permission when the host supplies one. A successful read tells the caller nothing about permission to write.
 
-Check which repositories the sign-in reaches and which powers the host grants together. `@GitHub Forge - Permissions` describes the permissions for `@GitHub Forge`.
+The host decides which repositories a sign-in reaches and which powers it grants together. `@GitHub Forge - Permissions` gives both for `@GitHub Forge`.

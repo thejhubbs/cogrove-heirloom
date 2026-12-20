@@ -98,6 +98,17 @@ def test_a_refusal_with_no_permission_named_carries_none(github: _GitHub) -> Non
 	assert str(refusal.value) == "GitHub answered 403: Forbidden"
 
 
+# The repository was renamed on the host, and this machine still has its old address.
+@pytest.mark.parametrize(("method", "status"), [("GET", 301), ("POST", 307)])
+def test_a_repository_that_moved_asks_for_its_new_address(github: _GitHub, method: str, status: int) -> None:
+	github.answer(method, path="/pulls", status=status, body={"message": "Moved Permanently"})
+	with pytest.raises(Refused) as refusal:
+		github_forge_py_module.api(_opened(), method=method, path="/pulls")
+	said = str(refusal.value)
+	assert "has moved" in said and "new address" in said
+	assert _TOKEN not in said
+
+
 # An error can contain a second sign-in besides the one sent on the call.
 def test_a_password_that_holds_an_at_sign_is_kept_out_of_the_report() -> None:
 	detail = "refused https://owner:pa@ss@other.invalid/project.git"

@@ -35,6 +35,10 @@ from version_control_forge_py_module import Refused, SignInRequired, Unsupported
 		("https://someone@github.com/t/grove", ("t", "grove")),
 		("git@github.com:t/grove.git", ("t", "grove")),
 		("ssh://git@github.com/t/grove.git", ("t", "grove")),
+		# A network that blocks the usual SSH port still lets this one through.
+		("ssh://git@ssh.github.com:443/t/grove.git", ("t", "grove")),
+		# A company that manages its accounts ends each name with its own code.
+		("https://github.com/mona-cat_octo/grove.git", ("mona-cat_octo", "grove")),
 		("https://gitlab.com/t/grove.git", None),
 		("/srv/git/grove.git", None),
 		("https://github.com/t", None),
@@ -51,8 +55,10 @@ def test_an_address_on_github_gives_its_owner_and_its_name(
 
 def test_another_host_is_refused_before_reading_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setattr(forge_authentication_py_module, "read_token", lambda: pytest.fail("asked for a token"))
-	with pytest.raises(UnsupportedHost):
+	with pytest.raises(UnsupportedHost) as refusal:
 		forge_authentication_py_module.open_remote("https://other.invalid/t/grove.git")
+	# The caller puts the reason inside a sentence of its own.
+	assert not str(refusal.value).endswith(".")
 
 
 def test_access_is_for_the_recognized_repository_and_keeps_its_secret_out_of_reports(
@@ -62,13 +68,11 @@ def test_access_is_for_the_recognized_repository_and_keeps_its_secret_out_of_rep
 	login.write_text('#!/bin/sh\nprintf "stand-in\\n"\n', encoding="utf-8")
 	login.chmod(0o755)
 	monkeypatch.setenv("PATH", str(tmp_path))
-	assert forge_authentication_py_module.signed_in()
 	remote = forge_authentication_py_module.open_remote("git@github.com:t/grove.git")
 	assert remote.address == "https://github.com/t/grove.git"
 	assert remote.access.password == "stand-in"
 	assert "stand-in" not in repr(remote) and "stand-in" not in repr(remote.access)
 	login.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
-	assert not forge_authentication_py_module.signed_in()
 	with pytest.raises(SignInRequired):
 		forge_authentication_py_module.open_remote(remote.address)
 
@@ -87,19 +91,39 @@ def test_an_unavailable_login_never_reaches_the_host(
 		forge_authentication_py_module.open_remote("https://github.com/t/grove.git")
 	if answer is None:
 		assert "install it" in str(refusal.value)
-		assert not forge_authentication_py_module.signed_in()
+	assert not forge_authentication_py_module.signed_in()
+
+
+# The login was revoked on the host. The command on this machine still holds
+# its token and reports success, as some versions do.
+@pytest.mark.parametrize(("status", "works"), [(200, True), (401, False)])
+def test_the_host_decides_whether_the_login_works(
+	monkeypatch: pytest.MonkeyPatch, status: int, works: bool
+) -> None:
+	monkeypatch.setattr(forge_authentication_py_module, "_gh", Mock(return_value=Mock(stdout="private\n", returncode=0)))
+	send = Mock(return_value=github_forge_py_module.Answer(status=status, headers={}, body=b"{}"))
+	monkeypatch.setattr(github_forge_py_module, "_send", send)
+	assert forge_authentication_py_module.signed_in() is works
+
+
+# The machine is offline, so nobody can say whether the login works.
+def test_no_answer_from_the_host_is_not_a_sign_in(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(forge_authentication_py_module, "_gh", Mock(return_value=Mock(stdout="private\n", returncode=0)))
+	monkeypatch.setattr(github_forge_py_module, "_send", Mock(side_effect=OSError("Network is unreachable")))
+	assert not forge_authentication_py_module.signed_in()
 
 
 # The login on this machine also holds a token for another host.
 def test_sign_in_and_reads_use_the_same_host(monkeypatch: pytest.MonkeyPatch) -> None:
 	login = Mock(return_value=Mock(stdout="private\n", returncode=0))
 	monkeypatch.setattr(forge_authentication_py_module, "_gh", login)
-	assert forge_authentication_py_module.signed_in()
-	assert login.call_args.args == ("auth", "status", "--hostname", "github.com")
-	remote = forge_authentication_py_module.open_remote("git@github.com:t/grove.git")
-	assert login.call_args.args == ("auth", "token", "--hostname", "github.com")
 	send = Mock(return_value=github_forge_py_module.Answer(status=200, headers={}, body=b"[]"))
 	monkeypatch.setattr(github_forge_py_module, "_send", send)
+	assert forge_authentication_py_module.signed_in()
+	assert send.call_args.kwargs["headers"]["Authorization"] == "Bearer private"
+	assert send.call_args.kwargs["url"] == "https://api.github.com/user"
+	remote = forge_authentication_py_module.open_remote("git@github.com:t/grove.git")
+	assert [asked.args for asked in login.call_args_list] == [("auth", "token", "--hostname", "github.com")] * 2
 	assert forge_authentication_py_module.refused_read(remote, of="pull requests") is None
 	assert send.call_args.kwargs["headers"]["Authorization"] == "Bearer private"
 	assert send.call_args.kwargs["url"].startswith("https://api.github.com/repos/t/grove/pulls?")
@@ -146,3 +170,10 @@ def test_a_workflow_file_that_cannot_be_pushed_names_the_missing_access() -> Non
 # ---------------------------------------------------------------------------
 
 # Each test supplies its own login and replies.
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
+	def reached(**_: object) -> None:
+		raise AssertionError("a test reached for the network")
+
+	monkeypatch.setattr(github_forge_py_module, "_send", reached)

@@ -337,7 +337,7 @@ None
 
 ##### Description
 
-Use the account endpoint when the repository does not exist yet.
+Call an endpoint of the signed-in account in place of one of the repository.
 
 ##### Type
 
@@ -363,7 +363,7 @@ tuple[Answer, object]
 
 ## refusal
 
-Read the refusal and any permission GitHub named for the call.
+Read the refusal and any permission GitHub named for the call. When the repository has moved, the refusal asks for its new address.
 
 ### Use
 

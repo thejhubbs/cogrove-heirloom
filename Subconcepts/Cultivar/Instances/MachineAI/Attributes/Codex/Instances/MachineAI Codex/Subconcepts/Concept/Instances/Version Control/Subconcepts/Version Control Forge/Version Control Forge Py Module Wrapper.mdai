@@ -46,7 +46,7 @@ A `Refused` when the account already holds a repository of the requested name.
 
 ## Remote
 
-A repository on the signed-in account. The caller passes it to a feature of `@Version Control Forge`. Only its `access` goes to `@Version Control Remote` for a transfer.
+A hosted repository, opened with the sign-in on this `@Machine`. The caller passes it to a feature of `@Version Control Forge`. Only its `access` goes to `@Version Control Remote` for a transfer.
 
 ### owner
 

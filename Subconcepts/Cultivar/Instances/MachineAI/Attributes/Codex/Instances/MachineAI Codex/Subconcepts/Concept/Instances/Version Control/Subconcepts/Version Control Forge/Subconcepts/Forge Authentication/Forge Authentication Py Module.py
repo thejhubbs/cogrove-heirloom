@@ -7,8 +7,8 @@ from version_control_forge_py_module import Refused, Remote, SignInRequired, Uns
 
 
 _ADDRESS = re.compile(
-	r"^(?:https://(?:[^/@\s]+@)?github\.com/|git@github\.com:|ssh://git@github\.com(?::\d+)?/)"
-	r"(?P<owner>[A-Za-z0-9][A-Za-z0-9-]*)/(?P<repo>[A-Za-z0-9._-]+?)(?:\.git)?/?$",
+	r"^(?:https://(?:[^/@\s]+@)?github\.com/|git@github\.com:|ssh://git@(?:ssh\.)?github\.com(?::\d+)?/)"
+	r"(?P<owner>[A-Za-z0-9][A-Za-z0-9_-]*)/(?P<repo>[A-Za-z0-9._-]+?)(?:\.git)?/?$",
 	re.IGNORECASE,
 )
 
@@ -41,7 +41,7 @@ def repository_at(address: str) -> tuple[str, str] | None:
 def open_remote(address: str) -> Remote:
 	found = repository_at(address)
 	if found is None:
-		raise UnsupportedHost("No supported forge recognizes the repository address.")
+		raise UnsupportedHost("No supported forge recognizes the repository address")
 	owner, repo = found
 	return github_forge_py_module.remote(owner=owner, repo=repo, token=read_token())
 
@@ -57,9 +57,14 @@ def read_token() -> str:
 
 
 def signed_in() -> bool:
-	# `gh auth status` asks GitHub as well, so a login that no longer works is not signed in.
-	answer = _gh("auth", "status", "--hostname", github_forge_py_module.HOST)
-	return answer is not None and answer.returncode == 0
+	# GitHub is asked directly. Some versions of `gh auth status` exit 0 even when
+	# GitHub refuses the login or cannot be reached.
+	try:
+		account = github_forge_py_module.remote(owner="", repo="", token=read_token())
+		answer, _ = github_forge_py_module.call(account, method="GET", path="/user", account=True)
+	except Refused:
+		return False
+	return answer.status == 200
 
 
 def _gh(*args: str) -> subprocess.CompletedProcess[str] | None:

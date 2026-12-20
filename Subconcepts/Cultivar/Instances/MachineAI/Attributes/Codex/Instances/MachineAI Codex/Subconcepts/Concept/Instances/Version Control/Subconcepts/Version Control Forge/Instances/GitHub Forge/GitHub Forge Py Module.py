@@ -24,6 +24,9 @@ _PERMISSION_HEADER = "x-accepted-github-permissions"
 # The answers GitHub gives a token that may not make the call. Any other
 # refusal is of what the call held, and the permission is no part of why.
 _PERMISSION_STATUSES = (401, 403, 404)
+# The answers GitHub gives at the old address of a repository that was renamed
+# or handed to another account.
+_MOVED_STATUSES = (301, 302, 307, 308)
 _PERMISSION = re.compile(r"^([a-z][a-z_]*)=([a-z]+)$")
 
 
@@ -159,7 +162,7 @@ def call(
 	body: dict | None = None,
 	account: bool = False,
 ) -> tuple[Answer, object]:
-	# Creating a repository is a request on the account that owns the token.
+	# Some requests are about the account that owns the token, as the one for a new repository is.
 	headers = _signed(remote)
 	if body is not None:
 		headers["Content-Type"] = "application/json"
@@ -182,6 +185,8 @@ def refusal(
 	answer: Answer, *, parsed: object, remote: Remote, kind: type[Refused] = Refused
 ) -> Refused:
 	said = f"GitHub answered {answer.status}: {github_said(parsed, remote=remote)}"
+	if answer.status in _MOVED_STATUSES:
+		return kind(f"{said}. The repository has moved, and each remote that names it needs its new address")
 	permission = _permission(answer, remote=remote)
 	if permission is None:
 		return kind(said)

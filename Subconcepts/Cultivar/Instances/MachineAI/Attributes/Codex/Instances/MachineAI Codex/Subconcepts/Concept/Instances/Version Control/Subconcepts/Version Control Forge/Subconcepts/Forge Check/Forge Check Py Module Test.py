@@ -162,6 +162,30 @@ def test_a_failed_step_s_lines_end_at_its_error_and_leave_the_cleanup_out() -> N
 	]
 
 
+# A step reports one error early on and fails later for another reason.
+def test_a_step_that_marks_several_errors_keeps_its_lines_to_the_last() -> None:
+	log = [
+		"2026-11-24T18:00:05.1000000Z ##[error]Broken.mdai has no title",
+		"2026-11-24T18:00:06.0000000Z FAIL Pytest",
+		"2026-11-24T18:00:07.2000000Z ##[error]Process completed with exit code 1.",
+		"2026-11-24T18:00:07.5000000Z Post job cleanup.",
+	]
+	lines = forge_check_py_module._step_lines(
+		log,
+		step={
+			"name": "Quality Gate",
+			"started_at": "2026-11-24T18:00:05Z",
+			"completed_at": "2026-11-24T18:00:07Z",
+		},
+		remote=_opened(),
+	)
+	assert lines == [
+		"##[error]Broken.mdai has no title",
+		"FAIL Pytest",
+		"##[error]Process completed with exit code 1.",
+	]
+
+
 # A log runs longer than what a report should carry.
 def test_a_long_log_is_cut_to_its_last_lines() -> None:
 	log = [f"2026-11-24T18:00:05.0000000Z line {index}" for index in range(500)]

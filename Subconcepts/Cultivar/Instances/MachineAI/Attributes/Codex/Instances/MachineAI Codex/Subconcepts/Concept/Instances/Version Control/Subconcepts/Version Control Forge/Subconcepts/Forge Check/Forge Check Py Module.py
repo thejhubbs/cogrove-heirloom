@@ -9,7 +9,7 @@ from version_control_forge_py_module import Remote
 USAGE = "Every run on a private repository draws on this account's own allowance of minutes."
 
 _LOG_LINES = 80
-# GitHub's own mark for where a failed step ended.
+# GitHub's own mark for an error. The last one in a failed step is where it ended.
 _ERROR_MARK = "##[error]"
 _LOG_LINE_LIMIT = 400
 _STAMP = re.compile(r"^\ufeff?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z) ?")
@@ -97,11 +97,10 @@ def _step_lines(lines: list[str], *, step: dict | None, remote: Remote) -> list[
 		stamped = [_STAMP.sub("", line) for line in lines]
 	if window is not None:
 		# A failed step's last second also holds the job's cleanup, which would
-		# crowd the reason out of the last lines, so the lines end at the mark.
-		for index, line in enumerate(stamped):
-			if _ERROR_MARK in line:
-				stamped = stamped[: index + 1]
-				break
+		# crowd the reason out of the last lines, so the lines end at the last mark.
+		marked = [index for index, line in enumerate(stamped) if _ERROR_MARK in line]
+		if marked:
+			stamped = stamped[: marked[-1] + 1]
 	return [
 		github_forge_py_module.scrubbed(line, remote=remote)[:_LOG_LINE_LIMIT]
 		for line in stamped[-_LOG_LINES:]
