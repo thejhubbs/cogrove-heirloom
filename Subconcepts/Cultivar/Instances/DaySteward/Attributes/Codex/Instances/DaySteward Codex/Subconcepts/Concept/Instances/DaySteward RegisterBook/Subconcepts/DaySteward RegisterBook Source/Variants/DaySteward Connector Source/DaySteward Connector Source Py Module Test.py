@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pytest
 
+import coding_agent_harness_connector_py_module as connectors
+import concept_py_module
 import daysteward_connector_source_py_module
+import install_dependencies_py_module
 import daysteward_registerbook_source_py_module
 import sync_a_daysteward_registerbook_source_py_module
 import sync_daysteward_registerbooks_py_module
@@ -140,3 +143,43 @@ def test_an_existing_direct_source_can_link_in_place_after_a_successful_read(gro
 	assert opened["sync_state"]["last_successful_read"] == _NOW.isoformat()
 	assert "Only this team." in Path(opened["record"]).read_text(encoding="utf-8")
 	assert opened["account"]["name"] == _ACCOUNT
+
+
+# A source is private and comes and goes independently of the account.
+def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grove: Path, monkeypatch) -> None:
+	def add(name: str, *, parent: str, body: str) -> Path:
+		folder = concept_py_module.path_to_file(parent).parent
+		path = folder / "Artifacts" / name / f"{name}.mdai"
+		path.parent.mkdir(parents=True)
+		path.write_text(f"# {name}\n\n---\n\n{body}\n")
+		return path
+
+	before = install_dependencies_py_module.collect_declarations(test_grove)
+	account = add(_ACCOUNT, parent="E Mail", body="## Provider\n\n`@Gmail`\n\n---\n\n## Identity\n\nhome@example.test")
+	original = account.read_bytes()
+	source = (
+		f"## Account\n\n`@{_ACCOUNT}`\n\n---\n\n## Depends On\n\n"
+		"`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"### Connectors\n\n#### Gmail\n\n---\n\n## DaySteward Inbox Preferences\n\nOnly arrivals."
+	)
+	first, second = [add(name, parent=_KIND, body=source) for name in (_SOURCE, "Second Inbox")]
+	sources = daysteward_registerbook_source_py_module
+	record = sources.record(_SOURCE)
+	assert daysteward_connector_source_py_module.account(record)["name"] == _ACCOUNT
+	sources.read_began(record, now=_NOW)
+	sources.read_closed(record)
+	assert sources.sync_state(record)["last_successful_read"]
+	# No name, path or identity from either private file enters an installer output.
+	assert install_dependencies_py_module.collect_declarations(test_grove) == before
+
+	monkeypatch.setattr(connectors, "instance_path", lambda: Path("Default Harness.mdai"))
+	monkeypatch.setattr(connectors, "connectors_address", lambda *, preference: "settings")
+	monkeypatch.setattr(connectors, "connectors_on", lambda *, preference: set())
+	for remaining in ([first, second], [second], []):
+		status, detail = connectors.check_grove(root=test_grove, environ={})
+		assert status == ("fail" if remaining else "ok")
+		for path in (first, second):
+			assert (path.relative_to(test_grove).as_posix() in detail) == (path in remaining)
+		if remaining:
+			remaining[0].unlink()
+	assert account.read_bytes() == original
