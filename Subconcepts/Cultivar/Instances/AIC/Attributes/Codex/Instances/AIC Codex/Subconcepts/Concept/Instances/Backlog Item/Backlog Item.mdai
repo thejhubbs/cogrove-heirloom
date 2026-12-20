@@ -38,7 +38,13 @@ Prereqs are ready to start being developed.
 
 Can start the bulk of the work immediately.
 
+### Needs Final Review
+
+The work has passed its checks and is ready for `@The User` to review before it lands.
+
 ### Finished
+
+The work has landed.
 
 ---
 
