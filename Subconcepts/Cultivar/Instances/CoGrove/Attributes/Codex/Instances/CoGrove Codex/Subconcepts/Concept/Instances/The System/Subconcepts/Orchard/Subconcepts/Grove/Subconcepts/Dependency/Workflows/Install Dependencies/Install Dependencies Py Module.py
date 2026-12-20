@@ -11,6 +11,7 @@ from pathlib import Path
 import py_bootstrap
 
 import dependency_py_module
+import heading_hook_py_module
 import py_lib_py_module
 import orchard_py_module
 import version_control_py_module
@@ -519,7 +520,8 @@ def _is_network_failure(result: subprocess.CompletedProcess[str]) -> bool:
 
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
-	declarations = collect_declarations(root)
+	with heading_hook_py_module.one_scan():
+		declarations = collect_declarations(root)
 	tokens = requirement_tokens(declarations)
 	# Check the npm ranges, extension IDs and Keep Searchable lines before writing anything.
 	ranges = npm_ranges(declarations)

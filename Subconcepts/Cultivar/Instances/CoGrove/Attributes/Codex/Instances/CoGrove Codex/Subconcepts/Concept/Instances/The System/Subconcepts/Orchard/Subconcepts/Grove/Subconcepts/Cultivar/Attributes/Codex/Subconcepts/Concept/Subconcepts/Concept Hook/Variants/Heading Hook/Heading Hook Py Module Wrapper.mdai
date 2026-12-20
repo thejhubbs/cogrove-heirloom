@@ -65,3 +65,21 @@ list[dict]
 ### Raises
 
 `collect` raises `ValueError` if `heading_hook` has the wrong form or names a `@Heading Hook` that cannot be found.
+
+---
+
+## one_scan
+
+Use `with one_scan():` for a run that reads several hooks from the same files. Each call of `## collect` in that block uses the consumer files read on the first call in its `@Grove`. Leaving the block, even on failure, drops that view. Outside such a block each call reads the files anew.
+
+### Use
+
+```
+one_scan()
+```
+
+### Returns
+
+#### Type
+
+Iterator[None]

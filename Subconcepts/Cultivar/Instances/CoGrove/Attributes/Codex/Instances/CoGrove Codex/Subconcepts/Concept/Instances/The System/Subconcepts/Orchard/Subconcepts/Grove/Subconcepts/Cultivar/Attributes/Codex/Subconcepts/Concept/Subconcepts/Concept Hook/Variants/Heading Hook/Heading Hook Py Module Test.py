@@ -109,6 +109,31 @@ def test_a_missing_provider_is_refused(library: Path) -> None:
 		heading_hook_py_module.collect("`@Post Office - Provides a Heading Hook - Sells Stamps`")
 
 
+def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
+	probe = heading_hook_py_module.system_probe_py_module
+	read = probe.probe_system
+	calls = []
+
+	def counted(**kwargs):
+		calls.append(kwargs)
+		return read(**kwargs)
+
+	monkeypatch.setattr(probe, "probe_system", counted)
+	path = library / _GUEST_BOOK
+	before = path.read_text(encoding="utf-8")
+	try:
+		with pytest.raises(RuntimeError, match="failed check"), heading_hook_py_module.one_scan():
+			assert heading_hook_py_module.collect(_HOLIDAY)
+			path.write_text("# Guest Book\n\n---\n", encoding="utf-8")
+			assert _GUEST_BOOK in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+			assert len(calls) == 1
+			raise RuntimeError("failed check")
+		assert _GUEST_BOOK not in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+		assert len(calls) == 2
+	finally:
+		path.write_text(before, encoding="utf-8")
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------

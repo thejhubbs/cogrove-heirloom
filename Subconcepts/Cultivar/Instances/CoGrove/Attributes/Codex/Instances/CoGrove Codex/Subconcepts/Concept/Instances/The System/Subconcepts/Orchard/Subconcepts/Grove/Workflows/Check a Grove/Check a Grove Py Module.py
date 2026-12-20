@@ -12,6 +12,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import heading_hook_py_module
 import install_dependencies_py_module
 import orchard_py_module
 import py_lib_py_module
@@ -496,9 +497,6 @@ def _contribution(concept: str, *, root: Path, environ: Mapping[str, str], on_er
 
 def _requirements(root: Path, *, environ: Mapping[str, str], names: set[str]) -> list[dict]:
 	try:
-		# A missing collector must leave the built-in checks available.
-		import heading_hook_py_module
-
 		sections = heading_hook_py_module.collect(_CHECKS_ITS_REQUIREMENTS)
 	except Exception as exc:  # noqa: BLE001 - report the gap even when `@Version Control` is unavailable
 		return [_result(
@@ -547,17 +545,18 @@ def check(
 	# and the harness it reads all belong to this one.
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	env: Mapping[str, str] = os.environ if environ is None else environ
-	checks = [
-		_guard(name="commands", run=lambda: _check_commands(root)),
-		_guard(name="python venv", run=lambda: _check_python_venv(root)),
-		_guard(name="launcher", run=lambda: _check_launcher(root)),
-		_guard(name=_SYSTEM, run=lambda: _check_repository(root)),
-		_guard(name=f"{_SYSTEM} identity", run=lambda: _check_commit_identity(root)),
-		_guard(name="venv", run=lambda: _check_venv(root)),
-		_guard(name="probe caches", run=lambda: _check_probe_caches(root)),
-		_guard(name="node modules", run=lambda: _check_node_modules(root)),
-	]
-	checks.extend(_requirements(root, environ=env, names={item["name"] for item in checks}))
+	with heading_hook_py_module.one_scan():
+		checks = [
+			_guard(name="commands", run=lambda: _check_commands(root)),
+			_guard(name="python venv", run=lambda: _check_python_venv(root)),
+			_guard(name="launcher", run=lambda: _check_launcher(root)),
+			_guard(name=_SYSTEM, run=lambda: _check_repository(root)),
+			_guard(name=f"{_SYSTEM} identity", run=lambda: _check_commit_identity(root)),
+			_guard(name="venv", run=lambda: _check_venv(root)),
+			_guard(name="probe caches", run=lambda: _check_probe_caches(root)),
+			_guard(name="node modules", run=lambda: _check_node_modules(root)),
+		]
+		checks.extend(_requirements(root, environ=env, names={item["name"] for item in checks}))
 	return {
 		"ok": all(item["status"] != _FAIL for item in checks),
 		"root": str(root),
