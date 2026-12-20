@@ -1,74 +1,91 @@
 from pathlib import Path
 
+import pytest
+
 import py_bootstrap
-import dependency_py_module
+
+import dependency_py_module as dependency
+import heading_hook_py_module
+import install_dependencies_py_module as installer
 
 
 # ---------------------------------------------------------------------------
 # Scenario
 # ---------------------------------------------------------------------------
 
-# Two `@Cultivar`s and the `@Grove` itself name the connectors they need.
+# Two private files name the same service. A shared file declares a tool.
 
 
 # ---------------------------------------------------------------------------
 # Smoke
 # ---------------------------------------------------------------------------
 
-def test_the_grove_declaration_follows_the_root(tmp_path: Path) -> None:
-	here = py_bootstrap.GROVE_FOLDER_ROOT
-	relative = dependency_py_module.grove_dependency_file(here).relative_to(here)
-	assert dependency_py_module.grove_dependency_file(tmp_path) == tmp_path / relative
+def test_an_install_in_another_folder_cannot_read_the_choices_here(tmp_path: Path) -> None:
+	with pytest.raises(ValueError, match="pycli -C"):
+		dependency.requirements(tmp_path)
 
 
 # ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
-def test_each_name_keeps_its_first_spelling_and_all_its_declarers(tmp_path: Path) -> None:
-	_write(_file(tmp_path, cultivar="Beta"), names=["Gmail", "Google Docs"])
-	_write(_file(tmp_path, cultivar="Alpha"), names=["gmail"])
-	_write(dependency_py_module.grove_dependency_file(tmp_path), names=["GMAIL", "Calendar"])
-	assert dependency_py_module.declared_names(tmp_path, section="Connectors") == {
-		"Calendar": ["Grove Dependency Instance"],
-		"gmail": ["Alpha", "Beta", "Grove Dependency Instance"],
-		"Google Docs": ["Beta"],
+def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch) -> None:
+	_answers(monkeypatch, answers=[
+		("Alpha.mdai", "### Connectors\n\n#### gmail"),
+		("Beta.mdai", "### Connectors\n\n#### Gmail\n\n#### Google Docs"),
+		("Notes.mdai", "### Connectors\n\n#### GMAIL\n\n#### Calendar"),
+	])
+	root = py_bootstrap.GROVE_FOLDER_ROOT
+	assert dependency.declared_names(root, section="Connectors") == {
+		"Calendar": ["Notes.mdai"],
+		"gmail": ["Alpha.mdai", "Beta.mdai", "Notes.mdai"],
+		"Google Docs": ["Beta.mdai"],
 	}
-	assert dependency_py_module.declared_names(tmp_path, section="IDE Extensions") == {}
+	assert dependency.declared_names(root, section="IDE Extensions") == {}
 
 
-# ---------------------------------------------------------------------------
-# Private Unit Tests
-# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("answer", [
+	"", "### Commnds\n\n#### one", "### Commands", "### Commands\n\n##### one",
+	"### Commands\n\n#### two words", "### Python Packages\n\n#### --flag",
+	"### Connectors\n\n#### Gmail\n\nan account", "### Commands\n\n#### one\n\n##### two",
+	"### Commands\n\n#### one\n\n### Commands\n\n#### two",
+])
+def test_a_malformed_section_names_its_file(monkeypatch, answer: str) -> None:
+	_answers(monkeypatch, answers=[("Notes.mdai", answer)])
+	with pytest.raises(installer.InstallDependenciesError, match="Notes.mdai"):
+		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
 
-# The file lookup is covered through the public walk.
+
+def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
+	def unavailable(hook):
+		raise RuntimeError("cannot list files")
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
+	with pytest.raises(installer.InstallDependenciesError, match="git ls-files"):
+		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
-# ---------------------------------------------------------------------------
-# Integration Tests
-# ---------------------------------------------------------------------------
+def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
+	def answers(hook):
+		if "Depends On" in hook:
+			return []
+		return [{"concept": "Secret", "path": "Book/Artifacts/Secret/Secret.mdai",
+			"mdai_heading": "Keeps Files Out of Version Control", "answer": "```\n*.secret\n```"}]
 
-def test_only_instance_files_count_and_the_grove_comes_last(tmp_path: Path) -> None:
-	alpha = _file(tmp_path, cultivar="Alpha")
-	beta = _file(tmp_path, cultivar="Beta")
-	grove = dependency_py_module.grove_dependency_file(tmp_path)
-	for path in (beta, alpha, grove, alpha.with_name("Unrelated.mdai")):
-		_write(path, names=[])
-	assert dependency_py_module.dependency_files(tmp_path) == [
-		("Alpha", alpha), ("Beta", beta), ("Grove Dependency Instance", grove),
-	]
+	monkeypatch.setattr(heading_hook_py_module, "collect", answers)
+	with pytest.raises(installer.InstallDependenciesError, match="private"):
+		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
 # ---------------------------------------------------------------------------
 # Staging
 # ---------------------------------------------------------------------------
 
-def _file(root: Path, *, cultivar: str) -> Path:
-	folder = root / f"Subconcepts/Cultivar/Instances/{cultivar}/Attributes/Dependency/Instances/{cultivar} Dependency"
-	return folder / f"{cultivar} Dependency.mdai"
+def _answers(monkeypatch, *, answers: list[tuple[str, str]]) -> None:
+	def give(hook):
+		return [
+			{"concept": "Notes", "path": path, "mdai_heading": "Depends On", "answer": text}
+			for path, text in answers if "Depends On" in hook
+		]
 
-
-def _write(path: Path, *, names: list[str]) -> None:
-	path.parent.mkdir(parents=True, exist_ok=True)
-	lines = [f"# {path.stem}", "---", "## Connectors", *(f"### {name}" for name in names)]
-	path.write_text("\n\n".join(lines) + "\n", encoding="utf-8")
+	monkeypatch.setattr(heading_hook_py_module, "collect", give)

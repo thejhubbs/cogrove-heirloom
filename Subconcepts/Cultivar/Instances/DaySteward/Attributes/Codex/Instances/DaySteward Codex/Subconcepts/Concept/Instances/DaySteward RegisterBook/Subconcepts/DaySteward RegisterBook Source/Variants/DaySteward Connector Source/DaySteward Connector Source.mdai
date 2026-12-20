@@ -24,11 +24,11 @@ An `@E Document` account supplies text and origins to `@DaySteward Notebook` thr
 
 ## Setup
 
-Find the named account among the `@Artifact`s of the corresponding `@External System Wrapper`. To add one, use its `@File Template`. Its provider must appear under Support and give the `@Coding Agent Harness Connector - Neutral Name`. Declare that service in `@Grove Dependency Instance` under `@Dependency - Connectors` if missing. `@DaySteward Dependency` leaves this choice to each `@Grove`.
+Find the named account among the `@Artifact`s of the corresponding `@External System Wrapper`. To add one, use its `@File Template`. Its provider must appear under Support and give the `@Coding Agent Harness Connector - Neutral Name`. On the source `@Artifact` itself, declare each service under `@Dependency - Connectors` as `@DaySteward Connector Source File Template` shows. Use the same declaration for a direct connector.
 
 If a new provider is needed, add its instructions as an `@Instance` of the corresponding `@External System Wrapper` and verify its read under `@External System Wrapper Standard - Fulfillment` before declaring support. A new account with a supported provider needs only its own `@Artifact`.
 
-Have `@The User` sign in as described in `@Coding Agent Harness Connector - Turned On`. Verify the sign-in against the provider’s instructions before linking it. Put one `@Concept Reference` to the account under `Account` in the source. Keep both `@Artifact`s private. Removing a source leaves the account and the service declaration available to others.
+Have `@The User` sign in as described in `@Coding Agent Harness Connector - Turned On`. Verify the sign-in against the provider’s instructions before linking it. Put one `@Concept Reference` to the account under `Account` in the source. Keep both `@Artifact`s private. Removing a source ends its declaration and leaves the account intact. Each other source that needs the service keeps its own declaration.
 
 ### Direct Connectors
 

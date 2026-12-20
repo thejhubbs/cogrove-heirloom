@@ -36,7 +36,7 @@ Run `@Make a Release Skill` if `@The User` asked for a `@Release` or wants to de
 
 In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to compare the current commit with the `@Main Branch` on the `@Remote Repository`. Keep the two commit ids for the update. Someone else may have advanced the `@Main Branch` since the last `@Release` you made, so the update may include more changes than you expect.
 
-Read each `@Dependency` at the incoming commit to see whether the `@Remote Machine` needs a newer version of a `@Command`. Tell `@The User` when an upgrade will affect other `@Grove`s on the same server.
+Read each `@Dependency - Provides a Heading Hook - Depends On` section at the incoming commit and the private declarations on the server to see whether the `@Remote Machine` needs a newer version of a `@Command`. Tell `@The User` when an upgrade will affect other `@Grove`s on the same server.
 
 Show `@The User` the title of each `@Landing`, explain what you need to install and wait for approval before making changes. If `@The User` already approved the same `@Landing`s in the `@Make a Release - Report` and nothing else has changed, that approval still applies.
 

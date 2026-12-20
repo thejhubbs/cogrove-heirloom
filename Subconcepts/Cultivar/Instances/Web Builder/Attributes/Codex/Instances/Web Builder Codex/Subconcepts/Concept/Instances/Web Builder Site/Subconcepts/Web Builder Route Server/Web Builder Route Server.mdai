@@ -43,3 +43,23 @@ When a route fails in any other way, the answer is 500, and when it runs past it
 The `@Py Service` runs `@Web Builder Route Server` for one `@Web Builder Site`, and keeps to `@GroveHost Program Standard - Service`. It listens only on its own port of `127.0.0.1`. It never logs a header, because when a `@Grove` asks for a password, every request carries that password in one.
 
 A `@Web Builder Site` that the `@Grove` does not have, or that has no `@Py Module`, is refused before anything is served.
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Python Packages
+
+#### httpx2
+
+>=2.16,<3
+
+#### starlette
+
+>=1.10,<2
+
+#### uvicorn
+
+>=0.54,<1

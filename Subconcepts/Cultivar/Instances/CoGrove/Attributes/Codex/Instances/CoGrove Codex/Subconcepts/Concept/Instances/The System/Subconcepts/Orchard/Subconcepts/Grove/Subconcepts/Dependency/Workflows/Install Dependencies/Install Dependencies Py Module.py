@@ -11,7 +11,7 @@ from pathlib import Path
 import py_bootstrap
 
 import dependency_py_module
-import mdai_file_py_module
+import py_lib_py_module
 import orchard_py_module
 import version_control_py_module
 
@@ -24,11 +24,9 @@ NODE_LOCKFILE_NAME = "package-lock.json"
 _PYTHON_VERSION_FILE = ".python-version"
 _NODE_VERSION_FILE = ".nvmrc"
 _PYPROJECT = "pyproject.toml"
-GROVE_DEPENDENCY_INSTANCE = dependency_py_module.GROVE_DEPENDENCY_INSTANCE
+_IGNORE = "`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`"
 
 _DECLARED_PREFIX = "# declared:"
-_COMMANDS_MDAI_BODY_SECTION = "Commands"
-_IDE_EXTENSIONS_MDAI_BODY_SECTION = "IDE Extensions"
 _FLOOR_RE = re.compile(r">=(\d+(?:\.\d+)*)")
 _PYTHON = "python"
 # Each `@Command` whose floor `package.json` gives under `engines`.
@@ -67,25 +65,25 @@ class NeedsBasePython(Exception):
 class _PackageDeclaration:
 	name: str
 	specifier: str
-	cultivar: str
+	path: str
 
 
 @dataclass(frozen=True)
 class _CommandDeclaration:
 	name: str
 	floor: tuple[int, ...]
-	cultivar: str
+	path: str
 
 
 @dataclass(frozen=True)
 class _IdeExtensionDeclaration:
 	name: str
-	cultivar: str
+	path: str
 
 
 @dataclass(frozen=True)
 class _GitIgnoreDeclaration:
-	cultivar: str
+	concept: str
 	path: Path
 	lines: tuple[str, ...]
 	keep_searchable: tuple[str, ...]
@@ -122,18 +120,18 @@ def _split_requirement(requirement: str) -> tuple[str, str]:
 	return name, specifier
 
 
-def _clean_specifier(mdai_heading_body_text: str, *, cultivar: str, package: str) -> str:
+def _clean_specifier(mdai_heading_body_text: str, *, path: str, package: str) -> str:
 	specifier = "".join(mdai_heading_body_text.split())
 	if not specifier:
 		return ""
 	if specifier.startswith("=="):
 		raise InstallDependenciesError(
-			f"{cultivar} declares {package} as {specifier}, an exact version. "
+			f"{path} declares {package} as {specifier}, an exact version. "
 			"Exact versions belong in requirements.lock; write a range."
 		)
 	if _SPECIFIER_RE.fullmatch(specifier) is None:
 		raise InstallDependenciesError(
-			f"{cultivar} declares {package} with {specifier!r}, "
+			f"{path} declares {package} with {specifier!r}, "
 			"which is not a pip version range."
 		)
 	return specifier
@@ -163,7 +161,7 @@ def describe_declarations(declarations: Declarations) -> str:
 	parts: list[str] = []
 	for package in declarations.packages:
 		label = package.name + package.specifier if package.specifier else package.name
-		parts.append(f"{label} ({package.cultivar})")
+		parts.append(f"{label} ({package.path})")
 	return ", ".join(parts)
 
 
@@ -171,97 +169,63 @@ def describe_declarations(declarations: Declarations) -> str:
 # Reading declarations
 # ---------------------------------------------------------------------------
 
-def dependency_files(root: Path) -> list[tuple[str, Path]]:
-	return dependency_py_module.dependency_files(root)
-
-
-def grove_dependency_file(root: Path) -> Path:
-	return dependency_py_module.grove_dependency_file(root)
+def _refuse_unmoved_files(root: Path) -> None:
+	# A sync can run this installer before the reader sees the update notes.
+	# Look for surviving files by location alone, including untracked ones.
+	cultivars = root / py_bootstrap.CULTIVAR_INSTANCES
+	old = list(cultivars.glob("*/Attributes/Dependency/Instances/*/*.mdai"))
+	old.extend(cultivars.glob("*/Attributes/Codex/Instances/*/Subconcepts/Concept/Instances/The System/"
+		"Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/*/**/Grove Dependency Instance.mdai"))
+	if old:
+		raise InstallDependenciesError(
+			"Move the declarations in " + ", ".join(sorted(path.relative_to(root).as_posix() for path in old))
+			+ ". Put each requirement under Depends On on the file that needs it, each ignore line under "
+			"Keeps Files Out of Version Control on a shared file and each peer under Uses on the cultivar spec. "
+			"Remove the emptied files and run pycli install_what_arrived_py_script again. Nothing has been written."
+		)
 
 
 def collect_declarations(root: Path) -> Declarations:
+	_refuse_unmoved_files(root)
 	declarations = Declarations()
-	for cultivar, path in dependency_files(root):
-		packages, npm_packages, commands, git_ignore = _read_dependency(path, cultivar=cultivar)
-		declarations.packages.extend(packages)
-		declarations.npm_packages.extend(npm_packages)
-		declarations.commands.extend(commands)
-		declarations.ide_extensions.extend(_read_ide_extensions(path, cultivar=cultivar))
-		if git_ignore is not None:
-			declarations.git_ignores.append(git_ignore)
+	try:
+		for item in dependency_py_module.requirements(root):
+			name, value, path = item.name, item.value, item.path
+			if item.kind == "Python Packages":
+				specifier = _clean_specifier(value, path=path, package=name)
+				declarations.packages.append(_PackageDeclaration(name, specifier, path))
+			elif item.kind == "Npm Packages":
+				# A range such as >=1.2 <2 needs its space.
+				specifier = " ".join(value.split())
+				if specifier and not re.fullmatch(r"[0-9vVxX*~^<>= .|+-]+(?:[-+][\w.-]+)?", specifier):
+					raise InstallDependenciesError(f"{path} declares {name} with an invalid npm range {specifier!r}")
+				declarations.npm_packages.append(_PackageDeclaration(name, specifier, path))
+			elif item.kind == "Commands":
+				floor = _floor(value, path=path, command=name)
+				declarations.commands.append(_CommandDeclaration(name, floor, path))
+			elif item.kind == "IDE Extensions":
+				declarations.ide_extensions.append(_IdeExtensionDeclaration(name, path))
+		for concept, path, section in dependency_py_module.sections(root, hook=_IGNORE):
+			if py_lib_py_module.ARTIFACTS_COLLECTOR in Path(path).parts:
+				raise InstallDependenciesError(f"{path} is private. Declare ignore lines on a shared file.")
+			children = section.mdai_headings
+			if len(children) > 1 or any(child.level != 3 or child.mdai_heading != "Keep Searchable" or child.mdai_headings for child in children):
+				raise InstallDependenciesError(f"{path} allows only Keep Searchable under {section.mdai_heading}")
+			declarations.git_ignores.append(_GitIgnoreDeclaration(
+				concept=concept,
+				path=root / path,
+				lines=_fenced_lines(section.mdai_heading_body_text_lines, path=path),
+				keep_searchable=_fenced_lines(children[0].mdai_heading_body_text_lines, path=path) if children else (),
+			))
+	except ValueError as exc:
+		raise InstallDependenciesError(str(exc)) from exc
 	return declarations
-
-
-def _read_dependency(
-	path: Path, *, cultivar: str
-) -> tuple[
-	list[_PackageDeclaration], list[_PackageDeclaration], list[_CommandDeclaration], _GitIgnoreDeclaration | None
-]:
-	document = mdai_file_py_module.MdaiFile.from_path(path)
-	packages: list[_PackageDeclaration] = []
-	mdai_body_section = document.get_mdai_heading("Python Packages", required=False)
-	if mdai_body_section is not None:
-		for child in mdai_body_section.mdai_headings:
-			name = child.mdai_heading.strip()
-			specifier = _clean_specifier(child.mdai_heading_body_text, cultivar=cultivar, package=name)
-			packages.append(
-				_PackageDeclaration(name=name, specifier=specifier, cultivar=cultivar)
-			)
-	npm_packages: list[_PackageDeclaration] = []
-	mdai_body_section = document.get_mdai_heading("Npm Packages", required=False)
-	if mdai_body_section is not None:
-		for child in mdai_body_section.mdai_headings:
-			npm_packages.append(
-				_PackageDeclaration(
-					name=child.mdai_heading.strip(),
-					# An npm range can hold a space, as `>=1.2 <2` does.
-					specifier=" ".join(child.mdai_heading_body_text.split()),
-					cultivar=cultivar,
-				)
-			)
-	commands: list[_CommandDeclaration] = []
-	mdai_body_section = document.get_mdai_heading(_COMMANDS_MDAI_BODY_SECTION, required=False)
-	if mdai_body_section is not None:
-		for child in mdai_body_section.mdai_headings:
-			name = child.mdai_heading.strip()
-			commands.append(
-				_CommandDeclaration(
-					name=name,
-					floor=_floor(child.mdai_heading_body_text, cultivar=cultivar, command=name),
-					cultivar=cultivar,
-				)
-			)
-	git_ignore = document.get_mdai_heading("Git Ignore", required=False)
-	if git_ignore is None:
-		return packages, npm_packages, commands, None
-	keep_searchable = git_ignore.get_mdai_heading("Keep Searchable", required=False)
-	return packages, npm_packages, commands, _GitIgnoreDeclaration(
-		cultivar=cultivar,
-		path=path,
-		lines=_fenced_lines(git_ignore.mdai_heading_body_text_lines),
-		keep_searchable=(
-			_fenced_lines(keep_searchable.mdai_heading_body_text_lines)
-			if keep_searchable is not None
-			else ()
-		),
-	)
-
-
-def _read_ide_extensions(path: Path, *, cultivar: str) -> list[_IdeExtensionDeclaration]:
-	document = mdai_file_py_module.MdaiFile.from_path(path)
-	mdai_body_section = document.get_mdai_heading(_IDE_EXTENSIONS_MDAI_BODY_SECTION, required=False)
-	if mdai_body_section is None:
-		return []
-	return [
-		_IdeExtensionDeclaration(name=child.mdai_heading.strip(), cultivar=cultivar)
-		for child in mdai_body_section.mdai_headings
-	]
 
 
 @dataclass(frozen=True)
 class DeclaredIdeExtension:
 	name: str
-	cultivars: tuple[str, ...]
+	paths: tuple[str, ...]
 
 
 def declared_ide_extensions(declarations: Declarations) -> list[DeclaredIdeExtension]:
@@ -269,28 +233,28 @@ def declared_ide_extensions(declarations: Declarations) -> list[DeclaredIdeExten
 	import ide_extension_management_py_module as extensions
 
 	names: dict[str, str] = {}
-	cultivars: dict[str, list[str]] = {}
+	paths: dict[str, list[str]] = {}
 	for extension in declarations.ide_extensions:
 		try:
 			key = extensions.extension_key(extension.name)
 		except ValueError as exc:
-			raise InstallDependenciesError(f"{extension.cultivar}: {exc}") from exc
+			raise InstallDependenciesError(f"{extension.path}: {exc}") from exc
 		names.setdefault(key, extension.name)
-		cultivars.setdefault(key, []).append(extension.cultivar)
+		paths.setdefault(key, []).append(extension.path)
 	return [
-		DeclaredIdeExtension(name=names[key], cultivars=tuple(cultivars[key]))
+		DeclaredIdeExtension(name=names[key], paths=tuple(dict.fromkeys(paths[key])))
 		for key in sorted(names)
 	]
 
 
-def _floor(mdai_heading_body_text: str, *, cultivar: str, command: str) -> tuple[int, ...]:
+def _floor(mdai_heading_body_text: str, *, path: str, command: str) -> tuple[int, ...]:
 	text = "".join(mdai_heading_body_text.split())
 	if not text:
 		return ()
 	match = _FLOOR_RE.fullmatch(text)
 	if match is None:
 		raise InstallDependenciesError(
-			f"{cultivar} declares {command} with {text!r}, "
+			f"{path} declares {command} with {text!r}, "
 			"which is not a lowest version; write one as `>=22.12`"
 		)
 	return tuple(int(piece) for piece in match.group(1).split("."))
@@ -300,18 +264,18 @@ def _floor(mdai_heading_body_text: str, *, cultivar: str, command: str) -> tuple
 class DeclaredCommand:
 	name: str
 	floor: tuple[int, ...]
-	cultivars: tuple[str, ...]
+	paths: tuple[str, ...]
 
 
 def declared_commands(declarations: Declarations) -> list[DeclaredCommand]:
-	# More than one `@Cultivar` may declare one `@Command`, and the highest floor holds.
+	# More than one file may declare one `@Command`, and the highest floor holds.
 	floors: dict[str, tuple[int, ...]] = {}
-	cultivars: dict[str, list[str]] = {}
+	paths: dict[str, list[str]] = {}
 	for command in declarations.commands:
 		floors[command.name] = max(floors.get(command.name, ()), command.floor)
-		cultivars.setdefault(command.name, []).append(command.cultivar)
+		paths.setdefault(command.name, []).append(command.path)
 	return [
-		DeclaredCommand(name=name, floor=floors[name], cultivars=tuple(cultivars[name]))
+		DeclaredCommand(name=name, floor=floors[name], paths=tuple(dict.fromkeys(paths[name])))
 		for name in sorted(floors)
 	]
 
@@ -324,7 +288,7 @@ def _dotted(floor: tuple[int, ...]) -> str:
 	return ".".join(str(part) for part in floor)
 
 
-def _fenced_lines(lines: tuple[str, ...]) -> tuple[str, ...]:
+def _fenced_lines(lines: tuple[str, ...], *, path: str) -> tuple[str, ...]:
 	collected: list[str] = []
 	in_fence = False
 	for line in lines:
@@ -333,6 +297,8 @@ def _fenced_lines(lines: tuple[str, ...]) -> tuple[str, ...]:
 			continue
 		if in_fence and line.strip():
 			collected.append(line)
+	if in_fence or not collected:
+		raise InstallDependenciesError(f"{path} needs a closed fence holding its ignore lines")
 	return tuple(collected)
 
 
@@ -556,11 +522,11 @@ def install(root: Path | None = None) -> dict:
 	declarations = collect_declarations(root)
 	tokens = requirement_tokens(declarations)
 	# Check the npm ranges, extension IDs and Keep Searchable lines before writing anything.
-	npm_ranges = _npm_ranges(declarations)
+	ranges = npm_ranges(declarations)
 	extension_ids = [item.name for item in declared_ide_extensions(declarations)]
 	_refuse_unfenced_keep_searchable(root, declarations=declarations)
 	floors = _floors(declarations)
-	package_json_text = _package_json_text(npm_ranges, floors=floors)
+	package_json_text = _package_json_text(ranges, floors=floors)
 	heirloom = _in_heirloom(root)
 	if heirloom:
 		# Before anything is written, and before any start under the base Python.
@@ -575,7 +541,7 @@ def install(root: Path | None = None) -> dict:
 	# version files need nothing but the declarations.
 	ignore_files_written = _write_ignore_files(root, declarations=declarations)
 	version_files_written = _write_version_files(root, floors=floors)
-	recommended_extensions_written = _recommend(root, extension_ids=extension_ids) is not None
+	recommended_extensions_written = not heirloom and _recommend(root, extension_ids=extension_ids) is not None
 	mode = "lock"
 	if _lock_matches(root, tokens=tokens):
 		if not venv_usable(root):
@@ -601,7 +567,7 @@ def install(root: Path | None = None) -> dict:
 		"ignore_files_written": ignore_files_written,
 		"version_files_written": version_files_written,
 		"recommended_extensions_written": recommended_extensions_written,
-		"npm_declared": npm_ranges,
+		"npm_declared": ranges,
 		"package_json_written": package_json_written,
 	}
 
@@ -655,16 +621,13 @@ def _root(root: Path | None) -> Path:
 # ---------------------------------------------------------------------------
 
 def _render_ignore_files(declarations: Declarations) -> dict[str, str]:
-	# Keep each declarer's lines together. Each file names the source to edit.
+	# The two files are shared. Only the name of a shared `@Concept` goes in either.
 	def source(heading: str) -> str:
-		return (
-			f"pycli install_dependencies_py_script writes this file whole, from the {heading} "
-			"of each Dependency and of the Grove Dependency Instance."
-		)
+		return f"pycli install_dependencies_py_script writes this file whole from {heading} on shared files."
 
 	return version_control_py_module.ignore_files(
-		[(group.cultivar, group.lines, group.keep_searchable) for group in declarations.git_ignores],
-		ignored_source=source("Git Ignore"),
+		[(group.concept, group.lines, group.keep_searchable) for group in declarations.git_ignores],
+		ignored_source=source("Keeps Files Out of Version Control"),
 		searchable_source=source("Keep Searchable"),
 	)
 
@@ -755,12 +718,12 @@ def _write_version_files(root: Path, *, floors: dict[str, tuple[int, ...]]) -> l
 # Recommended extensions
 # ---------------------------------------------------------------------------
 
-def _recommend(root: Path, *, extension_ids: list[str], check_only: bool = False) -> str | None:
+def _recommend(root: Path, *, extension_ids: list[str]) -> str | None:
 	import ide_extension_management_py_module as extensions
 	import ide_py_module
 
 	try:
-		return extensions.recommend(root, extension_ids=extension_ids, check_only=check_only)
+		return extensions.recommend(root, extension_ids=extension_ids)
 	except ide_py_module.IdeError as exc:
 		raise InstallDependenciesError(str(exc)) from exc
 
@@ -786,7 +749,7 @@ _NPM_INSTALL_LOCKED = ["install", "--no-save", "--engine-strict", "--no-audit", 
 _NPM_LS_LOCK = ["ls", "--all", "--package-lock-only", "--json"]
 
 
-def _npm_ranges(declarations: Declarations) -> dict[str, str]:
+def npm_ranges(declarations: Declarations) -> dict[str, str]:
 	given: dict[str, list[_PackageDeclaration]] = {}
 	for package in declarations.npm_packages:
 		given.setdefault(package.name, []).append(package)
@@ -799,7 +762,7 @@ def _npm_ranges(declarations: Declarations) -> dict[str, str]:
 			continue
 		conflicts.append(
 			f"{name} is given "
-			+ " and ".join(f"{package.specifier or _ANY_VERSION} by {package.cultivar}" for package in given[name])
+			+ " and ".join(f"{package.specifier or _ANY_VERSION} by {package.path}" for package in given[name])
 		)
 	if conflicts:
 		raise InstallDependenciesError(
@@ -922,11 +885,6 @@ def _tracked_writes(
 			*_stale_version_files(root, floors=floors),
 		]
 	]
-	recommendations = _recommend(
-		root, extension_ids=[item.name for item in declared_ide_extensions(declarations)], check_only=True
-	)
-	if recommendations is not None:
-		found.append(f"{recommendations}, which the declarations change")
 	if not (root / LOCKFILE_NAME).is_file():
 		found.append(f"{LOCKFILE_NAME}, which is missing")
 	elif not _lock_matches(root, tokens=tokens):

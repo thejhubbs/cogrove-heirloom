@@ -123,3 +123,27 @@ The icon each `.mdai` file carries in the editor's file list and on its tab.
 #### Description
 
 An `@Mdai File` that holds one of each thing the `### Manifest` colors, so a change to a color or to either grammar can be previewed in one place.
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Npm Packages
+
+#### @types/vscode
+
+^1.60.0
+
+#### @vscode/vsce
+
+^4.0.0
+
+#### esbuild
+
+^0.28.1
+
+### IDE Extensions
+
+#### local.cogrove-ide

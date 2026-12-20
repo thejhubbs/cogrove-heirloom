@@ -3,3 +3,29 @@
 The Python each `@Py File` is written in.
 
 ---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### `@Command`s
+
+#### pip
+
+#### python
+
+>=3.14
+
+---
+
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+```
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+/build/
+```

@@ -1,6 +1,8 @@
-# pycli install_dependencies_py_script writes this file whole, from the Keep Searchable of each Dependency and of the Grove Dependency Instance.
+# pycli install_dependencies_py_script writes this file whole from Keep Searchable on shared files.
 # ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.
 
-# CoGrove
+# Artifact
 !**/Artifacts/
+
+# Tended Codebase
 !/Tended Codebases/

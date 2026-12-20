@@ -10,4 +10,18 @@
 
 Each `# noqa:` directive in Python or in an example names the rules `@Ruff` skips on that line. `@Py File File Template - Format` shows the `# noqa: F401` directive for `@Py Linter - Coverage - Startup Imports`.
 
-`@Py Dependency` declares the `ruff` package and the `charliermarsh.ruff` extension. `@Install Dependencies` carries those entries into `requirements.lock` and `.vscode/extensions.json`. `@Install Dependencies Py Module Test` checks the package and extension declarations by name.
+`@Ruff - Depends On` declares the `ruff` package and the `charliermarsh.ruff` extension. `@Install Dependencies` carries those entries into `requirements.lock` and `.vscode/extensions.json`. `@Install Dependencies Py Module Test` checks the package and extension declarations by name.
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Python Packages
+
+#### ruff
+
+### IDE Extensions
+
+#### charliermarsh.ruff

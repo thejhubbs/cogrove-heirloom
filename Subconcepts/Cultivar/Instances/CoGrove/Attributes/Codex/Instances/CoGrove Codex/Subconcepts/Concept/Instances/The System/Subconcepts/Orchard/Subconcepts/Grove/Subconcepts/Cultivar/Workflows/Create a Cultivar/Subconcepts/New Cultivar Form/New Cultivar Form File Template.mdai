@@ -81,7 +81,7 @@ What no slot lands stays with the form.
 
 ## Outside Interfaces
 
-[ What the `@Cultivar` adopts. Give each outside system an H3 saying what it supplies and what was tested. | Declare each required tool as a `@Dependency`. Follow `@Operating System Standard - Filing` for the systems a `@Grove` runs on. Give each other outside system its own `@External System Wrapper`. Put what remains untested in a `@Backlog Item`. ]
+[ What the `@Cultivar` adopts. Give each outside system an H3 saying what it supplies and what was tested. | Declare each required tool on the file that needs it under `@Dependency - Provides a Heading Hook - Depends On`. Follow `@Operating System Standard - Filing` for the systems a `@Grove` runs on. Give each other outside system its own `@External System Wrapper`. Put what remains untested in a `@Backlog Item`. ]
 
 ---
 

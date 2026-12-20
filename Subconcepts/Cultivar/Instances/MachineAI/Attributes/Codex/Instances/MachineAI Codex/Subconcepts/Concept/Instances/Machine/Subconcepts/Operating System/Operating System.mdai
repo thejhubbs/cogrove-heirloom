@@ -12,7 +12,7 @@ Support extends to the whole family of `@Unix OS`. Every member must have a way 
 
 ## Reach
 
-`@Operating System Timer` needs the `crontab` entry in `@MachineAI Dependency`. The choice of login shell for a remote `@Command` sits under `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` and `@Sync a Remote Machine Skill - Preparation - Identify the Server`.
+`@Operating System Timer - Depends On` declares `crontab`. The choice of login shell for a remote `@Command` sits under `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` and `@Sync a Remote Machine Skill - Preparation - Identify the Server`.
 
 ---
 

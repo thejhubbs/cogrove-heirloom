@@ -69,6 +69,29 @@ def open_test_grove() -> Callable[[Path], AbstractContextManager[Path]]:
 	return _test_grove
 
 
+# Give the rules for joining requirements just the sections in a test folder.
+# The collector itself runs in a copy of the `@Grove` with test_grove.
+@pytest.fixture
+def dependency_sections(monkeypatch: pytest.MonkeyPatch) -> None:
+	import dependency_py_module
+	from mdai_file_py_module import MdaiFile
+
+	collect = dependency_py_module.sections
+
+	def sections(root: Path, *, hook: str) -> list:
+		if root.resolve() == py_bootstrap.GROVE_FOLDER_ROOT.resolve():
+			return collect(root, hook=hook)
+		name = hook.rsplit(" - ", 1)[1].rstrip("`")
+		found = []
+		for file in sorted(root.glob("*.mdai")):
+			section = MdaiFile.from_path(file).get_mdai_heading(name, required=False)
+			if section is not None:
+				found.append((file.stem, file.name, section))
+		return found
+
+	monkeypatch.setattr(dependency_py_module, "sections", sections)
+
+
 # Each test runs git as a `@Machine` with no settings of its own would, so
 # what the git of whoever runs the tests is set to, such as signing each tag,
 # changes no result. The identity is the one a commit needs where a test names none.

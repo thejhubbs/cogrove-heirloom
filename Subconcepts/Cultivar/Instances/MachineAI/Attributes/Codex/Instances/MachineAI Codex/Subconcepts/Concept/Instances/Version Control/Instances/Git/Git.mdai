@@ -92,12 +92,24 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 ## Configuration
 
-`@MachineAI Dependency` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there. `@Windows OS - Quirks - A Long Path Needs core.longpaths` gives the setting for long paths. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` gives the credential helper for that setup.
+`@Git - Depends On` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there. `@Windows OS - Quirks - A Long Path Needs core.longpaths` gives the setting for long paths. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` gives the credential helper for that setup.
 
-`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@Dependency - Git Ignore` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Install Dependencies - Assets Table - Gitignore` and `@Install Dependencies - Assets Table - Ignore` identify the files that `@Install Dependencies` writes from `@Version Control Py Module Wrapper - ignore_files`. An exclusion for one `@Machine` belongs in `.git/info/exclude`, which no commit carries and each linked worktree reads as well.
+`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Install Dependencies - Assets Table - Gitignore` and `@Install Dependencies - Assets Table - Ignore` identify the files that `@Install Dependencies` writes from `@Version Control Py Module Wrapper - ignore_files`. An exclusion for one `@Machine` belongs in `.git/info/exclude`, which no commit carries and each linked worktree reads as well.
 
 The `git` and `git identity` findings under `@Check a Grove - Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
 
 The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The `git config` lines in the file for `@Remote Quality Gate`, identified by `@Version Control Forge - Reach`, give the tests a name, email and default line of work.
 
 The `git` invocations and `GIT_` settings in the setup and assertions of `@Py Module Test` files and `conftest.py` exercise the implementation on temporary repositories.
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### `@Command`s
+
+#### git
+
+>=2.38

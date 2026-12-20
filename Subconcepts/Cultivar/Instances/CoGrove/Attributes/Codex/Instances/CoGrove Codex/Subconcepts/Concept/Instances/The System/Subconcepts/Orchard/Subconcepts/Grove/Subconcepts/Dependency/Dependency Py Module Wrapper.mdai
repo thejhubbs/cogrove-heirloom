@@ -10,24 +10,65 @@ import dependency_py_module
 
 ---
 
-## GROVE_DEPENDENCY_INSTANCE
+## sections
 
-`Grove Dependency Instance`, the name `dependency_files` gives `@Grove Dependency Instance`, where it gives each `@Dependency` the name of its `@Cultivar`.
+Read a `@Heading Hook` of `@Dependency` or `@Install Dependencies` with `@Heading Hook Py Module Wrapper - collect`. For each answer return the name of its `@Concept`, the `@Grove - Path` of the file and the `@Mdai Heading` with the answer under it.
 
-### Type
+### Use
+
+```
+sections(
+	<root>,
+	hook=<hook>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### hook
+
+##### Required
+
+##### Type
 
 str
 
+### Returns
+
+#### Type
+
+list[tuple[str, str, MdaiHeadingNode]]
+
+### Raises
+
+`ValueError` if the caller is in another `@Grove`, the files cannot be listed or a section has the wrong name.
+
 ---
 
-## grove_dependency_file
+## Requirement
 
-Where `@Grove Dependency Instance` sits under `<root>`: the same place it sits in this `@Grove`, whether or not the file exists.
+The `kind`, `name` and `value` of one entry under `@Dependency - Provides a Heading Hook - Depends On` with the `path` of the file that declares it. All four are strings. An empty body gives an empty `value`.
+
+---
+
+## requirements
+
+Read the entries of `@Dependency - Provides a Heading Hook - Depends On` in the order `## sections` gives them.
 
 ### Use
 
 ```
-grove_dependency_file(
+requirements(
 	<root>
 )
 ```
@@ -48,45 +89,17 @@ Path
 
 #### Type
 
-Path
+list[Requirement]
 
----
+### Raises
 
-## dependency_files
-
-The file of every `@Dependency` under `Subconcepts/Cultivar/Instances`, as (`@Cultivar - Name`, path), sorted by `@Cultivar - Name`, then `grove_dependency_file` under `GROVE_DEPENDENCY_INSTANCE` where that file exists. A `@Cultivar` with no `@Dependency` is skipped. Every reader of a `@Dependency` reads these files, and no other.
-
-### Use
-
-```
-dependency_files(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-list[tuple[str, Path]]
+`ValueError` naming a file with a malformed section or when `## sections` cannot read it.
 
 ---
 
 ## declared_names
 
-Read the H3 names under `section` in each file from `dependency_files`. Match without case, keep the first spelling and list everyone who declares each name in the order read. Return the names sorted without case.
+Read the H4 names of this kind from `## requirements`. Match without case, keep the first spelling and list every declaring path once in the order read. Return the names sorted without case.
 
 ### Use
 

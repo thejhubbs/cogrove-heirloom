@@ -9,3 +9,19 @@
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
 The `@Mdai Linter` lists each `@Concept Reference` that an unfilled `@Artifact` leaves broken. Each other `@Concept` that takes part goes first, since its setup can fill several `@Artifact`s in an order of its own. Then fill or stub each `@Artifact` still unfilled as `@Artifact Standard - Filling` says, and tell `@The User` which ones were stubbed.
+
+---
+
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+```
+**/Artifacts/
+```
+
+### Keep Searchable
+
+```
+**/Artifacts/
+```

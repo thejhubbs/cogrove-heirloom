@@ -46,7 +46,7 @@ dict
 
 ### commands
 
-`warn` when one of `@Dependency - Commands` is not found, is found and does not run, or answers a version older than its lowest. One with no lowest version runs once it starts, whatever it exits with. The search leaves out `root`'s `.venv`. Two declarations of one `@Command` hold it to the higher version. A body that is not a lowest version raises, and so reports `fail`.
+`fail` when one of `@Dependency - Commands` is not found, is found and does not run, or answers a version older than its lowest. One with no lowest version runs once it starts, whatever it exits with. The search leaves out `root`'s `.venv`. Two declarations of one `@Command` hold it to the higher version. A body that is not a lowest version raises, and so reports `fail`.
 
 ### python venv
 
@@ -68,7 +68,7 @@ Each warning includes the appropriate `@Command - Line` from `@Version Control B
 
 ### venv
 
-`fail` when `.venv` is missing or its Python will not start; `warn` when `requirements.lock` is missing or was resolved from a different declared set.
+`fail` when `.venv` is missing, its Python will not start or a declared package is absent or differs from its lock. A missing or stale `requirements.lock` leaves the versions unverified. The detail names the declaring files and gives the install `@Command`.
 
 ### probe caches
 
@@ -76,7 +76,7 @@ Each warning includes the appropriate `@Command - Line` from `@Version Control B
 
 ### node modules
 
-`warn` when `package.json` is missing, when npm is not on PATH, or when `npm ls` over the whole tree names a problem, such as a package that `node_modules/` lacks or holds at a version its range does not allow. The detail gives the first problem npm names, and how many more there are.
+`fail` for a declared package missing from `package.json` or `node_modules/` or at an incompatible range or version. The detail names each declaring file and gives the install `@Command`. `npm ls` checks the whole tree including what those packages need.
 
 ### requirement checks
 

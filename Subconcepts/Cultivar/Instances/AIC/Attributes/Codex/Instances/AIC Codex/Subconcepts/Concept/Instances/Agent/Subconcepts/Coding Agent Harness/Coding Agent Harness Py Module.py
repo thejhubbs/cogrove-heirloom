@@ -9,8 +9,6 @@ import py_lib_py_module
 
 _FOLDER = Path(__file__).resolve().parent
 _SPEC = _FOLDER / "Coding Agent Harness.mdai"
-_ARTIFACT = "Coding Agent Harness Artifact"
-_PREFERENCE = _FOLDER / py_lib_py_module.ARTIFACTS_COLLECTOR / _ARTIFACT / f"{_ARTIFACT}.mdai"
 
 
 class CodingAgentHarnessError(RuntimeError):
@@ -35,29 +33,27 @@ def supported_instances() -> dict[str, Path]:
 	return instances
 
 
-def _first_preference(instances: dict[str, Path]) -> str:
-	try:
-		order = MdaiFile.from_path(_PREFERENCE).get_mdai_heading("Preference")
-	except (OSError, MdaiError) as error:
-		raise CodingAgentHarnessError(f"Fill `@{_ARTIFACT}` or name a harness for this request") from error
-	names = []
-	for line in order.mdai_heading_body_text_lines:
-		if not line.strip():
+def _default(instances: dict[str, Path]) -> Path:
+	for name, path in instances.items():
+		title = f"{name} Artifact"
+		artifact = path.parent / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
+		if not artifact.is_file():
 			continue
-		number, _, entry = line.partition(". ")
-		match = CONCEPT_REFERENCE_RE.fullmatch(entry.strip())
-		if not number.isdecimal() or not match:
-			raise CodingAgentHarnessError(f"Expected a numbered harness reference in `@{_ARTIFACT}`")
-		names.append(match.group(1))
-	if len(names) != len(instances) or set(names) != instances.keys():
-		raise CodingAgentHarnessError(f"List each supported harness once in `@{_ARTIFACT}`: {', '.join(instances)}")
-	return names[0]
+		try:
+			if MdaiFile.from_path(artifact).get_mdai_heading("Default", required=False) is not None:
+				return path
+		except (OSError, MdaiError) as error:
+			raise CodingAgentHarnessError(f"Cannot read Default in {artifact}") from error
+	raise CodingAgentHarnessError(
+		"Add ## Default to the artifact of the harness that should run unattended "
+		f"({', '.join(name + ' Artifact' for name in instances)}) or name a harness for this request"
+	)
 
 
 def instance_path(*, preference: str | None = None) -> Path:
 	instances = supported_instances()
 	if preference is None:
-		return instances[_first_preference(instances)]
+		return _default(instances)
 	key = " ".join(preference.split()).casefold()
 	for name, path in instances.items():
 		if key in (name.casefold(), name.removesuffix(" Harness").casefold()):

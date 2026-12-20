@@ -19,3 +19,19 @@ A Tended Codebase keeps its own rules: its git conventions, its gates, its instr
 ## Documenting
 
 A `@Grove` `@Concept` can describe a Tended Codebase, naming its code in plain backticks. A `@Concept Reference` never resolves into a Tended Codebase.
+
+---
+
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+```
+/Tended Codebases/
+```
+
+### Keep Searchable
+
+```
+/Tended Codebases/
+```

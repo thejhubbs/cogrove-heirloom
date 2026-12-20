@@ -28,7 +28,7 @@ connectors_on(
 
 ##### Description
 
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
 
 ##### Type
 
@@ -68,7 +68,7 @@ connectors_address(
 
 ##### Description
 
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
 
 ##### Type
 
@@ -94,7 +94,7 @@ str
 
 Return the status and detail of `connectors` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
 
-Checks the running harness, or the first preference where no single harness is detected. `warn` for each of `@Dependency - Connectors` that `@Coding Agent Harness Connector Py Module Wrapper - connectors_on` does not name, compared without case. The detail names who declares each, and ends with `@Coding Agent Harness Connector Py Module Wrapper - connectors_address`. `warn` where `connectors_on` is `None`.
+Ask the default under `@Coding Agent Harness - Declaration of Use - Default` even from another harness. Give `fail` for each of `@Dependency - Connectors` missing from `## connectors_on`, compared without case. Include each declaring path and `## connectors_address`. Give `warn` where there is no default or the harness cannot answer. With no declaration ask nothing and give `ok`.
 
 ### Use
 

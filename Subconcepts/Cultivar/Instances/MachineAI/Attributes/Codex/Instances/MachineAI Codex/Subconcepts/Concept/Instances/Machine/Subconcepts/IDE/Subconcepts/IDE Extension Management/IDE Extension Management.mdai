@@ -34,6 +34,6 @@ A caller can replace the set of extensions the `@IDE` recommends for a workspace
 
 `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
 
-### ide extensions (warn on error)
+### ide extensions (fail on error)
 
-List the extensions installed where `@The User` is working. The check compares that list with `@Dependency - IDE Extensions`, including the declarations of `@Grove Dependency Instance`. For each missing extension a `warn` names who declared it and how to install it. If the list is unavailable, a `warn` explains why. In that case the check reports no extension missing. Each person chooses what to install in their own `@IDE`, so this check never gives a `fail`.
+Ask the `@IDE` where `@The User` is working for its installed extensions. Give `fail` for each missing ID under `@Dependency - IDE Extensions`, naming each file that declares it and how to install it. Where the list is unavailable, give `warn` and explain why. With no list a missing extension cannot be confirmed.

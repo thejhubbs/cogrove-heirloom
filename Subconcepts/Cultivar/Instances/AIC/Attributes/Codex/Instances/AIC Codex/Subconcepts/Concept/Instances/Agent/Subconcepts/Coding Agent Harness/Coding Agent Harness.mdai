@@ -12,15 +12,27 @@ The software an `@Agent` runs in. This `@External System Wrapper` lets the rest 
 
 ## Declaration of Use
 
-`@Coding Agent Harness Detection` tells a process which harness started it.
+`@Coding Agent Harness Detection` tells a process which harness started it. For new work a caller can name any supported `@Instance`. An unknown name or a missing `@Command` stops that request. `@Dispatch an Agent - Choice of Harness` stays with a running harness unless the caller makes an explicit choice.
 
-For new work a caller can name either supported `@Instance`. Otherwise the first entry in `@Coding Agent Harness Artifact` answers. An unknown name or an order that cannot be read leaves the request unanswered. A caller that wants the harness already in use can ask for it by name, as `@Dispatch an Agent` does.
+### Default
+
+Give the `@Artifact` of the harness that should run unattended an H2 titled Default. The `@Mdai Heading` alone marks it. A schedule, an `@AI Chat - Link`, an editor extension, a model tier and the connectors check all use that choice when they need a default. One mark guarantees which harness answers. With several marks any marked harness may answer. With none, a request that needs a default asks where to put the mark.
+
+---
+
+## Takes Part in `@Grove` Setup
+
+`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
+
+Ask which harnesses `@The User` uses. They can skip all of them. For each chosen `@Instance` file the `@Artifact` from its `@File Template`. For each one skipped leave a stub. Ask which should run unattended and put Default there.
+
+Before setting up sources, check that the chosen `@Command` runs and has the required version. Settle a missing tool as `@Install a Grove Skill` directs. A first read needs a harness that can run unattended.
 
 ---
 
 ## Reach
 
-`@AIC Dependency` lists the `@Command`s, editor extensions and files to ignore for the harnesses. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
+Each filed harness declares its `@Command` and editor extension under `@Dependency - Provides a Heading Hook - Depends On`. `@Claude Code Harness - Keeps Files Out of Version Control` keeps local settings private in every `@Grove`. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
 
 The lines that name the harnesses in the setup instructions belong here too. Find them under Before You Start and With an `@Agent` in `@Readme - Orchard`, under `Plant your first grove` on the `@CoGrove` page and under `Start here` on the `@Orchard` directory page. Each page carries those lines in `Assets/index.html`.
 

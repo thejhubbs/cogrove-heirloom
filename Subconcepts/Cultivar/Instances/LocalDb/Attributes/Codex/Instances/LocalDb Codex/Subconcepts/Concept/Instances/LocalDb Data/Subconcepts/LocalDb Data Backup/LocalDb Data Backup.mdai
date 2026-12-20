@@ -10,7 +10,7 @@ Whole-file snapshots of `@LocalDb Data` (`localdb.db`) — the one recovery path
 pycli localdb_data_backup_py_script
 ```
 
-Each snapshot is a copy of `@LocalDb Data`, and lands in `.snapshots/` beside `localdb.db`, where the `*.db` line that `@LocalDb Dependency` adds to `.gitignore` keeps it out of `@Version Control`.
+Each snapshot is a copy of `@LocalDb Data`, and lands in `.snapshots/` beside `localdb.db`, where the `*.db` line that `@LocalDb Data - Keeps Files Out of Version Control` adds to `.gitignore` keeps it out of `@Version Control`.
 
 ### Daily Snapshots
 

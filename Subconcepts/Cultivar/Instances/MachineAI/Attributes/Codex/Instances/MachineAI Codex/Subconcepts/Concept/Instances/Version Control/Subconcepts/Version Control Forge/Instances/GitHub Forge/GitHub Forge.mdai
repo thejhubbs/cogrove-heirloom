@@ -86,7 +86,7 @@ For an approved page whose tag already exists, use `gh release create <version> 
 
 ## Configuration
 
-`@MachineAI Dependency` declares the `gh` `@Command` and its minimum version. The `gh` entries under `@Mac OS - Package Manager` and `@Ubuntu OS - Package Manager` give the sources. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` describes a sign-in shared with Windows.
+`@GitHub Forge - Depends On` declares the `gh` `@Command` and its minimum version. The `gh` entries under `@Mac OS - Package Manager` and `@Ubuntu OS - Package Manager` give the sources. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` describes a sign-in shared with Windows.
 
 The `## Assets Table` identifies the file for `@Remote Quality Gate`. Its events, jobs and time limit belong here. The `git config` lines belong to `@Git - Configuration`.
 
@@ -99,3 +99,15 @@ The `## Assets Table` identifies the file for `@Remote Quality Gate`. Its events
 #### Path
 
 `/.github/workflows/quality-gate.yml`
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### `@Command`s
+
+#### gh
+
+>=2.17

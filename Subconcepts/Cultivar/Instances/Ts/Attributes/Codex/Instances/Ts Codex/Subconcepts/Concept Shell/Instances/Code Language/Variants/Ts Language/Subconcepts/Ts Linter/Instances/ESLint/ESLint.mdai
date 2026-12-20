@@ -8,7 +8,7 @@ The TypeScript tool that supplies source diagnostics to `@Ts Linter`.
 
 `### Config` selects the recommended rules of `@eslint/js` and `typescript-eslint`. The `cogrove/named-arguments` rule enforces `@Ts Linter - Coverage - Named Arguments`. A `@Ts Module Test` can use explicit `any`.
 
-`@Ts Dependency` declares `eslint`, `@eslint/js`, `typescript-eslint` and the `dbaeumer.vscode-eslint` extension. `@Install Dependencies` carries the packages into `package.json` and `package-lock.json` and the extension into `.vscode/extensions.json`. `@Install Dependencies Py Module Test` checks the `eslint` package and extension declarations by name.
+`@ESLint - Depends On` declares `eslint`, `@eslint/js`, `typescript-eslint` and the `dbaeumer.vscode-eslint` extension. `@Install Dependencies` carries the packages into `package.json` and `package-lock.json` and the extension into `.vscode/extensions.json`. `@Install Dependencies Py Module Test` checks the `eslint` package and extension declarations by name.
 
 ---
 
@@ -19,3 +19,27 @@ The TypeScript tool that supplies source diagnostics to `@Ts Linter`.
 #### Path
 
 `/eslint.config.mjs`
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Npm Packages
+
+#### @eslint/js
+
+^9.22.0
+
+#### eslint
+
+^9.22.0
+
+#### typescript-eslint
+
+^8.26.0
+
+### IDE Extensions
+
+#### dbaeumer.vscode-eslint

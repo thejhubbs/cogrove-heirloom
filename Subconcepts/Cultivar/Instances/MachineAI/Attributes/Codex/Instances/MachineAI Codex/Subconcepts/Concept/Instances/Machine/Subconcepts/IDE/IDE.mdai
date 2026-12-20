@@ -16,7 +16,7 @@ The editor determines where the files under `## Workspace Settings` and `## Reco
 
 The editor sets the layout of the `@CoGrove IDE Extension - Native Folder` and the format of its manifest. It calls `@CoGrove IDE Extension Startup` and supplies the API that `@CoGrove IDE Extension` uses.
 
-The type definitions and packager for that editor sit under `@Mdai Dependency - Npm Packages`. `@Install a CoGrove IDE Extension` builds the package the editor accepts.
+The type definitions and packager for that editor sit under `@CoGrove IDE Extension - Depends On`. `@Install a CoGrove IDE Extension` builds the package the editor accepts.
 
 Of the folders added to `PATH` under `@Mac OS - Quirks - An Install Joins PATH in the Profile`, only the one that holds the `## CLI` belongs to the `@IDE`.
 

@@ -40,7 +40,7 @@ dict[str, Path]
 
 ## instance_path
 
-The file of the harness chosen under `@Coding Agent Harness - Declaration of Use`. An explicit name works even before the preference list is filled. A filled list names each supported harness once, in order from top to bottom.
+The file of the harness chosen under `@Coding Agent Harness - Declaration of Use`. An explicit name also works with no default. When a default is needed, read each filed `@Artifact` in Support order until one holds Default.
 
 ### Use
 
@@ -56,7 +56,7 @@ instance_path(
 
 ##### Description
 
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
 
 ##### Type
 
@@ -74,7 +74,7 @@ Path
 
 ### Raises
 
-`CodingAgentHarnessError` for unknown names, a broken declaration or an unreadable or incomplete list when one is needed.
+`CodingAgentHarnessError` for unknown names, a broken declaration or an unreadable or absent default when one is needed.
 
 ---
 
@@ -111,7 +111,7 @@ str
 
 ##### Description
 
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
 
 ##### Type
 

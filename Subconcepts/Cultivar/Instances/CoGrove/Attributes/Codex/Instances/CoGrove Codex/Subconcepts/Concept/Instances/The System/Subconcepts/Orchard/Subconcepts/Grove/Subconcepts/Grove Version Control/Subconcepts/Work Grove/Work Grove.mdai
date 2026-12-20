@@ -35,3 +35,13 @@ Land or retire each `@Work Grove` that is finished.
 ### After the Rename
 
 From the `@Grove - Primary`, follow `@Version Control - From a Terminal` to reconnect the folder of each remaining `@Work Grove`.
+
+---
+
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+```
+/.worktrees/
+```

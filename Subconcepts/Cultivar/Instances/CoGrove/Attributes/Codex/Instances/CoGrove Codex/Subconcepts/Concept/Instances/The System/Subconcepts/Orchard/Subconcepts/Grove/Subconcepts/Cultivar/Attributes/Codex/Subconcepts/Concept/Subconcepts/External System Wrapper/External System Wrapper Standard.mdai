@@ -32,7 +32,7 @@ The `@Spec` of the `@External System Wrapper` says how to determine which system
 
 A request about work already under way can have just one answer. A request to start work can leave the choice open, even within the same `@External System Wrapper`.
 
-When a caller can choose one system or leave the choice open, one `@Artifact` holds the supported `@Instance`s in the order `@The User` prefers. A caller can name one for a request. Otherwise the first in the list answers. A choice leaves other requests and the order in the `@Artifact` alone.
+A caller can name a supported system for one request. Where a caller can leave the choice open, the `@External System Wrapper` says how to choose a default. A choice for one request leaves later requests alone.
 
 ---
 

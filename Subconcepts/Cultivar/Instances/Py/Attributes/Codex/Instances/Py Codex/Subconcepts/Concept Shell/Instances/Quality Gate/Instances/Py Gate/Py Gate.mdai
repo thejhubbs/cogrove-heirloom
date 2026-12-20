@@ -3,3 +3,13 @@
 The `@Quality Gate` `@Instance` of `@Py`: every test passes, `@Py Linter` is clean over the Python of the `@Grove`, `pip-audit` finds no advisory against `requirements.lock`, and every `@Py Module` holds to `@Executable Module Wrapper - Public Surface`.
 
 ---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Python Packages
+
+#### pip-audit
+
+#### pytest

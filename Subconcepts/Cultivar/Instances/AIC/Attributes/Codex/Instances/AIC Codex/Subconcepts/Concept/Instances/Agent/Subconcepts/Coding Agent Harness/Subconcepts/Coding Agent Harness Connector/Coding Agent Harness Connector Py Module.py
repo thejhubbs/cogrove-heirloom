@@ -7,7 +7,6 @@ from pathlib import Path
 from threading import Timer
 
 import py_bootstrap
-import coding_agent_harness_detection_py_module as harness_detection
 import dependency_py_module
 from coding_agent_harness_py_module import CodingAgentHarnessError, instance_path
 from mdai_file_py_module import MdaiError, MdaiFile
@@ -157,9 +156,12 @@ def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
 	declared = dependency_py_module.declared_names(root, section="Connectors")
 	if not declared:
 		return "ok", "nothing declared under `@Dependency - Connectors`"
-	harness = harness_detection.detected_instance(environ) or instance_path()
-	where = connectors_address(preference=harness.stem)
-	on = connectors_on(preference=harness.stem)
+	try:
+		harness = instance_path()
+		where = connectors_address(preference=harness.stem)
+		on = connectors_on(preference=harness.stem)
+	except CodingAgentHarnessError as exc:
+		return "warn", f"Could not check {', '.join(declared)} for unattended work. {exc}"
 	if on is None:
 		return "warn", (
 			"the `@Coding Agent Harness` cannot be asked which connectors are on, so these go unchecked: "
@@ -167,10 +169,10 @@ def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
 		)
 	turned_on = {connector.casefold() for connector in on}
 	missing = [
-		f"{connector} ({', '.join(cultivars)})"
-		for connector, cultivars in declared.items()
+		f"{connector} ({', '.join(paths)})"
+		for connector, paths in declared.items()
 		if connector.casefold() not in turned_on
 	]
 	if missing:
-		return "warn", f"not turned on and connected: {'; '.join(missing)}; turn each on at {where}"
+		return "fail", f"not turned on and connected in {harness.stem}: {'; '.join(missing)}; turn each on at {where}"
 	return "ok", ", ".join(declared)

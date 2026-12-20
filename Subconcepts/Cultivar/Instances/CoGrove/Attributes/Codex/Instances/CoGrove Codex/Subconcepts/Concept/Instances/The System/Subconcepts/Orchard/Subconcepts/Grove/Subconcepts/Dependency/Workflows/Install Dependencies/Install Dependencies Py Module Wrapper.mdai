@@ -12,7 +12,7 @@ import install_dependencies_py_module
 
 ## install
 
-Write the files from `@Version Control Py Module Wrapper - ignore_files`, `.nvmrc`, `.python-version` and `@IDE - Recommended Extensions` at `<root>` whole from the declarations, and the floor of python into the `requires-python` of `pyproject.toml`, install into `<root>/.venv`, then write `package.json` whole and bring `node_modules/` in line with it through npm, run with `--engine-strict`. In an `@Heirloom` it writes no tracked file, and npm installs what `package-lock.json` locks without writing it. Returns `mode`, `lockfile`, `venv`, `declared`, `ignore_files_written`, the name of each ignore file whose lines the run changed, `version_files_written`, the name of each of `.nvmrc`, `.python-version` and `pyproject.toml` the run changed, `recommended_extensions_written`, true where the run changed `@IDE - Recommended Extensions`, `npm_declared`, the range `package.json` gives each npm package, and `package_json_written`, true where the run changed `package.json`.
+Write the files from `@Version Control Py Module Wrapper - ignore_files`, `.nvmrc`, `.python-version` and `@IDE - Recommended Extensions` at `<root>` whole from the declarations, and the floor of python into the `requires-python` of `pyproject.toml`, install into `<root>/.venv`, then write `package.json` whole and bring `node_modules/` in line with it through npm, run with `--engine-strict`. In an `@Heirloom` it skips the extension list, writes no tracked file, and npm installs what `package-lock.json` locks without writing it. Returns `mode`, `lockfile`, `venv`, `declared`, `ignore_files_written`, the name of each ignore file whose lines the run changed, `version_files_written`, the name of each of `.nvmrc`, `.python-version` and `pyproject.toml` the run changed, `recommended_extensions_written`, true where the run changed `@IDE - Recommended Extensions`, `npm_declared`, the range `package.json` gives each npm package, and `package_json_written`, true where the run changed `package.json`.
 
 ### Use
 
@@ -44,9 +44,9 @@ dict
 
 ### Raises
 
-`InstallDependenciesError` when `@IDE Extension Management` cannot update the recommendations. An invalid extension ID stops the run before any write and names the `@Cultivar` that declared it.
+`InstallDependenciesError` when `@IDE Extension Management` cannot update the recommendations. An invalid extension ID stops the run before any write and names the file that declared it.
 
-`InstallDependenciesError` when an `@Mdai Heading` or pip refuses the set, when a floor under `@Dependency - Commands` is not a lowest version, when two declarers give one npm package different ranges, when a line of a `@Dependency - Git Ignore - Keep Searchable` is not a line of its `@Dependency - Git Ignore`, naming the file and the line, when `pyproject.toml` holds no `requires-python` line, when npm is not on PATH or its install fails, and in an `@Heirloom` where the run would have to write a tracked file, naming each such file. An npm package given two ranges, a line of Keep Searchable that its Git Ignore does not hold, and a tracked file that the run would have to write in an `@Heirloom`, each stop the run before it writes anything. `NeedsBasePython` when the process is inside a `.venv` it has to delete; `@Install Dependencies Py Script` starts again under the base Python.
+`InstallDependenciesError` when an `@Mdai Heading` or pip refuses the set, when a floor under `@Dependency - Commands` is not a lowest version, when two declarers give one npm package different ranges, when a line of a Keep Searchable is not a line of its `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`, naming the file and the line, when `pyproject.toml` holds no `requires-python` line, when npm is not on PATH or its install fails, and in an `@Heirloom` where the run would have to write a tracked file, naming each such file. An npm package given two ranges, a line of Keep Searchable that its Git Ignore does not hold, and a tracked file that the run would have to write in an `@Heirloom`, each stop the run before it writes anything. `NeedsBasePython` when the process is inside a `.venv` it has to delete; `@Install Dependencies Py Script` starts again under the base Python.
 
 ---
 
@@ -92,83 +92,9 @@ str
 
 ---
 
-## GROVE_DEPENDENCY_INSTANCE
-
-The name from `@Dependency Py Module Wrapper - GROVE_DEPENDENCY_INSTANCE`.
-
-### Type
-
-str
-
----
-
-## grove_dependency_file
-
-Use `@Dependency Py Module Wrapper - grove_dependency_file` to locate `@Grove Dependency Instance`.
-
-### Use
-
-```
-grove_dependency_file(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-Path
-
----
-
-## dependency_files
-
-Use `@Dependency Py Module Wrapper - dependency_files` to find the files the installer reads.
-
-### Use
-
-```
-dependency_files(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-list[tuple[str, Path]]
-
----
-
 ## collect_declarations
 
-Read each file `dependency_files` gives.
+Read `@Dependency Py Module Wrapper - requirements` and `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control` in this `@Grove`. A malformed section or a file left to move under `@Install Dependencies - Before Writing` raises `InstallDependenciesError`.
 
 ### Use
 
@@ -200,7 +126,45 @@ Declarations
 
 ## Declarations
 
-What `collect_declarations` returns: `packages`, each a frozen `name`, `specifier`, and declaring `cultivar`, the name `dependency_files` gives its file, `npm_packages` the same way, with its range as `specifier` and an empty one for any version, and `git_ignores`, one for each file of `dependency_files` with a `@Dependency - Git Ignore`, in that order. Each of `git_ignores` is a frozen `cultivar`, the `path` of its file, the `lines` of its fence, and `keep_searchable`, the lines of its `@Dependency - Git Ignore - Keep Searchable`. `commands` holds one for each `@Mdai Heading` of `@Dependency - Commands`, each a frozen `name`, `floor`, the numbers of its lowest version and empty for any version, and declaring `cultivar`. `ide_extensions` holds one for each `@Mdai Heading` of `@Dependency - IDE Extensions`, each a frozen `name` and declaring `cultivar`.
+Each of `packages` and `npm_packages` gives the `name`, `specifier` and `path` of each declaration, with an empty `specifier` for any version. Each of `commands` gives the `name`, `floor` as a tuple of numbers and `path`. Each of `ide_extensions` gives the `name` and `path`. These paths are strings relative to the `@Grove`.
+
+Each of `git_ignores` gives the shared `concept`, full `path`, `lines` and `keep_searchable` of one section under `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`.
+
+---
+
+## npm_ranges
+
+Return the range for each declared npm name as it goes into `package.json`, with `*` for any version.
+
+### Use
+
+```
+npm_ranges(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Declarations
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+### Raises
+
+`InstallDependenciesError` with each declaring file where the ranges disagree.
 
 ---
 
@@ -274,13 +238,13 @@ list[DeclaredIdeExtension]
 
 ## DeclaredIdeExtension
 
-A frozen `name`, and `cultivars`, each name `dependency_files` gives a file that declares it, in the order it reads them.
+A frozen `name`, and `paths`, the paths that declare it in the order read.
 
 ---
 
 ## DeclaredCommand
 
-What `declared_commands` returns for one `@Command`: a frozen `name`, `floor`, the numbers of its highest lowest version and empty where no `@Dependency` gives one, and `cultivars`, each declaring `cultivar` in the order `dependency_files` gives.
+What `declared_commands` returns for one `@Command`: a frozen `name`, `floor`, the numbers of its highest lowest version and empty where no `@Dependency` gives one, and `paths`, each declaring path in the order read.
 
 ---
 
@@ -382,7 +346,7 @@ list[str] | None
 
 ## describe_declarations
 
-Which `@Cultivar` declared each package. Pip failures append this.
+Which file declared each package. Pip failures append this.
 
 ### Use
 

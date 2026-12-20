@@ -44,17 +44,33 @@ Once `@Version Control` can reach each `@Work Grove` again, rebuild each environ
 
 ---
 
+## Provides a `@Heading Hook`
+
+### Keeps Files Out of Version Control
+
+On the shared file that needs them, give a fenced block of gitignore lines. Add an H3 titled Keep Searchable with a fence holding any of those lines that search should still reach, written without a `!`.
+
+Each run collects these sections before it writes anything. An `@Artifact` cannot supply one. Where a searchable line is missing from the first fence of its own section, the run stops and names the file and the line.
+
+An exclusion that only `@The User` needs belongs where `@Git - Configuration` says to put it.
+
+---
+
 ## Git Ignore
 
-Outside an `@Heirloom`, each run writes `.gitignore` and `.ignore` at the `@Grove` `@Folder - Root` whole, from the `@Dependency - Git Ignore` of each `@Cultivar` and of `@Grove Dependency Instance`, so a line that none of them declares is gone once the run ends. In `.gitignore`, the lines of each `@Cultivar` sit together under a `@Comment` that holds the name of the `@Cultivar` in plain text, and the lines of `@Grove Dependency Instance` sit under its own name the same way, so a change to the lines of one declarer merges beside a change to the lines of another without a conflict. `.ignore` holds each line of each `@Dependency - Git Ignore - Keep Searchable` with a `!` before it, grouped the same way.
+Outside an `@Heirloom` each run writes `.gitignore` and `.ignore` whole from `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`, grouping each set of lines under the plain name of the `@Concept` that declares it. Each line of Keep Searchable goes into `.ignore` with a `!` before it so ripgrep and the `@IDE` still search those paths.
 
-A line of a `@Dependency - Git Ignore - Keep Searchable` that the fence of its own `@Dependency - Git Ignore` does not hold brings nothing back into search. The install refuses before it writes anything, naming the file of each such `@Dependency` and the line.
+---
+
+## Before Writing
+
+Collect `@Dependency - Provides a Heading Hook - Depends On` and the ignore lines first. Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move requirements to Depends On, ignore lines to Keeps Files Out of Version Control and the peers a `@Cultivar` uses to `@Cultivar - Uses`. Remove the emptied files and rerun `@Install What Arrived`.
 
 ---
 
 ## Recommended Extensions
 
-Each run writes `@IDE - Recommended Extensions` whole, listing each of `@Dependency - IDE Extensions` once, those of `@Grove Dependency Instance` among them, sorted without case. An extension that none of them declares is gone once the run ends.
+Outside an `@Heirloom` each run writes `@IDE - Recommended Extensions` whole, listing each of `@Dependency - IDE Extensions` once, sorted without case. An extension that none of them declares is gone once the run ends.
 
 ---
 
@@ -70,7 +86,7 @@ npm runs with `--engine-strict`, so a node or npm below `engines` stops the inst
 
 ## Node Packages
 
-`package.json` at the `@Grove` `@Folder - Root` holds every `@Dependency - Npm Packages`, those of `@Grove Dependency Instance` among them, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
+`package.json` at the `@Grove` `@Folder - Root` holds every `@Dependency - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
 
 Outside an `@Heirloom`, the install writes `package.json` whole once the Python install is done, and `npm install` then brings `package-lock.json` and `node_modules/` in line with it. Where `package-lock.json` and `node_modules/` already match `package.json`, npm leaves both as they are, and otherwise it resolves only what changed.
 
@@ -82,7 +98,7 @@ npm alone judges what `node_modules/` holds. `node_modules/.package-lock.json`, 
 
 An `@Heirloom` is left as cloned, so the install changes no `@Version Control - Tracked` file there. npm installs exactly what `package-lock.json` locks into `node_modules/`, and writes neither `package-lock.json` nor `package.json`, whichever version of npm the `@Machine` runs.
 
-Where the install would have to write a `@Version Control - Tracked` file, it stops before it writes anything, and names each such file. npm judges whether `package-lock.json` locks what `package.json` asks for. A `requirements.lock` that `pip install -r` will not install on this `@Machine` fails the install, and is kept.
+The list of recommended extensions stays as cloned. The install neither compares it with the local choices nor writes it. Where the install would have to write another `@Version Control - Tracked` file, it stops before it writes anything, and names each such file. npm judges whether `package-lock.json` locks what `package.json` asks for. A `requirements.lock` that `pip install -r` will not install on this `@Machine` fails the install, and is kept.
 
 ---
 

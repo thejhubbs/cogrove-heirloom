@@ -1,63 +1,89 @@
+import re
+from dataclasses import dataclass
 from pathlib import Path
 
 import py_bootstrap
 
-import concept_py_module
-import cultivar_py_module
-import mdai_file_py_module
+import heading_hook_py_module
+from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode
 
 
-# The plain-text name `@Grove Dependency Instance` is read under, where each
-# `@Dependency` is read under the name of its `@Cultivar`.
-GROVE_DEPENDENCY_INSTANCE = "Grove Dependency Instance"
+_DEPENDS_ON = "`@Dependency - Provides a Heading Hook - Depends On`"
+_KINDS = ("Python Packages", "Npm Packages", "Commands", "Connectors", "IDE Extensions")
+_NAMES = {
+	"Python Packages": re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"),
+	"Npm Packages": re.compile(r"(?:@[\w~-][\w.~-]*/)?[A-Za-z0-9~][\w.~-]*"),
+	"Commands": re.compile(r"[\w+][\w.+-]*"),
+}
 
-_GROVE_DEPENDENCY = "Grove Dependency"
-_INSTANCES_COLLECTOR = "Instances"
+
+@dataclass(frozen=True)
+class Requirement:
+	kind: str
+	name: str
+	value: str
+	path: str
 
 
-def dependency_files(root: Path) -> list[tuple[str, Path]]:
-	found: list[tuple[str, Path]] = []
-	for cultivar_root in cultivar_py_module.iter_peer_cultivars(root):
-		path = _dependency_file(cultivar_root)
-		if path is None:
-			continue
-		found.append((cultivar_root.name, path))
-	grove = grove_dependency_file(root)
-	if grove.is_file():
-		found.append((GROVE_DEPENDENCY_INSTANCE, grove))
+def sections(root: Path, *, hook: str) -> list[tuple[str, str, MdaiHeadingNode]]:
+	# A caller writing into a second folder must never install the requirements
+	# of the first. Each `@Grove` runs its own collector.
+	if root.resolve() != py_bootstrap.GROVE_FOLDER_ROOT.resolve():
+		raise ValueError(f"Run pycli -C {str(root)!r} in the `@Grove` whose dependencies you want")
+	try:
+		answers = heading_hook_py_module.collect(hook)
+	except (RuntimeError, OSError) as exc:
+		raise ValueError(
+			f"Could not collect {hook}. Restore Git on PATH and check that git ls-files works here, then retry. {exc}"
+		) from exc
+	found = []
+	for answer in answers:
+		path = answer["path"]
+		title = hook.rsplit(" - ", 1)[-1].rstrip("`")
+		if answer["mdai_heading"] != title:
+			raise ValueError(f"{path} must name the section {title}")
+		try:
+			document = MdaiFile.from_text(f"# Requirements\n\n---\n\n## {title}\n\n{answer['answer']}\n")
+			section = document.get_mdai_heading(title)
+		except MdaiError as exc:
+			raise ValueError(f"{path} has an invalid {title} section. {exc}") from exc
+		found.append((answer["concept"], path, section))
 	return found
 
 
-def grove_dependency_file(root: Path) -> Path:
-	# `@Grove Dependency Instance` sits at the same place in whichever `@Grove`
-	# `root` is.
-	collector = concept_py_module.Concept.parse(_GROVE_DEPENDENCY).collector(_INSTANCES_COLLECTOR)
-	return (
-		root
-		/ collector.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
-		/ f"{GROVE_DEPENDENCY_INSTANCE}/{GROVE_DEPENDENCY_INSTANCE}.mdai"
-	)
-
-
-def _dependency_file(cultivar_root: Path) -> Path | None:
-	name = cultivar_root.name
-	path = cultivar_root / (
-		f"Attributes/Dependency/Instances/{name} Dependency/{name} Dependency.mdai"
-	)
-	return path if path.is_file() else None
+def requirements(root: Path) -> list[Requirement]:
+	found: list[Requirement] = []
+	for _, path, section in sections(root, hook=_DEPENDS_ON):
+		if section.mdai_heading_body_text or not section.mdai_headings:
+			raise ValueError(f"{path} needs an H3 for each kind of requirement under Depends On")
+		seen = set()
+		for group in section.mdai_headings:
+			kind = "Commands" if group.mdai_heading == "`@Command`s" else group.mdai_heading
+			if group.level != 3 or kind not in _KINDS or kind in seen:
+				raise ValueError(f"{path} has an unexpected or repeated H3 {kind!r}. Use one of {', '.join(_KINDS)}")
+			seen.add(kind)
+			if group.mdai_heading_body_text or not group.mdai_headings:
+				raise ValueError(f"{path} needs one H4 per name under {kind}")
+			for child in group.mdai_headings:
+				name = child.mdai_heading.strip()
+				value = child.mdai_heading_body_text
+				if child.level != 4 or child.mdai_headings or not name or (kind in _NAMES and not _NAMES[kind].fullmatch(name)):
+					raise ValueError(f"{path} needs an H4 with a valid name under {kind}, got {name!r}")
+				if value and kind in ("Connectors", "IDE Extensions"):
+					raise ValueError(f"{path} must leave {name!r} empty under {kind}")
+				found.append(Requirement(kind=kind, name=name, value=value, path=path))
+	return found
 
 
 def declared_names(root: Path, *, section: str) -> dict[str, list[str]]:
 	names: dict[str, str] = {}
-	cultivars: dict[str, list[str]] = {}
-	for cultivar, path in dependency_files(root):
-		document = mdai_file_py_module.MdaiFile.from_path(path)
-		heading = document.get_mdai_heading(section, required=False)
-		if heading is None:
+	paths: dict[str, list[str]] = {}
+	for item in requirements(root):
+		if item.kind != section:
 			continue
-		for child in heading.mdai_headings:
-			name = child.mdai_heading.strip()
-			key = name.casefold()
-			names.setdefault(key, name)
-			cultivars.setdefault(key, []).append(cultivar)
-	return {names[key]: cultivars[key] for key in sorted(names)}
+		key = item.name.casefold()
+		names.setdefault(key, item.name)
+		bucket = paths.setdefault(key, [])
+		if item.path not in bucket:
+			bucket.append(item.path)
+	return {names[key]: paths[key] for key in sorted(names)}

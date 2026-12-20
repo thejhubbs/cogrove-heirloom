@@ -1,0 +1,37 @@
+# Claude Code Harness File Template
+
+---
+
+## Instructions
+
+File this `@Artifact` for someone who uses `@Claude Code Harness`. Keep the optional Default section if this harness should run unattended. Otherwise leave the section out.
+
+---
+
+## Format
+
+```mdai
+# Claude Code Harness Artifact
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### `@Command`s
+
+#### claude
+
+>=2.1.277
+
+### IDE Extensions
+
+#### anthropic.claude-code
+
+---
+
+## Default
+
+[ Leave empty. | Optional. ]
+```
