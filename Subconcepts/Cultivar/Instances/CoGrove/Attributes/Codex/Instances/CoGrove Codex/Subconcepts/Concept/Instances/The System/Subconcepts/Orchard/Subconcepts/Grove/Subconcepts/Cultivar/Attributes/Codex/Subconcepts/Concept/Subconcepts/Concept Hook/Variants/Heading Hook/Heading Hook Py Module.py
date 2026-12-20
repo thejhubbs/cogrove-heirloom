@@ -3,7 +3,6 @@ from collections.abc import Iterator
 import py_bootstrap
 
 import concept_reference_py_module
-import py_lib_py_module
 import system_probe_py_module
 from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNode
 
@@ -66,9 +65,8 @@ def collect(heading_hook: str) -> list[dict]:
 	sections: list[dict] = []
 	for system_probe_record in system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX])["system_probe_records"]:
 		path = system_probe_record["path"]
-		# `@Heading Hook Standard - Collecting - An Artifact Is Left Out`
 		# An unclassified file has no known `@Concept Hook - Consumer`.
-		if system_probe_record["concept"] is None or py_lib_py_module.is_artifact_path(path):
+		if system_probe_record["concept"] is None:
 			continue
 		text = (py_bootstrap.GROVE_FOLDER_ROOT / path).read_text(encoding="utf-8")
 		# Skip parsing files that never mention the `@Concept Hook - Provider`.

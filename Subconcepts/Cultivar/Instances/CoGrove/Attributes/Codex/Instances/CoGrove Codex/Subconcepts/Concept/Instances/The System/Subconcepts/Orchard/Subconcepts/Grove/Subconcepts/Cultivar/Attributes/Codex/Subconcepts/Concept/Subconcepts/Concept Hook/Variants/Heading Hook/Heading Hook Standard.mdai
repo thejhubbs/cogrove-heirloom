@@ -41,7 +41,3 @@ The name of a `@Heading Hook` completes a sentence about the `@Concept Hook - Co
 ## Collecting
 
 Code collects sections through `@Heading Hook Py Module Wrapper - collect`. An `@Agent` collects the same sections through `@Heading Hook Py Script`.
-
-### An `@Artifact` Is Left Out
-
-An `@Artifact` can hold `@Untrusted Text`. Since the `@Concept Hook - Provider` acts on what it collects, the collector skips every `@Artifact`.

@@ -40,7 +40,7 @@ str
 
 ### Returns
 
-`collect` returns one entry per section, sorted by `concept` and then by `path`. Under `@Heading Hook Standard - Collecting - An Artifact Is Left Out`, `collect` skips sections in an `@Artifact`.
+`collect` returns one entry per section, sorted by `concept` and then by `path`.
 
 #### concept
 
