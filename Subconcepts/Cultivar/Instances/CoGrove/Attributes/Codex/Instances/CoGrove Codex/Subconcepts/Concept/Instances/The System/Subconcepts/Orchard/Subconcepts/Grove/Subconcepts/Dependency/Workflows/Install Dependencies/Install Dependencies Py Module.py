@@ -222,10 +222,10 @@ def collect_declarations(root: Path) -> Declarations:
 			elif item.kind == "IDE Extensions":
 				declarations.ide_extensions.append(_IdeExtensionDeclaration(name, path))
 		for concept, path, section in dependency_py_module.sections(root, hook=_IGNORE):
-			if py_lib_py_module.ARTIFACTS_COLLECTOR in Path(path).parts:
+			if py_lib_py_module.is_artifact_path(path):
 				raise InstallDependenciesError(f"{path} is private. Declare ignore lines on a shared file.")
 			children = section.mdai_headings
-			if len(children) > 1 or any(child.level != 3 or child.mdai_heading != "Keep Searchable" or child.mdai_headings for child in children):
+			if len(children) > 1 or any(child.level != 3 or child.mdai_heading.casefold() != "keep searchable" or child.mdai_headings for child in children):
 				raise InstallDependenciesError(f"{path} allows only Keep Searchable under {section.mdai_heading}")
 			declarations.git_ignores.append(_GitIgnoreDeclaration(
 				concept=concept,
@@ -642,8 +642,13 @@ def _render_ignore_files(declarations: Declarations) -> dict[str, str]:
 	def source(heading: str) -> str:
 		return f"pycli install_dependencies_py_script writes this file whole from {heading} on shared files."
 
+	groups: dict[str, tuple[list[str], list[str]]] = {}
+	for group in declarations.git_ignores:
+		lines, searchable = groups.setdefault(group.concept, ([], []))
+		lines.extend(group.lines)
+		searchable.extend(group.keep_searchable)
 	return version_control_py_module.ignore_files(
-		[(group.concept, group.lines, group.keep_searchable) for group in declarations.git_ignores],
+		[(concept, tuple(lines), tuple(keep)) for concept, (lines, keep) in groups.items()],
 		ignored_source=source("Keeps Files Out of Version Control"),
 		searchable_source=source("Keep Searchable"),
 	)

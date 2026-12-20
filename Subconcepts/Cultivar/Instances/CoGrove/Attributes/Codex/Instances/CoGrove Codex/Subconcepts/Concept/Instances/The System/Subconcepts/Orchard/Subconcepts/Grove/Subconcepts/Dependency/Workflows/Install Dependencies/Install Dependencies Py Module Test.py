@@ -213,6 +213,25 @@ def test_each_concept_has_its_group_under_its_plain_name(tmp_path: Path) -> None
 	assert files[".ignore"] == _with_header(".ignore", groups="\n# Alpha\n!/Tended Codebases/\n")
 
 
+def test_two_shared_files_of_one_concept_keep_a_single_group(monkeypatch) -> None:
+	def collect(hook):
+		if "Depends On" in hook:
+			return []
+		return [
+			{"concept": "Book", "path": path, "mdai_heading": "Keeps Files Out of Version Control",
+				"answer": f"```\n{line}\n```\n\n### Keep Searchable\n\n```\n{line}\n```"}
+			for path, line in [("Book.mdai", "shelf/"), ("Book Standard.mdai", "*.draft")]
+		]
+
+	import heading_hook_py_module
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", collect)
+	declarations = install_dependencies_py_module.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
+	generated = install_dependencies_py_module._render_ignore_files(declarations)
+	assert generated[".gitignore"] == _with_header(".gitignore", groups="\n# Book\nshelf/\n*.draft\n")
+	assert generated[".ignore"] == _with_header(".ignore", groups="\n# Book\n!shelf/\n!*.draft\n")
+
+
 def test_writing_the_ignore_files_drops_each_line_no_declaration_holds(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], ignore=[".env", "/build/"])
 	declarations = install_dependencies_py_module.collect_declarations(tmp_path)

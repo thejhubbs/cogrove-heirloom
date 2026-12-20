@@ -31,7 +31,7 @@ def test_an_install_in_another_folder_cannot_read_the_choices_here(tmp_path: Pat
 
 def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch) -> None:
 	_answers(monkeypatch, answers=[
-		("Alpha.mdai", "### Connectors\n\n#### gmail"),
+		("Alpha.mdai", "### connectors\n\n#### gmail"),
 		("Beta.mdai", "### Connectors\n\n#### Gmail\n\n#### Google Docs"),
 		("Notes.mdai", "### Connectors\n\n#### GMAIL\n\n#### Calendar"),
 	])
@@ -46,7 +46,7 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 
 @pytest.mark.parametrize("answer", [
 	"", "### Commnds\n\n#### one", "### Commands", "### Commands\n\n##### one",
-	"### Commands\n\n#### two words", "### Python Packages\n\n#### --flag",
+	"### Commands\n\n#### two words", "### Connectors\n\n#### Gmail\n\n#### gmail", "### Python Packages\n\n#### --flag",
 	"### Connectors\n\n#### Gmail\n\nan account", "### Commands\n\n#### one\n\n##### two",
 	"### Commands\n\n#### one\n\n### Commands\n\n#### two",
 ])
@@ -69,7 +69,7 @@ def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
 	def answers(hook):
 		if "Depends On" in hook:
 			return []
-		return [{"concept": "Secret", "path": "Book/Artifacts/Secret/Secret.mdai",
+		return [{"concept": "Secret", "path": "Subconcepts/Cultivar/Instances/Book/Artifacts/Secret/Secret.mdai",
 			"mdai_heading": "Keeps Files Out of Version Control", "answer": "```\n*.secret\n```"}]
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", answers)

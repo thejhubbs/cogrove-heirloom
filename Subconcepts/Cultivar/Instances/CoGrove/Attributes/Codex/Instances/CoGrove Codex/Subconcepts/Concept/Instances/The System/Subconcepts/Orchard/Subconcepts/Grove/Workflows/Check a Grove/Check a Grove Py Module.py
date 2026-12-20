@@ -463,12 +463,12 @@ def _check_node_modules(root: Path) -> dict:
 		tree = None
 	if not isinstance(tree, dict):
 		return problem("; ".join([*problems, f"npm ls exits {result.returncode} and names no problem"]))
-	installed = tree.get("dependencies", {})
+	installed = tree.get("dependencies") or {}
 	for package_name, expected in ranges.items():
 		if given.get(package_name) != expected:
 			continue
-		item = installed.get(package_name, {})
-		if not item.get("version") or item.get("missing") or item.get("invalid"):
+		item = installed.get(package_name) if isinstance(installed, dict) else None
+		if not isinstance(item, dict) or not item.get("version") or item.get("missing") or item.get("invalid"):
 			problems.append(
 				f"{package_name}@{expected} missing or incompatible in node_modules/ "
 				f"({', '.join(dict.fromkeys(paths[package_name]))})"
