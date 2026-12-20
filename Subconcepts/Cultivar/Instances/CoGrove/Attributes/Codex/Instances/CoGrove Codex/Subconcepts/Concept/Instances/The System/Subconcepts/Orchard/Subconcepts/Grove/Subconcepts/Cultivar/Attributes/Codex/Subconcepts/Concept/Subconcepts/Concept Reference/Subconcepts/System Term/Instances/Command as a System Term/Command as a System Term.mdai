@@ -11,7 +11,7 @@
 ## `@Concept`s
 
 `@Command`, where it is what a shell runs by the word typed for it, as `pip`, `caddy` or `pycli`.
-`@Dependency - Commands`, where it is one that a `@Dependency` declares, and that `@Check a Grove` asks for its version.
+`@Dependency - Commands`, where it is one that a file declares, and that `@Check a Grove` asks for its version.
 `@Command - Line`, where it is all a shell is given to run once, or what such a line holds: its length, its arguments, a flag of it.
 `@Command - Run`, where a file asks for a `@Command - Line` to be run, or speaks of one run.
 `@Command - Package`, where it is what installs a `@Command` on one `@Operating System`.

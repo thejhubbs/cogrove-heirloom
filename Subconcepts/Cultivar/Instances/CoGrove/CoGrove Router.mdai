@@ -58,7 +58,7 @@ Checking out or merging a contributor's `@Version Control Forge - Pull Request` 
 
 ## Installing a Package
 
-Declare each required package on the file that needs it under `@Dependency - Provides a Heading Hook - Depends On`. Run `@Install Dependencies` after a change. An undeclared package installed with `pip` or `npm` disappears the next time `.venv` or `package.json` is rebuilt.
+Declare each required package on the file that needs it under `@Dependency - Provides a Heading Hook - Depends On`. Run `@Install Dependencies` after a change. An undeclared package installed with `pip` or `npm` disappears the next time `.venv` or `package.json` is rebuilt. Declare a required `@Command`, connector or `@IDE` extension the same way.
 
 ---
 

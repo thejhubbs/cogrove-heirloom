@@ -76,7 +76,7 @@ Outside an `@Heirloom` each run writes `@IDE - Recommended Extensions` whole, li
 
 ## Floors
 
-The floor that `@Dependency - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one `@Dependency` gives one `@Command` a floor, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
+The floor that `@Dependency - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one file declares a floor for the same `@Command`, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
 
 `.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
 

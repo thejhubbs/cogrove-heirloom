@@ -683,9 +683,9 @@ def _refuse_unfenced_keep_searchable(root: Path, *, declarations: Declarations) 
 	]
 	if unfenced:
 		raise InstallDependenciesError(
-			"Each line of a Keep Searchable is a line of the Git Ignore above it, and "
+			"Each line of a Keep Searchable is a line of the first fence under Keeps Files Out of Version Control, and "
 			+ "; ".join(unfenced)
-			+ " under Keep Searchable alone. Write each such line in its Git Ignore as well, or cut it."
+			+ " under Keep Searchable alone. Write each such line in that first fence as well, or cut it."
 		)
 
 
@@ -790,7 +790,7 @@ def npm_ranges(declarations: Declarations) -> dict[str, str]:
 		raise InstallDependenciesError(
 			"Each npm package takes one range, and "
 			+ "; ".join(conflicts)
-			+ ". Give each one range in every `@Dependency` that declares it."
+			+ ". Give each one range in every file that declares it."
 		)
 	return ranges
 

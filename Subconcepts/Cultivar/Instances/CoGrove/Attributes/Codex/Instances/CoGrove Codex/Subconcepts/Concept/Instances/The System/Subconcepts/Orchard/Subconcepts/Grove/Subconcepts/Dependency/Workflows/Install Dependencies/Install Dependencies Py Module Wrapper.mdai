@@ -46,7 +46,7 @@ dict
 
 `InstallDependenciesError` when `@IDE Extension Management` cannot update the recommendations. An invalid extension ID stops the run before any write and names the file that declared it.
 
-`InstallDependenciesError` when an `@Mdai Heading` or pip refuses the set, when a floor under `@Dependency - Commands` is not a lowest version, when two declarers give one npm package different ranges, when a line of a Keep Searchable is not a line of its `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`, naming the file and the line, when `pyproject.toml` holds no `requires-python` line, when npm is not on PATH or its install fails, and in an `@Heirloom` where the run would have to write a tracked file, naming each such file. An npm package given two ranges, a line of Keep Searchable that its Git Ignore does not hold, and a tracked file that the run would have to write in an `@Heirloom`, each stop the run before it writes anything. `NeedsBasePython` when the process is inside a `.venv` it has to delete; `@Install Dependencies Py Script` starts again under the base Python.
+`InstallDependenciesError` when an `@Mdai Heading` or pip refuses the set, when a floor under `@Dependency - Commands` is not a lowest version, when two declarers give one npm package different ranges, when a line of a Keep Searchable is not a line of its `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`, naming the file and the line, when `pyproject.toml` holds no `requires-python` line, when npm is not on PATH or its install fails, and in an `@Heirloom` where the run would have to write a tracked file, naming each such file. An npm package given two ranges, a line of Keep Searchable that the first fence of its section does not hold, and a tracked file that the run would have to write in an `@Heirloom`, each stop the run before it writes anything. `NeedsBasePython` when the process is inside a `.venv` it has to delete; `@Install Dependencies Py Script` starts again under the base Python.
 
 ---
 
@@ -170,7 +170,7 @@ dict[str, str]
 
 ## declared_commands
 
-Each `@Command` that `@Dependency - Commands` names, sorted by name, held to the highest floor any `@Dependency` gives it.
+Each `@Command` that `@Dependency - Commands` names, sorted by name, held to the highest floor any declaring file gives it.
 
 ### Use
 
@@ -244,7 +244,7 @@ A frozen `name`, and `paths`, the paths that declare it in the order read.
 
 ## DeclaredCommand
 
-What `declared_commands` returns for one `@Command`: a frozen `name`, `floor`, the numbers of its highest lowest version and empty where no `@Dependency` gives one, and `paths`, each declaring path in the order read.
+What `declared_commands` returns for one `@Command`: a frozen `name`, `floor`, the numbers of its highest lowest version and empty where no declaring file gives one, and `paths`, each declaring path in the order read.
 
 ---
 

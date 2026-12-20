@@ -36,7 +36,7 @@ list[quality_gate_py_module.Check]
 
 ### pip-audit
 
-`full`. `python -m pip_audit -r requirements.lock -f json`, since `requirements.lock` holds every package each `@Dependency` declares, at the versions installed. Each advisory sits on the line of its package in `requirements.lock`, and its code is the id of the advisory.
+`full`. `python -m pip_audit -r requirements.lock -f json`, since `requirements.lock` holds every Python package the files of the `@Grove` declare, at the versions installed. Each advisory sits on the line of its package in `requirements.lock`, and its code is the id of the advisory.
 
 ### `@Py Module Wrapper`
 
