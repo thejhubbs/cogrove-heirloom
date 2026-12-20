@@ -1,6 +1,6 @@
 # Review a Backlog Item Skill Wrapper
 
-Review a backlog card, pick up unfinished work, check whether a fix landed.
+Advance a backlog card one stage.
 
 ---
 
@@ -19,7 +19,7 @@ Review a backlog card, pick up unfinished work, check whether a fix landed.
 
 #### Description
 
-The card to review at any stage. The card itself may be updated. The work it describes will be carried out when `@The User` has asked for it.
+The card to review at any stage of `@Backlog Item - Readiness`.
 
 #### Required
 
@@ -37,4 +37,4 @@ An `@AI Chat - Report` on where the work stands.
 
 ## Promise
 
-Work left open will be ready to pick up from the card alone. Work called finished will have been checked against what `@The User` needed in the first place.
+An open card will be left at the stage the work has actually reached. `@The User` will be consulted before another stage is taken up.

@@ -54,7 +54,7 @@ The next `@Agent` should be able to pick up the work from the `@Grove` without a
 
 #### `@Backlog Item`
 
-`@Create a Backlog Item Skill Wrapper` keeps work for later on a card of its own. `@Review a Backlog Item Skill Wrapper` picks up where the card leaves off, even when all that remains is to check what landed.
+`@Create a Backlog Item Skill Wrapper` keeps work for later on a card of its own. `@Review a Backlog Item Skill Wrapper` takes the work forward one stage at a time.
 
 ### A `@Coding Agent Harness` Can Change
 

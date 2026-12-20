@@ -17,7 +17,7 @@
 
 #### Description
 
-The card to take up, however far the work has come.
+The card to take up.
 
 #### Required
 
@@ -29,47 +29,31 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Find what still stands between `@The User` and the result they want from one `@Backlog Item`. Take the work as far as they have asked, starting where it stands today.
+Advance a `@Backlog Item` one stage in `@Backlog Item - Readiness`, then check back with `@The User`.
 
 ---
 
 ## Preparation
 
-Read the card and what it touches in `@The System` today. Use `@Orchestrate a Review Digest - Judging the Work` to form your own view of the need before weighing the proposal or any work already done. Go on when you can say who needs what, how far they can get today and what would show the need was met.
+Read `@Backlog Item` and `@Backlog Item File Template` to see how a piece of work is kept on a card for someone to pick up later.
+
+The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Decide for yourself which stage the work has reached.
 
 ---
 
 ## The Steps
 
-### Find What Still Stands
+### Advance One Stage
 
-Try the case that gave rise to the card. Where it falls short, follow the trouble to its cause. Show `@The User` what would prevent a repeat even when you recommend waiting to make that change.
-
-Work through the open questions you can settle by reading or trying something. Test a doubtful assumption while it is still cheap to change the plan. Keep what `@The User` settled, and bring them any new evidence that puts a decision in doubt.
-
-### Settle What Comes Next
-
-Where `@The User` has a choice to make, show them what turns on it and what you recommend. If the need has gone away, settle with them whether to retire the card.
-
-Update the card as you go, in the shape of `@Backlog Item File Template`. Set `@Backlog Item - Readiness` by what can actually start. Could someone begin the work from the card today, confident of the outcome to aim for and free to choose how to get there? Settle any change of `@Backlog Item - Category` with `@The User`. Work can be ready and still belong far in the future.
-
-Use `@Work Task Partial Template` for each `@Backlog Item - Prereq` and, at `@Backlog Item - Readiness - Card Ready`, for the work of the card itself. Give each `@Work Task` checks that would catch a shortfall in the result.
-
-### See the Work Through
-
-When `@The User` has asked for the work itself, carry it out through the `@Workflow`s that apply. See each Prereq through its `@Landing` before the work that relies on it. Reconsider what remains in light of what landed.
-
-Check what was delivered against the original need, whoever did the work. Once you have verified the whole result on the `@Staging Branch`, close the card under `@Backlog Item - Card`.
-
-If you stop earlier, leave the next move on the card along with what you verified, what was settled and why. Where the work has to wait, say what would make it worth taking up again.
+What would it take to reach the next stage that applies to this work? Do that work and bring the card up to date.
 
 ---
 
 ## Completeness Condition
 
-Someone coming to an open card cold can do the next piece of work without repeating the investigation. A card closed as finished stands up to trying the case that prompted it against what landed.
+Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
 
-From the `@AI Chat - Report` alone, `@The User` can tell where the work stands, what showed you that and what needs them next.
+From your `@AI Chat - Report`, `@The User` can tell where the work stands and why. It is up to them whether to go on.
 
 ---
 
