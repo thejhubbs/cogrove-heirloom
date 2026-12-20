@@ -164,9 +164,14 @@ def test_git_says_why_a_repository_cannot_be_read(tmp_path: Path) -> None:
 	work_grove = tmp_path / "alpha"
 	_git("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), root=grove)
 	grove.rename(tmp_path / "Renamed")
+	# Git can name either the missing folder or the file that points to it.
+	with pytest.raises(subprocess.CalledProcessError) as failure:
+		_git("rev-parse", "--show-toplevel", root=work_grove)
+	reason = " ".join(failure.value.stderr.split())
+	assert reason
 	result = check_a_grove_py_module._check_repository(work_grove)
 	assert result["status"] == check_a_grove_py_module._FAIL
-	assert str(grove) in result["detail"]
+	assert reason in result["detail"]
 	assert "planted by" not in result["detail"]
 	assert "\n" not in result["detail"]
 
