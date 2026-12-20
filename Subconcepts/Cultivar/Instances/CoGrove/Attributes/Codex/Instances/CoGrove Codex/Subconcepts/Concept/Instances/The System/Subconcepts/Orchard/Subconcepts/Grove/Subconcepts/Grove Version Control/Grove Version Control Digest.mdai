@@ -38,7 +38,7 @@ An `@Agent` never runs `git checkout` or `git switch` in a `@Grove` where work i
 
 An `@Agent` assigned a `@Work Grove` works inside it.
 
-When an experiment could break the `@Grove`, an `@Agent` plants a `@Trial Work Grove` on its own initiative. The `@Agent` applies what it learned in the trial to its ordinary work and discards the `@Trial Work Grove` before the `@AI Session` ends.
+When an experiment could break the `@Grove`, an `@Agent` plants a `@Trial Work Grove` on its own initiative. The `@Agent` applies what it learned in the trial to its ordinary work and discards the `@Trial Work Grove` before finishing its assignment.
 
 ### Inside a `@Tended Codebase`
 

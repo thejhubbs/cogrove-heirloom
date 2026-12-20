@@ -12,6 +12,6 @@ An `@Instance` alone does not make a system supported. `@Windows OS` has an `@In
 
 ## What Settles a Request?
 
-`@Coding Agent Harness - Support` names the harnesses a caller can use. The order in which they appear there carries no preference. A running `@AI Session` already has a harness. For new work the caller can name one or leave the choice to the preference of `@The User`.
+`@Coding Agent Harness - Support` names the harnesses a caller can use. The order in which they appear there carries no preference. A running `@Agent` already has a harness. For new work the caller can name one or leave the choice to the preference of `@The User`.
 
 When a request names a particular inbox, only that inbox can answer, so the request leaves no choice open.

@@ -26,7 +26,7 @@ _DEV_BRANCH = grove_version_control_py_module.DEV_BRANCH
 _FIRST_TAG = grove_version_control_py_module.FIRST_RELEASE_TAG
 
 _MOVE_SUFFIX = "~moved"
-_MOVE_TEST_PY_SCRIPT = "start_a_session_py_script"
+_MOVE_TEST_PY_SCRIPT = "prepare_an_agent_py_script"
 _NEXT = (
 	"Open the new `@Grove` and ask its `@Agent` for `@Install a Grove`, then "
 	"`@Set Up a Grove`, which fills what is personal to it."
@@ -277,6 +277,15 @@ def _move_test(*, destination: Path, python: Path) -> dict:
 	}
 	if result.returncode != 0:
 		report["error"] = (result.stdout or result.stderr or "").strip()[-2000:]
+	else:
+		# The move check has no reader to take away its own Autoload.
+		try:
+			bundle = Path(json.loads(result.stdout)["bundle_path"])
+			if bundle.parent != Path(".cache") or not bundle.match("prepare-an-agent-*.json"):
+				raise ValueError(f"unexpected bundle path: {bundle}")
+			(destination / bundle).unlink()
+		except (KeyError, TypeError, ValueError, OSError) as exc:
+			return {**report, "ok": False, "error": f"Checking the Autoload failed: {exc}"}
 	return report
 
 

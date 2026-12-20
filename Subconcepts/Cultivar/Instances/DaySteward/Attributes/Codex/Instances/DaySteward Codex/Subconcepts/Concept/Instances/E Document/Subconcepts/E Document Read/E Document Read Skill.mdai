@@ -48,7 +48,7 @@ Read `@E Document - Declaration of Use`, the named `@Artifact` and the `@Spec` o
 
 ### Verify the Account
 
-Use `@Coding Agent Harness Connector` in this `@AI Session`. Before reading content, match the active sign-in to the account’s `Identity` as the provider describes. A connected service alone proves no match. Stop on a missing, ambiguous or different identity. Never try another account.
+Use the `@Coding Agent Harness Connector` in your own harness. Before reading content, match the active sign-in to the account’s `Identity` as the provider describes. A connected service alone proves no match. Stop on a missing, ambiguous or different identity. Never try another account.
 
 ### Read Within Scope
 

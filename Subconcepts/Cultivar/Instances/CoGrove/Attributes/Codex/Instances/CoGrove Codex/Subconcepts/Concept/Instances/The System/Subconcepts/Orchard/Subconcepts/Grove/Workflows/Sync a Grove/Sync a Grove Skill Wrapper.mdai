@@ -22,7 +22,7 @@ The folder of a `@Grove` in the `@Orchard` other than the `@Heirloom` (`@Orchard
 
 #### Default
 
-The `@Grove` where the current `@AI Session` runs.
+The `@Grove` this `@Agent` is working in.
 
 ### Source
 

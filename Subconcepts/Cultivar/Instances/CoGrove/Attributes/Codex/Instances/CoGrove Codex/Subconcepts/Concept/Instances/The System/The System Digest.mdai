@@ -28,7 +28,7 @@ To find a file by its stem, run `pycli system_probe_py_script --name-glob "<Stem
 
 ## What to Read Before You Work
 
-`@Start a Session` gives you enough to find your way around, but the work itself takes more reading. Read and search freely without asking anyone first. Read more files than you think you need.
+`@Prepare an Agent` gives you enough to find your way around, but the work itself takes more reading. Read and search freely without asking anyone first. Read more files than you think you need.
 
 Before working with a `@Cultivar`, read its `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` it carries. Start with what the package is for and how it serves this application.
 
@@ -46,9 +46,9 @@ Run `pycli` with no arguments to list every `@Py Script` in the `@Grove` and see
 
 Should an `@Agent` reach for this tool of `@The System` before the tools of the `@Coding Agent Harness`? Include only the few tools where that choice matters most.
 
-### `@Start a Session`
+### `@Start a Session` and `@Prepare an Agent`
 
-Begin the first turn of every `@AI Session` by running `pycli start_a_session_py_script`. The `@Start a Session Py Script` bundles the files you need to find your way around the `@Grove`.
+Only the `@Agent - Live` runs `pycli start_a_session_py_script` to open an `@AI Session`. Every `@Agent` runs `pycli prepare_an_agent_py_script` on its first turn to read the instructions in its own folder. The `@Agent - Live` does this after the opening.
 
 ### `@Commit a Writeset`
 

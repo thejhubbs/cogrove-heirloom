@@ -16,7 +16,7 @@
 `@AI Chat - Recap`, where it is what was done and whether it worked.
 `@AI Chat - Report`, where it is what was found and what is left to decide, for `@The User` or for the `@Agent` that dispatched it.
 `@AI Chat - Hand Off`, where it is where the work stands, for whoever picks it up.
-`@AI Session`, where it is the sitting itself, as when one starts, runs or ends.
+`@AI Session`, for one sitting of `@The User` and an `@Agent - Live` together.
 
 ---
 

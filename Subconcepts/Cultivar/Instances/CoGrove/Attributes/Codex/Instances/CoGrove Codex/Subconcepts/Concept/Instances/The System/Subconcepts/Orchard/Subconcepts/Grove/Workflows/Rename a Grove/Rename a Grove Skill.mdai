@@ -44,7 +44,7 @@ Give the `@Grove` its new name, along with everything that knew it by the old on
 
 ### Work From Outside
 
-Read `@Rename a Grove`. Where this `@AI Session` is in the `@Grove` to be renamed, ask `@The User` to open `@AI Chat` in another `@Grove` of the `@Orchard`, or in its `@Heirloom`, and to ask there. Each run in the `@Grove` is `pycli -C "<Grove>"`.
+Read `@Rename a Grove`. If you are working inside the `@Grove` to be renamed, ask `@The User` to open `@AI Chat` in another `@Grove` of the `@Orchard`, or in its `@Heirloom`, and to ask there. Each run in the `@Grove` is `pycli -C "<Grove>"`.
 
 ### Find What Relies on the Name
 
@@ -86,7 +86,7 @@ Ask `@The User` to close each editor window and each `@AI Chat` that is open in 
 
 Carry out each section before opening the `@Grove` under its new name. Reconnect each remaining `@Work Grove` first. Restore the installed tools before starting anything that uses them.
 
-Then `pycli -C "<Grove>" start_a_session_py_script`, and read `warnings` in the bundle it names. One that the rename brought on is yours to clear.
+Run `pycli -C "<Grove>" prepare_an_agent_py_script` and read `warnings` in the bundle it names. Remove that bundle once read. Clear any warning the rename brought on.
 
 ---
 

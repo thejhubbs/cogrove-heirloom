@@ -22,7 +22,7 @@ The folder of a `@Grove` in the `@Orchard` other than the `@Heirloom` (`@Orchard
 
 #### Default
 
-The `@Grove` where the current `@AI Session` runs.
+The `@Grove` this `@Agent` is working in.
 
 ### Source
 
@@ -80,7 +80,7 @@ Use a `@Work Grove` unless the preview meets `@Sync a Grove Standard - A Small S
 
 Run `pycli plant_a_work_grove_py_script sync-heirloom` to plant the `@Work Grove`. The result shows how far ahead the `@Dev Branch` is in `dev_branch_ahead_of_staging_branch`. Follow `@Work Grove Standard - Working Inside` in the folder the result names and specify that folder on each run.
 
-If you sync directly in the `@Grove`, tell `@The User` that the files will change for any other `@AI Session` working there. Wait for `@The User` to confirm that nothing else is running.
+If you sync directly in the `@Grove`, tell `@The User` that the files will change for any other `@Agent` working there. Wait for `@The User` to confirm that nothing else is running.
 
 ### Merge and Settle
 
@@ -90,7 +90,7 @@ On `preview_changed`, preview again in the chosen folder. Planting a `@Work Grov
 
 If a status blocks the merge, explain the problem and leave it to its owner under `@Bring Staging In - A Blocked Merge Says Why`. Retry the merge once the owner has cleared the problem. On `merge_open`, find out who owns the merge before concluding or aborting it.
 
-An open merge blocks every commit in the folder. Finish the merge in this `@AI Session` or use `--abort` to restore the folder and tell `@The User` you aborted the merge. Leave `@Probe Cache` files alone. Resolve a conflict in `README.md` under `@Sync a Grove Standard - The Application` once the named files and template are settled. Once no conflict markers remain, use `--conclude` to finish the merge and regenerate those files.
+An open merge blocks every commit in the folder. Finish the merge before ending your work or use `--abort` to restore the folder and tell `@The User` you aborted the merge. Leave `@Probe Cache` files alone. Resolve a conflict in `README.md` under `@Sync a Grove Standard - The Application` once the named files and template are settled. Once no conflict markers remain, use `--conclude` to finish the merge and regenerate those files.
 
 #### Reading Both Sides
 
@@ -148,7 +148,7 @@ If the `@Quality Gate` fails, run `@Run a Quality Gate Pass Skill`. If the failu
 
 ### Join a `@Grove` Planted Before History Was Kept
 
-On `no_shared_history`, follow `@Sync a Grove - A Grove Planted Before History Was Kept`. A `@Grove` needs this join only once. For every run, use the copy in the `@Heirloom` and specify the `@Folder` of the `@Grove`. Perform the join and the first sync on the `@Dev Branch` in the `@Grove` while no other `@AI Session` is working there.
+On `no_shared_history`, follow `@Sync a Grove - A Grove Planted Before History Was Kept`. A `@Grove` needs this join only once. For every run, use the copy in the `@Heirloom` and specify the `@Folder` of the `@Grove`. Perform the join and the first sync on the `@Dev Branch` in the `@Grove` while no other `@Agent` is working there.
 
 #### The Commit It Was Planted From
 

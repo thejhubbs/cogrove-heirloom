@@ -148,6 +148,45 @@ def test_run_py_script_returns_the_child_json(tmp_path: Path, monkeypatch) -> No
 	}
 
 
+@pytest.mark.parametrize("launcher", ["pycli", None])
+def test_move_test_prepares_an_agent_in_the_moved_grove(tmp_path: Path, monkeypatch, launcher: str | None) -> None:
+	destination = _make_grove(tmp_path / "New Grove")
+	moved = tmp_path / "New Grove~moved"
+	(destination / ".cache").mkdir()
+	other = destination / ".cache/prepare-an-agent-other.json"
+	other.write_text("untouched", encoding="utf-8")
+	monkeypatch.setattr(create_a_grove_py_module.shutil, "which", lambda _: launcher)
+
+	def run(command_line, *, cwd, **kwargs):
+		assert Path(cwd) == moved
+		assert moved.is_dir() and not destination.exists()
+		launch = [launcher, "-C", str(moved)] if launcher else ["python", str(moved / "py_entry.py")]
+		assert command_line == [*launch, "prepare_an_agent_py_script"]
+		bundle = ".cache/prepare-an-agent-test.json"
+		(moved / bundle).write_text("{}", encoding="utf-8")
+		return subprocess.CompletedProcess(command_line, 0, stdout=json.dumps({"bundle_path": bundle}))
+
+	monkeypatch.setattr(create_a_grove_py_module.subprocess, "run", run)
+	report = create_a_grove_py_module._move_test(destination=destination, python=Path("python"))
+	assert report["ok"]
+	assert destination.is_dir() and not moved.exists()
+	assert list((destination / ".cache").iterdir()) == [other]
+
+
+def test_move_test_leaves_a_file_outside_the_cache_alone(tmp_path: Path, monkeypatch) -> None:
+	destination = _make_grove(tmp_path / "New Grove")
+	note = destination / "prepare-an-agent-note.json"
+	note.write_text("keep this", encoding="utf-8")
+	reply = json.dumps({"bundle_path": note.name})
+	monkeypatch.setattr(
+		create_a_grove_py_module.subprocess, "run",
+		lambda args, **kwargs: subprocess.CompletedProcess(args, 0, stdout=reply),
+	)
+	report = create_a_grove_py_module._move_test(destination=destination, python=Path("python"))
+	assert not report["ok"] and "unexpected bundle path" in report["error"]
+	assert note.read_text(encoding="utf-8") == "keep this"
+
+
 def test_plant_validates_before_writing(tmp_path: Path) -> None:
 	source = _make_committed_grove(tmp_path / "Base")
 	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="inside the source"):

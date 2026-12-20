@@ -18,9 +18,9 @@ Put onto this `@Machine` everything this `@Grove` needs to run, until `@Check a 
 
 ## Preparation
 
-### Work Without `@Start a Session`
+### Work Without the Autoload
 
-Until the `@Grove` is installed, `@Start a Session` cannot run (`@Install a Grove - Before Start a Session`). Say so to `@The User` in one line, and work without its bundle. A `@Concept Reference`, written `@<Name>`, names the one file in the `@Grove` whose stem is that name, so find each by its filename. Text after its first ` - ` names an `@Mdai Heading` in that file.
+If `pycli` cannot run yet (`@Install a Grove - Before Prepare an Agent`), say so to `@The User` in one line and work without the Autoload. A `@Concept Reference`, written `@<Name>`, names the one file in the `@Grove` whose stem is that name, so find each by its filename. Text after its first ` - ` names an `@Mdai Heading` in that file.
 
 ### Learn the `@Machine`
 
@@ -68,11 +68,15 @@ Clear each item with its answer, and run the check again until it is clean.
 
 Where `@The User` chose another `@Heirloom - Channel` than the one the `@Heirloom` is on, follow `@Version Control - From a Terminal` to open the chosen `@Version Control Branch`. The switch is made here because no `@Agent` has work in an `@Heirloom` for it to change (`@Grove Version Control Standard - Access Control - Protected - A Folder in Use`), and `@Version Control` keeps the choice. An `@Heirloom` is never put on a `@Dev Branch`. A switch opens the local version of the `@Heirloom - Channel`, and `@Sync Heirloom` brings it up to date.
 
+### Check the Autoload
+
+Run `pycli prepare_an_agent_py_script` in the installed `@Grove`. Read `warnings` in the bundle it names, then remove that bundle.
+
 ---
 
 ## Completeness Condition
 
-`@Check a Grove` reports nothing that fails, and each `warn` it still gives is `@Set Up a Grove`'s. `pycli start_a_session_py_script` runs, and each warning it carries is left for `@Set Up a Grove` to answer. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` was asked once, and only for what was theirs to do or choose. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
+`@Check a Grove` reports nothing that fails, and each `warn` it still gives is `@Set Up a Grove`'s. `@Prepare an Agent` can supply its bundle, and `@Set Up a Grove` can answer any warning left in it. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` was asked once, and only for what was theirs to do or choose. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
 
 ---
 

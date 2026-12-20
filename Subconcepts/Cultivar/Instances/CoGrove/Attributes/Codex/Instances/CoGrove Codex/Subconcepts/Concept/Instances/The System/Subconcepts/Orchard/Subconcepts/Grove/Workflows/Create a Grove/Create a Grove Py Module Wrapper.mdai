@@ -78,7 +78,7 @@ dict
 
 ### Move Test
 
-With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `start_a_session_py_script` runs there through the installed `pycli` (or `python py_entry.py` when `pycli` is not on PATH), and the `@Grove` is renamed back. `move_test` is `ok`, `command_line`, `launcher`, and `error` on failure; a rename the filesystem refuses is reported there, not raised. Without it, `move_test` is `{"skipped": true}`.
+With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `prepare_an_agent_py_script` runs there through the installed `pycli` (or `python py_entry.py` when `pycli` is absent from PATH), and the `@Grove` is renamed back. The check removes the bundle it requested. `move_test` gives `ok`, `command_line`, `launcher` and, on failure, `error`. A rename the filesystem refuses is reported there. Without the test, `move_test` is `{"skipped": true}`.
 
 ---
 

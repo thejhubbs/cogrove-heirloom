@@ -56,7 +56,7 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 ### Move Test
 
-Rename the folder, run `@Start a Session` there through `pycli`, rename it back.
+Rename the folder, run `@Prepare an Agent` there through `pycli`, then rename it back.
 
 ### Each Participating `@Concept`
 

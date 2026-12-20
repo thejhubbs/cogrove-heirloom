@@ -30,4 +30,4 @@ The Brief holds text written outside the `@Grove`, as a matter does, so it carri
 
 ## For `@The User`
 
-`@Start a Session` orients the `@Agent`, not `@The User`, so the Brief stays out of it. The `@Agent` that walks the Brief reads it itself.
+The Brief is for `@The User`. It stays out of `@Prepare an Agent Py Script Wrapper - Autoload`. The `@Agent` that walks the Brief reads it when the work calls for it.

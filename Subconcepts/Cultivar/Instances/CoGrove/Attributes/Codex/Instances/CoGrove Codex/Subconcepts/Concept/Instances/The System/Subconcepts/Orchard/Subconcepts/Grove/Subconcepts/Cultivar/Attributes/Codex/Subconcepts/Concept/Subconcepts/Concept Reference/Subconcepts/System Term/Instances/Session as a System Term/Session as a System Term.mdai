@@ -10,9 +10,10 @@
 
 ## `@Concept`s
 
-`@AI Session`, where it is the sitting of an `@Agent` itself, from its first turn to its wrap-up, whether `@The User` is in it or not.
-`@Start a Session`, where the start of one does something: the run that bundles what an `@Agent` reads first, or that bundle.
-`@End a Session`, where the close of one does something, as offering `@Make a Landing`.
+`@AI Session`, for one sitting of `@The User` and an `@Agent - Live`.
+`@Start a Session`, for the work the `@Agent - Live` does to open that sitting.
+`@Prepare an Agent`, where it is what each `@Agent` reads first, including one sent by another `@Agent` or a schedule.
+`@End a Session`, for the work the `@Agent - Live` does at the close, such as offering `@Make a Landing`.
 
 ---
 
@@ -21,7 +22,7 @@
 What an `@Operating System` opens, where no `@Agent` is meant.
 "login session", "desktop session", "wsl session", "logged-in session"
 
-The name a `@Coding Agent Harness` gives the id of an `@AI Session`.
+The name a `@Coding Agent Harness` gives the identifier of a run.
 "session id"
 
 `scope="session"`, which pytest names.

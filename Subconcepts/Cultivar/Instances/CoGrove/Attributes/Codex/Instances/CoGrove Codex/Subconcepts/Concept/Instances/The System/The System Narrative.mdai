@@ -14,7 +14,7 @@ They provide the `@Remote Repository` link for the `@Orchard`, and the `@Agent` 
 
 `@Heirloom` and the first `@Grove` of `@The User` are set up, and they are directed to open a new `@IDE` window for that `@Grove`.
 
-In that window, a new `@AI Chat` opens on `@Start a Session`, and the `@Grove` is ready to work.
+In that window, `@The User` and the `@Agent - Live` open their first `@AI Session` in the new `@Grove`.
 
 `@The User` and `@The System` continue to build and tend the `@Orchard` and each `@Grove`, on the `@Machine` and beyond it.
 
@@ -26,7 +26,7 @@ AI works through imitation. If a particularly nuanced or subtle characteristic m
 
 `@AI Worldview` and `@AI Worldview Tenet`s form the base of `@The System`. Check here for anything written too literally, too opinionated, or too constraining. 
 
-The `@Start a Session Py Script Wrapper - Autoload` is what each `@AI Session` receives directly when it starts. It shoves everything needed straight in the face of an `@Agent`, so check that bundle clearly for anything off.
+Every `@Agent` reads the files in `@Prepare an Agent Py Script Wrapper - Autoload` on its first turn. Look there for the pattern each `@Agent` keeps repeating.
 
 `@Prose` creation tools and `@Standard`s like `@Review Prose in a File Skill`, `@Review a System Term`, `@Editor Tool Skill`, and `@Build a Skill Skill` all have a say in how things are worded and presented.
 

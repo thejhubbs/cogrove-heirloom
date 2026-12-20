@@ -14,6 +14,6 @@ An `@Heirloom` is left as cloned, and follows the `@Heirloom - Channel` that `@T
 
 ---
 
-## Before `@Start a Session`
+## Before `@Prepare an Agent`
 
-A `@Machine` new to the `@Grove` has no `pycli`, so `@Start a Session` cannot run there yet. This `@Workflow` leans on nothing the bundle of `@Start a Session` carries.
+Until the `@Grove` is installed, `pycli` may be missing or the `@Grove` may have no `.venv`. An `@Agent` can carry out this `@Workflow` before either `@Start a Session` or `@Prepare an Agent` can run.
