@@ -19,3 +19,17 @@ Whatever `@Language` a file is written in, it is held to the same understanding 
 ### One Contract for Every Call
 
 Whatever is run, by an interpreter or by an `@Agent`, shows its caller one contract for what it takes and what it gives, and the caller never needs to read the source.
+
+---
+
+## Uses
+
+### `@AIC`
+
+### `@CoGrove`
+
+### `@MachineAI`
+
+### `@Mdai`
+
+### `@Py`

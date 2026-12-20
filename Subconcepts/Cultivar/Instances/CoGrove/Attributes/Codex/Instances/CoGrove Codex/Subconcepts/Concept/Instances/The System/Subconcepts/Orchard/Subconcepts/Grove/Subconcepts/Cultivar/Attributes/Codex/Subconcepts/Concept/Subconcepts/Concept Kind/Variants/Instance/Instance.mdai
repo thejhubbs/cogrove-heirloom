@@ -6,6 +6,6 @@ An `@Instance` is a `@Concept Kind - Record` committed to the shared history of 
 
 ## What Travels Together
 
-An `@Instance` travels with the work its `@Version Control Repository` tracks. A `@Cultivar` and its `@Dependency` travel with their `@Grove`.
+An `@Instance` travels with the work its `@Version Control Repository` tracks. Each `@Cultivar` travels with its `@Grove`.
 
 An `@Orchard` and each `@Grove` in it are `@Instance`s with a `@Version Control Repository` of their own. Cloning an `@Orchard` brings the files of the `@Orchard` alone. Each `@Grove` travels separately.

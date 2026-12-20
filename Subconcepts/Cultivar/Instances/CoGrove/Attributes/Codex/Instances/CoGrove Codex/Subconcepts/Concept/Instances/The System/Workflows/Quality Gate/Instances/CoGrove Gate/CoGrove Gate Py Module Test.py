@@ -14,16 +14,16 @@ def _write(path: Path, *, text: str) -> str:
 	return path.as_posix()
 
 
-def _dependency(root: Path, *, cultivar: str, depends: list[str]) -> dict:
-	lines = [f"# {cultivar} Dependency", "", "---", "", "## Dependencies", ""]
+def _cultivar(root: Path, *, cultivar: str, depends: list[str]) -> dict:
+	lines = [f"# {cultivar}", "", "---", "", "## Uses", ""]
 	lines += [f"### `@{name}`\n" for name in depends]
-	path = _write(root / f"{cultivar}/{cultivar} Dependency.mdai", text="\n".join(lines))
+	path = _write(root / f"{cultivar}/{cultivar}.mdai", text="\n".join(lines))
 	return {
 		"cultivar": cultivar,
 		"path": path,
 		"facet": "spec",
 		"facet_chain": ["spec"],
-		"parent_concept": "Dependency",
+		"parent_concept": "Cultivar",
 		"concept_kind": "instance",
 	}
 
@@ -51,9 +51,8 @@ def _file(
 
 def _store(root: Path) -> list[dict]:
 	return [
-		_dependency(root, cultivar="App", depends=["Base"]),
-		_dependency(root, cultivar="Base", depends=["Store"]),
-		_file(root, cultivar="Base", name="Base.mdai", text="# Base\n"),
+		_cultivar(root, cultivar="App", depends=["Base"]),
+		_cultivar(root, cultivar="Base", depends=["Store"]),
 		_file(root, cultivar="Store", name="Store Shelf.mdai", text="# Store Shelf\n"),
 	]
 
@@ -71,39 +70,22 @@ def test_a_concept_reference_counts_and_nothing_links_through(tmp_path: Path) ->
 	assert [(finding.path, finding.start_line, finding.code) for finding in findings] == [
 		(system_probe_records[-1]["path"], 3, "undeclared-use")
 	]
-	assert findings[0].message.startswith("App uses Store via `@Store Shelf`;")
+	assert findings[0].message == "App uses Store via `@Store Shelf`; declare `@Store` under Uses on the `@Spec` of App"
 
 
-def test_a_concept_filed_under_dependency_declares_nothing(tmp_path: Path) -> None:
-	system_probe_records = _store(tmp_path) + [
-		{
-			**_file(tmp_path, cultivar="Base", name="Extra Dependency.mdai", text="# Extra Dependency\n"),
-			"parent_concept": "Dependency",
-			"concept_kind": "subconcept",
-		},
-		_file(tmp_path, cultivar="Base", name="Reader.mdai", text="# Reader\n\n`@Store Shelf`\n"),
-	]
-	assert cogrove_gate_py_module._use_findings(system_probe_records) == []
-
-
-def test_the_grove_dependency_instance_declares_no_cultivar(tmp_path: Path) -> None:
-	# Filed in the `@Codex` of Base, it names no `@Cultivar`, and Base keeps
-	# the declaration its own `@Dependency` makes.
-	system_probe_records = _store(tmp_path) + [
-		{
-			**_file(
-				tmp_path,
-				cultivar="Base",
-				name="Grove Dependency Instance.mdai",
-				text="# Grove Dependency Instance\n\n---\n\n## Dependencies\n",
-			),
-			"parent_concept": "Grove Dependency",
-			"concept_kind": "instance",
-		},
-		_file(tmp_path, cultivar="Base", name="Reader.mdai", text="# Reader\n\n`@Store Shelf`\n"),
-	]
-	assert cogrove_gate_py_module._declarations(system_probe_records)["Base"] == {"Store"}
-	assert cogrove_gate_py_module._use_findings(system_probe_records) == []
+def test_only_the_cultivar_spec_declares_its_peers(tmp_path: Path) -> None:
+	records = _store(tmp_path)
+	for name, parent, kind, facet in [
+		("Other", "Book", "instance", "spec"),
+		("Tool", "Cultivar", "subconcept", "spec"),
+		("Base Digest", "Cultivar", "instance", "digest"),
+	]:
+		records.append({
+			**_file(tmp_path, cultivar="Base", name=f"{name}.mdai", text=f"# {name}\n\n---\n\n## Uses\n", facet=facet),
+			"parent_concept": parent,
+			"concept_kind": kind,
+		})
+	assert cogrove_gate_py_module._declarations(records) == {"Base": {"Store"}, "App": {"Base"}}
 
 
 def test_a_programmatic_name_counts(tmp_path: Path) -> None:

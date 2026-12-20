@@ -127,7 +127,7 @@ Run the test of the `@Web Builder Site`, and go on once it passes.
 
 #### Declare What It Uses
 
-Where a route or the `@Instance` comes to use a `@Cultivar` that `@Web Builder Dependency` does not declare, declare it there, in this `@Grove`.
+Where a route or the `@Instance` comes to use a `@Cultivar` that `@Web Builder - Uses` does not list, declare it there, in this `@Grove`.
 
 #### `@Commit a Writeset`
 

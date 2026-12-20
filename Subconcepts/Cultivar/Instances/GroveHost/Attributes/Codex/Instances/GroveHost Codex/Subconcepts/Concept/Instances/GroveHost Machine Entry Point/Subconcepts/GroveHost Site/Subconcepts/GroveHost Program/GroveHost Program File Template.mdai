@@ -6,7 +6,7 @@
 
 `@Declare a GroveHost Program` assigns the port and writes the `@GroveHost Program Artifact`.
 
-Keep the directive. Any `@Cultivar` can provide the service, and the directive keeps the service name from counting as a `@Dependency - Dependencies - Use` of that `@Cultivar` by `@GroveHost`.
+Keep the directive. Any `@Cultivar` can provide the service, and the directive keeps the service name from counting as a `@Cultivar - Uses - Use` of that `@Cultivar` by `@GroveHost`.
 
 ---
 

@@ -27,3 +27,21 @@ Recurring work that is failing, or has stopped running, is put before `@The User
 ### `@The User` Holds the Switch
 
 Nothing recurs until `@The User` turns `@Local Cron` on, and turning it off stops all of it.
+
+---
+
+## Uses
+
+### `@AIC`
+
+### `@CoGrove`
+
+### `@LangAI`
+
+### `@LocalDb`
+
+### `@MachineAI`
+
+### `@Mdai`
+
+### `@Py`

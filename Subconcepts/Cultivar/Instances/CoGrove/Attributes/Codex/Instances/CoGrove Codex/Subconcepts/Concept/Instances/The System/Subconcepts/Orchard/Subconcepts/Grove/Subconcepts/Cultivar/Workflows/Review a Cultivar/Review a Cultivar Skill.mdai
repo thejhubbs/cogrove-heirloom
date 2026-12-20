@@ -63,7 +63,7 @@ Where the `@Cultivar` carries a `@Charter`, `@Review a Charter Skill` helps judg
 
 #### Output
 
-`@Review a Digest for a Cultivar Skill` guides the `@Cultivar - Instance Digest`, and `@Review a Router for a Cultivar Skill` guides the `@Cultivar - Instance Router`. The `@Dependency` declares each `@Cultivar` the `@Codex` uses, as `@Dependency - Dependencies - Use` defines it.
+`@Review a Digest for a Cultivar Skill` guides the `@Cultivar - Instance Digest`, and `@Review a Router for a Cultivar Skill` guides the `@Cultivar - Instance Router`. The `@Spec` lists each `@Cultivar` the `@Codex` uses under Uses, as `@Cultivar - Uses - Use` defines it.
 
 ### Check In
 

@@ -23,3 +23,17 @@ An `@Agent` reaches each Python tool by its name, from anywhere in the `@Grove`,
 ### One Floor for Every `@Cultivar`
 
 Each `@Cultivar` that writes Python, those that wire `@The System` among them, starts with how its code imports, runs, is tested and is checked already settled, so its work goes to what it is for.
+
+---
+
+## Uses
+
+### `@AIC`
+
+### `@CoGrove`
+
+### `@LangAI`
+
+### `@MachineAI`
+
+### `@Mdai`

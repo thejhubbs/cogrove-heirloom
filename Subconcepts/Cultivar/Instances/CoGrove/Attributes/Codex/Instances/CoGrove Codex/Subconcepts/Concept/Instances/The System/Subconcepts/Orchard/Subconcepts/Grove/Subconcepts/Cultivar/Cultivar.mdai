@@ -24,7 +24,7 @@ The `@Concept - Name` of a `@Cultivar`. Where a `@Cultivar` is built on the work
 
 ## Ecosystem
 
-Each `@Cultivar` of one `@Grove`, together, as peers under `Subconcepts/Cultivar/Instances/` (`@Cultivar Filesystem Template`). None sits inside another, and each one names in its `@Dependency` the others it uses. No two serve the same purpose, so each piece of work has one `@Cultivar` it belongs to.
+Each `@Cultivar` of one `@Grove`, together, as peers under `Subconcepts/Cultivar/Instances/` (`@Cultivar Filesystem Template`). None sits inside another, and each one names the others it uses under `## Uses` on its `@Spec`. No two serve the same purpose, so each piece of work has one `@Cultivar` it belongs to.
 
 A `@Cultivar` runs only in a `@Cultivar - Ecosystem`, where each name it uses resolves. Outside one, it is kept or carried until a `@Grove` brings it in.
 
@@ -41,3 +41,35 @@ The reader comes away with a bird's eye view of the core structure, and understa
 ## `@Instance` `@Router`
 
 Tells an `@Agent` at work outside the `@Cultivar` when to reach into it, for what that `@Agent` would otherwise do itself. Each `@Agent` is given it up front, before it would think to look.
+
+---
+
+## Uses
+
+The `@Spec` of each `@Cultivar` lists one H3 for each other `@Cultivar` it uses. The `@Mdai Heading` holds the `@Concept Reference` of that `@Cultivar`. Each lists its own uses, so using one gives no claim on the others it lists.
+
+### Use
+
+One `@Cultivar` uses another when a file of its own does any of the following. Leave out `@Scratch`, `@Probe Cache Output` and files that carry a `@Mdai Linter Standard - No-Lint Directive`.
+
+#### `@Concept Reference`
+
+Names a file the other owns by its `@Concept Reference`.
+
+#### Programmatic Name
+
+Names one of the other's executables by its `@Concept - Programmatic Name`, whether in an import or in a `@Py CLI - Command` it gives someone to run.
+
+#### `@Facet`
+
+Carries a `@Facet` the other defines.
+
+### Real Use Only
+
+Declare a `@Cultivar` only for real use. An `@Example` or an `@Example Block` that would name a file of an undeclared `@Cultivar` takes a placeholder (`@Concept Reference Standard - Format - Placeholder`) or an invented name.
+
+---
+
+## Cycles
+
+Two `@Cultivar`s may use each other. `@CoGrove` lists `@AIC` and `@AIC` lists `@CoGrove`. Neither list sets a build order. `@Py` settles the order in which to load each `@Py Module`.

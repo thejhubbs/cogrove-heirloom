@@ -81,13 +81,13 @@ What no slot lands stays with the form.
 
 ## Outside Interfaces
 
-[ What the `@Cultivar` adopts rather than builds. Then one H3 per outside system: what is used, what was tested, and what is untested. | An adopted tool lands in the `@Dependency`; what a system a `@Grove` runs on does, where `@Operating System Standard - Filing` files it; what is particular to any other outside system, in its `@External System Wrapper`; what stays untested, in a `@Backlog Item`. ]
+[ What the `@Cultivar` adopts. Give each outside system an H3 saying what it supplies and what was tested. | Declare each required tool as a `@Dependency`. Follow `@Operating System Standard - Filing` for the systems a `@Grove` runs on. Give each other outside system its own `@External System Wrapper`. Put what remains untested in a `@Backlog Item`. ]
 
 ---
 
-## `@Dependency`
+## Uses
 
-[ The `@Dependency File Template` sections as H3s, one H4 per entry, each with why. | Lands as the `@Dependency`. ]
+[ One H3 per other `@Cultivar` used, each with why. | Put the list on the `@Spec` under `@Cultivar - Uses`. ]
 
 ---
 

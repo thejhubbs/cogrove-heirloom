@@ -32,7 +32,7 @@ A `@Work Grove` keeps one self-contained piece of work apart from the rest and e
 
 Everything in a `@Cultivar` serves one purpose. You can assume each `@Cultivar` works until it needs attention, so you can work on one part of a `@Grove` without having to understand the whole.
 
-A `@Cultivar` runs only alongside its peers in a `@Cultivar - Ecosystem`. Each `@Cultivar` names the others it uses in its `@Dependency`. Two `@Cultivar`s can depend on each other.
+A `@Cultivar` runs only alongside its peers in a `@Cultivar - Ecosystem`. Each `@Cultivar` names the others it uses under Uses on its `@Spec`. Two `@Cultivar`s can depend on each other.
 
 #### `@Charter` and `@Codex`
 
