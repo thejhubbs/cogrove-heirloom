@@ -4,7 +4,9 @@
 
 ## Instructions
 
-`## Readiness` is the fixed region — a definition-plus-readiness sweep over `Artifacts/` reads the whole backlog without opening bodies. The `@Backlog Item - Category` letter lives on the name. `## Body` after the attributes is unstructured: a single line suffices; planning accumulates there as the card develops, and a part that earns a name takes its own H2.
+The name, definition and `## Readiness` let a reader survey the backlog. A single line under the name can carry the whole `@Concern`.
+
+Keep only the sections below `## Readiness` that have something to add. Let a part that earns a name take its own H2. Where one `@Work Task - Outcome` says everything the card needs to promise, say it there once.
 
 ---
 
@@ -13,7 +15,7 @@
 ```mdai
 # [ Category letter ] [ Card Name ]
 
-[ One-line definition: what work this card holds. ]
+[ `@Concern` | One line. Include the `@Backlog Item - Outcome` if known. ]
 
 ---
 
@@ -29,9 +31,37 @@
 
 ## Body
 
-[ Free body — note through plan-seed. ]
+[ What else matters to the next reader, including open questions and proposed answers. ]
 
 ---
 
-[ `@Work Task Partial Template` | Once `@Backlog Item - Readiness - Card Ready`. ]
+## Outcome
+
+[ `@Backlog Item - Outcome` ]
+
+---
+
+## Findings
+
+[ `@Concern - Finding` | Give the reader a way to check each one. ]
+
+---
+
+## Decisions
+
+[ `@Backlog Item Decision Partial Template` | Repeat for each decision worth keeping under `@Backlog Item Decision Standard`. ]
+
+---
+
+## Prereqs
+
+### `@<Prerequisite Card Name>`
+
+[ What depends on this `@Backlog Item - Prereq`. Repeat for each. ]
+
+---
+
+## [ Task name ]
+
+[ `@Work Task Partial Template` | Once `@Backlog Item - Readiness - Card Ready`. Repeat under a new H2 for each task. ]
 ```

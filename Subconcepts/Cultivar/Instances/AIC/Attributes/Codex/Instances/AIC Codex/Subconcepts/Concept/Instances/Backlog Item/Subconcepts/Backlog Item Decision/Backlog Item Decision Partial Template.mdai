@@ -1,0 +1,23 @@
+# Backlog Item Decision Partial Template
+
+---
+
+## Instructions
+
+Each `@Backlog Item Decision` sits under `@Backlog Item File Template - Format - Decisions`.
+
+---
+
+## Format
+
+```mdai
+### [ `@Backlog Item Decision - Decision` ]
+
+#### Grounds
+
+[ `@Backlog Item Decision - Grounds` ]
+
+#### Reconsider When
+
+[ `@Backlog Item Decision - Reconsider When` ]
+```

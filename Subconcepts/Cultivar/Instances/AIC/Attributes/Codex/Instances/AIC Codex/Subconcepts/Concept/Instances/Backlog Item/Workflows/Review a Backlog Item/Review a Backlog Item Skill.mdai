@@ -35,7 +35,7 @@ Advance a `@Backlog Item` one stage in `@Backlog Item - Readiness`, then check b
 
 ## Preparation
 
-Read `@Backlog Item` and `@Backlog Item File Template` to see how a piece of work is kept on a card for someone to pick up later.
+Read `@Concern`, `@Backlog Item`, `@Backlog Item Standard` and `@Backlog Item File Template`. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`.
 
 The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Decide for yourself which stage the work has reached.
 
@@ -45,13 +45,13 @@ The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judgin
 
 ### Check What Belongs on the Card
 
-Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. What would you ask for if nobody had suggested a solution?
+Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. What would you ask for if nobody had suggested a solution? Apply `@Backlog Item Standard - Independent Work Threshold` to work that might belong on its own card.
 
 ### Advance One Stage
 
 What would it take to reach the next stage that applies to this work? Do that work and bring the card up to date.
 
-Keep what you found distinct from what has been decided. Where two promises pull in different directions, follow `@Orchestrate a Review Digest - Judging the Work - Finding a Foundational Tension`. Leave an open question visible even when you can recommend an answer.
+Keep each `@Concern - Finding` distinct from what has been decided. Use `@Backlog Item Decision Standard` to preserve the reasons for a choice. Where two promises pull in different directions, follow `@Orchestrate a Review Digest - Judging the Work - Finding a Foundational Tension`. Leave an open question visible even when you can recommend an answer.
 
 Change any setting on the card as the work warrants, including its name, `@Backlog Item - Category` and `@Backlog Item - Readiness`. Name the work as you understand it now. While the solution is open, choose a name that will still fit if the proposed solution changes.
 
