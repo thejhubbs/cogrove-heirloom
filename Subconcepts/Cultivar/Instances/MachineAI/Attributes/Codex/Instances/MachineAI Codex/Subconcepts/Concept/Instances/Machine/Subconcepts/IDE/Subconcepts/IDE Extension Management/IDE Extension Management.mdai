@@ -26,7 +26,7 @@ A caller can remove an extension by the same ID. After either change, `@IDE Exte
 
 ## Recommendations
 
-A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it. Each person decides which of those extensions to install.
+A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it.
 
 ---
 
