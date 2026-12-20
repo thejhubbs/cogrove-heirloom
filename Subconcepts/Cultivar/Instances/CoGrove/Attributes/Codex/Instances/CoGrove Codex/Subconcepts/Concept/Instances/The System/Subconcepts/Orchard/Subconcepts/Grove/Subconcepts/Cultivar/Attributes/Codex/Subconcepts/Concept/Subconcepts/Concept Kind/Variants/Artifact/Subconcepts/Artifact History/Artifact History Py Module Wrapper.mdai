@@ -163,6 +163,59 @@ str | None
 
 ---
 
+## preserve
+
+Save one file as it stands before an unattended edit. A removal counts as an edit.
+
+### Use
+
+```
+preserve(
+	<path>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Description
+
+The `@Grove - Path` of one file of an `@Artifact`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+As `commit_paths` in the `@Grove - Primary`.
+
+#### Type
+
+str | None
+
+### Raises
+
+`ValueError` for a folder or a path outside an `@Artifact`. `NotHere` in a `@Work Grove`. `RuntimeError` when a `@Version Control` operation fails.
+
+---
+
 ## log
 
 Each commit of `@Artifact History` that changed `path`, newest first, as `commit`, `date` and `message`. Give the current path to include commits from before the move to `Subconcepts/Cultivar/Instances/`.

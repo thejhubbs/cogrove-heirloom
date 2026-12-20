@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -5,6 +6,7 @@ import pytest
 
 import py_bootstrap
 import artifact_history_py_module
+import artifact_history_py_script
 
 
 _NOTE = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
@@ -98,6 +100,34 @@ def test_a_commit_takes_only_its_own_paths(grove: Path) -> None:
 	_write(grove, rel=_NOTE, text="edited")
 	artifact_history_py_module.commit_paths([_NOTE], message="edit")
 	assert _history("show", "--name-only", "--format=", "HEAD", root=grove).split() == [_NOTE]
+
+
+def test_an_unattended_edit_keeps_just_the_earlier_edit_to_that_file(grove: Path, capsys) -> None:
+	note = _write(grove, rel=_NOTE, text="manual edit")
+	other = _write(grove, rel=_OTHER, text="another manual edit")
+	assert artifact_history_py_script.main(["--path", _NOTE, "--preserve"]) == 0
+	preserved = json.loads(capsys.readouterr().out)
+	assert preserved["preserved"] == _NOTE
+	assert artifact_history_py_module.preserve(_NOTE) == preserved["committed"]
+
+	note.write_text("scheduled edit", encoding="utf-8")
+	artifact_history_py_module.commit_paths([_NOTE], message="Scheduled edit")
+	assert artifact_history_py_script.main(["--path", _NOTE, "--restore", preserved["committed"]]) == 0
+	assert note.read_text(encoding="utf-8") == "manual edit"
+	assert other.read_text(encoding="utf-8") == "another manual edit"
+	assert artifact_history_py_module.log(_OTHER) == []
+
+
+def test_preserve_accepts_only_one_file_of_an_artifact(grove: Path, capsys) -> None:
+	_write(grove, rel=_NOTE)
+	for args in (
+		["--path", _SPEC],
+		["--path", str(Path(_NOTE).parent)],
+		["--path", _NOTE, "--restore", "HEAD"],
+	):
+		assert artifact_history_py_script.main(["--preserve", *args]) == 1
+		assert json.loads(capsys.readouterr().out)["error"]
+	assert not artifact_history_py_module.history_folder().exists()
 
 
 def test_a_sweep_records_edits_and_deletions_made_outside_commit_a_writeset(grove: Path) -> None:
@@ -197,6 +227,8 @@ def test_a_work_grove_is_left_alone(grove: Path, monkeypatch: pytest.MonkeyPatch
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", work)
 	assert artifact_history_py_module.commit_paths([_NOTE], message="note") is None
 	assert artifact_history_py_module.sweep(message="sweep") is None
+	with pytest.raises(artifact_history_py_module.NotHere):
+		artifact_history_py_module.preserve(_NOTE)
 	assert not (grove / ".git" / "artifacts").exists()
 	with pytest.raises(artifact_history_py_module.NotHere):
 		artifact_history_py_module.log(_NOTE)

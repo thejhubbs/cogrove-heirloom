@@ -10,6 +10,12 @@ def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 
 	try:
+		if args.preserve:
+			if args.restore is not None:
+				raise ValueError("pass only one of --preserve and --restore")
+			committed = artifact_history_py_module.preserve(args.path)
+			emit_json({"preserved": args.path, "committed": committed})
+			return 0
 		if args.restore is None:
 			emit_json({"path": args.path, "history": artifact_history_py_module.log(args.path)})
 			return 0

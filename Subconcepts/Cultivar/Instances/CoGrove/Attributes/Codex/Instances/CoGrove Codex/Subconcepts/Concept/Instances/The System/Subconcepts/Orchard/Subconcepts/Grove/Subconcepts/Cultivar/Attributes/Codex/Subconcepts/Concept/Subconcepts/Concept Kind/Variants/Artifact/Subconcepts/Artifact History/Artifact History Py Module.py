@@ -95,6 +95,16 @@ def _artifact_path(path: str) -> str:
 	return rel
 
 
+def preserve(path: str, *, root: Path | None = None) -> str | None:
+	rel = _artifact_path(path)
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	if py_lib_py_module.is_work_grove(root=root):
+		raise NotHere("`@Artifact History` is kept in the `@Grove - Primary` alone")
+	if path != Path(rel).as_posix() or ".." in Path(rel).parts or (folder / rel).is_dir():
+		raise ValueError("preserve one file at a time")
+	return commit_paths([rel], message=f"Preserve {Path(rel).name} before an unattended edit", root=root)
+
+
 def log(path: str, *, root: Path | None = None) -> list[dict]:
 	rel = _artifact_path(path)
 	history = _opened_for_a_reader(root=root)
