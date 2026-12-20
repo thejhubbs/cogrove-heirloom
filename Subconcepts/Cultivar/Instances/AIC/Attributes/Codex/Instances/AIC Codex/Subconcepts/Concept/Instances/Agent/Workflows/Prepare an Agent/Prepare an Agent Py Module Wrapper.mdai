@@ -101,7 +101,7 @@ On every `@Version Control Branch`, `place` is what `@Orchard Py Module Wrapper 
 
 #### folder
 
-The `@Grove - Primary` on the `@Dev Branch` gives `{"kind": "primary_grove", "dev_branch", "path"}`. On other branches `version_control_branch` takes the place of `dev_branch` and is null when detached.
+The `@Grove - Primary` on the `@Dev Branch` gives `{"kind": "primary_grove", "dev_branch", "path"}`. On any other `@Version Control Branch` the folder gives `version_control_branch` in place of `dev_branch`. A detached folder gives null for `version_control_branch`.
 
 A `@Work Grove` gives `{"kind": "work_grove", "name", "work_grove_branch", "path", "primary_grove_folder"}`. A `@Trial Work Grove` gives `trial_work_grove` as its `kind`.
 

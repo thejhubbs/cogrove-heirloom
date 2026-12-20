@@ -42,7 +42,7 @@ def test_on_the_dev_branch_with_the_staging_branch_current(grove: Path) -> None:
 
 def test_the_report_is_for_the_live_opening_alone(monkeypatch, tmp_path) -> None:
 	problem = "A loan of The Long Way Home is three weeks overdue."
-	report = _report(monkeypatch, tmp_path, raised_problems=[problem])
+	report = _report(monkeypatch, tmp_path=tmp_path, raised_problems=[problem])
 	assert report["warnings"] == [problem]
 	assert list(report["files"]) == ["Start a Session Skill"]
 	assert "Agent Standard" not in report["files"]
@@ -55,7 +55,7 @@ def test_tended_codebases(monkeypatch, tmp_path) -> None:
 	_git_init(root / "dirty web")
 	(root / "dirty web/draft.ts").write_text("", encoding="utf-8")
 	(root / "loose notes").mkdir()
-	payload = _report(monkeypatch, tmp_path, codebases=root)
+	payload = _report(monkeypatch, tmp_path=tmp_path, codebases=root)
 	assert payload["tended_codebases"] == [
 		{"name": "clean api", "version_control_branch": "main", "dirty": False},
 		{"name": "dirty web", "version_control_branch": "main", "dirty": True},
@@ -66,7 +66,7 @@ def test_tended_codebases(monkeypatch, tmp_path) -> None:
 
 
 def test_no_tended_codebases(monkeypatch, tmp_path) -> None:
-	payload = _report(monkeypatch, tmp_path)
+	payload = _report(monkeypatch, tmp_path=tmp_path)
 	assert "tended_codebases" not in payload
 	assert "warnings" not in payload
 
@@ -314,12 +314,14 @@ def test_a_work_grove_neither_sweeps_nor_updates(grove: Path, monkeypatch: pytes
 
 
 def test_the_first_agent_reads_the_new_promise_and_matching_version(test_grove: Path, monkeypatch) -> None:
+	_write(test_grove, rel="README.md", text="Our bakery.\n")
+	_commit_all(test_grove, message="Set the bakery's starting maturity")
 	_run("branch", "staging", root=test_grove)
 	application = prepare_an_agent_py_module.readme_py_module.application_path()
 	promise = f"# {application.stem}\n\nEvery recipe gives its baking time.\n\n---\n"
 	_on_staging_branch(test_grove, rel=application.name, text=promise)
 	_run("tag", "v0.3", "staging", root=test_grove)
-	_install_with(monkeypatch, lambda *args, **kwargs: {})
+	_install_with(monkeypatch, run=lambda *args, **kwargs: {})
 	report = start_a_session_py_module.start_a_session()
 	assert report["bring_staging_in"]["status"] == "brought_in"
 	assert report["version"] == "v0.3.0-pre-alpha"
@@ -338,9 +340,9 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 			raise RuntimeError("the package index is down")
 		return {"checks": [{"status": "warn", "detail": "the oven is off"}]}
 
-	_install_with(monkeypatch, install)
-	first = _open(test_grove, capsys)
-	second = _open(test_grove, capsys)
+	_install_with(monkeypatch, run=install)
+	first = _open(test_grove, capsys=capsys)
+	second = _open(test_grove, capsys=capsys)
 	assert first != second
 	assert json.loads(second.read_text(encoding="utf-8"))["bring_staging_in"]["status"] == "current"
 	result = json.loads(first.read_text(encoding="utf-8"))["bring_staging_in"]
@@ -364,10 +366,10 @@ def test_another_opening_cannot_hide_a_stranded_artifact(test_grove: Path, monke
 	_write(side, rel=f"{_LIBRARY}/New Menu/New Menu.mdai", text="# New Menu\n\n---\n")
 	_commit_all(side, message="Rename the menu")
 	_run("worktree", "remove", str(side), root=test_grove)
-	_install_with(monkeypatch, lambda *args, **kwargs: {})
+	_install_with(monkeypatch, run=lambda *args, **kwargs: {})
 
-	first = _open(test_grove, capsys)
-	second = _open(test_grove, capsys)
+	first = _open(test_grove, capsys=capsys)
+	second = _open(test_grove, capsys=capsys)
 	assert json.loads(second.read_text(encoding="utf-8"))["bring_staging_in"]["status"] == "current"
 	result = json.loads(first.read_text(encoding="utf-8"))["bring_staging_in"]
 	assert result["status"] == "brought_in"
@@ -393,19 +395,19 @@ _LIBRARY_SPECS = {
 }
 
 
-def _report(monkeypatch, tmp_path, *, codebases=None, raised_problems=None) -> dict:
+def _report(monkeypatch, *, tmp_path, codebases=None, raised_problems=None) -> dict:
 	monkeypatch.setattr(start_a_session_py_module, "_raised_problems", lambda: raised_problems or [])
 	monkeypatch.setattr(start_a_session_py_module, "_tended_codebases_root", lambda: codebases or tmp_path / "none")
 	monkeypatch.setattr(start_a_session_py_module, "_tend_folder", lambda payload, *, warnings: None)
 	return start_a_session_py_module.start_a_session()
 
 
-def _install_with(monkeypatch, run) -> None:
+def _install_with(monkeypatch, *, run) -> None:
 	install = start_a_session_py_module.bring_staging_in_py_module.install_what_arrived_py_module
 	monkeypatch.setattr(install.create_a_grove_py_module, "run_py_script", run)
 
 
-def _open(root: Path, capsys) -> Path:
+def _open(root: Path, *, capsys) -> Path:
 	assert start_a_session_py_script.main([]) == 0
 	return root / json.loads(capsys.readouterr().out)["bundle_path"]
 

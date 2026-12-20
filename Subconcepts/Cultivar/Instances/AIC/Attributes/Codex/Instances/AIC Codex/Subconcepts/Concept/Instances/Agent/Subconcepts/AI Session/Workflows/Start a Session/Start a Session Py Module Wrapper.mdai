@@ -26,7 +26,7 @@ The report includes `@Start a Session Skill` in `files` and one line in `warning
 
 #### tended_codebases
 
-For each `@Tended Codebase` when present, `{"name", "version_control_branch", "dirty"}`. The branch is null when detached.
+For each `@Tended Codebase` when present, `{"name", "version_control_branch", "dirty"}`. A detached `@Tended Codebase` gives null for `version_control_branch`.
 
 #### bring_staging_in
 

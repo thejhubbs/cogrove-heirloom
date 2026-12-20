@@ -354,17 +354,17 @@ def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkey
 	monkeypatch.delenv("CLAUDE_CODE_CHILD_SESSION", raising=False)
 	monkeypatch.delenv("_DISPATCH_AN_AGENT_DEPTH", raising=False)
 	monkeypatch.setenv("CODEX_THREAD_ID", "live")
-	first = _prepare_file(test_grove, capsys)
+	first = _prepare_file(test_grove, capsys=capsys)
 	edited = original + "\n---\n\n## Today's Work\n\nRead the new menu.\n"
 	standard.write_text(edited, encoding="utf-8")
 	# The harness can dispatch a reviewer without setting a Python dispatch depth.
-	reviewer = _prepare_file(test_grove, capsys)
+	reviewer = _prepare_file(test_grove, capsys=capsys)
 	monkeypatch.setenv("_DISPATCH_AN_AGENT_DEPTH", "2")
 	monkeypatch.delenv("CODEX_THREAD_ID")
 	monkeypatch.setenv("CLAUDE_CODE_CHILD_SESSION", "nested")
-	nested = _prepare_file(test_grove, capsys)
+	nested = _prepare_file(test_grove, capsys=capsys)
 	monkeypatch.setenv("_DISPATCH_AN_AGENT_DEPTH", "1")
-	scheduled = _prepare_file(test_grove, capsys)
+	scheduled = _prepare_file(test_grove, capsys=capsys)
 
 	assert len({first, reviewer, nested, scheduled}) == 4
 	for path in (first, reviewer, nested, scheduled):
@@ -385,7 +385,7 @@ def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkey
 _IN_HARNESS = {"IN_THE_HARNESS": "1"}
 
 
-def _prepare_file(root: Path, capsys) -> Path:
+def _prepare_file(root: Path, *, capsys) -> Path:
 	assert prepare_an_agent_py_script.main([]) == 0
 	return root / json.loads(capsys.readouterr().out)["bundle_path"]
 

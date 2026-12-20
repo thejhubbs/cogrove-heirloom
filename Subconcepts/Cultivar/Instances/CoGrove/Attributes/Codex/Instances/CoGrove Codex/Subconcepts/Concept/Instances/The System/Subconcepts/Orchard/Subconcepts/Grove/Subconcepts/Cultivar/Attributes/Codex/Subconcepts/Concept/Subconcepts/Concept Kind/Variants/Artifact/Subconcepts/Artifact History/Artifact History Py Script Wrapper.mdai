@@ -42,7 +42,7 @@ bool
 
 #### Description
 
-The id of a commit of `@Artifact History`, as listed under `## Returns`. With neither flag the command lists the history of `path` and changes nothing.
+The id of a commit of `@Artifact History`, as listed under `## Returns`. With neither flag `@Artifact History Py Script` lists the history of `path` and changes nothing.
 
 #### Type
 
