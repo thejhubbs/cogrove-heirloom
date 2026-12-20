@@ -26,7 +26,7 @@ Each `## Commit` has an id and a message. A caller can read the commits that led
 
 ## Lineage
 
-A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled `## Merge` identifies the work it brought in, and each `## Commit` of that work stays in the history under its own id.
+A caller can tell whether one version includes another, where two histories parted and which work one still lacks. A titled `## Merge` identifies the work it brought in. The system decides how much of the history within that work stays separately readable.
 
 ---
 

@@ -439,17 +439,18 @@ def test_a_local_move_cannot_discard_work_or_pass_another_writers_update(grove: 
 	assert version_control_py_module.current_commit() == last
 
 
-# A `@Grove` knows work has landed by its own commits. A merge that folded them into
-# one would leave finished work looking as if it never landed.
-def test_each_commit_a_titled_merge_brings_in_keeps_its_own_id(grove: Path) -> None:
+# A `@Grove` knows work has landed because the line it landed on includes that version.
+# Whether the commits inside the work can still be read one by one is up to the system.
+def test_a_titled_merge_includes_the_version_it_brought_in(grove: Path) -> None:
 	first = version_control_py_module.current_commit()
 	_git("branch", "ready", root=grove)
-	work = [_commit(grove, message=message) for message in ("one", "two")]
+	_commit(grove, message="one")
+	work = _commit(grove, message="two")
 	merged = version_control_py_module.integrate_branch(
-		"ready", expected=first, commit=work[-1], title="both", summary="two pieces of work"
+		"ready", expected=first, commit=work, title="both", summary="two pieces of work"
 	)
-	held = version_control_py_module.commits(since=first, until=merged)
-	assert {commit for commit, _ in held} == {merged, *work}
+	assert version_control_py_module.is_ancestor(ancestor=work, descendant=merged)
+	assert version_control_py_module.commits(since=merged, until=work) == []
 	assert version_control_py_module.commits(since=first, until=merged, integrations_only=True) == [(merged, "both")]
 
 
