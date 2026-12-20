@@ -1,0 +1,208 @@
+# Forge Pull Request Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import forge_pull_request_py_module
+```
+
+---
+
+## open_pull_request
+
+Open a proposal to merge `head` into `base`. Reuse the open proposal for that pair, bringing the title and body up to date.
+
+### Use
+
+```
+open_pull_request(
+	<remote>,
+	head=<head>,
+	base=<base>,
+	title=<title>,
+	body=<body>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### head
+
+##### Required
+
+##### Type
+
+str
+
+#### base
+
+##### Required
+
+##### Type
+
+str
+
+#### title
+
+##### Required
+
+##### Type
+
+str
+
+#### body
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The `number` and `address` of the proposal.
+
+#### Type
+
+dict
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` when the host refuses the request, cannot be reached or gives an unreadable answer.
+
+---
+
+## merge
+
+Merge the reviewed work and preserve its `@Version Control - Lineage`. The title and message identify the work.
+
+### Use
+
+```
+merge(
+	<remote>,
+	pull_request=<pull_request>,
+	commit=<commit>,
+	title=<title>,
+	message=<message>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### pull_request
+
+##### Description
+
+The proposal returned by `## open_pull_request`.
+
+##### Required
+
+##### Type
+
+dict
+
+#### commit
+
+##### Description
+
+The exact source commit that passed review.
+
+##### Required
+
+##### Type
+
+str
+
+#### title
+
+##### Required
+
+##### Type
+
+str
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The id of the resulting commit.
+
+#### Type
+
+str
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` if the source moved, the host refused the merge or the result cannot be read.
+
+---
+
+## retry_checks
+
+Ask the host to start the checks on a proposal again.
+
+### Use
+
+```
+retry_checks(
+	<remote>,
+	pull_request=<pull_request>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### pull_request
+
+##### Description
+
+The proposal returned by `## open_pull_request`.
+
+##### Required
+
+##### Type
+
+dict
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` when the host refuses the request, cannot be reached or gives an unreadable answer.

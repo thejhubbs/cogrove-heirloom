@@ -12,13 +12,13 @@ import create_a_remote_repository_py_module
 
 ## create_a_remote_repository
 
-Creates a `@Remote Repository` for this `@Grove` as described in `@Create a Remote Repository`. Before contacting GitHub, the call refuses to create one if the folder is the `@Heirloom`, the `@Grove` already has an `origin`, the folder lacks either the `@Main Branch` or the `@Staging Branch`, GitHub would change or reject the name, or `gh` returns no token.
+Creates a `@Remote Repository` for this `@Grove` as described in `@Create a Remote Repository`. Before contacting the forge, the call refuses to create one if the folder is the `@Heirloom`, the `@Grove` already has an `origin`, the folder lacks either the `@Main Branch` or the `@Staging Branch`, the forge would change or reject the name, or `@Forge Authentication` returns no token.
 
-`create_a_remote_repository` uses `@Remote Repository Py Module Wrapper - create_repository` to create a private `@Remote Repository`, then adds it as `origin`. The first push sends the `@Main Branch` alone, followed by separate pushes for the `@Staging Branch` and the tags. Each push sends only what the `@Remote Repository` lacks.
+`create_a_remote_repository` uses `@Forge Repository Py Module Wrapper - create_repository` to create a private `@Remote Repository`, then adds it as `origin`. The first push sends the `@Main Branch` alone, followed by separate pushes for the `@Staging Branch` and the tags. Each push sends only what the `@Remote Repository` lacks.
 
-Next, `create_a_remote_repository` sets the merge settings, checks the read permissions required by `@Make a Landing` and asks GitHub whether it offers `@GitHub Forge - Branch Protection`. The first failure stops the run and leaves the `@Remote Repository` as it stands.
+Next, `create_a_remote_repository` sets the merge settings, checks the read permissions required by `@Make a Landing` and asks the forge whether it offers `@Forge Repository - Branch Protection`. The first failure stops the run and leaves the `@Remote Repository` as it stands.
 
-From creation until setup finishes, `@Version Control Remote Py Module Wrapper - pending_remote` gives the address of the `@Remote Repository`. If a later call finds that address, it resumes setup of the same `@Remote Repository`, adds `origin` if missing and completes only the remaining steps.
+From creation until setup finishes, `@Version Control Repository Py Module Wrapper - local_setting` reads the saved address under `@Create a Remote Repository - A Run That Stops Halfway`. If a later call finds that address, it resumes setup of the same `@Remote Repository`, adds `origin` if missing and completes only the remaining steps.
 
 ### Use
 
@@ -34,7 +34,7 @@ create_a_remote_repository(
 
 ##### Description
 
-The name of the `@Remote Repository` on GitHub. With `None`, `@Py Lib Py Module Wrapper - url_name_from_concept` converts the name of the `@Grove` to its hostname form.
+The name of the `@Remote Repository` on the forge. With `None`, `@Py Lib Py Module Wrapper - url_name_from_concept` converts the name of the `@Grove` to its hostname form.
 
 ##### Type
 
@@ -54,4 +54,4 @@ dict
 
 ### Raises
 
-A failed `@Version Control` operation on this `@Machine` raises `RuntimeError`. When `@Version Control` or GitHub refuses a remote operation, `create_a_remote_repository` returns a status without raising an exception.
+A failed `@Version Control` operation on this `@Machine` raises `RuntimeError`. When `@Version Control` or the forge refuses a remote operation, `create_a_remote_repository` returns a status without raising an exception.

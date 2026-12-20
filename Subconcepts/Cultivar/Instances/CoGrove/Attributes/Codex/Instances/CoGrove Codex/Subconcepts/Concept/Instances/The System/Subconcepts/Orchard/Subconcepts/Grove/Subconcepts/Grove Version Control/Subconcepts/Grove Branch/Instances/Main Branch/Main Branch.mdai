@@ -12,7 +12,7 @@ The `@Main Branch` contains only released work and is the default `@Version Cont
 
 ## An Outside Reader
 
-Anyone cloning a `@Grove` gets the `@Main Branch` by default. GitHub displays the `@Main Branch` when someone opens the `@Remote Repository`, and a web server serves the `@Main Branch` unless configured otherwise. Outside readers therefore see what the `@Grove` has released unless they request something else.
+Anyone cloning a `@Grove` gets the `@Main Branch` by default. The forge displays the `@Main Branch` when someone opens the `@Remote Repository`, and a web server serves the `@Main Branch` unless configured otherwise. Outside readers therefore see what the `@Grove` has released unless they request something else.
 
 ---
 

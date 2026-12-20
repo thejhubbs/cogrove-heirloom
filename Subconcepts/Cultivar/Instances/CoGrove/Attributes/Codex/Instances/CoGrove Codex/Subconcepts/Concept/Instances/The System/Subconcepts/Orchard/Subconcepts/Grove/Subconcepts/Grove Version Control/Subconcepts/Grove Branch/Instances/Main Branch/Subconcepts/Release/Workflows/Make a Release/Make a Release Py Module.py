@@ -1,4 +1,5 @@
-import github_forge_py_module
+import forge_release_page_py_module
+import version_control_forge_py_module
 import remote_repository_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
@@ -28,7 +29,7 @@ def make_a_release(
 	if base["remote"]:
 		try:
 			remote = remote_repository_py_module.open_remote()
-		except remote_repository_py_module.NoToken as exc:
+		except version_control_forge_py_module.SignInRequired as exc:
 			return _refused(
 				base,
 				reason=(
@@ -36,7 +37,7 @@ def make_a_release(
 					f"{exc}. Nothing moved."
 				),
 			)
-		except remote_repository_py_module.NotGitHub as exc:
+		except version_control_forge_py_module.UnsupportedHost as exc:
 			return _refused(
 				base,
 				reason=(
@@ -51,10 +52,10 @@ def make_a_release(
 	# them. Nothing here is fetched.
 	try:
 		version_control_branches = _version_control_branches_on_remote(remote) if remote is not None else _version_control_branches_on_machine()
-	except github_forge_py_module.Refused as exc:
+	except version_control_forge_py_module.Refused as exc:
 		return _refused(
 			base,
-			reason=f"GitHub stopped `@Make a Release` before anything moved. {exc}",
+			reason=f"The remote stopped `@Make a Release` before anything moved. {exc}",
 		)
 	main_branch = version_control_branches["main_branch"]
 	staging_branch = version_control_branches["staging_branch"]
@@ -110,10 +111,10 @@ def make_a_release(
 	if remote is not None:
 		try:
 			remote_quality_gate = remote_repository_py_module.read_remote_quality_gate(remote, commit=staging_branch)
-		except github_forge_py_module.Refused as exc:
+		except version_control_forge_py_module.Refused as exc:
 			return _refused(
 				base,
-				reason=f"GitHub stopped `@Make a Release` before anything moved. {exc}",
+				reason=f"The remote stopped `@Make a Release` before anything moved. {exc}",
 			)
 		base.update(remote_quality_gate=remote_quality_gate["state"], run=remote_quality_gate["run"])
 		held = _held_by_remote_quality_gate(base, remote_quality_gate=remote_quality_gate)
@@ -219,7 +220,7 @@ def _held_by_remote_quality_gate(base: dict, *, remote_quality_gate: dict) -> di
 	named = (
 		"It failed in " + "; ".join(steps) + "."
 		if steps
-		else "GitHub names no step that failed."
+		else "The forge names no step that failed."
 	)
 	return _refused(
 		base,
@@ -234,32 +235,32 @@ def _held_by_remote_quality_gate(base: dict, *, remote_quality_gate: dict) -> di
 
 
 def _release_on_remote(
-	base: dict, *, remote: github_forge_py_module.Remote, number: tuple[int, int], title: str, notes: str
+	base: dict, *, remote: version_control_forge_py_module.Remote, number: tuple[int, int], title: str, notes: str
 ) -> dict:
 	tag = grove_version_control_py_module.release_tag(number)
 	staging_branch = base["staging_branch"]
 	try:
-		github_forge_py_module.move_forward(remote, version_control_branch=_MAIN_BRANCH, commit=staging_branch)
-	except github_forge_py_module.Refused as exc:
+		remote_repository_py_module.publish_names(remote, branches={_MAIN_BRANCH: staging_branch}, tags={})
+	except version_control_forge_py_module.Refused as exc:
 		return _refused(
 			base,
-			reason=f"GitHub did not move the `@Main Branch`, so nothing moved and no tag was made. {exc}",
+			reason=f"The remote did not move the `@Main Branch`, so nothing moved and no tag was made. {exc}",
 		)
 	try:
-		github_forge_py_module.make_tag(remote, name=tag, commit=staging_branch)
-	except github_forge_py_module.Refused as exc:
+		remote_repository_py_module.publish_names(remote, branches={}, tags={tag: staging_branch})
+	except version_control_forge_py_module.Refused as exc:
 		return _half_made(base, tag=tag, said=str(exc))
 	released = _released(base, number=number)
-	# The `@Release` stands without its page, so a page that GitHub refuses takes nothing back.
+	# The `@Release` stands without its page, so a page the forge refuses takes nothing back.
 	try:
-		released["page"] = github_forge_py_module.make_release_page(remote, tag=tag, title=title, text=notes)
-	except github_forge_py_module.Refused as exc:
+		released["page"] = forge_release_page_py_module.make_release_page(remote, tag=tag, title=title, text=notes)
+	except version_control_forge_py_module.Refused as exc:
 		released.update(page=None, page_error=f"The `@Release` is made, and its `@Release - Page` is not: {exc}")
 	# The `@Release` is made on the `@Remote Repository`, and the `@Main Branch` and the
 	# tag on this `@Machine` follow it. A fetch that fails takes nothing back.
 	try:
 		remote_repository_py_module.follow_release(remote, tag=tag)
-	except github_forge_py_module.Refused as exc:
+	except version_control_forge_py_module.Refused as exc:
 		return {
 			**released,
 			"fetched": False,
@@ -311,11 +312,15 @@ def _refused(base: dict, *, reason: str, status: str = "refused", **extra: objec
 	return {**base, "ok": False, "status": status, "reason": reason, **extra}
 
 
-def _version_control_branches_on_remote(remote: github_forge_py_module.Remote) -> dict:
+def _version_control_branches_on_remote(remote: version_control_forge_py_module.Remote) -> dict:
+	held = remote_repository_py_module.published_names(remote)
+	for name in (_MAIN_BRANCH, _STAGING_BRANCH):
+		if name not in held.branches:
+			raise version_control_forge_py_module.Refused(f"The remote has no branch named `{name}`.")
 	return {
-		"main_branch": github_forge_py_module.version_control_branch_commit(remote, version_control_branch=_MAIN_BRANCH),
-		"staging_branch": github_forge_py_module.version_control_branch_commit(remote, version_control_branch=_STAGING_BRANCH),
-		"tags": github_forge_py_module.tags(remote, prefix=_TAG_LETTER),
+		"main_branch": held.branches[_MAIN_BRANCH],
+		"staging_branch": held.branches[_STAGING_BRANCH],
+		"tags": {name: value for name, value in held.tags.items() if name.startswith(_TAG_LETTER)},
 	}
 
 

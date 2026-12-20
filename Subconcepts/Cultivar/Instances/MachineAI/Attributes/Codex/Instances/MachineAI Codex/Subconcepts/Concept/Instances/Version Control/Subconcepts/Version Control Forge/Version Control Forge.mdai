@@ -1,27 +1,65 @@
 # Version Control Forge
 
-A `@Version Control Forge` hosts a `@Version Control Repository` and provides services beyond those git offers.
+The `@External System Wrapper` for hosting a `@Version Control Repository` and working together on it.
+
+---
+
+## Support
+
+`@GitHub Forge`
+
+---
+
+## Declaration of Use
+
+`@GitHub Forge` answers a request to create a repository. For an existing one, `@Forge Authentication` recognizes the host from the repository address before asking for a sign-in.
+
+A caller gets a refusal when the forge cannot answer, with the permission the host names if it gives one. `@Version Control Remote` makes every transfer. The forge supplies the address and the sign-in.
+
+---
+
+## Repository
+
+`@Forge Repository` makes a private repository and configures how work can be merged.
 
 ---
 
 ## Pull Request
 
-A `## Pull Request` is a page where someone proposes merging changes from one `@Version Control Branch` into another. The page shows the full change and lets anyone with permission merge it.
-
----
-
-## Release Page
-
-A `## Release Page` describes one `@Version Control - Tag`. Each page has its own title and text and appears alongside the other releases.
+`@Forge Pull Request` lets someone propose a change, inspect it and merge the version they reviewed.
 
 ---
 
 ## Check
 
-A `## Check` runs against a `@Version Control - Commit` and shows whether it passed.
+`@Forge Check` reports the latest run of a named check on a version.
+
+---
+
+## Release Page
+
+`@Forge Release Page` publishes a title and notes for an existing `@Version Control - Tag`.
+
+---
+
+## Authentication
+
+`@Forge Authentication` gives the caller access to the repository on this `@Machine`.
 
 ---
 
 ## Token
 
-A `## Token` authenticates a request. If the `## Token` lacks a required permission, the `@Version Control Forge` refuses the request and names the missing permission.
+A token signs a request on behalf of the account that granted it. The token stays out of reports and every `@Command - Line`.
+
+---
+
+## From a Terminal
+
+When a `@Workflow` asks for a step on the host, `@GitHub Forge - From a Terminal` gives the `@Command - Line` for it.
+
+---
+
+## Reach
+
+`@GitHub Forge - Configuration` identifies the entries and files outside this folder.

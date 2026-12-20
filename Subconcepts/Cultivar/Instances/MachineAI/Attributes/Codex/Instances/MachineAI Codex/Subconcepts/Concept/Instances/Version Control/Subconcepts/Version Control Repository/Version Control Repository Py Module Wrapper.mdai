@@ -136,6 +136,101 @@ tuple[bool, str]
 
 ---
 
+## local_setting
+
+Read the setting for this repository alone. A setting on the account or `@Machine` gives no answer here.
+
+### Use
+
+```
+local_setting(
+	<key>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### key
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+The local value or `None` when absent.
+
+#### Type
+
+str | None
+
+---
+
+## set_local_setting
+
+Keep a value in this repository alone. Give `None` to clear it.
+
+### Use
+
+```
+set_local_setting(
+	<key>,
+	value=<value>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### key
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### value
+
+##### Required
+
+##### Type
+
+str | None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` when the setting cannot be written or cleared.
+
+---
+
 ## private_history_folder
 
 Where a named private history belongs on this `@Machine`, even before its first use.

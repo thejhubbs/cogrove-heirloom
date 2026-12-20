@@ -1,0 +1,74 @@
+# Forge Release Page Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import forge_release_page_py_module
+```
+
+---
+
+## make_release_page
+
+Publish a title and notes for the existing tag. The caller has already made the tag through `@Version Control`.
+
+### Use
+
+```
+make_release_page(
+	<remote>,
+	tag=<tag>,
+	title=<title>,
+	text=<text>
+)
+```
+
+### Arguments Table
+
+#### remote
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Remote
+
+#### tag
+
+##### Required
+
+##### Type
+
+str
+
+#### title
+
+##### Required
+
+##### Type
+
+str
+
+#### text
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The address of the page.
+
+#### Type
+
+str
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` when the host refuses the request, cannot be reached or gives an unreadable answer.

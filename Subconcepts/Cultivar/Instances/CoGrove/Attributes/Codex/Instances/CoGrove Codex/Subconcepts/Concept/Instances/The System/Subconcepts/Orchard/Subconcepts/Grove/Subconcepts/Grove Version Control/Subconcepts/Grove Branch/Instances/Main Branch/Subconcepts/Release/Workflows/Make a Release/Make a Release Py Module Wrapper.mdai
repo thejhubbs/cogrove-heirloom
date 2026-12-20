@@ -18,7 +18,7 @@ If `release` names a commit and nothing blocks the `@Release`, `make_a_release` 
 
 When `@Version Control Remote Py Module Wrapper - has_remote` returns true, `make_a_release` uses `@Remote Repository Py Module` to read the `@Main Branch`, the `@Staging Branch` and the tags from the `@Remote Repository`. Only the underlying history comes from this `@Machine`, so preparing the `@Make a Release - Report` requires no fetch. `make_a_release` checks the `@Remote Quality Gate` once for the current commit on the `@Staging Branch` without waiting for the run to finish.
 
-For a `@Release - Remote Release`, `@Make a Release` advances the `@Main Branch` and creates the tag on the `@Remote Repository`, then updates both on this `@Machine`.
+For a `@Release - Remote Release`, `@Version Control Remote` sends the approved commit to the `@Main Branch` and gives it the tag on the `@Remote Repository`. `@Forge Release Page` publishes the approved page. `@Version Control Remote` brings the `@Main Branch` and the tag back to this `@Machine`.
 
 When `@Version Control Remote Py Module Wrapper - has_remote` returns false, `make_a_release` reads everything from this `@Machine` and skips the `@Remote Quality Gate`. `@Make a Release` asks `@Version Control Branch Py Module Wrapper - advance_branch` to advance the `@Main Branch` from the commit it read, then `@Version Control Py Module Wrapper - make_tag` to name the new `@Release`. A change to the `@Main Branch` in the meantime or a folder with it open blocks the move.
 
@@ -105,4 +105,4 @@ dict
 
 An invalid commit ID in `release` causes `make_a_release` to raise `ValueError`.
 
-`make_a_release` raises `RuntimeError` if a `@Grove` without a `@Remote Repository` lacks the `@Main Branch` or the `@Staging Branch`, or if the local history cannot be read. When `@Version Control` or GitHub refuses a move or a tag, `make_a_release` returns a status without raising an exception.
+`make_a_release` raises `RuntimeError` if a `@Grove` without a `@Remote Repository` lacks the `@Main Branch` or the `@Staging Branch`, or if the local history cannot be read. When `@Version Control` refuses a move or a tag, `make_a_release` returns a status without raising an exception.

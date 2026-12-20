@@ -1,106 +1,49 @@
-import base64
-import json
-import os
 import subprocess
 from pathlib import Path
+from unittest.mock import Mock, call
 
 import pytest
 
-import py_bootstrap
-import github_forge_py_module
+import forge_authentication_py_module
+import forge_check_py_module
+import forge_pull_request_py_module
+import forge_repository_py_module
 import orchard_py_module
+import py_bootstrap
 import remote_repository_py_module
+from version_control_forge_py_module import Refused, Remote, UnsupportedHost
+from version_control_remote_py_module import Access
 
 
 # ---------------------------------------------------------------------------
 # Scenario
 # ---------------------------------------------------------------------------
 
-# A `@Grove` on the `@Dev Branch` holds one commit that the `@Staging Branch` lacks, the `@Staging Changeset` `two-letters`.
-# Its `origin` is an address on GitHub, which git is told to find in a bare `@Version Control Repository`
-# on this `@Machine`, and the `gh` of this `@Machine` is logged in. `gh` and GitHub itself are
-# each a stand-in that answers from what the test wrote, so no test reaches the
-# network.
+# The author has one change on the `@Dev Branch`. The forge recognizes
+# the address of `origin` and supplies access to a repository on disk.
+# The checks on the proposal can take longer than the author can wait.
 
 
 # ---------------------------------------------------------------------------
 # Smoke
 # ---------------------------------------------------------------------------
 
-# A `@Grove` with a remote and a token opens its remote.
-def test_a_grove_with_a_remote_and_a_token_opens_its_remote(grove: Path) -> None:
+# Opening the repository uses the address as written, even where this
+# `@Machine` rewrites it for transfers.
+def test_the_forge_sees_the_original_address(grove: Path) -> None:
 	remote = remote_repository_py_module.open_remote()
-	assert (remote.owner, remote.repo) == ("t", "grove")
+	assert (remote.owner, remote.repo, remote.address) == ("t", "grove", _ADDRESS)
 
 
 # ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
-# The remote's address is written in each form git takes for GitHub.
-@pytest.mark.parametrize(
-	"address",
-	[
-		"https://github.com/t/grove.git",
-		"https://github.com/t/grove",
-		"https://someone@github.com/t/grove.git",
-		"git@github.com:t/grove.git",
-		"ssh://git@github.com/t/grove.git",
-	],
-)
-def test_the_owner_and_the_repo_come_from_origins_address(grove: Path, address: str) -> None:
-	_git("remote", "set-url", "origin", address, root=grove)
-	remote = remote_repository_py_module.open_remote()
-	assert (remote.owner, remote.repo) == ("t", "grove")
-
-
-# The remote is moved to a host nothing here answers for.
-@pytest.mark.parametrize(
-	"address", ["https://gitlab.com/t/grove.git", "/srv/git/grove.git", "https://github.com/t"]
-)
-def test_an_origin_that_is_no_address_on_github_is_refused(grove: Path, address: str) -> None:
-	_git("remote", "set-url", "origin", address, root=grove)
-	with pytest.raises(remote_repository_py_module.NotGitHub):
+# A different host has no sign-in here.
+def test_no_other_host_is_tried(grove: Path) -> None:
+	_git("remote", "set-url", "origin", "https://other.invalid/t/grove", root=grove)
+	with pytest.raises(UnsupportedHost):
 		remote_repository_py_module.open_remote()
-
-
-# Each call is signed in with the token `gh` gives for github.com.
-def test_the_token_is_the_one_gh_gives_for_github(grove: Path, github: _GitHub) -> None:
-	github.answer("GET", path="/compare", body={"behind_by": 0})
-	remote_repository_py_module.behind_by(remote_repository_py_module.open_remote(), commit=_head(grove))
-	assert github.asked[0]["headers"]["Authorization"] == f"Bearer {_TOKEN}"
-	assert _gh_asked(grove) == ["auth token --hostname github.com"]
-
-
-# `gh` is logged out on this `@Machine`, or answers with more than one token.
-@pytest.mark.parametrize("token", [None, "", "two words"])
-def test_a_machine_whose_gh_gives_no_token_is_refused_with_the_login_line(
-	grove: Path, monkeypatch: pytest.MonkeyPatch, token: str | None
-) -> None:
-	_gh_answering(grove, monkeypatch=monkeypatch, token=token)
-	with pytest.raises(remote_repository_py_module.NoToken) as refusal:
-		remote_repository_py_module.open_remote()
-	assert str(refusal.value) == "`gh` gives no token for github.com; sign in with `gh auth login --scopes workflow`"
-
-
-# This `@Machine` has no `gh`.
-def test_a_machine_without_gh_is_refused_with_the_install(
-	grove: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	monkeypatch.setenv("PATH", str(grove.parent / "nothing"))
-	with pytest.raises(remote_repository_py_module.NoToken) as refusal:
-		remote_repository_py_module.create_repository(name="field-notes")
-	assert "not on this `@Machine`; install it, then sign in with `gh auth login --scopes workflow`" in str(refusal.value)
-
-
-# `gh auth status` passes where `gh` is logged in, and fails where it is logged out or absent.
-def test_signed_in_follows_gh_auth_status(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	assert remote_repository_py_module.signed_in() is True
-	assert _gh_asked(grove) == ["auth status --hostname github.com"]
-	_gh_answering(grove, monkeypatch=monkeypatch, token=None)
-	assert remote_repository_py_module.signed_in() is False
-	monkeypatch.setenv("PATH", str(grove.parent / "nothing"))
-	assert remote_repository_py_module.signed_in() is False
 
 
 # The `@Staging Changeset` is pushed.
@@ -110,8 +53,8 @@ def test_a_staging_changeset_is_pushed_under_its_name_and_the_folder_stays_on_it
 	head = _head(grove)
 	_git("tag", "-a", "private", "-m", "stay here", root=grove)
 	_git("config", "push.followTags", "true", root=grove)
-	remote_repository_py_module.push_staging_changeset(
-		remote_repository_py_module.open_remote(), commit=head, name=_NAME
+	remote_repository_py_module.publish_names(
+		remote_repository_py_module.open_remote(), branches={_NAME: head}, tags={}
 	)
 	assert _git("tag", "--list", "private", root=_bare(grove)) == ""
 	assert _head(_bare(grove), ref=f"refs/heads/{_NAME}") == head
@@ -126,14 +69,14 @@ def test_a_name_the_remote_holds_with_other_commits_is_not_forced(grove: Path) -
 		"commit-tree", "staging^{tree}", "-p", "staging", "-m", "someone else's", root=bare
 	).strip()
 	_git("update-ref", f"refs/heads/{_NAME}", other, root=bare)
-	with pytest.raises(github_forge_py_module.Refused):
-		remote_repository_py_module.push_staging_changeset(
-			remote_repository_py_module.open_remote(), commit=_head(grove), name=_NAME
+	with pytest.raises(Refused):
+		remote_repository_py_module.publish_names(
+			remote_repository_py_module.open_remote(), branches={_NAME: _head(grove)}, tags={}
 		)
 	assert _head(bare, ref=f"refs/heads/{_NAME}") == other
 
 
-# The `@Staging Branch` of the `@Remote Repository` moves on, as a merge on GitHub moves it.
+# The `@Staging Branch` of the `@Remote Repository` moves on after a merge.
 def test_the_local_staging_branch_follows_the_remotes(grove: Path) -> None:
 	bare = _bare(grove)
 	landed = _git(
@@ -153,246 +96,88 @@ def test_a_staging_branch_that_parted_from_the_remotes_is_not_forced(grove: Path
 	_git("update-ref", "refs/heads/staging", theirs, root=bare)
 	mine = _head(grove)
 	_git("branch", "-f", "staging", mine, root=grove)
-	with pytest.raises(github_forge_py_module.Refused):
+	with pytest.raises(Refused):
 		remote_repository_py_module.follow_staging_branch(remote_repository_py_module.open_remote())
 	assert _head(grove, ref="staging") == mine
 
 
-# GitHub compares the `@Staging Changeset` with the `@Staging Branch`.
-def test_a_staging_changeset_is_behind_by_what_github_counts(grove: Path, github: _GitHub) -> None:
-	github.answer("GET", path="/compare", body={"behind_by": 2, "ahead_by": 1})
+# Another writer lands work that this folder has never seen.
+def test_staging_is_read_from_the_remote_before_and_after_the_check(grove: Path) -> None:
 	remote = remote_repository_py_module.open_remote()
-	assert remote_repository_py_module.behind_by(remote, commit=_head(grove)) == 2
-	assert github.asked[0]["url"].endswith(f"/repos/t/grove/compare/staging...{_head(grove)}")
-	assert github.asked[0]["headers"]["User-Agent"] == "github-forge/1.0"
+	assert remote_repository_py_module.includes_staging(remote, commit=_head(grove))
+	bare = _bare(grove)
+	incoming = _git("commit-tree", "staging^{tree}", "-p", "staging", "-m", "elsewhere", root=bare).strip()
+	_git("update-ref", "refs/heads/staging", incoming, root=bare)
+	assert not remote_repository_py_module.includes_staging(remote, commit=_head(grove))
 
 
-# No `@Staging Pull Request` is open for the `@Staging Changeset` yet.
-def test_a_staging_pull_request_is_opened_with_its_title_and_its_summary(
-	grove: Path, github: _GitHub
-) -> None:
-	github.answer("GET", path="/pulls", body=[])
-	github.answer("POST", path="/pulls", status=201, body=_PULL_REQUEST)
-	opened = remote_repository_py_module.open_staging_pull_request(
-		remote_repository_py_module.open_remote(), name=_NAME, title=_TITLE, summary=_SUMMARY
-	)
-	assert opened == {"number": 7, "address": "https://github.com/t/grove/pull/7"}
-	sent = json.loads(github.asked[1]["body"])
-	assert (sent["title"], sent["head"], sent["base"]) == (_TITLE, _NAME, "staging")
-	assert sent["body"] == _SUMMARY
-	assert "head=t%3Atwo-letters" in github.asked[0]["url"]
+# The `@Staging Changeset` has a name, a title and a summary.
+def test_a_proposal_asks_to_merge_the_named_work_into_staging(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	remote = remote_repository_py_module.open_remote()
+	propose = Mock(return_value=_OPENED)
+	monkeypatch.setattr(forge_pull_request_py_module, "open_pull_request", propose)
+	assert remote_repository_py_module.open_staging_pull_request(
+		remote, name=_NAME, title="Two letters", summary="Add a and b."
+	) == _OPENED
+	propose.assert_called_once_with(remote, head=_NAME, base="staging", title="Two letters", body="Add a and b.")
 
 
-# `@Make a Landing` runs a second time, and its `@Staging Pull Request` is still open.
-def test_a_staging_pull_request_already_open_is_the_one_used(
-	grove: Path, github: _GitHub
-) -> None:
-	github.answer("GET", path="/pulls", body=[{**_PULL_REQUEST, "title": "an older title", "body": ""}])
-	github.answer("PATCH", path="/pulls/7", body=_PULL_REQUEST)
-	opened = remote_repository_py_module.open_staging_pull_request(
-		remote_repository_py_module.open_remote(), name=_NAME, title=_TITLE, summary=_SUMMARY
-	)
-	assert opened["number"] == 7
-	assert [asked["method"] for asked in github.asked] == ["GET", "PATCH"]
-	assert json.loads(github.asked[1]["body"])["title"] == _TITLE
-
-
-# The `@Remote Quality Gate` runs, and ends green.
-def test_a_remote_quality_gate_is_green_once_its_run_ends_in_success(
-	grove: Path, github: _GitHub, clock: _Clock
-) -> None:
-	head = _head(grove)
-	github.answer("GET", path="/actions/runs", body={"workflow_runs": []})
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="in_progress"))
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="completed", conclusion="success"))
-	remote_quality_gate = _wait(grove)
-	assert remote_quality_gate["state"] == "green"
-	assert remote_quality_gate["reopened"] is False
-	assert remote_quality_gate["run"] == "https://github.com/t/grove/actions/runs/31"
-	# Asked every 10 seconds.
+# A run appears and succeeds.
+def test_the_proposed_commit_is_checked_every_ten_seconds(grove: Path, clock: _Clock, check: Mock) -> None:
+	check.side_effect = [_report("missing"), _report("running"), _report("green")]
+	assert _wait(grove) == {**_report("green"), "retried": False}
 	assert clock.slept == [10, 10]
+	check.assert_called_with(
+		remote_repository_py_module.open_remote(), name="quality-gate", commit=_head(grove), pull_request=True
+	)
 
 
-# A run of another GitHub workflow, and one for another commit, are also listed.
-def test_only_the_run_of_the_remote_quality_gate_for_the_commit_is_read(
-	grove: Path, github: _GitHub, clock: _Clock
-) -> None:
-	head = _head(grove)
-	listed = [
-		{**_run(head, status="completed", conclusion="failure"), "id": 40, "path": ".github/workflows/other.yml"},
-		{**_run("c" * 40, status="completed", conclusion="failure"), "id": 41},
-		_run(head, status="completed", conclusion="success"),
-	]
-	github.answer("GET", path="/actions/runs", body={"workflow_runs": listed})
-	assert _wait(grove)["state"] == "green"
-	assert f"head_sha={head}" in github.asked[0]["url"]
-
-
-# The `@Remote Quality Gate` ends red, in its Quality Gate step.
-def test_a_red_remote_quality_gate_names_each_failed_step_with_the_lines_of_its_log(
-	grove: Path, github: _GitHub, clock: _Clock
-) -> None:
-	head = _head(grove)
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="completed", conclusion="failure"))
-	github.answer("GET", path="/actions/runs/31/jobs", body={"jobs": [_JOB]})
-	github.answer("GET", path="/actions/jobs/52/logs", status=302, headers={"Location": _LOG_ADDRESS})
-	github.answer("GET", path=_LOG_ADDRESS, raw=_LOG.encode("utf-8"))
-	remote_quality_gate = _wait(grove)
-	assert remote_quality_gate["state"] == "red"
-	assert remote_quality_gate["conclusion"] == "failure"
-	assert remote_quality_gate["failed_steps"] == [
-		{
-			"job": "gate",
-			"step": "Quality Gate",
-			"lines": [
-				"##[group]Run python py_entry.py quality_gate_py_script",
-				'{"error": "file-title-mismatch in Broken.mdai"}',
-				"##[error]Process completed with exit code 1.",
-			],
-		}
-	]
-	# The log's second address is sent no sign-in, which it refuses.
-	log = github.asked[-1]
-	assert log["url"] == _LOG_ADDRESS
-	assert "Authorization" not in log["headers"]
-	assert all(_TOKEN not in value for value in log["headers"].values())
-
-
-# The log's address gives no second address.
-def test_a_log_that_cannot_be_read_still_names_the_failed_step(
-	grove: Path, github: _GitHub, clock: _Clock
-) -> None:
-	head = _head(grove)
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="completed", conclusion="failure"))
-	github.answer("GET", path="/actions/runs/31/jobs", body={"jobs": [_JOB]})
-	github.answer("GET", path="/actions/jobs/52/logs", status=404, body={"message": "Not Found"})
-	(step,) = _wait(grove)["failed_steps"]
-	assert (step["job"], step["step"], step["lines"]) == ("gate", "Quality Gate", [])
-	assert "404" in step["log_error"]
-
-
-# GitHub ends the job before any step runs.
-def test_a_failed_job_with_no_step_is_named_with_no_step(
-	grove: Path, github: _GitHub, clock: _Clock
-) -> None:
-	head = _head(grove)
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="completed", conclusion="failure"))
-	github.answer("GET", path="/actions/runs/31/jobs", body={"jobs": [{**_JOB, "steps": []}]})
-	github.answer("GET", path="/actions/jobs/52/logs", status=404, body={"message": "Not Found"})
-	(step,) = _wait(grove)["failed_steps"]
-	assert (step["job"], step["step"]) == ("gate", None)
-
-
-# No run comes, and one comes once the `@Staging Pull Request` is reopened.
-def test_a_remote_quality_gate_that_has_not_started_in_a_minute_is_started_by_reopening_once(
-	grove: Path, github: _GitHub, clock: _Clock
-) -> None:
-	head = _head(grove)
-	for _ in range(7):
-		github.answer("GET", path="/actions/runs", body={"workflow_runs": []})
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="completed", conclusion="success"))
-	github.answer("PATCH", path="/pulls/7", body=_PULL_REQUEST)
-	remote_quality_gate = _wait(grove)
-	assert remote_quality_gate["state"] == "green"
-	assert remote_quality_gate["reopened"] is True
-	patches = [json.loads(asked["body"]) for asked in github.asked if asked["method"] == "PATCH"]
-	assert patches == [{"state": "closed"}, {"state": "open"}]
-	# Reopened once a minute passed with no run.
+# The first request never started. The next one does.
+def test_a_missing_run_is_retried_after_one_minute(grove: Path, clock: _Clock, check: Mock, retry: Mock) -> None:
+	check.side_effect = [_report("missing")] * 7 + [_report("green")]
+	assert _wait(grove) == {**_report("green"), "retried": True}
+	retry.assert_called_once_with(remote_repository_py_module.open_remote(), pull_request=_OPENED)
 	assert clock.now == 70
 
 
-# No run comes at all.
-def test_a_remote_quality_gate_that_never_starts_is_reopened_once_and_then_given_up(
-	grove: Path, github: _GitHub, clock: _Clock
+# The second request also goes unanswered.
+def test_a_missing_run_is_given_two_minutes_after_its_only_retry(
+	grove: Path, clock: _Clock, check: Mock, retry: Mock
 ) -> None:
-	github.answer("GET", path="/actions/runs", body={"workflow_runs": []})
-	github.answer("PATCH", path="/pulls/7", body=_PULL_REQUEST)
-	remote_quality_gate = _wait(grove)
-	assert remote_quality_gate["state"] == "not_started"
-	assert remote_quality_gate["reopened"] is True
-	assert [asked["method"] for asked in github.asked].count("PATCH") == 2
-	# A minute before the reopen, and two after it.
+	check.return_value = _report("missing")
+	assert _wait(grove) == {**_report("missing"), "state": "not_started", "retried": True}
+	assert retry.call_count == 1
 	assert clock.now == 180
 
 
 # The run never ends.
-def test_a_remote_quality_gate_is_waited_on_no_longer_than_fifteen_minutes(
-	grove: Path, github: _GitHub, clock: _Clock
+def test_a_started_run_is_given_fifteen_minutes_without_a_retry(
+	grove: Path, clock: _Clock, check: Mock, retry: Mock
 ) -> None:
-	github.answer("GET", path="/actions/runs", body=_runs(_head(grove), status="in_progress"))
-	remote_quality_gate = _wait(grove)
-	assert remote_quality_gate["state"] == "running"
+	check.return_value = _report("running")
+	assert _wait(grove) == {**_report("running"), "retried": False}
 	assert clock.now == 15 * 60
+	retry.assert_not_called()
 
 
-# GitHub answers with something else than what its API gives.
-@pytest.mark.parametrize(
-	"body",
-	[
-		{},
-		[],
-		{"workflow_runs": {}},
-		{"workflow_runs": [{"id": "31"}]},
-		{"workflow_runs": [{"id": True, "status": "completed"}]},
-		{"workflow_runs": ["a run"]},
-	],
-)
-def test_an_answer_in_a_shape_not_expected_is_refused_with_its_reason(
-	grove: Path, github: _GitHub, clock: _Clock, body: object
+# A failed step comes back with details the author can act on.
+def test_a_failed_run_ends_the_wait_and_passes_on_its_log(grove: Path, clock: _Clock, check: Mock) -> None:
+	check.return_value = _report("red")
+	assert _wait(grove) == {**_report("red"), "retried": False}
+	assert not clock.slept
+
+
+# A release report takes the current answer for the shared version.
+@pytest.mark.parametrize("state", ["missing", "running", "red", "green"])
+def test_a_release_reads_the_push_check_once_without_waiting(
+	grove: Path, clock: _Clock, check: Mock, state: str
 ) -> None:
-	github.answer("GET", path="/actions/runs", body=body)
-	with pytest.raises(github_forge_py_module.Refused) as refusal:
-		_wait(grove)
-	assert "a shape that is not known here" in str(refusal.value)
-
-
-# The commit the `@Staging Branch` holds has the run its own push started, and it ended green.
-def test_a_remote_quality_gate_is_read_once_from_the_run_a_push_started(
-	grove: Path, github: _GitHub, clock: _Clock
-) -> None:
-	head = _head(grove)
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="completed", conclusion="success"))
-	remote_quality_gate = remote_repository_py_module.read_remote_quality_gate(remote_repository_py_module.open_remote(), commit=head)
-	assert remote_quality_gate == {
-		"state": "green",
-		"run": "https://github.com/t/grove/actions/runs/31",
-		"conclusion": "success",
-		"failed_steps": [],
-	}
-	assert "event=push" in github.asked[0]["url"] and f"head_sha={head}" in github.asked[0]["url"]
-	# Asked once, and never waited for.
-	assert len(github.asked) == 1 and clock.slept == []
-
-
-# The run has not ended, or none was ever started for the commit.
-@pytest.mark.parametrize(
-	("listed", "state"),
-	[("in_progress", "running"), ("queued", "running"), (None, "missing")],
-)
-def test_a_remote_quality_gate_read_once_is_running_or_missing_and_is_not_waited_for(
-	grove: Path, github: _GitHub, clock: _Clock, listed: str | None, state: str
-) -> None:
-	head = _head(grove)
-	body = {"workflow_runs": []} if listed is None else _runs(head, status=listed)
-	github.answer("GET", path="/actions/runs", body=body)
-	remote_quality_gate = remote_repository_py_module.read_remote_quality_gate(remote_repository_py_module.open_remote(), commit=head)
-	assert remote_quality_gate["state"] == state
-	assert remote_quality_gate["failed_steps"] == []
-	assert clock.slept == []
-
-
-# The run ended red.
-def test_a_remote_quality_gate_read_once_names_each_failed_step_when_it_is_red(
-	grove: Path, github: _GitHub
-) -> None:
-	head = _head(grove)
-	github.answer("GET", path="/actions/runs", body=_runs(head, status="completed", conclusion="failure"))
-	github.answer("GET", path="/actions/runs/31/jobs", body={"jobs": [_JOB]})
-	github.answer("GET", path="/actions/jobs/52/logs", status=302, headers={"Location": _LOG_ADDRESS})
-	github.answer("GET", path=_LOG_ADDRESS, raw=_LOG.encode("utf-8"))
-	remote_quality_gate = remote_repository_py_module.read_remote_quality_gate(remote_repository_py_module.open_remote(), commit=head)
-	assert (remote_quality_gate["state"], remote_quality_gate["conclusion"]) == ("red", "failure")
-	assert [(step["job"], step["step"]) for step in remote_quality_gate["failed_steps"]] == [("gate", "Quality Gate")]
+	check.return_value = _report(state)
+	remote = remote_repository_py_module.open_remote()
+	head = _head(grove, ref="staging")
+	assert remote_repository_py_module.read_remote_quality_gate(remote, commit=head) == _report(state)
+	check.assert_called_once_with(remote, name="quality-gate", commit=head, pull_request=False)
+	assert not clock.slept
 
 
 # A `@Release - Remote Release` was made: the `@Main Branch` moved forward to what the `@Staging Branch` holds, and was tagged.
@@ -419,32 +204,9 @@ def test_a_main_branch_that_parted_from_the_remotes_is_not_forced(grove: Path) -
 		_git("update-ref", ref, theirs, root=bare)
 	mine = _head(grove)
 	_git("branch", "-f", "main", mine, root=grove)
-	with pytest.raises(github_forge_py_module.Refused):
+	with pytest.raises(Refused):
 		remote_repository_py_module.follow_release(remote_repository_py_module.open_remote(), tag="v0.1")
 	assert _head(grove, ref="main") == mine
-
-
-# GitHub is asked for a new `@Version Control Repository` on the token's account, as a `@Grove`
-# with no remote asks.
-def test_a_repository_is_made_private_on_the_tokens_own_account(grove: Path, github: _GitHub) -> None:
-	github.answer("POST", path=_MAKE, status=201, body=_MADE)
-	remote = remote_repository_py_module.create_repository(name="field-notes")
-	assert (remote.owner, remote.repo) == ("someone", "field-notes")
-	assert remote.address == "https://github.com/someone/field-notes.git"
-	assert github.asked[0]["url"] == _MAKE
-	assert json.loads(github.asked[0]["body"]) == {"name": "field-notes", "private": True}
-	assert github.asked[0]["headers"]["Authorization"] == f"Bearer {_TOKEN}"
-	assert _TOKEN not in repr(remote)
-
-
-# `gh` is logged out on this `@Machine`.
-def test_no_repository_is_asked_for_without_a_token(
-	grove: Path, github: _GitHub, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	_gh_answering(grove, monkeypatch=monkeypatch, token=None)
-	with pytest.raises(remote_repository_py_module.NoToken):
-		remote_repository_py_module.create_repository(name="field-notes")
-	assert github.asked == []
 
 
 # The `@Staging Branch` has moved on this `@Machine`, and a tag was made.
@@ -452,7 +214,7 @@ def test_refs_are_pushed_under_their_own_names(grove: Path) -> None:
 	_git("branch", "-f", "staging", "HEAD", root=grove)
 	_git("tag", "v0.0", "main", root=grove)
 	remote_repository_py_module.publish_names(
-		remote_repository_py_module.open_remote(), branches=["staging"], tags=["v0.0"]
+		remote_repository_py_module.open_remote(), branches={"staging": None}, tags={"v0.0": None}
 	)
 	bare = _bare(grove)
 	assert _head(bare, ref="refs/heads/staging") == _head(grove)
@@ -467,226 +229,140 @@ def test_a_ref_the_remote_holds_with_other_commits_is_not_forced(grove: Path) ->
 	).strip()
 	_git("update-ref", "refs/heads/staging", theirs, root=bare)
 	_git("branch", "-f", "staging", "HEAD", root=grove)
-	with pytest.raises(github_forge_py_module.Refused):
+	with pytest.raises(Refused):
 		remote_repository_py_module.publish_names(
-			remote_repository_py_module.open_remote(), branches=["staging"], tags=[]
+			remote_repository_py_module.open_remote(), branches={"staging": None}, tags={}
 		)
 	assert _head(bare, ref="refs/heads/staging") == theirs
 
 
-# A new `@Version Control Repository` allows every way to merge, and deletes no `@Version Control Branch`.
-def test_the_merge_settings_are_set_and_read_back(grove: Path, github: _GitHub) -> None:
-	github.answer("GET", path="", body=_AS_MADE)
-	github.answer("PATCH", path="", body=_AS_SET)
-	assert remote_repository_py_module.set_merge_settings(remote_repository_py_module.open_remote()) is True
-	assert json.loads(github.asked[1]["body"]) == {
-		"allow_merge_commit": True,
-		"allow_squash_merge": False,
-		"allow_rebase_merge": False,
-		"delete_branch_on_merge": True,
-	}
-	assert github.asked[1]["url"] == "https://api.github.com/repos/t/grove"
-
-
-# The `@Remote Repository` was set by an earlier run.
-def test_merge_settings_already_made_are_left_alone(grove: Path, github: _GitHub) -> None:
-	github.answer("GET", path="", body=_AS_SET)
-	assert remote_repository_py_module.set_merge_settings(remote_repository_py_module.open_remote()) is False
-	assert [asked["method"] for asked in github.asked] == ["GET"]
-
-
-# GitHub answers the change with the `@Remote Repository` as it was.
-def test_merge_settings_github_did_not_take_are_refused(grove: Path, github: _GitHub) -> None:
-	github.answer("GET", path="", body=_AS_MADE)
-	github.answer("PATCH", path="", body=_AS_MADE)
-	with pytest.raises(github_forge_py_module.Refused) as refusal:
-		remote_repository_py_module.set_merge_settings(remote_repository_py_module.open_remote())
-	assert "does not read as the settings it was sent" in str(refusal.value)
-
-
-# The token reads each `@Staging Pull Request`, and may not read the runs of the `@Remote Quality Gate`.
-def test_each_thing_make_a_landing_reads_is_asked_for_and_a_refusal_names_its_permission(
-	grove: Path, github: _GitHub
+# A merged proposal frees its name.
+@pytest.mark.parametrize("changed", [True, False])
+def test_merge_settings_ask_to_delete_the_source_after_a_merge(
+	grove: Path, monkeypatch: pytest.MonkeyPatch, changed: bool
 ) -> None:
-	github.answer("GET", path="/pulls", body=[])
-	github.answer(
-		"GET",
-		path="/actions/runs",
-		status=403,
-		body={"message": "Resource not accessible by personal access token"},
-		headers={"X-Accepted-GitHub-Permissions": "actions=read"},
-	)
-	checked = remote_repository_py_module.check_make_a_landing_access(remote_repository_py_module.open_remote())
+	configure = Mock(return_value=changed)
+	monkeypatch.setattr(forge_repository_py_module, "configure_merges", configure)
+	remote = remote_repository_py_module.open_remote()
+	assert remote_repository_py_module.set_merge_settings(remote) is changed
+	configure.assert_called_once_with(remote, delete_branch=True)
+
+
+# Reading proposals is allowed. Reading runs takes another permission.
+def test_both_reads_needed_to_land_are_checked(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	remote = remote_repository_py_module.open_remote()
+	denied = Refused("Access denied", permission="Read checks")
+	read = Mock(side_effect=lambda remote, *, of: denied if of == "check runs" else None)
+	monkeypatch.setattr(forge_authentication_py_module, "refused_read", read)
+	checked = remote_repository_py_module.check_make_a_landing_access(remote)
+	assert read.call_args_list == [call(remote, of="pull requests"), call(remote, of="check runs")]
 	assert checked[0] == {"reads": "any `@Staging Pull Request`", "ok": True, "said": None, "permission": None}
-	assert (checked[1]["reads"], checked[1]["ok"]) == ("the runs of the `@Remote Quality Gate`", False)
-	assert checked[1]["permission"] == "Actions at read"
-	assert checked[1]["said"].startswith("GitHub answered 403: Resource not accessible")
-	assert [asked["method"] for asked in github.asked] == ["GET", "GET"]
+	assert checked[1] == {
+		"reads": "the runs of the `@Remote Quality Gate`", "ok": False, "said": "Access denied", "permission": "Read checks",
+	}
 
 
-def test_a_grove_with_a_remote_checks_its_login(grove: Path, monkeypatch) -> None:
-	_gh_answering(grove, monkeypatch=monkeypatch, token=None)
+# The author signs in after seeing a warning.
+def test_a_grove_with_a_remote_checks_its_login(grove: Path, login: Mock) -> None:
+	login.side_effect = [False, True]
 	status, detail = remote_repository_py_module.check_grove(root=grove, environ={})
 	assert status == "warn"
-	assert detail.startswith("gh auth status fails")
-	assert detail.endswith("; gh auth login --scopes workflow")
-	assert _gh_asked(grove) == ["auth status --hostname github.com"]
-	_gh_answering(grove, monkeypatch=monkeypatch, token=_TOKEN)
-	assert remote_repository_py_module.check_grove(root=grove, environ={}) == ("ok", "gh auth status passes")
+	assert detail.startswith("Sign in to land or release") and detail.endswith(forge_authentication_py_module.LOGIN_LINE)
+	assert remote_repository_py_module.check_grove(root=grove, environ={}) == ("ok", "signed in to the forge")
 
 
-def test_a_grove_without_a_remote_needs_no_login(grove: Path) -> None:
+# There is no matching host for this address.
+def test_an_unrecognized_address_is_not_reported_as_signed_in(grove: Path, login: Mock) -> None:
+	_git("remote", "set-url", "origin", "https://other.invalid/t/grove", root=grove)
+	status, detail = remote_repository_py_module.check_grove(root=grove, environ={})
+	assert status == "warn" and "address" in detail
+	login.assert_not_called()
+
+
+
+def test_a_grove_without_a_remote_needs_no_login(grove: Path, login: Mock) -> None:
 	_git("remote", "remove", "origin", root=grove)
 	assert remote_repository_py_module.check_grove(root=grove, environ={}) == (
 		"ok", "no `@Remote Repository`, so nothing signs in to one",
 	)
-	assert _gh_asked(grove) == []
+	login.assert_not_called()
 
 
-def test_an_heirloom_needs_no_login_even_with_a_remote(grove: Path, stage_orchard) -> None:
+def test_an_heirloom_needs_no_login_even_with_a_remote(grove: Path, login: Mock, stage_orchard) -> None:
 	orchard = stage_orchard(grove.parent / "Orchard", ())
 	heirloom = orchard_py_module.heirloom_folder(orchard)
 	_git("init", "-q", root=heirloom)
-	_git("remote", "add", "origin", "https://github.com/t/grove.git", root=heirloom)
+	_git("remote", "add", "origin", _ADDRESS, root=heirloom)
 	assert remote_repository_py_module.check_grove(root=heirloom, environ={}) == (
 		"ok", "`@Heirloom` lands nothing, so nothing signs in to its `@Remote Repository`",
 	)
-	assert _gh_asked(grove) == []
+	login.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# The public tests cover the wait and the transfer refusals.
 
 
 # ---------------------------------------------------------------------------
 # Integration Tests
 # ---------------------------------------------------------------------------
 
-# None: `@Remote Repository Py Module` is built from git and from `@GitHub Forge Py Module`,
-# and carves nothing out for another `@Concept`.
+# No other concept gets a separate treatment here.
 
 
 # ---------------------------------------------------------------------------
 # Staging
 # ---------------------------------------------------------------------------
 
-_TOKEN = "github_pat_STANDIN0123456789"
-_BASIC = base64.b64encode(f"x-access-token:{_TOKEN}".encode()).decode()
+_ADDRESS = "https://host.invalid/t/grove.git"
 _NAME = "two-letters"
-_SUMMARY = "Adds a and b.\n\nEach is one letter long."
-_TITLE = "Add two letters"
-_PULL_REQUEST = {
-	"number": 7,
-	"html_url": "https://github.com/t/grove/pull/7",
-	"state": "open",
-	"title": _NAME,
-	"body": f"{_SUMMARY}\n\n- aaaaaaaa write a.txt",
-	"head": {"ref": _NAME},
-}
-_OPENED = {"number": 7, "address": "https://github.com/t/grove/pull/7"}
-_MAKE = "https://api.github.com/user/repos"
-_AS_MADE = {
-	"allow_merge_commit": True,
-	"allow_squash_merge": True,
-	"allow_rebase_merge": True,
-	"delete_branch_on_merge": False,
-}
-_AS_SET = {
-	"allow_merge_commit": True,
-	"allow_squash_merge": False,
-	"allow_rebase_merge": False,
-	"delete_branch_on_merge": True,
-}
-_MADE = {
-	"name": "field-notes",
-	"owner": {"login": "someone"},
-	"private": True,
-	"html_url": "https://github.com/someone/field-notes",
-	**_AS_MADE,
-}
-_LOG_ADDRESS = "https://logs.example.invalid/job/52?sig=abc"
-_JOB = {
-	"id": 52,
-	"name": "gate",
-	"status": "completed",
-	"conclusion": "failure",
-	"steps": [
-		{
-			"name": "Install",
-			"conclusion": "success",
-			"started_at": "2026-11-24T18:00:01.000Z",
-			"completed_at": "2026-11-24T18:00:20.000Z",
-		},
-		{
-			"name": "Quality Gate",
-			"conclusion": "failure",
-			"started_at": "2026-11-24T18:00:21.000Z",
-			"completed_at": "2026-11-24T18:01:57.000Z",
-		},
-	],
-}
-_LOG = "\n".join(
-	[
-		"﻿2026-11-24T18:00:01.1000000Z ##[group]Run npm ci",
-		"2026-11-24T18:00:19.5000000Z added 212 packages",
-		"2026-11-24T18:00:21.2000000Z ##[group]Run python py_entry.py quality_gate_py_script",
-		'2026-11-24T18:01:57.3000000Z {"error": "file-title-mismatch in Broken.mdai"}',
-		"2026-11-24T18:01:57.9000000Z ##[error]Process completed with exit code 1.",
-		"2026-11-24T18:01:58.4000000Z Post job cleanup.",
-	]
-)
+_OPENED = {"number": 7, "address": "https://host.invalid/t/grove/proposal/7"}
 
 
-def _run(head: str, *, status: str, conclusion: str | None = None) -> dict:
+def _open(address: str) -> Remote:
+	if address != _ADDRESS:
+		raise UnsupportedHost("Unknown repository address")
+	access = Access(address=address, username="author", password="private")
+	return Remote(owner="t", repo="grove", access=access)
+
+
+def _report(state: str) -> dict:
 	return {
-		"id": 31,
-		"status": status,
-		"conclusion": conclusion,
-		"head_sha": head,
-		"path": ".github/workflows/quality-gate.yml",
-		"html_url": "https://github.com/t/grove/actions/runs/31",
+		"state": state,
+		"run": None if state == "missing" else "https://host.invalid/run/31",
+		"conclusion": {"red": "failure", "green": "success"}.get(state),
+		"failed_steps": [{"job": "gate", "step": "Read", "lines": ["Missing file"]}] if state == "red" else [],
 	}
 
 
-def _runs(head: str, *, status: str, conclusion: str | None = None) -> dict:
-	return {"workflow_runs": [_run(head, status=status, conclusion=conclusion)]}
+@pytest.fixture
+def login(monkeypatch: pytest.MonkeyPatch) -> Mock:
+	login = Mock()
+	monkeypatch.setattr(forge_authentication_py_module, "signed_in", login)
+	return login
+
+
+@pytest.fixture
+def check(monkeypatch: pytest.MonkeyPatch) -> Mock:
+	check = Mock()
+	monkeypatch.setattr(forge_check_py_module, "read", check)
+	return check
+
+
+@pytest.fixture
+def retry(monkeypatch: pytest.MonkeyPatch) -> Mock:
+	retry = Mock()
+	monkeypatch.setattr(forge_pull_request_py_module, "retry_checks", retry)
+	return retry
 
 
 def _wait(grove: Path) -> dict:
 	return remote_repository_py_module.wait_for_remote_quality_gate(
 		remote_repository_py_module.open_remote(), staging_pull_request=_OPENED, commit=_head(grove)
 	)
-
-
-class _GitHub:
-	# Each call is answered from the list written for its method and path, in
-	# order, and the last answer of a list is given again from then on.
-	def __init__(self) -> None:
-		self.asked: list[dict] = []
-		self.answers: dict[tuple[str, str], list[github_forge_py_module._Answer]] = {}
-
-	def answer(
-		self,
-		method: str,
-		*,
-		path: str,
-		status: int = 200,
-		body: object = None,
-		raw: bytes | None = None,
-		headers: dict[str, str] | None = None,
-	) -> None:
-		answer = github_forge_py_module._Answer(
-			status=status,
-			headers={key.lower(): value for key, value in (headers or {}).items()},
-			body=raw if raw is not None else json.dumps(body).encode("utf-8"),
-		)
-		self.answers.setdefault((method, path), []).append(answer)
-
-	def send(
-		self, *, method: str, url: str, headers: dict[str, str], body: bytes | None, limit: int
-	) -> github_forge_py_module._Answer:
-		self.asked.append({"method": method, "url": url, "headers": headers, "body": body})
-		path = url.removeprefix("https://api.github.com/repos/t/grove").partition("?")[0]
-		if path.startswith("/compare/"):
-			path = "/compare"
-		listed = self.answers.get((method, url)) or self.answers[(method, path)]
-		return listed.pop(0) if len(listed) > 1 else listed[0]
 
 
 class _Clock:
@@ -697,23 +373,6 @@ class _Clock:
 	def sleep(self, seconds: int) -> None:
 		self.slept.append(seconds)
 		self.now += seconds
-
-
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-	def reached(**_: object) -> None:
-		raise AssertionError("a test reached for the network")
-
-	monkeypatch.setattr(github_forge_py_module, "_send", reached)
-	# Git is left the one transport that stays on this `@Machine`.
-	monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
-
-
-@pytest.fixture
-def github(no_network: None, monkeypatch: pytest.MonkeyPatch) -> _GitHub:
-	stand_in = _GitHub()
-	monkeypatch.setattr(github_forge_py_module, "_send", stand_in.send)
-	return stand_in
 
 
 @pytest.fixture
@@ -736,47 +395,18 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_git("branch", "staging", root=root)
 	_git("switch", "-q", "-c", "dev", root=root)
 	_git("clone", "-q", "--bare", str(root), str(tmp_path / "remote.git"), root=root)
-	_git("remote", "add", "origin", "https://github.com/t/grove.git", root=root)
-	# GitHub's address is found on this `@Machine`, so a push and a fetch run
-	# whole and reach nothing.
-	_git(
-		"config", f"url.{tmp_path / 'remote'}.insteadOf", "https://github.com/t/grove", root=root
-	)
+	_git("remote", "add", "origin", _ADDRESS, root=root)
+	_git("config", f"url.{_bare(root)}.insteadOf", _ADDRESS, root=root)
 	_commit(root, rel="a.txt", text="a")
-	_gh_answering(root, monkeypatch=monkeypatch, token=_TOKEN)
+	monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
+	monkeypatch.setattr(forge_authentication_py_module, "open_remote", _open)
+	monkeypatch.setattr(forge_authentication_py_module, "repository_at", lambda address: ("t", "grove") if address == _ADDRESS else None)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	return root
 
 
 def _bare(grove: Path) -> Path:
 	return grove.parent / "remote.git"
-
-
-def _gh_answering(grove: Path, *, monkeypatch: pytest.MonkeyPatch, token: str | None) -> None:
-	# A `gh` of a few lines, ahead of the rest of PATH, which keeps what it was asked. It is
-	# logged in where it has a token to give, and logged out where `token` is None.
-	machine = grove.parent / "machine"
-	machine.mkdir(exist_ok=True)
-	gh = machine / "gh"
-	given = "exit 1" if token is None else f"printf '%s\\n' '{token}'"
-	gh.write_text(
-		"#!/bin/sh\n"
-		f'echo "$*" >> "{machine}/asked"\n'
-		'case "$1 $2" in\n'
-		f'"auth token") {given} ;;\n'
-		f'"auth status") {"exit 1" if token is None else "exit 0"} ;;\n'
-		"*) exit 2 ;;\n"
-		"esac\n",
-		encoding="utf-8",
-	)
-	gh.chmod(0o755)
-	if not os.environ.get("PATH", "").startswith(f"{machine}{os.pathsep}"):
-		monkeypatch.setenv("PATH", f"{machine}{os.pathsep}{os.environ.get('PATH', '')}")
-
-
-def _gh_asked(grove: Path) -> list[str]:
-	asked = grove.parent / "machine" / "asked"
-	return asked.read_text(encoding="utf-8").splitlines() if asked.is_file() else []
 
 
 def _git(*args: str, root: Path) -> str:

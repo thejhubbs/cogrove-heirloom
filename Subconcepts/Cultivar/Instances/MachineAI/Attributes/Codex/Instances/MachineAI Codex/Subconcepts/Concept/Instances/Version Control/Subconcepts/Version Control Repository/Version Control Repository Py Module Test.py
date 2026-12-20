@@ -22,6 +22,17 @@ import version_control_repository_py_module
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
+def test_each_repository_keeps_its_own_settings(grove: Path) -> None:
+	key = "example.setup"
+	assert version_control_repository_py_module.local_setting(key) is None
+	version_control_repository_py_module.set_local_setting(key, value="first")
+	version_control_repository_py_module.set_local_setting(key, value="second")
+	assert version_control_repository_py_module.local_setting(key) == "second"
+	version_control_repository_py_module.set_local_setting(key, value=None)
+	version_control_repository_py_module.set_local_setting(key, value=None)
+	assert version_control_repository_py_module.local_setting(key) is None
+
+
 def test_existing_repository_data_cannot_become_a_private_history(grove: Path) -> None:
 	for name in ("objects", "refs", "config", "worktrees"):
 		with pytest.raises(ValueError):

@@ -67,7 +67,7 @@ For every other status, `@Make a Landing Py Script` adds `error` to the result f
 
 ### The Remote
 
-For a `@Landing - Remote Landing`, the result includes `name` after the push and `staging_pull_request` with the GitHub address once the `@Staging Pull Request` opens. When the wait for the `@Remote Quality Gate` ends, the result includes `reopened` and `run` as defined in `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate - Returns`. Neither stdout nor stderr includes the token of the `@Grove`.
+For a `@Landing - Remote Landing`, the result includes `name` after the push and `staging_pull_request` with the address once the `@Staging Pull Request` opens. When the wait for the `@Remote Quality Gate` ends, the result includes `retried` and `run` as defined in `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate - Returns`. Neither stdout nor stderr includes the token of the `@Grove`.
 
 ---
 
@@ -97,9 +97,9 @@ The `@Staging Branch` already contains every commit on the current `@Version Con
 
 `reason` says what held `@Make a Landing` back.
 
-Before installation, `@Make a Landing` refuses to proceed in a `@Trial Work Grove`, during an open merge or when any work is `@Version Control - Uncommitted`. The `uncommitted` field lists the paths. A `@Remote Repository` outside GitHub or a `@Remote Repository` for which `gh` returns no token also stops the run before installation. Nothing was pushed.
+Before installation, `@Make a Landing` refuses to proceed in a `@Trial Work Grove`, during an open merge or when any work is `@Version Control - Uncommitted`. The `uncommitted` field lists the paths. `@Make a Landing` also stops before installation if `@Forge Authentication` cannot open the `@Remote Repository`. Nothing was pushed.
 
-After the `@Quality Gate` ran, GitHub refused a call or the merge, could not be reached or returned an unexpected response. A refusal at this stage can also mean that the `@Remote Quality Gate` never started. The `@Staging Changeset` was pushed and the `@Staging Pull Request` may be open.
+After the `@Quality Gate` ran, the forge refused a call or the merge, could not be reached or returned an unexpected response. A refusal at this stage can also mean that the `@Remote Quality Gate` never started. The `@Staging Changeset` was pushed and the `@Staging Pull Request` may be open.
 
 ### behind
 
@@ -151,7 +151,7 @@ The `@Quality Gate` failed. The `findings` field lists each `@Quality Gate - Fin
 
 The current commit changed, a file changed or a merge opened while the `@Quality Gate` ran. The `uncommitted` field lists the paths with unfinished work now.
 
-### push_refused
+### staging_branch_refused
 
 #### Means
 
@@ -173,7 +173,7 @@ The wait ended while the `@Remote Quality Gate` was still running. Running `@Mak
 
 #### Means
 
-The `@Remote Quality Gate` finished without success, and the `conclusion` field gives the outcome. The `failed_steps` field lists each failed step in the format specified by `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate - Returns`. The `failed_steps` list is empty when GitHub names no failed step, as can happen when GitHub refuses to run the `@Remote Quality Gate` at all.
+The `@Remote Quality Gate` finished without success, and the `conclusion` field gives the outcome. The `failed_steps` field lists each failed step in the format specified by `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate - Returns`. The `failed_steps` list is empty when the forge names no failed step, as can happen when the forge refuses to run the `@Remote Quality Gate` at all.
 
 ---
 

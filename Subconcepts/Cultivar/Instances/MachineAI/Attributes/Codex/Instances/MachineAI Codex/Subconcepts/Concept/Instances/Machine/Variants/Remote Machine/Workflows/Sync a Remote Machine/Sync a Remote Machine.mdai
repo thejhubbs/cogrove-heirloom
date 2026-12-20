@@ -24,4 +24,4 @@ Only the `@Main Branch` is deployed to the `@Remote Machine`.
 
 ### Nothing There Is Lost
 
-Git updates the server copy of the `@Grove` only by fast-forward. If anyone edited a file or made a commit on the server, git refuses the update and leaves the files and commits intact.
+`@Version Control` updates the server copy of the `@Grove` only by fast-forward. If anyone edited a file or made a commit on the server, `@Version Control` refuses the update and leaves the files and commits intact.

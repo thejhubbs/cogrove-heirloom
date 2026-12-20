@@ -24,7 +24,7 @@ The `@Staging Branch` is the only `@Version Control Branch` that the `@Grove - P
 
 ## Never Checked Out
 
-In a `@Grove` where work is done, neither the `@Grove - Primary` nor any `@Work Grove` has the `@Staging Branch` checked out. Both `@Make a Landing` and `@Bring Staging In` move the `@Staging Branch` without checking it out. Git refuses to move a `@Version Control Branch` checked out in any `@Folder`.
+In a `@Grove` where work is done, neither the `@Grove - Primary` nor any `@Work Grove` has the `@Staging Branch` checked out. Both `@Make a Landing` and `@Bring Staging In` move the `@Staging Branch` without checking it out. `@Version Control` refuses to move a `@Version Control Branch` checked out in any `@Folder`.
 
 ---
 

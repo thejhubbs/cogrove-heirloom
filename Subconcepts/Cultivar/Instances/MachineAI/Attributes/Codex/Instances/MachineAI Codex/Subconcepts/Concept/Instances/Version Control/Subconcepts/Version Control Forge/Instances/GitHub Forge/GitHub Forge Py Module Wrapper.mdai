@@ -1,5 +1,7 @@
 # GitHub Forge Py Module Wrapper
 
+The API client for the features of `@Version Control Forge`. Only those features import it.
+
 ---
 
 ## Import
@@ -12,7 +14,7 @@ import github_forge_py_module
 
 ## HOST
 
-The host of GitHub, `github.com`.
+The GitHub host recognized by `@Forge Authentication`.
 
 ### Type
 
@@ -20,124 +22,31 @@ str
 
 ---
 
-## Refused
+## remote
 
-A `RuntimeError`: git or GitHub refused, GitHub could not be reached, or GitHub answered in a shape that was not expected. Its message is one line that gives the reason in git's or GitHub's own words, with the token scrubbed from it.
-
-### permission
-
-The permission GitHub named for the call it refused, in plain words such as `Administration at write`, and `None` where it named none. GitHub names it in the `x-accepted-github-permissions` header of its answer, and it is read from an answer of 401, 403 or 404, the ones a token that may not make the call is given. Permissions a call takes together are joined by `and`, and sets that each do by `or`. A header that reads otherwise is given as GitHub wrote it. The message ends with the same words.
-
-#### Type
-
-str | None
-
----
-
-## NameTaken
-
-A `Refused`: the account already holds a `@Version Control Repository` of the name asked for.
-
----
-
-## Remote
-
-Frozen `owner` and `repo`, the two names GitHub knows a `@Version Control Repository` by. It also carries the `@Version Control Forge - Token`, which is no public member and is left out of its printed form.
-
-### address
-
-The address git reaches it at, as `https://github.com/<owner>/<repo>.git`. It holds no sign-in.
-
-#### Type
-
-str
-
----
-
-## repository_at
-
-The owner and the name that an address on GitHub gives, in each form git takes, or `None` for an address that is not on GitHub. It reads nothing and sends nothing.
+Keep the token out of the repository address and the printed representation. Supply it only to calls for this repository.
 
 ### Use
 
 ```
-repository_at(
-	<address>
-)
-```
-
-### Arguments Table
-
-#### address
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-tuple[str, str] | None
-
----
-
-## is_repository_name
-
-Whether GitHub keeps `name` as the name of a `@Version Control Repository` exactly as it is given: 1 to 100 letters, digits, hyphens, underscores and periods, not `.` or `..`, and not ending in `.git`. GitHub rewrites any other character, so a name that fails here would give one under another name than the one asked for. It reads nothing and sends nothing.
-
-### Use
-
-```
-is_repository_name(
-	<name>
-)
-```
-
-### Arguments Table
-
-#### name
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-bool
-
----
-
-## create_repository
-
-Make a private `@Version Control Repository` named `name` on the account the token belongs to, and return it as a `Remote`. The owner is read from GitHub's answer, since the account is the token's own. It is asked for as private, and one that GitHub's answer does not call private is refused. Nothing is pushed to it.
-
-### Use
-
-```
-create_repository(
-	name=<name>,
+remote(
+	owner=<owner>,
+	repo=<repo>,
 	token=<token>
 )
 ```
 
 ### Arguments Table
 
-#### name
+#### owner
 
-##### Description
+##### Required
 
-A name `is_repository_name` takes.
+##### Type
+
+str
+
+#### repo
 
 ##### Required
 
@@ -159,93 +68,26 @@ str
 
 Remote
 
-### Raises
-
-`NameTaken` when the account already holds one of that name. `Refused` for any other refusal. Where GitHub answered that it made one, and the answer did not say whose it is or did not call it private, the `Refused` says that one was made and is left as it is.
-
 ---
 
-## give_settings
+## scrubbed
 
-Give a `@Version Control Repository` each of `settings`. It is read first, and nothing is sent where it is already set that way. After a change, the settings are read back from GitHub's answer.
+Remove the token, its encoded sign-in and credentials embedded in addresses from a line of text.
 
 ### Use
 
 ```
-give_settings(
-	<remote>,
-	settings=<settings>
+scrubbed(
+	<text>,
+	remote=<remote>
 )
 ```
 
 ### Arguments Table
 
-#### remote
+#### text
 
 ##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### settings
-
-##### Description
-
-Each setting by the name GitHub's API gives it, such as `allow_squash_merge`.
-
-##### Required
-
-##### Type
-
-dict[str, bool]
-
-### Returns
-
-True when a change was sent, and false when it was already set.
-
-#### Type
-
-bool
-
-### Raises
-
-`Refused`, also when GitHub takes the change and its answer does not read as the settings it was sent.
-
----
-
-## refused_read
-
-Ask GitHub for one thing and give back the refusal where the token may not read it, or `None` where it may. It is a read and changes nothing. A GitHub that could not be reached is a refusal as well.
-
-### Use
-
-```
-refused_read(
-	<remote>,
-	of=<of>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### of
-
-##### Description
-
-`pull requests` or `check runs`.
 
 ##### Required
 
@@ -253,32 +95,7 @@ Remote
 
 str
 
-### Returns
-
-#### Type
-
-Refused | None
-
----
-
-## read_github_forge_branch_protection
-
-Whether GitHub offers `@GitHub Forge - Branch Protection` on the account, read by asking for that of `version_control_branch`. It is a read, so nothing is protected by it. GitHub is taken to offer it where `version_control_branch` is protected, or where GitHub answers that `version_control_branch` is not protected. It is taken to offer none where it answers 403, as it does for a private `@Version Control Repository` on a free account.
-
-### Use
-
-```
-read_github_forge_branch_protection(
-	<remote>,
-	version_control_branch=<version_control_branch>
-)
-```
-
-### Arguments Table
-
 #### remote
-
-##### Positional
 
 ##### Required
 
@@ -286,11 +103,32 @@ read_github_forge_branch_protection(
 
 Remote
 
-#### version_control_branch
+### Returns
 
-##### Description
+#### Type
 
-A `@Version Control Branch` the remote holds.
+str
+
+---
+
+## brief
+
+Give the first 500 characters of a scrubbed message on one line.
+
+### Use
+
+```
+brief(
+	<text>,
+	remote=<remote>
+)
+```
+
+### Arguments Table
+
+#### text
+
+##### Positional
 
 ##### Required
 
@@ -298,31 +136,32 @@ A `@Version Control Branch` the remote holds.
 
 str
 
-### Returns
+#### remote
 
-`offered`, and `said`: GitHub's own words where it offers none, and null where it offers it.
+##### Required
+
+##### Type
+
+Remote
+
+### Returns
 
 #### Type
 
-dict
-
-### Raises
-
-`Refused` for any other answer, as when the remote holds no such `@Version Control Branch`.
+str
 
 ---
 
-## push
+## job_log
 
-Push each of `refspecs`. Nothing is forced, so a ref the remote holds with other commits is refused. Git is signed in with the token alone, which reaches it through its environment and never its `@Command - Line`, and is asked for no other sign-in.
+Follow the redirect for a job log without carrying the sign-in to the log server.
 
 ### Use
 
 ```
-push(
+job_log(
 	<remote>,
-	refspecs=<refspecs>,
-	seconds=<seconds>
+	job_id=<job_id>
 )
 ```
 
@@ -338,130 +177,43 @@ push(
 
 Remote
 
-#### refspecs
-
-##### Description
-
-Each refspec git is given, such as `"<version_control_branch>:refs/heads/<name>"`.
+#### job_id
 
 ##### Required
-
-##### Type
-
-list[str]
-
-#### seconds
-
-##### Description
-
-How long git is waited on.
 
 ##### Type
 
 int
 
-##### Default
-
-120
-
-### Raises
-
-`Refused` with git's own reason, or when git gives no answer in `seconds`. Where git says the token may not create or update a workflow, as it does for a push that carries the file of a `@Version Control Forge - Check`, the `Refused` names Workflows at write as its `permission`.
-
----
-
-## fetch
-
-Fetch each of `refspecs`, signed in as `push` is. None is forced: git moves a `@Version Control Branch` only forward, and not while a folder has it open, and takes a tag only where this `@Machine` holds none of that name.
-
-### Use
-
-```
-fetch(
-	<remote>,
-	refspecs=<refspecs>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### refspecs
-
-##### Description
-
-Each refspec git is given, such as `"<version_control_branch>:<version_control_branch>"`.
-
-##### Required
-
-##### Type
-
-list[str]
-
-### Raises
-
-`Refused` with git's own reason.
-
----
-
-## remote_refs
-
-Each `@Version Control Branch` and tag the remote holds, by its full ref name, with the id of the object it holds, as `git ls-remote` gives them. Git is signed in as `push` is.
-
-### Use
-
-```
-remote_refs(
-	<remote>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
 ### Returns
 
-Empty for one that nothing has been pushed to.
+Lines and `None` on success, or an empty list and the reason the log could not be read.
 
 #### Type
 
-dict[str, str]
-
-### Raises
-
-`Refused` with git's own reason.
+tuple[list[str], str | None]
 
 ---
 
-## behind_by
+## Answer
 
-How many commits of the `@Version Control Branch` named `base` the commit lacks, as GitHub counts them. `0` means the commit holds all of it. The commit has to be on the remote already.
+The HTTP status in `status`, the headers with lower-case names in `headers`, and the bytes read from the response in `body`.
+
+---
+
+## api
+
+Call a repository endpoint and check the status and JSON response.
 
 ### Use
 
 ```
-behind_by(
+api(
 	<remote>,
-	base=<base>,
-	commit=<commit>
+	method=<method>,
+	path=<path>,
+	body=<body>,
+	expect=<expect>
 )
 ```
 
@@ -477,7 +229,7 @@ behind_by(
 
 Remote
 
-#### base
+#### method
 
 ##### Required
 
@@ -485,71 +237,7 @@ Remote
 
 str
 
-#### commit
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-int
-
-### Raises
-
-`Refused`.
-
----
-
-## open_pull_request
-
-The open `@Version Control Forge - Pull Request` from the `@Version Control Branch` named `head` to the one named `base`, opened when the remote holds none. One already open from `head` is used again, with its title and body brought up to date.
-
-### Use
-
-```
-open_pull_request(
-	<remote>,
-	head=<head>,
-	base=<base>,
-	title=<title>,
-	body=<body>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### head
-
-##### Required
-
-##### Type
-
-str
-
-#### base
-
-##### Required
-
-##### Type
-
-str
-
-#### title
+#### path
 
 ##### Required
 
@@ -559,493 +247,51 @@ str
 
 #### body
 
-##### Required
-
 ##### Type
-
-str
-
-### Returns
-
-`number`, and `address`, its address on GitHub.
-
-#### Type
-
-dict
-
-### Raises
-
-`Refused`.
-
----
-
-## merge
-
-Merge a `@Version Control Forge - Pull Request` with a merge commit, whose title is `title` and whose message is `message`. The merge names `commit` as the one the `@Version Control Branch` it takes in is expected to hold, and GitHub refuses the merge where that `@Version Control Branch` holds another.
-
-### Use
-
-```
-merge(
-	<remote>,
-	pull_request=<pull_request>,
-	commit=<commit>,
-	title=<title>,
-	message=<message>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### pull_request
-
-##### Description
-
-What `open_pull_request` returned.
-
-##### Required
-
-##### Type
-
-dict
-
-#### commit
-
-##### Required
-
-##### Type
-
-str
-
-#### title
-
-##### Required
-
-##### Type
-
-str
-
-#### message
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-The merge commit's id.
-
-#### Type
-
-str
-
-### Raises
-
-`Refused` with what GitHub said when it refuses the merge.
-
----
-
-## reopen
-
-Close a `@Version Control Forge - Pull Request` and open it again, which starts a `@Version Control Forge - Check` that had not started by itself.
-
-### Use
-
-```
-reopen(
-	<remote>,
-	pull_request=<pull_request>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### pull_request
-
-##### Description
-
-What `open_pull_request` returned.
-
-##### Required
-
-##### Type
-
-dict
-
-### Raises
-
-`Refused`.
-
----
-
-## version_control_branch_commit
-
-The commit a `@Version Control Branch` holds on the remote.
-
-### Use
-
-```
-version_control_branch_commit(
-	<remote>,
-	version_control_branch=<version_control_branch>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### version_control_branch
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-The commit's id.
-
-#### Type
-
-str
-
-### Raises
-
-`Refused`, as when the remote holds no `@Version Control Branch` of that name.
-
----
-
-## tags
-
-Each tag on the remote whose name begins with `prefix`, by name, with the id of the object it holds. That object is the commit itself for a tag made by `make_tag`. A tag made by a raw `git tag` with a message of its own holds an object of its own, which only a `@Version Control Repository` that has fetched it can follow to its commit.
-
-### Use
-
-```
-tags(
-	<remote>,
-	prefix=<prefix>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### prefix
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-Empty when the remote holds no such tag.
-
-#### Type
-
-dict[str, str]
-
-### Raises
-
-`Refused`.
-
----
-
-## move_forward
-
-Move a `@Version Control Branch` on the remote onto `commit`, through GitHub's API and with no force, so that GitHub refuses any move that is not a fast-forward. It holds that rule on a `@Version Control Branch` without `@GitHub Forge - Branch Protection` as well. One already at `commit` stays there and is not refused.
-
-### Use
-
-```
-move_forward(
-	<remote>,
-	version_control_branch=<version_control_branch>,
-	commit=<commit>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### version_control_branch
-
-##### Required
-
-##### Type
-
-str
-
-#### commit
-
-##### Description
-
-A commit the remote already holds.
-
-##### Required
-
-##### Type
-
-str
-
-### Raises
-
-`Refused` with what GitHub said when it refuses the move, or when it answers with the `@Version Control Branch` at another commit.
-
----
-
-## make_tag
-
-Make a tag on the remote that holds `commit` itself, with no message of its own.
-
-### Use
-
-```
-make_tag(
-	<remote>,
-	name=<name>,
-	commit=<commit>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### name
-
-##### Required
-
-##### Type
-
-str
-
-#### commit
-
-##### Required
-
-##### Type
-
-str
-
-### Raises
-
-`Refused` with what GitHub said, as when the remote already holds a tag of that name.
-
----
-
-## make_release_page
-
-Make the `@Version Control Forge - Release Page` of a tag the remote holds.
-
-### Use
-
-```
-make_release_page(
-	<remote>,
-	tag=<tag>,
-	title=<title>,
-	text=<text>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### tag
-
-##### Required
-
-##### Type
-
-str
-
-#### title
-
-##### Required
-
-##### Type
-
-str
-
-#### text
-
-##### Description
-
-Markdown, as GitHub renders it.
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-Its address on GitHub.
-
-#### Type
-
-str
-
-### Raises
-
-`Refused` with what GitHub said, as when the tag already has one.
-
----
-
-## newest_run
-
-The newest run of one `@Version Control Forge - Check` for one commit, or `None` when none was started. A pull request that was reopened starts a run of its own.
-
-### Use
-
-```
-newest_run(
-	<remote>,
-	commit=<commit>,
-	event=<event>,
-	file=<file>
-)
-```
-
-### Arguments Table
-
-#### remote
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Remote
-
-#### commit
-
-##### Required
-
-##### Type
-
-str
-
-#### event
-
-##### Description
-
-What started the run, `push` or `pull_request`.
-
-##### Required
-
-##### Type
-
-str
-
-#### file
-
-##### Description
-
-The path of the check's file, as `@GitHub Forge - Check File` places it.
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-`id`, `status`, `conclusion` and `address`, its address on GitHub. `status` is `completed` once it ended, and `conclusion` is GitHub's own word for how, or null until then.
-
-#### Type
 
 dict | None
 
+##### Default
+
+None
+
+#### expect
+
+##### Type
+
+tuple[int, ...]
+
+##### Default
+
+(200,)
+
+### Returns
+
+The decoded JSON.
+
+#### Type
+
+object
+
 ### Raises
 
-`Refused`.
+`@Version Control Forge Py Module Wrapper - Refused` when the host refuses the request, cannot be reached or gives an unreadable answer.
 
 ---
 
-## failed_steps
+## call
 
-Each step of a run that failed, with the last 80 lines the job's log holds for it.
+Call an endpoint whose status the feature itself needs to interpret.
 
 ### Use
 
 ```
-failed_steps(
+call(
 	<remote>,
-	run_id=<run_id>
+	method=<method>,
+	path=<path>,
+	body=<body>,
+	account=<account>
 )
 ```
 
@@ -1061,26 +307,253 @@ failed_steps(
 
 Remote
 
-#### run_id
-
-##### Description
-
-The `id` of a run `newest_run` gave.
+#### method
 
 ##### Required
 
 ##### Type
 
-int
+str
+
+#### path
+
+##### Required
+
+##### Type
+
+str
+
+#### body
+
+##### Type
+
+dict | None
+
+##### Default
+
+None
+
+#### account
+
+##### Description
+
+Use the account endpoint when the repository does not exist yet.
+
+##### Type
+
+bool
+
+##### Default
+
+False
 
 ### Returns
 
-One entry for each step that failed, with `job`, `step` and `lines`. A failed job that GitHub lists no failed step for has one entry whose `step` is null. An entry whose log could not be read has empty `lines` and a `log_error` that says why. The lines are the log's own text, with the token scrubbed from them.
+The full `## Answer` and its decoded JSON, or `None` in place of unreadable JSON.
 
 #### Type
 
-list[dict]
+tuple[Answer, object]
 
 ### Raises
 
-`Refused`. A log that cannot be read is reported in `log_error` and not raised.
+`@Version Control Forge Py Module Wrapper - Refused` when the host cannot be reached.
+
+---
+
+## refusal
+
+Read the refusal and any permission GitHub named for the call.
+
+### Use
+
+```
+refusal(
+	<answer>,
+	parsed=<parsed>,
+	remote=<remote>,
+	kind=<kind>
+)
+```
+
+### Arguments Table
+
+#### answer
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Answer
+
+#### parsed
+
+##### Required
+
+##### Type
+
+object
+
+#### remote
+
+##### Required
+
+##### Type
+
+Remote
+
+#### kind
+
+##### Type
+
+type[Refused]
+
+##### Default
+
+Refused
+
+### Returns
+
+A refusal of the requested kind with sign-in details removed.
+
+#### Type
+
+Refused
+
+---
+
+## github_said
+
+Read the message and reasons from a GitHub response and remove the sign-in.
+
+### Use
+
+```
+github_said(
+	<parsed>,
+	remote=<remote>
+)
+```
+
+### Arguments Table
+
+#### parsed
+
+##### Positional
+
+##### Required
+
+##### Type
+
+object
+
+#### remote
+
+##### Required
+
+##### Type
+
+Remote
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## value
+
+Read a required field of the given type from a JSON object.
+
+### Use
+
+```
+value(
+	<answer>,
+	key=<key>,
+	kind=<kind>,
+	what=<what>
+)
+```
+
+### Arguments Table
+
+#### answer
+
+##### Positional
+
+##### Required
+
+##### Type
+
+object
+
+#### key
+
+##### Required
+
+##### Type
+
+str
+
+#### kind
+
+##### Required
+
+##### Type
+
+type | tuple[type, ...]
+
+#### what
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+object
+
+### Raises
+
+`@Version Control Forge Py Module Wrapper - Refused` if the field is missing or of another type.
+
+---
+
+## unknown
+
+Give the reason an answer from GitHub could not be used.
+
+### Use
+
+```
+unknown(
+	<said>
+)
+```
+
+### Arguments Table
+
+#### said
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Refused

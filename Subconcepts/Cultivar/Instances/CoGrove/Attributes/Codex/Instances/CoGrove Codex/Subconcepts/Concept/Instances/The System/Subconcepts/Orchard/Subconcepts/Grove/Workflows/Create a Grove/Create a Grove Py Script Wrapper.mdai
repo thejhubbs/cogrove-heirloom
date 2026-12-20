@@ -34,7 +34,7 @@ str
 
 #### Description
 
-The `@Grove` to plant from: its folder, relative to the current directory, or the link to its repository, such as its page on GitHub. Defaults to this `@Grove`.
+Give the folder of the `@Grove` to plant from, relative to the current directory, or the address of its `@Remote Repository`. Defaults to this `@Grove`.
 
 #### Type
 
@@ -71,5 +71,5 @@ pycli create_a_grove_py_script ../../Subconcepts/Grove/Instances/Sandbox
 ## Invocation With a Link
 
 ```
-pycli create_a_grove_py_script ../../Subconcepts/Grove/Instances/Sandbox --source https://github.com/<owner>/<repository>
+pycli create_a_grove_py_script ../../Subconcepts/Grove/Instances/Sandbox --source https://<host>/<owner>/<repository>
 ```

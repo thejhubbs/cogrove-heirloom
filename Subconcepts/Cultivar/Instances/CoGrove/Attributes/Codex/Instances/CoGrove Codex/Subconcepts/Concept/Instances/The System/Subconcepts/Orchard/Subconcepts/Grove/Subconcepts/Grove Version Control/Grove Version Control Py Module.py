@@ -29,7 +29,7 @@ _README = "README.md"
 _MATURITY = re.compile(r"\x60@Grove Maturity - ([^\x60]+)\x60")
 _UNNAMED_MATURITY = "Pre-Alpha"
 _UNMARKED_MATURITY = "Production"
-# GitHub cuts the title of a commit off past this many characters.
+# The title limit in `@Commit a Writeset - The Message - Title`.
 TITLE_LIMIT = 72
 
 

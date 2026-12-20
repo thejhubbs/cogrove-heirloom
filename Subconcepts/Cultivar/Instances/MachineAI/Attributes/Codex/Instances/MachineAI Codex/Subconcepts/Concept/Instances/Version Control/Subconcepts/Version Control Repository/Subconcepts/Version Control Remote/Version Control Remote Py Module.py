@@ -1,6 +1,5 @@
 import re
-from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import git_py_module
@@ -9,7 +8,6 @@ import version_control_py_module
 
 REMOTE_NAME = "origin"
 UPSTREAM_NAME = "upstream"
-_PENDING_REMOTE = "create-a-remote-repository.made"
 _SCP_ADDRESS = re.compile(r"^(?:[^/@:]+@)?([^/:]+):(.+)$")
 
 
@@ -35,8 +33,19 @@ def remote_address(name: str, *, as_written: bool = False, root: Path | None = N
 	return git_py_module.read("remote", "get-url", name, root=root).strip()
 
 
+@dataclass(frozen=True)
+class Access:
+	address: str
+	username: str
+	password: str = field(repr=False)
+
+
+def without_sign_in(text: str, *, access: Access | None = None) -> str:
+	return git_py_module.without_sign_in(text, access=access)
+
+
 def display_address(address: str, *, abbreviate: bool = True) -> str:
-	shown = git_py_module.without_sign_in(address)
+	shown = without_sign_in(address)
 	return shown.removesuffix(".git") if abbreviate else shown
 
 
@@ -68,18 +77,6 @@ def local_source(address: str) -> Path | None:
 	return path.resolve()
 
 
-def pending_remote(*, root: Path | None = None) -> str | None:
-	return git_py_module.setting(_PENDING_REMOTE, root=root, local=True)
-
-
-def remember_pending_remote(address: str | None, *, root: Path | None = None) -> None:
-	if address is None:
-		if pending_remote(root=root) is not None:
-			git_py_module.read("config", "--local", "--unset", _PENDING_REMOTE, root=root)
-	else:
-		git_py_module.read("config", "--local", _PENDING_REMOTE, address, root=root)
-
-
 # ---------------------------------------------------------------------------
 # What a `@Version Control Remote` holds
 # ---------------------------------------------------------------------------
@@ -90,17 +87,13 @@ class RemoteNames:
 	tags: dict[str, str]
 
 
-def remote_names(
-	*, read: Callable[[], dict[str, str]] | None = None, root: Path | None = None
-) -> RemoteNames:
-	if read is None:
-		listed = git_py_module.exchange("ls-remote", "--refs", REMOTE_NAME, root=root)
-		held = {}
-		for line in listed.splitlines():
-			value, ref = line.split("\t", 1)
-			held[ref] = value
-	else:
-		held = read()
+def remote_names(*, access: Access | None = None, root: Path | None = None) -> RemoteNames:
+	target = access.address if access else REMOTE_NAME
+	listed = git_py_module.exchange("ls-remote", "--refs", target, access=access, root=root)
+	held = {}
+	for line in listed.splitlines():
+		value, ref = line.split("\t", 1)
+		held[ref] = value
 	return RemoteNames(
 		branches={ref.removeprefix("refs/heads/"): value for ref, value in held.items() if ref.startswith("refs/heads/")},
 		tags={ref.removeprefix("refs/tags/"): value for ref, value in held.items() if ref.startswith("refs/tags/")},
@@ -135,36 +128,32 @@ def source_commit(source: str, *, root: Path | None = None) -> str:
 # ---------------------------------------------------------------------------
 
 def push(
-	*, branches: dict[str, str | None], tags: list[str], send: Callable[..., None] | None = None,
-	root: Path | None = None,
+	*, branches: dict[str, str | None], tags: dict[str, str | None], access: Access | None = None,
+	seconds: int = 120, root: Path | None = None,
 ) -> None:
-	# Build only ordinary, non-forcing updates. In particular, an empty
-	# request must not fall through to Git's configured default push.
+	# A named local tag may carry a message. Send it intact, or give a
+	# commit its first tag on the remote without touching local names.
 	specs = []
-	for name, commit in branches.items():
-		ref = git_py_module.ref("heads", name=name, root=root)
-		if commit is not None:
-			held = version_control_py_module.commit_of(commit, id_only=True, root=root)
-			if held is None:
-				raise ValueError(f"Invalid commit id: {commit}")
-			commit = held
-		specs.append(f"{commit or ref}:{ref}")
-	for name in tags:
-		ref = git_py_module.ref("tags", name=name, root=root)
-		specs.append(f"{ref}:{ref}")
-	if not specs:
-		return
-	# Both transports pass these arguments after the remote address.
-	# An inherited push.followTags must never publish an unrequested tag.
-	updates = ["--no-follow-tags", *specs]
-	if send is None:
-		git_py_module.exchange("push", REMOTE_NAME, *updates, root=root)
-	else:
-		send(refspecs=updates)
+	for kind, names in (("heads", branches), ("tags", tags)):
+		for name, commit in names.items():
+			ref = git_py_module.ref(kind, name=name, root=root)
+			source = ref
+			if commit is not None:
+				held = version_control_py_module.commit_of(commit, id_only=True, root=root)
+				if held is None:
+					raise ValueError(f"Invalid commit id: {commit}")
+				source = held
+			specs.append(f"{source}:{ref}")
+	# No default push or inherited push.followTags can send unrequested work.
+	if specs:
+		target = access.address if access else REMOTE_NAME
+		git_py_module.exchange(
+			"push", "--no-follow-tags", "--", target, *specs, access=access, seconds=seconds, root=root
+		)
 
 
 def follow_branch(
-	name: str, *, tag: str | None = None, receive: Callable[..., None] | None = None, root: Path | None = None
+	name: str, *, tag: str | None = None, access: Access | None = None, root: Path | None = None
 ) -> None:
 	# A local branch as the destination rejects a move backwards or under an open folder.
 	ref = git_py_module.ref("heads", name=name, root=root)
@@ -172,7 +161,5 @@ def follow_branch(
 	if tag is not None:
 		ref = git_py_module.ref("tags", name=tag, root=root)
 		specs.append(f"{ref}:{ref}")
-	if receive is None:
-		git_py_module.exchange("fetch", REMOTE_NAME, *specs, root=root)
-	else:
-		receive(refspecs=specs)
+	target = access.address if access else REMOTE_NAME
+	git_py_module.exchange("fetch", target, *specs, access=access, seconds=120, root=root)

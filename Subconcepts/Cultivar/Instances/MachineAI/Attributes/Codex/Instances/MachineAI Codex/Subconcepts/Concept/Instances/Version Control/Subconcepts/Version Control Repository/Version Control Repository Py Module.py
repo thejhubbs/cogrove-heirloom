@@ -39,6 +39,17 @@ def commit_identity(*, root: Path | None = None) -> tuple[bool, str]:
 	return True, f"{' and '.join(keys)} are set"
 
 
+def local_setting(key: str, *, root: Path | None = None) -> str | None:
+	return git_py_module.setting(key, root=root, local=True)
+
+
+def set_local_setting(key: str, *, value: str | None, root: Path | None = None) -> None:
+	if value is not None:
+		git_py_module.read("config", "--local", "--", key, value, root=root)
+	elif local_setting(key, root=root) is not None:
+		git_py_module.read("config", "--local", "--unset", "--", key, root=root)
+
+
 # ---------------------------------------------------------------------------
 # `@Version Control Repository - Private History`
 # ---------------------------------------------------------------------------

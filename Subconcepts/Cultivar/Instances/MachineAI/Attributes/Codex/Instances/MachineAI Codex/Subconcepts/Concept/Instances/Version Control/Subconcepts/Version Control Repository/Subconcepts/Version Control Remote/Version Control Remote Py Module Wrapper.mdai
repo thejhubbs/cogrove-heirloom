@@ -176,6 +176,55 @@ str | None
 
 ---
 
+## Access
+
+The `address`, `username` and `password` for a transfer. A `@Version Control Forge` supplies them together. The password stays out of the printed form.
+
+---
+
+## without_sign_in
+
+Remove any sign-in embedded in an address and the supplied credentials from a report.
+
+### Use
+
+```
+without_sign_in(
+	<text>,
+	access=<access>
+)
+```
+
+### Arguments Table
+
+#### text
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### access
+
+##### Type
+
+Access | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str
+
+---
+
 ## display_address
 
 Give the address for a report without a sign-in embedded in a URL.
@@ -328,75 +377,6 @@ Path | None
 
 ---
 
-## pending_remote
-
-The address kept for an unfinished setup of a `@Version Control Remote` in this repository, or `None` when none is pending.
-
-### Use
-
-```
-pending_remote(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str | None
-
----
-
-## remember_pending_remote
-
-Keep the address of a `@Version Control Remote` here for the next attempt at setup. Give `None` to clear it when setup finishes.
-
-### Use
-
-```
-remember_pending_remote(
-	<address>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### address
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str | None
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
----
-
 ## RemoteNames
 
 The current names on a `@Version Control Remote`. `branches` maps each `@Version Control Branch` name to its commit id. `tags` maps each `@Version Control - Tag` name to its value, as `@Version Control Py Module Wrapper - tags` does locally.
@@ -405,28 +385,28 @@ The current names on a `@Version Control Remote`. `branches` maps each `@Version
 
 ## remote_names
 
-Ask the remote which names it holds now. The files and local names stay in place.
+Read the current `@Version Control Branch`es and tags from the remote without changing any local name or file.
 
 ### Use
 
 ```
 remote_names(
-	read=<read>,
+	access=<access>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
 
-#### read
+#### access
 
 ##### Description
 
-The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+Use this signed address instead of the configured remote.
 
 ##### Type
 
-Callable[[], dict[str, str]] | None
+Access | None
 
 ##### Default
 
@@ -447,6 +427,10 @@ None
 #### Type
 
 RemoteNames
+
+### Raises
+
+`RuntimeError` if the remote could not be read.
 
 ---
 
@@ -565,7 +549,7 @@ str
 
 ## push
 
-Send the chosen work to the remote. No other name is sent. No work is sent for an empty selection.
+Send just the selected names. An empty request sends nothing. The operation creates no local `@Version Control Branch` or tag.
 
 ### Use
 
@@ -573,7 +557,8 @@ Send the chosen work to the remote. No other name is sent. No work is sent for a
 push(
 	branches=<branches>,
 	tags=<tags>,
-	send=<send>,
+	access=<access>,
+	seconds=<seconds>,
 	root=<root>
 )
 ```
@@ -584,7 +569,7 @@ push(
 
 ##### Description
 
-The names to update, each with a commit id or `None` to send the local `@Version Control Branch` of that name.
+Each `@Version Control Branch` name to the commit it should hold on the remote, or `None` to send the local version of that name.
 
 ##### Required
 
@@ -596,27 +581,41 @@ dict[str, str | None]
 
 ##### Description
 
-Local tags to send under their own names.
+Each tag name to an exact commit, or `None` to send the local tag intact, including any message.
 
 ##### Required
 
 ##### Type
 
-list[str]
+dict[str, str | None]
 
-#### send
+#### access
 
 ##### Description
 
-The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+Use this signed address for this transfer only.
 
 ##### Type
 
-Callable[..., None] | None
+Access | None
 
 ##### Default
 
 None
+
+#### seconds
+
+##### Description
+
+Time allowed for the transfer.
+
+##### Type
+
+int
+
+##### Default
+
+120
 
 #### root
 
@@ -630,13 +629,13 @@ None
 
 ### Raises
 
-A refusal if an update would lose history or replace an existing tag. A supplied transfer keeps its own refusal.
+`ValueError` for an invalid name or commit id. `RuntimeError` if the push fails, including a move that would lose history or replace an existing tag.
 
 ---
 
 ## follow_branch
 
-Bring the named local `@Version Control Branch` up to date with the remote. Each `@Version Control - Tag` the remote holds on that history arrives too, even when the work itself is already here. Leave the open folder alone.
+Bring the named local `@Version Control Branch` forward from the remote without moving the open folder. The tags on that history follow it, even when the work itself is already here.
 
 ### Use
 
@@ -644,7 +643,7 @@ Bring the named local `@Version Control Branch` up to date with the remote. Each
 follow_branch(
 	<name>,
 	tag=<tag>,
-	receive=<receive>,
+	access=<access>,
 	root=<root>
 )
 ```
@@ -665,7 +664,7 @@ str
 
 ##### Description
 
-Also bring over this `@Version Control - Tag` under its own name.
+A tag to request explicitly with the `@Version Control Branch`.
 
 ##### Type
 
@@ -675,15 +674,15 @@ str | None
 
 None
 
-#### receive
+#### access
 
 ##### Description
 
-The signed transfer supplied by `@Version Control Forge` when it handles authentication. Otherwise use this `@Machine` and its sign-in.
+Use this signed address for this transfer only.
 
 ##### Type
 
-Callable[..., None] | None
+Access | None
 
 ##### Default
 
@@ -701,4 +700,4 @@ None
 
 ### Raises
 
-`RuntimeError` when the remote is unreachable, the histories have parted or the move would change an open folder. A supplied transfer keeps its own refusal.
+`RuntimeError` if the transfer fails or would replace local work.

@@ -486,7 +486,7 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	statuses = _statuses(report)
 	assert report["ok"] is False
 	assert statuses["venv"] == statuses["launcher"] == "fail"
-	assert statuses["probe caches"] == statuses["harness"] == statuses["gh login"] == "ok"
+	assert statuses["probe caches"] == statuses["harness"] == statuses["forge sign-in"] == "ok"
 	assert statuses["connectors"] == statuses["ide extensions"] == statuses["user profile"] == "warn"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	assert "Could not check installed extensions" in details["ide extensions"]

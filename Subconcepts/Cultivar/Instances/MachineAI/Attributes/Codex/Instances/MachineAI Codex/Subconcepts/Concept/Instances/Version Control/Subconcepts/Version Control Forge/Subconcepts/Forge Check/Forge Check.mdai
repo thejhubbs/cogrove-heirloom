@@ -1,0 +1,15 @@
+# Forge Check
+
+The `@External Feature Wrapper` for reading the result of an automated check on a `@Version Control Forge`. A caller names the check and the commit, and distinguishes work proposed in a `@Forge Pull Request` from work already pushed to a `@Version Control Branch`.
+
+---
+
+## Account Usage
+
+`@Forge Check Py Module Wrapper - USAGE` says how a run on a private repository counts against the account.
+
+---
+
+## Result
+
+The newest matching run answers. A missing run and a run still in progress each have their own answer. Only a successful run passes. When a run fails, a caller can read which steps failed and the end of each step's log where available.

@@ -54,7 +54,7 @@ Read `@Grove`, `@Grove Narrative`, `@Orchard` and `@Readme`. Go on when you coul
 
 ### Settle It With `@The User`
 
-Ask `@The User` which `@Grove` to plant from, unless they have said. Name each `@Grove` of the `@Orchard`, giving its path where two copies share a name. Offer the serving `@Heirloom` as the default. A link to a `@Grove` on GitHub works as well.
+Ask `@The User` which `@Grove` to plant from, unless they have said. Name each `@Grove` of the `@Orchard`, giving its path where two copies share a name. Offer the serving `@Heirloom` as the default. The address of its `@Remote Repository` works as well.
 
 In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, ask `@The User` where it goes.
 

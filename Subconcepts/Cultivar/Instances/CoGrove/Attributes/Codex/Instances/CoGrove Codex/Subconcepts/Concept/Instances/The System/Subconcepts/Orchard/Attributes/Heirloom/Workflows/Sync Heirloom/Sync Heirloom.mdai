@@ -92,4 +92,4 @@ If the `@Heirloom` already matches the remote, the sync reports success and says
 
 ## Out of Reach
 
-If the `@Machine` cannot reach the remote, the sync returns git's original message and changes nothing.
+If the `@Machine` cannot reach the remote, the sync returns the original message from `@Version Control` and changes nothing.

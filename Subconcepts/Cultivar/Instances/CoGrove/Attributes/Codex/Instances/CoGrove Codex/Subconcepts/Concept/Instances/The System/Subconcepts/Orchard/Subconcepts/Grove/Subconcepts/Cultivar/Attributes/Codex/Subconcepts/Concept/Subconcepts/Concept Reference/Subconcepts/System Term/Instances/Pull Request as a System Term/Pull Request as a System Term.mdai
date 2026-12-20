@@ -18,13 +18,13 @@
 
 ## Allows
 
-GitHub uses its own wording for the Pull requests permission, the `pull_request` event, the `/pulls` address and the responses it returns.
+A host uses its own wording for permissions, events, addresses and responses.
 
 ---
 
 ## Watches
 
-Watch for GitHub's wording outside the page for a `@Staging Changeset`, such as a proposal to merge into the `@Main Branch` or a mention of the GitHub feature itself.
+Watch for the host's wording outside the page for a `@Staging Changeset`, including a proposal to merge into the `@Main Branch`.
 "pull request"
 
 ---

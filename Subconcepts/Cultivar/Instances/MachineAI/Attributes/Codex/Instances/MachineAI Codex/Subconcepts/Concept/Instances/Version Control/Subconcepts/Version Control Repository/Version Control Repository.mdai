@@ -7,3 +7,9 @@ The `@External Feature Wrapper` for a codebase and its history. A caller can sta
 ## Private History
 
 A second history can keep files in the same folder, including ones the first ignores. Its commits stay on this `@Machine` when the first history is copied or shared. A caller can read the changes to a file or folder and restore it from a chosen commit.
+
+---
+
+## Local Settings
+
+A caller can read, save or clear a named value in the repository on this `@Machine`. The value stays here when the work is shared.

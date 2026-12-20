@@ -26,7 +26,7 @@ The writer reads the summary of each `@Landing` and includes full instructions f
 
 ### Landings
 
-The page lists each `@Landing` on its own line, newest first. Each line gives the version and title of the `@Landing` and the number of its `@Staging Pull Request`. GitHub turns each `@Staging Pull Request` number into a link.
+The page lists each `@Landing` on its own line, newest first. Each line gives the version and title of the `@Landing` and the number of its `@Staging Pull Request`.
 
 ### `@Example Block`
 

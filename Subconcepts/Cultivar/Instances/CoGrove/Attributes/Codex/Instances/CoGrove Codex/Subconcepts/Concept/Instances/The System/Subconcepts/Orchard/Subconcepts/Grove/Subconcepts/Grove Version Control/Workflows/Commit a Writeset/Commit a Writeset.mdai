@@ -26,7 +26,7 @@ Write the message in the `@House Voice` for someone reading the history without 
 
 ### Title
 
-Use the first line for a title that says what changed, starting with a verb such as "Add", "Move" or "Cut". Keep the title to 72 characters at most because GitHub cuts off longer titles. Most commits need only a title.
+Use the first line for a title that says what changed, starting with a verb such as "Add", "Move" or "Cut". Keep the title to 72 characters at most so a reader can scan it on one line. Most commits need only a title.
 
 ### Body
 

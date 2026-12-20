@@ -18,7 +18,7 @@ If the list of remotes cannot be read, `make_a_landing` refuses before installat
 
 When `@Version Control Remote Py Module Wrapper - has_remote` returns false, `make_a_landing` asks `@Version Control Branch Py Module Wrapper - integrate_branch` for a titled merge. The `@Landing` holds the files the `@Quality Gate` checked. The move fails if the `@Staging Branch` has moved since the review or is open in any folder.
 
-When `@Version Control Remote Py Module Wrapper - has_remote` returns true, `make_a_landing` uses `@Remote Repository Py Module` to make the `@Landing` on the `@Remote Repository` alone. Before installation, `make_a_landing` reads the `@Remote Repository` details and token.
+When `@Version Control Remote Py Module Wrapper - has_remote` returns true, `make_a_landing` uses `@Remote Repository Py Module` to prepare the `@Staging Pull Request` and `@Forge Pull Request` to merge it. Before installation, `make_a_landing` reads the `@Remote Repository` details and token.
 
 For a `@Landing - Remote Landing`, once the `@Quality Gate` passes, `make_a_landing` pushes the reviewed commit under the name of the `@Staging Changeset`, opens the `@Staging Pull Request` and waits for the `@Remote Quality Gate`. The call blocks for as long as `@Remote Repository Py Module Wrapper - wait_for_remote_quality_gate` waits.
 

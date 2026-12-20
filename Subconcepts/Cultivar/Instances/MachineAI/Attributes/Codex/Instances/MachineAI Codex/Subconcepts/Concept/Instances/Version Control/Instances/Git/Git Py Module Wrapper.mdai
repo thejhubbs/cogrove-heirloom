@@ -396,6 +396,7 @@ Run a `git` `@Command - Line` that reaches a `@Version Control Remote` and retur
 ```
 exchange(
 	<args>...,
+	access=<access>,
 	seconds=<seconds>,
 	root=<root>
 )
@@ -416,6 +417,20 @@ The git subcommand and its arguments, one string each, such as `"status", "--sho
 ##### Type
 
 str
+
+#### access
+
+##### Description
+
+A `@Version Control Remote Py Module Wrapper - Access` to use for this request only.
+
+##### Type
+
+Access | None
+
+##### Default
+
+None
 
 #### seconds
 
@@ -455,13 +470,14 @@ str
 
 ## without_sign_in
 
-The same text with the sign-in taken out of every address in it.
+Scrub the login in an address, the password and the encoded credentials from a report.
 
 ### Use
 
 ```
 without_sign_in(
-	<text>
+	<text>,
+	access=<access>
 )
 ```
 
@@ -476,6 +492,16 @@ without_sign_in(
 ##### Type
 
 str
+
+#### access
+
+##### Type
+
+Access | None
+
+##### Default
+
+None
 
 ### Returns
 

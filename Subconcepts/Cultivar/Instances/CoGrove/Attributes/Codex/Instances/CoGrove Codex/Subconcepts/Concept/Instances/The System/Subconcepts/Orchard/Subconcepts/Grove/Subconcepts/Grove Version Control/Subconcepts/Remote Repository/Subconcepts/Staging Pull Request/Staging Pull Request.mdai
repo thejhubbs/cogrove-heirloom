@@ -8,13 +8,13 @@ A `@Staging Pull Request` is the `@Version Control Forge - Pull Request` through
 
 For a `@Landing - Remote Landing`, `@Make a Landing` opens a `@Staging Pull Request` for each `@Staging Changeset` without waiting for `@The User` to enable it.
 
-A `@Staging Pull Request` shows the title, summary, commits and full diff of one `@Staging Changeset`. Only the title and summary need writing because GitHub lists the commits.
+A `@Staging Pull Request` shows the title, summary, commits and full diff of one `@Staging Changeset`. Only the title and summary need writing because the forge lists the commits.
 
 ---
 
-## Merged With a Merge Commit
+## When It Merges
 
-The merge commit for a `@Staging Pull Request` is its `@Landing`. The commit title starts with the title of the `@Staging Changeset` and ends with the `@Staging Pull Request` number. GitHub turns the number into a link back to the `@Staging Pull Request`. The summary of the `@Staging Changeset` becomes the commit message.
+The merge is the `@Landing`. It preserves `@Version Control - Lineage`. Its title identifies the `@Staging Changeset` and gives the `@Staging Pull Request` number. The summary of the `@Staging Changeset` becomes the commit message.
 
 `@Make a Landing` merges only when the `@Remote Quality Gate` is green, the `@Staging Changeset` still includes every commit on the `@Staging Branch` and nobody has pushed any further changes to the `@Staging Changeset`.
 
@@ -24,4 +24,4 @@ By default, `@Make a Landing` merges without waiting for `@The User` because app
 
 ## Held by the `@Workflow` Alone
 
-Only `@Make a Landing` waits for the `@Remote Quality Gate`. A merge outside `@Make a Landing` can bypass the `@Remote Quality Gate`, even on GitHub's own page. On a free account, `@GitHub Forge - Branch Protection` leaves that route open.
+Only `@Make a Landing` waits for the `@Remote Quality Gate`. A merge outside `@Make a Landing` can bypass the `@Remote Quality Gate`, including a merge made on the host itself. `@Create a Remote Repository` checks whether the host offers `@Forge Repository - Branch Protection` and leaves it unset.

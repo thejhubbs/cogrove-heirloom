@@ -1,9 +1,14 @@
+import base64
 import os
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING
 
 import py_bootstrap
+
+if TYPE_CHECKING:
+	from version_control_remote_py_module import Access
 
 
 _SIGN_IN = re.compile(r"://[^/\s]+@")
@@ -79,7 +84,20 @@ def ref(kind: str, *, name: str, root: Path | None = None) -> str:
 # Exchanging work with a remote
 # ---------------------------------------------------------------------------
 
-def exchange(*args: str, seconds: int = 60, root: Path | None = None) -> str:
+def exchange(
+	*args: str, access: Access | None = None, seconds: int = 60, root: Path | None = None
+) -> str:
+	env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+	if access is not None:
+		# The sign-in belongs to this one repository, for this call alone.
+		# No prompt, saved credentials or secret on the command line.
+		env.update({
+			"GIT_CONFIG_COUNT": "2",
+			"GIT_CONFIG_KEY_0": f"http.{access.address}.extraheader",
+			"GIT_CONFIG_VALUE_0": f"Authorization: Basic {_basic(access)}",
+			"GIT_CONFIG_KEY_1": "credential.helper",
+			"GIT_CONFIG_VALUE_1": "",
+		})
 	try:
 		result = subprocess.run(
 			["git", "-C", str(root or py_bootstrap.GROVE_FOLDER_ROOT), *args],
@@ -89,14 +107,14 @@ def exchange(*args: str, seconds: int = 60, root: Path | None = None) -> str:
 			errors="replace",
 			stdin=subprocess.DEVNULL,
 			timeout=seconds,
-			env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+			env=env,
 		)
 	except subprocess.TimeoutExpired:
 		raise RuntimeError(f"it gave no answer in {seconds} seconds") from None
 	except OSError as exc:
 		raise RuntimeError(f"Could not run Git: {exc}") from None
 	if result.returncode:
-		said = _remote_refusal(result.stderr or result.stdout)
+		said = _remote_refusal(without_sign_in(result.stderr or result.stdout, access=access))
 		raise RuntimeError(said or f"git {args[0]} exited {result.returncode}")
 	return result.stdout
 
@@ -104,12 +122,20 @@ def exchange(*args: str, seconds: int = 60, root: Path | None = None) -> str:
 def _remote_refusal(output: str) -> str:
 	# Git says why on the line it marks, and follows it with advice.
 	lines = [line.strip() for line in output.splitlines() if line.strip()]
-	marked = [line for line in lines if line.startswith(("fatal:", "error:", "!"))]
-	said = (marked or lines or [""])[0]
-	return without_sign_in(" ".join(said.split()))
+	marked = [line for line in lines if line.startswith(("fatal:", "error:", "!", "remote:"))]
+	said = " ".join(marked or lines[:1])
+	return " ".join(said.split())[:500]
 
 
-def without_sign_in(text: str) -> str:
+def _basic(access: Access) -> str:
+	return base64.b64encode(f"{access.username}:{access.password}".encode()).decode("ascii")
+
+
+def without_sign_in(text: str, *, access: Access | None = None) -> str:
+	if access is not None:
+		for secret in (_basic(access), access.password):
+			if secret:
+				text = text.replace(secret, "<token>")
 	# An address can carry a sign-in, which is kept out of every report.
 	return _SIGN_IN.sub("://", text)
 

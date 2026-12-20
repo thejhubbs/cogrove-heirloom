@@ -1,3 +1,4 @@
+import base64
 import subprocess
 from pathlib import Path
 
@@ -89,37 +90,101 @@ def test_a_push_preserves_the_other_writers_work_and_uses_only_the_requested_nam
 	_git("tag", "one", root=grove)
 	_git("tag", "-a", "local-only-tag", "-m", "keep here", root=grove)
 	_git("config", "push.followTags", "true", root=grove)
-	version_control_remote_py_module.push(branches={"ready": None}, tags=["one"])
+	version_control_remote_py_module.push(branches={"ready": None}, tags={"one": None})
 	second = _commit(grove, message="next")
-	version_control_remote_py_module.push(branches={"review": second}, tags=[])
+	version_control_remote_py_module.push(branches={"review": second}, tags={})
 	held = version_control_remote_py_module.remote_names()
 	assert "local-only" not in held.branches
 	assert held.branches["ready"] == first
 	assert held.branches["review"] == second
 	assert held.tags == {"one": first}
 	with pytest.raises(RuntimeError):
-		version_control_remote_py_module.push(branches={"review": first}, tags=[])
+		version_control_remote_py_module.push(branches={"review": first}, tags={})
 	with pytest.raises(ValueError):
-		version_control_remote_py_module.push(branches={"review": "0" * 40}, tags=[])
+		version_control_remote_py_module.push(branches={"review": "0" * 40}, tags={})
 	with pytest.raises(ValueError):
-		version_control_remote_py_module.push(branches={"review:other": second}, tags=[])
-	version_control_remote_py_module.push(branches={}, tags=[])
+		version_control_remote_py_module.push(branches={"review:other": second}, tags={})
+	version_control_remote_py_module.push(branches={}, tags={})
 	assert version_control_remote_py_module.remote_names() == held
 	version_control_remote_py_module.follow_branch("review", tag="one")
 	assert version_control_branch_py_module.branch_commit("review") == second
 
 
-def test_remote_setup_resumes_locally_and_clears_only_its_own_address(grove: Path) -> None:
-	address = "https://example.invalid/account/book.git"
-	assert version_control_remote_py_module.pending_remote() is None
-	version_control_remote_py_module.remember_pending_remote(address)
-	assert version_control_remote_py_module.pending_remote() == address
-	assert not version_control_remote_py_module.has_remote()
-	version_control_remote_py_module.add_remote("origin", address=address)
-	version_control_remote_py_module.remember_pending_remote(None)
-	assert version_control_remote_py_module.pending_remote() is None
-	assert version_control_remote_py_module.remote_address("origin") == address
-	assert version_control_remote_py_module.display_address("https://who:private@example.invalid/book.git") == "https://example.invalid/book"
+def test_one_address_is_used_for_each_transfer_in_the_folder_that_asked(
+	grove: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	bare = _remote(grove)
+	other = grove.with_name("other")
+	_git("clone", "-q", str(bare), str(other), root=grove)
+	# Only this second folder knows where the address leads.
+	address = "https://example.invalid/owner/book.git"
+	_git("config", f"url.{bare}.insteadOf", address, root=other)
+	access = version_control_remote_py_module.Access(address=address, username="writer", password="secret")
+	basic = base64.b64encode(b"writer:secret").decode()
+	assert "secret" not in repr(access)
+	asked = []
+	run = subprocess.run
+
+	def observe(args: list[str], **options: object) -> subprocess.CompletedProcess:
+		if args[3] in ("ls-remote", "push", "fetch"):
+			assert args[2] == str(other)
+			assert address in args
+			if args[3] == "push":
+				assert args[4:7] == ["--no-follow-tags", "--", address]
+				assert args[7:] == [f"{approved}:refs/heads/book", f"{approved}:refs/tags/v1"]
+			assert not any("secret" in arg or basic in arg for arg in args)
+			env = options["env"]
+			assert env["GIT_TERMINAL_PROMPT"] == "0"
+			assert env["GIT_CONFIG_KEY_0"] == f"http.{address}.extraheader"
+			assert env["GIT_CONFIG_VALUE_0"] == f"Authorization: Basic {basic}"
+			assert (env["GIT_CONFIG_KEY_1"], env["GIT_CONFIG_VALUE_1"]) == ("credential.helper", "")
+			asked.append(args[3])
+		return run(args, **options)
+
+	monkeypatch.setattr(subprocess, "run", observe)
+	approved = _commit(other, message="approved")
+	version_control_remote_py_module.push(branches={"book": approved}, tags={"v1": approved}, access=access, root=other)
+	held = version_control_remote_py_module.remote_names(access=access, root=other)
+	assert held.branches["book"] == held.tags["v1"] == approved
+	assert version_control_py_module.tags(root=other) == {}
+	version_control_remote_py_module.follow_branch("book", tag="v1", access=access, root=other)
+	assert version_control_branch_py_module.branch_commit("book", root=other) == approved
+	assert version_control_py_module.tags(root=other) == {"v1": approved}
+	assert version_control_py_module.tags(root=grove) == {}
+	assert asked == ["push", "ls-remote", "fetch"]
+
+
+def test_a_remote_tag_cannot_be_moved_onto_a_later_commit(grove: Path) -> None:
+	_remote(grove)
+	first = version_control_py_module.current_commit()
+	version_control_remote_py_module.push(branches={}, tags={"v1": first})
+	later = _commit(grove, message="later")
+	with pytest.raises(RuntimeError):
+		version_control_remote_py_module.push(branches={}, tags={"v1": later})
+	assert version_control_remote_py_module.remote_names().tags == {"v1": first}
+	assert not version_control_py_module.tags()
+
+
+def test_a_refusal_can_repeat_the_header_the_password_and_an_address_without_showing_any_sign_in(grove: Path) -> None:
+	bare = _remote(grove)
+	address = "https://example.invalid/owner/book.git"
+	_git("config", f"url.{bare}.insteadOf", address, root=grove)
+	access = version_control_remote_py_module.Access(address=address, username="reader", password="keep-private")
+	hook = bare / "hooks" / "pre-receive"
+	hook.parent.mkdir(exist_ok=True)
+	hook.write_text(
+		'#!/bin/sh\necho "no room for $GIT_CONFIG_VALUE_0 or keep-private https://one:p@ss@example.invalid/book" >&2\nexit 1\n',
+		encoding="utf-8",
+	)
+	hook.chmod(0o755)
+	with pytest.raises(RuntimeError) as refusal:
+		version_control_remote_py_module.push(
+			branches={"book": version_control_py_module.current_commit()}, tags={}, access=access
+		)
+	said = str(refusal.value)
+	assert "no room for" in said and "https://example.invalid/book" in said
+	assert "keep-private" not in said and "p@ss" not in said
+	assert base64.b64encode(b"reader:keep-private").decode() not in said
 
 
 # ---------------------------------------------------------------------------

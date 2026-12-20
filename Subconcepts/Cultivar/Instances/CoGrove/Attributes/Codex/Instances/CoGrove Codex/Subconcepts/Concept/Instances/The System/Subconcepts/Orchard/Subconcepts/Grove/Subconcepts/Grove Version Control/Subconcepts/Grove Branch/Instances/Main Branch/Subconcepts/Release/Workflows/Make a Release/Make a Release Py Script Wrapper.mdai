@@ -16,7 +16,7 @@ pycli make_a_release_py_script
 
 Run without flags to show `@The User` the `@Make a Release - Report` without moving anything. Only `--release` moves the `@Main Branch`. Under `@Make a Release - On the User's Word`, pass `--release` only after `@The User` approves the `@Make a Release - Report`.
 
-For a `@Release - Remote Release`, both forms take a few seconds to read from GitHub and neither waits for the `@Remote Quality Gate`.
+For a `@Release - Remote Release`, both forms take a few seconds to read from the forge and neither waits for the `@Remote Quality Gate`.
 
 ---
 
@@ -86,7 +86,7 @@ Once `@Make a Release` reads the `@Main Branch` and `@Staging Branch`, every res
 
 `remarks` lists notices for the reader in complete sentences. A notice might explain that the `@Main Branch` and `@Staging Branch` already point to the same commit, so the `@Release` only adds a tag.
 
-For a `@Release - Remote Release`, the `@Make a Release - Report` includes `remote_quality_gate` and `run` once `@Make a Release` checks the `@Remote Quality Gate`. The value of `remote_quality_gate` is `green`, `red`, `running` or `missing`. The `run` field contains the address of the run on GitHub or null if there is no run. Neither stdout nor stderr includes the token of the `@Grove`.
+For a `@Release - Remote Release`, the `@Make a Release - Report` includes `remote_quality_gate` and `run` once `@Make a Release` checks the `@Remote Quality Gate`. The value of `remote_quality_gate` is `green`, `red`, `running` or `missing`. The `run` field contains the address of the run on the forge or null if there is no run. Neither stdout nor stderr includes the token of the `@Grove`.
 
 ---
 
@@ -108,7 +108,7 @@ At least one `@Landing` has arrived since the last `@Release` and nothing blocks
 
 The `@Main Branch` now points to the same commit as the `@Staging Branch`. The result identifies that commit in `main_branch` and its tag in `version`.
 
-For a `@Release - Remote Release`, `page` is the address of the `@Release - Page`. If GitHub refused to publish the page, `page` is null and `page_error` explains why, but the `@Release` still stands.
+For a `@Release - Remote Release`, `page` is the address of the `@Release - Page`. If the forge refused to publish the page, `page` is null and `page_error` explains why, but the `@Release` still stands.
 
 For a `@Release - Remote Release`, `@Make a Release` advanced the `@Main Branch` and created the tag on the `@Remote Repository`. The `fetched` field indicates whether this `@Machine` received both updates. A failed local update leaves the `@Release` intact, with `fetched` set to false and `fetch_error` giving the reason.
 
@@ -120,7 +120,7 @@ The `@Release` cannot be made, and `reason` says why. Nothing moved, no tag was 
 
 A refusal can mean that nothing has landed since the last `@Release`. When an abbreviation identifies no single commit, read the report again and use the full id. For a `@Release - Local Release`, `@Version Control` refuses to move the `@Main Branch` while any folder has it open.
 
-For a `@Release - Remote Release`, the `@Remote Repository` may lack a token or be hosted outside GitHub. GitHub may be unreachable, refuse a read or refuse to advance the `@Main Branch`. A missing `@Remote Quality Gate` run for the current commit on the `@Staging Branch` also blocks the `@Release`.
+For a `@Release - Remote Release`, `@Forge Authentication` may fail to open the `@Remote Repository`. A read can fail or `@Version Control Remote` can refuse to advance the `@Main Branch`. A missing `@Remote Quality Gate` run for the current commit on the `@Staging Branch` also blocks the `@Release`.
 
 A refusal can also signal a state the `@Grove` should never reach. The history of the `@Staging Branch` may contain no `@Release` tag from which to count under `@Release - Versions - Where the Count Starts`. The `@Main Branch` may point to a commit outside that history, or the next `@Release` number may already tag a commit outside that history.
 
@@ -158,4 +158,4 @@ A `@Landing` arrived after the `@Make a Release - Report` was read, so the commi
 
 #### Means
 
-The `@Main Branch` advanced to the current commit on the `@Staging Branch`, but the missing tag leaves the `@Release` incomplete. The `reason` field contains the message from `@Version Control` or GitHub. Running `@Make a Release` again creates the missing tag.
+The `@Main Branch` advanced to the current commit on the `@Staging Branch`, but the missing tag leaves the `@Release` incomplete. The `reason` field contains the message from `@Version Control`. Running `@Make a Release` again creates the missing tag.

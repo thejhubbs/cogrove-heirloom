@@ -26,7 +26,7 @@ A merge commit keeps both sides as parents. The first follows the line that took
 
 A fetch brings over history. Its destination determines whether a local name moves. Reading a remote version leaves the open files alone. A pull can then advance to the commit the caller chose.
 
-The sign-in on this `@Machine` applies to ordinary transfers. `@GitHub Forge` supplies its own sign-in for the transfers it makes. `@Version Control Remote Py Module Wrapper - push` gives both transfers the selected names and disables `push.followTags` for that push. A report of a source address omits a sign-in embedded in its URL.
+The sign-in on this `@Machine` applies to ordinary transfers. For a signed transfer, `@Version Control Remote` supplies a header for the given address for that call alone. `@Version Control Remote Py Module Wrapper - push` gives each push the selected names and disables `push.followTags` for that push. A report of a source address omits a sign-in embedded in its URL.
 
 ---
 
@@ -50,7 +50,9 @@ If the primary folder moved, `git worktree repair "<folder>"` in the primary fol
 
 `git remote` lists the names. A failed listing leaves the answer unknown. `git remote get-url "<name>"` gives the address. A sign-in in the address stays private. To change the address after checking the old one, run `git remote set-url "<name>" "<address>"`. To drop the local link, run `git remote remove "<name>"`.
 
-`git config --local --get create-a-remote-repository.made` reads the address saved for unfinished setup. Exit 1 means no address was saved. Any other failure needs investigation. When the remote is confirmed gone and the `@Workflow` calls for clearing the saved address, use `git config --local --unset create-a-remote-repository.made`. Drop `origin` only if it still identifies that repository.
+### Read a Local Setting
+
+`git config --local --get "<key>"` reads a setting in this repository. Exit 1 means no value was saved. Any other failure needs investigation. When the `@Workflow` calls for clearing the setting, use `git config --local --unset "<key>"`.
 
 ### Review a Remote Version
 
@@ -96,6 +98,6 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 The `git` and `git identity` findings under `@Check a Grove - Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
 
-The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The three `git config` lines in `@Remote Quality Gate` at `/.github/workflows/quality-gate.yml` give the tests a name, email and default line of work.
+The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The three `git config` lines in `@GitHub Forge - Assets Table - Workflow File` give the tests a name, email and default line of work.
 
 The `git` invocations and `GIT_` settings in the setup and assertions of `@Py Module Test` files and `conftest.py` exercise the implementation on temporary repositories.
