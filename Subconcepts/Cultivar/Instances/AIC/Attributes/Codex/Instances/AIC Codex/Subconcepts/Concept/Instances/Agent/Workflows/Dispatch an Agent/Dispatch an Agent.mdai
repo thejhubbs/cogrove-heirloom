@@ -6,7 +6,7 @@ How an `@Agent` is dispatched by a `@Py Script`.
 
 ## `@Tag Hook`
 
-### `@Unattended AI Session`
+### `@Unattended Agent`
 
 The dispatched `@Agent` has nobody in its `@AI Chat`, even while `@The User` is talking with the `@Agent` that asked for the dispatch.
 
