@@ -1,0 +1,40 @@
+# Review a Backlog Item Skill Wrapper
+
+Review a backlog card, pick up unfinished work, check whether a fix landed.
+
+---
+
+## Use
+
+```
+`@Review a Backlog Item Skill`
+`@Backlog Item`: <Backlog Item>
+```
+
+---
+
+## Arguments Table
+
+### `@Backlog Item`
+
+#### Description
+
+The card to review at any stage. The card itself may be updated. The work it describes will be carried out when `@The User` has asked for it.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` on where the work stands.
+
+---
+
+## Promise
+
+Work left open will be ready to pick up from the card alone. Work called finished will have been checked against what `@The User` needed in the first place.
