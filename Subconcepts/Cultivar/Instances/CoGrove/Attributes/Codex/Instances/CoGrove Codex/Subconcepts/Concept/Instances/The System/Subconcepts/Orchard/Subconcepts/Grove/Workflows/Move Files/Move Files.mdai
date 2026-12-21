@@ -6,7 +6,15 @@ The one way to rename or move a file or a `@Folder`, so that everything that nam
 
 ## Commits Only What It Wrote
 
-A move commits what it moved and what it rewrote, and nothing another actor left unfinished. An untracked file moves or is rewritten on disk and stays uncommitted. A move that would commit a file holding uncommitted changes is refused before anything moves, and names each such file for its owner to commit.
+A move commits each tracked file it moves or rewrites. Before the first move, `@Move Files` checks both histories for unfinished work in the way and names each file for its author to commit. A new shared file moves or follows a rename on disk and stays uncommitted.
+
+---
+
+## Keeps Private Files Private
+
+In the `@Grove - Primary`, `@Artifact History` records both sides of a private move and every private reference the move rewrites. A shared commit message keeps private names out. A move that would put an `@Artifact` among shared files stops before anything moves.
+
+When another author changes an `@Artifact` during a move, `@Move Files` leaves the draft to its author and reports where the move stopped. If a private save fails after the shared commit, the report names the private paths to retry.
 
 ---
 
