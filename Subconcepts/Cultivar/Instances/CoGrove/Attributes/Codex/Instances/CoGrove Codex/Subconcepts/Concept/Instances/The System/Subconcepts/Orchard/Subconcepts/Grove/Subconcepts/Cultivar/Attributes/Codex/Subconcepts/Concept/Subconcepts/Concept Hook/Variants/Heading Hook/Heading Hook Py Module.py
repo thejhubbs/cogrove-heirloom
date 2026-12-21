@@ -1,12 +1,17 @@
-from collections.abc import Callable, Iterator
+import importlib
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from types import ModuleType
+from typing import Literal
 
 import py_bootstrap
 
 import concept_reference_py_module
+import py_lib_py_module
 import system_probe_py_module
 from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNode
 
@@ -105,3 +110,103 @@ def collect(heading_hook: str) -> list[dict]:
 					"answer": _answer(mdai_heading_node),
 				})
 	return sorted(sections, key=lambda section: (section["concept"].casefold(), section["path"]))
+
+
+# ---------------------------------------------------------------------------
+# Running
+# ---------------------------------------------------------------------------
+
+def consumer_module(section: dict) -> ModuleType:
+	name = py_lib_py_module.identifier_from_concept(section["concept"])
+	return importlib.import_module(name + "_py_module")
+
+
+@dataclass(frozen=True, kw_only=True)
+class Response:
+	reference: str
+	section: dict | None
+	status: Literal["ok", "warn", "fail"]
+	value: object = None
+	error: str | None = None
+
+
+def _message(exc: Exception) -> str:
+	return str(exc).strip() or type(exc).__name__
+
+
+@dataclass(frozen=True, kw_only=True)
+class Hook:
+	reference: str
+	respond: Callable[[dict, object], object]
+	on_error: Literal["warn", "fail"]
+	problem: Callable[[object], str | None] | None = None
+
+	def __post_init__(self) -> None:
+		if self.on_error not in ("warn", "fail"):
+			raise ValueError("on_error must be 'warn' or 'fail'")
+
+	def gather(self, *, report_error: Callable[[Response], object]) -> list:
+		entries = []
+		for response in self._responses(gather=True):
+			if response.status == "ok":
+				entries.extend(response.value)
+			else:
+				entries.append(report_error(response))
+		return entries
+
+	def _responses(self, *, result: object = None, gather: bool = False) -> list[Response]:
+		try:
+			sections = collect(self.reference)
+		except Exception as exc:
+			return [Response(reference=self.reference, section=None, status=self.on_error, error=_message(exc))]
+
+		responses = []
+		for section in sections:
+			value = None
+			try:
+				value = self.respond(section, result)
+				if gather and not isinstance(value, list):
+					raise TypeError("Expected a list of entries")
+				error = self.problem(value) if self.problem is not None else None
+			except Exception as exc:
+				error = _message(exc)
+			responses.append(Response(
+				reference=self.reference, section=section, value=value,
+				status="ok" if error is None else self.on_error, error=error,
+			))
+		return responses
+
+
+@dataclass(frozen=True, kw_only=True)
+class Outcome:
+	before: list[Response]
+	result: object
+	succeeded: bool
+	after: list[Response]
+	error: str | None = None
+
+	@property
+	def ok(self) -> bool:
+		return self.succeeded and all(response.status != "fail" for response in self.after)
+
+
+def run(
+	*,
+	before: Iterable[Hook] = (),
+	operation: Callable[[list], object],
+	succeeded: Callable[[object], bool] | None = None,
+	after: Iterable[Hook] = (),
+) -> Outcome:
+	prepared = [response for hook in before for response in hook._responses()]
+	if any(response.status == "fail" for response in prepared):
+		return Outcome(before=prepared, result=None, succeeded=False, after=[])
+
+	result = None
+	try:
+		result = operation([response.value for response in prepared if response.status == "ok"])
+		success = succeeded is None or succeeded(result)
+	except Exception as exc:
+		return Outcome(before=prepared, result=result, succeeded=False, after=[], error=_message(exc))
+
+	followed = [response for hook in after for response in hook._responses(result=result)] if success else []
+	return Outcome(before=prepared, result=result, succeeded=success, after=followed)

@@ -1,4 +1,3 @@
-import importlib
 import json
 import os
 import re
@@ -484,8 +483,9 @@ def _check_node_modules(root: Path) -> dict:
 	return _result(name, status=_OK, detail="npm ls finds node_modules/ in line with package.json")
 
 
-def _contribution(concept: str, *, root: Path, environ: Mapping[str, str], on_error: str) -> tuple[str, str]:
-	module = importlib.import_module(py_lib_py_module.identifier_from_concept(concept) + "_py_module")
+def _contribution(section: dict, *, root: Path, environ: Mapping[str, str], on_error: str) -> tuple[str, str]:
+	concept = section["concept"]
+	module = heading_hook_py_module.consumer_module(section)
 	answer = module.check_grove(root=root, environ=environ)
 	if not isinstance(answer, tuple) or len(answer) != 2:
 		raise ValueError(f"{concept}.check_grove must return (status, detail)")
@@ -495,35 +495,32 @@ def _contribution(concept: str, *, root: Path, environ: Mapping[str, str], on_er
 	return status, detail
 
 
-def _requirements(root: Path, *, environ: Mapping[str, str], names: set[str]) -> list[dict]:
+def _requirement(section: dict, *, root: Path, environ: Mapping[str, str], names: set[str]) -> dict:
+	heading = section["answer"].partition("\n")[0]
+	match = _CHECK_HEADING.fullmatch(heading)
+	if not match or match[1] in names:
+		names.add(f"{section['concept']} requirements")
+		if match:
+			raise ValueError(f"Duplicate check name {match[1]!r}")
+		raise ValueError("Expected ### <check name> (warn on error) or ### <check name> (fail on error)")
+	name, on_error = match.groups()
+	names.add(name)
 	try:
-		sections = heading_hook_py_module.collect(_CHECKS_ITS_REQUIREMENTS)
-	except Exception as exc:  # noqa: BLE001 - report the gap even when `@Version Control` is unavailable
-		return [_result(
-			"requirement checks",
-			status=_FAIL,
-			detail=f"Could not collect {_CHECKS_ITS_REQUIREMENTS}. Check `@Version Control` and the hook, then rerun. {type(exc).__name__}: {exc}",
-		)]
+		status, detail = _contribution(section, root=root, environ=environ, on_error=on_error)
+	except Exception as exc:
+		status, detail = on_error, f"{type(exc).__name__}: {exc}"
+	return _result(name, status=status, detail=detail)
 
-	checks = []
-	for section in sections:
-		concept = section["concept"]
-		name = f"{concept} requirements"
-		on_error = _FAIL
-		try:
-			heading = section["answer"].partition("\n")[0]
-			match = _CHECK_HEADING.fullmatch(heading)
-			if not match:
-				raise ValueError("Expected ### <check name> (warn on error) or ### <check name> (fail on error)")
-			if match[1] in names:
-				raise ValueError(f"Duplicate check name {match[1]!r}")
-			name, on_error = match.groups()
-			status, detail = _contribution(concept, root=root, environ=environ, on_error=on_error)
-		except Exception as exc:  # noqa: BLE001 - the next check may still work
-			status, detail = on_error, f"{type(exc).__name__}: {exc}"
-		names.add(name)
-		checks.append(_result(name, status=status, detail=detail))
-	return checks
+
+def _reported(response: heading_hook_py_module.Response) -> dict:
+	if response.section is None:
+		return _result(
+			"requirement checks", status=_FAIL,
+			detail=f"Could not collect {response.reference}. Check `@Version Control` and the hook, then rerun. {response.error}",
+		)
+	if response.value is None:
+		return _result(f"{response.section['concept']} requirements", status=_FAIL, detail=response.error)
+	return response.value
 
 
 # ---------------------------------------------------------------------------
@@ -545,7 +542,9 @@ def check(
 	# and the harness it reads all belong to this one.
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	env: Mapping[str, str] = os.environ if environ is None else environ
-	with heading_hook_py_module.one_scan():
+	names: set[str] = set()
+
+	def built_in_checks(_):
 		checks = [
 			_guard(name="commands", run=lambda: _check_commands(root)),
 			_guard(name="python venv", run=lambda: _check_python_venv(root)),
@@ -556,9 +555,23 @@ def check(
 			_guard(name="probe caches", run=lambda: _check_probe_caches(root)),
 			_guard(name="node modules", run=lambda: _check_node_modules(root)),
 		]
-		checks.extend(_requirements(root, environ=env, names={item["name"] for item in checks}))
+		names.update(item["name"] for item in checks)
+		return checks
+
+	with heading_hook_py_module.one_scan():
+		report = heading_hook_py_module.run(
+			operation=built_in_checks,
+			after=[heading_hook_py_module.Hook(
+				reference=_CHECKS_ITS_REQUIREMENTS,
+				respond=lambda section, _: _requirement(section, root=root, environ=env, names=names),
+				on_error="fail",
+				problem=lambda check: check["detail"] if check["status"] == _FAIL else None,
+			)],
+		)
+	if report.error is not None:
+		raise RuntimeError(report.error)
 	return {
-		"ok": all(item["status"] != _FAIL for item in checks),
+		"ok": report.ok and all(item["status"] != _FAIL for item in report.result),
 		"root": str(root),
-		"checks": checks,
+		"checks": [*report.result, *map(_reported, report.after)],
 	}

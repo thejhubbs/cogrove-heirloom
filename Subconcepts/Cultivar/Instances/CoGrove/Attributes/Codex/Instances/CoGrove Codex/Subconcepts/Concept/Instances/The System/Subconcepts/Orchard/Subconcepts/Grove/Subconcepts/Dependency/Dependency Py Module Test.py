@@ -56,13 +56,31 @@ def test_a_malformed_section_names_its_file(monkeypatch, answer: str) -> None:
 		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
+# A broken list from the desk must leave the shelves free to report.
+def test_a_bad_requirement_in_each_file_reaches_the_reader(monkeypatch) -> None:
+	_answers(monkeypatch, answers=[
+		("Desk.mdai", "### Commands"),
+		("Ledger.mdai", "### Connectors\n\n#### Calendar"),
+		("Shelves.mdai", "### Unrecognized"),
+	])
+	with pytest.raises(ValueError) as raised:
+		dependency.requirements(py_bootstrap.GROVE_FOLDER_ROOT)
+	message = str(raised.value)
+	assert "Desk.mdai needs one H4" in message
+	assert "Shelves.mdai has an unexpected" in message
+	assert "Ledger.mdai" not in message
+	assert len(message.splitlines()) == 1
+
+
 def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 	def unavailable(hook):
 		raise RuntimeError("cannot list files")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
-	with pytest.raises(installer.InstallDependenciesError, match="git ls-files"):
+	with pytest.raises(installer.InstallDependenciesError, match="git ls-files") as raised:
 		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
+	assert "Depends On" in str(raised.value)
+	assert "Keeps Files Out of Version Control" in str(raised.value)
 
 
 def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:

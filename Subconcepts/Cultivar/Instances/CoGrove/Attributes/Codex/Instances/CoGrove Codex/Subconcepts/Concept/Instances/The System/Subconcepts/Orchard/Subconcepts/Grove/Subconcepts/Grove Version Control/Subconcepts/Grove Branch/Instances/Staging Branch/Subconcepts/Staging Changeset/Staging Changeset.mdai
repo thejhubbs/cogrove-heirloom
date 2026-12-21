@@ -18,7 +18,7 @@ A `@Staging Changeset` from a `@Work Grove` takes its name from the `@Work Grove
 
 ## Its Title and Summary
 
-The title says what changed, just as `@Commit a Writeset - The Message - Title` does. Each `@Landing` takes its title and summary from the `@Staging Changeset`, so the history of the `@Staging Branch` shows one titled merge commit per `@Staging Changeset`.
+The title says what changed, just as `@Commit a Writeset Standard - The Message - Title` does. Each `@Landing` takes its title and summary from the `@Staging Changeset`, so the history of the `@Staging Branch` shows one titled merge commit per `@Staging Changeset`.
 
 ---
 

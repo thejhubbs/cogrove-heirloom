@@ -6,11 +6,11 @@ Works out the key information about each file and reports it, so that a file can
 
 ## Overview
 
-Reads `@The System` as the `@Grove` holds it: every `@Cultivar` of the `@Cultivar - Ecosystem`, each `@Source File` inside one, and each `## Root File`, whether it is committed or not.
+By default, `@System Probe` describes the `@Grove` at its current commit. A caller can ask it to describe the files on disk, including `@Version Control - Uncommitted` changes.
 
-Reveals identity information about each file as it relates to `@The System`.
+The choice applies to both file names and contents. Either way, `@System Probe` covers every `@Source File` in every `@Cultivar` of the `@Cultivar - Ecosystem` and each `## Root File`.
 
-A filter narrows what comes back.
+Both views use the same filters and the same `## Record` format.
 
 ---
 

@@ -16,7 +16,9 @@ Where several files declare the same requirement, `@Check a Grove` gives every d
 
 ### Depends On
 
-On the file that needs something, give each kind below an H3 and each name under it an H4. Use the names below for the kinds. Leave out kinds with no entries. `@Install Dependencies` and `@Check a Grove` collect every such section before they act.
+On the file that needs something, give each kind below an H3 and each name under it an H4. Use the names below for the kinds. Leave out kinds with no entries.
+
+Before combining the requirements, `@Install Dependencies` and `@Check a Grove` collect and read every section. A section they cannot read fails the install before it writes anything and fails each check that needs those declarations. The report names each faulty file. A failed search names the `@Heading Hook`.
 
 ---
 

@@ -94,7 +94,7 @@ str
 
 ## collect_declarations
 
-Read `@Dependency Py Module Wrapper - requirements` and `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control` in this `@Grove`. A malformed section or a file left to move under `@Install Dependencies - Before Writing` raises `InstallDependenciesError`.
+Read `@Dependency - Provides a Heading Hook - Depends On` and `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control` in this `@Grove`. `@Dependency Py Module Wrapper - read_declarations` combines the answers only when every section can be read. `InstallDependenciesError` names each section that failed, each search that failed or the files left to move under `@Install Dependencies - Before Writing`.
 
 ### Use
 

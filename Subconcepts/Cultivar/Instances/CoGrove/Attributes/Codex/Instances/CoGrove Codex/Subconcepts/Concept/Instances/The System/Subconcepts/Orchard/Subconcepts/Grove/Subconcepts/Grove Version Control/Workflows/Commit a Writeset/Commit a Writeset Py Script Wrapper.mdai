@@ -20,7 +20,7 @@ pycli commit_a_writeset_py_script
 
 #### Description
 
-Under `@Commit a Writeset - The Message`, use a title of at most 72 characters and leave a blank line before any further text. `@Commit a Writeset` refuses other formats.
+Under `@Commit a Writeset Standard - The Message`, use a title of at most 72 characters and leave a blank line before any further text. `@Commit a Writeset` refuses other formats.
 
 #### Required
 

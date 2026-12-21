@@ -24,7 +24,7 @@ Each `@Workflow` that brings work into a `@Grove` leaves installation to `@Insta
 
 ### Each Participating `@Concept`
 
-Once `@Install Dependencies` succeeds, `@Install What Arrived` collects every section for `### Runs When Work Arrives`. A failure in one leaves the others free to run.
+Each `@Concept` under `### Runs When Work Arrives` works with the packages just installed and the code that arrived.
 
 ### What the `@Grove` Still Lacks
 
@@ -38,7 +38,9 @@ Once `@Install Dependencies` succeeds, `@Install What Arrived` collects every se
 
 A `@Concept` uses this `@Heading Hook` when it needs to bring something outside `@Version Control` into line with the files that arrived. On its `@Spec`, the `@Concept` says what it brings up to date.
 
-For each section, `@Install What Arrived` calls `install()` on the `@Py Module` of the `@Concept` with no arguments. The `@Function` returns a list of steps in the form `@Install What Arrived Py Module Wrapper - step` gives.
+After `@Install Dependencies` succeeds, `@Install What Arrived` collects the sections and calls `install()` on the `@Py Module` of each responding `@Concept` with no arguments. The `@Function` returns a list of steps in the form `@Install What Arrived Py Module Wrapper - step` gives.
+
+An error collecting the sections or running a response fails the installation. A failed response leaves every other response free to run. The final check runs even when the installation fails.
 
 Since `@Install What Arrived` calls `install()` on every arrival, each `@Concept` decides whether it has work to do. It holds back any step that could lose work of `@The User` and reports the reason for an `@Agent` to judge.
 

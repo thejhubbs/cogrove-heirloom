@@ -91,6 +91,35 @@ def test_a_writeset_matching_head_is_not_returned_as_committed_during_a_merge(
 		grove_version_control_py_module.commit_writeset([spec], message="again")
 
 
+# We submit the same wording twice, then keep it when the other branch comes in.
+def test_only_the_merge_needs_a_new_commit_when_the_files_already_match(grove: Path) -> None:
+	_diverge(grove)
+	theirs = _git("rev-parse", "theirs", root=grove).strip()
+	draft = _write(grove, rel="notes.txt", text="private notes")
+	shared = _write(grove, rel="shared.txt", text="revised wording")
+
+	ours = grove_version_control_py_module.commit_writeset([shared], message="revise wording")
+	assert _git("show", "HEAD:shared.txt", root=grove) == "revised wording"
+	assert grove_version_control_py_module.commit_writeset([shared], message="again") == ours
+
+	with grove_version_control_py_module.merge_turn() as mine:
+		assert mine
+		opened = grove_version_control_py_module.merge_in(
+			theirs, label="theirs", base={}, generated_paths=set, regenerate=list, open_merge=True
+		)
+		assert opened["status"] == "opened"
+		shared.write_text("revised wording", encoding="utf-8")
+		result = grove_version_control_py_module.conclude_merge_in(
+			base={}, generated_paths=set, regenerate=list
+		)
+
+	assert result["status"] == "brought_in"
+	assert _git("diff", "--name-only", ours, "HEAD", root=grove) == ""
+	assert _git("show", "-s", "--format=%P", "HEAD", root=grove).split() == [ours, theirs]
+	assert draft.read_text(encoding="utf-8") == "private notes"
+	assert _git("status", "--porcelain", root=grove).splitlines() == ["?? notes.txt"]
+
+
 def test_the_staging_branch_is_read_from_git(grove: Path) -> None:
 	assert grove_version_control_py_module.staging_branch_commit() is None
 	_git("branch", "staging", root=grove)

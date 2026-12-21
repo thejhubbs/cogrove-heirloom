@@ -1,41 +1,105 @@
 # Grove Maturity
 
-How far along a `@Grove` is, so that whoever works in it gives the work what it needs now, and nothing it needs later.
+What deserves attention in a `@Grove` now and what can wait.
 
 ---
 
 ## What the Work Is Held To
 
-The `@Spec` of a `@Grove` names one of the levels here, and one that names none is at `## Pre-Alpha`. `@The User` alone moves it.
+The promises of a `@Grove` can reach well ahead of the work. The stage named in its `@Spec` says how much of that distance to cover now. A `@Grove` whose `@Spec` names no stage is at `## Pre-Alpha`.
 
-A level is what the work is held to, and no sign that anyone uses the `@Grove`. An `@Agent` counts on nobody using it but whoever `@The User` has named. A risk that belongs to a later level is said once, in a sentence, and the work goes on.
+An `@Agent` counts only the people `@The User` has named as users of the `@Grove`. A risk that belongs to a later stage gets one sentence and the work goes on.
 
-Where the `@Grove` has a `@Grove Charter`, the `@Grove Charter` says where the application is headed. Its level says how far it has come.
+---
+
+## Moving On
+
+To judge whether a `@Grove` is ready to move on, an `@Agent` tests far enough to answer the present stage's questions under `### When to Go On` with confidence. When the answers are yes, the `@Agent` shows `@The User` what settled them and recommends the next stage. `@The User` alone moves the `@Grove`.
+
+A trial that takes its maker a day to set up can still prove an idea works. Making the idea easy for someone else to try is the work of `## Alpha`.
+
+A `@Grove` can stay at any stage. Its `@Grove Charter`, where it has one, says where the application is headed. A tool that does one job well can reach `@Horizon - Production` and stay at `## Gamma` for good.
 
 ---
 
 ## Pre-Alpha
 
-Whoever is building the `@Grove` is finding out whether the idea works. The work goes to the quickest thing that shows it, and anything can be thrown away.
+A proof of principle settles whether the idea behind the `@Grove` can work.
+
+### Focus
+
+Put the hardest assumption to the simplest test that could prove it wrong. The maker can do the rest, and anything built for the trial can go.
+
+### When to Go On
+
+Has the hardest part worked under the conditions that matter? Can the maker show how to put it to use in a case worth building for?
 
 ---
 
 ## Alpha
 
-A few people use the `@Grove`, or nobody yet, and they expect it to break. The work goes to the main thing the `@Grove` is for, until that works from start to finish, in the simplest way that does it.
+A prototype lets a few people try the `@Grove` with its maker there to help. They expect it to change.
 
-A change is free to break what came before it, and says so. Nothing is built for an older version, for a copy somebody else has, or for a case that has not come up.
+### Focus
+
+Give someone the simplest way to do the main thing the `@Grove` is for, from start to finish. Watch where they need help. Say what a change will break. Keeping earlier versions working can wait.
+
+### When to Go On
+
+Can someone finish the work and see what the `@Grove` did for them? Have the trials settled what belongs in the first version?
 
 ---
 
 ## Beta
 
-People do real work with the `@Grove`. The work goes to keeping each promise of its `@Spec`, and to mending what fails them.
+A preview lets people try the first version of the `@Grove` on their own.
 
-A change that breaks what people have comes with the steps that bring them across.
+### Focus
+
+Make the `@Grove` dependable in ordinary use. Follow a newcomer from the first step through a likely mistake and back to work. A change that breaks what people have comes with the steps to bring them across.
+
+### When to Go On
+
+Can someone get started and finish without a walkthrough? Can they recover from common mistakes without losing their work or exposing anyone else's?
 
 ---
 
-## Production
+## Gamma
 
-People depend on the `@Grove`. Where the `@Grove` has a `@Grove Charter`, the application meets its `@Horizon - Production`. A change that would break what people have is announced before it is made, and waits until there is a way across.
+A utility does one job well enough that people keep coming back to it.
+
+### Focus
+
+Make that job easy to learn and quick to repeat. Look for the step that costs a little every time someone does it.
+
+### When to Go On
+
+Do people who rely on the `@Grove` keep carrying their work elsewhere for the same next step? Would joining the two jobs spare them that trouble and keep the first job simple?
+
+---
+
+## Delta
+
+A suite brings together jobs that use each other's results.
+
+### Focus
+
+Let work done in one place carry through to the next. Someone who corrects a mistake should only have to correct it once.
+
+### When to Go On
+
+Do others want to build on the `@Grove` themselves? Are the parts they need stable enough to promise them continued use?
+
+---
+
+## Epsilon
+
+A platform lets others build on the `@Grove`. A change can reach work its maker has never seen.
+
+### Focus
+
+Keep the `@Grove` available and make clear who can change what. Before making a change that would break someone else's work, give them notice, time and a way to adapt.
+
+### What to Sustain
+
+Can someone build on the `@Grove` without the maker's help? Does what they built keep working as the `@Grove` changes?

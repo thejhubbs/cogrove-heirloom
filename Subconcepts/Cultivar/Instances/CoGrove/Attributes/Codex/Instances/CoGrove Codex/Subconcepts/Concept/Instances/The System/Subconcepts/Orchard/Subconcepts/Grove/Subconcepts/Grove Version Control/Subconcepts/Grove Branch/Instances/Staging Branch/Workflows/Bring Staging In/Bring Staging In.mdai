@@ -34,13 +34,13 @@ When no decision is needed, `@Bring Staging In` concludes the merge so an unatte
 
 ## Generated Files Are Regenerated
 
-`@Bring Staging In` never merges generated files. When a generated file conflicts, `@Bring Staging In` regenerates it from the merged tree without letting anything read its conflict markers. If a violation of `@Mdai Linter Standard - Ecosystem Rules` prevents regeneration, `@Bring Staging In` finishes the merge with the existing generated files, reports the problem and leaves it to the `@Quality Gate`.
+`@Bring Staging In` merges the sources and regenerates the files they produce. No reader sees conflict markers in a generated file. Under `@Grove Version Control - Commit`, a failure to regenerate stops the merge before it makes a commit.
 
 ---
 
 ## A Blocked Merge Says Why
 
-Before opening a merge, `@Bring Staging In` names each file that blocks it. The merge stops if it would take in someone’s unfinished work or change a file that is `@Version Control - Uncommitted`. Only the owner can clear the obstruction by committing the file.
+The merge stops if it would include anyone's `@Version Control - Uncommitted` changes or change a file that holds them. Before opening the merge, `@Bring Staging In` names each such file and waits for its owner to commit it.
 
 `@Bring Staging In` never overwrites a file that is not `@Version Control - Tracked`, even if the file is `@Version Control - Ignored`. If the `@Staging Branch` contains a file at the same path, `@Bring Staging In` lists each conflicting path and opens no merge. Only the owner can move the file aside to clear the path.
 
@@ -48,7 +48,7 @@ Before opening a merge, `@Bring Staging In` names each file that blocks it. The 
 
 ## Nothing Is Lost
 
-While the merge is open, `@Bring Staging In` leaves all other edits in the `@Grove` alone. The merge commit includes only the files the merge touched and the generated files.
+While the merge is open, `@Bring Staging In` leaves all other edits in the `@Grove` alone. Only the merged work, the chosen resolutions and the files they produce enter the merge commit.
 
 ---
 

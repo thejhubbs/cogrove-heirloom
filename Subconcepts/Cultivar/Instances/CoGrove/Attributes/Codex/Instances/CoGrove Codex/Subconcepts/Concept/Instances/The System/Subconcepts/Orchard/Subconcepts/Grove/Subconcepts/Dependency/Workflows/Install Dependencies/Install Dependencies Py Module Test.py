@@ -104,6 +104,23 @@ def test_bad_ranges_name_the_file_before_writing_anything(tmp_path: Path, kind: 
 	assert not (tmp_path / ".venv").exists()
 
 
+# The reader needs two tools and a place for drafts. Each file has its own problem.
+def test_each_bad_file_is_reported_before_the_install_can_write(tmp_path: Path, monkeypatch) -> None:
+	_write_dependency(tmp_path, concept="Desk", packages=[("paper", "==1")])
+	_write_dependency(tmp_path, concept="Reader", packages=[], commands=[("press", "newest")])
+	_write_dependency(tmp_path, concept="Drafts", packages=[], ignore=[])
+	_write_dependency(tmp_path, concept="Shelf", packages=[], ignore=["*.shelf"])
+	monkeypatch.setattr(install_dependencies_py_module, "_combine", lambda _: pytest.fail("combined incomplete declarations"))
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
+		install_dependencies_py_module.install(tmp_path)
+	message = str(raised.value)
+	assert "Desk.mdai declares paper" in message
+	assert "Reader.mdai declares press" in message
+	assert "Drafts.mdai needs a closed fence" in message
+	assert "Shelf.mdai" not in message
+	assert all(path.suffix == ".mdai" for path in tmp_path.iterdir())
+
+
 def test_prereleases_and_compound_ranges_keep_their_meaning(tmp_path: Path) -> None:
 	_write_dependency(
 		tmp_path, concept="Reader", packages=[("paper", ">=1.0rc1, !=1.2.*, <2")],

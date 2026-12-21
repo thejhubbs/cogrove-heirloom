@@ -52,7 +52,7 @@ str
 
 ## step
 
-One step as a report holds it: `step`, its name, `state`, `command_line`, `reason` where one is given, and whatever else the caller adds.
+One step as a report holds it, with `step` for its name, `state`, `command_line` and whatever else the caller adds. A `FAILED` or `HELD` step needs a `reason`. Each field must travel in JSON.
 
 ### Use
 
@@ -166,7 +166,7 @@ str
 
 ## install_concepts
 
-Collect `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives` in the `@Grove` whose code is running. Call `install()` on the `@Py Module` of each responding `@Concept` in name order and return every step. A failed import or call gives one `FAILED` step and the remaining calls still run.
+Collect `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives` in the `@Grove` whose code is running. Call `install()` on the `@Py Module` of each responding `@Concept` in name order and return every step. A failed search gives one `FAILED` step naming the hook. A failed import, failed call or malformed list of steps gives one `FAILED` step naming the `@Concept` and the remaining calls still run.
 
 ### Use
 

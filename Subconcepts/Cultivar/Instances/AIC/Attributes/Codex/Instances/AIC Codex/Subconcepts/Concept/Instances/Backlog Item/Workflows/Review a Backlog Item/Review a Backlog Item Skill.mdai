@@ -39,7 +39,9 @@ Read `@Concern`, `@Backlog Item`, `@Backlog Item Standard` and `@Backlog Item Fi
 
 Under `@Backlog Item Standard - Claiming a Card`, check that the card is available. If someone else's claim stands, stop here, leave the card untouched and say why in the `@AI Chat - Report`. Otherwise claim it now.
 
-The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`. Decide for yourself which stage the work has reached.
+The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`.
+
+Judge the `@Backlog Item - Readiness` by how far the work has come and the `@Backlog Item - Category` by what matters at the present `@Grove Maturity`. A card can be ready to carry out and still deserve to wait.
 
 ---
 

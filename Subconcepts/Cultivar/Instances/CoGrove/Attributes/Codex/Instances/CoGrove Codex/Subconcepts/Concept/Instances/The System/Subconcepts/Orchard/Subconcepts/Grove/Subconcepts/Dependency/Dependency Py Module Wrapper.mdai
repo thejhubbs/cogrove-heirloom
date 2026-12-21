@@ -10,16 +10,27 @@ import dependency_py_module
 
 ---
 
-## sections
+## DEPENDS_ON
 
-Read a `@Heading Hook` of `@Dependency` or `@Install Dependencies` with `@Heading Hook Py Module Wrapper - collect`. For each answer return the name of its `@Concept`, the `@Grove - Path` of the file and the `@Mdai Heading` with the answer under it.
+The `@Concept Reference` of `@Dependency - Provides a Heading Hook - Depends On`.
+
+### Type
+
+str
+
+---
+
+## read_declarations
+
+Use `@Heading Hook Py Module Wrapper - run` to read the required declarations of this `@Grove` before combining them. The caller supplies the work for one section of each kind.
 
 ### Use
 
 ```
-sections(
+read_declarations(
 	<root>,
-	hook=<hook>
+	before=<before>,
+	combine=<combine>
 )
 ```
 
@@ -35,6 +46,67 @@ sections(
 
 Path
 
+#### before
+
+##### Description
+
+The `@Heading Hook Py Module Wrapper - Hook` for each kind of declaration. Each one has `on_error="fail"` because the set must be complete.
+
+##### Required
+
+##### Type
+
+list[heading_hook_py_module.Hook]
+
+#### combine
+
+##### Description
+
+Combine the values in the order of the hooks and the sections each one found.
+
+##### Required
+
+##### Type
+
+Callable[[list], Result]
+
+### Returns
+
+#### Type
+
+Result
+
+### Raises
+
+`ValueError` if the caller is in another `@Grove`, any search or section failed or the answers could not be combined. A failure before combining names each failed search or section.
+
+---
+
+## section
+
+Read one answer from `@Heading Hook Py Module Wrapper - collect` as an `@Mdai Heading` under the name of the `@Heading Hook`.
+
+### Use
+
+```
+section(
+	<answer>,
+	hook=<hook>
+)
+```
+
+### Arguments Table
+
+#### answer
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
 #### hook
 
 ##### Required
@@ -47,11 +119,43 @@ str
 
 #### Type
 
-list[tuple[str, str, MdaiHeadingNode]]
+MdaiHeadingNode
 
 ### Raises
 
-`ValueError` if the caller is in another `@Grove`, the files cannot be listed or a section has the wrong name.
+`ValueError` if the section has the wrong name or cannot be read.
+
+---
+
+## requirements_in
+
+Read the requirements from one answer to `@Dependency - Provides a Heading Hook - Depends On`. A malformed section raises `ValueError` naming its file.
+
+### Use
+
+```
+requirements_in(
+	<answer>
+)
+```
+
+### Arguments Table
+
+#### answer
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Returns
+
+#### Type
+
+list[Requirement]
 
 ---
 
@@ -63,7 +167,7 @@ The `kind`, `name` and `value` of one entry under `@Dependency - Provides a Head
 
 ## requirements
 
-Read the entries of `@Dependency - Provides a Heading Hook - Depends On` in the order `## sections` gives them.
+Read the entries of `@Dependency - Provides a Heading Hook - Depends On` in the order `@Heading Hook Py Module Wrapper - collect` gives them.
 
 ### Use
 
@@ -93,7 +197,7 @@ list[Requirement]
 
 ### Raises
 
-`ValueError` naming a file with a malformed section or when `## sections` cannot read it.
+`ValueError` from `## read_declarations` naming the failed search or each faulty file.
 
 ---
 

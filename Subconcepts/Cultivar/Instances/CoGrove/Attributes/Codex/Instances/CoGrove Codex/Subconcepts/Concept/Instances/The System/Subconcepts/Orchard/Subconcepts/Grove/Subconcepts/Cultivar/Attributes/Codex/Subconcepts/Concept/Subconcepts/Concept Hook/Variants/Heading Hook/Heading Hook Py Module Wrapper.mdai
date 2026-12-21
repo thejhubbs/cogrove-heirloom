@@ -83,3 +83,205 @@ one_scan()
 #### Type
 
 Iterator[None]
+
+---
+
+## consumer_module
+
+Load the `@Py Module` of the `@Concept Hook - Consumer` that supplied a section.
+
+### Use
+
+```
+consumer_module(
+	<section>
+)
+```
+
+### Arguments Table
+
+#### section
+
+##### Description
+
+One entry from `## collect`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Returns
+
+#### Type
+
+ModuleType
+
+---
+
+## Hook
+
+A declaration for one `@Heading Hook`. Supply each argument by name.
+
+### reference
+
+The `@Concept Reference` that `## collect` takes.
+
+### respond
+
+The work for one section. The runner calls `respond(section, result)` with an entry from `## collect` and the result of the operation, or `None` before the operation. Return what the section contributes.
+
+### on_error
+
+`"warn"` or `"fail"` for an error collecting the sections or acting on one of them.
+
+### problem
+
+Where a response can report a problem by returning normally, supply `problem(value)`. Return the reason as a string for an error or `None` for success. By default a normal return succeeds.
+
+### gather
+
+Gather lists of entries at a point the provider has reached, such as the start of a fresh process. Each `respond(section, None)` returns a list. For an operation with before or after hooks, use `## run`.
+
+#### Use
+
+```
+<hook>.gather(
+	report_error=<report_error>
+)
+```
+
+#### Arguments Table
+
+##### report_error
+
+###### Description
+
+Return one entry for an error from the `## Response` that reported it.
+
+###### Required
+
+###### Type
+
+Callable[[Response], object]
+
+#### Returns
+
+All entries in collection order, with one entry in place of each failed response. A failed search gives one error entry. A search that finds no sections gives an empty list.
+
+##### Type
+
+list
+
+---
+
+## Response
+
+One attempt to act on a section. The `reference` identifies the hook and `section` is the entry from `## collect`, or `None` when collection failed.
+
+The `value` holds what `respond` returned. Where the call raised or could not be made, `value` is `None`. The `status` is `"ok"` on success and the hook's `on_error` otherwise. The `error` holds the reason as a string, or `None` on success.
+
+---
+
+## run
+
+Run the whole group before the operation, the operation once if nothing failed, and the whole group after the operation only on success. Collect each hook when its group runs.
+
+### Use
+
+```
+run(
+	before=<before>,
+	operation=<operation>,
+	succeeded=<succeeded>,
+	after=<after>
+)
+```
+
+### Arguments Table
+
+#### before
+
+##### Description
+
+Each `## Hook` that prepares the work. The runner finishes the group even when a required response fails.
+
+##### Type
+
+Iterable[Hook]
+
+##### Default
+
+()
+
+#### operation
+
+##### Description
+
+Called with the list of values from successful responses in declaration and collection order. The operation gets an empty list when nothing was prepared.
+
+##### Required
+
+##### Type
+
+Callable[[list], object]
+
+#### succeeded
+
+##### Description
+
+How to recognize success from the result of the operation. By default any normal return succeeds, including `None`.
+
+##### Type
+
+Callable[[object], bool] | None
+
+##### Default
+
+None
+
+#### after
+
+##### Description
+
+Each `## Hook` that receives the successful result. The runner keeps the result even when a response fails.
+
+##### Type
+
+Iterable[Hook]
+
+##### Default
+
+()
+
+### Returns
+
+#### Type
+
+Outcome
+
+### Invocation
+
+Prepare a page from each room before printing the list of overdue loans. The rooms receive the receipt only when the printer accepts the list.
+
+```python
+from heading_hook_py_module import Hook, run
+
+report = run(
+	before=[Hook(reference=loans, respond=prepare_page, on_error="fail")],
+	operation=print_list,
+	succeeded=lambda receipt: receipt.accepted,
+	after=[Hook(reference=copies, respond=file_copy, on_error="warn")],
+)
+```
+
+---
+
+## Outcome
+
+The `before` and `after` lists hold each `## Response` in order. The `result` holds what the operation returned, or `None` when the operation never ran or raised. The `error` holds the message when the operation or its success check raised and `None` otherwise.
+
+The `succeeded` flag says whether the operation succeeded on the provider's terms. The `ok` flag says whether the operation succeeded and none of the responses failed.

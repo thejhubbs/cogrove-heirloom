@@ -29,7 +29,7 @@ _README = "README.md"
 _MATURITY = re.compile(r"\x60@Grove Maturity - ([^\x60]+)\x60")
 _UNNAMED_MATURITY = "Pre-Alpha"
 _UNMARKED_MATURITY = "Production"
-# The title limit in `@Commit a Writeset - The Message - Title`.
+# The title limit in `@Commit a Writeset Standard - The Message - Title`.
 TITLE_LIMIT = 72
 
 
