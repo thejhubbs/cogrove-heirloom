@@ -12,7 +12,7 @@ release ID=ubuntu
 
 ## Shell
 
-`bash`. A login shell, as `bash -lc` starts, is the one whose `PATH` is complete.
+`bash`. A login shell such as `bash -lc` reads the login profile and can keep entries on `PATH` from the program that started it. Use `command -v <name>` where the `@Command` will run to see which copy the shell finds.
 
 ---
 
@@ -36,7 +36,7 @@ release ID=ubuntu
 
 #### codex
 
-`codex`, from OpenAI's installer, `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, as `@The User`. Check `codex --version` in a fresh login shell so a scheduled job can find it too.
+`codex`, from OpenAI's installer, `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, as `@The User`.
 
 #### crontab
 
@@ -80,7 +80,7 @@ release ID=ubuntu
 
 ### The User Bin Folder Joins PATH at Login
 
-`~/.local/bin` holds each `@Command` installed for `@The User` alone. A login shell adds it to `PATH`, and only once that `@Folder` exists, so a terminal opened before the first such install never finds one. A new terminal does, and the full path works in any.
+The default login profile adds `~/.local/bin` to `PATH` only if the folder exists at login. If an old terminal misses a new `@Command`, compare `command -v <name>` with `bash -lc 'command -v <name>'` before installing it again.
 
 ### No Alert Service
 

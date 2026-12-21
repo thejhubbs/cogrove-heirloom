@@ -56,9 +56,19 @@ The CLI and the extension on the same host share the local store under `CODEX_HO
 
 `@Codex Harness` looks from the project root down to the working folder. It reads one instruction file per folder, giving `AGENTS.override.md` priority over `AGENTS.md`. Start in the `@Grove` at its `@Folder - Root` so its `@Coding Agent Harness Instruction File` brings you to `@Prepare an Agent`.
 
+### Access
+
+If the sandbox blocks work that `@The User` authorized, check `@Codex Harness - Quirks - Permissions`.
+
 ---
 
 ## Quirks
+
+### Permissions
+
+Trusting a project lets `@Codex Harness` load the project's settings while the sandbox stays in place. In `@AI Chat`, `Approve for me` keeps the same sandbox and sends requests to go beyond it to an automatic reviewer.
+
+Where workspace policy allows, `@The User` can choose `Full access` below the message box in the `@IDE` or through `/permissions` in the terminal. This lets an `@Agent` use the network and change files across the account without a prompt. A `@Coding Agent Harness Headless Run` requests that access independently of the setting in `@AI Chat`.
 
 ### Login
 

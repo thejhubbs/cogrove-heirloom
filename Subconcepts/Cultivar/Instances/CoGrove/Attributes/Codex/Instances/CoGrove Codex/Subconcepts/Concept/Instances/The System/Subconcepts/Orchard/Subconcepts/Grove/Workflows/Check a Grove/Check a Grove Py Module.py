@@ -72,29 +72,6 @@ def _machine_path(root: Path) -> str:
 	)
 
 
-def _command_version(name: str, *, path: str | None = None, any_exit: bool = False) -> str | None:
-	# A `@Command` found on PATH can be one that does not run here, as a Windows
-	# copy is under WSL, so it is asked for its version. With `any_exit`, one
-	# that starts counts whatever it exits with, and answers no version, since
-	# a `@Command` such as `crontab` has no way to give one.
-	found = shutil.which(name, path=path)
-	if found is None:
-		return None
-	try:
-		result = subprocess.run(
-			[found, "--version"],
-			capture_output=True,
-			text=True,
-			stdin=subprocess.DEVNULL,
-			timeout=_VERSION_SECONDS,
-		)
-	except (OSError, subprocess.TimeoutExpired):
-		return None
-	if result.returncode != 0:
-		return "" if any_exit else None
-	return (result.stdout or result.stderr).strip()
-
-
 def _version_numbers(answer: str) -> tuple[int, ...]:
 	# `git version 2.53.0`, `v22.22.1` and `Python 3.14.4` each hold one.
 	match = _VERSION_RE.search(answer)
@@ -119,20 +96,36 @@ def _check_commands(root: Path) -> dict:
 	problems: list[str] = []
 	for declared in commands:
 		who = ", ".join(declared.paths)
-		answer = _command_version(declared.name, path=path, any_exit=not declared.floor)
-		if answer is None:
-			problems.append(f"{declared.name} not found, or found and unable to run ({who})")
+		executable = shutil.which(declared.name, path=path)
+		if executable is None:
+			problems.append(f"{declared.name} not found on PATH ({who})")
 			continue
-		version = _version_numbers(answer)
+		try:
+			result = subprocess.run(
+				[executable, "--version"], capture_output=True, text=True, errors="replace",
+				stdin=subprocess.DEVNULL, timeout=_VERSION_SECONDS,
+			)
+		except (OSError, subprocess.TimeoutExpired) as exc:
+			problems.append(f"could not check {executable} ({exc}) ({who})")
+			continue
+		# A `@Command` such as crontab has no version to give. Starting it is enough.
+		if result.returncode and declared.floor:
+			problems.append(f"{executable} --version exited {result.returncode} ({who})")
+			continue
+		version = () if result.returncode else _version_numbers(result.stdout or result.stderr)
 		if version[: len(declared.floor)] < declared.floor:
 			held = _dotted(version) if version else "names no version"
 			problems.append(
-				f"{declared.name} {held}; {_dotted(declared.floor)} or newer is needed ({who})"
+				f"{executable} {held}, {_dotted(declared.floor)} or newer is needed ({who})"
 			)
 			continue
 		found.append(f"{declared.name} {_dotted(version)}".strip())
 	if problems:
-		return _result(name, status=_FAIL, detail=f"{'; '.join(problems)}; install each {_SYSTEM_CLEARS}")
+		return _result(
+			name, status=_FAIL,
+			detail=f"{'; '.join(problems)}. Check the path and version where each `@Command` will run. "
+			f"Install missing requirements {_SYSTEM_CLEARS}",
+		)
 	return _result(name, status=_OK, detail=", ".join(found))
 
 
@@ -223,8 +216,8 @@ def _check_launcher(root: Path) -> dict:
 		return _result(
 			"launcher",
 			status=_FAIL,
-			detail=f"pycli is not on PATH; {_pip_install()} from a `@Grove`, "
-			"and put Python's user scripts folder on PATH",
+			detail="pycli is not on PATH. Check that PATH includes Python's user scripts folder. "
+			f"If pycli is missing, run {_pip_install()} from a `@Grove`",
 		)
 	installed = next(
 		(folder / _LAUNCHER_NAME for folder in folders if (folder / _LAUNCHER_NAME).is_file()),
@@ -448,7 +441,7 @@ def _check_node_modules(root: Path) -> dict:
 		if problems:
 			return problem("; ".join(problems))
 		return _result(
-			name, status=_WARN, detail=f"npm is not on PATH, so nothing can say what node_modules/ holds; install it {_SYSTEM_CLEARS}"
+			name, status=_WARN, detail="npm is not on PATH. Rerun the check where npm can inspect node_modules/"
 		)
 	if not manifest.is_file():
 		return problem("; ".join(problems))

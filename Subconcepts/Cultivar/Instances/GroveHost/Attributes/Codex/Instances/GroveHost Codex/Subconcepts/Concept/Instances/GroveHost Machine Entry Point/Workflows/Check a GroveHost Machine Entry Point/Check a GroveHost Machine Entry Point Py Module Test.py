@@ -110,7 +110,8 @@ def test_a_machine_without_caddy_lacks_it(machine: _Machine) -> None:
 @pytest.mark.parametrize(
 	("answer", "detail"),
 	[
-		(None, "systemd does not answer"),
+		(None, "exit 1"),
+		("LoadState=masked\nActiveState=inactive\nUnitFileState=masked", "masked"),
 		("LoadState=not-found\nActiveState=inactive\nUnitFileState=", "there is no service `caddy`"),
 		("LoadState=loaded\nActiveState=inactive\nUnitFileState=disabled", "does not run, and does not start with the `@Machine`"),
 		("LoadState=loaded\nActiveState=active\nUnitFileState=disabled", "runs, and does not start with the `@Machine`"),

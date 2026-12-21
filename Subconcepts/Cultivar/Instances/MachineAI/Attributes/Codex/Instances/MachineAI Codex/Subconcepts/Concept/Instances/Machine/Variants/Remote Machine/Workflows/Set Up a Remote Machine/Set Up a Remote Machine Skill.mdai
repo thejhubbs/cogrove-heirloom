@@ -28,7 +28,7 @@ Continue once you know how `@The User` plans to use the server and which steps r
 
 ### Run a `@Command` on the Server
 
-Use `ssh <name> 'bash -lc "<command line>"'` to run a `@Command - Line` on the `@Remote Machine`. The login shell that `bash -lc` starts has the full `PATH` described in `@Ubuntu OS - Shell`.
+Use `ssh <name> 'bash -lc "<command line>"'` to run a `@Command - Line` on the `@Remote Machine`. Use `@Ubuntu OS - Shell` to check which copy of a `@Command` the server finds.
 
 ---
 
