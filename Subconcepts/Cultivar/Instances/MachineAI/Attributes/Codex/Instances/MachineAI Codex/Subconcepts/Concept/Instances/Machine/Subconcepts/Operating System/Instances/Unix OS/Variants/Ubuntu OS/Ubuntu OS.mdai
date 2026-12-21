@@ -44,7 +44,7 @@ release ID=ubuntu
 
 #### gapplication
 
-`libglib2.0-bin`. A link in an `@Operating System Notification` on GNOME also needs `python3-gi` for the system Python.
+`libglib2.0-bin`. An `@Operating System Notification` on GNOME also needs `python3-gi` for the system Python.
 
 #### gh
 
@@ -57,10 +57,6 @@ release ID=ubuntu
 #### node
 
 `nodejs`, from NodeSource's `apt` repository for the major version of the floor that `@Dependency - Commands` gives node, which NodeSource's `setup_<major>.x` script adds. The `nodejs` of NodeSource carries npm in it. The `npm` of the Ubuntu archive is a package apart and older than the floor of npm, and apt removes it as it installs the `nodejs` of NodeSource.
-
-#### notify-send
-
-`libnotify-bin`, for a plain `@Operating System Notification` on a desktop.
 
 #### npm
 
@@ -88,7 +84,7 @@ release ID=ubuntu
 
 ### No Alert Service
 
-With no desktop session, the login session has a D-Bus address and nothing on it answers for alerts. `notify-send` fails with `The name org.freedesktop.Notifications was not provided by any .service files`.
+A login can have a D-Bus address without a desktop. If an `@Operating System Notification` reports `No GNOME notification service in this desktop session`, check that the user is signed in to GNOME and that the sender uses the desktop's D-Bus address.
 
 ### A Link Needs a Browser
 

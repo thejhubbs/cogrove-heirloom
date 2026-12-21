@@ -59,17 +59,33 @@ def ubuntu(monkeypatch):
 	return run
 
 
-def test_an_ubuntu_banner_needs_no_click_handler_for_a_title_alone(ubuntu) -> None:
+# The shopkeeper turns off every banner from the tea shop in one place.
+def test_plain_and_linked_banners_share_one_gnome_sender(ubuntu) -> None:
 	assert _show(_TITLE_ALONE) == {"shown": True, "why": None}
 	ubuntu.assert_called_once()
-	assert ubuntu.call_args.args[0] == ["notify-send", "--app-name=Tea Shop", "--", "The kettle is on"]
-	assert ubuntu.call_args.kwargs["input"] is None
+	command = ubuntu.call_args.args[0]
 	assert ubuntu.call_args.kwargs["env"]["DBUS_SESSION_BUS_ADDRESS"] == "unix:path=/test/session"
+	desktop, service, banner = json.loads(ubuntu.call_args.kwargs["input"])
+	assert banner == {"title": "The kettle is on"}
+	assert _show(_KETTLE) == {"shown": True, "why": None}
+	assert ubuntu.call_args.args[0] == command
+	linked_desktop, linked_service, _ = json.loads(ubuntu.call_args.kwargs["input"])
+	assert (linked_desktop, linked_service) == (desktop, service)
+
+
+# A second shop keeps its own notification settings.
+def test_gnome_distinguishes_senders_even_when_only_a_space_separates_the_names(ubuntu) -> None:
+	_show(_TITLE_ALONE)
+	_, service, _ = json.loads(ubuntu.call_args.kwargs["input"])
+	operating_system_notification_py_module.show_notification(_TITLE_ALONE, app_name="TeaShop")
+	_, other_service, _ = json.loads(ubuntu.call_args.kwargs["input"])
+	assert other_service["Name"] != service["Name"]
 
 
 def test_an_ubuntu_banner_shows_options_and_markup_as_text(ubuntu) -> None:
 	_show({"title": "--urgent", "body": "-o <b>Milk</b> & tea ☕\x00", "opens": None})
-	assert ubuntu.call_args.args[0][-3:] == ["--", "--urgent", "-o &lt;b&gt;Milk&lt;/b&gt; &amp; tea ☕"]
+	_, _, banner = json.loads(ubuntu.call_args.kwargs["input"])
+	assert banner == {"title": "--urgent", "body": "-o <b>Milk</b> & tea ☕"}
 
 
 def test_a_job_without_the_session_address_can_reach_the_signed_in_desktop(ubuntu, monkeypatch, tmp_path) -> None:
@@ -124,8 +140,7 @@ def test_ubuntu_reports_a_refusal_once_without_a_second_banner(ubuntu, notificat
 
 
 @pytest.mark.parametrize(("notification", "failure", "reason"), [
-	(_TITLE_ALONE, FileNotFoundError(), "libnotify-bin"),
-	(_KETTLE, FileNotFoundError(), "python3"),
+	(_TITLE_ALONE, FileNotFoundError(), "python3"),
 	(_KETTLE, subprocess.TimeoutExpired("python3", 30), "30 seconds"),
 	(_TITLE_ALONE, PermissionError("not permitted"), "not permitted"),
 ])

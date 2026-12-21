@@ -36,8 +36,10 @@ If `@Check a Grove` reports that `terminal-notifier` is missing, install it as `
 
 ## On Ubuntu
 
-To check the desktop, run `notify-send "Reminder" "Tea is ready."` while signed in. If the desktop accepted the notification but no banner appeared, check Notifications in Settings and Do Not Disturb.
+Notifications need a GNOME desktop and the packages under `@Ubuntu OS - Package Manager - Packages - gapplication`. If D-Bus answers but the desktop does not, follow `@Ubuntu OS - Quirks - No Alert Service`.
 
-On GNOME the first link registers the sender under the user's account. GNOME can take a few seconds to see the new entry. A click starts the handler and opens the URL in its usual application. GNOME can keep the link in notification history.
+The first notification from a sender registers a hidden launcher and a D-Bus service under the user's account. GNOME can take a few seconds to recognize the sender.
 
-For a missing `@Command` or a desktop without a notification service, see `@Ubuntu OS - Package Manager - Packages` and `@Ubuntu OS - Quirks - No Alert Service`.
+In Settings, open Notifications and choose the sender by name. The same settings apply to plain banners and banners with links. Do Not Disturb can hide a banner even when GNOME accepts the notification.
+
+A click on a plain banner dismisses it. A click on a banner with a link opens the URL in its usual application. GNOME can keep the link in notification history.

@@ -130,13 +130,14 @@ def _mac_banner(notification: dict, *, app_name: str) -> None:
 		)
 
 
-# A click can come long after the sender exits. D-Bus starts this action on
-# demand. GNOME holds the URL with the notification, never in the launcher.
-_OPEN_LINK = """
+# D-Bus starts the handler on a click, even after the sender exits.
+# GNOME activates the app itself for a plain banner and the open action for a link.
+_GNOME_HANDLER = """
 import sys
 from gi.repository import Gio, GLib
 
 app = Gio.Application(application_id=sys.argv[1], flags=Gio.ApplicationFlags.IS_SERVICE)
+app.connect("activate", lambda app: None)
 action = Gio.SimpleAction.new("open", GLib.VariantType.new("s"))
 action.connect("activate", lambda action, target: Gio.AppInfo.launch_default_for_uri(target.get_string(), None))
 app.add_action(action)
@@ -145,7 +146,7 @@ app.run([sys.argv[0]])
 
 # Ubuntu ships Gio for its own Python, outside the virtual environment.
 # Ask GNOME directly so a refused notification comes back with its reason.
-_LINKED_BANNER = """
+_GNOME_BANNER = """
 import json
 import sys
 import time
@@ -154,7 +155,7 @@ from pathlib import Path
 try:
 	from gi.repository import Gio, GLib
 except ImportError:
-	sys.exit("Install python3-gi for Ubuntu's system Python to show a link")
+	sys.exit("Install python3-gi for Ubuntu's system Python to show notifications")
 
 try:
 	from gi.repository.GioUnix import DesktopAppInfo
@@ -180,9 +181,10 @@ try:
 	api = "org.gtk.Notifications"
 	if not bus.call_sync(*daemon, "NameHasOwner", GLib.Variant("(s)", (api,)), None, 0, -1).unpack()[0]:
 		sys.exit("No GNOME notification service in this desktop session")
-	scheme = GLib.uri_parse_scheme(banner["default-action-target"])
-	if not scheme or not Gio.AppInfo.get_default_for_uri_scheme(scheme):
-		sys.exit("No application is registered to open this link")
+	if "default-action-target" in banner:
+		scheme = GLib.uri_parse_scheme(banner["default-action-target"])
+		if not scheme or not Gio.AppInfo.get_default_for_uri_scheme(scheme):
+			sys.exit("No application is registered to open this link")
 	data = Path(GLib.get_user_data_dir())
 	entry = data / "applications" / (app_id + ".desktop")
 	register(entry, "Desktop Entry", desktop)
@@ -224,39 +226,32 @@ def _ubuntu_session() -> dict[str, str]:
 
 
 def _ubuntu_banner(notification: dict, *, app_name: str) -> None:
-	title = _UNWRITABLE.sub("", notification["title"])
+	# GNOME applies the sender's settings only to banners carrying its app ID.
+	app_id = "org.cogrove.Alerts.G" + hashlib.sha256(app_name.encode()).hexdigest()[:16]
+	# Even with D-Bus activation, GNOME reads the executable to prepare
+	# a launch. A desktop entry without Exec can crash the whole session.
+	desktop = {
+		"Type": "Application", "Name": app_name, "NoDisplay": "true",
+		"DBusActivatable": "true", "X-GNOME-UsesNotifications": "true",
+		"Exec": f"/usr/bin/gapplication launch {app_id}",
+	}
+	service = {"Name": app_id, "Exec": shlex.join(["/usr/bin/python3", "-I", "-c", _GNOME_HANDLER, app_id])}
+	banner = {"title": _UNWRITABLE.sub("", notification["title"])}
 	body = _UNWRITABLE.sub("", notification["body"] or "")
+	if body:
+		banner["body"] = body
 	url = notification["opens"]
-	payload = None
-	if url is None:
-		# notify-send accepts markup in the body. An action would make it wait for the click.
-		command = ["notify-send", "--app-name=" + app_name, "--", title]
-		if body:
-			command.append(html.escape(body, quote=False))
-	else:
-		# A D-Bus name has a restricted alphabet. Keep the display name intact.
-		app_id = "org.cogrove.Alerts.G" + hashlib.sha256(app_name.encode()).hexdigest()[:16]
-		# Even with D-Bus activation, GNOME reads the executable to prepare
-		# a launch. A desktop entry without Exec can crash the whole session.
-		desktop = {
-			"Type": "Application", "Name": app_name, "NoDisplay": "true",
-			"DBusActivatable": "true", "X-GNOME-UsesNotifications": "true",
-			"Exec": f"/usr/bin/gapplication launch {app_id}",
-		}
-		service = {"Name": app_id, "Exec": shlex.join(["/usr/bin/python3", "-I", "-c", _OPEN_LINK, app_id])}
-		banner = {"title": title, "default-action": "app.open", "default-action-target": url}
-		if body:
-			banner["body"] = body
-		payload = json.dumps([desktop, service, banner])
-		command = ["/usr/bin/python3", "-I", "-c", _LINKED_BANNER]
+	if url is not None:
+		banner["default-action"] = "app.open"
+		banner["default-action-target"] = url
+	command = ["/usr/bin/python3", "-I", "-c", _GNOME_BANNER]
 	try:
 		done = subprocess.run(
-			command, input=payload, env=_ubuntu_session(), capture_output=True, text=True,
+			command, input=json.dumps([desktop, service, banner]), env=_ubuntu_session(), capture_output=True, text=True,
 			errors="replace", timeout=_TIMEOUT_SECONDS, check=False,
 		)
 	except FileNotFoundError as exc:
-		package = "libnotify-bin" if url is None else "python3"
-		raise operating_system_py_module.OperatingSystemError(f"`{command[0]}` is missing. Install {package}") from exc
+		raise operating_system_py_module.OperatingSystemError(f"`{command[0]}` is missing. Install python3") from exc
 	except subprocess.TimeoutExpired as exc:
 		raise operating_system_py_module.OperatingSystemError(f"Ubuntu did not answer within {_TIMEOUT_SECONDS} seconds") from exc
 	except OSError as exc:
