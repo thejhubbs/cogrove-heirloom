@@ -12,7 +12,7 @@ A move commits each tracked file it moves or rewrites. Before the first move, `@
 
 ## Keeps Private Files Private
 
-In the `@Grove - Primary`, `@Artifact History` records both sides of a private move and every private reference the move rewrites. A shared commit message keeps private names out. A move that would put an `@Artifact` among shared files stops before anything moves.
+In the `@Grove - Primary`, `@Artifact History` keeps both sides of a private move and every private file the move rewrites. A shared commit message keeps private names out. A move that would put an `@Artifact` among shared files stops before anything moves.
 
 When another author changes an `@Artifact` during a move, `@Move Files` leaves the draft to its author and reports where the move stopped. If a private save fails after the shared commit, the report names the private paths to retry.
 
