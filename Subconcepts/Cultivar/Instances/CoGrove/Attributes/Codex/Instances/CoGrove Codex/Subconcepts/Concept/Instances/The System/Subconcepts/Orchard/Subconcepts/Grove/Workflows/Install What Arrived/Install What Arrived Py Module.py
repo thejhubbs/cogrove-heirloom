@@ -23,8 +23,10 @@ _CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
 _CHECK = "check_a_grove_py_script"
 _CHECK_OK = "ok"
-# How long the words of a `@Command - Run` run before they are cut.
+# How long the words of a `@Command - Run` run before they are cut. A message
+# usually ends with its cause, so a cut keeps more of the end than the start.
 _SAID = 400
+_SAID_START = _SAID // 3
 
 
 def step(name: str, *, command_line: str, state: str, reason: str | None = None, **extra: object) -> dict:
@@ -40,7 +42,9 @@ def said(exc: BaseException) -> str:
 
 def _short_reason(reason: str) -> str:
 	words = " ".join(reason.split())
-	return words if len(words) <= _SAID else f"{words[:_SAID]}..."
+	if len(words) <= _SAID:
+		return words
+	return f"{words[:_SAID_START]} ... {words[_SAID_START - _SAID:]}"
 
 
 # ---------------------------------------------------------------------------
