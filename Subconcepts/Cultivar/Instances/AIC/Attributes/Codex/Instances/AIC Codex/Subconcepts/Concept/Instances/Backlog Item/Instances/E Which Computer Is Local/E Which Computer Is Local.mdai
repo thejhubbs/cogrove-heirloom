@@ -1,0 +1,29 @@
+# E Which Computer Is Local
+
+When a `@Grove` runs on another computer, “local” can point a reader to the wrong one.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Decision-Making
+
+---
+
+## Findings
+
+### The Two Computers Can Differ
+
+`@Machine - Local` is where `@The User` sits. `@Local Cron Digest` and `@LocalDb Digest` describe work and storage on the `@Machine` hosting the `@Grove`, which can be a `@Remote Machine`.
+
+---
+
+## Open Questions
+
+### Where Does “Local” Need a More Precise Name?
+
+A reader looking for data or a running job should know which computer to inspect. Which uses need a `@Concept Reference` and which can a `@System Term` safely allow?

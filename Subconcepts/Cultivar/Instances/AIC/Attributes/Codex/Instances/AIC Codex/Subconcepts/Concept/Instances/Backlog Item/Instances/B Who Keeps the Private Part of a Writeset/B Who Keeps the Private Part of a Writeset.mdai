@@ -1,0 +1,127 @@
+# B Who Keeps the Private Part of a Writeset
+
+An author needs to know which private files a writeset kept and which ones still need a commit.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Final Review
+
+Review with `@B When an Artifact Takes Effect`. Both changes are together on `dev` through `7243912d`. Where `@DaySteward` keeps its Sync State is open on `@C Where DaySteward Keeps Its Sync State`.
+
+---
+
+## Outcome
+
+An author submits one list of files and one message. `@Artifact History` owns the private save and its report. A change to either takes edits only in the files of `@Artifact History`. Private files stay out of shared history even if the response is missing or fails.
+
+Opening an `@AI Session` leaves drafts with their authors. `@B When an Artifact Takes Effect` covers which version a reader uses.
+
+---
+
+## Findings
+
+### A Private Failure Has Its Own Retry
+
+In `@Grove Version Control Py Module Test`, a failed private save leaves the shared commit in place, and the author gets the paths to retry. In `@Artifact History Py Module Test`, a writer whose save fails finds each file as it was with nothing staged, so its next attempt commits, and a failed writeset commit leaves the author's draft with nothing staged. In `@Start a Session Py Module Test`, opening another session leaves new, edited and deleted drafts alone.
+
+### A Staged Edit Can Be Invisible on Disk
+
+In `@Move Files Py Module Test`, a private file matches the last commit on disk while a different edit waits in the index. The move stops before changing either copy. Moving a private file into a shared folder also stops before any change, so publishing it takes a separate choice.
+
+### The First Use Waits for a Private Commit
+
+The setup tests for `@GroveHost` and `@DaySteward` use local copies and simulated services. A failed save leaves the earlier choices in effect, and a `@GroveHost` sync run before the retry still serves them. The tests for `@Retire a Work Grove` keep the work folder while an agreed change waits as a draft, even when its files already agree with the primary folder.
+
+### A Blocked DaySteward Write Reaches The User
+
+In `@Build a DaySteward Brief Py Module Test`, a source whose file is edited, removed or staged needs attention in the Brief, which says that a commit lets the next sync read it. A draft of the Brief stops only its save, and the build names the file for the alert.
+
+### A Work Grove Carries Its Private Copies Through a Move
+
+In `@Move Files Py Module Test`, an edited copy in a `@Work Grove` moves with its folder and follows a later rename, and both moves report `not_kept`. In a trial, `@Retire a Work Grove` listed the moved note at its new path, and settling it as `@Retire a Work Grove Skill` directs left only the new path in primary history.
+
+### A Stopped Move Says Where It Stopped
+
+In `@Move Files Py Module Test`, an edit made after the files move on disk produces a report of where the move stopped, which files still name the old path and which paths to commit. In the second half of a case-only rename, a refusal from the draft check still gives the plain draft message.
+
+### A Private Change Can Leave the Shared Commit Alone
+
+Filing the writeset and merge card left the shared commit at `425524fb` and created `8a5a6ffa` in `@Artifact History`. In a temporary `@Grove`, a trial after hook saved a profile under the original message with the shared ID unchanged. A simulated open merge prevented the call.
+
+### Silence Can Look Like Success
+
+A draft removal of the consumer section left `@Heading Hook Py Module Wrapper - Outcome` with `ok` true and no responses. A failed private write with `on_error="warn"` also left `ok` true.
+
+### The Sweep Saved the Wrong Edit
+
+In a temporary `@Grove`, we forced a private commit to fail, edited the file again and ran the sweep. The sweep kept the second edit under its own message. The first edit never reached history.
+
+---
+
+## Decisions
+
+### Respond Once to an Accepted Writeset
+
+#### Grounds
+
+`@The User` chose an after hook. The writeset names the files entrusted to this operation. A merge has no such selection of private files. Waiting for a new shared commit would skip a private note filed on its own.
+
+#### Reconsider When
+
+Another operation submits a specific set of private files under one message and needs the same response.
+
+### Each Author Commits Their Own Changes
+
+#### Grounds
+
+`@The User` accepts that an edit they forget to commit stays a draft. The sweep gave them a point to restore to by committing every author's unfinished work. The failed save trial showed why the writer must report a failure while the author can still retry.
+
+#### Reconsider When
+
+An author needs to recover an uncommitted version that ordinary editing tools cannot keep for them.
+
+### A Failed Save Puts Back What the Writer Wrote
+
+#### Grounds
+
+A writer that left its bytes behind found them refused as another author's draft on its next attempt. Putting back only a file that still holds the writer's bytes leaves a later edit with its author. Once a file is back, `@Commit a Writeset` would find nothing to keep, so the error names `@Commit a Writeset` only for a file that could not be put back.
+
+#### Reconsider When
+
+A writer needs its written file to survive a failed save, so that someone can finish the save by hand.
+
+### In a Work Grove, Private Copies Move With the Work
+
+#### Grounds
+
+`@Artifact History - The Primary Folder Alone` and `not_kept` in `@Artifact History Py Module Wrapper - after_writeset` make an edited copy in a `@Work Grove` that Work Grove's own work, which `@Retire a Work Grove` settles. Treating it as another author's draft stopped `@Rename a Concept` halfway.
+
+#### Reconsider When
+
+A `@Work Grove` gains a private history of its own.
+
+### A Draft of the Brief Stops Only Its Save
+
+#### Grounds
+
+`@DaySteward - Promises - Nothing Goes Quiet` needs the four-hourly alert even when the Brief cannot be saved. The build only reads, so it goes on, and the alert names the file and opens the kept draft.
+
+#### Reconsider When
+
+A later build comes to depend on what the saved Brief holds.
+
+### Each Read Uses the Version It Opened From
+
+#### Grounds
+
+`--open` resolves the account and preferences at one private commit. The commit that holds Read Began can include other authors' commits made meanwhile, so the read keeps the earlier commit and takes Read Began from `sync_state`.
+
+#### Reconsider When
+
+Read Began moves out of the source's private file, as `@C Where DaySteward Keeps Its Sync State` may decide.

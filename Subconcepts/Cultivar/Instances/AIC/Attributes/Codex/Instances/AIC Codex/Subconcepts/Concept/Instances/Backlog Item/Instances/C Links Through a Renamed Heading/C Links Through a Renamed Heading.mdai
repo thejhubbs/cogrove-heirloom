@@ -1,0 +1,43 @@
+# C Links Through a Renamed Heading
+
+Renaming a `@Concept` updates the `@Mdai Heading` that names it but can leave links pointing to the old title.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Pre-Review
+
+---
+
+## Outcome
+
+A rename carries every link to or through the changed section with it, including mentions in the same file and links in comments. A section that merely uses the old words stays untouched.
+
+---
+
+## Findings
+
+### The Rewrite Stops at the Stem
+
+`rewrite_concept_references` in `@Concept Reference Py Module` preserves the path after the first delimiter. The earlier review traced 18 missed mentions to three changed titles when Project became Cultivar.
+
+### One Changed Title Can Break Several Paths
+
+In a temporary document, `body_rename` in `@Concept Py Module` changed “Shelf Labels” to “Rack Labels” because the title linked to Shelf. Links to that section and its child broke, as did a same-file mention. A link to another “Shelf Labels” written in plain text still resolved.
+
+### The Reader Finishes the Rename Today
+
+`@Mdai Heading - Relies on a Concept Name` asks the reader to repair the paths and run `@Mdai Linter`. The repairs are needed whatever the answer to `@F Heading Titles and Addresses`.
+
+---
+
+## Open Questions
+
+### When Can a Move Identify Every Affected Path?
+
+One proposal matches links to their targets before `_plan_rewrites` in `@Move Files Py Module` prepares the edits. Can a recursive rename follow a path whose address changes twice?

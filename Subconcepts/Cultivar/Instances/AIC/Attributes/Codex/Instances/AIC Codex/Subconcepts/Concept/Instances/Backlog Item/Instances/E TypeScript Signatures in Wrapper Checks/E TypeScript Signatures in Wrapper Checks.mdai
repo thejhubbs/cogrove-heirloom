@@ -1,0 +1,35 @@
+# E TypeScript Signatures in Wrapper Checks
+
+`@Ts Gate` can reject a valid TypeScript signature before comparing it with its `@Ts Module Wrapper`.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Pre-Review
+
+---
+
+## Outcome
+
+The gate can check the public exports and signatures allowed by `@Ts File Standard` and point readers to the line where a disagreement starts.
+
+---
+
+## Findings
+
+### A Comparison Looks Like an Unclosed Bracket
+
+TypeScript accepted a boolean option with either default, `singular = count === 1` or `singular = count < 2`. In `@Ts Gate Py Module`, `_signatures` read the first and reported an unclosed parenthesis for the second. `_matching` counts `<` as an opening bracket.
+
+---
+
+## Open Questions
+
+### Who Should Read the Signature?
+
+One proposal passes declarations, types, defaults and locations from the installed TypeScript compiler to the existing comparison in `@Executable Module Wrapper Py Module`. Can it preserve the rules for public names and named arguments?

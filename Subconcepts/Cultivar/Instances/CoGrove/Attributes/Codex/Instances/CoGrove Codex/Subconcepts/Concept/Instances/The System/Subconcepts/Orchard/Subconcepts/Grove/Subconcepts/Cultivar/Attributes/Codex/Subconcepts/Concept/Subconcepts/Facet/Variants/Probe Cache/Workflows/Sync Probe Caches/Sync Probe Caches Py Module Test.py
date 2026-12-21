@@ -406,11 +406,11 @@ def test_only_the_committed_wording_reaches_the_next_agent(test_grove: Path) -> 
 
 
 def test_private_rename_and_shared_commit_both_leave_the_drafts_alone(test_grove: Path, monkeypatch) -> None:
-	backlog = _find(test_grove, name="Backlog Item.mdai").parent
-	card = backlog / "Artifacts/B A Note/B A Note.mdai"
-	card.parent.mkdir(parents=True)
-	card.write_text("# B A Note\n")
-	artifact_history_py_module.commit_paths([card.relative_to(test_grove).as_posix()], message="A note")
+	servers = _find(test_grove, name="Remote Machine.mdai").parent / "Artifacts"
+	server = servers / "Bakery Server/Bakery Server.mdai"
+	server.parent.mkdir(parents=True)
+	server.write_text("# Bakery Server\n")
+	artifact_history_py_module.commit_paths([server.relative_to(test_grove).as_posix()], message="Add a server")
 	_wording(test_grove, word="Uncommitted tenet.")
 	router = _find(test_grove, name="AIC Router.mdai")
 	router.write_text(router.read_text() + "\nUncommitted router.\n")
@@ -420,9 +420,9 @@ def test_private_rename_and_shared_commit_both_leave_the_drafts_alone(test_grove
 	before = version_control_py_module.current_commit()
 	with monkeypatch.context() as patch:
 		patch.setattr(sync_probe_caches_py_module, "generate_all", lambda **kwargs: pytest.fail("private sync"))
-		rename_a_concept_py_module.rename(old_path=card.parent.relative_to(test_grove).as_posix(), new_name="B Another Note")
+		rename_a_concept_py_module.rename(old_path=server.parent.relative_to(test_grove).as_posix(), new_name="Shop Server")
 	assert version_control_py_module.current_commit() == before
-	assert (backlog / "Artifacts/B Another Note/B Another Note.mdai").is_file()
+	assert (servers / "Shop Server/Shop Server.mdai").is_file()
 	readme = test_grove / "README.md"
 	readme.write_text("One unrelated change\n")
 	result = grove_version_control_py_module.commit_writeset_result([readme], message="Change the README")
