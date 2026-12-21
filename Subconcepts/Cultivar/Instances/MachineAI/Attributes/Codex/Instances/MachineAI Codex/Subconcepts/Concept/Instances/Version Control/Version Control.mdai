@@ -70,6 +70,8 @@ Work that has yet to enter the history, including changes and deletions of `## T
 
 Keep the changes at the named paths as one point in the history, with a message. Work at other paths stays as its author left it, even in a shared `@Version Control Worktree`. When the named paths already match the current version, return that version.
 
+A commit that fails can leave the named paths prepared for a commit. A caller can take that back and keep each file as it is.
+
 ---
 
 ## Merge
