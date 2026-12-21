@@ -77,7 +77,9 @@ def test_a_sync_lands_a_grovehost_machine_entry_point_site_config_for_each_grove
 # Robin's `@Agent` runs `@Sync a GroveHost Machine Entry Point`...
 
 
-def test_setup_retries_a_failed_save_before_the_first_sync(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+# ...after setup chose a new folder for Sandbox, whose private save failed. The
+# sync keeps serving the folder last committed until the retry succeeds.
+def test_a_sync_waits_for_the_retry_of_a_failed_save(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
 	# Give the temporary Grove the two shared declarations that a real submission reads.
 	shared = []
 	for module, name in (
@@ -107,12 +109,15 @@ def test_setup_retries_a_failed_save_before_the_first_sync(machine: _Machine, mo
 		patch.setattr(artifact_history_py_module, "commit_paths", refuse)
 		failed = submit()
 	assert private in failed["error"] and "committed" not in failed
-	assert _grove(machine.listed(), name="Sandbox")["folder"] == str(machine.sandbox / "Web")
-	assert not machine.ran
+	waiting = machine.sync()
+	assert waiting["ok"] and _grove(waiting["groves"], name="Sandbox")["folder"] == str(machine.sandbox / "Web")
+	config = _texts(machine.grovehost_machine_entry_point_site_config_folder)["sandbox.caddy"]
+	assert str(machine.sandbox / "Web") in config and "Preview" not in config
 	saved = submit()
 	assert saved["paths"] == [private] and saved["committed"]
 	path.unlink()
-	assert machine.sync()["ok"]
+	applied = machine.sync()
+	assert applied["ok"] and applied["written"] == ["sandbox.caddy"]
 	config = _texts(machine.grovehost_machine_entry_point_site_config_folder)["sandbox.caddy"]
 	assert str(machine.sandbox / "Preview") in config
 
