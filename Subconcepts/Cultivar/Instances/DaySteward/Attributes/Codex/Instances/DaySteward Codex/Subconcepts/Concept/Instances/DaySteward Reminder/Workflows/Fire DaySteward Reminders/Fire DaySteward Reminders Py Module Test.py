@@ -266,12 +266,12 @@ def test_a_reminder_whose_event_is_gone_is_marked_with_no_alert(grove) -> None:
 
 
 def test_where_no_alert_shows_a_reminder_is_still_marked(grove) -> None:
-	grove["answer"] = {"shown": False, "why": "`@Ubuntu OS` has no way to show a notification."}
+	grove["answer"] = {"shown": False, "why": "Ubuntu could not show the notification: no desktop session."}
 	reminder = _reminder(fires_at="2026-11-10T14:50:00", title="Call the dentist")
 	fired = fire_daysteward_reminders_py_module.fire_reminders()
 	assert len(grove["alerts"]) == 1
 	assert (fired["due"], fired["shown"]) == (1, 0)
-	assert fired["reminders"][0]["why"] == "`@Ubuntu OS` has no way to show a notification."
+	assert fired["reminders"][0]["why"] == grove["answer"]["why"]
 	assert _stored(reminder)["fired_at"] == "2026-11-10T14:50:02"
 	assert fire_daysteward_reminders_py_module.fire_reminders()["due"] == 0
 

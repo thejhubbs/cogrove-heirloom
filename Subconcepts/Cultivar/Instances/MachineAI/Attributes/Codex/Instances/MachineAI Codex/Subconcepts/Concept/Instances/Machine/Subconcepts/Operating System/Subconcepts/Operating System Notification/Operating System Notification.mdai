@@ -31,3 +31,13 @@ A notification carries at most one link, which a click on its body opens. The `@
 ## On a Mac
 
 If `@Check a Grove` reports that `terminal-notifier` is missing, install it as `@Mac OS - Package Manager` directs. If it is installed but no notification appears, run `terminal-notifier -diagnose`. Where notifications are off, give the app permission as `@Mac OS - Quirks - A Notification Waits for Leave` describes.
+
+---
+
+## On Ubuntu
+
+To check the desktop, run `notify-send "Reminder" "Tea is ready."` while signed in. If the desktop accepted the notification but no banner appeared, check Notifications in Settings and Do Not Disturb.
+
+On GNOME the first link registers the sender under the user's account. GNOME can take a few seconds to see the new entry. A click starts the handler and opens the URL in its usual application. GNOME can keep the link in notification history.
+
+For a missing `@Command` or a desktop without a notification service, see `@Ubuntu OS - Package Manager - Packages` and `@Ubuntu OS - Quirks - No Alert Service`.

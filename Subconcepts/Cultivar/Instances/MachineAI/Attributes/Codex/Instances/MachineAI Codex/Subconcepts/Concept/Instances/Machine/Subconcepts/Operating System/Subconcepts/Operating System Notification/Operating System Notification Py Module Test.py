@@ -1,7 +1,12 @@
 import base64
 import json
+import os
+import shlex
 import subprocess
 import xml.etree.ElementTree as ElementTree
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -40,6 +45,95 @@ def windows(monkeypatch):
 
 def _show(notification: dict) -> dict:
 	return operating_system_notification_py_module.show_notification(notification, app_name="Tea Shop")
+
+
+@pytest.fixture
+def ubuntu(monkeypatch):
+	monkeypatch.setattr(operating_system_py_module, "this_system", lambda: "Ubuntu OS")
+	monkeypatch.setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/test/session")
+	run = Mock(return_value=subprocess.CompletedProcess([], 0, "", ""))
+	monkeypatch.setattr(
+		operating_system_notification_py_module, "subprocess",
+		SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired),
+	)
+	return run
+
+
+def test_an_ubuntu_banner_needs_no_click_handler_for_a_title_alone(ubuntu) -> None:
+	assert _show(_TITLE_ALONE) == {"shown": True, "why": None}
+	ubuntu.assert_called_once()
+	assert ubuntu.call_args.args[0] == ["notify-send", "--app-name=Tea Shop", "--", "The kettle is on"]
+	assert ubuntu.call_args.kwargs["input"] is None
+	assert ubuntu.call_args.kwargs["env"]["DBUS_SESSION_BUS_ADDRESS"] == "unix:path=/test/session"
+
+
+def test_an_ubuntu_banner_shows_options_and_markup_as_text(ubuntu) -> None:
+	_show({"title": "--urgent", "body": "-o <b>Milk</b> & tea ☕\x00", "opens": None})
+	assert ubuntu.call_args.args[0][-3:] == ["--", "--urgent", "-o &lt;b&gt;Milk&lt;/b&gt; &amp; tea ☕"]
+
+
+def test_a_job_without_the_session_address_can_reach_the_signed_in_desktop(ubuntu, monkeypatch, tmp_path) -> None:
+	monkeypatch.delenv("DBUS_SESSION_BUS_ADDRESS")
+	monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+	monkeypatch.setattr(Path, "is_socket", lambda path: path == tmp_path / "bus")
+	_show(_TITLE_ALONE)
+	assert ubuntu.call_args.kwargs["env"]["DBUS_SESSION_BUS_ADDRESS"] == f"unix:path={tmp_path}/bus"
+	assert "DBUS_SESSION_BUS_ADDRESS" not in os.environ
+
+
+def test_gnome_gets_the_link_as_the_default_action_target(ubuntu) -> None:
+	assert _show(_KETTLE) == {"shown": True, "why": None}
+	ubuntu.assert_called_once()
+	command = ubuntu.call_args.args[0]
+	assert command[:3] == ["/usr/bin/python3", "-I", "-c"]
+	assert _KETTLE["opens"] not in " ".join(command)
+	desktop, service, banner = json.loads(ubuntu.call_args.kwargs["input"])
+	assert desktop["Name"] == "Tea Shop"
+	assert _KETTLE["opens"] not in json.dumps([desktop, service])
+	assert banner == {
+		"title": "The kettle is on", "body": "Tea in 4 minutes.",
+		"default-action": "app.open", "default-action-target": _KETTLE["opens"],
+	}
+	_show({**_KETTLE, "body": None, "opens": "tea://next"})
+	next_desktop, next_service, next_banner = json.loads(ubuntu.call_args.kwargs["input"])
+	assert (next_desktop, next_service) == (desktop, service)
+	assert "body" not in next_banner
+	assert next_banner["default-action-target"] == "tea://next"
+
+
+# Without Exec a desktop entry can pass validation and still crash GNOME
+# Shell when it prepares the launch, before it ever contacts D-Bus.
+def test_a_gnome_click_has_an_executable_even_with_dbus_activation(ubuntu) -> None:
+	_show(_KETTLE)
+	desktop, service, _ = json.loads(ubuntu.call_args.kwargs["input"])
+	assert desktop["DBusActivatable"] == "true"
+	assert shlex.split(desktop["Exec"]) == ["/usr/bin/gapplication", "launch", service["Name"]]
+	python, isolated, run, action, name = shlex.split(service["Exec"])
+	assert (python, isolated, run, name) == ("/usr/bin/python3", "-I", "-c", service["Name"])
+	compile(action, "click", "exec")
+	compile(ubuntu.call_args.args[0][-1], "sender", "exec")
+
+
+@pytest.mark.parametrize("notification", [_TITLE_ALONE, _KETTLE])
+def test_ubuntu_reports_a_refusal_once_without_a_second_banner(ubuntu, notification) -> None:
+	ubuntu.return_value = subprocess.CompletedProcess([], 1, "", "AccessDenied: permission refused.\n")
+	assert _show(notification) == {
+		"shown": False, "why": "Ubuntu could not show the notification: AccessDenied: permission refused."
+	}
+	ubuntu.assert_called_once()
+
+
+@pytest.mark.parametrize(("notification", "failure", "reason"), [
+	(_TITLE_ALONE, FileNotFoundError(), "libnotify-bin"),
+	(_KETTLE, FileNotFoundError(), "python3"),
+	(_KETTLE, subprocess.TimeoutExpired("python3", 30), "30 seconds"),
+	(_TITLE_ALONE, PermissionError("not permitted"), "not permitted"),
+])
+def test_an_unreachable_ubuntu_desktop_leaves_the_caller_running(ubuntu, notification, failure, reason) -> None:
+	ubuntu.side_effect = failure
+	answer = _show(notification)
+	assert not answer["shown"] and reason in answer["why"]
+	ubuntu.assert_called_once()
 
 
 def _toast(sent: list[dict]) -> ElementTree.Element:
