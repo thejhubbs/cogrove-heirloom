@@ -44,7 +44,7 @@ dict
 
 ## collect_problems
 
-Call `problems()` on the `@Py Module` of each `@Concept` that uses `@Start a Session - Provides a Heading Hook - Raises Problems`, with the code this process has loaded. A `@Concept` whose reading fails gives one line that says so, and each other `@Concept` is still read. One line alone says when the search for them fails.
+Call `problems()` on the `@Py Module` of each `@Concept` that uses `@Start a Session - Provides a Heading Hook - Raises Problems`, with the code this process has loaded. A failed reading or a response other than a list of strings gives one warning naming the `@Concept`. Each other `@Concept` is still read. A failed search gives one warning naming the `@Heading Hook`.
 
 ### Use
 

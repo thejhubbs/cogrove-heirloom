@@ -18,25 +18,25 @@ A delete is never undone. `@The User` sees all that it takes with it and all tha
 
 ## Provides a `@Heading Hook`
 
-The `@Agent` that deletes the `@Grove` collects each section before it asks `@The User`, so that nothing comes to light once the `@Folder` is gone.
+Before asking `@The User` to agree, the `@Agent` collects the sections for each `@Heading Hook` and checks which apply to this `@Grove`. If it cannot account for what goes, what needs cleaning up or what stays, it reports the gap and stops.
 
 ### Warns on `@Grove` Deletion
 
 A `@Concept` warns when it keeps something in the `@Folder` of its `@Grove` that no other copy holds. On its `@Spec`, the `@Concept` says what is lost and how to tell whether a `@Grove` holds any.
 
-The `@Agent` puts each one that this `@Grove` holds to `@The User` before they agree.
+The `@Agent` tells `@The User` about each loss before asking for agreement.
 
 ### Cleans Up on `@Grove` Deletion
 
 A `@Concept` cleans up when something outside the files of its `@Grove` is kept or run for that `@Grove`: by the `@Machine`, a service, or another `@Grove`. On its `@Spec`, the `@Concept` says what is done before the delete and what is done after it.
 
-The `@Agent` carries each one out.
+The `@Agent` includes the cleanup in the plan. Once `@The User` agrees, the `@Agent` does what must happen before the `@Folder` goes. A failure here stops the deletion. Once the `@Folder` is gone, the `@Agent` does the remaining cleanup and reports anything it could not finish.
 
 ### Stays After `@Grove` Deletion
 
 A `@Concept` stays when what it holds of the `@Grove` stands beyond the `@Machine`. On its `@Spec`, the `@Concept` says what stays standing and how `@The User` would end it.
 
-The `@Agent` leaves each one as it is and tells `@The User`.
+Before asking for agreement, the `@Agent` tells `@The User` what will stay and how to end it. The `@Agent` leaves it in place.
 
 ---
 

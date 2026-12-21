@@ -519,11 +519,45 @@ def test_a_bad_contribution_cannot_replace_a_check_or_break_the_report(monkeypat
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections)
 	module = SimpleNamespace(check_grove=lambda **kwargs: ("unknown", object()))
 	monkeypatch.setitem(sys.modules, "example_tool_py_module", module)
-	checks = check_a_grove_py_module._requirements(Path.cwd(), environ={}, names={"git"})
-	assert checks[0]["status"] == "fail"
-	assert checks[0]["name"] != "git"
-	assert explanation in checks[0]["detail"]
-	json.dumps(checks)
+	monkeypatch.setattr(check_a_grove_py_module, "_guard", lambda *, name, run: {"name": name, "status": "ok", "detail": ""})
+	report = check_a_grove_py_module.check(environ={})
+	assert not report["ok"]
+	assert _statuses(report)["git"] == "ok"
+	assert report["checks"][-1]["status"] == "fail"
+	assert report["checks"][-1]["name"] != "git"
+	assert explanation in report["checks"][-1]["detail"]
+	json.dumps(report)
+
+
+# A broken launcher and an unavailable service leave the editor free to report.
+def test_a_failed_check_does_not_hide_the_next_requirement(monkeypatch) -> None:
+	calls = []
+
+	def built_in(*, name, run):
+		calls.append(name)
+		return {"name": name, "status": "fail" if name == "launcher" else "ok", "detail": ""}
+
+	def collect(hook):
+		calls.append("collect")
+		return [
+			{"concept": "Service", "answer": "### service (fail on error)"},
+			{"concept": "Editor", "answer": "### editor (warn on error)"},
+		]
+
+	def editor(**kwargs):
+		calls.append("editor")
+		return "ok", "ready"
+
+	monkeypatch.setattr(check_a_grove_py_module, "_guard", built_in)
+	monkeypatch.setattr(heading_hook_py_module, "collect", collect)
+	monkeypatch.setitem(sys.modules, "service_py_module", None)
+	monkeypatch.setitem(sys.modules, "editor_py_module", SimpleNamespace(check_grove=editor))
+	report = check_a_grove_py_module.check(environ={})
+	assert calls[-3:] == ["node modules", "collect", "editor"]
+	assert not report["ok"]
+	statuses = _statuses(report)
+	assert statuses["launcher"] == statuses["service"] == "fail"
+	assert statuses["editor"] == "ok"
 
 
 def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) -> None:

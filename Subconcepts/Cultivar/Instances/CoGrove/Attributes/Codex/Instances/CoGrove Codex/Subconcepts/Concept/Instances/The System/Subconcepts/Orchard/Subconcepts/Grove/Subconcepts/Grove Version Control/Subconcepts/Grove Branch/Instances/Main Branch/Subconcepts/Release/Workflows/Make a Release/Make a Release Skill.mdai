@@ -34,7 +34,9 @@ For a `@Release - Remote Release`, follow `@Release Standard - Writing the Page`
 
 #### Its Maturity
 
-Say whether you think the `@Grove` has reached the next `@Grove Maturity`, explain why and ask `@The User` for their judgment. If `@The User` agrees the `@Grove` has reached the next `@Grove Maturity`, name the new level under Maturity in the `@Spec` (`@Grove Standard - Named Files`) and land that change first so the `@Release` includes it.
+Read the `@Grove Maturity` named in `README.md` at the proposed `@Release`. Show `@The User` what the work has proved and what remains in doubt. Say whether you recommend moving on and ask for their judgment.
+
+When `@The User` decides to move on, update the Maturity section of the application `@Spec` named by `@Grove Standard - Named Files`. Land the change first so the `@Release` includes it.
 
 #### What Is in the Way
 

@@ -6,7 +6,7 @@ A `@Heading Hook` lets a `@Concept` specify what to do when another `@Concept` r
 
 ## Providing a `@Heading Hook`
 
-The `@Concept Hook - Provider` has work to do even when nobody uses the `@Heading Hook`. The `@Concept Hook - Provider` says when in that work it calls for a response, what each `@Concept Hook - Consumer` supplies and how it acts on each response.
+The `@Concept Hook - Provider` has work to do even when nobody uses the `@Heading Hook`. The declaration of a `@Heading Hook` tells a `@Concept Hook - Consumer` what to supply, when the response runs and what depends on it.
 
 ---
 
@@ -32,7 +32,27 @@ A rare `@<Book>` is overdue if it is still out when the `@<Reading Room>` closes
 
 ## What the Consumer Can Count On
 
-Each time the `@Heading Hook` runs, the `@Concept Hook - Provider` collects every section written for it and acts on each one. If a section leaves out something the `@Heading Hook` requires, the `@Concept Hook - Provider` reports what is missing.
+Each time a `@Heading Hook` runs, the `@Concept Hook - Provider` collects every section written for it and acts on each one. A section can give instructions for more than one point in the work. Reading the instructions once can tell an `@Agent` what to do both before and after a rename.
+
+### Before
+
+A `@Heading Hook` declared before an operation runs before that operation can begin. The operation receives what the responses prepared for it.
+
+### After
+
+A `@Heading Hook` declared after an operation runs only once the operation succeeds. The `@Concept Hook - Provider` says what counts as success.
+
+### Warn
+
+A warning tells the caller what went wrong and lets the work proceed.
+
+### Fail
+
+A failure stops the work that depends on the response. Every independent response due at the same point still runs. A failure before an operation prevents the operation and everything that depends on its success. A failure after an operation leaves its result in place.
+
+### Report
+
+The caller learns of each error and which section it came from, including anything the section left out. When collection fails, the report names the `@Heading Hook`. A successful search that finds no sections leaves the operation free to run.
 
 ---
 

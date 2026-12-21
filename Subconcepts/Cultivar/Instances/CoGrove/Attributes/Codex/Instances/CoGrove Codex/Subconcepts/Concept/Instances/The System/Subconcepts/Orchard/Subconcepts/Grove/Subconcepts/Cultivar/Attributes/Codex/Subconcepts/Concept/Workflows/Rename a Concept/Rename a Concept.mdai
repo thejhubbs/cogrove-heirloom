@@ -10,4 +10,6 @@ The one way a `@Concept` changes its name, so that each thing that carries the n
 
 A `@Concept` can still look for data under the old name after every `@Concept Reference` carries the new one. When a rename calls for more than moving files and rewriting what names them, the `@Concept` that relies on the name says on its `@Spec` which renames affect it and what to do before or after each one.
 
-The `@Agent` collects the sections while planning the rename and carries out each one that applies to any `@Concept` in the batch.
+While planning the batch, the `@Agent` collects the sections, works out which apply to each rename and reports any missing instructions.
+
+For each rename the `@Agent` completes the preparation before calling `@Rename a Concept Py Script`. Once the `@Concept` has its new name, the `@Agent` carries out the work that needs that name. If the work stops, moves already made stand. The `@Agent` reports the failure and settles that rename before the next.

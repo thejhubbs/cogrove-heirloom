@@ -14,7 +14,9 @@ The `@Mdai Linter` reports a `@Concept Reference` that no longer leads to the `@
 
 The `@Concept Hook - Provider` gives each `@Heading Hook` its own `@Mdai Heading` under `` ## Provides a `@Heading Hook` `` on its `@Spec`.
 
-For each `@Heading Hook`, the `@Concept Hook - Provider` says when it collects the sections, what each `@Concept Hook - Consumer` writes and in which file, and how it acts on each section.
+For each `@Heading Hook`, the declaration names the operation, what each `@Concept Hook - Consumer` writes and in which file, and how the `@Concept Hook - Provider` acts on each section.
+
+The declaration says whether the `@Heading Hook` runs before or after the operation and whether an error warns or fails the work. Where the work needs more precise timing, the declaration names the point that matters. Where the sections are collected in advance, the declaration says when they are read as well as when the work is done.
 
 When the `@Concept Hook - Provider` calls a `@Function`, the `@Spec` also describes the `@Function` each `@Concept Hook - Consumer` defines in its `@Executable Module`.
 
@@ -27,7 +29,15 @@ When the `@Concept Hook - Provider` calls a `@Function`, the `@Spec` also descri
 
 ### Reports Overdue Loans
 
-Each `@Concept` that lends says on its `@Spec` what can fall overdue and who needs to know. Each morning the `@<Front Desk>` calls `overdue` on the `@Py Module` of each lender and expects one line for each overdue `@<Loan>`.
+Before printing the morning list, the `@<Front Desk>` collects the sections and calls `overdue()` on the `@Py Module` of each lender. If any call fails, the `@<Front Desk>` reports the errors and prints nothing. The `@<Librarian>` needs a complete list.
+
+Each lender says on its `@Spec` what can fall overdue and who needs to know. Its `overdue()` returns one line for each overdue `@<Loan>`.
+
+### Keeps a Copy
+
+After the printer accepts the list, the `@<Front Desk>` collects the sections and calls `file_copy(receipt)` on the `@Py Module` of each room that keeps a copy. An error gives a warning.
+
+Each room says on its `@Spec` where it keeps the copy. The receipt gives the number of the list to file.
 ```
 
 ---
@@ -41,3 +51,11 @@ The name of a `@Heading Hook` completes a sentence about the `@Concept Hook - Co
 ## Collecting
 
 Code collects sections through `@Heading Hook Py Module Wrapper - collect`. An `@Agent` collects the same sections through `@Heading Hook Py Script`.
+
+---
+
+## Running
+
+In Python, the `@Concept Hook - Provider` gives `@Heading Hook Py Module Wrapper - run` one declaration of the operation and its before and after hooks. Each `@Heading Hook Py Module Wrapper - Hook` names a `@Heading Hook` and gives the work for one section. The runner applies the order and error rules.
+
+Where the work at a particular point is to gather lists from the sections, use `@Heading Hook Py Module Wrapper - Hook - gather`.

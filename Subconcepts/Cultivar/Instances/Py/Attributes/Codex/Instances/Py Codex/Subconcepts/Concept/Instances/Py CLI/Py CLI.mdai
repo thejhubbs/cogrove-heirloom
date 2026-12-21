@@ -72,6 +72,8 @@ Each dispatched file runs as a child process with `PYTHONPATH` set to the `@Grov
 
 ## Dispatch
 
+On each call, `@Py CLI` takes the definition and implementation of each `## Command` from the current commit in the chosen `@Grove`. A `## Command` can work on `@Version Control - Uncommitted` changes.
+
 `@Py CLI` walks the tree of every `@Cultivar` for each `@Py Script Wrapper` and maps the `@Py Script` beside it under its `@Concept - Programmatic Name`.
 
 Adding a `@Py Script` to `@Py CLI` is as easy as adding a `@Concept` with a `@Py Script Wrapper` `@Facet`.

@@ -52,7 +52,7 @@ Where an operation has a `@Workflow`, `@Grove Version Control Standard - Access 
 
 ### A Commit
 
-Each author uses `@Commit a Writeset` so that each `@Version Control - Commit` contains exactly the files that author wrote.
+Use `@Commit a Writeset` for the files you wrote. To commit a conflict resolution, conclude the merge through the `@Workflow` that opened it. Both follow `@Grove Version Control - Commit`.
 
 ### Restoring an `@Artifact`
 

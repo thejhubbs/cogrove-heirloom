@@ -1,4 +1,4 @@
-import importlib
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -6,7 +6,6 @@ import py_bootstrap
 
 import create_a_grove_py_module
 import heading_hook_py_module
-import py_lib_py_module
 import version_control_py_module
 
 
@@ -36,7 +35,11 @@ def step(name: str, *, command_line: str, state: str, reason: str | None = None,
 
 
 def said(exc: BaseException) -> str:
-	words = " ".join(str(exc).split()) or type(exc).__name__
+	return _short_reason(str(exc).strip() or type(exc).__name__)
+
+
+def _short_reason(reason: str) -> str:
+	words = " ".join(reason.split())
 	return words if len(words) <= _SAID else f"{words[:_SAID]}..."
 
 
@@ -44,19 +47,35 @@ def said(exc: BaseException) -> str:
 # Each Participating `@Concept`
 # ---------------------------------------------------------------------------
 
-def _installers() -> list[str]:
-	return [section["concept"] for section in heading_hook_py_module.collect(_RUNS_WHEN_WORK_ARRIVES)]
+def _failed_step(response: heading_hook_py_module.Response) -> dict:
+	name = response.section["concept"] if response.section is not None else response.reference
+	return step(name, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=_short_reason(response.error))
+
+
+def _step_problem(steps: list) -> str | None:
+	for taken in steps:
+		if not isinstance(taken, dict) or not isinstance(taken.get("step"), str) or not isinstance(taken.get("command_line"), str):
+			return "install() must give each step a name and command_line"
+		if taken.get("state") not in (DONE, NOT_NEEDED, FAILED, HELD):
+			return f"install() gave {taken['step']!r} an invalid state"
+		if taken["state"] in _LEFT and not isinstance(taken.get("reason"), str):
+			return f"install() must give a reason for {taken['step']!r}"
+	# An extra field that cannot cross the process boundary would lose every other report.
+	try:
+		json.dumps(steps)
+	except (TypeError, ValueError) as exc:
+		return f"install() returned steps that cannot be written as JSON. {exc}"
+	return None
 
 
 def install_concepts() -> list[dict]:
-	steps: list[dict] = []
-	for concept in _installers():
-		try:
-			py_module = importlib.import_module(py_lib_py_module.identifier_from_concept(concept) + "_py_module")
-			steps.extend(py_module.install())
-		except Exception as exc:  # noqa: BLE001 - one that fails is reported, and every other still runs
-			steps.append(step(concept, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=said(exc)))
-	return steps
+	hook = heading_hook_py_module.Hook(
+		reference=_RUNS_WHEN_WORK_ARRIVES,
+		respond=lambda section, _: heading_hook_py_module.consumer_module(section).install(),
+		on_error="fail",
+		problem=_step_problem,
+	)
+	return hook.gather(report_error=_failed_step)
 
 
 # ---------------------------------------------------------------------------

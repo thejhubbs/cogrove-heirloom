@@ -203,38 +203,68 @@ def _refuse_unmoved_files(root: Path) -> None:
 
 def collect_declarations(root: Path) -> Declarations:
 	_refuse_unmoved_files(root)
-	declarations = Declarations()
 	try:
-		for item in dependency_py_module.requirements(root):
-			name, value, path = item.name, item.value, item.path
-			if item.kind == "Python Packages":
-				specifier = _clean_specifier(value, path=path, package=name)
-				declarations.packages.append(_PackageDeclaration(name, specifier, path))
-			elif item.kind == "Npm Packages":
-				# A range such as >=1.2 <2 needs its space.
-				specifier = " ".join(value.split())
-				if specifier and any(not _NPM_RANGE.fullmatch(part.strip()) for part in specifier.split("||")):
-					raise InstallDependenciesError(f"{path} declares {name} with an invalid npm range {specifier!r}")
-				declarations.npm_packages.append(_PackageDeclaration(name, specifier, path))
-			elif item.kind == "Commands":
-				floor = _floor(value, path=path, command=name)
-				declarations.commands.append(_CommandDeclaration(name, floor, path))
-			elif item.kind == "IDE Extensions":
-				declarations.ide_extensions.append(_IdeExtensionDeclaration(name, path))
-		for concept, path, section in dependency_py_module.sections(root, hook=_IGNORE):
-			if py_lib_py_module.is_artifact_path(path):
-				raise InstallDependenciesError(f"{path} is private. Declare ignore lines on a shared file.")
-			children = section.mdai_headings
-			if len(children) > 1 or any(child.level != 3 or child.mdai_heading.casefold() != "keep searchable" or child.mdai_headings for child in children):
-				raise InstallDependenciesError(f"{path} allows only Keep Searchable under {section.mdai_heading}")
-			declarations.git_ignores.append(_GitIgnoreDeclaration(
-				concept=concept,
-				path=root / path,
-				lines=_fenced_lines(section.mdai_heading_body_text_lines, path=path),
-				keep_searchable=_fenced_lines(children[0].mdai_heading_body_text_lines, path=path) if children else (),
-			))
+		return dependency_py_module.read_declarations(
+			root,
+			before=[
+				heading_hook_py_module.Hook(
+					reference=dependency_py_module.DEPENDS_ON, respond=_requirements, on_error="fail",
+				),
+				heading_hook_py_module.Hook(
+					reference=_IGNORE, respond=lambda answer, _: _ignore(answer, root=root), on_error="fail",
+				),
+			],
+			combine=_combine,
+		)
 	except ValueError as exc:
 		raise InstallDependenciesError(str(exc)) from exc
+
+
+def _requirements(answer: dict, _) -> Declarations:
+	declarations = Declarations()
+	for item in dependency_py_module.requirements_in(answer):
+		name, value, path = item.name, item.value, item.path
+		if item.kind == "Python Packages":
+			specifier = _clean_specifier(value, path=path, package=name)
+			declarations.packages.append(_PackageDeclaration(name, specifier, path))
+		elif item.kind == "Npm Packages":
+			# A range such as >=1.2 <2 needs its space.
+			specifier = " ".join(value.split())
+			if specifier and any(not _NPM_RANGE.fullmatch(part.strip()) for part in specifier.split("||")):
+				raise InstallDependenciesError(f"{path} declares {name} with an invalid npm range {specifier!r}")
+			declarations.npm_packages.append(_PackageDeclaration(name, specifier, path))
+		elif item.kind == "Commands":
+			floor = _floor(value, path=path, command=name)
+			declarations.commands.append(_CommandDeclaration(name, floor, path))
+		elif item.kind == "IDE Extensions":
+			declarations.ide_extensions.append(_IdeExtensionDeclaration(name, path))
+	return declarations
+
+
+def _ignore(answer: dict, *, root: Path) -> Declarations:
+	path = answer["path"]
+	section = dependency_py_module.section(answer, hook=_IGNORE)
+	if py_lib_py_module.is_artifact_path(path):
+		raise InstallDependenciesError(f"{path} is private. Declare ignore lines on a shared file.")
+	children = section.mdai_headings
+	if len(children) > 1 or any(child.level != 3 or child.mdai_heading.casefold() != "keep searchable" or child.mdai_headings for child in children):
+		raise InstallDependenciesError(f"{path} allows only Keep Searchable under {section.mdai_heading}")
+	return Declarations(git_ignores=[_GitIgnoreDeclaration(
+		concept=answer["concept"],
+		path=root / path,
+		lines=_fenced_lines(section.mdai_heading_body_text_lines, path=path),
+		keep_searchable=_fenced_lines(children[0].mdai_heading_body_text_lines, path=path) if children else (),
+	)])
+
+
+def _combine(groups: list[Declarations]) -> Declarations:
+	declarations = Declarations()
+	for group in groups:
+		declarations.packages.extend(group.packages)
+		declarations.npm_packages.extend(group.npm_packages)
+		declarations.commands.extend(group.commands)
+		declarations.ide_extensions.extend(group.ide_extensions)
+		declarations.git_ignores.extend(group.git_ignores)
 	return declarations
 
 

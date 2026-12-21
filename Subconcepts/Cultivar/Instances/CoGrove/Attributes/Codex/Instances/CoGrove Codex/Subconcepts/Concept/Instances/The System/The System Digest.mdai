@@ -12,6 +12,8 @@ Each `@Grove` has a `@Cultivar - Ecosystem` of its own. Each `@Cultivar` sits al
 
 `@The System` describes itself. Every `@Concept` that defines `@The System` has a file in the `@Grove`, so you can find every rule there.
 
+`@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit. A draft is something `@The System` can look at, never something it is.
+
 Nearly everything about `@The System` is written as `@Prose` in `.mdai` files. Each `@Code File` sits alongside the `.mdai` files.
 
 Each `@Concept` has a `@Folder` of its own. The `@Spec` tells the reader what the `@Concept` is and what it promises. The `@Facet` of each file beside the `@Spec` tells the reader which part of the `@Concept` the file holds.
@@ -52,7 +54,7 @@ Only the `@Agent - Live` runs `pycli start_a_session_py_script` to open an `@AI 
 
 ### `@Commit a Writeset`
 
-Commit every file you wrote before your turn ends, without waiting to be asked. Always use `@Commit a Writeset`. Open `@Commit a Writeset - The Message` with a one-line title that says what changed in at most 72 characters.
+Commit every file you wrote before your turn ends, without waiting to be asked. Always use `@Commit a Writeset`. Open `@Commit a Writeset Standard - The Message` with a one-line title that says what changed in at most 72 characters.
 
 #### `@Commit a Writeset Py Script Wrapper`
 

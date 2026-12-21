@@ -24,7 +24,7 @@ Each opening keeps its own report until the `@Agent - Live` has settled it, so a
 
 A `@Concept` raises a problem at the start of each `@AI Session` when it has trouble that would otherwise show only to someone who thought to ask. On its `@Spec`, the `@Concept` says what the trouble is. Its `@Py Module` has a `problems` `@Function`, which takes no argument and gives each problem as one line, and each line becomes a warning.
 
-Once any update is in, `@Start a Session` reads each `@Concept` as it then stands, in no set order. A `@Concept` whose reading fails gives one warning that says so, while every other is still read.
+Before completing the opening report, `@Start a Session` collects the sections and calls each `problems()` with whatever code the update left in place. An error finding the sections gives one warning. An error reading a `@Concept` gives one warning for that `@Concept`, and the others still run.
 
 ---
 

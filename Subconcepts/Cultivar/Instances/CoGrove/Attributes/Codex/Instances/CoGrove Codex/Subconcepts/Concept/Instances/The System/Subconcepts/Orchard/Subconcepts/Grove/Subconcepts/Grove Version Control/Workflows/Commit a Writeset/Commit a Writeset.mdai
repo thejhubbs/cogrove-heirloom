@@ -1,75 +1,25 @@
 # Commit a Writeset
 
-Commit exactly the files their author wrote, and nothing else the folder holds.
+Commit one author's changes without taking anyone else's.
 
 ---
 
 ## The Writeset
 
-"I commit what I wrote; I leave what others have yet to commit."
-
-A commit includes exactly the paths its author wrote and listed in the writeset. Every other file stays as its author left it, including any changes prepared for another commit. Several authors can commit from the same folder without including each other's unfinished work. Naming each file also helps prevent accidental commits of private files.
-
-### Mechanical `@Py Script`
-
-A mechanical `@Py Script` commits exactly the paths it wrote, under a templated message that names the operation and what it acted on.
-
-### Artifacts
-
-`@Commit a Writeset` commits each listed `@Artifact` path to `@Artifact History` and the remaining paths to the `@Grove`, using the same message for both commits. The commit to the `@Grove` comes first and stands even if the `@Artifact History` commit fails. An `@Artifact` leaves the current commit of the `@Grove` in place, so the result says what happened to each one. If the `@Artifact History` commit fails, the error appears in the result and on stderr, and the next `@Start a Session` picks up the `@Artifact`.
+The writeset lists the files the author wrote for one change. `@Commit a Writeset` submits those files together. `@Grove Version Control - Commit` determines what goes into the commit with them.
 
 ---
 
-## The Message
+## Promises
 
-Write the message in the `@House Voice` for someone reading the history without opening the files.
+### Takes Only the Writeset
 
-### Title
+`@Commit a Writeset` commits the writeset and what `@Grove Version Control - Commit` adds to it. Every other change in the folder stays as its author left it.
 
-Use the first line for a title that says what changed, starting with a verb such as "Add", "Move" or "Cut". Keep the title to 72 characters at most so a reader can scan it on one line. Most commits need only a title.
+### Names What Stands in the Way
 
-### Body
+If the commit would take or overwrite another author's `@Version Control - Uncommitted` changes, `@Commit a Writeset` names each file and commits nothing. While a `@Version Control Merge` is open, only the `@Workflow` that opened it can commit in that folder, and `@Commit a Writeset` refuses and leaves the writeset intact.
 
-If the title leaves the reader wondering why, leave a blank line and explain in a few sentences.
+### Commits are Truth
 
-Do not use the body to retell what the files now say.
-
-### `@Example Block`
-
-#### Bad
-
-Do not restate the file. A reader learns what the `@<Loan Standard>` says, and not what changed in it.
-
-```
-A `@<Loan>` promises that a `@<Reader>` has three weeks with a `@<Book>`, and that nobody loses time by renewing early. What the `@<Front Desk>` stamps is a rule, and moves to the `@<Loan Standard>`.
-```
-
-#### Good
-
-Name the change, and then the reason where it is not plain.
-
-```
-Move the due date stamp from Loan to Loan Standard
-
-It is a rule for the Front Desk, and Loan holds only what a Reader is promised.
-```
-
----
-
-## Turn by Turn
-
-An `@Agent` commits the files it wrote before the turn ends, even when the work spans several turns. Each commit captures one change while the folder as a whole may still need work.
-
----
-
-## Another's Change Is Left
-
-Expect uncommitted changes from others in a shared folder. Leave those changes alone without committing or reverting them. Under `@Agent Standard - Spirit Over Letter`, an `@Agent - Live` may offer to tidy a small change that looks forgotten. If someone overwrites an `@Agent`'s unfinished work, the `@Agent` stops and gives an `@AI Chat - Report` without attempting repairs, as required by `@Agent Standard - When Work in Progress Is Lost or Overwritten`.
-
-Once committed, a change belongs to the `@Grove`. Under `@Agent Standard - Decide Over Defer - What The User Wrote`, anyone may revise committed changes as their work requires, including changes by `@The User`.
-
----
-
-## While a Merge Is Open
-
-While a `@Version Control Merge` is open in the `@Grove`, `@Commit a Writeset` refuses before touching the writeset, so aborting the `@Version Control Merge` loses no edit.
+Nothing is part of `@The System` until it is committed. This is the main method that determines `@The System - Promises - When a Change Takes Effect`.

@@ -49,7 +49,7 @@ Put each failure that has no clear fix before `@The User`, with what each would 
 
 ## Completeness Condition
 
-The `@Quality Gate`, run once more, is green over the Scope, or each failure it still reports there has been before `@The User`, and they have settled or acknowledged it. Each fix brings the work up to what its check asks, and a check changed to pass is one `@The User` agreed was wrong. Each fix is committed through `@Commit a Writeset`, and each change of another's was left as it was (`@Commit a Writeset - Another's Change Is Left`).
+The `@Quality Gate`, run once more, is green over the Scope, or each failure it still reports there has been before `@The User`, and they have settled or acknowledged it. Each fix brings the work up to what its check asks, and a check changed to pass is one `@The User` agreed was wrong. Each fix is committed through `@Commit a Writeset`, and each change of another's was left as it was (`@Commit a Writeset Standard - Another Author's Changes`).
 
 ---
 

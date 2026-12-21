@@ -24,9 +24,15 @@ Every `@Probe Cache` is two files: the declaration, written as `@Codex` content,
 
 ---
 
+## In Each Commit
+
+Every commit that holds a `@Probe Cache` also holds the `@Probe Cache Output` its declaration produces from the files in that commit.
+
+---
+
 ## Earns Its Place
 
-A `@Concept` carries a `@Probe Cache` when it owns a derived index that downstream consumers read as committed state — the index is generated from a Probe filter and must stay current with the source set.
+A `@Concept` carries a `@Probe Cache` when its readers need the result of a `@System Probe` filter ready to use as soon as they receive a commit.
 
 ---
 
