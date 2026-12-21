@@ -2,12 +2,18 @@ import json
 
 import pytest
 
+import py_bootstrap
+
+import artifact_history_py_module
+import version_control_repository_py_module
 import daysteward_registerbook_source_py_module
 import daysteward_page_source_py_module
 import daysteward_page_source_py_script
 
 _SCHEDULE = "https://pool.example.test/schedule"
 _CAMPS = "https://pool.example.test/camps"
+
+_PATH = f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/Town Pool/Town Pool.mdai"
 
 _RECORD = f"""# Town Pool
 
@@ -29,9 +35,13 @@ The town's pool.
 
 @pytest.fixture(autouse=True)
 def grove(tmp_path, monkeypatch):
-	path = tmp_path / "Town Pool.mdai"
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	path = tmp_path / _PATH
+	path.parent.mkdir(parents=True)
 	path.write_text(_RECORD, encoding="utf-8")
-	record = {"name": "Town Pool", "kind": "DaySteward Page Source", "path": str(path)}
+	artifact_history_py_module.commit_paths([_PATH], message="Set up a page")
+	record = {"name": "Town Pool", "kind": "DaySteward Page Source", "path": _PATH}
 	monkeypatch.setattr(daysteward_page_source_py_module, "_root", lambda: tmp_path)
 	monkeypatch.setattr(daysteward_registerbook_source_py_module, "record", lambda source: record)
 	return tmp_path
@@ -106,9 +116,10 @@ def test_a_page_the_record_no_longer_names_leaves_no_file(grove, serve) -> None:
 
 
 def test_a_page_with_no_address_fails_alone(grove, serve) -> None:
-	(grove / "Town Pool.mdai").write_text(
+	(grove / _PATH).write_text(
 		_RECORD + "\n### Lessons\n\n### Swim Meets\n\nftp://pool.example.test/meets\n", encoding="utf-8"
 	)
+	artifact_history_py_module.commit_paths([_PATH], message="Add a page without an address")
 	asked = serve({_SCHEDULE: b"a", _CAMPS: b"b"})
 	fetched = daysteward_page_source_py_module.fetch_pages("Town Pool")
 	assert asked == [_SCHEDULE, _CAMPS]
@@ -118,16 +129,18 @@ def test_a_page_with_no_address_fails_alone(grove, serve) -> None:
 
 
 def test_two_pages_named_alike_once_written_keep_a_file_each(grove, serve) -> None:
-	(grove / "Town Pool.mdai").write_text(
+	(grove / _PATH).write_text(
 		_RECORD + f"\n### Camps- Summer-Fall\n\n{_SCHEDULE}?all\n", encoding="utf-8"
 	)
+	artifact_history_py_module.commit_paths([_PATH], message="Add a page with a similar name")
 	serve({_SCHEDULE: b"a", _CAMPS: b"b", f"{_SCHEDULE}?all": b"c"})
 	files = [page["file"].rsplit("/", 1)[-1] for page in daysteward_page_source_py_module.fetch_pages("Town Pool")["pages"]]
 	assert files == ["Weekly Schedule.html", "Camps- Summer-Fall.html", "3 Camps- Summer-Fall.html"]
 
 
 def test_a_record_that_names_no_page_is_refused(grove, serve) -> None:
-	(grove / "Town Pool.mdai").write_text("# Town Pool\n\n---\n\n## Pages\n", encoding="utf-8")
+	(grove / _PATH).write_text("# Town Pool\n\n---\n\n## Pages\n", encoding="utf-8")
+	artifact_history_py_module.commit_paths([_PATH], message="Clear the list of pages")
 	asked = serve({})
 	with pytest.raises(ValueError, match="Town Pool holds no page under `## Pages`"):
 		daysteward_page_source_py_module.fetch_pages("Town Pool")
@@ -146,3 +159,13 @@ def test_the_py_script_exits_1_and_says_why_when_no_page_answers(grove, serve, c
 	serve({})
 	assert daysteward_page_source_py_script.main(["--source", "Town Pool"]) == 1
 	assert "could not be fetched" in json.loads(capsys.readouterr().out)["error"]
+
+
+def test_a_page_uses_the_version_that_supplied_its_preferences(grove, serve, capsys) -> None:
+	commit = artifact_history_py_module.snapshot().commit
+	(grove / _PATH).write_text(_RECORD.replace(_SCHEDULE, "https://other.example.test"), encoding="utf-8")
+	artifact_history_py_module.commit_paths([_PATH], message="Move the schedule")
+	asked = serve({_SCHEDULE: b"a", _CAMPS: b"b"})
+	assert daysteward_page_source_py_script.main(["--source", "Town Pool", "--commit", commit]) == 0
+	assert not json.loads(capsys.readouterr().out)["failed"]
+	assert asked == [_SCHEDULE, _CAMPS]

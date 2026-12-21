@@ -26,7 +26,11 @@ A source that cannot be read says so, and what cannot reach `@The User` one way 
 
 ### Personal Stays Personal
 
-What `@DaySteward` learns of `@The User`, and each rule they write for it, stays theirs and out of every commit.
+Each rule `@The User` writes stays out of shared history, as does everything `@DaySteward` learns about them. A rule takes effect when its author commits it to `@Artifact History`.
+
+### In a `@Work Grove`
+
+A `@Work Grove` reads the private settings it received at planting. A sync, source removal or Brief build runs in the `@Grove - Primary`, where an agreed change from the `@Work Grove` takes effect once committed there.
 
 ---
 
@@ -42,7 +46,7 @@ A `@Cultivar` of the `@Grove` may also reach `@The User` on its own. `@DayStewar
 
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
-After `@Coding Agent Harness - Takes Part in Grove Setup`, check each existing `@DaySteward Connector Source` for the service declaration under `@DaySteward Connector Source - Setup`. Add any missing declaration without disturbing the source’s history.
+After `@Coding Agent Harness - Takes Part in Grove Setup`, use `@Artifact History Py Script Wrapper - Read Invocation` to check each existing `@DaySteward Connector Source` for the service declaration under `@DaySteward Connector Source - Setup`. Check the path through `@Artifact History Py Script Wrapper - Check Invocation` before adding a missing declaration. Keep the source’s history intact. Follow `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Commit the Choices` for the files changed during setup.
 
 Run `@Set Up a DaySteward RegisterBook Skill` for each `@Variant` of `@DaySteward RegisterBook`.
 

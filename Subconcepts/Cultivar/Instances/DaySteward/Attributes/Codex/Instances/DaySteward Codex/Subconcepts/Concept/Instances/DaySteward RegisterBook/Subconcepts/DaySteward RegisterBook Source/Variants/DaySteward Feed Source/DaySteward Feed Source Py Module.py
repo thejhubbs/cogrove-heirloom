@@ -4,6 +4,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import e_calendar_read_py_module
@@ -57,9 +58,11 @@ def _events(body: bytes, *, name: str, start: datetime, end: datetime) -> tuple[
 	return events, unreadable
 
 
-def read_feed(source: str, *, days: int = 30) -> dict:
+@artifact_history_py_module.one_snapshot()
+def read_feed(source: str, *, days: int = 30, commit: str | None = None) -> dict:
 	if isinstance(days, bool) or not isinstance(days, int) or days < 1:
 		raise ValueError(f"`days` takes a whole number of days, 1 or more, got {days!r}.")
+	artifact_history_py_module.snapshot(commit=commit)
 	record = daysteward_registerbook_source_py_module.record(source)
 	name = record["name"]
 	now = _now()

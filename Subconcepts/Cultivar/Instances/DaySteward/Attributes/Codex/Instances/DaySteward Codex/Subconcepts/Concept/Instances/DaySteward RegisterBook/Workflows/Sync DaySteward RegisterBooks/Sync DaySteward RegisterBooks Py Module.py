@@ -1,6 +1,8 @@
+import artifact_history_py_module
 import daysteward_alert_py_module
 import daysteward_registerbook_source_py_module
 import dispatch_an_agent_py_module
+import py_lib_py_module
 from mdai_file_py_module import MdaiError
 
 CONCEPT = "Sync DaySteward RegisterBooks"
@@ -12,6 +14,7 @@ _WHY_LIMIT = 200
 _NO_SOURCE = "No source is set up, so there is nothing to sync."
 
 
+@artifact_history_py_module.one_snapshot()
 def sources() -> list[dict]:
 	listed: list[dict] = []
 	for record in daysteward_registerbook_source_py_module.records():
@@ -37,7 +40,10 @@ def _failed(why: str) -> dict:
 	return {"dispatched": True, "ok": False, "why": line, "alert": shown}
 
 
+@artifact_history_py_module.one_snapshot()
 def sync_all() -> dict:
+	if py_lib_py_module.is_work_grove():
+		raise ValueError("Run the sync in the `@Grove - Primary`.")
 	if not daysteward_registerbook_source_py_module.records():
 		return {"dispatched": False, "ok": True, "why": _NO_SOURCE}
 	try:

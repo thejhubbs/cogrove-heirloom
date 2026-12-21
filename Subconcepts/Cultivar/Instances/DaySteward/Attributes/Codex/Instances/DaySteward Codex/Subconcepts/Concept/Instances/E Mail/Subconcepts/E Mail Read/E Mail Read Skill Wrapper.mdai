@@ -8,6 +8,7 @@
 `@E Mail Read Skill`
 Account: <Account>
 Scope: <Scope>
+[Commit: <Private commit>]
 ```
 
 ---
@@ -29,6 +30,16 @@ The name of the `@E Mail` account to read.
 Give the earliest receipt time to include, the end of the span and any filters on the mail to read. Include the time zone. A request can cover the available history or limit the number of messages.
 
 #### Required
+
+### Commit
+
+#### Description
+
+Use the named version of the account in `@Artifact History`.
+
+#### Default
+
+The current committed version in this `@Grove`.
 
 ---
 

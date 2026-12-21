@@ -48,7 +48,9 @@ Work with `@The User` to set up the source so `@DaySteward` can read it unattend
 
 ### Find Its `@Artifact`
 
-Look for the source among the `@Artifact`s of `@DaySteward RegisterBook Source`. For a source that already feeds the requested `@DaySteward RegisterBook`, keep the source `@Artifact` and its Sync State. Refine its preferences with `@The User`. When linking an old source, follow `@DaySteward Connector Source - Setup - Direct Connectors`. If the same place already feeds another `@DaySteward RegisterBook`, use the existing connection and set up a new source for the requested `@DaySteward RegisterBook`.
+Find existing sources, rules and accounts with `@Artifact History Py Script Wrapper - Read Invocation`. Use the same private commit for the list and the files it names. Before changing a file, including creating one, use `@Artifact History Py Script Wrapper - Check Invocation`. Leave another author’s draft alone and report the path.
+
+For a source that already feeds the requested `@DaySteward RegisterBook`, keep the source `@Artifact` and its Sync State. Refine its preferences with `@The User`. When linking an old source, follow `@DaySteward Connector Source - Setup - Direct Connectors`. If the same place already feeds another `@DaySteward RegisterBook`, use the existing connection and set up a new source for the requested `@DaySteward RegisterBook`.
 
 ### Pick Its Kind
 
@@ -64,7 +66,7 @@ If no `@Variant` can read the source, explain why and offer an alternative. A pu
 
 Follow the setup instructions in the `@Spec` for the chosen `@Variant`. For a `@DaySteward Connector Source`, follow `@DaySteward Connector Source - Setup`. Ask which account `@The User` means. Reuse the matching account or create one from the corresponding `@File Template`. A provider can serve several accounts. Verify the sign-in without reading content. Keep the identity in the private account, the provider’s instructions in its `@Instance` and the preferences in the source.
 
-If signing in requires a new `@AI Session`, stop here and keep the source declarations so the next run of this `@Skill` can resume from them. Signing in may require a new `@AI Session` when a connector was enabled after the current `@AI Session` began.
+If signing in requires a new `@AI Session`, follow `### Commit the Choices` for the declarations already complete and stop here. The next run of this `@Skill` can resume from those declarations. Signing in may require a new `@AI Session` when a connector was enabled after the current `@AI Session` began.
 
 ### Raise What a Sync Takes
 
@@ -80,35 +82,43 @@ Agree with `@The User` on a name they use for the place. The source name must be
 
 #### Secrets
 
-A source address, such as a feed address, can be secret. Have `@The User` paste the address directly into the `@Artifact` and keep it out of `@AI Chat`.
+For an address that grants access, follow `@Env File Standard - Writing a Value`. Use a different key for each address. Put only the key with its `env:` prefix in the source, as in `@DaySteward Feed Source - Address`. If an earlier source contains a secret, have `@The User` move it into `@Env File` before committing the source.
 
 #### Preferences
 
-Read the `@Artifact` of the `@DaySteward RegisterBook` the source feeds. Ask `@The User` how their preferences for this source should add to or override the `@DaySteward RegisterBook - General Rules` and write the preferences in their own words. Give the source `@Artifact` just one preferences `@Mdai Body Section`, using the `@Mdai Body Section - Title` for the `@DaySteward RegisterBook` the source feeds.
+Use the committed rules of the `@DaySteward RegisterBook` the source feeds. Ask `@The User` how their preferences for this source should add to or override the `@DaySteward RegisterBook - General Rules` and write the preferences in their own words. Give the source `@Artifact` just one preferences `@Mdai Body Section`, using the `@Mdai Body Section - Title` for the `@DaySteward RegisterBook` the source feeds.
 
 For messages, ask `@The User` whether the first read should include the source’s history or start fresh from now.
+
+### Commit the Choices
+
+When the first read will need a dispatch, settle any missing `@Coding Agent Harness - Declaration of Use - Default` with `@The User` before committing.
+
+Before submitting a changed file, verify it still holds just what this setup wrote. Use `@Commit a Writeset Py Script Wrapper` for the files changed here. Include each changed declaration for the source, the linked account, the book and the harness, along with any new answers to `@AI Risk Acceptance`. Keep private names out of the message. Leave `@Env File` out of the submission.
+
+For each submission, check that `artifact_history.paths` accounts for every submitted file and `artifact_history.committed` gives a private commit. On a refusal, missing confirmation or error, stop before opening or dispatching a read. Name the paths still to commit and why. In a `@Work Grove` leave the choices for retirement and run the first read in the `@Grove - Primary` once the choices take effect there.
 
 ### Run the First Read
 
 If the source has a successful read, leave its history in place and end here. A notebook already copied stays under `@DaySteward Notebook - Pulled Once`. If the first read failed or never finished, resume it with the same source.
 
-If opening fails, use `--error` with a short explanation, tell `@The User` what blocked setup and stop. Never advance a failed read.
+If a draft or failed save blocks a read, leave the file as it stands, report its path and stop. For another opening failure, use `--error` with a short explanation, tell `@The User` what blocked setup and stop.
 
-When `@The User` chooses to start fresh with a message source, mark the starting time without reading any messages. `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`, then with `--read` and `{}`. If closing fails, use `--error` and report the failure. Otherwise tell `@The User` the time was saved without reading messages. Only a read in the harness that runs unattended can confirm its access. End here.
+When `@The User` chooses to start fresh with a message source, mark the starting time without reading any messages. `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`, then with `--read` and `{}`. If closing fails because of a draft or failed save, leave the file alone and report the path. For another failure, use `--error` and report the failure. Otherwise tell `@The User` the time was saved without reading messages. Only a read in the harness that runs unattended can confirm its access. End here.
 
-For every other first read, take the default that `@Coding Agent Harness Py Module Wrapper - instance_path` gives with no preference. If none is marked, settle that choice before dispatching. Dispatch `@Sync a DaySteward RegisterBook Source Skill` for this source through `@Dispatch an Agent Py Script Wrapper`. Pass the name of that harness explicitly as `--preference`, even when the current `@AI Chat` uses another harness. Set `--timeout` below the maximum time the `@Coding Agent Harness` allows for one `@Command - Run`. The first read runs just like later reads, so a failure here would recur on each later read.
+For every other first read, take the committed default that `@Coding Agent Harness Py Module Wrapper - instance_path` gives with no preference. Dispatch `@Sync a DaySteward RegisterBook Source Skill` for this source through `@Dispatch an Agent Py Script Wrapper`. Pass the name of that harness explicitly as `--preference`, even when the current `@AI Chat` uses another harness. Set `--timeout` below the maximum time the `@Coding Agent Harness` allows for one `@Command - Run`. The first read runs just like later reads, so a failure here would recur on each later read.
 
 If the dispatched `@Agent` cannot verify the account or finish the read, use `--error` unless the failure was already saved. Preserve the last successful read. Tell `@The User` which harness still needs access, and stop.
 
-Write each matter and note from the reply as described in `@DaySteward Correspondence Matter - Writing` and `@DaySteward Note - Writing`. To close the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--read` and the JSON from the reply. Correct any obvious mistake in JSON that `--read` rejects. If `--read` rejects the JSON and you see no obvious mistake, use `--error` to mark the read as failed.
+Write each matter and note from the reply as described in `@DaySteward Correspondence Matter - Writing` and `@DaySteward Note - Writing`. Commit the matters and notes you wrote and verify the private save as in `### Commit the Choices` before advancing the read. To close the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--read` and the JSON from the reply. Correct any obvious mistake in JSON that `--read` rejects. If `--read` rejects the JSON and you see no obvious mistake, use `--error` to mark the read as failed.
 
-Show `@The User` what the first read brought in and adjust the preferences together if the read brought in too much or too little.
+Show `@The User` what the first read brought in and adjust the preferences together if the read brought in too much or too little. Commit the agreed changes as in `### Commit the Choices`.
 
 ---
 
 ## Completeness Condition
 
-`@The User` knows where the next read begins. The source preferences for the chosen `@DaySteward RegisterBook` use the words of `@The User` and exclude what they prefer to leave out.
+The choices that guided the read are in `@Artifact History`. `@The User` knows where the next read begins. The source preferences for the chosen `@DaySteward RegisterBook` use the words of `@The User` and exclude what they prefer to leave out.
 
 Every permission the sync needs has been raised with `@The User` and their answers are in writing. You completed the setup required by the `@Spec` for the chosen `@Variant`. No secret passed through `@AI Chat`.
 

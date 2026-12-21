@@ -1,6 +1,6 @@
 # Build a DaySteward Brief Py Script Wrapper
 
-Write a new DaySteward Brief with each of its lists, and keep the one it replaces.
+Prepare the lists for a DaySteward Brief or save the finished Brief privately.
 
 ---
 
@@ -8,12 +8,33 @@ Write a new DaySteward Brief with each of its lists, and keep the one it replace
 
 ```
 pycli build_a_daysteward_brief_py_script
+	[--finish <Draft path>]
 ```
 
-No arguments.
+---
+
+## Arguments Table
+
+### finish
+
+#### Description
+
+Give the `brief` path from the build after writing the Summary and suggestions in that file.
+
+#### Type
+
+str
 
 ---
 
 ## Returns
 
-`{"brief", "previous", "reminders", "today", "this_week", "sources", "failing_sources", "approvals", "matters"}`: the `@Grove - Path` of `@DaySteward Brief Artifact`, the path of the last Brief `@The User` was shown, or `null` where none is kept, and how many items each list holds. `approvals` counts each answer that waits, so a batch is one. `failing_sources` counts each source that holds a last error, or whose `@Artifact` could not be read.
+### Build
+
+The result gives `brief`, the path of the new draft, and `commit`, the version in `@Artifact History` used for the lists. When there is a previous Brief with a Summary, `previous` gives its path at that commit. Otherwise `previous` is null.
+
+The counts are `reminders`, `today`, `this_week`, `sources`, `failing_sources`, `approvals` and `matters`. Each batch counts as one approval. A source counts as failing if its last read failed or its `@Artifact` is unreadable.
+
+### Finish
+
+`--finish` returns `{brief, committed}` with the path of `@DaySteward Brief Artifact` and its commit in `@Artifact History`. A failure leaves the draft at the path the build gave and returns `{error}` with exit 1.

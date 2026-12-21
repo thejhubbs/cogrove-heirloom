@@ -5,6 +5,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
 import daysteward_connector_source_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
@@ -229,6 +230,7 @@ def _plan(read: object, *, record: dict, now: datetime) -> _Plan:
 	if began is None:
 		raise ValueError(f"No read of {name} is open. A read is opened before it closes.")
 	daysteward_connector_source_py_module.account(record)
+	daysteward_registerbook_source_py_module.check_write(record)
 	read = _checked_read(read)
 	calendar = _calendar()
 	plan = _Plan(
@@ -261,7 +263,9 @@ def _plan(read: object, *, record: dict, now: datetime) -> _Plan:
 	return plan
 
 
+@artifact_history_py_module.one_snapshot()
 def open_read(source: str) -> dict:
+	commit = artifact_history_py_module.snapshot().commit
 	record = daysteward_registerbook_source_py_module.record(source)
 	account = daysteward_connector_source_py_module.account(record)
 	now = _now()
@@ -275,18 +279,21 @@ def open_read(source: str) -> dict:
 		"source": record["name"],
 		"kind": record["kind"],
 		"record": record["path"],
+		"commit": commit,
 		**({"account": account} if account is not None else {}),
 		"sync_state": state,
 		"events": events,
 	}
 
 
+@artifact_history_py_module.one_snapshot()
 def check_read(source: str, *, read: dict) -> dict:
 	record = daysteward_registerbook_source_py_module.record(source)
 	_plan(read, record=record, now=_now())
 	return {"source": record["name"]}
 
 
+@artifact_history_py_module.one_snapshot()
 def close_read(source: str, *, read: dict) -> dict:
 	record = daysteward_registerbook_source_py_module.record(source)
 	name = record["name"]
@@ -307,6 +314,7 @@ def close_read(source: str, *, read: dict) -> dict:
 	return {"source": name, **counts, "sync_state": daysteward_registerbook_source_py_module.read_closed(record)}
 
 
+@artifact_history_py_module.one_snapshot()
 def fail_read(source: str, *, error: str) -> dict:
 	record = daysteward_registerbook_source_py_module.record(source)
 	state = daysteward_registerbook_source_py_module.read_failed(record, error=error, now=_now())

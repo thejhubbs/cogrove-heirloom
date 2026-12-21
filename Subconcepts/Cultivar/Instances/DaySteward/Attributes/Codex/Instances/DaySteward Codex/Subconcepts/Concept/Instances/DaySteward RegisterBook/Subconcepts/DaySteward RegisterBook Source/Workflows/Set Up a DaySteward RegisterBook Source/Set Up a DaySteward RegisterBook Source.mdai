@@ -18,4 +18,4 @@ Each source feeds one `@DaySteward RegisterBook`, so a place that feeds another 
 
 ## First Read
 
-Setup ends with the first read so `@The User` can see what their preferences bring in and adjust them on the spot. For messages, `@The User` chooses whether to include the source’s history or start fresh from now, with neither choice assumed.
+Only the choices committed to `@Artifact History` can guide a first read. A failure to save them leaves the read waiting. Setup ends with the first read so `@The User` can see what their preferences bring in and adjust them on the spot. For messages, `@The User` chooses whether to include the source’s history or start fresh from now, with neither choice assumed.

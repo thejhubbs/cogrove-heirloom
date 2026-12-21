@@ -6,7 +6,7 @@ A `@DaySteward RegisterBook Source` tells one `@DaySteward RegisterBook` what to
 
 ## `@Artifact`
 
-Each source is an `@Artifact` named by `@The User` and formatted according to the `@File Template` for that kind of source. The `@Artifact` identifies the source, explains how to reach it and stores its Sync State and the preferences of `@The User` for the `@DaySteward RegisterBook` it feeds.
+Each source in effect is a committed `@Artifact` named by `@The User` and formatted according to the `@File Template` for that kind of source. The `@Artifact` identifies the source, explains how to reach it and stores its Sync State and the preferences of `@The User` for the `@DaySteward RegisterBook` it feeds.
 
 ---
 
@@ -30,7 +30,7 @@ The source's `@Artifact` has one `@Mdai Body Section` titled `<RegisterBook> Pre
 
 ## Sync State
 
-Code writes the `## Sync State` of each `@Artifact`, through `@Sync a DaySteward RegisterBook Source`.
+`@Sync a DaySteward RegisterBook Source` commits each change to `## Sync State` in `@Artifact History` before reporting it. If the source has a draft, the sync leaves it with its author and names the file that needs attention.
 
 ### Read Began
 

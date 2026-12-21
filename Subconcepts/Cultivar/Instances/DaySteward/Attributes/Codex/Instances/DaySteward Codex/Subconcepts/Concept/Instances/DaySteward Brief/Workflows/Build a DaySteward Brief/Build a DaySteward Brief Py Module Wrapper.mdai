@@ -12,9 +12,7 @@ import build_a_daysteward_brief_py_module
 
 ## build_brief
 
-Writes `@DaySteward Brief Artifact` anew, per `@DaySteward Brief File Template`: each list from the native calendar, the reminders, the `@Artifact` of each source, and each matter, carrying `@Untrusted Text` as a `@Tag Hook - Tag`, with the Summary left empty for the `@Agent`. Returns `{brief, previous, reminders, today, this_week, sources, failing_sources, approvals, matters}`: the `@Grove - Path` of the Brief, the path of the previous Brief, and how many items each list holds.
-
-Before it writes, it copies the Brief it replaces to `.cache/daysteward-brief/previous.mdai`, where that Brief holds a Summary or its parts cannot be told apart. A Brief with no Summary leaves the copy as it is, so `previous` is the last Brief `@The User` was shown, or `None` where none is kept.
+Write a separate draft under `.cache/daysteward-brief/` with the lists in `@DaySteward Brief File Template`. The `@Agent` fills in the Summary and suggestions. `@Build a DaySteward Brief Py Script Wrapper - Returns - Build` gives the draft path, the version used, the previous Brief and the counts.
 
 Each text that came from outside the `@Grove` is written as one line, after a time or a label, so none of it is read as an `@Mdai Heading`.
 
@@ -29,3 +27,47 @@ build_brief()
 #### Type
 
 dict
+
+### Raises
+
+A draft of `@DaySteward Brief Artifact` raises `RuntimeError`. A build in a `@Work Grove` raises `ValueError`.
+
+---
+
+## finish_brief
+
+Save the completed draft as `@DaySteward Brief Artifact` and remove the draft after its commit. Return `{brief, committed}` with the path and private commit.
+
+### Use
+
+```
+finish_brief(
+	<brief>
+)
+```
+
+### Arguments Table
+
+#### brief
+
+##### Description
+
+The draft path from `build_brief`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict
+
+### Raises
+
+An invalid draft or missing Summary raises `ValueError`. A change to the previous Brief since the build or a failed save raises `RuntimeError`.

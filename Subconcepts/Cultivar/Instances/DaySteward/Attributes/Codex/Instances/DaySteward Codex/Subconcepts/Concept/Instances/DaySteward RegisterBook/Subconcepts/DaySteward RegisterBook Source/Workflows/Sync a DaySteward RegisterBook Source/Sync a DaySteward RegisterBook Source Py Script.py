@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
 			result = sync_a_daysteward_registerbook_source_py_module.fail_read(
 				args.source, error=args.error
 			)
-	except ValueError as exc:
+	except (RuntimeError, ValueError) as exc:
 		emit_error(str(exc))
 		return 1
 

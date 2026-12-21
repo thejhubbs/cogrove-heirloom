@@ -5,6 +5,10 @@ from datetime import datetime
 
 import pytest
 
+import py_bootstrap
+
+import artifact_history_py_module
+import version_control_repository_py_module
 import daysteward_registerbook_source_py_module
 from mdai_file_py_module import MdaiFile, MdaiResolutionContext
 
@@ -14,6 +18,7 @@ _HOST = "feeds.example.test"
 _SECRET = "secret-token-9f3"
 _ADDRESS = f"https://{_HOST}/calendar/{_SECRET}/basic.ics"
 
+_PATH = f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/Team Calendar/Team Calendar.mdai"
 _RECORD = """# Team Calendar
 
 A team's published calendar.
@@ -34,14 +39,18 @@ Follow each standup.
 
 def _findings(record: dict) -> list:
 	context = MdaiResolutionContext.from_system_probe_records([])
-	return list(MdaiFile.from_path(record["path"]).lint(context=context))
+	return list(MdaiFile.from_path(py_bootstrap.GROVE_FOLDER_ROOT / record["path"]).lint(context=context))
 
 
 @pytest.fixture
-def record(tmp_path) -> dict:
-	path = tmp_path / "Team Calendar.mdai"
+def record(tmp_path, monkeypatch) -> dict:
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	path = tmp_path / _PATH
+	path.parent.mkdir(parents=True)
 	path.write_text(_RECORD, encoding="utf-8")
-	return {"name": "Team Calendar", "kind": "DaySteward Feed Source", "path": str(path)}
+	artifact_history_py_module.commit_paths([_PATH], message="Set up a calendar")
+	return {"name": "Team Calendar", "kind": "DaySteward Feed Source", "path": _PATH}
 
 
 def _probed(concept: str, *, kind: str, parent: str, facet: str = "spec") -> dict:
@@ -68,7 +77,7 @@ def ecosystem(monkeypatch) -> None:
 		_probed("DaySteward Calendar Artifact", kind="artifact", parent="DaySteward Calendar"),
 		_probed("DaySteward Calendar", kind="variant", parent="DaySteward RegisterBook"),
 	]
-	monkeypatch.setattr(daysteward_registerbook_source_py_module, "_scan", lambda: scanned)
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda: scanned)
 
 
 def test_each_record_of_a_kind_is_a_source(ecosystem) -> None:
@@ -98,7 +107,7 @@ def test_a_name_no_record_holds_is_refused_with_the_names_that_are(ecosystem) ->
 
 
 def test_a_grove_with_no_record_names_none(monkeypatch) -> None:
-	monkeypatch.setattr(daysteward_registerbook_source_py_module, "_scan", lambda: [])
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda: [])
 	assert daysteward_registerbook_source_py_module.records() == []
 	with pytest.raises(ValueError, match="The sources, by name: none"):
 		daysteward_registerbook_source_py_module.record("Gym")
@@ -109,19 +118,21 @@ def test_a_source_feeds_the_registerbook_its_preferences_are_titled_for(record, 
 
 
 def test_a_source_with_no_preferences_feeds_none(record, ecosystem) -> None:
-	path = record["path"]
+	path = py_bootstrap.GROVE_FOLDER_ROOT / record["path"]
 	with open(path, "w", encoding="utf-8") as file:
 		file.write(_RECORD.split("\n---\n\n## DaySteward Calendar Preferences")[0] + "\n")
+	artifact_history_py_module.commit_paths([_PATH], message="Clear preferences")
 	assert daysteward_registerbook_source_py_module.registerbook(record) is None
 
 
 def test_a_source_with_preferences_for_two_registerbooks_is_refused(record, ecosystem, monkeypatch) -> None:
-	scanned = daysteward_registerbook_source_py_module._scan() + [
+	scanned = artifact_history_py_module.records() + [
 		_probed("DaySteward Inbox", kind="variant", parent="DaySteward RegisterBook")
 	]
-	monkeypatch.setattr(daysteward_registerbook_source_py_module, "_scan", lambda: scanned)
-	with open(record["path"], "a", encoding="utf-8") as file:
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda: scanned)
+	with open(py_bootstrap.GROVE_FOLDER_ROOT / record["path"], "a", encoding="utf-8") as file:
 		file.write("\n---\n\n## DaySteward Inbox Preferences\n\nEach message.\n")
+	artifact_history_py_module.commit_paths([_PATH], message="Add inbox preferences")
 	with pytest.raises(ValueError, match="holds preferences for DaySteward Calendar, DaySteward Inbox"):
 		daysteward_registerbook_source_py_module.registerbook(record)
 
@@ -132,9 +143,10 @@ def test_an_mdai_body_section_is_read_as_its_text(record) -> None:
 
 
 def test_each_mdai_heading_under_an_mdai_body_section_is_read_with_its_text(record) -> None:
-	path = record["path"]
+	path = py_bootstrap.GROVE_FOLDER_ROOT / record["path"]
 	with open(path, "a", encoding="utf-8") as held:
 		held.write("\n---\n\n## Pages\n\n### Weekly Schedule\n\nhttps://example.test/schedule\n\n### Camps\n")
+	artifact_history_py_module.commit_paths([_PATH], message="Add pages")
 	assert daysteward_registerbook_source_py_module.mdai_heading_texts(record, mdai_body_section_title="Pages") == {
 		"Weekly Schedule": "https://example.test/schedule",
 		"Camps": None,
@@ -179,7 +191,7 @@ def test_a_read_that_opens_and_closes_is_the_last_successful_read(record) -> Non
 
 def test_the_state_is_written_under_the_record_and_leaves_the_rest(record) -> None:
 	daysteward_registerbook_source_py_module.read_began(record, now=_NOW)
-	doc = MdaiFile.from_path(record["path"])
+	doc = MdaiFile.from_path(py_bootstrap.GROVE_FOLDER_ROOT / record["path"])
 	assert _findings(record) == []
 	assert doc.get_mdai_heading("Address").mdai_heading_body_text == "https://example.test/team.ics"
 	assert doc.get_mdai_heading("DaySteward Calendar Preferences").mdai_heading_body_text == "Follow each standup."
@@ -223,7 +235,7 @@ def test_a_read_that_closes_clears_the_error(record) -> None:
 	daysteward_registerbook_source_py_module.read_began(record, now=_LATER)
 	closed = daysteward_registerbook_source_py_module.read_closed(record)
 	assert (closed["last_error"], closed["last_error_at"]) == (None, None)
-	assert MdaiFile.from_path(record["path"]).get_mdai_heading("Sync State", "Last Error", required=False) is None
+	assert MdaiFile.from_path(py_bootstrap.GROVE_FOLDER_ROOT / record["path"]).get_mdai_heading("Sync State", "Last Error", required=False) is None
 
 
 def test_a_failed_read_says_why(record) -> None:
@@ -314,3 +326,57 @@ def test_an_answer_past_the_size_limit_is_refused(monkeypatch) -> None:
 	monkeypatch.setattr(daysteward_registerbook_source_py_module, "_fetch", lambda address: b"12345")
 	with pytest.raises(ValueError, match="The page is larger than"):
 		daysteward_registerbook_source_py_module.fetch(_ADDRESS, what="The page")
+
+
+@pytest.mark.parametrize("deleted", [False, True])
+def test_a_sync_leaves_draft_preferences_and_an_uncommitted_removal_alone(record, tmp_path, deleted) -> None:
+	path = tmp_path / _PATH
+	source = daysteward_registerbook_source_py_module
+	prior = artifact_history_py_module.snapshot()
+	if deleted:
+		path.unlink()
+	else:
+		path.write_text(_RECORD.replace("each standup", "only Fridays"), encoding="utf-8")
+	assert source.mdai_body_section_text(record, mdai_body_section_title="DaySteward Calendar Preferences") == "Follow each standup."
+	with pytest.raises(RuntimeError, match="Team Calendar.mdai"):
+		source.read_began(record, now=_NOW)
+	assert artifact_history_py_module.snapshot().commit == prior.commit
+	if deleted:
+		assert not path.exists()
+		return
+	assert "only Fridays" in path.read_text(encoding="utf-8")
+	artifact_history_py_module.commit_paths([_PATH], message="Choose Fridays")
+	source.read_began(record, now=_NOW)
+	opened = artifact_history_py_module.snapshot()
+	assert "only Fridays" in opened.read_text(_PATH)
+	assert "### Read Began" in opened.read_text(_PATH)
+	source.read_closed(record)
+	assert "### Last Successful Read" in artifact_history_py_module.snapshot().read_text(_PATH)
+
+
+def test_an_edit_after_the_sync_checks_the_path_is_left_for_its_author(record, tmp_path, monkeypatch) -> None:
+	path = tmp_path / _PATH
+	save = artifact_history_py_module.save_changes
+	prior = artifact_history_py_module.snapshot()
+
+	def late_edit(changes, **kwargs):
+		path.write_text("Still editing.", encoding="utf-8")
+		return save(changes, **kwargs)
+
+	monkeypatch.setattr(artifact_history_py_module, "save_changes", late_edit)
+	with pytest.raises(RuntimeError, match="Team Calendar.mdai"):
+		daysteward_registerbook_source_py_module.read_began(record, now=_NOW)
+	assert path.read_text(encoding="utf-8") == "Still editing."
+	assert artifact_history_py_module.snapshot().commit == prior.commit
+
+
+def test_a_draft_of_a_different_source_stays_out_of_a_sync(record, tmp_path) -> None:
+	other = _PATH.replace("Team Calendar", "Town Pool")
+	path = tmp_path / other
+	path.parent.mkdir(parents=True)
+	path.write_text("Unfinished.", encoding="utf-8")
+	daysteward_registerbook_source_py_module.read_failed(record, error="No answer.", now=_NOW)
+	snapshot = artifact_history_py_module.snapshot()
+	assert snapshot.paths() == [_PATH]
+	assert "No answer." in snapshot.read_text(_PATH)
+	assert path.read_text(encoding="utf-8") == "Unfinished."

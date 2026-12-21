@@ -19,7 +19,7 @@ pycli sync_daysteward_registerbooks_py_script
 
 #### Description
 
-List each source with the `@DaySteward RegisterBook` it feeds and its Sync State, and dispatch nothing.
+List each committed source with the `@DaySteward RegisterBook` it feeds and its Sync State, and dispatch nothing.
 
 #### Type
 

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
 import daysteward_registerbook_source_py_module
 
 _CACHE_RELATIVE = ".cache/daysteward-page-source"
@@ -15,7 +16,9 @@ def _root() -> Path:
 	return py_bootstrap.GROVE_FOLDER_ROOT
 
 
-def fetch_pages(source: str) -> dict:
+@artifact_history_py_module.one_snapshot()
+def fetch_pages(source: str, *, commit: str | None = None) -> dict:
+	artifact_history_py_module.snapshot(commit=commit)
 	record = daysteward_registerbook_source_py_module.record(source)
 	name = record["name"]
 	pages = daysteward_registerbook_source_py_module.mdai_heading_texts(record, mdai_body_section_title=_PAGES)

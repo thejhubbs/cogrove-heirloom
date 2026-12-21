@@ -22,7 +22,7 @@ str
 
 ## records
 
-List the sources in the `@Grove` by name. Each source is an `@Artifact` represented as `{name, kind, path}`. The `kind` field names the `@Variant` the `@Artifact` belongs to, and `path` is a `@Grove - Path`.
+List the sources in `@Artifact History` by name. Use `@Artifact History Py Module Wrapper - one_snapshot` to keep discovery and later reads at one commit. Each source is an `@Artifact` represented as `{name, kind, path}`. The `kind` field names the `@Variant` the `@Artifact` belongs to, and `path` is a `@Grove - Path`.
 
 ### Use
 
@@ -218,7 +218,7 @@ dict[str, str | None]
 
 ## written_address
 
-Read the address from the first line of the `@Mdai Heading - Body - Text`, stripping enclosing backticks or angle brackets. Return `None` if there is no address.
+Read the address from the first line of the `@Mdai Heading - Body - Text`, stripping enclosing backticks or angle brackets. Resolve `env:DAYSTEWARD_REGISTERBOOK_SOURCE_<NAME>` through `@Env File`. A missing or invalid key raises `ValueError`. Return `None` if there is no address.
 
 ### Use
 
@@ -337,9 +337,43 @@ dict
 
 ---
 
+## check_write
+
+Check that a change can proceed in the `@Grove - Primary` before changing any events.
+
+### Use
+
+```
+check_write(
+	<record>
+)
+```
+
+### Arguments Table
+
+#### record
+
+##### Description
+
+The source entry returned by `record`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Raises
+
+A draft of the source raises `RuntimeError`. A `@Work Grove` raises `ValueError`.
+
+---
+
 ## read_began
 
-For a new read, write `now` under Read Began in the source's `@Artifact`. For a read that's already open, keep the original start time. Return the Sync State.
+For a new read, commit `now` under Read Began in the source's `@Artifact`. For a read that's already open, keep the original start time. Return the Sync State.
 
 ### Use
 
@@ -384,11 +418,15 @@ datetime
 
 dict
 
+### Raises
+
+A draft or failed save raises `RuntimeError`. A `@Work Grove` raises `ValueError`.
+
 ---
 
 ## read_closed
 
-Close the open read by moving the time from Read Began to Last Successful Read in the source's `@Artifact`. Clear Last Error and return the Sync State.
+Commit the end of the open read by moving the time from Read Began to Last Successful Read in the source's `@Artifact`. Clear Last Error and return the Sync State.
 
 ### Use
 
@@ -422,13 +460,13 @@ dict
 
 ### Raises
 
-`ValueError` when the `@Artifact` holds no open read.
+`ValueError` when the `@Artifact` holds no open read or the call runs in a `@Work Grove`. A draft or failed save raises `RuntimeError`.
 
 ---
 
 ## read_failed
 
-Write `error` and `now` under Last Error in the source's `@Artifact` and clear Read Began without changing Last Successful Read. Return the Sync State.
+Commit `error` and `now` under Last Error in the source's `@Artifact` and clear Read Began without changing Last Successful Read. Return the Sync State.
 
 ### Use
 
@@ -488,7 +526,7 @@ dict
 
 ### Raises
 
-`ValueError` for a blank `error`.
+`ValueError` for a blank `error` or a call in a `@Work Grove`. A draft or failed save raises `RuntimeError`.
 
 ---
 

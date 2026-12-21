@@ -44,7 +44,7 @@ An `@Agent` suggests an action only for what is new, so a suggestion `@The User`
 
 ## Review
 
-A matter whose last edit is older than the age `@DaySteward Inbox Artifact` sets, thirty days where it sets none, is reviewed for whether it still earns its space on disk. The `@Agent` that reviews it only writes its pick: a Confirm as the matter's confirmation line, and a Compress or a Delete under `## Suggested User Actions`, for `@The User`.
+A matter whose last change in `@Artifact History` is older than the age `@DaySteward Inbox Artifact` sets, thirty days where it sets none, is reviewed for whether it still earns its space on disk. The `@Agent` that reviews it only writes its pick: a Confirm as the matter's confirmation line, and a Compress or a Delete under `## Suggested User Actions`, for `@The User`.
 
 ### Confirm
 
@@ -52,7 +52,7 @@ A matter holds at most one confirmation line, reading as natural prose:
 
 `Last confirmed relevant on [date], [keep until (the xyz work ends)].`
 
-A later confirmation updates the date and the reason in place. A matter is never committed to the `@Grove`, so this line is where its confirmation is read.
+A later confirmation updates the date and the reason in place.
 
 ### Compress
 

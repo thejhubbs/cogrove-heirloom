@@ -12,7 +12,7 @@ A `@DaySteward Page Source` feeds only `@DaySteward Calendar` and represents a p
 
 ## Pages
 
-The website's `@Artifact` names the place and lists each page that shows events. Under Pages, each page has an `@Mdai Heading` named for what the page lists, with its address underneath.
+The website's `@Artifact` names the place and lists each page that shows events. Under Pages, each page has an `@Mdai Heading` named for what the page lists, with a public address underneath or a key in `@Env File` as in `@DaySteward Feed Source - Address`.
 
 ---
 

@@ -10,8 +10,8 @@ def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 
 	try:
-		read = daysteward_feed_source_py_module.read_feed(args.source, days=args.days)
-	except ValueError as exc:
+		read = daysteward_feed_source_py_module.read_feed(args.source, days=args.days, commit=args.commit)
+	except (RuntimeError, ValueError) as exc:
 		emit_error(str(exc))
 		return 1
 

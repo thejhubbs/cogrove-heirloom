@@ -1,13 +1,15 @@
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
+import concept_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import daysteward_reminder_py_module
 import localdb_get_list_py_module
-import system_probe_py_module
 import py_lib_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
 
@@ -18,7 +20,7 @@ _SUMMARY = "Summary"
 _TAG_HOOK = "`@Tag Hook`"
 _UNTRUSTED_TEXT = "Untrusted Text"
 _SUGGESTED = "Suggested User Actions"
-_PREVIOUS_RELATIVE = ".cache/daysteward-brief/previous.mdai"
+_DRAFTS = ".cache/daysteward-brief"
 _DAY = timedelta(days=1)
 _WEEK = timedelta(days=7)
 # The title of a reminder whose event was taken off the calendar after it fired.
@@ -33,25 +35,19 @@ def _root() -> Path:
 	return py_bootstrap.GROVE_FOLDER_ROOT
 
 
-def _scan() -> list[dict]:
-	return system_probe_py_module.scan_system_probe_records()
-
-
 def _brief_path() -> Path:
-	# The Brief sits in the `Artifacts/` collector of its `@Concept`, two folders
-	# above the `@Folder` of this `@Workflow`, wherever the `@Concept - Folder` is moved.
 	return (
-		Path(__file__).resolve().parents[2]
+		concept_py_module.path_to_file("DaySteward Brief").parent
 		/ py_lib_py_module.ARTIFACTS_COLLECTOR
 		/ _ARTIFACT
 		/ f"{_ARTIFACT}.mdai"
 	)
 
 
-def _relative(path: Path) -> str:
-	root = _root().resolve()
-	path = path.resolve()
-	return path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+def _destination() -> str:
+	if py_lib_py_module.is_work_grove():
+		raise ValueError("Build the Brief in the `@Grove - Primary`.")
+	return _brief_path().relative_to(_root()).as_posix()
 
 
 def _line(text: object) -> str:
@@ -209,19 +205,18 @@ def _sources(*, now: datetime) -> tuple[list[list[str]], int]:
 
 def _matters() -> list[list[str]]:
 	names: list[str] = []
-	for system_probe_record in _scan():
+	for system_probe_record in artifact_history_py_module.records():
 		if (
 			system_probe_record["concept_kind"] != "artifact"
 			or system_probe_record["facet"] != "spec"
 			or system_probe_record["parent_concept"] != _MATTER
 		):
 			continue
-		try:
-			mdai_body_section = MdaiFile.from_path(_root() / system_probe_record["path"]).get_mdai_heading(
-				_SUGGESTED, required=False
-			)
-		except OSError:
+		text = artifact_history_py_module.snapshot().read_text(system_probe_record["path"])
+		if text is None:
 			continue
+		try:
+			mdai_body_section = MdaiFile.from_text(text).get_mdai_heading(_SUGGESTED, required=False)
 		except MdaiError:
 			# A matter whose `@Mdai Body Section - Title` cannot be told apart still holds one, and
 			# `@The User` is shown it.
@@ -235,27 +230,23 @@ def _matters() -> list[list[str]]:
 	]
 
 
-def _shown(path: Path) -> bool:
+def _shown(text: str) -> bool:
 	# A Brief holds a Summary once its `@Agent` has written its parts, which is
 	# when `@The User` is told of it.
 	try:
-		summary = MdaiFile.from_path(path).get_mdai_heading(_SUMMARY, required=False)
+		summary = MdaiFile.from_text(text).get_mdai_heading(_SUMMARY, required=False)
 	except MdaiError:
 		return True
 	return summary is not None and bool(summary.mdai_heading_body.strip())
 
 
-def _kept_previous(path: Path) -> str | None:
-	kept = _root() / _PREVIOUS_RELATIVE
-	if path.is_file() and _shown(path):
-		kept.parent.mkdir(parents=True, exist_ok=True)
-		kept.write_bytes(path.read_bytes())
-	return _PREVIOUS_RELATIVE if kept.is_file() else None
-
-
+@artifact_history_py_module.one_snapshot()
 def build_brief() -> dict:
 	now = _now()
-	path = _brief_path()
+	path = _destination()
+	artifact_history_py_module.check_clean([path])
+	snapshot = artifact_history_py_module.snapshot()
+	previous = snapshot.read_text(path)
 	events = localdb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, limit=0, order_by={"column": "starts_at"}
 	)
@@ -317,16 +308,20 @@ def build_brief() -> dict:
 		"",
 		*_listed(matters, none="No matter holds a suggestion."),
 	]
-	# The Brief being replaced is kept before the first byte of the new one lands.
-	previous = _kept_previous(path)
 	built = f"Built {_day(now, now=now)}, {now.year}, {now:%H:%M}."
 	doc = MdaiFile.create(mdai_file_title=_ARTIFACT, definition=built, no_lint=True)
 	doc.set_mdai_body(mdai_body)
-	path.parent.mkdir(parents=True, exist_ok=True)
-	doc.write(path=path, force=True)
+	# Each build keeps its own lists until the `@Agent` has completed the Brief.
+	folder = _root() / _DRAFTS
+	folder.mkdir(parents=True, exist_ok=True)
+	with tempfile.NamedTemporaryFile(
+		dir=folder, prefix=f"{snapshot.commit or 'empty'}.", suffix=".mdai", delete=False
+	) as draft:
+		draft.write(doc.render().encode("utf-8"))
 	return {
-		"brief": _relative(path),
-		"previous": previous,
+		"brief": Path(draft.name).relative_to(_root()).as_posix(),
+		"previous": path if previous and _shown(previous) else None,
+		"commit": snapshot.commit,
 		"reminders": len(reminders),
 		"today": len(today),
 		"this_week": len(this_week),
@@ -335,3 +330,24 @@ def build_brief() -> dict:
 		"approvals": len(approvals),
 		"matters": len(matters),
 	}
+
+
+def finish_brief(brief: str) -> dict:
+	path = _destination()
+	draft = _root() / brief
+	if draft.is_symlink() or draft.parent != _root() / _DRAFTS or draft.suffix != ".mdai":
+		raise ValueError("Give the draft path returned by the Brief build.")
+	base = draft.name.partition(".")[0]
+	snapshot = artifact_history_py_module.snapshot(commit=None if base == "empty" else base)
+	if base == "empty" and snapshot.read_bytes(path) is not None:
+		raise RuntimeError(f"Another build saved {path}. Build again from that version.")
+	data = draft.read_bytes()
+	doc = MdaiFile.from_text(data.decode("utf-8"))
+	summary = doc.get_mdai_heading(_SUMMARY, required=False)
+	if doc.mdai_file_title != _ARTIFACT or summary is None or not summary.mdai_heading_body.strip():
+		raise ValueError("Finish the Brief with its Summary before saving it.")
+	commit = artifact_history_py_module.save_changes(
+		{path: data}, message="Build the DaySteward Brief", expected=snapshot
+	)
+	draft.unlink()
+	return {"brief": path, "committed": commit}

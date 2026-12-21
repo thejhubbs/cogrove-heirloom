@@ -2,6 +2,10 @@ import json
 
 import pytest
 
+import py_bootstrap
+
+import artifact_history_py_module
+import version_control_repository_py_module
 import daysteward_alert_py_module
 import daysteward_registerbook_source_py_module
 import dispatch_an_agent_py_module
@@ -13,6 +17,8 @@ _RECORD = "# Team Calendar\n\n---\n\n## DaySteward Calendar Preferences\n\nEach 
 
 @pytest.fixture
 def grove(tmp_path, monkeypatch):
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	calls: dict = {"dispatches": [], "alerts": [], "records": []}
 
 	def _dispatch_an_agent(**given) -> dict:
@@ -27,7 +33,7 @@ def grove(tmp_path, monkeypatch):
 	scanned = [
 		{"concept": "DaySteward Calendar", "concept_kind": "variant", "parent_concept": "DaySteward RegisterBook", "facet": "spec"}
 	]
-	monkeypatch.setattr(daysteward_registerbook_source_py_module, "_scan", lambda: scanned)
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda: scanned)
 	monkeypatch.setattr(dispatch_an_agent_py_module, "dispatch_an_agent", _dispatch_an_agent)
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _fire_alert)
 	calls["folder"] = tmp_path
@@ -35,9 +41,12 @@ def grove(tmp_path, monkeypatch):
 
 
 def _source(grove: dict, *, name: str, text: str = _RECORD) -> None:
-	path = grove["folder"] / f"{name}.mdai"
+	rel = f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/{name}/{name}.mdai"
+	path = grove["folder"] / rel
+	path.parent.mkdir(parents=True)
 	path.write_text(text.replace("Team Calendar", name), encoding="utf-8")
-	grove["records"].append({"name": name, "kind": "DaySteward Feed Source", "path": str(path)})
+	artifact_history_py_module.commit_paths([rel], message="Set up a source")
+	grove["records"].append({"name": name, "kind": "DaySteward Feed Source", "path": rel})
 
 
 def test_a_grove_with_no_source_dispatches_nothing(grove) -> None:
@@ -125,7 +134,7 @@ def test_each_source_lists_with_its_sync_state(grove) -> None:
 def test_a_record_that_cannot_be_read_still_lists(grove) -> None:
 	_source(grove, name="Team Calendar")
 	grove["records"].append(
-		{"name": "Gone", "kind": "DaySteward Feed Source", "path": str(grove["folder"] / "Gone.mdai")}
+		{"name": "Gone", "kind": "DaySteward Feed Source", "path": f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/Gone/Gone.mdai"}
 	)
 	assert [source["sync_state"] is None for source in sync_daysteward_registerbooks_py_module.sources()] == [False, True]
 

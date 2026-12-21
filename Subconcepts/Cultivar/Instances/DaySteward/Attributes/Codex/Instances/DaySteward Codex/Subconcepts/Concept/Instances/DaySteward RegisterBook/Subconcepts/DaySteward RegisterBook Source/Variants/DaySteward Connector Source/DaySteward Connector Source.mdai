@@ -24,7 +24,7 @@ An `@E Document` account supplies text and origins to `@DaySteward Notebook` thr
 
 ## Setup
 
-Find the named account among the `@Artifact`s of the corresponding `@External System Wrapper`. To add one, use its `@File Template`. Its provider must appear under Support and give the `@Coding Agent Harness Connector - Neutral Name`. On the source `@Artifact` itself, declare each service under `@Dependency - Connectors` as `@DaySteward Connector Source File Template` shows. Use the same declaration for a direct connector.
+Find the named account among the committed `@Artifact`s of the corresponding `@External System Wrapper` through `@Artifact History Py Script Wrapper - Read Invocation`. To add one, use its `@File Template`. Its provider must appear under Support and give the `@Coding Agent Harness Connector - Neutral Name`. On the source `@Artifact` itself, declare each service under `@Dependency - Connectors` as `@DaySteward Connector Source File Template` shows. Use the same declaration for a direct connector.
 
 If a new provider is needed, add its instructions as an `@Instance` of the corresponding `@External System Wrapper` and verify its read under `@External System Wrapper Standard - Fulfillment` before declaring support. A new account with a supported provider needs only its own `@Artifact`.
 

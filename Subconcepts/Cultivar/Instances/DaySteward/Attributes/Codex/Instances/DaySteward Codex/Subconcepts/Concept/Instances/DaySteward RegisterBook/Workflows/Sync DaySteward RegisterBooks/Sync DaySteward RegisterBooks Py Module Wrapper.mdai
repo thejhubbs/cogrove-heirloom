@@ -42,7 +42,7 @@ int
 
 ## sources
 
-Each source the `@Grove` holds, as `{name, kind, path, registerbook, sync_state}`, where `registerbook` is the `@DaySteward RegisterBook` it feeds. A source whose `@Artifact` cannot be read holds `None` as its `registerbook` and its `sync_state`.
+Each source at one commit in `@Artifact History`, as `{name, kind, path, registerbook, sync_state}`, where `registerbook` is the `@DaySteward RegisterBook` it feeds. A source whose `@Artifact` cannot be read holds `None` as its `registerbook` and its `sync_state`.
 
 ### Use
 
@@ -62,7 +62,7 @@ list[dict]
 
 Dispatches `@Sync DaySteward RegisterBooks Skill` to one `@Agent` through `@Dispatch an Agent`, and waits for it. Returns `{dispatched, ok, text}` with the reply of the `@Agent`.
 
-A `@Grove` with no source dispatches nothing, and returns `{dispatched: False, ok: True, why}`. A dispatch that cannot run, or ends badly, fires one alert through `@DaySteward Alert`, and returns `{dispatched: True, ok: False, why, alert}`.
+A `@Work Grove` raises `ValueError` before dispatch. A `@Grove - Primary` with no source dispatches nothing, and returns `{dispatched: False, ok: True, why}`. A dispatch that cannot run, or ends badly, fires one alert through `@DaySteward Alert`, and returns `{dispatched: True, ok: False, why, alert}`.
 
 ### Use
 
