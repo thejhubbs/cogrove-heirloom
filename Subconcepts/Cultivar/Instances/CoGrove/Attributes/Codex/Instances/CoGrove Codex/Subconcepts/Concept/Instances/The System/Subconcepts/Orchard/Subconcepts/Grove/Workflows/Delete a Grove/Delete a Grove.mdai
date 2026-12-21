@@ -18,7 +18,7 @@ A delete is never undone. `@The User` sees all that it takes with it and all tha
 
 ## Provides a `@Heading Hook`
 
-Before asking `@The User` to agree, the `@Agent` collects all three sets of sections and checks which apply to this `@Grove`. If it cannot account for what goes, what needs cleaning up or what stays, it reports the gap and stops.
+Before asking `@The User` to agree, the `@Agent` collects the sections for each `@Heading Hook` and checks which apply to this `@Grove`. If it cannot account for what goes, what needs cleaning up or what stays, it reports the gap and stops.
 
 ### Warns on `@Grove` Deletion
 
