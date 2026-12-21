@@ -18,12 +18,6 @@ Each opening keeps its own report until the `@Agent - Live` has settled it, so a
 
 ---
 
-## Uncommitted Changes
-
-The `@Agent - Live` tells `@The User` which files in the `@Grove` have `@Version Control - Uncommitted` changes, even when the `@Grove` is already up to date.
-
----
-
 ## Provides a `@Heading Hook`
 
 ### Raises Problems
