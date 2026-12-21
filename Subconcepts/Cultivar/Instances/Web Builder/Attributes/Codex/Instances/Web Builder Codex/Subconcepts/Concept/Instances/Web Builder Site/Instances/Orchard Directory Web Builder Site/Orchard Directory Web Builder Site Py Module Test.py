@@ -50,6 +50,20 @@ def test_the_directory_lists_each_grove_with_its_address(orchard: Path) -> None:
 # get_groves
 
 
+# Noor develops the `@Heirloom` too. The page can label the first link Directory
+# even with Bakery between the two copies and no local paths in the response.
+def test_the_serving_copy_precedes_its_namesake_in_the_directory(orchard: Path) -> None:
+	heirloom = orchard_py_module.heirloom_folder(orchard)
+	_plant(orchard_py_module.groves_folder(orchard) / heirloom.name)
+	_sync(orchard, address="localhost")
+	assert orchard_directory_web_builder_site_py_module.get_groves({}, root=heirloom)["groves"] == [
+		{"name": "Heirloom Grove", "address": "http://localhost"},
+		{"name": "Bakery", "address": "http://bakery.localhost"},
+		{"name": "Heirloom Grove", "address": "http://heirloom-grove.localhost"},
+		{"name": "Reading List", "address": "http://reading-list.localhost"},
+	]
+
+
 # Noor rents a `@Remote Machine` for the same `@Orchard`, and each link is the
 # address that `@Remote Machine` serves its `@Grove` under.
 def test_each_address_is_the_one_this_machine_serves(orchard: Path) -> None:

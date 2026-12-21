@@ -6,7 +6,7 @@ The `@Web Builder Site` of the `@Heirloom`: one page that lists each `@Grove` of
 
 ## What It Is For
 
-One address for the `@Orchard`. Its page lists each `@Grove` with a link to the `@Grove`'s own address, as the last `@Sync a GroveHost Machine Entry Point` found them, read when the page is opened. A `@Grove` created today is listed today, since `@Create a Grove` runs that sync. It takes nothing in.
+One address for the `@Orchard`. When the page opens, it lists each `@Grove` at the address found by the last `@Sync a GroveHost Machine Entry Point`. When a working copy shares the name of the serving copy, the links distinguish Directory from Development. The page takes nothing in.
 
 Below the list, it gives the prompts that start the work of the `@Heirloom`, each to paste into `@AI Chat` there with one click to copy it: `@Create a Grove`, and `@Sync Heirloom`.
 

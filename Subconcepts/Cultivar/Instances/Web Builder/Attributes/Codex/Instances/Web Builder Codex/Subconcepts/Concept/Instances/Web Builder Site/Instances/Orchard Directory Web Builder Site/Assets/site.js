@@ -71,6 +71,18 @@ function fill(copy, { item }) {
 	}
 }
 
+// The directory keeps the order of `@Orchard Py Module Wrapper - orchard_groves`.
+// Only the serving copy can share its name with another row.
+function directoryRows(groves) {
+	const [serving, ...others] = groves;
+	if (!others.some((grove) => grove.name === serving.name)) {
+		return groves;
+	}
+	return groves.map((grove, index) =>
+		grove.name === serving.name ? { ...grove, role: index === 0 ? "Directory" : "Development" } : grove,
+	);
+}
+
 function show(container, { marked }) {
 	const element = container.querySelector(`[${marked}]`);
 	if (element) {
@@ -83,7 +95,8 @@ async function readInto(container) {
 	try {
 		const answer = await readRoute(container.dataset.read);
 		const items = container.dataset.each ? answer[container.dataset.each] : [answer];
-		for (const item of items) {
+		const rows = container.dataset.read === "groves" ? directoryRows(items) : items;
+		for (const item of rows) {
 			const copy = template.content.cloneNode(true);
 			fill(copy, { item });
 			container.append(copy);
