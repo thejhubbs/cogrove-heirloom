@@ -498,7 +498,9 @@ def test_a_failed_save_keeps_the_finished_brief_and_reports_the_destination(grov
 	assert build_a_daysteward_brief_py_script.main(["--finish", result["brief"]]) == 1
 	assert BRIEF in json.loads(capsys.readouterr().out)["error"]
 	assert artifact_history_py_module.snapshot().read_bytes(BRIEF) is None
-	assert _draft(grove).read_bytes() == (grove["root"] / BRIEF).read_bytes()
+	# The destination is as the save found it, and the finished Brief waits in its draft.
+	assert not (grove["root"] / BRIEF).exists()
+	assert "A quiet day." in _draft(grove).read_text(encoding="utf-8")
 
 
 def test_a_source_held_up_by_an_uncommitted_change_needs_attention(grove) -> None:

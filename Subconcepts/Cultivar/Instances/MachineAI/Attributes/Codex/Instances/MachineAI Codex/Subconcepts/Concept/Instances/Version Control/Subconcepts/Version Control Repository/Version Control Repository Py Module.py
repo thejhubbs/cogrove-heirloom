@@ -113,6 +113,16 @@ class PrivateHistory:
 		changes = self._git("diff", "--cached", "--no-renames", "--name-only", "-z")
 		return [path for path in changes.split("\0") if path]
 
+	def unstage(self, paths: list[str]) -> None:
+		# The working files stay as they are. Only the index returns to the
+		# last commit, so a failed commit leaves nothing staged behind it.
+		if not paths:
+			return
+		if self._commit("HEAD") is None:
+			self._git("rm", "--cached", "-q", "--ignore-unmatch", "--", *paths)
+		else:
+			self._git("reset", "-q", "HEAD", "--", *paths)
+
 	def commit_paths(self, paths: list[str], *, message: str) -> str | None:
 		return git_py_module.commit_paths(paths, message=message, root=self.folder, history=self.location)
 

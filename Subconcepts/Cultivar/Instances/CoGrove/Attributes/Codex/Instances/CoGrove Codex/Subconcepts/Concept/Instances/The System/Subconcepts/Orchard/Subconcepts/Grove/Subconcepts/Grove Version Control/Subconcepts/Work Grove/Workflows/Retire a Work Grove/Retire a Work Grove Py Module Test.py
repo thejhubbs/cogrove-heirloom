@@ -181,14 +181,12 @@ def test_a_failed_private_save_stops_retirement_even_when_the_copies_match(grove
 		_write(work / path, text="agreed change")
 	before = artifact_history_py_module.snapshot(root=grove)
 	changes = {path: None if kind == "remove" else (work / path).read_bytes()}
-
-	def fail(*args, **kwargs):
-		raise RuntimeError("private commit failed")
-
-	with monkeypatch.context() as patch:
-		patch.setattr(artifact_history_py_module, "commit_paths", fail)
-		with pytest.raises(RuntimeError, match="private commit failed"):
-			artifact_history_py_module.save_changes(changes, message="Take in the agreed change", root=grove)
+	# The agreed change copied into the primary folder, whose `@Commit a Writeset`
+	# then failed: the copy stays there as a draft.
+	if kind == "remove":
+		(grove / path).unlink()
+	else:
+		_write(grove / path, text="agreed change")
 	assert not retire_a_work_grove_py_module.artifact_differences("alpha", root=grove)["differences"]
 	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
 	assert result["status"] == "private_changes"

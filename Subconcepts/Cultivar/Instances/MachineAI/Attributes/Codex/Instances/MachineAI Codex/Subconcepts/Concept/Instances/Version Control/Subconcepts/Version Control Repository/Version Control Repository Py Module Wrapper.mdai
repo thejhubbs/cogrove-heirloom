@@ -354,6 +354,30 @@ Paths where the index holds a change from the last commit, including both sides 
 
 list[str]
 
+### unstage
+
+Return the index entry of each path to the last commit, or drop it from an empty history, and leave the working files alone.
+
+#### Use
+
+```
+<history>.unstage(
+	<paths>
+)
+```
+
+#### Arguments Table
+
+##### paths
+
+###### Positional
+
+###### Required
+
+###### Type
+
+list[str]
+
 ### commit_paths
 
 Commit only the given paths to this history, including changes to files the main history ignores. Return the resulting commit id, or `None` when the history is still empty.

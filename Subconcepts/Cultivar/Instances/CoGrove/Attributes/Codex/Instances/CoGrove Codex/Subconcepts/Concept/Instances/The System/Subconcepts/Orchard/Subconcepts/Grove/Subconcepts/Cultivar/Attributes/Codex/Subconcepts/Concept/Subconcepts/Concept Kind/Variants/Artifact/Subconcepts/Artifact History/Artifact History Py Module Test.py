@@ -399,3 +399,89 @@ def test_an_unreadable_committed_setting_is_reported_even_beside_a_readable_draf
 	assert rel in entry["structural_error"]
 	with pytest.raises(ValueError, match="User Profile Artifact.mdai"):
 		artifact_history_py_module.snapshot().read_text(rel)
+
+
+def _break_identity(monkeypatch: pytest.MonkeyPatch) -> None:
+	# A real failure of the private commit, as on a new install with no name set.
+	monkeypatch.setenv("GIT_AUTHOR_NAME", "")
+
+
+@pytest.mark.parametrize("kind", ["edit", "new", "remove"])
+def test_a_failed_save_leaves_the_file_as_the_writer_found_it(grove: Path, monkeypatch, kind: str) -> None:
+	path = grove / _NOTE
+	if kind != "new":
+		_write(grove, rel=_NOTE, text="committed")
+		artifact_history_py_module.commit_paths([_NOTE], message="note")
+	head = artifact_history_py_module.snapshot().commit
+	change = None if kind == "remove" else b"written"
+	with monkeypatch.context() as patch:
+		_break_identity(patch)
+		with pytest.raises(RuntimeError, match="as it was before this save, so run the operation again") as failed:
+			artifact_history_py_module.save_changes({_NOTE: change}, message="writer change")
+	assert "Commit a Writeset" not in str(failed.value)
+	assert (path.read_text() if path.is_file() else None) == (None if kind == "new" else "committed")
+	assert artifact_history_py_module.staged_paths() == []
+	assert artifact_history_py_module.snapshot().commit == head
+
+	committed = artifact_history_py_module.save_changes({_NOTE: change}, message="writer change")
+	assert committed != head
+	assert artifact_history_py_module.snapshot().read_bytes(_NOTE) == change
+
+
+def test_a_failed_save_leaves_a_later_edit_with_its_author(grove: Path, monkeypatch) -> None:
+	path = _write(grove, rel=_NOTE, text="committed")
+	artifact_history_py_module.commit_paths([_NOTE], message="note")
+
+	def edit_then_fail(*args, **kwargs):
+		path.write_text("the author's edit", encoding="utf-8")
+		raise RuntimeError("private commit failed")
+
+	monkeypatch.setattr(artifact_history_py_module, "commit_paths", edit_then_fail)
+	with pytest.raises(RuntimeError, match="private commit failed") as failed:
+		artifact_history_py_module.save_changes({_NOTE: b"written"}, message="writer change")
+	assert path.read_text() == "the author's edit"
+	assert "changed after this save began, and that change stays with whoever made it" in str(failed.value)
+	assert "as it was before this save" not in str(failed.value)
+
+
+def test_a_file_that_cannot_be_put_back_is_named_for_a_commit(grove: Path, monkeypatch) -> None:
+	_write(grove, rel=_NOTE, text="committed")
+	artifact_history_py_module.commit_paths([_NOTE], message="note")
+	monkeypatch.setattr(artifact_history_py_module, "_put_back", lambda changed, **kwargs: (list(changed), []))
+	with monkeypatch.context() as patch:
+		_break_identity(patch)
+		with pytest.raises(RuntimeError, match=r"Note.mdai still holds this change\. Commit it with `@Commit a Writeset`"):
+			artifact_history_py_module.save_changes({_NOTE: b"written"}, message="writer change")
+	assert (grove / _NOTE).read_text() == "written"
+
+
+def test_a_failed_writeset_commit_leaves_the_draft_and_stages_nothing(grove: Path, monkeypatch) -> None:
+	_write(grove, rel=_NOTE, text="committed")
+	_write(grove, rel=_OTHER, text="kept")
+	artifact_history_py_module.commit_paths([_NOTE, _OTHER], message="notes")
+	(grove / _OTHER).write_text("staged before", encoding="utf-8")
+	_history("add", "-f", "--", _OTHER, root=grove)
+	(grove / _NOTE).write_text("the author's draft", encoding="utf-8")
+	with monkeypatch.context() as patch:
+		_break_identity(patch)
+		result = artifact_history_py_module.after_writeset([_NOTE], message="Keep the note")
+	assert _NOTE in result["error"] and "Retry these paths with `@Commit a Writeset`" in result["error"]
+	assert (grove / _NOTE).read_text() == "the author's draft"
+	assert artifact_history_py_module.staged_paths() == [_OTHER]
+	assert artifact_history_py_module.after_writeset([_NOTE], message="Keep the note")["committed"]
+	assert artifact_history_py_module.snapshot().read_text(_NOTE) == "the author's draft"
+
+
+def test_a_restore_leaves_a_draft_of_another_file_open(grove: Path) -> None:
+	note = _write(grove, rel=_NOTE, text="good")
+	other = _write(grove, rel=_OTHER, text="kept")
+	first = artifact_history_py_module.commit_paths([_NOTE, _OTHER], message="first")
+	note.write_text("bad", encoding="utf-8")
+	artifact_history_py_module.commit_paths([_NOTE], message="second")
+	other.write_text("a draft in progress", encoding="utf-8")
+
+	restored = artifact_history_py_module.restore(_NOTE, commit=first)
+	assert note.read_text() == "good"
+	assert other.read_text() == "a draft in progress"
+	assert _history("show", "--name-only", "--format=", restored, root=grove).split() == [_NOTE]
+	assert artifact_history_py_module.snapshot().read_text(_OTHER) == "kept"

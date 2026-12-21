@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -261,8 +261,59 @@ def save_changes(
 		if committed is None:
 			raise RuntimeError("No private commit was returned")
 		return committed
-	except (OSError, ValueError, RuntimeError) as exc:
-		raise RuntimeError(f"Could not save {', '.join(changed)}: {exc}") from exc
+	except BaseException as exc:
+		left, others = _put_back(changed, before=before, folder=folder)
+		if not isinstance(exc, (OSError, ValueError, RuntimeError)):
+			raise
+		said = f"Could not save {', '.join(changed)}: {str(exc).rstrip('.')}."
+		if others:
+			said += f" {', '.join(others)} changed after this save began, and that change stays with whoever made it."
+		if left:
+			said += (
+				f" {', '.join(left)} still holds this change. Commit it with `@Commit a Writeset`, "
+				"or restore it, before running the operation again."
+			)
+		if not others and not left:
+			said += " Each file is as it was before this save, so run the operation again once the cause is fixed."
+		elif len(others) + len(left) < len(changed):
+			said += " Every other file is as it was before this save."
+		raise RuntimeError(said) from exc
+
+
+def _put_back(
+	changed: dict[str, bytes | None], *, before: ArtifactSnapshot, folder: Path
+) -> tuple[list[str], list[str]]:
+	# A failed save leaves each file as the writer found it, so the next
+	# attempt is not refused as someone else's draft. A file that holds
+	# neither version belongs to whoever changed it since. Return the files
+	# still holding this change, then those holding someone else's.
+	left: list[str] = []
+	others: list[str] = []
+	for rel, data in changed.items():
+		earlier = before.read_bytes(rel)
+		try:
+			path = _file(folder, rel=rel)
+			current = path.read_bytes() if path.is_file() else None
+			if current == earlier:
+				continue
+			if current != data:
+				others.append(rel)
+				continue
+			if earlier is None:
+				path.unlink()
+				continue
+			with NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+				temp = Path(handle.name)
+				try:
+					handle.write(earlier)
+					handle.close()
+					_check_file(path, expected=data)
+					temp.replace(path)
+				finally:
+					temp.unlink(missing_ok=True)
+		except (OSError, ValueError, RuntimeError):
+			left.append(rel)
+	return left, others
 
 
 # ---------------------------------------------------------------------------
@@ -289,6 +340,20 @@ def after_writeset(paths: list[str], *, message: str) -> dict | None:
 			"paths": private,
 			"error": f"`@Artifact History` did not commit {', '.join(private)}: {reason}. Retry these paths with `@Commit a Writeset`.",
 		}
+
+
+@contextmanager
+def _unstaged_on_failure(history: version_control_repository_py_module.PrivateHistory, *, paths: list[str]) -> Iterator[None]:
+	# The commit stages each path before it commits. When it fails, return the
+	# entries it staged, so no path looks like someone's staged change. A
+	# change staged before this call stays.
+	earlier = set(history.staged_paths())
+	try:
+		yield
+	except BaseException:
+		with suppress(OSError, RuntimeError):
+			history.unstage([path for path in paths if path not in earlier])
+		raise
 
 
 def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str | None:
@@ -324,7 +389,8 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	chosen = present + gone
 	expected = _expected.get()
 	if not expected:
-		return history.commit_paths(chosen, message=message)
+		with _unstaged_on_failure(history, paths=chosen):
+			return history.commit_paths(chosen, message=message)
 	# A missing file might have vanished between the write and this call.
 	protected = set(asked + chosen) & expected.keys()
 	for rel in protected:
@@ -343,9 +409,10 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 		for rel in history.staged_paths():
 			if rel in protected:
 				raise RuntimeError(f"{rel} has a staged change. Leave it for its author.")
-		result = version_control_repository_py_module.PrivateHistory(
-			folder=Path(temp), location=history.location
-		).commit_paths(chosen, message=message)
+		with _unstaged_on_failure(history, paths=chosen):
+			result = version_control_repository_py_module.PrivateHistory(
+				folder=Path(temp), location=history.location
+			).commit_paths(chosen, message=message)
 	for rel in set(chosen) & expected.keys():
 		_check_file(_file(folder, rel=rel), expected=expected[rel])
 	return result

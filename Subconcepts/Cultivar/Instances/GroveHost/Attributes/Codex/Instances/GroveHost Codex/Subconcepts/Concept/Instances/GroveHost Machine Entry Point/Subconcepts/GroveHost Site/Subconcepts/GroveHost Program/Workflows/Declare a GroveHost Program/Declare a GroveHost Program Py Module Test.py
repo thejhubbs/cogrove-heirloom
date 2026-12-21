@@ -229,12 +229,12 @@ def test_another_grove_uses_only_the_committed_port(machine: _Machine) -> None:
 	assert artifact_history_py_module.snapshot(root=machine.heirloom).paths() == []
 
 
-def test_a_failed_private_save_leaves_the_declaration_unusable(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_failed_private_save_leaves_no_declaration_behind(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
 	def fail(*args, **kwargs):
 		raise RuntimeError("failed to commit")
 
 	monkeypatch.setattr(artifact_history_py_module, "commit_paths", fail)
 	with pytest.raises(RuntimeError, match="GroveHost Program Artifact.mdai.*failed to commit"):
 		machine.declare("Guest Book")
-	assert _declaration(machine.guest_book).is_file()
+	assert not _declaration(machine.guest_book).exists()
 	assert grovehost_program_py_module.declared_grovehost_program(machine.guest_book) is None
