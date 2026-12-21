@@ -1,18 +1,20 @@
 # Commit a Writeset
 
-Commit exactly the files their author wrote, and nothing else the folder holds.
+Commit one author's changes without taking anyone else's.
 
 ---
 
 ## The Writeset
 
-"I commit what I wrote; I leave what others have yet to commit."
+"I commit what I wrote. I leave what others have yet to commit."
 
-A commit includes exactly the paths its author wrote and listed in the writeset. Every other file stays as its author left it, including any changes prepared for another commit. Several authors can commit from the same folder without including each other's unfinished work. Naming each file also helps prevent accidental commits of private files.
+The author lists the files they wrote for one change. `@Commit a Writeset` includes the listed changes and the updates they require to each `@Probe Cache Output` in the same commit. Every other file stays as its author left it, including any changes prepared for another commit.
+
+If an index cannot be generated, `@Commit a Writeset` reports why and makes no commit. If the operation would commit or overwrite another author's uncommitted changes, `@Commit a Writeset` names the file and waits for its owner.
 
 ### Mechanical `@Py Script`
 
-A mechanical `@Py Script` commits exactly the paths it wrote, under a templated message that names the operation and what it acted on.
+A mechanical `@Py Script` lists exactly the paths it wrote. Its commit message follows a template that names the operation and what it acted on.
 
 ### Artifacts
 
@@ -64,7 +66,7 @@ An `@Agent` commits the files it wrote before the turn ends, even when the work 
 
 ## Another's Change Is Left
 
-Expect uncommitted changes from others in a shared folder. Leave those changes alone without committing or reverting them. Under `@Agent Standard - Spirit Over Letter`, an `@Agent - Live` may offer to tidy a small change that looks forgotten. If someone overwrites an `@Agent`'s unfinished work, the `@Agent` stops and gives an `@AI Chat - Report` without attempting repairs, as required by `@Agent Standard - When Work in Progress Is Lost or Overwritten`.
+Expect uncommitted changes from others in a shared folder. Leave those changes alone without committing or reverting them. Under `@Agent Standard - Spirit Over Letter`, an `@Agent - Live` may offer to tidy a small change that looks forgotten. If someone overwrites an `@Agent`'s uncommitted changes, the `@Agent` stops and gives an `@AI Chat - Report` without attempting repairs, as required by `@Agent Standard - When Work in Progress Is Lost or Overwritten`.
 
 Once committed, a change belongs to the `@Grove`. Under `@Agent Standard - Decide Over Defer - What The User Wrote`, anyone may revise committed changes as their work requires, including changes by `@The User`.
 
