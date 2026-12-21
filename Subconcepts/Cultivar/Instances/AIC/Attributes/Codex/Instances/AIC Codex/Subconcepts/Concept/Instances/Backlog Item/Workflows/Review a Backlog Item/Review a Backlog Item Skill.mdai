@@ -35,9 +35,11 @@ Advance a `@Backlog Item` one stage in `@Backlog Item - Readiness`, then check b
 
 ## Preparation
 
-Read `@Concern`, `@Backlog Item`, `@Backlog Item Standard` and `@Backlog Item File Template`. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`.
+Read `@Concern`, `@Backlog Item`, `@Backlog Item Standard` and `@Backlog Item File Template`.
 
-The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Decide for yourself which stage the work has reached.
+Under `@Backlog Item Standard - Claiming a Card`, check that the card is available. If someone else's claim stands, stop here, leave the card untouched and say why in the `@AI Chat - Report`. Otherwise claim it now.
+
+The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`. Decide for yourself which stage the work has reached.
 
 ---
 
@@ -59,7 +61,7 @@ Change any setting on the card as the work warrants, including its name, `@Backl
 
 ## Completeness Condition
 
-Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
+You have released your claim. Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
 
 From your `@AI Chat - Report`, `@The User` can tell where the work stands and why. It is up to them whether to go on.
 

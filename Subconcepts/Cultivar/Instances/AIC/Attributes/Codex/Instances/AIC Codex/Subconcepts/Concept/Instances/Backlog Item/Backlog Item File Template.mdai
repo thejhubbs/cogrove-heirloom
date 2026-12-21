@@ -29,6 +29,12 @@ Keep only the sections below `## Readiness` that have something to add. Let a pa
 
 ---
 
+## Claimed
+
+[ `@Backlog Item - Claimed` | Start time in UTC as `YYYY-MM-DDTHH:MM:SSZ`. Omit this section when unclaimed. ]
+
+---
+
 ## Body
 
 [ What else matters to the next reader, including open questions and proposed answers. ]

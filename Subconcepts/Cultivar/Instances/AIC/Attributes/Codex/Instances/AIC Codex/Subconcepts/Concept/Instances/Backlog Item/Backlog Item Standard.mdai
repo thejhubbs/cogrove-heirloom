@@ -34,6 +34,14 @@ What has changed or been overlooked that would call a `@Backlog Item Decision` i
 
 ---
 
+## Claiming a Card
+
+Whoever takes up a card marks it `@Backlog Item - Claimed` before starting work and removes their own claim as they finish or pause. Reading a card leaves it available.
+
+After an hour a claim may have been abandoned. Another reader can take over once they know the earlier work has stopped. In doubt, the claim stands.
+
+---
+
 ## Keeping the Card
 
 Each card is an `@Artifact`. When cards are combined or divided, the findings and decisions that still matter stay with the work they bear on. Each `@Concept Reference` follows the work through a change of name or card.
