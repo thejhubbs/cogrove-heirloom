@@ -15,10 +15,11 @@ import version_control_remote_py_module
 import version_control_worktree_py_module
 
 
-# Every step is taken in the folder being synced, through `@Version Control` and through
-# that folder's own entry file. The folder can be that of another `@Grove`, whose copy
-# of the code is older than the one running, so nothing here imports or
-# assumes what that copy holds.
+# Every step changes the folder being synced alone. The folder can be that of
+# another `@Grove`, whose copy of the code is older than the one running, so
+# until the merge commit nothing here imports or assumes what that copy holds.
+# After it, the generator that commit holds renders the caches, and each
+# install step runs through that folder's own entry file.
 
 _REMOTE = version_control_remote_py_module.REMOTE_NAME
 _UPSTREAM = version_control_remote_py_module.UPSTREAM_NAME
