@@ -696,6 +696,79 @@ str | None
 
 ---
 
+## paths_containing
+
+List the paths that match the given pattern and contain the literal text on a line at the chosen commit.
+
+### Use
+
+```
+paths_containing(
+	<text>,
+	commit=<commit>,
+	pattern=<pattern>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### text
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Description
+
+Supply a commit id.
+
+##### Required
+
+##### Type
+
+str
+
+#### pattern
+
+##### Description
+
+A path pattern such as `notes/*.txt` includes matches in subfolders.
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+An invalid id raises `ValueError`. A commit the repository cannot read raises `RuntimeError`.
+
+---
+
 ## folders_at
 
 The names of the immediate subfolders at the given commit. Return `None` if the folder was absent.

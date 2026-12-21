@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
 import py_bootstrap
-import artifact_history_py_module
+import heading_hook_py_module
 import py_lib_py_module
 import version_control_branch_py_module
 import version_control_merge_py_module
@@ -134,43 +134,74 @@ def commit_writeset(
 	*,
 	message: str,
 ) -> str:
-	return _commit_writeset(writeset, message=message)[0]
+	return _commit_writeset(writeset, message=message)["committed"]
+
+
+def commit_writeset_result(writeset: list[Path], *, message: str) -> dict:
+	return _commit_writeset(writeset, message=message)
+
+
+_PRIVATE_FILES = "`@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`"
 
 
 def _commit_writeset(
 	writeset: list[Path],
 	*,
 	message: str,
-) -> tuple[str, dict | None]:
-	# The `@Grove` gets its commit first. `@Artifact History` keeps its own.
+) -> dict:
 	paths = [py_lib_py_module.grove_path(path) for path in writeset]
-	artifacts = [path for path in paths if py_lib_py_module.is_artifact_path(path)]
-	head = version_control_py_module.commit_paths(
-		[path for path in paths if not py_lib_py_module.is_artifact_path(path)], message=message
+	shared = [path for path in paths if not py_lib_py_module.is_artifact_path(path)]
+	private = list(dict.fromkeys(path for path in paths if py_lib_py_module.is_artifact_path(path)))
+
+	def respond(section: dict, _head: object) -> dict | None:
+		consumer = heading_hook_py_module.consumer_module(section)
+		return consumer.after_writeset(paths.copy(), message=message)
+
+	outcome = heading_hook_py_module.run(
+		operation=lambda _: version_control_py_module.commit_paths(shared, message=message),
+		after=[heading_hook_py_module.Hook(
+			reference=_PRIVATE_FILES, respond=respond, on_error="warn",
+			shared_specs_at=lambda head: head,
+			problem=lambda report: report.get("error") if report is not None else None,
+		)],
 	)
-	return head, (_commit_artifacts(artifacts, message=message) if artifacts else None)
+	if not outcome.succeeded:
+		reasons = [response.error for response in outcome.before if response.error]
+		raise RuntimeError(outcome.error or "\n".join(reasons) or "Writeset refused")
+	result = {"committed": outcome.result}
+	report = _private_report(private, responses=outcome.after)
+	if report is not None:
+		result["artifact_history"] = report
+	return result
 
 
-def _commit_artifacts(artifacts: list[str], *, message: str) -> dict:
-	# `@Artifact History` is a net under the work, and never holds the
-	# commit to the `@Grove` back: whatever goes wrong is told, and the next
-	# sweep of `@Start a Session` takes each path. What happened is returned
-	# too, since the current commit of the `@Grove` does not move for an `@Artifact`.
-	if py_lib_py_module.is_work_grove():
-		return {
-			"paths": artifacts,
-			"not_kept": "a `@Work Grove` keeps no `@Artifact History`; the change reaches the `@Grove - Primary` when `@Retire a Work Grove` settles each difference",
-		}
-	try:
-		sha = artifact_history_py_module.commit_paths(artifacts, message=message)
-	except Exception as exc:
-		said = (
-			f"`@Artifact History` did not commit {', '.join(artifacts)}: "
-			f"{str(exc) or type(exc).__name__}. The next `@Start a Session` sweeps them in."
-		)
-		print(said, file=sys.stderr)
-		return {"paths": artifacts, "error": said}
-	return {"paths": artifacts, "committed": sha}
+def _private_report(private: list[str], *, responses: list[heading_hook_py_module.Response]) -> dict | None:
+	# A warning leaves the shared commit successful. A missing section
+	# leaves no response at all. Neither confirms the private save.
+	missing = dict.fromkeys(private)
+	report = None
+	errors = []
+	for response in responses:
+		if response.error:
+			source = response.section["path"] if response.section else response.reference
+			errors.append(f"{source}: {response.error}")
+		value = response.value
+		if not isinstance(value, dict) or not isinstance(value.get("paths"), list):
+			continue
+		if not ("committed" in value or value.get("not_kept") or value.get("error")):
+			continue
+		for path in value["paths"]:
+			if isinstance(path, str) and path in missing:
+				missing.pop(path)
+				report = value
+	if missing:
+		reason = "\n".join(errors) or f"No response from {_PRIVATE_FILES} accounted for these paths."
+		error = f"{reason} Retry with `@Commit a Writeset`: {', '.join(missing)}"
+		print(error, file=sys.stderr)
+		return {"paths": list(missing), "error": error}
+	for error in errors:
+		print(error, file=sys.stderr)
+	return report
 
 
 def commit(
@@ -200,11 +231,7 @@ def commit(
 		raise ValueError(
 			f"paths must name files, not folders: {', '.join(folders)}"
 		)
-	head, artifact_history = _commit_writeset(writeset, message=message)
-	result: dict = {"committed": head}
-	if artifact_history is not None:
-		result["artifact_history"] = artifact_history
-	return result
+	return _commit_writeset(writeset, message=message)
 
 
 def format_commit_message(*, operation: str, target_abs: Path) -> str:

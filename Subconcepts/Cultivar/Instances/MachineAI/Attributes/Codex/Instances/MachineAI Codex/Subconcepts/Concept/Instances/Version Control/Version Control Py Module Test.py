@@ -158,6 +158,21 @@ def test_history_distinguishes_a_missing_path_from_an_unreadable_commit(grove: P
 		version_control_py_module.common_commit(left=first, right="nowhere")
 
 
+def test_a_search_reads_the_requested_commit_alone(grove: Path) -> None:
+	note = "notes/one/line\nbreak.txt"
+	_write(grove, rel=note).write_text("Find [me].")
+	_write(grove, rel="notes/two.txt").write_text("Find me.")
+	_write(grove, rel="other/one.txt").write_text("Find [me].")
+	first = version_control_py_module.commit_paths(["."], message="notes")
+	(grove / note).unlink()
+	last = version_control_py_module.commit_paths([note], message="remove a note")
+	search = version_control_py_module.paths_containing
+	assert search("[me]", commit=first, pattern="notes/*.txt") == [note]
+	assert search("[me]", commit=last, pattern="notes/*.txt") == []
+	with pytest.raises(RuntimeError):
+		search("[me]", commit="0" * 40, pattern="notes/*.txt")
+
+
 def test_prepared_work_is_visible_even_if_the_file_on_disk_matches_the_commit(grove: Path) -> None:
 	path = grove / ".gitignore"
 	original = path.read_bytes()

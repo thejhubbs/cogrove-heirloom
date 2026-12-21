@@ -34,6 +34,8 @@ A rare `@<Book>` is overdue if it is still out when the `@<Reading Room>` closes
 
 Each time a `@Heading Hook` runs, the `@Concept Hook - Provider` collects every section written for it and acts on each one. A section can give instructions for more than one point in the work. Reading the instructions once can tell an `@Agent` what to do both before and after a rename.
 
+An `@Artifact` contributes the sections it holds in `@Artifact History`. The name and the text come from the same commit.
+
 ### Before
 
 A `@Heading Hook` declared before an operation runs before that operation can begin. The operation receives what the responses prepared for it.

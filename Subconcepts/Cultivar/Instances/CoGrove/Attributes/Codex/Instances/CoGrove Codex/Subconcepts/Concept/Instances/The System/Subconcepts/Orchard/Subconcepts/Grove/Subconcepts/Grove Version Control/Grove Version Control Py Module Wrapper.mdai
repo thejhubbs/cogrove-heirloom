@@ -12,7 +12,7 @@ import grove_version_control_py_module
 
 ## commit_writeset
 
-Under `@Artifact History - How an Artifact Reaches It - Through Commit a Writeset`, `commit_writeset` commits exactly the paths in `writeset` apart from `@Artifact` paths, then passes the `@Artifact` paths to `@Artifact History Py Module Wrapper - commit_paths` with the same message. If the `@Artifact History` commit fails, `commit_writeset` prints the error to stderr without raising an exception.
+`commit_writeset` gives the shared commit id alone. Use `## commit_writeset_result` when later work depends on the private save.
 
 ### Use
 
@@ -61,9 +61,54 @@ A failed `@Version Control` operation raises `RuntimeError`. If a merge is open 
 
 ---
 
+## commit_writeset_result
+
+Submit the same paths and message as `## commit_writeset` and return the full result of `## commit`. An error after acceptance goes to stderr and leaves the shared commit in place.
+
+### Use
+
+```
+commit_writeset_result(
+	<writeset>,
+	message=<message>
+)
+```
+
+### Arguments Table
+
+#### writeset
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[Path]
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict
+
+### Raises
+
+`commit_writeset_result` raises the same exceptions as `## commit_writeset`.
+
+---
+
 ## commit
 
-The CLI entry point for `commit_writeset` also returns the outcome for each `@Artifact` path in `@Artifact History`.
+Submit the author's list of files to `@Commit a Writeset`. The shared commit excludes each `@Artifact` even when `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files` gets no response.
 
 ### Use
 
@@ -102,7 +147,7 @@ list[str]
 
 ### Returns
 
-The result is `{"committed": <sha>}` with the commit id returned by `commit_writeset`. When `paths` includes an `@Artifact`, the result also includes `artifact_history` with a `paths` list naming the `@Artifact` paths. The second key in `artifact_history` is `committed` for the `@Artifact History` commit, `not_kept` in a `@Work Grove` or `error` on failure.
+The result includes `committed` with the shared commit id and, for a writeset with private files, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the private files committed checks `artifact_history.committed` before proceeding.
 
 #### Type
 

@@ -10,9 +10,11 @@ from typing import Literal
 
 import py_bootstrap
 
+import artifact_history_py_module
 import concept_reference_py_module
 import py_lib_py_module
 import system_probe_py_module
+import version_control_py_module
 from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNode
 
 
@@ -33,18 +35,26 @@ def _split(name: str) -> _HookReference:
 	return stem, tuple(_key(mdai_heading) for mdai_heading in mdai_heading_path)
 
 
-def _resolve_hook(heading_hook: str) -> _HookReference:
+def _hook_reference(heading_hook: str) -> _HookReference:
 	name = heading_hook.strip().strip("`").removeprefix("@")
 	stem, mdai_heading_path = _split(name)
 	if len(mdai_heading_path) != 2 or mdai_heading_path[0] != _key(_PROVIDER_HEADING):
 		raise ValueError(f"{name!r} does not name a `@Heading Hook`. Expected <Provider> - {_PROVIDER_HEADING} - <Name>")
+	return stem, mdai_heading_path
+
+
+def _check_provider(hook: _HookReference, *, files: list[tuple[str, str, str]]) -> None:
+	stem, mdai_heading_path = hook
+	name = " - ".join((stem, *mdai_heading_path))
+	specs = [text for concept, path, text in files if concept == stem and Path(path).stem == stem]
+	if len(specs) != 1:
+		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: found {len(specs)} providers")
 	try:
-		section = MdaiFile.read_concept_reference(name, required=False)
+		section = MdaiFile.from_text(specs[0]).get_mdai_heading(*mdai_heading_path, required=False)
 	except MdaiError as exc:
 		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: {exc}") from None
 	if section is None:
 		raise ValueError(f"{name!r} names no `@Heading Hook` on the `@Spec` of {stem!r}")
-	return stem, mdai_heading_path
 
 
 # The first line must contain only the `@Concept Reference` of the `@Heading Hook`.
@@ -70,11 +80,39 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 
 def _read_files(root: Path) -> list[tuple[str, str, str]]:
 	files = []
-	for record in system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX])["system_probe_records"]:
-		# An unclassified file has no known `@Concept Hook - Consumer`.
-		if record["concept"] is not None:
+	with artifact_history_py_module.one_snapshot():
+		private = artifact_history_py_module.snapshot(root=root)
+		records = system_probe_py_module.probe_system(
+			filetype=[MDAI_SUFFIX], system_probe_records=artifact_history_py_module.records()
+		)
+		for record in records["system_probe_records"]:
+			# An unclassified file has no known `@Concept Hook - Consumer`.
+			if record["concept"] is None:
+				continue
 			path = record["path"]
-			files.append((record["concept"], path, (root / path).read_text(encoding="utf-8")))
+			if py_lib_py_module.is_artifact_path(path):
+				text = private.read_text(path)
+				if text is None:
+					raise RuntimeError(f"Private hook file missing from its snapshot: {path}")
+			else:
+				text = (root / path).read_text(encoding="utf-8")
+			files.append((record["concept"], path, text))
+	return files
+
+
+def _shared_specs(provider: str, *, commit: str) -> list[tuple[str, str, str]]:
+	# The provider's own title and every consumer's reference name the
+	# provider. Search that commit alone, even while its files are being edited.
+	files = []
+	for path in version_control_py_module.paths_containing(
+		provider, commit=commit, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/*{MDAI_SUFFIX}"
+	):
+		spec = Path(path)
+		if spec.stem == spec.parent.name and not py_lib_py_module.is_artifact_path(path):
+			text = version_control_py_module.text_at(path, commit=commit)
+			if text is None:
+				raise RuntimeError(f"Could not read {path} at {commit}")
+			files.append((spec.stem, path, text))
 	return files
 
 
@@ -92,12 +130,17 @@ def one_scan() -> Iterator[None]:
 		_read.reset(token)
 
 
-def collect(heading_hook: str) -> list[dict]:
-	hook = _resolve_hook(heading_hook)
+def collect(heading_hook: str, *, shared_specs_at: str | None = None) -> list[dict]:
+	hook = _hook_reference(heading_hook)
 	mention = f"@{hook[0]}"
 	sections: list[dict] = []
-	read = _read.get()
-	for concept, path, text in read(py_bootstrap.GROVE_FOLDER_ROOT):
+	files = (
+		_read.get()(py_bootstrap.GROVE_FOLDER_ROOT)
+		if shared_specs_at is None
+		else _shared_specs(hook[0], commit=shared_specs_at)
+	)
+	_check_provider(hook, files=files)
+	for concept, path, text in files:
 		# Skip parsing files that never mention the `@Concept Hook - Provider`.
 		if mention not in text:
 			continue
@@ -140,6 +183,7 @@ class Hook:
 	respond: Callable[[dict, object], object]
 	on_error: Literal["warn", "fail"]
 	problem: Callable[[object], str | None] | None = None
+	shared_specs_at: Callable[[object], str] | None = None
 
 	def __post_init__(self) -> None:
 		if self.on_error not in ("warn", "fail"):
@@ -156,7 +200,10 @@ class Hook:
 
 	def _responses(self, *, result: object = None, gather: bool = False) -> list[Response]:
 		try:
-			sections = collect(self.reference)
+			if self.shared_specs_at is None:
+				sections = collect(self.reference)
+			else:
+				sections = collect(self.reference, shared_specs_at=self.shared_specs_at(result))
 		except Exception as exc:
 			return [Response(reference=self.reference, section=None, status=self.on_error, error=_message(exc))]
 

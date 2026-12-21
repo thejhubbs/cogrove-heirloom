@@ -108,6 +108,21 @@ def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
 	return git_py_module.read("cat-file", "blob", f"{commit}:{path}", root=root)
 
 
+def paths_containing(
+	text: str, *, commit: str, pattern: str, root: Path | None = None
+) -> list[str]:
+	if not valid_commit_id(commit):
+		raise ValueError(f"Expected a commit id: {commit!r}")
+	result = git_py_module.run(
+		"grep", "--no-color", "--no-textconv", "-F", "-l", "-z", "-e", text, commit, "--", pattern, root=root
+	)
+	if result.returncode == 1:
+		return []
+	if result.returncode:
+		raise RuntimeError(f"Could not search {commit}: {result.stderr.strip()}")
+	return [entry.removeprefix(f"{commit}:") for entry in result.stdout.split("\0") if entry]
+
+
 def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str] | None:
 	if not holds_path(path, commit=commit, root=root):
 		return None

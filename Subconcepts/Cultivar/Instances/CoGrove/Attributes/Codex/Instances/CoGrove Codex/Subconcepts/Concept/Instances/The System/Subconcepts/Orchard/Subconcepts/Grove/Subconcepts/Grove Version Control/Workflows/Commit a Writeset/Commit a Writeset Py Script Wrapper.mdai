@@ -46,7 +46,9 @@ json.loads
 
 The result `{"committed": <id>}` gives the new commit id, or the current id if every path already matches the current commit or is an `@Artifact`. A refusal or failure returns `{"error": <message>}` with exit 1. An open merge blocks `@Commit a Writeset` before it touches the writeset.
 
-For a writeset that includes an `@Artifact`, `artifact_history` lists the `paths` and one outcome. The `committed` key identifies the `@Artifact History` commit. A `@Work Grove` keeps no `@Artifact History`, so its outcome is `not_kept`. On failure, `artifact_history` includes `error` and the same error goes to stderr without affecting the top-level `committed` value.
+For a writeset that includes an `@Artifact`, `artifact_history` lists the `paths` and one outcome. The `committed` key identifies the `@Artifact History` commit. Removing an absent file from an empty history leaves `committed` null. In a `@Work Grove` the outcome is `not_kept`.
+
+On a failed or missing response, `artifact_history` gives an `error` and the `paths` to retry. The error also goes to stderr. The top-level `committed` value still identifies the shared commit. Retry just those private paths with the original message before continuing work that depends on the private save.
 
 After the commit, `forbidden_words` lists each finding from `@Check for Forbidden Words` in the writeset, in the format returned by `@Check for Forbidden Words Py Module Wrapper - check_for_forbidden_words`. The result omits `forbidden_words` if there are no findings. If the check fails, the error goes to stderr and `committed` still stands.
 

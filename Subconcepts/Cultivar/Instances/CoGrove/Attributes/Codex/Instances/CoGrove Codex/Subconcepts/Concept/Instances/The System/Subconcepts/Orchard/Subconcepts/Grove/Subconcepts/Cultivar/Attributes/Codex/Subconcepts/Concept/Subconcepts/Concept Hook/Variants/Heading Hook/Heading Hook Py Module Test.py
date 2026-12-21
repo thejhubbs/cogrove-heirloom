@@ -7,7 +7,9 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 
+import artifact_history_py_module
 import heading_hook_py_module
+import system_probe_py_module
 import version_control_py_module
 
 
@@ -117,25 +119,24 @@ def test_a_missing_provider_is_refused(library: Path) -> None:
 
 
 def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
-	probe = heading_hook_py_module.system_probe_py_module
-	read = probe.probe_system
+	read = system_probe_py_module.probe_system
 	calls = []
 
 	def counted(**kwargs):
 		calls.append(kwargs)
 		return read(**kwargs)
 
-	monkeypatch.setattr(probe, "probe_system", counted)
-	path = library / _GUEST_BOOK
+	monkeypatch.setattr(system_probe_py_module, "probe_system", counted)
+	path = library / _spec(_MAP_ROOM)
 	before = path.read_text(encoding="utf-8")
 	try:
 		with pytest.raises(RuntimeError, match="failed check"), heading_hook_py_module.one_scan():
 			assert heading_hook_py_module.collect(_HOLIDAY)
-			path.write_text("# Guest Book\n\n---\n", encoding="utf-8")
-			assert _GUEST_BOOK in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+			path.write_text("# Map Room\n\n---\n", encoding="utf-8")
+			assert _spec(_MAP_ROOM) in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
 			assert len(calls) == 1
 			raise RuntimeError("failed check")
-		assert _GUEST_BOOK not in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+		assert _spec(_MAP_ROOM) not in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
 		assert len(calls) == 2
 	finally:
 		path.write_text(before, encoding="utf-8")
@@ -380,6 +381,43 @@ def test_an_artifact_contributes_its_section(overdue: list[dict]) -> None:
 	assert _answer(overdue, concept="Guest Book") == "A guest's loan is overdue at closing."
 
 
+# A saved change is open to the editor. The Front Desk follows only the
+# committed section, even across a rename made during collection.
+def test_a_hook_takes_the_private_name_and_text_from_one_commit(library: Path, test_grove: Path, monkeypatch) -> None:
+	book = test_grove / _GUEST_BOOK
+	visitors = _GUEST_BOOK.replace("Guest Book", "Visitors")
+	_write(book, text=_GUEST_BOOK_TEXT)
+	assert _GUEST_BOOK not in {s["path"] for s in heading_hook_py_module.collect(_OVERDUE)}
+	artifact_history_py_module.commit_paths([_GUEST_BOOK], message="Guest loans")
+	_write(book, text=_GUEST_BOOK_TEXT.replace("closing", "noon"))
+	assert _answer(heading_hook_py_module.collect(_OVERDUE), concept="Guest Book").endswith("closing.")
+	book.unlink()
+	_write(test_grove / visitors, text=_GUEST_BOOK_TEXT.replace("Guest Book", "Visitors").replace("closing", "noon"))
+	assert visitors in {r["path"] for r in system_probe_py_module.scan_system_probe_records()}
+	discover = artifact_history_py_module.records
+
+	def change_after_listing():
+		records = discover()
+		artifact_history_py_module.commit_paths([_GUEST_BOOK, visitors], message="Visitor loans")
+		return records
+
+	with monkeypatch.context() as patch:
+		patch.setattr(artifact_history_py_module, "records", change_after_listing)
+		sections = heading_hook_py_module.collect(_OVERDUE)
+		assert _answer(sections, concept="Guest Book").endswith("closing.")
+		assert visitors not in {s["path"] for s in sections}
+	sections = heading_hook_py_module.collect(_OVERDUE)
+	assert _GUEST_BOOK not in {s["path"] for s in sections}
+	assert _answer(sections, concept="Visitors").endswith("noon.")
+
+
+def test_shared_specs_use_the_requested_commit_even_with_a_private_section(library: Path, monkeypatch) -> None:
+	head = version_control_py_module.current_commit()
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda: pytest.fail("read private files"))
+	sections = heading_hook_py_module.collect(_OVERDUE, shared_specs_at=head)
+	assert [section["concept"] for section in sections] == [_MAP_ROOM, _MUSIC_ROOM, _PERIODICALS, _READING_ROOM]
+
+
 # The same section in the fenced `@File Template` contributes nothing.
 def test_a_fenced_copy_of_the_section_is_left_out(library: Path, overdue: list[dict]) -> None:
 	assert _GUEST_BOOK_TEXT in (library / _TEMPLATE).read_text(encoding="utf-8")
@@ -479,7 +517,7 @@ def _answer(sections: list[dict], *, concept: str) -> str:
 	return section["answer"]
 
 
-# Commit the library in the test `@Grove`, then add the untracked Guest Book.
+# The Guest Book goes into the library's private history.
 @pytest.fixture(scope="module")
 def library(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
 	with open_test_grove(tmp_path_factory.mktemp("library")) as grove:
@@ -487,6 +525,7 @@ def library(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterat
 			_write(grove / path, text=text)
 		version_control_py_module.commit_paths(["."], message="The library opens", root=grove)
 		_write(grove / _GUEST_BOOK, text=_GUEST_BOOK_TEXT)
+		artifact_history_py_module.commit_paths([_GUEST_BOOK], message="Guest loans")
 		yield grove
 
 
