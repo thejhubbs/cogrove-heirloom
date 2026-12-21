@@ -12,7 +12,7 @@ Each `@Grove` has a `@Cultivar - Ecosystem` of its own. Each `@Cultivar` sits al
 
 `@The System` describes itself. Every `@Concept` that defines `@The System` has a file in the `@Grove`, so you can find every rule there.
 
-`@The System` is its last commit. Whatever `@The System` runs or hands out comes from that commit. A draft is something `@The System` can look at, never something it is.
+`@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit. A draft is something `@The System` can look at, never something it is.
 
 Nearly everything about `@The System` is written as `@Prose` in `.mdai` files. Each `@Code File` sits alongside the `.mdai` files.
 
