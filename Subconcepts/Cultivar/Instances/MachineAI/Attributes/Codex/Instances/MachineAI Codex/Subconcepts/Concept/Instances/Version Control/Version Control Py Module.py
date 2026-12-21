@@ -222,6 +222,14 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	return commit
 
 
+def unstage_paths(paths: list[str], *, root: Path | None = None) -> None:
+	# The working files stay as they are. Only the index returns to the
+	# current commit, so a failed commit leaves nothing prepared behind it.
+	# With no path named, git would return every entry.
+	if paths:
+		git_py_module.read("--literal-pathspecs", "reset", "-q", "HEAD", "--", *paths, root=root)
+
+
 def describe_uncommitted(*, root: Path | None = None) -> str:
 	# Do not make a caller parse status letters or the extra path Git
 	# supplies for a rename. Keep the existing display for a dirty source.

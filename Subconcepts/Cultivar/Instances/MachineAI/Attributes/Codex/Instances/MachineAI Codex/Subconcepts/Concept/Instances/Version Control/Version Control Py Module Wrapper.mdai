@@ -1346,6 +1346,51 @@ str
 
 ---
 
+## unstage_paths
+
+Take back what the index holds prepared at the given paths, so each matches the current commit again. The working files stay as they are, and work prepared at other paths stays prepared.
+
+### Use
+
+```
+unstage_paths(
+	<paths>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+Literal paths relative to the folder.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the index cannot be changed, as while another process holds it.
+
+---
+
 ## describe_uncommitted
 
 A description of unfinished work for display, including new files. An empty string means the folder is clean. For the paths themselves use `## uncommitted_paths`.

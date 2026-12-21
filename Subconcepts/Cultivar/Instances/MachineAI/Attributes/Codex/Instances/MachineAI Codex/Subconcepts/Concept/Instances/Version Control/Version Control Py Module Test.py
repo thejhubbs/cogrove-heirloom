@@ -220,6 +220,23 @@ def test_commit_covers_only_the_named_paths_and_preserves_a_neighbors_prepared_e
 	assert _git("show", f":{neighbor}", root=grove) == "x"
 
 
+# A writer prepares a new file and an edit, and the commit is refused. The
+# writer takes both back. A neighbor's prepared edit stays prepared, and
+# every file on disk stays as it was written.
+def test_unstaging_takes_back_the_named_paths_and_leaves_files_and_neighbors_alone(grove: Path) -> None:
+	added = _write(grove, rel="line\nbreak*")
+	edited = grove / ".gitignore"
+	edited.write_bytes(b"later/")
+	_write(grove, rel="neighbor.txt")
+	_git("add", "-A", root=grove)
+	version_control_py_module.unstage_paths([added.name, ".gitignore", "never here"])
+	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == ["neighbor.txt"]
+	assert added.read_text(encoding="utf-8") == "x"
+	assert edited.read_bytes() == b"later/"
+	version_control_py_module.unstage_paths([])
+	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == ["neighbor.txt"]
+
+
 def test_commit_rejects_a_list_that_could_name_another_file(grove: Path) -> None:
 	_write(grove, rel="mine")
 	for unsafe in ("", "../neighbor", "/elsewhere", "mine\0theirs"):
