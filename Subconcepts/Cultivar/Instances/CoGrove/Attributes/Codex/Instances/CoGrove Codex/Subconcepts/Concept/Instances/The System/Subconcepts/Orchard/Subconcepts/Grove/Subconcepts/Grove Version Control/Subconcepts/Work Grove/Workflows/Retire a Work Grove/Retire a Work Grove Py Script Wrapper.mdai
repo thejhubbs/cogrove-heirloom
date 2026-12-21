@@ -78,7 +78,7 @@ Nothing was removed.
 
 #### Keys
 
-Each entry in `differences` has the form `{"artifact", "differs"}`. The value of `differs` is `primary_grove_only`, `work_grove_only` or `changed`. An entry marked `changed` also includes `files`, a list of `{"path", "differs"}` entries. The `settled` token identifies this listing and is `null` when nothing differs.
+Each entry in `differences` has the form `{"artifact", "differs"}`. The value of `differs` is `primary_grove_only`, `work_grove_only` or `changed`. An entry marked `changed` also includes `files`, a list of `{"path", "differs"}` entries. The `settled` token identifies this listing and is `null` when nothing differs. In a `@Work Grove` with no private snapshot, `no_snapshot` accompanies a listing with differences and says why each one is unclear.
 
 ### retired
 
@@ -132,13 +132,13 @@ Nothing was removed because an `@Artifact` differs and either `--settled` was mi
 
 #### Keys
 
-The result includes the same `differences` and `settled` fields as `listed`.
+The result includes the same `differences`, `settled` and `no_snapshot` fields as `listed`.
 
 ### private_changes
 
 #### Means
 
-A file changed in the `@Work Grove` still has an uncommitted change in the `@Grove - Primary`, or the private comparison failed. The `@Work Grove` stays in place.
+A file changed in the `@Work Grove` still has an uncommitted change in the `@Grove - Primary`, or the private comparison failed. The `reason` names each such file. The `@Work Grove` stays in place.
 
 ### linked
 

@@ -271,7 +271,7 @@ Path
 
 ## snapshot
 
-Read one private commit or the local snapshot of a `@Work Grove`. Give a commit ID to repeat a read. An unreadable history raises an error. A missing history gives an empty snapshot.
+Read one private commit or the local snapshot of a `@Work Grove`. Give a commit ID to repeat a read. An unreadable history raises an error. A missing history gives an empty snapshot. A `@Work Grove` that has no snapshot raises `## NoSnapshot`.
 
 ### Use
 
@@ -452,6 +452,8 @@ Iterator[None]
 ## save_changes
 
 Write the private files of one operation and commit them under its message. Each path names a file, with `None` for removal. Supply `expected` when a prior read informed the change. A draft, a later change or a failed save raises an error. Return the private commit ID or `None` for an empty history or a local edit in a `@Work Grove`.
+
+In a `@Work Grove` the check is against its snapshot, so a copy that differs from the snapshot is left for its author, even one an earlier call changed. A `@Work Grove` keeps no history that could bring back an edit written over.
 
 ### Use
 
@@ -640,3 +642,9 @@ str
 ## NotHere
 
 A `ValueError`: Only the `@Grove - Primary` can list the history or restore a version.
+
+---
+
+## NoSnapshot
+
+A `RuntimeError`: the `@Work Grove` was planted without a snapshot, so no committed setting can be read there. `@Plant a Work Grove` run again with the same name takes one from the current commit and leaves the editable copies alone.

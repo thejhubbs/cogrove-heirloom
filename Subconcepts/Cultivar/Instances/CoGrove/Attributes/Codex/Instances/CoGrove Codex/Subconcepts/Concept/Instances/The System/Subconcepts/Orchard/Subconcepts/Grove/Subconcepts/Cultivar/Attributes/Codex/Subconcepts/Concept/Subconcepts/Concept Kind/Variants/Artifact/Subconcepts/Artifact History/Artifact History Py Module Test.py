@@ -321,7 +321,8 @@ def test_a_work_grove_is_left_alone(grove: Path, monkeypatch: pytest.MonkeyPatch
 	_write(work, rel=_NOTE)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", work)
 	assert artifact_history_py_module.commit_paths([_NOTE], message="note") is None
-	assert not artifact_history_py_module.snapshot().paths()
+	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no private snapshot"):
+		artifact_history_py_module.snapshot()
 	assert not (grove / ".git" / "artifacts").exists()
 	with pytest.raises(artifact_history_py_module.NotHere):
 		artifact_history_py_module.log(_NOTE)

@@ -278,3 +278,56 @@ def test_what_is_not_a_work_grove_is_refused(grove: Path) -> None:
 		retire_a_work_grove_py_module.retire("beta", root=grove)
 	with pytest.raises(retire_a_work_grove_py_module.RetireAWorkGroveError, match="no `@Work Grove` at"):
 		retire_a_work_grove_py_module.artifact_differences("beta", root=grove)
+
+
+def _drop_snapshot(work: Path) -> None:
+	# As a `@Work Grove` planted before it kept a snapshot.
+	cache = artifact_history_py_module.snapshot_folder(root=work)
+	for path in sorted(cache.rglob("*"), reverse=True):
+		path.rmdir() if path.is_dir() else path.unlink()
+	cache.rmdir()
+
+
+def test_a_work_grove_without_a_snapshot_sends_each_difference_to_the_user(grove: Path) -> None:
+	work = _work_grove(grove)
+	_drop_snapshot(work)
+	# A stale copy and a local edit look alike without a snapshot.
+	_write(grove / f"{_CARD}/Card.mdai", text="committed since planting")
+	artifact_history_py_module.commit_paths([f"{_CARD}/Card.mdai"], message="Update the card", root=grove)
+	_write(work / f"{_NOTE}/Note.mdai", text="edited here")
+	# A primary draft the copies do not match stays its author's.
+	_write(grove / f"{_NOTE}/Assets/inner.txt", text="an unrelated draft")
+
+	listing = retire_a_work_grove_py_module.artifact_differences("alpha", root=grove)
+	assert "no private snapshot" in listing["no_snapshot"] and "`@The User`" in listing["no_snapshot"]
+	unsettled = retire_a_work_grove_py_module.retire("alpha", root=grove)
+	assert unsettled["status"] == "unsettled" and unsettled["no_snapshot"] == listing["no_snapshot"]
+
+	retired = retire_a_work_grove_py_module.retire("alpha", root=grove, settled=listing["settled"])
+	assert retired["status"] == "retired"
+	assert (grove / f"{_CARD}/Card.mdai").read_text() == "committed since planting"
+	assert (grove / f"{_NOTE}/Assets/inner.txt").read_text() == "an unrelated draft"
+
+
+def test_without_a_snapshot_a_failed_save_still_stops_retirement(grove: Path) -> None:
+	work = _work_grove(grove)
+	_drop_snapshot(work)
+	path = f"{_CARD}/Card.mdai"
+	_write(work / path, text="agreed change")
+	_write(grove / path, text="agreed change")
+	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
+	assert result["status"] == "private_changes" and path in result["reason"]
+	artifact_history_py_module.commit_paths([path], message="Take in the agreed change", root=grove)
+	assert retire_a_work_grove_py_module.retire("alpha", root=grove)["status"] == "retired"
+
+
+def test_the_private_changes_reason_names_every_path(grove: Path) -> None:
+	work = _work_grove(grove)
+	paths = [f"{_CARD}/Card.mdai", f"{_NOTE}/Note.mdai"]
+	for path in paths:
+		_write(work / path, text="agreed change")
+		_write(grove / path, text="agreed change")
+	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
+	assert result["status"] == "private_changes"
+	assert all(path in result["reason"] for path in paths)
+	assert "no_snapshot" not in retire_a_work_grove_py_module.artifact_differences("alpha", root=grove)

@@ -18,6 +18,10 @@ class NotHere(ValueError):
 	pass
 
 
+class NoSnapshot(RuntimeError):
+	pass
+
+
 # ---------------------------------------------------------------------------
 # The repository
 # ---------------------------------------------------------------------------
@@ -65,10 +69,14 @@ def snapshot_folder(*, root: Path | None = None) -> Path:
 
 def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 	marker = folder / ".commit"
-	if not folder.exists():
-		if commit is not None:
-			raise ValueError("This work folder has no private snapshot")
-		return ArtifactSnapshot(None, {})
+	if not folder.exists() and not folder.is_symlink():
+		# A `@Work Grove` planted before it kept a snapshot. Reading it as
+		# empty would make every setting look unfilled.
+		raise NoSnapshot(
+			"This `@Work Grove` has no private snapshot, so its committed settings cannot be read. "
+			"Run `@Plant a Work Grove` again with its name to take one from the current commit. "
+			"The editable copies stay as they are."
+		)
 	try:
 		before = marker.read_text(encoding="utf-8")
 		files = {}

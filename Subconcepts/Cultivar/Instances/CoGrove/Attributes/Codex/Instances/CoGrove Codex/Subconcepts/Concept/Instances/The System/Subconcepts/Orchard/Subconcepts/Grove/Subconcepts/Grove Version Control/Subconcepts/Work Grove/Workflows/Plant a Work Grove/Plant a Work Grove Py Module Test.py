@@ -382,3 +382,93 @@ def test_a_name_holds_one_kind_of_work_grove(grove: Path, steps: list) -> None:
 	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="another `@Version Control Branch` than work/beta"):
 		plant_a_work_grove_py_module.plant("beta", root=grove)
 	assert steps == []
+
+
+def test_a_rerun_reports_what_the_first_run_left_behind(grove: Path, steps: list, monkeypatch) -> None:
+	with monkeypatch.context() as patch:
+		_install_fails(patch)
+		with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="half planted"):
+			plant_a_work_grove_py_module.plant("alpha", root=grove)
+	# A later private commit adds nothing to the account of the first run.
+	_write(grove / f"{_FRESH}/Artifacts/Later/Later.mdai", text="# Later\n")
+	artifact_history_py_module.commit_paths([f"{_FRESH}/Artifacts/Later"], message="Add a later note", root=grove)
+
+	planted = plant_a_work_grove_py_module.plant("alpha", root=grove)
+	assert planted["resumed"] is True
+	assert planted["artifacts"]["left_behind"] == [f"{_FRESH}/Artifacts/New"]
+
+
+@pytest.mark.parametrize("step", range(4))
+def test_an_interrupt_at_any_step_of_publishing_keeps_the_first_snapshot(
+	grove: Path, steps: list, monkeypatch, step: int
+) -> None:
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
+	before = artifact_history_py_module.snapshot(root=work)
+	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
+	_write(grove / note, text="updated")
+	head = artifact_history_py_module.commit_paths([note], message="Update the note", root=grove)
+	publish = plant_a_work_grove_py_module._publish_refresh
+	rename = Path.rename
+	renames = []
+
+	def interrupt_after(path, target):
+		# Ctrl-C can land just after a rename, before the next line runs.
+		moved = rename(path, target)
+		renames.append(path)
+		if len(renames) == step + 1:
+			raise KeyboardInterrupt
+		return moved
+
+	def publishing(**kwargs):
+		with monkeypatch.context() as patch:
+			patch.setattr(Path, "rename", interrupt_after)
+			publish(**kwargs)
+
+	with monkeypatch.context() as patch:
+		patch.setattr(plant_a_work_grove_py_module, "_publish_refresh", publishing)
+		with pytest.raises(KeyboardInterrupt):
+			plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
+	assert artifact_history_py_module.snapshot(root=work) == before
+	assert (work / note).read_text() == "# Note\n"
+
+	retried = plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
+	assert retried["commit"] == head and retried["refreshed"] == [note]
+	assert artifact_history_py_module.snapshot(root=work).read_text(note) == "updated"
+
+
+def test_a_work_grove_without_a_snapshot_says_so_until_a_rerun_takes_one(grove: Path, steps: list) -> None:
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
+	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
+	_write(work / note, text="edited here")
+	# As a `@Work Grove` planted before it kept a snapshot.
+	cache = artifact_history_py_module.snapshot_folder(root=work)
+	for path in sorted(cache.rglob("*"), reverse=True):
+		path.rmdir() if path.is_dir() else path.unlink()
+	cache.rmdir()
+
+	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no private snapshot"):
+		artifact_history_py_module.snapshot(root=work)
+	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="no snapshot"):
+		plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
+
+	_write(grove / note, text="committed since")
+	head = artifact_history_py_module.commit_paths([note], message="Update the note", root=grove)
+	plant_a_work_grove_py_module.plant("alpha", root=grove)
+	assert artifact_history_py_module.snapshot(root=work).commit == head
+	assert (work / note).read_text() == "edited here"
+
+
+def test_a_copy_without_hard_links_still_leaves_an_existing_file_alone(grove: Path, steps: list, monkeypatch) -> None:
+	def refuse(*args, **kwargs):
+		raise PermissionError("hard links are not supported here")
+
+	monkeypatch.setattr(plant_a_work_grove_py_module.os, "link", refuse)
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
+	assert (work / ".env").read_text(encoding="utf-8") == "SECRET=1\n"
+	assert (work / f"{_KEPT}/Artifacts/Note/Assets/inner.txt").read_text(encoding="utf-8") == "inner"
+
+	source = grove / ".env"
+	target = work / "elsewhere"
+	_write(target, text="already here")
+	assert plant_a_work_grove_py_module._copy_missing(source=source, target=target) is False
+	assert target.read_text() == "already here"

@@ -53,7 +53,7 @@ bool
 
 ## Returns
 
-With `--refresh-artifacts`, exit 0 gives the private `commit`, the paths `refreshed` and the paths `kept` because of local edits. Exit 1 gives the `error`.
+With `--refresh-artifacts`, exit 0 gives the private `commit`, the paths `refreshed` and the paths `kept` because of local edits. Exit 1 gives the `error`, which says when the `@Work Grove` has no snapshot to refresh. An interrupted refresh leaves the earlier snapshot in place.
 
 When planting, progress goes to stderr. On exit 0, the JSON result includes `name`, `work_grove_branch`, the paths `work_grove` and `primary_grove_folder`, `install_dependencies`, `seconds` and the fields below.
 

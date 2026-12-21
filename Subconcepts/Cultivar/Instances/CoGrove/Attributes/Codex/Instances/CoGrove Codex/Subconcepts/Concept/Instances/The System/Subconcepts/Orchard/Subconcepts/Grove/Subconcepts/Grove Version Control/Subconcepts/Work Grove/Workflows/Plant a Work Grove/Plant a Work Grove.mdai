@@ -42,4 +42,6 @@ The `@Work Grove` keeps the snapshot apart from the copies an author edits. Each
 
 ## Rerun
 
-If planting fails halfway, rerun `@Plant a Work Grove` with the same name to finish. A rerun copies missing files from the snapshot already taken and leaves existing files untouched.
+If planting fails halfway, rerun `@Plant a Work Grove` with the same name to finish. A rerun copies missing files from the snapshot already taken and leaves existing files untouched. Its report lists what the first run left behind.
+
+A `@Work Grove` planted before it kept a snapshot can read no committed setting. A rerun takes a snapshot from the current commit and leaves the editable copies as they are.
