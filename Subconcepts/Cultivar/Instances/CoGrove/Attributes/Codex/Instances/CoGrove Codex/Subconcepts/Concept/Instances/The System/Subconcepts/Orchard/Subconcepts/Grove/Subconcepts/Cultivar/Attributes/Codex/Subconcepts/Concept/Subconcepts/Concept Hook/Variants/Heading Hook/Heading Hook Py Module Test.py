@@ -23,8 +23,9 @@ import version_control_py_module
 # The Periodicals desk writes the heading path in lower case. The Music Room
 # leaves an extra space after the name of the Front Desk.
 #
-# The Bindery only mentions the hook in a sentence. The Reading Room files
-# its Guest Book as an `@Artifact` using a `@File Template`.
+# The Bindery only mentions overdue loans in a sentence. It asks which rooms
+# keep a copy of the bound volume. The Reading Room keeps one and files its
+# Guest Book as an `@Artifact` using a `@File Template`.
 #
 # The Front Desk prints the morning list from the reports of the rooms.
 # Each room prepares a page. Once the list is printed, a room can file
@@ -169,20 +170,27 @@ def test_the_entries_from_each_room_keep_their_place(overdue: list[dict], missin
 # run
 #
 # The Front Desk prints a single list with all the pages the rooms prepared.
-def test_the_operation_receives_all_the_prepared_pages(overdue: list[dict]) -> None:
-	pages = [entry["concept"] for entry in overdue]
+def test_the_operation_receives_all_the_prepared_pages(overdue: list[dict], tmp_path: Path) -> None:
+	def prepare(section, _):
+		page = tmp_path / (section["concept"] + ".txt")
+		page.write_text(section["answer"], encoding="utf-8")
+		return page
+
 	recorded = []
 	outcome = heading_hook_py_module.run(
-		before=[heading_hook_py_module.Hook(reference=_OVERDUE, respond=lambda section, _: section["concept"], on_error="fail")],
-		operation=lambda prepared: recorded.append(prepared),
+		before=[heading_hook_py_module.Hook(reference=_OVERDUE, respond=prepare, on_error="fail")],
+		operation=recorded.append,
 	)
-	assert recorded == [pages]
+	pages, = recorded
+	assert [(page.stem, page.read_text(encoding="utf-8")) for page in pages] == [
+		(entry["concept"], entry["answer"]) for entry in overdue
+	]
 	assert outcome.succeeded and outcome.ok
 	assert [response.section for response in outcome.before] == overdue
 
 
 # The map room moves its holiday notice from the draft to the printed list.
-def test_changing_only_the_declaration_moves_the_calls(library: Path) -> None:
+def test_changing_only_the_declaration_moves_the_calls(overdue: list[dict]) -> None:
 	calls = []
 
 	def post(section, number):
@@ -192,12 +200,14 @@ def test_changing_only_the_declaration_moves_the_calls(library: Path) -> None:
 		calls.append("print")
 		return 32
 
+	loans = heading_hook_py_module.Hook(reference=_OVERDUE, respond=lambda section, _: calls.append(section["concept"]), on_error="fail")
 	notice = heading_hook_py_module.Hook(reference=_HOLIDAY, respond=post, on_error="warn")
-	heading_hook_py_module.run(before=[notice], operation=print_list)
-	assert calls == [(_MAP_ROOM, None), "print"]
+	rooms = [section["concept"] for section in overdue]
+	heading_hook_py_module.run(before=[loans, notice], operation=print_list)
+	assert calls == [*rooms, (_MAP_ROOM, None), "print"]
 	calls.clear()
-	heading_hook_py_module.run(operation=print_list, after=[notice])
-	assert calls == ["print", (_MAP_ROOM, 32)]
+	heading_hook_py_module.run(before=[loans], operation=print_list, after=[notice])
+	assert calls == [*rooms, "print", (_MAP_ROOM, 32)]
 
 
 # Two rooms cannot prepare their pages. A third still gets to report.
@@ -238,20 +248,34 @@ def test_each_error_reaches_the_caller_before_the_operation_can_run(
 		assert outcome.ok and outcome.succeeded
 
 
-# Whether to file a copy depends on acceptance, even when the number stays the same.
+# The Bindery looks for rooms that keep a copy only once the volume is accepted.
+# Acceptance can leave yesterday's volume number in place.
 @pytest.mark.parametrize("accepted", [True, False])
-def test_the_provider_says_which_result_reaches_the_after_hooks(library: Path, accepted: bool) -> None:
+def test_the_provider_says_which_result_reaches_the_after_hooks(library: Path, accepted: bool, monkeypatch) -> None:
 	result = {"number": 32, "accepted": accepted}
-	copies = []
+	calls = []
+	collect = heading_hook_py_module.collect
+
+	def bind(pages):
+		calls.append("bind")
+		return result
+
+	def search(reference):
+		calls.append(reference)
+		return collect(reference)
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", search)
 	outcome = heading_hook_py_module.run(
-		operation=lambda pages: result,
+		operation=bind,
 		succeeded=lambda ticket: ticket["accepted"],
-		after=[heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda section, ticket: copies.append(ticket), on_error="warn")],
+		after=[heading_hook_py_module.Hook(
+			reference=_COPY, respond=lambda section, ticket: calls.append((section["concept"], ticket)), on_error="warn",
+		)],
 	)
 	assert outcome.result is result
 	assert outcome.succeeded is accepted
 	assert outcome.ok is accepted
-	assert copies == ([result] if accepted else [])
+	assert calls == (["bind", _COPY, (_READING_ROOM, result)] if accepted else ["bind"])
 
 
 # The printer jams. A copy must never be filed for a list that was not printed.
@@ -378,6 +402,7 @@ _BINDERY = "Bindery"
 # Each room names the `@Heading Hook` on the first line of its section.
 _OVERDUE = "`@Front Desk - Provides a Heading Hook - Reports Overdue Loans`"
 _HOLIDAY = "`@Front Desk - Provides a Heading Hook - Closes for a Holiday`"
+_COPY = "`@Bindery - Provides a Heading Hook - Keeps a Copy`"
 
 # What the Reading Room says below the first line of its section.
 _READING_ROOM_ANSWER = (
@@ -413,7 +438,8 @@ _FILES: dict[str, str] = {
 	),
 	_spec(_READING_ROOM): (
 		"# Reading Room\n\n---\n\n"
-		f"## Reports Overdue Loans\n\n{_OVERDUE}\n\n{_READING_ROOM_ANSWER}\n"
+		f"## Reports Overdue Loans\n\n{_OVERDUE}\n\n{_READING_ROOM_ANSWER}\n\n---\n\n"
+		f"## Keeps a Copy\n\n{_COPY}\n\nFile the volume under the number on the receipt.\n"
 	),
 	_spec(_MAP_ROOM): (
 		"# Map Room\n\n---\n\n"
@@ -431,7 +457,9 @@ _FILES: dict[str, str] = {
 	),
 	_spec(_BINDERY): (
 		"# Bindery\n\n---\n\n"
-		f"## Repairs\n\nA book under repair is never lent, so the Bindery does not use {_OVERDUE}.\n"
+		f"## Repairs\n\nA book under repair is never lent, so the Bindery does not use {_OVERDUE}.\n\n---\n\n"
+		"## Provides a `@Heading Hook`\n\n"
+		"### Keeps a Copy\n\nAfter a volume is accepted, send the receipt to each room that keeps a copy. An error warns.\n"
 	),
 	_TEMPLATE: (
 		"# Reading Room File Template\n\n---\n\n"
