@@ -1,0 +1,46 @@
+# Commit a Writeset Standard
+
+---
+
+
+## The Message
+
+Write the message in the `@House Voice` for someone reading the history without opening the files.
+
+### Title
+
+Use the first line for a title that says what changed, starting with a verb such as "Add", "Move" or "Cut". Keep the title to 72 characters at most so a reader can scan it on one line. Most commits need only a title.
+
+### Body
+
+If the title leaves the reader wondering why, leave a blank line and explain in a few sentences.
+
+Do not use the body to retell what the files now say.
+
+### `@Example Block`
+
+#### Bad
+
+Do not restate the file. A reader learns what the `@<Loan Standard>` says, and not what changed in it.
+
+```
+A `@<Loan>` promises that a `@<Reader>` has three weeks with a `@<Book>`, and that nobody loses time by renewing early. What the `@<Front Desk>` stamps is a rule, and moves to the `@<Loan Standard>`.
+```
+
+#### Good
+
+Name the change, and then the reason where it is not plain.
+
+```
+Move the due date stamp from Loan to Loan Standard
+
+It is a rule for the Front Desk, and Loan holds only what a Reader is promised.
+```
+
+---
+
+## Avoid Collision
+
+While a `@Version Control Merge` is open in the `@Grove`, `@Commit a Writeset` refuses before touching the writeset, so aborting the `@Version Control Merge` loses no edit.
+
+If someone overwrites an `@Agent`'s uncommitted changes, the `@Agent` stops and gives an `@AI Chat - Report` without attempting repairs, as required by `@Agent Standard - When Work in Progress Is Lost or Overwritten`.
