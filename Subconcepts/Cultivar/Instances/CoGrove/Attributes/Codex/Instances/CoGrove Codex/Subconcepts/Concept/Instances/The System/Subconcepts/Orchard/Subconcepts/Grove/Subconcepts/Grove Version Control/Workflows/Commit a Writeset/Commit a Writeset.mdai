@@ -12,20 +12,14 @@ The writeset lists the files the author wrote for one change. `@Commit a Writese
 
 ## Promises
 
-### Own Your Commits
+### Takes Only the Writeset
 
-Commit what you write. An `@Agent` commits the files it wrote before the turn ends, even when the full scope is incremental.
+`@Commit a Writeset` commits the writeset and what `@Grove Version Control - Commit` adds to it. Every other change in the folder stays as its author left it.
 
-### Only Your Commits
+### Names What Stands in the Way
 
-Leave others to their commits.
-
-If the operation would commit or overwrite another author's uncommitted changes, `@Commit a Writeset` names the file and waits for its owner.
+If the commit would take or overwrite another author's `@Version Control - Uncommitted` changes, `@Commit a Writeset` names each file and commits nothing. While a `@Version Control Merge` is open, only the `@Workflow` that opened it can commit in that folder, and `@Commit a Writeset` refuses and leaves the writeset intact.
 
 ### Commits are Truth
 
 Nothing is part of `@The System` until it is committed. This is the main method that determines `@The System - Promises - When a Change Takes Effect`.
-
-### Avoids Collisions
-
-While a `@Version Control Merge` is open, only the `@Workflow` that opened it can commit in that folder. `@Commit a Writeset` refuses the writeset and leaves it intact.

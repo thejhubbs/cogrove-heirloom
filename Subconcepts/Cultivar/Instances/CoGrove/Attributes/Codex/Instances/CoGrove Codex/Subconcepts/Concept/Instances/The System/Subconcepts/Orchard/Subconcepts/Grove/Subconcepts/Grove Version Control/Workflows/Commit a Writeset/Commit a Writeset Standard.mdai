@@ -38,8 +38,12 @@ It is a rule for the Front Desk, and Loan holds only what a Reader is promised.
 
 ---
 
-## Avoid Collision
+## Turn by Turn
 
-While a `@Version Control Merge` is open in the `@Grove`, `@Commit a Writeset` refuses before touching the writeset, so aborting the `@Version Control Merge` loses no edit.
+An `@Agent` commits the files it wrote before its turn ends, even when the work goes on for several turns.
 
-If someone overwrites an `@Agent`'s uncommitted changes, the `@Agent` stops and gives an `@AI Chat - Report` without attempting repairs, as required by `@Agent Standard - When Work in Progress Is Lost or Overwritten`.
+---
+
+## Another Author's Changes
+
+Leave another author's `@Version Control - Uncommitted` changes alone, neither committing nor reverting them.
