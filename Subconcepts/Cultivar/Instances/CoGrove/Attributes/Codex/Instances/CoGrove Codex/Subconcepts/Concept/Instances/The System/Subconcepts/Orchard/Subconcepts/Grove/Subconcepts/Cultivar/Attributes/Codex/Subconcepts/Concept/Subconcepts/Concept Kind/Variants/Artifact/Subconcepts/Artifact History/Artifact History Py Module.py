@@ -175,13 +175,19 @@ def _check_file(path: Path, *, expected: bytes | None) -> None:
 		raise RuntimeError(f"{path} has an uncommitted change. Leave it for its author.")
 
 
+def staged_paths(*, root: Path | None = None) -> list[str]:
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	if py_lib_py_module.is_work_grove(root=folder) or not history_folder(root=folder).exists():
+		return []
+	history = version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=folder)
+	return history.staged_paths()
+
+
 def _check_clean(paths: list[str], *, folder: Path, expected: ArtifactSnapshot | None = None) -> ArtifactSnapshot:
 	current = _read_snapshot(folder, commit=None)
-	staged = []
-	if not py_lib_py_module.is_work_grove(root=folder) and history_folder(root=folder).exists():
-		history = version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=folder)
-		staged = history.staged_paths()
-	for rel in paths:
+	staged = staged_paths(root=folder)
+	for path_name in paths:
+		rel = _artifact_path(path_name)
 		path = _file(folder, rel=rel)
 		for item in staged:
 			if item == rel or item.startswith(rel + "/"):
@@ -291,9 +297,11 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 				for parent, _children, names in os.walk(on_disk)
 				for name in names
 			)
+	# A staged removal (also the old name in a rename) has already left
+	# the index. Submit it too, so a path still in the last commit can go.
 	gone = [
 		tracked
-		for tracked in history.tracked_paths()
+		for tracked in dict.fromkeys(history.tracked_paths() + history.staged_paths())
 		if any(tracked == rel or tracked.startswith(f"{rel}/") for rel in asked)
 		and not (folder / tracked).exists()
 	]
@@ -302,11 +310,9 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	if not expected:
 		return history.commit_paths(chosen, message=message)
 	# A missing file might have vanished between the write and this call.
-	for rel in set(asked) & expected.keys():
+	protected = set(asked + chosen) & expected.keys()
+	for rel in protected:
 		_check_file(_file(folder, rel=rel), expected=expected[rel])
-	for rel in chosen:
-		if rel in expected:
-			_check_file(_file(folder, rel=rel), expected=expected[rel])
 	# Commit a copy of precisely the submitted bytes. A later save in the
 	# working folder must never become part of this writer's private commit.
 	with TemporaryDirectory() as temp:
@@ -317,6 +323,10 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 			if data is None:
 				raise RuntimeError(f"Expected {rel} to be gone")
 			path.write_bytes(data)
+		# A concurrent edit can exist only in the index by now.
+		for rel in history.staged_paths():
+			if rel in protected:
+				raise RuntimeError(f"{rel} has a staged change. Leave it for its author.")
 		result = version_control_repository_py_module.PrivateHistory(
 			folder=Path(temp), location=history.location
 		).commit_paths(chosen, message=message)

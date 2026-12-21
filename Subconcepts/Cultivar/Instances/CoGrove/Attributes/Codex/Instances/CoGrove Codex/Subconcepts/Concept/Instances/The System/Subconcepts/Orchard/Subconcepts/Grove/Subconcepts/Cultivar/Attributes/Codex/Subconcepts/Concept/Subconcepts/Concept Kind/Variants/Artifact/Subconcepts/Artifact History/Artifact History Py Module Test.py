@@ -78,6 +78,27 @@ def test_a_deleted_artifact_commits_its_removal(grove: Path) -> None:
 	assert _history("log", "-1", "--format=%s", root=grove).strip() == "gone"
 
 
+@pytest.mark.parametrize("rename", [False, True])
+def test_an_explicit_submission_keeps_a_staged_removal_or_rename(grove: Path, rename: bool) -> None:
+	note = _write(grove, rel=_NOTE, text="original")
+	first = artifact_history_py_module.commit_paths([_NOTE], message="note")
+	paths = [_NOTE]
+	if rename:
+		(grove / _OTHER).parent.mkdir()
+		note.rename(grove / _OTHER)
+		paths.append(_OTHER)
+	else:
+		note.unlink()
+	_history("add", "-f", "-A", "--", *paths, root=grove)
+	report = artifact_history_py_module.after_writeset(paths, message="remove or rename")
+	view = artifact_history_py_module.snapshot()
+	assert report == {"paths": paths, "committed": view.commit}
+	assert view.commit != first
+	assert view.read_bytes(_NOTE) is None
+	assert view.read_bytes(_OTHER) == (b"original" if rename else None)
+	assert not _history("diff", "--cached", "--name-only", root=grove)
+
+
 def test_a_gone_path_never_tracked_is_skipped(grove: Path) -> None:
 	assert artifact_history_py_module.commit_paths([_NOTE], message="nothing") is None
 
@@ -148,6 +169,14 @@ def test_a_writer_waits_for_an_edit_or_deletion_and_leaves_other_files_alone(gro
 	after = artifact_history_py_module.save_changes({_OTHER: b"two"}, message="separate")
 	assert after != first and artifact_history_py_module.snapshot().read_bytes(_NOTE) == b"base"
 	assert not note.exists()
+
+
+def test_a_folder_with_a_trailing_slash_still_checks_a_draft_deletion(grove: Path) -> None:
+	artifact_history_py_module.save_changes({_NOTE: b"original"}, message="note")
+	(grove / _NOTE).unlink()
+	with pytest.raises(RuntimeError, match=_NOTE):
+		artifact_history_py_module.check_clean([Path(_NOTE).parent.as_posix() + "/"])
+	assert not (grove / _NOTE).exists()
 
 
 def test_a_later_save_cannot_be_committed_by_the_writer(grove: Path, monkeypatch) -> None:
@@ -275,6 +304,27 @@ def test_an_unattended_writer_leaves_a_staged_edit_alone(grove: Path) -> None:
 	assert _history("show", f":{_NOTE}", root=grove) == "staged"
 	assert path.read_bytes() == b"original"
 	assert artifact_history_py_module.snapshot().read_bytes(_NOTE) == b"original"
+
+
+@pytest.mark.parametrize("proposed", [b"new", None])
+def test_a_late_staged_edit_blocks_a_guarded_private_save(grove: Path, monkeypatch, proposed: bytes | None) -> None:
+	first = artifact_history_py_module.save_changes({_NOTE: b"original"}, message="note")
+	commit = artifact_history_py_module.commit_paths
+
+	def stage_first(paths, **kwargs):
+		note = _write(grove, rel=_NOTE, text="staged")
+		_history("add", "-f", "--", _NOTE, root=grove)
+		if proposed is None:
+			note.unlink()
+		else:
+			note.write_bytes(proposed)
+		return commit(paths, **kwargs)
+
+	monkeypatch.setattr(artifact_history_py_module, "commit_paths", stage_first)
+	with pytest.raises(RuntimeError, match="Note.mdai has a staged change"):
+		artifact_history_py_module.save_changes({_NOTE: proposed}, message="change")
+	assert _history("show", f":{_NOTE}", root=grove) == "staged"
+	assert artifact_history_py_module.snapshot().commit == first
 
 
 def test_discovery_takes_the_name_and_definition_from_the_same_commit(test_grove: Path) -> None:
