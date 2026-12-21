@@ -3,7 +3,6 @@ from pathlib import Path
 
 import py_bootstrap
 
-import artifact_history_py_module
 import bring_staging_in_py_module
 from concept_py_module import Concept
 import create_a_grove_py_module
@@ -22,7 +21,6 @@ _RAISES_PROBLEMS = "`@Start a Session - Provides a Heading Hook - Raises Problem
 # A second live opening may have to wait for a fetch and install in the same folder.
 _TURN_WAIT_SECONDS = 20.0
 _TURN_POLL_SECONDS = 0.25
-_SWEEP_MESSAGE = "`@Start a Session`: each `@Artifact` as the `@AI Session` found it"
 
 
 def _tended_codebases_root() -> Path:
@@ -83,7 +81,6 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 	try:
 		if py_lib_py_module.is_work_grove():
 			return
-		_sweep_artifact_history(warnings=warnings)
 		if version_control_branch_py_module.current_version_control_branch() != grove_version_control_py_module.DEV_BRANCH:
 			return
 	except Exception as exc:
@@ -98,15 +95,6 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 
 def _said(exc: Exception) -> str:
 	return str(exc) or type(exc).__name__
-
-
-def _sweep_artifact_history(*, warnings: list[str]) -> None:
-	# Before any work of the session, so a bad edit made in it can be undone
-	# to the state the session started from.
-	try:
-		artifact_history_py_module.sweep(message=_SWEEP_MESSAGE)
-	except Exception as exc:
-		warnings.append(f"`@Artifact History` was not swept: {_said(exc)}")
 
 
 def _bring_staging_in() -> dict:

@@ -6,7 +6,6 @@ import pytest
 
 import py_bootstrap
 
-import artifact_history_py_module
 import bring_staging_in_py_module
 import coding_agent_harness_py_module as harnesses
 import orchard_py_module
@@ -346,7 +345,6 @@ def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkey
 	def opening(*args, **kwargs):
 		pytest.fail("an agent preparing to work repeated a duty of the live opening")
 
-	monkeypatch.setattr(artifact_history_py_module, "sweep", opening)
 	monkeypatch.setattr(bring_staging_in_py_module, "bring_staging_in", opening)
 	monkeypatch.setattr(start_a_session_py_module, "_raised_problems", opening)
 	standard = next(test_grove.rglob("Agent Standard.mdai"))

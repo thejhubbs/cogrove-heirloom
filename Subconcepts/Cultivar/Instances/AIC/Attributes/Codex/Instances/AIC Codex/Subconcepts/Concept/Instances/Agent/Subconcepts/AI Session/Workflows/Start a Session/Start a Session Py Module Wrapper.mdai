@@ -12,7 +12,7 @@ import start_a_session_py_module
 
 ## start_a_session
 
-Sweep `@Artifact History` in the `@Grove - Primary` and run `@Bring Staging In` on the `@Dev Branch`. Then run `collect_problems` in a new process, so that it reads the code that arrived.
+Run `@Bring Staging In` in the `@Grove - Primary` on the `@Dev Branch`. Then run `collect_problems` in a new process, so that it reads the code that arrived.
 
 ### Use
 

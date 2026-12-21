@@ -53,7 +53,7 @@ A worker sends reminders. `@The User` asked for retries in the worker alone but 
 
 ## Working Without `@The User`
 
-Before changing a file of an `@Artifact` in the `@Grove - Primary`, an unattended `@Agent` runs `@Artifact History Py Script Wrapper - Preserve Invocation` for that file. If the earlier edit cannot be saved, the `@Agent` leaves the file alone and reports the problem.
+Before writing or removing a file of an `@Artifact` in the `@Grove - Primary`, an unattended `@Agent` runs `@Artifact History Py Script Wrapper - Check Invocation` for that path. If the check fails, the `@Agent` leaves the file alone and reports the problem. Before submitting its changes through `@Commit a Writeset`, the `@Agent` verifies that the file still holds exactly what it wrote. A later edit stays with its author.
 
 ---
 
