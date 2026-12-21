@@ -20,7 +20,7 @@ A caller that already has an iCalendar feed supplies its bytes directly to `@E C
 
 ## Reach
 
-The provider gives the `@Coding Agent Harness Connector - Neutral Name` to declare under `@Dependency - Connectors` in `@Grove Dependency Instance`. `@The User` signs in through the harness. The `icalendar` and `recurring-ical-events` entries in `@DaySteward Dependency - Python Packages` supply the reader for a published feed.
+The provider gives the `@Coding Agent Harness Connector - Neutral Name` to declare under `@Dependency - Connectors` on each `@DaySteward Connector Source` that uses it. `@The User` signs in through the harness. The `icalendar` and `recurring-ical-events` entries in `@E Calendar Read - Depends On` supply the reader for a published feed.
 
 ---
 

@@ -121,3 +121,23 @@ Where `@The User` wants to take this `@Grove`.
 #### Description
 
 What others may do with this `@Grove`, as its owner chose under `## License`.
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### IDE Extensions
+
+#### streetsidesoftware.code-spell-checker
+
+---
+
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+```
+.cache/
+```

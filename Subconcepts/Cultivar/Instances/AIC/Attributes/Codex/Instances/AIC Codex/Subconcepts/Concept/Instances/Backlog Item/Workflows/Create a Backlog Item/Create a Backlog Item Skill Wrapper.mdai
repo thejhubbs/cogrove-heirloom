@@ -35,7 +35,7 @@ Prose.
 
 #### Description
 
-A short label that says the goal, without its Category letter.
+A short name for the `@Concern` as it is understood today, without the Category letter.
 
 #### Default
 
@@ -73,7 +73,7 @@ Proposed from Capture, and ratified with whoever captured it.
 
 #### Description
 
-What the card holds beyond its attributes.
+Additional material to place where it belongs in `@Backlog Item File Template`.
 
 #### Values
 
@@ -87,4 +87,4 @@ Derived from Capture, with the reasoning that came with it.
 
 ## Promise
 
-The work will be written down as it was meant, with whatever is already known about it, so that whoever takes it up later can start from the card alone.
+Work `@The User` asks to keep will be written down on a new or existing card. Discoveries by an `@Agent` will be kept when they meet `@Backlog Item Standard - Filing Threshold`. Whoever takes up the work later will be able to start from the card alone.

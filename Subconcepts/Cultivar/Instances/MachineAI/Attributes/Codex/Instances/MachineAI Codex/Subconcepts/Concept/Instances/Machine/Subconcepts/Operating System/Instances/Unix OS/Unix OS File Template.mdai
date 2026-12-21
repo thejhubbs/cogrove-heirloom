@@ -1,0 +1,19 @@
+# Unix OS File Template
+
+---
+
+## Instructions
+
+`@Operating System Py Script` files this `@Artifact` when `@Operating System - Detection` finds `@Unix OS` or one of its variants here. Put requirements shared by those systems in the format below.
+
+---
+
+## Format
+
+```mdai
+# Unix OS Artifact
+
+---
+
+## Detected
+```

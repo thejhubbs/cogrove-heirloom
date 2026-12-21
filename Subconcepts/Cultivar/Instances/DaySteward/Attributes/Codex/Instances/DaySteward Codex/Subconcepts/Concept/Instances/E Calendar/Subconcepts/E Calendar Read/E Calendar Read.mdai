@@ -23,3 +23,19 @@ For a published feed, `@E Calendar Read Py Module Wrapper` takes the bytes and a
 For each occurrence give its identity within the calendar, origin, title, start, end when known, all-day status, location, description and any cancellation the calendar reports. Distinguish what moved from what disappeared.
 
 An empty answer means the requested scope was read and nothing matched. If the account cannot be verified, access fails or the read is incomplete, the caller learns what prevented a full answer.
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Python Packages
+
+#### icalendar
+
+>=7.3.0,<8
+
+#### recurring-ical-events
+
+>=3.8.2,<4

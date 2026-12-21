@@ -10,7 +10,7 @@ Inside it:
 
 ### The `@Cultivar` `@Spec`
 
-At `<Cultivar Name>.mdai`. Its `@Mdai Definition` states the role the `@Cultivar` plays.
+At `<Cultivar Name>.mdai`. Its `@Mdai Definition` states the role the `@Cultivar` plays. Its Uses section lists the others it uses as `@Cultivar - Uses` directs.
 
 ### The `@Cultivar` `@Charter`
 
@@ -30,10 +30,6 @@ Optional. The `@Cultivar - Instance Router`, at `<Cultivar Name> Router.mdai`, f
 
 Optional.
 
-#### `@Dependency`
-
-Required.
-
 #### `@Codex`
 
 Required. Holds each new `@Codex - Codex-Level Concept` that is specific to this `@Cultivar` at `Subconcepts/Cultivar/Instances/<Cultivar Name>/Attributes/Codex/Instances/<Cultivar Name> Codex/Subconcepts/Concept/Instances/`
@@ -50,7 +46,6 @@ Required. Holds each new `@Codex - Codex-Level Concept` that is specific to this
 ├── [ <Cultivar Name> Router.mdai | Optional. ]
 └── Attributes/
     ├── [ `@Cultivar Brand Filesystem Template` ]
-    ├── Dependency/Instances/<Cultivar Name> Dependency/<Cultivar Name> Dependency.mdai
     └── Codex/
         └── Instances/
             └── <Cultivar Name> Codex/

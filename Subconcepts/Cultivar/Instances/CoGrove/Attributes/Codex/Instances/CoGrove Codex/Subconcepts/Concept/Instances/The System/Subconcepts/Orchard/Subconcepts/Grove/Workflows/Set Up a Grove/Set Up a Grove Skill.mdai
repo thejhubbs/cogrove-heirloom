@@ -26,6 +26,10 @@ Study `@The System`.
 
 The `@Heading Hook` shows what else `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`.
 
+Begin with `@Coding Agent Harness - Takes Part in Grove Setup` so any later step that needs a first read can use the harness that will run unattended.
+
+Once the choices are filed, run `@Install Dependencies Py Script Wrapper` and then `@Check a Grove Py Script Wrapper`. Clear new findings as `@Install a Grove Skill` directs and check again before finishing.
+
 `@User Profile - Declined Warnings` says how to answer each warning that `@Start a Session`, `@Prepare an Agent` or `@Check a Grove` still carries.
 
 `@Run a Quality Gate Pass Skill` makes sure everything has caught up.

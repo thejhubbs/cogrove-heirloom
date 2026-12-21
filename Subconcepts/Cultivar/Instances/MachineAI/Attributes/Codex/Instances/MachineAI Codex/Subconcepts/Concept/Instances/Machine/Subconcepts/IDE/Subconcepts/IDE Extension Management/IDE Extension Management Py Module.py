@@ -95,21 +95,21 @@ def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
 	declared = dependency_py_module.declared_names(root, section="IDE Extensions")
 	if not declared:
 		return "ok", "nothing declared under `@Dependency - IDE Extensions`"
-	for extension, cultivars in declared.items():
+	for extension, paths in declared.items():
 		try:
 			extension_key(extension)
 		except ValueError as exc:
-			return "warn", f"{cultivars[0]}: {exc}"
+			return "fail", f"{', '.join(paths)}: {exc}"
 	try:
 		present = installed()
 	except ide_py_module.IdeError as exc:
 		return "warn", f"Could not check installed extensions. {exc}"
 	own = _extension_id()
 	missing = [
-		f"{extension} ({', '.join(cultivars)}): {_extension_clears(extension, own=own)}"
-		for extension, cultivars in declared.items()
+		f"{extension} ({', '.join(paths)}): {_extension_clears(extension, own=own)}"
+		for extension, paths in declared.items()
 		if extension_key(extension) not in present
 	]
 	if missing:
-		return "warn", f"Missing extensions: {'; '.join(missing)}"
+		return "fail", f"Missing extensions: {'; '.join(missing)}"
 	return "ok", ", ".join(declared)

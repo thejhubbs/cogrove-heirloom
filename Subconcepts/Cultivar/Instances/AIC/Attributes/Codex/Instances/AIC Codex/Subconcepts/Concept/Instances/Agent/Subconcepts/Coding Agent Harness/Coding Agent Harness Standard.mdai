@@ -6,7 +6,7 @@
 
 A caller uses the terms of `@Coding Agent Harness` and its `@External Feature Wrapper`s. A product name, `@Command - Line`, file or setting particular to a harness stays within `@Coding Agent Harness - Reach` or the `@Coding Agent Harness` folder.
 
-A file the harness keeps in the `@Grove` is ignored through `@AIC Dependency - Git Ignore`.
+A file the harness keeps in the `@Grove` is ignored through `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`.
 
 ---
 

@@ -49,7 +49,7 @@ str
 
 ##### Description
 
-The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the first entry in `@Coding Agent Harness Artifact`.
+The `@Instance` name, with or without the final word `Harness`, in any case. Omit it to use the default under `@Coding Agent Harness - Declaration of Use - Default`.
 
 ##### Type
 

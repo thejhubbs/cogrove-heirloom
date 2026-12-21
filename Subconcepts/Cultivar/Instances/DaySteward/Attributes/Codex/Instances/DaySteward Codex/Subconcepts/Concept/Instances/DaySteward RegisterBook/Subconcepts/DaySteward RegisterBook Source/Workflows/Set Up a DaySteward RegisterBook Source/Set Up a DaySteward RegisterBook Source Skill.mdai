@@ -96,7 +96,7 @@ If opening fails, use `--error` with a short explanation, tell `@The User` what 
 
 When `@The User` chooses to start fresh with a message source, mark the starting time without reading any messages. `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`, then with `--read` and `{}`. If closing fails, use `--error` and report the failure. Otherwise tell `@The User` the time was saved without reading messages. Only a read in the harness that runs unattended can confirm its access. End here.
 
-For every other first read, dispatch `@Sync a DaySteward RegisterBook Source Skill` for this source through `@Dispatch an Agent Py Script Wrapper`. Set `--timeout` below the maximum time the `@Coding Agent Harness` allows for one `@Command - Run`. The first read runs just like later reads, so a failure here would recur on each later read.
+For every other first read, take the default that `@Coding Agent Harness Py Module Wrapper - instance_path` gives with no preference. If none is marked, settle that choice before dispatching. Dispatch `@Sync a DaySteward RegisterBook Source Skill` for this source through `@Dispatch an Agent Py Script Wrapper`. Pass the name of that harness explicitly as `--preference`, even when the current `@AI Chat` uses another harness. Set `--timeout` below the maximum time the `@Coding Agent Harness` allows for one `@Command - Run`. The first read runs just like later reads, so a failure here would recur on each later read.
 
 If the dispatched `@Agent` cannot verify the account or finish the read, use `--error` unless the failure was already saved. Preserve the last successful read. Tell `@The User` which harness still needs access, and stop.
 

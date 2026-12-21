@@ -1,0 +1,19 @@
+# Install Dependencies Py Script Wrapper
+
+Bring the `@Grove` in line with its declarations: write `.gitignore`, `.ignore`, `package.json`, `.nvmrc`, `.python-version` and `@IDE - Recommended Extensions` whole from them, write the floor of python into `pyproject.toml`, and install the declared Python packages into `.venv` and the declared npm packages into `node_modules/`.
+
+---
+
+## Use
+
+```
+pycli install_dependencies_py_script
+```
+
+`python py_entry.py install_dependencies_py_script` from the `@Grove` `@Folder - Root` does the same work before `pycli` is on PATH.
+
+---
+
+## Returns
+
+JSON. Exit 0: `mode` (`lock` or `fresh`), `lockfile`, `venv`, `declared`, `ignore_files_written`, `version_files_written`, `recommended_extensions_written`, `npm_declared` and `package_json_written`. Exit 1: `{ "error": "<message>" }`, where the install refuses. The message names each file that declared each package when pip refuses the set, both declarers where two give one npm package different ranges, and the file and line where Keep Searchable names a line absent from `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`. Where node or npm is below the floor `package.json` gives it, the message is npm's. In an `@Heirloom`, it names each file git tracks that the install would have to write, and the install has written nothing.

@@ -15,6 +15,9 @@ import orchard_py_module
 import check_a_grove_py_module
 
 
+pytestmark = pytest.mark.usefixtures("dependency_sections")
+
+
 def _git(*args: str, root: Path) -> None:
 	subprocess.run(
 		["git", "-C", str(root), *args],
@@ -28,15 +31,13 @@ def _statuses(report: dict) -> dict[str, str]:
 	return {item["name"]: item["status"] for item in report["checks"]}
 
 
-def _declare(root: Path, *, cultivar: str, packages: list[tuple[str, str]]) -> None:
-	folder = root / f"Subconcepts/Cultivar/Instances/{cultivar}/Attributes/Dependency/Instances/{cultivar} Dependency"
-	folder.mkdir(parents=True)
-	lines = [f"# {cultivar} Dependency", "", "---", "", "## `@Command`s", ""]
+def _declare(root: Path, *, concept: str, packages: list[tuple[str, str]]) -> None:
+	lines = [f"# {concept}", "", "---", "", "## Depends On", "", "### Commands", ""]
 	for command, floor in packages:
-		lines.extend([f"### {command}", ""])
+		lines.extend([f"#### {command}", ""])
 		if floor:
 			lines.extend([floor, ""])
-	(folder / f"{cultivar} Dependency.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
+	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def test_a_command_that_is_absent_has_no_version() -> None:
@@ -62,15 +63,15 @@ def test_a_version_is_read_from_what_a_command_answers() -> None:
 
 
 def test_a_body_that_is_no_lowest_version_fails_the_commands_check(tmp_path: Path) -> None:
-	_declare(tmp_path, cultivar="Alpha", packages=[("node", "22.12")])
+	_declare(tmp_path, concept="Alpha", packages=[("node", "22.12")])
 	result = check_a_grove_py_module._guard(name="commands", run=lambda: check_a_grove_py_module._check_commands(tmp_path))
 	assert result["status"] == check_a_grove_py_module._FAIL
 
 
-def test_commands_warn_on_a_command_missing_or_too_old(tmp_path: Path, monkeypatch) -> None:
+def test_commands_fail_on_a_command_missing_or_too_old(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
 	assert check_a_grove_py_module._check_commands(tmp_path)["detail"] == "nothing declared under `@Dependency - Commands`"
-	_declare(tmp_path, cultivar="Ts", packages=[("node", ">=22.12"), ("npm", "")])
+	_declare(tmp_path, concept="Ts", packages=[("node", ">=22.12"), ("npm", "")])
 	answers = {"node": "v22.12.0", "npm": "9.2.0"}
 	monkeypatch.setattr(check_a_grove_py_module, "_command_version", lambda name, *, path, any_exit: answers[name])
 	result = check_a_grove_py_module._check_commands(tmp_path)
@@ -78,9 +79,9 @@ def test_commands_warn_on_a_command_missing_or_too_old(tmp_path: Path, monkeypat
 	answers["node"] = "v18.19.1"
 	answers["npm"] = None
 	result = check_a_grove_py_module._check_commands(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
+	assert result["status"] == check_a_grove_py_module._FAIL
 	assert result["detail"].startswith(
-		"node 18.19.1; 22.12 or newer is needed (Ts); npm not found, or found and unable to run (Ts); install each"
+		"node 18.19.1; 22.12 or newer is needed (Ts.mdai); npm not found, or found and unable to run (Ts.mdai); install each"
 	)
 	answers["node"] = "node"
 	assert "node names no version; 22.12 or newer is needed" in check_a_grove_py_module._check_commands(tmp_path)["detail"]
@@ -289,6 +290,35 @@ def test_venv_warns_on_a_stale_lock(tmp_path: Path, monkeypatch) -> None:
 	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == check_a_grove_py_module._OK
 
 
+def _package(root: Path, *, file: str, kind: str, name: str, version: str) -> None:
+	(root / f"{file}.mdai").write_text(
+		f"# {file}\n\n---\n\n## Depends On\n\n### {kind} Packages\n\n#### {name}\n\n{version}\n"
+	)
+
+
+def test_a_lock_alone_cannot_supply_a_missing_or_incompatible_distribution(tmp_path: Path, monkeypatch) -> None:
+	for file in ("Alpha", "Beta"):
+		_package(tmp_path, file=file, kind="Python", name="croniter", version=">=6,<7")
+	(tmp_path / "requirements.lock").write_text("# declared: croniter>=6,<7\ncroniter==6.2.4\n")
+	monkeypatch.setattr(check_a_grove_py_module.install_dependencies_py_module, "venv_python", lambda root: root)
+	monkeypatch.setattr(check_a_grove_py_module.install_dependencies_py_module, "venv_usable", lambda root: True)
+	held = {}
+	monkeypatch.setattr(check_a_grove_py_module, "_distribution_versions", lambda python: held)
+	for versions in ({}, {"croniter": "5.0.0"}):
+		held.update(versions)
+		result = check_a_grove_py_module._check_venv(tmp_path)
+		assert result["status"] == "fail"
+		for part in ("croniter", "Alpha.mdai", "Beta.mdai", "pycli install_dependencies_py_script"):
+			assert part in result["detail"]
+	held["croniter"] = "6.2.4"
+	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
+
+
+def test_the_probe_asks_the_target_environment_for_distribution_names() -> None:
+	versions = check_a_grove_py_module._distribution_versions(Path(sys.executable))
+	assert versions["pytest"] == pytest.__version__
+
+
 def test_the_pip_command_line_carries_the_override_on_a_managed_python(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(check_a_grove_py_module.sysconfig, "get_path", lambda name: str(tmp_path))
 	assert check_a_grove_py_module._pip_install() == "pip install --user ."
@@ -344,7 +374,7 @@ def test_node_modules_asks_npm_of_the_whole_tree(tmp_path: Path, monkeypatch) ->
 	result = check_a_grove_py_module._check_node_modules(grove)
 	assert (result["status"], result["detail"]) == (
 		check_a_grove_py_module._WARN,
-		"no package.json; run install_dependencies_py_script",
+		"no package.json; run pycli install_dependencies_py_script",
 	)
 	(grove / "package.json").write_text("{}", encoding="utf-8")
 	result = check_a_grove_py_module._check_node_modules(grove)
@@ -362,13 +392,32 @@ def test_node_modules_names_what_npm_finds_and_the_install(tmp_path: Path, monke
 	_npm_answering(tmp_path, exit_code=1, said=json.dumps({"problems": problems}))
 	result = check_a_grove_py_module._check_node_modules(tmp_path)
 	assert (result["status"], result["detail"]) == (
-		check_a_grove_py_module._WARN,
-		f"npm ls finds {problems[0]}, and 1 more; run install_dependencies_py_script",
+		check_a_grove_py_module._FAIL,
+		f"npm ls finds {problems[0]}, and 1 more; run pycli install_dependencies_py_script",
 	)
 	_npm_answering(tmp_path, exit_code=1, said="not a tree")
 	assert check_a_grove_py_module._check_node_modules(tmp_path)["detail"] == (
-		"npm ls exits 1 and names no problem; run install_dependencies_py_script"
+		"npm ls exits 1 and names no problem; run pycli install_dependencies_py_script"
 	)
+
+
+def test_a_stale_manifest_and_an_incomplete_install_both_name_every_file(tmp_path: Path, monkeypatch) -> None:
+	for file in ("Alpha", "Beta"):
+		_package(tmp_path, file=file, kind="Npm", name="esbuild", version="^0.28.1")
+	manifest = tmp_path / "package.json"
+	monkeypatch.setenv("PATH", str(tmp_path))
+	_npm_answering(tmp_path, exit_code=0)
+	manifest.write_text("{}")
+	for installed in (None, {"missing": True}, {"version": "0.18.0", "invalid": "^0.28.1"}):
+		if installed is not None:
+			manifest.write_text('{"devDependencies": {"esbuild": "^0.28.1"}}')
+			_npm_answering(tmp_path, exit_code=1, said=json.dumps({"dependencies": {"esbuild": installed}}))
+		result = check_a_grove_py_module._check_node_modules(tmp_path)
+		assert result["status"] == "fail"
+		for part in ("esbuild", "Alpha.mdai", "Beta.mdai", "pycli install_dependencies_py_script"):
+			assert part in result["detail"]
+	_npm_answering(tmp_path, exit_code=0, said='{"dependencies": {"esbuild": {"version": "0.28.1"}}}')
+	assert check_a_grove_py_module._check_node_modules(tmp_path)["status"] == "ok"
 
 
 def test_probe_caches_notice_a_file_without_an_entry(tmp_path: Path) -> None:
@@ -407,7 +456,8 @@ def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_the_grove_still_checks_itself_without_participants(monkeypatch) -> None:
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [])
+	collect = heading_hook_py_module.collect
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [] if "Checks Its Requirements" in hook else collect(hook))
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
 	assert set(statuses) == {
@@ -492,9 +542,12 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert report["ok"] is False
 	assert statuses["venv"] == statuses["launcher"] == "fail"
 	assert statuses["probe caches"] == statuses["harness"] == statuses["forge sign-in"] == "ok"
-	assert statuses["connectors"] == statuses["ide extensions"] == statuses["user profile"] == "warn"
+	assert statuses["connectors"] == "ok"
+	assert statuses["commands"] == "fail"
+	assert statuses["ide extensions"] == statuses["user profile"] == "warn"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	assert "Could not check installed extensions" in details["ide extensions"]
-	assert "cannot be asked" in details["connectors"]
+	assert "nothing declared" in details["connectors"]
+	assert "claude" not in details["commands"] and "codex" not in details["commands"]
 	assert "requirement checks" not in statuses
 	assert all(set(check) == {"name", "status", "detail"} for check in report["checks"])

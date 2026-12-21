@@ -20,7 +20,7 @@ _GROVE_FOLDER_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
 _Finding = quality_gate_py_module.Finding
 
 _PYPROJECT = "pyproject.toml"
-# Every package each `@Dependency` declares, at the versions installed. pyproject.toml
+# Every Python package the files of the `@Grove` declare, at the versions installed. pyproject.toml
 # declares none, so auditing it would always pass.
 _LOCKFILE = "requirements.lock"
 

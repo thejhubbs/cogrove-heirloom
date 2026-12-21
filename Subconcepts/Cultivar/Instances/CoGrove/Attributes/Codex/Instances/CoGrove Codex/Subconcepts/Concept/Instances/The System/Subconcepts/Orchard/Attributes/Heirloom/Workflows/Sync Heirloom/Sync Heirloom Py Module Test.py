@@ -367,6 +367,19 @@ def test_an_artifact_the_newer_heirloom_names_and_the_folder_lacks_is_reported(
 	assert "artifacts_error" not in result
 
 
+def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) -> None:
+	orchard.land(
+		"a-plot-plan",
+		files={f"{_PLOT}/Plot Plan File Template.mdai": _template("Plot Plan", mdai_file_title="Plot Plan Artifact")},
+	)
+	orchard.machine.writes[_ARRIVED_STEPS.split()[0]] = {
+		f"{_PLOT}/Artifacts/Plot Plan Artifact/Plot Plan Artifact.mdai": "# Plot Plan Artifact\n\n---\n",
+	}
+	result = orchard.sync()
+	assert result["artifacts_wanted"] == []
+	assert result["left_changed"] == []
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------

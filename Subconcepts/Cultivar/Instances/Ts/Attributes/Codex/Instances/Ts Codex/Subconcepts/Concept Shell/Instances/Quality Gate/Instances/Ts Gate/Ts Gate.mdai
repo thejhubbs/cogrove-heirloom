@@ -11,3 +11,15 @@ A high or critical advisory with no fixed release to move to would hold the gate
 ---
 
 ## Waived Advisory Table
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Npm Packages
+
+#### vitest
+
+^5.0.3

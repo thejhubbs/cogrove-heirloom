@@ -4,7 +4,9 @@
 
 ## Instructions
 
-`## Readiness` is the fixed region — a definition-plus-readiness sweep over `Artifacts/` reads the whole backlog without opening bodies. The `@Backlog Item - Category` letter lives on the name. `## Body` after the attributes is unstructured: a single line suffices; planning accumulates there as the card develops, and a part that earns a name takes its own H2.
+Use only the H2s below, once each and in this order. The name, one line for the `@Concern` and `## Readiness` can carry a whole card. Omit any later section that has nothing to add.
+
+Give each finding, open question, decision and task its own H3. Keep each finding and each question to the H3 and one short paragraph. Use the two partial templates for the deeper structure of decisions and tasks.
 
 ---
 
@@ -13,7 +15,7 @@
 ```mdai
 # [ Category letter ] [ Card Name ]
 
-[ One-line definition: what work this card holds. ]
+[ `@Concern` | One line that still holds if the proposed remedy changes. ]
 
 ---
 
@@ -23,15 +25,49 @@
 
 ## Readiness
 
-[ `@Backlog Item - Readiness` ]
+[ `@Backlog Item - Readiness` | One stage on its own line. ]
+
+[ What still stands in the way. Name any blocking card by `@Concept Reference`. | Optional. ]
 
 ---
 
-## Body
+## Claimed
 
-[ Free body — note through plan-seed. ]
+[ `@Backlog Item - Claimed` | Start time in UTC as `YYYY-MM-DDTHH:MM:SSZ`. Omit this section when unclaimed. ]
 
 ---
 
-[ `@Work Task Partial Template` | Once `@Backlog Item - Readiness - Card Ready`. ]
+## Outcome
+
+[ `@Backlog Item - Outcome` | What a reader could check to tell the concern is settled. Say it once if a single task already gives the whole outcome. ]
+
+---
+
+## Findings
+
+### [ `@Concern - Finding` | State what was established. ]
+
+[ Where a reader can check it or how to reproduce it. Give the limits of the evidence where they matter. ]
+
+---
+
+## Open Questions
+
+### [ `@Backlog Item - Open Question` | Ask it directly. ]
+
+[ What depends on the answer. Include a proposed answer or a way to tell only if it helps settle the question. Mark a proposal as such. ]
+
+---
+
+## Decisions
+
+[ `@Backlog Item Decision Partial Template` | Repeat for each decision worth keeping under `@Backlog Item Decision Standard`. ]
+
+---
+
+## Work
+
+### [ Task name ]
+
+[ `@Work Task Partial Template` | Place its four parts at H4 under each task. By `@Backlog Item - Readiness - Card Ready`, cover the work in full. ]
 ```

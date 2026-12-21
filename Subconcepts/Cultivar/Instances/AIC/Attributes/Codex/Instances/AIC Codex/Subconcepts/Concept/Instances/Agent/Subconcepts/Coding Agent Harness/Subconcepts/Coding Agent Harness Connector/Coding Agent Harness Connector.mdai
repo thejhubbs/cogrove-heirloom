@@ -28,8 +28,6 @@ An `@Agent` in the harness can use a connector. Where `@Code` itself needs the s
 
 `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
 
-### connectors (warn on error)
+### connectors (fail on error)
 
-The check asks the running harness. Where `@Coding Agent Harness Detection` has no single answer, the check uses `@Coding Agent Harness - Declaration of Use` to ask the harness that would start new work.
-
-Each connector in `@Dependency - Connectors`, including those of `@Grove Dependency Instance`, is turned on and connected in the `@Coding Agent Harness` on this `@Machine`, under the login of the person who uses it. One that is not is a `warn`, naming who declares it and where to turn it on. Where the `@Coding Agent Harness` cannot be asked, the check is a `warn` as well. Each person turns a connector on in their own account, so this check is never a `fail`.
+Ask the harness for unattended work under `@Coding Agent Harness - Declaration of Use - Default`. With no connector declared ask nothing. For each missing service under `@Dependency - Connectors`, give `fail` with each declaring file and where to turn the service on in that harness. If no harness is marked or the harness cannot answer, give `warn` and say what went unchecked.

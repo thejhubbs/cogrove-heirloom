@@ -1,0 +1,25 @@
+# Backlog Item Decision Standard
+
+---
+
+## What Is Worth Keeping
+
+A card keeps a judgment a successor would have good reason to question without knowing how it was reached. `@Keep What the Work Cannot Tell` guides how much of the reasoning to carry forward.
+
+---
+
+## Who Decided
+
+An `@Agent` can settle a choice within the work entrusted to it. Where the choice belongs to `@The User`, a recommendation stays open until they decide. Agreement to investigate a problem leaves the remedy open.
+
+---
+
+## Grounds
+
+A `@Concern - Finding` can support a decision. The grounds say why it mattered, referring to the finding where it already stands on the card. Where the choice rests on someone's authority, the grounds say whose.
+
+---
+
+## A Change of Mind
+
+Under `@Backlog Item Standard - Reconsideration Threshold`, a reader can challenge a decision by showing where its reasons fall short. When a decision changes, the card gives the choice that holds today and what changed the judgment.

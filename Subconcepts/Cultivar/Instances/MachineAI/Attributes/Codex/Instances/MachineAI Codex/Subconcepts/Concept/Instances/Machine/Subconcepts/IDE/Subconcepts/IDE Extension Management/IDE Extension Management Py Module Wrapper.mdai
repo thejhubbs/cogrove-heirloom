@@ -275,7 +275,7 @@ str | None
 
 Return the status and detail of `ide extensions` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
 
-`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `warn` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names who declares each missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`.
+`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `fail` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names each file declaring a missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`.
 
 ### Use
 

@@ -10,7 +10,7 @@ Each check reports `ok`, `warn`, or `fail` with one line of detail and what clea
 
 ### commands
 
-Each of `@Dependency - Commands`, those of `@Grove Dependency Instance` among them, answers on this `@Machine`, at its lowest version or newer. Each is asked for its version, so one found on PATH that does not run there counts as missing. One declared with no lowest version counts once it starts, whatever it answers, since a `@Command` such as `crontab` gives no version. The `@Grove`'s own `.venv` is left out of the search, since a shell that has entered it finds the `python` and `pip` of the `@Grove` first.
+Each of `@Dependency - Commands` answers on this `@Machine`, at its lowest version or newer. Each is asked for its version, so one found on PATH that does not run there counts as missing. One declared with no lowest version counts once it starts, whatever it answers, since a `@Command` such as `crontab` gives no version. The `@Grove`'s own `.venv` is left out of the search, since a shell that has entered it finds the `python` and `pip` of the `@Grove` first.
 
 ### python venv
 
@@ -32,7 +32,7 @@ A clone has only the `@Version Control Branch` it was cloned onto, so the detail
 
 ### venv
 
-`.venv` exists, its Python starts, and `requirements.lock` was resolved from the packages that each `@Dependency` and `@Grove Dependency Instance` declare now.
+`.venv` exists, its Python starts and `requirements.lock` matches `@Dependency - Python Packages`. Each declared distribution must be installed there at its locked version. The check names every file that declares a missing or incompatible package and gives the install `@Command`.
 
 ### probe caches
 
@@ -40,7 +40,7 @@ Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` 
 
 ### node modules
 
-`npm ls` finds in `node_modules/` each package that `package.json` needs, and each package that those need in turn, at a version its range allows.
+`package.json` lists each of `@Dependency - Npm Packages` at its declared range. `npm ls` finds in `node_modules/` each package that `package.json` needs, and each package that those need in turn, at a version its range allows.
 
 ---
 
@@ -58,7 +58,7 @@ Each such `@Concept` defines `check_grove(*, root, environ)` in its `@Py Module`
 
 ## Entry
 
-`@Check a Grove` is one of the two that `@Py CLI - Grove Resolution` allows with no `.venv`.
+`@Py CLI - Grove Resolution` allows `@Operating System Py Script`, `@Check a Grove` and `@Install Dependencies` before `.venv` exists. `@Git` must be able to list the files before the hooks can collect their declarations.
 
 ---
 

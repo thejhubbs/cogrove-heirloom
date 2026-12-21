@@ -41,7 +41,7 @@ Read `@DaySteward RegisterBook`, then the `@Spec` of its `@Variant` and its `@Fi
 
 ### Read What Exists
 
-Read the `@Artifact` of the `@DaySteward RegisterBook` where one exists, the `@Artifact` of each `@DaySteward RegisterBook Source`, and the connectors `@Grove Dependency Instance` declares.
+Read the `@Artifact` of the `@DaySteward RegisterBook` where one exists and the `@Artifact` of each `@DaySteward RegisterBook Source`.
 
 ---
 
@@ -63,7 +63,7 @@ Run `@Set Up a DaySteward RegisterBook Source Skill` for each source. As a court
 
 Offer each existing account of `@E Mail`, `@E Calendar` or `@E Document` that fits the book and has no source here yet. Two accounts can use the same service.
 
-After those places, offer each connector that `@Grove Dependency Instance` declares under `@Dependency - Connectors` and that fits this `@DaySteward RegisterBook`, where no source of this `@DaySteward RegisterBook` reads through it yet, since the `@Grove` has chosen it already. A connector fits when its tools read the kind of thing this `@DaySteward RegisterBook` holds, as you judge from the tools it offers. A connector that fits and that you miss is no fault, since `@The User` can still name it as a source.
+After those places, offer each provider under `@E Mail - Support`, `@E Calendar - Support` or `@E Document - Support` that fits this book and has no source here yet. `@The User` can also name a direct connector.
 
 ---
 

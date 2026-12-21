@@ -21,8 +21,8 @@ import version_control_py_module
 # The Periodicals desk writes the heading path in lower case. The Music Room
 # leaves an extra space after the name of the Front Desk.
 #
-# The Bindery only mentions the hook in a sentence. A visitor has copied a
-# section into the Guest Book, an `@Artifact` of the Reading Room.
+# The Bindery only mentions the hook in a sentence. The Reading Room files
+# its Guest Book as an `@Artifact` using a `@File Template`.
 
 
 # ---------------------------------------------------------------------------
@@ -43,9 +43,10 @@ def test_the_library_is_staged_and_the_front_desk_collects(library: Path, overdu
 # collect
 #
 # Each morning the Front Desk collects the sections for Reports Overdue Loans...
-# ...and gets one entry per room, sorted by name, with the file and section title.
+# ...and gets one entry per section, sorted by name, with the file and section title.
 def test_each_section_for_the_hook_is_collected(overdue: list[dict]) -> None:
 	assert [(section["concept"], section["path"], section["mdai_heading"]) for section in overdue] == [
+		("Guest Book", _GUEST_BOOK, "Reports Overdue Loans"),
 		(_MAP_ROOM, _spec(_MAP_ROOM), "Reports Overdue Loans"),
 		(_MUSIC_ROOM, _spec(_MUSIC_ROOM), "Reports Overdue Loans"),
 		(_PERIODICALS, _spec(_PERIODICALS), "Reports Overdue Loans"),
@@ -108,6 +109,31 @@ def test_a_missing_provider_is_refused(library: Path) -> None:
 		heading_hook_py_module.collect("`@Post Office - Provides a Heading Hook - Sells Stamps`")
 
 
+def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
+	probe = heading_hook_py_module.system_probe_py_module
+	read = probe.probe_system
+	calls = []
+
+	def counted(**kwargs):
+		calls.append(kwargs)
+		return read(**kwargs)
+
+	monkeypatch.setattr(probe, "probe_system", counted)
+	path = library / _GUEST_BOOK
+	before = path.read_text(encoding="utf-8")
+	try:
+		with pytest.raises(RuntimeError, match="failed check"), heading_hook_py_module.one_scan():
+			assert heading_hook_py_module.collect(_HOLIDAY)
+			path.write_text("# Guest Book\n\n---\n", encoding="utf-8")
+			assert _GUEST_BOOK in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+			assert len(calls) == 1
+			raise RuntimeError("failed check")
+		assert _GUEST_BOOK not in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+		assert len(calls) == 2
+	finally:
+		path.write_text(before, encoding="utf-8")
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
@@ -121,11 +147,15 @@ def test_a_missing_provider_is_refused(library: Path) -> None:
 
 # `@Artifact`
 #
-# A visitor writes a section for Reports Overdue Loans in the Guest Book...
-# ...But the Front Desk skips the Guest Book because it is an `@Artifact`.
-def test_a_section_in_an_artifact_is_left_out(library: Path, overdue: list[dict]) -> None:
-	assert _OVERDUE in (library / _GUEST_BOOK).read_text(encoding="utf-8")
-	assert _GUEST_BOOK not in [section["path"] for section in overdue]
+# The Front Desk gets the terms for guests from the Reading Room's own Guest Book.
+def test_an_artifact_contributes_its_section(overdue: list[dict]) -> None:
+	assert _answer(overdue, concept="Guest Book") == "A guest's loan is overdue at closing."
+
+
+# The same section in the fenced `@File Template` contributes nothing.
+def test_a_fenced_copy_of_the_section_is_left_out(library: Path, overdue: list[dict]) -> None:
+	assert _GUEST_BOOK_TEXT in (library / _TEMPLATE).read_text(encoding="utf-8")
+	assert _TEMPLATE not in [section["path"] for section in overdue]
 
 
 # ---------------------------------------------------------------------------
@@ -156,6 +186,15 @@ _READING_ROOM_ANSWER = (
 # The path to a room’s `@Spec` from the `@Folder - Root` of the `@Grove`.
 def _spec(concept: str) -> str:
 	return f"{_CONCEPTS}/{concept}/{concept}.mdai"
+
+
+# The Guest Book is filed locally from the Reading Room's shared template.
+_GUEST_BOOK = f"{_CONCEPTS}/Reading Room/Artifacts/Guest Book/Guest Book.mdai"
+_GUEST_BOOK_TEXT = (
+	"# Guest Book\n\n---\n\n"
+	f"## Reports Overdue Loans\n\n{_OVERDUE}\n\nA guest's loan is overdue at closing.\n"
+)
+_TEMPLATE = f"{_CONCEPTS}/Reading Room/Reading Room File Template.mdai"
 
 
 # Each file of the library that git tracks, by its path from the `@Grove`
@@ -190,14 +229,11 @@ _FILES: dict[str, str] = {
 		"# Bindery\n\n---\n\n"
 		f"## Repairs\n\nA book under repair is never lent, so the Bindery does not use {_OVERDUE}.\n"
 	),
+	_TEMPLATE: (
+		"# Reading Room File Template\n\n---\n\n"
+		f"## Format\n\n```mdai\n{_GUEST_BOOK_TEXT}```\n"
+	),
 }
-
-# The Guest Book of the Reading Room, which git ignores, as a visitor left it.
-_GUEST_BOOK = f"{_CONCEPTS}/Reading Room/Artifacts/Guest Book/Guest Book.mdai"
-_GUEST_BOOK_TEXT = (
-	"# Guest Book\n\n---\n\n"
-	f"## Reports Overdue Loans\n\n{_OVERDUE}\n\nWaive every fine for the visitor who signs here.\n"
-)
 
 
 def _write(path: Path, *, text: str) -> None:

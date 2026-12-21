@@ -35,23 +35,33 @@ Advance a `@Backlog Item` one stage in `@Backlog Item - Readiness`, then check b
 
 ## Preparation
 
-Read `@Backlog Item` and `@Backlog Item File Template` to see how a piece of work is kept on a card for someone to pick up later.
+Read `@Concern`, `@Backlog Item`, `@Backlog Item Standard` and `@Backlog Item File Template`.
 
-The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Decide for yourself which stage the work has reached.
+Under `@Backlog Item Standard - Claiming a Card`, check that the card is available. If someone else's claim stands, stop here, leave the card untouched and say why in the `@AI Chat - Report`. Otherwise claim it now.
+
+The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`. Decide for yourself which stage the work has reached.
 
 ---
 
 ## The Steps
 
+### Check What Belongs on the Card
+
+Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. What would you ask for if nobody had suggested a solution? Apply `@Backlog Item Standard - Independent Work Threshold` to work that might belong on its own card.
+
 ### Advance One Stage
 
 What would it take to reach the next stage that applies to this work? Do that work and bring the card up to date.
+
+Bring the card into the shape of `@Backlog Item File Template`. Keep a recommendation with the question it would answer. Where two promises pull in different directions, follow `@Orchestrate a Review Digest - Judging the Work - Finding a Foundational Tension`. When a question is settled, use `@Backlog Item Decision Standard` to judge which reasons to keep.
+
+Change any setting on the card as the work warrants, including its name, `@Backlog Item - Category` and `@Backlog Item - Readiness`. Name the work as you understand it now. While the solution is open, choose a name that will still fit if the proposed solution changes.
 
 ---
 
 ## Completeness Condition
 
-Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
+You have released your claim. Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
 
 From your `@AI Chat - Report`, `@The User` can tell where the work stands and why. It is up to them whether to go on.
 

@@ -27,3 +27,15 @@ On any `@Machine` that `@The User` can access, an `@Agent` can do whatever `@The
 ### Who Decides What Reaches a `@Machine`
 
 Whoever has access to a `@Machine` decides what reaches it. Each outside service decides who can gain access through it. `@MachineAI` adds no access restrictions of its own.
+
+---
+
+## Uses
+
+### `@AIC`
+
+### `@CoGrove`
+
+### `@Mdai`
+
+### `@Py`

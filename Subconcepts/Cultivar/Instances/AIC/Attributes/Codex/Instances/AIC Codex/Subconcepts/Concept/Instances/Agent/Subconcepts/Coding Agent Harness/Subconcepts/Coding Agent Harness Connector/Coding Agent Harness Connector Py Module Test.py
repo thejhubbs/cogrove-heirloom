@@ -10,6 +10,9 @@ import coding_agent_harness_connector_py_module as connector
 import coding_agent_harness_py_module as harness
 
 
+pytestmark = pytest.mark.usefixtures("dependency_sections")
+
+
 # ---------------------------------------------------------------------------
 # Scenario
 # ---------------------------------------------------------------------------
@@ -100,33 +103,42 @@ def test_a_stalled_server_is_ended(tmp_path: Path, monkeypatch) -> None:
 
 
 # Both the result and the directions to connect must belong to the harness checked.
-@pytest.mark.parametrize(("running", "expected"), [(None, "Default Harness"), ("Live", "Live Harness")])
-def test_the_running_harness_precedes_the_default(tmp_path: Path, monkeypatch, running, expected) -> None:
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
-	_connectors_on(monkeypatch=monkeypatch, on=None)
-	monkeypatch.setattr(
-		connector.harness_detection, "detected_instance",
-		lambda env: Path(f"{running} Harness.mdai") if running else None,
-	)
-	calls = []
-	for name in ("connectors_address", "connectors_on"):
-		monkeypatch.setattr(
-			connector, name, lambda *, preference: calls.append(preference)
-		)
-	connector.check_grove(root=tmp_path, environ={})
-	assert calls == [expected, expected]
+@pytest.mark.parametrize("env", [{"CODEX_THREAD_ID": "here"}, {"CLAUDECODE": "1"}, {}])
+@pytest.mark.parametrize("on", ["Codex Harness", "Claude Code Harness"])
+def test_only_the_default_connection_serves_the_schedule(tmp_path: Path, monkeypatch, env, on) -> None:
+	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
+	_declare_connectors(tmp_path, concept="Beta", connectors=["gmail"])
+	monkeypatch.setattr(connector, "instance_path", lambda: Path("Claude Code Harness.mdai"))
+	monkeypatch.setattr(connector, "connectors_on", lambda *, preference: {"Gmail"} if preference == on else set())
+	monkeypatch.setattr(connector, "connectors_address", lambda *, preference: f"{preference} settings")
+	status, detail = connector.check_grove(root=tmp_path, environ=env)
+	if on == "Claude Code Harness":
+		assert status == "ok"
+	else:
+		assert status == "fail"
+		assert "Gmail (Alpha.mdai, Beta.mdai)" in detail and "Claude Code Harness settings" in detail
 
 
-def test_connectors_warn_of_each_one_not_on_with_who_declares_it(tmp_path: Path, monkeypatch) -> None:
+def test_without_a_default_the_check_warns_only_if_a_source_needs_it(tmp_path: Path, monkeypatch) -> None:
+	def missing():
+		raise harness.CodingAgentHarnessError("Add ## Default")
+	monkeypatch.setattr(connector, "instance_path", missing)
+	assert connector.check_grove(root=tmp_path, environ={})[0] == "ok"
+	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
+	status, detail = connector.check_grove(root=tmp_path, environ={})
+	assert status == "warn" and "Default" in detail
+
+
+def test_connectors_fail_for_each_missing_connection(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
 	result = connector.check_grove(root=tmp_path, environ={})
 	assert result[1] == "nothing declared under `@Dependency - Connectors`"
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
+	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
 	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
 	result = connector.check_grove(root=tmp_path, environ={})
 	assert result == (
-		"warn",
-		f"not turned on and connected: Google Docs (Alpha); turn each on at {_ADDRESS}",
+		"fail",
+		f"not turned on and connected in Default Harness: Google Docs (Alpha.mdai); turn each on at {_ADDRESS}",
 	)
 	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
 	result = connector.check_grove(root=tmp_path, environ={})
@@ -134,7 +146,7 @@ def test_connectors_warn_of_each_one_not_on_with_who_declares_it(tmp_path: Path,
 
 
 def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
-	_declare_connectors(tmp_path, cultivar="Alpha", connectors=["Gmail"])
+	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
 	_connectors_on(monkeypatch=monkeypatch, on=None)
 	result = connector.check_grove(root=tmp_path, environ={})
 	assert result[0] == "warn"
@@ -230,13 +242,11 @@ if line:
 	monkeypatch.setenv("PATH", str(folder))
 
 
-def _declare_connectors(root: Path, *, cultivar: str, connectors: list[str]) -> None:
-	folder = root / f"Subconcepts/Cultivar/Instances/{cultivar}/Attributes/Dependency/Instances/{cultivar} Dependency"
-	folder.mkdir(parents=True)
-	lines = [f"# {cultivar} Dependency", "", "---", "", "## Connectors", ""]
+def _declare_connectors(root: Path, *, concept: str, connectors: list[str]) -> None:
+	lines = [f"# {concept}", "", "---", "", "## Depends On", "", "### Connectors", ""]
 	for name in connectors:
-		lines.extend([f"### {name}", ""])
-	(folder / f"{cultivar} Dependency.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
+		lines.extend([f"#### {name}", ""])
+	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _instance(folder: Path, *, monkeypatch, body: str) -> None:

@@ -1,0 +1,21 @@
+# Backlog Item Decision
+
+A judgment kept with a `@Backlog Item` so that the next reader can tell why it stands and when to question it.
+
+---
+
+## Decision
+
+What has been settled, including a choice to leave things as they are.
+
+---
+
+## Grounds
+
+What made that choice right in the circumstances.
+
+---
+
+## Reconsider When
+
+What would have to change or come to light for the choice to deserve another look.

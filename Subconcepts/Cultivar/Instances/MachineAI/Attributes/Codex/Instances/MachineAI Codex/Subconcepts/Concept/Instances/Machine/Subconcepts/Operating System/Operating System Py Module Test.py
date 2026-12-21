@@ -1,4 +1,6 @@
 import importlib
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -6,7 +8,10 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 
+import artifact_history_py_module
+import dependency_py_module
 import operating_system_py_module
+import py_lib_py_module
 import version_control_py_module
 from concept_py_module import Concept
 from mdai_file_py_module import MdaiFile
@@ -332,3 +337,75 @@ def harbor(test_grove: Path) -> Path:
 		spec.write_text(f"# {name}\n\n---\n", encoding="utf-8")
 	version_control_py_module.commit_paths(["."], message="File the harbor", root=test_grove)
 	return test_grove
+
+
+# ---------------------------------------------------------------------------
+# Local requirements
+# ---------------------------------------------------------------------------
+
+def _artifact(name: str) -> Path:
+	title = f"{name} Artifact"
+	return Concept.parse(value=name).to_folder_path() / "Artifacts" / title / f"{title}.mdai"
+
+
+@pytest.mark.parametrize(("platform", "release", "kernel", "expected"), [
+	("linux", {"ID": "ubuntu"}, "generic", ["Ubuntu OS", "Unix OS"]),
+	("linux", {"ID": "ubuntu"}, "microsoft-standard-WSL2", ["WSL OS", "Ubuntu OS", "Unix OS"]),
+	("darwin", {}, "Darwin", ["Mac OS", "Unix OS"]),
+])
+def test_each_local_system_is_filed_once_and_only_a_mac_needs_the_notifier(
+	test_grove: Path, monkeypatch, platform: str, release: dict, kernel: str, expected: list[str],
+) -> None:
+	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
+	result = operating_system_py_module.file_artifacts()
+	assert result["detected"] == expected
+	assert len(result["written"]) == 4
+	times = {}
+	for name in ("Mac OS", "Unix OS", "Ubuntu OS", "WSL OS"):
+		path = _artifact(name)
+		assert path.is_relative_to(test_grove)
+		assert bool(MdaiFile.from_path(path).mdai_body_sections) == (name in expected)
+		times[path] = path.stat().st_mtime_ns
+	commands = dependency_py_module.declared_names(test_grove, section="Commands")
+	assert ("terminal-notifier" in commands) == ("Mac OS" in expected)
+	assert operating_system_py_module.file_artifacts()["written"] == []
+	assert all(path.stat().st_mtime_ns == modified for path, modified in times.items())
+	assert not version_control_py_module.uncommitted_paths(root=test_grove)
+
+
+def test_arrival_refreshes_a_template_and_preserves_an_edit_in_private_history(test_grove: Path, monkeypatch) -> None:
+	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
+	operating_system_py_module.file_artifacts()
+	path = _artifact("Mac OS")
+	relative = path.relative_to(test_grove).as_posix()
+	path.write_text("# Mac OS Artifact\n\n---\n\n## An Edit\n")
+	template = path.parents[2] / "Mac OS File Template.mdai"
+	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
+	(step,) = operating_system_py_module.install()
+	assert step["state"] == "done" and step["written"] == [relative]
+	assert "new-notifier" in path.read_text()
+	assert artifact_history_py_module.log(relative)
+	assert operating_system_py_module.install()[0]["state"] == "not_needed"
+	assert "new-notifier" in dependency_py_module.declared_names(test_grove, section="Commands")
+
+
+def test_changing_machines_in_a_work_grove_replaces_only_the_copies(test_grove: Path, monkeypatch) -> None:
+	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
+	operating_system_py_module.file_artifacts()
+	monkeypatch.setattr(py_lib_py_module, "is_work_grove", lambda **kwargs: True)
+	monkeypatch.setattr(artifact_history_py_module, "preserve", lambda *args, **kwargs: pytest.fail("opened history"))
+	_on(monkeypatch, platform="linux", kernel="generic", release={"ID": "ubuntu"})
+	assert operating_system_py_module.file_artifacts()["detected"] == ["Ubuntu OS", "Unix OS"]
+	assert not MdaiFile.from_path(_artifact("Mac OS")).mdai_body_sections
+	assert "terminal-notifier" not in dependency_py_module.declared_names(test_grove, section="Commands")
+
+
+def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove: Path) -> None:
+	assert not (test_grove / ".venv").exists()
+	command = [sys.executable, "-S", "py_entry.py", "operating_system_py_script"]
+	first, second = [
+		json.loads(subprocess.run(command, cwd=test_grove, capture_output=True, text=True, check=True).stdout)
+		for _ in range(2)
+	]
+	assert first["written"] and second["written"] == []
+	assert first["detected"] == second["detected"]

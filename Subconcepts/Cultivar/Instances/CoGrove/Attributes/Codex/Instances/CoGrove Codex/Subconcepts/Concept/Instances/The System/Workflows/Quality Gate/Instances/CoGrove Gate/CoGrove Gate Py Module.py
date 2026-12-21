@@ -20,7 +20,7 @@ _READ_SUFFIXES = frozenset({".mdai", *concept_reference_py_module.CODE_CONCEPT_R
 
 
 def _declared(doc: mdai_file_py_module.MdaiFile) -> set[str]:
-	mdai_body_section = doc.get_mdai_heading("Dependencies", required=False)
+	mdai_body_section = doc.get_mdai_heading("Uses", required=False)
 	if mdai_body_section is None:
 		return set()
 	names: set[str] = set()
@@ -34,13 +34,9 @@ def _declared(doc: mdai_file_py_module.MdaiFile) -> set[str]:
 def _declarations(system_probe_records: list[dict]) -> dict[str, set[str]]:
 	declared: dict[str, set[str]] = {}
 	for system_probe_record in system_probe_records:
-		# An `@Instance` of `@Dependency` alone declares a `@Cultivar`. A `@Concept`
-		# filed under `@Dependency`, as `@Grove Dependency` is, shares its parent,
-		# and `@Grove Dependency Instance` sits in the `@Codex` of `@CoGrove`:
-		# read as a declaration, either would replace the one of its `@Cultivar`.
 		if (
 			system_probe_record.get("facet") != "spec"
-			or system_probe_record.get("parent_concept") != "Dependency"
+			or system_probe_record.get("parent_concept") != "Cultivar"
 			or system_probe_record.get("concept_kind") != "instance"
 		):
 			continue
@@ -172,7 +168,7 @@ def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_modu
 						start_line=line,
 						end_line=line,
 						code="undeclared-use",
-						message=f"{cultivar} uses {peer} via {via}; declare {peer} in the `@Dependency` of {cultivar}",
+						message=f"{cultivar} uses {peer} via {via}; declare `@{peer}` under Uses on the `@Spec` of {cultivar}",
 					)
 				)
 	return findings

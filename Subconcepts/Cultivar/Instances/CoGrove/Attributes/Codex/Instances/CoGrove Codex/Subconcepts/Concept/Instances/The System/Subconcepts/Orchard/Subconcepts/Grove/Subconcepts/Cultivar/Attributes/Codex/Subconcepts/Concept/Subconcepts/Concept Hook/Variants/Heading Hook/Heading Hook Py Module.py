@@ -1,9 +1,12 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import cache
+from pathlib import Path
 
 import py_bootstrap
 
 import concept_reference_py_module
-import py_lib_py_module
 import system_probe_py_module
 from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNode
 
@@ -60,24 +63,43 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 	return "\n".join(lines[first + 1:]).strip()
 
 
+def _read_files(root: Path) -> list[tuple[str, str, str]]:
+	files = []
+	for record in system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX])["system_probe_records"]:
+		# An unclassified file has no known `@Concept Hook - Consumer`.
+		if record["concept"] is not None:
+			path = record["path"]
+			files.append((record["concept"], path, (root / path).read_text(encoding="utf-8")))
+	return files
+
+
+# One install or check reads several hooks. Share its view of the files only
+# within that call, so a later check sees each edit, removal and new file.
+_read: ContextVar[Callable[[Path], list[tuple[str, str, str]]]] = ContextVar("read", default=_read_files)
+
+
+@contextmanager
+def one_scan() -> Iterator[None]:
+	token = _read.set(cache(_read_files))
+	try:
+		yield
+	finally:
+		_read.reset(token)
+
+
 def collect(heading_hook: str) -> list[dict]:
 	hook = _resolve_hook(heading_hook)
 	mention = f"@{hook[0]}"
 	sections: list[dict] = []
-	for system_probe_record in system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX])["system_probe_records"]:
-		path = system_probe_record["path"]
-		# `@Heading Hook Standard - Collecting - An Artifact Is Left Out`
-		# An unclassified file has no known `@Concept Hook - Consumer`.
-		if system_probe_record["concept"] is None or py_lib_py_module.is_artifact_path(path):
-			continue
-		text = (py_bootstrap.GROVE_FOLDER_ROOT / path).read_text(encoding="utf-8")
+	read = _read.get()
+	for concept, path, text in read(py_bootstrap.GROVE_FOLDER_ROOT):
 		# Skip parsing files that never mention the `@Concept Hook - Provider`.
 		if mention not in text:
 			continue
 		for mdai_body_section in MdaiFile.from_text(text).mdai_body_sections:
 			for mdai_heading_node in _sections(mdai_body_section, hook=hook):
 				sections.append({
-					"concept": system_probe_record["concept"],
+					"concept": concept,
 					"path": path,
 					"mdai_heading": mdai_heading_node.mdai_heading,
 					"answer": _answer(mdai_heading_node),

@@ -242,3 +242,43 @@ str
 #### Type
 
 tuple[list[SystemRecord], list[str]]
+
+---
+
+## file_artifacts
+
+File each detected `@Operating System` and stub each other member of `@Operating System - Support`. Return `detected`, most specific first, and `written`, each `@Grove - Path` changed. A second call with the same files and detection writes nothing.
+
+### Use
+
+```
+file_artifacts()
+```
+
+### Returns
+
+#### Type
+
+dict
+
+### Raises
+
+`OperatingSystemError` for an unsupported or uncertain system or a malformed template. An error reading or preserving a file stops the run before writing.
+
+---
+
+## install
+
+Run `## file_artifacts` when work arrives. Return one `@Install What Arrived Py Module Wrapper - step` with the result, in state `done` where files changed and `not_needed` otherwise.
+
+### Use
+
+```
+install()
+```
+
+### Returns
+
+#### Type
+
+list[dict]

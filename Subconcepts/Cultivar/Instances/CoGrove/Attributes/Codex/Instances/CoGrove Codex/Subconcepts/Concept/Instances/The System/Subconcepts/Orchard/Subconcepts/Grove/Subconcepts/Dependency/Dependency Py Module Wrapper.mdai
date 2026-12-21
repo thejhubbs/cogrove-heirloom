@@ -1,0 +1,137 @@
+# Dependency Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import dependency_py_module
+```
+
+---
+
+## sections
+
+Read a `@Heading Hook` of `@Dependency` or `@Install Dependencies` with `@Heading Hook Py Module Wrapper - collect`. For each answer return the name of its `@Concept`, the `@Grove - Path` of the file and the `@Mdai Heading` with the answer under it.
+
+### Use
+
+```
+sections(
+	<root>,
+	hook=<hook>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### hook
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+list[tuple[str, str, MdaiHeadingNode]]
+
+### Raises
+
+`ValueError` if the caller is in another `@Grove`, the files cannot be listed or a section has the wrong name.
+
+---
+
+## Requirement
+
+The `kind`, `name` and `value` of one entry under `@Dependency - Provides a Heading Hook - Depends On` with the `path` of the file that declares it. All four are strings. An empty body gives an empty `value`.
+
+---
+
+## requirements
+
+Read the entries of `@Dependency - Provides a Heading Hook - Depends On` in the order `## sections` gives them.
+
+### Use
+
+```
+requirements(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[Requirement]
+
+### Raises
+
+`ValueError` naming a file with a malformed section or when `## sections` cannot read it.
+
+---
+
+## declared_names
+
+Read the H4 names of this kind from `## requirements`. Match without case, keep the first spelling and list every declaring path once in the order read. Return the names sorted without case.
+
+### Use
+
+```
+declared_names(
+	<root>,
+	section=<section>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### section
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict[str, list[str]]

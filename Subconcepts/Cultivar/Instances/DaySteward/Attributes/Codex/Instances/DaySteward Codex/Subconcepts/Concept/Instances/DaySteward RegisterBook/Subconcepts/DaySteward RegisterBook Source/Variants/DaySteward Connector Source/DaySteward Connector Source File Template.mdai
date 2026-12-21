@@ -29,6 +29,16 @@ Create one private `@Artifact` per source. Keep either Account or Connector as d
 
 ---
 
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Connectors
+
+#### [ The `@Coding Agent Harness Connector - Neutral Name` of the provider or direct service. Repeat for each one. ]
+
+---
+
 ## DaySteward Inbox Preferences
 
 [ Say which messages to include or exclude and whether to read the history or start from now. ]

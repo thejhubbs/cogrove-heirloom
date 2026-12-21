@@ -33,7 +33,7 @@ Prose.
 
 #### Description
 
-The label of the card, saying the goal of the work. Its Category letter is not part of it.
+A short name for the `@Concern` as it is understood today, without the Category letter.
 
 #### Default
 
@@ -71,7 +71,7 @@ Proposed from Capture, and ratified with whoever captured it.
 
 #### Description
 
-What the card says of the work, beyond its attributes.
+Additional material to place where it belongs in `@Backlog Item File Template`.
 
 #### Values
 
@@ -85,15 +85,21 @@ Derived from Capture, with the reasoning that came with it.
 
 ## Goal
 
-Keep work that is not being done now on a `@Backlog Item` of its own, as it was meant, so that whoever takes it up later can start from the card.
+Keep a `@Concern` on the `@Backlog Item` where the next reader will look for it, with what they would otherwise have to work out again.
 
 ---
 
 ## Preparation
 
+### Is It Yours to File?
+
+Unless `@The User` asked to file it, apply `@Backlog Item Standard - Filing Threshold` to what the discoverer already knows. If the discovery falls short, leave the backlog alone and return to your work. There is no need to pursue a `@Concern - Signal` just to make a case for filing.
+
 ### Learn the Work
 
-Read the Capture and what it touches in `@The System`. Use `@Orchestrate a Review Digest - Judging the Work` to test the claims in the Capture against what `@The System` does today.
+Read the Capture and what it touches in `@The System`. Use `@Orchestrate a Review Digest - Judging the Work` to test the claims in the Capture against what `@The System` does today. Distinguish what you suspect from what you can show.
+
+Look for the `@Concern` and for the `@Backlog Item - Outcome` among existing cards. Use `@Backlog Item Standard` to judge where the work belongs and whether an earlier decision still holds.
 
 Read `@Review a Backlog Item Skill` to see how the next `@Agent` will judge the card's readiness. Go on when you could tell the work, as it was meant, to someone who was not there when it came up.
 
@@ -103,17 +109,19 @@ Read `@Review a Backlog Item Skill` to see how the next `@Agent` will judge the 
 
 ### Settle It With Whoever Captured It
 
-Whoever captured the work knows what they meant by it. Propose the card to them, and settle it before it is filed, since its Category letter and Name name its folder and its file. Where nobody is there to ask, the call is yours.
+Propose the new card or the change to an existing one to whoever captured the work. Settle it with them before filing. Where nobody is there to ask, the call is yours.
 
 ### Write the Card
 
-The card is an `@Artifact` of `@Backlog Item`, in the shape of `@Backlog Item File Template`. Its `@Concept - Name` is its Category letter, a space, and its Name.
+Keep what the Capture adds to the card. If the card already says it all, leave it as it stands. Use `@Backlog Item Decision Standard` to tell which judgments to carry forward.
+
+Use `@Backlog Item File Template` for a new card or a change to an existing one. Place each part of the Capture and Body where the next reader will look for it. The card's `@Concept - Name` is its Category letter, a space, and its Name.
 
 ---
 
 ## Completeness Condition
 
-The card is filed, and whoever captured the work would say it holds what they meant. Someone who takes it up later, cold, with only the card and `@The System`, understands the work as it was meant, and starts from everything already known of it, with none of it to work out again. The card holds no more than that takes.
+Whoever captured the work would recognize what they meant on the card. Someone arriving with only the card and `@The System` can pick up where the last reader left off. The card holds no more than that takes.
 
 ---
 

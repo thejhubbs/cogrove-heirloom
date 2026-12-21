@@ -22,6 +22,6 @@ The peer `@Cultivar` uses `@Set Up a Grove - Provides a Heading Hook - Takes Par
 
 ---
 
-## Dependency
+## Uses
 
-The peer `@Cultivar` declares `@DaySteward` as a `@Dependency`. The source `@Artifact` names the peer `@Cultivar`, so a `@Grove` that sets up the source also declares that peer in its own `@DaySteward Dependency`. In the `@Heirloom`, `@DaySteward Dependency` lists no peer `@Cultivar` that supplies a `@DaySteward Cultivar Source`.
+The peer `@Cultivar` lists `@DaySteward` under `@Cultivar - Uses`. The source `@Artifact` names the peer, so list the peer under `@DaySteward - Uses` in the `@Grove` that files the source.

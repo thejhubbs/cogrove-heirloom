@@ -27,7 +27,7 @@ import version_control_py_module
 # nobody knew where else to put it.
 #
 # A Repair Stall next door mends what the shop sells. It is a `@Cultivar` of
-# its own, and its Dependency names the shop.
+# its own, and its `@Spec` lists the shop under Uses.
 #
 # Staging, at the foot of this file, lists each file of the two and writes
 # them into a copy of the `@Grove`. The shop is renamed once, in a copy of its
@@ -89,7 +89,7 @@ def test_each_concept_reference_to_what_was_renamed_follows_it(emporium: Path) -
 		"Gizmo Emporium",
 		body="Sells each `@Fancy Gadget`, as `@Gizmo Emporium Charter - Dream` sets out.",
 	)
-	assert _text(_stall(emporium) / _STALL_DEPENDENCY) == _renamed(_STALL[_STALL_DEPENDENCY])
+	assert _text(_stall(emporium) / _STALL_SPEC) == _renamed(_STALL[_STALL_SPEC])
 
 
 #     ...And each file and each folder that takes the name is moved by a
@@ -191,7 +191,7 @@ _CODEX = "Attributes/Codex/Instances/Gadget Shop Codex"
 _CONCEPTS = f"{_CODEX}/Subconcepts/Concept/Instances"
 
 # Where the Repair Stall says that it depends on the shop.
-_STALL_DEPENDENCY = "Attributes/Dependency/Instances/Repair Stall Dependency/Repair Stall Dependency.mdai"
+_STALL_SPEC = "Repair Stall.mdai"
 
 
 # An .mdai file: its `@Mdai File Title`, and a line under it when it has one.
@@ -217,13 +217,11 @@ _SHOP: dict[str, str] = {
 
 # Each file the Repair Stall has committed, by its path under the stall's root.
 _STALL: dict[str, str] = {
-	"Repair Stall.mdai": _mdai("Repair Stall", body="Mends what the shop next door sells."),
-	_STALL_DEPENDENCY: (
-		"# Repair Stall Dependency\n"
-		"\n"
+	_STALL_SPEC: (
+		"# Repair Stall\n\nMends what the shop next door sells.\n\n"
 		"---\n"
 		"\n"
-		"## Dependencies\n"
+		"## Uses\n"
 		"\n"
 		"### `@Gadget Shop`\n"
 	),

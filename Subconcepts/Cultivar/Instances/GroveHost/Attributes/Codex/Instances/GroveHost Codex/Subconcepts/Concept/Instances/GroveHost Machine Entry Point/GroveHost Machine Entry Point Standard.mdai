@@ -16,7 +16,7 @@ The `@GroveHost Machine Entry Point` serves the whole `@Orchard`, so `@GroveHost
 
 ## Caddy
 
-The `@GroveHost Machine Entry Point` runs Caddy, the `@Command` declared in `@GroveHost Dependency`. Caddy runs as an `@Operating System Service`, with the `## View of the Disk`.
+The `@GroveHost Machine Entry Point` runs Caddy, the `@Command` declared in `@GroveHost Machine Entry Point - Depends On`. Caddy runs as an `@Operating System Service`, with the `## View of the Disk`.
 
 ---
 

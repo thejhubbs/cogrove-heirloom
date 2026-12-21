@@ -1,0 +1,49 @@
+# Dependency
+
+What a file asks a `@Grove` to install and keep working for as long as the file is there.
+
+---
+
+## The Bar
+
+Declare what it takes to run the work. What a shared file declares is required of everyone. What a private `@Artifact` declares is required wherever that file is present. A stub that `@Stub Artifacts` writes and a fenced example ask for nothing. Listing an outside system under Support does not ask anyone to install it.
+
+Where several files declare the same requirement, `@Check a Grove` gives every declaring path. The last removal ends the requirement. Removing the file leaves any account it used alone.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Depends On
+
+On the file that needs something, give each kind below an H3 and each name under it an H4. Use the names below for the kinds. Leave out kinds with no entries. `@Install Dependencies` and `@Check a Grove` collect every such section before they act.
+
+---
+
+## Python Packages
+
+Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Write a range such as `>=6.2.2,<7` as the `@Mdai Heading - Body - Text` or leave it empty for any version. All ranges hold together. An exact version belongs in the lockfile.
+
+---
+
+## Npm Packages
+
+Use the npm name, including the scope where it has one. Write a range such as `^9.22.0` or leave the body empty for any version. `@Install Dependencies` refuses two different ranges for the same name and names each file.
+
+---
+
+## `@Command`s
+
+Give the name as typed on the `@Command - Line`. Give the lowest version as `>=22.12` or leave the body empty for any version. The highest floor holds. `@Install Dependencies - Floors` writes it where the tool reads it. The `@Operating System` of the `@Machine` gives the `@Command - Package` under `@Operating System - Package Manager - Packages`.
+
+---
+
+## Connectors
+
+Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. Names compare without case. `@Coding Agent Harness Connector - Checks Its Requirements` asks the harness that runs unattended work.
+
+---
+
+## IDE Extensions
+
+Use the ID that `@IDE - Extensions` gives the extension with an empty body. Names compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions` and `@IDE Extension Management - Checks Its Requirements` asks the `@IDE` which are installed.

@@ -399,3 +399,4 @@ def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypa
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None: 0)
 	assert py_entry.main(["check_a_grove_py_script"]) == 0
+	assert py_entry.main(["operating_system_py_script"]) == 0

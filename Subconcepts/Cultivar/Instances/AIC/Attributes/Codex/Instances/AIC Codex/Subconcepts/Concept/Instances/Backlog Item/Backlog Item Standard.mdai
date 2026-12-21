@@ -1,0 +1,53 @@
+# Backlog Item Standard
+
+---
+
+## Filing Threshold
+
+Has the `@Concern` materially affected the work the `@Agent` took on, or has the `@Agent` learned enough in the course of that work to spare a successor a substantial investigation? In doubt, the `@Agent` leaves an incidental discovery to whoever works there. A request from `@The User` to file it is enough on its own.
+
+---
+
+## One Card
+
+A reader can recognize the card by the `@Concern` or by the `@Backlog Item - Outcome`. A new `@Concern - Finding` about the same problem belongs on the same card. Different problems can belong together when one outcome would settle them all.
+
+The name follows the current understanding of the work. While the choice of remedy is open, the name still fits if the proposal changes.
+
+---
+
+## Independent Work Threshold
+
+If this card were dropped, would this part of the work still be worth doing? Where it would, it belongs on a card of its own. Otherwise it stays on this card, even when it takes more than one `@Work Task`.
+
+---
+
+## What Belongs on the Card
+
+Every card follows `@Backlog Item File Template`. A reader can tell what is known, what remains open and what has been settled from where each appears.
+
+When progress depends on another card, `@Backlog Item - Readiness` names it by `@Concept Reference` and says what must land first. The other card carries its own work and readiness.
+
+A proposed answer stays with its `@Backlog Item - Open Question`. Once the question is settled, the card keeps the `@Concern - Finding` or `@Backlog Item Decision` that still matters and drops the question. A change belongs in `@Backlog Item File Template - Format - Work` once the choice to make it is settled and someone can say how to check it.
+
+---
+
+## Reconsideration Threshold
+
+What has changed or been overlooked that would call a `@Backlog Item Decision` into question? While the grounds hold, the decision stands. One failure seen by five readers is still one failure. Five separate failures may change the case.
+
+---
+
+## Claiming a Card
+
+Whoever takes up a card marks it `@Backlog Item - Claimed` before starting work and removes their own claim as they finish or pause. Reading a card leaves it available.
+
+After an hour a claim may have been abandoned. Another reader can take over once they know the earlier work has stopped. In doubt, the claim stands.
+
+---
+
+## Keeping the Card
+
+Each card is an `@Artifact`. When cards are combined or divided, the findings and decisions that still matter stay with the work they bear on. Each `@Concept Reference` follows the work through a change of name or card.
+
+A closed card is deleted or, if its work has landed, kept for a time under `@Backlog Item - Category - Z: Finished`. Before deletion, any card that depended on it replaces the link with what the reader still needs to know.

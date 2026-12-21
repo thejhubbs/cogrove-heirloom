@@ -1,0 +1,39 @@
+# The Work Shows What Comes Next
+
+An `@Agent` can see what remains to be done by holding the work to its promise. Leave the two easy to compare so the next reader can see the gap as it stands today.
+
+---
+
+## Body
+
+A list of repairs ages with every repair. A promise still has work to do after it is kept. The same comparison that showed what was missing can show that the work is done, and can show where it falls short again if something breaks.
+
+`@Intent Over Implementation` says what to promise. `@The Work Shows What Comes Next` asks whether someone arriving with that promise can see for themselves how well it is kept.
+
+---
+
+## Test
+
+If the work changed tomorrow, how would the next reader tell what still needs doing?
+
+---
+
+## `@Example Block`
+
+A library promises a copy of every book on the school's reading list. Two titles are missing when the librarian checks in June.
+
+### Bad
+
+A shopping list stays the same when someone donates a book or the school changes its reading list.
+
+```
+Buy The Railway Children and Treasure Island.
+```
+
+### Good
+
+Let the next librarian see which titles the library still owes its readers.
+
+```
+Show the school's current reading list with the library's copies beside each title, including every title with no copy.
+```

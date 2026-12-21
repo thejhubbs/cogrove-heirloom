@@ -8,7 +8,7 @@ An `@Agent` is the AI that takes on a piece of work and answers for it.
 
 An `@Agent` is `## Live` when it is in `@AI Chat` with `@The User` who commissioned the work.
 
-Where `@The User` is unsure, the `@Agent` takes the lead. Where `@The User` and the `@Agent` share an understanding of the work, they collaborate.
+Where `@The User` is unsure what to aim for, the `@Agent` helps them decide. Once the aim is clear, the `@Agent` takes responsibility for seeing the work through. `@The User` can steer the work as closely as they like without having to keep it moving.
 
 ---
 

@@ -126,7 +126,7 @@ Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DayS
 
 ### dependency_py_module
 
-Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Dependency/Dependency Py Module.py`. `@Dependency Py Module Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Dependency/Dependency Py Module.py`. `@Dependency Py Module Wrapper`
 
 ### discard_a_trial_work_grove_py_module
 
@@ -230,7 +230,7 @@ Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DayS
 
 ### install_dependencies_py_module
 
-Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Dependency/Workflows/Install Dependencies/Install Dependencies Py Module.py`. `@Install Dependencies Py Module Wrapper`
+Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Dependency/Workflows/Install Dependencies/Install Dependencies Py Module.py`. `@Install Dependencies Py Module Wrapper`
 
 ### install_what_arrived_py_module
 

@@ -1,26 +1,36 @@
 # Backlog Item
 
-A piece of work to be done, written down on a card of its own.
+A `@Concern` kept on a card so that whoever takes it up next can start from what is known today.
 
 ---
 
 ## Card
 
-Each card is an `@Artifact`. Once its work lands it is deleted, or kept for a time under `### Z: Finished`.
+The card follows the `@Concern` as our understanding of it grows. A fault in one file may turn out to affect six. The same card can follow the fault back to the source all six share.
+
+An attempt can end while the card stays open. A `@Backlog Item Decision` to wait gives the next reader a reason to wait and a reason to come back. The card can close as soon as the `@Concern` is resolved or dismissed.
 
 ---
 
-## Prereq
+## Outcome
 
-Work that a card tracks beside its own: the work holds without the card, and would be done if the card were dropped, but the work of the card goes more smoothly once it has landed. A card lists each Prereq under an H2 titled Prereqs, as an H3 that hosts a `@Work Task` one level below it. A Prereq lands before the work of the card that leans on it.
+What would satisfy the `@Concern`, in terms someone could check. Early on, the most we can say may be the question we need answered.
+
+---
+
+## Open Question
+
+Something we still need to learn or decide that could change what we do. A proposed answer can help the next reader see what turns on the question.
 
 ---
 
 ## Readiness
 
+How far this card's own work has come and what still stands in its way.
+
 ### Needs Initial Research
 
-In-depth research is required to understand and decide. When we know what's wrong or what we want to do, but not how to do it.
+We need to understand the `@Concern` better before we can say what to do about it.
 
 ### Needs Decision-Making
 
@@ -29,10 +39,6 @@ We've more or less defined the end goal, and the method, but further decisions a
 ### Needs Pre-Review
 
 Each individual part is relatively well understood, but additional details, open questions, confirmation, or checks may be needed.
-
-### Prereqs Ready
-
-Prereqs are ready to start being developed.
 
 ### Card Ready
 
@@ -48,9 +54,15 @@ The work has landed.
 
 ---
 
+## Claimed
+
+Someone has taken up the card. Other readers can see when they started and leave the work to them, whatever its `## Readiness`.
+
+---
+
 ## Category
 
-The letter prepended on the card name: not a body H2.
+The letter at the start of the card name says how soon the work deserves attention.
 
 ### A: Broken
 

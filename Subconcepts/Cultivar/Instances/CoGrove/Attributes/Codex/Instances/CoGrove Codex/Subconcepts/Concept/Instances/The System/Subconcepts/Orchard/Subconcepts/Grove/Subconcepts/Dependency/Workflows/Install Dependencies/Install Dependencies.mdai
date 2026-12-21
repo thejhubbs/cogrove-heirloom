@@ -1,0 +1,181 @@
+# Install Dependencies
+
+Bring the `@Grove` in line with its declarations: write `.gitignore`, `.ignore`, `package.json`, `.nvmrc`, `.python-version` and `@IDE - Recommended Extensions` whole from them, write the floor of python into `pyproject.toml`, and install the declared Python packages into `.venv` and the declared npm packages into `node_modules/`.
+
+---
+
+## Whatever Changed
+
+A run where nothing changed is quick, and changes no file: pip finds each locked package in place, and npm finds `node_modules/` up to date. No caller needs to know which files change what the install does.
+
+---
+
+## Lockfile
+
+`requirements.lock` at the `@Grove` `@Folder - Root` is what `pip freeze` prints, with a first `# declared:` line listing the declared requirements it was resolved from. The package name of the `@Grove` itself is left out: freeze run from there also lists that package's egg-info, and it is not a package inside `.venv`. Each token is the pip name of an `@Mdai Heading`, normalized the way pip compares names, plus that package's version ranges. Sorted. When that line matches, the install creates `.venv` if it is missing and installs that lockfile. Outside an `@Heirloom`, when the line differs, or there is no lockfile, the install deletes `.venv`, installs the declared set in one `pip install`, and writes a new lockfile.
+
+The ranges are part of the `# declared:` line so an edit that keeps the same `@Mdai Heading` cannot leave a locked version its `@Mdai Heading - Body` no longer allows.
+
+Outside an `@Heirloom`, a lockfile that `pip install -r` will not install on this `@Machine` is deleted, and this same run resolves each `@Mdai Heading` again. A failure that looks like the network is left alone.
+
+---
+
+## Virtualenv
+
+`.venv` is created with the Python that is running the install, which is the `python` of the `@Machine` before a `.venv` exists. Rebuilding deletes `.venv`. When `@Install Dependencies` is already running under that `.venv`, it starts again under the base Python named in `pyvenv.cfg`, and that process does the delete. `python -m venv` then uses the base interpreter.
+
+A `.venv` whose `pyvenv.cfg` `home` is gone, or whose Python will not start, is deleted and rebuilt. The lockfile is kept when its `# declared:` line still matches.
+
+---
+
+## Relies on the Name
+
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
+
+Launchers such as `.venv/bin/pip` keep the full path to Python. After a move, `.venv/bin/python` can still run while `.venv/bin/pip` looks for Python in the old folder.
+
+### Before the Rename
+
+Look for `.venv` in the `@Grove - Primary` and each `@Work Grove` that will stay. Note where you find one.
+
+### After the Rename
+
+Once `@Version Control` can reach each `@Work Grove` again, rebuild each environment before restarting anything that uses it. At each new path, move `.venv` aside to an unused name under `.cache/`. Run `pycli -C "<Grove>" install_dependencies_py_script` with that new path. Check that `"<Grove>/.venv/bin/pip" --version` shows the new path and `"<Grove>/.venv/bin/pip" check` passes before discarding the saved environment.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Keeps Files Out of Version Control
+
+On the shared file that needs them, give a fenced block of gitignore lines. Add an H3 titled Keep Searchable with a fence holding any of those lines that search should still reach, written without a `!`.
+
+Each run collects these sections before it writes anything. An `@Artifact` cannot supply one. Where a searchable line is missing from the first fence of its own section, the run stops and names the file and the line.
+
+An exclusion that only `@The User` needs belongs where `@Git - Configuration` says to put it.
+
+---
+
+## Git Ignore
+
+Outside an `@Heirloom` each run writes `.gitignore` and `.ignore` whole from `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`, grouping each set of lines under the plain name of the `@Concept` that declares it. Each line of Keep Searchable goes into `.ignore` with a `!` before it so ripgrep and the `@IDE` still search those paths.
+
+---
+
+## Before Writing
+
+Collect `@Dependency - Provides a Heading Hook - Depends On` and the ignore lines first. Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move requirements to Depends On, ignore lines to Keeps Files Out of Version Control and the peers a `@Cultivar` uses to `@Cultivar - Uses`. Remove the emptied files and rerun `@Install What Arrived`.
+
+---
+
+## Recommended Extensions
+
+Outside an `@Heirloom` each run writes `@IDE - Recommended Extensions` whole, listing each of `@Dependency - IDE Extensions` once, sorted without case. An extension that none of them declares is gone once the run ends.
+
+---
+
+## Floors
+
+The floor that `@Dependency - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one file declares a floor for the same `@Command`, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
+
+`.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
+
+npm runs with `--engine-strict`, so a node or npm below `engines` stops the install, and no npm below its floor writes `package-lock.json`.
+
+---
+
+## Node Packages
+
+`package.json` at the `@Grove` `@Folder - Root` holds every `@Dependency - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
+
+Outside an `@Heirloom`, the install writes `package.json` whole once the Python install is done, and `npm install` then brings `package-lock.json` and `node_modules/` in line with it. Where `package-lock.json` and `node_modules/` already match `package.json`, npm leaves both as they are, and otherwise it resolves only what changed.
+
+npm alone judges what `node_modules/` holds. `node_modules/.package-lock.json`, which npm writes as it installs, leaves out each optional package that npm skips on the `@Operating System` of the `@Machine`, so code that compared that file with `package-lock.json` would find those packages missing on every run.
+
+---
+
+## In an `@Heirloom`
+
+An `@Heirloom` is left as cloned, so the install changes no `@Version Control - Tracked` file there. npm installs exactly what `package-lock.json` locks into `node_modules/`, and writes neither `package-lock.json` nor `package.json`, whichever version of npm the `@Machine` runs.
+
+The list of recommended extensions stays as cloned. The install neither compares it with the local choices nor writes it. Where the install would have to write another `@Version Control - Tracked` file, it stops before it writes anything, and names each such file. npm judges whether `package-lock.json` locks what `package.json` asks for. A `requirements.lock` that `pip install -r` will not install on this `@Machine` fails the install, and is kept.
+
+---
+
+## Stdlib
+
+`@Install Dependencies` and everything it imports take nothing from outside the `@Grove` but the standard library. It runs before the packages it installs exist.
+
+---
+
+## Assets Table
+
+### Requirements Lock
+
+#### Path
+
+`/requirements.lock`
+
+#### Description
+
+The `## Lockfile`.
+
+### Gitignore
+
+#### Path
+
+`/.gitignore`
+
+#### Description
+
+Written whole by `## Git Ignore`.
+
+### Ignore
+
+#### Path
+
+`/.ignore`
+
+#### Description
+
+Written whole by `## Git Ignore`. ripgrep and the search of the `@IDE` read it beside `.gitignore`, and each `!` line keeps a path that `@Version Control` ignores searchable.
+
+### Node Version
+
+#### Path
+
+`/.nvmrc`
+
+#### Description
+
+Written whole by `## Floors`.
+
+### Python Version
+
+#### Path
+
+`/.python-version`
+
+#### Description
+
+Written whole by `## Floors`.
+
+### Package.json
+
+#### Path
+
+`/package.json`
+
+#### Description
+
+Written whole by `## Node Packages`.
+
+### Package-lock.json
+
+#### Path
+
+`/package-lock.json`
+
+#### Description
+
+Resolved from `package.json` by the `npm install` of `## Node Packages`.

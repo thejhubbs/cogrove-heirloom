@@ -1,0 +1,35 @@
+# Codex Harness File Template
+
+---
+
+## Instructions
+
+File this `@Artifact` for someone who uses `@Codex Harness`. Keep the optional Default section if this harness should run unattended. Otherwise leave the section out.
+
+---
+
+## Format
+
+```mdai
+# Codex Harness Artifact
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### `@Command`s
+
+#### codex
+
+### IDE Extensions
+
+#### openai.chatgpt
+
+---
+
+## Default
+
+[ Leave empty. | Optional. ]
+```
