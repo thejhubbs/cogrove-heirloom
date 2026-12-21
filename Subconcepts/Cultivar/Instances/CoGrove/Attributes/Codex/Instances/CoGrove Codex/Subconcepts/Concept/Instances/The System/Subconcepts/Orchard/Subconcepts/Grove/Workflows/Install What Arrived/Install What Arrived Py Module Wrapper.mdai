@@ -166,7 +166,7 @@ str
 
 ## install_concepts
 
-Collect `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives` in the `@Grove` whose code is running. Call `install()` on the `@Py Module` of each responding `@Concept` in name order and return every step. A failed import or call gives one `FAILED` step and the remaining calls still run.
+Collect `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives` in the `@Grove` whose code is running. Call `install()` on the `@Py Module` of each responding `@Concept` in name order and return every step. A failed search gives one `FAILED` step naming the hook. A failed import or call gives one `FAILED` step naming the `@Concept` and the remaining calls still run.
 
 ### Use
 

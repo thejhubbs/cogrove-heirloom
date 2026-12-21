@@ -1,5 +1,7 @@
+import sys
 from collections.abc import Iterator
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -23,6 +25,10 @@ import version_control_py_module
 #
 # The Bindery only mentions the hook in a sentence. The Reading Room files
 # its Guest Book as an `@Artifact` using a `@File Template`.
+#
+# The Front Desk prints the morning list from the reports of the rooms.
+# Each room prepares a page. Once the list is printed, a room can file
+# a copy under the same number as yesterday or tell of a missing copy.
 
 
 # ---------------------------------------------------------------------------
@@ -134,11 +140,209 @@ def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
 		path.write_text(before, encoding="utf-8")
 
 
+# The Map Room supplies the check for its own overdue loans.
+def test_the_module_belongs_to_the_consumer(library: Path, monkeypatch) -> None:
+	room = ModuleType("map_room_py_module")
+	monkeypatch.setitem(sys.modules, room.__name__, room)
+	section, = heading_hook_py_module.collect(_HOLIDAY)
+	assert heading_hook_py_module.consumer_module(section) is room
+
+
+# Hook.gather
+#
+# A morning notice combines the rooms' lists and a line for the unreadable ledger.
+@pytest.mark.parametrize("missing", ["ledger missing", "Expected a list of entries"])
+def test_the_entries_from_each_room_keep_their_place(overdue: list[dict], missing: str) -> None:
+	def lines(section, _):
+		if section["concept"] == _MAP_ROOM:
+			if missing == "ledger missing":
+				raise OSError(missing)
+			return None
+		return [section["concept"], section["answer"]]
+
+	hook = heading_hook_py_module.Hook(reference=_OVERDUE, respond=lines, on_error="warn")
+	entries = hook.gather(report_error=lambda r: f"{r.status}: {r.section['concept']} {r.error}")
+	assert entries[:5] == ["Guest Book", overdue[0]["answer"], f"warn: Map Room {missing}", _MUSIC_ROOM, overdue[2]["answer"]]
+	assert entries[-2:] == [_READING_ROOM, _READING_ROOM_ANSWER]
+
+
+# run
+#
+# The Front Desk prints a single list with all the pages the rooms prepared.
+def test_the_operation_receives_all_the_prepared_pages(overdue: list[dict]) -> None:
+	pages = [entry["concept"] for entry in overdue]
+	recorded = []
+	outcome = heading_hook_py_module.run(
+		before=[heading_hook_py_module.Hook(reference=_OVERDUE, respond=lambda section, _: section["concept"], on_error="fail")],
+		operation=lambda prepared: recorded.append(prepared),
+	)
+	assert recorded == [pages]
+	assert outcome.succeeded and outcome.ok
+	assert [response.section for response in outcome.before] == overdue
+
+
+# The map room moves its holiday notice from the draft to the printed list.
+def test_changing_only_the_declaration_moves_the_calls(library: Path) -> None:
+	calls = []
+
+	def post(section, number):
+		calls.append((section["concept"], number))
+
+	def print_list(pages):
+		calls.append("print")
+		return 32
+
+	notice = heading_hook_py_module.Hook(reference=_HOLIDAY, respond=post, on_error="warn")
+	heading_hook_py_module.run(before=[notice], operation=print_list)
+	assert calls == [(_MAP_ROOM, None), "print"]
+	calls.clear()
+	heading_hook_py_module.run(operation=print_list, after=[notice])
+	assert calls == ["print", (_MAP_ROOM, 32)]
+
+
+# Two rooms cannot prepare their pages. A third still gets to report.
+@pytest.mark.parametrize("on_error", ["fail", "warn"])
+def test_each_error_reaches_the_caller_before_the_operation_can_run(
+	overdue: list[dict], on_error: str
+) -> None:
+	calls = []
+
+	def prepare(section, _):
+		concept = section["concept"]
+		calls.append(concept)
+		if concept == _MAP_ROOM:
+			raise OSError("catalogue unavailable")
+		if concept == _MUSIC_ROOM:
+			return {"missing": "score"}
+		return {"page": concept}
+
+	outcome = heading_hook_py_module.run(
+		before=[heading_hook_py_module.Hook(
+			reference=_OVERDUE, respond=prepare, on_error=on_error, problem=lambda page: page.get("missing")
+		)],
+		operation=lambda pages: calls.append(("print", pages)),
+		after=[heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda section, _: calls.append("file"), on_error="warn")],
+	)
+	expected = [section["concept"] for section in overdue]
+	assert [(r.section["path"], r.status, r.error) for r in outcome.before if r.error] == [
+		(_spec(_MAP_ROOM), on_error, "catalogue unavailable"),
+		(_spec(_MUSIC_ROOM), on_error, "score"),
+	]
+	if on_error == "fail":
+		assert calls == expected
+		assert not outcome.ok and not outcome.succeeded
+		assert outcome.after == []
+	else:
+		pages = [{"page": name} for name in expected if name not in {_MAP_ROOM, _MUSIC_ROOM}]
+		assert calls == [*expected, ("print", pages), "file"]
+		assert outcome.ok and outcome.succeeded
+
+
+# Whether to file a copy depends on acceptance, even when the number stays the same.
+@pytest.mark.parametrize("accepted", [True, False])
+def test_the_provider_says_which_result_reaches_the_after_hooks(library: Path, accepted: bool) -> None:
+	result = {"number": 32, "accepted": accepted}
+	copies = []
+	outcome = heading_hook_py_module.run(
+		operation=lambda pages: result,
+		succeeded=lambda ticket: ticket["accepted"],
+		after=[heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda section, ticket: copies.append(ticket), on_error="warn")],
+	)
+	assert outcome.result is result
+	assert outcome.succeeded is accepted
+	assert outcome.ok is accepted
+	assert copies == ([result] if accepted else [])
+
+
+# The printer jams. A copy must never be filed for a list that was not printed.
+def test_an_operation_that_raises_never_reaches_the_after_hooks(library: Path) -> None:
+	def jam(pages):
+		raise OSError("paper jam")
+
+	outcome = heading_hook_py_module.run(
+		operation=jam, after=[heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda *_: pytest.fail(), on_error="warn")]
+	)
+	assert not outcome.ok and not outcome.succeeded
+	assert outcome.error == "paper jam"
+	assert outcome.after == []
+
+
+# A receipt came back without a decision. The Front Desk needs the receipt to ask what went wrong.
+def test_a_broken_success_check_keeps_the_result_without_granting_success(library: Path) -> None:
+	receipt = {"number": 32}
+	outcome = heading_hook_py_module.run(
+		operation=lambda _: receipt,
+		succeeded=lambda result: result["accepted"],
+		after=[heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda *_: pytest.fail(), on_error="warn")],
+	)
+	assert outcome.result is receipt and not outcome.ok
+	assert "accepted" in outcome.error and outcome.after == []
+
+
+# The Map Room loses its copy. The list stands and the other rooms file theirs.
+@pytest.mark.parametrize("on_error", ["warn", "fail"])
+def test_errors_after_success_leave_the_result_in_place(overdue: list[dict], on_error: str) -> None:
+	def file_copy(section, number):
+		if section["concept"] == _MAP_ROOM:
+			raise OSError("cabinet locked")
+		return number
+
+	outcome = heading_hook_py_module.run(
+		operation=lambda pages: 32,
+		after=[heading_hook_py_module.Hook(reference=_OVERDUE, respond=file_copy, on_error=on_error)],
+	)
+	assert outcome.result == 32 and outcome.succeeded
+	assert outcome.ok is (on_error == "warn")
+	assert [r.value for r in outcome.after if not r.error] == [32] * (len(overdue) - 1)
+	assert [(r.section["concept"], r.error) for r in outcome.after if r.error] == [(_MAP_ROOM, "cabinet locked")]
+
+
+# A missing hook fails the search. The other hook still runs, and the report names the missing one.
+def test_collection_failure_is_not_an_empty_list(library: Path) -> None:
+	missing = "Front Desk - Provides a Heading Hook - Sells Stamps"
+	outcome = heading_hook_py_module.run(
+		before=[
+			heading_hook_py_module.Hook(reference=missing, respond=lambda *_: pytest.fail(), on_error="fail"),
+			heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda section, _: section["concept"], on_error="fail"),
+		],
+		operation=lambda _: pytest.fail(),
+	)
+	failed, other = outcome.before
+	assert failed.reference == missing and failed.section is None
+	assert failed.status == "fail" and "names no" in failed.error
+	assert other.value == _MAP_ROOM and not outcome.ok
+
+
+# The Map Room starts and stops posting notices by editing only its own section.
+def test_a_consumer_can_join_and_leave_without_changing_the_provider(library: Path) -> None:
+	hook = heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda section, _: section["concept"], on_error="fail")
+	printed = []
+	path = library / _spec(_MAP_ROOM)
+	original = path.read_text(encoding="utf-8")
+	try:
+		for takes_part in (False, True, False):
+			path.write_text(original if takes_part else original.split("## Closes for a Holiday")[0], encoding="utf-8")
+			assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
+	finally:
+		path.write_text(original, encoding="utf-8")
+	assert printed == [[], [_MAP_ROOM], []]
+
+
+# A missing notice gives a warning. The list still goes to the printer.
+def test_a_collection_warning_allows_the_operation(library: Path) -> None:
+	hook = heading_hook_py_module.Hook(
+		reference="Front Desk - Provides a Heading Hook - Issues Tickets", respond=lambda *_: pytest.fail(), on_error="warn"
+	)
+	outcome = heading_hook_py_module.run(before=[hook], operation=lambda _: 32)
+	assert outcome.ok and outcome.result == 32
+	assert outcome.before[0].status == "warn" and outcome.before[0].section is None
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
 
-# The tests of `collect` cover the private helpers.
+# The public tests cover the private helpers.
 
 
 # ---------------------------------------------------------------------------

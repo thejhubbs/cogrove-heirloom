@@ -1,4 +1,3 @@
-import importlib
 import time
 from pathlib import Path
 
@@ -54,25 +53,19 @@ def _tended_codebases(root: Path, *, warnings: list[str]) -> list[dict]:
 	return codebases
 
 
-def _raisers_of_problems() -> list[str]:
-	return [section["concept"] for section in heading_hook_py_module.collect(_RAISES_PROBLEMS)]
-
-
-def _problems_of(concept: str) -> list[str]:
-	# A reading that breaks must not stop the `@AI Session`, nor hide what the others raise.
-	try:
-		py_module = importlib.import_module(py_lib_py_module.identifier_from_concept(concept) + "_py_module")
-		return py_module.problems()
-	except Exception as exc:
-		return [f"`@{concept}` failed: {_said(exc)}"]
+def _warning(response: heading_hook_py_module.Response) -> str:
+	if response.section is None:
+		return f"Finding each `@Concept` that raises problems failed: {response.error}"
+	return f"`@{response.section['concept']}` failed: {response.error}"
 
 
 def collect_problems() -> list[str]:
-	try:
-		concepts = _raisers_of_problems()
-	except Exception as exc:
-		return [f"Finding each `@Concept` that raises problems failed: {_said(exc)}"]
-	return [problem for concept in concepts for problem in _problems_of(concept)]
+	hook = heading_hook_py_module.Hook(
+		reference=_RAISES_PROBLEMS,
+		respond=lambda section, _: heading_hook_py_module.consumer_module(section).problems(),
+		on_error="warn",
+	)
+	return hook.gather(report_error=_warning)
 
 
 def _raised_problems() -> list[str]:

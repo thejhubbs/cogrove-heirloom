@@ -10,6 +10,7 @@ import pytest
 
 import py_bootstrap
 import create_a_grove_py_module
+import heading_hook_py_module
 import orchard_py_module
 import make_a_landing_py_module
 import start_a_session_py_module
@@ -84,7 +85,7 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 	shelf_count = "Shelf Count"
 	overdue = "A loan of The Long Way Home is three weeks overdue."
 	monkeypatch.setattr(
-		start_a_session_py_module, "_raisers_of_problems", lambda: [shelf_count, "Loan Ledger"]
+		heading_hook_py_module, "collect", lambda hook: [{"concept": shelf_count}, {"concept": "Loan Ledger"}]
 	)
 	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=broken))
 	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: [overdue]))
@@ -95,10 +96,10 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 
 
 def test_a_failed_search_is_one_warning(monkeypatch) -> None:
-	def broken():
+	def broken(hook):
 		raise OSError("the catalogue is gone")
 
-	monkeypatch.setattr(start_a_session_py_module, "_raisers_of_problems", broken)
+	monkeypatch.setattr(heading_hook_py_module, "collect", broken)
 	assert start_a_session_py_module.collect_problems() == [
 		"Finding each `@Concept` that raises problems failed: the catalogue is gone"
 	]
@@ -301,13 +302,17 @@ def test_a_bring_in_at_work_elsewhere_leaves_the_staging_branch_to_it(grove: Pat
 # Integration Tests
 # ---------------------------------------------------------------------------
 
-def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path) -> None:
+def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path, monkeypatch) -> None:
 	for concept, text in _LIBRARY_SPECS.items():
 		path = test_grove / _LIBRARY / concept / f"{concept}.mdai"
 		path.parent.mkdir(parents=True)
 		path.write_text(text, encoding="utf-8")
 	version_control_py_module.commit_paths(["."], message="The library opens", root=test_grove)
-	raisers = start_a_session_py_module._raisers_of_problems()
+	def ledger(section):
+		return types.SimpleNamespace(problems=lambda: [section["concept"]])
+
+	monkeypatch.setattr(heading_hook_py_module, "consumer_module", ledger)
+	raisers = start_a_session_py_module.collect_problems()
 	assert {"Loan Ledger", "Shelf Count"} <= set(raisers)
 	assert "Reading Room" not in raisers
 

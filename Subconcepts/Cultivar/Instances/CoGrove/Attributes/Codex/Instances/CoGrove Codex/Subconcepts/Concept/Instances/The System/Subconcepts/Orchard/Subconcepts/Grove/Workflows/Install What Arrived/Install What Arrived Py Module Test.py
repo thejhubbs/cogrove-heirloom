@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import heading_hook_py_module
 import install_what_arrived_py_module
 import version_control_py_module
 
@@ -50,7 +51,7 @@ def test_the_install_runs_first_then_each_concept_then_the_check(bakery: _Grove,
 
 
 def test_without_consumers_the_grove_still_installs_and_checks(bakery: _Grove, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(install_what_arrived_py_module.heading_hook_py_module, "collect", lambda hook: [])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [])
 	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts())
 	result = _arrive(bakery, tmp_path=tmp_path)
 	assert result["ok"] is True
@@ -80,7 +81,7 @@ _BAKERY = "Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Cod
 _ARRIVAL_HOOK = "`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`"
 
 
-def test_a_section_on_the_spec_offers_work_but_a_mention_does_not(test_grove: Path) -> None:
+def test_a_section_on_the_spec_offers_work_but_a_mention_does_not(test_grove: Path, monkeypatch) -> None:
 	for concept, text in {
 		"Bakery Oven": f"## Runs When Work Arrives\n\n{_ARRIVAL_HOOK}\n\nHeat the oven.\n",
 		"Bakery Counter": f"## Orders\n\nThe oven uses {_ARRIVAL_HOOK}.\n",
@@ -89,7 +90,11 @@ def test_a_section_on_the_spec_offers_work_but_a_mention_does_not(test_grove: Pa
 		path.parent.mkdir(parents=True)
 		path.write_text(f"# {concept}\n\n---\n\n{text}", encoding="utf-8")
 	version_control_py_module.commit_paths(["."], message="Open the bakery", root=test_grove)
-	installers = install_what_arrived_py_module._installers()
+	def equipment(section):
+		return SimpleNamespace(install=lambda: [{"step": section["concept"]}])
+
+	monkeypatch.setattr(heading_hook_py_module, "consumer_module", equipment)
+	installers = [taken["step"] for taken in install_what_arrived_py_module.install_concepts()]
 	assert "Bakery Oven" in installers
 	assert "Bakery Counter" not in installers
 
@@ -101,20 +106,32 @@ def test_a_concept_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatch
 		raise ValueError("the oven is cold")
 
 	modules = {
-		"oven_arrival_py_module": SimpleNamespace(install=broken),
-		"shelf_arrival_py_module": SimpleNamespace(install=lambda: [done]),
+		"Oven Arrival": SimpleNamespace(install=broken),
+		"Shelf Arrival": SimpleNamespace(install=lambda: [done]),
 	}
-	monkeypatch.setattr(install_what_arrived_py_module, "_installers", lambda: ["Oven Arrival", "Shelf Arrival"])
-	monkeypatch.setattr(install_what_arrived_py_module.importlib, "import_module", modules.__getitem__)
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": name} for name in modules])
+	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: modules[section["concept"]])
 	failed, other = install_what_arrived_py_module.install_concepts()
 	assert (failed["step"], failed["state"], failed["reason"]) == ("Oven Arrival", "failed", "the oven is cold")
 	assert other == done
 
 
+def test_a_failed_search_leaves_a_step_and_the_final_check_still_runs(bakery: _Grove, tmp_path: Path, monkeypatch) -> None:
+	def unavailable(hook):
+		raise OSError("cannot list files")
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
+	bakery.gives[_ARRIVED] = install_what_arrived_py_module.verdict(install_what_arrived_py_module.install_concepts())
+	result = _arrive(bakery, tmp_path=tmp_path)
+	assert bakery.ran[-1] == _CHECK
+	assert not result["ok"]
+	assert result["steps"][1]["step"] == _ARRIVAL_HOOK
+	assert "cannot list files" in result["reason"]
+
+
 def test_each_consumer_offers_install() -> None:
-	for concept in install_what_arrived_py_module._installers():
-		name = install_what_arrived_py_module.py_lib_py_module.identifier_from_concept(concept) + "_py_module"
-		assert callable(install_what_arrived_py_module.importlib.import_module(name).install)
+	for section in heading_hook_py_module.collect(_ARRIVAL_HOOK):
+		assert callable(heading_hook_py_module.consumer_module(section).install)
 
 
 def test_a_merge_that_brought_nothing_in_is_returned_as_it_is(bakery: _Grove, tmp_path: Path) -> None:
