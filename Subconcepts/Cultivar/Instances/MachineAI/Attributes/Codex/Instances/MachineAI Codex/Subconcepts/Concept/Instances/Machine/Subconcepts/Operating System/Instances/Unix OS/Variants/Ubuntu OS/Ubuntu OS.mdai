@@ -24,11 +24,7 @@ release ID=ubuntu
 
 #### caddy
 
-`caddy`, from Caddy's own `apt` repository.
-
-##### Stop the Service
-
-`systemctl disable --now caddy`, once the package is installed. It starts its service at once, and its own page answers on port 80 of every address until then.
+`caddy`, from Caddy's own `apt` repository. Before installing, read `@Ubuntu OS - Quirks - Caddy Starts During Installation`.
 
 #### claude
 
@@ -77,6 +73,12 @@ release ID=ubuntu
 ---
 
 ## Quirks
+
+### Caddy Starts During Installation
+
+On a fresh install, Caddy's package asks systemd to start the service automatically. The default page can answer on port 80 on every network interface. To keep that page offline, block the first start before installing the package.
+
+If the new service is already serving the default page, `systemctl disable --now caddy` stops it and disables startup at boot.
 
 ### The User Bin Folder Joins PATH at Login
 
