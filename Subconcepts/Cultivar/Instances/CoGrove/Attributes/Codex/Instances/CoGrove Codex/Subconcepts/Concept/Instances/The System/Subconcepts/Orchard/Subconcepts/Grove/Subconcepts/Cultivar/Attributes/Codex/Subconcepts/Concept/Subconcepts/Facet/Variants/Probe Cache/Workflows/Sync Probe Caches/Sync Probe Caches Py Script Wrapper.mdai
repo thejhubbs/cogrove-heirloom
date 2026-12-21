@@ -10,12 +10,10 @@ Regenerate every `@Probe Cache` output from its declaration.
 pycli sync_probe_caches_py_script
 ```
 
-Discovers every `@Probe Cache` declaration via `@System Probe` (`--facet probe_cache`), regenerates all outputs, and commits.
-
 ---
 
 ## Returns
 
-JSON. Exit 0: `{ "generated_count": N, "output_paths": [...], "committed": true }`. Exit 1: `{ "error": "<message>" }`.
+Exit 0 gives `generated_count`, the absolute `output_paths`, whether the sync `committed` changes and the resulting `head`. A second sync with unchanged inputs adds no commit.
 
-While a merge is open in the `@Grove`, each output is written and none is committed, and `committed` is false.
+Exit 1 gives `error`. Finish any open merge or settle the named problem before retrying. The earlier commit stands.

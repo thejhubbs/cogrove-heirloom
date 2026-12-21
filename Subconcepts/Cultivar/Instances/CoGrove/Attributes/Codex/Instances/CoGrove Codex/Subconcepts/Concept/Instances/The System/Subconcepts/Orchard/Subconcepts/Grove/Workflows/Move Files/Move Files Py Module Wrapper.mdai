@@ -10,62 +10,9 @@ import move_files_py_module
 
 ---
 
-## perform_move_and_regenerate
-
-A move made whole: `perform_move`, then every `@Probe Cache` output regenerated, which `@Sync Probe Caches` commits. A move that is refused regenerates nothing.
-
-### Use
-
-```
-perform_move_and_regenerate(
-	old_path=<old_path>,
-	new_path=<new_path>
-)
-```
-
-### Arguments Table
-
-#### old_path
-
-##### Description
-
-As `perform_move` takes it.
-
-##### Required
-
-##### Type
-
-str
-
-#### new_path
-
-##### Description
-
-As `perform_move` takes it.
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-What `perform_move` returns.
-
-#### Type
-
-dict
-
-### Raises
-
-What `perform_move` raises.
-
----
-
 ## perform_move
 
-Plan, make and commit one move, then have `@Concept Py Module` forget the `@Cultivar - Ecosystem` it read before the move. The caller regenerates each `@Probe Cache` output after the last move.
+Plan, make and commit one move, then have `@Concept Py Module` forget the `@Cultivar - Ecosystem` it read before the move.
 
 ### Use
 

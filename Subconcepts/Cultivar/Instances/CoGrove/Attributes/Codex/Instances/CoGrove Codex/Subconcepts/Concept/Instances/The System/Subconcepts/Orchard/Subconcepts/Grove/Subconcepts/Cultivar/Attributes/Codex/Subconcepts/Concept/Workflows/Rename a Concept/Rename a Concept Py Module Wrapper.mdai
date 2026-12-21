@@ -12,7 +12,7 @@ import rename_a_concept_py_module
 
 ## rename
 
-A rename made whole: `plan_rename`, then `execute_rename`, then every `@Probe Cache` output regenerated, which `@Sync Probe Caches` commits. A rename that is refused, or that stops at a move, regenerates nothing. Progress lines go to stderr.
+Plan the rename and execute it through `@Move Files`. Progress lines go to stderr.
 
 ### Use
 
@@ -172,7 +172,7 @@ dict
 
 ## execute_rename
 
-One rename of several: executes a `plan_rename` plan, one `@Move Files` per operation. Each `@Probe Cache` output is left as it was, for a caller that regenerates them once its last rename is made. Progress lines go to stderr.
+One rename of several: executes a `plan_rename` plan, one `@Move Files` per operation. Progress lines go to stderr.
 
 ### Use
 

@@ -10,7 +10,7 @@ def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 
 	try:
-		payload = move_files_py_module.perform_move_and_regenerate(
+		payload = move_files_py_module.perform_move(
 			old_path=args.old_path,
 			new_path=args.new_path,
 		)

@@ -1,8 +1,11 @@
 import json
 import os
+import subprocess
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import py_bootstrap
 
@@ -10,71 +13,120 @@ from mdai_file_py_module import MdaiFile, MdaiHeadingNode
 
 from system_probe_py_module import translate_filter, probe_system, scan_system_probe_records
 import py_lib_py_module
-import grove_version_control_py_module
 import version_control_py_module
-
-
 
 
 # ---------------------------------------------------------------------------
 # Lifecycle
 # ---------------------------------------------------------------------------
-def generate_all() -> dict:
-	output_paths: list[str] = []
 
-	for output_path, text in _render_all():
-		_write_output(output_path, text=text)
-		output_paths.append(output_path)
+def generate_all(*, root: Path | None = None) -> dict:
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	if version_control_py_module.merge_in_progress(root=folder):
+		raise RuntimeError("Conclude the open merge before syncing the probe caches.")
+	head = version_control_py_module.current_commit(root=folder)
+	files = version_control_py_module.files_at(commit=head, root=folder)
+	rendered = _committed_render(files)
+	changed = {rel for rel, text in rendered.items() if files.get(rel) != text.encode("utf-8")}
+	# An output has no declaration left to discover when its owner goes away.
+	parent = version_control_py_module.commit_of(f"{head}^", root=folder)
+	removed = set()
+	if parent:
+		removed = (_declared_paths(parent, root=folder) - rendered.keys()) & files.keys()
+	paths = sorted(changed | removed)
+	if paths:
+		blocked = set(version_control_py_module.uncommitted_paths(root=folder)).intersection(paths)
+		for rel in paths:
+			path = folder / rel
+			if path.resolve() != path or (rel not in files and path.exists()):
+				blocked.add(rel)
+		if blocked:
+			raise RuntimeError("Uncommitted files block the cache update: " + ", ".join(sorted(blocked)))
 
-	# While a merge is open the commit path refuses. The outputs are written
-	# and left for the merge to add and conclude: regenerating is how a
-	# generated file's side of a merge is settled.
-	committed = not version_control_py_module.merge_in_progress()
-	if committed:
-		grove_version_control_py_module.commit_writeset(
-			output_paths,
-			message="Generate probe cache files",
-		)
-
+		for rel in sorted(changed):
+			_write_output(folder / rel, text=rendered[rel])
+		for rel in removed:
+			(folder / rel).unlink()
+		# This writes only the outputs. Going through the author's writeset
+		# again would start another sync.
+		head = version_control_py_module.commit_paths(paths, message="Generate probe cache files", root=folder)
 	return {
-		"generated_count": len(output_paths),
-		"output_paths": [str(p) for p in output_paths],
-		"committed": committed,
+		"generated_count": len(rendered),
+		"output_paths": [str(folder / rel) for rel in rendered],
+		"committed": bool(paths),
+		"head": head,
 	}
 
 
 def stale_outputs() -> list[str]:
-	stale: list[str] = []
-	for output_path, text in _render_all():
-		if _read_output(output_path) != text:
-			stale.append(py_lib_py_module.grove_path(output_path))
-	return stale
-
-
-def output_paths() -> list[Path]:
-	# Read from the declarations alone, so it answers while an output on
-	# disk holds a conflict marker that rendering would trip on.
+	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit())
 	return [
-		_parse_and_validate_declaration_file(decl_path).output_path
-		for decl_path in discover_declarations()
+		rel for rel, text in _committed_render(files).items()
+		if _read_output(py_bootstrap.GROVE_FOLDER_ROOT / rel) != text
 	]
 
 
-def generated_paths() -> set[str]:
-	# A merge uses the `@Grove - Path` to tell a generated file from an authored one.
-	return {py_lib_py_module.grove_path(path) for path in output_paths()}
-
-
-def _render_all() -> list[tuple[Path, str]]:
-	# One scan of the `@Cultivar - Ecosystem` serves every declaration; each probe below
-	# filters it. A scan per declaration made a run seven scans long.
-	system_probe_records = scan_system_probe_records()
-	return [
-		_render_probe_cache_file(
-			declaration_path=decl_path, system_probe_records=system_probe_records
+def _committed_render(files: dict[str, bytes]) -> dict[str, str]:
+	# Use one tree for Python imports, the probe, declarations, preambles
+	# and router bodies. Only the complete render crosses back to the caller.
+	with TemporaryDirectory() as folder:
+		for rel, data in files.items():
+			path = Path(folder) / rel
+			path.parent.mkdir(parents=True, exist_ok=True)
+			path.write_bytes(data)
+		run = subprocess.run(
+			[sys.executable, "-I", "-B", "-c", _RENDER], cwd=folder, capture_output=True,
+			input=json.dumps(list(files)), text=True, encoding="utf-8",
 		)
-		for decl_path in discover_declarations(system_probe_records=system_probe_records)
-	]
+		if run.returncode:
+			raise RuntimeError(run.stderr.strip() or f"Cache rendering exited {run.returncode}")
+		return json.loads(run.stdout)
+
+
+_RENDER = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+import py_bootstrap
+import sync_probe_caches_py_module
+files = {name: Path(name).read_bytes() for name in json.load(sys.stdin)}
+print(json.dumps(sync_probe_caches_py_module.render_files(files)))
+"""
+
+
+def render_files(files: dict[str, bytes]) -> dict[str, str]:
+	records = scan_system_probe_records(files=files, artifacts={})
+	outputs = {}
+	for declaration in discover_declarations(system_probe_records=records):
+		path, text = _render_probe_cache_file(declaration_path=declaration, system_probe_records=records)
+		rel = py_lib_py_module.grove_path(path)
+		if rel in outputs:
+			raise ValueError(f"Two declarations would write {rel}")
+		outputs[rel] = text
+	return outputs
+
+
+def _declared_paths(commit: str, *, root: Path) -> set[str]:
+	# A merge needs the names before the new generator can run.
+	paths = version_control_py_module.paths_containing(
+		"## Cache Declaration", commit=commit, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/* Probe Cache.mdai", root=root,
+	)
+	outputs = set()
+	for path in paths:
+		doc = MdaiFile.from_text(version_control_py_module.text_at(path, commit=commit, root=root))
+		outputs.add(_output_path(root / path, doc=doc, root=root).relative_to(root).as_posix())
+	return outputs
+
+
+def output_paths(*, root: Path | None = None) -> list[Path]:
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	commit = version_control_py_module.current_commit(root=folder)
+	return [folder / path for path in sorted(_declared_paths(commit, root=folder))]
+
+
+def generated_paths(*, root: Path | None = None) -> set[str]:
+	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
+	return {path.relative_to(folder).as_posix() for path in output_paths(root=folder)}
 
 
 def discover_declarations(*, system_probe_records: list[dict] | None = None) -> list[Path]:
@@ -157,9 +209,10 @@ def _read_output(path: Path) -> str | None:
 
 def _write_output(path: Path, *, text: str) -> None:
 	path.parent.mkdir(parents=True, exist_ok=True)
-	tmp = path.with_name(path.name + ".tmp")
-	tmp.write_bytes(text.encode("utf-8"))
-	os.replace(tmp, path)
+	with NamedTemporaryFile(dir=path.parent, delete_on_close=False) as tmp:
+		tmp.write(text.encode("utf-8"))
+		tmp.close()
+		os.replace(tmp.name, path)
 
 
 @dataclass
@@ -196,23 +249,21 @@ def _parse_and_validate_declaration_file(path: Path) -> _DeclarationArguments:
 		)
 	template_config = _TEMPLATES[entry_template.mdai_heading_body_text]
 
-	# A root output sits where the tool that reads it looks. Every other
-	# `@Probe Cache Output` sits beside its declaration.
-	root_output_name = declaration_mdai_body_section.get_mdai_heading("root_output_name", required=False)
-	if root_output_name is None:
-		output_path = path.with_name(f"{path.stem} Output.mdai")
-	elif "/" in root_output_name.mdai_heading_body_text or "\\" in root_output_name.mdai_heading_body_text:
-		raise ValueError(
-			f"`root_output_name` {root_output_name.mdai_heading_body_text!r} is not a bare file name in declaration file: `{path}`."
-		)
-	else:
-		output_path = py_bootstrap.GROVE_FOLDER_ROOT / root_output_name.mdai_heading_body_text
-
 	return _DeclarationArguments(
 		probe_filter=probe_filter.mdai_heading_body_text,
 		template_config=template_config,
-		output_path=output_path,
+		output_path=_output_path(path, doc=doc, root=py_bootstrap.GROVE_FOLDER_ROOT),
 	)
+
+
+def _output_path(path: Path, *, doc: MdaiFile, root: Path) -> Path:
+	field = doc.get_mdai_heading("Cache Declaration", "root_output_name", required=False)
+	if field is None:
+		return path.with_name(f"{path.stem} Output.mdai")
+	name = field.mdai_heading_body_text
+	if not name or Path(name).name != name or name in {"..", ".git"} or "\\" in name:
+		raise ValueError(f"`root_output_name` {name!r} is not a bare file name in declaration file: `{path}`.")
+	return root / name
 
 
 # ---------------------------------------------------------------------------

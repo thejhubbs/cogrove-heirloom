@@ -100,16 +100,16 @@ def _read_files(root: Path) -> list[tuple[str, str, str]]:
 	return files
 
 
-def _shared_specs(provider: str, *, commit: str) -> list[tuple[str, str, str]]:
+def _shared_specs(provider: str, *, commit: str, root: Path | None) -> list[tuple[str, str, str]]:
 	# The provider's own title and every consumer's reference name the
 	# provider. Search that commit alone, even while its files are being edited.
 	files = []
 	for path in version_control_py_module.paths_containing(
-		provider, commit=commit, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/*{MDAI_SUFFIX}"
+		provider, commit=commit, root=root, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/*{MDAI_SUFFIX}"
 	):
 		spec = Path(path)
 		if spec.stem == spec.parent.name and not py_lib_py_module.is_artifact_path(path):
-			text = version_control_py_module.text_at(path, commit=commit)
+			text = version_control_py_module.text_at(path, commit=commit, root=root)
 			if text is None:
 				raise RuntimeError(f"Could not read {path} at {commit}")
 			files.append((spec.stem, path, text))
@@ -131,14 +131,14 @@ def one_scan() -> Iterator[None]:
 			_read.reset(token)
 
 
-def collect(heading_hook: str, *, shared_specs_at: str | None = None) -> list[dict]:
+def collect(heading_hook: str, *, shared_specs_at: str | None = None, root: Path | None = None) -> list[dict]:
 	hook = _hook_reference(heading_hook)
 	mention = f"@{hook[0]}"
 	sections: list[dict] = []
 	files = (
 		_read.get()(py_bootstrap.GROVE_FOLDER_ROOT)
 		if shared_specs_at is None
-		else _shared_specs(hook[0], commit=shared_specs_at)
+		else _shared_specs(hook[0], commit=shared_specs_at, root=root)
 	)
 	_check_provider(hook, files=files)
 	for concept, path, text in files:
@@ -185,6 +185,7 @@ class Hook:
 	on_error: Literal["warn", "fail"]
 	problem: Callable[[object], str | None] | None = None
 	shared_specs_at: Callable[[object], str] | None = None
+	root: Path | None = None
 
 	def __post_init__(self) -> None:
 		if self.on_error not in ("warn", "fail"):
@@ -205,7 +206,7 @@ class Hook:
 			if self.shared_specs_at is None:
 				sections = collect(self.reference)
 			else:
-				sections = collect(self.reference, shared_specs_at=self.shared_specs_at(result))
+				sections = collect(self.reference, shared_specs_at=self.shared_specs_at(result), root=self.root)
 		except Exception as exc:
 			return [Response(reference=self.reference, section=None, status=self.on_error, error=_message(exc))]
 

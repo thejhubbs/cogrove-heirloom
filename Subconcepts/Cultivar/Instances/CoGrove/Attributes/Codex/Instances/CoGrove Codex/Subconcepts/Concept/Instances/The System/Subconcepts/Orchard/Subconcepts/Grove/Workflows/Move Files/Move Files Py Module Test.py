@@ -99,6 +99,7 @@ def test_a_move_that_keeps_the_files_name_rewrites_nothing(fresh_shop: Path) -> 
 		"total_asset_rows_rewritten": 0,
 		"h1_rewritten": False,
 		"committed": version_control_py_module.current_commit(root=_grove(fresh_shop)),
+		"regenerated": True,
 	}
 
 
@@ -567,7 +568,7 @@ def test_a_row_of_an_assets_table_is_left_when_its_file_leaves_the_folder(fresh_
 	assert payload["asset_rewrites"] == {}
 
 
-# perform_move_and_regenerate
+# perform_move
 #
 # We move a folder of the shop, and each Probe Cache output is regenerated...
 
@@ -578,8 +579,9 @@ def test_the_py_module_probe_cache_names_a_moved_py_module_at_its_new_path(fresh
 	(fresh_shop / "Subconcepts/Fancy Gadget/Subconcepts").mkdir()
 	old = _at("Subconcepts/Backroom Widget")
 	new = _at("Subconcepts/Fancy Gadget/Subconcepts/Backroom Widget")
-	payload = move_files_py_module.perform_move_and_regenerate(old_path=old, new_path=new)
+	payload = move_files_py_module.perform_move(old_path=old, new_path=new)
 	assert payload["new_path"] == new
+	assert payload["cache_commit"] == version_control_py_module.current_commit()
 	cache = _text(_grove(fresh_shop) / "Module Probe Cache Output.mdai")
 	assert f"{new}/Backroom Widget Py Module.py" in cache
 	assert f"{old}/Backroom Widget Py Module.py" not in cache
@@ -593,7 +595,7 @@ def test_a_refused_move_regenerates_nothing(shop: Path, monkeypatch: pytest.Monk
 
 	monkeypatch.setattr(sync_probe_caches_py_module, "generate_all", regenerate)
 	with _refused(shop, reason="old_path not found"):
-		move_files_py_module.perform_move_and_regenerate(
+		move_files_py_module.perform_move(
 			old_path=_at("Customer Complaint.mdai"),
 			new_path=_at("Subconcepts/Customer Complaint.mdai"),
 		)
@@ -750,9 +752,8 @@ def test_an_edit_before_the_private_save_stays_out_of_both_histories(fresh_shop:
 		return save(paths, message=message)
 
 	monkeypatch.setattr(artifact_history_py_module, "after_writeset", edit_after_shared_acceptance)
-	monkeypatch.setattr(sync_probe_caches_py_module, "generate_all", lambda: pytest.fail("continued after a failure"))
 	with pytest.raises(ValueError, match=_LAUNCH_NOTES):
-		move_files_py_module.perform_move_and_regenerate(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+		move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
 	assert _text(notes) == "A later draft"
 	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _LAUNCH_NOTES_TEXT
 	assert _ASSEMBLE in _tracked(fresh_shop) and _LAUNCH_NOTES not in _tracked(fresh_shop)
@@ -963,6 +964,7 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 			_write(root / path, text=text)
 		_write(grove / _SHOP_SIGN, text="Fancy Gadgets\n")
 		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
+		sync_probe_caches_py_module.generate_all()
 		yield root
 
 

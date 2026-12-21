@@ -46,7 +46,7 @@ str
 
 ### Exit 0
 
-JSON with operation stats, the per-move `operations` list, rewrite totals, `concept_rewrites`, and `next_step`. Each tracked file the run changed is committed, each `@Probe Cache` output included, so its caller commits none of them.
+JSON with operation stats, the per-move `operations` list, rewrite totals, `concept_rewrites`, and `next_step`. Each move reports its shared changes under `@Grove Version Control - Commit`. A cache failure goes to stderr with the retry command.
 
 ### Exit 1
 

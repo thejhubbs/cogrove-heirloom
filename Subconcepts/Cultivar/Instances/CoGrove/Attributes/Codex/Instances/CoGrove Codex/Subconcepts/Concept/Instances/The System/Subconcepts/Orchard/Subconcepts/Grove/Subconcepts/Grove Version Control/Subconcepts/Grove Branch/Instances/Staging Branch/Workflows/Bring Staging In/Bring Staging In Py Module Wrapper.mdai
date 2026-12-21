@@ -16,7 +16,7 @@ import bring_staging_in_py_module
 
 `@Grove Version Control Py Module Wrapper - merge_in` brings the `@Staging Branch` into the current `@Version Control Branch`. The merge changes nothing when the current `@Version Control Branch` already contains every commit on the `@Staging Branch`. With no commits of its own, the current `@Version Control Branch` fast-forwards to the `@Staging Branch`. Otherwise, a preview checks for conflicts before the merge opens.
 
-If only generated files conflict, `bring_staging_in` merges, regenerates the files in the same process with `@Sync Probe Caches Py Module Wrapper - generate_all` and concludes the merge in one call. A conflict in an authored file blocks the merge unless `open_merge` is set. `bring_staging_in` concludes or aborts only a merge it opened itself.
+If only generated files conflict, `bring_staging_in` commits the merge and runs `@Sync Probe Caches` in one call. A conflict in an authored file blocks the merge unless `open_merge` is set. `bring_staging_in` concludes or aborts only a merge it opened itself.
 
 `bring_staging_in`, `conclude_merge` and `abort_merge` each hold the folder's merge lock for the entire call through `@Grove Version Control Py Module Wrapper - merge_turn`. If another call holds the lock, the new call returns `busy` and changes nothing, regardless of who called it. The `@Grove - Primary` and each `@Work Grove` have separate locks. A process releases its lock as soon as it exits.
 
@@ -64,7 +64,7 @@ dict
 
 `conclude_merge` completes a merge that `bring_staging_in` opened. Like `bring_staging_in`, `conclude_merge` takes the merge lock and installs what arrived, without asking the remote again.
 
-`conclude_merge` restores the local version of each conflicting generated file. If a file the merge added or left unmerged still contains a conflict marker, `conclude_merge` returns `unresolved` and leaves the merge open. Otherwise, `conclude_merge` regenerates the files and commits the merge with the resolutions, the generated files and the original message.
+`conclude_merge` restores the local version of each conflicting generated file. If a file the merge added or left unmerged still contains a conflict marker, `conclude_merge` returns `unresolved` and leaves the merge open. Otherwise, `conclude_merge` commits the resolutions with the original message and runs `@Sync Probe Caches`.
 
 ### Use
 

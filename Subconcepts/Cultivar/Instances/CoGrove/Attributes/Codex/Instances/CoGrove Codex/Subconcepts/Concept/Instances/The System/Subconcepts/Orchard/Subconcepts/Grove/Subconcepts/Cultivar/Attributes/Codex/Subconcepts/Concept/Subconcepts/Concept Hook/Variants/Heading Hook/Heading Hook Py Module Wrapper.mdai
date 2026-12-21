@@ -21,7 +21,8 @@ For an `@Artifact`, `collect` takes the path and the text from one `@Artifact Hi
 ```
 collect(
 	<heading_hook>,
-	shared_specs_at=<shared_specs_at>
+	shared_specs_at=<shared_specs_at>,
+	root=<root>
 )
 ```
 
@@ -50,6 +51,20 @@ For a hook declared and answered on shared `@Spec`s alone, supply the id of the 
 ##### Type
 
 str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Description
+
+The folder that holds the commit named by `shared_specs_at`.
+
+##### Type
+
+Path | None
 
 ##### Default
 
@@ -162,6 +177,10 @@ Where a response can report a problem by returning normally, supply `problem(val
 ### shared_specs_at
 
 Supply `shared_specs_at(result)` to give `## collect` the shared commit to search. The argument is the result of the operation, or `None` before the operation.
+
+### root
+
+Supply the receiving folder when `shared_specs_at` names a commit there.
 
 ### gather
 

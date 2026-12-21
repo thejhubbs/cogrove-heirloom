@@ -7,7 +7,6 @@ import concept_py_module
 import concept_reference_py_module
 import move_files_py_module
 import py_lib_py_module
-import sync_probe_caches_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -316,8 +315,4 @@ def rename(
 	plan = plan_rename(
 		old_path=old_path, new_name=new_name, recursive=recursive
 	)
-	payload = execute_rename(plan)
-	# A `@Probe Cache` output holds each path as it was read before the
-	# rename, and a name reaches its file through one.
-	sync_probe_caches_py_module.generate_all()
-	return payload
+	return execute_rename(plan)

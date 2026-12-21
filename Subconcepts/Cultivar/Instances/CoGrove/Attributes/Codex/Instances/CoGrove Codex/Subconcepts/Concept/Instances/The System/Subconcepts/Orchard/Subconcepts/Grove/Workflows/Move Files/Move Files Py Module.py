@@ -52,7 +52,10 @@ def _detected_newline(raw: str) -> str:
 def _sources(private: artifact_history_py_module.ArtifactSnapshot) -> Iterator[tuple[str, bytes]]:
 	# A draft may add the reference, remove it, or delete its file.
 	# Look at both versions so the move can name every draft in its way.
+	generated = sync_probe_caches_py_module.generated_paths()
 	for rel in dict.fromkeys([*py_lib_py_module.listed_paths(), *private.paths()]):
+		if rel in generated:
+			continue
 		path = py_bootstrap.GROVE_FOLDER_ROOT / rel
 		if path.suffix not in _PROGRAMMATIC_TOKEN_SUFFIXES:
 			continue
@@ -589,15 +592,3 @@ def perform_move(
 	finally:
 		# A late edit may have stopped the operation after a move on disk.
 		concept_py_module.forget_ecosystem()
-
-
-def perform_move_and_regenerate(
-	*,
-	old_path: str,
-	new_path: str,
-) -> dict:
-	payload = perform_move(old_path=old_path, new_path=new_path)
-	# A `@Probe Cache` output holds each path as it was read before the
-	# move, and a name reaches its file through one.
-	sync_probe_caches_py_module.generate_all()
-	return payload

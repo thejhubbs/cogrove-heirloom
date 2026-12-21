@@ -118,12 +118,12 @@ def test_only_the_merge_needs_a_new_commit_when_the_files_already_match(grove: P
 	with grove_version_control_py_module.merge_turn() as mine:
 		assert mine
 		opened = grove_version_control_py_module.merge_in(
-			theirs, label="theirs", base={}, generated_paths=set, regenerate=list, open_merge=True
+			theirs, label="theirs", base={}, generated_paths=set, open_merge=True
 		)
 		assert opened["status"] == "opened"
 		shared.write_text("revised wording", encoding="utf-8")
 		result = grove_version_control_py_module.conclude_merge_in(
-			base={}, generated_paths=set, regenerate=list
+			base={}, generated_paths=set
 		)
 
 	assert result["status"] == "brought_in"

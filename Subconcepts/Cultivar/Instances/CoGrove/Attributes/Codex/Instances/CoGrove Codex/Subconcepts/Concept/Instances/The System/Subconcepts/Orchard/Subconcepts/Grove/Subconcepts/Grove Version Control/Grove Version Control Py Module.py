@@ -157,6 +157,7 @@ def _commit_writeset(
 		consumer = heading_hook_py_module.consumer_module(section)
 		return consumer.after_writeset(paths.copy(), message=message)
 
+	previous = version_control_py_module.commit_of("HEAD") if shared else None
 	outcome = heading_hook_py_module.run(
 		operation=lambda _: version_control_py_module.commit_paths(shared, message=message),
 		after=[heading_hook_py_module.Hook(
@@ -172,7 +173,32 @@ def _commit_writeset(
 	report = _private_report(private, responses=outcome.after)
 	if report is not None:
 		result["artifact_history"] = report
+	if shared and previous != outcome.result:
+		result.update(_regenerate(outcome.result))
 	return result
+
+
+def _regenerate(head: str, *, root: Path | None = None) -> dict:
+	def respond(section: dict, _commit: object) -> dict:
+		return heading_hook_py_module.consumer_module(section).generate_all(root=root)
+
+	outcome = heading_hook_py_module.run(
+		operation=lambda _: head,
+		after=[heading_hook_py_module.Hook(
+			reference="`@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`",
+			respond=respond, on_error="warn", shared_specs_at=lambda commit: commit, root=root,
+		)],
+	)
+	errors = [response.error for response in outcome.after if response.error]
+	if errors:
+		reason = "\n".join(errors) + " Retry with `pycli sync_probe_caches_py_script`."
+		print(f"Commit {head} stands. {reason}", file=sys.stderr)
+		return {"regenerated": False, "regenerate_error": reason}
+	report = {"regenerated": bool(outcome.after)}
+	for response in outcome.after:
+		if response.value.get("committed"):
+			report["cache_commit"] = response.value["head"]
+	return report
 
 
 def _private_report(private: list[str], *, responses: list[heading_hook_py_module.Response]) -> dict | None:
@@ -312,7 +338,6 @@ def merge_in(
 	label: str,
 	base: dict,
 	generated_paths: Callable[[], set[str]],
-	regenerate: Callable[[], list[str]],
 	open_merge: bool = False,
 	merge_as: str | None = None,
 	message: str | None = None,
@@ -364,7 +389,7 @@ def merge_in(
 		)
 	if fast_forward:
 		version_control_merge_py_module.fast_forward(commit, expected=head, root=root)
-		return _brought_in(base, old_head=head, fast_forward=True, regenerated=False, root=root)
+		return _brought_in(base, old_head=head, fast_forward=True, root=root)
 
 	generated = set(generated_paths())
 	authored = [path for path in conflicts if path not in generated]
@@ -378,7 +403,6 @@ def merge_in(
 			label=label,
 			old_head=head,
 			generated=generated,
-			regenerate=regenerate,
 			open_merge=open_merge,
 			root=root,
 		)
@@ -393,7 +417,6 @@ def conclude_merge_in(
 	*,
 	base: dict,
 	generated_paths: Callable[[], set[str]],
-	regenerate: Callable[[], list[str]],
 	root: Path | None = None,
 ) -> dict:
 	if not version_control_py_module.merge_in_progress(root=root):
@@ -409,7 +432,7 @@ def conclude_merge_in(
 			reason="These files still hold a conflict marker: " + ", ".join(marked),
 			conflicts=marked,
 		)
-	return _conclude(base, old_head=head, generated=generated, regenerate=regenerate, root=root)
+	return _conclude(base, old_head=head, root=root)
 
 
 def abort_merge_in(*, base: dict, root: Path | None = None) -> dict:
@@ -425,7 +448,6 @@ def _settle(
 	label: str,
 	old_head: str,
 	generated: set[str],
-	regenerate: Callable[[], list[str]],
 	open_merge: bool,
 	root: Path | None,
 ) -> dict:
@@ -444,7 +466,7 @@ def _settle(
 			"status": "opened",
 			"conflicts": authored,
 		}
-	return _conclude(base, old_head=old_head, generated=generated, regenerate=regenerate, root=root)
+	return _conclude(base, old_head=old_head, root=root)
 
 
 def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
@@ -460,30 +482,11 @@ def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
 	return "The merge it had opened was aborted."
 
 
-def _conclude(
-	base: dict,
-	*,
-	old_head: str,
-	generated: set[str],
-	regenerate: Callable[[], list[str]],
-	root: Path | None,
-) -> dict:
-	# If the merged files cannot regenerate, keep the local outputs
-	# and let the `@Quality Gate` report the break.
-	regenerate_error = None
-	try:
-		generated = generated | set(regenerate())
-	except Exception as exc:  # noqa: BLE001 - reported, and the gate judges it
-		regenerate_error = f"{type(exc).__name__}: {exc}"
-	version_control_merge_py_module.finish_merge(include=generated, root=root)
-	return _brought_in(
-		base,
-		old_head=old_head,
-		fast_forward=False,
-		regenerated=regenerate_error is None,
-		regenerate_error=regenerate_error,
-		root=root,
-	)
+def _conclude(base: dict, *, old_head: str, root: Path | None) -> dict:
+	# Conflicts in outputs already hold our side. Never add clean outputs
+	# from disk alongside the author's resolutions.
+	version_control_merge_py_module.finish_merge(include=set(), root=root)
+	return _brought_in(base, old_head=old_head, fast_forward=False, root=root)
 
 
 def _brought_in(
@@ -491,24 +494,21 @@ def _brought_in(
 	*,
 	old_head: str,
 	fast_forward: bool,
-	regenerated: bool,
-	regenerate_error: str | None = None,
 	root: Path | None,
 ) -> dict:
-	head = version_control_py_module.current_commit(root=root)
-	result = {
+	merge = version_control_py_module.current_commit(root=root)
+	sync = {"regenerated": False} if fast_forward else _regenerate(merge, root=root)
+	head = sync.get("cache_commit", merge)
+	return {
 		**base,
 		"ok": True,
 		"status": "brought_in",
 		"head": head,
 		"fast_forward": fast_forward,
-		"regenerated": regenerated,
+		**sync,
 		"changed": version_control_py_module.changed_paths(old=old_head, new=head, root=root),
 		"stranded_artifacts": stranded_artifacts(old_head=old_head, head=head, root=root),
 	}
-	if regenerate_error is not None:
-		result["regenerate_error"] = regenerate_error
-	return result
 
 
 def _merge_refused(base: dict, *, status: str, reason: str, **extra: list[str]) -> dict:

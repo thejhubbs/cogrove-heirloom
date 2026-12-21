@@ -46,9 +46,9 @@ str
 
 JSON object with statistics from the move. A refusal or failure returns `{"error": <message>}` with exit 1.
 
-The result includes the commit report from `@Commit a Writeset Py Script Wrapper - Returns`. A successful move also regenerates and commits each `@Probe Cache` output. An open merge, a draft in the way or a move that would expose an `@Artifact` stops the operation before the first move.
+The result includes the commit report from `@Commit a Writeset Py Script Wrapper - Returns`. An open merge, a draft in the way or a move that would expose an `@Artifact` stops the operation before the first move.
 
-If the private save fails after the shared commit, retry the private paths named in the error with `@Commit a Writeset`. Run `@Sync Probe Caches` after the retry.
+If the private save fails after the shared commit, retry the private paths named in the error with `@Commit a Writeset`.
 
 ---
 

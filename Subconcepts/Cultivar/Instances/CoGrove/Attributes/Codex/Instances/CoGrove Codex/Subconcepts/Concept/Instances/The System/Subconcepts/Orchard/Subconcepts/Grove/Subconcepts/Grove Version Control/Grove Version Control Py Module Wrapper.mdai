@@ -147,7 +147,7 @@ list[str]
 
 ### Returns
 
-The result includes `committed` with the shared commit id and, for a writeset with private files, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the private files committed checks `artifact_history.committed` before proceeding.
+The result includes the sync report from `@Commit a Writeset Py Script Wrapper - Returns` after a new shared commit, `committed` with the author’s commit id and, for a writeset with private files, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the private files committed checks `artifact_history.committed` before proceeding.
 
 #### Type
 
@@ -702,7 +702,7 @@ Merge `commit` into the current `@Version Control Branch` of the `@Grove` with t
 
 Before opening a merge, `merge_in` lists any work that the merge would include or overwrite through `@Version Control Merge Py Module Wrapper - merge_blockers`. If untracked files block the merge, the refusal lists each path returned by `untracked_in_the_way`.
 
-If a preview finds conflicts only in generated files, `merge_in` merges, regenerates the files and concludes the merge in one call. A conflict in any other file blocks the merge unless `open_merge` is set. `merge_in` concludes or aborts only a merge it opened itself.
+If a preview finds conflicts only in generated files, `merge_in` commits the merge and regenerates the outputs in one call. A conflict in any other file blocks the merge unless `open_merge` is set. `merge_in` concludes or aborts only a merge it opened itself.
 
 ### Use
 
@@ -712,7 +712,6 @@ merge_in(
 	label=<label>,
 	base=<base>,
 	generated_paths=<generated_paths>,
-	regenerate=<regenerate>,
 	open_merge=<open_merge>,
 	merge_as=<merge_as>,
 	message=<message>,
@@ -771,18 +770,6 @@ dict
 ##### Type
 
 Callable[[], set[str]]
-
-#### regenerate
-
-##### Description
-
-Called without arguments while the merge is open, `regenerate` rewrites the generated files from the merged tree and returns the paths it wrote relative to the folder root. If `regenerate` raises an exception, the merge finishes with the local version of each conflicting generated file and the result explains why.
-
-##### Required
-
-##### Type
-
-Callable[[], list[str]]
 
 #### open_merge
 
@@ -858,7 +845,7 @@ dict
 
 Hold the folder's merge lock while concluding a merge that `merge_in` left open. `conclude_merge_in` restores the local version of each conflicting generated file. If a file the merge added or left unmerged still contains a conflict marker, `conclude_merge_in` returns `unresolved` and leaves the merge open.
 
-Otherwise, `conclude_merge_in` regenerates the files and commits the merge with the resolutions, the generated files and the original message.
+Otherwise, `conclude_merge_in` commits the resolutions with the original message and regenerates the outputs.
 
 ### Use
 
@@ -866,7 +853,6 @@ Otherwise, `conclude_merge_in` regenerates the files and commits the merge with 
 conclude_merge_in(
 	base=<base>,
 	generated_paths=<generated_paths>,
-	regenerate=<regenerate>,
 	root=<root>
 )
 ```
@@ -896,18 +882,6 @@ dict
 ##### Type
 
 Callable[[], set[str]]
-
-#### regenerate
-
-##### Description
-
-Called without arguments while the merge is open, `regenerate` rewrites the generated files from the merged tree and returns the paths it wrote relative to the folder root. If `regenerate` raises an exception, the merge finishes with the local version of each conflicting generated file and the result explains why.
-
-##### Required
-
-##### Type
-
-Callable[[], list[str]]
 
 #### root
 

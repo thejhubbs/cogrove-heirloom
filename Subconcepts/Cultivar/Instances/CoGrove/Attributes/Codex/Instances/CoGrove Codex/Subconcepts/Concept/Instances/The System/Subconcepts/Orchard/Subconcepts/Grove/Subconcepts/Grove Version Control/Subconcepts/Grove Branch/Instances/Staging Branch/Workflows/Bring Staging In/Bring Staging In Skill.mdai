@@ -40,7 +40,7 @@ A `busy` result means another run is using this folder, often in another `@AI Se
 
 #### What Arrived
 
-Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true. A `regenerate_error` means the merged tree breaks one of the `@Mdai Linter Standard - Ecosystem Rules`, so use `@Run a Quality Gate Pass Skill` to fix the violation with an ordinary commit.
+Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true. A `regenerate_error` leaves the merge commit in place. Settle the cause it names and retry `pycli sync_probe_caches_py_script`. A draft blocking an output stays with its owner.
 
 On `unfinished`, the changes are already in place and `reason` lists the remaining steps. Retry a failed step if the error looks temporary, such as an unreachable package index. Each step on hold needs your judgment. If `@The User` would lose anything by proceeding, ask them to decide too.
 

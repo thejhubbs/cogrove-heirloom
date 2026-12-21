@@ -26,13 +26,13 @@ Every `@Probe Cache` is two files: the declaration, written as `@Codex` content,
 
 ## In Each Commit
 
-Every commit that holds a `@Probe Cache` also holds the `@Probe Cache Output` its declaration produces from the files in that commit.
+Each `@Probe Cache Output` reflects the shared files, declaration and generator of one commit. `@Sync Probe Caches - Regenerates After a Commit` keeps the output current under `@Grove Version Control - Commit`.
 
 ---
 
 ## Earns Its Place
 
-A `@Concept` carries a `@Probe Cache` when its readers need the result of a `@System Probe` filter ready to use as soon as they receive a commit.
+A `@Concept` carries a `@Probe Cache` when its readers need the result of a `@System Probe` filter ready to use without scanning the whole `@Grove`.
 
 ---
 

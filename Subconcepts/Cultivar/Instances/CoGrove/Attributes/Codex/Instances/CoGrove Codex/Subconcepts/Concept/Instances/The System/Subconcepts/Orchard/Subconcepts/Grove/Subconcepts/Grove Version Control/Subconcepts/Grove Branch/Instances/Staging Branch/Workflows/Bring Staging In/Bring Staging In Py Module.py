@@ -1,7 +1,4 @@
-from pathlib import Path
-
 import install_what_arrived_py_module
-import py_lib_py_module
 import sync_probe_caches_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
@@ -28,7 +25,6 @@ def bring_staging_in(*, open_merge: bool = False) -> dict:
 				label="the `@Staging Branch`",
 				base=base,
 				generated_paths=sync_probe_caches_py_module.generated_paths,
-				regenerate=_regenerate,
 				open_merge=open_merge,
 				merge_as=_STAGING_BRANCH,
 			)
@@ -43,7 +39,6 @@ def conclude_merge() -> dict:
 			grove_version_control_py_module.conclude_merge_in(
 				base=_base(),
 				generated_paths=sync_probe_caches_py_module.generated_paths,
-				regenerate=_regenerate,
 			)
 		)
 
@@ -53,11 +48,6 @@ def abort_merge() -> dict:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(_base())
 		return grove_version_control_py_module.abort_merge_in(base=_base())
-
-
-def _regenerate() -> list[str]:
-	written = sync_probe_caches_py_module.generate_all()["output_paths"]
-	return [py_lib_py_module.grove_path(Path(path)) for path in written]
 
 
 def _follow_remote() -> dict:
