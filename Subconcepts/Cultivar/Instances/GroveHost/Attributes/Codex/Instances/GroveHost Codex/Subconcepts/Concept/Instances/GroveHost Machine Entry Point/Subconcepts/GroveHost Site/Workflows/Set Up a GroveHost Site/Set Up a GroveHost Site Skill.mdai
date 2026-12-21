@@ -39,13 +39,15 @@ Agree with `@The User` on what to show at the hostname of this `@Grove` and who 
 
 ### Learn What It Shows Now
 
-Read `@GroveHost Site` and `@GroveHost Site Standard`, then the `@GroveHost Site Artifact` if the `@Grove` has one. Be ready to tell `@The User` what the `@Grove` shows now and whether it can serve a folder they name.
+Read `@GroveHost Site` and `@GroveHost Site Standard`, then read the committed `@GroveHost Site Artifact` with `@Artifact History Py Script Wrapper - Read Invocation`. Be ready to tell `@The User` what the `@Grove` shows now and whether it can serve a folder they name.
 
 ---
 
 ## The Steps
 
 ### Settle the Declaration
+
+Use `@Artifact History Py Script Wrapper - Check Invocation` on the declaration before writing. Where a draft exists, leave it with its author until they settle it.
 
 Agree with `@The User` on which folder to show and whether to ask a `@Visitor` for a password, then use the `@GroveHost Site File Template` to write those choices in the `@GroveHost Site Artifact`.
 
@@ -56,6 +58,10 @@ If the folder breaks a rule in `@GroveHost Site Standard - Declared Folder`, exp
 Follow `@Env File Standard - Writing a Value` when you give `@The User` the line from `@GroveHost Site Standard - Password`.
 
 Wait for `@The User` to confirm they have written the password because a `@Grove` that requires a password cannot be served without it. If setup ends without confirmation, warn `@The User` that the next sync, whoever runs it, will stop the `@Grove` from answering until they write the password.
+
+### Commit the Declaration
+
+Run `@Commit a Writeset` in the `@Grove - Primary` with the `@GroveHost Site Artifact` alone. Keep the password in the `.env` file. Check `artifact_history` in `@Commit a Writeset Py Script Wrapper - Returns` for the declaration path and a private commit ID. If either is missing or the save fails, report the path and the reason. Stop before the sync until a retry succeeds.
 
 ### Serve It
 

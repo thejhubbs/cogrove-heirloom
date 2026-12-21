@@ -6,8 +6,10 @@ import pytest
 
 import py_bootstrap
 
+import grovehost_program_py_module
 import grovehost_site_py_module
 import operating_system_py_module
+import artifact_history_py_module
 import orchard_py_module
 
 
@@ -249,7 +251,11 @@ def test_an_orchard_under_a_dot_folder_serves_no_grove(machine: _Machine) -> Non
 	],
 )
 def test_a_declaration_that_cannot_be_read_is_not_served(machine: _Machine, written: bytes) -> None:
-	_declaration(machine.sandbox).write_bytes(written)
+	path = _declaration(machine.sandbox)
+	path.write_bytes(written)
+	artifact_history_py_module.commit_paths(
+		[path.relative_to(machine.sandbox).as_posix()], root=machine.sandbox, message="Break the declaration",
+	)
 	listed = machine.listed()
 	sandbox = _grove(listed, name="Sandbox")
 	assert sandbox["served"] is False
@@ -404,12 +410,12 @@ class _Machine:
 # itself sits under a dot-folder, no `@Grove` of it could be served, and there
 # is no such `@Machine` to stage.
 @pytest.fixture
-def machine(tmp_path: Path, stage_orchard) -> _Machine:
+def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	if any(part.startswith(".") for part in tmp_path.parts):
 		pytest.skip(f"the temporary folder sits under a dot-folder: {tmp_path}")
 	home = tmp_path / "home/robin"
 	staged = _Machine(home=home, orchard=home / "Orchard")
-	stage_orchard(staged.orchard, ("Guest Book", "Sandbox"))
+	stage_committed_orchard(staged.orchard, ("Guest Book", "Sandbox"))
 	staged.page.mkdir(parents=True)
 	(staged.page / "index.html").write_text("<h1>This <code>@Grove</code> has nothing to show yet.</h1>\n", encoding="utf-8")
 	(staged.sandbox / "Web").mkdir()
@@ -460,6 +466,7 @@ def _declare(grove: Path, *, folder: str | None = None, password: bool = False) 
 	path = _declaration(grove)
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text("# GroveHost Site Artifact\n\n---\n" + "\n---\n".join(sections), encoding="utf-8")
+	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a site")
 
 
 # One `@Grove` of a list, by its name.
@@ -475,3 +482,21 @@ def _texts(folder: Path) -> dict[str, str]:
 		for path in sorted(folder.rglob("*"))
 		if path.is_file()
 	}
+
+
+def test_site_and_program_use_one_version_per_grove(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	read = grovehost_program_py_module.declared_grovehost_program
+
+	def read_then_change(grove: Path):
+		program = read(grove)
+		if grove == machine.sandbox:
+			_declare(grove, folder="Preview")
+		return program
+
+	(machine.sandbox / "Preview").mkdir()
+	with monkeypatch.context() as patch:
+		patch.setattr(grovehost_program_py_module, "declared_grovehost_program", read_then_change)
+		first = machine.listed()
+	assert _grove(first, name="Sandbox")["folder"] == str(machine.sandbox / "Web")
+	assert _grove(first, name="Guest Book")["folder"] == str(machine.guest_book / "Pages")
+	assert _grove(machine.listed(), name="Sandbox")["folder"] == str(machine.sandbox / "Preview")

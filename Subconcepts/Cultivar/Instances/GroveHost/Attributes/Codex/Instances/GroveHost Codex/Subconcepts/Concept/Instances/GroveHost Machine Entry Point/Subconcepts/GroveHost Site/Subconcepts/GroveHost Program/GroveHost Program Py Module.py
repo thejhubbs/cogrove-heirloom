@@ -4,6 +4,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import py_lib_py_module
@@ -43,10 +44,11 @@ def _hold_to_declaration(*, service: str, arguments: Sequence[str]) -> None:
 
 def declared_grovehost_program(grove: Path) -> dict | None:
 	path = _declaration_path(grove)
-	if not path.is_file():
-		return None
 	try:
-		document = mdai_file_py_module.MdaiFile.from_path(path)
+		text = artifact_history_py_module.snapshot(root=grove).read_text(path.relative_to(grove).as_posix())
+		if text is None:
+			return None
+		document = mdai_file_py_module.MdaiFile.from_text(text)
 		mdai_body_sections = {
 			name: document.get_mdai_heading(name, required=False)
 			for name in (_SERVICE_MDAI_BODY_SECTION, _ARGUMENTS_MDAI_BODY_SECTION, _PORT_MDAI_BODY_SECTION)
@@ -80,8 +82,12 @@ def _declaration_text(*, service: str, arguments: Sequence[str], port: int) -> s
 def write_declaration(grove: Path, *, service: str, arguments: Sequence[str], port: int) -> Path:
 	_hold_to_declaration(service=service, arguments=arguments)
 	path = _declaration_path(grove)
-	path.parent.mkdir(parents=True, exist_ok=True)
-	path.write_text(_declaration_text(service=service, arguments=arguments, port=port), encoding="utf-8")
+	rel = path.relative_to(grove).as_posix()
+	text = _declaration_text(service=service, arguments=arguments, port=port)
+	artifact_history_py_module.save_changes(
+		{rel: text.encode("utf-8")}, message="Declare a GroveHost Program",
+		root=grove, expected=artifact_history_py_module.snapshot(root=grove),
+	)
 	return path
 
 

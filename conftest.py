@@ -29,6 +29,18 @@ def stage_orchard() -> Callable[[Path, tuple[str, ...]], Path]:
 	return stage
 
 
+@pytest.fixture
+def stage_committed_orchard(stage_orchard) -> Callable[[Path, tuple[str, ...]], Path]:
+	def stage(orchard: Path, names: tuple[str, ...]) -> Path:
+		stage_orchard(orchard, names)
+		for grove in orchard_py_module.orchard_groves(orchard):
+			version_control_repository_py_module.start_repository("dev", root=grove)
+			version_control_py_module.commit_paths(["."], message="root", root=grove)
+		return orchard
+
+	return stage
+
+
 # A copy of the tracked files of this `@Grove` under `folder`, with a
 # `@Version Control Repository` of its own, which each `@Py Module` reads as the `@Grove` until the
 # block ends. Only the files are a copy: the code that runs is still the code

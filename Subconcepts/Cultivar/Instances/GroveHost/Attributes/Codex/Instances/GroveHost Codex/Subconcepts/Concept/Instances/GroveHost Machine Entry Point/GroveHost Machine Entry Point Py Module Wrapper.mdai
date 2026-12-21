@@ -65,7 +65,7 @@ In another `@Grove` of the `@Orchard`, `heirloom_orchard` raises `ValueError` an
 
 ## orchard_address
 
-Read the `@GroveHost Machine Entry Point Artifact` in the `@Grove` at `root` and return the address that serves the `@Orchard`, either `localhost` or a domain.
+Read the committed `@GroveHost Machine Entry Point Artifact` in the `@Grove` at `root` and return the address that serves the `@Orchard`, either `localhost` or a domain.
 
 ### Use
 

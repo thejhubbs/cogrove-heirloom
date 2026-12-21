@@ -11,11 +11,16 @@ import pytest
 
 import py_bootstrap
 
+import commit_a_writeset_py_script
+import grove_version_control_py_module
 import grovehost_program_py_module
 import grovehost_machine_entry_point_py_module
 import grovehost_site_py_module
 import operating_system_py_module
+import artifact_history_py_module
 import orchard_py_module
+import version_control_py_module
+import version_control_repository_py_module
 import sync_a_grovehost_machine_entry_point_py_module
 
 
@@ -70,6 +75,46 @@ def test_a_sync_lands_a_grovehost_machine_entry_point_site_config_for_each_grove
 # sync_grovehost_machine_entry_point
 #
 # Robin's `@Agent` runs `@Sync a GroveHost Machine Entry Point`...
+
+
+def test_setup_retries_a_failed_save_before_the_first_sync(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	# Give the temporary Grove the two shared declarations that a real submission reads.
+	shared = []
+	for module, name in (
+		(commit_a_writeset_py_script, "Commit a Writeset.mdai"), (artifact_history_py_module, "Artifact History.mdai"),
+	):
+		source = Path(module.__file__).resolve().with_name(name)
+		rel = source.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
+		(machine.sandbox / rel).parent.mkdir(parents=True, exist_ok=True)
+		shutil.copyfile(source, machine.sandbox / rel)
+		shared.append(rel.as_posix())
+	version_control_py_module.commit_paths(shared, root=machine.sandbox, message="Provide the private save")
+	path = _declaration(machine.sandbox)
+	private = path.relative_to(machine.sandbox).as_posix()
+	(machine.sandbox / "Preview").mkdir()
+	path.write_text(path.read_text(encoding="utf-8").replace("Web", "Preview"), encoding="utf-8")
+
+	def submit() -> dict:
+		with monkeypatch.context() as patch:
+			patch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", machine.sandbox)
+			result = grove_version_control_py_module.commit(paths=[private], message="Choose a site folder")
+		return result["artifact_history"]
+
+	def refuse(*args, **kwargs):
+		raise RuntimeError("Cannot write private history")
+
+	with monkeypatch.context() as patch:
+		patch.setattr(artifact_history_py_module, "commit_paths", refuse)
+		failed = submit()
+	assert private in failed["error"] and "committed" not in failed
+	assert _grove(machine.listed(), name="Sandbox")["folder"] == str(machine.sandbox / "Web")
+	assert not machine.ran
+	saved = submit()
+	assert saved["paths"] == [private] and saved["committed"]
+	path.unlink()
+	assert machine.sync()["ok"]
+	config = _texts(machine.grovehost_machine_entry_point_site_config_folder)["sandbox.caddy"]
+	assert str(machine.sandbox / "Preview") in config
 
 
 # ...and the `@GroveHost Machine Entry Point - Site Config` of Sandbox serves its folder at its
@@ -449,7 +494,8 @@ def test_a_grovehost_program_is_restarted_only_where_it_changed(machine: _Machin
 def test_a_grovehost_program_no_longer_declared_is_stopped(machine: _Machine) -> None:
 	_run_grovehost_program(machine.guest_book, port=18100)
 	machine.sync()
-	(machine.guest_book / _GROVEHOST_PROGRAM_CONCEPT / "Artifacts/GroveHost Program Artifact/GroveHost Program Artifact.mdai").unlink()
+	rel = (_GROVEHOST_PROGRAM_CONCEPT / "Artifacts/GroveHost Program Artifact/GroveHost Program Artifact.mdai").as_posix()
+	artifact_history_py_module.save_changes({rel: None}, root=machine.guest_book, message="Remove the declaration")
 	done = len(machine.ran)
 	report = machine.sync()
 	assert report["units"]["removed"] == [_GUEST_BOOK]
@@ -704,12 +750,12 @@ class _Machine:
 # sits under a dot-folder, no `@Grove` of it could be served, and there is no
 # such `@Machine` to stage.
 @pytest.fixture
-def machine(tmp_path: Path, stage_orchard) -> _Machine:
+def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	if any(part.startswith(".") for part in tmp_path.parts):
 		pytest.skip(f"the temporary folder sits under a dot-folder: {tmp_path}")
 	home = tmp_path / "home/robin"
 	staged = _Machine(home=home, orchard=home / "Orchard", config_folder=tmp_path / "etc/caddy", system_folder=tmp_path / "system")
-	stage_orchard(staged.orchard, ("Guest Book", "Sandbox"))
+	stage_committed_orchard(staged.orchard, ("Guest Book", "Sandbox"))
 	staged.page.mkdir(parents=True)
 	(staged.page / "index.html").write_text("<h1>This <code>@Grove</code> has nothing to show yet.</h1>\n", encoding="utf-8")
 	(staged.sandbox / "Web").mkdir()
@@ -768,6 +814,7 @@ def _hide(machine: _Machine) -> None:
 def _plant(machine: _Machine, *, name: str) -> Path:
 	grove = orchard_py_module.groves_folder(machine.orchard) / name
 	grove.mkdir()
+	version_control_repository_py_module.start_repository("dev", root=grove)
 	for marker in orchard_py_module.GROVE_MARKERS:
 		(grove / marker).write_text("", encoding="utf-8")
 	return grove
@@ -788,6 +835,7 @@ def _declare(grove: Path, *, folder: str | None = None, password: bool = False) 
 	path = _declaration(grove)
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text("# GroveHost Site Artifact\n\n---\n" + "\n---\n".join(sections), encoding="utf-8")
+	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a site")
 
 
 # The `@GroveHost Program` of a `@Grove`, declared as
@@ -800,6 +848,7 @@ def _run_grovehost_program(grove: Path, *, port: int, service: str = "serve_gues
 		f"## Arguments\n\n{arguments}\n\n---\n\n## Port\n\n{port}\n",
 		encoding="utf-8",
 	)
+	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a program")
 
 
 # Each `@Command - Line` given to systemd for a `@GroveHost Program` after the

@@ -27,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
 			)
 		)
 		return 0
-	except ValueError as exc:
+	except (ValueError, RuntimeError, OSError) as exc:
 		emit_error(str(exc))
 		return 1
 

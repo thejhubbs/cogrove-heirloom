@@ -18,7 +18,7 @@ A `@GroveHost Program` stays up unattended and comes back when it stops or the `
 
 ## Declaration
 
-A `@Grove` lists its service and its assigned port in the `@GroveHost Program Artifact`.
+A `@Grove` lists its service and its assigned port in the `@GroveHost Program Artifact`. The service and port take effect once that `@Grove` commits the declaration to `@Artifact History`.
 
 ---
 

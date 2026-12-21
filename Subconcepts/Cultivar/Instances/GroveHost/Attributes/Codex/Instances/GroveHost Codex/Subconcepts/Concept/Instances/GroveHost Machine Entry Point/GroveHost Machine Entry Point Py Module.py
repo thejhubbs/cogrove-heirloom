@@ -3,6 +3,7 @@ from pathlib import Path
 import py_bootstrap
 
 import grovehost_program_py_module
+import artifact_history_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import orchard_py_module
@@ -78,13 +79,15 @@ def orchard_address(*, root: Path | None = None) -> str:
 	path = _record_path(root)
 	# A stub is the `@Mdai File Title` alone, and reads as an `@Artifact` not yet filled.
 	mdai_body_section = None
-	if path.is_file():
-		mdai_body_section = mdai_file_py_module.MdaiFile.from_path(path).get_mdai_heading(_ADDRESS_MDAI_BODY_SECTION, required=False)
+	rel = path.relative_to(root or py_bootstrap.GROVE_FOLDER_ROOT).as_posix()
+	text = artifact_history_py_module.snapshot(root=root).read_text(rel)
+	if text is not None:
+		mdai_body_section = mdai_file_py_module.MdaiFile.from_text(text).get_mdai_heading(_ADDRESS_MDAI_BODY_SECTION, required=False)
 	address = mdai_body_section.mdai_heading_body_text if mdai_body_section is not None else ""
 	if not address:
 		raise ValueError(
 			f"`@{_ARTIFACT}` is unfilled, so this `@Orchard` has no address: {path}. "
-			f"Fill it from `@{_TEMPLATE}`, with `{_LOCALHOST}`, which keeps the `@Orchard` to the `@Machine` it is on, "
+			f"Fill and commit it from `@{_TEMPLATE}`, with `{_LOCALHOST}`, which keeps the `@Orchard` to the `@Machine` it is on, "
 			"or the domain it is served under."
 		)
 	if not _is_address(address):

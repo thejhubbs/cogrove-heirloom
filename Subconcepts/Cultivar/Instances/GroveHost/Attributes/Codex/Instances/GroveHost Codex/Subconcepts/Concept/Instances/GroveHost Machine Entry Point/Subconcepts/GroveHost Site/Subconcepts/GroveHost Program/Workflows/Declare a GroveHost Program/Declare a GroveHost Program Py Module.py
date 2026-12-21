@@ -2,6 +2,7 @@ import socket
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+import artifact_history_py_module
 import grovehost_program_py_module
 import orchard_py_module
 
@@ -30,6 +31,7 @@ def _declared_port(grove: Path) -> int | None:
 	return None if grovehost_program is None else grovehost_program["port"]
 
 
+@artifact_history_py_module.one_snapshot()
 def declare_grovehost_program(
 	*,
 	orchard: Path,
