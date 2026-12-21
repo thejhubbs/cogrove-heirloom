@@ -83,6 +83,13 @@ class PrivateHistory:
 			f"{name}^{{commit}}", root=self.folder,
 		)
 		if result.returncode == 1:
+			if name == "HEAD":
+				# rev-parse also returns 1 when the current commit is missing.
+				# Only a history with no references can be treated as empty.
+				refs = git_py_module.run(f"--git-dir={self.location}", "show-ref", "--head", root=self.folder)
+				if refs.returncode != 1:
+					detail = refs.stderr.strip() or "HEAD does not name a commit"
+					raise RuntimeError(f"Could not read the private history: {detail}")
 			return None
 		if result.returncode:
 			raise RuntimeError(f"Could not read the private history: {result.stderr.strip()}")

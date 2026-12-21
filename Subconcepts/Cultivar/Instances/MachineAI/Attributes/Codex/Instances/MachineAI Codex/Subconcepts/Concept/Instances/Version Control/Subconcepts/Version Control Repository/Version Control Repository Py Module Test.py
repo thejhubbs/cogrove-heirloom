@@ -65,6 +65,17 @@ def test_a_private_snapshot_holds_one_version_of_each_file(grove: Path) -> None:
 		history.snapshot(commit="0" * 40)
 
 
+def test_a_missing_private_commit_is_not_an_empty_history(grove: Path) -> None:
+	history = version_control_repository_py_module.private_history("notes")
+	assert history.snapshot() == (None, {})
+	(grove / "note").write_text("first", encoding="utf-8")
+	head = history.commit_paths(["note"], message="first")
+	obj = history.location / "objects" / head[:2] / head[2:]
+	obj.rename(grove / "missing")
+	with pytest.raises(RuntimeError, match="private history"):
+		history.snapshot()
+
+
 def test_a_new_repository_can_take_a_source_without_importing_its_names(grove: Path) -> None:
 	commit = version_control_py_module.current_commit()
 	version_control_py_module.make_tag("source-tag", commit=commit)

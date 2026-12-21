@@ -312,7 +312,7 @@ None
 
 #### Returns
 
-The selected ID and a mapping from paths to contents. An empty history gives `None` and an empty mapping.
+The selected ID and a mapping from paths to contents. An empty history gives `None` and an empty mapping. A missing current commit raises `RuntimeError`.
 
 ##### Type
 
