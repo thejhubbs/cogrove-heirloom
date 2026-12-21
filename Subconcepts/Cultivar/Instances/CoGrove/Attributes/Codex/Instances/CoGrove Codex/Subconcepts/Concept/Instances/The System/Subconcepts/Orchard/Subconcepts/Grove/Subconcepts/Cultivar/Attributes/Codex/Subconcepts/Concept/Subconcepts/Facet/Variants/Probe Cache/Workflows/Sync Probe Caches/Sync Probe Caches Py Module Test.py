@@ -333,6 +333,37 @@ def test_putting_back_leaves_a_later_edit_with_whoever_made_it(tmp_path: Path) -
 	assert (tmp_path / "removed.mdai").read_bytes() == b"committed\n"
 
 
+# ...And the commit of another author still holds the index when the sync
+# asks for its prepared path back. The sync asks again. A path it never gets
+# back is named for whoever settles it.
+@pytest.mark.parametrize(("refusals", "left"), [(1, []), (2, ["changed.mdai"])])
+def test_putting_back_asks_again_while_another_commit_holds_the_index(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refusals: int, left: list[str]
+) -> None:
+	found = {"changed.mdai": b"committed\n"}
+	outputs = {"changed.mdai": b"rendered\n"}
+	_git("init", "-q", root=tmp_path)
+	_hold(tmp_path, files=found)
+	_git("commit", "-q", "-m", "root", root=tmp_path)
+	_hold(tmp_path, files=outputs)
+	unstage_paths = version_control_py_module.unstage_paths
+	asked: list[list[str]] = []
+
+	def held_at_first(paths: list[str], *, root: Path | None = None) -> None:
+		asked.append(paths)
+		if len(asked) <= refusals:
+			raise RuntimeError("Unable to create index.lock")
+		unstage_paths(paths, root=root)
+
+	monkeypatch.setattr(version_control_py_module, "unstage_paths", held_at_first)
+	monkeypatch.setattr(sync_probe_caches_py_module, "_UNSTAGE_PAUSES", (0.0, 0.0))
+
+	assert sync_probe_caches_py_module._put_back(outputs, found=found, folder=tmp_path) == (left, [])
+	assert len(asked) == 2
+	assert (tmp_path / "changed.mdai").read_bytes() == b"committed\n"
+	assert sorted(version_control_py_module.uncommitted_paths(root=tmp_path)) == left
+
+
 # ---------------------------------------------------------------------------
 # Integration Tests
 # ---------------------------------------------------------------------------

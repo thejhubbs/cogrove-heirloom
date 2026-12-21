@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
@@ -92,6 +93,12 @@ def _commit_outputs(outputs: dict[str, bytes | None], *, folder: Path) -> str:
 		raise RuntimeError(said) from exc
 
 
+# The commit of another author can hold the index when a commit of the
+# outputs fails, and for a moment afterward. Each request to take the prepared
+# paths back waits this many seconds first.
+_UNSTAGE_PAUSES = (0.0, 0.2, 0.5, 1.0)
+
+
 def _put_back(
 	outputs: dict[str, bytes | None], *, found: dict[str, bytes | None], folder: Path
 ) -> tuple[list[str], list[str]]:
@@ -100,10 +107,11 @@ def _put_back(
 	# neither version belongs to whoever changed it since. Return the files
 	# still holding what this sync wrote, then those holding someone else's
 	# change.
+	left: set[str] = set()
 	others: list[str] = []
 	for rel, data in outputs.items():
 		path = folder / rel
-		with suppress(OSError):
+		try:
 			current = _held(path)
 			if current == found[rel]:
 				continue
@@ -113,12 +121,20 @@ def _put_back(
 				path.unlink()
 			else:
 				_write_output(path, data=found[rel])
+		except OSError:
+			left.add(rel)
 	# The commit prepares each path before it commits. A path left prepared
 	# would look like its author's own change to the next sync.
-	with suppress(RuntimeError):
-		version_control_py_module.unstage_paths(list(outputs), root=folder)
-	held = set(version_control_py_module.uncommitted_paths(root=folder))
-	return sorted(held.intersection(outputs) - set(others)), others
+	for pause in _UNSTAGE_PAUSES:
+		time.sleep(pause)
+		with suppress(RuntimeError):
+			version_control_py_module.unstage_paths(list(outputs), root=folder)
+			break
+	else:
+		# No request got through, so a path still uncommitted may be prepared.
+		held = set(version_control_py_module.uncommitted_paths(root=folder))
+		left.update(held.intersection(outputs) - set(others))
+	return sorted(left), others
 
 
 def stale_outputs() -> list[str]:
