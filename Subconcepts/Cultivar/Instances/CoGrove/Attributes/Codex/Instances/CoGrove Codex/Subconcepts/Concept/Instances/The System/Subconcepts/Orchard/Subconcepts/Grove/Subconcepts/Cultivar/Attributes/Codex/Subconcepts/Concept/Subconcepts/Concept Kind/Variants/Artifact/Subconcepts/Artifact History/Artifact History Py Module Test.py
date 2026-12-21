@@ -393,5 +393,8 @@ def test_an_unreadable_committed_setting_is_reported_even_beside_a_readable_draf
 	rel = profile.relative_to(test_grove).as_posix()
 	artifact_history_py_module.save_changes({rel: b"\xff"}, message="Broken profile")
 	profile.write_text("# User Profile Artifact\n", encoding="utf-8")
-	with pytest.raises(RuntimeError, match="User Profile Artifact.mdai"):
-		artifact_history_py_module.records()
+	entry = next(item for item in artifact_history_py_module.records() if item["path"] == rel)
+	assert entry["concept"] == "User Profile Artifact" and entry["mdai_file_title"] is None
+	assert rel in entry["structural_error"]
+	with pytest.raises(ValueError, match="User Profile Artifact.mdai"):
+		artifact_history_py_module.snapshot().read_text(rel)

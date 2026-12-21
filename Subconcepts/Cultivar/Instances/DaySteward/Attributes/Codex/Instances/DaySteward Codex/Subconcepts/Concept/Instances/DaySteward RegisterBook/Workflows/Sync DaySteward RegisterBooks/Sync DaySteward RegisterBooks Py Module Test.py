@@ -139,6 +139,22 @@ def test_a_record_that_cannot_be_read_still_lists(grove) -> None:
 	assert [source["sync_state"] is None for source in sync_daysteward_registerbooks_py_module.sources()] == [False, True]
 
 
+def test_an_unreadable_committed_source_keeps_its_name_and_leaves_the_others_readable(test_grove) -> None:
+	folder = next(test_grove.rglob("DaySteward Feed Source.mdai")).parent / "Artifacts"
+	broken = folder / "Town Pool/Town Pool.mdai"
+	valid = folder / "Team Calendar/Team Calendar.mdai"
+	artifact_history_py_module.save_changes(
+		{broken.relative_to(test_grove).as_posix(): b"\xff", valid.relative_to(test_grove).as_posix(): _RECORD.encode()},
+		message="Choose two sources",
+	)
+	broken.write_text(_RECORD.replace("Team Calendar", "Town Pool"), encoding="utf-8")
+	listed = sync_daysteward_registerbooks_py_module.sources()
+	assert [(item["name"], item["registerbook"]) for item in listed] == [
+		("Team Calendar", "DaySteward Calendar"), ("Town Pool", None),
+	]
+	assert listed[1]["sync_state"] is None
+
+
 def test_the_py_script_lists_and_dispatches_nothing(grove, capsys) -> None:
 	_source(grove, name="Team Calendar")
 	assert sync_daysteward_registerbooks_py_script.main(["--list"]) == 0

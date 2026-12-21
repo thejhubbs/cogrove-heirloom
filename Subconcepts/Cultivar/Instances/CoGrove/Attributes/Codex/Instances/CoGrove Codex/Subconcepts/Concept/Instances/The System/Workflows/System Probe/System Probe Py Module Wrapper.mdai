@@ -226,7 +226,7 @@ scan_system_probe_records(
 
 ##### Description
 
-When supplied, use these `@Artifact` paths and bytes in place of the private files in the working folder.
+When supplied, use these `@Artifact` paths and bytes in place of the private files in the working folder. A `.mdai` file that cannot be read as UTF-8 keeps its classification with a `structural_error` naming the file. A walk of the working folder still skips unreadable files.
 
 ##### Type
 
@@ -241,10 +241,6 @@ None
 #### Type
 
 list[dict]
-
-### Raises
-
-`RuntimeError` naming a supplied `.mdai` file that cannot be read as UTF-8. A walk of the working folder still skips unreadable files.
 
 ---
 

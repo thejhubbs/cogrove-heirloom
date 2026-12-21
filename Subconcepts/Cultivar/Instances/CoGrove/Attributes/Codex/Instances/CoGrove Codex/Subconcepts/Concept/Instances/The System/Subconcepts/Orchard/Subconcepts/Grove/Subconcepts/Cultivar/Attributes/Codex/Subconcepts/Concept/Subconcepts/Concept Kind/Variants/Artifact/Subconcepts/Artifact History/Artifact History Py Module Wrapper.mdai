@@ -207,7 +207,7 @@ bytes | None
 
 ### read_text
 
-Read a UTF-8 file or return `None` if absent.
+Read a UTF-8 file or return `None` if absent. If the file cannot be decoded, `ValueError` names it.
 
 #### Use
 

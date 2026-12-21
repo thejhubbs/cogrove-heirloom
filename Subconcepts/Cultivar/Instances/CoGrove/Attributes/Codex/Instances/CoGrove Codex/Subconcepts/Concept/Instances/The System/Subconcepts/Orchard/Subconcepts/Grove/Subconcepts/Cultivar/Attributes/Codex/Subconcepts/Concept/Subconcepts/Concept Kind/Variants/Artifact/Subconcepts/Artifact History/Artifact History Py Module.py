@@ -53,7 +53,10 @@ class ArtifactSnapshot:
 
 	def read_text(self, path: str) -> str | None:
 		data = self.read_bytes(path)
-		return data.decode("utf-8") if data is not None else None
+		try:
+			return data.decode("utf-8") if data is not None else None
+		except UnicodeDecodeError as exc:
+			raise ValueError(f"Cannot read committed {path} as UTF-8: {exc}") from exc
 
 
 def snapshot_folder(*, root: Path | None = None) -> Path:

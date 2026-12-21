@@ -139,8 +139,15 @@ def scan_system_probe_records(*, artifacts: dict[str, bytes] | None = None) -> l
 			else:
 				contents = abs_path.read_text(encoding="utf-8")
 		except (UnicodeDecodeError, OSError) as exc:
-			if artifacts is not None and grove_path in artifacts and abs_path.suffix == ".mdai":
-				raise RuntimeError(f"Cannot read committed {grove_path}: {exc}") from exc
+			if artifacts is None or grove_path not in artifacts or abs_path.suffix != ".mdai":
+				continue
+			# Readers still need the committed name. An unreadable source
+			# must not look like an absent one or hide other sources.
+			broken = _build_system_probe_record(
+				abs_path=abs_path, grove_path=grove_path, cultivar=cultivar_root.name, contents=None,
+			)
+			broken["structural_error"] = f"Cannot read committed {grove_path}: {exc}"
+			system_probe_records.append(broken)
 			continue
 		contents_by_path[grove_path] = contents
 		system_probe_record = _build_system_probe_record(
@@ -610,10 +617,10 @@ def _build_system_probe_record(
 	abs_path: Path,
 	grove_path: str,
 	cultivar: str,
-	contents: str,
+	contents: str | None,
 ) -> dict:
 	classification = _classify_path(abs_path)
-	if abs_path.suffix == ".mdai":
+	if abs_path.suffix == ".mdai" and contents is not None:
 		document = mdai_file_py_module.MdaiFile.from_text(contents)
 		mdai_file_title, definition = document.mdai_file_title, document.definition
 	else:
