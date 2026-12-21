@@ -26,6 +26,12 @@ Clicking the alert opens `@AI Chat` with this prompt.
 `@Break it Down Skill` `@DaySteward Brief Artifact` from `@Artifact History Py Script Wrapper - Read Invocation` at <private commit>
 ```
 
+When the finished Brief cannot be saved, `@Build a DaySteward Brief` still fires the alert. Its body names the file that stopped the save, and its prompt opens the draft the build kept.
+
+```
+`@Break it Down Skill` <draft path>
+```
+
 ---
 
 ## The Previous Brief

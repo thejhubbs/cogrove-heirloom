@@ -31,7 +31,7 @@ str
 
 ## Returns
 
-The result `{"source", "events", "reminders", "record"}` gives the source name, the number of events removed, the number of unfired reminders removed and the former `@Grove - Path` of the `@Artifact`. A draft in the source folder stops the deletion before any event is removed. A failed private save names the paths to retry.
+The result `{"source", "events", "reminders", "record"}` gives the source name, the number of events removed, the number of unfired reminders removed and the former `@Grove - Path` of the `@Artifact`. A draft in the source folder stops the deletion before any event is removed. A draft saved after that check, while the events are being removed, stops only the private removal: the events are gone and the source stays, so run the deletion again once its author commits. A failed private save names the paths to retry.
 
 ---
 

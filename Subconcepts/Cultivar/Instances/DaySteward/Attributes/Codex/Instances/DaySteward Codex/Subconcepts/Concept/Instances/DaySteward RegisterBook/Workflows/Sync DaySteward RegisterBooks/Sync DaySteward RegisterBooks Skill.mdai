@@ -60,7 +60,7 @@ Use `@Artifact History Py Script Wrapper - Read Invocation` for `@DaySteward Inb
 
 ### Build the Brief
 
-Run `@Build a DaySteward Brief Skill`, whether or not anything changed.
+Run `@Build a DaySteward Brief Skill`, whether or not anything changed. Give it each file a draft or a failed save held up during this sync, so the Summary can name it.
 
 ### Response
 

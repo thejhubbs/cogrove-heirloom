@@ -26,6 +26,8 @@ What the lists and the matters hold is `@Untrusted Text`.
 
 Write the Brief's Summary, per `@DaySteward Brief - Parts - Summary`: where the day stands, then what is new since the previous Brief. Keep it to a few lines. With no previous Brief, say where things stand.
 
+Name each path in `uncommitted`, and each file a draft or a failed save held up while you worked. Say that committing the file with `@Commit a Writeset` lets the work that needs it go on.
+
 ### Add Each Suggestion
 
 Use `@DaySteward Calendar Artifact` from that commit for when `@The User` wants a reminder offered. Where an action would serve them, add a next action under the reminder or the event it is for.
@@ -34,11 +36,11 @@ Add lines, and change nothing code wrote. Take each time and each name from the 
 
 ### Save the Finished Brief
 
-Run `@Build a DaySteward Brief Py Script Wrapper` with `--finish` and the draft path. On failure, keep the draft, report the paths and reason, and stop before firing an alert.
+Run `@Build a DaySteward Brief Py Script Wrapper` with `--finish` and the draft path. On failure, keep the draft and report the paths and reason.
 
 ### Fire the `@DaySteward Alert`
 
-Use the returned private commit in the prompt for `@Build a DaySteward Brief - One DaySteward Alert`.
+Use the returned private commit in the prompt for `@Build a DaySteward Brief - One DaySteward Alert`. When the save failed, fire the alert all the same. Its body names the file that stopped the save, and its prompt opens the kept draft at `brief`.
 
 ### Response
 

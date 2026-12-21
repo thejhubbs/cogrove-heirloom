@@ -33,7 +33,9 @@ str
 
 The result gives `brief`, the path of the new draft, and `commit`, the version in `@Artifact History` used for the lists. When there is a previous Brief with a Summary, `previous` gives its path at that commit. Otherwise `previous` is null.
 
-The counts are `reminders`, `today`, `this_week`, `sources`, `failing_sources`, `approvals` and `matters`. Each batch counts as one approval. A source counts as failing if its last read failed or its `@Artifact` is unreadable.
+The counts are `reminders`, `today`, `this_week`, `sources`, `failing_sources`, `approvals` and `matters`. Each batch counts as one approval. A source counts as failing if its last read failed, its `@Artifact` is unreadable or its file holds an uncommitted change.
+
+`uncommitted` lists the path of `@DaySteward Brief Artifact` when it holds an uncommitted change, then the file of each source that does. A draft of the Brief leaves the build in place and stops only the save.
 
 ### Finish
 

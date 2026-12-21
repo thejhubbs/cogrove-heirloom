@@ -30,7 +30,7 @@ dict
 
 ### Raises
 
-A draft of `@DaySteward Brief Artifact` raises `RuntimeError`. A build in a `@Work Grove` raises `ValueError`.
+A build in a `@Work Grove` raises `ValueError`.
 
 ---
 

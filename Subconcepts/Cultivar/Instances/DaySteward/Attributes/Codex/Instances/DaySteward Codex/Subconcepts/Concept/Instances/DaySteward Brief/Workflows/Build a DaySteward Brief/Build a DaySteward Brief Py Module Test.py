@@ -1,4 +1,5 @@
 import json
+import subprocess
 from datetime import datetime
 from functools import cache
 
@@ -133,6 +134,7 @@ def test_a_grove_that_holds_nothing_gets_a_brief_that_says_so(grove) -> None:
 		"failing_sources": 0,
 		"approvals": 0,
 		"matters": 0,
+		"uncommitted": [],
 	}
 	doc = _brief(grove)
 	assert doc.mdai_file_title == "DaySteward Brief Artifact"
@@ -454,8 +456,10 @@ def test_the_script_saves_only_a_completed_brief_and_keeps_a_late_draft(grove, c
 	assert artifact_history_py_module.snapshot().commit == snapshot.commit
 	assert path.read_text(encoding="utf-8") == "A late draft."
 	assert "News." in _draft(grove).read_text(encoding="utf-8")
-	with pytest.raises(RuntimeError, match="DaySteward Brief Artifact"):
-		build_a_daysteward_brief_py_module.build_brief()
+	# The draft stops only the save. The next build still lists the day, and
+	# names the file for the alert that follows.
+	assert build_a_daysteward_brief_py_module.build_brief()["uncommitted"] == [BRIEF]
+	assert path.read_text(encoding="utf-8") == "A late draft."
 
 
 def test_a_brief_uses_committed_matter_suggestions_even_after_a_draft_deletion(grove) -> None:
@@ -495,3 +499,32 @@ def test_a_failed_save_keeps_the_finished_brief_and_reports_the_destination(grov
 	assert BRIEF in json.loads(capsys.readouterr().out)["error"]
 	assert artifact_history_py_module.snapshot().read_bytes(BRIEF) is None
 	assert _draft(grove).read_bytes() == (grove["root"] / BRIEF).read_bytes()
+
+
+def test_a_source_held_up_by_an_uncommitted_change_needs_attention(grove) -> None:
+	edited = _source(grove, name="Edited Feed")
+	(grove["root"] / edited["path"]).write_text("# Edited Feed\n\nUnfinished.\n", encoding="utf-8")
+	removed = _source(grove, name="Removed Feed")
+	(grove["root"] / removed["path"]).unlink()
+	staged = _source(grove, name="Staged Feed")
+	# A change waiting in the private index while the file on disk matches.
+	original = (grove["root"] / staged["path"]).read_bytes()
+	(grove["root"] / staged["path"]).write_text("# Staged Feed\n", encoding="utf-8")
+	history = grove["root"] / ".git" / "artifacts"
+	subprocess.run(
+		["git", f"--git-dir={history}", f"--work-tree={grove['root']}", "add", "-f", "--", staged["path"]],
+		cwd=grove["root"], check=True, capture_output=True,
+	)
+	(grove["root"] / staged["path"]).write_bytes(original)
+	_source(grove, name="Quiet Feed")
+
+	result = build_a_daysteward_brief_py_module.build_brief()
+	items = _items(_brief(grove).get_mdai_heading("Sources"))
+	for record in (edited, removed, staged):
+		assert items[record["name"]][-1] == (
+			"Its file holds an uncommitted change, so each sync leaves this source alone. "
+			f"Commit `{record['path']}` with `@Commit a Writeset` and the next sync reads it again."
+		)
+	assert items["Quiet Feed"] == ["Never read."]
+	assert result["failing_sources"] == 3
+	assert result["uncommitted"] == [edited["path"], removed["path"], staged["path"]]

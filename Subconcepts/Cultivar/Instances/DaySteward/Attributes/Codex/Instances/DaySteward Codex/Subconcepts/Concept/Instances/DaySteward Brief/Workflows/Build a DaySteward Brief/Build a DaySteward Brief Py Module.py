@@ -180,10 +180,23 @@ def _approvals(waiting: list[dict], *, now: datetime) -> list[list[str]]:
 	return items
 
 
-def _sources(*, now: datetime) -> tuple[list[list[str]], int]:
+def _uncommitted(path: str, *, snapshot: artifact_history_py_module.ArtifactSnapshot, staged: set[str]) -> bool:
+	file = _root() / path
+	try:
+		data = file.read_bytes() if file.is_file() else None
+	except OSError:
+		return True
+	return path in staged or data != snapshot.read_bytes(path)
+
+
+def _sources(
+	*, now: datetime, snapshot: artifact_history_py_module.ArtifactSnapshot, staged: set[str]
+) -> tuple[list[list[str]], int, list[str]]:
 	items: list[list[str]] = []
 	failing = 0
+	held: list[str] = []
 	for record in daysteward_registerbook_source_py_module.records():
+		attention = False
 		try:
 			state = daysteward_registerbook_source_py_module.sync_state(record)
 			read = state["last_successful_read"]
@@ -195,12 +208,23 @@ def _sources(*, now: datetime) -> tuple[list[list[str]], int]:
 			if state["last_error"]:
 				failed = datetime.fromisoformat(state["last_error_at"])
 				facts.append(f"Last error: {_time(failed, now=now)}: {_line(state['last_error'])}")
-				failing += 1
+				attention = True
 		except (MdaiError, OSError, ValueError):
 			facts = ["Its `@Artifact` could not be read."]
+			attention = True
+		# Every sync leaves an uncommitted file to its author, so a forgotten
+		# edit or a failed save would stop the reads without a word.
+		if _uncommitted(record["path"], snapshot=snapshot, staged=staged):
+			facts.append(
+				"Its file holds an uncommitted change, so each sync leaves this source alone. "
+				f"Commit `{record['path']}` with `@Commit a Writeset` and the next sync reads it again."
+			)
+			held.append(record["path"])
+			attention = True
+		if attention:
 			failing += 1
 		items.append(_item(_line(record["name"]), level=3, facts=facts))
-	return items, failing
+	return items, failing, held
 
 
 def _matters() -> list[list[str]]:
@@ -244,8 +268,10 @@ def _shown(text: str) -> bool:
 def build_brief() -> dict:
 	now = _now()
 	path = _destination()
-	artifact_history_py_module.check_clean([path])
+	# The build only reads. A draft of the Brief stops its save, which the
+	# alert then names, so the lists are still built.
 	snapshot = artifact_history_py_module.snapshot()
+	staged = set(artifact_history_py_module.staged_paths())
 	previous = snapshot.read_text(path)
 	events = localdb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, limit=0, order_by={"column": "starts_at"}
@@ -276,7 +302,7 @@ def build_brief() -> dict:
 			)
 	reminders = _reminders(events={event["key"]: event for event in events}, now=now)
 	approvals = _approvals([event for event in ahead if event["attending"] is None], now=now)
-	sources, failing = _sources(now=now)
+	sources, failing, held = _sources(now=now, snapshot=snapshot, staged=staged)
 	matters = _matters()
 	mdai_body = [
 		f"## {_TAG_HOOK}",
@@ -329,6 +355,7 @@ def build_brief() -> dict:
 		"failing_sources": failing,
 		"approvals": len(approvals),
 		"matters": len(matters),
+		"uncommitted": ([path] if _uncommitted(path, snapshot=snapshot, staged=staged) else []) + held,
 	}
 
 

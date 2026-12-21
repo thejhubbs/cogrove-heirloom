@@ -32,7 +32,7 @@ str
 
 #### Description
 
-Use the private commit returned by `@Sync a DaySteward RegisterBook Source Py Script Wrapper - Returns - Open` to keep the addresses and preferences together.
+Use the private commit returned by `@Sync a DaySteward RegisterBook Source Py Script Wrapper - Returns - Open`, so the address comes from the same version as the preferences. An `env:` address takes its value from `@Env File` when the source is read.
 
 #### Type
 
