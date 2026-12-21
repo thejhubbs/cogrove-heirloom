@@ -31,7 +31,12 @@
 		<h2>Your Groves</h2>
 		<ul class="groves" data-read="groves" data-each="groves">
 			<template>
-				<li><a data-href="address"><strong data-field="name"></strong><span data-field="address"></span></a></li>
+				<li>
+					<a data-href="address">
+						<div><strong data-field="name"></strong> <small data-field="role"></small></div>
+						<span data-field="address"></span>
+					</a>
+				</li>
 			</template>
 			<li class="soft" data-failed hidden>No Grove could be listed. Open a chat in the Heirloom, and ask it to sync GroveHost.</li>
 		</ul>
@@ -39,7 +44,7 @@
 
 	<section>
 		<h2>Start here</h2>
-		<p>Open the Heirloom in its own VS Code window. Start a chat in either Claude Code or Codex and paste one of these prompts.</p>
+		<p>Open the serving copy at <code>Attributes/Heirloom Grove</code> in its own VS Code window. Start a chat in either Claude Code or Codex and paste one of these prompts.</p>
 
 		<div class="command">
 			<h3>Plant a new Grove</h3>

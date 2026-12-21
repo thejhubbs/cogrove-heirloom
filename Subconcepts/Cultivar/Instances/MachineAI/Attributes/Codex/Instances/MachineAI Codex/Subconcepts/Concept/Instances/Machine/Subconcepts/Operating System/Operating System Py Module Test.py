@@ -300,7 +300,7 @@ def test_the_ways_of_each_feature_name_every_operating_system() -> None:
 	("system", "features"),
 	[
 		("Unix OS", ("link", "timer")),
-		("Ubuntu OS", ("link", "timer", "service")),
+		("Ubuntu OS", ("link", "timer", "service", "notification")),
 		("WSL OS", ("link", "timer", "service", "notification")),
 		("Mac OS", ("link", "timer", "service", "notification")),
 	],

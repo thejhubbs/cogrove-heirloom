@@ -289,7 +289,7 @@ dict[str, bool]
 
 ### Raises
 
-`@Operating System Py Module Wrapper - OperatingSystemError` where the `@Operating System` has no way to keep a service, or does not answer for one.
+`@Operating System Py Module Wrapper - OperatingSystemError` where the `@Operating System` cannot keep a service or the check cannot establish its state. On systemd, only `LoadState=not-found` establishes absence. The error gives the reason for a failed query or the load state that prevented the check.
 
 ---
 

@@ -40,19 +40,37 @@ def _declare(root: Path, *, concept: str, packages: list[tuple[str, str]]) -> No
 	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def test_a_command_that_is_absent_has_no_version() -> None:
-	assert check_a_grove_py_module._command_version("git").startswith("git version")
-	assert check_a_grove_py_module._command_version("no-such-command-here") is None
+def test_a_failed_version_check_is_distinct_from_a_missing_command(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setenv("PATH", str(tmp_path))
+	_declare(tmp_path, concept="Ts", packages=[("node", ">=22"), ("npm", ">=10")])
+	node = tmp_path / "node"
+	node.write_text("#!/bin/sh\necho v22.12.0\n")
+	node.chmod(0o755)
+	_npm_answering(tmp_path, exit_code=7, said="10.1.0")
+	failed = check_a_grove_py_module._check_commands(tmp_path)
+	assert failed["status"] == "fail"
+	assert f"{tmp_path}/npm --version exited 7" in failed["detail"]
+	assert "not found" not in failed["detail"]
+	assert "install each" not in failed["detail"]
+	(tmp_path / "npm").unlink()
+	missing = check_a_grove_py_module._check_commands(tmp_path)
+	assert missing["status"] == "fail"
+	assert "npm not found on PATH (Ts.mdai)" in missing["detail"]
+	assert "node" not in missing["detail"]
 
 
-def test_a_command_with_no_version_counts_once_it_starts(tmp_path: Path) -> None:
-	bin_folder = tmp_path / "bin"
-	bin_folder.mkdir()
-	usage_only = bin_folder / "usage-only"
+def test_a_command_with_no_version_counts_once_it_starts(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setenv("PATH", str(tmp_path))
+	_declare(tmp_path, concept="Alpha", packages=[("usage-only", "")])
+	usage_only = tmp_path / "usage-only"
 	usage_only.write_text("#!/bin/sh\necho 'usage: usage-only 1003.2' >&2\nexit 1\n", encoding="utf-8")
 	usage_only.chmod(0o755)
-	assert check_a_grove_py_module._command_version("usage-only", path=str(bin_folder)) is None
-	assert check_a_grove_py_module._command_version("usage-only", path=str(bin_folder), any_exit=True) == ""
+	assert check_a_grove_py_module._check_commands(tmp_path)["detail"] == "usage-only"
+	usage_only.write_text("#!/no-such-interpreter\n")
+	failed = check_a_grove_py_module._check_commands(tmp_path)
+	assert failed["status"] == "fail"
+	assert str(usage_only) in failed["detail"]
+	assert "not found on PATH" not in failed["detail"]
 
 
 def test_a_version_is_read_from_what_a_command_answers() -> None:
@@ -72,19 +90,22 @@ def test_commands_fail_on_a_command_missing_or_too_old(tmp_path: Path, monkeypat
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
 	assert check_a_grove_py_module._check_commands(tmp_path)["detail"] == "nothing declared under `@Dependency - Commands`"
 	_declare(tmp_path, concept="Ts", packages=[("node", ">=22.12"), ("npm", "")])
-	answers = {"node": "v22.12.0", "npm": "9.2.0"}
-	monkeypatch.setattr(check_a_grove_py_module, "_command_version", lambda name, *, path, any_exit: answers[name])
+	monkeypatch.setenv("PATH", str(tmp_path))
+	node = tmp_path / "node"
+	node.write_text("#!/bin/sh\necho v22.12.0\n")
+	node.chmod(0o755)
+	_npm_answering(tmp_path, exit_code=0, said="9.2.0")
 	result = check_a_grove_py_module._check_commands(tmp_path)
 	assert (result["status"], result["detail"]) == (check_a_grove_py_module._OK, "node 22.12.0, npm 9.2.0")
-	answers["node"] = "v18.19.1"
-	answers["npm"] = None
+	node.write_text("#!/bin/sh\necho v18.19.1\n")
+	(tmp_path / "npm").unlink()
 	result = check_a_grove_py_module._check_commands(tmp_path)
 	assert result["status"] == check_a_grove_py_module._FAIL
-	assert result["detail"].startswith(
-		"node 18.19.1; 22.12 or newer is needed (Ts.mdai); npm not found, or found and unable to run (Ts.mdai); install each"
-	)
-	answers["node"] = "node"
-	assert "node names no version; 22.12 or newer is needed" in check_a_grove_py_module._check_commands(tmp_path)["detail"]
+	assert "node 18.19.1" in result["detail"]
+	assert "22.12 or newer" in result["detail"]
+	assert "npm not found on PATH (Ts.mdai)" in result["detail"]
+	node.write_text("#!/bin/sh\necho node\n")
+	assert "names no version" in check_a_grove_py_module._check_commands(tmp_path)["detail"]
 
 
 def test_commands_are_asked_of_the_machine_not_the_venv(tmp_path: Path, monkeypatch) -> None:

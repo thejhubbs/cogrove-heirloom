@@ -1,6 +1,5 @@
 {
 	"recommendations": [
-		"anthropic.claude-code",
 		"charliermarsh.ruff",
 		"dbaeumer.vscode-eslint",
 		"local.cogrove-ide",

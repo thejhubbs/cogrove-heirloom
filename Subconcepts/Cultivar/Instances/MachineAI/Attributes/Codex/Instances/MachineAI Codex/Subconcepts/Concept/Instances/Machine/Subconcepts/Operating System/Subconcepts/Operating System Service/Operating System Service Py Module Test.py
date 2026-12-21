@@ -360,10 +360,21 @@ def test_the_state_of_an_installed_service(
 	assert (found["installed"], found["running"], found["starts_with_machine"]) == state
 
 
-# ...But this Ubuntu was not started with systemd, which answers nothing.
-def test_an_ubuntu_without_systemd_says_so(machine: _Machine) -> None:
-	machine.answers["show"] = (1, "", "System has not been booted with systemd")
-	with pytest.raises(operating_system_py_module.OperatingSystemError, match="systemd does not answer"):
+# A failed read says why it failed and leaves both services' settings unknown.
+@pytest.mark.parametrize("reason", ["System has not been booted with systemd", "Access denied"])
+def test_a_failed_query_preserves_the_reason(machine: _Machine, reason: str) -> None:
+	machine.answers["show"] = (1, "", reason)
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match=reason):
+		operating_system_service_py_module.service_state("teapot", run=machine.run)
+	lacks = machine.lacks("boot service")
+	assert reason in lacks
+	assert "does not start" not in lacks
+
+
+@pytest.mark.parametrize("reply", ["LoadState=masked", "LoadState=error", "ActiveState=inactive", "LoadState=loaded"])
+def test_an_unusable_reply_reports_the_problem(machine: _Machine, reply: str) -> None:
+	machine.answers["show"] = (0, reply, "")
+	with pytest.raises(operating_system_py_module.OperatingSystemError, match="teapot"):
 		operating_system_service_py_module.service_state("teapot", run=machine.run)
 
 

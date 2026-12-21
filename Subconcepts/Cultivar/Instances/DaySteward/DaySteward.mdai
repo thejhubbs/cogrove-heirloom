@@ -50,6 +50,12 @@ After `@Coding Agent Harness - Takes Part in Grove Setup`, use `@Artifact Histor
 
 Run `@Set Up a DaySteward RegisterBook Skill` for each `@Variant` of `@DaySteward RegisterBook`.
 
+### Final Check
+
+If `@The User` wants reminders, offer to test delivery with a plain `@DaySteward Alert`. Explain any lasting effect under `@Operating System Notification` before they decide.
+
+For a result from `@DaySteward Alert Py Script Wrapper`, give the reason in `why` when `shown` is false. When `shown` is true, the desktop accepted the alert. Say the banner appeared only if someone saw it.
+
 ---
 
 ## Uses

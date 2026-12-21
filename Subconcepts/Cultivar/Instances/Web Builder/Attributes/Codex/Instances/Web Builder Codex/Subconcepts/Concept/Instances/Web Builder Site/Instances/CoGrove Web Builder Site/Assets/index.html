@@ -132,15 +132,22 @@
 
 	<section id="get-started">
 		<h2>Plant your first grove</h2>
-		<p>Install the Claude Code and Codex extensions in VS Code and sign in to both. Sign in to GitHub with git. On Windows, work in WSL, and keep everything on the Linux side.</p>
+		<p>One Orchard holds your groves on this computer. The Heirloom in <code>Attributes/Heirloom Grove/</code> serves the Orchard. Each application you work on gets its own folder under <code>Subconcepts/Grove/Instances/</code>.</p>
 		<ol class="steps">
-			<li>Open an empty folder in VS Code and start a chat in either Claude Code or Codex.</li>
+			<li>In VS Code, install either Claude Code or Codex and sign in to that extension. Both repositories are public, so you can clone them without signing in to GitHub.</li>
 			<li>
-				Ask it to set up the Orchard there.
-				<pre><code>Set up the CoGrove Orchard here from https://github.com/thejhubbs/cogrove-orchard</code></pre>
+				Open a folder you can write to in VS Code. On Windows, use a folder on the Linux side of WSL. Paste this into your extension’s chat.
+				<pre><code>Run git --version to check for Git.
+If Git is missing, help me install it and check again.
+Clone https://github.com/thejhubbs/cogrove-orchard.git
+into a new folder named `CoGrove Orchard` here.
+From inside that folder, follow AGENTS.md.
+Use README.md to clone the serving copy into
+`Attributes/Heirloom Grove` inside that folder.
+Tell me when to open that copy in its own VS Code window.</code></pre>
 			</li>
-			<li>It clones the Orchard, the folder everything lives in, along with the Heirloom. It installs them, and plants your first grove.</li>
-			<li>Open that grove as its own window, and start a chat there.</li>
+			<li>Inside your Orchard, open <code>Attributes/Heirloom Grove/</code> in its own VS Code window. In a chat there, ask for <code>@Install a Grove</code>, then <code>@Set Up a Grove</code>.</li>
+			<li>Ask the same agent to <code>@Create a Grove</code>. Open the new grove in its own VS Code window and ask there for <code>@Install a Grove</code>, then <code>@Set Up a Grove</code>.</li>
 		</ol>
 		<p>To do it by hand, follow the README of <a href="https://github.com/thejhubbs/cogrove-orchard">the Orchard on GitHub</a>.</p>
 	</section>

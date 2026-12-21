@@ -12,33 +12,45 @@
 
 ## Goal
 
-Inform `@The User` of `@The System`, and ask them for all personal information and preferences required to prepare the `@Grove` for use.
+Fit this `@Grove` to `@The User` and show them where they can start using what they chose.
 
 ---
 
 ## Preparation
 
-Study `@The System`.
+Study `@The System`. Before changing anything, match the working folder to the copy `@The User` chose by its full path and its role under `@Orchard - Place`. Two copies can have the same name.
+
+Use `@Heading Hook Py Script Wrapper` to collect the sections for `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`. When `@The User` asks only to check an existing setup, go straight to Final Check.
 
 ---
 
 ## The Steps
 
-The `@Heading Hook` shows what else `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`.
+### Settle the Choices
+
+Work through the sections with `@The User`. Ask for the information each needs and explain what each choice means. Save each section's Final Check for the end.
 
 Begin with `@Coding Agent Harness - Takes Part in Grove Setup` so any later step that needs a first read can use the harness that will run unattended.
 
 Once the choices are filed, run `@Install Dependencies Py Script Wrapper` and then `@Check a Grove Py Script Wrapper`. Clear new findings as `@Install a Grove Skill` directs and check again before finishing.
 
-`@User Profile - Declined Warnings` says how to answer each warning that `@Start a Session`, `@Prepare an Agent` or `@Check a Grove` still carries.
-
 `@Run a Quality Gate Pass Skill` makes sure everything has caught up.
+
+### Final Check
+
+Keep this check read-only. In a fresh shell in the chosen folder, run `@Check a Grove Py Script Wrapper`. Match the reported root to the intended copy and, where `@The User` works in the `@IDE`, to the folder open there. Check the current `@Version Control Branch` against `@Install a Grove`. If you cannot verify the open folder, say which path to open.
+
+Read `ok` and the individual results even on exit 0. A warning can limit one activity while the rest of the work can begin. Apply `@User Profile - Declined Warnings` to warnings from `@Start a Session`, `@Prepare an Agent` and `@Check a Grove`.
+
+Run each section's Final Check where it applies. Report only what you could verify. A setting that starts a service at boot leaves recovery after a reboot untested. If a test would change anything, explain its effects and offer it separately.
 
 ---
 
 ## Completeness Condition
 
-`@The User` could begin work in this `@Grove` now, aware of where they're at, and where to go next. 
+`@The User` knows what they can do next in the chosen copy. The closing reply names the full path, the role of the copy and its current `@Version Control Branch`.
+
+Keep the reply brief. Say what worked, what `@The User` left for later, what failed and what went untested. For each gap, say why, what it affects and what would settle it.
 
 ---
 

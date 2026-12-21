@@ -164,21 +164,27 @@ class _Systemd:
 		return run(["systemctl", "is-active", cls.name(kind, key=key)]).stdout.strip() == "active"
 
 	@staticmethod
-	def _shown(unit: str, *, run: _Run) -> dict[str, str] | None:
-		# A `@Command` found on PATH can be one that does not run here, so only an exit
-		# of 0 is an answer.
+	def _shown(unit: str, *, run: _Run) -> dict[str, str]:
 		result = run(["systemctl", "show", unit, "--property=LoadState,ActiveState,UnitFileState"])
 		if result.returncode != 0:
-			return None
-		return dict(line.split("=", 1) for line in result.stdout.strip().splitlines() if "=" in line)
+			raise operating_system_py_module.OperatingSystemError(
+				f"could not read {unit} from systemd ({py_lib_py_module.last_line(result)})"
+			)
+		shown = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+		load = shown.get("LoadState")
+		if load not in ("loaded", "not-found"):
+			raise operating_system_py_module.OperatingSystemError(
+				f"systemd reports {load or 'no load state'} for {unit}"
+			)
+		return shown
 
 	@classmethod
 	def state(cls, service: str, *, run: _Run) -> dict[str, bool]:
 		shown = cls._shown(f"{service}.service", run=run)
-		if shown is None:
-			raise operating_system_py_module.OperatingSystemError("systemd does not answer")
+		if shown["LoadState"] == "loaded" and not (shown.get("ActiveState") and shown.get("UnitFileState")):
+			raise operating_system_py_module.OperatingSystemError(f"systemd gave an incomplete state for {service}.service")
 		return {
-			"installed": shown.get("LoadState") == "loaded",
+			"installed": shown["LoadState"] == "loaded",
 			"running": shown.get("ActiveState") == "active",
 			"starts_with_machine": shown.get("UnitFileState") == "enabled",
 		}
@@ -188,10 +194,15 @@ class _Systemd:
 		if _TURNED_ON not in install_file["text"]:
 			return None
 		unit = Path(install_file["path"]).name
-		state = (cls._shown(unit, run=run) or {}).get("UnitFileState")
+		try:
+			state = cls._shown(unit, run=run).get("UnitFileState")
+		except operating_system_py_module.OperatingSystemError as exc:
+			return str(exc)
 		if state == "enabled":
 			return None
-		return f"{unit} is {state or 'unknown to systemd'}, so it does not start at boot"
+		if not state:
+			return f"systemd did not say whether {unit} starts at boot"
+		return f"{unit} is {state}, so it does not start at boot"
 
 	@staticmethod
 	def _template(kind: ServiceKind, *, user: str) -> str:

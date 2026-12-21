@@ -34,7 +34,7 @@ In either case below, install nothing beyond `caddy` itself, tell `@The User` wh
 
 #### No Runner
 
-The `@GroveHost Machine Entry Point Standard - Runner` cannot start if the `service` check finds that the `@Operating System` cannot run services or that the Caddy service is missing even after `caddy` is installed.
+The `@GroveHost Machine Entry Point Standard - Runner` cannot start if the `service` check finds that the `@Operating System` cannot run services or that the Caddy service is missing even after `caddy` is installed. If the check cannot read the service state, resolve the reported cause before drawing either conclusion.
 
 #### A Domain That Points Elsewhere
 

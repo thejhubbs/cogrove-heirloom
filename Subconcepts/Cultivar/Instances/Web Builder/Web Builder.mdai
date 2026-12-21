@@ -34,9 +34,17 @@ Each `@Web Builder Site` is distinctly `@The User`'s own. What it is for, who op
 
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
-In the `@Heirloom`, give `@Orchard Directory Web Builder Site` to `@GroveHost` as `@Create a Web Builder Site Skill - The Steps - Implementation - Give the Web Builder Site to GroveHost` says.
+In the copy that serves the `@Orchard`, give `@Orchard Directory Web Builder Site` to `@GroveHost` as `@Create a Web Builder Site Skill - The Steps - Implementation - Give the Web Builder Site to GroveHost` says.
+
+In the working copy of `@The Publisher`, offer a local preview of `@CoGrove Web Builder Site` when the `@GroveHost Machine Entry Point - Address` is `localhost`. If accepted, give `@GroveHost` the corresponding `Assets/` folder in the working copy the same way.
 
 In any other `@Grove`, ask `@The User` whether it has something to show yet. If it does, run `@Create a Web Builder Site Skill`.
+
+### Final Check
+
+Where the `@Orchard Directory Web Builder Site` is served, compare the names and addresses from `@GroveHost - Takes Part in Grove Setup - Final Check` with both the list at `/api/groves` and the links a browser displays. For copies with the same name, match each displayed role to its full path in the local report. An entry without an address has no link.
+
+If the list fails to load, say so. If the list loads but differs, name each missing, extra or misdirected entry. If you cannot use a browser, leave the displayed links unverified.
 
 ---
 

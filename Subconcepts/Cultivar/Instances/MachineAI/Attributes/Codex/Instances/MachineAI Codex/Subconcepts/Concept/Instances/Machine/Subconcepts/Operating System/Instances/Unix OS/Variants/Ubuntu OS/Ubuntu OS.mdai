@@ -12,7 +12,7 @@ release ID=ubuntu
 
 ## Shell
 
-`bash`. A login shell, as `bash -lc` starts, is the one whose `PATH` is complete.
+`bash`. A login shell such as `bash -lc` reads the login profile and can keep entries on `PATH` from the program that started it. Use `command -v <name>` where the `@Command` will run to see which copy the shell finds.
 
 ---
 
@@ -24,11 +24,7 @@ release ID=ubuntu
 
 #### caddy
 
-`caddy`, from Caddy's own `apt` repository.
-
-##### Stop the Service
-
-`systemctl disable --now caddy`, once the package is installed. It starts its service at once, and its own page answers on port 80 of every address until then.
+`caddy`, from Caddy's own `apt` repository. Before installing, read `@Ubuntu OS - Quirks - Caddy Starts During Installation`.
 
 #### claude
 
@@ -36,11 +32,15 @@ release ID=ubuntu
 
 #### codex
 
-`codex`, from OpenAI's installer, `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, as `@The User`. Check `codex --version` in a fresh login shell so a scheduled job can find it too.
+`codex`, from OpenAI's installer, `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, as `@The User`.
 
 #### crontab
 
 `cron`, which also runs the service that fires each line of a crontab.
+
+#### gapplication
+
+`libglib2.0-bin`. An `@Operating System Notification` on GNOME also needs `python3-gi` for the system Python.
 
 #### gh
 
@@ -74,13 +74,19 @@ release ID=ubuntu
 
 ## Quirks
 
+### Caddy Starts During Installation
+
+On a fresh install, Caddy's package asks systemd to start the service automatically. The default page can answer on port 80 on every network interface. To keep that page offline, block the first start before installing the package.
+
+If the new service is already serving the default page, `systemctl disable --now caddy` stops it and disables startup at boot.
+
 ### The User Bin Folder Joins PATH at Login
 
-`~/.local/bin` holds each `@Command` installed for `@The User` alone. A login shell adds it to `PATH`, and only once that `@Folder` exists, so a terminal opened before the first such install never finds one. A new terminal does, and the full path works in any.
+The default login profile adds `~/.local/bin` to `PATH` only if the folder exists at login. If an old terminal misses a new `@Command`, compare `command -v <name>` with `bash -lc 'command -v <name>'` before installing it again.
 
 ### No Alert Service
 
-With no desktop session, the login session has a D-Bus address and nothing on it answers for alerts. `notify-send` fails with `The name org.freedesktop.Notifications was not provided by any .service files`.
+A login can have a D-Bus address without a desktop. If an `@Operating System Notification` reports `No GNOME notification service in this desktop session`, check that the user is signed in to GNOME and that the sender uses the desktop's D-Bus address.
 
 ### A Link Needs a Browser
 

@@ -72,7 +72,17 @@ str
 
 ---
 
-## Invocation
+## Plain Banner Invocation
+
+Check the name of the sending `@Grove`, the title and the body without setting a reminder.
+
+```
+pycli daysteward_alert_py_script --title "Reminder" --body "Tea is ready."
+```
+
+---
+
+## Link Invocation
 
 Ask for a link to an `@AI Chat` with a `@Skill` in its prompt.
 

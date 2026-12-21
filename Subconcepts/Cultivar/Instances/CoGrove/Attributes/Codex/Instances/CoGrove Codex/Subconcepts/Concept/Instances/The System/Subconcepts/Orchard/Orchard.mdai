@@ -51,3 +51,9 @@ It changes so rarely that nobody thinks of its push. An `@Agent` that commits a 
 Where `@The User` has yet to choose a name for this computer, offer to keep the folder name or use a name of their own, before anything else is set up. A new name moves every `@Grove` here, including the one being set up, so each `@Grove` then needs what `@Rename a Grove - Provides a Heading Hook - Relies on the Name` asks for. `@Orchard Standard - Named Files` says what carries the name.
 
 Where no `@Charter` says what this `@Machine` is for yet, ask `@The User` what they use this computer for, and write their answer as `@Orchard Standard - What the Machine Is For` says.
+
+### Developing the `@Heirloom`
+
+When setting up the serving copy, use the purpose `@The User` confirmed for this `@Machine`. A freshly cloned `@Orchard` can carry the previous owner's `@Charter`.
+
+If `@The User` develops the `@Heirloom` here, offer to open a separate working copy after setup. Explain that the serving copy follows its chosen `@Heirloom - Channel` while work from the other copy lands in the original repository. On acceptance, run `@Create a Grove Skill` for that repository as `@The Publisher`. Leave the choice open if they decline.

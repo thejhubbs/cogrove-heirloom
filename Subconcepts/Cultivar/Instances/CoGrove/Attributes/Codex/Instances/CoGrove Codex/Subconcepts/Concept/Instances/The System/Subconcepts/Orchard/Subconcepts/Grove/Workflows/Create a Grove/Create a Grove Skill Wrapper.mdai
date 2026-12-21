@@ -18,17 +18,17 @@ Notes: <Notes>
 
 #### Description
 
-Working name for the new `@Grove`, which becomes its folder.
+Working name for a new application, or the existing name for a clone.
 
 #### Values
 
-A `@Grove - Name` available in the destination folder.
+A `@Grove - Name`.
 
 ### Notes
 
 #### Description
 
-What the `@Grove` is for.
+What the `@Grove` is for. Include the repository link if known and say whether work should go back there.
 
 #### Values
 
@@ -38,10 +38,10 @@ Prose.
 
 ## Outcome
 
-A new `@Grove`, whose `README.md` says what it is for.
+A new `@Grove` with its own `README.md`, or a working copy of the existing application.
 
 ---
 
 ## Promise
 
-A new `@Grove` will be provided, true to what `@The User` wants it for, and plain about its purpose to anyone who opens it. `@The User` will be left knowing how to begin there.
+The application and the destination of its work will be true to what `@The User` chose. Existing work will be preserved. `@The User` will know which copy to open and how to begin there.
