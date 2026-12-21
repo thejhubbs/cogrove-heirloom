@@ -50,7 +50,9 @@ Once `@Version Control` can reach each `@Work Grove` again, rebuild each environ
 
 On the shared file that needs them, give a fenced block of gitignore lines. Add an H3 titled Keep Searchable with a fence holding any of those lines that search should still reach, written without a `!`.
 
-Each run collects these sections before it writes anything. An `@Artifact` cannot supply one. Where a searchable line is missing from the first fence of its own section, the run stops and names the file and the line.
+Each run reads these sections alongside `@Dependency - Provides a Heading Hook - Depends On` before combining the declarations. An `@Artifact` cannot supply one. A failed search or a section the run cannot read stops the install before it writes anything. Errors in one set of sections leave the other set free to report.
+
+Where a searchable line is missing from the first fence of its own section, the run stops and names the file and the line.
 
 An exclusion that only `@The User` needs belongs where `@Git - Configuration` says to put it.
 
