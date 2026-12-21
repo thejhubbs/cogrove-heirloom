@@ -57,7 +57,7 @@ bool
 
 ### Exit 0
 
-JSON with planned/executed operation stats and review channels. Each move reports its shared changes under `@Grove Version Control - Commit`. A cache failure goes to stderr with the retry command.
+JSON with planned/executed operation stats and review channels. Each move reports its shared changes under `@Grove Version Control - Commit`. If the sync fails, stderr gives the reason and how to retry.
 
 ### Exit 1
 

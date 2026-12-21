@@ -99,7 +99,7 @@ The current `@Version Control Branch` now contains every commit on the `@Staging
 
 The result includes `fast_forward` and `regenerated`, and `changed` lists each `@Grove - Path` the merge changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
 
-A fast-forward takes the incoming outputs and sets `regenerated` to false. After a merge commit, `regenerated` says whether the sync succeeded. If the outputs changed, `cache_commit` identifies the second commit. The final commit is `head`. A failed sync leaves the merge commit in place and gives the reason and retry command in `regenerate_error`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
+A fast-forward takes the incoming outputs and sets `regenerated` to false. After a merge commit, `regenerated` says whether the sync succeeded. If the outputs changed, `cache_commit` identifies the second commit. The final commit is `head`. A failed sync leaves the merge commit in place and gives the reason and how to retry in `regenerate_error`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
 
 ### unfinished
 
