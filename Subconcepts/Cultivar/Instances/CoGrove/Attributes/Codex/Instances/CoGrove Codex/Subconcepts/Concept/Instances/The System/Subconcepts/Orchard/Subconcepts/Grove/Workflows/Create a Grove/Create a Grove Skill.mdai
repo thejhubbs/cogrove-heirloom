@@ -68,7 +68,7 @@ Use `@Version Control - From a Terminal` to clone the agreed repository into `<G
 
 If you cannot establish the match, leave the destination as it stands, explain what is in the way and stop.
 
-For `@The Publisher`, reuse a local workspace that marks the window Publisher and opens the working root with no folder outside it. Otherwise create a fresh one in `@Grove - Cache` as in `@VS Code IDE - Workspace Settings - A Local Window Title`. Preserve existing files and settings. Use `@IDE Launch Py Module Wrapper - launch` to open the workspace. If you cannot verify the window, give the workspace path to open.
+For `@The Publisher`, reuse a local workspace that marks the window Publisher and opens the working root with no folder outside it. If none fits, create `Publisher.code-workspace` in the working copy's `@Grove - Cache` as in `@VS Code IDE - Workspace Settings - A Local Window Title`, choosing an unused filename if needed. Preserve existing files and settings. Use `@IDE Launch Py Module Wrapper - launch` to open the workspace. If you cannot verify the window, give the workspace path to open.
 
 #### In the Working Window
 
@@ -76,9 +76,9 @@ Give `@The User` an `@AI Chat - Hand Off` for the working copy with its full pat
 
 For a fresh clone, run `@Install a Grove Skill` then `@Set Up a Grove Skill` there. Check that the `@Dev Branch` starts at the `@Staging Branch` and that the clone has its own environments.
 
-On return to an installed clone, use only `@Set Up a Grove Skill - The Steps - Final Check`. Leave the open `@Version Control Branch`, local commits and edits intact.
+On return to an installed clone, use only `@Set Up a Grove Skill - The Steps - Final Check`. Where installation stopped partway, use `@Check a Grove Py Script Wrapper` to identify what remains. Resume only the unfinished steps that leave work in progress intact. If a step would move a `@Version Control Branch` in use or overwrite an edit, stop and tell `@The User` what it would affect.
 
-In either case, compare the `@Main Branch` and `@Staging Branch` with their respective remote commits without moving them. Report any difference, anything you could not verify and any pending sign-in for a `@Landing`.
+Compare the `@Main Branch` and `@Staging Branch` with their respective remote commits without moving them. Report any difference, anything you could not verify and any pending sign-in for a `@Landing`.
 
 ### Plan a New Application
 
