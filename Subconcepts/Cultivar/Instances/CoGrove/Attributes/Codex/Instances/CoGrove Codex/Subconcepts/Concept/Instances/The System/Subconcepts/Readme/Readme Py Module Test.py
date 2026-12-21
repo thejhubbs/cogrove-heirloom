@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -23,7 +24,14 @@ def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) 
 	readme.unlink()
 	assert readme_py_module.write()
 	plant = MdaiFile.read_concept_reference("Readme File Template - Format - Plant One")
-	assert readme.read_text(encoding="utf-8") == f"{text}\n\n---\n\n## Plant One\n\n{plant}\n"
+	generated = readme.read_text(encoding="utf-8")
+	assert generated == f"{text}\n\n---\n\n## Plant One\n\n{plant}\n"
+	setup, create = re.findall(r"^```\n(.*?)\n```$", generated, re.MULTILINE | re.DOTALL)
+	assert "git --version" in setup
+	assert "https://github.com/thejhubbs/cogrove-orchard.git" in setup
+	assert "AGENTS.md" in setup
+	assert "`@Create a Grove`" in create
+	assert "<repository link>" in create
 	assert not readme_py_module.write()
 	spec.write_text(text.replace("noon", "ten") + "\n", encoding="utf-8")
 	assert readme_py_module.write()
