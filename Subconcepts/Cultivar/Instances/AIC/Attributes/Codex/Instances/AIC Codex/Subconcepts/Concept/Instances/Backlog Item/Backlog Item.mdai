@@ -18,13 +18,15 @@ What would satisfy the `@Concern`, in terms someone could check. Early on, the m
 
 ---
 
-## Prereq
+## Open Question
 
-A `@Backlog Item` worth doing in its own right whose work lands before the work that depends on it.
+Something we still need to learn or decide that could change what we do. A proposed answer can help the next reader see what turns on the question.
 
 ---
 
 ## Readiness
+
+How far this card's own work has come and what still stands in its way.
 
 ### Needs Initial Research
 
@@ -37,10 +39,6 @@ We've more or less defined the end goal, and the method, but further decisions a
 ### Needs Pre-Review
 
 Each individual part is relatively well understood, but additional details, open questions, confirmation, or checks may be needed.
-
-### Prereqs Ready
-
-The Prereqs are ready to start on their own cards.
 
 ### Card Ready
 

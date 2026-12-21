@@ -71,7 +71,7 @@ Proposed from Capture, and ratified with whoever captured it.
 
 #### Description
 
-What the card says of the work, beyond its attributes.
+Additional material to place where it belongs in `@Backlog Item File Template`.
 
 #### Values
 
@@ -115,7 +115,7 @@ Propose the new card or the change to an existing one to whoever captured the wo
 
 Keep what the Capture adds to the card. If the card already says it all, leave it as it stands. Use `@Backlog Item Decision Standard` to tell which judgments to carry forward.
 
-For a new card, use `@Backlog Item File Template`. Its `@Concept - Name` is its Category letter, a space, and its Name.
+Use `@Backlog Item File Template` for a new card or a change to an existing one. Place each part of the Capture and Body where the next reader will look for it. The card's `@Concept - Name` is its Category letter, a space, and its Name.
 
 ---
 

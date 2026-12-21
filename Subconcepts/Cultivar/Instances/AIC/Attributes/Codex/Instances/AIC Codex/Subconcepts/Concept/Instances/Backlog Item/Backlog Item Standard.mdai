@@ -22,9 +22,13 @@ If this card were dropped, would this part of the work still be worth doing? Whe
 
 ---
 
-## Prereqs
+## What Belongs on the Card
 
-The dependent card names each `@Backlog Item - Prereq` by `@Concept Reference` and says what depends on it. The Prereq's own card holds its work and readiness.
+Every card follows `@Backlog Item File Template`. A reader can tell what is known, what remains open and what has been settled from where each appears.
+
+When progress depends on another card, `@Backlog Item - Readiness` names it by `@Concept Reference` and says what must land first. The other card carries its own work and readiness.
+
+A proposed answer stays with its `@Backlog Item - Open Question`. Once the question is settled, the card keeps the `@Concern - Finding` or `@Backlog Item Decision` that still matters and drops the question. A change belongs in `@Backlog Item File Template - Format - Work` once the choice to make it is settled and someone can say how to check it.
 
 ---
 

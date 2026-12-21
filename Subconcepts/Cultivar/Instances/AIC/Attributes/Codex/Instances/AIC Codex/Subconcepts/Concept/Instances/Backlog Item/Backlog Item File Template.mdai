@@ -4,9 +4,9 @@
 
 ## Instructions
 
-The name, definition and `## Readiness` let a reader survey the backlog. A single line under the name can carry the whole `@Concern`.
+Use only the H2s below, once each and in this order. The name, one line for the `@Concern` and `## Readiness` can carry a whole card. Omit any later section that has nothing to add.
 
-Keep only the sections below `## Readiness` that have something to add. Let a part that earns a name take its own H2. Where one `@Work Task - Outcome` says everything the card needs to promise, say it there once.
+Give each finding, open question, decision and task its own H3. Keep each finding and each question to the H3 and one short paragraph. Use the two partial templates for the deeper structure of decisions and tasks.
 
 ---
 
@@ -15,7 +15,7 @@ Keep only the sections below `## Readiness` that have something to add. Let a pa
 ```mdai
 # [ Category letter ] [ Card Name ]
 
-[ `@Concern` | One line. Include the `@Backlog Item - Outcome` if known. ]
+[ `@Concern` | One line that still holds if the proposed remedy changes. ]
 
 ---
 
@@ -25,7 +25,9 @@ Keep only the sections below `## Readiness` that have something to add. Let a pa
 
 ## Readiness
 
-[ `@Backlog Item - Readiness` ]
+[ `@Backlog Item - Readiness` | One stage on its own line. ]
+
+[ What still stands in the way. Name any blocking card by `@Concept Reference`. | Optional. ]
 
 ---
 
@@ -35,21 +37,25 @@ Keep only the sections below `## Readiness` that have something to add. Let a pa
 
 ---
 
-## Body
-
-[ What else matters to the next reader, including open questions and proposed answers. ]
-
----
-
 ## Outcome
 
-[ `@Backlog Item - Outcome` ]
+[ `@Backlog Item - Outcome` | What a reader could check to tell the concern is settled. Say it once if a single task already gives the whole outcome. ]
 
 ---
 
 ## Findings
 
-[ `@Concern - Finding` | Give the reader a way to check each one. ]
+### [ `@Concern - Finding` | State what was established. ]
+
+[ Where a reader can check it or how to reproduce it. Give the limits of the evidence where they matter. ]
+
+---
+
+## Open Questions
+
+### [ `@Backlog Item - Open Question` | Ask it directly. ]
+
+[ What depends on the answer. Include a proposed answer or a way to tell only if it helps settle the question. Mark a proposal as such. ]
 
 ---
 
@@ -59,15 +65,9 @@ Keep only the sections below `## Readiness` that have something to add. Let a pa
 
 ---
 
-## Prereqs
+## Work
 
-### `@<Prerequisite Card Name>`
+### [ Task name ]
 
-[ What depends on this `@Backlog Item - Prereq`. Repeat for each. ]
-
----
-
-## [ Task name ]
-
-[ `@Work Task Partial Template` | Once `@Backlog Item - Readiness - Card Ready`. Repeat under a new H2 for each task. ]
+[ `@Work Task Partial Template` | Place its four parts at H4 under each task. By `@Backlog Item - Readiness - Card Ready`, cover the work in full. ]
 ```
