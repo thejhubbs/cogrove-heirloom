@@ -6,7 +6,7 @@ What `@The User` wants an `@Agent` to know when talking with them, and whether t
 
 ## Location
 
-`@User Profile Artifact`, the `@Artifact` of `@User Profile`.
+The settings in `@User Profile Artifact` take effect when committed to `@Artifact History`. In a `@Work Grove`, the `@Agent` receives the settings from the snapshot described in `@Work Grove Standard - What Differs - Its Artifacts Are Synced`.
 
 ---
 

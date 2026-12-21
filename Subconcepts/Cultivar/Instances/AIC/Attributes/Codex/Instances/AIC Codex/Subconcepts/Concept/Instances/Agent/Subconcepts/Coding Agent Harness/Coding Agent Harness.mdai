@@ -16,7 +16,7 @@ The software an `@Agent` runs in. This `@External System Wrapper` lets the rest 
 
 ### Default
 
-Give the `@Artifact` of the harness that should run unattended an H2 titled Default. The `@Mdai Heading` alone marks it. A schedule, an `@AI Chat - Link`, an editor extension, a model tier and the connectors check all use that choice when they need a default. One mark guarantees which harness answers. With several marks any marked harness may answer. With none, a request that needs a default asks where to put the mark.
+Give the `@Artifact` of the harness that should run unattended an H2 titled Default. The `@Mdai Heading` takes effect when the `@Artifact` is committed to `@Artifact History`. A schedule, an `@AI Chat - Link`, an editor extension, a model tier and the connectors check all use that choice when they need a default. One mark guarantees which harness answers. With several marks any marked harness may answer. With none, a request that needs a default asks where to put the mark.
 
 ---
 
@@ -26,7 +26,7 @@ Give the `@Artifact` of the harness that should run unattended an H2 titled Defa
 
 Ask which harnesses `@The User` uses. They can skip all of them. For each chosen `@Instance` file the `@Artifact` from its `@File Template`. For each one skipped leave a stub. Ask which should run unattended and put Default there.
 
-Before setting up sources, check that the chosen `@Command` runs and has the required version. Settle a missing tool as `@Install a Grove Skill` directs. A first read needs a harness that can run unattended.
+Use `@Commit a Writeset` for the choices just made and check that `@Artifact History` committed them before setting up sources. If the save failed, report which files still need saving and wait to start the first read. Check that the chosen `@Command` runs and has the required version. Settle a missing tool as `@Install a Grove Skill` directs. A first read needs a harness that can run unattended.
 
 ---
 

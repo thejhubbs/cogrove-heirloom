@@ -2,10 +2,13 @@ from pathlib import Path
 
 import pytest
 
+import py_bootstrap
+import artifact_history_py_module
 import concept_py_module
 import dependency_py_module as dependency
 import install_dependencies_py_module as installer
 import stub_artifacts_py_module
+import version_control_repository_py_module
 import coding_agent_harness_py_module as harness
 import coding_agent_harness_connector_py_module as connectors
 import coding_agent_harness_detection_py_module as detection
@@ -47,6 +50,8 @@ def test_an_explicit_choice_is_local_to_one_request(choices: Path) -> None:
 # More than one mark is allowed. An explicit choice also works with no mark.
 def test_several_marks_allow_any_marked_harness(choices: Path) -> None:
 	_mark(choices, name="Codex")
+	assert harness.instance_path().stem == "Claude Code Harness"
+	_save(choices)
 	assert harness.instance_path().stem in {"Claude Code Harness", "Codex Harness"}
 	assert harness.instance_path(preference="Codex").stem == "Codex Harness"
 
@@ -65,6 +70,8 @@ def test_only_the_default_needs_setup(choices: Path, contents: str | None) -> No
 		file.unlink()
 	else:
 		file.write_text(contents)
+	assert harness.instance_path().stem == "Claude Code Harness"
+	_save(choices)
 	with pytest.raises(harness.CodingAgentHarnessError, match="Add ## Default"):
 		harness.instance_path()
 	assert harness.instance_path(preference="Codex Harness").is_file()
@@ -85,6 +92,8 @@ def test_templates_and_stubs_ask_for_nothing_and_filing_one_harness_adds_only_it
 		template = concept_py_module.path_to_file(f"{name} File Template").read_text(encoding="utf-8")
 		filed = template.split("```mdai\n")[1].split("\n---\n\n## Default")[0]
 		artifact.write_text(filed.rstrip() + "\n", encoding="utf-8")
+		rel = artifact.relative_to(test_grove).as_posix()
+		artifact_history_py_module.commit_paths([rel], message="File the harness")
 		read = installer.collect_declarations(test_grove)
 		commands = {item.name: item.paths for item in installer.declared_commands(read)}
 		extensions = {item.name: item.paths for item in installer.declared_ide_extensions(read)}
@@ -92,6 +101,7 @@ def test_templates_and_stubs_ask_for_nothing_and_filing_one_harness_adds_only_it
 		assert set(extensions) & {"openai.chatgpt", "anthropic.claude-code"} == {extension_id}
 		assert commands[command] == extensions[extension_id] == (artifact.relative_to(test_grove).as_posix(),)
 		artifact.write_text(stub, encoding="utf-8")
+		artifact_history_py_module.commit_paths([rel], message="Clear the harness")
 	assert not {"codex", "claude"}.intersection(dependency.declared_names(test_grove, section="Commands"))
 
 
@@ -105,6 +115,8 @@ def test_the_default_guides_each_choice_except_the_running_harness(choices: Path
 	assert harness.terminal_chat_link("Read it.") is not None
 	_file(choices, name="Claude Code").unlink()
 	_mark(choices, name="Codex")
+	assert harness.instance_path().stem == "Claude Code Harness"
+	_save(choices)
 	assert models.model_for("Coding").harness == "Codex Harness"
 	assert extension.extension_id() == "openai.chatgpt"
 	assert connectors.connectors_address() == connectors.connectors_address(preference="Codex")
@@ -166,11 +178,16 @@ def spec(tmp_path: Path, monkeypatch) -> Path:
 
 @pytest.fixture
 def choices(tmp_path: Path, monkeypatch) -> Path:
-	choices = tmp_path / "Instances"
-	for name, path in harness.supported_instances().items():
-		copy = choices / name / path.name
-		copy.parent.mkdir(parents=True)
-		copy.write_bytes(path.read_bytes())
-	monkeypatch.setattr(harness, "_FOLDER", tmp_path)
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	choices = tmp_path / harness._RELATIVE_FOLDER / "Instances"
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	_mark(choices, name="Claude Code")
+	_save(choices)
 	return choices
+
+
+def _save(choices: Path) -> None:
+	paths = [_file(choices, name=name) for name in ("Claude Code", "Codex")]
+	artifact_history_py_module.commit_paths(
+		[path.relative_to(py_bootstrap.GROVE_FOLDER_ROOT).as_posix() for path in paths], message="Set default",
+	)

@@ -2,12 +2,14 @@ from pathlib import Path
 from urllib.parse import quote
 
 import py_bootstrap
+import artifact_history_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
 from mdai_file_py_module import MdaiError, MdaiFile
 import py_lib_py_module
 
 
 _FOLDER = Path(__file__).resolve().parent
+_RELATIVE_FOLDER = _FOLDER.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
 _SPEC = _FOLDER / "Coding Agent Harness.mdai"
 
 
@@ -34,19 +36,22 @@ def supported_instances() -> dict[str, Path]:
 
 
 def _default(instances: dict[str, Path]) -> Path:
+	try:
+		snapshot = artifact_history_py_module.snapshot()
+	except (OSError, ValueError, RuntimeError) as error:
+		raise CodingAgentHarnessError(f"Cannot read the committed harness settings: {error}") from error
 	for name, path in instances.items():
 		title = f"{name} Artifact"
-		artifact = path.parent / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
-		if not artifact.is_file():
-			continue
+		artifact = _RELATIVE_FOLDER / path.parent.relative_to(_FOLDER) / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
 		try:
-			if MdaiFile.from_path(artifact).get_mdai_heading("Default", required=False) is not None:
+			text = snapshot.read_text(artifact.as_posix())
+			if text is not None and MdaiFile.from_text(text).get_mdai_heading("Default", required=False) is not None:
 				return path
-		except (OSError, MdaiError) as error:
+		except (ValueError, MdaiError) as error:
 			raise CodingAgentHarnessError(f"Cannot read Default in {artifact}") from error
 	raise CodingAgentHarnessError(
 		"Add ## Default to the artifact of the harness that should run unattended "
-		f"({', '.join(name + ' Artifact' for name in instances)}) or name a harness for this request"
+		f"({', '.join(name + ' Artifact' for name in instances)}) and commit it, or name a harness for this request"
 	)
 
 

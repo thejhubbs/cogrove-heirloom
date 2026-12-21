@@ -47,7 +47,7 @@ In the `@Work Grove`, complete any work the incoming changes require under `@Gro
 
 Run `@Make a Landing Skill` in the `@Work Grove`.
 
-If the `@Quality Gate` fails on an `@Artifact` that this work never touched, treat the snapshot as stale under `@Land a Work Grove - A Stale Artifact`. Replace the snapshot in the `@Work Grove` with a fresh copy from the `@Grove - Primary` instead of repairing it.
+If the `@Quality Gate` fails on an `@Artifact` that this work never touched, treat the snapshot as stale under `@Land a Work Grove - A Stale Artifact`. Run `@Plant a Work Grove Py Script Wrapper - Refresh Invocation` from the `@Work Grove` and check which local edits the refresh left in place.
 
 Each time the `@Staging Branch` moves during this process, return to `### Take In What Landed Before It`.
 

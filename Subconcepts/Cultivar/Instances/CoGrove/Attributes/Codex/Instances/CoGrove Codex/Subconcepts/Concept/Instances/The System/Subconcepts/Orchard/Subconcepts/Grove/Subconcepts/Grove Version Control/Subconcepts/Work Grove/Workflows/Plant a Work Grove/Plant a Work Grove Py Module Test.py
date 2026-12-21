@@ -3,7 +3,9 @@ from pathlib import Path
 
 import pytest
 
+import artifact_history_py_module
 import plant_a_work_grove_py_module
+import work_grove_py_module
 
 
 _KEPT = "Subconcepts/Cultivar/Instances/Kept"
@@ -30,7 +32,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	root = tmp_path / "grove"
 	root.mkdir()
 	_git("init", "-q", "--initial-branch=master", root=root)
-	_write(root / ".gitignore", text=".env\n**/Artifacts/\n/.worktrees/\n")
+	_write(root / ".gitignore", text=".env\n.cache/\n**/Artifacts/\n/.worktrees/\n")
 	_write(root / f"{_KEPT}/Kept.mdai", text="# Kept\n")
 	_write(root / f"{_DEEP}/Level 11.mdai", text="# Level 11\n")
 	_git("add", "-A", root=root)
@@ -47,6 +49,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_write(root / f"{_KEPT}/Artifacts/Note/Assets/inner.txt", text="inner")
 	_write(root / f"{_DEEP}/Artifacts/Card/Card.mdai", text="# Card\n")
 	_write(root / f"{_FRESH}/Artifacts/New/New.mdai", text="# New\n")
+	artifact_history_py_module.commit_paths(work_grove_py_module.artifact_files(root), message="File the notes", root=root)
 	return root
 
 
@@ -139,14 +142,17 @@ def test_a_rerun_finishes_a_half_plant_and_keeps_each_edit(
 
 	work_grove = grove / ".worktrees/alpha"
 	(work_grove / f"{_KEPT}/Artifacts/Note/Note.mdai").write_text("# Note\n\nEdited.\n", encoding="utf-8")
-	(work_grove / f"{_DEEP}/Artifacts/Card/Card.mdai").unlink()
+	card = f"{_DEEP}/Artifacts/Card/Card.mdai"
+	(work_grove / card).unlink()
+	_write(grove / card, text="newer private version")
+	artifact_history_py_module.commit_paths([card], message="Update the card", root=grove)
 
 	planted = plant_a_work_grove_py_module.plant("alpha", root=grove)
 	assert planted["resumed"] is True
 	assert planted["started_from"] == _git("rev-parse", "staging", root=grove)
 	assert planted["artifacts"]["files"] == 1
 	assert "Edited." in (work_grove / f"{_KEPT}/Artifacts/Note/Note.mdai").read_text(encoding="utf-8")
-	assert (work_grove / f"{_DEEP}/Artifacts/Card/Card.mdai").is_file()
+	assert (work_grove / card).read_text() == "# Card\n"
 
 
 def test_a_grove_with_no_staging_branch_is_refused_before_anything_is_written(grove: Path, steps: list) -> None:
@@ -215,9 +221,86 @@ def test_a_trial_planted_in_a_work_grove_takes_what_that_work_grove_holds(grove:
 	assert (trial / f"{_KEPT}/Piece.mdai").is_file()
 	assert not (trial / f"{_KEPT}/Loose.mdai").exists()
 	assert not (trial / f"{_FRESH}/Fresh.mdai").exists()
-	assert "Changed by the piece of work." in (trial / f"{_KEPT}/Artifacts/Note/Note.mdai").read_text(encoding="utf-8")
+	assert (trial / f"{_KEPT}/Artifacts/Note/Note.mdai").read_text(encoding="utf-8") == "# Note\n"
 	assert (trial / ".env").read_text(encoding="utf-8") == "SECRET=2\n"
 	assert planted["artifacts"]["left_behind"] == []
+
+
+def test_the_work_grove_and_its_trial_keep_the_original_even_when_both_copies_change(grove: Path, steps: list) -> None:
+	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
+	draft = f"{_KEPT}/Artifacts/Draft/Draft.mdai"
+	first = artifact_history_py_module.snapshot(root=grove)
+	_write(grove / note, text="primary draft")
+	_write(grove / draft, text="never committed")
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
+	assert (work / note).read_text() == "# Note\n"
+	assert not (work / draft).exists()
+	_write(work / note, text="local edit")
+	artifact_history_py_module.commit_paths([note], message="Commit the primary edit", root=grove)
+	trial = Path(plant_a_work_grove_py_module.plant("beta", trial=True, root=work)["work_grove"])
+	for folder in (work, trial):
+		snapshot = artifact_history_py_module.snapshot(root=folder)
+		assert snapshot.commit == first.commit
+		assert snapshot.read_text(note) == "# Note\n"
+		assert snapshot.read_text(draft) is None
+	assert (trial / note).read_text() == "# Note\n"
+	assert (work / note).read_text() == "local edit"
+	assert artifact_history_py_module.snapshot(root=grove).read_text(note) == "primary draft"
+
+
+def test_a_refresh_respects_edits_on_both_sides_and_only_uses_committed_files(grove: Path, steps: list) -> None:
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
+	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
+	card = f"{_DEEP}/Artifacts/Card/Card.mdai"
+	new = f"{_KEPT}/Artifacts/New/New.mdai"
+	gone = f"{_KEPT}/Artifacts/Note/Assets/inner.txt"
+	local = f"{_KEPT}/Artifacts/Local/Local.mdai"
+	_write(work / note, text="still editing")
+	_write(work / local, text="local addition")
+	_write(grove / note, text="updated")
+	_write(grove / card, text="corrected")
+	_write(grove / new, text="added")
+	_write(grove / local, text="other addition")
+	(grove / gone).unlink()
+	head = artifact_history_py_module.commit_paths([note, card, new, gone, local], message="Update", root=grove)
+	_write(grove / card, text="primary draft")
+
+	refreshed = plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
+
+	assert refreshed == {"commit": head, "refreshed": sorted([card, new, gone]), "kept": sorted([note, local])}
+	assert (work / note).read_text() == "still editing"
+	assert (work / local).read_text() == "local addition"
+	assert (work / card).read_text() == "corrected"
+	assert (work / new).read_text() == "added"
+	assert not (work / gone).exists()
+	assert (grove / card).read_text() == "primary draft"
+	assert artifact_history_py_module.snapshot(root=work).read_text(note) == "updated"
+	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="inside"):
+		plant_a_work_grove_py_module.refresh_artifacts("alpha", root=grove)
+
+
+def test_a_failed_refresh_leaves_the_first_snapshot_in_place(grove: Path, steps: list, monkeypatch) -> None:
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
+	before = artifact_history_py_module.snapshot(root=work)
+	cache = artifact_history_py_module.snapshot_folder(root=work)
+	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
+	_write(grove / note, text="updated")
+	artifact_history_py_module.commit_paths([note], message="Update the note", root=grove)
+	rename = Path.rename
+
+	def interrupt(path, target):
+		if path.name == ".commit" and path.parent.name == "snapshot":
+			with pytest.raises(RuntimeError):
+				artifact_history_py_module.snapshot(root=work)
+			raise OSError("interrupted the refresh")
+		return rename(path, target)
+
+	monkeypatch.setattr(Path, "rename", interrupt)
+	with pytest.raises(OSError, match="interrupted"):
+		plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
+	assert cache.is_dir()
+	assert artifact_history_py_module.snapshot(root=work) == before
+	assert (work / note).read_text() == "# Note\n"
 
 
 def test_a_rerun_finishes_a_half_planted_trial_where_it_started(

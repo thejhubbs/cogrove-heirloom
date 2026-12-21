@@ -7,6 +7,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
 import assemble_files_py_module
 import coding_agent_harness_detection_py_module as harness_detection
 from concept_py_module import Concept
@@ -204,18 +205,18 @@ def _bundle_profile(
 			files[f"{harness.stem} - At Startup"] = _part(harness, mdai_heading_path=["At Startup"])
 	except (MdaiError, OSError, RuntimeError) as exc:
 		warnings.append(f"Reading the instructions for the current `@Coding Agent Harness` failed: {_said(exc)}")
-	# An `@Artifact` is not in the `@Grove`'s own commits and may not be filled yet, so Autoload cannot name it.
 	path = user_profile_py_module.profile_path()
-	if path.is_file():
-		if path.stem in files:
-			raise RuntimeError(
-				f"profile bundle key collision: {path.stem!r}"
-			)
-		files[path.stem] = path.read_text(encoding="utf-8")
+	try:
+		profile = user_profile_py_module.profile_text()
+	except (OSError, RuntimeError, ValueError) as exc:
+		warnings.append(f"Reading the committed `@{path.stem}` failed: {_said(exc)}")
 	else:
-		warnings.append(
-			f"`@{path.stem}` is unfilled; `@Set Up a Grove` fills it"
-		)
+		if profile is None:
+			warnings.append(f"`@{path.stem}` is unfilled; `@Set Up a Grove` fills it")
+		elif path.stem in files:
+			raise RuntimeError(f"profile bundle key collision: {path.stem!r}")
+		else:
+			files[path.stem] = profile
 	if warnings:
 		payload[_WARNINGS] = warnings
 	return payload
@@ -241,6 +242,7 @@ def _name_systems(
 	warnings.extend(problems)
 
 
+@artifact_history_py_module.one_snapshot()
 def prepare_an_agent(
 	*,
 	environ: Mapping[str, str] | None = None,

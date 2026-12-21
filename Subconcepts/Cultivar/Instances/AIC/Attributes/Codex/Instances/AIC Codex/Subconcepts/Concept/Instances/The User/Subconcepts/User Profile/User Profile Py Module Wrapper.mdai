@@ -42,6 +42,42 @@ Path
 
 ---
 
+## profile_text
+
+Read the committed `@User Profile Artifact` for this folder. Return `None` when the selected version has no profile.
+
+### Use
+
+```
+profile_text(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+str | None
+
+### Raises
+
+`RuntimeError` when the private history or snapshot cannot be read. `UnicodeError` when the profile is not UTF-8.
+
+---
+
 ## IDE_CONCEPT_REFERENCE
 
 The `@Concept Reference` to `@IDE`, as `@User Profile - Editor` holds it.
@@ -54,7 +90,7 @@ str
 
 ## editor
 
-The text under `@User Profile - Editor` in the `@User Profile Artifact` of the `@Grove` at `root`, or `None` while the `@Artifact` is unfilled, stubbed or holds no such text.
+The text under `@User Profile - Editor` in the committed `@User Profile Artifact` of the `@Grove` at `root`, or `None` while the `@Artifact` is unfilled, stubbed or holds no such text.
 
 ### Use
 

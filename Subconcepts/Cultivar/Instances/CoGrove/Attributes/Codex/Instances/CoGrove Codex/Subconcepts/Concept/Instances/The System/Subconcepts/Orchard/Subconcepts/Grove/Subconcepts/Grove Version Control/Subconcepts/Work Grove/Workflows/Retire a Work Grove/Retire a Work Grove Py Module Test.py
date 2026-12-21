@@ -1,11 +1,13 @@
 import os
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+import artifact_history_py_module
+import plant_a_work_grove_py_module
 import retire_a_work_grove_py_module
+import work_grove_py_module
 
 
 _KEPT = "Subconcepts/Cultivar/Instances/Kept"
@@ -26,11 +28,6 @@ def _write(path: Path, *, text: str) -> None:
 	path.write_text(text, encoding="utf-8")
 
 
-def _copy_artifacts(*, grove: Path, work_grove: Path) -> None:
-	for artifact in (_NOTE, _CARD):
-		shutil.copytree(grove / artifact, work_grove / artifact)
-
-
 @pytest.fixture
 def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	for role in ("AUTHOR", "COMMITTER"):
@@ -39,7 +36,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	root = tmp_path / "grove"
 	root.mkdir()
 	_git("init", "-q", "--initial-branch=main", root=root)
-	_write(root / ".gitignore", text="**/Artifacts/\n/.worktrees/\nnode_modules/\n")
+	_write(root / ".gitignore", text="**/Artifacts/\n.cache/\n/.worktrees/\nnode_modules/\n")
 	_write(root / f"{_KEPT}/Kept.mdai", text="# Kept\n")
 	_write(root / f"{_DEEP}/Level 11.mdai", text="# Level 11\n")
 	_git("add", "-A", root=root)
@@ -50,8 +47,12 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_write(root / f"{_NOTE}/Note.mdai", text="# Note\n")
 	_write(root / f"{_NOTE}/Assets/inner.txt", text="inner")
 	_write(root / f"{_CARD}/Card.mdai", text="# Card\n")
-	_git("worktree", "add", "-q", "-b", "work/alpha", ".worktrees/alpha", "staging", root=root)
-	_copy_artifacts(grove=root, work_grove=root / ".worktrees/alpha")
+	artifact_history_py_module.commit_paths(work_grove_py_module.artifact_files(root), message="Save the notes", root=root)
+	monkeypatch.setattr(
+		plant_a_work_grove_py_module.install_what_arrived_py_module, "install_what_arrived",
+		lambda *, root: {"ok": True, "install_dependencies": {}, "check": {}},
+	)
+	plant_a_work_grove_py_module.plant("alpha", root=root)
 	return root
 
 
@@ -168,6 +169,44 @@ def test_an_unsettled_artifact_stops_a_retire_until_passed_as_settled(grove: Pat
 	assert result["status"] == "retired"
 	assert not work_grove.exists()
 	assert "Left out" not in (grove / f"{_CARD}/Card.mdai").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("kind", ["new", "edit", "remove"])
+def test_a_failed_private_save_stops_retirement_even_when_the_copies_match(grove: Path, monkeypatch, kind) -> None:
+	work = _work_grove(grove)
+	path = f"{_NOTE}/Added.mdai" if kind == "new" else f"{_CARD}/Card.mdai"
+	if kind == "remove":
+		(work / path).unlink()
+	else:
+		_write(work / path, text="agreed change")
+	before = artifact_history_py_module.snapshot(root=grove)
+	changes = {path: None if kind == "remove" else (work / path).read_bytes()}
+
+	def fail(*args, **kwargs):
+		raise RuntimeError("private commit failed")
+
+	with monkeypatch.context() as patch:
+		patch.setattr(artifact_history_py_module, "commit_paths", fail)
+		with pytest.raises(RuntimeError, match="private commit failed"):
+			artifact_history_py_module.save_changes(changes, message="Take in the agreed change", root=grove)
+	assert not retire_a_work_grove_py_module.artifact_differences("alpha", root=grove)["differences"]
+	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
+	assert result["status"] == "private_changes"
+	assert path in result["reason"] and work.is_dir()
+	assert artifact_history_py_module.snapshot(root=grove) == before
+
+	artifact_history_py_module.commit_paths([path], message="Take in the agreed change", root=grove)
+	assert retire_a_work_grove_py_module.retire("alpha", root=grove)["status"] == "retired"
+	assert artifact_history_py_module.snapshot(root=grove).read_bytes(path) == changes[path]
+
+
+def test_a_primary_draft_outside_the_work_does_not_hold_it_back(grove: Path) -> None:
+	card = grove / f"{_CARD}/Card.mdai"
+	_write(card, text="an unrelated draft")
+	listing = retire_a_work_grove_py_module.artifact_differences("alpha", root=grove)
+	retired = retire_a_work_grove_py_module.retire("alpha", root=grove, settled=listing["settled"])
+	assert retired["status"] == "retired"
+	assert card.read_text() == "an unrelated draft"
 
 
 def test_a_run_inside_the_work_grove_is_refused(grove: Path) -> None:

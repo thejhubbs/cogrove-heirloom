@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 
+import artifact_history_py_module
 import py_lib_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
@@ -178,6 +179,20 @@ def _not_landed(base: dict, *, grove: Path) -> dict | None:
 	)
 
 
+def _check_private_changes(*, folder: Path, grove: Path) -> None:
+	# After a failed private save, the editable copies may already be
+	# identical. A comparison between folders alone would let removal proceed.
+	before = artifact_history_py_module.snapshot(root=folder)
+	changed = []
+	for path in sorted(set(before.paths()) | set(work_grove_py_module.artifact_files(folder))):
+		file = folder / path
+		data = file.read_bytes() if file.is_file() else None
+		if data != before.read_bytes(path):
+			changed.append(path)
+	if changed:
+		artifact_history_py_module.check_clean(changed, root=grove)
+
+
 def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) -> dict | None:
 	if version_control_py_module.merge_in_progress(root=folder):
 		return _refused(
@@ -214,6 +229,10 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 			differences=differences,
 			settled=token,
 		)
+	try:
+		_check_private_changes(folder=folder, grove=grove)
+	except (ValueError, RuntimeError, OSError) as exc:
+		return _refused(base, status="private_changes", reason=f"Check the private changes before retiring {folder}. {exc}")
 	links = work_grove_py_module.outside_links(folder)
 	if links:
 		return _refused(

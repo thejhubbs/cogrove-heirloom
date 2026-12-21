@@ -26,7 +26,7 @@ When an experiment could break the `@Grove` it works in, an `@Agent` plants a `@
 
 ## Starts From Here
 
-A `@Trial Work Grove` starts at `HEAD` in the `@Grove` it was planted from. Every commit up to `HEAD` goes into the `@Trial Work Grove`, even Direct work that has yet to reach the `@Staging Branch`. Planting a `@Trial Work Grove` also copies `.env` and each `@Artifact` from the original `@Grove`. Uncommitted work stays behind, so the `@Agent` uses `@Commit a Writeset` to commit its own work before planting.
+A `@Trial Work Grove` starts at `HEAD` in the `@Grove` it was planted from. Every commit up to `HEAD` goes into the `@Trial Work Grove`, even Direct work that has yet to reach the `@Staging Branch`. Planting a `@Trial Work Grove` also copies `.env` and the private settings in effect in the original folder. A trial planted inside a `@Work Grove` gets the snapshot that `@Work Grove` uses. Uncommitted work stays behind, so the `@Agent` uses `@Commit a Writeset` to commit its own work before planting.
 
 ---
 

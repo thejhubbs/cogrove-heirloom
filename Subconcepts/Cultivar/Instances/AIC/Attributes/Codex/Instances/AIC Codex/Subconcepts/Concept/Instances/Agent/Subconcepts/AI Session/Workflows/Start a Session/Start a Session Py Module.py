@@ -3,6 +3,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
 import bring_staging_in_py_module
 from concept_py_module import Concept
 import create_a_grove_py_module
@@ -64,7 +65,8 @@ def collect_problems() -> list[str]:
 		on_error="warn",
 		problem=lambda lines: None if all(isinstance(line, str) for line in lines) else "problems() must return a list of strings",
 	)
-	return hook.gather(report_error=_warning)
+	with artifact_history_py_module.one_snapshot():
+		return hook.gather(report_error=_warning)
 
 
 def _raised_problems() -> list[str]:

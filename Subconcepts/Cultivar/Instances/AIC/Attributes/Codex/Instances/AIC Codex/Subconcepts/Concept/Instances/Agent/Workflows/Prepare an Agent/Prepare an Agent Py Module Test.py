@@ -6,12 +6,15 @@ import pytest
 
 import py_bootstrap
 
+import artifact_history_py_module
 import bring_staging_in_py_module
 import coding_agent_harness_py_module as harnesses
 import orchard_py_module
+import plant_a_work_grove_py_module
 import prepare_an_agent_py_module
 import prepare_an_agent_py_script
 import start_a_session_py_module
+import user_profile_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -321,6 +324,77 @@ def test_an_agent_in_a_trial_is_told_its_kind(grove: Path, monkeypatch) -> None:
 # Integration Tests
 # ---------------------------------------------------------------------------
 
+def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) -> None:
+	path = user_profile_py_module.profile_path()
+	rel = path.relative_to(test_grove).as_posix()
+	other = path.with_name("Other.mdai")
+	moved = other.relative_to(test_grove).as_posix()
+
+	def check(expected):
+		report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+		assert report["files"].get(path.stem) == expected
+		assert any("is unfilled" in line for line in report.get("warnings", [])) == (expected is None)
+		assert user_profile_py_module.works_in_ide() == ("`@IDE`" in (expected or ""))
+
+	check(None)
+	text = "# User Profile Artifact\n\n---\n\n## Editor\n\n`@IDE`\n"
+	path.parent.mkdir(parents=True, exist_ok=True)
+	path.write_text(text)
+	check(None)
+	artifact_history_py_module.commit_paths([rel], message="Choose the editor")
+	edited = "# User Profile Artifact\n\n---\n\n## User Profile\n\nShort answers.\n"
+	path.write_text(edited)
+	check(text)
+	artifact_history_py_module.commit_paths([rel], message="Switch to the terminal")
+	check(edited)
+	path.rename(other)
+	check(edited)
+	artifact_history_py_module.commit_paths([rel, moved], message="Move the profile")
+	check(None)
+	other.rename(path)
+	artifact_history_py_module.commit_paths([rel, moved], message="Put the profile back")
+	path.unlink()
+	check(edited)
+	artifact_history_py_module.commit_paths([rel], message="Remove the profile")
+	check(None)
+
+
+def test_preparation_follows_the_snapshot_even_after_a_trial_or_a_resume(test_grove: Path, monkeypatch) -> None:
+	monkeypatch.setattr(
+		plant_a_work_grove_py_module.install_what_arrived_py_module, "install_what_arrived",
+		lambda *, root: {"ok": True, "install_dependencies": {}, "check": {}},
+	)
+	_run("branch", "staging", root=test_grove)
+	profile = user_profile_py_module.profile_path()
+	rel = profile.relative_to(test_grove).as_posix()
+	original = "# User Profile Artifact\n\n---\n\n## User Profile\n\nShort answers.\n"
+	updated = original.replace("Short", "Detailed")
+	_write(test_grove, rel=rel, text=original)
+	artifact_history_py_module.commit_paths([rel], message="Set preferences")
+	profile.write_text(updated)
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=test_grove)["work_grove"])
+	_write(work, rel=rel, text=original.replace("Short", "Local"))
+	artifact_history_py_module.commit_paths([rel], message="Change preferences")
+	plant_a_work_grove_py_module.plant("alpha", root=test_grove)
+	trial = Path(plant_a_work_grove_py_module.plant("beta", root=work, trial=True)["work_grove"])
+
+	for folder, expected in ((test_grove, updated), (work, original), (trial, original)):
+		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", folder)
+		report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+		assert report["files"][profile.stem] == expected
+	assert (work / rel).read_text() == original.replace("Short", "Local")
+
+
+def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_draft(test_grove: Path) -> None:
+	path = user_profile_py_module.profile_path()
+	path.parent.mkdir(parents=True, exist_ok=True)
+	path.write_text("unfinished instructions")
+	artifact_history_py_module.history_folder().mkdir()
+	payload = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+	assert path.stem not in payload["files"]
+	assert any("Reading the committed `@User Profile Artifact` failed" in line for line in payload["warnings"])
+
+
 def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path, monkeypatch, tmp_path) -> None:
 	name = "Corner Bakery"
 	declaration = next(test_grove.rglob("Grove.mdai"))
@@ -389,10 +463,17 @@ def _prepare_file(root: Path, *, capsys) -> Path:
 
 
 def _prepare(*, monkeypatch, tmp_path, environ, profile="notes", platform="win32", release=None, kernel=""):
-	profile_path = tmp_path / "User Profile Artifact.mdai"
+	folder = tmp_path / "profile"
+	if not folder.exists():
+		folder.mkdir()
+		_run("init", "-q", root=folder)
 	if profile is not None:
-		profile_path.write_text(profile, encoding="utf-8")
-	monkeypatch.setattr(prepare_an_agent_py_module.user_profile_py_module, "profile_path", lambda: profile_path)
+		path = user_profile_py_module.profile_path(root=folder)
+		path.parent.mkdir(parents=True, exist_ok=True)
+		path.write_text(profile, encoding="utf-8")
+		artifact_history_py_module.commit_paths([path.relative_to(folder).as_posix()], message="Profile", root=folder)
+	read = user_profile_py_module.profile_text
+	monkeypatch.setattr(user_profile_py_module, "profile_text", lambda *, root=None: read(root=folder))
 	monkeypatch.setattr(prepare_an_agent_py_module, "_bundle_folder", lambda payload, *, warnings: None)
 	monkeypatch.setattr(
 		prepare_an_agent_py_module.harness_detection,

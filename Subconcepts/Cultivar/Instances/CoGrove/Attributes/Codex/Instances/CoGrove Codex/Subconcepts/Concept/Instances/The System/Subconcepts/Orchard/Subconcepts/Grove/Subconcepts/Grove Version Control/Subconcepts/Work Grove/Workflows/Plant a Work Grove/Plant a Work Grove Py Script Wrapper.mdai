@@ -8,7 +8,7 @@ From the `@Grove - Primary` or any `@Work Grove`, plant and install a `@Work Gro
 
 ```
 pycli plant_a_work_grove_py_script <name>
-	[--trial]
+	[--trial | --refresh-artifacts]
 ```
 
 ---
@@ -39,11 +39,23 @@ Plant a `@Trial Work Grove` on its `@Trial Work Grove - Branch`. The `@Grove` wh
 
 bool
 
+### refresh-artifacts
+
+#### Description
+
+Refresh the snapshot for `@Land a Work Grove - A Stale Artifact` from inside the named `@Work Grove`. This option cannot be combined with `--trial`.
+
+#### Type
+
+bool
+
 ---
 
 ## Returns
 
-Progress goes to stderr. On exit 0, the JSON result includes `name`, `work_grove_branch`, the paths `work_grove` and `primary_grove_folder`, `install_dependencies`, `seconds` and the fields below.
+With `--refresh-artifacts`, exit 0 gives the private `commit`, the paths `refreshed` and the paths `kept` because of local edits. Exit 1 gives the `error`.
+
+When planting, progress goes to stderr. On exit 0, the JSON result includes `name`, `work_grove_branch`, the paths `work_grove` and `primary_grove_folder`, `install_dependencies`, `seconds` and the fields below.
 
 The `source` field identifies the `@Folder` of the `@Grove` that supplied the files, and `started_from` identifies the starting commit. The `resumed` field says whether this run continued an earlier one. `dev_branch_ahead_of_staging_branch` counts commits on the `@Dev Branch` that the `@Staging Branch` lacks, or is `null` if either is missing.
 
@@ -60,4 +72,12 @@ On exit 1, the result is `{ "error": "<message>" }`. A refusal writes nothing. I
 ```
 pycli plant_a_work_grove_py_script mdai-index
 pycli plant_a_work_grove_py_script try-the-rename --trial
+```
+
+---
+
+## Refresh Invocation
+
+```
+pycli -C <work grove path> plant_a_work_grove_py_script <name> --refresh-artifacts
 ```

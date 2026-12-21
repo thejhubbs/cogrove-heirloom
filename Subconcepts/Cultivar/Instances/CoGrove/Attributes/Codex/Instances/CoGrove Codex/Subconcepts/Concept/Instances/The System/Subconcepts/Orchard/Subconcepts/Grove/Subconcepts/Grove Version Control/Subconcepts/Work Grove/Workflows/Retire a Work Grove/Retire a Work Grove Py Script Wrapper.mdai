@@ -134,6 +134,12 @@ Nothing was removed because an `@Artifact` differs and either `--settled` was mi
 
 The result includes the same `differences` and `settled` fields as `listed`.
 
+### private_changes
+
+#### Means
+
+A file changed in the `@Work Grove` still has an uncommitted change in the `@Grove - Primary`, or the private comparison failed. The `@Work Grove` stays in place.
+
 ### linked
 
 #### Means

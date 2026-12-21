@@ -32,7 +32,7 @@ The listing alone cannot settle a difference. When any `@Artifact` differs, `@Re
 
 When the `@Grove - Primary` already has the intended changes, the difference is settled. The `@Artifact` may have been edited or added there while work was underway. Planting may also have skipped the `@Artifact` because its `@Concept` was missing from the `@Staging Branch`.
 
-The closing `@Agent` brings changes from the `@Work Grove` into the `@Grove - Primary`. When the copies differ only by the intended changes, the `@Agent` replaces the copy in the `@Grove - Primary` with the one from the `@Work Grove`. If the copy in the `@Grove - Primary` has also changed, the `@Agent` applies the changes from the `@Work Grove` to that updated text.
+The closing `@Agent` brings changes from the `@Work Grove` into the `@Grove - Primary`. Each agreed change must reach `@Artifact History` before the `@Work Grove` can be removed. Equal files alone cannot show that a private save succeeded. When the copies differ only by the intended changes, the `@Agent` replaces the copy in the `@Grove - Primary` with the one from the `@Work Grove`. If the copy in the `@Grove - Primary` has also changed, the `@Agent` applies the changes from the `@Work Grove` to that updated text.
 
 If it is unclear which copy contains the intended work, `@The User` decides.
 

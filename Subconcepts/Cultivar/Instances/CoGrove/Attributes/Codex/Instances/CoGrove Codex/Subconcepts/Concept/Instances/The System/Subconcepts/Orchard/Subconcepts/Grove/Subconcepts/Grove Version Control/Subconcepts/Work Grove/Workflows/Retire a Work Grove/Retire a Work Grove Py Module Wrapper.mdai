@@ -69,7 +69,7 @@ dict
 
 ## retire
 
-`retire` removes the `@Work Grove` named `name` and deletes its `@Work Grove - Branch`, or reports what prevented `@Retire a Work Grove` from finishing.
+`retire` removes the `@Work Grove` named `name` and deletes its `@Work Grove - Branch`, or reports what prevented `@Retire a Work Grove` from finishing. For each private file changed since planting, the corresponding path in the `@Grove - Primary` must agree with `@Artifact History` before removal.
 
 ### Use
 

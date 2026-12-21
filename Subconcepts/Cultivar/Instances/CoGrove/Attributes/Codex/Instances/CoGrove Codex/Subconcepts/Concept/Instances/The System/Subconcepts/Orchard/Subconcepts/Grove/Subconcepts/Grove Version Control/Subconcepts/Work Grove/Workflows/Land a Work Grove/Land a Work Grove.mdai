@@ -12,7 +12,7 @@ Changes from `@Bring Staging In` may require work listed under `@Grove Version C
 
 ## A Stale Artifact
 
-Each `@Artifact` in a `@Work Grove` is a snapshot of the copy in the `@Grove - Primary` at planting. If the `@Quality Gate` fails on an `@Artifact` the work never touched, the `@Agent` replaces the snapshot with a fresh copy from the `@Grove - Primary`.
+If the `@Quality Gate` fails on an `@Artifact` the work never touched, the `@Agent` refreshes the snapshot from one current commit of `@Artifact History` in the `@Grove - Primary`. The refresh brings untouched copies up to date and leaves local edits with their authors.
 
 ---
 
