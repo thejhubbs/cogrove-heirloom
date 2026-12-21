@@ -137,9 +137,18 @@ def test_the_record_gives_a_domain(orchard: _Orchard) -> None:
 def test_an_unfilled_record_is_refused(orchard: _Orchard, text: str | None) -> None:
 	if text is not None:
 		_write_record(orchard.heirloom, text=text)
-	with pytest.raises(ValueError, match="is unfilled") as refused:
+	with pytest.raises(ValueError, match="No committed `@GroveHost Machine Entry Point Artifact` gives an address") as refused:
 		grovehost_machine_entry_point_py_module.orchard_address(root=orchard.heirloom)
 	assert "GroveHost Machine Entry Point File Template" in str(refused.value)
+
+
+#     ...Because Robin filled it in and has not committed it yet. The refusal
+#        asks for the commit and calls nothing unfilled.
+def test_a_record_filled_but_never_committed_is_refused(orchard: _Orchard) -> None:
+	_write_record(orchard.heirloom, address="localhost", commit=False)
+	with pytest.raises(ValueError, match="Fill and commit it") as refused:
+		grovehost_machine_entry_point_py_module.orchard_address(root=orchard.heirloom)
+	assert "unfilled" not in str(refused.value)
 
 
 # ...But what it holds is neither `localhost` nor a domain.
@@ -377,12 +386,13 @@ def _work_grove(grove: Path) -> Path:
 # `@GroveHost Machine Entry Point Artifact` in a `@Grove`, at the path it has in this one: the
 # Artifacts folder of the `@Concept` this `@Workflow` belongs to. It is written as
 # the template shapes it, or with `text` as its whole content.
-def _write_record(grove: Path, *, address: str = "", text: str | None = None) -> Path:
+def _write_record(grove: Path, *, address: str = "", text: str | None = None, commit: bool = True) -> Path:
 	concept = Path(grovehost_machine_entry_point_py_module.__file__).resolve().parent.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
 	record = grove / concept / "Artifacts/GroveHost Machine Entry Point Artifact/GroveHost Machine Entry Point Artifact.mdai"
 	record.parent.mkdir(parents=True)
 	if text is None:
 		text = f"# GroveHost Machine Entry Point Artifact\n\n---\n\n## Address\n\n{address}\n"
 	record.write_text(text, encoding="utf-8")
-	artifact_history_py_module.commit_paths([record.relative_to(grove).as_posix()], root=grove, message="Choose an address")
+	if commit:
+		artifact_history_py_module.commit_paths([record.relative_to(grove).as_posix()], root=grove, message="Choose an address")
 	return record

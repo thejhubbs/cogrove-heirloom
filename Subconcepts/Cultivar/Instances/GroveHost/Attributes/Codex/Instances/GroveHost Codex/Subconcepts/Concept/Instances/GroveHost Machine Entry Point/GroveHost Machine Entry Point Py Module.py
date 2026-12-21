@@ -86,7 +86,7 @@ def orchard_address(*, root: Path | None = None) -> str:
 	address = mdai_body_section.mdai_heading_body_text if mdai_body_section is not None else ""
 	if not address:
 		raise ValueError(
-			f"`@{_ARTIFACT}` is unfilled, so this `@Orchard` has no address: {path}. "
+			f"No committed `@{_ARTIFACT}` gives an address, so this `@Orchard` has none: {path}. "
 			f"Fill and commit it from `@{_TEMPLATE}`, with `{_LOCALHOST}`, which keeps the `@Orchard` to the `@Machine` it is on, "
 			"or the domain it is served under."
 		)

@@ -11,7 +11,7 @@ _PY_SCRIPT = "sync_a_grovehost_machine_entry_point_py_script"
 
 
 def _address() -> str:
-	# An `@Orchard` whose `@GroveHost Machine Entry Point Artifact` is unfilled has no entry
+	# An `@Orchard` whose committed `@GroveHost Machine Entry Point Artifact` is unfilled has no entry
 	# point to sync to.
 	try:
 		return grovehost_machine_entry_point_py_module.orchard_address()
