@@ -24,22 +24,42 @@ The name a notification is shown under. Where the `@Operating System` lets a pro
 
 ## Link
 
-A notification carries at most one link, which a click on its body opens. The `@Operating System` opens the link, whether or not the process that showed the notification is still there.
+A notification carries at most one link. If the `@Operating System` can tell before delivery that the link has no default application, it shows the title and body without the link.
+
+When `@The User` clicks the body, the `@Operating System` opens the link, even after the process that showed the notification has exited.
 
 ---
 
-## On a Mac
+## Relies on the Name
 
-If `@Check a Grove` reports that `terminal-notifier` is missing, install it as `@Mac OS - Package Manager` directs. If it is installed but no notification appears, run `terminal-notifier -diagnose`. Where notifications are off, give the app permission as `@Mac OS - Quirks - A Notification Waits for Leave` describes.
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
+
+### Before the Rename
+
+On `@Ubuntu OS`, check the old `@Grove` name under `@Operating System Notification Standard - Ubuntu OS - Sender Files`. Tell `@The User` which files would go, how that affects past notifications and that the new name has its own notification settings.
+
+### After the Rename
+
+Remove the agreed files for the old name if no other sender uses them. The first notification under the new name registers its sender.
 
 ---
 
-## On Ubuntu
+## Cleans Up on `@Grove` Deletion
 
-Notifications need a GNOME desktop and the packages under `@Ubuntu OS - Package Manager - Packages - gapplication`. If D-Bus answers but the desktop does not, follow `@Ubuntu OS - Quirks - No Alert Service`.
+`@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
-The first notification from a sender registers a hidden launcher and a D-Bus service under the user's account. GNOME can take a few seconds to recognize the sender.
+### Before the Delete
 
-In Settings, open Notifications and choose the sender by name. The same settings apply to plain banners and banners with links. Do Not Disturb can hide a banner even when GNOME accepts the notification.
+On `@Ubuntu OS`, check the `@Grove` name under `@Operating System Notification Standard - Ubuntu OS - Sender Files`. Include the files exclusive to this `@Grove` and the effect on past notifications in the plan.
 
-A click on a plain banner dismisses it. A click on a banner with a link opens the URL in its usual application. GNOME can keep the link in notification history.
+### After the Delete
+
+Remove the agreed files that still belong to this `@Grove` alone.
+
+---
+
+## Cleans Up on `@Orchard` Deletion
+
+`@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
+
+On `@Ubuntu OS`, check `@Operating System Notification Standard - Ubuntu OS - Sender Files` for every `@Grove` in the `@Orchard`, including the serving `@Heirloom` and any `@Grove` already gone. Include each sender exclusive to this `@Orchard` and the effect on past notifications in the plan. Remove each agreed file once, after the last sender that uses it has stopped.

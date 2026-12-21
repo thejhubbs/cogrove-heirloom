@@ -69,4 +69,4 @@ Text under the title, or `None`.
 
 #### opens
 
-The URL a click on the body opens, or `None`.
+The URL a click on the body opens, or `None`. A link the `@Operating System` knows it cannot open is left off as in `@Operating System Notification - Link`.

@@ -3,7 +3,9 @@ import json
 import os
 import shlex
 import subprocess
+import sys
 import xml.etree.ElementTree as ElementTree
+from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -115,6 +117,16 @@ def test_gnome_gets_the_link_as_the_default_action_target(ubuntu) -> None:
 	assert (next_desktop, next_service) == (desktop, service)
 	assert "body" not in next_banner
 	assert next_banner["default-action-target"] == "tea://next"
+
+
+# The tea shop's app is missing on one desktop. The kettle still needs attention.
+@pytest.mark.parametrize("registered", [False, True])
+def test_gnome_keeps_the_message_and_only_offers_a_link_it_can_open(gnome_banners, registered) -> None:
+	_show(_KETTLE)
+	expected = {"title": _KETTLE["title"], "body": _KETTLE["body"]}
+	if registered:
+		expected.update({"default-action": "app.open", "default-action-target": _KETTLE["opens"]})
+	assert gnome_banners(registered) == [expected]
 
 
 # Without Exec a desktop entry can pass validation and still crash GNOME
@@ -333,3 +345,26 @@ def test_powershell_is_started_by_its_full_path_with_no_window_and_fed_the_toast
 	assert "CreateToastNotifier($toast.id)" in script
 	assert seen["options"]["input"] == b"c2VudA==\n"
 	assert (seen["options"]["timeout"], seen["options"]["capture_output"]) == (30, True)
+
+
+@pytest.fixture
+def gnome_banners(ubuntu, monkeypatch, tmp_path):
+	# Run the system Python sender against a private stand-in for the desktop.
+	gio, glib = Mock(), Mock(Error=RuntimeError)
+	glib.get_user_data_dir.return_value = str(tmp_path)
+	glib.KeyFile.return_value.to_data.return_value = ("", 0)
+	glib.Variant.side_effect = lambda kind, value: value
+	glib.uri_parse_scheme.return_value = "tea"
+	call = gio.bus_get_sync.return_value.call_sync
+	call.return_value.unpack.return_value = (True,)
+	monkeypatch.setitem(sys.modules, "gi.repository", SimpleNamespace(Gio=gio, GLib=glib))
+	monkeypatch.setitem(sys.modules, "gi.repository.GioUnix", SimpleNamespace(DesktopAppInfo=Mock()))
+
+	def _banners(registered: bool) -> list[dict]:
+		gio.AppInfo.get_default_for_uri_scheme.return_value = Mock() if registered else None
+		monkeypatch.setattr(sys, "stdin", StringIO(ubuntu.call_args.kwargs["input"]))
+		sender = ubuntu.call_args.args[0][-1]
+		exec(sender, {})
+		return [item.args[4][2] for item in call.call_args_list if item.args[3] == "AddNotification"]
+
+	return _banners

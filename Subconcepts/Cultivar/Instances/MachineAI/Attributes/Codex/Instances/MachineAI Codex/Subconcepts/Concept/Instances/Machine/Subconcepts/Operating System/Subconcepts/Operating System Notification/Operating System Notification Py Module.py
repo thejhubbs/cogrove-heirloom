@@ -184,7 +184,7 @@ try:
 	if "default-action-target" in banner:
 		scheme = GLib.uri_parse_scheme(banner["default-action-target"])
 		if not scheme or not Gio.AppInfo.get_default_for_uri_scheme(scheme):
-			sys.exit("No application is registered to open this link")
+			del banner["default-action"], banner["default-action-target"]
 	data = Path(GLib.get_user_data_dir())
 	entry = data / "applications" / (app_id + ".desktop")
 	register(entry, "Desktop Entry", desktop)

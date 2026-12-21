@@ -1,0 +1,27 @@
+# Operating System Notification Standard
+
+---
+
+## `@Mac OS`
+
+`@Check a Grove` reports a missing `terminal-notifier`. Its package is under `@Mac OS - Package Manager - Packages - terminal-notifier`. When it is installed but no banner appears, `terminal-notifier -diagnose` reports whether macOS allows notifications. `@Mac OS - Quirks - A Notification Waits for Leave` explains how to grant permission.
+
+---
+
+## `@Ubuntu OS`
+
+Notifications need a GNOME desktop and the packages under `@Ubuntu OS - Package Manager - Packages - gapplication`. `@Ubuntu OS - Quirks - No Alert Service` explains what to check when D-Bus answers but the desktop does not.
+
+GNOME can take a few seconds to recognize a new sender. In Settings under Notifications, the sender has one entry for both plain banners and banners with links. Do Not Disturb can hide a banner even when GNOME accepts it.
+
+A click on a plain banner dismisses it. A link goes on the banner only when there is a default application for its URL scheme. A click opens the URL in that application. GNOME can keep the link in notification history.
+
+### Sender Files
+
+The first notification registers a hidden launcher and a D-Bus service under `$XDG_DATA_HOME`, normally `~/.local/share`. Their paths are `applications/<id>.desktop` and `dbus-1/services/<id>.service`. The ID is `org.cogrove.Alerts.G` followed by the first 16 lowercase hex digits of the SHA-256 digest of the exact sender name in UTF-8.
+
+The launcher's `Name` is the sender name. The service's `Name` is the ID. Neither file holds the path to a `@Grove`. Two copies of a `@Grove` that send under the same name in the same account share the files.
+
+Cleanup removes only regular files that still match what `@Operating System Notification Py Module` writes for that sender and that no remaining sender uses. Symbolic links and files of uncertain ownership stay. Links in old notifications may stop opening. Notification history and settings stay in place.
+
+After a service file changes or goes away, a call to `org.freedesktop.DBus.ReloadConfig` on the desktop session bus makes the change known to D-Bus.
