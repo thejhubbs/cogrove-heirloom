@@ -16,7 +16,7 @@ The software an `@Agent` runs in. This `@External System Wrapper` lets the rest 
 
 ### Default
 
-Give the `@Artifact` of the harness that should run unattended an H2 titled Default. The `@Mdai Heading` alone marks it. A schedule, an `@AI Chat - Link`, an editor extension, a model tier and the connectors check all use that choice when they need a default. One mark guarantees which harness answers. With several marks any marked harness may answer. With none, a request that needs a default asks where to put the mark.
+Give the `@Artifact` of the harness that should run unattended an H2 titled Default. The `@Mdai Heading` takes effect when the `@Artifact` is committed to `@Artifact History`. A schedule, an `@AI Chat - Link`, an editor extension, a model tier and the connectors check all use that choice when they need a default. One mark guarantees which harness answers. With several marks any marked harness may answer. With none, a request that needs a default asks where to put the mark.
 
 ---
 
@@ -25,6 +25,8 @@ Give the `@Artifact` of the harness that should run unattended an H2 titled Defa
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
 Ask which harnesses `@The User` uses. They can skip all of them. For each chosen `@Instance` file the `@Artifact` from its `@File Template`. For each one skipped leave a stub. Ask which should run unattended and put Default there.
+
+Use `@Commit a Writeset` for the choices just made and check that `@Artifact History` committed them before setting up sources. If the save failed, report which files still need saving and wait to start the first read.
 
 Check whether each chosen harness has the `@Grove Access` that `@The User` intends to give it. A `@Coding Agent Harness Headless Run` can request different access from an `@Agent` in `@AI Chat`. Explain any mismatch and show `@The User` where to choose the permissions for that harness.
 

@@ -4,7 +4,7 @@
 
 ## One Brief
 
-The Brief is `@DaySteward Brief Artifact`. Each build writes a new one in its place.
+The Brief is the version of `@DaySteward Brief Artifact` in `@Artifact History`. A new Brief takes its place once the Summary and suggestions are complete.
 
 ---
 
@@ -30,4 +30,4 @@ The Brief holds text written outside the `@Grove`, as a matter does, so it carri
 
 ## For `@The User`
 
-The Brief is for `@The User`. It stays out of `@Prepare an Agent Py Script Wrapper - Autoload`. The `@Agent` that walks the Brief reads it when the work calls for it.
+The Brief is for `@The User`. It stays out of `@Prepare an Agent Py Script Wrapper - Autoload`. The `@Agent` that walks the Brief reads it through `@Artifact History Py Script Wrapper - Read Invocation` when the work calls for it.

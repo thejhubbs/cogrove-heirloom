@@ -30,7 +30,7 @@ In both the `@Grove - Primary` and a `@Work Grove`, `@Sync a Grove` merges the s
 
 The same protections apply under `@Bring Staging In - One Run at a Time`, `@Bring Staging In - Opens Only When Asked`, `@Bring Staging In - Generated Files Are Regenerated`, `@Bring Staging In - A Blocked Merge Says Why`, `@Bring Staging In - Nothing Is Lost` and `@Bring Staging In - An Artifact Stays Behind`.
 
-The `@Grove` runs its own copy of `@Sync Probe Caches` in a new process so the merged code regenerates the files, never the copy that ran the merge.
+The receiving `@Grove` uses its newly committed generator even when another `@Grove` started the sync.
 
 ---
 
@@ -116,7 +116,7 @@ A single merge commit joins the history of the `@Grove` to that of the `@Heirloo
 
 ### Run From the `@Heirloom`'s Copy
 
-An older `@Grove` may have a copy of `@The System` that predates this `@Workflow`. The `@Agent` runs the copy of `@Sync a Grove Py Script` in the `@Heirloom` and passes the folder of the `@Grove` to sync. Each step runs in the specified `@Folder` through `@Version Control` and the entry file in that `@Folder`. The sync makes no assumptions about what the `@Grove` contains.
+An older `@Grove` may have a copy of `@The System` that predates this `@Workflow`. The `@Agent` runs the copy of `@Sync a Grove Py Script` in the `@Heirloom` and passes the folder of the `@Grove` to sync. Each step changes the specified `@Folder` alone. The merge goes through `@Version Control`, the caches follow from the generator the merge commits in that `@Folder`, and `@Install What Arrived` runs through the entry file in that `@Folder`. Before the merge commit, the sync makes no assumptions about what the `@Grove` contains.
 
 ### Made in the `@Grove`
 

@@ -1,0 +1,101 @@
+# D Installing and Setting Up an Orchard and Its Groves
+
+The directions that get an `@Orchard` and each `@Grove` in it ready for work disagree where they meet.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Initial Research
+
+The findings below come from reading the directions. Follow the whole path on a fresh clone of the `@Orchard` and again for a `@Grove` planted later, and add each place where one step contradicts or undoes another.
+
+---
+
+## Outcome
+
+Someone can follow the directions from a fresh clone of the `@Orchard` to a working `@Grove`, and again for each `@Grove` planted later, without meeting two directions that disagree. `@The User` hears each question once, at the point where the answer is first needed, and only where this copy needs the answer.
+
+A personal service can be skipped during setup and chosen later in the application that uses it. The serving `@Heirloom` and the first application learn the name and purpose the owner chose. If the owner skips the charter, neither inherits the purpose of the computer the clone came from.
+
+---
+
+## Findings
+
+### Each Setup Section Decides Its Own Place
+
+`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup` gives no order, no timing and no meaning for a failure, which `@Heading Hook Standard - Providing a Heading Hook` asks a declaration to give. Each section places itself instead, and two claim to go first. `@Set Up a Grove Skill - The Steps` begins with `@Coding Agent Harness - Takes Part in Grove Setup`, while `@Orchard - Takes Part in Grove Setup` offers a name for the computer before anything else is set up. `@DaySteward - Takes Part in Grove Setup` follows the harness, and `@Artifact - Takes Part in Grove Setup` lets every other section go first.
+
+### The Computer Is Named Both Before and After the Install
+
+Under Naming This Computer, `ORCHARD.md` settles the name before anything is installed in the `@Orchard`. `@Orchard - Takes Part in Grove Setup` offers the name again during `@Set Up a Grove`, which `@Install a Grove Skill` places after the install. By then `.venv` holds the old path, so a new name calls for the rebuild under `@Install Dependencies - Relies on the Name`.
+
+### Nothing Records That the Name Was Chosen
+
+`@Orchard - Takes Part in Grove Setup` offers a name where `@The User` has yet to choose one, and `ORCHARD.md` takes a name already chosen for the folder as the answer. A folder that still has the default name looks the same whether `@The User` kept the name on purpose or was never asked, so the offer can come back with each new `@Grove`.
+
+### Setup Can Commit in the Heirloom
+
+`ORCHARD.md` sends `@Set Up a Grove` into the `@Heirloom` and says nothing is committed there. `@Set Up a Grove Skill` ends with `@Run a Quality Gate Pass Skill`, which commits each fix through `@Commit a Writeset`. The two directions meet only when the `@Quality Gate` finds something in the `@Heirloom`.
+
+### The Starting Copy Describes a Development Machine
+
+The `@Orchard` at `ee642e8` describes `@The Publisher`'s work in both its spec and charter. `ORCHARD.md` asks about an inherited charter on a fresh clone. `@Orchard - Takes Part in Grove Setup` asks for a purpose when none is given.
+
+### The Inherited Purpose Reaches Every Application
+
+Under `@Orchard Standard - What the Machine Is For`, `@Prepare an Agent` reads the same charter for every `@Grove` here.
+
+### Connector Requirements Now Follow the Source
+
+At `83040b6f` the shared dependency list included Gmail, Google Calendar and Google Docs. Since `8e0a621e`, `@Dependency - The Bar` distinguishes shared requirements from private ones. `@DaySteward Connector Source - Setup` places each service on the source that uses it.
+
+### The Choice of Services Still Comes Up During Setup
+
+`@DaySteward - Takes Part in Grove Setup` visits each register book. `@Set Up a DaySteward RegisterBook Skill` allows a skip. `@Local Cron Status` can also warn when an enabled schedule is waiting for a switch that is off.
+
+---
+
+## Open Questions
+
+### Which Comes First, the Computer's Name or the Harness?
+
+The order decides which steps run under a folder name that may change. Proposal: name the computer first. Naming needs no first read, so the reason the harness goes early still holds after it. A name settled first spares each later step the work under `@Rename a Grove - Provides a Heading Hook - Relies on the Name`. In either order a new name moves the folder the `@Agent` works in, so setup reopens the `@Grove` partway through.
+
+### Where Is the Order of Setup Decided?
+
+Each section names its own place today, so a new section has to know the others to find its place. Proposal: the declaration on `@Set Up a Grove` says which steps settle first and why, and each section says only what it needs.
+
+### Where Should Each Question to `@The User` Be Asked?
+
+`ORCHARD.md` asks for the name and purpose of the computer, `@Install a Grove Skill - The Steps - Ask Once` asks for the commit identity and the `@Heirloom - Channel`, and `@Set Up a Grove - Promises - Asked Once` covers the rest. The answer decides whether `@The User` is asked once for the whole path or once at each stage.
+
+### What Belongs in Every Starting Copy?
+
+Which promises should travel with any `@Orchard`, and which belong to the publisher's own setup? A separate development repository is one proposal.
+
+### When Should the Owner Supply a Purpose?
+
+The starting copy could include an empty charter or let `@Set Up a Grove` offer one. Both choices need to work when the owner keeps the suggested name and skips the charter.
+
+### What Does Someone Who Skips a Personal Service Still Have to Set Up?
+
+On the next fresh Mac setup, compare the serving copy with a working application. Which prompts and warnings follow a real requirement, and which appear just because `@DaySteward` or `@Local Cron` ships with both?
+
+---
+
+## Decisions
+
+### Keep Installing and Setting Up on One Card
+
+#### Grounds
+
+`@The User` chose to treat getting an `@Orchard` and each `@Grove` in it ready for work as one discussion, apart from the work on `@Heading Hook`. The disagreements sit where `ORCHARD.md`, `@Install a Grove`, `@Set Up a Grove` and the sections that take part hand over to each other, so settling one can move another.
+
+#### Reconsider When
+
+One part can be settled without changing any other step of the path. That part then goes on a card of its own under `@Backlog Item Standard - Independent Work Threshold`.

@@ -57,7 +57,7 @@ json.loads
 
 On success, `@Declare a GroveHost Program Py Script` exits with code 0 and returns `primary_grove`, `declaration` (the path of the file written), `service`, `arguments` and `port` as JSON. Declaring a service does not start it. `@Sync a GroveHost Machine Entry Point Py Script` runs what each `@Grove` declares.
 
-On refusal, `@Declare a GroveHost Program Py Script` writes nothing, returns `{ "error": "<message>" }` as JSON and exits with code 1.
+On refusal, `@Declare a GroveHost Program Py Script` writes nothing, returns `{ "error": "<message>" }` as JSON and exits with code 1. A failed private save also leaves the declaration as it was.
 
 `@Declare a GroveHost Program Py Script` refuses to run outside an `@Orchard`. In another `@Grove` of the `@Orchard` or in a `@Work Grove`, the refusal includes the `@Py CLI - Command - Line` to run in the right folder.
 

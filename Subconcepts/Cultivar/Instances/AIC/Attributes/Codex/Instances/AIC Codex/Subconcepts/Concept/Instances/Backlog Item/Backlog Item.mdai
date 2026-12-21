@@ -10,6 +10,8 @@ The card follows the `@Concern` as our understanding of it grows. A fault in one
 
 An attempt can end while the card stays open. A `@Backlog Item Decision` to wait gives the next reader a reason to wait and a reason to come back. The card can close as soon as the `@Concern` is resolved or dismissed.
 
+A newly planted `@Grove` inherits every card as it stood at the `@Create a Grove - Steps - Source Commit`.
+
 ---
 
 ## Outcome

@@ -12,7 +12,7 @@ import daysteward_feed_source_py_module
 
 ## read_feed
 
-`read_feed` fetches one `@DaySteward Feed Source` at the address in its `@Artifact` and passes the bytes to `@E Calendar Read Py Module Wrapper`. After pairing each occurrence’s identity with the source name to make a key, `read_feed` writes the results to a file under `.cache/`.
+`read_feed` fetches one `@DaySteward Feed Source` at the address given by its committed `@Artifact` and passes the bytes to `@E Calendar Read Py Module Wrapper`. After pairing each occurrence’s identity with the source name to make a key, `read_feed` writes the results to a file under `.cache/`.
 
 `read_feed` returns a dictionary containing `{file, source, from, to, events, held, unreadable}`. The `file` field gives the `@Grove - Path` of the output file, `source` names the feed, and `from` and `to` mark the span read. The `events` count covers all occurrences read, `held` counts those already in `@DaySteward Calendar`, and `unreadable` counts occurrences that could not be read.
 
@@ -25,7 +25,8 @@ The `days` argument sets the length of the span, which starts at midnight at the
 ```
 read_feed(
 	<source>,
-	days=<days>
+	days=<days>,
+	commit=<commit>
 )
 ```
 
@@ -58,6 +59,20 @@ int
 ##### Default
 
 30
+
+#### commit
+
+##### Description
+
+Use the private commit returned by `@Sync a DaySteward RegisterBook Source Py Script Wrapper - Returns - Open`, so the address comes from the same version as the preferences. An `env:` address takes its value from `@Env File` when the source is read.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 ### Returns
 

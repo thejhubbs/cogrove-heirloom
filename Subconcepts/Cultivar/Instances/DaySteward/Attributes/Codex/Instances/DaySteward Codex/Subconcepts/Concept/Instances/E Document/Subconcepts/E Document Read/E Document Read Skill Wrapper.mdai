@@ -8,6 +8,7 @@
 `@E Document Read Skill`
 Account: <Account>
 Scope: <Scope>
+[Commit: <Private commit>]
 ```
 
 ---
@@ -29,6 +30,16 @@ The name of the `@E Document` account to read.
 Give a document address or a bounded selection, such as documents in a named folder matching a title. Include any limit on the number of documents to read.
 
 #### Required
+
+### Commit
+
+#### Description
+
+Use the named version of the account in `@Artifact History`.
+
+#### Default
+
+The current committed version in this `@Grove`.
 
 ---
 

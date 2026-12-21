@@ -4,7 +4,7 @@
 
 ## Instructions
 
-The shape of `@DaySteward Brief Artifact`. `@Build a DaySteward Brief Py Script` writes the file with each list, and leaves the Summary empty. The `@Agent` that builds the Brief writes it and each suggestion, and changes nothing code wrote.
+The shape of `@DaySteward Brief Artifact`. `@Build a DaySteward Brief Py Script` prepares a draft with each list and leaves the Summary empty. The `@Agent` that builds the Brief writes it and each suggestion, and changes nothing code wrote.
 
 ---
 

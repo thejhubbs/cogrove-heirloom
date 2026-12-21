@@ -72,16 +72,19 @@ def _edit_readme(side: Path) -> None:
 def generators(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 	runs: list[str] = []
 
-	def output_paths() -> list[Path]:
+	def output_paths(**kwargs) -> list[Path]:
 		return [py_bootstrap.GROVE_FOLDER_ROOT / _INDEX]
 
-	def generate_all() -> dict:
+	def generate_all(**kwargs) -> dict:
 		root = py_bootstrap.GROVE_FOLDER_ROOT
 		text = (root / _INDEX).read_text(encoding="utf-8")
 		assert "<<<<<<<" not in text, "a generator read a conflict marker"
 		_write(root, rel=_INDEX, text=_render_index(root))
 		runs.append(str(root))
-		return {"output_paths": [str(root / _INDEX)], "committed": False}
+		assert not version_control_py_module.merge_in_progress()
+		before = _head(root)
+		head = version_control_py_module.commit_paths([_INDEX], message="Cache", root=root)
+		return {"head": head, "committed": head != before}
 
 	sync = bring_staging_in_py_module.sync_probe_caches_py_module
 	monkeypatch.setattr(sync, "output_paths", output_paths)
@@ -146,6 +149,13 @@ def grove(
 	root.mkdir()
 	_git("init", "-q", "-b", "main", root=root)
 	_write(root, rel="README.md", text="one\ntwo\nthree\n")
+	_write(root, rel="Subconcepts/Cultivar/Instances/P/Grove Version Control/Grove Version Control.mdai", text=(
+		"# Grove Version Control\n\n---\n\n## Provides a `@Heading Hook`\n\n### Regenerates After a Commit\n"
+	))
+	_write(root, rel="Subconcepts/Cultivar/Instances/P/Sync Probe Caches/Sync Probe Caches.mdai", text=(
+		"# Sync Probe Caches\n\n---\n\n## Regenerates After a Commit\n\n"
+		"`@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`\n"
+	))
 	_write(root, rel=_INDEX, text="")
 	_commit_all(root, message="root")
 	_git("branch", "staging", root=root)
@@ -236,8 +246,10 @@ def test_a_generated_conflict_settles_itself(grove: Path, generators: list[str])
 	# The index holds each `@Concept`, as regenerating it gives, and is committed.
 	assert (grove / _INDEX).read_text(encoding="utf-8") == "alpha.txt\nbeta.txt\n"
 	assert _git("status", "--porcelain", root=grove) == ""
-	parents = _git("rev-list", "--parents", "-n", "1", "HEAD", root=grove).split()
-	assert _git("log", "-1", "--format=%s", root=grove).strip() == "Merge branch 'staging' into dev"
+	assert result["cache_commit"] == _head(grove)
+	assert _git("diff", "--name-only", "HEAD^", "HEAD", root=grove).splitlines() == [_INDEX]
+	parents = _git("rev-list", "--parents", "-n", "1", "HEAD^", root=grove).split()
+	assert _git("log", "-1", "--format=%s", "HEAD^", root=grove).strip() == "Merge branch 'staging' into dev"
 	assert len(parents) == 3
 	assert parents[2] == _head(grove, ref="staging")
 	assert "concepts/alpha.txt" in result["changed"]
@@ -301,7 +313,7 @@ def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(
 	assert result["status"] == "brought_in"
 	assert result["staging_branch"] == reviewed
 	assert _head(grove, ref="staging") != reviewed
-	assert _head(grove, ref="HEAD^2") == reviewed
+	assert _head(grove, ref="HEAD^^2") == reviewed
 	assert (grove / "concepts/first.txt").exists()
 	assert not (grove / "concepts/later.txt").exists()
 
@@ -449,7 +461,7 @@ def test_a_tree_that_cannot_regenerate_concludes_with_its_own_side(
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	_add_concept(grove, name="beta")
 
-	def broken() -> dict:
+	def broken(**kwargs) -> dict:
 		raise RuntimeError("a sibling `@Mdai Heading` already matches 'Shared Stem'")
 
 	monkeypatch.setattr(
@@ -459,6 +471,7 @@ def test_a_tree_that_cannot_regenerate_concludes_with_its_own_side(
 	assert result["status"] == "brought_in"
 	assert result["regenerated"] is False
 	assert "Shared Stem" in result["regenerate_error"]
+	assert "sync_probe_caches_py_script" in result["regenerate_error"]
 	assert not version_control_py_module.merge_in_progress()
 	assert _git("show", f"HEAD:{_INDEX}", root=grove) == "beta.txt\n"
 
@@ -517,8 +530,8 @@ def test_a_second_run_waits_on_the_first_mid_merge(
 		except Exception as exc:
 			return {"status": f"raised: {exc}"}
 
-	def generate_all() -> dict:
-		# The first run's merge is open and regenerating when the others start.
+	def generate_all(**kwargs) -> dict:
+		# The first run has committed and is regenerating when the others start.
 		if not others:
 			with monkeypatch.context() as patch:
 				_reads_the_folder_a_moment_early(patch)

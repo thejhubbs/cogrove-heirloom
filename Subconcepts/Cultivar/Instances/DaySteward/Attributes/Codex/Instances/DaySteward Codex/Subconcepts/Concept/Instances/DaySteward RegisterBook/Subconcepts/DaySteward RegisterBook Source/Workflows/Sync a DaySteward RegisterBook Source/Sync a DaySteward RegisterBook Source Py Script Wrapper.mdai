@@ -83,7 +83,9 @@ str
 
 ### Open
 
-`{"source", "kind", "record", "sync_state", "events"}` includes the source name and kind, the path to its `@Artifact`, its `@DaySteward RegisterBook Source - Sync State` and all calendar events from this source that have not ended.
+`{"source", "kind", "record", "commit", "sync_state", "events"}` includes the source name and kind, the path to its `@Artifact`, its `@DaySteward RegisterBook Source - Sync State` and all calendar events from this source that have not ended.
+
+Pass `commit` to `@Artifact History Py Script Wrapper - Read Invocation` for the source and its rules. Use the same commit for the account and any feed or page addresses. The `commit` is the version the read opened from, so it predates the Read Began this call commits. Take the Read Began from `sync_state`.
 
 When a `@DaySteward Connector Source` links an account, `account` also gives `{name, path, wrapper}` as described in `@DaySteward Connector Source Py Module Wrapper - account`. A direct source retains the original result.
 
@@ -101,7 +103,7 @@ When a `@DaySteward Connector Source` links an account, `account` also gives `{n
 
 ### Exit 1
 
-`@Sync a DaySteward RegisterBook Source Py Script` returns `{"error": <message>}` on exit 1. A refusal writes nothing. If `--read` fails partway through, some writes may remain, but closing the read again writes the same rows.
+`@Sync a DaySteward RegisterBook Source Py Script` returns `{"error": <message>}` on exit 1. A draft or a failed save names the affected file. A refusal writes nothing. If `--read` fails partway through, some writes may remain, but closing the read again writes the same rows.
 
 ---
 

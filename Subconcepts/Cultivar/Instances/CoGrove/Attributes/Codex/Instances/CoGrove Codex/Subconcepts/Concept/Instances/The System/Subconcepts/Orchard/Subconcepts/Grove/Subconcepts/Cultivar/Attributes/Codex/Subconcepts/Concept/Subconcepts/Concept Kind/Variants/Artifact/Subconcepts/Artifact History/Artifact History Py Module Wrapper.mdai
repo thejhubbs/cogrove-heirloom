@@ -46,9 +46,52 @@ Path
 
 ---
 
+## after_writeset
+
+Answer `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files` once the shared submission succeeds.
+
+### Use
+
+```
+after_writeset(
+	<paths>,
+	message=<message>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### message
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The private part of `@Commit a Writeset Py Script Wrapper - Returns`, or `None` for a shared submission alone.
+
+#### Type
+
+dict | None
+
+---
+
 ## commit_paths
 
-Commit `paths` to `@Artifact History`, creating it on first use. A path that is not an `@Artifact` is left out. A folder stands for every file under it. A path that is gone commits its removal, and one that `@Artifact History` never tracked is skipped. The commit takes only these paths, whatever other work is ready in `@Artifact History`. In a `@Work Grove` it does nothing.
+Commit `paths` to `@Artifact History`, creating it on first use. A path that is not an `@Artifact` is left out. A folder stands for every file under it. A symbolic link in a submitted path or anywhere inside a submitted folder stops the private save before the history changes. A path that is gone commits its removal, and one that `@Artifact History` never tracked is skipped. The commit takes only these paths, whatever other work is ready in `@Artifact History`. A failed commit leaves no entry it staged in the index, and a change staged before the call stays staged. In a `@Work Grove` it does nothing.
 
 ### Use
 
@@ -112,20 +155,330 @@ str | None
 
 ---
 
-## sweep
+## ArtifactSnapshot
 
-Commit every file under an `Artifacts/` collector that changed, and the removal of each tracked one that is gone from disk, as `commit_paths` does. In a `@Work Grove` it does nothing.
+The paths and bytes selected for one `@Grove`. The `commit` is the source ID, or `None` when there is no private version.
+
+### paths
+
+The private files at this version, sorted by path.
+
+#### Use
+
+```
+<snapshot>.paths()
+```
+
+#### Returns
+
+##### Type
+
+list[str]
+
+### read_bytes
+
+Return the original bytes or `None` for an absent file.
+
+#### Use
+
+```
+<snapshot>.read_bytes(
+	<path>
+)
+```
+
+#### Arguments Table
+
+##### path
+
+###### Positional
+
+###### Required
+
+###### Type
+
+str
+
+#### Returns
+
+##### Type
+
+bytes | None
+
+### read_text
+
+Read a UTF-8 file or return `None` if absent. If the file cannot be decoded, `ValueError` names it.
+
+#### Use
+
+```
+<snapshot>.read_text(
+	<path>
+)
+```
+
+#### Arguments Table
+
+##### path
+
+###### Positional
+
+###### Required
+
+###### Type
+
+str
+
+#### Returns
+
+##### Type
+
+str | None
+
+---
+
+## snapshot_folder
+
+The private snapshot of a `@Work Grove`, outside the files `@System Probe` scans.
 
 ### Use
 
 ```
-sweep(
-	message=<message>,
+snapshot_folder(
 	root=<root>
 )
 ```
 
 ### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+---
+
+## snapshot
+
+Read one private commit or the local snapshot of a `@Work Grove`. Give a commit ID to repeat a read. An unreadable history raises an error. A missing history gives an empty snapshot. A `@Work Grove` that has no snapshot raises `## NoSnapshot`.
+
+### Use
+
+```
+snapshot(
+	root=<root>,
+	commit=<commit>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### commit
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+ArtifactSnapshot
+
+---
+
+## one_snapshot
+
+Within `with one_snapshot():` each folder keeps the version its first reader chose. Nested calls share that selection.
+
+### Use
+
+```
+one_snapshot()
+```
+
+### Returns
+
+#### Type
+
+Iterator[None]
+
+---
+
+## records
+
+Classify the files as `@System Probe` does, taking the names and contents of each `@Artifact` from `## snapshot`.
+
+### Use
+
+```
+records()
+```
+
+### Returns
+
+#### Type
+
+list[dict]
+
+---
+
+## staged_paths
+
+Private paths that have a change in the index, even if the working file matches the last commit. A `@Work Grove` has none.
+
+### Use
+
+```
+staged_paths(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## check_clean
+
+Check each private path against its committed version before changing it. A change since the selected version, a draft on disk or a change in the private index raises `RuntimeError` naming the file.
+
+### Use
+
+```
+check_clean(
+	<paths>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+---
+
+## expect_files
+
+Around a writeset, require each named private file to match these bytes or be absent for `None`. A conflicting edit stops the private save.
+
+### Use
+
+```
+expect_files(
+	<expected>
+)
+```
+
+### Arguments Table
+
+#### expected
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict[str, bytes | None]
+
+### Returns
+
+#### Type
+
+Iterator[None]
+
+---
+
+## save_changes
+
+Write the private files of one operation and commit them under its message. Each path names a file, with `None` for removal. Supply `expected` when a prior read informed the change. A draft or a later change raises an error before anything is written. Return the private commit ID or `None` for an empty history or a local edit in a `@Work Grove`.
+
+A failed save raises an error and leaves each file as this call found it, with nothing staged, so the operation can run again once the cause is fixed. A file that changed after this call wrote it stays with whoever changed it. Where a file could not be put back, the error names it and says to commit it with `@Commit a Writeset` or restore it.
+
+In a `@Work Grove` the check is against its snapshot, so a copy that differs from the snapshot is left for its author, even one an earlier call changed. A `@Work Grove` keeps no history that could bring back an edit written over.
+
+### Use
+
+```
+save_changes(
+	<changes>,
+	message=<message>,
+	root=<root>,
+	expected=<expected>
+)
+```
+
+### Arguments Table
+
+#### changes
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict[str, bytes | None]
 
 #### message
 
@@ -137,10 +490,6 @@ str
 
 #### root
 
-##### Description
-
-The `@Folder` to sweep, where it is not the one the code runs in.
-
 ##### Type
 
 Path | None
@@ -149,54 +498,11 @@ Path | None
 
 None
 
-### Returns
-
-As `commit_paths`.
-
-#### Type
-
-str | None
-
-### Raises
-
-`RuntimeError` when a `@Version Control` operation fails.
-
----
-
-## preserve
-
-Save one file as it stands before an unattended edit. A removal counts as an edit.
-
-### Use
-
-```
-preserve(
-	<path>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### path
-
-##### Description
-
-The `@Grove - Path` of one file of an `@Artifact`.
-
-##### Positional
-
-##### Required
+#### expected
 
 ##### Type
 
-str
-
-#### root
-
-##### Type
-
-Path | None
+ArtifactSnapshot | None
 
 ##### Default
 
@@ -204,15 +510,9 @@ None
 
 ### Returns
 
-As `commit_paths` in the `@Grove - Primary`.
-
 #### Type
 
 str | None
-
-### Raises
-
-`ValueError` for a folder or a path outside an `@Artifact`. `NotHere` in a `@Work Grove`. `RuntimeError` when a `@Version Control` operation fails.
 
 ---
 
@@ -343,4 +643,10 @@ str
 
 ## NotHere
 
-A `ValueError`: `@Artifact History` is read and restored in the `@Grove - Primary` alone.
+A `ValueError`: Only the `@Grove - Primary` can list the history or restore a version.
+
+---
+
+## NoSnapshot
+
+A `RuntimeError`: the `@Work Grove` was planted without a snapshot, so no committed setting can be read there. `@Plant a Work Grove` run again with the same name takes one from the current commit and leaves the editable copies alone.

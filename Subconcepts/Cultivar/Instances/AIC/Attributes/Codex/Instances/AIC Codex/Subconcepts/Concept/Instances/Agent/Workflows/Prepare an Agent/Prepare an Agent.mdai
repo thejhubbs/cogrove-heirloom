@@ -14,7 +14,7 @@ Every `@Agent` runs `@Prepare an Agent` on its own first turn. The `@Agent - Liv
 
 Each `@Agent` receives a fresh reading of the files and sections that pass `@Prepare an Agent Standard - Preload Threshold`. The shared instructions come from the current commit in the `@Agent`'s folder. A change committed during an `@AI Session` reaches the next `@Agent` dispatched there, however many others stand between it and the `@Agent - Live`.
 
-The bundle warns the `@Agent` when the `@User Profile` is unfilled, when no `@Operating System` matches this `@Machine` or when `@Coding Agent Harness Detection` cannot identify a single harness.
+The bundle gives each `@Agent` the `@User Profile` in effect in its folder. The bundle warns the `@Agent` when the `@User Profile` is unfilled or unreadable, when no `@Operating System` matches this `@Machine` or when `@Coding Agent Harness Detection` cannot identify a single harness.
 
 ---
 

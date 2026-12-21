@@ -14,7 +14,7 @@ Read one source and bring its contents into the `@Grove`.
 
 Opening a read saves its start time, and closing a read updates the source's Sync State. If the source cannot be read, code notes the failure and the reason. A read left open counts as a failed read.
 
-The `@Agent` follows the reading instructions for this kind of source and uses the `@DaySteward RegisterBook Source - Preferences` to decide what lands. Code checks and writes what the `@Agent` selected.
+The `@Agent` follows the reading instructions for this kind of source and uses the `@DaySteward RegisterBook Source - Preferences` to decide what lands. The preferences, general rules and any linked account come from one commit in `@Artifact History` selected when the read opens. Code checks and writes what the `@Agent` selected.
 
 The `@Agent` that dispatched the read writes each matter and note from the read, then closes it with the calendar decisions. Closing the read advances `@DaySteward RegisterBook Source - Sync State - Last Successful Read`, the starting time for the next read of the source's messages. If the dispatching `@Agent` stops before writing the matters, the read stays open and the next read picks up the same messages.
 

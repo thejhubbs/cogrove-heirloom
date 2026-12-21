@@ -12,7 +12,7 @@ import grovehost_program_py_module
 
 ## declared_grovehost_program
 
-Read the `@GroveHost Program Artifact` in `grove` at the same relative path as in this `@Grove`. Return the `@GroveHost Program` declaration as `{ "service", "arguments", "port" }`, or `None` if the file is missing or a stub.
+Read the committed `@GroveHost Program Artifact` in `grove` at the same relative path as in this `@Grove`. Return the `@GroveHost Program` declaration as `{ "service", "arguments", "port" }`, or `None` if the file is missing or a stub.
 
 ### Use
 
@@ -46,13 +46,13 @@ dict | None
 
 ### Raises
 
-Raises `ValueError` if the declaration cannot be read, the service name does not follow the `pycli` pattern `<name>_py_service` or the port is not a valid port number of at least 1024. The message starts with `its` or `the` so it can follow the name of a `@Grove`.
+Raises `ValueError` if the declaration or the `@Artifact History` of `grove` cannot be read, the service name does not follow the `pycli` pattern `<name>_py_service` or the port is not a valid port number of at least 1024. The message starts with `its` or `the` so it can follow the name of a `@Grove`.
 
 ---
 
 ## write_declaration
 
-Write the `@GroveHost Program Artifact` in `grove` at the path `declared_grovehost_program` reads and return that path. Include the `@Mdai Linter Standard - No-Lint Directive - Concept Reference` shown in the `@GroveHost Program File Template`, then list `service`, each of the `arguments` on its own line and `port`.
+Write and commit the `@GroveHost Program Artifact` in `grove` at the path `declared_grovehost_program` reads and return that path. A draft or failed private commit raises `RuntimeError`. Include the `@Mdai Linter Standard - No-Lint Directive - Concept Reference` shown in the `@GroveHost Program File Template`, then list `service`, each of the `arguments` on its own line and `port`.
 
 ### Use
 

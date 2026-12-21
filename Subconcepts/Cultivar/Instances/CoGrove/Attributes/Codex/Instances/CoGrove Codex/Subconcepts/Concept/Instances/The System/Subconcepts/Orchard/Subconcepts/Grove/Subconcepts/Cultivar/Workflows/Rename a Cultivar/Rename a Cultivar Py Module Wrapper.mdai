@@ -12,7 +12,7 @@ import rename_a_cultivar_py_module
 
 ## rename
 
-Rename a `@Cultivar` and each `@Concept` inside it named for it, then regenerate every `@Probe Cache` output, which `@Sync Probe Caches` commits. A rename that is refused, or that stops at a move, regenerates nothing. Progress lines go to stderr.
+Rename a `@Cultivar` and each `@Concept` inside it named for it, using `@Move Files`. Progress lines go to stderr.
 
 ### Use
 

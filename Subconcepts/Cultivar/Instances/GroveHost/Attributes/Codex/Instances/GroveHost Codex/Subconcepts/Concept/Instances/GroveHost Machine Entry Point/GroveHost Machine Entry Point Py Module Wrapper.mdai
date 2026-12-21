@@ -65,7 +65,7 @@ In another `@Grove` of the `@Orchard`, `heirloom_orchard` raises `ValueError` an
 
 ## orchard_address
 
-Read the `@GroveHost Machine Entry Point Artifact` in the `@Grove` at `root` and return the address that serves the `@Orchard`, either `localhost` or a domain.
+Read the committed `@GroveHost Machine Entry Point Artifact` in the `@Grove` at `root` and return the address that serves the `@Orchard`, either `localhost` or a domain.
 
 ### Use
 
@@ -99,7 +99,7 @@ str
 
 ### Raises
 
-If the `@GroveHost Machine Entry Point Artifact` is missing, is a stub or has no address under `Address`, `orchard_address` raises `ValueError` and names the `@GroveHost Machine Entry Point File Template`. An address other than `localhost` must be a domain with at least two labels or `orchard_address` raises `ValueError`.
+If the committed `@GroveHost Machine Entry Point Artifact` is missing, is a stub or has no address under `Address`, `orchard_address` raises `ValueError` and names the `@GroveHost Machine Entry Point File Template`. An address other than `localhost` must be a domain with at least two labels or `orchard_address` raises `ValueError`.
 
 ---
 

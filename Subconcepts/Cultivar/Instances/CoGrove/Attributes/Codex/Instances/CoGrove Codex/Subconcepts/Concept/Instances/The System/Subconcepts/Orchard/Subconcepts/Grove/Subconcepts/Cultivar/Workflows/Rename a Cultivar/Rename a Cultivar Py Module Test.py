@@ -95,14 +95,13 @@ def test_each_concept_reference_to_what_was_renamed_follows_it(emporium: Path) -
 #     ...And each file and each folder that takes the name is moved by a
 #        commit of its own, and nothing is left for us to commit. That is
 #        five moves for the shop's folder, `@Spec` and `@Charter`, and the
-#        folder and `@Spec` of its `@Codex`. One commit more
-#        follows the last move, and holds each Probe Cache output.
+#        folder and `@Spec` of its `@Codex`. A change to an index gets its own commit.
 def test_each_move_of_a_rename_is_a_commit_of_its_own(emporium: Path, the_rename: dict) -> None:
 	assert the_rename["operations_planned"] == 5
 	assert the_rename["operations_executed"] == 5
 	commits = _commits_after_the_first(emporium)
-	assert len(commits) == 6
-	assert commits[0] == "Generate probe cache files"
+	assert sum(title.startswith("@Move Files") for title in commits) == the_rename["operations_executed"]
+	assert "Generate probe cache files" in commits
 	assert _uncommitted(emporium) == ""
 
 
@@ -254,6 +253,7 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 			for path, text in files.items():
 				_write(grove / root / path, text=text)
 		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
+		sync_probe_caches_py_module.generate_all()
 		yield grove / _SHOP_ROOT
 
 

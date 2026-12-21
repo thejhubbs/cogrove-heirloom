@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
+import artifact_history_py_module
 import create_a_grove_py_module
 import heading_hook_py_module
 import orchard_py_module
@@ -132,42 +133,36 @@ def test_on_the_dev_branch_the_version_is_named(grove: Path) -> None:
 	assert warnings == []
 
 
-_SWEPT = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
+_NOTE = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
 
 
-def test_on_the_dev_branch_each_artifact_is_swept_into_artifact_history(grove: Path) -> None:
-	_write(grove, rel=_SWEPT, text="noted")
+def test_opening_a_session_leaves_new_edited_and_removed_artifacts_alone(grove: Path) -> None:
+	removed = _NOTE.replace("Note", "Removed")
+	added = _NOTE.replace("Note", "Added")
+	edit = _write(grove, rel=_NOTE, text="original")
+	gone = _write(grove, rel=removed, text="still committed")
+	head = artifact_history_py_module.commit_paths([_NOTE, removed], message="Save the notes", root=grove)
+	edit.write_text("unfinished", encoding="utf-8")
+	gone.unlink()
+	new = _write(grove, rel=added, text="new draft")
+
 	_, warnings = _tend()
+
 	assert warnings == []
-	shown = _run(
-		f"--git-dir={grove / '.git' / 'artifacts'}", f"--work-tree={grove}", "show", f"HEAD:{_SWEPT}", root=grove
-	)
-	assert shown == "noted"
+	assert edit.read_text(encoding="utf-8") == "unfinished"
+	assert not gone.exists()
+	assert new.read_text(encoding="utf-8") == "new draft"
+	assert _run(f"--git-dir={artifact_history_py_module.history_folder(root=grove)}", "rev-parse", "HEAD", root=grove).strip() == head
 
 
-def test_a_heirloom_on_the_main_branch_has_each_artifact_swept_too(tmp_path, monkeypatch) -> None:
+def test_opening_a_heirloom_on_the_main_branch_creates_no_private_history(tmp_path, monkeypatch) -> None:
 	orchard = tmp_path / "Orchard"
 	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
 	heirloom = _grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
-	_write(heirloom, rel=_SWEPT, text="noted")
-	payload, warnings = _tend()
-	assert (warnings, payload) == ([], {})
-	shown = _run(
-		f"--git-dir={heirloom / '.git' / 'artifacts'}", f"--work-tree={heirloom}", "show", f"HEAD:{_SWEPT}", root=heirloom
-	)
-	assert shown == "noted"
-
-
-def test_a_sweep_that_fails_is_a_warning_and_the_session_goes_on(
-	grove: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	def fails(**_kwargs: object) -> None:
-		raise RuntimeError("index.lock exists")
-
-	monkeypatch.setattr(start_a_session_py_module.artifact_history_py_module, "sweep", fails)
-	payload, warnings = _tend()
-	assert warnings == ["`@Artifact History` was not swept: index.lock exists"]
-	assert payload["bring_staging_in"]["status"] == "current"
+	note = _write(heirloom, rel=_NOTE, text="draft")
+	assert _tend() == ({}, [])
+	assert note.read_text(encoding="utf-8") == "draft"
+	assert not artifact_history_py_module.history_folder(root=heirloom).exists()
 
 
 def test_on_the_dev_branch_bring_staging_in_is_run(grove: Path) -> None:
@@ -349,14 +344,13 @@ def test_a_problem_is_read_by_the_code_that_arrived(test_grove: Path) -> None:
 	assert "A loan of The Long Way Home is three weeks overdue." in report["warnings"]
 
 
-def test_a_work_grove_neither_sweeps_nor_updates(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_opening_a_work_grove_leaves_its_branch_alone(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	def unexpected(**kwargs):
 		pytest.fail("folder duty ran outside the primary Grove")
 
 	work = grove / ".worktrees" / "work"
 	_run("worktree", "add", "-q", "-b", "work/one", str(work), "staging", root=grove)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", work)
-	monkeypatch.setattr(start_a_session_py_module.artifact_history_py_module, "sweep", unexpected)
 	monkeypatch.setattr(start_a_session_py_module.bring_staging_in_py_module, "bring_staging_in", unexpected)
 	assert _tend() == ({}, [])
 
@@ -555,9 +549,7 @@ def _grove(root: Path, *, monkeypatch: pytest.MonkeyPatch, first: str) -> Path:
 	_commit_all(root, message="root")
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	bring_staging_in = start_a_session_py_module.bring_staging_in_py_module
-	sync = bring_staging_in.sync_probe_caches_py_module
-	monkeypatch.setattr(sync, "output_paths", lambda: [])
-	monkeypatch.setattr(sync, "generate_all", lambda: {"output_paths": [], "committed": False})
+	monkeypatch.setattr(bring_staging_in.grove_version_control_py_module, "_regenerate", lambda *a, **kw: {"regenerated": True})
 	# The install that follows each merge, which would install into the folder's own `.venv`.
 	monkeypatch.setattr(
 		bring_staging_in.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", lambda name, *, root, args=(), python=None: {}

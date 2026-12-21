@@ -120,6 +120,26 @@ def test_a_concept_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatch
 	assert other == done
 
 
+# The oven names every file it could not save, and the cause comes last. The
+# reason is cut in the middle, so it still says what failed and why.
+def test_a_long_reason_keeps_its_start_and_its_cause(monkeypatch: pytest.MonkeyPatch) -> None:
+	paths = ", ".join(f"Subconcepts/Bakery/{'Oven ' * 30}/Artifacts/Tray {number}.mdai" for number in range(4))
+	message = f"Could not save {paths}: Author identity unknown"
+
+	def broken() -> list[dict]:
+		raise RuntimeError(message)
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": "Oven Arrival"}])
+	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: SimpleNamespace(install=broken))
+	(failed,) = install_what_arrived_py_module.install_concepts()
+	reason = failed["reason"]
+	assert len(message) > 400 and len(reason) <= 400 + len(" ... ")
+	assert reason.startswith("Could not save Subconcepts/Bakery/Oven")
+	assert reason.endswith("Tray 3.mdai: Author identity unknown")
+	assert " ... " in reason
+	assert install_what_arrived_py_module.said(RuntimeError(message)) == reason
+
+
 # A broken report from the oven cannot keep the shelf out of the installation report.
 @pytest.mark.parametrize(("bad", "problem"), [
 	({}, "step"),

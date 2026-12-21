@@ -1,8 +1,19 @@
+import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 
 import py_bootstrap
+import artifact_history_py_module
+import bring_staging_in_py_module
+import grove_version_control_py_module
+import install_what_arrived_py_module
+import prepare_an_agent_py_module
+import rename_a_concept_py_module
+import sync_a_grove_py_module
+import version_control_py_module
 import system_probe_py_module
 import sync_probe_caches_py_module
 
@@ -95,25 +106,10 @@ def test_stale_outputs_compares_rendered_text_with_disk(
 	(tmp_path / "crlf.json").write_bytes(b"{\r\n}\r\n")
 	(tmp_path / "changed.mdai").write_bytes(b"# changed\nold\n")
 
-	monkeypatch.setattr(sync_probe_caches_py_module, "scan_system_probe_records", lambda: [])
-	monkeypatch.setattr(
-		sync_probe_caches_py_module,
-		"discover_declarations",
-		lambda *, system_probe_records: [tmp_path / name for name in rendered],
-	)
-	monkeypatch.setattr(
-		sync_probe_caches_py_module,
-		"_render_probe_cache_file",
-		lambda *, declaration_path, system_probe_records: (
-			declaration_path,
-			rendered[declaration_path.name],
-		),
-	)
-	monkeypatch.setattr(
-		sync_probe_caches_py_module.py_lib_py_module,
-		"grove_path",
-		lambda path: path.name,
-	)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(version_control_py_module, "current_commit", lambda: "committed")
+	monkeypatch.setattr(version_control_py_module, "files_at", lambda **kwargs: {})
+	monkeypatch.setattr(sync_probe_caches_py_module, "_committed_render", lambda files: rendered)
 
 	assert sync_probe_caches_py_module.stale_outputs() == [
 		"changed.mdai",
@@ -138,7 +134,7 @@ def test_one_scan_serves_every_declaration(monkeypatch: pytest.MonkeyPatch) -> N
 	scans: list[int] = []
 	given_system_probe_records: list[list[dict]] = []
 
-	def scan() -> list[dict]:
+	def scan(**kwargs) -> list[dict]:
 		scans.append(1)
 		return scanned
 
@@ -153,9 +149,9 @@ def test_one_scan_serves_every_declaration(monkeypatch: pytest.MonkeyPatch) -> N
 	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", refuse_scan)
 	monkeypatch.setattr(sync_probe_caches_py_module, "_render_probe_cache_file", render)
 
-	rendered = sync_probe_caches_py_module._render_all()
+	rendered = sync_probe_caches_py_module.render_files({})
 
-	assert [path.stem for path, _text in rendered] == [
+	assert [Path(path).stem for path in rendered] == [
 		"First Probe Cache",
 		"Second Probe Cache",
 	]
@@ -163,46 +159,11 @@ def test_one_scan_serves_every_declaration(monkeypatch: pytest.MonkeyPatch) -> N
 	assert all(system_probe_records is scanned for system_probe_records in given_system_probe_records)
 
 
-def test_outputs_are_written_and_left_uncommitted_while_a_merge_is_open(
-	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	output = tmp_path / "Book Output.mdai"
-	commits: list[list[Path]] = []
-
-	def commit_writeset(writeset: list[Path], *, message: str) -> str:
-		commits.append(writeset)
-		return "sha"
-
-	monkeypatch.setattr(
-		sync_probe_caches_py_module, "_render_all", lambda: [(output, "# Book Output\n")]
-	)
-	monkeypatch.setattr(
-		sync_probe_caches_py_module.grove_version_control_py_module,
-		"commit_writeset",
-		commit_writeset,
-	)
-	monkeypatch.setattr(
-		sync_probe_caches_py_module.version_control_py_module,
-		"merge_in_progress",
-		lambda: True,
-	)
-
-	during = sync_probe_caches_py_module.generate_all()
-
-	assert output.read_text(encoding="utf-8") == "# Book Output\n"
-	assert during["committed"] is False
-	assert commits == []
-
-	monkeypatch.setattr(
-		sync_probe_caches_py_module.version_control_py_module,
-		"merge_in_progress",
-		lambda: False,
-	)
-
-	after = sync_probe_caches_py_module.generate_all()
-
-	assert after["committed"] is True
-	assert commits == [[output]]
+def test_an_open_merge_leaves_each_output_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(version_control_py_module, "merge_in_progress", lambda **kwargs: True)
+	monkeypatch.setattr(sync_probe_caches_py_module, "_committed_render", lambda files: pytest.fail("ran early"))
+	with pytest.raises(RuntimeError, match="open merge"):
+		sync_probe_caches_py_module.generate_all()
 
 
 def _declaration(tmp_path: Path, *, extra_fields: tuple[str, ...] = ()) -> Path:
@@ -251,26 +212,10 @@ def test_a_root_name_lands_at_the_grove_root(tmp_path: Path) -> None:
 	assert arguments.output_path == py_bootstrap.GROVE_FOLDER_ROOT / "book.json"
 
 
-def test_output_paths_reads_declarations_without_rendering(
-	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	declaration = _declaration(
-		tmp_path, extra_fields=("", "### root_output_name", "", "book.json")
-	)
-	monkeypatch.setattr(
-		sync_probe_caches_py_module, "discover_declarations", lambda: [declaration]
-	)
-
-	def refuse_render(**kwargs: object) -> None:
-		raise AssertionError("output_paths rendered an output")
-
-	monkeypatch.setattr(
-		sync_probe_caches_py_module, "_render_probe_cache_file", refuse_render
-	)
-
-	assert sync_probe_caches_py_module.output_paths() == [
-		py_bootstrap.GROVE_FOLDER_ROOT / "book.json"
-	]
+def test_output_paths_reads_committed_declarations_without_rendering(test_grove: Path) -> None:
+	declaration = _find(test_grove, name="Ts Module Probe Cache.mdai")
+	declaration.unlink()
+	assert test_grove / "tsconfig.paths.json" in sync_probe_caches_py_module.output_paths()
 
 
 def test_a_root_name_with_a_folder_is_refused(tmp_path: Path) -> None:
@@ -337,3 +282,300 @@ def test_a_body_entry_refuses_an_mdai_heading_it_cannot_shift(
 
 	with pytest.raises(ValueError, match="too deep"):
 		sync_probe_caches_py_module._render_body_entry(system_probe_record)
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# A sync writes an index, and whoever can read the folder reads it next.
+def test_a_written_output_takes_the_mode_of_any_new_file(tmp_path: Path) -> None:
+	output = tmp_path / "Book Probe Cache Output.mdai"
+	output.write_bytes(b"old\n")
+	plain = tmp_path / "plain.mdai"
+	plain.write_bytes(b"")
+
+	sync_probe_caches_py_module._write_output(output, data=b"new\n")
+
+	assert output.read_bytes() == b"new\n"
+	assert output.stat().st_mode == plain.stat().st_mode
+	assert {path.name for path in tmp_path.iterdir()} == {output.name, plain.name}
+
+
+# A sync changed two outputs, removed one and added one, and its commit was
+# refused once each was prepared. Before the sync put them back, someone
+# saved a line of their own in one of them.
+def test_putting_back_leaves_a_later_edit_with_whoever_made_it(tmp_path: Path) -> None:
+	found = {
+		"changed.mdai": b"committed\n",
+		"theirs.mdai": b"committed\n",
+		"removed.mdai": b"committed\n",
+		"added.mdai": None,
+	}
+	outputs = {
+		"changed.mdai": b"rendered\n",
+		"theirs.mdai": b"rendered\n",
+		"removed.mdai": None,
+		"added.mdai": b"rendered\n",
+	}
+	_git("init", "-q", root=tmp_path)
+	_hold(tmp_path, files=found)
+	_git("commit", "-q", "-m", "root", root=tmp_path)
+	_hold(tmp_path, files=outputs)
+	(tmp_path / "theirs.mdai").write_bytes(b"their line\n")
+
+	left, others = sync_probe_caches_py_module._put_back(outputs, found=found, folder=tmp_path)
+
+	assert (left, others) == ([], ["theirs.mdai"])
+	assert _git("status", "--porcelain", root=tmp_path) == "M theirs.mdai"
+	assert (tmp_path / "theirs.mdai").read_bytes() == b"their line\n"
+	assert (tmp_path / "changed.mdai").read_bytes() == b"committed\n"
+	assert (tmp_path / "removed.mdai").read_bytes() == b"committed\n"
+
+
+# ...And the commit of another author still holds the index when the sync
+# asks for its prepared path back. The sync asks again. A path it never gets
+# back is named for whoever settles it.
+@pytest.mark.parametrize(("refusals", "left"), [(1, []), (2, ["changed.mdai"])])
+def test_putting_back_asks_again_while_another_commit_holds_the_index(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refusals: int, left: list[str]
+) -> None:
+	found = {"changed.mdai": b"committed\n"}
+	outputs = {"changed.mdai": b"rendered\n"}
+	_git("init", "-q", root=tmp_path)
+	_hold(tmp_path, files=found)
+	_git("commit", "-q", "-m", "root", root=tmp_path)
+	_hold(tmp_path, files=outputs)
+	unstage_paths = version_control_py_module.unstage_paths
+	asked: list[list[str]] = []
+
+	def held_at_first(paths: list[str], *, root: Path | None = None) -> None:
+		asked.append(paths)
+		if len(asked) <= refusals:
+			raise RuntimeError("Unable to create index.lock")
+		unstage_paths(paths, root=root)
+
+	monkeypatch.setattr(version_control_py_module, "unstage_paths", held_at_first)
+	monkeypatch.setattr(sync_probe_caches_py_module, "_UNSTAGE_PAUSES", (0.0, 0.0))
+
+	assert sync_probe_caches_py_module._put_back(outputs, found=found, folder=tmp_path) == (left, [])
+	assert len(asked) == 2
+	assert (tmp_path / "changed.mdai").read_bytes() == b"committed\n"
+	assert sorted(version_control_py_module.uncommitted_paths(root=tmp_path)) == left
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+def _find(folder: Path, *, name: str) -> Path:
+	path, = folder.rglob(name)
+	return path
+
+
+def _git(*args: str, root: Path) -> str:
+	return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def _wording(root: Path, *, word: str, name: str = "Earn the Complexity.mdai") -> Path:
+	file = _find(root, name=name)
+	lines = file.read_text().splitlines()
+	lines[2] = word
+	file.write_text("\n".join(lines) + "\n")
+	return file
+
+
+def _verify(root: Path, *, word: str, change: str) -> None:
+	cache = _find(root, name="AI Worldview Tenet Probe Cache Output.mdai")
+	assert word in cache.read_text()
+	assert _git("rev-parse", "HEAD^", root=root) == change
+	assert _git("diff", "--name-only", change, "HEAD", root=root) == cache.relative_to(root).as_posix()
+	assert sync_probe_caches_py_module.stale_outputs() == []
+	assert not sync_probe_caches_py_module.generate_all()["committed"]
+
+
+def test_only_the_committed_wording_reaches_the_next_agent(test_grove: Path) -> None:
+	file = _wording(test_grove, word="A committed tenet.")
+	report = grove_version_control_py_module.commit_writeset_result([file], message="Choose a tenet")
+	assert report["cache_commit"] == version_control_py_module.current_commit()
+	_verify(test_grove, word="A committed tenet.", change=report["committed"])
+	assert "A committed tenet." in prepare_an_agent_py_module.prepare_an_agent()["files"]["AI Worldview Tenet Probe Cache Output"]
+	assert grove_version_control_py_module.commit_writeset_result([file], message="Same again") == {
+		"committed": report["cache_commit"]
+	}
+
+
+def test_private_rename_and_shared_commit_both_leave_the_drafts_alone(test_grove: Path, monkeypatch) -> None:
+	servers = _find(test_grove, name="Remote Machine.mdai").parent / "Artifacts"
+	server = servers / "Bakery Server/Bakery Server.mdai"
+	server.parent.mkdir(parents=True)
+	server.write_text("# Bakery Server\n")
+	artifact_history_py_module.commit_paths([server.relative_to(test_grove).as_posix()], message="Add a server")
+	_wording(test_grove, word="Uncommitted tenet.")
+	router = _find(test_grove, name="AIC Router.mdai")
+	router.write_text(router.read_text() + "\nUncommitted router.\n")
+	_find(test_grove, name="Ts Module Probe Cache.mdai").unlink()
+	generator = _find(test_grove, name="Sync Probe Caches Py Module.py")
+	generator.write_text("raise RuntimeError('Uncommitted generator')\n")
+	before = version_control_py_module.current_commit()
+	with monkeypatch.context() as patch:
+		patch.setattr(sync_probe_caches_py_module, "generate_all", lambda **kwargs: pytest.fail("private sync"))
+		rename_a_concept_py_module.rename(old_path=server.parent.relative_to(test_grove).as_posix(), new_name="Shop Server")
+	assert version_control_py_module.current_commit() == before
+	assert (servers / "Shop Server/Shop Server.mdai").is_file()
+	readme = test_grove / "README.md"
+	readme.write_text("One unrelated change\n")
+	result = grove_version_control_py_module.commit_writeset_result([readme], message="Change the README")
+	assert result == {"committed": version_control_py_module.current_commit(), "regenerated": True}
+	assert not sync_probe_caches_py_module.generate_all()["committed"]
+	assert "Uncommitted tenet." not in _find(test_grove, name="AI Worldview Tenet Probe Cache Output.mdai").read_text()
+	assert "Uncommitted router." not in _find(test_grove, name="Router Probe Cache Output.mdai").read_text()
+	assert (test_grove / "tsconfig.paths.json").is_file()
+
+
+def test_a_staged_output_survives_and_a_retry_removes_it_after_its_declaration(test_grove: Path) -> None:
+	output = test_grove / "tsconfig.paths.json"
+	original = output.read_bytes()
+	output.write_text("draft")
+	_git("add", output.name, root=test_grove)
+	output.write_bytes(original)
+	declaration = _find(test_grove, name="Ts Module Probe Cache.mdai")
+	declaration.unlink()
+	report = grove_version_control_py_module.commit_writeset_result([declaration], message="Remove the declaration")
+	assert output.name in report["regenerate_error"]
+	assert "sync_probe_caches_py_script" in report["regenerate_error"]
+	assert report["committed"] == version_control_py_module.current_commit()
+	assert _git("show", ":" + output.name, root=test_grove) == "draft"
+	assert output.read_bytes() == original
+	_git("restore", "--staged", "--", output.name, root=test_grove)
+	assert sync_probe_caches_py_module.generate_all()["committed"]
+	assert not output.exists()
+	assert not version_control_py_module.holds_path(output.name, commit=version_control_py_module.current_commit())
+
+
+def test_a_failed_render_keeps_the_author_commit_and_no_partial_outputs(test_grove: Path, monkeypatch) -> None:
+	generator = _find(test_grove, name="Sync Probe Caches Py Module.py")
+	generator.write_text(generator.read_text().replace(
+		"outputs[rel] = text",
+		'outputs[rel] = text\n\t\tif os.environ.get("STOP_AFTER_ONE"):\n\t\t\traise RuntimeError("interrupted")',
+	))
+	before = version_control_py_module.commit_paths([generator.relative_to(test_grove).as_posix()], message="Trial generator")
+	file = _wording(test_grove, word="After a retry.")
+	with monkeypatch.context() as patch:
+		patch.setenv("STOP_AFTER_ONE", "1")
+		report = grove_version_control_py_module.commit_writeset_result([file], message="Change a tenet")
+	assert "interrupted" in report["regenerate_error"]
+	assert version_control_py_module.current_commit() == report["committed"]
+	assert version_control_py_module.changed_paths(old=before, new=report["committed"]) == [file.relative_to(test_grove).as_posix()]
+	assert not version_control_py_module.uncommitted_paths()
+	assert sync_probe_caches_py_module.generate_all()["committed"]
+	_verify(test_grove, word="After a retry.", change=report["committed"])
+	assert "After a retry." in prepare_an_agent_py_module.prepare_an_agent()["files"]["AI Worldview Tenet Probe Cache Output"]
+
+
+# Someone commits new wording for a Tenet...
+# ...But the commit of the outputs is refused...
+#     ...Because a hook turns its message away once the output is prepared.
+#     ...Because the commit stops before anything is prepared.
+# ...And the retry the report names completes the update once the cause is gone.
+@pytest.mark.parametrize("prepared", [True, False])
+def test_a_refused_cache_commit_leaves_the_folder_ready_for_its_retry(test_grove: Path, monkeypatch, prepared: bool) -> None:
+	cache = _find(test_grove, name="AI Worldview Tenet Probe Cache Output.mdai")
+	found = cache.read_bytes()
+	file = _wording(test_grove, word="After a refusal.")
+	with _refused_cache_commit(test_grove, monkeypatch=monkeypatch, prepared=prepared):
+		report = grove_version_control_py_module.commit_writeset_result([file], message="Change a tenet")
+	assert "refused for this test" in report["regenerate_error"]
+	assert "Each output is as it was before the sync." in report["regenerate_error"]
+	assert "sync_probe_caches_py_script" in report["regenerate_error"]
+	assert version_control_py_module.current_commit() == report["committed"]
+	assert cache.read_bytes() == found
+	assert not version_control_py_module.uncommitted_paths()
+	assert sync_probe_caches_py_module.generate_all()["committed"]
+	_verify(test_grove, word="After a refusal.", change=report["committed"])
+
+
+# ...And when another author changes a second Tenet before anyone retries,
+# that author's commit brings both wordings into the index.
+def test_a_later_commit_to_the_same_sources_completes_a_refused_cache_update(test_grove: Path, monkeypatch) -> None:
+	first = _wording(test_grove, word="First wording.")
+	with _refused_cache_commit(test_grove, monkeypatch=monkeypatch, prepared=True):
+		refused = grove_version_control_py_module.commit_writeset_result([first], message="Change a tenet")
+	assert "regenerate_error" in refused
+	second = _wording(test_grove, word="Second wording.", name="One Home.mdai")
+	report = grove_version_control_py_module.commit_writeset_result([second], message="Change another tenet")
+	assert report["cache_commit"] == version_control_py_module.current_commit()
+	assert "First wording." in _find(test_grove, name="AI Worldview Tenet Probe Cache Output.mdai").read_text()
+	_verify(test_grove, word="Second wording.", change=report["committed"])
+
+
+@pytest.mark.parametrize("workflow", ["staging", "source"])
+def test_the_merge_runs_the_incoming_generator_on_the_chosen_resolution(test_grove: Path, monkeypatch, workflow: str) -> None:
+	monkeypatch.setattr(install_what_arrived_py_module, "install_after_merge", lambda result, **kwargs: result)
+	source = test_grove.parent / "source"
+	_git("clone", "-q", str(test_grove), str(source), root=test_grove)
+	generator = _find(source, name="Sync Probe Caches Py Module.py")
+	generator.write_text(generator.read_text().replace('definition or ""', '(definition or "").replace("Chosen wording.", "New generator.")'))
+	_wording(source, word="Incoming wording.")
+	version_control_py_module.commit_paths(["."], message="Change the generator and tenet", root=source)
+	_wording(test_grove, word="Local wording.")
+	version_control_py_module.commit_paths(["."], message="Local tenet")
+	if workflow == "staging":
+		_git("fetch", str(source), "HEAD:refs/heads/staging", root=test_grove)
+		opened = bring_staging_in_py_module.bring_staging_in(open_merge=True)
+		conclude = bring_staging_in_py_module.conclude_merge
+	else:
+		opened = sync_a_grove_py_module.sync_a_grove(source=str(source), open_merge=True)
+		conclude = sync_a_grove_py_module.conclude_sync
+	assert opened["status"] == "opened"
+	tenet = _find(test_grove, name="Earn the Complexity.mdai")
+	tenet.write_text("# Earn the Complexity\n\nChosen wording.\n")
+	result = conclude()
+	assert result["regenerated"], result
+	assert result["cache_commit"] == result["head"] == version_control_py_module.current_commit()
+	merge = _git("rev-parse", "HEAD^", root=test_grove)
+	assert len(_git("show", "-s", "--format=%P", merge, root=test_grove).split()) == 2
+	_verify(test_grove, word="New generator.", change=merge)
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+# The folder holds exactly these files, each prepared for a commit.
+def _hold(folder: Path, *, files: dict[str, bytes | None]) -> None:
+	for rel, data in files.items():
+		if data is None:
+			(folder / rel).unlink(missing_ok=True)
+		else:
+			(folder / rel).write_bytes(data)
+	_git("add", "-A", root=folder)
+
+
+# Git runs the hook once the paths are prepared, so a refusal there leaves
+# them prepared. The other refusal comes before anything is prepared, as when
+# another process holds the index.
+@contextmanager
+def _refused_cache_commit(root: Path, *, monkeypatch: pytest.MonkeyPatch, prepared: bool) -> Iterator[None]:
+	if prepared:
+		hook = root / ".git/hooks/commit-msg"
+		hook.parent.mkdir(exist_ok=True)
+		hook.write_text(
+			'#!/bin/sh\ngrep -q "Generate probe cache" "$1" && { echo "refused for this test" >&2; exit 1; }\nexit 0\n'
+		)
+		hook.chmod(0o755)
+		try:
+			yield
+		finally:
+			hook.unlink()
+		return
+	commit_paths = version_control_py_module.commit_paths
+
+	def refuse(paths: list[str], *, message: str, root: Path | None = None) -> str:
+		if message.startswith("Generate probe cache"):
+			raise RuntimeError("refused for this test")
+		return commit_paths(paths, message=message, root=root)
+
+	with monkeypatch.context() as patch:
+		patch.setattr(version_control_py_module, "commit_paths", refuse)
+		yield

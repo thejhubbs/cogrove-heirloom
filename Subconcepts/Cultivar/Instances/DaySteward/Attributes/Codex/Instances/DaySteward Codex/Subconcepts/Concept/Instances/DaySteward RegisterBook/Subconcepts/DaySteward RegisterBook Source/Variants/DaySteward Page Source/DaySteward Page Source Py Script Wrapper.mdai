@@ -9,6 +9,7 @@ Fetch each page listed in the website's `@Artifact` and save it to a file for an
 ```
 pycli daysteward_page_source_py_script
 	--source <The website's name>
+	[--commit <Private commit>]
 ```
 
 ---
@@ -22,6 +23,16 @@ pycli daysteward_page_source_py_script
 The name of the `@Artifact` for the `@DaySteward Page Source` to fetch.
 
 #### Required
+
+#### Type
+
+str
+
+### commit
+
+#### Description
+
+Use the private commit returned by `@Sync a DaySteward RegisterBook Source Py Script Wrapper - Returns - Open`, so the address comes from the same version as the preferences. An `env:` address takes its value from `@Env File` when the source is read.
 
 #### Type
 

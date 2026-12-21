@@ -26,7 +26,9 @@ Especially, but not limited to, needlessly using the word in a test string when 
 
 #### Each `@Artifact`
 
-Even though no commit of the `@Grove` holds them, backlog items specifically are often one of the first exposures an `@Agent` has to `@The System`. The patterns we're establishing in this `@Workflow` should certainly carry through the cards.
+#### Each `@Backlog Item`
+
+A card may be the first place an `@Agent` meets a term. Keep the words of `@The User` as `@Review a System Term - What a Mention Ends As - A Quote` directs.
 
 ### `@The User` Facing Text
 

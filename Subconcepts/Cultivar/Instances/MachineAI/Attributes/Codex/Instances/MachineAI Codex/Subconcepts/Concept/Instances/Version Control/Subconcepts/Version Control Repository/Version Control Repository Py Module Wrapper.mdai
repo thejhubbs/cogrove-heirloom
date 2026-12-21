@@ -282,6 +282,46 @@ Path
 
 A separate local history returned by `## private_history`. Its files live in `folder` and its history in `location`.
 
+### snapshot
+
+Read one private tree without touching the working files or index.
+
+#### Use
+
+```
+<history>.snapshot(
+	commit=<commit>
+)
+```
+
+#### Arguments Table
+
+##### commit
+
+###### Description
+
+A private commit ID. By default the reader takes the current one.
+
+###### Type
+
+str | None
+
+###### Default
+
+None
+
+#### Returns
+
+The selected ID and a mapping from paths to contents. An empty history gives `None` and an empty mapping. A missing current commit raises `RuntimeError`.
+
+##### Type
+
+tuple[str | None, dict[str, bytes]]
+
+#### Raises
+
+`ValueError` for an unknown ID and `RuntimeError` for an unreadable history.
+
 ### tracked_paths
 
 The paths this history keeps.
@@ -295,6 +335,46 @@ The paths this history keeps.
 #### Returns
 
 ##### Type
+
+list[str]
+
+### staged_paths
+
+Paths where the index holds a change from the last commit, including both sides of a rename.
+
+#### Use
+
+```
+<history>.staged_paths()
+```
+
+#### Returns
+
+##### Type
+
+list[str]
+
+### unstage
+
+Return the index entry of each path to the last commit, or drop it from an empty history, and leave the working files alone.
+
+#### Use
+
+```
+<history>.unstage(
+	<paths>
+)
+```
+
+#### Arguments Table
+
+##### paths
+
+###### Positional
+
+###### Required
+
+###### Type
 
 list[str]
 

@@ -95,7 +95,7 @@ Dispatch an `@Agent - Subagent` for each batch, as many as the judgment needs ra
 
 Read each `@AI Chat - Report` side by side with what its `@Agent` changed. No `@Agent` sees what the others decided, so settle once each thing two of them settled differently, then list the word again: the lines the first listing missed show up now.
 
-A pass ends with each generated file it put out of date regenerated, the `@Quality Gate` green (`@Run a Quality Gate Pass Skill`), each batch committed through `@Commit a Writeset`, and the sentences it reworded put before `@The User`.
+A pass ends with the `@Quality Gate` green (`@Run a Quality Gate Pass Skill`), each batch committed through `@Commit a Writeset`, and the sentences it reworded put before `@The User`.
 
 ### Bring Back What Was Unsure
 

@@ -6,7 +6,7 @@
 
 ## Local Files
 
-The index holds the changes prepared for a commit. `@Version Control - Commit` prepares the named paths and commits those paths alone. Work already in the index can block a merge even when the incoming work leaves those files alone.
+The index holds the changes prepared for a commit. `@Version Control - Commit` prepares the named paths and commits those paths alone. When that commit fails, the paths stay prepared until a caller takes them back through `@Version Control Py Module Wrapper - unstage_paths`. Work already in the index can block a merge even when the incoming work leaves those files alone.
 
 A merge writes an incoming file over an ignored one at the same path without a word. `--no-overwrite-ignore` prevents that only in a fast-forward, so `@Version Control Merge Py Module Wrapper - begin_merge` looks for such a file before it opens a merge.
 

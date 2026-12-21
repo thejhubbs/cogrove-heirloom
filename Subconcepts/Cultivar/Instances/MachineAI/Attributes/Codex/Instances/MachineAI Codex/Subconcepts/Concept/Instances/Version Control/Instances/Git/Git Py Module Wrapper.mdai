@@ -261,6 +261,58 @@ bytes
 
 ---
 
+## files_at
+
+Read all regular files at a commit by id. Supply the location of a separate repository for private history.
+
+### Use
+
+```
+files_at(
+	commit=<commit>,
+	history=<history>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### history
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[str, bytes]
+
+---
+
 ## setting
 
 The value of one git setting, or `None` where it is unset.

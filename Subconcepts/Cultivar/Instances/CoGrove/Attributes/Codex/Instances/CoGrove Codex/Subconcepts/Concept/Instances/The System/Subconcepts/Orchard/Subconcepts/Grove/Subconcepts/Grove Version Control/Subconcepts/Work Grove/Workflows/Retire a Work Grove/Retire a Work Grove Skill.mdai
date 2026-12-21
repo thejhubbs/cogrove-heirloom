@@ -45,11 +45,15 @@ Run `@Bring Staging In Skill` in the `@Grove - Primary` before copying any `@Art
 
 Run `pycli -C <primary grove path> retire_a_work_grove_py_script <name> --list` to list each `@Artifact` that differs between the `@Work Grove` and the `@Grove - Primary`. Read each available copy of every listed `@Artifact` and resolve each difference according to `@Retire a Work Grove - Each Difference Is Settled`.
 
+Before taking a change into the `@Grove - Primary`, use `@Artifact History Py Script Wrapper - Check Invocation` for each path it would change. Leave a draft with its author.
+
+Submit just the changes you took in through `@Commit a Writeset` in the `@Grove - Primary`. Check `artifact_history` in `@Commit a Writeset Py Script Wrapper - Returns` for the private commit. If the save failed, keep the `@Work Grove`, report the paths and retry only those files once you have checked that they still hold the agreed changes.
+
 Once you have settled all the differences, run the listing again. Repeat until the listing shows nothing new.
 
 ### Retire It
 
-From a shell outside the `@Work Grove`, run `pycli -C <primary grove path> retire_a_work_grove_py_script <name> --settled <token>` with the `settled` token from the last listing. Use `@Retire a Work Grove Py Script Wrapper - Status Table` to interpret the result.
+From a shell outside the `@Work Grove`, run `pycli -C <primary grove path> retire_a_work_grove_py_script <name> --settled <token>` with the `settled` token from the last listing. Omit `--settled` when the listing has no differences. Use `@Retire a Work Grove Py Script Wrapper - Status Table` to interpret the result.
 
 ---
 

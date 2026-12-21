@@ -12,7 +12,7 @@ The `@Agent - Live` gets the `@Grove` ready for an `@AI Session` and tells `@The
 
 ## First Turn
 
-The `@Agent - Live` opens the `@AI Session` once. The opening brings in the update before `@Prepare an Agent` reads the instructions, and the `@Agent - Live` settles what the opening found after reading them. When the install is too broken for `@Prepare an Agent` to run, the `@Agent - Live` settles the install first.
+The `@Agent - Live` opens the `@AI Session` once. Opening an `@AI Session` leaves each draft with its author, including each unfinished `@Artifact`. The opening brings in the update before `@Prepare an Agent` reads the instructions, and the `@Agent - Live` settles what the opening found after reading them. When the install is too broken for `@Prepare an Agent` to run, the `@Agent - Live` settles the install first.
 
 Each opening keeps its own report until the `@Agent - Live` has settled it, so another opening in the same folder can never hide what the first has to settle.
 
@@ -31,12 +31,6 @@ Before completing the opening report, `@Start a Session` collects the sections a
 ## `@AI Session` on the `@Dev Branch`
 
 In the `@Grove` on the `@Dev Branch`, `@Start a Session` runs `@Bring Staging In`, and works with `@The User` until what arrived is settled or they know what blocks it. Where more than one `@AI Session` opens in the `@Folder` at once, each waits its turn.
-
----
-
-## Each `@Artifact` as the `@AI Session` Found It
-
-In the `@Grove - Primary`, `@Start a Session` sweeps `@Artifact History` before anything else changes the `@Folder`, so a bad edit made in the `@AI Session` can be undone to the state the `@AI Session` started from. It sweeps on whichever `@Version Control Branch` the `@Folder` is on, so an `@Heirloom` keeps each `@Artifact` written in it.
 
 ---
 

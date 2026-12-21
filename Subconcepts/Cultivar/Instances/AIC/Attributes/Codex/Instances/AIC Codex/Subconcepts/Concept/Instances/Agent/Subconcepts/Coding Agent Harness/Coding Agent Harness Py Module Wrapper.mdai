@@ -40,7 +40,7 @@ dict[str, Path]
 
 ## instance_path
 
-The file of the harness chosen under `@Coding Agent Harness - Declaration of Use`. An explicit name also works with no default. When a default is needed, read each filed `@Artifact` in Support order until one holds Default.
+The file of the harness chosen under `@Coding Agent Harness - Declaration of Use`. An explicit name also works with no default. When a default is needed, read the committed settings in Support order until one holds Default.
 
 ### Use
 

@@ -6,7 +6,7 @@ Commit one author's changes without taking anyone else's.
 
 ## The Writeset
 
-The writeset lists the files the author wrote for one change. `@Commit a Writeset` submits those files together. `@Grove Version Control - Commit` determines what goes into the commit with them.
+The writeset lists the files the author wrote for one change. `@Commit a Writeset` submits those files together. `@Grove Version Control - Commit` keeps the generated outputs current after a shared change.
 
 ---
 
@@ -14,7 +14,7 @@ The writeset lists the files the author wrote for one change. `@Commit a Writese
 
 ### Takes Only the Writeset
 
-`@Commit a Writeset` commits the writeset and what `@Grove Version Control - Commit` adds to it. Every other change in the folder stays as its author left it.
+`@Commit a Writeset` keeps the author’s changes in their own commit. Every other change in the folder stays as its author left it.
 
 ### Names What Stands in the Way
 
@@ -23,3 +23,15 @@ If the commit would take or overwrite another author's `@Version Control - Uncom
 ### Commits are Truth
 
 Nothing is part of `@The System` until it is committed. This is the main method that determines `@The System - Promises - When a Change Takes Effect`.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Keeps the Private Files
+
+`@Commit a Writeset` leaves every `@Artifact` out of shared history. After `@Version Control` accepts the shared files, even when the list is empty or nothing changed, `@Commit a Writeset` collects the sections from that shared commit. A refusal ends the operation before collection.
+
+Each `@Concept Hook - Consumer` says on its `@Spec` which files it keeps. Its `@Py Module` receives the author's original list of `@Grove - Path`s and message once in `after_writeset(paths, message=message)`. The response gives the outcome for the paths it keeps, or `None` when none belong to it.
+
+An error warns the author and leaves the shared commit in place. The report names each private file the author still needs to commit, even when no section answered.

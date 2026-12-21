@@ -31,17 +31,17 @@ Any `@DaySteward RegisterBook Source` by its `@Artifact` name.
 
 ### Open the Read
 
-`@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`. `@Sync a DaySteward RegisterBook Source Py Script` returns the path to the source's `@Artifact`, the kind of source, its Sync State and every calendar event from this source that has not ended. A linked source also returns `account` with the account name, its path and the `@External System Wrapper` that reads it. If opening fails, go to Note a Failed Read.
+`@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`. Keep the returned private `commit` for this read. `@Sync a DaySteward RegisterBook Source Py Script` also returns the source path, kind, Sync State and every calendar event from this source that has not ended. A linked source also returns `account` with the account name, its path and the `@External System Wrapper` that reads it. If opening fails, go to Note a Failed Read.
 
 ### Read the Rules
 
-Read the source's `@Artifact`, then the `@Artifact` of the `@DaySteward RegisterBook` it feeds.
+Use `@Artifact History Py Script Wrapper - Read Invocation` with `--commit` from `--open` to read the source at `record` and the rules of the `@DaySteward RegisterBook` it feeds. Use that version for `--list` as well. If the committed settings cannot be read, go to Note a Failed Read.
 
 Follow both the `@DaySteward RegisterBook Source - Preferences` of `@The User` and the `@DaySteward RegisterBook - General Rules`, giving the source's preferences priority wherever the two disagree.
 
 ### Read the Source
 
-Find the `@Spec` for this kind of source and follow its instructions for reading the source.
+Find the `@Spec` for this kind of source and follow its instructions for reading the source. For a feed or a website pass the same `--commit` to its `@Py Script Wrapper`.
 
 Only read from the source. Do not send, mark, move or label anything there.
 
@@ -53,7 +53,7 @@ For events, read as far into the future as the rules say to plan.
 
 #### A Linked Account
 
-Use the account name from `--open` as `Account`. Follow the matching `@Skill` in this harness. Keep the source name for closing the read.
+Give the matching `@Skill` the account name from `--open` as `Account` and the same private commit as `Commit`. Follow it in this harness. Keep the source name for closing the read.
 
 - For `@E Mail`, run `@E Mail Read Skill`. Give `Scope` the message filters and the span up to Read Began. Apply `@DaySteward Inbox - What Is Read`.
 - For `@E Calendar`, run `@E Calendar Read Skill`. Give `Scope` the requested calendar and planning span. Include occurrences already being followed so changes are visible.
@@ -63,7 +63,9 @@ Use explicit time zones. If the linked read fails or comes back incomplete, go t
 
 ### Note a Failed Read
 
-If you cannot open or finish the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--error` and one line saying why. For a connector, name the harness and what access it lacked. Keep sign-in details and outside content out of the error. Describe the failure in your `@AI Chat - Response` and stop here.
+If a draft or a failed save blocked the operation, report the path and reason and leave the file alone. Stop here.
+
+For another failure opening or finishing the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--error` and one line saying why. For a connector, name the harness and what access it lacked. Keep sign-in details and outside content out of the error. Describe the failure in your `@AI Chat - Response` and stop here.
 
 ### Decide What Lands
 
@@ -99,7 +101,7 @@ Take in every note the rules call for and keep each note with its origin as `@Da
 
 Prepare the calendar JSON in the format for `--read` and `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with the JSON as the value of `--check`. If you have nothing for the calendar, check `{}`.
 
-If `@Sync a DaySteward RegisterBook Source Py Script` refuses the JSON, correct the problem it describes and repeat the check, correcting any further problems until the check passes.
+Correct invalid JSON and repeat the check. For a problem with the source, account or private history, go to Note a Failed Read.
 
 Leave the read open so the `@Agent` that started it can write each matter and note from your reply and then close the read with the JSON you checked.
 

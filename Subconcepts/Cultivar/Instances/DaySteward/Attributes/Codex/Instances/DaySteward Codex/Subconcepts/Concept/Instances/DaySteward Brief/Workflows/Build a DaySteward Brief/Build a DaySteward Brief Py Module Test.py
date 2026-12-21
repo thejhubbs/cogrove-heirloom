@@ -1,10 +1,16 @@
 import json
+import subprocess
 from datetime import datetime
 from functools import cache
 
 import pytest
 
+import py_bootstrap
+
+import artifact_history_py_module
+import version_control_repository_py_module
 import build_a_daysteward_brief_py_module
+import concept_py_module
 import build_a_daysteward_brief_py_script
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
@@ -18,8 +24,8 @@ from mdai_file_py_module import MdaiFile
 # A Friday.
 NOW = datetime(2026, 11, 20, 9, 30, 0)
 REMINDER_DATABASE_TABLE = "daysteward_reminder"
-BRIEF = "Artifacts/DaySteward Brief Artifact/DaySteward Brief Artifact.mdai"
-PREVIOUS = ".cache/daysteward-brief/previous.mdai"
+_ARTIFACTS = f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts"
+BRIEF = f"{_ARTIFACTS}/DaySteward Brief Artifact/DaySteward Brief Artifact.mdai"
 MDAI_BODY_SECTION_TITLES = [
 	"`@Tag Hook`",
 	"Summary",
@@ -47,11 +53,13 @@ def grove(tmp_path, monkeypatch) -> dict:
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	localdb_migrate_py_module.migrate()
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	held = {"now": NOW, "root": tmp_path, "sources": [], "matters": []}
 	monkeypatch.setattr(build_a_daysteward_brief_py_module, "_now", lambda: held["now"])
 	monkeypatch.setattr(build_a_daysteward_brief_py_module, "_root", lambda: tmp_path)
 	monkeypatch.setattr(build_a_daysteward_brief_py_module, "_brief_path", lambda: tmp_path / BRIEF)
-	monkeypatch.setattr(build_a_daysteward_brief_py_module, "_scan", lambda: held["matters"])
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda: held["matters"])
 	monkeypatch.setattr(daysteward_registerbook_source_py_module, "records", lambda: held["sources"])
 	return held
 
@@ -67,31 +75,46 @@ def _reminder(title: str, *, fires_at: str, **values) -> None:
 
 
 def _source(grove: dict, *, name: str, written: bool = True) -> dict:
-	path = grove["root"] / f"{name}.mdai"
+	rel = f"{_ARTIFACTS}/{name}/{name}.mdai"
+	path = grove["root"] / rel
+	path.parent.mkdir(parents=True)
 	if written:
 		path.write_text(f"# {name}\n\n---\n\n## Address\n\nhttps://example.test/a.ics\n", encoding="utf-8")
-	record = {"name": name, "kind": "DaySteward Feed Source", "path": str(path)}
+		artifact_history_py_module.commit_paths([rel], message="Set up a source")
+	record = {"name": name, "kind": "DaySteward Feed Source", "path": rel}
 	grove["sources"].append(record)
 	return record
 
 
 def _matter(grove: dict, *, name: str, body: str | None, parent: str = "DaySteward Correspondence Matter") -> None:
-	path = grove["root"] / f"{name}.mdai"
+	rel = f"{_ARTIFACTS}/{name}/{name}.mdai"
+	path = grove["root"] / rel
+	path.parent.mkdir(parents=True)
 	if body is not None:
 		path.write_text(f"# {name}\n\n---\n\n<!-- mdai-no-lint -->\n\n---\n\n{body}", encoding="utf-8")
+		artifact_history_py_module.commit_paths([rel], message="Open a matter")
 	grove["matters"].append(
 		{
 			"concept": name,
 			"concept_kind": "artifact",
 			"parent_concept": parent,
 			"facet": "spec",
-			"path": str(path),
+			"path": rel,
 		}
 	)
 
 
+def _draft(grove: dict):
+	(draft,) = (grove["root"] / ".cache/daysteward-brief").glob("*.mdai")
+	return draft
+
+
 def _brief(grove: dict) -> MdaiFile:
-	return MdaiFile.from_path(grove["root"] / BRIEF)
+	return MdaiFile.from_path(_draft(grove))
+
+
+def _finish(grove: dict) -> dict:
+	return build_a_daysteward_brief_py_module.finish_brief(_draft(grove).relative_to(grove["root"]).as_posix())
 
 
 def _items(mdai_heading_node) -> dict[str, list[str]]:
@@ -101,8 +124,9 @@ def _items(mdai_heading_node) -> dict[str, list[str]]:
 def test_a_grove_that_holds_nothing_gets_a_brief_that_says_so(grove) -> None:
 	result = build_a_daysteward_brief_py_module.build_brief()
 	assert result == {
-		"brief": BRIEF,
+		"brief": _draft(grove).relative_to(grove["root"]).as_posix(),
 		"previous": None,
+		"commit": None,
 		"reminders": 0,
 		"today": 0,
 		"this_week": 0,
@@ -110,6 +134,7 @@ def test_a_grove_that_holds_nothing_gets_a_brief_that_says_so(grove) -> None:
 		"failing_sources": 0,
 		"approvals": 0,
 		"matters": 0,
+		"uncommitted": [],
 	}
 	doc = _brief(grove)
 	assert doc.mdai_file_title == "DaySteward Brief Artifact"
@@ -129,7 +154,7 @@ def test_the_brief_carries_no_lint_and_leaves_the_summary_empty(grove) -> None:
 	build_a_daysteward_brief_py_module.build_brief()
 	doc = _brief(grove)
 	assert doc.no_lint is True
-	assert "<!-- mdai-no-lint -->" in (grove["root"] / BRIEF).read_text(encoding="utf-8")
+	assert "<!-- mdai-no-lint -->" in _draft(grove).read_text(encoding="utf-8")
 	assert doc.get_mdai_heading("Summary").mdai_heading_body == ""
 
 
@@ -321,10 +346,11 @@ def test_the_brief_the_user_was_shown_is_kept_before_it_is_replaced(grove) -> No
 	doc = _brief(grove)
 	doc.get_mdai_heading("Summary").set_mdai_heading_body("All quiet. One standup today.")
 	doc.write()
+	_finish(grove)
 	shown = (grove["root"] / BRIEF).read_text(encoding="utf-8")
 	grove["now"] = datetime(2026, 11, 20, 13, 30, 0)
-	assert build_a_daysteward_brief_py_module.build_brief()["previous"] == PREVIOUS
-	assert (grove["root"] / PREVIOUS).read_text(encoding="utf-8") == shown
+	assert build_a_daysteward_brief_py_module.build_brief()["previous"] == BRIEF
+	assert (grove["root"] / BRIEF).read_text(encoding="utf-8") == shown
 	assert _brief(grove).get_mdai_heading("Summary").mdai_heading_body == ""
 	assert _brief(grove).definition == "Built Friday, November 20, 2026, 13:30."
 
@@ -334,10 +360,11 @@ def test_a_brief_no_agent_finished_never_replaces_the_one_that_is_kept(grove) ->
 	doc = _brief(grove)
 	doc.get_mdai_heading("Summary").set_mdai_heading_body("All quiet.")
 	doc.write()
+	_finish(grove)
 	build_a_daysteward_brief_py_module.build_brief()
-	kept = (grove["root"] / PREVIOUS).read_text(encoding="utf-8")
-	assert build_a_daysteward_brief_py_module.build_brief()["previous"] == PREVIOUS
-	assert (grove["root"] / PREVIOUS).read_text(encoding="utf-8") == kept
+	kept = (grove["root"] / BRIEF).read_text(encoding="utf-8")
+	assert build_a_daysteward_brief_py_module.build_brief()["previous"] == BRIEF
+	assert (grove["root"] / BRIEF).read_text(encoding="utf-8") == kept
 	assert "All quiet." in kept
 
 
@@ -345,8 +372,9 @@ def test_a_stub_is_no_brief_to_keep(grove) -> None:
 	path = grove["root"] / BRIEF
 	path.parent.mkdir(parents=True)
 	path.write_text("# DaySteward Brief Artifact\n\n---\n", encoding="utf-8")
+	artifact_history_py_module.commit_paths([BRIEF], message="Stub the Brief")
 	assert build_a_daysteward_brief_py_module.build_brief()["previous"] is None
-	assert not (grove["root"] / PREVIOUS).exists()
+	assert (grove["root"] / BRIEF).read_text(encoding="utf-8") == "# DaySteward Brief Artifact\n\n---\n"
 	assert [mdai_body_section.mdai_heading for mdai_body_section in _brief(grove).mdai_body_sections] == MDAI_BODY_SECTION_TITLES
 
 
@@ -355,8 +383,9 @@ def test_a_brief_that_cannot_be_read_apart_is_still_kept(grove) -> None:
 	path.parent.mkdir(parents=True)
 	broken = "# DaySteward Brief Artifact\n\n---\n\n## Summary\n\nOne.\n\n---\n\n## Summary\n\nTwo.\n"
 	path.write_text(broken, encoding="utf-8")
-	assert build_a_daysteward_brief_py_module.build_brief()["previous"] == PREVIOUS
-	assert (grove["root"] / PREVIOUS).read_text(encoding="utf-8") == broken
+	artifact_history_py_module.commit_paths([BRIEF], message="Keep a Brief with two summaries")
+	assert build_a_daysteward_brief_py_module.build_brief()["previous"] == BRIEF
+	assert (grove["root"] / BRIEF).read_text(encoding="utf-8") == broken
 
 
 def test_a_second_build_writes_each_list_fresh_and_keeps_nothing_stale(grove) -> None:
@@ -369,17 +398,19 @@ def test_a_second_build_writes_each_list_fresh_and_keeps_nothing_stale(grove) ->
 		f"Key: `{standup['key']}`\n\nSuggested: a reminder ten minutes before."
 	)
 	doc.write()
+	_finish(grove)
 	update_a_daysteward_event_py_module.update_event(standup["key"], changes={"attending": True})
 	grove["now"] = datetime(2026, 11, 21, 8, 0, 0)
 	result = build_a_daysteward_brief_py_module.build_brief()
-	written = (grove["root"] / BRIEF).read_text(encoding="utf-8")
+	written = _draft(grove).read_text(encoding="utf-8")
 	for stale in ("Standup", "Suggested:", "One standup waits"):
 		assert stale not in written
 	assert (result["today"], result["approvals"], result["reminders"]) == (0, 0, 0)
-	assert "One standup waits" in (grove["root"] / PREVIOUS).read_text(encoding="utf-8")
+	assert "One standup waits" in (grove["root"] / BRIEF).read_text(encoding="utf-8")
 
 
-def test_the_brief_sits_in_its_own_concepts_artifacts() -> None:
+def test_the_brief_sits_in_its_own_concepts_artifacts(tmp_path, monkeypatch) -> None:
+	monkeypatch.setattr(concept_py_module, "path_to_file", lambda stem: tmp_path / stem / f"{stem}.mdai")
 	path = _REAL_BRIEF_PATH()
 	assert path.parts[-4:] == (
 		"DaySteward Brief",
@@ -393,5 +424,109 @@ def test_the_py_script_builds_the_brief_and_prints_where_it_is(grove, capsys) ->
 	_event("Standup", starts_at="2026-11-20T15:00", attending=True)
 	assert build_a_daysteward_brief_py_script.main([]) == 0
 	printed = json.loads(capsys.readouterr().out)
-	assert (printed["brief"], printed["previous"], printed["today"]) == (BRIEF, None, 1)
-	assert (grove["root"] / BRIEF).is_file()
+	assert (printed["previous"], printed["today"]) == (None, 1)
+	assert (grove["root"] / printed["brief"]).is_file()
+	assert not (grove["root"] / BRIEF).exists()
+
+
+def test_the_script_saves_only_a_completed_brief_and_keeps_a_late_draft(grove, capsys) -> None:
+	main = build_a_daysteward_brief_py_script.main
+	result = build_a_daysteward_brief_py_module.build_brief()
+	args = ["--finish", result["brief"]]
+	assert main(args) == 1
+	assert "Summary" in json.loads(capsys.readouterr().out)["error"]
+	assert not artifact_history_py_module.snapshot().paths()
+	doc = _brief(grove)
+	doc.get_mdai_heading("Summary").set_mdai_heading_body("A quiet day.")
+	doc.write()
+	assert main(args) == 0
+	snapshot = artifact_history_py_module.snapshot()
+	assert json.loads(capsys.readouterr().out) == {"brief": BRIEF, "committed": snapshot.commit}
+	assert "A quiet day." in snapshot.read_text(BRIEF)
+	assert not (grove["root"] / result["brief"]).exists()
+
+	second = build_a_daysteward_brief_py_module.build_brief()
+	doc = _brief(grove)
+	doc.get_mdai_heading("Summary").set_mdai_heading_body("News.")
+	doc.write()
+	path = grove["root"] / BRIEF
+	path.write_text("A late draft.", encoding="utf-8")
+	assert main(["--finish", second["brief"]]) == 1
+	assert BRIEF in json.loads(capsys.readouterr().out)["error"]
+	assert artifact_history_py_module.snapshot().commit == snapshot.commit
+	assert path.read_text(encoding="utf-8") == "A late draft."
+	assert "News." in _draft(grove).read_text(encoding="utf-8")
+	# The draft stops only the save. The next build still lists the day, and
+	# names the file for the alert that follows.
+	assert build_a_daysteward_brief_py_module.build_brief()["uncommitted"] == [BRIEF]
+	assert path.read_text(encoding="utf-8") == "A late draft."
+
+
+def test_a_brief_uses_committed_matter_suggestions_even_after_a_draft_deletion(grove) -> None:
+	_matter(grove, name="News", body="## Suggested User Actions\n\nReply.")
+	(grove["root"] / grove["matters"][0]["path"]).unlink()
+	built = build_a_daysteward_brief_py_module.build_brief()
+	assert built["matters"] == 1
+	assert "News" in _draft(grove).read_text(encoding="utf-8")
+
+
+def test_a_later_brief_wins_even_if_the_earlier_build_finishes_last(grove) -> None:
+	build = build_a_daysteward_brief_py_module
+	first = build.build_brief()
+	second = build.build_brief()
+	for result, summary in ((first, "Earlier."), (second, "Later.")):
+		doc = MdaiFile.from_path(grove["root"] / result["brief"])
+		doc.get_mdai_heading("Summary").set_mdai_heading_body(summary)
+		doc.write()
+	build.finish_brief(second["brief"])
+	with pytest.raises(RuntimeError, match="DaySteward Brief Artifact"):
+		build.finish_brief(first["brief"])
+	assert "Later." in artifact_history_py_module.snapshot().read_text(BRIEF)
+	assert "Earlier." in (grove["root"] / first["brief"]).read_text(encoding="utf-8")
+
+
+def test_a_failed_save_keeps_the_finished_brief_and_reports_the_destination(grove, monkeypatch, capsys) -> None:
+	result = build_a_daysteward_brief_py_module.build_brief()
+	doc = _brief(grove)
+	doc.get_mdai_heading("Summary").set_mdai_heading_body("A quiet day.")
+	doc.write()
+
+	def fail(*args, **kwargs):
+		raise RuntimeError("Private history unavailable.")
+
+	monkeypatch.setattr(artifact_history_py_module, "commit_paths", fail)
+	assert build_a_daysteward_brief_py_script.main(["--finish", result["brief"]]) == 1
+	assert BRIEF in json.loads(capsys.readouterr().out)["error"]
+	assert artifact_history_py_module.snapshot().read_bytes(BRIEF) is None
+	# The destination is as the save found it, and the finished Brief waits in its draft.
+	assert not (grove["root"] / BRIEF).exists()
+	assert "A quiet day." in _draft(grove).read_text(encoding="utf-8")
+
+
+def test_a_source_held_up_by_an_uncommitted_change_needs_attention(grove) -> None:
+	edited = _source(grove, name="Edited Feed")
+	(grove["root"] / edited["path"]).write_text("# Edited Feed\n\nUnfinished.\n", encoding="utf-8")
+	removed = _source(grove, name="Removed Feed")
+	(grove["root"] / removed["path"]).unlink()
+	staged = _source(grove, name="Staged Feed")
+	# A change waiting in the private index while the file on disk matches.
+	original = (grove["root"] / staged["path"]).read_bytes()
+	(grove["root"] / staged["path"]).write_text("# Staged Feed\n", encoding="utf-8")
+	history = grove["root"] / ".git" / "artifacts"
+	subprocess.run(
+		["git", f"--git-dir={history}", f"--work-tree={grove['root']}", "add", "-f", "--", staged["path"]],
+		cwd=grove["root"], check=True, capture_output=True,
+	)
+	(grove["root"] / staged["path"]).write_bytes(original)
+	_source(grove, name="Quiet Feed")
+
+	result = build_a_daysteward_brief_py_module.build_brief()
+	items = _items(_brief(grove).get_mdai_heading("Sources"))
+	for record in (edited, removed, staged):
+		assert items[record["name"]][-1] == (
+			"Its file holds an uncommitted change, so each sync leaves this source alone. "
+			f"Commit `{record['path']}` with `@Commit a Writeset` and the next sync reads it again."
+		)
+	assert items["Quiet Feed"] == ["Never read."]
+	assert result["failing_sources"] == 3
+	assert result["uncommitted"] == [edited["path"], removed["path"], staged["path"]]

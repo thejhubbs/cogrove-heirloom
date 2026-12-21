@@ -130,7 +130,7 @@ Read the summary of each incoming `@Landing` as described in `@Version Control -
 
 When the merge concludes, `@Sync a Grove Py Script` runs `@Install What Arrived` in the folder of the `@Grove`. On `unfinished`, `reason` lists each remaining step with its `@Command - Line`. Resolve each item in `findings` as described in `@Install a Grove Skill`.
 
-A `regenerate_error` usually means the merged code needed a package that was missing. After installation, run `pycli sync_probe_caches_py_script` to regenerate and commit the caches.
+A `regenerate_error` leaves the merge commit in place. Settle the cause it names, then run `pycli sync_probe_caches_py_script` in the receiving `@Grove`.
 
 As `@Sync a Grove - What Takes Judgment - An Artifact` explains, a merge leaves untracked files alone. Check each folder in `stranded_artifacts` as described in `@Bring Staging In - An Artifact Stays Behind`. Follow `@Version Control - From a Terminal` to find other untracked files under `Subconcepts/Cultivar/Instances`, including ignored files. Where the whole collection moved, check its old path as well. Pay particular attention to databases.
 

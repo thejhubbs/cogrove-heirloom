@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 
 import grovehost_program_py_module
+import artifact_history_py_module
 import orchard_py_module
 
 
@@ -134,6 +135,8 @@ def test_a_declaration_changed_outside_declare_a_grovehost_program_is_turned_bac
 def test_a_declaration_that_cannot_be_read_is_turned_back(machine: _Machine) -> None:
 	_declaration(machine.guest_book).parent.mkdir(parents=True)
 	_declaration(machine.guest_book).write_bytes(b"\xff\xfe\x00")
+	rel = _declaration(machine.guest_book).relative_to(machine.guest_book).as_posix()
+	artifact_history_py_module.commit_paths([rel], root=machine.guest_book, message="Break the declaration")
 	with pytest.raises(ValueError, match="the declaration of its `@GroveHost Program` cannot be read"):
 		grovehost_program_py_module.declared_grovehost_program(machine.guest_book)
 
@@ -210,9 +213,9 @@ class _Machine:
 
 # The `@Machine` as the Scenario tells it, before any `@GroveHost Program` is declared.
 @pytest.fixture
-def machine(tmp_path: Path, stage_orchard) -> _Machine:
+def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	staged = _Machine(orchard=tmp_path / "home/robin/Orchard")
-	stage_orchard(staged.orchard, ("Guest Book", "Sandbox"))
+	stage_committed_orchard(staged.orchard, ("Guest Book", "Sandbox"))
 	return staged
 
 
@@ -225,3 +228,4 @@ def _write(grove: Path, *, text: str) -> None:
 	path = _declaration(grove)
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text(text, encoding="utf-8")
+	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a program")

@@ -6,8 +6,10 @@ import pytest
 
 import py_bootstrap
 
+import grovehost_program_py_module
 import grovehost_site_py_module
 import operating_system_py_module
+import artifact_history_py_module
 import orchard_py_module
 
 
@@ -249,11 +251,31 @@ def test_an_orchard_under_a_dot_folder_serves_no_grove(machine: _Machine) -> Non
 	],
 )
 def test_a_declaration_that_cannot_be_read_is_not_served(machine: _Machine, written: bytes) -> None:
-	_declaration(machine.sandbox).write_bytes(written)
+	path = _declaration(machine.sandbox)
+	path.write_bytes(written)
+	artifact_history_py_module.commit_paths(
+		[path.relative_to(machine.sandbox).as_posix()], root=machine.sandbox, message="Break the declaration",
+	)
 	listed = machine.listed()
 	sandbox = _grove(listed, name="Sandbox")
 	assert sandbox["served"] is False
 	assert sandbox["reason"].startswith("its declaration cannot be read")
+	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom Grove", "Guest Book"]
+
+
+#     ...Because its `@Artifact History` cannot be read. Sandbox gives the
+#        error for both declarations, and Guest Book is read as usual.
+def test_a_grove_whose_private_history_cannot_be_read_is_not_served(machine: _Machine) -> None:
+	_break_history(machine.sandbox)
+	listed = machine.listed()
+	sandbox = _grove(listed, name="Sandbox")
+	assert (sandbox["served"], sandbox["folder"]) == (False, None)
+	assert sandbox["reason"].startswith("its declaration cannot be read: Could not read the private history")
+	assert sandbox["grovehost_program_reason"].startswith(
+		"the declaration of its `@GroveHost Program` cannot be read: Could not read the private history"
+	)
+	guest_book = _grove(listed, name="Guest Book")
+	assert (guest_book["served"], guest_book["folder"], guest_book["password"]) == (True, str(machine.guest_book / "Pages"), True)
 	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom Grove", "Guest Book"]
 
 
@@ -404,12 +426,12 @@ class _Machine:
 # itself sits under a dot-folder, no `@Grove` of it could be served, and there
 # is no such `@Machine` to stage.
 @pytest.fixture
-def machine(tmp_path: Path, stage_orchard) -> _Machine:
+def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	if any(part.startswith(".") for part in tmp_path.parts):
 		pytest.skip(f"the temporary folder sits under a dot-folder: {tmp_path}")
 	home = tmp_path / "home/robin"
 	staged = _Machine(home=home, orchard=home / "Orchard")
-	stage_orchard(staged.orchard, ("Guest Book", "Sandbox"))
+	stage_committed_orchard(staged.orchard, ("Guest Book", "Sandbox"))
 	staged.page.mkdir(parents=True)
 	(staged.page / "index.html").write_text("<h1>This <code>@Grove</code> has nothing to show yet.</h1>\n", encoding="utf-8")
 	(staged.sandbox / "Web").mkdir()
@@ -460,6 +482,14 @@ def _declare(grove: Path, *, folder: str | None = None, password: bool = False) 
 	path = _declaration(grove)
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text("# GroveHost Site Artifact\n\n---\n" + "\n---\n".join(sections), encoding="utf-8")
+	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a site")
+
+
+# The `@Artifact History` of a `@Grove`, left naming a commit it does not hold.
+def _break_history(grove: Path) -> None:
+	history = artifact_history_py_module.history_folder(root=grove)
+	branch = (history / "HEAD").read_text(encoding="utf-8").removeprefix("ref: ").strip()
+	(history / branch).write_text("1" * 40 + "\n", encoding="utf-8")
 
 
 # One `@Grove` of a list, by its name.
@@ -475,3 +505,34 @@ def _texts(folder: Path) -> dict[str, str]:
 		for path in sorted(folder.rglob("*"))
 		if path.is_file()
 	}
+
+
+# Each `@Grove` gives both of its declarations from one private commit of its
+# own. A commit Sandbox makes while it is read reaches only the next read, and
+# a draft port in Guest Book reaches neither.
+def test_site_and_program_use_one_version_per_grove(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	grovehost_program_py_module.write_declaration(machine.sandbox, service="serve_sandbox_py_service", arguments=(), port=18101)
+	draft = grovehost_program_py_module.write_declaration(machine.guest_book, service="serve_guest_book_py_service", arguments=(), port=18100)
+	draft.write_text(draft.read_text(encoding="utf-8").replace("18100", "18125"), encoding="utf-8")
+	read = grovehost_program_py_module.declared_grovehost_program
+
+	def read_then_change(grove: Path):
+		program = read(grove)
+		if grove == machine.sandbox:
+			grovehost_program_py_module.write_declaration(grove, service="serve_preview_py_service", arguments=(), port=18102)
+			_declare(grove, folder="Preview")
+		return program
+
+	def both(listed: list[dict], *, name: str) -> tuple:
+		grove = _grove(listed, name=name)
+		return grove["folder"], grove["service"], grove["port"], grove["grovehost_program_reason"]
+
+	(machine.sandbox / "Preview").mkdir()
+	with monkeypatch.context() as patch:
+		patch.setattr(grovehost_program_py_module, "declared_grovehost_program", read_then_change)
+		first = machine.listed()
+	assert both(first, name="Sandbox") == (str(machine.sandbox / "Web"), "serve_sandbox_py_service", 18101, None)
+	assert both(first, name="Guest Book") == (str(machine.guest_book / "Pages"), "serve_guest_book_py_service", 18100, None)
+	second = machine.listed()
+	assert both(second, name="Sandbox") == (str(machine.sandbox / "Preview"), "serve_preview_py_service", 18102, None)
+	assert both(second, name="Guest Book") == both(first, name="Guest Book")

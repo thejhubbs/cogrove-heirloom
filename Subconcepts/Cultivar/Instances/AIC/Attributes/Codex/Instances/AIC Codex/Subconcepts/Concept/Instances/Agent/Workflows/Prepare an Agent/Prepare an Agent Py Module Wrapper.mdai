@@ -12,7 +12,7 @@ import prepare_an_agent_py_module
 
 ## prepare_an_agent
 
-Read the instructions as they stand in this folder. Each call is independent of any `@Start a Session` report.
+Read the instructions in effect in this folder. A missing or unreadable `@User Profile` gives a warning and leaves the profile out of the bundle. Each call is independent of any `@Start a Session` report.
 
 ### Use
 

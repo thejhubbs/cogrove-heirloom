@@ -10,6 +10,7 @@ import py_bootstrap
 
 import grovehost_machine_entry_point_py_module
 import operating_system_py_module
+import artifact_history_py_module
 import orchard_py_module
 import py_lib_py_module
 
@@ -51,35 +52,35 @@ def test_the_heirloom_is_served_at_its_address(orchard: _Orchard) -> None:
 
 
 # ...in the folder of the `@Heirloom`, and is given the `@Orchard` to act on.
-def test_the_heirloom_is_given_its_orchard(groves: _Orchard) -> None:
-	assert grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command="sync_a_grovehost_machine_entry_point_py_script", root=groves.heirloom) == groves.orchard
+def test_the_heirloom_is_given_its_orchard(orchard: _Orchard) -> None:
+	assert grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command="sync_a_grovehost_machine_entry_point_py_script", root=orchard.heirloom) == orchard.orchard
 
 
 # ...But it is in `@AI Chat` in Sandbox. The refusal gives the `@Py CLI - Command - Line`
 # that runs the `@Py Script` in the `@Heirloom` from there.
-def test_a_grove_inside_groves_is_refused_with_the_py_cli_command_line_for_the_heirloom(groves: _Orchard) -> None:
+def test_a_grove_inside_groves_is_refused_with_the_py_cli_command_line_for_the_heirloom(orchard: _Orchard) -> None:
 	with pytest.raises(ValueError, match="another `@Grove` in this `@Orchard`") as refused:
-		grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command="sync_a_grovehost_machine_entry_point_py_script", root=groves.sandbox)
-	assert f'pycli -C "{groves.heirloom}" sync_a_grovehost_machine_entry_point_py_script' in str(refused.value)
+		grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command="sync_a_grovehost_machine_entry_point_py_script", root=orchard.sandbox)
+	assert f'pycli -C "{orchard.heirloom}" sync_a_grovehost_machine_entry_point_py_script' in str(refused.value)
 
 
 #     ...And from a `@Work Grove` of Sandbox the refusal is the same one: the
 #        `@Py Script` still runs in the `@Heirloom`.
-def test_a_work_grove_of_a_grove_inside_groves_is_sent_to_the_heirloom(groves: _Orchard) -> None:
+def test_a_work_grove_of_a_grove_inside_groves_is_sent_to_the_heirloom(orchard: _Orchard) -> None:
 	with pytest.raises(ValueError, match="another `@Grove` in this `@Orchard`") as refused:
-		grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command="sync_a_grovehost_machine_entry_point_py_script", root=_work_grove(groves.sandbox))
-	assert f'pycli -C "{groves.heirloom}" sync_a_grovehost_machine_entry_point_py_script' in str(refused.value)
+		grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command="sync_a_grovehost_machine_entry_point_py_script", root=_work_grove(orchard.sandbox))
+	assert f'pycli -C "{orchard.heirloom}" sync_a_grovehost_machine_entry_point_py_script' in str(refused.value)
 
 
 # ...But it is in a `@Work Grove` of the `@Heirloom`, whose files are not the ones
 # served. The refusal gives the `@Py CLI - Command - Line` that runs the `@Py Script`
 # in the `@Grove`.
-def test_a_work_grove_of_the_heirloom_is_refused_with_the_py_cli_command_line_for_the_primary_grove(groves: _Orchard) -> None:
-	work_grove = _work_grove(groves.heirloom)
+def test_a_work_grove_of_the_heirloom_is_refused_with_the_py_cli_command_line_for_the_primary_grove(orchard: _Orchard) -> None:
+	work_grove = _work_grove(orchard.heirloom)
 	with pytest.raises(ValueError, match="`@Work Grove`") as refused:
 		grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command="sync_a_grovehost_machine_entry_point_py_script", root=work_grove)
 	assert str(work_grove) in str(refused.value)
-	assert f'pycli -C "{groves.heirloom}" sync_a_grovehost_machine_entry_point_py_script' in str(refused.value)
+	assert f'pycli -C "{orchard.heirloom}" sync_a_grovehost_machine_entry_point_py_script' in str(refused.value)
 
 
 # ...But the `@Grove` is Notebook, which Robin cloned on its own, outside any
@@ -107,6 +108,12 @@ def test_the_record_gives_localhost(orchard: _Orchard) -> None:
 	assert py_lib_py_module.is_artifact_path(record.relative_to(orchard.heirloom).as_posix())
 
 
+def test_a_draft_domain_does_not_change_the_address(orchard: _Orchard) -> None:
+	record = _write_record(orchard.heirloom, address="localhost")
+	record.write_text(record.read_text(encoding="utf-8").replace("localhost", "new.example"), encoding="utf-8")
+	assert grovehost_machine_entry_point_py_module.orchard_address(root=orchard.heirloom) == "localhost"
+
+
 # ...which says a domain, as it does on the `@Remote Machine` Robin rents.
 def test_the_record_gives_a_domain(orchard: _Orchard) -> None:
 	_write_record(orchard.heirloom, address="robins-orchard.example")
@@ -130,9 +137,18 @@ def test_the_record_gives_a_domain(orchard: _Orchard) -> None:
 def test_an_unfilled_record_is_refused(orchard: _Orchard, text: str | None) -> None:
 	if text is not None:
 		_write_record(orchard.heirloom, text=text)
-	with pytest.raises(ValueError, match="is unfilled") as refused:
+	with pytest.raises(ValueError, match="No committed `@GroveHost Machine Entry Point Artifact` gives an address") as refused:
 		grovehost_machine_entry_point_py_module.orchard_address(root=orchard.heirloom)
 	assert "GroveHost Machine Entry Point File Template" in str(refused.value)
+
+
+#     ...Because Robin filled it in and has not committed it yet. The refusal
+#        asks for the commit and calls nothing unfilled.
+def test_a_record_filled_but_never_committed_is_refused(orchard: _Orchard) -> None:
+	_write_record(orchard.heirloom, address="localhost", commit=False)
+	with pytest.raises(ValueError, match="Fill and commit it") as refused:
+		grovehost_machine_entry_point_py_module.orchard_address(root=orchard.heirloom)
+	assert "unfilled" not in str(refused.value)
 
 
 # ...But what it holds is neither `localhost` nor a domain.
@@ -351,24 +367,10 @@ class _Orchard:
 
 # The `@Orchard` as the Scenario tells it.
 @pytest.fixture
-def orchard(tmp_path: Path, stage_orchard) -> _Orchard:
+def orchard(tmp_path: Path, stage_committed_orchard) -> _Orchard:
 	staged = _Orchard(orchard=tmp_path / "home/robin/Orchard")
-	stage_orchard(staged.orchard, ("Sandbox",))
+	stage_committed_orchard(staged.orchard, ("Sandbox",))
 	return staged
-
-
-# The same `@Orchard`, with the `@Heirloom` and Sandbox each holding a `@Version Control Repository`
-# with a commit, so a place can be read and a `@Work Grove` planted.
-@pytest.fixture
-def groves(orchard: _Orchard, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
-	for role in ("AUTHOR", "COMMITTER"):
-		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
-		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
-	for grove in (orchard.heirloom, orchard.sandbox):
-		_git("init", "-q", root=grove)
-		_git("add", ".", root=grove)
-		_git("commit", "-q", "-m", "root", root=grove)
-	return orchard
 
 
 def _git(*args: str, root: Path) -> None:
@@ -384,11 +386,13 @@ def _work_grove(grove: Path) -> Path:
 # `@GroveHost Machine Entry Point Artifact` in a `@Grove`, at the path it has in this one: the
 # Artifacts folder of the `@Concept` this `@Workflow` belongs to. It is written as
 # the template shapes it, or with `text` as its whole content.
-def _write_record(grove: Path, *, address: str = "", text: str | None = None) -> Path:
+def _write_record(grove: Path, *, address: str = "", text: str | None = None, commit: bool = True) -> Path:
 	concept = Path(grovehost_machine_entry_point_py_module.__file__).resolve().parent.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
 	record = grove / concept / "Artifacts/GroveHost Machine Entry Point Artifact/GroveHost Machine Entry Point Artifact.mdai"
 	record.parent.mkdir(parents=True)
 	if text is None:
 		text = f"# GroveHost Machine Entry Point Artifact\n\n---\n\n## Address\n\n{address}\n"
 	record.write_text(text, encoding="utf-8")
+	if commit:
+		artifact_history_py_module.commit_paths([record.relative_to(grove).as_posix()], root=grove, message="Choose an address")
 	return record

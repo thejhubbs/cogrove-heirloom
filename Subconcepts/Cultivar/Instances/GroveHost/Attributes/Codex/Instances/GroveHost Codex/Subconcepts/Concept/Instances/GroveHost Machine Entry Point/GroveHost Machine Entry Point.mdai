@@ -32,7 +32,7 @@ The `@GroveHost Machine Entry Point` is in place once the `@Orchard` has an `## 
 
 ## Address
 
-The `@GroveHost Machine Entry Point Artifact` holds the `## Address` that determines who can reach the `@Orchard`. With `localhost`, only this `@Machine` can reach the `@Orchard`. A domain that belongs to `@The User` makes the `@Orchard` accessible over the internet.
+The `@GroveHost Machine Entry Point Artifact` committed in the `@Heirloom` holds the `## Address` that determines who can reach the `@Orchard`. With `localhost`, only this `@Machine` can reach the `@Orchard`. A domain that belongs to `@The User` makes the `@Orchard` accessible over the internet.
 
 ---
 

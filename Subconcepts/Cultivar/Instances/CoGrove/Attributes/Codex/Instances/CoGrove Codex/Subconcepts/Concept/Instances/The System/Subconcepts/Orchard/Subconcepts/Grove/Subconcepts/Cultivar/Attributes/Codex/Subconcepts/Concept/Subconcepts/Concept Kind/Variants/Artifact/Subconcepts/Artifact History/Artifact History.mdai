@@ -1,6 +1,6 @@
 # Artifact History
 
-A private `@Version Control Repository` that keeps every version of each `@Artifact` of a `@Grove - Primary`, and never leaves its `@Machine`.
+A private `@Version Control Repository` that keeps every committed version of each `@Artifact` of a `@Grove - Primary`, and never leaves its `@Machine`.
 
 ---
 
@@ -18,7 +18,15 @@ The `@Version Control Repository` of the `@Grove` either tracks a file for every
 
 ## What It Holds
 
-`@Artifact History` holds every file under an `Artifacts/` collector, and nothing else. A file that needs no history sits outside `Artifacts/`.
+`@Artifact History` holds only the files authors commit under an `Artifacts/` collector. A file that needs no history sits outside `Artifacts/`.
+
+---
+
+## Keeps the Private Files
+
+`@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`
+
+`@Artifact History` takes the `@Artifact` paths from the original submission and reports which ones it kept. On a failure the author can retry those paths alone. In a `@Work Grove` the report explains how the changes reach the primary folder.
 
 ---
 
@@ -28,17 +36,21 @@ The `@Version Control Repository` of the `@Grove` either tracks a file for every
 
 Each `@Artifact` path in a writeset is committed to `@Artifact History` under the message of the writeset, once the `@Grove` has its own commit. The commit to the `@Grove` stands whatever happens to the one in `@Artifact History`.
 
-### Through the Sweep of `@Start a Session`
+### Through Its Writer
 
-`@Start a Session` commits every changed `@Artifact`, and the removal of each one that is gone, before the work of the `@AI Session` begins. An edit made outside `@Commit a Writeset`, a move and a commit to `@Artifact History` that failed each reach it there, and a bad edit made in an `@AI Session` can be undone to the state that `@AI Session` started from.
-
-### Before an Unattended Edit
-
-In the `@Grove - Primary`, `@Artifact History Py Script Wrapper - Preserve Invocation` keeps the earlier edit to one file of an `@Artifact` recoverable without taking in anyone's work on another file.
+An unattended writer checks the private files it needs, leaves another author's draft alone and reports which file held up the work. Each writer commits its own changes before another operation relies on them.
 
 ### One Commit, Its Own Paths
 
 Each commit to `@Artifact History` takes only the paths it was given, so `@The User` and several `@Agent`s can commit to it from one `@Grove` at once.
+
+---
+
+## When a Change Takes Effect
+
+In the `@Grove - Primary`, an `@Artifact` takes effect when `@Artifact History` commits it. Each operation uses the names and contents of one private commit per `@Grove`. A missing file has no setting in that version. A failure to read the version is reported.
+
+An `@Agent` following a setting uses `@Artifact History Py Script Wrapper - Read Invocation`. Opening a file for editing still shows the draft.
 
 ---
 
@@ -52,7 +64,7 @@ An `@Artifact`, or one file of it, is restored from any commit of `@Artifact His
 
 ## The Primary Folder Alone
 
-Each `@Work Grove` has its own files. `@Artifact History` commits nothing from a `@Work Grove`, and refuses to be read or restored there. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
+A `@Work Grove` reads the committed snapshot it received at planting. Its editable copies stay apart from that snapshot. Only the `@Grove - Primary` can commit, list the history or restore a version. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
 
 ---
 

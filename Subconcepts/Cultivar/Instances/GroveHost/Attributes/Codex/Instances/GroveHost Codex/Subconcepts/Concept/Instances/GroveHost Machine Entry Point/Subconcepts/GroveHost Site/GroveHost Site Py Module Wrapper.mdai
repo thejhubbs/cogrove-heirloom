@@ -50,7 +50,7 @@ dict
 
 ## grovehost_site_records
 
-Returns a `GroveHostSiteRecord` for each `@Grove` in `orchard`, in the order returned by `@Orchard Py Module Wrapper - orchard_groves`. `grovehost_site_records` reads declarations and `.env` files without writing or running anything. The `reason` and `grovehost_program_reason` fields explain refusals under `@GroveHost Site Standard` as described in `grovehost_sites`.
+Returns a `GroveHostSiteRecord` for each `@Grove` in `orchard`, in the order returned by `@Orchard Py Module Wrapper - orchard_groves`. `grovehost_site_records` reads the `@GroveHost Site` and `@GroveHost Program` declarations from one private commit per `@Grove`. It reads passwords from `.env` without writing or running anything. The `reason` and `grovehost_program_reason` fields explain refusals under `@GroveHost Site Standard` as described in `grovehost_sites`. If the `@Artifact History` of one `@Grove` cannot be read, that `@Grove` alone goes unserved, and both fields give the read error.
 
 ### Use
 

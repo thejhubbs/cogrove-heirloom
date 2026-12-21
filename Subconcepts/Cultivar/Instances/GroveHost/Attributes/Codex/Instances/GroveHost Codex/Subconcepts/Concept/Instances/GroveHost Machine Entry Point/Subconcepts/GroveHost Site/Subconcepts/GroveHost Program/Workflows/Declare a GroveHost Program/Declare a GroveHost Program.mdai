@@ -1,6 +1,6 @@
 # Declare a GroveHost Program
 
-Assign a port and write the `@GroveHost Program` declaration for one `@Grove`.
+Assign a port and commit the `@GroveHost Program` declaration for one `@Grove`.
 
 ---
 
@@ -9,6 +9,10 @@ Assign a port and write the `@GroveHost Program` declaration for one `@Grove`.
 ### A Port of Its Own
 
 A `@Grove` keeps its declared port if no other `@Grove` in the `@Orchard` declares it. A `@Grove` with no declared port or a shared port gets one that no other `@Grove` in the `@Orchard` declares and nothing on the `@Machine` listens on.
+
+### Kept Where It Runs
+
+Commit the declaration to the `@Artifact History` of the target `@Grove`. If the declaration has a draft, leave it with its author. Report a failed save with the path to retry.
 
 ### Nothing Starts
 

@@ -26,7 +26,7 @@ A `@Work Grove` changes nothing the `@Grove - Primary` keeps running or stores. 
 
 ### Its Artifacts Are Synced
 
-At planting, a `@Work Grove` gets a snapshot of each `@Artifact` from its parent `@Grove` if the corresponding `@Concept` exists in the `@Work Grove`. Each `@Concept Reference` to a copied `@Artifact` resolves just as it does in the `@Grove - Primary`.
+`@Plant a Work Grove - Steps - Copies` gives each `@Work Grove` a snapshot of the committed settings. The snapshot governs work there until a refresh under `@Land a Work Grove - A Stale Artifact`. Each `@Concept Reference` to a copied `@Artifact` still opens the editable copy.
 
 The `@Agent` closing a `@Work Grove` uses `@Retire a Work Grove Skill` to bring each change made there to an `@Artifact` directly into the `@Grove - Primary`.
 

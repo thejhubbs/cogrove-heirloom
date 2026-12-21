@@ -1,7 +1,7 @@
 import py_bootstrap
 
+import artifact_history_py_module
 import daysteward_registerbook_source_py_module
-import system_probe_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiError, MdaiFile
 
@@ -20,8 +20,15 @@ def _reference(doc: MdaiFile, *, title: str) -> str:
 	return match.group(1)
 
 
+def _declaration(path: str) -> MdaiFile:
+	text = artifact_history_py_module.snapshot().read_text(path)
+	if text is None:
+		raise ValueError(f"No committed declaration at {path}.")
+	return MdaiFile.from_text(text)
+
+
 def _account(record: dict) -> dict | None:
-	doc = MdaiFile.from_path(py_bootstrap.GROVE_FOLDER_ROOT / record["path"])
+	doc = _declaration(record["path"])
 	linked = doc.get_mdai_heading("Account", required=False)
 	direct = doc.get_mdai_heading("Connector", required=False)
 	if linked is None:
@@ -36,14 +43,14 @@ def _account(record: dict) -> dict | None:
 	if wrapper is None:
 		raise ValueError("The source needs preferences for one book that reads an account.")
 
-	specs = [row for row in system_probe_py_module.scan_system_probe_records() if row["facet"] == "spec"]
+	specs = [row for row in artifact_history_py_module.records() if row["facet"] == "spec"]
 	accounts = [row for row in specs if row["concept"] == name and row["concept_kind"] == "artifact"]
 	if len(accounts) != 1 or accounts[0]["parent_concept"] != wrapper:
 		raise ValueError(f"The source needs one named account of {wrapper} for {book}.")
 	path = accounts[0]["path"]
-	account = MdaiFile.from_path(py_bootstrap.GROVE_FOLDER_ROOT / path)
+	account = _declaration(path)
 	provider = _reference(account, title="Provider")
-	owners = [row for row in specs if row["concept"] == wrapper]
+	owners = [row for row in specs if row["concept"] == wrapper and row["concept_kind"] != "artifact"]
 	providers = [
 		row for row in specs
 		if row["concept"] == provider and row["concept_kind"] == "instance" and row["parent_concept"] == wrapper
@@ -60,6 +67,7 @@ def _account(record: dict) -> dict | None:
 	return {"name": name, "path": path, "wrapper": wrapper}
 
 
+@artifact_history_py_module.one_snapshot()
 def account(record: dict) -> dict | None:
 	if record["kind"] != "DaySteward Connector Source":
 		return None

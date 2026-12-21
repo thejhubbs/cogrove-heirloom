@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 
+import artifact_history_py_module
 import py_lib_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
@@ -129,6 +130,27 @@ def _settled_token(differences: list[dict], *, grove: Path, folder: Path) -> str
 	return digest.hexdigest()[:_TOKEN_LENGTH]
 
 
+_NO_SNAPSHOT = (
+	"This `@Work Grove` has no private snapshot, so nothing shows which copies were changed here. "
+	"Treat each difference as unclear and ask `@The User` which copy holds the intended work."
+)
+
+
+def _snapshot(folder: Path) -> artifact_history_py_module.ArtifactSnapshot | None:
+	try:
+		return artifact_history_py_module.snapshot(root=folder)
+	except artifact_history_py_module.NoSnapshot:
+		return None
+
+
+def _no_snapshot(folder: Path, *, differences: list[dict]) -> dict:
+	# A `@Work Grove` planted before it kept a snapshot lists stale copies
+	# beside edits. Nothing may suggest that every copy is the newer one.
+	if differences and not artifact_history_py_module.snapshot_folder(root=folder).exists():
+		return {"no_snapshot": _NO_SNAPSHOT}
+	return {}
+
+
 def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 	base = _names(name, root=root)
 	folder = Path(base["work_grove"])
@@ -142,6 +164,7 @@ def artifact_differences(name: str, *, root: Path | None = None) -> dict:
 		"status": "listed",
 		"differences": differences,
 		"settled": _settled_token(differences, grove=grove, folder=folder),
+		**_no_snapshot(folder, differences=differences),
 	}
 
 
@@ -176,6 +199,37 @@ def _not_landed(base: dict, *, grove: Path) -> dict | None:
 		reason=f"{base['work_grove_branch']} holds commits the `@Staging Branch` lacks. Run `@Land a Work Grove` first.",
 		commits=commits,
 	)
+
+
+def _read(path: Path) -> bytes | None:
+	return path.read_bytes() if path.is_file() else None
+
+
+def _check_private_changes(*, folder: Path, grove: Path) -> None:
+	# After a failed private save, the editable copies may already be
+	# identical. A comparison between folders alone would let removal proceed.
+	before = _snapshot(folder)
+	paths = set(work_grove_py_module.artifact_files(folder))
+	if before is not None:
+		paths.update(before.paths())
+	changed = []
+	for path in sorted(paths):
+		data = _read(folder / path)
+		if before is not None:
+			if data != before.read_bytes(path):
+				changed.append(path)
+		elif data is not None and data == _read(grove / path):
+			# Without a snapshot, only a copy the primary folder already
+			# matches can hide a failed save. Every other copy is listed.
+			changed.append(path)
+	problems = []
+	for path in changed:
+		try:
+			artifact_history_py_module.check_clean([path], root=grove)
+		except (ValueError, RuntimeError, OSError) as exc:
+			problems.append(str(exc))
+	if problems:
+		raise RuntimeError(" ".join(problems))
 
 
 def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) -> dict | None:
@@ -213,7 +267,12 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 			),
 			differences=differences,
 			settled=token,
+			**_no_snapshot(folder, differences=differences),
 		)
+	try:
+		_check_private_changes(folder=folder, grove=grove)
+	except (ValueError, RuntimeError, OSError) as exc:
+		return _refused(base, status="private_changes", reason=f"Check the private changes before retiring {folder}. {exc}")
 	links = work_grove_py_module.outside_links(folder)
 	if links:
 		return _refused(

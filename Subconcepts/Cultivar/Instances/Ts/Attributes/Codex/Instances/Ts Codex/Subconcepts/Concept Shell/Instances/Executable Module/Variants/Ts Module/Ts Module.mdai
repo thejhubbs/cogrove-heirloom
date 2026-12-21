@@ -20,6 +20,8 @@ Per `@Concept - Programmatic Name`: `import { functionName } from "mdai_heading_
 
 The import map is `tsconfig.paths.json` at the `@Grove` `@Folder - Root`. `compilerOptions.paths` maps each programmatic name to a one-element list holding the `@Grove - Path` of its `.ts` file. Root `tsconfig.json` extends that file, so `tsc` reads it; esbuild and Vitest read `compilerOptions.paths` and take each name's first entry. Resolution is static and build-time. `@Sync Probe Caches` regenerates the file from the `@Ts Module Probe Cache` declaration and fails on a duplicate name; `@CoGrove Gate` fails when the file is stale.
 
+A new `@Ts Module` resolves by its name once it is committed, when `@Sync Probe Caches` adds the name to the file.
+
 ---
 
 ## Assets Table

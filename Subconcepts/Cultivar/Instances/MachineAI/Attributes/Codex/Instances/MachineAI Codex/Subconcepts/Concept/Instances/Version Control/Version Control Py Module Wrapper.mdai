@@ -644,6 +644,47 @@ bool
 
 ---
 
+## files_at
+
+Read the names and bytes of the files at one commit without touching the index or the working folder.
+
+### Use
+
+```
+files_at(
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[str, bytes]
+
+---
+
 ## text_at
 
 The text of this file at the given commit, or `None` if the path was absent.
@@ -693,6 +734,79 @@ None
 #### Type
 
 str | None
+
+---
+
+## paths_containing
+
+List the paths that match the given pattern and contain the literal text on a line at the chosen commit.
+
+### Use
+
+```
+paths_containing(
+	<text>,
+	commit=<commit>,
+	pattern=<pattern>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### text
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Description
+
+Supply a commit id.
+
+##### Required
+
+##### Type
+
+str
+
+#### pattern
+
+##### Description
+
+A path pattern such as `notes/*.txt` includes matches in subfolders.
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+An invalid id raises `ValueError`. A commit the repository cannot read raises `RuntimeError`.
 
 ---
 
@@ -1229,6 +1343,51 @@ str
 ### Raises
 
 `ValueError` for a path outside the folder. `RuntimeError` if a merge is open, the commit fails or there is no commit to return.
+
+---
+
+## unstage_paths
+
+Take back what the index holds prepared at the given paths, so each matches the current commit again. The working files stay as they are, and work prepared at other paths stays prepared.
+
+### Use
+
+```
+unstage_paths(
+	<paths>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+Literal paths relative to the folder.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[str]
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Raises
+
+`RuntimeError` if the index cannot be changed, as while another process holds it.
 
 ---
 

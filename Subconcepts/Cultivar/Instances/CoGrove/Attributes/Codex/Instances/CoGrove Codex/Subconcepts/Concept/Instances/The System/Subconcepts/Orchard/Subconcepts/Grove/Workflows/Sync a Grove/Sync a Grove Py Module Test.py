@@ -319,7 +319,8 @@ def test_the_folder_to_sync_is_given_as_an_argument(
 		folder=orchard.grove, run_in_grove=orchard.machine.run_in_grove
 	)
 	assert (result["status"], result["folder"]) == ("brought_in", str(orchard.grove))
-	assert _parents(orchard.grove)[1] == arrived
+	assert result["cache_commit"] == _head(orchard.grove)
+	assert _parents(orchard.grove, ref="HEAD^")[1] == arrived
 	# Each step was taken in the `@Grove`, its regenerating among them.
 	assert orchard.machine.ran_in == [orchard.grove]
 	assert _git("show", f"HEAD:{_INDEX}", root=orchard.grove) == "mine.txt\ntheirs.txt\n"
@@ -777,6 +778,13 @@ _GUIDE_TEXT = "".join(
 _TRACKED: dict[str, str] = {
 	".gitignore": "**/Artifacts/\nlocal.cfg\n.worktrees/\n",
 	"README.md": "one\ntwo\nthree\n",
+	"Subconcepts/Cultivar/Instances/P/Grove Version Control/Grove Version Control.mdai": (
+		"# Grove Version Control\n\n---\n\n## Provides a `@Heading Hook`\n\n### Regenerates After a Commit\n"
+	),
+	"Subconcepts/Cultivar/Instances/P/Sync Probe Caches/Sync Probe Caches.mdai": (
+		"# Sync Probe Caches\n\n---\n\n## Regenerates After a Commit\n\n"
+		"`@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`\n"
+	),
 	_INDEX: "",
 	_GUIDE: _GUIDE_TEXT,
 	f"{_SEED}/Seed.mdai": "# Seed\n",
@@ -796,8 +804,8 @@ def _head(root: Path, *, ref: str = "HEAD") -> str:
 	return _git("rev-parse", ref, root=root).strip()
 
 
-def _parents(root: Path) -> list[str]:
-	return _git("rev-list", "--parents", "-n", "1", "HEAD", root=root).split()[1:]
+def _parents(root: Path, *, ref: str = "HEAD") -> list[str]:
+	return _git("rev-list", "--parents", "-n", "1", ref, root=root).split()[1:]
 
 
 def _title(root: Path) -> str:
@@ -899,7 +907,10 @@ class _Machine:
 			"the generator read a conflict marker"
 		)
 		_write(root / _INDEX, text=_render_index(root))
-		return {"generated_count": 1, "output_paths": [str(root / _INDEX)], "committed": False}
+		assert not _merge_open(root)
+		before = _head(root)
+		head = version_control_py_module.commit_paths([_INDEX], message="Cache", root=root)
+		return {"head": head, "committed": head != before}
 
 
 # The `@Orchard`, its `@Heirloom`, and the `@Grove` of `@The User`.
@@ -961,11 +972,18 @@ def _orchard_root(tmp_path: Path, *, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_git("init", "-q", "--initial-branch=main", root=heirloom)
 	_commit(heirloom, files=_TRACKED, message="root")
 	_git("switch", "-q", "-c", "staging", root=heirloom)
-	# The generated file is named by the code that runs the sync, which a test
-	# points at the folder it runs in.
 	sync = sync_a_grove_py_module.sync_probe_caches_py_module
-	monkeypatch.setattr(sync, "output_paths", lambda: [py_bootstrap.GROVE_FOLDER_ROOT / _INDEX])
+	monkeypatch.setattr(sync, "output_paths", lambda *, root: [root / _INDEX])
 	return root
+
+
+def _generator(monkeypatch: pytest.MonkeyPatch) -> _Machine:
+	machine = _Machine()
+	monkeypatch.setattr(
+		sync_a_grove_py_module.sync_probe_caches_py_module, "generate_all",
+		lambda *, root: machine.run_in_grove("sync_probe_caches_py_script", root=root),
+	)
+	return machine
 
 
 # An `@Orchard` whose `@Grove` was planted with its source's history.
@@ -975,7 +993,7 @@ def orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
 	grove = orchard_py_module.groves_folder(root) / "Bakery"
 	_plant(grove, source=orchard_py_module.heirloom_folder(root))
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
-	return _Orchard(root=root, grove=grove, machine=_Machine(), planted_from=_head(grove))
+	return _Orchard(root=root, grove=grove, machine=_generator(monkeypatch), planted_from=_head(grove))
 
 
 # An `@Orchard` whose `@Grove` was planted before a plant kept its history, and in
@@ -988,4 +1006,4 @@ def old_orchard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Orchard:
 	_old_plant(grove, source=orchard_py_module.heirloom_folder(root), named=planted_from)
 	_commit(grove, files={"README.md": "MINE\ntwo\nthree\n"}, message="My README")
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
-	return _Orchard(root=root, grove=grove, machine=_Machine(), planted_from=planted_from)
+	return _Orchard(root=root, grove=grove, machine=_generator(monkeypatch), planted_from=planted_from)

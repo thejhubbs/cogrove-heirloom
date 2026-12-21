@@ -14,11 +14,15 @@ import heading_hook_py_module
 
 Collects every section that uses the specified `@Heading Hook` across the `@Cultivar - Ecosystem`.
 
+For an `@Artifact`, `collect` takes the path and the text from one `@Artifact History` snapshot. A draft change to the name or the section stays out of the response.
+
 ### Use
 
 ```
 collect(
-	<heading_hook>
+	<heading_hook>,
+	shared_specs_at=<shared_specs_at>,
+	root=<root>
 )
 ```
 
@@ -37,6 +41,34 @@ The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consume
 ##### Type
 
 str
+
+#### shared_specs_at
+
+##### Description
+
+For a hook declared and answered on shared `@Spec`s alone, supply the id of the shared commit that holds both the declaration and the sections.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Description
+
+The folder that holds the commit named by `shared_specs_at`.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ### Returns
 
@@ -70,7 +102,7 @@ list[dict]
 
 ## one_scan
 
-Use `with one_scan():` for a run that reads several hooks from the same files. Each call of `## collect` in that block uses the consumer files read on the first call in its `@Grove`. Leaving the block, even on failure, drops that view. Outside such a block each call reads the files anew.
+Use `with one_scan():` for a run that reads several hooks from the same files. Each call of `## collect` in that block uses the consumer files read on the first call in its `@Grove`. Responders that read an `@Artifact` use the same private version as the collection. Leaving the block, even on failure, drops that view. Outside such a block each call reads the files anew.
 
 ### Use
 
@@ -142,6 +174,14 @@ The work for one section. The runner calls `respond(section, result)` with an en
 
 Where a response can report a problem by returning normally, supply `problem(value)`. Return the reason as a string for an error or `None` for success. By default a normal return succeeds.
 
+### shared_specs_at
+
+Supply `shared_specs_at(result)` to give `## collect` the shared commit to search. The argument is the result of the operation, or `None` before the operation.
+
+### root
+
+Supply the receiving folder when `shared_specs_at` names a commit there.
+
 ### gather
 
 Gather lists of entries at a point the provider has reached, such as the start of a fresh process. Each `respond(section, None)` returns a list. For an operation with before or after hooks, use `## run`.
@@ -188,7 +228,7 @@ The `value` holds what `respond` returned. Where the call raised or could not be
 
 ## run
 
-Run the whole group before the operation, the operation once if nothing failed, and the whole group after the operation only on success. Collect each hook when its group runs.
+Run the whole group before the operation, the operation once if nothing failed, and the whole group after the operation only on success. Collect each hook when its group runs. Responders and the operation share one private version per `@Grove`.
 
 ### Use
 

@@ -74,7 +74,7 @@ pycli move_files_py_script --old-path <path> --new-path <path>
 
 ### `@System Probe`
 
-Use `@System Probe` to find files by the roles they play across every `@Cultivar` in the `@Grove`.
+Use `@System Probe` to find files by the roles they play across every `@Cultivar` in the `@Grove`. `@System Probe` reads the last commit unless `--on-disk` asks for the files in the folder.
 
 #### `@System Probe Py Script Wrapper`
 
@@ -86,6 +86,7 @@ pycli system_probe_py_script
 	[--name-glob <glob>]
 	[--cultivar <name>]
 	[--filetype <suffix>]
+	[--on-disk]
 ```
 
 ### `@Mdai Linter`

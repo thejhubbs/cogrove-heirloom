@@ -83,13 +83,45 @@ class PrivateHistory:
 			f"{name}^{{commit}}", root=self.folder,
 		)
 		if result.returncode == 1:
+			if name == "HEAD":
+				# rev-parse also returns 1 when the current commit is missing.
+				# Only a history with no references can be treated as empty.
+				refs = git_py_module.run(f"--git-dir={self.location}", "show-ref", "--head", root=self.folder)
+				if refs.returncode != 1:
+					detail = refs.stderr.strip() or "HEAD does not name a commit"
+					raise RuntimeError(f"Could not read the private history: {detail}")
 			return None
 		if result.returncode:
 			raise RuntimeError(f"Could not read the private history: {result.stderr.strip()}")
 		return result.stdout.strip()
 
+	def snapshot(self, *, commit: str | None = None) -> tuple[str | None, dict[str, bytes]]:
+		if commit is not None and not version_control_py_module.valid_commit_id(commit):
+			raise ValueError(f"Expected a private commit id, got {commit!r}")
+		source = self._commit(commit or "HEAD")
+		if source is None:
+			if commit is not None:
+				raise ValueError(f"The private history holds no commit {commit}")
+			return None, {}
+
+		return source, git_py_module.files_at(commit=source, history=self.location, root=self.folder)
+
 	def tracked_paths(self) -> list[str]:
 		return [path for path in self._git("ls-files", "-z").split("\0") if path]
+
+	def staged_paths(self) -> list[str]:
+		changes = self._git("diff", "--cached", "--no-renames", "--name-only", "-z")
+		return [path for path in changes.split("\0") if path]
+
+	def unstage(self, paths: list[str]) -> None:
+		# The working files stay as they are. Only the index returns to the
+		# last commit, so a failed commit leaves nothing staged behind it.
+		if not paths:
+			return
+		if self._commit("HEAD") is None:
+			self._git("rm", "--cached", "-q", "--ignore-unmatch", "--", *paths)
+		else:
+			self._git("reset", "-q", "HEAD", "--", *paths)
 
 	def commit_paths(self, paths: list[str], *, message: str) -> str | None:
 		return git_py_module.commit_paths(paths, message=message, root=self.folder, history=self.location)

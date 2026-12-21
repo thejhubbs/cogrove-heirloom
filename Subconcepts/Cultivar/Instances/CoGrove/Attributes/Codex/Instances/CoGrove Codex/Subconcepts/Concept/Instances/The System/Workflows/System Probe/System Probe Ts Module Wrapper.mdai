@@ -12,7 +12,7 @@ import { … } from "system_probe_ts_module";
 
 ## runProbe
 
-Invokes `@System Probe Py Script` with no arguments and returns the parsed `ProbePayload`, through `invokePyScript` of `@Pycli Invoke`, which owns the spawn/parse/envelope mechanics. Every failure is rethrown as `ProbeError` carrying the underlying message (refusal, malformed output, non-zero exit, or spawn failure).
+Invokes `@System Probe Py Script` through `@Pycli Invoke` and returns the parsed `ProbePayload`. Every failure is rethrown as `ProbeError` carrying the underlying message.
 
 ### Use
 
@@ -20,7 +20,8 @@ Invokes `@System Probe Py Script` with no arguments and returns the parsed `Prob
 runProbe(
 	<groveFolderRoot>,
 	{
-		pythonCommand: <pythonCommand>
+		pythonCommand: <pythonCommand>,
+		onDisk: <onDisk>
 	}
 )
 ```
@@ -50,6 +51,20 @@ string
 ##### Default
 
 "python"
+
+#### onDisk
+
+##### Description
+
+Read the files on disk, including saved drafts.
+
+##### Type
+
+boolean
+
+##### Default
+
+false
 
 ### Returns
 

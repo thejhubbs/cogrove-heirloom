@@ -8,6 +8,7 @@ import py_bootstrap
 import env_file_py_module
 import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
+import artifact_history_py_module
 import mdai_file_py_module
 import orchard_py_module
 import py_lib_py_module
@@ -78,13 +79,16 @@ def _concept_path() -> Path:
 
 def _declaration(grove: Path) -> tuple[str, bool]:
 	path = grove / _concept_path() / py_lib_py_module.ARTIFACTS_COLLECTOR / _ARTIFACT / f"{_ARTIFACT}.mdai"
-	if not path.is_file():
-		return "", False
 	try:
-		document = mdai_file_py_module.MdaiFile.from_path(path)
+		text = artifact_history_py_module.snapshot(root=grove).read_text(path.relative_to(grove).as_posix())
+		if text is None:
+			return "", False
+		document = mdai_file_py_module.MdaiFile.from_text(text)
 		folder = document.get_mdai_heading(_FOLDER_MDAI_BODY_SECTION, required=False)
 		asked = document.get_mdai_heading(_PASSWORD_MDAI_BODY_SECTION, required=False) is not None
-	except (OSError, ValueError, mdai_file_py_module.MdaiError) as exc:
+	# An `@Artifact History` that cannot be read raises `RuntimeError`. Only this
+	# `@Grove` is affected, and every other `@Grove` is read as usual.
+	except (OSError, ValueError, RuntimeError, mdai_file_py_module.MdaiError) as exc:
 		raise _NotServed(f"its declaration cannot be read: {exc}") from None
 	return (folder.mdai_heading_body_text if folder is not None else ""), asked
 
@@ -160,6 +164,7 @@ def _grovehost_site(grove: Path, *, address: str, page: Path, heirloom: Path) ->
 		return replace(grovehost_site, reason=str(exc))
 
 
+@artifact_history_py_module.one_snapshot()
 def grovehost_site_records(*, orchard: Path, address: str) -> list[GroveHostSiteRecord]:
 	groves = orchard_py_module.orchard_groves(orchard)
 	heirloom = orchard_py_module.heirloom_folder(orchard)

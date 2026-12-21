@@ -41,7 +41,7 @@ Read `@DaySteward RegisterBook`, then the `@Spec` of its `@Variant` and its `@Fi
 
 ### Read What Exists
 
-Read the `@Artifact` of the `@DaySteward RegisterBook` where one exists and the `@Artifact` of each `@DaySteward RegisterBook Source`.
+Use `@Artifact History Py Script Wrapper - Read Invocation` for the rules, sources and accounts already in effect. Before writing any choice, use `@Artifact History Py Script Wrapper - Check Invocation` on its path. Leave a draft with its author and report the path.
 
 ---
 
@@ -51,11 +51,11 @@ Read the `@Artifact` of the `@DaySteward RegisterBook` where one exists and the 
 
 Take each rule of the `@File Template` with `@The User`, and write it into the `@Artifact` of the `@DaySteward RegisterBook` in their own words. Advise where a rule would miss what they describe wanting, or bring in more than they want.
 
-Each source's preferences are taken against these rules, so the rules are written first.
+Commit the rules through `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Commit the Choices` before fitting a source to them.
 
 #### A Skipped `@DaySteward RegisterBook`
 
-When `@The User` skips the `@DaySteward RegisterBook`, write the stub of its `@Artifact`, as `@Artifact Standard - Filling` describes, and end there.
+When `@The User` skips the `@DaySteward RegisterBook`, write the stub of its `@Artifact`, as `@Artifact Standard - Filling` describes. Commit the stub and end there.
 
 ### Set Up Each Source
 

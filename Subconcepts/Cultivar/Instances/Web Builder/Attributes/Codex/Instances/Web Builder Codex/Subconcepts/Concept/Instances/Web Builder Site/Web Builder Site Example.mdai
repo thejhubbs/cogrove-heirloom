@@ -22,7 +22,7 @@ _DATABASE_TABLE = "guest_book_entry"
 
 
 def get_backlog(request: dict) -> dict:
-	cards = system_probe_py_module.probe_system(parent_concept="Backlog Item", facet=["spec"])
+	cards = system_probe_py_module.probe_system(parent_concept="Backlog Item", concept_kind=["instance"], facet=["spec"])
 	return {
 		"cards": [
 			{"name": card["concept"], "definition": card["definition"]}

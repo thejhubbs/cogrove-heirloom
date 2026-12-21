@@ -12,7 +12,7 @@ import declare_a_grovehost_program_py_module
 
 ## declare_grovehost_program
 
-Assign a port to the `@Grove` named `primary_grove` and write its declaration without starting the service. The `@Grove` keeps its declared port unless another `@Grove` in `orchard` declares the same port. For a new assignment, choose the lowest port at or above 18100 that no other `@Grove` in `orchard` declares and for which `listening` returns `False`. Return `primary_grove`, `declaration`, `service`, `arguments` and `port`.
+Assign a port to the `@Grove` named `primary_grove` and commit its declaration there without starting the service. A draft, a failed private commit or an `@Artifact History` that cannot be read in that `@Grove` raises `RuntimeError`. The `@Grove` keeps its declared port unless another `@Grove` in `orchard` declares the same port. For a new assignment, choose the lowest port at or above 18100 that no other `@Grove` in `orchard` declares and for which `listening` returns `False`. Another `@Grove` counts as declaring no port when its declaration or `@Artifact History` cannot be read. Return `primary_grove`, `declaration`, `service`, `arguments` and `port`.
 
 ### Use
 

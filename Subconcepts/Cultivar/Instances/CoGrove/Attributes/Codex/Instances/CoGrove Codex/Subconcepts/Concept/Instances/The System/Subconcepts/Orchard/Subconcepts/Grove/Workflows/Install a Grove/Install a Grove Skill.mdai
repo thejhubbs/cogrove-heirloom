@@ -28,6 +28,8 @@ Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that 
 
 ### File the `@Operating System`
 
+The first install commits the local requirements to `@Artifact History`. Check the name and email for `@Check a Grove - Checks - git identity` before filing them. If they are missing, get them from `@The User`.
+
 From the `@Grove` `@Folder - Root`, `@Command - Run` `python py_entry.py operating_system_py_script`. Use `python3` where needed. If `git ls-files` fails, restore `@Git` on PATH as `@Operating System - Package Manager` directs and check that you are inside the cloned `@Grove`. Retry before collecting declarations. Where Python is too old, install the version `.python-version` names.
 
 ### Read the Check

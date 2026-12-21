@@ -21,6 +21,20 @@ import version_control_remote_py_module
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
+def test_files_at_reads_one_committed_tree(grove: Path) -> None:
+	name = "line\nbreak"
+	(grove / name).write_bytes(b"\0one\xff")
+	commit = version_control_py_module.commit_paths([name], message="first")
+	(grove / name).unlink()
+	_write(grove, rel="new")
+	_git("add", "-A", root=grove)
+	files = version_control_py_module.files_at(commit=commit)
+	assert files[name] == b"\0one\xff"
+	assert "new" not in files
+	with pytest.raises(RuntimeError):
+		version_control_py_module.files_at(commit="f" * 40)
+
+
 def test_a_listed_name_is_kept_whole_whatever_it_holds(grove: Path) -> None:
 	_write(grove, rel="a name.txt")
 	_write(grove, rel="line\nbreak.txt")
@@ -158,6 +172,21 @@ def test_history_distinguishes_a_missing_path_from_an_unreadable_commit(grove: P
 		version_control_py_module.common_commit(left=first, right="nowhere")
 
 
+def test_a_search_reads_the_requested_commit_alone(grove: Path) -> None:
+	note = "notes/one/line\nbreak.txt"
+	_write(grove, rel=note).write_text("Find [me].")
+	_write(grove, rel="notes/two.txt").write_text("Find me.")
+	_write(grove, rel="other/one.txt").write_text("Find [me].")
+	first = version_control_py_module.commit_paths(["."], message="notes")
+	(grove / note).unlink()
+	last = version_control_py_module.commit_paths([note], message="remove a note")
+	search = version_control_py_module.paths_containing
+	assert search("[me]", commit=first, pattern="notes/*.txt") == [note]
+	assert search("[me]", commit=last, pattern="notes/*.txt") == []
+	with pytest.raises(RuntimeError):
+		search("[me]", commit="0" * 40, pattern="notes/*.txt")
+
+
 def test_prepared_work_is_visible_even_if_the_file_on_disk_matches_the_commit(grove: Path) -> None:
 	path = grove / ".gitignore"
 	original = path.read_bytes()
@@ -189,6 +218,23 @@ def test_commit_covers_only_the_named_paths_and_preserves_a_neighbors_prepared_e
 	last = version_control_py_module.commit_paths([wanted], message="remove")
 	assert version_control_py_module.changed_paths(old=after, new=last) == [wanted]
 	assert _git("show", f":{neighbor}", root=grove) == "x"
+
+
+# A writer prepares a new file and an edit, and the commit is refused. The
+# writer takes both back. A neighbor's prepared edit stays prepared, and
+# every file on disk stays as it was written.
+def test_unstaging_takes_back_the_named_paths_and_leaves_files_and_neighbors_alone(grove: Path) -> None:
+	added = _write(grove, rel="line\nbreak*")
+	edited = grove / ".gitignore"
+	edited.write_bytes(b"later/")
+	_write(grove, rel="neighbor.txt")
+	_git("add", "-A", root=grove)
+	version_control_py_module.unstage_paths([added.name, ".gitignore", "never here"])
+	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == ["neighbor.txt"]
+	assert added.read_text(encoding="utf-8") == "x"
+	assert edited.read_bytes() == b"later/"
+	version_control_py_module.unstage_paths([])
+	assert _git("diff", "--cached", "--name-only", root=grove).splitlines() == ["neighbor.txt"]
 
 
 def test_commit_rejects_a_list_that_could_name_another_file(grove: Path) -> None:

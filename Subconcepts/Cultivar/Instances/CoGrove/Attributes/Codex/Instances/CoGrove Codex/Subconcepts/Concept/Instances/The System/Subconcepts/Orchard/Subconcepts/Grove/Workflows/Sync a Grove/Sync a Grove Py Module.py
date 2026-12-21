@@ -3,7 +3,6 @@ from collections.abc import Callable
 from pathlib import Path
 
 import py_bootstrap
-import create_a_grove_py_module
 import install_what_arrived_py_module
 import orchard_py_module
 import py_lib_py_module
@@ -16,14 +15,14 @@ import version_control_remote_py_module
 import version_control_worktree_py_module
 
 
-# Every step is taken in the folder being synced, through `@Version Control` and through
-# that folder's own entry file. The folder can be that of another `@Grove`, whose copy
-# of the code is older than the one running, so nothing here imports or
-# assumes what that copy holds.
+# Every step changes the folder being synced alone. The folder can be that of
+# another `@Grove`, whose copy of the code is older than the one running, so
+# until the merge commit nothing here imports or assumes what that copy holds.
+# After it, the generator that commit holds renders the caches, and each
+# install step runs through that folder's own entry file.
 
 _REMOTE = version_control_remote_py_module.REMOTE_NAME
 _UPSTREAM = version_control_remote_py_module.UPSTREAM_NAME
-_REGENERATE = "sync_probe_caches_py_script"
 # What `@Create a Grove` wrote as a plant's first commit, before a plant kept
 # its source's history: the plant's name, its source's, and the source's commit.
 _PLANTED = re.compile(r"^Plant .+ from .+ at (\S+)$")
@@ -64,8 +63,7 @@ def sync_a_grove(
 			base["commit"],
 			label=f"the commit of {_name(base)}",
 			base={**base, **_arriving(base, since=since, root=root)},
-			generated_paths=sync_probe_caches_py_module.generated_paths,
-			regenerate=lambda: _regenerate(root, run_in_grove=run_in_grove),
+			generated_paths=lambda: sync_probe_caches_py_module.generated_paths(root=root),
 			open_merge=open_merge,
 			message=f"Merge {_name(base)} at {base['commit'][:8]}{into}",
 			root=root,
@@ -88,7 +86,7 @@ def preview_sync(*, folder: Path | None = None, source: str | None = None) -> di
 	fast_forward = version_control_py_module.is_ancestor(ancestor=head, descendant=commit, root=root)
 	conflicts: list[str] = []
 	if not fast_forward:
-		generated = sync_probe_caches_py_module.generated_paths()
+		generated = sync_probe_caches_py_module.generated_paths(root=root)
 		_, conflicting = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
 		conflicts = [path for path in conflicting if path not in generated]
 	return {
@@ -188,8 +186,7 @@ def conclude_sync(
 			return grove_version_control_py_module.merge_busy(base)
 		merged = grove_version_control_py_module.conclude_merge_in(
 			base={**base, **_merging(base, root=root)},
-			generated_paths=sync_probe_caches_py_module.generated_paths,
-			regenerate=lambda: _regenerate(root, run_in_grove=run_in_grove),
+			generated_paths=lambda: sync_probe_caches_py_module.generated_paths(root=root),
 			root=root,
 		)
 		return install_what_arrived_py_module.install_after_merge(merged, root=root, run_in_grove=run_in_grove)
@@ -338,18 +335,6 @@ def _cultivars(commit: str, *, root: Path) -> list[str]:
 		if listed is not None:
 			return listed
 	return []
-
-
-def _regenerate(root: Path, *, run_in_grove: Callable[..., dict] | None) -> list[str]:
-	# Run by the folder's own entry file, in a new process, so the code that
-	# regenerates is the merged tree's and never the copy that is running.
-	run_in_grove = run_in_grove or create_a_grove_py_module.run_py_script
-	written = run_in_grove(_REGENERATE, root=root).get("output_paths", [])
-	return [
-		path.relative_to(root).as_posix()
-		for path in (Path(item).resolve() for item in written)
-		if path.is_relative_to(root)
-	]
 
 
 # ---------------------------------------------------------------------------

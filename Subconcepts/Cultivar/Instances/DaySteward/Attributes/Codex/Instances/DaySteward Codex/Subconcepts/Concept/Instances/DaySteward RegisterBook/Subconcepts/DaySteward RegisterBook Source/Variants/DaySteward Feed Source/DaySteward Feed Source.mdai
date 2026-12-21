@@ -12,7 +12,7 @@ A calendar feed published by its owner at an address supplies only `@DaySteward 
 
 ## Address
 
-The address alone may grant access to a feed, as with a private calendar link. Only the `@Artifact` for the feed stores its address, and code never writes or prints the address.
+An address that grants access to a private calendar belongs in `@Env File`. The source names its key under `Address` as `env:DAYSTEWARD_REGISTERBOOK_SOURCE_<NAME>`. A public address can go directly under `Address`. The reader keeps each address out of its output.
 
 ---
 

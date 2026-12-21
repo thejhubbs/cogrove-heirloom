@@ -12,7 +12,7 @@ import sync_a_daysteward_registerbook_source_py_module
 
 ## open_read
 
-Open a read of one source under `@DaySteward RegisterBook Source - Sync State` and return `{source, kind, record, sync_state, events}`. The result includes the source name and kind, the `@Grove - Path` of its `@Artifact` and its Sync State. The `events` list includes every calendar event from this source that has not ended, ordered by `starts_at`.
+Open a read of one source under `@DaySteward RegisterBook Source - Sync State` and return `{source, kind, record, commit, sync_state, events}`. The private `commit` pins the preferences, general rules and account used to open the read. The result includes the source name and kind, the `@Grove - Path` of its `@Artifact` and its Sync State. The `events` list includes every calendar event from this source that has not ended, ordered by `starts_at`.
 
 When a `@DaySteward Connector Source` links an account, `account` also gives `{name, path, wrapper}` as described in `@DaySteward Connector Source Py Module Wrapper - account`. A direct source retains the original result.
 
@@ -48,13 +48,13 @@ dict
 
 ### Raises
 
-Raises `ValueError` if no source `@Artifact` matches the name or the declared account cannot be resolved.
+An open merge, a draft or a failed save raises `RuntimeError`. A `@Work Grove`, missing source or unresolved account raises `ValueError`.
 
 ---
 
 ## check_read
 
-Check the decisions for the open read without writing anything and return `{source}`. If the calendar and read file stay unchanged, `close_read` will accept whatever passes `check_read`.
+Check the decisions for the open read without writing anything and return `{source}`. If the calendar, read file and private settings stay unchanged, `close_read` will accept whatever passes `check_read`.
 
 ### Use
 
@@ -101,7 +101,7 @@ dict
 
 ### Raises
 
-`check_read` raises `ValueError` and `DatabaseBusyError` under the same conditions as `close_read`.
+`check_read` makes the same checks as `close_read`, including the checks for an open merge and changes to the source.
 
 ---
 
@@ -156,7 +156,7 @@ dict
 
 ### Raises
 
-Raises `ValueError` if no source `@Artifact` matches the name, the `@Artifact` has no open read, the read file fails the checks in `close_read - Read File` or `read` fails the checks in `close_read - Read`. Raises `DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
+Raises `ValueError` if no source `@Artifact` matches the name, the `@Artifact` has no open read, the read file fails the checks in `close_read - Read File` or `read` fails the checks in `close_read - Read`. An open merge, a draft or a failed save raises `RuntimeError`. A `@Work Grove` raises `ValueError`. A busy database raises `DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
 
 ### Read File
 
@@ -235,4 +235,4 @@ dict
 
 ### Raises
 
-Raises `ValueError` if no source `@Artifact` matches the name or `error` is blank.
+Raises `ValueError` if no source `@Artifact` matches the name, `error` is blank or the call runs in a `@Work Grove`. An open merge, a draft or a failed save raises `RuntimeError`.

@@ -10,8 +10,8 @@ def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 
 	try:
-		fetched = daysteward_page_source_py_module.fetch_pages(args.source)
-	except ValueError as exc:
+		fetched = daysteward_page_source_py_module.fetch_pages(args.source, commit=args.commit)
+	except (RuntimeError, ValueError) as exc:
 		emit_error(str(exc))
 		return 1
 

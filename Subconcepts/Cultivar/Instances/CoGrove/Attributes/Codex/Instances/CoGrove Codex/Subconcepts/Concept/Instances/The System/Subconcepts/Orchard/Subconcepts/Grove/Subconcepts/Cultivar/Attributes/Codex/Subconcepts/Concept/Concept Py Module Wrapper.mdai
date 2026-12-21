@@ -18,7 +18,8 @@ Trailing `Variants/` is-a ancestry of a folder. Breaks at the first non-`Variant
 
 ```
 folder_ancestry(
-	<folder>
+	<folder>,
+	paths=<paths>
 )
 ```
 
@@ -37,6 +38,20 @@ The folder's path as its components, the folder's own name last.
 ##### Type
 
 tuple[str, ...]
+
+#### paths
+
+##### Description
+
+The paths of one `@Cultivar - Ecosystem` to use when resolving a `@Concept Shell`. Omit to use the working folder.
+
+##### Type
+
+frozenset[str] | None
+
+##### Default
+
+None
 
 ### Returns
 
@@ -109,8 +124,26 @@ The view of the is-a graph rooted at `@Facet`: suffix (`" Py Script"`) → full 
 ### Use
 
 ```
-facet_chains()
+facet_chains(
+	paths=<paths>
+)
 ```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+Build the graph from these paths in the `@Cultivar - Ecosystem`. Omit to use the working folder.
+
+##### Type
+
+frozenset[str] | None
+
+##### Default
+
+None
 
 ### Returns
 

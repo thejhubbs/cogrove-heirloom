@@ -102,10 +102,29 @@ def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:
 	return bool(git_py_module.read_paths("--literal-pathspecs", "ls-tree", "--name-only", "-z", commit, "--", path, root=root))
 
 
+def files_at(*, commit: str, root: Path | None = None) -> dict[str, bytes]:
+	return git_py_module.files_at(commit=commit, root=root)
+
+
 def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
 	if not holds_path(path, commit=commit, root=root):
 		return None
 	return git_py_module.read("cat-file", "blob", f"{commit}:{path}", root=root)
+
+
+def paths_containing(
+	text: str, *, commit: str, pattern: str, root: Path | None = None
+) -> list[str]:
+	if not valid_commit_id(commit):
+		raise ValueError(f"Expected a commit id: {commit!r}")
+	result = git_py_module.run(
+		"grep", "--no-color", "--no-textconv", "-F", "-l", "-z", "-e", text, commit, "--", pattern, root=root
+	)
+	if result.returncode == 1:
+		return []
+	if result.returncode:
+		raise RuntimeError(f"Could not search {commit}: {result.stderr.strip()}")
+	return [entry.removeprefix(f"{commit}:") for entry in result.stdout.split("\0") if entry]
 
 
 def folders_at(path: str, *, commit: str, root: Path | None = None) -> list[str] | None:
@@ -201,6 +220,14 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	if commit is None:
 		raise RuntimeError("There is no commit and no change to commit.")
 	return commit
+
+
+def unstage_paths(paths: list[str], *, root: Path | None = None) -> None:
+	# The working files stay as they are. Only the index returns to the
+	# current commit, so a failed commit leaves nothing prepared behind it.
+	# With no path named, git would return every entry.
+	if paths:
+		git_py_module.read("--literal-pathspecs", "reset", "-q", "HEAD", "--", *paths, root=root)
 
 
 def describe_uncommitted(*, root: Path | None = None) -> str:

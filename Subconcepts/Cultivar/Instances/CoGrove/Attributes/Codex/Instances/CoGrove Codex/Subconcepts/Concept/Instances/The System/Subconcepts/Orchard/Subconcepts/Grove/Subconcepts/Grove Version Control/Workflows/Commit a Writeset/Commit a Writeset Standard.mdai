@@ -6,6 +6,8 @@
 
 Write the message in the `@House Voice` for someone reading the history without opening the files.
 
+When a writeset includes shared files, the author keeps private names and details out of the message that accompanies both commits.
+
 ### Title
 
 Use the first line for a title that says what changed, starting with a verb such as "Add", "Move" or "Cut". Keep the title to 72 characters at most so a reader can scan it on one line. Most commits need only a title.

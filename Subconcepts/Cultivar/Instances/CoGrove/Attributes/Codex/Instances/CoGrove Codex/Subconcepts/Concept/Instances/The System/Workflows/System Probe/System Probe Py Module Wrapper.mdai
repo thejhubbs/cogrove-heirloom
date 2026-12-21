@@ -14,7 +14,7 @@ import system_probe_py_module
 
 The programmatic entry from inside the `@Grove`. Returns each `@System Probe - Record` the filters keep.
 
-Chains come from the is-a graph of `@Concept Py Module` across the `@Cultivar - Ecosystem`, built on first use, with each incoherent name left out (`@Concept Py Module Wrapper - facet_chains`).
+The probe takes names, contents and the graph of `@Concept Py Module Wrapper - facet_chains` from the same view of the `@Grove`.
 
 Each asset a `@Spec` declares in its `@Asset - Assets Table Section` classifies the matching walked file as `facet: asset`; a declared path with no file, or one another `@Spec` already claims, flags that `@Spec`. Each `@System Probe - Root File` takes the `@Cultivar` of what claims it, and one that nothing claims carries `structural_error` with a null `cultivar`.
 
@@ -28,7 +28,8 @@ probe_system(
 	parent_concept=<parent_concept>,
 	name_glob=<name_glob>,
 	filetype=<filetype>,
-	system_probe_records=<system_probe_records>
+	system_probe_records=<system_probe_records>,
+	on_disk=<on_disk>
 )
 ```
 
@@ -132,6 +133,20 @@ list[dict] | None
 
 None
 
+#### on_disk
+
+##### Description
+
+For a fresh scan, include saved drafts. By default the probe reads the current commit of the `@Grove` and the committed `@Artifact`s.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
 ### Returns
 
 The probe payload.
@@ -146,7 +161,7 @@ The count of each `@System Probe - Record` the filters keep.
 
 #### filters
 
-The filter set echoed back: each argument but `system_probe_records`.
+The filters the caller chose.
 
 #### system_probe_records
 
@@ -215,8 +230,58 @@ Each classified `@System Probe - Record` in the `@Cultivar - Ecosystem`, and one
 ### Use
 
 ```
-scan_system_probe_records()
+scan_system_probe_records(
+	on_disk=<on_disk>,
+	files=<files>,
+	artifacts=<artifacts>
+)
 ```
+
+### Arguments Table
+
+#### on_disk
+
+##### Description
+
+Read names and contents from the working folder. By default the probe takes each from the current commit.
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+#### files
+
+##### Description
+
+The shared tree from `@Version Control Py Module Wrapper - files_at` for a caller that has already selected a commit. Supplying a tree with `on_disk=True` raises `ValueError`.
+
+##### Type
+
+dict[str, bytes] | None
+
+##### Default
+
+None
+
+#### artifacts
+
+##### Description
+
+Use these private paths and bytes with `files`, or with the shared files on disk when supplied alone. Pass an empty dictionary to exclude every `@Artifact`. By default a committed scan reads `@Artifact History` and a scan on disk reads private drafts.
+
+An unreadable committed `.mdai` file in a `@Cultivar` keeps its classification with a `structural_error` naming the file. A walk of the working folder skips unreadable files.
+
+##### Type
+
+dict[str, bytes] | None
+
+##### Default
+
+None
 
 ### Returns
 

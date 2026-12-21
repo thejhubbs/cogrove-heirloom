@@ -32,7 +32,7 @@ The serving `@Heirloom` opens at the `@GroveHost Machine Entry Point - Address`.
 
 ## Folder
 
-The `@GroveHost Site Artifact` names the `@Folder` in the `@Grove` that the `@GroveHost Site` serves. A `@Grove` that names no folder shows the `@GroveHost Site - Assets Table - Placeholder Page`.
+The last committed `@GroveHost Site Artifact` names the `@Folder` in the `@Grove` that the `@GroveHost Site` serves. A `@Grove` that names no folder shows the `@GroveHost Site - Assets Table - Placeholder Page`.
 
 ---
 

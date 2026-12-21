@@ -7,8 +7,11 @@ import pytest
 
 import py_bootstrap
 
+import artifact_history_py_module
 import concept_py_module
+import grove_version_control_py_module
 import move_files_py_module
+import py_lib_py_module
 import sync_probe_caches_py_module
 import version_control_merge_py_module
 import version_control_py_module
@@ -97,6 +100,7 @@ def test_a_move_that_keeps_the_files_name_rewrites_nothing(fresh_shop: Path) -> 
 		"total_asset_rows_rewritten": 0,
 		"h1_rewritten": False,
 		"committed": version_control_py_module.current_commit(root=_grove(fresh_shop)),
+		"regenerated": True,
 	}
 
 
@@ -565,7 +569,7 @@ def test_a_row_of_an_assets_table_is_left_when_its_file_leaves_the_folder(fresh_
 	assert payload["asset_rewrites"] == {}
 
 
-# perform_move_and_regenerate
+# perform_move
 #
 # We move a folder of the shop, and each Probe Cache output is regenerated...
 
@@ -576,8 +580,9 @@ def test_the_py_module_probe_cache_names_a_moved_py_module_at_its_new_path(fresh
 	(fresh_shop / "Subconcepts/Fancy Gadget/Subconcepts").mkdir()
 	old = _at("Subconcepts/Backroom Widget")
 	new = _at("Subconcepts/Fancy Gadget/Subconcepts/Backroom Widget")
-	payload = move_files_py_module.perform_move_and_regenerate(old_path=old, new_path=new)
+	payload = move_files_py_module.perform_move(old_path=old, new_path=new)
 	assert payload["new_path"] == new
+	assert payload["cache_commit"] == version_control_py_module.current_commit()
 	cache = _text(_grove(fresh_shop) / "Module Probe Cache Output.mdai")
 	assert f"{new}/Backroom Widget Py Module.py" in cache
 	assert f"{old}/Backroom Widget Py Module.py" not in cache
@@ -591,7 +596,7 @@ def test_a_refused_move_regenerates_nothing(shop: Path, monkeypatch: pytest.Monk
 
 	monkeypatch.setattr(sync_probe_caches_py_module, "generate_all", regenerate)
 	with _refused(shop, reason="old_path not found"):
-		move_files_py_module.perform_move_and_regenerate(
+		move_files_py_module.perform_move(
 			old_path=_at("Customer Complaint.mdai"),
 			new_path=_at("Subconcepts/Customer Complaint.mdai"),
 		)
@@ -615,12 +620,11 @@ def test_a_refused_move_regenerates_nothing(shop: Path, monkeypatch: pytest.Monk
 #     ...The Backroom Widget keeps a Stock Take under its Artifacts. The
 #        `@Concept - Folder` moves, and the Stock Take goes with it and stays out of git.
 def test_an_artifact_travels_with_its_concepts_folder_and_stays_out_of_git(fresh_shop: Path) -> None:
-	_write(
-		fresh_shop / "Subconcepts/Backroom Widget/Artifacts/Stock Take/Stock Take.mdai",
-		text=_mdai("Stock Take"),
-	)
+	_write(fresh_shop / _STOCK_TAKE, text=_mdai("Stock Take"))
+	artifact_history_py_module.commit_paths([_at(_STOCK_TAKE)], message="Stock take")
+	_write(fresh_shop / _LAUNCH_NOTES, text=_LAUNCH_NOTES_TEXT)
 	(fresh_shop / "Subconcepts/Fancy Gadget/Subconcepts").mkdir()
-	move_files_py_module.perform_move(
+	result = move_files_py_module.perform_move(
 		old_path=_at("Subconcepts/Backroom Widget"),
 		new_path=_at("Subconcepts/Fancy Gadget/Subconcepts/Backroom Widget"),
 	)
@@ -629,6 +633,12 @@ def test_an_artifact_travels_with_its_concepts_folder_and_stays_out_of_git(fresh
 	assert (moved / "Artifacts/Stock Take/Stock Take.mdai").is_file()
 	assert not [path for path in _tracked(fresh_shop) if "Stock Take" in path]
 	assert _uncommitted(fresh_shop) == ""
+	private = artifact_history_py_module.snapshot()
+	at = _at(f"Subconcepts/Fancy Gadget/{_STOCK_TAKE}")
+	assert private.paths() == [at]
+	assert private.read_text(at) == _mdai("Stock Take")
+	assert result["artifact_history"] == {"committed": private.commit, "paths": [_at(_STOCK_TAKE), at]}
+	assert _text(fresh_shop / _LAUNCH_NOTES) == _LAUNCH_NOTES_TEXT
 
 
 #     ...The Fancy Gadget's First Sale, an `@Instance` git tracks, is put away
@@ -645,13 +655,211 @@ def test_an_instance_moved_into_artifacts_leaves_git_under_the_path_it_had(fresh
 		f"{payload['committed']} @Move Files: {_at('Subconcepts/Fancy Gadget/Instances/First Sale')}/\n"
 	)
 	assert _uncommitted(fresh_shop) == ""
+	private = artifact_history_py_module.snapshot()
+	assert private.paths() == [_at("Subconcepts/Fancy Gadget/Artifacts/First Sale/First Sale.mdai")]
 
 
-#     ...Launch Notes, an Artifact, names the `@Workflow` the shop renamed. The
-#        `@Concept Reference` follows the rename, though no commit holds the file.
-def test_a_concept_reference_inside_an_artifact_follows_a_rename_uncommitted(renamed_shop: Path) -> None:
+#     ...The Launch Notes name the renamed `@Workflow`. The new reference
+#        reaches private history with the move.
+def test_a_concept_reference_inside_an_artifact_follows_a_rename(renamed_shop: Path, the_rename: dict) -> None:
 	assert _text(renamed_shop / _LAUNCH_NOTES) == _followed(_LAUNCH_NOTES_TEXT)
 	assert _LAUNCH_NOTES not in _tracked(renamed_shop)
+	private = artifact_history_py_module.snapshot(root=_grove(renamed_shop))
+	assert private.read_text(_at(_LAUNCH_NOTES)) == _followed(_LAUNCH_NOTES_TEXT)
+	assert the_rename["artifact_history"]["committed"] == private.commit
+
+
+@pytest.mark.parametrize("draft", ["addition", "edit", "deletion"])
+def test_a_move_checks_private_drafts_before_the_first_file_moves(fresh_shop: Path, draft: str) -> None:
+	stock = fresh_shop / _STOCK_TAKE
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(stock, text=_mdai("Stock Take"))
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	if draft != "addition":
+		artifact_history_py_module.commit_paths([_at(_STOCK_TAKE), _at(_LAUNCH_NOTES)], message="Notes")
+	if draft == "edit":
+		_write(stock, text="Some work in progress")
+		# The draft no longer names the workflow. Its committed text still does.
+		_write(notes, text="A different draft")
+	if draft == "deletion":
+		stock.unlink()
+		notes.unlink()
+	before = artifact_history_py_module.snapshot()
+	folder = (_at("Subconcepts/Backroom Widget"), _at("Subconcepts/Inventory"))
+	rename = (_at(_BUILD), _at(_ASSEMBLE))
+	assert move_files_py_module.uncommitted_in_the_way([folder, rename]) == sorted([
+		_at(_STOCK_TAKE), _at(_LAUNCH_NOTES),
+	])
+	for move, conflict in ((folder, _STOCK_TAKE), (rename, _LAUNCH_NOTES)):
+		with _refused(fresh_shop, reason=conflict):
+			move_files_py_module.perform_move(old_path=move[0], new_path=move[1])
+	assert before == artifact_history_py_module.snapshot()
+	if draft == "deletion":
+		assert not stock.exists() and not notes.exists()
+	else:
+		assert _text(stock) == (_mdai("Stock Take") if draft == "addition" else "Some work in progress")
+		assert _text(notes) == (_LAUNCH_NOTES_TEXT if draft == "addition" else "A different draft")
+
+
+def test_a_late_edit_stops_the_move_before_it_can_overwrite_a_note(fresh_shop: Path, monkeypatch) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	plan = move_files_py_module._plan_move
+
+	def edit_after_planning(**kwargs):
+		result = plan(**kwargs)
+		_write(notes, text="A late edit")
+		return result
+
+	with monkeypatch.context() as patch:
+		patch.setattr(move_files_py_module, "_plan_move", edit_after_planning)
+		with _refused(fresh_shop, reason=_LAUNCH_NOTES):
+			move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+	assert _text(notes) == "A late edit"
+	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _LAUNCH_NOTES_TEXT
+	_write(notes, text=_LAUNCH_NOTES_TEXT + "A late edit\n")
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Finish the note")
+	move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _followed(_LAUNCH_NOTES_TEXT) + "A late edit\n"
+
+
+# ...But the Launch Notes change just after the files move on disk. The move
+# stops there and leaves the change alone. Its report says where the move
+# stopped, which files still name the old path and which files are left to
+# commit, and committing those files once the notes are settled finishes it.
+def test_a_late_edit_after_the_files_move_says_what_is_left(fresh_shop: Path, monkeypatch) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	head = _last_commit(fresh_shop)
+	move = grove_version_control_py_module.move
+
+	def move_then_edit(*, old_abs: Path, new_abs: Path) -> None:
+		move(old_abs=old_abs, new_abs=new_abs)
+		_write(notes, text=_LAUNCH_NOTES_TEXT + "A late edit\n")
+
+	with monkeypatch.context() as patch:
+		patch.setattr(grove_version_control_py_module, "move", move_then_edit)
+		with pytest.raises(ValueError) as stopped:
+			move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+	report = str(stopped.value)
+	assert report.startswith(f"The move stopped after {_at(_BUILD)} moved to {_at(_ASSEMBLE)} on disk, before the rest")
+	assert f"left as their author wrote them: {_at(_LAUNCH_NOTES)}." in report
+	named, _, left = report.partition("Left for the author: update the references to the old path in ")[2].partition(
+		", then once each change is settled, commit these files with `@Commit a Writeset`: "
+	)
+	assert {_at(_LAUNCH_NOTES), _at(_ASSEMBLE), *map(_at, _NAME_THE_WORKFLOW)} <= set(named.split(", "))
+	assert {_at(_BUILD), _at(_ASSEMBLE), _at(_LAUNCH_NOTES), *map(_at, _NAME_THE_WORKFLOW)} <= set(left.split(", "))
+	assert _text(notes) == _LAUNCH_NOTES_TEXT + "A late edit\n"
+	assert (_last_commit(fresh_shop), (fresh_shop / _ASSEMBLE).is_file(), (fresh_shop / _BUILD).exists()) == (head, True, False)
+	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _LAUNCH_NOTES_TEXT
+	for path in named.split(", "):
+		_write(_grove(fresh_shop) / path, text=_followed(_text(_grove(fresh_shop) / path)))
+	finished = grove_version_control_py_module.commit(paths=left.split(", "), message="Finish renaming the workflow")
+	assert finished["artifact_history"]["committed"]
+	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _followed(_LAUNCH_NOTES_TEXT) + "A late edit\n"
+	assert _ASSEMBLE in _tracked(fresh_shop) and _BUILD not in _tracked(fresh_shop)
+	assert _uncommitted(fresh_shop) == ""
+
+
+# ...But the shop works in a `@Work Grove`, where each private copy is the work
+# done there. The Launch Notes, edited there, move with their folder and then
+# follow a rename. Both moves are made, each reports the copies as kept in the
+# `@Work Grove`, and `@Artifact History` is left as it was.
+def test_a_work_grove_carries_its_private_copies_along(fresh_shop: Path, monkeypatch) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	before = artifact_history_py_module.snapshot()
+	archived = _at("Subconcepts/Archive/Artifacts/Launch Notes/Launch Notes.mdai")
+	edited = _LAUNCH_NOTES_TEXT + "Edited in the work folder.\n"
+	with monkeypatch.context() as patch:
+		_as_work_grove(patch)
+		_write(notes, text=edited)
+		(fresh_shop / "Subconcepts/Archive").mkdir()
+		moved = move_files_py_module.perform_move(
+			old_path=_at("Subconcepts/Fancy Gadget/Artifacts"), new_path=_at("Subconcepts/Archive/Artifacts"),
+		)
+		assert moved["artifact_history"]["paths"] == [_at(_LAUNCH_NOTES), archived]
+		assert moved["artifact_history"]["not_kept"]
+		assert move_files_py_module.uncommitted_in_the_way([(_at(_BUILD), _at(_ASSEMBLE))]) == []
+		renamed = move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+		assert archived in renamed["artifact_history"]["paths"] and renamed["artifact_history"]["not_kept"]
+		assert _text(_grove(fresh_shop) / archived) == _followed(edited)
+		assert not notes.exists()
+	assert artifact_history_py_module.snapshot() == before
+	assert _ASSEMBLE in _tracked(fresh_shop) and _uncommitted(fresh_shop) == ""
+
+
+def test_a_private_edit_waiting_in_the_index_survives_a_move_attempt(fresh_shop: Path) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	_write(notes, text="Staged but still a draft")
+	git = [
+		"git", f"--git-dir={artifact_history_py_module.history_folder()}",
+		f"--work-tree={_grove(fresh_shop)}",
+	]
+	subprocess.run([*git, "add", "--force", "--", _at(_LAUNCH_NOTES)], check=True)
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	assert move_files_py_module.uncommitted_in_the_way([(_at(_BUILD), _at(_ASSEMBLE))]) == [_at(_LAUNCH_NOTES)]
+	with _refused(fresh_shop, reason=_LAUNCH_NOTES):
+		move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+	assert subprocess.check_output([*git, "show", f":{_at(_LAUNCH_NOTES)}"], text=True) == "Staged but still a draft"
+	assert _text(notes) == _LAUNCH_NOTES_TEXT
+
+
+def test_an_edit_before_the_private_save_stays_out_of_both_histories(fresh_shop: Path, monkeypatch) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	save = artifact_history_py_module.after_writeset
+
+	def edit_after_shared_acceptance(paths, *, message):
+		_write(notes, text="A later draft")
+		return save(paths, message=message)
+
+	monkeypatch.setattr(artifact_history_py_module, "after_writeset", edit_after_shared_acceptance)
+	with pytest.raises(ValueError, match=_LAUNCH_NOTES):
+		move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+	assert _text(notes) == "A later draft"
+	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _LAUNCH_NOTES_TEXT
+	assert _ASSEMBLE in _tracked(fresh_shop) and _LAUNCH_NOTES not in _tracked(fresh_shop)
+
+
+def test_a_private_rename_keeps_the_names_out_of_a_shared_message(fresh_shop: Path) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	reference = "Subconcepts/Returns Policy/Returns Policy.mdai"
+	_write(fresh_shop / reference, text=_mdai("Returns Policy", body=f"Read the `@{notes.stem}`."))
+	grove_version_control_py_module.commit(paths=[_at(reference)], message="Name the notes")
+	target = _at(_LAUNCH_NOTES).replace("Launch Notes.mdai", "Launch Log.mdai")
+	move_files_py_module.perform_move(old_path=_at(_LAUNCH_NOTES), new_path=target)
+	saved = artifact_history_py_module.snapshot()
+	assert saved.paths() == [target] and saved.read_text(target).startswith("# Launch Log\n")
+	assert f"`@{Path(target).stem}`" in _text(fresh_shop / reference)
+	assert "Launch" not in _last_commit(fresh_shop)
+
+
+def test_a_case_only_private_move_commits_both_halves(fresh_shop: Path) -> None:
+	_write(fresh_shop / _LAUNCH_NOTES, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	head = _last_commit(fresh_shop)
+	target = _at(_LAUNCH_NOTES).replace("Launch Notes.mdai", "LAUNCH NOTES.mdai")
+	move_files_py_module.perform_move(old_path=_at(_LAUNCH_NOTES), new_path=target)
+	saved = artifact_history_py_module.snapshot()
+	assert saved.paths() == [target] and saved.read_text(target).startswith("# LAUNCH NOTES\n")
+	assert _last_commit(fresh_shop) == head
+
+
+def test_a_move_cannot_publish_a_private_file(fresh_shop: Path) -> None:
+	_write(fresh_shop / _LAUNCH_NOTES, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	with _refused(fresh_shop, reason=_LAUNCH_NOTES):
+		move_files_py_module.perform_move(old_path=_at(_LAUNCH_NOTES), new_path=_at("Public.mdai"))
+	assert _text(fresh_shop / _LAUNCH_NOTES) == _LAUNCH_NOTES_TEXT
 
 
 # ...and the `@Cultivar - Ecosystem` it read before the move is forgotten. The Deluxe Gadget
@@ -791,9 +999,8 @@ _NAME_THE_WORKFLOW = (
 	"Subconcepts/Storefront/Old Notice.mdai",
 )
 
-# Two things in the copy the `@Workflow` is renamed in that no commit holds: an
-# Artifact that names the `@Workflow`, and an edit the shopkeeper is halfway
-# through.
+# Two private notes and an unfinished edit.
+_STOCK_TAKE = "Subconcepts/Backroom Widget/Artifacts/Stock Take/Stock Take.mdai"
 _LAUNCH_NOTES = "Subconcepts/Fancy Gadget/Artifacts/Launch Notes/Launch Notes.mdai"
 _LAUNCH_NOTES_TEXT = _mdai("Launch Notes", body="The first batch followed `@Build a Fancy Gadget`.")
 _HALF_MADE_EDIT = "Subconcepts/Returns Policy/Returns Policy.mdai"
@@ -826,6 +1033,7 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 			_write(root / path, text=text)
 		_write(grove / _SHOP_SIGN, text="Fancy Gadgets\n")
 		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
+		sync_probe_caches_py_module.generate_all()
 		yield root
 
 
@@ -849,6 +1057,7 @@ def _the_rename_made_once(
 	with open_test_grove(tmp_path_factory.mktemp("rename")) as grove:
 		root = grove / _SHOP_ROOT
 		_write(root / _LAUNCH_NOTES, text=_LAUNCH_NOTES_TEXT)
+		artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Launch notes")
 		_write(root / _HALF_MADE_EDIT, text=_SHOP[_HALF_MADE_EDIT] + "Forty, for a Deluxe")
 		payload = move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
 	return root, payload
@@ -916,6 +1125,18 @@ def _refused(shop: Path, *, reason: str) -> Iterator[None]:
 	with pytest.raises(ValueError, match=reason):
 		yield
 	assert (_last_commit(shop), _uncommitted(shop)) == before
+
+
+# The folder as `@Plant a Work Grove` leaves a `@Work Grove`: a snapshot of the
+# private files committed in the `@Grove - Primary`, and copies to edit.
+def _as_work_grove(patch: pytest.MonkeyPatch) -> None:
+	view = artifact_history_py_module.snapshot()
+	copies = artifact_history_py_module.snapshot_folder()
+	for rel in view.paths():
+		(copies / rel).parent.mkdir(parents=True, exist_ok=True)
+		(copies / rel).write_bytes(view.read_bytes(rel))
+	(copies / ".commit").write_text(view.commit or "", encoding="utf-8")
+	patch.setattr(py_lib_py_module, "is_work_grove", lambda **kwargs: True)
 
 
 # A merge left open: a commit made beside the last one, merged and not concluded.

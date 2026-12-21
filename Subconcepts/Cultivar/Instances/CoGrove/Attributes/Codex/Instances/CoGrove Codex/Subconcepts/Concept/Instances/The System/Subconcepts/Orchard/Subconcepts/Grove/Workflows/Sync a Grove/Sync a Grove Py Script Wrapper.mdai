@@ -35,7 +35,7 @@ What follows about the `@Heirloom` applies to whichever source the run reads.
 
 The `@Folder` of the `@Grove - Primary` or a `@Work Grove` in it. The default is the folder where `@Sync a Grove Py Script` runs. Relative paths start in the current directory.
 
-If the copy of `@The System` in a `@Grove` predates `@Sync a Grove`, use the copy in the `@Heirloom` with `pycli -C "<Heirloom>" sync_a_grove_py_script --folder "<grove>"`. Every step runs in the target folder.
+If the copy of `@The System` in a `@Grove` predates `@Sync a Grove`, use the copy in the `@Heirloom` with `pycli -C "<Heirloom>" sync_a_grove_py_script --folder "<grove>"`. Every step changes the target folder alone.
 
 #### Type
 
@@ -175,7 +175,7 @@ The current `@Version Control Branch` now contains the `@Heirloom` commit and no
 
 #### Keys
 
-The result describes what arrived under `### The Report`. The fields `fast_forward`, `regenerated`, `changed`, `stranded_artifacts` and `regenerate_error` follow `@Bring Staging In Py Script Wrapper - Status Table - brought_in`. Here `regenerate_error` can also mean the folder's copy of `@Sync Probe Caches` could not run, as when the merged code needs a package the folder lacks. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
+The result describes what arrived under `### The Report`. The fields `fast_forward`, `regenerated`, `cache_commit`, `changed`, `stranded_artifacts` and `regenerate_error` follow `@Bring Staging In Py Script Wrapper - Status Table - brought_in`. Here `regenerate_error` can also mean the generator the merge committed could not run, as when the merged code needs a package that the `@Grove` running the sync lacks. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
 
 ### unfinished
 

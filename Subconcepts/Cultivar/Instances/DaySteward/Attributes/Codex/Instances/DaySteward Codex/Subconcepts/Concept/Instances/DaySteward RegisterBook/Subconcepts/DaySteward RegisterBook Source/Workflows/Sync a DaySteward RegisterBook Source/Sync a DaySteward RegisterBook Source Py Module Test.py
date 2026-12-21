@@ -5,6 +5,11 @@ from pathlib import Path
 
 import pytest
 
+import py_bootstrap
+
+import artifact_history_py_module
+import version_control_py_module
+import version_control_repository_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import daysteward_reminder_py_module
@@ -58,9 +63,14 @@ def clock(tmp_path, monkeypatch) -> dict:
 
 @pytest.fixture(autouse=True)
 def record(tmp_path, monkeypatch) -> dict:
-	path = tmp_path / f"{SOURCE}.mdai"
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	rel = f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/{SOURCE}/{SOURCE}.mdai"
+	path = tmp_path / rel
+	path.parent.mkdir(parents=True)
 	path.write_text(_RECORD, encoding="utf-8")
-	held = {"name": SOURCE, "kind": "DaySteward Feed Source", "path": str(path)}
+	artifact_history_py_module.commit_paths([rel], message="Set up a calendar")
+	held = {"name": SOURCE, "kind": "DaySteward Feed Source", "path": rel}
 
 	def _record(source: str) -> dict:
 		if source.strip().casefold() != SOURCE.casefold():
@@ -138,11 +148,13 @@ def _counts(result: dict) -> tuple[int, int, int]:
 
 
 def test_a_read_opens_with_its_record_and_the_time_it_began(record) -> None:
+	commit = artifact_history_py_module.snapshot().commit
 	opened = sync_a_daysteward_registerbook_source_py_module.open_read(" team calendar ")
 	assert opened == {
 		"source": SOURCE,
 		"kind": "DaySteward Feed Source",
 		"record": record["path"],
+		"commit": commit,
 		"sync_state": {
 			"last_successful_read": None,
 			"last_error": None,
@@ -711,3 +723,55 @@ def test_an_ambiguous_or_invalid_outside_identity_is_refused(fields) -> None:
 	with pytest.raises(ValueError, match="identity"):
 		sync.close_read(SOURCE, read={"events": [{"title": "Call", "starts_at": "2026-11-12T18:00", **fields}]})
 	assert _rows() == []
+
+
+def test_an_open_read_blocked_by_a_draft_never_writes_calendar_rows(record, tmp_path, capsys) -> None:
+	sync = sync_a_daysteward_registerbook_source_py_module
+	sync.open_read(SOURCE)
+	path = tmp_path / record["path"]
+	path.write_text("A draft.", encoding="utf-8")
+	read = {"events": [{"title": "Yoga", "starts_at": "2026-11-12T18:00"}]}
+	for operation in (sync.check_read, sync.close_read):
+		with pytest.raises(RuntimeError, match="Team Calendar.mdai"):
+			operation(SOURCE, read=read)
+	assert sync_a_daysteward_registerbook_source_py_script.main(["--source", SOURCE, "--open"]) == 1
+	assert record["path"] in json.loads(capsys.readouterr().out)["error"]
+	assert path.read_text(encoding="utf-8") == "A draft."
+	assert daysteward_registerbook_source_py_module.sync_state(record)["read_began"] == NOW.isoformat()
+	assert _rows() == []
+
+
+def test_an_open_merge_blocks_a_read_before_it_writes_calendar_rows(record, monkeypatch) -> None:
+	sync = sync_a_daysteward_registerbook_source_py_module
+	sync.open_read(SOURCE)
+	prior = artifact_history_py_module.snapshot()
+	monkeypatch.setattr(version_control_py_module, "merge_in_progress", lambda **kwargs: True)
+	read = {"events": [{"title": "Yoga", "starts_at": "2026-11-12T18:00"}]}
+	for operation in (sync.check_read, sync.close_read):
+		with pytest.raises(RuntimeError, match="merge is open.*Team Calendar.mdai"):
+			operation(SOURCE, read=read)
+	assert _rows() == []
+	assert artifact_history_py_module.snapshot().commit == prior.commit
+	assert daysteward_registerbook_source_py_module.sync_state(record)["read_began"] == NOW.isoformat()
+
+
+def test_a_newer_source_commit_stops_a_close_before_it_writes_calendar_rows(record, tmp_path, monkeypatch) -> None:
+	sync = sync_a_daysteward_registerbook_source_py_module
+	sync.open_read(SOURCE)
+	source = daysteward_registerbook_source_py_module
+	state = source.sync_state
+	path = tmp_path / record["path"]
+
+	def _read_then_change(record: dict) -> dict:
+		held = state(record)
+		path.write_text(path.read_text(encoding="utf-8").replace("team.ics", "new.ics"), encoding="utf-8")
+		artifact_history_py_module.commit_paths([record["path"]], message="Revise the calendar address")
+		return held
+
+	monkeypatch.setattr(source, "sync_state", _read_then_change)
+	read = {"events": [{"title": "Yoga", "starts_at": "2026-11-12T18:00"}]}
+	with pytest.raises(RuntimeError, match="Team Calendar.mdai changed since it was read"):
+		sync.close_read(SOURCE, read=read)
+	assert _rows() == []
+	assert "new.ics" in artifact_history_py_module.snapshot().read_text(record["path"])
+	assert state(record)["read_began"] == NOW.isoformat()

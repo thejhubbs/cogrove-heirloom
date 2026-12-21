@@ -134,7 +134,7 @@ dict
 
 ## said
 
-What an exception says, in one line of at most 400 characters and a mark where it was cut.
+What an exception says, in one line of at most 400 characters. A longer message keeps its first third and the rest of its length from the end, where the cause usually is, with a mark where the middle was cut.
 
 ### Use
 

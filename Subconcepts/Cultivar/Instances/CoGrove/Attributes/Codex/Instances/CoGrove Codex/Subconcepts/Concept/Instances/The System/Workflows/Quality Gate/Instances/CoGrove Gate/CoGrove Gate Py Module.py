@@ -219,7 +219,7 @@ def checks() -> list[quality_gate_py_module.Check]:
 	# One probe of the `@Cultivar - Ecosystem` serves each check of a run.
 	@functools.cache
 	def system_probe_records() -> list[dict]:
-		return system_probe_py_module.probe_system()["system_probe_records"]
+		return system_probe_py_module.probe_system(on_disk=True)["system_probe_records"]
 
 	return [
 		quality_gate_py_module.Check(

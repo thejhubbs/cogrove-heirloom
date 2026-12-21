@@ -214,7 +214,9 @@ def file_artifacts() -> dict:
 
 	# Read the templates before changing any file. The others get stubs even
 	# where an earlier checkout still has the declarations of another machine.
-	changes: dict[Path, str] = {}
+	before = artifact_history_py_module.snapshot(root=root)
+	work = py_lib_py_module.is_work_grove(root=root)
+	changes: dict[str, bytes] = {}
 	for name in records:
 		folder = _location(name, root=root).to_folder_path()
 		if folder_ancestry(folder.parts)[0] != family:
@@ -223,16 +225,20 @@ def file_artifacts() -> dict:
 		path = folder / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
 		template = folder / f"{name} File Template.mdai"
 		text = _contents(template, title=title) if name in detected else MdaiFile.create(mdai_file_title=title).render()
-		if not path.is_file() or path.read_bytes() != text.encode("utf-8"):
-			changes[path] = text
-	if changes and not py_lib_py_module.is_work_grove(root=root):
-		for path in changes:
-			if path.is_file():
-				artifact_history_py_module.preserve(path.relative_to(root).as_posix(), root=root)
-	for path, text in changes.items():
-		path.parent.mkdir(parents=True, exist_ok=True)
-		path.write_text(text, encoding="utf-8", newline="\n")
-	return {"detected": detected, "written": [path.relative_to(root).as_posix() for path in changes]}
+		rel = path.relative_to(root).as_posix()
+		data = text.encode("utf-8")
+		if before.read_bytes(rel) == data:
+			continue
+		# A resumed installation can find the copies it wrote before it
+		# stopped. A work folder keeps the original snapshot throughout.
+		if work and path.is_file() and not path.is_symlink() and path.read_bytes() == data:
+			continue
+		changes[rel] = data
+	if changes:
+		artifact_history_py_module.save_changes(
+			changes, message="File local operating system requirements", root=root, expected=before
+		)
+	return {"detected": detected, "written": list(changes)}
 
 
 def install() -> list[dict]:

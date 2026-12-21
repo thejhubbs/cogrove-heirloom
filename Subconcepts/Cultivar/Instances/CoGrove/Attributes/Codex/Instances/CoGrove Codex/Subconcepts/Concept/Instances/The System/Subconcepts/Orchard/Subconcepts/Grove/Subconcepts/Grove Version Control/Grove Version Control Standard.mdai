@@ -32,7 +32,7 @@ An `@Agent` may perform any other operation the task requires without asking per
 
 ### Generated Files
 
-Generated files are never merged because `@Sync Probe Caches` regenerates them from the merged tree.
+A conflicting `@Probe Cache Output` keeps its local version until `@Sync Probe Caches` runs after the merge commit.
 
 ### Each `@Artifact` and the `@Env File`
 

@@ -26,7 +26,7 @@ Each Attending event still to end: Today, and This Week, which runs from tomorro
 
 ### Sources
 
-Each source, with its last successful read, and its last error where it has one.
+Each source, with its last successful read, its last error where it has one, and a note when its file holds an uncommitted change that keeps each sync away from it.
 
 ### Suggested User Actions
 

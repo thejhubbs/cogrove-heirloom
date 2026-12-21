@@ -8,6 +8,7 @@
 `@E Calendar Read Skill`
 Account: <Account>
 Scope: <Scope>
+[Commit: <Private commit>]
 ```
 
 ---
@@ -29,6 +30,16 @@ The name of the `@E Calendar` account to read.
 Name the calendar, such as the main one, and give the beginning and end of the span with a time zone. Include any limits on the occurrences to return.
 
 #### Required
+
+### Commit
+
+#### Description
+
+Use the named version of the account in `@Artifact History`.
+
+#### Default
+
+The current committed version in this `@Grove`.
 
 ---
 

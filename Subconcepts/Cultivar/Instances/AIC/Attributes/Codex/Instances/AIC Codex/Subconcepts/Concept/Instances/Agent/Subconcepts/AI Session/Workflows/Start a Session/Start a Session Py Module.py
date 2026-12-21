@@ -22,7 +22,6 @@ _RAISES_PROBLEMS = "`@Start a Session - Provides a Heading Hook - Raises Problem
 # A second live opening may have to wait for a fetch and install in the same folder.
 _TURN_WAIT_SECONDS = 20.0
 _TURN_POLL_SECONDS = 0.25
-_SWEEP_MESSAGE = "`@Start a Session`: each `@Artifact` as the `@AI Session` found it"
 
 
 def _tended_codebases_root() -> Path:
@@ -66,7 +65,8 @@ def collect_problems() -> list[str]:
 		on_error="warn",
 		problem=lambda lines: None if all(isinstance(line, str) for line in lines) else "problems() must return a list of strings",
 	)
-	return hook.gather(report_error=_warning)
+	with artifact_history_py_module.one_snapshot():
+		return hook.gather(report_error=_warning)
 
 
 def _raised_problems() -> list[str]:
@@ -83,7 +83,6 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 	try:
 		if py_lib_py_module.is_work_grove():
 			return
-		_sweep_artifact_history(warnings=warnings)
 		if version_control_branch_py_module.current_version_control_branch() != grove_version_control_py_module.DEV_BRANCH:
 			return
 	except Exception as exc:
@@ -98,15 +97,6 @@ def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
 
 def _said(exc: Exception) -> str:
 	return str(exc) or type(exc).__name__
-
-
-def _sweep_artifact_history(*, warnings: list[str]) -> None:
-	# Before any work of the session, so a bad edit made in it can be undone
-	# to the state the session started from.
-	try:
-		artifact_history_py_module.sweep(message=_SWEEP_MESSAGE)
-	except Exception as exc:
-		warnings.append(f"`@Artifact History` was not swept: {_said(exc)}")
 
 
 def _bring_staging_in() -> dict:

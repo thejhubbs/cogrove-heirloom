@@ -1,5 +1,4 @@
 import json
-import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,6 +10,7 @@ import py_bootstrap
 import declare_a_grovehost_program_py_module
 import declare_a_grovehost_program_py_script as declare_py_script
 import grovehost_program_py_module
+import artifact_history_py_module
 import orchard_py_module
 
 
@@ -84,6 +84,21 @@ def test_a_grove_that_shares_its_port_is_given_another(machine: _Machine) -> Non
 	assert machine.declare("Sandbox", service="serve_sandbox_py_service")["port"] == 18101
 
 
+# ...But the `@Artifact History` of Guest Book cannot be read. Guest Book
+# declares no port that keeps Sandbox from one, so Sandbox is declared all the
+# same. Guest Book itself is refused before anything is written.
+def test_a_grove_whose_private_history_cannot_be_read_stops_no_other(machine: _Machine) -> None:
+	machine.declare("Guest Book")
+	declaration = _declaration(machine.guest_book)
+	written = declaration.read_bytes()
+	_break_history(machine.guest_book)
+	assert machine.declare("Sandbox", service="serve_sandbox_py_service")["port"] == 18100
+	assert grovehost_program_py_module.declared_grovehost_program(machine.sandbox)["port"] == 18100
+	with pytest.raises(RuntimeError, match="Could not read the private history"):
+		machine.declare("Guest Book", arguments=["--book", "Guest Book"])
+	assert declaration.read_bytes() == written
+
+
 # ...But the `@Agent` names a `@Grove` the `@Orchard` does not hold.
 def test_a_shared_name_needs_a_path_before_writing_a_declaration(machine: _Machine) -> None:
 	working = machine.sandbox.rename(machine.sandbox.with_name(machine.heirloom.name))
@@ -127,16 +142,16 @@ def test_a_service_pycli_does_not_start_is_refused(machine: _Machine) -> None:
 # refuses, gives the `@Py CLI - Command - Line` that runs it in the `@Heirloom` with
 # each argument it was given, and writes nothing.
 def test_the_py_script_refuses_in_a_grove_inside_groves(
-	groves: _Machine,
+	machine: _Machine,
 	monkeypatch: pytest.MonkeyPatch,
 	capsys: pytest.CaptureFixture[str],
 ) -> None:
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", groves.guest_book)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", machine.guest_book)
 	assert declare_py_script.main(["--primary-grove", "Guest Book", "--service", "serve_guest_book_py_service"]) == 1
 	refusal = json.loads(capsys.readouterr().out)["error"]
 	assert "is another `@Grove` in this `@Orchard`" in refusal
-	assert f'pycli -C "{groves.heirloom}" declare_a_grovehost_program_py_script --primary-grove \'Guest Book\' --service serve_guest_book_py_service' in refusal
-	assert not _declaration(groves.guest_book).exists()
+	assert f'pycli -C "{machine.heirloom}" declare_a_grovehost_program_py_script --primary-grove \'Guest Book\' --service serve_guest_book_py_service' in refusal
+	assert not _declaration(machine.guest_book).exists()
 
 
 # ---------------------------------------------------------------------------
@@ -185,24 +200,41 @@ class _Machine:
 
 # The `@Orchard` as the Scenario tells it, before any `@GroveHost Program` is declared.
 @pytest.fixture
-def machine(tmp_path: Path, stage_orchard) -> _Machine:
+def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	staged = _Machine(orchard=tmp_path / "home/robin/Orchard")
-	stage_orchard(staged.orchard, ("Guest Book", "Sandbox"))
+	stage_committed_orchard(staged.orchard, ("Guest Book", "Sandbox"))
 	return staged
-
-
-# The same `@Orchard`, with each `@Grove` holding a `@Version Control Repository`, so a
-# `@Py Script` can read where it runs.
-@pytest.fixture
-def groves(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> _Machine:
-	for role in ("AUTHOR", "COMMITTER"):
-		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
-		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
-	for grove in (machine.heirloom, machine.guest_book, machine.sandbox):
-		for args in (("init", "-q"), ("add", "."), ("commit", "-q", "-m", "root")):
-			subprocess.run(["git", "-C", str(grove), *args], capture_output=True, text=True, check=True)
-	return machine
 
 
 def _declaration(grove: Path) -> Path:
 	return grove / _CONCEPT / "Artifacts/GroveHost Program Artifact/GroveHost Program Artifact.mdai"
+
+
+# The `@Artifact History` of a `@Grove`, left naming a commit it does not hold.
+def _break_history(grove: Path) -> None:
+	history = artifact_history_py_module.history_folder(root=grove)
+	branch = (history / "HEAD").read_text(encoding="utf-8").removeprefix("ref: ").strip()
+	(history / branch).write_text("1" * 40 + "\n", encoding="utf-8")
+
+
+def test_another_grove_uses_only_the_committed_port(machine: _Machine) -> None:
+	machine.declare("Guest Book")
+	declaration = _declaration(machine.guest_book)
+	draft = declaration.read_text(encoding="utf-8").replace("18100", "18125")
+	declaration.write_text(draft, encoding="utf-8")
+	assert machine.declare("Sandbox")["port"] == 18101
+	with pytest.raises(RuntimeError, match="GroveHost Program Artifact.mdai"):
+		machine.declare("Guest Book")
+	assert declaration.read_text(encoding="utf-8") == draft
+	assert artifact_history_py_module.snapshot(root=machine.heirloom).paths() == []
+
+
+def test_a_failed_private_save_leaves_no_declaration_behind(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	def fail(*args, **kwargs):
+		raise RuntimeError("failed to commit")
+
+	monkeypatch.setattr(artifact_history_py_module, "commit_paths", fail)
+	with pytest.raises(RuntimeError, match="GroveHost Program Artifact.mdai.*failed to commit"):
+		machine.declare("Guest Book")
+	assert not _declaration(machine.guest_book).exists()
+	assert grovehost_program_py_module.declared_grovehost_program(machine.guest_book) is None

@@ -14,7 +14,7 @@ def main(argv: list[str] | None = None) -> int:
 	try:
 		orchard = grovehost_machine_entry_point_py_module.heirloom_orchard(py_cli_command=_PY_SCRIPT)
 		address = grovehost_machine_entry_point_py_module.orchard_address()
-	except ValueError as exc:
+	except (ValueError, RuntimeError, OSError) as exc:
 		emit_error(str(exc))
 		return 1
 	emit_json(check_a_grovehost_machine_entry_point_py_module.entry_point_report(orchard=orchard, address=address))

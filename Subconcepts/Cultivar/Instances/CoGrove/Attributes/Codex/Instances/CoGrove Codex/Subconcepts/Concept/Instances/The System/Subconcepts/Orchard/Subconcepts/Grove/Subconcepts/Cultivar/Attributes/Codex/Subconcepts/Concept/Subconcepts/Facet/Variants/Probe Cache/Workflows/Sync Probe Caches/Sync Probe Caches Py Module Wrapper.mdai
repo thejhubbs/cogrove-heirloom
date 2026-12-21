@@ -12,13 +12,29 @@ import sync_probe_caches_py_module
 
 ## generate_all
 
-Discovers every `@Probe Cache` declaration, regenerates each output from one walk of the `@Cultivar - Ecosystem`, and commits the writeset. While a merge is open in the folder it writes each output and commits nothing, leaving them for the merge to conclude with. Returns `generated_count`, `output_paths`, and `committed`, which is false only then.
+Render the committed files in the receiving folder and commit only changed outputs. The result follows `@Sync Probe Caches Py Script Wrapper - Returns`. An open merge or a draft in the way stops the sync.
+
+If the commit of the outputs fails, `generate_all` puts each output back as it found it. The error names any output that still holds what the sync wrote and any output someone else changed in the meantime.
 
 ### Use
 
 ```
-generate_all()
+generate_all(
+	root=<root>
+)
 ```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ### Returns
 
@@ -28,9 +44,41 @@ dict
 
 ---
 
+## render_files
+
+Render the supplied shared files once in a fresh copy of their tree. Return output text by relative path.
+
+### Use
+
+```
+render_files(
+	<files>
+)
+```
+
+### Arguments Table
+
+#### files
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict[str, bytes]
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+---
+
 ## stale_outputs
 
-Renders every `@Probe Cache` output in memory and returns the `@Grove - Path` of each whose file on disk differs or is missing. Writes nothing.
+Render every `@Probe Cache Output` from the current commit and return the `@Grove - Path` of each whose file on disk differs or is missing. The folder stays as it is.
 
 ### Use
 
@@ -48,13 +96,27 @@ list[str]
 
 ## output_paths
 
-The absolute path of every `@Probe Cache` output, read from the declarations without rendering, so it answers while an output holds a conflict marker. Writes nothing.
+Read the absolute paths of the outputs from the current committed declarations without rendering.
 
 ### Use
 
 ```
-output_paths()
+output_paths(
+	root=<root>
+)
 ```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ### Returns
 
@@ -66,13 +128,27 @@ list[Path]
 
 ## generated_paths
 
-The `@Grove - Path` of every `@Probe Cache` output, which is how `@Version Control` names a file, read as `output_paths` reads them. A merge asks it which of the files in conflict are generated, so that each is regenerated and none is merged (`@Bring Staging In - Generated Files Are Regenerated`). Writes nothing.
+The paths from `## output_paths` relative to the receiving folder, for identifying generated conflicts.
 
 ### Use
 
 ```
-generated_paths()
+generated_paths(
+	root=<root>
+)
 ```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ### Returns
 

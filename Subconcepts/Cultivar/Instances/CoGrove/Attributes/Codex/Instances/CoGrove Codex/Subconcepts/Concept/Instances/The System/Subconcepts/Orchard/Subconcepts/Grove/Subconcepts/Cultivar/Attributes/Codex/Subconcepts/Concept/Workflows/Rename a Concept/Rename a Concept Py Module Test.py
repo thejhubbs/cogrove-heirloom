@@ -131,14 +131,13 @@ def test_each_concept_reference_to_what_was_renamed_follows_it(renamed_shop: Pat
 #        commit of its own, and nothing is left for us to commit. That is
 #        eleven moves: three files and a folder for the Gadget, two files
 #        and a folder for the Guide, and a file and a folder each for the
-#        Wrapping and the Prototype. One commit more follows the last
-#        move, and holds each Probe Cache output.
+#        Wrapping and the Prototype. A change to an index gets its own commit.
 def test_each_move_of_a_rename_is_a_commit_of_its_own(renamed_shop: Path, the_rename: dict) -> None:
 	assert the_rename["operations_planned"] == 11
 	assert the_rename["operations_executed"] == 11
 	commits = _commits_after_the_first(renamed_shop)
-	assert len(commits) == 12
-	assert commits[0] == "Generate probe cache files"
+	assert sum(title.startswith("@Move Files") for title in commits) == the_rename["operations_executed"]
+	assert "Generate probe cache files" in commits
 	assert _uncommitted(renamed_shop) == ""
 
 
@@ -366,7 +365,7 @@ def test_a_refused_move_stops_the_run_and_the_moves_before_it_stay_made(
 		rename_a_concept_py_module.execute_rename(plan)
 
 	assert _text(fresh_shop / shelf / "Backroom Rack.mdai") == "# Backroom Rack\n"
-	assert len(_commits_after_the_first(fresh_shop)) == 1
+	assert sum(title.startswith("@Move Files") for title in _commits_after_the_first(fresh_shop)) == 1
 	told = capsys.readouterr().err
 	assert "moved (1/2)" in told
 	assert "failed (2/2)" in told
@@ -511,6 +510,7 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 		for path, text in _SHOP.items():
 			_write(grove / _SHOP_ROOT / path, text=text)
 		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
+		sync_probe_caches_py_module.generate_all()
 		yield grove / _SHOP_ROOT
 
 

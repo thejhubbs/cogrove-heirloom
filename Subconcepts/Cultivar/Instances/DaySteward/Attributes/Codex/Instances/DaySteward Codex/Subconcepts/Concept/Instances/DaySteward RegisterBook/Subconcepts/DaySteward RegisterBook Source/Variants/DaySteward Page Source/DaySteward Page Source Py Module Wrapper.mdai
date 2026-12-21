@@ -12,17 +12,18 @@ import daysteward_page_source_py_module
 
 ## fetch_pages
 
-Fetch each page listed in the `@Artifact` for one `@DaySteward Page Source` and save it exactly as fetched in a separate file under `.cache/daysteward-page-source/<source>/`.
+Fetch each page listed in the committed `@Artifact` for one `@DaySteward Page Source` and save it exactly as fetched in a separate file under `.cache/daysteward-page-source/<source>/`.
 
 Return `{source, pages, failed}`. Each entry in `pages` has the form `{page, file, bytes}`, where `file` is the `@Grove - Path` of the saved page. Each entry in `failed` has the form `{page, why}`.
 
-Before fetching the pages, `fetch_pages` empties the source's folder so only pages listed in the `@Artifact` remain.
+Before fetching the pages, `fetch_pages` empties the source's folder so only pages listed in the committed `@Artifact` remain.
 
 ### Use
 
 ```
 fetch_pages(
-	<source>
+	<source>,
+	commit=<commit>
 )
 ```
 
@@ -41,6 +42,20 @@ The name of the source's `@Artifact`.
 ##### Type
 
 str
+
+#### commit
+
+##### Description
+
+Use the private commit returned by `@Sync a DaySteward RegisterBook Source Py Script Wrapper - Returns - Open`, so the address comes from the same version as the preferences. An `env:` address takes its value from `@Env File` when the source is read.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 ### Returns
 

@@ -18,15 +18,22 @@ The sync of every source ends with a build, whether or not anything changed. `@T
 
 ## One `@DaySteward Alert`
 
-Each `@Build a DaySteward Brief` fires one `@DaySteward Alert` through `@DaySteward Alert Py Script Wrapper`, whether or not anything changed. Its body says what stands out, in a line, from the counts `@Build a DaySteward Brief Py Script` answered with. 
+Once the finished Brief is in `@Artifact History`, `@Build a DaySteward Brief` fires one `@DaySteward Alert` through `@DaySteward Alert Py Script Wrapper`, whether or not anything changed. Its body says what stands out, in a line, from the counts `@Build a DaySteward Brief Py Script` answered with.
 
-Its body opens an `@AI Chat` to: 
+Clicking the alert opens `@AI Chat` with this prompt.
+
 ```
-`@Break it Down Skill` `@DaySteward Brief Artifact`
+`@Break it Down Skill` `@DaySteward Brief Artifact` from `@Artifact History Py Script Wrapper - Read Invocation` at <private commit>
+```
+
+When the finished Brief cannot be saved, `@Build a DaySteward Brief` still fires the alert. Its body names the file that stopped the save, and its prompt opens the draft the build kept.
+
+```
+`@Break it Down Skill` <draft path>
 ```
 
 ---
 
 ## The Previous Brief
 
-`@Build a DaySteward Brief` keeps the Brief it replaces before it writes the new one, so the Summary can say what is new. It keeps only a Brief that holds a Summary, since one without was never shown.
+The Summary compares the new Brief with the previous Brief in `@Artifact History`. A Brief without a Summary has yet to be shown.

@@ -103,7 +103,7 @@ class Concept:
 
 
 
-def folder_ancestry(folder: tuple[str, ...]) -> tuple[str, ...]:
+def folder_ancestry(folder: tuple[str, ...], *, paths: frozenset[str] | None = None) -> tuple[str, ...]:
 	# A folder's is-a ancestry is its trailing run of Variants/ hops —
 	# the chain BREAKS at the first non-Variants hop (Subconcepts/,
 	# Instances/, ... are composition or hold a `@Concept Kind - Record`,
@@ -122,31 +122,31 @@ def folder_ancestry(folder: tuple[str, ...]) -> tuple[str, ...]:
 		root = run[0]
 		if root in joined or not concept_shell_py_module.is_concept_shell(folder[: i + 1]):
 			return tuple(names)
-		concept_folders = _concept_folders_by_name().get(root, frozenset())
+		concept_folders = _concept_folders_by_name(paths).get(root, frozenset())
 		if len(concept_folders) != 1:
 			return tuple(names)
 		joined.add(root)
 		(folder,) = concept_folders
 
 
-@lru_cache(maxsize=1)
-def _concept_folders_by_name() -> dict[str, frozenset[tuple[str, ...]]]:
+@lru_cache(maxsize=2)
+def _concept_folders_by_name(paths: frozenset[str] | None) -> dict[str, frozenset[tuple[str, ...]]]:
 	found: dict[str, set[tuple[str, ...]]] = {}
-	for line in cultivar_py_module.ecosystem_paths():
+	for line in paths if paths is not None else cultivar_py_module.ecosystem_paths():
 		parts = line.split("/")
 		if len(parts) >= 2 and parts[-1] == f"{parts[-2]}.mdai":
 			found.setdefault(parts[-2], set()).add(tuple(parts[:-1]))
 	return {name: frozenset(folders) for name, folders in found.items()}
 
 
-@lru_cache(maxsize=1)
-def _concept_graph() -> tuple[dict[str, list[str]], tuple[dict, ...]]:
+@lru_cache(maxsize=2)
+def _concept_graph(paths: frozenset[str] | None = None) -> tuple[dict[str, list[str]], tuple[dict, ...]]:
 	# Lenient build: an incoherent name is left out of the chains and
 	# reported as a problem, so one bad folder does not blind every
 	# caller that only needs the `@Facet` vocabulary.
 	chain_folders_by_name: dict[str, set[tuple[str, ...]]] = {}
-	concept_folders_by_name = _concept_folders_by_name()
-	for line in cultivar_py_module.ecosystem_paths():
+	concept_folders_by_name = _concept_folders_by_name(paths)
+	for line in paths if paths is not None else cultivar_py_module.ecosystem_paths():
 		parts = line.split("/")
 		if len(parts) < 2:
 			continue
@@ -213,7 +213,7 @@ def _concept_graph() -> tuple[dict[str, list[str]], tuple[dict, ...]]:
 			continue
 		chains[name] = [
 			py_lib_py_module.identifier_from_concept(n)
-			for n in folder_ancestry(next(iter(concept_folders)))
+			for n in folder_ancestry(next(iter(concept_folders)), paths=paths)
 		]
 	return chains, tuple(problems)
 
@@ -229,10 +229,10 @@ def concept_graph_problems() -> tuple[dict, ...]:
 	return _concept_graph()[1]
 
 
-@lru_cache(maxsize=1)
-def facet_chains() -> dict[str, list[str]]:
+@lru_cache(maxsize=2)
+def facet_chains(*, paths: frozenset[str] | None = None) -> dict[str, list[str]]:
 	chains: dict[str, list[str]] = {}
-	for name, chain in _concept_graph()[0].items():
+	for name, chain in _concept_graph(paths)[0].items():
 		if chain[0] != "facet":
 			continue
 		# `@Facet Standard - Filename Convention` gives `@Spec` and `@Asset` no suffix, so they contribute none (_classify_path

@@ -8,6 +8,10 @@ from functools import cache
 
 import pytest
 
+import py_bootstrap
+
+import artifact_history_py_module
+import version_control_repository_py_module
 import daysteward_event_py_module
 import daysteward_feed_source_py_module
 import daysteward_feed_source_py_script
@@ -59,23 +63,31 @@ def db(tmp_path, monkeypatch):
 	localdb_migrate_py_module.migrate()
 
 
+def _path(name: str) -> str:
+	return f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/{name}/{name}.mdai"
+
+
 def _kept(folder, *, name: str, address: str | None) -> None:
 	held = f"\n---\n\n## Address\n\n{address}\n" if address is not None else ""
-	(folder / f"{name}.mdai").write_text(f"# {name}\n{held}", encoding="utf-8")
+	path = folder / _path(name)
+	path.parent.mkdir(parents=True, exist_ok=True)
+	path.write_text(f"# {name}\n{held}", encoding="utf-8")
+	artifact_history_py_module.commit_paths([_path(name)], message="Set the feed address")
 
 
-def _record(folder, *, name: str) -> dict:
-	path = folder / f"{name}.mdai"
-	if not path.exists():
+def _record(name: str) -> dict:
+	if _path(name) not in artifact_history_py_module.snapshot().paths():
 		raise ValueError(f"No source is named {name!r}.")
-	return {"name": name, "kind": "DaySteward Feed Source", "path": str(path)}
+	return {"name": name, "kind": "DaySteward Feed Source", "path": _path(name)}
 
 
 @pytest.fixture(autouse=True)
 def grove(tmp_path, monkeypatch):
+	version_control_repository_py_module.start_repository("dev", root=tmp_path)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	monkeypatch.setattr(daysteward_feed_source_py_module, "_root", lambda: tmp_path)
 	monkeypatch.setattr(daysteward_feed_source_py_module, "_now", lambda: _NOW)
-	monkeypatch.setattr(daysteward_registerbook_source_py_module, "record", lambda source: _record(tmp_path, name=source))
+	monkeypatch.setattr(daysteward_registerbook_source_py_module, "record", lambda source: _record(source))
 	_kept(tmp_path, name="Team Calendar", address=_ADDRESS)
 	return tmp_path
 
@@ -500,3 +512,29 @@ def test_the_py_script_exits_1_and_says_why_on_a_feed_it_cannot_read(serve, caps
 	serve(body=b"<html></html>")
 	assert daysteward_feed_source_py_script.main(["--source", "Team Calendar"]) == 1
 	assert "is not a calendar feed" in json.loads(capsys.readouterr().out)["error"]
+
+
+def test_a_feed_uses_the_address_at_the_opening_commit_even_after_an_edit(serve, grove) -> None:
+	commit = artifact_history_py_module.snapshot().commit
+	_kept(grove, name="Team Calendar", address="https://example.test/new.ics")
+	(grove / _path("Team Calendar")).write_text("Still editing.", encoding="utf-8")
+	asked = serve(_DENTIST)
+	daysteward_feed_source_py_module.read_feed("Team Calendar", commit=commit)
+	daysteward_feed_source_py_module.read_feed("Team Calendar")
+	assert asked == [_ADDRESS, "https://example.test/new.ics"]
+
+
+def test_a_private_feed_address_stays_out_of_the_history_and_the_reply(serve, grove) -> None:
+	key = "DAYSTEWARD_REGISTERBOOK_SOURCE_TEAM_CALENDAR"
+	_kept(grove, name="Team Calendar", address=f"env:{key}")
+	asked = serve(_DENTIST)
+	with pytest.raises(ValueError, match=key):
+		daysteward_feed_source_py_module.read_feed("Team Calendar")
+	assert not asked
+	private = "https://feed.example.test/issued-during-setup.ics"
+	(grove / ".env").write_text(f"{key}={private}\n", encoding="utf-8")
+	result = daysteward_feed_source_py_module.read_feed("Team Calendar")
+	assert asked == [private]
+	assert private not in artifact_history_py_module.snapshot().read_text(_path("Team Calendar"))
+	assert private not in json.dumps(result)
+	assert private not in (grove / result["file"]).read_text(encoding="utf-8")

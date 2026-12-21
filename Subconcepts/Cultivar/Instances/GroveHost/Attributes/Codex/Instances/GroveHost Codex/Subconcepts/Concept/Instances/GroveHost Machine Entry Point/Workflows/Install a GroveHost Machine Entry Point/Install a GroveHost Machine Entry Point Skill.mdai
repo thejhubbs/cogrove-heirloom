@@ -26,7 +26,7 @@ Read `@GroveHost Machine Entry Point` and `@GroveHost Machine Entry Point Standa
 
 `@Command - Run` `@Check a GroveHost Machine Entry Point Py Script Wrapper`. The check reads the current settings without changing anything, so repeat it as often as needed. The report includes the check results, the main configuration to install and the contents and destination of each file in `machine_files`. Before changing anything on the `@Machine`, tell `@The User` what the report found missing.
 
-If the error message names a different folder, run the check there. If the check needs a `@GroveHost Machine Entry Point - Address`, agree on one with `@The User` and save it using `@GroveHost Machine Entry Point File Template`. Outside an `@Orchard` there is nothing to install.
+If the error message names a different folder, run the check there. If the check needs a `@GroveHost Machine Entry Point - Address`, first check the `@GroveHost Machine Entry Point Artifact` for a draft with `@Artifact History Py Script Wrapper - Check Invocation` and leave any draft with its author. Then agree on an address with `@The User` and save it using `@GroveHost Machine Entry Point File Template`. Submit the declaration alone with `@Commit a Writeset` in the `@Heirloom`. Repeat the check only after `artifact_history` in `@Commit a Writeset Py Script Wrapper - Returns` confirms that path and its private commit ID. Otherwise stop and tell `@The User` which file remains to commit. Outside an `@Orchard` there is nothing to install.
 
 ### Where It Ends Early
 

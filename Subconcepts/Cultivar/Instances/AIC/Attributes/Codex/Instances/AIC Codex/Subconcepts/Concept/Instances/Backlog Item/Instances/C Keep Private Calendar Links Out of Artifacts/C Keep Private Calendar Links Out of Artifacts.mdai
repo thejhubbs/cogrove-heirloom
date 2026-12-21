@@ -1,0 +1,43 @@
+# C Keep Private Calendar Links Out of Artifacts
+
+Reading a calendar's preferences can give an `@Agent` the private link that grants access to the calendar.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Pre-Review
+
+---
+
+## Outcome
+
+`@DaySteward` can fetch a private feed while its address stays in `@Env File`. Setup, sync, saved errors and restored preferences reveal no secret. A public feed still takes an ordinary address.
+
+---
+
+## Findings
+
+### Setup Puts the Secret Beside the Preferences
+
+`@DaySteward Feed Source - Address` says the link alone may grant access. `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Write Its Artifact - Secrets` asks `@The User` to paste it into the source. `@Sync a DaySteward RegisterBook Source Skill - The Steps - Read the Rules` then asks the `@Agent` to read that same file.
+
+### An Edit Leaves the Earlier Address in History
+
+`@Artifact History` keeps earlier versions on the machine. `@Artifact Standard - Private - A Secret Goes in Env File` reserves `@Env File` for values only `@The User` may see.
+
+---
+
+## Open Questions
+
+### How Should a Source Identify a Private Feed?
+
+The proposal gives `@DaySteward Feed Source File Template` a key that `@DaySteward Feed Source Py Module` resolves at fetch time. A dummy private link would show what reaches the source and its history through setup, sync and restore. A missing key or failed fetch should identify the source without printing the address.
+
+### How Can an Older Source Be Restored Safely?
+
+A restored copy can still contain the link. The owner needs a way to replace it before an `@Agent` reads the preferences again.

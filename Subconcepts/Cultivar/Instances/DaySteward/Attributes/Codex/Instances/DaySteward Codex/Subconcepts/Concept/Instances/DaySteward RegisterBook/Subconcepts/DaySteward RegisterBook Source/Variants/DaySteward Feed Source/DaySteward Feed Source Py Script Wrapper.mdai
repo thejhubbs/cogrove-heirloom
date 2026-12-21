@@ -10,6 +10,7 @@ Read a calendar feed for the requested days ahead and write each occurrence to a
 pycli daysteward_feed_source_py_script
 	--source <The feed's name>
 	[--days <Days ahead to read>]
+	[--commit <Private commit>]
 ```
 
 ---
@@ -41,6 +42,16 @@ int
 #### Default
 
 30
+
+### commit
+
+#### Description
+
+Use the private commit returned by `@Sync a DaySteward RegisterBook Source Py Script Wrapper - Returns - Open`, so the address comes from the same version as the preferences. An `env:` address takes its value from `@Env File` when the source is read.
+
+#### Type
+
+str
 
 ---
 

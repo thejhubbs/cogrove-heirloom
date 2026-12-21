@@ -1,7 +1,6 @@
 import cultivar_py_module
 import py_lib_py_module
 import rename_a_concept_py_module
-import sync_probe_caches_py_module
 
 
 def rename(*, old_name: str, new_name: str) -> dict:
@@ -25,9 +24,6 @@ def rename(*, old_name: str, new_name: str) -> dict:
 			),
 		}
 	)
-	# A `@Probe Cache` output holds each path as it was read before the
-	# rename, and a name reaches its file through one.
-	sync_probe_caches_py_module.generate_all()
 	return {
 		"old_name": old_name,
 		**result,

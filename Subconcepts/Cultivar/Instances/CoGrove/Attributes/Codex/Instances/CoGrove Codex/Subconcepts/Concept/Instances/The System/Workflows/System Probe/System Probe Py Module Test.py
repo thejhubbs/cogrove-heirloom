@@ -1,4 +1,5 @@
 import inspect
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -7,8 +8,11 @@ import pytest
 import py_bootstrap  # noqa: F401
 
 import concept_py_module
+import artifact_history_py_module
 from mdai_file_py_module import MdaiFile
 import system_probe_py_module
+import system_probe_py_script
+import version_control_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -379,7 +383,7 @@ def test_two_fitting_readings_are_an_error_naming_each(test_grove: Path) -> None
 	_write(test_grove / _SHOP_ROOT / "Subconcepts/Returns/Returns.mdai")
 	_write(test_grove / _SHOP_ROOT / "Subconcepts/Returns/Returns Review Scratch.mdai")
 
-	shop = _under_the_shop(system_probe_py_module.scan_system_probe_records())
+	shop = _under_the_shop(system_probe_py_module.scan_system_probe_records(on_disk=True))
 
 	reason = _unclassified_reason(shop["Subconcepts/Returns/Returns Review Scratch.mdai"])
 	assert "'Review Scratch' -> `@Returns`" in reason
@@ -434,7 +438,7 @@ def test_each_filter_is_a_flag_of_the_py_script_wrapper() -> None:
 	py_script_wrapper = MdaiFile.from_path(Path(system_probe_py_module.__file__).with_name("System Probe Py Script Wrapper.mdai"))
 	flags = [argument.id for argument in py_script_wrapper.mdai_table("Arguments Table").rows]
 	assert {flag.replace("-", "_") for flag in flags} == filters
-	for flag in flags:
+	for flag in set(flags) - {"on-disk"}:
 		assert set(system_probe_py_module.translate_filter(f"--{flag} x")) == {flag.replace("-", "_")}
 
 
@@ -469,6 +473,65 @@ def test_the_choices_hold_every_facet_its_ancestors_spec_and_asset() -> None:
 # ---------------------------------------------------------------------------
 # Integration Tests
 # ---------------------------------------------------------------------------
+
+# The shop and the sale are committed separately. While both are being
+# edited, the editor sees the drafts and the next reader sees both originals.
+def test_the_command_reads_committed_files_unless_asked_for_drafts(test_grove: Path, capsys) -> None:
+	spec = f"{_SHOP_ROOT}/Gadget Shop.mdai"
+	sale = f"{_SHOP_ROOT}/Artifacts/First Sale/First Sale.mdai"
+	_write(test_grove / spec, text="# Gadget Shop\n\nOpen.\n")
+	version_control_py_module.commit_paths([spec], message="Open the shop")
+	artifact_history_py_module.save_changes({sale: b"# First Sale\n\nOne.\n"}, message="Make a sale")
+	_write(test_grove / spec, text="# Gadget Shop\n\nClosed.\n")
+	_write(test_grove / sale, text="# First Sale\n\nTwo.\n")
+
+	def definitions(*flags: str) -> dict:
+		assert system_probe_py_script.main(["--cultivar", "Gadget Shop", *flags]) == 0
+		return {r["path"]: r["definition"] for r in json.loads(capsys.readouterr().out)["system_probe_records"]}
+
+	assert definitions() == {spec: "Open.", sale: "One."}
+	assert definitions("--on-disk") == {spec: "Closed.", sale: "Two."}
+	version_control_py_module.commit_paths([spec], message="Close the shop")
+	assert definitions() == {spec: "Closed.", sale: "One."}
+
+
+# The shop moves in the folder. An earlier tree still names its old
+# location, the price list and the note's original owner.
+def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) -> None:
+	spec = "Subconcepts/Fancy Gadget/Fancy Gadget.mdai"
+	price = "Subconcepts/Fancy Gadget/price-list.json"
+	note = "Subconcepts/Fancy Gadget/Orders Scratch.mdai"
+	for path in (spec, price, note):
+		_write(test_grove / _SHOP_ROOT / path, text=_TEXT.get(path))
+	_write(test_grove / "Gadget Shop Sign.md")
+	head = version_control_py_module.commit_paths([_SHOP_ROOT, "Gadget Shop Sign.md"], message="Open the shop")
+	files = version_control_py_module.files_at(commit=head)
+	shop_folder = test_grove / _SHOP_ROOT
+	shop_folder.rename(shop_folder.with_name("New Shop"))
+	(test_grove / "Gadget Shop Sign.md").unlink()
+	shop = _under_the_shop(system_probe_py_module.probe_system(cultivar=["Gadget Shop"])["system_probe_records"])
+	assert shop[spec]["structural_error"] is None
+	assert shop[note]["facet"] == "scratch"
+	assert shop[price]["facet"] == "asset"
+	with pytest.raises(RuntimeError, match="Gadget Shop"):
+		system_probe_py_module.probe_system(cultivar=["Gadget Shop"], on_disk=True)
+	version_control_py_module.commit_paths(["."], message="Move the shop")
+	assert not _under_the_shop(system_probe_py_module.scan_system_probe_records())
+	assert _under_the_shop(system_probe_py_module.scan_system_probe_records(files=files, artifacts={})) == shop
+
+
+# A new `@Facet` takes effect only when its declaration is committed.
+def test_the_facet_vocabulary_follows_the_selected_files(test_grove: Path) -> None:
+	_write(concept_py_module.path_to_concept("Scratch") / "Variants/Order Note/Order Note.mdai")
+	_write(test_grove / _SHOP_ROOT / "Gadget Shop Order Note.mdai")
+	with pytest.raises(ValueError, match="order_note"):
+		system_probe_py_module.probe_system(facet=["order_note"])
+	assert _file_names(system_probe_py_module.probe_system(facet=["order_note"], on_disk=True)) == [
+		"Gadget Shop Order Note.mdai"
+	]
+	version_control_py_module.commit_paths(["."], message="File the order")
+	assert _file_names(system_probe_py_module.probe_system(facet=["order_note"])) == ["Gadget Shop Order Note.mdai"]
+
 
 # We probe a shop in which each special kind of `@Facet` is held by a `@Concept`...
 
@@ -638,7 +701,7 @@ def grove_system_probe_records(open_test_grove, tmp_path_factory: pytest.TempPat
 			_write(grove / _SHOP_ROOT / path, text=_TEXT.get(path))
 		for path, text in _ROOT_FILES.items():
 			_write(grove / path, text=text)
-		yield system_probe_py_module.scan_system_probe_records()
+		yield system_probe_py_module.scan_system_probe_records(on_disk=True)
 
 
 # Each `@System Probe - Record` of the shop, keyed by the path of its file under the shop.
