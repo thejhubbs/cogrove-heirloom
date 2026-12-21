@@ -644,6 +644,47 @@ bool
 
 ---
 
+## files_at
+
+Read the names and bytes of the files at one commit without touching the index or the working folder.
+
+### Use
+
+```
+files_at(
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[str, bytes]
+
+---
+
 ## text_at
 
 The text of this file at the given commit, or `None` if the path was absent.

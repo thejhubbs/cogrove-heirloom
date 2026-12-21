@@ -21,6 +21,20 @@ import version_control_remote_py_module
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
+def test_files_at_reads_one_committed_tree(grove: Path) -> None:
+	name = "line\nbreak"
+	(grove / name).write_bytes(b"\0one\xff")
+	commit = version_control_py_module.commit_paths([name], message="first")
+	(grove / name).unlink()
+	_write(grove, rel="new")
+	_git("add", "-A", root=grove)
+	files = version_control_py_module.files_at(commit=commit)
+	assert files[name] == b"\0one\xff"
+	assert "new" not in files
+	with pytest.raises(RuntimeError):
+		version_control_py_module.files_at(commit="f" * 40)
+
+
 def test_a_listed_name_is_kept_whole_whatever_it_holds(grove: Path) -> None:
 	_write(grove, rel="a name.txt")
 	_write(grove, rel="line\nbreak.txt")

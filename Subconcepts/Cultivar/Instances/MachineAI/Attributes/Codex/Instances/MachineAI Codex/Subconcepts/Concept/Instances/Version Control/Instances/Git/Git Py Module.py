@@ -63,6 +63,39 @@ def read_bytes(*args: str, root: Path | None = None, data: bytes | None = None) 
 	return result.stdout
 
 
+def files_at(*, commit: str, history: Path | None = None, root: Path | None = None) -> dict[str, bytes]:
+	if not re.fullmatch(r"[0-9a-fA-F]{7,64}", commit):
+		raise ValueError(f"Expected a commit id: {commit!r}")
+	options = [f"--git-dir={history}"] if history is not None else []
+	# Read the names and objects from one tree. A staged or later change
+	# to a path cannot alter the answer, even between the two calls.
+	entries = []
+	for row in read(*options, "ls-tree", "-rz", commit, root=root).split("\0"):
+		if row:
+			info, path = row.split("\t", 1)
+			mode, kind, oid = info.split()
+			if kind != "blob" or mode == "120000":
+				raise RuntimeError(f"Expected a regular file at {path}")
+			entries.append((oid, path))
+	if not entries:
+		return {}
+	objects = read_bytes(
+		*options, "cat-file", "--batch", root=root,
+		data="".join(f"{oid}\n" for oid, _ in entries).encode("ascii"),
+	)
+	contents = {}
+	offset = 0
+	for oid, path in entries:
+		start = objects.index(b"\n", offset) + 1
+		header = objects[offset:start - 1].decode("ascii")
+		if not header.startswith(f"{oid} blob "):
+			raise RuntimeError(f"Could not read {path} in {commit}")
+		end = start + int(header.split()[-1])
+		contents[path] = objects[start:end]
+		offset = end + 1
+	return contents
+
+
 def setting(key: str, *, root: Path | None = None, local: bool = False) -> str | None:
 	scope = ["--local"] if local else []
 	result = run("config", *scope, "--get", key, root=root)

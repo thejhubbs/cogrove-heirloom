@@ -102,6 +102,10 @@ def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:
 	return bool(git_py_module.read_paths("--literal-pathspecs", "ls-tree", "--name-only", "-z", commit, "--", path, root=root))
 
 
+def files_at(*, commit: str, root: Path | None = None) -> dict[str, bytes]:
+	return git_py_module.files_at(commit=commit, root=root)
+
+
 def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
 	if not holds_path(path, commit=commit, root=root):
 		return None
