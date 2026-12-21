@@ -371,7 +371,7 @@ def test_discovery_takes_the_name_and_definition_from_the_same_commit(test_grove
 	draft.write_text("# Draft\n\nNew.\n", encoding="utf-8")
 	moved = draft.relative_to(test_grove).as_posix()
 	private = {r["path"]: r["definition"] for r in artifact_history_py_module.records()}
-	edit = {r["path"]: r["definition"] for r in system_probe_py_module.scan_system_probe_records()}
+	edit = {r["path"]: r["definition"] for r in system_probe_py_module.scan_system_probe_records(on_disk=True)}
 	assert private[rel] == "Original." and moved not in private
 	assert edit[moved] == "New." and rel not in edit
 

@@ -393,7 +393,7 @@ def test_a_hook_takes_the_private_name_and_text_from_one_commit(library: Path, t
 	assert _answer(heading_hook_py_module.collect(_OVERDUE), concept="Guest Book").endswith("closing.")
 	book.unlink()
 	_write(test_grove / visitors, text=_GUEST_BOOK_TEXT.replace("Guest Book", "Visitors").replace("closing", "noon"))
-	assert visitors in {r["path"] for r in system_probe_py_module.scan_system_probe_records()}
+	assert visitors in {r["path"] for r in system_probe_py_module.scan_system_probe_records(on_disk=True)}
 	discover = artifact_history_py_module.records
 
 	def change_after_listing():

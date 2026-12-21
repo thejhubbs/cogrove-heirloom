@@ -3,6 +3,7 @@ import shlex
 from pathlib import Path
 
 import py_bootstrap
+import artifact_history_py_module
 import asset_py_module
 import concept_py_module
 import mdai_file_py_module
@@ -29,8 +30,8 @@ def facet_choices() -> tuple[str, ...]:
 
 
 # Longest-first so the suffix of a compound `@Facet` wins over a bare one.
-def _facet_chain_suffixes_by_length() -> tuple[str, ...]:
-	return tuple(sorted(_facet_chains(), key=len, reverse=True))
+def _facet_chain_suffixes_by_length(paths: frozenset[str]) -> tuple[str, ...]:
+	return tuple(sorted(_facet_chains(paths=paths), key=len, reverse=True))
 
 
 
@@ -48,9 +49,20 @@ def probe_system(
 	name_glob: str | None = None,
 	filetype: list[str] | None = None,
 	system_probe_records: list[dict] | None = None,
+	on_disk: bool = False,
 ) -> dict:
+	if system_probe_records is None:
+		system_probe_records = scan_system_probe_records(on_disk=on_disk)
 	if facet:
-		unknown = sorted(set(facet) - set(facet_choices()))
+		# Use the vocabulary of the scan, including a declared but unused
+		# `@Facet`. A caller may also give us just a subset of the records.
+		names = {
+			name for record in system_probe_records
+			if (chain := record.get("concept_chain")) and chain[0] == "facet"
+			for name in chain
+		}
+		choices = names | {"spec", "asset"} if names else set(facet_choices())
+		unknown = sorted(set(facet) - choices)
 		if unknown:
 			raise ValueError(
 				f"unknown facet value(s): {', '.join(unknown)}."
@@ -61,13 +73,11 @@ def probe_system(
 			raise ValueError(
 				f"unknown concept-kind value(s): {', '.join(unknown)}."
 			)
-	# Validate each named `@Cultivar` up front; unknown names refuse loudly.
 	if cultivar:
+		known = {record["cultivar"] for record in system_probe_records}
 		for name in cultivar:
-			cultivar_py_module.resolve_cultivar(name)
-
-	if system_probe_records is None:
-		system_probe_records = scan_system_probe_records()
+			if name not in known:
+				raise RuntimeError(f"unknown `@Cultivar` {name!r}")
 
 	facet_set = set(facet) if facet else None
 	concept_kind_set = set(concept_kind) if concept_kind else None
@@ -102,49 +112,52 @@ def probe_system(
 	}
 
 
-def scan_system_probe_records(*, artifacts: dict[str, bytes] | None = None) -> list[dict]:
-	grove_folder_root = py_bootstrap.GROVE_FOLDER_ROOT.resolve()
-	if artifacts is None:
-		allowed_files = py_lib_py_module.listed_set()
+def scan_system_probe_records(
+	*,
+	on_disk: bool = False,
+	files: dict[str, bytes] | None = None,
+	artifacts: dict[str, bytes] | None = None,
+) -> list[dict]:
+	root = py_bootstrap.GROVE_FOLDER_ROOT
+	if on_disk and files is not None:
+		raise ValueError("Choose either the files on disk or a supplied tree")
+	if not on_disk and files is None and artifacts is None:
+		files = version_control_py_module.files_at(commit=version_control_py_module.current_commit())
+	if files is None:
+		listed = py_lib_py_module.listed_paths() if artifacts is None else version_control_py_module.listed_paths()
+		paths = {path for path in listed if (root / path).is_file()}
 	else:
-		# A reader replaces both discovery and contents, so a draft addition
-		# or removal cannot change the names it sees.
-		allowed_files = {
-			grove_folder_root / rel for rel in version_control_py_module.listed_paths()
-			if not py_lib_py_module.is_artifact_path(rel)
-		}
-		allowed_files.update(grove_folder_root / rel for rel in artifacts)
+		paths = set(files)
+		if artifacts is None:
+			private = artifact_history_py_module.snapshot()
+			artifacts = {path: private.read_bytes(path) for path in private.paths()}
+	if artifacts is not None:
+		paths = {path for path in paths if not py_lib_py_module.is_artifact_path(path)} | artifacts.keys()
 
 	system_probe_records: list[dict] = []
 	contents_by_path: dict[str, str] = {}
-
-	for abs_path in sorted(allowed_files):
-		cultivar_root = cultivar_py_module.find_cultivar_root(abs_path)
-		if cultivar_root is None:
-			# A file no `@Cultivar` holds is a `@System Probe - Root File`:
-			# it takes the `@Cultivar` of whatever claims it, in
-			# `_finalize_system_probe_records`.
+	prefix = py_bootstrap.CULTIVAR_INSTANCES + "/"
+	ecosystem = frozenset(path for path in paths if path.startswith(prefix))
+	for grove_path in sorted(paths):
+		abs_path = root / grove_path
+		source = artifacts if artifacts is not None and grove_path in artifacts else files
+		if grove_path not in ecosystem:
 			system_probe_records.append(_root_file_system_probe_record(
-				abs_path=abs_path,
-				grove_path=abs_path.relative_to(grove_folder_root).as_posix(),
+				abs_path=abs_path, grove_path=grove_path, files=source,
 			))
 			continue
-		# is_in_walk_scope only reads suffix/stem — abs path is fine.
 		if not cultivar_py_module.is_in_walk_scope(abs_path):
 			continue
-		grove_path = abs_path.relative_to(grove_folder_root).as_posix()
+		cultivar = grove_path.removeprefix(prefix).split("/", 1)[0]
 		try:
-			if artifacts is not None and grove_path in artifacts:
-				contents = artifacts[grove_path].decode("utf-8")
-			else:
-				contents = abs_path.read_text(encoding="utf-8")
+			contents = source[grove_path].decode("utf-8") if source is not None else abs_path.read_text(encoding="utf-8")
 		except (UnicodeDecodeError, OSError) as exc:
-			if artifacts is None or grove_path not in artifacts or abs_path.suffix != ".mdai":
+			if source is None or abs_path.suffix != ".mdai":
 				continue
 			# Readers still need the committed name. An unreadable source
 			# must not look like an absent one or hide other sources.
 			broken = _build_system_probe_record(
-				abs_path=abs_path, grove_path=grove_path, cultivar=cultivar_root.name, contents=None,
+				abs_path=abs_path, grove_path=grove_path, cultivar=cultivar, contents=None, paths=ecosystem,
 			)
 			broken["structural_error"] = f"Cannot read committed {grove_path}: {exc}"
 			system_probe_records.append(broken)
@@ -153,12 +166,15 @@ def scan_system_probe_records(*, artifacts: dict[str, bytes] | None = None) -> l
 		system_probe_record = _build_system_probe_record(
 			abs_path=abs_path,
 			grove_path=grove_path,
-			cultivar=cultivar_root.name,
+			cultivar=cultivar,
 			contents=contents,
+			paths=ecosystem,
 		)
 		system_probe_records.append(system_probe_record)
 
-	_finalize_system_probe_records(system_probe_records, contents_by_path=contents_by_path)
+	_finalize_system_probe_records(
+		system_probe_records, contents_by_path=contents_by_path, paths=paths, ecosystem=ecosystem
+	)
 	system_probe_records.sort(key=lambda r: (r["cultivar"] or "", r["path"]))
 	return system_probe_records
 
@@ -171,7 +187,7 @@ def _is_cultivar_instance_folder(folder: Path) -> bool:
 	return folder.parent == py_bootstrap.GROVE_FOLDER_ROOT / py_bootstrap.CULTIVAR_INSTANCES
 
 
-def _concept_chain_from_folder(concept_folder: Path) -> list[str]:
+def _concept_chain_from_folder(concept_folder: Path, *, paths: frozenset[str]) -> list[str]:
 	# The `concept_chain` of a `@System Probe - Record`: the trailing Variants/ ancestry of the
 	# `@Concept - Folder`, ending at the `@Concept` itself. The
 	# `@Cultivar - Name` stands in for the `@Concept` the `@Cultivar` is, so a
@@ -189,11 +205,11 @@ def _concept_chain_from_folder(concept_folder: Path) -> list[str]:
 	parts = (cur.name, *reversed(parts_rev))
 	return [
 		py_lib_py_module.identifier_from_concept(name)
-		for name in _folder_ancestry(parts)
+		for name in _folder_ancestry(parts, paths=paths)
 	]
 
 
-def _classify_path(abs_path: Path) -> dict[str, str | None]:
+def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | None]:
 	parent = abs_path.parent
 	stem = abs_path.stem
 
@@ -206,6 +222,7 @@ def _classify_path(abs_path: Path) -> dict[str, str | None]:
 			facet="spec",
 			facet_chain=["spec"],
 			concept_folder=parent,
+			paths=paths,
 		)
 
 	# Case 2: a `@Facet` that is no `@Spec` (filename suffix match). The name of one `@Facet` nests in another as
@@ -214,13 +231,13 @@ def _classify_path(abs_path: Path) -> dict[str, str | None]:
 	# only classifications that pass the parent-folder rules; error loudly on 0
 	# or many viable results.
 	matching_suffixes = [
-		suf for suf in _facet_chain_suffixes_by_length() if stem.endswith(suf)
+		suf for suf in _facet_chain_suffixes_by_length(paths) if stem.endswith(suf)
 	]
 	if matching_suffixes:
 		viable: list[tuple[str, dict[str, str | None]]] = []
 		errors: list[str] = []
 		for suf in matching_suffixes:
-			result = _classify_by_suffix(stem, matched_suffix=suf, parent=parent)
+			result = _classify_by_suffix(stem, matched_suffix=suf, parent=parent, paths=paths)
 			err = result.get("structural_error")
 			if err is None:
 				viable.append((suf, result))
@@ -251,9 +268,10 @@ def _classify_by_suffix(
 	*,
 	matched_suffix: str,
 	parent: Path,
+	paths: frozenset[str],
 ) -> dict[str, str | None]:
 	prefix = stem[: -len(matched_suffix)]
-	chain = _facet_chains()[matched_suffix]
+	chain = _facet_chains(paths=paths)[matched_suffix]
 	facet = chain[-1]
 
 	# Scratch skips the prefix == parent rule: its prefix names the note,
@@ -266,7 +284,7 @@ def _classify_by_suffix(
 	# note name is not a graph node, so it has no is-a ancestry.
 	if facet == "scratch":
 		spec_path = parent / f"{parent.name}.mdai"
-		if spec_path.is_file():
+		if py_lib_py_module.grove_path(spec_path) in paths:
 			return {
 				"facet": "scratch",
 				"facet_chain": chain,
@@ -292,6 +310,7 @@ def _classify_by_suffix(
 				facet=facet,
 				facet_chain=chain,
 				concept_folder=parent,
+				paths=paths,
 			)
 		return _structural_error(
 			f"`@Facet` at `@Cultivar` root has prefix {prefix!r} but the "
@@ -305,6 +324,7 @@ def _classify_by_suffix(
 			facet=facet,
 			facet_chain=chain,
 			concept_folder=parent,
+			paths=paths,
 		)
 
 	return _structural_error(
@@ -341,12 +361,13 @@ def _with_kind(
 	facet: str,
 	facet_chain: list[str],
 	concept_folder: Path,
+	paths: frozenset[str],
 ) -> dict[str, str | None]:
 	base: dict[str, str | None] = {
 		"facet": facet,
 		"facet_chain": facet_chain,
 		"concept": concept_name,
-		"concept_chain": _concept_chain_from_folder(concept_folder),
+		"concept_chain": _concept_chain_from_folder(concept_folder, paths=paths),
 		"structural_error": None,
 	}
 
@@ -424,23 +445,10 @@ def _passes_filters(
 # Declared-asset classification
 # ---------------------------------------------------------------------------
 
-def _spec_contents(
-	spec_path: str,
-	*,
-	contents_by_path: dict[str, str] | None,
-) -> str:
-	if contents_by_path is not None:
-		return contents_by_path.get(spec_path, "")
-	try:
-		return (py_bootstrap.GROVE_FOLDER_ROOT / spec_path).read_text(encoding="utf-8")
-	except (UnicodeDecodeError, OSError):
-		return ""
-
-
 def _build_declared_assets_map(
 	system_probe_records: list[dict],
 	*,
-	contents_by_path: dict[str, str] | None = None,
+	contents_by_path: dict[str, str],
 ) -> dict[str, tuple[dict, str]]:
 	# Each file an `@Asset - Assets Table Section` claims, by its `@Grove - Path`,
 	# keyed to the `@Spec` that claims it and the path its row gives. A file
@@ -451,9 +459,7 @@ def _build_declared_assets_map(
 			continue
 		spec_path = system_probe_record["path"]
 		try:
-			paths = asset_py_module.parse_assets_table(
-				_spec_contents(spec_path, contents_by_path=contents_by_path)
-			)
+			paths = asset_py_module.parse_assets_table(contents_by_path.get(spec_path, ""))
 		except (mdai_file_py_module.MdaiAmbiguousAddressError, ValueError) as error:
 			system_probe_record["structural_error"] = str(error)
 			continue
@@ -498,10 +504,11 @@ def _take_concept(system_probe_record: dict, *, owner: dict, facet_chain: list[s
 def _flag_missing_declared_assets(
 	*,
 	declared_map: dict[str, tuple[dict, str]],
+	paths: set[str],
 ) -> None:
 	missing_by_spec: dict[str, tuple[dict, list[str]]] = {}
 	for grove_path, (spec_system_probe_record, path) in sorted(declared_map.items()):
-		if (py_bootstrap.GROVE_FOLDER_ROOT / grove_path).is_file():
+		if grove_path in paths:
 			continue
 		entry = missing_by_spec.setdefault(spec_system_probe_record["path"], (spec_system_probe_record, []))
 		entry[1].append(path)
@@ -523,11 +530,12 @@ _UNCLAIMED_ROOT_FILE = (
 )
 
 
-def _root_file_system_probe_record(*, abs_path: Path, grove_path: str) -> dict:
+def _root_file_system_probe_record(*, abs_path: Path, grove_path: str, files: dict[str, bytes] | None) -> dict:
 	mdai_file_title, definition = (None, None)
 	if abs_path.suffix == ".mdai":
 		try:
-			document = mdai_file_py_module.MdaiFile.from_text(abs_path.read_text(encoding="utf-8"))
+			text = files[grove_path].decode("utf-8") if files is not None else abs_path.read_text(encoding="utf-8")
+			document = mdai_file_py_module.MdaiFile.from_text(text)
 			mdai_file_title, definition = document.mdai_file_title, document.definition
 		except (UnicodeDecodeError, OSError):
 			pass
@@ -558,14 +566,14 @@ _PROBE_CACHE_OUTPUT_SUFFIX = " Probe Cache Output"
 def _root_probe_cache_outputs(
 	system_probe_records: list[dict],
 	*,
-	contents_by_path: dict[str, str] | None,
+	contents_by_path: dict[str, str],
 ) -> dict[str, dict]:
 	outputs: dict[str, dict] = {}
 	for system_probe_record in system_probe_records:
 		if system_probe_record["facet"] != "probe_cache":
 			continue
 		document = mdai_file_py_module.MdaiFile.from_text(
-			_spec_contents(system_probe_record["path"], contents_by_path=contents_by_path)
+			contents_by_path.get(system_probe_record["path"], "")
 		)
 		try:
 			section = document.get_mdai_heading(_CACHE_DECLARATION, required=False)
@@ -580,10 +588,11 @@ def _root_probe_cache_outputs(
 def _apply_root_probe_cache_output_classification(
 	system_probe_records: list[dict],
 	*,
-	contents_by_path: dict[str, str] | None,
+	contents_by_path: dict[str, str],
+	ecosystem: frozenset[str],
 ) -> None:
 	outputs = _root_probe_cache_outputs(system_probe_records, contents_by_path=contents_by_path)
-	facet_chain = _facet_chains()[_PROBE_CACHE_OUTPUT_SUFFIX]
+	facet_chain = _facet_chains(paths=ecosystem)[_PROBE_CACHE_OUTPUT_SUFFIX]
 	for system_probe_record in system_probe_records:
 		if system_probe_record["cultivar"] is not None:
 			continue
@@ -595,16 +604,18 @@ def _apply_root_probe_cache_output_classification(
 def _finalize_system_probe_records(
 	system_probe_records: list[dict],
 	*,
-	contents_by_path: dict[str, str] | None = None,
+	contents_by_path: dict[str, str],
+	paths: set[str],
+	ecosystem: frozenset[str],
 ) -> None:
 	declared_map = _build_declared_assets_map(
 		system_probe_records, contents_by_path=contents_by_path
 	)
 	_apply_declared_asset_classification(system_probe_records, declared_map=declared_map)
 	_apply_root_probe_cache_output_classification(
-		system_probe_records, contents_by_path=contents_by_path
+		system_probe_records, contents_by_path=contents_by_path, ecosystem=ecosystem
 	)
-	_flag_missing_declared_assets(declared_map=declared_map)
+	_flag_missing_declared_assets(declared_map=declared_map, paths=paths)
 	_flag_unpaired_executable_module_facets(system_probe_records)
 
 
@@ -618,8 +629,9 @@ def _build_system_probe_record(
 	grove_path: str,
 	cultivar: str,
 	contents: str | None,
+	paths: frozenset[str],
 ) -> dict:
-	classification = _classify_path(abs_path)
+	classification = _classify_path(abs_path, paths=paths)
 	if abs_path.suffix == ".mdai" and contents is not None:
 		document = mdai_file_py_module.MdaiFile.from_text(contents)
 		mdai_file_title, definition = document.mdai_file_title, document.definition

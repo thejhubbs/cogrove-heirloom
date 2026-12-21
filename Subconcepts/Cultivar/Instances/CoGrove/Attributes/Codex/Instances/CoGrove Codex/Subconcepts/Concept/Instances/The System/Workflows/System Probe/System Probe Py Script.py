@@ -17,6 +17,7 @@ def main(argv: list[str] | None = None) -> int:
 			parent_concept=args.parent_concept,
 			name_glob=args.name_glob,
 			filetype=args.filetype,
+			on_disk=args.on_disk,
 		)
 		emit_json(result)
 		return 0

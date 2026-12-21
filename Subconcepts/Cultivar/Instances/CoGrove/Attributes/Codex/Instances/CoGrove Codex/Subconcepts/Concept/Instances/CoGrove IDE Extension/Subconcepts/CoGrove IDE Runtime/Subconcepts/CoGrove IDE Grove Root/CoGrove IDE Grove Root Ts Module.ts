@@ -196,7 +196,7 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 		this.onGate = onGate;
 		const name = path.basename(discovery.groveFolderRoot);
 		this.lifecycle = new BuildLifecycle<ProbePayload>({
-			build: () => runProbe(discovery.groveFolderRoot),
+			build: () => runProbe(discovery.groveFolderRoot, { onDisk: true }),
 			logger,
 			label: `probe ${name}`,
 		});

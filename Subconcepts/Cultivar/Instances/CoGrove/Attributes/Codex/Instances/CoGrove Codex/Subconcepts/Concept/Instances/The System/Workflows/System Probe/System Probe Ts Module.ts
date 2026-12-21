@@ -41,12 +41,12 @@ export interface ProbeErrorEnvelope {
 // surface.
 export async function runProbe(
 	groveFolderRoot: string,
-	{ pythonCommand = "python" }: { pythonCommand?: string } = {},
+	{ pythonCommand = "python", onDisk = false }: { pythonCommand?: string; onDisk?: boolean } = {},
 ): Promise<ProbePayload> {
 	try {
 		return await invokePyScript<ProbePayload>("system_probe_py_script", {
 			groveFolderRoot,
-			args: [],
+			args: onDisk ? ["--on-disk"] : [],
 			pythonCommand,
 		});
 	} catch (err) {

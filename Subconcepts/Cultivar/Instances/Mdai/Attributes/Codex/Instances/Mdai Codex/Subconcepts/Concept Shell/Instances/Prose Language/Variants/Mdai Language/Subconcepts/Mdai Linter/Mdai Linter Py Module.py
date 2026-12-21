@@ -113,7 +113,7 @@ def lint_ecosystem(system_probe_records: list[dict] | None = None) -> dict:
 	# spans every listed file's stem, not only `.mdai` ones.
 	# The document loop narrows to `.mdai`. Code suffixes are a second pass.
 	if system_probe_records is None:
-		system_probe_records = probe_system()["system_probe_records"]
+		system_probe_records = probe_system(on_disk=True)["system_probe_records"]
 
 	context = mdai_file_py_module.MdaiResolutionContext.from_system_probe_records(
 		system_probe_records
