@@ -38,6 +38,12 @@ In the `@Heirloom`, give `@Orchard Directory Web Builder Site` to `@GroveHost` a
 
 In any other `@Grove`, ask `@The User` whether it has something to show yet. If it does, run `@Create a Web Builder Site Skill`.
 
+### Final Check
+
+Where the `@Orchard Directory Web Builder Site` is served, compare the names and addresses from `@GroveHost - Takes Part in Grove Setup - Final Check` with both the list at `/api/groves` and the links a browser displays. An entry without an address has no link.
+
+If the list fails to load, say so. If the list loads but differs, name each missing, extra or misdirected entry. If you cannot use a browser, leave the displayed links unverified.
+
 ---
 
 ## Uses
