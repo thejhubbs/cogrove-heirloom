@@ -57,17 +57,19 @@ If the folder breaks a rule in `@GroveHost Site Standard - Declared Folder`, exp
 
 Follow `@Env File Standard - Writing a Value` when you give `@The User` the line from `@GroveHost Site Standard - Password`.
 
-Wait for `@The User` to confirm they have written the password because a `@Grove` that requires a password cannot be served without it. If setup ends without confirmation, warn `@The User` that the next sync, whoever runs it, will stop the `@Grove` from answering until they write the password.
+Wait for `@The User` to confirm they have written the password because a `@Grove` that requires a password cannot be served without it. If setup ends without confirmation, leave the declaration as a draft. Warn `@The User` that a sync still uses the last committed settings. A public `@GroveHost Site` may remain open to everyone until the new declaration is committed and a sync applies it.
 
 ### Commit the Declaration
 
-Run `@Commit a Writeset` in the `@Grove - Primary` with the `@GroveHost Site Artifact` alone. Keep the password in the `.env` file. Check `artifact_history` in `@Commit a Writeset Py Script Wrapper - Returns` for the declaration path and a private commit ID. If either is missing or the save fails, report the path and the reason. Stop before the sync until a retry succeeds.
+Run `@Commit a Writeset` in the `@Grove - Primary` with the `@GroveHost Site Artifact` alone. Keep the password in the `.env` file. Check `artifact_history` in `@Commit a Writeset Py Script Wrapper - Returns` for the declaration path and a private commit ID. If either is missing or the save fails, report the path and the reason. Tell `@The User` that the new settings could not be confirmed and the `@GroveHost Site` may still be public. Stop before the sync until a retry succeeds.
 
 ### Serve It
 
 `@Command - Run` `@Sync a GroveHost Machine Entry Point Py Script Wrapper`. In another `@Grove` of the `@Orchard`, the sync refuses, so run the `@Py CLI - Command - Line` it prints for the `@Heirloom`.
 
-If the sync refuses because the `@Orchard` has no `@GroveHost Machine Entry Point`, leave the declaration in place. The `@Grove` will be served once `@Install a GroveHost Machine Entry Point` runs in the `@Heirloom`.
+Check `ok` in `@Sync a GroveHost Machine Entry Point Py Script Wrapper - Returns`. If the sync refuses or `ok` is false, explain why the new settings could not be confirmed and warn that the `@GroveHost Site` may still be public. Leave the committed declaration in place. If the `@Orchard` lacks a `@GroveHost Machine Entry Point`, explain that `@Install a GroveHost Machine Entry Point` comes next in the `@Heirloom`.
+
+After a successful sync, find this `@Grove` in `groves`. Check `served`, `folder` and `password` against the agreement. Report any difference or `reason` the `@Grove` could not be served. Use `answered` to tell `@The User` whether the address gave the expected response.
 
 Where the `@GroveHost Machine Entry Point - Address` is a domain, a `@Grove` just added may not answer until its certificate arrives.
 
@@ -77,7 +79,7 @@ Where the `@GroveHost Machine Entry Point - Address` is a domain, a `@Grove` jus
 
 The address of the `@Grove` shows what `@The User` chose and asks for a password only if they requested one. The `@GroveHost Site Artifact` contains only those choices. If `@The User` requested a password, they wrote it in the `.env` of the `@Grove` without sharing it in `@AI Chat`. `@The User` knows which username to enter alongside the password under `@GroveHost Site Standard - Password`.
 
-`@The User` has the address of the `@Grove` and knows whether it answered. `@The User` knows that the sync applied their folder and password settings and which other `@Grove`s the sync reported as unserved. If the `@Grove` declares a `@GroveHost Program`, `@The User` knows whether it runs and whether it answered, or why it does not run.
+`@The User` has the address of the `@Grove` and knows whether it answered. `@The User` knows whether the sync applied their folder and password settings and which other `@Grove`s the sync reported as unserved. If the `@Grove` declares a `@GroveHost Program`, `@The User` knows whether it runs and whether it answered, or why it does not run.
 
 If the `@Grove` is still unserved, the declaration remains in place and `@The User` knows why and what still needs to happen.
 
