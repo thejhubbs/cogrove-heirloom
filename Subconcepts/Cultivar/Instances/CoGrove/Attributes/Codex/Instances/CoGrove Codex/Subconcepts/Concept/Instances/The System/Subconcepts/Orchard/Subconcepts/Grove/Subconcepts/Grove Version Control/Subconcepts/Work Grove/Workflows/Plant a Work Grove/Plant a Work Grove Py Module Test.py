@@ -279,17 +279,57 @@ def test_a_refresh_respects_edits_on_both_sides_and_only_uses_committed_files(gr
 		plant_a_work_grove_py_module.refresh_artifacts("alpha", root=grove)
 
 
+def test_retrying_an_interrupted_refresh_finishes_only_the_untouched_copies(grove: Path, steps: list, monkeypatch) -> None:
+	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
+	before = artifact_history_py_module.snapshot(root=work)
+	added = f"{_KEPT}/Artifacts/Added/Added.mdai"
+	gone = f"{_KEPT}/Artifacts/Note/Assets/inner.txt"
+	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
+	card = f"{_DEEP}/Artifacts/Card/Card.mdai"
+	_write(grove / added, text="added")
+	(grove / gone).unlink()
+	_write(grove / note, text="updated")
+	_write(grove / card, text="corrected")
+	head = artifact_history_py_module.commit_paths([added, gone, note, card], message="Refresh the notes", root=grove)
+	write = plant_a_work_grove_py_module.py_lib_py_module.write_closed
+
+	def interrupt(path, *, content):
+		if path.name == "copy" and content == b"corrected":
+			raise OSError("No space left")
+		write(path, content=content)
+
+	with monkeypatch.context() as patch:
+		patch.setattr(plant_a_work_grove_py_module.py_lib_py_module, "write_closed", interrupt)
+		with pytest.raises(OSError, match="No space left"):
+			plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
+	assert artifact_history_py_module.snapshot(root=work) == before
+	assert (work / added).read_text() == "added"
+	assert not (work / gone).exists()
+	assert (work / note).read_text() == "updated"
+	assert (work / card).read_text() == "# Card\n"
+	_write(work / note, text="edited between attempts")
+
+	retried = plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
+	assert retried == {"commit": head, "refreshed": [card], "kept": [note]}
+	assert (work / note).read_text() == "edited between attempts"
+	assert (work / card).read_text() == "corrected"
+	assert artifact_history_py_module.snapshot(root=work).commit == head
+
+
 def test_a_failed_refresh_leaves_the_first_snapshot_in_place(grove: Path, steps: list, monkeypatch) -> None:
 	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
 	before = artifact_history_py_module.snapshot(root=work)
 	cache = artifact_history_py_module.snapshot_folder(root=work)
 	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
+	card = f"{_DEEP}/Artifacts/Card/Card.mdai"
 	_write(grove / note, text="updated")
-	artifact_history_py_module.commit_paths([note], message="Update the note", root=grove)
+	_write(grove / card, text="corrected")
+	artifact_history_py_module.commit_paths([note, card], message="Update the notes", root=grove)
 	rename = Path.rename
 
 	def interrupt(path, target):
 		if path.name == ".commit" and path.parent.name == "snapshot":
+			_write(work / card, text="concurrent edit")
 			with pytest.raises(RuntimeError):
 				artifact_history_py_module.snapshot(root=work)
 			raise OSError("interrupted the refresh")
@@ -301,6 +341,7 @@ def test_a_failed_refresh_leaves_the_first_snapshot_in_place(grove: Path, steps:
 	assert cache.is_dir()
 	assert artifact_history_py_module.snapshot(root=work) == before
 	assert (work / note).read_text() == "# Note\n"
+	assert (work / card).read_text() == "concurrent edit"
 
 
 def test_a_rerun_finishes_a_half_planted_trial_where_it_started(

@@ -88,10 +88,11 @@ def _local(folder: Path, *, path: str) -> Path:
 	return target
 
 
-def _stage_snapshot(*, source: Path, commit: str, stage: Path) -> list[str]:
+def _stage_snapshot(*, source: Path, commit: str, stage: Path) -> tuple[list[str], dict[str, bytes], str | None]:
 	held = set(version_control_py_module.folders_under(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=source))
 	snapshot = artifact_history_py_module.snapshot(root=source)
 	left_behind: set[str] = set()
+	staged = {}
 	for path in snapshot.paths():
 		concept, artifact = work_grove_py_module.artifact_of(path)
 		if concept not in held:
@@ -103,8 +104,9 @@ def _stage_snapshot(*, source: Path, commit: str, stage: Path) -> list[str]:
 		target = _local(stage, path=path)
 		target.parent.mkdir(parents=True, exist_ok=True)
 		py_lib_py_module.write_closed(target, content=data)
+		staged[path] = data
 	(stage / _MARKER).write_text(snapshot.commit or "", encoding="ascii")
-	return sorted(left_behind)
+	return sorted(left_behind), staged, snapshot.commit
 
 
 def _copy_artifacts(*, source: Path, folder: Path, commit: str) -> dict:
@@ -118,7 +120,7 @@ def _copy_artifacts(*, source: Path, folder: Path, commit: str) -> dict:
 		with tempfile.TemporaryDirectory(dir=cache.parent) as temporary:
 			stage = Path(temporary) / "snapshot"
 			stage.mkdir()
-			left_behind = _stage_snapshot(source=source, commit=commit, stage=stage)
+			left_behind, _, _ = _stage_snapshot(source=source, commit=commit, stage=stage)
 			stage.rename(cache)
 	snapshot = artifact_history_py_module.snapshot(root=folder)
 	copied: set[str] = set()
@@ -155,6 +157,21 @@ def _publish_refresh(*, cache: Path, stage: Path) -> None:
 		raise
 
 
+def _refresh_copy(*, source: Path, target: Path, ready: Path, old: bytes | None, new: bytes | None) -> bool:
+	if old is None:
+		return _copy_missing(source=source, target=target)
+	if not target.is_file() or target.read_bytes() != old:
+		return False
+	if new is None:
+		target.unlink()
+	else:
+		py_lib_py_module.write_closed(ready, content=new)
+		if not target.is_file() or target.read_bytes() != old:
+			return False
+		ready.replace(target)
+	return True
+
+
 def refresh_artifacts(name: str, *, root: Path | None = None) -> dict:
 	folder = version_control_worktree_py_module.worktree_root(root=root)
 	if (
@@ -169,40 +186,37 @@ def refresh_artifacts(name: str, *, root: Path | None = None) -> dict:
 		raise PlantAWorkGroveError(f"The snapshot at {cache} is incomplete.")
 	before = artifact_history_py_module.snapshot(root=folder)
 	commit = version_control_py_module.current_commit(root=folder)
+	refreshed = []
+	kept = []
 	with tempfile.TemporaryDirectory(dir=cache.parent) as temporary:
 		stage = Path(temporary) / "snapshot"
 		stage.mkdir()
-		_stage_snapshot(source=source, commit=commit, stage=stage)
-		_publish_refresh(cache=cache, stage=stage)
-
-	after = artifact_history_py_module.snapshot(root=folder)
-	refreshed = []
-	kept = []
-	for path in sorted(set(before.paths()) | set(after.paths())):
-		old = before.read_bytes(path)
-		new = after.read_bytes(path)
-		if old == new:
-			continue
-		target = _local(folder, path=path)
-		if old is None:
-			if not _copy_missing(source=cache / path, target=target):
-				kept.append(path)
+		ready = Path(temporary) / "copy"
+		_, after, selected = _stage_snapshot(source=source, commit=commit, stage=stage)
+		# Keep the old snapshot until every untouched copy is ready. On a
+		# retry, files that reached their destination already need no work.
+		for path in sorted(set(before.paths()) | set(after)):
+			old = before.read_bytes(path)
+			new = after.get(path)
+			if old == new:
 				continue
-		elif not target.is_file() or target.read_bytes() != old:
-			kept.append(path)
-			continue
-		elif new is None:
-			target.unlink()
-		else:
-			with tempfile.TemporaryDirectory(dir=cache.parent) as temporary:
-				ready = Path(temporary) / "copy"
-				py_lib_py_module.write_closed(ready, content=new)
-				if not target.is_file() or target.read_bytes() != old:
-					kept.append(path)
-					continue
-				ready.replace(target)
-		refreshed.append(path)
-	return {"commit": after.commit, "refreshed": refreshed, "kept": kept}
+			target = _local(folder, path=path)
+			if _refresh_copy(source=stage / path, target=target, ready=ready, old=old, new=new):
+				refreshed.append(path)
+			elif (target.read_bytes() if target.is_file() else None) != new:
+				kept.append(path)
+		try:
+			_publish_refresh(cache=cache, stage=stage)
+		except OSError:
+			# Publication restored the old snapshot. Restore only the copies
+			# we changed that still match our writes.
+			for path in refreshed:
+				_refresh_copy(
+					source=cache / path, target=_local(folder, path=path), ready=ready,
+					old=after.get(path), new=before.read_bytes(path),
+				)
+			raise
+	return {"commit": selected, "refreshed": refreshed, "kept": kept}
 
 
 # ---------------------------------------------------------------------------

@@ -92,6 +92,8 @@ dict
 
 Refresh the snapshot under `@Land a Work Grove - A Stale Artifact`. Read one committed version from the `@Grove - Primary` for the `@Concept`s now in the `@Work Grove`. Refresh each editable file that still matches the old snapshot.
 
+The old snapshot stays in effect until the copies are ready. If copying fails, repeat the refresh. The next run skips completed copies and leaves edits made between attempts with their authors.
+
 ### Use
 
 ```
