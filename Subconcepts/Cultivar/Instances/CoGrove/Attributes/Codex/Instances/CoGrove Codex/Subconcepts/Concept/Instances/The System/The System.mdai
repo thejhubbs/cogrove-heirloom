@@ -30,9 +30,9 @@ What `@The System` does, it does from inside a single `@Grove`, and idealistical
 
 ### When a Change Takes Effect
 
-A change to `@The System` takes effect when its author commits it.
+`@The System` is its last commit. Whatever `@The System` runs or hands out comes from that commit.
 
-Until then, `@The System` can help the author make the change. It continues to work as it did at the last commit.
+A draft is something `@The System` can look at, never something it is.
 
 ---
 
