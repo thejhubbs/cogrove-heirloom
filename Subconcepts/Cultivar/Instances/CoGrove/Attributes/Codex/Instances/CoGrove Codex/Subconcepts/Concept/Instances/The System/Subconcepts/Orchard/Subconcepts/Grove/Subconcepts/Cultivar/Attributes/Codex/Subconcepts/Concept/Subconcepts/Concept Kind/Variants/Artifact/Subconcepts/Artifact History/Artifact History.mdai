@@ -22,6 +22,14 @@ The `@Version Control Repository` of the `@Grove` either tracks a file for every
 
 ---
 
+## Keeps the Private Files
+
+`@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`
+
+`@Artifact History` takes the `@Artifact` paths from the original submission and reports which ones it kept. On a failure the author can retry those paths alone. In a `@Work Grove` the report explains how the changes reach the primary folder.
+
+---
+
 ## How an `@Artifact` Reaches It
 
 ### Through `@Commit a Writeset`

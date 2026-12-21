@@ -32,6 +32,25 @@ def _open(*, root: Path | None) -> version_control_repository_py_module.PrivateH
 # Committing
 # ---------------------------------------------------------------------------
 
+def after_writeset(paths: list[str], *, message: str) -> dict | None:
+	private = [path for path in dict.fromkeys(paths) if py_lib_py_module.is_artifact_path(path)]
+	if not private:
+		return None
+	try:
+		if py_lib_py_module.is_work_grove():
+			return {
+				"paths": private,
+				"not_kept": "A `@Work Grove` keeps its own copies. `@Retire a Work Grove` settles the changes in the `@Grove - Primary`.",
+			}
+		return {"paths": private, "committed": commit_paths(private, message=message)}
+	except Exception as exc:
+		reason = str(exc) or type(exc).__name__
+		return {
+			"paths": private,
+			"error": f"`@Artifact History` did not commit {', '.join(private)}: {reason}. Retry these paths with `@Commit a Writeset`.",
+		}
+
+
 def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str | None:
 	history = _open(root=root)
 	if history is None:
