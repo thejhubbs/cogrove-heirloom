@@ -4,13 +4,17 @@ Commit one author's changes without taking anyone else's.
 
 ---
 
+## The Writeset
+
+The writeset lists the files the author wrote for one change. `@Commit a Writeset` submits those files together. `@Grove Version Control - Commit` determines what goes into the commit with them.
+
+---
+
 ## Promises
 
 ### Own Your Commits
 
-Commit what you write. An `@Agent` commits the files it wrote before the turn ends, even when the full scope is incremental. 
-
-The author lists the files they wrote for one change. `@Commit a Writeset` includes the listed changes
+Commit what you write. An `@Agent` commits the files it wrote before the turn ends, even when the full scope is incremental.
 
 ### Only Your Commits
 
@@ -20,7 +24,8 @@ If the operation would commit or overwrite another author's uncommitted changes,
 
 ### Commits are Truth
 
-This is the main method that determines `@The System - Promises - When a Change Takes Effect`. Nothing exists in `@The System` until its committed.
+This is the main method that determines `@The System - Promises - When a Change Takes Effect`. Nothing exists in `@The System` until it's committed.
 
 ### Avoids Collisions
 
+While a `@Version Control Merge` is open, only the `@Workflow` that opened it can commit in that folder. `@Commit a Writeset` refuses the writeset and leaves it intact.

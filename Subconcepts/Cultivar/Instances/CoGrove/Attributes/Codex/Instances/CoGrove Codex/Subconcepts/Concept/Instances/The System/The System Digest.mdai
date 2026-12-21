@@ -52,7 +52,7 @@ Only the `@Agent - Live` runs `pycli start_a_session_py_script` to open an `@AI 
 
 ### `@Commit a Writeset`
 
-Commit every file you wrote before your turn ends, without waiting to be asked. Always use `@Commit a Writeset`. Open `@Commit a Writeset - The Message` with a one-line title that says what changed in at most 72 characters.
+Commit every file you wrote before your turn ends, without waiting to be asked. Always use `@Commit a Writeset`. Open `@Commit a Writeset Standard - The Message` with a one-line title that says what changed in at most 72 characters.
 
 #### `@Commit a Writeset Py Script Wrapper`
 

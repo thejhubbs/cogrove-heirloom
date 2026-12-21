@@ -949,7 +949,7 @@ dict
 
 ## format_commit_message
 
-Format a commit message that names `operation` and the `@Concept` at `target_abs`, as `@Commit a Writeset - The Writeset` requires.
+Format a commit message that names `operation` and the `@Concept` at `target_abs`.
 
 ### Use
 

@@ -34,7 +34,7 @@ When no decision is needed, `@Bring Staging In` concludes the merge so an unatte
 
 ## Generated Files Are Regenerated
 
-`@Bring Staging In` merges the sources and regenerates the files they produce. No reader sees conflict markers in a generated file. If regeneration fails, `@Bring Staging In` reports what went wrong and makes no merge commit.
+`@Bring Staging In` merges the sources and regenerates the files they produce. No reader sees conflict markers in a generated file. Under `@Grove Version Control - Commit`, a failure to regenerate stops the merge before it makes a commit.
 
 ---
 
@@ -48,7 +48,7 @@ The merge stops if it would include anyone's `@Version Control - Uncommitted` ch
 
 ## Nothing Is Lost
 
-While the merge is open, `@Bring Staging In` leaves all other edits in the `@Grove` alone. The merge commit includes only the files the merge touched and the generated files.
+While the merge is open, `@Bring Staging In` leaves all other edits in the `@Grove` alone. Only the merged work, the chosen resolutions and the files they produce enter the merge commit.
 
 ---
 
