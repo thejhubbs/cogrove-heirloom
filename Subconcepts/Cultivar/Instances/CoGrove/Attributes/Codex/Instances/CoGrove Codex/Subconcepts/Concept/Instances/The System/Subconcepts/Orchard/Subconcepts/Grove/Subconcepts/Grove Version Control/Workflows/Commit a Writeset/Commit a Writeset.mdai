@@ -20,7 +20,7 @@ If the operation would commit or overwrite another author's uncommitted changes,
 
 ### Commits are Truth
 
-Nothing exists in `@The System` until its committed.
+This is the main method that determines `@The System - Promises - When a Change Takes Effect`. Nothing exists in `@The System` until its committed.
 
 ### Avoids Collisions
 
