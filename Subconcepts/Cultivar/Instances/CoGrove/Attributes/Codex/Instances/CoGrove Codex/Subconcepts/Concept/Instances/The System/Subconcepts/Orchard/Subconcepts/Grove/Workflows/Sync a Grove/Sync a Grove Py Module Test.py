@@ -320,7 +320,7 @@ def test_the_folder_to_sync_is_given_as_an_argument(
 	)
 	assert (result["status"], result["folder"]) == ("brought_in", str(orchard.grove))
 	assert result["cache_commit"] == _head(orchard.grove)
-	assert _parents(orchard.grove, "HEAD^")[1] == arrived
+	assert _parents(orchard.grove, ref="HEAD^")[1] == arrived
 	# Each step was taken in the `@Grove`, its regenerating among them.
 	assert orchard.machine.ran_in == [orchard.grove]
 	assert _git("show", f"HEAD:{_INDEX}", root=orchard.grove) == "mine.txt\ntheirs.txt\n"
@@ -804,7 +804,7 @@ def _head(root: Path, *, ref: str = "HEAD") -> str:
 	return _git("rev-parse", ref, root=root).strip()
 
 
-def _parents(root: Path, ref: str = "HEAD") -> list[str]:
+def _parents(root: Path, *, ref: str = "HEAD") -> list[str]:
 	return _git("rev-list", "--parents", "-n", "1", ref, root=root).split()[1:]
 
 
