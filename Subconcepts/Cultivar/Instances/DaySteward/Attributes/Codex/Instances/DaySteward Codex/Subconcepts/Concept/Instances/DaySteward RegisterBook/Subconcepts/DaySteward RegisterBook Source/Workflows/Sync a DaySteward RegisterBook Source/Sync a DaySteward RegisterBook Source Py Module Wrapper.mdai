@@ -48,7 +48,7 @@ dict
 
 ### Raises
 
-A draft or failed save raises `RuntimeError`. A `@Work Grove`, missing source or unresolved account raises `ValueError`.
+An open merge, a draft or a failed save raises `RuntimeError`. A `@Work Grove`, missing source or unresolved account raises `ValueError`.
 
 ---
 
@@ -101,7 +101,7 @@ dict
 
 ### Raises
 
-`check_read` makes the same checks as `close_read`, including the check for a draft.
+`check_read` makes the same checks as `close_read`, including the checks for an open merge and changes to the source.
 
 ---
 
@@ -156,7 +156,7 @@ dict
 
 ### Raises
 
-Raises `ValueError` if no source `@Artifact` matches the name, the `@Artifact` has no open read, the read file fails the checks in `close_read - Read File` or `read` fails the checks in `close_read - Read`. A draft or failed save raises `RuntimeError`. A `@Work Grove` raises `ValueError`. A busy database raises `DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
+Raises `ValueError` if no source `@Artifact` matches the name, the `@Artifact` has no open read, the read file fails the checks in `close_read - Read File` or `read` fails the checks in `close_read - Read`. An open merge, a draft or a failed save raises `RuntimeError`. A `@Work Grove` raises `ValueError`. A busy database raises `DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
 
 ### Read File
 
@@ -235,4 +235,4 @@ dict
 
 ### Raises
 
-Raises `ValueError` if no source `@Artifact` matches the name, `error` is blank or the call runs in a `@Work Grove`. A draft or failed save raises `RuntimeError`.
+Raises `ValueError` if no source `@Artifact` matches the name, `error` is blank or the call runs in a `@Work Grove`. An open merge, a draft or a failed save raises `RuntimeError`.

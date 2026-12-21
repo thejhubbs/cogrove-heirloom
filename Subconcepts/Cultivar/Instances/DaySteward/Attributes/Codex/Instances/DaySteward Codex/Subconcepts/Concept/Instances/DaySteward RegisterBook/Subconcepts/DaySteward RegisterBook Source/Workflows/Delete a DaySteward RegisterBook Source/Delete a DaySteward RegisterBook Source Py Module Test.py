@@ -6,6 +6,7 @@ import pytest
 import py_bootstrap
 
 import artifact_history_py_module
+import version_control_py_module
 import version_control_repository_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
@@ -164,6 +165,19 @@ def test_deleting_a_source_checks_the_whole_folder_before_removing_events(grove,
 		assert not path.exists()
 	else:
 		assert path.read_text(encoding="utf-8") == "Draft."
+
+
+def test_an_open_merge_leaves_the_source_events_and_reminders_in_place(grove, monkeypatch) -> None:
+	_event("standup", source="Team Calendar")
+	_reminder("standup")
+	prior = artifact_history_py_module.snapshot()
+	monkeypatch.setattr(version_control_py_module, "merge_in_progress", lambda **kwargs: True)
+	with pytest.raises(RuntimeError, match="merge is open.*Team Calendar.mdai"):
+		delete_a_daysteward_registerbook_source_py_module.delete_source("Team Calendar")
+	assert len(_rows(daysteward_event_py_module.DATABASE_TABLE)) == 1
+	assert len(_rows(daysteward_reminder_py_module.DATABASE_TABLE)) == 1
+	assert artifact_history_py_module.snapshot().commit == prior.commit
+	assert (grove / _RECORD).read_bytes() == prior.read_bytes(_RECORD)
 
 
 def test_a_source_removal_includes_its_other_committed_files(grove) -> None:

@@ -14,7 +14,7 @@ import delete_a_daysteward_registerbook_source_py_module
 
 `delete_source` removes one source as described in `@Delete a DaySteward RegisterBook Source`. For each `@DaySteward Event` from the source in `@DaySteward Calendar`, `delete_source` removes the reminders that have yet to fire and then deletes the event. `delete_source` returns `{source, events, reminders, record}`, with the source name, the counts of events and reminders removed and the former path of the `@Artifact`.
 
-`delete_source` checks the source folder for drafts before removing events. It commits removal of the source files to `@Artifact History` last so the caller can retry if an earlier step fails.
+`delete_source` checks for an open merge and changes to the source folder before removing events or reminders. It commits removal of the source files to `@Artifact History` last so the caller can retry if an earlier step fails.
 
 ### Use
 
@@ -48,4 +48,4 @@ dict
 
 ### Raises
 
-`delete_source` raises `ValueError` if no source `@Artifact` has the supplied name or the `@Artifact` lacks its own `@Concept - Folder` under an `Artifacts/` collector. A `@Work Grove` also raises `ValueError`. A draft or a failed private save raises `RuntimeError`.
+`delete_source` raises `ValueError` if no source `@Artifact` has the supplied name or the `@Artifact` lacks its own `@Concept - Folder` under an `Artifacts/` collector. A `@Work Grove` also raises `ValueError`. An open merge, a draft or a failed private save raises `RuntimeError`.

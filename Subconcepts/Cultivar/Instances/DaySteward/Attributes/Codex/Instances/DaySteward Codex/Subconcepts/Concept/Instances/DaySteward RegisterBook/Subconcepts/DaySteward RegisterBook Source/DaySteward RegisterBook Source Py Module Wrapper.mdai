@@ -367,7 +367,7 @@ dict
 
 ### Raises
 
-A draft of the source raises `RuntimeError`. A `@Work Grove` raises `ValueError`.
+An open merge, a draft or a newer commit that changes the source since this operation read it raises `RuntimeError`. A `@Work Grove` raises `ValueError`.
 
 ---
 
@@ -420,7 +420,7 @@ dict
 
 ### Raises
 
-A draft or failed save raises `RuntimeError`. A `@Work Grove` raises `ValueError`.
+An open merge, a draft or a failed save raises `RuntimeError`. A `@Work Grove` raises `ValueError`.
 
 ---
 
@@ -460,7 +460,7 @@ dict
 
 ### Raises
 
-`ValueError` when the `@Artifact` holds no open read or the call runs in a `@Work Grove`. A draft or failed save raises `RuntimeError`.
+`ValueError` when the `@Artifact` holds no open read or the call runs in a `@Work Grove`. An open merge, a draft or a failed save raises `RuntimeError`.
 
 ---
 
@@ -526,7 +526,7 @@ dict
 
 ### Raises
 
-`ValueError` for a blank `error` or a call in a `@Work Grove`. A draft or failed save raises `RuntimeError`.
+`ValueError` for a blank `error` or a call in a `@Work Grove`. An open merge, a draft or a failed save raises `RuntimeError`.
 
 ---
 

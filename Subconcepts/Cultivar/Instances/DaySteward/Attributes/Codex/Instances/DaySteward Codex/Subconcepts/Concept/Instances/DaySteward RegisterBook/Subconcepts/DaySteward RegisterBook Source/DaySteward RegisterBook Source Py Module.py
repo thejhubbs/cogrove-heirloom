@@ -10,6 +10,7 @@ import py_bootstrap
 import artifact_history_py_module
 import env_file_py_module
 import py_lib_py_module
+import version_control_py_module
 from mdai_file_py_module import MdaiFile
 
 CONCEPT = "DaySteward RegisterBook Source"
@@ -140,6 +141,8 @@ def sync_state(record: dict) -> dict:
 def check_write(record: dict) -> None:
 	if py_lib_py_module.is_work_grove():
 		raise ValueError("Sync or remove a source in the `@Grove - Primary`.")
+	if version_control_py_module.merge_in_progress():
+		raise RuntimeError(f"A merge is open. Cannot save {record['path']}")
 	artifact_history_py_module.check_clean([record["path"]])
 
 
