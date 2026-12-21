@@ -348,6 +348,38 @@ list[dict]
 
 ---
 
+## staged_paths
+
+Private paths that have a change in the index, even if the working file matches the last commit. A `@Work Grove` has none.
+
+### Use
+
+```
+staged_paths(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
 ## check_clean
 
 Check each private path against its committed version before changing it. A draft on disk or in the private index raises `RuntimeError` naming the file.

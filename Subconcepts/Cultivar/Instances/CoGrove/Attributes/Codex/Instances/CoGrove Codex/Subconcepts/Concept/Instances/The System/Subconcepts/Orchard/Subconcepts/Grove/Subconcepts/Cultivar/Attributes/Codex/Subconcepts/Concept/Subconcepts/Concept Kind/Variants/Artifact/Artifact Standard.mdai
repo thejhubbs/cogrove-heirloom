@@ -6,7 +6,7 @@
 
 ### Tracked in `@Artifact History`
 
-Each `@Artifact` of a `@Grove - Primary` is `@Version Control - Tracked` by `@Artifact History`, which keeps every version of it and stays on the `@Machine`. A `@Work Grove` keeps none (`@Artifact History - The Primary Folder Alone`).
+Each `@Artifact` of a `@Grove - Primary` is `@Version Control - Tracked` by `@Artifact History`, which keeps every committed version of it and stays on the `@Machine`. A `@Work Grove` keeps none (`@Artifact History - The Primary Folder Alone`).
 
 ### Kept Out of Shared History
 

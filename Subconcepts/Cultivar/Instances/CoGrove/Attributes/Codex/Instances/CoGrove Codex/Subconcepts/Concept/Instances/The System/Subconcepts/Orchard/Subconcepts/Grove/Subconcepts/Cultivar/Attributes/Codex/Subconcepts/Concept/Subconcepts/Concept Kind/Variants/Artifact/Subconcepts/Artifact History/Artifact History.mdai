@@ -1,6 +1,6 @@
 # Artifact History
 
-A private `@Version Control Repository` that keeps every version of each `@Artifact` of a `@Grove - Primary`, and never leaves its `@Machine`.
+A private `@Version Control Repository` that keeps every committed version of each `@Artifact` of a `@Grove - Primary`, and never leaves its `@Machine`.
 
 ---
 
@@ -18,7 +18,7 @@ The `@Version Control Repository` of the `@Grove` either tracks a file for every
 
 ## What It Holds
 
-`@Artifact History` holds every file under an `Artifacts/` collector, and nothing else. A file that needs no history sits outside `Artifacts/`.
+`@Artifact History` holds only the files authors commit under an `Artifacts/` collector. A file that needs no history sits outside `Artifacts/`.
 
 ---
 
