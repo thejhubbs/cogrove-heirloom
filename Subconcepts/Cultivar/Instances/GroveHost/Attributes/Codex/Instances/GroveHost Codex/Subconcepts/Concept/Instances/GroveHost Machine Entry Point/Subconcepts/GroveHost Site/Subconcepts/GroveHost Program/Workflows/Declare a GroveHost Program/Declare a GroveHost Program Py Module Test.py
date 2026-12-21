@@ -84,6 +84,21 @@ def test_a_grove_that_shares_its_port_is_given_another(machine: _Machine) -> Non
 	assert machine.declare("Sandbox", service="serve_sandbox_py_service")["port"] == 18101
 
 
+# ...But the `@Artifact History` of Guest Book cannot be read. Guest Book
+# declares no port that keeps Sandbox from one, so Sandbox is declared all the
+# same. Guest Book itself is refused before anything is written.
+def test_a_grove_whose_private_history_cannot_be_read_stops_no_other(machine: _Machine) -> None:
+	machine.declare("Guest Book")
+	declaration = _declaration(machine.guest_book)
+	written = declaration.read_bytes()
+	_break_history(machine.guest_book)
+	assert machine.declare("Sandbox", service="serve_sandbox_py_service")["port"] == 18100
+	assert grovehost_program_py_module.declared_grovehost_program(machine.sandbox)["port"] == 18100
+	with pytest.raises(RuntimeError, match="Could not read the private history"):
+		machine.declare("Guest Book", arguments=["--book", "Guest Book"])
+	assert declaration.read_bytes() == written
+
+
 # ...But the `@Agent` names a `@Grove` the `@Orchard` does not hold.
 def test_a_shared_name_needs_a_path_before_writing_a_declaration(machine: _Machine) -> None:
 	working = machine.sandbox.rename(machine.sandbox.with_name(machine.heirloom.name))
@@ -193,6 +208,13 @@ def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 
 def _declaration(grove: Path) -> Path:
 	return grove / _CONCEPT / "Artifacts/GroveHost Program Artifact/GroveHost Program Artifact.mdai"
+
+
+# The `@Artifact History` of a `@Grove`, left naming a commit it does not hold.
+def _break_history(grove: Path) -> None:
+	history = artifact_history_py_module.history_folder(root=grove)
+	branch = (history / "HEAD").read_text(encoding="utf-8").removeprefix("ref: ").strip()
+	(history / branch).write_text("1" * 40 + "\n", encoding="utf-8")
 
 
 def test_another_grove_uses_only_the_committed_port(machine: _Machine) -> None:

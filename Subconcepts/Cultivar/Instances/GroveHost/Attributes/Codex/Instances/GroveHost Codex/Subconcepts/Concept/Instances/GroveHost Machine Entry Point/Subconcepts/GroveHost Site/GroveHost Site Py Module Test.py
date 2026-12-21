@@ -263,6 +263,22 @@ def test_a_declaration_that_cannot_be_read_is_not_served(machine: _Machine, writ
 	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom Grove", "Guest Book"]
 
 
+#     ...Because its `@Artifact History` cannot be read. Sandbox gives the
+#        error for both declarations, and Guest Book is read as usual.
+def test_a_grove_whose_private_history_cannot_be_read_is_not_served(machine: _Machine) -> None:
+	_break_history(machine.sandbox)
+	listed = machine.listed()
+	sandbox = _grove(listed, name="Sandbox")
+	assert (sandbox["served"], sandbox["folder"]) == (False, None)
+	assert sandbox["reason"].startswith("its declaration cannot be read: Could not read the private history")
+	assert sandbox["grovehost_program_reason"].startswith(
+		"the declaration of its `@GroveHost Program` cannot be read: Could not read the private history"
+	)
+	guest_book = _grove(listed, name="Guest Book")
+	assert (guest_book["served"], guest_book["folder"], guest_book["password"]) == (True, str(machine.guest_book / "Pages"), True)
+	assert [grove["grove"] for grove in listed if grove["served"]] == ["Heirloom Grove", "Guest Book"]
+
+
 # ...But Guest Book asks for a password and none can be had.
 #
 #     ...Because it has no `.env`.
@@ -467,6 +483,13 @@ def _declare(grove: Path, *, folder: str | None = None, password: bool = False) 
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text("# GroveHost Site Artifact\n\n---\n" + "\n---\n".join(sections), encoding="utf-8")
 	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a site")
+
+
+# The `@Artifact History` of a `@Grove`, left naming a commit it does not hold.
+def _break_history(grove: Path) -> None:
+	history = artifact_history_py_module.history_folder(root=grove)
+	branch = (history / "HEAD").read_text(encoding="utf-8").removeprefix("ref: ").strip()
+	(history / branch).write_text("1" * 40 + "\n", encoding="utf-8")
 
 
 # One `@Grove` of a list, by its name.

@@ -86,7 +86,9 @@ def _declaration(grove: Path) -> tuple[str, bool]:
 		document = mdai_file_py_module.MdaiFile.from_text(text)
 		folder = document.get_mdai_heading(_FOLDER_MDAI_BODY_SECTION, required=False)
 		asked = document.get_mdai_heading(_PASSWORD_MDAI_BODY_SECTION, required=False) is not None
-	except (OSError, ValueError, mdai_file_py_module.MdaiError) as exc:
+	# An `@Artifact History` that cannot be read raises `RuntimeError`. Only this
+	# `@Grove` is affected, and every other `@Grove` is read as usual.
+	except (OSError, ValueError, RuntimeError, mdai_file_py_module.MdaiError) as exc:
 		raise _NotServed(f"its declaration cannot be read: {exc}") from None
 	return (folder.mdai_heading_body_text if folder is not None else ""), asked
 

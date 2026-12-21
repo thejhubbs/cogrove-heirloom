@@ -330,6 +330,23 @@ def test_a_grove_that_is_not_served_stops_no_other(machine: _Machine) -> None:
 	assert ("http://127.0.0.1/", "sandbox.localhost") not in machine.asked[3:]
 
 
+#     ...Or Sandbox's `@Artifact History` cannot be read since the last sync.
+#        Sandbox is not served and gives the error, and Guest Book keeps its
+#        `@GroveHost Machine Entry Point - Site Config` and its `@GroveHost Program`.
+def test_a_grove_whose_private_history_cannot_be_read_stops_no_other(machine: _Machine) -> None:
+	_run_grovehost_program(machine.guest_book, port=18100)
+	machine.sync()
+	_break_history(machine.sandbox)
+	report = machine.sync()
+	assert (report["ok"], report["removed"]) == (True, ["sandbox.caddy"])
+	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom.root.caddy"]
+	sandbox = _grove(report["groves"], name="Sandbox")
+	assert (sandbox["served"], sandbox["answered"]) == (False, False)
+	assert "Could not read the private history" in sandbox["reason"]
+	guest_book = _grove(report["groves"], name="Guest Book")
+	assert (guest_book["served"], guest_book["answered"], guest_book["port"], guest_book["running"]) == (True, True, 18100, True)
+
+
 # ...But the `@Orchard` has been moved under a dot-folder since the last sync.
 # No `@Grove` is served, so each `@GroveHost Machine Entry Point - Site Config` is removed,
 # no address is asked for, and no password is hashed.
@@ -836,6 +853,13 @@ def _declare(grove: Path, *, folder: str | None = None, password: bool = False) 
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text("# GroveHost Site Artifact\n\n---\n" + "\n---\n".join(sections), encoding="utf-8")
 	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a site")
+
+
+# The `@Artifact History` of a `@Grove`, left naming a commit it does not hold.
+def _break_history(grove: Path) -> None:
+	history = artifact_history_py_module.history_folder(root=grove)
+	branch = (history / "HEAD").read_text(encoding="utf-8").removeprefix("ref: ").strip()
+	(history / branch).write_text("1" * 40 + "\n", encoding="utf-8")
 
 
 # The `@GroveHost Program` of a `@Grove`, declared as

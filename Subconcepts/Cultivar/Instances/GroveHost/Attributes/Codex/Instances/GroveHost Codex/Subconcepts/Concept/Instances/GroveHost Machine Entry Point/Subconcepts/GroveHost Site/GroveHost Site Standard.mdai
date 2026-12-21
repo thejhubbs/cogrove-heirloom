@@ -4,7 +4,7 @@
 
 ## Declaration
 
-In each `@Grove`, `@GroveHost` looks for the `@GroveHost Site Artifact` at the same `@Grove - Path` as in the `@Heirloom`. A `@Grove` without a `@GroveHost Site Artifact` declares no folder and requires no password. If the `@GroveHost Site Artifact` exists but cannot be read, `@GroveHost` does not serve the `@Grove`.
+In each `@Grove`, `@GroveHost` looks for the `@GroveHost Site Artifact` at the same `@Grove - Path` as in the `@Heirloom`. A `@Grove` without a `@GroveHost Site Artifact` declares no folder and requires no password. If the `@GroveHost Site Artifact` exists but cannot be read, or the `@Artifact History` of the `@Grove` cannot be read, `@GroveHost` does not serve the `@Grove`.
 
 ---
 
