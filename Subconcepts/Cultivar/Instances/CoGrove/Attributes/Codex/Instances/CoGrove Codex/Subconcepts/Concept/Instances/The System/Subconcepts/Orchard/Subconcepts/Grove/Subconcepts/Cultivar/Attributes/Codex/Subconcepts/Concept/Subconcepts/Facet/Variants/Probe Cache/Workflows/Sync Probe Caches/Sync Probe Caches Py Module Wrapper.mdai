@@ -14,6 +14,8 @@ import sync_probe_caches_py_module
 
 Render the committed files in the receiving folder and commit only changed outputs. The result follows `@Sync Probe Caches Py Script Wrapper - Returns`. An open merge or a draft in the way stops the sync.
 
+If the commit of the outputs fails, `generate_all` puts each output back as it found it. The error names any output that still holds what the sync wrote and any output someone else changed in the meantime.
+
 ### Use
 
 ```
@@ -76,7 +78,7 @@ dict[str, str]
 
 ## stale_outputs
 
-Renders every `@Probe Cache` output in memory and returns the `@Grove - Path` of each whose file on disk differs or is missing. Writes nothing.
+Render every `@Probe Cache Output` from the current commit and return the `@Grove - Path` of each whose file on disk differs or is missing. The folder stays as it is.
 
 ### Use
 

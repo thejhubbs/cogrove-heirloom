@@ -3,9 +3,10 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import TemporaryDirectory
 
 import py_bootstrap
 
@@ -43,19 +44,81 @@ def generate_all(*, root: Path | None = None) -> dict:
 		if blocked:
 			raise RuntimeError("Uncommitted files block the cache update: " + ", ".join(sorted(blocked)))
 
-		for rel in sorted(changed):
-			_write_output(folder / rel, text=rendered[rel])
-		for rel in removed:
-			(folder / rel).unlink()
-		# This writes only the outputs. Going through the author's writeset
-		# again would start another sync.
-		head = version_control_py_module.commit_paths(paths, message="Generate probe cache files", root=folder)
+		# Nothing here orders two syncs that overlap. Each writes what it
+		# rendered from the commit it read, so the one that commits last
+		# decides each output, even when it read the older commit. The next
+		# sync renders the current commit again, and `@CoGrove Gate` fails
+		# on a stale output before a `@Landing`.
+		head = _commit_outputs(
+			{rel: rendered[rel].encode("utf-8") if rel in changed else None for rel in paths}, folder=folder
+		)
 	return {
 		"generated_count": len(rendered),
 		"output_paths": [str(folder / rel) for rel in rendered],
 		"committed": bool(paths),
 		"head": head,
 	}
+
+
+def _commit_outputs(outputs: dict[str, bytes | None], *, folder: Path) -> str:
+	found = {rel: _held(folder / rel) for rel in outputs}
+	try:
+		for rel, data in outputs.items():
+			if data is None:
+				(folder / rel).unlink()
+			else:
+				_write_output(folder / rel, data=data)
+		# This writes only the outputs. Going through the author's writeset
+		# again would start another sync.
+		return version_control_py_module.commit_paths(
+			list(outputs), message="Generate probe cache files", root=folder
+		)
+	except BaseException as exc:
+		left, others = _put_back(outputs, found=found, folder=folder)
+		if not isinstance(exc, (OSError, ValueError, RuntimeError)):
+			raise
+		said = f"Could not commit the outputs: {str(exc).rstrip('.')}."
+		if others:
+			said += f" {', '.join(others)} changed after the sync wrote it, and that change stays with whoever made it."
+		if left:
+			said += (
+				f" {', '.join(left)} still holds what the sync wrote. Commit it with `@Commit a Writeset`, "
+				"or restore it, before syncing again."
+			)
+		if not others and not left:
+			said += " Each output is as it was before the sync."
+		elif len(others) + len(left) < len(outputs):
+			said += " Every other output is as it was before the sync."
+		raise RuntimeError(said) from exc
+
+
+def _put_back(
+	outputs: dict[str, bytes | None], *, found: dict[str, bytes | None], folder: Path
+) -> tuple[list[str], list[str]]:
+	# A failed commit leaves each output as the sync found it, so the next
+	# sync is not refused over what this one left behind. A file that holds
+	# neither version belongs to whoever changed it since. Return the files
+	# still holding what this sync wrote, then those holding someone else's
+	# change.
+	others: list[str] = []
+	for rel, data in outputs.items():
+		path = folder / rel
+		with suppress(OSError):
+			current = _held(path)
+			if current == found[rel]:
+				continue
+			if current != data:
+				others.append(rel)
+			elif found[rel] is None:
+				path.unlink()
+			else:
+				_write_output(path, data=found[rel])
+	# The commit prepares each path before it commits. A path left prepared
+	# would look like its author's own change to the next sync.
+	with suppress(RuntimeError):
+		version_control_py_module.unstage_paths(list(outputs), root=folder)
+	held = set(version_control_py_module.uncommitted_paths(root=folder))
+	return sorted(held.intersection(outputs) - set(others)), others
 
 
 def stale_outputs() -> list[str]:
@@ -207,12 +270,22 @@ def _read_output(path: Path) -> str | None:
 	return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
-def _write_output(path: Path, *, text: str) -> None:
+def _held(path: Path) -> bytes | None:
+	return path.read_bytes() if path.is_file() else None
+
+
+def _write_output(path: Path, *, data: bytes) -> None:
+	# Written beside its place, then moved, so no reader finds half of it.
+	# A file opened this way takes the mode of any new file, so whoever can
+	# read the folder can read the output. The name carries this process, so
+	# two syncs never write the same one.
 	path.parent.mkdir(parents=True, exist_ok=True)
-	with NamedTemporaryFile(dir=path.parent, delete_on_close=False) as tmp:
-		tmp.write(text.encode("utf-8"))
-		tmp.close()
-		os.replace(tmp.name, path)
+	new = path.with_name(f"{path.name}.{os.getpid()}.new")
+	try:
+		new.write_bytes(data)
+		new.replace(path)
+	finally:
+		new.unlink(missing_ok=True)
 
 
 @dataclass
