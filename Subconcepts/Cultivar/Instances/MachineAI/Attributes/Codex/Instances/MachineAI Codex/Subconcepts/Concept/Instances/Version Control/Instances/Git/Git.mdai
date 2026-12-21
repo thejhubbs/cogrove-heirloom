@@ -50,6 +50,10 @@ If the primary folder moved, `git worktree repair "<folder>"` in the primary fol
 
 `git remote` lists the names. A failed listing leaves the answer unknown. `git remote get-url "<name>"` gives the address. A sign-in in the address stays private. To change the address after checking the old one, run `git remote set-url "<name>" "<address>"`. To drop the local link, run `git remote remove "<name>"`.
 
+To verify a clone, compare `git rev-parse --show-toplevel` with the intended folder. Read every address with `git remote get-url --all origin` and `git remote get-url --push --all origin`. Check the configured address too, since a local rule can rewrite it for transport. Keep any sign-in out of the output.
+
+`git ls-remote --heads origin refs/heads/main refs/heads/staging` gives the current remote commits without moving either local `@Version Control Branch`. Compare each with `git rev-parse --verify "refs/heads/<name>"` in the clone.
+
 ### Read a Local Setting
 
 `git config --local --get "<key>"` reads a setting in this repository. Exit 1 means no value was saved. Any other failure needs investigation. When the `@Workflow` calls for clearing the setting, use `git config --local --unset "<key>"`.

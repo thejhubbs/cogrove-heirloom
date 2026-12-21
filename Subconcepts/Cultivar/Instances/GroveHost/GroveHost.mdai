@@ -30,6 +30,12 @@ In the `@Heirloom`, offer to run `@Install a GroveHost Machine Entry Point Skill
 
 Where the `@Orchard` has a `@GroveHost Machine Entry Point`, run `@Set Up a GroveHost Site Skill`.
 
+### Final Check
+
+Where hosting was chosen, find the `@GroveHost Site` by its full `root` in the sync report from `@Set Up a GroveHost Site Skill`. For a repeat check, use `@GroveHost Site Py Module Wrapper - grovehost_sites` to look up the addresses without syncing.
+
+Open the address and check that the page shows what `@The User` chose. Give them the address and say what answered there. A password prompt alone leaves the page behind it unverified.
+
 ---
 
 ## Uses

@@ -138,7 +138,7 @@ def test_a_title_alone_is_a_notification_no_click_opens(desktop) -> None:
 
 
 def test_an_alert_the_machine_does_not_show_says_why(desktop) -> None:
-	answer = {"shown": False, "why": "`@Ubuntu OS` has no way to show a notification."}
+	answer = {"shown": False, "why": "Ubuntu could not show the notification: no desktop session."}
 	desktop(answer)
 	assert daysteward_alert_py_module.fire_alert(_BRIEF) == answer
 

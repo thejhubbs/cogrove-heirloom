@@ -1,6 +1,12 @@
 # Create a Grove
 
-Make a new `@Grove` with `@The User`: settle which `@Grove` to plant it from and what it is for, plant it, and write its `@Spec`.
+Give `@The User` a `@Grove` to work in, whether they want a new application of their own or a working copy of an existing one.
+
+---
+
+## Working on the Same Application
+
+A clone keeps the original `@Remote Repository` and the application as its owner wrote it. `@The Publisher` can work on the `@Heirloom` this way while the copy that serves the `@Orchard` stays on its chosen `@Heirloom - Channel`.
 
 ---
 

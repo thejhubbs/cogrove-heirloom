@@ -26,7 +26,9 @@ Give the `@Artifact` of the harness that should run unattended an H2 titled Defa
 
 Ask which harnesses `@The User` uses. They can skip all of them. For each chosen `@Instance` file the `@Artifact` from its `@File Template`. For each one skipped leave a stub. Ask which should run unattended and put Default there.
 
-Before setting up sources, check that the chosen `@Command` runs and has the required version. Settle a missing tool as `@Install a Grove Skill` directs. A first read needs a harness that can run unattended.
+Check whether each chosen harness has the `@Grove Access` that `@The User` intends to give it. A `@Coding Agent Harness Headless Run` can request different access from an `@Agent` in `@AI Chat`. Explain any mismatch and show `@The User` where to choose the permissions for that harness.
+
+Before setting up sources, check that the chosen `@Command` runs at the required version where it will run unattended. Settle a missing tool as `@Install a Grove Skill` directs. A first read needs a harness that can run unattended.
 
 ---
 

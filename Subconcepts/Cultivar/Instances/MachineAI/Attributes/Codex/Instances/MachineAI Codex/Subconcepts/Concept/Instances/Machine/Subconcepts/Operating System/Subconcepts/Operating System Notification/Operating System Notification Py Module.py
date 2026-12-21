@@ -1,7 +1,10 @@
 import base64
+import hashlib
 import html
 import json
+import os
 import re
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -127,9 +130,142 @@ def _mac_banner(notification: dict, *, app_name: str) -> None:
 		)
 
 
+# D-Bus starts the handler on a click, even after the sender exits.
+# GNOME activates the app itself for a plain banner and the open action for a link.
+_GNOME_HANDLER = """
+import sys
+from gi.repository import Gio, GLib
+
+app = Gio.Application(application_id=sys.argv[1], flags=Gio.ApplicationFlags.IS_SERVICE)
+app.connect("activate", lambda app: None)
+action = Gio.SimpleAction.new("open", GLib.VariantType.new("s"))
+action.connect("activate", lambda action, target: Gio.AppInfo.launch_default_for_uri(target.get_string(), None))
+app.add_action(action)
+app.run([sys.argv[0]])
+"""
+
+# Ubuntu ships Gio for its own Python, outside the virtual environment.
+# Ask GNOME directly so a refused notification comes back with its reason.
+_GNOME_BANNER = """
+import json
+import sys
+import time
+from pathlib import Path
+
+try:
+	from gi.repository import Gio, GLib
+except ImportError:
+	sys.exit("Install python3-gi for Ubuntu's system Python to show notifications")
+
+try:
+	from gi.repository.GioUnix import DesktopAppInfo
+except ImportError:
+	from gi.repository.Gio import DesktopAppInfo
+
+def register(path, group, entries):
+	keyfile = GLib.KeyFile()
+	for key, value in entries.items():
+		keyfile.set_string(group, key, value)
+	contents = keyfile.to_data()[0].encode()
+	if path.is_file() and path.read_bytes() == contents:
+		return False
+	path.parent.mkdir(parents=True, exist_ok=True)
+	GLib.file_set_contents(str(path), contents)
+	return True
+
+desktop, service, banner = json.load(sys.stdin)
+app_id = service["Name"]
+try:
+	bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+	daemon = ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")
+	api = "org.gtk.Notifications"
+	if not bus.call_sync(*daemon, "NameHasOwner", GLib.Variant("(s)", (api,)), None, 0, -1).unpack()[0]:
+		sys.exit("No GNOME notification service in this desktop session")
+	if "default-action-target" in banner:
+		scheme = GLib.uri_parse_scheme(banner["default-action-target"])
+		if not scheme or not Gio.AppInfo.get_default_for_uri_scheme(scheme):
+			sys.exit("No application is registered to open this link")
+	data = Path(GLib.get_user_data_dir())
+	entry = data / "applications" / (app_id + ".desktop")
+	register(entry, "Desktop Entry", desktop)
+	try:
+		info = DesktopAppInfo.new_from_filename(str(entry))
+	except TypeError:
+		info = None
+	if not info or not info.get_executable():
+		sys.exit("GNOME cannot find the notification launcher. Check gapplication from libglib2.0-bin")
+	if register(data / "dbus-1/services" / (app_id + ".service"), "D-BUS Service", service):
+		bus.call_sync(*daemon, "ReloadConfig", None, None, 0, -1)
+
+	fields = {key: GLib.Variant("s", value) for key, value in banner.items()}
+	args = GLib.Variant("(ssa{sv})", (app_id, GLib.uuid_string_random(), fields))
+	# GNOME Shell waits five seconds to refresh its app list. Until it finds
+	# a new desktop entry, InvalidApp means it accepted no banner.
+	deadline = time.monotonic() + 10
+	while True:
+		try:
+			bus.call_sync(api, "/org/gtk/Notifications", api, "AddNotification", args, None, 0, -1)
+			break
+		except GLib.Error as error:
+			if Gio.DBusError.get_remote_error(error) != "org.gtk.Notifications.Error.InvalidApp" or time.monotonic() >= deadline:
+				raise
+			time.sleep(0.5)
+except (GLib.Error, OSError) as error:
+	sys.exit(str(error))
+"""
+
+
+def _ubuntu_session() -> dict[str, str]:
+	# A scheduled job can lack the desktop's environment even while the user is signed in.
+	env = os.environ.copy()
+	if "DBUS_SESSION_BUS_ADDRESS" not in env:
+		bus = Path(env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "bus"
+		if bus.is_socket():
+			env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={bus}"
+	return env
+
+
+def _ubuntu_banner(notification: dict, *, app_name: str) -> None:
+	# GNOME applies the sender's settings only to banners carrying its app ID.
+	app_id = "org.cogrove.Alerts.G" + hashlib.sha256(app_name.encode()).hexdigest()[:16]
+	# Even with D-Bus activation, GNOME reads the executable to prepare
+	# a launch. A desktop entry without Exec can crash the whole session.
+	desktop = {
+		"Type": "Application", "Name": app_name, "NoDisplay": "true",
+		"DBusActivatable": "true", "X-GNOME-UsesNotifications": "true",
+		"Exec": f"/usr/bin/gapplication launch {app_id}",
+	}
+	service = {"Name": app_id, "Exec": shlex.join(["/usr/bin/python3", "-I", "-c", _GNOME_HANDLER, app_id])}
+	banner = {"title": _UNWRITABLE.sub("", notification["title"])}
+	body = _UNWRITABLE.sub("", notification["body"] or "")
+	if body:
+		banner["body"] = body
+	url = notification["opens"]
+	if url is not None:
+		banner["default-action"] = "app.open"
+		banner["default-action-target"] = url
+	command = ["/usr/bin/python3", "-I", "-c", _GNOME_BANNER]
+	try:
+		done = subprocess.run(
+			command, input=json.dumps([desktop, service, banner]), env=_ubuntu_session(), capture_output=True, text=True,
+			errors="replace", timeout=_TIMEOUT_SECONDS, check=False,
+		)
+	except FileNotFoundError as exc:
+		raise operating_system_py_module.OperatingSystemError(f"`{command[0]}` is missing. Install python3") from exc
+	except subprocess.TimeoutExpired as exc:
+		raise operating_system_py_module.OperatingSystemError(f"Ubuntu did not answer within {_TIMEOUT_SECONDS} seconds") from exc
+	except OSError as exc:
+		raise operating_system_py_module.OperatingSystemError(f"Could not run {command[0]}: {exc}") from exc
+	if done.returncode:
+		said = " ".join((done.stderr or done.stdout).split())
+		raise operating_system_py_module.OperatingSystemError(
+			f"Ubuntu could not show the notification: {said.rstrip('.') or f'exit {done.returncode}'}"
+		)
+
+
 _WAYS = {
 	"Unix OS": None,
-	"Ubuntu OS": None,
+	"Ubuntu OS": _ubuntu_banner,
 	"WSL OS": _windows_toast,
 	"Mac OS": _mac_banner,
 	"Windows OS": None,
