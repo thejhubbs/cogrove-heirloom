@@ -76,7 +76,7 @@ Each thing the `@Operating System` does that `@The User` or an `@Agent` arriving
 
 Before the first `@Check a Grove`, `@Operating System Py Script` files the `@Artifact` of each system found under `## Detection`, including each parent. It takes the contents from the Format of each `@File Template`. The other members of `## Support` get stubs. A requirement common to a whole family belongs on the parent’s template.
 
-Only files whose contents differ are written. In a `@Grove - Primary`, `@Artifact History` keeps the earlier edit first. A `@Work Grove` writes only its own copies. An `@Heirloom` detects its own system.
+Only files whose contents differ are written. In a `@Grove - Primary`, the writer leaves a draft to its author and reports the file. The writer commits the requirements in `@Artifact History` before the check uses them. A `@Work Grove` writes only its own copies. An `@Heirloom` detects its own system.
 
 ---
 

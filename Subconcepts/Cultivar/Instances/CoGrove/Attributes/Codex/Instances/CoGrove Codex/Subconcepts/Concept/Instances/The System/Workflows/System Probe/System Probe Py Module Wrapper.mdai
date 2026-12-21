@@ -215,8 +215,26 @@ Each classified `@System Probe - Record` in the `@Cultivar - Ecosystem`, and one
 ### Use
 
 ```
-scan_system_probe_records()
+scan_system_probe_records(
+	artifacts=<artifacts>
+)
 ```
+
+### Arguments Table
+
+#### artifacts
+
+##### Description
+
+When supplied, use these `@Artifact` paths and bytes in place of the private files in the working folder.
+
+##### Type
+
+dict[str, bytes] | None
+
+##### Default
+
+None
 
 ### Returns
 

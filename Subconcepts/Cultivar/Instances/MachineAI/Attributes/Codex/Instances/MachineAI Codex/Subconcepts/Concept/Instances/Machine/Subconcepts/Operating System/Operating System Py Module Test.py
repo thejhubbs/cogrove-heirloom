@@ -373,7 +373,7 @@ def test_each_local_system_is_filed_once_and_only_a_mac_needs_the_notifier(
 	assert not version_control_py_module.uncommitted_paths(root=test_grove)
 
 
-def test_arrival_refreshes_a_template_and_preserves_an_edit_in_private_history(test_grove: Path, monkeypatch) -> None:
+def test_arrival_waits_for_the_author_then_commits_the_new_requirements(test_grove: Path, monkeypatch) -> None:
 	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
 	operating_system_py_module.file_artifacts()
 	path = _artifact("Mac OS")
@@ -381,10 +381,15 @@ def test_arrival_refreshes_a_template_and_preserves_an_edit_in_private_history(t
 	path.write_text("# Mac OS Artifact\n\n---\n\n## An Edit\n")
 	template = path.parents[2] / "Mac OS File Template.mdai"
 	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
+	with pytest.raises(RuntimeError, match="Mac OS Artifact"):
+		operating_system_py_module.install()
+	assert "An Edit" in path.read_text()
+	assert "terminal-notifier" in artifact_history_py_module.snapshot().read_text(relative)
+	artifact_history_py_module.commit_paths([relative], message="Finish the edit")
 	(step,) = operating_system_py_module.install()
 	assert step["state"] == "done" and step["written"] == [relative]
 	assert "new-notifier" in path.read_text()
-	assert artifact_history_py_module.log(relative)
+	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
 	assert operating_system_py_module.install()[0]["state"] == "not_needed"
 	assert "new-notifier" in dependency_py_module.declared_names(test_grove, section="Commands")
 
@@ -392,12 +397,18 @@ def test_arrival_refreshes_a_template_and_preserves_an_edit_in_private_history(t
 def test_changing_machines_in_a_work_grove_replaces_only_the_copies(test_grove: Path, monkeypatch) -> None:
 	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
 	operating_system_py_module.file_artifacts()
+	view = artifact_history_py_module.snapshot()
+	copies = artifact_history_py_module.snapshot_folder()
+	for rel in view.paths():
+		(copies / rel).parent.mkdir(parents=True, exist_ok=True)
+		(copies / rel).write_bytes(view.read_bytes(rel))
+	(copies / ".commit").write_text(view.commit)
 	monkeypatch.setattr(py_lib_py_module, "is_work_grove", lambda **kwargs: True)
-	monkeypatch.setattr(artifact_history_py_module, "preserve", lambda *args, **kwargs: pytest.fail("opened history"))
+	monkeypatch.setattr(artifact_history_py_module, "commit_paths", lambda *args, **kwargs: pytest.fail("opened history"))
 	_on(monkeypatch, platform="linux", kernel="generic", release={"ID": "ubuntu"})
 	assert operating_system_py_module.file_artifacts()["detected"] == ["Ubuntu OS", "Unix OS"]
 	assert not MdaiFile.from_path(_artifact("Mac OS")).mdai_body_sections
-	assert "terminal-notifier" not in dependency_py_module.declared_names(test_grove, section="Commands")
+	assert artifact_history_py_module.snapshot().read_bytes(_artifact("Mac OS").relative_to(test_grove).as_posix()) == view.read_bytes(_artifact("Mac OS").relative_to(test_grove).as_posix())
 
 
 def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove: Path) -> None:

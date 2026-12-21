@@ -88,8 +88,49 @@ class PrivateHistory:
 			raise RuntimeError(f"Could not read the private history: {result.stderr.strip()}")
 		return result.stdout.strip()
 
+	def snapshot(self, *, commit: str | None = None) -> tuple[str | None, dict[str, bytes]]:
+		if commit is not None and not version_control_py_module.valid_commit_id(commit):
+			raise ValueError(f"Expected a private commit id, got {commit!r}")
+		source = self._commit(commit or "HEAD")
+		if source is None:
+			if commit is not None:
+				raise ValueError(f"The private history holds no commit {commit}")
+			return None, {}
+
+		# Read the names and objects from one tree. A staged or later change
+		# to a path cannot alter the answer, even between the two calls.
+		entries = []
+		for row in self._git("ls-tree", "-rz", source).split("\0"):
+			if row:
+				info, path = row.split("\t", 1)
+				mode, kind, oid = info.split()
+				if kind != "blob" or mode == "120000":
+					raise RuntimeError(f"Expected a private file at {path}")
+				entries.append((oid, path))
+		if not entries:
+			return source, {}
+		objects = git_py_module.read_bytes(
+			f"--git-dir={self.location}", "cat-file", "--batch", root=self.folder,
+			data="".join(f"{oid}\n" for oid, _ in entries).encode("ascii"),
+		)
+		contents = {}
+		offset = 0
+		for oid, path in entries:
+			start = objects.index(b"\n", offset) + 1
+			header = objects[offset:start - 1].decode("ascii")
+			if not header.startswith(f"{oid} blob "):
+				raise RuntimeError(f"Could not read {path} in {source}")
+			end = start + int(header.split()[-1])
+			contents[path] = objects[start:end]
+			offset = end + 1
+		return source, contents
+
 	def tracked_paths(self) -> list[str]:
 		return [path for path in self._git("ls-files", "-z").split("\0") if path]
+
+	def staged_paths(self) -> list[str]:
+		changes = self._git("diff", "--cached", "--no-renames", "--name-only", "-z")
+		return [path for path in changes.split("\0") if path]
 
 	def commit_paths(self, paths: list[str], *, message: str) -> str | None:
 		return git_py_module.commit_paths(paths, message=message, root=self.folder, history=self.location)

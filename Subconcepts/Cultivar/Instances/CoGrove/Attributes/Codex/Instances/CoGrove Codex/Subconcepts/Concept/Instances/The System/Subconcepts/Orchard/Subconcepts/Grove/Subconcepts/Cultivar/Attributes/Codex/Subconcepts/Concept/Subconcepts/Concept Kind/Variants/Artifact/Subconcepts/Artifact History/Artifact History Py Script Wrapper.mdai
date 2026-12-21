@@ -1,6 +1,6 @@
 # Artifact History Py Script Wrapper
 
-Preserve one file, list the commits of an `@Artifact` in `@Artifact History` or restore it from one of them.
+Read committed private settings, check a file before an unattended edit or look up and restore a version of an `@Artifact`.
 
 ---
 
@@ -8,8 +8,9 @@ Preserve one file, list the commits of an `@Artifact` in `@Artifact History` or 
 
 ```
 pycli artifact_history_py_script
-	--path <Grove Path of an Artifact, or of one file of it>
-	[--preserve | --restore <commit>]
+	[--path <Grove Path>]
+	[--read | --list | --check | --restore <commit>]
+	[--commit <commit>]
 ```
 
 ---
@@ -20,19 +21,47 @@ pycli artifact_history_py_script
 
 #### Description
 
-The current `@Grove - Path` of an `@Artifact` folder, or of one file in it, even when the commit predates `Subconcepts/Cultivar/Instances/`.
-
-#### Required
+The `@Grove - Path` of a private file or folder. Required for every operation except `--list`.
 
 #### Type
 
 str
 
-### preserve
+### read
 
 #### Description
 
-Save any earlier edit to this one file before changing it. The file on disk stays as it is.
+Read one committed file as text.
+
+#### Type
+
+bool
+
+### list
+
+#### Description
+
+List the committed files without reading the working folder.
+
+#### Type
+
+bool
+
+### commit
+
+#### Description
+
+Use with `--read` or `--list` to keep reading at the private commit ID returned by the first call. A `@Work Grove` can read only its own snapshot.
+
+#### Type
+
+str
+
+### check
+
+#### Description
+
+Check for drafts before changing a file or folder.
 
 #### Type
 
@@ -42,7 +71,7 @@ bool
 
 #### Description
 
-The id of a commit of `@Artifact History`, as listed under `## Returns`. With neither flag `@Artifact History Py Script` lists the history of `path` and changes nothing.
+Restore a file or folder from a commit listed by the history.
 
 #### Type
 
@@ -54,21 +83,44 @@ str
 
 ### History
 
-`{"path": <path>, "history": [{"commit", "date", "message"}, ...]}`, newest first.
+With only `--path` the result is `{"path": <path>, "history": [{"commit", "date", "message"}, ...]}`, newest first.
 
-### Preserve
+### List
 
-`{"preserved": <path>, "committed": <id>}` identifies the commit after saving. An unchanged file leaves the commit as it was. The ID is null if there is no history yet and no edit to save.
+`{"paths": [<path>, ...], "committed": <id>}` gives the selected version. A folder with no private commit returns an empty list and a null ID.
+
+### Read
+
+`{"path": <path>, "text": <text>, "committed": <id>}` gives the committed contents. A file absent from that version has null text.
+
+### Check
+
+`{"clean": <path>}` means the working file or folder matched the selected version when checked.
 
 ### Restore
 
-`{"restored": <path>, "from": <commit>, "committed": <id>}`, where `committed` is the commit of `@Artifact History` that holds the restore.
+`{"restored": <path>, "from": <commit>, "committed": <id>}` identifies the commit that holds the restore.
 
 ### Refusal
 
-Pass only one flag. `--preserve` refuses a folder.
+`{"error": <message>}` with exit 1 for an invalid request, a read failure or a draft found by `--check`. History and restore are available only in the `@Grove - Primary`.
 
-`{"error": <message>}` with exit 1: in a `@Work Grove`, for a path that is not an `@Artifact`, for a commit `@Artifact History` does not hold, and for a path that commit does not hold.
+---
+
+## Read Invocation
+
+```
+pycli artifact_history_py_script --list
+pycli artifact_history_py_script --path "<file>" --read --commit <id>
+```
+
+---
+
+## Check Invocation
+
+```
+pycli artifact_history_py_script --path "<path>" --check
+```
 
 ---
 
@@ -76,14 +128,6 @@ Pass only one flag. `--preserve` refuses a folder.
 
 ```
 pycli artifact_history_py_script --path "<path>"
-```
-
----
-
-## Preserve Invocation
-
-```
-pycli artifact_history_py_script --path "<file>" --preserve
 ```
 
 ---

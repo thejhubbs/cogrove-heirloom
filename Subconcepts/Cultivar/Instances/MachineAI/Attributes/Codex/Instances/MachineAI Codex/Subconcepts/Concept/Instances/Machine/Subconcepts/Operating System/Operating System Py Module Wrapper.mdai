@@ -263,7 +263,7 @@ dict
 
 ### Raises
 
-`OperatingSystemError` for an unsupported or uncertain system or a malformed template. An error reading or preserving a file stops the run before writing.
+`OperatingSystemError` for an unsupported or uncertain system or a malformed template. A draft blocks the write. A failure to commit the local requirements stops the run and names the files to retry.
 
 ---
 

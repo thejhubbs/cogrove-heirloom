@@ -8,6 +8,7 @@ import concept_py_module
 import mdai_file_py_module
 import cultivar_py_module
 import py_lib_py_module
+import version_control_py_module
 
 
 # Derived from the Collector vocabulary — `@Cultivar Py Module` owns the
@@ -101,9 +102,18 @@ def probe_system(
 	}
 
 
-def scan_system_probe_records() -> list[dict]:
-	allowed_files = py_lib_py_module.listed_set()
+def scan_system_probe_records(*, artifacts: dict[str, bytes] | None = None) -> list[dict]:
 	grove_folder_root = py_bootstrap.GROVE_FOLDER_ROOT.resolve()
+	if artifacts is None:
+		allowed_files = py_lib_py_module.listed_set()
+	else:
+		# A reader replaces both discovery and contents, so a draft addition
+		# or removal cannot change the names it sees.
+		allowed_files = {
+			grove_folder_root / rel for rel in version_control_py_module.listed_paths()
+			if not py_lib_py_module.is_artifact_path(rel)
+		}
+		allowed_files.update(grove_folder_root / rel for rel in artifacts)
 
 	system_probe_records: list[dict] = []
 	contents_by_path: dict[str, str] = {}
@@ -122,11 +132,14 @@ def scan_system_probe_records() -> list[dict]:
 		# is_in_walk_scope only reads suffix/stem — abs path is fine.
 		if not cultivar_py_module.is_in_walk_scope(abs_path):
 			continue
+		grove_path = abs_path.relative_to(grove_folder_root).as_posix()
 		try:
-			contents = abs_path.read_text(encoding="utf-8")
+			if artifacts is not None and grove_path in artifacts:
+				contents = artifacts[grove_path].decode("utf-8")
+			else:
+				contents = abs_path.read_text(encoding="utf-8")
 		except (UnicodeDecodeError, OSError):
 			continue
-		grove_path = abs_path.relative_to(grove_folder_root).as_posix()
 		contents_by_path[grove_path] = contents
 		system_probe_record = _build_system_probe_record(
 			abs_path=abs_path,

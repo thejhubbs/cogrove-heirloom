@@ -14,7 +14,7 @@ pycli operating_system_py_script
 
 ## Returns
 
-JSON from `@Operating System Py Module Wrapper - file_artifacts` with exit 0, or `{"error": "<message>"}` with exit 1 where detection, reading, preserving or writing failed.
+JSON from `@Operating System Py Module Wrapper - file_artifacts` with exit 0, or `{"error": "<message>"}` with exit 1 where detection, reading, writing or committing failed.
 
 ---
 
