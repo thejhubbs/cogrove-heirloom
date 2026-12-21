@@ -49,17 +49,28 @@ def _detected_newline(raw: str) -> str:
 	return "\n"
 
 
-def _sources(private: artifact_history_py_module.ArtifactSnapshot) -> Iterator[tuple[str, bytes]]:
+def _private_view() -> artifact_history_py_module.ArtifactSnapshot | None:
+	# Each private copy in a `@Work Grove` is the work done there, and
+	# `@Retire a Work Grove` settles it in the `@Grove - Primary`. Only the
+	# `@Grove - Primary` holds a draft against a private commit.
+	if py_lib_py_module.is_work_grove():
+		return None
+	return artifact_history_py_module.snapshot()
+
+
+def _sources(private: artifact_history_py_module.ArtifactSnapshot | None) -> Iterator[tuple[str, bytes]]:
 	# A draft may add the reference, remove it, or delete its file.
 	# Look at both versions so the move can name every draft in its way.
+	# A `@Work Grove` has only the copies on disk.
 	generated = sync_probe_caches_py_module.generated_paths()
-	for rel in dict.fromkeys([*py_lib_py_module.listed_paths(), *private.paths()]):
+	held_paths = private.paths() if private is not None else []
+	for rel in dict.fromkeys([*py_lib_py_module.listed_paths(), *held_paths]):
 		if rel in generated:
 			continue
 		path = py_bootstrap.GROVE_FOLDER_ROOT / rel
 		if path.suffix not in _PROGRAMMATIC_TOKEN_SUFFIXES:
 			continue
-		held = private.read_bytes(rel) if py_lib_py_module.is_artifact_path(rel) else None
+		held = private.read_bytes(rel) if private is not None and py_lib_py_module.is_artifact_path(rel) else None
 		try:
 			current = path.read_bytes() if path.is_file() else None
 		except OSError:
@@ -82,10 +93,16 @@ def _changed(expected: dict[str, bytes | None]) -> list[str]:
 	return sorted(changed)
 
 
+class _ChangedDuringMove(ValueError):
+	def __init__(self, changed: list[str]) -> None:
+		super().__init__("Files changed during the move: " + ", ".join(changed))
+		self.changed = changed
+
+
 def _check(expected: dict[str, bytes | None]) -> None:
 	changed = _changed(expected)
 	if changed:
-		raise ValueError("Files changed during the move. Check the draft at " + ", ".join(changed))
+		raise _ChangedDuringMove(changed)
 
 
 def _write_source(rel: str, *, rewrite: dict) -> None:
@@ -302,7 +319,7 @@ def _uncommitted_in(
 	mapping: dict[str, str], *,
 	moves: list[tuple[str, str]],
 	rewrites: dict[str, dict],
-	private: artifact_history_py_module.ArtifactSnapshot,
+	private: artifact_history_py_module.ArtifactSnapshot | None,
 ) -> tuple[list[str], list[str]]:
 	exposed = [
 		rel for rel, target in mapping.items()
@@ -312,9 +329,18 @@ def _uncommitted_in(
 		raise ValueError(
 			"A move cannot publish private files. Prepare the files to share separately: " + ", ".join(exposed)
 		)
-	tracked = set(version_control_py_module.tracked_paths()) | set(private.paths())
 	changed = set(version_control_py_module.uncommitted_paths(tracked_only=True))
 	touched = mapping.keys() | rewrites.keys()
+	if private is None:
+		# A `@Work Grove` carries each private copy along, so only shared work
+		# can be in the way. The copies join the writeset to be reported as kept here.
+		copies = {
+			rel for rel in touched
+			if py_lib_py_module.is_artifact_path(rel) and (py_bootstrap.GROVE_FOLDER_ROOT / rel).is_file()
+		}
+		tracked = set(version_control_py_module.tracked_paths()) | copies
+		return sorted(touched & tracked), sorted(touched & changed)
+	tracked = set(version_control_py_module.tracked_paths()) | set(private.paths())
 	committed = sorted(touched & tracked)
 	# A deleted file is absent from the walk on disk, including at a
 	# seemingly available destination.
@@ -358,7 +384,7 @@ def uncommitted_in_the_way(moves: list[tuple[str, str]]) -> list[str]:
 	# A run of moves is checked as a whole before its first move, so a
 	# refusal leaves nothing half done. Each move is read against the tree
 	# as it is now, and the renames of all of them are walked at once.
-	private = artifact_history_py_module.snapshot()
+	private = _private_view()
 	moved: dict[str, str] = {}
 	programmatic_renames: dict[str, str] = {}
 	concept_renames: dict[str, str] = {}
@@ -394,7 +420,7 @@ def _plan_move(
 		raise ValueError(err)
 
 	# Each of these is read off the source, so before it moves.
-	private = artifact_history_py_module.snapshot()
+	private = _private_view()
 	mapping = _build_mapping(old_abs=old_abs, new_abs=new_abs)
 	h1_eligible = (
 		old_abs.suffix in _MDAI_SHAPE_SUFFIXES
@@ -417,7 +443,7 @@ def _plan_move(
 	if uncommitted:
 		raise ValueError(_refusal(uncommitted))
 	originals = {
-		rel: private.read_bytes(rel) if py_lib_py_module.is_artifact_path(rel)
+		rel: private.read_bytes(rel) if private is not None and py_lib_py_module.is_artifact_path(rel)
 		else (py_bootstrap.GROVE_FOLDER_ROOT / rel).read_bytes()
 		for rel in committed if py_lib_py_module.is_artifact_path(mapping.get(rel, rel))
 	}
@@ -441,7 +467,7 @@ _HALFWAY_SUFFIX = "__caserename_tmp__"
 
 
 def _move(
-	plan: dict, *, old_abs: Path, new_abs: Path, mapping: dict[str, str], held_at: dict[str, str]
+	plan: dict, *, old_abs: Path, new_abs: Path, mapping: dict[str, str], held_at: dict[str, str], progress: dict,
 ) -> None:
 	before = {held_at.get(rel, rel): data for rel, data in plan["originals"].items()}
 	# A new note may have appeared in a folder since the first check.
@@ -452,12 +478,16 @@ def _move(
 				before.setdefault(rel, None)
 	_check(before)
 	paths = [rel for rel in before.keys() | set(mapping.values()) if py_lib_py_module.is_artifact_path(rel)]
-	if paths and (not held_at or not py_lib_py_module.is_work_grove()):
+	if paths and not py_lib_py_module.is_work_grove():
 		try:
 			artifact_history_py_module.check_clean(paths)
 		except RuntimeError as exc:
 			raise ValueError(str(exc)) from exc
 	grove_version_control_py_module.move(old_abs=old_abs, new_abs=new_abs)
+	progress.update(
+		moved=(py_lib_py_module.grove_path(old_abs), py_lib_py_module.grove_path(new_abs)),
+		mapping=mapping, held_at=held_at,
+	)
 	_check({mapping.get(rel, rel): data for rel, data in plan["originals"].items()})
 
 
@@ -491,7 +521,31 @@ def _commit_move(
 	return result
 
 
-def _move_halfway(plan: dict) -> tuple[Path, dict[str, str]]:
+def _stopped(plan: dict, *, changed: list[str], progress: dict) -> str:
+	if progress["moved"] is None:
+		return (
+			"nothing was moved, because these files changed after the move was planned: "
+			f"{', '.join(changed)}. Each is left as its author wrote it. Move again once each change is settled."
+		)
+	old, new = progress["moved"]
+	mapping, held_at = progress["mapping"], progress["held_at"]
+	where = f"The move stopped after {old} moved to {new} on disk"
+	if progress["first_half"]:
+		where += f" and its first half was committed at {progress['first_half']}"
+	left = sorted({
+		path for rel in plan["committed"] for path in (held_at.get(rel, rel), mapping.get(rel, rel))
+	})
+	unwritten = sorted({mapping.get(rel, rel) for rel in plan["rewrites"]} - set(progress["rewritten"]))
+	report = (
+		f"{where}, before the rest was committed. These files changed during the move "
+		f"and are left as their author wrote them: {', '.join(changed)}. Left for the author: "
+	)
+	if unwritten:
+		report += f"update the references to the old path in {', '.join(unwritten)}, then "
+	return report + f"once each change is settled, commit these files with `@Commit a Writeset`: {', '.join(left)}"
+
+
+def _move_halfway(plan: dict, *, progress: dict) -> tuple[Path, dict[str, str]]:
 	# A rename by case alone is made in two moves, each with a commit of its
 	# own, by way of a name that differs by more than case. On a disk that
 	# folds case, as the disk of a Mac does, the old name still finds the
@@ -507,8 +561,9 @@ def _move_halfway(plan: dict) -> tuple[Path, dict[str, str]]:
 		message = grove_version_control_py_module.format_commit_message(
 			operation="@Move Files, first half", target_abs=old_abs
 		)
-	_move(plan, old_abs=old_abs, new_abs=halfway_abs, mapping=halfway, held_at={})
-	_commit_move(plan, mapping=halfway, held_at={}, message=message, halfway=True)
+	_move(plan, old_abs=old_abs, new_abs=halfway_abs, mapping=halfway, held_at={}, progress=progress)
+	first = _commit_move(plan, mapping=halfway, held_at={}, message=message, halfway=True)
+	progress["first_half"] = first["committed"]
 	return halfway_abs, halfway
 
 
@@ -530,35 +585,41 @@ def _execute_move(plan: dict) -> dict:
 			operation="@Move Files", target_abs=old_abs
 		)
 
-	# Where the source sits, and where the history holds each file of it, when the
-	# move below is made.
-	source_abs = old_abs
-	held_at: dict[str, str] = {}
-	if plan["by_case_alone"]:
-		source_abs, held_at = _move_halfway(plan)
-	_move(plan, old_abs=source_abs, new_abs=new_abs, mapping=mapping, held_at=held_at)
-
 	concept_rewrites: dict[str, dict[str, int]] = {}
 	programmatic_rewrites: dict[str, int] = {}
 	asset_rewrites: dict[str, int] = {}
-	for rel, rewrite in plan["rewrites"].items():
-		moved_rel = mapping.get(rel, rel)
-		_write_source(moved_rel, rewrite=rewrite)
-		if rewrite["concept_reference"]:
-			concept_rewrites[moved_rel] = {"concept_reference": rewrite["concept_reference"]}
-		if rewrite["programmatic"]:
-			programmatic_rewrites[moved_rel] = rewrite["programmatic"]
-		if rewrite["asset_rows"]:
-			asset_rewrites[moved_rel] = rewrite["asset_rows"]
-	concept_total = sum(sum(c.values()) for c in concept_rewrites.values())
+	# How far the move got, for a report if a late change stops it.
+	progress: dict = {"moved": None, "mapping": {}, "held_at": {}, "first_half": None, "rewritten": []}
+	try:
+		# Where the source sits, and where the history holds each file of it, when the
+		# move below is made.
+		source_abs = old_abs
+		held_at: dict[str, str] = {}
+		if plan["by_case_alone"]:
+			source_abs, held_at = _move_halfway(plan, progress=progress)
+		_move(plan, old_abs=source_abs, new_abs=new_abs, mapping=mapping, held_at=held_at, progress=progress)
 
-	result = _commit_move(
-		plan, mapping=mapping, held_at=held_at,
-		message=source_message
-		or grove_version_control_py_module.format_commit_message(
-			operation="@Move Files", target_abs=new_abs
-		),
-	)
+		for rel, rewrite in plan["rewrites"].items():
+			moved_rel = mapping.get(rel, rel)
+			_write_source(moved_rel, rewrite=rewrite)
+			progress["rewritten"].append(moved_rel)
+			if rewrite["concept_reference"]:
+				concept_rewrites[moved_rel] = {"concept_reference": rewrite["concept_reference"]}
+			if rewrite["programmatic"]:
+				programmatic_rewrites[moved_rel] = rewrite["programmatic"]
+			if rewrite["asset_rows"]:
+				asset_rewrites[moved_rel] = rewrite["asset_rows"]
+
+		result = _commit_move(
+			plan, mapping=mapping, held_at=held_at,
+			message=source_message
+			or grove_version_control_py_module.format_commit_message(
+				operation="@Move Files", target_abs=new_abs
+			),
+		)
+	except _ChangedDuringMove as exc:
+		raise ValueError(_stopped(plan, changed=exc.changed, progress=progress)) from None
+	concept_total = sum(sum(c.values()) for c in concept_rewrites.values())
 	return {
 		"old_path": old_path,
 		"new_path": new_path,

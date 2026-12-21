@@ -46,7 +46,7 @@ str
 
 JSON object with statistics from the move. A refusal or failure returns `{"error": <message>}` with exit 1.
 
-The result includes the commit report from `@Commit a Writeset Py Script Wrapper - Returns`. An open merge, a draft in the way or a move that would expose an `@Artifact` stops the operation before the first move.
+The result includes the commit report from `@Commit a Writeset Py Script Wrapper - Returns`. An open merge, a draft in the way or a move that would expose an `@Artifact` stops the operation before the first move. A change to a private file after the files move on disk stops the operation, and the error says where it stopped, which files still name the old path and which files to commit once the change is settled.
 
 If the private save fails after the shared commit, retry the private paths named in the error with `@Commit a Writeset`.
 

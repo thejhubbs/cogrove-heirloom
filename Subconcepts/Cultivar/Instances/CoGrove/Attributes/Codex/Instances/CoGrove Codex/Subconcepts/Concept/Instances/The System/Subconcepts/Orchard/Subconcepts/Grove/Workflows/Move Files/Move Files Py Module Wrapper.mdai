@@ -59,13 +59,13 @@ dict
 
 ### Raises
 
-`perform_move` raises `ValueError` before moving anything for an invalid path, an open merge, a move that would expose an `@Artifact` or unfinished work that the move would take. A later change to a private file or a failed private save also raises `ValueError`, leaving any shared commit in place.
+`perform_move` raises `ValueError` before moving anything for an invalid path, an open merge, a move that would expose an `@Artifact` or unfinished work that the move would take. In a `@Work Grove`, unfinished work means shared work alone. A later change to a private file raises `ValueError`. Once the files have moved on disk, the message says where the move stopped, which files still name the old path and which files are left to commit. A failed private save raises `ValueError`, leaving the shared commit in place.
 
 ---
 
 ## uncommitted_in_the_way
 
-Find each shared or private change a run of moves would take, including a private draft addition or deletion. Each move is read against the tree as it is now so the caller can refuse the run before the first move.
+Find each shared or private change a run of moves would take, including a private draft addition or deletion. In a `@Work Grove`, only shared changes count. Each move is read against the tree as it is now so the caller can refuse the run before the first move.
 
 ### Use
 

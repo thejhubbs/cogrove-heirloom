@@ -11,6 +11,7 @@ import artifact_history_py_module
 import concept_py_module
 import grove_version_control_py_module
 import move_files_py_module
+import py_lib_py_module
 import sync_probe_caches_py_module
 import version_control_merge_py_module
 import version_control_py_module
@@ -723,6 +724,74 @@ def test_a_late_edit_stops_the_move_before_it_can_overwrite_a_note(fresh_shop: P
 	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _followed(_LAUNCH_NOTES_TEXT) + "A late edit\n"
 
 
+# ...But the Launch Notes change just after the files move on disk. The move
+# stops there and leaves the change alone. Its report says where the move
+# stopped, which files still name the old path and which files are left to
+# commit, and committing those files once the notes are settled finishes it.
+def test_a_late_edit_after_the_files_move_says_what_is_left(fresh_shop: Path, monkeypatch) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	head = _last_commit(fresh_shop)
+	move = grove_version_control_py_module.move
+
+	def move_then_edit(*, old_abs: Path, new_abs: Path) -> None:
+		move(old_abs=old_abs, new_abs=new_abs)
+		_write(notes, text=_LAUNCH_NOTES_TEXT + "A late edit\n")
+
+	with monkeypatch.context() as patch:
+		patch.setattr(grove_version_control_py_module, "move", move_then_edit)
+		with pytest.raises(ValueError) as stopped:
+			move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+	report = str(stopped.value)
+	assert report.startswith(f"The move stopped after {_at(_BUILD)} moved to {_at(_ASSEMBLE)} on disk, before the rest")
+	assert f"left as their author wrote them: {_at(_LAUNCH_NOTES)}." in report
+	named, _, left = report.partition("Left for the author: update the references to the old path in ")[2].partition(
+		", then once each change is settled, commit these files with `@Commit a Writeset`: "
+	)
+	assert {_at(_LAUNCH_NOTES), _at(_ASSEMBLE), *map(_at, _NAME_THE_WORKFLOW)} <= set(named.split(", "))
+	assert {_at(_BUILD), _at(_ASSEMBLE), _at(_LAUNCH_NOTES), *map(_at, _NAME_THE_WORKFLOW)} <= set(left.split(", "))
+	assert _text(notes) == _LAUNCH_NOTES_TEXT + "A late edit\n"
+	assert (_last_commit(fresh_shop), (fresh_shop / _ASSEMBLE).is_file(), (fresh_shop / _BUILD).exists()) == (head, True, False)
+	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _LAUNCH_NOTES_TEXT
+	for path in named.split(", "):
+		_write(_grove(fresh_shop) / path, text=_followed(_text(_grove(fresh_shop) / path)))
+	finished = grove_version_control_py_module.commit(paths=left.split(", "), message="Finish renaming the workflow")
+	assert finished["artifact_history"]["committed"]
+	assert artifact_history_py_module.snapshot().read_text(_at(_LAUNCH_NOTES)) == _followed(_LAUNCH_NOTES_TEXT) + "A late edit\n"
+	assert _ASSEMBLE in _tracked(fresh_shop) and _BUILD not in _tracked(fresh_shop)
+	assert _uncommitted(fresh_shop) == ""
+
+
+# ...But the shop works in a `@Work Grove`, where each private copy is the work
+# done there. The Launch Notes, edited there, move with their folder and then
+# follow a rename. Both moves are made, each reports the copies as kept in the
+# `@Work Grove`, and `@Artifact History` is left as it was.
+def test_a_work_grove_carries_its_private_copies_along(fresh_shop: Path, monkeypatch) -> None:
+	notes = fresh_shop / _LAUNCH_NOTES
+	_write(notes, text=_LAUNCH_NOTES_TEXT)
+	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
+	before = artifact_history_py_module.snapshot()
+	archived = _at("Subconcepts/Archive/Artifacts/Launch Notes/Launch Notes.mdai")
+	edited = _LAUNCH_NOTES_TEXT + "Edited in the work folder.\n"
+	with monkeypatch.context() as patch:
+		_as_work_grove(patch)
+		_write(notes, text=edited)
+		(fresh_shop / "Subconcepts/Archive").mkdir()
+		moved = move_files_py_module.perform_move(
+			old_path=_at("Subconcepts/Fancy Gadget/Artifacts"), new_path=_at("Subconcepts/Archive/Artifacts"),
+		)
+		assert moved["artifact_history"]["paths"] == [_at(_LAUNCH_NOTES), archived]
+		assert moved["artifact_history"]["not_kept"]
+		assert move_files_py_module.uncommitted_in_the_way([(_at(_BUILD), _at(_ASSEMBLE))]) == []
+		renamed = move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
+		assert archived in renamed["artifact_history"]["paths"] and renamed["artifact_history"]["not_kept"]
+		assert _text(_grove(fresh_shop) / archived) == _followed(edited)
+		assert not notes.exists()
+	assert artifact_history_py_module.snapshot() == before
+	assert _ASSEMBLE in _tracked(fresh_shop) and _uncommitted(fresh_shop) == ""
+
+
 def test_a_private_edit_waiting_in_the_index_survives_a_move_attempt(fresh_shop: Path) -> None:
 	notes = fresh_shop / _LAUNCH_NOTES
 	_write(notes, text=_LAUNCH_NOTES_TEXT)
@@ -1056,6 +1125,18 @@ def _refused(shop: Path, *, reason: str) -> Iterator[None]:
 	with pytest.raises(ValueError, match=reason):
 		yield
 	assert (_last_commit(shop), _uncommitted(shop)) == before
+
+
+# The folder as `@Plant a Work Grove` leaves a `@Work Grove`: a snapshot of the
+# private files committed in the `@Grove - Primary`, and copies to edit.
+def _as_work_grove(patch: pytest.MonkeyPatch) -> None:
+	view = artifact_history_py_module.snapshot()
+	copies = artifact_history_py_module.snapshot_folder()
+	for rel in view.paths():
+		(copies / rel).parent.mkdir(parents=True, exist_ok=True)
+		(copies / rel).write_bytes(view.read_bytes(rel))
+	(copies / ".commit").write_text(view.commit or "", encoding="utf-8")
+	patch.setattr(py_lib_py_module, "is_work_grove", lambda **kwargs: True)
 
 
 # A merge left open: a commit made beside the last one, merged and not concluded.
