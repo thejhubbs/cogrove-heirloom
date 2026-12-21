@@ -18,17 +18,17 @@ Notes: <Notes>
 
 #### Description
 
-A working name. It becomes the name of the new `@Grove` `@Folder` once you have settled it with `@The User`.
+A working name for a new application. Keep the existing name for a clone.
 
 #### Values
 
-A `@Grove - Name` available in the destination folder.
+A `@Grove - Name`.
 
 ### Notes
 
 #### Description
 
-What `@The User` wants the `@Grove` for. It is where the talk starts, and the `@Spec` holds what they settle on.
+What `@The User` wants the `@Grove` for, including any repository link and where they want their work to land.
 
 #### Values
 
@@ -38,7 +38,7 @@ Prose.
 
 ## Goal
 
-With `@The User`, plant a new `@Grove` for what they want it for, whose `README.md` says that plainly to anyone who opens it, and leave them knowing how to begin there.
+Give `@The User` a place to work on the application they chose, with their work bound for the repository they intend.
 
 ---
 
@@ -54,11 +54,33 @@ Read `@Grove`, `@Grove Narrative`, `@Orchard` and `@Readme`. Go on when you coul
 
 ### Settle It With `@The User`
 
-Ask `@The User` which `@Grove` to plant from, unless they have said. Name each `@Grove` of the `@Orchard`, giving its path where two copies share a name. Offer the serving `@Heirloom` as the default. The address of its `@Remote Repository` works as well.
-
 In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, ask `@The User` where it goes.
 
-Where they give a link, ask whether they want a new `@Grove` of their own, or that same `@Grove` on this `@Machine`, where what they land goes back to it. For the same one, follow `@Version Control - From a Terminal` to copy the repository at the link into `<Groves>/<Name>` under its existing name. Tell them what comes next there, as `## Completeness Condition` says.
+Ask which `@Grove` to start from unless `@The User` has said. Name each `@Grove` of the `@Orchard`, giving its path where two copies share a name. Offer the serving `@Heirloom` as the default.
+
+For a repository link or a request to develop the source itself, settle where the work should land. A new application starts with no `origin`. To send work back to the same repository, follow the clone path below and finish there. For a new application, go straight to planning it.
+
+### Open a Working Copy
+
+Confirm the repository with `@The User` if they have not already chosen it. For `@The Publisher`, show both full paths. `Attributes/Heirloom Grove` serves the `@Orchard` on its chosen `@Heirloom - Channel`. Edits belong in `Subconcepts/Grove/Instances/Heirloom Grove`.
+
+Use `@Version Control - From a Terminal` to clone the agreed repository into `<Groves>/<Name>` under its existing name only if the destination is absent. Check a new or existing copy before opening it. Verify the resolved folder is the intended `@Grove - Primary`, separate from the serving copy. Match every fetch and push address of `origin` to the chosen host, owner and repository. `@Forge Authentication Py Module Wrapper - repository_at` recognizes both HTTPS and SSH on the supported host.
+
+If you cannot establish the match, leave the destination as it stands, explain what is in the way and stop.
+
+For `@The Publisher`, reuse a local workspace that marks the window Publisher and opens the working root with no folder outside it. Otherwise create a fresh one in `@Grove - Cache` as in `@VS Code IDE - Workspace Settings - A Local Window Title`. Preserve existing files and settings. Use `@IDE Launch Py Module Wrapper - launch` to open the workspace. If you cannot verify the window, give the workspace path to open.
+
+#### In the Working Window
+
+Give `@The User` an `@AI Chat - Hand Off` for the working copy with its full path, the chosen repository and the checks that follow.
+
+For a fresh clone, run `@Install a Grove Skill` then `@Set Up a Grove Skill` there. Check that the `@Dev Branch` starts at the `@Staging Branch` and that the clone has its own environments.
+
+On return to an installed clone, use only `@Set Up a Grove Skill - The Steps - Final Check`. Leave the open `@Version Control Branch`, local commits and edits intact.
+
+In either case, compare the `@Main Branch` and `@Staging Branch` with their respective remote commits without moving them. Report any difference, anything you could not verify and any pending sign-in for a `@Landing`.
+
+### Plan a New Application
 
 For a new `@Grove`, start with what `@The User` has told you the application is for. Draft the `@Spec` with them through Promises in `@Readme File Template`. While the purpose is fresh, offer to capture where they want to take the application in a `@Grove Charter`. If they want one, draft it together before planting.
 
@@ -78,7 +100,9 @@ Where `concepts` in the report is not `ok`, its `reason` says what is left to do
 
 ## Completeness Condition
 
-A new `@Grove` stands under a name that keeps `@Grove - Name`, planted from the commit its source holds, or the one they already had is cloned, with its `README.md` as it was. The `README.md` of a new one says what `@The User` wants it for, as `@Readme - Grove` has it, in words they would keep. Where a step under `concepts` gave it an address, they have it. They know what comes next: the new `@Grove` opens as its own editor window, and its first `@AI Session` runs `@Install a Grove`, then `@Set Up a Grove`.
+`@The User` knows which folder to open in its own editor window, where their work will land and how to start or resume there. A clone keeps its application, repository and work in progress. `@The Publisher` can tell the working window from the serving copy, whose channel and commit are unchanged.
+
+A new `@Grove` starts from the commit its source holds. Its `README.md` says what `@The User` wants it for in words they would keep. Give them any address from `concepts` and the request for their first `@AI Session` there, `@Install a Grove` then `@Set Up a Grove`.
 
 ---
 

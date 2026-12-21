@@ -32,6 +32,17 @@ An extension goes by `publisher.name`. `code --install-extension <path to .vsix,
 
 `.vscode/settings.json` holds the settings of the `@Grove`.
 
+### A Local Window Title
+
+A `.code-workspace` file can name one window without changing the shared settings. Each relative path starts in the folder that holds the file. For a file in `@Grove - Cache`, this opens the enclosing `@Grove` with Publisher in the title.
+
+```json
+{
+    "folders": [{ "path": ".." }],
+    "settings": { "window.title": "Publisher · ${rootName}${separator}${activeEditorShort}${separator}${appName}" }
+}
+```
+
 ---
 
 ## Recommended Extensions
