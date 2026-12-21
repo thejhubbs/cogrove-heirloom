@@ -258,7 +258,7 @@ def _plan_rewrites(
 # ---------------------------------------------------------------------------
 
 def _uncommitted_in(paths: Iterable[str]) -> tuple[list[str], list[str]]:
-	# `@Commit a Writeset - The Writeset`: a move commits only what it wrote.
+	# `@Move Files - Commits Only What It Wrote`
 	# A tracked file with changes holds someone's unfinished work.
 	tracked = set(version_control_py_module.tracked_paths())
 	changed = set(version_control_py_module.uncommitted_paths(tracked_only=True))

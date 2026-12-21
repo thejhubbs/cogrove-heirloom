@@ -12,7 +12,7 @@ import grove_version_control_py_module
 
 ## commit_writeset
 
-Under `@Commit a Writeset - The Writeset`, `commit_writeset` commits exactly the paths in `writeset` apart from `@Artifact` paths, then passes the `@Artifact` paths to `@Artifact History Py Module Wrapper - commit_paths` with the same message. If the `@Artifact History` commit fails, `commit_writeset` prints the error to stderr without raising an exception.
+Under `@Artifact History - How an Artifact Reaches It - Through Commit a Writeset`, `commit_writeset` commits exactly the paths in `writeset` apart from `@Artifact` paths, then passes the `@Artifact` paths to `@Artifact History Py Module Wrapper - commit_paths` with the same message. If the `@Artifact History` commit fails, `commit_writeset` prints the error to stderr without raising an exception.
 
 ### Use
 
