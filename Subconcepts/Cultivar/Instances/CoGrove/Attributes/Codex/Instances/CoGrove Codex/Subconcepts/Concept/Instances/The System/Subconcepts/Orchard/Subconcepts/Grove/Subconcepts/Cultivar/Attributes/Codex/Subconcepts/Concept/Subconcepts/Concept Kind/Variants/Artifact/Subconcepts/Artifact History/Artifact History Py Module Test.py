@@ -112,6 +112,40 @@ def test_a_folder_commits_every_file_under_it(grove: Path) -> None:
 	)
 
 
+@pytest.mark.parametrize("link", ["file", "nested file", "nested folder", "parent", "loop"])
+def test_a_link_refuses_the_whole_private_submission_before_the_history_is_created(grove: Path, link: str) -> None:
+	_write(grove, rel=_NOTE, text="regular")
+	other = _write(grove, rel=_OTHER, text="target")
+	folder = (grove / _NOTE).parent
+	nested = folder / "nested"
+	nested.mkdir()
+	alias = nested / "link"
+	target = other.parent if link in ("nested folder", "parent") else other
+	alias.symlink_to(alias.name if link == "loop" else target)
+	rel = alias.relative_to(grove).as_posix()
+	selection = {"file": rel, "parent": f"{rel}/{other.name}"}
+	paths = [_NOTE, selection.get(link, folder.relative_to(grove).as_posix())]
+	report = artifact_history_py_module.after_writeset(paths, message="notes")
+	assert report["paths"] == paths
+	assert rel in report["error"] and "Retry" in report["error"]
+	assert not artifact_history_py_module.history_folder().exists()
+	assert alias.is_symlink()
+	assert other.read_text() == "target"
+
+
+def test_a_failed_link_submission_leaves_the_previous_version_readable(grove: Path) -> None:
+	note = _write(grove, rel=_NOTE, text="original")
+	first = artifact_history_py_module.commit_paths([_NOTE], message="note")
+	note.write_text("draft", encoding="utf-8")
+	alias = note.with_name("link")
+	alias.symlink_to(note)
+	with pytest.raises(ValueError, match="link"):
+		artifact_history_py_module.commit_paths([Path(_NOTE).parent.as_posix()], message="notes")
+	assert artifact_history_py_module.snapshot().commit == first
+	assert artifact_history_py_module.snapshot().read_text(_NOTE) == "original"
+	assert artifact_history_py_module.staged_paths() == []
+
+
 def test_a_commit_takes_only_its_own_paths(grove: Path) -> None:
 	_write(grove, rel=_NOTE)
 	_write(grove, rel=_OTHER)

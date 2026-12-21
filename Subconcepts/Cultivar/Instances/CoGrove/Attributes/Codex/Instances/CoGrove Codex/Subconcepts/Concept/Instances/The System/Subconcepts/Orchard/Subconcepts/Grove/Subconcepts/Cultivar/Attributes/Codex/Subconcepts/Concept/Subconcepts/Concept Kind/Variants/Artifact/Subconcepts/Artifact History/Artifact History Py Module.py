@@ -1,4 +1,3 @@
-import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -25,12 +24,6 @@ class NotHere(ValueError):
 
 def history_folder(*, root: Path | None = None) -> Path:
 	return version_control_repository_py_module.private_history_folder(_HISTORY_FOLDER, root=root)
-
-
-def _open(*, root: Path | None) -> version_control_repository_py_module.PrivateHistory | None:
-	if py_lib_py_module.is_work_grove(root=root):
-		return None
-	return version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=root)
 
 
 # ---------------------------------------------------------------------------
@@ -161,7 +154,7 @@ def expect_files(expected: dict[str, bytes | None]) -> Iterator[None]:
 
 def _file(folder: Path, *, rel: str) -> Path:
 	path = folder / _artifact_path(rel)
-	if path.resolve() != folder.resolve() / rel:
+	if path.is_symlink() or path.resolve() != folder.resolve() / rel:
 		raise ValueError(f"An `@Artifact` path must not follow a link: {rel}")
 	return path
 
@@ -279,24 +272,27 @@ def after_writeset(paths: list[str], *, message: str) -> dict | None:
 
 
 def commit_paths(paths: list[str], *, message: str, root: Path | None = None) -> str | None:
-	history = _open(root=root)
-	if history is None:
+	if py_lib_py_module.is_work_grove(root=root):
 		return None
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
 	asked = [_artifact_path(p) for p in dict.fromkeys(paths) if py_lib_py_module.is_artifact_path(p.rstrip("/"))]
 	if not asked:
 		return None
 	present: list[str] = []
+	# A single link would make the entire snapshot unreadable. Check every
+	# path before even creating the history. Path.walk lists links to folders
+	# with the files when it does not follow them.
 	for rel in asked:
-		on_disk = folder / rel
+		on_disk = _file(folder, rel=rel)
 		if on_disk.is_file():
 			present.append(rel)
 		elif on_disk.is_dir():
-			present.extend(
-				(Path(parent) / name).relative_to(folder).as_posix()
-				for parent, _children, names in os.walk(on_disk)
-				for name in names
-			)
+			for parent, _children, names in on_disk.walk():
+				for name in names:
+					child = (parent / name).relative_to(folder).as_posix()
+					_file(folder, rel=child)
+					present.append(child)
+	history = version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=folder)
 	# A staged removal (also the old name in a rename) has already left
 	# the index. Submit it too, so a path still in the last commit can go.
 	gone = [
@@ -340,13 +336,12 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 # ---------------------------------------------------------------------------
 
 def _opened_for_a_reader(*, root: Path | None) -> version_control_repository_py_module.PrivateHistory:
-	history = _open(root=root)
-	if history is None:
+	if py_lib_py_module.is_work_grove(root=root):
 		raise NotHere(
 			"`@Artifact History` is kept in the `@Grove - Primary` alone; "
 			"run this from there"
 		)
-	return history
+	return version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=root)
 
 
 def log(path: str, *, root: Path | None = None) -> list[dict]:

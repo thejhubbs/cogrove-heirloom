@@ -91,7 +91,7 @@ dict | None
 
 ## commit_paths
 
-Commit `paths` to `@Artifact History`, creating it on first use. A path that is not an `@Artifact` is left out. A folder stands for every file under it. A path that is gone commits its removal, and one that `@Artifact History` never tracked is skipped. The commit takes only these paths, whatever other work is ready in `@Artifact History`. In a `@Work Grove` it does nothing.
+Commit `paths` to `@Artifact History`, creating it on first use. A path that is not an `@Artifact` is left out. A folder stands for every file under it. A symbolic link in a submitted path or anywhere inside a submitted folder stops the private save before the history changes. A path that is gone commits its removal, and one that `@Artifact History` never tracked is skipped. The commit takes only these paths, whatever other work is ready in `@Artifact History`. In a `@Work Grove` it does nothing.
 
 ### Use
 
