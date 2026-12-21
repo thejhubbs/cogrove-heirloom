@@ -138,7 +138,9 @@ def scan_system_probe_records(*, artifacts: dict[str, bytes] | None = None) -> l
 				contents = artifacts[grove_path].decode("utf-8")
 			else:
 				contents = abs_path.read_text(encoding="utf-8")
-		except (UnicodeDecodeError, OSError):
+		except (UnicodeDecodeError, OSError) as exc:
+			if artifacts is not None and grove_path in artifacts and abs_path.suffix == ".mdai":
+				raise RuntimeError(f"Cannot read committed {grove_path}: {exc}") from exc
 			continue
 		contents_by_path[grove_path] = contents
 		system_probe_record = _build_system_probe_record(

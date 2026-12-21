@@ -374,3 +374,24 @@ def test_discovery_takes_the_name_and_definition_from_the_same_commit(test_grove
 	edit = {r["path"]: r["definition"] for r in system_probe_py_module.scan_system_probe_records()}
 	assert private[rel] == "Original." and moved not in private
 	assert edit[moved] == "New." and rel not in edit
+
+
+def test_preflight_stops_if_a_file_disappeared_since_the_selected_version(grove: Path) -> None:
+	artifact_history_py_module.save_changes({_NOTE: b"one"}, message="first")
+	with artifact_history_py_module.one_snapshot():
+		artifact_history_py_module.snapshot()
+		(grove / _NOTE).unlink()
+		artifact_history_py_module.commit_paths([_NOTE], message="remove")
+		for path in (_NOTE, Path(_NOTE).parent.as_posix()):
+			with pytest.raises(RuntimeError, match="changed since it was read"):
+				artifact_history_py_module.check_clean([path])
+		artifact_history_py_module.check_clean([_OTHER])
+
+
+def test_an_unreadable_committed_setting_is_reported_even_beside_a_readable_draft(test_grove: Path) -> None:
+	profile = next(test_grove.rglob("User Profile.mdai")).parent / "Artifacts/User Profile Artifact/User Profile Artifact.mdai"
+	rel = profile.relative_to(test_grove).as_posix()
+	artifact_history_py_module.save_changes({rel: b"\xff"}, message="Broken profile")
+	profile.write_text("# User Profile Artifact\n", encoding="utf-8")
+	with pytest.raises(RuntimeError, match="User Profile Artifact.mdai"):
+		artifact_history_py_module.records()

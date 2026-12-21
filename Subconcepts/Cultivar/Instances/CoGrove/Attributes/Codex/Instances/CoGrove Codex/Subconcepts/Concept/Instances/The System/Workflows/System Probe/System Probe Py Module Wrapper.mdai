@@ -242,6 +242,10 @@ None
 
 list[dict]
 
+### Raises
+
+`RuntimeError` naming a supplied `.mdai` file that cannot be read as UTF-8. A walk of the working folder still skips unreadable files.
+
 ---
 
 ## translate_filter

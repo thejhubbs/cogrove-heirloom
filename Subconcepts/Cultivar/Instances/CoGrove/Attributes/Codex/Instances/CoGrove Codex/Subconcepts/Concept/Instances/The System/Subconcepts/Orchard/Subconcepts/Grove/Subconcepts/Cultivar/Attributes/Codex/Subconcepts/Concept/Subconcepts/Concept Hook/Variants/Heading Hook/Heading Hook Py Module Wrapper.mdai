@@ -87,7 +87,7 @@ list[dict]
 
 ## one_scan
 
-Use `with one_scan():` for a run that reads several hooks from the same files. Each call of `## collect` in that block uses the consumer files read on the first call in its `@Grove`. Leaving the block, even on failure, drops that view. Outside such a block each call reads the files anew.
+Use `with one_scan():` for a run that reads several hooks from the same files. Each call of `## collect` in that block uses the consumer files read on the first call in its `@Grove`. Responders that read an `@Artifact` use the same private version as the collection. Leaving the block, even on failure, drops that view. Outside such a block each call reads the files anew.
 
 ### Use
 
@@ -209,7 +209,7 @@ The `value` holds what `respond` returned. Where the call raised or could not be
 
 ## run
 
-Run the whole group before the operation, the operation once if nothing failed, and the whole group after the operation only on success. Collect each hook when its group runs.
+Run the whole group before the operation, the operation once if nothing failed, and the whole group after the operation only on success. Collect each hook when its group runs. Responders and the operation share one private version per `@Grove`.
 
 ### Use
 

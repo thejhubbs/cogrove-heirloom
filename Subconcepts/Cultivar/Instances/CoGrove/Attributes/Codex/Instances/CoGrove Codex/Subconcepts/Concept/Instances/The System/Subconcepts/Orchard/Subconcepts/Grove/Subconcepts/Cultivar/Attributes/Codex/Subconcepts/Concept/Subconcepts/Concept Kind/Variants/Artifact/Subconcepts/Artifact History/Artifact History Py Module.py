@@ -178,6 +178,12 @@ def staged_paths(*, root: Path | None = None) -> list[str]:
 
 def _check_clean(paths: list[str], *, folder: Path, expected: ArtifactSnapshot | None = None) -> ArtifactSnapshot:
 	current = _read_snapshot(folder, commit=None)
+	views = _snapshots.get()
+	if expected is None and views is not None:
+		expected = views.setdefault(folder.resolve(), current)
+	names = set(current.paths())
+	if expected is not None:
+		names.update(expected.paths())
 	staged = staged_paths(root=folder)
 	for path_name in paths:
 		rel = _artifact_path(path_name)
@@ -185,10 +191,13 @@ def _check_clean(paths: list[str], *, folder: Path, expected: ArtifactSnapshot |
 		for item in staged:
 			if item == rel or item.startswith(rel + "/"):
 				raise RuntimeError(f"{item} has a staged change. Leave it for its author.")
-		check = {rel}
-		if path.is_dir() or any(item.startswith(rel + "/") for item in current.paths()):
-			check = {item for item in current.paths() if item.startswith(rel + "/")}
-			check.update(p.relative_to(folder).as_posix() for p in path.rglob("*") if p.is_file())
+		check = {item for item in names if item.startswith(rel + "/")}
+		if path.is_dir():
+			if rel in names:
+				raise RuntimeError(f"{rel} was replaced by a folder. Leave it for its author.")
+			check.update(p.relative_to(folder).as_posix() for p in path.rglob("*") if p.is_file() or p.is_symlink())
+		elif path.exists() or not check:
+			check.add(rel)
 		for item in check:
 			before = current.read_bytes(item)
 			if expected is not None and before != expected.read_bytes(item):

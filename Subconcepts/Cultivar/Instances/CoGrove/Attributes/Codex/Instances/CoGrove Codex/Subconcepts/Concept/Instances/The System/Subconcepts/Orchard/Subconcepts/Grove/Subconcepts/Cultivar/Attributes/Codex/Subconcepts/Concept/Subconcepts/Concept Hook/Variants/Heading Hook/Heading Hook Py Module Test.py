@@ -411,6 +411,25 @@ def test_a_hook_takes_the_private_name_and_text_from_one_commit(library: Path, t
 	assert _answer(sections, concept="Visitors").endswith("noon.")
 
 
+def test_a_response_uses_the_version_selected_for_collection(library: Path, test_grove: Path) -> None:
+	book = test_grove / _GUEST_BOOK
+	_write(book, text=_GUEST_BOOK_TEXT)
+	artifact_history_py_module.commit_paths([_GUEST_BOOK], message="Guest loans")
+
+	def answer(section, result):
+		if section["path"] == _GUEST_BOOK:
+			_write(book, text=_GUEST_BOOK_TEXT.replace("closing", "noon"))
+			artifact_history_py_module.commit_paths([_GUEST_BOOK], message="New deadline")
+			return [artifact_history_py_module.snapshot().read_text(_GUEST_BOOK)]
+		return []
+
+	hook = heading_hook_py_module.Hook(reference=_OVERDUE, respond=answer, on_error="fail")
+	with heading_hook_py_module.one_scan():
+		assert hook.gather(report_error=lambda response: response.error) == [_GUEST_BOOK_TEXT]
+		assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == _GUEST_BOOK_TEXT
+	assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == _GUEST_BOOK_TEXT.replace("closing", "noon")
+
+
 def test_shared_specs_use_the_requested_commit_even_with_a_private_section(library: Path, monkeypatch) -> None:
 	head = version_control_py_module.current_commit()
 	monkeypatch.setattr(artifact_history_py_module, "records", lambda: pytest.fail("read private files"))

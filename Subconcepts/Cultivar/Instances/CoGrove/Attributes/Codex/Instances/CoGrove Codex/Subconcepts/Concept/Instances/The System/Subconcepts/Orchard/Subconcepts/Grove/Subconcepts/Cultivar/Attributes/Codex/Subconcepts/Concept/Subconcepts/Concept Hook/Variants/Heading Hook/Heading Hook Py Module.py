@@ -123,11 +123,12 @@ _read: ContextVar[Callable[[Path], list[tuple[str, str, str]]]] = ContextVar("re
 
 @contextmanager
 def one_scan() -> Iterator[None]:
-	token = _read.set(cache(_read_files))
-	try:
-		yield
-	finally:
-		_read.reset(token)
+	with artifact_history_py_module.one_snapshot():
+		token = _read.set(cache(_read_files))
+		try:
+			yield
+		finally:
+			_read.reset(token)
 
 
 def collect(heading_hook: str, *, shared_specs_at: str | None = None) -> list[dict]:
@@ -189,6 +190,7 @@ class Hook:
 		if self.on_error not in ("warn", "fail"):
 			raise ValueError("on_error must be 'warn' or 'fail'")
 
+	@artifact_history_py_module.one_snapshot()
 	def gather(self, *, report_error: Callable[[Response], object]) -> list:
 		entries = []
 		for response in self._responses(gather=True):
@@ -237,6 +239,7 @@ class Outcome:
 		return self.succeeded and all(response.status != "fail" for response in self.after)
 
 
+@artifact_history_py_module.one_snapshot()
 def run(
 	*,
 	before: Iterable[Hook] = (),
