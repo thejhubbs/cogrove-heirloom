@@ -247,7 +247,7 @@ tuple[list[SystemRecord], list[str]]
 
 ## file_artifacts
 
-File each detected `@Operating System` and stub each other member of `@Operating System - Support`. Return `detected`, most specific first, and `written`, each `@Grove - Path` changed. A second call with the same files and detection writes nothing.
+File each detected `@Operating System` and stub each other member of `@Operating System - Support`. Return `detected`, most specific first, and `written`, each `@Grove - Path` changed. A second call with the same files and detection writes nothing. A `@Work Grove` can resume with the copies it wrote while keeping its original snapshot.
 
 ### Use
 

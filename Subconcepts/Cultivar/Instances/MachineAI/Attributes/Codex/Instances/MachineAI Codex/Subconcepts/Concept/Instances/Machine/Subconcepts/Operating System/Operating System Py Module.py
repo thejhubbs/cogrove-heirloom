@@ -215,6 +215,7 @@ def file_artifacts() -> dict:
 	# Read the templates before changing any file. The others get stubs even
 	# where an earlier checkout still has the declarations of another machine.
 	before = artifact_history_py_module.snapshot(root=root)
+	work = py_lib_py_module.is_work_grove(root=root)
 	changes: dict[str, bytes] = {}
 	for name in records:
 		folder = _location(name, root=root).to_folder_path()
@@ -226,8 +227,13 @@ def file_artifacts() -> dict:
 		text = _contents(template, title=title) if name in detected else MdaiFile.create(mdai_file_title=title).render()
 		rel = path.relative_to(root).as_posix()
 		data = text.encode("utf-8")
-		if before.read_bytes(rel) != data:
-			changes[rel] = data
+		if before.read_bytes(rel) == data:
+			continue
+		# A resumed installation can find the copies it wrote before it
+		# stopped. A work folder keeps the original snapshot throughout.
+		if work and path.is_file() and not path.is_symlink() and path.read_bytes() == data:
+			continue
+		changes[rel] = data
 	if changes:
 		artifact_history_py_module.save_changes(
 			changes, message="File local operating system requirements", root=root, expected=before

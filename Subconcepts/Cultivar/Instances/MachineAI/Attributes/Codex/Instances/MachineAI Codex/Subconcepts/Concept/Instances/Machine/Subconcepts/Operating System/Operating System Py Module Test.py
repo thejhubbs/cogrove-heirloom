@@ -407,8 +407,15 @@ def test_changing_machines_in_a_work_grove_replaces_only_the_copies(test_grove: 
 	monkeypatch.setattr(artifact_history_py_module, "commit_paths", lambda *args, **kwargs: pytest.fail("opened history"))
 	_on(monkeypatch, platform="linux", kernel="generic", release={"ID": "ubuntu"})
 	assert operating_system_py_module.file_artifacts()["detected"] == ["Ubuntu OS", "Unix OS"]
-	assert not MdaiFile.from_path(_artifact("Mac OS")).mdai_body_sections
-	assert artifact_history_py_module.snapshot().read_bytes(_artifact("Mac OS").relative_to(test_grove).as_posix()) == view.read_bytes(_artifact("Mac OS").relative_to(test_grove).as_posix())
+	path = _artifact("Mac OS")
+	relative = path.relative_to(test_grove).as_posix()
+	assert not MdaiFile.from_path(path).mdai_body_sections
+	assert operating_system_py_module.file_artifacts()["written"] == []
+	assert artifact_history_py_module.snapshot().read_bytes(relative) == view.read_bytes(relative)
+	path.write_bytes(b"unfinished")
+	with pytest.raises(RuntimeError, match="Mac OS Artifact"):
+		operating_system_py_module.file_artifacts()
+	assert path.read_bytes() == b"unfinished"
 
 
 def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove: Path) -> None:
@@ -420,3 +427,7 @@ def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove
 	]
 	assert first["written"] and second["written"] == []
 	assert first["detected"] == second["detected"]
+	view = artifact_history_py_module.snapshot()
+	assert sorted(first["written"]) == view.paths()
+	for rel in first["written"]:
+		assert view.read_bytes(rel) == (test_grove / rel).read_bytes()
