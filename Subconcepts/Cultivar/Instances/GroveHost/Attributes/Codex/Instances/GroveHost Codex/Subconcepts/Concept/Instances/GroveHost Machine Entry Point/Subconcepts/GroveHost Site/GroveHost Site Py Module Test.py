@@ -507,19 +507,32 @@ def _texts(folder: Path) -> dict[str, str]:
 	}
 
 
+# Each `@Grove` gives both of its declarations from one private commit of its
+# own. A commit Sandbox makes while it is read reaches only the next read, and
+# a draft port in Guest Book reaches neither.
 def test_site_and_program_use_one_version_per_grove(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	grovehost_program_py_module.write_declaration(machine.sandbox, service="serve_sandbox_py_service", arguments=(), port=18101)
+	draft = grovehost_program_py_module.write_declaration(machine.guest_book, service="serve_guest_book_py_service", arguments=(), port=18100)
+	draft.write_text(draft.read_text(encoding="utf-8").replace("18100", "18125"), encoding="utf-8")
 	read = grovehost_program_py_module.declared_grovehost_program
 
 	def read_then_change(grove: Path):
 		program = read(grove)
 		if grove == machine.sandbox:
+			grovehost_program_py_module.write_declaration(grove, service="serve_preview_py_service", arguments=(), port=18102)
 			_declare(grove, folder="Preview")
 		return program
+
+	def both(listed: list[dict], *, name: str) -> tuple:
+		grove = _grove(listed, name=name)
+		return grove["folder"], grove["service"], grove["port"], grove["grovehost_program_reason"]
 
 	(machine.sandbox / "Preview").mkdir()
 	with monkeypatch.context() as patch:
 		patch.setattr(grovehost_program_py_module, "declared_grovehost_program", read_then_change)
 		first = machine.listed()
-	assert _grove(first, name="Sandbox")["folder"] == str(machine.sandbox / "Web")
-	assert _grove(first, name="Guest Book")["folder"] == str(machine.guest_book / "Pages")
-	assert _grove(machine.listed(), name="Sandbox")["folder"] == str(machine.sandbox / "Preview")
+	assert both(first, name="Sandbox") == (str(machine.sandbox / "Web"), "serve_sandbox_py_service", 18101, None)
+	assert both(first, name="Guest Book") == (str(machine.guest_book / "Pages"), "serve_guest_book_py_service", 18100, None)
+	second = machine.listed()
+	assert both(second, name="Sandbox") == (str(machine.sandbox / "Preview"), "serve_preview_py_service", 18102, None)
+	assert both(second, name="Guest Book") == both(first, name="Guest Book")
