@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -51,11 +52,28 @@ def _failed_step(response: heading_hook_py_module.Response) -> dict:
 	return step(name, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=_short_reason(response.error))
 
 
+def _step_problem(steps: list) -> str | None:
+	for taken in steps:
+		if not isinstance(taken, dict) or not isinstance(taken.get("step"), str) or not isinstance(taken.get("command_line"), str):
+			return "install() must give each step a name and command_line"
+		if taken.get("state") not in (DONE, NOT_NEEDED, FAILED, HELD):
+			return f"install() gave {taken['step']!r} an invalid state"
+		if taken["state"] in _LEFT and not isinstance(taken.get("reason"), str):
+			return f"install() must give a reason for {taken['step']!r}"
+	# An extra field that cannot cross the process boundary would lose every other report.
+	try:
+		json.dumps(steps)
+	except (TypeError, ValueError) as exc:
+		return f"install() returned steps that cannot be written as JSON. {exc}"
+	return None
+
+
 def install_concepts() -> list[dict]:
 	hook = heading_hook_py_module.Hook(
 		reference=_RUNS_WHEN_WORK_ARRIVES,
 		respond=lambda section, _: heading_hook_py_module.consumer_module(section).install(),
 		on_error="fail",
+		problem=_step_problem,
 	)
 	return hook.gather(report_error=_failed_step)
 

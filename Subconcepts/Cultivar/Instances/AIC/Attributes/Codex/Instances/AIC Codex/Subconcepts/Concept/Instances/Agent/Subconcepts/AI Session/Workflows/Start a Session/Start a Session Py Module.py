@@ -55,7 +55,7 @@ def _tended_codebases(root: Path, *, warnings: list[str]) -> list[dict]:
 
 def _warning(response: heading_hook_py_module.Response) -> str:
 	if response.section is None:
-		return f"Finding each `@Concept` that raises problems failed: {response.error}"
+		return f"Could not collect {response.reference}. {response.error}"
 	return f"`@{response.section['concept']}` failed: {response.error}"
 
 
@@ -64,6 +64,7 @@ def collect_problems() -> list[str]:
 		reference=_RAISES_PROBLEMS,
 		respond=lambda section, _: heading_hook_py_module.consumer_module(section).problems(),
 		on_error="warn",
+		problem=lambda lines: None if all(isinstance(line, str) for line in lines) else "problems() must return a list of strings",
 	)
 	return hook.gather(report_error=_warning)
 

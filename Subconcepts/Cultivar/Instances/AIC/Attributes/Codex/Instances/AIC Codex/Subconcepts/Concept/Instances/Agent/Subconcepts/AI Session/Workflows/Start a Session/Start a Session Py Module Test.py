@@ -95,13 +95,23 @@ def test_a_broken_reading_is_a_warning_and_the_next_is_still_read(monkeypatch) -
 	]
 
 
+# The shelf count sends something the opening report cannot print.
+def test_a_bad_line_does_not_hide_the_other_warnings(monkeypatch) -> None:
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": "Shelf Count"}, {"concept": "Loan Ledger"}])
+	monkeypatch.setitem(sys.modules, "shelf_count_py_module", types.SimpleNamespace(problems=lambda: [object()]))
+	monkeypatch.setitem(sys.modules, "loan_ledger_py_module", types.SimpleNamespace(problems=lambda: ["three loans overdue"]))
+	failed, other = start_a_session_py_module.collect_problems()
+	assert "Shelf Count" in failed and "problems()" in failed
+	assert other == "three loans overdue"
+
+
 def test_a_failed_search_is_one_warning(monkeypatch) -> None:
 	def broken(hook):
 		raise OSError("the catalogue is gone")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", broken)
 	assert start_a_session_py_module.collect_problems() == [
-		"Finding each `@Concept` that raises problems failed: the catalogue is gone"
+		"Could not collect `@Start a Session - Provides a Heading Hook - Raises Problems`. the catalogue is gone"
 	]
 
 
