@@ -1,6 +1,6 @@
 # Review a Backlog Item Skill Wrapper
 
-Advance a backlog card one stage.
+Review a `@Backlog Item`, analyzing it against the `@Grove`, and process it one step further to where it needs to be right now.
 
 ---
 
@@ -37,4 +37,4 @@ An `@AI Chat - Report` on where the work stands.
 
 ## Promise
 
-An open card will be left at the stage the work has actually reached. `@The User` will be consulted before another stage is taken up.
+A card will be studied and processed, advanced (or demoted) in its lifecycle, as the `@Grove` needs.

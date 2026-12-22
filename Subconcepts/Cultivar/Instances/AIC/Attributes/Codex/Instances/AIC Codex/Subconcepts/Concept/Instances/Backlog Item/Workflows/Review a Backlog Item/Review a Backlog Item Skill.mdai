@@ -29,23 +29,47 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Advance a `@Backlog Item` one stage in `@Backlog Item - Readiness`, then check back with `@The User`.
+Study the `@Backlog Item` against the current state of the `@Grove`, and take the steps necessary to further advance its information.
 
 ---
 
 ## Preparation
 
-Read `@Concern`, `@Backlog Item`, `@Backlog Item Standard` and `@Backlog Item File Template`.
+### Claim It
 
-Under `@Backlog Item Standard - Claiming a Card`, check that the card is available. If someone else's claim stands, stop here, leave the card untouched and say why in the `@AI Chat - Report`. Otherwise claim it now.
+`@Backlog Item Standard - Claiming a Card`
 
-The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`.
+### Study What a `@Backlog Item` Is
 
-Judge the `@Backlog Item - Readiness` by how far the work has come and the `@Backlog Item - Category` by what matters at the present `@Grove Maturity`. A card can be ready to carry out and still deserve to wait.
+Read `@Concern`, `@Backlog Item Standard`
+
+
+
+
+
+
+
+Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`.
+
+Judge the `@Backlog Item - Readiness` by how far the work has come and the `@Backlog Item - Category` by what matters at the present. A card can be ready to carry out and still deserve to wait.
 
 ---
 
 ## The Steps
+
+
+
+### Validity
+
+ `@Grove Maturity`
+
+
+### Currency
+
+The card can be wrong or out of date. 
+
+
+
 
 ### Check What Belongs on the Card
 
