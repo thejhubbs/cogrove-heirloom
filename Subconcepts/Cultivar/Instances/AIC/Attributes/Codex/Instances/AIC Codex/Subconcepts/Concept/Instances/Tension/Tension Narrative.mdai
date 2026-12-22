@@ -120,5 +120,106 @@ The larger the bakery grows, the harder it is to ignore. It is hard to claim to 
 
 ---
 
-## How a Small Bug Refactors The System
+## How a Small Bug Cascades
 
+When and how a bug too small to fix leads `@The System` to a promise it never made.
+
+### The First Report, "This Commits When It Shouldn't"
+
+While looking into which files a merge can safely rebuild, an `@Agent` notices that a merge can overwrite an edit its author has not committed yet.
+
+The `@Agent` opens a `@Tension`, "Unfinished Work Lost During a Merge".
+
+#### Verify
+
+The next `@Agent` confirms the report. It comes back with a long list of ways a merge can lose an edit, or commit one that nobody meant to commit. It recommends giving the merge a separate place to rebuild its files.
+
+#### The Urge to Ignore It
+
+`@The User` would rather leave it alone. The bug is small, the fix is large, and "in all these words, there's no simple explanation I can latch onto."
+
+The list shows what can go wrong, but not how anyone would get there. Several of the trials only work if someone steps around the `@Workflow`s they are meant to use.
+
+The `@Agent` is still convinced that something is there. The two of them set the list aside and look for the simplest way this could happen to someone on an ordinary day.
+
+### Understanding the `@Tension`, "The Sentence That Came Back"
+
+Someone tries out a new sentence in `@Earn the Complexity` and saves the file. Meanwhile, an `@Agent` renames a card that has nothing to do with it. The author decides against the sentence and takes it back out.
+
+Every file now matches the last commit. The next `@Agent` to arrive still receives the sentence as one of its instructions.
+
+The rename had rebuilt an index of those instructions, a `@Probe Cache`, from the files as they were saved. Then it committed the index with the sentence inside.
+
+There was no merge. A merge was only where someone first noticed the problem, and the recommended fix would have left this one exactly as it was.
+
+#### "Well, When Should It Commit?"
+
+As long as every part of `@The System` gives the same answer, almost any answer would do. `@The User` and the `@Agent` go from part to part and ask. Each part has an answer of its own, and each answer makes sense in isolation:
+
+1. "A commit holds only what its author chose to commit."
+
+2. "An index holds whatever is saved when it is rebuilt."
+
+"So when does a change count?"
+
+There is no third truth to find. Nobody has ever decided. Whoever builds the next part will have to come up with an answer of their own.
+
+#### Why It Matters
+
+One stray sentence was never going to do much harm, and `@The User` says so. "This doesn't matter because an agent is a commit behind or ahead. It matters because we don't know what we're promising."
+
+The bug is as small as it ever was. The question behind it reaches every part of `@The System`, and it now has the full attention of `@The User`.
+
+### The Promise, "The System Is Its Last Commit"
+
+What should the rule be? What do we want to promise?
+
+`@The User` answers that nothing is part of `@The System` until it is committed. They try that answer on a hard case. Someone edits a command, saves it and runs it. Which version runs?
+
+The committed version runs, even for its author. Most developers would expect the opposite. `@The User` chooses it anyway, because they would rather have one answer that holds everywhere than an exception for whoever expects something else.
+
+`This commits when it shouldn't`
+
+Became:
+
+```
+`@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit.
+```
+
+The promise goes into the `@Spec` of `@The System` before any code keeps it.
+
+### The Cascade, "What Else Breaks It?"
+
+`@The User` looks back over everything the investigation has turned up. "Had this been followed faithfully, none of these leaf issues would exist."
+
+Every part can now be held to the same promise. The `@Tension` takes its name from the promise and grows children, each one small enough to work through on its own.
+
+> "The System Is Its Last Commit"
+>> "When a Hook Can Stop the Work"
+>> "What a Writeset and a Merge Have in Common"
+>> "Who Keeps the Private Part of a Writeset"
+>> "What It Means to Commit a Change"
+>> "Serve Only What Is Committed"
+>> "Leave Every Draft With Its Author"
+
+The work starts with the child that seems to have the least to do with the bug. Rebuilding an index is built into the merge. Before it can come out, `@Heading Hook` needs a way to say what runs before the work, what runs after it, and what a failure can stop.
+
+Once `@Heading Hook` can say that, the next changes have somewhere to go. A merge and `@Commit a Writeset` keep the same promises. An index is rebuilt from the commit. A private setting takes effect when its author commits it. `@System Probe` reads the last commit unless someone asks for the files on disk.
+
+The sentence in `@Earn the Complexity` can no longer come back, and it took no special case to stop it.
+
+### Back to the First Report, "Leave Every Draft With Its Author"
+
+One child still holds the original report, that a merge can take an edit that belongs to someone else. By now it has been researched, designed and marked ready to build.
+
+`@The User` asks who this happens to. It takes two authors working at the same moment, in exactly the wrong order. The trials can make it happen, but nobody can point to work that was lost in ordinary use.
+
+At `@Grove Maturity - Pre-Alpha`, that is not worth building around. The child is closed, to be taken up again if `@Agent`s regularly have to untangle each other's work.
+
+`@The User` was right that the bug was too small to fix. The `@Agent` was right that something was there.
+
+### What Stays Open, "Catching Up"
+
+As the children are finished, what is left of them folds back into the parent, until the `@Tension` is a single card again. A command can still run an edit that was only saved. A saved page can still be on the web before anyone commits it.
+
+Before the promise, that was just how `@The System` worked. Now anyone can hold it up to the `@Spec` and see what is left to do.
