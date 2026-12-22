@@ -1,0 +1,93 @@
+# B Where Generated Indexes Are Kept
+
+Each shared change can need a second commit because the history holds indexes generated from the files beside them.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Decision-Making
+
+`@The User` has yet to choose whether the indexes leave the history and how TypeScript finds a module by its name.
+
+---
+
+## Outcome
+
+A change by an author reaches the history in one commit. Each `@Agent`, Python import and TypeScript tool finds the current names, and no author or merge has to settle a generated index.
+
+---
+
+## Findings
+
+### File Names Supply Every Entry of the Code Indexes
+
+A list built from the tracked file names alone matched `@Module Probe Cache Output`, `@Script Probe Cache Output` and `tsconfig.paths.json` entry for entry.
+
+### A Grove Works Without the Committed Indexes
+
+In a temporary copy, `py_bootstrap.py` found each module by its file name and `@Prepare an Agent` rendered the Tenet, `@Cultivar` and `@Router` indexes from the current commit. The text of each index and the TypeScript map matched the committed files. Of 2,913 Python tests, 2,683 passed. The failures traced in 11 of the 12 affected test files expected the committed indexes or the code that maintains them.
+
+### Commits Get Faster and Preparing an Agent Gets Slower
+
+In the same copy, committing one file took 0.3 seconds, down from 1.0. `@Prepare an Agent` took 1.0 seconds, up from 0.5. Finding the Python modules took 7 milliseconds instead of 3 at each start, and 41 in a tree ten times the size.
+
+### An Older Branch Needs One Repair
+
+A branch that added a module before the indexes left the history conflicted on `@Module Probe Cache Output` when it arrived afterward. An older `@Grove` with a module of its own took the change in, kept that one index as a leftover and reported a `regenerate_error`. Two branches made after the change merged without a conflict.
+
+### TypeScript Tools Can Work From an Ignored Map
+
+With `tsconfig.paths.json` left out of the history, the type check, the TypeScript tests and the build of `@CoGrove IDE Extension` passed. The TypeScript language server resolved every name 1.3 seconds after the map was written. `@CoGrove IDE Extension` runs the fast `@Quality Gate` after each save, so `@Ts Gate` could write the map there. The trial used the language server alone, without the editor.
+
+### TypeScript Can Also Work Without a Map
+
+With no map, `tsc` reported 80 names it could not find. A plugin of 8 lines gave the language server the same lookup by file name that `py_bootstrap.py` uses, and every name in the open file resolved. `tsc` ignores such a plugin, and a script that runs the type check through the TypeScript API reported no errors. The build of `@CoGrove IDE Extension` and the TypeScript tests each read the map through code in the `@Grove`, and were not tried without it.
+
+### A Committed Index Can Be Left Out of Date
+
+In temporary copies, a sync that was killed during its commit left its output prepared, and the next sync refused to run over it. A removed declaration left `tsconfig.paths.json` tracked when another commit landed before the retry. With a pause added, an older sync replaced the output of a newer one.
+
+### One Committed Symbolic Link Stops Each Read of a Commit
+
+`files_at` in `@Git Py Module` refuses a commit that holds a symbolic link. In a temporary copy, `@Sync Probe Caches` and `@System Probe` then failed until `--on-disk` was given. The `@Heirloom` holds no link. `@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows one in a served folder.
+
+---
+
+## Open Questions
+
+### Should the Indexes Leave the History?
+
+Proposal: yes. `py_bootstrap.py` would find modules by file name, and `@Prepare an Agent` would render the three text indexes from the commit it reads. The second commit, its retry and the handling of generated indexes in a merge would no longer be needed. `@C Generated Files in a Merge` would then concern lockfiles and other generated files alone.
+
+### How Should TypeScript Find a Module by Its Name?
+
+Proposal: keep `tsconfig.paths.json` as an ignored file that `@Install Dependencies` and `@Ts Gate` write. Every TypeScript tool reads that one file with its ordinary settings. Working without a map takes a separate lookup in the editor, the type check, the build and the tests, and running `tsc` directly would report missing names.
+
+---
+
+## Decisions
+
+### Leave Overlapping Syncs Alone
+
+#### Grounds
+
+`@The User` asked to set overlapping syncs aside. An older sync replaced the output of a newer one only with an added pause, and never in 60 pairs of commits made close together. The next sync repairs the output, and `@CoGrove Gate` fails on a stale output before a `@Landing`.
+
+#### Reconsider When
+
+The indexes stay in the history, and `@Prepare an Agent` gives an `@Agent` a stale index.
+
+### Add No Rule for Symbolic Links
+
+#### Grounds
+
+`@The User` sees no use for a committed symbolic link at `@Grove Maturity - Pre-Alpha` and prefers no rule to one that would need another look later.
+
+#### Reconsider When
+
+A `@Grove` has reason to commit a symbolic link.
