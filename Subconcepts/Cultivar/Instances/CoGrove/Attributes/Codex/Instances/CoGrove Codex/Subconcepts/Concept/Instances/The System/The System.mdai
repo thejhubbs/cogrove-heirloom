@@ -24,6 +24,10 @@ One general idea does the work of many special cases, and a reader sees why it i
 
 For human or AI, whatever we need to do and find is discoverable and easy to pick up and work, from any direction.
 
+### Easy to Move
+
+Any part of `@The System` can be moved without editing the files that name it. Each of those files still finds the part by its name, so a part that many files use is as easy to move as a part that few files use.
+
 ### Self-Contained
 
 What `@The System` does, it does from inside a single `@Grove`, and idealistically, leans on nothing else.
