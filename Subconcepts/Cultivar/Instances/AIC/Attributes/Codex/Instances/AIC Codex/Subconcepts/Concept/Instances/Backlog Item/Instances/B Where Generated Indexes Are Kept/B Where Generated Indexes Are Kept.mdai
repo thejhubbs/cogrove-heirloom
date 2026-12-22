@@ -16,6 +16,12 @@ The design is settled. Check that the work below names everything that relies on
 
 ---
 
+## Claimed
+
+2026-12-22T01:34:24Z
+
+---
+
 ## Outcome
 
 A change by an author reaches the history in one commit. Each `@Agent`, Python import and TypeScript tool finds the current names, and no author or merge has to settle a generated index.
