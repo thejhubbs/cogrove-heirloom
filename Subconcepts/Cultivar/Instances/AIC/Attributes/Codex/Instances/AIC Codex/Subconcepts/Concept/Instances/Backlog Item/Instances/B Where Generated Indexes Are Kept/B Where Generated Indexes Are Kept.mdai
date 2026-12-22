@@ -10,15 +10,7 @@ Each shared change can need a second commit because the history holds indexes ge
 
 ## Readiness
 
-Needs Pre-Review
-
-The design is settled. Check that the work below names everything that relies on the indexes and that each step can land in the order given.
-
----
-
-## Claimed
-
-2026-12-22T01:34:24Z
+Card Ready
 
 ---
 
@@ -32,51 +24,31 @@ A change by an author reaches the history in one commit. Each `@Agent`, Python i
 
 ### File Names Supply Every Entry of the Code Indexes
 
-A list built from the tracked file names alone matched `@Module Probe Cache Output`, `@Script Probe Cache Output` and `tsconfig.paths.json` entry for entry.
-
-### A Grove Works Without the Committed Indexes
-
-In a temporary copy, `py_bootstrap.py` found each module by its file name and `@Prepare an Agent` rendered the Tenet, `@Cultivar` and `@Router` indexes from the current commit. The text of each index and the TypeScript map matched the committed files. Of 2,913 Python tests, 2,683 passed. The failures traced in 11 of the 12 affected test files expected the committed indexes or the code that maintains them.
-
-### Commits Get Faster and Preparing an Agent Gets Slower
-
-In the same copy, committing one file took 0.3 seconds, down from 1.0. `@Prepare an Agent` took 1.0 seconds, up from 0.5. Finding the Python modules took 7 milliseconds instead of 3 at each start, and 41 in a tree ten times the size.
-
-### An Older Branch Needs One Repair
-
-A branch that added a module before the indexes left the history conflicted on `@Module Probe Cache Output` when it arrived afterward. An older `@Grove` with a module of its own took the change in, kept that one index as a leftover and reported a `regenerate_error`. Two branches made after the change merged without a conflict.
-
-### TypeScript Tools Can Work From an Ignored Map
-
-With `tsconfig.paths.json` left out of the history, the type check, the TypeScript tests and the build of `@CoGrove IDE Extension` passed. The TypeScript language server resolved every name 1.3 seconds after the map was written. `@CoGrove IDE Extension` runs the fast `@Quality Gate` after each save, so `@Ts Gate` could write the map there. The trial used the language server alone, without the editor.
-
-### TypeScript Can Also Work Without a Map
-
-With no map, `tsc` reported 80 names it could not find. A plugin of 8 lines gave the language server the same lookup by file name that `py_bootstrap.py` uses, and every name in the open file resolved. `tsc` ignores such a plugin, and a script that runs the type check through the TypeScript API reported no errors. The build of `@CoGrove IDE Extension` and the TypeScript tests each read the map through code in the `@Grove`, and were not tried without it.
+A list built from the tracked file names alone matched `@Module Probe Cache Output`, `@Script Probe Cache Output` and `tsconfig.paths.json` entry for entry. Finding the Python modules by walking the tree took 7 milliseconds instead of 3 at each start, and 41 in a tree ten times the size.
 
 ### The Text Indexes Hold What Two Tools Already Give
 
 The Tenet and `@Cultivar` indexes match the name and definition in each `@System Probe - Record` word for word. A full probe result for either is three to four times as long. The `@Router` index holds the text of each `@Router` file with its headings moved down two levels. Each text index has one reader, `@Prepare an Agent`.
 
-### Other Readers Find Files by Role and Then Open Them
-
-`@Heading Hook Py Module`, `@Local Cron Tick Py Module`, `@LocalDb Connection Py Module`, `@LocalDb Seed Py Module` and `@System Term Py Module` each take paths from `@System Probe` and open the files themselves. By default `@System Probe` has already read the text of those files from the commit and leaves it out of the result.
-
-### The TypeScript Map Can Sit in the Cache Folder
-
-`@Grove` already keeps local files that are never committed in `.cache/`. In a temporary copy, `tsc` and the TypeScript language server found every name with the map in that folder.
-
 ### One List Can Name Files and Probes
 
-In a temporary copy, `@System Probe` could return the definition or the whole text of each file it found. Lines such as `` `@System Probe` `--facet router --read text` `` in `@Prepare an Agent Py Script Wrapper - Autoload` replaced the three indexes. The bundle held the same Tenets, `@Cultivar`s and `@Router`s in about the same number of characters. Adding one line brought in every `@Charter`. A mistyped name stopped the bundle with an error, where `@System Probe` alone reports that it found nothing and exits 0.
+In a temporary copy, lines such as `` `@System Probe` `--facet router --read text` `` in `@Prepare an Agent Py Script Wrapper - Autoload` replaced the text indexes. The bundle held the same Tenets, `@Cultivar`s and `@Router`s in about the same number of characters. Adding one line brought in every `@Charter`. One scan of the commit took about 0.35 seconds and could answer every line.
 
-### A Committed Index Can Be Left Out of Date
+### The Tasks Land in the Order Given
 
-In temporary copies, a sync that was killed during its commit left its output prepared, and the next sync refused to run over it. A removed declaration left `tsconfig.paths.json` tracked when another commit landed before the retry. With a pause added, an older sync replaced the output of a newer one.
+In a temporary copy, each task under Work landed on the one before it. `@Sync Probe Caches` removed each output once its declaration was gone. At the end, committing one file took 0.3 seconds, down from 1.0, and `@Prepare an Agent` took 0.9, up from 0.55. Tests failed where they name what a task removed, and once over the private history, which `### Name Probes in the Autoload List` settles. The trial left out the full `@Quality Gate`, the editor and planting a `@Grove`.
 
-### One Committed Symbolic Link Stops Each Read of a Commit
+### A Probe That Reads the Whole Commit Can Withhold Every Bundle
 
-`files_at` in `@Git Py Module` refuses a commit that holds a symbolic link. In a temporary copy, `@Sync Probe Caches` and `@System Probe` then failed until `--on-disk` was given. The `@Heirloom` holds no link. `@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows one in a served folder.
+`files_at` in `@Git Py Module` refuses a commit that holds a symbolic link, which `@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows in a served folder. With probes in the Autoload, one committed link left `@Prepare an Agent` with an error and no bundle. When the probe read only `.mdai` text, the bundle arrived and every record stayed the same. With a 100 MB file committed, peak memory fell from 244 MB to 41. A probe limited to `.mdai` text has nothing to return when a caller asks for the text of a `@Py Module` or a `@Ts Module`.
+
+### TypeScript Tools Can Work From an Ignored Map
+
+With the map in `.cache/`, which `@Grove` keeps out of the history, the type check, the TypeScript tests and the build of `@CoGrove IDE Extension` passed. The TypeScript language server found every name there too. `@CoGrove IDE Extension` runs the fast `@Quality Gate` after each save, so `@Ts Gate` can keep the map current. With no map, `tsc` reported 80 names it could not find. A plugin can look up names for the editor, and `tsc` ignores it.
+
+### Older Work Is Told to Run a Removed Script
+
+In temporary copies, an older `@Grove` with only a prose commit of its own reported a `regenerate_error` for a script that was gone. One with a module of its own also kept `Module Probe Cache Output.mdai`. An older branch with a module conflicted on that file when it arrived after the change. `### Remove the Upkeep` gives the words for each case.
 
 ---
 
@@ -136,11 +108,21 @@ The indexes stay in the history, and `@Prepare an Agent` gives an `@Agent` a sta
 
 #### Grounds
 
-`@The User` sees no use for a committed symbolic link at `@Grove Maturity - Pre-Alpha` and prefers no rule to one that would need another look later.
+`@The User` sees no use for a committed symbolic link at `@Grove Maturity - Pre-Alpha` and prefers no rule to one that would need another look later. A committed link would otherwise withhold every bundle, and `### Let a Probe Return What It Read` prevents that without a rule.
 
 #### Reconsider When
 
 A `@Grove` has reason to commit a symbolic link.
+
+### Fail a Duplicate When Its Name Is Imported
+
+#### Grounds
+
+Everyone working in a `@Folder` shares its drafts. In a temporary copy, one uncommitted copy of a module stopped every command when `py_bootstrap.py` refused duplicates at startup. When the failure waited for the import, `@System Probe` still ran and the fast `@Quality Gate` named the copy. A copy of a module that every command imports would still stop them all.
+
+#### Reconsider When
+
+A duplicate passes the `@Quality Gate` and reaches the history.
 
 ---
 
@@ -152,7 +134,7 @@ A `@Grove` has reason to commit a symbolic link.
 
 ##### The Text Is Read and Dropped
 
-`scan_system_probe_records` in `@System Probe Py Module` reads each file from the commit and returns records without the text.
+`scan_system_probe_records` in `@System Probe Py Module` reads every file in the commit through `files_at` and returns records without the text.
 
 #### Outcome
 
@@ -160,11 +142,19 @@ A `@Grove` has reason to commit a symbolic link.
 
 A caller can ask for the definition or the whole text of each file a filter finds.
 
+##### A Probe Reads What It Needs
+
+A probe reads from the commit only the text its records or its reading need. A file the probe does not need cannot stop it.
+
 #### Work
 
 ##### Add the Two Readings
 
-Add `--read definition` and `--read text` to `@System Probe Py Script Wrapper` and the same choice to `@System Probe Py Module Wrapper`. Give each result by the stem of its file. With `--on-disk`, read the folder. Decide whether a reading includes each `@Artifact`, which the indexes leave out.
+Add `--read definition` and `--read text` to `@System Probe Py Script Wrapper` and the same choice to `@System Probe Py Module Wrapper`. Give each result by the stem of its file. When two files share a stem, fail and name both, as `@Assemble Files` does. With `--on-disk`, read the folder. Let several readings share one scan.
+
+##### Narrow What Comes From the Commit
+
+Load only the text the records and the chosen reading need.
 
 #### Checks
 
@@ -172,13 +162,25 @@ Add `--read definition` and `--read text` to `@System Probe Py Script Wrapper` a
 
 The names and the text agree when a file moves or changes after the probe starts. A filter that finds nothing says so.
 
+##### Read Each Kind of File
+
+`--read text` returns the whole text of an `@Mdai File`, a `@Py Module` and a `@Ts Module`. The records of a probe with no filter match those from before the change.
+
+##### Commit a Link and a Large File
+
+In a temporary copy, commit a symbolic link and a 100 MB file that no record needs. The probe still answers and its peak memory stays about the same.
+
 ### Name Probes in the Autoload List
 
 #### Current State
 
-##### Three Lines Name Generated Files
+##### Generated Files Stand on the List
 
 `@Prepare an Agent Py Script Wrapper - Autoload` names the outputs of the Tenet, `@Cultivar` and `@Router` indexes. Each has its filter in a declaration of its own.
+
+##### Trouble in the Private History Gives a Warning
+
+When `@Artifact History` cannot be read, the bundle gives a warning about the `@User Profile` and keeps every other file. `scan_system_probe_records` also reads `@Artifact History` unless the caller supplies the files, so the same trouble would withhold the whole bundle.
 
 #### Outcome
 
@@ -186,15 +188,23 @@ The names and the text agree when a file moves or changes after the probe starts
 
 Whoever edits the list can see and change everything each `@Agent` receives.
 
+##### The Rest of the Bundle Stands
+
+Every probe line reads the shared files of one commit. Trouble in the private history leaves the rest of the bundle in place.
+
 #### Work
 
 ##### Read a Probe Line
 
-Have `@Prepare an Agent Py Module` accept `` `@System Probe` `` followed by its arguments in backticks. Give each result under those arguments in `files`. A line that finds nothing stops the bundle, as a missing file does today. Explain both kinds of line in `@Prepare an Agent Skill` and `@Prepare an Agent Standard - Preload Threshold`.
+Have `@Prepare an Agent Py Module` accept `` `@System Probe` `` followed by its arguments in backticks. Answer every probe line from one scan of the shared files. Give each result under its arguments in `files`. A line that finds nothing stops the bundle, as a missing file does today. Remove `resolve_autoload_inputs`, which nothing calls. Explain both kinds of line in `@Prepare an Agent Skill`, `@Prepare an Agent Py Module Wrapper` and `@Prepare an Agent Standard - Preload Threshold`.
 
-##### Replace the Three Lines
+##### Replace the Generated Files
 
-Use a probe for the Tenets, each `@Cultivar` and each `@Router`.
+Use a probe for the Tenets, each `@Cultivar` and each `@Router`. In the same commit, delete `@AI Worldview Tenet Probe Cache`, `@Cultivar Probe Cache` and `@Router Probe Cache`. `@Sync Probe Caches` then removes their outputs in a commit of its own, so leave those files to it.
+
+##### Keep the Upkeep Tested
+
+Tests of `@Sync Probe Caches` rely on the declarations that leave here and in the next tasks. Give those tests a declaration of their own until the upkeep goes.
 
 #### Checks
 
@@ -202,13 +212,21 @@ Use a probe for the Tenets, each `@Cultivar` and each `@Router`.
 
 The Tenets, `@Cultivar`s and `@Router`s match the bundle from before the change. Add, change and mistype a line. `@Prepare an Agent` takes about a second.
 
+##### Break the Private History
+
+`test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_draft` passes unchanged.
+
 ### Find Python Modules by File Name
 
 #### Current State
 
-##### Two Committed Files Hold Each Path
+##### Committed Files Hold Each Path
 
 `py_bootstrap.py` reads `@Module Probe Cache Output` and `@Script Probe Cache Output`, and walks the tree only when a name is missing or its file is gone.
+
+##### A Duplicate Fails at Startup Only Once Committed
+
+The indexes come from the commit, so an uncommitted copy of a module stops nothing. `@Py Module - Resolver`, `@Py Script - Programmatic Name` and the docstring of `py_bootstrap.py` say that a duplicate name fails at startup.
 
 #### Outcome
 
@@ -216,17 +234,33 @@ The Tenets, `@Cultivar`s and `@Router`s match the bundle from before the change.
 
 A new or moved module imports before and after a commit.
 
+##### A Duplicate Stops Only Its Own Import
+
+Importing a name that two files share fails and names both files. A command that never imports the name still runs.
+
 #### Work
 
 ##### Walk the Tree at Each Start
 
-Have `py_bootstrap.py` build its names from one walk that skips `Artifacts`, `node_modules`, `dist` and hidden folders. Two files with one name still stop the start. Remove the check of the indexes from `@Check a Grove`.
+Have `py_bootstrap.py` build its names from one walk that skips `Artifacts`, `node_modules`, `dist` and hidden folders. Raise the error for a duplicate when its name is imported. Remove the check of the indexes from `@Check a Grove`.
+
+##### Say When a Duplicate Fails
+
+Bring the passages that promise a failure at startup in line with the new behavior. Say there that the fast `@Quality Gate` names each duplicate, through the `ecosystem-stem-collision` finding of `@Mdai Linter`.
+
+##### Delete the Declarations
+
+In the same commit, delete `@Py Module Probe Cache` and `@Py Script Probe Cache`. `@Sync Probe Caches` then removes both outputs in a commit of its own, so leave those files to it.
 
 #### Checks
 
 ##### Start After a Move
 
-Move a module by hand and import it. Repeat after a commit, in a `@Work Grove` and in a newly planted `@Grove`. Compare the time to start with the finding above.
+Move a module by hand and import it. Repeat after a commit, in a `@Work Grove` and in a newly planted `@Grove`. Compare the time to start with `### File Names Supply Every Entry of the Code Indexes`.
+
+##### Leave a Copy in Another Folder
+
+Copy `Prepare an Agent Py Module.py` to another folder without committing it. `@System Probe` and `@Commit a Writeset` still run. `@Prepare an Agent` fails and names both files, and so does the fast `@Quality Gate`.
 
 ### Keep the TypeScript Map Local
 
@@ -235,6 +269,10 @@ Move a module by hand and import it. Repeat after a commit, in a `@Work Grove` a
 ##### The Map Is Committed at the Root
 
 `tsconfig.json`, `vitest.config.ts` and `esbuild.js` of `@CoGrove IDE Extension` read `tsconfig.paths.json` at the `@Grove` `@Folder - Root`.
+
+##### The Readers Resolve a Path Differently
+
+`tsc` resolves each path from the folder that holds the map. `vitest.config.ts` and `esbuild.js` join each path to the `@Grove` `@Folder - Root`. When only the location of the map changed, every TypeScript test file and the build failed.
 
 #### Outcome
 
@@ -246,21 +284,33 @@ The map is never committed, and a new `@Ts Module` resolves before its commit.
 
 ##### Give the Map to Ts Module
 
-Write the map under `.cache/` from the file names and point its readers there. Have `@Install Dependencies`, both checks in `@Ts Gate` that use it and the build of `@CoGrove IDE Extension` write it first. Update `@Ts Module - Resolver`.
+Write the map under `.cache/` from the file names, with each path relative to the map. Point `tsconfig.json`, `vitest.config.ts` and `esbuild.js` there, and have the last two resolve each path from the folder of the map. A name that two files share fails and names both. Update `@Ts Module - Resolver` and `@Ts Module - Assets Table`.
+
+##### Write the Map Before Each Use
+
+Have `@Install Dependencies`, both checks in `@Ts Gate` that use the map and the build of `@CoGrove IDE Extension` write it first. `@Install Dependencies` can run before `.venv` exists, so the writer needs only the standard library. Two runs of the `@Quality Gate` can overlap, so write the map only when it changed and move the finished file into place.
+
+##### Delete the Declaration
+
+In the same commit, delete `@Ts Module Probe Cache`. `@Sync Probe Caches` then removes `tsconfig.paths.json` from the root in a commit of its own, so leave that file to it.
 
 #### Checks
 
 ##### Work Without a Map to Start With
 
-Delete the map, then run the installation, the fast `@Quality Gate`, the TypeScript tests and the build. Add a `@Ts Module` and save it with the editor open.
+Delete the map before each of the installation, the fast `@Quality Gate`, the TypeScript tests and the build. Run the fast `@Quality Gate` again and see that the map stays untouched. Add a `@Ts Module` and save it with the editor open.
 
-### Remove the Indexes and Their Upkeep
+### Remove the Upkeep
 
 #### Current State
 
 ##### The Upkeep Reaches Commits, Merges and Moves
 
 `_regenerate` in `@Grove Version Control Py Module` runs after each shared commit and merge. `@Bring Staging In`, `@Sync a Grove`, `@Move Files` and `@Create a Grove` each handle the outputs. `@CoGrove Gate` checks that they are current.
+
+##### System Probe Looks Up the Output Facet by Name
+
+`_apply_root_probe_cache_output_classification` in `@System Probe Py Module` raises an error when `@Probe Cache Output` is gone. In a temporary copy, every probe and every bundle then failed.
 
 ##### One Consumer Uses the Hook
 
@@ -274,20 +324,34 @@ Delete the map, then run the installation, the fast `@Quality Gate`, the TypeScr
 
 #### Work
 
+##### Remove Probe Cache and Its Lookup Together
+
+Delete `@Probe Cache`, `@Probe Cache Output` and `@Sync Probe Caches`. In the same commit, remove `_root_probe_cache_outputs` and `_apply_root_probe_cache_output_classification` from `@System Probe Py Module`.
+
 ##### Remove What Only the Indexes Needed
 
-Delete the outputs and declarations, `@Probe Cache`, `@Probe Cache Output` and `@Sync Probe Caches`. Remove `_regenerate`, the handling of generated paths and the fields that report a cache. Remove the hook with its last consumer. If a served page needs to follow a commit, `@A The System Is Its Last Commit` decides when.
+Remove `_regenerate`, the handling of generated paths and the fields that report a cache. `keep_local_files` and the `excluding` argument in `@Version Control Merge Py Module` then have no use, and neither do the names of the indexes in `@Review a System Term Py Module`. Remove the hook with its last consumer. If a served page needs to follow a commit, `@A The System Is Its Last Commit` decides when.
 
 ##### Settle Each Mention
 
-Follow each `@Concept Reference` that `@Mdai Linter` reports as broken, then read the remaining passages about generated files in `@Grove Version Control - Commit`, `@Bring Staging In - Generated Files Are Regenerated` and `@Sync a Grove`.
+Follow each `@Concept Reference` that `@Mdai Linter` reports as broken. Then search every file for "probe cache", "regenerat", `cache_commit` and `generated_paths`, since `@Mdai Linter` passes over plain words. `@Mdai Linter` also skips each `@Concept Reference` in `@A The System Is Its Last Commit` and `@C Generated Files in a Merge`. Both cards describe the upkeep, and `@C Generated Files in a Merge` builds a proposal on `@Probe Cache`.
 
 ##### Tell Whoever Has Older Work
 
-In the summary of the `@Landing`, say that a branch or `@Grove` with a module of its own may conflict on an index or keep one as a leftover, and that deleting the index settles it.
+Put this in the summary of the `@Landing`.
+
+```
+The history no longer holds the lists that were generated after each commit: every file whose name ends in "Probe Cache Output.mdai", and tsconfig.paths.json at the root.
+
+If your branch or Grove has commits of its own, the merge that brings this change in may report a regenerate_error and tell you to run sync_probe_caches_py_script. The merge is complete and that script no longer exists, so there is nothing to retry.
+
+If you added a module, one of those lists may conflict or stay behind in your folder. Delete the list and commit the deletion. A check may tell you to give the file a row in an Assets Table. Delete the file anyway.
+
+A Grove without this change cannot finish planting a new Grove from a source that has it. Bring the change into the older Grove first, then plant.
+```
 
 #### Checks
 
 ##### Follow One Commit, Merge and Move
 
-Each makes no second commit. Merge two branches that each add a module. Bring in a branch made before the change, and take the change into an older `@Grove`. The full `@Quality Gate` passes.
+Each makes no second commit. Merge two branches that each add a module. Bring in a branch made before the change, and take the change into an older `@Grove`. The summary of the `@Landing` accounts for everything the older `@Grove` reports. The full `@Quality Gate` passes.
