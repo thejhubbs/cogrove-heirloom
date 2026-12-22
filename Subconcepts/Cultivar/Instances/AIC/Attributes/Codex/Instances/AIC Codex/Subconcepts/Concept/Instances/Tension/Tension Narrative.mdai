@@ -2,39 +2,68 @@
 
 ---
 
+## The Bakery Is Closed on Monday
+
+### The Initial `@Tension`, "Selling Cakes When Closed"
+
+When reviewing the `@<Cake Order Form>` for `@<Bakery Grove>`, an `@Agent` notices a customer can ask to `@<Pick Up an Order>` on Monday.
+
+The Bakery is closed on Monday.
+
+An `@Agent` looks at past orders, and sees there are receipts for cakes, sold on Monday, despite no business hours; and even upcoming orders scheduled for Monday, so it's not old information.
+
+The `@Agent` has found `@Tension` - two valid truths, that don't meet in the middle - "How are we selling cakes when we're not open?"
+
+### The Decision, "The Owner Sells When They Want"
+
+The `@Agent` opens an investigative `@Tension` and continues on with its work. The next `@Agent` picks up the thread. It goes further, tracing through each step in order, and finds `@<Confirm an Order by Phone>`, which is the actual confirmation step. 
+
+`@The User` calls the customer, verifies the order, and usually doesn't have a problem meeting on Monday, even if they don't open the shop. 
+
+This `@Agent` files its findings, and suggests fixes. However, all are pretty overkill. It judges the card, "Researched" and "Low Priority". There is tension, but it resolves quite easily with the correct understanding. Any attempt to clarify, explain, all just muddies the waters and repeats information that's there, not just obvious at the first glance.
+
+### The First Resurfacings, "Leave it Alone"
+
+Any future `@Agent` noticing this discrepancy in passing, knows to skip the report.
+
+Any future `@Agent` investigating issues related to actual in depth workflow and procedures of the Bakery, has this information compiled in one place.
+
+### The Next `@Tension`, "Reducing Human Labor"
+
+At any point in the future, `@The User` sits down to talk things through with the `@Agent`. One of the biggest complaints is how much time goes into repetitive work, and they want to figure out what they can do to save time.
+
+This creates a new `@Tension`, "Reducing Human Labor". This is investigated, and turns up several areas to improve - one of which, just happens to be `@<Confirm an Order by Phone>`. 
+
+### Developing the `@Tension`, "Placing Online Orders"
+
+The connection to "Selling Cakes When We're Closed" is immediately noticed. The `@Agent` correctly identities that the judgement preventing its work in the first place, is now exactly that which is holding a stronger force back. 
+
+It now judges the card, "Needs Decisions" and "High Priority", allowing it to slot into the larger `@Tension`.
+
+> "Reducing Human Labor"
+>> "New POS System"
+>>> "Scanning in Receipts"
+>> "Automating Daily Reports"
+>> "Placing Online Orders"
+>>> "Selling Cakes When We're Closed"
+
+### Bringing it to `@The User`
+
+The issue is now brought to `@The User` with the right perspective. The issue is not, "There's an issue on the order form" (as it was originally discovered), the issue is, "This procedure is working against the overall goal at a foundational level. How do you want to proceed?"
+
+#### Fine-Tuning
+
+The original, other goals should be taken into account. 
+
+A charter declaring, "We want to standardize a bakery process and spread across the nation," would have a much stronger lean towards cutting any preferential or special treatment.
+
+The maturity should be taken into account, whether it recommends to "hire staff, so you can be open everyday of the week", or, "just be firm. You need your day off, and it provides so many other benefits to consolidate to one payment method."
+
+A charter declaring, "We want to be the bakery the neighborhood can count on, who they trust with their special occasions" might suggest alternatives in the middle, either an upcharge, minimum amount, or small, but established window for pick-up only, or other solutions that fit the `@Grove` as it is.
+
+---
+
 ## Stories
-
-### The Bakery Is Closed on Monday
-
-A customer of the `@<Bakery Grove>` can ask to pick up a birthday cake on Monday. The bakery is closed on Mondays.
-
-An `@Agent` reviewing the order form raises a `@Tension`. The owner explains that she phones everyone who orders a cake. Sometimes she comes in on Monday to bake and is happy to meet someone at the door. She wants to keep taking requests for Mondays.
-
-The next review turns up the same discrepancy. The next `@Agent` finds the reason to leave the form alone. The owner hears nothing about it.
-
-#### When a Request Becomes a Promise
-
-The owner asks to take payment online. The customer should be able to pay for a cake and count on collecting it at the time they choose.
-
-The `@Agent` working on payment finds the `@Tension`. The phone call was where the owner decided whether the customer could come on Monday. Who makes that decision now?
-
-The owner suggests offering every hour the shop is open. They try that against last week's orders. On Saturday the shop opened at eight. The first birthday cake came out of the oven at ten.
-
-#### Two Children
-
-One child of the `@Tension` asks when the bakery can promise a cake. Another asks what happens to a promise the bakery has already made.
-
-In one pass an `@Agent` works out with the owner how she knows when a cake will be ready. In the next, another `@Agent` takes that answer through to the order form. The owner can offer a Monday collection when she plans to be in. On Saturday, a customer can choose ten for a birthday cake. Eight is out. The first child is resolved.
-
-An `@Agent` takes up the second child and tries closing the bakery for a holiday. A paid order disappears from the collection list. By the time that child is resolved, the owner sees who is counting on her before she changes the hours. Each arrangement stands until she and the customer agree to change it.
-
-#### Back to Monday
-
-The parent is a leaf again. The owner tries Monday. She offers a morning collection, places a paid order for it and closes the day to further orders. She can still see the cake she owes. The next customer has to choose another day.
-
-The `@Tension` is gone. A year later the owner asks to take orders for bread. An `@Agent` who knows nothing of the birthday cake finds in the `@Codex` what the bakery promises when it takes payment.
-
-On Saturday a customer can pick up a loaf at eight. Add a birthday cake to the order and the earliest time is ten.
 
 ### The Other Ending
 
