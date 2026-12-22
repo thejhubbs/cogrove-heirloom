@@ -166,7 +166,7 @@ There is no third truth to find. Nobody has ever decided. Whoever builds the nex
 
 #### Why It Matters
 
-One stray sentence was never going to do much harm, and `@The User` says so. "This doesn't matter because an agent is a commit behind or ahead. It matters because we don't know what we're promising."
+One stray sentence was never going to do much harm, and `@The User` says so. "This doesn't matter because an `@Agent` is a commit behind or ahead. It matters because we don't know what we're promising."
 
 The bug is as small as it ever was. The question behind it reaches every part of `@The System`, and it now has the full attention of `@The User`.
 
@@ -174,7 +174,7 @@ The bug is as small as it ever was. The question behind it reaches every part of
 
 What should the rule be? What do we want to promise?
 
-`@The User` answers that nothing is part of `@The System` until it is committed. They try that answer on a hard case. Someone edits a command, saves it and runs it. Which version runs?
+`@The User` answers that nothing is part of `@The System` until it is committed. They try that answer on a hard case. Someone edits a `@Py CLI - Command`, saves it and runs it. Which version runs?
 
 The committed version runs, even for its author. Most developers would expect the opposite. `@The User` chooses it anyway, because they would rather have one answer that holds everywhere than an exception for whoever expects something else.
 
@@ -220,6 +220,6 @@ At `@Grove Maturity - Pre-Alpha`, that is not worth building around. The child i
 
 ### What Stays Open, "Catching Up"
 
-As the children are finished, what is left of them folds back into the parent, until the `@Tension` is a single card again. A command can still run an edit that was only saved. A saved page can still be on the web before anyone commits it.
+As the children are finished, what is left of them folds back into the parent, until the `@Tension` is a single card again. A `@Py CLI - Command` can still run an edit that was only saved. A saved page can still be on the web before anyone commits it.
 
 Before the promise, that was just how `@The System` worked. Now anyone can hold it up to the `@Spec` and see what is left to do.
