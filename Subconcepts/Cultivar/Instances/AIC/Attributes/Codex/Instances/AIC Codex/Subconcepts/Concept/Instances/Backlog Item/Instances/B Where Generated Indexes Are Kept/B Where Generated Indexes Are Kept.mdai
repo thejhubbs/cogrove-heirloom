@@ -38,10 +38,6 @@ In a temporary copy, lines such as `` `@System Probe` `--facet router --read tex
 
 In a temporary copy, each task under Work landed on the one before it. `@Sync Probe Caches` removed each output once its declaration was gone. At the end, committing one file took 0.3 seconds, down from 1.0, and `@Prepare an Agent` took 0.9, up from 0.55. Tests failed where they name what a task removed, and once over the private history, which `### Name Probes in the Autoload List` settles. The trial left out the full `@Quality Gate`, the editor and planting a `@Grove`.
 
-### A Probe That Reads the Whole Commit Can Withhold Every Bundle
-
-`files_at` in `@Git Py Module` refuses a commit that holds a symbolic link, which `@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows in a served folder. With probes in the Autoload, one committed link left `@Prepare an Agent` with an error and no bundle. When the probe read only `.mdai` text, the bundle arrived and every record stayed the same. With a 100 MB file committed, peak memory fell from 244 MB to 41. A probe limited to `.mdai` text has nothing to return when a caller asks for the text of a `@Py Module` or a `@Ts Module`.
-
 ### TypeScript Tools Can Work From an Ignored Map
 
 With the map in `.cache/`, which `@Grove` keeps out of the history, the type check, the TypeScript tests and the build of `@CoGrove IDE Extension` passed. The TypeScript language server found every name there too. `@CoGrove IDE Extension` runs the fast `@Quality Gate` after each save, so `@Ts Gate` can keep the map current. With no map, `tsc` reported 80 names it could not find. A plugin can look up names for the editor, and `tsc` ignores it.
@@ -104,16 +100,6 @@ The lines become too long to read as a list.
 
 The indexes stay in the history, and `@Prepare an Agent` gives an `@Agent` a stale index.
 
-### Add No Rule for Symbolic Links
-
-#### Grounds
-
-`@The User` sees no use for a committed symbolic link at `@Grove Maturity - Pre-Alpha` and prefers no rule to one that would need another look later. A committed link would otherwise withhold every bundle, and `### Let a Probe Return What It Read` prevents that without a rule.
-
-#### Reconsider When
-
-A `@Grove` has reason to commit a symbolic link.
-
 ### Fail a Duplicate When Its Name Is Imported
 
 #### Grounds
@@ -142,19 +128,11 @@ A duplicate passes the `@Quality Gate` and reaches the history.
 
 A caller can ask for the definition or the whole text of each file a filter finds.
 
-##### A Probe Reads What It Needs
-
-A probe reads from the commit only the text its records or its reading need. A file the probe does not need cannot stop it.
-
 #### Work
 
 ##### Add the Two Readings
 
 Add `--read definition` and `--read text` to `@System Probe Py Script Wrapper` and the same choice to `@System Probe Py Module Wrapper`. Give each result by the stem of its file. When two files share a stem, fail and name both, as `@Assemble Files` does. With `--on-disk`, read the folder. Let several readings share one scan.
-
-##### Narrow What Comes From the Commit
-
-Load only the text the records and the chosen reading need.
 
 #### Checks
 
@@ -165,10 +143,6 @@ The names and the text agree when a file moves or changes after the probe starts
 ##### Read Each Kind of File
 
 `--read text` returns the whole text of an `@Mdai File`, a `@Py Module` and a `@Ts Module`. The records of a probe with no filter match those from before the change.
-
-##### Commit a Link and a Large File
-
-In a temporary copy, commit a symbolic link and a 100 MB file that no record needs. The probe still answers and its peak memory stays about the same.
 
 ### Name Probes in the Autoload List
 
