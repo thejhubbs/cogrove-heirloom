@@ -30,9 +30,9 @@ Cut the echo; keep one home.
 
 ## Defensive Dead Branch
 
-LOOK FOR a branch of the code that guards a condition its surrounding logic cannot produce: a fallback for an input the caller already excludes, or a guard for a state that earlier validation or the type system rules out. Maps to `@Function Standard - Defensive Dead Branch`.
+LOOK FOR a branch of the code that guards a condition its surrounding logic cannot produce: a fallback for an input the caller already excludes, or a guard for a state that earlier validation or the type system rules out. LOOK FOR a guard with no likely case as well, where nobody can say who gets there, what they are doing and what it costs them. Maps to `@Function Standard - Defensive Dead Branch`.
 
-Cut when the branch of the code is plainly unreachable; surface when reachability is arguable.
+Cut when the branch of the code is plainly unreachable or has no likely case; surface when either is arguable.
 
 ---
 
