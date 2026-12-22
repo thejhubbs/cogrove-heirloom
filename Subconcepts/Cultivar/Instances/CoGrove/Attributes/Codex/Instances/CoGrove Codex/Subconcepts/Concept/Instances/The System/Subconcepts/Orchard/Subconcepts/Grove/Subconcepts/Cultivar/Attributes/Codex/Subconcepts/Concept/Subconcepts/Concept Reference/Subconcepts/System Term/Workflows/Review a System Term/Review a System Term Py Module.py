@@ -7,7 +7,7 @@ import tokenize
 
 import py_bootstrap
 import py_lib_py_module
-from system_probe_py_module import probe_system
+from system_probe_py_module import scan_system_probe_records
 import concept_reference_py_module
 import mdai_file_py_module
 import system_term_py_module
@@ -318,7 +318,7 @@ def review(
 
 
 def survey(*, limit: int = 50) -> dict:
-	system_probe_records = probe_system()["system_probe_records"]
+	system_probe_records = scan_system_probe_records(include_text=True)
 	names = sorted({
 		system_probe_record["mdai_file_title"]
 		for system_probe_record in system_probe_records

@@ -7,6 +7,7 @@ import py_bootstrap
 
 import check_for_forbidden_words_py_module
 import mdai_file_py_module
+import mdai_linter_py_module
 import system_term_py_module
 import version_control_py_module
 
@@ -50,6 +51,28 @@ def test_the_forbidden_word_in_the_notes_is_found(shop: Path) -> None:
 # check_for_forbidden_words
 #
 # The clerk changes one file...
+
+def test_a_saved_term_is_checked_before_it_changes_the_rule_for_other_files(test_grove: Path) -> None:
+	term = test_grove / _FILED
+	term.parent.mkdir(parents=True, exist_ok=True)
+	term.write_text(_SYSTEM_TERM)
+	version_control_py_module.commit_paths([_FILED.as_posix()], message="Forbid book")
+	notes = test_grove / _NOTES_PATH
+	notes.parent.mkdir(parents=True, exist_ok=True)
+	notes.write_text(_NOTES)
+
+	def warnings() -> list[str]:
+		return [row["word"] for row in check_for_forbidden_words_py_module.check_for_forbidden_words([_NOTES_PATH])]
+
+	assert warnings() == ["book"]
+	term.write_text(_SYSTEM_TERM.replace('"book"\n', '"book", "tome"\n'))
+	findings = mdai_linter_py_module.lint_ecosystem()["findings_by_path"][_FILED.as_posix()]
+	assert any(item["code"] == "system-term-word-misplaced" for item in findings)
+	term.write_text(_SYSTEM_TERM.split("## Watches")[0] + '## Watches\n\n"book"\n\n---\n\n## Forbids\n\n"tome"\n')
+	assert warnings() == ["book"]
+	version_control_py_module.commit_paths([_FILED.as_posix()], message="Forbid tome instead")
+	assert warnings() == ["tome"]
+
 
 # An absolute path reads as its `@Grove - Path` does.
 def test_an_absolute_path_is_read_as_its_grove_path(shop: Path) -> None:

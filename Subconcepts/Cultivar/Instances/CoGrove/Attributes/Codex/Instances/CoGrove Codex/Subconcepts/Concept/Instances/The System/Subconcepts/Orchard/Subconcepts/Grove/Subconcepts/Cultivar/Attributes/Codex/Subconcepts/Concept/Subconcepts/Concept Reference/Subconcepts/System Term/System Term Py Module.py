@@ -2,8 +2,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 import re
 
-import py_bootstrap
-from system_probe_py_module import probe_system
+from system_probe_py_module import scan_system_probe_records
 import concept_reference_py_module
 import mdai_element_py_module
 import mdai_file_py_module
@@ -190,7 +189,7 @@ def load_system_terms(
 	system_probe_records: list[dict] | None = None,
 ) -> tuple[SystemTerm, ...]:
 	if system_probe_records is None:
-		system_probe_records = probe_system()["system_probe_records"]
+		system_probe_records = scan_system_probe_records(include_text=True)
 	terms: list[SystemTerm] = []
 	for system_probe_record in system_probe_records:
 		if system_probe_record.get("parent_concept") != "System Term":
@@ -200,14 +199,10 @@ def load_system_terms(
 			or system_probe_record.get("facet") != "spec"
 		):
 			continue
-		# The `@System Probe - Record` already holds the path, so no stem is resolved again.
-		terms.append(
-			read_system_term(
-				mdai_file_py_module.MdaiFile.from_path(
-					py_bootstrap.GROVE_FOLDER_ROOT / system_probe_record["path"]
-				)
-			)
-		)
+		text = system_probe_record["text"]
+		if text is None:
+			raise ValueError(f"Cannot read {system_probe_record['path']}")
+		terms.append(read_system_term(mdai_file_py_module.MdaiFile.from_text(text)))
 	return tuple(sorted(terms, key=lambda term: term.name))
 
 

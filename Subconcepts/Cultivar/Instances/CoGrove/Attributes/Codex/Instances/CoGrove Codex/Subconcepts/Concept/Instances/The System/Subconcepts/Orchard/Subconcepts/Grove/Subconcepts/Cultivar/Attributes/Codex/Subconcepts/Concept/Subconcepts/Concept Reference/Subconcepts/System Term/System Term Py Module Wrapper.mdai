@@ -168,7 +168,7 @@ load_system_terms(
 
 ##### Description
 
-Every `@System Probe - Record`, so a caller that already walked the `@Cultivar - Ecosystem` shares its walk. Omitted, this runs the probe itself.
+The result of `@System Probe Py Module Wrapper - scan_system_probe_records` with `include_text=True`. Omit it to read the last commit. The terms take effect when committed.
 
 ##### Positional
 

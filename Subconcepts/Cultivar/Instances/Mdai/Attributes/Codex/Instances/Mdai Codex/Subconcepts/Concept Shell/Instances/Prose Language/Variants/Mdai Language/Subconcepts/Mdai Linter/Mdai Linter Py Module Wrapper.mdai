@@ -14,6 +14,8 @@ import mdai_linter_py_module
 
 The programmatic lint entry for a caller in the `@Grove`, and the `@Cultivar - Ecosystem` orchestrator rather than a second parser. It always lints the full `@Cultivar - Ecosystem` — a `@Concept Reference` and the uniqueness of a stem span the whole `@Cultivar - Ecosystem` by nature, so there is no "just this one `@Cultivar`" mode.
 
+A saved `@System Term` is checked with the other files. `@Check for Forbidden Words` applies the last committed wording.
+
 One `@System Probe` run feeds the pass: it builds one immutable `MdaiResolutionContext`, invokes `doc.lint(context=…)` on every `.mdai` through `@Mdai File`, scans each backtick `@Concept Reference` in each `@Comment` and each non-test string of `.py`, `.ts`, `.tsx`, `.js`, `.mjs`, and `.toml`, then adds `@Mdai Linter Standard - Ecosystem Rules` on top. A bare `@` in those code files contributes nothing. Root files outside the probe are included through `@Py Lib Py Module Wrapper - listed_files`.
 
 Each `@System Term` is read once for the pass. Each of `@System Term Py Module Wrapper - SystemTerm - problems` adds a `system-term-word-misplaced` error to the file of that `@System Term`, unless that file carries either form of `@Mdai Linter Standard - No-Lint Directive`.

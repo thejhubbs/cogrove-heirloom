@@ -18,8 +18,15 @@ import system_term_py_module
 def _system_term_findings(
 	system_probe_record: dict,
 	*,
-	terms: tuple[system_term_py_module.SystemTerm, ...],
+	document: mdai_file_py_module.MdaiFile,
 ) -> list[dict]:
+	if (
+		system_probe_record.get("parent_concept") != "System Term"
+		or system_probe_record.get("concept_kind") != "instance"
+		or system_probe_record.get("facet") != "spec"
+	):
+		return []
+	# Check the term being edited. Its words apply to other files once committed.
 	return [
 		{
 			"code": "system-term-word-misplaced",
@@ -28,10 +35,7 @@ def _system_term_findings(
 			"start_line": 1,
 			"end_line": 1,
 		}
-		for term in terms
-		if term.name == system_probe_record.get("mdai_file_title")
-		and system_probe_record.get("parent_concept") == "System Term"
-		for problem in term.problems
+		for problem in system_term_py_module.read_system_term(document).problems
 	]
 
 
@@ -118,7 +122,6 @@ def lint_ecosystem(system_probe_records: list[dict] | None = None) -> dict:
 	context = mdai_file_py_module.MdaiResolutionContext.from_system_probe_records(
 		system_probe_records
 	)
-	terms = system_term_py_module.load_system_terms(system_probe_records)
 
 	findings_by_path: dict[str, list[dict]] = {}
 	for system_probe_record in system_probe_records:
@@ -134,7 +137,7 @@ def lint_ecosystem(system_probe_records: list[dict] | None = None) -> dict:
 				for finding in document.lint(context=context)
 			]
 			if not (document.no_lint or document.no_lint_concept_reference):
-				findings.extend(_system_term_findings(system_probe_record, terms=terms))
+				findings.extend(_system_term_findings(system_probe_record, document=document))
 		except Exception as exc:
 			findings = [{
 				"code": "lint-crash",
