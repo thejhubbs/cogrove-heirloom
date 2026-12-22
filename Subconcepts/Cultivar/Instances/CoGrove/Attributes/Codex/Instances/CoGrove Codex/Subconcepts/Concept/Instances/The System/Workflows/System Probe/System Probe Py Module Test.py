@@ -476,7 +476,7 @@ def test_the_choices_hold_every_facet_its_ancestors_spec_and_asset() -> None:
 
 # The shop and the sale are committed separately. While both are being
 # edited, the editor sees the drafts and the next reader sees both originals.
-def test_the_command_reads_committed_files_unless_asked_for_drafts(test_grove: Path, capsys) -> None:
+def test_the_command_reads_committed_files_unless_asked_for_the_working_folder(test_grove: Path, capsys) -> None:
 	spec = f"{_SHOP_ROOT}/Gadget Shop.mdai"
 	sale = f"{_SHOP_ROOT}/Artifacts/First Sale/First Sale.mdai"
 	_write(test_grove / spec, text="# Gadget Shop\n\nOpen.\n")
@@ -490,6 +490,10 @@ def test_the_command_reads_committed_files_unless_asked_for_drafts(test_grove: P
 		return {r["path"]: r["definition"] for r in json.loads(capsys.readouterr().out)["system_probe_records"]}
 
 	assert definitions() == {spec: "Open.", sale: "One."}
+	scan = system_probe_py_module.scan_system_probe_records(include_text=True)
+	assert {r["path"]: r["text"] for r in scan if r["cultivar"] == "Gadget Shop"} == {
+		spec: "# Gadget Shop\n\nOpen.\n", sale: "# First Sale\n\nOne.\n",
+	}
 	assert definitions("--on-disk") == {spec: "Closed.", sale: "Two."}
 	version_control_py_module.commit_paths([spec], message="Close the shop")
 	assert definitions() == {spec: "Closed.", sale: "One."}
@@ -513,6 +517,11 @@ def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) 
 	assert shop[spec]["structural_error"] is None
 	assert shop[note]["facet"] == "scratch"
 	assert shop[price]["facet"] == "asset"
+	assert all("text" not in record for record in shop.values())
+	scan = system_probe_py_module.scan_system_probe_records(include_text=True)
+	by_path = {record["path"]: record.get("text") for record in scan}
+	for path in (f"{_SHOP_ROOT}/{price}", "Gadget Shop Sign.md"):
+		assert by_path[path] == files[path].decode("utf-8")
 	with pytest.raises(RuntimeError, match="Gadget Shop"):
 		system_probe_py_module.probe_system(cultivar=["Gadget Shop"], on_disk=True)
 	version_control_py_module.commit_paths(["."], message="Move the shop")
