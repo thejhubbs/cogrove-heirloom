@@ -36,8 +36,6 @@ def render() -> str:
 def write() -> bool:
 	path = py_bootstrap.GROVE_FOLDER_ROOT / "README.md"
 	data = render().encode("utf-8")
-	if path.is_symlink():
-		raise ValueError("README.md must be a file in this Grove.")
 	if path.exists() and path.read_bytes() == data:
 		return False
 	path.write_bytes(data)

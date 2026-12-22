@@ -210,7 +210,7 @@ def tracked_paths(*, commit: str | None = None, root: Path | None = None) -> lis
 def move_path(path: str, *, destination: str, root: Path | None = None) -> None:
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
 	target = folder / destination
-	if target.exists() or target.is_symlink():
+	if target.exists():
 		raise ValueError(f"destination already exists: {destination}")
 	git_py_module.read("mv", "--", path, destination, root=root)
 
