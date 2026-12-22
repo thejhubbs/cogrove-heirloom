@@ -2,35 +2,33 @@
 
 ---
 
-## How An Small Bug Is Tended Through `@Tension`
+## How a Small Bug Is Tended Through `@Tension`
 
 When and how `@The System` develops a sufficiently informed question to bring to `@The User`.
 
 ### The First Report, "A Bug on the Order Form"
 
-When Reviewing the `@<Cake Order Form>` for `@<Bakery Grove>`, an `@Agent` notices a customer can ask to `@<Pick Up an Order>` on Monday, but the Bakery is closed on Monday.
+While reviewing the `@<Cake Order Form>` of a `@<Bakery Grove>`, an `@Agent` notices that a customer can ask to `@<Pick Up an Order>` on Monday. The bakery is closed on Monday.
 
-It Reports it as a Bug.
+The `@Agent` reports a bug.
 
-### The Initial `@Tension`, "Selling Cakes When Closed"
+### The Initial `@Tension`, "Selling Cakes When We're Closed"
 
-The Reviewing `@Agent` receives the bug report. 
+Another `@Agent` receives the bug report.
 
 #### Verify
 
-Does it still hold up? Something is actually broken?
+Does the report still hold up? Is something actually broken?
 
-In the case, the Review `@Agent` sees this is, in fact, true. There is "Monday" as a pickup option on one page, and "Monday - CLOSED" on another.
-
-The System does not have any opening or closing Daily Reports for any Monday.
+The report is true. One page offers Monday as a pickup option, and another says "Monday - CLOSED". There is no opening or closing Daily Report for any Monday.
 
 #### Validate
 
-Are there other, existing truths, that complicate the matter?
+Are there other truths that complicate the matter?
 
-Looking deeper into orders, an `@Agent` looks at the past data, and sees there is evidence of cakes being sold on Monday; and even upcoming orders scheduled for Monday.
+Looking deeper, the `@Agent` finds past orders that were picked up on a Monday, and upcoming orders scheduled for one.
 
-The `@Agent` has found `@Tension` - two valid truths, that don't meet in the middle:
+The `@Agent` has found a `@Tension`, two valid truths that don't meet in the middle:
 
 1. "The bakery is closed on Monday."
 
@@ -38,49 +36,49 @@ The `@Agent` has found `@Tension` - two valid truths, that don't meet in the mid
 
 "How are we selling cakes when we're not open?"
 
-### Understanding The Tension, "The Owner Sells When They Want"
+### Understanding the `@Tension`, "The Owner Sells When They Want"
 
-A new `@Agent` opens an investigation and continues on with its work. It goes further, tracing through each step in order, and finds `@<Confirm an Order by Phone>`, which is the actual confirmation step. 
+A new `@Agent` opens an investigation. It traces an order through each step and finds `@<Confirm an Order by Phone>`, where the order is actually confirmed.
 
-`@The User` calls the customer, verifies the order, and usually doesn't have a problem meeting on Monday, even if they don't open the shop. 
+`@The User` calls the customer, verifies the order, and usually doesn't mind meeting on Monday, even if they don't open the shop.
 
 3. "The Owner sells cakes, not the Bakery."
 
 #### The Decision to Defer
 
-This `@Agent` files its findings, and suggests fixes, including:
+The `@Agent` files its findings and suggests a fix. Monday could be set to "open" and marked "pick-up only".
 
-Setting the "day" to "open" in the system, but having it clarify, "pick-up only". But "closed" has other implications in the system, and we'd have to tangle through several cases of what it means to be open or closed.
+But "closed" has other implications in the system, and each one would need to be untangled. That is a lot of work to change an arrangement that gets every cake to its customer.
 
 #### The Decision to Keep
 
-Why do we keep the `@Tension` open?
+Why does the `@Tension` stay open?
 
-An `@Agent` improving the order form could reasonably restrict pickups to business hours. Another, simplifying the ordering process, could reasonably eliminate the confirmation call.
+An `@Agent` improving the order form could reasonably restrict pickups to business hours. Another, simplifying the ordering process, could reasonably eliminate the confirmation call. Either could break an arrangement the bakery depends on.
 
-Either could break an arrangement the bakery depends on.
+The third truth is present in the implementation, but it is easy to miss. Writing it into a `@Spec` would turn it into a promise, and nobody has made that promise. This is how Monday pickups work today. Nobody has asked `@The User` whether it is how they should work.
 
-The third truth is present in the implementation. It is easy to miss. The `@Agent` can imagine a better arrangement, though none worth pursuing today.
-
-The `@Agent` judges the card, "Researched" and "Low Priority". 
+The `@Agent` can imagine a better arrangement, though none worth pursuing today. It judges the card "Researched" and "Low Priority", and leaves the unasked question on it.
 
 ### The First Resurfacings, "Still True, Still Waiting"
 
 Another `@Agent` reviewing the order form notices the same discrepancy. It finds the `@Tension`, checks that the phone call still takes place, and carries on. `@The User` hears nothing about it.
 
-Any future `@Agent` investigating issues related to actual in depth workflow and procedures of the Bakery, has this information compiled in one place.
+Any future `@Agent` looking into how the bakery really works has this information in one place.
 
 ### The Next `@Tension`, "Reducing Human Labor"
 
-At any point in the future, `@The User` sits down to talk things through with the `@Agent`. One of the biggest complaints is how much time goes into repetitive work, and they want to figure out what they can do to save time.
+Some time later, `@The User` sits down with an `@Agent` to talk things through. One of their biggest complaints is how much time goes into repetitive work, and they want to figure out how to save some of it.
 
-This creates a new `@Tension`, "Reducing Human Labor". This is investigated, and turns up several areas to improve - one of which, just happens to be `@<Confirm an Order by Phone>`. 
+This creates a new `@Tension`, "Reducing Human Labor". The investigation turns up several areas to improve. One of them just happens to be `@<Confirm an Order by Phone>`.
 
 ### Developing the `@Tension`, "Placing Online Orders"
 
-The connection to "Selling Cakes When We're Closed" is immediately noticed. The `@Agent` correctly identities that the judgement preventing its work in the first place, is now exactly that which is holding a stronger force back. 
+An `@Agent` sets out to replace the phone call with an order the customer can confirm online. At `@<Confirm an Order by Phone>`, it finds "Selling Cakes When We're Closed". Without that card, the `@Agent` would have removed the call, and the owner's say over Monday along with it.
 
-It now judges the card, "Needs Decisions" and adjusts priority as needed, allowing it to slot into the larger `@Tension`.
+The phone call was the reason Monday could wait. Now the phone call is the work `@The User` wants less of.
+
+The `@Agent` judges the card "Needs Decisions" and adjusts its priority as needed, allowing it to slot into the larger `@Tension`.
 
 > "Reducing Human Labor"
 >> "New POS System"
@@ -89,9 +87,9 @@ It now judges the card, "Needs Decisions" and adjusts priority as needed, allowi
 >> "Placing Online Orders"
 >>> "Selling Cakes When We're Closed"
 
-### Bringing it to `@The User`
+### Bringing It to `@The User`
 
-The issue is now brought to `@The User` with the right perspective.
+The issue now comes to `@The User` with the right perspective.
 
 `There's a bug on the order form`
 
@@ -100,24 +98,22 @@ Became:
 ```
 We can eliminate most of your confirmation calls. Right now, those calls are also how you decide whether to accept a Monday pickup. Do you want to:
 A. Keep making those arrangements personally?
-B. Establish times customers can count on? 
+B. Establish times customers can count on?
 C. Stop offering Monday pickups?
 ```
 
-#### Fine-Tuning
+#### Fine-Tuning the Recommendation
 
-The original, other goals should be taken into account. 
+The `@Agent` recommends an answer along with the question. The same question can deserve a different recommendation at a different bakery.
 
 ##### Charter
 
-A charter declaring, "We want to standardize a bakery process and spread across the nation," would have a much stronger lean towards cutting any preferential or special treatment.
+A `@Charter` declaring, "We want to standardize a bakery process and spread across the nation," leans much harder toward cutting any preferential or special treatment.
 
-A charter declaring, "We want to be the bakery the neighborhood can count on, who they trust with their special occasions" might suggest alternatives in the middle, either an upcharge, minimum amount, or small, but established window for pick-up only, or other solutions that fit the `@Grove` as it is.
+A `@Charter` declaring, "We want to be the bakery the neighborhood can count on, who they trust with their special occasions," might suggest something in the middle. That could be an upcharge, a minimum amount, a small but established window for pick-up only, or whatever else fits the `@Grove` as it is.
 
 ##### Maturity
 
-The maturity should be taken into account.
+When the bakery is small, one day closed a week makes sense: "Cut the Monday pickups. Just be firm. You need your day off."
 
-When the Bakery is small, one day closed a week makes sense: "Cut the monday pickups. Just be firm. You need your day off, and it provides so many other benefits to consolidate to one payment method."
-
-The larger the Bakery grows, the harder it is to ignore: "Hire staff, so you can be open every day of the week." 
+The larger the bakery grows, the harder it is to ignore. It is hard to claim to be a full, real store while closing every Monday because the owner needs a day off: "Hire staff, so you can be open every day of the week."
