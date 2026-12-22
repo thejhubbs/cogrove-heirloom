@@ -123,9 +123,21 @@ def _tsc_findings() -> list[_Finding]:
 	tsc = _node_tool("tsc")
 	if tsc is None:
 		return _missing("tsc")
-	result = subprocess.run(
-		[tsc, "--pretty", "false"], cwd=str(_GROVE_FOLDER_ROOT), capture_output=True, text=True, encoding="utf-8"
-	)
+	# tsc resolves the map from the folder holding the configuration. Give it
+	# both files together and the source tree the author is checking.
+	source = py_lib_py_module.CommittedFiles(root=_GROVE_FOLDER_ROOT)
+	cache = source.root / ".cache"
+	cache.mkdir(exist_ok=True)
+	with tempfile.TemporaryDirectory(dir=cache) as folder:
+		project = Path(folder)
+		for name in (_TSCONFIG, "tsconfig.paths.json"):
+			(project / name).write_text(source.read_text(source.root / name), encoding="utf-8")
+		(project / "Subconcepts").symlink_to(source.root / "Subconcepts", target_is_directory=True)
+		for path in source.root.glob("*.ts"):
+			(project / path.name).symlink_to(path)
+		result = subprocess.run(
+			[tsc, "--pretty", "false"], cwd=project, capture_output=True, text=True, encoding="utf-8"
+		)
 	sys.stderr.write(result.stdout + result.stderr)
 	return quality_gate_py_module.tool_findings(
 		_tsc_diagnostics(result.stdout), returncode=result.returncode, path=_TSCONFIG, tool="tsc"

@@ -32,7 +32,7 @@ list[quality_gate_py_module.Check]
 
 ### typecheck
 
-`fast`. `tsc --pretty false` through the root `tsconfig.json`, over every `.ts` file in the `@Grove`: `Subconcepts/Cultivar/Instances` and `vitest.config.ts`, extension scaffolds included. Each diagnostic keeps its file, line, code and whole message, and one that names no file sits on `tsconfig.json`.
+`fast`. `tsc --pretty false` uses `tsconfig.json` and `tsconfig.paths.json` from one commit. It checks the saved TypeScript files under `Subconcepts/Cultivar/Instances` and at the `@Grove` `@Folder - Root`, including `vitest.config.ts` and the extension scaffolds. Each diagnostic keeps its file, line, code and whole message, and one that names no file sits on `tsconfig.json`.
 
 ### `@Ts Linter`
 

@@ -58,6 +58,20 @@ def test_a_test_file_that_fails_to_run_sits_on_its_file() -> None:
 	assert (finding.path, finding.start_line, finding.message) == ("Shelf/Shelf Ts Module Test.ts", None, "Failed to load url shelf")
 
 
+def test_tsc_checks_saved_sources_with_the_committed_settings_and_paths(test_grove: Path, monkeypatch) -> None:
+	(test_grove / "node_modules").symlink_to(_ROOT / "node_modules", target_is_directory=True)
+	monkeypatch.setattr(ts_gate_py_module, "_GROVE_FOLDER_ROOT", test_grove)
+	example = "Subconcepts/Cultivar/Instances/Shelf.ts"
+	(test_grove / example).write_text("export function label(word) { return word; }\n")
+	config = test_grove / "tsconfig.json"
+	config.write_text(config.read_text().replace('"strict": true', '"strict": true, "noImplicitAny": false'))
+	(test_grove / "tsconfig.paths.json").write_text('{"compilerOptions":{"paths":{}}}\n')
+	(finding,) = ts_gate_py_module._tsc_findings()
+	assert (finding.code, finding.path, finding.start_line) == ("TS7006", example, 1)
+	version_control_py_module.commit_paths([config.name], message="Allow parameters without an explicit type")
+	assert ts_gate_py_module._tsc_findings() == []
+
+
 # What `tsc --pretty false` prints, with a path that holds a space and a message of more than one line.
 def test_each_tsc_diagnostic_keeps_its_place_and_its_whole_message() -> None:
 	text = (
