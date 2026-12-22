@@ -56,7 +56,7 @@ string
 
 ##### Description
 
-Read the files on disk, including saved drafts.
+Read names and contents from the working folder, including uncommitted changes.
 
 ##### Type
 

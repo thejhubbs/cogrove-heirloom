@@ -38,7 +38,7 @@ Each `@Artifact` path in a writeset is committed to `@Artifact History` under th
 
 ### Through Its Writer
 
-An unattended writer checks the private files it needs, leaves another author's draft alone and reports which file held up the work. Each writer commits its own changes before another operation relies on them.
+An unattended writer checks the private files it needs. If a file has an uncommitted change, the writer leaves it alone and names it in the report. Each writer commits its own changes before another operation relies on them.
 
 ### One Commit, Its Own Paths
 
@@ -50,7 +50,7 @@ Each commit to `@Artifact History` takes only the paths it was given, so `@The U
 
 In the `@Grove - Primary`, an `@Artifact` takes effect when `@Artifact History` commits it. Each operation uses the names and contents of one private commit per `@Grove`. A missing file has no setting in that version. A failure to read the version is reported.
 
-An `@Agent` following a setting uses `@Artifact History Py Script Wrapper - Read Invocation`. Opening a file for editing still shows the draft.
+An `@Agent` following a setting uses `@Artifact History Py Script Wrapper - Read Invocation`.
 
 ---
 

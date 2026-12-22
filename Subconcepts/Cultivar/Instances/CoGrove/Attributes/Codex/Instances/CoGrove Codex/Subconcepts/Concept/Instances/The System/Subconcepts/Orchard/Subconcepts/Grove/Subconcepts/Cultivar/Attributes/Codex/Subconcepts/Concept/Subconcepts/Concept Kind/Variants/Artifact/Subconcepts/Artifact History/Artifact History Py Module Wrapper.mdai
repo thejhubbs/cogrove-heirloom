@@ -400,7 +400,7 @@ list[str]
 
 ## check_clean
 
-Check each private path against its committed version before changing it. A change since the selected version, a draft on disk or a change in the private index raises `RuntimeError` naming the file.
+Check each private path against its committed version before changing it. If the committed version has changed or the file has an uncommitted change, `RuntimeError` names the file.
 
 ### Use
 
@@ -469,7 +469,7 @@ Iterator[None]
 
 ## save_changes
 
-Write the private files of one operation and commit them under its message. Each path names a file, with `None` for removal. Supply `expected` when a prior read informed the change. A draft or a later change raises an error before anything is written. Return the private commit ID or `None` for an empty history or a local edit in a `@Work Grove`.
+Write the private files of one operation and commit them under its message. Each path names a file, with `None` for removal. Supply `expected` when a prior read informed the change. An uncommitted change or a change since `expected` raises an error before anything is written. Return the private commit ID or `None` for an empty history or a local edit in a `@Work Grove`.
 
 A failed save raises an error and leaves each file as this call found it, with nothing staged, so the operation can run again once the cause is fixed. A file that changed after this call wrote it stays with whoever changed it. Where a file could not be put back, the error names it and says to commit it with `@Commit a Writeset` or restore it.
 

@@ -61,7 +61,7 @@ str
 
 #### Description
 
-Check for drafts before changing a file or folder.
+Check for uncommitted changes to the file or folder.
 
 #### Type
 
@@ -103,7 +103,7 @@ With only `--path` the result is `{"path": <path>, "history": [{"commit", "date"
 
 ### Refusal
 
-`{"error": <message>}` with exit 1 for an invalid request, a read failure or a draft found by `--check`. History and restore are available only in the `@Grove - Primary`.
+`{"error": <message>}` with exit 1 for an invalid request, a read failure or an uncommitted change found by `--check`. History and restore are available only in the `@Grove - Primary`.
 
 ---
 

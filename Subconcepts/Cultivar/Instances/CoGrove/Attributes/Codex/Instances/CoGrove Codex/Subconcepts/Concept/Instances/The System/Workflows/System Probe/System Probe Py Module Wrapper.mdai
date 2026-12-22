@@ -137,7 +137,7 @@ None
 
 ##### Description
 
-For a fresh scan, include saved drafts. By default the probe reads the current commit of the `@Grove` and the committed `@Artifact`s.
+Read names and contents from the working folder, including uncommitted changes. By default the probe reads the last commit of the `@Grove` and the committed `@Artifact`s.
 
 ##### Type
 
