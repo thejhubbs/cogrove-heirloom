@@ -1,5 +1,11 @@
 # Backlog Item
 
+How `@Concern`s get researched, filtered, and reviewed, all the way through implementation.
+
+---
+
+## Promises
+
 A `@Concern` kept on a card so that whoever takes it up next can start from what is known today.
 
 ---
@@ -9,8 +15,6 @@ A `@Concern` kept on a card so that whoever takes it up next can start from what
 The card follows the `@Concern` as our understanding of it grows. A fault in one file may turn out to affect six. The same card can follow the fault back to the source all six share.
 
 An attempt can end while the card stays open. A `@Backlog Item Decision` to wait gives the next reader a reason to wait and a reason to come back. The card can close as soon as the `@Concern` is resolved or dismissed.
-
-A newly planted `@Grove` inherits every card as it stood at the `@Create a Grove - Steps - Source Commit`.
 
 ---
 
@@ -90,6 +94,10 @@ Nice but not essential - wait until a valid need arises.
 
 This will be developed eventually, but far out.
 
-### Z: Finished
+### Y: Recently Finished
 
-The work has been completed, and the card is kept to look back on until the work has settled. Then it is deleted.
+The work has been completed, but it doesn't have a `@Landing` yet.
+
+### Z: Unreleased
+
+The work has a `@Landing`, but no `@Release`.

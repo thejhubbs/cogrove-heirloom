@@ -35,45 +35,28 @@ Study the `@Backlog Item` against the current state of the `@Grove`, and take th
 
 ## Preparation
 
-### Claim It
-
-`@Backlog Item Standard - Claiming a Card`
-
 ### Study What a `@Backlog Item` Is
-
-Read `@Concern`, `@Backlog Item Standard`
-
-
-
-
-
-
-
-Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`.
-
-Judge the `@Backlog Item - Readiness` by how far the work has come and the `@Backlog Item - Category` by what matters at the present. A card can be ready to carry out and still deserve to wait.
 
 ---
 
 ## The Steps
 
+### Claim It
 
+`@Backlog Item Standard - Claiming a Card`
 
-### Validity
+### Evaluate Validity
 
- `@Grove Maturity`
+#### `@Grove Maturity`
 
-
-### Currency
+#### Currency
 
 The card can be wrong or out of date. 
 
+#### Relatedness
 
-
-
-### Check What Belongs on the Card
-
-Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. What would you ask for if nobody had suggested a solution? Apply `@Backlog Item Standard - Independent Work Threshold` to work that might belong on its own card.
+Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. 
+What would you ask for if nobody had suggested a solution? Apply `@Backlog Item Standard - Independent Work Threshold` to work that might belong on its own card.
 
 ### Advance One Stage
 
@@ -86,10 +69,6 @@ Change any setting on the card as the work warrants, including its name, `@Backl
 ---
 
 ## Completeness Condition
-
-You have released your claim. Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
-
-From your `@AI Chat - Report`, `@The User` can tell where the work stands and why. It is up to them whether to go on.
 
 ---
 
