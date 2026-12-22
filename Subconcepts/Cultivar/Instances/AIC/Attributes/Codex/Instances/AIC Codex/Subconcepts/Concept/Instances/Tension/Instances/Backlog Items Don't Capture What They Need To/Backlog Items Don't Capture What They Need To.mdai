@@ -4,6 +4,14 @@ An `@Agent` can carry out one `@Backlog Item` and deepen a fault another card al
 
 ---
 
+## Children
+
+### Direction
+
+And that explains something about why we've struggled with repeated review findings. We've been exceptionally good at generating Force. We're still learning how to give it Direction.
+
+---
+
 ## A Reader Starting at the Resolver
 
 `@B Where Generated Indexes Are Kept` is marked Card Ready. The card proposes finding each `@Py Module` by walking the files on disk at startup. One check asks the reader to move a `@Py Module` and try importing it before and after a commit.
