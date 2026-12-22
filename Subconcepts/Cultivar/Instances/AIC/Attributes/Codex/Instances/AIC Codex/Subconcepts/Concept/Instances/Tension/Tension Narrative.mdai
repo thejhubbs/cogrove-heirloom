@@ -2,29 +2,49 @@
 
 ---
 
-## The Bakery Is Closed on Monday
+## How An Invalid Bug Is Tended Through `@Tension`
+
+When and how `@The System` develops a sufficiently informed question to bring to `@The User`.
+
+### The First Report, "A Bug on the Order Form"
+
+When Reviewing the `@<Cake Order Form>` for `@<Bakery Grove>`, an `@Agent` notices a customer can ask to `@<Pick Up an Order>` on Monday, but the Bakery is closed on Monday.
+
+It Reports it as a Bug.
 
 ### The Initial `@Tension`, "Selling Cakes When Closed"
 
-When reviewing the `@<Cake Order Form>` for `@<Bakery Grove>`, an `@Agent` notices a customer can ask to `@<Pick Up an Order>` on Monday.
+The Reviewing `@Agent` receives the bug report. 
 
-The Bakery is closed on Monday.
+#### Verify
 
-An `@Agent` looks at past orders, and sees there are receipts for cakes, sold on Monday, despite no business hours; and even upcoming orders scheduled for Monday, so it's not old information.
+Does it still hold up? Something is actually broken?
+
+In the case, the Review `@Agent` sees this is, in fact, true. There is "Monday" as a pickup option on one page, and "Monday - CLOSED" on another.
+
+The System does not have any opening or closing Daily Reports for any Monday.
+
+#### Validate
+
+Are there other, existing truths, that complicate the matter?
+
+Looking deeper into orders, an `@Agent` looks at the past data, and sees there is evidence of cakes being sold on Monday; and even upcoming orders scheduled for Monday.
 
 The `@Agent` has found `@Tension` - two valid truths, that don't meet in the middle:
 
 1. "The bakery is closed on Monday."
 
-2. "Cakes are sold on Monday."
+2. "Cakes are being sold on Monday."
 
 "How are we selling cakes when we're not open?"
 
 ### Understanding The Tension, "The Owner Sells When They Want"
 
-The `@Agent` opens an investigative `@Tension` and continues on with its work. The next `@Agent` picks up the thread. It goes further, tracing through each step in order, and finds `@<Confirm an Order by Phone>`, which is the actual confirmation step. 
+A new `@Agent` opens an investigation and continues on with its work. The next `@Agent` picks up the thread. It goes further, tracing through each step in order, and finds `@<Confirm an Order by Phone>`, which is the actual confirmation step. 
 
 `@The User` calls the customer, verifies the order, and usually doesn't have a problem meeting on Monday, even if they don't open the shop. 
+
+3. "The Owner sells cakes, not the Bakery."
 
 #### The Decision to Defer
 
@@ -34,19 +54,19 @@ Setting the "day" to "open" in the system, but having it clarify, "pick-up only"
 
 #### The Decision to Keep
 
-Why do we keep the `@Tension` open? There is tension, but it resolves quite easily with the correct understanding. I can still easily imagine a better way to resolve it that isn't quite worth the work.
+Why do we keep the `@Tension` open?
 
-3. "The Owner sells cakes, not the Bakery."
+An `@Agent` improving the order form could reasonably restrict pickups to business hours. Another, simplifying the ordering process, could reasonably eliminate the confirmation call.
 
-There's a third truth present, in implementation, that is *easy to miss*, not *missing*. Any attempt to clarify, explain, all just muddies the waters and repeats information that's there, not just obvious at the first glance.
+Either could break an arrangement the bakery depends on.
 
-#### Filing
+The third truth is present in the implementation. It is easy to miss. The `@Agent` can imagine a better arrangement, though none worth pursuing today.
 
-It judges the card, "Researched" and "Low Priority". 
+The `@Agent` judges the card, "Researched" and "Low Priority". 
 
 ### The First Resurfacings, "Leave it Alone"
 
-Any future `@Agent` noticing this discrepancy in passing, knows to skip the report.
+Another `@Agent` reviewing the order form notices the same discrepancy. It finds the `@Tension`, checks that the phone call still takes place, and carries on. `@The User` hears nothing about it.
 
 Any future `@Agent` investigating issues related to actual in depth workflow and procedures of the Bakery, has this information compiled in one place.
 
@@ -56,7 +76,7 @@ At any point in the future, `@The User` sits down to talk things through with th
 
 This creates a new `@Tension`, "Reducing Human Labor". This is investigated, and turns up several areas to improve - one of which, just happens to be `@<Confirm an Order by Phone>`. 
 
-### Resolving the `@Tension`, "Placing Online Orders"
+### Developing the `@Tension`, "Placing Online Orders"
 
 The connection to "Selling Cakes When We're Closed" is immediately noticed. The `@Agent` correctly identities that the judgement preventing its work in the first place, is now exactly that which is holding a stronger force back. 
 
@@ -71,7 +91,16 @@ It now judges the card, "Needs Decisions" and "High Priority", allowing it to sl
 
 ### Bringing it to `@The User`
 
-The issue is now brought to `@The User` with the right perspective. The report is not, "There's a bug on the order form" (as it was originally discovered), the report is, "This procedure is working against the overall goal at a foundational level. How do you want to proceed?"
+The issue is now brought to `@The User` with the right perspective.
+
+"There's a bug on the order form"
+
+```
+We can eliminate most of your confirmation calls. Right now, those calls are also how you decide whether to accept a Monday pickup. Do you want to:
+A. Keep making those arrangements personally?
+B. Establish times customers can count on? 
+C. Stop offering Monday pickups?
+```
 
 #### Fine-Tuning
 
