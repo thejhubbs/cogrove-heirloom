@@ -120,87 +120,62 @@ The larger the bakery grows, the harder it is to ignore. It is hard to claim to 
 
 ---
 
-## How a Small Bug Cascades
+## Which Ending Did They Read?
 
-How a small bug leads `@The System` to make a promise, and what it takes to keep it.
+On Monday morning a writer opens the notes her friends have left on her novel in the `@<Creative Writing Grove>`. Beside the word "Acknowledgments" she finds a note from her oldest friend.
 
-### The First Report, "This Commits When It Shouldn't"
+> That's the perfect last line.
 
-A merge picked up a sentence its author was still trying out. The reviewing `@Agent` opens a `@Tension` and suggests giving the merge a folder of its own.
+The note is one paragraph too far down. The writer mentions it to an `@Agent`, who opens a small `@Tension` against `@<Reader Notes>`. They agree it can wait. There's a whole novel to revise and the writer knows which line her friend means.
 
-That seems like a lot of trouble for one stray sentence.
+That evening, at the reading group, she tells her friend how pleased she is that someone liked the ending where Anna burns the letter.
 
-### The Investigation, "Who Asked You to Sign That?"
+"Burns it? In mine she mailed it."
 
-Could it happen in the course of an ordinary afternoon? The next `@Agent` tries a rename.
+### One Link, Two Endings
 
-An author adds a sentence asking each `@Agent` to sign its reports. They save the file. Someone else renames a card. The author thinks better of the idea and takes the sentence back out.
+On Friday the writer sent the whole group the same link. On Saturday she cut a paragraph and rewrote the last line. Both endings made it to the reading group. The writer spends the rest of the evening asking her friends which version they meant in each of their notes.
 
-The next report arrives signed.
+The next morning she and an `@Agent` go back to the misplaced note.
 
-The `@Agent` who signed it can point to the instruction. The rename rebuilt an index of instructions and committed it with the sentence inside.
+The `@Tension` grows two children. One follows the note from the reader to the writer. The other follows the draft from the writer to her readers.
 
-There was no merge. The proposed fix would have left this report signed.
+The first `@Agent` finds that the writer's friend left her note on Friday. The `@<Creative Writing Grove>` remembered the paragraph by its number. When the writer cut a paragraph, "Acknowledgments" moved up into the place the last line had occupied. It would be easy enough to keep the note with the words the reader selected. But where would the writer find a note on a sentence she'd since taken out?
 
-### Understanding the `@Tension`, "Which Promise Did We Break?"
+The other investigation splits again. Some friends read online and some asked for a copy to print. The `@Agent` following the link finds that whoever opened it on Friday saw Anna mail the letter. By Sunday, anyone opening that same link saw her burn it.
 
-`@Commit a Writeset` promises to leave other authors' work alone. The rename left the author's file untouched. What about the copy?
+One friend got both endings. She'd left Friday's page open on her laptop and asked for a printout on Sunday. Anna mailed the letter on the screen and burned it on paper.
 
-`@Prepare an Agent` promises each `@Agent` the current instructions. What does "current" mean? The `@Agent` leaves two possible answers on the `@Tension`.
+### What Did the Writer Send?
 
-1. Always read the latest saved instructions.
-2. Always read the latest committed instructions.
+One `@Agent` suggests bringing the page up to date before printing. Another suggests printing exactly what's on the screen. Either would give that friend two copies of the same ending. Which ending should she get?
 
-Either way, the report comes back unsigned.
+They go back to the `@Spec` of `@<Send a Draft for Review>`. It promises that everyone in the group gets a link. Has the writer given them a copy of Friday's draft or a way to follow the manuscript as she revises it? The `@Spec` would be satisfied either way.
 
-The next `@Agent` asks for the report a minute earlier, just after the author saves the sentence and before anyone renames the card.
+The `@Agent` who first looked into the misplaced note brings that question to the writer. She likes having her sister read along as she writes. For the group, she wants everyone to read the same ending.
 
-Should that report be signed?
+"Suppose nobody opens the link until Sunday. Should they all see Anna burn the letter?"
 
-It depends where the author put the sentence. In one file, saving it is enough. In another, it takes a rebuild of the index.
+"No, I want to know if the ending I sent them works. It might take them a week to tell me. I'd like to spend that week trying out the other one."
 
-`@The System - Promises - Idiomatic` says that someone who knows how one part works can predict how the next will work. Which answer can an author count on?
+They settle on one promise for `@<Send a Draft for Review>`.
 
-The `@Agent` finds no such promise anywhere in the `@Codex`.
+> Throughout a review, the writer and her readers share the same draft, exactly as it was when she sent it.
 
-### Bringing It to `@The User`, "When Does a Change Take Effect?"
+### Back to the Last Line
 
-The signature can wait. The next `@Agent` to build a tool, serve a page or give someone instructions will have to settle this question all over again. That gets the full attention of `@The User`.
+An `@Agent` changes where the link leads and tries the case of a reader who waits until Sunday to open it. She gets Friday's ending. That child is resolved.
 
-The `@Agent` recommends the last commit. That way an author can save a half-written rule without putting it into effect. `@The User` tries the idea on a harder case.
+She prints it. Anna still burns the letter.
 
-"If I edit a `@Py CLI - Command`, save it and run it myself, which version runs?"
+Another `@Agent` traces the printed copy back to the manuscript and changes it to draw from the draft under review. The reader tries again, this time reading the last page aloud while the writer follows along on the screen. They get to the last line together. Anna mails the letter in both copies. That side of the tree is finished.
 
-"The version in the last commit."
+The `@Agent` returning to the misplaced note now has somewhere to put it. Opening a note takes the writer back to the passage her friend read. They try cutting the whole chapter from the manuscript. The note is still there on the draft.
 
-`@The User` chooses the last commit, even for the author. The promise goes into the `@Spec` before anyone changes the code.
+Only the parent remains. The writer and her friend try the original case together. On Friday the writer sends the ending where Anna mails the letter. Her friend leaves a note on the last line. On Saturday the writer cuts a paragraph and lets Anna burn the letter instead. On Sunday another reader opens the link for the first time and prints the chapter. Both friends have read the same ending.
 
-> `@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit.
+The writer opens the note. There is Anna, standing at the mailbox.
 
-### The Cascade, "What Else Did We Just Promise?"
+> That's the perfect last line.
 
-An `@Agent` saves a change to a schedule. The job runs at the new time. Yesterday that would have passed review.
-
-The `@Tension` grows a child for the schedule. Another takes up what a `@Visitor` sees when someone saves a page. A third asks which instructions reach the next `@Agent`.
-
-That child has two of its own. Some instructions come through the index. Others come straight from their files.
-
-In one pass an `@Agent` changes the index to draw from the last commit and tries the discarded sentence again. Neither a merge nor a rename brings it back.
-
-The original bug is fixed. Most of the work is still ahead.
-
-### Keeping the Promise
-
-In the next pass, `@Prepare an Agent` learns to take the rest of its instructions from that same commit.
-
-A fresh `@Agent` tries both routes together. Ask for a date in one file and a signature in the other. Save both and commit just the signature.
-
-The report arrives signed and undated.
-
-As the tree shrinks, a reader returning to the parent tries the same test across `@The System`. Change a schedule and edit a page. Commit just the schedule. The job runs at the new time. The `@Visitor` still sees the old page.
-
-`@The User` tries the harder case, too. The edit to their own `@Py CLI - Command` takes effect on commit.
-
-Once the whole `@Grove` keeps the promise, the `@Tension` disappears.
-
-Months later an `@Agent` building a new tool needs to know when a change to its settings should take effect. The answer is in the `@Spec` of `@The System`. Nobody has to tell the story of the signature.
+The `@Tension` is gone. The promise stays in the `@Spec` of `@<Send a Draft for Review>`.
