@@ -1,0 +1,119 @@
+# Tension Narrative
+
+---
+
+## Stories
+
+### The Bakery Is Closed on Monday
+
+A customer of the `@<Bakery Grove>` can ask to pick up a birthday cake on Monday. The bakery is closed on Mondays.
+
+An `@Agent` reviewing the order form raises a `@Tension`. The owner explains that she phones everyone who orders a cake. Sometimes she comes in on Monday to bake and is happy to meet someone at the door. She wants to keep taking requests for Mondays.
+
+The next review turns up the same discrepancy. The next `@Agent` finds the reason to leave the form alone. The owner hears nothing about it.
+
+#### When a Request Becomes a Promise
+
+The owner asks to take payment online. The customer should be able to pay for a cake and count on collecting it at the time they choose.
+
+The `@Agent` working on payment finds the `@Tension`. The phone call was where the owner decided whether the customer could come on Monday. Who makes that decision now?
+
+The owner suggests offering every hour the shop is open. They try that against last week's orders. On Saturday the shop opened at eight. The first birthday cake came out of the oven at ten.
+
+#### Two Children
+
+One child of the `@Tension` asks when the bakery can promise a cake. Another asks what happens to a promise the bakery has already made.
+
+In one pass an `@Agent` works out with the owner how she knows when a cake will be ready. In the next, another `@Agent` takes that answer through to the order form. The owner can offer a Monday collection when she plans to be in. On Saturday, a customer can choose ten for a birthday cake. Eight is out. The first child is resolved.
+
+An `@Agent` takes up the second child and tries closing the bakery for a holiday. A paid order disappears from the collection list. By the time that child is resolved, the owner sees who is counting on her before she changes the hours. Each arrangement stands until she and the customer agree to change it.
+
+#### Back to Monday
+
+The parent is a leaf again. The owner tries Monday. She offers a morning collection, places a paid order for it and closes the day to further orders. She can still see the cake she owes. The next customer has to choose another day.
+
+The `@Tension` is gone. A year later the owner asks to take orders for bread. An `@Agent` who knows nothing of the birthday cake finds in the `@Codex` what the bakery promises when it takes payment.
+
+On Saturday a customer can pick up a loaf at eight. Add a birthday cake to the order and the earliest time is ten.
+
+### The Other Ending
+
+A writer shares the `@<Creative Writing Grove>` with friends. At `@Grove Maturity - Beta`, they can try it on their own.
+
+Several friends keep spare copies of a chapter outside the manuscript. An `@Agent` asks one of them to show what happens when she goes back to an earlier ending. She opens three copies to find the one she wants and pastes the ending into the wrong one.
+
+The writer and the `@Agent` take up that `@Tension`. Now a friend can put a chapter aside under a name, keep writing and restore the named copy whenever she likes. The writer tries it with two endings. Both come back word for word.
+
+#### Side by Side
+
+The writer asks to compare two endings side by side. While building the comparison, another `@Agent` tries the steps a friend describes. She put the first ending aside, wrote a second and restored the first to read it again.
+
+Where is the second ending?
+
+The writer had put both endings aside before switching between them. The friend had every reason to think she could get back to what she was writing. Restoring the first ending replaced the only copy of the second.
+
+#### What Can Stay
+
+The `@Agent` brings the writer a second `@Tension`. At `@Grove Maturity - Beta`, someone who makes an ordinary mistake needs a way back with their work intact. Even if the comparison waits, anyone using Restore today can lose a chapter.
+
+The writer puts side-by-side comparison on hold and asks the `@Agent` to take Restore back out. The named copies stay. The friend tries her two endings again. She opens the first to read it. When she closes it, she is back in the middle of the second, right where she left off.
+
+The first `@Tension` stays open. The friend still has to copy and paste to bring back an ending. Whoever takes up Restore again knows to try it with two endings and only one named copy.
+
+### The Sentence That Came Back
+
+An `@Agent` looking into which files a merge can safely rebuild sees an unrelated edit go into a commit. The `@Agent` proposes giving the merge a place of its own to rebuild the files.
+
+`@The User` would sooner leave the whole thing alone. The circumstances sound unlikely and the remedy sounds expensive. The `@Agent` thinks the finding matters.
+
+When *should* an edit go into a commit? They look at what happens when the author chooses exactly which files to commit.
+
+#### An Unrelated Rename
+
+In a copy of the `@Grove`, the `@Agent` tries a different definition of `@Earn the Complexity` and saves it. Then it renames a `@Backlog Item`, thinks better of the definition and undoes the edit. Every file agrees with the last commit.
+
+The next `@Agent` receives the discarded sentence among its instructions.
+
+The rename rebuilt an index from the files on disk and committed the index. The sentence survived there. The proposed change to the merge would have let the whole thing happen again.
+
+#### When Does a Change Count?
+
+The `@Tension` follows the sentence. A reader tries changing `@Agent Standard` and `@Earn the Complexity` together. One reaches the next `@Agent` as soon as it is saved. The other reaches it when the index is rebuilt. Commit both edits and the next `@Agent` can still miss one.
+
+It makes sense to read an instruction straight from its file. It makes sense to collect the instructions ahead of time to spare each reader a search. Which version is `@The System`?
+
+There is no rule. Whoever builds the next thing that reads a file will have to decide all over again.
+
+That gets the full attention of `@The User`. The question they take up ahead of any fix is what `@The System` should promise.
+
+Whatever `@The System` runs or serves comes from the last commit.
+
+#### What Has to Happen First
+
+An `@Agent` starts with what `@Commit a Writeset` and a `@Version Control Merge` have in common. Both can make a commit. Both need the indexes to reflect it. If rebuilding an index fails, is it too late to stop the commit?
+
+That child has a child of its own. Anyone using a `@Heading Hook` needs to know when the work runs and what a failure can stop. Once that is settled, the work on commits can continue. A successful commit stands. A failed rebuild tells the author what to retry.
+
+Another child follows private work into `@Artifact History`. Opening an `@AI Session` used to commit whatever private edits it found. Now the author chooses what to commit. The next `@Agent` gets the settings the author chose.
+
+`@System Probe` learns to read the files of one commit. `@Sync Probe Caches` can now build the index from those files. Whoever picks up the original case can try the rename again.
+
+#### What the Parent Still Asks
+
+The discarded sentence stays out of the index. What about the instruction read straight from its file?
+
+A fresh pass brings both routes through `@Prepare an Agent` into agreement. The reader tries both edits together again. Neither reaches the next `@Agent` on save. Both reach it on commit.
+
+The question reaches the settings in the editor, the time a scheduled job runs and the rules a linter applies to a file still being written. Each answer can be checked in a pass of its own. Change a job that runs every minute to run every five. Until the author commits the change, the run at 11:02 is still due.
+
+#### A Reader Who Starts Elsewhere
+
+An `@Agent` wants `@Py CLI` to find a `@Py Module` after its author moves the file. Looking through the files on disk would turn it up.
+
+At `@Py Module - Resolver` the `@Agent` finds the `@Tension` and a decision `@The User` has already made. Even the author runs a `@Py CLI - Command` as committed.
+
+The `@Agent` adds a step to the trial. Move the file and change what it prints. Suppose the import succeeds. Which words does the author see?
+
+Elsewhere, a child asks what a `@Visitor` sees. In a trial an `@Agent` changes a page and saves it. The `@Visitor` can already see the change. And when a commit changes the server itself, when should a running server take it up?
+
+The work that began with one discarded sentence is still open.
