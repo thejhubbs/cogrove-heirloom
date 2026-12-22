@@ -12,7 +12,7 @@ Each shared change can need a second commit because the history holds indexes ge
 
 Needs Decision-Making
 
-`@The User` has yet to choose whether the indexes leave the history and how TypeScript finds a module by its name.
+`@The User` has yet to choose what remains of `@Probe Cache` once nothing commits its output.
 
 ---
 
@@ -48,6 +48,18 @@ With `tsconfig.paths.json` left out of the history, the type check, the TypeScri
 
 With no map, `tsc` reported 80 names it could not find. A plugin of 8 lines gave the language server the same lookup by file name that `py_bootstrap.py` uses, and every name in the open file resolved. `tsc` ignores such a plugin, and a script that runs the type check through the TypeScript API reported no errors. The build of `@CoGrove IDE Extension` and the TypeScript tests each read the map through code in the `@Grove`, and were not tried without it.
 
+### The Text Indexes Hold What Two Tools Already Give
+
+The Tenet and `@Cultivar` indexes match the name and definition in each `@System Probe - Record` word for word. A full probe result for either is three to four times as long. The `@Router` index holds the text of each `@Router` file with its headings moved down two levels. Each text index has one reader, `@Prepare an Agent`.
+
+### Other Readers Find Files by Role and Then Open Them
+
+`@Heading Hook Py Module`, `@Local Cron Tick Py Module`, `@LocalDb Connection Py Module`, `@LocalDb Seed Py Module` and `@System Term Py Module` each take paths from `@System Probe` and open the files themselves. By default `@System Probe` has already read the text of those files from the commit and leaves it out of the result.
+
+### The TypeScript Map Can Sit in the Cache Folder
+
+`@Grove` already keeps local files that are never committed in `.cache/`. In a temporary copy, `tsc` and the TypeScript language server found every name with the map in that folder.
+
 ### A Committed Index Can Be Left Out of Date
 
 In temporary copies, a sync that was killed during its commit left its output prepared, and the next sync refused to run over it. A removed declaration left `tsconfig.paths.json` tracked when another commit landed before the retry. With a pause added, an older sync replaced the output of a newer one.
@@ -60,17 +72,37 @@ In temporary copies, a sync that was killed during its commit left its output pr
 
 ## Open Questions
 
-### Should the Indexes Leave the History?
+### What Remains of Probe Cache?
 
-Proposal: yes. `py_bootstrap.py` would find modules by file name, and `@Prepare an Agent` would render the three text indexes from the commit it reads. The second commit, its retry and the handling of generated indexes in a merge would no longer be needed. `@C Generated Files in a Merge` would then concern lockfiles and other generated files alone.
+A `@Probe Cache` declares a filter, a format and an output to commit. Proposal: let `@System Probe` return the name and definition or the whole text of each file it finds, taken from one commit. `@Prepare an Agent` would then ask for the Tenets, each `@Cultivar` and each `@Router` directly, and `@Ts Module` would own its map. `@Probe Cache`, its output and `@Sync Probe Caches` would go. A declared filter with a name of its own would be worth keeping if two readers needed the same one.
 
-### How Should TypeScript Find a Module by Its Name?
+### Which Generated Files Belong in the History?
 
-Proposal: keep `tsconfig.paths.json` as an ignored file that `@Install Dependencies` and `@Ts Gate` write. Every TypeScript tool reads that one file with its ordinary settings. Working without a map takes a separate lookup in the editor, the type check, the build and the tests, and running `tsc` directly would report missing names.
+Proposal: commit a generated file only when something reads it before code in the `@Grove` can run, as GitHub reads `README.md`, or when the file records a choice that running the generator again could change, as a lockfile does. The answer also bears on `@C Generated Files in a Merge`.
 
 ---
 
 ## Decisions
+
+### Take the Indexes Out of the History
+
+#### Grounds
+
+`@The User` chose this direction after the trial. Committing files that the history can already supply causes the second commit, its retry and the conflicts between branches.
+
+#### Reconsider When
+
+A reader needs an index in a place where code in the `@Grove` cannot run.
+
+### Keep a Local Map for TypeScript
+
+#### Grounds
+
+`@The User` chose one ignored file that every TypeScript tool reads with its ordinary settings. Working without a map takes a separate lookup in the editor, the type check, the build and the tests.
+
+#### Reconsider When
+
+An out-of-date map regularly misleads an author, or `tsc` can look up a name through code.
 
 ### Leave Overlapping Syncs Alone
 
