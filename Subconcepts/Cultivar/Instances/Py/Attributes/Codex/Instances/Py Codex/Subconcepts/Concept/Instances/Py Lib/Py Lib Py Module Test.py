@@ -8,6 +8,7 @@ import pytest
 
 import py_bootstrap
 import py_lib_py_module
+import version_control_py_module
 
 
 def _git(*args: str, root: Path) -> subprocess.CompletedProcess[str]:
@@ -64,6 +65,25 @@ def test_the_default_folder_is_the_grove_folder_root(tmp_path: Path, monkeypatch
 def test_outside_a_repository_is_refused(tmp_path: Path) -> None:
 	with pytest.raises(RuntimeError):
 		py_lib_py_module.is_work_grove(root=tmp_path)
+
+
+def test_committed_names_and_contents_stay_together_for_one_call(tmp_path: Path, monkeypatch) -> None:
+	grove, work = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	first = py_lib_py_module.CommittedFiles(root=grove)
+	path = grove / "sub/file.txt"
+	moved = grove / path.name
+	path.unlink()
+	moved.write_text("moved", encoding="utf-8")
+	assert py_lib_py_module.CommittedFiles(root=grove).named("file.txt") == path
+	version_control_py_module.commit_paths(["sub/file.txt", "file.txt"], message="Move the file", root=grove)
+	assert first.read_text(first.named("file.txt")) == "base"
+	later = py_lib_py_module.CommittedFiles(root=grove)
+	assert later.read_text(later.named("file.txt")) == "moved"
+	assert py_lib_py_module.CommittedFiles(root=work).named("file.txt") == work / "sub/file.txt"
+	with pytest.raises(FileNotFoundError):
+		later.read_text(path)
+	with pytest.raises(RuntimeError, match="file.txt"):
+		first.named("another-file.txt")
 
 
 def test_an_unmerged_file_is_listed_once(

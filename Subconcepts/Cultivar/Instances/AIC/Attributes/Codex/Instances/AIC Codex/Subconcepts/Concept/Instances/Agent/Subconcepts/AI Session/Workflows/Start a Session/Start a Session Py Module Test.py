@@ -307,6 +307,16 @@ def test_a_bring_in_at_work_elsewhere_leaves_the_staging_branch_to_it(grove: Pat
 # Integration Tests
 # ---------------------------------------------------------------------------
 
+def test_the_opening_reads_the_skill_at_the_last_commit(test_grove: Path, monkeypatch) -> None:
+	skill = next(test_grove.rglob("Start a Session Skill.mdai"))
+	original = skill.read_text(encoding="utf-8")
+	updated = original + "\nCheck the bakery menu.\n"
+	skill.write_text(updated, encoding="utf-8")
+	assert _report(monkeypatch, tmp_path=test_grove)["files"][skill.stem] == original
+	version_control_py_module.commit_paths([skill.relative_to(test_grove).as_posix()], message="Check the menu")
+	assert _report(monkeypatch, tmp_path=test_grove)["files"][skill.stem] == updated
+
+
 def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path, monkeypatch) -> None:
 	for concept, text in _LIBRARY_SPECS.items():
 		path = test_grove / _LIBRARY / concept / f"{concept}.mdai"

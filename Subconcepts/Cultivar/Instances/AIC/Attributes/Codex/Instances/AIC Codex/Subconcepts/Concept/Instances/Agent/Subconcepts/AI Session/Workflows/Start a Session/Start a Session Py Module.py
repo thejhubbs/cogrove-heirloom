@@ -5,7 +5,6 @@ import py_bootstrap
 
 import artifact_history_py_module
 import bring_staging_in_py_module
-from concept_py_module import Concept
 import create_a_grove_py_module
 import grove_version_control_py_module
 import heading_hook_py_module
@@ -124,8 +123,9 @@ def start_a_session() -> dict:
 	warnings.extend(_raised_problems())
 	# A broken install must still leave the caller the result of the merge.
 	try:
-		skill = Concept.parse("Start a Session", facet="Skill").to_file_path()
-		report["files"] = {skill.stem: skill.read_text(encoding="utf-8")}
+		files = py_lib_py_module.CommittedFiles()
+		skill = files.named("Start a Session Skill.mdai")
+		report["files"] = {skill.stem: files.read_text(skill)}
 	except (OSError, ValueError, RuntimeError) as exc:
 		warnings.append(f"Reading `@Start a Session Skill` failed: {_said(exc)}")
 	return {"warnings": warnings, **report} if warnings else report

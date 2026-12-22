@@ -17,8 +17,26 @@ Find the `@Spec` named by `@Grove - Assets Table - Application - Path` in this c
 ### Use
 
 ```
-application_path()
+application_path(
+	declaration=<declaration>
+)
 ```
+
+### Arguments Table
+
+#### declaration
+
+##### Description
+
+The `@Spec` of the `@Grove` to read, such as the one at the last commit. Omit it to use the file in the folder.
+
+##### Type
+
+MdaiFile | None
+
+##### Default
+
+None
 
 ### Returns
 

@@ -8,9 +8,7 @@ from pathlib import Path
 import py_bootstrap
 
 import artifact_history_py_module
-import assemble_files_py_module
 import coding_agent_harness_detection_py_module as harness_detection
-from concept_py_module import Concept
 import concept_reference_py_module
 import grove_version_control_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
@@ -20,6 +18,7 @@ import py_lib_py_module
 import readme_py_module
 import user_profile_py_module
 import version_control_branch_py_module
+from py_lib_py_module import CommittedFiles
 import version_control_worktree_py_module
 import work_grove_py_module
 
@@ -43,12 +42,12 @@ def write_bundle(payload: dict, *, prefix: str) -> Path:
 	return Path(bundle.name)
 
 
-def _bundle_named_file(path: Path, *, files: dict[str, str], warnings: list[str]) -> None:
+def _bundle_named_file(path: Path, *, source: CommittedFiles, files: dict[str, str], warnings: list[str]) -> None:
 	try:
-		text = path.read_text(encoding="utf-8")
+		text = source.read_text(path)
 	except FileNotFoundError:
 		return
-	except (OSError, UnicodeError) as exc:
+	except (OSError, RuntimeError, UnicodeError) as exc:
 		warnings.append(f"Reading {path} failed: {_said(exc)}")
 		return
 	if text.strip():
@@ -72,8 +71,13 @@ def _bundle_folder(payload: dict, *, warnings: list[str]) -> None:
 	if orchard is not None:
 		spec = orchard_py_module.spec_path(orchard)
 		payload["orchard"]["name"] = spec.stem
-		for path in (spec, orchard_py_module.charter_path(orchard)):
-			_bundle_named_file(path, files=payload[_FILES], warnings=warnings)
+		try:
+			source = CommittedFiles(root=orchard)
+		except RuntimeError as exc:
+			warnings.append(f"Reading the last commit of {orchard} failed: {_said(exc)}")
+		else:
+			for path in (spec, orchard_py_module.charter_path(orchard)):
+				_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
 	if in_work_grove:
 		payload["folder"] = {
 			"kind": _kind_of(version_control_branch),
@@ -119,80 +123,59 @@ def _acted_on_first(payload: dict) -> dict:
 	return {**first, **between, _FILES: payload[_FILES]}
 
 
-def _autoload_concept_references(py_script_wrapper_path: Path) -> list[str]:
-	doc = MdaiFile.from_path(py_script_wrapper_path)
-	autoload = doc.get_mdai_heading("Autoload", required=False)
-	if autoload is None:
-		raise RuntimeError(
-			f"no `## Autoload` found in {py_script_wrapper_path}"
-		)
-	concept_references: list[str] = []
-	for line in autoload.mdai_heading_body_text_lines:
-		stripped = line.strip()
-		if not stripped:
+def _autoload(source: CommittedFiles) -> list[tuple[str, Path, list[str]]]:
+	wrapper = source.named("Prepare an Agent Py Script Wrapper.mdai")
+	doc = MdaiFile.from_text(source.read_text(wrapper))
+	section = doc.get_mdai_heading("Autoload", required=False)
+	if section is None:
+		raise RuntimeError(f"no `## Autoload` found in {wrapper}")
+	autoload = []
+	for line in section.mdai_heading_body_text_lines:
+		if not line.strip():
 			continue
-		concept_references.append(stripped)
-	if not concept_references:
-		raise RuntimeError(
-			f"no autoload entries found in {py_script_wrapper_path}"
-		)
-	return concept_references
-
-
-def _autoload() -> list[tuple[str, Path, list[str]]]:
-	py_script_wrapper = Concept.parse(value="Prepare an Agent", facet="Py Script Wrapper")
-	autoload: list[tuple[str, Path, list[str]]] = []
-	for concept_reference in _autoload_concept_references(py_script_wrapper.to_file_path()):
-		name = concept_reference.strip("`").removeprefix("@")
-		_, mdai_heading_path = concept_reference_py_module.split_mdai_heading_path(name)
-		autoload.append((name, Concept.parse(value=concept_reference).to_file_path(), mdai_heading_path))
+		name = line.strip().strip("`").removeprefix("@")
+		stem, headings = concept_reference_py_module.split_mdai_heading_path(name)
+		autoload.append((name, source.named(f"{stem}.mdai"), headings))
+	if not autoload:
+		raise RuntimeError(f"no autoload entries found in {wrapper}")
 	return autoload
 
 
 def resolve_autoload_inputs() -> list[str]:
-	return list(dict.fromkeys(str(path) for _, path, _ in _autoload()))
+	return list(dict.fromkeys(str(path) for _, path, _ in _autoload(CommittedFiles())))
 
 
-def _part(path: Path, *, mdai_heading_path: list[str]) -> str:
-	found = MdaiFile.from_path(path).get_mdai_heading(*mdai_heading_path)
+def _part(text: str, *, mdai_heading_path: list[str]) -> str:
+	found = MdaiFile.from_text(text).get_mdai_heading(*mdai_heading_path)
 	return f"{'#' * found.level} {found.mdai_heading}\n\n{found.mdai_heading_body}\n"
 
 
-def _bundled_files() -> dict[str, str]:
-	autoload = _autoload()
-	whole = assemble_files_py_module.assemble(
-		inputs=[str(path) for _, path, mdai_heading_path in autoload if not mdai_heading_path],
-		allowed_files=py_lib_py_module.listed_set(),
-		strategy="stem",
-		ext_filter=".mdai",
-		default_deep=False,
-	)[_FILES]
-	files: dict[str, str] = {}
-	for name, path, mdai_heading_path in autoload:
-		if mdai_heading_path:
-			files[name] = _part(path, mdai_heading_path=mdai_heading_path)
-		# The bundle uses the same file listing as `@Assemble Files`.
-		elif path.stem in whole:
-			files[path.stem] = whole[path.stem]
+def _bundled_files(source: CommittedFiles) -> dict[str, str]:
+	files = {}
+	for name, path, headings in _autoload(source):
+		text = source.read_text(path)
+		files[name] = _part(text, mdai_heading_path=headings) if headings else text
 	return files
 
 
-def _bundle_application(payload: dict, *, warnings: list[str]) -> None:
+def _bundle_application(payload: dict, *, source: CommittedFiles, warnings: list[str]) -> None:
 	try:
-		spec = readme_py_module.application_path()
+		declaration = source.read_text(source.named("Grove.mdai"))
+		spec = readme_py_module.application_path(declaration=MdaiFile.from_text(declaration))
 	except (MdaiError, ValueError, OSError, RuntimeError) as exc:
 		warnings.append(f"Finding the application `@Spec` failed: {_said(exc)}")
 		return
 	payload["application"] = spec.stem
-	if not spec.is_file():
-		warnings.append(f"Missing application `@Spec` at {spec}.")
 	for path in (spec, spec.with_name(f"{spec.stem} Charter.mdai")):
-		_bundle_named_file(path, files=payload[_FILES], warnings=warnings)
+		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
+	if spec.name not in source.paths:
+		warnings.append(f"Missing application `@Spec` at {spec}.")
 
 
 def _bundle_profile(
 	payload: dict,
 	*,
+	source: CommittedFiles,
 	environ: Mapping[str, str],
 ) -> dict:
 	warnings: list[str] = []
@@ -202,7 +185,8 @@ def _bundle_profile(
 		if harness is None:
 			warnings.append(harness_detection.not_detected_warning())
 		else:
-			files[f"{harness.stem} - At Startup"] = _part(harness, mdai_heading_path=["At Startup"])
+			text = source.read_text(source.named(harness.name))
+			files[f"{harness.stem} - At Startup"] = _part(text, mdai_heading_path=["At Startup"])
 	except (MdaiError, OSError, RuntimeError) as exc:
 		warnings.append(f"Reading the instructions for the current `@Coding Agent Harness` failed: {_said(exc)}")
 	path = user_profile_py_module.profile_path()
@@ -251,13 +235,11 @@ def prepare_an_agent(
 	kernel: str | None = None,
 ) -> dict:
 	env: Mapping[str, str] = os.environ if environ is None else environ
-	bundle: dict = {_FILES: _bundled_files()}
-	_bundle_profile(
-		bundle,
-		environ=env,
-	)
+	source = CommittedFiles()
+	bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source)}
+	_bundle_profile(bundle, source=source, environ=env)
 	warnings: list[str] = bundle.get(_WARNINGS, [])
-	_bundle_application(bundle, warnings=warnings)
+	_bundle_application(bundle, source=source, warnings=warnings)
 	_name_systems(
 		bundle,
 		environ=env,

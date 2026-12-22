@@ -31,6 +31,9 @@ def test_files_at_reads_one_committed_tree(grove: Path) -> None:
 	files = version_control_py_module.files_at(commit=commit)
 	assert files[name] == b"\0one\xff"
 	assert "new" not in files
+	assert version_control_py_module.tracked_paths(commit=commit) == sorted(files)
+	with pytest.raises(UnicodeDecodeError):
+		version_control_py_module.text_at(name, commit=commit)
 	with pytest.raises(RuntimeError):
 		version_control_py_module.files_at(commit="f" * 40)
 
@@ -265,6 +268,7 @@ def test_commit_and_move_a_folder_from_the_first_commit_onward(grove: Path) -> N
 	first = version_control_py_module.commit_paths(["old"], message="first", root=other)
 	version_control_py_module.move_path("old", destination="new", root=other)
 	assert version_control_py_module.tracked_paths(root=other) == ["new/a", "new/b"]
+	assert version_control_py_module.tracked_paths(commit=first, root=other) == ["old/a", "old/b"]
 	second = version_control_py_module.commit_paths(["old", "new"], message="move", root=other)
 	assert version_control_py_module.changed_paths(old=first, new=second, root=other) == [
 		"new/a", "new/b", "old/a", "old/b",

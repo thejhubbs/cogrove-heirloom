@@ -12,7 +12,7 @@ The `@Agent - Live` gets the `@Grove` ready for an `@AI Session` and tells `@The
 
 ## First Turn
 
-The `@Agent - Live` opens the `@AI Session` once. Opening an `@AI Session` leaves each draft with its author, including each unfinished `@Artifact`. The opening brings in the update before `@Prepare an Agent` reads the instructions, and the `@Agent - Live` settles what the opening found after reading them. When the install is too broken for `@Prepare an Agent` to run, the `@Agent - Live` settles the install first.
+The `@Agent - Live` opens the `@AI Session` once. The opening leaves each author's `@Version Control - Uncommitted` changes in place, including changes to an `@Artifact`. After the update, the opening reads `@Start a Session Skill` from the last commit. The `@Agent - Live` runs `@Prepare an Agent` before settling the report. When the install is too broken for `@Prepare an Agent` to run, the `@Agent - Live` settles the install first.
 
 Each opening keeps its own report until the `@Agent - Live` has settled it, so another opening in the same folder can never hide what the first has to settle.
 
