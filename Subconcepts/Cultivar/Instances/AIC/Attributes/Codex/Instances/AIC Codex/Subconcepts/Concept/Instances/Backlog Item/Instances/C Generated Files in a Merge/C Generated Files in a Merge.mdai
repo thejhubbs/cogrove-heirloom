@@ -56,6 +56,10 @@ During the investigation, the renderer produced six entries in `.vscode/extensio
 
 ## Open Questions
 
+### Which Generated Files Belong in the History?
+
+One proposal commits a generated file only when something reads it before code in the `@Grove` can run, as GitHub reads `README.md`, or when the file records a choice that running the generator again could change, as a lockfile does. `@B Where Generated Indexes Are Kept` takes the indexes and `tsconfig.paths.json` out of the history.
+
 ### When Can a Merge Replace a File?
 
 A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins. The earlier review proposed naming the writer on `@Grove` and allowing replacement under `@Grove Version Control Standard - Left Undone by a Merge` only when that writer could recover everything worth keeping from settled inputs.
