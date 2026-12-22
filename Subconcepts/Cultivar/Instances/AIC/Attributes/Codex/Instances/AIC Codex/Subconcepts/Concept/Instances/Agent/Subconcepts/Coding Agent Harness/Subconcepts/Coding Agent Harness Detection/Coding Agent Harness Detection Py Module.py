@@ -3,14 +3,17 @@ from pathlib import Path
 
 from coding_agent_harness_py_module import CodingAgentHarnessError, supported_instances
 from mdai_file_py_module import MdaiError, MdaiFile
+from py_lib_py_module import one_commit
 
 
 def _signals() -> dict[str, Path]:
 	signals = {}
-	for path in supported_instances().values():
+	with one_commit() as source:
+		instances = supported_instances()
+	for path in instances.values():
 		try:
-			body = MdaiFile.from_path(path).get_mdai_heading("Detection").mdai_heading_body_text
-		except (OSError, MdaiError) as error:
+			body = MdaiFile.from_text(source.read_text(path)).get_mdai_heading("Detection").mdai_heading_body_text
+		except (OSError, MdaiError, UnicodeError) as error:
 			raise CodingAgentHarnessError(f"Cannot read `@{path.stem} - Detection`") from error
 		signal = body.split("`", 2)
 		if len(signal) != 3 or not signal[1].isidentifier() or signal[1] in signals:

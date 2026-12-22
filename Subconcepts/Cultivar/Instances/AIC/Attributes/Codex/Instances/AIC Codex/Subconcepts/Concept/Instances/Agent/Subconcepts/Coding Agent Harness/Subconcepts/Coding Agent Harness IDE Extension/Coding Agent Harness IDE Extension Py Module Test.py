@@ -2,7 +2,6 @@ import pytest
 
 import coding_agent_harness_ide_extension_py_module as extension
 import coding_agent_harness_py_module as harness
-import py_bootstrap
 
 
 # ---------------------------------------------------------------------------
@@ -40,12 +39,11 @@ def test_an_ide_chat_link_leaves_the_prompt_ready_for_review(monkeypatch) -> Non
 
 
 # A terminal link carries the Grove as well as the prompt.
-def test_a_terminal_chat_link_quotes_each_value_once(tmp_path, monkeypatch) -> None:
-	root = tmp_path / "Tea Shop"
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
-	encoded = str(root).replace("/", "%2F").replace(" ", "%20")
-	link = harness.terminal_chat_link("Walk & read?", preference="Claude Code")
-	assert link == f"claude-cli://open?cwd={encoded}&q=Walk%20%26%20read%3F"
+def test_a_terminal_chat_link_quotes_each_value_once(tmp_path, open_test_grove) -> None:
+	with open_test_grove(tmp_path / "Tea Shop") as root:
+		encoded = str(root).replace("/", "%2F").replace(" ", "%20")
+		link = harness.terminal_chat_link("Walk & read?", preference="Claude Code")
+		assert link == f"claude-cli://open?cwd={encoded}&q=Walk%20%26%20read%3F"
 
 
 # An unavailable shortcut is absent even when the other harness has one.
