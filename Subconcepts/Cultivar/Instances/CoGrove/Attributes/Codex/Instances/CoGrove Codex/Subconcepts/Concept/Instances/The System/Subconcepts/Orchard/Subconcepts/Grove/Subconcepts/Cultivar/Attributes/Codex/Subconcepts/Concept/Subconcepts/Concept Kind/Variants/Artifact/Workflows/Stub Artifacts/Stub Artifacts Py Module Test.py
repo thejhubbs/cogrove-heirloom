@@ -108,6 +108,17 @@ def test_each_named_artifact_is_listed_whether_or_not_the_folder_holds_it(
 	assert not [path for path in named if f"/{_PACKET}/" in path]
 
 
+def test_a_template_names_an_artifact_only_when_committed(test_grove: Path) -> None:
+	rel = f"{_SHOP_ROOT}/{_CONCEPTS}/{_PACKET}/{_PACKET} File Template.mdai"
+	path = test_grove / rel
+	_write(path, text=_template(_PACKET, mdai_file_title="[ The packet's name ]"))
+	version_control_py_module.commit_paths([rel], message="Let the owner name each packet")
+	_write(path, text=_template(_PACKET, mdai_file_title="Seed Packet Artifact"))
+	assert _record(_PACKET) not in stub_artifacts_py_module.stub_artifacts()["written"]
+	version_control_py_module.commit_paths([rel], message="Keep one packet")
+	assert _record(_PACKET) in stub_artifacts_py_module.stub_artifacts()["written"]
+
+
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
