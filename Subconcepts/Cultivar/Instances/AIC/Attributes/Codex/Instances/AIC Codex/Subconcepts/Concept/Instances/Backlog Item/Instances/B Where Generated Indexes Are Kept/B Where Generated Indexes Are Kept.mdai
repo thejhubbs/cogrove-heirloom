@@ -60,6 +60,10 @@ The Tenet and `@Cultivar` indexes match the name and definition in each `@System
 
 `@Grove` already keeps local files that are never committed in `.cache/`. In a temporary copy, `tsc` and the TypeScript language server found every name with the map in that folder.
 
+### One List Can Name Files and Probes
+
+In a temporary copy, `@System Probe` could return the definition or the whole text of each file it found. Lines such as `` `@System Probe` `--facet router --read text` `` in `@Prepare an Agent Py Script Wrapper - Autoload` replaced the three indexes. The bundle held the same Tenets, `@Cultivar`s and `@Router`s in about the same number of characters. Adding one line brought in every `@Charter`. A mistyped name stopped the bundle with an error, where `@System Probe` alone reports that it found nothing and exits 0.
+
 ### A Committed Index Can Be Left Out of Date
 
 In temporary copies, a sync that was killed during its commit left its output prepared, and the next sync refused to run over it. A removed declaration left `tsconfig.paths.json` tracked when another commit landed before the retry. With a pause added, an older sync replaced the output of a newer one.
@@ -74,7 +78,7 @@ In temporary copies, a sync that was killed during its commit left its output pr
 
 ### What Remains of Probe Cache?
 
-A `@Probe Cache` declares a filter, a format and an output to commit. Proposal: let `@System Probe` return the name and definition or the whole text of each file it finds, taken from one commit. `@Prepare an Agent` would then ask for the Tenets, each `@Cultivar` and each `@Router` directly, and `@Ts Module` would own its map. `@Probe Cache`, its output and `@Sync Probe Caches` would go. A declared filter with a name of its own would be worth keeping if two readers needed the same one.
+A `@Probe Cache` declares a filter, a format and an output to commit. Proposal: let `@System Probe` return the name and definition or the whole text of each file it finds, taken from one commit. `@Prepare an Agent Py Script Wrapper - Autoload` would stay the one list to edit, with a line for the Tenets, each `@Cultivar` and each `@Router`. `@Ts Module` would own its map. `@Probe Cache`, its output and `@Sync Probe Caches` would go. A declared filter with a name of its own would be worth keeping if two readers needed the same one.
 
 ### Which Generated Files Belong in the History?
 
