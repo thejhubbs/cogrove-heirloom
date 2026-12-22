@@ -1,0 +1,51 @@
+# Backlog Items Don't Capture What They Need To
+
+An `@Agent` can carry out one `@Backlog Item` and deepen a fault another card already explains.
+
+---
+
+## A Reader Starting at the Resolver
+
+`@B Where Generated Indexes Are Kept` is marked Card Ready. The card proposes finding each `@Py Module` by walking the files on disk at startup. One check asks the reader to move a `@Py Module` and try importing it before and after a commit.
+
+Suppose the author also edits the file. Which copy should run? On `@A The System Is Its Last Commit`, `@The User` chose to run each `@Py CLI - Command` as committed, even for its author. In a trial described on that card, asking for help ran a saved edit to an imported `@Py Module`. An import can succeed and still run the wrong code.
+
+Search the cards for `@Py Module - Resolver` and only the card marked ready comes back. That card mentions the other one where it considers removing a hook. Search for the word "import" and both cards come back. A reader can find the instructions for changing the resolver and miss the reason to question them.
+
+---
+
+## A Reader Starting at the Card
+
+`@Tend a Grove` gives an `@Agent` one stage on one card. When the stage is too large, `@Tend a Grove Skill` leaves the pieces on that card. Under `@Backlog Item Standard - Independent Work Threshold`, a piece earns a card of its own if it would still be worth doing without the rest.
+
+On `@A The System Is Its Last Commit`, starting a `@Py CLI - Command`, building the extension, installing packages and serving a page all sit under one `@Work Task`. The question of when to restart a running server is open while the choice of what an author runs is settled. One `@Backlog Item - Readiness` has to speak for both.
+
+The server question deserves room for an investigation even if the only reason to ask it is to keep the promise about the last commit.
+
+---
+
+## What a Card Already Gets Right
+
+`@C Where DaySteward Keeps Its Sync State` says why `@The User` could afford to wait. A draft of the preferences can hold up a sync, but nobody here had set up a source to sync. Setting up the first source would change the case even if the code stayed exactly the same. The priority letter alone gives the next reader no reason to look again at setup.
+
+`@The Work Shows What Comes Next` gives a reader a way to rediscover a fault. `@Keep What the Work Cannot Tell` asks what the reader would lose. A reader could catch `@Py CLI` running a draft and still have to ask whether the author gets to run their own drafts.
+
+---
+
+## What Is Settled
+
+`@The User` chose to develop `@Tension` alongside `@Backlog Item`, leaving the cards and the work that relies on them in place. `@Concern` is an earlier attempt to name what `@Tension` describes. The same difficulty should give a reader one place to look, however many remedies have been tried.
+
+---
+
+## What the Next Pass Can Settle
+
+How would someone starting at the resolver find the disagreement in time? Ask a reader how `@Py CLI` should find a `@Py Module` that has moved. Leave the cards unnamed. Can the reader find the conflict and say what `@The User` has already decided before proposing a change?
+
+---
+
+## What Would Settle the Whole
+
+An `@Agent` working on imports finds the decision before choosing how to look up a name. Another can pursue the server question through as many passes as it takes, while a reader of the parent can still judge how far the whole has come. Whoever sets up the first source can see why the decision to wait deserves another look.
+
+These cases can still be open when this `@Tension` is resolved. Can the next `@Agent` find and carry on the work from the `@Grove` once this critique of `@Backlog Item` is gone?
