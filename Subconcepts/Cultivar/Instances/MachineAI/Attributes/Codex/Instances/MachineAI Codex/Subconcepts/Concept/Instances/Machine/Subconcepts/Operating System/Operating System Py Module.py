@@ -2,16 +2,13 @@ import os
 import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 from platform import freedesktop_os_release, release as platform_release
-
-import py_bootstrap
 
 import artifact_history_py_module
 import install_what_arrived_py_module
 import py_lib_py_module
-from concept_py_module import Concept, folder_ancestry
+from concept_py_module import folder_ancestry
 from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
 from mdai_file_py_module import MdaiError, MdaiFile, MdaiKeyLine
 
@@ -31,37 +28,31 @@ class SystemRecord:
 	text: str
 
 
-# A feature may ask many times in one process. Cache only the location in this
-# `@Grove`, so a change to the declaration or detection tests takes effect at once.
-@lru_cache(maxsize=16)
-def _location(name: str, *, root: Path) -> Concept:
-	return Concept.parse(value=name)
-
-
 def system_records() -> list[SystemRecord]:
-	home = _location("Operating System", root=py_bootstrap.GROVE_FOLDER_ROOT)
-	records = _records_in(home.collector("Instances"), parent=None)
-	return sorted(records, key=lambda record: record.name)
+	with py_lib_py_module.one_commit() as source:
+		home = source.named("Operating System.mdai").parent
+		records = _records_in(home / "Instances", source=source, parent=None)
+		return sorted(records, key=lambda record: record.name)
 
 
-def _records_in(folder: Path, *, parent: str | None) -> Iterator[SystemRecord]:
-	# Where a `@Variant` sits names its parent, so the folders hold what each
-	# `@Operating System` is a kind of.
-	if not folder.is_dir():
-		return
-	for child in folder.iterdir():
-		spec = child / f"{child.name}.mdai"
-		if not spec.is_file():
+def _records_in(folder: Path, *, source: py_lib_py_module.CommittedFiles, parent: str | None) -> Iterator[SystemRecord]:
+	# Each `@Variant` carries the system whose Variants folder holds it.
+	prefix = folder.relative_to(source.root).as_posix() + "/"
+	for path in source.paths:
+		if not path.startswith(prefix):
 			continue
-		text = spec.read_text(encoding="utf-8")
+		child, _, filename = path.removeprefix(prefix).partition("/")
+		if filename != f"{child}.mdai":
+			continue
+		text = source.read_text(source.root / path)
 		doc = MdaiFile.from_text(text)
 		yield SystemRecord(
-			name=child.name,
+			name=child,
 			detection=doc.key_block("Detection", required=False) or (),
 			parent=parent,
 			text=text,
 		)
-		yield from _records_in(Concept.parse(value=spec).collector("Variants"), parent=child.name)
+		yield from _records_in(folder / child / "Variants", source=source, parent=child)
 
 
 def release_fields() -> dict[str, str]:
@@ -144,8 +135,12 @@ def resolve_systems(
 
 
 def this_system() -> str:
+	return _detected(system_records())
+
+
+def _detected(records: list[SystemRecord]) -> str:
 	carried, warnings = resolve_systems(
-		system_records(),
+		records,
 		environ=os.environ,
 		platform=sys.platform,
 		release=release_fields(),
@@ -160,29 +155,31 @@ def this_system() -> str:
 	return leaves[0]
 
 
-def _supported_root() -> str:
-	home = _location("Operating System", root=py_bootstrap.GROVE_FOLDER_ROOT)
+def _supported_root(source: py_lib_py_module.CommittedFiles) -> str:
 	try:
-		support = MdaiFile.from_path(home.to_file_path()).get_mdai_heading("Support")
-	except (OSError, MdaiError) as error:
+		home = source.named("Operating System.mdai")
+		support = MdaiFile.from_text(source.read_text(home)).get_mdai_heading("Support")
+	except (OSError, MdaiError, RuntimeError, UnicodeError) as error:
 		raise OperatingSystemError("Cannot read `@Operating System - Support`") from error
 	names = CONCEPT_REFERENCE_RE.findall(support.mdai_heading_body_text)
 	if len(names) != 1 or not is_concept_name_shape(names[0]):
 		raise OperatingSystemError("`@Operating System - Support` must name one family")
 	root = names[0]
-	if not (home.collector("Instances") / root / f"{root}.mdai").is_file():
+	spec = home.parent / "Instances" / root / f"{root}.mdai"
+	if spec.relative_to(source.root).as_posix() not in source.paths:
 		raise OperatingSystemError(f"`@Operating System - Support` must name a family head, found {root}")
 	return root
 
 
 def way_here[Way](ways: Mapping[str, Way | None], *, job: str) -> Way:
-	system = this_system()
-	root = _supported_root()
+	with py_lib_py_module.one_commit() as source:
+		system = this_system()
+		root = _supported_root(source)
 	way = ways.get(system)
 	if way is None:
 		raise OperatingSystemError(f"`@{system}` has no way to {job}")
-	member = _location(system, root=py_bootstrap.GROVE_FOLDER_ROOT)
-	if folder_ancestry(member.to_folder_path().parts)[0] != root:
+	member = source.named(f"{system}.mdai").parent
+	if folder_ancestry(member.parts)[0] != root:
 		raise OperatingSystemError(f"`@{system}` falls outside the supported family of `@{root}`")
 	return way
 
@@ -191,8 +188,8 @@ def way_here[Way](ways: Mapping[str, Way | None], *, job: str) -> Way:
 # The local declarations of the systems detected here
 # ---------------------------------------------------------------------------
 
-def _contents(template: Path, *, title: str) -> str:
-	body = MdaiFile.from_path(template).get_mdai_heading("Format").mdai_heading_body_text
+def _contents(template: Path, *, source: py_lib_py_module.CommittedFiles, title: str) -> str:
+	body = MdaiFile.from_text(source.read_text(template)).get_mdai_heading("Format").mdai_heading_body_text
 	if not body.startswith("```mdai\n") or not body.endswith("\n```"):
 		raise OperatingSystemError(f"{template} needs one mdai fence under Format")
 	text = body.removeprefix("```mdai\n").removesuffix("```")
@@ -203,10 +200,12 @@ def _contents(template: Path, *, title: str) -> str:
 
 
 def file_artifacts() -> dict:
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	family = _supported_root()
-	records = {record.name: record for record in system_records()}
-	detected = [this_system()]
+	with py_lib_py_module.one_commit() as source:
+		family = _supported_root(source)
+		systems = system_records()
+	root = source.root
+	records = {record.name: record for record in systems}
+	detected = [_detected(systems)]
 	while parent := records[detected[-1]].parent:
 		detected.append(parent)
 	if detected[-1] != family:
@@ -218,13 +217,16 @@ def file_artifacts() -> dict:
 	work = py_lib_py_module.is_work_grove(root=root)
 	changes: dict[str, bytes] = {}
 	for name in records:
-		folder = _location(name, root=root).to_folder_path()
+		folder = source.named(f"{name}.mdai").parent
 		if folder_ancestry(folder.parts)[0] != family:
 			continue
 		title = f"{name} Artifact"
 		path = folder / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
 		template = folder / f"{name} File Template.mdai"
-		text = _contents(template, title=title) if name in detected else MdaiFile.create(mdai_file_title=title).render()
+		if name in detected:
+			text = _contents(template, source=source, title=title)
+		else:
+			text = MdaiFile.create(mdai_file_title=title).render()
 		rel = path.relative_to(root).as_posix()
 		data = text.encode("utf-8")
 		if before.read_bytes(rel) == data:

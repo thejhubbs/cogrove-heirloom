@@ -4,7 +4,9 @@ import string
 import subprocess
 import sys
 import traceback
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import cached_property
 from pathlib import Path
 from typing import Any
@@ -109,6 +111,23 @@ class CommittedFiles:
 		if text is None:
 			raise FileNotFoundError(f"Missing {rel} at {self.commit}")
 		return text
+
+
+_current_files: ContextVar[CommittedFiles | None] = ContextVar("current_files", default=None)
+
+
+@contextmanager
+def one_commit() -> Iterator[CommittedFiles]:
+	source = _current_files.get()
+	if source is not None and source.root == py_bootstrap.GROVE_FOLDER_ROOT:
+		yield source
+		return
+	source = CommittedFiles()
+	token = _current_files.set(source)
+	try:
+		yield source
+	finally:
+		_current_files.reset(token)
 
 
 def listed_paths(name: str | None = None) -> list[str]:

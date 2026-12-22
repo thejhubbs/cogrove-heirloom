@@ -321,6 +321,24 @@ bool
 
 ---
 
+## one_commit
+
+Use `with one_commit() as source:` to share one `## CommittedFiles` across calls in this `@Grove`. Nested uses of `one_commit` read the same commit. The next independent call starts from the last commit.
+
+### Use
+
+```
+one_commit()
+```
+
+### Returns
+
+#### Type
+
+Iterator[CommittedFiles]
+
+---
+
 ## CommittedFiles
 
 Look up names and read files at the last commit when the call began. `root` is the repository folder and `commit` its commit id. `paths` gives the relative paths as a tuple of strings. Only a request for text opens the file.

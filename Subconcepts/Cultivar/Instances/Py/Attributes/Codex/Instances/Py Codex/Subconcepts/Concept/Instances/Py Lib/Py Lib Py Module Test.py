@@ -67,6 +67,20 @@ def test_outside_a_repository_is_refused(tmp_path: Path) -> None:
 		py_lib_py_module.is_work_grove(root=tmp_path)
 
 
+def test_nested_readers_finish_together_and_the_next_call_sees_the_commit(tmp_path: Path, monkeypatch) -> None:
+	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
+	path = grove / "sub/file.txt"
+	with py_lib_py_module.one_commit() as first:
+		path.write_text("changed", encoding="utf-8")
+		version_control_py_module.commit_paths(["sub/file.txt"], message="Change the file", root=grove)
+		with py_lib_py_module.one_commit() as second:
+			assert second is first
+			assert second.read_text(path) == "base"
+	with py_lib_py_module.one_commit() as third:
+		assert third.read_text(path) == "changed"
+
+
 def test_committed_names_and_contents_stay_together_for_one_call(tmp_path: Path, monkeypatch) -> None:
 	grove, work = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	first = py_lib_py_module.CommittedFiles(root=grove)

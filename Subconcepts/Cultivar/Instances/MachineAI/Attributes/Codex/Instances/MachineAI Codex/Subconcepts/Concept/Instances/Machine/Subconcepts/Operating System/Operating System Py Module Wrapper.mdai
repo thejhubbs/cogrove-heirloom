@@ -18,7 +18,7 @@ Frozen `name`, `detection` (its `@Operating System Standard - Detection` tests, 
 
 ## system_records
 
-Every `@Operating System` `@Instance`, as a `SystemRecord`.
+Every `@Operating System` `@Instance` in the last commit, as a `SystemRecord`.
 
 ### Use
 
@@ -247,7 +247,7 @@ tuple[list[SystemRecord], list[str]]
 
 ## file_artifacts
 
-File each detected `@Operating System` and stub each other member of `@Operating System - Support`. Return `detected`, most specific first, and `written`, each `@Grove - Path` changed. A second call with the same files and detection writes nothing. A `@Work Grove` can resume with the copies it wrote while keeping its original snapshot.
+Use the declarations and templates in the last commit to file each detected `@Operating System` and stub each other member of `@Operating System - Support`. Return `detected`, most specific first, and `written`, each `@Grove - Path` changed. A second call with the same files and detection writes nothing. A `@Work Grove` can resume with the copies it wrote while keeping its original snapshot.
 
 ### Use
 
@@ -263,7 +263,7 @@ dict
 
 ### Raises
 
-`OperatingSystemError` for an unsupported or uncertain system or a malformed template. A draft blocks the write. A failure to commit the local requirements stops the run and names the files to retry.
+`OperatingSystemError` for an unsupported or uncertain system or a malformed template. An uncommitted change to the destination blocks the write. A failure to commit the local requirements stops the run and names the files to retry.
 
 ---
 

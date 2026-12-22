@@ -235,19 +235,19 @@ def prepare_an_agent(
 	kernel: str | None = None,
 ) -> dict:
 	env: Mapping[str, str] = os.environ if environ is None else environ
-	source = CommittedFiles()
-	bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source)}
-	_bundle_profile(bundle, source=source, environ=env)
-	warnings: list[str] = bundle.get(_WARNINGS, [])
-	_bundle_application(bundle, source=source, warnings=warnings)
-	_name_systems(
-		bundle,
-		environ=env,
-		platform=sys.platform if platform is None else platform,
-		release=operating_system_py_module.release_fields() if release is None else release,
-		kernel=operating_system_py_module.kernel_release() if kernel is None else kernel,
-		warnings=warnings,
-	)
+	with py_lib_py_module.one_commit() as source:
+		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source)}
+		_bundle_profile(bundle, source=source, environ=env)
+		warnings: list[str] = bundle.get(_WARNINGS, [])
+		_bundle_application(bundle, source=source, warnings=warnings)
+		_name_systems(
+			bundle,
+			environ=env,
+			platform=sys.platform if platform is None else platform,
+			release=operating_system_py_module.release_fields() if release is None else release,
+			kernel=operating_system_py_module.kernel_release() if kernel is None else kernel,
+			warnings=warnings,
+		)
 	_bundle_folder(bundle, warnings=warnings)
 	if warnings:
 		bundle[_WARNINGS] = warnings

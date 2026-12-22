@@ -153,6 +153,15 @@ def test_an_instance_takes_the_one_it_is_a_variant_of_as_its_parent(harbor: Path
 	}
 
 
+def test_detection_follows_the_commit(test_grove: Path, monkeypatch) -> None:
+	_on(monkeypatch, platform="linux", kernel="generic", release={"ID": "ubuntu"})
+	spec = Concept.parse(value="Ubuntu OS").to_file_path()
+	spec.write_text(spec.read_text().replace("release ID=ubuntu", "release ID=another"))
+	assert operating_system_py_module.this_system() == "Ubuntu OS"
+	version_control_py_module.commit_paths([spec.relative_to(test_grove).as_posix()], message="Change Ubuntu detection")
+	assert operating_system_py_module.this_system() == "Unix OS"
+
+
 def test_the_filed_instances_resolve_under_wsl_on_ubuntu_alone_and_on_windows() -> None:
 	records = operating_system_py_module.system_records()
 	ubuntu = {"ID": "ubuntu"}
@@ -373,6 +382,19 @@ def test_each_local_system_is_filed_once_and_only_a_mac_needs_the_notifier(
 	assert not version_control_py_module.uncommitted_paths(root=test_grove)
 
 
+def test_first_install_files_the_committed_template(test_grove: Path, monkeypatch) -> None:
+	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
+	path = _artifact("Mac OS")
+	template = path.parents[2] / "Mac OS File Template.mdai"
+	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
+	relative = path.relative_to(test_grove).as_posix()
+	operating_system_py_module.install()
+	assert "terminal-notifier" in artifact_history_py_module.snapshot().read_text(relative)
+	version_control_py_module.commit_paths([template.relative_to(test_grove).as_posix()], message="Change the notifier")
+	operating_system_py_module.install()
+	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
+
+
 def test_arrival_waits_for_the_author_then_commits_the_new_requirements(test_grove: Path, monkeypatch) -> None:
 	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
 	operating_system_py_module.file_artifacts()
@@ -381,6 +403,8 @@ def test_arrival_waits_for_the_author_then_commits_the_new_requirements(test_gro
 	path.write_text("# Mac OS Artifact\n\n---\n\n## An Edit\n")
 	template = path.parents[2] / "Mac OS File Template.mdai"
 	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
+	assert operating_system_py_module.install()[0]["state"] == "not_needed"
+	version_control_py_module.commit_paths([template.relative_to(test_grove).as_posix()], message="Change the notifier")
 	with pytest.raises(RuntimeError, match="Mac OS Artifact"):
 		operating_system_py_module.install()
 	assert "An Edit" in path.read_text()
