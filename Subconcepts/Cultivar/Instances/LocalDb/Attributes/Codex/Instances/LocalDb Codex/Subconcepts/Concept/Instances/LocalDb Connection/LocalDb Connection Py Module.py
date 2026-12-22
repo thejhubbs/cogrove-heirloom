@@ -118,25 +118,18 @@ def _derive_database_table_name(mdai_body_section_title: str) -> str:
 # `@LocalDb Table` probing and schema collection
 # ---------------------------------------------------------------------------
 
-def _probe_localdb_table_paths() -> list[Path]:
-	payload = system_probe_py_module.probe_system(
-		facet=["localdb_table"],
-	)
-	paths: list[Path] = []
-	for system_probe_record in payload["system_probe_records"]:
-		if system_probe_record.get("structural_error"):
-			continue
-		paths.append(py_bootstrap.GROVE_FOLDER_ROOT / system_probe_record["path"])
-	return paths
-
-
-def collect_database_table_metadata() -> dict[str, dict[str, dict[str, Any]]]:
-	localdb_table_paths = _probe_localdb_table_paths()
+def collect_database_table_metadata(*, system_probe_records: list[dict] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
+	if system_probe_records is None:
+		system_probe_records = system_probe_py_module.scan_system_probe_records(include_text=True)
+	payload = system_probe_py_module.probe_system(facet=["localdb_table"], system_probe_records=system_probe_records)
 	database_table_meta: dict[str, dict[str, dict[str, Any]]] = {}
 	file_by_database_table: dict[str, str] = {}
 
-	for localdb_table_path in localdb_table_paths:
-		document = mdai_file_py_module.MdaiFile.from_path(localdb_table_path)
+	for record in payload["system_probe_records"]:
+		if record.get("structural_error"):
+			continue
+		localdb_table_path = py_bootstrap.GROVE_FOLDER_ROOT / record["path"]
+		document = mdai_file_py_module.MdaiFile.from_text(record["text"])
 		mdai_tables = list(document.mdai_tables)
 		own_name = py_lib_py_module.identifier_from_concept(
 			localdb_table_path.stem.removesuffix(" LocalDb Table")

@@ -227,7 +227,7 @@ str
 
 ## discover_schedules
 
-Every `@Cron Schedule` in the `@Cultivar - Ecosystem`: the parsed schedules, each with `concept`, `schedule`, `py_cli_command`, `args`, and `enabled`, and one `{concept, path, problem}` for each one that does not parse.
+Read each `@Cron Schedule` at the commit where `@System Probe` found it. Return the parsed schedules, each with `concept`, `schedule`, `py_cli_command`, `args`, and `enabled`, and one `{concept, path, problem}` for each one that does not parse.
 
 ### Use
 

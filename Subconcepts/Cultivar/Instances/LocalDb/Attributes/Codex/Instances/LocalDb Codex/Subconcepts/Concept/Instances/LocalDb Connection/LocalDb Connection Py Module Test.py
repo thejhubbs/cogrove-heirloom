@@ -266,17 +266,20 @@ def test_failed_operation_rolls_back(db) -> None:
 	assert localdb_get_count_py_module.get_count(database_table="note") == 3
 
 
+def _note_table(text: str) -> dict:
+	return localdb_connection_py_module.collect_database_table_metadata(system_probe_records=[
+		{"facet_chain": ["localdb_table"], "path": "Note LocalDb Table.mdai", "text": text},
+	])
+
+
 @pytest.mark.parametrize("column", ["id", "ID"])
-def test_declared_id_column_is_refused(tmp_path, monkeypatch, column) -> None:
-	localdb_table = tmp_path / "Note LocalDb Table.mdai"
-	localdb_table.write_text(
+def test_declared_id_column_is_refused(column) -> None:
+	text = (
 		"# Note LocalDb Table\n\n---\n\n## `@Note` LocalDb Table\n\n"
-		f"### {column}\n\n#### type\n\ninteger\n",
-		encoding="utf-8",
+		f"### {column}\n\n#### type\n\ninteger\n"
 	)
-	monkeypatch.setattr(localdb_connection_py_module, "_probe_localdb_table_paths", lambda: [localdb_table])
 	with pytest.raises(ValueError, match="declares 'id'"):
-		localdb_connection_py_module.collect_database_table_metadata()
+		_note_table(text)
 
 
 @pytest.mark.parametrize(
@@ -289,12 +292,10 @@ def test_declared_id_column_is_refused(tmp_path, monkeypatch, column) -> None:
 	],
 	ids=["misspelt mdai body section title", "the name of another `@Concept`", "two mdai tables"],
 )
-def test_a_localdb_table_holds_one_mdai_table_named_for_its_own_concept(tmp_path, monkeypatch, body) -> None:
-	localdb_table = tmp_path / "Note LocalDb Table.mdai"
-	localdb_table.write_text(f"# Note LocalDb Table\n\n---\n\n{body}", encoding="utf-8")
-	monkeypatch.setattr(localdb_connection_py_module, "_probe_localdb_table_paths", lambda: [localdb_table])
+def test_a_localdb_table_holds_one_mdai_table_named_for_its_own_concept(body) -> None:
+	text = f"# Note LocalDb Table\n\n---\n\n{body}"
 	with pytest.raises(ValueError, match="one `@Mdai Table` named for its own `@Concept`"):
-		localdb_connection_py_module.collect_database_table_metadata()
+		_note_table(text)
 
 
 def _keyed_database_table(db) -> None:
@@ -368,19 +369,16 @@ def test_update_matching_counts_rows_and_matches_null(db) -> None:
 
 
 @pytest.mark.parametrize(("body", "unique"), [("", True), ("\n\nfalse", None)])
-def test_unique_is_marked_by_presence_alone(tmp_path, monkeypatch, body, unique) -> None:
-	localdb_table = tmp_path / "Note LocalDb Table.mdai"
-	localdb_table.write_text(
+def test_unique_is_marked_by_presence_alone(body, unique) -> None:
+	text = (
 		"# Note LocalDb Table\n\n---\n\n## `@Note` LocalDb Table\n\n"
-		f"### title\n\n#### type\n\nstring\n\n#### unique{body}\n",
-		encoding="utf-8",
+		f"### title\n\n#### type\n\nstring\n\n#### unique{body}\n"
 	)
-	monkeypatch.setattr(localdb_connection_py_module, "_probe_localdb_table_paths", lambda: [localdb_table])
 	if unique is None:
 		with pytest.raises(ValueError, match="gives 'unique' a value"):
-			localdb_connection_py_module.collect_database_table_metadata()
+			_note_table(text)
 	else:
-		assert localdb_connection_py_module.collect_database_table_metadata()["note"]["title"]["unique"] is unique
+		assert _note_table(text)["note"]["title"]["unique"] is unique
 
 
 def test_a_negative_offset_is_refused(db) -> None:
@@ -400,16 +398,13 @@ def test_a_negative_offset_is_refused(db) -> None:
 		("bool", "maybe", ValueError),
 	],
 )
-def test_a_default_is_read_as_its_columns_type(tmp_path, monkeypatch, declared, body, default) -> None:
-	localdb_table = tmp_path / "Note LocalDb Table.mdai"
-	localdb_table.write_text(
+def test_a_default_is_read_as_its_columns_type(declared, body, default) -> None:
+	text = (
 		"# Note LocalDb Table\n\n---\n\n## `@Note` LocalDb Table\n\n"
-		f"### state\n\n#### type\n\n{declared}\n\n#### default\n\n{body}\n",
-		encoding="utf-8",
+		f"### state\n\n#### type\n\n{declared}\n\n#### default\n\n{body}\n"
 	)
-	monkeypatch.setattr(localdb_connection_py_module, "_probe_localdb_table_paths", lambda: [localdb_table])
 	if default is ValueError:
 		with pytest.raises(ValueError, match="declares a default its column refuses"):
-			localdb_connection_py_module.collect_database_table_metadata()
+			_note_table(text)
 	else:
-		assert localdb_connection_py_module.collect_database_table_metadata()["note"]["state"]["default"] == default
+		assert _note_table(text)["note"]["state"]["default"] == default

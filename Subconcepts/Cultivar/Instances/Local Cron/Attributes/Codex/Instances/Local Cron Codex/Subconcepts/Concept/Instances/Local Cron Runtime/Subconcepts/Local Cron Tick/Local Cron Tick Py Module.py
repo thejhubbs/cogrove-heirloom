@@ -117,7 +117,7 @@ def discover_schedules() -> tuple[list[Schedule], list[dict]]:
 	# Every `@Concept Kind` — schedules live on each `@Instance`, `@Workflow`, and
 	# subconcepts (e.g. LocalDb Data Backup).
 	payload = system_probe_py_module.probe_system(
-		facet=[_FACET_SLUG],
+		facet=[_FACET_SLUG], system_probe_records=system_probe_py_module.scan_system_probe_records(include_text=True),
 	)
 	schedules: list[Schedule] = []
 	invalid: list[dict] = []
@@ -128,10 +128,9 @@ def discover_schedules() -> tuple[list[Schedule], list[dict]]:
 			problem = "No owning `@Concept`."
 		if not problem:
 			try:
-				text = (py_bootstrap.GROVE_FOLDER_ROOT / system_probe_record["path"]).read_text(encoding="utf-8")
-				schedules.append(_parse_schedule(concept, text=text))
+				schedules.append(_parse_schedule(concept, text=system_probe_record["text"]))
 				continue
-			except (OSError, ValueError) as exc:
+			except ValueError as exc:
 				problem = str(exc)
 		invalid.append({"concept": concept, "path": system_probe_record["path"], "problem": problem})
 	return schedules, invalid

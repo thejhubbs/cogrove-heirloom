@@ -12,7 +12,7 @@ import localdb_seed_py_module
 
 ## seed
 
-Loads every `@LocalDb Seed Data` file into its `@Database Table` as one transaction, skipping each `@Database Table` that already has rows. Identical seed objects collapse to one, and omitted columns take the `@LocalDb Table` default.
+Reads the declarations and first rows from one commit. Loads every `@LocalDb Seed Data` file into its `@Database Table` as one transaction, skipping each `@Database Table` that already has rows. Identical seed objects collapse to one, and omitted columns take the `@LocalDb Table` default.
 
 ### Use
 

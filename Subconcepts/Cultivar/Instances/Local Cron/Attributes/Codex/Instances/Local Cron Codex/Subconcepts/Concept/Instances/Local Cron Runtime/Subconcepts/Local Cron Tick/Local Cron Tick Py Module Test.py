@@ -1,6 +1,7 @@
 import subprocess
 from datetime import datetime
 from functools import cache
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -10,6 +11,7 @@ import localdb_connection_py_module
 import localdb_migrate_py_module
 import localdb_upsert_py_module
 import local_cron_tick_py_module
+import version_control_py_module
 
 DAILY = "0 3 * * *"
 
@@ -241,6 +243,30 @@ _SCHEDULE_TEXT = """# Nightly Cron Schedule
 
 {enabled}
 """
+
+
+def test_the_time_a_job_is_due_changes_when_the_schedule_is_committed(test_grove: Path) -> None:
+	folder = next(test_grove.rglob("Local Cron Tick.mdai")).parent
+	path = folder / "Local Cron Tick Cron Schedule.mdai"
+	rel = path.relative_to(test_grove).as_posix()
+	path.write_text(
+		"# Local Cron Tick Cron Schedule\n\n---\n\n## `@Local Cron Tick` Cron Schedule\n\n"
+		"### schedule\n\n* * * * *\n\n### py_cli_command\n\ncheck_time_py_script\n"
+	)
+	version_control_py_module.commit_paths([rel], message="Check every minute")
+
+	def due() -> bool:
+		schedules, _ = local_cron_tick_py_module.discover_schedules()
+		job = next(s for s in schedules if s.concept == "Local Cron Tick")
+		return local_cron_tick_py_module.is_due(
+			job.schedule, now=datetime(2026, 11, 10, 11, 2), last_fired_at=datetime(2026, 11, 10, 11, 1)
+		)
+
+	assert due()
+	path.write_text(path.read_text().replace("* * * * *", "*/5 * * * *"))
+	assert due()
+	version_control_py_module.commit_paths([rel], message="Check every five minutes")
+	assert not due()
 
 
 def test_a_schedule_file_parses() -> None:
