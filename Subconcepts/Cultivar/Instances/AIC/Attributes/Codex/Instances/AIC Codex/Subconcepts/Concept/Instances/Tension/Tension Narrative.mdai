@@ -12,15 +12,37 @@ The Bakery is closed on Monday.
 
 An `@Agent` looks at past orders, and sees there are receipts for cakes, sold on Monday, despite no business hours; and even upcoming orders scheduled for Monday, so it's not old information.
 
-The `@Agent` has found `@Tension` - two valid truths, that don't meet in the middle - "How are we selling cakes when we're not open?"
+The `@Agent` has found `@Tension` - two valid truths, that don't meet in the middle:
 
-### The Decision, "The Owner Sells When They Want"
+1. "The bakery is closed on Monday."
+
+2. "Cakes are sold on Monday."
+
+"How are we selling cakes when we're not open?"
+
+### Understanding The Tension, "The Owner Sells When They Want"
 
 The `@Agent` opens an investigative `@Tension` and continues on with its work. The next `@Agent` picks up the thread. It goes further, tracing through each step in order, and finds `@<Confirm an Order by Phone>`, which is the actual confirmation step. 
 
 `@The User` calls the customer, verifies the order, and usually doesn't have a problem meeting on Monday, even if they don't open the shop. 
 
-This `@Agent` files its findings, and suggests fixes. However, all are pretty overkill. It judges the card, "Researched" and "Low Priority". There is tension, but it resolves quite easily with the correct understanding. Any attempt to clarify, explain, all just muddies the waters and repeats information that's there, not just obvious at the first glance.
+#### The Decision to Defer
+
+This `@Agent` files its findings, and suggests fixes, including:
+
+Setting the "day" to "open" in the system, but having it clarify, "pick-up only". But "closed" has other implications in the system, and we'd have to tangle through several cases of what it means to be open or closed.
+
+#### The Decision to Keep
+
+Why do we keep the `@Tension` open? There is tension, but it resolves quite easily with the correct understanding. I can still easily imagine a better way to resolve it that isn't quite worth the work.
+
+3. "The Owner sells cakes, not the Bakery."
+
+There's a third truth present, in implementation, that is *easy to miss*, not *missing*. Any attempt to clarify, explain, all just muddies the waters and repeats information that's there, not just obvious at the first glance.
+
+#### Filing
+
+It judges the card, "Researched" and "Low Priority". 
 
 ### The First Resurfacings, "Leave it Alone"
 
@@ -34,7 +56,7 @@ At any point in the future, `@The User` sits down to talk things through with th
 
 This creates a new `@Tension`, "Reducing Human Labor". This is investigated, and turns up several areas to improve - one of which, just happens to be `@<Confirm an Order by Phone>`. 
 
-### Developing the `@Tension`, "Placing Online Orders"
+### Resolving the `@Tension`, "Placing Online Orders"
 
 The connection to "Selling Cakes When We're Closed" is immediately noticed. The `@Agent` correctly identities that the judgement preventing its work in the first place, is now exactly that which is holding a stronger force back. 
 
@@ -49,7 +71,7 @@ It now judges the card, "Needs Decisions" and "High Priority", allowing it to sl
 
 ### Bringing it to `@The User`
 
-The issue is now brought to `@The User` with the right perspective. The issue is not, "There's an issue on the order form" (as it was originally discovered), the issue is, "This procedure is working against the overall goal at a foundational level. How do you want to proceed?"
+The issue is now brought to `@The User` with the right perspective. The report is not, "There's a bug on the order form" (as it was originally discovered), the report is, "This procedure is working against the overall goal at a foundational level. How do you want to proceed?"
 
 #### Fine-Tuning
 
@@ -63,11 +85,18 @@ A charter declaring, "We want to be the bakery the neighborhood can count on, wh
 
 ---
 
+## A Misplaced Commit Becomes a System Wide Refactor
+
+
+---
+
 ## Stories
 
 ### The Other Ending
 
-A writer shares the `@<Creative Writing Grove>` with friends. At `@Grove Maturity - Beta`, they can try it on their own.
+A writer shares the `@<Creative Writing Grove>` with friends. 
+
+At `@Grove Maturity - Beta`, they can try it on their own.
 
 Several friends keep spare copies of a chapter outside the manuscript. An `@Agent` asks one of them to show what happens when she goes back to an earlier ending. She opens three copies to find the one she wants and pastes the ending into the wrong one.
 
