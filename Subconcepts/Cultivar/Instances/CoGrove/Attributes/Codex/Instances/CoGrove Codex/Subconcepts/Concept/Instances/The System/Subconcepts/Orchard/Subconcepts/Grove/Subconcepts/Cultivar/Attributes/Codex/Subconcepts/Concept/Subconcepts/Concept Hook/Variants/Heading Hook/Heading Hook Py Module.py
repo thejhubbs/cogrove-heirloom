@@ -78,25 +78,18 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 	return "\n".join(lines[first + 1:]).strip()
 
 
-def _read_files(root: Path) -> list[tuple[str, str, str]]:
+def _read_files(_root: Path) -> list[tuple[str, str, str]]:
+	records = system_probe_py_module.probe_system(
+		filetype=[MDAI_SUFFIX], system_probe_records=artifact_history_py_module.records(include_text=True)
+	)
 	files = []
-	with artifact_history_py_module.one_snapshot():
-		private = artifact_history_py_module.snapshot(root=root)
-		records = system_probe_py_module.probe_system(
-			filetype=[MDAI_SUFFIX], system_probe_records=artifact_history_py_module.records()
-		)
-		for record in records["system_probe_records"]:
-			# An unclassified file has no known `@Concept Hook - Consumer`.
-			if record["concept"] is None:
-				continue
-			path = record["path"]
-			if py_lib_py_module.is_artifact_path(path):
-				text = private.read_text(path)
-				if text is None:
-					raise RuntimeError(f"Private hook file missing from its snapshot: {path}")
-			else:
-				text = (root / path).read_text(encoding="utf-8")
-			files.append((record["concept"], path, text))
+	for record in records["system_probe_records"]:
+		# An unclassified file has no known `@Concept Hook - Consumer`.
+		if record["concept"] is None:
+			continue
+		if record["text"] is None:
+			raise RuntimeError(record["structural_error"] or f"Cannot read {record['path']}")
+		files.append((record["concept"], record["path"], record["text"]))
 	return files
 
 
@@ -117,7 +110,7 @@ def _shared_specs(provider: str, *, commit: str, root: Path | None) -> list[tupl
 
 
 # One install or check reads several hooks. Share its view of the files only
-# within that call, so a later check sees each edit, removal and new file.
+# within that call, so the next check sees the next commit in each `@Grove`.
 _read: ContextVar[Callable[[Path], list[tuple[str, str, str]]]] = ContextVar("read", default=_read_files)
 
 

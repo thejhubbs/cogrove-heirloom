@@ -12,7 +12,7 @@ import daysteward_connector_source_py_module
 
 ## account
 
-Resolve the account a `@DaySteward Connector Source` names for its `@DaySteward RegisterBook`. The source, its preferences and the account all come from one commit in `@Artifact History`. The `@Agent` doing the read must still verify the sign-in.
+Resolve the account a `@DaySteward Connector Source` names for its `@DaySteward RegisterBook`. The source, its preferences and the account all come from one commit in `@Artifact History`. The last commit in the `@Grove` gives the supported providers. The `@Agent` doing the read must still verify the sign-in.
 
 ### Use
 

@@ -14,7 +14,7 @@ import heading_hook_py_module
 
 Collects every section that uses the specified `@Heading Hook` across the `@Cultivar - Ecosystem`.
 
-For an `@Artifact`, `collect` takes the path and the text from one `@Artifact History` snapshot. A draft change to the name or the section stays out of the response.
+`collect` takes the path and the text together from the last commit. For an `@Artifact` it uses the commit in `@Artifact History`.
 
 ### Use
 
