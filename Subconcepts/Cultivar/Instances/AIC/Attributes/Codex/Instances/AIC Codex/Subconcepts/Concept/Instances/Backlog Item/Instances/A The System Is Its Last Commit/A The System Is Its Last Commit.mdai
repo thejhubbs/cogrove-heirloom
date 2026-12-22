@@ -12,7 +12,7 @@ Much of `@The System` predates this promise. Saving a file can still change what
 
 Needs Pre-Review
 
-Follow one command from the installed launcher. The trial below started at `py_entry.py`. Then try changing a package and the running server itself.
+Start with one way to run a command from the last commit. Check whether the test runners, the extension build and each route can use it too.
 
 ---
 
@@ -64,7 +64,15 @@ The last commit now supplies `@Operating System` detection, setup templates, `@I
 
 ### How Should a Running Server Take Up a Change to Itself?
 
-`@GroveHost Arrival` restarts services at installation. Sync leaves a service running when its unit is unchanged. Try changing the server and one of its packages, then check what a new request runs.
+In a temporary `@Grove`, a route changed on save. After commit and reinstall the next request ran the route with Uvicorn 0.58.0 while the server still ran its earlier code with 0.54.0. Restarting the service brought both up to date.
+
+`@GroveHost Arrival` restarts services at installation. Sync leaves a service running when its unit is unchanged. What should trigger a restart when a commit changes the server or a package it uses?
+
+### When Do the New Package Versions Go Into History?
+
+Raising two package requirements left Uvicorn at 0.54.0 and TypeScript at 5.9.3 until commit. In a temporary `@Grove`, the next install took them to 0.58.0 and 6.0.3. It wrote `requirements.lock`, `package.json` and `package-lock.json`. A second install used those files before anyone committed them.
+
+Could the author resolve the versions and include the three files in the same `@Commit a Writeset` as the requirements? Then another `@Grove` could install the same versions from that commit.
 
 ---
 
@@ -120,11 +128,13 @@ An author needs to commit in the serving `@Grove` while keeping an earlier versi
 
 ##### A Command Can Still Run a Saved Edit
 
-Asking `@Operating System Py Script` for help ran saved edits to the script and an imported module. This can change any of the readers above.
+Asking `@Operating System Py Script` for help ran saved edits to the script and an imported module. The installed launcher also ran an edit to `py_entry.py` as soon as it was saved.
 
 ##### One Command Ran From a Copy of the Commit
 
-In a temporary `@Grove`, `py_entry.py`, `py_bootstrap.py` and `@Py CLI` ran from a copy of the last commit. Help picked up changes to the script, its wrapper and its module only after `@Commit a Writeset` ran through that copy. The first run missed `@User Profile`. Taking the module’s path relative to the copy and looking up the profile at that path in the original `@Grove` restored it.
+In a temporary `@Grove`, a copy of the installed launcher chose the last commit before starting `py_entry.py`. Running `pycli -C` from outside that `@Grove` picked up changes to the entry file, script, wrapper and module only after `@Commit a Writeset` ran through that copy.
+
+The first run missed `@User Profile`. Taking the module’s path relative to the copy and looking up the profile at that path in the original `@Grove` restored it.
 
 #### Outcome
 
@@ -146,7 +156,7 @@ pytest and Vitest ran saved edits. A saved edit to `@CoGrove IDE Extension Start
 
 ##### Install Dependencies
 
-`@Install Dependencies` collects committed requirements. With the same ranges, pip was handed the saved `requirements.lock` and npm read the saved `package-lock.json`, reporting `entities` 8.1.0 in place of 9.0.0. The trial intercepted pip and ran npm offline. Give each installer the committed lock when it matches. Try a change in the committed ranges that needs a new resolution and check what the installer writes.
+`@Install Dependencies` collects committed requirements. With the same ranges, pip was handed the saved `requirements.lock` and npm read the saved `package-lock.json`, reporting `entities` 8.1.0 in place of 9.0.0. The trial intercepted pip and ran npm offline. Give each installer the lock from the same commit as the requirements. Check both a repeat install and a change that needs new versions.
 
 ##### Serve a Page and Its Routes
 
