@@ -274,7 +274,7 @@ def move(*, old_abs: Path, new_abs: Path) -> None:
 	rel_old = py_lib_py_module.grove_path(old_abs)
 	rel_new = py_lib_py_module.grove_path(new_abs)
 
-	if new_abs.exists() or new_abs.is_symlink():
+	if new_abs.exists():
 		raise ValueError(f"destination already exists: {rel_new}")
 
 	# An `@Artifact` stays out of the history of the `@Grove`. An untracked

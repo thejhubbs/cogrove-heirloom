@@ -156,7 +156,7 @@ def private_history(name: str, *, root: Path | None = None) -> PrivateHistory:
 	# Pass the working folder each time. Moving it never leaves an old path
 	# in the separate repository.
 	history = PrivateHistory(folder=folder, location=location)
-	if location.is_symlink() or (location.exists() and not (location / "HEAD").is_file()):
+	if location.exists() and not (location / "HEAD").is_file():
 		raise RuntimeError(f"The location for the private history is already in use: {location}")
 	if not location.exists():
 		git_py_module.read("init", "-q", "--bare", f"--initial-branch={name}", str(location), root=folder)

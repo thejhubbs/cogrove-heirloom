@@ -135,38 +135,6 @@ def test_a_rerun_finishes_a_half_discard(grove: Path) -> None:
 	assert _git("branch", "--list", "trial/*", root=grove) == ""
 
 
-#     ...And a link to a file outside the trial does not hold it back.
-def test_a_link_to_a_file_outside_does_not_hold_the_discard_back(grove: Path, tmp_path: Path) -> None:
-	outside = tmp_path / "python"
-	outside.write_text("keep", encoding="utf-8")
-	link = _trial(grove) / "node_modules/.bin/python"
-	link.parent.mkdir(parents=True)
-	link.symlink_to(outside)
-
-	assert discard_a_trial_work_grove_py_module.discard("alpha", root=grove)["status"] == "discarded"
-	assert outside.read_text(encoding="utf-8") == "keep"
-	assert not _trial(grove).exists()
-
-
-#     ...But the trial holds a link to a folder outside it.
-def test_a_link_out_of_the_trial_holds_the_discard_back(grove: Path, tmp_path: Path) -> None:
-	outside = tmp_path / "outside"
-	outside.mkdir()
-	(outside / "precious.txt").write_text("keep", encoding="utf-8")
-	link = _trial(grove) / "node_modules/linked"
-	link.parent.mkdir(parents=True)
-	link.symlink_to(outside, target_is_directory=True)
-
-	result = discard_a_trial_work_grove_py_module.discard("alpha", root=grove)
-
-	assert result["status"] == "linked"
-	assert result["links"][0]["path"] == "node_modules/linked"
-	assert (outside / "precious.txt").is_file()
-	assert _trial(grove).is_dir()
-	# The temp folder's cleanup must not follow the link either.
-	link.unlink()
-
-
 #     ...But the run is inside the trial.
 def test_a_run_inside_the_trial_is_refused(grove: Path) -> None:
 	result = discard_a_trial_work_grove_py_module.discard("alpha", root=_trial(grove) / _KEPT)

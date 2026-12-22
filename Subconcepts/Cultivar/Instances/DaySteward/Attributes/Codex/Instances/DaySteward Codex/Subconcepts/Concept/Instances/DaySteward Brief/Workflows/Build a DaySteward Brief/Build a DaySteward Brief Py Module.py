@@ -362,7 +362,7 @@ def build_brief() -> dict:
 def finish_brief(brief: str) -> dict:
 	path = _destination()
 	draft = _root() / brief
-	if draft.is_symlink() or draft.parent != _root() / _DRAFTS or draft.suffix != ".mdai":
+	if draft.parent != _root() / _DRAFTS or draft.suffix != ".mdai":
 		raise ValueError("Give the draft path returned by the Brief build.")
 	base = draft.name.partition(".")[0]
 	snapshot = artifact_history_py_module.snapshot(commit=None if base == "empty" else base)

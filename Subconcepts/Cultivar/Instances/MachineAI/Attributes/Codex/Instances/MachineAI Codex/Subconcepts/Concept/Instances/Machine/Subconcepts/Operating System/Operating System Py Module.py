@@ -231,7 +231,7 @@ def file_artifacts() -> dict:
 			continue
 		# A resumed installation can find the copies it wrote before it
 		# stopped. A work folder keeps the original snapshot throughout.
-		if work and path.is_file() and not path.is_symlink() and path.read_bytes() == data:
+		if work and path.is_file() and path.read_bytes() == data:
 			continue
 		changes[rel] = data
 	if changes:

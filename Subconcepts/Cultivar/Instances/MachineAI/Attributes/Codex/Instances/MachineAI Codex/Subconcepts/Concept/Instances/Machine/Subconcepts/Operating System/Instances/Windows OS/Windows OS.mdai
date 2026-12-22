@@ -62,10 +62,6 @@ When a process replaces itself through `os.execv`, its caller sees it exit at on
 
 A lock on an open file is `msvcrt.locking` over a byte range, taken after a seek to the range's start.
 
-### A Link to a Folder May Be a Junction
-
-A junction links to a `@Folder` and is no symlink: `os.DirEntry.is_junction` finds it, and `is_symlink` does not.
-
 ### Paths Fold Case
 
 One `@Folder` arrives spelled in more than one letter case, so a path kept as a key is lowered first.

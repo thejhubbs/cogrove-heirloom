@@ -71,14 +71,6 @@ def discard(name: str, *, root: Path | None = None) -> dict:
 		)
 
 	if is_registered:
-		links = work_grove_py_module.outside_links(folder) if folder.is_dir() else []
-		if links:
-			return _refused(
-				base,
-				status="linked",
-				reason=f"{folder} holds a link to a folder outside it, which a removal could delete through. Remove each link first.",
-				links=links,
-			)
 		try:
 			version_control_worktree_py_module.remove_worktree(folder, name=trial_work_grove_branch, discard=True, root=grove)
 		except RuntimeError as exc:

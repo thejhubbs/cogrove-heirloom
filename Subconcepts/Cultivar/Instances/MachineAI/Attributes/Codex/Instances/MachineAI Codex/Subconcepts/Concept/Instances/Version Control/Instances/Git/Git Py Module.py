@@ -73,10 +73,7 @@ def files_at(*, commit: str, history: Path | None = None, root: Path | None = No
 	for row in read(*options, "ls-tree", "-rz", commit, root=root).split("\0"):
 		if row:
 			info, path = row.split("\t", 1)
-			mode, kind, oid = info.split()
-			if kind != "blob" or mode == "120000":
-				raise RuntimeError(f"Expected a regular file at {path}")
-			entries.append((oid, path))
+			entries.append((info.split()[2], path))
 	if not entries:
 		return {}
 	objects = read_bytes(
@@ -219,7 +216,7 @@ def commit_paths(
 	head = current()
 	if not asked:
 		return head
-	present = [path for path in asked if (folder / path).exists() or (folder / path).is_symlink()]
+	present = [path for path in asked if (folder / path).exists()]
 	if present:
 		# A separate history can track files ignored by the main repository.
 		force = ["--force"] if history is not None else []

@@ -68,7 +68,7 @@ def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: 
 
 def _copy_missing(*, source: Path, target: Path) -> bool:
 	# A concurrent edit takes precedence even if it appeared while the copy ran.
-	if target.exists() or target.is_symlink():
+	if target.exists():
 		return False
 	target.parent.mkdir(parents=True, exist_ok=True)
 	with tempfile.TemporaryDirectory(dir=target.parent) as stage:
@@ -81,7 +81,7 @@ def _copy_missing(*, source: Path, target: Path) -> bool:
 		except OSError:
 			# A filesystem without hard links. Only the moment between the
 			# check and the rename is left for an edit to appear in.
-			if target.exists() or target.is_symlink():
+			if target.exists():
 				return False
 			partial.replace(target)
 	return True
@@ -89,8 +89,8 @@ def _copy_missing(*, source: Path, target: Path) -> bool:
 
 def _local(folder: Path, *, path: str) -> Path:
 	target = folder / path
-	if target.resolve() != target or not target.is_relative_to(folder) or ".." in target.parts:
-		raise PlantAWorkGroveError(f"Cannot copy through a link or outside {folder}: {path}")
+	if not target.is_relative_to(folder) or ".." in target.parts:
+		raise PlantAWorkGroveError(f"Cannot copy outside {folder}: {path}")
 	return target
 
 

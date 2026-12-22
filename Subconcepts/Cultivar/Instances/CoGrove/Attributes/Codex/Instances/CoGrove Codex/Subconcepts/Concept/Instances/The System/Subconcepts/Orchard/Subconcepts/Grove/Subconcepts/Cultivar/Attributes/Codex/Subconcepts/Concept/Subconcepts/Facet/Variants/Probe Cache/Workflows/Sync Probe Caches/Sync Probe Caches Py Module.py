@@ -40,7 +40,7 @@ def generate_all(*, root: Path | None = None) -> dict:
 		blocked = set(version_control_py_module.uncommitted_paths(root=folder)).intersection(paths)
 		for rel in paths:
 			path = folder / rel
-			if path.resolve() != path or (rel not in files and path.exists()):
+			if rel not in files and path.exists():
 				blocked.add(rel)
 		if blocked:
 			raise RuntimeError("Uncommitted files block the cache update: " + ", ".join(sorted(blocked)))

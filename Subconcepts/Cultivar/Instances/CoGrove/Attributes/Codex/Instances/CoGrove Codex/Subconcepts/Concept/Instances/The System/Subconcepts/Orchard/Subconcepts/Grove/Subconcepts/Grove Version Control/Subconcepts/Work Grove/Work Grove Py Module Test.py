@@ -95,20 +95,6 @@ def test_a_run_is_inside_a_folder_by_its_root_or_its_shell(tmp_path: Path, monke
 	assert work_grove_py_module.runs_inside(folder, root=folder.parent)
 
 
-def test_outside_links_names_each_link_to_a_folder_out_of_the_work_grove(tmp_path: Path) -> None:
-	folder = (tmp_path / "work-grove").resolve()
-	outside = (tmp_path / "outside").resolve()
-	(folder / "a/b").mkdir(parents=True)
-	(folder / "inner").mkdir()
-	outside.mkdir()
-	_write(outside / "file.txt", text="keep")
-	(folder / "a/b/out").symlink_to(outside, target_is_directory=True)
-	(folder / "a/in").symlink_to(folder / "inner", target_is_directory=True)
-	(folder / "a/file").symlink_to(outside / "file.txt")
-
-	assert work_grove_py_module.outside_links(folder) == [{"path": "a/b/out", "target": str(outside)}]
-
-
 def test_files_under_lists_each_file_at_any_depth(tmp_path: Path) -> None:
 	_write(tmp_path / "z/held.txt", text="held")
 	_write(tmp_path / "a/b/c.txt", text="c")

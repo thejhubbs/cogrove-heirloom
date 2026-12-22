@@ -64,16 +64,6 @@ The trial and its `@Trial Work Grove - Branch` are gone.
 
 Nothing was removed because the run was inside the `@Trial Work Grove`. The `reason` field gives the `@Py CLI - Command - Line` to run instead.
 
-### linked
-
-#### Means
-
-Nothing was removed because the `@Trial Work Grove` contains a link to a folder outside it.
-
-#### Keys
-
-The `links` list contains `{"path", "target"}` for each link to an outside folder.
-
 ### remove_refused
 
 #### Means

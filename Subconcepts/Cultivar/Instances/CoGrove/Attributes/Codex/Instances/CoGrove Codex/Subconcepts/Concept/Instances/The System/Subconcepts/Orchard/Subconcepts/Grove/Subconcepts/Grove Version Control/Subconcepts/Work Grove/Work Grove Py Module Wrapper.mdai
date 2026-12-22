@@ -310,44 +310,6 @@ bool
 
 ---
 
-## outside_links
-
-`outside_links` lists symbolic links at any depth under `folder` that point to directories outside it. Following a link to an outside directory during removal could delete files outside `folder`. The list excludes links to files.
-
-### Use
-
-```
-outside_links(
-	<folder>
-)
-```
-
-### Arguments Table
-
-#### folder
-
-##### Description
-
-The `@Folder` of a `@Work Grove`, resolved.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-`outside_links` returns one `{"path", "target"}` entry per link, sorted by `path`. Each `path` is relative to `folder` and uses forward slashes.
-
-#### Type
-
-list[dict]
-
----
-
 ## files_under
 
 `files_under` lists every file at any depth under `folder` so the caller can see what remains if `@Version Control` could not finish removing the `@Work Grove`. The sorted paths are relative to `folder` and use forward slashes.

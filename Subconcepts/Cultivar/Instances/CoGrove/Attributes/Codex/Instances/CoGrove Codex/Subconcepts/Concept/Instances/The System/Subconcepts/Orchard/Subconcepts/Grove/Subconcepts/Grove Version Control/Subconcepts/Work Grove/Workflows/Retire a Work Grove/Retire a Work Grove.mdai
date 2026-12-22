@@ -14,7 +14,7 @@ Removal can run from the `@Grove - Primary` or any other `@Work Grove`. A run in
 
 Removing a `@Work Grove` deletes everything in it, including each `@Artifact`. `@Artifact History` keeps no copies from a `@Work Grove`.
 
-`@Retire a Work Grove` refuses removal if the `@Work Grove` has uncommitted work, an open merge or a commit missing from the `@Staging Branch`. A link to a `@Folder` outside the `@Work Grove` also blocks removal because following the link could delete files outside the `@Work Grove`. Nothing is ever forced.
+`@Retire a Work Grove` refuses removal if the `@Work Grove` has uncommitted work, an open merge or a commit missing from the `@Staging Branch`. Nothing is ever forced.
 
 ---
 
