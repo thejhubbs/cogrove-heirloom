@@ -1,6 +1,6 @@
 # A The System Is Its Last Commit
 
-A draft can still change the instructions an `@Agent` receives, the code a `@Grove` runs or the page a `@Visitor` sees.
+Much of `@The System` predates this promise. Saving a file can still change what a command runs or a `@Visitor` sees.
 
 ---
 
@@ -12,7 +12,7 @@ A draft can still change the instructions an `@Agent` receives, the code a `@Gro
 
 Needs Pre-Review
 
-Check whether commands and routes can share one way of loading committed code. The route trial covered a change to the site. Replacing the running server itself remains untried.
+Follow one command from the installed launcher. The trial below started at `py_entry.py`. Then try changing a package and the running server itself.
 
 ---
 
@@ -20,15 +20,13 @@ Check whether commands and routes can share one way of loading committed code. T
 
 Whatever `@The System` runs or serves comes from the last commit, as `@The System - Promises - When a Change Takes Effect` promises.
 
-At `@Grove Maturity - Pre-Alpha`, account here for each known way a draft takes effect, where to close the gap and how to check the result.
-
 ---
 
 ## Findings
 
 ### Where the Promise Lives
 
-`@The System - Promises - When a Change Takes Effect` sets the rule. An author names the files in `@Commit a Writeset`. `@Version Control - Commit` records the named paths and `@Grove Version Control - Commit` covers what follows a commit or merge. A successful commit settles what the history holds. Each reader still has to use that version.
+`@Commit a Writeset` takes the paths the author names. `@Version Control - Commit` records them. `@Grove Version Control - Commit` covers what follows. Each caller still chooses which version it runs or serves.
 
 ````mdai
 ## `@The User Notes`
@@ -40,113 +38,63 @@ Investigate the relationship between `@The System`, `@Commit a Writeset`, and `@
 Turns out there's no core, base, `@Commit` or `@Version Control - Commit` or `@Version Control Commit` or `@Grove Version Control Commit`
 ````
 
-### Which Code a Command Runs
+### Sessions and Agents
 
-Asking `@Operating System Py Script` for help through `py_entry.py` ran saved edits to the script and an imported module. The installed launcher, `@Pycli Invoke`, `@Local Cron Switch`, `@Local Cron Tick`, `@Create a Grove Py Module` and `@GroveHost Program Py Module` all point to `py_entry.py` from the open folder. From there `py_bootstrap.py` finds modules and `@Py CLI Py Module` finds wrappers and starts the child.
+`@Start a Session` reads its skill at the commit reached after the update. `@Prepare an Agent` takes its instructions, the application and its charter from one commit. The `@Orchard` supplies its own files at its own commit. In a temporary `@Work Grove`, a sentence added to `@Agent Standard` reached the next bundle only after commit. The `@Grove - Primary` kept the earlier rule.
 
-### Which Instructions Reach an Agent
+### Setup and Unattended Work
 
-`@Start a Session Py Module` opens `@Start a Session Skill` on disk. `@Prepare an Agent Py Module` reads `@Prepare an Agent Py Script Wrapper - Autoload`, the named files, the application and the harness there too. Even a draft of `@AI Worldview Tenet Probe Cache Output` that blocked regeneration reached the bundle.
+The last commit now supplies `@Operating System` detection, setup templates, `@IDE` commands and the names `@Stub Artifacts` uses. The same holds for harness detection, model and effort, extension and connector settings, and the providers `@DaySteward Connector Source` accepts. A change to the notifier template stayed out of `@Artifact History` until commit and reinstall.
 
-### The Same Rule in Two Groves
+### Schedules, Tables and Hooks
 
-In a temporary `@Work Grove`, a sentence saved in `@Agent Standard` reached the next bundle before commit. `@Version Control Py Module Wrapper - text_at` returned the earlier rule until commit. After commit the two agreed. The `@Grove - Primary` kept the earlier rule.
+`@Local Cron Tick`, `@LocalDb Connection`, `@LocalDb Seed` and `@Heading Hook` now use the text `@System Probe` read with each name. An `@Artifact` comes from its commit in `@Artifact History`. Changing a job from every minute to every five left the 11:02 run due until commit. A new database got the new column and row only after commit.
 
-### Some Instructions Come From Another Repository
+### Checks on Saved Files
 
-In a temporary `@Orchard`, saving a new purpose in its `@Charter` changed the next bundle in a member `@Grove`. Neither commit had changed. `_bundle_folder` in `@Prepare an Agent Py Module` opens the `@Orchard` spec and charter on disk.
+`@Check for Forbidden Words`, `@Py Linter`, `@Ts Linter` and `@Ts Gate` now apply committed terms, linter and compiler settings and audit waivers. `@Mdai Linter` still reports a conflict in a rule while the author edits it.
 
-### How a Scheduled Agent Is Configured
+### A Reader That Needs One File
 
-`@Sync DaySteward RegisterBooks` asks for the Assistant tier when it has sources. Saving a change to `@Codex Harness - Model - Assistant Tier` changed the effort `@Dispatch an Agent` requested from medium to high. `model_for` in `@Coding Agent Harness Model Tier Py Module` reads the shared setting from disk. The trial stopped before launching an agent.
-
-### Which Declarations Take Effect
-
-Removing the reference to `@Start a Session - Provides a Heading Hook - Raises Problems` from `@Grove Access` on disk took it out of collection. Saving a different `croniter` range in `@Local Cron Tick` changed what `@Install Dependencies` collected without installing anything. `@Heading Hook Py Module` can take shared sections from a commit. Its ordinary scan opens them on disk.
-
-### A Draft Can Enter Private History
-
-On simulated Ubuntu, `file_artifacts` in `@Operating System Py Module` copied a sentence from a draft of `@Ubuntu OS File Template` into a temporary `@Artifact History` before the shared commit. Editing the install declaration also removed `--force` from the command `@IDE Py Module` prepared. No extension was installed.
-
-### A Saved Schedule Changes the Next Tick
-
-`@Local Cron Tick` takes a name from `@System Probe` and opens the schedule on disk. With a fixed clock and a stand-in for the job, changing `@Fire DaySteward Reminders Cron Schedule` from every minute to every five minutes moved the next check from 11:02 to 11:05. The same reader schedules sync and backup.
-
-### A Saved Column Reaches the Database at Migration
-
-`@LocalDb Connection` reads the table on disk at its committed path. In a temporary database, both `@LocalDb Migrate` and the installation step `@LocalDb Arrival` applied a saved column addition before commit. `@LocalDb Arrival` holds column removals and suspected table renames for review.
-
-### A Draft Rule Changes the Verdict on Unchanged Code
-
-Enabling Ruff's `T201` in `pyproject.toml` on disk took `@Py Linter` from zero to 48 findings on unchanged code. Committing the rule left 48. Saving one more print call in the source raised the count to 49. The linter should see the new call as soon as it is saved.
-
-### A Static Page Goes Live on Save
-
-`@Sync a GroveHost Machine Entry Point Py Module` points Caddy at the open folder, as `@GroveHost Site Standard - Served Where It Sits` and `@GroveHost Router` describe. In a temporary site Caddy served a saved edit and a new uncommitted page. A link to the committed site folder kept the old page and hid the new file. Switching it after commit worked without reload and kept the password prompt. Putting `.cache` in Caddy’s root path gave a 404.
-
-### A Running Server Can Keep the Earlier Code
-
-In a test client, `/api/groves` picked up a saved title before commit. Starting `@Web Builder Route Server` through a link to a committed copy and switching that link left the running app on the earlier title. A trial launcher in `build_app(run_route=…)` chose a copy at the start of each request. The earlier request kept its answer and the next got the new title.
-
-### The Site List Belongs to the Serving Grove
-
-The committed copy alone returned 500 for `/api/groves`. Giving `@Orchard Directory Web Builder Site` the site list the sync writes in the serving `@Grove` restored the response. Refreshing the list changed the answer without a code change.
-
-### Reading a Whole Commit Has a Cost
-
-`files_at` in `@Version Control Py Module` loads every file. In a temporary `@Grove`, adding a 100 MB file raised peak memory for `@System Probe` from 39 MB to 328 MB. `@Sync Probe Caches` peaked at 232 MB while copying the tree. A reader that needs one text file can use `@Version Control Py Module Wrapper - text_at`.
+`@Py Lib Py Module Wrapper - CommittedFiles` finds a name and reads its text at one commit. A full `@System Probe` reads every file. In a temporary `@Grove`, adding a 100 MB file raised peak memory from 39 MB to 328 MB.
 
 ---
 
 ## Open Questions
 
-### How Can Commands and Routes Select Their Code?
+### How Should a Running Server Take Up a Change to Itself?
 
-One proposal is a launcher that takes shared code and rules from the commit selected at entry. The command would still use the working folder for local data, files under inspection and any edits. Today `py_bootstrap.py` takes the location of its own source as the root for all of them.
-
-### How Does a Running Service Take Up a Commit?
-
-A link can switch static files and a fresh child can load each route. Changes to the server itself or its packages still call for a restart under `@Web Builder Route Server - A Route Runs as the Grove Stands`. `@GroveHost Arrival` handles restarts at installation and `@GroveHost Program Standard - Unit` leaves an unchanged unit running on sync. Neither covers an ordinary local commit.
+`@GroveHost Arrival` restarts services at installation. Sync leaves a service running when its unit is unchanged. Try changing the server and one of its packages, then check what a new request runs.
 
 ---
 
 ## Decisions
 
-### Know the Gaps Before Closing Them
+### Bring the Existing System Up to the Promise
 
 #### Grounds
 
-`@The User` wants the gaps identified now so that later work can follow the promise even where the code still falls short. Closing every gap can wait.
+`@The User` wants this card to bring `@The System` as close to the promise as we can. Finding the gaps was the first step. Work through them here and discuss each case that needs a decision as it arises.
 
 #### Reconsider When
 
-A gap costs `@The User` real work or the `@Grove` moves past `@Grove Maturity - Pre-Alpha`.
+A specific case gives `@The User` a reason to change the promise.
 
-### Use the Committed Tool to Inspect a Draft
+### The Author Runs the Same Command
 
 #### Grounds
 
-`@The User` chose to run each `@Py CLI - Command` as committed even for its author. When the author edits `@Mdai Linter`, the committed linter checks the saved file. The author can run experimental code directly or commit it in a `@Trial Work Grove`.
+`@The User` chose to run each `@Py CLI - Command` as committed even for its author. An author can try code directly or commit it in a `@Trial Work Grove`. `@The User` declined to restrict inspection or require a report of every uncommitted change at `@Start a Session`.
 
 #### Reconsider When
 
-An author needs to try a command or instructions with another `@Agent` and cannot do so in a `@Trial Work Grove`.
-
-### Start With the First Step the System Controls
-
-#### Grounds
-
-A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before any command runs. Keep that file to the directions needed to start. By the time `@Prepare an Agent` runs, the code that prepares the bundle has already been chosen.
-
-#### Reconsider When
-
-A `@Coding Agent Harness` can take its first instructions from a selected commit.
+An author needs to try a command with another `@Agent` and cannot do so in a `@Trial Work Grove`.
 
 ### Finish Each Operation With the Version It Started From
 
 #### Grounds
 
-A file can move between the moment a reader finds its name and the moment the reader opens it. Take both from one commit. Each new call uses the current commit in its own `@Grove`, so `@Prepare an Agent - The Bundle` can give the next `@Agent` a rule committed during the session. After an update, installation starts from the version that arrived.
+A file can move between finding its name and opening it. Take both from one commit. Each new call starts at the last commit in its own `@Grove`. After an update, installation starts from the version that arrived.
 
 #### Reconsider When
 
@@ -156,78 +104,64 @@ An operation needs a change made partway through it and cannot start a fresh rea
 
 #### Grounds
 
-`@The User` included a `@GroveHost Site` in the promise. The next request should see the latest commit in the serving `@Grove`. An author can keep unfinished work in a `@Work Grove`.
-
-A local commit leaves a deployed copy alone. `@Sync a Remote Machine` brings a `@Release` from the `@Main Branch` to that copy on request. `@The User` strongly advises against using a `@Coding Agent Harness` over SSH to develop in the live copy.
+`@The User` included each `@GroveHost Site`. A local commit leaves a deployed copy alone. `@Sync a Remote Machine` brings a `@Release` from the `@Main Branch` to that copy on request. `@The User` strongly advises against developing over SSH in the serving copy.
 
 #### Reconsider When
 
-An author needs to commit changes in the serving `@Grove` while keeping an earlier version of the site online.
-
-### Keep the Folder Open for Editing
-
-#### Grounds
-
-Opening a file directly shows what the author is working on. `@The User` declined to restrict that reading or require a report of every draft at `@Start a Session`. An `@Agent` can already raise a forgotten change under `@Agent Standard - Spirit Over Letter - Small Repairs - Uncommitted Changes`.
-
-#### Reconsider When
-
-Following a draft misleads `@The User` or they are regularly surprised that saving a change did not put it into effect.
+An author needs to commit in the serving `@Grove` while keeping an earlier version online.
 
 ---
 
 ## Work
 
-### Trace Each Operation From Its First Choice to Its Last Read
+### Close the Remaining Gaps
 
 #### Current State
 
-##### A Committed Name Can Lead to a Missing File
+##### A Command Can Still Run a Saved Edit
 
-A local deletion stopped a table or `@System Term` read and made a schedule invalid. Each reader opened a path that `@System Probe` still found in the commit.
+Asking `@Operating System Py Script` for help ran saved edits to the script and an imported module. This can change any of the readers above.
 
-##### Other Readers Found in the Code
+##### One Command Ran From a Copy of the Commit
 
-`@Coding Agent Harness Detection Py Module` and `@Coding Agent Harness IDE Extension Py Module` read shared declarations on disk. So does `_account` in `@DaySteward Connector Source Py Module` for provider support. `@LocalDb Seed Py Module` reopens seed rows on disk, though this `@Grove` has no tracked seed data.
-
-##### Other Tools Found in the Code
-
-`@Quality Gate Py Module` discovers a check and imports its module by name. `@Ts Linter` points ESLint at the local configuration. `@Ts Gate` reads waivers from its spec. `@Install a CoGrove IDE Extension` packages the open folder on reinstall.
+In a temporary `@Grove`, `py_entry.py`, `py_bootstrap.py` and `@Py CLI` ran from a copy of the last commit. Help picked up changes to the script, its wrapper and its module only after `@Commit a Writeset` ran through that copy. The first run missed `@User Profile`. Taking the module’s path relative to the copy and looking up the profile at that path in the original `@Grove` restored it.
 
 #### Outcome
 
-##### Each Gap Has a Way to Close It
+##### Each Change Takes Effect at Commit
 
-For each ordinary workflow, a reader can find the cause, the change that would close the gap and the check. The fixes can follow separately.
+The next command or request after a save still runs the earlier version. The next one after commit gets the change.
 
 #### Work
 
-##### Starting a Command
+##### Start a Command
 
-Locate the step before `py_entry.py` where each caller can select a commit. Follow that choice through discovery, wrappers, child processes and imports. `@B Where Generated Indexes Are Kept` covers how to keep the names available.
+Choose the commit before `py_entry.py` runs. Use it through discovery, argument parsing, imports and child processes. Cover the installed launcher, `@Pycli Invoke`, `@Local Cron Switch`, `@Local Cron Tick`, `@Create a Grove Py Module` and `@GroveHost Program Py Module`. Keep the first `@Coding Agent Harness Instruction File` to directions for starting. The harness reads it before any command runs.
 
-##### Reading Instructions and Declarations
+`@B Where Generated Indexes Are Kept` asks for a new or moved Python module to import before commit. An editor can find the saved file. A command needs to look up the name where it gets the code it runs.
 
-For bundles, hooks, schedules, tables and setup, take names and contents together or read both at the selected commit. Identify the commits behind each bundle, using the commit in `@Orchard - Repository` for the files the `@Orchard` owns. Keep the machine details, `@Artifact History` and the snapshot of a `@Work Grove` separate from shared instructions.
+##### Run Tests and Build the Extension
 
-##### Running a Check or Installing a Tool
+pytest and Vitest ran saved edits. A saved edit to `@CoGrove IDE Extension Startup Ts Script` reached the VSIX. In a clean checkout at the last commit, all three picked up the edits only after commit. Give the test runners in the full `@Quality Gate` and the build in `@Install a CoGrove IDE Extension` the files from one commit. The trial reused installed packages. Check a package change too.
 
-Trace the configuration supplied to external tools as well as the code starting them. Keep the check and its rules at one commit while inspecting saved edits. On installation, take the extension source and package instructions from that commit.
+##### Install Dependencies
 
-##### Answering a Request
+`@Install Dependencies` collects committed requirements. With the same ranges, pip was handed the saved `requirements.lock` and npm read the saved `package-lock.json`, reporting `entities` 8.1.0 in place of 9.0.0. The trial intercepted pip and ran npm offline. Give each installer the committed lock when it matches. Try a change in the committed ranges that needs a new resolution and check what the installer writes.
 
-Trace the declared site and the `@Heirloom` placeholder through initial sync, a local commit, a merge and a fast-forward. `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit` can precede a second commit and skips fast-forwards. Check how both the page and the running service can take up the resulting commit while the folder declaration and password change together at sync.
+##### Serve a Page and Its Routes
+
+Caddy served a saved page. A link to a committed copy kept the edit out. Switching the link after commit worked without reload and kept the password prompt. Putting `.cache` directly in the public path gave a 404. Include the `@Heirloom` placeholder.
+
+Switching the link left `@Web Builder Route Server` on the earlier title at `/api/groves`. In a trial, `build_app(run_route=…)` chose the copy at the start of each request and the next request got the new title. `@Orchard Directory Web Builder Site` returned 500 until it could read `.cache/grovehost-sites.json` written by sync in the serving `@Grove`.
+
+Bring `@GroveHost Site Standard - Served Where It Sits`, `@GroveHost Router` and `@Web Builder Route Server - A Route Runs as the Grove Stands` into line with the result.
 
 #### Checks
 
-##### Compare a Save With a Commit
+##### Try One Ordinary Change
 
-Repeat each trial in a temporary `@Grove`. The answer should stay the same on save and change at commit. Check the private result of setup and the schema after migration. The linter should still see a saved edit to the source.
+Compare the same use before the edit, after saving and after committing. Check help, the profile, which test runs, the versions given to pip and npm, and the contents of the VSIX. A committed linter should still report a saved source edit.
 
-##### Keep the Copies Apart
+##### Follow a Request Across a Commit
 
-Compare the next bundle in a `@Work Grove` with the bundle in the `@Grove - Primary`. Only the first should reflect a commit in the `@Work Grove`. The site should stay unchanged until that work reaches the serving `@Grove`.
-
-##### Follow a Request Across a Change
-
-Start a request, then commit a change to the page and route. Repeat for the server itself. Check that the first request can finish on its version and the next uses the new commit. Check that the password still protects both paths, files outside the public folder and dotfiles stay hidden, and the site list still follows sync.
+Test a local commit, a merge and a fast-forward. A fast-forward skips `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. The earlier request can finish on its version. The next gets the new page and route. Check the password, the files a `@Visitor` can reach and a change to the synced site list.
