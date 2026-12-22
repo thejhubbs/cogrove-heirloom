@@ -122,104 +122,85 @@ The larger the bakery grows, the harder it is to ignore. It is hard to claim to 
 
 ## How a Small Bug Cascades
 
-When and how a bug too small to fix leads `@The System` to a promise it never made.
+How a small bug leads `@The System` to make a promise, and what it takes to keep it.
 
 ### The First Report, "This Commits When It Shouldn't"
 
-While looking into which files a merge can safely rebuild, an `@Agent` notices that a merge can overwrite an edit its author has not committed yet.
+A merge picked up a sentence its author was still trying out. The reviewing `@Agent` opens a `@Tension` and suggests giving the merge a folder of its own.
 
-The `@Agent` opens a `@Tension`, "Unfinished Work Lost During a Merge".
+That seems like a lot of trouble for one stray sentence.
 
-#### Verify
+### The Investigation, "Who Asked You to Sign That?"
 
-The next `@Agent` confirms the report. It comes back with a long list of ways a merge can lose an edit, or commit one that nobody meant to commit. It recommends giving the merge a separate place to rebuild its files.
+Could it happen in the course of an ordinary afternoon? The next `@Agent` tries a rename.
 
-#### The Urge to Ignore It
+An author adds a sentence asking each `@Agent` to sign its reports. They save the file. Someone else renames a card. The author thinks better of the idea and takes the sentence back out.
 
-`@The User` would rather leave it alone. The bug is small, the fix is large, and "in all these words, there's no simple explanation I can latch onto."
+The next report arrives signed.
 
-The list shows what can go wrong, but not how anyone would get there. Several of the trials only work if someone steps around the `@Workflow`s they are meant to use.
+The `@Agent` who signed it can point to the instruction. The rename rebuilt an index of instructions and committed it with the sentence inside.
 
-The `@Agent` is still convinced that something is there. The two of them set the list aside and look for the simplest way this could happen to someone on an ordinary day.
+There was no merge. The proposed fix would have left this report signed.
 
-### Understanding the `@Tension`, "The Sentence That Came Back"
+### Understanding the `@Tension`, "Which Promise Did We Break?"
 
-Someone tries out a new sentence in `@Earn the Complexity` and saves the file. Meanwhile, an `@Agent` renames a card that has nothing to do with it. The author decides against the sentence and takes it back out.
+`@Commit a Writeset` promises to leave other authors' work alone. The rename left the author's file untouched. What about the copy?
 
-Every file now matches the last commit. The next `@Agent` to arrive still receives the sentence as one of its instructions.
+`@Prepare an Agent` promises each `@Agent` the current instructions. What does "current" mean? The `@Agent` leaves two possible answers on the `@Tension`.
 
-The rename had rebuilt an index of those instructions, a `@Probe Cache`, from the files as they were saved. Then it committed the index with the sentence inside.
+1. Always read the latest saved instructions.
+2. Always read the latest committed instructions.
 
-There was no merge. A merge was only where someone first noticed the problem, and the recommended fix would have left this one exactly as it was.
+Either way, the report comes back unsigned.
 
-#### "Well, When Should It Commit?"
+The next `@Agent` asks for the report a minute earlier, just after the author saves the sentence and before anyone renames the card.
 
-As long as every part of `@The System` gives the same answer, almost any answer would do. `@The User` and the `@Agent` go from part to part and ask. Each part has an answer of its own, and each answer makes sense in isolation:
+Should that report be signed?
 
-1. "A commit holds only what its author chose to commit."
+It depends where the author put the sentence. In one file, saving it is enough. In another, it takes a rebuild of the index.
 
-2. "An index holds whatever is saved when it is rebuilt."
+`@The System - Promises - Idiomatic` says that someone who knows how one part works can predict how the next will work. Which answer can an author count on?
 
-"So when does a change count?"
+The `@Agent` finds no such promise anywhere in the `@Codex`.
 
-There is no third truth to find. Nobody has ever decided. Whoever builds the next part will have to come up with an answer of their own.
+### Bringing It to `@The User`, "When Does a Change Take Effect?"
 
-#### Why It Matters
+The signature can wait. The next `@Agent` to build a tool, serve a page or give someone instructions will have to settle this question all over again. That gets the full attention of `@The User`.
 
-One stray sentence was never going to do much harm, and `@The User` says so. "This doesn't matter because an `@Agent` is a commit behind or ahead. It matters because we don't know what we're promising."
+The `@Agent` recommends the last commit. That way an author can save a half-written rule without putting it into effect. `@The User` tries the idea on a harder case.
 
-The bug is as small as it ever was. The question behind it reaches every part of `@The System`, and it now has the full attention of `@The User`.
+"If I edit a `@Py CLI - Command`, save it and run it myself, which version runs?"
 
-### The Promise, "The System Is Its Last Commit"
+"The version in the last commit."
 
-What should the rule be? What do we want to promise?
+`@The User` chooses the last commit, even for the author. The promise goes into the `@Spec` before anyone changes the code.
 
-`@The User` answers that nothing is part of `@The System` until it is committed. They try that answer on a hard case. Someone edits a `@Py CLI - Command`, saves it and runs it. Which version runs?
+> `@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit.
 
-The committed version runs, even for its author. Most developers would expect the opposite. `@The User` chooses it anyway, because they would rather have one answer that holds everywhere than an exception for whoever expects something else.
+### The Cascade, "What Else Did We Just Promise?"
 
-`This commits when it shouldn't`
+An `@Agent` saves a change to a schedule. The job runs at the new time. Yesterday that would have passed review.
 
-Became:
+The `@Tension` grows a child for the schedule. Another takes up what a `@Visitor` sees when someone saves a page. A third asks which instructions reach the next `@Agent`.
 
-```
-`@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit.
-```
+That child has two of its own. Some instructions come through the index. Others come straight from their files.
 
-The promise goes into the `@Spec` of `@The System` before any code keeps it.
+In one pass an `@Agent` changes the index to draw from the last commit and tries the discarded sentence again. Neither a merge nor a rename brings it back.
 
-### The Cascade, "What Else Breaks It?"
+The original bug is fixed. Most of the work is still ahead.
 
-`@The User` looks back over everything the investigation has turned up. "Had this been followed faithfully, none of these leaf issues would exist."
+### Keeping the Promise
 
-Every part can now be held to the same promise. The `@Tension` takes its name from the promise and grows children, each one small enough to work through on its own.
+In the next pass, `@Prepare an Agent` learns to take the rest of its instructions from that same commit.
 
-> "The System Is Its Last Commit"
->> "When a Hook Can Stop the Work"
->> "What a Writeset and a Merge Have in Common"
->> "Who Keeps the Private Part of a Writeset"
->> "What It Means to Commit a Change"
->> "Serve Only What Is Committed"
->> "Leave Every Draft With Its Author"
+A fresh `@Agent` tries both routes together. Ask for a date in one file and a signature in the other. Save both and commit just the signature.
 
-The work starts with the child that seems to have the least to do with the bug. Rebuilding an index is built into the merge. Before it can come out, `@Heading Hook` needs a way to say what runs before the work, what runs after it, and what a failure can stop.
+The report arrives signed and undated.
 
-Once `@Heading Hook` can say that, the next changes have somewhere to go. A merge and `@Commit a Writeset` keep the same promises. An index is rebuilt from the commit. A private setting takes effect when its author commits it. `@System Probe` reads the last commit unless someone asks for the files on disk.
+As the tree shrinks, a reader returning to the parent tries the same test across `@The System`. Change a schedule and edit a page. Commit just the schedule. The job runs at the new time. The `@Visitor` still sees the old page.
 
-The sentence in `@Earn the Complexity` can no longer come back, and it took no special case to stop it.
+`@The User` tries the harder case, too. The edit to their own `@Py CLI - Command` takes effect on commit.
 
-### Back to the First Report, "Leave Every Draft With Its Author"
+Once the whole `@Grove` keeps the promise, the `@Tension` disappears.
 
-One child still holds the original report, that a merge can take an edit that belongs to someone else. By now it has been researched, designed and marked ready to build.
-
-`@The User` asks who this happens to. It takes two authors working at the same moment, in exactly the wrong order. The trials can make it happen, but nobody can point to work that was lost in ordinary use.
-
-At `@Grove Maturity - Pre-Alpha`, that is not worth building around. The child is closed, to be taken up again if `@Agent`s regularly have to untangle each other's work.
-
-`@The User` was right that the bug was too small to fix. The `@Agent` was right that something was there.
-
-### What Stays Open, "Catching Up"
-
-As the children are finished, what is left of them folds back into the parent, until the `@Tension` is a single card again. A `@Py CLI - Command` can still run an edit that was only saved. A saved page can still be on the web before anyone commits it.
-
-Before the promise, that was just how `@The System` worked. Now anyone can hold it up to the `@Spec` and see what is left to do.
+Months later an `@Agent` building a new tool needs to know when a change to its settings should take effect. The answer is in the `@Spec` of `@The System`. Nobody has to tell the story of the signature.
