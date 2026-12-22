@@ -40,7 +40,7 @@ The `@Agent` has found `@Tension` - two valid truths, that don't meet in the mid
 
 ### Understanding The Tension, "The Owner Sells When They Want"
 
-A new `@Agent` opens an investigation and continues on with its work. The next `@Agent` picks up the thread. It goes further, tracing through each step in order, and finds `@<Confirm an Order by Phone>`, which is the actual confirmation step. 
+A new `@Agent` opens an investigation and continues on with its work. It goes further, tracing through each step in order, and finds `@<Confirm an Order by Phone>`, which is the actual confirmation step. 
 
 `@The User` calls the customer, verifies the order, and usually doesn't have a problem meeting on Monday, even if they don't open the shop. 
 
