@@ -70,7 +70,7 @@ One proposal uses existing `@Probe Cache` declarations and `@Asset - Assets Tabl
 
 ### What Must Be Settled Before the Merge Closes?
 
-`@B What a Writeset and a Merge Have in Common` settles when to regenerate caches. If installation fails offline, the merge may already have committed an obsolete lock. One proposal separates resolving versions from installing packages in `@Install Dependencies` and blocks `@Make a Landing` until resolution succeeds.
+`@Grove Version Control - Commit` regenerates the caches after the merge commit. If installation fails offline, the merge may already have committed an obsolete lock. One proposal separates resolving versions from installing packages in `@Install Dependencies` and blocks `@Make a Landing` until resolution succeeds.
 
 ### Which Parts of a File Can Be Rewritten?
 

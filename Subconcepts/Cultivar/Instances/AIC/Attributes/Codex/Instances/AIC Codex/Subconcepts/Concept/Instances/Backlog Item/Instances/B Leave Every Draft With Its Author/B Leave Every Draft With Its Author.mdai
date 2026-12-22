@@ -102,7 +102,7 @@ Two authors regularly need to change different parts of a file and waiting for o
 
 ##### Freeze the Resolutions
 
-Have `@Grove Version Control Py Module` keep the reviewed parents and affected paths from opening through either exit. Have `@Version Control Merge` build the result from those parents and the accepted resolutions, including deliberate deletions. `@B What a Writeset and a Merge Have in Common` covers regeneration after the merge commit. `@C Generated Files in a Merge` covers which committed choices a generator can recover.
+Have `@Grove Version Control Py Module` keep the reviewed parents and affected paths from opening through either exit. Have `@Version Control Merge` build the result from those parents and the accepted resolutions, including deliberate deletions. `@Grove Version Control - Commit` covers regeneration after the merge commit. `@C Generated Files in a Merge` covers which committed choices a generator can recover.
 
 ##### Protect Both Exits
 
