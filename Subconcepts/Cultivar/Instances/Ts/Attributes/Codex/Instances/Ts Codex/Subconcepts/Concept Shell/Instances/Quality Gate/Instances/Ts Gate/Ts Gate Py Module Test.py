@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 import ts_gate_py_module
+import version_control_py_module
 
 
 _ROOT = ts_gate_py_module._GROVE_FOLDER_ROOT
@@ -153,6 +154,21 @@ def test_each_row_of_the_waived_advisory_table_is_an_advisory_id() -> None:
 	assert ts_gate_py_module._waived_advisories(spec) == {"GHSA-fc5q-39xc-vjpf"}
 	bare = ts_gate_py_module.MdaiFile.from_text("# Scratch\n\n---\n\n## Body\n\nNothing waived.\n")
 	assert ts_gate_py_module._waived_advisories(bare) == set()
+
+
+def test_an_audit_waiver_takes_effect_at_commit(test_grove: Path, monkeypatch) -> None:
+	# An empty package list makes any waiver stale and runs no external audit.
+	monkeypatch.setattr(ts_gate_py_module, "_package_roots", lambda: [])
+	monkeypatch.setattr(ts_gate_py_module.shutil, "which", lambda name: name)
+	path = next(test_grove.rglob("Ts Gate.mdai"))
+	path.write_text(path.read_text().replace(
+		"## Waived Advisory Table\n", "## Waived Advisory Table\n\n### GHSA-fc5q-39xc-vjpf\n\n#### Reason\n\nTest.\n"
+	))
+	assert ts_gate_py_module._npm_audit_findings() == []
+	rel = path.relative_to(test_grove).as_posix()
+	version_control_py_module.commit_paths([rel], message="Waive the advisory")
+	(finding,) = ts_gate_py_module._npm_audit_findings()
+	assert (finding.code, finding.path) == ("advisory-waiver-stale", rel)
 
 
 def _shape(signature) -> tuple:

@@ -70,7 +70,7 @@ str
 
 ##### Description
 
-The `@Grove - Path` of the file that answers for a failed run.
+The `@Grove - Path` of the file that answers for a failed run. When this path is an argument in `command`, the tool receives a temporary copy from the last commit. It reads the source files in the folder.
 
 ##### Required
 

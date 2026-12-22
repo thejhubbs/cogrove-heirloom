@@ -6,6 +6,7 @@ import pytest
 import py_bootstrap
 
 import py_linter_py_module
+import version_control_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -37,9 +38,9 @@ def test_a_missing_tool_names_the_install(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 # The tool is installed, but its settings are broken.
-def test_a_failed_run_names_the_configuration(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	(tmp_path / "pyproject.toml").write_text("[tool.ruff.lint]\nselect = [invalid]\n", encoding="utf-8")
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+def test_a_failed_run_names_the_configuration(test_grove: Path) -> None:
+	(test_grove / "pyproject.toml").write_text("[tool.ruff.lint]\nselect = [invalid]\n", encoding="utf-8")
+	version_control_py_module.commit_paths(["pyproject.toml"], message="Break the configuration")
 	(finding,) = py_linter_py_module.lint()
 	assert (finding.path, finding.code, finding.severity) == ("pyproject.toml", "tool-unread", "error")
 	assert not finding.marked_by_extension
@@ -125,6 +126,19 @@ def test_ruff_and_named_arguments_report_together(test_grove: Path) -> None:
 		(shelf + "Loan.py", 1, 1, "F401", "error", True),
 		(shelf + "Loan.py", 3, 3, "named-arguments", "error", False),
 	]
+
+
+def test_ruff_checks_the_saved_source_with_the_committed_configuration(test_grove: Path) -> None:
+	shelf = _stage_shelf(test_grove)
+	config = test_grove / "pyproject.toml"
+	config.write_text(config.read_text() + '\nextend-ignore = ["F401"]\n')
+
+	def codes() -> set[str]:
+		return {finding.code for finding in py_linter_py_module.lint() if finding.path == shelf + "Loan.py"}
+
+	assert codes() == {"F401", "named-arguments"}
+	version_control_py_module.commit_paths([config.name], message="Allow unused imports")
+	assert codes() == {"named-arguments"}
 
 
 # A syntax error in a second file leaves the first file's findings intact.

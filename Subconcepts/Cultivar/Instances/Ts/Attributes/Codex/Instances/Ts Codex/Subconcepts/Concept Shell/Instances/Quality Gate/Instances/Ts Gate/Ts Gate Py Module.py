@@ -183,7 +183,9 @@ def _npm_audit_findings() -> list[_Finding]:
 	npm = shutil.which("npm")
 	if npm is None:
 		return [_Finding(path=_PACKAGE_JSON, code="tool-missing", message="npm is not on PATH; install Node.js and run again")]
-	spec = MdaiFile.from_stem(_GATE_STEM)
+	source = py_lib_py_module.CommittedFiles()
+	path = source.named(f"{_GATE_STEM}.mdai")
+	spec = MdaiFile.from_text(source.read_text(path))
 	waived = _waived_advisories(spec)
 	reported: set[str] = set()
 	findings: list[_Finding] = []
@@ -222,7 +224,7 @@ def _npm_audit_findings() -> list[_Finding]:
 					message=f"{via.get('severity')} in {via.get('name')}: {via.get('title')}",
 				)
 			)
-	spec_path = py_lib_py_module.grove_path(Path(__file__).with_name(f"{_GATE_STEM}.mdai"))
+	spec_path = py_lib_py_module.grove_path(path)
 	for advisory_id in sorted(waived - reported):
 		row = spec.get_mdai_heading(_WAIVED_ADVISORY_TABLE, advisory_id, required=False)
 		line = row.line if row is not None else None

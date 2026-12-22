@@ -2,7 +2,9 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable
+from contextlib import ExitStack
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import py_bootstrap
 
@@ -18,16 +20,30 @@ def run_linter(
 	config: str,
 	translate: Callable[[list[dict]], list[Finding]],
 ) -> list[Finding]:
-	try:
-		if command is None:
-			raise FileNotFoundError("missing installation")
-		result = subprocess.run(command, cwd=py_bootstrap.GROVE_FOLDER_ROOT, stdout=subprocess.PIPE, stderr=sys.stderr)
-	except OSError as exc:
-		return [Finding(
-			path=dependency,
-			code="tool-missing",
-			message=f"Cannot start {tool} ({exc}). Run `pycli install_dependencies_py_script`.",
-		)]
+	with ExitStack() as cleanup:
+		if command and config in command:
+			try:
+				source = py_lib_py_module.CommittedFiles()
+				text = source.read_text(source.root / config)
+				# Under the Grove so ESLint can import its packages from node_modules.
+				cache = source.root / ".cache"
+				cache.mkdir(exist_ok=True)
+				folder = cleanup.enter_context(TemporaryDirectory(dir=cache))
+				path = Path(folder) / Path(config).name
+				path.write_text(text, encoding="utf-8")
+				command = [str(path) if arg == config else arg for arg in command]
+			except (OSError, RuntimeError, UnicodeError) as exc:
+				return [Finding(path=config, code="tool-unread", message=f"Cannot prepare {config} for {tool}: {exc}")]
+		try:
+			if command is None:
+				raise FileNotFoundError("missing installation")
+			result = subprocess.run(command, cwd=py_bootstrap.GROVE_FOLDER_ROOT, stdout=subprocess.PIPE, stderr=sys.stderr)
+		except OSError as exc:
+			return [Finding(
+				path=dependency,
+				code="tool-missing",
+				message=f"Cannot start {tool} ({exc}). Run `pycli install_dependencies_py_script`.",
+			)]
 
 	# A clean run has a readable report, even when the report is an empty list.
 	try:

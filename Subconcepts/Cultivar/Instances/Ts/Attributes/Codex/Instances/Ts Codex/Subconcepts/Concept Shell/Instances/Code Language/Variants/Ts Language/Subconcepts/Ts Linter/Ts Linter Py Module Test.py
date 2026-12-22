@@ -5,6 +5,7 @@ import pytest
 import py_bootstrap
 
 import ts_linter_py_module
+import version_control_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -36,9 +37,8 @@ def test_a_missing_tool_names_the_install(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 # The local program exits before it can write anything.
-def test_a_failed_run_names_the_configuration(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	tool = tmp_path / "node_modules/.bin/eslint"
+def test_a_failed_run_names_the_configuration(test_grove: Path) -> None:
+	tool = test_grove / "node_modules/.bin/eslint"
 	tool.parent.mkdir(parents=True)
 	tool.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
 	tool.chmod(0o755)
@@ -79,6 +79,19 @@ def test_eslint_recognises_callbacks_by_binding_and_preserves_other_findings(tes
 		(shelf + "Warning.ts", 1, 1, "lint", "warning"),
 	]
 	assert all(f.marked_by_extension for f in here)
+
+
+def test_eslint_checks_the_saved_source_with_the_committed_configuration(test_grove: Path) -> None:
+	shelf = _stage_shelf(test_grove)
+	config = test_grove / "eslint.config.mjs"
+	config.write_text(config.read_text().replace('"cogrove/named-arguments": "error"', '"cogrove/named-arguments": "off"'))
+
+	def codes() -> set[str]:
+		return {finding.code for finding in ts_linter_py_module.lint() if finding.path.startswith(shelf)}
+
+	assert "named-arguments" in codes()
+	version_control_py_module.commit_paths([config.name], message="Allow positional arguments")
+	assert codes() == {"parse-error", "@typescript-eslint/no-unused-vars", "lint"}
 
 
 # ---------------------------------------------------------------------------

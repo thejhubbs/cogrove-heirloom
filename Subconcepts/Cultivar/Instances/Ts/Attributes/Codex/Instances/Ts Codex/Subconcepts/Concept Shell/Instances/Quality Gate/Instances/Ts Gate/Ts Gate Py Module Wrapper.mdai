@@ -40,7 +40,7 @@ list[quality_gate_py_module.Check]
 
 ### npm audit
 
-`full`. `npm audit --json` at the `@Grove` `@Folder - Root` and beside every `package.json` under `Subconcepts/Cultivar/Instances`, read from the report and never from the exit code. Each high or critical advisory that `@Ts Gate - Waived Advisory Table` does not hold is an `error` on the line of its package in `package-lock.json`, and its code is the id of the advisory. A waived id that no package reports any longer is a `warning` on its row of `@Ts Gate - Waived Advisory Table`.
+`full`. `npm audit --json` at the `@Grove` `@Folder - Root` and beside every `package.json` under `Subconcepts/Cultivar/Instances`, read from the report and never from the exit code. Only the waivers in the last commit apply. Each high or critical advisory that `@Ts Gate - Waived Advisory Table` does not hold is an `error` on the line of its package in `package-lock.json`, and its code is the id of the advisory. A waived id that no package reports any longer is a `warning` on its row of `@Ts Gate - Waived Advisory Table`.
 
 ### `@Ts Module Wrapper`
 
