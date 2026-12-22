@@ -52,10 +52,6 @@ During the investigation, the renderer produced six entries in `.vscode/extensio
 
 `@Sync a Grove Py Module` can ask the caller for cache paths and the receiving folder to regenerate them. The two copies can have different declarations.
 
-### Regeneration Can Overwrite an Unrelated Edit
-
-The sync trials also exposed `@B Leave Every Draft With Its Author`. Protecting unfinished edits matters however we classify the files.
-
 ---
 
 ## Open Questions
