@@ -1,31 +1,41 @@
 # Current State After the Work Lands
 
-`@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets whoever takes up the card next start from what is known today. An `@Agent` can arrive between tasks on the same card.
+`@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets whoever takes up the card next start from what is known today. The two accounts can come apart while the work is still ahead.
 
 ---
 
 ## Knowledge
 
-`@B Where Generated Indexes Are Kept - Work - Find Python Modules by File Name - Current State` says that `py_bootstrap.py` reads `@Module Probe Cache Output` and `@Script Probe Cache Output`. The task replaces both indexes with a walk of the tree at each start.
+`@B Where Generated Indexes Are Kept - Work - Let a Probe Return What It Read - Current State` says that `scan_system_probe_records` in `@System Probe Py Module` drops the text it reads. That still holds by default. Since `362e18c0`, a caller can keep the text with `include_text=True`. The proposed `--read` is still missing from `@System Probe Py Script Wrapper`.
 
-Suppose the first three tasks have landed. An `@Agent` arrives to keep the TypeScript map local. Neither index is there to open. The reader can still open `py_bootstrap.py` under the same name and find code that works differently.
+`@B Where Generated Indexes Are Kept - Work - Keep the TypeScript Map Local - Current State` names the readers of `tsconfig.paths.json`. Since `83037935`, `_tsc_findings` in `@Ts Gate Py Module` also reads the map from the last commit and copies it beside the compiler settings in a temporary folder.
+
+Between `51b1d0cf` and `942e079a`, the card stayed as written through both changes. Every name still resolves. One task has less left to do than the card suggests. The other has another reader to account for.
 
 ---
 
 ## Simplicity
 
-Writing out the old names in plain words would leave the reader with the same puzzle. The account of how Python finds a `@Py Module` is accurate for the day the task began. How does the next reader know which tasks still describe the code they have in front of them?
+Suppose `@B Where Generated Indexes Are Kept - Work - Find Python Modules by File Name` has landed and the TypeScript work is next. The Python indexes are gone. A reviewer can still open `py_bootstrap.py` at `942e079a`. In a trial with that loader, two index entries for one name stopped startup. With one entry and a second copy in the tree, the loader took the indexed file.
+
+The old code cannot tell the reviewer why the new loader should wait until import to reject a duplicate. `@B Where Generated Indexes Are Kept - Decisions - Fail a Duplicate When Its Name Is Imported` tells what happened when a trial checked the whole tree at startup. One uncommitted copy stopped even `@System Probe`.
 
 ---
 
 ## Impact
 
-Someone reviewing the Python change can learn from the card that a committed duplicate used to stop every `@Py CLI - Command` at startup. Someone starting the TypeScript task could read the same account and go looking for missing indexes. We have yet to see either reader take up the card between those tasks.
+We could trace the TypeScript task without opening either Python index. In a trial at `942e079a`, we simulated a commit missing only `tsconfig.paths.json`. `_tsc_findings` raised `FileNotFoundError` before `tsc` ran. Writing a local map before the check would still leave the check looking for the committed copy.
+
+We have yet to see either reader take up the card between those tasks.
 
 ---
 
 ## Reach
 
-`@Names on a Backlog Card` needs to know what a name in a finished task should still lead a reader to. Try taking up the next task and reviewing the last one with the same card.
+A `@Work Task` that serves as a `@New Cultivar Form - Prerequisite` leaves the form as soon as the work lands.
 
-While the rest of the card is open, what would either reader lose if the only account of how the code used to work were in the history?
+On `@Dev Branch`, `a251089e` replaced an earlier task on `@A The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. `@A The System Is Its Last Commit - Findings - Checks on Saved Files` keeps the result for `@Ts Gate`. The same change that brought the check into line with the last commit left the TypeScript task on the other card out of date.
+
+For `@Names on a Backlog Card`, try following `@Ts Gate` from each card. `@Ts Gate Py Module Wrapper - checks - typecheck` now promises that the map and the compiler settings come from one commit. The task still calls for taking the map out of the history.
+
+When other work changes what remains to be done, what does the next reader need the card to say today, and what can a reviewer safely leave to the history?
