@@ -330,7 +330,7 @@ def find_mentions(
 		# A constant holds no word that only opens it: the `PR` of `_CULTIVAR`.
 		if in_names and match.group().isupper() and re.match(r"[A-Z](?![a-z])", text[end:]):
 			continue
-		# A word between quote marks is the word itself, named and not used.
+		# Mark the punctuation around the match. The reviewer judges its meaning.
 		quoted = (
 			not in_names
 			and start > 0

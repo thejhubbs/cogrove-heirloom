@@ -1,0 +1,31 @@
+# Artifacts Are Treated Inconsistently
+
+A single `@Artifact` can hold both a description of a mailbox and the address used to sign in. A writer can improve the description. Rewording the address could send the reader to a different account.
+
+---
+
+## Knowledge
+
+`@Artifact Standard - Private` says where an `@Artifact` is kept and who shares its history. `@Artifact Standard - Shape` leaves the contents to its parent.
+
+`@Review a System Term Digest - Scope - Source Files - Each Artifact` includes the whole file. `@Check for Forbidden Words - What Is Read` leaves the whole file out. In a trial mailbox, the description mentioned "site" and the sign-in address was `site@example.org`. Both matches came back as `artifact` and `Forbids`. A copy outside `Artifacts/` drew a warning on each line.
+
+---
+
+## Simplicity
+
+The words in both places could have been written by the same person. What matters to the next reader is what would change if either line were edited.
+
+---
+
+## Impact
+
+Skipping the file loses advice on the description. Following that same advice on the address changes a value the provider has to recognize. Neither outcome depends on whether anyone was quoted.
+
+`@C Where DaySteward Keeps Its Sync State` gives a different cost of treating the file as a whole. Preferences and read times share a file. A draft of the preferences can hold up a sync, and restoring old preferences can bring back old read times.
+
+---
+
+## Reach
+
+Try the same question on a personal note, the limits of a grant under `@AI Risk Acceptance - Acceptance - Reach` and the settings in `@User Profile`. What can a reader safely assume from the fact that a file is an `@Artifact`, and what must they learn from the purpose of each part?

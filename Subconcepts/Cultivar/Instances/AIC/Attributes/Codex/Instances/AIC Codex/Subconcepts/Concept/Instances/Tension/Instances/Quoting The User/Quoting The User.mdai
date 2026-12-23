@@ -14,6 +14,8 @@ The missing promise here is *No Quoting*. `@The System` should never quote `@The
 
 `@House Voice - Promises - One Writer` and `@Agent Standard - Decide Over Defer - What The User Wrote` already give every writer's prose the same standing.
 
+The first case was a personal list of words to remove elsewhere. Protecting the list by asking who wrote it gave every other sentence by that writer a reason to stay. At `83040b6f` the review already protected quotations from any speaker, and the rule for "site" singled out the words of `@The User`. At `6199c66a` the digest carried that exception into shared backlog cards.
+
 `@The User` confirmed that the invented names came from an example in `@AI Chat` asking where the promise about the last commit belonged. An `@Agent` copied the example word for word onto `@A The System Is Its Last Commit`. The note was already on disk when `@Start a Session` first saved it in `@Artifact History`. We still don't know what prompted the copy.
 
 ---
@@ -34,12 +36,12 @@ At `6199c66a` the question still stood at the foot of the card. At `9453bc3e` an
 
 ## Reach
 
-`@Quotations in System Term Reviews` asks where the writer of a sentence still determines whether it gets reviewed.
+`@Review a System Term - By Judgment` keeps the spellings a list needs and judges an instruction by its meaning. Changing the writer of either leaves the judgment alone.
 
 `@What Consent Needs to Capture` shows how the next `@Agent` can tell what a grant covers without keeping a reply. A refusal ends the current attempt and stays unwritten.
 
 `@Intent in Creation and Setup` distinguishes the rule that selects a note from the note itself. The next `@Agent` needs to know which notes to bring in. The reader of a note needs its text intact.
 
-Give `@Quotations in System Term Reviews` an investigative pass of its own before changing that practice. Leave the findings on the child, including anything that calls *No Quoting* into question.
+`@System Term Is a Mess` asks what the tools can tell from punctuation. `@Artifacts Are Treated Inconsistently` asks what a reader can tell from the kind of file. Both questions stand even when the writer is unknown.
 
 If the conversation disappeared, could the next `@Agent` still make the same decision, respect the same limit and carry out the same intent?

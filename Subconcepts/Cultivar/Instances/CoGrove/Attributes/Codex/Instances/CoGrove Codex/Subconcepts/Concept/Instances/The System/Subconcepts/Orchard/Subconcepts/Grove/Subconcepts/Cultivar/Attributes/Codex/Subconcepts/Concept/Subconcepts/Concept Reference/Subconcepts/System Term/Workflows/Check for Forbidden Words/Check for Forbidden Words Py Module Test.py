@@ -82,7 +82,7 @@ def test_an_absolute_path_is_read_as_its_grove_path(shop: Path) -> None:
 	assert [finding["path"] for finding in findings] == [_NOTES_PATH]
 
 
-# The notes kept as an Artifact may quote The User, and are left out.
+# The check skips a file under Artifacts even when the same prose would draw a warning elsewhere.
 def test_an_artifact_is_left_out(shop: Path) -> None:
 	assert check_for_forbidden_words_py_module.check_for_forbidden_words([_ARTIFACT_PATH]) == []
 

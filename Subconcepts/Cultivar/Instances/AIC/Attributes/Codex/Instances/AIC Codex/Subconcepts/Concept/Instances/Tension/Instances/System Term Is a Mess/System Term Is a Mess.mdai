@@ -1,0 +1,35 @@
+# System Term Is a Mess
+
+A reviewer needs to find a word, understand what it means and decide what to do with it. Sometimes the tool that finds the word has already made part of that decision.
+
+---
+
+## Knowledge
+
+`@System Term - Catch` gives the reviewer words to look for. `@System Term - Forbids` gives the writer a reason to reword a use. `@Review a System Term - What a Mention Ends As` asks the reviewer to read the sentence. `@Check for Forbidden Words` advises the writer while the change is fresh.
+
+In ordinary prose, try `Find the word "site".` and `Build the "site" for this application.` The spelling is the point of the first instruction. The second describes something to build.
+
+`@Review a System Term Py Script Wrapper` lists both as `quoted` and `Forbids`. `@Check for Forbidden Words` flags neither. Moving the marks to the ends of the second sentence gives `prose` and a warning. Changing the writer makes no difference.
+
+---
+
+## Simplicity
+
+`@System Term Standard - Line of Words` gives the list a shape a program can recognize. The list has to keep the spellings the reviewer is looking for. Does that explain every place the tools leave those spellings alone?
+
+---
+
+## Impact
+
+In a trial file named `Book as a System Term.mdai`, `@Review a System Term Py Module Wrapper - list_mentions` left out the list under Catch. It also left out the instruction to build when the same word stood between double quotation marks in the explanation. A reviewer relying on the listing never saw that sentence.
+
+A narrower test could leave out just the lines of words. That still leaves the question of how to treat a spelling named in ordinary prose.
+
+---
+
+## Reach
+
+On a copy of `@A The System Is Its Last Commit`, removing the directive supplied by `@Backlog Item File Template` exposed a warning for "site" in the last instruction about testing a request. The full review found it either way. `@Artifacts Are Treated Inconsistently` gives another case where the two readers see different things.
+
+Which decisions can the tools make from the shape of a mention, and which ones need a reader who understands the sentence?

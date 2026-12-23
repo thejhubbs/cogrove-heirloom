@@ -110,7 +110,7 @@ str
 
 ### quoted
 
-True where the word stands between quote marks: the word itself, named and not used.
+True when a match outside a name has a double quotation mark immediately on each side. The reviewer judges what the word means.
 
 #### Type
 
@@ -450,7 +450,7 @@ list[Mention]
 
 ## forbidden_mentions
 
-Each place the Prose of an `@Mdai File` holds a word that a line of words under `@System Term - Forbids` lists, in its body, an `@Mdai Heading` or an `mdai` fence. This is what `@Check for Forbidden Words` reports. A name in code is Code and holds none, a quoted word is named and not used, and a fence with no tag says nothing of its language.
+Each match for a word under `@System Term - Forbids` whose `place` is `prose`, `mdai heading` or `mdai fence`. These are the matches `@Check for Forbidden Words` reports in the files it reads. A match listed as `quoted` draws no warning.
 
 ### Use
 

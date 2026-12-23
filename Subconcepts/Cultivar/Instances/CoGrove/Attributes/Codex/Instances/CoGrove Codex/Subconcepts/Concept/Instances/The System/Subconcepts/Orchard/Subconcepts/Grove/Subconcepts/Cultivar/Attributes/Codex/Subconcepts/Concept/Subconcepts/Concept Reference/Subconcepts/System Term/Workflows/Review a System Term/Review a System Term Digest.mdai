@@ -28,7 +28,7 @@ Especially, but not limited to, needlessly using the word in a test string when 
 
 #### Each `@Backlog Item`
 
-A card may be the first place an `@Agent` meets a term. Keep the words of `@The User` as `@Review a System Term - What a Mention Ends As - A Quote` directs.
+A card may be the first place an `@Agent` meets a term. Apply `@Review a System Term - By Judgment` to the prose on the card. Keep the intent of the request clear as the wording changes.
 
 ### `@The User` Facing Text
 

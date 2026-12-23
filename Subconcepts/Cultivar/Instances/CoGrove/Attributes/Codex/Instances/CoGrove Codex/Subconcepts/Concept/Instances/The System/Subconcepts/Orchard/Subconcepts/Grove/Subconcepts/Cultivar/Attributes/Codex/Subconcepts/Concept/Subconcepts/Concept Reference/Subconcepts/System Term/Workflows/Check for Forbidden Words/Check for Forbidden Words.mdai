@@ -20,7 +20,7 @@ Each file is read on its own, when it changes. A word that a `@System Term` come
 
 The prose of each `@Mdai File` is read as `@System Term Py Module Wrapper - forbidden_mentions` reads it, each `@Mdai Heading` and each `mdai` fence included.
 
-An `@Artifact` may quote `@The User`, so `@Review a System Term` reads it and this check leaves it out. A file that carries either form of `@Mdai Linter Standard - No-Lint Directive` is left out as well.
+This check skips each `@Artifact`. `@Review a System Term` includes it. A file that carries either form of `@Mdai Linter Standard - No-Lint Directive` is also left out of this check.
 
 ---
 

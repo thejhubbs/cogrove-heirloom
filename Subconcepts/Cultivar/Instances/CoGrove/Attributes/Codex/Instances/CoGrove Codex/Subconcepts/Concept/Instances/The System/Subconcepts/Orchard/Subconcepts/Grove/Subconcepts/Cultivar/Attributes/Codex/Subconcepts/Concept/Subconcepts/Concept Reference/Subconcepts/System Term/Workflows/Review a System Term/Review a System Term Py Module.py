@@ -146,7 +146,7 @@ def _code_mentions(
 			+ name_view[end:]
 		)
 	# The quote marks around a whole string are its own, so a string that is
-	# only the word is a string. A `@Comment` that names the word is `quoted`.
+	# only the word is a string. In a `@Comment`, the marks give `quoted`.
 	return (
 		[
 			replace(mention, place="quoted") if mention.quoted else mention
@@ -177,7 +177,7 @@ def _file_rows(
 			text, terms=(term,), in_names=True
 		)
 		if name.endswith(_SYSTEM_TERM_SUFFIX):
-			# A `@System Term` lists its words in quote marks, and that is no use of them.
+			# This skips the lists in a `@System Term` and any other match between marks here.
 			mentions = [mention for mention in mentions if not mention.quoted]
 		if py_lib_py_module.is_artifact_path(rel):
 			mentions = [replace(mention, place="artifact") for mention in mentions]

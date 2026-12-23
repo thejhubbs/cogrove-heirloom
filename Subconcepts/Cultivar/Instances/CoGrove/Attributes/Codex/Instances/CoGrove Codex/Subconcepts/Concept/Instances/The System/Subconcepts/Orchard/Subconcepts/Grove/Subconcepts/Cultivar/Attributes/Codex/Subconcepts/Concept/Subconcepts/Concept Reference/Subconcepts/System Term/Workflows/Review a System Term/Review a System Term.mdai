@@ -6,11 +6,7 @@ A read of each place one word is written, and each word written for it, so that 
 
 ## What a Mention Ends As
 
-A mention is sorted by what it means, before the word it is written with. It ends the first of these ways that holds.
-
-### A Quote
-
-It is part of what someone said, kept word for word in a file, as an answer of `@The User` that a `@Backlog Item` holds. It stays as it is written, whatever it means.
+Judge each mention by what it means where it stands. The same instruction gets the same review whoever wrote it, even when it repeats what someone said. Take the first outcome below that fits the use.
 
 ### Its `@Concept Reference`
 
@@ -43,6 +39,8 @@ Its meaning is not certain. It stays as it is written, and goes back to `@The Us
 ---
 
 ## By Judgment
+
+Quotation marks alone cannot tell whether the writer is naming a word or using it. A `@System Term Standard - Line of Words` gives the spellings to look for. Keep those spellings when reviewing the prose around the list. In an instruction, the same word between marks can name a `@Concept`.
 
 Each mention is read where it stands, and its sentence is reworded where the `@Concept Reference` needs it. None is changed by search and replace.
 
