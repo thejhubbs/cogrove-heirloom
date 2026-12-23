@@ -8,7 +8,7 @@
 
 `@B Where Generated Indexes Are Kept - Work - Let a Probe Return What It Read - Current State` says that `scan_system_probe_records` in `@System Probe Py Module` drops the text it reads. That still holds by default. Since `362e18c0`, a caller can keep the text with `include_text=True`. The proposed `--read` is still missing from `@System Probe Py Script Wrapper`.
 
-`@B Where Generated Indexes Are Kept - Work - Keep the TypeScript Map Local - Current State` names the readers of `tsconfig.paths.json`. Since `83037935`, `_tsc_findings` in `@Ts Gate Py Module` also reads the map from the last commit and copies it beside the compiler settings in a temporary folder.
+`@B Where Generated Indexes Are Kept - Work - Keep the TypeScript Map Local - Current State` names the readers of `tsconfig.paths.json`. Since `83037935`, `_tsc_findings` also reads the map from the last commit and copies it beside the compiler settings in a temporary folder.
 
 Between `51b1d0cf` and `942e079a`, the card stayed as written through both changes. Every name still resolves. One task has less left to do than the card suggests. The other has another reader to account for.
 
@@ -34,8 +34,8 @@ We have yet to see either reader take up the card between those tasks.
 
 A `@Work Task` that serves as a `@New Cultivar Form - Prerequisite` leaves the form as soon as the work lands.
 
-On `@Dev Branch`, `a251089e` replaced an earlier task on `@A The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. `@A The System Is Its Last Commit - Findings - Checks on Saved Files` keeps the result for `@Ts Gate`. The same change that brought the check into line with the last commit left the TypeScript task on the other card out of date.
+On `@Dev Branch`, `a251089e` replaced an earlier task on `@A The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. `@A The System Is Its Last Commit - Findings - Checks on Saved Files` keeps the result. The TypeScript check now takes the compiler settings and the map from one commit.
 
-For `@Names on a Backlog Card`, try following `@Ts Gate` from each card. `@Ts Gate Py Module Wrapper - checks - typecheck` now promises that the map and the compiler settings come from one commit. The task still calls for taking the map out of the history.
+For `@Names on a Backlog Card`, follow the same check from `@B Where Generated Indexes Are Kept - Findings - TypeScript Tools Can Work From an Ignored Map`. The trial passed before `83037935`. The change that settled how the check reads its settings on one card left the other relying on a trial of the earlier code.
 
 When other work changes what remains to be done, what does the next reader need the card to say today, and what can a reviewer safely leave to the history?
