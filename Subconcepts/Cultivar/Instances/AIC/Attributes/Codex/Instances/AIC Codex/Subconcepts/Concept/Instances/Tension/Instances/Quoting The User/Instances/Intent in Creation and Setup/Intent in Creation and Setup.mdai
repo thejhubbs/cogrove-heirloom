@@ -1,35 +1,37 @@
 # Intent in Creation and Setup
 
-An invitation to speak naturally can read like an instruction to copy the reply. The same phrase can reach both the person describing what they want and the `@Agent` writing it down.
+An invitation to describe a change in everyday language can read like an instruction to copy the reply. A reader coming back to the file needs to know what to build or which choice to make.
 
 ---
 
 ## Direction
 
-An `@Agent` should capture the intent of `@The User` in terms the next reader can act on. For a page, say who opens it and what they come to do. For a calendar, say which events to bring in and which to leave out. Where the choice of words matters, describe the wording the finished work needs.
+`@The User` sets the purpose and can describe it however they like. An `@Agent` writes what the next reader needs to act on it, in `@House Voice`. Try the same request in different words. What should change in the result?
 
 ---
 
-## Knowledge
+## Checklist
 
-`@New Cultivar Form File Template - Format - Charter` asks for the purpose in the words of `@The User`. The same phrasing reaches the templates for describing a web page and setting up the calendar, inbox and notebook.
+### Purpose
+
+`@New Cultivar Form File Template - Format - Charter` asks for the original words. That section can become the `@Charter` itself. State what the person should be able to do. Tell each `@New Cultivar Form - User Story` from that person's point of view.
+
+`@Orchard - Takes Part in Grove Setup` asks for an answer about the computer. Put the purpose that will guide the next installation in its `@Charter`.
+
+### A Web Page
+
+In Web Builder, follow the notes through creation and later changes to the description a reader will find in the `@Instance`. The template asks for the words of `@The User`. Can a reader tell who opens the page, what they come to do and how the page should look?
+
+### Rules and Exceptions
+
+DaySteward asks for the original wording in the calendar, inbox and notebook templates. Both setup `@Skill`s ask for it again when writing and checking the rules. The first read needs the general rule and any exception for that source.
+
+Try a calendar that includes weekday pickups. Include Saturday pickups too for one bakery alone. Would the next `@Agent` bring in that bakery's Saturday pickup and leave out a second bakery's?
 
 ---
 
-## Simplicity
+## Where Wording Matters
 
-Try the promise in `@Quoting The User` on a button. A writer may need to know exactly what the button should say. What would they gain from the exact words of the conversation about it?
+A button label chosen for a page belongs on the button. A note chosen for a notebook belongs there intact. Neither gives us a reason to keep the conversation that led to it.
 
----
-
-## Impact
-
-Two readers could keep the same description of a calendar and still bring in different events. We have the instructions that could lead to a copy. We have yet to see what a reader does with them in setup.
-
----
-
-## Reach
-
-Follow a purpose from the form into the `@Charter` and a preference from setup into the choice of a calendar event. Try giving the same intent in different words.
-
-Where is the invitation for `@The User`, where is the instruction for the writer, and when would changing the wording change the finished work?
+If two requests would produce different words in the finished work, did `@The User` choose those words as part of the work?
