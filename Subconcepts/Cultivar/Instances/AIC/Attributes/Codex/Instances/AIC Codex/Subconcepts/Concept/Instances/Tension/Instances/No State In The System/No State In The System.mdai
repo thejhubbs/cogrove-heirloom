@@ -8,15 +8,27 @@ Two `@Agent`s reach the same decision on different days, in different words. Wha
 
 `@Agent Standard - Where Past and Future Work Belong` gives the history of the work to `@Version Control`. `@Keep What the Work Cannot Tell` asks us to leave the grounds for a judgment the next reader could scarcely recover.
 
-On `@A The System Is Its Last Commit` we kept the promise, the choice of how to keep it and the reason to reconsider. We could lose the whole exchange that led us there.
+`@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command` tells the reader what `@The User` chose and when to reconsider. The whole exchange that led to the choice can go.
 
-The same distinction matters when we write about a scheduled job. The job needs to remember its last run. An `@Agent` explaining when the job runs can give the rule once. Whoever runs it tomorrow should have no reason to edit the explanation.
+A scheduled job needs to remember its last run. An `@Agent` explaining when the job runs can give the rule once. Whoever runs it tomorrow should have no reason to edit the explanation.
 
 ---
 
 ## Standing
 
-The remaining work sits under `@Recording of Dates and Times`. When should a conversation come up for review again? Which backups should a reader still be able to recover?
+`@Recording of Dates and Times` asks which event should determine the next review, which backups survive and which result the editor shows when two runs overlap.
+
+### Restoring an Order Number
+
+In `@Dates and Times in DaySteward`, restoring a conversation starts a fresh wait for review. The same file tells DaySteward whether a suggestion still needs an answer.
+
+A sample conversation about a missing delivery held a suggestion to ask the seller for a delivery date. Under Suggested User Actions in `DaySteward Correspondence Matter.mdai`, a writer clears a declined suggestion. A later edit dropped the order number from the summary.
+
+In separate trials, `@Artifact History - A Restore` brought back the whole file from just before the refusal or just after it. Both versions held the order number. Four hours later neither copy was due for review. Only the earlier version put the conversation back on the list of suggested actions in the draft Brief. No new message had arrived.
+
+In another trial the commit message said the suggestion had been cleared by mistake. Restoring the earlier version gave exactly the same file and draft Brief as before.
+
+A reader undoing a mistake would want the suggestion back. When `@The User` asks for the order number back, what should become of their refusal?
 
 ---
 

@@ -6,9 +6,9 @@ A conversation can go another month without review because someone changed a dat
 
 ## The Missing Promise
 
-`@Git` keeps the times of changes to `@The System`. LocalDb keeps the times that belong to the data. Check which event each time gives us. Investigate any other place we keep one.
+`@Git` keeps the times of changes to `@The System`. LocalDb keeps the times that belong to the data. Investigate any other place we keep one.
 
-Would the next run do something different even if every word stayed the same?
+Follow a time to the decision that depends on it. Can the time change without the event the reader cares about? Can the event happen again without the time changing?
 
 ---
 
@@ -18,6 +18,18 @@ Two children remain open.
 
 - `@Dates and Times in DaySteward` asks when a quiet conversation should come up for review again and which read times should move with the data on restore.
 - `@LocalDb Backups` asks which copies should survive when the dates in their names and the files' modification times put them in different orders.
+
+### Which Result Should the Editor Show?
+
+`@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it. A save can start a fast run while a full run is still going.
+
+In a temporary folder we gave the `@Quality Gate` a simple check for each file and set the clock ourselves. The full run began at 12:00:00.100 and found file A clean. We put a fault in A. The fast run found the fault before the full run finished.
+
+With the fast run starting at 12:00:00.900, `@Quality Gate Ts Module Wrapper - viewOf` gave the editor a pass. Moving only the start of the fast run to 12:00:01.100 brought the fault into view. `@Quality Gate Py Module Wrapper - run - Returns - started` gives the time to the second. The full run wins a tie.
+
+We tried the same fault in A again with the starts a second apart. This time the fast run reached file B first. We put a fault in B before the full run reached it. The fast run caught the fault in A and the full run caught the fault in B. Both faults remained, but `@Quality Gate Ts Module Wrapper - viewOf` showed only the fault in A.
+
+When runs overlap, should the editor show the result from the run that started last or from the check that read the file last?
 
 ---
 
@@ -37,4 +49,4 @@ In a temporary LocalDb the scheduler used `last_fired_at` to catch up once after
 
 ### A Cached Result
 
-`@Quality Gate Ts Module Wrapper - viewOf` takes each check from the newer run that covered it. The start time belongs to the cached result. When the result goes, its time can go with it.
+The start time belongs to the cached `@Quality Gate` result. When the result goes, its time can go with it. The question above concerns how the editor uses that time while both results are still available.
