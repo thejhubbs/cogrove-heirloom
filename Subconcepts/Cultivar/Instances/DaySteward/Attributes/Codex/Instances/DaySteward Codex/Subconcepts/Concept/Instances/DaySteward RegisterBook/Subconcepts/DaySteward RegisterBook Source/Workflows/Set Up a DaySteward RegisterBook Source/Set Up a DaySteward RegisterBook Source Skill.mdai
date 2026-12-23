@@ -86,7 +86,7 @@ For an address that grants access, follow `@Env File Standard - Writing a Value`
 
 #### Preferences
 
-Use the committed rules of the `@DaySteward RegisterBook` the source feeds. Ask `@The User` how their preferences for this source should add to or override the `@DaySteward RegisterBook - General Rules` and write the preferences in their own words. Give the source `@Artifact` just one preferences `@Mdai Body Section`, using the `@Mdai Body Section - Title` for the `@DaySteward RegisterBook` the source feeds.
+Read the committed `@DaySteward RegisterBook - General Rules`. Ask `@The User` what to do differently for this source. Write any additions and exceptions as `@DaySteward RegisterBook Source - Preferences` that an `@Agent` can apply on the next read. Give the source `@Artifact` just one preferences `@Mdai Body Section`, using the `@Mdai Body Section - Title` for the `@DaySteward RegisterBook` the source feeds.
 
 For messages, ask `@The User` whether the first read should include the source’s history or start fresh from now.
 
@@ -118,7 +118,7 @@ Show `@The User` what the first read brought in and adjust the preferences toget
 
 ## Completeness Condition
 
-The choices that guided the read are in `@Artifact History`. `@The User` knows where the next read begins. The source preferences for the chosen `@DaySteward RegisterBook` use the words of `@The User` and exclude what they prefer to leave out.
+The choices that guided the read are in `@Artifact History`. `@The User` knows where the next read begins. An `@Agent` applying the preferences can tell what to include or exclude for this source and which general rules still apply.
 
 Each permission the sync needs has a written acceptance covering this source before the read. You completed the setup required by the `@Spec` for the chosen `@Variant`. No secret passed through `@AI Chat`.
 

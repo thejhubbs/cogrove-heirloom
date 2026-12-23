@@ -4,7 +4,7 @@
 
 ## Instructions
 
-The shape of `@DaySteward Calendar Artifact`. Each `@Mdai Body Section` holds `@The User`'s own words, which an `@Agent` reads as a rule. One they have no rule for is left out.
+The shape of `@DaySteward Calendar Artifact`. Follow `@DaySteward RegisterBook - General Rules` for each `@Mdai Body Section`.
 
 ---
 
@@ -23,17 +23,17 @@ The shape of `@DaySteward Calendar Artifact`. Each `@Mdai Body Section` holds `@
 
 ## Planning Ahead
 
-[ How far ahead events are brought into the calendar, such as "Plan a week ahead." ]
+[ How far ahead to bring events into the calendar, such as one week. ]
 
 ---
 
 ## Approval Batches
 
-[ Which events are offered as one approval, and when, such as "Approve standups for the week on Monday." ]
+[ Which events to offer for approval together and when, such as the week's standups on Monday. ]
 
 ---
 
 ## Reminders
 
-[ When to offer a reminder for an event, such as "Ten minutes before a scheduled call." ]
+[ When to offer a reminder, such as ten minutes before a scheduled call. ]
 ```

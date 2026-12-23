@@ -32,7 +32,7 @@ The `@Web Builder Site` of its own that the `@Grove` already holds, or a new one
 
 #### Description
 
-What the `@Web Builder Site` is for, or what changes, in the words of `@The User`.
+What the `@Web Builder Site` is for, or what changes.
 
 #### Values
 
@@ -107,7 +107,7 @@ The approach is treated as committed; new open questions that surface get raised
 
 #### Write the `@Instance`
 
-Write or update the `@Instance` of the `@Web Builder Site`, per `@Web Builder Site File Template`.
+Write or update the `@Instance` of the `@Web Builder Site` per `@Web Builder Site File Template`. When `@The User` chooses the wording of a button or other text a `@Visitor` will see, use that wording on the page.
 
 #### Start Each Page From a Copy
 

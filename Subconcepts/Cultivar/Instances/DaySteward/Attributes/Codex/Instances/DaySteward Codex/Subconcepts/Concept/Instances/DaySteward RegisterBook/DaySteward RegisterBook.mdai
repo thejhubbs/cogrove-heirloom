@@ -6,6 +6,6 @@ Where one kind of thing that reaches `@The User` is kept, such as messages or ev
 
 ## General Rules
 
-Each kind's `@Artifact` holds the rules of `@The User` for that kind in prose, such as what concerns this `@Grove`, or when to remind by default. Its `@File Template` is the shape.
+Each kind's `@Artifact` holds the rules `@The User` sets for that kind. Write each rule in plain prose so an `@Agent` can apply it to the next event, message or note. The `@File Template` gives the choices for that kind. Leave out any `@Mdai Body Section` for which `@The User` has set no rule.
 
 A source's preferences add to these rules, and hold where the two differ.

@@ -10,7 +10,7 @@ Each `@Web Builder Site` is an `@Instance`, so every change to one is a commit. 
 
 A `@Grove` keeps its own `@Web Builder Site` here, beside `@Orchard Directory Web Builder Site`, which ships with the `@Heirloom`. `@CoGrove Web Builder Site` ships too, as a finished example. It is shown to nobody until it is given to `@GroveHost`, and `@The User` is expected to make it their own. `@Web Builder` holds each `@Web Builder Site` it builds, so a landing page does not need a `@Cultivar` of its own. The `@Web Builder Site` goes along with `@Web Builder` to any `@Grove` planted from the one that built it.
 
-Each `@Instance` follows `@Web Builder Site File Template`, and describes the `@Web Builder Site` in the words of `@The User`.
+Each `@Instance` follows `@Web Builder Site File Template`. It tells the next `@Agent` what the `@Web Builder Site` is for, who opens it and how it looks.
 
 ---
 

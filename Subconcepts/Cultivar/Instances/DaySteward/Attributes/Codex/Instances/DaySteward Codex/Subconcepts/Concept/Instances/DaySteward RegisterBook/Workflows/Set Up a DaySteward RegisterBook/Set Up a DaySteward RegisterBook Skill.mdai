@@ -49,7 +49,7 @@ Use `@Artifact History Py Script Wrapper - Read Invocation` for the rules, sourc
 
 ### Take the General Rules
 
-Take each rule of the `@File Template` with `@The User`, and write it into the `@Artifact` of the `@DaySteward RegisterBook` in their own words. Advise where a rule would miss what they describe wanting, or bring in more than they want.
+Walk through the choices in the `@File Template` with `@The User`. Write the rules they choose in the `@Artifact` as `@DaySteward RegisterBook - General Rules` describes. If a rule could miss something they want or bring in too much, try a concrete case with them and refine the rule.
 
 Commit the rules through `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Commit the Choices` before fitting a source to them.
 
@@ -69,7 +69,7 @@ After those places, offer each provider under `@E Mail - Support`, `@E Calendar 
 
 ## Completeness Condition
 
-Each rule in the `@Artifact` of the `@DaySteward RegisterBook` is in the words of `@The User`, and does what they mean it to: it brings in what they want of the kind, and nothing they would rather not see. Each place this kind reaches them from is set up for it, and they have seen what its first read brought in.
+An `@Agent` reading the rules can tell what to bring in, what to leave out and when to act as `@The User` intended. Each source is set up and `@The User` has seen what its first read brought in.
 
 ---
 

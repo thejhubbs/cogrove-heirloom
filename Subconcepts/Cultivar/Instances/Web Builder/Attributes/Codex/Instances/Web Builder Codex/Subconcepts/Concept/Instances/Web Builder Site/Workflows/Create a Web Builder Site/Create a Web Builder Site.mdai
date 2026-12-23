@@ -6,7 +6,7 @@ Build a `@Web Builder Site` with `@The User`, or make a change to one.
 
 ## One `@Skill`
 
-One `@Skill` builds a `@Web Builder Site` and makes each change to it. It reads the `@Web Builder Site` as it stands first, so a change is asked for in `@The User`'s own words.
+One `@Skill` builds a `@Web Builder Site` and makes each change to it. Before a change, the `@Agent` reads what stands so `@The User` can describe the result they want without having to explain how the page works.
 
 ---
 
