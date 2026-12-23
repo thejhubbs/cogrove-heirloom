@@ -47,3 +47,15 @@ A child can need a pass of its own even when its only purpose is to help resolve
 Implementation begins at the leaves. As each child is resolved, the tree shrinks. When the last child is gone, the parent is a leaf again. Trying the original case against the changed `@Grove` can show that the whole holds together or reveal work nobody foresaw.
 
 A `@Tension` is resolved when the `@Grove` has absorbed the answer. The work meets the promise that drew it forward. Whatever a reader still needs to know to keep that promise has a home in the `@Codex`. The `@Tension` can disappear.
+
+---
+
+## Scratch
+
+- A small bug, not worth developing on its own
+- Case gets more complicated, and gathers more tension, the tree grows children.
+- It seems worse and worse
+- Until we realize, it's a lack of a promise.
+- Investigate until we decide what we want to promise.
+- One strong Promise solves all cases.
+- Cases are treated fully individually, as the tree needs, until nothing is left.

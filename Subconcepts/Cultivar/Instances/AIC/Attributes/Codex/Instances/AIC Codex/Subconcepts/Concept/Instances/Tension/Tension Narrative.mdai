@@ -120,62 +120,46 @@ The larger the bakery grows, the harder it is to ignore. It is hard to claim to 
 
 ---
 
-## Which Ending Did They Read?
+## The Bug That Expanded Conflation
 
-On Monday morning a writer opens the notes her friends have left on her novel in the `@<Creative Writing Grove>`. Beside the word "Acknowledgments" she finds a note from her oldest friend.
+Gathering information about Bugs and Tension can reveal structure we would have missed, had we been patching things as they pop up.
 
-> That's the perfect last line.
+### The Initial Bug Report
 
-The note is one paragraph too far down. The writer mentions it to an `@Agent`, who opens a small `@Tension` against `@<Reader Notes>`. They agree it can wait. There's a whole novel to revise and the writer knows which line her friend means.
+An `@Agent` doing a review notices that when the bakery opens later than the posted hour, the Hourly Stats are off. The Hourly Stats are calculated based on the open and close times, not how long the bakery was actually open.
 
-That evening, at the reading group, she tells her friend how pleased she is that someone liked the ending where Anna burns the letter.
+The Immediate Fix: Keep a database table of actual open and close times to make the numbers accurate.
 
-"Burns it? In mine she mailed it."
+Worst Case Scenario: Opening an hour late makes it look like we sold less cakes per hour than we did.
 
-### One Link, Two Endings
+The Decision: Defer work, but continue investigation.
 
-On Friday the writer sent the whole group the same link. On Saturday she cut a paragraph and rewrote the last line. Both endings made it to the reading group. The writer spends the rest of the evening asking her friends which version they meant in each of their notes.
+### Compound Tension
 
-The next morning she and an `@Agent` go back to the misplaced note.
+#### The Second Tension, The Weekly Report
 
-The `@Tension` grows two children. One follows the note from the reader to the writer. The other follows the draft from the writer to her readers.
+The next `@Agent` finds that the Weekly Report actually uses some stats to then work back out the full numbers for the week. 
 
-The first `@Agent` finds that the writer's friend left her note on Friday. The `@<Creative Writing Grove>` remembered the paragraph by its number. When the writer cut a paragraph, "Acknowledgments" moved up into the place the last line had occupied. It would be easy enough to keep the note with the words the reader selected. But where would the writer find a note on a sentence she'd since taken out?
+The Fix: Look at the actual numbers, use those.
 
-The other investigation splits again. Some friends read online and some asked for a copy to print. The `@Agent` following the link finds that whoever opened it on Friday saw Anna mail the letter. By Sunday, anyone opening that same link saw her burn it.
+Worst Case Scenario: Numbers at this point are only used for Growth Trajectory. A week where we opened considerably later consistently, may look like we didn't do as well as we actually did, on a private analytic chart.
 
-One friend got both endings. She'd left Friday's page open on her laptop and asked for a printout on Sunday. Anna mailed the letter on the screen and burned it on paper.
+The Decision: Split into a "Report Investigation" card, one with "Hourly", that tracks the original deferred bug, and one that's "Weekly", that proceeds towards Implementation.
 
-### What Did the Writer Send?
+#### The Third Tension, The Weekly Report Gets Mondays Wrong
 
-One `@Agent` suggests bringing the page up to date before printing. Another suggests printing exactly what's on the screen. Either would give that friend two copies of the same ending. Which ending should she get?
+During review, the next `@Agent` finds that Weekly Reports don't count cakes sold on Monday.
 
-They go back to the `@Spec` of `@<Send a Draft for Review>`. It promises that everyone in the group gets a link. Has the writer given them a copy of Friday's draft or a way to follow the manuscript as she revises it? The `@Spec` would be satisfied either way.
+The Fix: Also introduce custom script logic during confirmation that counts the cake then based on whether its chosen for Monday or not.
 
-The `@Agent` who first looked into the misplaced note brings that question to the writer. She likes having her sister read along as she writes. For the group, she wants everyone to read the same ending.
+Worst Case Scenario: A cake, one of hundreds, is missed counting for the Growth Chart.
 
-"Suppose nobody opens the link until Sunday. Should they all see Anna burn the letter?"
+The Decision: Rethink Implementation, Proceed Gathering Information.
 
-"No, I want to know if the ending I sent them works. It might take them a week to tell me. I'd like to spend that week trying out the other one."
+#### The Fourth Tension, The Yearly Report Gets Holidays Wrong
 
-They settle on one promise for `@<Send a Draft for Review>`.
+The next `@Agent` finds that "Holidays" are marked as "open" in order to pay employees for them.
 
-> Throughout a review, the writer and her readers share the same draft, exactly as it was when she sent it.
+### The Click
 
-### Back to the Last Line
-
-An `@Agent` changes where the link leads and tries the case of a reader who waits until Sunday to open it. She gets Friday's ending. That child is resolved.
-
-She prints it. Anna still burns the letter.
-
-Another `@Agent` traces the printed copy back to the manuscript and changes it to draw from the draft under review. The reader tries again, this time reading the last page aloud while the writer follows along on the screen. They get to the last line together. Anna mails the letter in both copies. That side of the tree is finished.
-
-The `@Agent` returning to the misplaced note now has somewhere to put it. Opening a note takes the writer back to the passage her friend read. They try cutting the whole chapter from the manuscript. The note is still there on the draft.
-
-Only the parent remains. The writer and her friend try the original case together. On Friday the writer sends the ending where Anna mails the letter. Her friend leaves a note on the last line. On Saturday the writer cuts a paragraph and lets Anna burn the letter instead. On Sunday another reader opens the link for the first time and prints the chapter. Both friends have read the same ending.
-
-The writer opens the note. There is Anna, standing at the mailbox.
-
-> That's the perfect last line.
-
-The `@Tension` is gone. The promise stays in the `@Spec` of `@<Send a Draft for Review>`.
+What does the system mean by "open" ? Is it a day? Is it the hours? What parts of the business can be open? Decide this first, and our decisions will follow. None of these bugs are individually small enough to fix, but the fact that the system conflates "what a day is" in several places is, the fact the system doesn't understand or agree what "open" and "close" mean - is the red flag, the structural issue worth fixing.
