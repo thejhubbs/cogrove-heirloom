@@ -1,47 +1,39 @@
-# Names on a Backlog Card Scratch
+# Names on a Backlog Card
 
----
-
-<!-- mdai-no-lint -->
-
----
-
-## Two Uses of the Same Name
-
-On `@A The System Is Its Last Commit`, the reader can follow the name of `@The System` to the promise the work has to keep. A few lines down, the same name appears in the words of `@The User` asking where that promise belongs.
-
-If the name changes, the reader still needs to reach the promise. If the card keeps the notes as `@Review a System Term - What a Mention Ends As - A Quote`, the reader can also expect to find the original words of `@The User`.
+On `@B Where Generated Indexes Are Kept`, `@The User` chose to remove `@Probe Cache`. A proposal on `@C Generated Files in a Merge` relies on `@Probe Cache` declarations to recognize generated files. Both cards send the reader to the right place today.
 
 ---
 
 ## Knowledge
 
-The `@Backlog Item File Template` turns off reference checks for the whole card. With those checks on in memory, the `@Mdai Linter` found four names it could not resolve across sixteen cards. All four were in the same block of notes. One sentence there discusses names that have no file.
+The `@Backlog Item File Template` turns off reference checks for the whole card. In a copy of `@A The System Is Its Last Commit - Outcome`, changing "Takes" to "Took" broke a link. The `@Mdai Linter` caught the change only with checks on.
 
-In a copy of the card, changing "Takes" to "Took" in the link under `@A The System Is Its Last Commit - Outcome` broke the link. With the exemption in place, the linter said nothing. With only the notes left out and checks on, the linter caught the broken link and accepted the original.
+Across sixteen cards, all four names the checks could not resolve came from one example copied out of `@AI Chat`. We cut the example and kept the finding. With checks on in memory, all sixteen cards passed.
 
-Given the same card and a new name for `@The System`, `@Concept Py Module Wrapper - body_rename` changed the name in both the link and the notes. Both tools gave the same results again when the fence around the notes changed from `mdai` to `text`.
+In a trial rename, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` in both the outcome and the copied passage, even when the passage was in a `text` fence. The example gave us no reason to preserve the original wording. `@Agent Directly Quoted The User on a Backlog Card` leaves open when the exact words would matter.
 
 ---
 
 ## Simplicity
 
-Could both tools preserve what the writer meant the reader to find?
+For a dependency, `@Backlog Item Standard - Keeping the Card` gives us a way to tell whether the name still serves the reader. Can the reader find the work the card depends on, wherever that work went?
 
-In the outcome, the reader needs to find the promise. The link has to resolve today and follow the promise through a rename. In a quotation, the reader needs to find the words someone used. Even a name that never resolved can be the very word the reader came for.
-
-What if the reader also expects to follow a link inside the quotation?
+Suppose the work to remove `@Probe Cache` lands. The decision still explains why the declarations went away. The instruction to delete them has been carried out. Whoever takes up `@C Generated Files in a Merge - Open Questions - How Would the Merge Know What Each Writer Owns?` now has to ask how the merge could recognize those files without the declarations.
 
 ---
 
 ## Impact
 
-Someone taking up the card could lose the way to the promise. Someone reading the notes after a rename could attribute words to `@The User` that they never wrote. The trials show how each could happen. We have yet to find a reader who ran into either in their work.
+At `b371d13f`, the card about what it means to commit a change disappeared. `@A The System Is Its Last Commit - Readiness` still sent readers there until `9453bc3e`. We found no evidence that anyone followed the broken link.
+
+`@B Where Generated Indexes Are Kept - Work - Remove the Upkeep - Work - Settle Each Mention` already warns whoever removes the declarations to look for the merge proposal by hand.
 
 ---
 
 ## Reach
 
-The exemption applies to all sixteen cards. The trial of a rename covers one block of notes on one card. The distinction between a reference and a quotation also matters to `@Review a System Term`.
+A name can appear before its file exists. `@Mdai Linter Standard - No-Lint Directive` allows for that case. We have yet to find a proposal on these cards that needs the exemption.
 
-The `@Mdai Linter Standard - No-Lint Directive` gives another reason to leave a name unchecked. A card can propose something that does not exist yet. Once someone builds it, what should happen to the name in the proposal?
+A name can also outlive the file it describes. `@Current State After the Work Lands` asks what a reader still needs from the old file while the rest of the card is open.
+
+When the `@Grove` changes, what does a reader expect a name on a Backlog Card to continue to mean?
