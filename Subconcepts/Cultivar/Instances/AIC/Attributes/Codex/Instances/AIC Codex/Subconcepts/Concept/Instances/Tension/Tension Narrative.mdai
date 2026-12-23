@@ -4,7 +4,7 @@
 
 ## A Review of the City Library
 
-What does an `@Agent` do with the findings of a review? Which of them deserve a `@Tension`?
+What does an `@Agent` do with the findings of a review? Which of them leave a `@Tension` behind??
 
 ### Exposing Work
 
@@ -42,19 +42,19 @@ The `@Agent` goes back one step. Under `@<Sort the Returns>`, a librarian at Hil
 
 What if the librarian misses one?
 
-The shelving program looks up each copy in Hilltop's shelf list. A book from Riverside has no shelf at Hilltop, so the program skips it and carries on. The book stays in the returns bin. The next librarian to sort the returns picks it out.
+The shelving program looks up each copy in Hilltop's shelf list. A book from Riverside has no shelf at Hilltop, so the program skips it and carries on. The book stays in the returns bin. The next librarian to sort the returns ought to pick it out.
 
 The `@Agent` judges that getting an occasional book into the crate a little sooner hardly warrants building and maintaining a second way to route returns.
 
 The `@Agent` leaves the program alone and keeps the finding as a `@Tension` called "A Book Left in Returns".
 
-"Hilltop accepts returns from either library. `@<Return a Book to Its Shelf>` assumes that `@<Sort the Returns>` has caught every book from Riverside. A librarian can miss one. We can afford to let that book wait because the next librarian sorts the whole bin again, including anything left from the last round."
+"Hilltop accepts returns from either library. `@<Return a Book to Its Shelf>` assumes that `@<Sort the Returns>` has caught every book from Riverside. A librarian can miss one. We can afford to let that book wait as long as the next librarian sorts the whole bin again, including anything left from the last round. Nobody has checked that yet."
 
-The `@Agent` marks "A Book Left in Returns" as "Needs Research" and goes on with the review. The proposed fix can wait. The finding deserves a look of its own.
+The `@Agent` marks "A Book Left in Returns" as "Needs Research" and goes on with the review. The proposed fix can wait. The finding still stands, and nobody has looked at it apart from the fix.
 
 ### Developing the `@Tension`
 
-Another `@Agent` takes up "A Book Left in Returns" through `@Tend a Grove`. This `@Agent` has a whole pass to spend on what happens at the returns bin.
+Another `@Agent` takes up "A Book Left in Returns" through `@Tend a Grove`. This `@Agent` has come to look at the returns bin and nothing else.
 
 The reason for leaving the shelving program alone depends on what the next librarian does. Does the librarian go through the whole bin or only the books that have come in since the last round?
 
