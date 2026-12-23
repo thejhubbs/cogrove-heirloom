@@ -1,6 +1,6 @@
 # Recording of Dates and Times
 
-An `@Agent` opens a card to start work. Another confirms that a quiet conversation still matters. Both are asked to write down the time. What would happen at the next pass if each left the file alone?
+An `@Agent` can start reviewing a `@Backlog Item` without writing down the time. Why does a reviewer have to date a conversation just to keep it for the same reason?
 
 ---
 
@@ -16,7 +16,7 @@ Would the next run do something different even if every word stayed the same?
 
 `@Dates and Times in DaySteward` remains open. When a reviewer keeps a conversation for the same reason twice, the confirmation date can be the only change `@Git` sees. What should start the next month's wait?
 
-`@Claims on Backlog Items` lays out how to remove the claim. The start time tells another reader when to check for abandoned work. Once the claim goes, so does the need for that time.
+`@Claims on Backlog Items` is settled. The start time told another reader when to check for an abandoned claim. Once the claim went away, nobody needed the time.
 
 ---
 

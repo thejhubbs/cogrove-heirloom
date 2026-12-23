@@ -4,11 +4,11 @@
 
 ---
 
-## Review
+## Standing
 
-No open card carried a claim. Given `@B Where Generated Indexes Are Kept`, a reviewer can go straight to evaluating the card. A pass through `@Tend a Grove` can pick `@A The System Is Its Last Commit` from the open cards and advance it one stage. In either case the next reader can pick up from the findings, decisions and `@Backlog Item - Readiness`.
+Settled
 
-The fast `@Quality Gate` passed.
+`@Recording of Dates and Times` raised the question of where to keep the start time. Only the claim needed it. A reviewer now goes straight to evaluating a named card. `@Tend a Grove Skill` chooses a card on its merits and calls `@Review a Backlog Item Skill` once. In either case the next reader can pick up from the findings, decisions and `@Backlog Item - Readiness`.
 
 ---
 
