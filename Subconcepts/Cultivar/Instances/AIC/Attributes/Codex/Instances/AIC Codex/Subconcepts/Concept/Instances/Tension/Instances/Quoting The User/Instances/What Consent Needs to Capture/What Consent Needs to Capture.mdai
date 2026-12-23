@@ -16,30 +16,32 @@ Under `@Quoting The User`, a reader should be able to act on a decision without 
 
 `@AI Risk Acceptance - Acceptance - Consent` asks for the words of `@The User`. Replace that instruction with `Yes` if they accept the risk and `No` if they decline it.
 
-### Allow Either Answer
+### Let the Permission Name the Action
 
-The opening line of `@AI Risk Acceptance File Template` assumes a grant. Have it name the action under consideration so that it reads truthfully with either answer. Keep the existing places for Reach and Consent.
+Remove the sentence below the title in `@AI Risk Acceptance File Template`. It assumes a grant. Even a neutral description would repeat what `@AI Risk Acceptance - Each Permission` already puts in the `@Spec`. The title identifies the permission. Keep Reach and Consent.
 
-### Use the Template
+### Use the Template for Either Answer
 
-In `@Create a Remote Repository Skill - The Steps - Settle the Acceptance`, keep the instruction to follow the template. Remove the request for the exact words and date under Consent. Keep the requirement to establish acceptance before calling the forge.
+In `@Create a Remote Repository Skill - The Steps - Settle the Acceptance`, follow the template for either answer. Drop the request for the exact words and date.
 
----
-
-## What the Answer Settles
-
-In `@Remote Repository - Takes Part in Grove Setup`, declining a private copy leaves each `@Landing` local. The question of `@Repository Administration` has yet to come up. Asking for the copy and then declining the risk also leaves each `@Landing` local. This time the answer to the risk is `No`.
-
-The words and the result can be identical. The next `@Agent` needs to know which question was answered.
-
-`@When Does Consent Have to Be Written Down` asks when a task needs an answer on file. This plan leaves that question open.
+An `@Agent` told to change nothing on refusal could leave the `No` unwritten. Make the instruction specific to the repository. On refusal, keep each `@Landing` local. Make no call to the forge until the `@Artifact` shows acceptance covering this use.
 
 ---
 
 ## Checks
 
-Try both refusals with a later request for the same copy. After the first, the `@Agent` still has to raise the risk. While the second stands, the `@Agent` stops before calling the forge.
+In `@Remote Repository - Takes Part in Grove Setup`, declining a private copy and declining the risk of `@Repository Administration` both leave each `@Landing` local. Even the words of the two replies can be identical.
 
-Try a `Yes` limited to one repository. The answer covers the requested copy. A second repository on the same account is still outside its reach. `@Repository Administration - Care` still applies to changes within it.
+Try each case on paper, starting with no answer on file. Let one `@Agent` handle the reply. Give a second `@Agent` a request for the same copy without the original conversation.
+
+- `@The User` declined the copy. The risk is still open. Raise it.
+- `@The User` wanted the copy and declined the risk. While that `No` stands, stop before calling the forge.
+- `@The User` accepted the risk for this repository alone. The `Yes` covers the requested copy. Try a second repository on the same account. Its risk is still open. `@Repository Administration - Care` still applies to the first.
+
+---
+
+## Reach
+
+`@When Does Consent Have to Be Written Down` asks when a task needs an answer on file. This plan leaves that question open.
 
 Can a reader make all three judgments from the permission, its reach and the answer alone?
