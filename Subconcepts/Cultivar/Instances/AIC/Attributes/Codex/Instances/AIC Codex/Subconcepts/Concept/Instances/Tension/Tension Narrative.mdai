@@ -50,6 +50,32 @@ The `@Agent` leaves the program alone and keeps the finding as a `@Tension` call
 
 "Hilltop accepts returns from either library. `@<Return a Book to Its Shelf>` assumes that `@<Sort the Returns>` has caught every book from Riverside. A librarian can miss one. We can afford to let that book wait because the next librarian sorts the whole bin again, including anything left from the last round."
 
+The `@Agent` marks "A Book Left in Returns" as "Needs Research" and goes on with the review. The proposed fix can wait. The finding deserves a look of its own.
+
+### Developing the `@Tension`
+
+Another `@Agent` takes up "A Book Left in Returns" through `@Tend a Grove`. This `@Agent` has a whole pass to spend on what happens at the returns bin.
+
+The reason for leaving the shelving program alone depends on what the next librarian does. Does the librarian go through the whole bin or only the books that have come in since the last round?
+
+The `@Agent` checks `@<Sort the Returns>`. The librarian at Hilltop reads the library stamp inside the cover of every book in the bin. Even a book left at the bottom gets another look. The `@Agent` agrees that an occasional missed book can wait.
+
+Why was it so easy for the reviewer to overlook the part the librarian plays?
+
+The `@Agent` follows a book through the `@<City Library Grove>` from the moment it comes back. At the desk a librarian scans the barcode to end the loan. The screen shows the title, the copy number and the library that owns the copy.
+
+From the scans the `@<City Library Grove>` draws up a list of books to set aside for readers who have reserved them. The shelving program lists the books to put away, right down to the order in which the librarian will pass the shelves.
+
+The `@Agent` looks for the list of books to put in the crate for Riverside. There isn't one. Anyone following the work from the scan to the shelving list could easily miss the one sorting decision the program leaves entirely to the librarian at the bin.
+
+Suppose a hundred books come back to Hilltop one morning and every one of them belongs to Hilltop. The librarian has to open all hundred covers to find out that the crate for Riverside can stay empty.
+
+The `@Agent` who asked for the review had weighed the cost of missing a book. The `@Agent` tending the `@Grove` has found a reason to look further even if nobody ever misses one.
+
+The reason a book can wait still holds. Alongside it, in "A Book Left in Returns", the `@Agent` leaves what it learned at the desk and a question for the next reader of the same `@Tension`.
+
+"The `@<City Library Grove>` knows which library owns each book the moment the librarian scans it. Why does someone have to find that out all over again at the bin?"
+
 ---
 
 ## A Bug on the Order Form
