@@ -1,0 +1,35 @@
+# What Consent Needs to Capture
+
+A yes for one repository leaves every other repository outside that answer. A reader can have the exact words of the reply and still have to find out which repository the question was about.
+
+---
+
+## Direction
+
+`@AI Risk Acceptance - Acceptance - Consent` should hold just `Yes` or `No`. The permission names the action and `@AI Risk Acceptance - Acceptance - Reach` gives its limits. An unanswered question stays open.
+
+---
+
+## Knowledge
+
+`@Create a Remote Repository Skill - The Steps - Settle the Acceptance` still asks for the exact answer and date. The opening line of `@AI Risk Acceptance File Template` assumes permission was granted.
+
+---
+
+## Simplicity
+
+Try the promise in `@Quoting The User` on a second repository. The first answer can stay `Yes`. The request for this repository is still open.
+
+---
+
+## Impact
+
+A refusal under an opening line that announces permission would give the reader two different answers. Even inside a grant the checks in `@Repository Administration - Care` still apply.
+
+---
+
+## Reach
+
+Follow a request to create a remote repository from the question through the next attempt to act on the answer. Try a refusal, a grant limited to one repository and a question still open.
+
+Where does the next `@Agent` learn whether to proceed, stop or ask, and which of those judgments still depends on seeing the original words?

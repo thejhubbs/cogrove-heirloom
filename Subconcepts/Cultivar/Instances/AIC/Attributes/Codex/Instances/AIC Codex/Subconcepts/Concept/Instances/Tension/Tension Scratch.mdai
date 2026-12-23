@@ -50,7 +50,7 @@ A `@Tension` can bear on another `@Tension` it does not sit under. "Selling Cake
 
 In this trial, a top-level card sits in the `Instances` folder of `@Tension`. Each card can have an `Instances` folder of its own for its immediate children. `@System Probe` gives each child the card above it as its parent. Start at the roots and follow the children to find the whole tree.
 
-`@Quoting The User` stands on its own. `@What One Pass Leaves for the Next` still draws on the example that brought it to light.
+`@Quoting The User` has a tree of its own. `@What One Pass Leaves for the Next` still draws on the example that brought it to light.
 
 ---
 
@@ -135,6 +135,18 @@ Our understanding can grow simpler as the apparent reach of a `@Tension` grows. 
 Suppose two `@Agent`s each take up a different case. With the same promise to guide them, would they independently make choices that fit together? Try the promise on the outliers and on a case that played no part in arriving at it.
 
 The research can be complete while the choice of whether to make the promise still belongs to `@The User` and the work of keeping it still lies ahead.
+
+---
+
+## The Missing Promise
+
+There is a turn in the investigation when questions we had been trying to answer separately all yield to one promise. Call that the missing promise. Sometimes the `@Grove` already makes it. What we missed was how far it reaches.
+
+On `@A The System Is Its Last Commit` the answer became the name of the card. Which instructions does an `@Agent` follow? Which version of a page does a reader see? Whatever `@The System` runs or serves comes from the last commit, as `@The System - Promises - When a Change Takes Effect` promises.
+
+On `@Quoting The User` the missing promise is *No Quoting*. A reviewer can judge a sentence, an `@Agent` can respect a refusal and a writer can carry out a request without preserving the words of `@The User`.
+
+That is what 100% simplicity would mean for one card. Each child can still need an investigation of its own. If one of them turns up a case the promise cannot answer, what have we missed about the knot?
 
 ---
 
