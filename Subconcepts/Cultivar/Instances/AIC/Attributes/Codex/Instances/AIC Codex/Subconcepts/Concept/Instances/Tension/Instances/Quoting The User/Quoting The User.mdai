@@ -1,22 +1,32 @@
 # Quoting The User
 
-A list of words to change has to name the very words a review would change. Protecting the list by asking who wrote it gives every other sentence by the same writer a reason to stay.
+A reader needs to know what was meant, what was decided and how far the decision reaches. Keeping the original words asks every editor to preserve them through later changes. Even a simple rename can change what the file claims someone said.
 
 ---
 
 ## Direction
 
-`@The System` should express what `@The User` means in `@House Voice` without quoting them. The same passage should get the same judgment whether `@The User` or an `@Agent` wrote it.
+`@The System` should never quote `@The User`. Each file should carry their intent in `@House Voice` so the work can go on without the original conversation. `@House Voice - Promises - One Writer` and `@Agent Standard - Decide Over Defer - What The User Wrote` already give every writer's prose the same standing.
 
-`@House Voice - Promises - One Writer` gives the reader one voice across files. `@Agent Standard - Decide Over Defer - What The User Wrote` asks an `@Agent` to judge either writer's prose on its merits.
+### Reviewing a Term
+
+`@Review a System Term` should judge each use by its meaning. Neither the writer nor quotation marks give a passage an exemption. A list of words to review needs the words themselves so that the reviewer can find them.
+
+### Consent
+
+`@AI Risk Acceptance - Acceptance - Consent` should hold just `Yes` or `No`. The permission names the action and `@AI Risk Acceptance - Acceptance - Reach` gives its limits. A yes for one repository leaves every other repository outside that answer. An unanswered question stays open.
+
+### Creation and Setup
+
+An `@Agent` should capture the intent of `@The User` in terms the next reader can act on. For a page, say who opens it and what they come to do. For a calendar, say which events to bring in and which to leave out. Where the choice of words matters, describe the wording the finished work needs.
 
 ---
 
 ## Knowledge
 
-The first case was a personal list of words to remove from the rest of `@The System`. Changing the words on the list would have left the next reviewer unable to find them.
+The first case was a personal list of words to remove from the rest of `@The System`. Protecting the list by asking who wrote it gave every other sentence by the same writer a reason to stay.
 
-`@Review a System Term - What a Mention Ends As - A Quote` protects a quotation from any speaker once the words are on file. Of the rules filed under `@System Term - Allows`, only the one for "site" singles out the words of `@The User` on a `@Backlog Item`. The first commit, `83040b6f`, already held both rules. We cannot tell which led to the other, if either.
+`@Review a System Term - What a Mention Ends As - A Quote` protects a quotation from any speaker once the words are on file. Of the rules filed under `@System Term - Allows`, only the one for "site" singles out the words of `@The User` on a `@Backlog Item`. Both rules were present at the first commit, `83040b6f`.
 
 When backlog cards became shared files at `6199c66a`, `@Review a System Term Digest - Scope - Source Files - Each Backlog Item` asked reviewers to keep the words of `@The User`. For the writer, `@Create a Backlog Item Skill - Completeness Condition` asks whether whoever raised the matter would recognize what they meant.
 
@@ -32,7 +42,7 @@ A word on a list names the word itself. In a trial with "site", `@Check for Forb
 
 ## Impact
 
-`@The User` confirmed that the invented names came from an example in `@AI Chat` asking where the promise belonged. An `@Agent` copied the example word for word onto `@A The System Is Its Last Commit`. The note was already on disk when `@Start a Session` first saved it in `@Artifact History`. We still don't know what prompted the copy.
+`@The User` confirmed that the invented names came from an example in `@AI Chat` asking where the promise about the last commit belonged. An `@Agent` copied the example word for word onto `@A The System Is Its Last Commit`. The note was already on disk when `@Start a Session` first saved it in `@Artifact History`. We still don't know what prompted the copy.
 
 At `6199c66a` the question still stood at the foot of the card. At `9453bc3e` an `@Agent` answered the question and moved the whole note under Findings beside the answer. The invented names looked like missing files. Another `@Agent` investigated how to preserve the passage through a rename. In a trial, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` even inside a `text` fence.
 
@@ -42,8 +52,10 @@ At `6199c66a` the question still stood at the foot of the card. At `9453bc3e` an
 
 ## Reach
 
-`@Check for Forbidden Words - What Is Read` leaves out every `@Artifact` because one might quote `@The User`. `@Review a System Term` still reads them.
+`@Review a System Term` already reads each `@Artifact`. The separate check on changed files, `@Check for Forbidden Words - What Is Read`, skips every `@Artifact` because one might quote `@The User`. What reason remains to skip those files?
 
-`@Create a Remote Repository Skill - The Steps - Settle the Acceptance` asks for the exact answer and the date under `@AI Risk Acceptance - Acceptance - Consent`. Beside the answer, `@AI Risk Acceptance - Acceptance - Reach` says what the permission covers. A reader could spot a limit in the answer that an `@Agent` missed in describing the permission.
+`@Create a Remote Repository Skill - The Steps - Settle the Acceptance` still asks for the exact answer and date. The opening line of `@AI Risk Acceptance File Template` assumes permission was granted. Can the next reader distinguish a refusal, a grant limited to one repository and a question still open? The checks in `@Repository Administration - Care` still apply inside a grant.
 
-When does a reader need the exact words of `@The User` to check what an `@Agent` understood? What could the reader check if the answer was simply yes and the question was gone?
+`@New Cultivar Form File Template - Format - Charter` asks for the purpose in the words of `@The User`. The same phrasing reaches the templates for describing a web page and setting up the calendar, inbox and notebook. A reader can take an invitation to speak naturally for an instruction to copy the answer.
+
+If the conversation disappeared, could the next `@Agent` still make the same decision, respect the same limit and carry out the same intent?
