@@ -16,26 +16,34 @@ A list of words to change has to name the very words a review would change. Prot
 
 The first case was a personal list of words to remove from the rest of `@The System`. Changing the words on the list would have left the next reviewer unable to find them.
 
-`@Review a System Term - What a Mention Ends As - A Quote` tells the reviewer to keep a quotation whatever the word means. When backlog cards became shared files at `6199c66a`, `@Review a System Term Digest - Scope - Source Files - Each Backlog Item` carried that protection forward. The `@System Term - Allows` entry for "site" also protects the wording of `@The User` on a backlog card.
+`@Review a System Term - What a Mention Ends As - A Quote` protects a quotation from any speaker once the words are on file. Of the rules filed under `@System Term - Allows`, only the one for "site" singles out the words of `@The User` on a `@Backlog Item`. The first commit, `83040b6f`, already held both rules. We cannot tell which led to the other, if either.
+
+When backlog cards became shared files at `6199c66a`, `@Review a System Term Digest - Scope - Source Files - Each Backlog Item` asked reviewers to keep the words of `@The User`. For the writer, `@Create a Backlog Item Skill - Completeness Condition` asks whether whoever raised the matter would recognize what they meant.
 
 ---
 
 ## Simplicity
 
-A word on a list names the word itself. In a trial with "site", `@Check for Forbidden Words` flagged an ordinary use and left the word alone in a `@System Term Standard - Line of Words`. Putting quotation marks around the whole sentence still left the use visible to the check. None of these readings needed the writer's identity.
+A word on a list names the word itself. In a trial with "site", `@Check for Forbidden Words` flagged an ordinary use and left the word alone in a `@System Term Standard - Line of Words`. Putting quotation marks around the whole sentence still left the use visible to the check.
+
+`@Check for Forbidden Words` skipped `@A The System Is Its Last Commit` altogether. Taking the `@Mdai Linter Standard - No-Lint Directive` off a copy brought up a warning for "site" in the last instruction about testing a request. `@Review a System Term` found the word either way. Neither check needed to know who wrote the instruction.
 
 ---
 
 ## Impact
 
-At `9453bc3e`, `@A The System Is Its Last Commit` carried an example from `@AI Chat` word for word. Invented names looked like missing files. An `@Agent` investigated how to preserve the passage through a rename. In a trial, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` even inside a `text` fence. We have yet to establish what prompted the copy.
+A note on `@A The System Is Its Last Commit` used invented names to ask where the promise belonged. The note first entered `@Artifact History` when `@Start a Session` saved the work it found on disk. The history leaves open who first put the example there and why.
 
-`@A The System Is Its Last Commit - Findings - Where the Promise Lives` keeps the finding after the passage went. `@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command` shows how a reader can tell what was decided and when to reconsider it without preserving anyone's phrasing.
+At `6199c66a` the question still stood at the foot of the card. At `9453bc3e` an `@Agent` answered the question and moved the whole note under Findings beside the answer. The invented names looked like missing files. Another `@Agent` investigated how to preserve the passage through a rename. In a trial, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` even inside a `text` fence.
+
+`@The User` agreed to cut the note at `a1dba8fb`. `@A The System Is Its Last Commit - Findings - Where the Promise Lives` still answers the question. `@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command` shows who made the choice and when to reconsider it without preserving anyone's phrasing.
 
 ---
 
 ## Reach
 
-`@Check for Forbidden Words - What Is Read` leaves out every `@Artifact` because one might quote `@The User`. `@Review a System Term` still reads them. Follow the protection from the review into the rules for individual words. Compare those rules with `@AI Risk Acceptance - Acceptance - Consent`, which asks for the wording of the answer. Similar wording alone leaves open how each rule came about.
+`@Check for Forbidden Words - What Is Read` leaves out every `@Artifact` because one might quote `@The User`. `@Review a System Term` still reads them.
 
-Where has protecting the words a reader needs to examine turned into protecting prose because of who wrote it?
+`@Create a Remote Repository Skill - The Steps - Settle the Acceptance` asks for the exact answer and the date under `@AI Risk Acceptance - Acceptance - Consent`. Beside the answer, `@AI Risk Acceptance - Acceptance - Reach` says what the permission covers. A reader could spot a limit in the answer that an `@Agent` missed in describing the permission.
+
+When does a reader need the exact words of `@The User` to check what an `@Agent` understood? What could the reader check if the answer was simply yes and the question was gone?
