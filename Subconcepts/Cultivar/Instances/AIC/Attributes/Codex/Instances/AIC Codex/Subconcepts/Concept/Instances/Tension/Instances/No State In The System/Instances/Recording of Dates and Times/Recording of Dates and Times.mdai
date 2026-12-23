@@ -35,10 +35,6 @@ When runs overlap, should the editor show the result from the run that started l
 
 ## Settled
 
-### A Claim
-
-In `@Claims on Backlog Items` the start time told another reader when to check for an abandoned claim. Once the claim went away, nobody needed the time.
-
 ### A Grant
 
 `@Artifact History - When a Change Takes Effect` dates a change to a grant. Under `@AI Risk Acceptance - Acceptance` the reader can judge what the grant covers without the date of the reply.

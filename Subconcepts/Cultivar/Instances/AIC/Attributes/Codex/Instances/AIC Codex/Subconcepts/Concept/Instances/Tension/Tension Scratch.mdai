@@ -50,7 +50,7 @@ A `@Tension` can bear on another `@Tension` it does not sit under. "Selling Cake
 
 In this trial, a top-level card sits in the `Instances` folder of `@Tension`. Each card can have an `Instances` folder of its own for its immediate children. `@System Probe` gives each child the card above it as its parent. Start at the roots and follow the children to find the whole tree.
 
-`@Quoting The User` grew three children and became a leaf again. `@What One Pass Leaves for the Next` still draws on the example that brought it to light. `@Tension Walkthrough 1, Quoting the User Scratch` follows the example from the trial with a broken link to the review of the parent.
+In `@Tension Walkthrough 1, Quoting the User Scratch` the card we called “Quoting The User” grew three children, became a leaf again and eventually came off the tree. `@What One Pass Leaves for the Next` still draws on the example that brought it to light.
 
 ---
 
@@ -144,7 +144,7 @@ There is a turn in the investigation when questions we had been trying to answer
 
 On `@A The System Is Its Last Commit` the answer became the name of the card. Which instructions does an `@Agent` follow? Which version of a page does a reader see? Whatever `@The System` runs or serves comes from the last commit, as `@The System - Promises - When a Change Takes Effect` promises.
 
-On `@Quoting The User` the missing promise is *No Quoting*. A reviewer can judge a sentence, an `@Agent` can respect a refusal and a writer can carry out a request without preserving the words of `@The User`.
+In `@Tension Walkthrough 1, Quoting the User Scratch - Phase 1. The Initial Quote Loop` the missing promise was *No Quoting*. A reviewer can judge a sentence, an `@Agent` can respect a refusal and a writer can carry out a request without preserving the words of `@The User`.
 
 That is what 100% simplicity would mean for one card. Each child can still need an investigation of its own. If one of them turns up a case the promise cannot answer, what have we missed about the knot?
 
@@ -152,7 +152,9 @@ That is what 100% simplicity would mean for one card. Each child can still need 
 
 ## A Story for Disappearing
 
-The last promise under `@Tension - Promises - Understanding` has no story yet. One possibility mirrors "The Same Bug Again". The same finding comes up after the `@Tension` is gone, and the `@Grove` itself answers it.
+`@Tension Walkthrough 1, Quoting the User Scratch - Phase 2. How Would We Know When to Stop? - What the Name Was For` shows what two other cards needed when a `@Tension` disappeared.
+
+The last promise under `@Tension - Promises - Understanding` gives us a further test. Try a story that mirrors "The Same Bug Again". The same finding comes up after the `@Tension` is gone. Can the `@Grove` itself answer it?
 
 ---
 

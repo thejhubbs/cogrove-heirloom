@@ -8,6 +8,8 @@ Two `@Agent`s reach the same decision on different days, in different words. Wha
 
 `@Agent Standard - Where Past and Future Work Belong` gives the history of the work to `@Version Control`. `@Keep What the Work Cannot Tell` asks us to leave the grounds for a judgment the next reader could scarcely recover.
 
+*No Quoting.* `@The System` should never quote `@The User`. A writer carries their intent into the work in `@House Voice`.
+
 `@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command` tells the reader what `@The User` chose and when to reconsider. The whole exchange that led to the choice can go.
 
 A scheduled job needs to remember its last run. An `@Agent` explaining when the job runs can give the rule once. Whoever runs it tomorrow should have no reason to edit the explanation.
@@ -16,7 +18,7 @@ A scheduled job needs to remember its last run. An `@Agent` explaining when the 
 
 ## Standing
 
-`@Recording of Dates and Times` asks which event should determine the next review, which backups survive and which result the editor shows when two runs overlap.
+Both open cards sit under `@Recording of Dates and Times`. One asks when to review a conversation again. The other asks which backups should survive.
 
 ### Restoring an Order Number
 
@@ -29,11 +31,3 @@ In separate trials, `@Artifact History - A Restore` brought back the whole file 
 In another trial the commit message said the suggestion had been cleared by mistake. Restoring the earlier version gave exactly the same file and draft Brief as before.
 
 A reader undoing a mistake would want the suggestion back. When `@The User` asks for the order number back, what should become of their refusal?
-
----
-
-## Settled
-
-`@Quoting The User` is the example we kept. The next reader can still check the answer after the question and its invented names leave the card.
-
-In `@Quoting an Agent` a test already covered the missed word. A reviewer can judge the use without knowing whose pattern once missed it.

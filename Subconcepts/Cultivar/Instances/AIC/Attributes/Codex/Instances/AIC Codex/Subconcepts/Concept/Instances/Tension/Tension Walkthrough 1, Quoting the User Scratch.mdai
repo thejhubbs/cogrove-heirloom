@@ -108,7 +108,7 @@ As `@The User` remembered it, an `@Agent` had found a way to protect the list by
 
 Suppose an `@Agent` had written out the list. We'd still need every spelling. Suppose `@The User` had written an ordinary instruction on a card. A reviewer should still feel free to improve it. We could replace the entire backlog and run into this question again the next time someone made a list.
 
-At the suggestion of `@The User`, `@Quoting The User` became a top-level `@Tension`. It looked small enough to follow all the way through. We wanted to see what happened to a card as it approached a resolution.
+At the suggestion of `@The User`, “Quoting The User” became a top-level `@Tension`. It looked small enough to follow all the way through. We wanted to see what happened to a card as it approached a resolution.
 
 This time we sent an investigator with leave to change the card. `@The User` already knew of another case and wanted to see whether the investigation would reach it.
 
@@ -192,11 +192,11 @@ This time we stopped to discuss the findings. `@The User` was confident about re
 
 We could tell where to divide the work by trying the parent's own promise. Give every sentence the same consideration whoever wrote it. Would the instruction still disappear? Would the reviewer know whether to change the address?
 
-Both difficulties survived the test. We gave each a card alongside `@Quoting The User`. That left `@System Term Is a Mess` and `@Artifacts Are Treated Inconsistently` free to develop even if we closed the parent tomorrow. We changed the review instructions and removed the child.
+Both difficulties survived the test. We gave each a card alongside “Quoting The User”. That left `@System Term Is a Mess` and `@Artifacts Are Treated Inconsistently` free to develop even if we closed the parent tomorrow. We changed the review instructions and removed the child.
 
 ### Would a Fresh Reader Close the Parent?
 
-By now we'd investigated and acted on every case that had led us to split `@Quoting The User`. We were in a position to try the experiment from “Current State After the Work Lands” again. This time the reader would have to judge the whole.
+By now we'd investigated and acted on every case that had led us to split “Quoting The User”. We were in a position to try the experiment from “Current State After the Work Lands” again. This time the reader would have to judge the whole.
 
 `@The User` had one more possibility in mind. The reviewer got the parent card, access to the `@Grove` and none of the conversation or the hint. It could change the parent and recommend closing it.
 
@@ -224,4 +224,176 @@ Take just two of the contributions `@The User` made to Consent. They decided how
 
 We'd want the Hive to come to `@The User` for the first judgment. We'd like it to learn to make the second one itself.
 
-Now `@Quoting The User` is a leaf again. The review has turned up more work. As we go into Phase 2, how much of what we've been doing to keep this investigation moving could an `@Agent` take over from the card alone?
+Now “Quoting The User” is a leaf again. The review has turned up more work. As we go into Phase 2, how much of what we've been doing to keep this investigation moving could an `@Agent` take over from the card alone?
+
+---
+
+## Phase 2. How Would We Know When to Stop?
+
+### Three Words in a Release
+
+Of the two places the last reviewer had found, we left the one that called for an exact quotation alone.
+
+If someone asks `@Break it Down` to explain a difficult sentence, the reader ought to be able to see the sentence.
+
+In `@Make a Release` a writer had explained that `@The User` asks for a release by asking to merge to main. We gave that sentence a card of its own and sent a reader to investigate “A Request to Merge to Main”.
+
+The reader gave us a spelling correction and a broken order form.
+
+Suppose the spelling correction has landed. The fix for the order form is still on the `@Dev Branch`. Someone asks to get the fix onto the `@Main Branch`. An `@Agent` recognizes the request and brings back the proposal for a release.
+
+What would go out if they said yes?
+
+The spelling correction.
+
+The `@Grove` already knew how to help here. The `@Agent` could see what the proposed release held, explain what still had to land and come back with a new proposal once the fix was in. Whoever asked for the fix would have to see what else was going out with it before agreeing to the release.
+
+The investigator recommended keeping the explanation of which work goes out. `@The User` recognized the three words that introduced it as a personal turn of phrase. Somebody trying to help an `@Agent` recognize a request had given one person's way of asking a place in the `@Spec`.
+
+We could have put the whole thing in `@House Voice` and kept the difficulty intact. We cut the introduction and closed the card.
+
+### A Parent Becomes a Child
+
+At the end of Phase 1 the `@Agent` had been wondering about the other side of the conversation. `@The User` had been thinking about dates and times. We'd already dropped the instruction to save the date of a reply when someone granted permission for a private copy of their work.
+
+We opened “Quoting an Agent” and `@Recording of Dates and Times` under “Quoting The User”. For the first time we sent two investigators out together, one to each child.
+
+One came back with a passage in our own scratch notes, a reply travelling from one `@Agent` to another, a first impression someone was asked to write down before reading any further, and a little story in `@Review a System Term Digest`. How many of those belonged on the card?
+
+`@The User` went through the list. Of course we could talk to one another in scratch. What would be the use of sending an investigator out if we couldn't get the answer back? And once a reviewer had read what a `@Concept` meant, they'd lost their one chance to tell us what the name alone had led them to expect.
+
+The other investigator had followed a date into the instructions for reviewing old mail. They'd also given us an example from the scheduler. When we tried taking away just the time of a job's last run, the scheduler did the same work again the next minute.
+
+Of course the scheduler had to remember when it ran. Imagine having to edit the instructions for the job every time it did.
+
+`@The User` suggested a new parent, `@No State In The System`. Now we could put the two new cards beside “Quoting The User”. We'd been trying to ask something of all three. How much about one particular occasion does the next reader need to find in the work?
+
+We were ready to try the original card on a fresh reader again.
+
+### What Had Been There All Along
+
+This reader went back to the occasion when the question about the last commit had followed its answer onto the card. They looked up the instructions the writer had *at the time*.
+
+`@Backlog Item Standard - What Belongs on the Card` already said to drop a settled question and keep the finding or decision that mattered.
+
+We'd spent part of Phase 1 wondering where we could say that. Here it was, in force when somebody had done the very thing we wanted to prevent.
+
+The reader gave us a better way to try the passage. `@Backlog Item File Template - Format - Findings` asks what somebody else can check. Follow the calls on `@A The System Is Its Last Commit` and you can tell who chooses which version of a command to run. Where would you go to check one of the four invented names?
+
+The review found no further case of a writer keeping the words of `@The User` as evidence of what they'd asked for. We marked the card settled. We kept it around as an example while we worked on the other two.
+
+That little story in the review instructions turned out much the same way. Somebody had described a pattern of their own that missed a word just before a full stop. We tried the search a reviewer uses today. It found the word in the story itself.
+
+We also found a test for precisely that difficulty. It had been there as far back as we could trace the story. We never did learn who wrote the sentence. We could see what would catch the fault if it came back, and we couldn't find a judgment the story helped a reviewer make. We cut the entry and settled “Quoting an Agent”.
+
+### Four Seconds
+
+We could find two answers to the question of when someone took up `@B Where Generated Indexes Are Kept`. The reviewer had written the time on the card. Four seconds later `@Git` had put a time on the commit that claimed it.
+
+`@The User` had given us a direction for `@Recording of Dates and Times`. Look to `@Git` for the times of changes to `@The System` and to LocalDb for times that belong to the data. Check what each of those times actually tells us. Look into every other place we keep one.
+
+Even after several more edits, we could pick out the commit that put the claim on the card and the one that took it off. Did anyone need those four seconds?
+
+After an hour another reviewer could check whether the first had abandoned the card. That was all we used the time for. While we were working out how to supply it, `@The User` pointed out that the backlog was on its way out and suggested dropping the claim altogether.
+
+We still opened a child called “Claims on Backlog Items”. We wanted to see whether we could use a `@Tension` to give an `@Agent` the work of taking the feature out.
+
+A reviewer given a card had instructions to claim it. An `@Agent` choosing its own work through `@Tend a Grove` had instructions to pass over a card someone else had claimed. The second instruction was easy to miss if you began with a card already chosen.
+
+We put both ways of coming to the work on the child. We also put down what we'd be giving up. An `@Agent - Orchestrator` could still give its children separate files to edit. Two `@Agent`s starting independently could choose the same card.
+
+With the go-ahead from `@The User`, a fresh `@Agent` removed the claim from all five files, checked both ways into a review and brought the result back to the child. All sixteen backlog cards stayed as they were.
+
+We'd just used a `@Tension` to take a piece of the backlog away.
+
+### Another Month for a Delivery
+
+The case from the inbox was harder to let go of.
+
+In DaySteward a conversation that's been quiet for a month usually comes up for review. Suppose we're still waiting for a delivery. We look again after 35 days and decide to keep the conversation until the parcel arrives.
+
+That was our reason last time too.
+
+We tried saving just the reason in a temporary `@Grove`. `@Git` saw nothing to commit. We worked out what a reviewer would see at the next sync, four hours later. The file was 35 days and four hours old. It was due for review again.
+
+The instructions asked the reviewer to write the date beside the reason. We changed just the date. At the same sync the file would be four hours old.
+
+The date had done its work even if nobody ever read it.
+
+We could put the time of the last confirmation in LocalDb and keep the reason with the conversation. We could count the month from whichever came later, a change to the file or a fresh confirmation. Then we tried restoring an earlier copy of the conversation. At the next sync that file would be four hours old too. Had anyone decided to give the delivery another month?
+
+We'd already found a related difficulty on `@C Where DaySteward Keeps Its Sync State`. A source kept its read times beside its preferences. In two trials we brought in a calendar event and then tried going back to an earlier version. Restore the source alone and the time went back while the event stayed. Restore LocalDb alone and the event went away while the source still said the read had succeeded.
+
+By then we had a fair idea how to take a date out of a sentence. We had some work left to do to understand which things a reader would expect to get back together. We left `@Dates and Times in DaySteward` open.
+
+`@LocalDb Backups` began with a much smaller trial. LocalDb keeps the fourteen newest daily copies. In a temporary folder we made one for each of the first fourteen days of January and added the fifteenth. January 1 went away.
+
+We tried again, giving the January 1 file a later modification time while leaving its contents alone. This time January 2 went away.
+
+Somebody wanting to recover their work as it stood on January 2 would care a great deal which time we went by. We gave that choice its own child.
+
+### Two Readers and the Same Tree
+
+We thought we could now account for everything we'd found. We had two open children. We could say why each was still open. We even had an example we'd decided to put aside. The editor keeps the start time of a run of the `@Quality Gate` with the result. Throw the result away and the time can go with it.
+
+`@The User` wanted to see what a fresh reader would do here. Would they raise an old question again? Check the work we'd called settled? Go looking for other exceptions?
+
+We gave one reader `@Recording of Dates and Times` and the other its parent, `@No State In The System`. Both got the same version of the tree. Each could change the card they'd been given. They got none of the conversation, including the question we were trying to answer about them.
+
+The reader with the dates card went straight to the example we'd put aside.
+
+The delivery and the backups each had a card that said where to pick up the work. The reader wanted to know what the editor did with the time while it still had the result.
+
+In a trial with a clock they controlled, a full run checked a file and found it clean. The investigator put a fault in the file. A fast run started, found the fault and finished while the full run was still going.
+
+The result the editor would show was a pass.
+
+The investigator moved the start of the fast run two tenths of a second later. Now the fault showed up.
+
+The full run started a tenth of a second past noon. The fast run started nine tenths past. The results kept only whole seconds. As far as the editor could tell, both runs had started at noon. The full run won the tie. Two tenths of a second took the fast run into the next second.
+
+The investigator left our judgment about keeping the time with the result under Settled. They added a question about which result a reader should see when the runs overlap.
+
+The reader with the parent went back to the delivery.
+
+They'd noticed that another reader of the same conversation was looking for suggestions still waiting for an answer. In the investigator's example, `@The User` had declined a suggestion to ask the seller for a delivery date. The writer had cleared the suggestion. A later edit lost the order number.
+
+The investigator tried getting the number back by restoring the file. They could take the version just before the refusal or the one just after. Both held the number. Both gave the conversation another month. Only the earlier copy put the conversation back on the list of suggestions waiting for an answer in the draft Brief.
+
+Then the investigator changed one thing. Suppose the writer had cleared the suggestion by mistake. They put that reason in the commit message and ran the trial again. The restored conversation and the draft Brief came out identical to the ones from the first trial.
+
+Getting the suggestion back might be exactly what somebody undoing a mistake wanted. How much did we mean to undo when all we wanted was the order number?
+
+### Who Called a Halt?
+
+We'd sent two readers to a tree with two open children. Each came back with a finding worth keeping. Neither asked us to reopen a single decision we'd marked settled.
+
+It would have been easy to give each finding a child and send the next two readers out.
+
+Back when we were trying to simplify Consent, `@The User` had to remind the `@Agent` in the conversation about `@Direction Is Undervalued`. This time the `@Agent` recognized what was happening and brought it up. `@The User` called a halt.
+
+That was some of what we'd hoped to see at the end of Phase 1. It also made us look again at the work we'd given those two readers.
+
+We'd asked each of them to take one investigative pass. We'd given each a place to leave what they learned. The first reader had even used the division of work on the card to decide where their time would be best spent.
+
+Who had we asked to decide whether another pass was worth taking?
+
+We'd kept that job in the conversation.
+
+We left the two findings where the readers had put them. The editor could be showing the wrong result even if we were perfectly happy with where it kept the time. We could recover the order number by reading an older copy without rolling back the whole conversation. We still had `@Dates and Times in DaySteward` and `@LocalDb Backups` open. We could come back to either with a particular decision to make.
+
+### What the Name Was For
+
+Taking the settled cards away brought us right back to Phase 0.
+
+Two cards on the other tree still pointed to “Quoting The User”. What did each reader need from a card we were about to delete?
+
+For `@Naming Something That Doesn't Exist Yet` it mattered that the four names had been invented to illustrate a question. A name someone was proposing for real work might look just like one of them.
+
+For `@What One Pass Leaves for the Next` it mattered that a writer had left the question beside the answer. The next reader had gone to considerable trouble to protect the question. We could point straight to `@A The System Is Its Last Commit - Findings - Where the Promise Lives` and see how much a reader could check with the answer alone.
+
+We gave each card the part it still needed. We took “Quoting The User”, “Quoting an Agent” and “Claims on Backlog Items” off the tree.
+
+This story needed the name too. You'll still find it on these pages.
+
+It took us quite a while, the first time around, to ask what a reader would do with a name. This time we knew. We wanted you to be able to follow the same card from the first question we gave it to the moment we could let it go.
