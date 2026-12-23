@@ -6,7 +6,7 @@ On `@B Where Generated Indexes Are Kept`, `@The User` chose to remove `@Probe Ca
 
 ## Knowledge
 
-The `@Backlog Item File Template` turns off reference checks for the whole card. In a copy of `@A The System Is Its Last Commit - Outcome`, changing "Takes" to "Took" broke a link. The `@Mdai Linter` caught the change only with checks on.
+The `@Backlog Item File Template` turns off `@Concept Reference` checks for the whole card. In a copy of `@A The System Is Its Last Commit - Outcome`, changing "Takes" to "Took" broke a link. The `@Mdai Linter` caught the change only with checks on.
 
 Across sixteen cards, all four names the checks could not resolve came from one example copied out of `@AI Chat`. We cut the example and kept the finding. With checks on in memory, all sixteen cards passed.
 

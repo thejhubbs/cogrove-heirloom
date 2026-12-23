@@ -14,13 +14,13 @@ Suppose the first three tasks have landed. An `@Agent` arrives to keep the TypeS
 
 ## Simplicity
 
-Writing out the old names in plain words would leave the reader with the same puzzle. The account of how Python finds a module is accurate for the day the task began. How does the next reader know which tasks still describe the code they have in front of them?
+Writing out the old names in plain words would leave the reader with the same puzzle. The account of how Python finds a `@Py Module` is accurate for the day the task began. How does the next reader know which tasks still describe the code they have in front of them?
 
 ---
 
 ## Impact
 
-Someone reviewing the Python change can learn from the card that a committed duplicate used to stop every command at startup. Someone starting the TypeScript task could read the same account and go looking for missing indexes. We have yet to see either reader take up the card between those tasks.
+Someone reviewing the Python change can learn from the card that a committed duplicate used to stop every `@Py CLI - Command` at startup. Someone starting the TypeScript task could read the same account and go looking for missing indexes. We have yet to see either reader take up the card between those tasks.
 
 ---
 
