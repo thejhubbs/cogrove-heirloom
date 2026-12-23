@@ -1,0 +1,31 @@
+# Agent Directly Quoted The User on a Backlog Card
+
+An `@Agent` can copy an example from `@AI Chat` word for word and leave the next reader guessing what `@The User` meant to illustrate.
+
+---
+
+## Knowledge
+
+In `@AI Chat`, `@The User` made up names to ask where the promise about the last commit belonged. At `9453bc3e`, `@A The System Is Its Last Commit` carried the question under Findings. The invented names looked like links to missing files. We know why `@The User` used those names. We have yet to learn why an `@Agent` copied the passage.
+
+`@The User` agreed to cut the passage. `@A The System Is Its Last Commit - Findings - Where the Promise Lives` keeps the finding. If a reader needed an invented name to understand the example, a `@Concept Reference Standard - Format - Placeholder` could show it.
+
+---
+
+## Simplicity
+
+`@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command` records a choice that would be easy to get wrong. Even the author of a command runs the committed version. Without quoting anyone, the card says who chose that, how the author can try a draft and when to reconsider the choice.
+
+---
+
+## Impact
+
+An `@Agent` working on `@Names on a Backlog Card` saw that the passage had survived a rewrite and investigated how to preserve quotations through a rename. `@The User` was surprised the passage had been copied at all.
+
+---
+
+## Reach
+
+`@Review a System Term - What a Mention Ends As - A Quote` protects a quotation once the words are on file. The choice to quote comes earlier, when an `@Agent` decides what to carry from `@AI Chat` into a `@Backlog Item`.
+
+When an `@Agent` writes a finding, a question or a decision in its own words, what might the next reader lose that only the exact words of `@The User` could preserve?
