@@ -1,0 +1,39 @@
+# No State In The System
+
+Two `@Agent`s reach the same decision on different days, in different words. What reason would a reader have to tell which conversation gave rise to the file?
+
+---
+
+## Direction
+
+`@The System - Promises - Long-Living` ties the cost of tending the `@Grove` to what it does. Every detail we keep about how the work came about gives the next writer something else to look after.
+
+`@Agent Standard - Where Past and Future Work Belong` gives the history of the work to `@Version Control`. `@Keep What the Work Cannot Tell` asks us to leave the grounds for a judgment the next reader could scarcely recover. What belongs in the work itself?
+
+---
+
+## Three Ways to Ask
+
+`@Quoting The User` gives us a case we believe we've settled. Change the words of the request. Would the next reader have to do anything differently?
+
+`@Quoting an Agent` changes the speaker. The same advice can come from either side of `@AI Chat`. Who had the authority to settle the question?
+
+`@Recording of Dates and Times` moves the conversation an hour later. For a permission lasting an hour from the reply, the same words now give a different answer to someone asking whether they may proceed.
+
+---
+
+## One Reply and One Time
+
+In an isolated trial of a scheduled DaySteward sync we simulated a failed `@Dispatch an Agent` with a reply and an empty `stderr`. The alert included the reply. The job's `last_error` kept it too. On success the job returned the reply to its caller and left `last_error` empty.
+
+Leave `last_fired_at` in place and the next minute's check waits. Remove just that time and the job runs again. The scheduler needs the time even if nobody wants an account of the run.
+
+The reader investigating the failure has a different need. The scheduler takes the last nonempty line of a job's output for its warning. In the trial that gave the reader the time of the run and just the closing brace of the JSON as the reason.
+
+---
+
+## What the Next Reader Needs
+
+The scheduler has to remember when it ran. An `@Agent` reading the warning needs to know why the job failed. The writer explaining how the scheduler works can leave out the particulars of that run altogether.
+
+Which details belong to the promise, which belong to the particular work in progress, and which can disappear with the conversation?
