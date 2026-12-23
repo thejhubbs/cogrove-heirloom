@@ -42,10 +42,6 @@ Text a `@Visitor` may see, as the `@The System` mark, as a hashtag is.
 
 ### Edge Cases
 
-#### Punctuation
-
-A pattern that skips a word before a full stop or a hyphen. Mine missed "tested on this system." 
-
 #### no-lint
 
 Some files silence each `@Concept Reference` finding.

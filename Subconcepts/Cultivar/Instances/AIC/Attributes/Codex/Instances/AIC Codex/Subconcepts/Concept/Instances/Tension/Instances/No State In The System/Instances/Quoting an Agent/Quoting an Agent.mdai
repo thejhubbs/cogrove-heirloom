@@ -1,24 +1,22 @@
 # Quoting an Agent
 
-In `@Review a System Term Digest - Scope - Edge Cases - Punctuation` someone describes a pattern of their own that missed the last word of a sentence. What would a reviewer do differently knowing that?
+`@Review a System Term Digest - Scope - Edge Cases` once told every reviewer about a pattern that missed the last word of a sentence. The writer spoke in the first person. We could judge what to keep without finding out who wrote it.
 
 ---
 
-## What the Reviewer Sees
+## The Case
 
-`@Review a System Term Skill - Preparation - Learn What the Word Means Here` sends every reviewer to the `@Digest` and gives them a way to find each mention.
+`@Review a System Term Skill - Preparation - Learn What the Word Means Here` gives the reviewer a way to find each mention. The search found `system` before the full stop in the passage itself and before the hyphen in `system-wide`. Both came back under `@System as a System Term - Watches`. The reviewer still has to judge each use.
 
-We tried that search on the passage itself. It found `system` before the full stop, even inside the quotation marks. It also found the word in `system-wide`. Both came back under `@System as a System Term - Watches`. A reviewer judges the use. A check for forbidden words can pass over it.
-
-`@System Term Py Module Test` tries both endings with `book`. The test and the aside both go back to `83040b6f`, the start of the shared history. We can tell someone left an account of their own attempt. We can't tell who wrote it or whether an `@Agent` copied a reply.
+`@System Term Py Module Test` tries both endings with `book`. If the matcher skips either mention, the test fails. The Punctuation entry gave the reviewer no further grounds for judging a use, so we cut it.
 
 ---
 
-## Recommendation
+## Standing
 
-Cut the Punctuation entry. If the matcher starts skipping words before punctuation, the test will fail. The entry gives a reviewer no further choice to make.
+Settled
 
-Under `@Digest Standard - Output` a reminder could earn its place if reviewers working from the list still missed a use. Is there a judgment a reviewer who sees both mentions is likely to get wrong?
+We found no case where the next reader needed an `@Agent`'s reply kept in the guidance. Under `@Digest Standard - Output` a judgment reviewers keep getting wrong could still earn an explanation.
 
 ---
 

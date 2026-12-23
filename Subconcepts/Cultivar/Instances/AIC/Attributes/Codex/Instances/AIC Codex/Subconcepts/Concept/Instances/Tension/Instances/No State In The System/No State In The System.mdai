@@ -18,6 +18,6 @@ The same distinction matters when we write about a scheduled job. The job needs 
 
 `@Quoting The User` is settled. We keep it as the example. When the question went away, could the next reader still check the answer?
 
-`@Quoting an Agent` has one passage left to judge. What does a reviewer need to know about a pattern somebody once tried, now that a test covers the case?
+`@Quoting an Agent` is settled. A test catches the missed word. A reviewer can judge the use without knowing whose pattern once missed it.
 
 `@Recording of Dates and Times` asks which event a reader needs the time of. `@Git` keeps the history of changes to `@The System`. LocalDb keeps times that belong to the data. Where else have we asked a writer to keep time, and why?
