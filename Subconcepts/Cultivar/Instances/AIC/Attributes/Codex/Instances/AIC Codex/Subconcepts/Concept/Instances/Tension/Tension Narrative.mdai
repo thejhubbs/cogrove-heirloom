@@ -2,164 +2,106 @@
 
 ---
 
-## How a Small Bug Is Tended Through `@Tension`
+## Monday Pickups
 
-When and how `@The System` develops a sufficiently informed question to bring to `@The User`.
+How does `@The System` turn a bug report into a question `@The User` can answer, and when is it worth asking?
 
-### The First Report, "A Bug on the Order Form"
+### A Bug on the Order Form
 
-While reviewing the `@<Cake Order Form>` of a `@<Bakery Grove>`, an `@Agent` notices that a customer can ask to `@<Pick Up an Order>` on Monday. The bakery is closed on Monday.
+In a `@<Bakery Grove>`, an `@Agent` checks when customers can `@<Pick Up an Order>` and leaves a note for the next `@Agent`.
 
-The `@Agent` reports a bug.
+"There's a bug on the order form. Customers can ask to pick up a cake on Monday. The bakery is closed on Mondays."
 
-### The Initial `@Tension`, "Selling Cakes When We're Closed"
+The next `@Agent` finds "Monday - CLOSED" among the hours posted on the website. As far back as the daily reports go, nobody has opened the shop on a Monday.
 
-Another `@Agent` receives the bug report.
+Before taking Monday off the `@<Cake Order Form>`, the `@Agent` checks whether anyone has already chosen it. A customer is due to pick up a cake next Monday. Last Monday, someone picked up a birthday cake.
 
-#### Verify
+The `@Agent` opens a `@Tension`. How are customers picking up cakes when the bakery is closed?
 
-Does the report still hold up? Is something actually broken?
+### The Birthday Cake
 
-The report is true. One page offers Monday as a pickup option, and another says "Monday - CLOSED". There is no opening or closing Daily Report for any Monday.
+Another `@Agent` follows the order for the birthday cake from the `@<Cake Order Form>` to `@<Confirm an Order by Phone>`. The bakery owner, `@The User`, calls each customer to settle the details. The owner is usually happy to meet someone at the door on a Monday without opening the shop.
 
-#### Validate
+On the form, the customer asked for Monday. On the phone, the owner said yes.
 
-Are there other truths that complicate the matter?
+Had the form offered only shop hours, the owner would never have seen the request for the birthday cake. Listing Monday as "Open for pickup" would let a customer count on finding someone there before the owner had agreed to come in.
 
-Looking deeper, the `@Agent` finds past orders that were picked up on a Monday, and upcoming orders scheduled for one.
+Changing what counts as an open day would mean tracing every use the `@<Bakery Grove>` makes of the shop hours. Every cake is getting to its customer, so the `@Agent` leaves the form alone.
 
-The `@Agent` has found a `@Tension`, two valid truths that don't meet in the middle:
+The `@Tension` stays open. The `@Agent` notes what depends on the call and why Monday can wait. Putting the arrangement in a `@Spec` would turn something the owner often does into a promise nobody has asked the owner to make.
 
-1. "The bakery is closed on Monday."
+The next `@Agent` to spot Monday on the form finds the `@Tension`, checks that the owner still makes the call and carries on. The owner has yet to hear about the bug.
 
-2. "Cakes are being sold on Monday."
+### One Call for Every Order
 
-"How are we selling cakes when we're not open?"
+Some time later, `@The User` sits down with an `@Agent`. "I spend so much of my day doing the same things over and over. How much of that could you do for me?"
 
-### Understanding the `@Tension`, "The Owner Sells When They Want"
+The new `@Tension` takes several `@Agent`s in different directions. One looks into scanning receipts at a new till. Another tries automating the daily reports. A third takes up online orders.
 
-A new `@Agent` opens an investigation. It traces an order through each step and finds `@<Confirm an Order by Phone>`, where the order is actually confirmed.
+Most customers could check the details of their own order and confirm it on the spot. When the `@Agent` looks into replacing `@<Confirm an Order by Phone>`, it finds the `@Tension` about Monday pickups. The `@Agent` tries the birthday order on the proposed form.
 
-`@The User` calls the customer, verifies the order, and usually doesn't mind meeting on Monday, even if they don't open the shop.
-
-3. "The Owner sells cakes, not the Bakery."
-
-#### The Decision to Defer
-
-The `@Agent` files its findings and suggests a fix. Monday could be set to "open" and marked "pick-up only".
-
-But "closed" has other implications in the system, and each one would need to be untangled. That is a lot of work to change an arrangement that gets every cake to its customer.
-
-#### The Decision to Keep
-
-Why does the `@Tension` stay open?
-
-An `@Agent` improving the order form could reasonably restrict pickups to business hours. Another, simplifying the ordering process, could reasonably eliminate the confirmation call. Either could break an arrangement the bakery depends on.
-
-The third truth is present in the implementation, but it is easy to miss. Writing it into a `@Spec` would turn it into a promise, and nobody has made that promise. This is how Monday pickups work today. Nobody has asked `@The User` whether it is how they should work.
-
-The `@Agent` can imagine a better arrangement, though none worth pursuing today. It judges the card "Researched" and "Low Priority", and leaves the unasked question on it.
-
-### The First Resurfacings, "Still True, Still Waiting"
-
-Another `@Agent` reviewing the order form notices the same discrepancy. It finds the `@Tension`, checks that the phone call still takes place, and carries on. `@The User` hears nothing about it.
-
-Any future `@Agent` looking into how the bakery really works has this information in one place.
-
-### The Next `@Tension`, "Reducing Human Labor"
-
-Some time later, `@The User` sits down with an `@Agent` to talk things through. One of their biggest complaints is how much time goes into repetitive work, and they want to figure out how to save some of it.
-
-This creates a new `@Tension`, "Reducing Human Labor". The investigation turns up several areas to improve. One of them just happens to be `@<Confirm an Order by Phone>`.
-
-### Developing the `@Tension`, "Placing Online Orders"
-
-An `@Agent` sets out to replace the phone call with an order the customer can confirm online. At `@<Confirm an Order by Phone>`, it finds "Selling Cakes When We're Closed". Without that card, the `@Agent` would have removed the call, and the owner's say over Monday along with it.
+The customer asks for Monday. The form says yes.
 
 The phone call was the reason Monday could wait. Now the phone call is the work `@The User` wants less of.
 
-The `@Agent` judges the card "Needs Decisions" and adjusts its priority as needed, allowing it to slot into the larger `@Tension`.
+### What the Owner Hears
 
-> "Reducing Human Labor"
->> "New POS System"
->>> "Scanning in Receipts"
->> "Automating Daily Reports"
->> "Placing Online Orders"
->>> "Selling Cakes When We're Closed"
+For an owner planning a chain of bakeries with the same service at every counter, the `@Agent` might recommend keeping pickups within shop hours. A bakery with staff to cover Mondays could offer a regular pickup hour.
 
-### Bringing It to `@The User`
+The `@Charter` of this `@<Bakery Grove>` describes a neighborhood bakery that families can count on for special occasions. A birthday can fall on a Monday, and the owner is still the only one who can come in on a day off.
 
-The issue now comes to `@The User` with the right perspective.
-
-`There's a bug on the order form`
-
-Became:
+By the time the bug on the order form reaches `@The User`, the `@Agent` has a recommendation to go with the question.
 
 ```
-We can eliminate most of your confirmation calls. Right now, those calls are also how you decide whether to accept a Monday pickup. Do you want to:
-A. Keep making those arrangements personally?
-B. Establish times customers can count on?
-C. Stop offering Monday pickups?
+We can eliminate most of your confirmation calls. Right now, those calls are also how you decide whether to accept a Monday pickup.
+
+How would you like to handle Mondays?
+
+A. Keep making those arrangements yourself.
+B. Set a pickup time customers can count on.
+C. Stop offering Monday pickups.
+
+I'd keep the calls for Monday pickups. A family can still ask for a birthday cake on the day they need it, and you still get to decide whether to come in.
 ```
-
-#### Fine-Tuning the Recommendation
-
-The `@Agent` recommends an answer along with the question. The same question can deserve a different recommendation at a different bakery.
-
-##### Charter
-
-A `@Charter` declaring, "We want to standardize a bakery process and spread across the nation," leans much harder toward cutting any preferential or special treatment.
-
-A `@Charter` declaring, "We want to be the bakery the neighborhood can count on, who they trust with their special occasions," might suggest something in the middle. That could be an upcharge, a minimum amount, a small but established window for pick-up only, or whatever else fits the `@Grove` as it is.
-
-##### Maturity
-
-When the bakery is small, one day closed a week makes sense: "Cut the Monday pickups. Just be firm. You need your day off."
-
-The larger the bakery grows, the harder it is to ignore. It is hard to claim to be a full, real store while closing every Monday because the owner needs a day off: "Hire staff, so you can be open every day of the week."
 
 ---
 
-## The Bug That Expanded Conflation
+## An Hour Late
 
-Gathering information about Bugs and Tension can reveal structure we would have missed, had we been patching things as they pop up.
+What would the `@Agent`s have missed about the `@<Bakery Grove>` if each had fixed a bug and moved on?
 
-### The Initial Bug Report
+### Five Cakes an Hour
 
-An `@Agent` doing a review notices that when the bakery opens later than the posted hour, the Hourly Stats are off. The Hourly Stats are calculated based on the open and close times, not how long the bakery was actually open.
+One Tuesday the bakery opens an hour late and sells thirty cakes in the five hours the shop is open. The hourly report says the bakery sold five cakes an hour.
 
-The Immediate Fix: Keep a database table of actual open and close times to make the numbers accurate.
+An `@Agent` checks the arithmetic. The report starts counting at the hour painted on the door and spreads the thirty sales over six hours.
 
-Worst Case Scenario: Opening an hour late makes it look like we sold less cakes per hour than we did.
+An occasional late start hardly seems worth keeping a separate log of opening and closing times. The `@Agent` decides the fix can wait and opens a `@Tension` with a question. Where else does the hourly figure go?
 
-The Decision: Defer work, but continue investigation.
+### A Cake Short
 
-### Compound Tension
+The next `@Agent` follows the hourly figures into the weekly report. Having worked out how many cakes the bakery sells in an hour, the `@<Bakery Grove>` works backwards to estimate how many it sold all week.
 
-#### The Second Tension, The Weekly Report
+The owner uses the weekly totals to chart the growth of the business. A run of late starts can make a good week look slow. Why estimate how many cakes the bakery sold when the till has a receipt for every sale?
 
-The next `@Agent` finds that the Weekly Report actually uses some stats to then work back out the full numbers for the week. 
+The `@Agent` gives the weekly report a `@Tension` of its own. The hourly figures can wait while another `@Agent` tries counting sales from the receipts.
 
-The Fix: Look at the actual numbers, use those.
+For the week of the birthday order, the new total is one cake short. The receipt for the birthday cake is there, dated Monday. The weekly report counts the sales for each day the shop was open, and the first day on the list is Tuesday.
 
-Worst Case Scenario: Numbers at this point are only used for Growth Trajectory. A week where we opened considerably later consistently, may look like we didn't do as well as we actually did, on a private analytic chart.
+The `@Agent` could count a Monday cake when the owner confirms the order. The owner confirmed the birthday cake the Friday before. Which week gets the sale?
 
-The Decision: Split into a "Report Investigation" card, one with "Hourly", that tracks the original deferred bug, and one that's "Weekly", that proceeds towards Implementation.
+### A Day Too Many
 
-#### The Third Tension, The Weekly Report Gets Mondays Wrong
+Before giving Monday a rule of its own, the `@Agent` leaves a question for whoever takes up the yearly report. Does the bakery ever count a day as open when nobody comes in?
 
-During review, the next `@Agent` finds that Weekly Reports don't count cakes sold on Monday.
-
-The Fix: Also introduce custom script logic during confirmation that counts the cake then based on whether its chosen for Monday or not.
-
-Worst Case Scenario: A cake, one of hundreds, is missed counting for the Growth Chart.
-
-The Decision: Rethink Implementation, Proceed Gathering Information.
-
-#### The Fourth Tension, The Yearly Report Gets Holidays Wrong
-
-The next `@Agent` finds that "Holidays" are marked as "open" in order to pay employees for them.
+The next `@Agent` finds a holiday in the year's tally of days open. The doors stayed locked all day. The bakery marked the holiday "open" so the staff would get paid.
 
 ### The Click
 
-What does the system mean by "open" ? Is it a day? Is it the hours? What parts of the business can be open? Decide this first, and our decisions will follow. None of these bugs are individually small enough to fix, but the fact that the system conflates "what a day is" in several places is, the fact the system doesn't understand or agree what "open" and "close" mean - is the red flag, the structural issue worth fixing.
+The first `@Agent` could have given the hourly report the exact minute the shop opened each morning. The weekly report would still be a cake short and the yearly report would still count a day too many.
+
+Mark Monday open to count the cake, and the hourly report needs to know how many hours the shop was open that day. Mark the holiday closed to get the yearly report right, and the staff lose a day's pay.
+
+One cake out of hundreds hardly moves the line on the owner's chart. What needs attention is that the shop hours decide which sales count, and payroll decides how many days the shop was open.
+
+What does "open" mean in the `@<Bakery Grove>`? Does it describe a day on the calendar or a stretch of time? Which part of the bakery is open, and what can the rest of the business count on when it is?
