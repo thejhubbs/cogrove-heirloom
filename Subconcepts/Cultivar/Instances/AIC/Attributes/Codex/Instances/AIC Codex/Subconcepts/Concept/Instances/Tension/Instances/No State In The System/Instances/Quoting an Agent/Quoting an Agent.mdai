@@ -1,49 +1,30 @@
 # Quoting an Agent
 
-An `@Agent` can give a good answer in `@AI Chat`. Put the same answer on a card and the next reader may have to work out what the question was, who the reply addressed and whether anyone took the advice.
+In `@Review a System Term Digest - Scope - Edge Cases - Punctuation` someone describes a pattern of their own that missed the last word of a sentence. What would a reviewer do differently knowing that?
 
 ---
 
-## Knowledge
+## What the Reviewer Sees
 
-The new child mentioned in `@Tension Scratch - The Anatomy of a Decision` was probably `@Direction Is Undervalued`. At `3b258963`, `@Backlog Items Don't Capture What They Need To` gained a child called Direction. The aside appeared at `7bdb2fcf`. At `e667707a` the child got its own card. The point of the advice survives in `@Tension - Promises - Direction`. A reader can tell who decided to wait and why.
+`@Review a System Term Skill - Preparation - Learn What the Word Means Here` sends every reviewer to the `@Digest` and gives them a way to find each mention.
 
-The aside in `@Review a System Term Digest - Scope - Edge Cases - Punctuation` goes back to `83040b6f`. The reader can try matching the last word before the full stop without knowing whose pattern missed it.
+We tried that search on the passage itself. It found `system` before the full stop, even inside the quotation marks. It also found the word in `system-wide`. Both came back under `@System as a System Term - Watches`. A reviewer judges the use. A check for forbidden words can pass over it.
 
-Neither passage has a known speaker or a matching reply from `@AI Chat` in the shared history. The reviewer quoted in `@Tension Narrative - A Review of the City Library - Exposing Work` is a character in a story.
-
----
-
-## Impact
-
-### What the Investigator Found
-
-In the trial on `@What One Pass Leaves for the Next`, the `@AI Chat - Report` told the caller that the account of the work had gone stale before the task even began.
-
-At `1efad4e2` the finding reached the card now called `@What Remains After the Work Lands`. Leaving `tsconfig.paths.json` out of a simulated commit stopped the check before the compiler ran. The card gives the next reader a way to challenge the earlier trial that passed.
-
-### What the Reviewer Proposed
-
-In `@Tension Walkthrough 1, Quoting the User Scratch - Phase 1. The Initial Quote Loop - The Plan That Passed Review`, the reviewer spotted an instruction that could leave a refusal unwritten. At `4ec08de4` the plan called for fixing the omission. At `c3afb5dc` `@The User` chose to leave refusals unwritten.
-
-Decline a private copy or ask for the copy and decline access to the account. Given a fresh request and no grant, `@AI Risk Acceptance - When to Raise a Risk` calls for the same question either way. Both cases still test the choice. Even a faithful paraphrase of the advice could send someone back to saving refusals.
+`@System Term Py Module Test` tries both endings with `book`. The test and the aside both go back to `83040b6f`, the start of the shared history. We can tell someone left an account of their own attempt. We can't tell who wrote it or whether an `@Agent` copied a reply.
 
 ---
 
-## Simplicity
+## Recommendation
 
-Try the question from `@No State In The System` on each case. What must the next reader be able to judge or do without the conversation? Would it make a difference if the same words came from `@The User`?
+Cut the Punctuation entry. If the matcher starts skipping words before punctuation, the test will fail. The entry gives a reviewer no further choice to make.
 
-A writer could keep the evidence for a finding and say in `@House Voice` who decided what and how far the decision reaches. A sentence that already does that work can stay. The words themselves need to survive only where changing them would change what the reader could check or use.
-
-Who made a decision can matter even when the wording makes no difference. Had the reviewer alone proposed leaving refusals unwritten, the question of how long a refusal stands would still belong to `@The User`.
+Under `@Digest Standard - Output` a reminder could earn its place if reviewers working from the list still missed a use. Is there a judgment a reviewer who sees both mentions is likely to get wrong?
 
 ---
 
-## Reach
+## What We Set Aside
 
-`@Dispatch an Agent` passes on the words of an `@Agent`. In a trial with simulated replies from `@Codex Harness`, adding a word to the final answer changed the returned `text` by that word. The earlier message never reached the caller. Returning an answer leaves the caller to judge what belongs on file.
-
-A draft can travel inside a reply. Under `@Outbound Messaging - Care`, changing the draft after approval calls for fresh approval. The approval can be given in any words that make the choice clear.
-
-`@Review a Concept Name Skill - The Steps - Read It Cold` asks a reader to write down what a name promises before learning what it stands for. If someone rewords that first impression after seeing the answer, could the next reader still tell where the name misled the first?
+- `@Tension Scratch` holds working notes. The reviewer in `@Tension Narrative - A Review of the City Library - Exposing Work` is a character in a story.
+- `@Dispatch an Agent` returns a reply to its caller. `@Review a Concept Name Skill - The Steps - Read It Cold` asks for an impression while the name is still unfamiliar. Neither asks a writer to make the reply part of the guidance.
+- Under `@Outbound Messaging - Care` the approved draft is the very text to send.
+- `@What Remains After the Work Lands` gives the reader a way to repeat a trial. The consent case in `@Tension Walkthrough 1, Quoting the User Scratch - Phase 1. The Initial Quote Loop - The Plan That Passed Review` shows why a reviewer's proposal and the decision of `@The User` can differ. The evidence and the decision can both stand without the conversation.

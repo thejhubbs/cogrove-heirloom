@@ -1,39 +1,53 @@
 # Recording of Dates and Times
 
-A reader can tell which repository a grant covers without knowing when `@The User` replied. What if the grant lasts an hour from the reply?
+When did someone claim `@B Where Generated Indexes Are Kept`? `@Git` can tell us when the claim went in. The card itself gave a different time.
 
 ---
 
-## Knowledge
+## The Missing Promise
 
-Before `c3afb5dc`, `@Create a Remote Repository Skill - The Steps - Settle the Acceptance` asked for the date alongside the exact reply. Even on resuming an unfinished run, the question now is whether the grant covers this use. We found no rule that makes a grant lapse with age.
+`@Git` keeps the times of changes to `@The System`. LocalDb keeps the times that belong to the data.
 
-Under `@Review a Backlog Item Skill - The Steps - Claim It` a reviewer marks the card with the start time. At `bf2a18d1` the UTC start on `@B Where Generated Indexes Are Kept` precedes the commit by four seconds. The claim came off at `e6bb3393`. After an hour `@Backlog Item Standard - Claiming a Card` gives another reader reason to check whether work has stopped. In doubt the claim stands.
-
----
-
-## Simplicity
-
-Move the conversation an hour later and keep the words the same. Which work can the next `@Agent` still do?
-
-For an hour's access from the reply, we would put the end of the hour under `@AI Risk Acceptance - Acceptance - Reach`, with the day and time zone clear. Under `@Artifact History - When a Change Takes Effect` the commit tells us when the setting took effect. Counting the hour from the commit would extend the grant by however long it took to save.
-
-On `@A The System Is Its Last Commit - Findings - Schedules, Tables and Hooks` the minute matters. Given a last run at 11:01, `is_due` found only the one-minute schedule due at 11:02. At 11:05 both the one-minute and five-minute schedules were due. Moving the trial to the next day changed neither result.
+Check both against the event the reader needs to know about. Investigate each place we keep a time any other way. Which decision would change if that time went away?
 
 ---
 
-## Impact
+## What We Can Check
 
-Follow the correspondence link on `@C Where DaySteward Keeps Its Sync State` to Review. Under Confirm, an `@Agent` updates the date and the reason for keeping a conversation. Review Old Matters goes by the last change in `@Artifact History`. A new message can put off the review while the confirmation date stays the same.
+### A Change to a File
 
-What if the next reviewer confirms the same reason? In a temporary `@Grove` we tried saving the same confirmation after 35 days. `@Artifact History Py Module Wrapper - commit_paths` made no new commit. The file was still 35 days old. Changing just the confirmation date brought its age back to zero.
+`@The System - Promises - When a Change Takes Effect` gives the last commit its force. Even after later edits to the card, asking `@Git` for changes to the line that opens `@Backlog Item File Template - Format - Claimed` found both the commit that added the claim at `bf2a18d1` and the one that took it off at `e6bb3393`.
 
-With the usual 30 days between reviews, leaving out the date could bring the same quiet conversation back for review at the next sync. The trial tested the age of the file. We have yet to see a review repeat this way.
+`@Artifact History - When a Change Takes Effect` gives us the same check for a private setting. A commit can date the change to a grant. Only the grant itself can tell us what it covers. Under `@AI Risk Acceptance - Acceptance` we found no need to keep the date of the reply.
+
+### A Time in the Data
+
+In a temporary LocalDb, the scheduler read `last_fired_at` and waited until the next scheduled instant. After a missed run it caught up once. The next minute it waited again.
+
+A reminder due at 14:50 fired two seconds later. LocalDb kept both `fires_at` and `fired_at`. A second pass left the reminder alone. DaySteward can show the reader when a reminder actually fired. The time of the last change to the scheduler would tell us none of that.
 
 ---
 
-## Reach
+## Where Else We Keep Time
 
-`@Agent Standard - Where Past and Future Work Belong` leaves dates out of an account of finished work. To apply `@Prose Standard - No Inert Truth` elsewhere, take the time away and follow the work through the next decision, even when the decision stays the same.
+### A Claim on a Shared Card
 
-`@Quoting The User` shows why the original reply can go. The hour's permission gives `@No State In The System` a further question. A grant can read perfectly well in `@House Voice` and leave the next reader guessing when the hour began. What would tell a writer to settle when it ends?
+`@Backlog Item File Template - Format - Claimed` asks for a start time in UTC. The claim at `bf2a18d1` gives a time four seconds before the commit. After an hour `@Backlog Item Standard - Claiming a Card` gives a reader reason to check whether work has stopped. In doubt the claim stands.
+
+If the hour starts when the claim reaches `@Git`, we already have the time. Does anyone need to know when the writer took up the work before that?
+
+### Read Times and Confirmation Dates in Private Files
+
+`@C Where DaySteward Keeps Its Sync State` already asks whether read times belong in LocalDb. Last Successful Read tells the next sync where to start. Restoring the preferences of a source also moves that time back. What would need both to move together?
+
+For correspondence, a reviewer writes a confirmation date beside the reason to keep a conversation. The next review goes by the last change to the file in `@Artifact History`. A new message can put off the review without anyone confirming the reason.
+
+In a temporary `@Grove` we tried saving the same reason after 35 days. With the date unchanged, `@Artifact History Py Module Wrapper - commit_paths` made no new commit. The file was still 35 days old. Changing just the date brought its age back to zero. Should the usual 30 days run from the last change or the last confirmation?
+
+### Times Kept Outside the History
+
+- `@Quality Gate` saves `started` in the cached result for each `@Quality Gate - Tier`. The editor uses it to choose the newer result for a check that both runs covered.
+- DaySteward compares `read_at` in a cached file with the start of the open read. An older file can't supply events for that read.
+- LocalDb names its backups by date. In a trial with temporary files, updating the modification time of the oldest copy made the next oldest the first to go.
+
+Which of these times can disappear with a temporary copy, and which does the next run need to recover?
