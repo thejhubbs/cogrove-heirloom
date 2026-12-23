@@ -2,13 +2,67 @@
 
 ---
 
-## Untitled
+## A Review of the City Library
+
+What does an `@Agent` do with the findings of a review? Which of them deserve a `@Tension`?
 
 ### Exposing Work
 
+Riverside Library and Hilltop Library are part of the same city library system. They share a catalogue, and a reader can use the same library card at either one. Each copy of a book belongs to the library that bought it.
+
+The director of the city library system is `@The User`. The director asks an `@Agent` to look over the `@<City Library Grove>`, where the staff buy books, keep track of loans and let readers know when a book is ready for pickup.
+
+Through `@Orchestrate a Review`, the `@Agent` sends another `@Agent` to `@Review a Grove`. The reviewer can raise anything that looks wrong. The `@Agent` who asked for the review will check each finding before anyone makes a change.
+
+The reviewer sends back this report.
+
+"Mill Street Books has closed for good. We still tell new staff they can order books there."
+
+"On Tuesday's pickup list I found 'The Birds of the City' twice. Both entries say 598. We told one reader to come to Riverside and another to come to Hilltop. Have we promised the same copy to two people?"
+
+"I can see how to `@<Reserve a Book>` and how to `@<Return a Book to Its Shelf>`. I can't tell where the staff at Riverside would look for one of their books if somebody brought it back to Hilltop."
+
 ### Evaluating Work
 
+The `@Agent` who asked for the review checks each claim against the files of the `@<City Library Grove>`.
 
+#### Fix
+
+The `@Agent` finds the farewell letter from Mill Street Books. The last day the shop took orders was six months ago. The list of booksellers that goes to every new buyer still gives the shop's phone number and the name of the person to ask for.
+
+A new buyer should be able to place an order with anyone on that list. The `@Agent` asks the reviewer to remove Mill Street Books. Once the reviewer makes the change, the `@Agent` opens the list the way a new buyer would and checks that the entry is gone.
+
+#### Drop
+
+The `@Agent` finds "The Birds of the City" twice on the pickup list, just as the reviewer said. Both entries give the number 598. The loans tell a little more of the story. Both readers came in that afternoon and each went home with a book.
+
+The number on the spine tells a librarian where to shelve a book. At both libraries, 598 is where the field guides to birds go. To find out which copy a reader borrowed, the `@Agent` needs the barcode inside the cover.
+
+At Riverside the librarian scanned copy 431. At Hilltop the librarian scanned copy 806. Each library had a copy of its own to lend. The `@Agent` drops the finding.
+
+#### Open a `@Tension`
+
+The same loans that settled the question about the pickup list give the `@Agent` a place to start on returns. A week after borrowing copy 431 from Riverside, the reader returned it at Hilltop.
+
+Was that a mistake? The slip the reader took home with the book says, "Return to either library." The librarian at Hilltop scanned copy 431 and the loan ended. The reader has done everything the library asked.
+
+Suppose another reader now reserves copy 431. Under `@<Reserve a Book>`, the library that owns a copy keeps track of it wherever it goes. Riverside owns copy 431, so Riverside gets the request to find it and set it aside.
+
+What would happen to the book at Hilltop? Under `@<Return a Book to Its Shelf>`, the librarian on shelving duty sorts every book on the returns cart by the number on its spine and takes it to the corresponding shelf in that library.
+
+If copy 431 gets onto the cart at Hilltop, the librarian will take it straight to 598. The number on the spine works just as well at Hilltop as it does at Riverside.
+
+Did copy 431 ever get onto that cart?
+
+The loan tells the `@Agent` where the reader left the book. The shelving instructions start with a book already on the cart. Perhaps the librarian at the desk sets aside every book from Riverside for a driver to collect. Perhaps the libraries are happy to keep a book wherever it comes back and the scan tells Riverside where to look.
+
+Telling the staff to send every book back to the library that owns it would settle a question the `@Agent` has barely begun to investigate. Dropping the finding would leave the next reader to discover all over again how a book could go missing with everybody following instructions.
+
+The `@Agent` opens a `@Tension` called "Returned at One Library, Tracked by Another". The `@Agent` brings the reservation and shelving instructions together with the loan of copy 431.
+
+"Riverside is responsible for finding every copy it owns when a reader reserves it. At Hilltop, the librarian on shelving duty is told to put every book from the returns cart on Hilltop's own shelves.
+
+"Hilltop took back copy 431 just as the library promised the reader it would. What happens to that copy between the desk and the shelf? If someone reserves it tomorrow, how will Riverside know where to look?"
 
 ---
 
