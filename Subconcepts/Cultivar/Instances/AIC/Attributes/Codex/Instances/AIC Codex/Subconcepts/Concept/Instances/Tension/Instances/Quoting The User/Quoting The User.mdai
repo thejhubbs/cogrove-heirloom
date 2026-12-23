@@ -54,11 +54,11 @@ A writer setting up a notebook gives the next `@Agent` a rule for which notes to
 
 Try giving that request to `@Break it Down` as the passage to explain in a file. `@Break it Down - Explanation` calls for the exact passage. A reader who wants to know why the work has to wait needs the rule about approval. A reader who wants to know why a phrase is ambiguous may need the phrase itself.
 
-### The Other Side of the Conversation
+### What Else Comes From the Conversation?
 
-`@Tension Scratch - The Anatomy of a Decision` addresses someone who just added a child. In `@Review a System Term Digest - Scope - Edge Cases - Punctuation` the writer recalls a pattern they tried. Neither passage tells us whether it came from `@AI Chat`.
+`@Quoting an Agent` asks whether a writer should carry anything different into a file when the reply came from an `@Agent`.
 
-Would it matter if both were replies from an `@Agent`? One reader needs to tell a proposal from a decision. The other needs a test for a pattern that misses a word at the end of a sentence.
+`@Recording of Dates and Times` starts with the date that once went beside a reply under Consent. What would the next reader do differently if they knew when the decision was made?
 
 ### What Still Needs a Home
 
