@@ -12,24 +12,34 @@ A yes for one repository leaves every other repository outside that answer. A re
 
 ## Knowledge
 
-`@Create a Remote Repository Skill - The Steps - Settle the Acceptance` still asks for the exact answer and date. The opening line of `@AI Risk Acceptance File Template` assumes permission was granted.
+Start with a newly planted `@Grove`. `@Remote Repository - Takes Part in Grove Setup` asks whether `@The User` wants a private copy of the work. If `@The User` declines, each `@Landing` stays local. Setup has yet to raise the risk of `@Repository Administration`.
+
+A request for the copy brings `@The User` to `@Create a Remote Repository Skill - The Steps - Settle the Acceptance`. Declining the risk of access to the account also keeps each `@Landing` local. This time `@The User` has settled the question of risk.
+
+The step that settles the risk still calls for the exact answer and date. Even a refusal written out in full would sit under an opening line in `@AI Risk Acceptance File Template` that assumes permission was granted.
+
+Under `@AI Risk Acceptance - A Point Is Raised Once`, `@The User` can agree for this task alone and ask that nothing be written down. The next `@Agent` finds the question open again. Creating the private copy poses a difficulty even for the first `@Agent`. The step that settles the risk requires an `@Artifact` showing acceptance before any call to the forge.
 
 ---
 
 ## Simplicity
 
-Try the promise in `@Quoting The User` on a second repository. The first answer can stay `Yes`. The request for this repository is still open.
+Suppose `@The User` later asks for the private copy. After a refusal of the copy alone, the next `@Agent` still has to raise the risk. While a refusal of the risk stands, the `@Agent` stops before calling the forge. An acceptance covering the requested copy lets the `@Agent` proceed. Under `@Repository Administration - Care`, renaming the same repository later still takes a request or a check with `@The User`.
+
+The promise in `@Quoting The User` holds in each case. Knowing which question `@The User` answered changes what the next `@Agent` does. The words of the reply could be identical.
 
 ---
 
 ## Impact
 
-A refusal under an opening line that announces permission would give the reader two different answers. Even inside a grant the checks in `@Repository Administration - Care` still apply.
+Suppose `@The User` accepts the risk for the `@Remote Repository` of this `@Grove` alone. `@Contribute a Landing` can call for another repository on the same account. The first answer stays `Yes`.
+
+`@AI Risk Acceptance - A Point Is Raised Once` tells an `@Agent` to raise the risk when the `@Artifact` is missing. For the second repository the question is still open even with the `@Artifact` in place.
 
 ---
 
 ## Reach
 
-Follow a request to create a remote repository from the question through the next attempt to act on the answer. Try a refusal, a grant limited to one repository and a question still open.
+Try a change of mind after the first push. Under `@Create a Remote Repository Skill - Preparation - See That It Applies` a saved address takes the next `@Agent` straight to the unfinished work. `@Create a Remote Repository - A Run That Stops Halfway` keeps the address so a retry finds the same repository. The address stays the same if `@The User` withdraws permission before the next push.
 
-Where does the next `@Agent` learn whether to proceed, stop or ask, and which of those judgments still depends on seeing the original words?
+Where would the next `@Agent` learn whether the answer that covered the first push still covers the work left to do?
