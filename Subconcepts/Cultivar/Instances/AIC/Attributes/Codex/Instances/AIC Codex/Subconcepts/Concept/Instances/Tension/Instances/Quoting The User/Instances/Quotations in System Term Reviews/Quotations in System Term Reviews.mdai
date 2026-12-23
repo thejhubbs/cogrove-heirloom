@@ -8,6 +8,8 @@ The first case was a personal list of words to remove from the rest of `@The Sys
 
 `@Review a System Term` should judge each use by its meaning. Neither the writer nor quotation marks give a passage an exemption. A list of words to review needs the words themselves so that the reviewer can find them.
 
+`@Quoting The User` needs to know what would have to change for two readers to reach the same judgment about a sentence without knowing who wrote it. The original list still has to work.
+
 ---
 
 ## Knowledge
@@ -34,6 +36,12 @@ A word on a list names the word itself. In a trial with "site", `@Check for Forb
 
 `@Review a System Term` already reads each `@Artifact`. The separate check on changed files, `@Check for Forbidden Words - What Is Read`, skips every `@Artifact` because one might quote `@The User`.
 
-Follow the same word on the list, in an instruction and in a quotation on a `@Backlog Item`. Where does either review still turn on who wrote the words?
+---
 
-Once `@Quoting The User` rules out that exemption, what reason remains to skip a whole `@Artifact`?
+## Next Investigation
+
+Follow "site" from the list into an instruction on a `@Backlog Item`. Try quotation marks around the word alone and around the whole instruction. Then give the same sentence to a different writer. Check the effect of the `@Mdai Linter Standard - No-Lint Directive` separately.
+
+For each case, what does `@Review a System Term Py Script Wrapper` put in front of the reviewer, what does `@Check for Forbidden Words` flag, and what does `@Review a System Term` tell the reader to do? Check what `quoted` means at each step.
+
+What is the smallest change that would keep the promise? If a difficulty would survive it, give the case that shows why. In particular, what reason remains to skip a whole `@Artifact`?
