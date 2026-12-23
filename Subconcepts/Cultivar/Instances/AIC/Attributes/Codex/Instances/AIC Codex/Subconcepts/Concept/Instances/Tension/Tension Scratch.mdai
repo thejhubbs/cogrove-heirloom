@@ -40,6 +40,8 @@ When a stage asks too much of one pass, the work divides among the children of t
 
 A child can need a pass of its own even when its only purpose is to help resolve the parent. Whoever takes up the child knows what the parent needs from it. Whoever returns to the parent can judge what a finding changes for the whole without retracing the work of every child.
 
+A `@Tension` can bear on another `@Tension` it does not sit under. "Selling Cakes When We're Closed" sits under "Placing Online Orders" and also gives "Report Investigation" the receipt from Monday.
+
 ---
 
 ## Resolution
@@ -47,6 +49,46 @@ A child can need a pass of its own even when its only purpose is to help resolve
 Implementation begins at the leaves. As each child is resolved, the tree shrinks. When the last child is gone, the parent is a leaf again. Trying the original case against the changed `@Grove` can show that the whole holds together or reveal work nobody foresaw.
 
 A `@Tension` is resolved when the `@Grove` has absorbed the answer. The work meets the promise that drew it forward. Whatever a reader still needs to know to keep that promise has a home in the `@Codex`. The `@Tension` can disappear.
+
+---
+
+## The Car
+
+The general metaphor for `@The System` is a self-driving car. We prepare for an `@Agent` to drive, steer and navigate the whole way. `@The User` may still want to take direction, from a personal or aesthetic preference or because a situation no `@Agent` has been trained for calls for their technical guidance.
+
+The metaphor belongs to `@The System` as a whole and has no home there yet. `@Tension - Promises - Direction` says what the metaphor asks of a `@Tension`.
+
+---
+
+## When One Starts
+
+Whatever tension remains, remains. A fix settles a finding now. A finding is dropped when it turns out to be false. Every finding that is true and still unsettled stays in the `@Grove` as a `@Tension`.
+
+Still open is whether "every" is literal. An earlier working test asked what a later reader would lose if the finding stayed only in the work. A judgment, a piece of evidence or the occasion to act was worth keeping. A finding the next review would see just as cheaply could stay in the work.
+
+Also open is where a sound rejection goes when the next reader is likely to raise the same false finding again.
+
+---
+
+## What a Reader Trusts
+
+Every reader checks what a `@Tension` says against the `@Grove` as it stands before building on it. The stories take no time to show an `@Agent` getting something wrong, and every `@Agent` in them is still testing whether what it inherited is true.
+
+Stigmergy here means using the `@Grove` itself to pass information from one reader to the next. Counting how often a reader runs into or confirms a `@Tension` is one implementation, and it is set aside for now.
+
+---
+
+## What a Standing Says
+
+In the stories a standing says how far a judgment has been tested. "Needs Research" marks a judgment an `@Agent` reasoned out in passing. "Researched" marks a judgment someone followed from end to end and found sound. "Needs Decisions" marks a `@Tension` that waits on a choice.
+
+Worth keeping for when we develop the structure of an `@Instance`.
+
+---
+
+## A Story for Disappearing
+
+The last promise under `@Tension - Promises - Understanding` has no story yet. One possibility mirrors "The Same Bug Again". The same finding comes up after the `@Tension` is gone, and the `@Grove` itself answers it.
 
 ---
 
