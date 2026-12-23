@@ -70,7 +70,7 @@ If signing in requires a new `@AI Session`, follow `### Commit the Choices` for 
 
 ### Raise What a Sync Takes
 
-Every later read uses each permission that `@Sync DaySteward RegisterBooks` carries as a `@Tag Hook - Tag`. Raise each permission that lacks an `@Artifact` with `@The User` as described in `@AI Risk Acceptance - A Point Is Raised Once - Raised Ahead`.
+Every later read uses each permission that `@Sync DaySteward RegisterBooks` carries as a `@Tag Hook - Tag`. Check that each acceptance covers this source. Raise any uncovered risk with `@The User` under `@AI Risk Acceptance - When to Raise a Risk - Raised Ahead`. Leave any refusal unwritten. Stop before setting up the read if any permission still lacks an acceptance covering those later reads.
 
 ### Write Its `@Artifact`
 
@@ -94,7 +94,7 @@ For messages, ask `@The User` whether the first read should include the sourceâ€
 
 When the first read will need a dispatch, settle any missing `@Coding Agent Harness - Declaration of Use - Default` with `@The User` before committing.
 
-Before submitting a changed file, verify it still holds just what this setup wrote. Use `@Commit a Writeset Py Script Wrapper` for the files changed here. Include each changed declaration for the source, the linked account, the book and the harness, along with any new answers to `@AI Risk Acceptance`. Keep private names out of the message. Leave `@Env File` out of the submission.
+Before submitting a changed file, verify it still holds just what this setup wrote. Use `@Commit a Writeset Py Script Wrapper` for the files changed here. Include each changed declaration for the source, the linked account, the book and the harness, along with any new or extended `@AI Risk Acceptance`. Keep private names out of the message. Leave `@Env File` out of the submission.
 
 For each submission, check that `artifact_history.paths` accounts for every submitted file and `artifact_history.committed` gives a private commit. On a refusal, missing confirmation or error, stop before opening or dispatching a read. Name the paths still to commit and why. In a `@Work Grove` leave the choices for retirement and run the first read in the `@Grove - Primary` once the choices take effect there.
 
@@ -120,7 +120,7 @@ Show `@The User` what the first read brought in and adjust the preferences toget
 
 The choices that guided the read are in `@Artifact History`. `@The User` knows where the next read begins. The source preferences for the chosen `@DaySteward RegisterBook` use the words of `@The User` and exclude what they prefer to leave out.
 
-Every permission the sync needs has been raised with `@The User` and their answers are in writing. You completed the setup required by the `@Spec` for the chosen `@Variant`. No secret passed through `@AI Chat`.
+Each permission the sync needs has a written acceptance covering this source before the read. You completed the setup required by the `@Spec` for the chosen `@Variant`. No secret passed through `@AI Chat`.
 
 A new source has a completed first read, a fresh starting time or a reported failure. An existing source keeps its history. `@The User` knows which sign-ins or answers are still needed.
 

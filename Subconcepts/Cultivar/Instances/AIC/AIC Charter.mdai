@@ -20,7 +20,7 @@ An AI can do real work, but it is an unsteady partner. Each sitting starts with 
 
 `@The User` can say what they want and leave an `@Agent` to see it through. The `@Agent` works out what to do next, checks the result against what `@The User` wanted and puts right what falls short. `@The User` gets back work they would keep.
 
-Each piece of work goes to an `@Agent` capable of doing it, whether in `@AI Chat` or dispatched with nobody there. Whatever model or harness it uses, the `@Agent` arrives cold and finds in the `@Grove` how the work is done and where it stands. The `@Agent` makes the decisions its role allows and asks `@The User` only about their intent and which risks they accept. The `@Agent` raises each risk with `@The User` just once.
+Each piece of work goes to an `@Agent` capable of doing it, whether in `@AI Chat` or dispatched with nobody there. Whatever model or harness it uses, the `@Agent` arrives cold and finds in the `@Grove` how the work is done and where it stands. The `@Agent` makes the decisions its role allows and asks `@The User` only about their intent and which risks they accept. Within the limits of an acceptance, `@The User` never has to accept the same risk twice.
 
 `@The User` can step in at any point and see where the work stands. They can read what an `@Agent` wrote as easily as their own writing and do any part of the work themselves. When `@The User` steps back, the `@Agent` picks up where they left off and sees the work through in the direction they gave it.
 

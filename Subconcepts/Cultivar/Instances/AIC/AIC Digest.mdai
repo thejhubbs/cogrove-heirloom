@@ -26,7 +26,7 @@ An `@Agent` makes the decisions that come with the job and answers for the work.
 
 #### `@AI Risk Acceptance`
 
-Entrusting work to an `@Agent` carries risk, just as hiring a person does. An `@AI Risk Acceptance` raises a risk once with `@The User` and keeps their answer in writing for each `@Agent` that follows. An `@AI Risk Acceptance` is a courtesy that nothing in `@The System` enforces.
+Entrusting work to an `@Agent` carries risk, just as hiring a person does. An `@AI Risk Acceptance` tells the next `@Agent` which risk `@The User` accepted and how far the permission goes. A refusal stops the work that needs the permission and stays unwritten. An `@AI Risk Acceptance` is a courtesy that nothing in `@The System` enforces.
 
 Even after `@The User` accepts `@Outbound Messaging`, an `@Agent` sends a message only once `@The User` has explicitly approved that particular message.
 

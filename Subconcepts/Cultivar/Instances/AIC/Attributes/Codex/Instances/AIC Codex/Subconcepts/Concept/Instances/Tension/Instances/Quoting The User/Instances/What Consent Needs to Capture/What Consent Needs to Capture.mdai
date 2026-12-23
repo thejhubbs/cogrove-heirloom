@@ -1,47 +1,35 @@
 # What Consent Needs to Capture
 
-An `@Agent` can preserve every word of a refusal and still leave the next reader unsure what was refused.
+Once a refusal ends the current attempt, what does the next `@Agent` need to know?
 
 ---
 
 ## Direction
 
-Under `@Quoting The User`, a reader should be able to act on a decision without the conversation. The permission names the action. `@AI Risk Acceptance - Acceptance - Reach` gives its limits. Consent holds just `Yes` or `No`. An unanswered question stays open.
+`@The User` chose to keep only grants. A filled `@Artifact` is the acceptance. The permission names the action and `@AI Risk Acceptance - Acceptance - Reach` gives its limits. A refusal stops the work that needs the permission. Nothing about the refusal goes on file.
 
 ---
 
-## Proposed Work
+## What the Next Reader Needs
 
-### Define the Answer
+The earlier proposal kept `Yes` or `No` so a later `@Agent` could distinguish a refusal from a question nobody had asked. That distinction matters during the request. On a fresh request either case calls for the same judgment. If no acceptance covers the use, raise the risk.
 
-`@AI Risk Acceptance - Acceptance - Consent` asks for the words of `@The User`. Replace that instruction with `Yes` if they accept the risk and `No` if they decline it.
-
-### Let the Permission Name the Action
-
-Remove the sentence below the title in `@AI Risk Acceptance File Template`. It assumes a grant. Even a neutral description would repeat what `@AI Risk Acceptance - Each Permission` already puts in the `@Spec`. The title identifies the permission. Keep Reach and Consent.
-
-### Use the Template for Either Answer
-
-In `@Create a Remote Repository Skill - The Steps - Settle the Acceptance`, follow the template for either answer. Drop the request for the exact words and date.
-
-An `@Agent` told to change nothing on refusal could leave the `No` unwritten. Make the instruction specific to the repository. On refusal, keep each `@Landing` local. Make no call to the forge until the `@Artifact` shows acceptance covering this use.
+`@AI Risk Acceptance File Template` now needs only the title and Reach. The reader can follow `@AI Risk Acceptance - When to Raise a Risk` without anyone's original words, as `@Quoting The User` asks.
 
 ---
 
 ## Checks
 
-In `@Remote Repository - Takes Part in Grove Setup`, declining a private copy and declining the risk of `@Repository Administration` both leave each `@Landing` local. Even the words of the two replies can be identical.
+Start with a newly planted `@Grove` and no acceptance. In `@Remote Repository - Takes Part in Grove Setup`, decline the private copy. In a second trial, ask for the copy and decline the risk of `@Repository Administration`. Both trials leave each `@Landing` local. Neither leaves an acceptance or a refusal on file.
 
-Try each case on paper, starting with no answer on file. Let one `@Agent` handle the reply. Give a second `@Agent` a request for the same copy without the original conversation.
+Give the next `@Agent` a fresh request for the copy. In both trials `@Create a Remote Repository Skill - The Steps - Settle the Acceptance` raises the risk before any call to the forge.
 
-- `@The User` declined the copy. The risk is still open. Raise it.
-- `@The User` wanted the copy and declined the risk. While that `No` stands, stop before calling the forge.
-- `@The User` accepted the risk for this repository alone. The `Yes` covers the requested copy. Try a second repository on the same account. Its risk is still open. `@Repository Administration - Care` still applies to the first.
+Now accept the risk for one repository. The next `@Agent` can rely on that grant within its reach. A request for a second repository leaves the first grant intact and calls for a new decision. `@Repository Administration - Care` still applies to each use.
 
 ---
 
 ## Reach
 
-`@When Does Consent Have to Be Written Down` asks when a task needs an answer on file. This plan leaves that question open.
+`@When Does Consent Have to Be Written Down` keeps the separate question of permission for one task when `@The User` asks to leave nothing on file.
 
-Can a reader make all three judgments from the permission, its reach and the answer alone?
+Can the next reader tell whether this use is covered from the permission and its reach alone?

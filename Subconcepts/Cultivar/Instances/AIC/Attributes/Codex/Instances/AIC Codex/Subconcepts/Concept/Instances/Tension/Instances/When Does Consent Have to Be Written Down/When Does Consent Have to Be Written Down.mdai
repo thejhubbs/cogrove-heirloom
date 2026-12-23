@@ -6,7 +6,7 @@ Suppose `@The User` asks for a private copy of the work, accepts the risk for th
 
 ## Knowledge
 
-Under `@AI Risk Acceptance - A Point Is Raised Once`, that answer covers the current task. The next `@Agent` finds the question open again.
+Under `@AI Risk Acceptance - When to Raise a Risk`, that permission covers the current task. The next `@Agent` finds the question open again.
 
 `@Create a Remote Repository Skill - The Steps - Settle the Acceptance` requires an `@Artifact` showing that `@The User` accepted the risk of `@Repository Administration` before the first call to the forge. The `@Agent` has permission for this task and cannot supply what the step asks for.
 
@@ -14,7 +14,7 @@ Under `@AI Risk Acceptance - A Point Is Raised Once`, that answer covers the cur
 
 ## Simplicity
 
-`@What Consent Needs to Capture` asks what to write once an answer goes on file. Even a file holding only `Yes` would break the agreement to write nothing.
+Under `@AI Risk Acceptance - Acceptance` the filled `@Artifact` itself carries the grant. Even writing just its reach would break the agreement to write nothing.
 
 ---
 

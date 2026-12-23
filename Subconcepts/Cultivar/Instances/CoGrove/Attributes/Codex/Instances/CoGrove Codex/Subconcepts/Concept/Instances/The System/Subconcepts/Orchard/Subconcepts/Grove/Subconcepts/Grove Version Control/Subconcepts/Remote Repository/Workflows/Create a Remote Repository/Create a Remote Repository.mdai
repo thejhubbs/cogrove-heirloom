@@ -14,7 +14,7 @@ Create a private `@Remote Repository` for a `@Grove` on the account of `@The Use
 
 ## The Acceptance Comes First
 
-A newly planted `@Grove` starts without an acceptance. Before any call to the forge, the `@Agent` raises `@Repository Administration` with `@The User`.
+A newly planted `@Grove` starts without an acceptance. Before any call to the forge, the `@Agent` checks that a written acceptance of `@Repository Administration` covers this use. If it does not, the `@Agent` raises the risk with `@The User`.
 
 ### Settled Before the `@Py Script` Runs
 
