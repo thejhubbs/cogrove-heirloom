@@ -1,6 +1,6 @@
 # No State In The System
 
-Two `@Agent`s reach the same decision on different days, in different words. What reason would a reader have to tell which conversation gave rise to the file?
+Two `@Agent`s reach the same decision on different days, in different words. What would a reader lose if they couldn't tell which conversation gave rise to the file?
 
 ---
 
@@ -22,7 +22,7 @@ Two `@Agent`s reach the same decision on different days, in different words. Wha
 
 ---
 
-## One Reply and One Time
+## What a Failed Sync Leaves Behind
 
 In an isolated trial of a scheduled DaySteward sync we simulated a failed `@Dispatch an Agent` with a reply and an empty `stderr`. The alert included the reply. The job's `last_error` kept it too. On success the job returned the reply to its caller and left `last_error` empty.
 
