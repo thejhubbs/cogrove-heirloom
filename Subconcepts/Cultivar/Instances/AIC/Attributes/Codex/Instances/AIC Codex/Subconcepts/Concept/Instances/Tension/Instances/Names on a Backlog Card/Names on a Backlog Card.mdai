@@ -10,7 +10,7 @@ The `@Backlog Item File Template` turns off `@Concept Reference` checks for the 
 
 Across sixteen cards, all four names the checks could not resolve came from one example copied out of `@AI Chat`. We cut the example and kept the finding. With checks on in memory, all sixteen cards passed.
 
-In a trial rename, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` in both the outcome and the copied passage, even when the passage was in a `text` fence. The example gave us no reason to preserve the original wording. `@Agent Directly Quoted The User on a Backlog Card` leaves open when the exact words would matter.
+In a trial rename, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` in both the outcome and the copied passage, even when the passage was in a `text` fence. The example gave us no reason to preserve the original wording. `@The User's Words and the User's Intent` leaves open when the exact words would matter.
 
 ---
 
