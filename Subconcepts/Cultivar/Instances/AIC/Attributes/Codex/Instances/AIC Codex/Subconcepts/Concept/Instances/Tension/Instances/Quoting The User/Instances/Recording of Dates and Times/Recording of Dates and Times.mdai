@@ -1,25 +1,39 @@
 # Recording of Dates and Times
 
-The instructions for consent once asked for the exact reply and the date. We took both out. What would the next reader have learned from the date?
+A reader can tell which repository a grant covers without knowing when `@The User` replied. What if the grant lasts an hour from the reply?
 
 ---
 
 ## Knowledge
 
-Before `c3afb5dc`, `@Create a Remote Repository Skill - The Steps - Settle the Acceptance` asked for the date alongside the answer. Under `@AI Risk Acceptance - Acceptance` the filled form now tells a reader which permission was granted and how far it reaches.
+Before `c3afb5dc`, `@Create a Remote Repository Skill - The Steps - Settle the Acceptance` asked for the date alongside the exact reply. Even on resuming an unfinished run, the question now is whether the grant covers this use. We found no rule that makes a grant lapse with age.
 
-`@Agent Standard - Where Past and Future Work Belong` already tells an `@Agent` to leave dates out of an account of work it just finished. `@Version Control` keeps the history. `@Prose Standard - No Inert Truth` asks what a reader would do differently.
+Under `@Review a Backlog Item Skill - The Steps - Claim It` a reviewer marks the card with the start time. At `bf2a18d1` the UTC start on `@B Where Generated Indexes Are Kept` precedes the commit by four seconds. The claim came off at `e6bb3393`. After an hour `@Backlog Item Standard - Claiming a Card` gives another reader reason to check whether work has stopped. In doubt the claim stands.
 
 ---
 
 ## Simplicity
 
-On `@A The System Is Its Last Commit - Findings - Schedules, Tables and Hooks` a change from every minute to every five left the 11:02 run due until commit. Would the trial show the same thing at 11:05? Would it matter which afternoon the investigator ran it?
+Move the conversation an hour later and keep the words the same. Which work can the next `@Agent` still do?
+
+For an hour's access from the reply, we would put the end of the hour under `@AI Risk Acceptance - Acceptance - Reach`, with the day and time zone clear. Under `@Artifact History - When a Change Takes Effect` the commit tells us when the setting took effect. Counting the hour from the commit would extend the grant by however long it took to save.
+
+On `@A The System Is Its Last Commit - Findings - Schedules, Tables and Hooks` the minute matters. Given a last run at 11:01, `is_due` found only the one-minute schedule due at 11:02. At 11:05 both the one-minute and five-minute schedules were due. Moving the trial to the next day changed neither result.
 
 ---
 
-## Next Investigation
+## Impact
 
-`@Quoting The User` asks what a reader needs from a conversation. Try the same question about when it took place. Find a current instruction that asks an `@Agent` to write down a date or time and follow it to the next reader.
+Follow the correspondence link on `@C Where DaySteward Keeps Its Sync State` to Review. Under Confirm, an `@Agent` updates the date and the reason for keeping a conversation. Review Old Matters goes by the last change in `@Artifact History`. A new message can put off the review while the confirmation date stays the same.
 
-What choice would change if the time were missing? Can the reader recover it elsewhere? How far does the existing guidance reach?
+What if the next reviewer confirms the same reason? In a temporary `@Grove` we tried saving the same confirmation after 35 days. `@Artifact History Py Module Wrapper - commit_paths` made no new commit. The file was still 35 days old. Changing just the confirmation date brought its age back to zero.
+
+With the usual 30 days between reviews, leaving out the date could bring the same quiet conversation back for review at the next sync. The trial tested the age of the file. We have yet to see a review repeat this way.
+
+---
+
+## Reach
+
+`@Agent Standard - Where Past and Future Work Belong` leaves dates out of an account of finished work. To apply `@Prose Standard - No Inert Truth` elsewhere, take the time away and follow the work through the next decision, even when the decision stays the same.
+
+For `@Quoting The User` we would keep the limit and leave the form without a separate date for the reply. An hour's permission can read perfectly well in `@House Voice` and still leave the next reader guessing when the hour began. How would a writer starting from the parent's promise know to settle when the hour ends?

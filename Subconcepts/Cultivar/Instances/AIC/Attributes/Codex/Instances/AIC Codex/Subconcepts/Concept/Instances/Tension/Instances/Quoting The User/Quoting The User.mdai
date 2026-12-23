@@ -52,9 +52,17 @@ A writer setting up a notebook gives the next `@Agent` a rule for which notes to
 
 A writer can turn one person's habit into a rule without quoting a word. However someone asks for a `@Release`, `@Make a Release - What Reaches the Main Branch` tells the reader which work will go out. The `@Grove Version Control Digest` already points an `@Agent` there.
 
-`@Quoting an Agent` asks whether a writer should carry anything different into a file when the reply came from an `@Agent`.
+`@Quoting an Agent` follows a reviewer's advice into the plan for consent. The cases the reviewer tried still help us judge the choice. The advice would now contradict the decision.
 
-`@Recording of Dates and Times` starts with the date that once went beside a reply under Consent. What would the next reader do differently if they knew when the decision was made?
+`@Recording of Dates and Times` asks what changes if the conversation happens an hour later. For a grant lasting one hour from the reply, the next reader needs to know when the hour ends.
+
+### One Reply and One Time
+
+In an isolated trial of a scheduled DaySteward sync we simulated a failed `@Dispatch an Agent` with a reply and an empty `stderr`. The alert included the reply. The job's `last_error` kept it too. On success the same job returned the reply to its caller and left `last_error` empty.
+
+Leave `last_fired_at` in place and the next minute's check waits. Remove just that time and the job runs again. The scheduler needs the time even if nobody wants an account of the run.
+
+The reader investigating the failure has a different need. In the trial the one-line warning from `local_cron_status_py_module.problems` gave the time of the run and just the closing brace of the job's output as the reason. What should reach that reader from the reply?
 
 ### What Still Needs a Home
 
