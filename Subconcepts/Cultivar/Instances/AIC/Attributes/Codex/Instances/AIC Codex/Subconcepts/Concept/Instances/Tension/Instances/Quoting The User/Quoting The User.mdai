@@ -1,31 +1,41 @@
 # Quoting The User
 
-An `@Agent` can copy an example from `@AI Chat` word for word and leave the next reader guessing what `@The User` meant to illustrate.
+A list of words to change has to name the very words a review would change. Protecting the list by asking who wrote it gives every other sentence by the same writer a reason to stay.
+
+---
+
+## Direction
+
+`@The System` should express what `@The User` means in `@House Voice` without quoting them. The same passage should get the same judgment whether `@The User` or an `@Agent` wrote it.
+
+`@House Voice - Promises - One Writer` gives the reader one voice across files. `@Agent Standard - Decide Over Defer - What The User Wrote` asks an `@Agent` to judge either writer's prose on its merits.
 
 ---
 
 ## Knowledge
 
-`@The User` made up names to ask where the promise about the last commit belonged. At `9453bc3e`, `@A The System Is Its Last Commit` carried the question under Findings. The invented names looked like links to missing files. We know why `@The User` used those names. We have yet to learn why an `@Agent` copied the passage.
+The first case was a personal list of words to remove from the rest of `@The System`. Changing the words on the list would have left the next reviewer unable to find them.
 
-`@The User` agreed to cut the passage. `@A The System Is Its Last Commit - Findings - Where the Promise Lives` keeps the finding. If a reader needed an invented name to understand the example, a `@Concept Reference Standard - Format - Placeholder` could show it.
+`@Review a System Term - What a Mention Ends As - A Quote` tells the reviewer to keep a quotation whatever the word means. When backlog cards became shared files at `6199c66a`, `@Review a System Term Digest - Scope - Source Files - Each Backlog Item` carried that protection forward. The `@System Term - Allows` entry for "site" also protects the wording of `@The User` on a backlog card.
 
 ---
 
 ## Simplicity
 
-Even the author of a `@Py CLI - Command` runs the committed version. Without quoting anyone, `@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command` says who chose that, how the author can try a draft and when to reconsider the choice.
+A word on a list names the word itself. In a trial with "site", `@Check for Forbidden Words` flagged an ordinary use and left the word alone in a `@System Term Standard - Line of Words`. Putting quotation marks around the whole sentence still left the use visible to the check. None of these readings needed the writer's identity.
 
 ---
 
 ## Impact
 
-An `@Agent` saw that the passage had survived a rewrite and investigated how to preserve it. In a trial rename, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` in both the outcome and the quotation, even inside a `text` fence. `@The User` was surprised the passage had been copied at all.
+At `9453bc3e`, `@A The System Is Its Last Commit` carried an example from `@AI Chat` word for word. Invented names looked like missing files. An `@Agent` investigated how to preserve the passage through a rename. In a trial, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` even inside a `text` fence. We have yet to establish what prompted the copy.
+
+`@A The System Is Its Last Commit - Findings - Where the Promise Lives` keeps the finding after the passage went. `@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command` shows how a reader can tell what was decided and when to reconsider it without preserving anyone's phrasing.
 
 ---
 
 ## Reach
 
-`@Review a System Term - What a Mention Ends As - A Quote` protects a quotation once the words are on file. The choice to quote comes earlier, when an `@Agent` decides `@What One Pass Leaves for the Next`.
+`@Check for Forbidden Words - What Is Read` leaves out every `@Artifact` because one might quote `@The User`. `@Review a System Term` still reads them. Follow the protection from the review into the rules for individual words. Compare those rules with `@AI Risk Acceptance - Acceptance - Consent`, which asks for the wording of the answer. Similar wording alone leaves open how each rule came about.
 
-When an `@Agent` writes a finding, a question or a decision in its own words, what might the next reader lose that only the exact words of `@The User` could preserve?
+Where has protecting the words a reader needs to examine turned into protecting prose because of who wrote it?

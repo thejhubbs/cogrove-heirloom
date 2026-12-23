@@ -46,6 +46,12 @@ A child can need a pass of its own even when its only purpose is to help resolve
 
 A `@Tension` can bear on another `@Tension` it does not sit under. "Selling Cakes When We're Closed" sits under "Placing Online Orders" and also gives "Report Investigation" the receipt from Monday.
 
+### Trying Nested Instances
+
+In this trial, a top-level card sits in the `Instances` folder of `@Tension`. Each card can have an `Instances` folder of its own for its immediate children. `@System Probe` gives each child the card above it as its parent. Start at the roots and follow the children to find the whole tree.
+
+`@Quoting The User` stands on its own. `@What One Pass Leaves for the Next` still draws on the example that brought it to light.
+
 ---
 
 ## Resolution
