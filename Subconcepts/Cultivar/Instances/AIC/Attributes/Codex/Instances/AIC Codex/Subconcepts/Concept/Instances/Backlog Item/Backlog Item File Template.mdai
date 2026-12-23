@@ -31,12 +31,6 @@ Give each finding, open question, decision and task its own H3. Keep each findin
 
 ---
 
-## Claimed
-
-[ `@Backlog Item - Claimed` | Start time in UTC as `YYYY-MM-DDTHH:MM:SSZ`. Omit this section when unclaimed. ]
-
----
-
 ## Outcome
 
 [ `@Backlog Item - Outcome` | What a reader could check to tell the concern is settled. Say it once if a single task already gives the whole outcome. ]

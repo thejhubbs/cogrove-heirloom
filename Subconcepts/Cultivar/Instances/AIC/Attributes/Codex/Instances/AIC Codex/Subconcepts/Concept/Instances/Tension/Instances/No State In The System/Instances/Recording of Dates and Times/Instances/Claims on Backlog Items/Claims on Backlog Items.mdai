@@ -1,42 +1,17 @@
 # Claims on Backlog Items
 
-A reviewer marks a `@Backlog Item` before starting work and clears the mark when they stop. What does a second reviewer learn from those edits?
+`@The User` chose to drop claims on `@Backlog Item`s. A reviewer can start, pause and resume work without marking the card or recording a start time.
 
 ---
 
-## Direction
+## Review
 
-`@The User` wants to remove the claim from `@Backlog Item`. As `@Backlog Items Don't Capture What They Need To` explains, `@Tension` will replace the backlog. The claim can go while the backlog is still in use.
+No open card carried a claim. Given `@B Where Generated Indexes Are Kept`, a reviewer can go straight to evaluating the card. A pass through `@Tend a Grove` can pick `@A The System Is Its Last Commit` from the open cards and advance it one stage. In either case the next reader can pick up from the findings, decisions and `@Backlog Item - Readiness`.
 
-`@Recording of Dates and Times` led us here because the claim asks for a start time in UTC. Looking up that time in `@Git` would still leave the reviewer responsible for claiming and releasing the card. Both steps can go.
-
----
-
-## What the Claim Does
-
-On `@B Where Generated Indexes Are Kept` the start time preceded the commit by four seconds. The claim went in at `bf2a18d1` and came off at `e6bb3393`. After an hour another reader can check whether the earlier work stopped. In doubt the claim stands.
-
-`@Tend a Grove Skill` skips a card while a claim stands. Once the claim goes, two independently started passes can choose the same card. Under `@Agent Standard - Conflict Prevention` an `@Agent - Orchestrator` assigns separate files to children working in parallel. That protection reaches only the work it coordinates.
+The fast `@Quality Gate` passed.
 
 ---
 
-## Removal
+## Independent Reviews
 
-One `@Agent` can carry the change through both ways of reaching a card.
-
-1. In `@Backlog Item` and `@Backlog Item File Template` remove the Claimed section and its request for a start time.
-2. In `@Backlog Item Standard` remove Claiming a Card, including the rule for checking an hour later.
-3. In `@Review a Backlog Item Skill` remove Claim It. A reviewer given a card goes straight to evaluating it.
-4. In `@Tend a Grove Skill` remove the instruction to skip claimed cards. Keep the grounds for choosing a card and the limit of one stage.
-
-Leave the general rules for concurrent work in place. There is no need for a new lock or a replacement time.
-
----
-
-## How to Check
-
-No open card carried a claim when we looked. Check again before changing the instructions. A live claim could be the only warning that someone is working on that file.
-
-Follow a named card into review, then start from the open cards and choose one. In both cases a reader should be able to start, pause and resume without marking the card or clearing a mark. Findings, decisions and readiness still belong on the card.
-
-Check the shared instructions and template for any remaining step that depends on a claim. Run the fast `@Quality Gate` and bring the result back to this card.
+Under `@Agent Standard - Conflict Prevention`, an `@Agent - Orchestrator` assigns separate files to children working in parallel. Reviewers who start independently can choose the same card without knowing about each other.

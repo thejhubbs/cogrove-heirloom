@@ -38,14 +38,6 @@ What has changed or been overlooked that would call a `@Backlog Item Decision` i
 
 ---
 
-## Claiming a Card
-
-Whoever takes up a card marks it `@Backlog Item - Claimed` before starting work and removes their own claim as they finish or pause. Reading a card leaves it available.
-
-After an hour a claim may have been abandoned. Another reader can take over once they know the earlier work has stopped. In doubt, the claim stands.
-
----
-
 ## Keeping the Card
 
 Each card is an `@Instance` of `@Backlog Item`. Whoever writes a card keeps private details out of its shared history.
