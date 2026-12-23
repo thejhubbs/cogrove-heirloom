@@ -12,7 +12,7 @@ The missing promise here is *No Quoting*. `@The System` should never quote `@The
 
 ## Knowledge
 
-`@House Voice - Promises - One Writer` and `@Agent Standard - Decide Over Defer - What The User Wrote` already give every writer's prose the same standing.
+`@House Voice - Promises - One Writer` and `@Agent Standard - Decide Over Defer - What The User Wrote` already give every writer's prose the same standing. A reply can read like `@House Voice` from the start. Neither rule tells the writer how much of the reply belongs on file.
 
 The first case was a personal list of words to remove elsewhere. Protecting the list by asking who wrote it gave every other sentence by that writer a reason to stay. At `83040b6f` the review already protected quotations from any speaker, and the rule for "site" singled out the words of `@The User`. At `6199c66a` the digest carried that exception into shared backlog cards.
 
@@ -22,7 +22,9 @@ The first case was a personal list of words to remove elsewhere. Protecting the 
 
 ## Simplicity
 
-What would a reader have to learn from the conversation? A reviewer needs to know what a term means in the sentence. An `@Agent` about to act needs to know how far the permission goes. Whoever sets up a calendar needs to know which events belong. In each case we can give the reader the answer in `@House Voice`.
+What would change if `@The User` said the same thing differently? A reviewer should still judge a sentence by its meaning, a grant should cover the same work and the same events should reach the calendar.
+
+`@The User` can approve the same draft in different words. Under `@Outbound Messaging - Care`, a change to the draft itself calls for fresh approval.
 
 ---
 
@@ -44,4 +46,20 @@ At `6199c66a` the question still stood at the foot of the card. At `9453bc3e` an
 
 `@System Term Is a Mess` asks what the tools can tell from punctuation. `@Artifacts Are Treated Inconsistently` asks what a reader can tell from the kind of file. Both questions stand even when the writer is unknown.
 
-If the conversation disappeared, could the next `@Agent` still make the same decision, respect the same limit and carry out the same intent?
+### A Request for a `@Release`
+
+`@Make a Release - What The User Calls It` attributes one phrase to `@The User`. The attribution tells a reader nothing about what the request authorizes. A request to merge into the `@Main Branch`, however worded, calls for a `@Make a Release - Report`. Under `@Make a Release Skill - The Steps - Wait for the Yes`, approval must come after the report.
+
+Try giving that request to `@Break it Down` as the passage to explain in a file. `@Break it Down - Explanation` calls for the exact passage. A reader who wants to know why the work has to wait needs the rule about approval. A reader who wants to know why a phrase is ambiguous may need the phrase itself.
+
+### The Other Side of the Conversation
+
+`@Tension Scratch - The Anatomy of a Decision` addresses someone who just added a child. In `@Review a System Term Digest - Scope - Edge Cases - Punctuation` the writer recalls a pattern they tried. Neither passage tells us whether it came from `@AI Chat`.
+
+Would it matter if both were replies from an `@Agent`? One reader needs to tell a proposal from a decision. The other needs a test for a pattern that misses a word at the end of a sentence.
+
+### What Still Needs a Home
+
+Term review, consent and setup can each do without this card. What keeps this `@Tension` open is how a writer makes the same choice elsewhere.
+
+`@Prepare an Agent Py Script Wrapper - Autoload` gives every `@Agent` the `@Agent Standard`. Could a writer starting there, without this card, tell when the words themselves are part of the work and when to carry forward only what `@The User` meant?
