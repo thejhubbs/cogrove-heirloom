@@ -52,4 +52,4 @@ Each card is an `@Instance` of `@Backlog Item`. Whoever writes a card keeps priv
 
 When cards are combined or divided, the findings and decisions that still matter stay with the work they bear on. Each `@Concept Reference` follows the work through a change of name or card.
 
-A closed card is deleted or, if its work has landed, kept for a time under `@Backlog Item - Category - Z: Finished`. Before deletion, any card that depended on it replaces the link with what the reader still needs to know.
+A closed card is deleted. Before deletion, any card that depended on it replaces the link with what the reader still needs to know.
