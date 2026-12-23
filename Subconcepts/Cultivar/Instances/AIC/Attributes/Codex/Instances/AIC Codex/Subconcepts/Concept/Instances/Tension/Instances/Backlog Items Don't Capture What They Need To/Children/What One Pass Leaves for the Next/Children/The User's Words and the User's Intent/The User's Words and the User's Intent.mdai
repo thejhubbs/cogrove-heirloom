@@ -6,7 +6,7 @@ An `@Agent` can copy an example from `@AI Chat` word for word and leave the next
 
 ## Knowledge
 
-In `@AI Chat`, `@The User` made up names to ask where the promise about the last commit belonged. At `9453bc3e`, `@A The System Is Its Last Commit` carried the question under Findings. The invented names looked like links to missing files. We know why `@The User` used those names. We have yet to learn why an `@Agent` copied the passage.
+`@The User` made up names to ask where the promise about the last commit belonged. At `9453bc3e`, `@A The System Is Its Last Commit` carried the question under Findings. The invented names looked like links to missing files. We know why `@The User` used those names. We have yet to learn why an `@Agent` copied the passage.
 
 `@The User` agreed to cut the passage. `@A The System Is Its Last Commit - Findings - Where the Promise Lives` keeps the finding. If a reader needed an invented name to understand the example, a `@Concept Reference Standard - Format - Placeholder` could show it.
 
@@ -20,12 +20,12 @@ Even the author of a `@Py CLI - Command` runs the committed version. Without quo
 
 ## Impact
 
-An `@Agent` working on `@Names on a Tension Card` saw that the passage had survived a rewrite and investigated how to preserve quotations through a rename. `@The User` was surprised the passage had been copied at all.
+An `@Agent` saw that the passage had survived a rewrite and investigated how to preserve it. In a trial rename, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` in both the outcome and the quotation, even inside a `text` fence. `@The User` was surprised the passage had been copied at all.
 
 ---
 
 ## Reach
 
-`@Review a System Term - What a Mention Ends As - A Quote` protects a quotation once the words are on file. The choice to quote comes earlier, when an `@Agent` decides what to carry from `@AI Chat` into a `@Backlog Item`.
+`@Review a System Term - What a Mention Ends As - A Quote` protects a quotation once the words are on file. The choice to quote comes earlier, when an `@Agent` decides `@What One Pass Leaves for the Next`.
 
 When an `@Agent` writes a finding, a question or a decision in its own words, what might the next reader lose that only the exact words of `@The User` could preserve?

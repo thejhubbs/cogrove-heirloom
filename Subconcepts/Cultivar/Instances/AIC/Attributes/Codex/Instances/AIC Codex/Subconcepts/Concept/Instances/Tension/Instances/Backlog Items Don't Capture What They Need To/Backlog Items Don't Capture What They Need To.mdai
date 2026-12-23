@@ -1,9 +1,35 @@
 # Backlog Items Don't Capture What They Need To
 
+A `@Backlog Item` can say exactly what to do and how to check the result. An `@Agent` can still have little idea whether doing it would help `@The User` get where they want to go.
+
 ---
 
-## Children
+## Direction
 
-### Direction is Undervalued
+`@The User` started the backlog as a list of things to do and intends `@Tension` to replace it. Completed work can leave the card. The next `@Agent` needs enough to judge what deserves attention, even when the best choice is to wait.
 
-We've been exceptionally good at generating `@Tension - Promises - Force`. We're still learning how to manage `@Tension - Promises - Direction`.
+---
+
+## Knowledge
+
+`@Backlog Item - Category` says how soon the work deserves attention. `@Backlog Item - Readiness` says how far it has come. A `@Backlog Item Decision` can also tell a reader what would warrant another look. Which of these judgments still holds when `@The User` changes direction?
+
+---
+
+## Simplicity
+
+`@Direction Is Undervalued` follows a finding through a review to the point where someone decides what it deserves. `@What One Pass Leaves for the Next` asks how someone coming to the work tomorrow can judge it again.
+
+---
+
+## Impact
+
+An `@Agent` investigated how to protect a quotation through a rename. `@The User` had intended the passage as an example and agreed to cut it. The reason `@The User` had allowed unchecked names on cards still matters. A card filed under `@AIC` can concern any `@Cultivar` in the `@Grove`.
+
+---
+
+## Reach
+
+`@Names on a Tension Card` asks what a reader should be able to follow across the `@Grove`. `@Work Tasks Outside the Backlog` asks what creating a `@Cultivar` still needs from the way the backlog describes work.
+
+What does the next reader need to know about unfinished work to decide what to do next?

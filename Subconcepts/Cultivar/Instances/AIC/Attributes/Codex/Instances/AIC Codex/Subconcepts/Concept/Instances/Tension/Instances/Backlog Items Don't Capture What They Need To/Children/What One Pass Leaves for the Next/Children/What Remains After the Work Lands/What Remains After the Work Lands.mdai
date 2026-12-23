@@ -1,10 +1,12 @@
 # What Remains After the Work Lands
 
-`@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets whoever takes up the card next start from what is known today. The two accounts can come apart while the work is still ahead.
+`@The User` wants the account of completed work to live in `@Version Control`. Someone taking up the rest of the work may still need a judgment that the old code alone cannot explain.
 
 ---
 
 ## Knowledge
+
+`@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets the next reader start from what is known today. Keeping an open card up to date is part of tending it.
 
 `@B Where Generated Indexes Are Kept - Work - Let a Probe Return What It Read - Current State` says that `scan_system_probe_records` in `@System Probe Py Module` drops the text it reads. That still holds by default. Since `362e18c0`, a caller can keep the text with `include_text=True`. The proposed `--read` is still missing from `@System Probe Py Script Wrapper`.
 
@@ -32,10 +34,8 @@ We have yet to see either reader take up the card between those tasks.
 
 ## Reach
 
-A `@Work Task` that serves as a `@New Cultivar Form - Prerequisite` leaves the form as soon as the work lands.
-
 On `@Dev Branch`, `a251089e` replaced an earlier task on `@A The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. `@A The System Is Its Last Commit - Findings - Checks on Saved Files` keeps the result. The TypeScript check now takes the compiler settings and the map from one commit.
 
-For `@Names on a Tension Card`, follow the same check from `@B Where Generated Indexes Are Kept - Findings - TypeScript Tools Can Work From an Ignored Map`. The trial passed before `83037935`. The change that settled how the check reads its settings on one card left the other relying on a trial of the earlier code.
+Follow the same check from `@B Where Generated Indexes Are Kept - Findings - TypeScript Tools Can Work From an Ignored Map`. The trial passed before `83037935`. The change that settled how the check reads its settings on one card left the other relying on a trial of the earlier code.
 
-When other work changes what remains to be done, what does the next reader need the card to say today, and what can a reviewer safely leave to the history?
+Once a finished task leaves the card, which of its findings or decisions still change what someone should do about the work that remains?

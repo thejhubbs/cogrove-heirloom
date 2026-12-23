@@ -1,22 +1,18 @@
 # Names on a Tension Card
 
-On `@B Where Generated Indexes Are Kept`, `@The User` chose to remove `@Probe Cache`. A proposal on `@C Generated Files in a Merge` relies on `@Probe Cache` declarations to recognize generated files. Both cards send the reader to the right place today.
+On `@B Where Generated Indexes Are Kept`, `@The User` chose to remove `@Probe Cache`. A proposal on `@C Generated Files in a Merge` relies on the same declarations to recognize generated files. Both cards send the reader to the right place today.
 
 ---
 
 ## Knowledge
 
-The `@Backlog Item File Template` turns off `@Concept Reference` checks for the whole card. In a copy of `@A The System Is Its Last Commit - Outcome`, changing "Takes" to "Took" broke a link. The `@Mdai Linter` caught the change only with checks on.
+`@Backlog Item Standard - Keeping the Card` lets a reader follow work through a change of name or card. When the work is finished, a card that depended on it keeps what the reader still needs to know.
 
-Across sixteen cards, all four names the checks could not resolve came from one example copied out of `@AI Chat`. We cut the example and kept the finding. With checks on in memory, all sixteen cards passed.
-
-In a trial rename, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` in both the outcome and the copied passage, even when the passage was in a `text` fence. The example gave us no reason to preserve the original wording. `@The User's Words and the User's Intent` leaves open when the exact words would matter.
+`@Naming a Concept Without Depending on Its Cultivar` shows how a link to the TypeScript check could pass on a `@Backlog Item` and fail on a `@Tension`.
 
 ---
 
 ## Simplicity
-
-For a dependency, `@Backlog Item Standard - Keeping the Card` gives us a way to tell whether the name still serves the reader. Can the reader find the work the card depends on, wherever that work went?
 
 Suppose the work to remove `@Probe Cache` lands. The decision still explains why the declarations went away. The instruction to delete them has been carried out. Whoever takes up `@C Generated Files in a Merge - Open Questions - How Would the Merge Know What Each Writer Owns?` now has to ask how the merge could recognize those files without the declarations.
 
@@ -32,8 +28,6 @@ At `b371d13f`, the card about what it means to commit a change disappeared. `@A 
 
 ## Reach
 
-A name can appear before its file exists. `@Mdai Linter Standard - No-Lint Directive` allows for that case. We have yet to find a proposal on these cards that needs the exemption.
+`@Naming Something That Doesn't Exist Yet` asks what a reader can follow before the file exists. `@What Remains After the Work Lands` gives a case where the name still resolves and the account beside it has gone stale.
 
-A name can also outlive the file it describes. `@What Remains After the Work Lands` asks what a reader still needs from the old file while the rest of the card is open.
-
-When the `@Grove` changes, what does a reader expect a name on a Backlog Card to continue to mean?
+When the `@Grove` changes, what does a reader expect a name on a `@Tension` card to continue to mean?
