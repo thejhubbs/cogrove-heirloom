@@ -1,0 +1,47 @@
+# Names on a Backlog Card Scratch
+
+---
+
+<!-- mdai-no-lint -->
+
+---
+
+## Two Uses of the Same Name
+
+On `@A The System Is Its Last Commit`, the reader can follow the name of `@The System` to the promise the work has to keep. A few lines down, the same name appears in the words of `@The User` asking where that promise belongs.
+
+If the name changes, the reader still needs to reach the promise. If the card keeps the notes as `@Review a System Term - What a Mention Ends As - A Quote`, the reader can also expect to find the original words of `@The User`.
+
+---
+
+## Knowledge
+
+The `@Backlog Item File Template` turns off reference checks for the whole card. With those checks on in memory, the `@Mdai Linter` found four names it could not resolve across sixteen cards. All four were in the same block of notes. One sentence there discusses names that have no file.
+
+In a copy of the card, changing "Takes" to "Took" in the link under `@A The System Is Its Last Commit - Outcome` broke the link. With the exemption in place, the linter said nothing. With only the notes left out and checks on, the linter caught the broken link and accepted the original.
+
+Given the same card and a new name for `@The System`, `@Concept Py Module Wrapper - body_rename` changed the name in both the link and the notes. Both tools gave the same results again when the fence around the notes changed from `mdai` to `text`.
+
+---
+
+## Simplicity
+
+Could both tools preserve what the writer meant the reader to find?
+
+In the outcome, the reader needs to find the promise. The link has to resolve today and follow the promise through a rename. In a quotation, the reader needs to find the words someone used. Even a name that never resolved can be the very word the reader came for.
+
+What if the reader also expects to follow a link inside the quotation?
+
+---
+
+## Impact
+
+Someone taking up the card could lose the way to the promise. Someone reading the notes after a rename could attribute words to `@The User` that they never wrote. The trials show how each could happen. We have yet to find a reader who ran into either in their work.
+
+---
+
+## Reach
+
+The exemption applies to all sixteen cards. The trial of a rename covers one block of notes on one card. The distinction between a reference and a quotation also matters to `@Review a System Term`.
+
+The `@Mdai Linter Standard - No-Lint Directive` gives another reason to leave a name unchecked. A card can propose something that does not exist yet. Once someone builds it, what should happen to the name in the proposal?

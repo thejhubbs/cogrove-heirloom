@@ -102,7 +102,33 @@ Stigmergy here means using the `@Grove` itself to pass information from one read
 
 In the stories a standing says how far a judgment has been tested. "Needs Research" marks a judgment an `@Agent` reasoned out in passing. "Researched" marks a judgment someone followed from end to end and found sound. "Needs Decisions" marks a `@Tension` that waits on a choice.
 
-Worth keeping for when we develop the structure of an `@Instance`.
+What could a reader tell about a `@Tension` from its standing alone? Try describing where our understanding stands along each of these dimensions. The stage of work an `@Agent` takes up next is a separate question.
+
+### Knowledge
+
+What have we established, how sure are we of each finding and where can another reader check it? What have we yet to investigate?
+
+### Simplicity
+
+How much can we explain with one idea? Which cases still need an explanation of their own?
+
+We might understand each of ten rules well enough to explain it separately. Finding one principle that accounts for eight leaves us with a simpler explanation and two particularly interesting cases. The work itself can be just as complicated as before.
+
+### Impact
+
+Who feels the effects of the `@Tension`, how often and at what cost? What have we seen happen and what do we only expect? A change in `@Grove Maturity` can change what the same difficulty costs the people the `@Grove` now has to serve.
+
+### Reach
+
+Where else have we found the same difficulty? What led us to look there, and where do we have reason to look next?
+
+### Completely Researched
+
+Our understanding can grow simpler as the apparent reach of a `@Tension` grows. One idea can explain how the cases came to pull apart. One promise can bring them into agreement.
+
+Suppose two `@Agent`s each take up a different case. With the same promise to guide them, would they independently make choices that fit together? Try the promise on the outliers and on a case that played no part in arriving at it.
+
+The research can be complete while the choice of whether to make the promise still belongs to `@The User` and the work of keeping it still lies ahead.
 
 ---
 
