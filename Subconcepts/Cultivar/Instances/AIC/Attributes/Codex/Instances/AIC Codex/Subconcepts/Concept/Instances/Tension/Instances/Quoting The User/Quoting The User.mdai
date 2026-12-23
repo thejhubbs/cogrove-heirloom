@@ -32,7 +32,7 @@ A word on a list names the word itself. In a trial with "site", `@Check for Forb
 
 ## Impact
 
-A note on `@A The System Is Its Last Commit` used invented names to ask where the promise belonged. The note first entered `@Artifact History` when `@Start a Session` saved the work it found on disk. The history leaves open who first put the example there and why.
+`@The User` confirmed that the invented names came from an example in `@AI Chat` asking where the promise belonged. An `@Agent` copied the example word for word onto `@A The System Is Its Last Commit`. The note was already on disk when `@Start a Session` first saved it in `@Artifact History`. We still don't know what prompted the copy.
 
 At `6199c66a` the question still stood at the foot of the card. At `9453bc3e` an `@Agent` answered the question and moved the whole note under Findings beside the answer. The invented names looked like missing files. Another `@Agent` investigated how to preserve the passage through a rename. In a trial, `@Concept Py Module Wrapper - body_rename` changed the name of `@The System` even inside a `text` fence.
 
