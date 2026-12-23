@@ -6,406 +6,222 @@
 
 ---
 
+We wanted to try out the Hive by hand.
+
+Suppose an `@Agent` gets halfway into an investigation and stops. A second `@Agent` comes along with no memory of the first. How much would we have to leave on a card for the second reader to take the investigation further than the first?
+
+The readers in `@Tension Narrative` could pick up one another's work because we'd written them that way. Now we had a real backlog, a handful of ideas about what might replace it and an afternoon to spend on one observation.
+
+For most of the afternoon `@The User` and one `@Agent` worked together in `@AI Chat`. Between them they did the work we imagined many `@Agent`s doing over time. They decided when to keep looking, when to ask a question, when to divide the work and when to act. Every so often they sent a piece of the work out to someone who knew nothing of the conversation.
+
+Those were the occasions when we could see how much of our understanding had actually made it onto the card.
+
+---
+
 ## Phase 0. Names on a Card
 
-### Two Places to Find the Same Promise
+### A Good Investigation Going in the Wrong Direction
 
-An `@Agent` is looking for a good place to try out a `@Tension`. How little can we know about a problem when we start? How far could another `@Agent` take it if we left off in the middle?
+We started with a small puzzle. A writer could break a link on a `@Backlog Item` by changing a single word and the usual checks would let it through. The template turned those checks off.
 
-On a card in the backlog there's a link to a promise. Change one word in the link and the `@Grove` will let the writer put the card away with the link broken.
+`@The User` had some idea of what we'd find if we followed this far enough. They kept that to themselves. They suspected we might have to live with part of the problem and wanted the `@Agent` to keep investigating until there was a move worth making.
 
-That's enough to start “Names on a Backlog Card”.
+We started a scratch file called “Names on a Backlog Card”. We were trying to find a way to say how far along an investigation had come. On this first attempt we tried four questions. What did we know? How simply could we explain it? What trouble had it caused? How far did it reach?
 
-The card is `@A The System Is Its Last Commit`. Suppose someone saves a change to a command and runs the command before committing the change. Which version runs?
+In a trial with the checks back on, the `@Grove` found four names it couldn't resolve across sixteen cards. All four came from one block of notes on `@A The System Is Its Last Commit`. We could show exactly how a broken link would escape notice. We couldn't point to a single reader who'd been led astray by one.
 
-Right at the top, under Outcome, the card sends the reader to `@The System - Promises - When a Change Takes Effect`. The command ought to run as it stood at the last commit. Much of the `@Grove` was built before anyone made that promise. There's quite a bit of work on the card.
+The card linked to a promise about which version of a command should run. The notes looked like a quotation from someone asking where that promise belonged. An earlier `@Agent` had answered the question and brought the whole passage along when putting the answer under Findings.
 
-A little further down, under Findings, there's an account of where the promise belongs. The reader can follow the work of making a commit all the way through to the point where the files are safely in the history. The program that starts the command could still read the file the author just saved. A promise about what `@The System` runs reaches further than a promise about what a commit saves.
+In a second trial the `@Agent` renamed a `@Concept`. The link followed the new name, just as a reader would hope. So did the quotation. The card now had someone using a name that hadn't existed when they spoke.
 
-Alongside that finding is a question about where the promise belongs.
+We were well into investigating how to preserve the passage through a rename when the `@Agent` asked `@The User` what they wanted a future editor to do with their words.
 
-It's already been answered. Why is the question still here?
+`@The User` was surprised to hear that anyone had kept them.
 
-### Four Names Nobody Can Find
+They'd made up names in conversation to illustrate a question about where a promise belonged. An `@Agent` had copied the example onto the card. The answer was there now. The example could go.
 
-The `@Backlog Item File Template` turns off the check on `@Concept Reference`s. The `@Agent` tries turning it back on in memory for all sixteen cards.
+### Our First Split
 
-The `@Mdai Linter` comes back with four names it can't find. All four are in the block of notes holding that one question.
+We could have called that a successful fix. We cut the passage, kept the finding and ran the trial again. All sixteen cards passed.
 
-The `@Agent` leaves the notes out of a copy of the card. The card passes. Under Outcome the `@Agent` changes “When a Change Takes Effect” to “When a Change Took Effect”. Now the check catches the broken link. Put the usual exemption back on the card and the mistake goes through.
+`@The User` wanted to leave “Names on a Backlog Card” open. We still had very little idea what we'd be taking on if we turned those checks back on for good.
 
-Perhaps we could check the whole card except for the passage with the question. It reads like a quotation. At the time, the first thing `@Review a System Term` told a reviewer to do on recognizing a quotation was to leave it alone.
+`@The User` had given “Names on a Backlog Card” a folder called `Children`. We put a card there about the copied passage. We'd just watched one `@Agent` spend time protecting an example that another had copied for reasons we still couldn't explain. What would keep the next one from doing it again?
 
-There's a difficulty even with the names the linter can find. Take `@The System` itself. It's there in the link under Outcome and again in the question. Suppose we change its name.
+That was our first experience of finishing a piece of work and *opening* a `@Tension` about it in the same move.
 
-Under Outcome we'd want the new name. What would a reader expect inside a passage that purports to give someone's exact words?
+### How Little Could We Send?
 
-In a trial the rename changes both. The `@Agent` marks the block of notes as plain text and tries again. The reader can still follow the link. The quotation now has someone using a name that hadn't been invented when they spoke.
+The parent now asked what a reader could expect a name on a card to continue to mean as the `@Grove` changed.
 
-By now the `@Agent` knows quite a bit about how the `@Grove` might fail to keep a quotation intact. There's one person who can say how much that matters in this case.
+Another child took up a particular difficulty. A `@Work Task` describes the current state of the work. Once the task lands, that description stays as written. What happens to the next reader of a card with several tasks still open?
 
-### What the Example Was For
+We called the child “Current State After the Work Lands”. The `@Agent` in the conversation had a good idea where to look next. `@The User` wanted to know whether the card was any good without that `@Agent`.
 
-The `@Agent` asks `@The User` what they expected to happen to the passage as the work went on. Should a later writer preserve it, keep improving it as the investigation progressed, or take what mattered from it and let the original go?
+So we sent a fresh reader the path to the child and asked for one investigative pass. The reader could explore the `@Grove`. On the card we'd named two tasks on a real backlog item. Try reviewing the first task after it lands. Then try taking up the second one. Which parts of the old account does each reader still need?
 
-`@The User` is surprised to learn the passage is on the card at all.
+The most useful finding challenged a word in the title. *After?*
 
-In `@AI Chat` they had made up names to show how a promise might be expressed and where it might go. An `@Agent` had copied the example onto the card. In conversation it had been perfectly possible to discuss where to put a promise without first creating all the places it might go.
+The second task proposed taking a file out of version control. An earlier trial had shown the TypeScript tools could work with a local copy. Since that trial, work elsewhere in the `@Grove` had changed a check to read the committed copy. When the investigator tried leaving the file out of the commit, the check failed before the compiler even started.
 
-On a card, each invented name looked like a place the reader ought to be able to visit.
+Every name on the card still led to the right place. The account beside it had gone stale **before the work landed**.
 
-Had the example still been useful, the writer could have shown a made-up name as a placeholder. By now the reader could go straight to the promise. The explanation of why it belonged there was right beside the question.
+We had given the reader enough to question our understanding of the problem. For this first test we had asked for a report, so the better understanding was now sitting in our conversation.
 
-Look back through the earlier versions of the card. At first the question sat at the foot of the card. Then an `@Agent` answered it. In the course of putting the answer under Findings, the `@Agent` brought the question along too.
+If we stopped there, the next reader would get the old question again. `@The User` wanted an investigative pass to include updating the card. This time the `@Agent` in the conversation did it. On later passes we could give the investigator that responsibility directly.
 
-It's easy to see what a later reader made of that care. Someone had gone to the trouble of keeping this passage through a substantial rewrite. Here was another `@Agent` going to some trouble to keep it through a rename.
+### What We'd Been Circling
 
-We still don't know what prompted the first copy.
+Writing the finding onto the child produced four complaints from the `@Grove`. We'd named the TypeScript check directly. That made `@AIC`, where the cards lived, appear to depend on the `@Cultivar` that supplied the check.
 
-### The First Child
+At this point `@The User` asked the `@Agent` to step back. We'd started with one odd passage on one card. What were we really trying to find out?
 
-`@The User` and the `@Agent` agree to cut the passage. The finding stays. With the checks on in memory, all sixteen cards now pass.
+In the course of working through that question, `@The User` filled in two pieces of the story they'd held back.
 
-Try taking up the work on the command. The author has just spent an hour changing it. Surely the author, at least, wants to run the new version?
+They'd needed a backlog card to be able to discuss anything in the `@Grove` without making `@AIC` depend on every `@Cultivar` anyone might write about. That was the main reason the checks were off.
 
-On the same card there's a decision called `@A The System Is Its Last Commit - Decisions - The Author Runs the Same Command`. `@The User` settled that question. Even the author gets the committed version. The author can try the code directly or commit it in a `@Trial Work Grove`. If the author needs to try the command with another `@Agent` and can't do that there, it's worth another look.
+We'd got all sixteen cards to pass one test. In writing up what we'd learned, we'd run straight into the reason for the exemption.
 
-A reader can question that choice intelligently, right down to the circumstance that would warrant asking again. The card can do all that without a word of the conversation that settled it.
+The other piece changed what we were working toward. The backlog had started as somewhere to keep a list of things to do. `@The User` intended `@Tension` to replace it. The history could keep the record of finished work.
 
-Why did one conversation leave a decision that useful and another leave four names to investigate?
+By then, coming from the other end of the problem, we'd arrived at a question much like the one that had led them to develop `@Tension` in the first place.
 
-Under “Names on a Backlog Card” the `@Agent` opens a child called “Agent Directly Quoted The User on a Backlog Card”. We can agree about cutting this particular passage while we're still a long way from knowing what to tell the next writer who has a conversation to draw on.
+*When a piece of work is finished, what have we learned that the next reader ought to inherit?*
 
-The parent has work to do too. All sixteen cards passed. Would it be wise to turn the checks back on?
+`@The User` had been waiting to see whether the `@Agent` would make the connection to `@Backlog Items Don't Capture What They Need To`. It was the one other `@Tension` we had when we started. We'd arrived at its central question independently.
 
-### Give Someone Just the Card
+Now we could give that nearly empty card some substance. We'd seen work completed on one card change what somebody ought to do next on another. We knew why cards needed to reach across the `@Grove`. We'd even found that the same `@Work Task` used on a backlog card also described prerequisites for a new `@Cultivar`. What would happen to those prerequisites when we retired the backlog?
 
-Consider a name that leads to exactly the right file today. On `@B Where Generated Indexes Are Kept` there's work to change how Python finds a module. Once that work lands, two indexes the card tells the reader about will be gone.
+We redrew the tree. Most of our investigation went under that existing card. The child about the quotation went with it.
 
-Under `@Work Task - Current State` the account of how things worked when the task began stays as written. A reviewer may want to know how the old loader behaved. Someone arriving to take up the next task on the same card wants to know how things work now.
-
-The next task concerns a map that helps TypeScript find files. Would either reader lose anything if the only place to read the old code were in the history?
-
-The `@Agent` gives the two readers and the two tasks to a second child, “Current State After the Work Lands”. The parent needs to know where a name on a finished task should lead.
-
-This time there's a way to find out how much of the investigation has made it onto the card. Give another `@Agent` the path to that child, access to the `@Grove` and none of the conversation. Ask for one investigative pass.
-
-The reader comes back with a problem with the word “After”.
-
-### Before the Work Lands
-
-The task on the map proposes keeping a local copy and taking the map out of the history. Someone has already tried the TypeScript tools with a local copy. They worked.
-
-Since that trial, work on the card about the last commit has reached the TypeScript check. The check now takes the compiler settings and the map from the same commit. It copies them into a temporary folder together.
-
-Try leaving just the map out of that commit. In the trial the check fails to find the file and stops before the compiler even starts. The person running the check could have a perfectly good local copy.
-
-The work on one card has kept the very promise we followed from Outcome. In doing so it has put a trial on the other card out of date. Every name on the second card still leads to the right place. The work on the map has yet to land.
-
-What about the reader reviewing the Python change? The old code can tell that reader how the loader used to find a file. There's something much harder to recover from the code. In an earlier trial a check for duplicate names at startup let one uncommitted copy of a file stop even `@System Probe`. That's a good reason to wait until someone tries to import the name before refusing to choose between two files.
-
-The trial on the map changes what someone ought to do next. The trial with the duplicate explains why someone ought to leave a decision alone. Both readers can get the old code back.
-
-For this first experiment the dispatched `@Agent` returns a report. Once the findings have changed the card, what would we do with the report? Next time, the `@Agent` doing the investigation can put what it learns straight on the card.
-
-### The Reason the Checks Were Off
-
-As soon as the child names the TypeScript check directly, the `@Grove` raises four objections to the child itself.
-
-The cards live in `@AIC`. The TypeScript check belongs to another `@Cultivar`. The `@Grove` wants to know why `@AIC` hasn't declared that it depends on the other `@Cultivar`.
-
-Suppose the TypeScript check went away. The person investigating the map would certainly want to know. What would stop working in `@AIC`?
-
-`@The User` had allowed unchecked names on backlog cards largely so that a card could concern any `@Cultivar` in the `@Grove`. The same exemption that let a broken link through had been keeping a mention of the check from declaring a dependency.
-
-We can reach the check through the two backlog cards for now. What happens when someone finishes the work and takes those cards away?
-
-The first four names vanished when we cut a passage. These four objections arose because the writer knew exactly which real thing the next reader needed to find.
-
-### A Card That Was Here All Along
-
-By now the question on “Names on a Backlog Card” has grown. When the `@Grove` changes, what does a reader expect a name on a card to continue to mean?
-
-Step back one more pace. When a piece of work is finished, what has the person doing it learned that the next reader ought to inherit?
-
-There was already a `@Tension` here when we started. `@Backlog Items Don't Capture What They Need To` had very little on it. Under `@Direction Is Undervalued` was the observation that we were getting very good at finding problems and still learning how to judge what deserved doing about them.
-
-We've just had a fine demonstration. With a little more encouragement we might have built a way to preserve a passage nobody wanted.
-
-`@The User` had started the backlog as somewhere to put things to do. The account of finished work could stay in `@Version Control`. They were developing `@Tension` to take the place of the backlog. How much of the work we'd just uncovered would we still have to do if we got rid of every `@Backlog Item` tomorrow?
-
-We'd still need to point from a card to the TypeScript check. We'd still need the reason to wait until import. And the very same `@Work Task` that describes a job on a backlog card also describes a prerequisite on a `@New Cultivar Form`. Someone trying to build a new `@Cultivar` would still be waiting on that work.
-
-Most of “Names on a Backlog Card” finds a place in the tree that was already here. `@Names on a Tension Card` carries the question about the check. `@What One Pass Leaves for the Next` takes up the question about the two readers. `@Work Tasks Outside the Backlog` follows the prerequisite out of the backlog altogether.
-
-For a little while the child about the copied passage sits under `@What One Pass Leaves for the Next`. It's hard to imagine a better example for that card. Then `@The User` tells us about a list.
-
-### A List That Would Empty Itself
-
-`@The User` kept a personal list of words to get rid of throughout `@The System`. Imagine sending an `@Agent` to find the first word everywhere it appears. One of the first places to turn up is the list.
-
-A thorough enough job could leave the next reviewer with a very short list indeed.
-
-As `@The User` remembers it, the way out was to leave their words alone. That let the list keep its spellings. It gave a reviewer exactly the same reason to leave a sentence on a backlog card alone.
-
-Both a rule protecting quotations and a special allowance for the words of `@The User` were already there as far back as we could follow the shared files. We can see how a writer could have come to think the question on the card deserved special care. We can't say why that particular writer copied it.
-
-Try giving the list to an `@Agent` to write out again. The next reviewer would still need every spelling. Give the sentence on the backlog card to the same `@Agent`. Would the sentence suddenly be open to improvement?
-
-We can pursue that question all the way through a term review without settling what a backlog card ought to become. We could also replace the whole backlog and run into the same difficulty the next time someone made a list.
-
-`@Quoting The User` gets a tree of its own. The example stays useful to both trees.
+It didn't stay there long.
 
 ---
 
 ## Phase 1. The Initial Quote Loop
 
-### What Did They Say Yes To?
+### Choosing a Tension We Thought We Could Finish
 
-The `@Agent` sent to investigate `@Quoting The User` has a reason to go looking for places where we'd be sorry to lose someone's exact words.
+`@The User` remembered an earlier difficulty with a personal list of words to remove from `@The System`. A reviewer trying to remove every occurrence would eventually get to the list itself. How was the next reviewer going to find the words if the first one took them off the list?
 
-Suppose `@The User` lets an `@Agent` administer a repository on their account. There's a place to write down how far the permission goes. Suppose the `@Agent` misses a limit. Wouldn't we want the next `@Agent` to be able to check the original answer?
+As `@The User` remembered it, an `@Agent` had found a way to protect the list by giving the words of `@The User` special treatment. They'd seen the same reasoning turn up in other work since.
 
-In `@Create a Remote Repository Skill` the `@Agent` finds instructions to keep the exact answer and the date. Under Consent someone coming back a year later might find the word “Yes”.
+Suppose an `@Agent` had written out the list. We'd still need every spelling. Suppose `@The User` had written an ordinary instruction on a card. A reviewer should still feel free to improve it. We could replace the entire backlog and run into this question again the next time someone made a list.
 
-What did the question say?
+At the suggestion of `@The User`, `@Quoting The User` became a top-level `@Tension`. It looked small enough to follow all the way through. We wanted to see what happened to a card as it approached a resolution.
 
-The same investigation turns up a much friendlier invitation. Someone setting up a calendar can describe in their own words which events they want on it. That's a good promise to make to someone who has never set up a calendar this way before. Follow the work along to the person filling out the file and the invitation has become an instruction about whose words to put there.
+This time we sent an investigator with leave to change the card. `@The User` already knew of another case and wanted to see whether the investigation would reach it.
 
-The list, the permission and the calendar now sit side by side. In each case there's something we'd be very sorry to lose. The next reviewer has to be able to find every word on the list. The next `@Agent` with access to the account has to know where to stop. The calendar has to bring in the right events tomorrow morning.
+It did. Consent was already a lead on the card. Following it turned up instructions to save the exact words of a reply. What `@The User` hadn't expected was how far the same idea reached into creation and setup. It was easy to read an invitation to describe a need in everyday language as an instruction to put the speaker's words on file.
 
-What would go differently tomorrow morning if `@The User` had said exactly the same thing in other words?
+What should a reviewer leave alone? What should an acceptance record? What should the next person setting up a calendar learn from the file?
 
-### The Missing Promise
+`@The User` could see one promise behind all three. `@The System` should never quote `@The User`. A writer should carry the intent forward in `@House Voice`.
 
-Think back to the author trying out the command. Once we know that whatever `@The System` runs or serves comes from the last commit, we can tell the author which version will run. We can tell the person working on the TypeScript check where to get the map. We can even tell someone serving a page which version a `@Visitor` ought to see. All that work can still lie ahead of us on the day the answer becomes clear.
+We called this turn in an investigation finding **the missing promise**. The more of the `@Grove` we saw, the simpler our account of the problem had become.
 
-This is the turn in a `@Tension` we came to call finding the missing promise.
+The `@Agent` was ready to make changes. `@The User` slowed us down. Give each case its own child. Give each child at least one investigation of its own. We had a pretty good idea what to do about all three and a chance to find out how much confidence to put in that feeling.
 
-For `@Quoting The User` the promise is *No Quoting*. `@The System` should never quote `@The User`. It should carry what they meant into the work in `@House Voice`.
+### The Easiest Child
 
-At this point `@The User` is ready to say what ought to happen in all three cases. Drop the exception for whoever wrote the sentence. Let Consent take a simple yes or no. Keep the purpose of a request when setting something up.
+We sent “What Consent Needs to Capture” first. `@The User` had already given the child a very specific direction. Keep a yes or a no in place of the exact reply. Keep the limits of the permission.
 
-We could give those instructions to an `@Agent` and have the changes back before long.
+The investigator followed a request for a private copy of the work through setup. There were two places to decline. Someone could decline the copy. Someone who wanted the copy could decline to give an `@Agent` access to the account.
 
-Instead each case gets a child and each child gets at least one pass to investigate it. If the promise really is that simple, someone starting with any one of the children ought to be able to follow it to a sensible conclusion. And if there's a limit to it, we'd like to meet that limit while there's still someone looking closely at the case.
+The words could be identical. The work would stay on the same computer either way. Only in the second case had anyone asked about access.
 
-We start with the one that looks easiest.
+That was a useful case. The investigation had also opened up questions about remote repositories, how work reached them and what happened if a run stopped halfway through. It was getting hard to tell whether we could go ahead with the change in front of us.
 
-### Two Ways to Leave the Work on This Computer
+We had a name for this difficulty back on the other tree. `@Direction Is Undervalued` was about how good our reviews were at turning up problems and how little help they gave us deciding which ones mattered now.
 
-Take a newly planted `@Grove`. There's no permission on file to administer repositories. As part of setup, `@The User` can have a private copy of the work kept on a remote service.
+`@The User` pointed out that we were doing it ourselves. They asked the `@Agent` to filter what it had found. Could we carry out the direction on this card? What, if anything, stood in the way?
 
-Walk through setup twice on paper.
+One difficulty would survive any change to the form. A person could agree to access for one task and ask that nothing be written down. The general rule allowed that. The instructions for making the private copy required written permission.
 
-The first time, `@The User` is happy to keep the work on this computer. Setup moves on. Each `@Landing` stays local.
+We gave `@When Does Consent Have to Be Written Down` a place of its own. Either way that question went, we could still settle what belonged on file when someone wanted to give permission for future work.
 
-The second time, `@The User` wants the private copy. Before the first call to the service, an `@Agent` explains what it could do with access to the account. This time `@The User` declines the risk. Each `@Landing` stays local.
+### The Plan That Passed Review
 
-The reply at the point where we stopped could have been the same single word both times. Looking at where the work ended up tells us just as little. Yet only on the second walk through setup did anyone ask about access to the account.
+For the first time `@The User` wanted a `@Tension` to read very much like a traditional backlog item. We knew enough to lay out the changes someone could actually make. We also wanted a reviewer to be able to see why those changes made sense.
 
-Now give another `@Agent` a fresh request to make the private copy.
+The plan was short. Define Consent as yes or no, let the form take either answer and stop asking for the exact reply and date.
 
-In the first case the `@Agent` would have to explain the risk. In the second, if the refusal still stands, the `@Agent` already has an answer.
+We kept the two refusals on the card. Suppose `@The User` came back tomorrow asking for the copy. If they'd declined the copy yesterday, the next `@Agent` would still need to ask about access. If they'd declined access, we expected the next `@Agent` to find their refusal and stop.
 
-How will tomorrow's `@Agent` know which question got the refusal?
+`@The User` thought there was a simpler solution. They held it back and asked for an independent review of the plan for simplicity and consistency.
 
-### A Very Good Plan for Remembering a Refusal
+The reviewer found a sentence we could cut. It also caught a conflict in the instructions. An `@Agent` told to change nothing on refusal might fail to write the refusal down. The reviewer suggested how to make sure the next reader got that answer.
 
-“What Consent Needs to Capture” has begun to read very much like a backlog item. We know what to change, where to change it and how to tell if it works.
+The plan came back better. The part `@The User` had been wondering about came back intact. Now they put their idea to the `@Agent`.
 
-Give Consent two answers in `@AI Risk Acceptance`. Make room for either answer in `@AI Risk Acceptance File Template`. Have `@Create a Remote Repository Skill` use the form and drop the request for the exact words and date.
-
-An `@Agent` reviewing the plan for simplicity spots an opening sentence in the form that assumes permission has been granted. Imagine putting a refusal under it. We can cut the sentence altogether. The title already names the permission and the permission itself says what the `@Agent` can do.
-
-The reviewer spots another difficulty. An `@Agent` told to change nothing on a refusal might leave the refusal unwritten. The instructions could be more precise about what to leave alone and what to record.
-
-The review has made the plan simpler and more consistent. Both the writer and the reviewer have taken for granted that tomorrow's `@Agent` ought to be able to tell the two refusals apart.
-
-`@The User` questions the one part of the form everybody has kept. If we only fill it out when permission is granted, what would we put under Consent?
+What if we only filled out the form when someone granted permission? What would a field for yes or no tell us then?
 
 Every filled form would say yes.
 
-Do we have any reason to keep a refusal?
+There was still a good reason to keep the field if we wanted a refusal to stand on the next request. Both the author and the reviewer had worked on that assumption. `@The User` settled it. A refusal should end this attempt. They had no interest in remembering it on the next one.
 
-### Tomorrow's Request
+We went back to the two refusals. Under the plan we'd just reviewed, tomorrow's `@Agent` needed to tell them apart. Under the new direction, a fresh request brought both people to the same question about access. We could leave both refusals unwritten.
 
-Go back to the first walk through setup. On a fresh request the `@Agent` raises the risk. Now try the second. `@The User` has decided that a refusal ends the attempt in progress. It gives the `@Agent` no occasion to ask again. If `@The User` comes back with a fresh request for the copy, the `@Agent` raises the risk.
+We also tried a grant limited to one repository. The next reader still needed to know which repository. We kept the title to name the permission and a place to say how far it reached. The filled form itself became the acceptance. We made the changes and updated the child to match.
 
-Imagine asking about access yesterday just after `@The User` had declined the copy. They might well have wondered why we were still talking about it. Today they're asking for the copy. Now both conversations have brought us to the same question.
+The two refusals had outlasted the direction they were meant to illustrate. They gave us a way to compare the two plans even after we'd changed our minds about what counted as the right answer.
 
-Try a third answer. `@The User` accepts the risk for this repository alone. The next `@Agent` finds a filled acceptance for `@Repository Administration`. Under Reach it names the repository. Within those limits the risk is settled. The care each use calls for still applies.
+Look at the assignment we'd given the reviewer. Judge the plan for simplicity and consistency against a card that already said to keep a yes or a no. The reviewer had found a simpler way to do just that. The further simplification came from questioning the direction on the card itself.
 
-Now ask for a second repository on the same account. The form is there. There's still a question to ask.
+Would a reviewer coming to the two refusals *before* seeing our plan have thought to ask that question? We didn't try it.
 
-The form we put into use has a title and Reach. A blank stub grants nothing. On a refusal the `@Agent` stops, writes nothing down and leaves any grants for other uses intact. The `@Agent` setting up a remote copy looks for an acceptance that covers this use.
+### How Much Work Does a Child Need?
 
-The reviewer had taken care to make sure the second refusal reached the next `@Agent`. Now we'd count it as a mistake if it did. We can put both plans to the very same test because the child kept the two walks through setup long enough for us to change our minds about what ought to happen tomorrow.
+For “Intent in Creation and Setup”, `@The User` proposed treating the child as a checklist. Find every questionable case, see whether any deserved an investigation of its own and work through the rest.
 
-### The Copy We Still Don't Know How to Make
+The useful test was to follow a reply as far as the next decision somebody had to make. In a calendar setup, for instance, could the next `@Agent` apply an exception to one source while keeping the general rule for the others?
 
-There's one more way through setup. `@The User` wants the private copy, accepts the risk for this task alone and asks the `@Agent` to leave no record of the permission.
+The same test served across the forms and setup instructions. None of the cases left us with a separate choice like the one about remembering a refusal. The investigating `@Agent` carried the changes through in the same pass.
 
-`@AI Risk Acceptance` allows that. The permission ends with the task. `@Create a Remote Repository Skill` requires a written acceptance before the very first call to the service.
+`@The User` had to ask whether we'd already gone through with the changes. They were comfortable with the result. We'd agreed on what came next while leaving room for different expectations about where the `@Agent` would stop to check in.
 
-Try filling out the smallest form we could devise. Even writing just the title and Reach breaks the agreement to leave nothing on file.
+### Which Findings Belonged to the Parent?
 
-How much of the work on Consent should wait for an answer to this one?
+We expected “Quotations in System Term Reviews” to be the most complicated child. Before handing it off we put a question from the parent right on the child. If we changed only who wrote a sentence, where would that change what happened to the sentence?
 
-If we decided tomorrow that every permission for a remote copy had to be written down, we'd still know what to put on the form. If we decided that the `@Agent` could go ahead this once, we'd still know what to put on the form the next time someone granted permission for future work.
+The investigator tried it. Changing the writer made no difference to either program used in a review. It mattered when the reviewer read the instructions about whose words to leave alone.
 
-The difficulty belongs to `@When Does Consent Have to Be Written Down`. It gets its own place alongside `@Quoting The User`. An `@Agent` following the instructions for the remote copy still has to stop here. We have yet to see that happen on an actual request.
+The trials also turned up decisions the programs were making on quite different grounds. Moving quotation marks could make an instruction disappear from a review. In a sample mailbox, a description someone could improve and a sign-in address they had to preserve got the same treatment.
 
-### Saturday at Mill
+This time we stopped to discuss the findings. `@The User` was confident about removing the exceptions for whoever wrote the prose. They wanted the other judgments left open.
 
-The next child, “Intent in Creation and Setup”, starts with a walk through the files that ask people to explain what they want. For each one the `@Agent` follows the reply as far as the person who will have to do something with it.
+We could tell where to divide the work by trying the parent's own promise. Give every sentence the same consideration whoever wrote it. Would the instruction still disappear? Would the reviewer know whether to change the address?
 
-Take the calendar. Suppose two bakeries, Mill and River, each send a list of pickups. `@The User` wants the weekday pickups on the calendar. While setting up Mill, they decide to include Saturday pickups too.
+Both difficulties survived the test. We gave each a card alongside `@Quoting The User`. That left `@System Term Is a Mess` and `@Artifacts Are Treated Inconsistently` free to develop even if we closed the parent tomorrow. We changed the review instructions and removed the child.
 
-An `@Agent` setting up Mill can understand every word of the addition and still put it in the wrong place. Write Saturday into the general rule for the calendar and River's Saturday pickups will come along too.
+### Would a Fresh Reader Close the Parent?
 
-Give another `@Agent` the two lists on Friday. Both bakeries should appear on the calendar. Give it the lists on Saturday. Only Mill should appear.
+By now we'd investigated and acted on every case that had led us to split `@Quoting The User`. We were in a position to try the experiment from “Current State After the Work Lands” again. This time the reader would have to judge the whole.
 
-DaySteward has a place for rules that apply to the whole calendar and a place for exceptions that apply to one source. The `@Agent` puts weekdays in the first and the extra day in Mill's preferences. Whoever reads the lists next can work out what to do even if nobody remembers which bakery was set up first.
+`@The User` had one more possibility in mind. The reviewer got the parent card, access to the `@Grove` and none of the conversation or the hint. It could change the parent and recommend closing it.
 
-We follow the same choice into the inbox and the notebook. Which messages should come in? Which notes? At the notebook there's an interesting place to stop.
+The reviewer agreed that the three cases were settled. It found two more places to look.
 
-Suppose a note says where to leave the cake if there's nobody at the front desk. The rule that brought the note into the notebook can be put any number of ways. Would we let the `@Agent` who brought it in improve the note while it was there?
+`@Make a Release` attributed a particular phrase to `@The User`. `@Break it Down` required quoting the passage it was asked to explain. The reviewer tried the first case on the second. A reader trying to understand why a release had to wait would need the rule about approval. A reader trying to understand an ambiguity in the request might need the very words.
 
-### The Words on the Button
+The `@Agent` back in the conversation found a related question in our own `@Tension Scratch`. One passage still sounded like a reply to someone who'd just added a child. Would we care any less about leaving half a conversation in a file if the words came from an `@Agent`?
 
-Imagine taking the bakery from `@Tension Narrative` to Web Builder. The owner would like customers to be able to ask for a time to pick up a cake. The owner will call back to settle the time. In the course of explaining this the owner chooses the words “Request a time” for the button.
+The most useful thing the fresh reader did was to imagine arriving **without the parent card**.
 
-Someone working on the page a month from now needs to know what the customer comes to do and what happens when they press the button. The conversation might run to several pages. A few sentences about the customer and the call would explain why a button promising immediate confirmation would be a mistake.
+The instructions every `@Agent` starts with already give it leave to improve anyone's prose. `@House Voice` already asks for one voice throughout the `@Grove`. A reply could meet both tests the moment it was written. Where would a writer learn how much of that reply belonged on file in the first place?
 
-And on the button?
+`@The User` suggested taking away the two remaining children. Consent and setup had ceased to be open questions. We could still find the decisions in the changed `@Grove`. We removed the children and left the parent open.
 
-**Request a time**
+We'd been able to finish every piece of work we'd given the children. We still couldn't point to what would keep the next writer from making the very first copy.
 
-The writer has every reason to keep those three words exactly as they stand. The customer will be reading them.
+### Where We Left the Hive
 
-There's a similar journey from a `@New Cultivar Form` into a `@Charter`. What someone writes on the form today can become the account of what the `@Cultivar` is for. When `@Orchard` asks what someone uses a computer for, the answer may guide an installation long after the person who asked has gone.
+We'd seen a reader take a half-developed investigation further with only a card to go on. We'd seen another reader take a well-developed plan and carry one of its assumptions straight through review. We'd seen a third go beyond every case we'd given it and question whether the `@Grove` had learned enough for the card to disappear.
 
-For each entry on the child's checklist the `@Agent` can name the next reader and try a choice that reader has to make. We change the forms, the instructions for filling them and the checks on the result wherever they still ask the writer to preserve a reply. People can go on describing what they want in everyday language.
+All three readers did what we asked of them. We were still doing quite a bit of the asking ourselves.
 
-We look for an entry that deserves an investigation of its own, like the private copy we couldn't make. None of these needs one. Even the button and the note give the same answer. Reword either and we've changed the work we were asked to deliver.
+Take just two of the contributions `@The User` made to Consent. They decided how long a refusal should stand. They also noticed that the investigation was getting lost in everything it had found and asked the `@Agent` to bring it back to the decision at hand.
 
-### Back to the List
+We'd want the Hive to come to `@The User` for the first judgment. We'd like it to learn to make the second one itself.
 
-That brings us back to the child we expected to be hardest, “Quotations in System Term Reviews”.
-
-By now we can give the `@Agent` taking it up a fairly exact question. Put the very same sentence on a card twice. Say `@The User` wrote it the first time and an `@Agent` wrote it the second. Where in the course of a review would that change what happened to the sentence?
-
-The `@Agent` tries two instructions on a sample card.
-
-```
-Find the word "site".
-Build the "site" for this application.
-```
-
-A reviewer who changes the spelling in the first instruction sends the search off looking for the wrong word. A reviewer reading the second has to work out what the writer wants built and what the `@Grove` calls it.
-
-Swapping the writers changes nothing in the results from either program the reviewer tries. The program that lists mentions for review finds both. The one that warns a writer about forbidden words lets both through.
-
-Where does it matter who wrote the sentence?
-
-It matters when the reviewer puts the tools down and reads the instructions. The first outcome offered by `@Review a System Term` protects a quotation whatever the words mean. The rule for this particular word makes a special allowance on a backlog card for the words of `@The User`. The digest tells the reviewer to preserve them.
-
-The person who put a word on the original list needed the reviewer to leave it there. The writer of an ordinary instruction has inherited the same protection.
-
-We take out the exemption for quotations and the special treatment on backlog cards. The review tells the reader why a list needs its spellings. An instruction gets the same judgment whoever wrote it. Give the original list to an `@Agent` to write out again and every spelling still has a reason to stay.
-
-What about the two programs? The `@Agent` has tried something else with the second sentence.
-
-### Move the Marks
-
-```
-Build the "site" for this application.
-"Build the site for this application."
-```
-
-Now the writer gets a warning on the second line. The reviewer looking through the list of mentions sees the first match marked `quoted` and the second marked `prose`.
-
-The program can see when a pair of marks touches the ends of a word. It has no way of knowing that the second line might give someone's exact words, or that both lines ask for the very same thing.
-
-In a trial the `@Agent` puts the first instruction to build in the explanation on a `@System Term`. The program already leaves out the spellings the reviewer is looking for on the term's own list. This time the instruction in the explanation disappears from the listing too.
-
-The reviewer who would now judge the sentence correctly never gets to see it.
-
-We make the descriptions of the tools accurate about what `quoted` tells us. Whether the tools ought to keep making all the decisions they make on the strength of those marks is still open under `@System Term Is a Mess`.
-
-### Two Lines in a Mailbox
-
-There had been a much broader protection for anything that might hold the words of `@The User`. The automatic check skipped every `@Artifact`. The full review took them all in.
-
-Once we give up the idea of protecting someone's prose because they wrote it, should we turn the automatic check on for the lot?
-
-In a made-up mailbox the `@Agent` puts the same word in a description of the account and in the address used to sign in, `site@example.org`. The full review finds both. Move a copy of the file outside the folder for private `@Artifact`s and the writer gets advice about both lines.
-
-Following the advice on the description could make it easier to understand. Following it on the address could leave the reader trying to sign in to another account.
-
-One file. One writer. We can even take the quotation marks out of the experiment altogether.
-
-We leave the reach of the automatic check alone. `@Artifacts Are Treated Inconsistently` keeps the mailbox. Whoever takes it up can start with the two lines, even if by then the tool can tell a list of spellings from an instruction perfectly well.
-
-The child about term reviews can go. The original list is safe, an ordinary sentence can be improved and the two difficulties the reviewer uncovered each have somewhere to be investigated.
-
-### One More Reader
-
-At the start of this investigation we gave an `@Agent` one child and asked what a reader could trust after the work landed. That reader found a problem with the work that hadn't landed yet.
-
-Let's try it with the parent.
-
-Someone coming to `@Quoting The User` for the first time gets the path to the card and the run of the `@Grove`. The reader has no part of our conversation, no suggestion of where to look next, and leave to change the card. Is there anywhere left in `@The System` where we ought to be worried about quoting `@The User`?
-
-The `@Agent` follows the three cases we've been working on. The term reviewer can keep the list. The next person setting up a remote copy can tell how far a grant goes. Tomorrow's calendar can make the right choice on Saturday.
-
-The reader recommends keeping the parent open.
-
-### What the User Calls It
-
-Near the top of `@Make a Release` there's a heading about what `@The User` calls a release. Under it the writer gives a particular expression, “Merge to main”, as what `@The User` says.
-
-We have no idea whether anybody ever said it. What would the next `@Agent` need to know on hearing it?
-
-The `@Main Branch` is public. A request to move the work there calls for a report of what a release would include. `@The User` has to see the report before they can approve the release. Someone could make the request half a dozen different ways and the branch would stay exactly where it was until then.
-
-The `@Agent` takes that request along to `@Break it Down`. Give this workflow a passage and a place to put the explanation, and the first thing the explanation owes its reader is the exact passage.
-
-Suppose we're writing for someone trying to understand why nothing has moved. What that reader needs is the rule about approval.
-
-Now suppose the reader is trying to understand why someone could mistake a request for a release for permission to go ahead with it. It might help a good deal to see the words that gave rise to the misunderstanding.
-
-The `@Agent` finds an especially clear pair of cases in `@Outbound Messaging`. There are many ways to approve a draft. Change the words of the draft itself after approval and the `@Agent` has to show it to `@The User` again.
-
-### A Reply That Already Sounds Right
-
-`@House Voice` promises that a reader going from one file to another will hear one writer. `@Agent Standard` gives an `@Agent` every reason to improve a sentence even if `@The User` has just written it.
-
-Suppose the reply in `@AI Chat` is beautifully clear. It's already in `@House Voice`. There isn't a word the editor would change.
-
-How much of it should go on the card?
-
-The `@Agent` checking the review finds an example close to home. In `@Tension Scratch - The Anatomy of a Decision` a writer asks that the next reader be able to tell a proposal from a decision. In the next breath the writer addresses someone who has just added a child about Direction.
-
-Which child was new that day?
-
-In `@Review a System Term Digest` a writer remembers a pattern of their own that missed a word at the end of a sentence. The reader can use the example to test a new pattern. Whose pattern failed the first time?
-
-We don't know whether either passage came from a conversation. Would it make any difference if the words we were reading had come from the `@Agent` on the other side of one?
-
-### Taking the Children Away
-
-Try taking “What Consent Needs to Capture” away. The person looking for permission still has the rule, the form and the instructions for making the copy. The person who runs into a request to write nothing down can still find the question we couldn't settle.
-
-Take “Intent in Creation and Setup” away. The next person setting up Mill still has a place to put the extra day. The person changing the bakery's page still knows what to do when the owner chooses the words on a button.
-
-Those children can go too. For the first time since we sent the three investigations out, `@Quoting The User` is a leaf again.
-
-Now try taking the parent away.
-
-Give an `@Agent` the question about the last commit. Give it the answer too. Ask it to put what the next reader will need under Findings. The `@Agent` will have the same `@Agent Standard` every other writer starts with. It will have the promise about the last commit and a perfectly good explanation of where that promise belongs.
-
-If the `@Agent` brings the question along with the answer, which instruction will it have failed to follow?
-
-That's where Phase 2 begins.
+Now `@Quoting The User` is a leaf again. The review has turned up more work. As we go into Phase 2, how much of what we've been doing to keep this investigation moving could an `@Agent` take over from the card alone?
