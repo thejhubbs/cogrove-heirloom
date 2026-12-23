@@ -1,6 +1,6 @@
 # Recording of Dates and Times
 
-An `@Agent` can start reviewing a `@Backlog Item` without writing down the time. Why does a reviewer have to date a conversation just to keep it for the same reason?
+A conversation can go another month without review because someone changed a date. A backup can survive another day because someone changed a file's modification time. Which event should count in each case?
 
 ---
 
@@ -12,15 +12,20 @@ Would the next run do something different even if every word stayed the same?
 
 ---
 
-## Two Cases
+## Standing
 
-`@Dates and Times in DaySteward` remains open. When a reviewer keeps a conversation for the same reason twice, the confirmation date can be the only change `@Git` sees. What should start the next month's wait?
+Two children remain open.
 
-`@Claims on Backlog Items` is settled. The start time told another reader when to check for an abandoned claim. Once the claim went away, nobody needed the time.
+- `@Dates and Times in DaySteward` asks when a quiet conversation should come up for review again and which read times should move with the data on restore.
+- `@LocalDb Backups` asks which copies should survive when the dates in their names and the files' modification times put them in different orders.
 
 ---
 
-## Times We Could Account For
+## Settled
+
+### A Claim
+
+In `@Claims on Backlog Items` the start time told another reader when to check for an abandoned claim. Once the claim went away, nobody needed the time.
 
 ### A Grant
 
@@ -30,11 +35,6 @@ Would the next run do something different even if every word stayed the same?
 
 In a temporary LocalDb the scheduler used `last_fired_at` to catch up once after a missed run and wait the next minute. A reminder due at 14:50 fired two seconds later. LocalDb kept both `fires_at` and `fired_at`. The next pass left the reminder alone.
 
----
+### A Cached Result
 
-## Times That Travel With a Copy
-
-- `@Quality Gate Ts Module Wrapper - viewOf` takes each check from the newer run that covered it. Each saved result carries its own `started`. With neither result the editor has no run to show.
-- LocalDb gives each daily backup a dated name and keeps the newest copies by modification time. In a trial, changing only the modification time of the oldest copy made the next oldest the first to go.
-
-For backups two different times can disagree about which copy to discard. Which one should count?
+`@Quality Gate Ts Module Wrapper - viewOf` takes each check from the newer run that covered it. The start time belongs to the cached result. When the result goes, its time can go with it.

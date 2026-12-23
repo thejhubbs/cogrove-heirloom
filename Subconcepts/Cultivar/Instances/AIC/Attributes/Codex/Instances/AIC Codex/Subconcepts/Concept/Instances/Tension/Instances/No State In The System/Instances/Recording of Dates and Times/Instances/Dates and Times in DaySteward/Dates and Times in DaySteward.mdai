@@ -4,9 +4,11 @@ A delivery still hasn't arrived. A reviewer opens the conversation after 35 quie
 
 ---
 
-## Direction
+## Standing
 
-Open. `@Recording of Dates and Times` gives us two places to look. `@Git` knows when the file changed. LocalDb can remember when someone did the work, even when the result stayed the same.
+Open
+
+`@Recording of Dates and Times` gives us two places to look. `@Git` knows when the file changed. LocalDb can remember when someone did the work, even when the result stayed the same.
 
 Before moving a time, find the next decision that depends on it. What should happen to that decision when someone restores the file or the data?
 

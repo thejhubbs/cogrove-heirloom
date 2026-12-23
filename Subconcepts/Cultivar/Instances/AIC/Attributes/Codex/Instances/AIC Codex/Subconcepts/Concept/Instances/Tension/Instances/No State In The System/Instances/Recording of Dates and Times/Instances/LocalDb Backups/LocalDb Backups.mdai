@@ -1,0 +1,32 @@
+# LocalDb Backups
+
+LocalDb keeps the fourteen newest daily backups. On January 15 the January 1 file has a later modification time than the January 2 file. Which day should a reader lose?
+
+---
+
+## Standing
+
+Open
+
+`@Recording of Dates and Times` asks which event matters to the reader. The name of a daily backup gives the day LocalDb took the snapshot. Its modification time can change later without a single change to the data.
+
+---
+
+## What Survives
+
+The Retention section of `LocalDb Data Backup.mdai` promises to keep the newest snapshots of each kind. Daily backups and safety backups taken before an operation have separate limits. In `LocalDb Data Backup Py Module.py`, `_snapshot_name` puts the date in the name and `_prune` sorts each kind by `st_mtime`.
+
+In a temporary folder we made daily backups dated January 1 through 14. We ran the same trial twice, adding January 15 each time.
+
+| Before January 15 arrived | Copy discarded |
+| --- | --- |
+| Modification times followed the dates in the names | January 1 |
+| We changed only the January 1 file's modification time to make it the most recent | January 2 |
+
+A reader looking for the data as it stood on January 2 could recover it in only the first trial.
+
+---
+
+## Where to Pick Up
+
+In `LocalDb Data Backup Py Module Test.py` the test for keeping the newest snapshots puts both times in the same order. Try the case above with the two times apart. What should a reader be able to recover when the names and the modification times disagree? Does the same answer hold for a safety backup?

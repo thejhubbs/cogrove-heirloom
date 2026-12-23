@@ -14,10 +14,14 @@ The same distinction matters when we write about a scheduled job. The job needs 
 
 ---
 
-## Three Ways to Ask
+## Standing
 
-`@Quoting The User` is settled. We keep it as the example. When the question went away, could the next reader still check the answer?
+The remaining work sits under `@Recording of Dates and Times`. When should a conversation come up for review again? Which backups should a reader still be able to recover?
 
-`@Quoting an Agent` is settled. A test catches the missed word. A reviewer can judge the use without knowing whose pattern once missed it.
+---
 
-`@Recording of Dates and Times` asks what happens when the next reader reaches the same decision. A conversation still matters for the same reason. `@Git` sees no change. How does the next reviewer know to wait another month?
+## Settled
+
+`@Quoting The User` is the example we kept. The next reader can still check the answer after the question and its invented names leave the card.
+
+In `@Quoting an Agent` a test already covered the missed word. A reviewer can judge the use without knowing whose pattern once missed it.
