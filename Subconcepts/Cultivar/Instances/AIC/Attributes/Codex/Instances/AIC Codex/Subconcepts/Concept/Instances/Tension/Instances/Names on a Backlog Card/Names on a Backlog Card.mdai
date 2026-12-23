@@ -34,6 +34,6 @@ At `b371d13f`, the card about what it means to commit a change disappeared. `@A 
 
 A name can appear before its file exists. `@Mdai Linter Standard - No-Lint Directive` allows for that case. We have yet to find a proposal on these cards that needs the exemption.
 
-A name can also outlive the file it describes. `@Current State After the Work Lands` asks what a reader still needs from the old file while the rest of the card is open.
+A name can also outlive the file it describes. `@What Remains After the Work Lands` asks what a reader still needs from the old file while the rest of the card is open.
 
 When the `@Grove` changes, what does a reader expect a name on a Backlog Card to continue to mean?
