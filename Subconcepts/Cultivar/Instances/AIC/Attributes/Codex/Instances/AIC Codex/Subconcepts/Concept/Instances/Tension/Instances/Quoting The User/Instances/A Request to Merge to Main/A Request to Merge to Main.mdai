@@ -1,0 +1,19 @@
+# A Request to Merge to Main
+
+`@Make a Release - What The User Calls It` gives “Merge to main” as what `@The User` says when asking for a `@Release`. What does that sentence help an `@Agent` understand?
+
+---
+
+## Knowledge
+
+`@Make a Release` takes work that has already landed. A request for a `@Release` brings back a report. Under `@Make a Release Skill - The Steps - Wait for the Yes` the `@Main Branch` can move only after `@The User` has seen the report and approved the release.
+
+We have the attribution in the file. We don't know whether the words came from a conversation.
+
+---
+
+## Next Investigation
+
+`@Quoting The User` asks what the next reader needs to carry out the intent of a request without the original conversation.
+
+Follow the request through the `@Grove`. Try the same intent in other words. What would an `@Agent` do differently if the sentence were gone? What, if anything, should a writer keep?

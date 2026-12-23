@@ -48,13 +48,9 @@ A writer setting up a notebook gives the next `@Agent` a rule for which notes to
 
 `@System Term Is a Mess` asks what the tools can tell from punctuation. `@Artifacts Are Treated Inconsistently` asks what a reader can tell from the kind of file. Both questions stand even when the writer is unknown.
 
-### A Request for a `@Release`
-
-`@Make a Release - What The User Calls It` attributes one phrase to `@The User`. The attribution tells a reader nothing about what the request authorizes. A request to merge into the `@Main Branch`, however worded, calls for a `@Make a Release - Report`. Under `@Make a Release Skill - The Steps - Wait for the Yes`, approval must come after the report.
-
-Try giving that request to `@Break it Down` as the passage to explain in a file. `@Break it Down - Explanation` calls for the exact passage. A reader who wants to know why the work has to wait needs the rule about approval. A reader who wants to know why a phrase is ambiguous may need the phrase itself.
-
 ### What Else Comes From the Conversation?
+
+`@A Request to Merge to Main` asks what an `@Agent` needs to recognize in a request when the `@Grove` gives one phrase as what `@The User` says.
 
 `@Quoting an Agent` asks whether a writer should carry anything different into a file when the reply came from an `@Agent`.
 
