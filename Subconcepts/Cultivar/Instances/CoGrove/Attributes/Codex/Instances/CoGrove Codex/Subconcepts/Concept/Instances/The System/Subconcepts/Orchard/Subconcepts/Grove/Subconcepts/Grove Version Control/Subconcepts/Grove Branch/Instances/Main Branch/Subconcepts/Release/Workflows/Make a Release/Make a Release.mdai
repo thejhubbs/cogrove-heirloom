@@ -4,9 +4,9 @@ Show `@The User` what a `@Release` would hold, and make it once they say yes.
 
 ---
 
-## What `@The User` Calls It
+## What Reaches the `@Main Branch`
 
-"Merge to main" is what `@The User` says when they ask for a `@Release`. `@Make a Release` is the only `@Workflow` that moves the `@Main Branch`. `@Make a Release` takes everything that has already landed and makes no `@Landing` of its own.
+`@Make a Release` is the only `@Workflow` that moves the `@Main Branch`. It takes everything that has already landed and makes no `@Landing` of its own.
 
 ---
 

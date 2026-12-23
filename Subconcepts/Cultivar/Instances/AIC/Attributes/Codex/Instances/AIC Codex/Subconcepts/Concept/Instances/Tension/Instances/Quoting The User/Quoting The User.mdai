@@ -50,7 +50,7 @@ A writer setting up a notebook gives the next `@Agent` a rule for which notes to
 
 ### What Else Comes From the Conversation?
 
-`@A Request to Merge to Main` raises a question even if nobody copied a reply. A writer can invent an example and present it as what `@The User` says. Would *No Quoting* catch that too?
+A writer can turn one person's habit into a rule without quoting a word. However someone asks for a `@Release`, `@Make a Release - What Reaches the Main Branch` tells the reader which work will go out. The `@Grove Version Control Digest` already points an `@Agent` there.
 
 `@Quoting an Agent` asks whether a writer should carry anything different into a file when the reply came from an `@Agent`.
 
