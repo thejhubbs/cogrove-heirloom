@@ -62,7 +62,7 @@ In an isolated trial of a scheduled DaySteward sync we simulated a failed `@Disp
 
 Leave `last_fired_at` in place and the next minute's check waits. Remove just that time and the job runs again. The scheduler needs the time even if nobody wants an account of the run.
 
-The reader investigating the failure has a different need. In the trial the one-line warning from `local_cron_status_py_module.problems` gave the time of the run and just the closing brace of the job's output as the reason. What should reach that reader from the reply?
+The reader investigating the failure has a different need. The scheduler takes the last nonempty line of a job's output for its warning. In the trial that gave the reader the time of the run and just the closing brace of the JSON as the reason. What should reach that reader from the reply?
 
 ### What Still Needs a Home
 
