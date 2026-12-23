@@ -1,0 +1,31 @@
+# When Does Consent Have to Be Written Down
+
+Suppose `@The User` asks for a private copy of the work, accepts the risk for this task alone and asks that nothing be written down. Can the `@Agent` make the copy?
+
+---
+
+## Knowledge
+
+Under `@AI Risk Acceptance - A Point Is Raised Once`, that answer covers the current task. The next `@Agent` finds the question open again.
+
+`@Create a Remote Repository Skill - The Steps - Settle the Acceptance` requires an `@Artifact` showing that `@The User` accepted the risk of `@Repository Administration` before the first call to the forge. The `@Agent` has permission for this task and cannot supply what the step asks for.
+
+---
+
+## Simplicity
+
+`@What Consent Needs to Capture` asks what to write once an answer goes on file. Even a file holding only `Yes` would break the agreement to write nothing.
+
+---
+
+## Impact
+
+An `@Agent` following the step stops before creating the repository. The conflict is visible in the instructions. We have yet to see it stop a request in practice.
+
+---
+
+## Reach
+
+`@Create a Remote Repository - The Acceptance Comes First` leaves the judgment to the `@Agent`. The `@Py Script` never looks for the `@Artifact`.
+
+When must an `@Agent` have the answer on file before it can act, even if `@The User` has already agreed to this use?
