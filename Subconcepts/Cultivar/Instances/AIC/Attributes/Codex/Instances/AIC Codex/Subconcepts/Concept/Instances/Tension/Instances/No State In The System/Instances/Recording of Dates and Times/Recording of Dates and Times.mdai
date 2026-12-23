@@ -1,6 +1,6 @@
 # Recording of Dates and Times
 
-A delivery still hasn't arrived. A reviewer opens the conversation after 35 quiet days and decides to keep it for exactly the same reason. Do we have to edit the conversation to give it another month?
+An `@Agent` opens a card to start work. Another confirms that a quiet conversation still matters. Both are asked to write down the time. What would happen at the next pass if each left the file alone?
 
 ---
 
@@ -12,53 +12,15 @@ Would the next run do something different even if every word stayed the same?
 
 ---
 
-## The Same Decision Twice
+## Two Cases
 
-DaySteward asks how long a conversation has gone unedited. Review Old Matters goes by the last change to the file in `@Artifact History`, with 30 days as the usual wait. A reviewer who confirms the conversation still matters writes the date beside the reason to keep it.
+`@Dates and Times in DaySteward` remains open. When a reviewer keeps a conversation for the same reason twice, the confirmation date can be the only change `@Git` sees. What should start the next month's wait?
 
-In a temporary `@Grove` we tried four ways the same conversation could reach the next sync, four hours later. We took the age from `@Artifact History Py Script Wrapper - History Invocation` and applied the rule ourselves.
-
-| What happened after 35 days | Age of the file at the next sync | Due for review |
-| --- | --- | --- |
-| The reviewer saved the same reason with no date to change | 35 days and 4 hours | Yes |
-| The reviewer changed only the confirmation date | 4 hours | No |
-| A message arrived | 4 hours | No |
-| Someone restored an earlier copy | 4 hours | No |
-
-The date does its work by making the file change. The next reviewer can ignore the date in the prose altogether. Cutting it alone would bring the same quiet conversation back at the next sync.
-
-### A Direction to Test
-
-Keep the reason with the conversation. Let LocalDb remember when a reviewer last confirmed it. Count from whichever came later, the last change in `@Git` or the last confirmation. Applying that rule to the four cases gave each a fresh wait.
-
-This keeps the effect of a new message. It also keeps the effect of `@Artifact History - A Restore`. Should restoring an old conversation give it another month?
+`@Claims on Backlog Items` lays out how to remove the claim. The start time tells another reader when to check for abandoned work. Once the claim goes, so does the need for that time.
 
 ---
 
-## What Belongs Together on Restore
-
-`@C Where DaySteward Keeps Its Sync State` asks whether restoring a source's preferences should also move its read times. `@Artifacts Are Treated Inconsistently` follows the cost of keeping both in one file.
-
-In two temporary copies we opened a calendar read at 09:00 and closed it five minutes later. A draft description then held up the next read. Once the description was committed, a read at 13:00 brought in one event.
-
-| What we restored to the earlier version | Last Successful Read | Event in LocalDb |
-| --- | --- | --- |
-| The source file alone | 09:00 | Present |
-| LocalDb alone | 13:00 | Absent |
-
-The read at 13:00 closed at 13:05. That difference matters for a source of messages. The next read would start at 13:00 so it could pick up anything that arrived during the read. Starting from the closing commit would skip those five minutes.
-
-Keeping read times in LocalDb would let a writer restore preferences without moving the start of the next read. Before moving them, follow a message through recovery too. Events live in LocalDb, while the conversations themselves live in `@Artifact History`.
-
----
-
-## Where the Answer Is Simpler
-
-### A Claim on a Shared Card
-
-`@Backlog Item File Template - Format - Claimed` asks for a start time in UTC. On `@B Where Generated Indexes Are Kept` that time preceded the commit by four seconds. Even after later edits, searching `@Git` for changes to the line that opens the claim found both its arrival at `bf2a18d1` and its removal at `e6bb3393`.
-
-After an hour `@Backlog Item Standard - Claiming a Card` gives a reader reason to check whether work has stopped. In doubt the claim stands. If a claim takes effect on commit, the mark on the card and the time in `@Git` suffice. `@Backlog Items Don't Capture What They Need To` gives us reason to settle what a `@Tension` needs before changing how the backlog works.
+## Times We Could Account For
 
 ### A Grant
 
@@ -73,7 +35,6 @@ In a temporary LocalDb the scheduler used `last_fired_at` to catch up once after
 ## Times That Travel With a Copy
 
 - `@Quality Gate Ts Module Wrapper - viewOf` takes each check from the newer run that covered it. Each saved result carries its own `started`. With neither result the editor has no run to show.
-- DaySteward uses `read_at` to pass over a cached file from before the open read. A request to import an event by its key needs the file from that read. If the file is gone, the source has to be read again.
 - LocalDb gives each daily backup a dated name and keeps the newest copies by modification time. In a trial, changing only the modification time of the oldest copy made the next oldest the first to go.
 
-The first two times help a reader choose which copy to use. For backups two different times can disagree about which copy to discard. Which one should count?
+For backups two different times can disagree about which copy to discard. Which one should count?

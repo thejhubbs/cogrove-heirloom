@@ -1,0 +1,63 @@
+# Dates and Times in DaySteward
+
+A delivery still hasn't arrived. A reviewer opens the conversation after 35 quiet days and decides to keep it for exactly the same reason. Do we have to edit the conversation to give it another month?
+
+---
+
+## Direction
+
+Open. `@Recording of Dates and Times` gives us two places to look. `@Git` knows when the file changed. LocalDb can remember when someone did the work, even when the result stayed the same.
+
+Before moving a time, find the next decision that depends on it. What should happen to that decision when someone restores the file or the data?
+
+---
+
+## The Same Decision Twice
+
+DaySteward asks how long a conversation has gone unedited. Review Old Matters goes by the last change to the file in `@Artifact History`, with 30 days as the usual wait. A reviewer who confirms the conversation still matters writes the date beside the reason to keep it.
+
+In a temporary `@Grove` we tried four ways the same conversation could reach the next sync, four hours later. We took the age from `@Artifact History Py Script Wrapper - History Invocation` and applied the rule ourselves.
+
+| What happened after 35 days | Age of the file at the next sync | Due for review |
+| --- | --- | --- |
+| The reviewer saved the same reason with no date to change | 35 days and 4 hours | Yes |
+| The reviewer changed only the confirmation date | 4 hours | No |
+| A message arrived | 4 hours | No |
+| Someone restored an earlier copy | 4 hours | No |
+
+The date does its work by making the file change. The next reviewer can ignore the date in the prose altogether. Cutting it alone would bring the same quiet conversation back at the next sync.
+
+### A Direction to Test
+
+Keep the reason with the conversation. Let LocalDb remember when a reviewer last confirmed it. Count from whichever came later, the last change in `@Git` or the last confirmation. Applying that rule to the four cases gave each a fresh wait.
+
+This keeps the effect of a new message. It also keeps the effect of `@Artifact History - A Restore`. Should restoring an old conversation give it another month?
+
+---
+
+## What Belongs Together on Restore
+
+`@C Where DaySteward Keeps Its Sync State` asks whether restoring a source's preferences should also move its read times. `@Artifacts Are Treated Inconsistently` follows the cost of keeping both in one file.
+
+In two temporary copies we opened a calendar read at 09:00 and closed it five minutes later. A draft description then held up the next read. Once the description was committed, a read at 13:00 brought in one event.
+
+| What we restored to the earlier version | Last Successful Read | Event in LocalDb |
+| --- | --- | --- |
+| The source file alone | 09:00 | Present |
+| LocalDb alone | 13:00 | Absent |
+
+The read at 13:00 closed at 13:05. That difference matters for a source of messages. The next read would start at 13:00 so it could pick up anything that arrived during the read. Starting from the closing commit would skip those five minutes.
+
+Keeping read times in LocalDb would let a writer restore preferences without moving the start of the next read. Before moving them, follow a message through recovery too. Events live in LocalDb, while the conversations themselves live in `@Artifact History`.
+
+---
+
+## Which Read a File Belongs To
+
+DaySteward compares `read_at` in a cached file with the start of the open read. An older file can't supply events for this read. If the file is gone, importing an event by its key takes another read of the source.
+
+---
+
+## Where to Pick Up
+
+Follow one message from the source into a conversation. Try restoring the source, the conversation and LocalDb separately. At the next sync, which messages would we read a second time, and which would we miss?
