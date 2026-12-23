@@ -40,9 +40,11 @@ At `6199c66a` the question still stood at the foot of the card. At `9453bc3e` an
 
 `@Review a System Term - By Judgment` keeps the spellings a list needs and judges an instruction by its meaning. Changing the writer of either leaves the judgment alone.
 
-`@What Consent Needs to Capture` shows how the next `@Agent` can tell what a grant covers without keeping a reply. A refusal ends the current attempt and stays unwritten.
+Under `@AI Risk Acceptance - Acceptance` the filled `@Artifact` is the grant. Its title and reach tell the next `@Agent` which uses it covers. A refusal ends the current attempt and stays unwritten.
 
-`@Intent in Creation and Setup` distinguishes the rule that selects a note from the note itself. The next `@Agent` needs to know which notes to bring in. The reader of a note needs its text intact.
+`@When Does Consent Have to Be Written Down` asks whether permission for one task can suffice when the instructions call for a grant on file.
+
+A writer setting up a notebook gives the next `@Agent` a rule for which notes to bring in. The rule can be put many ways. The reader of a note needs its text intact.
 
 `@System Term Is a Mess` asks what the tools can tell from punctuation. `@Artifacts Are Treated Inconsistently` asks what a reader can tell from the kind of file. Both questions stand even when the writer is unknown.
 
