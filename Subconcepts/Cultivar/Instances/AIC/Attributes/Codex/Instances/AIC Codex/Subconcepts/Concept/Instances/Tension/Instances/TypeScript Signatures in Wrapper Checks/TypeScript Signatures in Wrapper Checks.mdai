@@ -1,35 +1,63 @@
 # TypeScript Signatures in Wrapper Checks
 
-`@Ts Gate` can reject a valid TypeScript signature before comparing it with its `@Ts Module Wrapper`.
+A comparison in a default value can keep the `@Quality Gate` from reading a valid TypeScript signature.
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+High
+
+A small trial reproduces the refusal. We know of no work it has held up.
+
+### Understanding Status
+
+High
+
+The reader counts a less-than sign as an opening bracket.
+
+### Plan Status
+
+Proposal awaiting review
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Check what the installed TypeScript compiler can tell the existing comparison about public names, named arguments, defaults and their locations.
 
 ---
 
-## Readiness
+## Missing Promise
 
-Needs Pre-Review
-
----
-
-## Outcome
-
-The gate can check the public exports and signatures allowed by `@Ts File Standard` and point readers to the line where a disagreement starts.
+For every signature the `@Grove` allows, a writer can find out whether the `@Executable Module Wrapper` agrees with the code and where any difference begins.
 
 ---
 
-## Findings
+## Truths
 
-### A Comparison Looks Like an Unclosed Bracket
+### A Writer Can Use the Language
 
-TypeScript accepted a boolean option with either default, `singular = count === 1` or `singular = count < 2`. In `@Ts Gate Py Module`, `_signatures` read the first and reported an unclosed parenthesis for the second. `_matching` counts `<` as an opening bracket.
+A named argument under Code Shape in `Ts File Standard.mdai` can take a default from another argument. TypeScript lets the writer use a comparison there.
+
+### A Caller Can Trust the Description
+
+Under `@Executable Module Wrapper - Public Surface - Function Entry`, the arguments a caller reads about must match the ones the `@Function` takes.
 
 ---
 
-## Open Questions
+## The Collision
 
-### Who Should Read the Signature?
+TypeScript accepted both `singular = count === 1` and `singular = count < 2` as defaults for a boolean option. In `Ts Gate Py Module.py`, `_signatures` read the first and reported an unclosed parenthesis for the second. `_matching` was still waiting for a `>`.
 
-One proposal passes declarations, types, defaults and locations from the installed TypeScript compiler to the existing comparison in `@Executable Module Wrapper Py Module`. Can it preserve the rules for public names and named arguments?
+Could the compiler read the signature and leave `@Executable Module Wrapper Py Module` to judge the agreement?
+
+---
+
+## Checks
+
+Try each default with a matching description, then change just the documented default. Can the writer find the disagreement on the right line? Can the check still catch a missing public name and leave a private one alone?

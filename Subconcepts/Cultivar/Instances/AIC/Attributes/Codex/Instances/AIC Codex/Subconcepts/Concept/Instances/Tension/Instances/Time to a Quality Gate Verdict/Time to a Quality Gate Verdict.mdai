@@ -1,35 +1,63 @@
 # Time to a Quality Gate Verdict
 
-Everyone waiting for a full `@Quality Gate` verdict pays for each check in turn, even where the work may be independent.
+How much of the wait for a full `@Quality Gate` verdict comes from running one check at a time?
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+High
+
+`run` in `@Quality Gate Py Module` waits for each check to finish before starting the next.
+
+### Understanding Status
+
+Moderate
+
+One run gives us an upper bound on the time we might save. We have yet to see whether the saving would matter.
+
+### Plan Status
+
+Measure again before planning
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Time the checks in a fresh full run. If the possible saving warrants a change, find which checks can run together without affecting each other.
 
 ---
 
-## Readiness
+## Missing Promise
 
-Needs Pre-Review
-
----
-
-## Outcome
-
-A full run finishes sooner with the same verdict and findings. Readers can still tell which check produced each message.
+A shorter wait for a full run leaves the verdict, every finding and the source of each finding intact.
 
 ---
 
-## Findings
+## Truths
 
-### The Wait Adds Up
+### Time to Act
 
-`run` in `@Quality Gate Py Module` finishes one check before starting the next. In one earlier run, pytest took about 94 of 124 seconds. That leaves at most 30 seconds to save by overlapping the other checks with pytest.
+A writer can act on a finding as soon as it appears. To make a `@Landing`, the writer needs the full verdict.
+
+### A Verdict Worth Waiting For
+
+`@Quality Gate - One Verdict` covers every check. A reader can tell which check produced each finding.
 
 ---
 
-## Open Questions
+## The Collision
 
-### Which Checks Can Safely Run Together?
+In one full run, pytest took about 94 of 124 seconds. Even if all the other checks could finish while pytest ran, that would save at most 30 seconds at those speeds. A test could write a file another check reads.
 
-Before pursuing parallel runs, measure the wait again. A test may write what another check reads. `@Quality Gate Standard - Output` also requires a single result on stdout and readable progress on stderr.
+`@Quality Gate Concurrency` asks which findings a writer should see when two runs overlap. Within one run, which checks need to wait for each other? Would the time saved justify the change?
+
+---
+
+## Checks
+
+On the same files, compare the verdict, every finding and the time taken. Under `@Quality Gate Standard - Output`, a person still needs readable progress on stderr and a program needs one result on stdout.
