@@ -72,7 +72,11 @@ What would let an `@Agent` make that choice without someone directing each pass?
 
 ### Where to Find the Work
 
-When `@Generated Indexes Take a Second Commit` and `@Generated Files in a Merge` moved to `@Tension`, the last two cards left `@Backlog Item`. `@Tend a Grove Skill - The Steps - Choose One Card` still sends the reader there. How would that reader find the next pass on `@Which Version of a Command Runs` from `@What Is a Grove`?
+When `@Generated Indexes Take a Second Commit` and `@Generated Files in a Merge` moved to `@Tension`, the last two cards left `@Backlog Item`. `@Tend a Grove Skill - The Steps - Choose One Card` still sends the reader there.
+
+`Web Builder Site Example.mdai` promises to show each card of the backlog. At `0de5ffa4`, the `@System Probe` query in `get_backlog()` returned no cards. Changing only `parent_concept` to `"Tension"` returned 12 of the 37 cards. Each of the other 25 had another card for a parent.
+
+How would a reader starting at `@What Is a Grove`, one of the 12, know to look two levels down for the next pass on `@Which Version of a Command Runs`?
 
 ---
 
