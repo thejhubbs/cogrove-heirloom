@@ -154,6 +154,8 @@ In `@Tension Walkthrough 1, Quoting the User Scratch - Phase 1. The Initial Quot
 
 That is what 100% simplicity would mean for one card. Each child can still need an investigation of its own. If one of them turns up a case the promise cannot answer, what have we missed about the knot?
 
+
+
 ---
 
 ## A Story for Disappearing
@@ -161,6 +163,100 @@ That is what 100% simplicity would mean for one card. Each child can still need 
 `@Tension Walkthrough 1, Quoting the User Scratch - Phase 2. How Would We Know When to Stop? - What the Name Was For` shows what two other cards needed when a `@Tension` disappeared.
 
 The last promise under `@Tension - Promises - Understanding` gives us a further test. Try a story that mirrors "The Same Bug Again". The same finding comes up after the `@Tension` is gone. Can the `@Grove` itself answer it?
+
+```
+I see it now. And I think I've been considerably undervaluing it.
+
+I went back through the conversations that led to `@Tension`, the narrative development, both phases of the quoting walkthrough, and the subsequent work on the template.
+
+**I think finding the Missing Promise might be the central intellectual accomplishment of developing a Tension.**
+
+## How the idea developed
+
+### 1. The System Is Its Last Commit
+
+This was happening before you had a name for it.
+
+An investigation into an inappropriate commit eventually revealed that every part of the system had its own perfectly reasonable opinion about when a change took effect.
+
+Then you established one promise.
+
+> Whatever `@The System` runs or serves comes from the last commit.
+
+Suddenly, you could investigate entirely different parts of the system independently and expect their solutions to agree.
+
+The implementation was enormous. The decision was remarkably simple.
+
+### 2. No Quoting
+
+This is where you explicitly named the Missing Promise and associated it with **100% simplicity at the card level**.
+
+Consent, terminology reviews, and creation workflows had accumulated independently complicated questions. One promise gave each investigation its direction.
+
+Even more interestingly, it gave you a way to discover which questions belonged elsewhere. If the problem survived fulfilling the promise, something else was going on.
+
+That's how we got `@System Term Is a Mess`.
+
+### 3. AI Risk Acceptance
+
+**This is the example that really convinced me.**
+
+I checked the actual historical cards alongside the conversation.
+
+| | First promise | Deeper promise |
+|---|---|---|
+| Missing Promise | Only permission meant to outlast the task needs to be written down. | AI Risk Acceptance owns the entire relationship between an agent and permissions. |
+| Understanding | High | Moderate |
+| Plan | Ready | Undeveloped |
+| Work | Awaiting Implementation | Investigating |
+
+The first promise was sound. The implementation plan had even passed independent review.
+
+Then you identified the deeper promise.
+
+DaySteward went from being an example of a workflow handling permissions *correctly* to being evidence of precisely what was wrong.
+
+Nothing about DaySteward had changed.
+
+And when the investigator subsequently proposed five potential child tensions, understanding the promise properly made most of those investigations unnecessary.
+
+The promise simultaneously **expanded the scope of the problem and simplified its resolution.**
+
+### 4. Quality Gate Concurrency
+
+This is where you made another important distinction.
+
+You could understand the problem thoroughly and still be unsure what you wanted to promise. Conversely, you could know what to promise long before understanding how to accomplish it.
+
+You also challenged the assumption that a Missing Promise has to be particularly profound. Perhaps there should simply be one active Quality Gate run at a time.
+
+## What I think a Missing Promise is
+
+My current attempt at articulating it:
+
+> The simplest expression of what should be true that brings the questions of a Tension into agreement.
+
+Its discovery changes the nature of the investigation. We can begin testing the entire Grove against something we previously didn't know to ask of it.
+
+It can make work obvious, unnecessary, or newly necessary. It can expose an incorrectly drawn boundary between Concepts. It can invalidate a perfectly good implementation plan.
+
+And eventually, it becomes something the Grove itself promises.
+
+## Where I went wrong
+
+I did almost exactly what the previous agent did on its first attempt at Quality Gate Concurrency.
+
+I found a desirable property that would address an observed failure and put it under Missing Promise.
+
+Going back to the conversation where `@System Term Is a Mess` originated, you were already questioning the relationships between discovering a word, understanding its meaning, determining whether it can change, and deciding what can be mechanized.
+
+My proposed promise addresses one occurrence within that investigation. I have little reason yet to believe it accounts for the whole.
+
+**I think the most consequential thing about the Missing Promise is that it gives research something to converge toward.** Without it, we could become extraordinarily good at accumulating increasingly sophisticated descriptions of problems.
+
+I haven't changed anything. I think this deserves its own discussion before we return to the card.
+
+```
 
 ---
 
