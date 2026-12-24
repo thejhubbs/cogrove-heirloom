@@ -62,7 +62,7 @@ Where does each caller first let a file in the working folder decide what runs?
 
 ### Current Investigations
 
-- Where can the installed launcher and the editor choose the commit before either opens `py_entry.py` and reads `.python-version`?
+- `@Which Grove a Command Works In` tried choosing the folder and its commit together. How can the installed launcher and the editor share that step before either opens `py_entry.py` or reads `.python-version`?
 - Can adding, moving or deleting a `@Py Script Wrapper` or `@Py Service Wrapper` change the names `@Py CLI Py Module Wrapper - discover_py_cli_commands` offers before commit?
 - How can `@Py Script Wrapper Py Module Wrapper - pycli_parser` take argument names, defaults and help from the same commit as the script?
 - Which copy of the script or service does `@Py CLI Py Module Wrapper - dispatch` start? Can `py_bootstrap.py` keep imports at that commit both when it finds a cached path and when it searches the folder?

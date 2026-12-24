@@ -8,7 +8,7 @@ A `@Py CLI - Command` works in the `@Grove` its caller chose, wherever Python lo
 
 ### Researched Status
 
-High
+Very High
 
 ### Understanding Status
 
@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-First investigation outlined
+Two approaches tried
 
 ### Work Status
 
-Ready for planning
+Ready for review
 
 ### Status Holds Until
 
-Trace how the installed launcher and the editor each choose a `@Grove`. Find where that choice can reach Python and its child processes independently of the location of the code.
+Find one way for the installed launcher and the editor to choose the folder and commit before either opens the saved `py_entry.py`. Keep the editor working without `pycli` on PATH under `@Py CLI - Extension Consumer Contract`.
 
 ---
 
@@ -36,52 +36,80 @@ A `@Py CLI - Command` works in the `@Grove` its caller chose, wherever Python lo
 
 ## Truths
 
-### Where Python Finds the Code
+### One Name Can Belong to Several Folders
 
-In `py_bootstrap.py`, Python gives us the path to that file as `__file__`. We take the folder containing it as the root.
+Under `@Grove - Name`, the `@Grove - Primary` and a `@Work Grove` called `pocket` share an application name. Even at the same commit, they can hold different drafts and different `@User Profile` settings.
 
-```python
-GROVE_FOLDER_ROOT = Path(__file__).resolve().parent
-```
+`@The Grove Root as a Concept Folder` asks how to recognize `Heirloom Grove.mdai` as the application’s own `@Spec` in either folder. Which copy should we open? The name and commit together still leave both choices.
 
-Starting there, Python finds the `@Py Module` files it can import. Move the whole `@Grove` and the code still finds its neighbors.
+### One Path Works in Either Folder
 
-### Where the Work Belongs
-
-Under `@Py File Standard - Folder Root`, a `@Function` that acts on a `@Grove` uses that same folder when its caller leaves out `root`. That works as long as the code lives in the `@Grove` we chose.
-
-Two copies of the same commit can have different `@User Profile` settings. Each reads its own `@Artifact History` under `@User Profile - Location`.
+A `@Grove - Path` starts at the root of the chosen folder. Under `@Py File Standard - Folder Root`, a caller can leave out `root`. Each reader and writer gets the same answer from `py_bootstrap.GROVE_FOLDER_ROOT`.
 
 ---
 
 ## The Collision
 
-Suppose we choose A and load a copy of its committed code from B. Python should find its imports in B. When `@Prepare an Agent` asks who we are and where we are working, the answers still belong to A.
+### A Draft Can Change Which Folder We Choose
 
-We tried this with two temporary copies of the same commit. We kept the working directory at A, loaded the code from A or B and called `prepare_an_agent()` and `write_bundle()` directly. We gave A a sample profile for all three runs.
+We planted a sample profile in a temporary `@Work Grove` called `pocket`, then changed the profile in the `@Grove - Primary`. Both held the same shared commit. `@Prepare an Agent` in `pocket` read its snapshot and wrote the bundle there.
 
-| Code loaded from | Profile in B | Profile in the bundle | Folder reported | Bundle written to |
-| --- | --- | --- | --- | --- |
-| A | None | A | A | A |
-| B | None | Missing, with a warning | B | B |
-| B | B | B, without a warning | B | B |
+The installed launcher walks up from the current directory or `pycli -C` until it finds both `py_entry.py` and `py_bootstrap.py`. We moved one aside in `pocket` without committing. From a subfolder of `pocket`, the walk continued into the `@Grove - Primary`. Preparation succeeded with the newer profile and wrote the bundle there. Moving either file was enough.
 
-`@Prepare an Agent Py Module` calls `profile_text()` without a root. The relative path to the profile stayed the same in every run. The default root decided whose history to read. Asking for `profile_text(root=A)` returned A’s profile every time.
+The editor starts from the file in view. `@Cultivar Ts Module Wrapper - findGroveFolderRoot` looks for `Subconcepts/Cultivar/Instances/`. We restored both Python files and moved `Subconcepts/` aside. A fresh lookup for `pocket/Heirloom Grove.mdai` chose the `@Grove - Primary` too.
 
-The folder report and the bundle writer each use `py_bootstrap.GROVE_FOLDER_ROOT` directly. Passing A to the profile reader alone would still send the bundle to B.
+### Loading the Code Can Change the Folder Again
+
+Both callers express their choice by opening that folder’s `py_entry.py`. The neighboring `py_bootstrap.py` decides where the work belongs from its own location.
+
+```python
+GROVE_FOLDER_ROOT = Path(__file__).resolve().parent
+```
+
+That line lets the whole `@Grove` move. Moving just the code moves the work with it. `@Py CLI Py Module Wrapper - child_env` puts the same folder first on `PYTHONPATH` for the next process.
+
+We kept the working directory in A and ran preparation directly with code from a second copy B. With no profile in B, preparation warned that the profile was missing. With a different profile in B, it used B’s without warning. Both runs reported B and wrote the bundle there. `profile_text(root=A)` still read A’s profile.
+
+How can the caller keep its choice of folder while taking the code from one commit of that folder?
 
 ---
 
 ## Plan
 
-Start where the caller chooses A. Follow `pycli -C` and the editor entry in `@Py CLI - Extension Consumer Contract` through `py_entry.py`, `py_bootstrap.py` and `@Py CLI Py Module Wrapper - child_env`.
+### Choose the Folder and Its Commit Together
 
-Where do we need the location of the code to find an import or calculate a relative path? Where do we need the chosen `@Grove` to read its history, describe its folder or write a result? Bring that distinction back to `@Which Version of a Command Runs`.
+Try the nearest `@Version Control Worktree` as the boundary. Check that its commit holds both entry files. If it cannot run the call, stop there. A `@Tended Codebase` also has its own history.
+
+`@Version Control Worktree Py Module Wrapper - worktree_root` kept finding `pocket` through all three moves. Checking the committed paths ruled out a separate repository with both files present only as drafts.
+
+### Give the Code a Place Inside the Chosen Folder
+
+A temporary launcher copied the files of that commit before starting `py_entry.py`. Passing the chosen folder explicitly to each Python process worked. Placing the copy under `@Grove - Cache` also worked and let each process read both answers from the location of `py_bootstrap.py`.
+
+```text
+pocket/
+    .cache/pycli/<run>/<commit>/
+        py_entry.py
+        py_bootstrap.py
+        Subconcepts/
+```
+
+Discovery, imports and the adjacent `@Executable Wrapper` used the copy. The interpreter, profile, drafts and results belonged to `pocket`. `@User Profile Py Module` took the path relative to the code and read that path in the snapshot of `pocket`.
+
+`@Assemble Files` read a draft with the committed default. `@Commit a Writeset` committed just the change to the default in `pocket`. The next call used the new default on the same draft.
+
+### Keep the Same Choice Through Dispatch
+
+We paused after discovery and committed a change to the application `@Spec`. The old code ran, but `@Py Lib Py Module Wrapper - CommittedFiles` read the newer `@Spec`. Giving the reader the commit chosen at startup kept the original `@Spec` for that call. The next call read the new one.
+
+Bring the choice of folder and commit back to `@Which Version of a Command Runs`. The trials used a separate launcher. The installed launcher and the editor still open the saved `py_entry.py`.
 
 ---
 
 ## Checks
 
-Repeat the trial with no profile in B and again with a different profile in B. Does Python load the code from B while preparation reads A’s profile, reports A and writes the bundle in A?
+Repeat the three moves in a nested `@Work Grove`. Can either caller reach the enclosing folder by mistake? Can a temporary copy under `.cache/` pass for another `@Grove`? Both lookups recognized the copy as one in the trial.
 
-Choose a `@Work Grove` from a subfolder and then explicitly with `pycli -C` from elsewhere. Does the same choice survive dispatch to a child process? Can we still move a whole `@Grove` and run from its new location?
+Start from a subfolder, from elsewhere with `pycli -C` and from the editor. Does each call keep its folder through a change of interpreter and dispatch? Move the whole `@Grove` and try again.
+
+When `@Create a Grove` starts a new call in the destination, does it choose the destination’s own folder and commit?
