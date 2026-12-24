@@ -4,18 +4,14 @@
 
 ## Missing Promise
 
-### Decisions
+### Choices
 
-The utility of the `## Missing Promise` is that it makes seemingly unrelated, complicated `### Decisions` for you.
+Several `### Choices` that appear to depend on one another can follow independently from a single `## Missing Promise`.
 
-It can be difficult to trace where to start when you have multiple `### Decisions` that seem to overlap or influence each other. 
+Given the same `## Missing Promise`, two `@Agent`s investigating different collisions of a `@Tension` should arrive at compatible decisions without having to agree on a plan.
 
-But if you search for the simplest rule, the foundational promise, those `### Decisions` make themselves.
+Try the `## Missing Promise` on a collision that played no part in arriving at it.
 
-`### Decisions` without clear answers, show that we fundamentally don't understand what we're asking of ourselves. 
+`### Choices` that the `## Missing Promise` leaves open can concern how to keep the `## Missing Promise`, belong to another `@Tension`, or expose something the `## Missing Promise` has yet to settle.
 
-Ideally, a sufficiently strong `## Missing Promise` resolves all `### Decisions`. Two `@Agent`s given the same `## Missing Promise` and the same `### Decisions` will come to the same outcome, without being given the same plan.
-
-Realistically, `### Decisions` falling outside the jurisdiction of a `## Missing Promise` may either indicate a separate `@Tension`, or an underdeveloped `## Missing Promise`.
-
-As the `## Missing Promise` grows sufficiently "simple", other work may be needed to align the `@Grove`, outside of the initial `### Decisions`. This is expected.
+As the `## Missing Promise` becomes simpler, the work of keeping it can grow. A part of the `@Grove` that appeared to be working as intended can turn out to need the same attention as the one that prompted the investigation.
