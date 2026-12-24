@@ -8,7 +8,7 @@ A `@Tension` filed under `@AIC` can bear on any `@Cultivar` in the `@Grove`. A `
 
 `@The User` gave this as the main reason the `@Backlog Item File Template` turns off `@Concept Reference` checks. `@CoGrove Gate` skips the file when checking `@Cultivar - Uses`. The same directive keeps `@Mdai Linter` from checking whether the names resolve.
 
-At `1efad4e2`, naming the TypeScript check directly on the card now called `@What Remains After the Work Lands` produced four `undeclared-use` findings. The card at `d06b16a2` reaches the check through `@A The System Is Its Last Commit - Findings - Checks on Saved Files` and `@B Where Generated Indexes Are Kept - Findings - TypeScript Tools Can Work From an Ignored Map`.
+At `1efad4e2`, naming the TypeScript check directly on the card now called `@What Remains After the Work Lands` produced four `undeclared-use` findings. The card at `d06b16a2` reaches the check through `@The System Is Its Last Commit - Findings - Checks on Saved Files` and `@B Where Generated Indexes Are Kept - Findings - TypeScript Tools Can Work From an Ignored Map`.
 
 ---
 
@@ -20,7 +20,7 @@ The TypeScript check could change what the reader should do about the map. What 
 
 ## Impact
 
-In a copy of `@A The System Is Its Last Commit - Outcome`, changing "Takes" to "Took" broke a link. `@Mdai Linter` caught the change only with the checks back on. Reaching the TypeScript check through a backlog card carries a different risk. `@Backlog Item Standard - Keeping the Card` calls for deleting the card when it closes.
+In a copy of `@The System Is Its Last Commit - Outcome`, changing "Takes" to "Took" broke a link. `@Mdai Linter` caught the change only with the checks back on. Reaching the TypeScript check through a backlog card carries a different risk. `@Backlog Item Standard - Keeping the Card` calls for deleting the card when it closes.
 
 ---
 

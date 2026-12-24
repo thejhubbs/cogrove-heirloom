@@ -20,7 +20,7 @@ Suppose the work to remove `@Probe Cache` lands. The decision still explains why
 
 ## Impact
 
-At `b371d13f`, the card about what it means to commit a change disappeared. `@A The System Is Its Last Commit - Readiness` still sent readers there until `9453bc3e`. We found no evidence that anyone followed the broken link.
+At `b371d13f`, the card about what it means to commit a change disappeared. `@The System Is Its Last Commit - Readiness` still sent readers there until `9453bc3e`. We found no evidence that anyone followed the broken link.
 
 `@B Where Generated Indexes Are Kept - Work - Remove the Upkeep - Work - Settle Each Mention` already warns whoever removes the declarations to look for the merge proposal by hand.
 

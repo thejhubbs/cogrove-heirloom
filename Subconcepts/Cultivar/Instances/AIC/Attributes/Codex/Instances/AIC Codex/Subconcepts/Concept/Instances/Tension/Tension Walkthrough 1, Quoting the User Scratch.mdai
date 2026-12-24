@@ -28,7 +28,7 @@ We started with a small puzzle. A writer could break a link on a `@Backlog Item`
 
 We started a scratch file called “Names on a Backlog Card”. We were trying to find a way to say how far along an investigation had come. On this first attempt we tried four questions. What did we know? How simply could we explain it? What trouble had it caused? How far did it reach?
 
-In a trial with the checks back on, the `@Grove` found four names it couldn't resolve across sixteen cards. All four came from one block of notes on `@A The System Is Its Last Commit`. We could show exactly how a broken link would escape notice. We couldn't point to a single reader who'd been led astray by one.
+In a trial with the checks back on, the `@Grove` found four names it couldn't resolve across sixteen cards. All four came from one block of notes on `@The System Is Its Last Commit`. We could show exactly how a broken link would escape notice. We couldn't point to a single reader who'd been led astray by one.
 
 The card linked to a promise about which version of a command should run. The notes looked like a quotation from someone asking where that promise belonged. An earlier `@Agent` had answered the question and brought the whole passage along when putting the answer under Findings.
 
@@ -278,7 +278,7 @@ This reader went back to the occasion when the question about the last commit ha
 
 We'd spent part of Phase 1 wondering where we could say that. Here it was, in force when somebody had done the very thing we wanted to prevent.
 
-The reader gave us a better way to try the passage. `@Backlog Item File Template - Format - Findings` asks what somebody else can check. Follow the calls on `@A The System Is Its Last Commit` and you can tell who chooses which version of a command to run. Where would you go to check one of the four invented names?
+The reader gave us a better way to try the passage. `@Backlog Item File Template - Format - Findings` asks what somebody else can check. Follow the calls on `@The System Is Its Last Commit` and you can tell who chooses which version of a command to run. Where would you go to check one of the four invented names?
 
 The review found no further case of a writer keeping the words of `@The User` as evidence of what they'd asked for. We marked the card settled. We kept it around as an example while we worked on the other two.
 
@@ -380,7 +380,7 @@ Two cards on the other tree still pointed to “Quoting The User”. What did ea
 
 For `@Naming Something That Doesn't Exist Yet` it mattered that the four names had been invented to illustrate a question. A name someone was proposing for real work might look just like one of them.
 
-For `@What One Pass Leaves for the Next` it mattered that a writer had left the question beside the answer. The next reader had gone to considerable trouble to protect the question. We could point straight to `@A The System Is Its Last Commit - Findings - Where the Promise Lives` and see how much a reader could check with the answer alone.
+For `@What One Pass Leaves for the Next` it mattered that a writer had left the question beside the answer. The next reader had gone to considerable trouble to protect the question. We could point straight to `@The System Is Its Last Commit - Findings - Where the Promise Lives` and see how much a reader could check with the answer alone.
 
 We gave each card the part it still needed. We took “Quoting The User”, “Quoting an Agent” and “Claims on Backlog Items” off the tree.
 
