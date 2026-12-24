@@ -74,7 +74,7 @@ Adding `library branch` to `@Branch as a System Term - Allows` cleared the warni
 
 In `Ts Gate Py Module.py`, `_tsc_findings` takes the compiler settings and `tsconfig.paths.json` from one commit. It checks the TypeScript files in the working folder. A new file can be there and still have no entry in the map.
 
-In a trial, `tsc` resolved a new import with a map built from the saved files. The fast check used the committed map and reported the import missing. `@Generated Indexes Take a Second Commit` needs to know which files the map must describe.
+In a trial, `tsc` resolved a new import with a map built from the saved files. The fast check used the committed map and reported the import missing. `@Generated Indexes Take a Second Commit` asks how to give each reader a map of its own files.
 
 ### A Draft Can Hide a Broken Link
 

@@ -1,85 +1,99 @@
 # Generated Files in a Merge
 
-A merge cannot reliably tell which choices in a generated file it can recover and which it needs to preserve.
+A merge preserves every choice it cannot reproduce from the inputs the authors have settled.
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+High
+
+### Understanding Status
+
+Moderate
+
+### Plan Status
+
+Proposals to test
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Follow one change of package requirements through `@The System Is Its Last Commit - The Collision - Installing Dependencies`. Which choices must already be in that commit for another `@Grove` to install the same versions? Try a merge where both authors made such a choice.
 
 ---
 
-## Readiness
+## Missing Promise
 
-Needs Decision-Making
-
-The open choices concern what a merge can safely recreate, which versions to keep and whose inputs to use.
+A merge preserves every choice it cannot reproduce from the inputs the authors have settled. It asks for judgment only where the authors still have a choice to make.
 
 ---
 
-## Outcome
+## Truths
 
-A merge preserves every choice it cannot recover from its inputs. It asks for judgment only where those choices remain unsettled.
+### Two Authors Can Make Independent Changes
 
----
+Two authors can add packages in separate files. Once they agree to keep both additions, they have settled which packages they want. Under `@Grove Version Control - Commit`, the merge brings both changes together.
 
-## Findings
+### A Range Leaves a Choice
 
-### The Merge Recognizes Only Probe Cache Outputs as Generated
-
-`@Sync Heirloom - Left Undone by a Merge` includes lockfiles. `@Bring Staging In - Generated Files Are Regenerated` promises regeneration. Both merge callers and the sync preview use `generated_paths` in `@Sync Probe Caches Py Module`. Here that covers five indexes and `tsconfig.paths.json`. In `@Grove Version Control Py Module`, `merge_in` calls every other conflict authored.
-
-### Different Tools Draw Different Boundaries
-
-`_GENERATED_NAMES` in `@Review a System Term Py Module` includes both lockfiles. A filename alone cannot distinguish the root `package.json` from the manifest of `@CoGrove IDE Extension`.
-
-### Independent Package Additions Can Stop a Merge
-
-Two declarations in separate files both change the `# declared:` line of `requirements.lock`. A conflict there rules out `@Sync a Grove Standard - A Small Sync`. Trials with the fixtures of `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test` stopped both workflows on that lock, `package-lock.json` and `.vscode/extensions.json`. Preview named all three. Remaining conflict markers returned `unresolved`.
-
-### Installation Can Leave a Different Lock After the Commit
-
-In a temporary repository, choosing the local Python lock committed just one package. Only afterward did `@Install What Arrived` see both declarations, select `fresh` and leave the new lock in `left_changed`. The trials used real merges, a stand-in cache and simulated package tools. They did not contact a registry or test npm resolution.
-
-### A Clean Merge Can Preserve Pins Neither Side Chose Together
-
-Under `@Install Dependencies - Lockfile`, a matching first line lets the installer reuse exact versions the declarations leave open. It selected `lock` both after choosing one side's pin and after Git combined changes to separate pins. Resolving the same ranges afresh can change unrelated versions.
-
-### The Same Commit Can Yield Different Recommendations
-
-During the investigation, the renderer produced six entries in `.vscode/extensions.json` with private declarations and four with shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows this during alpha.
-
-### A Sync Can Read Paths From One Copy and Write in Another
-
-`@Sync a Grove Py Module` can ask the caller for cache paths and the receiving folder to regenerate them. The two copies can have different declarations.
+Two versions can satisfy the same requirement. Under `@Install Dependencies - Lockfile`, `requirements.lock` can give another `@Grove` the exact version the first one used. Resolving the same requirements again can change even a package neither author touched.
 
 ---
 
-## Open Questions
+## The Collision
 
-### Which Generated Files Belong in the History?
+### A Conflict Where the Authors Agree
 
-One proposal commits a generated file only when something reads it before code in the `@Grove` can run, as GitHub reads `README.md`, or when the file records a choice that running the generator again could change, as a lockfile does. `@Generated Indexes Take a Second Commit` takes the indexes and `tsconfig.paths.json` out of the history.
+Both additions change the `# declared:` line of `requirements.lock`. A conflict there alone rules out `@Sync a Grove Standard - A Small Sync`.
 
-### When Can a Merge Replace a File?
+In trials with `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, conflicts in that file, `package-lock.json` and `.vscode/extensions.json` all stopped the merge. Preview named them and remaining markers gave `unresolved`.
 
-A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins. The earlier review proposed naming the writer on `@Grove` and allowing replacement under `@Grove Version Control Standard - Left Undone by a Merge` only when that writer could recover everything worth keeping from settled inputs.
+Choosing the local lock in one trial let the merge commit both declarations with just one package in the lock. Only afterward did `@Install What Arrived` see both, select `fresh` and leave the new lock in `left_changed`. The trials used real merges with a stand-in cache and simulated package tools. They did not test npm resolution.
+
+### A Clean Merge Where Nobody Chose the Result
+
+With the declarations unchanged, `@Git` combined edits to separate pins. The installer chose `lock`, just as it did after a choice of one side's pin. The first line still matched. Neither author had chosen that combination.
+
+### What Generated Means to the Merge
+
+`@Sync Heirloom - Left Undone by a Merge` includes lockfiles among the generated files that arrive with a commit. `@Review a System Term Py Module` also treats both locks as generated. For a conflict, `@Grove Version Control Standard - Left Undone by a Merge - Generated Files` gives special treatment to `@Probe Cache Output`.
+
+In this `@Grove`, `generated_paths` in `@Sync Probe Caches Py Module` names just the five `.mdai` indexes and `tsconfig.paths.json`. `@Generated Indexes Take a Second Commit` would remove all six. The question about pins would remain.
+
+What would the merge need to know before it could replace a file without losing a choice?
+
+---
+
+## Plan
+
+One proposal keeps a generated file in shared history when a reader needs it before the `@Grove` can run, as GitHub reads `README.md`, or when it keeps a choice the inputs leave open, as a lockfile does.
 
 ### How Would the Merge Know What Each Writer Owns?
 
-One proposal uses existing `@Probe Cache` declarations and `@Asset - Assets Table Section` paths for preview, opening and conclusion. The receiving folder would check again after additions, moves or removals. Unknown paths and partially written files would keep ordinary merge protection.
+To identify which parts a writer could reproduce, the earlier review proposed using `@Probe Cache` declarations and `@Asset - Assets Table Section` paths. If the declarations go, what identifies the writer? The root `package.json` and the manifest of the editor extension have the same name.
 
-### What Must Be Settled Before the Merge Closes?
+Since `d65397ac`, preview, opening and conclusion in `@Sync a Grove Py Module` use the receiving folder's committed declarations. The merged commit supplies the generator. Try an addition, move or removal of a declaration between those two versions. Keep ordinary protection for unknown paths and for parts of a file outside the writer's reach.
 
-`@Grove Version Control - Commit` regenerates the caches after the merge commit. If installation fails offline, the merge may already have committed an obsolete lock. One proposal separates resolving versions from installing packages in `@Install Dependencies` and blocks `@Make a Landing` until resolution succeeds.
+### When Can the Installer Choose Again?
 
-### Which Parts of a File Can Be Rewritten?
+One proposal keeps a compatible lock, asks about conflicting pins even after a clean merge and resolves combined additions when neither lock fits. It shows every changed version. Could an in-range update replace a deliberate choice?
 
-Two cases test the proposed boundary. Updating `requires-python` should preserve other edits to `pyproject.toml`. Rendering a `@Readme` could erase an older application's only copy of the promises protected by `@Sync a Grove Standard - The Application`.
+If installation fails offline, the merge can already have committed an obsolete lock. Would separating resolution from installation let the authors settle versions before the merge closes? Should `@Make a Landing` wait for resolution to succeed?
 
-### When May the Installer Choose Versions Again?
+### Which Inputs Belong to the Result?
 
-The proposal keeps a compatible lock, asks about conflicting deliberate pins even after a clean merge, and resolves combined additions when neither lock fits, showing every changed pin. Can a fresh resolution supersede a deliberate pin within range? Conflicting ranges and a real npm update would test what survives from preview through a second install.
+In one trial `.vscode/extensions.json` held six recommendations with private declarations and four with shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor local requirements on installation?
 
-### Which Inputs Should Determine Shared Files?
+---
 
-The earlier review favored shared declarations for shared files, keeping private requirements effective locally. Would that simplify installation during alpha? Until local installation can honor private packages separately, the proposal keeps the allowance explicit and settles affected files in the receiving `@Grove`.
+## Checks
+
+Merge two independent additions, then incompatible ranges and deliberate changes to pins. Follow each from preview to a second installation of the merged commit. Include an offline resolution and a real npm update. Which versions changed, who chose them and what was committed?
+
+Try updating `requires-python` beside an unrelated edit to `pyproject.toml`. Could rendering `@Readme` erase the only copy of an older application's promises under `@Sync a Grove Standard - The Application`? A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins.

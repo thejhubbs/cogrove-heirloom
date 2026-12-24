@@ -58,9 +58,7 @@ A saved edit can change which arguments Python accepts or which code it runs. `@
 
 ### Finding the Right File
 
-An editor needs to find a `@Py Module` where its author just moved it. A `@Py CLI - Command` importing it needs the path that goes with the code it runs. Can the lookup proposed on `@Generated Indexes Take a Second Commit` answer both?
-
-Choosing a commit can still leave a reader with two answers. When a `@Cultivar` changes its definition, `@Prepare an Agent` can give the old definition from the index until a second commit brings it up to date.
+A `@Cultivar` can have one definition in its `@Spec` and another in the index that `@Prepare an Agent` reads from the same commit. `@Generated Indexes Take a Second Commit` asks how each reader can get its names and text from the files it reads.
 
 ### Running Tests and Building the Extension
 
@@ -70,13 +68,15 @@ The full `@Quality Gate` can run saved changes to tests under pytest and Vitest.
 
 `@Install Dependencies` can use saved lockfiles even when the requirements stay the same. We intercepted a call to pip that would have used the saved `requirements.lock`. Running offline, npm read the saved `package-lock.json` and reported `entities` 8.1.0 in place of 9.0.0. A second install can use versions the first one wrote before anyone committed them.
 
-When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@Generated Files in a Merge` asks which of those choices a merge must preserve.
+When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@Generated Files in a Merge` asks what a merge must preserve when two versions satisfy the same requirement.
 
 ---
 
 ## Plan
 
-Try the answer from `@Which Version of a Command Runs` on `Local Cron Switch Py Module.py` and `@Create a Grove Py Module`. Which `@Grove` supplies the code when one starts work in another?
+In `@Which Version of a Command Runs - Plan - The First Read`, the caller chose a folder and a commit before starting the code. `@Generated Indexes Take a Second Commit` found that file names alone supplied every import path. Can a call get those names from the same commit as the code while the editor keeps the paths the author saved?
+
+Follow a call through `Local Cron Switch Py Module.py` and one through `@Create a Grove Py Module`. Which `@Grove` supplies the code when one starts work in another?
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
