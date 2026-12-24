@@ -308,7 +308,7 @@ Remove `_regenerate`, the handling of generated paths and the fields that report
 
 ##### Settle Each Mention
 
-Follow each `@Concept Reference` that `@Mdai Linter` reports as broken. Then search every file for "probe cache", "regenerat", `cache_commit` and `generated_paths`, since `@Mdai Linter` passes over plain words. `@Mdai Linter` skips each `@Concept Reference` in `@C Generated Files in a Merge`, where a proposal relies on `@Probe Cache`.
+Follow each `@Concept Reference` that `@Mdai Linter` reports as broken. Then search every file for "probe cache", "regenerat", `cache_commit` and `generated_paths`, since `@Mdai Linter` passes over plain words. `@Mdai Linter` skips each `@Concept Reference` in `@Generated Files in a Merge`, where a proposal relies on `@Probe Cache`.
 
 ##### Tell Whoever Has Older Work
 

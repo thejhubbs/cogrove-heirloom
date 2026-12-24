@@ -70,7 +70,7 @@ The full `@Quality Gate` can run saved changes to tests under pytest and Vitest.
 
 `@Install Dependencies` can use saved lockfiles even when the requirements stay the same. We intercepted a call to pip that would have used the saved `requirements.lock`. Running offline, npm read the saved `package-lock.json` and reported `entities` 8.1.0 in place of 9.0.0. A second install can use versions the first one wrote before anyone committed them.
 
-When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@C Generated Files in a Merge` asks which of those choices a merge must preserve.
+When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@Generated Files in a Merge` asks which of those choices a merge must preserve.
 
 ---
 

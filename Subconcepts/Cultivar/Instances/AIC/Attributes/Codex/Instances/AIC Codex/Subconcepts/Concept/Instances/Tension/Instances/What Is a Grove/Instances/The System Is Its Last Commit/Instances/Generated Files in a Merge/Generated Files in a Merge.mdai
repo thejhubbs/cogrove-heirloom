@@ -1,4 +1,4 @@
-# C Generated Files in a Merge
+# Generated Files in a Merge
 
 A merge cannot reliably tell which choices in a generated file it can recover and which it needs to preserve.
 

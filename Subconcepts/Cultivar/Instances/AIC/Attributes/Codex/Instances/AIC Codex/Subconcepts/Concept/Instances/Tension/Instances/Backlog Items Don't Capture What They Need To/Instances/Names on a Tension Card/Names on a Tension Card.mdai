@@ -14,7 +14,7 @@ How can a reader tell what a `@Tension` card means by a name as the `@Grove` cha
 
 ## Simplicity
 
-Suppose the work to remove `@Probe Cache` lands. The decision still explains why the declarations went away. The instruction to delete them has been carried out. Whoever takes up `@C Generated Files in a Merge - Open Questions - How Would the Merge Know What Each Writer Owns?` now has to ask how the merge could recognize those files without the declarations.
+Suppose the work to remove `@Probe Cache` lands. The decision still explains why the declarations went away. The instruction to delete them has been carried out. Whoever takes up `@Generated Files in a Merge - Open Questions - How Would the Merge Know What Each Writer Owns?` now has to ask how the merge could recognize those files without the declarations.
 
 ---
 
