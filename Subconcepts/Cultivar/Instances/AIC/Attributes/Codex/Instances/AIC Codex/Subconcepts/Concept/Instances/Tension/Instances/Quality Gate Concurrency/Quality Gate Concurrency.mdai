@@ -6,25 +6,25 @@ A fast run of the `@Quality Gate` started after a slow run can cause issues.
 
 ## Overview
 
-### Status
+### Researched Status
 
-Researched, Understood, and Deferred
+Fully
+
+### Understanding Status
+
+Moderate
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Deferred
 
 ### Status Holds Until
 
-`@Grove Maturity`. `@The User` wants a quick answer on save as well as the checks that can take minutes. At `@Grove Maturity - Pre-Alpha`, `@The User` has chosen to defer work on how the editor combines the results.
-
----
-
-## Truths
-
-### Different Speeds
-
-Fast Run & Slow Run take a different amount of time.
-
-### Different Uses
-
-Fast Run & Slow Run fire at different times.
+`@Grove Maturity`. `@The User` wants a quick answer on save as well as the checks that can take minutes. At `@Grove Maturity - Pre-Alpha`, `@The User` has chosen to defer work on how the editor combines the results. Save planning until then as well - "fast run" and "slow run" requirements may drift over time.
 
 ---
 
@@ -32,9 +32,27 @@ Fast Run & Slow Run fire at different times.
 
 ---
 
+## Truths
+
+### Immediate Feedback
+
+A writer should learn about an error while the edit is still in front of them.
+
+### Thoroughness
+
+Some checks worth running take minutes to complete. A writer can make several edits in that time.
+
+### One Verdict
+
+The editor gives the writer one verdict on the work, drawing on the results of both runs.
+
+---
+
 ## The Collision
 
 A fast run started after a slow run can cause issues.
+
+The editor takes the order in which runs began to be the order in which they examined the work. A run that began first can be the last to read a file.
 
 `@Make a Landing` runs the full `@Quality Gate` for itself and checks that the files stayed the same during the run. The trials show how a writer can get a false pass in the editor. How often a writer relies on one and what it costs to catch the error later are still open.
 
