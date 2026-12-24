@@ -1,36 +1,75 @@
 # Recording of Dates and Times
 
-A conversation can go another month without review because someone changed a date. A backup can survive another day because someone changed a file's modification time. Which event should count in each case?
+A file can stay the same through a fresh review or look newer without a change to the data.
 
 ---
 
-## The Missing Promise
+## Overview
 
-`@Git` keeps the times of changes to `@The System`. LocalDb keeps the times that belong to the data. Investigate any other place we keep one.
+### Researched Status
 
-Follow a time to the decision that depends on it. Can the time change without the event the reader cares about? Can the event happen again without the time changing?
+Fully
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Open in both children
+
+### Status Holds Until
+
+`@No State In The System` needs to know which events a reader can recover from a file's history. Revisit that question when either child settles which event counts.
+
+- `@Dates and Times in DaySteward` asks which reviews and reads still count after a restore.
+- `@LocalDb Backups` asks which copies should survive when the dates in their names and their modification times disagree.
 
 ---
 
-## Standing
+## Missing Promise
 
-Two children remain open.
+`@Git` keeps the times of changes to `@The System`. LocalDb keeps the times that belong to the data.
 
-- `@Dates and Times in DaySteward` asks when a quiet conversation should come up for review again and which read times should move with the data on restore.
-- `@LocalDb Backups` asks which copies should survive when the dates in their names and the files' modification times put them in different orders.
+### Decision
+
+`@The User` asked us to check both uses and investigate any other place we keep a time. Even in `@Git` or LocalDb, a reader can mistake the time of one event for another.
 
 ---
 
-## Settled
+## Truths
 
-### A Grant
+### When a Change Takes Effect
 
-`@Artifact History - When a Change Takes Effect` dates a change to a grant. Under `@AI Risk Acceptance - Acceptance` the reader can judge what the grant covers without the date of the reply.
+Under `@Artifact History - When a Change Takes Effect` a grant takes effect when committed. `@AI Risk Acceptance - Acceptance` lets a reader judge what it covers without knowing when `@The User` replied.
 
-### A Job and a Reminder
+### When the Work Happened
 
-In a temporary LocalDb the scheduler used `last_fired_at` to catch up once after a missed run and wait the next minute. A reminder due at 14:50 fired two seconds later. LocalDb kept both `fires_at` and `fired_at`. The next pass left the reminder alone.
+A scheduler needs to know whether a job ran, even if the job found nothing to do. A reminder can fire later than it was due.
 
-### A Cached Result
+### How Long a Time Matters
 
-The start time belongs to the cached `@Quality Gate` result. When the result goes, its time can go with it. `@Quality Gate Concurrency` asks which result the editor should show when runs overlap.
+The start time of a `@Quality Gate` run can go when its cached result goes. `@Quality Gate Concurrency` asks which result the editor should show when runs overlap.
+
+---
+
+## The Collision
+
+A delivery is still missing after 35 days. The reviewer confirms the conversation still matters for the same reason as before. Save just the reason and `@Git` sees no change. At the next sync the conversation is due for review again. Change the date beside the reason and it gets another month.
+
+Give the January 1 backup a later modification time and leave its contents alone. When LocalDb makes room for January 15, it discards January 2. A reader who could have recovered the January 2 copy now has to go back another day.
+
+When is a change to a file enough evidence of a fresh review or a new backup?
+
+---
+
+## Checks
+
+Follow the time to the decision that depends on it. Can the event happen twice without the time changing? Can the time change without the event?
+
+- In a temporary LocalDb the scheduler used `last_fired_at` to catch up once after a missed run. Removing that time made it run again the next minute.
+- A reminder due at 14:50 fired two seconds later. LocalDb kept both `fires_at` and `fired_at`. The next pass left the reminder alone.
