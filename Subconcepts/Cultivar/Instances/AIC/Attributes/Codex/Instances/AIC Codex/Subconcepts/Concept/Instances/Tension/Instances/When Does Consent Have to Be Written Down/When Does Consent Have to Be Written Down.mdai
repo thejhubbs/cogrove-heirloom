@@ -1,6 +1,6 @@
 # When Does Consent Have to Be Written Down
 
-Suppose `@The User` asks for a private copy of the work, accepts the risk for this task alone and asks that the permission stay unwritten. Can the `@Agent` make the copy?
+Why does `@Create a Remote Repository` get a say?
 
 ---
 
@@ -12,62 +12,84 @@ Fully
 
 ### Understanding Status
 
-High
+Moderate
 
 ### Plan Status
 
-Ready
+Undeveloped
 
 ### Work Status
 
-Needs Pre-Review
+Investigating
 
 ### Status Holds Until
 
-The instructions for `@Create a Remote Repository` agree with `@AI Risk Acceptance` both when setup begins and when someone resumes it.
+We can say which instructions an `@Agent` would still find by following the tags, which it would lose and where it would miss the tag altogether.
 
 ---
 
 ## Missing Promise
 
-Only permission meant to outlast the task needs to be written down.
+`@AI Risk Acceptance` owns the entire relationship between an `@Agent` and the permissions of `@The User`. Any other `@Concept` can draw attention to a permission through a single `@Tag Hook - Tag`.
 
 ### Decision
 
-A private `@Remote Repository` can outlast the permission to create it. `@Create a Remote Repository` should say which permission the `@Agent` needs and when. `@AI Risk Acceptance` already settles what counts as consent and when it goes on file.
+`@The User` wants the tag to be the only mention of the permission outside `@AI Risk Acceptance`. For `@Create a Remote Repository`, the `@Repository Administration` tag is already there.
 
 ---
 
 ## Truths
 
+### No Surprises
+
+`@The User` can want a private copy of the work and still decline to give an `@Agent` access to the account. The `@Agent` always seeks permission before acting. `@AI Risk Acceptance - Stance - A Courtesy` leaves that to the `@Agent`. Nothing enforces it.
+
 ### Just This Once
 
-Under `@AI Risk Acceptance - When to Raise a Risk`, `@The User` can accept a risk for one task and ask that the answer stay unwritten. When the task ends, the permission ends with it.
+A private `@Remote Repository` can outlast the permission to create it. Under `@AI Risk Acceptance - When to Raise a Risk`, `@The User` can say yes for this task alone and ask that the answer stay unwritten. The permission ends with the task.
 
-### Before the First Call
+### A Standing Grant
 
-`@The User` can want a private copy of the work and still decline to give an `@Agent` access to the account. Under `@Create a Remote Repository - The Acceptance Comes First`, the `@Agent` must settle the question of access before contacting the `@Version Control Forge`.
+`@The User` can put a grant on file as an `@Artifact`. Within its reach, no `@Agent` asks them to accept the risk again. Under `@AI Risk Acceptance - Inside an Acceptance`, even a standing grant to send messages leaves `@The User` the last word on each draft.
 
 ---
 
 ## The Collision
 
+### A Grant the Work Cannot Use
+
 A newly planted `@Grove` has no grant on file. Suppose `@The User` asks for the copy, accepts the risk of `@Repository Administration` for this task alone and asks the `@Agent` to leave the grant unwritten.
 
-`@Create a Remote Repository Skill - The Steps - Settle the Acceptance` requires the grant to be on file before the first call. `@Create a Remote Repository Skill - Completeness Condition` requires a written grant covering every call.
+`@Create a Remote Repository - The Acceptance Comes First` calls for a written grant. `@Create a Remote Repository Skill - The Steps - Settle the Acceptance` requires it before the first call to the `@Version Control Forge` and `@Create a Remote Repository Skill - Completeness Condition` requires it for every call.
 
-Under `@AI Risk Acceptance - Acceptance`, the filled `@Artifact` is itself the grant. Even writing down just how far the permission reaches would break the agreement to leave it unwritten.
+Under `@AI Risk Acceptance - Acceptance`, the filled `@Artifact` is itself the grant. Even writing down just how far the permission reaches would break the agreement.
 
-The `@Agent` would have to stop before running `@Create a Remote Repository Py Script`. The script never looks for the `@Artifact`, but `@Create a Remote Repository Py Script Wrapper - Use` requires it. Whether the conflict has ever held up a real request is unknown.
+The `@Agent` following `@Create a Remote Repository Py Script Wrapper - Use` has to stop. The script itself never looks for the `@Artifact`. Whether this conflict has held up a real request is unknown.
+
+### Even When the Answers Agree
+
+Letting `@AI Risk Acceptance` decide what counts as a grant would get the copy made. Keeping “before the first call” in `@Create a Remote Repository` would still let it decide when permission is due.
+
+`DaySteward Correspondence Matter.mdai` carries the `@Outbound Messaging` tag. Suggested User Actions repeats what `@Outbound Messaging - Care` says about verifying each draft. So do `@AIC Digest` and `DaySteward Digest.mdai`.
+
+`@GitHub Forge - From a Terminal - Archive or Delete` and `@Remote Repository - Stays After Grove Deletion` both repeat the need for a separate request under `@Repository Administration - Care`.
+
+### Who Can Work as Root
+
+The installer needs to know which steps require root access and whether the `@Operating System` allows it. Under Settle Root, `Install a GroveHost Machine Entry Point Skill.mdai` also tells the `@Agent` to read the `@Artifact` for `@Grove Access` to see whether `@The User` reserved those steps for themselves.
+
+### Nobody Will Be There to Ask
+
+Under Raise What a Sync Takes, `Set Up a DaySteward RegisterBook Source Skill.mdai` tells the `@Agent` when to raise each risk and how to handle a refusal. Its Completeness Condition requires a written grant covering later reads before the first read.
+
+The chance to ask comes during setup. `Set Up a DaySteward RegisterBook Source.mdai` carries only `@Untrusted Text`. The `@Unattended Agent` tag is on `Sync DaySteward RegisterBooks.mdai`.
 
 ---
 
-## Plan
+## Checks
 
-Keep the requirement to settle `@Repository Administration` before the first call to the `@Version Control Forge`. Have `@Create a Remote Repository - The Acceptance Comes First`, `@Create a Remote Repository Skill` and `@Create a Remote Repository Py Script Wrapper` leave the form of consent to `@AI Risk Acceptance - When to Raise a Risk`.
+Follow the request for a private copy from the `@Repository Administration` tag alone. The unwritten yes should let the `@Agent` make the copy. A standing grant covering this use should spare `@The User` a second request. A refusal should stay unwritten and stop setup before the first call.
 
-### Checks
+Try `@Create a Remote Repository - A Run That Stops Halfway`. The saved address tells the next `@Agent` which repository to finish setting up. What tells it whether it has permission to finish?
 
-Follow the request for a private copy through the revised instructions. A grant for this task alone lets the `@Agent` make the copy without writing down the grant. A standing grant covering this use spares `@The User` a second request for permission. A refusal stops the work before the first call.
-
-Try `@Create a Remote Repository - A Run That Stops Halfway` with another `@Agent`. The saved address identifies the repository. Can the next `@Agent` tell whether permission covers the remaining work before making another call?
+Now try setting up a source. `@AI Risk Acceptance - When to Raise a Risk - Raised Ahead` already says to raise any open risk of unattended work during setup. With only the tags to follow, how would the `@Agent` know to look for that instruction while `@The User` is still there?
