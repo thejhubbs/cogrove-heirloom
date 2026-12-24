@@ -1,6 +1,6 @@
 # System Term Is a Mess
 
-The same quotation marks that keep a list of spellings out of a review can hide an instruction in the next paragraph.
+We wanted readers to know which `branch` a writer meant. How did we come to need a rule allowing a library to have one?
 
 ---
 
@@ -8,11 +8,11 @@ The same quotation marks that keep a list of spellings out of a review can hide 
 
 ### Researched Status
 
-Reproduced in both tools
+Confirmed in use
 
 ### Understanding Status
 
-Cause known, scope open
+Purpose still open
 
 ### Plan Status
 
@@ -24,58 +24,32 @@ Open
 
 ### Status Holds Until
 
-Read the sentences the listing skips in the `@System Term` files. Which ones would a reviewer change? Which would warrant a warning as the writer types?
+Decide what help a writer and a reader need from `@System Term` at `@Grove Maturity - Pre-Alpha`. Try that answer on a word that changes the work and on a use of the same word nobody would mistake.
 
 ---
 
 ## Missing Promise
 
-`@Review a System Term Skill - Preparation - Learn What the Word Means Here` tells the reviewer to expect every line where the word appears. Under `@Review a System Term - By Judgment`, the reviewer reads each sentence to tell whether it names the word or uses it.
-
 ---
 
 ## Truths
 
-### The Spelling Matters
+### The Difference Can Change the Work
 
-`@System Term - Catch` gives the reviewer the words to look for. Rewording the list to remove a forbidden word would keep the next reviewer from finding it.
+“Has the change reached the `branch` yet?” Before a `@Landing`, the reader who checks the `@Dev Branch` can say yes and the reader who checks the `@Staging Branch` can say no. A writer who names the one they mean saves the reader a guess.
 
-### The Meaning Matters
+### Ordinary Words Do Useful Work
 
-Under `@Review a System Term - What a Mention Ends As`, a writer who means a `@Concept` names it by its `@Concept Reference`. The same instruction deserves the same reading whoever wrote it.
-
-### Advice While Writing
-
-`@Check for Forbidden Words` gives the writer a chance to reword a bare use while the change is fresh.
+“The library opened a second `branch`.” What could we call it that would be any clearer?
 
 ---
 
 ## The Collision
 
-We looked for "site" with `@Review a System Term Py Module Wrapper - list_mentions` and `@Check for Forbidden Words` in the same text under two filenames. We put `"book", "site"` under Catch and the following sentences in the explanation under Allows.
+We put `@System Term` together quickly when the ambiguity was getting in our way. We made rules as cases came up, often without saying why.
 
-| Sentence | Review of `Book.mdai` | Review of `Book as a System Term.mdai` | Warning in either file |
-| --- | --- | --- | --- |
-| `Find the word "site".` | `quoted` | Omitted | No |
-| `Build the "site" for this application.` | `quoted` | Omitted | No |
-| `"Build the site for this application."` | `prose` | `prose` | Yes |
+A writer can look up both choices under `@Branch as a System Term - Concepts`. The same entry has to make an exception for libraries under `@Branch as a System Term - Allows`. Take that line away and the sentence about the library reads just as clearly, but `@Branch as a System Term - Forbids` calls for a reviewer to reword it.
 
-Every match in the table came back under `Forbids`. Changing the spelling in the first instruction changes the search. In the other two the reader needs to know what to build. Moving the marks changes what both tools report even though the work stays the same.
+The tools make choices too. In a trial with `Book as a System Term.mdai`, the quotation marks in `Build the "site" for this application.` kept the instruction out of `@Review a System Term Py Module Wrapper - list_mentions`.
 
-In `Book as a System Term.mdai` the review also skipped the line of words under Catch. `@System Term Standard - Line of Words` gives that line a shape a program can recognize. Skipping just those lines would bring both instructions back for review. A writer would still need to keep the spelling in the first.
-
-### A Warning About the Example Itself
-
-The last check in `@A The System Is Its Last Commit - Work - Close the Remaining Gaps - Checks - Follow a Request Across a Commit` mentions a `synced site list`. The review found "site" there. The warning appeared only when we removed the `@Mdai Linter Standard - No-Lint Directive` supplied by `@Backlog Item File Template` from a copy.
-
-Quoting the whole phrase on this card drew a warning. Replacing the quotation marks with backticks cleared it. The review found the word both ways. The spelling matters here because a reader can search the backlog card for the phrase.
-
-`@Artifacts Are Treated Inconsistently` asks what a writer can safely change when the same word appears in a mailbox description and a sign-in address.
-
-Which mentions can a tool safely leave out of a review? When a mention needs a reader, how much can the tool tell the writer about what to change?
-
----
-
-## Checks
-
-Give a reviewer the listing for each file. Can they find the instruction to build under either filename? After the review, does the first instruction still ask for the same spelling? Can the next reviewer still find that spelling through Catch?
+A helpful glossary could leave the library out. A strict linter might need to know about it. What do we want `@System Term` to promise this `@Grove`, and which rules, reviews and checks would it take to keep that promise?
