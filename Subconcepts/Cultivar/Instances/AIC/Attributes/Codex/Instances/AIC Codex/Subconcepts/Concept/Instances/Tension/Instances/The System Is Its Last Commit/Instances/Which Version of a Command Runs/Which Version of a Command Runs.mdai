@@ -24,6 +24,8 @@ Ready for planning
 
 ### Status Holds Until
 
+Start with `@Which Grove a Command Works In`. Can we change where Python loads code without changing which `@Grove` the call acts on?
+
 Trace each path under `### Current Investigations` to the point where a saved edit can change what runs. Identify where the callers can choose the commit once and how that choice reaches the last child process.
 
 ---
@@ -76,4 +78,4 @@ Try each change before the edit, after saving and after committing. With the sam
 
 Let a commit move a `@Py Module` between discovery and import. Does the running call finish with the original path and code? Does the next call find the new path?
 
-Run `@Prepare an Agent` from a copy of the commit. Does it still find the `@User Profile` in the original `@Grove`? Looking for it beside the copied code loses it.
+When `@Commit a Writeset` runs from the last commit, can it still find the files the author saved in the chosen `@Grove`?
