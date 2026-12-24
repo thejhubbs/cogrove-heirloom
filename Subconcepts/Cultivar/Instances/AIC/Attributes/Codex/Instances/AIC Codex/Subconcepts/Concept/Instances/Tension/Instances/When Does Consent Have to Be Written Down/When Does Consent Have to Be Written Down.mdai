@@ -16,23 +16,25 @@ High
 
 ### Plan Status
 
-Undeveloped
+Ready
 
 ### Work Status
 
-Needs a Decision
+Awaiting Implementation
 
 ### Status Holds Until
 
-`@The User` decides whether `@Create a Remote Repository` should require a written grant even when the permission ends with the task.
+The instructions for `@Create a Remote Repository` agree with `@AI Risk Acceptance` both when setup begins and when someone resumes it.
 
 ---
 
 ## Missing Promise
 
-### Proposed by an `@Agent`
-
 Only permission meant to outlast the task needs to be written down.
+
+### Decision
+
+A private `@Remote Repository` can outlast the permission to create it. `@Create a Remote Repository` should say which permission the `@Agent` needs and when. `@AI Risk Acceptance` already settles what counts as consent and when it goes on file.
 
 ---
 
@@ -56,6 +58,16 @@ A newly planted `@Grove` has no grant on file. Suppose `@The User` asks for the 
 
 Under `@AI Risk Acceptance - Acceptance`, the filled `@Artifact` is itself the grant. Even writing down just how far the permission reaches would break the agreement to leave it unwritten.
 
-The `@Agent` would have to stop before running `@Create a Remote Repository Py Script`, which never looks for the `@Artifact`. The instructions conflict. Whether the conflict has ever held up a real request is unknown.
+The `@Agent` would have to stop before running `@Create a Remote Repository Py Script`. The script never looks for the `@Artifact`, but `@Create a Remote Repository Py Script Wrapper - Use` requires it. Whether the conflict has ever held up a real request is unknown.
 
-When, if ever, must an `@Agent` have consent on file to carry out the very task `@The User` just approved?
+---
+
+## Plan
+
+Keep the requirement to settle `@Repository Administration` before the first call to the `@Version Control Forge`. Have `@Create a Remote Repository - The Acceptance Comes First`, `@Create a Remote Repository Skill` and `@Create a Remote Repository Py Script Wrapper` leave the form of consent to `@AI Risk Acceptance - When to Raise a Risk`.
+
+### Checks
+
+Follow the request for a private copy through the revised instructions. A grant for this task alone lets the `@Agent` make the copy without writing down the grant. A standing grant covering this use spares `@The User` a second request for permission. A refusal stops the work before the first call.
+
+Try `@Create a Remote Repository - A Run That Stops Halfway` with another `@Agent`. The saved address identifies the repository. Can the next `@Agent` tell whether permission covers the remaining work before making another call?
