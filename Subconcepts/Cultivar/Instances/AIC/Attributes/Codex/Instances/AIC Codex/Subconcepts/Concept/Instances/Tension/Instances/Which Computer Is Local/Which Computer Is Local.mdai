@@ -1,29 +1,67 @@
 # Which Computer Is Local
 
-When a `@Grove` runs on another computer, “local” can point a reader to the wrong one.
+What does “Local” tell a reader about LocalDb and Local Cron when a `@Grove` runs on a `@Remote Machine`?
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+High
+
+`@Machine - Local` names the computer where `@The User` sits. `LocalDb Digest.mdai` and `Local Cron Digest.mdai` describe storage and recurring work on whichever `@Machine` hosts the `@Grove`.
+
+### Understanding Status
+
+High
+
+LocalDb and Local Cron took their names before `@The System` supported a `@Remote Machine`. The computer hosting the `@Grove` was the one `@The User` sat at.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Decide what a reader should be able to tell from each `@Cultivar` name alone. Try the names on two copies of the same `@Grove` running at once.
 
 ---
 
-## Readiness
+## Missing Promise
 
-Needs Decision-Making
-
----
-
-## Findings
-
-### The Two Computers Can Differ
-
-`@Machine - Local` is where `@The User` sits. `@Local Cron Digest` and `@LocalDb Digest` describe work and storage on the `@Machine` hosting the `@Grove`, which can be a `@Remote Machine`.
+A `@Cultivar`'s name remains true of what it does wherever the `@Grove` runs.
 
 ---
 
-## Open Questions
+## Truths
 
-### Where Does “Local” Need a More Precise Name?
+### Where `@The User` Sits
 
-A reader looking for data or a running job should know which computer to inspect. Which uses need a `@Concept Reference` and which can a `@System Term` safely allow?
+`@The User` can work from one `@Machine` and reach several others. `@Machine - Local` picks out the same one however many servers are in use.
+
+### Where the Work Runs
+
+A `@Grove` can keep data and run recurring work on any `@Machine` that hosts it. Under `@Remote Machine - The Server Copy of a Grove`, the server has its own copy.
+
+---
+
+## The Collision
+
+Suppose `@The User` wants last night's backup from the server. With Local Cron on, the server was due to back up LocalDb at three in the morning by its own clock. The laptop was off.
+
+`LocalDb Data Backup Cron Schedule.mdai` gives the time in `@Machine - Time`. Under Snapshot in `LocalDb Data Backup.mdai`, the copy lands beside `localdb.db`. The clock, the job, the data and the backup all belong to the server. Only the laptop is `@Machine - Local`.
+
+`@Machine as a System Term - Concepts` already distinguishes the two. A writer can follow that distinction everywhere and still introduce a reader to both `@Cultivar`s by names that suggest the laptop.
+
+Under `@Name Is Identity - Accurate Naming`, what should each name tell the reader about where to look?
+
+---
+
+## Checks
+
+Now suppose both copies ran the backup at three in the morning in different time zones. Can a reader tell which schedule to check and which copy to restore? Would the same names still make sense to someone running only one copy?
