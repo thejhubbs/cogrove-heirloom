@@ -8,11 +8,15 @@ We wanted readers to know which `branch` a writer meant. How did we come to need
 
 ### Researched Status
 
-Confirmed in use
+High
+
+In ordinary prose, `@Check for Forbidden Words` flags `branch` in the library example even though `@Branch as a System Term - Allows` permits that use.
 
 ### Understanding Status
 
-Purpose still open
+Moderate
+
+The tools match words and phrases. A reviewer judges what each means in context. How much say `@System Term` should have over a writer's choice of words remains open.
 
 ### Plan Status
 
@@ -20,7 +24,7 @@ Undeveloped
 
 ### Work Status
 
-Open
+Pending
 
 ### Status Holds Until
 
