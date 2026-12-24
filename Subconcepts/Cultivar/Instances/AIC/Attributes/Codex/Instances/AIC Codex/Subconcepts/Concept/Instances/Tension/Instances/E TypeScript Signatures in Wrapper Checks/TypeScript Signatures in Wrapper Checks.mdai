@@ -1,4 +1,4 @@
-# E TypeScript Signatures in Wrapper Checks
+# TypeScript Signatures in Wrapper Checks
 
 `@Ts Gate` can reject a valid TypeScript signature before comparing it with its `@Ts Module Wrapper`.
 
