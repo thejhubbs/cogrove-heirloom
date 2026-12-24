@@ -1,6 +1,6 @@
 # Which Version of the Linter Runs
 
-The last committed `@Linter` checks the files the author just saved.
+The committed `@Linter` checks the committed `@Grove`.
 
 ---
 
@@ -16,21 +16,25 @@ High
 
 ### Plan Status
 
-Proposal awaiting review
+Two approaches to compare
 
 ### Work Status
 
-Pending
+Ready for planning
 
 ### Status Holds Until
 
-`@The User` favors checking only committed files at `@Grove Maturity - Pre-Alpha`. Find out whether a writer needs a result for a commit while another author still has a draft in the same folder.
+The next `@Agent` develops the implementation plan on this card and leaves it for review. The plan should explain what happens when another author has a draft in the same folder.
 
 ---
 
 ## Missing Promise
 
-The last committed `@Linter` checks the files the author just saved.
+The committed `@Linter` checks the committed `@Grove`.
+
+### Decision
+
+For `@Grove Maturity - Pre-Alpha`, `@The User` wants to plan for linting committed work only. A draft in one writer's folder should have no say in the result for that commit. Revisit feedback on drafts at `@Grove Maturity - Alpha`, or sooner if waiting for a commit holds up the work.
 
 ---
 
@@ -42,7 +46,7 @@ Under `@The System Is Its Last Commit - Missing Promise - Decision`, the author 
 
 ### Feedback While Writing
 
-Under `@Linter - Contract`, the `@Linter` reports findings through the `@Quality Gate`. `@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits` promises the writer that feedback on save.
+Under `@Linter - Contract`, the `@Linter` reports findings through the `@Quality Gate`. `@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits` promises that feedback on save. A writer may already have moved the line where the check found a fault in the committed file.
 
 ### What the Commit Contains
 
@@ -80,20 +84,26 @@ We left the commit alone and set aside the second draft. `@Mdai Gate` reported t
 
 Even with the names and text from the committed view of `@System Probe`, a saved rename of the section broke the link again. `@Mdai Linter Py Module Wrapper - lint_ecosystem` opens the files on disk.
 
-With only the link committed, the writer can follow it and the next reader of that commit cannot. At `@Grove Maturity - Pre-Alpha`, how soon does each of them need to know?
+While the second draft is in the folder, can the check wait for its author to finish? What would it take to check the commit right away?
 
 ---
 
 ## Plan
 
-For `@The System Is Its Last Commit`, both callers of `py_entry.py` need the same committed code whether the writer checks a draft or a commit.
+Use a `@Trial Work Grove` to compare two ways to check the latest commit at the start of a run. `@Make a Landing` requires a clean folder and checks again at the end. Try that condition with an unrelated draft still open. Then try reading the chosen commit separately, leaving the draft in place. Recommend the simplest approach that meets the needs of `@Grove Maturity - Pre-Alpha`.
 
-Try the condition `@Make a Landing` already uses. Start with a clean folder and confirm at the end that the commit stayed the same and the folder is still clean. If a draft holds up the check, what work has to wait with it?
+Trace both callers of `py_entry.py` through the first import, the files each check opens and the result the writer sees. Identify what `@The System Is Its Last Commit` can supply once for every caller and what the `@Linter` still has to do. Account for the separate history of an `@Artifact` where a check reads one.
+
+Lay out the changes in order, including the promises and tests that assume feedback on save. `@CoGrove IDE Grove Root` watches the files. A commit can leave every file untouched. Explain how a writer gets a fresh result and how the editor handles findings from an earlier version. Bring any choice that needs `@The User` back with the evidence for it.
 
 ---
 
 ## Checks
 
-Commit the link alone. Can the writer tell which version the last result covers? `@CoGrove IDE Grove Root` watches the files. Commit the target without another save. What prompts the next check?
+Commit the link alone and leave the target in a draft. A check of that commit must report the missing section. If the check has to wait, can the writer tell it has yet to run? Commit the target without another save. The next check should pass.
 
-When we need feedback on drafts, try both edits to `_positional_overflow` again. Does the committed check catch the extra parameter on save? Move a TypeScript file and introduce a type error. Can the compiler find both the new path and the error?
+Commit the extra parameter alone. Saving the change to the limit must leave the finding against that commit intact. Try both the terminal and the call the editor makes.
+
+Move a TypeScript file in a draft. Can the check still resolve its committed name? Commit the move with a type error. Can the next check find the error at the new path?
+
+Let another commit arrive during a run. Can a writer tell which commit the result covers?

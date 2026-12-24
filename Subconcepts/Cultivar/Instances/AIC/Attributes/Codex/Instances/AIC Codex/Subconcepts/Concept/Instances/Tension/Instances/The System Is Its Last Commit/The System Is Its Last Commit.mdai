@@ -92,7 +92,7 @@ Try selecting the commit before `py_entry.py` runs. Follow that choice through d
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
-`@Which Version of the Linter Runs` asks how a tool can check a saved edit to its own rules without applying it. `@Which Version GroveHost Serves` asks how a process already running can take up the latest commit for its next request.
+`@Which Version of the Linter Runs` asks how to run the check and read its inputs from the same commit while another author has a draft open. `@Which Version GroveHost Serves` asks how a process already running can take up the latest commit for its next request.
 
 ---
 
