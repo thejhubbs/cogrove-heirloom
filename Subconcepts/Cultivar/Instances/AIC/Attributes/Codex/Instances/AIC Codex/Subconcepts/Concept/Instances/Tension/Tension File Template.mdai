@@ -1,0 +1,87 @@
+# Tension File Template
+
+---
+
+## Instructions
+
+Write for someone who has the `@Grove` and none of the conversation. After a pass, update the card itself. Keep what a failed attempt taught us if it changes what the next reader would try.
+
+Judge the four statuses separately and give each in a few words. We can understand why something happens and still be unsure what should happen. We can also know what to promise long before we know how to keep it.
+
+When one decision settles several cases, a list can cover them. A case that needs its own investigation can become a child. Use the same template and say what the parent needs from it. If the `@Grove` could keep the parent's promise and still leave the finding unresolved, consider a separate `@Tension`.
+
+Decision, Plan and Checks are optional. A check can come before a plan.
+
+---
+
+## Format
+
+```mdai
+# [ `@Mdai File Title` ]
+
+[ `@Mdai Definition` | A one-line hook. Give the reader the first glimpse of what's wrong. ]
+
+---
+
+## Overview
+
+### Researched Status
+
+[ Our confidence that the problem exists. ]
+
+### Understanding Status
+
+[ Our grasp of why it exists and what resolving it entails. ]
+
+### Plan Status
+
+[ How prepared we are to carry out a resolution. ]
+
+### Work Status
+
+[ What we're currently doing about it. ]
+
+### Status Holds Until
+
+[ What would move the work forward? If deferred, say who chose to wait, why and what would warrant another look, such as a change in `@Grove Maturity`. ]
+
+---
+
+## Missing Promise
+
+[ What should be true? Say it as simply as possible. If the `@Grove` already makes that promise, point to it. Leave this section blank if the answer is unclear. Mark a proposal as such. ]
+
+### Decision
+
+[ What was decided, by whom and why. Keep only what the promise leaves unsaid. ]
+
+---
+
+## Truths
+
+### [ Name something worth keeping. Repeat for each. ]
+
+[ What should someone still be able to count on as the work changes? ]
+
+---
+
+## The Collision
+
+[ Show where the truths pull apart. Follow a particular case through the work as it stands. What did we expect? What happened? Where can the reader check? ]
+
+[ Say how far the evidence goes. If a question remains, show what depends on it and end on the question. ]
+
+---
+
+## Plan
+
+[ What would change to keep the promise? What stays? Point to the work and any children it depends on. ]
+
+---
+
+## Checks
+
+[ What would a reader see if the promise held? Try the original case or one that could expose a limit of the promise. ]
+
+[ Take the card away. Where in the `@Grove` would the next reader find the answer? ]
+```

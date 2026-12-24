@@ -6,33 +6,25 @@ A fast run of the `@Quality Gate` started after a slow run can cause issues.
 
 ## Overview
 
-### Researched Status 
-
-[ Our confidence that the problem exists. ]
+### Researched Status
 
 Fully
 
 ### Understanding Status
 
-[ Our grasp of why it exists and what resolving it entails. ]
-
 Moderate
 
 ### Plan Status
-
-[ How prepared we are to carry out a resolution. ]
 
 Undeveloped
 
 ### Work Status
 
-[ What we're currently doing about it. ]
-
 Deferred
 
 ### Status Holds Until
 
-`@Grove Maturity`. `@The User` wants a quick answer on save as well as the checks that can take minutes. At `@Grove Maturity - Pre-Alpha`, `@The User` has chosen to defer work on how the editor combines the results. Save planning until then as well - "fast run" and "slow run" requirements may drift over time.
+`@The User` wants both fast and slow checks. Revisit how they should run when the `@Grove` moves beyond `@Grove Maturity - Pre-Alpha`. `@The User` has deferred even planning, since what we need from each run may change by then.
 
 ---
 
@@ -48,25 +40,23 @@ A writer should learn about an error while the edit is still in front of them.
 
 ### Thoroughness
 
-Some checks worth running take minutes to complete. A writer can make several edits in that time.
+A writer needs to know about errors that only the slower checks can find.
 
 ### One Verdict
 
-The editor gives the writer one verdict on the work, drawing on the results of both runs.
+A writer should be able to tell whether the work passes without piecing together the results of two runs.
 
 ---
 
 ## The Collision
 
-A fast run started after a slow run can cause issues.
+The fast run starts on save. The slow run, called `full` under `@Quality Gate - Tier`, includes the same checks and others that can take minutes. A writer can save several times before it finishes.
 
-The editor takes the order in which runs began to be the order in which they examined the work. A run that began first can be the last to read a file.
+`@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it. The editor goes by when each run began. A run that began first can be the last to read a file.
 
-`@Make a Landing` runs the full `@Quality Gate` for itself and checks that the files stayed the same during the run. The trials show how a writer can get a false pass in the editor. How often a writer relies on one and what it costs to catch the error later are still open.
+The editor can hide an error or even give the writer a false pass. `@Make a Landing` runs the full `@Quality Gate` for itself and checks that the files stayed the same during the run. How often a writer relies on a false pass and what it costs to catch the error later are still open.
 
 ### Two Runs Start in the Same Second
-
-`@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it.
 
 In a trial with a clock set by hand, the full run began at 12:00:00.100 and found file A clean. The fast run began at 12:00:00.900 and caught an error introduced in A between the two checks.
 
@@ -74,12 +64,14 @@ In a trial with a clock set by hand, the full run began at 12:00:00.100 and foun
 
 ### The Older Run Saw the Later Edit
 
-In a second trial the full run started a second before the fast run. Each file had a check of its own.
+In the second trial the full run began one second before the fast run. Each file had a check of its own.
 
 The full run found A clean. An edit broke A and the fast run caught the error.
 
 The fast run found B clean. An edit broke B and the full run caught the error.
 
 Both errors remained. The editor showed only the error in A.
+
+There was no tie this time. Neither run saw the latest version of both files.
 
 Which result should the writer see for B when the fast run started last and the full run read B last?
