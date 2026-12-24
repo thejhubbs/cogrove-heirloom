@@ -1,0 +1,75 @@
+# What Is a Grove
+
+What identifies a `@Grove` across folders and commits, and what identifies the copy we chose?
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+### Understanding Status
+
+Moderate
+
+### Plan Status
+
+Questions to test
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Compare the working and serving copies of the `@Heirloom` in `@Orchard - Place`. Can the three questions in `## Plan` account for both?
+
+---
+
+## Missing Promise
+
+---
+
+## Truths
+
+### One Application
+
+Each `@Grove` has a history of its own under `@Instance - What Travels Together`. `@Grove - Whole on Its Own` promises that the application carries the code and prose that run it.
+
+### Several Places to Work
+
+Under `@Grove - Name`, a `@Work Grove` called `pocket` and its `@Grove - Primary` share an application name. Even at the same commit, the two can hold different drafts and different `@User Profile` settings.
+
+---
+
+## The Collision
+
+Open `pocket/Heirloom Grove.mdai`. Whose `@Spec` is it?
+
+In `@The Grove Root as a Concept Folder`, `@System Probe` finds the file and assigns it to `@Grove`, the `@Concept` that describes every `@Grove`. It finds no `@Concept` named `Heirloom Grove`.
+
+In `@Which Grove a Command Works In`, we asked `@Prepare an Agent` to work in `pocket`. To try the promise of `@The System Is Its Last Commit`, we copied the files of the latest commit into a temporary folder inside `pocket` and ran the code from there. The editor’s folder lookup recognized that folder as a third `@Grove`.
+
+All three folders held `Heirloom Grove.mdai`. How can `@The System` recognize one application, two places to work on it and a temporary copy of its code?
+
+---
+
+## Plan
+
+Try answering three questions separately.
+
+1. Which application does the file describe? `@The Grove Root as a Concept Folder` asks how to recognize its `@Spec`, `@Grove Charter` and other `@Facet`s together.
+2. Which copy did we choose? `@Which Grove a Command Works In` follows that choice through reading a profile and writing the result.
+3. Which version runs? `@The System Is Its Last Commit` asks how the chosen copy can supply the instructions while the author keeps editing.
+
+In `@Which Version of a Command Runs - Plan - The First Read`, the caller chose a folder and a commit. It only had to know how to start one file from that commit. The `@Grove` could change its own startup rules without reinstalling the caller.
+
+---
+
+## Checks
+
+Change a default for `@Assemble Files` in `pocket` and commit it there. Which of the three answers changed? Which would change if we opened `Heirloom Grove.mdai` in the `@Grove - Primary`?
+
+Suppose both copies of the `@Heirloom` have the same name and commit. What tells us which one serves the `@Orchard`? Can the same answers explain `@Which Version GroveHost Serves` when a page changes in the working copy alone?
