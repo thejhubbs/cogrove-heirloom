@@ -18,7 +18,7 @@ A writer saves a file during a full run of the `@Quality Gate`. The fast run tha
 
 In a trial with a clock set by hand, the full run began at 12:00:00.100 and found file A clean. The fast run began at 12:00:00.900 and caught an error introduced in A between the two checks.
 
-`@Quality Gate Py Module Wrapper - run - Returns - started` records both starts as 12:00:00. The full run wins a tie, so `@Quality Gate Ts Module Wrapper - viewOf` gave the editor a pass. Moving only the start of the fast run to 12:00:01.100 brought the error into view.
+`@Quality Gate Py Module Wrapper - run - Returns - started` gives the time to the second, so both runs showed 12:00:00. The full run wins a tie, so `@Quality Gate Ts Module Wrapper - viewOf` gave the editor a pass. Moving only the start of the fast run to 12:00:01.100 brought the error into view.
 
 ---
 
