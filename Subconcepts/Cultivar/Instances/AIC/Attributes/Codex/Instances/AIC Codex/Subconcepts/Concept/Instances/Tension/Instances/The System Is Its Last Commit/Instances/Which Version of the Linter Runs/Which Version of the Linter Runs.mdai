@@ -1,0 +1,90 @@
+# Which Version of the Linter Runs
+
+A writer can silence a finding against the `@Linter` by editing the check that reported it and saving the file.
+
+---
+
+## Overview
+
+### Researched Status
+
+Very High
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+Partially developed
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Follow the same edit through the editor and the terminal. Where does each first let a saved change decide how to check itself?
+
+---
+
+## Missing Promise
+
+The last committed `@Linter` checks the files the author just saved.
+
+---
+
+## Truths
+
+### Feedback While Writing
+
+A writer who changes a `@System Term` needs to hear about a conflict in the new wording while they can still change it. The fast `@Quality Gate` runs after each save.
+
+### The Same Check for Every Author
+
+Under `@The System Is Its Last Commit - Missing Promise - Decision`, whoever edits the check can rely on the same rules as everyone else. That holds whether they ask for the check or their editor runs it for them.
+
+---
+
+## The Collision
+
+### The Linter Checks Itself
+
+`@Py Linter - Coverage - Named Arguments` allows one positional parameter. In a temporary `@Grove`, we let `_positional_overflow` in `@Py Linter Py Module` take two. The fast `@Py Gate` reported the extra parameter.
+
+That same `@Function` decides how many are allowed. Changing `count > 1` to `count > 2` and saving cleared its own finding. Undoing just that comparison brought the finding back. The commit stayed the same throughout.
+
+### One Exception in Two Places
+
+`@Check for Forbidden Words` flagged `branch` in two saved sentences.
+
+- `The library branch is open.`
+- `Which branch carries the change?`
+
+Adding `library branch` to `@Branch as a System Term - Allows` cleared the first warning only after commit. Making the same exception in `@Check for Forbidden Words Py Module` cleared it on save. Even after we moved the edited `@Py Module` without committing either change, `pycli` ran the new code.
+
+The difference appeared through `pycli` and through the fast `@Quality Gate` call in `@Py CLI - Extension Consumer Contract`.
+
+### Which Names the Check Can See
+
+In `Ts Gate Py Module.py`, `_tsc_findings` takes the compiler settings and `tsconfig.paths.json` from one commit. It checks the TypeScript files in the working folder. A new file can be there and still have no entry in the map.
+
+In a trial, `tsc` resolved a new import with a map built from the saved files. The fast check still looked for the committed map and reported the import missing. What should `@B Where Generated Indexes Are Kept` supply when the check needs committed rules and the names in the work under inspection?
+
+---
+
+## Plan
+
+Trace `@Quality Gate Py Module` from `discover_instances` to `_load`. Follow the check into the `@Py Module` it imports and the rules that code applies. Try running the check from one commit while giving it the author's saved files to inspect.
+
+Bring the result back to `@The System Is Its Last Commit`. Can `pycli` and a caller that starts `py_entry.py` directly choose the same version of the code before either loads it?
+
+---
+
+## Checks
+
+Repeat the signature and limit edits in the same file. Does the finding stand while both edits are uncommitted? Undo just the signature edit. Does the finding disappear?
+
+Try the two sentences again. Both warnings should appear on save. Either way of making the exception should leave both warnings until commit, then clear just the first. Can `@Mdai Linter` still report a conflict in the saved term itself?
+
+Move a TypeScript file that others import by name and edit it. Can the compiler resolve the saved import and report a new type error while an edit to the compiler settings waits for commit?

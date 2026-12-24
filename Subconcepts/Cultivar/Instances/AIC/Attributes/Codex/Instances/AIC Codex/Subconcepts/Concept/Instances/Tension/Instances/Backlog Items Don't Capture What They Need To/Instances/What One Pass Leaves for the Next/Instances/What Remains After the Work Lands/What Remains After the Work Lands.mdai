@@ -34,7 +34,7 @@ We have yet to see either reader take up the card between those tasks.
 
 ## Reach
 
-On `@Dev Branch`, `a251089e` replaced an earlier task on `@The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. `@The System Is Its Last Commit - Findings - Checks on Saved Files` keeps the result. The TypeScript check now takes the compiler settings and the map from one commit.
+On `@Dev Branch`, `a251089e` replaced an earlier task on `@The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. The TypeScript check takes the compiler settings and the map from one commit. `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See` shows what that means for a newly saved TypeScript file.
 
 Follow the same check from `@B Where Generated Indexes Are Kept - Findings - TypeScript Tools Can Work From an Ignored Map`. The trial passed before `83037935`. The change that settled how the check reads its settings on one card left the other relying on a trial of the earlier code.
 

@@ -288,7 +288,7 @@ Delete the map before each of the installation, the fast `@Quality Gate`, the Ty
 
 ##### One Consumer Uses the Hook
 
-`@Sync Probe Caches` alone uses `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. `@The System Is Its Last Commit` considers the same hook for a served page and notes that it skips fast-forwards.
+`@Sync Probe Caches` alone uses `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. `@Which Version GroveHost Serves - The Collision - When the Server Picks Up a Change` explains why this hook would miss a fast-forward.
 
 #### Outcome
 
@@ -304,11 +304,11 @@ Delete `@Probe Cache`, `@Probe Cache Output` and `@Sync Probe Caches`. In the sa
 
 ##### Remove What Only the Indexes Needed
 
-Remove `_regenerate`, the handling of generated paths and the fields that report a cache. `keep_local_files` and the `excluding` argument in `@Version Control Merge Py Module` then have no use, and neither do the names of the indexes in `@Review a System Term Py Module`. Remove the hook with its last consumer. If a served page needs to follow a commit, `@The System Is Its Last Commit` decides when.
+Remove `_regenerate`, the handling of generated paths and the fields that report a cache. `keep_local_files` and the `excluding` argument in `@Version Control Merge Py Module` then have no use, and neither do the names of the indexes in `@Review a System Term Py Module`. Remove the hook with its last consumer. `@Which Version GroveHost Serves` asks how a running server should take up a change.
 
 ##### Settle Each Mention
 
-Follow each `@Concept Reference` that `@Mdai Linter` reports as broken. Then search every file for "probe cache", "regenerat", `cache_commit` and `generated_paths`, since `@Mdai Linter` passes over plain words. `@Mdai Linter` also skips each `@Concept Reference` in `@The System Is Its Last Commit` and `@C Generated Files in a Merge`. Both cards describe the upkeep, and `@C Generated Files in a Merge` builds a proposal on `@Probe Cache`.
+Follow each `@Concept Reference` that `@Mdai Linter` reports as broken. Then search every file for "probe cache", "regenerat", `cache_commit` and `generated_paths`, since `@Mdai Linter` passes over plain words. `@Mdai Linter` skips each `@Concept Reference` in `@C Generated Files in a Merge`, where a proposal relies on `@Probe Cache`.
 
 ##### Tell Whoever Has Older Work
 

@@ -1,185 +1,105 @@
 # The System Is Its Last Commit
 
-A change to what `@The System` runs or serves can take effect a piece at a time. A `@Visitor` can see one part on save and wait for a restart to see the rest.
+Saving an edit can change what `@The System` runs. Committing a change can still leave it serving an earlier version.
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+Very High
+
+### Understanding Status
+
+Very High
+
+### Plan Status
+
+Partially developed
+
+### Work Status
+
+Partially implemented
+
+### Status Holds Until
+
+Follow one `@Py CLI - Command` from the first file it reads through the last process it starts. Can it run entirely from one commit and still work on the files the author just saved? Keep each further gap here until it needs an investigation of its own.
 
 ---
 
-## Readiness
-
-Needs Pre-Review
-
-Follow one change from save through commit. Can the author and the editor both run the committed check on the file just saved? Try the same approach on the test runners, the extension build and a request to a running server.
-
----
-
-## Outcome
+## Missing Promise
 
 `@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit.
 
-See `@The System - Promises - When a Change Takes Effect`.
+### Decision
+
+`@The User` chose to run each `@Py CLI - Command` as committed, even for its author. An author can inspect a saved file, run code directly or commit it in a `@Trial Work Grove`. Reconsider if the author needs to try a change with another `@Agent` and none of those ways will do.
 
 ---
 
-## Findings
+## Truths
 
 ### Where the Promise Lives
 
-`@Commit a Writeset` takes the paths the author names. `@Version Control - Commit` records them. The promise in `## Outcome` reaches every caller that chooses which version to run or serve.
+`@Commit a Writeset` takes the paths the author names. `@Version Control - Commit` keeps the chosen changes together. `@The System - Promises - When a Change Takes Effect` reaches every caller that chooses which version to run or serve.
 
-### What an Unrelated Commit Can Pick Up
+### The Author Can Work on the Tool Itself
 
-An unrelated rename could once put a saved edit to an `@AI Worldview Tenet` in the index for the next `@Agent`. Undoing the edit left the index untouched. Under `@Grove Version Control - Commit`, `@Sync Probe Caches` now builds the index from the current commit. `@System Probe - Overview` takes names and contents from the current commit unless the caller asks for the files on disk.
+Under `@Py CLI - Dispatch`, a tool can work on saved edits. An author can ask `@Assemble Files` to read its own instructions or use `@Commit a Writeset` to commit a change to itself.
 
-### Sessions and Agents
+### One Version Throughout a Call
 
-`@Start a Session` reads its skill at the commit reached after the update. `@Prepare an Agent` takes its instructions, the application and its charter from one commit. The `@Orchard` supplies its own files at its own commit. In a temporary `@Work Grove`, a sentence added to `@Agent Standard` reached the next bundle only after commit. The `@Grove - Primary` kept the earlier rule.
-
-### Two Definitions in One Commit
-
-At `6f3ba1a8`, `DaySteward.mdai` held the new definition. Reconstructing the bundle at that commit gave the previous definition from `@Cultivar Probe Cache Output`. The next commit, `5cd985ca`, brought them into agreement. `@B Where Generated Indexes Are Kept` asks what we gain for that second commit, the retry if it fails and the special treatment of indexes in a merge.
-
-### Setup and Unattended Work
-
-The last commit now supplies `@Operating System` detection, setup templates, `@IDE` commands and the names `@Stub Artifacts` uses. The same holds for harness detection, model and effort, extension and connector settings, and the providers `@DaySteward Connector Source` accepts. A change to the notifier template stayed out of `@Artifact History` until commit and reinstall.
-
-### Schedules, Tables and Hooks
-
-`@Local Cron Tick`, `@LocalDb Connection`, `@LocalDb Seed` and `@Heading Hook` now use the text `@System Probe` read with each name. An `@Artifact` comes from its commit in `@Artifact History`. Changing a job from every minute to every five left the 11:02 run due until commit. A new database got the new column and row only after commit.
-
-### Checks on Saved Files
-
-`@Check for Forbidden Words`, `@Py Linter`, `@Ts Linter` and `@Ts Gate` now apply committed terms, linter and compiler settings and audit waivers. `@Mdai Linter` still reports a conflict in a rule while the author edits it.
-
-### When the Author Changes the Check
-
-Under `@Py CLI - Dispatch`, a committed command can check a saved file. In a temporary `@Grove`, `@Check for Forbidden Words` flagged `branch` in both `The library branch is open.` and `Which branch carries the change?` Adding `library branch` to `@Branch as a System Term - Allows` cleared the first warning only after commit. Making the same exception in `@Check for Forbidden Words Py Module` cleared it on save. We saw both results through `pycli` and the fast `@Quality Gate` through `py_entry.py`.
-
-### When the Author Changes a Route and Its Server Together
-
-In a temporary `@Grove`, we added a title to the reply from `/api/groves` and a matching header to `@Web Builder Route Server`. A test client got the title alone after save and still got the title alone after we committed both files. A fresh server returned both. Each request started a child that imported the route. The process that added the headers stayed up.
-
-### A Reader That Needs One File
-
-`@Py Lib Py Module Wrapper - CommittedFiles` finds a name and reads its text at one commit. A full `@System Probe` reads every file. In a temporary `@Grove`, adding a 100 MB file raised peak memory from 39 MB to 328 MB.
+A `@Py Module` can move between finding its name and importing it. Look up the name and load the code from the same commit. The next call starts at the latest commit in its own `@Grove`. After an update, installation starts from the version that arrived.
 
 ---
 
-## Open Questions
+## The Collision
 
-### How Should a Running Server Take Up a Change to Itself?
+### When the Instructions Are the Input
 
-In a temporary `@Grove`, a route changed on save. After commit and reinstall the next request ran the route with Uvicorn 0.58.0 while the server still ran its earlier code with 0.54.0. Restarting the service brought both up to date.
+Ask `@Assemble Files` to read `@Assemble Files Py Script Wrapper`. The result gives the text under the stem of the file. In that same file, change `@Assemble Files Py Script Wrapper - Arguments Table - key - Default` from `"stem"` to `"name"` and save.
 
-`@Web Builder Route Server - A Route Runs as the Grove Stands` asks whoever changes the server or a package to run `@Restart a GroveHost Program`. `@GroveHost Arrival` restarts services at installation. Sync leaves a service running when its unit is unchanged. What should bring the server up to date for the first request after a commit in the serving `@Grove`?
+In a temporary `@Grove`, the next call showed the new text. The key changed from `Assemble Files Py Script Wrapper` to `Assemble Files Py Script Wrapper.mdai`. `default_dispatch` in `Local Cron Tick Py Module.py` used the new key too. Undoing the edit took the suffix back off.
 
-### When Do the New Package Versions Go Into History?
+`pycli_parser` in `@Py Script Wrapper Py Module` reads the file beside the script to set the defaults. How can `@Assemble Files` show the author the new default on save and start following it only on commit?
 
-Raising two package requirements left Uvicorn at 0.54.0 and TypeScript at 5.9.3 until commit. In a temporary `@Grove`, the next install took them to 0.58.0 and 6.0.3. It wrote `requirements.lock`, `package.json` and `package-lock.json`. A second install used those files before anyone committed them.
+### What Runs at Startup
 
-Could the author resolve the versions and include the three files in the same `@Commit a Writeset` as the requirements? Then another `@Grove` could install the same versions from that commit. `@C Generated Files in a Merge` asks which of those choices a merge needs to preserve.
+`py_entry.py` reads `.python-version` before loading `@Py CLI`. On Python 3.14, saving `3.15` in that file stopped even `pycli commit_a_writeset_py_script --help`. Asking `@Operating System Py Script` for help can run saved edits to the entry file, the script and its imports.
 
----
+### Finding the Right File
 
-## Decisions
+An editor needs to find a `@Py Module` where its author just moved it. A `@Py CLI - Command` importing it needs the path that goes with the code it runs. Can the lookup proposed on `@B Where Generated Indexes Are Kept` answer both?
 
-### Bring the Existing System Up to the Promise
+Choosing a commit can still leave a reader with two answers. When a `@Cultivar` changes its definition, `@Prepare an Agent` can give the old definition from the index until a second commit brings it up to date.
 
-#### Grounds
+### Running Tests and Building the Extension
 
-`@The User` wants this card to bring `@The System` as close to the promise as we can. Finding the gaps was the first step. Work through them here and discuss each case that needs a decision as it arises.
+The full `@Quality Gate` can run saved changes to tests under pytest and Vitest. `@Install a CoGrove IDE Extension` can put a saved edit to `@CoGrove IDE Extension Startup Ts Script` in the VSIX. Running all three from a copy of the commit still leaves the choice of which installed packages they use.
 
-#### Reconsider When
+### Installing Dependencies
 
-A specific case gives `@The User` a reason to change the promise.
+`@Install Dependencies` can use saved lockfiles even when the requirements stay the same. We intercepted a call to pip that would have used the saved `requirements.lock`. Running offline, npm read the saved `package-lock.json` and reported `entities` 8.1.0 in place of 9.0.0. A second install can use versions the first one wrote before anyone committed them.
 
-### The Author Runs the Same Command
-
-#### Grounds
-
-`@The User` chose to run each `@Py CLI - Command` as committed even for its author. Someone editing a linter should get the same check whether they ask for it or the editor runs it on save. They can try code directly or commit it in a `@Trial Work Grove`. `@The User` declined to restrict inspection or require a report of every uncommitted change at `@Start a Session`.
-
-#### Reconsider When
-
-An author needs to try a command with another `@Agent` and cannot do so in a `@Trial Work Grove`.
-
-### Finish Each Operation With the Version It Started From
-
-#### Grounds
-
-A file can move between finding its name and opening it. Take both from one commit. Each new call starts at the last commit in its own `@Grove`. After an update, installation starts from the version that arrived.
-
-#### Reconsider When
-
-An operation needs a change made partway through it and cannot start a fresh read.
-
-### A Commit Changes What Its Own Grove Serves
-
-#### Grounds
-
-`@The User` included each `@GroveHost Site`. A local commit leaves a deployed copy alone. `@Sync a Remote Machine` brings a `@Release` from the `@Main Branch` to that copy on request. `@The User` strongly advises against developing over SSH in the serving copy.
-
-#### Reconsider When
-
-An author needs to commit in the serving `@Grove` while keeping an earlier version online.
+When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@C Generated Files in a Merge` asks which of those choices a merge must preserve.
 
 ---
 
-## Work
+## Plan
 
-### Close the Remaining Gaps
+Try selecting the commit before `py_entry.py` runs. Follow that choice through discovery, argument parsing, imports and child processes. Check the installed launcher, the editor, `Local Cron Switch Py Module.py`, `Local Cron Tick Py Module.py` and `@Create a Grove Py Module`.
 
-#### Current State
+A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
-##### A Command Can Still Run a Saved Edit
+`@Which Version of the Linter Runs` asks how a tool can check a saved edit to its own rules without applying it. `@Which Version GroveHost Serves` asks how a process already running can take up the latest commit for its next request.
 
-Asking `@Operating System Py Script` for help ran saved edits to the script and an imported module. The installed launcher also ran an edit to `py_entry.py` as soon as it was saved.
+---
 
-##### One Command Ran From a Copy of the Commit
+## Checks
 
-In a temporary `@Grove`, a copy of the installed launcher chose the last commit before starting `py_entry.py`. Running `pycli -C` from outside that `@Grove` picked up changes to the entry file, script, wrapper and module only after `@Commit a Writeset` ran through that copy.
+Edit the default key again. Call `@Assemble Files` from outside the `@Grove` with `pycli -C`. Only the text should change on save. Commit through that same launcher. The next call should give the new key.
 
-The first run missed `@User Profile`. Taking the module’s path relative to the copy and looking up the profile at that path in the original `@Grove` restored it.
+Run `@Prepare an Agent` from a copy of the commit. Does it still find the `@User Profile` in the original `@Grove`? Looking for it beside the copied code loses it.
 
-#### Outcome
-
-##### Each Change Takes Effect at Commit
-
-The next command or request after a save still runs the earlier version. The next one after commit gets the change.
-
-#### Work
-
-##### Start a Command
-
-Choose the commit before `py_entry.py` runs. Use it through discovery, argument parsing, imports and child processes. Cover the installed launcher, `@Pycli Invoke`, `@Local Cron Switch`, `@Local Cron Tick`, `@Create a Grove Py Module` and `@GroveHost Program Py Module`. Keep the first `@Coding Agent Harness Instruction File` to directions for starting. The harness reads it before any command runs.
-
-`@B Where Generated Indexes Are Kept` asks for a new or moved Python module to import before commit. In the trial under `### When the Author Changes the Check`, `pycli` ran the edited module even after we moved it without committing either change. An editor can find the saved file. A command needs to look up the name where it gets the code it runs.
-
-##### Run Tests and Build the Extension
-
-pytest and Vitest ran saved edits. A saved edit to `@CoGrove IDE Extension Startup Ts Script` reached the VSIX. In a clean checkout at the last commit, all three picked up the edits only after commit. Give the test runners in the full `@Quality Gate` and the build in `@Install a CoGrove IDE Extension` the files from one commit. The trial reused installed packages. Check a package change too.
-
-##### Install Dependencies
-
-`@Install Dependencies` collects committed requirements. With the same ranges, pip was handed the saved `requirements.lock` and npm read the saved `package-lock.json`, reporting `entities` 8.1.0 in place of 9.0.0. The trial intercepted pip and ran npm offline. Give each installer the lock from the same commit as the requirements. Check both a repeat install and a change that needs new versions.
-
-##### Serve a Page and Its Routes
-
-Caddy served a saved page. A link to a committed copy kept the edit out. Switching the link after commit worked without reload and kept the password prompt. Putting `.cache` directly in the public path gave a 404. Include the `@Heirloom` placeholder.
-
-Switching the link left `@Web Builder Route Server` on the earlier title at `/api/groves`. In a trial, `build_app(run_route=…)` chose the copy at the start of each request and the next request got the new title. `@Orchard Directory Web Builder Site` returned 500 until it could read `.cache/grovehost-sites.json` written by sync in the serving `@Grove`.
-
-Bring `@GroveHost Site Standard - Served Where It Sits`, `@GroveHost Router` and `@Web Builder Route Server - A Route Runs as the Grove Stands` into line with the result.
-
-#### Checks
-
-##### Try One Ordinary Change
-
-Compare the same use before the edit, after saving and after committing. Check help, the profile, which test runs, the versions given to pip and npm, and the contents of the VSIX. Run the same check from the terminal and through `@Py CLI - Extension Consumer Contract`. Both should see the new sentences from `### When the Author Changes the Check` on save. Whether the allowance is in the term or in the code, both should keep the two warnings until commit, then clear just the first.
-
-##### Follow a Request Across a Commit
-
-Test a local commit, a merge and a fast-forward. A fast-forward skips `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. The earlier request can finish on its version. The next gets the new page and route. Do the title and header first appear together on that request? Check the password, the files a `@Visitor` can reach and a change to the synced site list.
+Change a package requirement alongside a test and the extension. Which versions do a fresh install and a repeat install give to the test runners and the build? Can a second `@Grove` reproduce the result from that commit?
