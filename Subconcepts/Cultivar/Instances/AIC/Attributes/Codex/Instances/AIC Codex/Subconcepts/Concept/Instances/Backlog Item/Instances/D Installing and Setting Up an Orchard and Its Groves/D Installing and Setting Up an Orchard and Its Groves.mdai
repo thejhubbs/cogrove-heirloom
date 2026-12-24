@@ -1,6 +1,6 @@
 # D Installing and Setting Up an Orchard and Its Groves
 
-The directions that get an `@Orchard` and each `@Grove` in it ready for work disagree where they meet.
+Setting up an `@Orchard` can feel intimidating even when every step works.
 
 ---
 
@@ -12,15 +12,13 @@ The directions that get an `@Orchard` and each `@Grove` in it ready for work dis
 
 Needs Initial Research
 
-The findings below come from reading the directions. Follow the whole path on a fresh clone of the `@Orchard` and again for a `@Grove` planted later, and add each place where one step contradicts or undoes another.
+The findings below come from reading the directions. Follow someone from a fresh clone of the `@Orchard` to their first working `@Grove`, then through adding another `@Grove` later. Where do they hesitate? What do they worry might go wrong? When do they start looking forward to what they can build?
 
 ---
 
 ## Outcome
 
-Someone can follow the directions from a fresh clone of the `@Orchard` to a working `@Grove`, and again for each `@Grove` planted later, without meeting two directions that disagree. `@The User` hears each question once, at the point where the answer is first needed, and only where this copy needs the answer.
-
-A personal service can be skipped during setup and chosen later in the application that uses it. The serving `@Heirloom` and the first application learn the name and purpose the owner chose. If the owner skips the charter, neither inherits the purpose of the computer the clone came from.
+Setting up an `@Orchard` should be easy, almost fun.
 
 ---
 
@@ -62,6 +60,10 @@ At `83040b6f` the shared dependency list included Gmail, Google Calendar and Goo
 
 ## Open Questions
 
+### Which Choices Feel Risky?
+
+Suppose `@The User` keeps the suggested name, skips the `@Charter` and leaves a personal service for later. Can they tell what will still work, which choices they can change and how to pick up where they left off? What would make them comfortable trying?
+
 ### Which Comes First, the Computer's Name or the Harness?
 
 The order decides which steps run under a folder name that may change. Proposal: name the computer first. Naming needs no first read, so the reason the harness goes early still holds after it. A name settled first spares each later step the work under `@Rename a Grove - Provides a Heading Hook - Relies on the Name`. In either order a new name moves the folder the `@Agent` works in, so setup reopens the `@Grove` partway through.
@@ -72,7 +74,7 @@ Each section names its own place today, so a new section has to know the others 
 
 ### Where Should Each Question to `@The User` Be Asked?
 
-`ORCHARD.md` asks for the name and purpose of the computer, `@Install a Grove Skill - The Steps - Ask Once` asks for the commit identity and the `@Heirloom - Channel`, and `@Set Up a Grove - Promises - Asked Once` covers the rest. The answer decides whether `@The User` is asked once for the whole path or once at each stage.
+`ORCHARD.md` asks for the name and purpose of the computer, `@Install a Grove Skill - The Steps - Ask Once` asks for the commit identity and the `@Heirloom - Channel`, and `@Set Up a Grove - Promises - Asked Once` covers the rest. Can each question wait until a copy needs the answer? If setup asks again, how would `@The User` know whether their first answer took effect?
 
 ### What Belongs in Every Starting Copy?
 
@@ -80,11 +82,11 @@ Which promises should travel with any `@Orchard`, and which belong to the publis
 
 ### When Should the Owner Supply a Purpose?
 
-The starting copy could include an empty charter or let `@Set Up a Grove` offer one. Both choices need to work when the owner keeps the suggested name and skips the charter.
+The starting copy could include an empty charter or let `@Set Up a Grove` offer one. If the owner keeps the suggested name and skips the charter, do the serving `@Heirloom` and the first application both use that name and leave the previous owner's purpose behind?
 
 ### What Does Someone Who Skips a Personal Service Still Have to Set Up?
 
-On the next fresh Mac setup, compare the serving copy with a working application. Which prompts and warnings follow a real requirement, and which appear just because `@DaySteward` or `@Local Cron` ships with both?
+On the next fresh Mac setup, skip a personal service and try choosing it later in the application that uses it. Which prompts and warnings follow a real requirement, and which appear just because `@DaySteward` or `@Local Cron` ships with both?
 
 ---
 
