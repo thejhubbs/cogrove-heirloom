@@ -102,7 +102,13 @@ Discovery, imports and the adjacent `@Executable Wrapper` used the copy. The int
 
 We paused after discovery and committed a change to the application `@Spec`. The old code ran, but `@Py Lib Py Module Wrapper - CommittedFiles` read the newer `@Spec`. Giving the reader the commit chosen at startup kept the original `@Spec` for that call. The next call read the new one.
 
-Bring the choice of folder and commit back to `@Which Version of a Command Runs`. The trials used a separate launcher. The installed launcher and the editor still open the saved `py_entry.py`.
+### Start Before Installation
+
+Under `@Install a Grove`, the first call can come before `pycli` or `.venv` exists. In a temporary clone we put only `@Git` and Python on PATH. A short Python invocation asked `@Git` for the worktree and commit, read a prototype `pycli_launcher.py` from that commit and passed it both answers.
+
+With broken drafts of the launcher, `py_entry.py` and `py_bootstrap.py`, `@Check a Grove` identified the right folder and reported the missing launcher and environment. We reached help for `@Install Dependencies` without installing anything.
+
+For `@Which Version of a Command Runs`, how little must the installed launcher, the editor and the first install agree on to start the committed code? Each still opens the saved `py_entry.py` today.
 
 ---
 
