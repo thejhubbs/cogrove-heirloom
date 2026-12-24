@@ -74,9 +74,9 @@ When a requirement changes, should the author resolve the versions and commit th
 
 ## Plan
 
-In `@Which Version of a Command Runs - Plan - The First Read`, the caller chose a folder and a commit before starting the code. `@Generated Indexes Take a Second Commit` found that file names alone supplied every import path. Can a call get those names from the same commit as the code while the editor keeps the paths the author saved?
+In `@Which Version of a Command Runs - Plan - The First Read`, the caller chose a working folder and its commit. Keeping a copy of that commit through dispatch let Python import a file even after a move. `@Generated Indexes Take a Second Commit` can use the paths in that copy for imports while the editor follows the paths the author saved.
 
-Follow a call through `Local Cron Switch Py Module.py` and one through `@Create a Grove Py Module`. Which `@Grove` supplies the code when one starts work in another?
+Changing interpreters to finish a call kept the original choice. Starting another `@Py CLI - Command` made a fresh choice in its destination. In the trial, both `@Create a Grove Py Module` and a job in `Local Cron Tick Py Module.py` could take up a new commit while the caller kept running.
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
