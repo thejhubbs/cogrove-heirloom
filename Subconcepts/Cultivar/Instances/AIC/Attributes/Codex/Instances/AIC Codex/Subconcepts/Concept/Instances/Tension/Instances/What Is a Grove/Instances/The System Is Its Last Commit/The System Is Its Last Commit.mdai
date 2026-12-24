@@ -58,7 +58,7 @@ A saved edit can change which arguments Python accepts or which code it runs. `@
 
 ### Finding the Right File
 
-An editor needs to find a `@Py Module` where its author just moved it. A `@Py CLI - Command` importing it needs the path that goes with the code it runs. Can the lookup proposed on `@B Where Generated Indexes Are Kept` answer both?
+An editor needs to find a `@Py Module` where its author just moved it. A `@Py CLI - Command` importing it needs the path that goes with the code it runs. Can the lookup proposed on `@Generated Indexes Take a Second Commit` answer both?
 
 Choosing a commit can still leave a reader with two answers. When a `@Cultivar` changes its definition, `@Prepare an Agent` can give the old definition from the index until a second commit brings it up to date.
 

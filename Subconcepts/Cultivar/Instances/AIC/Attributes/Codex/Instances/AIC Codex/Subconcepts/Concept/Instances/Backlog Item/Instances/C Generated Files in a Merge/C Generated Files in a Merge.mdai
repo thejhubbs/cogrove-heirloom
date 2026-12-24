@@ -58,7 +58,7 @@ During the investigation, the renderer produced six entries in `.vscode/extensio
 
 ### Which Generated Files Belong in the History?
 
-One proposal commits a generated file only when something reads it before code in the `@Grove` can run, as GitHub reads `README.md`, or when the file records a choice that running the generator again could change, as a lockfile does. `@B Where Generated Indexes Are Kept` takes the indexes and `tsconfig.paths.json` out of the history.
+One proposal commits a generated file only when something reads it before code in the `@Grove` can run, as GitHub reads `README.md`, or when the file records a choice that running the generator again could change, as a lockfile does. `@Generated Indexes Take a Second Commit` takes the indexes and `tsconfig.paths.json` out of the history.
 
 ### When Can a Merge Replace a File?
 

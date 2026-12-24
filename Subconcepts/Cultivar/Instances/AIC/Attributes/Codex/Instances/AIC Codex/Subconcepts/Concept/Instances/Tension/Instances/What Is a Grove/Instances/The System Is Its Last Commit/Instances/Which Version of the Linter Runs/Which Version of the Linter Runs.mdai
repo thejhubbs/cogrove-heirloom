@@ -74,7 +74,7 @@ Adding `library branch` to `@Branch as a System Term - Allows` cleared the warni
 
 In `Ts Gate Py Module.py`, `_tsc_findings` takes the compiler settings and `tsconfig.paths.json` from one commit. It checks the TypeScript files in the working folder. A new file can be there and still have no entry in the map.
 
-In a trial, `tsc` resolved a new import with a map built from the saved files. The fast check used the committed map and reported the import missing. `@B Where Generated Indexes Are Kept` needs to know which files the map must describe.
+In a trial, `tsc` resolved a new import with a map built from the saved files. The fast check used the committed map and reported the import missing. `@Generated Indexes Take a Second Commit` needs to know which files the map must describe.
 
 ### A Draft Can Hide a Broken Link
 
@@ -112,7 +112,7 @@ Use the chosen commit's files for discovery and every check in both tiers, inclu
 
 Take one `@Artifact History` snapshot from the original folder for the run. A `@Work Grove` supplies its planted or refreshed snapshot. Give `@System Probe` the shared and private files together. Make the same names and bytes available to readers that open paths, including the second read in `@Mdai Linter`. Keep private files local, clear the copy after the run and report a read failure.
 
-Run Ruff, ESLint, `tsc`, tests and audits with their sources, settings and lockfiles in the chosen tree. Replace the links back to the working folder in `_tsc_findings`. Under `@B Where Generated Indexes Are Kept`, build the local map from that tree's names. The editor still needs to refresh its map of saved names on a move, even when saves stop starting the fast check.
+Run Ruff, ESLint, `tsc`, tests and audits with their sources, settings and lockfiles in the chosen tree. Replace the links back to the working folder in `_tsc_findings`. Under `@Generated Indexes Take a Second Commit`, build the local map from that tree's names. The editor still needs to refresh its map of saved names on a move, even when saves stop starting the fast check.
 
 Change `@Quality Gate - Whole Coverage`, `@Linter - Contract` and `@Linter Py Module Wrapper` with the tests that expect saved sources or a saved `@System Term`. Retire the draft warning in `@CoGrove Gate` and its test. Keep `@Check for Forbidden Words` as advice on the writeset, reading the paths and terms from the commit just made even if the author has already started editing again.
 

@@ -1,4 +1,4 @@
-# B Where Generated Indexes Are Kept
+# Generated Indexes Take a Second Commit
 
 Each shared change can need a second commit because the history holds indexes generated from the files beside them.
 
