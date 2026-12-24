@@ -16,17 +16,15 @@ High
 
 ### Plan Status
 
-Investigations identified
+Startup tried in temporary copies
 
 ### Work Status
 
-Ready for planning
+Ready for review
 
 ### Status Holds Until
 
-Start with `@Which Grove a Command Works In`. Can we change where Python loads code without changing which `@Grove` the call acts on?
-
-Trace each path under `### Current Investigations` to the point where a saved edit can change what runs. Identify where the callers can choose the commit once and how that choice reaches the last child process.
+Review `### The First Read`. What must the installed callers and the `@Grove` agree on? How can an author commit a repair when the latest commit cannot start `@Commit a Writeset`?
 
 ---
 
@@ -42,6 +40,10 @@ A `@Py CLI - Command` takes its definition and implementation from the last comm
 
 Under `@Py CLI - Dispatch`, the latest commit when the call begins supplies both the path to each `@Py Module` and the code Python imports from it. A later commit takes effect on the next call.
 
+### Before Installation
+
+`@Install a Grove` can start without `pycli` or a `.venv`. Under `@Py CLI - Extension Consumer Contract`, the editor also works without `pycli` on PATH. Once installed, the same launcher and the same editor extension serve many `@Grove`s.
+
 ### A Call Can Work on Uncommitted Changes
 
 `@Commit a Writeset` needs the files the author saved in the chosen `@Grove`. Running the committed code still has to leave those files within reach.
@@ -50,19 +52,53 @@ Under `@Py CLI - Dispatch`, the latest commit when the call begins supplies both
 
 ## The Collision
 
+The installed launcher, the editor and `@Install a Grove Skill` all start the saved `py_entry.py`. By the time it can ask for its own committed version, Python is already running the draft.
+
 Saving a change to `.python-version` from `3.14` to `3.15` stopped even `pycli commit_a_writeset_py_script --help` on Python 3.14. In another trial, asking `@Operating System Py Script` for help ran saved edits to `py_entry.py`, the script and its imports.
 
 In a `@Trial Work Grove`, we asked `@Assemble Files` to read `Heirloom Grove.mdai` before an edit, after saving and after committing. We left the input file untouched. Saving `"name"` in place of `"stem"` under `@Assemble Files Py Script Wrapper - Arguments Table - key - Default` changed the reply key from `Heirloom Grove` to `Heirloom Grove.mdai`. Both `pycli -C` and a direct call through `py_entry.py` picked up the new default on save. Committing the change made no further difference.
 
-Where does each caller first let a file in the working folder decide what runs?
+The same problem reaches the install itself. A draft of `pycli_launcher.py` made `@Check a Grove - Checks - launcher` warn that the installed copy differed even though it matched the commit. Building the Python package from the working folder put the draft in the package.
+
+How little does a caller need to know to start the first committed file?
 
 ---
 
 ## Plan
 
+### The First Read
+
+In temporary copies, the callers agreed on the name of one file, how to recognize it and how to start it.
+
+1. From the caller’s starting folder, ask `@Git` for the root of the `@Version Control Worktree` and its current commit. `@Which Grove a Command Works In` follows that choice through the call.
+2. Read `py_entry.py` at that exact commit. Stop if the file is missing or its first line does not identify an entry the caller understands.
+3. Start it with Python, giving it the folder, commit and original arguments.
+
+The committed entry arranged the files for the run, checked the Python version and chose which calls could run before installation. Each `@Grove` could change those rules in its own next commit.
+
+### Change What Can Run Before Installation
+
+For the trial alone, we edited `py_entry.py` to allow `@System Probe` before the `.venv` exists. We tried the same call three ways.
+
+- From Python with only `@Git` and Python on PATH.
+- Through a separately installed `pycli` with `-C` pointing into the chosen folder.
+- Through the editor’s TypeScript caller under Node with the same startup code built in and no `pycli` on PATH.
+
+All three refused the call before the edit and after saving. After commit all three returned the same 1,477 `@System Probe - Record`s. The same callers still refused in a second copy at the earlier commit. Nothing was reinstalled. Today’s editor caller picked up the change on save.
+
+We paused all three after choosing the commit and committed another change before they read the entry. Each finished under the earlier rule and took up the change on its next call.
+
+In a fresh clone, a shell read the committed entry even with broken drafts of `pycli_launcher.py`, `py_entry.py` and `py_bootstrap.py`. `@Operating System Py Script` filed the `@Artifact` for the detected `@Operating System`. `@Check a Grove` reported the missing launcher and `.venv`. With the package tools and local caches available, `@Install Dependencies` installed the locked packages. The next check used the new `.venv`.
+
+### Where the Agreement Ends
+
+Today’s `py_entry.py` expects to start from disk beside `py_bootstrap.py`. The trial callers refused that older entry. Today’s installed launcher still ran the draft in a newer copy. How should we introduce the change when the callers and the `@Grove` can update separately?
+
+In a temporary `@Work Grove`, `@Commit a Writeset` committed a broken entry. Saving the repair left both `@Check a Grove` and `@Commit a Writeset` unable to start. In a separate repair trial we explicitly chose a working commit to run `@Commit a Writeset` in the affected folder. It committed just the repair and left an unrelated draft alone. What should an author be able to do when the latest commit cannot start?
+
 ### Current Investigations
 
-- `@Which Grove a Command Works In` tried choosing the folder and its commit together. How can the installed launcher and the editor share that step before either opens `py_entry.py` or reads `.python-version`?
+- Can `@Py CLI - Install` build the launcher from the chosen commit and `@Check a Grove` check it against that version? Reading the committed launcher in the trial cleared the warning while the draft stayed open.
 - Can adding, moving or deleting a `@Py Script Wrapper` or `@Py Service Wrapper` change the names `@Py CLI Py Module Wrapper - discover_py_cli_commands` offers before commit?
 - How can `@Py Script Wrapper Py Module Wrapper - pycli_parser` take argument names, defaults and help from the same commit as the script?
 - Which copy of the script or service does `@Py CLI Py Module Wrapper - dispatch` start? Can `py_bootstrap.py` keep imports at that commit both when it finds a cached path and when it searches the folder?

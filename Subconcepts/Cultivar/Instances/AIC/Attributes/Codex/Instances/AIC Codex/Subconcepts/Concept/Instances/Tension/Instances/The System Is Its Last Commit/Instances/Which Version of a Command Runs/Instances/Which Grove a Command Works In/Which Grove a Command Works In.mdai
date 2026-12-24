@@ -16,7 +16,7 @@ High
 
 ### Plan Status
 
-Two approaches tried
+Folder selection tried through dispatch
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Ready for review
 
 ### Status Holds Until
 
-Find one way for the installed launcher and the editor to choose the folder and commit before either opens the saved `py_entry.py`. Keep the editor working without `pycli` on PATH under `@Py CLI - Extension Consumer Contract`.
+Review the editor’s choice when it cannot identify the `@Grove` of the file in view. When may it choose another folder in the window?
 
 ---
 
@@ -78,13 +78,17 @@ How can the caller keep its choice of folder while taking the code from one comm
 
 ### Choose the Folder and Its Commit Together
 
-Try the nearest `@Version Control Worktree` as the boundary. Check that its commit holds both entry files. If it cannot run the call, stop there. A `@Tended Codebase` also has its own history.
+Try the nearest `@Version Control Worktree` as the boundary. A `@Tended Codebase` has its own history too. If its commit has no recognizable entry, stop there.
 
-`@Version Control Worktree Py Module Wrapper - worktree_root` kept finding `pocket` through all three moves. Checking the committed paths ruled out a separate repository with both files present only as drafts.
+`@Version Control Worktree Py Module Wrapper - worktree_root` kept finding `pocket` through all three moves. An installed prototype kept preparing `pocket` with its own snapshot and interpreter. It stopped in an empty repository and in one with unrelated files of the same names.
+
+The editor chooses a folder before it asks Python to run. Even with the prototype, moving `Subconcepts/` still gave us the enclosing folder’s profile. Stopping the editor’s search at the first worktree left it with no index for `pocket` until the folder returned. It also kept the editor from recognizing the temporary copy below as another `@Grove`.
+
+In a simulated window with both folders open, `activeRoot` in `CoGrove IDE Extension Startup Ts Module.ts` then tried the first folder in the window. With a file from `pocket` still in view, the request for the full `@Quality Gate` went to the `@Grove - Primary`. Reserving that fallback for a window with no active document stopped the request. Restoring `Subconcepts/` let the same request reach `pocket` again.
 
 ### Give the Code a Place Inside the Chosen Folder
 
-A temporary launcher copied the files of that commit before starting `py_entry.py`. Passing the chosen folder explicitly to each Python process worked. Placing the copy under `@Grove - Cache` also worked and let each process read both answers from the location of `py_bootstrap.py`.
+In the trial, the committed `py_entry.py` made a temporary copy of the files at the chosen commit. Passing the chosen folder explicitly to each Python process worked. Placing the copy under `@Grove - Cache` also worked and let each process find both the folder and the commit from the location of `py_bootstrap.py`.
 
 ```text
 pocket/
@@ -102,19 +106,19 @@ Discovery, imports and the adjacent `@Executable Wrapper` used the copy. The int
 
 We paused after discovery and committed a change to the application `@Spec`. The old code ran, but `@Py Lib Py Module Wrapper - CommittedFiles` read the newer `@Spec`. Giving the reader the commit chosen at startup kept the original `@Spec` for that call. The next call read the new one.
 
-### Start Before Installation
+### What the Caller Needs
 
-Under `@Install a Grove`, the first call can come before `pycli` or `.venv` exists. In a temporary clone we put only `@Git` and Python on PATH. A short Python invocation asked `@Git` for the worktree and commit, read a prototype `pycli_launcher.py` from that commit and passed it both answers.
+`@Which Version of a Command Runs - Plan - The First Read` tried starting the same committed entry from the terminal, the editor and a fresh clone. The entry could decide where to put the code while the work stayed in the caller’s folder.
 
-With broken drafts of the launcher, `py_entry.py` and `py_bootstrap.py`, `@Check a Grove` identified the right folder and reported the missing launcher and environment. We reached help for `@Install Dependencies` without installing anything.
+Under Node with a stand-in for the editor API, `@CoGrove IDE Grove Root` ran `@System Probe` on the saved files and the fast `@Quality Gate` through that entry. The result stayed in the chosen folder after the temporary code was gone.
 
-For `@Which Version of a Command Runs`, how little must the installed launcher, the editor and the first install agree on to start the committed code? Each still opens the saved `py_entry.py` today.
+We moved a whole installed clone to another parent folder. The editor’s `@System Probe`, `pycli -C` from outside the clone and `@Prepare an Agent` from inside it all found the new location and ran with its `.venv`.
 
 ---
 
 ## Checks
 
-Repeat the three moves in a nested `@Work Grove`. Can either caller reach the enclosing folder by mistake? Can a temporary copy under `.cache/` pass for another `@Grove`? Both lookups recognized the copy as one in the trial.
+Repeat the three moves in a nested `@Work Grove` with both folders open in a live editor. Ask for the full `@Quality Gate` while viewing a file from `pocket`, then with no active document. Where does each request go? Can a temporary copy under `.cache/` pass for another `@Grove`?
 
 Start from a subfolder, from elsewhere with `pycli -C` and from the editor. Does each call keep its folder through a change of interpreter and dispatch? Move the whole `@Grove` and try again.
 
