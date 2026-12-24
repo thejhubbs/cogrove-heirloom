@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Try `@What DaySteward Knows About Permission` first. The plan is ready for review when we can take the permission instructions out of each case and still describe the whole job.
+Try `@Create a Remote Repository` next, including a run that stops halfway. The plan is ready for review when we can take the permission instructions out of each case and still describe the whole job.
 
 ---
 
@@ -62,8 +62,6 @@ Allowing an unwritten yes would get the copy made. Keeping “before the first c
 
 ## Plan
 
-### On This Card
-
 Leave each permission to `@AI Risk Acceptance`. Outside it, keep only the tag and the description of the work.
 
 | Where permission comes up | What belongs to the work |
@@ -76,13 +74,11 @@ Leave each permission to `@AI Risk Acceptance`. Outside it, keep only the tag an
 | `@Coding Agent Harness - Takes Part in Grove Setup`, `@Set Up a Remote Machine` and `@Sync a Remote Machine` discuss `@Grove Access`. | Which powers the harness has and which installations need root. |
 | `@AIC Digest` repeats how to handle a refusal and when to verify a message. | Who commissions the work and which decisions belong to `@The User`. |
 
-### On Its Own Card
-
-`@What DaySteward Knows About Permission` follows one inbox from setup to a suggested reply. A single paragraph tells DaySteward when to clear the suggestion and when an `@Agent` may send the reply. Only the first decision belongs to DaySteward.
-
 ---
 
 ## Checks
+
+In `DaySteward Correspondence Matter.mdai`, declining a suggestion clears it. If `@The User` keeps the draft for their own use, the next Brief still lists the conversation. DaySteward can tell the two apart without knowing whether the `@Agent` may send mail.
 
 Try `@Create a Remote Repository - A Run That Stops Halfway`. The saved address identifies the repository. The remaining steps are the same whether the `@Agent` can continue now or has to stop.
 

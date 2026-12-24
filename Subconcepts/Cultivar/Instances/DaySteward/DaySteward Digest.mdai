@@ -18,7 +18,7 @@ A `@DaySteward RegisterBook` keeps one kind of information, such as messages, an
 
 #### `@DaySteward Inbox`
 
-`@DaySteward Inbox` keeps messages by conversation. A `@DaySteward Correspondence Matter` follows one conversation across sources and lists the actions `@The User` could take.
+`@DaySteward Inbox` keeps messages by conversation. A `@DaySteward Correspondence Matter` follows one conversation across sources and lists the actions `@The User` could take. A reply suggested during a sync stays with the conversation as a draft.
 
 #### `@DaySteward Calendar`
 
@@ -31,10 +31,6 @@ A `@DaySteward RegisterBook` keeps one kind of information, such as messages, an
 ### `@Sync DaySteward RegisterBooks` Only Reads
 
 A sync brings in new messages and events without changing their sources. `@Local Cron` starts each sync while the `@Local Cron Switch` is on.
-
-#### `@The User` Approves What Goes Out
-
-A reply that `@DaySteward` suggests is a draft, and is sent only once `@The User` approves it.
 
 ### What `@The User` Sees
 

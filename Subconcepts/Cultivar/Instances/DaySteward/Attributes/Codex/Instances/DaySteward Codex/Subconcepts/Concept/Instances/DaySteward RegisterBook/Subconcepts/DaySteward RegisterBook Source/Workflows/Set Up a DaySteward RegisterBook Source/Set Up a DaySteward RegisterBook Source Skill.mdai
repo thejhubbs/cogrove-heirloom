@@ -68,10 +68,6 @@ Follow the setup instructions in the `@Spec` for the chosen `@Variant`. For a `@
 
 If signing in requires a new `@AI Session`, follow `### Commit the Choices` for the declarations already complete and stop here. The next run of this `@Skill` can resume from those declarations. Signing in may require a new `@AI Session` when a connector was enabled after the current `@AI Session` began.
 
-### Raise What a Sync Takes
-
-Every later read uses each permission that `@Sync DaySteward RegisterBooks` carries as a `@Tag Hook - Tag`. Check that each acceptance covers this source. Raise any uncovered risk with `@The User` under `@AI Risk Acceptance - When to Raise a Risk - Raised Ahead`. Leave any refusal unwritten. Stop before setting up the read if any permission still lacks an acceptance covering those later reads.
-
 ### Write Its `@Artifact`
 
 Write the `@Artifact` in the `Artifacts/` folder of the chosen `@Variant` using its `@File Template`. For a linked account, put its `@Concept Reference` under `Account`. A source called `Personal Inbox` can refer to an account called `Personal Mail Account`. Leave out `Connector` in that case.
@@ -94,9 +90,9 @@ For messages, ask `@The User` whether the first read should include the sourceâ€
 
 When the first read will need a dispatch, settle any missing `@Coding Agent Harness - Declaration of Use - Default` with `@The User` before committing.
 
-Before submitting a changed file, verify it still holds just what this setup wrote. Use `@Commit a Writeset Py Script Wrapper` for the files changed here. Include each changed declaration for the source, the linked account, the book and the harness, along with any new or extended `@AI Risk Acceptance`. Keep private names out of the message. Leave `@Env File` out of the submission.
+Before submitting a changed file, verify it still holds just what this setup wrote. Use `@Commit a Writeset Py Script Wrapper` to submit the changed declarations for the source, the linked account, the book and the harness together. Keep private names out of the message. Leave `@Env File` out of the submission.
 
-For each submission, check that `artifact_history.paths` accounts for every submitted file and `artifact_history.committed` gives a private commit. On a refusal, missing confirmation or error, stop before opening or dispatching a read. Name the paths still to commit and why. In a `@Work Grove` leave the choices for retirement and run the first read in the `@Grove - Primary` once the choices take effect there.
+For each submission, check that `artifact_history.paths` accounts for every submitted file and `artifact_history.committed` gives a private commit. If the save fails or you cannot confirm it, stop before opening or dispatching a read. Name the paths still to commit and why. In a `@Work Grove` leave the choices for retirement and run the first read in the `@Grove - Primary` once the choices take effect there.
 
 ### Run the First Read
 
@@ -108,7 +104,7 @@ When `@The User` chooses to start fresh with a message source, mark the starting
 
 For every other first read, take the committed default that `@Coding Agent Harness Py Module Wrapper - instance_path` gives with no preference. Dispatch `@Sync a DaySteward RegisterBook Source Skill` for this source through `@Dispatch an Agent Py Script Wrapper`. Pass the name of that harness explicitly as `--preference`, even when the current `@AI Chat` uses another harness. Set `--timeout` below the maximum time the `@Coding Agent Harness` allows for one `@Command - Run`. The first read runs just like later reads, so a failure here would recur on each later read.
 
-If the dispatched `@Agent` cannot verify the account or finish the read, use `--error` unless the failure was already saved. Preserve the last successful read. Tell `@The User` which harness still needs access, and stop.
+If the dispatched `@Agent` cannot verify the account or finish the read, use `--error` unless the failure was already saved. Preserve the last successful read. Tell `@The User` which harness tried the read and why it failed. End here.
 
 Write each matter and note from the reply as described in `@DaySteward Correspondence Matter - Writing` and `@DaySteward Note - Writing`. Commit the matters and notes you wrote and verify the private save as in `### Commit the Choices` before advancing the read. To close the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--read` and the JSON from the reply. Correct any obvious mistake in JSON that `--read` rejects. If `--read` rejects the JSON and you see no obvious mistake, use `--error` to mark the read as failed.
 
@@ -120,7 +116,7 @@ Show `@The User` what the first read brought in and adjust the preferences toget
 
 The choices that guided the read are in `@Artifact History`. `@The User` knows where the next read begins. An `@Agent` applying the preferences can tell what to include or exclude for this source and which general rules still apply.
 
-Each permission the sync needs has a written acceptance covering this source before the read. You completed the setup required by the `@Spec` for the chosen `@Variant`. No secret passed through `@AI Chat`.
+You completed the setup required by the `@Spec` for the chosen `@Variant`. No secret passed through `@AI Chat`.
 
 A new source has a completed first read, a fresh starting time or a reported failure. An existing source keeps its history. `@The User` knows which sign-ins or answers are still needed.
 

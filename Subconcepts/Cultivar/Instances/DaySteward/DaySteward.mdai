@@ -16,9 +16,9 @@ Gathers what needs the attention of `@The User` into their `@Grove` and brings e
 
 What reaches `@The User` from outside the `@Grove`, is gathered in their `@Grove`.
 
-### `@The User` Decides
+### What Stays in the `@Grove`
 
-Nothing is sent, and nothing outside the `@Grove` is changed, without the explicit approval of `@The User`.
+A sync leaves each source as it was. Drafting a reply, marking an event as Attending and editing a copy of a note change only what the `@Grove` keeps. Sending a reply or changing anything at the source is a separate task.
 
 ### Nothing Goes Quiet
 
