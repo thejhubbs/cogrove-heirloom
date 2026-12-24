@@ -6,15 +6,21 @@ A fast run of the `@Quality Gate` started after a slow run can cause issues.
 
 ## Overview
 
-### Researched Status
+### Researched Status 
+
+[ How much have we already looked and verified there **is** an issue here ]
 
 Fully
 
 ### Understanding Status
 
+[ How much we understand what needs to change. Moderate - because i think there's a simple solution, but we haven't actually verified or tested that solution. ]
+
 Moderate
 
 ### Plan Status
+
+[ How much we have a current plan ready for implementation. In this case, none. ]
 
 Undeveloped
 
