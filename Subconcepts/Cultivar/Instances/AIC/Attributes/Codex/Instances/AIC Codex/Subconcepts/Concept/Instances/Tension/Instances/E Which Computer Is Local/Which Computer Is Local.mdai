@@ -1,4 +1,4 @@
-# E Which Computer Is Local
+# Which Computer Is Local
 
 When a `@Grove` runs on another computer, “local” can point a reader to the wrong one.
 
