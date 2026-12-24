@@ -323,7 +323,7 @@ bool
 
 ## one_commit
 
-Use `with one_commit() as source:` to share one `## CommittedFiles` across calls in this `@Grove`. Nested uses of `one_commit` read the same commit. The next independent call starts from the last commit.
+Use `with one_commit() as source:` to share one `## CommittedFiles` across calls in this `@Grove`. Nested uses share the same reader. In a `@Py CLI - Command`, each reader for that `@Grove` keeps the commit chosen at startup.
 
 ### Use
 
@@ -341,7 +341,7 @@ Iterator[CommittedFiles]
 
 ## CommittedFiles
 
-Look up names and read files at the last commit when the call began. `root` is the repository folder and `commit` its commit id. `paths` gives the relative paths as a tuple of strings. Only a request for text opens the file.
+Read the names and contents at one commit. An explicit `root` naming the working folder gets the same `py_bootstrap.CALL_COMMIT` as the default. A different repository or worktree, or a reader outside a committed call, takes its own latest commit when the reader opens. `root` is the repository folder and `commit` its commit id. `paths` gives the relative paths as a tuple of strings. Only a request for text opens the file.
 
 ### __init__
 

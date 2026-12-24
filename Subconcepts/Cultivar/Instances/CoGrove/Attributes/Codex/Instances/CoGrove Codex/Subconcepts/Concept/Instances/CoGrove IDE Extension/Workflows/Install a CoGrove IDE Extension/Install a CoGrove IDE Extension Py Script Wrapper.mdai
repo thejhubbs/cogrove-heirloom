@@ -1,6 +1,6 @@
 # Install a CoGrove IDE Extension Py Script Wrapper
 
-Package `@CoGrove IDE Extension` into `dist/cogrove-ide.vsix` and install it into the `@IDE` through the `@IDE - CLI`, replacing any installed copy and removing `local.mdai-ide`, the id it had before it was renamed. With `--uninstall`, remove it instead.
+Build `@CoGrove IDE Extension` beside the running code, write `dist/cogrove-ide.vsix` in the working copy of the extension and install it into the `@IDE` through the `@IDE - CLI`, replacing any installed copy and removing `local.mdai-ide`, the id it had before it was renamed. With `--uninstall`, remove it instead.
 
 ---
 

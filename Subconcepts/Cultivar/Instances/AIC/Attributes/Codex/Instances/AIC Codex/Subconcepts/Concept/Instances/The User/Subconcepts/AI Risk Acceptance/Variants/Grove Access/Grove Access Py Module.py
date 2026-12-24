@@ -6,7 +6,7 @@ import py_lib_py_module
 from mdai_file_py_module import MdaiFile
 
 
-_FOLDER = Path(__file__).resolve().parent.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
+_FOLDER = py_bootstrap.code_path(__file__).parent
 _ARTIFACT = "Grove Access Artifact"
 _PROBLEM = (
 	"`@Grove Access` has no committed Reach. Explain what `@The System` does on the `@Machine` "

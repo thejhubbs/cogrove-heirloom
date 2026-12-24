@@ -93,7 +93,10 @@ class CommittedFiles:
 
 	def __init__(self, *, root: Path | None = None) -> None:
 		self.root = root or py_bootstrap.GROVE_FOLDER_ROOT
-		self.commit = version_control_py_module.current_commit(root=self.root)
+		if py_bootstrap.CALL_COMMIT is not None and self.root.resolve() == py_bootstrap.GROVE_FOLDER_ROOT:
+			self.commit = py_bootstrap.CALL_COMMIT
+		else:
+			self.commit = version_control_py_module.current_commit(root=self.root)
 
 	@cached_property
 	def paths(self) -> tuple[str, ...]:

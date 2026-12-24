@@ -62,9 +62,7 @@ def heirloom_orchard(*, py_cli_command: str, root: Path | None = None) -> Path:
 def _record_path(root: Path | None) -> Path:
 	# The `@Artifact` sits in the `Artifacts/` collector of its `@Concept`, beside this
 	# file, wherever the `@Concept` is moved.
-	concept = Path(__file__).resolve().parent
-	if root is not None:
-		concept = Path(root) / concept.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
+	concept = (root or py_bootstrap.GROVE_FOLDER_ROOT) / py_bootstrap.code_path(__file__).parent
 	return concept / py_lib_py_module.ARTIFACTS_COLLECTOR / _ARTIFACT / f"{_ARTIFACT}.mdai"
 
 

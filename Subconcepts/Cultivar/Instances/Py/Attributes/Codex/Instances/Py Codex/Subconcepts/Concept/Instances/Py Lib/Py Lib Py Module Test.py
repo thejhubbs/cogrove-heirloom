@@ -81,6 +81,24 @@ def test_nested_readers_finish_together_and_the_next_call_sees_the_commit(tmp_pa
 		assert third.read_text(path) == "changed"
 
 
+def test_a_call_keeps_its_commit_only_in_the_chosen_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	grove, pocket = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	start = version_control_py_module.current_commit(root=pocket)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", pocket)
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", start)
+	for folder in (grove, pocket):
+		(folder / "sub/file.txt").write_text(folder.name, encoding="utf-8")
+		version_control_py_module.commit_paths(["sub/file.txt"], message="Change the file", root=folder)
+
+	assert version_control_py_module.current_commit(root=pocket) != start
+	with py_lib_py_module.one_commit() as reading:
+		assert reading.commit == start
+		assert reading.read_text(pocket / "sub/file.txt") == "base"
+	assert py_lib_py_module.CommittedFiles(root=pocket / "sub/..").commit == start
+	other = py_lib_py_module.CommittedFiles(root=grove)
+	assert other.read_text(grove / "sub/file.txt") == grove.name
+
+
 def test_committed_names_and_contents_stay_together_for_one_call(tmp_path: Path, monkeypatch) -> None:
 	grove, work = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	first = py_lib_py_module.CommittedFiles(root=grove)

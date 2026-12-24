@@ -7,10 +7,43 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
+import artifact_history_py_module
+import create_a_grove_py_module
 import cultivar_py_module
+import py_lib_py_module
+import user_profile_py_module
+import version_control_py_module
 import py_cli_py_module
 import py_entry
 import pycli_launcher
+
+
+def test_preparation_uses_the_original_instructions_and_the_working_profile(test_grove: Path) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	digest = source.named("Grove Version Control Digest.mdai")
+	original = source.read_text(digest)
+	code = test_grove / ".cache/pycli/first" / source.commit
+	create_a_grove_py_module.copy_tracked(source=test_grove, destination=code)
+	digest.write_text("# Grove Version Control Digest\n\nNew instructions.\n", encoding="utf-8")
+	version_control_py_module.commit_paths([py_lib_py_module.grove_path(digest)], message="Change the instructions")
+	profile = user_profile_py_module.profile_path()
+	profile.parent.mkdir(parents=True, exist_ok=True)
+	profile.write_text("Use the working profile.", encoding="utf-8")
+	artifact_history_py_module.commit_paths([py_lib_py_module.grove_path(profile)], message="Write a profile")
+	profile.write_text("An unfinished edit.", encoding="utf-8")
+
+	script = source.named("Prepare an Agent Py Script.py").relative_to(test_grove)
+	result = subprocess.run(
+		[sys.executable, "-B", str(code / script)], cwd=test_grove,
+		env={**os.environ, "PYTHONPATH": str(code)}, capture_output=True, text=True,
+	)
+	assert result.returncode == 0, result.stderr or result.stdout
+	path = test_grove / json.loads(result.stdout)["bundle_path"]
+	assert path.parent == test_grove / ".cache"
+	bundle = json.loads(path.read_text(encoding="utf-8"))
+	assert bundle["commit"] == source.commit
+	assert bundle["files"][digest.stem] == original
+	assert bundle["files"][profile.stem] == "Use the working profile."
 
 
 def test_discover_py_cli_commands_reads_siblings_from_the_py_script_wrapper_folder(
@@ -330,6 +363,14 @@ def test_an_unlisted_file_resolves_from_the_tree(tmp_path: Path) -> None:
 	spec = finder.find_spec("scratch_tool_py_script", None)
 	assert spec is not None
 	assert Path(spec.origin) == py_script
+
+
+@pytest.mark.parametrize("outside", ["../open.py", "/drafts/open.py"])
+def test_an_index_cannot_reach_outside_the_code_folder(tmp_path: Path, outside: str) -> None:
+	index = tmp_path / "Module Probe Cache Output.mdai"
+	index.write_text(f"### open_py_module\n\nPath: `{outside}`\n", encoding="utf-8")
+	with pytest.raises(RuntimeError, match="outside the code folder"):
+		py_bootstrap.parse_centralized_module_cache(tmp_path)
 
 
 def test_a_live_cache_entry_wins_without_a_walk(tmp_path: Path) -> None:
