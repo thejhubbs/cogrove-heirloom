@@ -4,100 +4,84 @@ Setting up an `@Orchard` can feel intimidating even when every step works.
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+High
+
+`@The User` finds setup intimidating. The directions show several places someone might hesitate. We have yet to follow a newcomer through them.
+
+### Understanding Status
+
+Moderate
+
+We can see where two steps disagree. We know less about what makes a choice feel risky even when the directions agree.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Follow someone from a fresh clone of the `@Orchard` to their first working `@Grove`, then through adding another `@Grove` later. Where do they hesitate? What do they worry might go wrong? When do they start looking forward to what they can build?
 
 ---
 
-## Readiness
-
-Needs Initial Research
-
-The findings below come from reading the directions. Follow someone from a fresh clone of the `@Orchard` to their first working `@Grove`, then through adding another `@Grove` later. Where do they hesitate? What do they worry might go wrong? When do they start looking forward to what they can build?
-
----
-
-## Outcome
+## Missing Promise
 
 Setting up an `@Orchard` should be easy, almost fun.
 
----
+### Decision
 
-## Findings
-
-### Each Setup Section Decides Its Own Place
-
-`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup` gives no order, no timing and no meaning for a failure, which `@Heading Hook Standard - Providing a Heading Hook` asks a declaration to give. Each section places itself instead, and two claim to go first. `@Set Up a Grove Skill - The Steps` begins with `@Coding Agent Harness - Takes Part in Grove Setup`, while `@Orchard - Takes Part in Grove Setup` offers a name for the computer before anything else is set up. `@DaySteward - Takes Part in Grove Setup` follows the harness, and `@Artifact - Takes Part in Grove Setup` lets every other section go first.
-
-### The Computer Is Named Both Before and After the Install
-
-Under Naming This Computer, `ORCHARD.md` settles the name before anything is installed in the `@Orchard`. `@Orchard - Takes Part in Grove Setup` offers the name again during `@Set Up a Grove`, which `@Install a Grove Skill` places after the install. By then `.venv` holds the old path, so a new name calls for the rebuild under `@Install Dependencies - Relies on the Name`.
-
-### Nothing Records That the Name Was Chosen
-
-`@Orchard - Takes Part in Grove Setup` offers a name where `@The User` has yet to choose one, and `ORCHARD.md` takes a name already chosen for the folder as the answer. A folder that still has the default name looks the same whether `@The User` kept the name on purpose or was never asked, so the offer can come back with each new `@Grove`.
-
-### Setup Can Commit in the Heirloom
-
-`ORCHARD.md` sends `@Set Up a Grove` into the `@Heirloom` and says nothing is committed there. `@Set Up a Grove Skill` ends with `@Run a Quality Gate Pass Skill`, which commits each fix through `@Commit a Writeset`. The two directions meet only when the `@Quality Gate` finds something in the `@Heirloom`.
-
-### The Starting Copy Describes a Development Machine
-
-The `@Orchard` at `ee642e8` describes `@The Publisher`'s work in both its spec and charter. `ORCHARD.md` asks about an inherited charter on a fresh clone. `@Orchard - Takes Part in Grove Setup` asks for a purpose when none is given.
-
-### The Inherited Purpose Reaches Every Application
-
-Under `@Orchard Standard - What the Machine Is For`, `@Prepare an Agent` reads the same charter for every `@Grove` here.
-
-### Connector Requirements Now Follow the Source
-
-At `83040b6f` the shared dependency list included Gmail, Google Calendar and Google Docs. Since `8e0a621e`, `@Dependency - The Bar` distinguishes shared requirements from private ones. `@DaySteward Connector Source - Setup` places each service on the source that uses it.
-
-### The Choice of Services Still Comes Up During Setup
-
-`@DaySteward - Takes Part in Grove Setup` visits each register book. `@Set Up a DaySteward RegisterBook Skill` allows a skip. `@Local Cron Status` can also warn when an enabled schedule is waiting for a switch that is off.
+`@The User` chose to keep installation and setup together. A choice made before installation can change what every `@Grove` asks later. Reconsider when a part can be settled on its own. The design of `@Heading Hook` has its own investigation.
 
 ---
 
-## Open Questions
+## Truths
 
-### Which Choices Feel Risky?
+### The Choices Belong to the Person Doing the Work
 
-Suppose `@The User` keeps the suggested name, skips the `@Charter` and leaves a personal service for later. Can they tell what will still work, which choices they can change and how to pick up where they left off? What would make them comfortable trying?
+Someone may want to name the computer, say what it is for or choose which services a `@Grove` can use. Under `@Set Up a Grove - Promises - Each Choice Is Theirs`, they can leave any choice for later.
 
-### Which Comes First, the Computer's Name or the Harness?
+### Someone Can Start With an Idea
 
-The order decides which steps run under a folder name that may change. Proposal: name the computer first. Naming needs no first read, so the reason the harness goes early still holds after it. A name settled first spares each later step the work under `@Rename a Grove - Provides a Heading Hook - Relies on the Name`. In either order a new name moves the folder the `@Agent` works in, so setup reopens the `@Grove` partway through.
-
-### Where Is the Order of Setup Decided?
-
-Each section names its own place today, so a new section has to know the others to find its place. Proposal: the declaration on `@Set Up a Grove` says which steps settle first and why, and each section says only what it needs.
-
-### Where Should Each Question to `@The User` Be Asked?
-
-`ORCHARD.md` asks for the name and purpose of the computer, `@Install a Grove Skill - The Steps - Ask Once` asks for the commit identity and the `@Heirloom - Channel`, and `@Set Up a Grove - Promises - Asked Once` covers the rest. Can each question wait until a copy needs the answer? If setup asks again, how would `@The User` know whether their first answer took effect?
-
-### What Belongs in Every Starting Copy?
-
-Which promises should travel with any `@Orchard`, and which belong to the publisher's own setup? A separate development repository is one proposal.
-
-### When Should the Owner Supply a Purpose?
-
-The starting copy could include an empty charter or let `@Set Up a Grove` offer one. If the owner keeps the suggested name and skips the charter, do the serving `@Heirloom` and the first application both use that name and leave the previous owner's purpose behind?
-
-### What Does Someone Who Skips a Personal Service Still Have to Set Up?
-
-On the next fresh Mac setup, skip a personal service and try choosing it later in the application that uses it. Which prompts and warnings follow a real requirement, and which appear just because `@DaySteward` or `@Local Cron` ships with both?
+Someone who wants to try building something can start with the suggested choices. They can see what already works, what can wait and how to change their mind.
 
 ---
 
-## Decisions
+## The Collision
 
-### Keep Installing and Setting Up on One Card
+Suppose someone keeps the suggested name, leaves the `@Charter` empty and skips a personal service. Each choice is allowed. What would give them confidence that they can get on with their idea?
 
-#### Grounds
+### Did My Answer Take Effect?
 
-`@The User` chose to treat getting an `@Orchard` and each `@Grove` in it ready for work as one discussion, apart from the work on `@Heading Hook`. The disagreements sit where `ORCHARD.md`, `@Install a Grove`, `@Set Up a Grove` and the sections that take part hand over to each other, so settling one can move another.
+`ORCHARD.md` asks for the name before installation. `@Orchard - Takes Part in Grove Setup` offers a name to anyone who has yet to choose. Keeping the suggested name leaves the same folder as never having been asked. If the question comes back, did the first answer count?
 
-#### Reconsider When
+A new name now moves every `@Grove` and leaves installed tools with the old path under `@Install Dependencies - Relies on the Name`. The directions even give two starting points. The `@Orchard` asks to go first, and `@Set Up a Grove Skill - The Steps - Settle the Choices` starts with the harness so it can make the first read.
 
-One part can be settled without changing any other step of the path. That part then goes on a card of its own under `@Backlog Item Standard - Independent Work Threshold`.
+### What Did I Agree To?
+
+A fresh clone can carry the previous owner's purpose. Under `@Orchard Standard - What the Machine Is For`, `@Prepare an Agent` reads that purpose for every `@Grove`. If someone skips the `@Charter`, whose plans will shape the next recommendation?
+
+Under `@Dependency - The Bar`, a personal service can be required by just the source that uses it. Setup still visits each register book under `DaySteward.mdai`. A schedule waiting for its switch can produce a warning. How does someone who skipped the service tell what the warning keeps them from doing?
+
+### Can I Safely Try This?
+
+`ORCHARD.md` leaves the serving `@Heirloom` as cloned. Setup calls `@Run a Quality Gate Pass Skill`, which commits each fix. If a check fails there, how would someone know whether to let the `@Agent` make a change?
+
+Even if every question came up only once and every check passed, would someone feel comfortable starting again on another computer?
+
+---
+
+## Checks
+
+On a fresh Mac, try keeping the name and skipping the `@Charter`. Compare the serving `@Heirloom` with the first `@Grove` planted for work. Does each pick up the owner's choices? Can someone leave a personal service for later and choose it when they first want to use it?
+
+Try settling the name before the harness. Naming needs no first read. What changes if `@Set Up a Grove` decides the order from what each section needs? Which questions can wait until the work calls for them?
+
+Ask the person what they want to do next. Do they know how to begin, or are they still wondering whether they set everything up correctly?
