@@ -1,4 +1,4 @@
-# C Where DaySteward Keeps Its Sync State
+# Where DaySteward Keeps Its Sync State
 
 A `@DaySteward RegisterBook Source` keeps what each sync writes in the same `@Artifact` as the preferences `@The User` writes.
 

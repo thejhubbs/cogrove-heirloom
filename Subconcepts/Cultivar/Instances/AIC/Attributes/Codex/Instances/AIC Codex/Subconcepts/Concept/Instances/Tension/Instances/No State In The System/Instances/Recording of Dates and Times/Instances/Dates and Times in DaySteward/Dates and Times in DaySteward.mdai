@@ -84,7 +84,7 @@ DaySteward also uses the start time to decide whether a cached file belongs to t
 
 For messages, Last Successful Read in `DaySteward RegisterBook Source.mdai` tells the next read where to start. Here it would start at 13:00 to catch messages that arrived during the read. Starting at the closing commit would skip those five minutes.
 
-The choice of history in `@Artifacts Are Treated Inconsistently` leaves DaySteward to decide what should come back together. `@C Where DaySteward Keeps Its Sync State` proposes keeping read times in LocalDb so restoring preferences leaves the next read alone.
+The choice of history in `@Artifacts Are Treated Inconsistently` leaves DaySteward to decide what should come back together. `@Where DaySteward Keeps Its Sync State` proposes keeping read times in LocalDb so restoring preferences leaves the next read alone.
 
 Moving the time would let us recover the calendar event and its read time together. A message goes into a conversation in `@Artifact History`. If we then restored just the conversation, which messages would DaySteward read twice and which would it miss?
 
