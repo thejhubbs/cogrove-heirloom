@@ -1,27 +1,99 @@
-"""Entry point for the ``pycli`` CLI — the copy this `@Grove` holds.
+# Grove Python entry 1
+"""Prepare the code for one `@Py CLI - Command` and start its interpreter.
 
-Never installed. Run as ``python py_entry.py <py_cli_command>`` from the `@Grove`
-`@Folder - Root`, or through the installed ``pycli`` launcher
-(``pycli_launcher.py``), which locates this file from the current
-directory and runs it. The interpreter of the `@Grove` is
-``.venv/bin/python``. When this process is not that interpreter and the
-file exists, this module starts a child under it and returns the
-child's exit code.
-
-A Python older than the floor ``.python-version`` holds is told so before
-anything else runs. Then ``py_bootstrap`` is imported — a sibling
-file, so the import resolves from this file's own directory with
-nothing on the `@Machine` pointing here. The bootstrap registers every
-`@Py Module` and `@Py Script` by its Programmatic Name, so the dispatcher is a bare
-registry import (``py_cli_py_module``) and dispatch is a direct
-``dispatch()`` call — no path discovery, no ``importlib`` loader.
+The launcher loads `start` from Git before any import from the `@Grove`.
+In the prepared folder this file runs as a script beside py_bootstrap.py.
 """
+
+from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
+import threading
+from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def _git(*args: str, root: Path, data: bytes | None = None) -> bytes:
+	# `@Git Py Module` itself needs the code we are about to read.
+	result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, input=data)
+	if result.returncode:
+		raise RuntimeError(os.fsdecode(result.stderr).strip() or f"git {args[0]} failed")
+	return result.stdout
+
+
+def _copy_code(code: Path, *, root: Path, commit: str) -> None:
+	# Keep regular files as stored, with no checkout filters, links into
+	# the working folder or dependence on the index.
+	files = []
+	for row in _git("ls-tree", "-rz", commit, root=root).split(b"\0"):
+		if not row:
+			continue
+		info, path = row.split(b"\t", 1)
+		mode, kind, oid = info.split()
+		if kind != b"blob" or mode not in (b"100644", b"100755"):
+			continue
+		relative = Path(os.fsdecode(path))
+		if relative.anchor or ".." in relative.parts:
+			raise RuntimeError(f"invalid path in {commit}: {relative}")
+		files.append((oid, code / relative, mode))
+
+	request = b"".join(oid + b"\n" for oid, _, _ in files)
+	objects = BytesIO(_git("cat-file", "--batch", root=root, data=request))
+	for oid, dest, mode in files:
+		name, kind, size = objects.readline().split()
+		data = objects.read(int(size))
+		if name != oid or kind != b"blob" or objects.read(1) != b"\n":
+			raise RuntimeError(f"cannot read {dest} at {commit}")
+		dest.parent.mkdir(parents=True, exist_ok=True)
+		with dest.open("xb") as file:
+			file.write(data)
+		if mode == b"100755":
+			dest.chmod(0o755)
+	for required in ("py_entry.py", "py_bootstrap.py"):
+		if not (code / required).is_file():
+			raise RuntimeError(f"missing {required} in {root} at {commit}")
+
+
+def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
+	calls = root / ".cache/pycli"
+	if calls.resolve() != calls:
+		raise RuntimeError(f"the folder for running commands must be inside {root}: {calls}")
+	calls.mkdir(parents=True, exist_ok=True)
+
+	# A service may still import code as it stops. Forward the signal to
+	# its group and keep the copy until the service itself has exited.
+	child = None
+
+	def forward(signum, frame):
+		if child is None:
+			raise SystemExit(128 + signum)
+		try:
+			os.killpg(child.pid, signum)
+		except ProcessLookupError:
+			pass
+
+	previous = {}
+	if os.name == "posix" and threading.current_thread() is threading.main_thread():
+		for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+			previous[sig] = signal.signal(sig, forward)
+	try:
+		with TemporaryDirectory(dir=calls) as run:
+			code = Path(run) / commit
+			_copy_code(code, root=root, commit=commit)
+			python = venv_python(root) or Path(sys.executable)
+			# Ignore inherited PYTHONPATH. The entry imports its own neighbors.
+			command = [str(python), "-E", "-B", str(code / "py_entry.py"), *argv]
+			with subprocess.Popen(command, cwd=cwd, start_new_session=bool(previous)) as child:
+				status = child.wait()
+				return 128 - status if status < 0 else status
+	finally:
+		for sig, handler in previous.items():
+			signal.signal(sig, handler)
 
 
 def below_the_floor(version: tuple, *, floor_text: str) -> str:
@@ -36,10 +108,7 @@ def below_the_floor(version: tuple, *, floor_text: str) -> str:
 	).format(".".join(str(part) for part in version[:3]), ".".join(str(part) for part in floor))
 
 
-# From the top of the file to the call below, each line is one a Python 3 of
-# any age runs, and the call comes before anything of the `@Grove` is imported.
-# The rest of this file, and each file it imports, ends an older Python in a
-# traceback that names no floor.
+# Check the floor before importing code that needs that version of Python.
 def _refuse_an_old_python() -> None:
 	floor_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".python-version")
 	try:
@@ -53,14 +122,6 @@ def _refuse_an_old_python() -> None:
 		sys.exit(1)
 
 
-_refuse_an_old_python()
-
-import py_bootstrap  # noqa: E402
-
-import py_cli_py_module  # noqa: E402
-from py_lib_py_module import configure_utf8_stdout, emit_error  # noqa: E402
-
-
 _INSTALL_PY_SCRIPT = "install_dependencies_py_script"
 # Each `@Py Script` that runs on the Python of the `@Machine` when `.venv` is missing:
 # file the local requirements, check the folder or create the environment.
@@ -68,7 +129,7 @@ _NO_VENV_PY_SCRIPTS = (_INSTALL_PY_SCRIPT, "check_a_grove_py_script", "operating
 
 
 def venv_python(root: Path) -> Path | None:
-	# Same path as `pycli_launcher.py` and Install Dependencies.
+	# Same path as `@Install Dependencies`.
 	candidate = root / ".venv/bin/python"
 	return candidate if candidate.is_file() else None
 
@@ -88,6 +149,12 @@ def interpreter_action(root: Path, *, executable: Path, argv: list[str]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+	_refuse_an_old_python()
+
+	import py_bootstrap
+	import py_cli_py_module
+	from py_lib_py_module import configure_utf8_stdout, emit_error
+
 	configure_utf8_stdout()
 	args = list(sys.argv[1:] if argv is None else argv)
 	root = py_bootstrap.GROVE_FOLDER_ROOT
@@ -104,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
 			"no .venv in this `@Grove`; run install_dependencies_py_script"
 		)
 		return 1
-	return py_cli_py_module.dispatch(args)
+	return py_cli_py_module.dispatch(args, replace_process=py_bootstrap.CALL_COMMIT is not None)
 
 
 if __name__ == "__main__":

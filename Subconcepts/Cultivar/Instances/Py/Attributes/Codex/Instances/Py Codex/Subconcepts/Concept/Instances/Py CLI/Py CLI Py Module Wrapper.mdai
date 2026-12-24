@@ -18,7 +18,7 @@ Frozen dataclass for one `@Py CLI - Command`, carrying `cultivar` (str), `name` 
 
 ## discover_py_cli_commands
 
-Walk every `@Cultivar` (via `@Cultivar Py Module Wrapper - iter_peer_cultivars`) for ``<concept> Py Script Wrapper.mdai`` and ``<concept> Py Service Wrapper.mdai`` files. For each, derive the name from the `@Concept` and its `@Facet` via `@Py Lib Py Module Wrapper - identifier_from_concept`, which ends it in `_py_script` or `_py_service`, take the adjacent ``<concept> Py Script.py`` or ``<concept> Py Service.py`` as its file, and read the `@Mdai Definition` of the `@Executable Wrapper` (empty string when it has none). Return the sorted list. Discovery is filesystem-based — it uses neither `@System Probe` nor `@Version Control`, so an untracked `@Py Script Wrapper` or `@Py Service Wrapper` lists like a committed one.
+Walk each `@Cultivar` in `py_bootstrap.CODE_FOLDER` through `@Cultivar Py Module Wrapper - iter_peer_cultivars`. Pair each `@Py Script Wrapper` and `@Py Service Wrapper` with the executable beside it. Use `@Py Lib Py Module Wrapper - identifier_from_concept` for its name and the `@Mdai Definition` of the `@Executable Wrapper` for its description, empty when absent. Return the sorted list.
 
 ### Use
 
@@ -103,7 +103,7 @@ list[str]
 
 ## child_env
 
-A copy of the current environment with `py_bootstrap.GROVE_FOLDER_ROOT` prepended to ``PYTHONPATH``. Every dispatched file starts as a fresh interpreter whose first line is ``import py_bootstrap``; this binds that import to the dispatching `@Grove` rather than to any copy installed elsewhere on the `@Machine`. Any existing ``PYTHONPATH`` entries follow the root.
+Use `py_bootstrap.CODE_FOLDER` alone for `PYTHONPATH` in a copy of the environment. Drop an inherited `PYTHONHOME` and `PYTHONPYCACHEPREFIX` so the chosen interpreter and code folder govern imports and bytecode.
 
 ### Use
 
@@ -121,13 +121,14 @@ dict[str, str]
 
 ## dispatch
 
-Resolve ``argv`` against ``discover_py_cli_commands``: bare/`--help`/`-h` prints help and returns 0; an unknown or ambiguous name prints refuse diagnostics on stderr and returns 1; otherwise ``subprocess.run`` the matched `@Py Script` or `@Py Service` under ``child_env()`` and return its exit code. Child stdout/stderr pass through untouched. A service is started the same way, so the call returns when the service ends.
+Resolve `argv` against `## discover_py_cli_commands`. A bare call, `--help` or `-h` prints help and returns 0. An unknown or ambiguous name reports the problem on stderr and returns 1. Run the selected `@Py Script` or `@Py Service` under `## child_env` with the caller’s streams and return its exit code.
 
 ### Use
 
 ```
 dispatch(
-	<argv>
+	<argv>,
+	replace_process=<replace_process>
 )
 ```
 
@@ -148,6 +149,20 @@ list[str] | None
 ##### Default
 
 None
+
+#### replace_process
+
+##### Description
+
+On Unix, let the executable take over the dispatching process. Use this only inside the child that `@Py CLI` starts for one call. Its parent waits for that process and keeps the code available through shutdown.
+
+##### Type
+
+bool
+
+##### Default
+
+False
 
 ### Returns
 
