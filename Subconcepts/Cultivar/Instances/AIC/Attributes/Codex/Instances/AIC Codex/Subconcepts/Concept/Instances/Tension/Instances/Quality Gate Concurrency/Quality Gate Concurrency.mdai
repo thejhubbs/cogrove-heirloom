@@ -1,0 +1,35 @@
+# Quality Gate Concurrency
+
+A writer saves a file during a full run of the `@Quality Gate`. The fast run that starts on save catches an error. When both runs finish, the `@CoGrove IDE Extension` can show a pass with the error still in the file.
+
+---
+
+## Direction
+
+`@The User` wants a quick answer on save as well as the checks that can take minutes. At `@Grove Maturity - Pre-Alpha`, `@The User` has chosen to defer work on how the editor combines the results.
+
+`@Make a Landing` runs the full `@Quality Gate` for itself and checks that the files stayed the same during the run. The trials show how a writer can get a false pass in the editor. How often a writer relies on one and what it costs to catch the error later are still open.
+
+---
+
+## Two Runs Start in the Same Second
+
+`@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it.
+
+In a trial with a clock set by hand, the full run began at 12:00:00.100 and found file A clean. The fast run began at 12:00:00.900 and caught an error introduced in A between the two checks.
+
+`@Quality Gate Py Module Wrapper - run - Returns - started` records both starts as 12:00:00. The full run wins a tie, so `@Quality Gate Ts Module Wrapper - viewOf` gave the editor a pass. Moving only the start of the fast run to 12:00:01.100 brought the error into view.
+
+---
+
+## The Older Run Saw the Later Edit
+
+In a second trial the full run started a second before the fast run. Each file had a check of its own.
+
+The full run found A clean. An edit broke A and the fast run caught the error.
+
+The fast run found B clean. An edit broke B and the full run caught the error.
+
+Both errors remained. The editor showed only the error in A.
+
+Which result should the writer see for B when the fast run started last and the full run read B last?
