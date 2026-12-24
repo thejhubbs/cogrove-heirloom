@@ -46,7 +46,7 @@ Each `@DaySteward Event` is a row in a `@Database Table`, and `@LocalDb` keeps e
 
 ### Should Sync State Move to a Database Table?
 
-Proposal: keep Read Began, Last Successful Read and Last Error in a `@LocalDb Table` keyed by the name of the source. A draft of the preferences would then hold up no sync, and `@Artifact History` would hold only what `@The User` wrote. Check what would change in `@Set Up a DaySteward RegisterBook Source`, `@Delete a DaySteward RegisterBook Source`, the `@DaySteward Brief` and the `@File Template` of each kind of source. `@C Keep Private Calendar Links Out of Artifacts` checks each saved error for secrets, so that check moves with Last Error.
+Proposal: keep Read Began, Last Successful Read and Last Error in a `@LocalDb Table` keyed by the name of the source. A draft of the preferences would then hold up no sync, and `@Artifact History` would hold only what `@The User` wrote. Check what would change in `@Set Up a DaySteward RegisterBook Source`, `@Delete a DaySteward RegisterBook Source`, the `@DaySteward Brief` and the `@File Template` of each kind of source. `@When a Calendar Link Grants Access` checks each saved error for secrets, so that check moves with Last Error.
 
 ### Does Anything Need to Restore a Read Time?
 

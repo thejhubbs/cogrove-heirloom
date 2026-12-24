@@ -1,4 +1,4 @@
-# C Keep Private Calendar Links Out of Artifacts
+# When a Calendar Link Grants Access
 
 Reading a calendar's preferences can give an `@Agent` the private link that grants access to the calendar.
 
