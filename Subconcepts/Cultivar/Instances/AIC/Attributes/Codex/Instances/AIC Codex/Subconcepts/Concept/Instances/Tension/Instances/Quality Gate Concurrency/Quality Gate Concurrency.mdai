@@ -8,23 +8,25 @@ A fast run of the `@Quality Gate` started after a slow run can cause issues.
 
 ### Researched Status 
 
-[ How much have we already looked and verified there **is** an issue here ]
+[ Our confidence that the problem exists. ]
 
 Fully
 
 ### Understanding Status
 
-[ How much we understand what needs to change. Moderate - because i think there's a simple solution, but we haven't actually verified or tested that solution. ]
+[ Our grasp of why it exists and what resolving it entails. ]
 
 Moderate
 
 ### Plan Status
 
-[ How much we have a current plan ready for implementation. In this case, none. ]
+[ How prepared we are to carry out a resolution. ]
 
 Undeveloped
 
 ### Work Status
+
+[ What we're currently doing about it. ]
 
 Deferred
 
