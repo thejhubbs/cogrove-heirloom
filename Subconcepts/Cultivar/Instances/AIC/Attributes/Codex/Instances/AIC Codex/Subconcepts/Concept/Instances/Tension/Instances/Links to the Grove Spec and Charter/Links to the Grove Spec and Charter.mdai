@@ -1,39 +1,69 @@
 # Links to the Grove Spec and Charter
 
-A link to the application's own `@Spec` or `@Grove Charter` can fail even when both files are present.
+A `@Grove` gives its own `@Spec` and `@Grove Charter` unique names, yet a reader can follow either name and find nothing.
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+High
+
+The `@IDE` skipped both files. In a separate Python trial, changing only the enclosing folder broke both lookups.
+
+### Understanding Status
+
+High
+
+Both files sit at the root as `@Asset`s. The `@IDE` skips that whole category. Python relies on the enclosing folder to recognize the names.
+
+### Plan Status
+
+Undecided
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Decide how each tool can recognize the `@Grove`'s own files by name in any copy. Would the declarations in `@Grove - Assets Table` settle that for both tools, or would each need an explicit path?
 
 ---
 
-## Readiness
+## Missing Promise
 
-Needs Decision-Making
-
----
-
-## Outcome
-
-Following either name opens the file in the reader's copy, including a `@Work Grove` with a different folder name. An application can omit its charter and two tools can still each have a `package.json`.
+A link to a `@Grove`'s own `@Spec` or `@Grove Charter` opens that file in the copy the reader is working in.
 
 ---
 
-## Findings
+## Truths
 
-### The IDE Skips Both Names
+### The Same Name in Every Copy
 
-The `@System Probe` found both rows of `@Grove - Assets Table` here. Passing the two results to `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - setSystemProbeRecords` indexed neither. It skips every `@Asset`, including these two files whose names `@Grove Standard - Named Files` requires to be unique.
+Under `@Grove Standard - Named Files`, the `@Spec` bears the name of the `@Grove`. The optional `@Grove Charter` takes the same name followed by Charter. Both names travel into a `@Work Grove` even when its folder has a different name.
 
-### The Enclosing Folder Changes Python Lookup
+### A Name Two Tools Can Share
 
-`@Concept Py Module Wrapper - Concept - parse` found `@Heirloom Grove` and `@Heirloom Grove Charter` in the primary copy. Changing only the parent folder returned by `path_to_file` made both lookups fail. `@Heirloom` names the role, so it cannot stand in for the application's name.
+Two tools can each require a file called `package.json`. Declaring each `@Asset` by path lets both keep the name their tool expects.
 
 ---
 
-## Open Questions
+## The Collision
 
-### What Makes an Application Name Searchable in Every Copy?
+In this `@Grove`, `@Grove - Assets Table - Application` points to `Heirloom Grove.mdai` and `@Grove - Assets Table - Application Charter` points to `Heirloom Grove Charter.mdai`. A link to `@Heirloom` takes a reader to the description of a role. A reader looking for this `@Grove`'s own promises needs the name `Heirloom Grove`.
 
-One proposal uses the Application and Application Charter declarations wherever names are resolved. Would explicit paths serve as well? A useful test is an application whose name ends in a word other than Grove.
+`@System Probe` found both files. Given those two results, `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - setSystemProbeRecords` indexed neither. It skips every `@Asset` so two copies of `package.json` can coexist.
+
+`@Concept Py Module Wrapper - Concept - parse` found both names in the `@Grove - Primary`. In a trial, `path_to_file` returned the same files under a folder called Review Copy. Python could still locate the files but could no longer tell which `@Concept` they belonged to.
+
+What tells a reader and both tools that these two files at the root carry the identity of the `@Grove`?
+
+---
+
+## Checks
+
+Give a `@Grove` a name like Recipe Book. Change one promise in a `@Work Grove` alone. Follow the same link in each copy. Does each show its own promise?
+
+Try both copies with and without a `@Grove Charter`. Can the reader reach the charter wherever it exists? Can two tools still keep a `package.json` each?
