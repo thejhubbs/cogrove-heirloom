@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-Five passes to review
+Three passes remain
 
 ### Work Status
 
-Awaiting plan review
+Partially implemented
 
 ### Status Holds Until
 
-Review the first two passes together in a `@Trial Work Grove`. Before replacing a shared launcher, can we update the entry in each `@Grove` that uses it?
+Start the third pass in a fresh clone. Can we install the launcher from the commit before we can count on an installed `pycli`?
 
 ---
 
@@ -56,15 +56,13 @@ Under `@Py CLI - Dispatch`, the latest commit when the call begins supplies both
 
 ## The Collision
 
-The installed launcher, the editor and `@Install a Grove Skill` all start the saved `py_entry.py`. By the time it can ask for its own committed version, Python is already running the draft.
+Save a change from `"stem"` to `"name"` under `@Assemble Files Py Script Wrapper - Arguments Table - key - Default`. Save a new sentence in `Heirloom Grove.mdai` too.
 
-Saving `3.15` in `.python-version` stopped even `pycli commit_a_writeset_py_script --help` on Python 3.14. Asking `@Operating System Py Script` for help ran saved edits to the script and its imports.
-
-In a `@Trial Work Grove`, we asked `@Assemble Files` to read `Heirloom Grove.mdai` and left that file alone. Saving `"name"` in place of `"stem"` under `@Assemble Files Py Script Wrapper - Arguments Table - key - Default` changed the reply key from `Heirloom Grove` to `Heirloom Grove.mdai`. Both `pycli -C` and `python py_entry.py` picked up the change on save.
+Through the launcher in `@Py CLI`, `@Assemble Files` returns the new sentence under `Heirloom Grove`. Run `python py_entry.py` directly and the key is already `Heirloom Grove.mdai`. The editor, `@Install a Grove Skill` and a launcher installed from an earlier version all still open the saved entry.
 
 The same problem reaches the install itself. A draft of `pycli_launcher.py` made `@Check a Grove - Checks - launcher` warn that the installed copy differed even though it matched the commit. Building the Python package from the working folder put the draft in the package.
 
-How little does a caller have to know to start the first committed file? How far does that choice of commit carry?
+Which file can each caller trust before it has run any code from the chosen `@Grove`?
 
 ---
 
@@ -72,37 +70,15 @@ How little does a caller have to know to start the first committed file? How far
 
 ### The First Read
 
-Choose once per `@Py CLI - Command`. Changing interpreters to finish the call keeps that choice. Starting another `@Py CLI - Command` makes a fresh choice in its destination.
+The first two passes are in `@Py CLI`. The launcher asks `@Git` for the nearest `@Version Control Worktree` and its current commit. It reads `py_entry.py` at that id and starts it only if it recognizes the first line. The committed entry decides which Python it needs, what can run before installation and how to prepare the code.
 
-1. From the starting folder, ask `@Git` for the nearest `@Version Control Worktree` and its current commit. Keep the full id.
-2. Read `py_entry.py` at that id. Stop there unless the first line identifies an entry the caller understands.
-3. Run that file with Python, passing the folder, id and remaining arguments. Keep the starting directory.
+Each call gets a copy of the commit in the layout from `@Which Grove a Command Works In - Plan - Give the Code a Place Inside the Chosen Folder`. Under `@Py CLI - Dispatch`, discovery, help, defaults and imports use that copy. `@Py Lib Py Module Wrapper - CommittedFiles` reads the same commit. Changing interpreters keeps the copy. A `@Py Service` can still import from it as it stops.
 
-The committed entry decides which Python it needs, what can run before installation and how to prepare the code.
-
-In temporary copies we changed the entry to allow `@System Probe` without a `.venv`. A shell with only Python and `@Git`, an installed `pycli` and the editor caller under Node all refused before the edit and on save. After commit all three returned the same 1,477 `@System Probe - Record`s without reinstalling anything. When the commit came between steps 1 and 2, all three waited until the next call to pick it up.
-
-### First Pass, Keep the Work in Its Folder
-
-Start with a test. Give a `@Work Grove` called `pocket` a draft and its own `@User Profile`. Run Python from a copy of the commit under `pocket/.cache/` as in `@Which Grove a Command Works In - Plan - Give the Code a Place Inside the Chosen Folder`.
-
-Let `py_bootstrap.py` identify the code folder and its commit. Keep `GROVE_FOLDER_ROOT` pointing at `pocket` under `@Py File Standard - Folder Root`. Find each `@Artifact` by its `@Grove - Path` in `pocket`.
-
-Give `@Py Lib Py Module Wrapper - CommittedFiles` that id for the chosen folder, even with an explicit `root`. Keep other histories independent. Advance the commit during `@Prepare an Agent`. Expect the earlier instructions and the profile of `pocket` in a bundle written there. `@Version Control` must still see the new commit when checking a write.
-
-### Second Pass, Run One Whole Call
-
-Build `### The First Read` into `pycli_launcher.py` and test it before installing it. Have the committed `py_entry.py` read the file names and bytes at that id with `git ls-tree` and `git cat-file --batch`. Make a fresh copy under `@Grove - Cache` before importing any `@Py Module`. Check the committed `.python-version` and use the working folder’s `.venv` when present.
-
-Point `@Py CLI Py Module Wrapper - discover_py_cli_commands`, `@Py CLI Py Module Wrapper - dispatch` and both lookups in `py_bootstrap.py` at that copy. Read the import index there and search only there on a miss. This can precede `@Generated Indexes Take a Second Commit`. `@Py Script Wrapper Py Module Wrapper - pycli_parser` can keep reading the `@Executable Wrapper` beside the file it runs.
-
-In `@Py CLI Py Module Wrapper - child_env`, put only the copy on `PYTHONPATH`. Keep bytecode with it and remove the copy after the last process exits. In the trial the restart helper of `@Install Dependencies` kept the same code, arguments and commit outside the `.venv`. A second call could finish and remove its own copy while the first was running.
-
-We paused `@Assemble Files` after discovery and committed a move of its `@Py Script`, `@Executable Wrapper` and `@Py Module` with a new default and new code. The call finished with the old path, code and default on the edited input. The next call found all three changes with the old index still in place.
+The remaining passes bring each caller to the same first read. A new `@Py CLI - Command` needs a fresh choice in its destination.
 
 ### Third Pass, Start From a Fresh Clone
 
-Give `@Install a Grove Skill` and `.github/workflows/quality-gate.yml` the same short invocation of `### The First Read` using just Python and `@Git`. In a fresh clone with broken drafts of the startup files, we could file the `@Operating System`, check the clone and install from local package caches.
+Give `@Install a Grove Skill` and `.github/workflows/quality-gate.yml` the same short invocation of `### The First Read` using just Python and `@Git`. Include `pycli_launcher.py` itself among the broken drafts in a fresh clone. Can we still file the `@Operating System`, check the clone and install dependencies?
 
 For `@Py CLI - Install`, give pip a temporary folder with just `pyproject.toml` and `pycli_launcher.py` from the chosen commit. Have `@Check a Grove - Checks - launcher` compare against that version and give the same install directions. Through the installed copy check bare help, `-C` into a subfolder, argument forwarding, stdout, stderr and exit codes.
 
@@ -110,9 +86,9 @@ For `@Py CLI - Install`, give pip a temporary folder with just `pyproject.toml` 
 
 Follow the folder choice in `@Which Grove a Command Works In` through extension activation and `activeRoot`. Check `workspaceContains:py_entry.py` in the extension manifest with that file missing on disk.
 
-Bundle the same launcher with `esbuild.js`. Run it from `Pycli Invoke Ts Module.ts` without `pycli` on PATH. Have `@Install a CoGrove IDE Extension` build from the committed sources and leave the VSIX in the extension’s working `dist/` folder.
+Bundle the same launcher with `esbuild.js`. Run it from `Pycli Invoke Ts Module.ts` without `pycli` on PATH. Through the new launcher, `@Install a CoGrove IDE Extension` already builds the committed sources and leaves the VSIX in the extension’s working `dist/` folder.
 
-Under Node, the packaged caller picked up the new `@Assemble Files` default only after commit. Try `@System Probe` and `@Quality Gate` in a live editor. Give `@Which Version of the Linter Runs` the working folder, commit id and code folder so it can choose the files to check.
+Under Node, a packaged prototype picked up the new `@Assemble Files` default only after commit. Try `@System Probe` and `@Quality Gate` in a live editor. Give `@Which Version of the Linter Runs` the working folder, commit id and code folder so it can choose the files to check.
 
 ### Fifth Pass, Start a New Call
 
@@ -124,11 +100,11 @@ In the trial a call from A into B took B’s commit, interpreter and profile. A 
 
 Give `Local Cron Switch Py Module.py` and `GroveHost Program Py Module.py` a lasting path to the launcher. Try copying it to `.venv/bin/` when `@Install Dependencies` prepares or rebuilds the environment. Each job in `Local Cron Tick Py Module.py` makes a fresh choice too.
 
-We inspected the generated timer, systemd and launchd instructions without registering them. A job picked up a commit made after the tick began. A test service could still import its original code after a commit and got the new code on restart. `@Which Version GroveHost Serves` asks what the next request sees while that service stays up.
+Check the generated timer, systemd and launchd instructions without registering them. Can a job pick up a commit made after the tick began? Does a restarted service take up the new code? `@Which Version GroveHost Serves` asks what the next request sees while that service stays up.
 
 ### Changing the Installed Callers
 
-The trial launcher refused today’s entry. Today’s launcher still ran a draft in an upgraded `@Grove`.
+The new launcher refuses an entry without `# Grove Python entry 1`. An earlier launcher still runs the saved entry even after that `@Grove` has the new code.
 
 For `@Grove Maturity - Pre-Alpha`, try updating the `@Grove`s that share a launcher first. Then refresh the launcher, extension, timers and services together. On an older entry, stop and name the `@Grove` that needs updating. Falling back to disk would give the draft control again.
 
@@ -136,7 +112,7 @@ For `@Grove Maturity - Pre-Alpha`, try updating the `@Grove`s that share a launc
 
 ## Checks
 
-Save the new default in `@Assemble Files Py Script Wrapper` and a new sentence in `Heirloom Grove.mdai`. Expect the new sentence under `Heirloom Grove`. Commit only the default through `@Commit a Writeset`. Expect the same sentence under `Heirloom Grove.mdai` with the sentence still uncommitted.
+Repeat `## The Collision` from each caller. Commit only the new default through `@Commit a Writeset`. The key should change on the next call, with the sentence still uncommitted.
 
 Add, move and remove a `@Py Script` and a `@Py Service` with their `@Executable Wrapper`s. Do the list, help, accepted arguments and code change together on the first call after commit? Pause once before reading the entry and once before import. Check cleanup on failure and interruption. Time the fresh copy under repeated editor use before considering a shared one.
 

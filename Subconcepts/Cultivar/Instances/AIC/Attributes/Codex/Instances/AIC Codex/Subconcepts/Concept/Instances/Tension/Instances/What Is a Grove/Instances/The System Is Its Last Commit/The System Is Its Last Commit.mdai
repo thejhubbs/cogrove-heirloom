@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Start with `@Which Version of a Command Runs`. Its answer should tell `@Which Version of the Linter Runs` how to start a check from a chosen commit while the author keeps working. Keep each further gap here until it needs an investigation of its own.
+Follow `@Which Version of a Command Runs` through installation and the editor. Can `@Which Version of the Linter Runs` start a check from that same commit while the author keeps working? Keep each further gap here until it needs an investigation of its own.
 
 ---
 
@@ -54,7 +54,7 @@ A call can take its instructions from one commit and still work on the author's 
 
 ### Which Files Govern a Call
 
-A saved edit can change which arguments Python accepts or which code it runs. `@Which Version of a Command Runs` traces both changes back to `@Py CLI - Dispatch`.
+The launcher in `@Py CLI` runs the committed entry. The editor, `@Install a Grove Skill` and earlier installations still open the saved `py_entry.py`. With the same change on disk, two callers can get different defaults from `@Assemble Files`.
 
 ### Finding the Right File
 
@@ -62,7 +62,7 @@ A `@Cultivar` can have one definition in its `@Spec` and another in the index th
 
 ### Running Tests and Building the Extension
 
-The full `@Quality Gate` can run saved changes to tests under pytest and Vitest. `@Install a CoGrove IDE Extension` can put a saved edit to `@CoGrove IDE Extension Startup Ts Script` in the VSIX. Running all three from a copy of the commit still leaves the choice of which installed packages they use.
+The full `@Quality Gate` can run saved changes to tests under pytest and Vitest. Through the new launcher, `@Install a CoGrove IDE Extension` builds the VSIX from the commit. The build and the tests still use packages installed in the working folder.
 
 ### Installing Dependencies
 
@@ -74,9 +74,9 @@ When a requirement changes, should the author resolve the versions and commit th
 
 ## Plan
 
-In `@Which Version of a Command Runs - Plan - The First Read`, the caller chose a working folder and its commit. Keeping a copy of that commit through dispatch let Python import a file even after a move. `@Generated Indexes Take a Second Commit` can use the paths in that copy for imports while the editor follows the paths the author saved.
+`@Which Version of a Command Runs - Plan - The First Read` gives each caller the same choice of working folder and commit. Under `@Py CLI - Dispatch` the import index and the search on a miss both use the copy of that commit. `@Generated Indexes Take a Second Commit` can use the paths in that copy while the editor follows the paths the author saved.
 
-Changing interpreters to finish a call kept the original choice. Starting another `@Py CLI - Command` made a fresh choice in its destination. In the trial, both `@Create a Grove Py Module` and a job in `Local Cron Tick Py Module.py` could take up a new commit while the caller kept running.
+Changing interpreters to finish a call keeps the original choice. A new `@Py CLI - Command` needs a fresh choice at its destination. Follow `@Create a Grove Py Module` into the new folder and each job in `Local Cron Tick Py Module.py` into its own call.
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 

@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-Folder choice proposed
+Editor change proposed
 
 ### Work Status
 
-Ready for review
+Partially implemented
 
 ### Status Holds Until
 
-Try the folder choice in a live editor with two copies open. Can we keep the active file’s `@Grove` even when one of its folders is missing on disk?
+Take up the editor caller in `@Which Version of a Command Runs`. With two copies open, can the editor keep the active file’s `@Grove` even when one of its folders is missing on disk?
 
 ---
 
@@ -50,27 +50,13 @@ A `@Grove - Path` starts at the root of the chosen folder. Under `@Py File Stand
 
 ## The Collision
 
-### A Draft Can Change Which Folder We Choose
+Open the `@Grove - Primary` and a `@Work Grove` called `pocket` in the same editor window. In `pocket`, move `Subconcepts/` aside without committing. Leave `pocket/Heirloom Grove.mdai` in view and ask for the full `@Quality Gate`.
 
-We planted a sample profile in a temporary `@Work Grove` called `pocket`, then changed the profile in the `@Grove - Primary`. Both held the same shared commit. `@Prepare an Agent` in `pocket` read its snapshot and wrote the bundle there.
+`@Cultivar Ts Module Wrapper - findGroveFolderRoot` looks for `Subconcepts/Cultivar/Instances/`. Its search passes through `pocket` and finds the enclosing `@Grove - Primary`. By the time Python starts, the editor has already asked to check the wrong folder.
 
-The installed launcher walks up from the current directory or `pycli -C` until it finds both `py_entry.py` and `py_bootstrap.py`. We moved one aside in `pocket` without committing. From a subfolder of `pocket`, the walk continued into the `@Grove - Primary`. Preparation succeeded with the newer profile and wrote the bundle there. Moving either file was enough.
+An older installed launcher can make the same mistake if the author moves `py_entry.py` or `py_bootstrap.py`. In a trial, `@Prepare an Agent` succeeded with the profile of the `@Grove - Primary` and wrote the bundle there.
 
-The editor starts from the file in view. `@Cultivar Ts Module Wrapper - findGroveFolderRoot` looks for `Subconcepts/Cultivar/Instances/`. We restored both Python files and moved `Subconcepts/` aside. A fresh lookup for `pocket/Heirloom Grove.mdai` chose the `@Grove - Primary` too.
-
-### Loading the Code Can Change the Folder Again
-
-Both callers express their choice by opening that folder’s `py_entry.py`. The neighboring `py_bootstrap.py` decides where the work belongs from its own location.
-
-```python
-GROVE_FOLDER_ROOT = Path(__file__).resolve().parent
-```
-
-That line lets the whole `@Grove` move. Moving just the code moves the work with it. `@Py CLI Py Module Wrapper - child_env` puts the same folder first on `PYTHONPATH` for the next process.
-
-We kept the working directory in A and ran preparation directly with code from a second copy B. With no profile in B, preparation warned that the profile was missing. With a different profile in B, it used B’s without warning. Both runs reported B and wrote the bundle there. `profile_text(root=A)` still read A’s profile.
-
-How can the caller keep its choice of folder while taking the code from one commit of that folder?
+What should the editor do when it knows which file is active but cannot find the files it needs in that worktree?
 
 ---
 
@@ -78,19 +64,17 @@ How can the caller keep its choice of folder while taking the code from one comm
 
 ### Choose the Folder and Its Commit Together
 
-Stop at the nearest `@Version Control Worktree`. Look for `.git` as a file in `pocket` and a directory in the `@Grove - Primary`. A `@Tended Codebase` has its own history too. If its commit has no recognizable entry, stop there.
+The launcher in `@Py CLI` stops at the nearest `@Version Control Worktree` and reads its committed entry. A `@Tended Codebase` has its own history too. If its commit has no recognizable entry, the launcher stops there.
 
-`@Version Control Worktree Py Module Wrapper - worktree_root` kept finding `pocket` through all three moves. An installed prototype kept preparing `pocket` with its own snapshot and interpreter. It stopped in an empty repository and in one with unrelated files of the same names.
+Stop the editor’s search at that boundary too. In a simulated window this left `pocket` without an index until `Subconcepts/` returned. It also kept the editor from recognizing the temporary copy below as another `@Grove`.
 
-The editor chooses a folder before it asks Python to run. Even with the prototype, moving `Subconcepts/` still gave us the enclosing folder’s profile. Stopping the editor’s search at the first worktree left it with no index for `pocket` until the folder returned. It also kept the editor from recognizing the temporary copy below as another `@Grove`.
-
-In a simulated window with both folders open, `activeRoot` in `CoGrove IDE Extension Startup Ts Module.ts` then tried the first folder in the window. With a file from `pocket` still in view, the request for the full `@Quality Gate` went to the `@Grove - Primary`. Reserving that fallback for a window with no active document stopped the request. Restoring `Subconcepts/` let the same request reach `pocket` again.
+Then `activeRoot` in `CoGrove IDE Extension Startup Ts Module.ts` tried the first folder in the window. The request still went to the `@Grove - Primary`. Reserving that fallback for a window with no active document stopped the request. Restoring `Subconcepts/` let the same request reach `pocket` again.
 
 Try the first `@Grove` in the window only when there is no active document. If the active file has no identifiable `@Grove`, explain why the check cannot start.
 
 ### Give the Code a Place Inside the Chosen Folder
 
-In the trial, the committed `py_entry.py` made a temporary copy of the files at the chosen commit. Passing the chosen folder explicitly to each Python process worked. Placing the copy under `@Grove - Cache` also worked and let each process find both the folder and the commit from the location of `py_bootstrap.py`.
+The committed `py_entry.py` makes a fresh copy for each call under `@Grove - Cache`. Each Python process can find both the working folder and the chosen commit from the location of `py_bootstrap.py`.
 
 ```text
 pocket/
@@ -100,31 +84,17 @@ pocket/
         Subconcepts/
 ```
 
-Try a separate folder for each call. In this layout `py_bootstrap.py` can read the commit from its own folder’s name and set `GROVE_FOLDER_ROOT` to the folder containing `.cache/`. Direct Python tests outside the layout can keep the existing default.
+Under `@Py File Standard - Folder Root`, `CODE_FOLDER` is the copy. `GROVE_FOLDER_ROOT` is `pocket`. To read `@User Profile`, take the path of the `@Concept` relative to the copy and open its `@Artifact` at that path in `pocket`. A bundle from `@Prepare an Agent` stays in `pocket` after the copy is gone.
 
-For `@User Profile Py Module`, find the path of the `@Concept` relative to the code folder. Read its `@Artifact` at that path in the snapshot of `pocket`. Apply the same rule to `@Grove Access`, `GroveHost Program Py Module.py`, `GroveHost Site Py Module.py` and `GroveHost Machine Entry Point Py Module.py`. Check both the default and an explicit `root`.
+`@Py Lib Py Module Wrapper - CommittedFiles` keeps the chosen commit even if a newer one arrives during the call. Asking `@Version Control` for the current commit still gives the latest answer. A reader in a different worktree uses that worktree’s own history.
 
-In `Web Builder Route Server Py Module.py`, look for the `@Py Module` that answers the request in the code folder. In `@Install a CoGrove IDE Extension`, build there and return the path of the VSIX kept in `pocket`.
-
-In the trial, `@Assemble Files` read a draft with the committed default. `@Commit a Writeset` committed just the change to the default in `pocket`. The next call used the new default on the same draft.
-
-### Keep the Same Choice Through Dispatch
-
-We paused after discovery and committed a change to the application `@Spec`. The old code ran, but `@Py Lib Py Module Wrapper - CommittedFiles` read the newer `@Spec`. Giving the reader the commit chosen at startup kept the original `@Spec` for that call. The next call read the new one.
-
-### What the Caller Needs
-
-`@Which Version of a Command Runs - Plan - The First Read` tried starting the same committed entry from the terminal, the editor and a fresh clone. The entry could decide where to put the code while the work stayed in the caller’s folder.
-
-Under Node with a stand-in for the editor API, `@CoGrove IDE Grove Root` ran `@System Probe` on the saved files and the fast `@Quality Gate` through that entry. The result stayed in the chosen folder after the temporary code was gone.
-
-We moved a whole installed clone to another parent folder. The editor’s `@System Probe`, `pycli -C` from outside the clone and `@Prepare an Agent` from inside it all found the new location and ran with its `.venv`.
+`@Which Version of a Command Runs - Plan - The First Read` gives the other callers the same way to start the committed entry once they know which folder to ask for.
 
 ---
 
 ## Checks
 
-Repeat the three moves in a nested `@Work Grove` with both folders open in a live editor. Ask for the full `@Quality Gate` while viewing a file from `pocket`, then with no active document. Where does each request go? Can a temporary copy under `.cache/` pass for another `@Grove`?
+Move `py_entry.py`, `py_bootstrap.py` and `Subconcepts/` aside one at a time in a nested `@Trial Work Grove` with both folders open in a live editor. Ask for the full `@Quality Gate` while viewing a file from `pocket`, then with no active document. Where does each request go? Can a temporary copy under `.cache/` pass for another `@Grove`?
 
 Start from a subfolder, from elsewhere with `pycli -C` and from the editor. Does each call keep its folder through a change of interpreter and dispatch? Move the whole `@Grove` and try again.
 
