@@ -24,13 +24,17 @@ Ready for review
 
 ### Status Holds Until
 
-Review `### The First Read`. What must the installed callers and the `@Grove` agree on? How can an author commit a repair when the latest commit cannot start `@Commit a Writeset`?
+Review `### The First Read`. What must the installed callers and the `@Grove` agree on? Which rules can each `@Grove` change in its own next commit?
 
 ---
 
 ## Missing Promise
 
 A `@Py CLI - Command` takes its definition and implementation from the last commit of its `@Grove`.
+
+### Decision
+
+`@The User` left recovery from a commit that breaks `@Commit a Writeset` itself outside the scope of `@Grove Maturity - Pre-Alpha`.
 
 ---
 
@@ -93,8 +97,6 @@ In a fresh clone, a shell read the committed entry even with broken drafts of `p
 ### Where the Agreement Ends
 
 Today’s `py_entry.py` expects to start from disk beside `py_bootstrap.py`. The trial callers refused that older entry. Today’s installed launcher still ran the draft in a newer copy. How should we introduce the change when the callers and the `@Grove` can update separately?
-
-In a temporary `@Work Grove`, `@Commit a Writeset` committed a broken entry. Saving the repair left both `@Check a Grove` and `@Commit a Writeset` unable to start. In a separate repair trial we explicitly chose a working commit to run `@Commit a Writeset` in the affected folder. It committed just the repair and left an unrelated draft alone. What should an author be able to do when the latest commit cannot start?
 
 ### Current Investigations
 
