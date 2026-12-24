@@ -1,0 +1,91 @@
+# Which Version of a Command Runs
+
+A `@Py CLI - Command` runs from the latest commit, even when it works on a draft of itself.
+
+---
+
+## Overview
+
+### Researched Status
+
+Very High
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+First trial outlined
+
+### Work Status
+
+Ready for planning
+
+### Status Holds Until
+
+Show how one call can take its instructions from the latest commit and still reach the author's work in the original `@Grove`. Try the same file in both roles.
+
+---
+
+## Missing Promise
+
+A `@Py CLI - Command` runs from the latest commit, even when it works on a draft of itself.
+
+---
+
+## Truths
+
+### One Version Throughout a Call
+
+Under `@Py CLI - Dispatch`, the latest commit in the chosen `@Grove` supplies the definition and implementation of each `@Py CLI - Command`. A `@Py Module` can move between looking up its name and importing it. The path and the code must come from the commit the call started with.
+
+### The Author Can Work on the Tool Itself
+
+`@Assemble Files` can show an author the change they just saved to its own instructions. `@Commit a Writeset` can commit changes to its own code. Under `@The System Is Its Last Commit - Missing Promise - Decision`, the author runs the same version as everyone else.
+
+---
+
+## The Collision
+
+### One File Read Twice
+
+Ask `@Assemble Files` to read `@Assemble Files Py Script Wrapper`. By default the reply uses the file name without its suffix as the key. Change `@Assemble Files Py Script Wrapper - Arguments Table - key - Default` from `"stem"` to `"name"` and save.
+
+In a `@Trial Work Grove`, we tried both `pycli -C` from outside the folder and a direct call through `py_entry.py` as in `@Py CLI - Extension Consumer Contract`. Both gave the same answers.
+
+| When we asked | Default in the text returned | Key in the reply |
+| --- | --- | --- |
+| Before the edit | `"stem"` | `Assemble Files Py Script Wrapper` |
+| After saving | `"name"` | `Assemble Files Py Script Wrapper.mdai` |
+| After committing | `"name"` | `Assemble Files Py Script Wrapper.mdai` |
+
+On save, only the text should change. A clean copy at the original commit kept the old key and returned the old text too.
+
+`pycli_parser` in `@Py Script Wrapper Py Module` reads the file beside the script for the default. `@Assemble Files Py Module` opens it again as the file the author asked to see. Today the two reads reach the same copy.
+
+### Before the First Import
+
+The installed launcher and the editor both open `py_entry.py` in the working folder. It reads `.python-version` before importing `py_bootstrap`. On Python 3.14, saving `3.15` in that file stopped even `pycli commit_a_writeset_py_script --help`. Restoring the file let the call through. An earlier trial found that even asking `@Operating System Py Script` for help ran saved edits to the entry file, the script and its imports.
+
+`py_bootstrap.py` takes the root of the `@Grove` from its own location. `@Py CLI Py Module` uses that root to find scripts and pass the import path to the child process. If the code lives in a copy of the commit, how does the child know where the author is working?
+
+---
+
+## Plan
+
+Start with the two reads in `### One File Read Twice`. Trace the choice of `@Grove` and commit from the installed launcher and the editor through discovery, the argument defaults and the child process. Find the earliest point where each caller can choose the committed code before a saved edit can affect startup.
+
+For `@Which Version of the Linter Runs`, show how a caller can identify the commit and use its files as inputs too. The check still needs to leave its result in the original folder. For `@The System Is Its Last Commit`, identify what other callers can reuse. Try `default_dispatch` in `Local Cron Tick Py Module.py` against the same edit.
+
+---
+
+## Checks
+
+Repeat the trial. After saving, does the old key lead to the new text? Commit the edit through that same launcher. Does the next call use the new key?
+
+Move an imported `@Py Module` in a draft. Let a commit arrive between discovery and import. Does the running call finish with the path and code it started with? Does the next call see the new version?
+
+Try a saved change to `.python-version` and to `py_entry.py` itself. Can the author still reach `@Commit a Writeset` in the right `@Grove`?
+
+Run `@Prepare an Agent` from a copy of the commit. Does it still find the `@User Profile` in the original `@Grove`? Looking for it beside the copied code loses it.

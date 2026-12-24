@@ -24,7 +24,7 @@ Awaiting plan review
 
 ### Status Holds Until
 
-Review the proposed split with `@The System Is Its Last Commit`. The first pass needs both callers of `@Py CLI` to be able to start from the same commit with drafts still in the folder.
+Take up `@Which Version of a Command Runs` first. Once both callers can start from the chosen commit with drafts still in the folder, review the proposed passes against that result.
 
 ---
 
@@ -102,15 +102,13 @@ Committing the section left the modification times of all those files unchanged.
 
 Check a separate copy of the chosen commit. Waiting for a clean folder lets an unrelated draft hold up every writer, and a draft can come and go between checks of the folder. Keep the clean folder condition for `@Make a Landing`.
 
-### What the Parent Supplies
+### What the Check Needs
 
-`@The System Is Its Last Commit` can choose the commit before either `pycli_launcher.py` or the editor opens `py_entry.py`. The entry file reads `.python-version` and imports `py_bootstrap` before dispatch. The choice has to reach the lookup of each `@Py Script Wrapper`, argument parsing, imports and child processes.
-
-Give the caller the commit, a tree of its files and the original folder. `@Commit a Writeset` still needs the author's files. A check needs a place to run the installed tools against the tree without planting and installing a `@Trial Work Grove` each time. How to match the installation to the commit belongs to the parent.
+`@Which Version of a Command Runs` asks how both the terminal and the editor can run committed code in a `@Grove` with drafts. The check needs to know which commit the call chose, read its files and leave the result in the original folder. How to match installed tools to the commit remains open under `@The System Is Its Last Commit`.
 
 ### First Pass, Check the Chosen Files
 
-Use the parent's tree for discovery and every check in both tiers, including a gate called alone and `@Mdai Linter Py Script` called directly. Give `@Make a Landing` a full run for the commit it intends to land and keep its final check for intervening changes.
+Use the chosen commit's files for discovery and every check in both tiers, including a gate called alone and `@Mdai Linter Py Script` called directly. Give `@Make a Landing` a full run for the commit it intends to land and keep its final check for intervening changes.
 
 Take one `@Artifact History` snapshot from the original folder for the run. A `@Work Grove` supplies its planted or refreshed snapshot. Give `@System Probe` the shared and private files together. Make the same names and bytes available to readers that open paths, including the second read in `@Mdai Linter`. Keep private files local, clear the copy after the run and report a read failure.
 

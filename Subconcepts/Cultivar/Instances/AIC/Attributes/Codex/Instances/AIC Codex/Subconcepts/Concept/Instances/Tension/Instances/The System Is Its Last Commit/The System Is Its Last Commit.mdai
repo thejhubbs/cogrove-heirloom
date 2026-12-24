@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Follow one `@Py CLI - Command` from the first file it reads through the last process it starts. Can it run entirely from one commit and still work on the files the author just saved? Keep each further gap here until it needs an investigation of its own.
+Start with `@Which Version of a Command Runs`. Its answer should tell `@Which Version of the Linter Runs` how to start a check from a chosen commit while the author keeps working. Keep each further gap here until it needs an investigation of its own.
 
 ---
 
@@ -44,29 +44,17 @@ Follow one `@Py CLI - Command` from the first file it reads through the last pro
 
 `@Commit a Writeset` takes the paths the author names. `@Version Control - Commit` keeps the chosen changes together. `@The System - Promises - When a Change Takes Effect` reaches every caller that chooses which version to run or serve.
 
-### The Author Can Work on the Tool Itself
-
-Under `@Py CLI - Dispatch`, a tool can work on saved edits. An author can ask `@Assemble Files` to read its own instructions or use `@Commit a Writeset` to commit a change to itself.
-
 ### One Version Throughout a Call
 
-A `@Py Module` can move between finding its name and importing it. Look up the name and load the code from the same commit. The next call starts at the latest commit in its own `@Grove`. After an update, installation starts from the version that arrived.
+A call can take its instructions from one commit and still work on the author's files. After an update, installation starts from the version that arrived.
 
 ---
 
 ## The Collision
 
-### When the Instructions Are the Input
+### Which Files Govern a Call
 
-Ask `@Assemble Files` to read `@Assemble Files Py Script Wrapper`. The result gives the text under the stem of the file. In that same file, change `@Assemble Files Py Script Wrapper - Arguments Table - key - Default` from `"stem"` to `"name"` and save.
-
-In a temporary `@Grove`, the next call showed the new text. The key changed from `Assemble Files Py Script Wrapper` to `Assemble Files Py Script Wrapper.mdai`. `default_dispatch` in `Local Cron Tick Py Module.py` used the new key too. Undoing the edit took the suffix back off.
-
-`pycli_parser` in `@Py Script Wrapper Py Module` reads the file beside the script to set the defaults. How can `@Assemble Files` show the author the new default on save and start following it only on commit?
-
-### What Runs at Startup
-
-`py_entry.py` reads `.python-version` before loading `@Py CLI`. On Python 3.14, saving `3.15` in that file stopped even `pycli commit_a_writeset_py_script --help`. Asking `@Operating System Py Script` for help can run saved edits to the entry file, the script and its imports.
+When `@Assemble Files` reads its own instructions, a saved edit can change both the text it returns and how it returns it. `@Which Version of a Command Runs` follows those two reads.
 
 ### Finding the Right File
 
@@ -88,7 +76,7 @@ When a requirement changes, should the author resolve the versions and commit th
 
 ## Plan
 
-Try selecting the commit before `py_entry.py` runs. Follow that choice through discovery, argument parsing, imports and child processes. Check the installed launcher, the editor, `Local Cron Switch Py Module.py`, `Local Cron Tick Py Module.py` and `@Create a Grove Py Module`.
+Try the answer from `@Which Version of a Command Runs` on `Local Cron Switch Py Module.py` and `@Create a Grove Py Module`. Which `@Grove` supplies the code when one starts work in another?
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
@@ -97,9 +85,5 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 ---
 
 ## Checks
-
-Edit the default key again. Call `@Assemble Files` from outside the `@Grove` with `pycli -C`. Only the text should change on save. Commit through that same launcher. The next call should give the new key.
-
-Run `@Prepare an Agent` from a copy of the commit. Does it still find the `@User Profile` in the original `@Grove`? Looking for it beside the copied code loses it.
 
 Change a package requirement alongside a test and the extension. Which versions do a fresh install and a repeat install give to the test runners and the build? Can a second `@Grove` reproduce the result from that commit?
