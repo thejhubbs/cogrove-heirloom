@@ -54,7 +54,7 @@ A call can take its instructions from one commit and still work on the author's 
 
 ### Which Files Govern a Call
 
-When `@Assemble Files` reads its own instructions, a saved edit can change both the text it returns and how it returns it. `@Which Version of a Command Runs` follows those two reads.
+A saved edit can change which arguments Python accepts or which code it runs. `@Which Version of a Command Runs` traces both changes back to `@Py CLI - Dispatch`.
 
 ### Finding the Right File
 
