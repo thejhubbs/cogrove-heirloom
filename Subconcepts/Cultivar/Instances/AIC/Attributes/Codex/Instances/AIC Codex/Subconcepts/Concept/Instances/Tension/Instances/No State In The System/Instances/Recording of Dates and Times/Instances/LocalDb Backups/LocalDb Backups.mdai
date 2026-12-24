@@ -1,6 +1,6 @@
 # LocalDb Backups
 
-Changing only the modification time of the January 1 backup can cost a reader the January 2 backup.
+What makes one backup newer than another when deciding which to keep?
 
 ---
 

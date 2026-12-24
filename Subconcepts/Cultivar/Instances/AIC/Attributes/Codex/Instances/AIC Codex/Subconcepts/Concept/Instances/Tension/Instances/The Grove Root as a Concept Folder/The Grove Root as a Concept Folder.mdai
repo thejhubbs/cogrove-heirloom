@@ -1,6 +1,6 @@
 # The Grove Root as a Concept Folder
 
-A `@Grove` is an `@Instance`, yet the code that recognizes a `@Concept - Folder` starts several levels inside it.
+A `@Grove` is itself an `@Instance`. Its `@Folder - Root` works just like any other `@Concept - Folder`.
 
 ---
 

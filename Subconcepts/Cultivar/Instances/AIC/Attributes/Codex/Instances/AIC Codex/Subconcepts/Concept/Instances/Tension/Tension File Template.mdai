@@ -19,7 +19,7 @@ Decision, Plan and Checks are optional. A check can come before a plan.
 ```mdai
 # [ `@Mdai File Title` ]
 
-[ `@Mdai Definition` | A one-line hook. Give the reader the first glimpse of what's wrong. ]
+[ `@Mdai Definition` | What would help a reader recognize another occurrence of this `@Tension` from the name and this line alone? When we know the `## Missing Promise`, use it. ]
 
 ---
 

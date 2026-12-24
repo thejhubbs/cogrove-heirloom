@@ -1,6 +1,6 @@
 # TypeScript Signatures in Wrapper Checks
 
-A comparison in a default value can keep the `@Quality Gate` from reading a valid TypeScript signature.
+For every TypeScript signature the `@Grove` allows, a writer can tell whether the `@Executable Module Wrapper` matches the code and where any difference begins.
 
 ---
 

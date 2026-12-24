@@ -1,6 +1,6 @@
 # Heading Titles and Addresses
 
-How can a title point to the exact section it names when the title itself is part of another address?
+An `@Mdai Heading` can link to the exact section it names and still have an unambiguous address of its own.
 
 ---
 

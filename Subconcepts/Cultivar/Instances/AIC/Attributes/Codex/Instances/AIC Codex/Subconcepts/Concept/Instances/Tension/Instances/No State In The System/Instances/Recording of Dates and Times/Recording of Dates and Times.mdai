@@ -1,6 +1,6 @@
 # Recording of Dates and Times
 
-A file can stay the same through a fresh review or look newer without a change to the data.
+`@Git` keeps the times of changes to `@The System`. LocalDb keeps the times that belong to the data.
 
 ---
 

@@ -1,6 +1,6 @@
 # Quality Gate Concurrency
 
-A fast run of the `@Quality Gate` started after a slow run can cause issues.
+When overlapping checks see different versions of the work, which results can the writer rely on?
 
 ---
 

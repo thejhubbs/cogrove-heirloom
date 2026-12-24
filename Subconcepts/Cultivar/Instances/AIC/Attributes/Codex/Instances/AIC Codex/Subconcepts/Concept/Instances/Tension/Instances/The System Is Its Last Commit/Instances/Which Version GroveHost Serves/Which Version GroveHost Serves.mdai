@@ -1,6 +1,6 @@
 # Which Version GroveHost Serves
 
-A single reply can show part of a change before commit and still be missing the rest after commit.
+GroveHost uses one commit for the whole request, the latest in the serving `@Grove` when the request began.
 
 ---
 

@@ -1,6 +1,6 @@
 # Which Version of the Linter Runs
 
-A writer can silence a finding against the `@Linter` by editing the check that reported it and saving the file.
+The last committed `@Linter` checks the files the author just saved.
 
 ---
 

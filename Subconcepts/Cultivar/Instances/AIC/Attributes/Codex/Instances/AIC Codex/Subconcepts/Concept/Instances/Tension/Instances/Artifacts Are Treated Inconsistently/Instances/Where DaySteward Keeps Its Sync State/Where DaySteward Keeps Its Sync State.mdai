@@ -1,6 +1,6 @@
 # Where DaySteward Keeps Its Sync State
 
-Why does DaySteward have to wait for a writer to finish editing calendar preferences before it can save how far it got?
+Should DaySteward's progress through a source be saved and restored with that source's preferences?
 
 ---
 

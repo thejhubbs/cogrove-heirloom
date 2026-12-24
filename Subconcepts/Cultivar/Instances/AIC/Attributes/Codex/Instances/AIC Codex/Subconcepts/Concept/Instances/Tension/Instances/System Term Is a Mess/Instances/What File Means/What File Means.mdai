@@ -1,6 +1,6 @@
 # What File Means
 
-When a rule says “any file”, which files does it cover?
+A reader can tell which files a rule covers without having to try each one.
 
 ---
 

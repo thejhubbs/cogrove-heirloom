@@ -1,6 +1,6 @@
 # Time to a Quality Gate Verdict
 
-How much of the wait for a full `@Quality Gate` verdict comes from running one check at a time?
+A faster full run gives the same verdict and findings. The writer can still tell which check produced each finding.
 
 ---
 

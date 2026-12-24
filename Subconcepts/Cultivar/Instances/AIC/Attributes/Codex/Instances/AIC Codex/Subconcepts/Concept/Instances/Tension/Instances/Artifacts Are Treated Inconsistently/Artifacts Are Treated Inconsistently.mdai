@@ -1,6 +1,6 @@
 # Artifacts Are Treated Inconsistently
 
-What has `@The System` come to expect of an `@Artifact` beyond a separate commit history?
+A separate commit history is the only difference between an `@Artifact` and an `@Instance`.
 
 ---
 

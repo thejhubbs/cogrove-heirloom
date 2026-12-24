@@ -1,6 +1,6 @@
 # Links Through a Renamed Heading
 
-Renaming a `@Concept` can break links to a section in another file and to every section beneath it.
+A link still reaches the same section when any `@Mdai Heading` in its path is renamed.
 
 ---
 
