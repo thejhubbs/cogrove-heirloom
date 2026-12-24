@@ -1,35 +1,81 @@
 # System Term Is a Mess
 
-A reviewer needs to find a word, understand what it means and decide what to do with it. Sometimes the tool that finds the word has already made part of that decision.
+The same quotation marks that keep a list of spellings out of a review can hide an instruction in the next paragraph.
 
 ---
 
-## Knowledge
+## Overview
 
-`@System Term - Catch` gives the reviewer words to look for. `@System Term - Forbids` gives the writer a reason to reword a use. `@Review a System Term - What a Mention Ends As` asks the reviewer to read the sentence. `@Check for Forbidden Words` advises the writer while the change is fresh.
+### Researched Status
 
-In ordinary prose, try `Find the word "site".` and `Build the "site" for this application.` The spelling is the point of the first instruction. The second describes something to build.
+Reproduced in both tools
 
-`@Review a System Term Py Script Wrapper` lists both as `quoted` and `Forbids`. `@Check for Forbidden Words` flags neither. Moving the marks to the ends of the second sentence gives `prose` and a warning. Changing the writer makes no difference.
+### Understanding Status
+
+Cause known, scope open
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Open
+
+### Status Holds Until
+
+Read the sentences the listing skips in the `@System Term` files. Which ones would a reviewer change? Which would warrant a warning as the writer types?
 
 ---
 
-## Simplicity
+## Missing Promise
 
-`@System Term Standard - Line of Words` gives the list a shape a program can recognize. The list has to keep the spellings the reviewer is looking for. Does that explain every place the tools leave those spellings alone?
-
----
-
-## Impact
-
-In a trial file named `Book as a System Term.mdai`, `@Review a System Term Py Module Wrapper - list_mentions` left out the list under Catch. It also left out the instruction to build when the same word stood between double quotation marks in the explanation. A reviewer relying on the listing never saw that sentence.
-
-A narrower test could leave out just the lines of words. That still leaves the question of how to treat a spelling named in ordinary prose.
+`@Review a System Term Skill - Preparation - Learn What the Word Means Here` tells the reviewer to expect every line where the word appears. Under `@Review a System Term - By Judgment`, the reviewer reads each sentence to tell whether it names the word or uses it.
 
 ---
 
-## Reach
+## Truths
 
-On a copy of `@A The System Is Its Last Commit`, removing the directive supplied by `@Backlog Item File Template` exposed a warning for "site" in the last instruction about testing a request. The full review found it either way. `@Artifacts Are Treated Inconsistently` gives another case where the two readers see different things.
+### The Spelling Matters
 
-Which decisions can the tools make from the shape of a mention, and which ones need a reader who understands the sentence?
+`@System Term - Catch` gives the reviewer the words to look for. Rewording the list to remove a forbidden word would keep the next reviewer from finding it.
+
+### The Meaning Matters
+
+Under `@Review a System Term - What a Mention Ends As`, a writer who means a `@Concept` names it by its `@Concept Reference`. The same instruction deserves the same reading whoever wrote it.
+
+### Advice While Writing
+
+`@Check for Forbidden Words` gives the writer a chance to reword a bare use while the change is fresh.
+
+---
+
+## The Collision
+
+We looked for "site" with `@Review a System Term Py Module Wrapper - list_mentions` and `@Check for Forbidden Words` in the same text under two filenames. We put `"book", "site"` under Catch and the following sentences in the explanation under Allows.
+
+| Sentence | Review of `Book.mdai` | Review of `Book as a System Term.mdai` | Warning in either file |
+| --- | --- | --- | --- |
+| `Find the word "site".` | `quoted` | Omitted | No |
+| `Build the "site" for this application.` | `quoted` | Omitted | No |
+| `"Build the site for this application."` | `prose` | `prose` | Yes |
+
+Every match in the table came back under `Forbids`. Changing the spelling in the first instruction changes the search. In the other two the reader needs to know what to build. Moving the marks changes what both tools report even though the work stays the same.
+
+In `Book as a System Term.mdai` the review also skipped the line of words under Catch. `@System Term Standard - Line of Words` gives that line a shape a program can recognize. Skipping just those lines would bring both instructions back for review. A writer would still need to keep the spelling in the first.
+
+### A Warning About the Example Itself
+
+The last check in `@A The System Is Its Last Commit - Work - Close the Remaining Gaps - Checks - Follow a Request Across a Commit` mentions a `synced site list`. The review found "site" there. The warning appeared only when we removed the `@Mdai Linter Standard - No-Lint Directive` supplied by `@Backlog Item File Template` from a copy.
+
+Quoting the whole phrase on this card drew a warning. Replacing the quotation marks with backticks cleared it. The review found the word both ways. The spelling matters here because a reader can search the backlog card for the phrase.
+
+`@Artifacts Are Treated Inconsistently` asks what a writer can safely change when the same word appears in a mailbox description and a sign-in address.
+
+Which mentions can a tool safely leave out of a review? When a mention needs a reader, how much can the tool tell the writer about what to change?
+
+---
+
+## Checks
+
+Give a reviewer the listing for each file. Can they find the instruction to build under either filename? After the review, does the first instruction still ask for the same spelling? Can the next reviewer still find that spelling through Catch?

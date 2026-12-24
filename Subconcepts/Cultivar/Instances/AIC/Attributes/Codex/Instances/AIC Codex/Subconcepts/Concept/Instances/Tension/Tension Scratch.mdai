@@ -26,7 +26,7 @@ Worth keeping for when we develop the structure of an `@Instance`. An unsuccessf
 
 A reader can tell a proposal from a decision. Where a judgment would be hard to recover, the reader can tell who decided, why the decision stands and what would warrant another look.
 
-This is particularly relevant to your new Direction child. I'd keep it in mind when we reconsider `@Backlog Item Decision`.
+Try giving a reader `@Tension Walkthrough 1, Quoting the User Scratch - Phase 2. How Would We Know When to Stop? - Where We Picked Up Again` and the cards. Which work would they put off, and why? On `@Quality Gate Concurrency`, `@The User` gave a reason to postpone planning. The end of the earlier pass told us only that `@The User` was ready to work on something else.
 
 ---
 
@@ -35,6 +35,12 @@ This is particularly relevant to your new Direction child. I'd keep it in mind w
 One pass takes up one stage of one `@Tension`. From the first investigation through implementation and review, each stage leaves an `@Agent` room in one context to understand the question, do the work and check the result.
 
 A trial can send a change back to research. Whoever comes next can see how far the work has come, what stands in the way and whether someone has taken it up.
+
+### Trying the Template
+
+Give an `@Agent` an unfinished card and `@Tension File Template`. Can the next reader tell what the `@Grove` already promises, where the promise falls short and which choices are still open?
+
+Try `@System Term Is a Mess`. Under `@Review a System Term - By Judgment`, the reviewer already has to read the sentence to judge what the word means. Skipping only the lines of words is a proposal. If the next reader takes it for an agreed plan, look at where the card put it and what the template asked for there.
 
 ---
 
@@ -88,11 +94,11 @@ The birthday receipt matters to both the weekly report and the work of taking or
 
 ## When One Starts
 
-Whatever tension remains, remains. A fix settles a finding now. A finding is dropped when it turns out to be false. Every finding that is true and still unsettled stays in the `@Grove` as a `@Tension`.
+A fix can settle a finding on the spot. A reader drops a finding that proves false. As a rule, keep each true finding that remains unsettled in a `@Tension`, even one the next reader could easily find again.
 
-Still open is whether "every" is literal. An earlier working test asked what a later reader would lose if the finding stayed only in the work. A judgment, a piece of evidence or the occasion to act was worth keeping. A finding the next review would see just as cheaply could stay in the work.
+One ambiguous instruction can be enough. `@Review a Facet for a Concept Skill - Preparation - Learn the Concept` asks the reviewer to read the `@Concept - Folder`. For `@Tension`, does that mean the files beside the `@Spec` or every card in the tree too? The two readings give the reviewer different work. We can show the collision before anyone misses a file.
 
-Also open is where a sound rejection goes when the next reader is likely to raise the same false finding again.
+Where should a sound rejection go when the next reader is likely to raise the same false finding again?
 
 ---
 

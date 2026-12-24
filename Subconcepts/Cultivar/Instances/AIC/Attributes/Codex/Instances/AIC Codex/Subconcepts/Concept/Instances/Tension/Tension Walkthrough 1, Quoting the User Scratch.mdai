@@ -364,23 +364,13 @@ Then the investigator changed one thing. Suppose the writer had cleared the sugg
 
 Getting the suggestion back might be exactly what somebody undoing a mistake wanted. How much did we mean to undo when all we wanted was the order number?
 
-### Who Called a Halt?
+### Where We Picked Up Again
 
-We'd sent two readers to a tree with two open children. Each came back with a finding worth keeping. Neither asked us to reopen a single decision we'd marked settled.
+Both readers had found something worth following up. Neither had asked us to reopen a question we'd marked settled. `@The User` was ready to move on, so we left the findings on the cards and came back to both later.
 
-It would have been easy to give each finding a child and send the next two readers out.
+The editor could show the wrong result even if we were happy to keep the start time with each run. We gave `@Quality Gate Concurrency` a card of its own. This time we tried two runs that started a second apart. The editor could still miss an error.
 
-Back when we were trying to simplify Consent, `@The User` had to remind the `@Agent` in the conversation about `@Direction Is Undervalued`. This time the `@Agent` recognized what was happening and brought it up. `@The User` called a halt.
-
-That was some of what we'd hoped to see at the end of Phase 1. It also made us look again at the work we'd given those two readers.
-
-We'd asked each of them to take one investigative pass. We'd given each a place to leave what they learned. The first reader had even used the division of work on the card to decide where their time would be best spent.
-
-Who had we asked to decide whether another pass was worth taking?
-
-We'd kept that job in the conversation.
-
-We left the two findings where the readers had put them. The editor could be showing the wrong result even if we were perfectly happy with where it kept the time. We could recover the order number by reading an older copy without rolling back the whole conversation. We still had `@Dates and Times in DaySteward` and `@LocalDb Backups` open. We could come back to either with a particular decision to make.
+We kept the question about the order number on `@No State In The System`. A reader could look up the number in an earlier copy and leave the conversation alone. We still had to work out what someone restoring the whole conversation would expect to happen to a later decision.
 
 ### What the Name Was For
 
