@@ -1,71 +1,73 @@
 # Where DaySteward Keeps Its Sync State
 
-A `@DaySteward RegisterBook Source` keeps what each sync writes in the same `@Artifact` as the preferences `@The User` writes.
+Why does DaySteward have to wait for a writer to finish editing calendar preferences before it can save how far it got?
 
 ---
 
-<!-- mdai-no-lint concept-reference -->
+## Overview
+
+### Researched Status
+
+High
+
+An unfinished edit to a source held up a read in `@Dates and Times in DaySteward`. Restoring the source moved the read time back while the event stayed on the calendar.
+
+### Understanding Status
+
+Moderate
+
+The preferences and read times share a file. Which changes should come back together on a restore is still open.
+
+### Plan Status
+
+LocalDb proposed
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+`@The User` wanted this investigated before a `@Grove` relied on a source. None was set up here when the question arose. Revisit when a `@Grove` sets one up or an edit to preferences holds up a sync.
 
 ---
 
-## Readiness
-
-Needs Initial Research
-
-Settle the open questions below before choosing a remedy.
+## Missing Promise
 
 ---
 
-## Outcome
+## Truths
 
-An uncommitted edit to the preferences of a source holds up no sync. The `@Artifact History` of a source holds only the changes `@The User` committed, and restoring the preferences of a source leaves its read times as they are. What a sync records stays out of shared history.
+### An Edit Stays With Its Author
 
----
+A sync can use the last committed preferences while `@The User` works on the next version. The author chooses when to commit that edit.
 
-## Findings
+### A Read Can Pick Up Where It Left Off
 
-### Sync State Shares a File With the Preferences
-
-`@DaySteward RegisterBook Source - Artifact` keeps `@DaySteward RegisterBook Source - Sync State` beside the preferences `@The User` writes. `check_write` and `_write` in `@DaySteward RegisterBook Source Py Module` check and save the whole file.
-
-### A Draft of the Preferences Holds Up the Source
-
-`@Artifact History - How an Artifact Reaches It - Through Its Writer` has each writer leave the draft of another author alone. While `@The User` has an uncommitted edit to the preferences of a source, `@Sync a DaySteward RegisterBook Source` records no read for that source and names the file instead.
-
-### Each Read Adds Private Commits
-
-`read_began` and `read_closed` in `@DaySteward RegisterBook Source Py Module` each commit to `@Artifact History`. At the four-hour cadence of `@Sync DaySteward RegisterBooks Cron Schedule`, each source gains about a dozen private commits a day. A restore of the preferences of a source also brings back the read times saved with them.
-
-### LocalDb Already Holds What DaySteward Gathers
-
-Each `@DaySteward Event` is a row in a `@Database Table`, and `@LocalDb` keeps every row out of each commit.
+If a message arrives during a read, the next read must still find it. DaySteward needs to remember when the last successful read began.
 
 ---
 
-## Open Questions
+## The Collision
 
-### Should Sync State Move to a Database Table?
+`@Artifacts Are Treated Inconsistently` asks whether a program can keep its work in an `@Artifact`. A separate commit history works for a program as well as for `@The User`. What calls for keeping their changes in the same file?
 
-Proposal: keep Read Began, Last Successful Read and Last Error in a `@LocalDb Table` keyed by the name of the source. A draft of the preferences would then hold up no sync, and `@Artifact History` would hold only what `@The User` wrote. Check what would change in `@Set Up a DaySteward RegisterBook Source`, `@Delete a DaySteward RegisterBook Source`, the `@DaySteward Brief` and the `@File Template` of each kind of source. `@When a Calendar Link Grants Access` checks each saved error for secrets, so that check moves with Last Error.
+Under Sync State in `DaySteward RegisterBook Source.mdai`, DaySteward saves the start of a read, the last successful read and the last error beside the preferences. In `DaySteward RegisterBook Source Py Module.py`, `read_began` and `read_closed` each commit to `@Artifact History`. At the usual four-hour interval a source can gain twelve commits a day with no change of preference.
 
-### Does Anything Need to Restore a Read Time?
+`@Artifact History - How an Artifact Reaches It - Through Its Writer` leaves another author's edit alone. DaySteward checks the whole file, so an edit to a description can prevent the next read from starting.
 
-`@Artifact History` lets `@The User` return to an earlier version of a source, while a `@Database Table` offers `@LocalDb Data Backup`. Find out whether any recovery relies on an earlier Last Successful Read, such as reading a source again from an earlier point.
-
-### Do Other Scheduled Writes Share a File With The User?
-
-A sync writes under `@DaySteward Correspondence Matter - Suggested User Actions` in the matters that `@The User` acts on, and it builds the `@DaySteward Brief`. Check whether either file meets the same draft or fills its history the same way.
+A calendar event goes into LocalDb. A message can go into a conversation in `@Artifact History`. When `@The User` restores a source, which of those changes should the next read assume it has already seen?
 
 ---
 
-## Decisions
+## Plan
 
-### Investigate Before Any Grove Relies on a Source
+One proposal keeps the read times and the last error in LocalDb under the source's name. Restoring preferences alone would leave the read times in place. `@Dates and Times in DaySteward` asks what happens when someone restores the conversation or LocalDb instead.
 
-#### Grounds
+---
 
-`@The User` filed the card under `@Backlog Item - Category - C: Polish` as an investigation. No `@DaySteward RegisterBook Source` is set up in this `@Grove`, so no sync is held up today.
+## Checks
 
-#### Reconsider When
+Try an edit during a read and a restore after it. Can the writer finish the edit and DaySteward finish the read without either committing the other's work? Can someone deliberately repeat an earlier read?
 
-A `@Grove` sets up a `@DaySteward RegisterBook Source`, or a draft of the preferences holds up a sync.
+Follow the source through setup, a failed read, the next Brief and deletion. Check the saved error against `@When a Calendar Link Grants Access`. Try the same unfinished edit on a suggested reply and on the Brief itself.
