@@ -20,11 +20,11 @@ Creation drafted, later stages proposed
 
 ### Work Status
 
-Awaiting a trial of `@Create a Tension`
+Reviewing the first use of `@Create a Tension`
 
 ### Status Holds Until
 
-`@The User` and the `@Agent - Live` choose a finding for one `@Agent - Subagent` to take up from the call alone. Would we keep what it leaves on the card?
+Would we keep the finding about `get_backlog()` alongside `@Tend a Grove` under `### Where to Find the Work`? What does it add to the question a reader would take up next?
 
 ---
 
@@ -86,7 +86,7 @@ How would a reader starting at `@What Is a Grove`, one of the 12, know to look t
 
 `@Create a Tension Skill Wrapper` takes a finding as it came up. The first pass leaves enough for someone meeting the same difficulty to recognize it and pick up the work. The investigation can wait.
 
-`@Tension Standard - One Card Threshold` carries forward the judgment about recognizing the same work under another name. Can an `@Agent` find the right card even when it sits several levels down and tell what the finding adds?
+`@Tension Standard - One Card Threshold` carries forward the judgment about recognizing the same work under another name. Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent` found this card and added the case at `06c9536a`. This card sits at the root. Would a reader recognize the same work if the card to write on were itself several levels down?
 
 `@Review a Grove`, `@Orchestrate a Review` and `@End a Session` still send unfinished work to `@Create a Backlog Item Skill Wrapper`. `@AIC Digest` points a new reader there too. What would we need to see in a trial before sending that work to `@Create a Tension`?
 
