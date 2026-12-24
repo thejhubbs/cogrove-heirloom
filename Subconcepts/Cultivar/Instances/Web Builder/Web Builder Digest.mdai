@@ -26,7 +26,7 @@ A page that only shows what was written into it needs no route. With `@Web Build
 
 A `@Grove` often knows more than a `@Visitor` should. `@Web Builder Route Server` runs each route and sends back whatever the route returns. Each route must decide what to share and leave everything else out of the response.
 
-#### What a `@Visitor` Sends Is `@Untrusted Text`
+#### What a `@Visitor` Sends
 
 The `@Grove` stores what a `@Visitor` sends as data, and an `@Agent` reading that data takes no instructions from it.
 

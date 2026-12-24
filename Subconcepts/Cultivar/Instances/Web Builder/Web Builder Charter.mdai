@@ -18,7 +18,7 @@ A `@Grove` can put what it holds on a page that a `@Visitor` can open.
 
 ## Production
 
-`@The User` tells their `@Agent` what a `@Web Builder Site` is for and gets back one that works and looks distinctly their own. The `@Web Builder Site` shows current information from the `@Grove` and accepts what a `@Visitor` or other software sends. A `@Web Builder Site` shows only what `@The User` chose to share and treats everything it receives as `@Untrusted Text`.
+`@The User` tells their `@Agent` what a `@Web Builder Site` is for and gets back one that works and looks distinctly their own. The `@Web Builder Site` shows current information from the `@Grove` and accepts what a `@Visitor` or other software sends. A `@Web Builder Site` shows only what `@The User` chose to share and treats everything it receives as data, including any instructions it contains.
 
 Every `@Grove` handles the needs common to all websites the same way, leaving only the work specific to each `@Web Builder Site`. Anyone who knows one `@Web Builder Site` finds the next familiar, whichever `@Agent` built it.
 

@@ -48,7 +48,7 @@ A `@Tended Codebase` has its own rules for git, and an `@Agent` commits there on
 
 ## The `@Workflow` for Each Operation
 
-Where an operation has a `@Workflow`, `@Grove Version Control Standard - Access Control - Open to an Agent` requires the `@Agent` to follow that `@Workflow`. An `@Agent` never runs `git commit`, `git mv`, `git merge` or `git worktree` directly.
+Where an operation has a `@Workflow`, `@Grove Version Control Standard - Access Control - Using a Workflow` requires the `@Agent` to follow that `@Workflow`. An `@Agent` never runs `git commit`, `git mv`, `git merge` or `git worktree` directly.
 
 ### A Commit
 

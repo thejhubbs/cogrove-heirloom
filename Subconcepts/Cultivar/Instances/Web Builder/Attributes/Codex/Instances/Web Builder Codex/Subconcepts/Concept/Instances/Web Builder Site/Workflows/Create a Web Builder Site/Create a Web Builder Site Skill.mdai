@@ -117,8 +117,6 @@ Copy each `@Asset` of `@Web Builder Site` into the `Assets/` of a new `@Web Buil
 
 Where a `@Concept` was planned for what a page takes in, make it through `@Create a Concept Skill`, then run `@LocalDb Migrate`, so the `@Database Table` stands before its route is written.
 
-Where a route takes in what a `@Visitor` wrote, tag the `@Spec` and the `@LocalDb Table` of the `@Concept` whose `@Database Table` the route adds to with `@Untrusted Text`, in the form `@Tag Hook Standard - Using a Tag` gives.
-
 #### Write Each Route
 
 Write each route in the `@Py Module` of the `@Web Builder Site`, per `@Web Builder Site Example`, with its entry on the `@Py Module Wrapper` and its cases in the test. The test holds each route to the keys it returns, as `@Web Builder Site - Routes - What a Route Passes On` asks.

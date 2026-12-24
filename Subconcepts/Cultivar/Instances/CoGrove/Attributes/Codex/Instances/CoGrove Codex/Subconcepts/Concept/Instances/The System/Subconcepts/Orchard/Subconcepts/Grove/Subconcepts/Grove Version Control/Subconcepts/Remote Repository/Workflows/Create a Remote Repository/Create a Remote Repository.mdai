@@ -8,18 +8,6 @@ Create a private `@Remote Repository` for a `@Grove` on the account of `@The Use
 
 ### `@Repository Administration`
 
-`@Create a Remote Repository` uses the sign-in from `@Forge Authentication` on this `@Machine`, as described in `@Remote Repository - The Token`.
-
----
-
-## The Acceptance Comes First
-
-A newly planted `@Grove` starts without an acceptance. Before any call to the forge, the `@Agent` checks that a written acceptance of `@Repository Administration` covers this use. If it does not, the `@Agent` raises the risk with `@The User`.
-
-### Settled Before the `@Py Script` Runs
-
-`@Create a Remote Repository Skill` checks for consent before running `@Create a Remote Repository Py Script`. The `@Create a Remote Repository Py Script` cannot judge whether `@The User` has consented, so it does not look for the `@Artifact`.
-
 ---
 
 ## Where It Refuses
@@ -28,7 +16,7 @@ In each case below, `@Create a Remote Repository` refuses before creating anythi
 
 ### A `@Grove` With a Remote
 
-A `@Grove` keeps its existing `origin`.
+An existing `origin` stays in place. Only an unfinished run for that same `@Remote Repository` can resume.
 
 ### An `@Heirloom`
 
@@ -46,7 +34,7 @@ The new `@Remote Repository` needs both the `@Main Branch` and the `@Staging Bra
 
 ## Private, on `@The User`'s Own Account
 
-`@Create a Remote Repository` always creates a private `@Remote Repository` on the account that owns the token. Only `@The User` decides whether to make it public and makes that change on the forge.
+`@Create a Remote Repository` uses `@Remote Repository - The Token` to create a private copy on the account that owns the token. Only `@The User` decides whether to make it public and makes that change on the forge.
 
 Unless `@The User` chooses another name, the `@Remote Repository` takes the hostname form of `@Grove - Name`. If the account already uses the proposed name, `@Create a Remote Repository` returns the forge's own refusal. `@Create a Remote Repository` tries no other name because `@The User` would not expect a `@Remote Repository` under a name they never chose.
 
@@ -86,9 +74,9 @@ The `@Remote Quality Gate` runs on the forge for each `@Staging Pull Request` an
 
 ## A Run That Stops Halfway
 
-From creation until setup finishes, `@Create a Remote Repository` keeps the address in `create-a-remote-repository.made` under `@Version Control Repository - Local Settings`. Use that key when following `@Version Control - From a Terminal` to check for unfinished setup.
+As soon as the forge creates the `@Remote Repository`, `@Create a Remote Repository` saves its address in `create-a-remote-repository.made` under `@Version Control Repository - Local Settings`. The address stays there until setup finishes.
 
-If a step fails after creation, the `@Remote Repository` stays in place and the result lists exactly which steps finished and which remain. A rerun completes only the remaining steps.
+If a step fails, the `@Remote Repository` stays in place. The result says what reached it and what remains. A rerun uses the saved address to finish setting up the same repository, even if `origin` is already in place. If the address itself could not be saved, the result gives it to `@The User` and explains why a rerun cannot find it.
 
 Only the `@Machine` that created the `@Remote Repository` recognizes an unfinished run. On another `@Machine`, `@Create a Remote Repository` refuses because the `@Grove` already has a `@Remote Repository`.
 
@@ -96,6 +84,6 @@ Only the `@Machine` that created the `@Remote Repository` recognizes an unfinish
 
 ---
 
-## A Refusal Names the Permission
+## What the Token Lacks
 
 When the forge names a missing permission under `@Forge Authentication - Access`, `@Create a Remote Repository` gives it to `@The User` with the step that needed it.

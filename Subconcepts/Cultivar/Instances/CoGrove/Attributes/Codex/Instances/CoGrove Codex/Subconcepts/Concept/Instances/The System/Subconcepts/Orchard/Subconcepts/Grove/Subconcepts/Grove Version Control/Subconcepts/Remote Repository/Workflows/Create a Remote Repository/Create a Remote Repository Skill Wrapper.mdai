@@ -17,7 +17,7 @@ Name: <Name>
 
 #### Description
 
-A different name for the `@Remote Repository` if `@The User` requests one.
+A name `@The User` chooses for the `@Remote Repository`. An unfinished repository already has a name.
 
 #### Values
 
@@ -25,7 +25,7 @@ A name the forge accepts unchanged under `@Create a Remote Repository Py Script 
 
 #### Default
 
-The name of the `@Grove`.
+The hostname form of `@Grove - Name` for a new repository, or the existing name when resuming setup.
 
 ---
 
@@ -37,4 +37,4 @@ A private `@Remote Repository` on the account of `@The User`.
 
 ## Promise
 
-`@The User` will decide with a clear understanding of what they grant, and nothing on their account will come as a surprise.
+`@The User` will know which work reached the private copy and what remains to be done, even if setup stops halfway.

@@ -159,10 +159,6 @@ Under `## Orchestrator Exit Threshold`, each `@Agent` passes what it cannot acco
 
 A later `@Agent` can work in another harness or on another `@Machine` with none of the same `@Coding Agent Harness Memory`.
 
-### Permission
-
-An `@Agent` asks `@The User` before storing a memory, whatever the purpose.
-
 ### How Far a Direction Applies
 
 A direction `@The User` gave for one case can easily become a rule they never meant to make. An `@Agent` considers the circumstances in which `@The User` gave a direction and applies it only as widely as they intended.

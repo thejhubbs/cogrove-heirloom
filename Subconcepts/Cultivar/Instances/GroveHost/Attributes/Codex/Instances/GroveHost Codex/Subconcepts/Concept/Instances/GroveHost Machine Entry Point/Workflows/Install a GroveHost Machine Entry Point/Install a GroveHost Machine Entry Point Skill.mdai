@@ -40,11 +40,11 @@ The `@GroveHost Machine Entry Point Standard - Runner` cannot start if the `serv
 
 Stop if the `@GroveHost Machine Entry Point - Address` is a domain and any name under it points elsewhere. Under `@GroveHost Machine Entry Point Standard - Under a Domain - Domain`, `@The User` must first point each name to this `@Machine`.
 
-### Settle Root
+### Steps That Need Root
 
-`@Operating System Service Standard` says which fixes in the report require root access on the `@Operating System` of this `@Machine`, under `@Grove Access`. To find out how an `@Agent` can get root access on this `@Machine`, read the applicable `@Operating System` `@Instance` and each parent above that `@Instance` in its `@Variant - Family`.
+Use `@Operating System Service Standard` to identify which fixes require root. Read the `@Operating System` `@Instance` for this `@Machine` and its parents in the `@Variant - Family` to see how to run those steps.
 
-If the `@Artifact` for `@Grove Access` reserves root access for `@The User` or the `@Operating System` denies it to an `@Agent`, give `@The User` each `@Command - Line` that requires root access. Wait for `@The User` to run each one before continuing.
+If you cannot run a step as root, give `@The User` the `@Command - Line` to run. Wait for them to run it, then repeat the check to see what remains.
 
 ---
 
@@ -90,7 +90,7 @@ The report describes only the configuration on disk, while a running service sti
 
 All checks pass and each part meets `@GroveHost Machine Entry Point Standard`. `@The User` has the address of the `@Heirloom`, and the `@Heirloom` opens there. The Caddy service uses its configured view of the disk and the home folder retains the permissions set by the `@Operating System`.
 
-The installation exposed nothing private on the `@Machine`. The original configuration from the package remains beside its replacement. You used root access only as `@The User` allowed. `@The User` completed each task reserved for them.
+The installation exposed nothing private on the `@Machine`. The original configuration from the package remains beside its replacement.
 
 No `@GroveHost Program` runs under the systemd user manager for `@The User`. Each `@GroveHost Program` that the sync runs uses the service template. When the `@GroveHost Machine Entry Point - Address` is a domain, `@The User` knew before the first sync which `@Grove`s would be public and under what names.
 

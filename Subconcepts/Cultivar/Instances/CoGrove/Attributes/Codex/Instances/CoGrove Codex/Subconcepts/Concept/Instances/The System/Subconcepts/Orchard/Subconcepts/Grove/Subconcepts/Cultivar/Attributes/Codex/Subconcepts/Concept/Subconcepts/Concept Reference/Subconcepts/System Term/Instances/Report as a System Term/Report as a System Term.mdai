@@ -38,4 +38,4 @@ What a dispatched `@Agent` was asked for and returns, which is its `@AI Chat - R
 
 Where the work stands, for whoever picks it up, which is an `@AI Chat - Hand Off`.
 
-Text from outside, called "a report to read", which is `@Untrusted Text`.
+Text from an outside source, as in "a report to read". Name what the source sent, such as an invoice.

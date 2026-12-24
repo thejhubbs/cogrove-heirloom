@@ -8,11 +8,11 @@ Give `@The User` access to a `@Remote Machine` they can use as they please, depl
 
 ### `@Grove Access`
 
-Installing software on the `@Remote Machine` requires `@Grove Access`, including root access when necessary.
+Installing software on the `@Remote Machine` can require root access.
 
 ### `@Repository Administration`
 
-Adding the deploy key to the `@Remote Repository` requires `@Repository Administration`.
+Deployment adds a read-only key to the `@Remote Repository`.
 
 ---
 

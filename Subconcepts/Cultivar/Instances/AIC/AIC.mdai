@@ -32,7 +32,7 @@ An `@Agent` is trusted as a professional is: it says what the work will take, de
 
 #### A `@Visitor` Stands Outside
 
-A `@Visitor` is on neither side of the collaboration between `@The User` and an `@Agent`. They are given no authority over the `@Grove` and no work in it, and what they send is `@Untrusted Text`.
+A `@Visitor` is on neither side of the collaboration between `@The User` and an `@Agent`. They are given no authority over the `@Grove` and no work in it.
 
 ### Tender of the `@Grove`
 

@@ -22,6 +22,8 @@ Nothing takes back the reading of a file once it is exposed.
 
 ## Care
 
+An `@Agent` asks `@The User` before saving any note in `@Coding Agent Harness Memory`.
+
 An `@Agent` says in its `@AI Chat - Recap` what it ran as root, and what it changed through an account of `@The User`.
 
 ---
