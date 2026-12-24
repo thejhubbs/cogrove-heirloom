@@ -2,42 +2,20 @@
 
 ---
 
-## The Missing Promise
+## Missing Promise
 
-At the end of `@Tension Narrative - An Hour Late`, we can explain how payroll came to decide how many days the shop opened its doors. We know just what to ask the owner. We could end the collision on that question and still leave the space for `@Tension - The Missing Promise` blank.
+### Decisions
 
-### The Work Can Grow as the Answer Gets Simpler
+The utility of the `## Missing Promise` is that it makes seemingly unrelated, complicated `### Decisions` for you.
 
-`@The User` could give an `@Agent` permission to make one private copy of their work and ask that the permission stay unwritten. `@Create a Remote Repository` used to insist on a written grant.
+It can be difficult to trace where to start when you have multiple `### Decisions` that seem to overlap or influence each other. 
 
-We had a plan ready. Only permission meant to outlast the task needed writing down. DaySteward already required a written grant for future reads of an inbox. Here was an example to follow.
+But if you search for the simplest rule, the foundational promise, those `### Decisions` make themselves.
 
-Why did either of them get a say in what counted as permission?
+`### Decisions` without clear answers, show that we fundamentally don't understand what we're asking of ourselves. 
 
-`@AI Risk Acceptance` took responsibility for the whole relationship between an `@Agent` and the permissions of `@The User`. Under `@AI Risk Acceptance - Provides a Tag Hook`, either piece of work could draw attention to a permission and leave it at that. Even where DaySteward gave exactly the right instructions, they were in the wrong place.
+Ideally, a sufficiently strong `## Missing Promise` resolves all `### Decisions`. Two `@Agent`s given the same `## Missing Promise` and the same `### Decisions` will come to the same outcome, without being given the same plan.
 
-We had more work to do and fewer decisions to make. We could stop deciding, one job at a time, what each should say about permission.
+Realistically, `### Decisions` falling outside the jurisdiction of a `## Missing Promise` may either indicate a separate `@Tension`, or an underdeveloped `## Missing Promise`.
 
-Try the promise on a case we were happy with. Would we still hold it up as an example?
-
-### Try It Somewhere Else
-
-Give two `@Agent`s different occurrences of the same `@Tension`. Let them see the promise and keep each other's plans out of sight. Where their work meets, what do we expect them to agree on?
-
-Suppose we arrived at `@The System - Promises - When a Change Takes Effect` by asking which version of a `@Py Script` to run. Whatever `@The System` runs or serves comes from the last commit.
-
-Try it somewhere that played no part in the decision. One `@Agent` works on how `@Check for Forbidden Words` reads a sentence. The other works on how it gets the list of words. A writer adds a forbidden word to a sentence and takes it off the list. Both files are saved. Neither change is committed. Should the writer see a warning?
-
-Yes. The saved sentence is what we asked to have checked. The list is part of the rule we run, so we use the committed list.
-
-If the two `@Agent`s need to see our plan to reach that answer, how much of the promise is still in the plan?
-
-### What Survives the Promise?
-
-Suppose the `@Grove` kept the promise perfectly. What would we still need to decide?
-
-It might take a whole investigation to work out how to read the committed list while a writer edits it. We know what the parent needs from that investigation. Whatever the two `@Agent`s come up with, the warning should appear.
-
-In `@Tension Walkthrough 1, Quoting the User Scratch - Phase 1. The Initial Quote Loop`, a reviewer could give a sentence the same consideration whoever wrote it and still have to decide whether to reword a mailbox description or a sign-in address. Change the author and the difficulty stays put. `@Artifacts Are Treated Inconsistently` could go ahead on its own.
-
-Now suppose we promise that the editor can always tell which of two `@Quality Gate` runs started first. In `@Quality Gate Concurrency - The Collision - The Older Run Saw the Later Edit`, the runs started a second apart. The editor still hid an error. Which result should the writer see? That was the very question we meant to settle. We have reason to keep looking for the promise.
+As the `## Missing Promise` grows sufficiently "simple", other work may be needed to align the `@Grove`, outside of the initial `### Decisions`. This is expected.
