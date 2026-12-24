@@ -36,7 +36,7 @@ Filing the rule beside its subject might remove the need for an exception.
 
 ### Should a Title Be Its Own Address?
 
-With links inside titles, `A - B - C` could split after A or B. Changing the inner delimiter can make distinct titles coincide. A separate key can drift. `@C Links Through a Renamed Heading` covers today's rules.
+With links inside titles, `A - B - C` could split after A or B. Changing the inner delimiter can make distinct titles coincide. A separate key can drift. `@Links Through a Renamed Heading` covers today's rules.
 
 ---
 

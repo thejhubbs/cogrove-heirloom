@@ -1,4 +1,4 @@
-# C Links Through a Renamed Heading
+# Links Through a Renamed Heading
 
 Renaming a `@Concept` updates the `@Mdai Heading` that names it but can leave links pointing to the old title.
 
