@@ -198,11 +198,11 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 ### grovedb_data_backup_py_module
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/GroveDb Data Backup/GroveDb Data Backup Py Module.py`. `@GroveDb Data Backup Py Module Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Data/Subconcepts/GroveDb Data Backup/GroveDb Data Backup Py Module.py`. `@GroveDb Data Backup Py Module Wrapper`
 
 ### grovedb_data_restore_py_module
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/GroveDb Data Restore/GroveDb Data Restore Py Module.py`. `@GroveDb Data Restore Py Module Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Data/Subconcepts/GroveDb Data Restore/GroveDb Data Restore Py Module.py`. `@GroveDb Data Restore Py Module Wrapper`
 
 ### grovedb_delete_py_module
 
