@@ -88,6 +88,12 @@ A `@DaySteward Alert` notifies `@The User` on their desktop and, when clicked, c
 
 A `@DaySteward Cultivar Source` brings messages or events from a `@Cultivar` together with those `@The User` receives elsewhere.
 
+### `@GroveCron Router`
+
+#### Something That Will Need Running Again
+
+A `@Cron Schedule` beside any `@Concept` sets how often a `@Py Script` runs. One late run makes up for all the runs missed while the `@Machine` slept.
+
 ### `@GroveDb Router`
 
 #### Keeping Data to Look Up Later
