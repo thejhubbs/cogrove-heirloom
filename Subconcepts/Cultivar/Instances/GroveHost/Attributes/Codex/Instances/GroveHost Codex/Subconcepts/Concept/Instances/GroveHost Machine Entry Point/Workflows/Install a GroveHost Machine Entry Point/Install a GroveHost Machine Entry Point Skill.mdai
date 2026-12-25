@@ -90,7 +90,9 @@ When the `@GroveHost Machine Entry Point - Address` is a domain, the sync publis
 
 #### A Service Already Running
 
-A running service keeps the configuration it loaded at startup. Restart Caddy when its main configuration or view changes. Restart the reader when its unit or its own code changes. Use `@Restart a GroveHost Program` for a change to its listener or an installed package. A commit to a page, route or the server that runs the route needs no restart.
+A running service keeps the configuration it loaded at startup. Restart Caddy when its main configuration or view changes. Restart the reader when its unit or its own code changes. Use `@Restart a GroveHost Program` for a change to the listener itself. A commit to a page, route or the server that runs the route needs no restart.
+
+If a reader or listener is still running code that predates `@Install Dependencies - While Packages Are in Use`, restart it once with the new code before changing packages. After that, the services finish their replies and start again automatically when the installation changes.
 
 ---
 
