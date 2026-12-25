@@ -10,6 +10,12 @@ An interface that lets a caller use something without knowing how it works insid
 
 ---
 
+## Earns Its Place
+
+`Correct the default in the wrapper.` `@Quality Gate Py Module Wrapper - run` describes the default a Python caller gets. `@Quality Gate Py Script Wrapper - Arguments Table - tier - Default` supplies the value `pycli` uses when `--tier` is absent. “Correct the help text” and “change which checks run when the caller omits `--tier`” can send a writer to different lines of the same file.
+
+---
+
 ## `@Concept`s
 
 `@External System Wrapper`, where a whole `@Concept` handles what differs from one outside system to another.

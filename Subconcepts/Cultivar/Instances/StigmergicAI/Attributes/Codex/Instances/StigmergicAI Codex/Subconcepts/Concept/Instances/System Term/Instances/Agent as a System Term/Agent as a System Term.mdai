@@ -10,6 +10,12 @@ An AI that takes on work and answers for the result.
 
 ---
 
+## Earns Its Place
+
+`Each agent opens a session.` That would send every `@Agent - Subagent` through `@Start a Session` again. Under `@AI Session - Opening and Close`, every `@Agent` runs `@Prepare an Agent`, even one dispatched by a schedule. Only the `@Agent - Live` opens the `@AI Session`.
+
+---
+
 ## `@Concept`s
 
 `@Agent`, the AI at work, where the sentence holds for each one.
