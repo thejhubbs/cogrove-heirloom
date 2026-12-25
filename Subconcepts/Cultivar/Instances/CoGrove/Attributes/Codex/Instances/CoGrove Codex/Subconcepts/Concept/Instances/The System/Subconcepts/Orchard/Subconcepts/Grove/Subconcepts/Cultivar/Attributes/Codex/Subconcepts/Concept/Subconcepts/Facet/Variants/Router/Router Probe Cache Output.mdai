@@ -118,12 +118,6 @@ A `@GroveHost Site - Password` protects the whole `@GroveHost Site` and any `@Gr
 
 `@Review Prose in a File Skill Wrapper` improves the wording without changing the meaning and updates every file that names an `@Mdai Heading` it rewords.
 
-### `@Local Cron Router`
-
-#### Something That Will Need Running Again
-
-A `@Cron Schedule` beside any `@Concept` sets how often a `@Py Script` runs. One late run makes up for all the runs missed while the `@Machine` slept.
-
 ### `@MachineAI Router`
 
 #### Reaching `@Version Control` From Code
