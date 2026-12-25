@@ -10,7 +10,7 @@ By default, `@System Probe` describes the `@Grove` at its current commit. A call
 
 The choice applies to both file names and contents. Either way, `@System Probe` covers every `@Source File` in every `@Cultivar` of the `@Cultivar - Ecosystem` and each `## Root File`.
 
-Both views use the same filters and the same `## Record` format.
+Both views use the same filters. A caller can ask for each matching `## Record`, or for the `@Mdai Definition` or whole text of each match by file stem. Each reading comes from the same scan that found the files.
 
 ---
 

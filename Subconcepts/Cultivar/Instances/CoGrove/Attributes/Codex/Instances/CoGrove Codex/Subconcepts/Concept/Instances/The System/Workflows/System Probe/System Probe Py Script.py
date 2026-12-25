@@ -15,7 +15,7 @@ def main(argv: list[str] | None = None) -> int:
 		if args.refresh_ts_paths:
 			if not args.on_disk:
 				raise ValueError("--refresh-ts-paths needs --on-disk to follow the editor's saved files")
-			records = system_probe_py_module.scan_system_probe_records(on_disk=True)
+			records = system_probe_py_module.scan_system_probe_records(on_disk=True, include_text=args.read == "text")
 			sync_probe_caches_py_module.write_tsconfig_paths(
 				py_bootstrap.GROVE_FOLDER_ROOT, paths=(record["path"] for record in records),
 			)
@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
 			name_glob=args.name_glob,
 			filetype=args.filetype,
 			on_disk=args.on_disk,
+			read=args.read,
 		)
 		emit_json(result)
 		return 0

@@ -12,7 +12,7 @@ import system_probe_py_module
 
 ## probe_system
 
-The programmatic entry from inside the `@Grove`. Returns each `@System Probe - Record` the filters keep.
+Return the matching `@System Probe - Record`s or read the same selection by file stem.
 
 The probe takes names, contents and the graph of `@Concept Py Module Wrapper - facet_chains` from the same view of the `@Grove`.
 
@@ -29,7 +29,8 @@ probe_system(
 	name_glob=<name_glob>,
 	filetype=<filetype>,
 	system_probe_records=<system_probe_records>,
-	on_disk=<on_disk>
+	on_disk=<on_disk>,
+	read=<read>
 )
 ```
 
@@ -147,9 +148,25 @@ bool
 
 False
 
+#### read
+
+##### Description
+
+Ask for `"definition"` or `"text"` to read what the scan found. For `"text"` with a supplied scan, pass `include_text=True` to `## scan_system_probe_records`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
 ### Returns
 
-The probe payload.
+With `read="definition"` or `read="text"` the result maps each matching file stem to its `@Mdai Definition` or whole UTF-8 text. A supplied scan must already hold the requested field.
+
+Omitting `read` gives the following fields.
 
 #### scanned_count
 
@@ -219,7 +236,9 @@ dict
 
 ### Raises
 
-`ValueError` for an unknown `facet` or `concept_kind`. `RuntimeError` for a `cultivar` that names no `@Cultivar`.
+An unknown `facet`, `concept_kind` or `read` raises `ValueError`. An unknown `cultivar` raises `RuntimeError`.
+
+A request to read definitions or text raises `RuntimeError` if nothing matches, if two matches have the same stem or if any match lacks the requested content. A duplicate names both paths.
 
 ---
 
