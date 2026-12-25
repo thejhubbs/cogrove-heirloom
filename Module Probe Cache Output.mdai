@@ -288,10 +288,6 @@ Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Loca
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Connection/LocalDb Connection Py Module.py`. `@LocalDb Connection Py Module Wrapper`
 
-### localdb_get_count_py_module
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get Count/LocalDb Get Count Py Module.py`. `@LocalDb Get Count Py Module Wrapper`
-
 ### localdb_get_list_py_module
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get List/LocalDb Get List Py Module.py`. `@LocalDb Get List Py Module Wrapper`
