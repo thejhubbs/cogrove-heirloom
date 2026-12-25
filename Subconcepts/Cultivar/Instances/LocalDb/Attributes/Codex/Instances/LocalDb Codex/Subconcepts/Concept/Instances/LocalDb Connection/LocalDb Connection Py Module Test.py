@@ -8,7 +8,7 @@ import localdb_connection_py_module
 import grovedb_delete_py_module
 import grovedb_get_count_py_module
 import grovedb_get_list_py_module
-import localdb_get_record_py_module
+import grovedb_get_record_py_module
 import localdb_insert_py_module
 import localdb_update_py_module
 import localdb_upsert_py_module
@@ -137,7 +137,7 @@ def test_a_record_or_filter_that_is_not_an_object_is_refused(db, operation) -> N
 
 def test_an_empty_record_inserts_a_blank_row(db) -> None:
 	new_id = localdb_insert_py_module.insert(database_table="note", row_dict={})
-	assert localdb_get_record_py_module.get_record(database_table="note", id=new_id) == {
+	assert grovedb_get_record_py_module.get_record(database_table="note", id=new_id) == {
 		"id": new_id,
 		"title": None,
 		"rank": None,
@@ -191,7 +191,7 @@ def test_insert_update_delete_validate_columns(db) -> None:
 	[
 		lambda: localdb_update_py_module.update(database_table="note", id=99, row_dict={"rank": 1}),
 		lambda: grovedb_delete_py_module.delete(database_table="note", id=99),
-		lambda: localdb_get_record_py_module.get_record(database_table="note", id=99),
+		lambda: grovedb_get_record_py_module.get_record(database_table="note", id=99),
 	],
 )
 def test_missing_row_is_refused(db, operation) -> None:

@@ -14,7 +14,7 @@ import insert_a_daysteward_reminder_py_module
 import localdb_connection_py_module
 import grovedb_delete_py_module
 import grovedb_get_list_py_module
-import localdb_get_record_py_module
+import grovedb_get_record_py_module
 import grovedb_migrate_py_module
 import localdb_update_py_module
 import update_a_daysteward_event_py_module
@@ -69,7 +69,7 @@ def _reminder(**values) -> dict:
 
 
 def _stored(reminder: dict) -> dict:
-	return localdb_get_record_py_module.get_record(
+	return grovedb_get_record_py_module.get_record(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"]
 	)
 

@@ -2,7 +2,7 @@ import uuid
 
 import daysteward_event_py_module
 import grovedb_get_list_py_module
-import localdb_get_record_py_module
+import grovedb_get_record_py_module
 import localdb_insert_py_module
 
 
@@ -16,4 +16,4 @@ def insert_event(event: dict) -> dict:
 	):
 		raise ValueError(f"An event already holds the key {row['key']!r}.")
 	new_id = localdb_insert_py_module.insert(database_table=daysteward_event_py_module.DATABASE_TABLE, row_dict=row)
-	return localdb_get_record_py_module.get_record(database_table=daysteward_event_py_module.DATABASE_TABLE, id=new_id)
+	return grovedb_get_record_py_module.get_record(database_table=daysteward_event_py_module.DATABASE_TABLE, id=new_id)

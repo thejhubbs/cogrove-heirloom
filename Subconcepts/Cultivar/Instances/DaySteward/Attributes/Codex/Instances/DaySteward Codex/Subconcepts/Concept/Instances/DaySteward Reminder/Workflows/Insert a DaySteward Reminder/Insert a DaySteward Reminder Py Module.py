@@ -2,7 +2,7 @@ from datetime import datetime
 
 import daysteward_reminder_py_module
 import grovedb_get_list_py_module
-import localdb_get_record_py_module
+import grovedb_get_record_py_module
 import localdb_insert_py_module
 
 
@@ -21,6 +21,6 @@ def insert_reminder(reminder: dict) -> dict:
 		if held:
 			return held[0]
 	new_id = localdb_insert_py_module.insert(database_table=daysteward_reminder_py_module.DATABASE_TABLE, row_dict=row)
-	return localdb_get_record_py_module.get_record(
+	return grovedb_get_record_py_module.get_record(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=new_id
 	)

@@ -3,7 +3,7 @@ from datetime import datetime
 import daysteward_event_py_module
 import daysteward_reminder_py_module
 import grovedb_get_list_py_module
-import localdb_get_record_py_module
+import grovedb_get_record_py_module
 import localdb_update_py_module
 
 # What `@The User` answered for. A change to one of these asks them again.
@@ -55,7 +55,7 @@ def _update(stored: dict, *, asked: dict) -> dict:
 	moved = any(event[column] != stored[column] for column in _ANSWERED_FOR)
 	if stored["attending"] == 1 and (event["attending"] != 1 or moved):
 		daysteward_reminder_py_module.remove_unfired(stored["key"])
-	return localdb_get_record_py_module.get_record(
+	return grovedb_get_record_py_module.get_record(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, id=stored["id"]
 	)
 

@@ -10,7 +10,7 @@ import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
 import localdb_connection_py_module
-import localdb_get_record_py_module
+import grovedb_get_record_py_module
 import grovedb_migrate_py_module
 import localdb_update_py_module
 import update_a_daysteward_reminder_py_module
@@ -65,7 +65,7 @@ def _update(reminder: dict, **changes) -> dict:
 
 
 def _stored(reminder: dict) -> dict:
-	return localdb_get_record_py_module.get_record(
+	return grovedb_get_record_py_module.get_record(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"]
 	)
 
@@ -162,17 +162,17 @@ def test_a_reminder_that_has_fired_is_not_changed() -> None:
 def test_a_reminder_that_fires_as_it_is_changed_stays_as_it_fired(monkeypatch) -> None:
 	_event()
 	reminder = _reminder(event_key="k1", minutes_before=10)
-	read = localdb_get_record_py_module.get_record
+	read = grovedb_get_record_py_module.get_record
 
 	def _read_then_fire(**arguments) -> dict:
 		row = read(**arguments)
 		_fire(reminder)
 		return row
 
-	monkeypatch.setattr(localdb_get_record_py_module, "get_record", _read_then_fire)
+	monkeypatch.setattr(grovedb_get_record_py_module, "get_record", _read_then_fire)
 	with pytest.raises(ValueError, match="fired or was removed as the change reached it"):
 		_update(reminder, minutes_before=5)
-	monkeypatch.setattr(localdb_get_record_py_module, "get_record", read)
+	monkeypatch.setattr(grovedb_get_record_py_module, "get_record", read)
 	assert (_stored(reminder)["fires_at"], _stored(reminder)["fired_at"]) == ("2026-11-10T14:50:00", "2026-11-10T14:50:02")
 
 
