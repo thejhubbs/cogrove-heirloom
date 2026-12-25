@@ -240,6 +240,10 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Update/GroveDb Update Py Module.py`. `@GroveDb Update Py Module Wrapper`
 
+### grovedb_upsert_py_module
+
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Upsert/GroveDb Upsert Py Module.py`. `@GroveDb Upsert Py Module Wrapper`
+
 ### grovehost_arrival_py_module
 
 Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Subconcepts/GroveHost Arrival/GroveHost Arrival Py Module.py`. `@GroveHost Arrival Py Module Wrapper`

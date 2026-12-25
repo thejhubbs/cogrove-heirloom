@@ -128,6 +128,10 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Update/GroveDb Update Py Script.py`. `@GroveDb Update Py Script Wrapper`
 
+### grovedb_upsert_py_script
+
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Upsert/GroveDb Upsert Py Script.py`. `@GroveDb Upsert Py Script Wrapper`
+
 ### heading_hook_py_script
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Hook/Variants/Heading Hook/Heading Hook Py Script.py`. `@Heading Hook Py Script Wrapper`
