@@ -53,4 +53,4 @@ Iterable[str]
 
 ### Raises
 
-`RuntimeError` names both paths when two modules share a programmatic name. The previous map stays in place.
+`RuntimeError` names both paths when two files share a programmatic name. The previous map stays in place.
