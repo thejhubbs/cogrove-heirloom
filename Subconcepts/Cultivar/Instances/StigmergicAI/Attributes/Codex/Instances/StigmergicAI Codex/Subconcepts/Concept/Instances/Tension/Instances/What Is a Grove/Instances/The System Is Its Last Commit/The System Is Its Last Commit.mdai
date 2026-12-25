@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Under `@Which Version GroveHost Serves - Plan - The Program`, can a running service take up a new commit on the next request while an earlier request finishes?
+Change a package requirement alongside a test. Can a second `@Grove` starting from that commit run the test with the same packages as the author? Try `### Installing Dependencies`.
 
 ---
 
@@ -70,7 +70,7 @@ The full `@Quality Gate` runs the tests from the chosen commit. `@Install a CoGr
 
 `@Install Dependencies` can use saved lockfiles even when the requirements stay the same. We intercepted a call to pip that would have used the saved `requirements.lock`. Running offline, npm read the saved `package-lock.json` and reported `entities` 8.1.0 in place of 9.0.0. A second install can use versions the first one wrote before anyone committed them.
 
-In the trial under `@Which Version GroveHost Serves`, the server and route ran from one commit. Its `requirements.lock` named Uvicorn 0.58.0. Both used the installed 0.54.0. After replacing the package in `.venv`, the next route imported 0.58.0 while its server still used 0.54.0. Restarting gave both 0.58.0. How can a call keep the packages that go with its code until it finishes?
+Under `@Which Version GroveHost Serves`, we committed a `requirements.lock` naming Uvicorn 0.58.0 in a trial. The server and route both used the installed 0.54.0. After installation, the next route imported 0.58.0 while its server still used 0.54.0. Both reported the same source commit. Once the next commit started a new server, both used 0.58.0. How can a call keep the packages that go with its code until it finishes?
 
 When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@Generated Files in a Merge` asks what a merge must preserve when two versions satisfy the same requirement.
 
@@ -84,7 +84,7 @@ Changing interpreters to finish a call keeps the original choice. Starting a job
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
-`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. The `@GroveHost Machine Entry Point - Page Reader` takes one commit through each file request. `@Which Version GroveHost Serves - Plan - The First Read` asks how a running program can do the same for a route. Keep each further gap here until it needs an investigation of its own.
+`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. Under `@Which Version GroveHost Serves - Plan - The First Read`, the page reader checks the folder and reads the requested file at one commit. For a route, one commit supplies both the route and its server. Keep each further gap here until it needs an investigation of its own.
 
 ---
 

@@ -12,19 +12,19 @@ Very High
 
 ### Understanding Status
 
-High
+Very High
 
 ### Plan Status
 
-Partially developed
+Checks in place for pages and routes
 
 ### Work Status
 
-The page reader is running on `@WSL OS`. Investigating the `@GroveHost Program`.
+Installed and checked on `@WSL OS`
 
 ### Status Holds Until
 
-Hold one request open. Commit a change to the route and its server together. Can the next request use the new commit on the same port while the first finishes on the old one?
+Repeat `## Checks` when the page reader or the way Caddy connects to a `@GroveHost Program` changes. A browser can keep its connection open across a commit.
 
 ---
 
@@ -56,13 +56,9 @@ The route reads `.cache/grovehost-sites.json` in the serving `@Heirloom`. The ne
 
 ## The Collision
 
-### The Next Request to a Running Program
+A request to `/api/groves` is still running when we commit a change to the route and its server. The same browser asks again on the same connection. Which code answers each request?
 
-`@Web Builder Route Server - A Route Runs as the Grove Stands` says a changed route answers the next request. In a temporary `@Grove` on `@WSL OS`, the route returned A in the body and its server wrote A in a header. We committed B in both files. The next request to `/api/groves` still returned A in both places. Restarting brought both to B.
-
-`@Web Builder Route Server` starts a child for each request. Even a fresh child imports the route from the copy `@Py CLI - Dispatch` made when the server started.
-
-A local commit leaves the service running. After a fast-forward or a merge, a request can arrive before `@Install What Arrived` restarts the service. Stopping the test server during a request gave that request a 500 and the next one a 502.
+Choosing when the service starts leaves the second request on the earlier commit. Even a new child imports the route from the copy its server opened. Restarting the service on commit can cut off the first reply. A fast-forward takes an existing commit, so `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit` would miss that change altogether.
 
 ---
 
@@ -70,18 +66,20 @@ A local commit leaves the service running. After a fast-forward or a merge, a re
 
 ### The First Read
 
-Apply `@Which Version of a Command Runs - Plan - The First Read` to a request for a route. Keep the declaration the last sync put into effect. Choose the commit when the request reaches the `@GroveHost Program`. Use that same commit for the server and the route, even if another commit arrives before the child starts.
+Sync chooses what each address serves. Each request chooses the commit in the `@Grove` serving that address. The `@GroveHost Machine Entry Point - Page Reader` checks the folder and follows links in that commit. For a route, `@GroveHost Program Standard - Service - The Listener` carries the same choice through startup. `@Web Builder Route Server - A Route Runs as the Grove Stands` keeps the route and its server together.
 
 ### The Program
 
-In the trial a listener kept the assigned port. Four requests after a commit shared one new server. The listener stopped the earlier server and removed its copy once its last request finished.
+Caddy opens a connection to the listener for each request. In a trial, reusing the connection on that side of Caddy sent the second request to the earlier server.
 
-When Caddy reused a connection to the listener, the next request still got A. A fresh connection for each request on that hop gave it B. The browser kept its connection to Caddy.
+Requests for one commit can share a server. An earlier server finishes its last reply before it stops. The limits under `@Web Builder Route Server - A Visitor's Write` hold across both servers. Which packages they import remains open under `@The System Is Its Last Commit - The Collision - Installing Dependencies`.
 
 ---
 
 ## Checks
 
-Repeat on a save, local commit, merge and fast-forward. Hold one request open. Do the body and header change together on the next request? Try the package change under `@The System Is Its Last Commit - The Collision - Installing Dependencies`.
+Save B over A in a page, a route and its server. Look for A in the page, the body of the route's reply and a header the server adds. Hold one call open and commit B. The next requests should give B in all three places while the first call still finishes with A in both places.
 
-Keep the password check ahead of both the page and the route. Does the directory still change at sync? Do the limits on writes hold across a change of server?
+Try a fast-forward and a merge. A request during an open merge still gets the earlier commit. Hold a server at startup, commit again and let a later request finish first. Each reply should still carry the version its request chose. The same holds for a route waiting for one of the eight places to open.
+
+From one address, send four writes before the commit and two after it, all within a minute. Only the sixth should get 429. With a server that cannot start, expect 503 and no write. Stop a server after the write and before the reply. There should still be just one write. Check the password on both the page and the route.
