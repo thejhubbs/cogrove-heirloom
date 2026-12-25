@@ -14,7 +14,7 @@ import heading_hook_py_module
 
 Collects every section that uses the specified `@Heading Hook` across the `@Cultivar - Ecosystem`.
 
-`collect` takes the path and the text together from the last commit. For an `@Artifact` it uses the commit in `@Artifact History`.
+`collect` takes the path and the text together from the last commit unless supplied under `## one_scan`. For an `@Artifact` it uses the commit in `@Artifact History`.
 
 ### Use
 
@@ -107,8 +107,26 @@ Use `with one_scan():` for a run that reads several hooks from the same files. E
 ### Use
 
 ```
-one_scan()
+one_scan(
+	shared_files=<shared_files>
+)
 ```
+
+### Arguments Table
+
+#### shared_files
+
+##### Description
+
+An explicit set of shared paths and their contents for this scan. `@Install Dependencies - Choosing Versions` uses this to read saved declarations. An `@Artifact` still comes from `@Artifact History`.
+
+##### Type
+
+dict[str, bytes] | None
+
+##### Default
+
+None
 
 ### Returns
 

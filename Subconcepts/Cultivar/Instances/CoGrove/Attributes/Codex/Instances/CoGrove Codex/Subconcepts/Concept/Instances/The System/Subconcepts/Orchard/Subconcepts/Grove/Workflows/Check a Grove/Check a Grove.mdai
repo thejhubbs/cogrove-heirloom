@@ -34,7 +34,7 @@ A clone has only the `@Version Control Branch` it was cloned onto, so the detail
 
 ### venv
 
-`.venv` exists, its Python starts and `requirements.lock` matches `@Dependency - Python Packages`. Each declared distribution must be installed there at its locked version. The check names every file that declares a missing or incompatible package and gives the install `@Command`.
+`.venv` exists and its Python starts. `@Install Dependencies - Lockfile` checks the committed choices against `@Dependency - Python Packages` and every installed distribution. An indirect requirement must be accounted for even where a previous install happens to supply it. The check names the files that declare a missing or incompatible package.
 
 The copy at `.venv/bin/pycli_launcher.py` must match `pycli_launcher.py` from this call’s commit. A warning names the file and gives the `@Install Dependencies` line to refresh it. This copy and the shared launcher under `### launcher` have separate installs.
 
@@ -44,7 +44,7 @@ Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` 
 
 ### node modules
 
-`package.json` lists each of `@Dependency - Npm Packages` at its declared range. `npm ls` finds in `node_modules/` each package that `package.json` needs, and each package that those need in turn, at a version its range allows.
+`@Install Dependencies - Node Packages` checks the committed `package.json` and `package-lock.json` against `@Dependency - Npm Packages` and the versions installed in `node_modules/`. Even a version allowed by the range can differ from the one chosen in this commit.
 
 ---
 

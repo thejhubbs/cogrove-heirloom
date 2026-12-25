@@ -8,9 +8,12 @@ import install_dependencies_py_module
 
 
 def main(argv: list[str] | None = None) -> int:
-	pycli_parser(file=__file__, argv=argv)
+	args = pycli_parser(file=__file__, argv=argv)
 	try:
-		result = install_dependencies_py_module.install()
+		if args.resolve is None:
+			result = install_dependencies_py_module.install()
+		else:
+			result = install_dependencies_py_module.resolve(packages=args.resolve)
 	except install_dependencies_py_module.NeedsBasePython:
 		# The run under the base Python rebuilds `.venv` and does the rest.
 		return install_dependencies_py_module.rerun_with_base_python(Path(__file__))
