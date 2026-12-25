@@ -11,7 +11,6 @@ import artifact_history_py_module
 import bring_staging_in_py_module
 import grove_version_control_py_module
 import install_what_arrived_py_module
-import prepare_an_agent_py_module
 import rename_a_concept_py_module
 import sync_a_grove_py_module
 import version_control_py_module
@@ -185,7 +184,7 @@ def test_an_open_merge_leaves_each_output_alone(monkeypatch: pytest.MonkeyPatch)
 		sync_probe_caches_py_module.generate_all()
 
 
-def _declaration(tmp_path: Path, *, extra_fields: tuple[str, ...] = ()) -> Path:
+def _declaration(tmp_path: Path, *, probe_filter: str = "--facet spec", extra_fields: tuple[str, ...] = ()) -> Path:
 	name = "Book Probe Cache"
 	path = tmp_path / f"{name}.mdai"
 	path.write_text(
@@ -199,7 +198,7 @@ def _declaration(tmp_path: Path, *, extra_fields: tuple[str, ...] = ()) -> Path:
 				"",
 				"### probe_filter",
 				"",
-				"--facet spec",
+				probe_filter,
 				"",
 				"### entry_template",
 				"",
@@ -211,6 +210,12 @@ def _declaration(tmp_path: Path, *, extra_fields: tuple[str, ...] = ()) -> Path:
 		encoding="utf-8",
 	)
 	return path
+
+
+def test_the_template_chooses_what_to_read(tmp_path: Path) -> None:
+	declaration = _declaration(tmp_path, probe_filter="--facet spec --read text")
+	with pytest.raises(ValueError, match="Omit --read"):
+		sync_probe_caches_py_module._render_probe_cache_file(declaration_path=declaration, system_probe_records=[])
 
 
 def test_an_output_without_a_root_name_sits_beside_its_declaration(tmp_path: Path) -> None:
@@ -396,7 +401,7 @@ def _git(*args: str, root: Path) -> str:
 	return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
-def _wording(root: Path, *, word: str, name: str = "Earn the Complexity.mdai") -> Path:
+def _wording(root: Path, *, word: str, name: str = "First Book.mdai") -> Path:
 	file = _find(root, name=name)
 	lines = file.read_text().splitlines()
 	lines[2] = word
@@ -405,7 +410,7 @@ def _wording(root: Path, *, word: str, name: str = "Earn the Complexity.mdai") -
 
 
 def _verify(root: Path, *, word: str, change: str) -> None:
-	cache = _find(root, name="AI Worldview Tenet Probe Cache Output.mdai")
+	cache = _find(root, name="Book Probe Cache Output.mdai")
 	assert word in cache.read_text()
 	assert _git("rev-parse", "HEAD^", root=root) == change
 	assert _git("diff", "--name-only", change, "HEAD", root=root) == cache.relative_to(root).as_posix()
@@ -413,43 +418,39 @@ def _verify(root: Path, *, word: str, change: str) -> None:
 	assert not sync_probe_caches_py_module.generate_all()["committed"]
 
 
-def test_only_the_committed_wording_reaches_the_next_agent(test_grove: Path) -> None:
-	file = _wording(test_grove, word="A committed tenet.")
-	report = grove_version_control_py_module.commit_writeset_result([file], message="Choose a tenet")
+def test_only_the_committed_wording_reaches_an_output(library: Path) -> None:
+	file = _wording(library, word="A new edition.")
+	report = grove_version_control_py_module.commit_writeset_result([file], message="Update the book")
 	assert report["cache_commit"] == version_control_py_module.current_commit()
-	_verify(test_grove, word="A committed tenet.", change=report["committed"])
-	assert "A committed tenet." in prepare_an_agent_py_module.prepare_an_agent()["files"]["AI Worldview Tenet Probe Cache Output"]
+	_verify(library, word="A new edition.", change=report["committed"])
 	assert grove_version_control_py_module.commit_writeset_result([file], message="Same again") == {
 		"committed": report["cache_commit"]
 	}
 
 
-def test_private_rename_and_shared_commit_both_leave_the_drafts_alone(test_grove: Path, monkeypatch) -> None:
-	servers = _find(test_grove, name="Remote Machine.mdai").parent / "Artifacts"
+def test_private_rename_and_shared_commit_both_leave_the_drafts_alone(library: Path, monkeypatch) -> None:
+	servers = _find(library, name="Remote Machine.mdai").parent / "Artifacts"
 	server = servers / "Bakery Server/Bakery Server.mdai"
 	server.parent.mkdir(parents=True)
 	server.write_text("# Bakery Server\n")
-	artifact_history_py_module.commit_paths([server.relative_to(test_grove).as_posix()], message="Add a server")
-	_wording(test_grove, word="Uncommitted tenet.")
-	router = _find(test_grove, name="AIC Router.mdai")
-	router.write_text(router.read_text() + "\nUncommitted router.\n")
-	_find(test_grove, name="Ts Module Probe Cache.mdai").unlink()
-	generator = _find(test_grove, name="Sync Probe Caches Py Module.py")
+	artifact_history_py_module.commit_paths([server.relative_to(library).as_posix()], message="Add a server")
+	_wording(library, word="Uncommitted book.")
+	_find(library, name="Ts Module Probe Cache.mdai").unlink()
+	generator = _find(library, name="Sync Probe Caches Py Module.py")
 	generator.write_text("raise RuntimeError('Uncommitted generator')\n")
 	before = version_control_py_module.current_commit()
 	with monkeypatch.context() as patch:
 		patch.setattr(sync_probe_caches_py_module, "generate_all", lambda **kwargs: pytest.fail("private sync"))
-		rename_a_concept_py_module.rename(old_path=server.parent.relative_to(test_grove).as_posix(), new_name="Shop Server")
+		rename_a_concept_py_module.rename(old_path=server.parent.relative_to(library).as_posix(), new_name="Shop Server")
 	assert version_control_py_module.current_commit() == before
 	assert (servers / "Shop Server/Shop Server.mdai").is_file()
-	readme = test_grove / "README.md"
+	readme = library / "README.md"
 	readme.write_text("One unrelated change\n")
 	result = grove_version_control_py_module.commit_writeset_result([readme], message="Change the README")
 	assert result == {"committed": version_control_py_module.current_commit(), "regenerated": True}
 	assert not sync_probe_caches_py_module.generate_all()["committed"]
-	assert "Uncommitted tenet." not in _find(test_grove, name="AI Worldview Tenet Probe Cache Output.mdai").read_text()
-	assert "Uncommitted router." not in _find(test_grove, name="Router Probe Cache Output.mdai").read_text()
-	assert (test_grove / "tsconfig.paths.json").is_file()
+	assert "Uncommitted book." not in _find(library, name="Book Probe Cache Output.mdai").read_text()
+	assert (library / "tsconfig.paths.json").is_file()
 
 
 def test_a_staged_output_survives_and_a_retry_removes_it_after_its_declaration(test_grove: Path) -> None:
@@ -472,38 +473,37 @@ def test_a_staged_output_survives_and_a_retry_removes_it_after_its_declaration(t
 	assert not version_control_py_module.holds_path(output.name, commit=version_control_py_module.current_commit())
 
 
-def test_a_failed_render_keeps_the_author_commit_and_no_partial_outputs(test_grove: Path, monkeypatch) -> None:
-	generator = _find(test_grove, name="Sync Probe Caches Py Module.py")
+def test_a_failed_render_keeps_the_author_commit_and_no_partial_outputs(library: Path, monkeypatch) -> None:
+	generator = _find(library, name="Sync Probe Caches Py Module.py")
 	generator.write_text(generator.read_text().replace(
 		"outputs[rel] = text",
 		'outputs[rel] = text\n\t\tif os.environ.get("STOP_AFTER_ONE"):\n\t\t\traise RuntimeError("interrupted")',
 	))
-	before = version_control_py_module.commit_paths([generator.relative_to(test_grove).as_posix()], message="Trial generator")
-	file = _wording(test_grove, word="After a retry.")
+	before = version_control_py_module.commit_paths([generator.relative_to(library).as_posix()], message="Trial generator")
+	file = _wording(library, word="After a retry.")
 	with monkeypatch.context() as patch:
 		patch.setenv("STOP_AFTER_ONE", "1")
-		report = grove_version_control_py_module.commit_writeset_result([file], message="Change a tenet")
+		report = grove_version_control_py_module.commit_writeset_result([file], message="Change a book")
 	assert "interrupted" in report["regenerate_error"]
 	assert version_control_py_module.current_commit() == report["committed"]
-	assert version_control_py_module.changed_paths(old=before, new=report["committed"]) == [file.relative_to(test_grove).as_posix()]
+	assert version_control_py_module.changed_paths(old=before, new=report["committed"]) == [file.relative_to(library).as_posix()]
 	assert not version_control_py_module.uncommitted_paths()
 	assert sync_probe_caches_py_module.generate_all()["committed"]
-	_verify(test_grove, word="After a retry.", change=report["committed"])
-	assert "After a retry." in prepare_an_agent_py_module.prepare_an_agent()["files"]["AI Worldview Tenet Probe Cache Output"]
+	_verify(library, word="After a retry.", change=report["committed"])
 
 
-# Someone commits new wording for a Tenet...
+# Someone commits new wording for a book...
 # ...But the commit of the outputs is refused...
 #     ...Because a hook turns its message away once the output is prepared.
 #     ...Because the commit stops before anything is prepared.
 # ...And the retry the report names completes the update once the cause is gone.
 @pytest.mark.parametrize("prepared", [True, False])
-def test_a_refused_cache_commit_leaves_the_folder_ready_for_its_retry(test_grove: Path, monkeypatch, prepared: bool) -> None:
-	cache = _find(test_grove, name="AI Worldview Tenet Probe Cache Output.mdai")
+def test_a_refused_cache_commit_leaves_the_folder_ready_for_its_retry(library: Path, monkeypatch, prepared: bool) -> None:
+	cache = _find(library, name="Book Probe Cache Output.mdai")
 	found = cache.read_bytes()
-	file = _wording(test_grove, word="After a refusal.")
-	with _refused_cache_commit(test_grove, monkeypatch=monkeypatch, prepared=prepared):
-		report = grove_version_control_py_module.commit_writeset_result([file], message="Change a tenet")
+	file = _wording(library, word="After a refusal.")
+	with _refused_cache_commit(library, monkeypatch=monkeypatch, prepared=prepared):
+		report = grove_version_control_py_module.commit_writeset_result([file], message="Change a book")
 	assert "refused for this test" in report["regenerate_error"]
 	assert "Each output is as it was before the sync." in report["regenerate_error"]
 	assert "sync_probe_caches_py_script" in report["regenerate_error"]
@@ -511,55 +511,73 @@ def test_a_refused_cache_commit_leaves_the_folder_ready_for_its_retry(test_grove
 	assert cache.read_bytes() == found
 	assert not version_control_py_module.uncommitted_paths()
 	assert sync_probe_caches_py_module.generate_all()["committed"]
-	_verify(test_grove, word="After a refusal.", change=report["committed"])
+	_verify(library, word="After a refusal.", change=report["committed"])
 
 
-# ...And when another author changes a second Tenet before anyone retries,
+# ...And when another author changes a second book before anyone retries,
 # that author's commit brings both wordings into the index.
-def test_a_later_commit_to_the_same_sources_completes_a_refused_cache_update(test_grove: Path, monkeypatch) -> None:
-	first = _wording(test_grove, word="First wording.")
-	with _refused_cache_commit(test_grove, monkeypatch=monkeypatch, prepared=True):
-		refused = grove_version_control_py_module.commit_writeset_result([first], message="Change a tenet")
+def test_a_later_commit_to_the_same_sources_completes_a_refused_cache_update(library: Path, monkeypatch) -> None:
+	first = _wording(library, word="First wording.")
+	with _refused_cache_commit(library, monkeypatch=monkeypatch, prepared=True):
+		refused = grove_version_control_py_module.commit_writeset_result([first], message="Change a book")
 	assert "regenerate_error" in refused
-	second = _wording(test_grove, word="Second wording.", name="One Home.mdai")
-	report = grove_version_control_py_module.commit_writeset_result([second], message="Change another tenet")
+	second = _wording(library, word="Second wording.", name="Second Book.mdai")
+	report = grove_version_control_py_module.commit_writeset_result([second], message="Change another book")
 	assert report["cache_commit"] == version_control_py_module.current_commit()
-	assert "First wording." in _find(test_grove, name="AI Worldview Tenet Probe Cache Output.mdai").read_text()
-	_verify(test_grove, word="Second wording.", change=report["committed"])
+	assert "First wording." in _find(library, name="Book Probe Cache Output.mdai").read_text()
+	_verify(library, word="Second wording.", change=report["committed"])
 
 
 @pytest.mark.parametrize("workflow", ["staging", "source"])
-def test_the_merge_runs_the_incoming_generator_on_the_chosen_resolution(test_grove: Path, monkeypatch, workflow: str) -> None:
+def test_the_merge_runs_the_incoming_generator_on_the_chosen_resolution(library: Path, monkeypatch, workflow: str) -> None:
 	monkeypatch.setattr(install_what_arrived_py_module, "install_after_merge", lambda result, **kwargs: result)
-	source = test_grove.parent / "source"
-	_git("clone", "-q", str(test_grove), str(source), root=test_grove)
+	source = library.parent / "source"
+	_git("clone", "-q", str(library), str(source), root=library)
 	generator = _find(source, name="Sync Probe Caches Py Module.py")
 	generator.write_text(generator.read_text().replace('definition or ""', '(definition or "").replace("Chosen wording.", "New generator.")'))
 	_wording(source, word="Incoming wording.")
-	version_control_py_module.commit_paths(["."], message="Change the generator and tenet", root=source)
-	_wording(test_grove, word="Local wording.")
-	version_control_py_module.commit_paths(["."], message="Local tenet")
+	version_control_py_module.commit_paths(["."], message="Change the generator and book", root=source)
+	_wording(library, word="Local wording.")
+	version_control_py_module.commit_paths(["."], message="Local book")
 	if workflow == "staging":
-		_git("fetch", str(source), "HEAD:refs/heads/staging", root=test_grove)
+		_git("fetch", str(source), "HEAD:refs/heads/staging", root=library)
 		opened = bring_staging_in_py_module.bring_staging_in(open_merge=True)
 		conclude = bring_staging_in_py_module.conclude_merge
 	else:
 		opened = sync_a_grove_py_module.sync_a_grove(source=str(source), open_merge=True)
 		conclude = sync_a_grove_py_module.conclude_sync
 	assert opened["status"] == "opened"
-	tenet = _find(test_grove, name="Earn the Complexity.mdai")
-	tenet.write_text("# Earn the Complexity\n\nChosen wording.\n")
+	book = _find(library, name="First Book.mdai")
+	book.write_text("# First Book\n\nChosen wording.\n")
 	result = conclude()
 	assert result["regenerated"], result
 	assert result["cache_commit"] == result["head"] == version_control_py_module.current_commit()
-	merge = _git("rev-parse", "HEAD^", root=test_grove)
-	assert len(_git("show", "-s", "--format=%P", merge, root=test_grove).split()) == 2
-	_verify(test_grove, word="New generator.", change=merge)
+	merge = _git("rev-parse", "HEAD^", root=library)
+	assert len(_git("show", "-s", "--format=%P", merge, root=library).split()) == 2
+	_verify(library, word="New generator.", change=merge)
 
 
 # ---------------------------------------------------------------------------
 # Staging
 # ---------------------------------------------------------------------------
+
+# A library keeps an index of the books it lends.
+@pytest.fixture
+def library(test_grove: Path) -> Path:
+	home = test_grove / "Subconcepts/Cultivar/Instances/Library"
+	books = home / "Subconcepts/Book"
+	books.mkdir(parents=True)
+	(home / "Library.mdai").write_text("# Library\n\nLends books.\n")
+	(books / "Book.mdai").write_text("# Book\n")
+	_declaration(books, probe_filter="--facet spec --concept-kind instance --parent-concept Book")
+	for name in ("First Book", "Second Book"):
+		folder = books / "Instances" / name
+		folder.mkdir(parents=True)
+		(folder / f"{name}.mdai").write_text(f"# {name}\n\nFirst edition.\n")
+	version_control_py_module.commit_paths(["."], message="Open the library")
+	sync_probe_caches_py_module.generate_all()
+	return test_grove
+
 
 # The folder holds exactly these files, each prepared for a commit.
 def _hold(folder: Path, *, files: dict[str, bytes | None]) -> None:

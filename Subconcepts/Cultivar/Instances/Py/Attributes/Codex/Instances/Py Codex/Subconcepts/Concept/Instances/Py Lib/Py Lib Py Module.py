@@ -93,6 +93,7 @@ class CommittedFiles:
 
 	def __init__(self, *, root: Path | None = None) -> None:
 		self.root = root or py_bootstrap.GROVE_FOLDER_ROOT
+		self._files: dict[str, bytes] | None = None
 		if py_bootstrap.CALL_COMMIT is not None and self.root.resolve() == py_bootstrap.GROVE_FOLDER_ROOT:
 			self.commit = py_bootstrap.CALL_COMMIT
 		else:
@@ -100,6 +101,8 @@ class CommittedFiles:
 
 	@cached_property
 	def paths(self) -> tuple[str, ...]:
+		if self._files is not None:
+			return tuple(sorted(self._files))
 		return tuple(version_control_py_module.tracked_paths(commit=self.commit, root=self.root))
 
 	def named(self, filename: str) -> Path:
@@ -108,9 +111,18 @@ class CommittedFiles:
 			raise RuntimeError(f"Expected one {filename} at {self.commit}, found {matches}")
 		return self.root / matches[0]
 
+	def read_all(self) -> dict[str, bytes]:
+		if self._files is None:
+			self._files = version_control_py_module.files_at(commit=self.commit, root=self.root)
+		return self._files.copy()
+
 	def read_text(self, path: Path) -> str:
 		rel = path.relative_to(self.root).as_posix()
-		text = version_control_py_module.text_at(rel, commit=self.commit, root=self.root)
+		if self._files is None:
+			text = version_control_py_module.text_at(rel, commit=self.commit, root=self.root)
+		else:
+			data = self._files.get(rel)
+			text = data.decode("utf-8") if data is not None else None
 		if text is None:
 			raise FileNotFoundError(f"Missing {rel} at {self.commit}")
 		return text

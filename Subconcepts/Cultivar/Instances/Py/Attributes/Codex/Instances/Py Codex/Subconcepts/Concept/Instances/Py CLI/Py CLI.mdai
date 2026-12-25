@@ -191,7 +191,7 @@ The entry that prepares and starts the copy in `## Grove Resolution`. Before ins
 
 #### Description
 
-Identifies the working folder, code folder and commit in each process. Finds each `@Py Module` and `@Py Script` by its `@Concept - Programmatic Name` through `@Py Module Probe Cache` and `@Py Script Probe Cache`.
+Identifies the working folder, code folder and commit in each process. Finds imports by filename under `@Py Module - Resolver`.
 
 ### Launcher
 

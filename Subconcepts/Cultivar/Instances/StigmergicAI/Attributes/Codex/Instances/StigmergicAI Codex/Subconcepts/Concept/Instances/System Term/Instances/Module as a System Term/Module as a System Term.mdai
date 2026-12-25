@@ -18,7 +18,7 @@ A unit of code that other code can import.
 `@Orchard Py Module` and each other one by its own `@Concept Reference`, where it is that file: it acts, or is imported, read or broken by a test.
 `@Orchard Py Module Wrapper - orchard_groves` and each other entry of one by its own `@Mdai Body Section - Title`, where it is one `@Function`, constant or type the file exports, or where the sentence is about what it takes and answers.
 `@Py File Standard - Not a Facet`, where it is one of the loaders at the `@Folder - Root`.
-`@Py Module Probe Cache`, where it is the list each one is registered from.
+`@Py Module - Resolver`, where it is how `py_bootstrap` finds the file on import.
 
 ---
 
@@ -34,13 +34,6 @@ The name of a file that is gone.
 
 Another word, as in "failure modes".
 "modes"
-
----
-
-## Watches
-
-The file `Module Probe Cache Output.mdai`, whose name leaves out the Py of `@Py Module Probe Cache`.
-"module probe cache"
 
 ---
 

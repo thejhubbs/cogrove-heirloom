@@ -2242,7 +2242,7 @@ class MdaiResolutionContext:
 	) -> MdaiResolutionContext:
 		# A `@Concept Reference` names the stem of any listed file, not
 		# only an `.mdai` one. `@System Probe Py Module` is a `.py` `@Facet`
-		# with no `.mdai` beside it, and `@Module Probe Cache Output` sits at
+		# with no `.mdai` beside it, and `py_bootstrap.py` sits at
 		# the `@Grove` `@Folder - Root`, outside the `@Cultivar - Ecosystem` that
 		# `@System Probe` walks. So the stems widen to every listed file,
 		# which is what `from_stem` and `Concept.parse` can resolve, and each

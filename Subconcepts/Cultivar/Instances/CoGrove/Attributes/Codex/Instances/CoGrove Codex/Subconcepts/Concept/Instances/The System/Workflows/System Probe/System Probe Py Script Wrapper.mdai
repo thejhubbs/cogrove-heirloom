@@ -1,6 +1,6 @@
 # System Probe Py Script Wrapper
 
-Classify every file of `@The System`, across the `@Cultivar - Ecosystem`, and return each `@System Probe - Record` that matches the given filters.
+Return each matching `@System Probe - Record`, `@Mdai Definition` or whole file from `@The System`.
 
 ---
 
@@ -14,6 +14,7 @@ pycli system_probe_py_script
 	[--name-glob <glob>]
 	[--cultivar <name>]
 	[--filetype <suffix>]
+	[--read definition|text]
 	[--on-disk]
 	[--refresh-ts-paths]
 ```
@@ -98,6 +99,20 @@ Keep each `@System Probe - Record` whose file ends in one of the named suffixes,
 
 str
 
+### read
+
+#### Description
+
+Return the `@Mdai Definition` or the whole UTF-8 text of each match, keyed by file stem. Omit `--read` to get the usual `@System Probe - Record`s and counts.
+
+#### Type
+
+str
+
+#### Values
+
+`definition`, `text`
+
 ### on-disk
 
 #### Description
@@ -122,7 +137,7 @@ bool
 
 ## Returns
 
-JSON: the payload of `@System Probe Py Module Wrapper - probe_system`, verbatim. A refusal returns `{"error": <message>}` with exit 1.
+Exit 0 gives the JSON result of `@System Probe Py Module Wrapper - probe_system`. A refusal returns `{"error": <message>}` with exit 1.
 
 ---
 
@@ -152,9 +167,9 @@ Every `@Executable Module`, regardless of language.
 
 ## `@Instance` Invocation
 
-Every `@Instance` of `@AI Worldview Tenet`.
+The `@Mdai Definition` of each `@AI Worldview Tenet`.
 
-`--concept-kind instance --parent-concept "AI Worldview Tenet"`
+`--facet spec --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition`
 
 ---
 

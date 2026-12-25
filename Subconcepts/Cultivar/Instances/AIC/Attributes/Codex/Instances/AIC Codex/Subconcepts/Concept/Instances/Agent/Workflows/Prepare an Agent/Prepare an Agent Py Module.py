@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 import tempfile
 from collections.abc import Mapping
@@ -16,6 +17,7 @@ import operating_system_py_module
 import orchard_py_module
 import py_lib_py_module
 import readme_py_module
+import system_probe_py_module
 import user_profile_py_module
 import version_control_branch_py_module
 from py_lib_py_module import CommittedFiles
@@ -28,6 +30,8 @@ _TRIAL_WORK_GROVE = "trial_work_grove"
 # `files` is long enough that a reader may take it in more than one read, so what an `@Agent` acts on comes before it.
 _WARNINGS = "warnings"
 _FILES = "files"
+
+_BundleFiles = dict[str, str | dict[str, str]]
 
 
 def write_bundle(payload: dict, *, prefix: str) -> Path:
@@ -42,7 +46,7 @@ def write_bundle(payload: dict, *, prefix: str) -> Path:
 	return Path(bundle.name)
 
 
-def _bundle_named_file(path: Path, *, source: CommittedFiles, files: dict[str, str], warnings: list[str]) -> None:
+def _bundle_named_file(path: Path, *, source: CommittedFiles, files: _BundleFiles, warnings: list[str]) -> None:
 	try:
 		text = source.read_text(path)
 	except FileNotFoundError:
@@ -123,38 +127,48 @@ def _acted_on_first(payload: dict) -> dict:
 	return {**first, **between, _FILES: payload[_FILES]}
 
 
-def _autoload(source: CommittedFiles) -> list[tuple[str, Path, list[str]]]:
-	wrapper = source.named("Prepare an Agent Py Script Wrapper.mdai")
-	doc = MdaiFile.from_text(source.read_text(wrapper))
-	section = doc.get_mdai_heading("Autoload", required=False)
-	if section is None:
-		raise RuntimeError(f"no `## Autoload` found in {wrapper}")
-	autoload = []
-	for line in section.mdai_heading_body_text_lines:
-		if not line.strip():
-			continue
-		name = line.strip().strip("`").removeprefix("@")
-		stem, headings = concept_reference_py_module.split_mdai_heading_path(name)
-		autoload.append((name, source.named(f"{stem}.mdai"), headings))
-	if not autoload:
-		raise RuntimeError(f"no autoload entries found in {wrapper}")
-	return autoload
-
-
-def resolve_autoload_inputs() -> list[str]:
-	return list(dict.fromkeys(str(path) for _, path, _ in _autoload(CommittedFiles())))
-
-
 def _part(text: str, *, mdai_heading_path: list[str]) -> str:
 	found = MdaiFile.from_text(text).get_mdai_heading(*mdai_heading_path)
 	return f"{'#' * found.level} {found.mdai_heading}\n\n{found.mdai_heading_body}\n"
 
 
-def _bundled_files(source: CommittedFiles) -> dict[str, str]:
-	files = {}
-	for name, path, headings in _autoload(source):
-		text = source.read_text(path)
-		files[name] = _part(text, mdai_heading_path=headings) if headings else text
+def _bundled_files(source: CommittedFiles) -> _BundleFiles:
+	shared = source.read_all()
+	wrapper = source.named("Prepare an Agent Py Script Wrapper.mdai")
+	doc = MdaiFile.from_text(source.read_text(wrapper))
+	section = doc.get_mdai_heading("Autoload", required=False)
+	if section is None:
+		raise RuntimeError(f"no `## Autoload` found in {wrapper}")
+
+	files: _BundleFiles = {}
+	records = None
+	for raw in section.mdai_heading_body_text_lines:
+		line = raw.strip()
+		if not line:
+			continue
+		if named := concept_reference_py_module.CONCEPT_REFERENCE_RE.fullmatch(line):
+			name = named.group(1)
+			stem, headings = concept_reference_py_module.split_mdai_heading_path(name)
+			text = source.read_text(source.named(f"{stem}.mdai"))
+			value = _part(text, mdai_heading_path=headings) if headings else text
+		elif reading := re.fullmatch(r"`@System Probe`\s+`([^`]+)`", line):
+			name = reading.group(1)
+			try:
+				options = system_probe_py_module.translate_filter(name)
+				if "read" not in options:
+					raise ValueError("Choose --read definition or --read text")
+				if records is None:
+					records = system_probe_py_module.scan_system_probe_records(files=shared, artifacts={}, include_text=True)
+				value = system_probe_py_module.probe_system(system_probe_records=records, **options)
+			except (ValueError, RuntimeError) as exc:
+				raise RuntimeError(f"Cannot read {line} in `## Autoload`: {exc}") from exc
+		else:
+			raise RuntimeError(f"Invalid entry in `## Autoload`: {line}")
+		if name in files:
+			raise RuntimeError(f"Repeated entry in `## Autoload`: {line}")
+		files[name] = value
+	if not files:
+		raise RuntimeError(f"no autoload entries found in {wrapper}")
 	return files
 
 
@@ -179,7 +193,7 @@ def _bundle_profile(
 	environ: Mapping[str, str],
 ) -> dict:
 	warnings: list[str] = []
-	files: dict[str, str] = payload[_FILES]
+	files: _BundleFiles = payload[_FILES]
 	try:
 		harness = harness_detection.detected_instance(environ)
 		if harness is None:

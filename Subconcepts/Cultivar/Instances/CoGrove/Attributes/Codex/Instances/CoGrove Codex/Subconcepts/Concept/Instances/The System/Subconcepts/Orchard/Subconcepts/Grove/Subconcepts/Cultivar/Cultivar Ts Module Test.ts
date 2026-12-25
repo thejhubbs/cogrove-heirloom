@@ -41,7 +41,7 @@ describe("findGroveFolderRoot", () => {
 	});
 
 	it("finds the `@Grove` for a file beside its `@Cultivar - Ecosystem`", async () => {
-		const file = touch(join(grove, "Module Probe Cache Output.mdai"));
+		const file = touch(join(grove, "py_bootstrap.py"));
 		expect(await findGroveFolderRoot(file)).toBe(grove);
 	});
 

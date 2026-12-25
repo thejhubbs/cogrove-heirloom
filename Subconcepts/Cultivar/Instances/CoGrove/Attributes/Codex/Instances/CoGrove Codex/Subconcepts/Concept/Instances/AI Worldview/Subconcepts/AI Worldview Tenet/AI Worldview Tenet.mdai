@@ -18,7 +18,7 @@ A statement earns an `@AI Worldview Tenet` when `@The System` would be built ano
 
 ## Read Alone
 
-The `@Mdai Definition` carries the whole statement, with its reason. `@AI Worldview Tenet Probe Cache Output` gives each `@AI Worldview Tenet` by that line and nothing else, and every `@Agent` reads it through `@Prepare an Agent`.
+Through `@Prepare an Agent`, each `@Agent` reads only the `@Mdai Definition` of each `@AI Worldview Tenet`. That line carries the whole statement and its reason.
 
 ---
 
