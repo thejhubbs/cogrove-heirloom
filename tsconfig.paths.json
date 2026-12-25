@@ -75,6 +75,9 @@
       ],
       "system_probe_ts_module": [
         "./Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Workflows/System Probe/System Probe Ts Module.ts"
+      ],
+      "version_control_ts_module": [
+        "./Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI Codex/Subconcepts/Concept/Instances/Version Control/Version Control Ts Module.ts"
       ]
     }
   }
