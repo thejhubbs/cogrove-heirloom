@@ -16,7 +16,7 @@ High
 
 ### Plan Status
 
-Three passes remain
+Two passes remain
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Start the third pass in a fresh clone. Can we install the launcher from the commit before we can count on an installed `pycli`?
+Start the fourth pass in the editor. Can it choose the active file’s `@Grove` and start the committed entry without `pycli` on PATH?
 
 ---
 
@@ -58,11 +58,11 @@ Under `@Py CLI - Dispatch`, the latest commit when the call begins supplies both
 
 Save a change from `"stem"` to `"name"` under `@Assemble Files Py Script Wrapper - Arguments Table - key - Default`. Save a new sentence in `Heirloom Grove.mdai` too.
 
-Through the launcher in `@Py CLI`, `@Assemble Files` returns the new sentence under `Heirloom Grove`. Run `python py_entry.py` directly and the key is already `Heirloom Grove.mdai`. The editor, `@Install a Grove Skill` and a launcher installed from an earlier version all still open the saved entry.
+Run `@Assemble Files` through the launcher from `@Py CLI - Install`. The new sentence appears under `Heirloom Grove`. Run it through `python py_entry.py` and the key is already `Heirloom Grove.mdai`.
 
-The same problem reaches the install itself. A draft of `pycli_launcher.py` made `@Check a Grove - Checks - launcher` warn that the installed copy differed even though it matched the commit. Building the Python package from the working folder put the draft in the package.
+The editor starts `@System Probe` and `@Quality Gate` through that same saved entry under `@Py CLI - Extension Consumer Contract`. Deleting the file on disk can even keep the extension from starting. An earlier installation of `pycli` also opens the saved entry.
 
-Which file can each caller trust before it has run any code from the chosen `@Grove`?
+How can the editor start the committed version when it has to work without the shared launcher?
 
 ---
 
@@ -70,17 +70,13 @@ Which file can each caller trust before it has run any code from the chosen `@Gr
 
 ### The First Read
 
-The first two passes are in `@Py CLI`. The launcher asks `@Git` for the nearest `@Version Control Worktree` and its current commit. It reads `py_entry.py` at that id and starts it only if it recognizes the first line. The committed entry decides which Python it needs, what can run before installation and how to prepare the code.
+The installed launcher asks `@Git` for the nearest `@Version Control Worktree` and its current commit. It reads `py_entry.py` at that id and starts it only if it recognizes the first line. The committed entry decides which Python it needs, what can run before installation and how to prepare the code.
 
 Each call gets a copy of the commit in the layout from `@Which Grove a Command Works In - Plan - Give the Code a Place Inside the Chosen Folder`. Under `@Py CLI - Dispatch`, discovery, help, defaults and imports use that copy. `@Py Lib Py Module Wrapper - CommittedFiles` reads the same commit. Changing interpreters keeps the copy. A `@Py Service` can still import from it as it stops.
 
-The remaining passes bring each caller to the same first read. A new `@Py CLI - Command` needs a fresh choice in its destination.
+Before installation, `@Install a Grove Skill` and `@Remote Quality Gate` use `@Py CLI - Before Installation`. They choose the commit first, read `pycli_launcher.py` from it and pass that id to the launcher. Reading the latest commit again could give the entry a different version.
 
-### Third Pass, Start From a Fresh Clone
-
-Give `@Install a Grove Skill` and `.github/workflows/quality-gate.yml` the same short invocation of `### The First Read` using just Python and `@Git`. Include `pycli_launcher.py` itself among the broken drafts in a fresh clone. Can we still file the `@Operating System`, check the clone and install dependencies?
-
-For `@Py CLI - Install`, give pip a temporary folder with just `pyproject.toml` and `pycli_launcher.py` from the chosen commit. Have `@Check a Grove - Checks - launcher` compare against that version and give the same install directions. Through the installed copy check bare help, `-C` into a subfolder, argument forwarding, stdout, stderr and exit codes.
+`@Py CLI - Install` gives pip only `pyproject.toml` and `pycli_launcher.py` from the chosen commit. `@Check a Grove - Checks - launcher` compares the installed file to the commit even when the author deleted the working copy.
 
 ### Fourth Pass, Start From the Editor
 
@@ -104,7 +100,7 @@ Check the generated timer, systemd and launchd instructions without registering 
 
 ### Changing the Installed Callers
 
-The new launcher refuses an entry without `# Grove Python entry 1`. An earlier launcher still runs the saved entry even after that `@Grove` has the new code.
+The first call in `@Py CLI - Before Installation` stops if the clone holds an older launcher. The new launcher stops if the entry lacks `# Grove Python entry 1`. An earlier launcher on PATH still runs the saved entry even after that `@Grove` has the new code.
 
 For `@Grove Maturity - Pre-Alpha`, try updating the `@Grove`s that share a launcher first. Then refresh the launcher, extension, timers and services together. On an older entry, stop and name the `@Grove` that needs updating. Falling back to disk would give the draft control again.
 

@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Follow `@Which Version of a Command Runs` through installation and the editor. Can `@Which Version of the Linter Runs` start a check from that same commit while the author keeps working? Keep each further gap here until it needs an investigation of its own.
+Follow `@Which Version of a Command Runs` into the editor. Can `@Which Version of the Linter Runs` start a check from that same commit while the author keeps working? Keep each further gap here until it needs an investigation of its own.
 
 ---
 
@@ -54,7 +54,7 @@ A call can take its instructions from one commit and still work on the author's 
 
 ### Which Files Govern a Call
 
-The launcher in `@Py CLI` runs the committed entry. The editor, `@Install a Grove Skill` and earlier installations still open the saved `py_entry.py`. With the same change on disk, two callers can get different defaults from `@Assemble Files`.
+`@Py CLI` can start from the commit even in a fresh clone. The editor, earlier installations and some calls from one `@Grove` to another still open the saved `py_entry.py`. A draft can change what they run before the author commits it.
 
 ### Finding the Right File
 
