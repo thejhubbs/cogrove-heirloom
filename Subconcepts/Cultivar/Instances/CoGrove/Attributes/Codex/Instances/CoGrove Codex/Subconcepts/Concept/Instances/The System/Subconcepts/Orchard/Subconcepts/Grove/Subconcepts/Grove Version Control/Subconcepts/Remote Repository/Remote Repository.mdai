@@ -94,4 +94,4 @@ If `@The User` agrees to the rename, follow `@Version Control Forge - From a Ter
 
 A `@Remote Repository` keeps everything that landed there after a `@Machine` deletes its clone, and another clone may still land there.
 
-Tell `@The User` the address of the `@Remote Repository`, and name each other `@Grove` of the `@Orchard` whose `origin` is the same, the `@Heirloom` among them. Explain that archiving closes the repository to new work and keeps it readable. Deleting it removes it for good. Either takes a separate request from `@The User` under `@Repository Administration - Care`. See `@Version Control Forge - From a Terminal`.
+Tell `@The User` the address of the `@Remote Repository` and name each other `@Grove` of the `@Orchard` whose `origin` is the same, the `@Heirloom` among them. Leave the repository as it is. Explain that archiving closes it to new work and keeps it readable, while deleting it removes it for good. See `@Version Control Forge - From a Terminal`.

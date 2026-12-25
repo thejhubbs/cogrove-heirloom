@@ -3,7 +3,9 @@ from pathlib import Path
 import py_bootstrap
 import py_lib_py_module
 import mdai_file_py_module
+import system_probe_py_module
 import system_term_py_module
+import version_control_py_module
 
 
 # `@Check for Forbidden Words Py Module Wrapper`
@@ -43,31 +45,24 @@ def _text_findings(
 	]
 
 
-def _read_texts(paths: list[str]) -> list[tuple[str, str]]:
-	texts: list[tuple[str, str]] = []
-	for path in paths:
-		absolute = Path(path)
-		if not absolute.is_absolute():
-			absolute = py_bootstrap.GROVE_FOLDER_ROOT / absolute
-		if absolute.suffix != mdai_file_py_module.MDAI_SUFFIX or not absolute.is_file():
-			continue
-		try:
-			text = absolute.read_text(encoding="utf-8")
-		except (UnicodeDecodeError, OSError):
-			continue
-		rel = py_lib_py_module.grove_path(absolute)
-		if _is_read(text, rel=rel):
-			texts.append((rel, text))
-	return texts
-
-
-def check_for_forbidden_words(paths: list[str]) -> list[dict]:
-	texts = _read_texts(paths)
-	# A change with no `@Mdai File` to read never pays for the walk that finds each `@System Term`.
+def check_for_forbidden_words(paths: list[str], *, commit: str | None = None) -> list[dict]:
+	shared = [
+		py_lib_py_module.grove_path(py_bootstrap.GROVE_FOLDER_ROOT / path)
+		for path in paths if Path(path).suffix == mdai_file_py_module.MDAI_SUFFIX
+	]
+	shared = [path for path in shared if not py_lib_py_module.is_artifact_path(path)]
+	if not shared:
+		return []
+	# The writeset can be newer than the running code and older than HEAD.
+	files = version_control_py_module.files_at(commit=commit or py_lib_py_module.CommittedFiles().commit)
+	texts = []
+	for rel in shared:
+		if rel in files:
+			text = files[rel].decode("utf-8")
+			if _is_read(text, rel=rel):
+				texts.append((rel, text))
 	if not texts:
 		return []
-	terms = system_term_py_module.load_system_terms()
-	findings: list[dict] = []
-	for rel, text in texts:
-		findings.extend(_text_findings(text, rel=rel, terms=terms))
-	return findings
+	records = system_probe_py_module.scan_system_probe_records(files=files, artifacts={}, include_text=True)
+	terms = system_term_py_module.load_system_terms(records)
+	return [finding for rel, text in texts for finding in _text_findings(text, rel=rel, terms=terms)]

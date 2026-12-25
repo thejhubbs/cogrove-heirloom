@@ -1,0 +1,67 @@
+# What a Folder Includes
+
+When going deeper would change the work, the instruction tells the reader where to stop.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+A direction in `@Review a Facet for a Concept Skill` admits two readings even with a `@Concept Reference` in place.
+
+### Understanding Status
+
+Moderate
+
+We have names for the different scopes. We have yet to say when a writer needs to choose one.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Decide how far a reviewer should read before changing a `@File Template`. See whether the same wording would work for a direction to put a new file beside it.
+
+---
+
+## Missing Promise
+
+When going deeper would change the work, the instruction tells the reader where to stop.
+
+---
+
+## Truths
+
+### A Place Has a Name
+
+A writer can name the `@Concept - Folder` to tell a reader where to put a new file. The reader can put it there without knowing what else the folder holds.
+
+### A Reader Can Tell When the Work Is Done
+
+`@Folder - Root` names the directory itself. `@Folder - Shallow` includes the files directly in it. `@Folder - Deep` takes in everything below it.
+
+---
+
+## The Collision
+
+Under `@Review a Facet for a Concept Skill - Preparation - Learn the Concept`, the first direction is to read the `@Concept - Folder`. Then the reviewer follows the links out of the file under review and the links back to it.
+
+Take `@Tension File Template`. One reviewer reads the `@Spec` and the files beside it, then follows the links. Another reads every card under `Instances` before following the first link. Each new child adds to the second reviewer's reading. Both started at the right folder.
+
+`@Review a System Term Py Script Wrapper - Returns - A System Term` leaves words inside a `@Concept Reference` out of the list of mentions. Even a pass over every bare use of “folder” would leave this direction as it stands.
+
+That leaves a question for `@System Term Is a Mess`. What help should a writer get from `@System Term` when the name is right and the scope is still open?
+
+---
+
+## Checks
+
+Try the same reading on `@The System Digest - What to Read Before You Work`. Before changing a card, does the reader need to read its children? Would the answer change if the children moved to a different folder?

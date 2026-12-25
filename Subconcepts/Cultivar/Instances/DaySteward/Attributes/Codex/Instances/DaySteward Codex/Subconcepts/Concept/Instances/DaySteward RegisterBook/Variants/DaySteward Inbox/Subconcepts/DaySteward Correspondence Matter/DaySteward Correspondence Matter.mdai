@@ -8,8 +8,6 @@ The working memory `@DaySteward` keeps of one conversation, while that conversat
 
 ### `@Outbound Messaging`
 
-Sending a drafted reply.
-
 ### `@Untrusted Text`
 
 ---
@@ -38,7 +36,7 @@ A time read out of a message, such as a moved meeting, lands as an Unapproved `@
 
 A suggested action or reply is written under the matter's `## Suggested User Actions`, as a draft or prose. Trouble with one message, where its source read fine and the message is unclear, is noted there too.
 
-An `@Agent` suggests an action only for what is new, so a suggestion `@The User` declined stays declined until its matter changes. A suggestion is cleared as it is acted on, and one `@The User` declines is cleared too. A drafted reply is sent only once `@The User` has verified it, as `@Outbound Messaging - Care` asks.
+An `@Agent` suggests actions only for what is new. It clears a suggestion when someone acts on it or `@The User` declines it. A declined suggestion stays off the list until the matter changes.
 
 ---
 

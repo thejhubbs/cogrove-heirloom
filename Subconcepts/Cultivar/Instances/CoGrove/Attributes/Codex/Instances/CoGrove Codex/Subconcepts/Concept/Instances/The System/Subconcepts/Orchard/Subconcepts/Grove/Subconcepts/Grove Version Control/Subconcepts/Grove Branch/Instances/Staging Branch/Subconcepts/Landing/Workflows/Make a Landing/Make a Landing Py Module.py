@@ -44,6 +44,11 @@ def make_a_landing(
 				"Write what it proved in the folder your work belongs in, and `@Commit a Writeset` it there."
 			),
 		)
+	if py_bootstrap.CALL_COMMIT is not None and py_bootstrap.CALL_COMMIT != head:
+		return _refused(
+			base, status="changed",
+			reason="The commit changed before the review began. Run `@Make a Landing` again.",
+		)
 	in_the_way = _in_the_way(base)
 	if in_the_way is not None:
 		return in_the_way
@@ -95,9 +100,12 @@ def make_a_landing(
 			uncommitted=["README.md"],
 		)
 
-	# The gate reads the files on disk, and a `@Landing` moves commits. With
-	# nothing uncommitted, the two agree, so the gate speaks for `head`.
 	gate = quality_gate_py_module.run()
+	if gate.get("commit") != head or gate.get("tier") != "full":
+		return _refused(
+			base, status="changed",
+			reason="The full `@Quality Gate` has no verdict for this commit. Run `@Make a Landing` again.",
+		)
 	if not gate["ok"]:
 		return _refused(
 			base,

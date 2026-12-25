@@ -1,0 +1,71 @@
+# The Grove Root as a Concept Folder
+
+A `@Grove` is itself an `@Instance`. Its `@Folder - Root` works just like any other `@Concept - Folder`.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+`@System Probe` finds `Heirloom Grove.mdai` and `Heirloom Grove Charter.mdai` but reports no `@Concept` named `Heirloom Grove`.
+
+### Understanding Status
+
+Moderate
+
+We know how the `@Spec` and `@Grove Charter` came to be treated as `@Asset`s. We have yet to trace how much of `@The System` assumes that every `@Concept` belongs to a `@Cultivar`.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Follow a `@Concept` through the work of finding its folder, recognizing its `@Facet`s and children, and carrying them through a rename. Where does the same work first differ for the `@Grove` itself?
+
+---
+
+## Missing Promise
+
+The `@Folder - Root` of a `@Grove` works exactly as that `@Grove`'s `@Concept - Folder`.
+
+---
+
+## Truths
+
+### Each `@Grove` Has an Identity of Its Own
+
+Under `@Instance - What Travels Together`, each `@Grove` is an `@Instance` with a history of its own. Its `@Spec` says what this particular `@Grove` promises. Under `@Facet - Body`, any `@Concept` can carry any `@Facet`.
+
+### Each `@Cultivar` Has a Place in the Whole
+
+Under `@Cultivar - Ecosystem`, each piece of work belongs to one `@Cultivar`. Wherever that `@Cultivar` goes, the tools can tell which `@Concept`s it carries and what each one uses.
+
+---
+
+## The Collision
+
+In `@System Probe Py Module`, `scan_system_probe_records` starts classifying `@Concept`s under `Subconcepts/Cultivar/Instances/`. Above that point, `@System Probe - Root File` looks for a `@Concept` inside the tree to claim each file.
+
+We made room for a `@Grove`'s own `@Spec` and optional `@Grove Charter` by giving each a row in `@Grove - Assets Table`. So `@System Probe` reports both files as `@Asset`s of `@Grove`, the `@Concept` that describes every `@Grove`.
+
+What happens with a third file? In an in-memory trial, `@System Probe` recognized `What File Means Narrative.mdai` beside `@What File Means` as that `@Instance`'s `@Narrative`. It reported `Heirloom Grove Narrative.mdai` beside `Heirloom Grove.mdai` as unclaimed. Giving the file another row in the table would make it another `@Asset`.
+
+The `@IDE` skips `@Asset`s. In the `@Grove - Primary`, `@Concept Py Module Wrapper - Concept - parse` found both files by name, yet `@Concept Py Module Wrapper - path_to_concept` could not find the folder for `Heirloom Grove`. In a trial where only the enclosing folder changed, both names failed too.
+
+How does `@The System` recognize the `@Grove` that holds every `@Cultivar` when it looks inside a `@Cultivar` to find a `@Concept`?
+
+---
+
+## Checks
+
+Start with a `@Grove` called Recipe Book. Can `@Concept Py Module Wrapper - path_to_concept` find its folder? Can a reader find all its `@Facet`s and tell which `@Concept` each belongs to? Can a reader follow the steps in `Subconcepts/Cultivar/Instances/` starting at Recipe Book?
+
+Add a `@Narrative` and leave out the `@Grove Charter`. Follow the name in a `@Work Grove` with a different folder name. After the work lands, try `@Rename a Grove`. Does the `@Narrative` follow the name as readily as the `@Spec`? Can two tools still keep a `package.json` each?

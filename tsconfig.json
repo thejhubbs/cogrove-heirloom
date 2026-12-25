@@ -1,5 +1,5 @@
 {
-  "extends": "./tsconfig.paths.json",
+  "extends": "./.cache/tsconfig.paths.json",
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",

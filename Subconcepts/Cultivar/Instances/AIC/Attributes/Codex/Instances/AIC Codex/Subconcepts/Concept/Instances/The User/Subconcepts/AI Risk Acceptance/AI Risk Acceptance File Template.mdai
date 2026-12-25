@@ -4,7 +4,7 @@
 
 ## Instructions
 
-The shape of the `@Artifact` of each `@Variant` of `@AI Risk Acceptance`, filled with `@The User` once they have answered. It goes at `<Permission>/Artifacts/<Permission> Artifact/<Permission> Artifact.mdai`.
+Fill the `@Artifact` only when `@The User` grants the permission under `@AI Risk Acceptance - Acceptance`. It goes at `<Permission>/Artifacts/<Permission> Artifact/<Permission> Artifact.mdai`.
 
 ---
 
@@ -13,17 +13,9 @@ The shape of the `@Artifact` of each `@Variant` of `@AI Risk Acceptance`, filled
 ```mdai
 # [ Permission ] Artifact
 
-[ One line: what `@The User` agreed an `@Agent` may do. ]
-
 ---
 
 ## Reach
 
 [ `@AI Risk Acceptance - Acceptance - Reach` ]
-
----
-
-## Consent
-
-[ `@AI Risk Acceptance - Acceptance - Consent` ]
 ```

@@ -78,19 +78,78 @@ dict[str, str]
 
 ## stale_outputs
 
-Render every `@Probe Cache Output` from the current commit and return the `@Grove - Path` of each whose file on disk differs or is missing. The folder stays as it is.
+Render every `@Probe Cache Output` and compare each with the text in the same tree. Return the `@Grove - Path` of each differing or missing output.
 
 ### Use
 
 ```
-stale_outputs()
+stale_outputs(
+	<files>
+)
 ```
+
+### Arguments Table
+
+#### files
+
+##### Description
+
+The shared files by path. Omit to use the commit chosen for the call.
+
+##### Positional
+
+##### Type
+
+dict[str, bytes] | None
+
+##### Default
+
+None
 
 ### Returns
 
 #### Type
 
 list[str]
+
+---
+
+## write_tsconfig_paths
+
+Refresh the ignored TypeScript map from the names supplied. The paths in the map start beside it. Repeated calls leave an unchanged map alone. A duplicate programmatic name raises `RuntimeError` before anything is replaced.
+
+### Use
+
+```
+write_tsconfig_paths(
+	<root>,
+	paths=<paths>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+The folder whose tools will use this map, either the editor’s folder or a temporary copy.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### paths
+
+##### Required
+
+##### Type
+
+Iterable[str]
 
 ---
 

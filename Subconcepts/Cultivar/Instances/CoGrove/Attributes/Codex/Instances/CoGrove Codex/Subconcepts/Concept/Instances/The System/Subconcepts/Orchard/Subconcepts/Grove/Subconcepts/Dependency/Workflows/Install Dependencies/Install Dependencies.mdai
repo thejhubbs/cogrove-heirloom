@@ -26,6 +26,8 @@ Outside an `@Heirloom`, a lockfile that `pip install -r` will not install on thi
 
 A `.venv` whose `pyvenv.cfg` `home` is gone, or whose Python will not start, is deleted and rebuilt. The lockfile is kept when its `# declared:` line still matches.
 
+Each install puts a copy of `pycli_launcher.py` from this call’s commit in `.venv/bin/`, including when the environment is reused or rebuilt. The copy can start a new `@Py CLI - Command` after the call that set it up is gone. See `@Py CLI - Starting a New Call`.
+
 ---
 
 ## Relies on the Name

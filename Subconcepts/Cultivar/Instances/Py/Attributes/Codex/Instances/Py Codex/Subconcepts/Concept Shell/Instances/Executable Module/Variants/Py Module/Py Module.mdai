@@ -18,6 +18,6 @@ Per `@Concept - Programmatic Name`: `import mdai_file_py_module`.
 
 ## Resolver
 
-`py_bootstrap` reads the `@Py Module Probe Cache` at startup and registers each entry in `sys.modules` under its programmatic name, via `importlib.util.spec_from_file_location`, so a `@Py Script` invocation walks the tree only on a miss. A duplicate name fails there. `pycli sync_probe_caches_py_script` regenerates the cache, and `@CoGrove Gate` fails when it is stale.
+`py_bootstrap` reads the `@Py Module Probe Cache` beside it at startup. A duplicate name in the index stops startup. The finder loads each `@Py Module` on its first import. `pycli sync_probe_caches_py_script` regenerates the cache, and `@CoGrove Gate` fails when it is stale.
 
-A miss is a name the cache lacks, or one whose cached file is gone. It resolves from the tree by filename, so a moved `@Py Module` imports before the cache is regenerated.
+A miss is a name the cache lacks, or one whose cached file is gone. The finder searches `py_bootstrap.CODE_FOLDER` by filename on the first miss. A move can take effect before the index is regenerated. Under `@Py CLI - Dispatch` the index and the search both use the copy of the chosen commit.

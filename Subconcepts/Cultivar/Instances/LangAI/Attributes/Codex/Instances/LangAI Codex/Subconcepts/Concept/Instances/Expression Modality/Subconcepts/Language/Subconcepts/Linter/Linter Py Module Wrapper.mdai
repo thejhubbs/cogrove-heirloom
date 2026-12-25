@@ -12,13 +12,14 @@ import linter_py_module
 
 ## run_linter
 
-Run a tool at the `@Grove` `@Folder - Root` and read its JSON report from stdout. The tool writes its own messages for people to stderr.
+Run a tool in the temporary folder holding the files chosen by `@Quality Gate` and read its JSON report from stdout. The tool writes its own messages for people to stderr.
 
 ### Use
 
 ```
 run_linter(
 	<command>,
+	files=<files>,
 	tool=<tool>,
 	dependency=<dependency>,
 	config=<config>,
@@ -41,6 +42,14 @@ The program and its arguments, or `None` if the installation lacks the tool.
 ##### Type
 
 list[str] | None
+
+#### files
+
+##### Required
+
+##### Type
+
+CheckedFiles
 
 #### tool
 
@@ -70,7 +79,7 @@ str
 
 ##### Description
 
-The `@Grove - Path` of the file that answers for a failed run.
+The `@Grove - Path` of the file that answers for a failed run. The tool reads the configuration and sources together at the chosen commit.
 
 ##### Required
 
@@ -113,7 +122,8 @@ source_finding(
 	message=<message>,
 	severity=<severity>,
 	start_line=<start_line>,
-	end_line=<end_line>
+	end_line=<end_line>,
+	root=<root>
 )
 ```
 
@@ -180,6 +190,20 @@ The last line of the diagnostic. `None` uses the first line.
 ##### Type
 
 int | None
+
+#### root
+
+##### Description
+
+The folder to which an absolute tool path belongs. Omit when reading a path in the working folder.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
 
 ### Returns
 

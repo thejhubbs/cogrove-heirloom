@@ -22,7 +22,7 @@ start_a_session()
 
 ### Returns
 
-The report includes `@Start a Session Skill` in `files` and one line in `warnings` for each problem the opening ran into or a `@Concept` raised under `@Start a Session - Provides a Heading Hook - Raises Problems`. A problem with the update is in `bring_staging_in` alone. An empty `warnings` is omitted.
+After the update, `files` holds `@Start a Session Skill` from the last commit. The report gives one line in `warnings` for each problem the opening ran into or a `@Concept` raised under `@Start a Session - Provides a Heading Hook - Raises Problems`. A problem with the update is in `bring_staging_in` alone. An empty `warnings` is omitted.
 
 #### tended_codebases
 

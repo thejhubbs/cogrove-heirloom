@@ -72,7 +72,7 @@ Caddy runs as the service installed by its package, or as one the install writes
 
 The service uses only the `@GroveHost Machine Entry Point - Main Config` and starts only after `caddy validate` accepts that file.
 
-The `@GroveHost Machine Entry Point` includes everything the `@Operating System Service - Kind` of each `@GroveHost Program` requires. The installer installs the files those services need and configures the `## View of the Disk` for Caddy, requesting root access once where the `@Operating System` requires root for it. No sync requires root access.
+The `@GroveHost Machine Entry Point` includes everything the `@Operating System Service - Kind` of each `@GroveHost Program` requires. The installer puts the service files in place and configures the `## View of the Disk` for Caddy. Where the `@Operating System` requires root for that work, the installer needs it only once. No sync requires root access.
 
 ---
 

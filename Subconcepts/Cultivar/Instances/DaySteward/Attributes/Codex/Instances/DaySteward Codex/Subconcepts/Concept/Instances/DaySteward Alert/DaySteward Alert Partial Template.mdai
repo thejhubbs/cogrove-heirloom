@@ -8,7 +8,7 @@ The shape and the phrasing of one alert, as `@DaySteward Alert Py Script` and `@
 
 An alert answers one action. Its words say what to do even if the chosen harness offers no link. When a link is available, a click on the body opens it.
 
-The prompt of an `@AI Chat - Link` names the `@Skill` to run and its arguments. It holds no `@Untrusted Text`.
+The prompt of an `@AI Chat - Link` names the `@Skill` to run and its arguments. No text from an outside source goes into the prompt, even as an argument.
 
 ---
 

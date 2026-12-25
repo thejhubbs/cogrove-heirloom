@@ -15,6 +15,7 @@ pycli system_probe_py_script
 	[--cultivar <name>]
 	[--filetype <suffix>]
 	[--on-disk]
+	[--refresh-ts-paths]
 ```
 
 ---
@@ -101,7 +102,17 @@ str
 
 #### Description
 
-Read names and contents from the working folder, including saved drafts. By default the probe reads the current commit and the committed `@Artifact`s.
+Read names and contents from the working folder, including uncommitted changes. By default the probe reads the last commit of the `@Grove` and the committed `@Artifact`s.
+
+#### Type
+
+bool
+
+### refresh-ts-paths
+
+#### Description
+
+With `--on-disk`, refresh the ignored map under `@Ts Module - Resolver` for the editor, using all saved names before applying the filters. Without `--on-disk` this request is refused.
 
 #### Type
 

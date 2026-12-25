@@ -91,7 +91,7 @@ dict | None
 
 ## commit_paths
 
-Commit `paths` to `@Artifact History`, creating it on first use. A path that is not an `@Artifact` is left out. A folder stands for every file under it. A symbolic link in a submitted path or anywhere inside a submitted folder stops the private save before the history changes. A path that is gone commits its removal, and one that `@Artifact History` never tracked is skipped. The commit takes only these paths, whatever other work is ready in `@Artifact History`. A failed commit leaves no entry it staged in the index, and a change staged before the call stays staged. In a `@Work Grove` it does nothing.
+Commit `paths` to `@Artifact History`, creating it on first use. A path that is not an `@Artifact` is left out. A folder stands for every file under it. A path that is gone commits its removal, and one that `@Artifact History` never tracked is skipped. The commit takes only these paths, whatever other work is ready in `@Artifact History`. A failed commit leaves no entry it staged in the index, and a change staged before the call stays staged. In a `@Work Grove` it does nothing.
 
 ### Use
 
@@ -332,13 +332,31 @@ Iterator[None]
 
 ## records
 
-Classify the files as `@System Probe` does, taking the names and contents of each `@Artifact` from `## snapshot`.
+Use `@System Probe` to classify the files in the last commit and the `@Artifact`s in `## snapshot`.
 
 ### Use
 
 ```
-records()
+records(
+	include_text=<include_text>
+)
 ```
+
+### Arguments Table
+
+#### include_text
+
+##### Description
+
+Keep the text read by `@System Probe Py Module Wrapper - scan_system_probe_records`.
+
+##### Type
+
+bool
+
+##### Default
+
+False
 
 ### Returns
 
@@ -382,7 +400,7 @@ list[str]
 
 ## check_clean
 
-Check each private path against its committed version before changing it. A change since the selected version, a draft on disk or a change in the private index raises `RuntimeError` naming the file.
+Check each private path against its committed version before changing it. If the committed version has changed or the file has an uncommitted change, `RuntimeError` names the file.
 
 ### Use
 
@@ -451,7 +469,7 @@ Iterator[None]
 
 ## save_changes
 
-Write the private files of one operation and commit them under its message. Each path names a file, with `None` for removal. Supply `expected` when a prior read informed the change. A draft or a later change raises an error before anything is written. Return the private commit ID or `None` for an empty history or a local edit in a `@Work Grove`.
+Write the private files of one operation and commit them under its message. Each path names a file, with `None` for removal. Supply `expected` when a prior read informed the change. An uncommitted change or a change since `expected` raises an error before anything is written. Return the private commit ID or `None` for an empty history or a local edit in a `@Work Grove`.
 
 A failed save raises an error and leaves each file as this call found it, with nothing staged, so the operation can run again once the cause is fixed. A file that changed after this call wrote it stays with whoever changed it. Where a file could not be put back, the error names it and says to commit it with `@Commit a Writeset` or restore it.
 

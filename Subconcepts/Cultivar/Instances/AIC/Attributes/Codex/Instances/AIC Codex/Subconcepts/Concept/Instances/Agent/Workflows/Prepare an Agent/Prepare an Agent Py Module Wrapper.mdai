@@ -91,13 +91,17 @@ None
 
 The bundle puts `warnings` first when there is anything to act on, one line for each problem, and `files` last.
 
+#### commit
+
+The last commit in this `@Grove` when preparation began. It supplies the Autoload list and the instructions named there, the application and its charter, and the harness section.
+
 #### application
 
 The stem of the `@Spec` declared under `@Grove - Assets Table - Application`. The `@Spec` and optional `@Grove Charter` appear in `files` under `<Name>` and `<Name> Charter`. A missing declaration gives a warning.
 
 #### orchard
 
-On every `@Version Control Branch`, `place` is what `@Orchard Py Module Wrapper - orchard_place` gives. In an `@Orchard`, `path` is its root and `name` is its `@Orchard - Name`. The `@Spec` and optional `@Charter` appear in `files` under `<Name>` and `<Name> Charter` when available. Outside an `@Orchard`, `path` is null and `name` is absent.
+On every `@Version Control Branch`, `place` is what `@Orchard Py Module Wrapper - orchard_place` gives. In an `@Orchard`, `path` is its root and `name` is its `@Orchard - Name`. The `@Spec` and optional `@Charter` from the last commit of the `@Orchard` appear in `files` under `<Name>` and `<Name> Charter` when available. Outside an `@Orchard`, `path` is null and `name` is absent.
 
 #### folder
 
@@ -115,7 +119,7 @@ dict
 
 ### Raises
 
-`RuntimeError` — missing or empty Autoload, or a bundle key collision. `ValueError` — assemble failure.
+`RuntimeError` when the commit or Autoload cannot be read or a named file is missing or ambiguous.
 
 ---
 

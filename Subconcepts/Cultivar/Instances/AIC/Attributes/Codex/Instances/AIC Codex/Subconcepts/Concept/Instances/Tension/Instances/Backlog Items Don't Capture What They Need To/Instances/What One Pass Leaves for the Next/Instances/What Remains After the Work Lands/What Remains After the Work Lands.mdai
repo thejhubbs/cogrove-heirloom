@@ -1,0 +1,41 @@
+# What Remains After the Work Lands
+
+Which findings and decisions still belong on the card when `@Version Control` can tell the next reader what changed?
+
+---
+
+## Knowledge
+
+`@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets the next reader start from what is known today. Keeping an open card up to date is part of tending it.
+
+At `942e079a` the card now called `@Generated Indexes Take a Second Commit` still said that `scan_system_probe_records` dropped the text it read. Its list of readers of `tsconfig.paths.json` still left out the TypeScript check. Every name resolved.
+
+Two changes had passed it by. Since `362e18c0` a caller can keep the text with `include_text=True`, though `--read` is still missing from `@System Probe Py Script Wrapper`. Since `83037935`, `_tsc_findings` copies the committed map beside the compiler settings.
+
+`@Generated Indexes Take a Second Commit - Plan - Let a Probe Return What It Read` now has less work to do and `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local` has another reader to account for.
+
+---
+
+## Simplicity
+
+Suppose `@Generated Indexes Take a Second Commit - Plan - Find Python Imports by File Name` has landed and the TypeScript work is next. The Python indexes are gone. A reviewer can still open `py_bootstrap.py` at `942e079a`. In a trial with that loader, two index entries for one name stopped startup. With one entry and a second copy in the tree, the loader took the indexed file.
+
+The old code cannot tell the reviewer why the new loader should wait until import to reject a duplicate. `@Generated Indexes Take a Second Commit - Plan - Find Python Imports by File Name - Fail a Duplicate When Its Name Is Imported` tells what happened when a trial checked the whole tree at startup. One uncommitted copy stopped even `@System Probe`.
+
+---
+
+## Impact
+
+We could trace the TypeScript task without opening either Python index. In a trial at `942e079a`, we simulated a commit missing only `tsconfig.paths.json`. `_tsc_findings` raised `FileNotFoundError` before `tsc` ran. Writing a local map before the check would still leave the check looking for the committed copy.
+
+We have yet to see either reader take up the card between those tasks.
+
+---
+
+## Reach
+
+On `@Dev Branch`, `a251089e` replaced an earlier task on `@The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. The TypeScript check takes the compiler settings and the map from one commit. `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See` shows what that means for a newly saved TypeScript file.
+
+Follow the same check from `@Generated Indexes Take a Second Commit - The Collision - TypeScript Tools Can Work From an Ignored Map`. The trial passed before `83037935`. Until the card moved, a reader could have taken that trial as evidence for a check that had since changed.
+
+Once a finished task leaves the card, which of its findings or decisions still change what someone should do about the work that remains?

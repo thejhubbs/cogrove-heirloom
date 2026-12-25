@@ -1,6 +1,6 @@
 # Artifact
 
-`@The User`'s own `@Concept Kind - Record`: private to its `@Machine`, where `@Artifact History` tracks every version of it, and accessible to `@The System`.
+An `@Artifact` is a `@Concept Kind - Record` committed to a history separate from the shared history of the work it belongs to.
 
 ---
 

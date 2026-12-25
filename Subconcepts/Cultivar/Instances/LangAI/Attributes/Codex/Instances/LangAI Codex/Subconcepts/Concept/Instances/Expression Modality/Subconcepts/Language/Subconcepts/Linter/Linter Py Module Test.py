@@ -6,13 +6,14 @@ import pytest
 import py_bootstrap
 
 import linter_py_module
+from quality_gate_py_module import checked_files
 
 
 # ---------------------------------------------------------------------------
 # Scenario
 # ---------------------------------------------------------------------------
 
-# A language extension marks a typo while the writer edits the file. On save,
+# A language extension marks a typo while the writer edits the file. On commit,
 # the `@Quality Gate` needs the same verdict even if the tool can no longer run.
 
 
@@ -48,9 +49,10 @@ def test_a_warning_cannot_hide_a_failed_run() -> None:
 
 # A tool can disappear between discovery and the call.
 def test_a_tool_that_cannot_start_names_the_install(tmp_path: Path) -> None:
-	(finding,) = linter_py_module.run_linter(
-		[str(tmp_path / "missing")], tool="spelling", dependency="packages.txt", config="lint.toml", translate=_warnings
-	)
+	with checked_files() as files:
+		(finding,) = linter_py_module.run_linter(
+			[str(tmp_path / "missing")], files=files, tool="spelling", dependency="packages.txt", config="lint.toml", translate=_warnings
+		)
 	assert (finding.path, finding.code) == ("packages.txt", "tool-missing")
 	assert "pycli install_dependencies_py_script" in finding.message
 
@@ -110,10 +112,11 @@ def _warnings(report: list[dict]) -> list:
 
 
 def _run(output: str, *, status: int = 0) -> list:
-	return linter_py_module.run_linter(
-		[sys.executable, "-c", f"print({output!r}); raise SystemExit({status})"],
-		tool="spelling",
-		dependency="packages.txt",
-		config="lint.toml",
-		translate=_warnings,
-	)
+	with checked_files() as files:
+		return linter_py_module.run_linter(
+			[sys.executable, "-c", f"print({output!r}); raise SystemExit({status})"],
+			files=files, tool="spelling",
+			dependency="packages.txt",
+			config="lint.toml",
+			translate=_warnings,
+		)

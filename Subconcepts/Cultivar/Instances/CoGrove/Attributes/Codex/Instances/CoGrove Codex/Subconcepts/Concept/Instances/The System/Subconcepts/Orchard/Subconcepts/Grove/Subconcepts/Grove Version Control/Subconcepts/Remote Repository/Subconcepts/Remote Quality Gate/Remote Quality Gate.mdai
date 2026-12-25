@@ -6,9 +6,11 @@ The `@Remote Quality Gate` runs the `@Quality Gate` as a `@Version Control Forge
 
 ## The Same Gate
 
-The `@Remote Quality Gate` uses the same logic as the local `@Quality Gate`. The `quality-gate` check installs the `@Grove`, uses `@Stub Artifacts` to supply a stub for each `@Artifact` that `@The System` names, then runs the `@Quality Gate`. `@Version Control Forge - Reach` identifies its file.
+The `@Remote Quality Gate` uses the same logic as the local `@Quality Gate`. The `quality-gate` check installs the `@Grove`, uses `@Stub Artifacts` to save the named stubs in the checkout’s own `@Artifact History`, then runs the `@Quality Gate`. `@Version Control Forge - Reach` identifies its file.
 
-The `@Remote Quality Gate` saves the JSON output in the temporary `@Folder` for the run so the log ends with readable findings when a run fails. The `@Folder` must be outside the `@Grove` because the `@Quality Gate` would flag its own output as a file no `@Concept` claims.
+A small shell script in the temporary `@Folder` for the run uses `@Py CLI - Before Installation`. Each step starts the launcher and entry from the same commit without installing a shared `pycli`.
+
+The `@Remote Quality Gate` saves the JSON output in the temporary `@Folder` for the run so the log ends with readable findings when a run fails.
 
 ---
 

@@ -12,7 +12,11 @@ import { … } from "cogrove_ide_diagnostics_ts_module";
 
 ## registerDiagnostics
 
-Show each `@Quality Gate - Finding` of the kept runs, read through `@Quality Gate Ts Module Wrapper - viewOf`, on its file at its severity, with the nearest stem quick fix on `concept-reference-broken`. A file is marked whether or not it is open. A finding of `@Mdai Linter` carries the source `mdai`, and each other the name of its gate. In an open document a `@Concept Reference` finding marks the `@Concept Reference` its message quotes, each other finding marks its lines, and a finding with no line marks line 1. Where `marked_by_extension` is true on a `@Quality Gate Py Module Wrapper - Finding`, the language extension supplies the mark.
+Read the current findings through `@Quality Gate Ts Module Wrapper - viewOf`. Mark a file only while its saved bytes and any open text match the finding’s `content_sha256`. Clear a mark on change and restore it on a match, even for a file that is closed.
+
+A finding of `@Mdai Linter` carries the source `mdai`, and each other the name of its gate. In an open document a `@Concept Reference` finding marks the text its message quotes. Each other finding marks its lines, or the first line when none is given. Where `marked_by_extension` is true on a `@Quality Gate Py Module Wrapper - Finding`, the language extension supplies the mark.
+
+Offer the nearest stems for `concept-reference-broken`. Before editing, check the document, the saved file, the versions and the current finding again.
 
 ### Use
 

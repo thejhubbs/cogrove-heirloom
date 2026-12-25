@@ -187,10 +187,16 @@ def _editable_leftovers(folders: list[Path]) -> list[Path]:
 	return found
 
 
-def _launcher_text(path: Path) -> bytes:
-	# The `@Grove` checks out LF; an install made from a CRLF checkout is still
-	# the same launcher.
-	return path.read_bytes().replace(b"\r\n", b"\n")
+def _before_install(args: str) -> str:
+	# The same first read as `@Py CLI - Before Installation`. Each line
+	# the report gives must work without pycli or an active environment.
+	return (
+		'commit=$(git rev-parse --verify HEAD) && '
+		'launcher=$(git cat-file blob "${commit}:pycli_launcher.py") && '
+		r"""case "$launcher" in '# Grove Python launcher 1'$'\n'*) true ;; """
+		'*) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;; esac && '
+		'python -I -c "$launcher" --from-clone "$commit" ' + args
+	)
 
 
 def _pip_install() -> str:
@@ -198,7 +204,8 @@ def _pip_install() -> str:
 	# the override. The launcher is one stdlib file in the user site.
 	marker = Path(sysconfig.get_path("stdlib")) / "EXTERNALLY-MANAGED"
 	override = " --break-system-packages" if marker.is_file() else ""
-	return f"pip install --user{override} ."
+	return _before_install(f"--install-launcher{override}")
+
 
 def _check_launcher(root: Path) -> dict:
 	on_path = shutil.which("pycli")
@@ -210,30 +217,32 @@ def _check_launcher(root: Path) -> dict:
 			"launcher",
 			status=_FAIL,
 			detail=f"editable py-cli install left at {listed}; "
-			f"pip uninstall py-cli, then {_pip_install()} from a `@Grove`",
+			f"use its Python to run `python -m pip uninstall py-cli`, then run {_pip_install()}",
 		)
 	if on_path is None:
 		return _result(
 			"launcher",
 			status=_FAIL,
 			detail="pycli is not on PATH. Check that PATH includes Python's user scripts folder. "
-			f"If pycli is missing, run {_pip_install()} from a `@Grove`",
+			f"If pycli is missing, run {_pip_install()}",
 		)
 	installed = next(
 		(folder / _LAUNCHER_NAME for folder in folders if (folder / _LAUNCHER_NAME).is_file()),
 		None,
 	)
-	own = root / _LAUNCHER_NAME
 	if installed is None:
 		return _result(
-			"launcher", status=_WARN, detail=f"pycli at {on_path}, but no {_LAUNCHER_NAME} in a `site-packages` folder"
+			"launcher", status=_WARN,
+			detail=f"pycli at {on_path}, but no {_LAUNCHER_NAME} in a `site-packages` folder. Check the install before running {_pip_install()}",
 		)
-	if own.is_file() and _launcher_text(installed) != _launcher_text(own):
+	source = py_lib_py_module.CommittedFiles(root=root)
+	own = source.read_text(root / _LAUNCHER_NAME)
+	if installed.read_text(encoding="utf-8") != own.replace("\r\n", "\n"):
 		return _result(
 			"launcher",
 			status=_WARN,
-			detail=f"installed {installed} differs from the {_LAUNCHER_NAME} of this `@Grove`; "
-			f"{_pip_install()} to refresh it",
+			detail=f"installed {installed} differs from {_LAUNCHER_NAME} at {source.commit[:12]}. "
+			f"Before refreshing a shared launcher, check `@Py CLI - Install`. To refresh it, run {_pip_install()}",
 		)
 	return _result("launcher", status=_OK, detail=f"pycli at {on_path}; launcher {installed}")
 
@@ -331,7 +340,7 @@ def _check_venv(root: Path) -> dict:
 		paths.setdefault(normalize(package.name), []).append(package.path)
 
 	def problem(detail: str, *, status: str = _FAIL) -> dict:
-		return _result("venv", status=status, detail=f"{detail}; run pycli install_dependencies_py_script")
+		return _result("venv", status=status, detail=f"{detail}; run {_before_install('install_dependencies_py_script')}")
 
 	python = install_dependencies_py_module.venv_python(root)
 	if python is None or not install_dependencies_py_module.venv_usable(root):
@@ -366,6 +375,12 @@ def _check_venv(root: Path) -> dict:
 		problems.append(f"{name} {detail} ({', '.join(dict.fromkeys(files))})")
 	if problems:
 		return problem("; ".join(problems))
+	local = root / ".venv/bin/pycli_launcher.py"
+	if not local.is_file() or local.is_symlink():
+		return problem(f"{local} is missing or is a symbolic link", status=_WARN)
+	source = py_lib_py_module.CommittedFiles(root=root)
+	if local.read_bytes() != source.read_text(root / _LAUNCHER_NAME).encode("utf-8"):
+		return problem(f"{local} differs from {_LAUNCHER_NAME} at {source.commit[:12]}", status=_WARN)
 	return _result("venv", status=_OK, detail=f".venv current with {len(tokens)} declared requirement(s)")
 
 
@@ -414,7 +429,7 @@ def _check_node_modules(root: Path) -> dict:
 		paths.setdefault(package.name, []).append(package.path)
 
 	def problem(detail: str, *, status: str = _FAIL) -> dict:
-		return _result(name, status=status, detail=f"{detail}; run pycli install_dependencies_py_script")
+		return _result(name, status=status, detail=f"{detail}; run {_before_install('install_dependencies_py_script')}")
 
 	manifest = root / install_dependencies_py_module.NODE_PACKAGE_FILE_NAME
 	if not manifest.is_file() and not ranges:

@@ -4,6 +4,12 @@ GitHub hosts repositories at `github.com`. `@Forge Authentication` accepts their
 
 ---
 
+## `@Tag Hook`
+
+### `@Repository Administration`
+
+---
+
 ## Repository Name
 
 GitHub accepts 1 to 100 letters, digits, hyphens, underscores and periods. `@Forge Repository` refuses `.`, `..`, an ending of `.git` and any name GitHub would rewrite.
@@ -72,7 +78,7 @@ Only `@The User` signs in. Give them `gh auth login --scopes workflow` to run in
 
 ### Archive or Delete
 
-`gh repo archive <owner>/<name>` closes the repository to new work and keeps it readable. `gh repo delete <owner>/<name>` removes it for good. Each requires a request from `@The User` for that repository under `@Repository Administration - Care`.
+`gh repo archive <owner>/<name>` closes the repository to new work and keeps it readable. `gh repo delete <owner>/<name>` removes it for good.
 
 ### Verify the Host
 

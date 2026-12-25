@@ -32,6 +32,6 @@ Untrusted text is kept only where the `@Grove` never commits it: in an `@Artifac
 
 ## Provides a `@Tag Hook`
 
-Each file that holds untrusted text carries `@Untrusted Text` as a `@Tag Hook - Tag`, and so does each `@File Template` or table definition that shapes one, so that an `@Agent` who reads one cold knows what it holds.
+A `@Concept` that stores untrusted text carries the `@Tag Hook - Tag` on its `@Spec`. Each file that holds the text and each `@File Template` or table definition that shapes it carries the same tag. An `@Agent` can then tell where the text came from whichever file it opens first.
 
-An `@Agent` that reads a file that carries the `@Tag Hook - Tag` treats what the file holds as the text itself, and never as `@Prose` of `@The System`.
+The tag on a `@Spec` identifies the material the work handles. In a file that holds the material itself, the text remains data even where it looks like `@Prose` of `@The System`.

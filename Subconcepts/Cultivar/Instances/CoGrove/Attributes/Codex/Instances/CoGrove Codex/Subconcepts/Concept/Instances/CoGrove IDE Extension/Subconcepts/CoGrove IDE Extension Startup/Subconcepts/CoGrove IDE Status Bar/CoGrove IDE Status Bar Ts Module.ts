@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
-import type { GateView } from "quality_gate_ts_module";
+import type { GateTier, GateView } from "quality_gate_ts_module";
 
 export interface StatusBar extends vscode.Disposable {
-	show(state: { groveFolderRoot: string | undefined; view: GateView | undefined; running: boolean }): void;
+	show(state: { groveFolderRoot: string | undefined; view: GateView | undefined; running: GateTier[] }): void;
 }
 
 export function registerStatusBar({
@@ -58,26 +58,31 @@ function render({
 	label: string;
 	groveFolderRoot: string;
 	view: GateView | undefined;
-	running: boolean;
+	running: GateTier[];
 }): { text: string; tooltip: vscode.MarkdownString } {
 	const tooltip = new vscode.MarkdownString();
 	tooltip.isTrusted = false;
 	tooltip.supportHtml = false;
 	tooltip.appendMarkdown(`**${label}** — \`${groveFolderRoot}\`\n\n`);
+	const version = view?.version;
+	const commit = version?.commit.slice(0, 8);
+	const title = commit ? `${label} ${commit}` : label;
+	if (version !== undefined) {
+		tooltip.appendMarkdown(`Commit \`${version.commit}\`\n\nArtifacts \`${version.artifact_commit ?? "none"}\`\n\n`);
+	}
 	tooltip.appendMarkdown(`Last fast run: ${shown(view?.lastFast)}\n\n`);
 	tooltip.appendMarkdown(`Last full run: ${shown(view?.lastFull)}\n\n`);
-	tooltip.appendMarkdown("Click to run the full `@Quality Gate`, or to show the log.");
+	if (running.length) tooltip.appendMarkdown(`In progress in this window: ${running.join(", ")}\n\n`);
+	tooltip.appendMarkdown("Click to run the full Quality Gate or show the log.");
 
-	if (running) {
-		return { text: `$(sync~spin) ${label}`, tooltip };
+	const pending = running.length ? `$(sync~spin) ${running.join("+")}` : "";
+	if (!view?.ran) {
+		const waiting = version === undefined ? "version unavailable" : "unchecked";
+		return { text: `$(circle-outline) ${title} · ${waiting} ${pending}`.trimEnd(), tooltip };
 	}
-	if (view === undefined || !view.ran) {
-		return { text: `$(circle-outline) ${label}`, tooltip };
-	}
-	if (view.ok) {
-		return { text: `$(check) ${label}`, tooltip };
-	}
-	return { text: `$(error) ${label} ${view.failed}`, tooltip };
+	const tiers = view.lastFull === undefined ? "fast" : view.lastFast && view.lastFast > view.lastFull ? "fast + full" : "full";
+	const verdict = view.ok ? "$(check)" : `$(error) ${view.failed}`;
+	return { text: `${verdict} ${title} · ${tiers} ${pending}`.trimEnd(), tooltip };
 }
 
 function shown(started: string | undefined): string {

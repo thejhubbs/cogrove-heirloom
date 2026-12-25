@@ -8,6 +8,7 @@ import pytest
 
 import coding_agent_harness_connector_py_module as connector
 import coding_agent_harness_py_module as harness
+from mdai_file_py_module import MdaiFile
 
 
 pytestmark = pytest.mark.usefixtures("dependency_sections")
@@ -38,8 +39,8 @@ def test_each_harness_has_settings_of_its_own() -> None:
 # ---------------------------------------------------------------------------
 
 # A service that moves its settings page is followed by editing its `@Instance` alone.
-def test_the_address_is_the_one_the_instance_opens_on(tmp_path: Path, monkeypatch) -> None:
-	_instance(tmp_path, monkeypatch=monkeypatch, body=f"## Connectors\n\nGo to `{_ADDRESS}`, or use `/apps`.")
+def test_the_address_is_the_one_the_instance_opens_on(monkeypatch) -> None:
+	_instance(monkeypatch=monkeypatch, body=f"## Connectors\n\nGo to `{_ADDRESS}`, or use `/apps`.")
 	assert connector.connectors_address(preference="Book") == _ADDRESS
 
 
@@ -47,8 +48,8 @@ def test_the_address_is_the_one_the_instance_opens_on(tmp_path: Path, monkeypatc
 @pytest.mark.parametrize("body", [
 	"## Detection\n\n`BOOK`", "## Connectors\n\nAsk at the desk.", f"## Connectors\n\nUse `/apps` or `{_ADDRESS}`.",
 ])
-def test_an_instance_that_opens_on_no_address_is_refused(tmp_path: Path, monkeypatch, body: str) -> None:
-	_instance(tmp_path, monkeypatch=monkeypatch, body=body)
+def test_an_instance_that_opens_on_no_address_is_refused(monkeypatch, body: str) -> None:
+	_instance(monkeypatch=monkeypatch, body=body)
 	with pytest.raises(harness.CodingAgentHarnessError, match="Book Harness - Connectors"):
 		connector.connectors_address(preference="Book")
 
@@ -62,7 +63,7 @@ def test_connectors_on_names_each_connector_connected_without_the_prefix(tmp_pat
 def test_connectors_on_is_none_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
 	_claude_listing(tmp_path, monkeypatch=monkeypatch, listing=_LISTING, exit_code=1)
 	assert connector.connectors_on(preference="Claude Code") is None
-	monkeypatch.setenv("PATH", str(tmp_path / "nowhere"))
+	monkeypatch.setattr(connector.shutil, "which", lambda name: None)
 	assert connector.connectors_on(preference="Claude Code") is None
 
 
@@ -239,7 +240,7 @@ if line:
 	code = f"stall={stall!r}\nreply={reply!r}\ndetails={details!r}\n" + body
 	binary.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} -c {shlex.quote(code)} \"$@\"\n")
 	binary.chmod(0o755)
-	monkeypatch.setenv("PATH", str(folder))
+	monkeypatch.setenv("PATH", f"{folder}{os.pathsep}/usr/bin{os.pathsep}/bin")
 
 
 def _declare_connectors(root: Path, *, concept: str, connectors: list[str]) -> None:
@@ -249,10 +250,9 @@ def _declare_connectors(root: Path, *, concept: str, connectors: list[str]) -> N
 	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def _instance(folder: Path, *, monkeypatch, body: str) -> None:
-	path = folder / "Book Harness.mdai"
-	path.write_text(f"# Book Harness\n\n---\n\n{body}\n", encoding="utf-8")
-	monkeypatch.setattr(connector, "instance_path", lambda *, preference: path)
+def _instance(*, monkeypatch, body: str) -> None:
+	document = MdaiFile.from_text(f"# Book Harness\n\n---\n\n{body}\n")
+	monkeypatch.setattr(connector, "instance_document", lambda *, preference: document)
 
 
 def _connectors_on(*, monkeypatch, on: set[str] | None) -> None:

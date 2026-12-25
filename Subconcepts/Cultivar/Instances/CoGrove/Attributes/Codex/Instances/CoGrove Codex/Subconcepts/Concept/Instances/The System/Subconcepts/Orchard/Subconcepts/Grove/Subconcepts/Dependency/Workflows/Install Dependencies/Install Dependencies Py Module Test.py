@@ -11,6 +11,8 @@ import orchard_py_module
 
 import install_dependencies_py_module
 import install_dependencies_py_script
+import version_control_py_module
+import version_control_repository_py_module
 
 
 pytestmark = pytest.mark.usefixtures("dependency_sections")
@@ -548,12 +550,22 @@ def test_package_json_is_written_only_where_its_text_differs(tmp_path: Path) -> 
 	assert path.read_bytes() == text.encode("utf-8")
 
 
+def _with_launcher(root: Path) -> None:
+	version_control_repository_py_module.start_repository("dev", root=root)
+	(root / ".venv/bin").mkdir(parents=True)
+	launcher = root / "pycli_launcher.py"
+	launcher.write_text("# Grove Python launcher 1\n", encoding="utf-8")
+	version_control_py_module.commit_paths([launcher.name], message="Keep the launcher", root=root)
+	launcher.write_text("# draft\n", encoding="utf-8")
+
+
 def test_the_install_writes_package_json_then_runs_npm_install_in_the_folder(
 	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
 	# The Python half finds its lockfile and `.venv` in place.
+	_with_launcher(grove)
 	monkeypatch.setattr(install_dependencies_py_module, "_running_in_venv", lambda root: False)
 	monkeypatch.setattr(install_dependencies_py_module, "_lock_matches", lambda root, *, tokens: True)
 	monkeypatch.setattr(install_dependencies_py_module, "venv_usable", lambda root: True)
@@ -568,7 +580,35 @@ def test_the_install_writes_package_json_then_runs_npm_install_in_the_folder(
 		install_dependencies_py_module.collect_declarations(grove)
 	)
 	assert (tmp_path / "asked").read_text(encoding="utf-8").strip() == f"install --engine-strict --no-audit --no-fund in {grove}"
+	local = grove / ".venv/bin/pycli_launcher.py"
+	assert local.read_text(encoding="utf-8") == "# Grove Python launcher 1\n"
+	local.write_text("# stale\n", encoding="utf-8")
 	assert install_dependencies_py_module.install(grove)["package_json_written"] is False
+	assert local.read_text(encoding="utf-8") == "# Grove Python launcher 1\n"
+
+
+def test_a_fresh_install_seeds_the_local_map_from_the_commit_before_creating_the_venv(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+	root = tmp_path / "grove"
+	_write_dependency(root, concept="Alpha", packages=[], ignore=[".cache/"])
+	version_control_repository_py_module.start_repository("dev", root=root)
+	module = "Subconcepts/Cultivar/Instances/Alpha/Alpha Ts Module.ts"
+	path = root / module
+	path.parent.mkdir(parents=True)
+	path.write_text("export {};\n", encoding="utf-8")
+	version_control_py_module.commit_paths([module], message="Add Alpha", root=root)
+	path.rename(path.with_name("Draft Ts Module.ts"))
+
+	def before_install(root: Path, **kwargs) -> None:
+		assert not (root / ".venv").exists()
+		entries = json.loads((root / ".cache/tsconfig.paths.json").read_bytes())["compilerOptions"]["paths"]
+		assert entries == {"alpha_ts_module": ["../" + module]}
+		raise RuntimeError("stop before pip")
+
+	monkeypatch.setattr(install_dependencies_py_module, "_fresh", before_install)
+	with pytest.raises(RuntimeError, match="stop before pip"):
+		install_dependencies_py_module.install(root)
 
 
 def test_the_install_writes_nothing_where_an_npm_package_is_given_two_ranges(tmp_path: Path) -> None:
@@ -617,6 +657,7 @@ def test_npm_packages_that_do_not_install_are_refused_in_npms_words(
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
 	# The Python half finds its lockfile and `.venv` in place.
+	_with_launcher(grove)
 	monkeypatch.setattr(install_dependencies_py_module, "_running_in_venv", lambda root: False)
 	monkeypatch.setattr(install_dependencies_py_module, "_lock_matches", lambda root, *, tokens: True)
 	monkeypatch.setattr(install_dependencies_py_module, "venv_usable", lambda root: True)
@@ -863,12 +904,14 @@ def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 ) -> None:
 	heirloom = _heirloom(tmp_path)
 	_write_dependency(
-		heirloom, concept="Alpha", packages=[("croniter", ">=1,<2")], npm_packages=[("vitest", "^5.0.3")], ignore=[".env"]
+		heirloom, concept="Alpha", packages=[("croniter", ">=1,<2")], npm_packages=[("vitest", "^5.0.3")], ignore=[".env", ".venv/", ".cache/"]
 	)
 	_in_step(heirloom)
 	recommended = heirloom / ".vscode/extensions.json"
 	recommended.write_text('{"recommendations":["other.tool"]}\n')
+	(heirloom / "pycli_launcher.py").write_text("# Grove Python launcher 1\n", encoding="utf-8")
 	_as_cloned(heirloom)
+	(heirloom / ".venv/bin").mkdir(parents=True)
 	monkeypatch.setattr(install_dependencies_py_module, "_recommend", lambda *args, **kwargs: pytest.fail("asked the editor"))
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	# The Python half finds its lockfile and `.venv` in place.
@@ -885,6 +928,8 @@ def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 
 	assert (result["mode"], result["ignore_files_written"], result["package_json_written"]) == ("lock", [], False)
 	assert installed == [True]
+	assert json.loads((heirloom / ".cache/tsconfig.paths.json").read_bytes())["compilerOptions"]["paths"] == {}
+	assert (heirloom / ".venv/bin/pycli_launcher.py").read_bytes() == (heirloom / "pycli_launcher.py").read_bytes()
 	assert result["recommended_extensions_written"] is False
 	assert _asked(tmp_path) == ["ls --all --package-lock-only --json", "install --no-save --engine-strict --no-audit --no-fund"]
 	assert _git("status", "--porcelain", "--untracked-files=all", root=heirloom) == ""

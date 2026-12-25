@@ -12,7 +12,7 @@ import py_script_wrapper_py_module
 
 ## pycli_parser
 
-Build an `ArgumentParser` from the `@Py Script Wrapper` or `@Py Service Wrapper` beside `file` on disk, and parse `argv`. `file` is a `@Py Script` or a `@Py Service`, and its `@Executable Wrapper` is `<file stem> Wrapper.mdai`, tracked or not, matching how `@Py CLI` discovers each. The `@Mdai Definition` of the `@Executable Wrapper` is the `--help` description, and its `@Executable Contract - Arguments` are the flags. It also switches stdout to UTF-8, through `@Py Lib Py Module Wrapper - configure_utf8_stdout`. A missing `@Executable Wrapper` raises `RuntimeError`.
+Build an `ArgumentParser` from the `@Py Script Wrapper` or `@Py Service Wrapper` beside `file` on disk, and parse `argv`. Under `@Py CLI - Dispatch`, `file` and `<file stem> Wrapper.mdai` sit in the same copy of the chosen commit. The `@Mdai Definition` of the `@Executable Wrapper` is the `--help` description, and its `@Executable Contract - Arguments` are the flags. It also switches stdout to UTF-8, through `@Py Lib Py Module Wrapper - configure_utf8_stdout`. A missing `@Executable Wrapper` raises `RuntimeError`.
 
 An `argv` the parser refuses ends the run as a refusal, per `@Executable Script - CLI-Tool-First Contract`: `@Py Lib Py Module Wrapper - emit_error` prints what `argparse` says is wrong with it, the usage line goes to stderr, and `SystemExit` carries exit 1. Every refusal of `argparse` ends this way, as a flag the `@Executable Wrapper` does not list, a Required one left out and a value its Type rejects each do.
 

@@ -273,14 +273,6 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 		_check_private_changes(folder=folder, grove=grove)
 	except (ValueError, RuntimeError, OSError) as exc:
 		return _refused(base, status="private_changes", reason=f"Check the private changes before retiring {folder}. {exc}")
-	links = work_grove_py_module.outside_links(folder)
-	if links:
-		return _refused(
-			base,
-			status="linked",
-			reason=f"{folder} holds a link to a folder outside it, which a removal could delete through. Remove each link first.",
-			links=links,
-		)
 	return None
 
 

@@ -8,8 +8,8 @@ from threading import Timer
 
 import py_bootstrap
 import dependency_py_module
-from coding_agent_harness_py_module import CodingAgentHarnessError, instance_path
-from mdai_file_py_module import MdaiError, MdaiFile
+from coding_agent_harness_py_module import CodingAgentHarnessError, instance_document, instance_path
+from mdai_file_py_module import MdaiError
 
 
 _SECONDS = 120
@@ -141,14 +141,14 @@ def connectors_on(*, preference: str | None = None) -> set[str] | None:
 
 
 def connectors_address(*, preference: str | None = None) -> str:
-	path = instance_path(preference=preference)
+	document = instance_document(preference=preference)
 	try:
-		body = MdaiFile.from_path(path).get_mdai_heading("Connectors").mdai_heading_body_text
+		body = document.get_mdai_heading("Connectors").mdai_heading_body_text
 	except (OSError, MdaiError) as error:
-		raise CodingAgentHarnessError(f"Cannot read `@{path.stem} - Connectors`") from error
+		raise CodingAgentHarnessError(f"Cannot read `@{document.mdai_file_title} - Connectors`") from error
 	address = body.split("`", 2)
 	if len(address) != 3 or not address[1].startswith("https://"):
-		raise CodingAgentHarnessError(f"`@{path.stem} - Connectors` needs to open on the address of its settings")
+		raise CodingAgentHarnessError(f"`@{document.mdai_file_title} - Connectors` needs to open on the address of its settings")
 	return address[1]
 
 

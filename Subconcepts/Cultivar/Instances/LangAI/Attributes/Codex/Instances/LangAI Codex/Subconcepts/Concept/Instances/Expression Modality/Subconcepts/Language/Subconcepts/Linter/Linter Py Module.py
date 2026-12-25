@@ -6,13 +6,13 @@ from pathlib import Path
 
 import py_bootstrap
 
-import py_lib_py_module
-from quality_gate_py_module import Finding, tool_findings
+from quality_gate_py_module import CheckedFiles, Finding, tool_findings
 
 
 def run_linter(
 	command: list[str] | None,
 	*,
+	files: CheckedFiles,
 	tool: str,
 	dependency: str,
 	config: str,
@@ -21,7 +21,7 @@ def run_linter(
 	try:
 		if command is None:
 			raise FileNotFoundError("missing installation")
-		result = subprocess.run(command, cwd=py_bootstrap.GROVE_FOLDER_ROOT, stdout=subprocess.PIPE, stderr=sys.stderr)
+		result = subprocess.run(command, cwd=files.root, stdout=subprocess.PIPE, stderr=sys.stderr)
 	except OSError as exc:
 		return [Finding(
 			path=dependency,
@@ -52,6 +52,7 @@ def source_finding(
 	severity: str,
 	start_line: int | None,
 	end_line: int | None,
+	root: Path | None = None,
 ) -> Finding:
 	path = Path(filename)
 	if not path.name or ".." in path.parts:
@@ -66,7 +67,7 @@ def source_finding(
 	if end_line is not None and (start_line is None or end_line < start_line):
 		raise ValueError("invalid line range")
 	return Finding(
-		path=py_lib_py_module.grove_path(py_bootstrap.GROVE_FOLDER_ROOT / path),
+		path=path.relative_to(root or py_bootstrap.GROVE_FOLDER_ROOT).as_posix() if path.is_absolute() else path.as_posix(),
 		code=code,
 		message=message,
 		severity=severity,

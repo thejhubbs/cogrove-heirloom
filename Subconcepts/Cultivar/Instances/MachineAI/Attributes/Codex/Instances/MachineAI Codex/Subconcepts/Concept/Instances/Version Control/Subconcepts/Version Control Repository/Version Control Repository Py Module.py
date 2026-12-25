@@ -24,6 +24,20 @@ def start_repository(name: str, *, source: str | None = None, root: Path) -> str
 	return commit
 
 
+def index_copy(commit: str, *, root: Path) -> None:
+	# A test needs a real repository. Give the temporary copy its own
+	# index and objects, leaving its files exactly as supplied.
+	if version_control_py_module.commit_of(commit, id_only=True) != commit:
+		raise ValueError(f"Expected a full local commit id, got {commit!r}")
+	start_repository("check", root=root)
+	git_py_module.read(
+		"fetch", "-q", "--depth=1", "--no-tags", "--no-write-fetch-head", "--",
+		str(py_bootstrap.GROVE_FOLDER_ROOT), commit, root=root,
+	)
+	git_py_module.read("read-tree", commit, root=root)
+	git_py_module.read("update-ref", "HEAD", commit, root=root)
+
+
 def has_commits(*, root: Path | None = None) -> bool:
 	return version_control_py_module.commit_of("HEAD", root=root) is not None
 
@@ -156,7 +170,7 @@ def private_history(name: str, *, root: Path | None = None) -> PrivateHistory:
 	# Pass the working folder each time. Moving it never leaves an old path
 	# in the separate repository.
 	history = PrivateHistory(folder=folder, location=location)
-	if location.is_symlink() or (location.exists() and not (location / "HEAD").is_file()):
+	if location.exists() and not (location / "HEAD").is_file():
 		raise RuntimeError(f"The location for the private history is already in use: {location}")
 	if not location.exists():
 		git_py_module.read("init", "-q", "--bare", f"--initial-branch={name}", str(location), root=folder)

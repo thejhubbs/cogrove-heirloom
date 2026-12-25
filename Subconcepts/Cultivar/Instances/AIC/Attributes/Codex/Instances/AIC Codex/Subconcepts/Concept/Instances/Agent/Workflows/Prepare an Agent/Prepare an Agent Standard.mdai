@@ -16,7 +16,7 @@ The At Startup section of the `@Instance` identified by `@Coding Agent Harness D
 
 ## What the `@Machine` Is For
 
-When the `@Grove` sits in an `@Orchard`, the bundle gives its `@Orchard - Name` under `orchard.name`. The `@Spec` and optional `@Charter` come directly from the `@Orchard` root (`@Orchard Standard - Named Files`). Each goes into `files` under its own stem.
+When the `@Grove` sits in an `@Orchard`, the bundle gives its `@Orchard - Name` under `orchard.name`. The `@Spec` and optional `@Charter` come from the last commit of the `@Orchard` (`@Orchard Standard - Named Files`). Each goes into `files` under its own stem.
 
 An absent or blank file is left out quietly. Where a file cannot be read or its stem is already taken, the bundle gives a warning and keeps the other files.
 

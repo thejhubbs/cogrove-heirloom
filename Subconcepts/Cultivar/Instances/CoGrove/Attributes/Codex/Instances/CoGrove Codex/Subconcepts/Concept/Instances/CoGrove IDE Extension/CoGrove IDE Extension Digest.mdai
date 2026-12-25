@@ -18,7 +18,7 @@ It imports by `@Concept - Programmatic Name`, not by path, and takes from other 
 
 ### Built Into One File
 
-The editor runs one JavaScript file, not a tree of `@Ts Module`s. esbuild starts from `@CoGrove IDE Extension Startup`, follows each `@Concept - Programmatic Name` to its file wherever it sits in the `@Grove`, and bundles it all together. The editor's own API is left out of the bundle, since the editor provides it.
+The editor runs one JavaScript file, not a tree of `@Ts Module`s. esbuild starts from `@CoGrove IDE Extension Startup`, follows each `@Concept - Programmatic Name` to its file wherever it sits in the `@Grove`, and bundles it all together. The bundle includes `pycli_launcher.py` as text. The editor supplies its own API.
 
 ### Installed as a Copy
 
@@ -28,13 +28,15 @@ A change to the extension's code reaches the editor only once it is installed ag
 
 ### One Install, Every `@Grove`
 
-The installed copy holds the extension's code, and nothing of any `@Grove`. It learns each `@Grove` while it runs, from the files open in it.
+The installed copy keeps no path to the `@Grove` it came from. On each call its launcher reads the committed entry of the `@Grove` the editor chose.
 
 #### `@CoGrove IDE Grove Root`
 
-For each open file, and each folder of the window, the extension finds the nearest `@Grove` above it, a `@Work Grove` included, and keeps one `@CoGrove IDE Grove Root` for it.
+The editor stops at the file’s own `@Version Control Worktree` and keeps one `@CoGrove IDE Grove Root` there. When a `@Work Grove` loses its collection, the editor leaves that file without a root until the collection returns.
 
-The root runs that `@Grove`'s own `@System Probe` to fill its `@CoGrove IDE Index`, then the `fast` tier of that `@Grove`'s own `@Quality Gate`, and runs both again when a file under it changes. It reads its findings from the run the `@Quality Gate` keeps for each `@Quality Gate - Tier`, so a run an `@Agent` started in a terminal marks the editor too. Two `@Grove`s open side by side never read each other's.
+The root asks its own `@System Probe` for saved names when the folder opens and when files change. It uses them for the `@CoGrove IDE Index` and the local TypeScript map.
+
+The `fast` tier of `@Quality Gate` runs when the root opens and when the shared commit or the private snapshot changes. The root also reads matching results from runs started elsewhere. A check an `@Agent` starts in a terminal can mark the same file in the editor, provided the text still matches.
 
 This is why one install serves every `@Grove`. The rules live in each `@Grove`, and the extension asks each one for them.
 

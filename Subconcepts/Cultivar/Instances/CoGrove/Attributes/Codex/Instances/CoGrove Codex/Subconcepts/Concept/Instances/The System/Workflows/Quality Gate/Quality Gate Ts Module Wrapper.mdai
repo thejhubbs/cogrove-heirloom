@@ -85,7 +85,7 @@ Promise<GatePayload>
 
 ## readResults
 
-Reads the run that `@Quality Gate Py Module Wrapper - run` keeps for each `@Quality Gate - Tier` under `RESULTS_FOLDER`. A tier with no run kept is absent.
+Read the shared commit and either the current `@Artifact History` commit or the local `@Work Grove` snapshot. Read only results for that pair, including when the private history is empty. A missing, unversioned or mismatched result leaves that tier absent. An unreadable version stops the read.
 
 ### Use
 
@@ -121,7 +121,7 @@ Promise<GateResults>
 
 ## viewOf
 
-The verdict of the `@Quality Gate` as the kept runs give it together: each `@Quality Gate - Check` is read from the newest run that ran it, with its findings.
+Combine only runs matching the shared and private versions in `results`. Show each `@Quality Gate - Check` and its findings from the newest matching run that included it.
 
 ### Use
 
@@ -153,7 +153,7 @@ GateView
 
 ## RESULTS_FOLDER
 
-The folder, from the `@Grove` `@Folder - Root`, where each kept run is a file named for its `@Quality Gate - Tier`.
+The folder, from the `@Grove` `@Folder - Root`, holding results under `<commit>/<artifact_commit>/<tier>.json`, with `none` for an absent private commit.
 
 ### Type
 
@@ -170,6 +170,12 @@ The error `runQualityGate` throws, with the message of the `InvokeError` beneath
 ## GateTier
 
 A `@Quality Gate - Tier`: `"fast"` or `"full"`.
+
+---
+
+## GateVersion
+
+The full shared `commit` and `artifact_commit` of one folder. The latter is `null` while there is no private commit.
 
 ---
 
@@ -193,10 +199,10 @@ The payload of `@Quality Gate Py Module Wrapper - run`.
 
 ## GateResults
 
-The run kept for each `@Quality Gate - Tier`, under its tier.
+The current `version` and the matching run kept for each `@Quality Gate - Tier`, under its tier. Until a version can be read, the set is empty.
 
 ---
 
 ## GateView
 
-What `viewOf` gives: `ran`, whether any run is kept; `ok` and `failed`, the verdict and the count of each `@Quality Gate - Check` that failed; `findings`; and `lastFast` and `lastFull`, when the run kept for each tier began.
+The `version` identifies the files. `ran` says whether a matching run is kept. `ok` and `failed` give its verdict and the count of failed checks alongside `findings`. `lastFast` and `lastFull` give the matching start times for each tier.

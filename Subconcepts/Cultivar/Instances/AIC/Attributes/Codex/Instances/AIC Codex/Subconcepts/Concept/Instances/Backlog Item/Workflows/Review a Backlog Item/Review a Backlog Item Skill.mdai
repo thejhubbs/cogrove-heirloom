@@ -29,27 +29,30 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Advance a `@Backlog Item` one stage in `@Backlog Item - Readiness`, then check back with `@The User`.
+Study the `@Backlog Item` against the current state of the `@Grove`, and take the steps necessary to further advance its information.
 
 ---
 
 ## Preparation
 
-Read `@Concern`, `@Backlog Item`, `@Backlog Item Standard` and `@Backlog Item File Template`.
-
-Under `@Backlog Item Standard - Claiming a Card`, check that the card is available. If someone else's claim stands, stop here, leave the card untouched and say why in the `@AI Chat - Report`. Otherwise claim it now.
-
-The card can be wrong or out of date. Use `@Orchestrate a Review Digest - Judging the Work` to test its claims against `@The System` as it stands today. Check earlier decisions against `@Backlog Item Standard - Reconsideration Threshold`.
-
-Judge the `@Backlog Item - Readiness` by how far the work has come and the `@Backlog Item - Category` by what matters at the present `@Grove Maturity`. A card can be ready to carry out and still deserve to wait.
+### Study What a `@Backlog Item` Is
 
 ---
 
 ## The Steps
 
-### Check What Belongs on the Card
+### Evaluate Validity
 
-Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. What would you ask for if nobody had suggested a solution? Apply `@Backlog Item Standard - Independent Work Threshold` to work that might belong on its own card.
+#### `@Grove Maturity`
+
+#### Currency
+
+The card can be wrong or out of date. 
+
+#### Relatedness
+
+Read related cards together. Look for the same concern under another name and for different concerns that the same outcome would settle. 
+What would you ask for if nobody had suggested a solution? Apply `@Backlog Item Standard - Independent Work Threshold` to work that might belong on its own card.
 
 ### Advance One Stage
 
@@ -62,10 +65,6 @@ Change any setting on the card as the work warrants, including its name, `@Backl
 ---
 
 ## Completeness Condition
-
-You have released your claim. Whoever picks up the card can rely on the readiness it gives. If you fell short of the next stage, the card says what still stands in the way.
-
-From your `@AI Chat - Report`, `@The User` can tell where the work stands and why. It is up to them whether to go on.
 
 ---
 

@@ -32,12 +32,8 @@ Each `@System Probe - Record` that carries a structural error, as a `@Quality Ga
 
 ### Probe Cache
 
-Each `@Probe Cache Output` on disk that differs from what its `@Probe Cache` renders, as a `@Quality Gate - Finding` on that output, which names `pycli sync_probe_caches_py_script`.
+Each `@Probe Cache Output` in the commit that differs from what its `@Probe Cache` renders from the same files, as a `@Quality Gate - Finding` on that output, which names `pycli sync_probe_caches_py_script`.
 
 ### Declared Use
 
 Each use that a file makes of another `@Cultivar` (`@Cultivar - Uses - Use`) which the `@Cultivar` of the file does not declare, as a `@Quality Gate - Finding` on the line of the use. A use is a `@Concept Reference`, a programmatic name, or a `@Facet` carried. It reads each `.mdai` and code file that `@System Probe` classifies, and passes over a `@Scratch`, a `@Probe Cache Output`, which lists what it finds and uses none of it, and a file that carries a `@Mdai Linter Standard - No-Lint Directive`.
-
-### Forbidden Words
-
-Each finding of `@Check for Forbidden Words` in the files that `@Version Control` shows as uncommitted, as a `@Quality Gate - Finding` with severity `warning` on the line of the word. It never fails its `@Quality Gate - Check`.

@@ -32,10 +32,7 @@ class _RefusingArgumentParser(argparse.ArgumentParser):
 def pycli_parser(*, file: str, argv: list[str] | None = None) -> argparse.Namespace:
 	py_lib_py_module.configure_utf8_stdout()
 
-	# Read the adjacent file directly. `@Py CLI`
-	# discovers each `@Py Script` and each `@Py Service` by walking the
-	# filesystem, so an untracked one must still find its
-	# `@Executable Wrapper`.
+	# Dispatch put the executable and its contract side by side.
 	source_path = Path(file)
 	executable_wrapper_path = source_path.with_name(f"{source_path.stem} Wrapper.mdai")
 	executable_wrapper_concept_reference = f"`@{executable_wrapper_path.stem}`"

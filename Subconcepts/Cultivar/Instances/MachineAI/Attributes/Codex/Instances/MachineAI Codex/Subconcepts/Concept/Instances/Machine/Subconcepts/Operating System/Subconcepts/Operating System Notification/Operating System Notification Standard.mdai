@@ -22,6 +22,6 @@ The first notification registers a hidden launcher and a D-Bus service under `$X
 
 The launcher's `Name` is the sender name. The service's `Name` is the ID. Neither file holds the path to a `@Grove`. Two copies of a `@Grove` that send under the same name in the same account share the files.
 
-Cleanup removes only regular files that still match what `@Operating System Notification Py Module` writes for that sender and that no remaining sender uses. Symbolic links and files of uncertain ownership stay. Links in old notifications may stop opening. Notification history and settings stay in place.
+Cleanup removes only files that still match what `@Operating System Notification Py Module` writes for that sender and that no remaining sender uses. Files of uncertain ownership stay. Links in old notifications may stop opening. Notification history and settings stay in place.
 
 After a service file changes or goes away, a call to `org.freedesktop.DBus.ReloadConfig` on the desktop session bus makes the change known to D-Bus.

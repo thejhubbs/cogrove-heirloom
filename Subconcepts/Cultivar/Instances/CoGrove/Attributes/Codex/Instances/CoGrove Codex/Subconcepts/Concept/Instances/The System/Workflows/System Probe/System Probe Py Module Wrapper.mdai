@@ -137,7 +137,7 @@ None
 
 ##### Description
 
-For a fresh scan, include saved drafts. By default the probe reads the current commit of the `@Grove` and the committed `@Artifact`s.
+Read names and contents from the working folder, including uncommitted changes. By default the probe reads the last commit of the `@Grove` and the committed `@Artifact`s.
 
 ##### Type
 
@@ -233,7 +233,8 @@ Each classified `@System Probe - Record` in the `@Cultivar - Ecosystem`, and one
 scan_system_probe_records(
 	on_disk=<on_disk>,
 	files=<files>,
-	artifacts=<artifacts>
+	artifacts=<artifacts>,
+	include_text=<include_text>
 )
 ```
 
@@ -271,7 +272,7 @@ None
 
 ##### Description
 
-Use these private paths and bytes with `files`, or with the shared files on disk when supplied alone. Pass an empty dictionary to exclude every `@Artifact`. By default a committed scan reads `@Artifact History` and a scan on disk reads private drafts.
+Use these private paths and bytes with `files`, or with the shared files on disk when supplied alone. Pass an empty dictionary to exclude every `@Artifact`. By default a committed scan reads `@Artifact History` and a scan on disk reads the copies in the folder.
 
 An unreadable committed `.mdai` file in a `@Cultivar` keeps its classification with a `structural_error` naming the file. A walk of the working folder skips unreadable files.
 
@@ -282,6 +283,20 @@ dict[str, bytes] | None
 ##### Default
 
 None
+
+#### include_text
+
+##### Description
+
+Give each `@System Probe - Record` a `text` field with the UTF-8 text read during this scan, or `None` where the file could not be read as text. Pass the result to `## probe_system` to filter it without opening the files again.
+
+##### Type
+
+bool
+
+##### Default
+
+False
 
 ### Returns
 

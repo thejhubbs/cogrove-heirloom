@@ -1,0 +1,73 @@
+# Where DaySteward Keeps Its Sync State
+
+Should DaySteward's progress through a source be saved and restored with that source's preferences?
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+In two trial copies, an unfinished description held up a read. Restoring the source alone moved the read time back and left the event on the calendar. Restoring LocalDb alone removed the event and left the later read time in place.
+
+### Understanding Status
+
+Moderate
+
+The preferences and read times share a file. Which changes should come back together on a restore is still open.
+
+### Plan Status
+
+LocalDb proposed
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+`@The User` wanted this investigated before a `@Grove` relied on a source. None was set up here when the question arose. Revisit when a `@Grove` sets one up or an edit to preferences holds up a sync.
+
+---
+
+## Missing Promise
+
+---
+
+## Truths
+
+### An Edit Stays With Its Author
+
+A sync can use the last committed preferences while `@The User` works on the next version. The author chooses when to commit that edit.
+
+### A Read Can Pick Up Where It Left Off
+
+If a message arrives during a read, the next read must still find it. DaySteward needs to remember when the last successful read began.
+
+---
+
+## The Collision
+
+`@Artifacts Are Treated Inconsistently` asks whether a program can keep its work in an `@Artifact`. A separate commit history works for a program as well as for `@The User`. What calls for keeping their changes in the same file?
+
+Under Sync State in `DaySteward RegisterBook Source.mdai`, DaySteward saves the start of a read, the last successful read and the last error beside the preferences. In `DaySteward RegisterBook Source Py Module.py`, `read_began` and `read_closed` each commit to `@Artifact History`. At the usual four-hour interval a source can gain twelve commits a day with no change of preference.
+
+`@Artifact History - How an Artifact Reaches It - Through Its Writer` leaves another author's edit alone. DaySteward checks the whole file, so an edit to a description can prevent the next read from starting.
+
+A calendar event goes into LocalDb. A message can go into a conversation in `@Artifact History`. When `@The User` restores a source, which of those changes should the next read assume it has already seen?
+
+---
+
+## Plan
+
+One proposal keeps the read times and the last error in LocalDb under the source's name. Restoring preferences alone would leave the read times in place. If someone restores just the conversation or just LocalDb, which messages or events would the next read repeat or miss?
+
+---
+
+## Checks
+
+Try an edit during a read and a restore after it. Can the writer finish the edit and DaySteward finish the read without either committing the other's work? Can someone deliberately repeat an earlier read?
+
+Follow the source through setup, a failed read, the next Brief and deletion. Check the saved error against `@When a Calendar Link Grants Access`. Try the same unfinished edit on a suggested reply and on the Brief itself.

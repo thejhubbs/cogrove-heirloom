@@ -36,6 +36,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	root = tmp_path / "grove"
 	root.mkdir()
 	_git("init", "-q", "--initial-branch=main", root=root)
+	_write(root / "py_entry.py", text="# Grove Python entry 1\n")
 	_write(root / ".gitignore", text="**/Artifacts/\n.cache/\n/.worktrees/\nnode_modules/\n")
 	_write(root / f"{_KEPT}/Kept.mdai", text="# Kept\n")
 	_write(root / f"{_DEEP}/Level 11.mdai", text="# Level 11\n")
@@ -213,38 +214,6 @@ def test_a_run_inside_the_work_grove_is_refused(grove: Path) -> None:
 	assert result["status"] == "inside"
 	assert "pycli -C" in result["reason"]
 	assert _work_grove(grove).is_dir()
-
-
-def test_a_link_out_of_the_work_grove_holds_the_removal_back(grove: Path, tmp_path: Path) -> None:
-	outside = tmp_path / "outside"
-	outside.mkdir()
-	(outside / "precious.txt").write_text("keep", encoding="utf-8")
-	link = _work_grove(grove) / "node_modules/linked"
-	link.parent.mkdir(parents=True)
-	link.symlink_to(outside, target_is_directory=True)
-
-	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
-
-	assert result["status"] == "linked"
-	assert result["links"][0]["path"] == "node_modules/linked"
-	assert (outside / "precious.txt").is_file()
-	assert _work_grove(grove).is_dir()
-	# The temp folder's cleanup must not follow the link either.
-	link.unlink()
-
-
-def test_a_link_to_a_file_outside_does_not_hold_the_removal_back(grove: Path, tmp_path: Path) -> None:
-	outside = tmp_path / "python"
-	outside.write_text("keep", encoding="utf-8")
-	link = _work_grove(grove) / "node_modules/.bin/python"
-	link.parent.mkdir(parents=True)
-	link.symlink_to(outside)
-
-	result = retire_a_work_grove_py_module.retire("alpha", root=grove)
-
-	assert result["status"] == "retired"
-	assert outside.read_text(encoding="utf-8") == "keep"
-	assert not _work_grove(grove).exists()
 
 
 def test_a_rerun_finishes_a_half_retire(grove: Path) -> None:

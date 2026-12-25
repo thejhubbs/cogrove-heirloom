@@ -1,6 +1,6 @@
 # DaySteward
 
-Gathers whatever claims the attention of `@The User` into their `@Grove`, and puts each thing before them when it needs them, judged by rules `@The User` writes.
+Gathers what needs the attention of `@The User` into their `@Grove` and brings each thing to them when it matters, according to the rules they set.
 
 ---
 
@@ -16,9 +16,9 @@ Gathers whatever claims the attention of `@The User` into their `@Grove`, and pu
 
 What reaches `@The User` from outside the `@Grove`, is gathered in their `@Grove`.
 
-### `@The User` Decides
+### What Stays in the `@Grove`
 
-Nothing is sent, and nothing outside the `@Grove` is changed, without the explicit approval of `@The User`.
+A sync leaves each source as it was. Drafting a reply, marking an event as Attending and editing a copy of a note change only what the `@Grove` keeps. Sending a reply or changing anything at the source is a separate task.
 
 ### Nothing Goes Quiet
 
@@ -26,7 +26,7 @@ A source that cannot be read says so, and what cannot reach `@The User` one way 
 
 ### Personal Stays Personal
 
-Each rule `@The User` writes stays out of shared history, as does everything `@DaySteward` learns about them. A rule takes effect when its author commits it to `@Artifact History`.
+Each rule `@The User` sets stays out of shared history, as does everything `@DaySteward` learns about them. A rule takes effect when committed to `@Artifact History`.
 
 ### In a `@Work Grove`
 

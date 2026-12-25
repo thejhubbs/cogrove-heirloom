@@ -49,6 +49,6 @@ def checks() -> list[quality_gate_py_module.Check]:
 		quality_gate_py_module.Check(
 			name="Mdai Linter",
 			tier="fast",
-			run=lambda: _findings(mdai_linter_py_module.lint_ecosystem()),
+			run=lambda files: _findings(mdai_linter_py_module.lint_ecosystem(files)),
 		)
 	]

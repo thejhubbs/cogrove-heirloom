@@ -28,11 +28,11 @@ list[quality_gate_py_module.Check]
 
 ### vitest
 
-`full`. `vitest run`, with each failure read from its JSON report. A failure sits on the line that failed in its own test file, else on the line of its test, and a test file that fails to run sits on that file. A run that fails, and reports no failure, is read against `vitest.config.ts`.
+`full`. `vitest run` reads its configuration and resolves imports in the same temporary folder as the compiler. Each failure comes from its JSON report. A failure sits on the line that failed in its own test file, else on the line of its test, and a test file that fails to run sits on that file. A run that fails, and reports no failure, is read against `vitest.config.ts`.
 
 ### typecheck
 
-`fast`. `tsc --pretty false` through the root `tsconfig.json`, over every `.ts` file in the `@Grove`: `Subconcepts/Cultivar/Instances` and `vitest.config.ts`, extension scaffolds included. Each diagnostic keeps its file, line, code and whole message, and one that names no file sits on `tsconfig.json`.
+`fast`. `tsc --pretty false` reads the committed `tsconfig.json`. Both TypeScript checks build a local `.cache/tsconfig.paths.json` from the names they check, leaving the writer’s map untouched. The compiler checks the chosen TypeScript files under `Subconcepts/Cultivar/Instances` and at the `@Grove` `@Folder - Root`, including `vitest.config.ts` and the extension scaffolds. Each diagnostic keeps its file, line, code and whole message, and one that names no file sits on `tsconfig.json`.
 
 ### `@Ts Linter`
 
@@ -40,7 +40,7 @@ list[quality_gate_py_module.Check]
 
 ### npm audit
 
-`full`. `npm audit --json` at the `@Grove` `@Folder - Root` and beside every `package.json` under `Subconcepts/Cultivar/Instances`, read from the report and never from the exit code. Each high or critical advisory that `@Ts Gate - Waived Advisory Table` does not hold is an `error` on the line of its package in `package-lock.json`, and its code is the id of the advisory. A waived id that no package reports any longer is a `warning` on its row of `@Ts Gate - Waived Advisory Table`.
+`full`. `npm audit --json` in the copy of the commit and beside every shared `package.json` under `Subconcepts/Cultivar/Instances`, read from the report and never from the exit code. Only the waivers in the last commit apply. Each high or critical advisory that `@Ts Gate - Waived Advisory Table` does not hold is an `error` on the line of its package in `package-lock.json`, and its code is the id of the advisory. A waived id that no package reports any longer is a `warning` on its row of `@Ts Gate - Waived Advisory Table`.
 
 ### `@Ts Module Wrapper`
 

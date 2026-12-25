@@ -86,7 +86,7 @@ def _changed(expected: dict[str, bytes | None]) -> list[str]:
 	for rel, data in expected.items():
 		path = py_bootstrap.GROVE_FOLDER_ROOT / rel
 		try:
-			if path.resolve() != path or (path.read_bytes() if path.exists() else None) != data:
+			if (path.read_bytes() if path.exists() else None) != data:
 				changed.append(rel)
 		except OSError:
 			changed.append(rel)

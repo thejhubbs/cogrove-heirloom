@@ -4,7 +4,7 @@ import shlex
 import subprocess
 from pathlib import Path
 
-from concept_py_module import Concept
+from py_lib_py_module import CommittedFiles
 from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
 from mdai_file_py_module import MdaiError, MdaiFile
 
@@ -26,43 +26,52 @@ class IdeError(RuntimeError):
 	pass
 
 
-def instance_path() -> Path:
-	ide = Concept.parse(value=_CONCEPT)
+def _instance_path(source: CommittedFiles) -> Path:
 	try:
-		support = MdaiFile.from_path(ide.to_file_path()).get_mdai_heading("Support")
-	except (OSError, MdaiError) as error:
+		home = source.named(f"{_CONCEPT}.mdai")
+		support = MdaiFile.from_text(source.read_text(home)).get_mdai_heading("Support")
+	except (OSError, MdaiError, RuntimeError, UnicodeError) as error:
 		raise IdeError("Cannot read `@IDE - Support`") from error
 	names = CONCEPT_REFERENCE_RE.findall(support.mdai_heading_body_text)
 	if len(names) != 1 or not is_concept_name_shape(names[0]):
 		raise IdeError("`@IDE - Support` must name one `@Instance`")
 	name = names[0]
-	path = ide.collector("Instances") / name / f"{name}.mdai"
-	if not path.is_file():
+	path = home.parent / "Instances" / name / f"{name}.mdai"
+	if path.relative_to(source.root).as_posix() not in source.paths:
 		raise IdeError(f"`@IDE - Support` names {name}, which is missing from {path}")
 	return path
 
 
-def _body(mdai_heading: str) -> str:
-	path = instance_path()
-	node = MdaiFile.from_path(path).get_mdai_heading(mdai_heading, required=False)
+def instance_path() -> Path:
+	return _instance_path(CommittedFiles())
+
+
+def _editor() -> MdaiFile:
+	source = CommittedFiles()
+	path = _instance_path(source)
+	return MdaiFile.from_text(source.read_text(path))
+
+
+def _body(editor: MdaiFile, *, heading: str) -> str:
+	node = editor.get_mdai_heading(heading, required=False)
 	if node is None:
-		raise IdeError(f"{path.stem} has no {mdai_heading}")
+		raise IdeError(f"{editor.mdai_file_title} has no {heading}")
 	return node.mdai_heading_body_text
 
 
-def _first_code_span(mdai_heading: str) -> str:
-	spans = _CODE_SPAN.findall(_body(mdai_heading))
+def _first_code_span(editor: MdaiFile, *, heading: str) -> str:
+	spans = _CODE_SPAN.findall(_body(editor, heading=heading))
 	if not spans or not spans[0].strip():
-		raise IdeError(f"{instance_path().stem} gives no value under {mdai_heading}")
+		raise IdeError(f"{editor.mdai_file_title} gives no value under {heading}")
 	return spans[0].strip()
 
 
 def cli() -> str:
-	return _first_code_span(_CLI)
+	return _first_code_span(_editor(), heading=_CLI)
 
 
 def url_scheme() -> str:
-	return _first_code_span(_URL_SCHEME)
+	return _first_code_span(_editor(), heading=_URL_SCHEME)
 
 
 def request(line: list[str], *, timeout: int = 30) -> str:
@@ -91,22 +100,23 @@ def request(line: list[str], *, timeout: int = 30) -> str:
 
 
 def _extension_line(kind: str, *, value: str | None) -> list[str]:
-	command = cli()
+	editor = _editor()
+	command = _first_code_span(editor, heading=_CLI)
 	lines = []
-	for span in _CODE_SPAN.findall(_body(_EXTENSIONS)):
+	for span in _CODE_SPAN.findall(_body(editor, heading=_EXTENSIONS)):
 		words = span.split()
 		if len(words) > 1 and words[0] == command:
 			lines.append(span)
 	if len(lines) != len(_EXTENSION_LINES):
 		raise IdeError(
-			f"{instance_path().stem} gives {len(lines)} `{command}` line(s) under {_EXTENSIONS}, "
+			f"{editor.mdai_file_title} gives {len(lines)} `{command}` line(s) under {_EXTENSIONS}, "
 			f"where it gives one each to {', '.join(_EXTENSION_LINES)}"
 		)
 	line = lines[_EXTENSION_LINES.index(kind)]
 	# A `<...>` in the line is the value the caller fills in.
 	words = shlex.split(_SLOT.sub(_SLOT_MARK, line))
 	if words.count(_SLOT_MARK) != (0 if value is None else 1):
-		raise IdeError(f"{instance_path().stem} gives {line!r} to {kind}, which does not take one value")
+		raise IdeError(f"{editor.mdai_file_title} gives {line!r} to {kind}, which does not take one value")
 	return [value if word == _SLOT_MARK else word for word in words]
 
 
@@ -125,10 +135,11 @@ def uninstall_extension_line(extension_id: str) -> list[str]:
 
 def _recommended_extensions_spans() -> tuple[str, str]:
 	# The file, then the key of the JSON object that lists each extension.
-	spans = [span.strip() for span in _CODE_SPAN.findall(_body(_RECOMMENDED_EXTENSIONS))]
+	editor = _editor()
+	spans = [span.strip() for span in _CODE_SPAN.findall(_body(editor, heading=_RECOMMENDED_EXTENSIONS))]
 	if len(spans) < 2 or not all(spans[:2]):
 		raise IdeError(
-			f"{instance_path().stem} gives no file and key under {_RECOMMENDED_EXTENSIONS}"
+			f"{editor.mdai_file_title} gives no file and key under {_RECOMMENDED_EXTENSIONS}"
 		)
 	return spans[0], spans[1]
 

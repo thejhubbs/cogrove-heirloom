@@ -1,10 +1,9 @@
 from pathlib import Path
 
-import pytest
-
 import py_bootstrap
 
 import ts_linter_py_module
+import version_control_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -28,17 +27,15 @@ import ts_linter_py_module
 
 
 # A new copy lacks the local installation even if the machine has its own.
-def test_a_missing_tool_names_the_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+def test_a_missing_tool_names_the_install(test_grove: Path) -> None:
 	(finding,) = ts_linter_py_module.lint()
 	assert (finding.path, finding.code, finding.severity) == ("package.json", "tool-missing", "error")
 	assert "pycli install_dependencies_py_script" in finding.message
 
 
 # The local program exits before it can write anything.
-def test_a_failed_run_names_the_configuration(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	tool = tmp_path / "node_modules/.bin/eslint"
+def test_a_failed_run_names_the_configuration(test_grove: Path) -> None:
+	tool = test_grove / "node_modules/.bin/eslint"
 	tool.parent.mkdir(parents=True)
 	tool.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
 	tool.chmod(0o755)
@@ -81,6 +78,22 @@ def test_eslint_recognises_callbacks_by_binding_and_preserves_other_findings(tes
 	assert all(f.marked_by_extension for f in here)
 
 
+def test_eslint_checks_the_committed_source_and_configuration(test_grove: Path) -> None:
+	shelf = _stage_shelf(test_grove)
+	(test_grove / shelf / "Unused.ts").write_text("export const amount = 1;\n")
+	config = test_grove / "eslint.config.mjs"
+	config.write_text(config.read_text().replace('"cogrove/named-arguments": "error"', '"cogrove/named-arguments": "off"'))
+
+	def codes() -> set[str]:
+		return {finding.code for finding in ts_linter_py_module.lint() if finding.path.startswith(shelf)}
+
+	assert "named-arguments" in codes()
+	version_control_py_module.commit_paths([config.name], message="Allow positional arguments")
+	assert codes() == {"parse-error", "@typescript-eslint/no-unused-vars", "lint"}
+	version_control_py_module.commit_paths([shelf + "Unused.ts"], message="Use the amount")
+	assert codes() == {"parse-error", "lint"}
+
+
 # ---------------------------------------------------------------------------
 # Staging
 # ---------------------------------------------------------------------------
@@ -118,4 +131,5 @@ def _stage_shelf(root: Path) -> str:
 	}
 	for name, text in files.items():
 		(folder / name).write_text(text, encoding="utf-8")
+	version_control_py_module.commit_paths([shelf], message="File the helpers")
 	return shelf

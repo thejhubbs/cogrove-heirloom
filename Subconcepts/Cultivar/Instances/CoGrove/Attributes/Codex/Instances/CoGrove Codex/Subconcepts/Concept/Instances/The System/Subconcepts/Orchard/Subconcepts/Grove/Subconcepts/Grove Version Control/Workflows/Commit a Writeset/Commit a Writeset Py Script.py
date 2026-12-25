@@ -21,7 +21,9 @@ def main(argv: list[str] | None = None) -> int:
 	# `@Check for Forbidden Words - Where It Runs`. The commit stands
 	# whatever the check does, so a check that fails is told on stderr.
 	try:
-		forbidden_words = check_for_forbidden_words_py_module.check_for_forbidden_words(args.paths)
+		forbidden_words = check_for_forbidden_words_py_module.check_for_forbidden_words(
+			args.paths, commit=result["committed"]
+		)
 	except Exception as exc:
 		print(f"Check for Forbidden Words failed: {type(exc).__name__}: {exc}", file=sys.stderr)
 		forbidden_words = []

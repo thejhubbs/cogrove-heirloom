@@ -10,35 +10,36 @@ export interface CultivarDiscovery {
 	cultivarRoots: Map<string, string>;
 }
 
-// One installed extension can serve two different versions. Only a Grove with
-// its own entry file can use the older path. Otherwise the Subconcepts folder
-// of every new Grove would look like the root of an older one.
+// Each layout is meaningful only at the root of its own worktree.
 async function instancesIn(root: string): Promise<string | undefined> {
-	if (await dirExists(path.join(root, CULTIVAR_INSTANCES_REL))) {
-		return CULTIVAR_INSTANCES_REL;
-	}
-	const earlier = "Cultivar/Instances";
-	if (await dirExists(path.join(root, earlier)) && fs.existsSync(path.join(root, "py_entry.py"))) {
-		return earlier;
+	for (const relative of [CULTIVAR_INSTANCES_REL, "Cultivar/Instances"]) {
+		if (await dirExists(path.join(root, relative))) {
+			return relative;
+		}
 	}
 	return undefined;
 }
 
-// The nearest wins, so a file in a `@Work Grove` nested at `.worktrees/<name>/`
-// finds that `@Work Grove`, never the `@Grove - Primary` `@Folder` around it.
+// A linked worktree has a .git file and the primary has a .git directory.
+// Neither a missing collection nor a different repository lets us walk past it.
 export async function findGroveFolderRoot(filePath: string): Promise<string | undefined> {
 	let dir = path.dirname(path.resolve(filePath));
-	// A file whose folder is gone, such as one in a removed `@Work Grove`, would
-	// otherwise walk up into the `@Grove` `@Folder` that held it.
 	if (!(await dirExists(dir))) {
 		return undefined;
 	}
 	for (;;) {
-		if (await instancesIn(dir) !== undefined) {
-			return dir;
+		try {
+			await fs.promises.lstat(path.join(dir, ".git"));
+			return (await instancesIn(dir)) === undefined ? undefined : dir;
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+				return undefined;
+			}
 		}
 		const parent = path.dirname(dir);
-		if (parent === dir) {
+		// A folder left behind when a Work Grove is removed has lost its
+		// .git file. The primary around .worktrees must never claim it.
+		if (parent === dir || path.basename(parent) === ".worktrees") {
 			return undefined;
 		}
 		dir = parent;
@@ -49,6 +50,9 @@ export async function discoverCultivar(root: string): Promise<CultivarDiscovery 
 	// Everything downstream joins onto `groveFolderRoot` and also runs with it
 	// as the working directory, so a relative root would resolve twice.
 	const groveFolderRoot = path.resolve(root);
+	if (!fs.existsSync(path.join(groveFolderRoot, ".git"))) {
+		return undefined;
+	}
 	const instancesRelative = await instancesIn(groveFolderRoot);
 	if (instancesRelative === undefined) {
 		return undefined;

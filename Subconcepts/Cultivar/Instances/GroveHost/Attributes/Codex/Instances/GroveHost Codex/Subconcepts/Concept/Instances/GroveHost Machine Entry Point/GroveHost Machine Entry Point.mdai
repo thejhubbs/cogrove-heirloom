@@ -8,7 +8,7 @@ The `@GroveHost Machine Entry Point` lets every `@Grove` on a `@Machine` share o
 
 ### `@Public Server`
 
-Serving the `@Orchard` requires `@Public Server` when the `## Address` is a domain.
+A domain as the `## Address` puts the `@Orchard` on the internet.
 
 ---
 
@@ -66,7 +66,7 @@ The account on the `@Machine` that the `@GroveHost Machine Entry Point` runs und
 
 Run `@Check a GroveHost Machine Entry Point Py Script Wrapper` in the serving `@Heirloom`. The report describes what the installation expects. Compare it with the actual configuration and running services, including those of `@Grove`s already gone. Where the report is unavailable or describes a different `@Operating System`, inspect the installation against `@GroveHost Machine Entry Point Standard` and `@Operating System Service Standard` directly.
 
-Tell `@The User` which addresses will stop answering and what requires root under `@Grove Access`. Resolve any shared use of Caddy or changes to the reported files before agreeing on what can go.
+Tell `@The User` which addresses will stop answering and which steps require root. Resolve any shared use of Caddy or changes to the reported files before agreeing on what can go.
 
 ### While the `@Heirloom` Stands
 

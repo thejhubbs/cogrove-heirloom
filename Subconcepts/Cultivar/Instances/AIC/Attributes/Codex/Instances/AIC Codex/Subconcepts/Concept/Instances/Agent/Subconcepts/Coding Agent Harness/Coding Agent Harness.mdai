@@ -28,7 +28,7 @@ Ask which harnesses `@The User` uses. They can skip all of them. For each chosen
 
 Use `@Commit a Writeset` for the choices just made and check that `@Artifact History` committed them before setting up sources. If the save failed, report which files still need saving and wait to start the first read.
 
-Check whether each chosen harness has the `@Grove Access` that `@The User` intends to give it. A `@Coding Agent Harness Headless Run` can request different access from an `@Agent` in `@AI Chat`. Explain any mismatch and show `@The User` where to choose the permissions for that harness.
+Compare what each chosen harness can read, change and run in `@AI Chat` with what it can do in a `@Coding Agent Harness Headless Run`. Explain any difference and show `@The User` where to change those settings.
 
 Before setting up sources, check that the chosen `@Command` runs at the required version where it will run unattended. Settle a missing tool as `@Install a Grove Skill` directs. A first read needs a harness that can run unattended.
 

@@ -12,13 +12,13 @@
 
 A `@DaySteward RegisterBook` keeps one kind of information, such as messages, and a `@DaySteward RegisterBook Source` is one place that information comes from, such as a mail account. Each source keeps its own preferences and read times. A `@DaySteward Connector Source` can use an account that another caller reads independently.
 
-#### `@The User` Writes the Rules
+#### `@The User` Sets the Rules
 
-`@The User` says in their own words what matters to them and what to leave out, for a whole `@DaySteward RegisterBook` or for a single `@DaySteward RegisterBook Source`. To decide what to bring in, an `@Agent` follows the rules `@The User` writes.
+`@The User` decides what matters to them and what to leave out. An `@Agent` follows the general rules of the `@DaySteward RegisterBook`. Where the preferences for a `@DaySteward RegisterBook Source` differ, they take precedence for that source alone.
 
 #### `@DaySteward Inbox`
 
-`@DaySteward Inbox` keeps messages by conversation. A `@DaySteward Correspondence Matter` follows one conversation across sources and lists the actions `@The User` could take.
+`@DaySteward Inbox` keeps messages by conversation. A `@DaySteward Correspondence Matter` follows one conversation across sources and lists the actions `@The User` could take. A reply suggested during a sync stays with the conversation as a draft.
 
 #### `@DaySteward Calendar`
 
@@ -31,10 +31,6 @@ A `@DaySteward RegisterBook` keeps one kind of information, such as messages, an
 ### `@Sync DaySteward RegisterBooks` Only Reads
 
 A sync brings in new messages and events without changing their sources. `@Local Cron` starts each sync while the `@Local Cron Switch` is on.
-
-#### `@The User` Approves What Goes Out
-
-A reply that `@DaySteward` suggests is a draft, and is sent only once `@The User` approves it.
 
 ### What `@The User` Sees
 

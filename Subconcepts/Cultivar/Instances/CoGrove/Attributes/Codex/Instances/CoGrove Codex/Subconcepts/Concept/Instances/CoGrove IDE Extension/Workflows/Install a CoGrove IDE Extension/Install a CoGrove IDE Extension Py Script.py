@@ -6,11 +6,14 @@ from pathlib import Path
 
 import py_bootstrap
 import ide_py_module
+import py_lib_py_module
+import sync_probe_caches_py_module
 from py_lib_py_module import emit_error, emit_json, grove_path, run_main
 from py_script_wrapper_py_module import pycli_parser
 
-_EXTENSION_DIR = Path(__file__).resolve().parents[2]
-_VSIX = _EXTENSION_DIR / "dist/cogrove-ide.vsix"
+_EXTENSION = py_bootstrap.code_path(__file__).parents[2]
+_EXTENSION_DIR = py_bootstrap.CODE_FOLDER / _EXTENSION
+_VSIX = py_bootstrap.GROVE_FOLDER_ROOT / _EXTENSION / "dist/cogrove-ide.vsix"
 # The id this extension was installed under while it was `Mdai IDE Extension`, so that
 # no editor keeps both copies.
 _OLD_EXTENSION_ID = "local.mdai-ide"
@@ -64,12 +67,16 @@ def main(argv: list[str] | None = None) -> int:
 			path=str(py_bootstrap.GROVE_FOLDER_ROOT / "node_modules/.bin"),
 			hint="; run `pycli install_dependencies_py_script`",
 		)
+		sync_probe_caches_py_module.write_tsconfig_paths(
+			py_bootstrap.CODE_FOLDER, paths=py_lib_py_module.CommittedFiles().paths,
+		)
+		_VSIX.parent.mkdir(parents=True, exist_ok=True)
 		_run([vsce, "package", *_VSCE_FLAGS, "--out", str(_VSIX)])
 		removed = sorted({_OLD_EXTENSION_ID} & _installed())
 		for old in removed:
 			_run(_resolved(ide_py_module.uninstall_extension_line(old)))
 		_run(install)
-	except RuntimeError as exc:
+	except (OSError, RuntimeError) as exc:
 		emit_error(str(exc))
 		return 1
 

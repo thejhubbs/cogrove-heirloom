@@ -11,9 +11,9 @@ pycli create_a_remote_repository_py_script
 	[--name <name>]
 ```
 
-No step in `@Create a Remote Repository` undoes the creation of a `@Remote Repository` on the forge. Under `@Create a Remote Repository - The Acceptance Comes First`, run `@Create a Remote Repository Py Script` only after `@The User` has agreed and their acceptance has been written in an `@Artifact`. `@Create a Remote Repository Py Script` does not check for that `@Artifact`.
+Once created, the `@Remote Repository` stays on the account even if setup stops. To resume from the saved address, run `pycli create_a_remote_repository_py_script` without `--name`.
 
-The first push carries the entire history of the `@Grove` and has a 10-minute time limit.
+The first push carries the history of the `@Main Branch` and has a 10-minute time limit.
 
 ---
 
@@ -125,6 +125,6 @@ The forge refused to create the `@Remote Repository`, could not be reached or re
 
 #### Means
 
-The `@Remote Repository` was created, but a later step failed. The `steps` field shows which steps finished and which remain, and `reason` summarizes the same information in a sentence. The run leaves the `@Remote Repository` as it is. A retry completes the remaining steps without repeating completed work.
+The forge created the `@Remote Repository`, but setup stopped. Read `reason` and any `steps` to see what remains. Once the problem is fixed, a retry uses the saved address to finish setup. If `reason` says the address could not be saved, the next run cannot find the repository. Leave it in place and report its address.
 
 A retry looks for the same `@Remote Repository`. If it no longer exists, as when `@The User` deleted it on the forge, confirm the deletion before clearing the setting under `@Create a Remote Repository - A Run That Stops Halfway`. Remove `origin` only if it still identifies that same repository. Follow `@Version Control - From a Terminal` for both steps.

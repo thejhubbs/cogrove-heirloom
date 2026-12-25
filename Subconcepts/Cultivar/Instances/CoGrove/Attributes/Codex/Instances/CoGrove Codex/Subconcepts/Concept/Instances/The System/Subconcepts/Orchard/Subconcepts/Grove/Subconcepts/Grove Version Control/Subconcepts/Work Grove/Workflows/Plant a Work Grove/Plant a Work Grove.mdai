@@ -6,7 +6,7 @@ Plant and install a `@Work Grove` from the `@Staging Branch` in one run without 
 
 ## Steps
 
-As in `@Create a Grove`, Python outside any `.venv` runs the copy of each `@Py Script` in the `@Work Grove` through its own `py_entry.py`.
+As in `@Create a Grove`, the caller starts each `@Py Script` through `@Py CLI - Starting a New Call`. The `@Work Grove` supplies the commit and, once installed, the interpreter.
 
 ### Name
 
@@ -15,6 +15,8 @@ A short slug names both the `@Folder` `.worktrees/<name>/` in the `@Grove - Prim
 ### `@Work Grove`
 
 Whether run from the `@Grove - Primary` or a `@Work Grove`, `@Version Control Worktree` opens a new `@Work Grove - Branch` at the `@Staging Branch`, so the new `@Work Grove` excludes Direct work that has yet to land. `@Plant a Work Grove` refuses if the `@Grove - Primary` has no `@Staging Branch`.
+
+Before opening the `@Work Grove`, check the entry in its starting commit under `@Py CLI - Grove Resolution`. On a rerun check the commit the `@Work Grove` now holds. An incompatible entry stops the plant before any settings are copied.
 
 ### Copies
 

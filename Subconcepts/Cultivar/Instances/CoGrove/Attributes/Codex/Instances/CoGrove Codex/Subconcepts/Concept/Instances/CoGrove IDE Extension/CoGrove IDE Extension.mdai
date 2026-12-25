@@ -14,7 +14,7 @@ The extension has no checks and no rules of its own. It shows what the `@Quality
 
 The extension is installed once in an editor, and works in every `@Grove` opened there. 
 
-The installed copy keeps nothing from the `@Grove` it was built in. Each file is read against the `@Grove` it sits in (`@CoGrove IDE Grove Root`), so following a name inside a `@Work Grove` opens the file in that `@Work Grove`.
+The installed copy keeps no path back to the `@Grove` it was built in. Each file is read against the `@Grove` it sits in (`@CoGrove IDE Grove Root`), so following a name inside a `@Work Grove` opens the file in that `@Work Grove`.
 
 ---
 
@@ -52,7 +52,7 @@ Check the installed extensions in the `@IDE` for `local.cogrove-ide`. An install
 
 #### Description
 
-An extension for VS Code, or for an editor built on it, is a folder with a `package.json` at its root. That file tells the editor what the extension adds and what code to run.
+An extension for VS Code, or for an editor built on it, is a folder with a `package.json` at its root. That file tells the editor what the extension adds and what code to run. The presence of the collection that `@Cultivar Ts Module Wrapper - findGroveFolderRoot` recognizes starts the extension even when the saved `py_entry.py` is missing.
 
 ### Lockfile
 
@@ -72,7 +72,7 @@ The lockfile built from the `### Manifest`. It pins nothing, since the `### Mani
 
 #### Description
 
-Turns each `@Ts Module` the extension is written in into the single JavaScript file the editor runs.
+Bundles each `@Ts Module` the extension imports and the launcher from `@Py CLI - Extension Consumer Contract` in one JavaScript file. For installation, esbuild reads the settings, local map and mapped files inside the copy of the chosen commit.
 
 ### Grammar
 

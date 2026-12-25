@@ -7,6 +7,7 @@ import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import py_bootstrap
 
@@ -14,6 +15,7 @@ import dependency_py_module
 import heading_hook_py_module
 import py_lib_py_module
 import orchard_py_module
+import sync_probe_caches_py_module
 import version_control_py_module
 
 
@@ -411,7 +413,7 @@ def _write_lock(root: Path, *, tokens: list[str], freeze: str) -> None:
 # ---------------------------------------------------------------------------
 
 def venv_python(root: Path) -> Path | None:
-	# Same path as `py_entry.py` and `pycli_launcher.py`.
+	# Same path as `py_entry.py`.
 	candidate = root / ".venv/bin/python"
 	return candidate if candidate.is_file() else None
 
@@ -563,6 +565,20 @@ def _is_network_failure(result: subprocess.CompletedProcess[str]) -> bool:
 # Install
 # ---------------------------------------------------------------------------
 
+def _install_launcher(root: Path) -> None:
+	# A timer or service can start while this install runs, long after the
+	# call that set it up has gone. Replace the whole file in one step.
+	launcher = root / ".venv/bin/pycli_launcher.py"
+	source = py_lib_py_module.CommittedFiles(root=root)
+	data = source.read_text(root / launcher.name).encode("utf-8")
+	if not launcher.is_symlink() and launcher.is_file() and launcher.read_bytes() == data:
+		return
+	with TemporaryDirectory(dir=launcher.parent) as staging:
+		copy = Path(staging) / launcher.name
+		copy.write_bytes(data)
+		copy.replace(launcher)
+
+
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
 	with heading_hook_py_module.one_scan():
@@ -589,6 +605,7 @@ def install(root: Path | None = None) -> dict:
 	ignore_files_written = _write_ignore_files(root, declarations=declarations)
 	version_files_written = _write_version_files(root, floors=floors)
 	recommended_extensions_written = not heirloom and _recommend(root, extension_ids=extension_ids) is not None
+	sync_probe_caches_py_module.write_tsconfig_paths(root, paths=py_lib_py_module.CommittedFiles(root=root).paths)
 	mode = "lock"
 	if _lock_matches(root, tokens=tokens):
 		if not venv_usable(root):
@@ -604,6 +621,7 @@ def install(root: Path | None = None) -> dict:
 	else:
 		_fresh(root, declarations=declarations, tokens=tokens)
 		mode = "fresh"
+	_install_launcher(root)
 	package_json_written = _write_package_json(root, text=package_json_text)
 	_run_npm(root, args=_NPM_INSTALL_LOCKED if heirloom else _NPM_INSTALL)
 	return {

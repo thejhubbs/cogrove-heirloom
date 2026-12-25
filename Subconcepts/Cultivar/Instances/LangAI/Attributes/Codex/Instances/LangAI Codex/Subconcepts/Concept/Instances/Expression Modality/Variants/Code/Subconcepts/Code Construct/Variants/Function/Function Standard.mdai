@@ -28,4 +28,4 @@ render_table(rows, locale=locale, header=None)
 
 ## Defensive Dead Branch
 
-A `@Function` does not guard a condition its surrounding logic cannot produce: a fallback for an input the caller already excludes, or a guard for a state that earlier validation or the type system rules out.
+A `@Function` does not guard a condition its surrounding logic cannot produce: a fallback for an input the caller already excludes, or a guard for a state that earlier validation or the type system rules out. A guard for a state that can be reached needs a likely case: who gets there, what they are doing and what it costs them.

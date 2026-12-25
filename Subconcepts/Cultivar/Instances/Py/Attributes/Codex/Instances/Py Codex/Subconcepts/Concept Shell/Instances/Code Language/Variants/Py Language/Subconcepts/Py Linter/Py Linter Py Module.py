@@ -1,12 +1,12 @@
 import ast
 import importlib.util
 import sys
+from pathlib import Path
 
 import py_bootstrap
 
 import linter_py_module
-import py_lib_py_module
-from quality_gate_py_module import Finding
+from quality_gate_py_module import CheckedFiles, Finding, checked_files
 
 
 _SOURCES = [
@@ -18,23 +18,25 @@ _SOURCES = [
 ]
 
 
-def lint() -> list[Finding]:
+def lint(files: CheckedFiles | None = None) -> list[Finding]:
+	if files is None:
+		with checked_files() as chosen:
+			return lint(chosen)
 	command = [sys.executable, "-m", "ruff", "check", "--config", "pyproject.toml", "--output-format", "json", *_SOURCES]
 	findings = linter_py_module.run_linter(
 		command if importlib.util.find_spec("ruff") is not None else None,
+		files=files,
 		tool="Ruff",
 		dependency="requirements.lock",
 		config="pyproject.toml",
-		translate=_ruff_findings,
+		translate=lambda report: _ruff_findings(report, root=files.root),
 	)
 	if any(finding.code in ("tool-missing", "tool-unread") for finding in findings):
 		return findings
 	unparsed = {finding.path for finding in findings if finding.code == "invalid-syntax"}
-	for path in sorted(py_lib_py_module.listed_files()):
-		if path.suffix != ".py" or not path.is_file():
-			continue
-		relative = py_lib_py_module.grove_path(path)
-		if relative in unparsed:
+	for relative in files.paths:
+		path = files.root / relative
+		if path.suffix != ".py" or relative in unparsed:
 			continue
 		try:
 			tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -49,10 +51,11 @@ def lint() -> list[Finding]:
 	return findings
 
 
-def _ruff_findings(report: list[dict]) -> list[Finding]:
+def _ruff_findings(report: list[dict], *, root: Path) -> list[Finding]:
 	return [
 		linter_py_module.source_finding(
 			entry["filename"],
+			root=root,
 			start_line=entry["location"]["row"],
 			end_line=entry["end_location"]["row"],
 			severity=entry.get("severity", "error"),

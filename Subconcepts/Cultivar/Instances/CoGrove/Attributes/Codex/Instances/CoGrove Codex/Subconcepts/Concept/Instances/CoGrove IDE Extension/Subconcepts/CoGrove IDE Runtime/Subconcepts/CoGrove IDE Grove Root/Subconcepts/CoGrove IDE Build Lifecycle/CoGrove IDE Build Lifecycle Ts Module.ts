@@ -98,6 +98,7 @@ export class BuildLifecycle<T> {
 	}
 
 	dispose(): void {
+		this.dirty = false;
 		this.readyEmitter.dispose();
 		this.buildEmitter.dispose();
 	}

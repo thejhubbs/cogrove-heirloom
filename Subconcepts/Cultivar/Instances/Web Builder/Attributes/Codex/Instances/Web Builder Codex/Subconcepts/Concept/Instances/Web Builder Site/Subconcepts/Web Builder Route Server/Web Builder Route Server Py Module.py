@@ -226,9 +226,9 @@ def web_builder_site_py_module_name(web_builder_site: str, *, root: Path | None 
 
 	# Each `@Grove` holds each `@Web Builder Site` at the path where this `@Grove`
 	# holds its own.
-	web_builder_sites = Path(__file__).resolve().parents[2].relative_to(py_bootstrap.GROVE_FOLDER_ROOT) / "Instances"
+	web_builder_sites = py_bootstrap.code_path(__file__).parents[2] / "Instances"
 	py_module = f"{web_builder_site} Py Module"
-	if Path(web_builder_site).name != web_builder_site or not ((root or py_bootstrap.GROVE_FOLDER_ROOT) / web_builder_sites / web_builder_site / f"{py_module}.py").is_file():
+	if Path(web_builder_site).name != web_builder_site or not ((root or py_bootstrap.CODE_FOLDER) / web_builder_sites / web_builder_site / f"{py_module}.py").is_file():
 		raise ValueError(f"the `@Grove` holds no `@Web Builder Site` named `{web_builder_site}` that carries a `@Py Module`")
 	return py_lib_py_module.identifier_from_concept(py_module)
 

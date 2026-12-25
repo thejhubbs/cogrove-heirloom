@@ -1,0 +1,163 @@
+# Tension Skill Scratch
+
+---
+
+## Repsonse 
+
+```
+I think these seven hold up remarkably well individually. I have some reservations about treating them as a sequence, particularly around 2–3 and 4–5.
+
+There's also something interesting about the relationship between stages and statuses that I think we've been overlooking.
+
+## Stages
+
+### 1. Create a Tension
+
+I agree with starting at Two Truths.
+
+I think we have two distinct judgments to make here.
+
+- Have we found something worth keeping?
+- Does it belong to an existing Tension?
+
+We've already established a fairly low threshold for the first. I'd be inclined to ask the following for the second.
+
+**Would understanding this occurrence change our understanding of another Tension?**
+
+If so, there's a good reason to bring them together. We can always separate them later.
+
+My hesitation with Two Truths is how developed those truths need to be. I want to leave room for a very poorly understood Tension to exist.
+
+### 2. Initial Investigation
+
+I think this stage could easily consume 95% of the resources we give the system.
+
+We've already done some good thinking here with the original four dimensions in `@Tension Scratch`.
+
+- Knowledge
+- Simplicity
+- Impact
+- Reach
+
+I'd bring those back into consideration specifically for guiding investigation.
+
+An investigator could make considerable progress along any one of those dimensions. And I think diminishing returns along those dimensions could inform when we slow down.
+
+There's a difference between exhausting an investigation and exhausting the value of investigating it **right now**.
+
+### 3. The Missing Promise
+
+This is where I'm most interested in pushing back.
+
+**What happens when we send an agent out specifically to find the Missing Promise?**
+
+We've just given it a very strong incentive to find one.
+
+I suspect this is part of what you've already been experiencing. An agent can almost always produce a desirable statement that addresses the cases it's been given. It takes considerably more judgment to recognize that the investigation hasn't converged yet.
+
+I went back to what we established in `@Tension Digest - Missing Promise - Choices`. I think that's our strongest lead.
+
+Before finding the Missing Promise, we have several difficult decisions to make. After finding it, many of those decisions become consequences of the same idea.
+
+That's what happened with AI Risk Acceptance. The deeper promise made several proposed investigations unnecessary while simultaneously expanding the reach of the work.
+
+I'd tentatively distinguish two things happening here.
+
+- **Discovery.** A candidate emerges through investigation.
+- **Validation.** We examine whether the candidate actually accounts for what we've found, including cases that played no part in its discovery.
+
+I'm wondering whether discovery belongs naturally to Stage 2, and Stage 3 begins when someone believes they've found something.
+
+### 4. Planning Investigation
+
+Strongly agree with separating this from Initial Investigation.
+
+The question has fundamentally changed.
+
+| Initial Investigation | Planning Investigation |
+|---|---|
+| What is happening? | What would have to change? |
+| Why is it happening? | What would that change affect? |
+| How far does the problem reach? | How far does the promise reach? |
+| What are we trying to reconcile? | What would it take to reconcile it? |
+
+I would allow children at either stage, though. Sometimes we need a child to understand the problem. Sometimes we need a child to understand how to implement the answer.
+
+### 5. Planning Review
+
+Absolutely. Particularly the **at once** part.
+
+Once we've divided something into children, each can develop an individually excellent plan while the combined plan becomes unnecessarily complicated.
+
+I'd also want this reviewer empowered to question the Missing Promise itself. The consent investigation demonstrated why.
+
+### 6. Implementation
+
+Agreed. I think this is where the existing `@Work Task` functionality becomes particularly interesting.
+
+### 7. Resolution/Implementation Review
+
+I think these are two distinct judgments that can comfortably occupy the same stage.
+
+- Did we correctly implement what we planned?
+- Has the Grove actually absorbed the resolution?
+
+The quoting walkthrough demonstrated that we could finish every child and still have an unresolved parent.
+
+## The relationship between Status and Stage
+
+Here's where I think it gets interesting.
+
+**I think we already have the beginnings of a very good status system.** The four statuses are largely independent measures of progress through different parts of the work.
+
+| Stage | Researched | Understanding | Plan | Work |
+|---|---|---|---|---|
+| Creation | Low | Low | Undeveloped | Pending |
+| Initial Investigation | Increasing | Increasing | Undeveloped | Investigating |
+| Missing Promise | High | Increasing | Undeveloped | Investigating |
+| Planning Investigation | High | High | Increasing | Planning |
+| Planning Review | High | High | Developed | Awaiting Review |
+| Implementation | High | High | Ready | Implementing |
+| Resolution Review | High | High | Implemented | Awaiting Review |
+
+These are illustrative combinations. We already have legitimate exceptions to nearly every row.
+
+But look at the columns.
+
+The first three describe our confidence or preparedness. The fourth is doing something quite different. In a lot of our current cards, **Work Status is already attempting to express Stage.** In others, it's expressing whether the work is deferred, blocked or available.
+
+That's a distinction worth investigating.
+
+My current inclination is:
+
+- **Status** describes where the Tension stands.
+- **Stage** describes the kind of progress we're currently trying to make.
+- **Pass** is one Agent's contribution toward that progress.
+
+An Agent taking a pass evaluates the statuses, determines which stage deserves attention, undertakes that work and reassesses the statuses. The following Agent might independently choose the same stage for another ten passes.
+
+## One potential hole
+
+Where does the Missing Promise stand in our statuses?
+
+Consider these two Tensions.
+
+| | Tension A | Tension B |
+|---|---|---|
+| Researched | Fully | Fully |
+| Understanding | High | High |
+| Plan | Undeveloped | Undeveloped |
+| Work | Pending | Pending |
+| Missing Promise | Unknown | Established |
+
+We've explicitly acknowledged that we can understand a problem thoroughly without knowing what we want to promise.
+
+These cards are in substantially different positions. One is approaching the most difficult intellectual leap in the process. The other is ready to begin planning.
+
+**Should the Missing Promise have a status of its own?**
+
+And, perhaps more fundamentally, **do you envision Stage 3 as the deliberate pursuit of a Missing Promise, or the critical examination of one that has begun to emerge?**
+
+I think the answer to that second question could substantially influence how we design the whole progression.
+
+```

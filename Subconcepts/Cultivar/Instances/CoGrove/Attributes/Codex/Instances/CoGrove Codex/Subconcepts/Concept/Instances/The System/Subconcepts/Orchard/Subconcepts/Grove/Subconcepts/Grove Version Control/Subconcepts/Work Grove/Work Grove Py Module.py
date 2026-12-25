@@ -70,24 +70,6 @@ def runs_inside(folder: Path, *, root: Path | None = None) -> bool:
 	return False
 
 
-def outside_links(folder: Path) -> list[dict]:
-	# A removal that follows a link deletes what it points at, so a link to a
-	# `@Folder` out of the `@Work Grove` holds the removal back. A link to a file has
-	# nothing to follow: a venv on Unix links its python to that of the `@Operating System`.
-	links: list[dict] = []
-	stack = [folder]
-	while stack:
-		with os.scandir(stack.pop()) as entries:
-			for entry in entries:
-				if entry.is_symlink():
-					target = Path(os.path.realpath(entry.path))
-					if target.is_dir() and target != folder and folder not in target.parents:
-						links.append({"path": Path(entry.path).relative_to(folder).as_posix(), "target": str(target)})
-				elif entry.is_dir(follow_symlinks=False):
-					stack.append(Path(entry.path))
-	return sorted(links, key=lambda link: link["path"])
-
-
 def files_under(folder: Path) -> list[str]:
 	return sorted(
 		(Path(parent) / name).relative_to(folder).as_posix()

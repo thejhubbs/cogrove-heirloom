@@ -117,12 +117,14 @@ def scan_system_probe_records(
 	on_disk: bool = False,
 	files: dict[str, bytes] | None = None,
 	artifacts: dict[str, bytes] | None = None,
+	include_text: bool = False,
 ) -> list[dict]:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	if on_disk and files is not None:
 		raise ValueError("Choose either the files on disk or a supplied tree")
 	if not on_disk and files is None and artifacts is None:
-		files = version_control_py_module.files_at(commit=version_control_py_module.current_commit())
+		with py_lib_py_module.one_commit() as current:
+			files = version_control_py_module.files_at(commit=current.commit, root=current.root)
 	if files is None:
 		listed = py_lib_py_module.listed_paths() if artifacts is None else version_control_py_module.listed_paths()
 		paths = {path for path in listed if (root / path).is_file()}
@@ -141,17 +143,18 @@ def scan_system_probe_records(
 	for grove_path in sorted(paths):
 		abs_path = root / grove_path
 		source = artifacts if artifacts is not None and grove_path in artifacts else files
-		if grove_path not in ecosystem:
-			system_probe_records.append(_root_file_system_probe_record(
-				abs_path=abs_path, grove_path=grove_path, files=source,
-			))
-			continue
-		if not cultivar_py_module.is_in_walk_scope(abs_path):
+		is_root = grove_path not in ecosystem
+		if not is_root and not cultivar_py_module.is_in_walk_scope(abs_path):
 			continue
 		cultivar = grove_path.removeprefix(prefix).split("/", 1)[0]
 		try:
-			contents = source[grove_path].decode("utf-8") if source is not None else abs_path.read_text(encoding="utf-8")
+			contents = None
+			if not is_root or include_text or abs_path.suffix == ".mdai":
+				contents = source[grove_path].decode("utf-8") if source is not None else abs_path.read_text(encoding="utf-8")
 		except (UnicodeDecodeError, OSError) as exc:
+			if is_root:
+				system_probe_records.append(_root_file_system_probe_record(grove_path=grove_path, contents=None))
+				continue
 			if source is None or abs_path.suffix != ".mdai":
 				continue
 			# Readers still need the committed name. An unreadable source
@@ -162,7 +165,11 @@ def scan_system_probe_records(
 			broken["structural_error"] = f"Cannot read committed {grove_path}: {exc}"
 			system_probe_records.append(broken)
 			continue
-		contents_by_path[grove_path] = contents
+		if contents is not None:
+			contents_by_path[grove_path] = contents
+		if is_root:
+			system_probe_records.append(_root_file_system_probe_record(grove_path=grove_path, contents=contents))
+			continue
 		system_probe_record = _build_system_probe_record(
 			abs_path=abs_path,
 			grove_path=grove_path,
@@ -175,6 +182,9 @@ def scan_system_probe_records(
 	_finalize_system_probe_records(
 		system_probe_records, contents_by_path=contents_by_path, paths=paths, ecosystem=ecosystem
 	)
+	if include_text:
+		for record in system_probe_records:
+			record["text"] = contents_by_path.get(record["path"])
 	system_probe_records.sort(key=lambda r: (r["cultivar"] or "", r["path"]))
 	return system_probe_records
 
@@ -530,15 +540,11 @@ _UNCLAIMED_ROOT_FILE = (
 )
 
 
-def _root_file_system_probe_record(*, abs_path: Path, grove_path: str, files: dict[str, bytes] | None) -> dict:
+def _root_file_system_probe_record(*, grove_path: str, contents: str | None) -> dict:
 	mdai_file_title, definition = (None, None)
-	if abs_path.suffix == ".mdai":
-		try:
-			text = files[grove_path].decode("utf-8") if files is not None else abs_path.read_text(encoding="utf-8")
-			document = mdai_file_py_module.MdaiFile.from_text(text)
-			mdai_file_title, definition = document.mdai_file_title, document.definition
-		except (UnicodeDecodeError, OSError):
-			pass
+	if grove_path.endswith(".mdai") and contents is not None:
+		document = mdai_file_py_module.MdaiFile.from_text(contents)
+		mdai_file_title, definition = document.mdai_file_title, document.definition
 	return {
 		"cultivar": None,
 		"path": grove_path,

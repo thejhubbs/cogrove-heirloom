@@ -109,7 +109,7 @@ def files_at(*, commit: str, root: Path | None = None) -> dict[str, bytes]:
 def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:
 	if not holds_path(path, commit=commit, root=root):
 		return None
-	return git_py_module.read("cat-file", "blob", f"{commit}:{path}", root=root)
+	return git_py_module.read_bytes("cat-file", "blob", f"{commit}:{path}", root=root).decode("utf-8")
 
 
 def paths_containing(
@@ -199,14 +199,18 @@ def ignored_paths(
 	return git_py_module.read_paths("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", pattern, root=root)
 
 
-def tracked_paths(*, root: Path | None = None) -> list[str]:
+def tracked_paths(*, commit: str | None = None, root: Path | None = None) -> list[str]:
+	if commit is not None:
+		if not valid_commit_id(commit):
+			raise ValueError(f"Expected a commit id: {commit!r}")
+		return sorted(git_py_module.read_paths("ls-tree", "-rz", "--name-only", commit, root=root))
 	return sorted(set(git_py_module.read_paths("ls-files", "--cached", "-z", root=root)))
 
 
 def move_path(path: str, *, destination: str, root: Path | None = None) -> None:
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
 	target = folder / destination
-	if target.exists() or target.is_symlink():
+	if target.exists():
 		raise ValueError(f"destination already exists: {destination}")
 	git_py_module.read("mv", "--", path, destination, root=root)
 

@@ -133,6 +133,7 @@ def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
 		with pytest.raises(RuntimeError, match="failed check"), heading_hook_py_module.one_scan():
 			assert heading_hook_py_module.collect(_HOLIDAY)
 			path.write_text("# Map Room\n\n---\n", encoding="utf-8")
+			version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Withdraw the room from the notice")
 			assert _spec(_MAP_ROOM) in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
 			assert len(calls) == 1
 			raise RuntimeError("failed check")
@@ -140,6 +141,7 @@ def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
 		assert len(calls) == 2
 	finally:
 		path.write_text(before, encoding="utf-8")
+		version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Restore the room")
 
 
 # The Map Room supplies the check for its own overdue loans.
@@ -345,12 +347,15 @@ def test_a_consumer_can_join_and_leave_without_changing_the_provider(library: Pa
 	path = library / _spec(_MAP_ROOM)
 	original = path.read_text(encoding="utf-8")
 	try:
-		for takes_part in (False, True, False):
-			path.write_text(original if takes_part else original.split("## Closes for a Holiday")[0], encoding="utf-8")
-			assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
+		path.write_text(original.split("## Closes for a Holiday")[0], encoding="utf-8")
+		assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
+		version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Open for the holiday")
+		assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
 	finally:
 		path.write_text(original, encoding="utf-8")
-	assert printed == [[], [_MAP_ROOM], []]
+		version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Close for the holiday")
+	assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
+	assert printed == [[_MAP_ROOM], [], [_MAP_ROOM]]
 
 
 # A missing notice gives a warning. The list still goes to the printer.
@@ -396,8 +401,8 @@ def test_a_hook_takes_the_private_name_and_text_from_one_commit(library: Path, t
 	assert visitors in {r["path"] for r in system_probe_py_module.scan_system_probe_records(on_disk=True)}
 	discover = artifact_history_py_module.records
 
-	def change_after_listing():
-		records = discover()
+	def change_after_listing(**kwargs):
+		records = discover(**kwargs)
 		artifact_history_py_module.commit_paths([_GUEST_BOOK, visitors], message="Visitor loans")
 		return records
 

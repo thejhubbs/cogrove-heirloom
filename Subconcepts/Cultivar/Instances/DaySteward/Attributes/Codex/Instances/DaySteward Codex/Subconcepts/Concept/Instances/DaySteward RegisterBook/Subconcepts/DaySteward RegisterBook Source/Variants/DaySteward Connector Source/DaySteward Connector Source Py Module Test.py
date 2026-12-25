@@ -8,6 +8,7 @@ import py_bootstrap
 
 import artifact_history_py_module
 import version_control_repository_py_module
+import version_control_py_module
 import coding_agent_harness_connector_py_module as connectors
 import coding_agent_harness_py_module
 import concept_py_module
@@ -41,7 +42,10 @@ def grove(tmp_path, monkeypatch):
 		rel = path.relative_to(tmp_path).as_posix()
 		if kind == "artifact":
 			artifact_history_py_module.commit_paths([rel], message="Set up an account or source")
-		rows.append({"concept": name, "parent_concept": parent, "concept_kind": kind, "path": rel, "facet": "spec"})
+		rows.append({
+			"concept": name, "parent_concept": parent, "concept_kind": kind, "path": rel, "facet": "spec",
+			"text": path.read_text(encoding="utf-8"),
+		})
 		return path
 
 	add(_KIND, parent="DaySteward RegisterBook Source", kind="variant")
@@ -53,7 +57,7 @@ def grove(tmp_path, monkeypatch):
 		add(book, parent="DaySteward RegisterBook", kind="variant")
 		add(wrapper, parent="Concept", kind="instance", body=f"## Support\n\n`@{provider}`")
 		add(provider, parent=wrapper, kind="instance")
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda: rows)
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda **kwargs: rows)
 	monkeypatch.setattr(sync_a_daysteward_registerbook_source_py_module, "_calendar", lambda: [])
 	monkeypatch.setattr(sync_a_daysteward_registerbook_source_py_module, "_now", lambda: _NOW)
 	return add
@@ -165,6 +169,27 @@ def test_an_existing_direct_source_can_link_in_place_after_a_successful_read(gro
 
 
 # A source is private and comes and goes independently of the account.
+def test_a_saved_edit_to_the_provider_list_does_not_change_the_account(test_grove: Path) -> None:
+	owner = concept_py_module.path_to_file("E Mail")
+	source = concept_py_module.path_to_file(_KIND)
+	account_path = owner.parent / "Artifacts" / _ACCOUNT / f"{_ACCOUNT}.mdai"
+	source_path = source.parent / "Artifacts" / _SOURCE / f"{_SOURCE}.mdai"
+	artifact_history_py_module.save_changes({
+		account_path.relative_to(test_grove).as_posix(): (
+			f"# {_ACCOUNT}\n\n---\n\n## Provider\n\n`@Gmail`\n\n---\n\n## Identity\n\nhome@example.test\n"
+		).encode(),
+		source_path.relative_to(test_grove).as_posix(): (
+			f"# {_SOURCE}\n\n---\n\n## Account\n\n`@{_ACCOUNT}`\n\n---\n\n## DaySteward Inbox Preferences\n\nTeam mail.\n"
+		).encode(),
+	}, message="Connect an inbox")
+	record = daysteward_registerbook_source_py_module.record(_SOURCE)
+	owner.write_text(owner.read_text().replace("`@Gmail`", "No providers."))
+	assert daysteward_connector_source_py_module.account(record)["name"] == _ACCOUNT
+	version_control_py_module.commit_paths([owner.relative_to(test_grove).as_posix()], message="Withdraw mail support")
+	with pytest.raises(ValueError, match="outside the support"):
+		daysteward_connector_source_py_module.account(record)
+
+
 def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grove: Path, monkeypatch) -> None:
 	def add(name: str, *, parent: str, body: str) -> Path:
 		folder = concept_py_module.path_to_file(parent).parent

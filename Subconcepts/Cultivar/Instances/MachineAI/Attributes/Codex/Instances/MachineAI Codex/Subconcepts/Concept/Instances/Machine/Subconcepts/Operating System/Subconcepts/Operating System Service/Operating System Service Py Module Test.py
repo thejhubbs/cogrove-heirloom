@@ -249,7 +249,7 @@ def test_the_template_runs_a_grove_in_a_view_of_its_own() -> None:
 		"User=robin\n"
 		"WorkingDirectory=/home/robin/My Orchard/%I\n"
 		'ExecStart=/usr/bin/xargs --arg-file "/home/robin/My Orchard/%I/.cache/tea-kettle" --delimiter \\n '
-		'--no-run-if-empty "/home/robin/My Orchard/%I/bin/kettle" "/home/robin/My Orchard/%I/kettle.txt"\n'
+		'--no-run-if-empty "/home/robin/My Orchard/%I/bin/kettle" "-q" "/home/robin/My Orchard/%I/kettle.txt"\n'
 		"Restart=always\n"
 		"RestartSec=2\n"
 		"NoNewPrivileges=yes\n"
@@ -431,6 +431,7 @@ def test_a_new_service_on_a_mac_is_an_launch_agent_in_a_view_of_its_grove(mac: _
 			'IFS="\n"; set -f; exec "$@" $(cat "$0")',
 			f"{grove}/.cache/tea-kettle",
 			f"{grove}/bin/kettle",
+			"-q",
 			f"{grove}/kettle.txt",
 		],
 		"WorkingDirectory": str(grove),
@@ -681,7 +682,7 @@ _TEAPOT = ("teapot", "steep", "--pot", "blue")
 
 def _kind(orchard: Path) -> operating_system_service_py_module.ServiceKind:
 	return operating_system_service_py_module.ServiceKind(
-		name="tea-kettle", title="Tea Kettle", orchard=orchard, command=("bin/kettle", "kettle.txt")
+		name="tea-kettle", title="Tea Kettle", orchard=orchard, command=("bin/kettle", "-q", "kettle.txt")
 	)
 
 

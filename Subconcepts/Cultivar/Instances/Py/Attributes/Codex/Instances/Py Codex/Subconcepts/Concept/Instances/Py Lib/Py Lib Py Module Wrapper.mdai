@@ -321,6 +321,116 @@ bool
 
 ---
 
+## one_commit
+
+Use `with one_commit() as source:` to share one `## CommittedFiles` across calls in this `@Grove`. Nested uses share the same reader. In a `@Py CLI - Command`, each reader for that `@Grove` keeps the commit chosen at startup.
+
+### Use
+
+```
+one_commit()
+```
+
+### Returns
+
+#### Type
+
+Iterator[CommittedFiles]
+
+---
+
+## CommittedFiles
+
+Read the names and contents at one commit. An explicit `root` naming the working folder gets the same `py_bootstrap.CALL_COMMIT` as the default. A different repository or worktree, or a reader outside a committed call, takes its own latest commit when the reader opens. `root` is the repository folder and `commit` its commit id. `paths` gives the relative paths as a tuple of strings. Only a request for text opens the file.
+
+### __init__
+
+#### Use
+
+```
+CommittedFiles(
+	root=<root>
+)
+```
+
+#### Arguments Table
+
+##### root
+
+###### Description
+
+The `@Folder - Root` of the repository to read. Omit it for this `@Grove`.
+
+###### Type
+
+Path | None
+
+###### Default
+
+None
+
+### named
+
+Give the absolute path of the one file with this name, including its suffix. A missing or ambiguous name raises `RuntimeError`.
+
+#### Use
+
+```
+<files>.named(
+	<filename>
+)
+```
+
+#### Arguments Table
+
+##### filename
+
+###### Positional
+
+###### Required
+
+###### Type
+
+str
+
+#### Returns
+
+##### Type
+
+Path
+
+### read_text
+
+Read the UTF-8 text at this absolute path in the same commit. An absent file raises `FileNotFoundError`.
+
+#### Use
+
+```
+<files>.read_text(
+	<path>
+)
+```
+
+#### Arguments Table
+
+##### path
+
+###### Positional
+
+###### Required
+
+###### Type
+
+Path
+
+#### Returns
+
+##### Type
+
+str
+
+---
+
 ## listed_paths
 
 The files of the `@Grove`, each named once by its `@Grove - Path`. Include tracked files, new files and each `@Artifact`. Leave out other ignored files. Raise `RuntimeError` if `@Version Control` cannot list the files.

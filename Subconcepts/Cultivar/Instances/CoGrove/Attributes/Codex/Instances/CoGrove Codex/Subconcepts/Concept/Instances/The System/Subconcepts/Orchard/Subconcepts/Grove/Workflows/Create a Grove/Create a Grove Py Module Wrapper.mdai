@@ -78,13 +78,13 @@ dict
 
 ### Move Test
 
-With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `prepare_an_agent_py_script` runs there through the installed `pycli` (or `python py_entry.py` when `pycli` is absent from PATH), and the `@Grove` is renamed back. The check removes the bundle it requested. `move_test` gives `ok`, `command_line`, `launcher` and, on failure, `error`. A rename the filesystem refuses is reported there. Without the test, `move_test` is `{"skipped": true}`.
+With `run_move_test`, the `@Grove` is renamed to `<name>~moved`, `prepare_an_agent_py_script` runs there through `@Py CLI Py Module Wrapper - run_command` with the caller’s launcher, and the `@Grove` is renamed back. The check removes the bundle it requested. `move_test` gives `ok`, the `command_line` with the moved folder and launcher shown by name, `launcher` set to true and, on failure, `error`. A rename the filesystem refuses is reported there. Without the test, `move_test` is `{"skipped": true}`.
 
 ---
 
 ## run_py_script
 
-Run the `@Py Script` named by `name` in another `@Grove`, whether a new one or a `@Work Grove`, through its own `py_entry.py`, so its own copy is what runs. The child starts in `root` with stdin closed, under `python`, with this process's `PYTHONPATH`, `PYTHONHOME` and `VIRTUAL_ENV` removed and `PYTHONUTF8` set. A step line and the child's stderr go to stderr. Returns the child's JSON object.
+Run the `@Py Script` named by `name` in `root` under `@Py CLI - Starting a New Call`. Each call takes the latest commit in `root`, including a commit that just arrived in this same folder. `@Py CLI Py Module Wrapper - run_command` starts the caller’s launcher under `python`. A step line and the child’s stderr go to stderr. Return the child’s JSON object.
 
 ### Use
 
@@ -117,7 +117,7 @@ str
 
 ##### Description
 
-The folder to run in: the one holding the `py_entry.py` that runs.
+The working `@Grove` whose current commit supplies the entry.
 
 ##### Required
 
@@ -143,7 +143,7 @@ Sequence[str]
 
 ##### Description
 
-The interpreter to run under. Defaults to the Python outside the `.venv` of this `@Grove`: its `pyvenv.cfg` base when it has a `.venv`, else this interpreter's base. A folder with no `.venv` yet still runs `install_dependencies_py_script` and `check_a_grove_py_script` under it.
+The interpreter that starts the launcher. Defaults to the base Python named by this `@Grove` in `pyvenv.cfg`, or this interpreter’s base when no `.venv` exists. The entry takes the Python in `root` under `@Py CLI - Grove Resolution`.
 
 ##### Type
 

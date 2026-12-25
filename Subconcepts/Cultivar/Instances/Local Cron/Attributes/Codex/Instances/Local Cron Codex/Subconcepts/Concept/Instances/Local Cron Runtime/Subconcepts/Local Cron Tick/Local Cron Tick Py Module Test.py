@@ -1,15 +1,21 @@
 import subprocess
+import venv
 from datetime import datetime
 from functools import cache
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+import py_bootstrap
 
+import py_cli_py_module
+import py_lib_py_module
 import localdb_connection_py_module
 import localdb_migrate_py_module
 import localdb_upsert_py_module
 import local_cron_tick_py_module
+import version_control_py_module
 
 DAILY = "0 3 * * *"
 
@@ -174,17 +180,37 @@ def test_a_failed_discovery_is_written_on_the_tick_row(monkeypatch) -> None:
 def test_a_job_runs_with_the_login_shell_path(monkeypatch) -> None:
 	seen: dict[str, object] = {}
 
-	def fake_run(cmd, **kwargs):
+	def run(name, **kwargs):
 		seen.update(kwargs)
-		return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+		return subprocess.CompletedProcess([name], 7, stdout="out", stderr="err")
 
-	monkeypatch.setattr(local_cron_tick_py_module.subprocess, "run", fake_run)
+	monkeypatch.setattr(py_cli_py_module, "run_command", run)
 	monkeypatch.setattr(local_cron_tick_py_module, "_login_path", lambda: "/home/me/.local/bin:/usr/bin")
-	local_cron_tick_py_module.default_dispatch("some_py_script", args=[], timeout=5)
-	assert seen["env"]["PATH"] == "/home/me/.local/bin:/usr/bin"
+	assert local_cron_tick_py_module.default_dispatch("some_py_script", args=["two words"], timeout=5) == (7, "outerr")
+	assert seen["path"] == "/home/me/.local/bin:/usr/bin"
+	assert (seen["root"], seen["args"], seen["timeout"]) == (py_bootstrap.GROVE_FOLDER_ROOT, ["two words"], 5)
 	monkeypatch.setattr(local_cron_tick_py_module, "_login_path", lambda: None)
 	local_cron_tick_py_module.default_dispatch("some_py_script", args=[], timeout=5)
-	assert seen["env"] is None
+	assert seen["path"] is None
+
+
+def test_a_job_uses_the_commit_made_after_the_tick_began(test_grove: Path, monkeypatch) -> None:
+	venv.EnvBuilder(symlinks=True).create(test_grove / ".venv")
+	source = py_lib_py_module.CommittedFiles()
+	script = source.named("Assemble Files Py Script.py")
+	script.write_text(
+		"import py_bootstrap\nprint(py_bootstrap.CALL_COMMIT)\n",
+		encoding="utf-8",
+	)
+	next_commit = version_control_py_module.commit_paths([py_lib_py_module.grove_path(script)], message="Change the job")
+	script.unlink()
+	(test_grove / "py_entry.py").unlink()
+	monkeypatch.setattr(local_cron_tick_py_module, "_login_path", lambda: None)
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", source.commit)
+	result = local_cron_tick_py_module.default_dispatch("assemble_files_py_script", args=[], timeout=30)
+	assert result == (0, next_commit + "\n")
+	assert py_lib_py_module.CommittedFiles().commit == source.commit
+	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
 def _login_shell_is_sh(monkeypatch: pytest.MonkeyPatch, *, home) -> None:
@@ -241,6 +267,30 @@ _SCHEDULE_TEXT = """# Nightly Cron Schedule
 
 {enabled}
 """
+
+
+def test_the_time_a_job_is_due_changes_when_the_schedule_is_committed(test_grove: Path) -> None:
+	folder = next(test_grove.rglob("Local Cron Tick.mdai")).parent
+	path = folder / "Local Cron Tick Cron Schedule.mdai"
+	rel = path.relative_to(test_grove).as_posix()
+	path.write_text(
+		"# Local Cron Tick Cron Schedule\n\n---\n\n## `@Local Cron Tick` Cron Schedule\n\n"
+		"### schedule\n\n* * * * *\n\n### py_cli_command\n\ncheck_time_py_script\n"
+	)
+	version_control_py_module.commit_paths([rel], message="Check every minute")
+
+	def due() -> bool:
+		schedules, _ = local_cron_tick_py_module.discover_schedules()
+		job = next(s for s in schedules if s.concept == "Local Cron Tick")
+		return local_cron_tick_py_module.is_due(
+			job.schedule, now=datetime(2026, 11, 10, 11, 2), last_fired_at=datetime(2026, 11, 10, 11, 1)
+		)
+
+	assert due()
+	path.write_text(path.read_text().replace("* * * * *", "*/5 * * * *"))
+	assert due()
+	version_control_py_module.commit_paths([rel], message="Check every five minutes")
+	assert not due()
 
 
 def test_a_schedule_file_parses() -> None:

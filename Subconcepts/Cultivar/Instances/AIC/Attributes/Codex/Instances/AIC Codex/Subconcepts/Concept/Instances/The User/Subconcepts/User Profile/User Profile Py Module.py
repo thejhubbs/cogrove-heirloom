@@ -7,7 +7,7 @@ from mdai_file_py_module import MdaiFile
 import py_lib_py_module
 
 
-_FOLDER = Path(__file__).resolve().parent.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
+_FOLDER = py_bootstrap.code_path(__file__).parent
 _ARTIFACT = "User Profile Artifact"
 _EDITOR_MDAI_BODY_SECTION = "Editor"
 IDE_CONCEPT_REFERENCE = "`@IDE`"

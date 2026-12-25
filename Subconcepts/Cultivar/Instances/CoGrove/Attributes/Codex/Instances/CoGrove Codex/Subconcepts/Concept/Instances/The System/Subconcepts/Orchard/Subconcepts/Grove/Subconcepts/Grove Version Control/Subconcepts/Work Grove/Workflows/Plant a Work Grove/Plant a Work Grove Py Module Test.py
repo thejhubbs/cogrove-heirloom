@@ -5,6 +5,8 @@ import pytest
 
 import artifact_history_py_module
 import plant_a_work_grove_py_module
+import version_control_branch_py_module
+import version_control_py_module
 import work_grove_py_module
 
 
@@ -32,6 +34,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	root = tmp_path / "grove"
 	root.mkdir()
 	_git("init", "-q", "--initial-branch=master", root=root)
+	_write(root / "py_entry.py", text="# Grove Python entry 1\n")
 	_write(root / ".gitignore", text=".env\n.cache/\n**/Artifacts/\n/.worktrees/\n")
 	_write(root / f"{_KEPT}/Kept.mdai", text="# Kept\n")
 	_write(root / f"{_DEEP}/Level 11.mdai", text="# Level 11\n")
@@ -161,6 +164,22 @@ def test_a_grove_with_no_staging_branch_is_refused_before_anything_is_written(gr
 		plant_a_work_grove_py_module.plant("alpha", root=grove)
 	assert not (grove / ".worktrees").exists()
 	assert _git("branch", "--list", "work/*", root=grove) == ""
+	assert steps == []
+
+
+def test_an_older_staging_entry_stops_before_opening_a_work_grove(test_grove: Path, steps: list) -> None:
+	entry = test_grove / "py_entry.py"
+	current = entry.read_bytes()
+	entry.write_text("# old entry\n", encoding="utf-8")
+	older = version_control_py_module.commit_paths([entry.name], message="Start with an older entry")
+	version_control_branch_py_module.create_branch("staging", commit=older)
+	entry.write_bytes(current)
+	version_control_py_module.commit_paths([entry.name], message="Update dev alone")
+	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="staging.*py_entry.py") as stopped:
+		plant_a_work_grove_py_module.plant("alpha", root=test_grove)
+	assert str(test_grove) in str(stopped.value)
+	assert not (test_grove / ".worktrees").exists()
+	assert _git("branch", "--list", "work/*", root=test_grove) == ""
 	assert steps == []
 
 

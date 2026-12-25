@@ -6,7 +6,7 @@ A `@Linter` reports where the files of a `@Codex` break rules that can be checke
 
 ## Contract
 
-A `@Cultivar` runs its `@Linter` as one `@Quality Gate - Check`. The `@Linter` gives a `@Quality Gate - Finding` for each violation. A run that gives no readable answer fails even when the tool reports success.
+A `@Cultivar` runs its `@Linter` as one `@Quality Gate - Check`. Rules, configuration and the files they check belong to the same version under `@Quality Gate - Whole Coverage`, even when a caller runs the `@Linter` alone. The `@Linter` gives a `@Quality Gate - Finding` for each violation. A run that gives no readable answer fails even when the tool reports success.
 
 ---
 

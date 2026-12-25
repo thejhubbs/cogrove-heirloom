@@ -18,7 +18,7 @@ A `RuntimeError` when a harness cannot be chosen or cannot start the requested w
 
 ## supported_instances
 
-Maps each harness named by a `@Concept Reference` under `@Coding Agent Harness - Support` to its file. The section names at least one `@Instance` and names each only once. The order here carries no preference.
+Maps each harness named under `@Coding Agent Harness - Support` to its file in the last commit. The section names at least one `@Instance` and names each only once. The order here carries no preference.
 
 ### Use
 
@@ -75,6 +75,46 @@ Path
 ### Raises
 
 `CodingAgentHarnessError` for unknown names, a broken declaration or an unreadable or absent default when one is needed.
+
+---
+
+## instance_document
+
+Read the file chosen by `## instance_path` at the commit that supplied the name.
+
+### Use
+
+```
+instance_document(
+	preference=<preference>
+)
+```
+
+### Arguments Table
+
+#### preference
+
+##### Description
+
+The same choice of `@Instance` as for `## instance_path`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+MdaiFile
+
+### Raises
+
+`CodingAgentHarnessError` when the harness cannot be chosen or read.
 
 ---
 

@@ -130,7 +130,7 @@ def unresolved_paths(*, excluding: set[str], root: Path | None = None) -> list[s
 	paths = set(conflicting_paths(root=root)) | set(git_py_module.prepared_paths(root=root))
 	return [
 		path for path in sorted(paths - excluding)
-		if (item := folder / path).is_file() and not item.is_symlink() and _has_marker(item.read_bytes())
+		if (item := folder / path).is_file() and _has_marker(item.read_bytes())
 	]
 
 

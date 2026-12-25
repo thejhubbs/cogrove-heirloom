@@ -5,6 +5,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Callable, Protocol
 
 from croniter import croniter
@@ -13,6 +14,7 @@ import py_bootstrap
 
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiFile
+import py_cli_py_module
 import system_probe_py_module
 
 import localdb_get_list_py_module
@@ -117,7 +119,7 @@ def discover_schedules() -> tuple[list[Schedule], list[dict]]:
 	# Every `@Concept Kind` — schedules live on each `@Instance`, `@Workflow`, and
 	# subconcepts (e.g. LocalDb Data Backup).
 	payload = system_probe_py_module.probe_system(
-		facet=[_FACET_SLUG],
+		facet=[_FACET_SLUG], system_probe_records=system_probe_py_module.scan_system_probe_records(include_text=True),
 	)
 	schedules: list[Schedule] = []
 	invalid: list[dict] = []
@@ -128,10 +130,9 @@ def discover_schedules() -> tuple[list[Schedule], list[dict]]:
 			problem = "No owning `@Concept`."
 		if not problem:
 			try:
-				text = (py_bootstrap.GROVE_FOLDER_ROOT / system_probe_record["path"]).read_text(encoding="utf-8")
-				schedules.append(_parse_schedule(concept, text=text))
+				schedules.append(_parse_schedule(concept, text=system_probe_record["text"]))
 				continue
-			except (OSError, ValueError) as exc:
+			except ValueError as exc:
 				problem = str(exc)
 		invalid.append({"concept": concept, "path": system_probe_record["path"], "problem": problem})
 	return schedules, invalid
@@ -167,26 +168,10 @@ def _login_path() -> str | None:
 		return None
 	return result.stdout.rpartition("\n")[2].strip() or None
 
-def _job_environment() -> dict[str, str] | None:
-	# A shell that gives no `PATH` leaves a job the tick's own.
-	path = _login_path()
-	return {**os.environ, "PATH": path} if path else None
-
 def default_dispatch(py_cli_command: str, *, args: list[str], timeout: float) -> tuple[int, str]:
-	result = subprocess.run(
-		[
-			sys.executable,
-			str(py_bootstrap.GROVE_FOLDER_ROOT / "py_entry.py"),
-			py_cli_command,
-			*args,
-		],
-		capture_output=True,
-		text=True,
-		encoding="utf-8",
-		errors="replace",
-		stdin=subprocess.DEVNULL,
-		timeout=timeout,
-		env=_job_environment(),
+	result = py_cli_py_module.run_command(
+		py_cli_command, root=py_bootstrap.GROVE_FOLDER_ROOT, python=Path(sys.executable),
+		args=args, path=_login_path(), timeout=timeout,
 	)
 	return result.returncode, (result.stdout or "") + (result.stderr or "")
 

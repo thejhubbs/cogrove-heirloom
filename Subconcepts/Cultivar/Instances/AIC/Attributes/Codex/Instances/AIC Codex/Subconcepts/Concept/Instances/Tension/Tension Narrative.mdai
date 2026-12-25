@@ -1,0 +1,371 @@
+# Tension Narrative
+
+---
+
+## A Review of the City Library
+
+What does an `@Agent` do with the findings of a review? Which of them leave a `@Tension` behind?
+
+### Exposing Work
+
+Riverside Library and Hilltop Library share a catalogue. Each library owns its own books, and readers can borrow a book at either library and return it to the other.
+
+The director of the city library system is `@The User`. The director asks an `@Agent` to look over the `@<City Library Grove>`. Through `@Orchestrate a Review`, the `@Agent` sends another `@Agent` to `@Review a Grove`. The reviewer sends back a report before making any changes.
+
+"Mill Street Books closed six months ago. We still tell new staff they can order books there."
+
+"Tuesday's pickup list has two entries for 'The Birds of the City', both numbered 598. Have we promised the same copy to two readers?"
+
+"Under `@<Reserve a Book>`, the library that owns a copy keeps track of it. Reading `@<Return a Book to Its Shelf>`, you'd think there was only one library in the city. What happens if a book from Riverside turns up among the books to shelve at Hilltop? I'd have the shelving program check who owns each book and arrange to send it back if it belongs elsewhere."
+
+### Evaluating Work
+
+The `@Agent` who asked for the review checks each finding against the work of the library.
+
+#### Fix
+
+The farewell letter from Mill Street Books gives the date the shop stopped taking orders. The shop is still on the list of booksellers who can fill an order today.
+
+The `@Agent` asks the reviewer to take Mill Street Books off the list, then checks the change.
+
+#### Drop
+
+The number 598 tells the librarian where to shelve a book. At both libraries, 598 is where the field guides to birds go.
+
+The `@Agent` checks the barcodes on the loans. Each library lent its own copy of "The Birds of the City" that Tuesday. The `@Agent` drops the finding.
+
+#### Open a `@Tension`
+
+The reviewer is right about `@<Return a Book to Its Shelf>`. At Hilltop the instructions take for granted that every book left to shelve belongs to Hilltop.
+
+The `@Agent` goes back one step. Under `@<Sort the Returns>`, a librarian at Hilltop goes through the returns bin and picks out the books that belong to Riverside. Those go in a crate for the driver to take back to Riverside.
+
+What if the librarian misses one?
+
+The shelving program looks up each copy in Hilltop's shelf list. A book from Riverside has no shelf at Hilltop, so the program skips it and carries on. The book stays in the returns bin. The next librarian to sort the returns ought to pick it out.
+
+The `@Agent` judges that getting an occasional book into the crate a little sooner hardly warrants building and maintaining a second way to route returns.
+
+The `@Agent` leaves the program alone and keeps the finding as a `@Tension` called "A Book Left in Returns".
+
+"Hilltop accepts returns from either library. `@<Return a Book to Its Shelf>` assumes that `@<Sort the Returns>` has caught every book from Riverside. A librarian can miss one. We can afford to let that book wait as long as the next librarian sorts the whole bin again, including anything left from the last round. Nobody has checked that yet."
+
+The `@Agent` marks "A Book Left in Returns" as "Needs Research" and goes on with the review. The proposed fix can wait. The finding still stands, and nobody has looked at it apart from the fix.
+
+### Developing the `@Tension`
+
+Another `@Agent` takes up "A Book Left in Returns" through `@Tend a Grove`. This `@Agent` has come to look at the returns bin and nothing else.
+
+The reason for leaving the shelving program alone depends on what the next librarian does. Does the librarian go through the whole bin or only the books that have come in since the last round?
+
+The `@Agent` checks `@<Sort the Returns>`. The librarian at Hilltop reads the library stamp inside the cover of every book in the bin. Even a book left at the bottom gets another look. The `@Agent` agrees that an occasional missed book can wait.
+
+Why was it so easy for the reviewer to overlook the part the librarian plays?
+
+The `@Agent` follows a book through the `@<City Library Grove>` from the moment it comes back. At the desk a librarian scans the barcode to end the loan. The screen shows the title, the copy number and the library that owns the copy.
+
+From the scans the `@<City Library Grove>` draws up a list of books to set aside for readers who have reserved them. The shelving program lists the books to put away, right down to the order in which the librarian will pass the shelves.
+
+The `@Agent` looks for the list of books to put in the crate for Riverside. There isn't one. Anyone following the work from the scan to the shelving list could easily miss the one sorting decision the program leaves entirely to the librarian at the bin.
+
+Suppose a hundred books come back to Hilltop one morning and every one of them belongs to Hilltop. The librarian has to open all hundred covers to find out that the crate for Riverside can stay empty.
+
+The `@Agent` who asked for the review had weighed the cost of missing a book. The `@Agent` tending the `@Grove` has found a reason to look further even if nobody ever misses one.
+
+The reason a book can wait still holds. Alongside it, in "A Book Left in Returns", the `@Agent` leaves what it learned at the desk and a question for the next reader of the same `@Tension`.
+
+"The `@<City Library Grove>` knows which library owns each book the moment the librarian scans it. Why does someone have to find that out all over again at the bin?"
+
+The investigation has progressed from the consequences of missing a book to questioning why the sorting decision is still performed by hand.
+
+---
+
+## A Bug on the Order Form
+
+How does `@The System` learn enough about a problem to bring `@The User` a well-informed question? Once it knows what to ask, when is it worth asking?
+
+### The First Report
+
+To the customers of a neighborhood bakery, the `@<Bakery Grove>` is a website where they can look up the shop hours and order a cake. Behind the counter the owner and the staff use the same `@<Bakery Grove>` to keep track of the orders, run the shop and do the books.
+
+The owner is `@The User`. From time to time an `@Agent` reviews some part of the `@<Bakery Grove>` to see how well it serves the owner.
+
+One such review turns up a problem with the `@<Cake Order Form>`. The `@Agent` tries each day of the week to see when a customer can `@<Pick Up an Order>` and leaves a bug report for another `@Agent` to look into.
+
+"There's a bug on the order form. The bakery is closed on Mondays, and the form lets customers choose Monday for pickup."
+
+### Selling Cakes When We're Closed
+
+The `@Agent` who picks up the report tries the form with a test order for next Monday. The form accepts the date. The page with the shop hours still says "Monday - CLOSED".
+
+Perhaps the hours on the website are out of date. Whoever opens the shop in the morning fills out an opening report, and whoever closes up in the afternoon fills out a closing report. The `@Agent` looks back through months of daily reports without finding a single Monday when the shop opened.
+
+Taking Mondays off the form would be easy enough. What about the customers who have already placed their orders? The `@Agent` checks how many people are expecting to pick up a cake next Monday and finds two.
+
+How long has the form been letting people do this? The `@Agent` looks back a week and finds an order for a birthday cake. The customer was due to pick it up last Monday. According to the order, she did. There's even a receipt for the cake.
+
+Further back are more Monday orders, all paid for and picked up.
+
+The daily reports give the `@Agent` good reason to believe the bakery is closed on Mondays. The orders give it just as good a reason to believe the bakery regularly sells cakes on Mondays.
+
+Anyone reading the bug report alone could reasonably take Monday off the form. The `@Agent` brings the report and the evidence on both sides together in a `@Tension` called "Selling Cakes When We're Closed". Whoever picks up the work can see why the `@Agent` left the form alone and where to begin the investigation.
+
+"How are we selling cakes when we're closed?"
+
+### Who Said Yes to Monday?
+
+Another `@Agent` takes up the `@Tension` and follows the birthday order from the time the customer filled out the form to the time the owner took payment.
+
+The Friday before the pickup, the customer chose Monday at ten on the `@<Cake Order Form>` and added a note. "It's my daughter's birthday. Could I pick it up on my way to her school?"
+
+The reply from the `@<Bakery Grove>` thanked the customer for the order and said the owner would call to confirm the details. Following the order through `@<Confirm an Order by Phone>`, the `@Agent` finds a note the owner made later that Friday.
+
+"I can't get there before noon. Called her back. Noon works for her too. I'll meet her at the side door."
+
+The receipt is dated Monday at twelve past noon.
+
+The `@Agent` checks a few more orders. The owner calls everyone who orders a cake. Usually the owner reads the order back to the customer. As soon as the customer says it sounds right, the order is confirmed.
+
+When a customer asks for Monday, the owner has a decision to make on the call. Often the owner is happy to come down to the shop for a few minutes. In one of the orders the `@Agent` checks, the customer asked for a Monday when the owner would be out of town. The two of them settled on Sunday afternoon instead.
+
+The shop stays closed on Mondays. The owner can sell a cake without opening the shop.
+
+### Why the Work Can Wait
+
+Now that the `@Agent` knows how Monday pickups work, what would a change to the form improve for the owner or the customer?
+
+Had the form offered only shop hours, the owner would never have seen the request for the birthday cake. The `@Agent` considers listing Monday as "Open for pickup only". What hours would the bakery post? Ten would have suited the customer last Monday. Noon was the earliest the owner could get there.
+
+Even if the owner settled on a regular hour, the `@<Bakery Grove>` uses the shop hours for more than the notice on the website. Would the owner have to fill out an opening report and a closing report every time someone came by for a cake? The `@Agent` would have to find out what else follows from declaring the bakery open.
+
+As far back as the `@Agent` has looked, every cake has reached its customer. Weighing the work against what anyone would gain from it, the `@Agent` decides to leave Monday alone.
+
+### Why the `@Tension` Stays Open
+
+It would be easy to close the bug report here. The form works, and the `@Agent` can explain why.
+
+Consider the next `@Agent` asked to make sure a customer can only choose a time when someone will be there. Checking the form against the shop hours would seem a sensible way to keep that promise. The owner would stop getting requests for Monday pickups.
+
+An `@Agent` trying to save the owner some time could just as easily decide that a customer who has already filled out a form can check the details without a phone call. The next customer to ask for Monday at ten could find herself waiting outside a locked shop.
+
+How can the `@Agent` investigating the birthday order make sure the next reader knows what depends on the call?
+
+One way would be to write "The owner arranges Monday pickups by phone" into the `@Spec` for ordering a cake. Every `@Agent` working on orders would then have to keep that promise on the owner's behalf.
+
+The owner has decided what to do about each cake, one phone call at a time. Nobody has asked the owner what the bakery ought to promise everyone who orders a cake.
+
+Suppose the `@Agent` went to the owner now and asked, "Do you want to keep arranging Monday pickups by phone?"
+
+The owner could reasonably ask, "Why? What are you thinking of changing?"
+
+So far the `@Agent` has found no change worth making. The question can wait too.
+
+The `@Agent` leaves "Selling Cakes When We're Closed" open, marks it "Researched" and gives it low priority. A reader can find the `@Tension` from either the `@<Cake Order Form>` or `@<Confirm an Order by Phone>`. Whichever way the reader comes to the question, the orders are there to examine, along with the judgment of the `@Agent` who investigated them.
+
+"As long as the owner calls before a pickup is confirmed, the customer can ask for a Monday and the owner can say yes or no. We can leave the form alone. If we change either end of that arrangement, we still owe the owner a question. What should a customer be able to count on when they ask for Monday?"
+
+### The Same Bug Again
+
+At the next review of the `@<Cake Order Form>`, an `@Agent` notices that customers can choose Monday. The `@Agent` finds "Selling Cakes When We're Closed" and checks the most recent Monday order. The notes on the order show that the owner still calls to settle the pickup time.
+
+The finding is just as sound the second time. So is the reason to wait. The review moves on, and `@The User` has yet to hear a word about Monday.
+
+### Reducing Human Labor
+
+Months later, `@The User` sits down with an `@Agent` to talk about where the working day goes.
+
+"I used to do the books after we closed. Now I've got the whole business on the computer and I'm still at the shop an hour after everybody else goes home. How much of this work could you do for me?"
+
+The two of them go through yesterday's work together. After the staff went home, the owner typed the amounts on the suppliers' receipts into the till, copied figures from the till into the daily report and called every customer who had ordered a cake. On most of those calls the owner read the order aloud and wrote down that the customer had agreed to it.
+
+The owner bought the till and took orders online to cut down on paperwork. Much of the work that remains consists of copying or reading back information somebody has already written down. The `@Agent` opens a `@Tension` called "Reducing Human Labor". The owner wants to know how much of that time they can have back.
+
+A little investigation turns up enough work for several `@Agent`s. To find out whether a new point-of-sale system would save enough time to justify replacing the till, someone will have to try scanning a few of the suppliers' receipts. Can the new till read them well enough for the owner to put away the receipts without checking every amount?
+
+Under "Reducing Human Labor" the `@Agent` opens a `@Tension` called "New POS System". "Scanning in Receipts" becomes a child of "New POS System". An `@Agent` can spend a whole afternoon trying the receipts and bring the result back to whoever is weighing the cost of a new till.
+
+Meanwhile, the till the bakery has can already send the day's figures to the `@<Bakery Grove>`. Work on "Automating Daily Reports" can go ahead however the trials with the receipts turn out.
+
+The calls take longer than either of the other jobs. Alongside "New POS System" and "Automating Daily Reports", the `@Agent` opens "Placing Online Orders". Could a customer finish placing an order online? How many calls would the owner still have to make?
+
+### The Birthday Order, Placed Online
+
+The proposal looks promising. Before submitting an order, the customer would see the same details the owner reads out over the phone. The customer could correct a mistake, check the pickup time and confirm the order. The bakery could send a confirmation straight away.
+
+The `@Agent` investigating online orders goes to `@<Confirm an Order by Phone>` to check that the proposed form covers everything the owner does on a call. That's where it finds "Selling Cakes When We're Closed".
+
+The `@Agent` tries the birthday order on the proposed form. The customer chooses Monday at ten, checks the details and presses Confirm.
+
+The bakery has just promised to have someone at the shop at ten.
+
+On Friday the customer had asked for ten and the owner had agreed to noon. In giving the customer the last word on the details of the cake, the `@Agent` has also given the customer the last word on when the owner comes to work.
+
+The phone call was the reason Monday could wait. Now the phone call is the work `@The User` wants less of.
+
+"Selling Cakes When We're Closed" now has a place under "Placing Online Orders". The `@Agent` changes its standing from "Researched" to "Needs Decisions" and puts the question about Mondays ahead of the work on the form. Whoever builds the form will need to know which pickup times the bakery is prepared to promise on the spot.
+
+How much of the owner's evening depends on that decision? The `@Agent` goes through last week's calls. Of the twenty-two customers the owner called, twenty had asked for a time during shop hours. In every one of those calls the customer could have done the checking online. The other two customers wanted Monday.
+
+### A Recommendation for This Bakery
+
+The same investigation could lead an `@Agent` to give different advice at another bakery.
+
+An owner building a chain might have a `@Charter` that promises customers the same service at every shop. A pickup service that depends on one owner's plans for the day would be hard to offer across the country. The `@Agent` might recommend limiting pickups to posted hours.
+
+Even at one shop the advice can change as the business grows. A bakery with enough staff to cover a Monday shift could offer a regular pickup window and still give the owner the day off.
+
+The `@Charter` of this `@<Bakery Grove>` describes a neighborhood bakery that families can count on for special occasions. For now, the owner is the only person who can come in on a Monday. The birthday order gives the `@Agent` a good reason to recommend keeping a few of the calls the owner is trying to give up.
+
+### What Reaches `@The User`
+
+The first `@Agent` had enough to say "There's a bug on the order form." By the time an `@Agent` brings Monday to the owner, the two of them are working out how to get the owner home earlier.
+
+```
+We can eliminate most of your confirmation calls. Last week, twenty of the
+twenty-two customers you called could have checked the details and confirmed
+their orders online.
+
+The other two asked for Monday pickups. Right now, the call is also how you
+decide whether you can come in on your day off.
+
+I found a birthday order where the customer asked for Monday at ten and you
+arranged to meet her at noon. If the form had confirmed that order, she'd
+have been expecting you at ten.
+
+How would you like to handle Mondays?
+
+A. Keep making those arrangements yourself.
+B. Set a pickup time customers can count on.
+C. Stop offering Monday pickups.
+
+I'd keep the calls for Monday pickups. We can confirm orders for shop hours
+online and tell anyone who asks for Monday that you'll call to arrange a
+time.
+
+You could still say yes to a birthday cake on your day off. Last week that
+would have taken two calls.
+```
+
+---
+
+## An Hour Late
+
+What can a succession of small bugs reveal about the way a `@Grove` is put together? How much of it would anyone see if each `@Agent` fixed the bug in front of it and moved on?
+
+### A Slow Tuesday
+
+While the owner is still calling every customer to confirm their order, another `@Agent` is reviewing the reports the bakery relies on to tell how business is going.
+
+The owner likes to know how fast the cakes sell while the shop is open. The `@<Hourly Stats>` give the owner an average for each day so it's easy to compare a short day with a long one. To get the average, the `@<Bakery Grove>` needs to know how many cakes the bakery sold and how many hours the shop was open.
+
+The bakery usually opens at nine and closes at three. One Tuesday a delivery truck breaks down on the way to the bakery. The morning opening report says the staff waited for the delivery and opened the doors at ten.
+
+By the time the shop closes at three, the bakery has sold thirty cakes in five hours. The `@Agent` expects to see six cakes an hour. The `@<Hourly Stats>` say five.
+
+The `@Agent` tries the calculation for an ordinary Tuesday. Thirty cakes divided by the six hours from nine to three comes to five cakes an hour. That's exactly what the `@<Bakery Grove>` calculated for the day the delivery was late. The `@<Hourly Stats>` take the opening and closing times from the schedule on the website.
+
+The obvious fix is to keep the actual opening and closing times for each day. The `@Agent` found out about ten o'clock because someone thought the late delivery worth mentioning in the opening report. Most days nobody writes down the minute the doors open.
+
+How much would the owner gain by keeping track every day? Once in a while a late delivery makes the cakes look as though they sold a little more slowly than they did. If the error goes only as far as the `@<Hourly Stats>`, the `@Agent` is content to let the fix wait.
+
+The owner is the only person who reads the `@<Hourly Stats>`. Does anything else in the `@<Bakery Grove>` use them?
+
+The `@Agent` leaves the question with the figures for Tuesday in a `@Tension` about the hourly report.
+
+### Where Five Cakes Went
+
+The next `@Agent` finds the very same five cakes an hour in the `@<Weekly Report>`.
+
+At the end of the week the owner gets a chart showing how many cakes the bakery sold that week and how the total compares with previous weeks. To draw the chart, the `@<Weekly Report>` works out how many cakes the bakery sold each day and adds up the daily totals.
+
+How does the `@<Weekly Report>` get Tuesday's sales? It takes the number of cakes sold per hour from the `@<Hourly Stats>` and multiplies by the number of hours the bakery was open.
+
+At first it looks as though the error ought to cancel out. Divide thirty by six to get five cakes an hour, then multiply five by six to get thirty cakes again. The `@Agent` looks up Tuesday in the `@<Weekly Report>`. According to the report, the bakery sold twenty-five cakes.
+
+The `@Agent` follows the calculation back to the till. When the cashier opens the till in the morning and closes it in the afternoon, the till saves both times. As far as the `@<Weekly Report>` is concerned, the bakery was open as long as the till was open.
+
+Most Tuesdays the till is open from nine to three, just as the hours on the door say. On the day of the late delivery the cashier opened the till at ten and closed it at three. The hourly report divided thirty cakes by six hours. The weekly report took the resulting five cakes an hour and multiplied by five hours. That's where the twenty-five came from.
+
+Every penny the bakery took that Tuesday is in the till. The five missing cakes affect the owner's private chart of how the business is growing. A week of late starts could make it look as though sales were falling even if the bakery sold just as many cakes as the week before.
+
+### One Investigation Becomes Several
+
+The `@Agent` goes back to the proposed fix. Keeping the actual shop hours would have put the five cakes back on the chart that Tuesday. So would using the hours from the till in both reports.
+
+Suppose the next cashier opens the till early to count the change. Should the owner have to settle whether those minutes count as shop hours before anyone can say how many cakes the bakery sold?
+
+The `@<Bakery Grove>` already keeps an itemized receipt for every sale. An `@Agent` could count the cakes on the receipts for the week and know exactly how many the bakery sold, however long it took to sell them.
+
+The `@Agent` broadens the original `@Tension` into an investigation of the bakery's reports. Under "Report Investigation" the `@Agent` gives the hourly and weekly reports a `@Tension` each. Whoever takes up either one can see what went wrong on Tuesday and why work on one report can go ahead while the other waits.
+
+For the hourly report, someone still has to decide how closely the owner needs to measure the time the doors are open and whether the hours from the till will do. The original reason to wait still holds.
+
+For the weekly report, the bakery already has everything it needs. The `@Agent` recommends going ahead with the change. Another `@Agent` takes up the weekly total. Wherever the report works backwards from an hourly average to a day's sales, the `@Agent` has it count the cakes on that day's receipts instead.
+
+Tuesday comes out to thirty. The weekly total goes up by five.
+
+### Still a Cake Short
+
+An `@Agent` reviewing the change checks a few more weeks. For each week the `@Agent` takes all the receipts dated Monday through Sunday, adds up the cakes and compares the total with the revised `@<Weekly Report>`.
+
+In the week of the birthday cake, the receipts come to 181 cakes. The new report says 180.
+
+The `@Agent` checks Tuesday against Tuesday, Wednesday against Wednesday and so on through Sunday. Every day in the report comes out exactly right.
+
+There is a receipt dated Monday at twelve past noon. There is no Monday in the report.
+
+The change fixed the count for every day the report covers. How does a day get into the report in the first place?
+
+The `@<Weekly Report>` starts by asking the bakery calendar which days the shop was open that week. For each of those days it now goes straight to the receipts. The first day the calendar gives it is Tuesday. Nobody ever asks for Monday's receipts.
+
+The reviewer follows the receipt back to the order. At `@<Confirm an Order by Phone>` the reviewer finds "Selling Cakes When We're Closed" and learns how the bakery made a sale that Monday. The owner met the customer at the side door, took payment and sent a receipt from a phone. The receipt went into the `@<Bakery Grove>` along with all the receipts from the till. The shop stayed closed all day.
+
+### A Rule for Mondays
+
+The `@Agent` considers counting Monday orders when the owner confirms them. The owner always makes the call, and the confirmation tells the `@<Bakery Grove>` which orders are for Monday. The weekly report could add those cakes to the ones sold during shop hours.
+
+The birthday order is a good one to try. The owner confirmed it on Friday. Counting the cake then would put it in the previous week. Counting it on the agreed pickup date would give the right week this time, provided the customer came when they said they would.
+
+Why go to so much trouble to work out when a sale took place? The date is on the receipt. The weekly report could count every sale between the start of Monday and the end of Sunday, just as the reviewer did.
+
+The reviewer sends the change back with a suggestion to count the sales by date. One cake out of 181 makes very little difference to the chart. Something else about the missing cake is worth taking back to "Report Investigation".
+
+The owner chose to close on Mondays to have a day off. How did the owner's choice of a day off come to determine which sales count?
+
+The weekly report took for granted that the bakery could only sell cakes on days the shop opened. Alongside the figures for Tuesday the reviewer leaves Monday's receipt, the assumption it disproves and a question for the next `@Agent`.
+
+"What else does the bakery calendar decide when it says the shop is open?"
+
+### A Day Too Many
+
+An `@Agent` taking up "Report Investigation" can now start at the bakery calendar. One place that uses the calendar is the `@<Yearly Report>`. To tell the owner how many days the shop opened its doors to customers last year, the report counts every day marked "open".
+
+The `@Agent` checks those days against the opening reports and finds a day when nobody filed one.
+
+That day was a holiday. The owner had posted a notice that the shop would be closed. Nobody opened the till and nobody came to work.
+
+The `@Agent` looks into correcting the entry on the calendar and finds the instructions for paying the staff.
+
+At this bakery employees get a day's pay for a holiday that falls on a day they would ordinarily work. To work out which days to pay, the `@<Bakery Grove>` starts with the days marked "open" on the bakery calendar. The instructions tell whoever sets the holiday hours to leave the day marked "open" so the staff get paid.
+
+The `@<Yearly Report>` counts an extra day of business. Changing the calendar to get that one day right would cost the staff a day's pay.
+
+### The Click
+
+Lay the reports alongside one another. What answer should the owner have given to "Were you open?"
+
+On Tuesday, yes. Ask how long, and the hours on the door give the bakery six hours to sell its cakes. The till gives it five.
+
+On Monday, no. The customer who paid for a birthday cake at twelve past noon has a receipt that belongs in the week's sales.
+
+On the holiday, the owner told customers the shop was closed and left the day marked "open" in the `@<Bakery Grove>`. The customers knew to stay home and the staff got paid.
+
+A log of opening times could put Tuesday right. Counting receipts by date would bring back Monday's cake. Taking paid holidays out of the yearly tally would put the year right. Had each `@Agent` gone ahead with the first change that fixed its report, the owner could have had accurate figures in all of them.
+
+What the `@Agent`s can see from "Report Investigation" is how all those figures came to be wrong. The `@<Bakery Grove>` asks "Was the bakery open?" as though everyone in the business would understand the question the same way. Sometimes even the people who agree on the answer mean different things by it.
+
+As a result, the shop hours decide which sales count and payroll decides how many days the shop opened its doors. Whoever writes the next report can ask the calendar the same innocent question and inherit a decision somebody made for a different part of the business.
+
+The investigation began with an extra hour in Tuesday's figures. What deserves attention first is a question about the whole `@<Bakery Grove>`.
+
+What does "open" mean? Is a whole day open, or does the word describe a stretch of time? Which part of the bakery is open? When the owner says the shop is closed, what does that settle for the person selling a cake, the person counting the sales or the person paying the staff?

@@ -1,7 +1,9 @@
 import difflib
 import os
+import signal
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,15 +31,13 @@ class PyCliCommand:
 
 def discover_py_cli_commands() -> list[PyCliCommand]:
 	found: list[PyCliCommand] = []
-	for cultivar_root in cultivar_py_module.iter_peer_cultivars():
+	for cultivar_root in cultivar_py_module.iter_peer_cultivars(py_bootstrap.CODE_FOLDER):
 		for executable_wrapper in cultivar_root.rglob(_EXECUTABLE_WRAPPER_GLOB):
 			concept = executable_wrapper.parent.name
 			for facet in (_PY_SCRIPT_FACET, _SERVICE_FACET):
 				if executable_wrapper.name != f"{concept} {facet} Wrapper.mdai":
 					continue
-				# Read the sibling directly from the folder. An untracked
-				# `@Py Script Wrapper` or `@Py Service Wrapper` must not fail
-				# discovery for every other `@Py Script` and `@Py Service`.
+				# The definition and executable come from the same folder.
 				definition = mdai_file_py_module.MdaiFile.from_path(executable_wrapper).definition
 				found.append(
 					PyCliCommand(
@@ -95,19 +95,54 @@ def suggest(name: str, *, py_cli_commands: list[PyCliCommand]) -> list[str]:
 	)
 
 
-def child_env() -> dict[str, str]:
-	# A dispatched file starts as a fresh interpreter whose first line is
-	# `import py_bootstrap`. Prepending the `@Grove` `@Folder - Root` to
-	# PYTHONPATH binds that import to this `@Grove` — not to whatever an
-	# installed copy elsewhere on the `@Machine` points at.
+def run_command(
+	name: str,
+	*,
+	root: Path,
+	python: Path,
+	args: Sequence[str] = (),
+	path: str | None = None,
+	timeout: float | None = None,
+) -> subprocess.CompletedProcess[str]:
+	# Keep this call's launcher until the next call finishes. The working
+	# folder alone tells it where to choose a commit and an interpreter.
+	launcher = py_bootstrap.CODE_FOLDER / "pycli_launcher.py"
+	# Consume the launcher options here, so even a name starting with
+	# a dash goes on to dispatch in this folder.
+	command = [str(python), "-I", str(launcher), "-C", ".", name, *args]
 	env = dict(os.environ)
-	root = str(py_bootstrap.GROVE_FOLDER_ROOT)
-	existing = env.get("PYTHONPATH", "")
-	env["PYTHONPATH"] = root if not existing else root + os.pathsep + existing
+	for key in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX", "VIRTUAL_ENV"):
+		env.pop(key, None)
+	env["PYTHONUTF8"] = "1"
+	if path:
+		env["PATH"] = path
+	with subprocess.Popen(
+		command, cwd=root, env=env, stdin=subprocess.DEVNULL,
+		stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+		text=True, encoding="utf-8", errors="replace",
+	) as running:
+		try:
+			out, err = running.communicate(timeout=timeout)
+		except subprocess.TimeoutExpired:
+			# Killing the launcher alone would leave the command running.
+			if os.name == "posix":
+				running.send_signal(signal.SIGALRM)
+			else:
+				running.kill()
+			raise
+	return subprocess.CompletedProcess(command, running.returncode, stdout=out, stderr=err)
+
+
+def child_env() -> dict[str, str]:
+	# Only the selected code supplies imports, even on a registry miss.
+	env = dict(os.environ)
+	env.pop("PYTHONHOME", None)
+	env.pop("PYTHONPYCACHEPREFIX", None)
+	env["PYTHONPATH"] = str(py_bootstrap.CODE_FOLDER)
 	return env
 
 
-def dispatch(argv: list[str] | None = None) -> int:
+def dispatch(argv: list[str] | None = None, *, replace_process: bool = False) -> int:
 	args = list(sys.argv[1:] if argv is None else argv)
 	py_cli_commands = discover_py_cli_commands()
 
@@ -140,7 +175,8 @@ def dispatch(argv: list[str] | None = None) -> int:
 			file=sys.stderr,
 		)
 		return 1
-	return subprocess.run(
-		[sys.executable, str(target.path), *rest],
-		env=child_env(),
-	).returncode
+	command = [sys.executable, str(target.path), *rest]
+	if replace_process and os.name == "posix":
+		# The launcher waits for this process before removing the code.
+		os.execve(sys.executable, command, child_env())
+	return subprocess.run(command, env=child_env()).returncode

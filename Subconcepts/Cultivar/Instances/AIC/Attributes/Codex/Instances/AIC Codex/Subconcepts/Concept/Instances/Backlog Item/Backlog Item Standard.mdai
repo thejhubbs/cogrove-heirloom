@@ -38,18 +38,10 @@ What has changed or been overlooked that would call a `@Backlog Item Decision` i
 
 ---
 
-## Claiming a Card
-
-Whoever takes up a card marks it `@Backlog Item - Claimed` before starting work and removes their own claim as they finish or pause. Reading a card leaves it available.
-
-After an hour a claim may have been abandoned. Another reader can take over once they know the earlier work has stopped. In doubt, the claim stands.
-
----
-
 ## Keeping the Card
 
 Each card is an `@Instance` of `@Backlog Item`. Whoever writes a card keeps private details out of its shared history.
 
 When cards are combined or divided, the findings and decisions that still matter stay with the work they bear on. Each `@Concept Reference` follows the work through a change of name or card.
 
-A closed card is deleted or, if its work has landed, kept for a time under `@Backlog Item - Category - Z: Finished`. Before deletion, any card that depended on it replaces the link with what the reader still needs to know.
+A closed card is deleted. Before deletion, any card that depended on it replaces the link with what the reader still needs to know.

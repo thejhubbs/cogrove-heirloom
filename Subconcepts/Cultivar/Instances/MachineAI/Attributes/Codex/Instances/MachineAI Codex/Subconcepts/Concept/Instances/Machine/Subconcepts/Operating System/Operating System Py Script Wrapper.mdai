@@ -20,6 +20,4 @@ JSON from `@Operating System Py Module Wrapper - file_artifacts` with exit 0, or
 
 ## Before Installation
 
-```
-python py_entry.py operating_system_py_script
-```
+Use `grove_from_commit operating_system_py_script` from `@Py CLI - Before Installation`.

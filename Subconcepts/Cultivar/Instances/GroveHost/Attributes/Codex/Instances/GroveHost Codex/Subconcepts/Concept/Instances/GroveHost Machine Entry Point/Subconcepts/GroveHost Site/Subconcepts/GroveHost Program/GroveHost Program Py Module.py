@@ -30,7 +30,7 @@ _LINE_BREAKS = frozenset("\n\r")
 
 def _declaration_path(grove: Path) -> Path:
 	# Each `@Grove` holds the declaration where this `@Grove` holds this `@Concept`.
-	concept = Path(__file__).resolve().parent.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
+	concept = py_bootstrap.code_path(__file__).parent
 	return grove / concept / py_lib_py_module.ARTIFACTS_COLLECTOR / _ARTIFACT / f"{_ARTIFACT}.mdai"
 
 
@@ -102,7 +102,7 @@ def service_kind(orchard: Path) -> operating_system_service_py_module.ServiceKin
 		name="grovehost-program",
 		title="GroveHost Program",
 		orchard=orchard,
-		command=(".venv/bin/python", "py_entry.py"),
+		command=(".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py"),
 	)
 
 

@@ -1,0 +1,29 @@
+# Prerequisites for a New Cultivar
+
+When can someone planning a new `@Cultivar` count on a change to an existing one, and how can the next reader check?
+
+---
+
+## Knowledge
+
+`@Create a Cultivar Skill - The Steps - Land the Prerequisites` follows each task through its checks. The finished task leaves the form. `@Create a Cultivar Skill - The Steps - Build It` then calls for another review of the whole plan against the changed `@Grove`.
+
+---
+
+## Simplicity
+
+The form also sends work elsewhere. Under `@New Cultivar Form - Scope`, something cut from the plan can become a `@Backlog Item` when the research is worth keeping. The new `@Cultivar` can go ahead without it.
+
+---
+
+## Impact
+
+Suppose the change passes its checks and the `@AI Session` ends before the review. The next `@Agent` opens a form with no task left to follow. Can they tell what the design now relies on and check it in the other `@Cultivar`?
+
+---
+
+## Reach
+
+Try the same change first as a prerequisite and then as an idea cut from the plan. `@Work Tasks Outside the Backlog` needs to know which part of each case depends on the task having a home of its own.
+
+When the form goes away, what still needs attention, and where would the next reader find it?

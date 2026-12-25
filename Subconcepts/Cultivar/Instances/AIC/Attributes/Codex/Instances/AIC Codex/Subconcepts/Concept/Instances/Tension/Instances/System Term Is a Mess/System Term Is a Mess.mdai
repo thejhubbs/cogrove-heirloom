@@ -1,0 +1,59 @@
+# System Term Is a Mess
+
+What role in `@The System` is `@System Term` supposed to play? Helpful glossary? Or strict linter? Anywhere in between?
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+In ordinary prose, `@Check for Forbidden Words` flags `branch` in the library example even though `@Branch as a System Term - Allows` permits that use.
+
+### Understanding Status
+
+Moderate
+
+The tools match words and phrases. A reviewer judges what each means in context. How much say `@System Term` should have over a writer's choice of words remains open.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Decide what help a writer and a reader need from `@System Term` at `@Grove Maturity - Pre-Alpha`. Try that answer on a word that changes the work and on a use of the same word nobody would mistake.
+
+---
+
+## Missing Promise
+
+---
+
+## Truths
+
+### The Difference Can Change the Work
+
+“Has the change reached the `branch` yet?” Before a `@Landing`, the reader who checks the `@Dev Branch` can say yes and the reader who checks the `@Staging Branch` can say no. A writer who names the one they mean saves the reader a guess.
+
+### Ordinary Words Do Useful Work
+
+“The library opened a second `branch`.” What could we call it that would be any clearer?
+
+---
+
+## The Collision
+
+We put `@System Term` together quickly when the ambiguity was getting in our way. We made rules as cases came up, often without saying why.
+
+A writer can look up both choices under `@Branch as a System Term - Concepts`. The same entry has to make an exception for libraries under `@Branch as a System Term - Allows`. Take that line away and the sentence about the library reads just as clearly, but `@Branch as a System Term - Forbids` calls for a reviewer to reword it.
+
+The tools make choices too. In a trial with `Book as a System Term.mdai`, the quotation marks in `Build the "site" for this application.` kept the instruction out of `@Review a System Term Py Module Wrapper - list_mentions`.
+
+A helpful glossary could leave the library out. A strict linter might need to know about it. What do we want `@System Term` to promise this `@Grove`, and which rules, reviews and checks would it take to keep that promise?

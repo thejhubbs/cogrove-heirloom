@@ -22,7 +22,8 @@ Each finding holds its `path` as a `@Grove - Path`, its `line`, its `word`, the 
 
 ```
 check_for_forbidden_words(
-	<paths>
+	<paths>,
+	commit=<commit>
 )
 ```
 
@@ -41,6 +42,20 @@ Each file to read, as a `@Grove - Path` or as an absolute path inside the `@Grov
 ##### Type
 
 list[str]
+
+#### commit
+
+##### Description
+
+The commit supplying both the files and each `@System Term`. By default use the commit chosen for this call.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 ### Returns
 

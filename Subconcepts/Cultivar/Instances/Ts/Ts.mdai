@@ -18,11 +18,11 @@ Whatever `@The System` does inside the `@IDE` is written in TypeScript, the lang
 
 ### Keeps Pace With Typing
 
-What the `@IDE` shows keeps up with `@The User` as they type, and whatever cannot keep that pace is asked once they save.
+The `@IDE` can read the open text as `@The User` types. Navigation follows saved names, so a move is visible before a commit.
 
 ### The Same Answer an `@Agent` Gets
 
-What the `@IDE` shows of a file agrees with what an `@Agent` is told of it: a file parses, a name resolves and a finding stands the same way in both.
+For the same commit and private snapshot, the `@IDE` shows the verdict an `@Agent` gets from `@Quality Gate`. A finding marks the file only while the text matches the version checked.
 
 ---
 

@@ -23,6 +23,7 @@ def _with_venv(grove: Path) -> Path:
 	python = grove / ".venv/bin/python"
 	python.parent.mkdir(parents=True)
 	python.touch()
+	(grove / ".venv/bin/pycli_launcher.py").touch()
 	return python
 
 
@@ -49,7 +50,8 @@ def test_the_primary_grove_turns_on_a_timer_that_runs_its_tick(tmp_path, monkeyp
 	python = _with_venv(grove)
 	name = f"CoGrove Local Cron: {grove}"
 	assert local_cron_switch_py_module.set_switch(on=True, root=grove) == {"on": True, "name": name, "state": "on"}
-	assert timers == {name: {"folder": grove, "command_line": [str(python), "py_entry.py", "local_cron_tick_py_script"]}}
+	launcher = grove / ".venv/bin/pycli_launcher.py"
+	assert timers == {name: {"folder": grove, "command_line": [str(python), "-I", str(launcher), "local_cron_tick_py_script"]}}
 
 
 def test_turning_off_leaves_the_timer_of_another_grove_of_the_same_name(tmp_path, timers) -> None:
@@ -65,6 +67,15 @@ def test_turning_off_leaves_the_timer_of_another_grove_of_the_same_name(tmp_path
 def test_turning_on_without_a_venv_turns_no_timer_on(tmp_path, monkeypatch, timers) -> None:
 	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	with pytest.raises(ValueError, match="install_dependencies_py_script"):
+		local_cron_switch_py_module.set_switch(on=True, root=grove)
+	assert timers == {}
+
+
+def test_turning_on_without_the_launcher_leaves_the_timer_alone(tmp_path, monkeypatch, timers) -> None:
+	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	_with_venv(grove)
+	(grove / ".venv/bin/pycli_launcher.py").unlink()
+	with pytest.raises(ValueError, match="pycli_launcher.py.*install_dependencies_py_script"):
 		local_cron_switch_py_module.set_switch(on=True, root=grove)
 	assert timers == {}
 

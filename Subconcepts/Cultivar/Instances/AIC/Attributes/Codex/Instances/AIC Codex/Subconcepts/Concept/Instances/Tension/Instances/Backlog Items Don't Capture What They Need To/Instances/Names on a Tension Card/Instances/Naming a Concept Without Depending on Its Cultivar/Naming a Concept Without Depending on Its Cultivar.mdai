@@ -1,0 +1,31 @@
+# Naming a Concept Without Depending on Its Cultivar
+
+How can readers follow a `@Tension` to the `@Concept` it concerns and back without changing what `@AIC` depends on?
+
+---
+
+## Knowledge
+
+`@The User` gave this as the main reason the `@Backlog Item File Template` turns off `@Concept Reference` checks. `@CoGrove Gate` skips the file when checking `@Cultivar - Uses`. The same directive keeps `@Mdai Linter` from checking whether the names resolve.
+
+At `1efad4e2`, naming the TypeScript check directly on the card now called `@What Remains After the Work Lands` produced four `undeclared-use` findings. At `d06b16a2`, the reader could reach the check through two backlog cards. The same check now appears under `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See` and `@Generated Indexes Take a Second Commit - The Collision - TypeScript Tools Can Work From an Ignored Map`.
+
+---
+
+## Simplicity
+
+The TypeScript check could change what the reader should do about the map. What would stop working in `@AIC` itself if that check went away?
+
+---
+
+## Impact
+
+In a copy of the backlog card now called `@The System Is Its Last Commit`, changing "Takes" to "Took" broke a link. `@Mdai Linter` caught the change only with the checks back on. Reaching the TypeScript check through a backlog card carries a different risk. `@Backlog Item Standard - Keeping the Card` calls for deleting the card when it closes.
+
+---
+
+## Reach
+
+`@Tension - Promises - Understanding` asks for someone starting at an affected `@Concept` to find the `@Tension` in time to act on it. Try starting at the TypeScript check and looking for the open question about the map.
+
+How can the reader follow the connection both ways while `@Cultivar - Uses` still tells them what `@AIC` needs to work?

@@ -69,7 +69,7 @@ def snapshot_folder(*, root: Path | None = None) -> Path:
 
 def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 	marker = folder / ".commit"
-	if not folder.exists() and not folder.is_symlink():
+	if not folder.exists():
 		# A `@Work Grove` planted before it kept a snapshot. Reading it as
 		# empty would make every setting look unfilled.
 		raise NoSnapshot(
@@ -81,8 +81,6 @@ def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 		before = marker.read_text(encoding="utf-8")
 		files = {}
 		for path in folder.rglob("*"):
-			if path.is_symlink():
-				raise RuntimeError(f"Unexpected link in {folder}")
 			if path != marker and path.is_file():
 				files[_artifact_path(path.relative_to(folder).as_posix())] = path.read_bytes()
 		if before != marker.read_text(encoding="utf-8"):
@@ -100,7 +98,7 @@ def _read_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 		if py_lib_py_module.is_work_grove(root=folder):
 			return _work_snapshot(snapshot_folder(root=folder), commit=commit)
 		location = history_folder(root=folder)
-		if location.exists() or location.is_symlink():
+		if location.exists():
 			history = version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=folder)
 			selected, contents = history.snapshot(commit=commit)
 			return ArtifactSnapshot(selected, {
@@ -137,10 +135,10 @@ def snapshot(*, root: Path | None = None, commit: str | None = None) -> Artifact
 	return view
 
 
-def records() -> list[dict]:
+def records(*, include_text: bool = False) -> list[dict]:
 	import system_probe_py_module
 
-	return system_probe_py_module.scan_system_probe_records(artifacts=snapshot()._files)
+	return system_probe_py_module.scan_system_probe_records(include_text=include_text)
 
 
 # ---------------------------------------------------------------------------
@@ -164,10 +162,7 @@ def expect_files(expected: dict[str, bytes | None]) -> Iterator[None]:
 
 
 def _file(folder: Path, *, rel: str) -> Path:
-	path = folder / _artifact_path(rel)
-	if path.is_symlink() or path.resolve() != folder.resolve() / rel:
-		raise ValueError(f"An `@Artifact` path must not follow a link: {rel}")
-	return path
+	return folder / _artifact_path(rel)
 
 
 def _check_file(path: Path, *, expected: bytes | None) -> None:
@@ -206,7 +201,7 @@ def _check_clean(paths: list[str], *, folder: Path, expected: ArtifactSnapshot |
 		if path.is_dir():
 			if rel in names:
 				raise RuntimeError(f"{rel} was replaced by a folder. Leave it for its author.")
-			check.update(p.relative_to(folder).as_posix() for p in path.rglob("*") if p.is_file() or p.is_symlink())
+			check.update(p.relative_to(folder).as_posix() for p in path.rglob("*") if p.is_file())
 		elif path.exists() or not check:
 			check.add(rel)
 		for item in check:
@@ -364,19 +359,12 @@ def commit_paths(paths: list[str], *, message: str, root: Path | None = None) ->
 	if not asked:
 		return None
 	present: list[str] = []
-	# A single link would make the entire snapshot unreadable. Check every
-	# path before even creating the history. Path.walk lists links to folders
-	# with the files when it does not follow them.
 	for rel in asked:
 		on_disk = _file(folder, rel=rel)
 		if on_disk.is_file():
 			present.append(rel)
 		elif on_disk.is_dir():
-			for parent, _children, names in on_disk.walk():
-				for name in names:
-					child = (parent / name).relative_to(folder).as_posix()
-					_file(folder, rel=child)
-					present.append(child)
+			present.extend(path.relative_to(folder).as_posix() for path in on_disk.rglob("*") if path.is_file())
 	history = version_control_repository_py_module.private_history(_HISTORY_FOLDER, root=folder)
 	# A staged removal (also the old name in a rename) has already left
 	# the index. Submit it too, so a path still in the last commit can go.

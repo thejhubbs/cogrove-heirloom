@@ -1,0 +1,33 @@
+# Names on a Tension Card
+
+How can a reader tell what a `@Tension` card means by a name as the `@Grove` changes around it?
+
+---
+
+## Knowledge
+
+`@Backlog Item Standard - Keeping the Card` lets a reader follow work through a change of name or card. When the work is finished, a card that depended on it keeps what the reader still needs to know.
+
+`@Naming a Concept Without Depending on Its Cultivar` shows how a link to the TypeScript check could pass on a `@Backlog Item` and fail on a `@Tension`.
+
+---
+
+## Simplicity
+
+Suppose the work to remove `@Probe Cache` lands. The decision still explains why the declarations went away. The instruction to delete them has been carried out. Whoever takes up `@Generated Files in a Merge - Plan - How Would the Merge Know What Each Writer Owns?` now has to ask how the merge could recognize those files without the declarations.
+
+---
+
+## Impact
+
+At `b371d13f`, the card about what it means to commit a change disappeared. The readiness section of the backlog card now called `@The System Is Its Last Commit` still sent readers there until `9453bc3e`. We found no evidence that anyone followed the broken link.
+
+`@Generated Indexes Take a Second Commit - Plan - Remove the Upkeep - Settle Each Mention` now points whoever removes the declarations to the merge proposal that depends on them.
+
+---
+
+## Reach
+
+`@Naming Something That Doesn't Exist Yet` asks what a reader can follow before the file exists. `@What Remains After the Work Lands` gives a case where the name still resolves and the account beside it has gone stale.
+
+When the `@Grove` changes, what does a reader expect a name on a `@Tension` card to continue to mean?

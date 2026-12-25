@@ -12,7 +12,7 @@ import { … } from "cogrove_ide_grove_root_ts_module";
 
 ## RootKeeper
 
-The `GroveRoots` of one window, disposable. Disposing it disposes each root it made.
+The `GroveRoots` of one window, disposable. Each open folder and each document can keep its root alive. Closing the last one stops the poll and disposes the root.
 
 ### constructor
 
@@ -98,7 +98,7 @@ Promise<GroveRoot | undefined>
 
 ### dispose
 
-Disposes each root it made, with its watcher, and drops every listener.
+Stops polling, disposes each root with its watcher and drops every listener.
 
 #### Use
 
@@ -114,7 +114,7 @@ The roots a feature reads from, one for each `@Cultivar - Ecosystem` that an ope
 
 ### rootFor
 
-The root of the folder a document sits in, made the first time a file under it asks. `undefined` for a document under no root, in a folder that is gone, or not on disk.
+Look up the document’s worktree on each request and reuse the root kept for that folder. A document off disk, in a missing folder or in a worktree without a collection gives `undefined`.
 
 #### Use
 
@@ -182,7 +182,7 @@ vscode.Event<GroveRoot>
 
 ### onDidGate
 
-Fires when a run of the `@Quality Gate` that a root started begins, and when the runs it keeps change, whoever started them.
+Fires when the current versions or the available verdict change, and when a run started by this window begins or ends.
 
 #### Type
 
@@ -190,7 +190,7 @@ vscode.Event<GroveRoot>
 
 ### onDidDrop
 
-Fires when a root's folder is gone and the root is disposed. A feature clears what it set against that root.
+Fires when the window releases a root or its collection disappears. A feature clears what it set against that root.
 
 #### Type
 
@@ -200,7 +200,9 @@ vscode.Event<GroveRoot>
 
 ## GroveRoot
 
-One folder's `discovery` (`CultivarDiscovery`), its `lifecycle` (`BuildLifecycle<ProbePayload>`, whose `ready` gates every feature), its `index` (`ConceptIndex`), its `results` (`GateResults`, the run of the `@Quality Gate` kept for each `@Quality Gate - Tier`), and `running`, whether a run it started is in flight. A build that succeeds runs the fast tier. Each `@Quality Gate - Tier` has one run in flight at a time, and a request during a run queues one more.
+One folder’s `discovery` (`CultivarDiscovery`), its `lifecycle` (`BuildLifecycle<ProbePayload>`) and its `index` (`ConceptIndex`) serve features that follow saved names. `results` (`GateResults`) holds the current versions and the runs that match them. `running` (`GateTier[]`) names the tiers in flight in this window.
+
+The root polls for commits and results independently of index builds. A new shared commit or private snapshot requests the fast tier. Each tier can have one run in flight and one more queued.
 
 ### runGate
 

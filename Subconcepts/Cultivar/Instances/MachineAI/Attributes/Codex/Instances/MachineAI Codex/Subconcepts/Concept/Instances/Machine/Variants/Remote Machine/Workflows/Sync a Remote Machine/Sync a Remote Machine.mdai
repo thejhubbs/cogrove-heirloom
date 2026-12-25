@@ -8,7 +8,7 @@ Update this `@Grove` on a `@Remote Machine` to the latest commit on the `@Main B
 
 ### `@Grove Access`
 
-An `@Agent` uses `@Grove Access` to install the software a `@Release` needs on the `@Remote Machine`.
+A `@Release` can require new software on the `@Remote Machine`.
 
 ---
 

@@ -18,7 +18,9 @@ Each place a word of `term` is written in a file the `@Grove` lists, in path ord
 
 The `place` of a row in an `@Mdai File` is as `@System Term Py Module Wrapper - Mention - place` has it, and `artifact` throughout an `@Artifact`. In a `@Code File` it is `comment`, `string`, `string in test` or `name`, and in any other text file it is `plain file`. In each of them a word alone in backticks is `backticks`, and one inside a longer name is `name`. Each file a program writes is left out: a `@Probe Cache` output and a package lock.
 
-A word between quote marks is listed as `quoted` where it stands in prose, an `@Mdai Heading`, a `@Comment` or a plain file. A string that holds only the word is a `string`, since those quote marks are its own. The words a `@System Term` lists in its own file are left out.
+A word between double quotation marks takes `quoted` in prose, an `@Mdai Heading`, a `@Comment` or a plain file. In an `@Artifact` the place stays `artifact`. Quotation marks around a string in code belong to the string.
+
+In a file named `<Word> as a System Term.mdai`, the listing omits every match marked `@System Term Py Module Wrapper - Mention - quoted`. This covers the lines of words and can also hide a word between marks in an explanation.
 
 ### Use
 

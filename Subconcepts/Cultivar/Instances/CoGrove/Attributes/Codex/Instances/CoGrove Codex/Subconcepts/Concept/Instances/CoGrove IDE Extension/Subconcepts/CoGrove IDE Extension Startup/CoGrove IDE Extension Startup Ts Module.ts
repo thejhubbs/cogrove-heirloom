@@ -31,25 +31,30 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	const roots = new RootKeeper(logger);
 	context.subscriptions.push(roots);
 
-	// The root of the file in view, or else of the first folder of the window that is a `@Grove`.
-	const activeRoot = async (): Promise<GroveRoot | undefined> => {
-		const document = vscode.window.activeTextEditor?.document;
-		const root = document === undefined ? undefined : await roots.rootFor(document);
-		if (root !== undefined) {
-			return root;
+	// Only a window with no active document can choose a folder on its own.
+	const activeRoot = async (document: vscode.TextDocument | undefined): Promise<GroveRoot | undefined> => {
+		if (document !== undefined) {
+			return roots.rootFor(document);
 		}
 		for (const folder of vscode.workspace.workspaceFolders ?? []) {
-			const folderRoot = await roots.rootForFolder(folder.uri.fsPath);
-			if (folderRoot !== undefined) {
-				return folderRoot;
+			if (folder.uri.scheme !== "file") {
+				continue;
+			}
+			const root = await roots.rootForFolder(folder.uri.fsPath);
+			if (root !== undefined) {
+				return root;
 			}
 		}
 		return undefined;
 	};
 	const runFull = async (): Promise<void> => {
-		const root = await activeRoot();
+		const document = vscode.window.activeTextEditor?.document;
+		const root = await showActiveRoot(document);
 		if (root === undefined) {
-			void vscode.window.showInformationMessage("No `@Grove` holds the file in view or a folder of this window.");
+			const reason = document === undefined
+				? "No folder in this window belongs to a Grove."
+				: "No Grove found for the active document. Check that its worktree contains Subconcepts/Cultivar/Instances.";
+			void vscode.window.showInformationMessage(`Cannot run Quality Gate. ${reason}`);
 			return;
 		}
 		channel.show(true);
@@ -64,17 +69,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	});
 	context.subscriptions.push(statusBar);
 	let shown: GroveRoot | undefined;
-	const showActiveRoot = async (): Promise<void> => {
-		shown = await activeRoot();
+	// A folder can disappear or return without a tab change. A request
+	// refreshes the verdict for the same root it is about to check.
+	const showActiveRoot = async (document = vscode.window.activeTextEditor?.document): Promise<GroveRoot | undefined> => {
+		const root = await activeRoot(document);
+		if (document !== vscode.window.activeTextEditor?.document) {
+			return root;
+		}
+		shown = root;
 		statusBar.show({
 			groveFolderRoot: shown?.discovery.groveFolderRoot,
 			view: shown === undefined ? undefined : viewOf(shown.results),
-			running: shown?.running ?? false,
+			running: shown?.running ?? [],
 		});
+		return root;
 	};
 	context.subscriptions.push(
-		vscode.commands.registerCommand(RUN_QUALITY_GATE_COMMAND, () => void runFull()),
+		vscode.commands.registerCommand(RUN_QUALITY_GATE_COMMAND, runFull),
 		vscode.window.onDidChangeActiveTextEditor(() => void showActiveRoot()),
+		vscode.workspace.onDidChangeWorkspaceFolders(() => void showActiveRoot()),
 		roots.onDidDrop(() => void showActiveRoot()),
 		roots.onDidGate((root) => {
 			if (root === shown) {

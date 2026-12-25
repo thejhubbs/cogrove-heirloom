@@ -4,17 +4,50 @@ How each `@Py Script` and `@Py Service` of a `@Grove` is run from the terminal: 
 
 ---
 
-## Install
+## Before Installation
+
+In a fresh clone, the first file Python runs must already come from the commit. Define `grove_from_commit` in Bash or Zsh at the `@Grove` `@Folder - Root`, outside any virtual environment. Substitute `python3` for `python` where needed.
 
 ```bash
-pip install --user .
+grove_from_commit() {
+    local commit launcher
+    commit=$(git rev-parse --verify HEAD) &&
+    launcher=$(git cat-file blob "${commit}:pycli_launcher.py") &&
+    case "$launcher" in
+        '# Grove Python launcher 1'$'\n'*) true ;;
+        *) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;;
+    esac &&
+    python -I -c "$launcher" --from-clone "$commit" "$@"
+}
 ```
 
-Once per `@Machine`, from any `@Grove`. Copies `pycli_launcher.py` into site-packages as the `pycli` console script. The launcher is stdlib. The packages of each `@Grove` are installed into its own `.venv` by `pycli install_dependencies_py_script`. Non-editable on purpose: the launcher keeps the path of no `@Grove`, so it survives one moving and serves each `@Grove` on the `@Machine`. `-e` would tie `pycli` to one folder again.
+Each call chooses the current commit once. `@Git` supplies `pycli_launcher.py` at that id. The first line `# Grove Python launcher 1` identifies a launcher that understands `--from-clone`. Stop before running an older launcher. It could open the saved entry. `-I` starts Python without the working folder or an inherited `PYTHONPATH` on its import path. The launcher takes the same id into `## Grove Resolution`. Only this direct invocation accepts `--from-clone`.
 
-Where the `@Operating System` manages its own Python, `pip` refuses a user install with `externally-managed-environment`, and `pip install --user --break-system-packages .` is the `@Command - Line`. The override is safe here: the install adds one stdlib launcher to the user site and no package the `@Operating System` owns. `@Check a Grove` prints whichever `@Command - Line` the `@Machine` needs.
+```bash
+grove_from_commit operating_system_py_script
+grove_from_commit check_a_grove_py_script
+grove_from_commit install_dependencies_py_script
+```
 
-`python py_entry.py install_dependencies_py_script` from the `@Grove` `@Folder - Root` creates the `.venv` of that `@Grove` before `pycli` is on PATH.
+`@Install a Grove Skill` gives the order and prerequisites. The last line creates the `.venv` of this `@Grove`. `grove_from_commit` also works with a `.venv` already in place.
+
+---
+
+## Install
+
+Install `pycli` once per `@Machine`. Before replacing a shared launcher, check that the latest commit of each `@Grove` it serves has the entry described in `## Grove Resolution`. This launcher refuses an older entry. An older launcher still opens the saved `py_entry.py`.
+
+Use the line from `@Check a Grove - Checks - launcher` for the Python of the `@Machine`. With `grove_from_commit` defined as in `## Before Installation`, the usual install takes this form.
+
+```bash
+grove_from_commit --install-launcher
+```
+
+Where the `@Operating System` marks its Python as externally managed, the line adds `--break-system-packages`. The install still targets the user site. Run it outside any virtual environment.
+
+The committed `py_entry.py` gives `python -m pip install --user` a temporary folder holding only `pyproject.toml` and `pycli_launcher.py` from that commit. The folder goes away after pip exits. The non-editable install copies just the launcher into site-packages and puts the `pycli` console script in the user scripts folder. The launcher needs only the standard library and `@Git`. It keeps no path to a `@Grove`.
+
+Check `pycli --help` from the installed `@Grove`. A call from another folder can use `pycli -C "<path>" --help`.
 
 ---
 
@@ -24,7 +57,7 @@ What `pycli` runs: a `@Py Script` as `<name>_py_script`, or a `@Py Service` as `
 
 ### Line
 
-A `@Command - Line` that `pycli` begins. `pycli` is not a `@Py Script`: its output and exit code are the dispatched file's, not JSON of its own. `py_entry.py` calls `py_cli_py_module.dispatch()` directly.
+A `@Command - Line` that `pycli` begins. `pycli` is not a `@Py Script`: its output and exit code are the dispatched file's, not JSON of its own. `py_entry.py` calls `@Py CLI Py Module Wrapper - dispatch`.
 
 #### Use
 
@@ -44,7 +77,7 @@ pycli
 
 ###### Values
 
-A directory. The walk of `## Grove Resolution` starts there; the default is the current directory. `pycli_launcher.py` reads it, so `python py_entry.py` does not take it.
+A directory. `## Grove Resolution` starts there. Omit `-C` to start in the current directory. Only a leading `-C` belongs to `pycli_launcher.py`.
 
 ##### py_cli_command
 
@@ -64,9 +97,13 @@ The dispatched file's exit code, forwarded verbatim. Exit 1 with a message on st
 
 ## `@Grove` Resolution
 
-`pycli` finds its `@Grove` the way `git` finds `.git`: it walks up from the current directory to the nearest one holding `py_entry.py` and `py_bootstrap.py`, then runs the `py_entry.py` found there with the `.venv` Python of that `@Grove` when that file exists, and with the launcher's Python otherwise. `py_entry.py` repeats that choice, so an older launcher still ends up in the `.venv`. When the `@Grove` has no `.venv`, `py_entry.py` refuses every `@Py Script` and `@Py Service` except `operating_system_py_script`, `install_dependencies_py_script` and `check_a_grove_py_script`, which run on the Python of the `@Machine`. On a Python older than the floor `.python-version` holds, `py_entry.py` runs nothing, and says which Python it ran on and which one the `@Grove` needs. `pycli -C <path> <py_cli_command>` starts the walk at `<path>` and runs the `@Py Script` or `@Py Service` as if started there. Outside any `@Grove` it exits 1 and names `-C`.
+`pycli_launcher.py` asks `@Git` for the nearest `@Version Control Worktree` from the starting directory. The installed launcher takes its current commit. Under `## Before Installation` the launcher uses the commit that supplied it. A `@Work Grove` has its own commit. A missing or unrecognized entry stops the call there, even when a parent folder holds a `@Grove` too.
 
-Each dispatched file runs as a child process with `PYTHONPATH` set to the `@Grove` `@Folder - Root`, so its `import py_bootstrap` resolves to the copy in this `@Grove` — never to the copy in another.
+The launcher reads `py_entry.py` at that commit. The first line `# Grove Python entry 1` identifies a file that supplies `start`. Call it with the working folder (`root`), full commit id (`commit`), starting directory (`cwd`) and remaining arguments (`argv`).
+
+The entry makes a separate copy of the regular files of the commit under `.cache/pycli/<run>/<commit>/`. It uses the working folder’s `.venv/bin/python` when present. Without it, only `operating_system_py_script`, `install_dependencies_py_script` and `check_a_grove_py_script` can run on the launcher’s Python. The copy’s `.python-version` sets the minimum version.
+
+Running `python py_entry.py` directly opens the saved file and its neighbors. Only the launcher reads the committed entry before any code of the chosen `@Grove` runs.
 
 ---
 
@@ -74,25 +111,43 @@ Each dispatched file runs as a child process with `PYTHONPATH` set to the `@Grov
 
 On each call, `@Py CLI` takes the definition and implementation of each `## Command` from the current commit in the chosen `@Grove`. A `## Command` can work on `@Version Control - Uncommitted` changes.
 
-`@Py CLI` walks the tree of every `@Cultivar` for each `@Py Script Wrapper` and maps the `@Py Script` beside it under its `@Concept - Programmatic Name`.
+The copy supplies the `@Cultivar`s to search, each `@Py Script Wrapper` and `@Py Service Wrapper` to list, and the executable beside it. Commit a new executable with its `@Executable Wrapper` to make it available by `@Concept - Programmatic Name`. Help, accepted arguments and defaults come from the same copy.
 
-Adding a `@Py Script` to `@Py CLI` is as easy as adding a `@Concept` with a `@Py Script Wrapper` `@Facet`.
+`@Py CLI Py Module Wrapper - child_env` sets `PYTHONPATH` to that copy so `py_bootstrap` can find its imports there. `@Py File Standard - Folder Root` keeps the working files, settings and results in the chosen `@Grove`.
 
-It finds each `@Py Service Wrapper` in the same walk, and starts the `@Py Service` beside it the way it runs a `@Py Script`. A service stays up, so the list holds each one apart from each `@Py Script`.
+The launcher waits for the `@Py Script` or `@Py Service` to exit before removing its copy. A call already running keeps its code through a later commit.
+
+---
+
+## Starting a New Call
+
+Each new `## Command` begins at `## Grove Resolution`, even when both calls work in the same folder. Give the launcher the destination. A commit made since the caller started is already available there. The caller keeps using its own version.
+
+When the caller waits, `@Py CLI Py Module Wrapper - run_command` runs `python -I` on the caller’s copy of `pycli_launcher.py` in the destination folder. It clears the caller’s Python import path first. `@Create a Grove Py Module Wrapper - run_py_script` uses this for each step of `@Install What Arrived` after a merge.
+
+A start that can outlive the caller needs a lasting path. `@Install Dependencies - Virtualenv` puts the launcher beside the Python of that `@Grove`. Start it from the `@Grove` `@Folder - Root`.
+
+```text
+.venv/bin/python -I .venv/bin/pycli_launcher.py <py_cli_command> [args...]
+```
+
+That file holds only the launcher. Each start reads the entry at the current commit. After a change to the launcher itself, repeat `@Install Dependencies` in each affected folder.
 
 ---
 
 ## Extension Consumer Contract
 
-`@CoGrove IDE Extension` invokes `@Py CLI` directly via `py_entry.py` (without requiring the `pycli` shim on PATH) to run `@System Probe` and the `@Quality Gate`:
+`@CoGrove IDE Extension - Assets Table - Bundle Script` includes `pycli_launcher.py` as text in the installed extension. The extension passes that text to `python -I -c` as one argument. The editor needs Python and `@Git` on PATH. It can run without an installed `pycli`.
 
-```bash
-python py_entry.py system_probe_py_script
-python py_entry.py quality_gate_py_script --tier fast
-python py_entry.py quality_gate_py_script --tier full
+The working directory is the folder `@CoGrove IDE Grove Root` chose. Each call begins again at `## Grove Resolution` with that worktree’s current commit.
+
+```text
+python -I -c <bundled launcher> system_probe_py_script --on-disk
+python -I -c <bundled launcher> quality_gate_py_script --tier fast
+python -I -c <bundled launcher> quality_gate_py_script --tier full
 ```
 
-`py_entry.py` is the file the `pycli` launcher runs, at the `@Grove` `@Folder - Root`; the extension passes that `@Folder - Root` as the working directory. Each covers the full `@Cultivar - Ecosystem`, not the slice of a single `@Cultivar`.
+`--on-disk` asks the committed `@System Probe` to index what the author saved. The `@Quality Gate` keeps its results in the working folder.
 
 ---
 
@@ -116,7 +171,7 @@ Use the Python that installed the launcher. Check `python -m pip show -f py-cli`
 
 #### Description
 
-What `pip install --user .` reads to install `pycli` (`## Install`). Its `requires-python` is written by `@Install Dependencies - Floors`. It also holds settings for `@Py Module Test - Collection` and `@Py Linter`.
+What pip reads from the temporary folder under `## Install`. Its `requires-python` is written by `@Install Dependencies - Floors`. It also holds settings for `@Py Module Test - Collection` and `@Py Linter`.
 
 ### Entry
 
@@ -126,7 +181,7 @@ What `pip install --user .` reads to install `pycli` (`## Install`). Its `requir
 
 #### Description
 
-The file `pycli` runs in the `@Grove` it finds.
+The entry that prepares and starts the copy in `## Grove Resolution`. Before installation it can also prepare the package under `## Install`.
 
 ### Bootstrap
 
@@ -136,7 +191,7 @@ The file `pycli` runs in the `@Grove` it finds.
 
 #### Description
 
-Names the `@Grove` `@Folder - Root` for each process, and finds each `@Py Module` and `@Py Script` by its `@Concept - Programmatic Name` through `@Py Module Probe Cache` and `@Py Script Probe Cache`.
+Identifies the working folder, code folder and commit in each process. Finds each `@Py Module` and `@Py Script` by its `@Concept - Programmatic Name` through `@Py Module Probe Cache` and `@Py Script Probe Cache`.
 
 ### Launcher
 
@@ -146,4 +201,4 @@ Names the `@Grove` `@Folder - Root` for each process, and finds each `@Py Module
 
 #### Description
 
-The `pycli` console script that `## Install` copies into site-packages.
+The launcher that `## Install` copies into site-packages. `## Starting a New Call` uses the same file from the running copy or the local `.venv`. Its `read_entry` checks the first line of the committed entry before returning the file.

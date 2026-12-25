@@ -15,6 +15,8 @@ import prepare_an_agent_py_module
 import prepare_an_agent_py_script
 import start_a_session_py_module
 import user_profile_py_module
+import version_control_py_module
+import version_control_repository_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -172,6 +174,7 @@ def test_a_heirloom_left_on_the_main_branch_is_named(tmp_path, monkeypatch) -> N
 	orchard = tmp_path / "Orchard"
 	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
 	_grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
+	_commit_orchard(orchard)
 	payload, warnings = _folder()
 	assert payload["orchard"] == {"place": "heirloom_grove", "path": str(orchard.resolve()), "name": orchard.name}
 	assert payload["folder"]["kind"] == "primary_grove"
@@ -190,6 +193,9 @@ def test_the_heirloom_and_another_grove_read_the_same_machine_purpose(tmp_path, 
 	(orchard / "Bakery Orchard.mdai").write_text(spec, encoding="utf-8")
 	(orchard / "Bakery Orchard Charter.mdai").write_text(purpose, encoding="utf-8")
 	(orchard / "Other Charter.mdai").write_text("Another purpose", encoding="utf-8")
+	_commit_orchard(orchard)
+	charter = orchard_py_module.charter_path(orchard)
+	charter.write_text("Bake for delivery.", encoding="utf-8")
 	for root, place in ((sandbox, "inside_groves"), (work, "inside_groves"), (heirloom, "heirloom_grove")):
 		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 		payload, warnings = _folder()
@@ -197,6 +203,8 @@ def test_the_heirloom_and_another_grove_read_the_same_machine_purpose(tmp_path, 
 		assert payload["orchard"]["name"] == "Bakery Orchard"
 		assert payload["files"] == {"Bakery Orchard": spec, "Bakery Orchard Charter": purpose}
 		assert warnings == []
+	version_control_py_module.commit_paths([charter.name], root=orchard, message="Deliver bread")
+	assert _folder()[0]["files"]["Bakery Orchard Charter"] == "Bake for delivery."
 
 
 def test_an_empty_orchard_charter_is_optional_and_an_unreadable_one_gives_a_warning(tmp_path, monkeypatch) -> None:
@@ -206,15 +214,18 @@ def test_an_empty_orchard_charter_is_optional_and_an_unreadable_one_gives_a_warn
 	spec = "# Workshop\n\nEach project has its own tools.\n"
 	orchard_py_module.spec_path(orchard).write_text(spec, encoding="utf-8")
 	charter = orchard_py_module.charter_path(orchard)
+	_commit_orchard(orchard)
 	payload, warnings = _folder()
 	assert payload["files"] == {"Workshop": spec}
 	assert warnings == []
 	charter.write_text("  \n", encoding="utf-8")
+	version_control_py_module.commit_paths([charter.name], root=orchard, message="Leave the charter blank")
 	payload, warnings = _folder()
 	assert payload["files"] == {"Workshop": spec}
 	assert warnings == []
 
 	charter.write_bytes(b"\xff")
+	version_control_py_module.commit_paths([charter.name], root=orchard, message="A broken charter")
 	payload, warnings = _folder()
 	assert payload["files"] == {"Workshop": spec}
 	assert len(warnings) == 1
@@ -226,11 +237,13 @@ def test_the_named_charter_survives_a_missing_or_unreadable_spec(tmp_path, monke
 	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
 	_grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
 	orchard_py_module.charter_path(orchard).write_text("Try new tools here.", encoding="utf-8")
+	_commit_orchard(orchard)
 	payload, warnings = _folder()
 	assert payload["files"] == {"Workshop Charter": "Try new tools here."}
 	assert warnings == []
 	spec = orchard_py_module.spec_path(orchard)
 	spec.write_bytes(b"\xff")
+	version_control_py_module.commit_paths([spec.name], root=orchard, message="A broken spec")
 	payload, warnings = _folder()
 	assert payload["files"] == {"Workshop Charter": "Try new tools here."}
 	assert len(warnings) == 1
@@ -241,7 +254,10 @@ def test_the_orchard_spec_cannot_replace_another_bundled_file(tmp_path: Path) ->
 	spec = _write(tmp_path, rel="Workshop.mdai", text="Machine")
 	files = {"Workshop": "Application"}
 	warnings = []
-	prepare_an_agent_py_module._bundle_named_file(spec, files=files, warnings=warnings)
+	_commit_orchard(tmp_path)
+	prepare_an_agent_py_module._bundle_named_file(
+		spec, source=prepare_an_agent_py_module.CommittedFiles(root=tmp_path), files=files, warnings=warnings
+	)
 	assert files == {"Workshop": "Application"}
 	assert len(warnings) == 1
 	assert str(spec) in warnings[0]
@@ -403,6 +419,10 @@ def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_gr
 	declaration.write_text(before.replace(f"/{old}.mdai", f"/{name}.mdai"), encoding="utf-8")
 	spec = _write(test_grove, rel=f"{name}.mdai", text=f"# {name}\n\nBread for the whole street.\n")
 	_write(test_grove, rel="README.md", text="Old promises.\n")
+	before_commit = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
+	assert before_commit["application"] == old
+	assert name not in before_commit["files"]
+	version_control_py_module.commit_paths([declaration.relative_to(test_grove).as_posix(), spec.name], message="Name the bakery")
 	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	assert payload["application"] == name
 	assert payload["files"][name] == spec.read_text(encoding="utf-8")
@@ -411,11 +431,13 @@ def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_gr
 	assert f"{name} Charter" not in payload["files"]
 
 	charter = _write(test_grove, rel=f"{name} Charter.mdai", text=f"# {name} Charter\n\n---\n\n## Dream\n\nBread.\n")
+	assert charter.stem not in _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)["files"]
+	version_control_py_module.commit_paths([charter.name], message="Set the bakery's purpose")
 	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	assert payload["files"][charter.stem] == charter.read_text(encoding="utf-8")
 
 
-def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+def test_each_agent_reads_the_last_commit_and_only_its_harness(test_grove: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
 	def opening(*args, **kwargs):
 		pytest.fail("an agent preparing to work repeated a duty of the live opening")
 
@@ -431,6 +453,7 @@ def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkey
 	standard.write_text(edited, encoding="utf-8")
 	# The harness can dispatch a reviewer without setting a Python dispatch depth.
 	reviewer = _prepare_file(test_grove, capsys=capsys)
+	version_control_py_module.commit_paths([standard.relative_to(test_grove).as_posix()], message="Read the menu")
 	monkeypatch.setenv("_DISPATCH_AN_AGENT_DEPTH", "2")
 	monkeypatch.delenv("CODEX_THREAD_ID")
 	monkeypatch.setenv("CLAUDE_CODE_CHILD_SESSION", "nested")
@@ -444,10 +467,30 @@ def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkey
 		assert "bring_staging_in" not in payload
 		assert "Start a Session Skill" not in payload["files"]
 		assert payload["files"]["Prepare an Agent Skill"]
-		assert payload["files"]["Agent Standard"] == (original if path == first else edited)
+		assert payload["files"]["Agent Standard"] == (original if path in (first, reviewer) else edited)
 		assert payload["folder"]["path"] == str(test_grove)
 		harness = "Codex Harness" if path in (first, reviewer) else "Claude Code Harness"
 		assert [key for key in payload["files"] if key.endswith(" - At Startup")] == [f"{harness} - At Startup"]
+
+
+def test_the_autoload_list_and_harness_section_come_from_the_same_commit(test_grove: Path) -> None:
+	def files() -> dict:
+		return prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})["files"]
+
+	wrapper = next(test_grove.rglob("Prepare an Agent Py Script Wrapper.mdai"))
+	harness = next(test_grove.rglob("Codex Harness.mdai"))
+	before = files()
+	section = "Codex Harness - At Startup"
+	wrapper.write_text(wrapper.read_text().replace("`@Agent Standard`", "`@Agent Standard - Dispatch Brief`"))
+	harness.write_text(harness.read_text().replace("## At Startup\n", "## At Startup\n\nRead the menu.\n"))
+	assert files() == before
+	version_control_py_module.commit_paths(
+		[path.relative_to(test_grove).as_posix() for path in (wrapper, harness)], message="Change both instructions"
+	)
+	after = files()
+	assert "Agent Standard" not in after
+	assert after["Agent Standard - Dispatch Brief"].startswith("## Dispatch Brief")
+	assert "Read the menu." in after[section] and after[section] != before[section]
 
 
 # ---------------------------------------------------------------------------
@@ -455,6 +498,12 @@ def test_each_agent_reads_the_edit_and_only_its_harness(test_grove: Path, monkey
 # ---------------------------------------------------------------------------
 
 _IN_HARNESS = {"IN_THE_HARNESS": "1"}
+
+
+def _commit_orchard(root: Path) -> None:
+	version_control_repository_py_module.start_repository("main", root=root)
+	_write(root, rel=".gitignore", text="Attributes/\nSubconcepts/\n")
+	version_control_py_module.commit_paths(["."], message="Open the orchard", root=root)
 
 
 def _prepare_file(root: Path, *, capsys) -> Path:

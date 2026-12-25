@@ -12,7 +12,7 @@ import { … } from "pycli_invoke_ts_module";
 
 ## invokePyScript
 
-Spawns `python py_entry.py <pyScript> <args...>` with `groveFolderRoot` as cwd and returns the parsed one-shot JSON stdout as `T`. Throws `InvokeError` on spawn failure, non-JSON stdout, a parsed `{ error }` envelope, or envelope-free JSON with an exit that `payloadExitCodes` does not hold.
+Runs the launcher bundled under `@Py CLI - Extension Consumer Contract` with `groveFolderRoot` as the working directory and returns the parsed one-shot JSON stdout as `T`. Throws `InvokeError` on spawn failure, non-JSON stdout, a parsed `{ error }` envelope, or envelope-free JSON with an exit that `payloadExitCodes` does not hold.
 
 ### Use
 
@@ -49,7 +49,7 @@ string
 
 ##### Description
 
-The `@Grove` `@Folder - Root`, as an absolute path: the `@Folder` that holds `py_entry.py`.
+The absolute path of the working `@Grove` chosen by the caller. The launcher takes `py_entry.py` from its current commit.
 
 ##### Required
 

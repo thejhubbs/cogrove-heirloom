@@ -21,7 +21,8 @@ runProbe(
 	<groveFolderRoot>,
 	{
 		pythonCommand: <pythonCommand>,
-		onDisk: <onDisk>
+		onDisk: <onDisk>,
+		refreshTsPaths: <refreshTsPaths>
 	}
 )
 ```
@@ -32,7 +33,7 @@ runProbe(
 
 ##### Description
 
-The `@Grove` `@Folder - Root` as an absolute path: the `@Folder` that holds `py_entry.py`.
+The absolute path of the working `@Grove` chosen by the caller.
 
 ##### Positional
 
@@ -56,7 +57,21 @@ string
 
 ##### Description
 
-Read the files on disk, including saved drafts.
+Read names and contents from the working folder, including uncommitted changes.
+
+##### Type
+
+boolean
+
+##### Default
+
+false
+
+#### refreshTsPaths
+
+##### Description
+
+Refresh the editor’s local TypeScript map with the same scan. Requires `onDisk`.
 
 ##### Type
 

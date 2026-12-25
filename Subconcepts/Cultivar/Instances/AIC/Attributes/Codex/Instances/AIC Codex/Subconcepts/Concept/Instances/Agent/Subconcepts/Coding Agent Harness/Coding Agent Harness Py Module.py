@@ -8,26 +8,23 @@ from mdai_file_py_module import MdaiError, MdaiFile
 import py_lib_py_module
 
 
-_FOLDER = Path(__file__).resolve().parent
-_RELATIVE_FOLDER = _FOLDER.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
-_SPEC = _FOLDER / "Coding Agent Harness.mdai"
-
-
 class CodingAgentHarnessError(RuntimeError):
 	pass
 
 
 def supported_instances() -> dict[str, Path]:
 	try:
-		support = MdaiFile.from_path(_SPEC).get_mdai_heading("Support")
-	except (OSError, MdaiError) as error:
+		with py_lib_py_module.one_commit() as source:
+			spec = source.named("Coding Agent Harness.mdai")
+			support = MdaiFile.from_text(source.read_text(spec)).get_mdai_heading("Support")
+	except (OSError, MdaiError, RuntimeError, UnicodeError) as error:
 		raise CodingAgentHarnessError("Cannot read `@Coding Agent Harness - Support`") from error
 	instances = {}
 	for name in CONCEPT_REFERENCE_RE.findall(support.mdai_heading_body_text):
 		if not is_concept_name_shape(name) or name in instances:
 			raise CodingAgentHarnessError(f"Invalid or repeated harness under Support: {name!r}")
-		path = _FOLDER / "Instances" / name / f"{name}.mdai"
-		if not path.is_file():
+		path = spec.parent / "Instances" / name / f"{name}.mdai"
+		if path.relative_to(source.root).as_posix() not in source.paths:
 			raise CodingAgentHarnessError(f"`@Coding Agent Harness - Support` names a missing harness: {name}")
 		instances[name] = path
 	if not instances:
@@ -42,7 +39,8 @@ def _default(instances: dict[str, Path]) -> Path:
 		raise CodingAgentHarnessError(f"Cannot read the committed harness settings: {error}") from error
 	for name, path in instances.items():
 		title = f"{name} Artifact"
-		artifact = _RELATIVE_FOLDER / path.parent.relative_to(_FOLDER) / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
+		folder = path.parent.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
+		artifact = folder / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
 		try:
 			text = snapshot.read_text(artifact.as_posix())
 			if text is not None and MdaiFile.from_text(text).get_mdai_heading("Default", required=False) is not None:
@@ -64,6 +62,15 @@ def instance_path(*, preference: str | None = None) -> Path:
 		if key in (name.casefold(), name.removesuffix(" Harness").casefold()):
 			return path
 	raise CodingAgentHarnessError(f"Unknown harness {preference!r}. Choose from {', '.join(instances)}")
+
+
+def instance_document(*, preference: str | None = None) -> MdaiFile:
+	with py_lib_py_module.one_commit() as source:
+		path = instance_path(preference=preference)
+		try:
+			return MdaiFile.from_text(source.read_text(path))
+		except (OSError, MdaiError, UnicodeError) as error:
+			raise CodingAgentHarnessError(f"Cannot read `@{path.stem}`") from error
 
 
 def terminal_chat_link(prompt: str, *, preference: str | None = None) -> str | None:

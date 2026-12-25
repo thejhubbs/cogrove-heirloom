@@ -54,7 +54,7 @@ dict
 
 ### launcher
 
-`fail` when `pycli` is off PATH or an editable `py-cli` install is left in a `site-packages` folder; `warn` when the installed `pycli_launcher.py` differs from `root`'s copy in more than line endings, or cannot be found.
+`fail` when `pycli` is off PATH or an editable `py-cli` install is left in a `site-packages` folder. `warn` when the installed `pycli_launcher.py` cannot be found or differs from the commit of this call in more than line endings. The install line under `@Py CLI - Install` works without `pycli`.
 
 ### git
 
@@ -69,6 +69,8 @@ Each warning includes the appropriate `@Command - Line` from `@Version Control B
 ### venv
 
 `fail` when `.venv` is missing, its Python will not start or a declared package is absent or differs from its lock. A missing or stale `requirements.lock` leaves the versions unverified. The detail names the declaring files and gives the install `@Command`.
+
+`warn` when `.venv/bin/pycli_launcher.py` is missing, is a symbolic link or differs from the commit of this call. `@Install Dependencies - Virtualenv` supplies the copy.
 
 ### probe caches
 

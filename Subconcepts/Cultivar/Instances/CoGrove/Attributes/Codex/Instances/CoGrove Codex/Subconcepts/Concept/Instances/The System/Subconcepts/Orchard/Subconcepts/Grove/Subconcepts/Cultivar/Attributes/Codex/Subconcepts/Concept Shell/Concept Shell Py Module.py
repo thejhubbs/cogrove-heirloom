@@ -31,10 +31,10 @@ def nearest_spec_path(
 	return []
 
 
-def concept_shell_problems() -> tuple[dict, ...]:
+def concept_shell_problems(*, paths: frozenset[str] | None = None) -> tuple[dict, ...]:
 	folders: set[tuple[str, ...]] = set()
 	concept_folders_by_name: dict[str, set[tuple[str, ...]]] = {}
-	for line in cultivar_py_module.ecosystem_paths():
+	for line in sorted(paths) if paths is not None else cultivar_py_module.ecosystem_paths():
 		parts = tuple(line.split("/"))
 		folders.update(parts[:i] for i in range(2, len(parts)))
 		if len(parts) >= 2 and parts[-1] == f"{parts[-2]}.mdai":

@@ -140,16 +140,6 @@ The result includes the same `differences`, `settled` and `no_snapshot` fields a
 
 A file changed in the `@Work Grove` still has an uncommitted change in the `@Grove - Primary`, or the private comparison failed. The `reason` names each such file. The `@Work Grove` stays in place.
 
-### linked
-
-#### Means
-
-The `@Work Grove` contains a link to a `@Folder` outside it, so nothing was removed.
-
-#### Keys
-
-The `links` list contains `{"path", "target"}` for each link to an outside folder.
-
 ### remove_refused
 
 #### Means

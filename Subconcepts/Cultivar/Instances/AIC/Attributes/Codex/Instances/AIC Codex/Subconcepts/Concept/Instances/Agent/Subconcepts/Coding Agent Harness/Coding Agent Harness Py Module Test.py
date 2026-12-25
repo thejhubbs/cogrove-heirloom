@@ -8,7 +8,7 @@ import concept_py_module
 import dependency_py_module as dependency
 import install_dependencies_py_module as installer
 import stub_artifacts_py_module
-import version_control_repository_py_module
+import version_control_py_module
 import coding_agent_harness_py_module as harness
 import coding_agent_harness_connector_py_module as connectors
 import coding_agent_harness_detection_py_module as detection
@@ -125,9 +125,27 @@ def test_the_default_guides_each_choice_except_the_running_harness(choices: Path
 	assert detection.detected_instance(env).stem == "Codex Harness"
 
 
+def test_each_use_of_a_harness_follows_its_commit(test_grove: Path) -> None:
+	path = concept_py_module.path_to_file("Codex Harness")
+	text = path.read_text().replace("CODEX_THREAD_ID", "OTHER_THREAD")
+	text = text.replace("`medium`", "`high`").replace("openai.chatgpt", "other.editor")
+	path.write_text(text.replace("https://chatgpt.com/apps", "https://example.org/settings"))
+	assert detection.detected_instance({"CODEX_THREAD_ID": "current"}).stem == path.stem
+	assert models.model_for("Assistant", preference="Codex").effort == "medium"
+	assert extension.extension_id(preference="Codex") == "openai.chatgpt"
+	assert connectors.connectors_address(preference="Codex") == "https://chatgpt.com/apps"
+	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Change the harness")
+	assert detection.detected_instance({"OTHER_THREAD": "current"}) == path
+	assert models.model_for("Assistant", preference="Codex").effort == "high"
+	assert extension.extension_id(preference="Codex") == "other.editor"
+	assert connectors.connectors_address(preference="Codex") == "https://example.org/settings"
+
+
 # A filed harness outside the declaration cannot answer a request.
 def test_only_declared_harnesses_can_be_chosen(spec: Path) -> None:
 	spec.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\nUse `@Codex Harness`.\n")
+	assert harness.instance_path(preference="Claude Code").stem == "Claude Code Harness"
+	_commit_support(spec)
 	assert harness.instance_path(preference="Codex").stem == "Codex Harness"
 	with pytest.raises(harness.CodingAgentHarnessError, match="Unknown harness"):
 		harness.instance_path(preference="Claude Code")
@@ -143,6 +161,7 @@ def test_only_declared_harnesses_can_be_chosen(spec: Path) -> None:
 )
 def test_an_invalid_declaration_stops_the_request(spec: Path, support: str, message: str) -> None:
 	spec.write_text(f"# Coding Agent Harness\n\n---\n\n{support}\n")
+	_commit_support(spec)
 	with pytest.raises(harness.CodingAgentHarnessError, match=message):
 		harness.instance_path(preference="Codex")
 
@@ -150,6 +169,7 @@ def test_an_invalid_declaration_stops_the_request(spec: Path, support: str, mess
 # A support declaration cannot point outside its own Instances collector.
 def test_an_unfiled_harness_cannot_be_selected(spec: Path) -> None:
 	spec.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\n`@Other Harness`\n")
+	_commit_support(spec)
 	with pytest.raises(harness.CodingAgentHarnessError, match="Other Harness"):
 		harness.instance_path(preference="Other")
 
@@ -170,17 +190,18 @@ def _mark(choices: Path, *, name: str) -> None:
 
 
 @pytest.fixture
-def spec(tmp_path: Path, monkeypatch) -> Path:
-	path = tmp_path / "Coding Agent Harness.mdai"
-	monkeypatch.setattr(harness, "_SPEC", path)
-	return path
+def spec(test_grove: Path) -> Path:
+	return concept_py_module.path_to_file("Coding Agent Harness")
+
+
+def _commit_support(spec: Path) -> None:
+	rel = spec.relative_to(py_bootstrap.GROVE_FOLDER_ROOT).as_posix()
+	version_control_py_module.commit_paths([rel], message="Choose which harnesses to support")
 
 
 @pytest.fixture
-def choices(tmp_path: Path, monkeypatch) -> Path:
-	version_control_repository_py_module.start_repository("dev", root=tmp_path)
-	choices = tmp_path / harness._RELATIVE_FOLDER / "Instances"
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+def choices(spec: Path) -> Path:
+	choices = spec.parent / "Instances"
 	_mark(choices, name="Claude Code")
 	_save(choices)
 	return choices

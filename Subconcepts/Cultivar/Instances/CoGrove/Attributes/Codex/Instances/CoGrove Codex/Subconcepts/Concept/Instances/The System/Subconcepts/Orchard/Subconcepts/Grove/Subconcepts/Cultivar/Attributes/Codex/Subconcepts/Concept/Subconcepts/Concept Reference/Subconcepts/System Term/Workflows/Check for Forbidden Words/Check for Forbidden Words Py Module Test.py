@@ -7,6 +7,7 @@ import py_bootstrap
 
 import check_for_forbidden_words_py_module
 import mdai_file_py_module
+import mdai_linter_py_module
 import system_term_py_module
 import version_control_py_module
 
@@ -51,6 +52,41 @@ def test_the_forbidden_word_in_the_notes_is_found(shop: Path) -> None:
 #
 # The clerk changes one file...
 
+def test_a_term_and_the_notes_follow_the_same_commit(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	term = test_grove / _FILED
+	term.parent.mkdir(parents=True, exist_ok=True)
+	term.write_text(_SYSTEM_TERM)
+	notes = test_grove / _NOTES_PATH
+	notes.parent.mkdir(parents=True, exist_ok=True)
+	notes.write_text(_NOTES)
+	first = version_control_py_module.commit_paths([_FILED.as_posix(), _NOTES_PATH], message="Forbid book")
+
+	def warnings(commit: str | None = None) -> list[str]:
+		return [
+			row["word"] for row in check_for_forbidden_words_py_module.check_for_forbidden_words(
+				[_NOTES_PATH], commit=commit
+			)
+		]
+
+	term.write_text(_SYSTEM_TERM.replace('"book"\n', '"book", "tome"\n'))
+	assert warnings() == ["book"]
+	before = mdai_linter_py_module.lint_ecosystem()["findings_by_path"].get(_FILED.as_posix(), [])
+	assert not any(item["code"] == "system-term-word-misplaced" for item in before)
+	version_control_py_module.commit_paths([_FILED.as_posix()], message="File a conflicting term")
+	findings = mdai_linter_py_module.lint_ecosystem()["findings_by_path"][_FILED.as_posix()]
+	assert any(item["code"] == "system-term-word-misplaced" for item in findings)
+
+	term.write_text(_SYSTEM_TERM.split("## Watches")[0] + '## Watches\n\n"book"\n\n---\n\n## Forbids\n\n"tome"\n')
+	writeset = version_control_py_module.commit_paths([_FILED.as_posix()], message="Forbid tome instead")
+	notes.write_text("# Shelf Notes\n")
+	assert warnings() == ["tome"]
+	version_control_py_module.commit_paths([_NOTES_PATH], message="Empty the notes")
+	assert warnings() == []
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", first)
+	assert warnings() == ["book"]
+	assert warnings(writeset) == ["tome"]
+
+
 # An absolute path reads as its `@Grove - Path` does.
 def test_an_absolute_path_is_read_as_its_grove_path(shop: Path) -> None:
 	findings = check_for_forbidden_words_py_module.check_for_forbidden_words(
@@ -59,7 +95,7 @@ def test_an_absolute_path_is_read_as_its_grove_path(shop: Path) -> None:
 	assert [finding["path"] for finding in findings] == [_NOTES_PATH]
 
 
-# The notes kept as an Artifact may quote The User, and are left out.
+# The check skips a file under Artifacts even when the same prose would draw a warning elsewhere.
 def test_an_artifact_is_left_out(shop: Path) -> None:
 	assert check_for_forbidden_words_py_module.check_for_forbidden_words([_ARTIFACT_PATH]) == []
 

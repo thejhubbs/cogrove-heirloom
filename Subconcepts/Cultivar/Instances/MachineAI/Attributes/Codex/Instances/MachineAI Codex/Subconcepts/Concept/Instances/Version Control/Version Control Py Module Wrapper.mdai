@@ -687,7 +687,7 @@ dict[str, bytes]
 
 ## text_at
 
-The text of this file at the given commit, or `None` if the path was absent.
+The UTF-8 text of this file at the given commit, or `None` if the path was absent. Invalid UTF-8 raises `UnicodeDecodeError`.
 
 ### Use
 
@@ -1210,11 +1210,26 @@ Each `@Version Control - Tracked` path in the folder, once and in order.
 
 ```
 tracked_paths(
+	commit=<commit>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
+
+#### commit
+
+##### Description
+
+A commit id to list the paths it holds, without reading the files themselves. Omit it for the paths tracked in the working folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 #### root
 

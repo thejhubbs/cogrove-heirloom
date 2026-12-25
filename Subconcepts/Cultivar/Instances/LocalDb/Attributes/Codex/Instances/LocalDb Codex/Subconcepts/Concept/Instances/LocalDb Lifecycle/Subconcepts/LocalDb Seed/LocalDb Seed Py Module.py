@@ -16,11 +16,11 @@ from localdb_lifecycle_py_module import database
 # Discovery
 # ---------------------------------------------------------------------------
 
-def _probe_seed_targets() -> list[tuple[Path, str]]:
+def _probe_seed_targets(records: list[dict]) -> list[tuple[Path, str, str]]:
 	payload = system_probe_py_module.probe_system(
-		facet=["localdb_seed_data"],
+		facet=["localdb_seed_data"], system_probe_records=records,
 	)
-	targets: list[tuple[Path, str]] = []
+	targets: list[tuple[Path, str, str]] = []
 	for system_probe_record in payload["system_probe_records"]:
 		if system_probe_record.get("structural_error"):
 			continue
@@ -28,7 +28,7 @@ def _probe_seed_targets() -> list[tuple[Path, str]]:
 		if not concept:
 			continue
 		abs_path = py_bootstrap.GROVE_FOLDER_ROOT / system_probe_record["path"]
-		targets.append((abs_path, py_lib_py_module.identifier_from_concept(concept)))
+		targets.append((abs_path, py_lib_py_module.identifier_from_concept(concept), system_probe_record["text"]))
 	return targets
 
 
@@ -68,12 +68,12 @@ def _dedupe_seed_entries(entries: list[dict]) -> tuple[list[dict], int]:
 def _load_seed_rows(
 	seed_path: Path,
 	*,
+	text: str,
 	col_meta: dict[str, dict],
 	limit: int | None = None,
 ) -> tuple[list[dict], int, int]:
 	try:
-		with open(seed_path, "r", encoding="utf-8") as f:
-			entries = json.load(f)
+		entries = json.loads(text)
 	except json.JSONDecodeError as exc:
 		raise ValueError(f"Invalid JSON in seed file '{seed_path}': {exc}") from exc
 
@@ -135,17 +135,20 @@ def seed(
 	if limit is not None and limit < 1:
 		raise ValueError(f"limit must be 1 or more, got {limit}.")
 
+	records = system_probe_py_module.scan_system_probe_records(include_text=True)
+	database_table_meta = localdb_connection_py_module.collect_database_table_metadata(system_probe_records=records)
+	targets = _probe_seed_targets(records)
+
 	def seed_callback(
 		*,
 		conn: sqlite3.Connection,
 		database_table: str | None,
 		limit: int | None,
 	) -> dict:
-		database_table_meta = localdb_connection_py_module.collect_database_table_metadata()
 		results: dict[str, dict] = {}
 		pending: list[tuple[Path, str, list[dict], int, int]] = []
 
-		for seed_path, database_table_name in _probe_seed_targets():
+		for seed_path, database_table_name, text in targets:
 			if database_table is not None and database_table_name != database_table:
 				continue
 			if database_table_name not in database_table_meta:
@@ -161,7 +164,7 @@ def seed(
 				}
 				continue
 			rows, total_entries, duplicates_removed = _load_seed_rows(
-				seed_path, col_meta=database_table_meta[database_table_name], limit=limit
+				seed_path, text=text, col_meta=database_table_meta[database_table_name], limit=limit
 			)
 			pending.append((seed_path, database_table_name, rows, total_entries, duplicates_removed))
 

@@ -18,7 +18,9 @@ The Python of the `@Machine`, the one each `.venv` is made from, has `venv`, whi
 
 ### launcher
 
-`pycli` is on PATH, the installed `pycli_launcher.py` matches the copy of this `@Grove`, and no editable `py-cli` install is left in a `site-packages` folder. An old editable install pins `pycli` to one folder and breaks every other `@Grove`.
+`pycli` is on PATH and the installed `pycli_launcher.py` matches the commit of this call, allowing for line endings. A draft or saved deletion has no effect. An editable `py-cli` install left in a `site-packages` folder pins `pycli` to one folder and breaks every other `@Grove`.
+
+`@Py CLI - Install` gives pip the two committed files it needs. The lines for the launcher, `.venv` and `node_modules/` use `@Py CLI - Before Installation` so each works before `pycli` is on PATH.
 
 ### git
 
@@ -33,6 +35,8 @@ A clone has only the `@Version Control Branch` it was cloned onto, so the detail
 ### venv
 
 `.venv` exists, its Python starts and `requirements.lock` matches `@Dependency - Python Packages`. Each declared distribution must be installed there at its locked version. The check names every file that declares a missing or incompatible package and gives the install `@Command`.
+
+The copy at `.venv/bin/pycli_launcher.py` must match `pycli_launcher.py` from this call’s commit. A warning names the file and gives the `@Install Dependencies` line to refresh it. This copy and the shared launcher under `### launcher` have separate installs.
 
 ### probe caches
 

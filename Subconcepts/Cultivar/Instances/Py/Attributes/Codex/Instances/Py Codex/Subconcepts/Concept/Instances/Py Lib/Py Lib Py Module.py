@@ -4,7 +4,10 @@ import string
 import subprocess
 import sys
 import traceback
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +86,51 @@ ARTIFACTS_COLLECTOR = "Artifacts"
 def is_artifact_path(rel: str) -> bool:
 	prefix = py_bootstrap.CULTIVAR_INSTANCES + "/"
 	return rel.startswith(prefix) and ARTIFACTS_COLLECTOR in rel[len(prefix):].split("/")
+
+
+class CommittedFiles:
+	"""Read names and text from the last commit at the start of one call."""
+
+	def __init__(self, *, root: Path | None = None) -> None:
+		self.root = root or py_bootstrap.GROVE_FOLDER_ROOT
+		if py_bootstrap.CALL_COMMIT is not None and self.root.resolve() == py_bootstrap.GROVE_FOLDER_ROOT:
+			self.commit = py_bootstrap.CALL_COMMIT
+		else:
+			self.commit = version_control_py_module.current_commit(root=self.root)
+
+	@cached_property
+	def paths(self) -> tuple[str, ...]:
+		return tuple(version_control_py_module.tracked_paths(commit=self.commit, root=self.root))
+
+	def named(self, filename: str) -> Path:
+		matches = [path for path in self.paths if path == filename or path.endswith(f"/{filename}")]
+		if len(matches) != 1:
+			raise RuntimeError(f"Expected one {filename} at {self.commit}, found {matches}")
+		return self.root / matches[0]
+
+	def read_text(self, path: Path) -> str:
+		rel = path.relative_to(self.root).as_posix()
+		text = version_control_py_module.text_at(rel, commit=self.commit, root=self.root)
+		if text is None:
+			raise FileNotFoundError(f"Missing {rel} at {self.commit}")
+		return text
+
+
+_current_files: ContextVar[CommittedFiles | None] = ContextVar("current_files", default=None)
+
+
+@contextmanager
+def one_commit() -> Iterator[CommittedFiles]:
+	source = _current_files.get()
+	if source is not None and source.root == py_bootstrap.GROVE_FOLDER_ROOT:
+		yield source
+		return
+	source = CommittedFiles()
+	token = _current_files.set(source)
+	try:
+		yield source
+	finally:
+		_current_files.reset(token)
 
 
 def listed_paths(name: str | None = None) -> list[str]:

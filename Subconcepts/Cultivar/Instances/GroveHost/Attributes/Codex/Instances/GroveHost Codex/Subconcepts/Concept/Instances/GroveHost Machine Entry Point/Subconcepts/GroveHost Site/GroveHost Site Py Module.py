@@ -74,7 +74,7 @@ class GroveHostSiteRecord:
 def _concept_path() -> Path:
 	# This `@Concept`, as a path from the `@Grove` `@Folder - Root`. Each `@Grove`
 	# holds its declaration where the `@Heirloom` does.
-	return Path(__file__).resolve().parent.relative_to(py_bootstrap.GROVE_FOLDER_ROOT)
+	return py_bootstrap.code_path(__file__).parent
 
 
 def _declaration(grove: Path) -> tuple[str, bool]:

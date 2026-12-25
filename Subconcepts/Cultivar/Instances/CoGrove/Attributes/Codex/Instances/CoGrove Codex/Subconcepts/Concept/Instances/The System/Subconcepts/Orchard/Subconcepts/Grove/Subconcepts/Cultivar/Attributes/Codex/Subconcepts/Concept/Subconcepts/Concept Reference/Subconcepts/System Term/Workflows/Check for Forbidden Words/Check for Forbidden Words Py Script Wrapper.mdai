@@ -1,6 +1,6 @@
 # Check for Forbidden Words Py Script Wrapper
 
-List each word a `@System Term` forbids that stands bare in the files given.
+List each word a `@System Term` forbids that stands bare in the files given at the commit chosen for this call.
 
 ---
 

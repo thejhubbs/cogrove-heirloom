@@ -86,8 +86,26 @@ The problems `concept_chains` would raise, one per incoherent name, without rais
 ### Use
 
 ```
-concept_graph_problems()
+concept_graph_problems(
+	paths=<paths>
+)
 ```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+The paths in the `@Cultivar - Ecosystem` to check. Omit to use the working folder.
+
+##### Type
+
+frozenset[str] | None
+
+##### Default
+
+None
 
 ### Returns
 

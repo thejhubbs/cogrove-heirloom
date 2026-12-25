@@ -4,7 +4,7 @@
 
 ## Access Control
 
-In an unforeseen case, an `@Agent` decides what to do by considering the purpose of each limit and what it protects. Within the access limits, an `@Agent` may do whatever the task requires.
+In an unforeseen case, an `@Agent` decides what to do by considering the purpose of each limit and what it protects.
 
 ### Protected
 
@@ -16,9 +16,9 @@ Nobody rewrites or deletes history that others have or build on. A forced `@Vers
 
 Switching the `@Version Control Branch` changes the files for everyone in the `@Grove` at once, so an `@Agent` can switch only before any `@Agent` starts work in the `@Grove`. While the `@Grove` is in use, an `@Agent` never runs `git checkout` or `git switch`.
 
-### Open to an `@Agent`
+### Using a `@Workflow`
 
-An `@Agent` may perform any other operation the task requires without asking permission, including a `@Version Control Remote - Push` without force. If `@The System` provides a `@Workflow` for an operation, the `@Agent` must use it because it runs checks that a direct `@Command - Line` would skip.
+Where `@The System` provides a `@Workflow` for an operation, the `@Agent` uses it. A direct `@Command - Line` would skip its checks.
 
 ---
 

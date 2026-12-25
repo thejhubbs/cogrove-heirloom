@@ -263,7 +263,7 @@ bytes
 
 ## files_at
 
-Read all regular files at a commit by id. Supply the location of a separate repository for private history.
+Read every file at a commit by id. Supply the location of a separate repository for private history.
 
 ### Use
 

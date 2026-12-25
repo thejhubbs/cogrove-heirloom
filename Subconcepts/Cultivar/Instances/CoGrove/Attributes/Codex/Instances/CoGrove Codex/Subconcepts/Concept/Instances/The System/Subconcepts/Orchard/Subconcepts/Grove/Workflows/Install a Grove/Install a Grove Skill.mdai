@@ -30,11 +30,13 @@ Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that 
 
 The first install commits the local requirements to `@Artifact History`. Check the name and email for `@Check a Grove - Checks - git identity` before filing them. If they are missing, get them from `@The User`.
 
-From the `@Grove` `@Folder - Root`, `@Command - Run` `python py_entry.py operating_system_py_script`. Use `python3` where needed. If `git ls-files` fails, restore `@Git` on PATH as `@Operating System - Package Manager` directs and check that you are inside the cloned `@Grove`. Retry before collecting declarations. Where Python is too old, install the version `.python-version` names.
+Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python. Where `python` does not answer, substitute `python3` for `python`.
+
+`@Command - Run` `grove_from_commit operating_system_py_script`. If `@Git` cannot find a commit, check that it is on PATH and that you are in the cloned `@Grove`. Where Python is too old, `git show HEAD:.python-version` gives the required version.
 
 ### Read the Check
 
-From the `@Grove` `@Folder - Root`, `@Command - Run` `python py_entry.py check_a_grove_py_script`, which runs where `pycli` does not. It needs a Python as new as `@Py Language - Depends On` asks for. On an older one it checks nothing, and says which Python the `@Grove` needs. The `@Instance` of the `@Operating System` says how to install one where the `@Machine` has none new enough. Where `python` does not answer, `python3` runs it, and the check reports the missing name.
+`@Command - Run` `grove_from_commit check_a_grove_py_script`. It works before `pycli` is installed and while an older launcher is on PATH. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Depends On` asks for.
 
 Before changing the `@Machine`, verify that the finding holds where the work will run. If a check is inconclusive, leave the affected setting alone and tell `@The User` which read-only check would settle it.
 
@@ -45,6 +47,8 @@ Before changing the `@Machine`, verify that the finding holds where the work wil
 ### Clear What Needs Nobody
 
 Clear each finding that needs nobody, and run the check again after each one. Take each `fail` before each `warn`, and what the `@Operating System` installs before what the `@Grove` installs itself, since the `@Grove` runs each `@Command - Line` of its own on what the `@Operating System` gives it.
+
+Use `@Py CLI - Install` for the shared launcher. Before refreshing it, check the entry in every `@Grove` that uses it. Use `grove_from_commit install_dependencies_py_script` for the dependencies of this `@Grove`. The report gives the same calls as self-contained lines.
 
 In a `@Grove` that was cloned and is no `@Heirloom` (`@Orchard - Place`), the finding about the `@Version Control Repository` needs nobody. Each `@Command - Line` it gives makes a `@Version Control Branch` the clone lacks, or puts the folder on a new `@Dev Branch` at the `@Staging Branch`, which is done before any work is made there. A `@Grove` that only runs on a `@Remote Machine` takes no work, so it stays on the `@Main Branch`.
 

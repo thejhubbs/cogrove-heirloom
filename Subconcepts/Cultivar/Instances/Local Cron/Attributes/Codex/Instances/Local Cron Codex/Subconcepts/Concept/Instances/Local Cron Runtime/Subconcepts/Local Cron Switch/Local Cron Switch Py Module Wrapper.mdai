@@ -91,4 +91,4 @@ dict
 
 ### Raises
 
-`ValueError` when turning on inside a `@Work Grove`, naming the `@Grove` it sits in, or when turning on and the `.venv` Python of the `@Grove - Primary` is missing. `@Operating System Py Module Wrapper - OperatingSystemError` as `@Operating System Timer Py Module Wrapper - turn_timer_on` raises it. `RuntimeError` when turning on outside a `@Version Control Repository`.
+`ValueError` when turning on inside a `@Work Grove`, naming the `@Grove` it sits in, or when turning on and either the Python or the launcher from `@Install Dependencies - Virtualenv` is missing. `@Operating System Py Module Wrapper - OperatingSystemError` as `@Operating System Timer Py Module Wrapper - turn_timer_on` raises it. `RuntimeError` when turning on outside a `@Version Control Repository`.

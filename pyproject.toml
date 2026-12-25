@@ -5,7 +5,8 @@ description = "Chartered AI-CLI dispatcher for the CoGrove lineage."
 requires-python = ">=3.14"
 dependencies = []
 
-# `pip install --user .` — non-editable on purpose. The launcher is the only
+# `@Py CLI - Install` gives pip just this file and the committed launcher.
+# The install is non-editable on purpose. The launcher is the only
 # file copied into site-packages; it keeps no path of a `@Grove` and finds the `@Grove`
 # from the current directory on every run. `py_entry.py` and `py_bootstrap.py`
 # stay in the `@Grove` and are never installed. `-e` would tie `pycli` to this

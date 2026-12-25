@@ -2,21 +2,55 @@ import json
 import os
 import subprocess
 import sys
+import venv
 from pathlib import Path
 
 import pytest
 
 import py_bootstrap
+
+import artifact_history_py_module
+import create_a_grove_py_module
 import cultivar_py_module
 import py_cli_py_module
 import py_entry
+import py_lib_py_module
 import pycli_launcher
+import user_profile_py_module
+import version_control_py_module
+import version_control_repository_py_module
+import version_control_worktree_py_module
 
+
+# ---------------------------------------------------------------------------
+# Scenario
+# ---------------------------------------------------------------------------
+
+# The author moves a tool and edits its instructions while other calls
+# are using it. Each call can still work on the files the author saved.
+
+
+# ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+def test_every_dispatchable_executable_wrapper_has_a_definition() -> None:
+	missing = [
+		py_cli_command.concept
+		for py_cli_command in py_cli_py_module.discover_py_cli_commands()
+		if not py_cli_command.definition
+	]
+	assert missing == []
+
+
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
 
 def test_discover_py_cli_commands_reads_siblings_from_the_py_script_wrapper_folder(
 	tmp_path: Path, monkeypatch
 ) -> None:
-	# Nothing here is tracked by git, so a git-backed lookup cannot see it.
+	# The dispatcher reads only the tree supplied for this call.
 	cultivar = tmp_path / "Scratch Cultivar"
 	folder = cultivar / "Scratch Tool"
 	folder.mkdir(parents=True)
@@ -25,7 +59,7 @@ def test_discover_py_cli_commands_reads_siblings_from_the_py_script_wrapper_fold
 		encoding="utf-8",
 	)
 	(folder / "Scratch Tool Py Script.py").write_text("", encoding="utf-8")
-	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda: [cultivar])
+	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
 	py_cli_commands = py_cli_py_module.discover_py_cli_commands()
 
@@ -46,7 +80,7 @@ def test_discover_py_cli_commands_finds_a_py_service_by_its_py_service_wrapper(
 ) -> None:
 	cultivar = tmp_path / "Scratch Cultivar"
 	service = _scratch_service(cultivar, text="")
-	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda: [cultivar])
+	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
 	py_cli_commands = py_cli_py_module.discover_py_cli_commands()
 
@@ -60,15 +94,6 @@ def test_discover_py_cli_commands_finds_a_py_service_by_its_py_service_wrapper(
 			definition="Keeps a scratch thing running.",
 		)
 	]
-
-
-def test_every_dispatchable_executable_wrapper_has_a_definition() -> None:
-	missing = [
-		py_cli_command.concept
-		for py_cli_command in py_cli_py_module.discover_py_cli_commands()
-		if not py_cli_command.definition
-	]
-	assert missing == []
 
 
 def test_print_help_lists_each_definition_beside_its_name(capsys) -> None:
@@ -116,7 +141,7 @@ def test_dispatch_starts_a_service_with_each_argument_after_its_name(
 ) -> None:
 	cultivar = tmp_path / "Scratch Cultivar"
 	_scratch_service(cultivar, text=_SCRATCH_SERVICE)
-	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda: [cultivar])
+	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
 	code = py_cli_py_module.dispatch(
 		["scratch_tool_py_service", "--thing", "Scratch Thing", "--port", "18100"]
@@ -136,7 +161,7 @@ def test_dispatch_returns_a_services_refusal_as_its_own(
 ) -> None:
 	cultivar = tmp_path / "Scratch Cultivar"
 	_scratch_service(cultivar, text=_SCRATCH_SERVICE)
-	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda: [cultivar])
+	monkeypatch.setattr(cultivar_py_module, "iter_peer_cultivars", lambda root: [cultivar])
 
 	code = py_cli_py_module.dispatch(["scratch_tool_py_service", "--thing", "No Such Thing"])
 
@@ -144,18 +169,15 @@ def test_dispatch_returns_a_services_refusal_as_its_own(
 	assert json.loads(capfd.readouterr().out) == {"error": "no thing named No Such Thing"}
 
 
-def test_child_env_prepends_grove_folder_root(monkeypatch) -> None:
+def test_child_env_replaces_inherited_pythonpath(monkeypatch) -> None:
 	monkeypatch.setenv("PYTHONPATH", "elsewhere")
 	entries = py_cli_py_module.child_env()["PYTHONPATH"].split(os.pathsep)
-	assert entries[0] == str(py_bootstrap.GROVE_FOLDER_ROOT)
-	assert entries[1:] == ["elsewhere"]
+	assert entries == [str(py_bootstrap.CODE_FOLDER)]
 
 
 def test_child_env_without_existing_pythonpath(monkeypatch) -> None:
 	monkeypatch.delenv("PYTHONPATH", raising=False)
-	assert py_cli_py_module.child_env()["PYTHONPATH"] == str(
-		py_bootstrap.GROVE_FOLDER_ROOT
-	)
+	assert py_cli_py_module.child_env()["PYTHONPATH"] == str(py_bootstrap.CODE_FOLDER)
 
 
 def test_child_resolves_py_bootstrap_from_this_grove(tmp_path) -> None:
@@ -178,58 +200,6 @@ def test_child_resolves_py_bootstrap_from_this_grove(tmp_path) -> None:
 	assert result.stdout.strip() == str(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
-# A stand-in for a service: it turns back a thing it does not hold, as a
-# service refuses to start, and otherwise prints what it was started with.
-# It ends at once, where a service would stay up.
-_SCRATCH_SERVICE = """import json
-import sys
-
-arguments = sys.argv[1:]
-if arguments[:2] == ["--thing", "No Such Thing"]:
-	print(json.dumps({"error": "no thing named No Such Thing"}))
-	sys.exit(1)
-print(json.dumps(arguments))
-"""
-
-
-def _scratch_service(cultivar: Path, *, text: str) -> Path:
-	folder = cultivar / "Scratch Tool"
-	folder.mkdir(parents=True)
-	(folder / "Scratch Tool Py Service Wrapper.mdai").write_text(
-		"# Scratch Tool Py Service Wrapper\n\nKeeps a scratch thing running.\n",
-		encoding="utf-8",
-	)
-	service = folder / "Scratch Tool Py Service.py"
-	service.write_text(text, encoding="utf-8")
-	return service
-
-
-def _fake_grove(root: Path) -> Path:
-	root.mkdir(parents=True, exist_ok=True)
-	for marker in pycli_launcher.MARKERS:
-		(root / marker).write_text("", encoding="utf-8")
-	return root
-
-
-def test_launcher_finds_nearest_grove_from_a_subfolder(tmp_path: Path) -> None:
-	outer = _fake_grove(tmp_path / "outer")
-	inner = _fake_grove(outer / "Groves/inner")
-	deep = inner / "Subconcepts/Cultivar/Instances"
-	deep.mkdir(parents=True)
-	assert pycli_launcher.find_grove_folder_root(deep) == inner.resolve()
-	assert pycli_launcher.find_grove_folder_root(outer / "Groves") == outer.resolve()
-
-
-def test_launcher_requires_both_markers(tmp_path: Path) -> None:
-	(tmp_path / "py_entry.py").write_text("", encoding="utf-8")
-	assert pycli_launcher.find_grove_folder_root(tmp_path) is None
-
-
-def test_launcher_finds_this_grove_from_its_own_tree() -> None:
-	start = Path(py_cli_py_module.__file__).parent
-	assert pycli_launcher.find_grove_folder_root(start) == py_bootstrap.GROVE_FOLDER_ROOT
-
-
 def test_launcher_split_args_peels_only_a_leading_dash_c() -> None:
 	assert pycli_launcher.split_args(["-C", "x", "book", "--k"]) == (
 		Path("x"),
@@ -250,46 +220,6 @@ def test_launcher_refuses_outside_any_grove(tmp_path: Path, capsys) -> None:
 	assert "-C" in err
 
 
-def test_launcher_runs_the_located_entry_as_if_started_there(
-	tmp_path: Path, capfd
-) -> None:
-	grove = _fake_grove(tmp_path / "grove")
-	(grove / "py_entry.py").write_text(
-		"import os, sys\n"
-		"print(os.getcwd())\n"
-		"print(sys.argv[1:])\n",
-		encoding="utf-8",
-	)
-	sub = grove / "deeper"
-	sub.mkdir()
-	assert pycli_launcher.main(["-C", str(sub), "book", "--flag"]) == 0
-	out = capfd.readouterr().out.splitlines()
-	assert Path(out[0]).resolve() == sub.resolve()
-	assert out[1] == "['book', '--flag']"
-
-
-def _make_venv_python(root: Path) -> Path:
-	path = root / ".venv/bin/python"
-	path.parent.mkdir(parents=True)
-	path.write_text("", encoding="utf-8")
-	return path
-
-
-def test_launcher_prefers_the_venv_python(tmp_path: Path, monkeypatch) -> None:
-	grove = _fake_grove(tmp_path / "grove")
-	venv_py = _make_venv_python(grove)
-	seen: dict[str, object] = {}
-
-	def fake_run(cmd, **kwargs):
-		seen["cmd"] = cmd
-		return subprocess.CompletedProcess(cmd, 0)
-
-	monkeypatch.setattr(pycli_launcher.subprocess, "run", fake_run)
-	assert pycli_launcher.main(["-C", str(grove), "book"]) == 0
-	assert seen["cmd"][0] == str(venv_py)
-	assert seen["cmd"][2:] == ["book"]
-
-
 def test_py_entry_reruns_under_the_venv(tmp_path: Path, monkeypatch) -> None:
 	venv_py = _make_venv_python(tmp_path)
 	seen: dict[str, object] = {}
@@ -306,12 +236,40 @@ def test_py_entry_reruns_under_the_venv(tmp_path: Path, monkeypatch) -> None:
 	assert seen["cmd"][2:] == ["some_py_script"]
 
 
-def _scratch_source(root: Path, *, folder: str, name: str) -> Path:
-	source = root / "Subconcepts/Cultivar/Instances" / folder / name
-	source.parent.mkdir(parents=True)
-	source.write_text("", encoding="utf-8")
-	return source
+def test_py_entry_refuses_without_a_venv(tmp_path: Path, monkeypatch, capsys) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	assert py_entry.main(["some_py_script"]) == 1
+	payload = json.loads(capsys.readouterr().out)
+	assert "install_dependencies_py_script" in payload["error"]
 
+
+def test_py_entry_tells_a_python_below_the_floor_which_python_the_grove_needs() -> None:
+	said = py_entry.below_the_floor((3, 9, 6), floor_text="3.14\n")
+	assert "Python 3.9.6" in said
+	assert "Python 3.14 or newer" in said
+
+
+@pytest.mark.parametrize("version", [(3, 14, 0), (3, 15, 2), (4, 0, 0)])
+def test_py_entry_says_nothing_to_a_python_at_the_floor_or_above(version: tuple) -> None:
+	assert py_entry.below_the_floor(version, floor_text="3.14\n") == ""
+
+
+def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
+	assert py_entry.main(["install_dependencies_py_script"]) == 0
+
+
+def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
+	assert py_entry.main(["check_a_grove_py_script"]) == 0
+	assert py_entry.main(["operating_system_py_script"]) == 0
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
 
 def test_a_moved_file_resolves_from_the_tree(tmp_path: Path) -> None:
 	moved = _scratch_source(tmp_path, folder="New Home", name="Scratch Tool Py Module.py")
@@ -330,6 +288,14 @@ def test_an_unlisted_file_resolves_from_the_tree(tmp_path: Path) -> None:
 	spec = finder.find_spec("scratch_tool_py_script", None)
 	assert spec is not None
 	assert Path(spec.origin) == py_script
+
+
+@pytest.mark.parametrize("outside", ["../open.py", "/drafts/open.py"])
+def test_an_index_cannot_reach_outside_the_code_folder(tmp_path: Path, outside: str) -> None:
+	index = tmp_path / "Module Probe Cache Output.mdai"
+	index.write_text(f"### open_py_module\n\nPath: `{outside}`\n", encoding="utf-8")
+	with pytest.raises(RuntimeError, match="outside the code folder"):
+		py_bootstrap.parse_centralized_module_cache(tmp_path)
 
 
 def test_a_live_cache_entry_wins_without_a_walk(tmp_path: Path) -> None:
@@ -359,6 +325,10 @@ def test_two_files_with_one_name_fail_on_a_miss(tmp_path: Path) -> None:
 		finder.find_spec("scratch_tool_py_module", None)
 
 
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
 def test_the_tree_and_the_caches_name_the_same_files() -> None:
 	# Pins the finder's naming rule and walk root to the rendered caches:
 	# with every entry treated as a miss, the tree gives each name the
@@ -371,32 +341,349 @@ def test_the_tree_and_the_caches_name_the_same_files() -> None:
 	assert from_tree == cached
 
 
-def test_py_entry_refuses_without_a_venv(tmp_path: Path, monkeypatch, capsys) -> None:
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	assert py_entry.main(["some_py_script"]) == 1
-	payload = json.loads(capsys.readouterr().out)
-	assert "install_dependencies_py_script" in payload["error"]
+def test_launcher_refuses_an_empty_or_unrecognized_inner_history(test_grove: Path, capsys) -> None:
+	inner = test_grove / "other"
+	inner.mkdir()
+	version_control_repository_py_module.start_repository("dev", root=inner)
+	assert pycli_launcher.main(["-C", str(inner)]) == 1
+	(inner / "py_entry.py").write_text('raise AssertionError("ran an unrelated entry")\n', encoding="utf-8")
+	(inner / "py_bootstrap.py").touch()
+	version_control_py_module.commit_paths(["."], message="Unrelated files", root=inner)
+	assert pycli_launcher.main(["-C", str(inner)]) == 1
+	assert "py_entry.py" in capsys.readouterr().err
+	(inner / "py_entry.py").unlink()
+	version_control_py_module.commit_paths(["py_entry.py"], message="Remove the entry", root=inner)
+	assert pycli_launcher.main(["-C", str(inner)]) == 1
+	assert str(inner) in capsys.readouterr().err
 
 
-def test_py_entry_tells_a_python_below_the_floor_which_python_the_grove_needs() -> None:
-	said = py_entry.below_the_floor((3, 9, 6), floor_text="3.14\n")
-	assert "Python 3.9.6" in said
-	assert "Python 3.14 or newer" in said
+def test_the_commit_cannot_change_between_finding_the_folder_and_reading_the_entry(
+	test_grove: Path, monkeypatch, capfd
+) -> None:
+	first = version_control_py_module.current_commit()
+	read = pycli_launcher.read_entry
+
+	def advance(root, *, commit):
+		assert root == test_grove and commit == first
+		(root / "py_entry.py").write_text("# Unrecognized\n", encoding="utf-8")
+		version_control_py_module.commit_paths(["py_entry.py"], message="Replace the entry")
+		return read(root, commit=commit)
+
+	with monkeypatch.context() as patch:
+		patch.setattr(pycli_launcher, "read_entry", advance)
+		assert pycli_launcher.main(["-C", str(test_grove), "operating_system_py_script", "--help"]) == 0
+	assert "operating_system_py_script" in capfd.readouterr().out
+	assert pycli_launcher.main(["-C", str(test_grove), "operating_system_py_script", "--help"]) == 1
+	assert "py_entry.py" in capfd.readouterr().err
 
 
-@pytest.mark.parametrize("version", [(3, 14, 0), (3, 15, 2), (4, 0, 0)])
-def test_py_entry_says_nothing_to_a_python_at_the_floor_or_above(version: tuple) -> None:
-	assert py_entry.below_the_floor(version, floor_text="3.14\n") == ""
+def test_the_clone_uses_the_commit_that_supplied_its_launcher(test_grove: Path) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	launcher = source.read_text(test_grove / "pycli_launcher.py")
+	(test_grove / ".python-version").write_text("91.1\n", encoding="utf-8")
+	version_control_py_module.commit_paths([".python-version"], message="Raise the floor")
+	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
+		(test_grove / name).unlink()
+
+	def before_install(commit: str):
+		return subprocess.run(
+			[sys.executable, "-I", "-c", launcher, "--from-clone", commit, "check_a_grove_py_script", "--help"],
+			cwd=test_grove, capture_output=True, text=True, timeout=30,
+		)
+
+	first = before_install(source.commit)
+	assert first.returncode == 0 and "usage:" in first.stdout
+	second = before_install(version_control_py_module.current_commit())
+	assert second.returncode == 1 and "Python 91.1" in json.loads(second.stdout)["error"]
+	assert before_install("HEAD").returncode == 1
+	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
-def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None: 0)
-	assert py_entry.main(["install_dependencies_py_script"]) == 0
+@pytest.mark.parametrize("options, status", [([], 0), (["--break-system-packages"], 1)])
+def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
+	test_grove: Path, monkeypatch, options: list[str], status: int,
+) -> None:
+	commit = version_control_py_module.current_commit()
+	files = {name: (test_grove / name).read_bytes() for name in ("pycli_launcher.py", "pyproject.toml")}
+	for name in files:
+		(test_grove / name).write_text("newer", encoding="utf-8")
+	version_control_py_module.commit_paths(list(files), message="Replace both package files")
+	(test_grove / "setup.py").write_text("draft", encoding="utf-8")
+	(test_grove / "pycli_launcher.py").unlink()
+	monkeypatch.setattr(sys, "prefix", sys.base_prefix)
+	monkeypatch.setenv("PYTHONPATH", str(test_grove))
+	run = subprocess.run
+	packages = []
+
+	def intercept(command, **kwargs):
+		if command[0] == "git":
+			return run(command, **kwargs)
+		assert command == [sys.executable, "-m", "pip", "install", "--user", *options, "."]
+		assert "PYTHONPATH" not in kwargs["env"]
+		folder = Path(kwargs["cwd"])
+		packages.append(folder)
+		assert {file.name: file.read_bytes() for file in folder.iterdir()} == files
+		(folder / "build").mkdir()
+		return subprocess.CompletedProcess(command, status)
+
+	monkeypatch.setattr(subprocess, "run", intercept)
+	assert py_entry.install_launcher(root=test_grove, commit=commit, argv=options) == status
+	assert len(packages) == 1 and not packages[0].exists()
+	assert not (test_grove / "build").exists()
 
 
-def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypatch) -> None:
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None: 0)
-	assert py_entry.main(["check_a_grove_py_script"]) == 0
-	assert py_entry.main(["operating_system_py_script"]) == 0
+def test_installing_the_launcher_cannot_change_the_pip_destination(test_grove: Path, monkeypatch) -> None:
+	commit = version_control_py_module.current_commit()
+	with pytest.raises(RuntimeError, match="usage"):
+		py_entry.install_launcher(root=test_grove, commit=commit, argv=["--target", "somewhere"])
+	monkeypatch.setattr(sys, "prefix", str(test_grove / ".venv"))
+	with pytest.raises(RuntimeError, match="outside any .venv"):
+		py_entry.install_launcher(root=test_grove, commit=commit, argv=[])
+
+
+def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove: Path) -> None:
+	floor = test_grove / ".python-version"
+	floor.write_text("91.1\n", encoding="utf-8")
+	refusal = _launch(test_grove, "assemble_files_py_script", status=1)
+	assert "install_dependencies_py_script" in json.loads(refusal)["error"]
+	assert "usage:" in _launch(test_grove, "check_a_grove_py_script", "--help")
+	version_control_py_module.commit_paths([".python-version"], message="Raise the floor")
+	refusal = _launch(test_grove, "check_a_grove_py_script", "--help", status=1)
+	assert "Python 91.1" in json.loads(refusal)["error"]
+
+
+def test_a_work_grove_keeps_its_interpreter_and_directory_after_a_saved_deletion(test_grove: Path) -> None:
+	pocket = test_grove / ".worktrees/pocket"
+	version_control_worktree_py_module.open_worktree(
+		pocket, name="work/pocket", commit=version_control_py_module.current_commit(),
+	)
+	_install_python(pocket)
+	sub = pocket / "folder with spaces"
+	sub.mkdir()
+	tool = _scratch_service(pocket / py_bootstrap.CULTIVAR_INSTANCES / "Py", text=_TELL_WHERE)
+	version_control_py_module.commit_paths([str(tool.parent.relative_to(pocket))], message="Add the service", root=pocket)
+	(pocket / "py_entry.py").unlink()
+	(pocket / "py_bootstrap.py").unlink()
+	args = ["scratch_tool_py_service", "two words", "-C", "untouched"]
+	reply = json.loads(_launch(sub, *args))
+	assert reply == [str(pocket), str(sub), str(pocket / ".venv/bin/python"), args[1:]]
+	assert not any((pocket / ".cache/pycli").iterdir())
+	assert not (test_grove / ".cache/pycli").exists()
+
+
+def test_service_discovery_and_dispatch_change_together_at_commit(test_grove: Path) -> None:
+	_install_python(test_grove)
+	service = _scratch_service(test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Py", text=_SCRATCH_SERVICE)
+	name = "scratch_tool_py_service"
+	assert name not in _launch(test_grove, "--help")
+	_launch(test_grove, name, status=1)
+	folder = py_lib_py_module.grove_path(service.parent)
+	version_control_py_module.commit_paths([folder], message="Add a service")
+	assert name in _launch(test_grove)
+	for file in service.parent.iterdir():
+		file.unlink()
+	assert json.loads(_launch(test_grove, name, "two words")) == ["two words"]
+	assert json.loads(_launch(test_grove, name, "--thing", "No Such Thing", status=1))["error"]
+	version_control_py_module.commit_paths([folder], message="Remove a service")
+	assert name not in _launch(test_grove)
+	_launch(test_grove, name, status=1)
+	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+def test_a_saved_input_uses_the_committed_default_until_the_default_is_committed(test_grove: Path) -> None:
+	_install_python(test_grove)
+	source = py_lib_py_module.CommittedFiles()
+	file = test_grove / "note.mdai"
+	file.write_text("Original", encoding="utf-8")
+	version_control_py_module.commit_paths([file.name], message="Write a note")
+	args = ["assemble_files_py_script", file.name]
+	assert json.loads(_launch(test_grove, *args))["files"] == {"note": "Original"}
+
+	file.write_text("Draft", encoding="utf-8")
+	wrapper = source.named("Assemble Files Py Script Wrapper.mdai")
+	text = source.read_text(wrapper).replace('"stem"', '"name"').replace("JSON key strategy:", "New key strategy:")
+	wrapper.write_text(text, encoding="utf-8")
+	for name in ("Assemble Files Py Script.py", "Assemble Files Py Module.py", "py_entry.py", "py_bootstrap.py"):
+		source.named(name).write_text('raise AssertionError("draft")', encoding="utf-8")
+	assert "New key strategy" not in _launch(test_grove, args[0], "--help")
+	assert json.loads(_launch(test_grove, *args))["files"] == {"note": "Draft"}
+	result = _launch(
+		test_grove, "commit_a_writeset_py_script", "--message", "Change the default",
+		"--paths", json.dumps([py_lib_py_module.grove_path(wrapper)]),
+	)
+	assert json.loads(result)["committed"]
+	assert "New key strategy" in _launch(test_grove, args[0], "--help")
+	assert json.loads(_launch(test_grove, *args))["files"] == {"note.mdai": "Draft"}
+	assert py_lib_py_module.CommittedFiles().read_text(file) == "Original"
+	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+# A service finishes by importing a file that moved while it was running.
+@pytest.mark.skipif(os.name != "posix", reason="The service handles SIGTERM on Unix")
+def test_a_service_can_still_import_its_version_while_stopping(test_grove: Path) -> None:
+	_install_python(test_grove)
+	service = _scratch_service(test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Py", text=_AT_SHUTDOWN)
+	module = py_lib_py_module.CommittedFiles().named("Assemble Files Py Module.py")
+	module.write_text('value = "first"\n', encoding="utf-8")
+	old = py_lib_py_module.grove_path(module)
+	first = version_control_py_module.commit_paths(
+		[py_lib_py_module.grove_path(service.parent), old], message="Stage a delayed import",
+	)
+	name = "scratch_tool_py_service"
+	with subprocess.Popen(
+		[sys.executable, "-I", pycli_launcher.__file__, name, "--wait"],
+		cwd=test_grove, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+	) as running:
+		try:
+			assert running.stdout.readline().strip() == "ready"
+			moved = service.with_name(module.name)
+			module.unlink()
+			moved.write_text('value = "second"\n', encoding="utf-8")
+			second = version_control_py_module.commit_paths(
+				[old, py_lib_py_module.grove_path(moved)], message="Move the file",
+			)
+			assert json.loads(_launch(test_grove, name)) == ["second", second, second]
+		finally:
+			running.terminate()
+			out, err = running.communicate(timeout=20)
+	assert running.returncode == 0, err
+	assert json.loads(out) == ["first", first, second]
+	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+@pytest.mark.skipif(os.name != "posix", reason="The launcher receives SIGALRM on Unix")
+def test_a_timeout_stops_the_command_and_removes_its_copy(test_grove: Path, monkeypatch) -> None:
+	_install_python(test_grove)
+	service = _scratch_service(
+		test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Py",
+		text=(
+			"import os, signal, time\n"
+			"signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+			"print(os.getpid(), flush=True)\n"
+			"time.sleep(30)\n"
+		),
+	)
+	version_control_py_module.commit_paths([py_lib_py_module.grove_path(service.parent)], message="Wait for the timeout")
+	# Let the command itself start before the clock runs out, even on a slow machine.
+	communicate = subprocess.Popen.communicate
+	started = []
+
+	def expire(running, *, timeout):
+		started.append(int(running.stdout.readline()))
+		return communicate(running, timeout=timeout)
+
+	monkeypatch.setattr(subprocess.Popen, "communicate", expire)
+	with pytest.raises(subprocess.TimeoutExpired):
+		py_cli_py_module.run_command("scratch_tool_py_service", root=test_grove, python=Path(sys.executable), timeout=0.01)
+	with pytest.raises(ProcessLookupError):
+		os.kill(started[0], 0)
+	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+def test_preparation_uses_the_original_instructions_and_the_working_profile(test_grove: Path) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	digest = source.named("Grove Version Control Digest.mdai")
+	original = source.read_text(digest)
+	code = test_grove / ".cache/pycli/first" / source.commit
+	create_a_grove_py_module.copy_tracked(source=test_grove, destination=code)
+	digest.write_text("# Grove Version Control Digest\n\nNew instructions.\n", encoding="utf-8")
+	version_control_py_module.commit_paths([py_lib_py_module.grove_path(digest)], message="Change the instructions")
+	profile = user_profile_py_module.profile_path()
+	profile.parent.mkdir(parents=True, exist_ok=True)
+	profile.write_text("Use the working profile.", encoding="utf-8")
+	artifact_history_py_module.commit_paths([py_lib_py_module.grove_path(profile)], message="Write a profile")
+	profile.write_text("An unfinished edit.", encoding="utf-8")
+
+	script = source.named("Prepare an Agent Py Script.py").relative_to(test_grove)
+	result = subprocess.run(
+		[sys.executable, "-B", str(code / script)], cwd=test_grove,
+		env={**os.environ, "PYTHONPATH": str(code)}, capture_output=True, text=True,
+	)
+	assert result.returncode == 0, result.stderr or result.stdout
+	path = test_grove / json.loads(result.stdout)["bundle_path"]
+	assert path.parent == test_grove / ".cache"
+	bundle = json.loads(path.read_text(encoding="utf-8"))
+	assert bundle["commit"] == source.commit
+	assert bundle["files"][digest.stem] == original
+	assert bundle["files"][profile.stem] == "Use the working profile."
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+# A stand-in for a service: it turns back a thing it does not hold, as a
+# service refuses to start, and otherwise prints what it was started with.
+# It ends at once, where a service would stay up.
+_SCRATCH_SERVICE = """import json
+import sys
+
+arguments = sys.argv[1:]
+if arguments[:2] == ["--thing", "No Such Thing"]:
+	print(json.dumps({"error": "no thing named No Such Thing"}))
+	sys.exit(1)
+print(json.dumps(arguments))
+"""
+
+
+def _scratch_service(cultivar: Path, *, text: str) -> Path:
+	folder = cultivar / "Scratch Tool"
+	folder.mkdir(parents=True)
+	(folder / "Scratch Tool Py Service Wrapper.mdai").write_text(
+		"# Scratch Tool Py Service Wrapper\n\nKeeps a scratch thing running.\n",
+		encoding="utf-8",
+	)
+	service = folder / "Scratch Tool Py Service.py"
+	service.write_text(text, encoding="utf-8")
+	return service
+
+
+def _make_venv_python(root: Path) -> Path:
+	path = root / ".venv/bin/python"
+	path.parent.mkdir(parents=True)
+	path.write_text("", encoding="utf-8")
+	return path
+
+
+def _scratch_source(root: Path, *, folder: str, name: str) -> Path:
+	source = root / "Subconcepts/Cultivar/Instances" / folder / name
+	source.parent.mkdir(parents=True)
+	source.write_text("", encoding="utf-8")
+	return source
+
+
+_AT_SHUTDOWN = """import json, signal, sys, threading
+import py_bootstrap
+import py_lib_py_module
+import version_control_py_module
+if "--wait" in sys.argv:
+	stop = threading.Event()
+	signal.signal(signal.SIGTERM, lambda *_: stop.set())
+	print("ready", flush=True)
+	assert stop.wait(timeout=15)
+import assemble_files_py_module
+print(json.dumps([
+	assemble_files_py_module.value,
+	py_lib_py_module.CommittedFiles().commit,
+	version_control_py_module.current_commit(),
+]))
+"""
+
+
+_TELL_WHERE = """import json, os, sys
+import py_bootstrap
+print(json.dumps([str(py_bootstrap.GROVE_FOLDER_ROOT), os.getcwd(), sys.executable, sys.argv[1:]]))
+"""
+
+
+def _install_python(root: Path) -> None:
+	venv.EnvBuilder(symlinks=True).create(root / ".venv")
+
+
+def _launch(*args: str | Path, status: int = 0) -> str:
+	result = subprocess.run(
+		[sys.executable, "-I", pycli_launcher.__file__, "-C", *args],
+		capture_output=True, text=True, timeout=30,
+	)
+	assert result.returncode == status, result.stderr or result.stdout
+	return result.stdout

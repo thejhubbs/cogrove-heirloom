@@ -1,6 +1,6 @@
 # IDE Py Module Wrapper
 
-The `@Instance` named under `@IDE - Support` gives the editor settings and the lines its `@IDE - CLI` accepts. `@IDE File Template` says where code reads them.
+The last commit supplies `@IDE - Support` and the `@Instance` it names. That `@Instance` gives the editor settings and the lines its `@IDE - CLI` accepts. `@IDE File Template` says where code reads them.
 
 ---
 

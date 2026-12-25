@@ -12,10 +12,10 @@ It serves a checkout that nobody sets up, so that each `@Concept Reference` to a
 
 ## The List Is Read
 
-Each one is found from the `@File Template`s that `@Version Control` tracks: a template whose Format block is titled `<Concept> Artifact` names the `@Artifact` of the `@Concept` that carries it. A new template is therefore covered with no change here.
+Read the `@File Template`s in the last commit. A template whose Format block is titled `<Concept> Artifact` names the `@Artifact` of the `@Concept` that carries it. A new template is therefore covered with no change here.
 
 ---
 
 ## Nothing Is Overwritten
 
-One that exists is left as it is, whether it is filled or stubbed. `@Stub Artifacts Py Script` names each one written and each one kept.
+A fresh checkout keeps just the newly written stubs in its own `@Artifact History` so the `@Quality Gate` can resolve their names. An existing file stays as it is, whether filled or stubbed. `@Stub Artifacts Py Script` names each one written and each one kept.

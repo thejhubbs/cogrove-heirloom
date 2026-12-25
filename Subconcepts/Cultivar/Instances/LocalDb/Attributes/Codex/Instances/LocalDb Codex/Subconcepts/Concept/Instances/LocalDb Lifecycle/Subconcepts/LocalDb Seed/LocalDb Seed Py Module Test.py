@@ -1,10 +1,13 @@
 import json
 import sqlite3
+from pathlib import Path
 
 import pytest
 
 import localdb_connection_py_module
+import localdb_migrate_py_module
 import localdb_seed_py_module
+import version_control_py_module
 import system_probe_py_module
 
 
@@ -22,7 +25,7 @@ def db(tmp_path, monkeypatch):
 	monkeypatch.setattr(
 		localdb_connection_py_module,
 		"collect_database_table_metadata",
-		lambda: {
+		lambda *, system_probe_records: {
 			"note": {
 				"title": {"declared_type": "string", "default": None},
 				"rank": {"declared_type": "integer", "default": 7},
@@ -34,12 +37,13 @@ def db(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def seed_file(tmp_path, monkeypatch):
-	path = tmp_path / "Note LocalDb Seed Data.json"
-	monkeypatch.setattr(localdb_seed_py_module, "_probe_seed_targets", lambda: [(path, "note")])
-
+def seed_file(monkeypatch):
 	def write(entries) -> None:
-		path.write_text(json.dumps(entries), encoding="utf-8")
+		record = {
+			"concept": "Note", "facet_chain": ["localdb_seed_data"],
+			"path": "Note LocalDb Seed Data.json", "text": json.dumps(entries),
+		}
+		monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda *, include_text: [record])
 
 	return write
 
@@ -96,14 +100,45 @@ def test_a_limit_below_one_is_refused(db, seed_file, limit) -> None:
 		localdb_seed_py_module.seed(limit=limit)
 
 
+def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(test_grove: Path, tmp_path, monkeypatch) -> None:
+	folder = next(test_grove.rglob("LocalDb Seed.mdai")).parent
+	table = folder / "LocalDb Seed LocalDb Table.mdai"
+	data = folder / "LocalDb Seed LocalDb Seed Data.json"
+	paths = [p.relative_to(test_grove).as_posix() for p in (table, data)]
+	table.write_text(
+		"# LocalDb Seed LocalDb Table\n\n---\n\n## `@LocalDb Seed` LocalDb Table\n\n"
+		"### title\n\n#### type\n\nstring\n"
+	)
+	data.write_text('[{"title": "First"}]')
+	version_control_py_module.commit_paths(paths, message="Give a note its title")
+
+	def install(name: str) -> tuple:
+		path = tmp_path / name
+		monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", path)
+		localdb_migrate_py_module.migrate()
+		localdb_seed_py_module.seed(database_table="localdb_seed")
+		conn = sqlite3.connect(path)
+		try:
+			return conn.execute("SELECT * FROM localdb_seed").fetchone()
+		finally:
+			conn.close()
+
+	assert install("first.db") == (1, "First")
+	table.write_text(table.read_text() + "\n### rank\n\n#### type\n\ninteger\n")
+	data.write_text('[{"title": "Second", "rank": 3}]')
+	assert install("saved.db") == (1, "First")
+	version_control_py_module.commit_paths(paths, message="Give a note a rank")
+	assert install("committed.db") == (1, "Second", 3)
+
+
 def test_discovery_covers_every_concept_kind(monkeypatch) -> None:
 	calls: list[dict] = []
 
 	def fake_probe(**kwargs) -> dict:
 		calls.append(kwargs)
-		return {"system_probe_records": [{"concept": "Daily Note", "path": "x.json", "concept_kind": "subconcept"}]}
+		return {"system_probe_records": [{"concept": "Daily Note", "path": "x.json", "concept_kind": "subconcept", "text": "[]"}]}
 
 	monkeypatch.setattr(system_probe_py_module, "probe_system", fake_probe)
-	targets = localdb_seed_py_module._probe_seed_targets()
-	assert [database_table for _, database_table in targets] == ["daily_note"]
+	targets = localdb_seed_py_module._probe_seed_targets([])
+	assert [database_table for _, database_table, _ in targets] == ["daily_note"]
 	assert "concept_kind" not in calls[0]

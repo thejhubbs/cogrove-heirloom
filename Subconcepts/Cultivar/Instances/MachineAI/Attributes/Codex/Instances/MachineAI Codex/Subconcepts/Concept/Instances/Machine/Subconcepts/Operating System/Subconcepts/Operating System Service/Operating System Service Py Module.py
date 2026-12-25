@@ -28,6 +28,14 @@ class ServiceKind:
 # What is kept in the `@Grove`s, the same on every `@Operating System`
 # ---------------------------------------------------------------------------
 
+def _command(kind: ServiceKind, *, grove: str) -> list[str]:
+	# Options belong to the program. Only the paths start in the chosen `@Grove`.
+	return [
+		word if index and word.startswith("-") else f"{grove}/{word}"
+		for index, word in enumerate(kind.command)
+	]
+
+
 def _words_file(kind: ServiceKind) -> str:
 	# In a `@Grove`, each word its service is started with, one on each line.
 	return f".cache/{kind.name}"
@@ -210,7 +218,7 @@ class _Systemd:
 		# its escaping. What differs from one `@Grove` to the next is read from the
 		# `@Grove`, one word on each line, so a word with a space stays whole.
 		grove = f"{_unit_path(kind.orchard)}/%I"
-		command = " ".join(f'"{grove}/{part}"' for part in kind.command)
+		command = " ".join(f'"{part}"' for part in _command(kind, grove=grove))
 		return (
 			f"# The `@{kind.title}` of the `@Grove` at %I, which sees that `@Grove` alone.\n"
 			"[Unit]\n"
@@ -392,7 +400,7 @@ class _Launchd:
 			cls.name(kind, key=key),
 			profile=_profile(reads=[], writes=[grove]),
 			# The words are read as the program starts, so a restart takes up a change in them.
-			program=["/bin/sh", "-c", _ON_ITS_WORDS, str(grove / _words_file(kind)), *(str(grove / part) for part in kind.command)],
+			program=["/bin/sh", "-c", _ON_ITS_WORDS, str(grove / _words_file(kind)), *_command(kind, grove=str(grove))],
 			folder=grove,
 		)
 

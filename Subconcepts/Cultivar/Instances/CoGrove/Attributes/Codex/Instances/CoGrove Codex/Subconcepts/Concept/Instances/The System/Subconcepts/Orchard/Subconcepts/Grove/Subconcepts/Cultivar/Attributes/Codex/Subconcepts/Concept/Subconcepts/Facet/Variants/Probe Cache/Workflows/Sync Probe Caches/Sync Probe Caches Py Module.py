@@ -3,7 +3,7 @@ import os
 import subprocess
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,7 +40,7 @@ def generate_all(*, root: Path | None = None) -> dict:
 		blocked = set(version_control_py_module.uncommitted_paths(root=folder)).intersection(paths)
 		for rel in paths:
 			path = folder / rel
-			if path.resolve() != path or (rel not in files and path.exists()):
+			if rel not in files and path.exists():
 				blocked.add(rel)
 		if blocked:
 			raise RuntimeError("Uncommitted files block the cache update: " + ", ".join(sorted(blocked)))
@@ -137,11 +137,12 @@ def _put_back(
 	return sorted(left), others
 
 
-def stale_outputs() -> list[str]:
-	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit())
+def stale_outputs(files: dict[str, bytes] | None = None) -> list[str]:
+	if files is None:
+		files = version_control_py_module.files_at(commit=py_lib_py_module.CommittedFiles().commit)
 	return [
 		rel for rel, text in _committed_render(files).items()
-		if _read_output(py_bootstrap.GROVE_FOLDER_ROOT / rel) != text
+		if rel not in files or files[rel].decode("utf-8").replace("\r\n", "\n") != text
 	]
 
 
@@ -279,13 +280,6 @@ def _render_probe_cache_file(
 	return output_path, mdai_file.render()
 
 
-def _read_output(path: Path) -> str | None:
-	# A checkout may carry CRLF endings the renderer never produces.
-	if not path.is_file():
-		return None
-	return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
-
-
 def _held(path: Path) -> bytes | None:
 	return path.read_bytes() if path.is_file() else None
 
@@ -404,7 +398,22 @@ def _render_py_script_entry(system_probe_record: dict) -> list[str]:
 	return [f"### {programmatic_name}", f"Path: `{source_path}`. {concept_reference}", ""]
 
 
-def _render_tsconfig_paths(system_probe_records: list[dict]) -> str:
+def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
+	# A save can change the paths an editor needs while a check still
+	# needs the names of the commit it started from.
+	suffix = " Ts Module.ts"
+	modules = [
+		{"path": rel, "concept": Path(rel).name.removesuffix(suffix)}
+		for rel in sorted(paths)
+		if rel.startswith(py_bootstrap.CULTIVAR_INSTANCES + "/") and rel.endswith(suffix)
+	]
+	path = root / ".cache/tsconfig.paths.json"
+	data = _render_tsconfig_paths(modules, prefix="../").encode("utf-8")
+	if _held(path) != data:
+		_write_output(path, data=data)
+
+
+def _render_tsconfig_paths(system_probe_records: list[dict], *, prefix: str = "./") -> str:
 	paths: dict[str, str] = {}
 	for system_probe_record in system_probe_records:
 		concept = system_probe_record["concept"]
@@ -420,12 +429,10 @@ def _render_tsconfig_paths(system_probe_records: list[dict]) -> str:
 			)
 		paths[name] = source_path
 
-	# Each path starts with "./" because TypeScript resolves `paths` against
-	# this file only when no `baseUrl` is set, and TypeScript 6 deprecates
-	# `baseUrl`.
+	# Each path starts from the folder holding the map.
 	payload = {
 		"compilerOptions": {
-			"paths": {name: [f"./{paths[name]}"] for name in sorted(paths)},
+			"paths": {name: [f"{prefix}{paths[name]}"] for name in sorted(paths)},
 		},
 	}
 	return json.dumps(payload, indent=2) + "\n"

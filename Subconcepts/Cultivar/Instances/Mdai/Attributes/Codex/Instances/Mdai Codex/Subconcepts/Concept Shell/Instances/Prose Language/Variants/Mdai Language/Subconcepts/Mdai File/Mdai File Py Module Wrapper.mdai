@@ -1906,7 +1906,7 @@ What one lint pass resolves each `@Concept Reference` against, read once, so jud
 
 ### from_system_probe_records
 
-Build a context from each `@System Probe - Record` one run of `@System Probe` returns, widened to every listed stem so a `@Concept Reference` to a `.py` `@Facet` or any other listed file resolves the way `from_stem` would. `@Mdai Linter` builds one per pass and injects it into every `doc.lint(context=…)`.
+Build a context from each `@System Probe - Record` one run of `@System Probe` returns, widened to every listed stem so a `@Concept Reference` to a `.py` `@Facet` or any other listed file resolves the way `from_stem` would. Use `from_paths` for a listing already complete.
 
 #### Use
 
@@ -1931,6 +1931,36 @@ Each `@System Probe - Record` needs only its `path`, a `@Grove - Path`.
 ###### Type
 
 Sequence[dict]
+
+#### Returns
+
+##### Type
+
+MdaiResolutionContext
+
+### from_paths
+
+Use exactly these files to resolve each stem and `@Mdai Heading`. `@Mdai Linter` gives this method all the paths of one run, including the files at the root.
+
+#### Use
+
+```
+MdaiResolutionContext.from_paths(
+	<paths>
+)
+```
+
+#### Arguments Table
+
+##### paths
+
+###### Positional
+
+###### Required
+
+###### Type
+
+Sequence[Path]
 
 #### Returns
 

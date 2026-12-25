@@ -6,8 +6,8 @@ Runs a `@Py Script` from TypeScript through `@Py CLI`, parses the one JSON docum
 
 ## `@Ts Module`
 
-`invokePyScript` spawns `python py_entry.py <pyScript> <args...>` with `groveFolderRoot` as cwd, passes each line of stderr on while the run is in flight, collects stdout, and parses it as one-shot JSON.
+`@Pycli Invoke Ts Module Wrapper - invokePyScript` starts the launcher under `@Py CLI - Extension Consumer Contract` in the chosen `@Grove`. It forwards each line of stderr as it arrives and reads stdout as one JSON document.
 
-Failure mapping, in order: a spawn error (e.g. missing interpreter) rejects immediately; stdout that fails to parse as JSON throws `InvokeError` naming the exit code and a truncated stderr tail; a parsed `{ error: string }` envelope throws `InvokeError` naming the `@Py Script` and the envelope message; valid, envelope-free JSON with an exit the caller did not name as carrying a payload throws `InvokeError` flagging the mismatch. Only envelope-free JSON with an exit the caller named resolves, and 0 is the one named unless the caller names others. A top-level `error` field that isn't a string is payload, not an envelope.
+`InvokeError` reports a failure to start Python, a refusal from the launcher, invalid JSON or a string in the reply’s `error` field. Other values of `error` are part of the payload.
 
-`InvokeError` — the typed error every failure path throws.
+The caller chooses which exits can carry a payload. The default is 0. `@Quality Gate Ts Module Wrapper - runQualityGate` also accepts 1 so it can show what a failed check found.

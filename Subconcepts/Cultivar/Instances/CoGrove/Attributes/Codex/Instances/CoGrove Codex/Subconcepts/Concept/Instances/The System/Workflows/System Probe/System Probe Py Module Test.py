@@ -436,9 +436,10 @@ def test_each_flag_becomes_its_argument() -> None:
 def test_each_filter_is_a_flag_of_the_py_script_wrapper() -> None:
 	filters = set(inspect.signature(system_probe_py_module.probe_system).parameters) - {"system_probe_records"}
 	py_script_wrapper = MdaiFile.from_path(Path(system_probe_py_module.__file__).with_name("System Probe Py Script Wrapper.mdai"))
-	flags = [argument.id for argument in py_script_wrapper.mdai_table("Arguments Table").rows]
+	flags = {argument.id for argument in py_script_wrapper.mdai_table("Arguments Table").rows}
+	flags.remove("refresh-ts-paths")  # A request to write the map uses the whole scan.
 	assert {flag.replace("-", "_") for flag in flags} == filters
-	for flag in set(flags) - {"on-disk"}:
+	for flag in flags - {"on-disk"}:
 		assert set(system_probe_py_module.translate_filter(f"--{flag} x")) == {flag.replace("-", "_")}
 
 
@@ -476,7 +477,7 @@ def test_the_choices_hold_every_facet_its_ancestors_spec_and_asset() -> None:
 
 # The shop and the sale are committed separately. While both are being
 # edited, the editor sees the drafts and the next reader sees both originals.
-def test_the_command_reads_committed_files_unless_asked_for_drafts(test_grove: Path, capsys) -> None:
+def test_the_command_reads_committed_files_unless_asked_for_the_working_folder(test_grove: Path, capsys) -> None:
 	spec = f"{_SHOP_ROOT}/Gadget Shop.mdai"
 	sale = f"{_SHOP_ROOT}/Artifacts/First Sale/First Sale.mdai"
 	_write(test_grove / spec, text="# Gadget Shop\n\nOpen.\n")
@@ -490,9 +491,28 @@ def test_the_command_reads_committed_files_unless_asked_for_drafts(test_grove: P
 		return {r["path"]: r["definition"] for r in json.loads(capsys.readouterr().out)["system_probe_records"]}
 
 	assert definitions() == {spec: "Open.", sale: "One."}
+	scan = system_probe_py_module.scan_system_probe_records(include_text=True)
+	assert {r["path"]: r["text"] for r in scan if r["cultivar"] == "Gadget Shop"} == {
+		spec: "# Gadget Shop\n\nOpen.\n", sale: "# First Sale\n\nOne.\n",
+	}
 	assert definitions("--on-disk") == {spec: "Closed.", sale: "Two."}
 	version_control_py_module.commit_paths([spec], message="Close the shop")
 	assert definitions() == {spec: "Closed.", sale: "One."}
+
+
+def test_only_the_editor_can_request_the_map_and_filters_leave_its_names_alone(test_grove: Path, capsys) -> None:
+	module = f"{_SHOP_ROOT}/Gadget Shop Ts Module.ts"
+	_write(test_grove / module, text="export {};")
+	cache = test_grove / ".cache/tsconfig.paths.json"
+	assert system_probe_py_script.main(["--refresh-ts-paths"]) == 1
+	assert "--on-disk" in json.loads(capsys.readouterr().out)["error"]
+	assert system_probe_py_script.main(["--on-disk", "--facet", "spec"]) == 0
+	capsys.readouterr()
+	assert not cache.exists()
+	assert system_probe_py_script.main(["--on-disk", "--refresh-ts-paths", "--facet", "spec"]) == 0
+	results = json.loads(capsys.readouterr().out)["system_probe_records"]
+	assert module not in {r["path"] for r in results}
+	assert json.loads(cache.read_bytes())["compilerOptions"]["paths"]["gadget_shop_ts_module"] == ["../" + module]
 
 
 # The shop moves in the folder. An earlier tree still names its old
@@ -513,6 +533,11 @@ def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) 
 	assert shop[spec]["structural_error"] is None
 	assert shop[note]["facet"] == "scratch"
 	assert shop[price]["facet"] == "asset"
+	assert all("text" not in record for record in shop.values())
+	scan = system_probe_py_module.scan_system_probe_records(include_text=True)
+	by_path = {record["path"]: record.get("text") for record in scan}
+	for path in (f"{_SHOP_ROOT}/{price}", "Gadget Shop Sign.md"):
+		assert by_path[path] == files[path].decode("utf-8")
 	with pytest.raises(RuntimeError, match="Gadget Shop"):
 		system_probe_py_module.probe_system(cultivar=["Gadget Shop"], on_disk=True)
 	version_control_py_module.commit_paths(["."], message="Move the shop")

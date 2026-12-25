@@ -1,20 +1,11 @@
-import functools
 import re
 from pathlib import Path
 
-import py_bootstrap
-
-import check_for_forbidden_words_py_module
 import concept_reference_py_module
 import mdai_file_py_module
-import system_probe_py_module
 import py_lib_py_module
 import quality_gate_py_module
 import sync_probe_caches_py_module
-import version_control_py_module
-
-
-_GROVE_FOLDER_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
 
 _READ_SUFFIXES = frozenset({".mdai", *concept_reference_py_module.CODE_CONCEPT_REFERENCE_SUFFIXES})
 
@@ -40,7 +31,7 @@ def _declarations(system_probe_records: list[dict]) -> dict[str, set[str]]:
 			or system_probe_record.get("concept_kind") != "instance"
 		):
 			continue
-		doc = mdai_file_py_module.MdaiFile.from_path(_GROVE_FOLDER_ROOT / system_probe_record["path"])
+		doc = mdai_file_py_module.MdaiFile.from_text(system_probe_record["text"])
 		declared[system_probe_record["cultivar"]] = _declared(doc)
 	return declared
 
@@ -95,9 +86,8 @@ def _file_uses(
 	facet_cultivar = facet_cultivars.get(system_probe_record.get("facet") or "")
 	if facet_cultivar:
 		uses.append((facet_cultivar, 1, f"`@Facet` {system_probe_record['facet']}"))
-	try:
-		text = (_GROVE_FOLDER_ROOT / rel).read_text(encoding="utf-8")
-	except (UnicodeDecodeError, OSError):
+	text = system_probe_record["text"]
+	if text is None:
 		return uses
 	spans = concept_reference_py_module.non_concept_reference_spans(text, rel=rel)
 	for match in concept_reference_py_module.CONCEPT_REFERENCE_RE.finditer(text):
@@ -116,15 +106,11 @@ def _file_uses(
 	return uses
 
 
-def _silences_concept_references(rel: str) -> bool:
+def _silences_concept_references(rel: str, *, text: str | None) -> bool:
 	# A file where no `@Concept Reference` is checked holds notes, not
 	# `@Codex` truth, and a note names another `@Cultivar` without using it.
 	# Either form of the directive silences each `@Concept Reference` finding.
-	if not rel.endswith(mdai_file_py_module.MDAI_SUFFIX):
-		return False
-	try:
-		text = (_GROVE_FOLDER_ROOT / rel).read_text(encoding="utf-8")
-	except (UnicodeDecodeError, OSError):
+	if text is None or not rel.endswith(mdai_file_py_module.MDAI_SUFFIX):
 		return False
 	# The parse decides; the substring only spares every other file a parse.
 	if "mdai-no-lint" not in text:
@@ -151,7 +137,7 @@ def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_modu
 		# generated whole: it lists each `@Cultivar` it reaches, and uses none.
 		if system_probe_record.get("facet") == "probe_cache_output":
 			continue
-		if _silences_concept_references(rel):
+		if _silences_concept_references(rel, text=system_probe_record["text"]):
 			continue
 		allowed = {cultivar, *declared.get(cultivar, ())}
 		for peer, line, via in _file_uses(
@@ -186,48 +172,24 @@ def _structural_findings(system_probe_records: list[dict]) -> list[quality_gate_
 	]
 
 
-def _stale_probe_cache_findings() -> list[quality_gate_py_module.Finding]:
+def _stale_probe_cache_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality_gate_py_module.Finding]:
 	return [
 		quality_gate_py_module.Finding(
 			path=path,
 			code="probe-cache-stale",
 			message="differs from what its `@Probe Cache` renders; run `pycli sync_probe_caches_py_script`",
 		)
-		for path in sync_probe_caches_py_module.stale_outputs()
-	]
-
-
-def _forbidden_word_findings() -> list[quality_gate_py_module.Finding]:
-	# `@Check for Forbidden Words - Where It Runs`: each file not yet committed,
-	# as advice that never fails the check.
-	return [
-		quality_gate_py_module.Finding(
-			path=forbidden_word["path"],
-			start_line=forbidden_word["line"],
-			end_line=forbidden_word["line"],
-			code="forbidden-word",
-			severity="warning",
-			message=forbidden_word["message"],
-		)
-		for forbidden_word in check_for_forbidden_words_py_module.check_for_forbidden_words(
-			version_control_py_module.uncommitted_paths()
-		)
+		for path in sync_probe_caches_py_module.stale_outputs(files.shared)
 	]
 
 
 def checks() -> list[quality_gate_py_module.Check]:
-	# One probe of the `@Cultivar - Ecosystem` serves each check of a run.
-	@functools.cache
-	def system_probe_records() -> list[dict]:
-		return system_probe_py_module.probe_system(on_disk=True)["system_probe_records"]
-
 	return [
 		quality_gate_py_module.Check(
-			name="System Probe", tier="fast", run=lambda: _structural_findings(system_probe_records())
+			name="System Probe", tier="fast", run=lambda files: _structural_findings(files.records)
 		),
 		quality_gate_py_module.Check(name="Probe Cache", tier="fast", run=_stale_probe_cache_findings),
 		quality_gate_py_module.Check(
-			name="Declared Use", tier="fast", run=lambda: _use_findings(system_probe_records())
+			name="Declared Use", tier="fast", run=lambda files: _use_findings(files.records)
 		),
-		quality_gate_py_module.Check(name="Forbidden Words", tier="fast", run=_forbidden_word_findings),
 	]

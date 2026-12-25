@@ -5,7 +5,7 @@
 ## Imports
 
 `@Code File - Imports`
-`import py_bootstrap` precedes each import by programmatic name (`@Py Module - Resolver`). A `@Py Script` or a `@Py Service` is the first file its interpreter runs, and carries the import. A `@Py Module` loads only after the bootstrap has run, and carries it only to read `GROVE_FOLDER_ROOT`. Where the name `py_bootstrap` goes unreferenced, mark the import as intentional under `@Py Linter - Coverage - Startup Imports`. Each import from outside the `@Grove`, the standard library or an installed package, sits above it.
+`import py_bootstrap` precedes each import by programmatic name (`@Py Module - Resolver`). A `@Py Script` or a `@Py Service` is the first file its interpreter runs, and carries the import. A `@Py Module` loads only after the bootstrap has run, and carries it only to use a name from `py_bootstrap`. Where the name `py_bootstrap` goes unreferenced, mark the import as intentional under `@Py Linter - Coverage - Startup Imports`. Each import from outside the `@Grove`, the standard library or an installed package, sits above it.
 
 ---
 
@@ -24,7 +24,11 @@ A private name is underscore-prefixed. Named parameters sit after a bare `*`.
 
 ## Folder Root
 
-A `@Function` that acts on a `@Grove` takes its `@Folder - Root` as `root`. Omitted, `root` is `py_bootstrap.GROVE_FOLDER_ROOT`.
+A `@Function` that acts on a `@Grove` takes its `@Folder - Root` as `root`. Omitted, `root` is `py_bootstrap.GROVE_FOLDER_ROOT`, the working folder.
+
+`py_bootstrap.CODE_FOLDER` holds the running code. Under `@Py CLI - Dispatch`, `py_bootstrap.CALL_COMMIT` is the full id of the commit that supplied the copy. A direct import from the working folder gives `None`.
+
+To find an `@Artifact` beside a `@Py Module`, take `py_bootstrap.code_path(__file__).parent` relative to the code and look under that same path in the working folder. A file that supplies instructions to the running code, such as the adjacent `@Executable Wrapper`, stays with the code.
 
 ---
 

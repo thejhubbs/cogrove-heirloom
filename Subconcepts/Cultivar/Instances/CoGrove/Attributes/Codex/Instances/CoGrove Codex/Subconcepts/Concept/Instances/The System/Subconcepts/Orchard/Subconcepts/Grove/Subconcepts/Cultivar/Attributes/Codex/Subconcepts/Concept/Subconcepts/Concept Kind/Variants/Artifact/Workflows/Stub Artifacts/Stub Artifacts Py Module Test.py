@@ -5,6 +5,7 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 
+import artifact_history_py_module
 import stub_artifacts_py_module
 import version_control_py_module
 
@@ -60,6 +61,14 @@ def test_a_named_artifact_the_folder_lacks_is_stubbed(checkout: Path, the_runs: 
 	assert _text(checkout / _record(_CATALOG)) == "# Seed Catalog Artifact\n\n---\n"
 
 
+def test_only_new_stubs_enter_the_private_history(checkout: Path, the_runs: tuple[dict, dict]) -> None:
+	view = artifact_history_py_module.snapshot(root=checkout)
+	assert view.commit is not None
+	assert sorted(the_runs[0]["written"]) == view.paths()
+	assert view.read_text(_record(_CATALOG)) == "# Seed Catalog Artifact\n\n---\n"
+	assert view.read_bytes(_record(_CALENDAR)) is None
+
+
 #     ...And the Planting Calendar, which `@The User` filled, is listed as
 #        kept and says what it said before.
 def test_a_filled_artifact_is_kept_as_it_is(checkout: Path, the_runs: tuple[dict, dict]) -> None:
@@ -106,6 +115,17 @@ def test_each_named_artifact_is_listed_whether_or_not_the_folder_holds_it(
 	assert named == sorted(first["written"] + first["kept"])
 	assert _record(_CATALOG) in named and _record(_CALENDAR) in named
 	assert not [path for path in named if f"/{_PACKET}/" in path]
+
+
+def test_a_template_names_an_artifact_only_when_committed(test_grove: Path) -> None:
+	rel = f"{_SHOP_ROOT}/{_CONCEPTS}/{_PACKET}/{_PACKET} File Template.mdai"
+	path = test_grove / rel
+	_write(path, text=_template(_PACKET, mdai_file_title="[ The packet's name ]"))
+	version_control_py_module.commit_paths([rel], message="Let the owner name each packet")
+	_write(path, text=_template(_PACKET, mdai_file_title="Seed Packet Artifact"))
+	assert _record(_PACKET) not in stub_artifacts_py_module.stub_artifacts()["written"]
+	version_control_py_module.commit_paths([rel], message="Keep one packet")
+	assert _record(_PACKET) in stub_artifacts_py_module.stub_artifacts()["written"]
 
 
 # ---------------------------------------------------------------------------

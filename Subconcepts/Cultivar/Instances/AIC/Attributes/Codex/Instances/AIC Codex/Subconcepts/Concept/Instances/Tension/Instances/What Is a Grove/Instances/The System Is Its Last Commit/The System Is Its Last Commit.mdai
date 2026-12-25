@@ -1,0 +1,89 @@
+# The System Is Its Last Commit
+
+Whatever `@The System` runs or serves comes from that commit.
+
+---
+
+## Overview
+
+### Researched Status
+
+Very High
+
+### Understanding Status
+
+Very High
+
+### Plan Status
+
+Partially developed
+
+### Work Status
+
+Partially implemented
+
+### Status Holds Until
+
+Check the installed callers together under `@Which Version of a Command Runs - Plan - Changing the Installed Callers` and `@Which Version of the Linter Runs - Checks`. For a process that stays up between calls, follow one request under `@Which Version GroveHost Serves`.
+
+---
+
+## Missing Promise
+
+`@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit.
+
+### Decision
+
+`@The User` chose to run each `@Py CLI - Command` as committed, even for its author. An author can inspect a saved file, run code directly or commit it in a `@Trial Work Grove`. Reconsider if the author needs to try a change with another `@Agent` and none of those ways will do.
+
+---
+
+## Truths
+
+### Where the Promise Lives
+
+`@Commit a Writeset` takes the paths the author names. `@Version Control - Commit` keeps the chosen changes together. `@The System - Promises - When a Change Takes Effect` reaches every caller that chooses which version to run or serve.
+
+### One Version Throughout a Call
+
+A call can take its instructions from one commit and still work on the author's files. After an update, installation starts from the version that arrived.
+
+---
+
+## The Collision
+
+### Which Files Govern a Call
+
+`@Py CLI - Starting a New Call` gives each new call the current commit of its destination. An older launcher, extension, timer or service can still open the saved `py_entry.py`. `@Which Version of a Command Runs` follows the change through installation.
+
+### Finding the Right File
+
+A `@Cultivar` can have one definition in its `@Spec` and another in the index that `@Prepare an Agent` reads from the same commit. `@Generated Indexes Take a Second Commit` asks how each reader can get its names and text from the files it reads.
+
+### Running Tests and Building the Extension
+
+The full `@Quality Gate` runs the tests from the chosen commit. `@Install a CoGrove IDE Extension` builds the VSIX from it too. Both still use the packages installed in the working folder. What if those packages came from an earlier commit?
+
+### Installing Dependencies
+
+`@Install Dependencies` can use saved lockfiles even when the requirements stay the same. We intercepted a call to pip that would have used the saved `requirements.lock`. Running offline, npm read the saved `package-lock.json` and reported `entities` 8.1.0 in place of 9.0.0. A second install can use versions the first one wrote before anyone committed them.
+
+When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@Generated Files in a Merge` asks what a merge must preserve when two versions satisfy the same requirement.
+
+---
+
+## Plan
+
+`@Which Version of a Command Runs - Plan - The First Read` gives each caller the same choice of working folder and commit. Under `@Py CLI - Dispatch` the import index and the search on a miss both use the copy of that commit. `@Generated Indexes Take a Second Commit` can use the paths in that copy while the editor follows the paths the author saved.
+
+Changing interpreters to finish a call keeps the original choice. Starting a job or restarting a service makes a new choice. A call already running can finish on the earlier version.
+
+A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
+
+`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. `@Which Version GroveHost Serves` asks how a process already running can take up the latest commit for its next request. Keep each further gap here until it needs an investigation of its own.
+
+---
+
+## Checks
+
+Change a package requirement alongside a test and the extension. Which versions do a fresh install and a repeat install give to the test runners and the build? Can a second `@Grove` reproduce the result from that commit?

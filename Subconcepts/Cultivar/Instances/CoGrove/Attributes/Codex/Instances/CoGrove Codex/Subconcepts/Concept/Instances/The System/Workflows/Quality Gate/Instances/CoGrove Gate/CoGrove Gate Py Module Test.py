@@ -1,11 +1,7 @@
 from pathlib import Path
 
-import pytest
-
-import check_for_forbidden_words_py_module
 import cogrove_gate_py_module
 import quality_gate_py_module
-import version_control_py_module
 
 
 def _write(path: Path, *, text: str) -> str:
@@ -21,6 +17,7 @@ def _cultivar(root: Path, *, cultivar: str, depends: list[str]) -> dict:
 	return {
 		"cultivar": cultivar,
 		"path": path,
+		"text": "\n".join(lines),
 		"facet": "spec",
 		"facet_chain": ["spec"],
 		"parent_concept": "Cultivar",
@@ -43,6 +40,7 @@ def _file(
 	return {
 		"cultivar": cultivar,
 		"path": path,
+		"text": text,
 		"facet": facet,
 		"facet_chain": facet_chain or [facet],
 		"concept_chain": concept_chain or [],
@@ -203,30 +201,6 @@ def test_a_structural_error_is_a_finding_on_its_file() -> None:
 			message="sits in no `@Concept - Folder`",
 		)
 	]
-
-
-def test_a_forbidden_word_in_an_uncommitted_file_is_a_warning_on_its_line(monkeypatch: pytest.MonkeyPatch) -> None:
-	read: list[list[str]] = []
-	monkeypatch.setattr(
-		version_control_py_module, "uncommitted_paths", lambda: ["Shop/Notes.mdai", "Shop/Prices.py"]
-	)
-
-	def check(paths: list[str]) -> list[dict]:
-		read.append(paths)
-		return [{"path": "Shop/Notes.mdai", "line": 8, "word": "book", "system_term": "Book", "message": "reword it"}]
-
-	monkeypatch.setattr(check_for_forbidden_words_py_module, "check_for_forbidden_words", check)
-	assert cogrove_gate_py_module._forbidden_word_findings() == [
-		quality_gate_py_module.Finding(
-			path="Shop/Notes.mdai",
-			start_line=8,
-			end_line=8,
-			code="forbidden-word",
-			severity="warning",
-			message="reword it",
-		)
-	]
-	assert read == [["Shop/Notes.mdai", "Shop/Prices.py"]]
 
 
 def test_each_check_is_fast() -> None:

@@ -14,6 +14,8 @@ import { … } from "cogrove_ide_extension_startup_ts_module";
 
 Starts the extension: its output channel, each `@CoGrove IDE Feature` that reads only the open file, the `GroveRoots` of the window, its status bar, then each `@CoGrove IDE Feature` that reads a root. Everything it makes is disposed with `context`.
 
+The status bar and `CoGrove: Run Quality Gate` use the same folder choice under `@CoGrove IDE Extension Standard - The Verdict Is in View - Run on Request`. Each request refreshes the status bar even if the same tab stayed open while its collection moved.
+
 ### Use
 
 ```

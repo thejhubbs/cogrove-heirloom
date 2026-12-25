@@ -193,7 +193,7 @@ str
 
 ##### Description
 
-The `@Grove` `@Folder - Root`. Defaults to `py_bootstrap.GROVE_FOLDER_ROOT`.
+Where to look for the `@Py Module`. Defaults to `py_bootstrap.CODE_FOLDER`, where Python will import it.
 
 ##### Type
 

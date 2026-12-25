@@ -1,9 +1,14 @@
 import json
+import venv
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+import py_bootstrap
+
+import create_a_grove_py_module
+import py_lib_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
 import version_control_py_module
@@ -181,6 +186,37 @@ def test_a_failed_search_leaves_a_step_and_the_final_check_still_runs(bakery: _G
 def test_each_consumer_offers_install() -> None:
 	for section in heading_hook_py_module.collect(_ARRIVAL_HOOK):
 		assert callable(heading_hook_py_module.consumer_module(section).install)
+
+
+def test_each_step_after_a_merge_runs_the_code_that_arrived(test_grove: Path, monkeypatch) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	venv.EnvBuilder(symlinks=True).create(test_grove / ".venv")
+	scripts = [source.named(f"{name} Py Script.py") for name in ("Install Dependencies", "Install What Arrived", "Check a Grove")]
+	for script in scripts:
+		script.write_text(
+			"import json, sys, py_bootstrap\n"
+			"print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT, args=sys.argv[1:])))\n",
+			encoding="utf-8",
+		)
+	arrived = version_control_py_module.commit_paths(
+		[py_lib_py_module.grove_path(script) for script in scripts], message="Bring in the new steps",
+	)
+	for script in scripts:
+		script.write_text('raise AssertionError("draft")\n', encoding="utf-8")
+	(test_grove / "py_entry.py").unlink()
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", source.commit)
+	seen = []
+
+	def run(name, **kwargs):
+		report = create_a_grove_py_module.run_py_script(name, **kwargs)
+		seen.append((name, report["commit"], report["args"]))
+		return report
+
+	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"}, run_in_grove=run)
+	assert result["ok"]
+	assert seen == [(_INSTALL, arrived, []), (_ARRIVED, arrived, ["--concepts"]), (_CHECK, arrived, [])]
+	assert py_lib_py_module.CommittedFiles().commit == source.commit
+	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
 def test_a_merge_that_brought_nothing_in_is_returned_as_it_is(bakery: _Grove, tmp_path: Path) -> None:

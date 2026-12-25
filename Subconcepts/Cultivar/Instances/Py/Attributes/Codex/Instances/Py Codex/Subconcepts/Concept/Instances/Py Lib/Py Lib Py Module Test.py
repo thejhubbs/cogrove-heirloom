@@ -8,6 +8,7 @@ import pytest
 
 import py_bootstrap
 import py_lib_py_module
+import version_control_py_module
 
 
 def _git(*args: str, root: Path) -> subprocess.CompletedProcess[str]:
@@ -64,6 +65,57 @@ def test_the_default_folder_is_the_grove_folder_root(tmp_path: Path, monkeypatch
 def test_outside_a_repository_is_refused(tmp_path: Path) -> None:
 	with pytest.raises(RuntimeError):
 		py_lib_py_module.is_work_grove(root=tmp_path)
+
+
+def test_nested_readers_finish_together_and_the_next_call_sees_the_commit(tmp_path: Path, monkeypatch) -> None:
+	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove)
+	path = grove / "sub/file.txt"
+	with py_lib_py_module.one_commit() as first:
+		path.write_text("changed", encoding="utf-8")
+		version_control_py_module.commit_paths(["sub/file.txt"], message="Change the file", root=grove)
+		with py_lib_py_module.one_commit() as second:
+			assert second is first
+			assert second.read_text(path) == "base"
+	with py_lib_py_module.one_commit() as third:
+		assert third.read_text(path) == "changed"
+
+
+def test_a_call_keeps_its_commit_only_in_the_chosen_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	grove, pocket = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	start = version_control_py_module.current_commit(root=pocket)
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", pocket)
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", start)
+	for folder in (grove, pocket):
+		(folder / "sub/file.txt").write_text(folder.name, encoding="utf-8")
+		version_control_py_module.commit_paths(["sub/file.txt"], message="Change the file", root=folder)
+
+	assert version_control_py_module.current_commit(root=pocket) != start
+	with py_lib_py_module.one_commit() as reading:
+		assert reading.commit == start
+		assert reading.read_text(pocket / "sub/file.txt") == "base"
+	assert py_lib_py_module.CommittedFiles(root=pocket / "sub/..").commit == start
+	other = py_lib_py_module.CommittedFiles(root=grove)
+	assert other.read_text(grove / "sub/file.txt") == grove.name
+
+
+def test_committed_names_and_contents_stay_together_for_one_call(tmp_path: Path, monkeypatch) -> None:
+	grove, work = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	first = py_lib_py_module.CommittedFiles(root=grove)
+	path = grove / "sub/file.txt"
+	moved = grove / path.name
+	path.unlink()
+	moved.write_text("moved", encoding="utf-8")
+	assert py_lib_py_module.CommittedFiles(root=grove).named("file.txt") == path
+	version_control_py_module.commit_paths(["sub/file.txt", "file.txt"], message="Move the file", root=grove)
+	assert first.read_text(first.named("file.txt")) == "base"
+	later = py_lib_py_module.CommittedFiles(root=grove)
+	assert later.read_text(later.named("file.txt")) == "moved"
+	assert py_lib_py_module.CommittedFiles(root=work).named("file.txt") == work / "sub/file.txt"
+	with pytest.raises(FileNotFoundError):
+		later.read_text(path)
+	with pytest.raises(RuntimeError, match="file.txt"):
+		first.named("another-file.txt")
 
 
 def test_an_unmerged_file_is_listed_once(

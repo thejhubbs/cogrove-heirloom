@@ -1,5 +1,3 @@
-import py_bootstrap
-
 import artifact_history_py_module
 import daysteward_registerbook_source_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
@@ -43,7 +41,7 @@ def _account(record: dict) -> dict | None:
 	if wrapper is None:
 		raise ValueError("The source needs preferences for one book that reads an account.")
 
-	specs = [row for row in artifact_history_py_module.records() if row["facet"] == "spec"]
+	specs = [row for row in artifact_history_py_module.records(include_text=True) if row["facet"] == "spec"]
 	accounts = [row for row in specs if row["concept"] == name and row["concept_kind"] == "artifact"]
 	if len(accounts) != 1 or accounts[0]["parent_concept"] != wrapper:
 		raise ValueError(f"The source needs one named account of {wrapper} for {book}.")
@@ -57,7 +55,9 @@ def _account(record: dict) -> dict | None:
 	]
 	if len(owners) != 1 or len(providers) != 1:
 		raise ValueError(f"The provider must be one `@Instance` of {wrapper}.")
-	owner = MdaiFile.from_path(py_bootstrap.GROVE_FOLDER_ROOT / owners[0]["path"])
+	if owners[0]["text"] is None:
+		raise ValueError(f"Cannot read the support declared by {wrapper}.")
+	owner = MdaiFile.from_text(owners[0]["text"])
 	support = owner.get_mdai_heading("Support").mdai_heading_body_text
 	if provider not in CONCEPT_REFERENCE_RE.findall(support):
 		raise ValueError(f"The provider is outside the support declared by {wrapper}.")

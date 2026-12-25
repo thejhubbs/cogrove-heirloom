@@ -76,6 +76,26 @@ def test_a_missing_private_commit_is_not_an_empty_history(grove: Path) -> None:
 		history.snapshot()
 
 
+def test_an_indexed_copy_keeps_its_files_and_only_the_chosen_commit(grove: Path) -> None:
+	first = version_control_py_module.current_commit()
+	(grove / "new").write_text("later")
+	later = version_control_py_module.commit_paths(["new"], message="Add a file")
+	folder = grove.parent / "checked"
+	folder.mkdir()
+	(folder / ".gitignore").write_text("mine")
+	with pytest.raises(ValueError):
+		version_control_repository_py_module.index_copy("HEAD", root=folder)
+	version_control_repository_py_module.index_copy(first, root=folder)
+	assert version_control_py_module.current_commit(root=folder) == first
+	assert version_control_py_module.commit_of(later, root=folder) is None
+	assert version_control_py_module.tracked_paths(root=folder) == [".gitignore"]
+	assert (folder / ".gitignore").read_text() == "mine"
+	assert not version_control_remote_py_module.has_remote(root=folder)
+	with pytest.raises(RuntimeError):
+		version_control_repository_py_module.index_copy(later, root=folder)
+	assert version_control_py_module.current_commit() == later
+
+
 def test_a_new_repository_can_take_a_source_without_importing_its_names(grove: Path) -> None:
 	commit = version_control_py_module.current_commit()
 	version_control_py_module.make_tag("source-tag", commit=commit)

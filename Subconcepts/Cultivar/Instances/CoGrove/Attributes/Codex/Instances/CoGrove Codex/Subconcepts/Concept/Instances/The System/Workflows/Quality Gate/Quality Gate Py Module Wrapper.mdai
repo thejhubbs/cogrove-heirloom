@@ -16,9 +16,33 @@ One `@Quality Gate - Finding`, as a `@Quality Gate - Check` gives it: `path`, a 
 
 ---
 
+## CheckedFiles
+
+All the inputs of one run. `commit` identifies the shared files, `artifact_commit` the private snapshot or `None`. `shared` and `private` hold the bytes by `@Grove - Path`. `paths` lists the names from both. `records` is the one scan of `@System Probe` with text. `root` is the temporary folder where a tool can open those files.
+
+---
+
+## checked_files
+
+Select the shared commit of this call and one snapshot from `@Artifact History` in the working folder. Use the returned context manager for the whole check. Leaving it removes the temporary files, even on failure. A read failure stops the run.
+
+### Use
+
+```
+checked_files()
+```
+
+### Returns
+
+#### Type
+
+Iterator[CheckedFiles]
+
+---
+
 ## Check
 
-One `@Quality Gate - Check`: `name`, `tier`, `"fast"` or `"full"`, and `run`, which takes nothing and returns a list of `Finding`.
+One `@Quality Gate - Check`: `name`, `tier`, `"fast"` or `"full"`, and `run`, which takes the run’s `CheckedFiles` and returns a list of `Finding`.
 
 ---
 
@@ -63,8 +87,28 @@ Probe every `@Cultivar` for the `@Spec` of each `@Instance` of `@Quality Gate`, 
 ### Use
 
 ```
-discover_instances()
+discover_instances(
+	<files>
+)
 ```
+
+### Arguments Table
+
+#### files
+
+##### Description
+
+The files of this run of `@Quality Gate`. Omit to take the committed files for this call.
+
+##### Positional
+
+##### Type
+
+CheckedFiles | None
+
+##### Default
+
+None
 
 ### Returns
 
@@ -149,7 +193,7 @@ list[Finding]
 
 Run each `@Quality Gate - Check` of `tier`, of every filed `@Instance` or of the one named `gate`, in turn, with progress and a readable rendering of each `@Quality Gate - Finding` on stderr. A `@Quality Gate - Check` that raises, and an `@Instance` whose checks cannot be read, each give one `error` `Finding` on the `@Py Module` of that `@Instance`.
 
-A run with no `gate` keeps its payload in `.cache/quality-gate/<tier>.json`, put in place whole, so a reader never finds half of it. A run of one `@Instance` keeps nothing, since it is no verdict on the `@Grove`.
+A run with no `gate` keeps its payload in `.cache/quality-gate/<commit>/<artifact_commit>/<tier>.json` in the working folder. The two ids are full, with `none` for an absent private commit. Each file appears whole. A late verdict on an earlier commit leaves the current one available. A run of one `@Instance` keeps nothing, since it is no verdict on the `@Grove`.
 
 ### Use
 
@@ -200,6 +244,14 @@ Whether no `@Quality Gate - Check` that ran failed.
 
 The `@Quality Gate - Tier` that ran.
 
+#### commit
+
+The shared commit checked by every `@Quality Gate - Check`.
+
+#### artifact_commit
+
+The `@Artifact History` commit checked alongside it, or `None` when the snapshot is empty of history.
+
 #### started
 
 When the run began, in UTC, as ISO 8601 to the second.
@@ -210,7 +262,7 @@ Each `@Quality Gate - Check` that ran, as `{gate, check, tier, ok}`.
 
 #### findings
 
-Each `@Quality Gate - Finding`, as `{gate, check, path, message, code, severity, start_line, end_line, marked_by_extension}`.
+Each `@Quality Gate - Finding`, as `{gate, check, path, message, code, severity, start_line, end_line, marked_by_extension, content_sha256}`. The last field holds the SHA-256 digest of the checked bytes, or `None` when there was no file to read. The editor can tell when a line belongs to a different revision.
 
 #### Type
 

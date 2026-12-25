@@ -1,42 +1,21 @@
-"""``pycli`` console-script launcher — the one file a `@Grove` installs.
+# Grove Python launcher 1
+"""Locate one `@Grove` and start its committed Python entry.
 
-Installed once per `@Machine` by ``pip install --user .`` (non-editable):
-pip copies this module into site-packages and binds the `@Command`
-``pycli`` to ``main``. Nothing here names a `@Grove`. On every run the
-launcher walks up from the current directory (or from ``-C <path>``)
-to the nearest directory holding both ``py_entry.py`` and
-``py_bootstrap.py`` — the way ``git`` finds the nearest ``.git``.
-It runs the ``py_entry.py`` of that `@Grove` with its ``.venv`` Python
-when that file exists, and with this process's Python otherwise. One
-install serves every `@Grove` on the `@Machine` and survives any of them
-moving.
-
-The launcher only chooses which entry file and which Python to run.
-It names no `@Py Script` and refuses nothing. Root authority stays with
-``py_bootstrap.GROVE_FOLDER_ROOT`` inside the process it starts.
+A caller can carry this file or use an installed copy. After the first read,
+the selected commit chooses the interpreter and commands.
 """
 
+from __future__ import annotations
+
+import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
-MARKERS = ("py_entry.py", "py_bootstrap.py")
+
+_ENTRY = b"# Grove Python entry 1"
 USAGE = "usage: pycli [-C <path>] <py_cli_command> [args...]"
-
-
-def venv_python(root: Path) -> Path | None:
-	# Same path as `py_entry.py`. Duplicated because this file is copied
-	# into site-packages and cannot import from a `@Grove`.
-	candidate = root / ".venv/bin/python"
-	return candidate if candidate.is_file() else None
-
-
-def find_grove_folder_root(start: Path) -> Path | None:
-	start = start.resolve()
-	for candidate in (start, *start.parents):
-		if all((candidate / marker).is_file() for marker in MARKERS):
-			return candidate
-	return None
 
 
 def split_args(argv: list[str]) -> tuple[Path | None, list[str]]:
@@ -50,34 +29,69 @@ def split_args(argv: list[str]) -> tuple[Path | None, list[str]]:
 	return None, argv
 
 
+def _worktree(start: Path, *, revision: str) -> tuple[Path, str]:
+	# A linked worktree has its own HEAD. Even when a draft hides either
+	# startup file, never continue into the enclosing worktree.
+	found = subprocess.run(
+		["git", "-C", str(start), "rev-parse", "--show-toplevel", "--verify", revision],
+		capture_output=True,
+	)
+	if found.returncode:
+		detail = os.fsdecode(found.stderr).strip()
+		raise RuntimeError(f"no `@Grove` found with a commit from {start}: {detail}\n{USAGE}")
+	folder, commit = os.fsdecode(found.stdout).removesuffix("\n").rsplit("\n", 1)
+	return Path(folder).resolve(), commit
+
+
+def read_entry(root: Path, *, commit: str) -> bytes:
+	read = subprocess.run(
+		["git", "-C", str(root), "cat-file", "blob", f"{commit}:py_entry.py"],
+		capture_output=True,
+	)
+	if read.returncode:
+		raise RuntimeError(f"cannot read py_entry.py in {root} at {commit}: {os.fsdecode(read.stderr).strip()}")
+	if read.stdout.partition(b"\n")[0].removesuffix(b"\r") != _ENTRY:
+		raise RuntimeError(f"unrecognized py_entry.py in {root} at {commit}. Check the versions of pycli and this `@Grove`.")
+	return read.stdout
+
+
 def main(argv: list[str] | None = None) -> int:
 	args = list(sys.argv[1:] if argv is None else argv)
 	start_arg, forwarded = split_args(args)
-	start = Path.cwd() if start_arg is None else start_arg
-	if start_arg is not None and not start.is_dir():
+	start = Path.cwd() if start_arg is None else start_arg.resolve()
+	if not start.is_dir():
 		print(f"pycli: -C {start_arg}: not a directory", file=sys.stderr)
 		return 1
-	root = find_grove_folder_root(start)
-	if root is None:
-		print(
-			f"pycli: no `@Grove` found from {start.resolve()} upward "
-			f"(looking for {' + '.join(MARKERS)}). "
-			"Run inside a `@Grove`, or pass -C <path>.",
-			file=sys.stderr,
-		)
-		print(USAGE, file=sys.stderr)
+	return _run(forwarded, start=start)
+
+
+def _run(forwarded: list[str], *, start: Path, from_clone: str | None = None) -> int:
+	try:
+		if from_clone is not None and not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", from_clone):
+			raise RuntimeError("start in the clone with its full commit id")
+		root, commit = _worktree(start, revision=from_clone or "HEAD")
+		source = read_entry(root, commit=commit)
+		# Importing py_entry by name here would execute the saved file.
+		entry = {"__name__": "py_entry"}
+		exec(compile(source, f"{commit}:py_entry.py", "exec"), entry)
+		if from_clone is not None and forwarded[:1] == ["--install-launcher"]:
+			install = entry.get("install_launcher")
+			if not callable(install):
+				raise RuntimeError(f"py_entry.py in {root} at {commit} cannot install the launcher")
+			return install(root=root, commit=commit, argv=forwarded[1:])
+		begin = entry.get("start")
+		if not callable(begin):
+			raise RuntimeError(f"py_entry.py in {root} at {commit} does not define start")
+		return begin(root=root, commit=commit, cwd=start, argv=forwarded)
+	except (OSError, RuntimeError, ValueError, SyntaxError) as exc:
+		print(f"pycli: {exc}", file=sys.stderr)
 		return 1
-	# `-C` mirrors git: whatever `pycli` runs is run as if started there.
-	python = sys.executable
-	venv = venv_python(root)
-	if venv is not None:
-		python = str(venv)
-	completed = subprocess.run(
-		[python, str(root / "py_entry.py"), *forwarded],
-		cwd=str(start) if start_arg is not None else None,
-	)
-	return completed.returncode
 
 
 if __name__ == "__main__":
+	# Only the first call from a clone brings the id that supplied this
+	# file. The installed console script enters main() directly.
+	if sys.argv[1:2] == ["--from-clone"]:
+		commit = sys.argv[2] if len(sys.argv) >= 3 else ""
+		sys.exit(_run(sys.argv[3:], start=Path.cwd(), from_clone=commit))
 	sys.exit(main())

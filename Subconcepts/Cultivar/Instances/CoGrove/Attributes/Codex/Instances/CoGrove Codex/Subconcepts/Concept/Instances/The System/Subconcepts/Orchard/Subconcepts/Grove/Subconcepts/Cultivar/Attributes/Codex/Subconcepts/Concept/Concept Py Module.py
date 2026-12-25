@@ -225,8 +225,8 @@ def concept_chains() -> dict[str, list[str]]:
 	return dict(chains)
 
 
-def concept_graph_problems() -> tuple[dict, ...]:
-	return _concept_graph()[1]
+def concept_graph_problems(*, paths: frozenset[str] | None = None) -> tuple[dict, ...]:
+	return _concept_graph(paths)[1]
 
 
 @lru_cache(maxsize=2)

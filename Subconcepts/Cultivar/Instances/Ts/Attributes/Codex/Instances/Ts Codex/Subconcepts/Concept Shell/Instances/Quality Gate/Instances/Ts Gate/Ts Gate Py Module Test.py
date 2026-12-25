@@ -1,24 +1,24 @@
 from pathlib import Path
 
-import pytest
+import py_bootstrap
+import quality_gate_py_module
 
 import ts_gate_py_module
+import version_control_py_module
 
 
-_ROOT = ts_gate_py_module._GROVE_FOLDER_ROOT
+_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
 
 
-def test_each_node_tool_names_the_install_where_node_modules_lacks_it(
-	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	monkeypatch.setattr(ts_gate_py_module, "_GROVE_FOLDER_ROOT", tmp_path)
-	for findings in (
-		ts_gate_py_module._vitest_findings(),
-		ts_gate_py_module._tsc_findings(),
-	):
-		(finding,) = findings
-		assert (finding.path, finding.code, finding.severity) == ("package.json", "tool-missing", "error")
-		assert "pycli install_dependencies_py_script" in finding.message
+def test_each_node_tool_names_the_install_where_node_modules_lacks_it(test_grove: Path) -> None:
+	with quality_gate_py_module.checked_files() as files:
+		for findings in (
+			ts_gate_py_module._vitest_findings(files),
+			ts_gate_py_module._tsc_findings(files),
+		):
+			(finding,) = findings
+			assert (finding.path, finding.code, finding.severity) == ("package.json", "tool-missing", "error")
+			assert "pycli install_dependencies_py_script" in finding.message
 
 
 # What `vitest run --reporter=json --includeTaskLocation` gives for a failing test and a passing one.
@@ -42,7 +42,7 @@ def test_a_vitest_failure_sits_on_its_failing_line() -> None:
 			}
 		]
 	}
-	(finding,) = ts_gate_py_module._vitest_failures(report)
+	(finding,) = ts_gate_py_module._vitest_failures(report, root=_ROOT)
 	assert (finding.path, finding.start_line, finding.code) == ("Shelf/Shelf Ts Module Test.ts", 6, "test-failed")
 	assert finding.message == "shelf holds two failed: AssertionError: expected 1 to be 2 // Object.is equality"
 
@@ -53,8 +53,28 @@ def test_a_test_file_that_fails_to_run_sits_on_its_file() -> None:
 			{"status": "failed", "message": "Failed to load url shelf", "name": str(_ROOT / "Shelf/Shelf Ts Module Test.ts"), "assertionResults": []}
 		]
 	}
-	(finding,) = ts_gate_py_module._vitest_failures(report)
+	(finding,) = ts_gate_py_module._vitest_failures(report, root=_ROOT)
 	assert (finding.path, finding.start_line, finding.message) == ("Shelf/Shelf Ts Module Test.ts", None, "Failed to load url shelf")
+
+
+def test_tsc_checks_the_chosen_sources_settings_and_paths(test_grove: Path) -> None:
+	(test_grove / "node_modules").symlink_to(_ROOT / "node_modules", target_is_directory=True)
+	example = "Subconcepts/Cultivar/Instances/Shelf.ts"
+	(test_grove / example).write_text("export function label(word) { return word; }\n")
+	config = test_grove / "tsconfig.json"
+	config.write_text(config.read_text().replace('"strict": true', '"strict": true, "noImplicitAny": false'))
+	(test_grove / "tsconfig.paths.json").write_text('{"compilerOptions":{"paths":{}}}\n')
+	with quality_gate_py_module.checked_files() as files:
+		assert ts_gate_py_module._tsc_findings(files) == []
+	version_control_py_module.commit_paths([example, "tsconfig.paths.json"], message="Add an untyped parameter and stale map")
+	(test_grove / example).unlink()
+	with quality_gate_py_module.checked_files() as files:
+		(finding,) = ts_gate_py_module._tsc_findings(files)
+	assert (test_grove / "tsconfig.paths.json").read_text() == '{"compilerOptions":{"paths":{}}}\n'
+	assert (finding.code, finding.path, finding.start_line) == ("TS7006", example, 1)
+	version_control_py_module.commit_paths([config.name], message="Allow parameters without an explicit type")
+	with quality_gate_py_module.checked_files() as files:
+		assert ts_gate_py_module._tsc_findings(files) == []
 
 
 # What `tsc --pretty false` prints, with a path that holds a space and a message of more than one line.
@@ -65,7 +85,7 @@ def test_each_tsc_diagnostic_keeps_its_place_and_its_whole_message() -> None:
 		"  Property 'b' is missing in type 'A'.\n"
 		"error TS5023: Unknown compiler option 'shelf'.\n"
 	)
-	findings = ts_gate_py_module._tsc_diagnostics(text)
+	findings = ts_gate_py_module._tsc_diagnostics(text, root=_ROOT)
 	assert [(finding.path, finding.start_line, finding.code) for finding in findings] == [
 		("Shelf/Bad Ts Module.ts", 1, "TS2322"),
 		("Shelf/Other Ts Module.ts", 3, "TS2345"),
@@ -153,6 +173,23 @@ def test_each_row_of_the_waived_advisory_table_is_an_advisory_id() -> None:
 	assert ts_gate_py_module._waived_advisories(spec) == {"GHSA-fc5q-39xc-vjpf"}
 	bare = ts_gate_py_module.MdaiFile.from_text("# Scratch\n\n---\n\n## Body\n\nNothing waived.\n")
 	assert ts_gate_py_module._waived_advisories(bare) == set()
+
+
+def test_an_audit_waiver_takes_effect_at_commit(test_grove: Path, monkeypatch) -> None:
+	# An empty package list makes any waiver stale and runs no external audit.
+	monkeypatch.setattr(ts_gate_py_module, "_package_roots", lambda files: [])
+	monkeypatch.setattr(ts_gate_py_module.shutil, "which", lambda name: name)
+	path = next(test_grove.rglob("Ts Gate.mdai"))
+	path.write_text(path.read_text().replace(
+		"## Waived Advisory Table\n", "## Waived Advisory Table\n\n### GHSA-fc5q-39xc-vjpf\n\n#### Reason\n\nTest.\n"
+	))
+	with quality_gate_py_module.checked_files() as files:
+		assert ts_gate_py_module._npm_audit_findings(files) == []
+	rel = path.relative_to(test_grove).as_posix()
+	version_control_py_module.commit_paths([rel], message="Waive the advisory")
+	with quality_gate_py_module.checked_files() as files:
+		(finding,) = ts_gate_py_module._npm_audit_findings(files)
+	assert (finding.code, finding.path) == ("advisory-waiver-stale", rel)
 
 
 def _shape(signature) -> tuple:
