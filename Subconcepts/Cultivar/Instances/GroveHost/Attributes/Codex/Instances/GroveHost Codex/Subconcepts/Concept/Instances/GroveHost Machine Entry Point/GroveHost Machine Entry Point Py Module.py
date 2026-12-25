@@ -17,6 +17,7 @@ _LOCALHOST = "localhost"
 
 # The service of Caddy, by the name of its package.
 CADDY_SERVICE = "caddy"
+SITE_SOCKET = ".cache/grovehost-site.sock"
 _MAIN_CONFIG = "Caddyfile"
 _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_FOLDER = "sites"
 
@@ -153,5 +154,10 @@ def machine_files(orchard: Path, *, user: str, system_folder: Path | None = None
 		),
 		*operating_system_service_py_module.install_files(
 			grovehost_program_py_module.service_kind(orchard), user=user, system_folder=system_folder
+		),
+		operating_system_service_py_module.reader_file(
+			"grovehost-site", orchard=orchard, user=user, group=CADDY_SERVICE,
+			command=[".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py", "grovehost_site_py_service"],
+			system_folder=system_folder,
 		),
 	]

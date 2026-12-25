@@ -42,6 +42,26 @@ A `@Visitor` must enter the `## Password` to open a restricted `@GroveHost Site`
 
 ---
 
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Python Packages
+
+#### httpx2
+
+>=2.16,<3
+
+#### starlette
+
+>=1.10,<2
+
+#### uvicorn
+
+>=0.54,<1
+
+---
+
 ## Relies on the Name
 
 `@Rename a Grove - Provides a Heading Hook - Relies on the Name`

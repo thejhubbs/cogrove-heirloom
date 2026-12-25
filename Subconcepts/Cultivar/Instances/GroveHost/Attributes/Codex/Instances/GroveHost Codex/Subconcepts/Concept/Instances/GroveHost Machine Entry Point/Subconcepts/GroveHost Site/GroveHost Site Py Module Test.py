@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from starlette.testclient import TestClient
 
 import py_bootstrap
 
@@ -11,6 +12,7 @@ import grovehost_site_py_module
 import operating_system_py_module
 import artifact_history_py_module
 import orchard_py_module
+import version_control_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -198,6 +200,7 @@ def test_a_folder_that_holds_a_link_leaving_it_is_turned_back(machine: _Machine)
 	(machine.sandbox / ".env").write_text("TOKEN=made-up\n", encoding="utf-8")
 	(machine.sandbox / "Web/pages").mkdir()
 	(machine.sandbox / "Web/pages/settings").symlink_to(machine.sandbox / ".env")
+	version_control_py_module.commit_paths(["Web/pages/settings"], root=machine.sandbox, message="Publish the link")
 	sandbox = _grove(machine.listed(), name="Sandbox")
 	assert sandbox["served"] is False
 	assert sandbox["reason"] == "its folder `Web` holds a link that leaves it: pages/settings"
@@ -206,6 +209,7 @@ def test_a_folder_that_holds_a_link_leaving_it_is_turned_back(machine: _Machine)
 #        ...And a link that stays inside the folder is no reason.
 def test_a_link_that_stays_inside_the_folder_is_shown(machine: _Machine) -> None:
 	(machine.sandbox / "Web/latest.html").symlink_to(machine.sandbox / "Web/index.html")
+	version_control_py_module.commit_paths(["Web/latest.html"], root=machine.sandbox, message="Publish the link")
 	assert _grove(machine.listed(), name="Sandbox")["served"] is True
 
 
@@ -365,7 +369,145 @@ def test_a_grove_with_no_list_is_refused(machine: _Machine) -> None:
 # Private Unit Tests
 # ---------------------------------------------------------------------------
 
-# None. Each private `@Function` is reached through `grovehost_sites`.
+# ...while the page is saved, removed on disk, and eventually committed.
+def test_the_declaration_and_the_page_change_at_different_times(machine: _Machine) -> None:
+	site = _record(machine)
+	grove = machine.sandbox
+	page = grove / "Web/index.html"
+	first = page.read_bytes()
+	page.write_bytes(b"second")
+	assert _page(machine, record=site) == ("index.html", first)
+	version_control_py_module.commit_paths(["Web"], message="Change the page", root=grove)
+	assert _page(machine, record=site) == ("index.html", b"second")
+	page.unlink()
+	page.parent.rmdir()
+	assert _record(machine).folder == grove / "Web"
+	assert _page(machine, record=site) == ("index.html", b"second")
+	(grove / "Preview").mkdir()
+	(grove / "Preview/index.html").write_bytes(b"preview")
+	_declare(grove, folder="Preview")
+	assert _record(machine).reason == "its folder `Preview` is no folder"
+	version_control_py_module.commit_paths(["Preview"], message="Publish preview", root=grove)
+	assert _page(machine, record=site) == ("index.html", b"second")
+	assert _page(machine, record=_record(machine)) == ("index.html", b"preview")
+	version_control_py_module.commit_paths(["Web"], message="Take down the old page", root=grove)
+	with pytest.raises(grovehost_site_py_module._NotServed):
+		_page(machine, record=site)
+
+
+# ...while the declaration itself is opening. The request keeps the commit
+# it started with through a later commit in the same folder.
+def test_a_request_keeps_its_first_read(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	site = _record(machine)
+	page = machine.sandbox / "Web/index.html"
+	first = page.read_bytes()
+	read = grovehost_site_py_module._declaration
+
+	def during(*args, **kwargs):
+		page.write_bytes(b"second")
+		version_control_py_module.commit_paths(["Web"], message="Change during a request", root=machine.sandbox)
+		return read(*args, **kwargs)
+
+	with monkeypatch.context() as patch:
+		patch.setattr(grovehost_site_py_module, "_declaration", during)
+		assert _page(machine, record=site) == ("index.html", first)
+	assert _page(machine, record=site) == ("index.html", b"second")
+
+
+def test_the_placeholder_uses_the_heirlooms_commit(machine: _Machine) -> None:
+	_declare(machine.sandbox)
+	site = _record(machine)
+	page = machine.page / "index.html"
+	first = page.read_bytes()
+	page.write_bytes(b"new")
+	assert _page(machine, record=site) == ("index.html", first)
+	version_control_py_module.commit_paths([str(page.relative_to(machine.heirloom))], message="Change the placeholder", root=machine.heirloom)
+	assert _page(machine, record=site) == ("index.html", b"new")
+
+
+def test_links_and_hidden_names_belong_to_the_page_commit(machine: _Machine) -> None:
+	folder = machine.sandbox / "Web"
+	site = _record(machine)
+	(folder / "new").mkdir()
+	(folder / "new/page.html").write_bytes(b"linked")
+	(folder / "new/index.html").write_bytes(b"nested")
+	(folder / ".notes").write_bytes(b"hidden")
+	(folder / ".drafts").mkdir()
+	(folder / ".drafts/note").write_bytes(b"hidden")
+	(folder / "current").symlink_to("new")
+	(folder / "latest").symlink_to("current/page.html")
+	(folder / "absolute").symlink_to(folder / "latest")
+	(folder / "notes").symlink_to(".notes")
+	version_control_py_module.commit_paths(["Web"], message="Keep the links", root=machine.sandbox)
+	(folder / "current").unlink()
+	(folder / "current").symlink_to("../elsewhere")
+	assert _record(machine).reason is None
+	assert _page(machine, record=site, path="/absolute") == ("new/page.html", b"linked")
+	assert _page(machine, record=site, path="/current/") == ("new/index.html", b"nested")
+	for path in ("/.notes", "/notes", "/.drafts/note", "/new/page.html/", "/nowhere"):
+		assert _page(machine, record=site, path=path) is None
+	version_control_py_module.commit_paths(["Web"], message="A link leaves the folder", root=machine.sandbox)
+	assert "leaves it" in _record(machine).reason
+	with pytest.raises(grovehost_site_py_module._NotServed):
+		_page(machine, record=site)
+	(folder / "current").unlink()
+	(folder / "current").symlink_to("new")
+	assert "leaves it" in _record(machine).reason
+	version_control_py_module.commit_paths(["Web"], message="Repair the link", root=machine.sandbox)
+	assert _page(machine, record=site, path="/latest") == ("new/page.html", b"linked")
+
+
+def test_the_saved_folder_itself_cannot_redirect_the_page(machine: _Machine) -> None:
+	site = _record(machine)
+	folder = machine.sandbox / "Web"
+	first = (folder / "index.html").read_bytes()
+	folder.rename(machine.sandbox / "draft")
+	folder.symlink_to(machine.guest_book / "Pages")
+	assert _record(machine).folder == folder
+	assert _page(machine, record=site) == ("index.html", first)
+
+
+# The reader receives a source chosen by Caddy. The path is the only part
+# the browser supplies.
+def test_the_page_in_a_browser(machine: _Machine) -> None:
+	grove = machine.sandbox
+	(grove / "Web/Notes").mkdir()
+	(grove / "Web/Notes/index.html").write_text("notes")
+	(grove / "Web/assets.bin").write_bytes(b"\x00\xff\n\x03")
+	(grove / "Web/.private").write_text("hidden")
+	version_control_py_module.commit_paths(["Web"], root=grove, message="Publish the notes")
+	client = TestClient(grovehost_site_py_module._app(machine.orchard))
+	assert client.get("/").status_code == 404
+	client.headers["X-GroveHost-Source"] = _record(machine).page_source
+	page = client.get("/")
+	assert page.content == (grove / "Web/index.html").read_bytes()
+	assert page.headers["content-type"].startswith("text/html")
+	head = client.head("/")
+	assert not head.content and int(head.headers["Content-Length"]) == len(page.content)
+	held = {"If-None-Match": page.headers["etag"]}
+	assert client.get("/", headers=held).status_code == 304
+	assert client.post("/").status_code == 405
+	assert client.get("/missing").status_code == 404
+	assert client.get("/.private").status_code == 404
+	assert client.get("/%2e%2e/.env").status_code == 404
+	assert client.get("/index.html/").status_code == 404
+	redirect = client.get("/Notes?lang=es", follow_redirects=False)
+	assert redirect.status_code == 308 and redirect.headers["location"] == "/Notes/?lang=es"
+	assert client.get("/Notes/").content == b"notes"
+	part = client.get("/assets.bin", headers={"Range": "bytes=1-2"})
+	assert (part.status_code, part.content, part.headers["Content-Range"]) == (206, b"\xff\n", "bytes 1-2/4")
+	assert client.get("/assets.bin", headers={"Range": "bytes=9-"}).status_code == 416
+	(grove / "Web/index.html").write_bytes(b"new")
+	assert client.get("/", headers=held).status_code == 304
+	version_control_py_module.commit_paths(["Web"], root=grove, message="Publish the change")
+	assert client.get("/", headers=held).content == b"new"
+
+
+def test_an_unknown_source_never_chooses_another_folder(machine: _Machine) -> None:
+	client = TestClient(grovehost_site_py_module._app(machine.orchard))
+	private = artifact_history_py_module.snapshot(root=machine.sandbox).commit
+	for source in ("", "root.HEAD", "../Sandbox", "2e2e." + private, "2f." + private, "nothex." + private):
+		assert client.get("/", headers={"X-GroveHost-Source": source}).status_code == 404
 
 
 # ---------------------------------------------------------------------------
@@ -440,9 +582,20 @@ def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	(staged.guest_book / "Pages").mkdir()
 	(staged.guest_book / "Pages/index.html").write_text("<h1>Guest Book</h1>\n", encoding="utf-8")
 	_declare(staged.guest_book, folder="Pages", password=True)
+	for grove, folder in ((staged.heirloom, staged.page), (staged.sandbox, staged.sandbox / "Web"), (staged.guest_book, staged.guest_book / "Pages")):
+		version_control_py_module.commit_paths([folder.relative_to(grove).as_posix()], root=grove, message="Publish the pages")
 	(staged.guest_book / ".env").write_text(f"GROVEHOST_SITE_PASSWORD={_PASSWORD}\n", encoding="utf-8")
 	(staged.guest_book / ".env").chmod(0o600)
 	return staged
+
+
+def _record(machine: _Machine) -> grovehost_site_py_module.GroveHostSiteRecord:
+	records = grovehost_site_py_module.grovehost_site_records(orchard=machine.orchard, address=machine.address)
+	return next(record for record in records if record.grove == machine.sandbox)
+
+
+def _page(machine: _Machine, *, record: grovehost_site_py_module.GroveHostSiteRecord, path: str = "/") -> tuple[str, bytes] | None:
+	return grovehost_site_py_module._page(machine.orchard, source=record.page_source, path=path)
 
 
 # The same `@Orchard` on the `@Remote Machine` Robin rents, whose
@@ -528,6 +681,8 @@ def test_site_and_program_use_one_version_per_grove(machine: _Machine, monkeypat
 		return grove["folder"], grove["service"], grove["port"], grove["grovehost_program_reason"]
 
 	(machine.sandbox / "Preview").mkdir()
+	(machine.sandbox / "Preview/index.html").write_text("preview")
+	version_control_py_module.commit_paths(["Preview"], root=machine.sandbox, message="Publish the preview")
 	with monkeypatch.context() as patch:
 		patch.setattr(grovehost_program_py_module, "declared_grovehost_program", read_then_change)
 		first = machine.listed()

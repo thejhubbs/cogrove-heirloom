@@ -18,6 +18,8 @@ A frozen `GroveHostSiteRecord` for one `@Grove` in the `@Orchard`, as read by `g
 
 `folder` is the folder that `@GroveHost` serves. If `@GroveHost` cannot serve the `@Grove`, `folder` is `None` and `reason` explains why.
 
+`page_source` tells the reader which `@Grove` and which committed declaration the sync chose, or that it chose the placeholder. It stays out of `entry` and `repr`. The reader selects the commit holding the page at the start of each request.
+
 `asked` indicates whether the `@Grove` requires a password, while `GroveHostSiteRecord` keeps the password itself in `password` for hashing and omits it from `repr`.
 
 `grovehost_program` is the declaration returned by `@GroveHost Program Py Module Wrapper - declared_grovehost_program`. If the declaration is rejected, `grovehost_program_reason` explains why.
@@ -252,3 +254,59 @@ list[dict]
 ### Raises
 
 `ValueError` if the list is missing from `root` or contains invalid JSON. For a missing list, the error names `@Sync a GroveHost Machine Entry Point`.
+
+---
+
+## placeholder
+
+Return the source and the committed bytes of the `@GroveHost Site - Assets Table - Placeholder Page` in the serving `@Heirloom`. The sync asks Caddy for these bytes before switching any address.
+
+### Use
+
+```
+placeholder(
+	<orchard>
+)
+```
+
+### Arguments Table
+
+#### orchard
+
+##### Description
+
+The `@Orchard` served by this `@Heirloom`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+tuple[str, bytes]
+
+### Raises
+
+`ValueError` if the placeholder cannot be served.
+
+---
+
+## serve
+
+Run the reader in the serving `@Heirloom` until it is stopped. Caddy supplies the source chosen at sync through the local socket. For each request the reader checks the folder and reads the file at one commit as specified in `@GroveHost Site Standard - Served Where It Sits`.
+
+### Use
+
+```
+serve()
+```
+
+### Raises
+
+`ValueError` outside the serving `@Heirloom`. `OSError` if the socket is unavailable or another reader holds the lock.

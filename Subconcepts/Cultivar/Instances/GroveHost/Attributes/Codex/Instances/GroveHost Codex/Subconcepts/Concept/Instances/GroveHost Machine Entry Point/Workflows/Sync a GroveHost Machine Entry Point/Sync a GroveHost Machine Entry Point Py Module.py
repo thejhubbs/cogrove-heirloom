@@ -1,4 +1,5 @@
 import http.client
+import socket
 import subprocess
 import tempfile
 import time
@@ -12,6 +13,7 @@ import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import grovehost_site_py_module
 import operating_system_service_py_module
+import orchard_py_module
 import py_lib_py_module
 
 
@@ -49,9 +51,22 @@ def _ask(url: str, *, host: str | None = None) -> int | None:
 # Config
 # ---------------------------------------------------------------------------
 
+def _reader(orchard: Path, *, source: str) -> list[str]:
+	# Only Caddy selects the declaration. Replace even a caller's own
+	# copies of the header, and keep the password at the entry point.
+	path = orchard_py_module.heirloom_folder(orchard) / grovehost_machine_entry_point_py_module.SITE_SOCKET
+	return [
+		f'reverse_proxy "unix/{path}" {{',
+		"\theader_up -Authorization",
+		f"\theader_up X-GroveHost-Source {source}",
+		"}",
+	]
+
+
 def _grovehost_machine_entry_point_site_config(
 	grovehost_site: grovehost_site_py_module.GroveHostSiteRecord,
 	*,
+	orchard: Path,
 	local: bool,
 	run: Callable[..., subprocess.CompletedProcess[str]],
 ) -> str | None:
@@ -67,7 +82,9 @@ def _grovehost_machine_entry_point_site_config(
 		if result.returncode != 0 or len(hashed) != 1:
 			return None
 		lines += ["\tbasic_auth {", f"\t\t{grovehost_site.name} {hashed[0]}", "\t}"]
-	serve = [f'root * "{grovehost_site.folder}"', "file_server {", "\thide .*", "}"]
+	if grovehost_site.page_source is None:
+		raise ValueError(f"Missing page source for {grovehost_site.hostname}")
+	serve = _reader(orchard, source=grovehost_site.page_source)
 	if grovehost_site.runs_grovehost_program:
 		# The password stands ahead of both, so it is asked of the `@GroveHost Program` too.
 		lines += ["\thandle /api/* {", f"\t\treverse_proxy 127.0.0.1:{grovehost_site.grovehost_program['port']}", "\t}"]
@@ -94,6 +111,50 @@ def _refusal(
 			(staged.parent / grovehost_machine_entry_point_site_config_folder.name / name).write_text(text, encoding="utf-8")
 		result = run(["caddy", "validate", "--config", str(staged)])
 	return None if result.returncode == 0 else py_lib_py_module.last_line(result)
+
+
+def _matches(port: int, *, expected: bytes) -> bool:
+	connection = http.client.HTTPConnection(_LOOPBACK, port, timeout=_ASK_SECONDS)
+	try:
+		connection.request("GET", "/")
+		response = connection.getresponse()
+		return response.status == 200 and response.read(len(expected) + 1) == expected
+	except (OSError, http.client.HTTPException):
+		return False
+	finally:
+		connection.close()
+
+
+def _check_reader(
+	*, orchard: Path, main_config: Path, sites: Path, run: Callable[..., subprocess.CompletedProcess[str]], wait: Callable[[float], None]
+) -> None:
+	# A service can be running before it opens its socket. The account of
+	# Caddy has its own view, so only a request through Caddy proves access.
+	source, expected = grovehost_site_py_module.placeholder(orchard)
+	with socket.socket() as available:
+		available.bind((_LOOPBACK, 0))
+		port = available.getsockname()[1]
+	probe = [
+		f"http://{_LOOPBACK}:{port} {{",
+		f"\tbind {_LOOPBACK}",
+		*(f"\t{line}" for line in _reader(orchard, source=source)),
+		"}",
+	]
+	# Keep every existing address. The caller reloads the ordinary config
+	# on either outcome, removing the temporary address.
+	with tempfile.TemporaryDirectory(prefix="grovehost-reader-") as staging:
+		staged = Path(staging) / main_config.name
+		(staged.parent / sites.name).symlink_to(sites.resolve(), target_is_directory=True)
+		staged.write_text(main_config.read_text(encoding="utf-8") + "\n".join(probe) + "\n", encoding="utf-8")
+		result = run(["caddy", "reload", "--config", str(staged)])
+		if result.returncode:
+			raise ValueError(f"Caddy could not check the page reader: {py_lib_py_module.last_line(result)}")
+		for attempt in range(_PORT_ASKS):
+			if attempt:
+				wait(_PORT_ASK_SECONDS)
+			if _matches(port, expected=expected):
+				return
+	raise ValueError("Caddy could not read the committed placeholder through the page reader. Check the reader and its socket.")
 
 
 def _land(files: dict[str, str], *, grovehost_machine_entry_point_site_config_folder: Path) -> tuple[list[str], list[str]]:
@@ -155,7 +216,7 @@ def sync_grovehost_machine_entry_point(
 	files: dict[str, str] = {}
 	for grovehost_site in grovehost_site_py_module.grovehost_site_records(orchard=orchard, address=address):
 		if grovehost_site.reason is None:
-			text = _grovehost_machine_entry_point_site_config(grovehost_site, local=local, run=run)
+			text = _grovehost_machine_entry_point_site_config(grovehost_site, orchard=orchard, local=local, run=run)
 			if text is None:
 				grovehost_site = replace(grovehost_site, folder=None, password=None, reason="Caddy gave no hash of its password")
 			else:
@@ -174,8 +235,12 @@ def sync_grovehost_machine_entry_point(
 		ok = False
 		detail = f"Caddy refused a new `@GroveHost Machine Entry Point - Site Config`, and {grovehost_machine_entry_point_site_config_folder} is as it was: {refusal}"
 	else:
-		written, removed = _land(files, grovehost_machine_entry_point_site_config_folder=grovehost_machine_entry_point_site_config_folder)
-		reload = run(["caddy", "reload", "--config", str(main_config)])
+		try:
+			if files:
+				_check_reader(orchard=orchard, main_config=main_config, sites=grovehost_machine_entry_point_site_config_folder, run=run, wait=wait)
+			written, removed = _land(files, grovehost_machine_entry_point_site_config_folder=grovehost_machine_entry_point_site_config_folder)
+		finally:
+			reload = run(["caddy", "reload", "--config", str(main_config)])
 		ok = reload.returncode == 0
 		detail = (
 			f"{len(files)} `@GroveHost Machine Entry Point - Site Config`(s) in {grovehost_machine_entry_point_site_config_folder}, and Caddy reloaded"

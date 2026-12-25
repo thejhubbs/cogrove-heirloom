@@ -94,6 +94,8 @@ def test_a_sync_waits_for_the_retry_of_a_failed_save(machine: _Machine, monkeypa
 	path = _declaration(machine.sandbox)
 	private = path.relative_to(machine.sandbox).as_posix()
 	(machine.sandbox / "Preview").mkdir()
+	(machine.sandbox / "Preview/index.html").write_text("preview")
+	version_control_py_module.commit_paths(["Preview"], root=machine.sandbox, message="Publish the preview")
 	path.write_text(path.read_text(encoding="utf-8").replace("Web", "Preview"), encoding="utf-8")
 
 	def submit() -> dict:
@@ -112,14 +114,16 @@ def test_a_sync_waits_for_the_retry_of_a_failed_save(machine: _Machine, monkeypa
 	waiting = machine.sync()
 	assert waiting["ok"] and _grove(waiting["groves"], name="Sandbox")["folder"] == str(machine.sandbox / "Web")
 	config = _texts(machine.grovehost_machine_entry_point_site_config_folder)["sandbox.caddy"]
-	assert str(machine.sandbox / "Web") in config and "Preview" not in config
+	first = _source(machine.sandbox)
+	assert first in config and "Preview" not in config
 	saved = submit()
 	assert saved["paths"] == [private] and saved["committed"]
 	path.unlink()
 	applied = machine.sync()
 	assert applied["ok"] and applied["written"] == ["sandbox.caddy"]
 	config = _texts(machine.grovehost_machine_entry_point_site_config_folder)["sandbox.caddy"]
-	assert str(machine.sandbox / "Preview") in config
+	assert _source(machine.sandbox) in config and first not in config
+	assert _grove(applied["groves"], name="Sandbox")["folder"] == str(machine.sandbox / "Preview")
 
 
 # ...and the `@GroveHost Machine Entry Point - Site Config` of Sandbox serves its folder at its
@@ -128,9 +132,9 @@ def test_the_file_of_a_local_grove(machine: _Machine) -> None:
 	machine.sync()
 	assert (machine.grovehost_machine_entry_point_site_config_folder / "sandbox.caddy").read_text(encoding="utf-8") == (
 		"http://sandbox.localhost {\n"
-		f'\troot * "{machine.sandbox}/Web"\n'
-		"\tfile_server {\n"
-		"\t\thide .*\n"
+		f'\treverse_proxy "unix/{machine.heirloom}/.cache/grovehost-site.sock" {{\n'
+		"\t\theader_up -Authorization\n"
+		f"\t\theader_up X-GroveHost-Source {_source(machine.sandbox)}\n"
 		"\t}\n"
 		"}\n"
 	)
@@ -146,9 +150,9 @@ def test_the_file_of_a_local_grove_that_asks_for_a_password(machine: _Machine) -
 		"\tbasic_auth {\n"
 		f"\t\tguest-book {_HASH}\n"
 		"\t}\n"
-		f'\troot * "{machine.guest_book}/Pages"\n'
-		"\tfile_server {\n"
-		"\t\thide .*\n"
+		f'\treverse_proxy "unix/{machine.heirloom}/.cache/grovehost-site.sock" {{\n'
+		"\t\theader_up -Authorization\n"
+		f"\t\theader_up X-GroveHost-Source {_source(machine.guest_book)}\n"
 		"\t}\n"
 		"}\n"
 	)
@@ -158,7 +162,7 @@ def test_the_file_of_a_local_grove_that_asks_for_a_password(machine: _Machine) -
 #        page it ships, from the `@Heirloom`'s own copy.
 def test_a_grove_that_declares_no_folder_shows_the_page_it_ships(machine: _Machine) -> None:
 	machine.sync()
-	assert f'\troot * "{machine.page}"\n' in (machine.grovehost_machine_entry_point_site_config_folder / "heirloom.root.caddy").read_text(encoding="utf-8")
+	assert "\theader_up X-GroveHost-Source placeholder\n" in (machine.grovehost_machine_entry_point_site_config_folder / "heirloom.root.caddy").read_text(encoding="utf-8")
 
 
 #     ...And where the `@GroveHost Machine Entry Point - Address` is a domain, a
@@ -169,9 +173,9 @@ def test_the_file_of_a_remote_grove(machine: _Machine) -> None:
 	machine.sync()
 	assert (machine.grovehost_machine_entry_point_site_config_folder / "sandbox.caddy").read_text(encoding="utf-8") == (
 		"sandbox.robins-orchard.example {\n"
-		f'\troot * "{machine.sandbox}/Web"\n'
-		"\tfile_server {\n"
-		"\t\thide .*\n"
+		f'\treverse_proxy "unix/{machine.heirloom}/.cache/grovehost-site.sock" {{\n'
+		"\t\theader_up -Authorization\n"
+		f"\t\theader_up X-GroveHost-Source {_source(machine.sandbox)}\n"
 		"\t}\n"
 		"}\n"
 	)
@@ -207,7 +211,9 @@ def test_the_new_set_is_read_by_caddy_before_any_of_it_lands(machine: _Machine) 
 		"Caddyfile": grovehost_machine_entry_point_py_module.main_config("localhost"),
 		**{f"sites/{name}": text for name, text in _texts(machine.grovehost_machine_entry_point_site_config_folder).items()},
 	}
-	validate, reload = machine.ran[-2][0], machine.ran[-1][0]
+	validate, probe, reload = [argv for argv, _ in machine.ran[-3:]]
+	assert probe[:3] == ["caddy", "reload", "--config"] and not Path(probe[3]).exists()
+	assert "bind 127.0.0.1" in machine.probe and "X-GroveHost-Source placeholder" in machine.probe
 	assert validate[:3] == ["caddy", "validate", "--config"]
 	assert not Path(validate[3]).exists()
 	assert reload == ["caddy", "reload", "--config", str(machine.config_folder / "Caddyfile")]
@@ -231,6 +237,8 @@ def test_two_copies_of_heirloom_keep_distinct_sites(machine: _Machine, remote: b
 		_rent(machine)
 	working = _plant(machine, name=machine.heirloom.name)
 	(working / "Preview").mkdir()
+	(working / "Preview/index.html").write_text("preview")
+	version_control_py_module.commit_paths(["Preview"], root=working, message="Publish the preview")
 	_declare(working, folder="Preview")
 	machine.statuses["heirloom-grove"] = 200
 	report = machine.sync()
@@ -239,8 +247,8 @@ def test_two_copies_of_heirloom_keep_distinct_sites(machine: _Machine, remote: b
 	prefix = "" if remote else "http://"
 	assert configs["heirloom.root.caddy"].startswith(f"{prefix}{machine.address} {{")
 	assert configs["heirloom-grove.caddy"].startswith(f"{prefix}heirloom-grove.{machine.address} {{")
-	assert str(working / "Preview") in configs["heirloom-grove.caddy"]
-	assert str(machine.page) in configs["heirloom.root.caddy"]
+	assert _source(working) in configs["heirloom-grove.caddy"]
+	assert "X-GroveHost-Source placeholder" in configs["heirloom.root.caddy"]
 	scheme = "https" if remote else "http"
 	assert [(g["root"], g["address"]) for g in report["groves"] if g["grove"] == working.name] == [
 		(str(machine.heirloom), f"{scheme}://{machine.address}"),
@@ -442,9 +450,9 @@ def test_the_file_of_a_grove_that_runs_a_grovehost_program(machine: _Machine) ->
 		"\t\treverse_proxy 127.0.0.1:18100\n"
 		"\t}\n"
 		"\thandle {\n"
-		f'\t\troot * "{machine.guest_book}/Pages"\n'
-		"\t\tfile_server {\n"
-		"\t\t\thide .*\n"
+		f'\t\treverse_proxy "unix/{machine.heirloom}/.cache/grovehost-site.sock" {{\n'
+		"\t\t\theader_up -Authorization\n"
+		f"\t\t\theader_up X-GroveHost-Source {_source(machine.guest_book)}\n"
 		"\t\t}\n"
 		"\t}\n"
 		"}\n"
@@ -523,7 +531,7 @@ def test_a_grovehost_program_no_longer_declared_is_stopped(machine: _Machine) ->
 	assert report["units"]["removed"] == [_GUEST_BOOK]
 	assert _program_command_lines(machine, done=done) == [["stop", _GUEST_BOOK]]
 	assert (machine.heirloom / ".cache/grovehost-programs").read_text(encoding="utf-8") == ""
-	assert "reverse_proxy" not in (machine.grovehost_machine_entry_point_site_config_folder / "guest-book.caddy").read_text(encoding="utf-8")
+	assert "reverse_proxy 127.0.0.1" not in (machine.grovehost_machine_entry_point_site_config_folder / "guest-book.caddy").read_text(encoding="utf-8")
 
 
 #     ...And once Sandbox's folder is gone, the `@Grove` is not served, and its
@@ -552,7 +560,7 @@ def test_two_groves_on_one_port_run_neither_grovehost_program(machine: _Machine)
 	assert (guest_book["served"], sandbox["served"]) == (True, True)
 	assert guest_book["grovehost_program_reason"] == "it shares the port 18100 with Sandbox"
 	assert sandbox["grovehost_program_reason"] == "it shares the port 18100 with Guest Book"
-	assert "reverse_proxy" not in json.dumps(_texts(machine.grovehost_machine_entry_point_site_config_folder))
+	assert "reverse_proxy 127.0.0.1" not in json.dumps(_texts(machine.grovehost_machine_entry_point_site_config_folder))
 
 
 # ...But Caddy refuses a new `@GroveHost Machine Entry Point - Site Config`, so no
@@ -607,8 +615,49 @@ def test_an_orchard_with_no_entry_point_is_refused(machine: _Machine) -> None:
 		["caddy", "--version"],
 		["systemctl", "show", "caddy.service"],
 		["systemctl", "show", "grovehost-programs.service"],
+		["systemctl", "show", "grovehost-site.service"],
 	]
 	assert _texts(machine.grovehost_machine_entry_point_site_config_folder) == {}
+
+
+# A loaded service can still be starting, or unreachable from Caddy.
+def test_a_reader_that_never_serves_the_placeholder_preserves_sites(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	machine.sync()
+	existing = _texts(machine.grovehost_machine_entry_point_site_config_folder)
+	_declare(machine.sandbox, folder="Missing")
+	monkeypatch.setattr(sync_a_grovehost_machine_entry_point_py_module, "_matches", lambda port, *, expected: False)
+	with pytest.raises(ValueError, match="committed placeholder"):
+		machine.sync()
+	assert _texts(machine.grovehost_machine_entry_point_site_config_folder) == existing
+	assert machine.waited
+	assert machine.ran[-1][0] == ["caddy", "reload", "--config", str(machine.config_folder / "Caddyfile")]
+
+
+def test_caddy_must_get_the_committed_placeholder_after_startup(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	page = machine.page / "index.html"
+	first = page.read_bytes()
+	page.write_bytes(b"draft")
+	seen = []
+
+	def ready(port: int, *, expected: bytes) -> bool:
+		seen.append((port, expected))
+		return len(seen) == 2
+
+	monkeypatch.setattr(sync_a_grovehost_machine_entry_point_py_module, "_matches", ready)
+	assert machine.sync()["ok"]
+	assert len(machine.waited) == 1
+	assert len(seen) == 2 and seen[0] == seen[1] and seen[0][1] == first
+
+
+# A stopped reader must be caught before the old configuration changes.
+def test_a_sync_needs_the_reader_before_changing_sites(machine: _Machine) -> None:
+	machine.sync()
+	before = _texts(machine.grovehost_machine_entry_point_site_config_folder)
+	_declare(machine.sandbox, folder="Missing")
+	machine.answers["systemctl show grovehost-site.service"] = (0, "LoadState=loaded\nActiveState=inactive\nUnitFileState=enabled", "")
+	with pytest.raises(ValueError, match="lacks: grovehost-site reader"):
+		machine.sync()
+	assert _texts(machine.grovehost_machine_entry_point_site_config_folder) == before
 
 
 #     ...And where the install has not yet put the template of each
@@ -708,6 +757,7 @@ class _Machine:
 	waited: list[float] = field(default_factory=list)
 	# What Caddy was given to read, and what the
 	# `@GroveHost Machine Entry Point - Site Config - Folder` held while it read.
+	probe: str = ""
 	read_by_caddy: dict[str, str] = field(default_factory=dict)
 	grovehost_machine_entry_point_site_config_folder_while_read: dict[str, str] = field(default_factory=dict)
 
@@ -733,6 +783,11 @@ class _Machine:
 
 	def run(self, argv: Sequence[str], *, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
 		self.ran.append((list(argv), stdin))
+		if argv[:2] == ["caddy", "reload"] and Path(argv[3]).parent != self.config_folder:
+			main = Path(argv[3])
+			self.probe = main.read_text(encoding="utf-8")
+			assert (main.parent / "sites").resolve() == self.grovehost_machine_entry_point_site_config_folder
+			return subprocess.CompletedProcess(list(argv), returncode=0, stdout="", stderr="")
 		if argv[:2] == ["caddy", "validate"]:
 			self.read_by_caddy = _texts(Path(argv[3]).parent)
 			self.grovehost_machine_entry_point_site_config_folder_while_read = _texts(self.grovehost_machine_entry_point_site_config_folder)
@@ -772,7 +827,7 @@ class _Machine:
 # sits under a dot-folder, no `@Grove` of it could be served, and there is no
 # such `@Machine` to stage.
 @pytest.fixture
-def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
+def machine(tmp_path: Path, stage_committed_orchard, monkeypatch: pytest.MonkeyPatch) -> _Machine:
 	if any(part.startswith(".") for part in tmp_path.parts):
 		pytest.skip(f"the temporary folder sits under a dot-folder: {tmp_path}")
 	home = tmp_path / "home/robin"
@@ -786,11 +841,15 @@ def machine(tmp_path: Path, stage_committed_orchard) -> _Machine:
 	(staged.guest_book / "Pages").mkdir()
 	(staged.guest_book / "Pages/index.html").write_text("<h1>Guest Book</h1>\n", encoding="utf-8")
 	_declare(staged.guest_book, folder="Pages", password=True)
+	for grove, folder in ((staged.heirloom, staged.page), (staged.sandbox, staged.sandbox / "Web"), (staged.guest_book, staged.guest_book / "Pages")):
+		version_control_py_module.commit_paths([folder.relative_to(grove).as_posix()], root=grove, message="Publish the pages")
 	(staged.guest_book / ".env").write_text(f"GROVEHOST_SITE_PASSWORD={_PASSWORD}\n", encoding="utf-8")
 	(staged.guest_book / ".env").chmod(0o600)
 	staged.grovehost_machine_entry_point_site_config_folder.mkdir(parents=True)
 	(staged.config_folder / "Caddyfile").write_text(grovehost_machine_entry_point_py_module.main_config("localhost"), encoding="utf-8")
 	_install(staged)
+	page = (staged.page / "index.html").read_bytes()
+	monkeypatch.setattr(sync_a_grovehost_machine_entry_point_py_module, "_matches", lambda port, *, expected: expected == page)
 	return staged
 
 
@@ -843,6 +902,10 @@ def _plant(machine: _Machine, *, name: str) -> Path:
 
 
 # Where a `@Grove` holds its declaration: the path it has in this `@Grove`.
+def _source(grove: Path) -> str:
+	return f"{os.fsencode(grove.name).hex()}.{artifact_history_py_module.snapshot(root=grove).commit}"
+
+
 def _declaration(grove: Path) -> Path:
 	return grove / _CONCEPT / "Artifacts/GroveHost Site Artifact/GroveHost Site Artifact.mdai"
 

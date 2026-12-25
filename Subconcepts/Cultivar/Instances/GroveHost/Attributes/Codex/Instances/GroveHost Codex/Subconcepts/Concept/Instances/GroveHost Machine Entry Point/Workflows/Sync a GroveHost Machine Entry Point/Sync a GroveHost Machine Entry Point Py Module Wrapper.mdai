@@ -155,9 +155,9 @@ If `entry_point_report` finds any part of the `@GroveHost Machine Entry Point` m
 
 ### Site Config
 
-Each served `@Grove` has one `@GroveHost Machine Entry Point - Site Config`, named and stored as `@GroveHost Machine Entry Point Standard - Site Config` specifies. Caddy serves the folder with dotfiles hidden. The configured hostname follows `@GroveHost Site Standard - Hostname`. Only local addresses carry the `http://` prefix in the configuration.
+Each served `@Grove` has one `@GroveHost Machine Entry Point - Site Config`, named and stored as `@GroveHost Machine Entry Point Standard - Site Config` specifies. Caddy replaces any incoming `X-GroveHost-Source` with the source the sync chose, removes the authorization header and forwards the page request to the reader on `@GroveHost Machine Entry Point Py Module Wrapper - SITE_SOCKET`. The reader applies `@GroveHost Site Standard - Declared Folder` to the commit it selects for this request. The configured hostname follows `@GroveHost Site Standard - Hostname`. Only local addresses carry the `http://` prefix in the configuration.
 
-If the `@Grove` runs a `@GroveHost Program`, Caddy forwards requests under `/api/` to `127.0.0.1` on the declared port and serves the folder for all other requests.
+If the `@Grove` runs a `@GroveHost Program`, Caddy forwards requests under `/api/` to `127.0.0.1` on the declared port and sends the other requests to the reader.
 
 ### Password Hash
 
@@ -167,7 +167,9 @@ If a `@Grove` requires a password, the sync passes the password to `caddy hash-p
 
 In a temporary folder, `caddy validate` checks all proposed `@GroveHost Machine Entry Point - Site Config` files together with the main configuration for `address`. If validation fails, the sync leaves the `@GroveHost Machine Entry Point - Site Config - Folder` unchanged and skips the reload.
 
-If validation succeeds, the sync writes each new or changed `@GroveHost Machine Entry Point - Site Config` and removes each `.caddy` file in that folder that no longer belongs to a served `@Grove`. The sync then runs `caddy reload` under the account running the sync.
+Before publishing any pages, the sync temporarily adds a loopback address to the current configuration. Through this address Caddy asks the reader for the placeholder. The sync requires status 200 and the exact bytes from `@GroveHost Site Py Module Wrapper - placeholder`. It allows up to 20 attempts, half a second apart. On failure, it reloads the original configuration and raises `ValueError` before touching the files or any `@GroveHost Program`.
+
+When the checks pass, the sync writes each new or changed `@GroveHost Machine Entry Point - Site Config` and removes each `.caddy` file in that folder that no longer belongs to a served `@Grove`. The sync then runs `caddy reload` under the account running the sync, dropping the temporary address.
 
 ### Each `@Grove` Listed
 
