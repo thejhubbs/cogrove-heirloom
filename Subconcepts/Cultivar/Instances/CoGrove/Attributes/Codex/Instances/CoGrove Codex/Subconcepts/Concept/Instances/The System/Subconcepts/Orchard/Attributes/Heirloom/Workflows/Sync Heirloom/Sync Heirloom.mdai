@@ -44,7 +44,7 @@ Under `@Grove Version Control Standard - Access Control - Protected - A Folder i
 
 Compare the two commits before advancing. If `requirements.lock`, `package.json` or `package-lock.json` changes at the root, wait under `@Install Dependencies - While Packages Are in Use`. A request already underway can finish on the previous commit. A timeout leaves the `@Heirloom - Channel` where it was.
 
-After the move, a caller checks the installed packages against the new commit. If the versions differ, the caller must wait for installation. See `## Left Undone by a Merge - What Is Left` if installation fails.
+After the move, a caller checks the installed packages against the new commit. If the versions differ, the caller must wait for installation. See `### What Is Left` if installation fails.
 
 ---
 

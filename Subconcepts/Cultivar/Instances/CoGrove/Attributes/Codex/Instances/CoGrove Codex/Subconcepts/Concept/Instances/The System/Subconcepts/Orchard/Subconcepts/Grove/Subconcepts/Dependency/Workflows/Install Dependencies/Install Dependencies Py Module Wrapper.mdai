@@ -157,7 +157,7 @@ Declarations
 
 ## using_packages
 
-Within a `with` block, check the installation against this call's commit and keep it in place for the call. Several calls can share it. The function yielded to the caller returns true when it is time for a service to stop taking requests. See `@Install Dependencies - While Packages Are in Use`.
+Within a `with` block, check the installation against this call's commit and keep it in place for the call. Several calls can share it. A service calls the yielded `changing` to learn when to stop taking requests. See `@Install Dependencies - While Packages Are in Use`.
 
 ### Use
 
