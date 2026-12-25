@@ -66,7 +66,7 @@ At `7108dddc`, `@The User` gave that responsibility to `@AI Risk Acceptance` alo
 
 ### The Same Statuses, a Different Card
 
-At `d3922c08`, `@Which Version of the Linter Runs` called for a review of the plan. At `5f908670`, all four statuses still read the same. The next pass belonged on `@Which Version of a Command Runs`. The reviewer needed to know how the editor and terminal could start from the same commit while a draft stayed open.
+At `d3922c08`, the card on the `@Linter` called for a review of the plan. At `5f908670`, all four statuses still read the same. The next pass belonged on the card about starting a `@Py CLI - Command`. The reviewer needed to know how the editor and terminal could start from the same commit while a draft stayed open.
 
 What would let an `@Agent` make that choice without someone directing each pass?
 
@@ -76,7 +76,7 @@ When `@Generated Indexes Take a Second Commit` and `@Generated Files in a Merge`
 
 `Web Builder Site Example.mdai` promises to show each card of the backlog. At `0de5ffa4`, the `@System Probe` query in `get_backlog()` returned no cards. Changing only `parent_concept` to `"Tension"` returned 12 of the 37 cards. Each of the other 25 had another card for a parent.
 
-How would a reader starting at `@What Is a Grove`, one of the 12, know to look two levels down for the next pass on `@Which Version of a Command Runs`?
+How would a reader starting at `@What Is a Grove`, one of the 12, know to look two levels down for the next pass? Today `@Which Packages a Commit Uses` sits there.
 
 ---
 

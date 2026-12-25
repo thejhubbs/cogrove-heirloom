@@ -24,7 +24,7 @@ Pending
 
 ### Status Holds Until
 
-Try a merge where each author has committed the requirements and versions together as in `@Which Packages a Commit Uses - Plan - Choosing Versions`. Which choices can the merge keep without asking either author?
+Try a merge where each author has committed the requirements and versions together as in `@Install Dependencies - Choosing Versions`. Which choices can the merge keep without asking either author?
 
 ---
 
@@ -54,11 +54,11 @@ Both additions change the `# declared:` line of `requirements.lock`. A conflict 
 
 In trials with `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, conflicts in that file, `package-lock.json` and `.vscode/extensions.json` all stopped the merge. Preview named them and remaining markers gave `unresolved`.
 
-Choosing the local lock in one trial let the merge commit both declarations with just one package in the lock. Only afterward did `@Install What Arrived` see both, select `fresh` and leave the new lock in `left_changed`. The trials used real merges with a stand-in cache and simulated package tools. They did not test npm resolution.
+Choosing the local lock in one trial let the merge commit both declarations with just one package in the lock. The trials used real merges with a stand-in cache and simulated package tools. Under `@Install Dependencies - Lockfile`, that missing choice now stops installation after the merge has closed.
 
 ### A Clean Merge Where Nobody Chose the Result
 
-With the declarations unchanged, `@Git` combined edits to separate pins. The installer chose `lock`, just as it did after a choice of one side's pin. The first line still matched. Neither author had chosen that combination.
+With the declarations unchanged, `@Git` combined edits to separate pins. The first line still matched. Neither author had chosen that combination.
 
 ### What Generated Means to the Merge
 
@@ -80,11 +80,11 @@ To identify which parts a writer could reproduce, the earlier review proposed us
 
 Since `d65397ac`, preview, opening and conclusion in `@Sync a Grove Py Module` use the receiving folder's committed declarations. The merged commit supplies the generator. Try an addition, move or removal of a declaration between those two versions. Keep ordinary protection for unknown paths and for parts of a file outside the writer's reach.
 
-### When Can the Installer Choose Again?
+### Which Versions Need a Choice Before the Merge Closes?
 
 One proposal keeps a compatible lock, asks about conflicting pins even after a clean merge and resolves combined additions when neither lock fits. It shows every changed version. Could an in-range update replace a deliberate choice?
 
-If installation fails offline, the merge can already have committed an obsolete lock. Would separating resolution from installation let the authors settle versions before the merge closes? Should `@Make a Landing` wait for resolution to succeed?
+Under `@Install Dependencies - Choosing Versions`, an author can resolve saved declarations before committing. Resolution refuses to replace a draft of the lock. Where can the authors compare a proposed resolution with both sets of pins while the merge is open? If resolution fails offline, should the merge or `@Make a Landing` wait?
 
 ### Which Inputs Belong to the Result?
 

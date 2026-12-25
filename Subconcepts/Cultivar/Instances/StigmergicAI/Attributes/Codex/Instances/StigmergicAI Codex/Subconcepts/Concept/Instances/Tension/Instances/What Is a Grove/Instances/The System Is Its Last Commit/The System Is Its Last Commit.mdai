@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Can a `@Grove` put a commit that changes its packages into service with one installation in the working folder? Try `@Which Packages a Commit Uses - Plan - How Much to Keep Running`.
+Can `@Sync Heirloom` let the last request finish on the old packages and start the next on the new ones with one installation? See `@Which Packages a Commit Uses - Plan - How Much to Keep Running`.
 
 ---
 
@@ -36,6 +36,12 @@ Can a `@Grove` put a commit that changes its packages into service with one inst
 
 `@The User` chose to run each `@Py CLI - Command` as committed, even for its author. An author can inspect a saved file, run code directly or commit it in a `@Trial Work Grove`. Reconsider if the author needs to try a change with another `@Agent` and none of those ways will do.
 
+For `@Grove Maturity - Pre-Alpha`, `@The User` chose to have the committed `@Linter` check the committed `@Grove`. Revisit feedback on drafts at `@Grove Maturity - Alpha` or sooner if waiting for a commit holds up an author.
+
+`@The User` included every page and route served by `@GroveHost`. Each request takes the latest commit in the serving `@Grove` when the request begins. Committing in a development copy leaves the deployed copy alone. Revisit if someone needs to commit there while keeping an earlier version online.
+
+`@The User` left recovery from a commit that breaks `@Commit a Writeset` itself outside the scope of `@Grove Maturity - Pre-Alpha`.
+
 ---
 
 ## Truths
@@ -46,40 +52,56 @@ Can a `@Grove` put a commit that changes its packages into service with one inst
 
 ### One Version Throughout a Call
 
-A call can take its instructions from one commit and still work on the author's files. After an update, installation starts from the version that arrived.
+The working folder supplies the files to work on. Its latest commit when the call begins supplies the instructions. Changing interpreters to finish the call keeps that choice. Under `@Py CLI - Starting a New Call`, starting a job or restarting a service makes a new choice.
 
 ---
 
 ## The Collision
 
-### Which Files Govern a Call
+### A Change of Packages
 
-`@Which Version of a Command Runs` settles which code starts. The caller can still ask for something the new code no longer accepts.
-
-When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call with the new argument. At what point should the arriving commit take over the update?
+A route and its server can agree on the commit and still use different versions of Uvicorn. `@Which Packages a Commit Uses` asks how to keep the chosen versions in use throughout a call. `@Generated Files in a Merge` asks which choices a merge can preserve when two authors change the locks.
 
 ### Finding the Right File
 
 A `@Cultivar` can have one definition in its `@Spec` and another in the index that `@Prepare an Agent` reads from the same commit. `@Generated Indexes Take a Second Commit` asks how each reader can get its names and text from the files it reads.
 
-### Installing Dependencies
+### When the New Instructions Take Over
 
-Two copies of one commit both passed `@Check a Grove` with different versions of Uvicorn. A running server and its next route used different versions after an install. `@Which Packages a Commit Uses` asks how the author's choice reaches the whole call. `@Generated Files in a Merge` asks what to keep when two authors have made a choice.
+When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call with the new argument. At what point should the arriving commit take over the update?
+
+A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
 ---
 
 ## Plan
 
-`@Which Version of a Command Runs - Plan - The First Read` gives each caller the same choice of working folder and commit. Under `@Py CLI - Dispatch` the import index and the search on a miss both use the copy of that commit. `@Generated Indexes Take a Second Commit` can use the paths in that copy while the editor follows the paths the author saved.
-
-Changing interpreters to finish a call keeps the original choice. Starting a job or restarting a service makes a new choice. A call already running can finish on the earlier version.
-
-A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
-
-`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. Under `@Which Version GroveHost Serves - Plan - The First Read`, the page reader checks the folder and reads the requested file at one commit. For a route, one commit supplies both the route and its server. Keep each further gap here until it needs an investigation of its own.
+Follow a change of packages through `@Sync Heirloom`. When can it first tell that the installation must change? What can keep running until then? Keep each further gap here until it needs an investigation of its own.
 
 ---
 
 ## Checks
 
-Save a change, start a call, commit the change while the call is running and start another. Which commit supplied each caller's instructions, files and packages? Can a second `@Grove` reproduce the new result from that commit alone?
+The choice of working folder is under `@What Is a Grove - Checks - Where the Result Belongs`. The four earlier cards and their full trials are together under this card at `ee1cf47b` on `@Dev Branch`.
+
+### What a Command Reads
+
+Under `@Py CLI - Dispatch`, defaults and imports come from the commit chosen at `@Py CLI - Grove Resolution`. In a `@Work Grove` called `pocket`, we saved a sentence in `Heirloom Grove.mdai` and changed the default key of `@Assemble Files` from `stem` to `name`. The sentence appeared immediately under `Heirloom Grove`. We committed just the default. The next call put the same draft sentence under `Heirloom Grove.mdai`.
+
+On `@WSL OS`, the installed launcher and the editor agreed. Check that each destination can start from its commit before replacing the launcher they share. An `@Operating System Timer` keeps the line it was given. On `@Mac OS`, repeat the checks under launchd. Does each job take the latest commit when it starts? Does a service pick up a change on restart?
+
+### What the Linter Checks
+
+Under `@Quality Gate - Whole Coverage`, one shared commit and one snapshot of `@Artifact History` supply the rules and the files. A `@Work Grove` keeps its snapshot until refresh.
+
+We moved `CoGrove IDE Index Ts Module.ts` and introduced a type error. The editor followed the saved path immediately. The check first reported the error at the new path on commit. Saving a correction left the finding in place.
+
+### What a Request Sees
+
+Under `@GroveHost Site Standard - Served Where It Sits`, each page request checks the folder and reads the file at one commit. Under `@Web Builder Route Server - A Route Runs as the Grove Stands`, the route and its server agree for the whole reply.
+
+Reusing Caddy’s connection to the earlier server sent the next request there too. Caddy now opens a connection to `@GroveHost Program Standard - Service - The Listener` for each request. On one browser connection, hold a reply open across a commit. The next request gets the new version while the earlier reply finishes on the old one.
+
+### What an Install Keeps
+
+Two copies of one commit once passed `@Check a Grove` with different versions of Uvicorn. Both met the range. Under `@Install Dependencies - Choosing Versions`, the author commits the exact versions with the declarations. With only 0.54.0 available, the installer that landed in `5a964873` stopped in both a `@Trial Work Grove` and an isolated `@Heirloom`. Both kept the choice of 0.58.0 and installed it when it became available.

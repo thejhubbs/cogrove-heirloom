@@ -16,7 +16,7 @@ High
 
 ### Plan Status
 
-Installation defined, serving tried by hand
+Serving tried by hand
 
 ### Work Status
 
@@ -36,9 +36,9 @@ From start to finish, a call uses the package versions its commit names.
 
 ## Truths
 
-### A Range Leaves a Choice
+### A Commit Names the Versions
 
-Two versions can meet the same `@Dependency`. The range tells the author which versions to try. The lock tells another `@Grove` which one the author chose.
+Under `@Install Dependencies - Choosing Versions`, the author can commit the declarations, exact versions and tests together. The installer and `@Check a Grove` compare the installation with that choice. See `@The System Is Its Last Commit - Checks - What an Install Keeps`.
 
 ### Installation Lasts Across Calls
 
@@ -48,39 +48,21 @@ A `@Grove` can use its `.venv` and `node_modules` across many commits. Changing 
 
 ## The Collision
 
-### The Installer Chooses Again
-
-With Uvicorn 0.58.0 committed and only 0.54.0 available, an ordinary `@Grove` installed 0.54.0 and wrote it into the lock. `@Check a Grove` passed. Both versions met the range. A second install kept 0.54.0 even when 0.58.0 became available.
-
 ### A Test Passes on the Wrong Version
 
 We committed esbuild 0.28.1 with 0.28.2 still installed. A test under `@Quality Gate` and the build under `@Install a CoGrove IDE Extension` both saw 0.28.1 in the lock and ran 0.28.2.
 
-The check in `### Using Those Versions` can tell the versions apart. A caller can still start without asking. Which callers should wait for installation?
+`@Check a Grove` can tell the versions apart. A caller can still start without asking. Which callers should wait for installation?
 
 ### A Server Lives Through an Install
 
-Under `@Which Version GroveHost Serves`, an install left the server using Uvicorn 0.54.0 while its next route imported 0.58.0. Both reported the same source commit.
+An install left a running server using Uvicorn 0.54.0 while its next route imported 0.58.0. The route and server agreed on the source commit under `@GroveHost Program Standard - Service - The Listener`. What keeps their packages together?
 
 `@Sync Heirloom` advances the serving copy before `@Install What Arrived` installs packages. By the time `@GroveHost Arrival` checks the running program, a request can already have used the new code with the old packages.
 
 ---
 
 ## Plan
-
-### Choosing Versions
-
-Under `@Install Dependencies - Choosing Versions`, the author can resolve the saved declarations and review the versions before changing the installation.
-
-In a `@Trial Work Grove`, `@Commit a Writeset` took two declarations, `requirements.lock`, the root `package.json`, `package-lock.json` and two tests together. Both tests caught the old versions. After installation they passed in that copy and in a fresh `@Heirloom` at the same commit.
-
-`@Generated Files in a Merge` asks how to keep both authors' choices.
-
-### Using Those Versions
-
-`@Install Dependencies` and `@Check a Grove` read the package files from the commit of the call. Both compare the installed versions with that choice, including the packages those packages need. The installer stops if a version is unavailable.
-
-We repeated `### The Installer Chooses Again` in a `@Trial Work Grove` and an isolated `@Heirloom`. Both named the missing 0.58.0 and kept the choice. The next install used 0.58.0. A saved lock naming 0.54.0 and a draft of `package.json` both survived the install without changing the result.
 
 ### How Much to Keep Running
 
@@ -94,8 +76,6 @@ Under `@The System - Promises - Simplicity`, revisit a second installation if a 
 
 ## Checks
 
-Change only a lock, leaving the installed version within range. Save the old lock over the new one. Can a test or a build run with the old package? Which version does each caller say it needs?
-
-Omit Click from `requirements.lock` while Uvicorn still requires it. In a fresh environment `pip check` catches the omission. In a reused one an earlier copy of Click can hide it. Both installs must stop.
-
 Try the change through `@Sync Heirloom`. Hold a request open across the update. Which version does the last request use throughout? If the new package is unavailable, what remains to run under `@Sync Heirloom - Left Undone by a Merge - What Is Left` before requests can resume?
+
+Change only a lock, leaving the installed version within range. Save the old lock over the new one. Can a test or a build run with the old package? Which version does each caller say it needs?

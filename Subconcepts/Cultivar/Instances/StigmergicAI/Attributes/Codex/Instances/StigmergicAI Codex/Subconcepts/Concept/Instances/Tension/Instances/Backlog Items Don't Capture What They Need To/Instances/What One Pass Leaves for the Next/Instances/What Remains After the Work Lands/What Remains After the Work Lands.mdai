@@ -34,7 +34,9 @@ We have yet to see either reader take up the card between those tasks.
 
 ## Reach
 
-On `@Dev Branch`, `a251089e` replaced an earlier task on `@The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`. `@Ts Gate Py Module Wrapper - checks - typecheck` reads the committed compiler settings and builds a map from the names it checks. `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See` shows what that means for a newly saved TypeScript file.
+On `@Dev Branch`, `a251089e` replaced an earlier task on `@The System Is Its Last Commit` with the work still open. The old account survives at `a251089e^`.
+
+At `ee1cf47b`, the card on the `@Linter` described moving a TypeScript file. `@The System Is Its Last Commit - Checks - What the Linter Checks` keeps the part that matters for `@Ts Gate Py Module Wrapper - checks - typecheck`. A saved move gives the editor and the check two different paths for the same name.
 
 Follow the same check from `@Generated Indexes Take a Second Commit - The Collision - TypeScript Tools Can Work From an Ignored Map`. The trial passed before `83037935`. Until the card moved, a reader could have taken that trial as evidence for a check that had since changed.
 

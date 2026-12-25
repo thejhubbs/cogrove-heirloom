@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Review `### Let a Probe Return What It Read` and `### Name Probes in the Autoload List` against `@Which Version of a Command Runs - Plan - The First Read`. Which paths and text can be supplied once for a whole bundle?
+Review `### Let a Probe Return What It Read` and `### Name Probes in the Autoload List` against `@Py CLI - Dispatch`. Which paths and text can be supplied once for a whole bundle?
 
 ---
 
@@ -62,13 +62,13 @@ An editor takes an author to a file they just moved. A `@Py CLI - Command` still
 
 Change the definition of a `@Cultivar`. The author's commit holds the new definition and the old `@Cultivar Probe Cache Output`. `@Prepare an Agent` reads the latter until `@Sync Probe Caches` makes a second commit under `@Grove Version Control - Commit`.
 
-In `@Which Version of the Linter Runs - The Collision`, we put the link in the definition of `@CoGrove`. The second commit copied the link into `@Cultivar Probe Cache Output`. `@Mdai Linter` reported the same missing `@Mdai Heading` in both files. Committing the section alone cleared both findings.
+We committed a link in the definition of `@CoGrove` to a section of `Mdai.mdai` that the author had only saved. The second commit copied the link into `@Cultivar Probe Cache Output`. `@Mdai Linter` reported the same missing `@Mdai Heading` in both files. Committing the section alone cleared both findings.
 
 At `e5b213f7` we withheld all six outputs from the files supplied to `@System Probe`. The file names alone gave the same 131 paths for `@Py Module`s, 68 for `@Py Script`s and 25 for TypeScript. One scan of the shared files supplied the text to reproduce the three remaining indexes byte for byte. Python had already started with its usual indexes.
 
 ### TypeScript Tools Can Work From an Ignored Map
 
-Move a TypeScript file without committing it. The editor and a check of the commit need different paths for the same name. Follow the move under `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See`.
+Move a TypeScript file without committing it. The editor and a check of the commit need different paths for the same name. Follow the move under `@The System Is Its Last Commit - Checks - What the Linter Checks`.
 
 `@Ts Gate Py Module Wrapper - checks - typecheck` builds a local map from the names it checks. The compiler, Vitest and the extension build all resolve paths relative to their own `.cache/tsconfig.paths.json`. Moving a TypeScript file still costs a second commit to refresh the tracked `tsconfig.paths.json`, even though those readers have stopped using it.
 
@@ -92,7 +92,7 @@ Retire `@AI Worldview Tenet Probe Cache`, `@Cultivar Probe Cache` and `@Router P
 
 In a copy of `e5b213f7` without the six outputs, `py_bootstrap.py` stopped at the first missing index. We started `_ModuleFinder` with an empty registry to use its existing walk from the first import. Python resolved all 199 paths, discovered 69 `@Py CLI - Command`s and ran a scan of the shared files. After moving `@Assemble Files`, a fresh start found the new paths.
 
-Try that walk on the code chosen for the call in `@Which Grove a Command Works In`. Skip `Artifacts`, `node_modules`, `dist` and hidden folders. An earlier trial took 7 milliseconds at startup against 3 with the indexes, and 41 in a tree ten times the size.
+Try that walk in `CODE_FOLDER` under `@Py File Standard - Folder Root`. Skip `Artifacts`, `node_modules`, `dist` and hidden folders. An earlier trial took 7 milliseconds at startup against 3 with the indexes, and 41 in a tree ten times the size.
 
 #### Fail a Duplicate When Its Name Is Imported
 
@@ -114,7 +114,7 @@ After the final sync removes the last output, remove `@Probe Cache`, `@Probe Cac
 
 Trace `_regenerate`, `cache_commit` and `generated_paths` through commits, merges, `@Move Files` and `@Create a Grove`. Remove the checks and special cases left without a consumer in `@CoGrove Gate`, `@Review a System Term Py Module` and `@Version Control Merge Py Module`. Check `keep_local_files` and `excluding` against `@Generated Files in a Merge` before dropping them.
 
-`@Sync Probe Caches` alone uses `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. Retire the hook with its consumer. `@Which Version GroveHost Serves` explains why the hook would miss a fast-forward.
+`@Sync Probe Caches` alone uses `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. Retire the hook with its consumer. A fast-forward brings in an existing commit without running that hook.
 
 #### Settle Each Mention
 

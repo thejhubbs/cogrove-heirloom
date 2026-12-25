@@ -52,7 +52,7 @@ A writer should be able to tell whether the work passes without piecing together
 
 The fast run starts when a `@Grove` opens or either commit changes. The slow run, called `full` under `@Quality Gate - Tier`, includes the same checks and others that can take minutes. An author can request another run while one is in progress.
 
-Under `@Which Version of the Linter Runs`, the editor sets aside results for a different shared commit or private snapshot. The earlier example of an edit between two reads no longer applies. Two runs of the same versions can still finish in the opposite order to the one in which they began.
+`@Quality Gate Ts Module Wrapper - readResults` sets aside results for a different shared commit or private snapshot. Two runs of the same versions can still finish in the opposite order to the one in which they began.
 
 `@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it. `@Quality Gate Py Module Wrapper - run - Returns - started` gives the time to the second. In a tie, `@Quality Gate Ts Module Wrapper - viewOf` takes the result of the full run.
 
