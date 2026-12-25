@@ -36,6 +36,10 @@ def _command(kind: ServiceKind, *, grove: str) -> list[str]:
 	]
 
 
+def _reader_command(orchard: Path, *, command: Sequence[str]) -> list[str]:
+	return [str(orchard_py_module.heirloom_folder(orchard) / command[0]), *command[1:]]
+
+
 def _words_file(kind: ServiceKind) -> str:
 	# In a `@Grove`, each word its service is started with, one on each line.
 	return f".cache/{kind.name}"
@@ -138,6 +142,8 @@ def _unescaped(key: str) -> str:
 
 
 class _Systemd:
+	reader_socket_mode = 0o660
+
 	@staticmethod
 	def key(kind: ServiceKind, *, grove: Path) -> str:
 		return _escaped(grove.relative_to(kind.orchard).as_posix())
@@ -203,9 +209,12 @@ class _Systemd:
 			return None
 		unit = Path(install_file["path"]).name
 		try:
-			state = cls._shown(unit, run=run).get("UnitFileState")
+			shown = cls._shown(unit, run=run)
 		except operating_system_py_module.OperatingSystemError as exc:
 			return str(exc)
+		state = shown.get("UnitFileState")
+		if state == "enabled" and "Type=oneshot" not in install_file["text"] and shown.get("ActiveState") != "active":
+			return f"{unit} is not running"
 		if state == "enabled":
 			return None
 		if not state:
@@ -282,6 +291,35 @@ class _Systemd:
 		]
 
 	@staticmethod
+	def reader_file(service: str, *, orchard: Path, user: str, group: str, command: Sequence[str]) -> tuple[str, str, str]:
+		# The executable and all of its arguments are fixed at install. No other
+		# `@Grove` can supply a command with this view.
+		heirloom = orchard_py_module.heirloom_folder(orchard)
+		execute = " ".join(f'"{part}"' for part in _reader_command(orchard, command=command))
+		return (
+			f"{service} reader",
+			f"{_UNIT_FOLDER}/{service}.service",
+			"[Unit]\n"
+			f"Description={service} in the serving Heirloom\n"
+			"StartLimitIntervalSec=0\n"
+			"\n"
+			"[Service]\n"
+			f"User={_user_name(user)}\n"
+			f"Group={_user_name(group)}\n"
+			f"WorkingDirectory={heirloom}\n"
+			f"ExecStart={execute}\n"
+			"Restart=always\n"
+			"RestartSec=2\n"
+			"NoNewPrivileges=yes\n"
+			"ProtectHome=tmpfs\n"
+			f'BindReadOnlyPaths="{_unit_path(orchard)}"\n'
+			f'BindPaths="{heirloom}/.cache"\n'
+			"\n"
+			"[Install]\n"
+			"WantedBy=multi-user.target\n",
+		)
+
+	@staticmethod
 	def view_file(service: str, *, title: str, orchard: Path, owner: str, command: Sequence[str]) -> tuple[str, str, str]:
 		# The package of the service gives the unit that runs `command`, so the view is all that is added.
 		return (
@@ -352,6 +390,8 @@ def _profile(*, reads: Sequence[Path], writes: Sequence[Path]) -> str:
 
 
 class _Launchd:
+	reader_socket_mode = 0o600
+
 	@staticmethod
 	def key(kind: ServiceKind, *, grove: Path) -> str:
 		return _escaped(grove.relative_to(kind.orchard).as_posix())
@@ -475,14 +515,32 @@ class _Launchd:
 	@classmethod
 	def lacking(cls, install_file: dict, *, run: _Run) -> str | None:
 		label = Path(install_file["path"]).stem
-		if cls._shown(label, run=run) is None:
+		shown = cls._shown(label, run=run)
+		if shown is None:
 			return f"{label} is not loaded, so launchd does not keep it running"
+		if _RUNNING.search(shown) is None:
+			return f"{label} is not running"
 		return None
 
 	@staticmethod
 	def install_files(kind: ServiceKind, *, user: str) -> list[tuple[str, str, str]]:
 		# `@The User` owns each LaunchAgent, which a sync writes, so nothing waits on root.
 		return []
+
+	@classmethod
+	def reader_file(cls, service: str, *, orchard: Path, user: str, group: str, command: Sequence[str]) -> tuple[str, str, str]:
+		label = cls._installed(service)
+		heirloom = orchard_py_module.heirloom_folder(orchard)
+		return (
+			f"{service} reader",
+			str(cls._launch_agent_path(label).relative_to("/")),
+			cls._launch_agent_text(
+				label,
+				profile=_profile(reads=[orchard], writes=[heirloom / ".cache"]),
+				program=_reader_command(orchard, command=command),
+				folder=heirloom,
+			),
+		)
 
 	@classmethod
 	def view_file(cls, service: str, *, title: str, orchard: Path, owner: str, command: Sequence[str]) -> tuple[str, str, str]:
@@ -538,6 +596,18 @@ def _at(install_file: tuple[str, str, str], *, system_folder: Path | None) -> di
 
 def install_files(kind: ServiceKind, *, user: str, system_folder: Path | None = None) -> list[dict]:
 	return [_at(install_file, system_folder=system_folder) for install_file in _way().install_files(kind, user=user)]
+
+
+def reader_socket_mode() -> int:
+	return _way().reader_socket_mode
+
+
+def reader_file(
+	service: str, *, orchard: Path, user: str, group: str, command: Sequence[str], system_folder: Path | None = None
+) -> dict:
+	return _at(
+		_way().reader_file(service, orchard=orchard, user=user, group=group, command=command), system_folder=system_folder
+	)
 
 
 def view_file(

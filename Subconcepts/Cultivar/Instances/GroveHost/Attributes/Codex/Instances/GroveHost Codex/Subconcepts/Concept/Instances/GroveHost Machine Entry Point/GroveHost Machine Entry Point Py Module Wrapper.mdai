@@ -266,7 +266,7 @@ Path
 
 ## machine_files
 
-Return each file installed alongside Caddy's configuration as `{ "name", "path", "text" }`. The first file, from `@Operating System Service Py Module Wrapper - view_file`, gives the Caddy service read-only access to `orchard`. The remaining files come from `@Operating System Service Py Module Wrapper - install_files` for the kind returned by `@GroveHost Program Py Module Wrapper - service_kind`.
+Return each file installed alongside Caddy's configuration as `{ "name", "path", "text" }`. The first file, from `@Operating System Service Py Module Wrapper - view_file`, gives the Caddy service read-only access to `orchard`. The files for each `@GroveHost Program` come from `@Operating System Service Py Module Wrapper - install_files` for the kind returned by `@GroveHost Program Py Module Wrapper - service_kind`. The last file, from `@Operating System Service Py Module Wrapper - reader_file`, starts the shared reader in the serving `@Heirloom`.
 
 ### Use
 
@@ -335,6 +335,16 @@ list[dict]
 ## CADDY_SERVICE
 
 The service name assigned by the Caddy package.
+
+### Type
+
+str
+
+---
+
+## SITE_SOCKET
+
+Where Caddy asks for pages, relative to the serving `@Heirloom`.
 
 ### Type
 

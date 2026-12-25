@@ -1,0 +1,27 @@
+# GroveHost Site Py Service Wrapper
+
+Serve committed pages for the `@Orchard` through Caddy, from the serving `@Heirloom`.
+
+---
+
+## Use
+
+```
+pycli grovehost_site_py_service
+```
+
+---
+
+## Returns
+
+The reader listens on the local socket until stopped. It takes no port and prints no requests. If it cannot start in the serving `@Heirloom`, it exits with code 1 and reports the error.
+
+---
+
+## Basic Invocation
+
+The `@GroveHost Machine Entry Point` starts this once for the `@Orchard`.
+
+```
+pycli grovehost_site_py_service
+```

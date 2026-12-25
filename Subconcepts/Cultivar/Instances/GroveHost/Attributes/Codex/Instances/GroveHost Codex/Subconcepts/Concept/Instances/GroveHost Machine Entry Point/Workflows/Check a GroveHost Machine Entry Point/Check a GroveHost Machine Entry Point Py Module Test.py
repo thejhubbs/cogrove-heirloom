@@ -73,6 +73,7 @@ def test_the_report_gives_each_file_the_install_writes(machine: _Machine) -> Non
 		("service template", str(machine.system_folder / "etc/systemd/system/grovehost-program@.service")),
 		("service rule", str(machine.system_folder / "usr/share/polkit-1/rules.d/50-grovehost-program.rules")),
 		("boot service", str(machine.system_folder / "etc/systemd/system/grovehost-programs.service")),
+		("grovehost-site reader", str(machine.system_folder / "etc/systemd/system/grovehost-site.service")),
 	]
 	assert report["machine_files"][1]["text"] == _machine_file(machine, name="service template").read_text(encoding="utf-8")
 
@@ -86,6 +87,7 @@ def test_the_report_only_reads(machine: _Machine) -> None:
 		["caddy", "--version"],
 		["systemctl", "show", "caddy.service", "--property=LoadState,ActiveState,UnitFileState"],
 		["systemctl", "show", "grovehost-programs.service", "--property=LoadState,ActiveState,UnitFileState"],
+		["systemctl", "show", "grovehost-site.service", "--property=LoadState,ActiveState,UnitFileState"],
 	]
 	assert _files(machine) == before
 
@@ -189,7 +191,7 @@ def test_a_closed_home_folder_lacks_nothing(machine: _Machine) -> None:
 #     ...Because the install has not run since this check came, and the file
 #        is missing.
 #     ...Because Robin moved the `@Orchard`, and the file names where it was.
-@pytest.mark.parametrize("name", ["caddy view", "service template", "service rule", "boot service"])
+@pytest.mark.parametrize("name", ["caddy view", "service template", "service rule", "boot service", "grovehost-site reader"])
 def test_a_file_the_install_writes_that_is_missing_is_lacking(machine: _Machine, name: str) -> None:
 	_machine_file(machine, name=name).unlink()
 	report = machine.report()
@@ -197,7 +199,7 @@ def test_a_file_the_install_writes_that_is_missing_is_lacking(machine: _Machine,
 	assert "is missing" in _check(report, name=name)["detail"]
 
 
-@pytest.mark.parametrize("name", ["caddy view", "service template", "boot service"])
+@pytest.mark.parametrize("name", ["caddy view", "service template", "boot service", "grovehost-site reader"])
 def test_a_file_that_names_where_the_orchard_was_is_lacking(machine: _Machine, name: str) -> None:
 	path = _machine_file(machine, name=name)
 	path.write_text(path.read_text(encoding="utf-8").replace(str(machine.orchard), "/home/robin/Old Orchard"), encoding="utf-8")
@@ -236,15 +238,16 @@ def test_an_orchard_whose_path_systemd_would_misread_lacks_them_all(machine: _Ma
 
 
 # ...and Robin opens the same `@Orchard` on a Mac, with the entry point installed
-# there. The one file the install writes is the LaunchAgent that runs Caddy, in Robin's
+# there. The install writes LaunchAgents for Caddy and the reader, in Robin's
 # own folder, and the main config has Caddy answer on port 2015.
 def test_a_mac_with_its_entry_point_lacks_nothing(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
 	_move_to_a_mac(machine, monkeypatch=monkeypatch)
 	report = machine.report()
 	assert report["ok"] is True
-	assert [check["name"] for check in report["checks"]] == ["caddy", "service", "main config", "site config folder", "caddy view"]
+	assert [check["name"] for check in report["checks"]] == ["caddy", "service", "main config", "site config folder", "caddy view", "grovehost-site reader"]
 	assert [machine_file["path"] for machine_file in report["machine_files"]] == [
-		str(machine.system_folder / machine.home.relative_to("/") / "Library/LaunchAgents/orchard-caddy.plist")
+		str(machine.system_folder / machine.home.relative_to("/") / "Library/LaunchAgents/orchard-caddy.plist"),
+		str(machine.system_folder / machine.home.relative_to("/") / "Library/LaunchAgents/orchard-grovehost-site.plist")
 	]
 	assert "\thttp_port 2015\n" in report["main_config"]
 
@@ -287,7 +290,7 @@ def on_ubuntu(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 # Each check the report makes, in the order it makes them.
-_CHECKS = ("caddy", "service", "main config", "site config folder", "caddy view", "service template", "service rule", "boot service")
+_CHECKS = ("caddy", "service", "main config", "site config folder", "caddy view", "service template", "service rule", "boot service", "grovehost-site reader")
 
 # What `systemctl show` prints for a service that runs, and starts with the
 # `@Machine`.
@@ -325,6 +328,8 @@ class _Machine:
 
 	def run(self, argv: Sequence[str], *, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
 		self.ran.append(list(argv))
+		if list(argv[:3]) == ["systemctl", "show", "grovehost-site.service"]:
+			return subprocess.CompletedProcess(list(argv), returncode=0, stdout=_SERVING, stderr="")
 		if list(argv[:3]) == ["systemctl", "show", "grovehost-programs.service"]:
 			return subprocess.CompletedProcess(list(argv), returncode=0, stdout=f"LoadState=loaded\nActiveState=inactive\nUnitFileState={self.boot_service_state}", stderr="")
 		answer = self.answers[argv[0]]

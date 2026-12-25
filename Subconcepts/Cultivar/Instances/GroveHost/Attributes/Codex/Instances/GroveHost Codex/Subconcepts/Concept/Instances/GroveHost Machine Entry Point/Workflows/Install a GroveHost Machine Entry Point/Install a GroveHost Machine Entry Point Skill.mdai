@@ -62,7 +62,15 @@ If `caddy` is missing, install it first with `@Install a Grove Skill` as describ
 
 #### Each File Beside Caddy's Config
 
-Install each file in `machine_files` at the path in the report, following `@Operating System Service Standard` for this `@Operating System`, as root where it says so. Restart the Caddy service afterward so it uses its configured view of the disk.
+Install each file in `machine_files` at the path in the report, following `@Operating System Service Standard` for this `@Operating System`, as root where it says so. Restart Caddy if its view changed.
+
+#### The Page Reader
+
+Start the `@GroveHost Machine Entry Point - Page Reader` from `machine_files` alongside Caddy. On an upgrade, leave the existing addresses in place and check which pages the current commits would publish. Report any page that exists only on disk or folder that fails `@GroveHost Site Standard - Declared Folder` before switching.
+
+The sync checks for the committed placeholder through Caddy under `@GroveHost Machine Entry Point Standard - Page Reader`. If it fails, check the running reader, the socket path and whether the Caddy account can reach it within its view. Keep the home folder closed. Retry the sync after correcting the failure.
+
+Verify a known page after the sync. For a protected address, check a page with authorization as well as the password prompt. Check any program route separately. If the reader stops, restore it and check the page again. Falling back to files on disk could expose drafts.
 
 #### The Home Folder
 
@@ -82,7 +90,7 @@ When the `@GroveHost Machine Entry Point - Address` is a domain, the sync publis
 
 #### A Service Already Running
 
-The report describes only the configuration on disk, while a running service still uses the configuration it loaded at startup. Restart Caddy once the `@GroveHost Machine Entry Point - Main Config` and the service's view of the disk are in place.
+A running service keeps the configuration it loaded at startup. Restart Caddy when its main configuration or view changes. Restart the reader when its unit or its own code changes. A commit to a page needs neither restart.
 
 ---
 

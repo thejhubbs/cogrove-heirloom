@@ -28,7 +28,7 @@ Every service that runs the same thing, one to a `@Grove`, across an `@Orchard`.
 
 ## View
 
-What a service sees of the files of `@The User`. A service of a `## Kind` sees its own `@Grove` and can write there. A service that a package installed can be given a view of the `@Orchard`, which it only reads.
+What a service sees of the files of `@The User`. A service of a `## Kind` sees its own `@Grove` and can write there. A service that a package installed can be given a view of the `@Orchard`, which it only reads. A reader runs one fixed `@Command - Line` in the serving `@Heirloom`. Its view opens the `@Orchard` for reading and the cache of that `@Heirloom` for writing.
 
 ---
 

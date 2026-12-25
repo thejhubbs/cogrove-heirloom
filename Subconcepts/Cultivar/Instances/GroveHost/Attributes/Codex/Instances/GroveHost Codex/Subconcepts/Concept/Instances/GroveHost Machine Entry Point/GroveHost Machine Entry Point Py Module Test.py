@@ -289,23 +289,39 @@ def test_caddy_sees_the_orchard_and_each_grovehost_program_its_grove() -> None:
 		("service template", "/etc/systemd/system/grovehost-program@.service"),
 		("service rule", "/usr/share/polkit-1/rules.d/50-grovehost-program.rules"),
 		("boot service", "/etc/systemd/system/grovehost-programs.service"),
+		("grovehost-site reader", "/etc/systemd/system/grovehost-site.service"),
 	]
 	assert 'ProtectHome=tmpfs\nBindReadOnlyPaths="/home/robin/My Orchard"\n' in files[0]["text"]
 	assert 'NoNewPrivileges=yes\nProtectHome=tmpfs\nBindPaths="/home/robin/My Orchard/%I"\n' in files[1]["text"]
 
+	reader = files[-1]["text"]
+	assert 'User=robin\nGroup=caddy\n' in reader
+	assert 'BindReadOnlyPaths="/home/robin/My Orchard"\n' in reader
+	assert 'BindPaths="/home/robin/My Orchard/Attributes/Heirloom Grove/.cache"\n' in reader
+	assert 'ExecStart="/home/robin/My Orchard/Attributes/Heirloom Grove/.venv/bin/python" "-I" ".venv/bin/pycli_launcher.py" "grovehost_site_py_service"\n' in reader
+	assert "%I" not in reader and "xargs" not in reader
+
 
 #     ...And on the Mac, where Homebrew starts no service for Caddy, the install
-#        writes one file: the LaunchAgent that runs Caddy on the main config, in a view
+#        writes the reader and the LaunchAgent that runs Caddy on the main config, in a view
 #        that holds the `@Orchard` alone, to read. Each `@GroveHost Program` waits on
 #        no file.
 def test_on_a_mac_the_install_writes_the_launch_agent_of_caddy(mac: None) -> None:
 	files = grovehost_machine_entry_point_py_module.machine_files(Path("/Users/robin/My Orchard"), user="robin")
 	assert [(machine_file["name"], machine_file["path"]) for machine_file in files] == [
 		("caddy view", "/Users/robin/Library/LaunchAgents/orchard-caddy.plist"),
+		("grovehost-site reader", "/Users/robin/Library/LaunchAgents/orchard-grovehost-site.plist"),
 	]
 	sandbox_exec, flag, profile, *caddy = plistlib.loads(files[0]["text"].encode("utf-8"))["ProgramArguments"]
 	assert caddy == ["/opt/homebrew/bin/caddy", "run", "--config", "/opt/homebrew/etc/caddy/Caddyfile"]
 	assert '(deny file-read* (subpath "/Users"))\n(allow file-read* (subpath "/Users/robin/My Orchard"))\n' in profile
+
+	reader = plistlib.loads(files[-1]["text"].encode("utf-8"))
+	assert reader["WorkingDirectory"] == "/Users/robin/My Orchard/Attributes/Heirloom Grove"
+	_, _, profile, *command = reader["ProgramArguments"]
+	assert '(allow file-read* (subpath "/Users/robin/My Orchard"))' in profile
+	assert '(allow file-read* file-write* (subpath "/Users/robin/My Orchard/Attributes/Heirloom Grove/.cache"))' in profile
+	assert command == [reader["WorkingDirectory"] + "/.venv/bin/python", "-I", ".venv/bin/pycli_launcher.py", "grovehost_site_py_service"]
 
 
 #     ...And under the folder a caller names in place of `/`.

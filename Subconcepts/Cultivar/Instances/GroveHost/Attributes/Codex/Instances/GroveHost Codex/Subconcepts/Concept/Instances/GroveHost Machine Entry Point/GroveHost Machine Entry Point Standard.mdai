@@ -62,7 +62,17 @@ Nothing in a `@Grove` runs as Caddy does. Each `@GroveHost Program` runs as `@Th
 
 Caddy has a read-only `@Operating System Service - View` of the `@Orchard`. Caddy cannot see any other files belonging to `@The User` or follow a link outside the `@Orchard`.
 
-Caddy can read the whole `@Orchard` so a `@Grove` can change which folder it serves without root access. If someone adds a link from a served folder to another part of the `@Orchard` after a sync, Caddy serves the linked content until the next sync. That sync stops serving any folder that contains such a link.
+Caddy reaches the `@GroveHost Machine Entry Point - Page Reader` through a local socket in the cache of the serving `@Heirloom`. The reader can read the `@Orchard`. Of those files it can write only in that cache. Its executable and arguments are fixed at installation.
+
+---
+
+## Page Reader
+
+The `@GroveHost Machine Entry Point - Page Reader` runs `@GroveHost Site Py Service Wrapper` once for the `@Orchard`. Caddy checks any password first. For a page it removes the authorization header, replaces any source supplied by the browser with the one chosen at sync and forwards the request on the socket. A `@GroveHost Program` keeps its own port and the requests under `/api/`.
+
+The source names the serving `@Grove` and the private commit holding its declaration, or the placeholder in the serving `@Heirloom`. The reader selects the commit holding the page under `@GroveHost Site Standard - Served Where It Sits`. It keeps no published copy of the folder.
+
+Before switching addresses, `@Sync a GroveHost Machine Entry Point` adds a temporary address on `127.0.0.1` to the existing configuration. Through Caddy it must receive the committed placeholder from the reader. The ordinary configuration removes the temporary address on success or refusal. A running service or a password prompt alone cannot establish that a page is available.
 
 ---
 

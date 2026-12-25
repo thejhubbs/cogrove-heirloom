@@ -38,6 +38,34 @@ def test_files_at_reads_one_committed_tree(grove: Path) -> None:
 		version_control_py_module.files_at(commit="f" * 40)
 
 
+def test_a_folder_keeps_the_links_and_file_bytes_of_one_commit(grove: Path) -> None:
+	folder = grove / "Web[*]"
+	(folder / "pages").mkdir(parents=True)
+	page = folder / "pages" / "one\tline\nbreak"
+	page.write_bytes(b"one\0\xff")
+	link = folder / "latest"
+	link.symlink_to(page.relative_to(folder))
+	(grove / "Web*").mkdir()
+	(grove / "Web*/elsewhere").touch()
+	first = version_control_py_module.commit_paths(["Web[*]", "Web*"], message="pages")
+	page.write_bytes(b"two")
+	link.unlink()
+	link.write_bytes(b"regular")
+	second = version_control_py_module.commit_paths(["Web[*]"], message="changed")
+	path = page.relative_to(folder).as_posix()
+	assert version_control_py_module.folder_at("Web[*]", commit=first) == {path: None, "latest": path}
+	assert version_control_py_module.folder_at("Web[*]", commit=second)["latest"] is None
+	assert version_control_py_module.file_bytes_at(f"Web[*]/{path}", commit=first) == b"one\0\xff"
+	assert version_control_py_module.file_bytes_at(f"Web[*]/{path}", commit=second) == b"two"
+	assert version_control_py_module.folder_at("missing", commit=first) == {}
+	with pytest.raises(RuntimeError):
+		version_control_py_module.file_bytes_at("missing", commit=first)
+	with pytest.raises(ValueError):
+		version_control_py_module.folder_at("Web[*]", commit="HEAD")
+	with pytest.raises(ValueError):
+		version_control_py_module.folder_at("../Web", commit=first)
+
+
 def test_a_listed_name_is_kept_whole_whatever_it_holds(grove: Path) -> None:
 	_write(grove, rel="a name.txt")
 	_write(grove, rel="line\nbreak.txt")

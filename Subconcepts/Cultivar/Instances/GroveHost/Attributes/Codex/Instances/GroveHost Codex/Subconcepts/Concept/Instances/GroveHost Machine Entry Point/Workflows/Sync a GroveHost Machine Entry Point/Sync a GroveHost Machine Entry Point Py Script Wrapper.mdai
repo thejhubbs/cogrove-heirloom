@@ -28,4 +28,6 @@ On exit 1, the JSON object is `{ "error": "<message>" }`.
 
 `@Sync a GroveHost Machine Entry Point Py Script` refuses to run outside an `@Orchard`, in another `@Grove` of the `@Orchard` or in a `@Work Grove`. In either kind of `@Grove`, the error includes the `@Py CLI - Command - Line` to run in the `@Heirloom`.
 
+Before switching any address, Caddy must return the committed placeholder through the reader. If this check fails, the sync exits with code 1, reports the error and leaves the existing files and programs alone.
+
 If the `@GroveHost Machine Entry Point` is not `@GroveHost Machine Entry Point - In Place`, the sync fails and the error names `@Install a GroveHost Machine Entry Point`.
