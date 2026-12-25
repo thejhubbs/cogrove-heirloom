@@ -114,7 +114,7 @@ npm runs with `--engine-strict`, so a node or npm below `engines` stops the inst
 
 `package.json` at the `@Grove` `@Folder - Root` holds every `@Dependency - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
 
-The install and `@Check a Grove` give npm temporary copies of this commit's `package.json` and `package-lock.json`. npm checks the ranges. `npm ls` reports each installed copy, including nested copies, so both calls can compare the version at each path with its lock. npm can leave out optional packages for another `@Operating System`.
+The install and `@Check a Grove` give npm temporary copies of this commit's `package.json` and `package-lock.json`. npm checks the ranges. For `npm ls`, the temporary folder also holds the installed `package.json` files at their own paths, including nested copies. Both calls compare the version at each path with its lock. A tool cache or the hidden lock inside `node_modules` has no say in the result. npm can leave out optional packages for another `@Operating System`.
 
 Where a change is needed, `npm ci` installs in a fresh folder. Only a verified `node_modules/` replaces the previous one. A saved change to either package file stays in place and has no say in the install.
 

@@ -606,6 +606,27 @@ def test_the_install_uses_the_commit_and_leaves_all_three_drafts_alone(
 		assert (grove / name).read_text(encoding="utf-8") == "draft\n"
 
 
+# A tool can create its cache without changing any installed version.
+def test_npm_sees_the_packages_with_or_without_its_hidden_lock(tmp_path: Path) -> None:
+	deps = install_dependencies_py_module
+	grove = tmp_path / "grove"
+	_write_dependency(grove, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
+	_with_launcher(grove)
+	packages = grove / "node_modules"
+	manifest = packages / "vitest/package.json"
+	manifest.parent.mkdir(parents=True)
+	manifest.write_text('{"name":"vitest","version":"5.1.1"}')
+	declared = deps.collect_declarations(grove)
+	(packages / ".vite").mkdir()
+	deps.verify_packages(grove, packages="npm", declarations=declared)
+
+	# A hidden lock can retain 5.1.1 when only the contents of a file change.
+	shutil.copyfile(grove / "package-lock.json", packages / ".package-lock.json")
+	manifest.write_text('{"name":"vitest","version":"5.1.2"}')
+	with pytest.raises(deps.InstallDependenciesError, match="vitest installed at 5.1.2, locked at 5.1.1"):
+		deps.verify_packages(grove, packages="npm", declarations=declared)
+
+
 def test_reuse_still_holds_node_to_its_floor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Alpha", packages=[], commands=[("node", ">=77")])

@@ -1202,15 +1202,24 @@ def _node_problem(folder: Path, *, pins: dict) -> str | None:
 
 
 def _installed_node_problem(root: Path, *, folder: Path, pins: dict) -> str | None:
-	# Only ls gets this link. ci always starts in a folder of its own.
-	link = folder / "node_modules"
-	if not (root / link.name).is_dir():
+	installed = root / "node_modules"
+	if not installed.is_dir():
 		return "no node_modules/" if pins else None
-	link.symlink_to((root / link.name).absolute(), target_is_directory=True)
+
+	# A linked node_modules can look entirely extraneous to npm when a
+	# tool writes its cache. Its hidden lock can also mask a changed version.
+	# Give npm just the installed manifests in their actual arrangement.
+	def skip(path: str, names: list[str]) -> list[str]:
+		name = Path(path).name
+		if name == "node_modules" or name.startswith("@"):
+			return [item for item in names if item.startswith(".")]
+		return [item for item in names if item not in (NODE_PACKAGE_FILE_NAME, "node_modules")]
+
+	copy = shutil.copytree(installed, folder / "node_modules", symlinks=True, ignore=skip)
 	try:
 		return _node_problem(folder, pins=pins)
 	finally:
-		link.unlink()
+		shutil.rmtree(copy)
 
 
 def _run_npm(root: Path, *, args: list[str]) -> None:
