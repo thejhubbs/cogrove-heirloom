@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Can `@Install Dependencies` and `@Check a Grove` both name the missing version under `### A Second Grove Chooses Again` before a caller uses a different one?
+Try `### The Installer Chooses Again`. Can `@Install Dependencies` and `@Check a Grove` both name the missing version before a caller uses a different one?
 
 ---
 
@@ -48,11 +48,11 @@ A `@Grove` can use its `.venv` and `node_modules` across many commits. Changing 
 
 ## The Collision
 
-### A Second Grove Chooses Again
+### The Installer Chooses Again
 
-A `@Trial Work Grove` committed Uvicorn 0.58.0 in `requirements.lock`. We offered a fresh copy only 0.54.0. Both met the range.
+In a `@Trial Work Grove` we committed a `requirements.lock` naming Uvicorn 0.58.0. For a fresh copy we made only 0.54.0 available. Both met the range.
 
-When pip reported no matching version, `@Install Dependencies - Lockfile` let the installer choose again. It installed 0.54.0 and wrote it into the lock. `@Check a Grove` passed. The next install kept 0.54.0 even with 0.58.0 available.
+When pip reported no matching version, the installer resolved the ranges again under `@Install Dependencies - Lockfile`. It installed 0.54.0 and wrote it into the lock. `@Check a Grove` passed. The next install kept 0.54.0 even with 0.58.0 available.
 
 At the same commit a fresh `@Heirloom` stopped, kept the lock and installed 0.58.0 once it could.
 
@@ -72,7 +72,7 @@ Under `@Which Version GroveHost Serves`, an install left the server using Uvicor
 
 ### Choosing Versions
 
-Try keeping the choice with the author. We resolved two changed requirements in a `@Trial Work Grove`. In another copy, `@Commit a Writeset` took both requirements, the root `package.json`, both locks and two tests together.
+Try keeping the choice with the author. We resolved two changed requirements in a `@Trial Work Grove`. In another copy we used `@Commit a Writeset` to commit both requirements, the root `package.json`, both locks and two tests together.
 
 Both tests caught the old versions before installation. Afterward, the updated copy and a fresh copy passed both tests and built the extension with the chosen versions. Neither needed a second commit.
 
@@ -82,7 +82,7 @@ Both tests caught the old versions before installation. Afterward, the updated c
 
 Have the installer and the check read the same committed files. If a version is unavailable, stop as the `@Heirloom` did. When the installed versions differ, which callers should wait for installation?
 
-We gave pip the committed lock and ran `npm ci` with temporary copies of the committed manifest and lock. Both installed the chosen versions and left the drafts intact. `@Check a Grove` then rejected the correct Python installation against the saved lock.
+We gave pip the committed lock and ran `npm ci` with temporary copies of the committed manifest and lock. Both installed the chosen versions and left the drafts intact. `@Check a Grove` then rejected the correct Python installation because it still read the saved lock.
 
 ### How Much to Keep Running
 
