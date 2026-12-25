@@ -151,7 +151,7 @@ def scan_system_probe_records(
 		raise ValueError("Choose either the files on disk or a supplied tree")
 	if not on_disk and files is None and artifacts is None:
 		with py_lib_py_module.one_commit() as current:
-			files = version_control_py_module.files_at(commit=current.commit, root=current.root)
+			files = current.read_all()
 	if files is None:
 		listed = py_lib_py_module.listed_paths() if artifacts is None else version_control_py_module.listed_paths()
 		paths = {path for path in listed if (root / path).is_file()}

@@ -341,7 +341,7 @@ Iterator[CommittedFiles]
 
 ## CommittedFiles
 
-Read the names and contents at one commit. An explicit `root` naming the working folder gets the same `py_bootstrap.CALL_COMMIT` as the default. A different repository or worktree, or a reader outside a committed call, takes its own latest commit when the reader opens. `root` is the repository folder and `commit` its commit id. `paths` gives the relative paths as a tuple of strings. Only a request for text opens the file.
+Read the names and contents at one commit. An explicit `root` naming the working folder gets the same `py_bootstrap.CALL_COMMIT` as the default. A different repository or worktree, or a reader outside a committed call, takes its own latest commit when the reader opens. `root` is the repository folder and `commit` its commit id. `paths` gives the relative paths as a tuple of strings. Asking for names alone leaves the contents unread.
 
 ### __init__
 
@@ -398,6 +398,22 @@ str
 ##### Type
 
 Path
+
+### read_all
+
+Read the shared files together at this commit. The keys are relative paths. Later calls on the same reader reuse those names and bytes, even if the caller changes the returned dictionary.
+
+#### Use
+
+```
+<files>.read_all()
+```
+
+#### Returns
+
+##### Type
+
+dict[str, bytes]
 
 ### read_text
 
