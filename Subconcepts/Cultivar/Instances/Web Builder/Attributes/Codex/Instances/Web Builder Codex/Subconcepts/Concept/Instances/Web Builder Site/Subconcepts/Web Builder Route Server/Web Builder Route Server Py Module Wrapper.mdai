@@ -25,7 +25,7 @@ raise RouteRefusal("we bake no such bread")
 
 ## run_in_child
 
-Run one route in a child of its own, and return its outcome as a kind and a value. The child imports the `@Py Module` afresh, so the route runs as its file stands.
+Run one route in a child of its own, and return its outcome as a kind and a value. The child imports the `@Py Module` of the route from the same copy of the commit as the server.
 
 ### Use
 
@@ -106,7 +106,8 @@ The router for one `@Py Module` of routes, as an ASGI app. It answers `GET` and 
 build_app(
 	py_module_name=<py_module_name>,
 	run_route=<run_route>,
-	clock=<clock>
+	clock=<clock>,
+	program_folder=<program_folder>
 )
 ```
 
@@ -147,6 +148,20 @@ The clock the bound on posts is kept by, in seconds. Defaults to `time.monotonic
 ##### Type
 
 Callable[[], float] | None
+
+##### Default
+
+None
+
+#### program_folder
+
+##### Description
+
+The folder the listener keeps for this run of the `@GroveHost Program`. Servers for different commits share the limits on writes and on concurrent routes there. A router built without a folder holds its own limits.
+
+##### Type
+
+Path | None
 
 ##### Default
 
@@ -217,14 +232,15 @@ str
 
 ## serve
 
-Run `@Web Builder Route Server` for the `@Web Builder Site` named `web_builder_site`, on `port` of `127.0.0.1`. It returns once its host stops it.
+Start the listener for one `@Web Builder Site` on `port` or answer for one commit on `socket_path`. The service runs until its host stops it.
 
 ### Use
 
 ```
 serve(
 	web_builder_site=<web_builder_site>,
-	port=<port>
+	port=<port>,
+	socket_path=<socket_path>
 )
 ```
 
@@ -240,12 +256,32 @@ str
 
 #### port
 
-##### Required
+##### Description
+
+The port of a listener started by hand.
 
 ##### Type
 
-int
+int | None
+
+##### Default
+
+None
+
+#### socket_path
+
+##### Description
+
+The socket the listener assigns to this server inside its private folder.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
 
 ### Raises
 
-`ValueError`, as `web_builder_site_py_module_name` raises it, before anything is served.
+`ValueError` if the `@Web Builder Site` has no `@Py Module` or if the caller fails to give exactly one of the port and the socket.

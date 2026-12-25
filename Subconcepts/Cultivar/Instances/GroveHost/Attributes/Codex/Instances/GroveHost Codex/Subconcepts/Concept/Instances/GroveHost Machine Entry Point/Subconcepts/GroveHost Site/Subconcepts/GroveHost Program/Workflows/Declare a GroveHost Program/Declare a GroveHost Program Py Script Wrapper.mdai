@@ -45,7 +45,7 @@ str
 
 #### Description
 
-A JSON array of startup arguments in order, with a flag and its value as separate strings. Omit the port because the sync appends `--port` and the port number.
+A JSON array of startup arguments in order, with a flag and its value as separate strings. Leave the port and socket to `@GroveHost Program Standard - Service`.
 
 #### Type
 

@@ -68,7 +68,7 @@ str
 
 ##### Description
 
-The startup arguments in order, without the port.
+The startup arguments in order. The listener supplies the socket.
 
 ##### Type
 

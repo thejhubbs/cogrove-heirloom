@@ -8,7 +8,7 @@
 
 `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
 
-`@GroveHost Arrival` updates each `@GroveHost Site` in the `@Orchard` to match its declaration and makes sure the `@GroveHost Program` for this `@Grove` runs the new code. Any file that arrived can affect what a `@GroveHost Site` serves or a `@GroveHost Program` runs.
+`@GroveHost Arrival` updates each `@GroveHost Site` in the `@Orchard` to match its declaration and checks that the `@GroveHost Program` for this `@Grove` answers. A running listener can serve the commit that arrived and let a request already underway finish.
 
 ---
 

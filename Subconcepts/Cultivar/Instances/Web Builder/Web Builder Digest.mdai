@@ -24,7 +24,7 @@ A page that only shows what was written into it needs no route. With `@Web Build
 
 #### Each Route Decides What Gets Out
 
-A `@Grove` often knows more than a `@Visitor` should. `@Web Builder Route Server` runs each route and sends back whatever the route returns. Each route must decide what to share and leave everything else out of the response.
+A `@Grove` often knows more than a `@Visitor` should. `@Web Builder Route Server` runs each route and sends back whatever the route returns. Each route must decide what to share and leave everything else out of the response. The route and the server use the same commit for the whole request.
 
 #### What a `@Visitor` Sends
 

@@ -8,7 +8,7 @@ A `@Grove` holds one `@GroveHost Program - Declaration` listing the `pycli` name
 
 A `@Cultivar` that runs a `@GroveHost Program` declares it for the `@Grove`.
 
-The service name must follow the `pycli` pattern `<name>_py_service` and the port must be a valid port number of at least 1024. If either check fails, `@GroveHost` rejects the declaration and does not run the `@GroveHost Program`. Each argument goes on its own line, so `@Declare a GroveHost Program` rejects arguments that contain line breaks.
+The service name must follow the `pycli` pattern `<name>_py_service`. The listener cannot name itself as the service. The port must be a valid port number of at least 1024. If a check fails, `@GroveHost` rejects the declaration and does not run the `@GroveHost Program`. Each argument goes on its own line, so `@Declare a GroveHost Program` rejects arguments that contain line breaks. Only the listener supplies `--socket`.
 
 ---
 
@@ -22,11 +22,17 @@ The service name must follow the `pycli` pattern `<name>_py_service` and the por
 
 The `@GroveHost Machine Entry Point` forwards requests under `/api/` to the port of the `@GroveHost Program` and serves the `@GroveHost Site` of the `@Grove` for every other request.
 
-Each service must follow these rules because `@GroveHost` does not enforce them.
+### The Listener
+
+`@GroveHost Program Py Service Wrapper` holds the assigned port on `127.0.0.1` alone. A connection straight to the port bypasses the password check. Caddy opens a connection to the listener for each request. The browser can keep its connection to Caddy.
+
+As the request arrives, the listener takes the current commit of the serving `@Grove` once. The listener can reuse a server started at that commit. Where it needs a new server, the listener carries the same id into `@Py CLI - Before Installation` even if another commit has arrived. Requests for the same commit share the start. A previous server stays up until its last reply ends.
+
+If the selected server cannot start, the listener answers 503. The listener can replace a stopped server before forwarding the request. Once forwarding begins, the listener never repeats the request. A write could have gone through even if the reply never arrived.
 
 ### This `@Machine` Alone
 
-The service starts with its declared arguments followed by `--port` and the port number. The service listens on that port only at `127.0.0.1` because a request sent directly to the port bypasses the `@GroveHost Machine Entry Point` and its password check. If the service listens on another address, anyone who can reach that address can use the service.
+The listener starts the declared `@Py Service` with its startup arguments followed by `--socket` and a Unix socket path. The listener assigns each server a socket in a private folder that lasts for one run of the listener. The service answers HTTP on that socket alone. Only the listener needs the declared port.
 
 ### The Path Whole
 
@@ -38,15 +44,15 @@ The service logs no headers. When a `@Grove` requires a password, every request 
 
 ### Its Own Bounds
 
-The service limits how often a `@Visitor` can send requests because the `@GroveHost Machine Entry Point` sets no such limit. Every request comes from `127.0.0.1`, so the `@GroveHost Machine Entry Point` passes the address of the `@Visitor` in the `X-Forwarded-For` header.
+The service limits how often a `@Visitor` can send requests because the `@GroveHost Machine Entry Point` sets no such limit. The `@GroveHost Machine Entry Point` passes the address of the `@Visitor` in the `X-Forwarded-For` header. Limits that apply across requests hold across a change of server.
 
 ---
 
 ## Unit
 
-Each `@GroveHost Program - Unit` is an `@Operating System Service` that runs `.venv/bin/python -I .venv/bin/pycli_launcher.py` in the serving `@Grove`. `@Install Dependencies - Virtualenv` supplies both files. Each start takes the current commit there under `@Py CLI - Grove Resolution`. All `@GroveHost Program`s in an `@Orchard` share one `@Operating System Service - Kind`. The `@Operating System Service - Words` are the service name, each argument, then `--port` and the port number.
+Each `@GroveHost Program - Unit` runs `.venv/bin/python -I .venv/bin/pycli_launcher.py` in the serving `@Grove`. `@Install Dependencies - Virtualenv` supplies both files. All `@GroveHost Program`s in an `@Orchard` share one `@Operating System Service - Kind`. The `@Operating System Service - Words` start the listener with the service name, the arguments as a JSON list and the assigned port.
 
-`@Sync a GroveHost Machine Entry Point` runs a `@GroveHost Program` for each `@Grove` that is served and declares one. The sync leaves a running `@GroveHost Program` alone when its declaration is unchanged, so ask for `@Restart a GroveHost Program` after changing the code of a `@GroveHost Program` or a package it uses.
+`@Sync a GroveHost Machine Entry Point` runs a `@GroveHost Program` for each served `@Grove` that declares one. An unchanged declaration leaves the running listener alone. A commit to the service takes effect on the next request. `@Restart a GroveHost Program` takes up changes to the listener itself or to installed packages.
 
 To stop a `@GroveHost Program` at the next sync, leave only a stub in the `@GroveHost Program - Declaration`.
 

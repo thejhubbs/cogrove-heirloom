@@ -46,7 +46,7 @@ dict | None
 
 ### Raises
 
-Raises `ValueError` if the declaration or the `@Artifact History` of `grove` cannot be read, the service name does not follow the `pycli` pattern `<name>_py_service` or the port is not a valid port number of at least 1024. The message starts with `its` or `the` so it can follow the name of a `@Grove`.
+Raises `ValueError` if the declaration or the `@Artifact History` of `grove` cannot be read, the declaration names the listener itself or the service, arguments or port break the rules of `@GroveHost Program Standard - Declaration`. The message starts with `its` or `the` so it can follow the name of a `@Grove`.
 
 ---
 
@@ -97,7 +97,7 @@ str
 
 ##### Description
 
-The startup arguments in order, without the port.
+The startup arguments in order. The listener supplies the socket.
 
 ##### Required
 
@@ -125,7 +125,7 @@ Path
 
 ### Raises
 
-Raises `ValueError` before writing anything if the service name is invalid or an argument contains a line break. An invalid service name produces the same message as in `declared_grovehost_program`.
+Raises `ValueError` before writing anything if the service name is invalid, an argument contains a line break or the caller tries to supply the socket. An invalid service name produces the same message as in `declared_grovehost_program`.
 
 ---
 
@@ -167,7 +167,7 @@ operating_system_service_py_module.ServiceKind
 
 ## service_words
 
-The `@Operating System Service - Words` of a `@GroveHost Program`: its service, each argument, then `--port` and the port.
+Give the `@GroveHost Program Py Service Wrapper` the service name, the arguments as a JSON list and the assigned port. The `@Operating System Service - Words` stay the same across a commit that leaves the declaration alone.
 
 ### Use
 
@@ -198,3 +198,61 @@ dict
 #### Type
 
 list[str]
+
+---
+
+## serve
+
+Listen on the assigned port of the serving `@Grove`. For each connection from Caddy, take the current commit as soon as the request arrives. Until its response ends, the request keeps its service at that commit. Another request can already use a later commit. See `@GroveHost Program Standard - Service`.
+
+### Use
+
+```
+serve(
+	service=<service>,
+	arguments=<arguments>,
+	port=<port>
+)
+```
+
+### Arguments Table
+
+#### service
+
+##### Description
+
+The `pycli` name of the declared `@Py Service`.
+
+##### Required
+
+##### Type
+
+str
+
+#### arguments
+
+##### Description
+
+The startup arguments before the listener adds the private socket.
+
+##### Required
+
+##### Type
+
+Sequence[str]
+
+#### port
+
+##### Description
+
+The port the listener holds on `127.0.0.1`.
+
+##### Required
+
+##### Type
+
+int
+
+### Raises
+
+`ValueError` for an invalid declaration and `OSError` if the listener cannot open its port.

@@ -28,4 +28,4 @@ Anyone who can reach a `@GroveHost Site` can see it, unless its `@Grove` asks fo
 
 #### `@GroveHost Program`
 
-A `@Visitor` can only read the files in a folder. To accept input or work out an answer, a `@Grove` also declares a `@GroveHost Program`, a service of its own under the same name. `@GroveHost` keeps the service running while the `@Grove` decides how to handle each request.
+A `@Visitor` can only read the files in a folder. To accept input or work out an answer, a `@Grove` also declares a `@GroveHost Program`, a service of its own under the same name. `@GroveHost` keeps the service running while the `@Grove` decides how to handle each request. A program change takes effect on the next request after a commit in that `@Grove`. An earlier request keeps its own version.

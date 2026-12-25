@@ -24,6 +24,7 @@ class _Served:
 		self.started: list[str] = []
 		self.fails: str | None = None
 		self.running = True
+		self.answering = True
 		self.ran: list[str] = []
 		self.ran_in: list[Path] = []
 
@@ -38,7 +39,7 @@ class _Served:
 				"units": {"started": self.started, "restarted": []},
 				"groves": [
 					{"grove": self.heirloom.name, "root": str(self.heirloom), "unit": None},
-					{"grove": self.bakery.name, "root": str(self.bakery), "unit": self.unit},
+					{"grove": self.bakery.name, "root": str(self.bakery), "unit": self.unit, "running": self.running, "port_answered": self.answering},
 				],
 			}
 		return {"running": self.running}
@@ -66,11 +67,11 @@ def served(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Served:
 	return served
 
 
-def test_the_sites_are_synced_and_the_program_restarted_from_the_heirloom(served: _Served) -> None:
+def test_new_code_arrives_without_stopping_a_running_program(served: _Served) -> None:
 	served.unit = _UNIT
 	steps = served.install()
-	assert served.ran == [_SYNC, f"{_RESTART} --primary-grove Subconcepts/Grove/Instances/Bakery"]
-	assert served.ran_in == [served.heirloom] * 2
+	assert served.ran == [_SYNC]
+	assert served.ran_in == [served.heirloom]
 	assert steps["grovehost_sites"]["state"] == "done"
 	assert (steps["grovehost_program"]["state"], steps["grovehost_program"]["unit"]) == ("done", _UNIT)
 	assert f'-C "{served.heirloom}"' in steps["grovehost_sites"]["command_line"]
@@ -80,7 +81,7 @@ def test_a_restart_follows_the_root_when_both_copies_have_one_name(served: _Serv
 	served.bakery = served.bakery.with_name(served.heirloom.name)
 	served.bakery.mkdir()
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", served.bakery)
-	served.unit = _UNIT
+	served.unit, served.running = _UNIT, False
 	step = served.install()["grovehost_program"]
 	assert served.ran == [_SYNC, f"{_RESTART} --primary-grove Subconcepts/Grove/Instances/Heirloom Grove"]
 	assert '--primary-grove "Subconcepts/Grove/Instances/Heirloom Grove"' in step["command_line"]
@@ -102,6 +103,14 @@ def test_a_sync_that_fails_holds_the_program(served: _Served) -> None:
 	steps = served.install()
 	assert (steps["grovehost_sites"]["state"], steps["grovehost_sites"]["reason"]) == ("failed", "Caddy did not reload")
 	assert steps["grovehost_program"]["state"] == "held"
+
+
+def test_a_listener_that_cannot_reach_the_service_reports_the_failure_without_a_restart(served: _Served) -> None:
+	served.unit, served.answering = _UNIT, False
+	step = served.install()["grovehost_program"]
+	assert step["state"] == "failed"
+	assert "did not answer" in step["reason"]
+	assert served.ran == [_SYNC]
 
 
 def test_a_program_that_does_not_come_back_is_said(served: _Served) -> None:

@@ -12,9 +12,9 @@ Answers every request that a `@Web Builder Site` receives under `/api/`, with th
 
 ## A Route Runs as the `@Grove` Stands
 
-Every route runs separately from `@Web Builder Route Server`, using the code of the `@Web Builder Site` and the `@Cultivar - Ecosystem` as they are at that moment. A route that was just written or changed answers on the very next request.
+The `@GroveHost Program` selects the current commit when the request arrives. `@Web Builder Route Server` starts each route in a child of its own. The child imports the route from the same commit as the server, even if the request waited for another route to finish.
 
-`@Web Builder Route Server` itself needs a restart only when its own code changes, or when a package it runs on does. Whoever makes that change runs `@Restart a GroveHost Program`.
+Commit a change to the server or a route in the serving `@Grove` and the next request uses it. The directory the route reads can change independently of that code. After changing an installed package, use `@Restart a GroveHost Program`.
 
 Routes run side by side, up to a limit. A route that runs past its time limit is stopped, and the others go on answering.
 
@@ -32,7 +32,7 @@ When a route fails in any other way, the answer is 500, and when it runs past it
 
 ## A `@Visitor`'s Write
 
-`@Web Builder Route Server` limits how often a `POST` can be sent, both by one sender and by all senders together. A sender is known by the address that the entry point passes on. The count is kept in memory, so it starts over after a restart.
+`@Web Builder Route Server` limits how often a `POST` can be sent, both by one sender and by all senders together. A sender is known by the address that the entry point passes on. Servers on the same listener share the count and the places available for routes. The private folder of the listener holds the times and a digest in place of each address. A change of commit leaves the count in place. Restarting the listener clears it.
 
 `@Web Builder Route Server` also limits how large a `POST` can be.
 
@@ -40,7 +40,7 @@ When a route fails in any other way, the answer is 500, and when it runs past it
 
 ## What It Owes Its Host
 
-The `@Py Service` runs `@Web Builder Route Server` for one `@Web Builder Site`, and keeps to `@GroveHost Program Standard - Service`. It listens only on its own port of `127.0.0.1`. It never logs a header, because when a `@Grove` asks for a password, every request carries that password in one.
+The `@Py Service` runs `@Web Builder Route Server` for one `@Web Builder Site`, and keeps to `@GroveHost Program Standard - Service`. Each server answers on the private socket the listener gives it. The server never logs a header, because when a `@Grove` asks for a password, every request carries that password in one.
 
 A `@Web Builder Site` that the `@Grove` does not have, or that has no `@Py Module`, is refused before anything is served.
 
