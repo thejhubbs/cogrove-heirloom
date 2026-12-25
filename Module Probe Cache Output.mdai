@@ -216,6 +216,10 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Get List/GroveDb Get List Py Module.py`. `@GroveDb Get List Py Module Wrapper`
 
+### grovedb_get_record_py_module
+
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Get Record/GroveDb Get Record Py Module.py`. `@GroveDb Get Record Py Module Wrapper`
+
 ### grovedb_migrate_py_module
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/GroveDb Migrate/GroveDb Migrate Py Module.py`. `@GroveDb Migrate Py Module Wrapper`
