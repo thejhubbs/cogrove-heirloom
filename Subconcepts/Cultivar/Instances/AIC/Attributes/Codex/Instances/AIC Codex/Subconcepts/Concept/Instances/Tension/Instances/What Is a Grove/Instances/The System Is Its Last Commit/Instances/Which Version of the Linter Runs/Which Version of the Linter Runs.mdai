@@ -12,19 +12,19 @@ Very High
 
 ### Understanding Status
 
-High
+Very High
 
 ### Plan Status
 
-Passes outlined for review
+Installation checks outlined
 
 ### Work Status
 
-Awaiting plan review
+Implemented, rollout pending
 
 ### Status Holds Until
 
-Review `### First Pass, Check the Chosen Files`. Both callers now bring a copy of the chosen commit. Can the checks use it while the author keeps a draft open?
+Repeat `## Checks` through the installed callers after `@Which Version of a Command Runs - Plan - Changing the Installed Callers`. Can the author leave a draft open and trust the same verdict in the terminal and the editor?
 
 ---
 
@@ -34,107 +34,47 @@ The committed `@Linter` checks the committed `@Grove`.
 
 ### Decision
 
-For `@Grove Maturity - Pre-Alpha`, `@The User` wants to plan for linting committed work only. A draft in one writer's folder should have no say in the result for that commit. Revisit feedback on drafts at `@Grove Maturity - Alpha`, or sooner if waiting for a commit holds up the work.
+For `@Grove Maturity - Pre-Alpha`, `@The User` chose feedback on committed work. A draft in one writer’s folder should have no say in the result for that commit. Revisit feedback on drafts at `@Grove Maturity - Alpha`, or sooner if waiting for a commit holds up the work.
 
 ---
 
 ## Truths
 
-### The Same Check for Every Author
+### What the Commit Contains
 
-Under `@The System Is Its Last Commit - Missing Promise - Decision`, the author of a check can count on running the same committed code as everyone else. `@Py CLI - Dispatch` lets that code read a draft.
+`@Dev Branch` takes unfinished work. `@Commit a Writeset` lets an author commit a change while another draft stays in the same folder. `@Make a Landing` still needs a clean folder.
 
 ### Feedback While Writing
 
-Under `@Linter - Contract`, the `@Linter` reports findings through the `@Quality Gate`. `@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits` promises that feedback on save. A writer may already have moved the line where the check found a fault in the committed file.
-
-### What the Commit Contains
-
-`@Dev Branch` takes unfinished work. `@Commit a Writeset` lets one author commit a change while another still has a draft in the same folder.
+The author can follow a new name as soon as they save it. A verdict has to say which version the `@Quality Gate` checked. A mark on a line should still belong on that line.
 
 ---
 
 ## The Collision
 
-### The Linter Checks Itself
+Commit a link in `CoGrove.mdai` to a new section of `Mdai.mdai`. Leave the section and an unrelated edit in `Py.mdai` saved. The writer can follow the link. Anyone starting from the commit is missing the section.
 
-In `Py Linter Py Module.py`, let `_positional_overflow` take two positional parameters. In the same file raise the limit from `count > 1` to `count > 2`. Save both changes.
-
-Through the launcher in `@Py CLI - Install` and the one in `@Py CLI - Extension Consumer Contract`, `@Py Gate` still reports the extra parameter. The committed rule allows one. Restore only the parameter list and the finding clears. Both runs used the same commit.
-
-The rule came from the commit. The file it checked came from the working folder. Which files should the verdict describe?
-
-### One Exception in Two Places
-
-`@Linter Py Module Wrapper - run_linter - Arguments Table - config` gives the installed tool its committed settings and the writer's saved files. `@Mdai Linter Py Module Wrapper - lint_ecosystem` checks a saved `@System Term` for conflicts while `@Check for Forbidden Words` applies its committed wording.
-
-Adding `library branch` to `@Branch as a System Term - Allows` cleared the warning from `@Check for Forbidden Words` in `The library branch is open.` only after commit. What should each reader see between the save and the commit?
+Commit the section. No file needs another save. The first commit should fail and the second should pass. A check triggered only by saves can miss the change altogether.
 
 ### Which Names the Check Can See
 
-In `Ts Gate Py Module.py`, `_tsc_findings` takes the compiler settings and `tsconfig.paths.json` from one commit. It checks the TypeScript files in the working folder. A new file can be there and still have no entry in the map.
-
-In a trial, `tsc` resolved a new import with a map built from the saved files. The fast check used the committed map and reported the import missing. `@Generated Indexes Take a Second Commit` asks how to give each reader a map of its own files.
-
-### A Draft Can Hide a Broken Link
-
-In a `@Trial Work Grove`, we linked one `@Mdai File` to a new section of another. With both files saved, `@Mdai Gate` passed. We committed only the file with the link. The check still passed.
-
-We left the commit alone and set aside the second draft. `@Mdai Gate` reported the missing section. Once we committed the section, the check passed in a clean folder.
-
-Even with the names and text from the committed view of `@System Probe`, a saved rename of the section broke the link again. `@Mdai Linter Py Module Wrapper - lint_ecosystem` opens the files on disk.
-
-### Waiting for a Clean Folder
-
-With just an unrelated draft in `Py.mdai`, `uncommitted_paths()` already returned that path. The clean folder condition in `@Make a Landing Py Module` would have stopped the check there.
-
-We left the draft in place and committed a link in `CoGrove.mdai` to a section still in a draft of `Mdai.mdai`. The fast `@Mdai Gate` passed. In a second `@Trial Work Grove` planted from that very commit, the same call reported the missing section on line 84. Planting the copy took 28 seconds, including installation.
-
-### A Commit Without a Save
-
-Committing the section left the modification times of all those files unchanged. The editor's call to the fast `@Quality Gate` then passed. Its reply gave the start time and no commit.
-
-`@CoGrove IDE Grove Root` starts the fast check after a successful rebuild of the index of saved files. The watcher skips `.git`. What tells the editor that the writer just committed the fix?
+Move `CoGrove IDE Index Ts Module.ts` and introduce a type error there. The editor needs the new path immediately. A check of the earlier commit still needs the old path and the old text. Even a perfectly current map of saved names can give that check the wrong answer.
 
 ---
 
 ## Plan
 
-Check the files of the chosen commit. Waiting for a clean folder lets an unrelated draft hold up every writer, and a draft can come and go between checks of the folder. Keep the clean folder condition for `@Make a Landing`.
+### One Version for the Run
 
-### What the Check Needs
+`@Quality Gate Py Module Wrapper - checked_files` takes the shared commit chosen by `@Py CLI - Dispatch` and one `@Artifact History` snapshot from the working folder. A `@Work Grove` uses the snapshot it received at planting or refresh.
 
-Under `@Py File Standard - Folder Root`, both the terminal and the editor give the running `@Quality Gate` three answers in `py_bootstrap`.
+Tools need somewhere to write without changing what Python can still import. Discovery and checks share a temporary copy of the chosen files. Keep the two maps separate under `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local`. Matching installed packages to the commit remains open under `@The System Is Its Last Commit - The Collision - Running Tests and Building the Extension`.
 
-- `GROVE_FOLDER_ROOT` is where the author works and the result belongs.
-- `CALL_COMMIT` identifies the version chosen at the start of this call.
-- `CODE_FOLDER` already holds a temporary copy of that commit’s files.
+### A Verdict the Editor Can Use
 
-Try that copy before making another. Python still imports from it until the call ends. Which checks can use it as it stands, and which need their own place to write? Matching installed tools to the commit remains open under `@The System Is Its Last Commit`.
+`@CoGrove IDE Grove Root` follows saves for navigation. It requests the fast check on opening and on a change to either version, even if the index fails. The full run stays on request. `@Quality Gate Ts Module Wrapper - readResults` selects only matching runs. Ordering runs of the same versions remains deferred under `@Quality Gate Concurrency`.
 
-### First Pass, Check the Chosen Files
-
-Use the chosen commit's files for discovery and every check in both tiers, including a gate called alone and `@Mdai Linter Py Script` called directly. Give `@Make a Landing` a full run for the commit it intends to land and keep its final check for intervening changes.
-
-Take one `@Artifact History` snapshot from the original folder for the run. A `@Work Grove` supplies its planted or refreshed snapshot. Give `@System Probe` the shared and private files together. Make the same names and bytes available to readers that open paths, including the second read in `@Mdai Linter`. Keep private files local, clear the copy after the run and report a read failure.
-
-Run Ruff, ESLint, `tsc`, tests and audits with their sources, settings and lockfiles in the chosen tree. Replace the links back to the working folder in `_tsc_findings`. Under `@Generated Indexes Take a Second Commit`, build the local map from that tree's names. The editor still needs to refresh its map of saved names on a move, even when saves stop starting the fast check.
-
-Change `@Quality Gate - Whole Coverage`, `@Linter - Contract` and `@Linter Py Module Wrapper` with the tests that expect saved sources or a saved `@System Term`. Retire the draft warning in `@CoGrove Gate` and its test. Keep `@Check for Forbidden Words` as advice on the writeset, reading the paths and terms from the commit just made even if the author has already started editing again.
-
-### Second Pass, Identify the Version Checked
-
-Once the checks share their inputs, have `@Quality Gate Py Module Wrapper - run` identify the shared commit and private snapshot, including the absence of a private commit. Show the versions with the verdict and keep whole runs in the original folder's result cache. Return paths relative to the tree and enough information to tell whether the file under a finding still matches the checked text.
-
-Have `@Quality Gate Ts Module Wrapper - readResults` select only results for the current versions before `@Quality Gate Ts Module Wrapper - viewOf` combines checks. A late result for an earlier commit must leave the current result available. A result without versions cannot speak for the current files. Leave the order among runs of the same versions to `@Quality Gate Concurrency`.
-
-### Third Pass, Refresh the Editor on Commit
-
-Once results identify their inputs, separate the fast check from the index rebuild in `@CoGrove IDE Grove Root`. Keep navigation current on save. Read the shared and private versions when each folder opens and poll for changes while it stays open. Queue a fast run on a change even if the index failed to build. Keep the full run on request.
-
-Have `@CoGrove IDE Status Bar` show which commit and tier ran, including when the new commit has yet to be checked. Keep the findings available in the log. Have `@CoGrove IDE Diagnostics` clear marks and withhold quick fixes wherever the saved file or open text differs from the version checked. Restore marks when the text matches again.
-
-Revise the promises of feedback on save in `@CoGrove IDE Extension Standard`, `@CoGrove IDE Grove Root` and `Ts.mdai` alongside the editor tests. Rebuild and reinstall the extension to try the change against both old and new results.
+The launcher and the extension have to change together with the destinations they serve. An older extension can still wait for a save or look for an unversioned result.
 
 ---
 
@@ -142,18 +82,16 @@ Revise the promises of feedback on save in `@CoGrove IDE Extension Standard`, `@
 
 ### A Draft Stays Open
 
-Commit the link alone. The terminal and the editor report the missing section while its target and an unrelated change remain drafts. `@Mdai Linter Py Script` and `@Mdai Gate` agree with the whole run. Commit the target without another save. The editor clears the finding and the unrelated draft stays untouched.
+Try `## The Collision` through `@Mdai Linter Py Script`, `@Mdai Gate`, the whole `@Quality Gate` and the editor. The missing section should clear on commit with the unrelated draft untouched. Try the move too. Only after commit should the type error appear at the new path.
 
-Commit the extra parameter alone. Saving a change to the limit or even breaking the entry file leaves the finding intact through both callers.
-
-Move a TypeScript file in a draft. The check resolves its committed name. Commit the move with a type error. The next check reports the error at the new path.
+Commit an extra positional parameter in `Py Linter Py Module.py`. Save a change to the rule that would allow it. The committed rule should still report the parameter.
 
 ### Only the Private Version Changes
 
-Save a broken `@Concept Reference` in an `@Artifact`. The verdict holds until the private commit. The `@Grove - Primary` picks up the fault then and a `@Work Grove` only after a refresh. An unreadable snapshot fails the check.
+Save a broken `@Concept Reference` in an `@Artifact`. The `@Grove - Primary` should pick it up on the private commit and a `@Work Grove` only after a refresh. An unreadable snapshot must stop the check.
 
 ### A Finding Outlives Its Line
 
-Insert a line above a finding without saving, then save. The report for the commit remains available without marking or offering to edit the wrong line. Restore the text and check the mark.
+Insert a line above a finding, then save. Keep the finding in the log. Hide the mark and withhold the fix until both the saved file and open text match again. Try a fix left open in a menu.
 
-Let a full run finish after a fast run on a later commit. The terminal identifies the older commit. The editor shows only the later commit and says the full run for it is still outstanding.
+Let a full run finish after a fast run on a later commit. The terminal should identify the earlier commit and the editor should still show the full check outstanding for the later one.

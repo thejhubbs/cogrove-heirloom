@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-Five passes to review
+Reader changes outlined
 
 ### Work Status
 
-Awaiting plan review
+Partially implemented
 
 ### Status Holds Until
 
-Review the five passes against `@Which Version of a Command Runs - Plan - The First Read`. Which paths can the caller supply once, and who keeps the editor's map current if saves stop starting the fast `@Quality Gate`?
+Review `### Let a Probe Return What It Read` and `### Name Probes in the Autoload List` against `@Which Version of a Command Runs - Plan - The First Read`. Which paths and text can be supplied once for a whole bundle?
 
 ---
 
@@ -66,11 +66,9 @@ At `e5b213f7` we withheld all six outputs from the files supplied to `@System Pr
 
 ### TypeScript Tools Can Work From an Ignored Map
 
-In an earlier trial with a map in `.cache/`, the type check, tests, extension build and language server all found the names. Without a map, `tsc` missed 80. Moving only the map broke the tests and build. They resolved paths from the root while `tsc` used the folder of the map.
+Move a TypeScript file without committing it. The editor and a check of the commit need different paths for the same name. Follow the move under `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See`.
 
-Since `83037935`, `_tsc_findings` in `Ts Gate Py Module.py` copies the committed map and settings beside links to the saved sources. `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See` shows the result. `tsc` found a new import with a map of the saved files. The fast check missed it.
-
-How can the editor follow a move on save while a running check keeps the paths of its commit?
+The compiler, Vitest and the extension build all resolve paths relative to their own `.cache/tsconfig.paths.json`. Moving a TypeScript file still costs a second commit to refresh the tracked `tsconfig.paths.json`, even though those readers have stopped using it.
 
 ---
 
@@ -104,13 +102,9 @@ Update `@Py Module - Resolver`, `@Py Script - Programmatic Name` and the docstri
 
 ### Keep the TypeScript Map Local
 
-Have the resolver described in `Ts Module.mdai` supply a map to `tsconfig.json`, `vitest.config.ts` and `esbuild.js`. Write paths relative to the map, reject duplicate names and resolve paths from the same place in all three readers.
+The writer is still in `@Sync Probe Caches Py Module Wrapper - write_tsconfig_paths`. Give it a home that survives the removal of `@Sync Probe Caches`. Keep it usable before `.venv` exists, leave an unchanged map alone and refuse a duplicate name before replacing the map.
 
-We tried one writer in two temporary copies of the TypeScript files at `e5b213f7`. Each `tsconfig.json` extended its own `.cache/tsconfig.paths.json`. Moving `Mdai File Ts Module.ts` broke the import in that copy. Refreshing its map let `tsc` pass in both copies. The untouched copy kept its map. This trial used the compiler alone.
-
-Have `_tsc_findings` build the map for the files it checks. The editor needs its own copy refreshed on a save or move, even when saves stop triggering checks. Coordinate that change with `@Which Version of the Linter Runs - Plan - Third Pass, Refresh the Editor on Commit`.
-
-Write before first use in `@Install Dependencies`, both TypeScript checks and the extension build. The writer needs to run before `.venv` exists. Replace a changed map in one move so overlapping checks never see a partial write. Retire `Ts Module Probe Cache.mdai` and update the resolver and assets in `Ts Module.mdai`.
+Keep the editor’s refresh with the saved names from `@System Probe`. The installer, both TypeScript checks and the extension build need a map before their first use in each copy. Retire `Ts Module Probe Cache.mdai` and the tracked root map with the other outputs. Remove the mention of the tracked copy from `Ts Module.mdai`.
 
 ### Remove the Upkeep
 

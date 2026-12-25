@@ -1,6 +1,6 @@
 # Quality Gate Concurrency
 
-When overlapping checks see different versions of the work, which results can the writer rely on?
+When overlapping checks of the same versions disagree, which result can the writer rely on?
 
 ---
 
@@ -50,28 +50,10 @@ A writer should be able to tell whether the work passes without piecing together
 
 ## The Collision
 
-The fast run starts on save. The slow run, called `full` under `@Quality Gate - Tier`, includes the same checks and others that can take minutes. A writer can save several times before it finishes.
+The fast run starts when a `@Grove` opens or either commit changes. The slow run, called `full` under `@Quality Gate - Tier`, includes the same checks and others that can take minutes. An author can request another run while one is in progress.
 
-`@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it. The editor goes by when each run began. A run that began first can be the last to read a file.
+Under `@Which Version of the Linter Runs`, the editor sets aside results for a different shared commit or private snapshot. The earlier example of an edit between two reads no longer applies. Two runs of the same versions can still finish in the opposite order to the one in which they began.
 
-The editor can hide an error or even give the writer a false pass. `@Make a Landing` runs the full `@Quality Gate` for itself and checks that the files stayed the same during the run. How often a writer relies on a false pass and what it costs to catch the error later are still open.
+`@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it. `@Quality Gate Py Module Wrapper - run - Returns - started` gives the time to the second. In a tie, `@Quality Gate Ts Module Wrapper - viewOf` takes the result of the full run.
 
-### Two Runs Start in the Same Second
-
-In a trial with a clock set by hand, the full run began at 12:00:00.100 and found file A clean. The fast run began at 12:00:00.900 and caught an error introduced in A between the two checks.
-
-`@Quality Gate Py Module Wrapper - run - Returns - started` gives the time to the second, so both runs showed 12:00:00. The full run wins a tie, so `@Quality Gate Ts Module Wrapper - viewOf` gave the editor a pass. Moving only the start of the fast run to 12:00:01.100 brought the error into view.
-
-### The Older Run Saw the Later Edit
-
-In the second trial the full run began one second before the fast run. Each file had a check of its own.
-
-The full run found A clean. An edit broke A and the fast run caught the error.
-
-The fast run found B clean. An edit broke B and the full run caught the error.
-
-Both errors remained. The editor showed only the error in A.
-
-There was no tie this time. Neither run saw the latest version of both files.
-
-Which result should the writer see for B when the fast run started last and the full run read B last?
+Do overlapping runs of the same versions ever give a writer different answers that matter? `@Make a Landing` runs the full `@Quality Gate` for itself.

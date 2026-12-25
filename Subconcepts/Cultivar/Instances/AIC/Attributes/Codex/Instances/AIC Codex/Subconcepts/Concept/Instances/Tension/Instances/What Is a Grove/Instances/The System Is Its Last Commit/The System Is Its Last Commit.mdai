@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Review `@Which Version of the Linter Runs - Plan - First Pass, Check the Chosen Files`. Can the committed checks read the copy the caller already holds? Keep each further gap here until it needs an investigation of its own.
+Check the installed callers together under `@Which Version of a Command Runs - Plan - Changing the Installed Callers` and `@Which Version of the Linter Runs - Checks`. For a process that stays up between calls, follow one request under `@Which Version GroveHost Serves`.
 
 ---
 
@@ -62,7 +62,7 @@ A `@Cultivar` can have one definition in its `@Spec` and another in the index th
 
 ### Running Tests and Building the Extension
 
-The full `@Quality Gate` can run saved changes to tests under pytest and Vitest. Through the new launcher, `@Install a CoGrove IDE Extension` builds the VSIX from the commit. The build and the tests still use packages installed in the working folder.
+The full `@Quality Gate` runs the tests from the chosen commit. `@Install a CoGrove IDE Extension` builds the VSIX from it too. Both still use the packages installed in the working folder. What if those packages came from an earlier commit?
 
 ### Installing Dependencies
 
@@ -80,7 +80,7 @@ Changing interpreters to finish a call keeps the original choice. Starting a job
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
-`@Which Version of the Linter Runs` can now start with the copy the caller chose. The committed checks still read saved files. `@Which Version GroveHost Serves` asks how a process already running can take up the latest commit for its next request.
+`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. `@Which Version GroveHost Serves` asks how a process already running can take up the latest commit for its next request. Keep each further gap here until it needs an investigation of its own.
 
 ---
 
