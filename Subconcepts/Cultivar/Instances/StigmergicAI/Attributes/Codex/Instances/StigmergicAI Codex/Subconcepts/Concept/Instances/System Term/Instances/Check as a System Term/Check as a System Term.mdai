@@ -18,8 +18,11 @@ A test of whether something meets a requirement.
 `@Quality Gate` gives the verdict across all the rules it tests.
 `@Remote Quality Gate` runs those tests on the `@Remote Repository`.
 `@Forge Check` reads the host's result for a particular change.
-`@Executable Test` checks that code gives the expected result in a particular case.
 `@Linter` reports where files break rules it can check mechanically.
+
+`@Executable Test` lets someone run the same case again and see a wrong result fail.
+`@AI Worldview Tenet - Test` gives a reader a question to judge the work by.
+`@New Cultivar Form Standard - Outside Interfaces - Tested` calls for a trial with the outside system on a real `@Machine`.
 
 ---
 
