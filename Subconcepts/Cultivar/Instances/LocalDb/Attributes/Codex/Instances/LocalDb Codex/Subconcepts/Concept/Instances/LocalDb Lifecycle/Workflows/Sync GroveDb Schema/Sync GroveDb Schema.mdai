@@ -17,7 +17,7 @@ Add, remove, or retype columns in the `@LocalDb Table`, or change what one decla
 ### Apply the Migration
 
 ```bash
-pycli localdb_migrate_py_script
+pycli grovedb_migrate_py_script
 ```
 
 Read the report: the changes to each `@Database Table`, any `@Database Table` in the database that no `@LocalDb Table` declares, and any new `@Database Table` with exactly the columns of an undeclared one. That pair is most likely a renamed `@Concept`; move its rows with `@LocalDb Rename Table`.

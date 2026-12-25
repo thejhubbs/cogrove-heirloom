@@ -7,7 +7,7 @@ Migrate every `@Database Table` to match its `@LocalDb Table`, keeping every row
 ## Use
 
 ```
-pycli localdb_migrate_py_script
+pycli grovedb_migrate_py_script
 ```
 
 ---
@@ -25,5 +25,5 @@ JSON on stdout.
 ## Invocation
 
 ```
-pycli localdb_migrate_py_script
+pycli grovedb_migrate_py_script
 ```

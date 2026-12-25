@@ -4,7 +4,7 @@ import grovedb_migrate_py_module
 
 
 _NAME = "localdb"
-_COMMAND_LINE = "pycli localdb_migrate_py_script"
+_COMMAND_LINE = "pycli grovedb_migrate_py_script"
 
 
 def install() -> list[dict]:
