@@ -10,7 +10,7 @@ How much say should `@System Term` have over the words a writer uses in a `@Grov
 
 High
 
-In ordinary prose, `@Check for Forbidden Words` flags `branch` in the library example even though `@Branch as a System Term - Allows` permits that use.
+In ordinary prose, `@Check for Forbidden Words` flags both `Read the manual.` and `Copy the notes manually.` Only the second leaves a reader to decide who does the work.
 
 ### Understanding Status
 
@@ -20,7 +20,7 @@ The tools match words and phrases. A reviewer judges what each means in context.
 
 ### Plan Status
 
-Test the doubtful entries against `@System Term - Earns Its Place - Rewrite Threshold`.
+Test what each restriction buys the writer once the entry has earned its place.
 
 ### Work Status
 
@@ -28,7 +28,7 @@ Open
 
 ### Status Holds Until
 
-Find a sentence that changes the case for keeping one of the entries still in doubt. Would an `@Agent` need help seeing the choice even with the names supplied?
+Try one restriction on two sentences, one where a rewrite changes the work and one where the ordinary meaning is clear. Would the writer want help with both?
 
 ---
 
@@ -42,15 +42,17 @@ A writer can start with an ordinary expression, discover the names that might fi
 
 `@Prose Standard - Naming a Concept - A Name in Ordinary English` gives the advice `@The User` wants a writer to have even where the word has no entry of its own. `@System Term - Allows` keeps particular cases worth passing on.
 
-`@The User` wants the experience behind a distinction where a writer can use it. Put a convincing case under `@System Term - Earns Its Place` just after `@System Term - Catch`. Leave a doubtful case open for discussion. Whether to keep an entry and whether to ask for a rewrite on every match are separate decisions.
+`@The User` wants the experience behind a distinction where a writer can use it. Put a convincing case under `@System Term - Earns Its Place` just after `@System Term - Catch`. Whether to keep an entry and whether to ask for a rewrite on every match are separate decisions.
+
+`@The User` prefers to cut a doubtful entry and let a fresh case bring it back. A missing `@Concept Reference` belongs with `@Bare Concept Names`. Enforcing a rule belongs with the `@Concept` that sets it. Either can call for a correction without earning a `@System Term`.
 
 ---
 
 ## Truths
 
-### The Difference Can Change the Work
+### Sometimes Naming It Settles the Choice
 
-“Has the change reached the `branch` yet?” Before a `@Landing`, the reader who checks the `@Dev Branch` can say yes and the reader who checks the `@Staging Branch` can say no. A writer who names the one they mean saves the reader a guess.
+“Has the change reached the `branch` yet?” Before a `@Landing`, the reader who checks the `@Dev Branch` can say yes and the reader who checks the `@Staging Branch` can say no. `@Grove Branch - How Work Moves Up` gives the writer the names and explains when the change reaches each one.
 
 ### The Right Spelling Can Give Access to the Wrong Person
 
@@ -70,13 +72,13 @@ The same job tested `@Reference as a System Term`. In a trial rename of `@GroveD
 
 ## The Collision
 
-We put `@System Term` together quickly when the ambiguity was getting in our way. We made rules as cases came up, often without saying why.
+An `@Agent` reading `Copy the notes manually.` could skip the importer or leave the copying to `@The User`. `@Manual as a System Term - Earns Its Place` gives the writer a third choice. If the importer loses the italics, ask that the copy keep them.
 
-A writer can look up both choices under `@Branch as a System Term - Concepts`. The same entry has to make an exception for libraries under `@Branch as a System Term - Allows`. Take that line away and the sentence about the library reads just as clearly, but `@Branch as a System Term - Forbids` calls for a reviewer to reword it.
+That lesson gives a writer little help with `Read the manual.` Under `@Manual as a System Term - Forbids`, both sentences call for a rewrite.
 
 The tools make choices too. In a trial with `Book as a System Term.mdai`, the quotation marks in `Build the "site" for this application.` kept the instruction out of `@Review a System Term Py Module Wrapper - list_mentions`.
 
-A helpful glossary could leave the library out. A strict linter might need to know about it. What do we want `@System Term` to promise this `@Grove`, and which rules, reviews and checks would it take to keep that promise?
+Could a check ask “Who should copy the notes?” and let `Read the manual.` pass?
 
 ---
 
@@ -98,15 +100,15 @@ Under `@Grove Narrative - Stories - The Business Owner`, the bakery starts with 
 
 At `3aba40d2`, `@System Term Py Module Wrapper - mdai_mentions` found “process” 65 times in the prose of 1,021 shared `@Mdai File`s. We left out `@System Term` and this card with their children, each `@Probe Cache Output` and files containing a `@Mdai Linter Standard - No-Lint Directive`. We read 59 as running programs and four as verbs. Only two meant a series of steps.
 
-In `@The System Narrative - Stories - First Grove on a New Machine`, the reader downloads and installs software. In `@Land a Work Grove Skill - The Steps - Make the Landing`, the reader follows the steps to land the work. What would `@Procedure as a System Term` help a writer see in either passage?
+In `@The System Narrative - Stories - First Grove on a New Machine`, the reader downloads and installs software. In `@Land a Work Grove Skill - The Steps - Make the Landing`, the reader follows the steps to land the work. Both passages already tell the reader what to do.
 
-Ask `@Review a System Term Py Script Wrapper` for “process” and `written` comes back false. Both `@Program as a System Term` and `@Procedure as a System Term` list the word. Could someone reviewing just the word see which entries to open without taking on the whole of both reviews?
+Ask `@Review a System Term Py Script Wrapper` for “process” and `written` comes back false. `@Program as a System Term - Catch` lists the word. Could someone reviewing just the word find the entry without taking on the review of every word in it?
 
 Try `save an instance` with `@Record as a System Term - Earns Its Place`. Does the writer know whether it travels with the shared work or stays on one `@Machine` as an `@Artifact`?
 
 ### When Is a Related Idea Close Enough?
 
-“Write a script to back up the database” and “automate the backup” can lead to different work. `@GroveDb Data Backup Cron Schedule` can change when the work happens while `@GroveDb Data Backup Py Script` stays exactly as it is. Try “make the backup run on its own” with `@Script as a System Term` and `@Automation as a System Term`. Would the writer know whether to change what runs or what starts it?
+“Write a script to back up the database” and “automate the backup” can lead to different work. `@GroveDb Data Backup Cron Schedule` can change when the work happens while `@GroveDb Data Backup Py Script` stays exactly as it is. Does `@Automation as a System Term - Earns Its Place` tell the writer enough to choose between changing what runs and changing what starts it?
 
 Try “develop” beside “program”. Would a writer describing the act of making software need the same choices as one naming what gets made?
 
@@ -114,7 +116,7 @@ Try “develop” beside “program”. Would a writer describing the act of mak
 
 Try `Some tools, for instance pip, install packages.` beside `Tools such as pip install packages.` The second sentence reads well. In `For instance, read the staging changeset.` the same substitution leaves a fragment. How much does `@Record as a System Term - Forbids` buy us by flagging both?
 
-Try `Read the manual` beside `Copy the notes manually`. The first sentence draws the same advice from `@Check for Forbidden Words` as the second. Where would the choice in `@Manual as a System Term` between naming the person and naming the method help the writer?
+Try `Send the next agent a link to this chat.` with `@Agent as a System Term - Earns Its Place`. If the next reader needs the decisions, would the writer send an `@AI Chat - Link` alone or include an `@AI Chat - Hand Off`?
 
 ### What Still Needs a Rule?
 
@@ -122,25 +124,13 @@ Try `Change the table.` under `@Web Builder Site - Routes - What a Route Takes I
 
 Then try “the user”. A writer can supply the entire name `@The User` and still make the wrong promise. Would the question in `@User as a System Term - Watches` have caught it?
 
-### Which Entries Still Have a Job?
+### What Would Bring an Entry Back?
 
-Suppose the suggestions in `@Bare Concept Names` had supplied every missing link. Which of these sentences would still need attention?
-
-Does `@Branch as a System Term` need to say more than “which one”? A `@Landing - Remote Landing` leaves the `@Staging Branch` in place. The `@Staging Changeset - Branch` goes away. Would a writer mistake one for the other even after naming it?
-
-What do `@Function as a System Term` and `@Module as a System Term` add to `@Code Standard - Naming a Concept`? Try the case of `py_bootstrap.py`, which Python imports but `@Py File Standard - Not a Facet` leaves outside the set of `@Py Module`s.
-
-Try `Check the prose.` Does this include a `@Comment` in a `@Code File`? Does the writer need both `@Code as a System Term` and `@Prose as a System Term` to settle that?
-
-Try `Put the rule in the spec.` Would `@Standard as a System Term` help the writer tell the promise in `@Quality Gate - One Verdict` from the choice of JSON under `@Quality Gate Standard - Output`?
-
-Try `Run the review script.` The listing from `@Review a System Term Py Script Wrapper` leaves the judgment in `@Review a System Term Skill` to an `@Agent`. Would a writer look to `@Script as a System Term` or `@Procedure as a System Term` for that distinction?
-
-Try `Send a link to the chat.` A reader hoping to see the earlier messages could get an `@AI Chat - Link` with a prompt ready to send. Does that earn `@Chat as a System Term`? What does `@Session as a System Term` add once `@Agent as a System Term - Earns Its Place` settles who opens an `@AI Session`?
+Try `Run the review script.` The listing from `@Review a System Term Py Script Wrapper` leaves the judgment in `@Review a System Term Skill` to an `@Agent`. If the writer asked for a review and received only a list, did the reader miss a step or understand the request differently? What would help the next writer beyond a link to the work they meant?
 
 ### What Would a Check Have to Carry Over?
 
-At `3aba40d2`, those ten entries held 12 of the 45 expressions under `@System Term - Forbids`. Only `function`, `skill`, `spec` and `standard` spelled a whole `@Concept - Name`. A check for full names alone would miss `chat` for `@AI Chat` and `fn` for `@Function`. Which of the twelve warrant asking a writer to stop?
+At `3aba40d2`, the entries for `branch`, `chat`, `code`, `function`, `module`, `procedure`, `prose`, `script`, `session` and `standard` held 12 of the 45 expressions under `@System Term - Forbids`. Only `function`, `skill`, `spec` and `standard` spelled a whole `@Concept - Name`. A check for full names alone would miss `chat` for `@AI Chat` and `fn` for `@Function`. Which of the twelve warrant asking a writer to stop?
 
 ---
 
