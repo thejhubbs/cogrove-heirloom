@@ -148,10 +148,6 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Insert/LocalDb Insert Py Script.py`. `@LocalDb Insert Py Script Wrapper`
 
-### localdb_migrate_py_script
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Migrate/LocalDb Migrate Py Script.py`. `@LocalDb Migrate Py Script Wrapper`
-
 ### localdb_rename_table_py_script
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Rename Table/LocalDb Rename Table Py Script.py`. `@LocalDb Rename Table Py Script Wrapper`
