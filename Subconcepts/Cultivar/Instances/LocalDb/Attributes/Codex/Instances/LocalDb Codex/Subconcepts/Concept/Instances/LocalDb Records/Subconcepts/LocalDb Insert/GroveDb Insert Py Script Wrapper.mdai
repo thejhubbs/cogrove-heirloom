@@ -7,7 +7,7 @@ Insert a row into a `@Database Table`.
 ## Use
 
 ```
-pycli localdb_insert_py_script
+pycli grovedb_insert_py_script
 	--database-table <Name of the `@Database Table`>
 	--record <JSON column values>
 ```
@@ -53,5 +53,5 @@ json.loads
 ## Invocation
 
 ```
-pycli localdb_insert_py_script --database-table <database table> --record "{\"name\": \"Robin\"}"
+pycli grovedb_insert_py_script --database-table <database table> --record "{\"name\": \"Robin\"}"
 ```
