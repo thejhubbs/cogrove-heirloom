@@ -326,7 +326,7 @@ We'd already found a related difficulty on `@Where DaySteward Keeps Its Sync Sta
 
 By then we had a fair idea how to take a date out of a sentence. We had some work left to do to understand which things a reader would expect to get back together. We left `@Dates and Times in DaySteward` open.
 
-`@LocalDb Backups` began with a much smaller trial. LocalDb keeps the fourteen newest daily copies. In a temporary folder we made one for each of the first fourteen days of January and added the fifteenth. January 1 went away.
+“LocalDb Backups” began with a much smaller trial. LocalDb keeps the fourteen newest daily copies. In a temporary folder we made one for each of the first fourteen days of January and added the fifteenth. January 1 went away.
 
 We tried again, giving the January 1 file a later modification time while leaving its contents alone. This time January 2 went away.
 

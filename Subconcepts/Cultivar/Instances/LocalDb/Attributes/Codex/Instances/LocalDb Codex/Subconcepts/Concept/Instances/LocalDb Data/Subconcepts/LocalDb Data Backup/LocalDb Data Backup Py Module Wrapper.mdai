@@ -12,7 +12,7 @@ import localdb_data_backup_py_module
 
 ## backup_data
 
-A consistent snapshot of `@LocalDb Data`, even mid-write. With no `reason` it is the daily snapshot; a `reason` names a safety snapshot taken before that operation. Older snapshots of the same kind beyond `KEEP_SNAPSHOTS` are pruned.
+A consistent snapshot of `@LocalDb Data`, even mid-write. A call without a `reason` replaces any daily snapshot for that date. A `reason` gives each operation its own safety snapshot, even within the same second. `@LocalDb Data Backup - Snapshot - Retention` determines which older snapshots are pruned.
 
 ### Use
 
@@ -78,7 +78,7 @@ dict
 
 ### Raises
 
-`ValueError` if the source `.db` is missing.
+`ValueError` if the source `.db` is missing or a new safety snapshot would be pruned immediately.
 
 ---
 

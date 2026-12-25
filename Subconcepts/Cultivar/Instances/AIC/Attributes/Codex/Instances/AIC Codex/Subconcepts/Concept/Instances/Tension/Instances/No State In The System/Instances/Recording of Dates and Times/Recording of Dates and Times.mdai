@@ -20,14 +20,11 @@ Undeveloped
 
 ### Work Status
 
-Open in both children
+Open in `@Dates and Times in DaySteward`
 
 ### Status Holds Until
 
-`@No State In The System` needs to know which events a reader can recover from a file's history. Revisit that question when either child settles which event counts.
-
-- `@Dates and Times in DaySteward` asks which reviews and reads still count after a restore.
-- `@LocalDb Backups` asks which copies should survive when the dates in their names and their modification times disagree.
+When `@Dates and Times in DaySteward` settles which reviews and reads still count after a restore, check which of those events a reader can recover from the history of a file.
 
 ---
 
@@ -51,6 +48,8 @@ Under `@Artifact History - When a Change Takes Effect` a grant takes effect when
 
 A scheduler needs to know whether a job ran, even if the job found nothing to do. A reminder can fire later than it was due.
 
+Copying a backup can give the file a new modification time. The date in its name still tells a reader which day they can recover. Retention in `LocalDb Data Backup.mdai` uses that date.
+
 ### How Long a Time Matters
 
 The start time of a `@Quality Gate` run can go when its cached result goes. `@Quality Gate Concurrency` asks which result the editor should show when runs overlap.
@@ -61,9 +60,7 @@ The start time of a `@Quality Gate` run can go when its cached result goes. `@Qu
 
 A delivery is still missing after 35 days. The reviewer confirms the conversation still matters for the same reason as before. Save just the reason and `@Git` sees no change. At the next sync the conversation is due for review again. Change the date beside the reason and it gets another month.
 
-Give the January 1 backup a later modification time and leave its contents alone. When LocalDb makes room for January 15, it discards January 2. A reader who could have recovered the January 2 copy now has to go back another day.
-
-When is a change to a file enough evidence of a fresh review or a new backup?
+When is a change to a file enough evidence of a fresh review?
 
 ---
 

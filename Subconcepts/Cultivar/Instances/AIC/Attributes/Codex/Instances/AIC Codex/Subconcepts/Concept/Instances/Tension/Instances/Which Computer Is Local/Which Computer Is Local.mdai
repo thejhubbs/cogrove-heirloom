@@ -70,7 +70,7 @@ Suppose `@The User` wants last night's backup from the server. With Local Cron o
 
 ### What the Rename Carries
 
-`@Rename a Cultivar` follows the old name at the start of each nested `@Concept`, updates `@Concept Reference`s and rewrites whole import and `@Py CLI - Command` names. Under `@Concept Standard - Programmatic Name`, `localdb` becomes `grovedb` and `local_cron` becomes `grovecron`. Use `@Rename a Concept` separately for `Sync LocalDb Schema` and the card `@LocalDb Backups` in `@AIC`. Keep the names Cron Run, Cron Schedule and Database Table.
+`@Rename a Cultivar` follows the old name at the start of each nested `@Concept`, updates `@Concept Reference`s and rewrites whole import and `@Py CLI - Command` names. Under `@Concept Standard - Programmatic Name`, `localdb` becomes `grovedb` and `local_cron` becomes `grovecron`. Use `@Rename a Concept` separately for `Sync LocalDb Schema`. Keep the names Cron Run, Cron Schedule and Database Table.
 
 ### What Readers and Callers Still Need
 
@@ -84,7 +84,7 @@ Describe the hosting copy in each `@Cultivar Brand` and `@Charter`. Rename the l
 
 Each move commits separately. Before the first move, check the switch as `Local Cron Switch.mdai` describes, turn off an enabled timer under its old name and let running jobs and other database users finish. Keep a recoverable copy of the database and snapshots outside both the move and `@Version Control`.
 
-Check where the folder move left `localdb.db` and `.snapshots/` in the `@Grove - Primary`. Use `@Move Files` to give the database and both kinds of snapshot their new names. Keep snapshot dates and modification times intact and update retention to recognize `grovedb-*.db`. Verify that `grovedb.db` holds the original rows before the first caller can create an empty replacement.
+Check where the folder move left `localdb.db` and `.snapshots/` in the `@Grove - Primary`. Use `@Move Files` to give the database and both kinds of snapshot their new names. Change only the prefix of each snapshot so the date, time and any sequence number still govern retention. Update the filename patterns to recognize `grovedb-*.db`. Verify that `grovedb.db` holds the original rows before the first caller can create an empty replacement.
 
 Update the timer marker, `grovecron_tick_py_script` invocation and cleanup instructions together. Under `Cron Run.mdai`, the renamed backup schedule starts with a fresh row. Warn `@The User` that the first tick runs it immediately and keep today's earlier snapshot safe from replacement. Restore only a previously enabled timer once the data and callers are ready.
 
