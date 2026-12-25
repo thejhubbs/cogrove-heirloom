@@ -70,9 +70,7 @@ Under `@Which Version GroveHost Serves`, an install left the server using Uvicor
 
 ### Choosing Versions
 
-The first two parts of this plan are in `work/package-choices`, awaiting `@Make a Landing`.
-
-The author saves the declarations and runs `pycli install_dependencies_py_script --resolve python`, `--resolve npm` or `--resolve both`. The choices are ready for review. The installation stays as it was.
+Under `@Install Dependencies - Choosing Versions`, the author can resolve the saved declarations and review the versions before changing the installation.
 
 In a `@Trial Work Grove`, `@Commit a Writeset` took two declarations, `requirements.lock`, the root `package.json`, `package-lock.json` and two tests together. Both tests caught the old versions. After installation they passed in that copy and in a fresh `@Heirloom` at the same commit.
 
