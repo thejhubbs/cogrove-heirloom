@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 import fcntl
+import hashlib
 import importlib
 import json
 import multiprocessing
@@ -139,6 +140,9 @@ class _PostBound:
 				return self._allow(sender)
 		# Every server behind this listener uses the same short history.
 		# Lock the read and the change together, even across two commits.
+		# Only equality within this run matters. Leave the address itself
+		# out of the shared history.
+		sender = hashlib.sha256(os.fsencode(self._folder) + b"\0" + sender.encode()).hexdigest()
 		history = self._folder / "posts.json"
 		with (self._folder / "posts.lock").open("a") as lock:
 			fcntl.flock(lock, fcntl.LOCK_EX)

@@ -39,7 +39,7 @@ The startup arguments as a JSON list of strings. The listener supplies the socke
 
 #### Type
 
-str
+json.loads
 
 ### port
 

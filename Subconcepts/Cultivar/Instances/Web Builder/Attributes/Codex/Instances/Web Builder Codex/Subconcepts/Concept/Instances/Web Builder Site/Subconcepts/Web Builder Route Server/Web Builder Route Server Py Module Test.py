@@ -118,6 +118,7 @@ def test_a_sender_cannot_post_again_just_because_the_server_changed(bakery: _Bak
 	assert [ines[i % 2].post("/api/note", json={}).status_code for i in range(6)] == [201] * 5 + [429]
 	otto = TestClient(servers[1], client=("203.0.113.8", 50000))
 	assert otto.post("/api/note", json={}).status_code == 201
+	assert "203.0.113." not in (tmp_path / "posts.json").read_text(encoding="utf-8")
 	bakery.minutes_pass(1)
 	assert ines[0].post("/api/note", json={}).status_code == 201
 

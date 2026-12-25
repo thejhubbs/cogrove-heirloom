@@ -8,7 +8,7 @@ A `@Grove` holds one `@GroveHost Program - Declaration` listing the `pycli` name
 
 A `@Cultivar` that runs a `@GroveHost Program` declares it for the `@Grove`.
 
-The service name must follow the `pycli` pattern `<name>_py_service`. The listener cannot name itself as the service. The port must be a valid port number of at least 1024. If a check fails, `@GroveHost` rejects the declaration and does not run the `@GroveHost Program`. Each argument goes on its own line, so `@Declare a GroveHost Program` rejects arguments that contain line breaks.
+The service name must follow the `pycli` pattern `<name>_py_service`. The listener cannot name itself as the service. The port must be a valid port number of at least 1024. If a check fails, `@GroveHost` rejects the declaration and does not run the `@GroveHost Program`. Each argument goes on its own line, so `@Declare a GroveHost Program` rejects arguments that contain line breaks. Only the listener supplies `--socket`.
 
 ---
 

@@ -32,7 +32,7 @@ When a route fails in any other way, the answer is 500, and when it runs past it
 
 ## A `@Visitor`'s Write
 
-`@Web Builder Route Server` limits how often a `POST` can be sent, both by one sender and by all senders together. A sender is known by the address that the entry point passes on. Servers on the same listener share the count and the places available for routes. A change of commit leaves the count in place. Restarting the listener clears it.
+`@Web Builder Route Server` limits how often a `POST` can be sent, both by one sender and by all senders together. A sender is known by the address that the entry point passes on. Servers on the same listener share the count and the places available for routes. The private folder of the listener holds the times and a digest in place of each address. A change of commit leaves the count in place. Restarting the listener clears it.
 
 `@Web Builder Route Server` also limits how large a `POST` can be.
 

@@ -1,4 +1,3 @@
-import json
 import sys
 
 import py_bootstrap  # noqa: F401
@@ -10,7 +9,7 @@ import grovehost_program_py_module
 def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 	try:
-		arguments = json.loads(args.arguments)
+		arguments = args.arguments
 		if not isinstance(arguments, list) or not all(isinstance(arg, str) for arg in arguments):
 			raise ValueError("Expected the service arguments as a JSON list of strings")
 		grovehost_program_py_module.serve(service=args.service, arguments=arguments, port=args.port)

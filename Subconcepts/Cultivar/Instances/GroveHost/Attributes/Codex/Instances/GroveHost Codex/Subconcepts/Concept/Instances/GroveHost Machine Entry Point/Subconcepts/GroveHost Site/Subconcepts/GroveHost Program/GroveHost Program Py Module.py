@@ -203,8 +203,16 @@ async def _relay(
 ) -> None:
 	# Caddy sends one request on this connection. Stream both ways, including
 	# an early refusal of a body the service will never need to read.
-	writer.write(first)
-	upload = asyncio.create_task(_copy(incoming, target=writer))
+	async def send_request() -> None:
+		try:
+			writer.write(first)
+			await writer.drain()
+			await _copy(incoming, target=writer)
+		except OSError:
+			# A lost sender must not leave the server waiting for the body.
+			writer.close()
+
+	upload = asyncio.create_task(send_request())
 	try:
 		await _copy(reader, target=outgoing)
 	finally:
@@ -274,7 +282,7 @@ class _Listener:
 						continue
 					try:
 						await _relay(first, incoming=incoming, outgoing=outgoing, reader=reader, writer=writer)
-					except OSError:
+					except (OSError, RuntimeError):
 						# A write may already have happened. Never send it again
 						# or append an error to a response already underway.
 						pass
