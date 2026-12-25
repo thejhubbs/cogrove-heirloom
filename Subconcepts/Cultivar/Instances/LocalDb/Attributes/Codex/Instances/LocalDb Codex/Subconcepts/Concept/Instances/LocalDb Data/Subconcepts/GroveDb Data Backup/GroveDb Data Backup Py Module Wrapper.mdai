@@ -12,7 +12,7 @@ import grovedb_data_backup_py_module
 
 ## backup_data
 
-A consistent snapshot of `@LocalDb Data`, even mid-write. A call without a `reason` replaces any daily snapshot for that date. A `reason` gives each operation its own safety snapshot, even within the same second. `@GroveDb Data Backup - Snapshot - Retention` determines which older snapshots are pruned.
+A consistent snapshot of `@GroveDb Data`, even mid-write. A call without a `reason` replaces any daily snapshot for that date. A `reason` gives each operation its own safety snapshot, even within the same second. `@GroveDb Data Backup - Snapshot - Retention` determines which older snapshots are pruned.
 
 ### Use
 

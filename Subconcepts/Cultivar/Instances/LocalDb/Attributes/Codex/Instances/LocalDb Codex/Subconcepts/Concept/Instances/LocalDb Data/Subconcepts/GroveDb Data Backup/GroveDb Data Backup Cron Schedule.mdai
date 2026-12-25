@@ -1,6 +1,6 @@
 # GroveDb Data Backup Cron Schedule
 
-Daily whole-file snapshot of `@LocalDb Data`.
+Daily whole-file snapshot of `@GroveDb Data`.
 
 ---
 

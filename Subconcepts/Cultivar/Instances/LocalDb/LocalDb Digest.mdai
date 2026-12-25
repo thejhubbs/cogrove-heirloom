@@ -24,10 +24,10 @@ An `@Agent` or `@Py Module` reads and writes a `@Database Table` through `@Local
 
 `@GroveDb Connection` lets one caller into the database at a time. Each write succeeds in full or changes nothing.
 
-### A `@Grove` Has One `@LocalDb Data`
+### A `@Grove` Has One `@GroveDb Data`
 
-All `@Database Table`s in a `@Grove` share one `@LocalDb Data`, regardless of which `@Cultivar` declared them. A `@Work Grove` has its own `@LocalDb Data`, which starts out empty.
+All `@Database Table`s in a `@Grove` share one `@GroveDb Data`, regardless of which `@Cultivar` declared them. A `@Work Grove` has its own `@GroveDb Data`, which starts out empty.
 
 #### `@GroveDb Data Backup` Is the Way Back
 
-`@Version Control` keeps no copy of `@LocalDb Data`, so `@GroveDb Data Backup` saves copies for recovery. While the `@Local Cron Switch` is on, `@Local Cron` takes a backup each day.
+`@Version Control` keeps no copy of `@GroveDb Data`, so `@GroveDb Data Backup` saves copies for recovery. While the `@Local Cron Switch` is on, `@Local Cron` takes a backup each day.

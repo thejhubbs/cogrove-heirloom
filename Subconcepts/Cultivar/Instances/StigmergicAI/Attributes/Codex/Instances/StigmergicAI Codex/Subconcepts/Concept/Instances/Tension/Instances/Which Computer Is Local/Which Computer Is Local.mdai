@@ -52,7 +52,7 @@ A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@G
 
 Under `@Remote Machine - The Server Copy of a Grove`, the server keeps its own copy. A `@Cron Schedule` travels with both copies. Under `@Cron Schedule - Time Zone`, each copy reads the schedule by the clock of the `@Machine` running it. Each keeps its own `@Cron Run` history.
 
-Even a `@Work Grove` has its own `@LocalDb Data`. Only the `@Grove - Primary` can turn on `@Local Cron Switch`.
+Even a `@Work Grove` has its own `@GroveDb Data`. Only the `@Grove - Primary` can turn on `@Local Cron Switch`.
 
 ---
 
