@@ -7,7 +7,7 @@ List rows from a `@Database Table`.
 ## Use
 
 ```
-pycli localdb_get_list_py_script
+pycli grovedb_get_list_py_script
 	--database-table <Name of the `@Database Table`>
 	[--filter <JSON filter>]
 	[--limit <Maximum rows>]
@@ -106,7 +106,7 @@ json.loads
 ## List Rows Invocation
 
 ```
-pycli localdb_get_list_py_script --database-table cron_run --limit 10
+pycli grovedb_get_list_py_script --database-table cron_run --limit 10
 ```
 
 ---
@@ -114,7 +114,7 @@ pycli localdb_get_list_py_script --database-table cron_run --limit 10
 ## Filters Invocation
 
 ```
-pycli localdb_get_list_py_script --database-table cron_run --filter '{"last_status": "error"}'
+pycli grovedb_get_list_py_script --database-table cron_run --filter '{"last_status": "error"}'
 ```
 
 ---
@@ -122,5 +122,5 @@ pycli localdb_get_list_py_script --database-table cron_run --filter '{"last_stat
 ## Raw SQL Invocation
 
 ```
-pycli localdb_get_list_py_script --database-table cron_run --where-sql "last_status = 'error' AND last_duration_ms > ?" --where-params "[1000]" --order-by "{\"column\": \"last_fired_at\", \"direction\": \"DESC\"}" --limit 100
+pycli grovedb_get_list_py_script --database-table cron_run --where-sql "last_status = 'error' AND last_duration_ms > ?" --where-params "[1000]" --order-by "{\"column\": \"last_fired_at\", \"direction\": \"DESC\"}" --limit 100
 ```
