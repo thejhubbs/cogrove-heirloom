@@ -64,7 +64,7 @@ Try answering three questions separately.
 2. Which copy did we choose? `@Py CLI - Grove Resolution` stops at the nearest `@Version Control Worktree`. The temporary copy of the code belongs to the worktree that holds it.
 3. Which version runs? Under `@The System Is Its Last Commit`, the latest commit in that copy supplies the instructions when a call starts.
 
-Start both copies at the same commit. In `pocket`, commit a different default for `@Assemble Files` as in `@The System Is Its Last Commit - Checks - What a Command Reads`. The version changes while the application and working folder stay the same. The `@Grove - Primary` still uses its own default.
+Start both copies at the same commit. In `pocket`, commit a different default for `@Assemble Files` as in `@The System Is Its Last Commit - Checks - When a Default Takes Effect`. The version changes while the application and working folder stay the same. The `@Grove - Primary` still uses its own default.
 
 ---
 

@@ -82,9 +82,9 @@ Follow a change of packages through `@Sync Heirloom`. When can it first tell tha
 
 ## Checks
 
-The choice of working folder is under `@What Is a Grove - Checks - Where the Result Belongs`. The four earlier cards and their full trials are together under this card at `ee1cf47b` on `@Dev Branch`.
+The choice of working folder is under `@What Is a Grove - Checks - Where the Result Belongs`. The four earlier cards and their trials are together under this card at `ee1cf47b` on `@Dev Branch`. The changes landed in `11f5104b` for `@Py CLI` and the `@Quality Gate`, `3649d99d` for pages and `93ccbc4e` for routes.
 
-### What a Command Reads
+### When a Default Takes Effect
 
 Under `@Py CLI - Dispatch`, defaults and imports come from the commit chosen at `@Py CLI - Grove Resolution`. In a `@Work Grove` called `pocket`, we saved a sentence in `Heirloom Grove.mdai` and changed the default key of `@Assemble Files` from `stem` to `name`. The sentence appeared immediately under `Heirloom Grove`. We committed just the default. The next call put the same draft sentence under `Heirloom Grove.mdai`.
 
