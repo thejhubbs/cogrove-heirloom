@@ -1,4 +1,4 @@
-# Local Cron Status Py Script Wrapper
+# GroveCron Status Py Script Wrapper
 
 Report whether Local Cron is on and ticking, and how each schedule last ran.
 

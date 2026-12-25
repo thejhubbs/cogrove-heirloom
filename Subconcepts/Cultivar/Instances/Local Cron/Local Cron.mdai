@@ -38,7 +38,7 @@ Nothing recurs until `@The User` turns `@Local Cron` on, and turning it off stop
 
 Read the switch with `@Local Cron Switch Py Script Wrapper - Check Invocation`. If the switch is off, apply `@User Profile - Declined Warnings` before telling `@The User` which enabled schedules will wait.
 
-If the switch is on, check job results with `@Local Cron Status Py Script Wrapper` only where `@GroveDb Data` already exists and is nonempty. Otherwise the first read would create the database. A tick alone shows only that the timer fired.
+If the switch is on, check job results with `@GroveCron Status Py Script Wrapper` only where `@GroveDb Data` already exists and is nonempty. Otherwise the first read would create the database. A tick alone shows only that the timer fired.
 
 ---
 
