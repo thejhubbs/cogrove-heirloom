@@ -13,6 +13,8 @@ Each slot is held to `@System Term Standard`.
 ```mdai
 # [ `@Mdai File Title` ]
 
+[ `@Mdai Definition` | `@System Term - Meaning` ]
+
 ---
 
 ## Catch
@@ -23,7 +25,7 @@ Each slot is held to `@System Term Standard`.
 
 ## `@Concept`s
 
-[ `@Concept Reference`, then what tells it from the others. | One line for each. ]
+[ `@System Term - Concepts` | Begin each line with one `@Concept Reference` and say when to choose it. ]
 
 ---
 

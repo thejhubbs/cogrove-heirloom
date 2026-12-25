@@ -1,5 +1,7 @@
 # Wrapper as a System Term
 
+An interface that lets a caller use something without knowing how it works inside.
+
 ---
 
 ## Catch

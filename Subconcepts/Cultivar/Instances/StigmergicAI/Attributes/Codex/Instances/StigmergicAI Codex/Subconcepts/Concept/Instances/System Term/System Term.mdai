@@ -1,12 +1,12 @@
 # System Term
 
-A `@System Term` tells a writer which `@Concept` a word names in each context and how `@The System` treats other uses of the word.
+A `@System Term` lets a writer start with the English words that come to mind and discover the distinctions a `@Grove` makes for that idea.
 
 ---
 
 ## Provides an `@Instance Hook`
 
-When writers need to agree on what a word means or how to use it, `@StigmergicAI` holds one `@Instance` for that word under `@System Term`. The writer names the entry under `@System Term Standard - Naming Convention` and puts the uses from every `@Cultivar` together there.
+When writers need help deciding what they mean by a familiar expression, `@StigmergicAI` holds one `@Instance` of `@System Term` for the idea. The writer names the entry under `@System Term Standard - Naming Convention` and brings together the uses from every `@Cultivar`.
 
 When an entry makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`.
 
@@ -44,13 +44,21 @@ A `@<Book>` is a `@Concept`, but the text also says "book an appointment".
 
 ## Name
 
-The name of a `@System Term` includes the word it describes.
+The writer chooses the English word that best brings the idea to mind. Where several words would serve equally well, the writer picks one and puts the others in the same entry.
+
+---
+
+## Meaning
+
+The `@Mdai Definition` says in ordinary English what a writer might be trying to express. A reader can recognize the idea before learning what anyone in the `@Grove` calls it.
 
 ---
 
 ## Catch
 
-`## Catch` lists the word itself and every other word writers have used in its place. The same word often appears under `## Catch` in more than one `@System Term`.
+`## Catch` lists the chosen word and the other words and phrases a writer might naturally use to express the same idea. A writer can add a word before anyone uses it in the `@Grove`.
+
+The same word can lead to several entries. “Start a new process” and “follow the usual process” give a reader different choices to make.
 
 ### `@Example Block`
 
@@ -66,7 +74,9 @@ In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
 
 ## `@Concept`s
 
-A `@System Term` lists each `@Concept` the word can mean and explains how to tell them apart. If any word in `## Catch` refers to a `@Concept`, the writer uses the corresponding `@Concept Reference`.
+An entry names each `@Concept` the writer is likely to mean or would benefit from discovering. Each line tells the writer when to choose that name. The same word in `## Catch` can lead to any of several names.
+
+Where the writer means a `@Concept`, the writer uses the most specific `@Concept Reference` that keeps the sentence true for everything it covers.
 
 ### `@Example Block`
 
@@ -75,7 +85,8 @@ In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
 ```
 ## `@Concept`s
 
-`@<Book>`, where it is one we keep track of.
+`@<Book>`, where the rule holds for every copy of a work.
+`@<Library Copy>`, where it matters which one a reader borrowed.
 ```
 
 ---

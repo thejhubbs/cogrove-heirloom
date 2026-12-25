@@ -4,7 +4,7 @@
 
 ## Naming Convention
 
-The `@System Term - Name` is written `<Word> as a System Term`. The word is often exactly a `@Concept - Name`, but not always.
+The `@System Term - Name` is written `<Word> as a System Term`. An expression that names one thing, such as “pull request”, stays whole.
 
 ### `@Example Block`
 
@@ -12,9 +12,15 @@ The word for a `@<Book>` is "book", so the `@System Term` named for it is `@<Boo
 
 ---
 
+## Which Entry
+
+The `@Mdai Definition` of each entry gives its `@System Term - Meaning`. Could a writer have used the proposed wording to express that idea? If so, the wording belongs in the existing `@System Term - Catch`. A different idea can warrant an entry of its own even when the two share a spelling.
+
+---
+
 ## Line of Words
 
-A line of words holds nothing but words, each in quote marks, with a comma between.
+A line of words holds only words or phrases, each in double quotes, with a comma between entries.
 
 `@System Term - Catch` holds lines of words alone. Under `@System Term - Allows`, `@System Term - Watches` and `@System Term - Forbids`, code reads a line of words, and any other line is read by judgment alone.
 
