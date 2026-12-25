@@ -62,7 +62,7 @@ At `cf89dde5` we left this card out and read the prose of 1,036 shared `@Mdai Fi
 
 We found 129 uses of `@Facet`, 264 of `@Orchard`, 323 of `@Heirloom` and 169 of `@Instance`, with no bare uses of any of those names. All 71 matches for `staging changeset` led to `@Staging Changeset`.
 
-We left out files with a `@Mdai Linter Standard - No-Lint Directive`, files named `<Word> as a System Term.mdai`, each `@Probe Cache` and its `@Probe Cache Output`. We skipped each `@Mdai Heading`, each `@Code Fence`, other text in backticks and the types in an `@Executable Wrapper`. We looked for the name of every `@Concept` and every phrase writers had linked. We joined the words on either side of ` - ` in a link, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
+We left out files with a `@Mdai Linter Standard - No-Lint Directive`, files named `<Word> as a System Term.mdai`, the declarations for the indexes and the indexes themselves. We skipped each `@Mdai Heading`, each `@Code Fence`, other text in backticks and the types in an `@Executable Wrapper`. We looked for the name of every `@Concept` and every phrase writers had linked. We joined the words on either side of ` - ` in a link, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
 
 ### What the Other Files Would Suggest
 

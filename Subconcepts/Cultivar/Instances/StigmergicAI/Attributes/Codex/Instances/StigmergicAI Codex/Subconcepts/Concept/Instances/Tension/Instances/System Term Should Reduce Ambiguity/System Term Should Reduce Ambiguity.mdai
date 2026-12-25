@@ -108,7 +108,7 @@ Try it again without the entry. If we settled the promise about customer informa
 
 `@Program as a System Term - Catch` lists “process” alongside “package”. Give either word to `@Review a System Term Py Script Wrapper` and `written` comes back false. `@Review a System Term Skill - Preparation - Learn What the Word Means Here` asks the reviewer to look through the entries for the word.
 
-At `3aba40d2`, `@System Term Py Module Wrapper - mdai_mentions` found “process” 65 times in the prose of 1,021 shared `@Mdai File`s. We left out `@System Term` and its entries, the cards in this investigation, each `@Probe Cache Output` and files with a `@Mdai Linter Standard - No-Lint Directive`. We read 59 as running programs, four as verbs and two as a series of steps. Could someone reviewing just this word find the entry without taking on a review of every word in it?
+At `3aba40d2`, `@System Term Py Module Wrapper - mdai_mentions` found “process” 65 times in the prose of 1,021 shared `@Mdai File`s. We left out `@System Term` and its entries, the cards in this investigation, the generated indexes and files with a `@Mdai Linter Standard - No-Lint Directive`. We read 59 as running programs, four as verbs and two as a series of steps. Could someone reviewing just this word find the entry without taking on a review of every word in it?
 
 In a trial with `Book as a System Term.mdai`, `@Review a System Term Py Module Wrapper - list_mentions` found `Take the site offline.` and missed `Take the "site" offline.` In both cases stopping the `@GroveHost Program` can leave the pages of the `@GroveHost Site` visible. Can a review keep the spellings in a list of words intact and still find the instruction?
 

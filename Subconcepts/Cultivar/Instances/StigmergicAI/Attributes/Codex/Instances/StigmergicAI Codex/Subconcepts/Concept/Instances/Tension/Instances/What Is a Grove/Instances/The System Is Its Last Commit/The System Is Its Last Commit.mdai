@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Can the editor and a check of the commit each find the right TypeScript file after a move, with nothing extra for the author to commit?
+Can a merge preserve the package versions two authors chose when each author changed a different requirement?
 
 ---
 
@@ -41,6 +41,12 @@ For `@Grove Maturity - Pre-Alpha`, `@The User` chose to have the committed `@Lin
 `@The User` included every page and route served by `@GroveHost`. Each request takes the latest commit in the serving `@Grove` when the request begins. Committing in a development copy leaves the deployed copy alone. Revisit if someone needs to commit there while keeping an earlier version online.
 
 `@The User` left recovery from a commit that breaks `@Commit a Writeset` itself outside the scope of `@Grove Maturity - Pre-Alpha`.
+
+`@The User` chose to keep indexes out of shared history. The files supply every entry. Committing both cost a second commit and made independent additions conflict. Reconsider if a reader needs the list before the `@Grove` can run.
+
+`@The User` chose one local map per copy so the TypeScript tools can all use their usual settings. Revisit if a stale map regularly misleads an author or the compiler can ask code to resolve a name.
+
+`@The User` put the filters beside the named files in `@Prepare an Agent Py Script Wrapper - Autoload`. Each list has one reader. Reconsider if several readers start repeating the same filters or conversions.
 
 ---
 
@@ -62,13 +68,11 @@ The working folder supplies the files to work on. Its latest commit when the cal
 
 Two authors can each commit the exact versions they tested. Even a merge with no conflict can put together a set neither one chose. `@Generated Files in a Merge` asks which choices the merge can preserve and which need another look.
 
-### Finding the Right File
-
-The editor follows a saved move of a `@Ts Module`. The check of the last commit still needs the earlier path. Each can get its own map, yet the author still gets a second commit for a map neither uses.
-
 ### When the New Instructions Take Over
 
-When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call with the new argument. At what point should the arriving commit take over the update?
+When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call with the new argument. We saw the same boundary when the last shared index went away. The caller that finished the merge still expected a step the new commit had removed. See `@Generated Files in a Merge - Checks - When a Declaration Goes`.
+
+At what point should the arriving commit take over the update?
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
@@ -76,7 +80,7 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-Take `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local` next. Give the writer a home independent of `@Sync Probe Caches` and repeat the move with neither map present.
+Follow two authors through `@Generated Files in a Merge - Checks - What the Authors Chose`. Check which versions the next installation gives them, including when the merge reports no conflict.
 
 ---
 
@@ -129,3 +133,13 @@ When `facbff4f` reached the serving `@Heirloom` on `@WSL OS`, the shared page re
 In an isolated `@Heirloom`, the last reply finished on Uvicorn 0.54.0 and the first new reply used 0.58.0 throughout. If the wait under `@Sync Heirloom - Before a Change of Packages` runs out, the commit stays put. Retry the sync. If installation fails after the commit advances, run `@Install What Arrived` once the packages are available. A second sync can say the copy is current while both services are still down.
 
 With esbuild 0.28.1 committed, `@Quality Gate` and `@Install a CoGrove IDE Extension` refused the installed 0.28.2 even with a draft naming that version. Both used 0.28.1 after installation. The package card and its trials are under this card at `d6bb812e` on `@Dev Branch`.
+
+### One Commit for Each Change
+
+The last shared index left in `e918f437`. `@Ts Gate Py Module Wrapper - checks - typecheck` builds a local map from the names in its own copy. The earlier card and its trials remain at `90f670b1` on `@Dev Branch`.
+
+In a `@Trial Work Grove` we saved a second copy of `CoGrove IDE Index Ts Module.ts`. The editor's call to `@System Probe` named both files and kept the earlier map. Once we removed the original, TypeScript found the new path. The compiler, Vitest and the extension build still used the committed copy.
+
+`@Move Files` committed the move alone. A check already running finished with the earlier path. The next check and build used the new one. We added a different name in each of two copies and merged them. Both imports worked from the merge commit alone.
+
+In a separate trial we sent save and delete events to the extension code outside the editor. In one running TypeScript server, `Go to Definition` followed a file to its new folder and back.
