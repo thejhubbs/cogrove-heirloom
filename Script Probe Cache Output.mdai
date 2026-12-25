@@ -90,7 +90,7 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 ### grovedb_delete_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Delete/GroveDb Delete Py Script.py`. `@GroveDb Delete Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Records/Subconcepts/GroveDb Delete/GroveDb Delete Py Script.py`. `@GroveDb Delete Py Script Wrapper`
 
 ### grovedb_drop_table_py_script
 
@@ -98,19 +98,19 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 ### grovedb_get_count_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Get Count/GroveDb Get Count Py Script.py`. `@GroveDb Get Count Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Records/Subconcepts/GroveDb Get Count/GroveDb Get Count Py Script.py`. `@GroveDb Get Count Py Script Wrapper`
 
 ### grovedb_get_list_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Get List/GroveDb Get List Py Script.py`. `@GroveDb Get List Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Records/Subconcepts/GroveDb Get List/GroveDb Get List Py Script.py`. `@GroveDb Get List Py Script Wrapper`
 
 ### grovedb_get_record_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Get Record/GroveDb Get Record Py Script.py`. `@GroveDb Get Record Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Records/Subconcepts/GroveDb Get Record/GroveDb Get Record Py Script.py`. `@GroveDb Get Record Py Script Wrapper`
 
 ### grovedb_insert_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Insert/GroveDb Insert Py Script.py`. `@GroveDb Insert Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Records/Subconcepts/GroveDb Insert/GroveDb Insert Py Script.py`. `@GroveDb Insert Py Script Wrapper`
 
 ### grovedb_migrate_py_script
 
@@ -126,11 +126,11 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 ### grovedb_update_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Update/GroveDb Update Py Script.py`. `@GroveDb Update Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Records/Subconcepts/GroveDb Update/GroveDb Update Py Script.py`. `@GroveDb Update Py Script Wrapper`
 
 ### grovedb_upsert_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Upsert/GroveDb Upsert Py Script.py`. `@GroveDb Upsert Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Records/Subconcepts/GroveDb Upsert/GroveDb Upsert Py Script.py`. `@GroveDb Upsert Py Script Wrapper`
 
 ### heading_hook_py_script
 
