@@ -72,7 +72,7 @@ Each thing the `@Operating System` does that `@The User` or an `@Agent` arriving
 
 ---
 
-## Machine Requirements
+## `@Machine` Requirements
 
 Run `@Operating System Py Script` on the `@Machine` being set up. For a server copy, detection runs on the `@Remote Machine`. Before the first `@Check a Grove`, the script files the `@Artifact` of each system found under `## Detection`, including each parent. The detection tests and the Format of each `@File Template` come from the last commit. The other members of `## Support` get stubs. A requirement common to a whole family belongs on the parent’s template.
 
