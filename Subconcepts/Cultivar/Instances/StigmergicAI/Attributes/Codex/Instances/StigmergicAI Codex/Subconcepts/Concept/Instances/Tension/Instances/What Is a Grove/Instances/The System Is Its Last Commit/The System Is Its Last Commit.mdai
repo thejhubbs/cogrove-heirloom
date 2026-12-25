@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Under `@Which Version GroveHost Serves - Plan - The Page`, follow a declared folder from sync to the next request. Can either step still let a saved change decide what a `@Visitor` sees?
+Under `@Which Version GroveHost Serves - Plan - The Program`, can a running service take up a new commit on the next request while an earlier request finishes?
 
 ---
 
@@ -84,7 +84,7 @@ Changing interpreters to finish a call keeps the original choice. Starting a job
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
-`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. `@Which Version GroveHost Serves - Plan - The First Read` tries choosing the commit when the request begins. One server can answer many requests from the same commit. Keep each further gap here until it needs an investigation of its own.
+`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. The `@GroveHost Machine Entry Point - Page Reader` takes one commit through each file request. `@Which Version GroveHost Serves - Plan - The First Read` asks how a running program can do the same for a route. Keep each further gap here until it needs an investigation of its own.
 
 ---
 
