@@ -284,4 +284,4 @@ None
 
 ### Raises
 
-`ValueError` for an unknown site or unless exactly one of the port and the socket is given.
+`ValueError` if the `@Web Builder Site` has no module or if the caller fails to give exactly one of the port and the socket.

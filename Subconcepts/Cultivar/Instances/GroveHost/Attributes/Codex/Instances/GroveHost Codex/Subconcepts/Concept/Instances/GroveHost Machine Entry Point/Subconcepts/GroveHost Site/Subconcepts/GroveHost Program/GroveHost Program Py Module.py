@@ -187,7 +187,7 @@ class _Server:
 			self.path.unlink(missing_ok=True)
 
 
-async def _copy(source: asyncio.StreamReader, target: asyncio.StreamWriter) -> None:
+async def _copy(source: asyncio.StreamReader, *, target: asyncio.StreamWriter) -> None:
 	while chunk := await source.read(65536):
 		target.write(chunk)
 		await target.drain()
@@ -195,15 +195,15 @@ async def _copy(source: asyncio.StreamReader, target: asyncio.StreamWriter) -> N
 
 
 async def _relay(
-	first: bytes, incoming: asyncio.StreamReader, outgoing: asyncio.StreamWriter,
+	first: bytes, *, incoming: asyncio.StreamReader, outgoing: asyncio.StreamWriter,
 	reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
 ) -> None:
 	# Caddy sends one request on this connection. Stream both ways, including
 	# an early refusal of a body the service will never need to read.
 	writer.write(first)
-	upload = asyncio.create_task(_copy(incoming, writer))
+	upload = asyncio.create_task(_copy(incoming, target=writer))
 	try:
-		await _copy(reader, outgoing)
+		await _copy(reader, target=outgoing)
 	finally:
 		upload.cancel()
 		await asyncio.gather(upload, return_exceptions=True)
@@ -249,7 +249,7 @@ class _Listener:
 			server.requests -= 1
 			self._retire(commit)
 
-	async def answer(self, incoming: asyncio.StreamReader, outgoing: asyncio.StreamWriter) -> None:
+	async def answer(self, incoming: asyncio.StreamReader, *, outgoing: asyncio.StreamWriter) -> None:
 		try:
 			first = await asyncio.wait_for(incoming.read(65536), timeout=_START_SECONDS)
 			if not first:
@@ -258,7 +258,7 @@ class _Listener:
 			async with self._take(commit) as selected:
 				reader, writer = await selected.connect()
 				try:
-					await _relay(first, incoming, outgoing, reader, writer)
+					await _relay(first, incoming=incoming, outgoing=outgoing, reader=reader, writer=writer)
 				except OSError:
 					# Once forwarding has begun a write may already have happened.
 					# Never send it again or append a second response.
@@ -286,7 +286,7 @@ async def _listen(*, service: str, arguments: Sequence[str], port: int) -> None:
 		requests: set[asyncio.Task[None]] = set()
 
 		def accept(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
-			task = asyncio.create_task(listener.answer(reader, writer))
+			task = asyncio.create_task(listener.answer(reader, outgoing=writer))
 			requests.add(task)
 			task.add_done_callback(requests.discard)
 

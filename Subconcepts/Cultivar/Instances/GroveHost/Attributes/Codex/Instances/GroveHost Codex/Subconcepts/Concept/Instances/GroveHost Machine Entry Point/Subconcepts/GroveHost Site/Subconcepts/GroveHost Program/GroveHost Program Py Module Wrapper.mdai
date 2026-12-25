@@ -253,14 +253,6 @@ The port the listener holds on `127.0.0.1`.
 
 int
 
-### Returns
-
-The call ends when the listener stops.
-
-#### Type
-
-None
-
 ### Raises
 
 `ValueError` for an invalid declaration and `OSError` if the listener cannot open its port.
