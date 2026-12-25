@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Can `@Py CLI` find a moved `@Py Module` in the commit it chose without a second commit for the path? Try the move under `@Generated Indexes Take a Second Commit`.
+Can the editor and a check of the commit each find the right TypeScript file after a move, with nothing extra for the author to commit?
 
 ---
 
@@ -64,7 +64,7 @@ Two authors can each commit the exact versions they tested. Even a merge with no
 
 ### Finding the Right File
 
-Move a `@Py Module` and commit it once. The file has moved, but the committed index can still point to the old path. `@Generated Indexes Take a Second Commit` asks how Python can find the right file directly.
+The editor follows a saved move of a `@Ts Module`. The check of the last commit still needs the earlier path. Each can get its own map, yet the author still gets a second commit for a map neither uses.
 
 ### When the New Instructions Take Over
 
@@ -76,7 +76,7 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-Take `@Generated Indexes Take a Second Commit - Plan - Find Python Imports by File Name` next. Try the first import in a newly planted `@Grove` and in a working folder that holds an uncommitted move.
+Take `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local` next. Start with neither map and try a move before the first editor refresh.
 
 ---
 
@@ -89,6 +89,12 @@ The choice of working folder is under `@What Is a Grove - Checks - Where the Res
 Under `@Py CLI - Dispatch`, defaults and imports come from the commit chosen at `@Py CLI - Grove Resolution`. In a `@Work Grove` called `pocket`, we saved a sentence in `Heirloom Grove.mdai` and changed the default key of `@Assemble Files` from `stem` to `name`. The sentence appeared immediately under `Heirloom Grove`. We committed just the default. The next call put the same draft sentence under `Heirloom Grove.mdai`.
 
 On `@WSL OS`, the installed launcher and the editor agreed. Check that each destination can start from its commit before replacing the launcher they share. An `@Operating System Timer` keeps the line it was given. On `@Mac OS`, repeat the checks under launchd. Does each job take the latest commit when it starts? Does a service pick up a change on restart?
+
+### Where an Import Looks
+
+Under `@Py Module - Resolver` a name and the file it loads come from the same copy. In a `@Trial Work Grove` we paused a call before its first import and moved `@Assemble Files` in one commit. The next call found the `@Py Module` and `@Py Script` at their new paths. The paused call resumed with both earlier paths. A newly planted `@Grove` could also prepare an `@Agent` after the whole folder moved.
+
+A saved duplicate left the committed call alone. Once committed, it stopped the import and named both paths. `@System Probe` could still list both files and `@Mdai Linter` reported the collision. A duplicate of a file needed by every call could still stop them all.
 
 ### What the Next Bundle Holds
 

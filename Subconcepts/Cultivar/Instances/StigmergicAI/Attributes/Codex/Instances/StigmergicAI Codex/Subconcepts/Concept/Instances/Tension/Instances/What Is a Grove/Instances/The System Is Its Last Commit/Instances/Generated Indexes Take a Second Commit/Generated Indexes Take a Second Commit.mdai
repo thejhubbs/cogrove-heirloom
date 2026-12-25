@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-After a move, can Python find the file in the commit the caller chose without an index? Try a second file with the same name under `### Find Python Imports by File Name`.
+Can a newly planted `@Grove` install, check and build with no tracked TypeScript map? Try moving a file before the first editor refresh.
 
 ---
 
@@ -58,10 +58,6 @@ An editor takes an author to a file they just moved. A `@Py CLI - Command` still
 
 ## The Collision
 
-### A Move Can Leave the Old Path in Place
-
-Move a `@Py Module`. The author's commit holds the new path and the old entry in `@Py Module Probe Cache`. When the file is missing at the old path, Python searches by name. If both paths hold a file with that name, Python takes the indexed one without seeing the other.
-
 ### TypeScript Tools Can Work From an Ignored Map
 
 Move a TypeScript file without committing it. The editor and a check of the commit need different paths for the same name. Follow the move under `@The System Is Its Last Commit - Checks - What the Linter Checks`.
@@ -71,20 +67,6 @@ Move a TypeScript file without committing it. The editor and a check of the comm
 ---
 
 ## Plan
-
-### Find Python Imports by File Name
-
-In a copy of `e5b213f7` without the six outputs, `py_bootstrap.py` stopped at the first missing index. We started `_ModuleFinder` with an empty registry to use its existing walk from the first import. Python resolved all 199 paths, discovered 69 `@Py CLI - Command`s and ran a scan of the shared files. After moving `@Assemble Files`, a fresh start found the new paths.
-
-Try that walk in `CODE_FOLDER` under `@Py File Standard - Folder Root`. Skip `Artifacts`, `node_modules`, `dist` and hidden folders. An earlier trial took 7 milliseconds at startup against 3 with the indexes, and 41 in a tree ten times the size.
-
-#### Fail a Duplicate When Its Name Is Imported
-
-Rejecting duplicates at startup let one draft stop even `@System Probe`. Waiting until import let unrelated calls run and the fast `@Quality Gate` name the duplicate. We tried again without indexes. With a second `Assemble Files Py Module.py` present, Python imported `@System Probe Py Module` and reported both paths on the ambiguous import. A duplicate of a `@Py Module` every call imports could still stop them all.
-
-Keep the earlier plan to wait until import within the chosen files. A duplicate confined to a draft should have no say in a committed import. Reconsider if a duplicate passes `@Mdai Linter` and reaches history.
-
-Update `@Py Module - Resolver`, `@Py Script - Programmatic Name` and the docstring of `py_bootstrap.py` together. Remove the index check in `@Check a Grove` and retire `@Py Module Probe Cache` and `@Py Script Probe Cache` together.
 
 ### Keep the TypeScript Map Local
 
@@ -110,7 +92,7 @@ Follow each broken `@Concept Reference` and search for “probe cache”, “reg
 
 ### One Reader at a Time
 
-Keep the check that a name and its contents stay together. Start a call, move a file and commit the move. The earlier call must still find the earlier file while the next call finds the new one.
+Keep the check that a name and its contents stay together. Start a check, move a TypeScript file and commit the move. The earlier check must still find the earlier file while the next check finds the new one.
 
 Start with no local map. Try installation, the editor, the fast `@Quality Gate`, the tests and the build. A repeat check leaves an unchanged map alone. With an uncommitted move, the editor finds the new path and the committed call finds the old one. After commit both agree. Try a newly planted `@Grove` and a `@Work Grove`.
 
@@ -118,7 +100,7 @@ Start with no local map. Try installation, the editor, the fast `@Quality Gate`,
 
 We added a different `@AI Worldview Tenet` in each of two `@Trial Work Grove`s. In one copy we also moved `@Coordinate Over Differentiate` while a call was in progress. Each addition and the move took one commit. The earlier call kept the old path. The first bundle from the merge held both additions without a second commit.
 
-Repeat the move and merge with a `@Py Module` and then a `@Ts Module`. The first call from each commit must find the right file even when another author still has the earlier version open.
+Two more copies each added a `@Py Module` and a `@Py Script`. Both new `@Py CLI - Command`s ran on the merge commit itself. `@The System Is Its Last Commit - Checks - Where an Import Looks` follows the move across two calls. Repeat the move and merge with a `@Ts Module`.
 
 ### Older Work
 

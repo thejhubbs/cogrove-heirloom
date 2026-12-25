@@ -25,7 +25,7 @@ A set of instructions a computer runs as one job.
 `@Asset` covers a page's JavaScript kept in a file of its own.
 
 `@Py CLI` finds and runs the program from a terminal.
-`@Py Script Probe Cache` lists what `py_bootstrap` registers.
+`@Py Script - Discovery` explains how `py_bootstrap` finds the file on import.
 `@Py CLI - Command` is the name `pycli` takes for a `@Py Script` or a `@Py Service`. In code it is `py_cli_command`.
 `@Command` names what the shell runs, such as `git`.
 `@Command - Line` includes everything the shell is given to run once.
