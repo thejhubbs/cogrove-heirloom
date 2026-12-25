@@ -1,0 +1,163 @@
+# StigmergicAI New Cultivar Form
+
+---
+
+## Info
+
+### Name
+
+`StigmergicAI`
+
+### Definition
+
+A `@Grove` carries what one reader learns into the work where another will need it.
+
+### Shipped
+
+Proposed for the `@Heirloom`. Even the second `@Agent` in a newly planted `@Grove` can have something to learn from the first.
+
+### New `@Cultivar` Threshold
+
+`@AIC` settles what `@The User` and an `@Agent` can count on from one another. `@CoGrove` gives each part of the work a home. A finding can be in the right place and still escape the reader whose work it changes.
+
+`@AI as a Successor` asks how readers who may never meet can guide one another. `StigmergicAI` takes responsibility for that part of tending a `@Grove`.
+
+### `@Cultivar Brand`
+
+None proposed.
+
+---
+
+## `@Charter`
+
+### Framing
+
+The person who learns something may have no use for it yet. The person who needs it may come along years later, working on something else, with no reason to ask.
+
+A `@Grove` remembers through the work its readers leave for one another.
+
+### Minimum Working State
+
+An `@Agent` starting at the work can find and build on an earlier discovery without knowing to look for it.
+
+### Production
+
+`@The User` and each `@Agent` can leave what they learn where it will come to the attention of whoever needs it. A later reader can see a use for a discovery that the first reader missed and bring it to the attention of someone doing that work.
+
+Whoever comes upon an earlier judgment can tell what it rested on, see what has changed and reach a different conclusion. Once the work itself tells the next reader all they need, the separate account can disappear.
+
+### Dream
+
+The thousandth `@Agent` to tend a `@Grove` has the benefit of everyone who came before and as little catching up to do as the first.
+
+---
+
+## Use Cases
+
+### A Reviewer
+
+A reviewer can explain why a possible fault is safe to leave alone. Whoever changes the part that makes it safe needs to know what depends on it.
+
+### A Returning Owner
+
+`@The User` wants to change how the business runs. Someone working on the change needs to recognize a choice the owner has been making by hand.
+
+---
+
+## User Stories
+
+### A Bug I Can Leave Alone
+
+I am checking the bakery's order form. Customers can ask to collect a cake on a Monday, when the shop is closed. I find out that the owner calls each customer and agrees on a time before confirming the order. I leave the form alone. Through `@Create a Tension` I make sure someone changing the call can find out what makes Monday safe to offer.
+
+### Fewer Phone Calls
+
+I want customers to confirm their own cake orders. As in `@Tension Narrative - A Bug on the Order Form`, the `@Agent` working on my order form comes across the Monday pickups while checking what I do on the phone. I can let most customers confirm online and still decide for myself when to come in on a day off.
+
+### A New Way to Order
+
+I want to take orders through a second shop. By now the original `@Tension` is gone. The `@Agent` building the new order form can tell from the rules for pickup alone which times I have agreed to offer.
+
+---
+
+## Folder Layout
+
+```
+StigmergicAI/
+├── StigmergicAI.mdai
+├── StigmergicAI Charter.mdai
+└── Attributes/Codex/Instances/StigmergicAI Codex/
+    ├── StigmergicAI Codex.mdai
+    └── Subconcepts/Concept/Instances/
+        └── Tension/    ← The existing folder, including its cards and workflows.
+```
+
+---
+
+## Design
+
+### What Belongs Here
+
+`@Tension` is the first way `StigmergicAI` keeps its promise. A `@Tension` carries the critique of a `@Grove` across successive readers until the matter is settled. What else belongs here depends on what else readers need to pass on through their work.
+
+### `@Tension`
+
+Try `@Naming a Concept Without Depending on Its Cultivar` from both ends. A reader of `@Generated Indexes Take a Second Commit` can follow a link to `@Ts Gate Py Module Wrapper - checks - typecheck`. Someone changing where the check gets its map can find the card among the references to the check.
+
+A card can name any `@Concept` in the `@Grove`. Each such use belongs to `StigmergicAI` under `@Cultivar - Uses`. Whoever adds the first use of another `@Cultivar` adds its declaration. Whoever removes the last use removes its declaration.
+
+`@AIC` in turn uses `StigmergicAI` through the example in `@Orchestrate a Review Digest` that draws on `@Tension Digest - Two Truths`.
+
+---
+
+## Outside Interfaces
+
+`@Version Control - History` can recover an earlier account once a reader knows to look. `@Coding Agent Harness Memory` can be absent when the next `@Agent` arrives. The bakery owner and the next reader can both reach the work in the `@Grove` itself.
+
+---
+
+## Uses
+
+### `@AIC`
+
+`@Tension` distinguishes what an `@Agent` judged from what `@The User` decided.
+
+### `@CoGrove`
+
+Each card is an `@Instance` and reaches the work it concerns by `@Concept Reference`.
+
+### `@LangAI`
+
+Cards about language refer to the rules for `@Prose` and `@Code`.
+
+### `@MachineAI`
+
+Cards about moving work from one `@Machine` to another refer to the `@Version Control Repository` that carries it.
+
+### `@Mdai`
+
+`@Tension File Template` gives each card an `@Mdai Definition`.
+
+### `@Py`
+
+Cards about which version of a command runs refer to `@Py CLI`.
+
+### `@Ts`
+
+The map investigation would use `@Ts Gate Py Module Wrapper` to show which files the compiler checks.
+
+---
+
+## Prerequisites
+
+None proposed.
+
+---
+
+## Open Questions
+
+### When the Work Alone Remembers
+
+Suppose someone catches a mistake, fixes it on the spot and writes a test that catches the same mistake a year later. Nobody ever opened a `@Tension`.
+
+Does `StigmergicAI` have a promise to keep in that case? Limiting its reach to what needs a separate account gives it a clear stopping point. I would include the case because the test may be the best way for the discovery to reach the next reader. The test itself stays with the work it checks.
