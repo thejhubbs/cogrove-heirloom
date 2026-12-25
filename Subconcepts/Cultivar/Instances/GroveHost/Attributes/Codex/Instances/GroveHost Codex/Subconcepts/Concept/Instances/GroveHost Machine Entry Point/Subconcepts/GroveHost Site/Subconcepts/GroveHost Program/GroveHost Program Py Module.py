@@ -223,13 +223,15 @@ class _Listener:
 		self._next = 0
 		self._stopping: set[asyncio.Task[None]] = set()
 
-	def _retire(self, commit: str) -> None:
-		server = self._servers.get(commit)
-		if server is None or server.requests:
+	def _retire(self, commit: str, *, server: _Server) -> None:
+		if not server.failed and (server.requests or commit == self._current):
 			return
-		if commit == self._current and not server.failed:
+		# Other callers may still be learning that this server is gone.
+		# Only the last one cleans up, and leaves any replacement alone.
+		if self._servers.get(commit) is server:
+			del self._servers[commit]
+		if server.requests:
 			return
-		del self._servers[commit]
 		task = asyncio.create_task(server.stop())
 		self._stopping.add(task)
 		task.add_done_callback(self._stopping.discard)
@@ -238,9 +240,6 @@ class _Listener:
 	async def _take(self, commit: str) -> AsyncIterator[_Server]:
 		# Selection and reservation share one turn of the event loop. Even
 		# requests that arrive while the service starts share the same start.
-		previous, self._current = self._current, commit
-		if previous:
-			self._retire(previous)
 		if commit not in self._servers:
 			self._next += 1
 			path = self.folder / f"{self._next}.sock"
@@ -252,7 +251,7 @@ class _Listener:
 			yield server
 		finally:
 			server.requests -= 1
-			self._retire(commit)
+			self._retire(commit, server=server)
 
 	async def answer(self, incoming: asyncio.StreamReader, *, outgoing: asyncio.StreamWriter) -> None:
 		try:
@@ -260,6 +259,9 @@ class _Listener:
 			if not first:
 				return
 			commit = version_control_py_module.current_commit()
+			previous, self._current = self._current, commit
+			if previous is not None and previous in self._servers:
+				self._retire(previous, server=self._servers[previous])
 			for attempt in range(2):
 				async with self._take(commit) as selected:
 					try:
@@ -285,8 +287,8 @@ class _Listener:
 
 	async def close(self) -> None:
 		self._current = None
-		for commit in list(self._servers):
-			self._retire(commit)
+		for commit, server in list(self._servers.items()):
+			self._retire(commit, server=server)
 		await asyncio.gather(*self._stopping)
 
 
