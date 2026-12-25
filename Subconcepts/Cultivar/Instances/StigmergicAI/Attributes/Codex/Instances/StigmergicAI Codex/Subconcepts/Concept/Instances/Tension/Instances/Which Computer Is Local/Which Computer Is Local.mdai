@@ -34,7 +34,7 @@ A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@G
 
 ### Decision
 
-`@The User` chose `GroveDb` for `@GroveDb` and `GroveCron` for `@Local Cron`. Write each name as one word, with the capitals shown, including at the start of a longer name.
+`@The User` chose `GroveDb` for `@GroveDb` and `GroveCron` for `@GroveCron`. Write each name as one word, with the capitals shown, including at the start of a longer name.
 
 `MachineDb` and `MachineCron` would fit either `@Machine`, but could suggest that every `@Grove` on it shares one database and one scheduler. The `@Grove`s share one `@GroveHost Machine Entry Point`. Each keeps its own data and controls its own recurring work.
 
@@ -60,7 +60,7 @@ Even a `@Work Grove` has its own `@GroveDb Data`. Only the `@Grove - Primary` ca
 
 `@GroveDb Cultivar Brand - Identity - Elevator Line` puts the data on the developer's own disk. `@GroveCron Cultivar Brand - Identity - Elevator Line` puts the work on the developer's own `@Machine`. Both descriptions fit when the developer sits at the `@Machine` that runs the `@Grove`.
 
-Suppose `@The User` wants last night's backup from the server. The laptop was off. With `@Local Cron` on, the server was due to run `@GroveDb Data Backup` at three in the morning by its own clock.
+Suppose `@The User` wants last night's backup from the server. The laptop was off. With `@GroveCron` on, the server was due to run `@GroveDb Data Backup` at three in the morning by its own clock.
 
 `@GroveDb Data Backup Cron Schedule` gives the time in `@Machine - Time`. Under `@GroveDb Data Backup - Snapshot`, the copy lands beside `localdb.db`. The clock, the job, the data and the backup all belong to the server. Only the laptop is `@Machine - Local`.
 

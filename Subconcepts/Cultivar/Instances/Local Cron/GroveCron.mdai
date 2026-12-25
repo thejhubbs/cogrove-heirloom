@@ -1,4 +1,4 @@
-# Local Cron
+# GroveCron
 
 Runs the recurring work of a `@Grove` with nobody there to start it, on a cadence written beside the work, and makes up what was missed while the `@Machine` slept.
 
@@ -26,7 +26,7 @@ Recurring work that is failing, or has stopped running, is put before `@The User
 
 ### `@The User` Holds the Switch
 
-Nothing recurs until `@The User` turns `@Local Cron` on, and turning it off stops all of it.
+Nothing recurs until `@The User` turns `@GroveCron` on, and turning it off stops all of it.
 
 ---
 

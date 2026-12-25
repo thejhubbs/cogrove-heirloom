@@ -1,6 +1,6 @@
 # GroveCron Status
 
-Report whether `@Local Cron` is on and actually ticking, and each schedule's run-state from `cron_run`.
+Report whether `@GroveCron` is on and actually ticking, and each schedule's run-state from `cron_run`.
 
 ---
 

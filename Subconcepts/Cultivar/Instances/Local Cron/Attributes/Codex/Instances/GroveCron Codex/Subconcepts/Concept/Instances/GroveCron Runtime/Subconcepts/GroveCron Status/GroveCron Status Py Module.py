@@ -99,14 +99,14 @@ def _ticking_problems(
 	# slow part, and arriving ticks already show the switch is on.
 	if switch_function()["on"]:
 		if tick_row is None:
-			return ["`@Local Cron`: the switch is on, but no tick has ever run."]
-		return [f"`@Local Cron`: the switch is on, but no tick has started since {tick_row['last_fired_at']}."]
+			return ["`@GroveCron`: the switch is on, but no tick has ever run."]
+		return [f"`@GroveCron`: the switch is on, but no tick has started since {tick_row['last_fired_at']}."]
 	# The switch of a `@Work Grove` is rightly off: the `@Grove` it sits in runs each schedule.
 	if enabled_count == 0 or py_lib_py_module.is_work_grove():
 		return []
 	noun = "schedule" if enabled_count == 1 else "schedules"
 	return [
-		f"`@Local Cron`: the switch is off, so {enabled_count} enabled {noun} will not run. "
+		f"`@GroveCron`: the switch is off, so {enabled_count} enabled {noun} will not run. "
 		"Turning it on is `@The User`'s call: `pycli grovecron_switch_py_script on`."
 	]
 
@@ -114,12 +114,12 @@ def _ticking_problems(
 def _schedule_problem(row: dict, *, alive: bool) -> str | None:
 	name = f"`@{row['concept']}`"
 	if row["stale_lock"]:
-		return f"`@Local Cron`: {name} has been running since {row['last_fired_at']}, past its job timeout."
+		return f"`@GroveCron`: {name} has been running since {row['last_fired_at']}, past its job timeout."
 	if row["last_status"] == grovecron_tick_py_module.STATUS_ERROR:
-		return f"`@Local Cron`: {name} failed at {row['last_fired_at']}: {_detail(row['last_error'])}"
+		return f"`@GroveCron`: {name} failed at {row['last_fired_at']}: {_detail(row['last_error'])}"
 	# Without arriving ticks every schedule is overdue; the ticking problem says so once.
 	if alive and row["overdue"]:
-		return f"`@Local Cron`: {name} is overdue: ticks are arriving, but its last scheduled run has not fired."
+		return f"`@GroveCron`: {name} is overdue: ticks are arriving, but its last scheduled run has not fired."
 	return None
 
 
@@ -136,12 +136,12 @@ def problems(
 	enabled = [sched for sched in schedules if sched.enabled]
 
 	found = [
-		f"`@Local Cron`: `{item['path']}` does not parse: {item['problem']}" for item in invalid
+		f"`@GroveCron`: `{item['path']}` does not parse: {item['problem']}" for item in invalid
 	]
 	if not alive:
 		found += _ticking_problems(tick_row, enabled_count=len(enabled), switch_function=switch_function)
 	if tick_row and tick_row["last_status"] == grovecron_tick_py_module.STATUS_ERROR:
-		found.append(f"`@Local Cron`: the last tick failed: {_detail(tick_row['last_error'])}")
+		found.append(f"`@GroveCron`: the last tick failed: {_detail(tick_row['last_error'])}")
 	for sched in enabled:
 		problem = _schedule_problem(
 			_schedule_row(sched, run=rows.get(sched.concept), now=now), alive=alive

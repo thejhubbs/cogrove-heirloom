@@ -14,7 +14,7 @@ Each snapshot is a copy of `@GroveDb Data`, and lands in `.snapshots/` beside `l
 
 ### Daily Snapshots
 
-`localdb-YYYYMMDD.db`, scheduled by `@GroveDb Data Backup Cron Schedule` (`@Local Cron`). Same calendar day overwrites.
+`localdb-YYYYMMDD.db`, scheduled by `@GroveDb Data Backup Cron Schedule` (`@GroveCron`). Same calendar day overwrites.
 
 ### Safety Snapshots
 

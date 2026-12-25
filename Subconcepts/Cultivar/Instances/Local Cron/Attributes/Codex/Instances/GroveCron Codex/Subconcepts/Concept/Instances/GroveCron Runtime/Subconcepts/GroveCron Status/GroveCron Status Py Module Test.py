@@ -97,7 +97,7 @@ def test_a_healthy_grove_has_no_problems_and_never_asks_the_switch() -> None:
 
 def test_stopped_ticks_are_one_problem_not_an_overdue_flag_each() -> None:
 	assert _problems([_sched("Never"), _sched("Also Never")], switch=SWITCH) == [
-		"`@Local Cron`: the switch is on, but no tick has ever run.",
+		"`@GroveCron`: the switch is on, but no tick has ever run.",
 	]
 
 
@@ -134,9 +134,9 @@ def test_failed_stuck_and_overdue_schedules_are_named() -> None:
 	)
 	_seed("Stuck", values={"last_fired_at": "2026-10-30T03:00:00", "last_status": "running"})
 	assert _problems([_sched("Fails"), _sched("Stuck"), _sched("Never")]) == [
-		"`@Local Cron`: `@Fails` failed at 2026-10-30T03:00:00: RuntimeError: disk full",
-		"`@Local Cron`: `@Stuck` has been running since 2026-10-30T03:00:00, past its job timeout.",
-		"`@Local Cron`: `@Never` is overdue: ticks are arriving, but its last scheduled run has not fired.",
+		"`@GroveCron`: `@Fails` failed at 2026-10-30T03:00:00: RuntimeError: disk full",
+		"`@GroveCron`: `@Stuck` has been running since 2026-10-30T03:00:00, past its job timeout.",
+		"`@GroveCron`: `@Never` is overdue: ticks are arriving, but its last scheduled run has not fired.",
 	]
 
 
@@ -144,6 +144,6 @@ def test_broken_schedule_files_and_a_failed_tick_are_reported() -> None:
 	grovecron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error="probe failed")
 	broken = [{"concept": "Typo", "path": "Typo Cron Schedule.mdai", "problem": "py_cli_command is empty."}]
 	assert _problems([], invalid=broken) == [
-		"`@Local Cron`: `Typo Cron Schedule.mdai` does not parse: py_cli_command is empty.",
-		"`@Local Cron`: the last tick failed: probe failed",
+		"`@GroveCron`: `Typo Cron Schedule.mdai` does not parse: py_cli_command is empty.",
+		"`@GroveCron`: the last tick failed: probe failed",
 	]

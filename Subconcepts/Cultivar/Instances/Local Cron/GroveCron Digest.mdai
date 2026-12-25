@@ -2,21 +2,21 @@
 
 ---
 
-## `@Local Cron`
+## `@GroveCron`
 
-`@Local Cron` runs a `@Grove`'s recurring work automatically on the `@Machine` that hosts the `@Grove`.
+`@GroveCron` runs a `@Grove`'s recurring work automatically on the `@Machine` that hosts the `@Grove`.
 
-`@Local Cron` is made for work that can tolerate a late, skipped, or failed run.
+`@GroveCron` is made for work that can tolerate a late, skipped, or failed run.
 
 ### A `@Cron Schedule` Lives Beside Its Work
 
 To schedule work on a `@Machine`, write how often it should run in a `@Cron Schedule` `@Facet` on any `@Concept`.
 
-`@Local Cron` can run any `@Py Script` with the arguments its `@Cron Schedule` specifies.
+`@GroveCron` can run any `@Py Script` with the arguments its `@Cron Schedule` specifies.
 
 ### `@GroveCron Switch` Controls Per `@Grove`
 
-While the `@GroveCron Switch` for a `@Grove` is on, the `@Operating System` starts a `@GroveCron Tick` each minute. `@Local Cron` doesn't start a program that runs continuously.
+While the `@GroveCron Switch` for a `@Grove` is on, the `@Operating System` starts a `@GroveCron Tick` each minute. `@GroveCron` doesn't start a program that runs continuously.
 
 ### The `@GroveCron Tick` Is The Minute Manager
 

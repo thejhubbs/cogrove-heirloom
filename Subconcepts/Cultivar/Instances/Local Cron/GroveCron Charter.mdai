@@ -6,7 +6,7 @@
 
 Recurring work still has to happen when nobody remembers to start it. Building timing into each task makes its cadence hard to see, change, or control as a whole.
 
-Each task declares how often it should run, and `@Local Cron` runs it locally under the control of `@The User`.
+Each task declares how often it should run, and `@GroveCron` runs it locally under the control of `@The User`.
 
 ---
 
@@ -24,4 +24,4 @@ Once you declare recurring mechanical work, you can trust it to run on schedule 
 
 ## Dream
 
-Cadence is a native property of work: a `@Concept` declares its rhythm where the work lives, and `@Local Cron` quietly keeps it. Scheduling disappears as infrastructure without disappearing from view.
+Cadence is a native property of work: a `@Concept` declares its rhythm where the work lives, and `@GroveCron` quietly keeps it. Scheduling disappears as infrastructure without disappearing from view.

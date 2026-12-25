@@ -1,6 +1,6 @@
 # Cron Run
 
-What `@Local Cron` stores about its own runs: when each `@Cron Schedule` last fired and how that went, and when `@GroveCron Tick` last ran.
+What `@GroveCron` stores about its own runs: when each `@Cron Schedule` last fired and how that went, and when `@GroveCron Tick` last ran.
 
 ---
 

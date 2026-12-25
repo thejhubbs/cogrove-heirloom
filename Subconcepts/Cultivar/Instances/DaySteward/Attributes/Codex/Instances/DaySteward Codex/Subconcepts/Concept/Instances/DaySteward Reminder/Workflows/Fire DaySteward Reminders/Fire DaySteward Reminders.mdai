@@ -6,6 +6,6 @@ Fire each reminder that has come due.
 
 ## Body
 
-`@Local Cron` runs `@Fire DaySteward Reminders` each minute. After a missed tick, the next tick handles every reminder that came due in the meantime.
+`@GroveCron` runs `@Fire DaySteward Reminders` each minute. After a missed tick, the next tick handles every reminder that came due in the meantime.
 
 Each reminder is marked as fired before any attempt to show its alert. Even if the alert fails to appear, the reminder stays marked as fired so the next tick does not try again. `@DaySteward Reminder - Firing` explains what happens next.

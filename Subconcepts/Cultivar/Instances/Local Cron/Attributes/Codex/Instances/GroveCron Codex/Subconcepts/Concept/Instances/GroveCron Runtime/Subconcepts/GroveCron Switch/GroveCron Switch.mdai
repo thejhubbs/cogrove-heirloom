@@ -1,6 +1,6 @@
 # GroveCron Switch
 
-Turn the `@Local Cron` of a `@Grove` on or off — the `@Operating System` starts `@GroveCron Tick` every minute while it is on.
+Turn the `@GroveCron` of a `@Grove` on or off — the `@Operating System` starts `@GroveCron Tick` every minute while it is on.
 
 ---
 

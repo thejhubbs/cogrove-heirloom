@@ -38,7 +38,7 @@ Work that keeps its own time.
 
 ### Elevator Line
 
-`@Local Cron` runs the recurring work of a `@Grove` on the developer's own `@Machine`, on a cadence written down next to the work.
+`@GroveCron` runs the recurring work of a `@Grove` on the developer's own `@Machine`, on a cadence written down next to the work.
 
 ### Personality
 
