@@ -1,4 +1,4 @@
-# System Term Is a Mess
+# System Term Should Reduce Ambiguity
 
 A `@System Term` helps a writer notice a choice they were about to leave to the reader by accident.
 

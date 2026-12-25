@@ -40,7 +40,7 @@ A trial can send a change back to research. Whoever comes next can see how far t
 
 Give an `@Agent` an unfinished card and `@Tension File Template`. Can the next reader tell what the `@Grove` already promises, where the promise falls short and which choices are still open?
 
-Try `@System Term Is a Mess`. Suppose the next `@Agent` could fix the review of the quoted word in five minutes. What would they still want to investigate? If they would close the card, look at how much of it we gave to the one case we knew how to fix.
+Try `@System Term Should Reduce Ambiguity`. Suppose the next `@Agent` could fix the review of the quoted word in five minutes. What would they still want to investigate? If they would close the card, look at how much of it we gave to the one case we knew how to fix.
 
 ---
 
@@ -185,7 +185,7 @@ Consent, terminology reviews, and creation workflows had accumulated independent
 
 Even more interestingly, it gave you a way to discover which questions belonged elsewhere. If the problem survived fulfilling the promise, something else was going on.
 
-That's how we got `@System Term Is a Mess`.
+That's how we got `@System Term Should Reduce Ambiguity`.
 
 ### 3. AI Risk Acceptance
 
@@ -238,7 +238,7 @@ I did almost exactly what the previous agent did on its first attempt at Quality
 
 I found a desirable property that would address an observed failure and put it under Missing Promise.
 
-Going back to the conversation where `@System Term Is a Mess` originated, you were already questioning the relationships between discovering a word, understanding its meaning, determining whether it can change, and deciding what can be mechanized.
+Going back to the conversation where `@System Term Should Reduce Ambiguity` originated, you were already questioning the relationships between discovering a word, understanding its meaning, determining whether it can change, and deciding what can be mechanized.
 
 My proposed promise addresses one occurrence within that investigation. I have little reason yet to believe it accounts for the whole.
 
