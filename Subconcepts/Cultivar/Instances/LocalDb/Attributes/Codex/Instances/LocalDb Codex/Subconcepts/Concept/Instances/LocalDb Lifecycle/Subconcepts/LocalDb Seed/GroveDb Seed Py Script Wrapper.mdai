@@ -7,7 +7,7 @@ Seed each `@Database Table` from its `@LocalDb Seed Data`.
 ## Use
 
 ```
-pycli localdb_seed_py_script
+pycli grovedb_seed_py_script
 	[--database-table <Name of the `@Database Table`>]
 	[--limit <Max rows per `@Database Table`>]
 ```
@@ -59,5 +59,5 @@ None
 Seed every `@Database Table`.
 
 ```
-pycli localdb_seed_py_script
+pycli grovedb_seed_py_script
 ```
