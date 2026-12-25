@@ -18,11 +18,11 @@ Gathers what needs the attention of `@The User` into their `@Grove` and brings e
 
 ### `@GroveCron`
 
-Runs the recurring work of a `@Grove` with nobody there to start it, on a cadence written beside the work, and makes up what was missed while the `@Machine` slept.
+Runs the recurring work of each `@Grove` by the clock of the `@Machine` that hosts it and makes up for work missed while the `@Machine` slept.
 
 ### `@GroveDb`
 
-Gives any `@Concept` a place to keep what it gathers as data, so that it asks for the one thing it needs, instead of reading through every file to find it.
+Each copy of a `@Grove` keeps a database of its own where any `@Concept` can find the data it needs without reading every file.
 
 ### `@GroveHost`
 
