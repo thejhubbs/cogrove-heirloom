@@ -77,7 +77,7 @@ Callable[[], dict]
 
 ##### Default
 
-local_cron_switch_py_module.switch_state
+grovecron_switch_py_module.switch_state
 
 ### Returns
 
@@ -160,7 +160,7 @@ Callable[[], dict]
 
 ##### Default
 
-local_cron_switch_py_module.switch_state
+grovecron_switch_py_module.switch_state
 
 ### Returns
 

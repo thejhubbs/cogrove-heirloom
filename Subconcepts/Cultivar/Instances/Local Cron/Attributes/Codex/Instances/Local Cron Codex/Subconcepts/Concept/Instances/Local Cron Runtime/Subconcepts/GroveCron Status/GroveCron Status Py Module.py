@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Callable
 
-import local_cron_switch_py_module
+import grovecron_switch_py_module
 import local_cron_tick_py_module
 import py_lib_py_module
 
@@ -58,7 +58,7 @@ def status(
 	schedules: list[local_cron_tick_py_module.Schedule] | None = None,
 	invalid: list[dict] | None = None,
 	now_function: local_cron_tick_py_module.NowFunction = local_cron_tick_py_module.default_now,
-	switch_function: Callable[[], dict] = local_cron_switch_py_module.switch_state,
+	switch_function: Callable[[], dict] = grovecron_switch_py_module.switch_state,
 ) -> dict:
 	schedules, invalid, now, rows = _gather(schedules=schedules, invalid=invalid, now_function=now_function)
 	tick_row = rows.get(local_cron_tick_py_module.TICK_ROW_KEY)
@@ -128,7 +128,7 @@ def problems(
 	schedules: list[local_cron_tick_py_module.Schedule] | None = None,
 	invalid: list[dict] | None = None,
 	now_function: local_cron_tick_py_module.NowFunction = local_cron_tick_py_module.default_now,
-	switch_function: Callable[[], dict] = local_cron_switch_py_module.switch_state,
+	switch_function: Callable[[], dict] = grovecron_switch_py_module.switch_state,
 ) -> list[str]:
 	schedules, invalid, now, rows = _gather(schedules=schedules, invalid=invalid, now_function=now_function)
 	tick_row = rows.get(local_cron_tick_py_module.TICK_ROW_KEY)

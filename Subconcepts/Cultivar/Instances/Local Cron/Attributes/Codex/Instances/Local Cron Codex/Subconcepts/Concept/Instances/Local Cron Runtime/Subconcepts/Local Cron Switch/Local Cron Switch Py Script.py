@@ -4,7 +4,7 @@ import py_bootstrap  # noqa: F401
 from operating_system_py_module import OperatingSystemError
 from py_lib_py_module import emit_json, emit_error, run_main
 from py_script_wrapper_py_module import pycli_parser
-import local_cron_switch_py_module
+import grovecron_switch_py_module
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -16,9 +16,9 @@ def main(argv: list[str] | None = None) -> int:
 
 	try:
 		if args.state is None:
-			emit_json(local_cron_switch_py_module.switch_state())
+			emit_json(grovecron_switch_py_module.switch_state())
 		else:
-			emit_json(local_cron_switch_py_module.set_switch(on=args.state == "on"))
+			emit_json(grovecron_switch_py_module.set_switch(on=args.state == "on"))
 		return 0
 	except (ValueError, OperatingSystemError) as exc:
 		emit_error(str(exc))

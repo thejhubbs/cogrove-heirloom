@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
-import local_cron_switch_py_module
+import grovecron_switch_py_module
 import local_cron_switch_py_script
 import operating_system_timer_py_module
 
@@ -49,7 +49,7 @@ def test_the_primary_grove_turns_on_a_timer_that_runs_its_tick(tmp_path, monkeyp
 	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	python = _with_venv(grove)
 	name = f"CoGrove Local Cron: {grove}"
-	assert local_cron_switch_py_module.set_switch(on=True, root=grove) == {"on": True, "name": name, "state": "on"}
+	assert grovecron_switch_py_module.set_switch(on=True, root=grove) == {"on": True, "name": name, "state": "on"}
 	launcher = grove / ".venv/bin/pycli_launcher.py"
 	assert timers == {name: {"folder": grove, "command_line": [str(python), "-I", str(launcher), "local_cron_tick_py_script"]}}
 
@@ -60,14 +60,14 @@ def test_turning_off_leaves_the_timer_of_another_grove_of_the_same_name(tmp_path
 		_with_venv(grove)
 		timers[f"CoGrove Local Cron: {grove.resolve()}"] = {}
 	gone = tmp_path / "Groves/Sandbox"
-	assert local_cron_switch_py_module.set_switch(on=False, root=gone)["on"] is False
-	assert local_cron_switch_py_module.switch_state(root=tmp_path / "Work/Sandbox")["on"] is True
+	assert grovecron_switch_py_module.set_switch(on=False, root=gone)["on"] is False
+	assert grovecron_switch_py_module.switch_state(root=tmp_path / "Work/Sandbox")["on"] is True
 
 
 def test_turning_on_without_a_venv_turns_no_timer_on(tmp_path, monkeypatch, timers) -> None:
 	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	with pytest.raises(ValueError, match="install_dependencies_py_script"):
-		local_cron_switch_py_module.set_switch(on=True, root=grove)
+		grovecron_switch_py_module.set_switch(on=True, root=grove)
 	assert timers == {}
 
 
@@ -76,14 +76,14 @@ def test_turning_on_without_the_launcher_leaves_the_timer_alone(tmp_path, monkey
 	_with_venv(grove)
 	(grove / ".venv/bin/pycli_launcher.py").unlink()
 	with pytest.raises(ValueError, match="pycli_launcher.py.*install_dependencies_py_script"):
-		local_cron_switch_py_module.set_switch(on=True, root=grove)
+		grovecron_switch_py_module.set_switch(on=True, root=grove)
 	assert timers == {}
 
 
 def test_a_work_grove_refuses_to_turn_on_and_names_the_primary_grove(tmp_path, monkeypatch, timers) -> None:
 	grove, work_grove = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	with pytest.raises(ValueError, match="`@Work Grove`") as refused:
-		local_cron_switch_py_module.set_switch(on=True, root=work_grove)
+		grovecron_switch_py_module.set_switch(on=True, root=work_grove)
 	assert str(grove) in str(refused.value)
 	assert timers == {}
 
@@ -99,5 +99,5 @@ def test_the_py_script_run_in_a_work_grove_exits_1_and_registers_nothing(tmp_pat
 def test_a_work_grove_can_still_turn_off(tmp_path, monkeypatch, timers) -> None:
 	_, work_grove = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	timers[f"CoGrove Local Cron: {work_grove}"] = {}
-	assert local_cron_switch_py_module.set_switch(on=False, root=work_grove)["on"] is False
+	assert grovecron_switch_py_module.set_switch(on=False, root=work_grove)["on"] is False
 	assert timers == {}
