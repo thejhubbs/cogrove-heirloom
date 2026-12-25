@@ -1,6 +1,6 @@
 # GroveDb Data Backup
 
-Whole-file snapshots of `@GroveDb Data` (`localdb.db`) — the one recovery path for `@LocalDb`.
+Whole-file snapshots of `@GroveDb Data` (`localdb.db`) — the one recovery path for `@GroveDb`.
 
 ---
 
@@ -24,7 +24,7 @@ When several operations fall in the same second, each gets its own snapshot. The
 
 ### Retention
 
-After each backup, `@LocalDb` keeps the newest `@GroveDb Data Backup Py Module Wrapper - KEEP_SNAPSHOTS` snapshots of that kind. Daily snapshots go by the date in the filename. Safety snapshots go by the date, time and sequence number in the filename. Copying an old snapshot today leaves its place in that order unchanged.
+After each backup, `@GroveDb` keeps the newest `@GroveDb Data Backup Py Module Wrapper - KEEP_SNAPSHOTS` snapshots of that kind. Daily snapshots go by the date in the filename. Safety snapshots go by the date, time and sequence number in the filename. Copying an old snapshot today leaves its place in that order unchanged.
 
 If the clock goes back far enough that a new safety snapshot would be discarded immediately, the operation stops before changing the data.
 

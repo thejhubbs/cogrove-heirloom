@@ -48,13 +48,13 @@ Present with no value, it marks the column unique: no two rows share a value. `@
 
 ### Implicit Primary Key
 
-Every `@Database Table` of `@LocalDb` gains an implicit `id INTEGER PRIMARY KEY AUTOINCREMENT` column, so a deleted row's id is never reused. Declaring `id` in a `@GroveDb Table` is an error.
+Every `@Database Table` of `@GroveDb` gains an implicit `id INTEGER PRIMARY KEY AUTOINCREMENT` column, so a deleted row's id is never reused. Declaring `id` in a `@GroveDb Table` is an error.
 
 ---
 
 ## Type Vocabulary
 
-Every `@Database Table` of `@LocalDb` is `STRICT`: a write is refused when its value can't be held by the column's type without loss. `"7"` lands in an `integer` column as `7`; `"high"` and `7.5` are refused.
+Every `@Database Table` of `@GroveDb` is `STRICT`: a write is refused when its value can't be held by the column's type without loss. `"7"` lands in an `integer` column as `7`; `"high"` and `7.5` are refused.
 
 ### string
 

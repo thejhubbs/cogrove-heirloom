@@ -6,7 +6,7 @@
 
 A file suits a single authored document, but a `@Concept` with many `@Concept Kind - Record`s needs to query, update and relate individual pieces of local state. Storing local state in files forces each consumer to build its own way to read and manage the data.
 
-With `@LocalDb`, a `@Concept` can query and change structured data in a local database without repeatedly loading and interpreting files.
+With `@GroveDb`, a `@Concept` can query and change structured data in a local database without repeatedly loading and interpreting files.
 
 ---
 
@@ -18,10 +18,10 @@ A `@Concept` can query and update the data in each `@Database Table - Record` it
 
 ## Production
 
-Each `@Concept` can rely on `@LocalDb` throughout the life of its local structured data. Each `@Database Table - Record` and each schema remains usable, inspectable and recoverable as it changes. No `@Cultivar` needs to manage a database of its own.
+Each `@Concept` can rely on `@GroveDb` throughout the life of its local structured data. Each `@Database Table - Record` and each schema remains usable, inspectable and recoverable as it changes. No `@Cultivar` needs to manage a database of its own.
 
 ---
 
 ## Dream
 
-`@LocalDb` is a safe for the structured memory of a `@Concept`. The data in `@LocalDb` stays local, open to inspection and entirely under the control of the `@Grove`. As `@The System` changes, the data stays close enough to understand and durable enough to carry forward. The safe stands for local ownership and continuity without promising encryption or storage for every kind of information.
+`@GroveDb` is a safe for the structured memory of a `@Concept`. The data in `@GroveDb` stays local, open to inspection and entirely under the control of the `@Grove`. As `@The System` changes, the data stays close enough to understand and durable enough to carry forward. The safe stands for local ownership and continuity without promising encryption or storage for every kind of information.

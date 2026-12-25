@@ -2,9 +2,9 @@
 
 ---
 
-## `@LocalDb`
+## `@GroveDb`
 
-A `@Concept` can use `@LocalDb` to store data on the `@Machine` and find what it needs without reading every file.
+A `@Concept` can use `@GroveDb` to store data on the `@Machine` and find what it needs without reading every file.
 
 ### A `@GroveDb Table` Is Not a `@Database Table`
 

@@ -34,7 +34,7 @@ A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@G
 
 ### Decision
 
-`@The User` chose `GroveDb` for `@LocalDb` and `GroveCron` for `@Local Cron`. Write each name as one word, with the capitals shown, including at the start of a longer name.
+`@The User` chose `GroveDb` for `@GroveDb` and `GroveCron` for `@Local Cron`. Write each name as one word, with the capitals shown, including at the start of a longer name.
 
 `MachineDb` and `MachineCron` would fit either `@Machine`, but could suggest that every `@Grove` on it shares one database and one scheduler. The `@Grove`s share one `@GroveHost Machine Entry Point`. Each keeps its own data and controls its own recurring work.
 

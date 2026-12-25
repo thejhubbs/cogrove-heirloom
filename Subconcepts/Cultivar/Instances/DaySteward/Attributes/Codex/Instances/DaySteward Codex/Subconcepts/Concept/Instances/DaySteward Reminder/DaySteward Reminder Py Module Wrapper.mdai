@@ -12,7 +12,7 @@ import daysteward_reminder_py_module
 
 ## DATABASE_TABLE
 
-The `@Database Table` name for `@LocalDb` operations on a `@DaySteward Reminder`.
+The `@Database Table` name for `@GroveDb` operations on a `@DaySteward Reminder`.
 
 ### Type
 

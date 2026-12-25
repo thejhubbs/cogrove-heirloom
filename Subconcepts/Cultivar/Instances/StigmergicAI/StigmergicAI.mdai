@@ -42,7 +42,7 @@ A discovery can outlive the question that brought it to light. Once the `@Grove`
 
 ### `@Local Cron`
 
-### `@LocalDb`
+### `@GroveDb`
 
 ### `@MachineAI`
 

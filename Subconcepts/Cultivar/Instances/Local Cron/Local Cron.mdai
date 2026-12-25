@@ -50,7 +50,7 @@ If the switch is on, check job results with `@Local Cron Status Py Script Wrappe
 
 ### `@LangAI`
 
-### `@LocalDb`
+### `@GroveDb`
 
 ### `@MachineAI`
 

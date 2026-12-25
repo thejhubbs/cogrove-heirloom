@@ -1,6 +1,6 @@
 # GroveDb Records
 
-The operations that create, read, update, and delete a `@Database Table - Row` of `@LocalDb`, whose values are given and read as a `@Database Table - Record`.
+The operations that create, read, update, and delete a `@Database Table - Row` of `@GroveDb`, whose values are given and read as a `@Database Table - Record`.
 
 ---
 

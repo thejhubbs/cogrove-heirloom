@@ -1,6 +1,6 @@
 # GroveDb Data
 
-The database file that `@LocalDb` keeps on disk, which holds every `@Database Table` that a `@GroveDb Table` declares.
+The database file that `@GroveDb` keeps on disk, which holds every `@Database Table` that a `@GroveDb Table` declares.
 
 ---
 

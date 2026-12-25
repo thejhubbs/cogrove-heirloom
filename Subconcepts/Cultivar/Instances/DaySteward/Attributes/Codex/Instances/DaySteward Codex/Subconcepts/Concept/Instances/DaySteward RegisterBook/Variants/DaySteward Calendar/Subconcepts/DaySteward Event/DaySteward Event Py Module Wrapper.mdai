@@ -12,7 +12,7 @@ import daysteward_event_py_module
 
 ## DATABASE_TABLE
 
-The name of the `@Database Table` of `@DaySteward Event`, for each `@LocalDb` operation that reads the native calendar.
+The name of the `@Database Table` of `@DaySteward Event`, for each `@GroveDb` operation that reads the native calendar.
 
 ### Type
 

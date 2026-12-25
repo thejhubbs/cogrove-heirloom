@@ -38,7 +38,7 @@ Memory, kept close.
 
 ### Elevator Line
 
-`@LocalDb` gives any part of a `@Grove` a `@Database Table` it can query and change, kept in one file on the developer's own disk.
+`@GroveDb` gives any part of a `@Grove` a `@Database Table` it can query and change, kept in one file on the developer's own disk.
 
 ### Personality
 
