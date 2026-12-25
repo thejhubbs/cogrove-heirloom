@@ -44,7 +44,7 @@ The value a new row takes for the column when the row leaves it out, read as the
 
 ##### Optional
 
-Present with no value, it marks the column unique: no two rows share a value. `@LocalDb Upsert` keys on such a column.
+Present with no value, it marks the column unique: no two rows share a value. `@GroveDb Upsert` keys on such a column.
 
 ### Implicit Primary Key
 
