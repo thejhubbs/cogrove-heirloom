@@ -1,24 +1,24 @@
 # Review a System Term
 
-A read of each place one word is written, and each word written for it, so that each mention that means a `@Concept` names it by its `@Concept Reference`, and each other use is settled in the `@System Term` named for the word.
+A review of the words writers use for an idea, so each reader can tell which `@Concept` a writer means and when the words carry their ordinary meaning.
 
 ---
 
 ## What a Mention Ends As
 
-Judge each mention by what it means where it stands. The same instruction gets the same review whoever wrote it, even when it repeats what someone said. Take the first outcome below that fits the use.
-
-### Its `@Concept Reference`
-
-It means a `@Concept` under `@System Term - Concepts`.
+Judge each mention by what it means where it stands. The same instruction gets the same review whoever wrote it, even when it repeats what someone said. Where several entries catch a word, start with the `@System Term - Meaning` that fits the sentence. Take the first outcome below that fits the use.
 
 ### A More Specific `@Concept`
 
-It means a kind of the `@Concept`, or an `@Mdai Heading` of it.
+The writer means only one kind of the `@Concept` or one part named by an `@Mdai Heading`. Use the most specific `@Concept Reference` that keeps the whole claim true.
 
 #### `@Example Block`
 
 Beside a `@<Book>` there are also a `@<Coloring Book>` and a `@<Novel>`. Some of the lines that say "book", and some of those that say `@<Book>`, mean one of these two instead. "The front of the book" may be `@<Book> - <Cover>`.
+
+### Its `@Concept Reference`
+
+The sentence holds for the whole `@Concept` under `@System Term - Concepts`.
 
 ### An Allowed Wording
 

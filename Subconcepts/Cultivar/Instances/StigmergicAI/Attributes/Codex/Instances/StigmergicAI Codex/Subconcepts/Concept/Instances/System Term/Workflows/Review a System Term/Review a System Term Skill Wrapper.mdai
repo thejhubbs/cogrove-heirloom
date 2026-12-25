@@ -19,7 +19,7 @@ Bare mentions, drift, a word used in two senses.
 
 #### Description
 
-The `@System Term` to review, or a word no `@System Term` is named for yet.
+The `@System Term` to review or a word to start from, including any word in a `@System Term - Catch`.
 
 #### Required
 
@@ -31,7 +31,7 @@ A `@System Term`, or a plain word.
 
 ## Outcome
 
-The `@System Term` named for the word, new or brought up to date, and each mention of the word as it settles them.
+The decisions filed under the `@System Term` for each idea and the wording brought into line with them.
 
 ---
 

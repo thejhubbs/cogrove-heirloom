@@ -17,7 +17,7 @@
 
 #### Description
 
-The `@System Term` to review, or a word no `@System Term` is named for yet. Follow the word to every place it is written, whatever it means there, and each other word of its `@System Term - Catch` with it. Where the word is a `@Concept - Name`, follow every form the name is written in, short forms included.
+The `@System Term` to review or a word to start from. Follow the word to every place it is written, whatever it means there, and each other word of the entry's `@System Term - Catch` with it. Where the word is a `@Concept - Name`, follow every form the name is written in, short forms included.
 
 #### Required
 
@@ -29,7 +29,7 @@ A `@System Term`, or a plain word. Any `@Concept - Name` can be one, and so can 
 
 ## Goal
 
-Settle one word wherever `@The System` writes it: each mention that means a `@Concept` names it by its `@Concept Reference`, each other use is written as the `@System Term` named for the word says, and that `@System Term` holds what `@The User` settled about the word.
+Make the writer's meaning clear wherever the words occur. Give each `@Concept` the most specific `@Concept Reference` the sentence supports. Keep what `@The User` settles with the idea it belongs to.
 
 ---
 
@@ -37,7 +37,9 @@ Settle one word wherever `@The System` writes it: each mention that means a `@Co
 
 ### Learn What the Word Means Here
 
-Read the `@System Term` named for the word, where there is one, then `@Review a System Term` and `@Review a System Term Digest`. `@Review a System Term Py Script Wrapper` lists every line where a word of its `@System Term - Catch` is written, with a count for each kind of place. It finds them and judges nothing, so read each line yourself and sort it by `@Review a System Term - What a Mention Ends As`.
+Read `@Review a System Term` and `@Review a System Term Digest`. When starting from a word, look for it under `@System Term - Catch` across the entries. Read the `@System Term - Meaning` of each match. “Package” can lead to `@Program as a System Term` even though the title never says “package”.
+
+Give `@Review a System Term Py Script Wrapper` the name of the entry to list all its words, or the word alone to look for an unfiled expression. Read each line and sort it by `@Review a System Term - What a Mention Ends As`.
 
 The text is what you are reviewing, so do not take its word for itself. Read it as `@The Architect` would, to learn what `@The System` actually does: the way a line is worded today may be the very thing that is wrong.
 
@@ -53,7 +55,7 @@ Go on when you could say each `@Concept` and each other use the word has, how of
 
 Before you change a line, give `@The User` what you found, as an `@AI Chat - Report`: each `@Concept` and each other use, how often each comes up, and where in the `@System Term` you would place it. Make each call you are confident of, say what it changes, and ask only what would change something (`@Agent Standard - Decide Over Defer`). Offer each place a use may earn, along with what its uses show.
 
-Then write what they settled into the `@System Term`, as `@System Term` and `@System Term File Template` have it. A word no `@System Term` is named for gets one now. Every pass works from it.
+Use `@System Term Standard - Which Entry` to file each decision. Add a new expression for a familiar idea to its `@System Term - Catch`. Where the idea needs an entry of its own, use `@System Term File Template`. Every pass works from the entry that holds the idea.
 
 ### Replace
 
