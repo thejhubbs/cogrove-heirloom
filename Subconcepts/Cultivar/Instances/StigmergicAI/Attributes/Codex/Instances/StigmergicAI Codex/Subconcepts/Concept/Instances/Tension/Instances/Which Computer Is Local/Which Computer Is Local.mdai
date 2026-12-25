@@ -16,27 +16,27 @@ High
 
 ### Plan Status
 
-Ready to agree the batch.
+Ready to carry out.
 
 ### Work Status
 
-Pending
+Awaiting agreement on the batch.
 
 ### Status Holds Until
 
-At implementation, bring the old and new names together for `@Rename a Cultivar Skill - The Steps - Agree the Batch`. Include what the tools leave to us and the effect on the next backup.
+`@The User` agrees to the moves, the pause in scheduled work and the effect on the next backup under `@Rename a Cultivar Skill - The Steps - Agree the Batch`.
 
 ---
 
 ## Missing Promise
 
-A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@Grove` runs. When the choice of copy matters, the instructions identify the copy.
+A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@Grove` runs. When the choice matters, the instructions say which copy holds the data and whose clock to use.
 
 ### Decision
 
-`@The User` chose `GroveDb` for LocalDb and `GroveCron` for Local Cron. Write each name as one word, with the capitals shown, including at the start of a longer name.
+`@The User` chose `GroveDb` for `@LocalDb` and `GroveCron` for `@Local Cron`. Write each name as one word, with the capitals shown, including at the start of a longer name.
 
-`MachineDb` and `MachineCron` would fit either `@Machine`, but could suggest that every `@Grove` on it shares one database and one scheduler. The `@Grove`s do share one entry point under `GroveHost Machine Entry Point Standard.mdai`. Each keeps its own data and controls its own recurring work.
+`MachineDb` and `MachineCron` would fit either `@Machine`, but could suggest that every `@Grove` on it shares one database and one scheduler. The `@Grove`s share one `@GroveHost Machine Entry Point`. Each keeps its own data and controls its own recurring work.
 
 `@The User` confirmed that this is the only copy. A one-time move here covers every existing installation. The other copies in the examples test the names.
 
@@ -50,19 +50,19 @@ A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@G
 
 ### Where the Work Runs
 
-Under `@Remote Machine - The Server Copy of a Grove`, the server keeps its own copy. The same schedule can travel with both copies while each uses its own `@Machine - Time` and keeps its own run history.
+Under `@Remote Machine - The Server Copy of a Grove`, the server keeps its own copy. A `@Cron Schedule` travels with both copies. Under `@Cron Schedule - Time Zone`, each copy reads the schedule by the clock of the `@Machine` running it. Each keeps its own `@Cron Run` history.
 
-`LocalDb Data.mdai` gives even a `@Work Grove` a database of its own. Under `Local Cron Switch.mdai`, only the `@Grove - Primary` can turn on the scheduler.
+Even a `@Work Grove` has its own `@LocalDb Data`. Only the `@Grove - Primary` can turn on `@Local Cron Switch`.
 
 ---
 
 ## The Collision
 
-LocalDb and Local Cron took their names when the `@Machine` hosting the `@Grove` was the one `@The User` sat at. The elevator lines in `LocalDb Cultivar Brand.mdai` and `Local Cron Cultivar Brand.mdai` still put the data on the developer's own disk and the work on the developer's own `@Machine`.
+`@LocalDb Cultivar Brand - Identity - Elevator Line` puts the data on the developer's own disk. `@Local Cron Cultivar Brand - Identity - Elevator Line` puts the work on the developer's own `@Machine`. Both descriptions fit when the developer sits at the `@Machine` that runs the `@Grove`.
 
-Suppose `@The User` wants last night's backup from the server. With Local Cron on, the server was due to back up LocalDb at three in the morning by its own clock. The laptop was off.
+Suppose `@The User` wants last night's backup from the server. The laptop was off. With `@Local Cron` on, the server was due to run `@LocalDb Data Backup` at three in the morning by its own clock.
 
-`LocalDb Data Backup Cron Schedule.mdai` gives the time in `@Machine - Time`. Under Snapshot in `LocalDb Data Backup.mdai`, the copy lands beside `localdb.db`. The clock, the job, the data and the backup all belong to the server. Only the laptop is `@Machine - Local`.
+`@LocalDb Data Backup Cron Schedule` gives the time in `@Machine - Time`. Under `@LocalDb Data Backup - Snapshot`, the copy lands beside `localdb.db`. The clock, the job, the data and the backup all belong to the server. Only the laptop is `@Machine - Local`.
 
 ---
 
@@ -70,29 +70,39 @@ Suppose `@The User` wants last night's backup from the server. With Local Cron o
 
 ### What the Rename Carries
 
-`@Rename a Cultivar` follows the old name at the start of each nested `@Concept`, updates `@Concept Reference`s and rewrites whole import and `@Py CLI - Command` names. Under `@Concept Standard - Programmatic Name`, `localdb` becomes `grovedb` and `local_cron` becomes `grovecron`. Use `@Rename a Concept` separately for `Sync LocalDb Schema`. Keep the names Cron Run, Cron Schedule and Database Table.
+`@Rename a Cultivar` replaces the old name at the start of each nested `@Concept`, updates `@Concept Reference`s and rewrites whole import and `@Py CLI - Command` names. Under `@Concept Standard - Programmatic Name`, `localdb` becomes `grovedb` and `local_cron` becomes `grovecron`. Use `@Rename a Concept` separately for `@Sync LocalDb Schema` to give it the name `Sync GroveDb Schema`. Keep the names `@Cron Run`, `@Cron Schedule` and `@Database Table`.
+
+### Before the First Move
+
+Each move commits separately. Find the declarations with `@System Probe` under `localdb_table` and `localdb_seed_data` before renaming either `@Facet`. Record which `@Cron Schedule`s are enabled and check `@Local Cron Status`.
+
+Turn off an enabled `@Local Cron Switch` under its old name and let running jobs and other database users finish. A `@DaySteward Reminder` due during the pause can arrive late. Keep a private recovery copy of the database and snapshots outside both the move and `@Version Control`.
 
 ### What Readers and Callers Still Need
 
-Before renaming the `@Facet`s, find their `@Facet - Record`s with `@System Probe` under `localdb_table` and `localdb_seed_data`. Use `@Move Files` to change the suffixes. Update the `@Mdai Table` titles, template and readers together. Cron Run, DaySteward Event and DaySteward Reminder keep their SQL names because each declaration still has the same owner. The seed test supplies a JSON example where this `@Grove` has no filed seed data.
+Use `@Move Files` to change the suffix of each `@LocalDb Table` to `GroveDb Table` and each `@LocalDb Seed Data` file to `GroveDb Seed Data`. Update the `@Mdai Table` titles, `@LocalDb Table File Template` and readers together. The declarations belong to `@Cron Run`, `@DaySteward Event` and `@DaySteward Reminder`, so the SQL names stay the same. `@LocalDb Seed Py Module Test` supplies a JSON example where this `@Grove` has no filed seed data.
 
-Check literal lookups such as `Concept.parse("LocalDb Data")`, the backup schedule's `py_cli_command`, DaySteward callers, tests and Web Builder examples. Follow names in plain prose and `@Mdai Heading` paths.
+Check the lookup of `LocalDb Data` in `@LocalDb Connection Py Module`, the backup schedule's `py_cli_command`, `@DaySteward` callers, tests and `@Web Builder Site Example`. Follow names in plain prose and `@Mdai Heading` paths.
 
 Describe the hosting copy in each `@Cultivar Brand` and `@Charter`. Rename the logo files and their entries, update `CoGrove Web Builder Site/Assets/index.html` and check the spelling list in `.vscode/settings.json`. Regenerate the `@Probe Cache` outputs and use `@Install Dependencies` for `.gitignore`.
 
-### What Must Survive the Move Here
+### Before the First Read
 
-Each move commits separately. Before the first move, check the switch as `Local Cron Switch.mdai` describes, turn off an enabled timer under its old name and let running jobs and other database users finish. Keep a recoverable copy of the database and snapshots outside both the move and `@Version Control`.
+Find `localdb.db` and `.snapshots/` after the folder moves. Use `@Move Files` to rename the database to `grovedb.db` and change only the prefix of each snapshot to `grovedb-`. Both kinds of snapshot keep their place under `@LocalDb Data Backup - Snapshot - Retention`. Update the filename patterns to recognize `grovedb-*.db`.
 
-Check where the folder move left `localdb.db` and `.snapshots/` in the `@Grove - Primary`. Use `@Move Files` to give the database and both kinds of snapshot their new names. Change only the prefix of each snapshot so the date, time and any sequence number still govern retention. Update the filename patterns to recognize `grovedb-*.db`. Verify that `grovedb.db` holds the original rows before the first caller can create an empty replacement.
+`@LocalDb Lifecycle` can create an empty database on the first call if the file is missing. Open `grovedb.db` read-only and compare the schema and rows with the recovery copy before running a caller. Check that the new declarations call for no migration.
 
-Update the timer marker, `grovecron_tick_py_script` invocation and cleanup instructions together. Under `Cron Run.mdai`, the renamed backup schedule starts with a fresh row. Warn `@The User` that the first tick runs it immediately and keep today's earlier snapshot safe from replacement. Restore only a previously enabled timer once the data and callers are ready.
+### Before Restarting the Timer
+
+Change the marker from `CoGrove Local Cron` to `CoGrove GroveCron` together with the `grovecron_tick_py_script` invocation and the cleanup instructions. Restore only a previously enabled timer.
+
+`@Cron Run` keeps the old backup result under the old name. The first tick runs `GroveDb Data Backup` immediately, and `@LocalDb Data Backup - Snapshot - Daily Snapshots` replaces an earlier snapshot of the same day. Keep that earlier snapshot accessible in the recovery copy.
 
 ### Say Which Clock and Which Requirements
 
 Rename `@Operating System - Local Requirements` to `Machine Requirements` and follow the `@Mdai Heading` into installation instructions and messages. Detection runs on the `@Machine` being set up, including a server.
 
-In `E Calendar Read.mdai`, `E Calendar Read Py Module Wrapper.mdai` and the error message, say which clock sets the span for a published feed. A time without a zone uses `@Machine - Time` where `read_icalendar` runs. The clock where `@The User` sits can be hours ahead.
+In `@E Calendar Read`, `@E Calendar Read Py Module Wrapper` and the error message, say which clock sets the span for a published feed. A time without a zone uses `@Machine - Time` where `read_icalendar` runs. The clock where `@The User` sits can be hours ahead.
 
 ### Keep the Established Meanings
 
@@ -102,9 +112,9 @@ Keep local and remote in `@Git`. In `@Sync a Remote Machine Skill - The Steps - 
 
 ## Checks
 
-Run the `@Quality Gate` and search for both old names and their programmatic spellings in filenames, `@Prose` and `@Code`. Can `@System Probe` still find the same declarations and schedules? Can the tests seed a table and restore a pre-rename snapshot in isolation?
+Run the `@Quality Gate` and search for both old names and their programmatic spellings in filenames, `@Prose` and `@Code`. Does `@System Probe` find the same owners under `grovedb_table` and `grovedb_seed_data` and the same schedules under `cron_schedule` with the backup renamed? Can the tests seed a table and restore a pre-rename snapshot in isolation?
 
-An enabled switch should have one working timer at this path. Check the next tick and its jobs. A switch left off should stay off.
+An enabled switch should have one working timer at this path. Check the next tick, the new backup row and the snapshot it wrote. Can the earlier snapshot still be restored? A switch left off should stay off.
 
 Suppose the laptop and server each ran the backup at three in the morning in different time zones. Given a request to restore yesterday's GroveDb backup from the server copy, can a reader find the right GroveCron run and snapshot even if both snapshots have the same filename?
 
