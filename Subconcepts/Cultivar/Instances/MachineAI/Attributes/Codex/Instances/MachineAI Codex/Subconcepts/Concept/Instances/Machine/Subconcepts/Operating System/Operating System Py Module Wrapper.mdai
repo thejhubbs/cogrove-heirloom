@@ -263,7 +263,7 @@ dict
 
 ### Raises
 
-`OperatingSystemError` for an unsupported or uncertain system or a malformed template. An uncommitted change to the destination blocks the write. A failure to commit the local requirements stops the run and names the files to retry.
+`OperatingSystemError` for an unsupported or uncertain system or a malformed template. An uncommitted change to the destination blocks the write. A failure to commit the `@Operating System - Machine Requirements` stops the run and names the files to retry.
 
 ---
 

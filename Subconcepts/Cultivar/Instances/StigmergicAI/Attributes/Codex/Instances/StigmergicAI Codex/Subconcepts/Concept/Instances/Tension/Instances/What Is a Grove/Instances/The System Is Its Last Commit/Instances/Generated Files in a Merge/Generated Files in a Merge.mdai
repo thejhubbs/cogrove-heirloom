@@ -88,7 +88,7 @@ Under `@Install Dependencies - Choosing Versions`, an author can resolve saved d
 
 ### Which Inputs Belong to the Result?
 
-In one trial `.vscode/extensions.json` held six recommendations with private declarations and four with shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor local requirements on installation?
+In one trial `.vscode/extensions.json` held six recommendations with private declarations and four with shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
 
 ---
 

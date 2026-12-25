@@ -72,9 +72,9 @@ Each thing the `@Operating System` does that `@The User` or an `@Agent` arriving
 
 ---
 
-## Local Requirements
+## Machine Requirements
 
-Before the first `@Check a Grove`, `@Operating System Py Script` files the `@Artifact` of each system found under `## Detection`, including each parent. The detection tests and the Format of each `@File Template` come from the last commit. The other members of `## Support` get stubs. A requirement common to a whole family belongs on the parent’s template.
+Run `@Operating System Py Script` on the `@Machine` being set up. For a server copy, detection runs on the `@Remote Machine`. Before the first `@Check a Grove`, the script files the `@Artifact` of each system found under `## Detection`, including each parent. The detection tests and the Format of each `@File Template` come from the last commit. The other members of `## Support` get stubs. A requirement common to a whole family belongs on the parent’s template.
 
 Only files whose contents differ are written. In a `@Grove - Primary`, the writer reports a file with an uncommitted change and leaves it alone. The writer commits the requirements in `@Artifact History` before the check uses them. A `@Work Grove` writes only its own copies. An `@Heirloom` detects its own system.
 
@@ -84,4 +84,4 @@ Only files whose contents differ are written. In a `@Grove - Primary`, the write
 
 `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
 
-Refresh `## Local Requirements` before the check so a change to a template takes effect on this `@Machine`.
+Refresh `## Machine Requirements` before the check so a change to a template takes effect on this `@Machine`.

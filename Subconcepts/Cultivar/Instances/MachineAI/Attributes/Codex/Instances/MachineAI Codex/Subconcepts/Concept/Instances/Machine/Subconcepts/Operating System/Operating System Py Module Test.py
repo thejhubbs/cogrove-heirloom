@@ -349,7 +349,7 @@ def harbor(test_grove: Path) -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Local requirements
+# Machine requirements
 # ---------------------------------------------------------------------------
 
 def _artifact(name: str) -> Path:

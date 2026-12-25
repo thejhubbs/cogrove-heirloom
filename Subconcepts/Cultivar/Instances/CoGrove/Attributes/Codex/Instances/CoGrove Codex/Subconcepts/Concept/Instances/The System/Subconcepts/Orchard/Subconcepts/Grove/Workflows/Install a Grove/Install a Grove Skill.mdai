@@ -28,7 +28,7 @@ Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that 
 
 ### File the `@Operating System`
 
-The first install commits the local requirements to `@Artifact History`. Check the name and email for `@Check a Grove - Checks - git identity` before filing them. If they are missing, get them from `@The User`.
+The first install commits the `@Operating System - Machine Requirements` of the `@Machine` being set up to `@Artifact History`. Check the name and email for `@Check a Grove - Checks - git identity` before filing them. If they are missing, get them from `@The User`.
 
 Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python. Where `python` does not answer, substitute `python3` for `python`.
 

@@ -119,7 +119,7 @@ def _date_value(prop: object) -> date | datetime | None:
 		# Missing, repeated or undecodable fields have no single date.
 		return None
 	if isinstance(value, datetime) and value.tzinfo is None and getattr(prop, "params", {}).get("TZID"):
-		# An unknown named zone must not turn into a floating local time.
+		# A feed that names an unknown zone still gave the time a zone.
 		return None
 	return value if isinstance(value, date) else None
 
@@ -170,7 +170,7 @@ def _within(event: dict, *, start: str, end: str) -> bool:
 
 def read_icalendar(body: bytes, *, start: datetime, end: datetime) -> tuple[list[dict], list[dict]]:
 	if start.tzinfo is not None or end.tzinfo is not None or start >= end:
-		raise ValueError("Give an increasing span in local time without zone offsets.")
+		raise ValueError("Give an increasing span in the time zone of the machine running read_icalendar. Omit zone offsets.")
 	calendar = _calendar(body)
 	events: dict[str, dict] = {}
 	unreadable: list[dict] = []

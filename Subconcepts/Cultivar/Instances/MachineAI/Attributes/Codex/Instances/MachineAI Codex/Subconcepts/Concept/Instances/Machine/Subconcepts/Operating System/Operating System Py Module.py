@@ -185,7 +185,7 @@ def way_here[Way](ways: Mapping[str, Way | None], *, job: str) -> Way:
 
 
 # ---------------------------------------------------------------------------
-# The local declarations of the systems detected here
+# Requirements for the operating systems detected on this machine
 # ---------------------------------------------------------------------------
 
 def _contents(template: Path, *, source: py_lib_py_module.CommittedFiles, title: str) -> str:
@@ -238,7 +238,7 @@ def file_artifacts() -> dict:
 		changes[rel] = data
 	if changes:
 		artifact_history_py_module.save_changes(
-			changes, message="File local operating system requirements", root=root, expected=before
+			changes, message="File operating system requirements for this machine", root=root, expected=before
 		)
 	return {"detected": detected, "written": list(changes)}
 
