@@ -6,7 +6,7 @@ import pytest
 
 import localdb_connection_py_module
 import grovedb_data_backup_py_module
-import localdb_data_restore_py_module
+import grovedb_data_restore_py_module
 
 
 @pytest.fixture
@@ -36,7 +36,7 @@ def test_restore_round_trip_keeps_a_safety_snapshot(db) -> None:
 	conn.commit()
 	conn.close()
 
-	result = localdb_data_restore_py_module.restore_data(snapshot=snapshot.name)
+	result = grovedb_data_restore_py_module.restore_data(snapshot=snapshot.name)
 
 	snapshots = db.parent / ".snapshots"
 	assert result["restored_from"] == str(snapshots / snapshot.name)
@@ -47,7 +47,7 @@ def test_restore_round_trip_keeps_a_safety_snapshot(db) -> None:
 
 def test_missing_snapshot_is_refused(db) -> None:
 	with pytest.raises(ValueError, match="Snapshot not found"):
-		localdb_data_restore_py_module.restore_data(snapshot="localdb-19990101.db")
+		grovedb_data_restore_py_module.restore_data(snapshot="localdb-19990101.db")
 
 
 def test_open_live_database_is_refused_not_waited_on(db) -> None:
@@ -57,7 +57,7 @@ def test_open_live_database_is_refused_not_waited_on(db) -> None:
 		reader.execute("BEGIN")
 		reader.execute('SELECT COUNT(*) FROM "note"').fetchone()
 		with pytest.raises(ValueError, match="open in another process"):
-			localdb_data_restore_py_module.restore_data(snapshot=snapshot.name)
+			grovedb_data_restore_py_module.restore_data(snapshot=snapshot.name)
 	finally:
 		reader.close()
 	assert not db.with_name(db.name + ".tmp").exists()
@@ -67,7 +67,7 @@ def test_corrupt_snapshot_leaves_live_database_untouched(db, tmp_path) -> None:
 	junk = tmp_path / "junk.db"
 	junk.write_bytes(b"not a database" * 100)
 	with pytest.raises(ValueError, match="not a usable database"):
-		localdb_data_restore_py_module.restore_data(snapshot=junk)
+		grovedb_data_restore_py_module.restore_data(snapshot=junk)
 	assert _titles(db) == ["a", "b"]
 
 
@@ -88,7 +88,7 @@ def test_a_busy_database_is_refused_before_any_swap(db, monkeypatch) -> None:
 	try:
 		writer.execute("BEGIN IMMEDIATE")
 		with pytest.raises(ValueError, match="open in another process"):
-			localdb_data_restore_py_module.restore_data(snapshot=snapshot.name)
+			grovedb_data_restore_py_module.restore_data(snapshot=snapshot.name)
 	finally:
 		writer.close()
 	assert swapped == []

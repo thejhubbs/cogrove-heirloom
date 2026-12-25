@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_data_restore_py_module
+import grovedb_data_restore_py_module
 ```
 
 ---
