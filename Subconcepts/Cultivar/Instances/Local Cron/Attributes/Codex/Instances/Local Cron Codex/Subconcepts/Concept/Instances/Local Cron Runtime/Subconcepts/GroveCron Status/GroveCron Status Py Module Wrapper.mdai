@@ -31,11 +31,11 @@ status(
 
 ##### Description
 
-Schedules as `local_cron_tick_py_module.discover_schedules` lists them, to use in place of discovery.
+Schedules as `grovecron_tick_py_module.discover_schedules` lists them, to use in place of discovery.
 
 ##### Type
 
-list[local_cron_tick_py_module.Schedule] | None
+list[grovecron_tick_py_module.Schedule] | None
 
 ##### Default
 
@@ -45,7 +45,7 @@ None
 
 ##### Description
 
-The `@Cron Schedule` files that do not parse, as `local_cron_tick_py_module.discover_schedules` lists them. Ignored unless `schedules` is passed.
+The `@Cron Schedule` files that do not parse, as `grovecron_tick_py_module.discover_schedules` lists them. Ignored unless `schedules` is passed.
 
 ##### Type
 
@@ -63,11 +63,11 @@ The clock: a `@Function` returning the current time as a naive `datetime` in `@M
 
 ##### Type
 
-local_cron_tick_py_module.NowFunction
+grovecron_tick_py_module.NowFunction
 
 ##### Default
 
-local_cron_tick_py_module.default_now
+grovecron_tick_py_module.default_now
 
 #### switch_function
 
@@ -110,11 +110,11 @@ problems(
 
 ##### Description
 
-Schedules as `local_cron_tick_py_module.discover_schedules` lists them, to use in place of discovery.
+Schedules as `grovecron_tick_py_module.discover_schedules` lists them, to use in place of discovery.
 
 ##### Type
 
-list[local_cron_tick_py_module.Schedule] | None
+list[grovecron_tick_py_module.Schedule] | None
 
 ##### Default
 
@@ -124,7 +124,7 @@ None
 
 ##### Description
 
-The `@Cron Schedule` files that do not parse, as `local_cron_tick_py_module.discover_schedules` lists them. Ignored unless `schedules` is passed.
+The `@Cron Schedule` files that do not parse, as `grovecron_tick_py_module.discover_schedules` lists them. Ignored unless `schedules` is passed.
 
 ##### Type
 
@@ -142,11 +142,11 @@ The clock: a `@Function` returning the current time as a naive `datetime` in `@M
 
 ##### Type
 
-local_cron_tick_py_module.NowFunction
+grovecron_tick_py_module.NowFunction
 
 ##### Default
 
-local_cron_tick_py_module.default_now
+grovecron_tick_py_module.default_now
 
 #### switch_function
 

@@ -7,7 +7,7 @@ import grovedb_connection_py_module
 import grovedb_migrate_py_module
 import grovedb_upsert_py_module
 import grovecron_status_py_module
-import local_cron_tick_py_module
+import grovecron_tick_py_module
 
 NOW = datetime(2026, 10, 30, 9, 0)
 SWITCH = {"on": True, "name": "test", "state": "Ready"}
@@ -32,8 +32,8 @@ def _seed(concept: str, *, values: dict) -> None:
 	)
 
 
-def _sched(concept: str) -> local_cron_tick_py_module.Schedule:
-	return local_cron_tick_py_module.Schedule(concept=concept, schedule="0 3 * * *", py_cli_command="x")
+def _sched(concept: str) -> grovecron_tick_py_module.Schedule:
+	return grovecron_tick_py_module.Schedule(concept=concept, schedule="0 3 * * *", py_cli_command="x")
 
 
 def _status(schedules: list, *, invalid: list | None = None) -> dict:
@@ -57,11 +57,11 @@ def test_reports_overdue_and_stuck_schedules() -> None:
 
 def test_alive_follows_the_last_tick() -> None:
 	assert _status([])["alive"] is False
-	local_cron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error=None)
+	grovecron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error=None)
 	result = _status([])
 	assert result["alive"] is True
 	assert result["last_tick"]["at"] == "2026-10-30T08:59:00"
-	local_cron_tick_py_module._write_tick(datetime(2026, 10, 30, 9, 0), duration_ms=900, error=None)
+	grovecron_tick_py_module._write_tick(datetime(2026, 10, 30, 9, 0), duration_ms=900, error=None)
 	assert grovecron_status_py_module.status(
 		schedules=[], now_function=lambda: datetime(2026, 10, 30, 9, 10), switch_function=lambda: SWITCH
 	)["alive"] is False
@@ -86,7 +86,7 @@ def _problems(schedules: list, *, invalid: list | None = None, switch: dict | No
 
 
 def _ticking() -> None:
-	local_cron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error=None)
+	grovecron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error=None)
 
 
 def test_a_healthy_grove_has_no_problems_and_never_asks_the_switch() -> None:
@@ -113,7 +113,7 @@ def test_an_off_switch_matters_only_while_an_enabled_schedule_waits(monkeypatch)
 	waiting = _problems([_sched("Never")], switch=OFF)
 	assert len(waiting) == 1
 	assert "the switch is off, so 1 enabled schedule will not run" in waiting[0]
-	paused = local_cron_tick_py_module.Schedule(concept="Paused", schedule="0 3 * * *", py_cli_command="x", enabled=False)
+	paused = grovecron_tick_py_module.Schedule(concept="Paused", schedule="0 3 * * *", py_cli_command="x", enabled=False)
 	assert _problems([paused], switch=OFF) == []
 
 
@@ -141,7 +141,7 @@ def test_failed_stuck_and_overdue_schedules_are_named() -> None:
 
 
 def test_broken_schedule_files_and_a_failed_tick_are_reported() -> None:
-	local_cron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error="probe failed")
+	grovecron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error="probe failed")
 	broken = [{"concept": "Typo", "path": "Typo Cron Schedule.mdai", "problem": "py_cli_command is empty."}]
 	assert _problems([], invalid=broken) == [
 		"`@Local Cron`: `Typo Cron Schedule.mdai` does not parse: py_cli_command is empty.",

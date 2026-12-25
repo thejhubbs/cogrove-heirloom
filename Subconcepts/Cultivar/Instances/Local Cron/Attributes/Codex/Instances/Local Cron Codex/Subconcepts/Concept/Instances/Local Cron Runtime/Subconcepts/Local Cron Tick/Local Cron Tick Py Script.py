@@ -3,14 +3,14 @@ import sys
 import py_bootstrap  # noqa: F401
 from py_lib_py_module import emit_json, emit_error, run_main
 from py_script_wrapper_py_module import pycli_parser
-import local_cron_tick_py_module
+import grovecron_tick_py_module
 
 
 def main(argv: list[str] | None = None) -> int:
 	pycli_parser(file=__file__, argv=argv)
 
 	try:
-		emit_json(local_cron_tick_py_module.tick())
+		emit_json(grovecron_tick_py_module.tick())
 		return 0
 	except ValueError as exc:
 		emit_error(str(exc))

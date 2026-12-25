@@ -14,7 +14,7 @@ import py_lib_py_module
 import grovedb_connection_py_module
 import grovedb_migrate_py_module
 import grovedb_upsert_py_module
-import local_cron_tick_py_module
+import grovecron_tick_py_module
 import version_control_py_module
 
 DAILY = "0 3 * * *"
@@ -46,22 +46,22 @@ class Dispatch:
 		return outcome
 
 
-def _sched(concept: str = "Nightly", *, expr: str = DAILY) -> local_cron_tick_py_module.Schedule:
-	return local_cron_tick_py_module.Schedule(
+def _sched(concept: str = "Nightly", *, expr: str = DAILY) -> grovecron_tick_py_module.Schedule:
+	return grovecron_tick_py_module.Schedule(
 		concept=concept, schedule=expr, py_cli_command=f"{concept.lower()}_py_script"
 	)
 
 
 def _tick(now: datetime, *, schedules: list, dispatch: Dispatch | None = None, **kwargs):
 	dispatch = dispatch or Dispatch()
-	result = local_cron_tick_py_module.tick(
+	result = grovecron_tick_py_module.tick(
 		now_function=lambda: now, dispatch_function=dispatch, schedules=schedules, **kwargs
 	)
 	return result, dispatch
 
 
 def _row(concept: str = "Nightly") -> dict:
-	return local_cron_tick_py_module.run_rows()[concept]
+	return grovecron_tick_py_module.run_rows()[concept]
 
 
 def _seed(concept: str = "Nightly", **values) -> None:
@@ -148,7 +148,7 @@ def test_a_claim_loses_to_a_tick_that_fired_first() -> None:
 	seen = _row()
 	_seed(last_fired_at="2026-10-30T03:00:00", last_status="success")
 	dispatch = Dispatch()
-	result = local_cron_tick_py_module._evaluate_one(
+	result = grovecron_tick_py_module._evaluate_one(
 		_sched(),
 		now=datetime(2026, 10, 30, 3, 0, 1),
 		row=seen,
@@ -161,7 +161,7 @@ def test_a_claim_loses_to_a_tick_that_fired_first() -> None:
 
 def test_the_tick_row_keeps_the_newest_start() -> None:
 	_tick(datetime(2026, 10, 30, 9, 1), schedules=[])
-	local_cron_tick_py_module._write_tick(datetime(2026, 10, 30, 9, 0), duration_ms=61_000, error=None)
+	grovecron_tick_py_module._write_tick(datetime(2026, 10, 30, 9, 0), duration_ms=61_000, error=None)
 	row = _row("__tick__")
 	assert (row["last_fired_at"], row["last_status"]) == ("2026-10-30T09:01:00", "success")
 
@@ -170,9 +170,9 @@ def test_a_failed_discovery_is_written_on_the_tick_row(monkeypatch) -> None:
 	def broken():
 		raise RuntimeError("probe failed")
 
-	monkeypatch.setattr(local_cron_tick_py_module, "discover_schedules", broken)
+	monkeypatch.setattr(grovecron_tick_py_module, "discover_schedules", broken)
 	with pytest.raises(RuntimeError):
-		local_cron_tick_py_module.tick(now_function=lambda: datetime(2026, 10, 30, 9, 0), dispatch_function=Dispatch())
+		grovecron_tick_py_module.tick(now_function=lambda: datetime(2026, 10, 30, 9, 0), dispatch_function=Dispatch())
 	row = _row("__tick__")
 	assert (row["last_status"], row["last_error"]) == ("error", "probe failed")
 
@@ -185,12 +185,12 @@ def test_a_job_runs_with_the_login_shell_path(monkeypatch) -> None:
 		return subprocess.CompletedProcess([name], 7, stdout="out", stderr="err")
 
 	monkeypatch.setattr(py_cli_py_module, "run_command", run)
-	monkeypatch.setattr(local_cron_tick_py_module, "_login_path", lambda: "/home/me/.local/bin:/usr/bin")
-	assert local_cron_tick_py_module.default_dispatch("some_py_script", args=["two words"], timeout=5) == (7, "outerr")
+	monkeypatch.setattr(grovecron_tick_py_module, "_login_path", lambda: "/home/me/.local/bin:/usr/bin")
+	assert grovecron_tick_py_module.default_dispatch("some_py_script", args=["two words"], timeout=5) == (7, "outerr")
 	assert seen["path"] == "/home/me/.local/bin:/usr/bin"
 	assert (seen["root"], seen["args"], seen["timeout"]) == (py_bootstrap.GROVE_FOLDER_ROOT, ["two words"], 5)
-	monkeypatch.setattr(local_cron_tick_py_module, "_login_path", lambda: None)
-	local_cron_tick_py_module.default_dispatch("some_py_script", args=[], timeout=5)
+	monkeypatch.setattr(grovecron_tick_py_module, "_login_path", lambda: None)
+	grovecron_tick_py_module.default_dispatch("some_py_script", args=[], timeout=5)
 	assert seen["path"] is None
 
 
@@ -205,16 +205,16 @@ def test_a_job_uses_the_commit_made_after_the_tick_began(test_grove: Path, monke
 	next_commit = version_control_py_module.commit_paths([py_lib_py_module.grove_path(script)], message="Change the job")
 	script.unlink()
 	(test_grove / "py_entry.py").unlink()
-	monkeypatch.setattr(local_cron_tick_py_module, "_login_path", lambda: None)
+	monkeypatch.setattr(grovecron_tick_py_module, "_login_path", lambda: None)
 	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", source.commit)
-	result = local_cron_tick_py_module.default_dispatch("assemble_files_py_script", args=[], timeout=30)
+	result = grovecron_tick_py_module.default_dispatch("assemble_files_py_script", args=[], timeout=30)
 	assert result == (0, next_commit + "\n")
 	assert py_lib_py_module.CommittedFiles().commit == source.commit
 	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
 def _login_shell_is_sh(monkeypatch: pytest.MonkeyPatch, *, home) -> None:
-	monkeypatch.setattr(local_cron_tick_py_module.pwd, "getpwuid", lambda uid: SimpleNamespace(pw_shell="/bin/sh"))
+	monkeypatch.setattr(grovecron_tick_py_module.pwd, "getpwuid", lambda uid: SimpleNamespace(pw_shell="/bin/sh"))
 	monkeypatch.setenv("HOME", str(home))
 
 
@@ -226,7 +226,7 @@ def test_the_login_path_is_the_one_the_profile_sets(tmp_path, monkeypatch) -> No
 	)
 	_login_shell_is_sh(monkeypatch, home=tmp_path)
 	monkeypatch.setenv("PATH", "/usr/bin:/bin")
-	path = local_cron_tick_py_module._login_path() or ""
+	path = grovecron_tick_py_module._login_path() or ""
 	# The `@Machine` orders the rest: a Mac puts folders of its own ahead of `/usr/bin`.
 	assert path.split(":")[0] == "/opt/tool/bin"
 	assert "Welcome back" not in path
@@ -241,8 +241,8 @@ def test_a_login_shell_that_fails_gives_no_path(monkeypatch, failure: Exception)
 	def broken(cmd, **kwargs):
 		raise failure
 
-	monkeypatch.setattr(local_cron_tick_py_module.subprocess, "run", broken)
-	assert local_cron_tick_py_module._login_path() is None
+	monkeypatch.setattr(grovecron_tick_py_module.subprocess, "run", broken)
+	assert grovecron_tick_py_module._login_path() is None
 
 
 _SCHEDULE_TEXT = """# Nightly Cron Schedule
@@ -280,9 +280,9 @@ def test_the_time_a_job_is_due_changes_when_the_schedule_is_committed(test_grove
 	version_control_py_module.commit_paths([rel], message="Check every minute")
 
 	def due() -> bool:
-		schedules, _ = local_cron_tick_py_module.discover_schedules()
+		schedules, _ = grovecron_tick_py_module.discover_schedules()
 		job = next(s for s in schedules if s.concept == "Local Cron Tick")
-		return local_cron_tick_py_module.is_due(
+		return grovecron_tick_py_module.is_due(
 			job.schedule, now=datetime(2026, 11, 10, 11, 2), last_fired_at=datetime(2026, 11, 10, 11, 1)
 		)
 
@@ -295,7 +295,7 @@ def test_the_time_a_job_is_due_changes_when_the_schedule_is_committed(test_grove
 
 def test_a_schedule_file_parses() -> None:
 	text = _SCHEDULE_TEXT.format(schedule=DAILY, py_cli_command="nightly_py_script", enabled="true")
-	sched = local_cron_tick_py_module._parse_schedule("Nightly", text=text)
+	sched = grovecron_tick_py_module._parse_schedule("Nightly", text=text)
 	assert (sched.schedule, sched.py_cli_command, sched.args, sched.enabled) == (
 		DAILY, "nightly_py_script", ["--keep", "3"], True,
 	)
@@ -313,4 +313,4 @@ def test_a_schedule_file_parses() -> None:
 )
 def test_a_broken_schedule_file_names_its_problem(fields: dict, problem: str) -> None:
 	with pytest.raises(ValueError, match=problem):
-		local_cron_tick_py_module._parse_schedule("Nightly", text=_SCHEDULE_TEXT.format(**fields))
+		grovecron_tick_py_module._parse_schedule("Nightly", text=_SCHEDULE_TEXT.format(**fields))

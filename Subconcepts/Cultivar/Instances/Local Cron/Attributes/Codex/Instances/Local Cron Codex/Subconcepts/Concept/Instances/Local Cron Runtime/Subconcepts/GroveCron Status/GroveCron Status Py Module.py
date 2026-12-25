@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from typing import Callable
 
 import grovecron_switch_py_module
-import local_cron_tick_py_module
+import grovecron_tick_py_module
 import py_lib_py_module
 
 # A tick starts every minute while the switch is on; tolerate a missed one.
@@ -16,29 +16,29 @@ _DETAIL_CHARS = 200
 
 def _gather(
 	*,
-	schedules: list[local_cron_tick_py_module.Schedule] | None,
+	schedules: list[grovecron_tick_py_module.Schedule] | None,
 	invalid: list[dict] | None,
-	now_function: local_cron_tick_py_module.NowFunction,
+	now_function: grovecron_tick_py_module.NowFunction,
 ) -> tuple[list, list[dict], datetime, dict[str, dict]]:
 	if schedules is None:
-		schedules, invalid = local_cron_tick_py_module.discover_schedules()
-	return schedules, invalid or [], now_function(), local_cron_tick_py_module.run_rows()
+		schedules, invalid = grovecron_tick_py_module.discover_schedules()
+	return schedules, invalid or [], now_function(), grovecron_tick_py_module.run_rows()
 
 
 def _is_alive(tick_row: dict | None, *, now: datetime) -> bool:
-	last_tick_at = local_cron_tick_py_module.parse_iso(tick_row["last_fired_at"]) if tick_row else None
+	last_tick_at = grovecron_tick_py_module.parse_iso(tick_row["last_fired_at"]) if tick_row else None
 	return last_tick_at is not None and now - last_tick_at <= _ALIVE_WITHIN
 
 
 def _schedule_row(sched, *, run: dict | None, now: datetime) -> dict:
 	run = run or {}
-	last_fired = local_cron_tick_py_module.parse_iso(run.get("last_fired_at"))
-	running = run.get("last_status") == local_cron_tick_py_module.STATUS_RUNNING
+	last_fired = grovecron_tick_py_module.parse_iso(run.get("last_fired_at"))
+	running = run.get("last_status") == grovecron_tick_py_module.STATUS_RUNNING
 	overdue = (
 		sched.enabled
 		and not running
-		and local_cron_tick_py_module.is_due(sched.schedule, now=now, last_fired_at=last_fired)
-		and now - local_cron_tick_py_module.latest_instant(sched.schedule, now=now) >= _OVERDUE_AFTER
+		and grovecron_tick_py_module.is_due(sched.schedule, now=now, last_fired_at=last_fired)
+		and now - grovecron_tick_py_module.latest_instant(sched.schedule, now=now) >= _OVERDUE_AFTER
 	)
 	return {
 		"concept": sched.concept,
@@ -48,20 +48,20 @@ def _schedule_row(sched, *, run: dict | None, now: datetime) -> dict:
 		"last_status": run.get("last_status"),
 		"last_duration_ms": run.get("last_duration_ms"),
 		"last_error": run.get("last_error"),
-		"stale_lock": local_cron_tick_py_module.is_stale(run, now=now, timeout_seconds=local_cron_tick_py_module.JOB_TIMEOUT_SECONDS),
+		"stale_lock": grovecron_tick_py_module.is_stale(run, now=now, timeout_seconds=grovecron_tick_py_module.JOB_TIMEOUT_SECONDS),
 		"overdue": overdue,
 	}
 
 
 def status(
 	*,
-	schedules: list[local_cron_tick_py_module.Schedule] | None = None,
+	schedules: list[grovecron_tick_py_module.Schedule] | None = None,
 	invalid: list[dict] | None = None,
-	now_function: local_cron_tick_py_module.NowFunction = local_cron_tick_py_module.default_now,
+	now_function: grovecron_tick_py_module.NowFunction = grovecron_tick_py_module.default_now,
 	switch_function: Callable[[], dict] = grovecron_switch_py_module.switch_state,
 ) -> dict:
 	schedules, invalid, now, rows = _gather(schedules=schedules, invalid=invalid, now_function=now_function)
-	tick_row = rows.get(local_cron_tick_py_module.TICK_ROW_KEY)
+	tick_row = rows.get(grovecron_tick_py_module.TICK_ROW_KEY)
 
 	return {
 		"switch": switch_function(),
@@ -115,7 +115,7 @@ def _schedule_problem(row: dict, *, alive: bool) -> str | None:
 	name = f"`@{row['concept']}`"
 	if row["stale_lock"]:
 		return f"`@Local Cron`: {name} has been running since {row['last_fired_at']}, past its job timeout."
-	if row["last_status"] == local_cron_tick_py_module.STATUS_ERROR:
+	if row["last_status"] == grovecron_tick_py_module.STATUS_ERROR:
 		return f"`@Local Cron`: {name} failed at {row['last_fired_at']}: {_detail(row['last_error'])}"
 	# Without arriving ticks every schedule is overdue; the ticking problem says so once.
 	if alive and row["overdue"]:
@@ -125,13 +125,13 @@ def _schedule_problem(row: dict, *, alive: bool) -> str | None:
 
 def problems(
 	*,
-	schedules: list[local_cron_tick_py_module.Schedule] | None = None,
+	schedules: list[grovecron_tick_py_module.Schedule] | None = None,
 	invalid: list[dict] | None = None,
-	now_function: local_cron_tick_py_module.NowFunction = local_cron_tick_py_module.default_now,
+	now_function: grovecron_tick_py_module.NowFunction = grovecron_tick_py_module.default_now,
 	switch_function: Callable[[], dict] = grovecron_switch_py_module.switch_state,
 ) -> list[str]:
 	schedules, invalid, now, rows = _gather(schedules=schedules, invalid=invalid, now_function=now_function)
-	tick_row = rows.get(local_cron_tick_py_module.TICK_ROW_KEY)
+	tick_row = rows.get(grovecron_tick_py_module.TICK_ROW_KEY)
 	alive = _is_alive(tick_row, now=now)
 	enabled = [sched for sched in schedules if sched.enabled]
 
@@ -140,7 +140,7 @@ def problems(
 	]
 	if not alive:
 		found += _ticking_problems(tick_row, enabled_count=len(enabled), switch_function=switch_function)
-	if tick_row and tick_row["last_status"] == local_cron_tick_py_module.STATUS_ERROR:
+	if tick_row and tick_row["last_status"] == grovecron_tick_py_module.STATUS_ERROR:
 		found.append(f"`@Local Cron`: the last tick failed: {_detail(tick_row['last_error'])}")
 	for sched in enabled:
 		problem = _schedule_problem(

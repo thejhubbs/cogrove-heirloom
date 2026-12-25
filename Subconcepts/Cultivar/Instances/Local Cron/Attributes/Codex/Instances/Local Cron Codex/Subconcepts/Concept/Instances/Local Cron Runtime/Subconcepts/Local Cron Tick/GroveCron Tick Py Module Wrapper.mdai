@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import local_cron_tick_py_module
+import grovecron_tick_py_module
 ```
 
 ---
