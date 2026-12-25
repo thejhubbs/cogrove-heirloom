@@ -1,4 +1,4 @@
-# Local Cron Tick Py Script Wrapper
+# GroveCron Tick Py Script Wrapper
 
 Fire every due `@Cron Schedule` once and write the outcomes.
 
