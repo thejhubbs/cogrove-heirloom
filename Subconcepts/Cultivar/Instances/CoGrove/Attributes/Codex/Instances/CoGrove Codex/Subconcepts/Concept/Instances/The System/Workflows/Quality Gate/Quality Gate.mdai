@@ -32,6 +32,8 @@ Each place where a rule is not kept reaches its reader as a `## Finding`, at the
 
 One run covers the whole `@Cultivar - Ecosystem` at the shared commit chosen for the call and one snapshot of `@Artifact History`. A `@Work Grove` supplies its own snapshot. Discovery and every `## Check` see those same files, even if a writer saves a draft or makes another commit while the run is under way. A file is covered as soon as it is committed.
 
+Each `## Check` names the installed packages it uses under `@Quality Gate Py Module Wrapper - Check`. The run checks those installations against its commit and keeps them in place under `@Install Dependencies - While Packages Are in Use`. When a version differs, each affected `## Check` gives a `## Finding` on the lock file. The other checks can still run.
+
 ---
 
 ## Check

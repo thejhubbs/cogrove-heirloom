@@ -373,8 +373,8 @@ def _private_reaches(tree: ast.Module) -> list[tuple[int, str]]:
 
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
-		quality_gate_py_module.Check(name="pytest", tier="full", run=_pytest_findings),
-		quality_gate_py_module.Check(name="Py Linter", tier="fast", run=py_linter_py_module.lint),
-		quality_gate_py_module.Check(name="pip-audit", tier="full", run=_pip_audit_findings),
+		quality_gate_py_module.Check(name="pytest", tier="full", run=_pytest_findings, packages=("python", "npm")),
+		quality_gate_py_module.Check(name="Py Linter", tier="fast", run=py_linter_py_module.lint, packages=("python",)),
+		quality_gate_py_module.Check(name="pip-audit", tier="full", run=_pip_audit_findings, packages=("python",)),
 		quality_gate_py_module.Check(name="`@Py Module Wrapper`", tier="fast", run=_py_module_wrapper_findings),
 	]

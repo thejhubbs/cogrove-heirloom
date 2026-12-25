@@ -8,4 +8,4 @@ Packs `@CoGrove IDE Extension` and installs it into the `@IDE`, or removes it fr
 
 The `@IDE` is given a copy, with no link back to the `@Grove` it was built in (`@CoGrove IDE Extension - Promises - Each File Is Read in Its Own Grove`). A change to the extension reaches the `@IDE` when it is installed again.
 
-Packaging uses `@vscode/vsce` and esbuild from the `node_modules/` that `@Install Dependencies Py Script` fills at the `@Grove` `@Folder - Root`.
+Packaging uses `@vscode/vsce` and esbuild from the `node_modules/` that `@Install Dependencies Py Script` fills at the `@Grove` `@Folder - Root`. Under `@Install Dependencies - While Packages Are in Use`, the build checks those packages against the commit and keeps them in place through packaging. Removing the extension needs no build.

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import py_bootstrap
 import ide_py_module
+import install_dependencies_py_module
 import py_lib_py_module
 import sync_probe_caches_py_module
 from py_lib_py_module import emit_error, emit_json, grove_path, run_main
@@ -62,16 +63,17 @@ def main(argv: list[str] | None = None) -> int:
 			emit_json({"status": "uninstalled", "editor": editor, "extension_id": extension_id})
 			return 0
 		install = _resolved(ide_py_module.install_extension_line(_VSIX))
-		vsce = _require(
-			"vsce",
-			path=str(py_bootstrap.GROVE_FOLDER_ROOT / "node_modules/.bin"),
-			hint="; run `pycli install_dependencies_py_script`",
-		)
-		sync_probe_caches_py_module.write_tsconfig_paths(
-			py_bootstrap.CODE_FOLDER, paths=py_lib_py_module.CommittedFiles().paths,
-		)
-		_VSIX.parent.mkdir(parents=True, exist_ok=True)
-		_run([vsce, "package", *_VSCE_FLAGS, "--out", str(_VSIX)])
+		with install_dependencies_py_module.using_packages(py_bootstrap.GROVE_FOLDER_ROOT, packages="npm"):
+			vsce = _require(
+				"vsce",
+				path=str(py_bootstrap.GROVE_FOLDER_ROOT / "node_modules/.bin"),
+				hint="; run `pycli install_dependencies_py_script`",
+			)
+			sync_probe_caches_py_module.write_tsconfig_paths(
+				py_bootstrap.CODE_FOLDER, paths=py_lib_py_module.CommittedFiles().paths,
+			)
+			_VSIX.parent.mkdir(parents=True, exist_ok=True)
+			_run([vsce, "package", *_VSCE_FLAGS, "--out", str(_VSIX)])
 		removed = sorted({_OLD_EXTENSION_ID} & _installed())
 		for old in removed:
 			_run(_resolved(ide_py_module.uninstall_extension_line(old)))

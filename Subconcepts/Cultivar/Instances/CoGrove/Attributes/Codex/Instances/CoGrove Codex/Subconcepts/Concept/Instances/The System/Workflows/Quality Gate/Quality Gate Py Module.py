@@ -6,7 +6,7 @@ import re
 import sys
 import traceback
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from functools import cached_property
@@ -18,6 +18,8 @@ from typing import Literal
 import py_bootstrap
 
 import artifact_history_py_module
+import heading_hook_py_module
+import install_dependencies_py_module
 import py_lib_py_module
 import system_probe_py_module
 import version_control_py_module
@@ -106,6 +108,7 @@ class Check:
 	name: str
 	tier: _Tier
 	run: Callable[[CheckedFiles], list[Finding]]
+	packages: tuple[Literal["python", "npm"], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -160,11 +163,11 @@ def run(*, tier: str = "full", gate: str | None = None) -> dict:
 	if tier not in _TIERS:
 		raise ValueError(f"tier {tier!r} is not one of {', '.join(_TIERS)}")
 	py_lib_py_module.configure_line_buffered_stderr()
-	with checked_files() as files:
-		return _run(files, tier=tier, gate=gate)
+	with checked_files() as files, ExitStack() as using:
+		return _run(files, tier=tier, gate=gate, using=using)
 
 
-def _run(files: CheckedFiles, *, tier: str, gate: str | None) -> dict:
+def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) -> dict:
 	instances = discover_instances(files)
 	if gate is not None:
 		instances = [instance for instance in instances if instance.concept == gate]
@@ -173,13 +176,27 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None) -> dict:
 
 	started = datetime.now(timezone.utc).isoformat(timespec="seconds")
 	planned = [(instance, check) for instance in instances for check in _checks(instance, tier=tier)]
+	# Check each installation once and keep it through the last check.
+	# A problem with one tool leaves independent checks free to run.
+	deps = install_dependencies_py_module
+	unavailable: dict[str, Finding] = {}
+	with heading_hook_py_module.one_scan(shared_files=files.shared):
+		for packages in sorted({name for _, check in planned for name in check.packages}):
+			try:
+				using.enter_context(deps.using_packages(py_bootstrap.GROVE_FOLDER_ROOT, packages=packages))
+			except (OSError, RuntimeError, ValueError) as exc:
+				path = deps.LOCKFILE_NAME if packages == "python" else deps.NODE_LOCKFILE_NAME
+				unavailable[packages] = Finding(path=path, code="packages-unavailable", message=str(exc))
+
 	results: list[dict] = []
 	findings: list[dict] = []
 	for i, (instance, check) in enumerate(planned, start=1):
 		emit_progress(f"[{i}/{len(planned)}] {instance.concept} · {check.name}")
+		problem = next((unavailable[name] for name in check.packages if name in unavailable), None)
+		report = [problem] if problem else _run_check(check, instance=instance, files=files)
 		found = [
 			{"gate": instance.concept, "check": check.name, **asdict(finding), "content_sha256": _digest(finding, files=files)}
-			for finding in _run_check(check, instance=instance, files=files)
+			for finding in report
 		]
 		ok = not any(finding["severity"] == "error" for finding in found)
 		results.append({"gate": instance.concept, "check": check.name, "tier": check.tier, "ok": ok})
