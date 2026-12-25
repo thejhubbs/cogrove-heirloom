@@ -1,5 +1,5 @@
 # Restart a GroveHost Program
 
-Restart the `@GroveHost Program` for one `@Grove` to run its current code.
+Restart the `@GroveHost Program` for one `@Grove` to replace its listener and load the packages now installed.
 
 ---

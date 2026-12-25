@@ -1,6 +1,6 @@
 # Web Builder Route Server Py Service Wrapper
 
-Answer each request under `/api/` with a route of one `@Web Builder Site`, on a port of this `@Machine` alone.
+Answer each request under `/api/` with a route of one `@Web Builder Site`, on this `@Machine` alone.
 
 ---
 
@@ -9,7 +9,7 @@ Answer each request under `/api/` with a route of one `@Web Builder Site`, on a 
 ```
 pycli web_builder_route_server_py_service
 	--web-builder-site <web-builder-site>
-	--port <port>
+	[--port <port> | --socket <socket>]
 ```
 
 ---
@@ -32,19 +32,27 @@ str
 
 #### Description
 
-The port of `127.0.0.1` it listens on.
-
-#### Required
+The port of `127.0.0.1` for a direct start. The listener selects the commit on each request.
 
 #### Type
 
 int
 
+### socket
+
+#### Description
+
+The private socket that the `@GroveHost Program` gives a server for one commit.
+
+#### Type
+
+str
+
 ---
 
 ## Returns
 
-It prints a log line for each request while it runs, which holds no header, and ends where its host stops it.
+Give exactly one of `--port` and `--socket`. The server prints a log line for each request while it runs, which holds no header, and ends where its host stops it.
 
 Exit 1: `{ "error": "<message>" }`, before anything is served, where the `@Grove` holds no `@Web Builder Site` of that name that carries a `@Py Module`.
 

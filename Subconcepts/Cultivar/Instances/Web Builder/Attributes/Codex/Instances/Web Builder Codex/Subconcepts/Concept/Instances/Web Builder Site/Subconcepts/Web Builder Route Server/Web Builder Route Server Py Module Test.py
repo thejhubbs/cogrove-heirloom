@@ -1,5 +1,6 @@
 import functools
 import json
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -111,6 +112,58 @@ def test_a_sender_is_let_through_again_once_the_minute_has_passed(bakery: _Baker
 
 # ...But a crowd of senders posts at once, and the sixty-first note inside a
 # minute is turned back, whoever sent it.
+def test_a_sender_cannot_post_again_just_because_the_server_changed(bakery: _Bakery, tmp_path: Path) -> None:
+	servers = [bakery.app(run_route=_kept_without_a_child, program_folder=tmp_path) for _ in range(2)]
+	ines = [TestClient(app, client=("203.0.113.7", 50000)) for app in servers]
+	assert [ines[i % 2].post("/api/note", json={}).status_code for i in range(6)] == [201] * 5 + [429]
+	otto = TestClient(servers[1], client=("203.0.113.8", 50000))
+	assert otto.post("/api/note", json={}).status_code == 201
+	assert "203.0.113." not in (tmp_path / "posts.json").read_text(encoding="utf-8")
+	bakery.minutes_pass(1)
+	assert ines[0].post("/api/note", json={}).status_code == 201
+
+
+def test_servers_for_two_commits_keep_one_bound_on_all_posts(bakery: _Bakery, tmp_path: Path) -> None:
+	servers = [bakery.app(run_route=_kept_without_a_child, program_folder=tmp_path) for _ in range(2)]
+	statuses = [
+		TestClient(servers[i % 2], client=(f"203.0.113.{i}", 50000)).post("/api/note", json={}).status_code
+		for i in range(61)
+	]
+	assert statuses == [201] * 60 + [429]
+
+
+# With one place left, two servers receiving writes together can only
+# accept one of them.
+def test_two_servers_cannot_spend_the_same_last_post(bakery: _Bakery, tmp_path: Path) -> None:
+	clients = [
+		TestClient(bakery.app(run_route=_kept_without_a_child, program_folder=tmp_path))
+		for _ in range(2)
+	]
+	for _ in range(4):
+		assert clients[0].post("/api/note", json={}).status_code == 201
+	with ThreadPoolExecutor(max_workers=2) as pool:
+		attempts = [pool.submit(client.post, "/api/note", json={}) for client in clients]
+	assert sorted(job.result().status_code for job in attempts) == [201, 429]
+
+
+def test_the_servers_share_the_limit_on_routes_in_flight(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(web_builder_route_server_py_module, "_ROUTES_AT_ONCE", 1)
+	waiting = threading.Event()
+
+	def visit() -> str:
+		waiting.set()
+		with web_builder_route_server_py_module._route_slot(tmp_path):
+			return "answered"
+
+	with ThreadPoolExecutor(max_workers=1) as pool:
+		with web_builder_route_server_py_module._route_slot(tmp_path):
+			other = pool.submit(visit)
+			assert waiting.wait(timeout=2)
+			with pytest.raises(TimeoutError):
+				other.result(timeout=0.1)
+		assert other.result(timeout=2) == "answered"
+
+
 def test_posts_are_bounded_across_every_sender(bakery: _Bakery) -> None:
 	app = bakery.app(run_route=_kept_without_a_child)
 	statuses = [
@@ -160,10 +213,10 @@ def test_a_route_that_outlasts_its_limit_is_ended_while_another_answers(bakery: 
 		assert (proving.result().status_code, proving.result().json()) == (504, {"error": "timed out"})
 
 
-# Mara's `@Agent` changes the hours in the `@Py Module`, and adds a route for the day's
-# special. The next request gets each, with `@Web Builder Route Server` left
-# running.
-def test_a_route_changed_or_added_answers_on_the_next_request(bakery: _Bakery) -> None:
+# Each child imports its own routes. Here Staging supplies the imports
+# directly. In a running `@GroveHost Program` a change reaches the import
+# path only through the server's copy of the commit.
+def test_the_child_imports_routes_afresh(bakery: _Bakery) -> None:
 	visitor = bakery.visitor()
 	assert visitor.get("/api/special").status_code == 404
 	bakery.rewrite(

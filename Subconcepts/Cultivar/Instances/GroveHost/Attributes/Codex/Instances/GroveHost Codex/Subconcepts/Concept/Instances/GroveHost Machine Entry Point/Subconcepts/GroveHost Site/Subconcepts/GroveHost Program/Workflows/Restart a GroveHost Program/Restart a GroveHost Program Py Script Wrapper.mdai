@@ -1,6 +1,6 @@
 # Restart a GroveHost Program Py Script Wrapper
 
-Restart the `@GroveHost Program` for one `@Grove` to load the updated code.
+Restart the `@GroveHost Program` for one `@Grove` to replace its listener and load the packages now installed.
 
 ---
 
@@ -30,6 +30,8 @@ str
 ---
 
 ## Returns
+
+Changes to a route or its server need only a commit in the serving `@Grove`. A restart can interrupt a request and clears the counts that limit writes.
 
 On exit 0, the JSON object lists `primary_grove` and `unit` and uses `running` to indicate whether the unit is running after the restart.
 

@@ -1,13 +1,17 @@
 import asyncio
+import contextlib
+import fcntl
+import hashlib
 import importlib
 import json
 import multiprocessing
+import os
 import re
 import threading
 import time
 import traceback
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from multiprocessing.connection import Connection
 from pathlib import Path
 from typing import Any
@@ -15,7 +19,6 @@ from typing import Any
 import py_bootstrap
 
 
-_LOCAL_ADDRESS = "127.0.0.1"
 _SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 _ROUTE_SECONDS = 5.0
@@ -79,10 +82,8 @@ def run_in_child(
 	seconds: float = _ROUTE_SECONDS,
 ) -> tuple[str, str | None]:
 	context = multiprocessing.get_context("forkserver")
-	# The fork server holds `py_bootstrap` alone, which lets a child find a
-	# `@Py Module` by its programmatic name. Each child imports everything else
-	# itself, so it runs the code of the `@Web Builder Site`, and reads the
-	# `@Cultivar - Ecosystem`, as each stands.
+	# Each server and its fork server share the same committed copy.
+	# A route can still read the working data of the serving `@Grove`.
 	context.set_forkserver_preload(["py_bootstrap"])
 	receiver, sender = context.Pipe(duplex=False)
 	child = context.Process(
@@ -117,23 +118,59 @@ def run_in_child(
 # ---------------------------------------------------------------------------
 
 class _PostBound:
-	def __init__(self, clock: Callable[[], float]) -> None:
+	def __init__(self, clock: Callable[[], float], *, folder: Path | None = None) -> None:
 		self._clock = clock
-		# Each post let through inside the window, oldest first. It never
-		# holds more than `_POSTS_IN_ALL`, however many senders there are.
+		self._folder = folder
 		self._let_through: deque[tuple[float, str]] = deque()
 		self._lock = threading.Lock()
 
-	def lets_through(self, sender: str) -> bool:
+	def _allow(self, sender: str) -> bool:
 		now = self._clock()
-		with self._lock:
-			while self._let_through and self._let_through[0][0] <= now - _POST_WINDOW_SECONDS:
-				self._let_through.popleft()
-			own = sum(1 for _, other in self._let_through if other == sender)
-			if own >= _POSTS_PER_SENDER or len(self._let_through) >= _POSTS_IN_ALL:
+		while self._let_through and self._let_through[0][0] <= now - _POST_WINDOW_SECONDS:
+			self._let_through.popleft()
+		own = sum(1 for _, other in self._let_through if other == sender)
+		if own >= _POSTS_PER_SENDER or len(self._let_through) >= _POSTS_IN_ALL:
+			return False
+		self._let_through.append((now, sender))
+		return True
+
+	def lets_through(self, sender: str) -> bool:
+		if self._folder is None:
+			with self._lock:
+				return self._allow(sender)
+		# Every server behind this listener uses the same short history.
+		# Lock the read and the change together, even across two commits.
+		# Only equality within this run matters. Leave the address itself
+		# out of the shared history.
+		sender = hashlib.sha256(os.fsencode(self._folder) + b"\0" + sender.encode()).hexdigest()
+		history = self._folder / "posts.json"
+		with (self._folder / "posts.lock").open("a") as lock:
+			fcntl.flock(lock, fcntl.LOCK_EX)
+			self._let_through = deque(json.loads(history.read_text(encoding="utf-8"))) if history.exists() else deque()
+			if not self._allow(sender):
 				return False
-			self._let_through.append((now, sender))
+			staged = history.with_suffix(".new")
+			staged.write_text(json.dumps(list(self._let_through)), encoding="utf-8")
+			staged.replace(history)
 			return True
+
+
+@contextlib.contextmanager
+def _route_slot(folder: Path | None) -> Iterator[None]:
+	if folder is None:
+		yield
+		return
+	# A process gives up its place even if it dies inside a route.
+	while True:
+		for slot in range(_ROUTES_AT_ONCE):
+			with (folder / f"route-{slot}.lock").open("a") as lock:
+				try:
+					fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+				except BlockingIOError:
+					continue
+				yield
+				return
+		time.sleep(0.02)
 
 
 # ---------------------------------------------------------------------------
@@ -145,6 +182,7 @@ def build_app(
 	py_module_name: str,
 	run_route: Callable[..., tuple[str, str | None]] | None = None,
 	clock: Callable[[], float] | None = None,
+	program_folder: Path | None = None,
 ) -> Any:
 	# A child that `@Web Builder Route Server` forks runs its main file again, and with
 	# it `@Web Builder Route Server Py Module`, so Starlette is imported where the router is built.
@@ -154,14 +192,14 @@ def build_app(
 	from starlette.routing import Route
 
 	run_route = run_route or run_in_child
-	posts = _PostBound(clock or time.monotonic)
+	posts = _PostBound(clock or time.monotonic, folder=program_folder)
 	at_once = threading.BoundedSemaphore(_ROUTES_AT_ONCE)
 
 	def word(status: int) -> Response:
 		return JSONResponse({"error": _WORDS[status]}, status_code=status)
 
 	def run_bounded(*, function_name: str, request: dict) -> tuple[str, str | None]:
-		with at_once:
+		with at_once, _route_slot(program_folder):
 			return run_route(py_module_name=py_module_name, function_name=function_name, request=request)
 
 	async def body_of(request: Request) -> bytes | None:
@@ -180,7 +218,7 @@ def build_app(
 		if request.method not in ("GET", "POST") or not _SLUG.fullmatch(slug):
 			return word(404)
 		if request.method == "POST":
-			if not posts.lets_through(request.client.host if request.client else ""):
+			if not await asyncio.to_thread(posts.lets_through, request.client.host if request.client else ""):
 				return word(429)
 			body = await body_of(request)
 			if body is None:
@@ -233,9 +271,28 @@ def web_builder_site_py_module_name(web_builder_site: str, *, root: Path | None 
 	return py_lib_py_module.identifier_from_concept(py_module)
 
 
-def serve(*, web_builder_site: str, port: int) -> None:
+def serve(*, web_builder_site: str, port: int | None = None, socket_path: str | None = None) -> None:
 	py_module_name = web_builder_site_py_module_name(web_builder_site)
+	if (port is None) == (socket_path is None):
+		raise ValueError("Give the assigned port or the private socket")
+
+	if port is not None:
+		# Starting this service by hand gives it the same listener as the unit.
+		import grovehost_program_py_module
+
+		grovehost_program_py_module.serve(
+			service="web_builder_route_server_py_service",
+			arguments=["--web-builder-site", web_builder_site], port=port,
+		)
+		return
 
 	import uvicorn
 
-	uvicorn.run(build_app(py_module_name=py_module_name), host=_LOCAL_ADDRESS, port=port)
+	assert socket_path is not None
+	folder = Path(socket_path).parent
+	if folder.stat().st_uid != os.getuid() or folder.stat().st_mode & 0o077:
+		raise ValueError("The socket needs the private folder of the program listener")
+	app = build_app(py_module_name=py_module_name, program_folder=folder)
+	# The socket lives in the listener's private folder. Only the local
+	# entry point forwards the address of the visitor on this connection.
+	uvicorn.run(app, uds=socket_path, forwarded_allow_ips="*", ws="none", timeout_keep_alive=0)

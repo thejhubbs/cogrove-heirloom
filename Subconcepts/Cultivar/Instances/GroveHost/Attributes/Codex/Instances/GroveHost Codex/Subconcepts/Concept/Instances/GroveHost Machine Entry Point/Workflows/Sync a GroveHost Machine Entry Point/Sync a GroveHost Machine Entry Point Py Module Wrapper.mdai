@@ -157,7 +157,7 @@ If `entry_point_report` finds any part of the `@GroveHost Machine Entry Point` m
 
 Each served `@Grove` has one `@GroveHost Machine Entry Point - Site Config`, named and stored as `@GroveHost Machine Entry Point Standard - Site Config` specifies. Caddy replaces any incoming `X-GroveHost-Source` with the source the sync chose, removes the authorization header and forwards the page request to the reader on `@GroveHost Machine Entry Point Py Module Wrapper - SITE_SOCKET`. The reader applies `@GroveHost Site Standard - Declared Folder` to the commit it selects for this request. The configured hostname follows `@GroveHost Site Standard - Hostname`. Only local addresses carry the `http://` prefix in the configuration.
 
-If the `@Grove` runs a `@GroveHost Program`, Caddy forwards requests under `/api/` to `127.0.0.1` on the declared port and sends the other requests to the reader.
+If the `@Grove` runs a `@GroveHost Program`, Caddy forwards requests under `/api/` over a fresh connection to `127.0.0.1` on the declared port and sends the other requests to the reader.
 
 ### Password Hash
 
@@ -185,6 +185,6 @@ After Caddy accepts or rejects the proposed configuration, the sync sends one re
 
 After applying the configuration changes, the sync passes each served `@Grove` that runs a `@GroveHost Program` to `@Operating System Service Py Module Wrapper - sync_services` and stores the result in `units`. If Caddy rejects the proposed configuration during validation, the sync leaves every `@GroveHost Program` untouched and `units` is `None`.
 
-For each synchronized `@GroveHost Program`, `unit` is the name returned by `@Operating System Service Py Module Wrapper - service_name` and `running` is the result of `@Operating System Service Py Module Wrapper - service_runs`. The `port_answered` field is true if `ask` receives any HTTP status from `http://127.0.0.1:<port>/`.
+For each synchronized `@GroveHost Program`, `unit` is the name returned by `@Operating System Service Py Module Wrapper - service_name` and `running` is the result of `@Operating System Service Py Module Wrapper - service_runs`. The `port_answered` field is true if `ask` receives an HTTP status other than 503 from `http://127.0.0.1:<port>/`. The listener answers 503 when it cannot reach the selected server.
 
 For a `@GroveHost Program` that just started or restarted, the sync tries up to 20 times and calls `wait` for half a second between attempts. For any other synchronized `@GroveHost Program`, the sync tries once.

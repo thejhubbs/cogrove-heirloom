@@ -1,0 +1,68 @@
+# GroveHost Program Py Service Wrapper
+
+Keep the assigned port open and send each request to the declared service at the commit where that request began.
+
+---
+
+## Use
+
+```
+pycli grovehost_program_py_service
+	--service <service>
+	--arguments <arguments>
+	--port <port>
+```
+
+---
+
+## Arguments Table
+
+### service
+
+#### Description
+
+The `pycli` name of the declared `@Py Service`.
+
+#### Required
+
+#### Type
+
+str
+
+### arguments
+
+#### Description
+
+The startup arguments as a JSON list of strings. The listener supplies the socket.
+
+#### Required
+
+#### Type
+
+json.loads
+
+### port
+
+#### Description
+
+The port of `127.0.0.1` assigned to this `@GroveHost Program`.
+
+#### Required
+
+#### Type
+
+int
+
+---
+
+## Returns
+
+The listener stays up until stopped. An invalid declaration or a port already in use gives exit 1 and a JSON error. If the selected service cannot start, that request gets 503. A later request can start a service again.
+
+---
+
+## Basic Invocation
+
+```
+pycli grovehost_program_py_service --service serve_guest_book_py_service --arguments '["--book", "Guest Book"]' --port 18100
+```
