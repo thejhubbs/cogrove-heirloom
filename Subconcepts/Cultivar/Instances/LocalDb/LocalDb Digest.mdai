@@ -16,9 +16,9 @@ Each `@Database Table` takes its name from its `@Concept`.
 
 `@GroveDb Migrate` brings each `@Database Table` in line with its `@GroveDb Table`.
 
-### `@LocalDb Records` Is the Way to the Data
+### `@GroveDb Records` Is the Way to the Data
 
-An `@Agent` or `@Py Module` reads and writes a `@Database Table` through `@LocalDb Records`, so neither has to write SQL of its own.
+An `@Agent` or `@Py Module` reads and writes a `@Database Table` through `@GroveDb Records`, so neither has to write SQL of its own.
 
 #### Many Callers, One at a Time
 

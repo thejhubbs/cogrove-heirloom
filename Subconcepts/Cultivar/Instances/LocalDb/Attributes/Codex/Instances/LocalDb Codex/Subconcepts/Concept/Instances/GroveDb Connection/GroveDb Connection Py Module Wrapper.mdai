@@ -601,7 +601,7 @@ str
 
 ##### Description
 
-The condition a row must meet, per `@LocalDb Records - Filter`.
+The condition a row must meet, per `@GroveDb Records - Filter`.
 
 ##### Required
 
@@ -613,7 +613,7 @@ dict | None
 
 ##### Description
 
-A raw condition a row must also meet, per `@LocalDb Records - Where SQL`.
+A raw condition a row must also meet, per `@GroveDb Records - Where SQL`.
 
 ##### Type
 

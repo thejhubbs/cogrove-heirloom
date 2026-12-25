@@ -96,7 +96,7 @@ str
 
 ##### Description
 
-The condition a row must meet, per `@LocalDb Records - Filter`.
+The condition a row must meet, per `@GroveDb Records - Filter`.
 
 ##### Required
 

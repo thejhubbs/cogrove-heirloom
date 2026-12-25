@@ -12,7 +12,7 @@ import grovedb_lifecycle_py_module
 
 ## database
 
-`@GroveDb Connection`'s `transaction`, after `@GroveDb Migrate` creates a missing or empty database file. Each operation of `@LocalDb Records` and of `@GroveDb Lifecycle` opens the database here, except `@GroveDb Migrate` itself.
+`@GroveDb Connection`'s `transaction`, after `@GroveDb Migrate` creates a missing or empty database file. Each operation of `@GroveDb Records` and of `@GroveDb Lifecycle` opens the database here, except `@GroveDb Migrate` itself.
 
 ### Use
 
