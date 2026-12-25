@@ -29,7 +29,7 @@ _CRON_RUN_DATABASE_TABLE = "cron_run"
 TICK_ROW_KEY = "__tick__"
 _FACET_SLUG = "cron_schedule"
 
-# last_status vocabulary (see `@Cron Run LocalDb Table`).
+# last_status vocabulary (see `@Cron Run GroveDb Table`).
 _STATUS_SUCCESS = "success"
 STATUS_ERROR = "error"
 STATUS_RUNNING = "running"

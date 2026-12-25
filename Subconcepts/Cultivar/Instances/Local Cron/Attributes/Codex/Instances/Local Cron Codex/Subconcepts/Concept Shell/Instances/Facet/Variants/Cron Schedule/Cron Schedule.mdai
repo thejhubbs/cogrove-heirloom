@@ -76,4 +76,4 @@ A cron expression is read in the `@Machine - Time` of the `@Machine` that runs `
 
 ## Run-State
 
-Each schedule's last-fired time, status, and duration live in `cron_run`, the `@Database Table` that `@Cron Run LocalDb Table` declares, keyed by the stem of the owning `@Concept`. The `@Cron Schedule` *declares* the cadence; `@Cron Run` *keeps* what happened. `@Local Cron Tick` writes; `@Local Cron Status` reads.
+Each schedule's last-fired time, status, and duration live in `cron_run`, the `@Database Table` that `@Cron Run GroveDb Table` declares, keyed by the stem of the owning `@Concept`. The `@Cron Schedule` *declares* the cadence; `@Cron Run` *keeps* what happened. `@Local Cron Tick` writes; `@Local Cron Status` reads.
