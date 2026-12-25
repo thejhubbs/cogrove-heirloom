@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_rename_table_py_module
+import grovedb_rename_table_py_module
 ```
 
 ---

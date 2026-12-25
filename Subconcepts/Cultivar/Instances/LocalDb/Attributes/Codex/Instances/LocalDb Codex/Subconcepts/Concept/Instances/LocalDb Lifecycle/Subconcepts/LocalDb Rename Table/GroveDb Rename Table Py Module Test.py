@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 import localdb_connection_py_module
-import localdb_rename_table_py_module
+import grovedb_rename_table_py_module
 
 
 @pytest.fixture
@@ -32,7 +32,7 @@ def _query(path: Path, *, sql: str) -> list[tuple]:
 
 
 def test_rename_keeps_rows_ids_and_constraints(db) -> None:
-	result = localdb_rename_table_py_module.rename_table(database_table="note", new_name="memo")
+	result = grovedb_rename_table_py_module.rename_table(database_table="note", new_name="memo")
 
 	assert _query(db, sql='SELECT id, "title" FROM "memo" ORDER BY id') == [(1, "a"), (2, "b")]
 	assert _query(db, sql="SELECT seq FROM sqlite_sequence WHERE name = 'memo'") == [(3,)]
@@ -48,7 +48,7 @@ def test_an_empty_database_table_under_the_new_name_gives_way(db) -> None:
 	conn.execute('CREATE TABLE "memo" (id INTEGER PRIMARY KEY AUTOINCREMENT, "title" TEXT)')
 	conn.commit()
 	conn.close()
-	localdb_rename_table_py_module.rename_table(database_table="note", new_name="memo")
+	grovedb_rename_table_py_module.rename_table(database_table="note", new_name="memo")
 	assert _query(db, sql='SELECT COUNT(*) FROM "memo"') == [(2,)]
 
 
@@ -70,6 +70,6 @@ def test_refusals_change_nothing(db, database_table, new_name, message) -> None:
 	conn.commit()
 	conn.close()
 	with pytest.raises(ValueError, match=message):
-		localdb_rename_table_py_module.rename_table(database_table=database_table, new_name=new_name)
+		grovedb_rename_table_py_module.rename_table(database_table=database_table, new_name=new_name)
 	assert _query(db, sql='SELECT COUNT(*) FROM "note"') == [(2,)]
 	assert _query(db, sql='SELECT "x" FROM "busy"') == [("kept",)]
