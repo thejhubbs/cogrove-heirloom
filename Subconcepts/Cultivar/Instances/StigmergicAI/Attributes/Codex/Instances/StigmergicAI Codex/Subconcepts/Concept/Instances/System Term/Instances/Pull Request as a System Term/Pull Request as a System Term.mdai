@@ -6,7 +6,7 @@ A proposal to merge changes, together with the discussion and review of those ch
 
 ## Catch
 
-"pull request", "PR"
+"pull request", "PR", "merge request"
 
 ---
 
@@ -15,6 +15,8 @@ A proposal to merge changes, together with the discussion and review of those ch
 `@Staging Pull Request` names the page where a `@Staging Changeset` is proposed for the `@Staging Branch`.
 
 `@Version Control Forge - Pull Request` names any other such page, including one for a contribution from another `@Version Control Repository`.
+
+`@Forge Pull Request` is the interface a caller uses to open or update the proposal.
 
 ---
 

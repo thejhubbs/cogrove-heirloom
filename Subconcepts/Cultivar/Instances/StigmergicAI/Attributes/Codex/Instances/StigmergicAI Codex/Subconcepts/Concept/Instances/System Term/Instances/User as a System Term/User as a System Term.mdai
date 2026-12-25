@@ -12,9 +12,10 @@ A person who commissions software, puts it to use or benefits from what it does.
 
 ## `@Concept`s
 
-`@The User`, who a `@Grove` is for, and the one an `@Agent` talks to.
-`@Visitor`, who uses what a `@Grove` made.
-`@The Publisher`, who `@The System` comes from, and who decides what the `@Heirloom` holds.
+`@The User` is the person a `@Grove` is for and has the last word on what it should do.
+`@Visitor` uses what a `@Grove` made without working in the `@Grove` itself.
+`@The Publisher` is the person or business that supplies `@The System` and decides what the `@Heirloom` holds.
+`@Cultivar Brand Standard - Position - Audience` describes who a `@Cultivar` addresses and when they encounter it.
 
 ---
 

@@ -6,16 +6,20 @@ A test of whether something meets a requirement.
 
 ## Catch
 
-"check"
+"check", "test", "verify", "validate"
 
 ---
 
 ## `@Concept`s
 
-`@Forge Check`, where it is the feature the host supplies.
-`@Remote Quality Gate`, where it is the `@Quality Gate` run on the `@Remote Repository`.
-`@Check a Grove`, where it is the `@Workflow` that reads what a `@Grove` needs.
-`@Quality Gate - Check`, where it is one rule that an `@Instance` of `@Quality Gate` holds the `@Cultivar - Ecosystem` to.
+`@Workflow Standard - Verb Table - Check` gives the verb for an action that reports pass or fail.
+`@Check a Grove` reports what a `@Grove` needs to work.
+`@Quality Gate - Check` tests one rule.
+`@Quality Gate` gives the verdict across all the rules it tests.
+`@Remote Quality Gate` runs those tests on the `@Remote Repository`.
+`@Forge Check` reads the host's result for a particular change.
+`@Executable Test` checks that code gives the expected result in a particular case.
+`@Linter` reports where files break rules it can check mechanically.
 
 ---
 

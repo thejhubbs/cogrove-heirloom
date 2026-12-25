@@ -6,7 +6,7 @@ A way of naming something so a reader or a program can find it.
 
 ## Catch
 
-"reference", "referenced", "referencing", "referenceable", "referential", "cross-reference", "ref"
+"reference", "referenced", "referencing", "referenceable", "referential", "cross-reference", "ref", "link", "citation"
 
 ---
 
@@ -18,6 +18,7 @@ A way of naming something so a reader or a program can find it.
 `@Concept Reference Standard - Same File Mdai Heading`, where it names an `@Mdai Heading` of its own file, as `## <Heading>`, with no `@`.
 `@Prose Standard - Naming a Concept - Part of the Sentence`, where it is tacked onto a sentence that is already whole, as a citation.
 `@Concept - Programmatic Name`, where it is a name in code, as an import or a `pycli` call names an `@Executable`.
+`@AI Chat - Link` opens a conversation with a prompt already filled in.
 
 ---
 
