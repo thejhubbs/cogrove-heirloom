@@ -28,10 +28,6 @@ Gives any `@Concept` a place to keep what it gathers as data, so that it asks fo
 
 What good `@Code` and good `@Prose` mean apart from any syntax, kept in one place so that each `@Language` begins from them and works none of it out again.
 
-### `@Local Cron`
-
-Runs the recurring work of a `@Grove` with nobody there to start it, on a cadence written beside the work, and makes up what was missed while the `@Machine` slept.
-
 ### `@MachineAI`
 
 `@MachineAI` lets `@The User` put any `@Machine` they can access to any use, and keeps a `@Grove` working the same way on every `@Machine`, so neither `@The User` nor any other `@Cultivar` needs to know what differs from one `@Machine` to the next.
