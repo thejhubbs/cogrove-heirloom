@@ -122,7 +122,7 @@ A `@Concept` declares its own `@Database Table` in a `@LocalDb Table`. Use `@Loc
 
 #### Seeing What a `@Database Table` Holds
 
-`@LocalDb Get List Py Script Wrapper` lists the rows of a `@Database Table` from the terminal.
+`@GroveDb Get List Py Script Wrapper` lists the rows of a `@Database Table` from the terminal.
 
 ### `@MachineAI Router`
 
