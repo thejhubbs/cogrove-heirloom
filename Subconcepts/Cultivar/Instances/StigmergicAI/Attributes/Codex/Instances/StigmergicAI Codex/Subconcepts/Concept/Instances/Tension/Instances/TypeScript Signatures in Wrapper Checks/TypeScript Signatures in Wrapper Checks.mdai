@@ -42,7 +42,7 @@ For every signature the `@Grove` allows, a writer can find out whether the `@Exe
 
 ### A Writer Can Use the Language
 
-A named argument under Code Shape in `Ts File Standard.mdai` can take a default from another argument. TypeScript lets the writer use a comparison there.
+A named argument under `@Ts File Standard - Code Shape` can take a default from another argument. TypeScript lets the writer use a comparison there.
 
 ### A Caller Can Trust the Description
 
@@ -52,7 +52,7 @@ Under `@Executable Module Wrapper - Public Surface - Function Entry`, the argume
 
 ## The Collision
 
-TypeScript accepted both `singular = count === 1` and `singular = count < 2` as defaults for a boolean option. In `Ts Gate Py Module.py`, `_signatures` read the first and reported an unclosed parenthesis for the second. `_matching` was still waiting for a `>`.
+TypeScript accepted both `singular = count === 1` and `singular = count < 2` as defaults for a boolean option. In `@Ts Gate Py Module`, `_signatures` read the first and reported an unclosed parenthesis for the second. `_matching` was still waiting for a `>`.
 
 Could the compiler read the signature and leave `@Executable Module Wrapper Py Module` to judge the agreement?
 

@@ -24,4 +24,10 @@ Each truth on a card stands on its own. A shortfall shows where a promise goes u
 
 Each card is an `@Instance` of `@Tension` or of another card. A child makes clear what its parent can learn from it.
 
-The name and `@Mdai Definition` still fit if the proposed remedy changes. A card names the affected work so a reader can find the card from there. Whoever writes it keeps private details out of shared history.
+The name and `@Mdai Definition` still fit if the proposed remedy changes. Whoever writes the card keeps private details out of shared history.
+
+### Naming the Affected Work
+
+A card names the affected work by `@Concept Reference` so a reader looking up what names that work can find the card. The work can belong to any `@Cultivar` in the `@Grove`.
+
+When a card makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`. Whoever removes the last use anywhere in `@StigmergicAI` removes the declaration too.

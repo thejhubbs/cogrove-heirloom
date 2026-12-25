@@ -1,12 +1,12 @@
 # Naming a Concept Without Depending on Its Cultivar
 
-How can readers follow a `@Tension` to the `@Concept` it concerns and back without changing what `@AIC` depends on?
+A `@Tension` can name any `@Concept` without changing what `@AIC` depends on. How does someone starting at that `@Concept` know to look for the card?
 
 ---
 
 ## Knowledge
 
-`@The User` gave this as the main reason the `@Backlog Item File Template` turns off `@Concept Reference` checks. `@CoGrove Gate` skips the file when checking `@Cultivar - Uses`. The same directive keeps `@Mdai Linter` from checking whether the names resolve.
+`@The User` wanted a `@Backlog Item` in `@AIC` to name work anywhere in the `@Grove`. That was the main reason the `@Backlog Item File Template` turned off `@Concept Reference` checks. `@CoGrove Gate` skips the file when checking `@Cultivar - Uses`. The same directive keeps `@Mdai Linter` from checking whether the names resolve.
 
 At `1efad4e2`, naming the TypeScript check directly on the card now called `@What Remains After the Work Lands` produced four `undeclared-use` findings. At `d06b16a2`, the reader could reach the check through two backlog cards. The same check now appears under `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See` and `@Generated Indexes Take a Second Commit - The Collision - TypeScript Tools Can Work From an Ignored Map`.
 
@@ -14,7 +14,7 @@ At `1efad4e2`, naming the TypeScript check directly on the card now called `@Wha
 
 ## Simplicity
 
-The TypeScript check could change what the reader should do about the map. What would stop working in `@AIC` itself if that check went away?
+The map investigation depends on how the TypeScript check works. Under `@Tension Standard - Keeping the Card - Naming the Affected Work`, the card belongs to `@StigmergicAI`, which declares `@Ts`. `@AIC` can use `@StigmergicAI` without taking on the uses of each card.
 
 ---
 
@@ -28,4 +28,4 @@ In a copy of the backlog card now called `@The System Is Its Last Commit`, chang
 
 `@Tension - Promises - Understanding` asks for someone starting at an affected `@Concept` to find the `@Tension` in time to act on it. Try starting at the TypeScript check and looking for the open question about the map.
 
-How can the reader follow the connection both ways while `@Cultivar - Uses` still tells them what `@AIC` needs to work?
+Looking up what names the check brings up the card. What would lead a reader who came to change the check to make that lookup before changing it?
