@@ -375,6 +375,12 @@ def _check_venv(root: Path) -> dict:
 		problems.append(f"{name} {detail} ({', '.join(dict.fromkeys(files))})")
 	if problems:
 		return problem("; ".join(problems))
+	local = root / ".venv/bin/pycli_launcher.py"
+	if not local.is_file() or local.is_symlink():
+		return problem(f"{local} is missing or is a symbolic link", status=_WARN)
+	source = py_lib_py_module.CommittedFiles(root=root)
+	if local.read_bytes() != source.read_text(root / _LAUNCHER_NAME).encode("utf-8"):
+		return problem(f"{local} differs from {_LAUNCHER_NAME} at {source.commit[:12]}", status=_WARN)
 	return _result("venv", status=_OK, detail=f".venv current with {len(tokens)} declared requirement(s)")
 
 

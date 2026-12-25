@@ -24,7 +24,7 @@ The `@Grove` a new one is planted from: a folder on the `@Machine`, or the link 
 
 ## Steps
 
-What the plant does, in order. Each `@Py Script` run in the new `@Grove` goes through that `@Grove`'s own `py_entry.py` as a subprocess, so the planted copy is what gets tested.
+Each step starts a new call under `@Py CLI - Starting a New Call`. The caller supplies the launcher. The new `@Grove` supplies the current commit and, once installed, its own Python.
 
 ### Clean Source
 
@@ -62,7 +62,7 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 ### Move Test
 
-Rename the folder, run `@Prepare an Agent` there through `pycli`, then rename it back.
+Rename the folder, start `@Prepare an Agent` there through the caller’s launcher, then rename it back.
 
 ### Each Participating `@Concept`
 

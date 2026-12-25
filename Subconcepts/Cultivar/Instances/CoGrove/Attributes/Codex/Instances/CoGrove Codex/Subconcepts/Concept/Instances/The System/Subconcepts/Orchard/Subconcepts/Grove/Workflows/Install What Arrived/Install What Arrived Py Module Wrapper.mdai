@@ -184,7 +184,7 @@ list[dict]
 
 ## install_what_arrived
 
-Take each step of `@Install What Arrived` in the `@Grove` at `root`, each through the `@Grove`'s own `py_entry.py` in a process of its own. Where the install fails, the steps of each `@Cultivar` are held as one.
+Start each step of `@Install What Arrived` through `@Create a Grove Py Module Wrapper - run_py_script` in `root`. Each new call takes the current commit there, even after a merge in the caller’s own folder. Where the install fails, the steps of each `@Cultivar` are held as one.
 
 ### Use
 

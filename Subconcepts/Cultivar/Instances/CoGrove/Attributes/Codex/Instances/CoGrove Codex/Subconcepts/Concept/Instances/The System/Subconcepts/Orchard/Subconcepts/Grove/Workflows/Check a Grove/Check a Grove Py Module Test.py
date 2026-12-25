@@ -14,6 +14,7 @@ import orchard_py_module
 
 import check_a_grove_py_module
 import version_control_py_module
+import version_control_repository_py_module
 
 
 pytestmark = pytest.mark.usefixtures("dependency_sections")
@@ -301,6 +302,35 @@ def test_venv_fails_when_missing(tmp_path: Path) -> None:
 	assert "install_dependencies_py_script" in result["detail"]
 
 
+def _install_venv_launcher(root: Path) -> Path:
+	version_control_repository_py_module.start_repository("dev", root=root)
+	launcher = root / "pycli_launcher.py"
+	launcher.write_text("# Grove Python launcher 1\n", encoding="utf-8")
+	version_control_py_module.commit_paths([launcher.name], message="Record the launcher", root=root)
+	local = root / ".venv/bin/pycli_launcher.py"
+	local.parent.mkdir(parents=True)
+	local.write_bytes(launcher.read_bytes())
+	return local
+
+
+def test_venv_warns_when_the_local_launcher_needs_installing(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(check_a_grove_py_module.install_dependencies_py_module, "venv_python", lambda root: root)
+	monkeypatch.setattr(check_a_grove_py_module.install_dependencies_py_module, "venv_usable", lambda root: True)
+	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
+	(tmp_path / "requirements.lock").write_text("# declared:\n", encoding="utf-8")
+	local = _install_venv_launcher(tmp_path)
+	working = tmp_path / "pycli_launcher.py"
+	working.write_text("# draft\n", encoding="utf-8")
+	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
+	local.write_bytes(working.read_bytes())
+	stale = check_a_grove_py_module._check_venv(tmp_path)
+	assert stale["status"] == "warn" and "differs" in stale["detail"]
+	local.unlink()
+	missing = check_a_grove_py_module._check_venv(tmp_path)
+	assert missing["status"] == "warn" and str(local) in missing["detail"]
+	assert "install_dependencies_py_script" in missing["detail"]
+
+
 def test_venv_warns_on_a_stale_lock(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(check_a_grove_py_module.install_dependencies_py_module, "venv_python", lambda root: root)
 	monkeypatch.setattr(check_a_grove_py_module.install_dependencies_py_module, "venv_usable", lambda root: True)
@@ -309,6 +339,7 @@ def test_venv_warns_on_a_stale_lock(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "requirements.lock").write_text("# declared: pytest\n", encoding="utf-8")
 	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == check_a_grove_py_module._WARN
 	(tmp_path / "requirements.lock").write_text("# declared:\n", encoding="utf-8")
+	_install_venv_launcher(tmp_path)
 	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == check_a_grove_py_module._OK
 
 
@@ -332,6 +363,7 @@ def test_a_lock_alone_cannot_supply_a_missing_or_incompatible_distribution(tmp_p
 		assert result["status"] == "fail"
 		for part in ("croniter", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
 			assert part in result["detail"]
+	_install_venv_launcher(tmp_path)
 	held["croniter"] = "6.2.4"
 	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
 
@@ -501,7 +533,12 @@ def test_the_grove_still_checks_itself_without_participants(monkeypatch) -> None
 		"commands", "python venv", "launcher", "git", "git identity", "venv", "probe caches", "node modules",
 	}
 	assert statuses["git"] != "fail"
-	assert statuses["venv"] == statuses["probe caches"] == statuses["node modules"] == "ok"
+	assert statuses["probe caches"] == statuses["node modules"] == "ok"
+	# An older environment can still run this check before its next install.
+	if statuses["venv"] == "warn":
+		assert ".venv/bin/pycli_launcher.py" in next(item["detail"] for item in report["checks"] if item["name"] == "venv")
+	else:
+		assert statuses["venv"] == "ok"
 
 
 def test_collection_failure_names_the_gap_and_keeps_the_builtin_results(monkeypatch) -> None:

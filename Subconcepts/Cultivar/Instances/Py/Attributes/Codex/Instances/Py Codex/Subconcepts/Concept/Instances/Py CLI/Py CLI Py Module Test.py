@@ -361,7 +361,7 @@ def test_the_commit_cannot_change_between_finding_the_folder_and_reading_the_ent
 	test_grove: Path, monkeypatch, capfd
 ) -> None:
 	first = version_control_py_module.current_commit()
-	read = pycli_launcher._read_entry
+	read = pycli_launcher.read_entry
 
 	def advance(root, *, commit):
 		assert root == test_grove and commit == first
@@ -370,7 +370,7 @@ def test_the_commit_cannot_change_between_finding_the_folder_and_reading_the_ent
 		return read(root, commit=commit)
 
 	with monkeypatch.context() as patch:
-		patch.setattr(pycli_launcher, "_read_entry", advance)
+		patch.setattr(pycli_launcher, "read_entry", advance)
 		assert pycli_launcher.main(["-C", str(test_grove), "operating_system_py_script", "--help"]) == 0
 	assert "operating_system_py_script" in capfd.readouterr().out
 	assert pycli_launcher.main(["-C", str(test_grove), "operating_system_py_script", "--help"]) == 1
@@ -548,6 +548,35 @@ def test_a_service_can_still_import_its_version_while_stopping(test_grove: Path)
 			out, err = running.communicate(timeout=20)
 	assert running.returncode == 0, err
 	assert json.loads(out) == ["first", first, second]
+	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+@pytest.mark.skipif(os.name != "posix", reason="The launcher receives SIGALRM on Unix")
+def test_a_timeout_stops_the_command_and_removes_its_copy(test_grove: Path, monkeypatch) -> None:
+	_install_python(test_grove)
+	service = _scratch_service(
+		test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Py",
+		text=(
+			"import os, signal, time\n"
+			"signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+			"print(os.getpid(), flush=True)\n"
+			"time.sleep(30)\n"
+		),
+	)
+	version_control_py_module.commit_paths([py_lib_py_module.grove_path(service.parent)], message="Wait for the timeout")
+	# Let the command itself start before the clock runs out, even on a slow machine.
+	communicate = subprocess.Popen.communicate
+	started = []
+
+	def expire(running, *, timeout):
+		started.append(int(running.stdout.readline()))
+		return communicate(running, timeout=timeout)
+
+	monkeypatch.setattr(subprocess.Popen, "communicate", expire)
+	with pytest.raises(subprocess.TimeoutExpired):
+		py_cli_py_module.run_command("scratch_tool_py_service", root=test_grove, python=Path(sys.executable), timeout=0.01)
+	with pytest.raises(ProcessLookupError):
+		os.kill(started[0], 0)
 	assert not any((test_grove / ".cache/pycli").iterdir())
 
 

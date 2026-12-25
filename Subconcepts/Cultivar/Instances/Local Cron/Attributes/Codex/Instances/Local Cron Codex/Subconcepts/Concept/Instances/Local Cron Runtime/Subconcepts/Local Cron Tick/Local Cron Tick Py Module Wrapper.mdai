@@ -139,7 +139,7 @@ The job runner type `dispatch_function` takes: called with a `py_cli_command`, i
 
 ## default_dispatch
 
-The real job runner: run the `@Py Script` of this `@Grove` that `py_cli_command` names, in the environment of `@Local Cron Tick Standard - Job Environment`, and return its exit code and combined output.
+Start `py_cli_command` through `@Py CLI Py Module Wrapper - run_command` in the working `@Grove` with the `@Local Cron Tick Standard - Job Environment`. Return its exit code and combined output.
 
 ### Use
 

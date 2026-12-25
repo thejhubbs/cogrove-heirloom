@@ -38,6 +38,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	root = tmp_path / "grove"
 	root.mkdir()
 	_git("init", "-q", "--initial-branch=main", root=root)
+	_write(root / "py_entry.py", text="# Grove Python entry 1\n")
 	_write(root / ".gitignore", text="**/Artifacts/\n/.worktrees/\nnode_modules/\n")
 	_write(root / f"{_KEPT}/Kept.mdai", text="# Kept\n")
 	_git("add", "-A", root=root)

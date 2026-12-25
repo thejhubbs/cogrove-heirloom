@@ -131,7 +131,7 @@ Raises `ValueError` before writing anything if the service name is invalid or an
 
 ## service_kind
 
-Return the `@Operating System Service - Kind` shared by all `@GroveHost Program`s in `orchard`. Each `@Grove` runs its `py_entry.py` with its own Python.
+Return the `@Operating System Service - Kind` shared by all `@GroveHost Program`s in `orchard`. Each `@Grove` starts the launcher with its own Python under `@GroveHost Program Standard - Unit`.
 
 ### Use
 

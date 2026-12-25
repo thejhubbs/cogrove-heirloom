@@ -152,7 +152,7 @@ def test_the_words_of_a_grovehost_program(machine: _Machine) -> None:
 	machine.write("Guest Book", arguments=["--book", "Guest Book"])
 	declared = grovehost_program_py_module.declared_grovehost_program(machine.guest_book)
 	assert declared is not None
-	assert grovehost_program_py_module.service_kind(machine.orchard).command == (".venv/bin/python", "py_entry.py")
+	assert grovehost_program_py_module.service_kind(machine.orchard).command == (".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py")
 	assert grovehost_program_py_module.service_words(declared) == [
 		"serve_guest_book_py_service", "--book", "Guest Book", "--port", "18100"
 	]

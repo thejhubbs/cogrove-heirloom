@@ -1,7 +1,9 @@
 import difflib
 import os
+import signal
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -91,6 +93,44 @@ def suggest(name: str, *, py_cli_commands: list[PyCliCommand]) -> list[str]:
 	return difflib.get_close_matches(
 		name, [s.name for s in py_cli_commands], n=3, cutoff=0.5
 	)
+
+
+def run_command(
+	name: str,
+	*,
+	root: Path,
+	python: Path,
+	args: Sequence[str] = (),
+	path: str | None = None,
+	timeout: float | None = None,
+) -> subprocess.CompletedProcess[str]:
+	# Keep this call's launcher until the next call finishes. The working
+	# folder alone tells it where to choose a commit and an interpreter.
+	launcher = py_bootstrap.CODE_FOLDER / "pycli_launcher.py"
+	# Consume the launcher options here, so even a name starting with
+	# a dash goes on to dispatch in this folder.
+	command = [str(python), "-I", str(launcher), "-C", ".", name, *args]
+	env = dict(os.environ)
+	for key in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX", "VIRTUAL_ENV"):
+		env.pop(key, None)
+	env["PYTHONUTF8"] = "1"
+	if path:
+		env["PATH"] = path
+	with subprocess.Popen(
+		command, cwd=root, env=env, stdin=subprocess.DEVNULL,
+		stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+		text=True, encoding="utf-8", errors="replace",
+	) as running:
+		try:
+			out, err = running.communicate(timeout=timeout)
+		except subprocess.TimeoutExpired:
+			# Killing the launcher alone would leave the command running.
+			if os.name == "posix":
+				running.send_signal(signal.SIGALRM)
+			else:
+				running.kill()
+			raise
+	return subprocess.CompletedProcess(command, running.returncode, stdout=out, stderr=err)
 
 
 def child_env() -> dict[str, str]:

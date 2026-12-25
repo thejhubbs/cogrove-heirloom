@@ -84,6 +84,8 @@ dict
 
 `plant` raises `PlantAWorkGroveError` before writing anything if `name` is invalid for a `@Work Grove`, the `@Grove - Primary` lacks the `@Staging Branch` needed for an ordinary `@Work Grove`, the expected `@Version Control Branch` exists without its `@Work Grove` or something else occupies the `@Folder`.
 
+The launcher checks `py_entry.py` at the starting commit before opening a new `@Work Grove`. On a rerun it checks the current commit there. A missing or unrecognized entry raises `PlantAWorkGroveError` before copying settings.
+
 `PlantAWorkGroveError` includes the error from any step that fails after the `@Work Grove` exists and explains how to finish by rerunning `plant`. If `check_a_grove_py_script` returns `ok` as false, `plant` reports the result without raising an exception.
 
 ---

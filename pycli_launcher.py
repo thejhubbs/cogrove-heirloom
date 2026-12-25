@@ -1,8 +1,8 @@
 # Grove Python launcher 1
 """Locate one `@Grove` and start its committed Python entry.
 
-Installed once per `@Machine`. Everything after the first read, including
-which Python and which commands to use, belongs to the selected commit.
+A caller can carry this file or use an installed copy. After the first read,
+the selected commit chooses the interpreter and commands.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def _worktree(start: Path, *, revision: str) -> tuple[Path, str]:
 	return Path(folder).resolve(), commit
 
 
-def _read_entry(root: Path, *, commit: str) -> bytes:
+def read_entry(root: Path, *, commit: str) -> bytes:
 	read = subprocess.run(
 		["git", "-C", str(root), "cat-file", "blob", f"{commit}:py_entry.py"],
 		capture_output=True,
@@ -70,7 +70,7 @@ def _run(forwarded: list[str], *, start: Path, from_clone: str | None = None) ->
 		if from_clone is not None and not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", from_clone):
 			raise RuntimeError("start in the clone with its full commit id")
 		root, commit = _worktree(start, revision=from_clone or "HEAD")
-		source = _read_entry(root, commit=commit)
+		source = read_entry(root, commit=commit)
 		# Importing py_entry by name here would execute the saved file.
 		entry = {"__name__": "py_entry"}
 		exec(compile(source, f"{commit}:py_entry.py", "exec"), entry)

@@ -91,13 +91,15 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 		if child is None:
 			raise SystemExit(128 + signum)
 		try:
-			os.killpg(child.pid, signum)
+			# A new call that runs past its deadline has no time left to
+			# shut down. Kill its group and let the launcher remove the copy.
+			os.killpg(child.pid, signal.SIGKILL if signum == signal.SIGALRM else signum)
 		except ProcessLookupError:
 			pass
 
 	previous = {}
 	if os.name == "posix" and threading.current_thread() is threading.main_thread():
-		for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+		for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGALRM):
 			previous[sig] = signal.signal(sig, forward)
 	try:
 		with TemporaryDirectory(dir=calls) as run:

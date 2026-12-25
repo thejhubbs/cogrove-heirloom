@@ -7,6 +7,7 @@ import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import py_bootstrap
 
@@ -563,6 +564,20 @@ def _is_network_failure(result: subprocess.CompletedProcess[str]) -> bool:
 # Install
 # ---------------------------------------------------------------------------
 
+def _install_launcher(root: Path) -> None:
+	# A timer or service can start while this install runs, long after the
+	# call that set it up has gone. Replace the whole file in one step.
+	launcher = root / ".venv/bin/pycli_launcher.py"
+	source = py_lib_py_module.CommittedFiles(root=root)
+	data = source.read_text(root / launcher.name).encode("utf-8")
+	if not launcher.is_symlink() and launcher.is_file() and launcher.read_bytes() == data:
+		return
+	with TemporaryDirectory(dir=launcher.parent) as staging:
+		copy = Path(staging) / launcher.name
+		copy.write_bytes(data)
+		copy.replace(launcher)
+
+
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
 	with heading_hook_py_module.one_scan():
@@ -604,6 +619,7 @@ def install(root: Path | None = None) -> dict:
 	else:
 		_fresh(root, declarations=declarations, tokens=tokens)
 		mode = "fresh"
+	_install_launcher(root)
 	package_json_written = _write_package_json(root, text=package_json_text)
 	_run_npm(root, args=_NPM_INSTALL_LOCKED if heirloom else _NPM_INSTALL)
 	return {

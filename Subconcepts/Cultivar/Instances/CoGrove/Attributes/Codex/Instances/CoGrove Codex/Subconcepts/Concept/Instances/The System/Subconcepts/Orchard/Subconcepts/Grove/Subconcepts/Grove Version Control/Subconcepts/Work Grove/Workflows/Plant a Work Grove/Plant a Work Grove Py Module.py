@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 import py_bootstrap
+import pycli_launcher
 
 import artifact_history_py_module
 import install_what_arrived_py_module
@@ -50,13 +51,21 @@ def _add_worktree(*, grove: Path, folder: Path, work_grove_branch: str, source: 
 			raise PlantAWorkGroveError(f"{folder} is registered and gone. Retire this `@Work Grove` before planting again.")
 		held = version_control_branch_py_module.branch_commit(work_grove_branch, root=grove)
 		common = version_control_py_module.common_commit(left=held, right=start, root=grove) if held else None
-		if common is None:
+		if held is None or common is None:
 			raise PlantAWorkGroveError(f"Cannot find the starting commit of {work_grove_branch}")
+		pycli_launcher.read_entry(folder, commit=held)
 		return common, True
 	if folder.exists():
 		raise PlantAWorkGroveError(f"{folder} is in the way and is not a `@Work Grove`")
 	if version_control_branch_py_module.branch_commit(work_grove_branch, root=grove) is not None:
 		raise PlantAWorkGroveError(f"{work_grove_branch} already exists with no `@Work Grove`. Choose another name")
+	# Once opened, the branch keeps this commit even after the source moves on.
+	# Check it before planting a folder its install cannot run in.
+	try:
+		pycli_launcher.read_entry(source, commit=start)
+	except RuntimeError as exc:
+		origin = "HEAD" if trial else _STAGING_BRANCH
+		raise PlantAWorkGroveError(f"Cannot plant from {origin} in {source}. {exc}") from exc
 	_step(f"{folder.name}: opening {work_grove_branch} at {start}")
 	version_control_worktree_py_module.open_worktree(folder, name=work_grove_branch, commit=start, root=grove)
 	return start, False

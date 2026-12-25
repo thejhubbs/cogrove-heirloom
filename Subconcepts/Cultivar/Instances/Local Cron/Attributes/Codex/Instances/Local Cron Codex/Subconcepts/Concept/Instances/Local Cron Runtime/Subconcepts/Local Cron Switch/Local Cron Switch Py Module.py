@@ -8,11 +8,6 @@ import py_lib_py_module
 _TICK_PY_SCRIPT = "local_cron_tick_py_script"
 _TIMER_NAME = "CoGrove Local Cron:"
 
-def _require_venv_python(path: Path) -> Path:
-	if not path.is_file():
-		raise ValueError(f"{path} not found; run install_dependencies_py_script.")
-	return path
-
 def _require_primary_grove(root: Path) -> None:
 	# A tick in a `@Work Grove` would be a second scheduler, firing each schedule again.
 	if py_lib_py_module.is_work_grove(root=root):
@@ -40,11 +35,15 @@ def set_switch(*, on: bool, root: Path | None = None) -> dict:
 	root = Path(root or py_bootstrap.GROVE_FOLDER_ROOT).resolve()
 	if on:
 		_require_primary_grove(root)
-		python = _require_venv_python(root / ".venv/bin/python")
+		python = root / ".venv/bin/python"
+		launcher = root / ".venv/bin/pycli_launcher.py"
+		for path in (python, launcher):
+			if not path.is_file():
+				raise ValueError(f"{path} not found. Run install_dependencies_py_script.")
 		operating_system_timer_py_module.turn_timer_on(
 			_timer_name(root),
 			folder=root,
-			command_line=[str(python), "py_entry.py", _TICK_PY_SCRIPT],
+			command_line=[str(python), "-I", str(launcher), _TICK_PY_SCRIPT],
 		)
 	else:
 		operating_system_timer_py_module.turn_timer_off(_timer_name(root))

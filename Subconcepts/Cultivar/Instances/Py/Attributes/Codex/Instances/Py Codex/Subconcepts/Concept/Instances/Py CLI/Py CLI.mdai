@@ -119,6 +119,22 @@ The launcher waits for the `@Py Script` or `@Py Service` to exit before removing
 
 ---
 
+## Starting a New Call
+
+Each new `## Command` begins at `## Grove Resolution`, even when both calls work in the same folder. Give the launcher the destination. A commit made since the caller started is already available there. The caller keeps using its own version.
+
+When the caller waits, `@Py CLI Py Module Wrapper - run_command` runs `python -I` on the caller’s copy of `pycli_launcher.py` in the destination folder. It clears the caller’s Python import path first. `@Create a Grove Py Module Wrapper - run_py_script` uses this for each step of `@Install What Arrived` after a merge.
+
+A start that can outlive the caller needs a lasting path. `@Install Dependencies - Virtualenv` puts the launcher beside the Python of that `@Grove`. Start it from the `@Grove` `@Folder - Root`.
+
+```text
+.venv/bin/python -I .venv/bin/pycli_launcher.py <py_cli_command> [args...]
+```
+
+That file holds only the launcher. Each start reads the entry at the current commit. After a change to the launcher itself, repeat `@Install Dependencies` in each affected folder.
+
+---
+
 ## Extension Consumer Contract
 
 `@CoGrove IDE Extension - Assets Table - Bundle Script` includes `pycli_launcher.py` as text in the installed extension. The extension passes that text to `python -I -c` as one argument. The editor needs Python and `@Git` on PATH. It can run without an installed `pycli`.
@@ -185,4 +201,4 @@ Identifies the working folder, code folder and commit in each process. Finds eac
 
 #### Description
 
-The `pycli` console script that `## Install` copies into site-packages.
+The launcher that `## Install` copies into site-packages. `## Starting a New Call` uses the same file from the running copy or the local `.venv`. Its `read_entry` checks the first line of the committed entry before returning the file.

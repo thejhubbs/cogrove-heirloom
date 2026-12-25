@@ -44,7 +44,7 @@ The service limits how often a `@Visitor` can send requests because the `@GroveH
 
 ## Unit
 
-Each `@GroveHost Program - Unit` is an `@Operating System Service` that uses the `@Grove`'s own Python to run its `py_entry.py`. All `@GroveHost Program`s in an `@Orchard` share one `@Operating System Service - Kind`. The `@Operating System Service - Words` are the service name, each argument, then `--port` and the port number.
+Each `@GroveHost Program - Unit` is an `@Operating System Service` that runs `.venv/bin/python -I .venv/bin/pycli_launcher.py` in the serving `@Grove`. `@Install Dependencies - Virtualenv` supplies both files. Each start takes the current commit there under `@Py CLI - Grove Resolution`. All `@GroveHost Program`s in an `@Orchard` share one `@Operating System Service - Kind`. The `@Operating System Service - Words` are the service name, each argument, then `--port` and the port number.
 
 `@Sync a GroveHost Machine Entry Point` runs a `@GroveHost Program` for each `@Grove` that is served and declares one. The sync leaves a running `@GroveHost Program` alone when its declaration is unchanged, so ask for `@Restart a GroveHost Program` after changing the code of a `@GroveHost Program` or a package it uses.
 

@@ -12,7 +12,7 @@ import operating_system_service_py_module
 
 ## ServiceKind
 
-Frozen `name`, `title`, `orchard` and `command`, for one `@Operating System Service - Kind`. `name` is lowercase words joined by hyphens, and names each file and service of the kind. `title` is how the kind is said in prose. `orchard` is the `@Orchard` `@Folder - Root` that holds each `@Grove`. `command` is the program and what it is always started on, each a path from the `@Grove` `@Folder - Root`, and the `@Operating System Service - Words` follow it.
+Frozen `name`, `title`, `orchard` and `command`, for one `@Operating System Service - Kind`. `name` is lowercase words joined by hyphens, and names each file and service of the kind. `title` is how the kind is said in prose. `orchard` is the `@Orchard` `@Folder - Root` that holds each `@Grove`. `command` holds the program and the arguments that stay the same for every start. Each path starts at the `@Grove` `@Folder - Root`. An option beginning with `-` passes through as written. The `@Operating System Service - Words` follow them.
 
 ---
 

@@ -18,6 +18,8 @@ A job whose tick stopped before noting how it went is written as an abandoned `e
 
 ## Job Environment
 
+Each job starts a new call under `@Py CLI - Starting a New Call`. A commit made since the tick began can supply the code of the next job. The tick finishes on its original version.
+
 A job runs with the `PATH` of the login shell of `@The User`, read each time it fires. When the login shell gives no `PATH`, a job keeps the `PATH` of its tick.
 
 A folder a job needs on its `PATH` is added in the profile of `@The User`, and not in a file that only an interactive shell reads.

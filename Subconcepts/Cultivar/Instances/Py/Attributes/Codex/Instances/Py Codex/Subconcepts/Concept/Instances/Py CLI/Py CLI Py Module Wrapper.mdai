@@ -101,6 +101,117 @@ list[str]
 
 ---
 
+## run_command
+
+Start another `@Py CLI - Command` as in `@Py CLI - Starting a New Call`. The caller keeps its own code while it waits. Return the exit status and both output streams as text, even on failure. The new call has closed stdin and starts with `PYTHONUTF8` set and `PYTHONPATH`, `PYTHONHOME`, `PYTHONPYCACHEPREFIX` and `VIRTUAL_ENV` cleared.
+
+### Use
+
+```
+run_command(
+	<name>,
+	root=<root>,
+	python=<python>,
+	args=<args>,
+	path=<path>,
+	timeout=<timeout>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Description
+
+The `@Py CLI - Command` to start.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Description
+
+The working folder in which the launcher looks for the current commit.
+
+##### Required
+
+##### Type
+
+Path
+
+#### python
+
+##### Description
+
+The Python to run the launcher with. The new call takes its own interpreter under `@Py CLI - Grove Resolution`.
+
+##### Required
+
+##### Type
+
+Path
+
+#### args
+
+##### Description
+
+The arguments to pass through in order.
+
+##### Type
+
+Sequence[str]
+
+##### Default
+
+()
+
+#### path
+
+##### Description
+
+The `PATH` to use. A missing or empty value keeps the caller’s `PATH`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### timeout
+
+##### Description
+
+Seconds the call may run. Omit to wait until it finishes.
+
+##### Type
+
+float | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+subprocess.CompletedProcess[str]
+
+### Raises
+
+`OSError` when the launcher process cannot start. `subprocess.TimeoutExpired` when the time runs out. On Unix the caller sends `SIGALRM` so the launcher can kill the child’s process group and remove its copy before returning.
+
+---
+
 ## child_env
 
 Use `py_bootstrap.CODE_FOLDER` alone for `PYTHONPATH` in a copy of the environment. Drop an inherited `PYTHONHOME` and `PYTHONPYCACHEPREFIX` so the chosen interpreter and code folder govern imports and bytecode.

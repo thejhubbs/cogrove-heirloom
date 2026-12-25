@@ -36,6 +36,8 @@ A clone has only the `@Version Control Branch` it was cloned onto, so the detail
 
 `.venv` exists, its Python starts and `requirements.lock` matches `@Dependency - Python Packages`. Each declared distribution must be installed there at its locked version. The check names every file that declares a missing or incompatible package and gives the install `@Command`.
 
+The copy at `.venv/bin/pycli_launcher.py` must match `pycli_launcher.py` from this call’s commit. A warning names the file and gives the `@Install Dependencies` line to refresh it. This copy and the shared launcher under `### launcher` have separate installs.
+
 ### probe caches
 
 Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` has an entry in the root probe caches, and every entry's path exists. `py_bootstrap` registers imports from these caches, so a stale one is what makes `pycli` fall over after a `@Cultivar` is brought in.

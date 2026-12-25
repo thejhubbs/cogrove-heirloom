@@ -102,7 +102,7 @@ def service_kind(orchard: Path) -> operating_system_service_py_module.ServiceKin
 		name="grovehost-program",
 		title="GroveHost Program",
 		orchard=orchard,
-		command=(".venv/bin/python", "py_entry.py"),
+		command=(".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py"),
 	)
 
 

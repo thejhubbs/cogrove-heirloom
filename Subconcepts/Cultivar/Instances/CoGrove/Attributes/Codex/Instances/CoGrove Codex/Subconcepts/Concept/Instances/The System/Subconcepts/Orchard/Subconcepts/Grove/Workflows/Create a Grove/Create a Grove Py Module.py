@@ -1,7 +1,6 @@
 import json
 import os
 import shutil
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -10,6 +9,7 @@ import py_bootstrap
 
 import install_dependencies_py_module
 import orchard_py_module
+import py_cli_py_module
 import py_lib_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
@@ -147,16 +147,6 @@ def _base_python(source: Path) -> Path:
 	return Path(base)
 
 
-def _child_env() -> dict[str, str]:
-	# `@Py CLI` binds this process to its own `@Grove` through PYTHONPATH.
-	# The child runs from another folder, and binds itself to it.
-	env = dict(os.environ)
-	for key in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"):
-		env.pop(key, None)
-	env["PYTHONUTF8"] = "1"
-	return env
-
-
 def _step(message: str) -> None:
 	print(message, file=sys.stderr)
 
@@ -170,18 +160,8 @@ def run_py_script(
 ) -> dict:
 	if python is None:
 		python = _base_python(py_bootstrap.GROVE_FOLDER_ROOT)
-	command_line = [str(python), str(root / "py_entry.py"), name, *args]
 	_step(f"{root.name}: {name}")
-	result = subprocess.run(
-		command_line,
-		cwd=str(root),
-		capture_output=True,
-		text=True,
-		encoding="utf-8",
-		errors="replace",
-		env=_child_env(),
-		stdin=subprocess.DEVNULL,
-	)
+	result = py_cli_py_module.run_command(name, root=root, python=python, args=args)
 	if result.stderr:
 		print(result.stderr, file=sys.stderr, end="")
 		if not result.stderr.endswith("\n"):
@@ -245,35 +225,19 @@ def _move_test(*, destination: Path, python: Path) -> dict:
 	moved = destination.with_name(destination.name + _MOVE_SUFFIX)
 	if moved.exists():
 		raise CreateAGroveError(f"{moved} is in the way of the move test")
-	launcher = shutil.which("pycli")
-	if launcher is not None:
-		command_line = [launcher, "-C", str(moved), _MOVE_TEST_PY_SCRIPT]
-	else:
-		command_line = [str(python), str(moved / "py_entry.py"), _MOVE_TEST_PY_SCRIPT]
 	_step(f"{destination.name}: move test")
 	try:
 		os.replace(destination, moved)
 	except OSError as exc:
 		return {"ok": False, "error": f"rename failed: {exc}"}
 	try:
-		result = subprocess.run(
-			command_line,
-			cwd=str(moved),
-			capture_output=True,
-			text=True,
-			encoding="utf-8",
-			errors="replace",
-			env=_child_env(),
-			stdin=subprocess.DEVNULL,
-		)
+		result = py_cli_py_module.run_command(_MOVE_TEST_PY_SCRIPT, root=moved, python=python)
 	finally:
 		os.replace(moved, destination)
 	report = {
 		"ok": result.returncode == 0,
-		"command_line": " ".join(
-			[Path(command_line[0]).name, *command_line[1:]]
-		).replace(str(moved), f"<{moved.name}>"),
-		"launcher": launcher is not None,
+		"command_line": f"{python.name} -I <caller>/pycli_launcher.py -C <{moved.name}> {_MOVE_TEST_PY_SCRIPT}",
+		"launcher": True,
 	}
 	if result.returncode != 0:
 		report["error"] = (result.stdout or result.stderr or "").strip()[-2000:]
