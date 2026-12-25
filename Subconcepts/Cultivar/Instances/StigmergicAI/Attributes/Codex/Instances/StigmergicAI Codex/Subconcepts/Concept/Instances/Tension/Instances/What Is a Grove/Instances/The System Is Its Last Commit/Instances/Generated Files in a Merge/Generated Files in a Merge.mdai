@@ -64,7 +64,7 @@ With the declarations unchanged, `@Git` combined edits to separate pins. The fir
 
 `@Sync Heirloom - Left Undone by a Merge` includes lockfiles among the generated files that arrive with a commit. `@Review a System Term Py Module` also treats both locks as generated. For a conflict, `@Grove Version Control Standard - Left Undone by a Merge - Generated Files` gives special treatment to `@Probe Cache Output`.
 
-In this `@Grove`, `generated_paths` in `@Sync Probe Caches Py Module` names just the five `.mdai` indexes and `tsconfig.paths.json`. `@Generated Indexes Take a Second Commit` would remove all six. The question about pins would remain.
+Only paths declared by a `@Probe Cache` reach the merge through `@Sync Probe Caches Py Module Wrapper - generated_paths`. Removing the last declaration under `@Generated Indexes Take a Second Commit` would leave that list empty. The question about pins would remain.
 
 What would the merge need to know before it could replace a file without losing a choice?
 
@@ -78,7 +78,7 @@ One proposal keeps a generated file in shared history when a reader needs it bef
 
 To identify which parts a writer could reproduce, the earlier review proposed using `@Probe Cache` declarations and `@Asset - Assets Table Section` paths. If the declarations go, what identifies the writer? The root `package.json` and the manifest of the editor extension have the same name.
 
-Since `d65397ac`, preview, opening and conclusion in `@Sync a Grove Py Module` use the receiving folder's committed declarations. The merged commit supplies the generator. Try an addition, move or removal of a declaration between those two versions. Keep ordinary protection for unknown paths and for parts of a file outside the writer's reach.
+Since `d65397ac`, preview, opening and conclusion in `@Sync a Grove Py Module` use the receiving folder's committed declarations. The merged commit supplies the generator. Try adding or moving a declaration between those versions. Keep ordinary protection for unknown paths and for parts of a file outside the writer's reach.
 
 ### Which Versions Need a Choice Before the Merge Closes?
 
@@ -93,6 +93,14 @@ In one trial `.vscode/extensions.json` held six recommendations with private dec
 ---
 
 ## Checks
+
+### When a Declaration Goes
+
+In a `@Trial Work Grove` planted from `fb98ef48`, `@Sync a Grove` took the changes from `probe-read`. The receiving copy had changed the indexes of `@Cultivar`s and `@Router`s. The incoming copy had removed both declarations and their outputs. The merge kept both local indexes. In the next commit `@Sync Probe Caches` removed just those files.
+
+The receiving copy could still identify both outputs and the merged copy could still run the generator. `@Generated Indexes Take a Second Commit - Checks - Older Work` asks what happens when the generator goes too.
+
+### What the Authors Chose
 
 Merge two independent additions, then incompatible ranges and deliberate changes to pins. Follow each from preview to a second installation of the merged commit. Include an offline resolution and a real npm update. Which versions changed, who chose them and what was committed?
 

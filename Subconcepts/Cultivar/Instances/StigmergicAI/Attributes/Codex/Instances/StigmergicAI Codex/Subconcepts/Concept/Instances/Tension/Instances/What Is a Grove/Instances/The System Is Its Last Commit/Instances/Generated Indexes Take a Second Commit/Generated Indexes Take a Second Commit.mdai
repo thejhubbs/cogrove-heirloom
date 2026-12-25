@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-In `### One Reading for the Bundle`, the next bundle held the change after one commit. Can `@System Probe` offer the same readings to Python and the terminal, leaving the ordinary reply unchanged? See `### Let a Probe Return What It Read`.
+After a move, can Python find the file in the commit the caller chose without an index? Try a second file with the same name under `### Find Python Imports by File Name`.
 
 ---
 
@@ -58,13 +58,9 @@ An editor takes an author to a file they just moved. A `@Py CLI - Command` still
 
 ## The Collision
 
-### A Definition Can Arrive One Commit Late
+### A Move Can Leave the Old Path in Place
 
-Change the definition of a `@Cultivar`. The author's commit holds the new definition and the old `@Cultivar Probe Cache Output`. `@Prepare an Agent` reads the latter until `@Sync Probe Caches` makes a second commit under `@Grove Version Control - Commit`.
-
-We committed a link in the definition of `@CoGrove` to a section of `Mdai.mdai` that the author had only saved. The second commit copied the link into `@Cultivar Probe Cache Output`. `@Mdai Linter` reported the same missing `@Mdai Heading` in both files. Committing the section alone cleared both findings.
-
-At `e5b213f7` we withheld all six outputs from the files supplied to `@System Probe`. The file names alone gave the same 131 paths for `@Py Module`s, 68 for `@Py Script`s and 25 for TypeScript. One scan of the shared files supplied the text to reproduce the three remaining indexes byte for byte. Python had already started with its usual indexes.
+Move a `@Py Module`. The author's commit holds the new path and the old entry in `@Py Module Probe Cache`. When the file is missing at the old path, Python searches by name. If both paths hold a file with that name, Python takes the indexed one without seeing the other.
 
 ### TypeScript Tools Can Work From an Ignored Map
 
@@ -75,18 +71,6 @@ Move a TypeScript file without committing it. The editor and a check of the comm
 ---
 
 ## Plan
-
-### Let a Probe Return What It Read
-
-Since `362e18c0`, `@System Probe Py Module Wrapper - scan_system_probe_records` can keep the text with `include_text=True`. Filter that scan for all the readings. Offer the same two readings to Python callers and through `--read definition` and `--read text` in `@System Probe Py Script Wrapper`. Keep the ordinary reply unchanged. Use the stem as the key, name both paths on a duplicate and say when nothing matched. Respect `--on-disk`.
-
-### Name Probes in the Autoload List
-
-Try `` `@System Probe` `--facet router --read text` `` alongside the named files. Use definitions for the Tenets and `@Cultivar`s. In a trial the bundle was about the same size. One scan took 0.35 seconds. One extra line brought in every `@Charter`.
-
-Give `@Prepare an Agent Py Module` the shared files from the commit it chose and pass `artifacts={}` to that scan. Leave a failure to read `@User Profile` as a warning with the rest of the bundle intact. Key each answer by its arguments and stop on an empty match. Remove the unused `resolve_autoload_inputs` and update `@Prepare an Agent Py Module Wrapper`, `@Prepare an Agent Skill` and `@Prepare an Agent Standard - Preload Threshold`.
-
-Retire `@AI Worldview Tenet Probe Cache`, `@Cultivar Probe Cache` and `@Router Probe Cache` with their last reader. At each pass, give any remaining tests their own declaration and let `@Sync Probe Caches` remove the outputs of retired declarations.
 
 ### Find Python Imports by File Name
 
@@ -124,17 +108,9 @@ Follow each broken `@Concept Reference` and search for “probe cache”, “reg
 
 ## Checks
 
-### One Reading for the Bundle
-
-In a `@Trial Work Grove` planted from `e1b06f86`, `@Prepare an Agent` used the commit chosen at `@Py CLI - Dispatch`. One call to `@Version Control Py Module Wrapper - files_at` supplied the named files and one scan with `include_text=True` and `artifacts={}`. The three filters returned 14 `@AI Worldview Tenet` definitions, 13 `@Cultivar` definitions and 12 whole `@Router` files. The other 18 entries stayed byte for byte the same. An unreadable `@User Profile` still gave a warning.
-
-Removing the three declarations took one last generated commit to remove their outputs. We paused a call after it chose its commit. We changed the `@CoGrove` definition in one commit and `@AIC Router` in another. After each commit we saved the earlier text over that file. The next call saw the committed change. Neither edit generated a second commit. The paused call still saw both earlier versions.
-
-The trial put the readings inside `@Prepare an Agent Py Module`. It rejected an empty result and a mistyped option and named both paths for a duplicate stem. Move the readings to `@System Probe` before retiring the three declarations.
-
 ### One Reader at a Time
 
-Move a file during a scan. Check that the original path and text stay together for that call. Try an empty filter result, a duplicate stem and a mistyped line. Compare the bundles, including the test of an unreadable profile.
+Keep the check that a name and its contents stay together. Start a call, move a file and commit the move. The earlier call must still find the earlier file while the next call finds the new one.
 
 Start with no local map. Try installation, the editor, the fast `@Quality Gate`, the tests and the build. A repeat check leaves an unchanged map alone. With an uncommitted move, the editor finds the new path and the committed call finds the old one. After commit both agree. Try a newly planted `@Grove` and a `@Work Grove`.
 
@@ -146,4 +122,4 @@ In an earlier trial of the five passes in order, a single-file commit took 0.3 s
 
 Repeat the merge with an older copy that has commits of its own. In the trial the merge could finish and report `regenerate_error` for a script that had gone away. A `@Version Control Branch` with a new `@Py Module` could keep an old index or conflict on it.
 
-In the `@Landing`, explain how to recognize a completed merge. There is no script to retry. Name the five obsolete indexes and the old root `tsconfig.paths.json` so an author can remove any that remain and commit the deletions. Update the `@Grove` doing the planting before it plants from a source that has already dropped the indexes.
+In the `@Landing`, explain how to recognize a completed merge. There is no script to retry. Identify any obsolete `@Probe Cache Output` still present, including the old root `tsconfig.paths.json`, so the author can commit its removal. Update the `@Grove` doing the planting before it plants from a source that has already dropped the indexes.

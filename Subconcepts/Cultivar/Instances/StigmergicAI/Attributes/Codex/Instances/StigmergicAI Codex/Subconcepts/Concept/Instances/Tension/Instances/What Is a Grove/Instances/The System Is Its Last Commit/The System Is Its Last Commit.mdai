@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-If an author changes a `@Cultivar` definition and commits it once, does the next `@Agent` get that definition from `@Prepare an Agent`? See `@Generated Indexes Take a Second Commit`.
+Can `@Py CLI` find a moved `@Py Module` in the commit it chose without a second commit for the path? Try the move under `@Generated Indexes Take a Second Commit`.
 
 ---
 
@@ -64,7 +64,7 @@ Two authors can each commit the exact versions they tested. Even a merge with no
 
 ### Finding the Right File
 
-A `@Cultivar` can have one definition in its `@Spec` and another in the index that `@Prepare an Agent` reads from the same commit. `@Generated Indexes Take a Second Commit` asks how each reader can get its names and text from the files it reads.
+Move a `@Py Module` and commit it once. The file has moved, but the committed index can still point to the old path. `@Generated Indexes Take a Second Commit` asks how Python can find the right file directly.
 
 ### When the New Instructions Take Over
 
@@ -76,7 +76,7 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-Start with `@Generated Indexes Take a Second Commit - Plan - Let a Probe Return What It Read`. Give `@Prepare an Agent` the names and text from one reading of the commit it chose. Retire each of the three indexes as its last reader switches to `@System Probe`.
+Take `@Generated Indexes Take a Second Commit - Plan - Find Python Imports by File Name` next. Try the first import in a newly planted `@Grove` and in a working folder that holds an uncommitted move.
 
 ---
 
@@ -89,6 +89,14 @@ The choice of working folder is under `@What Is a Grove - Checks - Where the Res
 Under `@Py CLI - Dispatch`, defaults and imports come from the commit chosen at `@Py CLI - Grove Resolution`. In a `@Work Grove` called `pocket`, we saved a sentence in `Heirloom Grove.mdai` and changed the default key of `@Assemble Files` from `stem` to `name`. The sentence appeared immediately under `Heirloom Grove`. We committed just the default. The next call put the same draft sentence under `Heirloom Grove.mdai`.
 
 On `@WSL OS`, the installed launcher and the editor agreed. Check that each destination can start from its commit before replacing the launcher they share. An `@Operating System Timer` keeps the line it was given. On `@Mac OS`, repeat the checks under launchd. Does each job take the latest commit when it starts? Does a service pick up a change on restart?
+
+### What the Next Bundle Holds
+
+A change to the `@Mdai Definition` of `@CoGrove` once gave `@Mdai Linter` the same broken link twice. The second copy came from the index that supplied `@Prepare an Agent`.
+
+In the `@Work Grove` `probe-read`, `@System Probe` gives `@Prepare an Agent Py Script Wrapper - Autoload` the definitions and whole files from one scan of the shared commit. An unreadable `@User Profile` still gives a warning and leaves the shared instructions intact.
+
+We paused a call in a `@Trial Work Grove` after it chose its commit. We changed `@CoGrove`, `@AIC Router` and `@Earn the Complexity` in separate commits. After each commit we saved the earlier text over the file. The next call saw the committed change. No edit needed a second commit. The paused call finished with the earlier versions of all three.
 
 ### What the Linter Checks
 
