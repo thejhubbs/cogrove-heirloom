@@ -22,7 +22,7 @@ migrate()
 
 ### Returns
 
-Per declared `@Database Table`, its status (`created`, `altered`, `rebuilt`, `unchanged`), the columns added, dropped, retyped, made or unmade unique, and given a different `default`, and whether it was made `STRICT`; each `@Database Table` in the database that no `@LocalDb Table` declares, which is left in place; each newly created `@Database Table` with exactly the columns of an undeclared one, as a likely rename for `@LocalDb Rename Table`; and the safety snapshot taken before any rebuild, else `None`.
+Per declared `@Database Table`, its status (`created`, `altered`, `rebuilt`, `unchanged`), the columns added, dropped, retyped, made or unmade unique, and given a different `default`, and whether it was made `STRICT`; each `@Database Table` in the database that no `@LocalDb Table` declares, which is left in place; each newly created `@Database Table` with exactly the columns of an undeclared one, as a likely rename for `@GroveDb Rename Table`; and the safety snapshot taken before any rebuild, else `None`.
 
 #### Type
 

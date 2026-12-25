@@ -15,7 +15,7 @@
 `@LocalDb Table`, where it is the `@Facet` that declares the `@Database Table - Schema` of one: the file that is written, merged and read.
 `@Asset - Assets Table Section`, where it is the `@Mdai Body Section` of a `@Spec` that names each `@Asset`.
 `@GroveDb Drop Table`, where it is the operation that drops a `@Database Table`.
-`@LocalDb Rename Table`, where it is the operation that renames one.
+`@GroveDb Rename Table`, where it is the operation that renames one.
 
 ---
 

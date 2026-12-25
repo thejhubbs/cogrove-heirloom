@@ -1,4 +1,4 @@
-# LocalDb Rename Table
+# GroveDb Rename Table
 
 Rename a `@Database Table`, keeping its rows — how the data of a renamed `@Concept` follows it.
 
