@@ -106,7 +106,7 @@ def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(test_gr
 	data = folder / "LocalDb Seed LocalDb Seed Data.json"
 	paths = [p.relative_to(test_grove).as_posix() for p in (table, data)]
 	table.write_text(
-		"# LocalDb Seed LocalDb Table\n\n---\n\n## `@LocalDb Seed` LocalDb Table\n\n"
+		"# LocalDb Seed LocalDb Table\n\n---\n\n## `@GroveDb Seed` LocalDb Table\n\n"
 		"### title\n\n#### type\n\nstring\n"
 	)
 	data.write_text('[{"title": "First"}]')

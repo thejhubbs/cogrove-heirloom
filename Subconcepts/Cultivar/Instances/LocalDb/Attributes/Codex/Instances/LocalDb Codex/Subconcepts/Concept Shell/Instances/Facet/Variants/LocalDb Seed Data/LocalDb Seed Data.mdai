@@ -12,7 +12,7 @@ How to seed a `@Database Table` of `@LocalDb`.
 
 ## Summary
 
-Each seed file is a JSON array of objects, applied by `@LocalDb Seed`. Every key names a column the `@LocalDb Table` declares.
+Each seed file is a JSON array of objects, applied by `@GroveDb Seed`. Every key names a column the `@LocalDb Table` declares.
 
 ---
 

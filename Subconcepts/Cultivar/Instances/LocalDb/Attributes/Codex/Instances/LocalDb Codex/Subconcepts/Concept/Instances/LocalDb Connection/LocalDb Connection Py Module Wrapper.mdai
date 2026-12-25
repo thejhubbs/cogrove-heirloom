@@ -109,7 +109,7 @@ collect_database_table_metadata(
 
 ##### Description
 
-A scan from `@System Probe Py Module Wrapper - scan_system_probe_records` with `include_text=True`. Omit it to read the last commit. `@LocalDb Seed` uses one scan for both the tables and their first rows.
+A scan from `@System Probe Py Module Wrapper - scan_system_probe_records` with `include_text=True`. Omit it to read the last commit. `@GroveDb Seed` uses one scan for both the tables and their first rows.
 
 ##### Type
 
