@@ -1,31 +1,35 @@
 # User as a System Term
 
-A person who commissions software, puts it to use or benefits from what it does.
+A person who uses software or the work it produces.
 
 ---
 
 ## Catch
 
-"user", "person", "people", "user input", "user story", "account", "owner", "operator", "teammate", "individual", "someone", "stranger", "developer", "audience", "actor", "reader", "human"
+"user", "end user", "visitor", "customer", "owner", "operator", "developer", "publisher", "reader", "audience"
 
 ---
 
 ## `@Concept`s
 
-`@The User` is the person a `@Grove` is for and has the last word on what it should do.
-`@Visitor` uses what a `@Grove` made without working in the `@Grove` itself.
-`@The Publisher` is the person or business that supplies `@The System` and decides what the `@Heirloom` holds.
-`@Cultivar Brand Standard - Position - Audience` describes who a `@Cultivar` addresses and when they encounter it.
+`@Visitor` uses what a `@Grove` makes, such as a published page, without using `@The System` that made it.
+`@The User` has the final say over what their `@Grove` should do.
+`@The Publisher` is the person or business that supplies `@The System` and decides what ships in the `@Heirloom`.
+
+`@Cultivar Brand Standard - Position - Audience` describes the person a `@Cultivar` addresses and when they encounter it.
 
 ---
 
 ## Allows
 
-"person", "people" in the most general sense.
+An account on a computer can take the name the `@Operating System` gives it, as in “user ID”. Python calls one installation location the “user site”.
 "user input", "user story"
 
 ---
 
 ## Watches
 
-"user", "account", "owner", "operator", "teammate", "individual", "someone", "stranger", "developer", "audience", "actor", "reader", "human"
+In product documentation, “user” often means a `@Visitor`. In a `@Spec`, try each role in the sentence. Who would get access? Who could change what someone else sees?
+
+Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it. If a `@Spec` says “the user can change the password”, a reader could give every `@Visitor` that power.
+"user", "owner", "operator", "developer", "reader", "audience"
