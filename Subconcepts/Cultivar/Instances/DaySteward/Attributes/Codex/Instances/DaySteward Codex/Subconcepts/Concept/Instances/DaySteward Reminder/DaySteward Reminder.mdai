@@ -56,4 +56,4 @@ The reminder is marked as fired even if the `@Operating System` shows no alert. 
 
 ## Changing One
 
-`@LocalDb Delete` removes a reminder. `@Update a DaySteward Reminder` changes a reminder that has yet to fire.
+`@GroveDb Delete` removes a reminder. `@Update a DaySteward Reminder` changes a reminder that has yet to fire.

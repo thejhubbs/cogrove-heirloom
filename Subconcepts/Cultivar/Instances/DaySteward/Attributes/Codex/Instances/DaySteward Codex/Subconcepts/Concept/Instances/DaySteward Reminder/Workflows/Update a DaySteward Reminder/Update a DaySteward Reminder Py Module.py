@@ -51,7 +51,7 @@ def update_reminder(id: int, *, changes: dict) -> dict:
 		if held:
 			raise ValueError(
 				f"Reminder {held[0]['id']} is already set for that event at {row['fires_at']}. "
-				f"Keep that one, and remove reminder {id} through `@LocalDb Delete`."
+				f"Keep that one, and remove reminder {id} through `@GroveDb Delete`."
 			)
 	# Written only while it is still to fire, so one that fires meanwhile stays as it fired.
 	written = localdb_update_py_module.update_matching(
