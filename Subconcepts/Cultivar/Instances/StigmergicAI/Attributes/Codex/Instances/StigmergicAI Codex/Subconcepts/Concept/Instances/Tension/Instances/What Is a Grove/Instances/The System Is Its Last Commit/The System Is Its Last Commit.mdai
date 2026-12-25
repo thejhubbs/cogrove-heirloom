@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-A restart gives the server the new commit. Under `@Which Version GroveHost Serves`, follow the first request after a commit while the server stays up.
+Under `@Which Version GroveHost Serves - Plan - The Page`, follow a declared folder from sync to the next request. Can either step still let a saved change decide what a `@Visitor` sees?
 
 ---
 
@@ -70,6 +70,8 @@ The full `@Quality Gate` runs the tests from the chosen commit. `@Install a CoGr
 
 `@Install Dependencies` can use saved lockfiles even when the requirements stay the same. We intercepted a call to pip that would have used the saved `requirements.lock`. Running offline, npm read the saved `package-lock.json` and reported `entities` 8.1.0 in place of 9.0.0. A second install can use versions the first one wrote before anyone committed them.
 
+In the trial under `@Which Version GroveHost Serves`, the server and route ran from one commit. Its `requirements.lock` named Uvicorn 0.58.0. Both used the installed 0.54.0. After replacing the package in `.venv`, the next route imported 0.58.0 while its server still used 0.54.0. Restarting gave both 0.58.0. How can a call keep the packages that go with its code until it finishes?
+
 When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@Generated Files in a Merge` asks what a merge must preserve when two versions satisfy the same requirement.
 
 ---
@@ -82,7 +84,7 @@ Changing interpreters to finish a call keeps the original choice. Starting a job
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 
-`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. `@Which Version GroveHost Serves` asks how a process already running can take up the latest commit for its next request. Keep each further gap here until it needs an investigation of its own.
+`@Which Version of the Linter Runs` takes one shared commit and one private snapshot through the whole check. `@Which Version GroveHost Serves - Plan - The First Read` tries choosing the commit when the request begins. One server can answer many requests from the same commit. Keep each further gap here until it needs an investigation of its own.
 
 ---
 

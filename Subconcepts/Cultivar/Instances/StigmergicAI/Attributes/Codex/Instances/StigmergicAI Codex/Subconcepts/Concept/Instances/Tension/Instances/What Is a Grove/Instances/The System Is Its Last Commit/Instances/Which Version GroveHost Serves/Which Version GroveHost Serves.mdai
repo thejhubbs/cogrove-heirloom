@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-Partially developed
+Tried in isolation
 
 ### Work Status
 
-Pending
+Investigating
 
 ### Status Holds Until
 
-Follow one change to a page, its route and the running server through the first request after commit. What needs to happen before that request can get all three together?
+Start with a `@Grove` that declares only a folder. Can sync check the same committed files Caddy will serve, even if the author has removed the folder on disk?
 
 ---
 
@@ -42,44 +42,58 @@ Each request sees the version committed most recently in the serving `@Grove` wh
 
 ### A Request Can Finish
 
-A `@Visitor` can ask for a page while a change arrives. The request already under way can finish with the version it started from. The next request should see the change.
+A `@Visitor` opens a page. Its script asks for `/api/groves`. A commit can fall between those two requests. Each can finish on the version it started with. The route and the server answering it must agree.
 
-### A Server Can Keep Running
+### A Folder Is Enough
 
-Changing one page should leave the other pages and routes available. A server can answer many requests without starting over.
+A `@Grove` can show a page just by naming a folder. It needs no program of its own. A change to one page should leave the others available.
+
+### The Directory Can Change
+
+The route reads `.cache/grovehost-sites.json` in the serving `@Heirloom`. The next reply can show an address the sync just added without a change to the code.
 
 ---
 
 ## The Collision
 
-### The Page
+### When a Change Reaches a `@Visitor`
 
-Under Served Where It Sits in `GroveHost Site Standard.mdai`, Caddy serves the declared folder directly. `GroveHost Router.mdai` promises that a file goes live as soon as it is written. A saved page can reach a `@Visitor` before commit.
+In a temporary `@Grove` on `@WSL OS`, the page said A, the route returned A and the server added A in a header. We started the service under `@Py CLI - Starting a New Call` and changed all three to B.
 
-### The Route and Its Server
+The page showed B on save. Even after committing all three together, the next reply from `/api/groves` still carried A in both the body and the header. A restart brought both to B.
 
-With a server running from saved files in a temporary `@Grove`, we added a title to the reply from `/api/groves` and a matching header to the server. A test client saw the title alone on save. We committed both files together. The next request still got the title alone. A fresh server returned both.
+Caddy opens the saved file, as `GroveHost Router.mdai` promises. `Web Builder Route Server Py Module.py` starts a child for each request. Even that fresh child imports the route from the copy `@Py CLI - Dispatch` made at startup.
 
-`Web Builder Route Server Py Module.py` starts a child that imports the route for each request. The process that adds the headers stays up. Even the packages can differ. After a commit and reinstall, a route ran with Uvicorn 0.58.0 while its server still ran with 0.54.0.
+A local commit leaves the service running. After a fast-forward or a merge, a request can arrive before `@Install What Arrived` restarts it. Stopping the test service during a request gave that request a 500 and the next one a 502.
 
-### When the Server Picks Up a Change
+### The Folder at Sync
 
-`Web Builder Route Server.mdai` asks whoever changes the server or a package to restart it. `GroveHost Arrival.mdai` calls for the new code to run when work arrives. Sync can leave a service running when its unit is unchanged.
-
-A local commit can change the server without an installation. A fast-forward brings in a commit without calling `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. What makes the next request pick up the same version of the page, the route and the server in each case?
+When we removed the declared folder on disk, `GroveHost Site Py Module.py` refused it at the check for sync. The declaration in `@Artifact History` and the commit holding the page were unchanged.
 
 ---
 
 ## Plan
 
-Try serving the page and loading the route from the same committed copy. Switching a link can change the page without reloading Caddy. The route still needs `.cache/grovehost-sites.json` from the serving `@Grove`. Putting `.cache` in the public path gives a 404.
+### The First Read
 
-Under `@Py CLI - Starting a New Call`, the service in `GroveHost Program Py Module.py` takes the current commit when it starts. A restart can pick up a change. Repeat `### The Route and Its Server` with that launcher. While the server stays up, which version does the child import on the next request?
+Try `@Which Version of a Command Runs - Plan - The First Read` at the start of each request. Keep the declaration the last sync put into effect. Read the commit of the serving `@Grove` once. Carry its id through to the file or the program, even if another commit arrives before Python starts.
+
+### The Page
+
+Apply Declared Folder in `GroveHost Site Standard.mdai` to the commit at sync and again on each request. Give Caddy only the visible files in that folder. The placeholder comes from the serving `@Heirloom`.
+
+In the trial, `hide .*` hid the entire copy under `@Grove - Cache`. Checking the requested path for hidden names let Caddy serve the copy there.
+
+### The Program
+
+In the trial a listener kept the assigned port. Four requests after a commit shared one new server. The listener stopped the earlier server and removed its copy once its last request finished.
+
+When Caddy reused a connection to the listener, the next request still got A. A fresh connection for each request on that hop gave it B. The browser kept its connection to Caddy.
 
 ---
 
 ## Checks
 
-Try a save, a local commit, a merge and a fast-forward. Leave one request in progress. On the next request, do the title and header first appear together? Repeat with a package change.
+Repeat on a save, local commit, merge and fast-forward. Hold one request open. Do the body and header change together on the next request? Try the package change under `@The System Is Its Last Commit - The Collision - Installing Dependencies`.
 
-Check the `@Heirloom` placeholder, password prompt, hidden files and the addresses in the `@Orchard` directory after sync. Can the `@Visitor` still reach only what the `@Grove` declares?
+Keep the password check ahead of both the page and the route. Check the `@Heirloom` placeholder, links inside and outside the declared folder, the directory after sync and the limits on writes across a change of server.

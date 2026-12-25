@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Compare the working and serving copies of the `@Heirloom` in `@Orchard - Place`. Can the three questions in `## Plan` account for both?
+Try the three questions in `## Plan` on `pocket/Heirloom Grove.mdai` under `@The Grove Root as a Concept Folder`. What can `@System Probe` learn about the application from the file and about the copy from its place?
 
 ---
 
@@ -70,4 +70,8 @@ Try `@Which Version of a Command Runs - Plan - The First Read` with `@Assemble F
 
 ## Checks
 
-Suppose both copies of the `@Heirloom` have the same name and commit. What tells us which one serves the `@Orchard`? Can the same answers explain `@Which Version GroveHost Serves` when a page changes in the working copy alone?
+In a trial under `@Which Version GroveHost Serves`, both copies of the `@Heirloom` had the same name, commit and declared folder. `@Orchard Py Module Wrapper - grove_named` needed the path to tell them apart.
+
+Under `@Orchard - Place`, the copy at `Attributes/Heirloom Grove/` served `localhost` and held the directory of the `@Orchard`. The working copy at `Subconcepts/Grove/Instances/Heirloom Grove/` served `heirloom-grove.localhost`. Committing a page in the working copy changed only what its own address showed.
+
+The place tells us which copy serves each address. What tells us that both copies are of the same application?
