@@ -56,7 +56,7 @@ We committed esbuild 0.28.1 with 0.28.2 still installed. A test under `@Quality 
 
 ### A Server Lives Through an Install
 
-An install left a running server using Uvicorn 0.54.0 while its next route imported 0.58.0. Under `@GroveHost Program Standard - Service - The Listener` the route and server agreed on the commit. The server had imported Uvicorn at startup. The route imported it again after installation.
+A server imported Uvicorn 0.54.0 at startup. After an install its next route imported 0.58.0. Under `@GroveHost Program Standard - Service - The Listener`, the route and server agreed on the commit. They used different versions in the same reply.
 
 A request can choose the new commit as soon as `@Sync Heirloom` moves the serving copy. `@Install What Arrived` has yet to install the packages. Committing a new lock in a working `@Grove` opens the same gap.
 
@@ -84,11 +84,13 @@ Check a committed page through Caddy and a route through its listener. A socket 
 
 ### A Change of Packages
 
-In an isolated `@Heirloom` on `@WSL OS`, we held a request open past the wait. `@Sync Heirloom` reported `packages_busy` and left the commit in place. The reply finished on Uvicorn 0.54.0. The page and route answered again on that version. The next sync succeeded.
+We tried `@Sync Heirloom` from `93ccbc4e` to `b8397a90` in an isolated `@Heirloom` on `@WSL OS`. The packages stayed the same. A page and a route answered through Caddy before and after the sync. Only after one restart each did both services hold the installation in place. The next change of packages needed no manual restart. A test process stood in for the `@Operating System Service`.
+
+We held a request open past the wait. `@Sync Heirloom` reported `packages_busy` and left the commit in place. The reply finished on Uvicorn 0.54.0. The page and route answered again on that version. The next sync succeeded.
 
 We also let the reply finish in time and withheld 0.58.0. The commit advanced. The page and route stayed down. The next sync said the copy was current. Running `@Install What Arrived` with the package available brought both back. The first reply used 0.58.0 in both the route and its server.
 
-Changing just the page and route kept the same reader and listener. Caddy ran on loopback. A test process stood in for the `@Operating System Service` that starts each service again.
+Changing just the page and route kept the same reader and listener.
 
 In a working `@Grove`, committing the new lock directly left the earlier reply to finish on 0.54.0. The listener returned 503 for the new route until installation.
 
