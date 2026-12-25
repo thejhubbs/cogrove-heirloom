@@ -6,7 +6,6 @@ import py_bootstrap
 import install_what_arrived_py_module
 import orchard_py_module
 import py_lib_py_module
-import sync_probe_caches_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
 import version_control_merge_py_module
@@ -18,8 +17,7 @@ import version_control_worktree_py_module
 # Every step changes the folder being synced alone. The folder can be that of
 # another `@Grove`, whose copy of the code is older than the one running, so
 # until the merge commit nothing here imports or assumes what that copy holds.
-# After it, the generator that commit holds renders the caches, and each
-# install step runs through that folder's own entry file.
+# After the merge, each install step runs through that folder's own entry file.
 
 _REMOTE = version_control_remote_py_module.REMOTE_NAME
 _UPSTREAM = version_control_remote_py_module.UPSTREAM_NAME
@@ -63,7 +61,6 @@ def sync_a_grove(
 			base["commit"],
 			label=f"the commit of {_name(base)}",
 			base={**base, **_arriving(base, since=since, root=root)},
-			generated_paths=lambda: sync_probe_caches_py_module.generated_paths(root=root),
 			open_merge=open_merge,
 			message=f"Merge {_name(base)} at {base['commit'][:8]}{into}",
 			root=root,
@@ -86,9 +83,7 @@ def preview_sync(*, folder: Path | None = None, source: str | None = None) -> di
 	fast_forward = version_control_py_module.is_ancestor(ancestor=head, descendant=commit, root=root)
 	conflicts: list[str] = []
 	if not fast_forward:
-		generated = sync_probe_caches_py_module.generated_paths(root=root)
-		_, conflicting = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
-		conflicts = [path for path in conflicting if path not in generated]
+		_, conflicts = version_control_merge_py_module.preview_merge(head=head, commit=commit, root=root)
 	return {
 		**base,
 		**_arriving(base, since=since, root=root),
@@ -186,7 +181,6 @@ def conclude_sync(
 			return grove_version_control_py_module.merge_busy(base)
 		merged = grove_version_control_py_module.conclude_merge_in(
 			base={**base, **_merging(base, root=root)},
-			generated_paths=lambda: sync_probe_caches_py_module.generated_paths(root=root),
 			root=root,
 		)
 		return install_what_arrived_py_module.install_after_merge(merged, root=root, run_in_grove=run_in_grove)

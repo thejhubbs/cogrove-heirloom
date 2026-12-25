@@ -52,7 +52,7 @@ After the move, a caller checks the installed packages against the new commit. I
 
 Whenever the `@Heirloom - Channel` advances, `@Install What Arrived` updates the `@Heirloom` to match the incoming changes, whatever they are.
 
-Tracked generated files, including lock files and each `@Probe Cache` output, arrive with the `@Heirloom - Channel`. Regenerating them in the `@Heirloom` would change tracked files, so the sync never writes them locally.
+The `@Heirloom` installs the versions recorded in the incoming lockfiles under `@Install Dependencies - Choosing Versions`.
 
 ### What Is Left
 

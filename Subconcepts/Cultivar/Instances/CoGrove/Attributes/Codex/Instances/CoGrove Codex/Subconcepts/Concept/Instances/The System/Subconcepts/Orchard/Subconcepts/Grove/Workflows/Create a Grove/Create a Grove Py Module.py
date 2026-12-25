@@ -294,7 +294,6 @@ def plant(
 
 	dependencies = run_py_script("install_dependencies_py_script", root=destination, python=python)
 	_commit_what_the_install_wrote(destination=destination, python=python)
-	probe_cache = run_py_script("sync_probe_caches_py_script", root=destination, python=python)
 	moved = _move_test(destination=destination, python=python) if run_move_test else {"skipped": True}
 	# Last, once the folder is back under its own name.
 	concepts = _install_concepts(destination=destination, python=python)
@@ -305,9 +304,6 @@ def plant(
 		"source": version_control_remote_py_module.display_address(str(source), abbreviate=False),
 		"install_dependencies": dependencies,
 		"commit": commit,
-		"probe_cache": {
-			"generated_count": probe_cache.get("generated_count"),
-		},
 		"move_test": moved,
 		"concepts": concepts,
 		"next": _NEXT,

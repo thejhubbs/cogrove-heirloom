@@ -648,7 +648,7 @@ str
 
 ### set_mdai_body
 
-Replace the `@Mdai Body` and return self. This is the `@Sync Probe Caches` regeneration door.
+Replace the `@Mdai Body` and return self.
 
 #### Use
 

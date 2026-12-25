@@ -66,7 +66,7 @@ With a server running from saved files in a temporary `@Grove`, we added a title
 
 `Web Builder Route Server.mdai` asks whoever changes the server or a package to restart it. `GroveHost Arrival.mdai` calls for the new code to run when work arrives. Sync can leave a service running when its unit is unchanged.
 
-A local commit can change the server without an installation. A fast-forward brings in a commit without calling `@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`. What makes the next request pick up the same version of the page, the route and the server in each case?
+A local commit can change the server without an installation. A fast-forward can bring in the same change without making a new commit. What makes the next request pick up the same version of the page, the route and the server in each case?
 
 ---
 

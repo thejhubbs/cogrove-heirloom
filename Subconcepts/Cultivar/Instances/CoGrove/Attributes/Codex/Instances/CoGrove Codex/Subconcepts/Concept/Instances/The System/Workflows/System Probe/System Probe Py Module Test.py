@@ -32,8 +32,7 @@ import version_control_py_module
 # knew where else to put it.
 #
 # The shop also hangs files at the `@Grove` `@Folder - Root`, outside every
-# `@Cultivar`: a sign the Fancy Gadget claims, a digest its declaration puts
-# there, and an umbrella someone left behind.
+# `@Cultivar`. Fancy Gadget claims the sign. Nobody claims the umbrella.
 #
 # The shop holds more than these three, and has misfiled more than the one.
 # Each further file is told at the test that reads it. Staging, at the foot
@@ -82,8 +81,8 @@ def test_a_cultivar_keeps_its_own_system_probe_records(
 	root_files: dict[str, dict],
 ) -> None:
 	payload = system_probe_py_module.probe_system(cultivar=["Gadget Shop"], system_probe_records=grove_system_probe_records)
-	claimed = [root_files["Gadget Shop Sign.md"], root_files["Sales Digest.json"]]
-	expected = sorted([*shop_system_probe_records, *claimed], key=lambda system_probe_record: system_probe_record["path"])
+	sign = root_files["Gadget Shop Sign.md"]
+	expected = sorted([*shop_system_probe_records, sign], key=lambda system_probe_record: system_probe_record["path"])
 	assert payload["system_probe_records"] == expected
 	assert payload["scanned_count"] == len(grove_system_probe_records)
 	assert payload["filtered_count"] == len(expected)
@@ -265,13 +264,6 @@ def test_a_root_file_takes_the_concept_that_claims_it(shop: dict[str, dict], roo
 	sign = root_files["Gadget Shop Sign.md"]
 	assert _classification(sign) == {**_classification(spec), "facet": "asset", "facet_chain": ["asset"]}
 	assert (sign["cultivar"], sign["structural_error"]) == ("Gadget Shop", None)
-
-
-#         ...And the digest, a `@Probe Cache Output` the Sales Digest declares at the `@Grove` `@Folder - Root`.
-def test_a_root_probe_cache_output_takes_the_concept_of_its_declaration(root_files: dict[str, dict]) -> None:
-	digest = root_files["Sales Digest.json"]
-	assert (digest["cultivar"], digest["facet"], digest["concept"]) == ("Gadget Shop", "probe_cache_output", "Sales Digest")
-	assert digest["structural_error"] is None
 
 
 #         ...But nothing claims the umbrella, so it carries a structural error and no `@Cultivar`.
@@ -707,7 +699,6 @@ _FILED_WELL = (
 	"Subconcepts/Backroom Widget/Backroom Widget Py Service Wrapper.mdai",
 	"Subconcepts/Backroom Widget/Restock Ideas Scratch.mdai",
 	"Subconcepts/Sales Digest/Sales Digest.mdai",
-	"Subconcepts/Sales Digest/Sales Digest Probe Cache.mdai",
 	"Subconcepts/Cash Register/Cash Register.mdai",
 	"Subconcepts/Loyalty Card/Loyalty Card.mdai",
 )
@@ -731,7 +722,6 @@ _MISFILED = (
 # Each file the shop hangs at the `@Grove` `@Folder - Root`, with what it says.
 _ROOT_FILES = {
 	"Gadget Shop Sign.md": "Fancy Gadgets\n",
-	"Sales Digest.json": "{}\n",
 	"Lost Umbrella.md": "Black, with a bent spoke.\n",
 }
 
@@ -742,9 +732,6 @@ _TEXT = {
 		"\n### Shop Sign\n\n#### Path\n\n`/Gadget Shop Sign.md`\n"
 	),
 	"Subconcepts/Sign Painter/Sign Painter.mdai": "# Sign Painter\n\n---\n\n## Assets Table\n\n### Sign\n\n#### Path\n\n`/Gadget Shop Sign.md`\n",
-	"Subconcepts/Sales Digest/Sales Digest Probe Cache.mdai": (
-		"# Sales Digest Probe Cache\n\n---\n\n## Cache Declaration\n\n### root_output_name\n\nSales Digest.json\n"
-	),
 	"Subconcepts/Shop Window/Shop Window.mdai": "# Shop Window\n\n---\n\n## Assets Table\n\n### Display\n\n#### Path\n\n`display.json`\n",
 	"Subconcepts/Gift Wrap/Gift Wrap.mdai": "# Gift Wrap\n\n---\n\n## Assets Table\n\n### Ribbon\n\n#### Description\n\nWhat ties each box.\n",
 }

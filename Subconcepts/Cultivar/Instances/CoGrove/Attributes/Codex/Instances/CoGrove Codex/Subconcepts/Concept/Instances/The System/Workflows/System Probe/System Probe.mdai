@@ -22,4 +22,4 @@ What `@System Probe` reports of one file, as a keyed object: the roles the file 
 
 ## Root File
 
-A file of the `@Grove` that no `@Cultivar` holds, as `pyproject.toml` or `.github/workflows/quality-gate.yml`. Each one is claimed by one `@Concept`, through an `@Asset - Assets Table Section - Root Path`, or is a `@Probe Cache Output` that sits at the `@Grove` `@Folder - Root` (`@Probe Cache Output - Placement`). Its `## Record` takes the `@Cultivar` and the `@Concept` that claim it. One that nothing claims carries a structural error that names it, so `@CoGrove Gate` fails.
+A file outside the `@Cultivar - Ecosystem`, such as `pyproject.toml` or `.github/workflows/quality-gate.yml`. The `@Concept` that needs a root file claims it through an `@Asset - Assets Table Section - Root Path`. The file's `## Record` takes that `@Concept` and its `@Cultivar`. An unclaimed file carries a structural error that fails `@CoGrove Gate`.

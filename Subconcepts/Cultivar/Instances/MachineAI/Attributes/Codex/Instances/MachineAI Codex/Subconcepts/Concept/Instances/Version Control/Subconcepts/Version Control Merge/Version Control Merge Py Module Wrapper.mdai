@@ -332,65 +332,19 @@ list[str]
 
 ---
 
-## keep_local_files
-
-Put the local side of each listed conflict back on disk until the merge concludes, including a local deletion. Leave other paths alone.
-
-### Use
-
-```
-keep_local_files(
-	<paths>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### paths
-
-##### Positional
-
-##### Required
-
-##### Type
-
-set[str]
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
----
-
 ## unresolved_paths
 
-The paths of the open merge that still hold a conflict marker, apart from the paths in `excluding`.
+The paths of the open merge that still hold a conflict marker, including any file already prepared for commit.
 
 ### Use
 
 ```
 unresolved_paths(
-	excluding=<excluding>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
-
-#### excluding
-
-##### Required
-
-##### Type
-
-set[str]
 
 #### root
 
@@ -412,26 +366,17 @@ list[str]
 
 ## finish_merge
 
-Commit the open merge with the resolutions on disk and the additional files named in `include`. Leave other edits on disk out of the commit.
+Commit the open merge with the resolutions on disk. Leave other edits on disk out of the commit.
 
 ### Use
 
 ```
 finish_merge(
-	include=<include>,
 	root=<root>
 )
 ```
 
 ### Arguments Table
-
-#### include
-
-##### Required
-
-##### Type
-
-set[str]
 
 #### root
 

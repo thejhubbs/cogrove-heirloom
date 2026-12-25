@@ -16,7 +16,7 @@ import review_a_system_term_py_module
 
 Each place a word of `term` is written in a file the `@Grove` lists, in path order. Each row holds `path`, `line`, `place`, `word`, `bucket` and `text`.
 
-The `place` of a row in an `@Mdai File` is as `@System Term Py Module Wrapper - Mention - place` has it, and `artifact` throughout an `@Artifact`. In a `@Code File` it is `comment`, `string`, `string in test` or `name`, and in any other text file it is `plain file`. In each of them a word alone in backticks is `backticks`, and one inside a longer name is `name`. Each file a program writes is left out: a `@Probe Cache` output and a package lock.
+The `place` of a row in an `@Mdai File` is as `@System Term Py Module Wrapper - Mention - place` has it, and `artifact` throughout an `@Artifact`. In a `@Code File` it is `comment`, `string`, `string in test` or `name`, and in any other text file it is `plain file`. In each of them a word alone in backticks is `backticks`, and one inside a longer name is `name`. The review skips `package-lock.json` and `requirements.lock`.
 
 A word between double quotation marks takes `quoted` in prose, an `@Mdai Heading`, a `@Comment` or a plain file. In an `@Artifact` the place stays `artifact`. Quotation marks around a string in code belong to the string.
 

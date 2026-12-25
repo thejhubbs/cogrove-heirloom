@@ -68,7 +68,7 @@ Move `CoGrove IDE Index Ts Module.ts` and introduce a type error there. The edit
 
 `@Quality Gate Py Module Wrapper - checked_files` takes the shared commit chosen by `@Py CLI - Dispatch` and one `@Artifact History` snapshot from the working folder. A `@Work Grove` uses the snapshot it received at planting or refresh.
 
-Tools need somewhere to write without changing what Python can still import. Discovery and checks share a temporary copy of the chosen files. Keep the two maps separate under `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local`. Matching installed packages to the commit remains open under `@The System Is Its Last Commit - The Collision - Running Tests and Building the Extension`.
+Tools need somewhere to write without changing what Python can still import. Discovery and checks share a temporary copy of the chosen files. The compiler can use a different path from the editor under `@The System Is Its Last Commit - Checks - One Commit for Each Change`. Matching installed packages to the commit remains open under `@The System Is Its Last Commit - The Collision - Running Tests and Building the Extension`.
 
 ### A Verdict the Editor Can Use
 

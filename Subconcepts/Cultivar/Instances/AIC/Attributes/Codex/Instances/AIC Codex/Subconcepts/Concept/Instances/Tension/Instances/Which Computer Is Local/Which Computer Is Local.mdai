@@ -78,7 +78,7 @@ Before renaming the `@Facet`s, find their `@Facet - Record`s with `@System Probe
 
 Check literal lookups such as `Concept.parse("LocalDb Data")`, the backup schedule's `py_cli_command`, DaySteward callers, tests and Web Builder examples. Follow names in plain prose and `@Mdai Heading` paths.
 
-Describe the hosting copy in each `@Cultivar Brand` and `@Charter`. Rename the logo files and their entries, update `CoGrove Web Builder Site/Assets/index.html` and check the spelling list in `.vscode/settings.json`. Regenerate the `@Probe Cache` outputs and use `@Install Dependencies` for `.gitignore`.
+Describe the hosting copy in each `@Cultivar Brand` and `@Charter`. Rename the logo files and their entries, update `CoGrove Web Builder Site/Assets/index.html` and check the spelling list in `.vscode/settings.json`. Use `@Install Dependencies` for `.gitignore`.
 
 ### What Must Survive the Move Here
 

@@ -560,7 +560,6 @@ def _grove(root: Path, *, monkeypatch: pytest.MonkeyPatch, first: str) -> Path:
 	_commit_all(root, message="root")
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	bring_staging_in = start_a_session_py_module.bring_staging_in_py_module
-	monkeypatch.setattr(bring_staging_in.grove_version_control_py_module, "_regenerate", lambda *a, **kw: {"regenerated": True})
 	# The install that follows each merge, which would install into the folder's own `.venv`.
 	monkeypatch.setattr(
 		bring_staging_in.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", lambda name, *, root, args=(), python=None: {}

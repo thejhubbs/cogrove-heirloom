@@ -16,7 +16,7 @@ import sync_a_grove_py_module
 
 `sync_a_grove` takes the merge lock for the folder and reads the source history through `@Version Control Remote Py Module Wrapper - source_commit`. Each `@Grove` keeps its own tags.
 
-If the current `@Version Control Branch` shares no commit with the `@Heirloom`, `sync_a_grove` returns `no_shared_history`. Otherwise, `@Grove Version Control Py Module Wrapper - merge_in` handles the merge. The receiving folder supplies both the paths in `@Sync Probe Caches Py Module Wrapper - generated_paths` and the generator used after the merge commit. Once the merge concludes, `@Install What Arrived Py Module Wrapper - install_after_merge` runs each step in the folder.
+If the current `@Version Control Branch` shares no commit with the `@Heirloom`, `sync_a_grove` returns `no_shared_history`. Otherwise, `@Grove Version Control Py Module Wrapper - merge_in` handles the merge. Once the merge concludes, `@Install What Arrived Py Module Wrapper - install_after_merge` runs each step in the folder.
 
 ### Use
 
@@ -64,7 +64,7 @@ None
 
 ##### Description
 
-Open the merge when a file that is not generated conflicts, and leave it open for `conclude_sync` or `abort_sync`.
+Open the merge when files conflict, and leave it open for `conclude_sync` or `abort_sync`.
 
 ##### Type
 
@@ -251,7 +251,7 @@ The same exceptions as `sync_a_grove`. `join_histories` also raises `RuntimeErro
 
 ## conclude_sync
 
-Take the folder's merge lock and use `@Grove Version Control Py Module Wrapper - conclude_merge_in` to conclude a merge that `sync_a_grove` left open. Regenerate each generated file and install what arrived as `sync_a_grove` does.
+Take the folder's merge lock and use `@Grove Version Control Py Module Wrapper - conclude_merge_in` to conclude a merge that `sync_a_grove` left open. Install what arrived as `sync_a_grove` does.
 
 ### Use
 

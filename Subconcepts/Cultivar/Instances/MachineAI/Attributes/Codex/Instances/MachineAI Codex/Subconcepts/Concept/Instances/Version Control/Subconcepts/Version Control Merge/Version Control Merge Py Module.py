@@ -108,28 +108,12 @@ def conflicting_paths(*, root: Path | None = None) -> list[str]:
 	return sorted(set(git_py_module.read_paths("diff", "--name-only", "--diff-filter=U", "-z", root=root)))
 
 
-def keep_local_files(paths: set[str], *, root: Path | None = None) -> None:
-	# Only touch actual conflicts. A path missing from stage 2 was removed
-	# locally. A failed read of a present file must never imply deletion.
-	own: dict[str, bool] = {}
-	for entry in git_py_module.read_paths("ls-files", "--unmerged", "-z", root=root):
-		info, _, path = entry.partition("\t")
-		if path in paths:
-			own[path] = own.get(path, False) or info.endswith(" 2")
-	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
-	for path, present in own.items():
-		if present:
-			git_py_module.read("--literal-pathspecs", "restore", "--ours", "--worktree", "--", path, root=root)
-		else:
-			(folder / path).unlink(missing_ok=True)
-
-
-def unresolved_paths(*, excluding: set[str], root: Path | None = None) -> list[str]:
+def unresolved_paths(*, root: Path | None = None) -> list[str]:
 	# Inspect even a file someone already marked resolved by hand.
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
 	paths = set(conflicting_paths(root=root)) | set(git_py_module.prepared_paths(root=root))
 	return [
-		path for path in sorted(paths - excluding)
+		path for path in sorted(paths)
 		if (item := folder / path).is_file() and _has_marker(item.read_bytes())
 	]
 
@@ -153,16 +137,11 @@ def _has_marker(data: bytes) -> bool:
 	return any(line.startswith((b"<<<<<<< ", b">>>>>>> ")) for line in data.splitlines())
 
 
-def finish_merge(*, include: set[str], root: Path | None = None) -> None:
+def finish_merge(*, root: Path | None = None) -> None:
 	if not version_control_py_module.merge_in_progress(root=root):
 		raise RuntimeError("No merge is open in this folder.")
-	# Take the edits to the conflicting files and the requested outputs,
-	# never other work in the folder.
-	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
-	tracked = set(version_control_py_module.tracked_paths(root=root)) if include else set()
-	paths = set(conflicting_paths(root=root)) | _resolved_on_disk(root=root) | {
-		path for path in include if path in tracked or (folder / path).exists()
-	}
+	# Take the resolutions on disk and leave unrelated drafts untouched.
+	paths = set(conflicting_paths(root=root)) | _resolved_on_disk(root=root)
 	if paths:
 		git_py_module.read(
 			"--literal-pathspecs", "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul",
