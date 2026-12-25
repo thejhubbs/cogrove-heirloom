@@ -70,11 +70,11 @@ An `@Agent` proposes the following trials. The rules in each entry still apply.
 
 Start with `@Heirloom as a System Term`. The one word leads straight to `@Heirloom`.
 
-`@The User` proposed `@Orchard as a System Term` and `@Facet as a System Term`. Both point to several places. A writer can get from `@Orchard` to `@Orchard - Place` or `@Orchard - Repository` just by opening the file. What would a writer lose by going straight to `@Facet` and `@Facet Standard`? Try “CoGrove Orchard” too. The entry forbids the whole phrase.
+`@The User` proposed `@<Orchard as a System Term>` and `@<Facet as a System Term>`. Both point to several places. A writer can get from `@Orchard` to `@Orchard - Place` or `@Orchard - Repository` just by opening the file. What would a writer lose by going straight to `@Facet` and `@Facet Standard`? Try “CoGrove Orchard” too. The entry forbids the whole phrase.
 
 ### Look for a Second Name
 
-`@Comment as a System Term` looks for “banner” and “divider”, `@Concept as a System Term` forbids “notion” and `@Workflow as a System Term` watches “process”. Find a passage where a reader needs the connection. Would giving the thing one name there settle it for the next writer?
+`@<Comment as a System Term>` looks for “banner” and “divider”, `@Concept as a System Term` forbids “notion” and `@Workflow as a System Term` watches “process”. Find a passage where a reader needs the connection. Would giving the thing one name there settle it for the next writer?
 
 ### Let the Ordinary Word Stand
 
