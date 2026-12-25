@@ -30,7 +30,7 @@ It means none of those. The line that holds its use says what is done with it, u
 
 ### A Known Use
 
-Its word is `@System Term - Unresolved` and no line holds its use, but its meaning is certain. It takes a line under `@System Term - Allows`, `@System Term - Watches` or `@System Term - Forbids`, near what the word means or far from it, and that line says what is done with it.
+The word is `@System Term - Unresolved` and the meaning is clear. For an unrelated meaning, apply `@Prose Standard - Naming a Concept - A Name in Ordinary English`. Where the next writer needs a decision about this particular use, give it a line under `@System Term - Allows`, `@System Term - Watches` or `@System Term - Forbids`.
 
 ### An Unsure Use
 

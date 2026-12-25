@@ -93,28 +93,19 @@ In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
 
 ## Allows
 
-`## Allows` lists uses for which there is no good substitute. A writer may repeat an allowed phrase as often as needed and must write it exactly as listed.
+`@Prose Standard - Naming a Concept - A Name in Ordinary English` covers an unrelated meaning. A particular case earns a line under `## Allows` when a writer needs to preserve a phrase or would benefit from knowing a clearer way to say it.
 
-When a word has several meanings, `## Allows` can also specify a clearer phrase for one of them.
+### `@Example Block`
 
-### Basic `@Example Block`
-
-`@<Book as a System Term>` allows "book a criminal" because the phrase names a specific legal procedure and has no direct synonym.
+A library labels a button “Book a room”. Directions that tell a reader which button to press need the exact label. In `@<Book as a System Term>`, a writer can keep the label and suggest “reserve a room” for the action.
 
 ```
 ## Allows
 
-"book a criminal"
-```
+The label on the button.
+"Book a room"
 
-### Safe `@Example Block`
-
-`@<Book as a System Term>` allows "schedule an appointment" because "schedule" means the same as "book" here and avoids any confusion with a `@<Book>`.
-
-```
-## Allows
-
-"schedule an appointment"
+“Reserve a room” for the action.
 ```
 
 ---

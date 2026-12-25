@@ -45,7 +45,7 @@ The text is what you are reviewing, so do not take its word for itself. Read it 
 
 A word that looks cut and dried may split into more specific `@Concept`s, and so may a `@Concept Reference` written before the kinds of its `@Concept` were told apart. Each other word written in its place is `@System Term - Drift`, and each other sense it is written in is a `@System Term - Collision`. A compound that keeps coming up may be an `@Mdai Heading` of a `@Concept`, and a sense that keeps coming up with no `@Concept` to hold it may earn one (`@Review a System Term - A Place of Its Own`).
 
-Go on when you could say each `@Concept` and each other use the word has, how often each comes up in each kind of place, and where in the `@System Term` each belongs.
+Go on when you can say what the word means in each kind of place, how often each meaning comes up and which uses need a decision in the `@System Term`.
 
 ---
 
@@ -53,7 +53,7 @@ Go on when you could say each `@Concept` and each other use the word has, how of
 
 ### Settle It With `@The User`
 
-Before you change a line, give `@The User` what you found, as an `@AI Chat - Report`: each `@Concept` and each other use, how often each comes up, and where in the `@System Term` you would place it. Make each call you are confident of, say what it changes, and ask only what would change something (`@Agent Standard - Decide Over Defer`). Offer each place a use may earn, along with what its uses show.
+Before you change a line, give `@The User` an `@AI Chat - Report` of each meaning, how often it comes up and which decisions you would keep in the `@System Term`. Make each call you are confident of, say what it changes, and ask only what would change something (`@Agent Standard - Decide Over Defer`). Offer each place a use may earn, along with what its uses show.
 
 Use `@System Term Standard - Which Entry` to file each decision. Add a new expression for a familiar idea to its `@System Term - Catch`. Where the idea needs an entry of its own, use `@System Term File Template`. Every pass works from the entry that holds the idea.
 
@@ -107,7 +107,9 @@ Sort the lines no `@Agent` could settle by what made each one hard, and give the
 
 ## Completeness Condition
 
-Listed again, every place the word is written has ended as `@Review a System Term - What a Mention Ends As` gives it, each `@Concept Reference` that was already in place included, and each sentence that changed reads as well as it did. The `@System Term` says what the word means now: each word met under `@System Term - Catch`, each `@Concept` with what tells it from the others, each use under the `@Mdai Body Section - Title` it belongs to, and each claimed use under `@System Term - Watches`. `@The User` has settled each call that was theirs, the `@Quality Gate` is green, and each change is committed. The `@AI Chat - Report` says what the word means now, each kind of line left as it was and why, and what another `@System Term` still has to settle.
+Each mention, including each `@Concept Reference` already in place, meets `@Review a System Term - What a Mention Ends As` on a fresh reading. Each changed sentence reads as well as it did. A writer can find the idea by its `@System Term - Catch`, tell the `@Concept`s apart and find each decision the next writer needs, including each claimed use under `@System Term - Watches`.
+
+`@The User` has settled each call that was theirs, the `@Quality Gate` is green, and each change is committed. The `@AI Chat - Report` says what the word means now, each kind of line left as it was and why, and what another `@System Term` still has to settle.
 
 ---
 
