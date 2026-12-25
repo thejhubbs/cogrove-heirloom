@@ -88,6 +88,10 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/GroveDb Data Restore/GroveDb Data Restore Py Script.py`. `@GroveDb Data Restore Py Script Wrapper`
 
+### grovedb_delete_py_script
+
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/GroveDb Delete/GroveDb Delete Py Script.py`. `@GroveDb Delete Py Script Wrapper`
+
 ### grovedb_drop_table_py_script
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/GroveDb Drop Table/GroveDb Drop Table Py Script.py`. `@GroveDb Drop Table Py Script Wrapper`
