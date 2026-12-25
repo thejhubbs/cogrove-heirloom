@@ -1,0 +1,65 @@
+# Bare Concept Names
+
+How can `@CoGrove` spot a missing `@Concept Reference` when the writer has already written the right name?
+
+---
+
+## Overview
+
+### Researched Status
+
+High. We tried the same sentences in memory with `@Mdai Linter` and the word matcher behind `@Check for Forbidden Words`.
+
+### Understanding Status
+
+Partial. We know which names the `@Grove` holds. How often can we tell from the spelling alone that the writer meant one of them?
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Open
+
+### Status Holds Until
+
+Try matching the names `@System Probe` already knows against the prose of this `@Grove`. Read the matches. How often would a writer welcome the suggestion?
+
+---
+
+## Missing Promise
+
+A writer who knows which `@Concept` they mean can make its name a working link with almost no effort, even when no `@System Term` covers the name.
+
+### Decision
+
+`@The User` wants `@CoGrove` to own this part of `@Evaluating the Foundations`. The writer has already chosen what to name. How much help can we give them with the spelling of the link?
+
+---
+
+## Truths
+
+### The Reader Can Follow the Name
+
+`@Prose Standard - Naming a Concept` calls for a link every time. A reader can open the definition where they meet the name. `@Rename a Concept` can find the same mention later.
+
+### The Same Word Can Be Plain English
+
+`The jeweler polished a facet of the stone.` What would the reader gain by following that word to `@Facet`?
+
+---
+
+## The Collision
+
+Try writing `Name the Facet.` in ordinary prose. Add an `@` just before `Facet` and `@Mdai Linter Standard - Rules Table - concept-reference-bare-mention` catches the missing backticks. Leave off the `@` as well and the finding disappears.
+
+`@Facet as a System Term - Forbids` catches the plain word. It catches the jeweler's sentence too. Try `Read the Staging Changeset.` and both checks stay quiet, even though `@Staging Changeset` is the exact name we wanted.
+
+Could a check offer the writer the complete link where it's missing, without asking someone to maintain a second list of names or the jeweler to find another word?
+
+---
+
+## Checks
+
+Try `Name the Work Grove.` The word matcher picks out `Grove`. Would a writer get one suggestion for `@Work Grove`? Write the link and try again. The writer should hear nothing more.
