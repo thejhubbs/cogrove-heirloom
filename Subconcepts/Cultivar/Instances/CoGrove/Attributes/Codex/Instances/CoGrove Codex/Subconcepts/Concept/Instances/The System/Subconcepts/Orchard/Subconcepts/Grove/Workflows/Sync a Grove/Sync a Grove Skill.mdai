@@ -90,7 +90,7 @@ On `preview_changed`, preview again in the chosen folder. Planting a `@Work Grov
 
 If a status blocks the merge, explain the problem and leave it to its owner under `@Bring Staging In - A Blocked Merge Says Why`. Retry the merge once the owner has cleared the problem. On `merge_open`, find out who owns the merge before concluding or aborting it.
 
-An open merge blocks every commit in the folder. Finish the merge before ending your work or use `--abort` to restore the folder and tell `@The User` you aborted the merge. Leave `@Probe Cache` files alone. Resolve a conflict in `README.md` under `@Sync a Grove Standard - The Application` once the named files and template are settled. Once no conflict markers remain, use `--conclude` to finish the merge and regenerate those files.
+An open merge blocks every commit in the folder. Finish the merge before ending your work or use `--abort` to restore the folder and tell `@The User` you aborted the merge. Resolve a conflict in `README.md` under `@Sync a Grove Standard - The Application` once the named files and template are settled. Once no conflict markers remain, use `--conclude` to finish the merge.
 
 #### Reading Both Sides
 
@@ -130,8 +130,6 @@ Read the summary of each incoming `@Landing` as described in `@Version Control -
 
 When the merge concludes, `@Sync a Grove Py Script` runs `@Install What Arrived` in the folder of the `@Grove`. On `unfinished`, `reason` lists each remaining step with its `@Command - Line`. Resolve each item in `findings` as described in `@Install a Grove Skill`.
 
-A `regenerate_error` leaves the merge commit in place. Settle the cause it names, then run `pycli sync_probe_caches_py_script` in the receiving `@Grove`.
-
 As `@Sync a Grove - What Takes Judgment - An Artifact` explains, a merge leaves untracked files alone. Check each folder in `stranded_artifacts` as described in `@Bring Staging In - An Artifact Stays Behind`. Follow `@Version Control - From a Terminal` to find other untracked files under `Subconcepts/Cultivar/Instances`, including ignored files. Where the whole collection moved, check its old path as well. Pay particular attention to databases.
 
 Once `@The User` agrees, use `@Move Files` to move each folder and file to the new location of its `@Concept`. If one move in the `@Heirloom` accounts for many moves, explain the rule once and ask once. Move a database only while nothing that uses it is running.
@@ -164,7 +162,7 @@ Explain the join to `@The User` in these words or simpler ones. Proceed only onc
 
 Run `pycli -C "<Heirloom>" sync_a_grove_py_script --folder "<grove>" --planted-from <commit>` to join the histories. On `joined`, `changed` is empty. On `shares_history`, the histories were already joined.
 
-Continue with `### Merge and Settle`. The first sync brings in every `@Landing` since planting, so expect it to be the largest sync for this `@Grove`. Expect a `regenerate_error` while the newer code still uses the older packages, which are updated when the merge concludes. Follow `@Install a Grove Skill` for anything else the updated `@Grove` needs on this `@Machine`. The `@Grove` now has its own copy of each `@Py Script`.
+Continue with `### Merge and Settle`. The first sync brings in every `@Landing` since planting, so expect it to be the largest sync for this `@Grove`. Follow `@Install a Grove Skill` for anything else the updated `@Grove` needs on this `@Machine`. The `@Grove` now has its own copy of each `@Py Script`.
 
 Use the `@Command - Line` from `@Check a Grove` to create the `@Staging Branch`. Follow `@Version Control - From a Terminal` to look for the `v0.0` tag. Only if it is absent, give it to the first commit of the `@Grove` from `first_commits`. Leave an existing tag where it is.
 

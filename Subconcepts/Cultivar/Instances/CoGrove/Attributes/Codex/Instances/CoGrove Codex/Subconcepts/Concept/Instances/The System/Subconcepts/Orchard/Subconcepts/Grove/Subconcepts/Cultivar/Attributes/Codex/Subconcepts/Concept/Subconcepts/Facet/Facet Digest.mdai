@@ -184,10 +184,6 @@ An `@Example` is a populated illustration of what something looks like filled in
 
 An `@Asset` is a file whose name and place are fixed by a tool. Its path is declared on the `@Spec` of its `@Concept`.
 
-#### `@Probe Cache`
-
-A `@Probe Cache` declares an index for `@Sync Probe Caches` to write: the `@System Probe` filter that picks each entry, and how each is rendered.
-
 ### Output
 
 A file at this level can help a reader find or understand what its sources say. The sources settle any disagreement.
@@ -211,10 +207,6 @@ A `@Digest` is no place to hide a new, solid rule. Where an entry holds one, the
 #### `@Router`
 
 A `@Router` announces what the `@Concept` already has. It holds each situation where an `@Agent` would otherwise do the work itself.
-
-#### `@Probe Cache Output`
-
-A `@Probe Cache Output` is generated whole from its `@Probe Cache`. No statement is routed to it.
 
 ### None
 

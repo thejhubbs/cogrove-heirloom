@@ -6,7 +6,7 @@ Commit one author's changes without taking anyone else's.
 
 ## The Writeset
 
-The writeset lists the files the author wrote for one change. `@Commit a Writeset` submits those files together. `@Grove Version Control - Commit` keeps the generated outputs current after a shared change.
+The writeset lists the files the author wrote for one change. `@Commit a Writeset` submits those files together.
 
 ---
 

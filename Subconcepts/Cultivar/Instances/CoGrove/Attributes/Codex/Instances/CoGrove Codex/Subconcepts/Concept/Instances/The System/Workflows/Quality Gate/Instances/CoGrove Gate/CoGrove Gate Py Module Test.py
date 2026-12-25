@@ -128,13 +128,6 @@ def test_a_scratch_file_is_skipped(tmp_path: Path) -> None:
 	assert cogrove_gate_py_module._use_findings(system_probe_records) == []
 
 
-def test_a_probe_cache_output_is_skipped(tmp_path: Path) -> None:
-	system_probe_records = _store(tmp_path) + [
-		_file(tmp_path, cultivar="App", name="Reader Probe Cache Output.mdai", text="# Reader Probe Cache Output\n\n`@Store Shelf`\n", facet="probe_cache_output"),
-	]
-	assert cogrove_gate_py_module._use_findings(system_probe_records) == []
-
-
 def test_a_no_lint_file_is_skipped(tmp_path: Path) -> None:
 	card = "# Card\n\n---\n\n<!-- mdai-no-lint -->\n\n---\n\n`@Store Shelf`\n"
 	system_probe_records = _store(tmp_path) + [

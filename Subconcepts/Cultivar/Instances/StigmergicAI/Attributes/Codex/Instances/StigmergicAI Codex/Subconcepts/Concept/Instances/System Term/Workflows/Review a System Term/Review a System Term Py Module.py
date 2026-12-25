@@ -18,9 +18,7 @@ import system_term_py_module
 
 _CODE_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".mjs")
 _TEST_SUFFIXES = ("Test.py", "Test.ts", "Test.tsx")
-_PROBE_CACHE_SUFFIX = "Probe Cache Output.mdai"
-# Each file a program writes, and no one words.
-_GENERATED_NAMES = ("package-lock.json", "requirements.lock", "tsconfig.paths.json")
+_LOCKFILES = ("package-lock.json", "requirements.lock")
 _SYSTEM_TERM_SUFFIX = " as a System Term.mdai"
 _OUTPUT_FOLDER = ".cache/review-a-system-term"
 _TEXT_LIMIT = 300
@@ -167,7 +165,7 @@ def _file_rows(
 	text: str, *, rel: str, term: system_term_py_module.SystemTerm
 ) -> list[dict]:
 	name = rel.rsplit("/", 1)[-1]
-	if name.endswith(_PROBE_CACHE_SUFFIX) or name in _GENERATED_NAMES:
+	if name in _LOCKFILES:
 		return []
 	# Most files never write the word, and one search says so before each slower read.
 	if not system_term_py_module.may_mention(text, terms=(term,)):
@@ -362,7 +360,6 @@ def survey(*, limit: int = 50) -> dict:
 		rel = py_lib_py_module.grove_path(path)
 		if (
 			not rel.endswith(mdai_file_py_module.MDAI_SUFFIX)
-			or rel.endswith(_PROBE_CACHE_SUFFIX)
 			or py_lib_py_module.is_artifact_path(rel)
 			or not path.is_file()
 		):

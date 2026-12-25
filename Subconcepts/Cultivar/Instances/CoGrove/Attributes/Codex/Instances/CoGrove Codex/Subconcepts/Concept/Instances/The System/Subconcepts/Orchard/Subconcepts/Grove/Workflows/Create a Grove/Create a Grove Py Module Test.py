@@ -417,7 +417,6 @@ def test_plant_commits_what_the_install_wrote_on_the_dev_branch_through_commit_a
 	assert [name for name, _ in calls] == [
 		"install_dependencies_py_script",
 		"commit_a_writeset_py_script",
-		"sync_probe_caches_py_script",
 		"install_what_arrived_py_script",
 	]
 	assert json.loads(calls[1][1][3]) == [".gitignore", "requirements.lock"]

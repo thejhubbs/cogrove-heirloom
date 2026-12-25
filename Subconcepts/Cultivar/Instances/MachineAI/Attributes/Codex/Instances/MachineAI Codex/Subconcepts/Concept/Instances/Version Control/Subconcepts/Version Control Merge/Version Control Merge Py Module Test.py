@@ -31,10 +31,10 @@ def test_a_conflict_is_previewed_settled_and_concluded_without_taking_other_work
 	version_control_merge_py_module.begin_merge(incoming, expected=head)
 	assert version_control_py_module.merging_commit() == incoming
 	assert version_control_merge_py_module.conflicting_paths() == ["plan"]
-	assert version_control_merge_py_module.unresolved_paths(excluding=set()) == ["plan"]
+	assert version_control_merge_py_module.unresolved_paths() == ["plan"]
 	(grove / "plan").write_text("both", encoding="utf-8")
-	assert version_control_merge_py_module.unresolved_paths(excluding=set()) == []
-	version_control_merge_py_module.finish_merge(include=set())
+	assert version_control_merge_py_module.unresolved_paths() == []
+	version_control_merge_py_module.finish_merge()
 	merged = version_control_py_module.current_commit()
 	for side in (head, incoming):
 		assert version_control_py_module.is_ancestor(ancestor=side, descendant=merged)
@@ -54,20 +54,23 @@ def test_an_aborted_merge_leaves_the_folder_as_it_was(grove: Path) -> None:
 	assert (grove / "note").read_text(encoding="utf-8") == "unfinished"
 
 
-# A generated file is made again after a merge, so neither side of it needs judging.
-def test_the_local_side_of_a_conflict_can_be_kept_even_where_it_was_deleted(grove: Path) -> None:
-	_save(grove, files={"index": "old", "retired index": "old", "plan": "draft"})
+# One author removed a file the other edited. Both decisions stay open.
+def test_a_resolution_can_keep_a_deletion_alongside_a_text_edit(grove: Path) -> None:
+	_save(grove, files={"index": "old", "plan": "draft"})
 	head, incoming = _two_writers(
-		grove,
-		ours={"index": "mine", "retired index": None, "plan": "mine"},
-		theirs={"index": "theirs", "retired index": "theirs", "plan": "theirs"},
+		grove, ours={"index": None, "plan": "mine"}, theirs={"index": "theirs", "plan": "theirs"},
 	)
 	version_control_merge_py_module.begin_merge(incoming, expected=head)
-	generated = {"index", "retired index"}
-	version_control_merge_py_module.keep_local_files(generated)
-	assert (grove / "index").read_text(encoding="utf-8") == "mine"
-	assert not (grove / "retired index").exists()
-	assert version_control_merge_py_module.unresolved_paths(excluding=generated) == ["plan"]
+	assert version_control_merge_py_module.conflicting_paths() == ["index", "plan"]
+	assert version_control_merge_py_module.unresolved_paths() == ["plan"]
+	assert (grove / "index").read_text(encoding="utf-8") == "theirs"
+	(grove / "index").unlink()
+	(grove / "plan").write_text("chosen", encoding="utf-8")
+	version_control_merge_py_module.finish_merge()
+	merged = version_control_py_module.current_commit()
+	assert version_control_py_module.text_at("index", commit=merged) is None
+	assert version_control_py_module.text_at("plan", commit=merged) == "chosen"
+	assert version_control_py_module.uncommitted_paths() == []
 
 
 def test_unfinished_work_a_merge_would_take_in_or_lose_is_named_first(grove: Path) -> None:

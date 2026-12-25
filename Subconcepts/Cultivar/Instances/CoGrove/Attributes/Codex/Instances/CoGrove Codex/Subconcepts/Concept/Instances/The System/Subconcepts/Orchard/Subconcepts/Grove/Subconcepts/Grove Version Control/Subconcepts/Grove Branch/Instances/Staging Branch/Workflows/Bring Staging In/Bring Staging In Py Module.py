@@ -1,5 +1,4 @@
 import install_what_arrived_py_module
-import sync_probe_caches_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
 import version_control_py_module
@@ -24,7 +23,6 @@ def bring_staging_in(*, open_merge: bool = False) -> dict:
 				base["staging_branch"],
 				label="the `@Staging Branch`",
 				base=base,
-				generated_paths=sync_probe_caches_py_module.generated_paths,
 				open_merge=open_merge,
 				merge_as=_STAGING_BRANCH,
 			)
@@ -36,10 +34,7 @@ def conclude_merge() -> dict:
 		if not mine:
 			return grove_version_control_py_module.merge_busy(_base())
 		return install_what_arrived_py_module.install_after_merge(
-			grove_version_control_py_module.conclude_merge_in(
-				base=_base(),
-				generated_paths=sync_probe_caches_py_module.generated_paths,
-			)
+			grove_version_control_py_module.conclude_merge_in(base=_base())
 		)
 
 

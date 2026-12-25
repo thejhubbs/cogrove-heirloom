@@ -50,7 +50,7 @@ The `@Spec` of each `@Cultivar` lists one H3 for each other `@Cultivar` it uses.
 
 ### Use
 
-One `@Cultivar` uses another when a file of its own does any of the following. Leave out `@Scratch`, `@Probe Cache Output` and files that carry a `@Mdai Linter Standard - No-Lint Directive`.
+One `@Cultivar` uses another when a file of its own does any of the following. Leave out `@Scratch` and files that carry a `@Mdai Linter Standard - No-Lint Directive`.
 
 #### `@Concept Reference`
 

@@ -8,9 +8,9 @@ Which findings and decisions still belong on the card when `@Version Control` ca
 
 `@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets the next reader start from what is known today. Keeping an open card up to date is part of tending it.
 
-At `942e079a` the card now called `@Generated Indexes Take a Second Commit` still said that `scan_system_probe_records` dropped the text it read. Its list of readers of `tsconfig.paths.json` still left out the TypeScript check. Every name resolved.
+At `942e079a` the card about generated indexes still said that `scan_system_probe_records` dropped the text it read. Its list of readers of `tsconfig.paths.json` still left out the TypeScript check. Every name resolved.
 
-At `362e18c0` the scan could already keep the text. At `83037935` the TypeScript check copied the committed map beside the compiler settings. One change had answered part of the question on the card. The other had given `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local` another reader to account for.
+At `362e18c0` the scan could already keep the text. At `83037935` the TypeScript check copied the committed map beside the compiler settings. One change had answered part of the question on the card. The other had given the author of the map another reader to account for.
 
 `@Prepare an Agent` and `@Py Module - Resolver` both need a name to stay with its text. A move during a call tests that promise in either reader. What else should the next reader carry over?
 
@@ -38,6 +38,6 @@ On `@Dev Branch`, `a251089e` replaced an earlier task on `@The System Is Its Las
 
 At `ee1cf47b`, the card on the `@Linter` described moving a TypeScript file. `@The System Is Its Last Commit - Checks - What the Linter Checks` keeps the part that matters for `@Ts Gate Py Module Wrapper - checks - typecheck`. A saved move gives the editor and the check two different paths for the same name.
 
-Follow the same check from `@Generated Indexes Take a Second Commit - The Collision - TypeScript Tools Can Work From an Ignored Map`. The trial passed before `83037935`. Until the card moved, a reader could have taken that trial as evidence for a check that had since changed.
+Follow the same check from `@The System Is Its Last Commit - Checks - One Commit for Each Change`. The original trial passed before `83037935`. Until the card moved, a reader could have taken that trial as evidence for a check that had since changed.
 
 Once a finished task leaves the card, which of its findings or decisions still change what someone should do about the work that remains?

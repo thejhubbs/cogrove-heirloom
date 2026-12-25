@@ -22,7 +22,7 @@ The `tsconfig.json` at the `@Grove` `@Folder - Root` extends `.cache/tsconfig.pa
 
 `@Install Dependencies` seeds the ignored map. The editor refreshes it from saved names when the folder opens and on changes. `@Ts Gate` and `@Install a CoGrove IDE Extension` each build their own map from the names in the copy they use.
 
-A duplicate name stops the refresh and leaves the previous map intact. The tracked `tsconfig.paths.json` still comes from `@Ts Module Probe Cache` until that output is retired. The tools above read the local map.
+Each refresh follows the moves in the files the caller chose. A duplicate name stops the refresh and leaves the previous map intact.
 
 ---
 

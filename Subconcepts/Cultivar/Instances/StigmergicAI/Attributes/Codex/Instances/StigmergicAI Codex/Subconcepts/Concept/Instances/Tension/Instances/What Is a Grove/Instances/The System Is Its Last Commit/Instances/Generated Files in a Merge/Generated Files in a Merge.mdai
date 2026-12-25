@@ -60,13 +60,9 @@ Choosing the local lock in one trial let the merge commit both declarations with
 
 With the declarations unchanged, `@Git` combined edits to separate pins. The first line still matched. Neither author had chosen that combination.
 
-### What Generated Means to the Merge
+### What the Files Can Tell Us
 
-`@Sync Heirloom - Left Undone by a Merge` includes lockfiles among the generated files that arrive with a commit. `@Review a System Term Py Module` also treats both locks as generated. For a conflict, `@Grove Version Control Standard - Left Undone by a Merge - Generated Files` gives special treatment to `@Probe Cache Output`.
-
-Only paths declared by a `@Probe Cache` reach the merge through `@Sync Probe Caches Py Module Wrapper - generated_paths`. Removing the last declaration under `@Generated Indexes Take a Second Commit` would leave that list empty. The question about pins would remain.
-
-What would the merge need to know before it could replace a file without losing a choice?
+Under `@The System Is Its Last Commit - Checks - One Commit for Each Change`, the merged files supply every name the TypeScript tools need. A list of requirements can still leave more than one version to choose from. What would the merge need to know before it could replace a file without losing a choice?
 
 ---
 
@@ -76,9 +72,7 @@ One proposal keeps a generated file in shared history when a reader needs it bef
 
 ### How Would the Merge Know What Each Writer Owns?
 
-To identify which parts a writer could reproduce, the earlier review proposed using `@Probe Cache` declarations and `@Asset - Assets Table Section` paths. If the declarations go, what identifies the writer? The root `package.json` and the manifest of the editor extension have the same name.
-
-Since `d65397ac`, preview, opening and conclusion in `@Sync a Grove Py Module` use the receiving folder's committed declarations. The merged commit supplies the generator. Try adding or moving a declaration between those versions. Keep ordinary protection for unknown paths and for parts of a file outside the writer's reach.
+An `@Asset - Assets Table Section` can tell us which file a tool reads. The root `package.json` and the manifest of the editor extension have the same name. Even with the right path, what tells us which fields a tool can reproduce and which ones an author chose?
 
 ### Which Versions Need a Choice Before the Merge Closes?
 
@@ -88,7 +82,7 @@ Under `@Install Dependencies - Choosing Versions`, an author can resolve saved d
 
 ### Which Inputs Belong to the Result?
 
-Even with no `@Probe Cache Output` left, `@Create a Grove` still made a commit for `.vscode/extensions.json` alone. The source had six recommendations with private declarations. The new `@Grove` had four from shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
+With all six indexes gone, `@Create a Grove` still made a commit for `.vscode/extensions.json` alone. The source had six recommendations with private declarations. The new `@Grove` had four from shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
 
 ---
 
@@ -96,11 +90,9 @@ Even with no `@Probe Cache Output` left, `@Create a Grove` still made a commit f
 
 ### When a Declaration Goes
 
-`@Bring Staging In` brought `f38e9142` onto `@Dev Branch` at `ea48f347`. Of the five retired indexes, the one for `@AI Worldview Tenet` had stayed the same here and went away in the merge. The indexes for `@Cultivar`, `@Router`, `@Py Module` and `@Py Script` had changed here. The merge kept those four local files. In `d8d2f44e`, `@Sync Probe Caches` removed only those four.
+`@Bring Staging In` brought `f38e9142` onto `@Dev Branch` at `ea48f347`. Of the five retired indexes, the one for `@AI Worldview Tenet` had stayed the same here and went away in the merge. The indexes for `@Cultivar`, `@Router`, `@Py Module` and `@Py Script` had changed here. The merge kept those four local files. A final sync removed just those four in `d8d2f44e`.
 
-In a `@Trial Work Grove` we tried the last declaration on its own. Two copies had moved or added a `@Ts Module` without a tracked map. A third had committed another addition and the map it generated. The merge kept all three additions. The next commit removed only `tsconfig.paths.json`.
-
-In both merges the receiving copy could identify the outputs and the merged copy could still run the generator. `@Generated Indexes Take a Second Commit - Checks - Older Work` asks what happens when the generator goes too.
+In a `@Trial Work Grove`, the earlier version of `@Sync a Grove` kept a changed `tsconfig.paths.json` when the declaration and its writer went away together. The merge had finished when the earlier caller reported `regenerate_error`. We checked both parents and removed the obsolete map with `@Commit a Writeset`. The added TypeScript file still had its name in the local map.
 
 ### What the Authors Chose
 

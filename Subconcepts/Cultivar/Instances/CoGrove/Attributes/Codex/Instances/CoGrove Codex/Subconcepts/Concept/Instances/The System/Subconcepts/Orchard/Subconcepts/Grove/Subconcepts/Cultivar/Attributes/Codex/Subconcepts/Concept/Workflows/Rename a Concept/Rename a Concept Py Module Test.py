@@ -7,7 +7,6 @@ import pytest
 import py_bootstrap
 
 import rename_a_concept_py_module
-import sync_probe_caches_py_module
 import system_probe_py_module
 import version_control_py_module
 
@@ -203,16 +202,6 @@ def test_an_uncommitted_edit_the_rename_would_commit_is_refused_before_the_first
 	_write(fresh_shop / _STAND, text=_SHOP[_STAND] + "Painted red")
 	with _refused(fresh_shop, reason=f"uncommitted changes .+, so nothing was moved.+: {_at(_STAND)}$"):
 		rename_a_concept_py_module.rename(old_path=_at(_GADGET), new_name="Deluxe Gadget", recursive=True)
-
-
-#     ...And no output is regenerated after a rename that is refused.
-def test_a_refused_rename_regenerates_nothing(shop: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	def regenerate() -> dict:
-		raise AssertionError("the outputs were regenerated after a refused rename")
-
-	monkeypatch.setattr(sync_probe_caches_py_module, "generate_all", regenerate)
-	with _refused(shop, reason="new path already exists"):
-		rename_a_concept_py_module.rename(old_path=_at(_GADGET), new_name="Backroom Widget")
 
 
 # plan_rename
@@ -513,7 +502,6 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 		for path, text in _SHOP.items():
 			_write(grove / _SHOP_ROOT / path, text=text)
 		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
-		sync_probe_caches_py_module.generate_all()
 		yield grove / _SHOP_ROOT
 
 

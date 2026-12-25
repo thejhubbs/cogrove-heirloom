@@ -40,7 +40,7 @@ A `busy` result means another run is using this folder, often in another `@AI Se
 
 #### What Arrived
 
-Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true. A `regenerate_error` leaves the merge commit in place. Settle the cause it names and retry `pycli sync_probe_caches_py_script`. A draft blocking an output stays with its owner.
+Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. Check `stranded_artifacts`, `findings` and `left_changed` even when `ok` is true.
 
 On `unfinished`, the changes are already in place and `reason` lists the remaining steps. Retry a failed step if the error looks temporary, such as an unreachable package index. Each step on hold needs your judgment. If `@The User` would lose anything by proceeding, ask them to decide too.
 
@@ -50,9 +50,9 @@ An installation step wrote each file in `left_changed` from the declarations it 
 
 ### Resolve an Open Merge
 
-Tell `@The User` about each conflict in an authored file. Use `--open` to open the merge only after `@The User` agrees to resolve the conflict now.
+Tell `@The User` about each file in conflict. Use `--open` to open the merge only after `@The User` agrees to resolve the conflict now.
 
-An open merge blocks every commit in the folder, so resolve it promptly. For each file in `conflicts`, follow `@Version Control - From a Terminal` to read the local version and the version from the `@Staging Branch`. Write the file to preserve the intent of both versions. Leave generated files alone because concluding the merge regenerates them. Use `--conclude` to finish the merge or `--abort` to abandon it.
+An open merge blocks every commit in the folder, so resolve it promptly. For each file in `conflicts`, follow `@Version Control - From a Terminal` to read the local version and the version from the `@Staging Branch`. Write the file to preserve the intent of both versions. Use `--conclude` to finish the merge or `--abort` to abandon it.
 
 ---
 

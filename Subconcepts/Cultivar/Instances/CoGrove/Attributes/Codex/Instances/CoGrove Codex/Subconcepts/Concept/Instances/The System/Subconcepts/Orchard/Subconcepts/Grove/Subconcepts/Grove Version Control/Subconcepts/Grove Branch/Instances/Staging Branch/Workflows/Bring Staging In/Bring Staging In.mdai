@@ -28,13 +28,7 @@ A run concludes or aborts only a merge it opened itself. A failed run aborts its
 
 ## Opens Only When Asked
 
-When no decision is needed, `@Bring Staging In` concludes the merge so an unattended `@Agent` leaves no merge open in the `@Grove - Primary` or a `@Work Grove`. If an authored file conflicts, `@Bring Staging In` names the file without opening a merge. An `@Agent` ready to resolve the conflict asks `@Bring Staging In` to open the merge and uses the same `@Workflow` to conclude or abort it.
-
----
-
-## Generated Files Are Regenerated
-
-A conflicting `@Probe Cache Output` keeps its local version while the authors settle the sources. After the merge commit, `@Grove Version Control - Commit` applies to the merged sources.
+When no decision is needed, `@Bring Staging In` concludes the merge so an unattended `@Agent` leaves no merge open in the `@Grove - Primary` or a `@Work Grove`. If files conflict, `@Bring Staging In` names each one without opening a merge. An `@Agent` ready to resolve the conflict asks `@Bring Staging In` to open the merge and uses the same `@Workflow` to conclude or abort it.
 
 ---
 
