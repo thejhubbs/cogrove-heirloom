@@ -118,7 +118,7 @@ A `@Cron Schedule` beside any `@Concept` sets how often a `@Py Script` runs. One
 
 #### Keeping Data to Look Up Later
 
-A `@Concept` declares its own `@Database Table` in a `@GroveDb Table`. Use `@LocalDb Records` to read and write the data in a `@Database Table` without writing SQL.
+A `@Concept` declares its own `@Database Table` in a `@GroveDb Table`. Use `@GroveDb Records` to read and write the data in a `@Database Table` without writing SQL.
 
 #### Seeing What a `@Database Table` Holds
 
