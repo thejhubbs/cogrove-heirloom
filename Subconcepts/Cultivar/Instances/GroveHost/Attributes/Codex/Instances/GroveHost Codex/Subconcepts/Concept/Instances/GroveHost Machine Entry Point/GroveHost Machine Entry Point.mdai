@@ -36,6 +36,12 @@ The `@GroveHost Machine Entry Point Artifact` committed in the `@Heirloom` holds
 
 ---
 
+## Page Reader
+
+One reader in the serving `@Heirloom` supplies pages for every `@GroveHost Site` in the `@Orchard`. A `@Grove` can publish a folder without running a `@GroveHost Program`.
+
+---
+
 ## Main Config
 
 The `@GroveHost Machine Entry Point` starts from a single file that imports each `## Site Config`.
@@ -70,7 +76,7 @@ Tell `@The User` which addresses will stop answering and which steps require roo
 
 ### While the `@Heirloom` Stands
 
-Stop each `@GroveHost Program` and prevent it from starting at boot or login. Stop and disable Caddy only where it serves this `@Orchard` alone. Remove only the confirmed files of this installation, including its service definitions and each `## Site Config`. Preserve unrelated websites, service data and logs.
+Stop the shared page reader and each `@GroveHost Program` and prevent them from starting at boot or login. Stop and disable Caddy only where it serves this `@Orchard` alone. Remove only the confirmed files of this installation, including its service definitions and each `## Site Config`. Preserve unrelated websites, service data and logs.
 
 Where the installer saved the original `Caddyfile.as-installed`, restore it in place of the confirmed `## Main Config`. Leave the package installed. Verify that no active or scheduled service still uses the `@Orchard`. The sync in `@GroveHost Site - Cleans Up on Grove Deletion - After the Delete` serves surviving `@Grove`s only.
 
