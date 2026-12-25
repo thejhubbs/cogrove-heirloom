@@ -107,7 +107,7 @@ def _ticking_problems(
 	noun = "schedule" if enabled_count == 1 else "schedules"
 	return [
 		f"`@Local Cron`: the switch is off, so {enabled_count} enabled {noun} will not run. "
-		"Turning it on is `@The User`'s call: `pycli local_cron_switch_py_script on`."
+		"Turning it on is `@The User`'s call: `pycli grovecron_switch_py_script on`."
 	]
 
 

@@ -6,7 +6,7 @@ import pytest
 
 import py_bootstrap
 import grovecron_switch_py_module
-import local_cron_switch_py_script
+import grovecron_switch_py_script
 import operating_system_timer_py_module
 
 
@@ -91,7 +91,7 @@ def test_a_work_grove_refuses_to_turn_on_and_names_the_primary_grove(tmp_path, m
 def test_the_py_script_run_in_a_work_grove_exits_1_and_registers_nothing(tmp_path, monkeypatch, capsys, timers) -> None:
 	_, work_grove = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", work_grove)
-	assert local_cron_switch_py_script.main(["on"]) == 1
+	assert grovecron_switch_py_script.main(["on"]) == 1
 	assert "`@Grove - Primary`" in json.loads(capsys.readouterr().out)["error"]
 	assert timers == {}
 

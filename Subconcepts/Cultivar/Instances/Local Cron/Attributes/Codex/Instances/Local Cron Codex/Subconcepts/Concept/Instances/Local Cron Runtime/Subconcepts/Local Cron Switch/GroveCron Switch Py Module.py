@@ -14,7 +14,7 @@ def _require_primary_grove(root: Path) -> None:
 		grove = py_lib_py_module.primary_grove_folder(root=root)
 		raise ValueError(
 			f"{root} is a `@Work Grove`, and `@Local Cron` runs for the `@Grove - Primary` alone: {grove}. "
-			f'Its switch is turned on there: pycli -C "{grove}" local_cron_switch_py_script on'
+			f'Its switch is turned on there: pycli -C "{grove}" grovecron_switch_py_script on'
 		)
 
 def _timer_name(root: Path) -> str:

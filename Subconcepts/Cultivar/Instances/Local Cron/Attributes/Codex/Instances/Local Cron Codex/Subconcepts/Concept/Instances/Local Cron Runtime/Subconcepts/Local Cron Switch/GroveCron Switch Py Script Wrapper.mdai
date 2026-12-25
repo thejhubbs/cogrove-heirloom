@@ -7,7 +7,7 @@ Turn the minute tick of this `@Grove` on or off, or report whether it is on.
 ## Use
 
 ```
-pycli local_cron_switch_py_script
+pycli grovecron_switch_py_script
 	[<state> <on or off>]
 ```
 
@@ -34,7 +34,7 @@ pycli local_cron_switch_py_script
 ## Turn On Invocation
 
 ```
-pycli local_cron_switch_py_script on
+pycli grovecron_switch_py_script on
 ```
 
 ---
@@ -42,5 +42,5 @@ pycli local_cron_switch_py_script on
 ## Check Invocation
 
 ```
-pycli local_cron_switch_py_script
+pycli grovecron_switch_py_script
 ```
