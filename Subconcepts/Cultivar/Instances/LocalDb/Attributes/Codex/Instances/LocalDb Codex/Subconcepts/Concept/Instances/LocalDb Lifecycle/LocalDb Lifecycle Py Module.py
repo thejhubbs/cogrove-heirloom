@@ -36,5 +36,5 @@ def problems() -> list[str]:
 	return [
 		"`@LocalDb Lifecycle`: the live schema differs from the `@LocalDb Table` of "
 		f"{database_tables}. "
-		"`pycli localdb_migrate_py_script` brings it in line, per `@Sync LocalDb Schema`."
+		"`pycli localdb_migrate_py_script` brings it in line, per `@Sync GroveDb Schema`."
 	]

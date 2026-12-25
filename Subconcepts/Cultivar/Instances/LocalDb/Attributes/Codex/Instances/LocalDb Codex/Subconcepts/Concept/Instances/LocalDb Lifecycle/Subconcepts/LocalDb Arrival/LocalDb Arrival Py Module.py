@@ -14,7 +14,7 @@ def install() -> list[dict]:
 		return [_step(install_what_arrived_py_module.NOT_NEEDED)]
 	judged = _needs_judging(ahead)
 	if judged:
-		return [_step(install_what_arrived_py_module.HELD, reason=f"{judged}. `@Sync LocalDb Schema` says what to do first")]
+		return [_step(install_what_arrived_py_module.HELD, reason=f"{judged}. `@Sync GroveDb Schema` says what to do first")]
 	migrated = localdb_migrate_py_module.migrate()
 	return [_step(install_what_arrived_py_module.DONE, database_tables=sorted(ahead["database_tables"]), snapshot=migrated["snapshot"])]
 

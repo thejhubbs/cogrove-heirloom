@@ -14,4 +14,4 @@
 
 ## Held Back
 
-A change that would lose the values of a column, or that looks like a renamed `@Database Table`, is left for an `@Agent` to judge, as `@Sync LocalDb Schema` says. A `@Database Table` taken for a new one would stand empty beside the one that holds its rows.
+A change that would lose the values of a column, or that looks like a renamed `@Database Table`, is left for an `@Agent` to judge, as `@Sync GroveDb Schema` says. A `@Database Table` taken for a new one would stand empty beside the one that holds its rows.
