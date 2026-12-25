@@ -16,15 +16,15 @@ Very High
 
 ### Plan Status
 
-Installation checks outlined
+Installation checks in place
 
 ### Work Status
 
-Implemented, rollout pending
+Checked in the terminal and editor on `@WSL OS`
 
 ### Status Holds Until
 
-Repeat `## Checks` through the installed callers after `@Which Version of a Command Runs - Plan - Changing the Installed Callers`. Can the author leave a draft open and trust the same verdict in the terminal and the editor?
+Repeat `## Checks` if the terminal and editor disagree on the same pair of commits. Revisit feedback on drafts at `@Grove Maturity - Alpha` or if waiting for a commit holds up an author.
 
 ---
 
@@ -54,7 +54,7 @@ The author can follow a new name as soon as they save it. A verdict has to say w
 
 Commit a link in `CoGrove.mdai` to a new section of `Mdai.mdai`. Leave the section and an unrelated edit in `Py.mdai` saved. The writer can follow the link. Anyone starting from the commit is missing the section.
 
-Commit the section. No file needs another save. The first commit should fail and the second should pass. A check triggered only by saves can miss the change altogether.
+On `@WSL OS`, the installed `@CoGrove IDE Extension` took the writer to the saved section while the terminal and editor both reported the missing heading. Committing just the section cleared the finding in the open editor. The author made no further save.
 
 ### Which Names the Check Can See
 
@@ -74,7 +74,7 @@ Tools need somewhere to write without changing what Python can still import. Dis
 
 `@CoGrove IDE Grove Root` follows saves for navigation. It requests the fast check on opening and on a change to either version, even if the index fails. The full run stays on request. `@Quality Gate Ts Module Wrapper - readResults` selects only matching runs. Ordering runs of the same versions remains deferred under `@Quality Gate Concurrency`.
 
-The launcher and the extension have to change together with the destinations they serve. An older extension can still wait for a save or look for an unversioned result.
+Follow `@Which Version of a Command Runs - Plan - Changing the Installed Callers`. A window that already loaded the earlier extension can still wait for a save or look for an unversioned result. Reload that window before comparing verdicts.
 
 ---
 
@@ -82,13 +82,13 @@ The launcher and the extension have to change together with the destinations the
 
 ### A Draft Stays Open
 
-Try `## The Collision` through `@Mdai Linter Py Script`, `@Mdai Gate`, the whole `@Quality Gate` and the editor. The missing section should clear on commit with the unrelated draft untouched. Try the move too. Only after commit should the type error appear at the new path.
+Compare `@Mdai Linter Py Script`, `@Mdai Gate` and the editor on `## The Collision`. Check the paths as well as the text. In the move under `### Which Names the Check Can See`, the editor’s map followed the saved file. The type error first appeared at its new path on commit, and a saved correction left the finding in place.
 
-Commit an extra positional parameter in `Py Linter Py Module.py`. Save a change to the rule that would allow it. The committed rule should still report the parameter.
+The same check applies to the rules themselves. We committed an extra positional parameter in `Py Linter Py Module.py`, then saved a change to the rule that would allow it. The committed rule still reported the parameter.
 
 ### Only the Private Version Changes
 
-Save a broken `@Concept Reference` in an `@Artifact`. The `@Grove - Primary` should pick it up on the private commit and a `@Work Grove` only after a refresh. An unreadable snapshot must stop the check.
+The check in the `@Grove - Primary` reported a broken `@Concept Reference` in `@User Profile Artifact` as soon as we committed that file privately. The same check in a `@Work Grove` passed until refresh. With its snapshot marker missing, the check stopped and named the unreadable snapshot.
 
 ### A Finding Outlives Its Line
 

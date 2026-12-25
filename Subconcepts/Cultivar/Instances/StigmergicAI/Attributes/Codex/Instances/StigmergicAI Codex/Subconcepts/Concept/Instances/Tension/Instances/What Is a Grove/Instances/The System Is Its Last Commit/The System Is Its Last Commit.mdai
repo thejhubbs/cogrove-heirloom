@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Check the installed callers together under `@Which Version of a Command Runs - Plan - Changing the Installed Callers` and `@Which Version of the Linter Runs - Checks`. For a process that stays up between calls, follow one request under `@Which Version GroveHost Serves`.
+A restart gives the server the new commit. Under `@Which Version GroveHost Serves`, follow the first request after a commit while the server stays up.
 
 ---
 
@@ -54,7 +54,9 @@ A call can take its instructions from one commit and still work on the author's 
 
 ### Which Files Govern a Call
 
-`@Py CLI - Starting a New Call` gives each new call the current commit of its destination. An older launcher, extension, timer or service can still open the saved `py_entry.py`. `@Which Version of a Command Runs` follows the change through installation.
+`@Which Version of a Command Runs` settles which code starts. The caller can still ask for something the new code no longer accepts.
+
+When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new command expected `--concepts`. The files arrived, but putting them into service took a manual call with the new argument. Where should the update hand control to the arriving commit?
 
 ### Finding the Right File
 

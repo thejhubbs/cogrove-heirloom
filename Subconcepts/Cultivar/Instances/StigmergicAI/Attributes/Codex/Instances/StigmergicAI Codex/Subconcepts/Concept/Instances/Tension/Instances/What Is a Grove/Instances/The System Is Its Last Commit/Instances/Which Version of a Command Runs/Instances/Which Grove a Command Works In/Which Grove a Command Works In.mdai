@@ -20,11 +20,11 @@ Checks in place
 
 ### Work Status
 
-Verified in a trial
+Checked with the installed launcher
 
 ### Status Holds Until
 
-Repeat `## The Collision` with each installed caller under `@Which Version of a Command Runs - Plan - Changing the Installed Callers`.
+Repeat `## The Collision` if a caller changes how it chooses a folder or how it reads the private snapshot.
 
 ---
 
@@ -54,7 +54,7 @@ From the `@Grove - Primary`, ask `@Prepare an Agent` to work in a `@Work Grove` 
 
 Move `py_entry.py` aside in `pocket`. An older installed launcher walked up to the `@Grove - Primary` and wrote the bundle there. `@Create a Grove Py Module Wrapper - run_py_script` read the entry from the commit in `pocket`. Its bundle held the profile from the snapshot in `pocket` and stayed there after the caller finished.
 
-Which installed callers still let a saved deletion change the folder they choose?
+On `@WSL OS`, the installed launcher kept each bundle in its own folder even with `py_entry.py` missing from disk in `pocket`. A private commit changed the profile in the primary folder’s bundle. The bundle in `pocket` kept its earlier profile until refresh.
 
 ---
 

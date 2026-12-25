@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-Installation order outlined
+Installation order checked
 
 ### Work Status
 
-Implemented, rollout pending
+Installed and checked on `@WSL OS`
 
 ### Status Holds Until
 
-Check `### Changing the Installed Callers` against the commits in each destination, including the one an ordinary `@Work Grove` starts from.
+On `@Mac OS`, repeat the service and timer checks under launchd. A command that runs in a terminal can see files the service cannot.
 
 ---
 
@@ -62,7 +62,7 @@ Run `@Assemble Files` in `pocket` under `@Py CLI - Starting a New Call`. The new
 
 An earlier `pycli` on PATH gave `Heirloom Grove.mdai` before that commit. It opened the saved `py_entry.py`. Updating the files in `pocket` leaves that launcher in place.
 
-Replacing it affects every `@Grove` it serves. The new launcher stops at an older entry. What has to be ready before we can change the installed callers?
+The replacement refuses a `@Grove` with an older entry. The working copy and the `@Heirloom` serving the same `@Orchard` can have the same name and different entries. Check both before replacing what they share.
 
 ---
 
@@ -84,14 +84,16 @@ Start at `@Py CLI - Grove Resolution`. The launcher asks `@Git` for the nearest 
 
 Under `@Py CLI - Before Installation`, check that every destination can start from its current commit. An ordinary `@Work Grove` starts from the `@Staging Branch`. A `@Trial Work Grove` starts from the current commit of the folder it is planted from. A trial can work while an ordinary plant still stops at an older entry. `@Plant a Work Grove - Steps` checks before opening the folder.
 
-For `@Grove Maturity - Pre-Alpha`, try updating the destinations first. Then refresh the shared launcher and the editor extension. In each folder that starts a timer or service, check `@Check a Grove - Checks - venv` and replace any instructions that still open `py_entry.py` directly. A timer or service already registered keeps the instructions it was given.
+Update the destinations first. Check `@Check a Grove - Checks - venv` in each folder. Refresh the shared launcher under `@Py CLI - Install` and the copy inside the editor under `@Install a CoGrove IDE Extension`. Start a fresh editor window for the check.
+
+A timer or service keeps the instructions it was given. Turn `@Local Cron Switch` on again where it was on. Use `@Check a GroveHost Machine Entry Point` to find an old service template. After replacing it, restart the program and check which copy its process opened.
 
 ---
 
 ## Checks
 
-Repeat `## The Collision` through the installed callers. On a missing or unrecognized entry, does the error name the destination and commit before any saved code runs?
+On `@WSL OS`, the installed `pycli` kept the old default until commit, even with a saved `py_entry.py` that would have stopped the call. With an older committed entry, the installed launcher named the folder and commit and stopped before opening the draft.
 
 Start a tick, then commit a change to a job before it fires. Does the job take the change while the tick finishes on its original version? Run the same service instructions before and after a commit. Does the restart alone pick up the change?
 
-In a trial on Linux we ran the generated `@Command - Line` for the timer and each service without registering them. Check the LaunchAgent on a Mac under launchd with its own view of the disk.
+Check the registered commands too. On `@WSL OS`, cron started the local launcher at the next minute. The running `@GroveHost Program` used the copy of the serving commit after restart. Neither check tells us what a later request sees.
