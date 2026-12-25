@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Follow `@Which Version of a Command Runs` into a new call. Can a running process start the latest version in the destination while finishing its own work on the earlier one? Keep each further gap here until it needs an investigation of its own.
+Review `@Which Version of the Linter Runs - Plan - First Pass, Check the Chosen Files`. Can the committed checks read the copy the caller already holds? Keep each further gap here until it needs an investigation of its own.
 
 ---
 
@@ -54,7 +54,7 @@ A call can take its instructions from one commit and still work on the author's 
 
 ### Which Files Govern a Call
 
-The terminal, a fresh clone and the editor can all start from the commit of the chosen `@Grove`. `@Create a Grove Py Module Wrapper - run_py_script`, timers and services can still open the saved `py_entry.py`. Earlier installations of the launcher and extension do too.
+`@Py CLI - Starting a New Call` gives each new call the current commit of its destination. An older launcher, extension, timer or service can still open the saved `py_entry.py`. `@Which Version of a Command Runs` follows the change through installation.
 
 ### Finding the Right File
 
@@ -76,7 +76,7 @@ When a requirement changes, should the author resolve the versions and commit th
 
 `@Which Version of a Command Runs - Plan - The First Read` gives each caller the same choice of working folder and commit. Under `@Py CLI - Dispatch` the import index and the search on a miss both use the copy of that commit. `@Generated Indexes Take a Second Commit` can use the paths in that copy while the editor follows the paths the author saved.
 
-Changing interpreters to finish a call keeps the original choice. A new `@Py CLI - Command` needs a fresh choice at its destination. Follow `@Create a Grove Py Module` into the new folder and each job in `Local Cron Tick Py Module.py` into its own call.
+Changing interpreters to finish a call keeps the original choice. Starting a job or restarting a service makes a new choice. A call already running can finish on the earlier version.
 
 A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
 

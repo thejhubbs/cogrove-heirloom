@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-Checks outlined for new calls
+Checks in place
 
 ### Work Status
 
-Partially implemented
+Verified in a trial
 
 ### Status Holds Until
 
-Follow `@Which Version of a Command Runs - Plan - Fifth Pass, Start a New Call`. When one `@Grove` starts a call in another, whose settings does it read and where does the result go?
+Repeat `## The Collision` with each installed caller under `@Which Version of a Command Runs - Plan - Changing the Installed Callers`.
 
 ---
 
@@ -52,9 +52,9 @@ A `@Grove - Path` starts at the root of the chosen folder. Under `@Py File Stand
 
 From the `@Grove - Primary`, ask `@Prepare an Agent` to work in a `@Work Grove` called `pocket`. Both can have the same name, commit and code. Only the folder tells us whose `@User Profile` to open and where to leave the bundle.
 
-Move `py_entry.py` aside in `pocket`. An older installed launcher walked up to the `@Grove - Primary` and wrote the bundle there. `@Create a Grove Py Module Wrapper - run_py_script` starts in the right folder. It tries to open the missing file directly, so the call cannot start.
+Move `py_entry.py` aside in `pocket`. An older installed launcher walked up to the `@Grove - Primary` and wrote the bundle there. `@Create a Grove Py Module Wrapper - run_py_script` read the entry from the commit in `pocket`. Its bundle held the profile from the snapshot in `pocket` and stayed there after the caller finished.
 
-What has to travel from one call to the next so the second one can work in `pocket` even with that file missing?
+Which installed callers still let a saved deletion change the folder they choose?
 
 ---
 
@@ -66,7 +66,7 @@ What has to travel from one call to the next so the second one can work in `pock
 
 Under `@CoGrove IDE Extension Standard - The Verdict Is in View - Run on Request`, the editor checks `pocket` while a file there is active. If `Subconcepts/` is missing, the check stops. Closing the last document lets the editor use the first `@Grove` in the window.
 
-Give the next call the destination folder. Let its launcher find the commit there. The caller’s import path would lead back to the copy it is still using.
+Under `@Py CLI - Starting a New Call`, the caller passes the destination folder and clears its own Python import path. The launcher takes the commit and interpreter there. Two calls in the same folder can read different commits and work on the same files.
 
 ### Give the Code a Place Inside the Chosen Folder
 
@@ -90,6 +90,6 @@ Under `@Py File Standard - Folder Root`, `GROVE_FOLDER_ROOT` is `pocket`, `CALL_
 
 ## Checks
 
-Give `pocket` its own `@User Profile`. Move its saved `py_entry.py` aside. Ask `@Create a Grove Py Module Wrapper - run_py_script` to start `@Prepare an Agent` there. Check the profile in the bundle, where it was written and whether the first call kept its original working folder.
+Change `@User Profile` in the `@Grove - Primary` after planting `pocket`. Move the saved entry aside in `pocket`. Ask `@Prepare an Agent` for a bundle in each folder. Does each keep its own bundle and the profile in effect there?
 
-Move the whole destination under `@Create a Grove Py Module Wrapper - plant - Move Test`. Can the new call find it without relying on an earlier installation of `pycli`?
+Under `@Create a Grove Py Module Wrapper - plant - Move Test`, move the new `@Grove` and start a call there. Try with `pycli` absent from PATH and with an older launcher present. Does the check remove only the bundle it requested?

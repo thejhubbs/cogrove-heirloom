@@ -58,7 +58,7 @@ Under Served Where It Sits in `GroveHost Site Standard.mdai`, Caddy serves the d
 
 ### The Route and Its Server
 
-In a temporary `@Grove`, we added a title to the reply from `/api/groves` and a matching header to the server. A test client saw the title alone on save. We committed both files together. The next request still got the title alone. A fresh server returned both.
+With a server running from saved files in a temporary `@Grove`, we added a title to the reply from `/api/groves` and a matching header to the server. A test client saw the title alone on save. We committed both files together. The next request still got the title alone. A fresh server returned both.
 
 `Web Builder Route Server Py Module.py` starts a child that imports the route for each request. The process that adds the headers stays up. Even the packages can differ. After a commit and reinstall, a route ran with Uvicorn 0.58.0 while its server still ran with 0.54.0.
 
@@ -74,7 +74,7 @@ A local commit can change the server without an installation. A fast-forward bri
 
 Try serving the page and loading the route from the same committed copy. Switching a link can change the page without reloading Caddy. The route still needs `.cache/grovehost-sites.json` from the serving `@Grove`. Putting `.cache` in the public path gives a 404.
 
-Follow the service that `GroveHost Program Py Module.py` starts through `py_entry.py`. For `@The System Is Its Last Commit`, which changes can a new request pick up on its own? Which need a new process?
+Under `@Py CLI - Starting a New Call`, the service in `GroveHost Program Py Module.py` takes the current commit when it starts. A restart can pick up a change. Repeat `### The Route and Its Server` with that launcher. While the server stays up, which version does the child import on the next request?
 
 ---
 

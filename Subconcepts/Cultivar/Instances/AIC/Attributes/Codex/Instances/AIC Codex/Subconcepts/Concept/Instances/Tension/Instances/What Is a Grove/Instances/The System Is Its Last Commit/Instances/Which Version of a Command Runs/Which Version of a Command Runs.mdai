@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-One pass remains
+Installation order outlined
 
 ### Work Status
 
-Partially implemented
+Implemented, rollout pending
 
 ### Status Holds Until
 
-Follow `@Create a Grove Py Module Wrapper - run_py_script` into the destination. Can the new call take that folder’s latest commit while the caller keeps the version it started with?
+Check `### Changing the Installed Callers` against the commits in each destination, including the one an ordinary `@Work Grove` starts from.
 
 ---
 
@@ -58,11 +58,11 @@ Under `@Py CLI - Dispatch`, the latest commit when the call begins supplies both
 
 In a `@Work Grove` called `pocket`, save a change from `"stem"` to `"name"` under `@Assemble Files Py Script Wrapper - Arguments Table - key - Default`. Save a new sentence in `Heirloom Grove.mdai` too.
 
-Run `@Assemble Files` through the launcher from `@Py CLI - Install`. The new sentence appears under `Heirloom Grove`. The launcher bundled under `@Py CLI - Extension Consumer Contract` gives the same answer.
+Run `@Assemble Files` in `pocket` under `@Py CLI - Starting a New Call`. The new sentence appears under `Heirloom Grove`. The launcher from `@Py CLI - Install` and the one bundled under `@Py CLI - Extension Consumer Contract` give the same answer. Commit only the default and the next call gives `Heirloom Grove.mdai`, with the sentence still a draft.
 
-Ask `@Create a Grove Py Module Wrapper - run_py_script` to run it in `pocket`. The sentence is the same, but the key is already `Heirloom Grove.mdai`. The caller opened `pocket/py_entry.py` on disk. The draft of the instructions took effect before commit.
+An earlier `pycli` on PATH gave `Heirloom Grove.mdai` before that commit. It opened the saved `py_entry.py`. Updating the files in `pocket` leaves that launcher in place.
 
-How should a running `@Py CLI - Command` start another one, even when both work in the same folder?
+Replacing it affects every `@Grove` it serves. The new launcher stops at an older entry. What has to be ready before we can change the installed callers?
 
 ---
 
@@ -74,30 +74,24 @@ Start at `@Py CLI - Grove Resolution`. The launcher asks `@Git` for the nearest 
 
 `@Py CLI - Before Installation` carries forward the id that supplied the launcher. The installed launcher and the one bundled under `@Py CLI - Extension Consumer Contract` take the current commit at the start of each call. `@Which Grove a Command Works In - Plan - Give the Code a Place Inside the Chosen Folder` keeps the drafts within reach.
 
-### Fifth Pass, Start a New Call
+### Starting a New Call
 
-For a new call, repeat `### The First Read` in the destination. Use the caller’s copy of `pycli_launcher.py` in `@Create a Grove Py Module Wrapper - run_py_script` and `@Create a Grove Py Module Wrapper - plant - Move Test`. Clear the first call’s import path. Follow `@Install What Arrived` after a merge, even when the folder stays the same.
+`@Py CLI - Starting a New Call` repeats `### The First Read` in the destination. `@Create a Grove Py Module Wrapper - run_py_script` and `@Create a Grove Py Module Wrapper - plant - Move Test` use the caller’s launcher. Each step of `@Install What Arrived` can run the version that just arrived in the caller’s own folder.
 
-In the trial a call from A into B took B’s commit, interpreter and profile. A second call in A after a commit ran the new code while the first kept its earlier version.
-
-#### A Start That Outlives Its Caller
-
-Give `Local Cron Switch Py Module.py` and `GroveHost Program Py Module.py` a lasting path to the launcher. Try copying it to `.venv/bin/` when `@Install Dependencies` prepares or rebuilds the environment. Each job in `Local Cron Tick Py Module.py` makes a fresh choice too.
-
-Check the generated timer, systemd and launchd instructions without registering them. Can a job pick up a commit made after the tick began? Does a restarted service take up the new code? `@Which Version GroveHost Serves` asks what the next request sees while that service stays up.
+`@Install Dependencies - Virtualenv` leaves the launcher in `.venv/bin/` for a later start. `Local Cron Switch Py Module.py` names that copy when it registers the tick. `Local Cron Tick Py Module.py` starts each job with a fresh choice. `GroveHost Program Py Module.py` names the lasting copy so the service can do the same on restart. `@Which Version GroveHost Serves` asks what the next request sees while the service stays up.
 
 ### Changing the Installed Callers
 
-The first call in `@Py CLI - Before Installation` stops if the clone holds an older launcher. The new launcher stops if the entry lacks `# Grove Python entry 1`. An earlier launcher on PATH or an earlier installation of the extension still runs the saved entry even after that `@Grove` has the new code.
+Under `@Py CLI - Before Installation`, check that every destination can start from its current commit. An ordinary `@Work Grove` starts from the `@Staging Branch`. A `@Trial Work Grove` starts from the current commit of the folder it is planted from. A trial can work while an ordinary plant still stops at an older entry. `@Plant a Work Grove - Steps` checks before opening the folder.
 
-For `@Grove Maturity - Pre-Alpha`, try updating the `@Grove`s that share a launcher first. Then refresh the launcher, extension, timers and services together. On an older entry, stop and name the `@Grove` that needs updating. Falling back to disk would give the draft control again.
+For `@Grove Maturity - Pre-Alpha`, try updating the destinations first. Then refresh the shared launcher and the editor extension. In each folder that starts a timer or service, check `@Check a Grove - Checks - venv` and replace any instructions that still open `py_entry.py` directly. A timer or service already registered keeps the instructions it was given.
 
 ---
 
 ## Checks
 
-Repeat `## The Collision` from each caller. Commit only the new default through `@Commit a Writeset`. The key should change on the next call, with the sentence still uncommitted.
+Repeat `## The Collision` through the installed callers. On a missing or unrecognized entry, does the error name the destination and commit before any saved code runs?
 
-Let one call in A start a call in B and then a second call in A after a commit there. Check the working folder, commit and interpreter of each call. Can a timer or service still start after the copy that wrote its instructions is gone?
+Start a tick, then commit a change to a job before it fires. Does the job take the change while the tick finishes on its original version? Run the same service instructions before and after a commit. Does the restart alone pick up the change?
 
-Update the caller’s directions and tests with each change. With this card gone, could a reader follow a call from installation through dispatch?
+In a trial on Linux we ran the generated `@Command - Line` for the timer and each service without registering them. Check the LaunchAgent on a Mac under launchd with its own view of the disk.
