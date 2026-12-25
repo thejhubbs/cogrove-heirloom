@@ -260,10 +260,6 @@ Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Loca
 
 Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Tick/Local Cron Tick Py Module.py`. `@Local Cron Tick Py Module Wrapper`
 
-### localdb_arrival_py_module
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Arrival/LocalDb Arrival Py Module.py`. `@LocalDb Arrival Py Module Wrapper`
-
 ### localdb_connection_py_module
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Connection/LocalDb Connection Py Module.py`. `@LocalDb Connection Py Module Wrapper`
