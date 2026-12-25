@@ -58,7 +58,7 @@ Even a `@Work Grove` has its own `@GroveDb Data`. Only the `@Grove - Primary` ca
 
 ## The Collision
 
-`@GroveDb Cultivar Brand - Identity - Elevator Line` puts the data on the developer's own disk. `@Local Cron Cultivar Brand - Identity - Elevator Line` puts the work on the developer's own `@Machine`. Both descriptions fit when the developer sits at the `@Machine` that runs the `@Grove`.
+`@GroveDb Cultivar Brand - Identity - Elevator Line` puts the data on the developer's own disk. `@GroveCron Cultivar Brand - Identity - Elevator Line` puts the work on the developer's own `@Machine`. Both descriptions fit when the developer sits at the `@Machine` that runs the `@Grove`.
 
 Suppose `@The User` wants last night's backup from the server. The laptop was off. With `@Local Cron` on, the server was due to run `@GroveDb Data Backup` at three in the morning by its own clock.
 
