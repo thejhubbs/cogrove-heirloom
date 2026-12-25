@@ -54,7 +54,7 @@ The author can follow a new name as soon as they save it. A verdict has to say w
 
 Commit a link in `CoGrove.mdai` to a new section of `Mdai.mdai`. Leave the section and an unrelated edit in `Py.mdai` saved. The writer can follow the link. Anyone starting from the commit is missing the section.
 
-On `@WSL OS`, the installed `@CoGrove IDE Extension` took the writer to the saved section while the terminal and editor both reported the missing heading. Committing just the section cleared the finding in the open editor. The author made no further save.
+On `@WSL OS`, the installed `@CoGrove IDE Extension` took the writer to the saved section while the terminal and editor both reported the missing `@Mdai Heading`. Committing just the section cleared the finding in the open editor. The author made no further save.
 
 ### Which Names the Check Can See
 

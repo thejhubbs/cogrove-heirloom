@@ -24,7 +24,7 @@ Installed and checked on `@WSL OS`
 
 ### Status Holds Until
 
-On `@Mac OS`, repeat the service and timer checks under launchd. A command that runs in a terminal can see files the service cannot.
+On `@Mac OS`, repeat the service and timer checks under launchd. A `@Command - Line` that runs in a terminal can see files the service cannot.
 
 ---
 
@@ -86,7 +86,7 @@ Under `@Py CLI - Before Installation`, check that every destination can start fr
 
 Update the destinations first. Check `@Check a Grove - Checks - venv` in each folder. Refresh the shared launcher under `@Py CLI - Install` and the copy inside the editor under `@Install a CoGrove IDE Extension`. Start a fresh editor window for the check.
 
-A timer or service keeps the instructions it was given. Turn `@Local Cron Switch` on again where it was on. Use `@Check a GroveHost Machine Entry Point` to find an old service template. After replacing it, restart the program and check which copy its process opened.
+An `@Operating System Timer` keeps the line it was given. Turn it on again under the same name where it was on. Under `@Operating System Service Standard - Ubuntu OS - Template`, check the line that starts the service too. After replacing the template, restart the service and check which copy its process opened.
 
 ---
 
@@ -96,4 +96,4 @@ On `@WSL OS`, the installed `pycli` kept the old default until commit, even with
 
 Start a tick, then commit a change to a job before it fires. Does the job take the change while the tick finishes on its original version? Run the same service instructions before and after a commit. Does the restart alone pick up the change?
 
-Check the registered commands too. On `@WSL OS`, cron started the local launcher at the next minute. The running `@GroveHost Program` used the copy of the serving commit after restart. Neither check tells us what a later request sees.
+On `@WSL OS`, cron started the local launcher on schedule. After restart, the `@Operating System Service` ran from the copy of the serving commit. `@Which Version GroveHost Serves` follows the next request.

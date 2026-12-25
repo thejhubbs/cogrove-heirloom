@@ -62,7 +62,7 @@ An editor takes an author to a file they just moved. A `@Py CLI - Command` still
 
 Change the definition of a `@Cultivar`. The author's commit holds the new definition and the old `@Cultivar Probe Cache Output`. `@Prepare an Agent` reads the latter until `@Sync Probe Caches` makes a second commit under `@Grove Version Control - Commit`.
 
-In `@Which Version of the Linter Runs - The Collision`, we put the link in the definition of `@CoGrove`. The second commit copied the link into `@Cultivar Probe Cache Output`. `@Mdai Linter` reported the same missing heading in both files. Committing the heading alone cleared both findings.
+In `@Which Version of the Linter Runs - The Collision`, we put the link in the definition of `@CoGrove`. The second commit copied the link into `@Cultivar Probe Cache Output`. `@Mdai Linter` reported the same missing `@Mdai Heading` in both files. Committing the section alone cleared both findings.
 
 At `e5b213f7` we withheld all six outputs from the files supplied to `@System Probe`. The file names alone gave the same 131 paths for `@Py Module`s, 68 for `@Py Script`s and 25 for TypeScript. One scan of the shared files supplied the text to reproduce the three remaining indexes byte for byte. Python had already started with its usual indexes.
 

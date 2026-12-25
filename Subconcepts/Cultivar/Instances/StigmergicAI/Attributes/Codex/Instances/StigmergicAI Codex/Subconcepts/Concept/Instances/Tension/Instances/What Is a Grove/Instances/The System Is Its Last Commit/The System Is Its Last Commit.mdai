@@ -56,7 +56,7 @@ A call can take its instructions from one commit and still work on the author's 
 
 `@Which Version of a Command Runs` settles which code starts. The caller can still ask for something the new code no longer accepts.
 
-When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new command expected `--concepts`. The files arrived, but putting them into service took a manual call with the new argument. Where should the update hand control to the arriving commit?
+When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call with the new argument. At what point should the arriving commit take over the update?
 
 ### Finding the Right File
 
