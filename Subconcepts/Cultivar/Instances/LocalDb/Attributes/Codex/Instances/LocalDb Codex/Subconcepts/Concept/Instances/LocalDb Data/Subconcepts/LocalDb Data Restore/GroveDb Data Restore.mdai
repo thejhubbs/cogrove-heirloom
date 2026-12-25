@@ -1,4 +1,4 @@
-# LocalDb Data Restore
+# GroveDb Data Restore
 
 Replace `@LocalDb Data` with a `@GroveDb Data Backup` snapshot.
 

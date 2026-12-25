@@ -18,7 +18,7 @@ Each snapshot is a copy of `@LocalDb Data`, and lands in `.snapshots/` beside `l
 
 ### Safety Snapshots
 
-`localdb-YYYYMMDD-HHMMSS-before-<operation>.db`, taken before `@LocalDb Migrate` rebuilds a `@Database Table`, before `@LocalDb Drop Table` or `@LocalDb Rename Table`, and before `@LocalDb Data Restore`.
+`localdb-YYYYMMDD-HHMMSS-before-<operation>.db`, taken before `@LocalDb Migrate` rebuilds a `@Database Table`, before `@LocalDb Drop Table` or `@LocalDb Rename Table`, and before `@GroveDb Data Restore`.
 
 When several operations fall in the same second, each gets its own snapshot. The second has `-2` after `HHMMSS`, the third has `-3` and so on.
 
@@ -32,4 +32,4 @@ If the clock goes back far enough that a new safety snapshot would be discarded 
 
 ## Restore
 
-`@LocalDb Data Restore`.
+`@GroveDb Data Restore`.
