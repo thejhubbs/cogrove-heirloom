@@ -160,10 +160,6 @@ Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Loca
 
 Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Tick/Local Cron Tick Py Script.py`. `@Local Cron Tick Py Script Wrapper`
 
-### localdb_update_py_script
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Update/LocalDb Update Py Script.py`. `@LocalDb Update Py Script Wrapper`
-
 ### localdb_upsert_py_script
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Upsert/LocalDb Upsert Py Script.py`. `@LocalDb Upsert Py Script Wrapper`
