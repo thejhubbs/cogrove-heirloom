@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 
@@ -104,6 +105,34 @@ def holds_path(path: str, *, commit: str, root: Path | None = None) -> bool:
 
 def files_at(*, commit: str, root: Path | None = None) -> dict[str, bytes]:
 	return git_py_module.files_at(commit=commit, root=root)
+
+
+def folder_at(path: str, *, commit: str, root: Path | None = None) -> dict[str, str | None]:
+	# Keep the distinction between a regular file and a symbolic link. Only
+	# a link needs its bytes to describe the contents of the folder.
+	if not valid_commit_id(commit):
+		raise ValueError(f"Expected a commit id: {commit!r}")
+	if not path or any(part in ("", ".", "..") for part in path.split("/")):
+		raise ValueError(f"Expected a path below the root: {path!r}")
+	prefix = path + "/"
+	entries = git_py_module.read_paths("--literal-pathspecs", "ls-tree", "-rz", commit, "--", prefix, root=root)
+	files: dict[str, str | None] = {}
+	for entry in entries:
+		info, filename = entry.split("\t", 1)
+		mode, kind, oid = info.split()
+		if not filename.startswith(prefix) or kind != "blob" or mode not in ("100644", "100755", "120000"):
+			raise RuntimeError(f"Unsupported entry in {path}: {filename}")
+		target = None
+		if mode == "120000":
+			target = os.fsdecode(git_py_module.read_bytes("cat-file", "blob", oid, root=root))
+		files[filename.removeprefix(prefix)] = target
+	return files
+
+
+def file_bytes_at(path: str, *, commit: str, root: Path | None = None) -> bytes:
+	if not valid_commit_id(commit):
+		raise ValueError(f"Expected a commit id: {commit!r}")
+	return git_py_module.read_bytes("cat-file", "blob", f"{commit}:{path}", root=root)
 
 
 def text_at(path: str, *, commit: str, root: Path | None = None) -> str | None:

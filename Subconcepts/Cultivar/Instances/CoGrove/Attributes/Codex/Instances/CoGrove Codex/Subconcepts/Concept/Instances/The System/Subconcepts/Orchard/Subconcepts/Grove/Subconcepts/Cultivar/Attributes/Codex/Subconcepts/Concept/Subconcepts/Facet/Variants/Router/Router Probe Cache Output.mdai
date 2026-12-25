@@ -92,7 +92,7 @@ A `@DaySteward Cultivar Source` brings messages or events from a `@Cultivar` tog
 
 #### Putting a Page on the Web
 
-A `@GroveHost Site` serves one folder at the address of its `@Grove` without a separate server to start. Each file in the folder is on the web as soon as it is written.
+A `@GroveHost Site` serves one folder at the address of its `@Grove` without a separate server to start. Commit a file in the serving `@Grove` and the next request sees it. A saved draft stays off the web.
 
 #### Letting Only Some People See a Page
 

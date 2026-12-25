@@ -14,7 +14,7 @@ If the `@GroveHost Site - Folder` breaks any of these rules, `@GroveHost` does n
 
 ### Inside Its `@Grove`
 
-The `@Folder - Root` of the `@Grove` holds `.env`, so the declared folder must exist inside the `@Grove` below that root.
+The `@Folder - Root` of the `@Grove` holds `.env`, so the declared folder must be inside the `@Grove` below that root. Its path must name a folder in the commit. A folder that exists only on disk has nothing to serve.
 
 ### A Path That Can Be Served
 
@@ -22,7 +22,7 @@ Under `## Dotfiles Are Hidden`, even one dot-folder would hide every file, so no
 
 ### Links Stay Inside
 
-Every symbolic link in the declared folder must point inside that folder.
+Every symbolic link in the declared folder must stay inside it, including through other links and linked folders. A link that escapes or loops makes the entire folder unavailable. A saved change to a link has no effect.
 
 ---
 
@@ -34,13 +34,17 @@ Every symbolic link in the declared folder must point inside that folder.
 
 ## Dotfiles Are Hidden
 
-A `@GroveHost Site` hides dotfiles and every file inside a dot-folder as a courtesy. Anyone with access to the `@GroveHost Site` may still see anything in the declared folder.
+A `@GroveHost Site` hides dotfiles and every file inside a dot-folder, even through a visible link. Anyone with access to the `@GroveHost Site` may still see anything in the declared folder.
 
 ---
 
 ## Served Where It Sits
 
-`@GroveHost` serves the folder directly, so changes to files appear immediately. Changes to the declaration or password take effect after `@Sync a GroveHost Machine Entry Point` runs.
+At sync, `@GroveHost` checks the declared folder in the latest commit of its `@Grove`. The declaration and password take effect together when Caddy accepts the configuration.
+
+For each page request the reader selects the latest commit in the serving `@Grove` once. It applies `## Declared Folder` again and reads the requested file, links included, from that same commit. A commit during a request takes effect on the next one. Saving, editing or removing files on disk leaves the response alone.
+
+A missing file or an invalid folder gives 404. If the reader is unavailable, Caddy reports the failure. Neither case exposes a draft or an earlier version.
 
 The bare address opens the `index.html` in the folder and serves no page if that file is missing. If a `@Grove` requires a password, `@Sync a GroveHost Machine Entry Point` counts the prompt as an answer even without `index.html`. A `@Grove` with neither a password prompt nor an `index.html` appears in the sync report as unanswered.
 

@@ -8,7 +8,7 @@ A `@GroveHost Site` lets a `@Visitor` see what a `@Grove` publishes on the web w
 
 ### A Folder Is Enough
 
-A `@Grove` puts files on the web by naming the folder they are in, without a build step or a program of its own to serve them. A browser at the `## Hostname` receives the files as they are.
+A `@Grove` puts files on the web by naming the folder they are in, without a build step or a program of its own to serve them. A browser at the `## Hostname` receives each file as committed in the serving `@Grove` when the request began.
 
 ### Contained
 
@@ -32,13 +32,33 @@ The serving `@Heirloom` opens at the `@GroveHost Machine Entry Point - Address`.
 
 ## Folder
 
-The last committed `@GroveHost Site Artifact` names the `@Folder` in the `@Grove` that the `@GroveHost Site` serves. A `@Grove` that names no folder shows the `@GroveHost Site - Assets Table - Placeholder Page`.
+`@Sync a GroveHost Machine Entry Point` takes the `@Folder` from the committed `@GroveHost Site Artifact`. That choice holds until the next sync. A `@Grove` that names no folder shows the `@GroveHost Site - Assets Table - Placeholder Page`.
 
 ---
 
 ## Password
 
 A `@Visitor` must enter the `## Password` to open a restricted `@GroveHost Site`. `@The User` writes the password in the `@Env File` of the `@Grove`, while the `@GroveHost Site Artifact` says only whether the `@Grove` requires a password.
+
+---
+
+## Depends On
+
+`@Dependency - Provides a Heading Hook - Depends On`
+
+### Python Packages
+
+#### httpx2
+
+>=2.16,<3
+
+#### starlette
+
+>=1.10,<2
+
+#### uvicorn
+
+>=0.54,<1
 
 ---
 

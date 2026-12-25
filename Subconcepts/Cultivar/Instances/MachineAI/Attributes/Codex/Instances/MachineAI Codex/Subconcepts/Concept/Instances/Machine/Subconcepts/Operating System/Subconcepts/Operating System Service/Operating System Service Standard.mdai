@@ -44,9 +44,13 @@ The account of `@The User` cannot turn a service on at boot, so a boot service, 
 
 The package of a service gives it its unit, and its config folder, `/etc/<service>`. The `@Operating System Service - View` of the service is a drop-in beside that unit. The package of a service that answers the web gives it each port below 1024.
 
+### A Reader
+
+One fixed unit runs from the serving `@Heirloom` as `@The User` with the group of the service that asks it for files. The two accounts share a socket with mode `0660`. The reader has a read-only view of the `@Orchard` with a writable mount for the cache of the serving `@Heirloom`. The other `@Grove`s supply no executable or arguments.
+
 ### Putting It in Place
 
-Each file is owned by root and read by every account, in a folder made where it is missing. `systemctl daemon-reload` then has systemd read them, `systemctl enable` turns the boot service on, and an installed service that was given a view is restarted.
+Each file is owned by root and read by every account, in a folder made where it is missing. `systemctl daemon-reload` then has systemd read them, `systemctl enable` turns the boot service on, and an installed service that was given a view is restarted. For a reader, `systemctl enable --now <service>.service` starts it now and at boot. Restart it if it was running when its unit changed.
 
 ---
 
@@ -85,6 +89,10 @@ Homebrew starts no service for a package, and the LaunchAgent `brew services` wr
 The config folder of the service is `etc/<service>` under the folder Homebrew installs under. What the service keeps for itself sits in `var/<service>` there, which its view opens to writing, and `HOME` and the XDG folders of the service name that folder.
 
 macOS keeps each port below 1024 on the loopback address for root, and gives an account the same port on every address at once.
+
+### A Reader
+
+One LaunchAgent runs the fixed `@Command - Line` in the serving `@Heirloom`. The profile opens the `@Orchard` for reading and the cache of that `@Heirloom` for writing. Both services run as `@The User` and share a socket with mode `0600`.
 
 ### Putting It in Place
 

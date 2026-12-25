@@ -22,7 +22,7 @@ A declaration changes nothing by itself, but `@Sync a GroveHost Machine Entry Po
 
 #### `@GroveHost Site`
 
-A `@GroveHost Site` serves one folder directly from its `@Grove`, so a file written there appears immediately, without waiting for a sync.
+Sync chooses the folder. Each request reads it from the latest commit in the serving `@Grove` when the request starts. A page change needs only a commit there. A change of folder or password needs a sync.
 
 Anyone who can reach a `@GroveHost Site` can see it, unless its `@Grove` asks for a `@GroveHost Site - Password`.
 

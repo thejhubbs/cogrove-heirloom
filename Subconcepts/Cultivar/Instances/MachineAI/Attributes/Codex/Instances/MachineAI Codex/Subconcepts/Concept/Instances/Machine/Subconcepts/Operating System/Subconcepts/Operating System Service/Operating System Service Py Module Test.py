@@ -378,6 +378,16 @@ def test_an_unusable_reply_reports_the_problem(machine: _Machine, reply: str) ->
 		operating_system_service_py_module.service_state("teapot", run=machine.run)
 
 
+# reader_socket_mode
+
+def test_the_reader_shares_the_socket_with_the_group_of_its_caller() -> None:
+	assert operating_system_service_py_module.reader_socket_mode() == 0o660
+
+
+def test_the_reader_and_its_caller_on_a_mac_share_one_account(mac: _Mac) -> None:
+	assert operating_system_service_py_module.reader_socket_mode() == 0o600
+
+
 # service_config_folder, service_holds_loopback_port
 #
 # The `@Agent` asks where the teapot keeps its config, and whether it may answer on

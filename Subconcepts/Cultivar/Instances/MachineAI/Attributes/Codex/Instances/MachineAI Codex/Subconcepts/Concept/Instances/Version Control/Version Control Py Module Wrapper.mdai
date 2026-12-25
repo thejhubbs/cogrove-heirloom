@@ -685,6 +685,114 @@ dict[str, bytes]
 
 ---
 
+## folder_at
+
+List the files under one folder in a commit, keyed by path from that folder. A regular file has the value `None`. A symbolic link has its target as written. A missing folder has no entries. A nested repository raises `RuntimeError`.
+
+### Use
+
+```
+folder_at(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Description
+
+A literal path below the root, without a trailing slash.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[str, str | None]
+
+---
+
+## file_bytes_at
+
+Read one file as stored in a commit. A link gives its target in bytes. A missing file raises `RuntimeError`.
+
+### Use
+
+```
+file_bytes_at(
+	<path>,
+	commit=<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### commit
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bytes
+
+---
+
 ## text_at
 
 The UTF-8 text of this file at the given commit, or `None` if the path was absent. Invalid UTF-8 raises `UnicodeDecodeError`.

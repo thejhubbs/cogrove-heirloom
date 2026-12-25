@@ -187,9 +187,138 @@ As `install_files` raises.
 
 ---
 
+## reader_socket_mode
+
+The file mode to use on the socket shared by a reader and the service that asks it for files. Under systemd the accounts share a group. Under launchd they are the same account.
+
+### Use
+
+```
+reader_socket_mode()
+```
+
+### Returns
+
+#### Type
+
+int
+
+### Raises
+
+`@Operating System Py Module Wrapper - OperatingSystemError` where there is no way to run a reader.
+
+---
+
+## reader_file
+
+Return the one file that runs a reader from the serving `@Heirloom` as `{name, path, text}`. Its `@Operating System Service - View` opens the `@Orchard` for reading and the cache of the serving `@Heirloom` for writing.
+
+### Use
+
+```
+reader_file(
+	<service>,
+	orchard=<orchard>,
+	user=<user>,
+	group=<group>,
+	command=<command>,
+	system_folder=<system_folder>
+)
+```
+
+### Arguments Table
+
+#### service
+
+##### Description
+
+The name of the service.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### orchard
+
+##### Description
+
+The `@Orchard` `@Folder - Root`.
+
+##### Required
+
+##### Type
+
+Path
+
+#### user
+
+##### Description
+
+The account of `@The User`.
+
+##### Required
+
+##### Type
+
+str
+
+#### group
+
+##### Description
+
+The group of the service that asks the reader for files. Only systemd needs it.
+
+##### Required
+
+##### Type
+
+str
+
+#### command
+
+##### Description
+
+The fixed `@Command - Line` to run from the serving `@Heirloom`. The first word is the path to the executable from there.
+
+##### Required
+
+##### Type
+
+Sequence[str]
+
+#### system_folder
+
+##### Description
+
+As `install_files` takes it.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict
+
+### Raises
+
+As `install_files` raises.
+
+---
+
 ## install_file_lacks
 
-What one file of `install_files` or `view_file` lacks on this `@Machine`, in words: it is missing, cannot be read, differs by a byte, or is in place and not turned on. `None` where it lacks nothing. It reads, and changes nothing.
+Report a missing, unreadable or changed file of `install_files`, `view_file` or `reader_file` on this `@Machine`. The boot service must be enabled. A reader must also be running. `None` where it lacks nothing. It reads, and changes nothing.
 
 ### Use
 

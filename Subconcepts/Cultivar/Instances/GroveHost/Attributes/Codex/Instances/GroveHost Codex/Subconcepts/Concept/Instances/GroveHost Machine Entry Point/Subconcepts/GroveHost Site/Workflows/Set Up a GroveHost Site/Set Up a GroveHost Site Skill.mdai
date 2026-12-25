@@ -51,7 +51,7 @@ Use `@Artifact History Py Script Wrapper - Check Invocation` on the declaration 
 
 Agree with `@The User` on which folder to show and whether to ask a `@Visitor` for a password, then use the `@GroveHost Site File Template` to write those choices in the `@GroveHost Site Artifact`.
 
-If the folder breaks a rule in `@GroveHost Site Standard - Declared Folder`, explain which rule prevents the `@Grove` from serving it before you write the declaration. If `@The User` has nothing to show yet, the `@Grove` shows the `@GroveHost Site - Assets Table - Placeholder Page`.
+Check the folder and its links in the current commit of the serving `@Grove`. Explain that a file appears after a commit there and that a change of folder waits for sync. If the folder breaks a rule in `@GroveHost Site Standard - Declared Folder`, explain which rule prevents the `@Grove` from serving it before you write the declaration. If `@The User` has nothing to show yet, the `@Grove` shows the `@GroveHost Site - Assets Table - Placeholder Page`.
 
 #### A Password
 
