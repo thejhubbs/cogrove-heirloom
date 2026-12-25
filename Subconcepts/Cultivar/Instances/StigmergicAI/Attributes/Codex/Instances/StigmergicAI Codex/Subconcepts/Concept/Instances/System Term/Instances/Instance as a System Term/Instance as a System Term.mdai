@@ -1,35 +1,17 @@
 # Instance as a System Term
 
+One particular member of a kind.
+
 ---
 
 ## Catch
 
-"instance", "instantiable", "record"
+"instance"
 
 ---
 
 ## `@Concept`s
 
-`@Instance`, where the sentence is about one `@Concept Kind - Record` that travels with the shared work (`@Instance - What Travels Together`). It stands beside its parent, as the `@Operating System` `@Instance` does, where the parent names something outside `@The System`.
-`@Collector`, where it is the `Instances/` folder.
-`@Artifact`, where the `@Concept Kind - Record` belongs to its `@Machine`, tracked by `@Artifact History` and never committed to the `@Grove`.
-
----
-
-## Allows
-
-`Instances/`, the `@Collector` of `@Instance`, in a path and in code that names that folder.
-
-The words of another language or program, in code and in a `@Comment` about it: Python's "instance" of a class, JavaScript's `instanceof`, and what Caddy prints.
-
-"--concept-kind instance"
-
-"occurrence", "case" or "one", in place of the plain word where no `@Concept Kind - Record` is meant
-
-"such as" in place of "for instance".
-
----
-
-## Forbids
-
-"instance", "instantiable", "for instance"
+`@Instance` is the choice under `@Record as a System Term` that travels with the shared work (`@Instance - What Travels Together`).
+`@Artifact` has a separate history on its `@Machine`.
+`@Collector` names the folder that holds the members of one `@Concept Kind`.

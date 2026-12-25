@@ -1,44 +1,19 @@
 # Cultivar as a System Term
 
+A part of an application that serves a purpose of its own and can be shared with another application.
+
 ---
 
 ## Catch
 
-"cultivar", "project", "task", "work", "peer", "layer"
+"cultivar"
 
 ---
 
 ## `@Concept`s
 
-`@Cultivar`, where the sentence is true of one bounded whole among its peers.
-`@Cultivar - Ecosystem`, where it is each `@Cultivar` of one `@Grove` together.
-`@Cultivar - Name`, where it is the name of one.
-`@Charter`, where it is what one is for.
-`@New Cultivar Form`, where it is the outline of one not yet created.
-`@System Probe`, where it is the tool that finds each file by what it is.
-`@Folder`, where it is the folder one sits in, written as the `@Folder` of the `@Cultivar`.
-`@Grove`, where it is everything in the `@Folder` together.
-`@The System`, where it is the whole that each `@Cultivar` is a part of.
-`@Machine`, where it is what a `@Grove` runs on.
-
----
-
-## Allows
-
-"task", "work" for the general usage.
-
-The word as an argument or a filter that code reads, as `--parent-concept Cultivar`.
-"--parent-concept cultivar"
-
----
-
-## Watches
-
-"project", where it is something a person sets out to do, as a kitchen they are redoing. Where it means one bounded whole of a `@Grove`, it is a `@Cultivar`.
-"peer", "layer"
-
----
-
-## Forbids
-
-"cultivar"
+`@Cultivar` names one part among the choices in `@Program as a System Term`.
+`@Cultivar - Ecosystem` takes in all the parts of one `@Grove`.
+`@Cultivar - Name` is what one part goes by.
+`@Charter` sets out what it is for and where it is headed.
+`@New Cultivar Form` describes a part someone proposes to build.
