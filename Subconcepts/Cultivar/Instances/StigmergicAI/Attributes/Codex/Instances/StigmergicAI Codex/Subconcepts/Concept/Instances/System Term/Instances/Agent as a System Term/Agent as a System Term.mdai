@@ -12,20 +12,27 @@ An AI that takes on work and answers for the result.
 
 ## Earns Its Place
 
-`Each agent opens a session.` That would send every `@Agent - Subagent` through `@Start a Session` again. Under `@AI Session - Opening and Close`, every `@Agent` runs `@Prepare an Agent`, even one dispatched by a schedule. Only the `@Agent - Live` opens the `@AI Session`.
+`Each agent opens a session.` That would send every `@Agent - Subagent` through `@Start a Session` again. Under `@AI Session - Opening and Close`, every `@Agent` runs `@Prepare an Agent`, even one dispatched by a schedule. Only the `@Agent - Live` opens and closes the `@AI Session`.
+
+`Send the next agent a link to this chat.` A reader expecting the earlier messages could get an `@AI Chat - Link` with just a prompt. To let the next `@Agent` pick up the work, say “Include the decisions and the next step in the `@AI Chat - Hand Off`.”
 
 ---
 
 ## `@Concept`s
 
-`@Agent`, the AI at work, where the sentence holds for each one.
-`@Agent - Subagent`, where it is true only of one that another `@Agent` dispatched.
-`@Agent - Orchestrator`, where it dispatches work and owns the scope.
-`@Agent - Live`, where it is the one in `@AI Chat` with `@The User`.
-`@Coding Agent Harness`, where it is the software an `@Agent` runs in.
-`@Dispatch an Agent`, where it is the dispatch a `@Py Script` makes.
-`@AI Session`, where it is one sitting of `@The User` and an `@Agent - Live`.
-`@Prepare an Agent`, where it is how an `@Agent` gets its instructions on its first turn.
+`@Agent` covers every AI that takes on work and answers for it.
+`@Agent - Live` works directly with `@The User`.
+`@Agent - Orchestrator` dispatches work and answers for the whole of it.
+`@Agent - Subagent` answers to the `@Agent` that dispatched it.
+`@Coding Agent Harness` is the software an `@Agent` runs in.
+`@Dispatch an Agent` lets a `@Py Script` give work to an `@Agent`.
+
+`@AI Chat` is where `@The User` and an `@Agent` exchange messages.
+`@AI Chat - Link` opens a prompt for `@The User` to read, change or send.
+`@AI Session` is one sitting of `@The User` and an `@Agent - Live` together.
+`@Start a Session` opens that sitting and leaves a report to settle.
+`@Prepare an Agent` gives each `@Agent` its instructions on its first turn.
+`@End a Session` brings unfinished work to the attention of `@The User` before the sitting ends.
 
 ---
 
