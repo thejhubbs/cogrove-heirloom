@@ -138,6 +138,10 @@ Try `Run the review script.` The listing from `@Review a System Term Py Script W
 
 Try `Send a link to the chat.` A reader hoping to see the earlier messages could get an `@AI Chat - Link` with a prompt ready to send. Does that earn `@Chat as a System Term`? What does `@Session as a System Term` add once `@Agent as a System Term - Earns Its Place` settles who opens an `@AI Session`?
 
+### What Would a Check Have to Carry Over?
+
+At `3aba40d2`, those ten entries held 12 of the 45 expressions under `@System Term - Forbids`. Only `function`, `skill`, `spec` and `standard` spelled a whole `@Concept - Name`. A check for full names alone would miss `chat` for `@AI Chat` and `fn` for `@Function`. Which of the twelve warrant asking a writer to stop?
+
 ---
 
 ## Checks

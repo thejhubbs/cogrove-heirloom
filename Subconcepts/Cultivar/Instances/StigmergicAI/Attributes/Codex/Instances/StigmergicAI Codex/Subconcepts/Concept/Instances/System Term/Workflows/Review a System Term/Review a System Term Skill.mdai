@@ -37,7 +37,9 @@ Make the writer's meaning clear wherever the words occur. Give each `@Concept` t
 
 ### Learn What the Word Means Here
 
-Read `@Review a System Term` and `@Review a System Term Digest`. When starting from a word, look for it under `@System Term - Catch` across the entries. Read the `@System Term - Meaning` of each match. “Package” can lead to `@Program as a System Term` even though the title never says “package”.
+Read `@Review a System Term` and `@Review a System Term Digest`. When starting from a word, look for it under `@System Term - Catch` across the entries. “Package” can lead to `@Program as a System Term` even though the title never says “package”.
+
+Read the `@System Term - Meaning` of each match. Where the entry gives a case under `@System Term - Earns Its Place`, ask whether the same choice arises in the sentence in front of you. Under `@User as a System Term - Earns Its Place`, even a sentence about access can name a service.
 
 Give `@Review a System Term Py Script Wrapper` the name of the entry to list all its words, or the word alone to look for an unfiled expression. Read each line and sort it by `@Review a System Term - What a Mention Ends As`.
 
