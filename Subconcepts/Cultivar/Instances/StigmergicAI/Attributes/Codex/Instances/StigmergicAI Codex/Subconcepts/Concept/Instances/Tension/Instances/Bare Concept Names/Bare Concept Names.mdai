@@ -58,27 +58,29 @@ When a writer means a `@Concept`, the reader can follow its name and `@Rename a 
 
 ### What Writers Already Link
 
-In a sample of 1,033 shared `@Mdai File`s, writers used `@Concept - Folder` 59 times. They never wrote `concept folder` bare. Take away the first word and the picture changes. We found 175 uses of `@Folder` and 615 bare uses of `folder`.
+At `cf89dde5` we left this card out and read the prose of 1,036 shared `@Mdai File`s. Writers used `@Concept - Folder` 54 times. They never wrote `concept folder` bare. For the shorter word alone we found 175 uses of `@Folder` and 621 bare uses of `folder`.
 
-We found 131 uses of `@Facet`, 265 of `@Orchard`, 320 of `@Heirloom` and 173 of `@Instance`, with no bare uses of any of those names. All 72 matches for `staging changeset` led to `@Staging Changeset`.
+We found 129 uses of `@Facet`, 264 of `@Orchard`, 323 of `@Heirloom` and 169 of `@Instance`, with no bare uses of any of those names. All 71 matches for `staging changeset` led to `@Staging Changeset`.
 
-We counted ordinary prose, leaving out files with a `@Mdai Linter Standard - No-Lint Directive`, files named `<Word> as a System Term.mdai`, each `@Probe Cache` and its `@Probe Cache Output`. We skipped each `@Mdai Heading`, each `@Code Fence`, other text in backticks and the types in an `@Executable Wrapper`. We read the words on either side of ` - ` in a link as one phrase, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
+We left out files with a `@Mdai Linter Standard - No-Lint Directive`, files named `<Word> as a System Term.mdai`, each `@Probe Cache` and its `@Probe Cache Output`. We skipped each `@Mdai Heading`, each `@Code Fence`, other text in backticks and the types in an `@Executable Wrapper`. We looked for the name of every `@Concept` and every phrase writers had linked. We joined the words on either side of ` - ` in a link, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
 
 ### What the Other Files Would Suggest
 
-We took each file out of the count in turn. Using only the names and links in the `@Grove`, we offered a link if the phrase appeared in at least five other files and every use there linked to the same place.
+For each file we tried offering a link if the phrase appeared in at least five other files and every use there linked to the same place.
 
-In `@GroveCron Runtime - Summary`, the work lives in its “Subconcepts”. The suggestion was `@Subconcept`. A reader could learn how each part relates to the whole.
+In `@GroveCron Runtime - Summary`, the work lives in its `Subconcepts`. The eight uses in six other files all led to `@Subconcept`. A reader could follow that link to learn how each part relates to the whole.
 
-In the opening sentence of `@Codex Harness`, “OpenAI's Codex” drew a suggestion for `@Codex`. That link would take the reader to what a `@Cultivar` holds.
+In the opening sentence of `@Codex Harness`, `OpenAI's Codex` drew a suggestion for `@Codex`. All 25 uses in 14 other files agreed. That link would take the reader to what a `@Cultivar` holds.
+
+Then we counted this card too. It quoted both phrases in ordinary prose. Both suggestions vanished. Putting the quotations in backticks brought both back. Can a writer discuss a missing link without changing the advice everyone else gets?
 
 ### What a Single Exception Costs
 
-Writers linked `@Grove` 1,633 times. In `@Grove - Name` the writer quotes the word “Grove” as a possible ending for a name. That one use silenced the suggestion for `grove` in every other file.
+Writers linked `@Grove` 1,635 times. In `@Grove - Name` the writer quotes the word `Grove` as a possible ending for a name. That one use silenced the suggestion for `grove` in every other file.
 
-When we tried offering a link if at least 99 percent of uses elsewhere linked there, the suggestion came back. The same trial offered `@The User` for “the user” in “the user site” under `@Py CLI - Install`. The writer means a place Python installs packages.
+When we tried offering a link if at least 99 percent of uses elsewhere linked there, the suggestion came back. The same trial offered `@The User` for `the user` in `the user site` under `@Py CLI - Install`. The writer means a place Python installs packages.
 
-When we took the sample, `@Check for Forbidden Words` flagged bare uses of `facet`. That may be why every use was a link. If writers start missing links and the next writer copies them, could the advice fall silent just when we need it most?
+`@Check for Forbidden Words` used to flag bare uses of `facet`. That may be why every use was a link. If one writer misses a link and the next writer copies them, could the advice fall silent just when we need it most?
 
 ---
 
