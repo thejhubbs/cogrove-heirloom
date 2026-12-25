@@ -20,7 +20,7 @@ The tools match words and phrases. A reviewer judges what each means in context.
 
 ### Plan Status
 
-First cut. `@Bare Concept Names` gives us a way to test what each entry adds.
+Test what each entry adds beyond a link.
 
 ### Work Status
 
@@ -33,6 +33,12 @@ Try the same passage with and without its entry, with help from `@CoGrove` in bo
 ---
 
 ## Missing Promise
+
+A writer can start with an ordinary expression, discover the names that might fit and choose one that lets the reader act on the sentence.
+
+### Decision
+
+`@The User` wants one `@System Term` for an idea. Choose one English name, gather the expressions a writer might use for it and show the `@Concept`s the writer might mean or want to know about. Choose the most specific one that covers the whole claim.
 
 ---
 
@@ -62,41 +68,45 @@ A helpful glossary could leave the library out. A strict linter might need to kn
 
 ## Plan
 
-Suppose `@CoGrove` offered the whole `@Concept Reference` wherever a writer left the name bare. Take the offer. What could two readers still do differently? Try the other words in `@System Term - Catch` too. A writer who calls a `@Grove` a “repo” has left no name to match.
+Suppose `@CoGrove` offered a `@Concept Reference` wherever a writer left the name bare. Take the offer. What could two readers still do differently? Try the other words in `@System Term - Catch` too. A writer who calls a `@Grove` a “repo” has left no name to match.
 
-An `@Agent` proposes the following trials. The rules in each entry still apply.
+### What Would a Link Settle?
 
-### Try Taking the Entry Away
+Try “change the `facet`” and “change the `concept`”. A link to `@Facet` gets the reader straight to the meaning. In the second sentence, would a link to `@Concept` be enough? `@Concept as a System Term` also offers `@Concept - Name`, `@Concept - Folder` and `@Concept - Reach`.
 
-Start with `@Heirloom as a System Term`. The one word leads straight to `@Heirloom`.
+Try “turn the switch on in the `@Grove`.” Under `@GroveCron Switch - Grove Only`, a reader can turn the switch off in either copy but can turn it on only in the `@Grove - Primary`. A link can be right and still leave out the distinction the reader needs.
 
-`@The User` proposed `@<Orchard as a System Term>` and `@<Facet as a System Term>`. Both point to several places. A writer can get from `@Orchard` to `@Orchard - Place` or `@Orchard - Repository` just by opening the file. What would a writer lose by going straight to `@Facet` and `@Facet Standard`? Try “CoGrove Orchard” too. The entry forbids the whole phrase.
+### Which Words Would a Writer Reach For?
 
-### Look for a Second Name
+In `@Grove Charter - Contract`, a “package” is a `@Cultivar`. In `@Dependency - Python Packages`, the reader installs one with pip. `@Program as a System Term` gives a writer both choices. Does it help a writer who starts with “project” find the right one too?
 
-`@<Comment as a System Term>` looks for “banner” and “divider”, `@Concept as a System Term` forbids “notion” and `@Workflow as a System Term` watches “process”. Find a passage where a reader needs the connection. Would giving the thing one name there settle it for the next writer?
+“Start a process” can belong with `@Program as a System Term`. “Follow the process” can belong with `@Procedure as a System Term`. Ask `@Review a System Term Py Script Wrapper` for “process” and `written` comes back false. Both entries already list the word. Could someone reviewing just the word see which entries to open without taking on the whole of both reviews?
 
-### Let the Ordinary Word Stand
+Try `save an instance` with `@Record as a System Term`. Does the writer know whether it travels with the shared work or stays on one `@Machine` as an `@Artifact`?
 
-`@Code as a System Term` and `@Prose as a System Term` let the writer use the plain word freely outside the senses they name. Would the next writer still know when to link the word if we took that guidance away?
+### When Is a Related Idea Close Enough?
 
-### Keep the Choice Under Review
+“Write a script to back up the database” and “automate the backup” could lead to different work. `@GroveDb Data Backup Cron Schedule` can change when the work happens while `@GroveDb Data Backup Py Script` stays exactly as it is. What would a writer looking for “automate” hope to find in `@Script as a System Term`?
 
-`@Instance as a System Term` asks whether the work travels as an `@Instance` or stays on one `@Machine` as an `@Artifact`. `@Procedure as a System Term` distinguishes what an `@Agent` runs from the `@Skill Wrapper` a caller reads. `@Standard as a System Term` distinguishes a rule from a promise in a `@Spec`. Would the writer discover each choice by following the link alone?
+Try “develop” beside “program”. Would a writer describing the act of making software need the same choices as one naming what gets made?
 
-`@Function as a System Term` also rules on names in code. A suggestion in prose leaves `fn` and `func` untouched. How much does the entry add to `@Code Standard - Naming a Concept`?
+### When Would Another Word Help?
 
-### Keep the Distinction
+`@The User` asks where to keep advice about an ordinary phrase that also happens to contain a name. Try `Some tools, for instance pip, install packages.` beside `Tools such as pip install packages.` Would the second sentence be worth suggesting even if a reader would never think of `@Instance` here? Try the same test on the library's `branch`.
 
-`@The User` suggested keeping `@Grove as a System Term`. Try “Turn the switch on in the `@Grove`.” Under `@GroveCron Switch - Grove Only`, a reader can turn the switch off in either copy but can turn it on only in the `@Grove - Primary`. The writer has to know when to specify which copy even after the link is in place.
+`@Name Is Identity - Distinctive Naming` helps someone choose a name. `@Prose Standard - Naming a Concept` helps the person writing the next sentence. Where would that writer look for a useful alternative? What would make a particular case worth keeping under `@System Term - Allows`?
 
-Try `@Machine as a System Term` for where to run a `@Command`, `@Agent as a System Term` for who answers to `@The User` and `@Command as a System Term` for the difference between a program and a whole `@Command - Line`.
+Try `Read the manual` beside `Copy the notes manually`. The first sentence draws the same advice from `@Check for Forbidden Words` as the second. Where would the choice in `@Manual as a System Term` between naming the person and naming the method help the writer?
 
-`@Cultivar as a System Term` asks how much of the application “project” takes in. `@Example as a System Term` asks whether the writer needs to cite an occurrence or can construct a sample.
+### Which Words Should We Stop Looking For?
 
-### Start From a Word the Writer Knows
+`@User as a System Term` watches “individual”, “stranger” and “account”. In `@Gmail` a reader fetches individual messages. In `@Untrusted Text` a stranger can plant an instruction. Under `@Grove Access`, one person can connect several accounts. Which of those words would a writer reach for to say who uses the software?
 
-Where the word has no `@Concept` of the same name, a check for missing links gives us no reason on its own to keep or cut the entry. A writer can ask which “branch”, “site” or “table” to change without ever having seen the names in `@Branch as a System Term`, `@Site as a System Term` or `@Table as a System Term`.
+### What Still Needs a Rule?
+
+`@Code as a System Term` and `@Prose as a System Term` let the ordinary word stand outside the senses they name. `@Function as a System Term` also rules on names in code. How much does it add to `@Code Standard - Naming a Concept`?
+
+`@Bare Concept Names` takes up missing links. Try `@Machine as a System Term` for where to run a `@Command`, `@Agent as a System Term` for who answers to `@The User`, and `@Command as a System Term` for the difference between a program and a whole `@Command - Line`. Where the word has no `@Concept` of the same name, try “branch”, “site” or “table”.
 
 ---
 

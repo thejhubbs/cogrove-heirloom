@@ -56,7 +56,7 @@ A writer who casually mentions a `@Concept` gets a chance to supply the missing 
 
 `@Mdai Linter Standard - Rules Table - concept-reference-bare-mention` catches a writer who starts a link with an `@` and forgets the backticks. Here the writer has given us neither an `@` nor a capital letter to mark the name.
 
-`@Check for Forbidden Words` catches each phrase because a `@System Term` forbids a word in it. The same check catches the jeweler's sentence. In `the concept folder` it picks out `concept`. The link a reader could follow is `@Concept - Folder`.
+`@Check for Forbidden Words` lets both uses of `facet` pass. In `the concept folder` it picks out `concept`. The link a reader could follow is `@Concept - Folder`. In `one of the instances` it finds a word forbidden by `@Record as a System Term - Forbids`.
 
 We could ask everyone who names a `@Concept` to say whether to flag the word wherever it appears bare. How often would the writer know what uses the rest of the `@Grove` will have for that word?
 
@@ -82,7 +82,7 @@ Writers linked `@Grove` 1,633 times. In `@Grove - Name` the writer quotes the wo
 
 When we tried offering a link if at least 99 percent of uses elsewhere linked there, the suggestion came back. The same trial offered to link “the user” in “the user site” under `@Py CLI - Install`. The writer means a place Python installs packages. What would a writer gain from a link to `@The User` there?
 
-`@<Facet as a System Term - Forbids>` may be why every use of `facet` in the sample was a link. If writers start missing links and the next writer copies them, could the advice fall silent just when we need it most?
+When we took the sample, `@Check for Forbidden Words` flagged bare uses of `facet`. That may be why every use was a link. If writers start missing links and the next writer copies them, could the advice fall silent just when we need it most?
 
 ---
 
