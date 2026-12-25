@@ -1,4 +1,4 @@
-# LocalDb Data Restore Py Script Wrapper
+# GroveDb Data Restore Py Script Wrapper
 
 Replace localdb.db with a LocalDb Data Backup snapshot.
 
