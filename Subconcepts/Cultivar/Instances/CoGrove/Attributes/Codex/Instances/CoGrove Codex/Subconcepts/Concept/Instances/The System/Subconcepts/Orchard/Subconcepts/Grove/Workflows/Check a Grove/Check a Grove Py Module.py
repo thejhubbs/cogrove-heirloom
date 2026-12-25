@@ -37,8 +37,6 @@ _VERSION_CONTROL_BRANCH_USES = {
 }
 _LAUNCHER_NAME = "pycli_launcher.py"
 _EDITABLE_MARKERS = ("py_cli", "py-cli")
-_PY_MODULE_SUFFIX = " Py Module.py"
-_PY_SCRIPT_SUFFIX = " Py Script.py"
 _CHECKS_ITS_REQUIREMENTS = "`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`"
 _CHECK_HEADING = re.compile(r"### (\S(?:.*\S)?) \((warn|fail) on error\)")
 _VERSION_RE = re.compile(r"\d+(?:\.\d+)*")
@@ -329,42 +327,6 @@ def _check_venv(root: Path) -> dict:
 	return _result("venv", status=_OK, detail=f".venv current with {len(tokens)} declared requirement(s)")
 
 
-def _listed_code_files(root: Path) -> list[str]:
-	return [
-		item
-		for item in version_control_py_module.listed_paths(under=py_bootstrap.CULTIVAR_INSTANCES, root=root)
-		if item.endswith((_PY_MODULE_SUFFIX, _PY_SCRIPT_SUFFIX))
-	]
-
-
-def _check_probe_caches(root: Path) -> dict:
-	cached: dict[str, Path] = {}
-	for name, path in py_bootstrap.parse_centralized_module_cache(root):
-		cached[name] = path
-	for name, path in py_bootstrap.parse_centralized_script_cache(root):
-		cached[name] = path
-	cached_paths = {path.resolve() for path in cached.values()}
-	missing_entries = [
-		item for item in _listed_code_files(root)
-		if (root / item).resolve() not in cached_paths
-	]
-	dead_entries = [
-		name for name, path in cached.items() if not path.is_file()
-	]
-	if missing_entries or dead_entries:
-		parts: list[str] = []
-		if missing_entries:
-			parts.append(f"{len(missing_entries)} file(s) without a cache entry")
-		if dead_entries:
-			parts.append(f"{len(dead_entries)} entry(ies) whose file is gone")
-		return _result(
-			"probe caches",
-			status=_WARN,
-			detail="; ".join(parts) + "; run sync_probe_caches_py_script",
-		)
-	return _result("probe caches", status=_OK, detail=f"{len(cached)} `@Py Module` and `@Py Script` entries current")
-
-
 def _check_node_modules(root: Path) -> dict:
 	name = "node modules"
 	declarations = install_dependencies_py_module.collect_declarations(root)
@@ -448,7 +410,6 @@ def check(
 			_guard(name=_SYSTEM, run=lambda: _check_repository(root)),
 			_guard(name=f"{_SYSTEM} identity", run=lambda: _check_commit_identity(root)),
 			_guard(name="venv", run=lambda: _check_venv(root)),
-			_guard(name="probe caches", run=lambda: _check_probe_caches(root)),
 			_guard(name="node modules", run=lambda: _check_node_modules(root)),
 		]
 		names.update(item["name"] for item in checks)

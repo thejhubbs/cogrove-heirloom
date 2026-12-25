@@ -38,10 +38,6 @@ A clone has only the `@Version Control Branch` it was cloned onto, so the detail
 
 The copy at `.venv/bin/pycli_launcher.py` must match `pycli_launcher.py` from this call’s commit. A warning names the file and gives the `@Install Dependencies` line to refresh it. This copy and the shared launcher under `### launcher` have separate installs.
 
-### probe caches
-
-Every `@Py Module` and `@Py Script` file under `Subconcepts/Cultivar/Instances` has an entry in the root probe caches, and every entry's path exists. `py_bootstrap` registers imports from these caches, so a stale one is what makes `pycli` fall over after a `@Cultivar` is brought in.
-
 ### node modules
 
 `@Install Dependencies - Node Packages` checks the committed `package.json` and `package-lock.json` against `@Dependency - Npm Packages` and the versions installed in `node_modules/`. Even a version allowed by the range can differ from the one chosen in this commit.

@@ -271,74 +271,60 @@ def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypa
 # Private Unit Tests
 # ---------------------------------------------------------------------------
 
-def test_a_moved_file_resolves_from_the_tree(tmp_path: Path) -> None:
-	moved = _scratch_source(tmp_path, folder="New Home", name="Scratch Tool Py Module.py")
-	stale = tmp_path / "Subconcepts/Cultivar/Instances/Old Home/Scratch Tool Py Module.py"
-	finder = py_bootstrap._ModuleFinder(
-		{"scratch_tool_py_module": stale}, grove_folder_root=tmp_path
-	)
-	spec = finder.find_spec("scratch_tool_py_module", None)
-	assert spec is not None
-	assert Path(spec.origin) == moved
+@pytest.mark.parametrize("facet", ["Py Module", "Py Script"])
+def test_only_the_ambiguous_import_fails(tmp_path: Path, facet: str) -> None:
+	first = _scratch_source(tmp_path, folder="First", name=f"Scratch Tool {facet}.py")
+	second = _scratch_source(tmp_path, folder="Second", name=first.name)
+	other = _scratch_source(tmp_path, folder="Third", name="Other Tool Py Module.py")
+	finder = py_bootstrap._ModuleFinder(tmp_path)
+	spec = finder.find_spec("other_tool_py_module", None)
+	assert spec is not None and Path(spec.origin) == other
+	name = py_lib_py_module.identifier_from_concept(first.stem)
+	with pytest.raises(RuntimeError, match="duplicate Programmatic Name") as caught:
+		finder.find_spec(name, None)
+	assert name in str(caught.value)
+	assert str(first) in str(caught.value) and str(second) in str(caught.value)
 
 
-def test_an_unlisted_file_resolves_from_the_tree(tmp_path: Path) -> None:
-	py_script = _scratch_source(tmp_path, folder="Scratch Tool", name="Scratch Tool Py Script.py")
-	finder = py_bootstrap._ModuleFinder({}, grove_folder_root=tmp_path)
+def test_only_importable_files_in_the_shared_tree_supply_names(tmp_path: Path) -> None:
+	source = _scratch_source(tmp_path, folder="Tools", name="Scratch Tool Py Script.py")
+	for folder in ("Artifacts", "node_modules", "dist", ".hidden"):
+		_scratch_source(tmp_path, folder=f"Tools/{folder}/Nested", name=source.name)
+	(tmp_path / source.name).touch()
+	(source.parent / "Scratch Tool Py Module Test.py").touch()
+	finder = py_bootstrap._ModuleFinder(tmp_path)
 	spec = finder.find_spec("scratch_tool_py_script", None)
-	assert spec is not None
-	assert Path(spec.origin) == py_script
-
-
-@pytest.mark.parametrize("outside", ["../open.py", "/drafts/open.py"])
-def test_an_index_cannot_reach_outside_the_code_folder(tmp_path: Path, outside: str) -> None:
-	index = tmp_path / "Module Probe Cache Output.mdai"
-	index.write_text(f"### open_py_module\n\nPath: `{outside}`\n", encoding="utf-8")
-	with pytest.raises(RuntimeError, match="outside the code folder"):
-		py_bootstrap.parse_centralized_module_cache(tmp_path)
-
-
-def test_a_live_cache_entry_wins_without_a_walk(tmp_path: Path) -> None:
-	cached = _scratch_source(tmp_path, folder="Scratch Tool", name="Scratch Tool Py Module.py")
-	finder = py_bootstrap._ModuleFinder(
-		{"scratch_tool_py_module": cached}, grove_folder_root=tmp_path
-	)
-	spec = finder.find_spec("scratch_tool_py_module", None)
-	assert spec is not None
-	assert Path(spec.origin) == cached
-	assert finder._tree is None
-
-
-def test_a_name_the_tree_lacks_is_left_to_fail(tmp_path: Path) -> None:
-	_scratch_source(tmp_path, folder="Scratch Tool", name="Scratch Tool Py Module.py")
-	finder = py_bootstrap._ModuleFinder({}, grove_folder_root=tmp_path)
+	assert spec is not None and Path(spec.origin) == source
+	assert finder.find_spec("scratch_tool_py_module_test", None) is None
 	assert finder.find_spec("absent_tool_py_module", None) is None
-	# A name with neither ending never costs a walk.
-	assert finder.find_spec("scratch_tool", None) is None
 
 
-def test_two_files_with_one_name_fail_on_a_miss(tmp_path: Path) -> None:
-	_scratch_source(tmp_path, folder="First", name="Scratch Tool Py Module.py")
-	_scratch_source(tmp_path, folder="Second", name="Scratch Tool Py Module.py")
-	finder = py_bootstrap._ModuleFinder({}, grove_folder_root=tmp_path)
-	with pytest.raises(RuntimeError, match="duplicate Programmatic Name"):
-		finder.find_spec("scratch_tool_py_module", None)
+def test_a_link_cannot_supply_an_import_from_outside_the_code_folder(tmp_path: Path) -> None:
+	code = tmp_path / "code"
+	source = _scratch_source(tmp_path, folder="Draft", name="Scratch Tool Py Module.py")
+	tools = code / "Subconcepts/Cultivar/Instances/Tools"
+	tools.mkdir(parents=True)
+	(tools / source.name).symlink_to(source)
+	(tools / "Draft").symlink_to(source.parent, target_is_directory=True)
+	assert py_bootstrap._ModuleFinder(code).find_spec("scratch_tool_py_module", None) is None
+	other = tmp_path / "other"
+	other.mkdir()
+	(other / "Subconcepts").symlink_to(tmp_path / "Subconcepts", target_is_directory=True)
+	assert py_bootstrap._ModuleFinder(other).find_spec("scratch_tool_py_module", None) is None
 
 
 # ---------------------------------------------------------------------------
 # Integration Tests
 # ---------------------------------------------------------------------------
 
-def test_the_tree_and_the_caches_name_the_same_files() -> None:
-	# Pins the finder's naming rule and walk root to the rendered caches:
-	# with every entry treated as a miss, the tree gives each name the
-	# path its cache entry holds.
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	cached = dict(py_bootstrap.parse_centralized_module_cache(root))
-	cached.update(py_bootstrap.parse_centralized_script_cache(root))
-	finder = py_bootstrap._ModuleFinder({}, grove_folder_root=root)
-	from_tree = {name: finder._from_tree(name) for name in cached}
-	assert from_tree == cached
+def test_each_python_import_resolves_to_the_file_that_supplies_its_name() -> None:
+	finder = py_bootstrap._ModuleFinder(py_bootstrap.CODE_FOLDER)
+	for rel in version_control_py_module.listed_paths(under=py_bootstrap.CULTIVAR_INSTANCES):
+		if rel.endswith((" Py Module.py", " Py Script.py")):
+			source = py_bootstrap.CODE_FOLDER / rel
+			name = py_lib_py_module.identifier_from_concept(source.stem)
+			spec = finder.find_spec(name, None)
+			assert spec is not None and Path(spec.origin) == source
 
 
 def test_launcher_refuses_an_empty_or_unrecognized_inner_history(test_grove: Path, capsys) -> None:
@@ -537,8 +523,10 @@ def test_a_service_can_still_import_its_version_while_stopping(test_grove: Path)
 		try:
 			assert running.stdout.readline().strip() == "ready"
 			moved = service.with_name(module.name)
-			module.unlink()
 			moved.write_text('value = "second"\n', encoding="utf-8")
+			# Both paths exist on disk. Only one belongs to the call.
+			assert json.loads(_launch(test_grove, name)) == ["first", first, first]
+			module.unlink()
 			second = version_control_py_module.commit_paths(
 				[old, py_lib_py_module.grove_path(moved)], message="Move the file",
 			)

@@ -72,10 +72,6 @@ Each warning includes the appropriate `@Command - Line` from `@Version Control B
 
 `warn` when `.venv/bin/pycli_launcher.py` is missing, is a symbolic link or differs from the commit of this call. `@Install Dependencies - Virtualenv` supplies the copy.
 
-### probe caches
-
-`warn` when a `@Py Module` or `@Py Script` file under `Subconcepts/Cultivar/Instances` has no entry in the root caches, or an entry's file is gone.
-
 ### node modules
 
 `fail` when the committed package files disagree with the declarations or `@Install Dependencies - Node Packages` finds a missing or different version. `warn` if npm is unavailable to inspect the installation.
