@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -571,25 +572,26 @@ def test_a_row_of_an_assets_table_is_left_when_its_file_leaves_the_folder(fresh_
 
 # perform_move
 #
-# We move a folder of the shop, and each Probe Cache output is regenerated...
-
-
-# ...the Backroom Widget, to sit under the Fancy Gadget. The `@Py Module Probe Cache`
-# names its `@Py Module` at the path it has now, and a commit holds the cache.
-def test_the_py_module_probe_cache_names_a_moved_py_module_at_its_new_path(fresh_shop: Path) -> None:
+# The Backroom Widget moves under the Fancy Gadget. The next interpreter
+# can import it as soon as the move is committed.
+def test_one_commit_moves_the_py_module_and_its_import(fresh_shop: Path) -> None:
 	(fresh_shop / "Subconcepts/Fancy Gadget/Subconcepts").mkdir()
 	old = _at("Subconcepts/Backroom Widget")
 	new = _at("Subconcepts/Fancy Gadget/Subconcepts/Backroom Widget")
 	payload = move_files_py_module.perform_move(old_path=old, new_path=new)
 	assert payload["new_path"] == new
-	assert payload["cache_commit"] == version_control_py_module.current_commit()
-	cache = _text(_grove(fresh_shop) / "Module Probe Cache Output.mdai")
-	assert f"{new}/Backroom Widget Py Module.py" in cache
-	assert f"{old}/Backroom Widget Py Module.py" not in cache
+	root = _grove(fresh_shop)
+	assert payload["committed"] == version_control_py_module.current_commit(root=root)
+	source = subprocess.check_output(
+		[sys.executable, "-E", "-B", "-c",
+		 "import py_bootstrap, backroom_widget_py_module\nprint(backroom_widget_py_module.__file__)"],
+		cwd=root, text=True,
+	)
+	assert Path(source.strip()) == root / new / "Backroom Widget Py Module.py"
 	assert _uncommitted(fresh_shop) == ""
 
 
-# ...But the move is refused, since we left the s off Complaints, and no output is regenerated.
+# The shop leaves the s off Complaints, so the move is refused.
 def test_a_refused_move_regenerates_nothing(shop: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	def regenerate() -> dict:
 		raise AssertionError("the outputs were regenerated after a refused move")
