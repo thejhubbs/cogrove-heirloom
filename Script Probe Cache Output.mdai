@@ -156,10 +156,6 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Install What Arrived/Install What Arrived Py Script.py`. `@Install What Arrived Py Script Wrapper`
 
-### local_cron_status_py_script
-
-Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Status/Local Cron Status Py Script.py`. `@Local Cron Status Py Script Wrapper`
-
 ### local_cron_switch_py_script
 
 Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Switch/Local Cron Switch Py Script.py`. `@Local Cron Switch Py Script Wrapper`
