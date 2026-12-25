@@ -192,6 +192,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/GroveCron Status/GroveCron Status Py Module.py`. `@GroveCron Status Py Module Wrapper`
 
+### grovecron_switch_py_module
+
+Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/GroveCron Switch/GroveCron Switch Py Module.py`. `@GroveCron Switch Py Module Wrapper`
+
 ### grovedb_arrival_py_module
 
 Path: `Subconcepts/Cultivar/Instances/GroveDb/Attributes/Codex/Instances/GroveDb Codex/Subconcepts/Concept/Instances/GroveDb Lifecycle/Subconcepts/GroveDb Arrival/GroveDb Arrival Py Module.py`. `@GroveDb Arrival Py Module Wrapper`
