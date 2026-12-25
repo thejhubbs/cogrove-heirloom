@@ -25,7 +25,7 @@ _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_SUFFIX = ".caddy"
 _GROVEHOST_MACHINE_ENTRY_POINT_SITE_CONFIG_MODE = 0o644
 
 _ASK_SECONDS = 10
-# A `@GroveHost Program` just started is asked this many times, this far apart.
+# Give the reader and each listener time to start, including after an install.
 _PORT_ASKS = 20
 _PORT_ASK_SECONDS = 0.5
 
@@ -209,11 +209,22 @@ def sync_grovehost_machine_entry_point(
 		run=run,
 	)
 	if not entry_point["ok"]:
-		lacking = ", ".join(check["name"] for check in entry_point["checks"] if check["status"] != "ok")
-		raise ValueError(
-			f"{orchard} has no entry point, since its `@Machine` lacks: {lacking}. "
-			"`@Install a GroveHost Machine Entry Point` puts it there, and `@Sync a GroveHost Machine Entry Point` runs after it."
-		)
+		lacking = [check["name"] for check in entry_point["checks"] if check["status"] != "ok"]
+		# The last machine file starts the page reader. It can be between
+		# starts after an install. Caddy must still get the actual page below.
+		machine_files = entry_point["machine_files"]
+		reader = machine_files[-1] if machine_files else None
+		if reader and lacking == [reader["name"]] and Path(reader["path"]).is_file():
+			for _ in range(1, _PORT_ASKS):
+				wait(_PORT_ASK_SECONDS)
+				if operating_system_service_py_module.install_file_lacks(reader, run=run) is None:
+					lacking.clear()
+					break
+		if lacking:
+			raise ValueError(
+				f"{orchard} has no entry point, since its `@Machine` lacks: {', '.join(lacking)}. "
+				"`@Install a GroveHost Machine Entry Point` puts it there, and `@Sync a GroveHost Machine Entry Point` runs after it."
+			)
 	main_config = Path(entry_point["main_config_path"])
 	grovehost_machine_entry_point_site_config_folder = Path(entry_point["grovehost_machine_entry_point_site_config_folder"])
 	local = address == _LOCALHOST
@@ -277,16 +288,23 @@ def sync_grovehost_machine_entry_point(
 		if grovehost_site.runs_grovehost_program and units is not None:
 			name = operating_system_service_py_module.service_name(kind, grove=grovehost_site.grove)
 			entry["unit"] = name
-			entry["running"] = operating_system_service_py_module.service_runs(kind, grove=grovehost_site.grove, run=run)
-			# The port is asked on the `@Machine` itself, past the entry point
-			# and its password. A 503 from the listener means no server answered.
-			asks = _PORT_ASKS if name in (*units["started"], *units["restarted"]) else 1
-			for attempt in range(asks):
+			# A listener can restart for new packages even when its words
+			# stayed the same. Give it time to open the port before deciding
+			# whether it needs a restart. A 503 is a reply from the listener.
+			started = name in (*units["started"], *units["restarted"])
+			until = time.monotonic() + _ASK_SECONDS
+			for attempt in range(_PORT_ASKS):
 				if attempt:
 					wait(_PORT_ASK_SECONDS)
-				if ask(f"http://127.0.0.1:{grovehost_site.grovehost_program['port']}/", host=None) not in (None, 503):
+				reply = ask(f"http://127.0.0.1:{grovehost_site.grovehost_program['port']}/", host=None)
+				if reply not in (None, 503):
 					entry["port_answered"] = True
 					break
+				if reply == 503 and not started:
+					break
+				if time.monotonic() + _PORT_ASK_SECONDS >= until:
+					break
+			entry["running"] = operating_system_service_py_module.service_runs(kind, grove=grovehost_site.grove, run=run)
 		groves.append(entry)
 	if refusal is None:
 		grovehost_site_py_module.write_grovehost_site_list(orchard=orchard, groves=groves)

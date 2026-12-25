@@ -607,11 +607,31 @@ def test_a_password_does_not_hide_a_stopped_grovehost_program(machine: _Machine)
 	assert len(machine.waited) == len(machine.asked_ports) - 1 > 0
 
 
-#     ...And at the next sync, which started nothing, the port is asked once.
-def test_a_grovehost_program_not_just_started_is_asked_once(machine: _Machine) -> None:
+# A listener can restart to take new packages even with unchanged words.
+def test_an_automatic_restart_can_still_be_opening_its_port(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
 	_run_grovehost_program(machine.guest_book, port=18100)
 	machine.sync()
-	machine.silent.add(18100)
+	machine.asked_ports.clear()
+	ask = machine.ask
+
+	def starting(url: str, *, host: str | None = None) -> int | None:
+		reply = ask(url, host=host)
+		if url.startswith(_PORT_URL) and len(machine.asked_ports) == 1:
+			return None
+		return reply
+
+	monkeypatch.setattr(machine, "ask", starting)
+	result = machine.sync()
+	assert result["units"]["restarted"] == []
+	assert _grove(result["groves"], name="Guest Book")["port_answered"]
+	assert machine.asked_ports == [18100, 18100] and machine.waited == [0.5]
+
+
+# A 503 from an unchanged listener is a reply. Asking again cannot install a missing package.
+def test_an_unchanged_listener_that_answers_is_asked_once(machine: _Machine) -> None:
+	_run_grovehost_program(machine.guest_book, port=18100)
+	machine.sync()
+	machine.unavailable.add(18100)
 	machine.asked_ports.clear()
 	guest_book = _grove(machine.sync()["groves"], name="Guest Book")
 	assert (machine.asked_ports, machine.waited, guest_book["port_answered"]) == ([18100], [], False)
@@ -662,6 +682,22 @@ def test_caddy_must_get_the_committed_placeholder_after_startup(machine: _Machin
 	assert machine.sync()["ok"]
 	assert len(machine.waited) == 1
 	assert len(seen) == 2 and seen[0] == seen[1] and seen[0][1] == first
+
+
+# A package change stops the reader briefly before the service manager starts it again.
+def test_the_reader_can_be_between_starts_at_arrival(machine: _Machine, monkeypatch: pytest.MonkeyPatch) -> None:
+	run = machine.run
+	unit = "systemctl show grovehost-site.service"
+	machine.answers[unit] = (0, "LoadState=loaded\nActiveState=activating\nUnitFileState=enabled", "")
+
+	def starting(argv, *, stdin=None):
+		reply = run(argv, stdin=stdin)
+		if " ".join(argv[:3]) == unit:
+			machine.answers[unit] = (0, _SERVING, "")
+		return reply
+
+	monkeypatch.setattr(machine, "run", starting)
+	assert machine.sync()["ok"] and machine.waited == [0.5]
 
 
 # A stopped reader must be caught before the old configuration changes.
