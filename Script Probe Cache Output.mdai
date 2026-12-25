@@ -128,10 +128,6 @@ Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Loca
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Delete/LocalDb Delete Py Script.py`. `@LocalDb Delete Py Script Wrapper`
 
-### localdb_drop_table_py_script
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/LocalDb Drop Table/LocalDb Drop Table Py Script.py`. `@LocalDb Drop Table Py Script Wrapper`
-
 ### localdb_get_count_py_script
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Get Count/LocalDb Get Count Py Script.py`. `@LocalDb Get Count Py Script Wrapper`
