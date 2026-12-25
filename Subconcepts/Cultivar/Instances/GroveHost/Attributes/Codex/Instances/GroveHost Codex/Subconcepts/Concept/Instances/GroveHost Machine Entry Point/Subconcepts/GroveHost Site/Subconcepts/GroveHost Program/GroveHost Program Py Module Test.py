@@ -80,6 +80,8 @@ def test_each_argument_is_declared_on_a_line_of_its_own(machine: _Machine) -> No
 	("service", "arguments", "reason"),
 	[
 		("Serve Guest Book", [], "is no name `pycli` starts a service under"),
+		("grovehost_program_py_service", [], "cannot serve itself"),
+		("serve_guest_book_py_service", ["--socket=/tmp/book"], "supplies the private socket"),
 		("serve_guest_book_py_service", ["--book", "Guest\nBook"], "holds a line break, which would split it in two"),
 	],
 )
@@ -154,7 +156,8 @@ def test_the_words_of_a_grovehost_program(machine: _Machine) -> None:
 	assert declared is not None
 	assert grovehost_program_py_module.service_kind(machine.orchard).command == (".venv/bin/python", "-I", ".venv/bin/pycli_launcher.py")
 	assert grovehost_program_py_module.service_words(declared) == [
-		"serve_guest_book_py_service", "--book", "Guest Book", "--port", "18100"
+		"grovehost_program_py_service", "--service", "serve_guest_book_py_service",
+		"--arguments", '["--book", "Guest Book"]', "--port", "18100",
 	]
 
 

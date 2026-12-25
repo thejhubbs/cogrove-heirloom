@@ -1,5 +1,12 @@
+import asyncio
+import contextlib
+import json
 import re
-from collections.abc import Sequence
+import signal
+import sys
+import tempfile
+from collections.abc import AsyncIterator, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import py_bootstrap
@@ -8,6 +15,7 @@ import artifact_history_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import py_lib_py_module
+import version_control_py_module
 
 
 _ARTIFACT = "GroveHost Program Artifact"
@@ -35,9 +43,13 @@ def _declaration_path(grove: Path) -> Path:
 
 
 def _hold_to_declaration(*, service: str, arguments: Sequence[str]) -> None:
+	if service == "grovehost_program_py_service":
+		raise ValueError("the program listener cannot serve itself")
 	if not _SERVICE_NAME.fullmatch(service):
 		raise ValueError(f"its service `{service}` is no name `pycli` starts a service under")
 	for argument in arguments:
+		if argument.partition("=")[0] == "--socket":
+			raise ValueError("the program listener supplies the private socket")
 		if _LINE_BREAKS.intersection(argument):
 			raise ValueError(f"its argument {argument!r} holds a line break, which would split it in two")
 
@@ -107,4 +119,193 @@ def service_kind(orchard: Path) -> operating_system_service_py_module.ServiceKin
 
 
 def service_words(grovehost_program: dict) -> list[str]:
-	return [grovehost_program["service"], *grovehost_program["arguments"], "--port", str(grovehost_program["port"])]
+	return [
+		"grovehost_program_py_service",
+		"--service", grovehost_program["service"],
+		"--arguments", json.dumps(grovehost_program["arguments"]),
+		"--port", str(grovehost_program["port"]),
+	]
+
+
+# ---------------------------------------------------------------------------
+# One Port, One Commit per Request
+# ---------------------------------------------------------------------------
+
+_START_SECONDS = 8
+_STOP_SECONDS = 10
+_UNAVAILABLE = b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+
+
+async def _start(*, service: str, arguments: Sequence[str], commit: str, path: Path) -> asyncio.subprocess.Process:
+	# The request has already chosen. Under `@Py CLI - Before Installation`
+	# take that id through the launcher, entry, service and all its imports.
+	launcher = await asyncio.to_thread(version_control_py_module.file_bytes_at, "pycli_launcher.py", commit=commit)
+	if launcher.split(b"\n", 1)[0].rstrip(b"\r") != b"# Grove Python launcher 1":
+		raise RuntimeError(f"Unrecognized launcher in {commit}")
+	return await asyncio.create_subprocess_exec(
+		sys.executable, "-I", "-c", launcher, "--from-clone", commit, service, *arguments, "--socket", str(path),
+		cwd=py_bootstrap.GROVE_FOLDER_ROOT, stdin=asyncio.subprocess.DEVNULL, start_new_session=True,
+	)
+
+
+@dataclass
+class _Server:
+	path: Path
+	start: asyncio.Task[asyncio.subprocess.Process]
+	requests: int = 0
+	failed: bool = False
+
+	async def connect(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+		try:
+			async with asyncio.timeout(_START_SECONDS):
+				process = await asyncio.shield(self.start)
+				while process.returncode is None:
+					try:
+						return await asyncio.open_unix_connection(self.path)
+					except (FileNotFoundError, ConnectionRefusedError):
+						await asyncio.sleep(0.02)
+				raise RuntimeError(f"Service exited with status {process.returncode}")
+		except (OSError, RuntimeError, ValueError):
+			self.failed = True
+			raise
+
+	async def stop(self) -> None:
+		try:
+			process = await self.start
+			if process.returncode is None:
+				process.terminate()
+				try:
+					await asyncio.wait_for(process.wait(), timeout=_STOP_SECONDS)
+				except TimeoutError:
+					# The launcher stops its whole call and removes the code.
+					process.send_signal(signal.SIGALRM)
+					await process.wait()
+		except (OSError, RuntimeError, ValueError):
+			# No process was started, or it already stopped.
+			pass
+		finally:
+			self.path.unlink(missing_ok=True)
+
+
+async def _copy(source: asyncio.StreamReader, target: asyncio.StreamWriter) -> None:
+	while chunk := await source.read(65536):
+		target.write(chunk)
+		await target.drain()
+	target.write_eof()
+
+
+async def _relay(
+	first: bytes, incoming: asyncio.StreamReader, outgoing: asyncio.StreamWriter,
+	reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
+) -> None:
+	# Caddy sends one request on this connection. Stream both ways, including
+	# an early refusal of a body the service will never need to read.
+	writer.write(first)
+	upload = asyncio.create_task(_copy(incoming, writer))
+	try:
+		await _copy(reader, outgoing)
+	finally:
+		upload.cancel()
+		await asyncio.gather(upload, return_exceptions=True)
+		writer.close()
+
+
+class _Listener:
+	def __init__(self, folder: Path, *, service: str, arguments: Sequence[str]) -> None:
+		self.folder = folder
+		self.service = service
+		self.arguments = arguments
+		self._servers: dict[str, _Server] = {}
+		self._current: str | None = None
+		self._next = 0
+		self._stopping: set[asyncio.Task[None]] = set()
+
+	def _retire(self, commit: str) -> None:
+		server = self._servers.get(commit)
+		if server is None or server.requests or (commit == self._current and not server.failed):
+			return
+		del self._servers[commit]
+		task = asyncio.create_task(server.stop())
+		self._stopping.add(task)
+		task.add_done_callback(self._stopping.discard)
+
+	@contextlib.asynccontextmanager
+	async def _take(self, commit: str) -> AsyncIterator[_Server]:
+		# Selection and reservation share one turn of the event loop. Even
+		# requests that arrive while the service starts share the same start.
+		previous, self._current = self._current, commit
+		if previous:
+			self._retire(previous)
+		if commit not in self._servers:
+			self._next += 1
+			path = self.folder / f"{self._next}.sock"
+			start = _start(service=self.service, arguments=self.arguments, commit=commit, path=path)
+			self._servers[commit] = _Server(path, asyncio.create_task(start))
+		server = self._servers[commit]
+		server.requests += 1
+		try:
+			yield server
+		finally:
+			server.requests -= 1
+			self._retire(commit)
+
+	async def answer(self, incoming: asyncio.StreamReader, outgoing: asyncio.StreamWriter) -> None:
+		try:
+			first = await asyncio.wait_for(incoming.read(65536), timeout=_START_SECONDS)
+			if not first:
+				return
+			commit = version_control_py_module.current_commit()
+			async with self._take(commit) as selected:
+				reader, writer = await selected.connect()
+				try:
+					await _relay(first, incoming, outgoing, reader, writer)
+				except OSError:
+					# Once forwarding has begun a write may already have happened.
+					# Never send it again or append a second response.
+					return
+		except (OSError, RuntimeError, ValueError) as exc:
+			print(f"Cannot serve {self.service}: {exc}", file=sys.stderr)
+			outgoing.write(_UNAVAILABLE)
+		finally:
+			outgoing.close()
+
+	async def close(self) -> None:
+		self._current = None
+		for commit in list(self._servers):
+			self._retire(commit)
+		await asyncio.gather(*self._stopping)
+
+
+async def _listen(*, service: str, arguments: Sequence[str], port: int) -> None:
+	stop = asyncio.Event()
+	loop = asyncio.get_running_loop()
+	for signum in (signal.SIGTERM, signal.SIGINT):
+		loop.add_signal_handler(signum, stop.set)
+	with tempfile.TemporaryDirectory(prefix="grovehost-") as directory:
+		listener = _Listener(Path(directory), service=service, arguments=arguments)
+		requests: set[asyncio.Task[None]] = set()
+
+		def accept(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+			task = asyncio.create_task(listener.answer(reader, writer))
+			requests.add(task)
+			task.add_done_callback(requests.discard)
+
+		server = await asyncio.start_server(accept, "127.0.0.1", port)
+		try:
+			await stop.wait()
+		finally:
+			server.close()
+			if requests:
+				_, left = await asyncio.wait(requests, timeout=_STOP_SECONDS)
+				for task in left:
+					task.cancel()
+				await asyncio.gather(*left, return_exceptions=True)
+			await server.wait_closed()
+			await listener.close()
+
+
+def serve(*, service: str, arguments: Sequence[str], port: int) -> None:
+	_hold_to_declaration(service=service, arguments=arguments)
+	if not _FIRST_OPEN_PORT <= port < _PAST_LAST_PORT:
+		raise ValueError("Expected an assigned port of at least 1024")
+	asyncio.run(_listen(service=service, arguments=arguments, port=port))

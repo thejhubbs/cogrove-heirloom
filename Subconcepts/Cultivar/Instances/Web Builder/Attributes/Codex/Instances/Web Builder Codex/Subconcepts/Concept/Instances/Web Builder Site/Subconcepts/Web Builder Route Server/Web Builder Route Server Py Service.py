@@ -13,7 +13,7 @@ def main(argv: list[str] | None = None) -> int:
 
 	args = pycli_parser(file=__file__, argv=argv)
 	try:
-		web_builder_route_server_py_module.serve(web_builder_site=args.web_builder_site, port=args.port)
+		web_builder_route_server_py_module.serve(web_builder_site=args.web_builder_site, port=args.port, socket_path=args.socket)
 		return 0
 	except ValueError as exc:
 		emit_error(str(exc))

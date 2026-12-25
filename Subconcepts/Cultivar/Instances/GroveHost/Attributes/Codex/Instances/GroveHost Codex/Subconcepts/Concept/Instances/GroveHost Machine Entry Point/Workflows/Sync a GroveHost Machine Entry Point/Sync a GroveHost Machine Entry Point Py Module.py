@@ -87,7 +87,13 @@ def _grovehost_machine_entry_point_site_config(
 	serve = _reader(orchard, source=grovehost_site.page_source)
 	if grovehost_site.runs_grovehost_program:
 		# The password stands ahead of both, so it is asked of the `@GroveHost Program` too.
-		lines += ["\thandle /api/* {", f"\t\treverse_proxy 127.0.0.1:{grovehost_site.grovehost_program['port']}", "\t}"]
+		# Only this hop needs a fresh connection per request. A visitor can
+		# still use the same connection to Caddy across a commit.
+		lines += [
+			"\thandle /api/* {",
+			f"\t\treverse_proxy 127.0.0.1:{grovehost_site.grovehost_program['port']} {{",
+			"\t\t\ttransport http {", "\t\t\t\tkeepalive off", "\t\t\t}", "\t\t}", "\t}",
+		]
 		lines += ["\thandle {", *(f"\t\t{line}" for line in serve), "\t}"]
 	else:
 		lines += [f"\t{line}" for line in serve]
@@ -273,12 +279,12 @@ def sync_grovehost_machine_entry_point(
 			entry["unit"] = name
 			entry["running"] = operating_system_service_py_module.service_runs(kind, grove=grovehost_site.grove, run=run)
 			# The port is asked on the `@Machine` itself, past the entry point
-			# and its password, and any reply is an answer.
+			# and its password. A 503 from the listener means no server answered.
 			asks = _PORT_ASKS if name in (*units["started"], *units["restarted"]) else 1
 			for attempt in range(asks):
 				if attempt:
 					wait(_PORT_ASK_SECONDS)
-				if ask(f"http://127.0.0.1:{grovehost_site.grovehost_program['port']}/", host=None) is not None:
+				if ask(f"http://127.0.0.1:{grovehost_site.grovehost_program['port']}/", host=None) not in (None, 503):
 					entry["port_answered"] = True
 					break
 		groves.append(entry)

@@ -111,6 +111,25 @@ def test_a_sender_is_let_through_again_once_the_minute_has_passed(bakery: _Baker
 
 # ...But a crowd of senders posts at once, and the sixty-first note inside a
 # minute is turned back, whoever sent it.
+def test_a_sender_cannot_post_again_just_because_the_server_changed(bakery: _Bakery, tmp_path: Path) -> None:
+	servers = [bakery.app(run_route=_kept_without_a_child, program_folder=tmp_path) for _ in range(2)]
+	ines = [TestClient(app, client=("203.0.113.7", 50000)) for app in servers]
+	assert [ines[i % 2].post("/api/note", json={}).status_code for i in range(6)] == [201] * 5 + [429]
+	otto = TestClient(servers[1], client=("203.0.113.8", 50000))
+	assert otto.post("/api/note", json={}).status_code == 201
+	bakery.minutes_pass(1)
+	assert ines[0].post("/api/note", json={}).status_code == 201
+
+
+def test_servers_for_two_commits_keep_one_bound_on_all_posts(bakery: _Bakery, tmp_path: Path) -> None:
+	servers = [bakery.app(run_route=_kept_without_a_child, program_folder=tmp_path) for _ in range(2)]
+	statuses = [
+		TestClient(servers[i % 2], client=(f"203.0.113.{i}", 50000)).post("/api/note", json={}).status_code
+		for i in range(61)
+	]
+	assert statuses == [201] * 60 + [429]
+
+
 def test_posts_are_bounded_across_every_sender(bakery: _Bakery) -> None:
 	app = bakery.app(run_route=_kept_without_a_child)
 	statuses = [

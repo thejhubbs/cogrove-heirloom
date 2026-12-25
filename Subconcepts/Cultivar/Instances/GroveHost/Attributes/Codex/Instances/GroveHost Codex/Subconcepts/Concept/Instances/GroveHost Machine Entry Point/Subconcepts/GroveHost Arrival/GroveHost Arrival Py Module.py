@@ -64,12 +64,15 @@ def _serving_orchard() -> Path | None:
 
 def _program(synced: dict, *, grove: Path, target: str, heirloom: Path, command_line: str, run: Callable[..., dict]) -> dict:
 	name = "grovehost_program"
-	unit = next((served for served in synced.get("groves", []) if served.get("root") == str(grove)), {}).get("unit")
+	entry = next((served for served in synced.get("groves", []) if served.get("root") == str(grove)), {})
+	unit = entry.get("unit")
 	if not unit:
 		return _step(name, command_line=command_line, state=_NOT_NEEDED)
-	units = synced.get("units") or {}
-	if unit in (*units.get("started", ()), *units.get("restarted", ())):
-		# The sync started it on the newer code a moment ago.
+	# A running listener picks up the commit on the next request. Restarting
+	# it here would cut off the route still answering the previous one.
+	if entry.get("running"):
+		if not entry.get("port_answered"):
+			return _step(name, command_line=command_line, state=_FAILED, reason=f"{unit} is running but its service did not answer", unit=unit)
 		return _step(name, command_line=command_line, state=_DONE, unit=unit)
 	try:
 		restarted = run(_RESTART, root=heirloom, args=["--primary-grove", target])

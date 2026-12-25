@@ -447,7 +447,11 @@ def test_the_file_of_a_grove_that_runs_a_grovehost_program(machine: _Machine) ->
 		f"\t\tguest-book {_HASH}\n"
 		"\t}\n"
 		"\thandle /api/* {\n"
-		"\t\treverse_proxy 127.0.0.1:18100\n"
+		"\t\treverse_proxy 127.0.0.1:18100 {\n"
+		"\t\t\ttransport http {\n"
+		"\t\t\t\tkeepalive off\n"
+		"\t\t\t}\n"
+		"\t\t}\n"
 		"\t}\n"
 		"\thandle {\n"
 		f'\t\treverse_proxy "unix/{machine.heirloom}/.cache/grovehost-site.sock" {{\n'
@@ -468,7 +472,9 @@ def test_the_file_of_a_grove_that_runs_a_grovehost_program(machine: _Machine) ->
 def test_the_grovehost_program_of_a_grove_is_started(machine: _Machine) -> None:
 	_run_grovehost_program(machine.guest_book, port=18100)
 	report = machine.sync()
-	assert (machine.guest_book / ".cache/grovehost-program").read_text(encoding="utf-8") == "serve_guest_book_py_service\n--port\n18100\n"
+	assert (machine.guest_book / ".cache/grovehost-program").read_text(encoding="utf-8") == (
+		"grovehost_program_py_service\n--service\nserve_guest_book_py_service\n--arguments\n[]\n--port\n18100\n"
+	)
 	assert (machine.heirloom / ".cache/grovehost-programs").read_text(encoding="utf-8") == "Subconcepts-Grove-Instances-Guest\\x20Book\n"
 	command_lines = [argv for argv, _ in machine.ran]
 	assert command_lines.index(["caddy", "reload", "--config", str(machine.config_folder / "Caddyfile")]) < command_lines.index(
@@ -515,7 +521,7 @@ def test_a_grovehost_program_is_restarted_only_where_it_changed(machine: _Machin
 	assert report["units"]["restarted"] == [_GUEST_BOOK]
 	assert ["restart", _GUEST_BOOK] in _program_command_lines(machine, done=done)
 	assert ["restart", _SANDBOX] not in _program_command_lines(machine, done=done)
-	assert "reverse_proxy 127.0.0.1:18105\n" in (machine.grovehost_machine_entry_point_site_config_folder / "guest-book.caddy").read_text(encoding="utf-8")
+	assert "reverse_proxy 127.0.0.1:18105 {\n" in (machine.grovehost_machine_entry_point_site_config_folder / "guest-book.caddy").read_text(encoding="utf-8")
 
 
 #     ...And once Guest Book declares no `@GroveHost Program` any longer, its

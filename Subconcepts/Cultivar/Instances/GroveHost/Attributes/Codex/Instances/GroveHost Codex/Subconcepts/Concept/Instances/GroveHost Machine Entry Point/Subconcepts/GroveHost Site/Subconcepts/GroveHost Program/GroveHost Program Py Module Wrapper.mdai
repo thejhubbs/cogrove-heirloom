@@ -167,7 +167,7 @@ operating_system_service_py_module.ServiceKind
 
 ## service_words
 
-The `@Operating System Service - Words` of a `@GroveHost Program`: its service, each argument, then `--port` and the port.
+Give the `@GroveHost Program Py Service Wrapper` the service name, the arguments as a JSON list and the assigned port. The `@Operating System Service - Words` stay the same across a commit that leaves the declaration alone.
 
 ### Use
 
@@ -198,3 +198,69 @@ dict
 #### Type
 
 list[str]
+
+---
+
+## serve
+
+Listen on the assigned port of the serving `@Grove`. For each connection from Caddy, take the current commit as soon as the request arrives. Until its response ends, the request keeps its service at that commit. Another request can already use a later commit. See `@GroveHost Program Standard - Service`.
+
+### Use
+
+```
+serve(
+	service=<service>,
+	arguments=<arguments>,
+	port=<port>
+)
+```
+
+### Arguments Table
+
+#### service
+
+##### Description
+
+The `pycli` name of the declared `@Py Service`.
+
+##### Required
+
+##### Type
+
+str
+
+#### arguments
+
+##### Description
+
+The startup arguments before the listener adds the private socket.
+
+##### Required
+
+##### Type
+
+Sequence[str]
+
+#### port
+
+##### Description
+
+The port the listener holds on `127.0.0.1`.
+
+##### Required
+
+##### Type
+
+int
+
+### Returns
+
+The call ends when the listener stops.
+
+#### Type
+
+None
+
+### Raises
+
+`ValueError` for an invalid declaration and `OSError` if the listener cannot open its port.
