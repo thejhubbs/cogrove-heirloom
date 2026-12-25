@@ -81,7 +81,7 @@ Ideally, the writer spends almost no mental effort satisfying this requirement.
 
 #### Diversity
 
-`@Grove` as a System Term actually does all three things. It enforces the spelling of `@Grove`, distinguishes a Primary Grove from a Work Grove, and watches repo, codebase, app and application for drift.
+`@Program as a System Term` actually does all three things. It enforces the spelling of `@Grove`, distinguishes the `@Grove - Primary` from a `@Work Grove`, and watches repo, codebase, app and application for drift.
 
 ### Untitled
 
