@@ -72,7 +72,7 @@ The lockfile built from the `### Manifest`. It pins nothing, since the `### Mani
 
 #### Description
 
-Bundles each `@Ts Module` the extension imports and the launcher from `@Py CLI - Extension Consumer Contract` in one JavaScript file. Read the TypeScript settings and mapped files inside the copy. Letting esbuild search past it can bring in a saved `package.json` or `tsconfig.json` from the working folder.
+Bundles each `@Ts Module` the extension imports and the launcher from `@Py CLI - Extension Consumer Contract` in one JavaScript file. For installation, esbuild reads the settings, local map and mapped files inside the copy of the chosen commit.
 
 ### Grammar
 

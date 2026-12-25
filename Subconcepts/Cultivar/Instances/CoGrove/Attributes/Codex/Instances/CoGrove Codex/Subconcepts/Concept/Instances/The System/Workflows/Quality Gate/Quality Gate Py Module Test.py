@@ -1,10 +1,15 @@
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+import artifact_history_py_module
+import mdai_linter_py_module
+import py_lib_py_module
 import quality_gate_py_module
+import version_control_py_module
 from quality_gate_py_module import Check, Finding, GateInstance
 
 
@@ -20,7 +25,7 @@ def results_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _gates(monkeypatch: pytest.MonkeyPatch, *, gates: dict[GateInstance, object]) -> None:
-	monkeypatch.setattr(quality_gate_py_module, "discover_instances", lambda: list(gates))
+	monkeypatch.setattr(quality_gate_py_module, "discover_instances", lambda files: list(gates))
 	monkeypatch.setattr(quality_gate_py_module, "_load", lambda instance: gates[instance])
 
 
@@ -29,7 +34,7 @@ def _offering(*checks: Check) -> SimpleNamespace:
 
 
 def _gives(*findings: Finding):
-	return lambda: list(findings)
+	return lambda files: list(findings)
 
 
 _ERROR = Finding(path="Shelf/Book.mdai", message="names nothing", code="broken", start_line=4, end_line=4)
@@ -52,6 +57,7 @@ def test_an_error_fails_its_check_and_the_gate(monkeypatch: pytest.MonkeyPatch) 
 			"start_line": 4,
 			"end_line": 4,
 			"marked_by_extension": False,
+			"content_sha256": None,
 		}
 	]
 
@@ -67,7 +73,7 @@ def test_the_fast_tier_runs_only_fast_checks_and_names_its_tier(monkeypatch: pyt
 	ran: list[str] = []
 
 	def check(name: str, *, tier: str) -> Check:
-		return Check(name=name, tier=tier, run=lambda: ran.append(name) or [])
+		return Check(name=name, tier=tier, run=lambda files: ran.append(name) or [])
 
 	_gates(monkeypatch, gates={_SHELF: _offering(check("lint", tier="fast"), check("tests", tier="full"))})
 	payload = quality_gate_py_module.run(tier="fast")
@@ -77,7 +83,7 @@ def test_the_fast_tier_runs_only_fast_checks_and_names_its_tier(monkeypatch: pyt
 
 
 def test_a_check_that_raises_fails_on_the_py_module_of_its_gate(monkeypatch: pytest.MonkeyPatch) -> None:
-	def broken() -> list[Finding]:
+	def broken(files) -> list[Finding]:
 		raise KeyError("shelf")
 
 	_gates(
@@ -125,10 +131,13 @@ def test_a_tier_or_gate_that_names_nothing_is_refused(monkeypatch: pytest.Monkey
 
 def test_the_errors_and_the_verdict_end_stderr(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
 	_gates(monkeypatch, gates={_SHELF: _offering(Check(name="spines", tier="fast", run=_gives(_ERROR, _WARNING)))})
-	quality_gate_py_module.run()
+	payload = quality_gate_py_module.run()
 	lines = capsys.readouterr().err.strip().splitlines()
 	assert lines[-2] == "  Shelf Gate · spines: Shelf/Book.mdai:4: error [broken] names nothing"
-	assert lines[-1] == "Quality Gate (full): FAIL, 1 of 1 check(s) failed"
+	assert lines[-1] == (
+		"Quality Gate (full): FAIL, 1 of 1 check(s) failed "
+		f"[commit {payload['commit'][:12]}, artifacts {(payload['artifact_commit'] or 'none')[:12]}]"
+	)
 
 
 def test_a_tool_that_fails_unread_is_an_error() -> None:
@@ -158,12 +167,94 @@ def test_stderr_gives_the_first_line_of_a_message_and_stdout_all_of_it(
 def test_a_whole_run_keeps_its_payload_as_the_file_of_its_tier(monkeypatch: pytest.MonkeyPatch, results_folder: Path) -> None:
 	_gates(monkeypatch, gates={_SHELF: _offering(Check(name="spines", tier="fast", run=_gives(_ERROR)))})
 	payload = quality_gate_py_module.run(tier="fast")
-	assert json.loads((results_folder / "fast.json").read_text(encoding="utf-8")) == payload
+	folder = results_folder / payload["commit"] / (payload["artifact_commit"] or "none")
+	assert json.loads((folder / "fast.json").read_text(encoding="utf-8")) == payload
 	assert payload["started"].endswith("+00:00")
-	assert [path.name for path in results_folder.iterdir()] == ["fast.json"]
+	assert [path.name for path in folder.iterdir()] == ["fast.json"]
 
 
 def test_a_run_of_one_gate_keeps_nothing(monkeypatch: pytest.MonkeyPatch, results_folder: Path) -> None:
 	_gates(monkeypatch, gates={_SHELF: _offering(Check(name="spines", tier="fast", run=_gives()))})
 	quality_gate_py_module.run(gate="Shelf Gate")
 	assert not results_folder.exists()
+
+
+def test_each_check_keeps_the_same_versions_after_another_commit(
+	test_grove: Path, monkeypatch: pytest.MonkeyPatch, results_folder: Path
+) -> None:
+	book = test_grove / _ERROR.path
+	book.parent.mkdir()
+	book.write_text("first\n")
+	first = version_control_py_module.commit_paths([_ERROR.path], message="File the book")
+	private = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Notes/Notes.mdai"
+	notes = test_grove / private
+	notes.parent.mkdir(parents=True)
+	notes.write_text("kept\n")
+	kept = artifact_history_py_module.commit_paths([private], message="Keep the notes")
+	book.write_text("second\n")
+	notes.write_text("draft\n")
+	opened: list[Path] = []
+	seen: list[tuple] = []
+
+	def read(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
+		opened.append(files.root)
+		seen.append((
+			files.commit, files.artifact_commit, (files.root / _ERROR.path).read_text(),
+			(files.root / private).read_text(), (files.root / private).stat().st_mode & 0o777,
+		))
+		return [_ERROR]
+
+	def change(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
+		read(files)
+		version_control_py_module.commit_paths([_ERROR.path], message="Revise the book")
+		artifact_history_py_module.commit_paths([private], message="Revise the notes")
+		return []
+
+	_gates(monkeypatch, gates={_SHELF: _offering(
+		Check(name="change", tier="fast", run=change), Check(name="read", tier="fast", run=read),
+	)})
+	older = quality_gate_py_module.run(tier="fast")
+	assert seen == [(first, kept, "first\n", "kept\n", 0o600)] * 2
+	assert opened[0] == opened[1] and not opened[0].exists()
+	assert older["commit"] == first and older["artifact_commit"] == kept
+	assert older["findings"][0]["content_sha256"] == hashlib.sha256(b"first\n").hexdigest()
+	assert book.read_text() == "second\n" and notes.read_text() == "draft\n"
+
+	_gates(monkeypatch, gates={_SHELF: _offering(Check(name="read", tier="fast", run=read))})
+	newer = quality_gate_py_module.run(tier="fast")
+	assert newer["commit"] != first and newer["artifact_commit"] != kept
+	assert seen[-1][2:4] == ("second\n", "draft\n")
+	# The first run reaches disk again after the later one.
+	quality_gate_py_module._write_result(older)
+	for payload in (older, newer):
+		cached = results_folder / payload["commit"] / payload["artifact_commit"] / "fast.json"
+		assert json.loads(cached.read_bytes()) == payload
+
+
+def test_a_missing_work_snapshot_cannot_give_a_clean_verdict(
+	test_grove: Path, monkeypatch: pytest.MonkeyPatch, results_folder: Path
+) -> None:
+	monkeypatch.setattr(py_lib_py_module, "is_work_grove", lambda **kwargs: True)
+	with pytest.raises(artifact_history_py_module.NoSnapshot):
+		quality_gate_py_module.run(tier="fast")
+	assert not results_folder.exists()
+
+
+def test_lint_and_the_gate_resolve_the_same_heading_with_a_draft_open(test_grove: Path) -> None:
+	writer = test_grove / "Writer.mdai"
+	target = test_grove / "Book.mdai"
+	writer.write_text("# Writer\n\n---\n\n## Reads\n\nSee `@Book - Chapter`.\n")
+	target.write_text("# Book\n\n---\n")
+	chosen = version_control_py_module.commit_paths([writer.name, target.name], message="Reference the missing chapter")
+	target.write_text("# Book\n\n---\n\n## Chapter\n\nThe new chapter.\n")
+
+	def problems() -> list[str]:
+		return [item["code"] for item in mdai_linter_py_module.lint_ecosystem()["findings_by_path"].get(writer.name, [])]
+
+	assert problems() == ["concept-reference-heading-missing"]
+	report = quality_gate_py_module.run(tier="fast", gate="Mdai Gate")
+	assert report["commit"] == chosen and report["artifact_commit"] is None
+	assert [item["code"] for item in report["findings"] if item["path"] == writer.name] == problems()
+	version_control_py_module.commit_paths([target.name], message="File the chapter")
+	target.unlink()
+	assert problems() == []

@@ -12,13 +12,33 @@ import ts_linter_py_module
 
 ## lint
 
-Check `@Ts Linter - Coverage` in the current `@Grove`.
+Check `@Ts Linter - Coverage` at the commit and private snapshot chosen for the run.
 
 ### Use
 
 ```
-lint()
+lint(
+	<files>
+)
 ```
+
+### Arguments Table
+
+#### files
+
+##### Description
+
+The files of this run of `@Quality Gate`. Omit to take the committed files for this call.
+
+##### Positional
+
+##### Type
+
+CheckedFiles | None
+
+##### Default
+
+None
 
 ### Returns
 

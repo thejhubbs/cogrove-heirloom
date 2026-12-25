@@ -64,7 +64,7 @@ An `@Artifact`, or one file of it, is restored from any commit of `@Artifact His
 
 ## The Primary Folder Alone
 
-A `@Work Grove` reads the committed snapshot it received at planting. Its editable copies stay apart from that snapshot. Only the `@Grove - Primary` can commit, list the history or restore a version. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
+A `@Work Grove` reads the committed snapshot it received at planting. Its editable copies stay apart from that snapshot. The editor reads the snapshot’s commit id from `.cache/artifact-snapshot/.commit` in that folder. Only the `@Grove - Primary` can commit, list the history or restore a version. Each `@Artifact` change made in a `@Work Grove` reaches the `@Grove - Primary` through `@Retire a Work Grove Skill`.
 
 ---
 

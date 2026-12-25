@@ -12,11 +12,9 @@ import mdai_linter_py_module
 
 ## lint_ecosystem
 
-The programmatic lint entry for a caller in the `@Grove`, and the `@Cultivar - Ecosystem` orchestrator rather than a second parser. It always lints the full `@Cultivar - Ecosystem` — a `@Concept Reference` and the uniqueness of a stem span the whole `@Cultivar - Ecosystem` by nature, so there is no "just this one `@Cultivar`" mode.
+Check the files of one run under `@Quality Gate - Whole Coverage`. Each link resolves against the same files, even when the target is first opened later in the run. The check of a `@System Term` and the advice of `@Check for Forbidden Words` both take effect at commit.
 
-A saved `@System Term` is checked with the other files. `@Check for Forbidden Words` applies the last committed wording.
-
-One `@System Probe` run feeds the pass: it builds one immutable `MdaiResolutionContext`, invokes `doc.lint(context=…)` on every `.mdai` through `@Mdai File`, scans each backtick `@Concept Reference` in each `@Comment` and each non-test string of `.py`, `.ts`, `.tsx`, `.js`, `.mjs`, and `.toml`, then adds `@Mdai Linter Standard - Ecosystem Rules` on top. A bare `@` in those code files contributes nothing. Root files outside the probe are included through `@Py Lib Py Module Wrapper - listed_files`.
+One `@System Probe` run feeds the pass. The linter builds one immutable `MdaiResolutionContext`, invokes `doc.lint(context=…)` on every `.mdai` through `@Mdai File`, scans each backtick `@Concept Reference` in each `@Comment` and each non-test string of `.py`, `.ts`, `.tsx`, `.js`, `.mjs`, and `.toml`, then adds `@Mdai Linter Standard - Ecosystem Rules` on top. A bare `@` in those code files contributes nothing. The paths include the root files.
 
 Each `@System Term` is read once for the pass. Each of `@System Term Py Module Wrapper - SystemTerm - problems` adds a `system-term-word-misplaced` error to the file of that `@System Term`, unless that file carries either form of `@Mdai Linter Standard - No-Lint Directive`.
 
@@ -24,23 +22,23 @@ Each `@System Term` is read once for the pass. Each of `@System Term Py Module W
 
 ```
 lint_ecosystem(
-	<system_probe_records>
+	<files>
 )
 ```
 
 ### Arguments Table
 
-#### system_probe_records
+#### files
 
 ##### Description
 
-Each `@System Probe - Record` of one unfiltered run of `@System Probe`, so a caller that already walked the `@Cultivar - Ecosystem` shares its walk. Omitted, this runs the probe itself.
+The files of this run of `@Quality Gate`. Omit to take the committed files for this call.
 
 ##### Positional
 
 ##### Type
 
-list[dict] | None
+CheckedFiles | None
 
 ##### Default
 

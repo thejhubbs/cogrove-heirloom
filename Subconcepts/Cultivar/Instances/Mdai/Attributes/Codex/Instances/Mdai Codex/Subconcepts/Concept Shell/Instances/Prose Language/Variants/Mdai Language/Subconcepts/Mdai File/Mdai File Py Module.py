@@ -2249,25 +2249,18 @@ class MdaiResolutionContext:
 		# `@System Probe - Record` is folded in too, so one the caller
 		# passes is never silently ignored.
 		listed = py_lib_py_module.listed_set()
-		stems = {
-			Path(system_probe_record["path"]).stem
-			for system_probe_record in system_probe_records
-		}
-		stems.update(path.stem for path in listed)
-		paths_by_stem: dict[str, list[Path]] = {}
-		for path in listed:
-			paths_by_stem.setdefault(path.stem, []).append(path)
 		root = py_bootstrap.GROVE_FOLDER_ROOT
-		for system_probe_record in system_probe_records:
-			path = (root / system_probe_record["path"]).resolve()
-			bucket = paths_by_stem.setdefault(path.stem, [])
-			if path not in bucket:
-				bucket.append(path)
+		listed.update((root / record["path"]).resolve() for record in system_probe_records)
+		return cls.from_paths(sorted(listed))
+
+	@classmethod
+	def from_paths(cls, paths: Sequence[Path]) -> MdaiResolutionContext:
+		paths_by_stem: dict[str, list[Path]] = {}
+		for path in paths:
+			paths_by_stem.setdefault(path.stem, []).append(path)
 		return cls(
-			stems=frozenset(stems),
-			stem_paths={
-				stem: tuple(paths) for stem, paths in paths_by_stem.items()
-			},
+			stems=frozenset(paths_by_stem),
+			stem_paths={stem: tuple(found) for stem, found in paths_by_stem.items()},
 		)
 
 	def _mdai_heading_target(self, stem: str) -> tuple[str, MdaiFile | None]:

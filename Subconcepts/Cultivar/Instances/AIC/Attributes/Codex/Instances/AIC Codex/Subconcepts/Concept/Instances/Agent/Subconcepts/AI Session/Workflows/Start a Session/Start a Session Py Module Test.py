@@ -181,7 +181,8 @@ def test_a_landing_from_the_dev_branch_is_brought_in_by_the_next_start(grove: Pa
 	# the end makes a `@Landing`, and the next start takes it in. The verdict of the
 	# `@Quality Gate` is stood in for; it takes minutes.
 	monkeypatch.setattr(
-		make_a_landing_py_module.quality_gate_py_module, "run", lambda: {"ok": True, "tier": "full", "checks": [], "findings": []}
+		make_a_landing_py_module.quality_gate_py_module, "run",
+		lambda: {"ok": True, "commit": _head(grove), "tier": "full", "checks": [], "findings": []},
 	)
 	_on_staging_branch(grove, rel="m.txt", text="m")
 	_write(grove, rel="d.txt", text="d")

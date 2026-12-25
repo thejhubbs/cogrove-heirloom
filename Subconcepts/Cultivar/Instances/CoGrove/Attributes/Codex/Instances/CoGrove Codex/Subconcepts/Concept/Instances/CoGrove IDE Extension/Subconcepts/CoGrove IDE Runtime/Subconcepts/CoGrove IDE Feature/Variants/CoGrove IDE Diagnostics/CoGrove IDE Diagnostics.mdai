@@ -1,5 +1,5 @@
 # CoGrove IDE Diagnostics
 
-Shows each `@Quality Gate - Finding` at the file and line that need attention and offers a fix for a `@Concept Reference` that names nothing.
+Marks a `@Quality Gate - Finding` wherever the file still matches the version checked, and offers a fix for a `@Concept Reference` that names nothing.
 
 ---

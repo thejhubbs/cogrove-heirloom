@@ -91,7 +91,9 @@ The registered item, disposable.
 
 ### show
 
-Render the verdict of the `@Grove` of the file in view: spinning while a run this window started is in flight, an empty circle before any run is kept, `$(check)` when it passes, and `$(error)` with the count of each failed `@Quality Gate - Check` when it fails. The tooltip gives the path of the `@Grove` and when its last fast and last full runs began. The item hides when `groveFolderRoot` is `undefined`.
+Show the current commit and the tiers behind its verdict. The item says `unchecked` until a run for the current versions is available. It shows `$(check)` for a pass or `$(error)` and the number of failed checks. A spinner names each tier running in this window.
+
+The tooltip gives the folder, the full commit identifiers and the time each tier last started for those versions. A root whose versions cannot be read shows `version unavailable`. The item hides when `groveFolderRoot` is `undefined`.
 
 #### Use
 
@@ -133,4 +135,4 @@ GateView | undefined
 
 ###### Type
 
-boolean
+GateTier[]

@@ -26,6 +26,6 @@ This check skips each `@Artifact`. `@Review a System Term` includes it. A file t
 
 ## Where It Runs
 
-`@Commit a Writeset` runs it on the writeset, once the commit stands, and returns each finding beside the commit.
+`@Commit a Writeset` reads the changed files and the rules together at the commit it made. It returns the advice beside that commit. The author can already be editing again.
 
-The `Forbidden Words` `@Quality Gate - Check` of `@CoGrove Gate` runs it on each file not yet committed, in the `fast` `@Quality Gate - Tier`, so `@CoGrove IDE Extension` marks each finding as a warning on its line while the file is being written.
+Called on its own, `@Check for Forbidden Words Py Script` reads the same inputs at the commit chosen for the call.

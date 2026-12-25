@@ -2,7 +2,9 @@ import ast
 import copy
 import dataclasses
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,12 +13,11 @@ from pathlib import Path
 import py_bootstrap
 
 import executable_module_wrapper_py_module
-import py_lib_py_module
 import py_linter_py_module
 import quality_gate_py_module
+import version_control_repository_py_module
 
 
-_GROVE_FOLDER_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
 _Finding = quality_gate_py_module.Finding
 
 _PYPROJECT = "pyproject.toml"
@@ -25,34 +26,48 @@ _PYPROJECT = "pyproject.toml"
 _LOCKFILE = "requirements.lock"
 
 
-def _tool(*args: str) -> subprocess.CompletedProcess[str]:
+def _tool(*args: str, root: Path) -> subprocess.CompletedProcess[str]:
 	# What the tool prints for people streams to stderr; what is read is written to a file.
 	return subprocess.run(
 		[sys.executable, "-m", *args],
-		cwd=str(_GROVE_FOLDER_ROOT),
+		cwd=root,
+		env={**os.environ, "PYTHONPATH": str(root)},
 		stdout=sys.stderr,
 		stderr=sys.stderr,
 		text=True,
 	)
 
 
-def _pytest_findings() -> list[_Finding]:
+def _pytest_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
+	# pytest opens its own test Groves from this commit. It must never
+	# walk up to the author's index or import the caller's bootstrap.
+	version_control_repository_py_module.index_copy(files.commit, root=files.root)
+	# npm ls reports a linked node_modules as extraneous. Only the tests
+	# that inspect the installation need a physical copy of its packages.
+	packages = files.root / "node_modules"
+	if packages.is_symlink():
+		installed = packages.resolve(strict=True)
+		packages.unlink()
+		shutil.copytree(installed, packages, symlinks=True, ignore=shutil.ignore_patterns(".cache", ".vite", ".vite-temp"))
+	venv = py_bootstrap.GROVE_FOLDER_ROOT / ".venv"
+	if venv.is_dir():
+		(files.root / ".venv").symlink_to(venv, target_is_directory=True)
 	with tempfile.TemporaryDirectory() as folder:
 		failures_file = Path(folder) / "failures.jsonl"
-		result = _tool("pytest", "--tb=short", "-q", "--failures-file", str(failures_file))
+		result = _tool("pytest", "--tb=short", "-q", "--failures-file", str(failures_file), root=files.root)
 		lines = failures_file.read_text(encoding="utf-8").splitlines() if failures_file.is_file() else []
-	findings = [_test_failure(json.loads(line)) for line in lines if line.strip()]
+	findings = [_test_failure(json.loads(line), root=files.root) for line in lines if line.strip()]
 	return quality_gate_py_module.tool_findings(
 		findings, returncode=result.returncode, path=_PYPROJECT, tool="python -m pytest"
 	)
 
 
-def _test_failure(failure: dict) -> _Finding:
+def _test_failure(failure: dict, *, root: Path) -> _Finding:
 	# A failure is placed on the line that failed where that line sits in the test's own file,
 	# and on the line of the test where it failed elsewhere.
 	path = failure["path"]
 	crash_path = failure["crash_path"]
-	same_file = crash_path is not None and Path(crash_path).resolve() == (_GROVE_FOLDER_ROOT / path).resolve()
+	same_file = crash_path is not None and Path(crash_path).resolve() == (root / path).resolve()
 	line = failure["crash_line"] if same_file else failure["line"]
 	name = failure["nodeid"].partition("::")[2] or path
 	when = "" if failure["when"] == "call" else f" in {failure['when']}"
@@ -65,8 +80,8 @@ def _test_failure(failure: dict) -> _Finding:
 	)
 
 
-def _pip_audit_findings() -> list[_Finding]:
-	lock = _GROVE_FOLDER_ROOT / _LOCKFILE
+def _pip_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
+	lock = files.root / _LOCKFILE
 	if not lock.is_file():
 		return [
 			_Finding(
@@ -78,7 +93,7 @@ def _pip_audit_findings() -> list[_Finding]:
 	with tempfile.TemporaryDirectory() as folder:
 		report_file = Path(folder) / "audit.json"
 		result = _tool(
-			"pip_audit", "-r", str(lock), "-f", "json", "-o", str(report_file), "--progress-spinner", "off"
+			"pip_audit", "-r", str(lock), "-f", "json", "-o", str(report_file), "--progress-spinner", "off", root=files.root,
 		)
 		try:
 			report = json.loads(report_file.read_text(encoding="utf-8"))
@@ -123,9 +138,10 @@ def _lock_lines(lock_text: str) -> dict[str, int]:
 	return lines
 
 
-def _py_module_wrapper_findings() -> list[_Finding]:
+def _py_module_wrapper_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
 	findings: list[_Finding] = []
-	for path in sorted(py_lib_py_module.listed_files()):
+	for rel in files.paths:
+		path = files.root / rel
 		if path.suffix != ".py" or not path.is_file():
 			continue
 		tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -143,7 +159,7 @@ def _py_module_wrapper_findings() -> list[_Finding]:
 			]
 			findings.extend(
 				_Finding(
-					path=py_lib_py_module.grove_path(py_module_wrapper),
+					path=py_module_wrapper.relative_to(files.root).as_posix(),
 					start_line=finding.line,
 					end_line=finding.line,
 					code="py-module-wrapper",
@@ -154,7 +170,7 @@ def _py_module_wrapper_findings() -> list[_Finding]:
 		if not path.stem.endswith(" Test") and path.name != "conftest.py":
 			findings.extend(
 				_Finding(
-					path=py_lib_py_module.grove_path(path),
+					path=rel,
 					start_line=line,
 					end_line=line,
 					code="private-reach",

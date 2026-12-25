@@ -1,12 +1,15 @@
+import { createHash } from "crypto";
+import { readFile } from "fs/promises";
 import * as path from "path";
 import * as vscode from "vscode";
 import { ConceptIndex } from "cogrove_ide_index_ts_module";
 import { findConceptReferences } from "cogrove_ide_range_adapter_ts_module";
 import type { ConceptReference } from "cogrove_ide_range_adapter_ts_module";
-import { viewOf } from "quality_gate_ts_module";
+import { readResults, viewOf } from "quality_gate_ts_module";
 import type { GateFinding } from "quality_gate_ts_module";
 import type { GroveRoot, GroveRoots } from "cogrove_ide_grove_root_ts_module";
 
+const APPLY_FIX = "cogrove-ide.replaceConcept";
 const COLLECTION_NAME = "cogrove-ide";
 // A finding of `@Mdai Linter` carries the source `mdai`, and each other the name of its gate.
 const MDAI_SOURCE = "mdai";
@@ -27,83 +30,107 @@ const MAX_SUGGESTION_DISTANCE = 5;
 
 export function registerDiagnostics(roots: GroveRoots): vscode.Disposable {
 	const driver = new DiagnosticsDriver(roots);
+	const provider = new ConceptQuickFixProvider(driver);
 	const quickFix = vscode.languages.registerCodeActionsProvider(
 		MDAI_SELECTOR,
-		new ConceptQuickFixProvider(roots),
+		provider,
 		{ providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] },
 	);
-	return vscode.Disposable.from(driver, quickFix);
+	const apply = vscode.commands.registerCommand(APPLY_FIX, (fix: Fix) => provider.apply(fix));
+	return vscode.Disposable.from(driver, quickFix, apply);
 }
 
-// What the kept runs of one root's `@Quality Gate` found in one file.
+// A change to either the saved file or the open text can move a line.
 interface FileMarks {
 	root: GroveRoot;
 	uri: vscode.Uri;
 	findings: GateFinding[];
+	revision: number;
+}
+
+function digest(contents: string | Buffer): string {
+	return createHash("sha256").update(contents).digest("hex");
+}
+
+async function matches(marks: FileMarks, { document }: { document?: vscode.TextDocument }): Promise<boolean> {
+	const expected = marks.findings[0]?.content_sha256;
+	if (!expected || marks.findings.some((finding) => finding.content_sha256 !== expected)) return false;
+	if (document && digest(document.getText()) !== expected) return false;
+	try {
+		const saved = await readFile(marks.uri.fsPath);
+		return digest(saved) === expected && (!document || (!document.isClosed && digest(document.getText()) === expected));
+	} catch {
+		return false;
+	}
 }
 
 class DiagnosticsDriver implements vscode.Disposable {
-	private readonly collection: vscode.DiagnosticCollection;
-	private readonly disposables: vscode.Disposable[] = [];
-	// Keyed by the file's uri, so the next run clears the files it no longer
-	// names, a dropped root's files go with it, and a document opened between
-	// two runs is marked from the last one.
+	private readonly collection = vscode.languages.createDiagnosticCollection(COLLECTION_NAME);
+	private readonly disposables: vscode.Disposable[];
 	private readonly marked = new Map<string, FileMarks>();
 
 	constructor(private readonly roots: GroveRoots) {
-		this.collection = vscode.languages.createDiagnosticCollection(COLLECTION_NAME);
-		this.disposables.push(this.collection);
-
-		this.disposables.push(
+		const files = vscode.workspace.createFileSystemWatcher("**/*");
+		this.disposables = [
+			this.collection,
+			files,
+			files.onDidChange((uri) => this.refresh(uri)),
+			files.onDidCreate((uri) => this.refresh(uri)),
+			files.onDidDelete((uri) => this.refresh(uri)),
 			vscode.workspace.onDidOpenTextDocument((doc) => this.opened(doc)),
+			vscode.workspace.onDidChangeTextDocument(({ document }) => this.refresh(document.uri)),
+			vscode.workspace.onDidSaveTextDocument((doc) => this.refresh(doc.uri)),
+			vscode.workspace.onDidCloseTextDocument((doc) => this.refresh(doc.uri)),
 			this.roots.onDidGate((root) => this.setRoot(root)),
 			this.roots.onDidDrop((root) => this.clearRoot(root)),
-		);
-
-		for (const doc of vscode.workspace.textDocuments) {
-			this.opened(doc);
-		}
+		];
+		for (const doc of vscode.workspace.textDocuments) this.opened(doc);
 	}
 
 	private opened(document: vscode.TextDocument): void {
-		// A file's root is made here, and its first build brings the first run of the fast tier.
 		void this.roots.rootFor(document);
-		const marks = this.marked.get(document.uri.toString());
-		if (marks !== undefined) {
-			this.collection.set(marks.uri, diagnosticsFor(marks, { document }));
-		}
+		this.refresh(document.uri);
+	}
+
+	private refresh(uri: vscode.Uri): void {
+		const key = uri.toString();
+		const marks = this.marked.get(key);
+		if (!marks) return;
+		const revision = ++marks.revision;
+		this.collection.delete(uri);
+		const document = vscode.workspace.textDocuments.find((doc) => !doc.isClosed && doc.uri.toString() === key);
+		void matches(marks, { document }).then((same) => {
+			if (same && this.marked.get(key) === marks && marks.revision === revision) {
+				this.collection.set(uri, diagnosticsFor(marks, { document }));
+			}
+		});
 	}
 
 	private setRoot(root: GroveRoot): void {
-		const view = viewOf(root.results);
+		this.clearRoot(root);
 		const next = new Map<string, FileMarks>();
-		const marksAt = (rel: string): FileMarks => {
-			const uri = vscode.Uri.file(path.join(root.discovery.groveFolderRoot, rel));
+		for (const finding of viewOf(root.results).findings) {
+			if (finding.marked_by_extension || !finding.content_sha256) continue;
+			if (path.isAbsolute(finding.path) || finding.path.split(/[\\/]/).includes("..")) continue;
+			const uri = vscode.Uri.file(path.join(root.discovery.groveFolderRoot, finding.path));
 			const key = uri.toString();
-			let marks = next.get(key);
-			if (marks === undefined) {
-				marks = { root, uri, findings: [] };
-				next.set(key, marks);
-			}
-			return marks;
-		};
-		for (const finding of view.findings) {
-			if (!finding.marked_by_extension) {
-				marksAt(finding.path).findings.push(finding);
-			}
+			const marks = next.get(key) ?? { root, uri, findings: [] as GateFinding[], revision: 0 };
+			marks.findings.push(finding);
+			next.set(key, marks);
 		}
-
-		for (const [key, marks] of this.marked) {
-			if (marks.root === root && !next.has(key)) {
-				this.collection.delete(marks.uri);
-				this.marked.delete(key);
-			}
-		}
-		const open = new Map(vscode.workspace.textDocuments.map((doc) => [doc.uri.toString(), doc]));
 		for (const [key, marks] of next) {
 			this.marked.set(key, marks);
-			this.collection.set(marks.uri, diagnosticsFor(marks, { document: open.get(key) }));
+			this.refresh(marks.uri);
 		}
+	}
+
+	async forDocument(document: vscode.TextDocument): Promise<FileMarks | undefined> {
+		const key = document.uri.toString();
+		const marks = this.marked.get(key);
+		if (marks === undefined) return undefined;
+		const revision = marks.revision;
+		if (!(await matches(marks, { document }))) return undefined;
+		return this.marked.get(key) === marks && marks.revision === revision ? marks : undefined;
 	}
 
 	private clearRoot(root: GroveRoot): void {
@@ -116,9 +143,8 @@ class DiagnosticsDriver implements vscode.Disposable {
 	}
 
 	dispose(): void {
-		for (const d of this.disposables) {
-			d.dispose();
-		}
+		this.marked.clear();
+		for (const d of this.disposables) d.dispose();
 	}
 }
 
@@ -216,40 +242,73 @@ function conceptReferenceRange(conceptReference: ConceptReference, { code }: { c
 	return conceptReference.mdaiHeadingRange ?? conceptReference.fullRange;
 }
 
+interface Fix {
+	uri: string;
+	version: number;
+	commit: string;
+	artifact: string | null;
+	message: string;
+	line: number;
+	column: number;
+	replacement: string;
+}
+
 class ConceptQuickFixProvider implements vscode.CodeActionProvider {
-	constructor(private readonly roots: GroveRoots) {}
+	constructor(private readonly driver: DiagnosticsDriver) {}
 
 	async provideCodeActions(
 		document: vscode.TextDocument,
 		_range: vscode.Range | vscode.Selection,
 		context: vscode.CodeActionContext,
 	): Promise<vscode.CodeAction[]> {
-		const root = await this.roots.rootFor(document);
-		if (root === undefined) {
-			return [];
-		}
+		const marks = await this.driver.forDocument(document);
+		const version = marks?.root.results.version;
+		if (!marks || !version) return [];
+		const current = diagnosticsFor(marks, { document });
 		const actions: vscode.CodeAction[] = [];
 		for (const diag of context.diagnostics) {
-			if (diag.source !== MDAI_SOURCE || diag.code !== CODE_CONCEPT_REFERENCE_BROKEN) {
-				continue;
-			}
-			// A finding left on its whole line names no stem to replace.
-			if (!findConceptReferences(document).some((conceptReference) => conceptReference.stemRange.isEqual(diag.range))) {
-				continue;
-			}
+			if (diag.source !== MDAI_SOURCE || diag.code !== CODE_CONCEPT_REFERENCE_BROKEN) continue;
+			if (!current.some((item) => item.code === diag.code && item.message === diag.message && item.range.isEqual(diag.range))) continue;
+			if (!findConceptReferences(document).some((ref) => ref.stemRange.isEqual(diag.range))) continue;
 			const target = document.getText(diag.range);
-			for (const candidate of nearestStems(target, { index: root.index })) {
-				const action = new vscode.CodeAction(
-					`Replace with \`${candidate}\``,
-					vscode.CodeActionKind.QuickFix,
-				);
-				action.edit = new vscode.WorkspaceEdit();
-				action.edit.replace(document.uri, diag.range, candidate);
+			for (const candidate of nearestStems(target, { index: marks.root.index })) {
+				const action = new vscode.CodeAction(`Replace with \`${candidate}\``, vscode.CodeActionKind.QuickFix);
+				const fix: Fix = {
+					uri: document.uri.toString(), version: document.version, message: diag.message,
+					commit: version.commit, artifact: version.artifact_commit,
+					line: diag.range.start.line, column: diag.range.start.character, replacement: candidate,
+				};
+				action.command = { title: action.title, command: APPLY_FIX, arguments: [fix] };
 				action.diagnostics = [diag];
 				actions.push(action);
 			}
 		}
 		return actions;
+	}
+
+	async apply(fix: Fix): Promise<void> {
+		// The menu may still be open after a save, a commit or another keystroke.
+		const document = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === fix.uri);
+		if (!document || document.version !== fix.version) return;
+		const marks = await this.driver.forDocument(document);
+		if (!marks) return;
+		const results = await readResults(marks.root.discovery.groveFolderRoot).catch(() => undefined);
+		if (results?.version?.commit !== fix.commit || results.version.artifact_commit !== fix.artifact) return;
+		const findings = viewOf(results).findings.filter((finding) =>
+			!finding.marked_by_extension && finding.path === marks.findings[0].path,
+		);
+		if (!findings.length || findings.some((finding) => finding.content_sha256 !== marks.findings[0].content_sha256)) return;
+		const current = await this.driver.forDocument(document);
+		if (current !== marks || document.version !== fix.version) return;
+		const found = diagnosticsFor({ ...marks, findings }, { document }).find((diag) =>
+			diag.source === MDAI_SOURCE && diag.code === CODE_CONCEPT_REFERENCE_BROKEN && diag.message === fix.message
+			&& diag.range.start.line === fix.line && diag.range.start.character === fix.column,
+		);
+		if (!found || !findConceptReferences(document).some((ref) => ref.stemRange.isEqual(found.range))) return;
+		if (!nearestStems(document.getText(found.range), { index: marks.root.index }).includes(fix.replacement)) return;
+		const edit = new vscode.WorkspaceEdit();
+		edit.replace(document.uri, found.range, fix.replacement);
+		await vscode.workspace.applyEdit(edit);
 	}
 }
 

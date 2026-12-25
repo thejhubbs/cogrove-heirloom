@@ -587,6 +587,30 @@ def test_the_install_writes_package_json_then_runs_npm_install_in_the_folder(
 	assert local.read_text(encoding="utf-8") == "# Grove Python launcher 1\n"
 
 
+def test_a_fresh_install_seeds_the_local_map_from_the_commit_before_creating_the_venv(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+	root = tmp_path / "grove"
+	_write_dependency(root, concept="Alpha", packages=[], ignore=[".cache/"])
+	version_control_repository_py_module.start_repository("dev", root=root)
+	module = "Subconcepts/Cultivar/Instances/Alpha/Alpha Ts Module.ts"
+	path = root / module
+	path.parent.mkdir(parents=True)
+	path.write_text("export {};\n", encoding="utf-8")
+	version_control_py_module.commit_paths([module], message="Add Alpha", root=root)
+	path.rename(path.with_name("Draft Ts Module.ts"))
+
+	def before_install(root: Path, **kwargs) -> None:
+		assert not (root / ".venv").exists()
+		entries = json.loads((root / ".cache/tsconfig.paths.json").read_bytes())["compilerOptions"]["paths"]
+		assert entries == {"alpha_ts_module": ["../" + module]}
+		raise RuntimeError("stop before pip")
+
+	monkeypatch.setattr(install_dependencies_py_module, "_fresh", before_install)
+	with pytest.raises(RuntimeError, match="stop before pip"):
+		install_dependencies_py_module.install(root)
+
+
 def test_the_install_writes_nothing_where_an_npm_package_is_given_two_ranges(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")], ignore=[".env"])
 	_write_dependency(tmp_path, concept="Beta", packages=[], npm_packages=[("vitest", "^6.0.0")])
@@ -880,7 +904,7 @@ def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 ) -> None:
 	heirloom = _heirloom(tmp_path)
 	_write_dependency(
-		heirloom, concept="Alpha", packages=[("croniter", ">=1,<2")], npm_packages=[("vitest", "^5.0.3")], ignore=[".env", ".venv/"]
+		heirloom, concept="Alpha", packages=[("croniter", ">=1,<2")], npm_packages=[("vitest", "^5.0.3")], ignore=[".env", ".venv/", ".cache/"]
 	)
 	_in_step(heirloom)
 	recommended = heirloom / ".vscode/extensions.json"
@@ -904,6 +928,7 @@ def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 
 	assert (result["mode"], result["ignore_files_written"], result["package_json_written"]) == ("lock", [], False)
 	assert installed == [True]
+	assert json.loads((heirloom / ".cache/tsconfig.paths.json").read_bytes())["compilerOptions"]["paths"] == {}
 	assert (heirloom / ".venv/bin/pycli_launcher.py").read_bytes() == (heirloom / "pycli_launcher.py").read_bytes()
 	assert result["recommended_extensions_written"] is False
 	assert _asked(tmp_path) == ["ls --all --package-lock-only --json", "install --no-save --engine-strict --no-audit --no-fund"]

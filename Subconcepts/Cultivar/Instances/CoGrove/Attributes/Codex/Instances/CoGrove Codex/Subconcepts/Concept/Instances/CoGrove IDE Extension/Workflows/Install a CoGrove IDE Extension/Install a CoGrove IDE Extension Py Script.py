@@ -6,6 +6,8 @@ from pathlib import Path
 
 import py_bootstrap
 import ide_py_module
+import py_lib_py_module
+import sync_probe_caches_py_module
 from py_lib_py_module import emit_error, emit_json, grove_path, run_main
 from py_script_wrapper_py_module import pycli_parser
 
@@ -64,6 +66,9 @@ def main(argv: list[str] | None = None) -> int:
 			"vsce",
 			path=str(py_bootstrap.GROVE_FOLDER_ROOT / "node_modules/.bin"),
 			hint="; run `pycli install_dependencies_py_script`",
+		)
+		sync_probe_caches_py_module.write_tsconfig_paths(
+			py_bootstrap.CODE_FOLDER, paths=py_lib_py_module.CommittedFiles().paths,
 		)
 		_VSIX.parent.mkdir(parents=True, exist_ok=True)
 		_run([vsce, "package", *_VSCE_FLAGS, "--out", str(_VSIX)])

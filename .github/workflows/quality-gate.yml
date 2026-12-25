@@ -40,5 +40,5 @@ jobs:
         run: bash "$RUNNER_TEMP/pycli" stub_artifacts_py_script
       - name: Quality Gate
         # stdout holds every finding as JSON, so the log ends with the readable ones on stderr.
-        # The JSON goes outside the checkout, where no file may sit that no Concept claims.
+        # Keep the report with the other temporary files of this run.
         run: bash "$RUNNER_TEMP/pycli" quality_gate_py_script > "$RUNNER_TEMP/quality-gate.json"

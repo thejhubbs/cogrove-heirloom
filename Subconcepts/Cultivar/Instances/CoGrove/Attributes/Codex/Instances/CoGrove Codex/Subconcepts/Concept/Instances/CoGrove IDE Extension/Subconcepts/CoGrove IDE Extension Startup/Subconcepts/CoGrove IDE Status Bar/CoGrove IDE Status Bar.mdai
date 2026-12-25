@@ -1,5 +1,5 @@
 # CoGrove IDE Status Bar
 
-The one item the extension keeps in the editor's status bar. It says whether the file in view sits in a `@Grove`, and which one, and a click opens the extension's log.
+Names the commit and the `@Quality Gate - Tier` behind the verdict in view. A click offers to run the full `@Quality Gate` or open the log.
 
 ---

@@ -12,7 +12,7 @@ import make_a_landing_py_module
 
 ## make_a_landing
 
-`make_a_landing` creates a `@Landing` from the current commit in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails or leaves any file `@Version Control - Uncommitted`. After the install succeeds, `make_a_landing` calls `@Readme Py Module Wrapper - write` and stops if writing fails or changes `README.md`. With the README up to date, `make_a_landing` runs the `@Quality Gate` and checks again that nothing changed during the run.
+`make_a_landing` creates a `@Landing` from the current commit in this `@Grove`. First, `make_a_landing` checks for obstacles and verifies that the `@Staging Changeset` has a name, a title and a summary. `make_a_landing` runs `@Install Dependencies Py Script` in a separate process and stops if the install fails or leaves any file `@Version Control - Uncommitted`. After the install succeeds, `make_a_landing` calls `@Readme Py Module Wrapper - write` and stops if writing fails or changes `README.md`. With the README up to date, `make_a_landing` runs the full `@Quality Gate`, requires a verdict for the commit it reviewed and checks again that nothing changed during the run.
 
 If the list of remotes cannot be read, `make_a_landing` refuses before installation or any push.
 

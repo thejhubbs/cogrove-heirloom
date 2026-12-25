@@ -2,48 +2,32 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable
-from contextlib import ExitStack
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import py_bootstrap
 
-import py_lib_py_module
-from quality_gate_py_module import Finding, tool_findings
+from quality_gate_py_module import CheckedFiles, Finding, tool_findings
 
 
 def run_linter(
 	command: list[str] | None,
 	*,
+	files: CheckedFiles,
 	tool: str,
 	dependency: str,
 	config: str,
 	translate: Callable[[list[dict]], list[Finding]],
 ) -> list[Finding]:
-	with ExitStack() as cleanup:
-		if command and config in command:
-			try:
-				source = py_lib_py_module.CommittedFiles()
-				text = source.read_text(source.root / config)
-				# Under the Grove so ESLint can import its packages from node_modules.
-				cache = source.root / ".cache"
-				cache.mkdir(exist_ok=True)
-				folder = cleanup.enter_context(TemporaryDirectory(dir=cache))
-				path = Path(folder) / Path(config).name
-				path.write_text(text, encoding="utf-8")
-				command = [str(path) if arg == config else arg for arg in command]
-			except (OSError, RuntimeError, UnicodeError) as exc:
-				return [Finding(path=config, code="tool-unread", message=f"Cannot prepare {config} for {tool}: {exc}")]
-		try:
-			if command is None:
-				raise FileNotFoundError("missing installation")
-			result = subprocess.run(command, cwd=py_bootstrap.GROVE_FOLDER_ROOT, stdout=subprocess.PIPE, stderr=sys.stderr)
-		except OSError as exc:
-			return [Finding(
-				path=dependency,
-				code="tool-missing",
-				message=f"Cannot start {tool} ({exc}). Run `pycli install_dependencies_py_script`.",
-			)]
+	try:
+		if command is None:
+			raise FileNotFoundError("missing installation")
+		result = subprocess.run(command, cwd=files.root, stdout=subprocess.PIPE, stderr=sys.stderr)
+	except OSError as exc:
+		return [Finding(
+			path=dependency,
+			code="tool-missing",
+			message=f"Cannot start {tool} ({exc}). Run `pycli install_dependencies_py_script`.",
+		)]
 
 	# A clean run has a readable report, even when the report is an empty list.
 	try:
@@ -68,6 +52,7 @@ def source_finding(
 	severity: str,
 	start_line: int | None,
 	end_line: int | None,
+	root: Path | None = None,
 ) -> Finding:
 	path = Path(filename)
 	if not path.name or ".." in path.parts:
@@ -82,7 +67,7 @@ def source_finding(
 	if end_line is not None and (start_line is None or end_line < start_line):
 		raise ValueError("invalid line range")
 	return Finding(
-		path=py_lib_py_module.grove_path(py_bootstrap.GROVE_FOLDER_ROOT / path),
+		path=path.relative_to(root or py_bootstrap.GROVE_FOLDER_ROOT).as_posix() if path.is_absolute() else path.as_posix(),
 		code=code,
 		message=message,
 		severity=severity,

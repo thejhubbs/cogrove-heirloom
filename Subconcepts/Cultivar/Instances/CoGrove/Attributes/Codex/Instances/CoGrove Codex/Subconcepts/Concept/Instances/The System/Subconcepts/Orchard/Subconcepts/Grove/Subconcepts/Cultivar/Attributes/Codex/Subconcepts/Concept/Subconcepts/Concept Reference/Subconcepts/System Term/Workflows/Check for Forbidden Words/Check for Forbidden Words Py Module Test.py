@@ -52,26 +52,39 @@ def test_the_forbidden_word_in_the_notes_is_found(shop: Path) -> None:
 #
 # The clerk changes one file...
 
-def test_a_saved_term_is_checked_before_it_changes_the_rule_for_other_files(test_grove: Path) -> None:
+def test_a_term_and_the_notes_follow_the_same_commit(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	term = test_grove / _FILED
 	term.parent.mkdir(parents=True, exist_ok=True)
 	term.write_text(_SYSTEM_TERM)
-	version_control_py_module.commit_paths([_FILED.as_posix()], message="Forbid book")
 	notes = test_grove / _NOTES_PATH
 	notes.parent.mkdir(parents=True, exist_ok=True)
 	notes.write_text(_NOTES)
+	first = version_control_py_module.commit_paths([_FILED.as_posix(), _NOTES_PATH], message="Forbid book")
 
-	def warnings() -> list[str]:
-		return [row["word"] for row in check_for_forbidden_words_py_module.check_for_forbidden_words([_NOTES_PATH])]
+	def warnings(commit: str | None = None) -> list[str]:
+		return [
+			row["word"] for row in check_for_forbidden_words_py_module.check_for_forbidden_words(
+				[_NOTES_PATH], commit=commit
+			)
+		]
 
-	assert warnings() == ["book"]
 	term.write_text(_SYSTEM_TERM.replace('"book"\n', '"book", "tome"\n'))
+	assert warnings() == ["book"]
+	before = mdai_linter_py_module.lint_ecosystem()["findings_by_path"].get(_FILED.as_posix(), [])
+	assert not any(item["code"] == "system-term-word-misplaced" for item in before)
+	version_control_py_module.commit_paths([_FILED.as_posix()], message="File a conflicting term")
 	findings = mdai_linter_py_module.lint_ecosystem()["findings_by_path"][_FILED.as_posix()]
 	assert any(item["code"] == "system-term-word-misplaced" for item in findings)
+
 	term.write_text(_SYSTEM_TERM.split("## Watches")[0] + '## Watches\n\n"book"\n\n---\n\n## Forbids\n\n"tome"\n')
-	assert warnings() == ["book"]
-	version_control_py_module.commit_paths([_FILED.as_posix()], message="Forbid tome instead")
+	writeset = version_control_py_module.commit_paths([_FILED.as_posix()], message="Forbid tome instead")
+	notes.write_text("# Shelf Notes\n")
 	assert warnings() == ["tome"]
+	version_control_py_module.commit_paths([_NOTES_PATH], message="Empty the notes")
+	assert warnings() == []
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", first)
+	assert warnings() == ["book"]
+	assert warnings(writeset) == ["tome"]
 
 
 # An absolute path reads as its `@Grove - Path` does.

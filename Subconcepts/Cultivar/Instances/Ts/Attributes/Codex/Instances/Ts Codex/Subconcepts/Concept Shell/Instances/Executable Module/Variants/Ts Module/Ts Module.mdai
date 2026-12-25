@@ -18,9 +18,11 @@ Per `@Concept - Programmatic Name`: `import { functionName } from "mdai_heading_
 
 ## Resolver
 
-The import map is `tsconfig.paths.json` at the `@Grove` `@Folder - Root`. `compilerOptions.paths` maps each programmatic name to a one-element list holding the `@Grove - Path` of its `.ts` file. Root `tsconfig.json` extends that file, so `tsc` reads it; esbuild and Vitest read `compilerOptions.paths` and take each name's first entry. Resolution is static and build-time. `@Sync Probe Caches` regenerates the file from the `@Ts Module Probe Cache` declaration and fails on a duplicate name; `@CoGrove Gate` fails when the file is stale.
+The `tsconfig.json` at the `@Grove` `@Folder - Root` extends `.cache/tsconfig.paths.json`. The compiler, esbuild and Vitest resolve each programmatic name from the same `compilerOptions.paths` entry, a single path relative to that map.
 
-A new `@Ts Module` resolves by its name once it is committed, when `@Sync Probe Caches` adds the name to the file.
+`@Install Dependencies` seeds the ignored map. The editor refreshes it from saved names when the folder opens and on changes. `@Ts Gate` and `@Install a CoGrove IDE Extension` each build their own map from the names in the copy they use.
+
+A duplicate name stops the refresh and leaves the previous map intact. The tracked `tsconfig.paths.json` still comes from `@Ts Module Probe Cache` until that output is retired. The tools above read the local map.
 
 ---
 
@@ -34,4 +36,4 @@ A new `@Ts Module` resolves by its name once it is committed, when `@Sync Probe 
 
 #### Description
 
-What `tsc` reads. It extends `tsconfig.paths.json` (`## Resolver`).
+What `tsc` reads. It extends `.cache/tsconfig.paths.json` (`## Resolver`).

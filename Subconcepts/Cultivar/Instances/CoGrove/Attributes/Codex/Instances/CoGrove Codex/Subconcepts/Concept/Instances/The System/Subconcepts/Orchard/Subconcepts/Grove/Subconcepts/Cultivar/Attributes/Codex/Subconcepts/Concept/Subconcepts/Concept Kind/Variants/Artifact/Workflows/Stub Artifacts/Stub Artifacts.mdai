@@ -18,4 +18,4 @@ Read the `@File Template`s in the last commit. A template whose Format block is 
 
 ## Nothing Is Overwritten
 
-One that exists is left as it is, whether it is filled or stubbed. `@Stub Artifacts Py Script` names each one written and each one kept.
+A fresh checkout keeps just the newly written stubs in its own `@Artifact History` so the `@Quality Gate` can resolve their names. An existing file stays as it is, whether filled or stubbed. `@Stub Artifacts Py Script` names each one written and each one kept.

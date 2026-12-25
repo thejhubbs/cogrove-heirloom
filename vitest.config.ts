@@ -4,7 +4,7 @@ import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const GROVE_FOLDER_ROOT = dirname(fileURLToPath(import.meta.url));
-const PATHS_PATH = resolve(GROVE_FOLDER_ROOT, "tsconfig.paths.json");
+const PATHS_PATH = resolve(GROVE_FOLDER_ROOT, ".cache/tsconfig.paths.json");
 
 function loadAliases(): Record<string, string> {
   if (!existsSync(PATHS_PATH)) return {};
@@ -13,7 +13,7 @@ function loadAliases(): Record<string, string> {
     raw = JSON.parse(readFileSync(PATHS_PATH, "utf-8"));
   } catch (error) {
     throw new Error(
-      `tsconfig.paths.json is not valid JSON; regenerate it with \`pycli sync_probe_caches_py_script\`. ${(error as Error).message}`,
+      `.cache/tsconfig.paths.json is not valid JSON. Refresh it with \`pycli system_probe_py_script --on-disk --refresh-ts-paths\`. ${(error as Error).message}`,
     );
   }
   const paths = raw.compilerOptions?.paths ?? {};
@@ -21,7 +21,7 @@ function loadAliases(): Record<string, string> {
   for (const [name, entries] of Object.entries(paths)) {
     const grovePath = Array.isArray(entries) ? entries[0] : undefined;
     if (typeof grovePath !== "string") continue;
-    aliases[name] = resolve(GROVE_FOLDER_ROOT, grovePath);
+    aliases[name] = resolve(dirname(PATHS_PATH), grovePath);
   }
   return aliases;
 }

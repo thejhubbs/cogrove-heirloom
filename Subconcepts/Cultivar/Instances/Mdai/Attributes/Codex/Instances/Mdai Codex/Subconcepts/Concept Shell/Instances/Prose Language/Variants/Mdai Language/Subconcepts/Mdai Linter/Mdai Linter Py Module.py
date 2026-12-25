@@ -1,6 +1,5 @@
 import py_bootstrap
-import py_lib_py_module
-from system_probe_py_module import probe_system
+from quality_gate_py_module import CheckedFiles, checked_files
 import concept_py_module
 import concept_reference_py_module
 import concept_shell_py_module
@@ -26,7 +25,6 @@ def _system_term_findings(
 		or system_probe_record.get("facet") != "spec"
 	):
 		return []
-	# Check the term being edited. Its words apply to other files once committed.
 	return [
 		{
 			"code": "system-term-word-misplaced",
@@ -80,17 +78,15 @@ def _code_concept_reference_findings(
 
 
 def _code_concept_reference_findings_by_path(
+	files: CheckedFiles,
+	*,
 	context: mdai_file_py_module.MdaiResolutionContext,
 ) -> dict[str, list[dict]]:
-	# Root files (`py_bootstrap.py`, `esbuild.js`, `pyproject.toml`) are
-	# outside the probe. This is the same listing the renamer walks.
 	grouped: dict[str, list[dict]] = {}
-	for path in py_lib_py_module.listed_files():
+	for rel in files.paths:
+		path = files.root / rel
 		if path.suffix not in concept_reference_py_module.CODE_CONCEPT_REFERENCE_SUFFIXES:
 			continue
-		if not path.is_file():
-			continue
-		rel = py_lib_py_module.grove_path(path)
 		try:
 			text = path.read_text(encoding="utf-8")
 		except (UnicodeDecodeError, OSError) as exc:
@@ -108,26 +104,19 @@ def _code_concept_reference_findings_by_path(
 	return grouped
 
 
-def lint_ecosystem(system_probe_records: list[dict] | None = None) -> dict:
-	# One `@System Probe` run over the `@Cultivar - Ecosystem`: shared
-	# by the resolution context, the per-file `doc.lint(context=...)` loop
-	# below, the pass over each `@Concept Reference` in code, and the stem rules of
-	# `@Mdai Linter Standard - Ecosystem Rules`, so a lint pass never re-walks the
-	# `@Cultivar - Ecosystem` for stems. Unfiltered -- `@Concept Reference Standard - Resolution`
-	# spans every listed file's stem, not only `.mdai` ones.
-	# The document loop narrows to `.mdai`. Code suffixes are a second pass.
-	if system_probe_records is None:
-		system_probe_records = probe_system(on_disk=True)["system_probe_records"]
+def lint_ecosystem(files: CheckedFiles | None = None) -> dict:
+	if files is None:
+		with checked_files() as chosen:
+			return lint_ecosystem(chosen)
 
-	context = mdai_file_py_module.MdaiResolutionContext.from_system_probe_records(
-		system_probe_records
-	)
-
+	system_probe_records = files.records
+	context = mdai_file_py_module.MdaiResolutionContext.from_paths([files.root / rel for rel in files.paths])
+	ecosystem = frozenset(rel for rel in files.paths if rel.startswith(py_bootstrap.CULTIVAR_INSTANCES + "/"))
 	findings_by_path: dict[str, list[dict]] = {}
 	for system_probe_record in system_probe_records:
 		if not system_probe_record["path"].endswith(mdai_file_py_module.MDAI_SUFFIX):
 			continue
-		abs_path = py_bootstrap.GROVE_FOLDER_ROOT / system_probe_record["path"]
+		abs_path = files.root / system_probe_record["path"]
 		# One file the linter cannot handle is that file's finding, not
 		# the end of the lint pass over the `@Cultivar - Ecosystem`.
 		try:
@@ -149,7 +138,7 @@ def lint_ecosystem(system_probe_records: list[dict] | None = None) -> dict:
 		if findings:
 			findings_by_path[system_probe_record["path"]] = findings
 
-	for rel, findings in _code_concept_reference_findings_by_path(context).items():
+	for rel, findings in _code_concept_reference_findings_by_path(files, context=context).items():
 		findings_by_path.setdefault(rel, []).extend(findings)
 
 	return {
@@ -162,9 +151,9 @@ def lint_ecosystem(system_probe_records: list[dict] | None = None) -> dict:
 			system_probe_records
 		),
 		"concept_graph_problems": list(
-			concept_py_module.concept_graph_problems()
+			concept_py_module.concept_graph_problems(paths=ecosystem)
 		),
 		"concept_shell_problems": list(
-			concept_shell_py_module.concept_shell_problems()
+			concept_shell_py_module.concept_shell_problems(paths=ecosystem)
 		),
 	}

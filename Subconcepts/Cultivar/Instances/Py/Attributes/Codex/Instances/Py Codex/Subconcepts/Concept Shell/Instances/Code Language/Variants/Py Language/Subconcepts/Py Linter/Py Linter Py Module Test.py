@@ -117,7 +117,7 @@ def test_positional_overflow_lets_pytest_set_test_and_fixture_signatures() -> No
 # ---------------------------------------------------------------------------
 
 
-# The writer saves a callback, a helper with two positional parameters and an unused import.
+# The writer commits a callback, a helper with two positional parameters and an unused import.
 def test_ruff_and_named_arguments_report_together(test_grove: Path) -> None:
 	shelf = _stage_shelf(test_grove)
 	findings = py_linter_py_module.lint()
@@ -128,8 +128,9 @@ def test_ruff_and_named_arguments_report_together(test_grove: Path) -> None:
 	]
 
 
-def test_ruff_checks_the_saved_source_with_the_committed_configuration(test_grove: Path) -> None:
+def test_ruff_checks_the_committed_source_and_configuration(test_grove: Path) -> None:
 	shelf = _stage_shelf(test_grove)
+	(test_grove / shelf / "Loan.py").write_text("pass\n")
 	config = test_grove / "pyproject.toml"
 	config.write_text(config.read_text() + '\nextend-ignore = ["F401"]\n')
 
@@ -139,6 +140,8 @@ def test_ruff_checks_the_saved_source_with_the_committed_configuration(test_grov
 	assert codes() == {"F401", "named-arguments"}
 	version_control_py_module.commit_paths([config.name], message="Allow unused imports")
 	assert codes() == {"named-arguments"}
+	version_control_py_module.commit_paths([shelf + "Loan.py"], message="Remove the helper")
+	assert codes() == set()
 
 
 # A syntax error in a second file leaves the first file's findings intact.
@@ -146,6 +149,7 @@ def test_a_source_that_does_not_parse_keeps_its_own_diagnostic(test_grove: Path)
 	shelf = _stage_shelf(test_grove)
 	broken = shelf + "Broken.py"
 	(test_grove / broken).write_text("def missing(:\n    pass\n", encoding="utf-8")
+	version_control_py_module.commit_paths([broken], message="Leave a syntax error")
 	findings = py_linter_py_module.lint()
 	assert any(f.code == "named-arguments" and f.path == shelf + "Loan.py" for f in findings)
 	errors = [f for f in findings if f.path == broken]
@@ -169,4 +173,5 @@ def _stage_shelf(root: Path) -> str:
 		encoding="utf-8",
 	)
 	(folder / "Loan.py").write_text("import os\n\ndef lend(book, days): pass\n", encoding="utf-8")
+	version_control_py_module.commit_paths([shelf], message="File the helpers")
 	return shelf

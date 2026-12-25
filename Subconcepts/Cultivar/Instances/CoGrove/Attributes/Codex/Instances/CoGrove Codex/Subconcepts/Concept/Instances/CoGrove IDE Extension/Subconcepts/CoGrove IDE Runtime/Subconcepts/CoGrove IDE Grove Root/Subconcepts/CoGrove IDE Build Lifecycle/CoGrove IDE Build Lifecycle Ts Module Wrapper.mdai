@@ -104,7 +104,7 @@ Subscribes a listener that fires after every build.
 
 ### dispose
 
-Drops every listener.
+Drops every listener and the queued request. A build already running can finish.
 
 #### Use
 

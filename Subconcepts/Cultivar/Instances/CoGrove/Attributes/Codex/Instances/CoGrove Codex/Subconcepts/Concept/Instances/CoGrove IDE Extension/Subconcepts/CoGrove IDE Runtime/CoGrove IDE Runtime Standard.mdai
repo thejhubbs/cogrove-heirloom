@@ -6,4 +6,4 @@
 
 A `@CoGrove IDE Feature` never builds or changes what a `@CoGrove IDE Grove Root` holds. Each time the editor asks, the feature finds the root of the file the editor asked about and reads that root's `@CoGrove IDE Index` as it stands. The root alone refills it, when a file under it changes.
 
-A feature that needs a root offers nothing for a file until that root's first build has finished, and nothing at all for a file under no root.
+A feature that needs the index waits for the first build. A feature that needs a verdict can read it even when the index fails. Neither has an answer for a file under no root.

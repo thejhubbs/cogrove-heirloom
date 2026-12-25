@@ -2,6 +2,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import artifact_history_py_module
 import mdai_file_py_module
 import py_lib_py_module
 
@@ -49,14 +50,15 @@ def named_artifacts(*, root: Path | None = None) -> list[str]:
 
 def stub_artifacts(*, root: Path | None = None) -> dict:
 	root = root or py_bootstrap.GROVE_FOLDER_ROOT
-	written: list[str] = []
+	stubs: dict[str, bytes] = {}
 	kept: list[str] = []
 	for rel in named_artifacts(root=root):
 		artifact = root / rel
 		if artifact.exists():
 			kept.append(rel)
 			continue
-		artifact.parent.mkdir(parents=True, exist_ok=True)
-		mdai_file_py_module.MdaiFile.create(mdai_file_title=artifact.stem).write(path=artifact)
-		written.append(rel)
-	return {"written": written, "kept": kept}
+		document = mdai_file_py_module.MdaiFile.create(mdai_file_title=artifact.stem)
+		stubs[rel] = document.render().encode("utf-8")
+	if stubs:
+		artifact_history_py_module.save_changes(stubs, message="Stub missing Artifacts for the Quality Gate", root=root)
+	return {"written": list(stubs), "kept": kept}

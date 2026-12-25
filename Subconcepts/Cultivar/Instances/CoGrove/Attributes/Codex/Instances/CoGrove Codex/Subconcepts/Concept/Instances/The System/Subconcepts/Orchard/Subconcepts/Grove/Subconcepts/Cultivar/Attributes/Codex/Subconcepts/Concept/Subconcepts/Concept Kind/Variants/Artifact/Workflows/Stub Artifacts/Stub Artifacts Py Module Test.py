@@ -5,6 +5,7 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 
+import artifact_history_py_module
 import stub_artifacts_py_module
 import version_control_py_module
 
@@ -58,6 +59,14 @@ def test_a_named_artifact_the_folder_lacks_is_stubbed(checkout: Path, the_runs: 
 	assert _record(_CATALOG) in first["written"]
 	assert _record(_CATALOG) not in first["kept"]
 	assert _text(checkout / _record(_CATALOG)) == "# Seed Catalog Artifact\n\n---\n"
+
+
+def test_only_new_stubs_enter_the_private_history(checkout: Path, the_runs: tuple[dict, dict]) -> None:
+	view = artifact_history_py_module.snapshot(root=checkout)
+	assert view.commit is not None
+	assert sorted(the_runs[0]["written"]) == view.paths()
+	assert view.read_text(_record(_CATALOG)) == "# Seed Catalog Artifact\n\n---\n"
+	assert view.read_bytes(_record(_CALENDAR)) is None
 
 
 #     ...And the Planting Calendar, which `@The User` filled, is listed as

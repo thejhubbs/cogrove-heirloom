@@ -43,15 +43,18 @@ class _Gate:
 	# stands for whatever another actor does while it runs.
 	def __init__(self) -> None:
 		self.ok = True
+		self.commit: str | None = None
+		self.tier = "full"
 		self.findings: list[dict] = []
 		self.during: Callable[[], object] | None = None
 		self.runs = 0
 
 	def run(self) -> dict:
 		self.runs += 1
+		chosen = self.commit or _head(py_bootstrap.GROVE_FOLDER_ROOT)
 		if self.during is not None:
 			self.during()
-		return {"ok": self.ok, "tier": "full", "checks": [], "findings": self.findings}
+		return {"ok": self.ok, "commit": chosen, "tier": self.tier, "checks": [], "findings": self.findings}
 
 
 @pytest.fixture(autouse=True)
@@ -317,6 +320,28 @@ def test_a_red_gate_holds_the_staging_branch_still(grove: Path, gate: _Gate) -> 
 	assert result["status"] == "red"
 	assert result["findings"] == [error]
 	assert _head(grove, ref="staging") == staging_branch
+
+
+def test_a_different_call_commit_stops_before_install(
+	grove: Path, gate: _Gate, install: _Install, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	first = _head(grove)
+	_commit(grove, rel="later", text="later")
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", first)
+	assert _land()["status"] == "changed"
+	assert install.runs == [] and gate.runs == 0
+	assert _head(grove, ref="staging") == first
+
+
+def test_only_a_full_verdict_on_the_reviewed_commit_can_land(grove: Path, gate: _Gate) -> None:
+	first = _head(grove)
+	_commit(grove, rel="later", text="later")
+	gate.commit = first
+	assert _land()["status"] == "changed"
+	gate.commit = _head(grove)
+	gate.tier = "fast"
+	assert _land()["status"] == "changed"
+	assert _head(grove, ref="staging") == first
 
 
 def test_a_commit_made_while_the_gate_runs_refuses_the_landing(

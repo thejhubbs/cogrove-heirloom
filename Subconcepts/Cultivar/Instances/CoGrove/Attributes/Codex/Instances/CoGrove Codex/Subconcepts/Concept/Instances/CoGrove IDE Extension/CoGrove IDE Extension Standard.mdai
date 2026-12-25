@@ -22,19 +22,23 @@ While a `@Concept Reference` is being typed, the editor offers what can come nex
 
 ## A Fault Is Marked Where It Sits
 
-Each `@Quality Gate - Finding` is marked on its file, from the run the `@Quality Gate` keeps for each `@Quality Gate - Tier`, whoever started that run. A save runs the `fast` tier, so `@The User` sees a problem in a file when they save it, without running anything.
+A `@Quality Gate - Finding` belongs to the shared commit and the `@Artifact History` snapshot the check read. Opening a `@Grove` starts a `fast` check. A change to either version starts another, even without a save.
 
 ### Diagnostics
 
-Each `@Quality Gate - Finding` is marked at its severity, whether or not its file is open (`@CoGrove IDE Diagnostics`). A finding about a `@Concept Reference` marks that `@Concept Reference`, each other finding marks its lines, and a finding with no line marks the first line of the file it names. Each `@Quality Gate - Check` is read from the newest run that ran it, so a finding of the `full` tier stays until the next run of that tier. A finding of `@Mdai Linter` carries the source `mdai`, and each other finding the name of its gate.
+`@CoGrove IDE Diagnostics` marks a finding only while the saved file and any open text match the checked file. Inserting a line hides the mark. Restoring the text brings it back. The finding stays in the log.
+
+A finding about a `@Concept Reference` marks the text it names in an open file. Other marks cover the named lines, or the first line if none is given. Each mark carries the severity of its finding and the name of its gate, with `mdai` for `@Mdai Linter`.
+
+For the current versions each `@Quality Gate - Check` is read from the newest run that ran it. A fast run leaves the findings of checks exclusive to the `full` tier in place.
 
 ### Left to Their Own Extensions
 
-Where a language extension already marks a `@Quality Gate - Finding` as a file is typed, `@CoGrove IDE Diagnostics` leaves the mark to that extension. The verdict still counts the finding. A failure to run the same `@Quality Gate - Check` gets a mark of its own.
+Where a language extension already marks a `@Quality Gate - Finding` as a file is typed, `@CoGrove IDE Diagnostics` leaves the mark to that extension. The verdict still counts the finding.
 
 ### Quick Fix
 
-On a `@Concept Reference` whose stem matches no file, the editor offers the closest stems in the `@Grove`, and picking one replaces the stem.
+On a marked `@Concept Reference` whose stem matches no file, the editor offers the closest stems in the `@Grove`. Picking one replaces the stem only if the finding still stands and the file still matches.
 
 ---
 
@@ -42,7 +46,7 @@ On a `@Concept Reference` whose stem matches no file, the editor offers the clos
 
 ### Status Bar
 
-In each window whose file in view sits in a `@Grove`, one item gives the verdict of the `@Quality Gate` of that `@Grove`: passing, failing with the count of each failed `@Quality Gate - Check`, or running while a run the window started is in flight (`@CoGrove IDE Status Bar`). Its tooltip gives when the last run of each `@Quality Gate - Tier` began. A click offers to run the `full` tier, or to show the log.
+`@CoGrove IDE Status Bar` names the commit in view and the tier behind its verdict. It shows when that commit is still unchecked, when a run is in progress and how many checks failed. Its tooltip identifies both versions and the last run of each tier for them. A click offers to run the `full` tier or show the log.
 
 ### Run on Request
 
@@ -54,7 +58,7 @@ Each `@Quality Gate - Tier` has one run of the window in flight at a time, and a
 
 ### Log
 
-The output channel `CoGrove IDE` gives the progress of each run while it is in flight.
+The `CoGrove IDE` output channel shows the progress of a run and lists findings with their versions, including findings withheld from a draft.
 
 ---
 

@@ -1,6 +1,6 @@
 # Stub Artifacts Py Script Wrapper
 
-Write a stub for each `@Artifact` `@The System` names and this `@Grove` lacks, in a checkout that nobody sets up.
+Write a stub for each `@Artifact` `@The System` names and this `@Grove` lacks, in a checkout that nobody sets up. The new stubs go into that checkout’s `@Artifact History`.
 
 ---
 

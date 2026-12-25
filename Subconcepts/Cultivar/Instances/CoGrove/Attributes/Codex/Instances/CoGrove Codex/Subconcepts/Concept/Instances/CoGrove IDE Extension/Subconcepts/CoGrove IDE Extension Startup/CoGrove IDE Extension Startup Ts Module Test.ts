@@ -1,4 +1,5 @@
-import { execFileSync } from "child_process";
+import { execFileSync, spawn } from "child_process";
+import { once } from "events";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -22,7 +23,7 @@ const editor = vi.hoisted(() => ({
 
 vi.mock("vscode", () => ({
 	window: editor.window,
-	workspace: { workspaceFolders: [{ uri: { scheme: "file", fsPath: "primary" } }] },
+	workspace: { onDidChangeWorkspaceFolders: vi.fn(), workspaceFolders: [{ uri: { scheme: "file", fsPath: "primary" } }] },
 	commands: { registerCommand: editor.registerCommand },
 }));
 vi.mock("cogrove_ide_grove_root_ts_module", () => ({
@@ -75,7 +76,7 @@ describe("CoGrove: Run Quality Gate", () => {
 	it("clears and restores the verdict when the same tab loses and regains its Grove", async () => {
 		editor.rootFor.mockResolvedValueOnce(undefined);
 		await runFull();
-		expect(editor.showStatus).toHaveBeenLastCalledWith({ groveFolderRoot: undefined, view: undefined, running: false });
+		expect(editor.showStatus).toHaveBeenLastCalledWith({ groveFolderRoot: undefined, view: undefined, running: [] });
 		await runFull();
 		expect(editor.showStatus).toHaveBeenLastCalledWith(expect.objectContaining({ groveFolderRoot: "pocket" }));
 	});
@@ -88,7 +89,7 @@ describe("CoGrove: Run Quality Gate", () => {
 	});
 });
 
-it("bundles the launcher and mapped modules without reading the enclosing drafts", () => {
+it("bundles the launcher and follows the local map without reading the enclosing drafts", async () => {
 	const work = mkdtempSync(join(tmpdir(), "editor build "));
 	try {
 		const code = join(work, ".cache/pycli/run/commit");
@@ -99,20 +100,43 @@ it("bundles the launcher and mapped modules without reading the enclosing drafts
 			writeFileSync(join(work, name), "broken");
 		}
 		writeFileSync(join(code, "tsconfig.json"), "{}");
-		const paths = { example_ts_module: ["./Example.ts"] };
-		writeFileSync(join(code, "tsconfig.paths.json"), JSON.stringify({ compilerOptions: { paths } }));
+		mkdirSync(join(code, ".cache"));
+		const paths = { example_ts_module: ["../Example.ts"] };
+		writeFileSync(join(code, ".cache/tsconfig.paths.json"), JSON.stringify({ compilerOptions: { paths } }));
 		writeFileSync(join(code, "pycli_launcher.py"), "# launcher from the copy");
 		writeFileSync(join(code, "Example.ts"), "declare const PYCLI_LAUNCHER: string; export const source = PYCLI_LAUNCHER;");
 		writeFileSync(join(startup, "CoGrove IDE Extension Startup Ts Script.ts"), "export { source } from \"example_ts_module\";");
 		writeFileSync(join(extension, "package.json"), "{}");
 		copyFileSync(new URL("../../esbuild.js", import.meta.url), join(extension, "esbuild.js"));
-		execFileSync(process.execPath, ["esbuild.js"], {
+		const options = {
 			cwd: extension,
 			env: { ...process.env, NODE_PATH: join(process.cwd(), "node_modules") },
-			stdio: "pipe",
-		});
-		expect(readFileSync(join(extension, "dist/extension.js"), "utf8")).toContain("# launcher from the copy");
+			stdio: "pipe" as const,
+		};
+		const bundle = join(extension, "dist/extension.js");
+		execFileSync(process.execPath, ["esbuild.js"], options);
+		expect(readFileSync(bundle, "utf8")).toContain("# launcher from the copy");
+
+		// A map change alone must be enough for a running watch build.
+		rmSync(bundle);
+		const child = spawn(process.execPath, ["esbuild.js", "--watch"], options);
+		try {
+			const built = (needle: string) => vi.waitFor(() => {
+				expect(readFileSync(bundle, "utf8")).toContain(needle);
+			}, { timeout: 4000 });
+			await built("# launcher from the copy");
+			writeFileSync(join(code, "Moved.ts"), 'export const source = "moved";');
+			paths.example_ts_module = ["../Moved.ts"];
+			writeFileSync(join(code, ".cache/tsconfig.paths.json"), JSON.stringify({ compilerOptions: { paths } }));
+			await built("moved");
+		} finally {
+			if (child.exitCode === null) {
+				const exited = once(child, "exit");
+				child.kill();
+				await exited;
+			}
+		}
 	} finally {
 		rmSync(work, { force: true, recursive: true });
 	}
-});
+}, 12000);

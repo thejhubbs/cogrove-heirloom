@@ -15,6 +15,7 @@ import dependency_py_module
 import heading_hook_py_module
 import py_lib_py_module
 import orchard_py_module
+import sync_probe_caches_py_module
 import version_control_py_module
 
 
@@ -604,6 +605,7 @@ def install(root: Path | None = None) -> dict:
 	ignore_files_written = _write_ignore_files(root, declarations=declarations)
 	version_files_written = _write_version_files(root, floors=floors)
 	recommended_extensions_written = not heirloom and _recommend(root, extension_ids=extension_ids) is not None
+	sync_probe_caches_py_module.write_tsconfig_paths(root, paths=py_lib_py_module.CommittedFiles(root=root).paths)
 	mode = "lock"
 	if _lock_matches(root, tokens=tokens):
 		if not venv_usable(root):

@@ -1,3 +1,4 @@
+import json
 import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -16,6 +17,24 @@ import sync_a_grove_py_module
 import version_control_py_module
 import system_probe_py_module
 import sync_probe_caches_py_module
+
+
+def test_the_local_typescript_map_keeps_each_readers_names(tmp_path: Path) -> None:
+	old = "Subconcepts/Cultivar/Instances/Shelf/Memo Ts Module.ts"
+	new = old.replace("/Shelf/", "/Shop/")
+	editor, gate = tmp_path / "editor", tmp_path / "gate"
+	cache = ".cache/tsconfig.paths.json"
+	for folder in (editor, gate):
+		sync_probe_caches_py_module.write_tsconfig_paths(folder, paths=[old, "root.ts"])
+	before = (gate / cache).stat().st_mtime_ns
+	sync_probe_caches_py_module.write_tsconfig_paths(gate, paths=[old])
+	assert (gate / cache).stat().st_mtime_ns == before
+	sync_probe_caches_py_module.write_tsconfig_paths(editor, paths=[new])
+	with pytest.raises(RuntimeError, match="duplicate"):
+		sync_probe_caches_py_module.write_tsconfig_paths(editor, paths=[new, old])
+	for root, expected in ((editor, new), (gate, old)):
+		assert json.loads((root / cache).read_bytes())["compilerOptions"]["paths"] == {"memo_ts_module": ["../" + expected]}
+		assert not (root / "tsconfig.paths.json").exists()
 
 
 def test_tsconfig_paths_orders_by_programmatic_name() -> None:
@@ -93,7 +112,7 @@ def test_an_artifact_never_reaches_an_output(
 	assert "note_ts_module" not in text
 
 
-def test_stale_outputs_compares_rendered_text_with_disk(
+def test_stale_outputs_compares_the_same_files_it_renders(
 	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
 	rendered = {
@@ -102,16 +121,16 @@ def test_stale_outputs_compares_rendered_text_with_disk(
 		"changed.mdai": "# changed\nnew\n",
 		"missing.mdai": "# missing\n",
 	}
-	(tmp_path / "current.mdai").write_bytes(b"# current\n")
-	(tmp_path / "crlf.json").write_bytes(b"{\r\n}\r\n")
-	(tmp_path / "changed.mdai").write_bytes(b"# changed\nold\n")
-
+	files = {
+		"current.mdai": b"# current\n",
+		"crlf.json": b"{\r\n}\r\n",
+		"changed.mdai": b"# changed\nold\n",
+	}
+	(tmp_path / "changed.mdai").write_text(rendered["changed.mdai"])
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	monkeypatch.setattr(version_control_py_module, "current_commit", lambda: "committed")
-	monkeypatch.setattr(version_control_py_module, "files_at", lambda **kwargs: {})
 	monkeypatch.setattr(sync_probe_caches_py_module, "_committed_render", lambda files: rendered)
 
-	assert sync_probe_caches_py_module.stale_outputs() == [
+	assert sync_probe_caches_py_module.stale_outputs(files) == [
 		"changed.mdai",
 		"missing.mdai",
 	]

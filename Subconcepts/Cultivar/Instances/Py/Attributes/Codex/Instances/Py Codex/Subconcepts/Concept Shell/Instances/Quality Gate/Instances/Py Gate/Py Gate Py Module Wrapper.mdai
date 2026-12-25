@@ -28,7 +28,7 @@ list[quality_gate_py_module.Check]
 
 ### pytest
 
-`full`. `python -m pytest` from the `@Grove` `@Folder - Root`, with each failure read from what `conftest.py` writes to `--failures-file`. A failure sits on the line that failed where that line is in the file of its test, and on the line of the test otherwise. A run that fails, and writes no failure to that file, is read against `pyproject.toml`, which configures pytest.
+`full`. `python -m pytest` in the temporary copy with its own `@Version Control Repository` at the chosen commit. Give npm a copy of the installed packages so `@Check a Grove` can inspect them in place. Read each failure from what `conftest.py` writes to `--failures-file`. A failure sits on the line that failed where that line is in the file of its test, and on the line of the test otherwise. A run that fails, and writes no failure to that file, is read against `pyproject.toml`, which configures pytest.
 
 ### `@Py Linter`
 
@@ -36,7 +36,7 @@ list[quality_gate_py_module.Check]
 
 ### pip-audit
 
-`full`. `python -m pip_audit -r requirements.lock -f json`, since `requirements.lock` holds every Python package the files of the `@Grove` declare, at the versions installed. Each advisory sits on the line of its package in `requirements.lock`, and its code is the id of the advisory.
+`full`. `python -m pip_audit -r requirements.lock -f json`, with the copy of `requirements.lock` that holds every Python package the files of the `@Grove` declare, at the versions installed. Each advisory sits on the line of its package in `requirements.lock`, and its code is the id of the advisory.
 
 ### `@Py Module Wrapper`
 

@@ -21,7 +21,8 @@ runProbe(
 	<groveFolderRoot>,
 	{
 		pythonCommand: <pythonCommand>,
-		onDisk: <onDisk>
+		onDisk: <onDisk>,
+		refreshTsPaths: <refreshTsPaths>
 	}
 )
 ```
@@ -57,6 +58,20 @@ string
 ##### Description
 
 Read names and contents from the working folder, including uncommitted changes.
+
+##### Type
+
+boolean
+
+##### Default
+
+false
+
+#### refreshTsPaths
+
+##### Description
+
+Refresh the editor’s local TypeScript map with the same scan. Requires `onDisk`.
 
 ##### Type
 

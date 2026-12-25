@@ -6,10 +6,11 @@ import { BuildLifecycle } from "cogrove_ide_build_lifecycle_ts_module";
 import { ConceptIndex } from "cogrove_ide_index_ts_module";
 import { runProbe } from "system_probe_ts_module";
 import type { ProbePayload } from "system_probe_ts_module";
-import { readResults, RESULTS_FOLDER, runQualityGate } from "quality_gate_ts_module";
+import { readResults, runQualityGate, viewOf } from "quality_gate_ts_module";
 import type { GatePayload, GateResults, GateTier } from "quality_gate_ts_module";
 
 
+const POLL_MS = 2000;
 const DEBOUNCE_MS = 500;
 const WATCH_IGNORE = /[\\/](node_modules|dist|\.git)([\\/]|$)/;
 const GLOB_META = /[*?{}[]/g;
@@ -20,8 +21,8 @@ export interface GroveRoot {
 	readonly index: ConceptIndex;
 	// The run of the `@Quality Gate` kept for each `@Quality Gate - Tier`, whoever started it.
 	readonly results: GateResults;
-	// Whether a run this window started is in flight.
-	readonly running: boolean;
+	// The tiers running in this window.
+	readonly running: GateTier[];
 	runGate(tier: GateTier): void;
 }
 
@@ -38,6 +39,8 @@ export interface GroveRoots {
 export class RootKeeper implements GroveRoots, vscode.Disposable {
 	private readonly made = new Map<string, Promise<LiveRoot | undefined>>();
 	private readonly live = new Set<LiveRoot>();
+	private readonly sources = new Map<string, string | undefined>();
+	private disposed = false;
 	private readonly buildEmitter = new vscode.EventEmitter<GroveRoot>();
 	private readonly gateEmitter = new vscode.EventEmitter<GroveRoot>();
 	private readonly dropEmitter = new vscode.EventEmitter<GroveRoot>();
@@ -58,11 +61,27 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 			// event with no such limit; the FS watcher stays for external
 			// changes (git, scripts) where it does fire.
 			vscode.workspace.onDidSaveTextDocument((document) => this.noteSave(document)),
+			vscode.workspace.onDidCloseTextDocument(({ uri }) => {
+				if (uri.scheme === "file") this.release(uri.fsPath);
+			}),
+			vscode.workspace.onDidChangeWorkspaceFolders(({ added, removed }) => {
+				for (const { uri } of removed) {
+					if (uri.scheme === "file") this.release(path.join(uri.fsPath, ".git"));
+				}
+				this.openFolders(added);
+			}),
 		];
+		this.openFolders(vscode.workspace.workspaceFolders ?? []);
+	}
+
+	private openFolders(folders: readonly vscode.WorkspaceFolder[]): void {
+		for (const { uri } of folders) {
+			if (uri.scheme === "file") void this.rootForFolder(uri.fsPath);
+		}
 	}
 
 	async rootFor(document: vscode.TextDocument): Promise<GroveRoot | undefined> {
-		if (document.uri.scheme !== "file") {
+		if (document.isClosed || document.uri.scheme !== "file") {
 			return undefined;
 		}
 		// The same tab can stay open while a worktree or its collection disappears.
@@ -75,12 +94,27 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 	}
 
 	private async rootForPath(fsPath: string): Promise<LiveRoot | undefined> {
+		if (!this.sources.has(fsPath)) this.sources.set(fsPath, undefined);
 		const groveFolderRoot = await findGroveFolderRoot(fsPath);
+		if (this.disposed || !this.sources.has(fsPath)) return undefined;
 		if (groveFolderRoot === undefined) {
+			this.release(fsPath);
 			return undefined;
 		}
+		this.sources.set(fsPath, groveFolderRoot);
 		const root = await this.ensure(groveFolderRoot);
-		return root === undefined || root.dropped ? undefined : root;
+		return root === undefined || root.dropped || !this.sources.has(fsPath) ? undefined : root;
+	}
+
+	// A workspace folder and several tabs can share a root. Keep polling
+	// until the last of them closes, even if the folder itself still exists.
+	private release(fsPath: string): void {
+		const folder = this.sources.get(fsPath);
+		this.sources.delete(fsPath);
+		if (folder === undefined || [...this.sources.values()].includes(folder)) return;
+		for (const root of this.live) {
+			if (root.discovery.groveFolderRoot === folder) this.drop(root);
+		}
 	}
 
 	private ensure(groveFolderRoot: string): Promise<LiveRoot | undefined> {
@@ -100,7 +134,7 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 
 	private async make(groveFolderRoot: string): Promise<LiveRoot | undefined> {
 		const discovery = await discoverCultivar(groveFolderRoot);
-		if (discovery === undefined) {
+		if (this.disposed || discovery === undefined || ![...this.sources.values()].includes(groveFolderRoot)) {
 			return undefined;
 		}
 		const root = new LiveRoot(discovery, {
@@ -132,15 +166,18 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 		root.dispose();
 		this.live.delete(root);
 		this.made.delete(root.discovery.groveFolderRoot);
-		this.logger.log(`[root] dropped ${root.discovery.groveFolderRoot}: its ${root.discovery.instancesRelative}/ is gone.`);
+		this.logger.log(`[root] dropped ${root.discovery.groveFolderRoot}`);
 		this.dropEmitter.fire(root);
 	}
 
 	dispose(): void {
+		this.disposed = true;
 		for (const root of this.live) {
 			root.dispose();
 		}
 		this.live.clear();
+		this.sources.clear();
+		this.made.clear();
 		for (const d of this.disposables) {
 			d.dispose();
 		}
@@ -154,6 +191,11 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 	dropped = false;
 	private readonly gates: Record<GateTier, BuildLifecycle<GatePayload>>;
 	private pending: NodeJS.Timeout | undefined;
+	private poll: NodeJS.Timeout | undefined;
+	private reading = false;
+	private readAgain = false;
+	private reportCompletion = false;
+	private readError: string | undefined;
 	private readonly disposables: vscode.Disposable[] = [];
 	private readonly logger: IdeExtensionLogger;
 	private readonly onGone: (root: LiveRoot) => void;
@@ -178,7 +220,7 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 		this.onGate = onGate;
 		const name = path.basename(discovery.groveFolderRoot);
 		this.lifecycle = new BuildLifecycle<ProbePayload>({
-			build: () => runProbe(discovery.groveFolderRoot, { onDisk: true }),
+			build: () => runProbe(discovery.groveFolderRoot, { onDisk: true, refreshTsPaths: true }),
 			logger,
 			label: `probe ${name}`,
 		});
@@ -197,7 +239,10 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 				logger,
 				label,
 			});
-			lifecycle.onDidBuild(() => void this.reloadResults());
+			lifecycle.onDidBuild(() => {
+				this.reportCompletion = true;
+				void this.reloadResults();
+			});
 			this.disposables.push(lifecycle);
 			return lifecycle;
 		};
@@ -205,8 +250,7 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 
 		// The index fills here, ahead of every feature listening to the keeper,
 		// so a feature that refreshes on a build reads each
-		// `@System Probe - Record` of that build. The fast tier judges the saved
-		// files the build has just read.
+		// `@System Probe - Record` of that build. A commit may arrive without a save.
 		this.lifecycle.onDidBuild(() => {
 			const result = this.lifecycle.result;
 			if (this.lifecycle.lastBuildError !== undefined) {
@@ -224,32 +268,25 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 				logger.log(`[index] COLLISION: stem "${c.stem}" shared by: ${paths}`);
 			}
 			onBuilt(this);
-			if (this.lifecycle.lastBuildError === undefined) {
-				this.runGate("fast");
-			}
 		});
 
 		const watcher = vscode.workspace.createFileSystemWatcher(watchPattern(discovery));
-		// A run that an `@Agent` or `@Make a Landing` started marks the editor once it keeps its result.
-		const results = vscode.workspace.createFileSystemWatcher(
-			new vscode.RelativePattern(vscode.Uri.file(discovery.groveFolderRoot), `${RESULTS_FOLDER}/*.json`),
-		);
+		// Poll both commits and the kept results. A commit, a snapshot refresh
+		// or a run from another window can leave every source file untouched.
 		this.disposables.push(
 			watcher,
 			watcher.onDidCreate((uri) => this.trigger(uri, { source: "fs" })),
 			watcher.onDidChange((uri) => this.trigger(uri, { source: "fs" })),
 			watcher.onDidDelete((uri) => this.trigger(uri, { source: "fs" })),
-			results,
-			results.onDidCreate(() => void this.reloadResults()),
-			results.onDidChange(() => void this.reloadResults()),
 		);
 
 		void this.reloadResults();
 		this.lifecycle.requestBuild();
 	}
 
-	get running(): boolean {
-		return this.gates.fast.building || this.gates.full.building;
+	get running(): GateTier[] {
+		const tiers: GateTier[] = ["fast", "full"];
+		return tiers.filter((tier) => this.gates[tier].building);
 	}
 
 	runGate(tier: GateTier): void {
@@ -261,12 +298,55 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 	}
 
 	private async reloadResults(): Promise<void> {
-		const results = await readResults(this.discovery.groveFolderRoot);
-		if (this.dropped) {
+		if (this.dropped) return;
+		if (this.reading) {
+			this.readAgain = true;
 			return;
 		}
-		this.results = results;
-		this.onGate(this);
+		this.reading = true;
+		if (this.poll !== undefined) clearTimeout(this.poll);
+		try {
+			const next = await readResults(this.discovery.groveFolderRoot);
+			if (this.dropped || this.readAgain) return;
+			this.readError = undefined;
+			const changed = next.version?.commit !== this.results.version?.commit
+				|| next.version?.artifact_commit !== this.results.version?.artifact_commit;
+			const updated = JSON.stringify(next) !== JSON.stringify(this.results);
+			this.results = next;
+			if (updated && next.version !== undefined) {
+				const { commit, artifact_commit } = next.version;
+				const label = `gate ${this.discovery.groveFolderRoot} ${commit.slice(0, 12)} artifacts ${artifact_commit?.slice(0, 12) ?? "none"}`;
+				for (const finding of viewOf(next).findings) {
+					this.logger.log(`[${label}] ${finding.path}:${finding.start_line ?? 1} [${finding.code}] ${finding.message}`);
+				}
+			}
+			if (changed && next.version !== undefined) {
+				this.runGate("fast");
+			} else if (updated || this.reportCompletion) {
+				this.onGate(this);
+			}
+			this.reportCompletion = false;
+		} catch (error) {
+			if (this.dropped || this.readAgain) return;
+			const message = error instanceof Error ? error.message : String(error);
+			if (message !== this.readError) {
+				this.logger.log(`[gate ${this.discovery.groveFolderRoot}] No current verdict. ${message}`);
+				this.readError = message;
+			}
+			this.results = {};
+			this.onGate(this);
+			await this.checkGone();
+		} finally {
+			this.reading = false;
+			if (!this.dropped) {
+				if (this.readAgain) {
+					this.readAgain = false;
+					void this.reloadResults();
+				} else {
+					this.poll = setTimeout(() => void this.reloadResults(), POLL_MS);
+				}
+			}
+		}
 	}
 
 	trigger(uri: vscode.Uri, { source }: { source: "fs" | "save" }): void {
@@ -280,7 +360,7 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 		this.pending = setTimeout(() => {
 			this.pending = undefined;
 			void this.checkGone().then((gone) => {
-				if (!gone) {
+				if (!gone && !this.dropped) {
 					this.lifecycle.requestBuild();
 				}
 			});
@@ -300,6 +380,7 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 
 	dispose(): void {
 		this.dropped = true;
+		if (this.poll !== undefined) clearTimeout(this.poll);
 		if (this.pending !== undefined) {
 			clearTimeout(this.pending);
 			this.pending = undefined;

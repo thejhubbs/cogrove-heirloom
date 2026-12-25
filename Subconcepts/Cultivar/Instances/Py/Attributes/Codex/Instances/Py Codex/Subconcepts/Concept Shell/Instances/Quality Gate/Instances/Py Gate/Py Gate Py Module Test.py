@@ -1,6 +1,12 @@
 import ast
+import subprocess
+from pathlib import Path
 
+import pytest
+
+import py_bootstrap
 import py_gate_py_module
+import quality_gate_py_module
 
 
 def test_defined_names_reads_top_level_definitions_but_not_imports() -> None:
@@ -130,11 +136,11 @@ def test_a_test_failure_sits_on_its_failing_line_in_its_own_file() -> None:
 		"when": "call",
 		"path": "Shelf/Shelf Test.py",
 		"line": 5,
-		"crash_path": str(py_gate_py_module._GROVE_FOLDER_ROOT / "Shelf/Shelf Test.py"),
+		"crash_path": str(py_bootstrap.GROVE_FOLDER_ROOT / "Shelf/Shelf Test.py"),
 		"crash_line": 7,
 		"message": "assert 1 == 2",
 	}
-	finding = py_gate_py_module._test_failure(failure)
+	finding = py_gate_py_module._test_failure(failure, root=py_bootstrap.GROVE_FOLDER_ROOT)
 	assert (finding.path, finding.start_line, finding.code) == ("Shelf/Shelf Test.py", 7, "test-failed")
 	assert finding.message == "test_one_is_two failed: assert 1 == 2"
 
@@ -149,7 +155,7 @@ def test_a_test_failure_raised_elsewhere_sits_on_the_test() -> None:
 		"crash_line": 40,
 		"message": "KeyError: 'book'",
 	}
-	finding = py_gate_py_module._test_failure(failure)
+	finding = py_gate_py_module._test_failure(failure, root=py_bootstrap.GROVE_FOLDER_ROOT)
 	assert (finding.start_line, finding.message) == (12, "test_reads failed in setup: KeyError: 'book'")
 
 
@@ -163,7 +169,7 @@ def test_an_error_of_collection_sits_on_its_file() -> None:
 		"crash_line": None,
 		"message": "ModuleNotFoundError: No module named 'shelf'",
 	}
-	finding = py_gate_py_module._test_failure(failure)
+	finding = py_gate_py_module._test_failure(failure, root=py_bootstrap.GROVE_FOLDER_ROOT)
 	assert (finding.path, finding.start_line) == ("Shelf/Broken Test.py", None)
 	assert finding.message == "Shelf/Broken Test.py failed in collect: ModuleNotFoundError: No module named 'shelf'"
 
@@ -185,6 +191,28 @@ def test_an_advisory_sits_on_the_line_of_its_package_in_the_lockfile() -> None:
 	(finding,) = py_gate_py_module._advisory_findings(report, lock_text=lock_text)
 	assert (finding.path, finding.start_line, finding.code) == ("requirements.lock", 3, "GHSA-xxxx-yyyy-zzzz")
 	assert finding.message == "boolean-py 5.0: GHSA-xxxx-yyyy-zzzz (fixed in 5.1)"
+
+
+def test_pytest_inspects_a_copy_of_the_installed_packages(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	package = test_grove / "node_modules/shelf/package.json"
+	package.parent.mkdir(parents=True)
+	package.write_text('{"name":"shelf","version":"1.0.0"}', encoding="utf-8")
+	(test_grove / "node_modules/.vite").mkdir()
+
+	def inspect(*args: str, root: Path) -> subprocess.CompletedProcess:
+		assert args[0] == "pytest"
+		assert not (root / "node_modules").is_symlink()
+		assert not (root / "node_modules/.vite").exists()
+		copy = root / package.relative_to(test_grove)
+		assert copy.read_bytes() == package.read_bytes()
+		assert not copy.samefile(package)
+		return subprocess.CompletedProcess(args, 0)
+
+	monkeypatch.setattr(py_gate_py_module, "_tool", inspect)
+	with quality_gate_py_module.checked_files() as files:
+		assert (files.root / "node_modules").is_symlink()
+		assert py_gate_py_module._pytest_findings(files) == []
+	assert package.is_file()
 
 
 def test_the_tests_and_the_audit_are_full_and_the_rest_fast() -> None:

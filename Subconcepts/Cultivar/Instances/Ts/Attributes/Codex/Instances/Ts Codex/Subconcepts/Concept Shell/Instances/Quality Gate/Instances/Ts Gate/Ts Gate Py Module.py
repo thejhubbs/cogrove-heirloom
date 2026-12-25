@@ -11,12 +11,11 @@ import py_bootstrap
 
 from mdai_file_py_module import MdaiFile
 import executable_module_wrapper_py_module
-import py_lib_py_module
+import sync_probe_caches_py_module
 import quality_gate_py_module
 import ts_linter_py_module
 
 
-_GROVE_FOLDER_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
 _Finding = quality_gate_py_module.Finding
 _GATE_STEM = "Ts Gate"
 _WAIVED_ADVISORY_TABLE = "Waived Advisory Table"
@@ -28,8 +27,8 @@ _VITEST_CONFIG = "vitest.config.ts"
 _TSCONFIG = "tsconfig.json"
 
 
-def _node_tool(name: str) -> str | None:
-	node_modules = _GROVE_FOLDER_ROOT / "node_modules"
+def _node_tool(name: str, *, root: Path) -> str | None:
+	node_modules = root / "node_modules"
 	if not node_modules.is_dir():
 		return None
 	return shutil.which(name, path=str(node_modules / ".bin"))
@@ -45,9 +44,11 @@ def _missing(name: str) -> list[_Finding]:
 	]
 
 
-def _grove_path(filename: str) -> str:
+def _grove_path(filename: str, *, root: Path) -> str:
 	path = Path(filename)
-	return py_lib_py_module.grove_path(path if path.is_absolute() else _GROVE_FOLDER_ROOT / path)
+	if ".." in path.parts:
+		raise ValueError(f"Path outside the checked files: {filename}")
+	return path.relative_to(root).as_posix() if path.is_absolute() else path.as_posix()
 
 
 def _read_json(path: Path) -> object:
@@ -57,10 +58,11 @@ def _read_json(path: Path) -> object:
 		return None
 
 
-def _vitest_findings() -> list[_Finding]:
-	vitest = _node_tool("vitest")
+def _vitest_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
+	vitest = _node_tool("vitest", root=files.root)
 	if vitest is None:
 		return _missing("vitest")
+	sync_probe_caches_py_module.write_tsconfig_paths(files.root, paths=files.paths)
 	with tempfile.TemporaryDirectory() as folder:
 		report_file = Path(folder) / "vitest.json"
 		result = subprocess.run(
@@ -72,21 +74,21 @@ def _vitest_findings() -> list[_Finding]:
 				f"--outputFile.json={report_file}",
 				"--includeTaskLocation",
 			],
-			cwd=str(_GROVE_FOLDER_ROOT),
+			cwd=files.root,
 			stdout=sys.stderr,
 			stderr=sys.stderr,
 		)
 		report = _read_json(report_file)
-	findings = _vitest_failures(report if isinstance(report, dict) else {})
+	findings = _vitest_failures(report if isinstance(report, dict) else {}, root=files.root)
 	return quality_gate_py_module.tool_findings(
 		findings, returncode=result.returncode, path=_VITEST_CONFIG, tool="vitest run"
 	)
 
 
-def _vitest_failures(report: dict) -> list[_Finding]:
+def _vitest_failures(report: dict, *, root: Path) -> list[_Finding]:
 	findings: list[_Finding] = []
 	for result in report.get("testResults", []):
-		path = _grove_path(result["name"])
+		path = _grove_path(result["name"], root=root)
 		failed = [assertion for assertion in result.get("assertionResults", []) if assertion.get("status") == "failed"]
 		for assertion in failed:
 			said = (assertion.get("failureMessages") or [""])[0]
@@ -119,32 +121,21 @@ _TSC_DIAGNOSTIC = re.compile(
 _TSC_GLOBAL = re.compile(r"^(?P<severity>error|warning) (?P<code>TS\d+): (?P<message>.*)$")
 
 
-def _tsc_findings() -> list[_Finding]:
-	tsc = _node_tool("tsc")
+def _tsc_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
+	tsc = _node_tool("tsc", root=files.root)
 	if tsc is None:
 		return _missing("tsc")
-	# tsc resolves the map from the folder holding the configuration. Give it
-	# both files together and the source tree the author is checking.
-	source = py_lib_py_module.CommittedFiles(root=_GROVE_FOLDER_ROOT)
-	cache = source.root / ".cache"
-	cache.mkdir(exist_ok=True)
-	with tempfile.TemporaryDirectory(dir=cache) as folder:
-		project = Path(folder)
-		for name in (_TSCONFIG, "tsconfig.paths.json"):
-			(project / name).write_text(source.read_text(source.root / name), encoding="utf-8")
-		(project / "Subconcepts").symlink_to(source.root / "Subconcepts", target_is_directory=True)
-		for path in source.root.glob("*.ts"):
-			(project / path.name).symlink_to(path)
-		result = subprocess.run(
-			[tsc, "--pretty", "false"], cwd=project, capture_output=True, text=True, encoding="utf-8"
-		)
+	sync_probe_caches_py_module.write_tsconfig_paths(files.root, paths=files.paths)
+	result = subprocess.run(
+		[tsc, "--pretty", "false"], cwd=files.root, capture_output=True, text=True, encoding="utf-8"
+	)
 	sys.stderr.write(result.stdout + result.stderr)
 	return quality_gate_py_module.tool_findings(
-		_tsc_diagnostics(result.stdout), returncode=result.returncode, path=_TSCONFIG, tool="tsc"
+		_tsc_diagnostics(result.stdout, root=files.root), returncode=result.returncode, path=_TSCONFIG, tool="tsc"
 	)
 
 
-def _tsc_diagnostics(text: str) -> list[_Finding]:
+def _tsc_diagnostics(text: str, *, root: Path) -> list[_Finding]:
 	findings: list[_Finding] = []
 	for line in text.splitlines():
 		placed = _TSC_DIAGNOSTIC.match(line)
@@ -153,7 +144,7 @@ def _tsc_diagnostics(text: str) -> list[_Finding]:
 			number = int(placed["line"])
 			findings.append(
 				_Finding(
-					path=_grove_path(placed["path"]),
+					path=_grove_path(placed["path"], root=root),
 					start_line=number,
 					end_line=number,
 					severity=placed["severity"],
@@ -172,36 +163,24 @@ def _tsc_diagnostics(text: str) -> list[_Finding]:
 	return findings
 
 
-def _package_roots() -> list[Path]:
-	roots = [_GROVE_FOLDER_ROOT]
-	instances = _GROVE_FOLDER_ROOT / py_bootstrap.CULTIVAR_INSTANCES
-	if instances.is_dir():
-		for path in instances.rglob("package.json"):
-			if "node_modules" in path.parts:
-				continue
-			roots.append(path.parent)
-	seen: set[Path] = set()
-	out: list[Path] = []
-	for root in roots:
-		resolved = root.resolve()
-		if resolved in seen:
-			continue
-		seen.add(resolved)
-		out.append(root)
-	return out
+def _package_roots(files: quality_gate_py_module.CheckedFiles) -> list[Path]:
+	# Only shared packages can be sent to the registry.
+	return [files.root, *(
+		(files.root / rel).parent for rel in sorted(files.shared)
+		if rel.startswith(py_bootstrap.CULTIVAR_INSTANCES + "/") and rel.endswith("/package.json")
+	)]
 
 
-def _npm_audit_findings() -> list[_Finding]:
+def _npm_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
 	npm = shutil.which("npm")
 	if npm is None:
 		return [_Finding(path=_PACKAGE_JSON, code="tool-missing", message="npm is not on PATH; install Node.js and run again")]
-	source = py_lib_py_module.CommittedFiles()
-	path = source.named(f"{_GATE_STEM}.mdai")
-	spec = MdaiFile.from_text(source.read_text(path))
+	(spec_path,) = [rel for rel in files.shared if rel.endswith(f"/{_GATE_STEM}.mdai")]
+	spec = MdaiFile.from_path(files.root / spec_path)
 	waived = _waived_advisories(spec)
 	reported: set[str] = set()
 	findings: list[_Finding] = []
-	for root in _package_roots():
+	for root in _package_roots(files):
 		manifest = root / _PACKAGE_JSON
 		lock = root / "package-lock.json"
 		# Read from the report, never from the exit code: npm exits nonzero
@@ -215,7 +194,7 @@ def _npm_audit_findings() -> list[_Finding]:
 			detail = "".join((result.stderr or result.stdout).strip().splitlines()[-1:])
 			findings.append(
 				_Finding(
-					path=py_lib_py_module.grove_path(manifest),
+					path=manifest.relative_to(files.root).as_posix(),
 					code="tool-unread",
 					message=f"`npm audit` gave no report (exit {result.returncode}): {detail}",
 				)
@@ -224,7 +203,7 @@ def _npm_audit_findings() -> list[_Finding]:
 		advisories = _advisories(report)
 		reported |= set(advisories)
 		lock_text = lock.read_text(encoding="utf-8") if lock.is_file() else ""
-		answering = py_lib_py_module.grove_path(lock if lock.is_file() else manifest)
+		answering = (lock if lock.is_file() else manifest).relative_to(files.root).as_posix()
 		for advisory_id, via in _blocking_advisories(advisories, waived=waived):
 			line = _lock_line(lock_text, name=via.get("name") or "")
 			findings.append(
@@ -236,7 +215,6 @@ def _npm_audit_findings() -> list[_Finding]:
 					message=f"{via.get('severity')} in {via.get('name')}: {via.get('title')}",
 				)
 			)
-	spec_path = py_lib_py_module.grove_path(path)
 	for advisory_id in sorted(waived - reported):
 		row = spec.get_mdai_heading(_WAIVED_ADVISORY_TABLE, advisory_id, required=False)
 		line = row.line if row is not None else None
@@ -293,16 +271,17 @@ _NAMED_EXPORT = re.compile(
 )
 
 
-def _ts_module_wrapper_findings() -> list[_Finding]:
+def _ts_module_wrapper_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
 	findings: list[_Finding] = []
-	for path in sorted(py_lib_py_module.listed_files()):
+	for rel in files.paths:
+		path = files.root / rel
 		ts_module_wrapper = path.with_name(f"{path.stem} Wrapper.mdai")
 		if not path.name.endswith(" Ts Module.ts") or not path.is_file() or not ts_module_wrapper.is_file():
 			continue
 		findings.extend(
 			_ts_module_findings(
 				path.read_text(encoding="utf-8"),
-				ts_module=py_lib_py_module.grove_path(path),
+				ts_module=rel,
 				ts_module_wrapper=ts_module_wrapper,
 			)
 		)

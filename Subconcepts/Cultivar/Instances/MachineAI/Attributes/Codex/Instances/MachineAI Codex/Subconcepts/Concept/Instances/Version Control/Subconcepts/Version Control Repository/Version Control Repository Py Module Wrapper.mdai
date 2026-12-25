@@ -72,6 +72,49 @@ str | None
 
 ---
 
+## index_copy
+
+Give a temporary copy its own `@Version Control Repository` holding exactly one local commit. The caller supplies the files. Indexing leaves their contents alone.
+
+### Use
+
+```
+index_copy(
+	<commit>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Description
+
+The full id of the commit in the working `@Grove`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Description
+
+The temporary folder. An existing repository is refused.
+
+##### Required
+
+##### Type
+
+Path
+
+---
+
 ## has_commits
 
 Whether the open line of work holds a commit.

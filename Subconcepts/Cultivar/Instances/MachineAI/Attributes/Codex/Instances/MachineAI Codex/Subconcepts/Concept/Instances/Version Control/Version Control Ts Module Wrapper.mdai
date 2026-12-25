@@ -1,0 +1,62 @@
+# Version Control Ts Module Wrapper
+
+---
+
+## Import
+
+```typescript
+import { readWorktreeVersion } from "version_control_ts_module";
+```
+
+---
+
+## WorktreeVersion
+
+The shared `commit`, whether this is a `linked` worktree, and the requested `privateCommit`. A primary folder with no private commit returns `null` for that field. A linked folder returns `null` without consulting the primary folder’s private history.
+
+---
+
+## readWorktreeVersion
+
+Read the current commit of this exact `@Version Control Worktree`. A missing folder or unreadable history fails the read. A folder nested inside another repository cannot take its version from that repository.
+
+### Use
+
+```
+readWorktreeVersion(
+	<folder>,
+	{
+		history: <history>
+	}
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+string
+
+#### history
+
+##### Description
+
+The name of the `@Version Control Repository - Private History`.
+
+##### Required
+
+##### Type
+
+string
+
+### Returns
+
+#### Type
+
+Promise<WorktreeVersion>

@@ -80,13 +80,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 		statusBar.show({
 			groveFolderRoot: shown?.discovery.groveFolderRoot,
 			view: shown === undefined ? undefined : viewOf(shown.results),
-			running: shown?.running ?? false,
+			running: shown?.running ?? [],
 		});
 		return root;
 	};
 	context.subscriptions.push(
 		vscode.commands.registerCommand(RUN_QUALITY_GATE_COMMAND, runFull),
 		vscode.window.onDidChangeActiveTextEditor(() => void showActiveRoot()),
+		vscode.workspace.onDidChangeWorkspaceFolders(() => void showActiveRoot()),
 		roots.onDidDrop(() => void showActiveRoot()),
 		roots.onDidGate((root) => {
 			if (root === shown) {

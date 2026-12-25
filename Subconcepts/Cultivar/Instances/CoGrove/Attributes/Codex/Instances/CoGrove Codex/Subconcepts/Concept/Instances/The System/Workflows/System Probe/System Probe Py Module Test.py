@@ -436,9 +436,10 @@ def test_each_flag_becomes_its_argument() -> None:
 def test_each_filter_is_a_flag_of_the_py_script_wrapper() -> None:
 	filters = set(inspect.signature(system_probe_py_module.probe_system).parameters) - {"system_probe_records"}
 	py_script_wrapper = MdaiFile.from_path(Path(system_probe_py_module.__file__).with_name("System Probe Py Script Wrapper.mdai"))
-	flags = [argument.id for argument in py_script_wrapper.mdai_table("Arguments Table").rows]
+	flags = {argument.id for argument in py_script_wrapper.mdai_table("Arguments Table").rows}
+	flags.remove("refresh-ts-paths")  # A request to write the map uses the whole scan.
 	assert {flag.replace("-", "_") for flag in flags} == filters
-	for flag in set(flags) - {"on-disk"}:
+	for flag in flags - {"on-disk"}:
 		assert set(system_probe_py_module.translate_filter(f"--{flag} x")) == {flag.replace("-", "_")}
 
 
@@ -497,6 +498,21 @@ def test_the_command_reads_committed_files_unless_asked_for_the_working_folder(t
 	assert definitions("--on-disk") == {spec: "Closed.", sale: "Two."}
 	version_control_py_module.commit_paths([spec], message="Close the shop")
 	assert definitions() == {spec: "Closed.", sale: "One."}
+
+
+def test_only_the_editor_can_request_the_map_and_filters_leave_its_names_alone(test_grove: Path, capsys) -> None:
+	module = f"{_SHOP_ROOT}/Gadget Shop Ts Module.ts"
+	_write(test_grove / module, text="export {};")
+	cache = test_grove / ".cache/tsconfig.paths.json"
+	assert system_probe_py_script.main(["--refresh-ts-paths"]) == 1
+	assert "--on-disk" in json.loads(capsys.readouterr().out)["error"]
+	assert system_probe_py_script.main(["--on-disk", "--facet", "spec"]) == 0
+	capsys.readouterr()
+	assert not cache.exists()
+	assert system_probe_py_script.main(["--on-disk", "--refresh-ts-paths", "--facet", "spec"]) == 0
+	results = json.loads(capsys.readouterr().out)["system_probe_records"]
+	assert module not in {r["path"] for r in results}
+	assert json.loads(cache.read_bytes())["compilerOptions"]["paths"]["gadget_shop_ts_module"] == ["../" + module]
 
 
 # The shop moves in the folder. An earlier tree still names its old
