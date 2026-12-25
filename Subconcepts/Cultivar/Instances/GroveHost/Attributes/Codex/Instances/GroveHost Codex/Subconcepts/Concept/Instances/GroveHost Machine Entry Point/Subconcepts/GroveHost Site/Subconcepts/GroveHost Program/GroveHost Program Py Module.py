@@ -5,13 +5,14 @@ import re
 import signal
 import sys
 import tempfile
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import py_bootstrap
 
 import artifact_history_py_module
+import install_dependencies_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import py_lib_py_module
@@ -300,7 +301,7 @@ class _Listener:
 		await asyncio.gather(*self._stopping)
 
 
-async def _listen(*, service: str, arguments: Sequence[str], port: int) -> None:
+async def _listen(*, service: str, arguments: Sequence[str], port: int, changing: Callable[[], bool]) -> None:
 	stop = asyncio.Event()
 	loop = asyncio.get_running_loop()
 	for signum in (signal.SIGTERM, signal.SIGINT):
@@ -316,11 +317,15 @@ async def _listen(*, service: str, arguments: Sequence[str], port: int) -> None:
 
 		server = await asyncio.start_server(accept, "127.0.0.1", port)
 		try:
-			await stop.wait()
+			while not changing() and not stop.is_set():
+				with contextlib.suppress(TimeoutError):
+					await asyncio.wait_for(stop.wait(), timeout=0.2)
 		finally:
 			server.close()
 			if requests:
-				_, left = await asyncio.wait(requests, timeout=_STOP_SECONDS)
+				# An install can wait or give up. Only a stop from the
+				# operating system puts a deadline on an accepted request.
+				_, left = await asyncio.wait(requests, timeout=_STOP_SECONDS if stop.is_set() else None)
 				for task in left:
 					task.cancel()
 				await asyncio.gather(*left, return_exceptions=True)
@@ -332,4 +337,5 @@ def serve(*, service: str, arguments: Sequence[str], port: int) -> None:
 	_hold_to_declaration(service=service, arguments=arguments)
 	if not _FIRST_OPEN_PORT <= port < _PAST_LAST_PORT:
 		raise ValueError("Expected an assigned port of at least 1024")
-	asyncio.run(_listen(service=service, arguments=arguments, port=port))
+	with install_dependencies_py_module.using_packages(py_bootstrap.GROVE_FOLDER_ROOT, packages="python") as changing:
+		asyncio.run(_listen(service=service, arguments=arguments, port=port, changing=changing))

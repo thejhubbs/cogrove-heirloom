@@ -10,6 +10,16 @@ One `@Grove` keeps one `.venv` and one `node_modules/`. A change to a page needs
 
 ---
 
+## While Packages Are in Use
+
+A caller of `@Install Dependencies Py Module Wrapper - using_packages` checks the installed versions against its commit before using them. Calls can share that installation until the last one finishes.
+
+Before replacing either set of packages, the installer asks services to finish their current requests and holds off new calls. If the installation is still in use after 30 seconds, the installer leaves it in place. Try again when the calls finish.
+
+The locks belong to the working folder. Closing the files releases them, even if a process stops unexpectedly. A second `@Grove` has its own installation and can keep working.
+
+---
+
 ## Choosing Versions
 
 The ranges under `@Dependency - Provides a Heading Hook - Depends On` tell the author which versions to try. The lockfiles tell every `@Grove` which versions the author chose.

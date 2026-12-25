@@ -86,6 +86,16 @@ The `@Heirloom` has local commits missing from the remote, changes to tracked fi
 
 `commits` lists the `commit` and `name` of each commit on the `@Heirloom - Channel` missing from the remote. `changed` lists each tracked file that differs from the current commit. The `reason` field also reports any open merge.
 
+### packages_busy
+
+#### Means
+
+The installation is still in use under `@Sync Heirloom - Before a Change of Packages`. The `@Heirloom - Channel` stayed in place. Try the sync again when the calls finish.
+
+#### Keys
+
+`reason`.
+
 ### blocked
 
 #### Means

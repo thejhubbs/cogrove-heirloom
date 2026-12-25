@@ -11,7 +11,7 @@ def main(argv: list[str] | None = None) -> int:
 	try:
 		grovehost_site_py_module.serve()
 		return 0
-	except (ValueError, OSError) as exc:
+	except (ValueError, OSError, RuntimeError) as exc:
 		emit_error(str(exc))
 		return 1
 

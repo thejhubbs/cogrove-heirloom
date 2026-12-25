@@ -46,7 +46,7 @@ dict
 
 ### Raises
 
-`InstallDependenciesError` for invalid declarations, missing or incompatible package choices, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
+`InstallDependenciesError` for invalid declarations, missing or incompatible package choices, an installation still in use, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
 
 `NeedsBasePython` when this call has to rebuild the environment it runs in. `@Install Dependencies Py Script` starts again under the base Python.
 
@@ -152,6 +152,91 @@ Declarations
 ### Raises
 
 `ValueError` for an unknown selection. `InstallDependenciesError` for a missing or incompatible choice or installation.
+
+---
+
+## using_packages
+
+Within a `with` block, check the installation against this call's commit and keep it in place for the call. Several calls can share it. The function yielded to the caller returns true when it is time for a service to stop taking requests. See `@Install Dependencies - While Packages Are in Use`.
+
+### Use
+
+```
+using_packages(
+	<root>,
+	packages=<packages>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### packages
+
+##### Description
+
+`python` or `npm`.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Iterator[Callable[[], bool]]
+
+### Raises
+
+`ValueError` for an unknown selection. `InstallDependenciesError` if the installation is changing or fails `## verify_packages`. `OSError` if the folder cannot be locked.
+
+---
+
+## changing_packages
+
+Use a `with` block to hold off new calls and wait for the last user of the installation in this folder. The block runs only once the caller has exclusive use.
+
+### Use
+
+```
+changing_packages(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Iterator[None]
+
+### Raises
+
+`InstallDependenciesError` if the installation is still in use after the wait. `OSError` if the folder cannot be locked.
 
 ---
 

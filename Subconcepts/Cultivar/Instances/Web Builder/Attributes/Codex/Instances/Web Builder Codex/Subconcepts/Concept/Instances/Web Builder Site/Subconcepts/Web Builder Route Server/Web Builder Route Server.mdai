@@ -14,7 +14,7 @@ Answers every request that a `@Web Builder Site` receives under `/api/`, with th
 
 The `@GroveHost Program` selects the current commit when the request arrives. `@Web Builder Route Server` starts each route in a child of its own. The child imports the route from the same commit as the server, even if the request waited for another route to finish.
 
-Commit a change to the server or a route in the serving `@Grove` and the next request uses it. The directory the route reads can change independently of that code. After changing an installed package, use `@Restart a GroveHost Program`.
+Commit a change to the server or a route in the serving `@Grove` and the next request uses it. The directory the route reads can change independently of that code. When the installation changes, the listener finishes the requests already underway under `@GroveHost Program Standard - Service - The Listener`.
 
 Routes run side by side, up to a limit. A route that runs past its time limit is stopped, and the others go on answering.
 

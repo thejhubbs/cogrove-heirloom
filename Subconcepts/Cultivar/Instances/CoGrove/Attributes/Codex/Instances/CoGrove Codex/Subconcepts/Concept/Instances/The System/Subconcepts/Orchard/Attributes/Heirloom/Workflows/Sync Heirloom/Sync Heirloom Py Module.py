@@ -1,8 +1,10 @@
 from collections.abc import Callable
+from contextlib import nullcontext
 from pathlib import Path
 
 import py_bootstrap
 import create_a_grove_py_module
+import install_dependencies_py_module
 import install_what_arrived_py_module
 import orchard_py_module
 import py_lib_py_module
@@ -81,11 +83,21 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	# Read before the `@Heirloom - Channel` moves, while the code that reads it and the
 	# files it reads are still the same commit.
 	before = _check(run_in_grove, root=root)
-	version_control_merge_py_module.fast_forward(remote, expected=head)
+	changed = version_control_py_module.changed_paths(old=head, new=remote)
+	deps = install_dependencies_py_module
+	packages = {deps.LOCKFILE_NAME, deps.NODE_PACKAGE_FILE_NAME, deps.NODE_LOCKFILE_NAME}
+	# A request can choose the arriving commit as soon as the branch moves.
+	# From then on each new caller checks the installation against that commit.
+	try:
+		with deps.changing_packages(root) if packages.intersection(changed) else nullcontext():
+			version_control_merge_py_module.fast_forward(remote, expected=head)
+	except deps.InstallDependenciesError as exc:
+		return _refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
 	try:
 		return _carried(
 			base,
 			old=head,
+			changed=changed,
 			before=before,
 			run_in_grove=run_in_grove,
 		)
@@ -188,12 +200,12 @@ def _carried(
 	base: dict,
 	*,
 	old: str,
+	changed: list[str],
 	before: dict | None,
 	run_in_grove: Callable[..., dict],
 ) -> dict:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	head = version_control_py_module.current_commit()
-	changed = version_control_py_module.changed_paths(old=old, new=head)
 	report = {
 		**base,
 		"was": old,

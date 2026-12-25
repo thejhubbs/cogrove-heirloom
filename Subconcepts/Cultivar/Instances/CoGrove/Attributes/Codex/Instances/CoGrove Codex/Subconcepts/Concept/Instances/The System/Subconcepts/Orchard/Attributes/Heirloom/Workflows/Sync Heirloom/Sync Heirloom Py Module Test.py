@@ -1,10 +1,13 @@
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from time import sleep
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
 import py_bootstrap
+import install_dependencies_py_module
 import orchard_py_module
 import sync_heirloom_py_module
 
@@ -228,6 +231,46 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 	assert _states(result)["dependencies"] == "done"
 
 
+# The last request holds its installation while the remote changes just one lock.
+@pytest.mark.parametrize("lock", ["requirements.lock", "package-lock.json", "package.json"])
+def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, monkeypatch, lock: str) -> None:
+	old = _head(orchard.heirloom)
+	orchard.land("change-one-package-file", files={lock: "new\n"})
+	deps = install_dependencies_py_module
+	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	with ThreadPoolExecutor(max_workers=1) as pool:
+		with deps.using_packages(orchard.heirloom, packages="python") as changing:
+			job = pool.submit(orchard.sync)
+			for _ in range(300):
+				if changing() or job.done():
+					break
+				sleep(0.01)
+			assert changing()
+			assert _head(orchard.heirloom) == old
+			assert orchard.machine.ran == [_CHECK]
+		assert job.result()["status"] == "synced"
+	assert _head(orchard.heirloom) == orchard.remote_commit("staging")
+
+
+# Waiting too long leaves both the serving copy and the request as they were.
+def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, monkeypatch) -> None:
+	deps = install_dependencies_py_module
+	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	with deps.using_packages(orchard.heirloom, packages="python") as changing:
+		orchard.land("a-page", files={"page.txt": "hello\n", "editor/package.json": "{}\n"})
+		assert orchard.sync()["status"] == "synced"
+		before = _head(orchard.heirloom)
+		orchard.land("newer-packages", files={"requirements.lock": "seedlib==2.0\n"})
+		refused = orchard.sync()
+		assert refused["status"] == "packages_busy" and not refused["ok"]
+		assert "still in use" in refused["reason"]
+		assert _head(orchard.heirloom) == before and not changing()
+	assert orchard.sync()["status"] == "synced"
+
+
 # The folder lacked its `@User Profile Artifact` before the sync, and the newer `@Heirloom`
 # ships a launcher the installed one differs from.
 def test_only_what_the_folder_newly_lacks_is_reported(orchard: _Orchard) -> None:
@@ -423,7 +466,7 @@ def _template(concept: str, *, mdai_file_title: str) -> str:
 
 # Each file the remote holds at `v0.0`, with what it says.
 _TRACKED: dict[str, str] = {
-	".gitignore": "**/Artifacts/\nlocal.cfg\n",
+	".gitignore": "**/Artifacts/\nlocal.cfg\n/.cache/\n",
 	"README.md": "An Heirloom.\n",
 	"requirements.lock": "seedlib==1.0\n",
 	"package-lock.json": '{"lockfileVersion": 3}\n',

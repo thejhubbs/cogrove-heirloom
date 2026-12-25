@@ -1,15 +1,18 @@
+import fcntl
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TextIO
 
 import py_bootstrap
 
@@ -706,6 +709,66 @@ def verify_packages(root: Path, *, packages: str, declarations: Declarations) ->
 		raise InstallDependenciesError(problem)
 
 
+# ---------------------------------------------------------------------------
+# One installation in the working folder
+# ---------------------------------------------------------------------------
+
+_CHANGE_SECONDS = 30
+_CHANGING = "The packages in this folder are changing. Try again after installation."
+
+
+def _package_lock(root: Path, *, name: str) -> TextIO:
+	cache = root / ".cache"
+	cache.mkdir(parents=True, exist_ok=True)
+	return (cache / name).open("a")
+
+
+@contextmanager
+def using_packages(root: Path, *, packages: str) -> Iterator[Callable[[], bool]]:
+	# Keep the installation still from the first comparison through the last
+	# import. A service needs to know when to finish and let the writer in.
+	with _package_lock(root, name="packages-changing") as notice, _package_lock(root, name="packages-in-use") as users:
+		def changing() -> bool:
+			try:
+				fcntl.flock(notice, fcntl.LOCK_SH | fcntl.LOCK_NB)
+			except BlockingIOError:
+				return True
+			fcntl.flock(notice, fcntl.LOCK_UN)
+			return False
+
+		try:
+			fcntl.flock(users, fcntl.LOCK_SH | fcntl.LOCK_NB)
+		except BlockingIOError:
+			raise InstallDependenciesError(_CHANGING) from None
+		if changing():
+			raise InstallDependenciesError(_CHANGING)
+		try:
+			verify_packages(root, packages=packages, declarations=collect_declarations(root))
+		except InstallDependenciesError as exc:
+			raise InstallDependenciesError(f"{exc}. Run pycli install_dependencies_py_script.") from exc
+		yield changing
+
+
+@contextmanager
+def changing_packages(root: Path) -> Iterator[None]:
+	# Announce first so a steady stream of new calls cannot hold up the
+	# change. Closing either file releases its lock, even on a failed install.
+	with _package_lock(root, name="packages-changing") as notice, _package_lock(root, name="packages-in-use") as users:
+		until = time.monotonic() + _CHANGE_SECONDS
+		for lock in (notice, users):
+			while True:
+				try:
+					fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+					break
+				except BlockingIOError:
+					if time.monotonic() >= until:
+						raise InstallDependenciesError(
+							"Packages are still in use. Let the running calls finish and try again."
+						) from None
+					time.sleep(0.05)
+		yield
+
+
 @contextmanager
 def _replacing(path: Path, *, folder: Path) -> Iterator[None]:
 	# venv launchers keep absolute paths. Build at the final name and put
@@ -770,6 +833,8 @@ def install(root: Path | None = None) -> dict:
 			# ls checks the packages, but only the installer enforces engines.
 			_run_npm(folder, args=["ci", "--dry-run", "--offline", "--ignore-scripts", *_NPM_OPTIONS])
 		with ExitStack() as replacing:
+			if rebuild or update_node:
+				replacing.enter_context(changing_packages(root))
 			if rebuild:
 				replacing.enter_context(_replacing(root / ".venv", folder=folder))
 				_install_python(root, pins=python_pins, declarations=declarations)
