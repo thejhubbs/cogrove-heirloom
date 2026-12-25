@@ -46,6 +46,12 @@ A test asserts on what Staging wrote, never on what the `@Grove` itself holds.
 
 ---
 
+## Installed Packages
+
+A test of work that uses packages can ask for `installed_packages` when its staged folder has no installation of its own. The test uses the packages of the running test process. The fixture stands in for collecting and checking the versions. The locks of `@Install Dependencies - While Packages Are in Use` still apply.
+
+---
+
 ## Test `@Orchard`
 
 `stage_orchard(root, ("Bakery", "Guest Book"))` makes the `@Heirloom` and the named `@Grove`s at their places under a temporary root and returns that root. Each folder holds just the markers that `@Orchard Py Module Wrapper - is_grove` reads. The scenario supplies any further files or history it needs.

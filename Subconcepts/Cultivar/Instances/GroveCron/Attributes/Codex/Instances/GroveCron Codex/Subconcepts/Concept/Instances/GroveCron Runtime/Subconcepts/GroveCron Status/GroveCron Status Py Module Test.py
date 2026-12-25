@@ -19,7 +19,7 @@ def _cron_run_schema() -> dict[str, dict]:
 
 
 @pytest.fixture(autouse=True)
-def db(tmp_path, monkeypatch):
+def db(tmp_path, monkeypatch, installed_packages):
 	schema = _cron_run_schema()
 	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
 	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: {"cron_run": schema})
@@ -87,6 +87,17 @@ def _problems(schedules: list, *, invalid: list | None = None, switch: dict | No
 
 def _ticking() -> None:
 	grovecron_tick_py_module._write_tick(datetime(2026, 10, 30, 8, 59), duration_ms=900, error=None)
+
+
+def test_both_readings_need_the_packages_in_place(tmp_path, monkeypatch) -> None:
+	import py_bootstrap
+	import install_dependencies_py_module
+
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	with install_dependencies_py_module.changing_packages(tmp_path):
+		for read in (_status, _problems):
+			with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="changing"):
+				read([])
 
 
 def test_a_healthy_grove_has_no_problems_and_never_asks_the_switch() -> None:

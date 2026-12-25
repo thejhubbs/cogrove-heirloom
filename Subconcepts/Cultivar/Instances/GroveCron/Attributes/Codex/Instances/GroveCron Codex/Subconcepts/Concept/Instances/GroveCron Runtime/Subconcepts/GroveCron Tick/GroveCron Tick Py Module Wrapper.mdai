@@ -89,6 +89,10 @@ JOB_TIMEOUT_SECONDS
 
 dict
 
+### Raises
+
+`InstallDependenciesError` if the Python packages are changing or differ from the commit. See `@Install Dependencies - While Packages Are in Use`.
+
 ---
 
 ## JOB_TIMEOUT_SECONDS

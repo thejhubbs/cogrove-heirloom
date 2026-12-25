@@ -46,7 +46,7 @@ dict
 
 ### Raises
 
-`InstallDependenciesError` for invalid declarations, missing or incompatible package choices, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
+`InstallDependenciesError` for invalid declarations, missing or incompatible package choices, an installation still in use, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
 
 `NeedsBasePython` when this call has to rebuild the environment it runs in. `@Install Dependencies Py Script` starts again under the base Python.
 
@@ -152,6 +152,133 @@ Declarations
 ### Raises
 
 `ValueError` for an unknown selection. `InstallDependenciesError` for a missing or incompatible choice or installation.
+
+---
+
+## python_versions
+
+Read the exact Python versions named by one commit in this `@Grove`. Return them by normalized distribution name. A caller already holding a checked installation can compare two choices even when only the declared ranges have changed.
+
+### Use
+
+```
+python_versions(
+	<commit>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+### Raises
+
+`InstallDependenciesError` for an invalid or repeated choice. `ValueError` or `RuntimeError` if the commit or its lock cannot be read.
+
+---
+
+## using_packages
+
+Use as a decorator or in a `with` block to check the installation against this call's commit and keep it in place for the call. Several calls can share it. A service calls the yielded `changing` to learn when to stop taking requests. See `@Install Dependencies - While Packages Are in Use`.
+
+### Use
+
+```
+using_packages(
+	<root>,
+	packages=<packages>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+Defaults to the working folder when the call begins.
+
+##### Positional
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### packages
+
+##### Description
+
+`python` or `npm`.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+Iterator[Callable[[], bool]]
+
+### Raises
+
+`ValueError` for an unknown selection. `InstallDependenciesError` if the installation is changing or fails `## verify_packages`. `OSError` if the folder cannot be locked.
+
+---
+
+## changing_packages
+
+Use a `with` block to hold off new calls and wait for the last user of the installation in this folder. The block runs only once the caller has exclusive use.
+
+### Use
+
+```
+changing_packages(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Iterator[None]
+
+### Raises
+
+`InstallDependenciesError` if the installation is still in use after the wait. `OSError` if the folder cannot be locked.
 
 ---
 

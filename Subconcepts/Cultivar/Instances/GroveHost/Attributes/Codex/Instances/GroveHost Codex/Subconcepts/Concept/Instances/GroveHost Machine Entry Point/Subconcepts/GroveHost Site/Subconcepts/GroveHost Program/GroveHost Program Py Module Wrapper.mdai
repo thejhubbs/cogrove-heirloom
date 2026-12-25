@@ -255,4 +255,4 @@ int
 
 ### Raises
 
-`ValueError` for an invalid declaration and `OSError` if the listener cannot open its port.
+`ValueError` for an invalid declaration. `OSError` if the port or lock is unavailable. `RuntimeError` if the Python installation is changing or fails its check.

@@ -81,6 +81,16 @@ def open_test_grove() -> Callable[[Path], AbstractContextManager[Path]]:
 	return _test_grove
 
 
+@pytest.fixture
+def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
+	# The test process already has the packages. A calendar or schedule
+	# staged with no environment of its own can use them too.
+	import install_dependencies_py_module as deps
+
+	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+
+
 # Give the rules for joining requirements just the sections in a test folder.
 # The collector itself runs in a copy of the `@Grove` with test_grove.
 @pytest.fixture

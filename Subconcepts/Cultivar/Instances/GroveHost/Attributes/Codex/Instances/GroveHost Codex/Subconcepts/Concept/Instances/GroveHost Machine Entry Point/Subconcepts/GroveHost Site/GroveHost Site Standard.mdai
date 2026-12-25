@@ -42,6 +42,8 @@ A `@GroveHost Site` hides dotfiles and every file inside a dot-folder, even thro
 
 At sync, `@GroveHost` checks the declared folder in the latest commit of its `@Grove`. The declaration and password take effect together when Caddy accepts the configuration.
 
+The reader uses the Python packages of the serving `@Heirloom`. Under `@Install Dependencies - While Packages Are in Use` it finishes the current requests and gives up its socket before a change. The `@Operating System Service` starts it again. The reader opens the socket only with the chosen packages in place.
+
 For each page request the reader selects the latest commit in the serving `@Grove` once. It applies `## Declared Folder` again and reads the requested file, links included, from that same commit. A commit during a request takes effect on the next one. Saving, editing or removing files on disk leaves the response alone.
 
 A missing file or an invalid folder gives 404. If the reader is unavailable, Caddy reports the failure. Neither case exposes a draft or an earlier version.

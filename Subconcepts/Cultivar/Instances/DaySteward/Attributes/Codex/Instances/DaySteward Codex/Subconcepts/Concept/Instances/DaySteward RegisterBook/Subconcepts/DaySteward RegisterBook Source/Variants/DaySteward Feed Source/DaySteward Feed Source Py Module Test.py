@@ -11,6 +11,7 @@ import pytest
 import py_bootstrap
 
 import artifact_history_py_module
+import install_dependencies_py_module
 import version_control_repository_py_module
 import daysteward_event_py_module
 import daysteward_feed_source_py_module
@@ -82,7 +83,7 @@ def _record(name: str) -> dict:
 
 
 @pytest.fixture(autouse=True)
-def grove(tmp_path, monkeypatch):
+def grove(tmp_path, monkeypatch, installed_packages):
 	version_control_repository_py_module.start_repository("dev", root=tmp_path)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	monkeypatch.setattr(daysteward_feed_source_py_module, "_root", lambda: tmp_path)
@@ -491,6 +492,16 @@ def test_a_feed_past_the_size_a_feed_is_read_at_is_refused(serve, monkeypatch) -
 	serve(_DENTIST)
 	with pytest.raises(ValueError, match="The feed of Team Calendar is larger than"):
 		daysteward_feed_source_py_module.read_feed("Team Calendar")
+
+
+def test_the_feed_waits_for_its_parser_before_fetching(grove, capsys, monkeypatch) -> None:
+	def unexpected(*args, **kwargs):
+		pytest.fail("Asked for the feed without the packages to read it")
+
+	monkeypatch.setattr(daysteward_registerbook_source_py_module, "_fetch", unexpected)
+	with install_dependencies_py_module.changing_packages(grove):
+		assert daysteward_feed_source_py_script.main(["--source", "Team Calendar"]) == 1
+	assert "changing" in json.loads(capsys.readouterr().out)["error"]
 
 
 def test_the_py_script_prints_where_the_read_is_written(serve, grove, capsys) -> None:

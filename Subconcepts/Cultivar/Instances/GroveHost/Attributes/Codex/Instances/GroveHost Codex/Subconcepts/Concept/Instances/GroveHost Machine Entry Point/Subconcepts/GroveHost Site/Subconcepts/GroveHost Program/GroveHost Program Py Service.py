@@ -14,7 +14,7 @@ def main(argv: list[str] | None = None) -> int:
 			raise ValueError("Expected the service arguments as a JSON list of strings")
 		grovehost_program_py_module.serve(service=args.service, arguments=arguments, port=args.port)
 		return 0
-	except (ValueError, OSError) as exc:
+	except (ValueError, OSError, RuntimeError) as exc:
 		emit_error(str(exc))
 		return 1
 

@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 import artifact_history_py_module
+import install_dependencies_py_module
 import mdai_linter_py_module
 import py_lib_py_module
 import quality_gate_py_module
@@ -67,6 +68,61 @@ def test_a_warning_is_given_and_fails_nothing(monkeypatch: pytest.MonkeyPatch) -
 	payload = quality_gate_py_module.run()
 	assert payload["ok"] is True
 	assert [finding["code"] for finding in payload["findings"]] == ["soft"]
+
+
+# A check that needs a different version cannot give a verdict on this commit.
+def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	deps = install_dependencies_py_module
+	verified: list[str] = []
+	ran: list[str] = []
+
+	def verify(root, *, packages, declarations) -> None:
+		assert root == test_grove
+		verified.append(packages)
+		if packages == "npm":
+			raise deps.InstallDependenciesError("esbuild installed at 0.28.2, locked at 0.28.1")
+
+	def check(name: str, *, packages: tuple[str, ...] = ()) -> Check:
+		return Check(name=name, tier="fast", run=lambda files: ran.append(name) or [], packages=packages)
+
+	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "verify_packages", verify)
+	_gates(monkeypatch, gates={_SHELF: _offering(
+		check("build", packages=("npm",)), check("tests", packages=("python", "npm")),
+		check("lint", packages=("python",)), check("specs"),
+	)})
+	payload = quality_gate_py_module.run(tier="fast")
+	assert not payload["ok"] and ran == ["lint", "specs"]
+	assert sorted(verified) == ["npm", "python"]
+	assert [f["check"] for f in payload["findings"]] == ["build", "tests"]
+	for finding in payload["findings"]:
+		assert finding["path"] == "package-lock.json" and finding["code"] == "packages-unavailable"
+		assert "0.28.2, locked at 0.28.1" in finding["message"] and "install_dependencies_py_script" in finding["message"]
+
+
+# A test may import another package after it starts.
+def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	deps = install_dependencies_py_module
+	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
+
+	def use(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
+		with pytest.raises(deps.InstallDependenciesError, match="still in use"):
+			with deps.changing_packages(test_grove):
+				pytest.fail("The install took the packages away")
+		return []
+
+	_gates(monkeypatch, gates={_SHELF: _offering(
+		Check(name="tests", tier="full", run=use, packages=("python",)),
+		Check(name="specs", tier="fast", run=_gives()),
+	)})
+	assert quality_gate_py_module.run()["ok"]
+	with deps.changing_packages(test_grove):
+		assert quality_gate_py_module.run(tier="fast")["ok"]
+		result = quality_gate_py_module.run()
+	assert not result["ok"]
+	assert [(f["check"], f["path"]) for f in result["findings"]] == [("tests", "requirements.lock")]
 
 
 def test_the_fast_tier_runs_only_fast_checks_and_names_its_tier(monkeypatch: pytest.MonkeyPatch) -> None:
