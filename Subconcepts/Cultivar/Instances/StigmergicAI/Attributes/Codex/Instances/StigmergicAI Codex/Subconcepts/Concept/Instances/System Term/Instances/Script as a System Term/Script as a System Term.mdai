@@ -1,49 +1,48 @@
 # Script as a System Term
 
+A set of instructions a computer runs as one job.
+
 ---
 
 ## Catch
 
-"script", "automate", "automated", "automation", "mechanical", "mechanically"
+"script", "entry point"
 
 ---
 
 ## `@Concept`s
 
-`@Move Files Py Script Wrapper` and each other `@Py Script Wrapper` by its own `@Concept Reference`, where an `@Agent` is told to run one, or is pointed at what its file says: what it takes, and what it answers.
-`@Move Files Py Script` and each other `@Py Script` by its own `@Concept Reference`, where it is what is described: it finds, refuses, reports, runs or ends.
-`@Move Files` and each other `@Concept` by its own `@Concept Reference`, where it is what one does, with nothing said of how it is called.
-`@Py Script`, where it is the `@Facet` that `pycli` runs once, and the sentence holds for each one, or where the file itself is meant.
-`@Py Service`, where it is the `@Facet` that `pycli` starts and that stays up.
-`@Ts Script`, where it is the `@Facet` an editor's extension host loads.
-`@Executable Script`, where it is the `@Facet`, and the sentence holds in each language. Never a script in general.
-`@Executable Source`, where the sentence holds of an `@Executable Script` and an `@Executable Service` alike.
-`@Py Script Probe Cache`, where it is the list `py_bootstrap` registers each one from.
-`@Py CLI`, where it is what finds each one and runs it from the terminal.
-`@Py CLI - Command`, where it is the name of a `@Py Script` or a `@Py Service` that `pycli` takes. In code it is `py_cli_command`.
-`@Command`, where it is what a shell runs by the word typed for it, as `git`, a builtin of the shell, or another program.
-`@Command - Line`, where it is what a shell is given to run once, as one that `git` begins, or one a harness runs.
-`@Py CLI - Command - Line`, where it is one that `pycli` begins, as the `pycli -C` line a refusal prints.
-`@Asset`, where it is the JavaScript of a page, kept as a file of its own.
+`@Move Files` names the work, however someone starts it.
+`@Move Files Py Script Wrapper` tells a caller what the tool takes and returns. A request to run a tool names its `@Py Script Wrapper`.
+`@Move Files Py Script` is what runs. A description of what a tool does when it runs names its `@Py Script`.
+
+`@Executable Script` is an entry point its host runs once for one outcome.
+`@Py Script` is the Python file `pycli` runs once.
+`@Ts Script` is the TypeScript entry point the editor's extension host loads.
+`@Py Service` is what `pycli` starts when the program needs to stay up.
+`@Executable Source` covers an `@Executable Script` and an `@Executable Service` alike.
+`@Py File Standard - Entry point` gives the signature of `main` in a Python file run from the terminal.
+`@Asset` covers a page's JavaScript kept in a file of its own.
+
+`@Py CLI` finds and runs the program from a terminal.
+`@Py Script Probe Cache` lists what `py_bootstrap` registers.
+`@Py CLI - Command` is the name `pycli` takes for a `@Py Script` or a `@Py Service`. In code it is `py_cli_command`.
+`@Command` names what the shell runs, such as `git`.
+`@Command - Line` includes everything the shell is given to run once.
+`@Py CLI - Command - Line` names one such line beginning with `pycli`.
 
 ---
 
 ## Allows
 
-A procedure in general, whether an `@Agent` or code carries it out.
-"automate", "automated", "automation"
-
-As opposed to judgment, as in "by judgment rather than mechanically".
-"mechanical", "mechanically"
-
-The words of another program, as `[project.scripts]`, the `scripts` of a `package.json`, and `.venv/Scripts`.
+Another program's own terms, such as `[project.scripts]`, the `scripts` of a `package.json` and `.venv/Scripts`.
 "console script", "user scripts"
 
-"JavaScript" or "PowerShell" for code in one of those, "file" for one file of code, and "writing system" for an alphabet.
+“JavaScript” or “PowerShell” for code in one of those languages, “file” for one file of code and “writing system” for an alphabet.
 
 ---
 
 ## Watches
 
-A script that is no `@Facet`: one from outside `@The System`, as the `ledger.py` someone drops into a folder, or one written for one use.
+An outside script such as a `ledger.py` someone drops into a folder, or a script written for a single use, can take its ordinary name.
 "script"
