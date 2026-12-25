@@ -7,7 +7,7 @@ Replace localdb.db with a LocalDb Data Backup snapshot.
 ## Use
 
 ```
-pycli localdb_data_restore_py_script
+pycli grovedb_data_restore_py_script
 	--snapshot <Snapshot name or path>
 ```
 
@@ -40,5 +40,5 @@ str
 ## Invocation
 
 ```
-pycli localdb_data_restore_py_script --snapshot localdb-20261030.db
+pycli grovedb_data_restore_py_script --snapshot localdb-20261030.db
 ```
