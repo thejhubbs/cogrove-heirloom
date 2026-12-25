@@ -142,6 +142,8 @@ def _unescaped(key: str) -> str:
 
 
 class _Systemd:
+	reader_socket_mode = 0o660
+
 	@staticmethod
 	def key(kind: ServiceKind, *, grove: Path) -> str:
 		return _escaped(grove.relative_to(kind.orchard).as_posix())
@@ -388,6 +390,8 @@ def _profile(*, reads: Sequence[Path], writes: Sequence[Path]) -> str:
 
 
 class _Launchd:
+	reader_socket_mode = 0o600
+
 	@staticmethod
 	def key(kind: ServiceKind, *, grove: Path) -> str:
 		return _escaped(grove.relative_to(kind.orchard).as_posix())
@@ -592,6 +596,10 @@ def _at(install_file: tuple[str, str, str], *, system_folder: Path | None) -> di
 
 def install_files(kind: ServiceKind, *, user: str, system_folder: Path | None = None) -> list[dict]:
 	return [_at(install_file, system_folder=system_folder) for install_file in _way().install_files(kind, user=user)]
+
+
+def reader_socket_mode() -> int:
+	return _way().reader_socket_mode
 
 
 def reader_file(

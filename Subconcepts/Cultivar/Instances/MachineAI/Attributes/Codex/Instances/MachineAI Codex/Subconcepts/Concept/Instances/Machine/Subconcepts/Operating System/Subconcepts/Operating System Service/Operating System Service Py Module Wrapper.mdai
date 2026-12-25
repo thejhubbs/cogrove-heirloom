@@ -187,6 +187,28 @@ As `install_files` raises.
 
 ---
 
+## reader_socket_mode
+
+The file mode to use on the socket shared by a reader and the service that asks it for files. Under systemd the accounts share a group. Under launchd they are the same account.
+
+### Use
+
+```
+reader_socket_mode()
+```
+
+### Returns
+
+#### Type
+
+int
+
+### Raises
+
+`@Operating System Py Module Wrapper - OperatingSystemError` where there is no way to run a reader.
+
+---
+
 ## reader_file
 
 Return the one file that runs a reader from the serving `@Heirloom` as `{name, path, text}`. Its `@Operating System Service - View` opens the `@Orchard` for reading and the cache of the serving `@Heirloom` for writing.

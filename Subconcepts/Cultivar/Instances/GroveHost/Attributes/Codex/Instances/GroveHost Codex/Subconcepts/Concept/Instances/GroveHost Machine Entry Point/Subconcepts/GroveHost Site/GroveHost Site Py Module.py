@@ -6,7 +6,6 @@ import os
 import re
 import signal
 import socket
-import sys
 import tempfile
 import urllib.parse
 from collections import deque
@@ -20,6 +19,7 @@ import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import artifact_history_py_module
 import mdai_file_py_module
+import operating_system_service_py_module
 import orchard_py_module
 import py_lib_py_module
 import version_control_py_module
@@ -448,7 +448,7 @@ def serve() -> None:
 		try:
 			# On systemd the reader runs with Caddy's group. On launchd
 			# both ends run under the same account.
-			path.chmod(0o600 if sys.platform == "darwin" else 0o660)
+			path.chmod(operating_system_service_py_module.reader_socket_mode())
 			config = uvicorn.Config(_app(orchard), access_log=False, lifespan="off", ws="none", proxy_headers=False)
 			# Uvicorn raises the stop signal again after the last request.
 			# Let Python finish the cleanup before this process goes away.
