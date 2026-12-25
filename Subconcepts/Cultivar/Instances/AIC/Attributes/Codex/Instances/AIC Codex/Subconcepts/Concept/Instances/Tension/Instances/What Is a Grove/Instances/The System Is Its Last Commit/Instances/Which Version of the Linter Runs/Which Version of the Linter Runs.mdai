@@ -24,7 +24,7 @@ Awaiting plan review
 
 ### Status Holds Until
 
-Take up `@Which Version of a Command Runs` first. Once both callers can start from the chosen commit with drafts still in the folder, review the proposed passes against that result.
+Review `### First Pass, Check the Chosen Files`. Both callers now bring a copy of the chosen commit. Can the checks use it while the author keeps a draft open?
 
 ---
 
@@ -58,17 +58,17 @@ Under `@Linter - Contract`, the `@Linter` reports findings through the `@Quality
 
 ### The Linter Checks Itself
 
-Both `pycli` and the call in `@Py CLI - Extension Consumer Contract` go through `py_entry.py`. `@Quality Gate Py Module Wrapper - discover_instances` finds `@Py Gate` through the committed view of `@System Probe`. Then `_load` in `@Quality Gate Py Module` imports `@Py Gate Py Module` from the working folder. That brings in `@Py Linter Py Module` from the same folder.
+In `Py Linter Py Module.py`, let `_positional_overflow` take two positional parameters. In the same file raise the limit from `count > 1` to `count > 2`. Save both changes.
 
-In a `@Trial Work Grove`, we let `_positional_overflow` take two positional parameters. Both calls reported the extra parameter under `@Py Linter - Coverage - Named Arguments`. Changing `count > 1` to `count > 2` in that same file and saving cleared the finding in both runs.
+Through the launcher in `@Py CLI - Install` and the one in `@Py CLI - Extension Consumer Contract`, `@Py Gate` still reports the extra parameter. The committed rule allows one. Restore only the parameter list and the finding clears. Both runs used the same commit.
 
-With both edits still on disk, we loaded just `@Py Linter Py Module` from the commit. The finding came back. Undoing only the change to the parameters cleared it.
+The rule came from the commit. The file it checked came from the working folder. Which files should the verdict describe?
 
 ### One Exception in Two Places
 
 `@Linter Py Module Wrapper - run_linter - Arguments Table - config` gives the installed tool its committed settings and the writer's saved files. `@Mdai Linter Py Module Wrapper - lint_ecosystem` checks a saved `@System Term` for conflicts while `@Check for Forbidden Words` applies its committed wording.
 
-Adding `library branch` to `@Branch as a System Term - Allows` cleared the warning in `The library branch is open.` only after commit. Making the same exception in `@Check for Forbidden Words Py Module` cleared it on save. Both kept the warning in `Which branch carries the change?`
+Adding `library branch` to `@Branch as a System Term - Allows` cleared the warning from `@Check for Forbidden Words` in `The library branch is open.` only after commit. What should each reader see between the save and the commit?
 
 ### Which Names the Check Can See
 
@@ -100,11 +100,17 @@ Committing the section left the modification times of all those files unchanged.
 
 ## Plan
 
-Check a separate copy of the chosen commit. Waiting for a clean folder lets an unrelated draft hold up every writer, and a draft can come and go between checks of the folder. Keep the clean folder condition for `@Make a Landing`.
+Check the files of the chosen commit. Waiting for a clean folder lets an unrelated draft hold up every writer, and a draft can come and go between checks of the folder. Keep the clean folder condition for `@Make a Landing`.
 
 ### What the Check Needs
 
-`@Which Version of a Command Runs` asks how both the terminal and the editor can run committed code in a `@Grove` with drafts. The check needs to know which commit the call chose, read its files and leave the result in the original folder. How to match installed tools to the commit remains open under `@The System Is Its Last Commit`.
+Under `@Py File Standard - Folder Root`, both the terminal and the editor give the running `@Quality Gate` three answers in `py_bootstrap`.
+
+- `GROVE_FOLDER_ROOT` is where the author works and the result belongs.
+- `CALL_COMMIT` identifies the version chosen at the start of this call.
+- `CODE_FOLDER` already holds a temporary copy of that commit’s files.
+
+Try that copy before making another. Python still imports from it until the call ends. Which checks can use it as it stands, and which need their own place to write? Matching installed tools to the commit remains open under `@The System Is Its Last Commit`.
 
 ### First Pass, Check the Chosen Files
 

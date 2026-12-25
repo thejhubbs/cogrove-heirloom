@@ -16,7 +16,7 @@ High
 
 ### Plan Status
 
-Editor change proposed
+Checks outlined for new calls
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Take up the editor caller in `@Which Version of a Command Runs`. With two copies open, can the editor keep the active file’s `@Grove` even when one of its folders is missing on disk?
+Follow `@Which Version of a Command Runs - Plan - Fifth Pass, Start a New Call`. When one `@Grove` starts a call in another, whose settings does it read and where does the result go?
 
 ---
 
@@ -50,13 +50,11 @@ A `@Grove - Path` starts at the root of the chosen folder. Under `@Py File Stand
 
 ## The Collision
 
-Open the `@Grove - Primary` and a `@Work Grove` called `pocket` in the same editor window. In `pocket`, move `Subconcepts/` aside without committing. Leave `pocket/Heirloom Grove.mdai` in view and ask for the full `@Quality Gate`.
+From the `@Grove - Primary`, ask `@Prepare an Agent` to work in a `@Work Grove` called `pocket`. Both can have the same name, commit and code. Only the folder tells us whose `@User Profile` to open and where to leave the bundle.
 
-`@Cultivar Ts Module Wrapper - findGroveFolderRoot` looks for `Subconcepts/Cultivar/Instances/`. Its search passes through `pocket` and finds the enclosing `@Grove - Primary`. By the time Python starts, the editor has already asked to check the wrong folder.
+Move `py_entry.py` aside in `pocket`. An older installed launcher walked up to the `@Grove - Primary` and wrote the bundle there. `@Create a Grove Py Module Wrapper - run_py_script` starts in the right folder. It tries to open the missing file directly, so the call cannot start.
 
-An older installed launcher can make the same mistake if the author moves `py_entry.py` or `py_bootstrap.py`. In a trial, `@Prepare an Agent` succeeded with the profile of the `@Grove - Primary` and wrote the bundle there.
-
-What should the editor do when it knows which file is active but cannot find the files it needs in that worktree?
+What has to travel from one call to the next so the second one can work in `pocket` even with that file missing?
 
 ---
 
@@ -64,13 +62,11 @@ What should the editor do when it knows which file is active but cannot find the
 
 ### Choose the Folder and Its Commit Together
 
-The launcher in `@Py CLI` stops at the nearest `@Version Control Worktree` and reads its committed entry. A `@Tended Codebase` has its own history too. If its commit has no recognizable entry, the launcher stops there.
+`@Py CLI - Grove Resolution` stops at the nearest `@Version Control Worktree`. `@Cultivar Ts Module Wrapper - findGroveFolderRoot` uses the same boundary. The copy under `@Grove - Cache` belongs to the worktree that holds it.
 
-Stop the editor’s search at that boundary too. In a simulated window this left `pocket` without an index until `Subconcepts/` returned. It also kept the editor from recognizing the temporary copy below as another `@Grove`.
+Under `@CoGrove IDE Extension Standard - The Verdict Is in View - Run on Request`, the editor checks `pocket` while a file there is active. If `Subconcepts/` is missing, the check stops. Closing the last document lets the editor use the first `@Grove` in the window.
 
-Then `activeRoot` in `CoGrove IDE Extension Startup Ts Module.ts` tried the first folder in the window. The request still went to the `@Grove - Primary`. Reserving that fallback for a window with no active document stopped the request. Restoring `Subconcepts/` let the same request reach `pocket` again.
-
-Try the first `@Grove` in the window only when there is no active document. If the active file has no identifiable `@Grove`, explain why the check cannot start.
+Give the next call the destination folder. Let its launcher find the commit there. The caller’s import path would lead back to the copy it is still using.
 
 ### Give the Code a Place Inside the Chosen Folder
 
@@ -84,7 +80,7 @@ pocket/
         Subconcepts/
 ```
 
-Under `@Py File Standard - Folder Root`, `CODE_FOLDER` is the copy. `GROVE_FOLDER_ROOT` is `pocket`. To read `@User Profile`, take the path of the `@Concept` relative to the copy and open its `@Artifact` at that path in `pocket`. A bundle from `@Prepare an Agent` stays in `pocket` after the copy is gone.
+Under `@Py File Standard - Folder Root`, `GROVE_FOLDER_ROOT` is `pocket`, `CALL_COMMIT` identifies the chosen version and `CODE_FOLDER` holds its files. To read `@User Profile`, take the path of the `@Concept` relative to the copy and open its `@Artifact` at that path in `pocket`. A bundle from `@Prepare an Agent` stays in `pocket` after the copy is gone.
 
 `@Py Lib Py Module Wrapper - CommittedFiles` keeps the chosen commit even if a newer one arrives during the call. Asking `@Version Control` for the current commit still gives the latest answer. A reader in a different worktree uses that worktree’s own history.
 
@@ -94,8 +90,6 @@ Under `@Py File Standard - Folder Root`, `CODE_FOLDER` is the copy. `GROVE_FOLDE
 
 ## Checks
 
-Move `py_entry.py`, `py_bootstrap.py` and `Subconcepts/` aside one at a time in a nested `@Trial Work Grove` with both folders open in a live editor. Ask for the full `@Quality Gate` while viewing a file from `pocket`, then with no active document. Where does each request go? Can a temporary copy under `.cache/` pass for another `@Grove`?
+Give `pocket` its own `@User Profile`. Move its saved `py_entry.py` aside. Ask `@Create a Grove Py Module Wrapper - run_py_script` to start `@Prepare an Agent` there. Check the profile in the bundle, where it was written and whether the first call kept its original working folder.
 
-Start from a subfolder, from elsewhere with `pycli -C` and from the editor. Does each call keep its folder through a change of interpreter and dispatch? Move the whole `@Grove` and try again.
-
-Give a second copy of the same `@Grove` its own `@User Profile`. Can `@Create a Grove Py Module Wrapper - run_py_script` prepare that copy with its own settings and leave the first call working in its original folder?
+Move the whole destination under `@Create a Grove Py Module Wrapper - plant - Move Test`. Can the new call find it without relying on an earlier installation of `pycli`?

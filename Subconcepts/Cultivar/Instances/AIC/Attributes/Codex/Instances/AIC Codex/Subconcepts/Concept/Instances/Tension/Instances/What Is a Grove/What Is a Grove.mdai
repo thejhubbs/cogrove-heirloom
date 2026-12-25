@@ -50,9 +50,9 @@ Open `pocket/Heirloom Grove.mdai`. Whose `@Spec` is it?
 
 In `@The Grove Root as a Concept Folder`, `@System Probe` finds the file and assigns it to `@Grove`, the `@Concept` that describes every `@Grove`. It finds no `@Concept` named `Heirloom Grove`.
 
-In `@Which Grove a Command Works In`, we asked `@Prepare an Agent` to work in `pocket`. To try the promise of `@The System Is Its Last Commit`, we copied the files of the latest commit into a temporary folder inside `pocket` and ran the code from there. The editor’s folder lookup recognized that folder as a third `@Grove`.
+Under `@Which Grove a Command Works In`, the running code has its own copy of `Heirloom Grove.mdai` under `@Grove - Cache`. Open that file in the editor and ask for the `@Quality Gate`. The check runs in `pocket`.
 
-All three folders held `Heirloom Grove.mdai`. How can `@The System` recognize one application, two places to work on it and a temporary copy of its code?
+All three folders hold `Heirloom Grove.mdai`. How can `@The System` recognize one application, two places to work on it and a temporary copy of its code?
 
 ---
 
@@ -64,12 +64,10 @@ Try answering three questions separately.
 2. Which copy did we choose? `@Which Grove a Command Works In` follows that choice through reading a profile and writing the result.
 3. Which version runs? `@The System Is Its Last Commit` asks how the chosen copy can supply the instructions while the author keeps editing.
 
-In `@Which Version of a Command Runs - Plan - The First Read`, the caller chose a folder and a commit. It only had to know how to start one file from that commit. The `@Grove` could change its own startup rules without reinstalling the caller.
+Try `@Which Version of a Command Runs - Plan - The First Read` with `@Assemble Files`. Commit a different default in `pocket`. The next call there uses the new default. The application and working folder are the same. Open the file in the `@Grove - Primary` instead and the folder changes. That copy still uses its own default.
 
 ---
 
 ## Checks
-
-Change a default for `@Assemble Files` in `pocket` and commit it there. Which of the three answers changed? Which would change if we opened `Heirloom Grove.mdai` in the `@Grove - Primary`?
 
 Suppose both copies of the `@Heirloom` have the same name and commit. What tells us which one serves the `@Orchard`? Can the same answers explain `@Which Version GroveHost Serves` when a page changes in the working copy alone?
