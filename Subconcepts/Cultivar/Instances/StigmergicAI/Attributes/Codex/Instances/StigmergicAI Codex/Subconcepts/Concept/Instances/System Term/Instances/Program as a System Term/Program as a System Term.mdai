@@ -6,7 +6,7 @@ Software put together to do a job, on its own or as part of something larger.
 
 ## Catch
 
-"program", "software", "process", "system", "application", "app", "package", "project", "codebase", "repository", "repo", "grove", "cultivar"
+"program", "software", "process", "system", "application", "app", "site", "website", "package", "project", "codebase", "repository", "repo", "grove", "cultivar"
 
 ---
 
@@ -22,6 +22,13 @@ Software put together to do a job, on its own or as part of something larger.
 `@Work Grove` is a copy for one piece of work.
 `@Trial Work Grove` is a copy for trying something out and discarding it.
 `@Heirloom` is the application the others start from.
+
+`@Web Builder Site` is what a `@Grove` builds for the web, including its pages and routes.
+`@Web Builder Site - Starter Site` supplies the first files of a new `@Web Builder Site`.
+`@Orchard Directory Web Builder Site` lists the applications in an `@Orchard`.
+`@GroveHost Site` determines what opens at a web address and who can see it, even when all it serves is a folder of files.
+`@GroveHost Program` answers requests that need a running service.
+`@GroveHost Machine Entry Point - Site Config` is the file that tells the web server what to serve at one address.
 
 `@Version Control Repository` holds a codebase and its history.
 `@Tended Codebase` is a project a `@Grove` looks after but someone else owns.
@@ -44,6 +51,14 @@ A program in general, a process running on a computer or software from elsewhere
 A tool can take the name of a `@Concept` as an argument.
 "--parent-concept cultivar"
 
+A website from elsewhere can take its ordinary name. Caddy calls the part of its configuration for one address a `site block`. Python has its own names for where packages are installed.
+"website", "site block", "site-packages", "user site"
+
+An `@Mdai Heading` or a check can name `@GroveHost Machine Entry Point - Site Config`. File names such as `site.js` and `site.css` keep their spelling, as does the path to `@GroveHost Machine Entry Point - Site Config - Folder`.
+"Site Config"
+
+“Place” or “location” for a point in code or text.
+
 ---
 
 ## Watches
@@ -55,4 +70,4 @@ Choose the most specific name that covers the whole claim. In `@Grove Charter - 
 
 ## Forbids
 
-"grove", "cultivar"
+"grove", "cultivar", "site", "call site", "import site"
