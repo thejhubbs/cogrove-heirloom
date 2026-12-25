@@ -236,6 +236,8 @@ def _render_probe_cache_file(
 
 	# Call the probe based on the filter.
 	probe_kwargs = translate_filter(probe_filter)
+	if "read" in probe_kwargs:
+		raise ValueError(f"{declaration_path} needs only filters. The template chooses what to read. Omit --read.")
 	probe_result = probe_system(**probe_kwargs, system_probe_records=system_probe_records)
 
 	# An output is committed, and an `@Artifact` never is.

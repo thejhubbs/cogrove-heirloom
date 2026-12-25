@@ -469,8 +469,15 @@ def test_each_filter_is_a_flag_of_the_py_script_wrapper() -> None:
 	flags = {argument.id for argument in py_script_wrapper.mdai_table("Arguments Table").rows}
 	flags.remove("refresh-ts-paths")  # A request to write the map uses the whole scan.
 	assert {flag.replace("-", "_") for flag in flags} == filters
-	for flag in flags - {"on-disk", "read"}:
+	for flag in flags - {"on-disk"}:
 		assert set(system_probe_py_module.translate_filter(f"--{flag} x")) == {flag.replace("-", "_")}
+
+
+def test_a_reading_can_come_before_or_after_the_filters() -> None:
+	for flags in ("--facet router --read text", "--read text --facet router"):
+		assert system_probe_py_module.translate_filter(flags) == {"read": "text", "facet": ["router"]}
+	with pytest.raises(RuntimeError, match="one --read"):
+		system_probe_py_module.translate_filter("--read definition --read text")
 
 
 # ...But a flag is not one the probe takes.
@@ -483,6 +490,8 @@ def test_an_unknown_flag_is_refused() -> None:
 def test_a_flag_with_no_value_is_refused() -> None:
 	with pytest.raises(RuntimeError, match="requires a value"):
 		system_probe_py_module.translate_filter("--facet")
+	with pytest.raises(RuntimeError, match="requires a value"):
+		system_probe_py_module.translate_filter("--name-glob --read text")
 
 
 # facet_choices

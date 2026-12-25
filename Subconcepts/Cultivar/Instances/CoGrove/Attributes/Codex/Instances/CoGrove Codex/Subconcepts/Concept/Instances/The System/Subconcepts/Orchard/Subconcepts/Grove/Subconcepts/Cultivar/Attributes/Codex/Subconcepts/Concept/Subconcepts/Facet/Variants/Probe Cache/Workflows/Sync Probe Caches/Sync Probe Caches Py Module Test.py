@@ -212,6 +212,12 @@ def _declaration(tmp_path: Path, *, probe_filter: str = "--facet spec", extra_fi
 	return path
 
 
+def test_the_template_chooses_what_to_read(tmp_path: Path) -> None:
+	declaration = _declaration(tmp_path, probe_filter="--facet spec --read text")
+	with pytest.raises(ValueError, match="Omit --read"):
+		sync_probe_caches_py_module._render_probe_cache_file(declaration_path=declaration, system_probe_records=[])
+
+
 def test_an_output_without_a_root_name_sits_beside_its_declaration(tmp_path: Path) -> None:
 	declaration = _declaration(tmp_path)
 

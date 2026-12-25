@@ -327,7 +327,7 @@ list[dict]
 
 ## translate_filter
 
-A CLI-style filter string translated into `probe_system` keyword arguments. Repeatable flags accumulate into lists; an unknown flag or a missing value raises `RuntimeError`.
+Translate the filters and optional `--read` of `@System Probe Py Script Wrapper` into keyword arguments for `## probe_system`. Repeatable flags accumulate into lists. An unknown flag, a missing value or a second `--read` raises `RuntimeError`.
 
 ### Use
 
@@ -343,7 +343,7 @@ translate_filter(
 
 ##### Description
 
-The flags of `@System Probe Py Script Wrapper` as one string, as a `@Command - Line` holds them, such as `--facet spec --parent-concept "AI Worldview Tenet"`. A value with a space is quoted, as in a shell.
+Give the arguments as one string, quoting a value that holds spaces as in `--facet spec --parent-concept "AI Worldview Tenet" --read definition`. The caller chooses the scan. Leave out `--on-disk` and `--refresh-ts-paths`.
 
 ##### Positional
 

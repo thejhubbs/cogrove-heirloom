@@ -517,7 +517,7 @@ def test_a_single_commit_supplies_every_reading(test_grove: Path, monkeypatch) -
 
 
 def test_the_autoload_list_can_request_another_group(test_grove: Path) -> None:
-	flags = '--name-glob "Shop Guide" --read text'
+	flags = '--read text --name-glob "Shop Guide"'
 	guide = "# Shop Guide\n\nFind us on the square.\n"
 	_write(test_grove, rel="Shop Guide.mdai", text=guide)
 	_add_reading(test_grove, line=f"`@System Probe` `{flags}`")
@@ -525,7 +525,8 @@ def test_the_autoload_list_can_request_another_group(test_grove: Path) -> None:
 
 
 @pytest.mark.parametrize(("line", "problem"), [
-	("`@System Probe` `--facet router`", "Invalid entry"),
+	("`@System Probe` --facet router --read text", "Invalid entry"),
+	("`@System Probe` `--facet router`", "Choose --read"),
 	("`@System Probe` `--facter router --read text`", "--facter"),
 	("`@System Probe` `--on-disk --read text`", "--on-disk"),
 	("`@System Probe` `--facet router --read title`", "title"),

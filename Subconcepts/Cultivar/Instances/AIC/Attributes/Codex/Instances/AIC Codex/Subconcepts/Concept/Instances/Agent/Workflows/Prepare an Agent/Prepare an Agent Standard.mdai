@@ -8,7 +8,7 @@ Does every `@Agent` need this material to understand `@The System`, find its way
 
 Give each reading a line in `@Prepare an Agent Py Script Wrapper - Autoload`. Name a file with its `@Concept Reference`. Where one section suffices, include its `@Mdai Heading`.
 
-When every file in a group qualifies, follow `@System Probe` on the same line with the filters and a final `--read definition` or `--read text` together in backticks. Choose `--read definition` when the `@Mdai Definition` alone tells an `@Agent` what it needs. Each new match joins the bundle on commit.
+When every file in a group qualifies, follow `@System Probe` on the same line with the filters and `--read definition` or `--read text` together in backticks. Choose `--read definition` when the `@Mdai Definition` alone tells an `@Agent` what it needs. Each new match joins the bundle on commit.
 
 ---
 

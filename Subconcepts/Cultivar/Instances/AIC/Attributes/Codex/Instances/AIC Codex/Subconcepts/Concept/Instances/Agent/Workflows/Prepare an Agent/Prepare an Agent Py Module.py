@@ -151,14 +151,15 @@ def _bundled_files(source: CommittedFiles) -> _BundleFiles:
 			stem, headings = concept_reference_py_module.split_mdai_heading_path(name)
 			text = source.read_text(source.named(f"{stem}.mdai"))
 			value = _part(text, mdai_heading_path=headings) if headings else text
-		elif reading := re.fullmatch(r"`@System Probe`\s+`(([^`]+) --read ([^\s`]+))`", line):
-			name, filters, field = reading.groups()
-			if records is None:
-				records = system_probe_py_module.scan_system_probe_records(files=shared, artifacts={}, include_text=True)
+		elif reading := re.fullmatch(r"`@System Probe`\s+`([^`]+)`", line):
+			name = reading.group(1)
 			try:
-				value = system_probe_py_module.probe_system(
-					system_probe_records=records, read=field, **system_probe_py_module.translate_filter(filters),
-				)
+				options = system_probe_py_module.translate_filter(name)
+				if "read" not in options:
+					raise ValueError("Choose --read definition or --read text")
+				if records is None:
+					records = system_probe_py_module.scan_system_probe_records(files=shared, artifacts={}, include_text=True)
+				value = system_probe_py_module.probe_system(system_probe_records=records, **options)
 			except (ValueError, RuntimeError) as exc:
 				raise RuntimeError(f"Cannot read {line} in `## Autoload`: {exc}") from exc
 		else:

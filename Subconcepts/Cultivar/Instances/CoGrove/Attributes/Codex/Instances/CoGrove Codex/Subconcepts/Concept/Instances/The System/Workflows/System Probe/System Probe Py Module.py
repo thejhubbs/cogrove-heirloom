@@ -742,6 +742,7 @@ _FILTER_FLAG_MAP: dict[str, str] = {
 	"--parent-concept": "parent_concept",
 	"--name-glob": "name_glob",
 	"--filetype": "filetype",
+	"--read": "read",
 }
 
 
@@ -756,7 +757,9 @@ def translate_filter(filter_string: str) -> dict:
 				f"unrecognized filter flag {tok!r} in filter string {filter_string!r}"
 			)
 		kwarg_key = _FILTER_FLAG_MAP[tok]
-		if i + 1 >= len(tokens):
+		if kwarg_key == "read" and "read" in kwargs:
+			raise RuntimeError("Choose one --read value")
+		if i + 1 >= len(tokens) or tokens[i + 1].startswith("--"):
 			raise RuntimeError(
 				f"filter flag {tok!r} requires a value in filter string {filter_string!r}"
 			)
