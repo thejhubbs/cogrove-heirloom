@@ -10,6 +10,12 @@ A test of whether something meets a requirement.
 
 ---
 
+## Earns Its Place
+
+`Test the update.` An `@Executable Test` gives the next developer a way to catch the same fault. It can pass while the server still runs the old version. To verify what reached the server, `@Sync a Remote Machine Skill - The Steps - Verify the Deployment` asks the reader to try each affected feature on the `@Remote Machine`.
+
+---
+
 ## `@Concept`s
 
 `@Workflow Standard - Verb Table - Check` gives the verb for an action that reports pass or fail.
