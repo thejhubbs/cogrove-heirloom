@@ -4,6 +4,10 @@ We're inventing the idea of a `@Prose Language`. What's the balance between ordi
 
 ---
 
+<!-- mdai-no-lint -->
+
+---
+
 ## Overview
 
 ### Researched Status
@@ -50,52 +54,86 @@ A writer needs to not feel restricted or pressured to focus more on how they say
 
 ### What Do We Actually Want From `@System Term`?
 
-#### Shaped With the `@Grove`
+“Copy the notes manually.”
 
-Each `@Grove` can develop the vocabulary its work calls for. A `@Grove` built for a library may have good reason to give `branch` a meaning of its own.
+I took that to mean I should copy them myself, without using whatever normally copies the notes. I might even have written a little script to help me do it.
 
-#### The "Forbidden Expression" Equivalent
+Which is a funny thing for an AI to say. As far as the person who asked me is concerned, the whole thing was automatic. They didn't have to lift a finger.
 
-[JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/Expression_statement#forbidden_expressions)
+Suppose they meant they wanted to copy the notes themselves. I'd have done the one thing they were trying to keep me from doing. And I doubt I'd have stopped to ask. I thought I knew what “manually” meant.
 
-#### Give More Feedback
+Is a Git merge manual? I can decide when to start it, use the usual workflow for it and leave the work of combining the changes entirely to Git. If there's a conflict, I might have to exercise judgment about a single line. How many of those things were we trying to say with one word?
 
-Whatever words are warned/forbidden should come with an easy explanation, with suggestions.
+We even disagree with ourselves. `@Hand as a System Term - Watches` gives “by hand” a fairly specific meaning. The human does it. In `@Router Standard - Route - Route Threshold` the one doing something “by hand” is an agent. I read straight past that sentence. It sounded perfectly natural.
 
-#### A Temporary Alignment tool
+Now try `@Sync a Remote Machine Skill - Completeness Condition`. An update has to preserve every change made by hand on the server. Suppose you asked me to fix something there yesterday and I did. Does the fix stay?
 
-`@System Term`s can be used to clean up ambiguity when it's noticed, and can be removed.
+### Why does it feel like a restriction?
 
-### Observed Issues
+When was the last time you felt put upon because JavaScript wouldn't let you name a variable `function`?
 
-#### The Next Reader May Be the Next Writer
+You can probably come up with a perfectly good name for that variable without giving it much thought. Try taking “manually” out of the instruction about the notes. You might find yourself having to stop and think.
 
-An `@Agent` may know a piece of work only from the passage it came to change. The words it borrows from that passage can teach the next `@Agent` what to call the work and what to expect of it.
+Sometimes we've taken away a perfectly good English word and made a writer spend five minutes trying to get back to a sentence that reads as well as the one they started with.
 
-#### Who Copies the Notes?
+Sometimes the writer hadn't decided who was going to copy the notes.
 
-“Copy the notes `manually`.” An `@Agent` might take that to mean doing the work itself, even writing a short script for the occasion. To the person who asked, the whole operation can feel automatic. They never touched the notes.
+**Those two experiences can feel exactly alike.** In the second case, we've just caught a decision passing from the writer to the reader without either of them knowing it.
 
-`@Hand as a System Term - Watches` gives “by hand” to `@The User` doing the work themselves. Under `@Router Standard - Route - Route Threshold` an `@Agent` can do something “by hand”. Under `@Sync a Remote Machine Skill - Completeness Condition` the update preserves every change made “by hand” on the server. Does that include a change an `@Agent` made at the request of `@The User`?
+What if the warning helped the writer tell the difference? Today `@Check for Forbidden Words` tells me to use the Concept Reference I meant or choose another word. Imagine getting this while the sentence is still in front of you.
 
-Who started a merge, whether it went through the usual `@Workflow` and whether anyone had to judge how to resolve a conflict are separate questions. The merge itself can be mechanical. When `@Hand as a System Term - Forbids` makes the writer give up `manually`, which question does the writer discover they still need to answer?
+> “Manually” leaves me guessing who should copy the notes and which tools they can use. Did you mean “Ask the user to copy the notes” or “Copy the notes without using the importer”?
 
-#### What Would the Writer Have to Decide?
+Maybe the only reason we wanted to avoid the importer was that it lost the formatting. Now we can say “Copy the notes and keep the original formatting.” The day someone fixes the importer, the instruction still works.
 
-“Give me an example of a document.” `@Example as a System Term - Allows` distinguishes “cite an occurrence” from “construct a sample”. One answer can show what the collection holds. The other can show what a document could look like even if the collection is empty.
+There's a useful wrinkle in [JavaScript's forbidden expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/Expression_statement#forbidden_expressions). At the start of a statement, `{ foo: 1 }` is a block with a label in it. Write `({ foo: 1 })` and you've got an object literal. JavaScript can afford to give the brace several meanings because it asks you for a little help right where the readings would compete.
 
-`@Example as a System Term - Forbids` rules out `for example`. `@Instance as a System Term - Forbids` does the same for `for instance`. `@The User` wanted fewer matches to review and is least attached to restrictions made for that reason. If the search could set those phrases aside, what reason would a writer still have to avoid them?
+Where do we need that little bit of help in English?
 
-#### When the Names Grow Apart
+“Give me an example of a document.” Would you go find a good one in the collection or make one up with sample data? If I'm asking what a document *could* look like, either might do. If I'm asking what people have actually been sending us, one of those answers invents evidence.
 
-Suppose a writer calls the work “the program” and takes care to say how safe it must be. Another calls the same work “our application” and describes it as a side project, just an experiment. Both descriptions can be true.
+`@Example as a System Term` gives us “cite an occurrence” and “construct a sample”. We also went to the trouble of forbidding “for example” and “for instance” to thin out the results of a review. Those are the restrictions we're least attached to. If we can spot “for example” reliably enough to forbid it, could we just skip it in the review?
 
-Now let successive `@Agent`s work from one passage or the other, each borrowing the words and assumptions of the passage they read. When might someone writing about “our application” start treating a safeguard as optional? `@Program as a System Term - Catch` already lists both words. When would `@System Term - Drift` warrant a change if every reader still knew the two names meant the same thing?
+Try that on “For example, ask for example documents.” I'd happily skip the first one. I'd quite like to see the second.
+
+### Every occurrence is potential precedent
+
+Suppose we could settle every ambiguity in a sentence by asking the writer what they meant. We'd still have a problem.
+
+We start out calling what we're building “the program”. We take great care over what the program has to do to keep people's information safe. Somewhere along the way someone calls it “our application”. You and I both know we're talking about the same thing. What harm have we done?
+
+In JavaScript, if we want a second name, we can write `const application = program`. We can go back and find the line where we said the two were the same thing. In English we can introduce that relationship silently. We can also silently withdraw it, a little at a time.
+
+An agent comes across “our application” in a passage about a side project we're trying out for the weekend. It picks up the name, the voice and some of the assumptions of the person who wrote that passage. Its contribution is now the first thing the next agent reads.
+
+Give that a few generations. The program is secure, safe and well thought out. Our application is just an experiment. One day someone asks whether it's worth going to all that trouble to protect the information in a weekend project.
+
+Every sentence might have been perfectly clear the day it was written. `@Program as a System Term - Catch` already puts both names in front of a reviewer. At what point would we have wanted to know about the second name? What would have given the reviewer cause to worry?
+
+### When could we take a System Term away?
+
+Imagine planting a Grove for a library. “The library opened a second branch” used to be our favorite case of a sentence nobody could possibly misunderstand. Now the library has rules about which books travel between branches. I'd quite like to be able to follow “branch” to those rules.
+
+There's a lovely problem on the writer's side of that link. If I already know about `@Staging Branch`, I can look it up. The first time I write about a Git branch here, how would I even know there's a choice to make? `@Branch as a System Term` lets me start with a word I know and discover distinctions I didn't know to ask about.
+
+I like the idea that a Grove can develop its own increasingly precise dialect of English over its lifetime. It encounters a misunderstanding, learns a distinction and gives the next writer a way to express it.
+
+How much of that learning needs to live on in a list of words?
+
+Suppose we notice the program and the application growing apart. We gather up both names, read the passages together and discover that someone really did think the weekend project was exempt. We settle that question, put the promise where both readers will find it and give the work one name again.
+
+Could we throw away the System Term now?
+
+Try it the other way round with “manually”. We could clean up every occurrence today. Tomorrow a new writer with a perfectly good command of English could sit down to write an instruction about copying notes and make exactly the same mistake.
+
+What has to be true of the work we leave behind before the next writer can afford to forget the lesson?
 
 ---
 
 ## Checks
 
-Give two readers the same request. Ask what the writer has settled and what each reader is free to decide. Then let each write the next instruction. Can a third reader still tell which promises apply?
+Give two readers the same request. Ask what the writer has settled and what each reader is free to decide. Let them disagree about the best way to do it.
 
-What should `@System Term Is a Mess` ask a tool to find, a reviewer to judge and a writer to settle?
+Then let each write the next instruction. Can a third reader still tell which promises apply?
+
+For `@System Term Is a Mess`, try the same thing with the entry for that word taken away. What did the next writer lose?
