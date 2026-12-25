@@ -304,10 +304,6 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/LangAI/Attributes/Codex/Instances/LangAI Codex/Subconcepts/Concept/Instances/Expression Modality/Subconcepts/Language/Subconcepts/Linter/Linter Py Module.py`. `@Linter Py Module Wrapper`
 
-### local_cron_status_py_module
-
-Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Status/Local Cron Status Py Module.py`. `@Local Cron Status Py Module Wrapper`
-
 ### local_cron_switch_py_module
 
 Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Local Cron Codex/Subconcepts/Concept/Instances/Local Cron Runtime/Subconcepts/Local Cron Switch/Local Cron Switch Py Module.py`. `@Local Cron Switch Py Module Wrapper`
