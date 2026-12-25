@@ -264,10 +264,6 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Connection/LocalDb Connection Py Module.py`. `@LocalDb Connection Py Module Wrapper`
 
-### localdb_data_restore_py_module
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/LocalDb Data Restore/LocalDb Data Restore Py Module.py`. `@LocalDb Data Restore Py Module Wrapper`
-
 ### localdb_delete_py_module
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Delete/LocalDb Delete Py Module.py`. `@LocalDb Delete Py Module Wrapper`
