@@ -24,7 +24,7 @@ Pending
 
 ### Status Holds Until
 
-Follow one change of package requirements through `@The System Is Its Last Commit - The Collision - Installing Dependencies`. Which choices must already be in that commit for another `@Grove` to install the same versions? Try a merge where both authors made such a choice.
+Try a merge where each author has committed the requirements and versions together as in `@Which Packages a Commit Uses - Plan - Choosing Versions`. Which choices can the merge keep without asking either author?
 
 ---
 

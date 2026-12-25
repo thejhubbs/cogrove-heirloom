@@ -1,0 +1,99 @@
+# Which Packages a Commit Uses
+
+From start to finish, a call uses the package versions its commit names.
+
+---
+
+## Overview
+
+### Researched Status
+
+Very High
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+Parts tested in isolation
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Can `@Install Dependencies` and `@Check a Grove` both name the missing version under `### A Second Grove Chooses Again` before a caller uses a different one?
+
+---
+
+## Missing Promise
+
+From start to finish, a call uses the package versions its commit names.
+
+---
+
+## Truths
+
+### A Range Leaves a Choice
+
+Two versions can meet the same `@Dependency`. The range tells the author which versions to try. The lock tells another `@Grove` which one the author chose.
+
+### Installation Lasts Across Calls
+
+A `@Grove` can use its `.venv` and `node_modules` across many commits. Changing the text of a page need not cost another install.
+
+---
+
+## The Collision
+
+### A Second Grove Chooses Again
+
+A `@Trial Work Grove` committed Uvicorn 0.58.0 in `requirements.lock`. We offered a fresh copy only 0.54.0. Both met the range.
+
+When pip reported no matching version, `@Install Dependencies - Lockfile` let the installer choose again. It installed 0.54.0 and wrote it into the lock. `@Check a Grove` passed. The next install kept 0.54.0 even with 0.58.0 available.
+
+At the same commit a fresh `@Heirloom` stopped, kept the lock and installed 0.58.0 once it could.
+
+### A Test Passes on the Wrong Version
+
+We committed a change from esbuild 0.28.2 to 0.28.1. The working folder was clean. `@Check a Grove` passed. A test under `@Quality Gate` and the build under `@Install a CoGrove IDE Extension` both saw 0.28.1 in the lock and ran 0.28.2.
+
+A save alone can change the result too. `@Install Dependencies` read the committed requirements, installed the versions we had saved in both lockfiles and replaced a draft of the root `package.json`. A direct install in the `@Heirloom` also followed a saved `requirements.lock`.
+
+### A Server Lives Through an Install
+
+Under `@Which Version GroveHost Serves`, an install left the server using Uvicorn 0.54.0 while its next route imported 0.58.0. Both reported the same source commit. What has to finish before we replace the packages they share?
+
+---
+
+## Plan
+
+### Choosing Versions
+
+Try keeping the choice with the author. We resolved two changed requirements in a `@Trial Work Grove`. In another copy, `@Commit a Writeset` took both requirements, the root `package.json`, both locks and two tests together.
+
+Both tests caught the old versions before installation. Afterward, the updated copy and a fresh copy passed both tests and built the extension with the chosen versions. Neither needed a second commit.
+
+`@Generated Files in a Merge` asks how to keep both authors' choices.
+
+### Using Those Versions
+
+Have the installer and the check read the same committed files. If a version is unavailable, stop as the `@Heirloom` did. When the installed versions differ, which callers should wait for installation?
+
+We gave pip the committed lock and ran `npm ci` with temporary copies of the committed manifest and lock. Both installed the chosen versions and left the drafts intact. `@Check a Grove` then rejected the correct Python installation against the saved lock.
+
+### How Much to Keep Running
+
+For `@Grove Maturity - Pre-Alpha`, try one installation per working folder. When the packages change, let calls finish, stop the affected services, install, check and restart. Under `@The System - Promises - Simplicity`, what work would justify keeping two installations available at once?
+
+---
+
+## Checks
+
+Change just a version in a lock. Leave the old version installed, then save the old lock over the new one. Which version does each caller use or say it needs? Does a repeat install leave the draft intact?
+
+Leave Click out of the lock while Uvicorn still requires it. By default pip supplied Click on its own. With `--no-deps`, `pip check` caught the omission in a fresh environment and missed it where Click was already installed. Can both catch the missing choice?
+
+Can a request finish with its original packages and the first request after restart use the new versions throughout?

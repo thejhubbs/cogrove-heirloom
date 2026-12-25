@@ -72,7 +72,7 @@ Sync chooses what each address serves. Each request chooses the commit in the `@
 
 Caddy opens a connection to the listener for each request. In a trial, reusing the connection on that side of Caddy sent the second request to the earlier server.
 
-Requests for one commit can share a server. An earlier server finishes its last reply before it stops. The limits under `@Web Builder Route Server - A Visitor's Write` hold across both servers. Which packages they import remains open under `@The System Is Its Last Commit - The Collision - Installing Dependencies`.
+Requests for one commit can share a server. An earlier server finishes its last reply before it stops. The limits under `@Web Builder Route Server - A Visitor's Write` hold across both servers. An installation can change what a running server imports. See `@Which Packages a Commit Uses - The Collision - A Server Lives Through an Install`.
 
 ---
 

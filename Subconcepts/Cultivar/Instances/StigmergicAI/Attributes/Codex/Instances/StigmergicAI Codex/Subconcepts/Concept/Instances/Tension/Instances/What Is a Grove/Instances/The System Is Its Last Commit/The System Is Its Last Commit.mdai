@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Change a package requirement alongside a test. Can a second `@Grove` starting from that commit run the test with the same packages as the author? Try `### Installing Dependencies`.
+Can a `@Grove` put a commit that changes its packages into service with one installation in the working folder? Try `@Which Packages a Commit Uses - Plan - How Much to Keep Running`.
 
 ---
 
@@ -62,17 +62,9 @@ When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller
 
 A `@Cultivar` can have one definition in its `@Spec` and another in the index that `@Prepare an Agent` reads from the same commit. `@Generated Indexes Take a Second Commit` asks how each reader can get its names and text from the files it reads.
 
-### Running Tests and Building the Extension
-
-The full `@Quality Gate` runs the tests from the chosen commit. `@Install a CoGrove IDE Extension` builds the VSIX from it too. Both still use the packages installed in the working folder. What if those packages came from an earlier commit?
-
 ### Installing Dependencies
 
-`@Install Dependencies` can use saved lockfiles even when the requirements stay the same. We intercepted a call to pip that would have used the saved `requirements.lock`. Running offline, npm read the saved `package-lock.json` and reported `entities` 8.1.0 in place of 9.0.0. A second install can use versions the first one wrote before anyone committed them.
-
-Under `@Which Version GroveHost Serves`, we committed a `requirements.lock` naming Uvicorn 0.58.0 in a trial. The server and route both used the installed 0.54.0. After installation, the next route imported 0.58.0 while its server still used 0.54.0. Both reported the same source commit. Once the next commit started a new server, both used 0.58.0. How can a call keep the packages that go with its code until it finishes?
-
-When a requirement changes, should the author resolve the versions and commit the locks and `package.json` with it? `@Generated Files in a Merge` asks what a merge must preserve when two versions satisfy the same requirement.
+Two copies of one commit both passed `@Check a Grove` with different versions of Uvicorn. A running server and its next route used different versions after an install. `@Which Packages a Commit Uses` asks how the author's choice reaches the whole call. `@Generated Files in a Merge` asks what to keep when two authors have made a choice.
 
 ---
 
@@ -90,4 +82,4 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Checks
 
-Change a package requirement alongside a test and the extension. Which versions do a fresh install and a repeat install give to the test runners and the build? Can a second `@Grove` reproduce the result from that commit?
+Save a change, start a call, commit the change while the call is running and start another. Which commit supplied each caller's instructions, files and packages? Can a second `@Grove` reproduce the new result from that commit alone?
