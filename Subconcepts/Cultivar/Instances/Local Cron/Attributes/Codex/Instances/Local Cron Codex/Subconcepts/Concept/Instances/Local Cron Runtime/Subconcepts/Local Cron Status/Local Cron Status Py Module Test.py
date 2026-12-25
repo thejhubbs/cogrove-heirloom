@@ -5,7 +5,7 @@ import pytest
 
 import localdb_connection_py_module
 import grovedb_migrate_py_module
-import localdb_upsert_py_module
+import grovedb_upsert_py_module
 import local_cron_status_py_module
 import local_cron_tick_py_module
 
@@ -27,7 +27,7 @@ def db(tmp_path, monkeypatch):
 
 
 def _seed(concept: str, *, values: dict) -> None:
-	localdb_upsert_py_module.upsert(
+	grovedb_upsert_py_module.upsert(
 		database_table="cron_run", key="concept", row_dict={"concept": concept, **values}
 	)
 

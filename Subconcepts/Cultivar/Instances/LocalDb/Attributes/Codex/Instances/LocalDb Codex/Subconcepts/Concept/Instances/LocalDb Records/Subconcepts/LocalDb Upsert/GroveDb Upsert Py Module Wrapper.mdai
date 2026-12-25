@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_upsert_py_module
+import grovedb_upsert_py_module
 ```
 
 ---

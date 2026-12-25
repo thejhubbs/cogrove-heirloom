@@ -11,7 +11,7 @@ import grovedb_get_list_py_module
 import grovedb_get_record_py_module
 import grovedb_insert_py_module
 import grovedb_update_py_module
-import localdb_upsert_py_module
+import grovedb_upsert_py_module
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def test_sqlites_own_database_tables_are_refused(db, operation) -> None:
 		lambda: grovedb_update_py_module.update_matching(
 			database_table="note", filter={"title": "a"}, row_dict={"id": 500}
 		),
-		lambda: localdb_upsert_py_module.upsert(
+		lambda: grovedb_upsert_py_module.upsert(
 			database_table="note", key="title", row_dict={"id": 500, "title": "a"}
 		),
 	],
@@ -124,7 +124,7 @@ def test_where_sql_shape_is_checked(db, where_sql, where_params, message) -> Non
 		lambda: grovedb_insert_py_module.insert(database_table="note", row_dict=[]),
 		lambda: grovedb_insert_py_module.insert(database_table="note", row_dict=0),
 		lambda: grovedb_update_py_module.update(database_table="note", id=1, row_dict="rank"),
-		lambda: localdb_upsert_py_module.upsert(database_table="note", key="title", row_dict=["x"]),
+		lambda: grovedb_upsert_py_module.upsert(database_table="note", key="title", row_dict=["x"]),
 		lambda: grovedb_get_count_py_module.get_count(database_table="note", filter=["rank"]),
 		lambda: grovedb_get_list_py_module.get_list(database_table="note", filter=0),
 	],
@@ -310,10 +310,10 @@ def _keyed_database_table(db) -> None:
 
 def test_upsert_inserts_then_updates_by_key(db) -> None:
 	_keyed_database_table(db)
-	assert localdb_upsert_py_module.upsert(
+	assert grovedb_upsert_py_module.upsert(
 		database_table="run", key="name", row_dict={"name": "a", "state": "idle"}
 	)
-	assert localdb_upsert_py_module.upsert(
+	assert grovedb_upsert_py_module.upsert(
 		database_table="run", key="name", row_dict={"name": "a", "state": "busy"}
 	)
 	assert grovedb_get_list_py_module.get_list(database_table="run") == [
@@ -323,10 +323,10 @@ def test_upsert_inserts_then_updates_by_key(db) -> None:
 
 def test_upsert_leaves_a_row_that_no_longer_matches(db) -> None:
 	_keyed_database_table(db)
-	localdb_upsert_py_module.upsert(
+	grovedb_upsert_py_module.upsert(
 		database_table="run", key="name", row_dict={"name": "a", "state": "busy"}
 	)
-	written = localdb_upsert_py_module.upsert(
+	written = grovedb_upsert_py_module.upsert(
 		database_table="run",
 		key="name",
 		row_dict={"name": "a", "state": "claimed"},
@@ -346,13 +346,13 @@ def test_upsert_leaves_a_row_that_no_longer_matches(db) -> None:
 )
 def test_upsert_needs_a_unique_key_with_a_value(db, key, row_dict, message) -> None:
 	with pytest.raises(ValueError, match=message):
-		localdb_upsert_py_module.upsert(database_table="note", key=key, row_dict=row_dict)
+		grovedb_upsert_py_module.upsert(database_table="note", key=key, row_dict=row_dict)
 
 
 def test_update_matching_counts_rows_and_matches_null(db) -> None:
 	_keyed_database_table(db)
-	localdb_upsert_py_module.upsert(database_table="run", key="name", row_dict={"name": "a"})
-	localdb_upsert_py_module.upsert(
+	grovedb_upsert_py_module.upsert(database_table="run", key="name", row_dict={"name": "a"})
+	grovedb_upsert_py_module.upsert(
 		database_table="run", key="name", row_dict={"name": "b", "seen": "x"}
 	)
 	assert grovedb_update_py_module.update_matching(

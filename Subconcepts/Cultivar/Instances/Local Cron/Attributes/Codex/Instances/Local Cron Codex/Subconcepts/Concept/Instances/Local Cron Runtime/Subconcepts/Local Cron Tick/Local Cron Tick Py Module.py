@@ -19,7 +19,7 @@ import system_probe_py_module
 
 import grovedb_get_list_py_module
 import grovedb_update_py_module
-import localdb_upsert_py_module
+import grovedb_upsert_py_module
 
 # ---------------------------------------------------------------------------
 # Contract constants
@@ -192,7 +192,7 @@ def _claim_row(
 ) -> bool:
 	# Each write holds LocalDb's write lock from check to write, so two ticks
 	# racing on one row cannot both pass the condition.
-	return localdb_upsert_py_module.upsert(
+	return grovedb_upsert_py_module.upsert(
 		database_table=_CRON_RUN_DATABASE_TABLE,
 		key="concept",
 		row_dict={"concept": concept, **values},

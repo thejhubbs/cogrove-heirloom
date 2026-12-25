@@ -13,7 +13,7 @@ import py_cli_py_module
 import py_lib_py_module
 import localdb_connection_py_module
 import grovedb_migrate_py_module
-import localdb_upsert_py_module
+import grovedb_upsert_py_module
 import local_cron_tick_py_module
 import version_control_py_module
 
@@ -65,7 +65,7 @@ def _row(concept: str = "Nightly") -> dict:
 
 
 def _seed(concept: str = "Nightly", **values) -> None:
-	localdb_upsert_py_module.upsert(
+	grovedb_upsert_py_module.upsert(
 		database_table="cron_run", key="concept", row_dict={"concept": concept, **values}
 	)
 
