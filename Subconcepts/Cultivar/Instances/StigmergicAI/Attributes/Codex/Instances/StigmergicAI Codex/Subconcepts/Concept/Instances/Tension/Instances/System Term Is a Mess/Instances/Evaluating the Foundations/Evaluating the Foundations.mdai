@@ -52,7 +52,38 @@ A writer needs to not feel restricted or pressured to focus more on how they say
 
 ## The Collision
 
+
 ### What Do We Actually Want From `@System Term`?
+
+#### Shaped With the `@Grove`
+
+Each `@Grove` can develop the vocabulary its work calls for. A `@Grove` built for a library may have good reason to give `branch` a meaning of its own.
+
+#### The "Forbidden Expression" Equivalent
+
+[JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/Expression_statement#forbidden_expressions)
+
+#### Give More Feedback
+
+Whatever words are warned/forbidden should come with an easy explanation, with suggestions.
+
+#### A Temporary Alignment tool
+
+`@System Term`s can be used to clean up ambiguity when it's noticed, and can be removed.
+
+#### `@Concept Reference` Checks to CoGrove
+
+`@Facet`, `@Orchard`, `@Grove`.
+
+The writer generally knows exactly what they're talking about. We want them to write `@Facet` because that gives us navigation, renameability, searchability and consistency.
+
+Ideally, the writer spends almost no mental effort satisfying this requirement.
+
+#### Diversity
+
+`@Grove` as a System Term actually does all three things. It enforces the spelling of `@Grove`, distinguishes a Primary Grove from a Work Grove, and watches repo, codebase, app and application for drift.
+
+### Untitled
 
 “Copy the notes manually.”
 
