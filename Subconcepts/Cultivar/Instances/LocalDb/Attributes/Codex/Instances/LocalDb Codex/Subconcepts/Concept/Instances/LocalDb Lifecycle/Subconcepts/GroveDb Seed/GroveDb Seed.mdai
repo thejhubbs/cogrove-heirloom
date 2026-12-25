@@ -1,5 +1,5 @@
 # GroveDb Seed
 
-Load each `@LocalDb Seed Data` into its `@Database Table` where that is empty (skip-if-populated).
+Load each `@GroveDb Seed Data` into its `@Database Table` where that is empty (skip-if-populated).
 
 ---

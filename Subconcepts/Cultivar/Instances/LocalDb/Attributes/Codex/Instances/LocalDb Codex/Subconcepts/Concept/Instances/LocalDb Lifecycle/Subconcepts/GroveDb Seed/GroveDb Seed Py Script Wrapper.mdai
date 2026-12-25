@@ -1,6 +1,6 @@
 # GroveDb Seed Py Script Wrapper
 
-Seed each `@Database Table` from its `@LocalDb Seed Data`.
+Seed each `@Database Table` from its `@GroveDb Seed Data`.
 
 ---
 

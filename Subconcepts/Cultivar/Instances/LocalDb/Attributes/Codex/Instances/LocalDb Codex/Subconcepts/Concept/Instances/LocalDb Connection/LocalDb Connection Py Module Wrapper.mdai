@@ -133,7 +133,7 @@ dict[str, dict[str, dict[str, Any]]]
 
 ## coerce_value
 
-`raw` as the value a column of `declared_type` stores, per `@LocalDb Seed Data - Values`. A seed value and a `@LocalDb Table` `default` are both read through here.
+`raw` as the value a column of `declared_type` stores, per `@GroveDb Seed Data - Values`. A seed value and a `@LocalDb Table` `default` are both read through here.
 
 ### Use
 
