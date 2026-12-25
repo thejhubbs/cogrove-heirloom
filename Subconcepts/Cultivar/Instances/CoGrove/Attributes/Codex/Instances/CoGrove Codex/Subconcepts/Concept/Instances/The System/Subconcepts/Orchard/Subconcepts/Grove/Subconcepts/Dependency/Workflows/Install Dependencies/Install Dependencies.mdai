@@ -96,7 +96,7 @@ The floor that `@Dependency - Commands` gives each of node, npm and python is wr
 
 `.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
 
-npm runs with `--engine-strict`, so a node or npm below `engines` stops the install, and no npm below its floor writes `package-lock.json`.
+npm runs with `--engine-strict`, so a node or npm below `engines` stops the install. When the packages are already in place, `npm ci --dry-run` checks those floors offline.
 
 ---
 

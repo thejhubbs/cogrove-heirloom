@@ -604,6 +604,18 @@ def test_the_install_uses_the_commit_and_leaves_all_three_drafts_alone(
 		assert (grove / name).read_text(encoding="utf-8") == "draft\n"
 
 
+def test_reuse_still_holds_node_to_its_floor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	grove = tmp_path / "grove"
+	_write_dependency(grove, concept="Alpha", packages=[], commands=[("node", ">=77")])
+	_with_launcher(grove)
+	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}", ci_exit=1).parent))
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="npm says so"):
+		install_dependencies_py_module.install(grove)
+	assert _asked(tmp_path)[-1].startswith("ci --dry-run --offline --ignore-scripts --include=dev --engine-strict")
+	assert not (grove / "node_modules").exists()
+
+
 def test_a_fresh_install_seeds_the_local_map_from_the_commit_before_creating_the_venv(
 	tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

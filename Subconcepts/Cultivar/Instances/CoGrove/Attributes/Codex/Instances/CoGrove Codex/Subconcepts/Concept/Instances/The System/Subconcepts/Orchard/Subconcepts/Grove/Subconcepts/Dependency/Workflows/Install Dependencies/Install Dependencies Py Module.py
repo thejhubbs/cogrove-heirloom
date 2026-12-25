@@ -766,6 +766,9 @@ def install(root: Path | None = None) -> dict:
 			_run_npm(folder, args=["ci", *_NPM_OPTIONS])
 			if problem := _node_problem(folder, pins=node_pins):
 				raise InstallDependenciesError(_node_detail(problem, declarations=declarations, pins=node_pins))
+		elif _engines(floors):
+			# ls checks the packages, but only the installer enforces engines.
+			_run_npm(folder, args=["ci", "--dry-run", "--offline", "--ignore-scripts", *_NPM_OPTIONS])
 		with ExitStack() as replacing:
 			if rebuild:
 				replacing.enter_context(_replacing(root / ".venv", folder=folder))
@@ -786,7 +789,6 @@ def install(root: Path | None = None) -> dict:
 		"npm_declared": ranges,
 		"package_json_written": False,
 	}
-
 
 
 # ---------------------------------------------------------------------------
@@ -1160,7 +1162,7 @@ def _run_npm(root: Path, *, args: list[str]) -> None:
 		stdin=subprocess.DEVNULL,
 	)
 	output = (result.stdout or "") + (result.stderr or "")
-	if output:
+	if output and "--dry-run" not in args:
 		print(output, file=sys.stderr, end="" if output.endswith("\n") else "\n")
 	if result.returncode != 0:
 		raise InstallDependenciesError(f"{command_line} failed: {output.strip()[-2000:]}")
