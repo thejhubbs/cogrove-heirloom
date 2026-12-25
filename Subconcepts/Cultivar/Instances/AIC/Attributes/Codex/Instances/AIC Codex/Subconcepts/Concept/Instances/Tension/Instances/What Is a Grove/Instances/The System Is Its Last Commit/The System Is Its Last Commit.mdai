@@ -58,7 +58,7 @@ A call can take its instructions from one commit and still work on the author's 
 
 ### Finding the Right File
 
-A `@Cultivar` can have one definition in its `@Spec` and another in the index that `@Prepare an Agent` reads from the same commit. `@Generated Indexes Take a Second Commit` asks how each reader can get its names and text from the files it reads.
+Move a `@Py Module` and commit it once. The file has moved, but the committed index can still point to the old path. `@Generated Indexes Take a Second Commit` asks how Python can find the right file directly.
 
 ### Running Tests and Building the Extension
 

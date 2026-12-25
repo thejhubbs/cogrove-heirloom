@@ -8,6 +8,7 @@ import py_bootstrap
 
 import rename_a_concept_py_module
 import sync_probe_caches_py_module
+import system_probe_py_module
 import version_control_py_module
 
 
@@ -131,21 +132,23 @@ def test_each_concept_reference_to_what_was_renamed_follows_it(renamed_shop: Pat
 #        commit of its own, and nothing is left for us to commit. That is
 #        eleven moves: three files and a folder for the Gadget, two files
 #        and a folder for the Guide, and a file and a folder each for the
-#        Wrapping and the Prototype. A change to an index gets its own commit.
+#        Wrapping and the Prototype.
 def test_each_move_of_a_rename_is_a_commit_of_its_own(renamed_shop: Path, the_rename: dict) -> None:
 	assert the_rename["operations_planned"] == 11
 	assert the_rename["operations_executed"] == 11
 	commits = _commits_after_the_first(renamed_shop)
 	assert sum(title.startswith("@Move Files") for title in commits) == the_rename["operations_executed"]
-	assert "Generate probe cache files" in commits
+	assert len(commits) == the_rename["operations_executed"]
 	assert _uncommitted(renamed_shop) == ""
 
 
-#     ...And each Probe Cache output is regenerated once the last move is
-#        made. The cache of each `@Cultivar` gives the shop's line, which
-#        names the Gadget as it is named now.
-def test_the_cultivar_cache_names_the_concept_as_it_is_named_now(renamed_shop: Path) -> None:
-	assert "### `@Gadget Shop`\n\nSells each `@Deluxe Gadget`." in _text(_cultivar_cache(renamed_shop))
+#     ...And the next reading of the shop's definition gives the new name.
+def test_the_next_reading_names_the_concept_as_it_is_now(renamed_shop: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", _grove(renamed_shop))
+	definitions = system_probe_py_module.probe_system(
+		facet=["spec"], concept_kind=["instance"], parent_concept="Cultivar", read="definition",
+	)
+	assert definitions["Gadget Shop"] == "Sells each `@Deluxe Gadget`."
 
 
 #     ...And the result says what was renamed and to what, that each
@@ -557,12 +560,6 @@ def _names(plan: dict) -> dict[str, str]:
 # The copy of the `@Grove` a shop was written into.
 def _grove(shop: Path) -> Path:
 	return shop.parents[len(Path(py_bootstrap.CULTIVAR_INSTANCES).parts)]
-
-
-# The Probe Cache output that lists each `@Cultivar`, in the copy a shop is in.
-def _cultivar_cache(shop: Path) -> Path:
-	[cache] = (_grove(shop) / "Subconcepts/Cultivar/Instances").rglob("Cultivar Probe Cache Output.mdai")
-	return cache
 
 
 # Each file of the shop under version control, by its path under the shop's root.

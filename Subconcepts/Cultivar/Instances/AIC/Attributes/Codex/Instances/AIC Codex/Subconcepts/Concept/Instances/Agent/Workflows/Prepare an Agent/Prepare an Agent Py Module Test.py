@@ -9,11 +9,14 @@ import py_bootstrap
 import artifact_history_py_module
 import bring_staging_in_py_module
 import coding_agent_harness_py_module as harnesses
+import grove_version_control_py_module
 import orchard_py_module
 import plant_a_work_grove_py_module
 import prepare_an_agent_py_module
 import prepare_an_agent_py_script
+import py_lib_py_module
 import start_a_session_py_module
+import system_probe_py_module
 import user_profile_py_module
 import version_control_py_module
 import version_control_repository_py_module
@@ -408,6 +411,7 @@ def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_dra
 	artifact_history_py_module.history_folder().mkdir()
 	payload = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
 	assert path.stem not in payload["files"]
+	assert payload["files"][_TENETS] and payload["files"][_CULTIVARS] and payload["files"][_ROUTERS]
 	assert any("Reading the committed `@User Profile Artifact` failed" in line for line in payload["warnings"])
 
 
@@ -473,6 +477,68 @@ def test_each_agent_reads_the_last_commit_and_only_its_harness(test_grove: Path,
 		assert [key for key in payload["files"] if key.endswith(" - At Startup")] == [f"{harness} - At Startup"]
 
 
+# An author commits the shop while another agent is starting. That agent
+# finishes on the earlier commit. The next one gets the shop in one reading.
+def test_a_single_commit_supplies_every_reading(test_grove: Path, monkeypatch) -> None:
+	shop = "Subconcepts/Cultivar/Instances/Corner Bakery"
+	spec = _write(test_grove, rel=f"{shop}/Corner Bakery.mdai", text="# Corner Bakery\n\nFresh bread.\n")
+	routes = "# Corner Bakery Router\n\n---\n\n## Orders\n\nOrder by noon.\n"
+	router = _write(test_grove, rel=f"{shop}/Corner Bakery Router.mdai", text=routes)
+	tenets = next(test_grove.rglob("AI Worldview Tenet.mdai")).parent / "Instances"
+	tenet = _write(tenets, rel="Taste First/Taste First.mdai", text="# Taste First\n\nTry the bread before selling it.\n")
+	scans = []
+	scan = system_probe_py_module.scan_system_probe_records
+
+	def count_scan(**kwargs):
+		scans.append(kwargs)
+		return scan(**kwargs)
+
+	with py_lib_py_module.one_commit() as started:
+		result = grove_version_control_py_module.commit_writeset_result([spec, router, tenet], message="Open the bakery")
+		assert result["committed"] == _head(test_grove)
+		assert _head(test_grove, ref="HEAD^") == started.commit
+		for path in (spec, router, tenet):
+			path.write_text("Draft\n")
+		earlier = prepare_an_agent_py_module.prepare_an_agent()
+		assert earlier["commit"] == started.commit
+		assert "Corner Bakery" not in earlier["files"][_CULTIVARS]
+		assert "Corner Bakery Router" not in earlier["files"][_ROUTERS]
+		assert "Taste First" not in earlier["files"][_TENETS]
+
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", count_scan)
+	later = prepare_an_agent_py_module.prepare_an_agent()
+	assert later["commit"] == result["committed"]
+	assert later["files"][_CULTIVARS]["Corner Bakery"] == "Fresh bread."
+	assert later["files"][_ROUTERS]["Corner Bakery Router"] == routes
+	assert later["files"][_TENETS]["Taste First"] == "Try the bread before selling it."
+	assert len(scans) == 1
+	assert scans[0]["files"][f"{shop}/Corner Bakery Router.mdai"] == routes.encode()
+	assert scans[0]["include_text"] and scans[0]["artifacts"] == {}
+
+
+def test_the_autoload_list_can_request_another_group(test_grove: Path) -> None:
+	flags = '--name-glob "Shop Guide" --read text'
+	guide = "# Shop Guide\n\nFind us on the square.\n"
+	_write(test_grove, rel="Shop Guide.mdai", text=guide)
+	_add_reading(test_grove, line=f"`@System Probe` `{flags}`")
+	assert prepare_an_agent_py_module.prepare_an_agent()["files"][flags] == {"Shop Guide": guide}
+
+
+@pytest.mark.parametrize(("line", "problem"), [
+	("`@System Probe` `--facet router`", "Invalid entry"),
+	("`@System Probe` `--facter router --read text`", "--facter"),
+	("`@System Probe` `--on-disk --read text`", "--on-disk"),
+	("`@System Probe` `--facet router --read title`", "title"),
+	("`@System Probe` `--name-glob NoSuchFile --read text`", "No files matched"),
+	("`@System Probe` `--facet router --read text`", "Repeated entry"),
+])
+def test_an_invalid_reading_names_the_line_and_stops_preparation(test_grove: Path, line: str, problem: str, capsys) -> None:
+	_add_reading(test_grove, line=line)
+	assert prepare_an_agent_py_script.main([]) == 1
+	error = json.loads(capsys.readouterr().out)["error"]
+	assert line in error and problem in error
+
+
 def test_the_autoload_list_and_harness_section_come_from_the_same_commit(test_grove: Path) -> None:
 	def files() -> dict:
 		return prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})["files"]
@@ -498,6 +564,17 @@ def test_the_autoload_list_and_harness_section_come_from_the_same_commit(test_gr
 # ---------------------------------------------------------------------------
 
 _IN_HARNESS = {"IN_THE_HARNESS": "1"}
+
+
+_TENETS = '--facet spec --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition'
+_CULTIVARS = "--facet spec --concept-kind instance --parent-concept Cultivar --read definition"
+_ROUTERS = "--facet router --read text"
+
+
+def _add_reading(root: Path, *, line: str) -> None:
+	wrapper = next(root.rglob("Prepare an Agent Py Script Wrapper.mdai"))
+	wrapper.write_text(wrapper.read_text() + line + "\n")
+	version_control_py_module.commit_paths(["."], message="Expand the reading")
 
 
 def _commit_orchard(root: Path) -> None:

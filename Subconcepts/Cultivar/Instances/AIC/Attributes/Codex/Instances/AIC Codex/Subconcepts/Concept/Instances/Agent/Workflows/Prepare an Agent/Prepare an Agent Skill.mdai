@@ -18,7 +18,9 @@ Learn what this `@Grove` is for and how to work in it from the files here as you
 
 ## Preparation
 
-Read the bundle that contains this `@Skill`. Under `files`, an entry whose name includes an `@Mdai Heading` holds only that part of the file. Every other entry under `files` holds a whole file, so you need not open it again.
+Read the bundle that contains this `@Skill`. Under `files` a file name gives you the whole file. A name that includes an `@Mdai Heading` gives you that part alone.
+
+An entry named by the arguments to `@System Probe` groups the matches by file stem. Read each `@Mdai Definition` under `--read definition` and each whole file under `--read text`.
 
 When `orchard.name` is present, use it as `<Name>`. Read `<Name>` and `<Name> Charter` in `files` first where present. The `@Spec` says what the applications share here. Let the purpose of this `@Machine` guide what you suggest installing, starting or running here.
 

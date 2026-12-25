@@ -85,7 +85,9 @@ None
 
 ### Returns
 
-`files` holds the reading from `@Prepare an Agent - The Bundle`. Each whole file goes by its stem, each part by the line of `@Prepare an Agent Py Script Wrapper - Autoload` without the backticks and the `@`. Each part includes the `@Mdai Heading` and everything under it. The section for `@Prepare an Agent Standard - Which Harness Is Running` goes by the name of the `@Instance` followed by ` - At Startup`.
+In `files` each named file goes by its stem. Each section goes by its full name from `@Prepare an Agent Py Script Wrapper - Autoload` without the backticks and the `@`, and includes the `@Mdai Heading` and everything under it. The section for `@Prepare an Agent Standard - Which Harness Is Running` goes by the name of the `@Instance` followed by ` - At Startup`.
+
+Each `@System Probe` entry goes by its arguments exactly as written inside the backticks. The value maps each matching file stem to its `@Mdai Definition` or whole text. One scan of the shared files at `#### commit` supplies every group. The `@User Profile` comes separately from `@Artifact History`.
 
 `operating_systems` lists the `@Operating System` `@Instance` names from `@Operating System Py Module Wrapper - resolve_systems`. The list is empty when none matches.
 
@@ -119,25 +121,7 @@ dict
 
 ### Raises
 
-`RuntimeError` when the commit or Autoload cannot be read or a named file is missing or ambiguous.
-
----
-
-## resolve_autoload_inputs
-
-The absolute path of each file that `@Prepare an Agent Py Script Wrapper - Autoload` names.
-
-### Use
-
-```
-resolve_autoload_inputs()
-```
-
-### Returns
-
-#### Type
-
-list[str]
+An unreadable commit, a missing or ambiguous name or an invalid or repeated Autoload entry raises `RuntimeError`. A failed reading under `@System Probe Py Module Wrapper - probe_system` names the line and stops preparation.
 
 ---
 

@@ -4,7 +4,11 @@
 
 ## Preload Threshold
 
-Does an `@Agent` need this file to understand `@The System`, to find its way through it, or to change it safely, whatever its work is? A file that passes for every harness is named in `@Prepare an Agent Py Script Wrapper - Autoload`. Where one part of a file passes and the rest does not, the line names the `@Mdai Heading` of that part. Lean toward leaving one out: what serves one kind of work is read when that work comes, starting from the `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` of its `@Cultivar`.
+Does every `@Agent` need this material to understand `@The System`, find its way or make a change safely? Lean toward leaving it out. An `@Agent` reads what serves one kind of work when that work comes, starting from the `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` of its `@Cultivar`.
+
+Give each reading a line in `@Prepare an Agent Py Script Wrapper - Autoload`. Name a file with its `@Concept Reference`. Where one section suffices, include its `@Mdai Heading`.
+
+When every file in a group qualifies, follow `@System Probe` on the same line with the filters and a final `--read definition` or `--read text` together in backticks. Choose `--read definition` when the `@Mdai Definition` alone tells an `@Agent` what it needs. Each new match joins the bundle on commit.
 
 ---
 
