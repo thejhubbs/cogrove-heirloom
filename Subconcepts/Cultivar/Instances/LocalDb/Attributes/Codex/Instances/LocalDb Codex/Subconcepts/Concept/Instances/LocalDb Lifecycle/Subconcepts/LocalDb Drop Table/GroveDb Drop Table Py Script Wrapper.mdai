@@ -1,4 +1,4 @@
-# LocalDb Drop Table Py Script Wrapper
+# GroveDb Drop Table Py Script Wrapper
 
 Drop a named `@Database Table`.
 
