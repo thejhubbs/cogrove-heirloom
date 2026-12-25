@@ -101,13 +101,13 @@ def test_an_advisory_sits_on_the_line_of_its_package_in_the_lockfile() -> None:
 	assert ts_gate_py_module._lock_line(lock_text, name="vite") is None
 
 
-def test_each_check_has_its_tier() -> None:
-	assert {check.name: check.tier for check in ts_gate_py_module.checks()} == {
-		"vitest": "full",
-		"typecheck": "fast",
-		"Ts Linter": "fast",
-		"npm audit": "full",
-		"`@Ts Module Wrapper`": "fast",
+def test_each_check_has_its_tier_and_uses_of_installed_packages() -> None:
+	assert {check.name: (check.tier, check.packages) for check in ts_gate_py_module.checks()} == {
+		"vitest": ("full", ("npm",)),
+		"typecheck": ("fast", ("npm",)),
+		"Ts Linter": ("fast", ("npm",)),
+		"npm audit": ("full", ()),
+		"`@Ts Module Wrapper`": ("fast", ()),
 	}
 
 

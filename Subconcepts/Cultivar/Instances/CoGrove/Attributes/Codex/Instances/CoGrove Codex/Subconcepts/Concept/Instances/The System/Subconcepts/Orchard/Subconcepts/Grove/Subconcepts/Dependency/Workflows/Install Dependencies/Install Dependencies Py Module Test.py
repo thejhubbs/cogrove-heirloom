@@ -1,4 +1,6 @@
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import os
 import subprocess
 import shutil
@@ -604,6 +606,27 @@ def test_the_install_uses_the_commit_and_leaves_all_three_drafts_alone(
 		assert (grove / name).read_text(encoding="utf-8") == "draft\n"
 
 
+# A tool can create its cache without changing any installed version.
+def test_npm_sees_the_packages_with_or_without_its_hidden_lock(tmp_path: Path) -> None:
+	deps = install_dependencies_py_module
+	grove = tmp_path / "grove"
+	_write_dependency(grove, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
+	_with_launcher(grove)
+	packages = grove / "node_modules"
+	manifest = packages / "vitest/package.json"
+	manifest.parent.mkdir(parents=True)
+	manifest.write_text('{"name":"vitest","version":"5.1.1"}')
+	declared = deps.collect_declarations(grove)
+	(packages / ".vite").mkdir()
+	deps.verify_packages(grove, packages="npm", declarations=declared)
+
+	# A hidden lock can retain 5.1.1 when only the contents of a file change.
+	shutil.copyfile(grove / "package-lock.json", packages / ".package-lock.json")
+	manifest.write_text('{"name":"vitest","version":"5.1.2"}')
+	with pytest.raises(deps.InstallDependenciesError, match="vitest installed at 5.1.2, locked at 5.1.1"):
+		deps.verify_packages(grove, packages="npm", declarations=declared)
+
+
 def test_reuse_still_holds_node_to_its_floor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Alpha", packages=[], commands=[("node", ">=77")])
@@ -967,6 +990,63 @@ def test_in_an_heirloom_a_stale_lockfile_is_refused_before_any_start_under_the_b
 		match="requirements.lock, which was resolved from another declared set",
 	):
 		install_dependencies_py_module.install(heirloom)
+
+
+# A change waits for the last user of this folder. Other folders keep working.
+def test_changing_packages_waits_for_the_last_user_in_this_folder(tmp_path: Path, monkeypatch) -> None:
+	deps = install_dependencies_py_module
+	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	reached = threading.Event()
+	leave = threading.Event()
+
+	def change() -> None:
+		with deps.changing_packages(tmp_path):
+			reached.set()
+			assert leave.wait(5)
+
+	def refused() -> None:
+		with pytest.raises(deps.InstallDependenciesError, match="changing"):
+			with deps.using_packages(tmp_path, packages="npm"):
+				pytest.fail("The build started during the change")
+
+	with ThreadPoolExecutor(max_workers=1) as pool:
+		try:
+			with deps.using_packages(tmp_path, packages="python") as changing:
+				with deps.using_packages(tmp_path, packages="npm"):
+					future = pool.submit(change)
+					for _ in range(200):
+						if changing():
+							break
+						reached.wait(0.01)
+					assert changing()
+					refused()
+					with deps.using_packages(tmp_path / "other", packages="python") as elsewhere:
+						assert not elsewhere()
+				assert not reached.is_set()
+			assert reached.wait(3)
+			refused()
+		finally:
+			leave.set()
+		future.result()
+	with deps.using_packages(tmp_path, packages="python") as changing:
+		assert not changing()
+
+
+# A failed verification releases the folder for the install that will put it right.
+def test_a_caller_needs_the_pin_in_the_commit_even_with_a_matching_draft(tmp_path: Path, monkeypatch) -> None:
+	deps = install_dependencies_py_module
+	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=1,<2")])
+	_with_launcher(tmp_path)
+	(tmp_path / "requirements.lock").write_text("# declared: croniter>=1,<2\ncroniter==1.1\n")
+	monkeypatch.setattr(deps, "venv_python", lambda root: root / ".venv/bin/python")
+	monkeypatch.setattr(deps, "venv_usable", lambda root: True)
+	monkeypatch.setattr(deps, "_distribution_versions", lambda python: {"croniter": "1.1"})
+	with pytest.raises(deps.InstallDependenciesError, match=r"croniter installed at 1.1, locked at 1.0.*install_dependencies_py_script"):
+		with deps.using_packages(tmp_path, packages="python"):
+			pytest.fail("The test would have used the saved version")
+	with deps.changing_packages(tmp_path):
+		pass
 
 
 def test_an_unavailable_pin_stops_the_install_and_restores_the_previous_environment(

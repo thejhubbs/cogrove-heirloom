@@ -180,10 +180,10 @@ def test_the_words_of_a_grovehost_program(machine: _Machine) -> None:
 # Robin saves a new Guest Book while a visitor is still writing. Only a
 # commit puts it into service. Even a late import by the old server has to
 # find the old text. Each reply names both the server and the text it read.
-def test_each_request_keeps_its_server_and_its_code_through_a_commit(test_grove: Path) -> None:
+def test_each_request_keeps_its_server_and_its_code_through_a_commit(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	venv.EnvBuilder(symlinks=True).create(test_grove / ".venv")
 	with tempfile.TemporaryDirectory() as folder:
-		asyncio.run(_across_a_commit(test_grove, folder=Path(folder)))
+		asyncio.run(_across_a_commit(test_grove, folder=Path(folder), patch=monkeypatch))
 	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
@@ -268,7 +268,7 @@ asyncio.run(main())
 """
 
 
-async def _across_a_commit(root: Path, *, folder: Path) -> None:
+async def _across_a_commit(root: Path, *, folder: Path, patch: pytest.MonkeyPatch) -> None:
 	book = root / "Subconcepts/Cultivar/Instances/GroveHost/Serve Guest Book"
 	book.mkdir()
 	(book / "Serve Guest Book Py Service Wrapper.mdai").write_text(
@@ -286,16 +286,20 @@ async def _across_a_commit(root: Path, *, folder: Path) -> None:
 
 	save("A")
 	before = commit()
-	listener = grovehost_program_py_module._Listener(
-		folder, service="serve_guest_book_py_service", arguments=["--book", "Guest Book"],
-	)
-
-	async def receive(reader, writer):
-		await listener.answer(reader, outgoing=writer)
-
-	# The listener uses the same streams as on its port. Give the test
-	# a private socket so it needs no assigned port, even on a busy machine.
+	# Give the real listener a private socket and leave the signals of
+	# the test process alone.
 	address = folder / "listener"
+	loop = asyncio.get_running_loop()
+	opened = loop.create_future()
+	change = asyncio.Event()
+
+	async def listen(receive, *args):
+		server = await asyncio.start_unix_server(receive, address)
+		opened.set_result(server)
+		return server
+
+	patch.setattr(asyncio, "start_server", listen)
+	patch.setattr(loop, "add_signal_handler", lambda *args: None)
 
 	async def ask() -> list:
 		reader, writer = await asyncio.open_unix_connection(address)
@@ -306,8 +310,12 @@ async def _across_a_commit(root: Path, *, folder: Path) -> None:
 		finally:
 			writer.close()
 
+	listener = asyncio.create_task(grovehost_program_py_module._listen(
+		service="serve_guest_book_py_service", arguments=["--book", "Guest Book"], port=18100, changing=change.is_set,
+	))
 	try:
-		async with await asyncio.start_unix_server(receive, address), asyncio.timeout(30):
+		async with asyncio.timeout(30):
+			server = await opened
 			first = await ask()
 			assert first[:3] == ["A", "A", before]
 			save("B")
@@ -321,9 +329,30 @@ async def _across_a_commit(root: Path, *, folder: Path) -> None:
 				assert changed == other
 				assert changed[:3] == ["B", "B", after]
 				assert changed[3] != first[3]
+
+				# A working Grove can commit a new choice before installing it.
+				# Saving the old lock over it cannot bring this route back.
+				lock = root / "requirements.lock"
+				installed = lock.read_text()
+				lock.write_text(installed + "guestbook==2.0\n")
+				version_control_py_module.commit_paths([lock.name], message="Choose a new package", root=root)
+				lock.write_text(installed)
+				read, send = await asyncio.open_unix_connection(address)
+				try:
+					send.write(b"OK")
+					assert (await read.readline()).startswith(b"HTTP/1.1 503")
+				finally:
+					send.close()
+				# The installer can ask the listener to stop. The first
+				# request must still be able to finish on its original server.
+				change.set()
+				while server.is_serving():
+					await asyncio.sleep(0.01)
+				assert not listener.done()
 				writer.write(b"K")
 				assert json.loads(await reader.read()) == first
 			finally:
 				writer.close()
 	finally:
-		await listener.close()
+		change.set()
+		await asyncio.wait_for(listener, timeout=10)

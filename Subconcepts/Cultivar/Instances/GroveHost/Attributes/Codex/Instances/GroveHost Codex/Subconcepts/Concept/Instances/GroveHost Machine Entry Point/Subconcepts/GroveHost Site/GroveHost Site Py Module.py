@@ -9,12 +9,14 @@ import socket
 import tempfile
 import urllib.parse
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import py_bootstrap
 
 import env_file_py_module
+import install_dependencies_py_module
 import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import artifact_history_py_module
@@ -432,12 +434,18 @@ def _stop(signum, frame) -> None:
 
 
 def serve() -> None:
+	entry = grovehost_machine_entry_point_py_module
+	orchard = entry.heirloom_orchard(py_cli_command="grovehost_site_py_service")
+	with install_dependencies_py_module.using_packages(packages="python") as changing:
+		asyncio.run(_read_pages(orchard, changing=changing))
+
+
+async def _read_pages(orchard: Path, *, changing: Callable[[], bool]) -> None:
 	import fcntl
 
 	import uvicorn
 
 	entry = grovehost_machine_entry_point_py_module
-	orchard = entry.heirloom_orchard(py_cli_command="grovehost_site_py_service")
 	path = orchard_py_module.heirloom_folder(orchard) / entry.SITE_SOCKET
 	# Keep one listener. Only its successor may remove a socket left by a crash.
 	with path.with_suffix(".lock").open("a") as lock, socket.socket(socket.AF_UNIX) as listener:
@@ -454,7 +462,12 @@ def serve() -> None:
 			# Let Python finish the cleanup before this process goes away.
 			previous = signal.signal(signal.SIGTERM, _stop)
 			try:
-				uvicorn.Server(config).run(sockets=[listener])
+				server = uvicorn.Server(config)
+				task = asyncio.create_task(server.serve(sockets=[listener]))
+				while not task.done() and not changing():
+					await asyncio.wait({task}, timeout=0.2)
+				server.should_exit = True
+				await task
 			finally:
 				signal.signal(signal.SIGTERM, previous)
 		finally:

@@ -608,9 +608,9 @@ def _normalize_type(text: str) -> str:
 
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
-		quality_gate_py_module.Check(name="vitest", tier="full", run=_vitest_findings),
-		quality_gate_py_module.Check(name="typecheck", tier="fast", run=_tsc_findings),
-		quality_gate_py_module.Check(name="Ts Linter", tier="fast", run=ts_linter_py_module.lint),
+		quality_gate_py_module.Check(name="vitest", tier="full", run=_vitest_findings, packages=("npm",)),
+		quality_gate_py_module.Check(name="typecheck", tier="fast", run=_tsc_findings, packages=("npm",)),
+		quality_gate_py_module.Check(name="Ts Linter", tier="fast", run=ts_linter_py_module.lint, packages=("npm",)),
 		quality_gate_py_module.Check(name="npm audit", tier="full", run=_npm_audit_findings),
 		quality_gate_py_module.Check(name="`@Ts Module Wrapper`", tier="fast", run=_ts_module_wrapper_findings),
 	]

@@ -1,4 +1,7 @@
+import asyncio
 import json
+import tempfile
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -7,6 +10,7 @@ from starlette.testclient import TestClient
 
 import py_bootstrap
 
+import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import grovehost_site_py_module
 import operating_system_py_module
@@ -412,6 +416,53 @@ def test_a_request_keeps_its_first_read(machine: _Machine, monkeypatch: pytest.M
 		patch.setattr(grovehost_site_py_module, "_declaration", during)
 		assert _page(machine, record=site) == ("index.html", first)
 	assert _page(machine, record=site) == ("index.html", b"second")
+
+
+# A page already being read finishes before the reader gives up its installation.
+def test_the_reader_stops_after_the_last_reply(monkeypatch: pytest.MonkeyPatch) -> None:
+	reading = threading.Event()
+	stopping = threading.Event()
+
+	def page(*args, **kwargs):
+		reading.set()
+		assert stopping.wait(5)
+		return "index.html", b"first"
+
+	def changing() -> bool:
+		if reading.is_set():
+			stopping.set()
+		return stopping.is_set()
+
+	async def request(orchard: Path) -> None:
+		path = orchard_py_module.heirloom_folder(orchard) / grovehost_machine_entry_point_py_module.SITE_SOCKET
+		path.parent.mkdir(parents=True)
+		server = asyncio.create_task(grovehost_site_py_module._read_pages(orchard, changing=changing))
+		try:
+			async with asyncio.timeout(10):
+				while True:
+					try:
+						reader, writer = await asyncio.open_unix_connection(path)
+						break
+					except (FileNotFoundError, ConnectionRefusedError):
+						if server.done():
+							await server
+							pytest.fail("The reader stopped before opening the socket")
+						await asyncio.sleep(0.01)
+				try:
+					writer.write(b"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+					reply = await reader.read()
+					assert reply.startswith(b"HTTP/1.1 200") and reply.endswith(b"first")
+				finally:
+					writer.close()
+		finally:
+			stopping.set()
+			await asyncio.wait_for(server, timeout=5)
+		assert not path.exists()
+
+	monkeypatch.setattr(grovehost_site_py_module, "_page", page)
+	# Socket paths have a small limit even when the test folder is long.
+	with tempfile.TemporaryDirectory(dir="/tmp") as folder:
+		asyncio.run(request(Path(folder)))
 
 
 def test_the_placeholder_uses_the_heirlooms_commit(machine: _Machine) -> None:

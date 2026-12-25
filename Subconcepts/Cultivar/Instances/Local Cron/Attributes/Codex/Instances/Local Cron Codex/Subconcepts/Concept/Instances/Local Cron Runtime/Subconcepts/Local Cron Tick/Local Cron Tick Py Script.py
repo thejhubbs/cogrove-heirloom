@@ -12,7 +12,7 @@ def main(argv: list[str] | None = None) -> int:
 	try:
 		emit_json(local_cron_tick_py_module.tick())
 		return 0
-	except ValueError as exc:
+	except (OSError, RuntimeError, ValueError) as exc:
 		emit_error(str(exc))
 		return 1
 

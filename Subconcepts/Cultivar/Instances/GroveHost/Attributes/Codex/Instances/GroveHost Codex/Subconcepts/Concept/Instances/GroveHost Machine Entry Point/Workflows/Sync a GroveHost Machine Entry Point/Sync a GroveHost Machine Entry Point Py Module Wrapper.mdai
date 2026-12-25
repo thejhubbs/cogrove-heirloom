@@ -133,7 +133,7 @@ None
 
 ##### Description
 
-The sync calls `wait(<seconds>)` between requests to a `@GroveHost Program` that just started or restarted. By default, `wait` sleeps for the specified number of seconds.
+The sync calls `wait(<seconds>)` between attempts to reach the page reader or a `@GroveHost Program`. By default, `wait` sleeps for the specified number of seconds.
 
 ##### Type
 
@@ -151,7 +151,7 @@ dict
 
 ### Raises
 
-If `entry_point_report` finds any part of the `@GroveHost Machine Entry Point` missing, the sync raises `ValueError` without writing anything. The error names each failed check and `@Install a GroveHost Machine Entry Point`.
+Where only the installed page reader fails its check, the service may be starting again after `@Install Dependencies`. The sync allows up to 20 checks half a second apart. If any part of the `@GroveHost Machine Entry Point` is still missing, the sync raises `ValueError` without writing anything. The error names each failed check and `@Install a GroveHost Machine Entry Point`.
 
 ### Site Config
 
@@ -187,4 +187,4 @@ After applying the configuration changes, the sync passes each served `@Grove` t
 
 For each synchronized `@GroveHost Program`, `unit` is the name returned by `@Operating System Service Py Module Wrapper - service_name` and `running` is the result of `@Operating System Service Py Module Wrapper - service_runs`. The `port_answered` field is true if `ask` receives an HTTP status other than 503 from `http://127.0.0.1:<port>/`. The listener answers 503 when it cannot reach the selected server.
 
-For a `@GroveHost Program` that just started or restarted, the sync tries up to 20 times and calls `wait` for half a second between attempts. For any other synchronized `@GroveHost Program`, the sync tries once.
+A listener can restart after `@Install Dependencies` even when its declaration stays the same. If the port gives no reply, the sync tries up to 20 times, half a second apart. It retries a 503 only for a program the sync itself just started or restarted. After ten seconds it makes no further attempts. The sync checks whether the unit is running after asking the port.

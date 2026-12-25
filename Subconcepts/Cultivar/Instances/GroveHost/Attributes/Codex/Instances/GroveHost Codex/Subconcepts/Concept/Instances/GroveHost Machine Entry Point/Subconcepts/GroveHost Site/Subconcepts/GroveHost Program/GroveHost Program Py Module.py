@@ -5,13 +5,14 @@ import re
 import signal
 import sys
 import tempfile
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import py_bootstrap
 
 import artifact_history_py_module
+import install_dependencies_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import py_lib_py_module
@@ -136,7 +137,12 @@ _STOP_SECONDS = 10
 _UNAVAILABLE = b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 
 
-async def _start(*, service: str, arguments: Sequence[str], commit: str, path: Path) -> asyncio.subprocess.Process:
+async def _start(
+	*, service: str, arguments: Sequence[str], commit: str, path: Path, versions: dict[str, str],
+) -> asyncio.subprocess.Process:
+	# A working Grove can commit a new lock without going through a sync.
+	if await asyncio.to_thread(install_dependencies_py_module.python_versions, commit) != versions:
+		raise RuntimeError(f"{commit} needs different Python packages. Run pycli install_dependencies_py_script.")
 	# The request has already chosen. Under `@Py CLI - Before Installation`
 	# take that id through the launcher, entry, service and all its imports.
 	launcher = await asyncio.to_thread(version_control_py_module.file_bytes_at, "pycli_launcher.py", commit=commit)
@@ -226,6 +232,7 @@ class _Listener:
 		self.folder = folder
 		self.service = service
 		self.arguments = arguments
+		self._versions = install_dependencies_py_module.python_versions(py_lib_py_module.CommittedFiles().commit)
 		self._servers: dict[str, _Server] = {}
 		self._current: str | None = None
 		self._next = 0
@@ -251,7 +258,7 @@ class _Listener:
 		if commit not in self._servers:
 			self._next += 1
 			path = self.folder / f"{self._next}.sock"
-			start = _start(service=self.service, arguments=self.arguments, commit=commit, path=path)
+			start = _start(service=self.service, arguments=self.arguments, commit=commit, path=path, versions=self._versions)
 			self._servers[commit] = _Server(path, asyncio.create_task(start))
 		server = self._servers[commit]
 		server.requests += 1
@@ -300,7 +307,7 @@ class _Listener:
 		await asyncio.gather(*self._stopping)
 
 
-async def _listen(*, service: str, arguments: Sequence[str], port: int) -> None:
+async def _listen(*, service: str, arguments: Sequence[str], port: int, changing: Callable[[], bool]) -> None:
 	stop = asyncio.Event()
 	loop = asyncio.get_running_loop()
 	for signum in (signal.SIGTERM, signal.SIGINT):
@@ -316,11 +323,15 @@ async def _listen(*, service: str, arguments: Sequence[str], port: int) -> None:
 
 		server = await asyncio.start_server(accept, "127.0.0.1", port)
 		try:
-			await stop.wait()
+			while not changing() and not stop.is_set():
+				with contextlib.suppress(TimeoutError):
+					await asyncio.wait_for(stop.wait(), timeout=0.2)
 		finally:
 			server.close()
 			if requests:
-				_, left = await asyncio.wait(requests, timeout=_STOP_SECONDS)
+				# An install can wait or give up. Only a stop from the
+				# operating system puts a deadline on an accepted request.
+				_, left = await asyncio.wait(requests, timeout=_STOP_SECONDS if stop.is_set() else None)
 				for task in left:
 					task.cancel()
 				await asyncio.gather(*left, return_exceptions=True)
@@ -332,4 +343,5 @@ def serve(*, service: str, arguments: Sequence[str], port: int) -> None:
 	_hold_to_declaration(service=service, arguments=arguments)
 	if not _FIRST_OPEN_PORT <= port < _PAST_LAST_PORT:
 		raise ValueError("Expected an assigned port of at least 1024")
-	asyncio.run(_listen(service=service, arguments=arguments, port=port))
+	with install_dependencies_py_module.using_packages(packages="python") as changing:
+		asyncio.run(_listen(service=service, arguments=arguments, port=port, changing=changing))
