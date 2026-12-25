@@ -40,6 +40,8 @@ A writer can start with an ordinary expression, discover the names that might fi
 
 `@The User` wants one `@System Term` for an idea. Choose one English name, gather the expressions a writer might use for it and show the `@Concept`s the writer might mean or want to know about. Choose the most specific one that covers the whole claim.
 
+`@Prose Standard - Naming a Concept - A Name in Ordinary English` gives the advice `@The User` wants a writer to have even where the word has no entry of its own. `@System Term - Allows` keeps particular cases worth passing on.
+
 ---
 
 ## Truths
@@ -47,6 +49,10 @@ A writer can start with an ordinary expression, discover the names that might fi
 ### The Difference Can Change the Work
 
 “Has the change reached the `branch` yet?” Before a `@Landing`, the reader who checks the `@Dev Branch` can say yes and the reader who checks the `@Staging Branch` can say no. A writer who names the one they mean saves the reader a guess.
+
+### The Right Spelling Can Give Access to the Wrong Person
+
+`@The User` points out that “the user” in product documentation often means a `@Visitor`. Try `The user can change the password.` in a `@Spec`. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it. Who gets the button to change it?
 
 ### Ordinary Words Do Useful Work
 
@@ -80,33 +86,33 @@ Try “turn the switch on in the `@Grove`.” Under `@GroveCron Switch - Grove O
 
 In `@Grove Charter - Contract`, a “package” is a `@Cultivar`. In `@Dependency - Python Packages`, the reader installs one with pip. `@Program as a System Term` gives a writer both choices. Does it help a writer who starts with “project” find the right one too?
 
+Under `@Grove Narrative - Stories - The Business Owner`, the bakery starts with a website and comes to keep inventory. Try `Update the site` when the price on the menu is wrong, when customers cannot open the page and when an item has sold out. Which change belongs to the `@Web Builder Site`, which to the `@GroveHost Site` and which to the application behind them?
+
 “Start a process” can belong with `@Program as a System Term`. “Follow the process” can belong with `@Procedure as a System Term`. Ask `@Review a System Term Py Script Wrapper` for “process” and `written` comes back false. Both entries already list the word. Could someone reviewing just the word see which entries to open without taking on the whole of both reviews?
 
 Try `save an instance` with `@Record as a System Term`. Does the writer know whether it travels with the shared work or stays on one `@Machine` as an `@Artifact`?
 
 ### When Is a Related Idea Close Enough?
 
-“Write a script to back up the database” and “automate the backup” could lead to different work. `@GroveDb Data Backup Cron Schedule` can change when the work happens while `@GroveDb Data Backup Py Script` stays exactly as it is. What would a writer looking for “automate” hope to find in `@Script as a System Term`?
+“Write a script to back up the database” and “automate the backup” can lead to different work. `@GroveDb Data Backup Cron Schedule` can change when the work happens while `@GroveDb Data Backup Py Script` stays exactly as it is. Try “make the backup run on its own” with `@Script as a System Term` and `@Automation as a System Term`. Would the writer know whether to change what runs or what starts it?
 
 Try “develop” beside “program”. Would a writer describing the act of making software need the same choices as one naming what gets made?
 
 ### When Would Another Word Help?
 
-`@The User` asks where to keep advice about an ordinary phrase that also happens to contain a name. Try `Some tools, for instance pip, install packages.` beside `Tools such as pip install packages.` Would the second sentence be worth suggesting even if a reader would never think of `@Instance` here? Try the same test on the library's `branch`.
-
-`@Name Is Identity - Distinctive Naming` helps someone choose a name. `@Prose Standard - Naming a Concept` helps the person writing the next sentence. Where would that writer look for a useful alternative? What would make a particular case worth keeping under `@System Term - Allows`?
+Try `Some tools, for instance pip, install packages.` beside `Tools such as pip install packages.` The second sentence reads well. In `For instance, read the staging changeset.` the same substitution leaves a fragment. How much does `@Record as a System Term - Forbids` buy us by flagging both?
 
 Try `Read the manual` beside `Copy the notes manually`. The first sentence draws the same advice from `@Check for Forbidden Words` as the second. Where would the choice in `@Manual as a System Term` between naming the person and naming the method help the writer?
 
-### Which Words Should We Stop Looking For?
-
-`@User as a System Term` watches “individual”, “stranger” and “account”. In `@Gmail` a reader fetches individual messages. In `@Untrusted Text` a stranger can plant an instruction. Under `@Grove Access`, one person can connect several accounts. Which of those words would a writer reach for to say who uses the software?
-
 ### What Still Needs a Rule?
+
+Try `Change the table.` under `@Web Builder Site - Routes - What a Route Takes In`. A `@GroveDb Table` declares the shape of a `@Database Table`. A submission adds a row to the `@Database Table`. Does asking the writer to name what changes do enough? Try `open the PR` where a `@Staging Pull Request` is already in view.
+
+Then try “the user”. A writer can supply the entire name `@The User` and still make the wrong promise. Would the question in `@User as a System Term - Watches` have caught it?
 
 `@Code as a System Term` and `@Prose as a System Term` let the ordinary word stand outside the senses they name. `@Function as a System Term` also rules on names in code. How much does it add to `@Code Standard - Naming a Concept`?
 
-`@Bare Concept Names` takes up missing links. Try `@Machine as a System Term` for where to run a `@Command`, `@Agent as a System Term` for who answers to `@The User`, and `@Command as a System Term` for the difference between a program and a whole `@Command - Line`. Where the word has no `@Concept` of the same name, try “branch”, “site” or “table”.
+`@Bare Concept Names` takes up missing links. Try `@Machine as a System Term` for where to run a `@Command`, `@Agent as a System Term` for who answers to `@The User`, and `@Command as a System Term` for the difference between a program and a whole `@Command - Line`.
 
 ---
 

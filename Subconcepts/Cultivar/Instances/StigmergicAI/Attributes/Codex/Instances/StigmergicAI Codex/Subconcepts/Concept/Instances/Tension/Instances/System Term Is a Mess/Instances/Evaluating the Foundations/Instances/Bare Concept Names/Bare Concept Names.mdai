@@ -94,6 +94,8 @@ Try `in the work grove`. Would the writer get `@Work Grove` without a second war
 
 Try `in the primary grove`. Reading the words of `@Grove - Primary` in order gives us `grove primary`. Would the writer accept a suggestion for `@Grove` alone and miss the distinction that matters under `@GroveCron Switch - Grove Only`?
 
+Try `The user sets the password.` beside `The user enters the password.` Under `@GroveHost Site - Password`, the first sentence needs `@The User` and the second needs `@Visitor`. The same words in `the user site` need neither. When should a check offer a link and when should it point out the choice in `@User as a System Term`?
+
 Try `For instance, read the staging changeset.` The trial offered both `@Instance` and `@Staging Changeset`. Could the writer take just the second one and leave the opening words alone?
 
 Try the jeweler's sentence in a `@Grove` where people write about stones every day. What would it take for the advice to change there?
