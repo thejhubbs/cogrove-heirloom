@@ -321,6 +321,20 @@ async def _across_a_commit(root: Path, *, folder: Path) -> None:
 				assert changed == other
 				assert changed[:3] == ["B", "B", after]
 				assert changed[3] != first[3]
+
+				# A working Grove can commit a new choice before installing it.
+				# Saving the old lock over it cannot bring this route back.
+				lock = root / "requirements.lock"
+				installed = lock.read_text()
+				lock.write_text(installed + "guestbook==2.0\n")
+				version_control_py_module.commit_paths([lock.name], message="Choose a new package", root=root)
+				lock.write_text(installed)
+				read, send = await asyncio.open_unix_connection(address)
+				try:
+					send.write(b"OK")
+					assert (await read.readline()).startswith(b"HTTP/1.1 503")
+				finally:
+					send.close()
 				writer.write(b"K")
 				assert json.loads(await reader.read()) == first
 			finally:

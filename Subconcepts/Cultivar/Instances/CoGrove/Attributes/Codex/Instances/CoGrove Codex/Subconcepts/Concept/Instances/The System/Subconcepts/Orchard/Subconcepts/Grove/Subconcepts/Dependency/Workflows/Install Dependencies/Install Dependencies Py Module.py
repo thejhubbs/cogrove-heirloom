@@ -376,6 +376,21 @@ def _python_pins(text: str, *, declarations: Declarations) -> dict[str, str]:
 			f"{LOCKFILE_NAME}, which was resolved from another declared set. "
 			f"Required here: {describe_declarations(declarations)}"
 		)
+	pins = _pinned_versions(text)
+	missing = {normalize_pip_name(item.name) for item in declarations.packages} - pins.keys()
+	if missing:
+		raise InstallDependenciesError(
+			f"{', '.join(sorted(missing))} missing from {LOCKFILE_NAME}. Required here: {describe_declarations(declarations)}"
+		)
+	return pins
+
+
+def python_versions(commit: str) -> dict[str, str]:
+	text = version_control_py_module.file_bytes_at(LOCKFILE_NAME, commit=commit).decode("utf-8")
+	return _pinned_versions(text)
+
+
+def _pinned_versions(text: str) -> dict[str, str]:
 	pins = {}
 	for line in text.splitlines():
 		line = line.strip()
@@ -390,11 +405,6 @@ def _python_pins(text: str, *, declarations: Declarations) -> dict[str, str]:
 		if key in pins:
 			raise InstallDependenciesError(f"{LOCKFILE_NAME} names {name} twice")
 		pins[key] = version
-	missing = {normalize_pip_name(item.name) for item in declarations.packages} - pins.keys()
-	if missing:
-		raise InstallDependenciesError(
-			f"{', '.join(sorted(missing))} missing from {LOCKFILE_NAME}. Required here: {describe_declarations(declarations)}"
-		)
 	return pins
 
 

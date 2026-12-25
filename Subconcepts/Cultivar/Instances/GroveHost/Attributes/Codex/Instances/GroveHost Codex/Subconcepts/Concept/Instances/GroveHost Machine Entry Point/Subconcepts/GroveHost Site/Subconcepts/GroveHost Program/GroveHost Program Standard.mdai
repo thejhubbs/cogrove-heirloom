@@ -30,7 +30,9 @@ Before opening the port, the listener checks the installed Python packages under
 
 As the request arrives, the listener takes the current commit of the serving `@Grove` once. The listener can reuse a server started at that commit. Where it needs a new server, the listener carries the same id into `@Py CLI - Before Installation` even if another commit has arrived. Requests for the same commit share the start. A previous server stays up until its last reply ends.
 
-If the selected server cannot start, the listener answers 503. The listener can replace a stopped server before forwarding the request. Once forwarding begins, the listener never repeats the request. A write could have gone through even if the reply never arrived.
+A working `@Grove` can commit a change of packages before installing it. Before starting a server, the listener compares the exact Python versions of the request's commit with the versions it holds. A change to the declared ranges alone can keep using the same versions.
+
+If the versions differ or the selected server cannot start, the listener answers 503. The listener can replace a stopped server before forwarding the request. Once forwarding begins, the listener never repeats the request. A write could have gone through even if the reply never arrived.
 
 ### This `@Machine` Alone
 

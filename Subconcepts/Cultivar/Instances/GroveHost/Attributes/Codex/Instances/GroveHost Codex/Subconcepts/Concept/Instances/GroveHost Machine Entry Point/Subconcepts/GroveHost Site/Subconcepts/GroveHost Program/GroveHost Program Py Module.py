@@ -137,7 +137,12 @@ _STOP_SECONDS = 10
 _UNAVAILABLE = b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
 
 
-async def _start(*, service: str, arguments: Sequence[str], commit: str, path: Path) -> asyncio.subprocess.Process:
+async def _start(
+	*, service: str, arguments: Sequence[str], commit: str, path: Path, versions: dict[str, str],
+) -> asyncio.subprocess.Process:
+	# A working Grove can commit a new lock without going through a sync.
+	if await asyncio.to_thread(install_dependencies_py_module.python_versions, commit) != versions:
+		raise RuntimeError(f"{commit} needs different Python packages. Run pycli install_dependencies_py_script.")
 	# The request has already chosen. Under `@Py CLI - Before Installation`
 	# take that id through the launcher, entry, service and all its imports.
 	launcher = await asyncio.to_thread(version_control_py_module.file_bytes_at, "pycli_launcher.py", commit=commit)
@@ -227,6 +232,7 @@ class _Listener:
 		self.folder = folder
 		self.service = service
 		self.arguments = arguments
+		self._versions = install_dependencies_py_module.python_versions(py_lib_py_module.CommittedFiles().commit)
 		self._servers: dict[str, _Server] = {}
 		self._current: str | None = None
 		self._next = 0
@@ -252,7 +258,7 @@ class _Listener:
 		if commit not in self._servers:
 			self._next += 1
 			path = self.folder / f"{self._next}.sock"
-			start = _start(service=self.service, arguments=self.arguments, commit=commit, path=path)
+			start = _start(service=self.service, arguments=self.arguments, commit=commit, path=path, versions=self._versions)
 			self._servers[commit] = _Server(path, asyncio.create_task(start))
 		server = self._servers[commit]
 		server.requests += 1

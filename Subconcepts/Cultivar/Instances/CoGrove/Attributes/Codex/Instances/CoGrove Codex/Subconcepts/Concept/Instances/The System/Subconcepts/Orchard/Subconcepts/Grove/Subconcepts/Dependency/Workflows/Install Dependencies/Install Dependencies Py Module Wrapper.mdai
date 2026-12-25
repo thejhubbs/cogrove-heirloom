@@ -155,6 +155,42 @@ Declarations
 
 ---
 
+## python_versions
+
+Read the exact Python versions named by one commit in this `@Grove`. Return them by normalized distribution name. A caller already holding a checked installation can compare two choices even when only the declared ranges have changed.
+
+### Use
+
+```
+python_versions(
+	<commit>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+### Raises
+
+`InstallDependenciesError` for an invalid or repeated choice. `ValueError` or `RuntimeError` if the commit or its lock cannot be read.
+
+---
+
 ## using_packages
 
 Within a `with` block, check the installation against this call's commit and keep it in place for the call. Several calls can share it. A service calls the yielded `changing` to learn when to stop taking requests. See `@Install Dependencies - While Packages Are in Use`.
