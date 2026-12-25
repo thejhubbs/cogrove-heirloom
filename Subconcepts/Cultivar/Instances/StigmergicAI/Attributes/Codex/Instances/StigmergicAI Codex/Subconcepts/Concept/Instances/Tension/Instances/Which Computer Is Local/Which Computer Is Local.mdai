@@ -90,7 +90,7 @@ Describe the hosting copy in each `@Cultivar Brand` and `@Charter`. Rename the l
 
 Find `localdb.db` and `.snapshots/` after the folder moves. Use `@Move Files` to rename the database to `grovedb.db` and change only the prefix of each snapshot to `grovedb-`. Both kinds of snapshot keep their place under `@GroveDb Data Backup - Snapshot - Retention`. Update the filename patterns to recognize `grovedb-*.db`.
 
-`@LocalDb Lifecycle` can create an empty database on the first call if the file is missing. Open `grovedb.db` read-only and compare the schema and rows with the recovery copy before running a caller. Check that the new declarations call for no migration.
+`@GroveDb Lifecycle` can create an empty database on the first call if the file is missing. Open `grovedb.db` read-only and compare the schema and rows with the recovery copy before running a caller. Check that the new declarations call for no migration.
 
 ### Before Restarting the Timer
 

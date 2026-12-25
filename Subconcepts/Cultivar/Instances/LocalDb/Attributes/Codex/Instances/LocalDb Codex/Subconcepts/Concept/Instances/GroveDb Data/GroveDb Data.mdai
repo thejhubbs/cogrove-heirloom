@@ -18,7 +18,7 @@ A `@Work Grove` has `@GroveDb Data` of its own, which starts fresh, so work that
 
 ## Lifecycle
 
-`@LocalDb Lifecycle`
+`@GroveDb Lifecycle`
 
 ---
 

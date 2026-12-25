@@ -57,7 +57,7 @@ def test_a_schema_that_differs_from_its_localdb_table_is_a_problem_until_migrate
 
 	_declare(monkeypatch, database_tables=["note", "tag", "label"])
 	assert grovedb_lifecycle_py_module.problems() == [
-		"`@LocalDb Lifecycle`: the live schema differs from the `@GroveDb Table` of `tag`, `label`. "
+		"`@GroveDb Lifecycle`: the live schema differs from the `@GroveDb Table` of `tag`, `label`. "
 		"`pycli grovedb_migrate_py_script` brings it in line, per `@Sync GroveDb Schema`."
 	]
 

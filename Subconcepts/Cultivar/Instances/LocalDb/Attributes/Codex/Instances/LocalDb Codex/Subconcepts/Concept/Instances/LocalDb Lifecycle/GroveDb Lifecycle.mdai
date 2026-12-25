@@ -1,4 +1,4 @@
-# LocalDb Lifecycle
+# GroveDb Lifecycle
 
 How the local database, and each `@Database Table` in it, is created, changed, and removed.
 

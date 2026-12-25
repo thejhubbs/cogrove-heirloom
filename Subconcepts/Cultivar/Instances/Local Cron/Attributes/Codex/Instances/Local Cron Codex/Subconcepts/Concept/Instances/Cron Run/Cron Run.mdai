@@ -6,7 +6,7 @@ What `@Local Cron` stores about its own runs: when each `@Cron Schedule` last fi
 
 ## Summary
 
-`@Cron Run` is the persistence that lets `@Local Cron Tick` evaluate schedules without in-memory state: each tick reads a schedule's last-fired timestamp and status before deciding to fire, then writes the outcome back. It carries `@Cron Run GroveDb Table`; `@GroveDb Migrate` creates the `@Database Table` when `@LocalDb Lifecycle` first creates the database file, and applies later edits only when run (`@Sync GroveDb Schema`). Per-schedule rows are keyed by the stem of the owning `@Concept`; a single reserved row keyed `__tick__` keeps the newest tick in the same columns, for `@Local Cron Status` liveness. `@Local Cron Tick` is the only writer.
+`@Cron Run` is the persistence that lets `@Local Cron Tick` evaluate schedules without in-memory state: each tick reads a schedule's last-fired timestamp and status before deciding to fire, then writes the outcome back. It carries `@Cron Run GroveDb Table`; `@GroveDb Migrate` creates the `@Database Table` when `@GroveDb Lifecycle` first creates the database file, and applies later edits only when run (`@Sync GroveDb Schema`). Per-schedule rows are keyed by the stem of the owning `@Concept`; a single reserved row keyed `__tick__` keeps the newest tick in the same columns, for `@Local Cron Status` liveness. `@Local Cron Tick` is the only writer.
 
 ---
 
