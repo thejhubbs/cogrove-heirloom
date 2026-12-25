@@ -1,4 +1,4 @@
-# LocalDb Rename Table Py Script Wrapper
+# GroveDb Rename Table Py Script Wrapper
 
 Rename a `@Database Table`, keeping its rows.
 
