@@ -1,6 +1,6 @@
 # Bare Concept Names
 
-A writer gets help spotting a missing `@Concept Reference` even when the name slips into the sentence as ordinary English.
+A writer gets help spotting a missing `@Concept Reference` even when the name slips into a sentence as ordinary English.
 
 ---
 
@@ -8,15 +8,15 @@ A writer gets help spotting a missing `@Concept Reference` even when the name sl
 
 ### Researched Status
 
-High. We can reproduce what the checks catch and what they miss.
+High. We tried suggesting links in existing prose.
 
 ### Understanding Status
 
-Partial. We can see which phrases writers usually link. How well does that predict what a writer means here?
+Partial. Even unanimous usage elsewhere can point to the wrong file.
 
 ### Plan Status
 
-A trial on existing prose found both useful and misleading suggestions.
+Ready to try the suggestions on fresh writing.
 
 ### Work Status
 
@@ -24,63 +24,59 @@ Open
 
 ### Status Holds Until
 
-Try the suggestions on fresh writing. Would the writer take enough of them to leave the check on?
+Watch a writer take, change or dismiss each suggestion. Would they leave the check on?
 
 ---
 
 ## Missing Promise
 
-A writer who casually mentions a `@Concept` gets a chance to supply the missing `@Concept Reference` while the sentence is still in front of them. A writer who needs the same words in their ordinary sense can keep them.
+When a writer means a `@Concept`, the reader can follow its name and `@Rename a Concept` can find it. When the writer means the ordinary word, the reader can take it at face value.
 
 ### Decision
 
-`@The User` wants `@CoGrove` to own this part of `@Evaluating the Foundations`. How much help could every writer get even where nobody has filed a `@System Term`?
+`@The User` wants `@CoGrove` to handle missing links as part of `@Concept Reference`. A writer who already knows what they mean should be able to give the reader the right link with little effort.
 
 ---
 
 ## Truths
 
-### The Reader Can Follow the Name
+### A Reader Can Follow the Name
 
-`@Prose Standard - Naming a Concept` calls for a link every time. A reader can open the definition where they meet the name. `@Rename a Concept` can find the same mention later.
+`@Prose Standard - Naming a Concept` calls for a link on every mention. In `Read the staging changeset.` the reader could follow `@Staging Changeset` straight to its definition. A bare name gives them only the words to look up.
 
-### The Same Word Can Be Plain English
+### A Link Makes a Claim
 
-`The jeweler polished a facet of the stone.` What would the reader gain by following that word to `@Facet`?
+`The jeweler polished a facet of the stone.` A link to `@Facet` would send the reader looking for a file. `@Prose Standard - Naming a Concept - A Name in Ordinary English` lets the writer keep the word.
 
 ---
 
 ## The Collision
 
-`Do this to the facet.` A writer can know exactly which file to change and never think of `facet` as a name. Try reading straight past `in the concept folder` or `one of the instances`. What would prompt the writer to stop?
+`Do this to the facet.` The writer can know exactly which file to change and never think of `facet` as a name. `@Mdai Linter Standard - Rules Table - concept-reference-bare-mention` catches a missing pair of backticks when the writer supplies an `@`. Here we have neither an `@` nor a capital letter to go on.
 
-`@Mdai Linter Standard - Rules Table - concept-reference-bare-mention` catches a writer who starts a link with an `@` and forgets the backticks. Here the writer has given us neither an `@` nor a capital letter to mark the name.
-
-`@Check for Forbidden Words` lets both uses of `facet` pass. In `the concept folder` it picks out `concept`. The link a reader could follow is `@Concept - Folder`. In `one of the instances` it finds a word forbidden by `@Record as a System Term - Forbids`.
-
-We could ask everyone who names a `@Concept` to say whether to flag the word wherever it appears bare. How often would the writer know what uses the rest of the `@Grove` will have for that word?
+`@Check for Forbidden Words` lets both uses of `facet` pass. In `the concept folder` it picks out `concept`. The link the reader could follow is `@Concept - Folder`. Could the way writers already link the phrase tell us when to offer that link?
 
 ### What Writers Already Link
 
 In a sample of 1,033 shared `@Mdai File`s, writers used `@Concept - Folder` 59 times. They never wrote `concept folder` bare. Take away the first word and the picture changes. We found 175 uses of `@Folder` and 615 bare uses of `folder`.
 
-We found 131 uses of `@Facet`, 265 of `@Orchard`, 320 of `@Heirloom` and 173 of `@Instance`, with no bare uses of any of those names. All 72 matches for `staging changeset` led to `@Staging Changeset`, even though `@Check for Forbidden Words` lets `Read the staging changeset.` pass.
+We found 131 uses of `@Facet`, 265 of `@Orchard`, 320 of `@Heirloom` and 173 of `@Instance`, with no bare uses of any of those names. All 72 matches for `staging changeset` led to `@Staging Changeset`.
 
-We counted ordinary prose, leaving out files with a `@Mdai Linter Standard - No-Lint Directive`, direct children of `@System Term`, each `@Probe Cache` and its `@Probe Cache Output`. We skipped each `@Mdai Heading`, each `@Code Fence`, other text in backticks and the types in an `@Executable Wrapper`. We read the words on either side of ` - ` in a link as one phrase, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
+We counted ordinary prose, leaving out files with a `@Mdai Linter Standard - No-Lint Directive`, files named `<Word> as a System Term.mdai`, each `@Probe Cache` and its `@Probe Cache Output`. We skipped each `@Mdai Heading`, each `@Code Fence`, other text in backticks and the types in an `@Executable Wrapper`. We read the words on either side of ` - ` in a link as one phrase, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
 
 ### What the Other Files Would Suggest
 
-We took each file out of the count in turn. We tried offering a link in that file if the same phrase appeared in at least five other files and every use there linked to the same place. The trial used the names and links in the `@Grove` without consulting any list of forbidden words.
+We took each file out of the count in turn. Using only the names and links in the `@Grove`, we offered a link if the phrase appeared in at least five other files and every use there linked to the same place.
 
-In `@GroveCron Runtime - Summary`, the work lives in its “Subconcepts”. The suggestion was `@Subconcept`. The reader could follow the link to learn how each part relates to the whole.
+In `@GroveCron Runtime - Summary`, the work lives in its “Subconcepts”. The suggestion was `@Subconcept`. A reader could learn how each part relates to the whole.
 
-In the opening sentence of `@Codex Harness`, “OpenAI's Codex” drew a suggestion for `@Codex`. Following that link would take the reader to what a `@Cultivar` holds.
+In the opening sentence of `@Codex Harness`, “OpenAI's Codex” drew a suggestion for `@Codex`. That link would take the reader to what a `@Cultivar` holds.
 
 ### What a Single Exception Costs
 
 Writers linked `@Grove` 1,633 times. In `@Grove - Name` the writer quotes the word “Grove” as a possible ending for a name. That one use silenced the suggestion for `grove` in every other file.
 
-When we tried offering a link if at least 99 percent of uses elsewhere linked there, the suggestion came back. The same trial offered to link “the user” in “the user site” under `@Py CLI - Install`. The writer means a place Python installs packages. What would a writer gain from a link to `@The User` there?
+When we tried offering a link if at least 99 percent of uses elsewhere linked there, the suggestion came back. The same trial offered `@The User` for “the user” in “the user site” under `@Py CLI - Install`. The writer means a place Python installs packages.
 
 When we took the sample, `@Check for Forbidden Words` flagged bare uses of `facet`. That may be why every use was a link. If writers start missing links and the next writer copies them, could the advice fall silent just when we need it most?
 
@@ -92,10 +88,12 @@ Try `in the concept folder` beside `in the folder`. Would the writer get one sug
 
 Try `in the work grove`. Would the writer get `@Work Grove` without a second warning about `grove`? Once the link is in place, the writer should hear nothing more.
 
-Try `in the primary grove`. Reading the words of `@Grove - Primary` in order gives us `grove primary`. Would the writer accept a suggestion for `@Grove` alone and miss the distinction that matters under `@GroveCron Switch - Grove Only`?
+Try `in the primary grove`. Reading the words of `@Grove - Primary` in order gives us `grove primary`. Would the writer accept `@Grove` alone and miss the distinction that matters under `@GroveCron Switch - Grove Only`?
 
-Try `The user sets the password.` beside `The user enters the password.` Under `@GroveHost Site - Password`, the first sentence needs `@The User` and the second needs `@Visitor`. The same words in `the user site` need neither. When should a check offer a link and when should it point out the choice in `@User as a System Term`?
+Try `The user sets the password.` beside `The user enters the password.` Under `@GroveHost Site - Password`, the first needs `@The User` and the second needs `@Visitor`. Can the writer decline a plausible link as easily as they can take the right one?
 
 Try `For instance, read the staging changeset.` The trial offered both `@Instance` and `@Staging Changeset`. Could the writer take just the second one and leave the opening words alone?
 
-Try the jeweler's sentence in a `@Grove` where people write about stones every day. What would it take for the advice to change there?
+How far should a suggestion reach beyond the name itself? Of the 12 expressions that `@Check for Forbidden Words` stopped flagging between `3aba40d2` and `4b67f295`, only `function`, `skill`, `spec` and `standard` were whole names. Would a writer want `@Function` for `fn` or `@AI Chat` for `chat`?
+
+Try “Record” in the title of `@Concept Standard - Record Path`. As `@Heading Titles and Addresses` shows, the writer knows exactly which section to link and the title cannot take that link. Could the writer accept the suggestion there?
