@@ -1,6 +1,6 @@
 # Which Computer Is Local
 
-A `@Cultivar`'s name stays accurate when the `@Grove` runs on one `@Machine` and `@The User` works from another.
+When `@The User` works from one `@Machine` and a `@Grove` runs on another, a reader can tell which copy keeps the data and which clock governs the work.
 
 ---
 
@@ -10,17 +10,13 @@ A `@Cultivar`'s name stays accurate when the `@Grove` runs on one `@Machine` and
 
 High
 
-`@Machine - Local` names the computer where `@The User` sits. `LocalDb Digest.mdai` and `Local Cron Digest.mdai` describe storage and recurring work on whichever `@Machine` hosts the `@Grove`.
-
 ### Understanding Status
 
 High
 
-LocalDb and Local Cron took their names before `@The System` supported a `@Remote Machine`. The computer hosting the `@Grove` was the one `@The User` sat at.
-
 ### Plan Status
 
-Undeveloped
+Names chosen. Scope still to verify.
 
 ### Work Status
 
@@ -28,13 +24,19 @@ Pending
 
 ### Status Holds Until
 
-Decide what a reader should be able to tell from each `@Cultivar` name alone. Try the names on two copies of the same `@Grove` running at once.
+Use `@Rename a Concept Skill - The Steps - Plan` to trace both names through their callers and find what an existing installation needs to keep working.
 
 ---
 
 ## Missing Promise
 
-A `@Cultivar`'s name remains true of what it does wherever the `@Grove` runs.
+A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@Grove` runs. When the choice of copy matters, the instructions identify the copy.
+
+### Decision
+
+`@The User` chose `GroveDb` for LocalDb and `GroveCron` for Local Cron. Write each name as one word, with the capitals shown, including at the start of a longer name.
+
+`MachineDb` and `MachineCron` would fit either `@Machine`, but could suggest that every `@Grove` on it shares one database and one scheduler. The `@Grove`s do share one entry point under `GroveHost Machine Entry Point Standard.mdai`. Each keeps its own data and controls its own recurring work.
 
 ---
 
@@ -42,26 +44,50 @@ A `@Cultivar`'s name remains true of what it does wherever the `@Grove` runs.
 
 ### Where `@The User` Sits
 
-`@The User` can work from one `@Machine` and reach several others. `@Machine - Local` picks out the same one however many servers are in use.
+`@Machine - Local` is where `@The User` sits. Each `@Remote Machine` is a server they reach over the network. Under `@Machine as a System Term - Concepts`, either can be the `@Machine` a program runs on.
 
 ### Where the Work Runs
 
-A `@Grove` can keep data and run recurring work on any `@Machine` that hosts it. Under `@Remote Machine - The Server Copy of a Grove`, the server has its own copy.
+Under `@Remote Machine - The Server Copy of a Grove`, the server keeps its own copy. The same schedule can travel with both copies while each uses its own `@Machine - Time` and keeps its own run history.
+
+`LocalDb Data.mdai` gives even a `@Work Grove` a database of its own. Under `Local Cron Switch.mdai`, only the `@Grove - Primary` can turn on the scheduler.
 
 ---
 
 ## The Collision
 
+LocalDb and Local Cron took their names when the `@Machine` hosting the `@Grove` was the one `@The User` sat at. The elevator lines in `LocalDb Cultivar Brand.mdai` and `Local Cron Cultivar Brand.mdai` still put the data on the developer's own disk and the work on the developer's own `@Machine`.
+
 Suppose `@The User` wants last night's backup from the server. With Local Cron on, the server was due to back up LocalDb at three in the morning by its own clock. The laptop was off.
 
 `LocalDb Data Backup Cron Schedule.mdai` gives the time in `@Machine - Time`. Under Snapshot in `LocalDb Data Backup.mdai`, the copy lands beside `localdb.db`. The clock, the job, the data and the backup all belong to the server. Only the laptop is `@Machine - Local`.
 
-`@Machine as a System Term - Concepts` already distinguishes the two. A writer can follow that distinction everywhere and still introduce a reader to both `@Cultivar`s by names that suggest the laptop.
+---
 
-Under `@Name Is Identity - Accurate Naming`, what should each name tell the reader about where to look?
+## Plan
+
+### Follow the Names
+
+Rename both `@Cultivar`s and the `@Concept`s named for them. Check other `@Cultivar`s for files ending in `LocalDb Table.mdai`, schedules that name a `@Py CLI - Command` and callers of each renamed `@Py Module`. In each `@Cultivar Brand` and `@Charter`, describe what each copy keeps and runs on its host.
+
+Keep the existing database and snapshots available when their folder moves. Where the timer is on, follow `Local Cron Switch.mdai` to turn it off before the rename and back on under the new name. Under `Cron Run.mdai`, a renamed backup schedule can run on the first tick because the last run belongs to the old name.
+
+### Say Which Clock and Which Requirements
+
+Rename `@Operating System - Local Requirements` to `Machine Requirements`. Detection runs on the `@Machine` being set up, including a server.
+
+In `E Calendar Read.mdai` and `E Calendar Read Py Module Wrapper.mdai`, say which clock sets the span for a published feed. A time without a zone uses `@Machine - Time` where `read_icalendar` runs. The clock where `@The User` sits can be hours ahead.
+
+### Keep the Established Meanings
+
+Keep local and remote in `@Git`. In `@Sync a Remote Machine Skill - The Steps - Update the Server Copy`, the local commit is the one on the server. Keep `localhost` for the address a program uses to reach its own host, even on a `@Remote Machine`.
 
 ---
 
 ## Checks
 
-Now suppose both copies ran the backup at three in the morning in different time zones. Can a reader tell which schedule to check and which copy to restore? Would the same names still make sense to someone running only one copy?
+Suppose the laptop and server each ran the backup at three in the morning in different time zones. Given a request to restore yesterday's GroveDb backup from the server copy, can a reader find the right GroveCron run and snapshot even if both snapshots have the same filename?
+
+Put two `@Grove`s on one `@Machine`. Can a reader tell which database a restore changes and which schedules stop when they turn off GroveCron in one of them? Do the names still make sense with just one copy?
+
+With this card set aside, do the names and descriptions lead to the same answers? Can someone reading a published calendar on the server tell whose clock sets the span?
