@@ -94,6 +94,6 @@ Change a package requirement alongside a test and the extension. Which versions 
 
 A reader gets the names and the files from the same version. In `f38e9142`, `@Prepare an Agent` and `@Py Module - Resolver` stopped needing a second commit to find a change.
 
-Move a TypeScript file without committing it. The editor should follow the move while the compiler, Vitest and the extension build still find the earlier path in their own copies. A duplicate name should leave the editor's map intact and name both files.
+In a `@Trial Work Grove` we saved a second copy of `CoGrove IDE Index Ts Module.ts`. The editor's call to `@System Probe` named both files and kept the earlier map. Once we removed the original, TypeScript found the new path. The compiler, Vitest and the extension build still used the committed copy.
 
-Commit the move. The next check should see the new path while a call already running can still use its original copy. Add a different name on each of two branches and merge. Both additions should work from the merge commit alone.
+`@Move Files` committed the move alone. A check already running finished with the earlier path. The next check and build used the new one. We added a different name in each of two copies and merged them. Both imports worked from the merge commit alone.

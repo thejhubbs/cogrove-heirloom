@@ -52,7 +52,7 @@ After the move, a caller checks the installed packages against the new commit. I
 
 Whenever the `@Heirloom - Channel` advances, `@Install What Arrived` updates the `@Heirloom` to match the incoming changes, whatever they are.
 
-The `@Heirloom` installs the versions recorded in the incoming lockfiles under `@Install Dependencies - Choosing Versions`.
+The `@Heirloom` installs the versions in the incoming lockfiles under `@Install Dependencies - Choosing Versions`.
 
 ### What Is Left
 

@@ -96,7 +96,7 @@ it("bundles the launcher and follows the local map without reading the enclosing
 		const extension = join(code, "Subconcepts/Cultivar/Instances/Extension");
 		const startup = join(extension, "Subconcepts/CoGrove IDE Extension Startup");
 		mkdirSync(startup, { recursive: true });
-		for (const name of ["package.json", "tsconfig.json", "tsconfig.paths.json"]) {
+		for (const name of ["package.json", "tsconfig.json", ".cache/tsconfig.paths.json"]) {
 			writeFileSync(join(work, name), "broken");
 		}
 		writeFileSync(join(code, "tsconfig.json"), "{}");
