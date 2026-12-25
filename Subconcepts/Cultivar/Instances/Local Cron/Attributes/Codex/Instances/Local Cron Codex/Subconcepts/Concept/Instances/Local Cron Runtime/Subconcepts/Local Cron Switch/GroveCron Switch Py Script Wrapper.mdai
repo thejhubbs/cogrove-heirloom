@@ -1,4 +1,4 @@
-# Local Cron Switch Py Script Wrapper
+# GroveCron Switch Py Script Wrapper
 
 Turn the minute tick of this `@Grove` on or off, or report whether it is on.
 
