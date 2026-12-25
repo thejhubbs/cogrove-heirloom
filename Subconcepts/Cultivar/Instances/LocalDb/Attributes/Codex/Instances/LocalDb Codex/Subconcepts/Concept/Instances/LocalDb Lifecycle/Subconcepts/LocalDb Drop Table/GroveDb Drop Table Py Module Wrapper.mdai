@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_drop_table_py_module
+import grovedb_drop_table_py_module
 ```
 
 ---
