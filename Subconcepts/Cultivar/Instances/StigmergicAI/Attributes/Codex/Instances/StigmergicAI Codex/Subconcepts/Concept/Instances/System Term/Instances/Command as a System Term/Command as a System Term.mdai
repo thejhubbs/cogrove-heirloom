@@ -10,6 +10,12 @@ What someone types to tell a shell or another program what to run.
 
 ---
 
+## Earns Its Place
+
+`Copy the command into the schedule.` The shell takes `pycli grovedb_data_backup_py_script`. Neither that whole line nor `pycli` alone names a job that `@GroveCron Tick` can start. Put only `grovedb_data_backup_py_script` under `@Cron Schedule - File Format - py_cli_command` and any arguments under `@Cron Schedule - File Format - args`.
+
+---
+
 ## `@Concept`s
 
 `@Command`, where it is what a shell runs by the word typed for it, as `pip`, `caddy` or `pycli`.

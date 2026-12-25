@@ -10,6 +10,12 @@ A line that names a document or a section of it.
 
 ---
 
+## Earns Its Place
+
+`Replace the text under Snapshot.` The `@Mdai Heading - Body` of `@GroveDb Data Backup - Snapshot` includes three subsections. Replacing it with a revised introduction would erase all three, including `@GroveDb Data Backup - Snapshot - Retention`. “Edit only the text above the first subheading” limits the change to `@Mdai Heading - Body - Text`.
+
+---
+
 ## `@Concept`s
 
 `@Mdai Heading`, where it is a `#` line and its level is not known, or is H3 through H6.
