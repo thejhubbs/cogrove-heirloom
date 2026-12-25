@@ -7,7 +7,7 @@ Count rows in a `@Database Table`.
 ## Use
 
 ```
-pycli localdb_get_count_py_script
+pycli grovedb_get_count_py_script
 	--database-table <Name of the `@Database Table`>
 	[--filter <JSON filter>]
 	[--where-sql <WHERE expression>]
@@ -73,7 +73,7 @@ json.loads
 ## Count Rows Invocation
 
 ```
-pycli localdb_get_count_py_script --database-table cron_run
+pycli grovedb_get_count_py_script --database-table cron_run
 ```
 
 ---
@@ -81,5 +81,5 @@ pycli localdb_get_count_py_script --database-table cron_run
 ## Count With Filter Invocation
 
 ```
-pycli localdb_get_count_py_script --database-table cron_run --filter '{"last_status": "error"}'
+pycli grovedb_get_count_py_script --database-table cron_run --filter '{"last_status": "error"}'
 ```
