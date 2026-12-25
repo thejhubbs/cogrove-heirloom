@@ -116,7 +116,9 @@ Start with no local map. Try installation, the editor, the fast `@Quality Gate`,
 
 ### One Change at a Time
 
-In an earlier trial of the five passes in order, a single-file commit took 0.3 seconds instead of 1.0. Preparation took 0.9 instead of 0.55. Tests still named retired declarations. That trial left out the full `@Quality Gate`, the editor and planting. Check all three. Try a commit, a move and a merge of two independent additions. Each change should stand without a second commit.
+We added a different `@AI Worldview Tenet` in each of two `@Trial Work Grove`s. In one copy we also moved `@Coordinate Over Differentiate` while a call was in progress. Each addition and the move took one commit. The earlier call kept the old path. The first bundle from the merge held both additions without a second commit.
+
+Repeat the move and merge with a `@Py Module` and then a `@Ts Module`. The first call from each commit must find the right file even when another author still has the earlier version open.
 
 ### Older Work
 
