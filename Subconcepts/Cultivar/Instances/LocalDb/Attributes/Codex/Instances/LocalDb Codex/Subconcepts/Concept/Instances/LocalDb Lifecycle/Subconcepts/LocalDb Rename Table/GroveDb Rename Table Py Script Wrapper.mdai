@@ -7,7 +7,7 @@ Rename a `@Database Table`, keeping its rows.
 ## Use
 
 ```
-pycli localdb_rename_table_py_script
+pycli grovedb_rename_table_py_script
 	--database-table <Current name of the `@Database Table`>
 	--new-name <New name of the `@Database Table`>
 ```
@@ -55,5 +55,5 @@ str
 Follow the rename of a `@Concept`.
 
 ```
-pycli localdb_rename_table_py_script --database-table cron_run --new-name cron_run_state
+pycli grovedb_rename_table_py_script --database-table cron_run --new-name cron_run_state
 ```
