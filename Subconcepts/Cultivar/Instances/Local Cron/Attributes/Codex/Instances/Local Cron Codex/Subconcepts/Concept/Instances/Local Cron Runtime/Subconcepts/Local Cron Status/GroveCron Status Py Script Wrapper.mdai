@@ -7,7 +7,7 @@ Report whether Local Cron is on and ticking, and how each schedule last ran.
 ## Use
 
 ```
-pycli local_cron_status_py_script
+pycli grovecron_status_py_script
 ```
 
 ---
@@ -21,5 +21,5 @@ pycli local_cron_status_py_script
 ## Invocation
 
 ```
-pycli local_cron_status_py_script
+pycli grovecron_status_py_script
 ```
