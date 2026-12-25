@@ -6,7 +6,7 @@ import pytest
 import grovedb_connection_py_module
 import grovedb_migrate_py_module
 import grovedb_upsert_py_module
-import local_cron_status_py_module
+import grovecron_status_py_module
 import local_cron_tick_py_module
 
 NOW = datetime(2026, 10, 30, 9, 0)
@@ -37,7 +37,7 @@ def _sched(concept: str) -> local_cron_tick_py_module.Schedule:
 
 
 def _status(schedules: list, *, invalid: list | None = None) -> dict:
-	return local_cron_status_py_module.status(
+	return grovecron_status_py_module.status(
 		schedules=schedules, invalid=invalid, now_function=lambda: NOW, switch_function=lambda: SWITCH
 	)
 
@@ -62,7 +62,7 @@ def test_alive_follows_the_last_tick() -> None:
 	assert result["alive"] is True
 	assert result["last_tick"]["at"] == "2026-10-30T08:59:00"
 	local_cron_tick_py_module._write_tick(datetime(2026, 10, 30, 9, 0), duration_ms=900, error=None)
-	assert local_cron_status_py_module.status(
+	assert grovecron_status_py_module.status(
 		schedules=[], now_function=lambda: datetime(2026, 10, 30, 9, 10), switch_function=lambda: SWITCH
 	)["alive"] is False
 
@@ -80,7 +80,7 @@ def _problems(schedules: list, *, invalid: list | None = None, switch: dict | No
 			raise AssertionError("the switch was asked while ticks are arriving")
 		return switch
 
-	return local_cron_status_py_module.problems(
+	return grovecron_status_py_module.problems(
 		schedules=schedules, invalid=invalid, now_function=lambda: NOW, switch_function=switch_function
 	)
 
@@ -105,7 +105,7 @@ OFF = {**SWITCH, "on": False, "state": "Missing"}
 
 
 def _in_work_grove(monkeypatch: pytest.MonkeyPatch, *, answer: bool) -> None:
-	monkeypatch.setattr(local_cron_status_py_module.py_lib_py_module, "is_work_grove", lambda **_: answer)
+	monkeypatch.setattr(grovecron_status_py_module.py_lib_py_module, "is_work_grove", lambda **_: answer)
 
 
 def test_an_off_switch_matters_only_while_an_enabled_schedule_waits(monkeypatch) -> None:

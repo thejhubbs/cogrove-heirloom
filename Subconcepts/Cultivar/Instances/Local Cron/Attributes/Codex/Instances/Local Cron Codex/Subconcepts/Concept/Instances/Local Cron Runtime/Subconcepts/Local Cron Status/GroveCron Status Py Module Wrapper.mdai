@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import local_cron_status_py_module
+import grovecron_status_py_module
 ```
 
 ---
