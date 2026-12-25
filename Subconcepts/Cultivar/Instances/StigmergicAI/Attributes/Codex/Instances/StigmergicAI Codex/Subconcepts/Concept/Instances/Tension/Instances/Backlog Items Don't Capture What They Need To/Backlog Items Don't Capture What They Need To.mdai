@@ -76,7 +76,7 @@ When `@Generated Indexes Take a Second Commit` and `@Generated Files in a Merge`
 
 `Web Builder Site Example.mdai` promises to show each card of the backlog. At `0de5ffa4`, the `@System Probe` query in `get_backlog()` returned no cards. Changing only `parent_concept` to `"Tension"` returned 12 of the 37 cards. Each of the other 25 had another card for a parent.
 
-How would a reader starting at `@What Is a Grove`, one of the 12, know to look two levels down for the next pass? Today `@Which Packages a Commit Uses` sits there.
+How would a reader starting at `@What Is a Grove`, one of the 12, know to look two levels down for the next pass on `@Generated Indexes Take a Second Commit`?
 
 ---
 

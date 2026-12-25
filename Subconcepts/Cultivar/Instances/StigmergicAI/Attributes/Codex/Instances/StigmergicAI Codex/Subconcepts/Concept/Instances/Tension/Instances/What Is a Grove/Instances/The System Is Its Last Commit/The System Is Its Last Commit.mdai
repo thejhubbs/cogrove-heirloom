@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-The trial under `@Which Packages a Commit Uses - Checks` used one installation. Can the installed page reader and listener give it up between requests when `@Sync Heirloom` needs to change packages?
+If an author changes a `@Cultivar` definition and commits it once, does the next `@Agent` get that definition from `@Prepare an Agent`? See `@Generated Indexes Take a Second Commit`.
 
 ---
 
@@ -58,9 +58,9 @@ The working folder supplies the files to work on. Its latest commit when the cal
 
 ## The Collision
 
-### A Change of Packages
+### Two Authors Choose Packages
 
-A route and its server can agree on the commit and still use different versions of Uvicorn. `@Which Packages a Commit Uses` follows the installation from one call to the next. `@Generated Files in a Merge` asks which choices a merge can preserve when two authors change the locks.
+Two authors can each commit the exact versions they tested. Even a merge with no conflict can put together a set neither one chose. `@Generated Files in a Merge` asks which choices the merge can preserve and which need another look.
 
 ### Finding the Right File
 
@@ -76,7 +76,7 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-Finish `@Which Packages a Commit Uses - Plan - The First Restart`. Then take up `@Generated Indexes Take a Second Commit - Plan - Let a Probe Return What It Read`. Can `@Prepare an Agent` take each path and its text from the same reading of the commit?
+Start with `@Generated Indexes Take a Second Commit - Plan - Let a Probe Return What It Read`. Give `@Prepare an Agent` the names and text from one reading of the commit it chose. Retire each of the three indexes as its last reader switches to `@System Probe`.
 
 ---
 
@@ -106,4 +106,12 @@ Reusing Caddy’s connection to the earlier server sent the next request there t
 
 Two copies of one commit once passed `@Check a Grove` with different versions of Uvicorn. Both met the range. Under `@Install Dependencies - Choosing Versions`, the author commits the exact versions with the declarations. With only 0.54.0 available, the installer that landed in `5a964873` stopped in both a `@Trial Work Grove` and an isolated `@Heirloom`. Both kept the choice of 0.58.0 and installed it when it became available.
 
-Two commits can share one installation when the versions agree. `@Sync Heirloom` knows both commits in time to wait for a reply before changing the installation. Under `@Which Packages a Commit Uses - Checks`, the last reply used 0.54.0 throughout and the first new reply used 0.58.0 throughout.
+### One Installation Across Calls
+
+From start to finish, a call uses the package versions its commit names. Two commits can share the installation when the versions agree. Under `@Install Dependencies - While Packages Are in Use`, a change waits for the last call. Reconsider a second installation if a `@Grove` needs to keep accepting work during that wait.
+
+When `facbff4f` reached the serving `@Heirloom` on `@WSL OS`, the shared page reader and the listener kept answering with their earlier instructions. One restart each put both under the same lock. We checked both pages against their commits through Caddy and found both copies in `/api/groves`.
+
+In an isolated `@Heirloom`, the last reply finished on Uvicorn 0.54.0 and the first new reply used 0.58.0 throughout. If the wait under `@Sync Heirloom - Before a Change of Packages` runs out, the commit stays put. Retry the sync. If installation fails after the commit advances, run `@Install What Arrived` once the packages are available. A second sync can say the copy is current while both services are still down.
+
+With esbuild 0.28.1 committed, `@Quality Gate` and `@Install a CoGrove IDE Extension` refused the installed 0.28.2 even with a draft naming that version. Both used 0.28.1 after installation. The package card and its trials are under this card at `d6bb812e` on `@Dev Branch`.

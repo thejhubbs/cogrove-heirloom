@@ -24,7 +24,7 @@ Pending
 
 ### Status Holds Until
 
-Pick this up as soon as `@Quality Gate Py Module Wrapper - Check` lets each check name the packages it uses. That part of `@Which Packages a Commit Uses` in `package-handoff` changes the same registration and test. The rest of `@What Is a Grove` can proceed independently.
+`@Quality Gate Py Module Wrapper - Check` now lets each check name the packages it uses. The TypeScript reader can use that installation as in `### Use the Installation Chosen for the Run`.
 
 Start by adding the cases under `## The Collision` to `@Ts Gate Py Module Test`. No known work is blocked. The estimate for the change, tests and documentation is half a day to a day.
 

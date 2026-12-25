@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Review `### Let a Probe Return What It Read` and `### Name Probes in the Autoload List` against `@Py CLI - Dispatch`. Which paths and text can be supplied once for a whole bundle?
+In `### One Reading for the Bundle`, the next bundle held the change after one commit. Can `@System Probe` offer the same readings to Python and the terminal, leaving the ordinary reply unchanged? See `### Let a Probe Return What It Read`.
 
 ---
 
@@ -123,6 +123,14 @@ Follow each broken `@Concept Reference` and search for “probe cache”, “reg
 ---
 
 ## Checks
+
+### One Reading for the Bundle
+
+In a `@Trial Work Grove` planted from `e1b06f86`, `@Prepare an Agent` used the commit chosen at `@Py CLI - Dispatch`. One call to `@Version Control Py Module Wrapper - files_at` supplied the named files and one scan with `include_text=True` and `artifacts={}`. The three filters returned 14 `@AI Worldview Tenet` definitions, 13 `@Cultivar` definitions and 12 whole `@Router` files. The other 18 entries stayed byte for byte the same. An unreadable `@User Profile` still gave a warning.
+
+Removing the three declarations took one last generated commit to remove their outputs. We paused a call after it chose its commit. We changed the `@CoGrove` definition in one commit and `@AIC Router` in another. After each commit we saved the earlier text over that file. The next call saw the committed change. Neither edit generated a second commit. The paused call still saw both earlier versions.
+
+The trial put the readings inside `@Prepare an Agent Py Module`. It rejected an empty result and a mistyped option and named both paths for a duplicate stem. Move the readings to `@System Probe` before retiring the three declarations.
 
 ### One Reader at a Time
 
