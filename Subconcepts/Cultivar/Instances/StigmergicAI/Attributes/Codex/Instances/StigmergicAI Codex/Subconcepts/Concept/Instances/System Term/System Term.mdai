@@ -58,7 +58,7 @@ The `@Mdai Definition` says in ordinary English what a writer might be trying to
 
 `## Catch` lists the chosen word and the other words and phrases a writer might naturally use to express the same idea. A writer can add a word before anyone uses it in the `@Grove`.
 
-The same word can lead to several entries. “Start a new process” and “follow the usual process” give a reader different choices to make.
+The same word can lead to several entries when each idea meets the `### Rewrite Threshold` on its own.
 
 ### `@Example Block`
 
@@ -78,7 +78,7 @@ A `@System Term` passes on a distinction a writer could easily miss. After `## C
 
 ### Rewrite Threshold
 
-Would a reviewer ask an `@Agent` to rethink or rewrite the sentence because another reading could change the work or what counts as evidence? Where the only advice is “say which one” or “supply the missing `@Concept Reference`”, leave that to `@Prose Standard - Naming a Concept`.
+Would a reviewer ask an `@Agent` to rethink or rewrite the sentence because another reading could change the work or what counts as evidence? Where the only advice is “say which one”, “supply the missing `@Concept Reference`” or “follow the rule”, rely on `@Prose Standard - Naming a Concept` or the rule itself. In doubt, leave the entry out until a sentence shows what a writer would miss.
 
 ### `@Example Block`
 
