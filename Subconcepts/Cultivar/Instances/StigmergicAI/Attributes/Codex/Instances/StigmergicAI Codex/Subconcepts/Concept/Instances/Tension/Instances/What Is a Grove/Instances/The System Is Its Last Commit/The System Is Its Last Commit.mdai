@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Can `@Sync Heirloom` let the last request finish on the old packages and start the next on the new ones with one installation? See `@Which Packages a Commit Uses - Plan - How Much to Keep Running`.
+The trial under `@Which Packages a Commit Uses - Checks` used one installation. Can the installed page reader and listener give it up between requests when `@Sync Heirloom` needs to change packages?
 
 ---
 
@@ -60,7 +60,7 @@ The working folder supplies the files to work on. Its latest commit when the cal
 
 ### A Change of Packages
 
-A route and its server can agree on the commit and still use different versions of Uvicorn. `@Which Packages a Commit Uses` asks how to keep the chosen versions in use throughout a call. `@Generated Files in a Merge` asks which choices a merge can preserve when two authors change the locks.
+A route and its server can agree on the commit and still use different versions of Uvicorn. `@Which Packages a Commit Uses` follows the installation from one call to the next. `@Generated Files in a Merge` asks which choices a merge can preserve when two authors change the locks.
 
 ### Finding the Right File
 
@@ -76,7 +76,7 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-Follow a change of packages through `@Sync Heirloom`. When can it first tell that the installation must change? What can keep running until then? Keep each further gap here until it needs an investigation of its own.
+Finish `@Which Packages a Commit Uses - Plan - The First Restart`. Then take up `@Generated Indexes Take a Second Commit - Plan - Let a Probe Return What It Read`. Can `@Prepare an Agent` take each path and its text from the same reading of the commit?
 
 ---
 
@@ -105,3 +105,5 @@ Reusing Caddy’s connection to the earlier server sent the next request there t
 ### What an Install Keeps
 
 Two copies of one commit once passed `@Check a Grove` with different versions of Uvicorn. Both met the range. Under `@Install Dependencies - Choosing Versions`, the author commits the exact versions with the declarations. With only 0.54.0 available, the installer that landed in `5a964873` stopped in both a `@Trial Work Grove` and an isolated `@Heirloom`. Both kept the choice of 0.58.0 and installed it when it became available.
+
+Two commits can share one installation when the versions agree. `@Sync Heirloom` knows both commits in time to wait for a reply before changing the installation. Under `@Which Packages a Commit Uses - Checks`, the last reply used 0.54.0 throughout and the first new reply used 0.58.0 throughout.

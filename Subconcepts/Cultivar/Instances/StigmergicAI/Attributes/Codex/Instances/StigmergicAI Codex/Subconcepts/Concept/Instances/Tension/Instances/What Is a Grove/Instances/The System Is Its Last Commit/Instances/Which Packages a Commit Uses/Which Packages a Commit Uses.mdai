@@ -12,19 +12,19 @@ Very High
 
 ### Understanding Status
 
-High
+Very High
 
 ### Plan Status
 
-Serving tried by hand
+Verified in isolation
 
 ### Work Status
 
-Partially implemented
+Ready to land
 
 ### Status Holds Until
 
-Can `@Sync Heirloom` see a change of packages in time to let the last request finish before the serving copy advances? See `### How Much to Keep Running`.
+The change is at `b8397a90` on `work/package-handoff`. Once it lands, check `### The First Restart` on the serving `@Machine` before retiring this card.
 
 ---
 
@@ -52,13 +52,13 @@ A `@Grove` can use its `.venv` and `node_modules` across many commits. Changing 
 
 We committed esbuild 0.28.1 with 0.28.2 still installed. A test under `@Quality Gate` and the build under `@Install a CoGrove IDE Extension` both saw 0.28.1 in the lock and ran 0.28.2.
 
-`@Check a Grove` can tell the versions apart. A caller can still start without asking. Which callers should wait for installation?
+`@Check a Grove` could tell the versions apart. Neither caller asked. A check at the start would still leave the installer free to replace the packages during a call.
 
 ### A Server Lives Through an Install
 
-An install left a running server using Uvicorn 0.54.0 while its next route imported 0.58.0. The route and server agreed on the source commit under `@GroveHost Program Standard - Service - The Listener`. What keeps their packages together?
+An install left a running server using Uvicorn 0.54.0 while its next route imported 0.58.0. Under `@GroveHost Program Standard - Service - The Listener` the route and server agreed on the commit. The server had imported Uvicorn at startup. The route imported it again after installation.
 
-`@Sync Heirloom` advances the serving copy before `@Install What Arrived` installs packages. By the time `@GroveHost Arrival` checks the running program, a request can already have used the new code with the old packages.
+A request can choose the new commit as soon as `@Sync Heirloom` moves the serving copy. `@Install What Arrived` has yet to install the packages. Committing a new lock in a working `@Grove` opens the same gap.
 
 ---
 
@@ -66,16 +66,36 @@ An install left a running server using Uvicorn 0.54.0 while its next route impor
 
 ### How Much to Keep Running
 
-For `@Grove Maturity - Pre-Alpha`, keep one installation per working folder. When packages change, stop accepting work and let active calls finish before advancing the serving copy. Install, check and restart the affected services.
+For `@Grove Maturity - Pre-Alpha`, keep one installation per working folder. A caller checks the packages it uses against its commit and keeps them in place until it finishes. Other calls can share them.
 
-We tried this by hand in an isolated `@Heirloom`. The last request finished on 0.54.0. The program stayed down while 0.58.0 was unavailable. After installation and restart, the first request used 0.58.0 throughout. A later change to the page and route used the same installation and listener.
+Before advancing, `@Sync Heirloom` compares `requirements.lock`, `package.json` and `package-lock.json` at the root of the two commits. A change to any of the three asks the services to stop taking requests and finish their replies. If the installation is still in use after 30 seconds, the serving copy stays in place. `@Install Dependencies` waits the same way before replacing packages.
 
 Under `@The System - Promises - Simplicity`, revisit a second installation if a `@Grove` needs to keep accepting work through a package change.
+
+### The First Restart
+
+Bring the change into the serving `@Heirloom` with the package choices unchanged. The running services still have their earlier instructions. Restart the shared page reader once. Use `@Restart a GroveHost Program` for each listener once its `@Grove` has the change.
+
+Check a committed page through Caddy and a route through its listener. A socket can exist before it answers. At the next change of packages, can both services finish their replies and start again on their own?
 
 ---
 
 ## Checks
 
-Try the change through `@Sync Heirloom`. Hold a request open across the update. Which version does the last request use throughout? If the new package is unavailable, what remains to run under `@Sync Heirloom - Left Undone by a Merge - What Is Left` before requests can resume?
+### A Change of Packages
 
-Change only a lock, leaving the installed version within range. Save the old lock over the new one. Can a test or a build run with the old package? Which version does each caller say it needs?
+In an isolated `@Heirloom` on `@WSL OS`, we held a request open past the wait. `@Sync Heirloom` reported `packages_busy` and left the commit in place. The reply finished on Uvicorn 0.54.0. The page and route answered again on that version. The next sync succeeded.
+
+We also let the reply finish in time and withheld 0.58.0. The commit advanced. The page and route stayed down. The next sync said the copy was current. Running `@Install What Arrived` with the package available brought both back. The first reply used 0.58.0 in both the route and its server.
+
+Changing just the page and route kept the same reader and listener. Caddy ran on loopback. A test process stood in for the `@Operating System Service` that starts each service again.
+
+In a working `@Grove`, committing the new lock directly left the earlier reply to finish on 0.54.0. The listener returned 503 for the new route until installation.
+
+### A Draft That Matches the Installation
+
+With esbuild 0.28.1 committed and a draft naming 0.28.2, Vitest and the extension build both refused the installed 0.28.2. After installation each loaded 0.28.1 and left the draft alone. The trial built the extension and stood in for the final editor command.
+
+An empty `.vite` folder made `npm ls` report thousands of extra packages through a link to `node_modules`. The hidden npm lock could also hide a changed version. Giving npm the installed `package.json` files at their own paths let it see the change through either cache.
+
+We repeated the trial with croniter and icalendar. `@GroveCron Tick`, `@GroveCron Status` and `@DaySteward Feed Source` named the versions and stopped. `@Start a Session` reported the problem and continued.
