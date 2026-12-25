@@ -1,7 +1,7 @@
 import sqlite3
 
 import localdb_connection_py_module
-import localdb_data_backup_py_module
+import grovedb_data_backup_py_module
 
 # A STRICT `@Database Table`, which refuses a value its column's type can't hold.
 _MIN_SQLITE = (3, 37, 0)
@@ -308,7 +308,7 @@ def migrate() -> dict:
 
 		snapshot = None
 		if any(plan["status"] == "rebuilt" for plan in plans.values()):
-			snapshot = localdb_data_backup_py_module.backup_data(
+			snapshot = grovedb_data_backup_py_module.backup_data(
 				reason="migrate",
 			)["backup_path"]
 

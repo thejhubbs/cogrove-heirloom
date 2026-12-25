@@ -1,7 +1,7 @@
 import sqlite3
 
 import localdb_connection_py_module
-import localdb_data_backup_py_module
+import grovedb_data_backup_py_module
 from localdb_lifecycle_py_module import database
 
 
@@ -31,7 +31,7 @@ def rename_table(*, database_table: str, new_name: str) -> dict:
 				f"`@Database Table` '{new_name}' already exists and has rows; "
 				"nothing was renamed."
 			)
-		snapshot = localdb_data_backup_py_module.backup_data(
+		snapshot = grovedb_data_backup_py_module.backup_data(
 			reason="rename-table",
 		)["backup_path"]
 		if target_exists:

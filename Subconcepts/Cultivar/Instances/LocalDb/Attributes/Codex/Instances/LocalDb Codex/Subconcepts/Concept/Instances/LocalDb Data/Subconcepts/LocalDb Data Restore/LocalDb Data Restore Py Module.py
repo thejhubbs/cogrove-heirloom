@@ -3,13 +3,13 @@ import sqlite3
 from pathlib import Path
 
 import localdb_connection_py_module
-import localdb_data_backup_py_module
+import grovedb_data_backup_py_module
 
 
 def _resolve_snapshot(snapshot: str | Path) -> Path:
 	path = Path(snapshot)
 	if not path.is_absolute():
-		path = localdb_data_backup_py_module.default_backup_dir() / path
+		path = grovedb_data_backup_py_module.default_backup_dir() / path
 	if not path.is_file():
 		raise ValueError(f"Snapshot not found: {path}")
 	return path
@@ -66,7 +66,7 @@ def restore_data(*, snapshot: str | Path) -> dict:
 		_stage_snapshot(path, staged=staged)
 		safety = None
 		if db_path.is_file():
-			safety = localdb_data_backup_py_module.backup_data(
+			safety = grovedb_data_backup_py_module.backup_data(
 				reason="restore",
 			)["backup_path"]
 			_refuse_if_in_use(db_path)

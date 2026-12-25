@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import localdb_connection_py_module
-import localdb_data_backup_py_module
+import grovedb_data_backup_py_module
 import localdb_data_restore_py_module
 
 
@@ -30,7 +30,7 @@ def _titles(path: Path) -> list[str]:
 
 
 def test_restore_round_trip_keeps_a_safety_snapshot(db) -> None:
-	snapshot = Path(localdb_data_backup_py_module.backup_data()["backup_path"])
+	snapshot = Path(grovedb_data_backup_py_module.backup_data()["backup_path"])
 	conn = sqlite3.connect(str(db))
 	conn.execute('DELETE FROM "note"')
 	conn.commit()
@@ -51,7 +51,7 @@ def test_missing_snapshot_is_refused(db) -> None:
 
 
 def test_open_live_database_is_refused_not_waited_on(db) -> None:
-	snapshot = Path(localdb_data_backup_py_module.backup_data()["backup_path"])
+	snapshot = Path(grovedb_data_backup_py_module.backup_data()["backup_path"])
 	reader = sqlite3.connect(str(db))
 	try:
 		reader.execute("BEGIN")
@@ -73,7 +73,7 @@ def test_corrupt_snapshot_leaves_live_database_untouched(db, tmp_path) -> None:
 
 def test_a_busy_database_is_refused_before_any_swap(db, monkeypatch) -> None:
 	# Stands in for Linux and macOS, where replacing an open file succeeds.
-	snapshot = Path(localdb_data_backup_py_module.backup_data()["backup_path"])
+	snapshot = Path(grovedb_data_backup_py_module.backup_data()["backup_path"])
 	swapped: list = []
 	real_replace = os.replace
 

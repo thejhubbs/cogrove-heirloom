@@ -1,7 +1,7 @@
 import sqlite3
 
 import localdb_connection_py_module
-import localdb_data_backup_py_module
+import grovedb_data_backup_py_module
 from localdb_lifecycle_py_module import database
 
 
@@ -10,7 +10,7 @@ def drop_table(*, database_table: str) -> dict:
 		quoted_database_table = localdb_connection_py_module.checked_database_table(
 			conn, database_table=database_table
 		)
-		snapshot = localdb_data_backup_py_module.backup_data(
+		snapshot = grovedb_data_backup_py_module.backup_data(
 			reason="drop-table",
 		)["backup_path"]
 		conn.execute(f"DROP TABLE {quoted_database_table}")
