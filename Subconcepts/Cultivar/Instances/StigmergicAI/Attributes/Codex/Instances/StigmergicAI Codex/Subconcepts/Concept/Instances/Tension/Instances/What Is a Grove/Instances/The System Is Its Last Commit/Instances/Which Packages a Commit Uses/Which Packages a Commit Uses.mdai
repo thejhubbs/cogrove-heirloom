@@ -84,7 +84,7 @@ Check a committed page through Caddy and a route through its listener. A socket 
 
 ### A Change of Packages
 
-We tried `@Sync Heirloom` from `93ccbc4e` to `b8397a90` in an isolated `@Heirloom` on `@WSL OS`. The packages stayed the same. A page and a route answered through Caddy before and after the sync. Only after one restart each did both services hold the installation in place. The next change of packages needed no manual restart. A test process stood in for the `@Operating System Service`.
+We tried `@Sync Heirloom` from `93ccbc4e` to `b8397a90` in an isolated `@Heirloom` on `@WSL OS`. The packages stayed the same. A page and a route answered through Caddy before and after the sync. Only after one restart each did both services hold the installation in place. At the next change of packages, both services started again on their own. A test process stood in for the `@Operating System Service`.
 
 We held a request open past the wait. `@Sync Heirloom` reported `packages_busy` and left the commit in place. The reply finished on Uvicorn 0.54.0. The page and route answered again on that version. The next sync succeeded.
 
