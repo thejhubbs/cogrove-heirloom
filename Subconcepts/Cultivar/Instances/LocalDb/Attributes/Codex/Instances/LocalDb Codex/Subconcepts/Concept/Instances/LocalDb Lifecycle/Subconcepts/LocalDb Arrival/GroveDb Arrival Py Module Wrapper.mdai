@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_arrival_py_module
+import grovedb_arrival_py_module
 ```
 
 ---
