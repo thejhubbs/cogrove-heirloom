@@ -99,7 +99,7 @@ Land each `@New Cultivar Form - Prerequisite` in the `@Cultivar` it changes, thr
 
 Review the whole form as `@The Architect` once more, against `@The System` as the Prerequisites left it, held to the bar of the planning review.
 
-Scaffold the `@Cultivar` per `@Cultivar Filesystem Template`. `@Cultivar Probe Cache Output` lists it once `@Sync Probe Caches` has run, and nothing else has to name it. Land each section of the form where its slot in `@New Cultivar Form File Template` says. Build first what `@Horizon - Minimum Working State` needs. Each `@Concept` built is a place an `@AI Session` can end.
+Scaffold the `@Cultivar` per `@Cultivar Filesystem Template`. Once you commit the `@Spec`, `@Prepare an Agent` includes its `@Mdai Definition`. Land each section of the form where its slot in `@New Cultivar Form File Template` says. Build first what `@Horizon - Minimum Working State` needs. Each `@Concept` built is a place an `@AI Session` can end.
 
 Once every section has landed, delete the form, and run `@Run a Quality Gate Pass Skill`.
 

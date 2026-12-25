@@ -64,7 +64,7 @@ With the declarations unchanged, `@Git` combined edits to separate pins. The ins
 
 `@Sync Heirloom - Left Undone by a Merge` includes lockfiles among the generated files that arrive with a commit. `@Review a System Term Py Module` also treats both locks as generated. For a conflict, `@Grove Version Control Standard - Left Undone by a Merge - Generated Files` gives special treatment to `@Probe Cache Output`.
 
-In this `@Grove`, `generated_paths` in `@Sync Probe Caches Py Module` names just the five `.mdai` indexes and `tsconfig.paths.json`. `@Generated Indexes Take a Second Commit` would remove all six. The question about pins would remain.
+Only paths declared by a `@Probe Cache` reach the merge through `@Sync Probe Caches Py Module Wrapper - generated_paths`. Removing the last declaration under `@Generated Indexes Take a Second Commit` would leave that list empty. The question about pins would remain.
 
 What would the merge need to know before it could replace a file without losing a choice?
 

@@ -118,6 +118,27 @@ def test_committed_names_and_contents_stay_together_for_one_call(tmp_path: Path,
 		first.named("another-file.txt")
 
 
+def test_one_read_supplies_names_and_text_for_the_rest_of_the_call(tmp_path: Path, monkeypatch) -> None:
+	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
+	source = py_lib_py_module.CommittedFiles(root=grove)
+	path = grove / "sub/file.txt"
+	path.write_text("later", encoding="utf-8")
+	version_control_py_module.commit_paths(["sub/file.txt"], message="Change the file", root=grove)
+	files = source.read_all()
+	assert files == {"sub/file.txt": b"base"}
+	files.clear()
+
+	def again(*args, **kwargs):
+		pytest.fail("Opened the commit again")
+
+	for name in ("files_at", "tracked_paths", "text_at"):
+		monkeypatch.setattr(version_control_py_module, name, again)
+	assert source.read_all() == {"sub/file.txt": b"base"}
+	assert source.read_text(source.named("file.txt")) == "base"
+	with pytest.raises(FileNotFoundError):
+		source.read_text(grove / "missing.txt")
+
+
 def test_an_unmerged_file_is_listed_once(
 	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -2494,14 +2494,10 @@ def test_a_created_document_is_not_measured_against_a_source_file() -> None:
 
 def test_resolution_context_widens_system_probe_records_to_every_listed_file() -> None:
 	context = _build_resolution_context_from_probe([])
-	# `Module Probe Cache Output.mdai` sits at the `@Grove` `@Folder - Root`, outside
-	# `@System Probe`'s walk of the `@Cultivar - Ecosystem`, yet `from_stem`
-	# resolves it -- so a context built from no `@System Probe - Record` still
-	# widens to every file git lists. `py_bootstrap` refuses to start without it.
-	assert "Module Probe Cache Output" in context.stems
-	root_paths = context.stem_paths["Module Probe Cache Output"]
-	assert root_paths
-	assert all(path.suffix == ".mdai" for path in root_paths)
+	# Even with no `@System Probe - Record` the context reaches a listed
+	# file at the `@Grove` `@Folder - Root` outside the `@Cultivar - Ecosystem`.
+	assert "py_bootstrap" in context.stems
+	assert context.stem_paths["py_bootstrap"] == (py_bootstrap.GROVE_FOLDER_ROOT / "py_bootstrap.py",)
 
 
 # --- `@Concept Reference` Reading ---------------------------------------------

@@ -18,7 +18,7 @@
 `@Ts Script`, where it is the `@Facet` an editor's extension host loads.
 `@Executable Script`, where it is the `@Facet`, and the sentence holds in each language. Never a script in general.
 `@Executable Source`, where the sentence holds of an `@Executable Script` and an `@Executable Service` alike.
-`@Py Script Probe Cache`, where it is the list `py_bootstrap` registers each one from.
+`@Py Module - Resolver`, where it is how `py_bootstrap` finds the file on import.
 `@Py CLI`, where it is what finds each one and runs it from the terminal.
 `@Py CLI - Command`, where it is the name of a `@Py Script` or a `@Py Service` that `pycli` takes. In code it is `py_cli_command`.
 `@Command`, where it is what a shell runs by the word typed for it, as `git`, a builtin of the shell, or another program.

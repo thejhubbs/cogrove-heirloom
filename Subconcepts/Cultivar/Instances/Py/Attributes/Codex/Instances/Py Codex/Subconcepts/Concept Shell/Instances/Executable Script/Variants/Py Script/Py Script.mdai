@@ -6,19 +6,19 @@ CLI-exposed Python for a `@Concept` — the `@Py` realization of `@Executable Sc
 
 ## Filename
 
-`<Concept> Py Script.py`. Spaces are tolerable on disk — the path appears in argv and on the shell. Consumers never import by filename; they import by `Programmatic Name` registered in `sys.modules` via `py_bootstrap`.
+`<Concept> Py Script.py`.
 
 ---
 
 ## Programmatic Name
 
-Per `@Concept - Programmatic Name`: `import move_files_py_script`. A duplicate name raises a `RuntimeError` at `py_bootstrap` startup.
+Import by `@Concept - Programmatic Name`, as in `import move_files_py_script`. Under `@Py Module - Resolver`, a duplicate name fails when imported.
 
 ---
 
 ## Discovery
 
-`py_bootstrap` reads the `@Py Script Probe Cache` at startup and registers each entry in the same `_ModuleFinder` as `@Py Module` entries (`@Py Module - Resolver`). A `@Py Script` loads lazily on its first import.
+`@Py CLI - Dispatch` finds the `@Py Script Wrapper` and runs the `@Py Script` beside it. For an import, `py_bootstrap` finds the `@Py Script` by its own filename.
 
 ---
 

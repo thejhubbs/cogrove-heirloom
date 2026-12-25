@@ -50,9 +50,12 @@ def probe_system(
 	filetype: list[str] | None = None,
 	system_probe_records: list[dict] | None = None,
 	on_disk: bool = False,
+	read: str | None = None,
 ) -> dict:
+	if read is not None and read not in ("definition", "text"):
+		raise ValueError(f"Expected 'definition' or 'text' for --read, got {read!r}")
 	if system_probe_records is None:
-		system_probe_records = scan_system_probe_records(on_disk=on_disk)
+		system_probe_records = scan_system_probe_records(on_disk=on_disk, include_text=read == "text")
 	if facet:
 		# Use the vocabulary of the scan, including a declared but unused
 		# `@Facet`. A caller may also give us just a subset of the records.
@@ -97,6 +100,9 @@ def probe_system(
 		)
 	]
 
+	if read is not None:
+		return _reading(filtered, field=read)
+
 	return {
 		"scanned_count": len(system_probe_records),
 		"filtered_count": len(filtered),
@@ -112,6 +118,27 @@ def probe_system(
 	}
 
 
+def _reading(records: list[dict], *, field: str) -> dict[str, str]:
+	if not records:
+		raise RuntimeError(f"No files matched the filters for --read {field}")
+	by_stem = {}
+	for record in records:
+		path = record["path"]
+		stem = Path(path).stem
+		if stem in by_stem:
+			raise RuntimeError(f"Both {by_stem[stem]['path']} and {path} have the stem {stem!r}")
+		by_stem[stem] = record
+
+	result = {}
+	for stem, record in by_stem.items():
+		if field == "text" and "text" not in record:
+			raise RuntimeError("Reading text from a supplied scan requires include_text=True")
+		if record.get(field) is None:
+			raise RuntimeError(f"No {field} available for {record['path']}")
+		result[stem] = record[field]
+	return result
+
+
 def scan_system_probe_records(
 	*,
 	on_disk: bool = False,
@@ -124,7 +151,7 @@ def scan_system_probe_records(
 		raise ValueError("Choose either the files on disk or a supplied tree")
 	if not on_disk and files is None and artifacts is None:
 		with py_lib_py_module.one_commit() as current:
-			files = version_control_py_module.files_at(commit=current.commit, root=current.root)
+			files = current.read_all()
 	if files is None:
 		listed = py_lib_py_module.listed_paths() if artifacts is None else version_control_py_module.listed_paths()
 		paths = {path for path in listed if (root / path).is_file()}
@@ -715,6 +742,7 @@ _FILTER_FLAG_MAP: dict[str, str] = {
 	"--parent-concept": "parent_concept",
 	"--name-glob": "name_glob",
 	"--filetype": "filetype",
+	"--read": "read",
 }
 
 
@@ -729,7 +757,9 @@ def translate_filter(filter_string: str) -> dict:
 				f"unrecognized filter flag {tok!r} in filter string {filter_string!r}"
 			)
 		kwarg_key = _FILTER_FLAG_MAP[tok]
-		if i + 1 >= len(tokens):
+		if kwarg_key == "read" and "read" in kwargs:
+			raise RuntimeError("Choose one --read value")
+		if i + 1 >= len(tokens) or tokens[i + 1].startswith("--"):
 			raise RuntimeError(
 				f"filter flag {tok!r} requires a value in filter string {filter_string!r}"
 			)

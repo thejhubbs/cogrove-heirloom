@@ -53,7 +53,7 @@ Where a route you cut was the only way to something, the `@Concept` it is about 
 
 ### Send It Out
 
-Each `@Agent` reads a `@Router` from `@Router Probe Cache Output`, which `@Sync Probe Caches Py Script Wrapper` brings up to date once the `@Router` is committed.
+Commit the `@Router` so the next `@Agent` reads the whole file through `@Prepare an Agent`.
 
 ---
 

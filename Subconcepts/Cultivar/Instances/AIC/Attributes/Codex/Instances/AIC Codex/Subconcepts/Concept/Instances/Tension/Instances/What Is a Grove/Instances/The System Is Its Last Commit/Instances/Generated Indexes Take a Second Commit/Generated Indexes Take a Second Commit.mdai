@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Review `### Let a Probe Return What It Read` and `### Name Probes in the Autoload List` against `@Which Version of a Command Runs - Plan - The First Read`. Which paths and text can be supplied once for a whole bundle?
+Can a newly planted `@Grove` install, check and build with no tracked TypeScript map? Try moving a file before the first editor refresh.
 
 ---
 
@@ -58,12 +58,6 @@ An editor takes an author to a file they just moved. A `@Py CLI - Command` still
 
 ## The Collision
 
-### A Definition Can Arrive One Commit Late
-
-Change the definition of a `@Cultivar`. The author's commit holds the new definition and the old `@Cultivar Probe Cache Output`. `@Prepare an Agent` reads the latter until `@Sync Probe Caches` makes a second commit under `@Grove Version Control - Commit`.
-
-At `e5b213f7` we withheld all six outputs from the files supplied to `@System Probe`. The file names alone gave the same 131 paths for `@Py Module`s, 68 for `@Py Script`s and 25 for TypeScript. One scan of the shared files supplied the text to reproduce the three remaining indexes byte for byte. Python had already started with its usual indexes.
-
 ### TypeScript Tools Can Work From an Ignored Map
 
 Move a TypeScript file without committing it. The editor and a check of the commit need different paths for the same name. Follow the move under `@Which Version of the Linter Runs - The Collision - Which Names the Check Can See`.
@@ -73,32 +67,6 @@ The compiler, Vitest and the extension build all resolve paths relative to their
 ---
 
 ## Plan
-
-### Let a Probe Return What It Read
-
-Since `362e18c0`, `@System Probe Py Module Wrapper - scan_system_probe_records` can keep the text with `include_text=True`. Filter that scan for all the readings. Offer the same two readings to Python callers and through `--read definition` and `--read text` in `@System Probe Py Script Wrapper`. Keep the ordinary reply unchanged. Use the stem as the key, name both paths on a duplicate and say when nothing matched. Respect `--on-disk`.
-
-### Name Probes in the Autoload List
-
-Try `` `@System Probe` `--facet router --read text` `` alongside the named files. Use definitions for the Tenets and `@Cultivar`s. In a trial the bundle was about the same size. One scan took 0.35 seconds. One extra line brought in every `@Charter`.
-
-Give `@Prepare an Agent Py Module` the shared files from the commit it chose and pass `artifacts={}` to that scan. Leave a failure to read `@User Profile` as a warning with the rest of the bundle intact. Key each answer by its arguments and stop on an empty match. Remove the unused `resolve_autoload_inputs` and update `@Prepare an Agent Py Module Wrapper`, `@Prepare an Agent Skill` and `@Prepare an Agent Standard - Preload Threshold`.
-
-Retire `@AI Worldview Tenet Probe Cache`, `@Cultivar Probe Cache` and `@Router Probe Cache` with their last reader. At each pass, give any remaining tests their own declaration and let `@Sync Probe Caches` remove the outputs of retired declarations.
-
-### Find Python Imports by File Name
-
-In a copy of `e5b213f7` without the six outputs, `py_bootstrap.py` stopped at the first missing index. We started `_ModuleFinder` with an empty registry to use its existing walk from the first import. Python resolved all 199 paths, discovered 69 `@Py CLI - Command`s and ran a scan of the shared files. After moving `@Assemble Files`, a fresh start found the new paths.
-
-Try that walk on the code chosen for the call in `@Which Grove a Command Works In`. Skip `Artifacts`, `node_modules`, `dist` and hidden folders. An earlier trial took 7 milliseconds at startup against 3 with the indexes, and 41 in a tree ten times the size.
-
-#### Fail a Duplicate When Its Name Is Imported
-
-Rejecting duplicates at startup let one draft stop even `@System Probe`. Waiting until import let unrelated calls run and the fast `@Quality Gate` name the duplicate. We tried again without indexes. With a second `Assemble Files Py Module.py` present, Python imported `@System Probe Py Module` and reported both paths on the ambiguous import. A duplicate of a `@Py Module` every call imports could still stop them all.
-
-Keep the earlier plan to wait until import within the chosen files. A duplicate confined to a draft should have no say in a committed import. Reconsider if a duplicate passes `@Mdai Linter` and reaches history.
-
-Update `@Py Module - Resolver`, `@Py Script - Programmatic Name` and the docstring of `py_bootstrap.py` together. Remove the index check in `@Check a Grove` and retire `@Py Module Probe Cache` and `@Py Script Probe Cache` together.
 
 ### Keep the TypeScript Map Local
 
@@ -124,7 +92,7 @@ Follow each broken `@Concept Reference` and search for “probe cache”, “reg
 
 ### One Reader at a Time
 
-Move a file during a scan. Check that the original path and text stay together for that call. Try an empty filter result, a duplicate stem and a mistyped line. Compare the bundles, including the test of an unreadable profile.
+Keep the check that a name and its contents stay together. Start a check, move a TypeScript file and commit the move. The earlier check must still find the earlier file while the next check finds the new one.
 
 Start with no local map. Try installation, the editor, the fast `@Quality Gate`, the tests and the build. A repeat check leaves an unchanged map alone. With an uncommitted move, the editor finds the new path and the committed call finds the old one. After commit both agree. Try a newly planted `@Grove` and a `@Work Grove`.
 
@@ -136,4 +104,4 @@ In an earlier trial of the five passes in order, a single-file commit took 0.3 s
 
 Repeat the merge with an older copy that has commits of its own. In the trial the merge could finish and report `regenerate_error` for a script that had gone away. A `@Version Control Branch` with a new `@Py Module` could keep an old index or conflict on it.
 
-In the `@Landing`, explain how to recognize a completed merge. There is no script to retry. Name the five obsolete indexes and the old root `tsconfig.paths.json` so an author can remove any that remain and commit the deletions. Update the `@Grove` doing the planting before it plants from a source that has already dropped the indexes.
+In the `@Landing`, explain how to recognize a completed merge. There is no script to retry. Identify any obsolete `@Probe Cache Output` still present, including the old root `tsconfig.paths.json`, so the author can commit its removal. Update the `@Grove` doing the planting before it plants from a source that has already dropped the indexes.

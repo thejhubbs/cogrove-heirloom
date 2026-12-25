@@ -212,6 +212,36 @@ def test_a_probe_given_system_probe_records_filters_them_without_a_new_walk(
 	assert specs["scanned_count"] == executable_modules["scanned_count"] == len(shop_system_probe_records)
 
 
+# A reading gives only what the caller asked for, under each matching stem.
+def test_a_definition_comes_from_the_given_records(shop_system_probe_records: list[dict]) -> None:
+	assert system_probe_py_module.probe_system(
+		system_probe_records=shop_system_probe_records, name_glob="Fancy Gadget", read="definition",
+	) == {"Fancy Gadget": "What the shop makes and sells."}
+
+
+def test_a_reading_needs_a_known_field_and_a_match(shop_system_probe_records: list[dict]) -> None:
+	with pytest.raises(ValueError, match="title"):
+		system_probe_py_module.probe_system(system_probe_records=shop_system_probe_records, read="title")
+	with pytest.raises(RuntimeError, match="No files matched"):
+		system_probe_py_module.probe_system(system_probe_records=shop_system_probe_records, name_glob="Missing", read="text")
+
+
+def test_a_reading_never_opens_a_file_to_fill_a_gap(shop_system_probe_records: list[dict]) -> None:
+	with pytest.raises(RuntimeError, match="include_text=True"):
+		system_probe_py_module.probe_system(system_probe_records=shop_system_probe_records, name_glob="Fancy Gadget", read="text")
+	with pytest.raises(RuntimeError, match="Gadget Shop.mdai"):
+		system_probe_py_module.probe_system(system_probe_records=shop_system_probe_records, name_glob="Gadget Shop", read="definition")
+	with pytest.raises(RuntimeError, match="Sign.md"):
+		system_probe_py_module.probe_system(system_probe_records=[{"path": "Sign.md", "text": None}], read="text")
+
+
+def test_a_reading_names_both_files_when_their_stems_match() -> None:
+	records = [{"path": f"{place}/Sign.{suffix}", "text": ""} for place, suffix in (("Shop", "md"), ("Stall", "txt"))]
+	with pytest.raises(RuntimeError, match=r"Shop/Sign.md.*Stall/Sign.txt"):
+		system_probe_py_module.probe_system(system_probe_records=records, read="text")
+	assert system_probe_py_module.probe_system(system_probe_records=records, filetype=[".txt"], read="text") == {"Sign": ""}
+
+
 # scan_system_probe_records
 #
 # We scan the `@Grove`, and each file of the shop comes back as one `@System Probe - Record`...
@@ -443,6 +473,13 @@ def test_each_filter_is_a_flag_of_the_py_script_wrapper() -> None:
 		assert set(system_probe_py_module.translate_filter(f"--{flag} x")) == {flag.replace("-", "_")}
 
 
+def test_a_reading_can_come_before_or_after_the_filters() -> None:
+	for flags in ("--facet router --read text", "--read text --facet router"):
+		assert system_probe_py_module.translate_filter(flags) == {"read": "text", "facet": ["router"]}
+	with pytest.raises(RuntimeError, match="one --read"):
+		system_probe_py_module.translate_filter("--read definition --read text")
+
+
 # ...But a flag is not one the probe takes.
 def test_an_unknown_flag_is_refused() -> None:
 	with pytest.raises(RuntimeError, match="--concept"):
@@ -453,6 +490,8 @@ def test_an_unknown_flag_is_refused() -> None:
 def test_a_flag_with_no_value_is_refused() -> None:
 	with pytest.raises(RuntimeError, match="requires a value"):
 		system_probe_py_module.translate_filter("--facet")
+	with pytest.raises(RuntimeError, match="requires a value"):
+		system_probe_py_module.translate_filter("--name-glob --read text")
 
 
 # facet_choices
@@ -496,6 +535,15 @@ def test_the_command_reads_committed_files_unless_asked_for_the_working_folder(t
 		spec: "# Gadget Shop\n\nOpen.\n", sale: "# First Sale\n\nOne.\n",
 	}
 	assert definitions("--on-disk") == {spec: "Closed.", sale: "Two."}
+	args = ["--cultivar", "Gadget Shop", "--read"]
+	assert system_probe_py_script.main([*args, "definition"]) == 0
+	assert json.loads(capsys.readouterr().out) == {"Gadget Shop": "Open.", "First Sale": "One."}
+	assert system_probe_py_script.main([*args, "text", "--on-disk"]) == 0
+	assert json.loads(capsys.readouterr().out) == {"Gadget Shop": "# Gadget Shop\n\nClosed.\n", "First Sale": "# First Sale\n\nTwo.\n"}
+	assert system_probe_py_script.main([*args, "title"]) == 1
+	assert "title" in json.loads(capsys.readouterr().out)["error"]
+	assert system_probe_py_script.main([*args, "text", "--name-glob", "Missing"]) == 1
+	assert "No files matched" in json.loads(capsys.readouterr().out)["error"]
 	version_control_py_module.commit_paths([spec], message="Close the shop")
 	assert definitions() == {spec: "Closed.", sale: "One."}
 
@@ -512,6 +560,8 @@ def test_only_the_editor_can_request_the_map_and_filters_leave_its_names_alone(t
 	assert system_probe_py_script.main(["--on-disk", "--refresh-ts-paths", "--facet", "spec"]) == 0
 	results = json.loads(capsys.readouterr().out)["system_probe_records"]
 	assert module not in {r["path"] for r in results}
+	assert system_probe_py_script.main(["--on-disk", "--refresh-ts-paths", "--name-glob", "Gadget Shop Ts Module", "--read", "text"]) == 0
+	assert json.loads(capsys.readouterr().out) == {"Gadget Shop Ts Module": "export {};"}
 	assert json.loads(cache.read_bytes())["compilerOptions"]["paths"]["gadget_shop_ts_module"] == ["../" + module]
 
 
@@ -542,6 +592,9 @@ def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) 
 		system_probe_py_module.probe_system(cultivar=["Gadget Shop"], on_disk=True)
 	version_control_py_module.commit_paths(["."], message="Move the shop")
 	assert not _under_the_shop(system_probe_py_module.scan_system_probe_records())
+	assert system_probe_py_module.probe_system(
+		system_probe_records=scan, cultivar=["Gadget Shop"], name_glob="Fancy Gadget", read="text",
+	) == {"Fancy Gadget": _TEXT[spec]}
 	assert _under_the_shop(system_probe_py_module.scan_system_probe_records(files=files, artifacts={})) == shop
 
 

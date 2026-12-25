@@ -236,6 +236,8 @@ def _render_probe_cache_file(
 
 	# Call the probe based on the filter.
 	probe_kwargs = translate_filter(probe_filter)
+	if "read" in probe_kwargs:
+		raise ValueError(f"{declaration_path} needs only filters. The template chooses what to read. Omit --read.")
 	probe_result = probe_system(**probe_kwargs, system_probe_records=system_probe_records)
 
 	# An output is committed, and an `@Artifact` never is.
@@ -380,23 +382,6 @@ def _shifted_mdai_heading_lines(node: MdaiHeadingNode, *, path: str) -> list[str
 		lines.extend(_shifted_mdai_heading_lines(child, path=path))
 	return lines
 
-def _render_py_module_entry(system_probe_record: dict) -> list[str]:
-	concept = system_probe_record["concept"]
-	programmatic_name = py_lib_py_module.identifier_from_concept(concept) + "_py_module"
-	source_path = system_probe_record["path"]
-
-	concept_reference = f"`@{concept} Py Module Wrapper`"
-	return [f"### {programmatic_name}", f"Path: `{source_path}`. {concept_reference}", ""]
-
-
-def _render_py_script_entry(system_probe_record: dict) -> list[str]:
-	concept = system_probe_record["concept"]
-	programmatic_name = py_lib_py_module.identifier_from_concept(concept) + "_py_script"
-	source_path = system_probe_record["path"]
-
-	concept_reference = f"`@{concept} Py Script Wrapper`"
-	return [f"### {programmatic_name}", f"Path: `{source_path}`. {concept_reference}", ""]
-
 
 def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
 	# A save can change the paths an editor needs while a check still
@@ -419,10 +404,7 @@ def _render_tsconfig_paths(system_probe_records: list[dict], *, prefix: str = ".
 		concept = system_probe_record["concept"]
 		source_path = system_probe_record["path"]
 		name = py_lib_py_module.identifier_from_concept(concept) + "_ts_module"
-		# A JSON object keeps one path per name, so a later
-		# `@System Probe - Record` would overwrite the path of an earlier one
-		# with no trace. Nothing reads this file the way `py_bootstrap` reads
-		# the `@Py Module Probe Cache`.
+		# A JSON object would silently keep just the last path for this name.
 		if name in paths:
 			raise RuntimeError(
 				f"duplicate Programmatic Name {name!r}: {paths[name]} and {source_path}"
@@ -452,14 +434,6 @@ _TEMPLATES: dict[str, _TemplateConfig] = {
 	"body_entry": _TemplateConfig(
 		render= _render_body_entry,
 		identity_field= "mdai_file_title",
-	),
-	"module_entry": _TemplateConfig(
-		render= _render_py_module_entry,
-		identity_field= "concept",
-	),
-	"script_entry": _TemplateConfig(
-		render= _render_py_script_entry,
-		identity_field= "concept",
 	),
 	"tsconfig_paths": _TemplateConfig(
 		render_file=_render_tsconfig_paths,

@@ -595,36 +595,18 @@ def test_nested_copies_have_separate_versions_and_npm_can_skip_an_optional_packa
 	assert "one/node_modules/two installed at 1.2.0, locked at 1.1.0" in result["detail"]
 
 
-def test_probe_caches_notice_a_file_without_an_entry(tmp_path: Path) -> None:
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	assert check_a_grove_py_module._check_probe_caches(root)["status"] == check_a_grove_py_module._OK
-	# A new `@Py Module` file in a scratch `@Grove` built from the caches of this one.
-	_git("init", "-q", root=tmp_path)
-	for name in ("Module Probe Cache Output.mdai", "Script Probe Cache Output.mdai"):
-		(tmp_path / name).write_text(
-			(root / name).read_text(encoding="utf-8"), encoding="utf-8"
-		)
-	extra = tmp_path / "Subconcepts/Cultivar/Instances/New/New Py Module.py"
-	extra.parent.mkdir(parents=True)
-	extra.write_text("", encoding="utf-8")
-	result = check_a_grove_py_module._check_probe_caches(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert "without a cache entry" in result["detail"]
-	assert "whose file is gone" in result["detail"]
-
-
 def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
 	def boom(root):
-		raise RuntimeError("cache is corrupt")
+		raise RuntimeError("broken virtual environment")
 
-	monkeypatch.setattr(check_a_grove_py_module, "_check_probe_caches", boom)
+	monkeypatch.setattr(check_a_grove_py_module, "_check_venv", boom)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
 	assert report["ok"] is False
-	assert statuses["probe caches"] == check_a_grove_py_module._FAIL
-	assert "cache is corrupt" in next(
-		item["detail"] for item in report["checks"] if item["name"] == "probe caches"
+	assert statuses["venv"] == check_a_grove_py_module._FAIL
+	assert "broken virtual environment" in next(
+		item["detail"] for item in report["checks"] if item["name"] == "venv"
 	)
 	assert statuses["git"] == check_a_grove_py_module._FAIL
 	json.dumps(report)
@@ -636,10 +618,10 @@ def test_the_grove_still_checks_itself_without_participants(monkeypatch) -> None
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
 	assert set(statuses) == {
-		"commands", "python venv", "launcher", "git", "git identity", "venv", "probe caches", "node modules",
+		"commands", "python venv", "launcher", "git", "git identity", "venv", "node modules",
 	}
 	assert statuses["git"] != "fail"
-	assert statuses["probe caches"] == statuses["node modules"] == "ok"
+	assert statuses["node modules"] == "ok"
 	# An older environment can still run this check before its next install.
 	if statuses["venv"] == "warn":
 		assert ".venv/bin/pycli_launcher.py" in next(item["detail"] for item in report["checks"] if item["name"] == "venv")
@@ -771,7 +753,7 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	statuses = _statuses(report)
 	assert report["ok"] is False
 	assert statuses["venv"] == statuses["launcher"] == "fail"
-	assert statuses["probe caches"] == statuses["harness"] == statuses["forge sign-in"] == "ok"
+	assert statuses["harness"] == statuses["forge sign-in"] == "ok"
 	assert statuses["connectors"] == "ok"
 	assert statuses["commands"] == "fail"
 	assert statuses["ide extensions"] == statuses["user profile"] == "warn"
