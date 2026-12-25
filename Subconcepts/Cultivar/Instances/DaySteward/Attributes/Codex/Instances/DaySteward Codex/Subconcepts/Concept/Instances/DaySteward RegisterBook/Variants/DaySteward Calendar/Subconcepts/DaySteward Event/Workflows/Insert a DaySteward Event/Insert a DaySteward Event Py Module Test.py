@@ -8,7 +8,7 @@ import insert_a_daysteward_event_py_module
 import insert_a_daysteward_event_py_script
 import localdb_connection_py_module
 import localdb_get_list_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 
 
 @cache
@@ -23,7 +23,7 @@ def db(tmp_path, monkeypatch):
 	monkeypatch.setattr(
 		localdb_connection_py_module, "collect_database_table_metadata", lambda: {daysteward_event_py_module.DATABASE_TABLE: schema}
 	)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 def _rows() -> list[dict]:

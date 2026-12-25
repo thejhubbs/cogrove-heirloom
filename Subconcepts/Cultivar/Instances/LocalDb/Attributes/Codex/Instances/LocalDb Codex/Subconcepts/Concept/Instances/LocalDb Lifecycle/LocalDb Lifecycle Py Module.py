@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import localdb_connection_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 
 
 def is_new() -> bool:
@@ -17,7 +17,7 @@ def database(
 	callback_args: dict[str, Any] | None = None,
 ) -> Any:
 	if is_new():
-		localdb_migrate_py_module.migrate()
+		grovedb_migrate_py_module.migrate()
 	return localdb_connection_py_module.transaction(
 		callback_function=callback_function,
 		callback_args=callback_args,
@@ -29,7 +29,7 @@ def problems() -> list[str]:
 	if is_new():
 		return []
 	database_tables = ", ".join(
-		f"`{database_table}`" for database_table in localdb_migrate_py_module.pending()
+		f"`{database_table}`" for database_table in grovedb_migrate_py_module.pending()
 	)
 	if not database_tables:
 		return []

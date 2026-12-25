@@ -4,7 +4,7 @@ import pytest
 
 import localdb_lifecycle_py_module
 import localdb_connection_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 
 
 def _count_notes(*, conn: sqlite3.Connection) -> int:
@@ -61,7 +61,7 @@ def test_a_schema_that_differs_from_its_localdb_table_is_a_problem_until_migrate
 		"`pycli localdb_migrate_py_script` brings it in line, per `@Sync GroveDb Schema`."
 	]
 
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 	assert localdb_lifecycle_py_module.problems() == []
 
 

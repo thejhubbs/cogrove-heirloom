@@ -16,7 +16,7 @@ import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
 import localdb_get_list_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 import sync_a_daysteward_registerbook_source_py_module
 import sync_a_daysteward_registerbook_source_py_script
 import update_a_daysteward_event_py_module
@@ -53,7 +53,7 @@ def clock(tmp_path, monkeypatch) -> dict:
 	schemas = _schemas()
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 	clock = {"now": NOW}
 	monkeypatch.setattr(sync_a_daysteward_registerbook_source_py_module, "_now", lambda: clock["now"])
 	monkeypatch.setattr(update_a_daysteward_event_py_module, "_now", lambda: clock["now"])

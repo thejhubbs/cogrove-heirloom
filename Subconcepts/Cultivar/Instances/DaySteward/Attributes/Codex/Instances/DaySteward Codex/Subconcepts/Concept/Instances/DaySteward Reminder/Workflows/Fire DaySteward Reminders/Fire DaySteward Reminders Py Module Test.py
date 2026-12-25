@@ -15,7 +15,7 @@ import localdb_connection_py_module
 import localdb_delete_py_module
 import localdb_get_list_py_module
 import localdb_get_record_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 import localdb_update_py_module
 import update_a_daysteward_event_py_module
 
@@ -38,7 +38,7 @@ def grove(tmp_path, monkeypatch) -> dict:
 	schemas = _schemas()
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 	held = {"now": ON_TIME, "alerts": [], "answer": {"shown": True, "why": None}}
 
 	def _fire_alert(alert: dict) -> dict:
@@ -344,7 +344,7 @@ def test_the_py_script_exits_1_where_the_database_table_is_missing(
 ) -> None:
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "empty.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: {})
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 	assert fire_daysteward_reminders_py_script.main([]) == 1
 	assert "error" in json.loads(capsys.readouterr().out)
 	assert grove["alerts"] == []

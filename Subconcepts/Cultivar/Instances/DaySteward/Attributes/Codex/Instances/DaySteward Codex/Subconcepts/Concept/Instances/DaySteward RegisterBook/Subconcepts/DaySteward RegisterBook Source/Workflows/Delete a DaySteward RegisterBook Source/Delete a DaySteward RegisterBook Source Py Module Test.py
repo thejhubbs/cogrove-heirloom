@@ -17,7 +17,7 @@ import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
 import localdb_get_list_py_module
 import localdb_insert_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 
 
 _FOLDER = f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/Team Calendar"
@@ -38,7 +38,7 @@ def grove(tmp_path, monkeypatch):
 	schemas = _schemas()
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 	version_control_repository_py_module.start_repository("dev", root=tmp_path)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	folder = tmp_path / _FOLDER

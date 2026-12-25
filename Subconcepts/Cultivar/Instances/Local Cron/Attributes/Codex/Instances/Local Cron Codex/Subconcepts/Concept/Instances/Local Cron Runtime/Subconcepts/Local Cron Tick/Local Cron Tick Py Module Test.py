@@ -12,7 +12,7 @@ import py_bootstrap
 import py_cli_py_module
 import py_lib_py_module
 import localdb_connection_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 import localdb_upsert_py_module
 import local_cron_tick_py_module
 import version_control_py_module
@@ -30,7 +30,7 @@ def db(tmp_path, monkeypatch):
 	schema = _cron_run_schema()
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: {"cron_run": schema})
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 class Dispatch:

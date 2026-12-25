@@ -13,7 +13,7 @@ import insert_a_daysteward_reminder_py_module
 import insert_a_daysteward_reminder_py_script
 import localdb_connection_py_module
 import localdb_get_list_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 import localdb_update_py_module
 
 NOW = datetime(2026, 11, 10, 9, 0, 0)
@@ -39,7 +39,7 @@ def db(tmp_path, monkeypatch):
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	monkeypatch.setattr(insert_a_daysteward_reminder_py_module, "_now", lambda: NOW)
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _no_alert)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 @pytest.fixture

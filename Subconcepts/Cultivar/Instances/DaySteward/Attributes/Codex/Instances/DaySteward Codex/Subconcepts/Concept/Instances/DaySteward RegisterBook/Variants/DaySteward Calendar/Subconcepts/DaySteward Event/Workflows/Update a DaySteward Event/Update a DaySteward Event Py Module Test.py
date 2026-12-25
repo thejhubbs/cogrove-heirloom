@@ -10,7 +10,7 @@ import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
 import localdb_get_list_py_module
 import localdb_insert_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 import update_a_daysteward_event_py_module
 import update_a_daysteward_event_py_script
 
@@ -33,7 +33,7 @@ def db(tmp_path, monkeypatch):
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	monkeypatch.setattr(update_a_daysteward_event_py_module, "_now", lambda: BEFORE)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 def _insert(key: str = "k1", **values) -> dict:

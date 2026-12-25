@@ -11,7 +11,7 @@ import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
 import localdb_connection_py_module
 import localdb_get_record_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 import localdb_update_py_module
 import update_a_daysteward_reminder_py_module
 import update_a_daysteward_reminder_py_script
@@ -40,7 +40,7 @@ def db(tmp_path, monkeypatch):
 	monkeypatch.setattr(insert_a_daysteward_reminder_py_module, "_now", lambda: NOW)
 	monkeypatch.setattr(update_a_daysteward_reminder_py_module, "_now", lambda: NOW)
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _no_alert)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 def _event(key: str = "k1", **values) -> dict:

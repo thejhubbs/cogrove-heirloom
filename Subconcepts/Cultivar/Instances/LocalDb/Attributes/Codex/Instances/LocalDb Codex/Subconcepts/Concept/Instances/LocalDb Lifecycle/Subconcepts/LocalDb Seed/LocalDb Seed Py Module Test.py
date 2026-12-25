@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import localdb_connection_py_module
-import localdb_migrate_py_module
+import grovedb_migrate_py_module
 import localdb_seed_py_module
 import version_control_py_module
 import system_probe_py_module
@@ -115,7 +115,7 @@ def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(test_gr
 	def install(name: str) -> tuple:
 		path = tmp_path / name
 		monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", path)
-		localdb_migrate_py_module.migrate()
+		grovedb_migrate_py_module.migrate()
 		localdb_seed_py_module.seed(database_table="localdb_seed")
 		conn = sqlite3.connect(path)
 		try:

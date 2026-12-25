@@ -15,13 +15,13 @@ def migrated(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 		return {"snapshot": None}
 
 	monkeypatch.setattr(grovedb_arrival_py_module.localdb_lifecycle_py_module, "is_new", lambda: False)
-	monkeypatch.setattr(grovedb_arrival_py_module.localdb_migrate_py_module, "migrate", migrate)
+	monkeypatch.setattr(grovedb_arrival_py_module.grovedb_migrate_py_module, "migrate", migrate)
 	return ran
 
 
 def _ahead(monkeypatch: pytest.MonkeyPatch, *, tables: dict | None = None, renames: list[dict] | None = None) -> None:
 	monkeypatch.setattr(
-		grovedb_arrival_py_module.localdb_migrate_py_module,
+		grovedb_arrival_py_module.grovedb_migrate_py_module,
 		"preview",
 		lambda: {"database_tables": tables or {}, "possible_renames": renames or []},
 	)
