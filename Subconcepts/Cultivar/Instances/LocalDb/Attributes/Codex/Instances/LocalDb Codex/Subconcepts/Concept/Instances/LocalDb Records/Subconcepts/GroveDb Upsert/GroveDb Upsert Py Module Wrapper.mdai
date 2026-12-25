@@ -115,4 +115,4 @@ bool
 
 ### Raises
 
-`ValueError` for a `@Database Table` the live database lacks, a `key` that is neither `id` nor unique, a `row_dict` that isn't a dict, lacks a value for `key`, carries `id` beside another `key`, or names a column the `@Database Table` lacks, a `filter` that isn't a dict or names a column the `@Database Table` lacks, a `where_sql` SQLite refuses, or a value its column refuses. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError` for a `@Database Table` the live database lacks, a `key` that is neither `id` nor unique, a `row_dict` that isn't a dict, lacks a value for `key`, carries `id` beside another `key`, or names a column the `@Database Table` lacks, a `filter` that isn't a dict or names a column the `@Database Table` lacks, a `where_sql` SQLite refuses, or a value its column refuses. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

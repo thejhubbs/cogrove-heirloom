@@ -61,7 +61,7 @@ dict
 
 `ValueError` is raised when `@DaySteward Event Py Module Wrapper - checked_event` would raise it for the event as it would be after the change. It is also raised when no event has the key given, and when `changes` is empty, gives the event a different `key`, or names a column that the `@Database Table` does not have.
 
-`DatabaseBusyError` is raised when the database is busy, as `@LocalDb Connection - Busy Database` describes.
+`DatabaseBusyError` is raised when the database is busy, as `@GroveDb Connection - Busy Database` describes.
 
 ---
 
@@ -116,4 +116,4 @@ list[dict]
 
 `ValueError` is raised for the same reasons that `update_event` raises it, and also when no Unapproved event carries the mark.
 
-`DatabaseBusyError` is raised when the database is busy, as `@LocalDb Connection - Busy Database` describes.
+`DatabaseBusyError` is raised when the database is busy, as `@GroveDb Connection - Busy Database` describes.

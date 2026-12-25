@@ -46,4 +46,4 @@ dict
 
 ### Raises
 
-`ValueError` for a `@Database Table` the live database lacks. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError` for a `@Database Table` the live database lacks. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

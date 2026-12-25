@@ -30,7 +30,7 @@ dict
 
 ### Raises
 
-`ValueError`, changing nothing, when a `@GroveDb Table` is itself invalid, when a `default` is a value its own column refuses, when a row holds a value its declared column refuses (a duplicate in a newly unique column, say), or when SQLite is older than 3.37. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError`, changing nothing, when a `@GroveDb Table` is itself invalid, when a `default` is a value its own column refuses, when a row holds a value its declared column refuses (a duplicate in a newly unique column, say), or when SQLite is older than 3.37. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.
 
 ---
 
@@ -76,4 +76,4 @@ dict[str, dict]
 
 ### Raises
 
-`ValueError` when a `@GroveDb Table` is itself invalid, or when a `default` is a value its own column refuses. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError` when a `@GroveDb Table` is itself invalid, or when a `default` is a value its own column refuses. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

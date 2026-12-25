@@ -89,4 +89,4 @@ int
 
 ### Raises
 
-`ValueError` for a `@Database Table` the live database lacks, a `filter` that isn't a dict or names a column the `@Database Table` lacks, or a `where_sql` SQLite refuses. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError` for a `@Database Table` the live database lacks, a `filter` that isn't a dict or names a column the `@Database Table` lacks, or a `where_sql` SQLite refuses. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

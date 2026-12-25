@@ -59,4 +59,4 @@ dict
 
 `update_reminder` raises `ValueError` for an unknown `id`, a reminder that has already fired or a `changes` argument that is empty or is not a dictionary. `update_reminder` also raises `ValueError` if `insert_reminder` would reject the proposed reminder or another pending reminder would fire for the same event at the same time.
 
-`DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
+`DatabaseBusyError` under `@GroveDb Connection - Busy Database`.

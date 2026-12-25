@@ -71,7 +71,7 @@ dict
 
 `ValueError` if `reminder` breaks a rule in `@Insert a DaySteward Reminder Py Module Wrapper - insert_reminder - Reminder` or `@DaySteward Alert Py Module Wrapper - checked_alert` rejects the alert.
 
-`DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
+`DatabaseBusyError` under `@GroveDb Connection - Busy Database`.
 
 ---
 
@@ -249,7 +249,7 @@ int
 
 ### Raises
 
-`ValueError` if the live database lacks the `@Database Table`. `DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
+`ValueError` if the live database lacks the `@Database Table`. `DatabaseBusyError` under `@GroveDb Connection - Busy Database`.
 
 ---
 

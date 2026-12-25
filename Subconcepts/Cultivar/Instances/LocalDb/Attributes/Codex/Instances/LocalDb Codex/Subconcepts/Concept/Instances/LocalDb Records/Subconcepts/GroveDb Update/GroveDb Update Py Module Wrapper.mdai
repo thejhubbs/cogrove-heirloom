@@ -60,7 +60,7 @@ dict
 
 ### Raises
 
-`RecordNotFoundError` when there is no such row. `ValueError` for a `@Database Table` the live database lacks, a `row_dict` that is empty, isn't a dict, carries `id`, or names a column the `@Database Table` lacks, or a value its column refuses. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`RecordNotFoundError` when there is no such row. `ValueError` for a `@Database Table` the live database lacks, a `row_dict` that is empty, isn't a dict, carries `id`, or names a column the `@Database Table` lacks, or a value its column refuses. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.
 
 ---
 
@@ -124,4 +124,4 @@ int
 
 ### Raises
 
-`ValueError` for a `@Database Table` the live database lacks, an empty `filter`, which would update every row, a `filter` or `row_dict` that isn't a dict or names a column the `@Database Table` lacks, a `row_dict` that is empty or carries `id`, or a value its column refuses. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError` for a `@Database Table` the live database lacks, an empty `filter`, which would update every row, a `filter` or `row_dict` that isn't a dict or names a column the `@Database Table` lacks, a `row_dict` that is empty or carries `id`, or a value its column refuses. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

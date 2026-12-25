@@ -53,4 +53,4 @@ dict
 
 ### Raises
 
-`RecordNotFoundError` when there is no such row. `ValueError` for a `@Database Table` the live database lacks. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`RecordNotFoundError` when there is no such row. `ValueError` for a `@Database Table` the live database lacks. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

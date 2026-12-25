@@ -130,4 +130,4 @@ list[dict]
 
 ### Raises
 
-`ValueError` for a `@Database Table` the live database lacks, a negative `offset`, a `filter` or `order_by` that is the wrong shape or names a column the `@Database Table` lacks, a direction other than `ASC` or `DESC`, or a `where_sql` SQLite refuses. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError` for a `@Database Table` the live database lacks, a negative `offset`, a `filter` or `order_by` that is the wrong shape or names a column the `@Database Table` lacks, a direction other than `ASC` or `DESC`, or a `where_sql` SQLite refuses. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

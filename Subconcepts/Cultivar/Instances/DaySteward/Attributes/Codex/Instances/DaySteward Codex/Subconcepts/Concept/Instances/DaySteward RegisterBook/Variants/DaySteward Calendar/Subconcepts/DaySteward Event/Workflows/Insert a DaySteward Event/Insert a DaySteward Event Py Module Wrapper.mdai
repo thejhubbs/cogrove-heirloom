@@ -46,4 +46,4 @@ dict
 
 ### Raises
 
-`ValueError`, as `@DaySteward Event Py Module Wrapper - checked_event` raises it, and for a `key` another event holds, or a column the `@Database Table` lacks. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError`, as `@DaySteward Event Py Module Wrapper - checked_event` raises it, and for a `key` another event holds, or a column the `@Database Table` lacks. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

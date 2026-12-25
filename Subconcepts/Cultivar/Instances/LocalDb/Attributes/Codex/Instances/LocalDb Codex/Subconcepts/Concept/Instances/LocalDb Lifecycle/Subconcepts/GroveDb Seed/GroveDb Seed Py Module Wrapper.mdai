@@ -61,4 +61,4 @@ dict
 
 ### Raises
 
-`ValueError`, inserting nothing, when a seed file breaks the `@GroveDb Seed Data` shape or targets a `@Database Table` no `@GroveDb Table` declares, when `database_table` has no `@GroveDb Seed Data` file, or when `limit` is negative. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError`, inserting nothing, when a seed file breaks the `@GroveDb Seed Data` shape or targets a `@Database Table` no `@GroveDb Table` declares, when `database_table` has no `@GroveDb Seed Data` file, or when `limit` is negative. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

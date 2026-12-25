@@ -38,7 +38,7 @@ A `ValueError` raised when an operation addresses a row id the `@Database Table`
 
 ## DatabaseBusyError
 
-A `ValueError` raised per `@LocalDb Connection - Busy Database`.
+A `ValueError` raised per `@GroveDb Connection - Busy Database`.
 
 ---
 
@@ -87,7 +87,7 @@ Any
 
 ### Raises
 
-`DatabaseBusyError`, per `@LocalDb Connection - Busy Database`. `ValueError` when a write breaks a column's type or constraint. Any other error the callback raises, once its writes are rolled back.
+`DatabaseBusyError`, per `@GroveDb Connection - Busy Database`. `ValueError` when a write breaks a column's type or constraint. Any other error the callback raises, once its writes are rolled back.
 
 ---
 

@@ -22,7 +22,7 @@ An `@Agent` or `@Py Module` reads and writes a `@Database Table` through `@Local
 
 #### Many Callers, One at a Time
 
-`@LocalDb Connection` lets one caller into the database at a time. Each write succeeds in full or changes nothing.
+`@GroveDb Connection` lets one caller into the database at a time. Each write succeeds in full or changes nothing.
 
 ### A `@Grove` Has One `@LocalDb Data`
 
