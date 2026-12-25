@@ -12,9 +12,9 @@ A `@LocalDb Table` is the `@Facet` where a `@Concept` declares what it keeps, an
 
 Each `@Database Table` takes its name from its `@Concept`.
 
-#### `@LocalDb Migrate`
+#### `@GroveDb Migrate`
 
-`@LocalDb Migrate` brings each `@Database Table` in line with its `@LocalDb Table`.
+`@GroveDb Migrate` brings each `@Database Table` in line with its `@LocalDb Table`.
 
 ### `@LocalDb Records` Is the Way to the Data
 

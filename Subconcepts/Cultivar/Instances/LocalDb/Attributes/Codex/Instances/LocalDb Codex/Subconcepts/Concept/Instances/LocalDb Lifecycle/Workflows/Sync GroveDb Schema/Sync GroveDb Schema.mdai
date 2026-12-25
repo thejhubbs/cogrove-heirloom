@@ -4,7 +4,7 @@
 
 ## Overview
 
-Edit the `@LocalDb Table`, then run `@LocalDb Migrate` to bring the live database in line with it. The `@LocalDb Table` is the only place the schema is written; there are no migration files.
+Edit the `@LocalDb Table`, then run `@GroveDb Migrate` to bring the live database in line with it. The `@LocalDb Table` is the only place the schema is written; there are no migration files.
 
 ---
 

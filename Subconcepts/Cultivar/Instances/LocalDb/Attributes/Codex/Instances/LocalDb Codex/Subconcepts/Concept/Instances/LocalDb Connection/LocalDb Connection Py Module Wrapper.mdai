@@ -44,7 +44,7 @@ A `ValueError` raised per `@LocalDb Connection - Busy Database`.
 
 ## transaction
 
-Runs `callback_function` as one transaction and returns its result: every write commits together, or none do when the callback raises. Callers never manage a connection. `@LocalDb Migrate` runs here directly; every other operation goes through `@LocalDb Lifecycle`'s `database`.
+Runs `callback_function` as one transaction and returns its result: every write commits together, or none do when the callback raises. Callers never manage a connection. `@GroveDb Migrate` runs here directly; every other operation goes through `@LocalDb Lifecycle`'s `database`.
 
 ### Use
 

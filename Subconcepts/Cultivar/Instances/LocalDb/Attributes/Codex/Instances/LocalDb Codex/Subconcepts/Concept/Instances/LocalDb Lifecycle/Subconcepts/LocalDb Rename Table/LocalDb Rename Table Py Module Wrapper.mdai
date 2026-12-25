@@ -12,7 +12,7 @@ import localdb_rename_table_py_module
 
 ## rename_table
 
-Renames `database_table` to `new_name` with every row, its ids, and its constraints, after taking a `@GroveDb Data Backup` snapshot. An empty `@Database Table` already named `new_name`, as `@LocalDb Migrate` makes after the rename of a `@Concept`, is replaced.
+Renames `database_table` to `new_name` with every row, its ids, and its constraints, after taking a `@GroveDb Data Backup` snapshot. An empty `@Database Table` already named `new_name`, as `@GroveDb Migrate` makes after the rename of a `@Concept`, is replaced.
 
 ### Use
 

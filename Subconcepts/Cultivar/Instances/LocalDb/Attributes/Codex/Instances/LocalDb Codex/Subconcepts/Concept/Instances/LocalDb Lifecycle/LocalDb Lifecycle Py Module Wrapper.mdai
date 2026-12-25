@@ -12,7 +12,7 @@ import localdb_lifecycle_py_module
 
 ## database
 
-`@LocalDb Connection`'s `transaction`, after `@LocalDb Migrate` creates a missing or empty database file. Each operation of `@LocalDb Records` and of `@LocalDb Lifecycle` opens the database here, except `@LocalDb Migrate` itself.
+`@LocalDb Connection`'s `transaction`, after `@GroveDb Migrate` creates a missing or empty database file. Each operation of `@LocalDb Records` and of `@LocalDb Lifecycle` opens the database here, except `@GroveDb Migrate` itself.
 
 ### Use
 
@@ -55,7 +55,7 @@ Any
 
 ### Raises
 
-What `@LocalDb Connection`'s `transaction` raises, and what `@LocalDb Migrate` raises when it has a database file to create.
+What `@LocalDb Connection`'s `transaction` raises, and what `@GroveDb Migrate` raises when it has a database file to create.
 
 ---
 
