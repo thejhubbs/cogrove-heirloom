@@ -94,7 +94,7 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 ### grovedb_drop_table_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/GroveDb Drop Table/GroveDb Drop Table Py Script.py`. `@GroveDb Drop Table Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Lifecycle/Subconcepts/GroveDb Drop Table/GroveDb Drop Table Py Script.py`. `@GroveDb Drop Table Py Script Wrapper`
 
 ### grovedb_get_count_py_script
 
@@ -114,15 +114,15 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 ### grovedb_migrate_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/GroveDb Migrate/GroveDb Migrate Py Script.py`. `@GroveDb Migrate Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Lifecycle/Subconcepts/GroveDb Migrate/GroveDb Migrate Py Script.py`. `@GroveDb Migrate Py Script Wrapper`
 
 ### grovedb_rename_table_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/GroveDb Rename Table/GroveDb Rename Table Py Script.py`. `@GroveDb Rename Table Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Lifecycle/Subconcepts/GroveDb Rename Table/GroveDb Rename Table Py Script.py`. `@GroveDb Rename Table Py Script Wrapper`
 
 ### grovedb_seed_py_script
 
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/Subconcepts/GroveDb Seed/GroveDb Seed Py Script.py`. `@GroveDb Seed Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/GroveDb Lifecycle/Subconcepts/GroveDb Seed/GroveDb Seed Py Script.py`. `@GroveDb Seed Py Script Wrapper`
 
 ### grovedb_update_py_script
 
