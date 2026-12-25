@@ -16,6 +16,10 @@ The `@Cultivar` that defines `@The System`, from the `@Orchard` down to each `@C
 
 Gathers what needs the attention of `@The User` into their `@Grove` and brings each thing to them when it matters, according to the rules they set.
 
+### `@GroveDb`
+
+Gives any `@Concept` a place to keep what it gathers as data, so that it asks for the one thing it needs, instead of reading through every file to find it.
+
 ### `@GroveHost`
 
 `@GroveHost` puts each `@Grove` in the `@Orchard` on the web under its own name and shows only what the `@Grove` declares.
