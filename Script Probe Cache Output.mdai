@@ -30,7 +30,7 @@ Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/Grove
 
 ### check_for_forbidden_words_py_script
 
-Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Reference/Subconcepts/System Term/Workflows/Check for Forbidden Words/Check for Forbidden Words Py Script.py`. `@Check for Forbidden Words Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/StigmergicAI/Attributes/Codex/Instances/StigmergicAI Codex/Subconcepts/Concept/Instances/System Term/Workflows/Check for Forbidden Words/Check for Forbidden Words Py Script.py`. `@Check for Forbidden Words Py Script Wrapper`
 
 ### cogrove_gate_py_script
 
@@ -226,7 +226,7 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 ### review_a_system_term_py_script
 
-Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Reference/Subconcepts/System Term/Workflows/Review a System Term/Review a System Term Py Script.py`. `@Review a System Term Py Script Wrapper`
+Path: `Subconcepts/Cultivar/Instances/StigmergicAI/Attributes/Codex/Instances/StigmergicAI Codex/Subconcepts/Concept/Instances/System Term/Workflows/Review a System Term/Review a System Term Py Script.py`. `@Review a System Term Py Script Wrapper`
 
 ### start_a_session_py_script
 
