@@ -306,6 +306,15 @@ def test_a_remote_grove_is_asked_for_over_https(machine: _Machine) -> None:
 	assert (sandbox["served"], sandbox["status"], sandbox["answered"]) == (True, None, False)
 
 
+#     ...But a listener unable to start the selected service does not
+#        count as an answer from that service.
+def test_a_running_listener_can_still_have_no_server(machine: _Machine) -> None:
+	_run_grovehost_program(machine.guest_book, port=18100)
+	machine.unavailable.add(18100)
+	book = _grove(machine.sync()["groves"], name="Guest Book")
+	assert book["running"] and not book["port_answered"]
+
+
 #     ...And a second sync, with nothing changed, writes no
 #        `@GroveHost Machine Entry Point - Site Config` and still has Caddy take up what is
 #        there.
@@ -758,6 +767,7 @@ class _Machine:
 	asked: list[tuple[str, str | None]] = field(default_factory=list)
 	# Each port that gives no reply, each port asked, and each wait between
 	# two asks of a `@GroveHost Program` just started, in order.
+	unavailable: set[int] = field(default_factory=set)
 	silent: set[int] = field(default_factory=set)
 	asked_ports: list[int] = field(default_factory=list)
 	waited: list[float] = field(default_factory=list)
@@ -808,6 +818,8 @@ class _Machine:
 		if host is None and url.startswith(_PORT_URL):
 			port = int(url.removeprefix(_PORT_URL).rstrip("/"))
 			self.asked_ports.append(port)
+			if port in self.unavailable:
+				return 503
 			return None if port in self.silent else 404
 		self.asked.append((url, host))
 		hostname = host or url.removeprefix("https://").rstrip("/")

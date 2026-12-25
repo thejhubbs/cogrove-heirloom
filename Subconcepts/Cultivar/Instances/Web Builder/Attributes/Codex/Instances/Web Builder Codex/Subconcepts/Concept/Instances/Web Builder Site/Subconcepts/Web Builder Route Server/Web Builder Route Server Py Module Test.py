@@ -1,5 +1,6 @@
 import functools
 import json
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -130,6 +131,38 @@ def test_servers_for_two_commits_keep_one_bound_on_all_posts(bakery: _Bakery, tm
 	assert statuses == [201] * 60 + [429]
 
 
+# With one place left, two servers receiving writes together can only
+# accept one of them.
+def test_two_servers_cannot_spend_the_same_last_post(bakery: _Bakery, tmp_path: Path) -> None:
+	clients = [
+		TestClient(bakery.app(run_route=_kept_without_a_child, program_folder=tmp_path))
+		for _ in range(2)
+	]
+	for _ in range(4):
+		assert clients[0].post("/api/note", json={}).status_code == 201
+	with ThreadPoolExecutor(max_workers=2) as pool:
+		attempts = [pool.submit(client.post, "/api/note", json={}) for client in clients]
+	assert sorted(job.result().status_code for job in attempts) == [201, 429]
+
+
+def test_the_servers_share_the_limit_on_routes_in_flight(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(web_builder_route_server_py_module, "_ROUTES_AT_ONCE", 1)
+	waiting = threading.Event()
+
+	def visit() -> str:
+		waiting.set()
+		with web_builder_route_server_py_module._route_slot(tmp_path):
+			return "answered"
+
+	with ThreadPoolExecutor(max_workers=1) as pool:
+		with web_builder_route_server_py_module._route_slot(tmp_path):
+			other = pool.submit(visit)
+			assert waiting.wait(timeout=2)
+			with pytest.raises(TimeoutError):
+				other.result(timeout=0.1)
+		assert other.result(timeout=2) == "answered"
+
+
 def test_posts_are_bounded_across_every_sender(bakery: _Bakery) -> None:
 	app = bakery.app(run_route=_kept_without_a_child)
 	statuses = [
@@ -179,10 +212,10 @@ def test_a_route_that_outlasts_its_limit_is_ended_while_another_answers(bakery: 
 		assert (proving.result().status_code, proving.result().json()) == (504, {"error": "timed out"})
 
 
-# Mara's `@Agent` changes the hours in the `@Py Module`, and adds a route for the day's
-# special. The next request gets each, with `@Web Builder Route Server` left
-# running.
-def test_a_route_changed_or_added_answers_on_the_next_request(bakery: _Bakery) -> None:
+# Each child imports its own routes. Here Staging supplies the imports
+# directly. In a running `@GroveHost Program` a change reaches the import
+# path only through the server's copy of the commit.
+def test_the_child_imports_routes_afresh(bakery: _Bakery) -> None:
 	visitor = bakery.visitor()
 	assert visitor.get("/api/special").status_code == 404
 	bakery.rewrite(

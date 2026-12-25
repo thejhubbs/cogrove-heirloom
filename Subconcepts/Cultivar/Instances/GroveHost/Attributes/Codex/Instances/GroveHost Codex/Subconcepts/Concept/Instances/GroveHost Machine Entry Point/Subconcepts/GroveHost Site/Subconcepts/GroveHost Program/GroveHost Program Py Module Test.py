@@ -1,3 +1,7 @@
+import asyncio
+import json
+import tempfile
+import venv
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,6 +13,7 @@ import py_bootstrap
 import grovehost_program_py_module
 import artifact_history_py_module
 import orchard_py_module
+import version_control_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -172,8 +177,14 @@ def test_the_words_of_a_grovehost_program(machine: _Machine) -> None:
 # Integration Tests
 # ---------------------------------------------------------------------------
 
-# None. `@GroveHost Program Py Module` makes room for no other `@Concept`: each
-# one its code names, it is built from.
+# Robin saves a new Guest Book while a visitor is still writing. Only a
+# commit puts it into service. Even a late import by the old server has to
+# find the old text. Each reply names both the server and the text it read.
+def test_each_request_keeps_its_server_and_its_code_through_a_commit(test_grove: Path) -> None:
+	venv.EnvBuilder(symlinks=True).create(test_grove / ".venv")
+	with tempfile.TemporaryDirectory() as folder:
+		asyncio.run(_across_a_commit(test_grove, folder=Path(folder)))
+	assert not any((test_grove / ".cache/pycli").iterdir())
 
 
 # ---------------------------------------------------------------------------
@@ -232,3 +243,87 @@ def _write(grove: Path, *, text: str) -> None:
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text(text, encoding="utf-8")
 	artifact_history_py_module.commit_paths([path.relative_to(grove).as_posix()], root=grove, message="Set up a program")
+
+# A test service that waits for the last byte before it reads the title.
+_GUEST_BOOK = """import asyncio, json, os, sys
+import py_bootstrap
+
+async def reply(reader, writer):
+	await reader.readexactly(1)
+	writer.write(b"!")
+	await writer.drain()
+	await reader.readexactly(1)
+	title = (py_bootstrap.CODE_FOLDER / "title.txt").read_text()
+	writer.write(json.dumps(["LETTER", title, py_bootstrap.CALL_COMMIT, os.getpid()]).encode())
+	await writer.drain()
+	writer.close()
+
+async def main():
+	assert sys.argv[1:4] == ["--book", "Guest Book", "--socket"]
+	server = await asyncio.start_unix_server(reply, sys.argv[4])
+	async with server:
+		await server.serve_forever()
+
+asyncio.run(main())
+"""
+
+
+async def _across_a_commit(root: Path, *, folder: Path) -> None:
+	book = root / "Subconcepts/Cultivar/Instances/GroveHost/Serve Guest Book"
+	book.mkdir()
+	(book / "Serve Guest Book Py Service Wrapper.mdai").write_text(
+		"# Serve Guest Book Py Service Wrapper\n\nReply with a title.\n", encoding="utf-8",
+	)
+
+	def save(letter: str) -> None:
+		(book / "Serve Guest Book Py Service.py").write_text(_GUEST_BOOK.replace("LETTER", letter), encoding="utf-8")
+		(root / "title.txt").write_text(letter, encoding="utf-8")
+
+	def commit() -> str:
+		return version_control_py_module.commit_paths(
+			[book.relative_to(root).as_posix(), "title.txt"], message="Set the title", root=root,
+		)
+
+	save("A")
+	before = commit()
+	listener = grovehost_program_py_module._Listener(
+		folder, service="serve_guest_book_py_service", arguments=["--book", "Guest Book"],
+	)
+
+	async def receive(reader, writer):
+		await listener.answer(reader, outgoing=writer)
+
+	# The listener uses the same streams as on its port. Give the test
+	# a private socket so it needs no assigned port, even on a busy machine.
+	address = folder / "listener"
+
+	async def ask() -> list:
+		reader, writer = await asyncio.open_unix_connection(address)
+		try:
+			writer.write(b"OK")
+			assert await reader.readexactly(1) == b"!"
+			return json.loads(await reader.read())
+		finally:
+			writer.close()
+
+	try:
+		async with await asyncio.start_unix_server(receive, address), asyncio.timeout(30):
+			first = await ask()
+			assert first[:3] == ["A", "A", before]
+			save("B")
+			assert await ask() == first
+			reader, writer = await asyncio.open_unix_connection(address)
+			try:
+				writer.write(b"O")
+				assert await reader.readexactly(1) == b"!"
+				after = commit()
+				changed, other = await asyncio.gather(ask(), ask())
+				assert changed == other
+				assert changed[:3] == ["B", "B", after]
+				assert changed[3] != first[3]
+				writer.write(b"K")
+				assert json.loads(await reader.read()) == first
+			finally:
+				writer.close()
+	finally:
+		await listener.close()
