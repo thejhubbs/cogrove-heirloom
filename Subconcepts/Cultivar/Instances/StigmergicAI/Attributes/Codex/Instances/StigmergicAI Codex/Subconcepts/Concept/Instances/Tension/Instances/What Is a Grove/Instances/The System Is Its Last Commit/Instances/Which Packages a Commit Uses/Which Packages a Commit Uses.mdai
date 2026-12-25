@@ -16,15 +16,15 @@ High
 
 ### Plan Status
 
-Parts tested in isolation
+Installation defined, serving tried by hand
 
 ### Work Status
 
-Investigating
+Partially implemented
 
 ### Status Holds Until
 
-Try `### The Installer Chooses Again` in an ordinary `@Grove`. Can `@Install Dependencies` and `@Check a Grove` both name the missing version and leave the author's files alone?
+Can `@Sync Heirloom` see a change of packages in time to let the last request finish before the serving copy advances? See `### How Much to Keep Running`.
 
 ---
 
@@ -50,17 +50,13 @@ A `@Grove` can use its `.venv` and `node_modules` across many commits. Changing 
 
 ### The Installer Chooses Again
 
-In a `@Trial Work Grove` we committed a `requirements.lock` naming Uvicorn 0.58.0. For a fresh copy we made only 0.54.0 available. Both met the range.
-
-When pip reported no matching version, the installer resolved the ranges again under `@Install Dependencies - Lockfile`. It installed 0.54.0 and wrote it into the lock. `@Check a Grove` passed. The next install kept 0.54.0 even with 0.58.0 available.
-
-At the same commit a fresh `@Heirloom` stopped, kept the lock and installed 0.58.0 once it could. The terminal named the missing version. The error returned to the caller lost that line when `@Install Dependencies Py Module` kept only the end of the output.
+With Uvicorn 0.58.0 committed and only 0.54.0 available, an ordinary `@Grove` installed 0.54.0 and wrote it into the lock. `@Check a Grove` passed. Both versions met the range. A second install kept 0.54.0 even when 0.58.0 became available.
 
 ### A Test Passes on the Wrong Version
 
-We committed a change from esbuild 0.28.2 to 0.28.1. The working folder was clean. `@Check a Grove` passed. A test under `@Quality Gate` and the build under `@Install a CoGrove IDE Extension` both saw 0.28.1 in the lock and ran 0.28.2.
+We committed esbuild 0.28.1 with 0.28.2 still installed. A test under `@Quality Gate` and the build under `@Install a CoGrove IDE Extension` both saw 0.28.1 in the lock and ran 0.28.2.
 
-A save alone can change the result too. `@Install Dependencies` read the committed requirements, installed the versions we had saved in both lockfiles and replaced a draft of the root `package.json`. A direct install in the `@Heirloom` also followed a saved `requirements.lock`.
+The check in `### Using Those Versions` can tell the versions apart. A caller can still start without asking. Which callers should wait for installation?
 
 ### A Server Lives Through an Install
 
@@ -74,32 +70,34 @@ Under `@Which Version GroveHost Serves`, an install left the server using Uvicor
 
 ### Choosing Versions
 
-Try keeping the choice with the author. We resolved two changed requirements in a `@Trial Work Grove`. In another copy we used `@Commit a Writeset` to commit both requirements, the root `package.json`, both locks and two tests together.
+The first two parts of this plan are in `work/package-choices`, awaiting `@Make a Landing`.
 
-Both tests caught the old versions before installation. Afterward, the updated copy and a fresh copy passed both tests and built the extension with the chosen versions. Neither needed a second commit.
+The author saves the declarations and runs `pycli install_dependencies_py_script --resolve python`, `--resolve npm` or `--resolve both`. The choices are ready for review. The installation stays as it was.
+
+In a `@Trial Work Grove`, `@Commit a Writeset` took two declarations, `requirements.lock`, the root `package.json`, `package-lock.json` and two tests together. Both tests caught the old versions. After installation they passed in that copy and in a fresh `@Heirloom` at the same commit.
 
 `@Generated Files in a Merge` asks how to keep both authors' choices.
 
 ### Using Those Versions
 
-Have the installer and the check read the same committed files. If a version is unavailable, stop as the `@Heirloom` did. When the installed versions differ, which callers should wait for installation?
+`@Install Dependencies` and `@Check a Grove` read the package files from the commit of the call. Both compare the installed versions with that choice, including the packages those packages need. The installer stops if a version is unavailable.
 
-We gave pip the committed lock and ran `npm ci` with temporary copies of the committed manifest and lock. Both installed the chosen versions and left the drafts intact. `@Check a Grove` then rejected the correct Python installation because it still read the saved lock.
+We repeated `### The Installer Chooses Again` in a `@Trial Work Grove` and an isolated `@Heirloom`. Both named the missing 0.58.0 and kept the choice. The next install used 0.58.0. A saved lock naming 0.54.0 and a draft of `package.json` both survived the install without changing the result.
 
 ### How Much to Keep Running
 
-For `@Grove Maturity - Pre-Alpha`, try one installation per working folder. When packages change, stop accepting work and let active calls finish before advancing the serving copy. Install, check and restart the affected services.
+For `@Grove Maturity - Pre-Alpha`, keep one installation per working folder. When packages change, stop accepting work and let active calls finish before advancing the serving copy. Install, check and restart the affected services.
 
-We tried this by hand in an isolated `@Heirloom`. The last request finished on 0.54.0. The program stayed down while 0.58.0 was unavailable. After installation and restart, the first request used 0.58.0 throughout. A later change to the page and route needed neither another install nor a listener restart.
+We tried this by hand in an isolated `@Heirloom`. The last request finished on 0.54.0. The program stayed down while 0.58.0 was unavailable. After installation and restart, the first request used 0.58.0 throughout. A later change to the page and route used the same installation and listener.
 
-Under `@The System - Promises - Simplicity`, what work would justify keeping two installations available at once?
+Under `@The System - Promises - Simplicity`, revisit a second installation if a `@Grove` needs to keep accepting work through a package change.
 
 ---
 
 ## Checks
 
-Change just a version in a lock. Leave the old version installed, then save the old lock over the new one. Which version does each caller use or say it needs? Does a repeat install leave the draft intact?
+Change only a lock, leaving the installed version within range. Save the old lock over the new one. Can a test or a build run with the old package? Which version does each caller say it needs?
 
-Leave Click out of the lock while Uvicorn still requires it. By default pip supplied Click on its own. With `--no-deps`, `pip check` caught the omission in a fresh environment and missed it where Click was already installed. Can both catch the missing choice?
+Omit Click from `requirements.lock` while Uvicorn still requires it. In a fresh environment `pip check` catches the omission. In a reused one an earlier copy of Click can hide it. Both installs must stop.
 
-Try the change through `@Sync Heirloom`. Where can we tell that the packages will change in time to finish the last request? After an unavailable package becomes available, what remains to run under `@Sync Heirloom - Left Undone by a Merge - What Is Left`?
+Try the change through `@Sync Heirloom`. Hold a request open across the update. Which version does the last request use throughout? If the new package is unavailable, what remains to run under `@Sync Heirloom - Left Undone by a Merge - What Is Left` before requests can resume?
