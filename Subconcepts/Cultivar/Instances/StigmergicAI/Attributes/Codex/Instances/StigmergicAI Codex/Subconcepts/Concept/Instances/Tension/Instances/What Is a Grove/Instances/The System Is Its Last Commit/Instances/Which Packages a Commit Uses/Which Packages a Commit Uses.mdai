@@ -94,7 +94,7 @@ In a working `@Grove`, committing the new lock directly left the earlier reply t
 
 ### A Draft That Matches the Installation
 
-With esbuild 0.28.1 committed and a draft naming 0.28.2, Vitest and the extension build both refused the installed 0.28.2. After installation each loaded 0.28.1 and left the draft alone. The trial built the extension and stood in for the final editor command.
+With esbuild 0.28.1 committed and a draft naming 0.28.2, Vitest and the extension build both refused the installed 0.28.2. After installation each loaded 0.28.1 and left the draft alone. The trial built the `.vsix` file and used a stand-in for the `@IDE`.
 
 An empty `.vite` folder made `npm ls` report thousands of extra packages through a link to `node_modules`. The hidden npm lock could also hide a changed version. Giving npm the installed `package.json` files at their own paths let it see the change through either cache.
 
