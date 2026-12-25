@@ -12,7 +12,7 @@ Work a computer carries out without a person taking each step.
 
 ## Earns Its Place
 
-`Automate the backup.` One call to `@GroveDb Data Backup Py Script` takes a snapshot. Someone could still have to make that call every day. “Take a snapshot each morning with nobody signed in” calls for `@GroveDb Data Backup Cron Schedule` and a check that `@GroveCron Switch` is on.
+`Automate the backup.` `@GroveDb Data Backup Py Script` takes a snapshot in one call. Someone might still have to start it every day. “Take a snapshot each morning with nobody signed in” calls for `@GroveDb Data Backup Cron Schedule` and a check that `@GroveCron Switch` is on.
 
 ---
 

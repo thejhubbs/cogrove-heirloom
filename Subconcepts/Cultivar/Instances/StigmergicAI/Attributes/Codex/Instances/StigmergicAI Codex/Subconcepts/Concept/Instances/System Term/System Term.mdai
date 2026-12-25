@@ -78,7 +78,7 @@ A `@System Term` passes on a distinction a writer could easily miss. After `## C
 
 ### Rewrite Threshold
 
-Would an `@Agent` ask for a rewrite because another reading could change the work or what counts as evidence? Where the only advice is “say which one” or “supply the missing `@Concept Reference`”, leave that to `@Prose Standard - Naming a Concept`.
+Would a reviewer ask an `@Agent` to rethink or rewrite the sentence because another reading could change the work or what counts as evidence? Where the only advice is “say which one” or “supply the missing `@Concept Reference`”, leave that to `@Prose Standard - Naming a Concept`.
 
 ### `@Example Block`
 

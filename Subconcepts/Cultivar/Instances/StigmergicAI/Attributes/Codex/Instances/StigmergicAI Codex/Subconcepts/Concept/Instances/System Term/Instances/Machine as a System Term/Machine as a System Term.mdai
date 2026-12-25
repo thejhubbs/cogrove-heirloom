@@ -12,7 +12,7 @@ The computer on which work takes place, whether nearby or reached over a network
 
 ## Earns Its Place
 
-`Use the time on the local machine.` To a program running on a `@Remote Machine`, local time is the time there. `@Machine - Local` is the computer `@The User` sits at, which can be hours ahead. `@Cron Schedule - Time Zone` settles the choice by using the clock of the `@Machine` running `@GroveCron Tick`.
+`Use the time on the local machine.` A program on a `@Remote Machine` reads the server clock as local time. `@Machine - Local` means the computer `@The User` sits at, which can be hours ahead. `@Cron Schedule - Time Zone` settles the choice by naming the clock of the `@Machine` running `@GroveCron Tick`.
 
 ---
 

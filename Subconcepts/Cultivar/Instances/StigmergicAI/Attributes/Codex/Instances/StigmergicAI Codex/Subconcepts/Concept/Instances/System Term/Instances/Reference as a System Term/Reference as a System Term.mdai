@@ -12,7 +12,7 @@ A way of naming something so a reader or a program can find it.
 
 ## Earns Its Place
 
-`Check every reference to the backup script after the rename.` Every `@Concept Reference` could be right while the next backup still calls the old name. `@GroveDb Data Backup Cron Schedule` names the job by its `@Concept - Programmatic Name`. “Check the links and the names callers use” covers both changes `@Move Files` makes.
+`List every reference to the backup script.` A list of every `@Concept Reference` would miss the file that schedules the job. `@GroveDb Data Backup Cron Schedule` uses the `@Concept - Programmatic Name`. When planning a rename, “find the links and the names callers use” covers both kinds of name that `@Move Files` rewrites.
 
 ---
 
