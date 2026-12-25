@@ -95,7 +95,7 @@ Suppose they meant they wanted to copy the notes themselves. I'd have done the o
 
 Is a Git merge manual? I can decide when to start it, use the usual workflow for it and leave the work of combining the changes entirely to Git. If there's a conflict, I might have to exercise judgment about a single line. How many of those things were we trying to say with one word?
 
-We even disagree with ourselves. `@Hand as a System Term - Watches` gives “by hand” a fairly specific meaning. The human does it. In `@Router Standard - Route - Route Threshold` the one doing something “by hand” is an agent. I read straight past that sentence. It sounded perfectly natural.
+We even disagree with ourselves. `@Manual as a System Term - Watches` gives “by hand” a fairly specific meaning. The human does it. In `@Router Standard - Route - Route Threshold` the one doing something “by hand” is an agent. I read straight past that sentence. It sounded perfectly natural.
 
 Now try `@Sync a Remote Machine Skill - Completeness Condition`. An update has to preserve every change made by hand on the server. Suppose you asked me to fix something there yesterday and I did. Does the fix stay?
 
