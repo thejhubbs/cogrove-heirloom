@@ -312,10 +312,6 @@ Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/LocalDb Lifecycle Py Module.py`. `@LocalDb Lifecycle Py Module Wrapper`
 
-### localdb_upsert_py_module
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Upsert/LocalDb Upsert Py Module.py`. `@LocalDb Upsert Py Module Wrapper`
-
 ### make_a_landing_py_module
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove Version Control/Subconcepts/Grove Branch/Instances/Staging Branch/Subconcepts/Landing/Workflows/Make a Landing/Make a Landing Py Module.py`. `@Make a Landing Py Module Wrapper`
