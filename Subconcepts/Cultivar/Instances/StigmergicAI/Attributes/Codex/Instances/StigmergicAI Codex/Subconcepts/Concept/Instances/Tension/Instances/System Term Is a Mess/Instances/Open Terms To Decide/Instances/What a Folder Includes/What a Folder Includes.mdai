@@ -58,7 +58,7 @@ Take `@Tension File Template`. One reviewer reads the `@Spec` and the files besi
 
 `@Review a System Term Py Script Wrapper - Returns - A System Term` leaves words inside a `@Concept Reference` out of the list of mentions. Even a pass over every bare use of “folder” would leave this direction as it stands.
 
-That leaves a question for `@System Term Is a Mess`. What help should a writer get from `@System Term` when the name is right and the scope is still open?
+That leaves a question for `@Open Terms To Decide`. What help should a writer get from `@System Term` when the name is right and the scope is still open?
 
 ---
 
