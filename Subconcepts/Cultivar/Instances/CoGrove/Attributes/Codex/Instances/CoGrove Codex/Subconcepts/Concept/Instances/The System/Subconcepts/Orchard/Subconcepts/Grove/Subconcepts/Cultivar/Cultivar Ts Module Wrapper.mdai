@@ -12,7 +12,7 @@ import { … } from "cultivar_ts_module";
 
 ## findGroveFolderRoot
 
-The nearest `@Grove - Primary` or `@Work Grove` above the file. Look for `Subconcepts/Cultivar/Instances/`. An earlier copy can still hold its packages at `Cultivar/Instances/` beside its own `py_entry.py`. Return `undefined` when there is no such folder or when the file's own folder is gone.
+Start in the folder holding the file. Stop at the first `.git` directory or file, the boundary of the `@Version Control Worktree`. Return that folder if it holds `Subconcepts/Cultivar/Instances/` or the earlier `Cultivar/Instances/`. Return `undefined` if the starting folder or the collection is missing, or if no worktree is found. Stop at `.worktrees/` under `@Work Grove Standard - Place` even if a removed `@Work Grove` left files behind. A copy of the code under `@Grove - Cache` belongs to the surrounding worktree.
 
 ### Use
 
@@ -44,7 +44,7 @@ Promise<string | undefined>
 
 ## discoverCultivar
 
-Read the peers at the path `## findGroveFolderRoot` recognizes. Return `undefined` where the folder holds no `@Cultivar`.
+Read the peers at the path `## findGroveFolderRoot` recognizes. Return `undefined` unless the folder is a worktree root with at least one `@Cultivar`.
 
 ### Use
 

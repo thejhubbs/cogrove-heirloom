@@ -38,7 +38,6 @@ export interface GroveRoots {
 export class RootKeeper implements GroveRoots, vscode.Disposable {
 	private readonly made = new Map<string, Promise<LiveRoot | undefined>>();
 	private readonly live = new Set<LiveRoot>();
-	private readonly documentRoots = new Map<string, LiveRoot>();
 	private readonly buildEmitter = new vscode.EventEmitter<GroveRoot>();
 	private readonly gateEmitter = new vscode.EventEmitter<GroveRoot>();
 	private readonly dropEmitter = new vscode.EventEmitter<GroveRoot>();
@@ -59,9 +58,6 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 			// event with no such limit; the FS watcher stays for external
 			// changes (git, scripts) where it does fire.
 			vscode.workspace.onDidSaveTextDocument((document) => this.noteSave(document)),
-			vscode.workspace.onDidCloseTextDocument((document) =>
-				this.documentRoots.delete(document.uri.toString()),
-			),
 		];
 	}
 
@@ -69,22 +65,13 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 		if (document.uri.scheme !== "file") {
 			return undefined;
 		}
-		const key = document.uri.toString();
-		const known = this.documentRoots.get(key);
-		if (known !== undefined) {
-			return known;
-		}
-		const root = await this.rootForPath(document.uri.fsPath);
-		if (root !== undefined) {
-			this.documentRoots.set(key, root);
-		}
-		return root;
+		// The same tab can stay open while a worktree or its collection disappears.
+		return this.rootForPath(document.uri.fsPath);
 	}
 
-	// `findGroveFolderRoot` starts from the folder that holds the path it is given, so a
-	// folder that is itself a `@Grove` is reached through its root entry file.
+	// Start in this folder by naming a child. The child need not exist.
 	rootForFolder(folder: string): Promise<GroveRoot | undefined> {
-		return this.rootForPath(path.join(folder, "py_entry.py"));
+		return this.rootForPath(path.join(folder, ".git"));
 	}
 
 	private async rootForPath(fsPath: string): Promise<LiveRoot | undefined> {
@@ -145,11 +132,6 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 		root.dispose();
 		this.live.delete(root);
 		this.made.delete(root.discovery.groveFolderRoot);
-		for (const [key, owner] of this.documentRoots) {
-			if (owner === root) {
-				this.documentRoots.delete(key);
-			}
-		}
 		this.logger.log(`[root] dropped ${root.discovery.groveFolderRoot}: its ${root.discovery.instancesRelative}/ is gone.`);
 		this.dropEmitter.fire(root);
 	}

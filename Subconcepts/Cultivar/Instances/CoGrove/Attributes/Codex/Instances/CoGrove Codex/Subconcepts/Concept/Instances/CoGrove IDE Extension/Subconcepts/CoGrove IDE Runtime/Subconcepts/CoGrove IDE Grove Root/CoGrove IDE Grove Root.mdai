@@ -6,4 +6,6 @@ One `@Cultivar - Ecosystem` as the extension reads it: the folder a `.mdai` file
 
 ## Each File in Its Own Folder
 
-A `.mdai` file resolves, navigates, completes and is diagnosed against the nearest folder above it that `@Cultivar Ts Module Wrapper - findGroveFolderRoot` recognizes: the `@Grove - Primary` `@Folder`, or the `@Folder` of a `@Work Grove` nested in it. Folders open side by side in one window never read each other's index, and a save in one rebuilds that one alone. Each folder shows the `@Mdai Linter` findings of its own files, open or not, as its last save left them.
+`@Cultivar Ts Module Wrapper - findGroveFolderRoot` stops at the file’s own `@Version Control Worktree`. A tab in a `@Work Grove` still belongs there when the author moves `Subconcepts/` aside. While the collection is missing the editor cannot find a root for that tab. Restoring the folder lets the next request find it again.
+
+Each root uses `@Py CLI - Extension Consumer Contract` to run the committed `@System Probe` and `@Quality Gate` of its own `@Grove`. The index follows saved files. A save in one collection rebuilds that one alone.

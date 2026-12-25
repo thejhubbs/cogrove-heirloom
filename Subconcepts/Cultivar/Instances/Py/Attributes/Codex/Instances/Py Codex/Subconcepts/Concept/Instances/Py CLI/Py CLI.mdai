@@ -121,15 +121,17 @@ The launcher waits for the `@Py Script` or `@Py Service` to exit before removing
 
 ## Extension Consumer Contract
 
-`@CoGrove IDE Extension` invokes `@Py CLI` directly via `py_entry.py` (without requiring the `pycli` shim on PATH) to run `@System Probe` and the `@Quality Gate`:
+`@CoGrove IDE Extension - Assets Table - Bundle Script` includes `pycli_launcher.py` as text in the installed extension. The extension passes that text to `python -I -c` as one argument. The editor needs Python and `@Git` on PATH. It can run without an installed `pycli`.
 
-```bash
-python py_entry.py system_probe_py_script
-python py_entry.py quality_gate_py_script --tier fast
-python py_entry.py quality_gate_py_script --tier full
+The working directory is the folder `@CoGrove IDE Grove Root` chose. Each call begins again at `## Grove Resolution` with that worktree’s current commit.
+
+```text
+python -I -c <bundled launcher> system_probe_py_script --on-disk
+python -I -c <bundled launcher> quality_gate_py_script --tier fast
+python -I -c <bundled launcher> quality_gate_py_script --tier full
 ```
 
-The extension passes the `@Grove` `@Folder - Root` as the working directory. Each call covers the full `@Cultivar - Ecosystem`. These direct calls read the saved `py_entry.py`.
+`--on-disk` asks the committed `@System Probe` to index what the author saved. The `@Quality Gate` keeps its results in the working folder.
 
 ---
 

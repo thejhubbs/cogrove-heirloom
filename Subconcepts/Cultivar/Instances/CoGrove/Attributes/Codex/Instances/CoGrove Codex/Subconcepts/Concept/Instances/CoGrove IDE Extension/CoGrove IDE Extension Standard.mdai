@@ -46,7 +46,7 @@ In each window whose file in view sits in a `@Grove`, one item gives the verdict
 
 ### Run on Request
 
-`CoGrove: Run Quality Gate` runs the `full` tier over the `@Grove` of the file in view.
+`CoGrove: Run Quality Gate` runs the `full` tier over the `@Grove` of the file in view. If the editor cannot identify a `@Grove` for the active document, it explains why the check cannot start. Only when there is no active document does it use the first folder in the window that belongs to a `@Grove`.
 
 ### One Run at a Time
 
@@ -82,4 +82,4 @@ A `.mdai` file is colored as Markdown, with each `@Mdai Heading` colored by its 
 
 ## The Editor Runs What Was Last Installed
 
-The installed copy holds each `@Ts Module` the extension imports, whichever `@Cultivar` it belongs to, and reads what the `@System Probe` and the `@Quality Gate` of each `@Grove` put out. A change to any of these is met by code built before it, until `@Install a CoGrove IDE Extension` installs the extension again.
+The installed copy holds the extension’s `@Ts Module`s and the launcher from `@Py CLI - Extension Consumer Contract`. Changing either takes effect when `@Install a CoGrove IDE Extension` installs the new build. Each call runs the `@System Probe` or `@Quality Gate` of the chosen `@Grove` at its current commit.

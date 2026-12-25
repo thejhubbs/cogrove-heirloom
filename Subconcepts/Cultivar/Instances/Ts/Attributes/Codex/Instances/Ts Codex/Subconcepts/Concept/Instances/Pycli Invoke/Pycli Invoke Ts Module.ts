@@ -1,12 +1,8 @@
 import * as cp from "child_process";
-import * as path from "path";
 
-// `py_entry.py` lives at the `@Grove` `@Folder - Root` and is the file the `pycli` launcher
-// runs. Invoking it directly with `python` behaves identically whether or not
-// `@The User` has installed `pycli` or has the user scripts folder on PATH.
-// Resolves structurally and dispatches by subprocess into the chosen
-// `@Py Script`.
-const PY_ENTRY_REL = "py_entry.py";
+// The build includes the launcher itself. Each call starts in the chosen
+// worktree and lets that launcher read its committed entry.
+declare const PYCLI_LAUNCHER: string;
 
 export interface InvokeErrorEnvelope {
 	error: string;
@@ -35,15 +31,16 @@ export async function invokePyScript<T>(
 		payloadExitCodes?: number[];
 	},
 ): Promise<T> {
-	const entryPath = path.join(groveFolderRoot, PY_ENTRY_REL);
-	const fullArgs = [entryPath, pyScript, ...args];
-
 	const { stdout, code, stderr } = await spawnCollect({
 		command: pythonCommand,
-		args: fullArgs,
+		args: ["-I", "-c", PYCLI_LAUNCHER, pyScript, ...args],
 		cwd: groveFolderRoot,
 		onStderrLine,
 	});
+
+	if (code !== 0 && stdout.trim() === "" && stderr.trim() !== "") {
+		throw new InvokeError(`${pyScript} failed (exit ${code}): ${truncate(stderr.trim(), { max: 400 })}`);
+	}
 
 	let parsed: T | InvokeErrorEnvelope;
 	try {

@@ -3,7 +3,8 @@
 	"displayName": "CoGrove IDE",
 	"description": "Shows what the Quality Gate of each Grove finds, where it finds it, and gives .mdai files, the Markdown dialect each Grove is written in, language support.",
 	"activationEvents": [
-		"workspaceContains:py_entry.py"
+		"workspaceContains:Subconcepts/Cultivar/Instances",
+		"workspaceContains:Cultivar/Instances"
 	],
 	"version": "0.1.0",
 	"publisher": "local",

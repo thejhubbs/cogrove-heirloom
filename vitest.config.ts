@@ -27,6 +27,9 @@ function loadAliases(): Record<string, string> {
 }
 
 export default defineConfig({
+  define: {
+    PYCLI_LAUNCHER: JSON.stringify(readFileSync(resolve(GROVE_FOLDER_ROOT, "pycli_launcher.py"), "utf8")),
+  },
   resolve: {
     alias: loadAliases(),
   },

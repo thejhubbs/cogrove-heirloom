@@ -114,7 +114,7 @@ The roots a feature reads from, one for each `@Cultivar - Ecosystem` that an ope
 
 ### rootFor
 
-The root of the folder a document sits in, made the first time a file under it asks. `undefined` for a document under no root, in a folder that is gone, or not on disk.
+Look up the document’s worktree on each request and reuse the root kept for that folder. A document off disk, in a missing folder or in a worktree without a collection gives `undefined`.
 
 #### Use
 

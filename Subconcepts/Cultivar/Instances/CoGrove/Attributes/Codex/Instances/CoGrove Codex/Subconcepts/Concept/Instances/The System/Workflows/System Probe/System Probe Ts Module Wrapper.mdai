@@ -32,7 +32,7 @@ runProbe(
 
 ##### Description
 
-The `@Grove` `@Folder - Root` as an absolute path: the `@Folder` that holds `py_entry.py`.
+The absolute path of the working `@Grove` chosen by the caller.
 
 ##### Positional
 
