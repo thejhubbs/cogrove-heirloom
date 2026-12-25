@@ -73,15 +73,15 @@ Even with the compiler reading the signature, `_normalize_type` reports a differ
 
 ### What the Trial Established
 
-In a trial on `cd22ad86`, TypeScript 5.9.3 read the same 58 signatures as the existing check across 26 modules. All passed the existing comparison. In the examples above, the comparison flagged each changed number on the row for `singular`. It also caught a missing public entry and left a private helper alone.
+In a trial on `cd22ad86`, TypeScript 5.9.3 read the same 58 signatures as the existing check across 26 `@Ts Module`s. All passed the existing comparison. In the examples above, the comparison flagged each changed number on the row for `singular`. It also caught a missing public entry and left a private helper alone.
 
-With one Node process for all the modules, the trial took about 350 ms here, including the comparison. The current check took about 40 ms. The trial still used `_normalize_type` and ran outside the package checks.
+With one Node process for all the `@Ts Module`s, the trial took about 350 ms here, including the comparison. The current check took about 40 ms. The trial still used `_normalize_type` and ran outside the package checks.
 
 ### Read the Code Once
 
-In `@Ts Gate Py Module`, pass the selected modules from `@Quality Gate Py Module Wrapper - CheckedFiles` to Node together. Use `createSourceFile` from the TypeScript compiler already declared by `@Ts Language` to read named exports, parameters, defaults, declared types and source lines. Replace the export patterns and bracket counting. Keep type checking in `@Ts Gate Py Module Wrapper - checks - typecheck`.
+In `@Ts Gate Py Module`, pass the selected `@Ts Module`s from `@Quality Gate Py Module Wrapper - CheckedFiles` to Node together. Use `createSourceFile` from the TypeScript compiler already declared by `@Ts Language` to read named exports, parameters, defaults, declared types and source lines. Replace the export patterns and bracket counting. Keep type checking in `@Ts Gate Py Module Wrapper - checks - typecheck`.
 
-Return the declarations as JSON. In Python, build the `@Executable Module Wrapper Py Module Wrapper - FunctionSignature` for each call. Leave `@Executable Module Wrapper Py Module` to check public names, calls and rows and to place the findings on the wrapper.
+Return the declarations as JSON. In Python, build the `@Executable Module Wrapper Py Module Wrapper - FunctionSignature` for each call. Leave `@Executable Module Wrapper Py Module` to check public names, calls and rows and to place the findings on the `@Ts Module Wrapper`.
 
 Replace the whitespace substitutions in `_normalize_type` with a comparison that respects TypeScript tokens on both sides. Allow formatting to vary while preserving the characters inside literals.
 
@@ -103,6 +103,6 @@ Keep the cases in `@Ts Gate Py Module Test` for public and private names, method
 
 ### What Runs at Commit
 
-Save a correction without committing it. The finding should stay until the correction is committed. With an installed version that differs from the lock, the wrapper check should report the problem on the lock file. Compare the findings and time on the same modules before and after the change.
+Save a correction without committing it. The finding should stay until the correction is committed. With an installed version that differs from the lock, the `@Ts Module Wrapper` check should report the problem on the lock file. Compare the findings and time on the same `@Ts Module`s before and after the change.
 
 Keep the supported shapes and the location of each finding in `@Ts Gate Py Module Wrapper - checks - Ts Module Wrapper`. Run `@Ts Gate Py Module Test` and `pycli ts_gate_py_script --tier fast` on the committed change.
