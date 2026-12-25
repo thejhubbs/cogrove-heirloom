@@ -192,6 +192,10 @@ Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/GroveDb Data Backup/GroveDb Data Backup Py Module.py`. `@GroveDb Data Backup Py Module Wrapper`
 
+### grovedb_data_restore_py_module
+
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/GroveDb Data Restore/GroveDb Data Restore Py Module.py`. `@GroveDb Data Restore Py Module Wrapper`
+
 ### grovehost_arrival_py_module
 
 Path: `Subconcepts/Cultivar/Instances/GroveHost/Attributes/Codex/Instances/GroveHost Codex/Subconcepts/Concept/Instances/GroveHost Machine Entry Point/Subconcepts/GroveHost Arrival/GroveHost Arrival Py Module.py`. `@GroveHost Arrival Py Module Wrapper`

@@ -84,6 +84,10 @@ Path: `Subconcepts/Cultivar/Instances/DaySteward/Attributes/Codex/Instances/DayS
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/GroveDb Data Backup/GroveDb Data Backup Py Script.py`. `@GroveDb Data Backup Py Script Wrapper`
 
+### grovedb_data_restore_py_script
+
+Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Data/Subconcepts/GroveDb Data Restore/GroveDb Data Restore Py Script.py`. `@GroveDb Data Restore Py Script Wrapper`
+
 ### heading_hook_py_script
 
 Path: `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/Subconcepts/Concept/Instances/The System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept Hook/Variants/Heading Hook/Heading Hook Py Script.py`. `@Heading Hook Py Script Wrapper`
