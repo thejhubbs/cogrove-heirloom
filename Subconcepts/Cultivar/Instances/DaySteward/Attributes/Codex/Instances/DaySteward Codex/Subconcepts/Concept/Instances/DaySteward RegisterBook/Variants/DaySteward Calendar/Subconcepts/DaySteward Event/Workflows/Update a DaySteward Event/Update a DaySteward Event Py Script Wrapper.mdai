@@ -33,7 +33,7 @@ A batch mark: the changes reach each Unapproved event that carries it. Give this
 
 #### Description
 
-JSON object of the columns of `@DaySteward Event LocalDb Table` to change, and their new values. A time is ISO-8601 text, and a time with a zone moves to `@Machine - Time`. `attending` takes true for Attending, false for Declined, and null for Unapproved. A new time or cancellation given with no `attending` leaves the event Unapproved. An event that the changes cancel loses its batch mark. An `attending` of true or false given with no `trouble` clears the event's `trouble`. An Attending event that is moved, or stops being Attending, loses each reminder still to fire.
+JSON object of the columns of `@DaySteward Event GroveDb Table` to change, and their new values. A time is ISO-8601 text, and a time with a zone moves to `@Machine - Time`. `attending` takes true for Attending, false for Declined, and null for Unapproved. A new time or cancellation given with no `attending` leaves the event Unapproved. An event that the changes cancel loses its batch mark. An `attending` of true or false given with no `trouble` clears the event's `trouble`. An Attending event that is moved, or stops being Attending, loses each reminder still to fire.
 
 #### Required
 

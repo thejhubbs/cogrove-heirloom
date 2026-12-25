@@ -28,7 +28,7 @@ insert_event(
 
 ##### Description
 
-The event's values by column of `@DaySteward Event LocalDb Table`. It holds a `title` and `starts_at`. A time is ISO-8601 text, and an all-day event takes a bare date. An event given no `key` takes one of its own, and one given no `attending` lands Unapproved.
+The event's values by column of `@DaySteward Event GroveDb Table`. It holds a `title` and `starts_at`. A time is ISO-8601 text, and an all-day event takes a bare date. An event given no `key` takes one of its own, and one given no `attending` lands Unapproved.
 
 ##### Positional
 
