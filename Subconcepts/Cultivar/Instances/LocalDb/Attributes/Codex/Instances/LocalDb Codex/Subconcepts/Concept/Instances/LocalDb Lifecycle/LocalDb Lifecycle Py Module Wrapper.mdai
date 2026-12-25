@@ -95,4 +95,4 @@ list[str]
 
 ### Raises
 
-What `@LocalDb Migrate Py Module Wrapper - pending` raises.
+What `@GroveDb Migrate Py Module Wrapper - pending` raises.

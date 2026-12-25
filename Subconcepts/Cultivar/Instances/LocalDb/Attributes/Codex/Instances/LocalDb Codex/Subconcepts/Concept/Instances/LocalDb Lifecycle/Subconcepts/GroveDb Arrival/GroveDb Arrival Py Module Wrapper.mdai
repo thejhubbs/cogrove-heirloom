@@ -12,7 +12,7 @@ import grovedb_arrival_py_module
 
 ## install
 
-The one step of `@GroveDb Arrival`, `localdb`. It is `not_needed` where the live schema differs from nothing declared, and where there is no database yet. It is `held` where the change needs judging. `done` carries `database_tables`, each `@Database Table` that changed, and `snapshot`, as `@LocalDb Migrate Py Module Wrapper - migrate` gives it.
+The one step of `@GroveDb Arrival`, `localdb`. It is `not_needed` where the live schema differs from nothing declared, and where there is no database yet. It is `held` where the change needs judging. `done` carries `database_tables`, each `@Database Table` that changed, and `snapshot`, as `@GroveDb Migrate Py Module Wrapper - migrate` gives it.
 
 ### Use
 
@@ -28,4 +28,4 @@ list[dict]
 
 ### Raises
 
-What `@LocalDb Migrate Py Module Wrapper - migrate` raises.
+What `@GroveDb Migrate Py Module Wrapper - migrate` raises.
