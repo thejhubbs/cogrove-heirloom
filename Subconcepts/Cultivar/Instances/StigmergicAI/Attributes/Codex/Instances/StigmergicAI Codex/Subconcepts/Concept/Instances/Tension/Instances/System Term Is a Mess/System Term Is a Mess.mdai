@@ -20,7 +20,7 @@ The tools match words and phrases. A reviewer judges what each means in context.
 
 ### Plan Status
 
-Test what each entry adds beyond a link.
+Test the doubtful entries against `@System Term - Earns Its Place - Rewrite Threshold`.
 
 ### Work Status
 
@@ -28,7 +28,7 @@ Open
 
 ### Status Holds Until
 
-Try the same passage with and without its entry, with help from `@CoGrove` in both cases. Which choice would the next writer miss?
+Find a sentence that changes the case for keeping one of the entries still in doubt. Would an `@Agent` need help seeing the choice even with the names supplied?
 
 ---
 
@@ -41,6 +41,8 @@ A writer can start with an ordinary expression, discover the names that might fi
 `@The User` wants one `@System Term` for an idea. Choose one English name, gather the expressions a writer might use for it and show the `@Concept`s the writer might mean or want to know about. Choose the most specific one that covers the whole claim.
 
 `@Prose Standard - Naming a Concept - A Name in Ordinary English` gives the advice `@The User` wants a writer to have even where the word has no entry of its own. `@System Term - Allows` keeps particular cases worth passing on.
+
+`@The User` wants the experience behind a distinction where a writer can use it. Put a convincing case under `@System Term - Earns Its Place` just after `@System Term - Catch`. Leave a doubtful case open for discussion. Whether to keep an entry and whether to ask for a rewrite on every match are separate decisions.
 
 ---
 
@@ -57,6 +59,12 @@ A writer can start with an ordinary expression, discover the names that might fi
 ### Ordinary Words Do Useful Work
 
 “The library opened a second `branch`.” What could we call it that would be any clearer?
+
+### The File Can Accept the Wrong Answer
+
+At `3aba40d2`, we tried `Copy the command into the schedule.` on copies of `@GroveDb Data Backup Cron Schedule` in memory. Its reader accepted `pycli`, `pycli grovedb_data_backup_py_script` and `grovedb_data_backup_py_script` under `@Cron Schedule - File Format - py_cli_command`. Only the last matched a name `@Py CLI` could run.
+
+The same job tested `@Reference as a System Term`. In a trial rename of `@GroveDb Data Backup Py Script`, the part of `@Move Files` that rewrites each `@Concept Reference` found two links. Neither was in the schedule. The part that rewrites each `@Concept - Programmatic Name` found eight uses, including the name that starts the job.
 
 ---
 
@@ -78,7 +86,7 @@ Suppose `@CoGrove` offered a `@Concept Reference` wherever a writer left the nam
 
 ### What Would a Link Settle?
 
-Try “change the `facet`” and “change the `concept`”. A link to `@Facet` gets the reader straight to the meaning. In the second sentence, would a link to `@Concept` be enough? `@Concept as a System Term` also offers `@Concept - Name`, `@Concept - Folder` and `@Concept - Reach`.
+Try “change the `facet`” and “review the whole `concept`”. A link to `@Facet` gets the reader straight to the meaning. In `@Concept as a System Term - Earns Its Place`, a reader who stays in the folder of `@Quality Gate` misses three of its four contributions.
 
 Try “turn the switch on in the `@Grove`.” Under `@GroveCron Switch - Grove Only`, a reader can turn the switch off in either copy but can turn it on only in the `@Grove - Primary`. A link can be right and still leave out the distinction the reader needs.
 
@@ -88,9 +96,13 @@ In `@Grove Charter - Contract`, a “package” is a `@Cultivar`. In `@Dependenc
 
 Under `@Grove Narrative - Stories - The Business Owner`, the bakery starts with a website and comes to keep inventory. Try `Update the site` when the price on the menu is wrong, when customers cannot open the page and when an item has sold out. Which change belongs to the `@Web Builder Site`, which to the `@GroveHost Site` and which to the application behind them?
 
-“Start a process” can belong with `@Program as a System Term`. “Follow the process” can belong with `@Procedure as a System Term`. Ask `@Review a System Term Py Script Wrapper` for “process” and `written` comes back false. Both entries already list the word. Could someone reviewing just the word see which entries to open without taking on the whole of both reviews?
+At `3aba40d2`, `@System Term Py Module Wrapper - mdai_mentions` found “process” 65 times in the prose of 1,021 shared `@Mdai File`s. We left out `@System Term` and this card with their children, each `@Probe Cache Output` and files containing a `@Mdai Linter Standard - No-Lint Directive`. We read 59 as running programs and four as verbs. Only two meant a series of steps.
 
-Try `save an instance` with `@Record as a System Term`. Does the writer know whether it travels with the shared work or stays on one `@Machine` as an `@Artifact`?
+In `@The System Narrative - Stories - First Grove on a New Machine`, the reader downloads and installs software. In `@Land a Work Grove Skill - The Steps - Make the Landing`, the reader follows the steps to land the work. What would `@Procedure as a System Term` help a writer see in either passage?
+
+Ask `@Review a System Term Py Script Wrapper` for “process” and `written` comes back false. Both `@Program as a System Term` and `@Procedure as a System Term` list the word. Could someone reviewing just the word see which entries to open without taking on the whole of both reviews?
+
+Try `save an instance` with `@Record as a System Term - Earns Its Place`. Does the writer know whether it travels with the shared work or stays on one `@Machine` as an `@Artifact`?
 
 ### When Is a Related Idea Close Enough?
 
@@ -110,9 +122,21 @@ Try `Change the table.` under `@Web Builder Site - Routes - What a Route Takes I
 
 Then try “the user”. A writer can supply the entire name `@The User` and still make the wrong promise. Would the question in `@User as a System Term - Watches` have caught it?
 
-`@Code as a System Term` and `@Prose as a System Term` let the ordinary word stand outside the senses they name. `@Function as a System Term` also rules on names in code. How much does it add to `@Code Standard - Naming a Concept`?
+### Which Entries Still Have a Job?
 
-`@Bare Concept Names` takes up missing links. Try `@Machine as a System Term` for where to run a `@Command`, `@Agent as a System Term` for who answers to `@The User`, and `@Command as a System Term` for the difference between a program and a whole `@Command - Line`.
+Suppose the suggestions in `@Bare Concept Names` had supplied every missing link. Which of these sentences would still need attention?
+
+Does `@Branch as a System Term` need to say more than “which one”? A `@Landing - Remote Landing` leaves the `@Staging Branch` in place. The `@Staging Changeset - Branch` goes away. Would a writer mistake one for the other even after naming it?
+
+What do `@Function as a System Term` and `@Module as a System Term` add to `@Code Standard - Naming a Concept`? Try the case of `py_bootstrap.py`, which Python imports but `@Py File Standard - Not a Facet` leaves outside the set of `@Py Module`s.
+
+Try `Check the prose.` Does this include a `@Comment` in a `@Code File`? Does the writer need both `@Code as a System Term` and `@Prose as a System Term` to settle that?
+
+Try `Put the rule in the spec.` Would `@Standard as a System Term` help the writer tell the promise in `@Quality Gate - One Verdict` from the choice of JSON under `@Quality Gate Standard - Output`?
+
+Try `Run the review script.` The listing from `@Review a System Term Py Script Wrapper` leaves the judgment in `@Review a System Term Skill` to an `@Agent`. Would a writer look to `@Script as a System Term` or `@Procedure as a System Term` for that distinction?
+
+Try `Send a link to the chat.` A reader hoping to see the earlier messages could get an `@AI Chat - Link` with a prompt ready to send. Does that earn `@Chat as a System Term`? What does `@Session as a System Term` add once `@Agent as a System Term - Earns Its Place` settles who opens an `@AI Session`?
 
 ---
 
