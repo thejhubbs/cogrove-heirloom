@@ -10,6 +10,12 @@ A person who uses software or the work it produces.
 
 ---
 
+## Earns Its Place
+
+In product documentation, “the user” often means a `@Visitor`. Put `The user can change the password.` in a `@Spec` and a reader could give every `@Visitor` that power. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it to open the page.
+
+---
+
 ## `@Concept`s
 
 `@Visitor` uses what a `@Grove` makes, such as a published page, without using `@The System` that made it.
@@ -29,7 +35,5 @@ An account on a computer can take the name the `@Operating System` gives it, as 
 
 ## Watches
 
-In product documentation, “user” often means a `@Visitor`. In a `@Spec`, try each role in the sentence. Who would get access? Who could change what someone else sees?
-
-Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it. If a `@Spec` says “the user can change the password”, a reader could give every `@Visitor` that power.
+In a `@Spec`, try each role in the sentence. Who would get access? Who could change what someone else sees?
 "user", "owner", "operator", "developer", "reader", "audience"

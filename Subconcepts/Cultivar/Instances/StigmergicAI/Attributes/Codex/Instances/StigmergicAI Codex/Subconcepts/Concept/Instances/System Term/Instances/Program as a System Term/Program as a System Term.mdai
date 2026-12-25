@@ -10,6 +10,12 @@ Software put together to do a job, on its own or as part of something larger.
 
 ---
 
+## Earns Its Place
+
+`Take the site offline.` Stopping the `@GroveHost Program` can leave every page of the `@GroveHost Site` visible. A `@Grove` can publish a folder without running a service of its own. To take the whole application offline, say “Stop serving the pages and every route under `/api/` at this address.”
+
+---
+
 ## `@Concept`s
 
 `@Grove` is one whole application.
