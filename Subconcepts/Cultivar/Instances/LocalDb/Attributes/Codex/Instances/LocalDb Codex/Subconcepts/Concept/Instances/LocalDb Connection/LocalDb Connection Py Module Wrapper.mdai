@@ -165,7 +165,7 @@ str
 
 ##### Description
 
-The column's type, one of `@LocalDb Table Standard - Type Vocabulary`.
+The column's type, one of `@GroveDb Table Standard - Type Vocabulary`.
 
 ##### Required
 
