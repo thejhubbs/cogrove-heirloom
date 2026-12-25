@@ -28,7 +28,7 @@ This file *is* the local database. Deleting this file will destroy all data.
 
 Deleting it and re-running `@LocalDb Migrate` rebuilds the schema; all data is lost.
 
-Snapshots: `@LocalDb Data Backup`. Restoring one: `@LocalDb Data Restore`.
+Snapshots: `@GroveDb Data Backup`. Restoring one: `@LocalDb Data Restore`.
 
 ---
 

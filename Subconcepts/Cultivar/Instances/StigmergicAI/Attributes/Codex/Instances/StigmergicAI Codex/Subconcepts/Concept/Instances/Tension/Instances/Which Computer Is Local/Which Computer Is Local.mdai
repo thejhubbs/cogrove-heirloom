@@ -60,9 +60,9 @@ Even a `@Work Grove` has its own `@LocalDb Data`. Only the `@Grove - Primary` ca
 
 `@LocalDb Cultivar Brand - Identity - Elevator Line` puts the data on the developer's own disk. `@Local Cron Cultivar Brand - Identity - Elevator Line` puts the work on the developer's own `@Machine`. Both descriptions fit when the developer sits at the `@Machine` that runs the `@Grove`.
 
-Suppose `@The User` wants last night's backup from the server. The laptop was off. With `@Local Cron` on, the server was due to run `@LocalDb Data Backup` at three in the morning by its own clock.
+Suppose `@The User` wants last night's backup from the server. The laptop was off. With `@Local Cron` on, the server was due to run `@GroveDb Data Backup` at three in the morning by its own clock.
 
-`@GroveDb Data Backup Cron Schedule` gives the time in `@Machine - Time`. Under `@LocalDb Data Backup - Snapshot`, the copy lands beside `localdb.db`. The clock, the job, the data and the backup all belong to the server. Only the laptop is `@Machine - Local`.
+`@GroveDb Data Backup Cron Schedule` gives the time in `@Machine - Time`. Under `@GroveDb Data Backup - Snapshot`, the copy lands beside `localdb.db`. The clock, the job, the data and the backup all belong to the server. Only the laptop is `@Machine - Local`.
 
 ---
 
@@ -88,7 +88,7 @@ Describe the hosting copy in each `@Cultivar Brand` and `@Charter`. Rename the l
 
 ### Before the First Read
 
-Find `localdb.db` and `.snapshots/` after the folder moves. Use `@Move Files` to rename the database to `grovedb.db` and change only the prefix of each snapshot to `grovedb-`. Both kinds of snapshot keep their place under `@LocalDb Data Backup - Snapshot - Retention`. Update the filename patterns to recognize `grovedb-*.db`.
+Find `localdb.db` and `.snapshots/` after the folder moves. Use `@Move Files` to rename the database to `grovedb.db` and change only the prefix of each snapshot to `grovedb-`. Both kinds of snapshot keep their place under `@GroveDb Data Backup - Snapshot - Retention`. Update the filename patterns to recognize `grovedb-*.db`.
 
 `@LocalDb Lifecycle` can create an empty database on the first call if the file is missing. Open `grovedb.db` read-only and compare the schema and rows with the recovery copy before running a caller. Check that the new declarations call for no migration.
 
@@ -96,7 +96,7 @@ Find `localdb.db` and `.snapshots/` after the folder moves. Use `@Move Files` to
 
 Change the marker from `CoGrove Local Cron` to `CoGrove GroveCron` together with the `grovecron_tick_py_script` invocation and the cleanup instructions. Restore only a previously enabled timer.
 
-`@Cron Run` keeps the old backup result under the old name. The first tick runs `GroveDb Data Backup` immediately, and `@LocalDb Data Backup - Snapshot - Daily Snapshots` replaces an earlier snapshot of the same day. Keep that earlier snapshot accessible in the recovery copy.
+`@Cron Run` keeps the old backup result under the old name. The first tick runs `GroveDb Data Backup` immediately, and `@GroveDb Data Backup - Snapshot - Daily Snapshots` replaces an earlier snapshot of the same day. Keep that earlier snapshot accessible in the recovery copy.
 
 ### Say Which Clock and Which Requirements
 

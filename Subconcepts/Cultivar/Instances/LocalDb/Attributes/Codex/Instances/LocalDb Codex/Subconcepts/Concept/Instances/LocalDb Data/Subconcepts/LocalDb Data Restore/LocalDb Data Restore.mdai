@@ -1,6 +1,6 @@
 # LocalDb Data Restore
 
-Replace `@LocalDb Data` with a `@LocalDb Data Backup` snapshot.
+Replace `@LocalDb Data` with a `@GroveDb Data Backup` snapshot.
 
 ---
 

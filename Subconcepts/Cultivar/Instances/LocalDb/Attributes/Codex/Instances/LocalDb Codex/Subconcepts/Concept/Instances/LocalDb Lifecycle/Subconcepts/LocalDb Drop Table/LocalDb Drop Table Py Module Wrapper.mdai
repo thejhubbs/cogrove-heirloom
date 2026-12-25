@@ -12,7 +12,7 @@ import localdb_drop_table_py_module
 
 ## drop_table
 
-Drops the entire `@Database Table` and all its rows, after taking a `@LocalDb Data Backup` snapshot.
+Drops the entire `@Database Table` and all its rows, after taking a `@GroveDb Data Backup` snapshot.
 
 ### Use
 

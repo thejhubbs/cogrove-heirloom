@@ -12,7 +12,7 @@ import localdb_data_restore_py_module
 
 ## restore_data
 
-Replaces `@LocalDb Data` with a `@LocalDb Data Backup` snapshot. The current database is snapshotted first, so a restore is itself undoable.
+Replaces `@LocalDb Data` with a `@GroveDb Data Backup` snapshot. The current database is snapshotted first, so a restore is itself undoable.
 
 ### Use
 

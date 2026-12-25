@@ -1,4 +1,4 @@
-# LocalDb Data Backup
+# GroveDb Data Backup
 
 Whole-file snapshots of `@LocalDb Data` (`localdb.db`) — the one recovery path for `@LocalDb`.
 

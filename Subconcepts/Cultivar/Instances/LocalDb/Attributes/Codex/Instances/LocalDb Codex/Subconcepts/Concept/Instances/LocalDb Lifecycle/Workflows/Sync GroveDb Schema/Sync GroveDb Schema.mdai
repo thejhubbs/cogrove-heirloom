@@ -32,4 +32,4 @@ Every row survives. Removing a column discards that column's values; retyping co
 
 ### Undoing a Migration
 
-A migration that rebuilds a `@Database Table` (removing or retyping a column, or changing its `default` or whether it is unique) first takes a `@LocalDb Data Backup` snapshot, named in the report. `@LocalDb Data Restore` puts it back.
+A migration that rebuilds a `@Database Table` (removing or retyping a column, or changing its `default` or whether it is unique) first takes a `@GroveDb Data Backup` snapshot, named in the report. `@LocalDb Data Restore` puts it back.
