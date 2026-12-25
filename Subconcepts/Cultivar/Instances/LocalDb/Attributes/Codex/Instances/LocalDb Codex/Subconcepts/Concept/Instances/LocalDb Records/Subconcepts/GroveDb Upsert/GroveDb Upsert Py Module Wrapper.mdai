@@ -45,7 +45,7 @@ str
 
 ##### Description
 
-A column name: `id`, or a column the `@LocalDb Table` of the `@Database Table` marks `unique`.
+A column name: `id`, or a column the `@GroveDb Table` of the `@Database Table` marks `unique`.
 
 ##### Required
 

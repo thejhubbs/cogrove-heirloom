@@ -1,0 +1,23 @@
+# GroveDb Table
+
+Declares the `@Database Table` of a given `@Concept` through `@Mdai`.
+
+---
+
+## Authority
+
+`@Facet Standard - Hierarchy - Content`
+
+---
+
+## Overview
+
+A `@GroveDb Table` is the only place the `@Database Table - Schema` of its `@Database Table` is written. `@GroveDb Migrate` creates the `@Database Table` from it, and brings it in line with each later change.
+
+---
+
+## Relies on a `@Concept` Name
+
+`@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
+
+When a `@Concept` with a `@GroveDb Table` changes its `@Concept - Programmatic Name`, update each caller that uses the old name. Once the `@GroveDb Table` declares the new name, use `@GroveDb Rename Table Py Script Wrapper` to rename the `@Database Table` if it exists under the old name, keeping its rows.

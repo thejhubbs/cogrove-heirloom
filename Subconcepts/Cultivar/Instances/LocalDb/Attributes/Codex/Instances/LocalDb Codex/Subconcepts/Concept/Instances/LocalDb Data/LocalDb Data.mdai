@@ -1,6 +1,6 @@
 # LocalDb Data
 
-The database file that `@LocalDb` keeps on disk, which holds every `@Database Table` that a `@LocalDb Table` declares.
+The database file that `@LocalDb` keeps on disk, which holds every `@Database Table` that a `@GroveDb Table` declares.
 
 ---
 
@@ -12,7 +12,7 @@ The database file that `@LocalDb` keeps on disk, which holds every `@Database Ta
 
 ## In a `@Work Grove`
 
-A `@Work Grove` has `@LocalDb Data` of its own, which starts fresh, so work that changes a `@LocalDb Table` there changes no live data. The `@LocalDb Data` of the `@Grove - Primary` meets that change once the work reaches it (`@GroveDb Arrival`).
+A `@Work Grove` has `@LocalDb Data` of its own, which starts fresh, so work that changes a `@GroveDb Table` there changes no live data. The `@LocalDb Data` of the `@Grove - Primary` meets that change once the work reaches it (`@GroveDb Arrival`).
 
 ---
 

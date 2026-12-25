@@ -79,7 +79,7 @@ bool
 
 ## problems
 
-What needs attention, one line each: a live schema that differs from what each `@LocalDb Table` declares, with each `@Database Table` that differs and the `@Py CLI - Command - Line` that brings it in line. Empty when nothing is wrong, and for a missing or empty database file, which `database` migrates.
+What needs attention, one line each: a live schema that differs from what each `@GroveDb Table` declares, with each `@Database Table` that differs and the `@Py CLI - Command - Line` that brings it in line. Empty when nothing is wrong, and for a missing or empty database file, which `database` migrates.
 
 ### Use
 

@@ -32,7 +32,7 @@ str
 
 #### Description
 
-New name of the `@Database Table`, as the `@LocalDb Table` of the renamed `@Concept` now declares it.
+New name of the `@Database Table`, as the `@GroveDb Table` of the renamed `@Concept` now declares it.
 
 #### Required
 

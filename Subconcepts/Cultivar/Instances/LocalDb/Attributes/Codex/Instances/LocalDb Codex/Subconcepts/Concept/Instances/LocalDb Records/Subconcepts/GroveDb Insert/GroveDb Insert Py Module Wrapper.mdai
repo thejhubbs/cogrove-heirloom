@@ -41,7 +41,7 @@ str
 
 ##### Description
 
-The new row's values by column name. A column left out takes the `default` its `@LocalDb Table` gives it, else `NULL`.
+The new row's values by column name. A column left out takes the `default` its `@GroveDb Table` gives it, else `NULL`.
 
 ##### Required
 
@@ -101,7 +101,7 @@ str
 
 ##### Description
 
-The new row's values by column name. A column left out takes the `default` its `@LocalDb Table` gives it, else `NULL`.
+The new row's values by column name. A column left out takes the `default` its `@GroveDb Table` gives it, else `NULL`.
 
 ##### Required
 

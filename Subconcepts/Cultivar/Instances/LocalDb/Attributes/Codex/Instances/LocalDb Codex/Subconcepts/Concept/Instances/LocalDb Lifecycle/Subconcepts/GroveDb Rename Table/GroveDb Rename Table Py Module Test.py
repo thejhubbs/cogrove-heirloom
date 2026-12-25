@@ -58,8 +58,8 @@ def test_an_empty_database_table_under_the_new_name_gives_way(db) -> None:
 		("missing", "memo", "does not exist"),
 		("note", "note", "already has that name"),
 		("note", "busy", "already exists and has rows"),
-		("note", "undeclared", "No `@LocalDb Table` declares"),
-		("note", "", "No `@LocalDb Table` declares"),
+		("note", "undeclared", "No `@GroveDb Table` declares"),
+		("note", "", "No `@GroveDb Table` declares"),
 		("sqlite_sequence", "memo", "SQLite's own"),
 	],
 )

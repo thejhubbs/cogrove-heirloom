@@ -4,15 +4,15 @@
 
 ## Overview
 
-Edit the `@LocalDb Table`, then run `@GroveDb Migrate` to bring the live database in line with it. The `@LocalDb Table` is the only place the schema is written; there are no migration files.
+Edit the `@GroveDb Table`, then run `@GroveDb Migrate` to bring the live database in line with it. The `@GroveDb Table` is the only place the schema is written; there are no migration files.
 
 ---
 
 ## Steps
 
-### Edit the `@LocalDb Table`
+### Edit the `@GroveDb Table`
 
-Add, remove, or retype columns in the `@LocalDb Table`, or change what one declares.
+Add, remove, or retype columns in the `@GroveDb Table`, or change what one declares.
 
 ### Apply the Migration
 
@@ -20,7 +20,7 @@ Add, remove, or retype columns in the `@LocalDb Table`, or change what one decla
 pycli grovedb_migrate_py_script
 ```
 
-Read the report: the changes to each `@Database Table`, any `@Database Table` in the database that no `@LocalDb Table` declares, and any new `@Database Table` with exactly the columns of an undeclared one. That pair is most likely a renamed `@Concept`; move its rows with `@GroveDb Rename Table`.
+Read the report: the changes to each `@Database Table`, any `@Database Table` in the database that no `@GroveDb Table` declares, and any new `@Database Table` with exactly the columns of an undeclared one. That pair is most likely a renamed `@Concept`; move its rows with `@GroveDb Rename Table`.
 
 ---
 

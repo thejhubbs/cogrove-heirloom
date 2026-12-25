@@ -12,7 +12,7 @@
 
 `@Mdai Table`, where it is an `@Mdai Heading` from H2 to H4 whose title ends in "Table", with a row for each `@Mdai Heading` one level beneath it and a column for each one beneath a row.
 `@Database Table`, where it is any SQL-based one, whichever database holds it: what is made, read, written, renamed or dropped.
-`@LocalDb Table`, where it is the `@Facet` that declares the `@Database Table - Schema` of one: the file that is written, merged and read.
+`@GroveDb Table`, where it is the `@Facet` that declares the `@Database Table - Schema` of one: the file that is written, merged and read.
 `@Asset - Assets Table Section`, where it is the `@Mdai Body Section` of a `@Spec` that names each `@Asset`.
 `@GroveDb Drop Table`, where it is the operation that drops a `@Database Table`.
 `@GroveDb Rename Table`, where it is the operation that renames one.

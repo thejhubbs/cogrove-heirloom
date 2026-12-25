@@ -8,4 +8,4 @@ How the local database, and each `@Database Table` in it, is created, changed, a
 
 `@Start a Session - Provides a Heading Hook - Raises Problems`
 
-A database that already exists takes a change to a `@LocalDb Table` only when `@GroveDb Migrate` is run, per `@Sync GroveDb Schema`. Until then the difference reaches the `warnings` of `@Start a Session`, naming each `@Database Table` and the `@Py CLI - Command - Line` that migrates it, so it is not first learned of from the operation that needed the `@Database Table`.
+A database that already exists takes a change to a `@GroveDb Table` only when `@GroveDb Migrate` is run, per `@Sync GroveDb Schema`. Until then the difference reaches the `warnings` of `@Start a Session`, naming each `@Database Table` and the `@Py CLI - Command - Line` that migrates it, so it is not first learned of from the operation that needed the `@Database Table`.

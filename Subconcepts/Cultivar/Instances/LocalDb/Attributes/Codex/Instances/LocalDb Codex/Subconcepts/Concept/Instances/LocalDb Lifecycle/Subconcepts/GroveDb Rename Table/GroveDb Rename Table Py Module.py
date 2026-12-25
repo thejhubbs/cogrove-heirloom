@@ -8,11 +8,11 @@ from localdb_lifecycle_py_module import database
 def rename_table(*, database_table: str, new_name: str) -> dict:
 	if new_name == database_table:
 		raise ValueError(f"`@Database Table` '{database_table}' already has that name.")
-	# A rename follows the rename of a `@Concept`, so the new name is one a `@LocalDb Table`
+	# A rename follows the rename of a `@Concept`, so the new name is one a `@GroveDb Table`
 	# already declares; anything else would be a `@Database Table` no schema owns.
 	if new_name not in localdb_connection_py_module.collect_database_table_metadata():
 		raise ValueError(
-			f"No `@LocalDb Table` declares a `@Database Table` named '{new_name}'; "
+			f"No `@GroveDb Table` declares a `@Database Table` named '{new_name}'; "
 			"nothing was renamed."
 		)
 

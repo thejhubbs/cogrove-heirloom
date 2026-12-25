@@ -28,7 +28,7 @@ Each `@Cron Schedule` that missed runs while the `@Local Cron Switch` was off or
 
 ### `@Cron Run` Manages Across `@Local Cron Tick`s
 
-`@Cron Run` stores details of each `@Cron Schedule`'s latest run in a `@LocalDb Table`.
+`@Cron Run` stores details of each `@Cron Schedule`'s latest run in a `@GroveDb Table`.
 
 #### Coordinating Overlap
 

@@ -154,7 +154,7 @@ def seed(
 			if database_table_name not in database_table_meta:
 				raise ValueError(
 					f"Seed file '{seed_path}' targets `@Database Table` '{database_table_name}', "
-					f"but no `@LocalDb Table` declares that `@Database Table`."
+					f"but no `@GroveDb Table` declares that `@Database Table`."
 				)
 			if localdb_connection_py_module.database_table_row_count(conn, database_table=database_table_name) > 0:
 				results[database_table_name] = {

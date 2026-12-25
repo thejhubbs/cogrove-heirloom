@@ -6,7 +6,7 @@ The `@Py Module` of a `@Web Builder Site` that a `@Grove` keeps as its own, with
 
 ## `@Py Module`
 
-The `@Web Builder Site` shows each card of the backlog. It keeps a guest book: a page shows each entry, and a form adds one, to the `@Database Table` the `@LocalDb Table` of `@<Guest Book Entry>` declares.
+The `@Web Builder Site` shows each card of the backlog. It keeps a guest book: a page shows each entry, and a form adds one, to the `@Database Table` the `@GroveDb Table` of `@<Guest Book Entry>` declares.
 
 ```python
 from datetime import datetime

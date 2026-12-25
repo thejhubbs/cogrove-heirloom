@@ -4,7 +4,7 @@
 
 ## Naming Convention
 
-A `@LocalDb Table` declares its `@Database Table` with an `@Mdai Table` in the following format:
+A `@GroveDb Table` declares its `@Database Table` with an `@Mdai Table` in the following format:
 
 ```mdai
 ## `@<Concept Name>` LocalDb Table
@@ -48,7 +48,7 @@ Present with no value, it marks the column unique: no two rows share a value. `@
 
 ### Implicit Primary Key
 
-Every `@Database Table` of `@LocalDb` gains an implicit `id INTEGER PRIMARY KEY AUTOINCREMENT` column, so a deleted row's id is never reused. Declaring `id` in a `@LocalDb Table` is an error.
+Every `@Database Table` of `@LocalDb` gains an implicit `id INTEGER PRIMARY KEY AUTOINCREMENT` column, so a deleted row's id is never reused. Declaring `id` in a `@GroveDb Table` is an error.
 
 ---
 

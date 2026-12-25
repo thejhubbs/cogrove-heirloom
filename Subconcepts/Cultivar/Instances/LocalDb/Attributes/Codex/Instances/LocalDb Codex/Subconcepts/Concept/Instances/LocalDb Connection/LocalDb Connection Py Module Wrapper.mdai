@@ -93,7 +93,7 @@ Any
 
 ## collect_database_table_metadata
 
-Each `@Database Table` a `@LocalDb Table` declares, keyed by its name, with each column's declared type, SQLite type, default as `coerce_value` reads it, and whether it is unique.
+Each `@Database Table` a `@GroveDb Table` declares, keyed by its name, with each column's declared type, SQLite type, default as `coerce_value` reads it, and whether it is unique.
 
 ### Use
 
@@ -127,13 +127,13 @@ dict[str, dict[str, dict[str, Any]]]
 
 ### Raises
 
-`ValueError` on a `@LocalDb Table` that holds no `@Mdai Table`, more than one, or one that names another `@Concept`, a `@Database Table` whose name collides with another across the `@Cultivar - Ecosystem`, a column with no type or an unknown one, a `default` its column's type refuses, a `unique` given a value, or a declared `id`.
+`ValueError` on a `@GroveDb Table` that holds no `@Mdai Table`, more than one, or one that names another `@Concept`, a `@Database Table` whose name collides with another across the `@Cultivar - Ecosystem`, a column with no type or an unknown one, a `default` its column's type refuses, a `unique` given a value, or a declared `id`.
 
 ---
 
 ## coerce_value
 
-`raw` as the value a column of `declared_type` stores, per `@GroveDb Seed Data - Values`. A seed value and a `@LocalDb Table` `default` are both read through here.
+`raw` as the value a column of `declared_type` stores, per `@GroveDb Seed Data - Values`. A seed value and a `@GroveDb Table` `default` are both read through here.
 
 ### Use
 

@@ -41,7 +41,7 @@ def upsert(
 		):
 			raise ValueError(
 				f"Column '{key}' of `@Database Table` '{database_table}' is not unique. "
-				"Mark it unique in its `@LocalDb Table`, "
+				"Mark it unique in its `@GroveDb Table`, "
 				"then run `pycli grovedb_migrate_py_script`."
 			)
 		# The transaction holds the write lock from its start, so nothing can

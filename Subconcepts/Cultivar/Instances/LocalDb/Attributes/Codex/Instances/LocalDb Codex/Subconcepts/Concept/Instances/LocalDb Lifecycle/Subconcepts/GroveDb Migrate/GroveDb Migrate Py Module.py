@@ -215,7 +215,7 @@ def _possible_renames(
 	desired: dict[str, dict],
 ) -> list[dict]:
 	# A renamed `@Concept` renames its `@Database Table`, so one about to be created with
-	# exactly the columns of another, which no `@LocalDb Table` declares, is most likely
+	# exactly the columns of another, which no `@GroveDb Table` declares, is most likely
 	# that one.
 	undeclared = {
 		database_table: (
@@ -277,7 +277,7 @@ def _rebuild(
 		raise ValueError(
 			f"`@Database Table` '{database_table}' holds a value "
 			f"its declared columns refuse ({exc}). "
-			"Fix that row or the `@LocalDb Table`, then migrate again."
+			"Fix that row or the `@GroveDb Table`, then migrate again."
 		) from exc
 	conn.execute(f"DROP TABLE {quoted_database_table}")
 	conn.execute(f"ALTER TABLE {quoted_staging} RENAME TO {quoted_database_table}")

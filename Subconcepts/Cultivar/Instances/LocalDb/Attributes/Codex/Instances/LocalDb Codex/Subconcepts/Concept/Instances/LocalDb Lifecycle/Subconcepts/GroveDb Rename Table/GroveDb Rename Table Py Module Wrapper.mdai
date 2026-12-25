@@ -41,7 +41,7 @@ str
 
 ##### Description
 
-The new name of the `@Database Table`, in the same form: the name the `@LocalDb Table` of its renamed `@Concept` now declares.
+The new name of the `@Database Table`, in the same form: the name the `@GroveDb Table` of its renamed `@Concept` now declares.
 
 ##### Required
 
@@ -59,4 +59,4 @@ dict
 
 ### Raises
 
-`ValueError`, renaming nothing, when `new_name` equals `database_table`, no `@LocalDb Table` declares `new_name`, the live database lacks `database_table`, or `new_name` names a `@Database Table` with rows. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError`, renaming nothing, when `new_name` equals `database_table`, no `@GroveDb Table` declares `new_name`, the live database lacks `database_table`, or `new_name` names a `@Database Table` with rows. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.

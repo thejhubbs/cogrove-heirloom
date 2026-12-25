@@ -6,15 +6,15 @@
 
 A `@Concept` can use `@LocalDb` to store data on the `@Machine` and find what it needs without reading every file.
 
-### A `@LocalDb Table` Is Not a `@Database Table`
+### A `@GroveDb Table` Is Not a `@Database Table`
 
-A `@LocalDb Table` is the `@Facet` where a `@Concept` declares what it keeps, and the `@Database Table` stores the data. The `@LocalDb Table` is committed and travels with its `@Cultivar`, while the `@Database Table` stays on the `@Machine` and never enters a commit.
+A `@GroveDb Table` is the `@Facet` where a `@Concept` declares what it keeps, and the `@Database Table` stores the data. The `@GroveDb Table` is committed and travels with its `@Cultivar`, while the `@Database Table` stays on the `@Machine` and never enters a commit.
 
 Each `@Database Table` takes its name from its `@Concept`.
 
 #### `@GroveDb Migrate`
 
-`@GroveDb Migrate` brings each `@Database Table` in line with its `@LocalDb Table`.
+`@GroveDb Migrate` brings each `@Database Table` in line with its `@GroveDb Table`.
 
 ### `@LocalDb Records` Is the Way to the Data
 

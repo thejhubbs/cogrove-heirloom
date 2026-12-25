@@ -97,7 +97,7 @@ For each thing the `@Web Builder Site` shows of its `@Grove` or takes in, find w
 
 Where nothing in the `@Grove` answers what a page would show, tell `@The User` that the `@Web Builder Site` cannot show it yet (`@Web Builder Site - Routes - What a Route Reaches`).
 
-Where the `@Grove` holds no `@Concept` for what a page takes in, plan one under the `Subconcepts/` of the `@Web Builder Site`, with a `@LocalDb Table`.
+Where the `@Grove` holds no `@Concept` for what a page takes in, plan one under the `Subconcepts/` of the `@Web Builder Site`, with a `@GroveDb Table`.
 
 ### Implementation
 

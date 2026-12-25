@@ -34,7 +34,7 @@ def problems() -> list[str]:
 	if not database_tables:
 		return []
 	return [
-		"`@LocalDb Lifecycle`: the live schema differs from the `@LocalDb Table` of "
+		"`@LocalDb Lifecycle`: the live schema differs from the `@GroveDb Table` of "
 		f"{database_tables}. "
 		"`pycli grovedb_migrate_py_script` brings it in line, per `@Sync GroveDb Schema`."
 	]

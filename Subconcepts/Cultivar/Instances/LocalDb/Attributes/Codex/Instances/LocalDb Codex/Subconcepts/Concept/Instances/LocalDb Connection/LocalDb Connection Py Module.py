@@ -115,7 +115,7 @@ def _derive_database_table_name(mdai_body_section_title: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# `@LocalDb Table` probing and schema collection
+# `@GroveDb Table` probing and schema collection
 # ---------------------------------------------------------------------------
 
 def collect_database_table_metadata(*, system_probe_records: list[dict] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
@@ -216,12 +216,12 @@ def checked_database_table(conn: sqlite3.Connection, *, database_table: str) -> 
 	if database_table.lower().startswith("sqlite_"):
 		raise ValueError(
 			f"`@Database Table` '{database_table}' is SQLite's own, not one a "
-			"`@LocalDb Table` declares."
+			"`@GroveDb Table` declares."
 		)
 	if not database_table_exists(conn, database_table=database_table):
 		raise ValueError(
 			f"`@Database Table` '{database_table}' does not exist. A `@Database Table` newly "
-			"declared by a `@LocalDb Table` appears once `pycli grovedb_migrate_py_script` runs."
+			"declared by a `@GroveDb Table` appears once `pycli grovedb_migrate_py_script` runs."
 		)
 	return quote_ident(database_table)
 

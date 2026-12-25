@@ -6,4 +6,4 @@ Replace `@LocalDb Data` with a `@GroveDb Data Backup` snapshot.
 
 ## Schema Drift
 
-A snapshot carries the schema it was taken with. Run `@GroveDb Migrate` afterward when a `@LocalDb Table` has changed since.
+A snapshot carries the schema it was taken with. Run `@GroveDb Migrate` afterward when a `@GroveDb Table` has changed since.

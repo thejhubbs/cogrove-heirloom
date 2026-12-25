@@ -22,7 +22,7 @@ A folder of JSON or Markdown files, read whole and filtered in code.
 
 ### Difference
 
-The only local database a `@Concept` gets by declaring a `@LocalDb Table` beside its own files.
+The only local database a `@Concept` gets by declaring a `@GroveDb Table` beside its own files.
 
 ---
 

@@ -8,7 +8,7 @@
 
 `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
 
-`@GroveDb Arrival` uses `@GroveDb Migrate` to bring an existing database in line with each `@LocalDb Table` that arrived.
+`@GroveDb Arrival` uses `@GroveDb Migrate` to bring an existing database in line with each `@GroveDb Table` that arrived.
 
 ---
 

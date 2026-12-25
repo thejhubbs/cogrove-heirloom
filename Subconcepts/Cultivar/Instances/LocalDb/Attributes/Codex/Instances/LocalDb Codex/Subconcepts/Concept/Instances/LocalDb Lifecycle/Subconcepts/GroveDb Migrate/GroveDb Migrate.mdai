@@ -1,5 +1,5 @@
 # GroveDb Migrate
 
-Bring the live schema in line with each `@LocalDb Table`, keeping every row.
+Bring the live schema in line with each `@GroveDb Table`, keeping every row.
 
 ---

@@ -12,7 +12,7 @@ import grovedb_seed_py_module
 
 ## seed
 
-Reads the declarations and first rows from one commit. Loads every `@GroveDb Seed Data` file into its `@Database Table` as one transaction, skipping each `@Database Table` that already has rows. Identical seed objects collapse to one, and omitted columns take the `@LocalDb Table` default.
+Reads the declarations and first rows from one commit. Loads every `@GroveDb Seed Data` file into its `@Database Table` as one transaction, skipping each `@Database Table` that already has rows. Identical seed objects collapse to one, and omitted columns take the `@GroveDb Table` default.
 
 ### Use
 
@@ -61,4 +61,4 @@ dict
 
 ### Raises
 
-`ValueError`, inserting nothing, when a seed file breaks the `@GroveDb Seed Data` shape or targets a `@Database Table` no `@LocalDb Table` declares, when `database_table` has no `@GroveDb Seed Data` file, or when `limit` is negative. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
+`ValueError`, inserting nothing, when a seed file breaks the `@GroveDb Seed Data` shape or targets a `@Database Table` no `@GroveDb Table` declares, when `database_table` has no `@GroveDb Seed Data` file, or when `limit` is negative. `DatabaseBusyError`, per `@LocalDb Connection - Busy Database`.
