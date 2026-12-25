@@ -76,13 +76,13 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-Take `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local` next. Start with neither map and try a move before the first editor refresh.
+Take `@Generated Indexes Take a Second Commit - Plan - Keep the TypeScript Map Local` next. Give the writer a home independent of `@Sync Probe Caches` and repeat the move with neither map present.
 
 ---
 
 ## Checks
 
-The choice of working folder is under `@What Is a Grove - Checks - Where the Result Belongs`. The four earlier cards and their trials are together under this card at `ee1cf47b` on `@Dev Branch`. The changes landed in `11f5104b` for `@Py CLI` and the `@Quality Gate`, `3649d99d` for pages and `93ccbc4e` for routes.
+The choice of working folder is under `@What Is a Grove - Checks - Where the Result Belongs`. The four earlier cards and their trials are together under this card at `ee1cf47b` on `@Dev Branch`. The changes landed in `11f5104b` for `@Py CLI` and the `@Quality Gate`, `3649d99d` for pages and `93ccbc4e` for routes. In `f38e9142`, `@Prepare an Agent` and `@Py Module - Resolver` stopped needing a second commit to find what the author changed.
 
 ### When a Default Takes Effect
 
@@ -100,7 +100,7 @@ A saved duplicate left the committed call alone. Once committed, it stopped the 
 
 A change to the `@Mdai Definition` of `@CoGrove` once gave `@Mdai Linter` the same broken link twice. The second copy came from the index that supplied `@Prepare an Agent`.
 
-In the `@Work Grove` `probe-read`, `@System Probe` gives `@Prepare an Agent Py Script Wrapper - Autoload` the definitions and whole files from one scan of the shared commit. An unreadable `@User Profile` still gives a warning and leaves the shared instructions intact.
+`@System Probe` gives `@Prepare an Agent Py Script Wrapper - Autoload` the definitions and whole files from one scan of the shared commit. An unreadable `@User Profile` still gives a warning and leaves the shared instructions intact.
 
 We paused a call in a `@Trial Work Grove` after it chose its commit. We changed `@CoGrove`, `@AIC Router` and `@Earn the Complexity` in separate commits. After each commit we saved the earlier text over the file. The next call saw the committed change. No edit needed a second commit. The paused call finished with the earlier versions of all three.
 

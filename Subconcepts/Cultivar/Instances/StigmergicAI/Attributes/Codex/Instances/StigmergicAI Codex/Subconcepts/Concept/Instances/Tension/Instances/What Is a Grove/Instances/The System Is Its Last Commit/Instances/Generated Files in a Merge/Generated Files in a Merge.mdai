@@ -96,11 +96,11 @@ Even with no `@Probe Cache Output` left, `@Create a Grove` still made a commit f
 
 ### When a Declaration Goes
 
-In a `@Trial Work Grove` the receiving copy had changed four indexes. The incoming copy removed the declarations and the outputs. The merge kept the four local files. `@Sync Probe Caches` removed just those files in the next commit.
+`@Bring Staging In` brought `f38e9142` onto `@Dev Branch` at `ea48f347`. Of the five retired indexes, the one for `@AI Worldview Tenet` had stayed the same here and went away in the merge. The indexes for `@Cultivar`, `@Router`, `@Py Module` and `@Py Script` had changed here. The merge kept those four local files. In `d8d2f44e`, `@Sync Probe Caches` removed only those four.
 
-We tried the last declaration on its own. Two copies had moved or added a `@Ts Module` without a tracked map. A third had committed another addition and the map it generated. The merge kept all three additions. The next commit removed only `tsconfig.paths.json`.
+In a `@Trial Work Grove` we tried the last declaration on its own. Two copies had moved or added a `@Ts Module` without a tracked map. A third had committed another addition and the map it generated. The merge kept all three additions. The next commit removed only `tsconfig.paths.json`.
 
-In both trials the receiving copy could identify the outputs and the merged copy could still run the generator. `@Generated Indexes Take a Second Commit - Checks - Older Work` asks what happens when the generator goes too.
+In both merges the receiving copy could identify the outputs and the merged copy could still run the generator. `@Generated Indexes Take a Second Commit - Checks - Older Work` asks what happens when the generator goes too.
 
 ### What the Authors Chose
 
