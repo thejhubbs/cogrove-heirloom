@@ -16,7 +16,7 @@ import grovedb_delete_py_module
 import grovedb_get_list_py_module
 import grovedb_get_record_py_module
 import grovedb_migrate_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 import update_a_daysteward_event_py_module
 
 MORNING = datetime(2026, 11, 10, 9, 0, 0)
@@ -79,7 +79,7 @@ def _answer(key: str, *, values: dict) -> None:
 	(event,) = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key}
 	)
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"], row_dict=values
 	)
 
@@ -295,7 +295,7 @@ def test_a_reminder_whose_alert_cannot_be_read_is_marked_and_the_rest_still_fire
 
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _fire_alert)
 	bad = _reminder(fires_at="2026-11-10T14:49:30", title="Pick up the parcel")
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=bad["id"], row_dict=broken
 	)
 	_reminder(fires_at="2026-11-10T14:50:00", title="Call the dentist")

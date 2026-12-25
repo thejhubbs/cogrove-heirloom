@@ -6,7 +6,7 @@ import pytest
 import localdb_connection_py_module
 import grovedb_insert_py_module
 import grovedb_migrate_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 
 
 @pytest.fixture
@@ -161,7 +161,7 @@ def test_migrated_database_tables_refuse_values_their_types_cannot_hold(
 		grovedb_insert_py_module.insert(database_table="note", row_dict=row_dict)
 	new_id = grovedb_insert_py_module.insert(database_table="note", row_dict={"rank": "7", "done": True})
 	with pytest.raises(ValueError, match="CHECK constraint failed"):
-		localdb_update_py_module.update(database_table="note", id=new_id, row_dict={"done": 5})
+		grovedb_update_py_module.update(database_table="note", id=new_id, row_dict={"done": 5})
 	assert _query(db, sql='SELECT "rank", "done" FROM "note"') == [(7, 1)]
 
 
@@ -237,7 +237,7 @@ def test_a_datetime_column_takes_a_time_or_nothing(db, monkeypatch) -> None:
 	new_id = grovedb_insert_py_module.insert(database_table="note", row_dict={"due": "2026-11-10T15:00:00"})
 	grovedb_insert_py_module.insert(database_table="note", row_dict={"due": None})
 	with pytest.raises(ValueError, match="CHECK constraint failed"):
-		localdb_update_py_module.update(database_table="note", id=new_id, row_dict={"due": "3pm tomorrow"})
+		grovedb_update_py_module.update(database_table="note", id=new_id, row_dict={"due": "3pm tomorrow"})
 	assert _query(db, sql='SELECT "due" FROM "note" ORDER BY id') == [("2026-11-10T15:00:00",), (None,)]
 
 

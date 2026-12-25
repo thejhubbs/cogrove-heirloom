@@ -14,7 +14,7 @@ import insert_a_daysteward_reminder_py_script
 import localdb_connection_py_module
 import grovedb_get_list_py_module
 import grovedb_migrate_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 
 NOW = datetime(2026, 11, 10, 9, 0, 0)
 
@@ -154,7 +154,7 @@ def test_the_same_reminder_set_twice_for_an_event_is_one_row() -> None:
 def test_a_reminder_that_has_fired_does_not_stand_in_for_a_new_one() -> None:
 	_event()
 	first = insert_a_daysteward_reminder_py_module.insert_reminder({"event_key": "k1", "minutes_before": 10})
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		id=first["id"],
 		row_dict={"fired_at": "2026-11-10T08:00:00"},

@@ -12,7 +12,7 @@ import insert_a_daysteward_reminder_py_module
 import localdb_connection_py_module
 import grovedb_get_record_py_module
 import grovedb_migrate_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 import update_a_daysteward_reminder_py_module
 import update_a_daysteward_reminder_py_script
 
@@ -71,7 +71,7 @@ def _stored(reminder: dict) -> dict:
 
 
 def _fire(reminder: dict) -> None:
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		id=reminder["id"],
 		row_dict={"fired_at": "2026-11-10T14:50:02"},
@@ -192,7 +192,7 @@ def test_a_change_that_leaves_the_reminder_as_it_was_writes_nothing(monkeypatch)
 	def _no_write(**arguments) -> int:
 		raise AssertionError("A change that changes nothing writes nothing.")
 
-	monkeypatch.setattr(localdb_update_py_module, "update_matching", _no_write)
+	monkeypatch.setattr(grovedb_update_py_module, "update_matching", _no_write)
 	assert _update(reminder, fires_at="2026-11-10T14:50", title="Call with Ada") == reminder
 
 

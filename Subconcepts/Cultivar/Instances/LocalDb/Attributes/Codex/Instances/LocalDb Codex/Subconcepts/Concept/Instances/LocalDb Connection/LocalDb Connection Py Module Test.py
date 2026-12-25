@@ -10,7 +10,7 @@ import grovedb_get_count_py_module
 import grovedb_get_list_py_module
 import grovedb_get_record_py_module
 import grovedb_insert_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 import localdb_upsert_py_module
 
 
@@ -45,7 +45,7 @@ def test_unknown_database_table_is_refused(db) -> None:
 	"operation",
 	[
 		lambda: grovedb_get_list_py_module.get_list(database_table="sqlite_sequence"),
-		lambda: localdb_update_py_module.update_matching(
+		lambda: grovedb_update_py_module.update_matching(
 			database_table="sqlite_sequence", filter={"name": "note"}, row_dict={"seq": 0}
 		),
 		lambda: grovedb_delete_py_module.delete(database_table="SQLITE_SEQUENCE", id=1),
@@ -61,8 +61,8 @@ def test_sqlites_own_database_tables_are_refused(db, operation) -> None:
 @pytest.mark.parametrize(
 	"operation",
 	[
-		lambda: localdb_update_py_module.update(database_table="note", id=1, row_dict={"id": 500}),
-		lambda: localdb_update_py_module.update_matching(
+		lambda: grovedb_update_py_module.update(database_table="note", id=1, row_dict={"id": 500}),
+		lambda: grovedb_update_py_module.update_matching(
 			database_table="note", filter={"title": "a"}, row_dict={"id": 500}
 		),
 		lambda: localdb_upsert_py_module.upsert(
@@ -87,7 +87,7 @@ def test_unknown_filter_column_is_refused(db) -> None:
 
 def test_a_filter_key_is_a_column_never_sql(db) -> None:
 	with pytest.raises(ValueError, match="Unknown column"):
-		localdb_update_py_module.update_matching(
+		grovedb_update_py_module.update_matching(
 			database_table="note", filter={"sql": "1=1"}, row_dict={"rank": 0}
 		)
 	assert grovedb_get_count_py_module.get_count(database_table="note", filter={"rank": 0}) == 0
@@ -123,7 +123,7 @@ def test_where_sql_shape_is_checked(db, where_sql, where_params, message) -> Non
 	[
 		lambda: grovedb_insert_py_module.insert(database_table="note", row_dict=[]),
 		lambda: grovedb_insert_py_module.insert(database_table="note", row_dict=0),
-		lambda: localdb_update_py_module.update(database_table="note", id=1, row_dict="rank"),
+		lambda: grovedb_update_py_module.update(database_table="note", id=1, row_dict="rank"),
 		lambda: localdb_upsert_py_module.upsert(database_table="note", key="title", row_dict=["x"]),
 		lambda: grovedb_get_count_py_module.get_count(database_table="note", filter=["rank"]),
 		lambda: grovedb_get_list_py_module.get_list(database_table="note", filter=0),
@@ -174,12 +174,12 @@ def test_insert_update_delete_validate_columns(db) -> None:
 	new_id = grovedb_insert_py_module.insert(
 		database_table="note", row_dict={"title": "d", "rank": 4}
 	)
-	localdb_update_py_module.update(database_table="note", id=new_id, row_dict={"rank": 5})
+	grovedb_update_py_module.update(database_table="note", id=new_id, row_dict={"rank": 5})
 	assert grovedb_get_count_py_module.get_count(
 		database_table="note", filter={"rank": 5}
 	) == 1
 	with pytest.raises(ValueError, match="Unknown column"):
-		localdb_update_py_module.update(
+		grovedb_update_py_module.update(
 			database_table="note", id=new_id, row_dict={"rank = 0, title": "x"}
 		)
 	grovedb_delete_py_module.delete(database_table="note", id=new_id)
@@ -189,7 +189,7 @@ def test_insert_update_delete_validate_columns(db) -> None:
 @pytest.mark.parametrize(
 	"operation",
 	[
-		lambda: localdb_update_py_module.update(database_table="note", id=99, row_dict={"rank": 1}),
+		lambda: grovedb_update_py_module.update(database_table="note", id=99, row_dict={"rank": 1}),
 		lambda: grovedb_delete_py_module.delete(database_table="note", id=99),
 		lambda: grovedb_get_record_py_module.get_record(database_table="note", id=99),
 	],
@@ -355,7 +355,7 @@ def test_update_matching_counts_rows_and_matches_null(db) -> None:
 	localdb_upsert_py_module.upsert(
 		database_table="run", key="name", row_dict={"name": "b", "seen": "x"}
 	)
-	assert localdb_update_py_module.update_matching(
+	assert grovedb_update_py_module.update_matching(
 		database_table="run", filter={"seen": None}, row_dict={"state": "fresh"}
 	) == 1
 	assert [
@@ -363,7 +363,7 @@ def test_update_matching_counts_rows_and_matches_null(db) -> None:
 		for r in grovedb_get_list_py_module.get_list(database_table="run", filter={"state": "fresh"})
 	] == ["a"]
 	with pytest.raises(ValueError, match="needs a filter"):
-		localdb_update_py_module.update_matching(
+		grovedb_update_py_module.update_matching(
 			database_table="run", filter={}, row_dict={"state": "x"}
 		)
 

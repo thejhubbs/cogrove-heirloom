@@ -4,7 +4,7 @@ import daysteward_alert_py_module
 import daysteward_event_py_module
 import daysteward_reminder_py_module
 import grovedb_get_list_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 
 # A tick runs each minute, so a reminder fired later than this came due while none ran.
 _LATE_AFTER = timedelta(minutes=1)
@@ -68,7 +68,7 @@ def _fired(reminder: dict, *, now: datetime) -> dict:
 	# Marked before it shows, so one that fails to show is not shown again each
 	# minute. The mark is a claim: where it changes no row, another tick or
 	# `@The User` reached the reminder first.
-	claimed = localdb_update_py_module.update_matching(
+	claimed = grovedb_update_py_module.update_matching(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		filter={"id": reminder["id"], "fired_at": None},
 		row_dict={"fired_at": now.isoformat(timespec="seconds")},

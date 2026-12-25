@@ -4,7 +4,7 @@ import daysteward_event_py_module
 import daysteward_reminder_py_module
 import grovedb_get_list_py_module
 import grovedb_get_record_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 
 # What `@The User` answered for. A change to one of these asks them again.
 _ANSWERED_FOR = ("starts_at", "ends_at", "all_day", "cancelled")
@@ -47,7 +47,7 @@ def _update(stored: dict, *, asked: dict) -> dict:
 		if column not in stored or value != stored[column]
 	}
 	if changed:
-		localdb_update_py_module.update(
+		grovedb_update_py_module.update(
 			database_table=daysteward_event_py_module.DATABASE_TABLE, id=stored["id"], row_dict=changed
 		)
 	# An event's reminders were set for it as `@The User` approved it, so they

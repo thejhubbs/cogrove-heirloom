@@ -18,7 +18,7 @@ import py_cli_py_module
 import system_probe_py_module
 
 import grovedb_get_list_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 import localdb_upsert_py_module
 
 # ---------------------------------------------------------------------------
@@ -201,7 +201,7 @@ def _claim_row(
 	)
 
 def _update_row(concept: str, *, values: dict[str, object], filter: dict | None = None) -> None:
-	localdb_update_py_module.update_matching(
+	grovedb_update_py_module.update_matching(
 		database_table=_CRON_RUN_DATABASE_TABLE,
 		filter={"concept": concept, **(filter or {})},
 		row_dict=values,

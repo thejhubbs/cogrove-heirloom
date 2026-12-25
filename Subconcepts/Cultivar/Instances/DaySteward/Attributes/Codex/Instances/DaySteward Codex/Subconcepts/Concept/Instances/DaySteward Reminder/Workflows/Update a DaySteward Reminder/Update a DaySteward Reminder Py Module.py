@@ -4,7 +4,7 @@ import daysteward_reminder_py_module
 import localdb_connection_py_module
 import grovedb_get_list_py_module
 import grovedb_get_record_py_module
-import localdb_update_py_module
+import grovedb_update_py_module
 
 
 def _now() -> datetime:
@@ -54,7 +54,7 @@ def update_reminder(id: int, *, changes: dict) -> dict:
 				f"Keep that one, and remove reminder {id} through `@GroveDb Delete`."
 			)
 	# Written only while it is still to fire, so one that fires meanwhile stays as it fired.
-	written = localdb_update_py_module.update_matching(
+	written = grovedb_update_py_module.update_matching(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		filter={"id": stored["id"], "fired_at": None},
 		row_dict=changed,
