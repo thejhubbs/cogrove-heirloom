@@ -10,7 +10,7 @@ Should DaySteward's progress through a source be saved and restored with that so
 
 High
 
-An unfinished edit to a source held up a read in `@Dates and Times in DaySteward`. Restoring the source moved the read time back while the event stayed on the calendar.
+In two trial copies, an unfinished description held up a read. Restoring the source alone moved the read time back and left the event on the calendar. Restoring LocalDb alone removed the event and left the later read time in place.
 
 ### Understanding Status
 
@@ -62,7 +62,7 @@ A calendar event goes into LocalDb. A message can go into a conversation in `@Ar
 
 ## Plan
 
-One proposal keeps the read times and the last error in LocalDb under the source's name. Restoring preferences alone would leave the read times in place. `@Dates and Times in DaySteward` asks what happens when someone restores the conversation or LocalDb instead.
+One proposal keeps the read times and the last error in LocalDb under the source's name. Restoring preferences alone would leave the read times in place. If someone restores just the conversation or just LocalDb, which messages or events would the next read repeat or miss?
 
 ---
 
