@@ -3,7 +3,7 @@ import os
 import re
 import shutil
 import sys
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
@@ -134,17 +134,13 @@ def commit_writeset(
 	*,
 	message: str,
 ) -> str:
-	return _commit_writeset(writeset, message=message)["committed"]
-
-
-def commit_writeset_result(writeset: list[Path], *, message: str) -> dict:
-	return _commit_writeset(writeset, message=message)
+	return commit_writeset_result(writeset, message=message)["committed"]
 
 
 _PRIVATE_FILES = "`@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`"
 
 
-def _commit_writeset(
+def commit_writeset_result(
 	writeset: list[Path],
 	*,
 	message: str,
@@ -157,7 +153,6 @@ def _commit_writeset(
 		consumer = heading_hook_py_module.consumer_module(section)
 		return consumer.after_writeset(paths.copy(), message=message)
 
-	previous = version_control_py_module.commit_of("HEAD") if shared else None
 	outcome = heading_hook_py_module.run(
 		operation=lambda _: version_control_py_module.commit_paths(shared, message=message),
 		after=[heading_hook_py_module.Hook(
@@ -173,32 +168,7 @@ def _commit_writeset(
 	report = _private_report(private, responses=outcome.after)
 	if report is not None:
 		result["artifact_history"] = report
-	if shared and previous != outcome.result:
-		result.update(_regenerate(outcome.result))
 	return result
-
-
-def _regenerate(head: str, *, root: Path | None = None) -> dict:
-	def respond(section: dict, _commit: object) -> dict:
-		return heading_hook_py_module.consumer_module(section).generate_all(root=root)
-
-	outcome = heading_hook_py_module.run(
-		operation=lambda _: head,
-		after=[heading_hook_py_module.Hook(
-			reference="`@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`",
-			respond=respond, on_error="warn", shared_specs_at=lambda commit: commit, root=root,
-		)],
-	)
-	errors = [response.error for response in outcome.after if response.error]
-	if errors:
-		reason = "\n".join(errors) + " Retry with `pycli sync_probe_caches_py_script`."
-		print(f"Commit {head} stands. {reason}", file=sys.stderr)
-		return {"regenerated": False, "regenerate_error": reason}
-	report = {"regenerated": bool(outcome.after)}
-	for response in outcome.after:
-		if response.value.get("committed"):
-			report["cache_commit"] = response.value["head"]
-	return report
 
 
 def _private_report(private: list[str], *, responses: list[heading_hook_py_module.Response]) -> dict | None:
@@ -257,7 +227,7 @@ def commit(
 		raise ValueError(
 			f"paths must name files, not folders: {', '.join(folders)}"
 		)
-	return _commit_writeset(writeset, message=message)
+	return commit_writeset_result(writeset, message=message)
 
 
 def format_commit_message(*, operation: str, target_abs: Path) -> str:
@@ -337,7 +307,6 @@ def merge_in(
 	*,
 	label: str,
 	base: dict,
-	generated_paths: Callable[[], set[str]],
 	open_merge: bool = False,
 	merge_as: str | None = None,
 	message: str | None = None,
@@ -391,10 +360,8 @@ def merge_in(
 		version_control_merge_py_module.fast_forward(commit, expected=head, root=root)
 		return _brought_in(base, old_head=head, fast_forward=True, root=root)
 
-	generated = set(generated_paths())
-	authored = [path for path in conflicts if path not in generated]
-	if authored and not open_merge:
-		return _merge_conflict(base, label=label, authored=authored)
+	if conflicts and not open_merge:
+		return _merge_conflict(base, label=label, conflicts=conflicts)
 
 	version_control_merge_py_module.begin_merge(commit, expected=head, name=merge_as, message=message, root=root)
 	try:
@@ -402,7 +369,6 @@ def merge_in(
 			base,
 			label=label,
 			old_head=head,
-			generated=generated,
 			open_merge=open_merge,
 			root=root,
 		)
@@ -416,15 +382,12 @@ def merge_in(
 def conclude_merge_in(
 	*,
 	base: dict,
-	generated_paths: Callable[[], set[str]],
 	root: Path | None = None,
 ) -> dict:
 	if not version_control_py_module.merge_in_progress(root=root):
 		raise RuntimeError("no merge is open in this folder")
 	head = version_control_py_module.current_commit(root=root)
-	generated = set(generated_paths())
-	version_control_merge_py_module.keep_local_files(generated, root=root)
-	marked = version_control_merge_py_module.unresolved_paths(excluding=generated, root=root)
+	marked = version_control_merge_py_module.unresolved_paths(root=root)
 	if marked:
 		return _merge_refused(
 			base,
@@ -447,24 +410,22 @@ def _settle(
 	*,
 	label: str,
 	old_head: str,
-	generated: set[str],
 	open_merge: bool,
 	root: Path | None,
 ) -> dict:
-	version_control_merge_py_module.keep_local_files(generated, root=root)
 	# Read again from the merge itself. The preview was of the commit a moment
 	# earlier, and a conflict it missed is never concluded with its markers
 	# or left open unasked.
-	authored = sorted(set(version_control_merge_py_module.conflicting_paths(root=root)) - generated)
-	if authored and not open_merge:
+	conflicts = version_control_merge_py_module.conflicting_paths(root=root)
+	if conflicts and not open_merge:
 		version_control_merge_py_module.abort_merge(root=root)
-		return _merge_conflict(base, label=label, authored=authored)
-	if authored:
+		return _merge_conflict(base, label=label, conflicts=conflicts)
+	if conflicts:
 		return {
 			**base,
 			"ok": True,
 			"status": "opened",
-			"conflicts": authored,
+			"conflicts": conflicts,
 		}
 	return _conclude(base, old_head=old_head, root=root)
 
@@ -483,9 +444,7 @@ def _abort_own(*, old_head: str, incoming: str, root: Path | None) -> str:
 
 
 def _conclude(base: dict, *, old_head: str, root: Path | None) -> dict:
-	# Conflicts in outputs already hold our side. Never add clean outputs
-	# from disk alongside the author's resolutions.
-	version_control_merge_py_module.finish_merge(include=set(), root=root)
+	version_control_merge_py_module.finish_merge(root=root)
 	return _brought_in(base, old_head=old_head, fast_forward=False, root=root)
 
 
@@ -496,16 +455,13 @@ def _brought_in(
 	fast_forward: bool,
 	root: Path | None,
 ) -> dict:
-	merge = version_control_py_module.current_commit(root=root)
-	sync = {"regenerated": False} if fast_forward else _regenerate(merge, root=root)
-	head = sync.get("cache_commit", merge)
+	head = version_control_py_module.current_commit(root=root)
 	return {
 		**base,
 		"ok": True,
 		"status": "brought_in",
 		"head": head,
 		"fast_forward": fast_forward,
-		**sync,
 		"changed": version_control_py_module.changed_paths(old=old_head, new=head, root=root),
 		"stranded_artifacts": stranded_artifacts(old_head=old_head, head=head, root=root),
 	}
@@ -515,15 +471,15 @@ def _merge_refused(base: dict, *, status: str, reason: str, **extra: list[str]) 
 	return {**base, "ok": False, "status": status, "reason": reason, **extra}
 
 
-def _merge_conflict(base: dict, *, label: str, authored: list[str]) -> dict:
+def _merge_conflict(base: dict, *, label: str, conflicts: list[str]) -> dict:
 	return _merge_refused(
 		base,
 		status="conflict",
 		reason=(
 			f"{_opening(label)} conflicts with this folder in "
-			"files that need judging, so no merge was opened: " + ", ".join(authored)
+			"files that need judging, so no merge was opened: " + ", ".join(conflicts)
 		),
-		conflicts=authored,
+		conflicts=conflicts,
 	)
 
 

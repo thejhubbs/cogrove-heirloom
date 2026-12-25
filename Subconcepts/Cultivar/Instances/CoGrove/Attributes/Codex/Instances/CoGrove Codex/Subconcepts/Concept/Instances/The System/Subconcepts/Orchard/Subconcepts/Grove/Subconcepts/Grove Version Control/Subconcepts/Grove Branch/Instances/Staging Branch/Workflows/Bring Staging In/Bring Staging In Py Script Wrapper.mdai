@@ -23,7 +23,7 @@ Pass at most one flag.
 
 #### Description
 
-Open the merge when an authored file conflicts, and leave it open for the `@Agent`.
+Open the merge when files conflict, and leave it open for the `@Agent`.
 
 #### Type
 
@@ -97,9 +97,9 @@ The current `@Version Control Branch` now contains every commit on the `@Staging
 
 #### Keys
 
-The result includes `fast_forward` and `regenerated`, and `changed` lists each `@Grove - Path` the merge changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
+The `fast_forward` flag says whether the folder advanced to the incoming commit without a merge commit. The `changed` list gives each `@Grove - Path` that changed. Each `Artifacts/` folder left on disk where the merge removed all tracked files appears in `stranded_artifacts`. If no such folder remains, `stranded_artifacts` is empty.
 
-A fast-forward takes the incoming outputs and sets `regenerated` to false. After a merge commit, `regenerated` says whether the sync succeeded. If the outputs changed, `cache_commit` identifies the second commit. The final commit is `head`. A failed sync leaves the merge commit in place and gives the reason and how to retry in `regenerate_error`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
+`@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
 
 ### unfinished
 
@@ -117,7 +117,7 @@ The result includes the keys from `brought_in` and a `reason` listing each remai
 
 #### Means
 
-As requested with `--open`, the merge remains open for conflicts in authored files.
+As requested with `--open`, the merge remains open for you to resolve the conflicts.
 
 #### Keys
 
@@ -147,7 +147,7 @@ The result includes `reason` and an `in_the_way` list of paths that would be ove
 
 #### Means
 
-An authored file conflicts, and no merge was opened.
+Files conflict, and no merge was opened.
 
 #### Keys
 

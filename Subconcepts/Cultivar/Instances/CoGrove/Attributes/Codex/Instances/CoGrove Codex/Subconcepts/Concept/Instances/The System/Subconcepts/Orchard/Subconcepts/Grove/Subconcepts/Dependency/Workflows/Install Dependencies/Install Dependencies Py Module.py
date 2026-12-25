@@ -20,7 +20,7 @@ import dependency_py_module
 import heading_hook_py_module
 import py_lib_py_module
 import orchard_py_module
-import sync_probe_caches_py_module
+import ts_module_py_module
 import version_control_py_module
 
 
@@ -834,7 +834,7 @@ def install(root: Path | None = None) -> dict:
 		ignore_files_written = _write_ignore_files(root, declarations=declarations)
 		version_files_written = _write_version_files(root, floors=floors)
 		recommended_extensions_written = not heirloom and _recommend(root, extension_ids=extension_ids) is not None
-		sync_probe_caches_py_module.write_tsconfig_paths(root, paths=source.paths)
+		ts_module_py_module.write_tsconfig_paths(root, paths=source.paths)
 		update_node = _installed_node_problem(root, folder=folder, pins=node_pins)
 		if update_node:
 			_run_npm(folder, args=["ci", *_NPM_OPTIONS])

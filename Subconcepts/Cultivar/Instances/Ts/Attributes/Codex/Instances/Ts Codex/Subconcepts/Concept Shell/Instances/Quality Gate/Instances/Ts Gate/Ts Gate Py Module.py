@@ -11,9 +11,9 @@ import py_bootstrap
 
 from mdai_file_py_module import MdaiFile
 import executable_module_wrapper_py_module
-import sync_probe_caches_py_module
 import quality_gate_py_module
 import ts_linter_py_module
+import ts_module_py_module
 
 
 _Finding = quality_gate_py_module.Finding
@@ -62,7 +62,7 @@ def _vitest_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Findin
 	vitest = _node_tool("vitest", root=files.root)
 	if vitest is None:
 		return _missing("vitest")
-	sync_probe_caches_py_module.write_tsconfig_paths(files.root, paths=files.paths)
+	ts_module_py_module.write_tsconfig_paths(files.root, paths=files.paths)
 	with tempfile.TemporaryDirectory() as folder:
 		report_file = Path(folder) / "vitest.json"
 		result = subprocess.run(
@@ -125,7 +125,7 @@ def _tsc_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
 	tsc = _node_tool("tsc", root=files.root)
 	if tsc is None:
 		return _missing("tsc")
-	sync_probe_caches_py_module.write_tsconfig_paths(files.root, paths=files.paths)
+	ts_module_py_module.write_tsconfig_paths(files.root, paths=files.paths)
 	result = subprocess.run(
 		[tsc, "--pretty", "false"], cwd=files.root, capture_output=True, text=True, encoding="utf-8"
 	)

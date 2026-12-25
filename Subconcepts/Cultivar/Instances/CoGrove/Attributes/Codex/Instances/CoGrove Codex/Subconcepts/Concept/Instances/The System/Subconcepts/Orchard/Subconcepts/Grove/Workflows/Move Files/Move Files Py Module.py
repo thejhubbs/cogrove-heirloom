@@ -10,7 +10,6 @@ import concept_py_module
 import concept_reference_py_module
 import mdai_file_py_module
 import py_lib_py_module
-import sync_probe_caches_py_module
 import grove_version_control_py_module
 import version_control_py_module
 
@@ -62,11 +61,8 @@ def _sources(private: artifact_history_py_module.ArtifactSnapshot | None) -> Ite
 	# A draft may add the reference, remove it, or delete its file.
 	# Look at both versions so the move can name every draft in its way.
 	# A `@Work Grove` has only the copies on disk.
-	generated = sync_probe_caches_py_module.generated_paths()
 	held_paths = private.paths() if private is not None else []
 	for rel in dict.fromkeys([*py_lib_py_module.listed_paths(), *held_paths]):
-		if rel in generated:
-			continue
 		path = py_bootstrap.GROVE_FOLDER_ROOT / rel
 		if path.suffix not in _PROGRAMMATIC_TOKEN_SUFFIXES:
 			continue

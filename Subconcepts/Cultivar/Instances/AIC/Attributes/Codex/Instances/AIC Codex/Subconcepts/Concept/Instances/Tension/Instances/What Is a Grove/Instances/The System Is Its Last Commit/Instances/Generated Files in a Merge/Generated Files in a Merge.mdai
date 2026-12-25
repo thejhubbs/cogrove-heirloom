@@ -24,7 +24,7 @@ Pending
 
 ### Status Holds Until
 
-Follow one change of package requirements through `@The System Is Its Last Commit - The Collision - Installing Dependencies`. Which choices must already be in that commit for another `@Grove` to install the same versions? Try a merge where both authors made such a choice.
+Try a merge where each author committed the requirements and versions together under `@Install Dependencies - Choosing Versions`. Which choices can the merge keep without asking either author?
 
 ---
 
@@ -54,19 +54,15 @@ Both additions change the `# declared:` line of `requirements.lock`. A conflict 
 
 In trials with `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, conflicts in that file, `package-lock.json` and `.vscode/extensions.json` all stopped the merge. Preview named them and remaining markers gave `unresolved`.
 
-Choosing the local lock in one trial let the merge commit both declarations with just one package in the lock. Only afterward did `@Install What Arrived` see both, select `fresh` and leave the new lock in `left_changed`. The trials used real merges with a stand-in cache and simulated package tools. They did not test npm resolution.
+Choosing the local lock in one trial let the merge commit both declarations with just one package in the lock. The trial used simulated package tools. Under `@Install Dependencies - Lockfile`, the missing choice now stops installation after the merge has closed.
 
 ### A Clean Merge Where Nobody Chose the Result
 
-With the declarations unchanged, `@Git` combined edits to separate pins. The installer chose `lock`, just as it did after a choice of one side's pin. The first line still matched. Neither author had chosen that combination.
+With the declarations unchanged, `@Git` combined edits to separate pins. The first line still matched. Neither author had chosen that combination.
 
-### What Generated Means to the Merge
+### What the Files Can Tell Us
 
-`@Sync Heirloom - Left Undone by a Merge` includes lockfiles among the generated files that arrive with a commit. `@Review a System Term Py Module` also treats both locks as generated. For a conflict, `@Grove Version Control Standard - Left Undone by a Merge - Generated Files` gives special treatment to `@Probe Cache Output`.
-
-Only paths declared by a `@Probe Cache` reach the merge through `@Sync Probe Caches Py Module Wrapper - generated_paths`. Removing the last declaration under `@Generated Indexes Take a Second Commit` would leave that list empty. The question about pins would remain.
-
-What would the merge need to know before it could replace a file without losing a choice?
+Under `@The System Is Its Last Commit - Checks - One Commit for Each Change`, the merged files supply every name the TypeScript tools need. A list of requirements can still leave more than one version to choose from. What would the merge need to know before it could replace a file without losing a choice?
 
 ---
 
@@ -76,15 +72,13 @@ One proposal keeps a generated file in shared history when a reader needs it bef
 
 ### How Would the Merge Know What Each Writer Owns?
 
-To identify which parts a writer could reproduce, the earlier review proposed using `@Probe Cache` declarations and `@Asset - Assets Table Section` paths. If the declarations go, what identifies the writer? The root `package.json` and the manifest of the editor extension have the same name.
+An `@Asset - Assets Table Section` can tell us which file a tool reads. The root `package.json` and the manifest of the editor extension have the same name. Even with the right path, what tells us which fields a tool can reproduce and which ones an author chose?
 
-Since `d65397ac`, preview, opening and conclusion in `@Sync a Grove Py Module` use the receiving folder's committed declarations. The merged commit supplies the generator. Try an addition, move or removal of a declaration between those two versions. Keep ordinary protection for unknown paths and for parts of a file outside the writer's reach.
-
-### When Can the Installer Choose Again?
+### Which Versions Need a Choice Before the Merge Closes?
 
 One proposal keeps a compatible lock, asks about conflicting pins even after a clean merge and resolves combined additions when neither lock fits. It shows every changed version. Could an in-range update replace a deliberate choice?
 
-If installation fails offline, the merge can already have committed an obsolete lock. Would separating resolution from installation let the authors settle versions before the merge closes? Should `@Make a Landing` wait for resolution to succeed?
+Under `@Install Dependencies - Choosing Versions`, an author can resolve saved declarations before committing. Resolution refuses to replace a draft of the lock. Where can the authors compare a proposed resolution with both sets of pins while the merge is open? If resolution fails offline, should the merge or `@Make a Landing` wait?
 
 ### Which Inputs Belong to the Result?
 

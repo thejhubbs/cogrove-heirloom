@@ -5,7 +5,6 @@ import concept_reference_py_module
 import mdai_file_py_module
 import py_lib_py_module
 import quality_gate_py_module
-import sync_probe_caches_py_module
 
 _READ_SUFFIXES = frozenset({".mdai", *concept_reference_py_module.CODE_CONCEPT_REFERENCE_SUFFIXES})
 
@@ -133,10 +132,6 @@ def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_modu
 			continue
 		if "scratch" in (system_probe_record.get("facet_chain") or ()):
 			continue
-		# A `@Probe Cache Output` is the index of what `@System Probe` found,
-		# generated whole: it lists each `@Cultivar` it reaches, and uses none.
-		if system_probe_record.get("facet") == "probe_cache_output":
-			continue
 		if _silences_concept_references(rel, text=system_probe_record["text"]):
 			continue
 		allowed = {cultivar, *declared.get(cultivar, ())}
@@ -172,23 +167,11 @@ def _structural_findings(system_probe_records: list[dict]) -> list[quality_gate_
 	]
 
 
-def _stale_probe_cache_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality_gate_py_module.Finding]:
-	return [
-		quality_gate_py_module.Finding(
-			path=path,
-			code="probe-cache-stale",
-			message="differs from what its `@Probe Cache` renders; run `pycli sync_probe_caches_py_script`",
-		)
-		for path in sync_probe_caches_py_module.stale_outputs(files.shared)
-	]
-
-
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
 		quality_gate_py_module.Check(
 			name="System Probe", tier="fast", run=lambda files: _structural_findings(files.records)
 		),
-		quality_gate_py_module.Check(name="Probe Cache", tier="fast", run=_stale_probe_cache_findings),
 		quality_gate_py_module.Check(
 			name="Declared Use", tier="fast", run=lambda files: _use_findings(files.records)
 		),

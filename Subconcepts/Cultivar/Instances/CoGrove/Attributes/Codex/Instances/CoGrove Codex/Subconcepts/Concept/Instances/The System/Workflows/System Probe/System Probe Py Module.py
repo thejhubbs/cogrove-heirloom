@@ -207,7 +207,7 @@ def scan_system_probe_records(
 		system_probe_records.append(system_probe_record)
 
 	_finalize_system_probe_records(
-		system_probe_records, contents_by_path=contents_by_path, paths=paths, ecosystem=ecosystem
+		system_probe_records, contents_by_path=contents_by_path, paths=paths
 	)
 	if include_text:
 		for record in system_probe_records:
@@ -524,18 +524,13 @@ def _apply_declared_asset_classification(
 		claim = declared_map.get(system_probe_record["path"])
 		if claim is None:
 			continue
-		_take_concept(system_probe_record, owner=claim[0], facet_chain=["asset"])
-
-
-# The `@Concept` of a file is that of the `@Spec` that owns it, and so is its
-# `@Cultivar`, which a `@System Probe - Root File` has no other way to take.
-def _take_concept(system_probe_record: dict, *, owner: dict, facet_chain: list[str]) -> None:
-	system_probe_record["cultivar"] = owner["cultivar"]
-	system_probe_record["facet"] = facet_chain[-1]
-	system_probe_record["facet_chain"] = facet_chain
-	for field in ("concept", "concept_chain", "concept_kind", "parent_concept"):
-		system_probe_record[field] = owner[field]
-	system_probe_record["structural_error"] = None
+		# The asset belongs to the concept that claims it, even at the root.
+		owner, _ = claim
+		for field in ("cultivar", "concept", "concept_chain", "concept_kind", "parent_concept"):
+			system_probe_record[field] = owner[field]
+		system_probe_record["facet"] = "asset"
+		system_probe_record["facet_chain"] = ["asset"]
+		system_probe_record["structural_error"] = None
 
 
 def _flag_missing_declared_assets(
@@ -587,67 +582,16 @@ def _root_file_system_probe_record(*, grove_path: str, contents: str | None) -> 
 	}
 
 
-# `@Probe Cache Output - Placement`: an output a tool reads from the `@Grove`
-# `@Folder - Root` sits there, under the `root_output_name` of its
-# declaration. `@Sync Probe Caches` writes it from the same field, and reads
-# this module, so the field is read here again and not imported.
-_CACHE_DECLARATION = "Cache Declaration"
-_ROOT_OUTPUT_NAME = "root_output_name"
-_PROBE_CACHE_OUTPUT_SUFFIX = " Probe Cache Output"
-
-
-def _root_probe_cache_outputs(
-	system_probe_records: list[dict],
-	*,
-	contents_by_path: dict[str, str],
-) -> dict[str, dict]:
-	outputs: dict[str, dict] = {}
-	for system_probe_record in system_probe_records:
-		if system_probe_record["facet"] != "probe_cache":
-			continue
-		document = mdai_file_py_module.MdaiFile.from_text(
-			contents_by_path.get(system_probe_record["path"], "")
-		)
-		try:
-			section = document.get_mdai_heading(_CACHE_DECLARATION, required=False)
-			name = section.get_mdai_heading(_ROOT_OUTPUT_NAME, required=False) if section else None
-		except mdai_file_py_module.MdaiAmbiguousAddressError:
-			continue
-		if name is not None:
-			outputs[name.mdai_heading_body_text.strip()] = system_probe_record
-	return outputs
-
-
-def _apply_root_probe_cache_output_classification(
-	system_probe_records: list[dict],
-	*,
-	contents_by_path: dict[str, str],
-	ecosystem: frozenset[str],
-) -> None:
-	outputs = _root_probe_cache_outputs(system_probe_records, contents_by_path=contents_by_path)
-	facet_chain = _facet_chains(paths=ecosystem)[_PROBE_CACHE_OUTPUT_SUFFIX]
-	for system_probe_record in system_probe_records:
-		if system_probe_record["cultivar"] is not None:
-			continue
-		declaration = outputs.get(system_probe_record["path"])
-		if declaration is not None:
-			_take_concept(system_probe_record, owner=declaration, facet_chain=list(facet_chain))
-
-
 def _finalize_system_probe_records(
 	system_probe_records: list[dict],
 	*,
 	contents_by_path: dict[str, str],
 	paths: set[str],
-	ecosystem: frozenset[str],
 ) -> None:
 	declared_map = _build_declared_assets_map(
 		system_probe_records, contents_by_path=contents_by_path
 	)
 	_apply_declared_asset_classification(system_probe_records, declared_map=declared_map)
-	_apply_root_probe_cache_output_classification(
-		system_probe_records, contents_by_path=contents_by_path, ecosystem=ecosystem
-	)
 	_flag_missing_declared_assets(declared_map=declared_map, paths=paths)
 	_flag_unpaired_executable_module_facets(system_probe_records)
 

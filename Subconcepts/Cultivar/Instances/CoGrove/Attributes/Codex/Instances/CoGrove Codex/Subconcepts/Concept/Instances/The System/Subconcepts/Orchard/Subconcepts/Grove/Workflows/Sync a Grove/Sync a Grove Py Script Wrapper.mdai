@@ -85,7 +85,7 @@ str
 
 #### Description
 
-Open the merge when a file that is not generated conflicts, and leave it open for the `@Agent`.
+Open the merge when files conflict, and leave it open for the `@Agent`.
 
 #### Type
 
@@ -163,7 +163,7 @@ Only `--preview` returns `behind`, which means the `@Heirloom` has work missing 
 
 #### Keys
 
-The result includes `since`, `commits`, `files` and `landings`. The `fast_forward` flag is true if the current `@Version Control Branch` has no commits of its own. The `conflicts` list names each file both sides changed, excluding generated files, and is empty if there are none. The `deleted_cultivars` list names each `@Cultivar` the `@Grove` deleted after `since` that the `@Heirloom` still contains.
+The result includes `since`, `commits`, `files` and `landings`. The `fast_forward` flag is true if the current `@Version Control Branch` has no commits of its own. The `conflicts` list names each file the merge could not settle. The `deleted_cultivars` list names each `@Cultivar` the `@Grove` deleted after `since` that the `@Heirloom` still contains.
 
 ### brought_in
 
@@ -175,7 +175,7 @@ The current `@Version Control Branch` now contains the `@Heirloom` commit and no
 
 #### Keys
 
-The result describes what arrived under `### The Report`. The fields `fast_forward`, `regenerated`, `cache_commit`, `changed`, `stranded_artifacts` and `regenerate_error` follow `@Bring Staging In Py Script Wrapper - Status Table - brought_in`. Here `regenerate_error` can also mean the generator the merge committed could not run, as when the merged code needs a package that the `@Grove` running the sync lacks. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
+The result describes what arrived under `### The Report`. The fields `fast_forward`, `changed` and `stranded_artifacts` follow `@Bring Staging In Py Script Wrapper - Status Table - brought_in`. `@Install What Arrived Py Module Wrapper - install_after_merge` supplies `steps`, `findings` and `left_changed`.
 
 ### unfinished
 
@@ -233,7 +233,7 @@ The local commit or the incoming commit differs from the reviewed version. Nothi
 
 #### Means
 
-A file that is not generated conflicts, and no merge was opened.
+Files conflict, and no merge was opened.
 
 #### Keys
 

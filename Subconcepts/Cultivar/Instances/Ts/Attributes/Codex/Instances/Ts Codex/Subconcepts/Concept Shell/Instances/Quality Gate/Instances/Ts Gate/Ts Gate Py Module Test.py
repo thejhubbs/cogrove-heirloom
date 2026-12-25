@@ -63,18 +63,22 @@ def test_tsc_checks_the_chosen_sources_settings_and_paths(test_grove: Path) -> N
 	(test_grove / example).write_text("export function label(word) { return word; }\n")
 	config = test_grove / "tsconfig.json"
 	config.write_text(config.read_text().replace('"strict": true', '"strict": true, "noImplicitAny": false'))
-	(test_grove / "tsconfig.paths.json").write_text('{"compilerOptions":{"paths":{}}}\n')
+	editor_map = test_grove / ".cache/tsconfig.paths.json"
+	editor_map.parent.mkdir(exist_ok=True)
+	editor_map.write_text("broken")
 	with quality_gate_py_module.checked_files() as files:
 		assert ts_gate_py_module._tsc_findings(files) == []
-	version_control_py_module.commit_paths([example, "tsconfig.paths.json"], message="Add an untyped parameter and stale map")
+		assert (files.root / ".cache/tsconfig.paths.json").is_file()
+		assert not (files.root / "tsconfig.paths.json").exists()
+	version_control_py_module.commit_paths([example], message="Add an untyped parameter")
 	(test_grove / example).unlink()
 	with quality_gate_py_module.checked_files() as files:
 		(finding,) = ts_gate_py_module._tsc_findings(files)
-	assert (test_grove / "tsconfig.paths.json").read_text() == '{"compilerOptions":{"paths":{}}}\n'
 	assert (finding.code, finding.path, finding.start_line) == ("TS7006", example, 1)
 	version_control_py_module.commit_paths([config.name], message="Allow parameters without an explicit type")
 	with quality_gate_py_module.checked_files() as files:
 		assert ts_gate_py_module._tsc_findings(files) == []
+	assert editor_map.read_text() == "broken"
 
 
 # What `tsc --pretty false` prints, with a path that holds a space and a message of more than one line.

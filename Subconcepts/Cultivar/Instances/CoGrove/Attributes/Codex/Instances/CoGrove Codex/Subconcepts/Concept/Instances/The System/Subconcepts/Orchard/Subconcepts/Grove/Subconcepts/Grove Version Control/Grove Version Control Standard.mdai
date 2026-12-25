@@ -30,10 +30,6 @@ Where `@The System` provides a `@Workflow` for an operation, the `@Agent` uses i
 
 `@Install What Arrived` brings the `@Grove` in line with the files that arrived.
 
-### Generated Files
-
-A conflicting `@Probe Cache Output` keeps its local version until `@Sync Probe Caches` runs after the merge commit.
-
 ### Each `@Artifact` and the `@Env File`
 
 A `@Grove` ignores each `@Artifact` and the `@Env File`, so a merge carries neither. `@Artifact History` tracks each `@Artifact` only in the `@Grove - Primary`. A `@Work Grove` starts with its own copies of the `@Artifact`s, and `@Retire a Work Grove Skill` brings each change to an `@Artifact` back to the `@Grove - Primary`.

@@ -1,10 +1,10 @@
 import sys
 
 import py_bootstrap
-import sync_probe_caches_py_module
 from py_lib_py_module import emit_json, emit_error, run_main
 from py_script_wrapper_py_module import pycli_parser
 import system_probe_py_module
+import ts_module_py_module
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> int:
 			if not args.on_disk:
 				raise ValueError("--refresh-ts-paths needs --on-disk to follow the editor's saved files")
 			records = system_probe_py_module.scan_system_probe_records(on_disk=True, include_text=args.read == "text")
-			sync_probe_caches_py_module.write_tsconfig_paths(
+			ts_module_py_module.write_tsconfig_paths(
 				py_bootstrap.GROVE_FOLDER_ROOT, paths=(record["path"] for record in records),
 			)
 		result = system_probe_py_module.probe_system(

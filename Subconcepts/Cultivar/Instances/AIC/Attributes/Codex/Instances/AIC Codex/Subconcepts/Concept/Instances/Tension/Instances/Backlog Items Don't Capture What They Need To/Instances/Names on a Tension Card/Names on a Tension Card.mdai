@@ -14,7 +14,7 @@ How can a reader tell what a `@Tension` card means by a name as the `@Grove` cha
 
 ## Simplicity
 
-Suppose the work to remove `@Probe Cache` lands. The decision still explains why the declarations went away. The instruction to delete them has been carried out. Whoever takes up `@Generated Files in a Merge - Plan - How Would the Merge Know What Each Writer Owns?` now has to ask how the merge could recognize those files without the declarations.
+The TypeScript tools can get their paths from the files they read. That decision still explains why the declarations went away. `@Generated Files in a Merge - Plan - How Would the Merge Know What Each Writer Owns?` once proposed using those declarations. The link to the proposal still worked after its premise was gone.
 
 ---
 
@@ -22,7 +22,7 @@ Suppose the work to remove `@Probe Cache` lands. The decision still explains why
 
 At `b371d13f`, the card about what it means to commit a change disappeared. The readiness section of the backlog card now called `@The System Is Its Last Commit` still sent readers there until `9453bc3e`. We found no evidence that anyone followed the broken link.
 
-`@Generated Indexes Take a Second Commit - Plan - Remove the Upkeep - Settle Each Mention` now points whoever removes the declarations to the merge proposal that depends on them.
+At `d0772dc0` the card about indexes sent us back to the merge proposal. We found a question the `@Mdai Linter` could not have raised. What tells us which part of a file we can reproduce?
 
 ---
 

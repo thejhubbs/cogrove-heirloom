@@ -211,11 +211,9 @@ def test_every_other_text_file_is_read(rel: str, text: str, places: list[str]) -
 	assert [row["place"] for row in rows] == places
 
 
-# No one words what a program writes.
-@pytest.mark.parametrize("rel", [
-	"Book Probe Cache Output.mdai", "package-lock.json", "requirements.lock", "tsconfig.paths.json",
-])
-def test_a_file_a_program_writes_is_left_out(rel: str) -> None:
+# A package name in a lockfile is outside the review of the shop's wording.
+@pytest.mark.parametrize("rel", ["package-lock.json", "requirements.lock"])
+def test_a_lockfile_is_left_out(rel: str) -> None:
 	text = "# Shelf\n\n---\n\n## Shelf\n\nOne book.\n"
 	assert review_a_system_term_py_module._file_rows(text, rel=f"shop/{rel}", term=_BOOK) == []
 

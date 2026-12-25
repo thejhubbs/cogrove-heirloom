@@ -36,6 +36,12 @@ Check the installed callers together under `@Which Version of a Command Runs - P
 
 `@The User` chose to run each `@Py CLI - Command` as committed, even for its author. An author can inspect a saved file, run code directly or commit it in a `@Trial Work Grove`. Reconsider if the author needs to try a change with another `@Agent` and none of those ways will do.
 
+`@The User` chose to keep indexes out of shared history. The files supply every entry. Committing both cost a second commit and made independent additions conflict. Reconsider if a reader needs the list before the `@Grove` can run.
+
+`@The User` chose one local map per copy so the TypeScript tools can all use their usual settings. Revisit if a stale map regularly misleads an author or the compiler can ask code to resolve a name.
+
+`@The User` put the filters beside the named files in `@Prepare an Agent Py Script Wrapper - Autoload`. Each list has one reader. Reconsider if several readers start repeating the same filters or conversions.
+
 ---
 
 ## Truths
@@ -56,10 +62,6 @@ A call can take its instructions from one commit and still work on the author's 
 
 `@Py CLI - Starting a New Call` gives each new call the current commit of its destination. An older launcher, extension, timer or service can still open the saved `py_entry.py`. `@Which Version of a Command Runs` follows the change through installation.
 
-### Finding the Right File
-
-A `@Cultivar` can have one definition in its `@Spec` and another in the index that `@Prepare an Agent` reads from the same commit. `@Generated Indexes Take a Second Commit` asks how each reader can get its names and text from the files it reads.
-
 ### Running Tests and Building the Extension
 
 The full `@Quality Gate` runs the tests from the chosen commit. `@Install a CoGrove IDE Extension` builds the VSIX from it too. Both still use the packages installed in the working folder. What if those packages came from an earlier commit?
@@ -74,7 +76,7 @@ When a requirement changes, should the author resolve the versions and commit th
 
 ## Plan
 
-`@Which Version of a Command Runs - Plan - The First Read` gives each caller the same choice of working folder and commit. Under `@Py CLI - Dispatch` the import index and the search on a miss both use the copy of that commit. `@Generated Indexes Take a Second Commit` can use the paths in that copy while the editor follows the paths the author saved.
+`@Which Version of a Command Runs - Plan - The First Read` gives each caller the same choice of working folder and commit.
 
 Changing interpreters to finish a call keeps the original choice. Starting a job or restarting a service makes a new choice. A call already running can finish on the earlier version.
 
@@ -87,3 +89,11 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 ## Checks
 
 Change a package requirement alongside a test and the extension. Which versions do a fresh install and a repeat install give to the test runners and the build? Can a second `@Grove` reproduce the result from that commit?
+
+### One Commit for Each Change
+
+A reader gets the names and the files from the same version. In `f38e9142`, `@Prepare an Agent` and `@Py Module - Resolver` stopped needing a second commit to find a change.
+
+In a `@Trial Work Grove` we saved a second copy of `CoGrove IDE Index Ts Module.ts`. The editor's call to `@System Probe` named both files and kept the earlier map. Once we removed the original, TypeScript found the new path. The compiler, Vitest and the extension build still used the committed copy.
+
+`@Move Files` committed the move alone. A check already running finished with the earlier path. The next check and build used the new one. We added a different name in each of two copies and merged them. Both imports worked from the merge commit alone.

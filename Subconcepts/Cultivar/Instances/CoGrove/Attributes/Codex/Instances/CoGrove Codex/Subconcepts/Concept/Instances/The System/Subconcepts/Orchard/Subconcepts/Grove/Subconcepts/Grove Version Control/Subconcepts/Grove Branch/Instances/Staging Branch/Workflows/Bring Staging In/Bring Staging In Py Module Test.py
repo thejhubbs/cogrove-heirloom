@@ -11,7 +11,6 @@ import version_control_merge_py_module
 import version_control_py_module
 
 
-_INDEX = "index.txt"
 # Taken before any test points GROVE_FOLDER_ROOT at its throwaway `@Grove`.
 _REAL_ROOT = py_bootstrap.GROVE_FOLDER_ROOT
 
@@ -36,13 +35,6 @@ def _write(root: Path, *, rel: str, text: str) -> Path:
 	return path
 
 
-def _render_index(root: Path) -> str:
-	# The stand-in generator: one line for each file of a `@Concept`, so two folders
-	# that each add a `@Concept` conflict in it, as the probe caches do.
-	concepts = sorted(p.name for p in (root / "concepts").glob("*.txt"))
-	return "".join(f"{name}\n" for name in concepts)
-
-
 def _commit_all(root: Path, *, message: str) -> None:
 	_git("add", "-A", root=root)
 	_git("commit", "-q", "-m", message, root=root)
@@ -50,7 +42,6 @@ def _commit_all(root: Path, *, message: str) -> None:
 
 def _add_concept(root: Path, *, name: str) -> None:
 	_write(root, rel=f"concepts/{name}.txt", text=name)
-	_write(root, rel=_INDEX, text=_render_index(root))
 	_commit_all(root, message=f"add {name}")
 
 
@@ -66,30 +57,6 @@ def _on_staging_branch(root: Path, *, change) -> None:
 def _edit_readme(side: Path) -> None:
 	_write(side, rel="README.md", text="one\nSTAGING\nthree\n")
 	_commit_all(side, message="staging")
-
-
-@pytest.fixture
-def generators(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-	runs: list[str] = []
-
-	def output_paths(**kwargs) -> list[Path]:
-		return [py_bootstrap.GROVE_FOLDER_ROOT / _INDEX]
-
-	def generate_all(**kwargs) -> dict:
-		root = py_bootstrap.GROVE_FOLDER_ROOT
-		text = (root / _INDEX).read_text(encoding="utf-8")
-		assert "<<<<<<<" not in text, "a generator read a conflict marker"
-		_write(root, rel=_INDEX, text=_render_index(root))
-		runs.append(str(root))
-		assert not version_control_py_module.merge_in_progress()
-		before = _head(root)
-		head = version_control_py_module.commit_paths([_INDEX], message="Cache", root=root)
-		return {"head": head, "committed": head != before}
-
-	sync = bring_staging_in_py_module.sync_probe_caches_py_module
-	monkeypatch.setattr(sync, "output_paths", output_paths)
-	monkeypatch.setattr(sync, "generate_all", generate_all)
-	return runs
 
 
 # What runs once work has arrived, in order.
@@ -140,7 +107,7 @@ def install(monkeypatch: pytest.MonkeyPatch) -> _Install:
 
 @pytest.fixture
 def grove(
-	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, generators: list[str], install: _Install
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, install: _Install
 ) -> Path:
 	for role in ("AUTHOR", "COMMITTER"):
 		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
@@ -149,14 +116,6 @@ def grove(
 	root.mkdir()
 	_git("init", "-q", "-b", "main", root=root)
 	_write(root, rel="README.md", text="one\ntwo\nthree\n")
-	_write(root, rel="Subconcepts/Cultivar/Instances/P/Grove Version Control/Grove Version Control.mdai", text=(
-		"# Grove Version Control\n\n---\n\n## Provides a `@Heading Hook`\n\n### Regenerates After a Commit\n"
-	))
-	_write(root, rel="Subconcepts/Cultivar/Instances/P/Sync Probe Caches/Sync Probe Caches.mdai", text=(
-		"# Sync Probe Caches\n\n---\n\n## Regenerates After a Commit\n\n"
-		"`@Grove Version Control - Provides a Heading Hook - Regenerates After a Commit`\n"
-	))
-	_write(root, rel=_INDEX, text="")
 	_commit_all(root, message="root")
 	_git("branch", "staging", root=root)
 	_git("switch", "-q", "-c", "dev", root=root)
@@ -175,15 +134,14 @@ def test_a_folder_that_holds_the_staging_branch_is_left_as_it_is(grove: Path, in
 
 
 def test_a_folder_with_no_commit_of_its_own_fast_forwards(
-	grove: Path, generators: list[str], install: _Install
+	grove: Path, install: _Install
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
 	assert result["fast_forward"] is True
 	assert _head(grove) == _head(grove, ref="staging")
-	assert result["changed"] == ["concepts/alpha.txt", _INDEX]
-	assert generators == []
+	assert result["changed"] == ["concepts/alpha.txt"]
 	assert [run["name"] for run in install.runs] == _ARRIVAL
 	assert [step["state"] for step in result["steps"]] == ["done", "done"]
 	assert result["left_changed"] == []
@@ -218,7 +176,7 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 	assert "`pycli install_dependencies_py_script`" in result["reason"]
 	assert result["left_changed"] == ["README.md"]
 	# What was brought in stays, merged and committed.
-	assert result["changed"] == ["concepts/alpha.txt", _INDEX]
+	assert result["changed"] == ["concepts/alpha.txt"]
 	assert _head(grove) == result["head"]
 	assert _git("merge-base", "--is-ancestor", "staging", "HEAD", root=grove) == ""
 	assert not version_control_py_module.merge_in_progress()
@@ -235,25 +193,20 @@ def test_what_the_install_left_uncommitted_is_named_and_nothing_of_anyone_elses(
 	assert result["left_changed"] == ["README.md"]
 
 
-def test_a_generated_conflict_settles_itself(grove: Path, generators: list[str]) -> None:
+def test_independent_additions_take_one_merge_commit(grove: Path) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	_add_concept(grove, name="beta")
+	mine, theirs = _head(grove), _head(grove, ref="staging")
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
 	assert result["fast_forward"] is False
-	assert result["regenerated"] is True
 	assert not version_control_py_module.merge_in_progress()
-	# The index holds each `@Concept`, as regenerating it gives, and is committed.
-	assert (grove / _INDEX).read_text(encoding="utf-8") == "alpha.txt\nbeta.txt\n"
 	assert _git("status", "--porcelain", root=grove) == ""
-	assert result["cache_commit"] == _head(grove)
-	assert _git("diff", "--name-only", "HEAD^", "HEAD", root=grove).splitlines() == [_INDEX]
-	parents = _git("rev-list", "--parents", "-n", "1", "HEAD^", root=grove).split()
-	assert _git("log", "-1", "--format=%s", "HEAD^", root=grove).strip() == "Merge branch 'staging' into dev"
-	assert len(parents) == 3
-	assert parents[2] == _head(grove, ref="staging")
-	assert "concepts/alpha.txt" in result["changed"]
-	assert generators == [str(grove)]
+	assert _git("log", "-1", "--format=%s", root=grove).strip() == "Merge branch 'staging' into dev"
+	assert _git("rev-list", "--parents", "-n", "1", "HEAD", root=grove).split() == [result["head"], mine, theirs]
+	assert result["changed"] == ["concepts/alpha.txt"]
+	for name in ("alpha", "beta"):
+		assert _git("show", f"HEAD:concepts/{name}.txt", root=grove) == name
 
 
 def test_an_authored_conflict_opens_nothing_unasked(grove: Path, install: _Install) -> None:
@@ -313,7 +266,7 @@ def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(
 	assert result["status"] == "brought_in"
 	assert result["staging_branch"] == reviewed
 	assert _head(grove, ref="staging") != reviewed
-	assert _head(grove, ref="HEAD^^2") == reviewed
+	assert _head(grove, ref="HEAD^2") == reviewed
 	assert (grove / "concepts/first.txt").exists()
 	assert not (grove / "concepts/later.txt").exists()
 
@@ -356,24 +309,28 @@ def test_a_marker_added_by_a_raw_git_add_is_still_refused(grove: Path) -> None:
 	assert _git("show", "HEAD:README.md", root=grove) == "one\nBOTH\nthree\n"
 
 
-def test_an_opened_merge_keeps_no_marker_in_a_generated_file(grove: Path) -> None:
+def test_resolving_one_file_does_not_settle_a_conflict_in_a_lockfile(grove: Path) -> None:
 	def on_staging_branch(side: Path) -> None:
-		_write(side, rel="README.md", text="one\nSTAGING\nthree\n")
-		_add_concept(side, name="alpha")
+		_write(side, rel="requirements.lock", text="seedlib==2\n")
+		_edit_readme(side)
 
 	_on_staging_branch(grove, change=on_staging_branch)
+	_write(grove, rel="requirements.lock", text="seedlib==3\n")
 	_write(grove, rel="README.md", text="one\nDEV\nthree\n")
-	_add_concept(grove, name="beta")
+	_commit_all(grove, message="Choose the newer version")
+	result = bring_staging_in_py_module.bring_staging_in()
+	assert result["status"] == "conflict"
+	assert result["conflicts"] == ["README.md", "requirements.lock"]
+	assert not version_control_py_module.merge_in_progress()
 
 	opened = bring_staging_in_py_module.bring_staging_in(open_merge=True)
-	assert opened["conflicts"] == ["README.md"]
-	# The folder's own side, while the merge waits on the `@Agent`.
-	assert (grove / _INDEX).read_text(encoding="utf-8") == "beta.txt\n"
-
+	assert opened["conflicts"] == result["conflicts"]
 	_write(grove, rel="README.md", text="one\nBOTH\nthree\n")
-	concluded = bring_staging_in_py_module.conclude_merge()
-	assert concluded["status"] == "brought_in"
-	assert _git("show", f"HEAD:{_INDEX}", root=grove) == "alpha.txt\nbeta.txt\n"
+	assert bring_staging_in_py_module.conclude_merge()["conflicts"] == ["requirements.lock"]
+	_write(grove, rel="requirements.lock", text="seedlib==2\n")
+	assert bring_staging_in_py_module.conclude_merge()["status"] == "brought_in"
+	assert _git("show", "HEAD:requirements.lock", root=grove) == "seedlib==2\n"
+	assert _git("show", "HEAD:README.md", root=grove) == "one\nBOTH\nthree\n"
 
 
 def test_an_open_merge_is_aborted_and_loses_no_other_edit(grove: Path, install: _Install) -> None:
@@ -455,27 +412,6 @@ def test_a_file_git_does_not_track_at_an_arriving_path_opens_nothing(
 	assert (grove / "local.cfg").read_text(encoding="utf-8") == "mine alone\n"
 
 
-def test_a_tree_that_cannot_regenerate_concludes_with_its_own_side(
-	grove: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
-	_add_concept(grove, name="beta")
-
-	def broken(**kwargs) -> dict:
-		raise RuntimeError("a sibling `@Mdai Heading` already matches 'Shared Stem'")
-
-	monkeypatch.setattr(
-		bring_staging_in_py_module.sync_probe_caches_py_module, "generate_all", broken
-	)
-	result = bring_staging_in_py_module.bring_staging_in()
-	assert result["status"] == "brought_in"
-	assert result["regenerated"] is False
-	assert "Shared Stem" in result["regenerate_error"]
-	assert "sync_probe_caches_py_script" in result["regenerate_error"]
-	assert not version_control_py_module.merge_in_progress()
-	assert _git("show", f"HEAD:{_INDEX}", root=grove) == "beta.txt\n"
-
-
 def test_a_work_grove_runs_bring_staging_in_as_the_primary_grove_does(
 	grove: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -490,7 +426,8 @@ def test_a_work_grove_runs_bring_staging_in_as_the_primary_grove_does(
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert result["status"] == "brought_in"
 	assert result["version_control_branch"] == "work/alpha"
-	assert (work_grove / _INDEX).read_text(encoding="utf-8") == "alpha.txt\nbeta.txt\n"
+	for name in ("alpha", "beta"):
+		assert _git("show", f"HEAD:concepts/{name}.txt", root=work_grove) == name
 	assert _head(grove) == grove_head
 
 
@@ -518,36 +455,22 @@ def test_a_second_run_waits_on_the_first_mid_merge(
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
 	_add_concept(grove, name="beta")
-	sync = bring_staging_in_py_module.sync_probe_caches_py_module
-	first_generate = sync.generate_all
+	finish_merge = version_control_merge_py_module.finish_merge
 	others: list[dict] = []
 
-	def run(start) -> dict:
-		# The first run reads a raise from its generator as a regenerate
-		# error, so each is kept here to be seen.
-		try:
-			return start()
-		except Exception as exc:
-			return {"status": f"raised: {exc}"}
+	def while_open(*, root: Path | None = None) -> None:
+		assert version_control_py_module.merge_in_progress(root=root)
+		others.append(bring_staging_in_py_module.bring_staging_in())
+		others.append(bring_staging_in_py_module.conclude_merge())
+		others.append(bring_staging_in_py_module.abort_merge())
+		finish_merge(root=root)
 
-	def generate_all(**kwargs) -> dict:
-		# The first run has committed and is regenerating when the others start.
-		if not others:
-			with monkeypatch.context() as patch:
-				_reads_the_folder_a_moment_early(patch)
-				others.append(run(bring_staging_in_py_module.bring_staging_in))
-			others.append(run(bring_staging_in_py_module.conclude_merge))
-			others.append(run(bring_staging_in_py_module.abort_merge))
-		return first_generate()
-
-	monkeypatch.setattr(sync, "generate_all", generate_all)
+	monkeypatch.setattr(version_control_merge_py_module, "finish_merge", while_open)
 	result = bring_staging_in_py_module.bring_staging_in()
 	assert [other["status"] for other in others] == ["busy", "busy", "busy"]
 	assert all(other["ok"] is False and other["reason"] for other in others)
 	assert result["status"] == "brought_in"
-	assert result["regenerated"] is True
 	assert not version_control_py_module.merge_in_progress()
-	assert _git("show", f"HEAD:{_INDEX}", root=grove) == "alpha.txt\nbeta.txt\n"
 	assert _git("status", "--porcelain", root=grove) == ""
 
 

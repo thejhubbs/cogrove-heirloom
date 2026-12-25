@@ -56,10 +56,6 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 `@Install Dependencies` under a Python outside any `.venv`. Where the install leaves a file that is `@Version Control - Tracked` changed, the `@Dev Branch` takes the change through `@Commit a Writeset`, as it takes any other. The new `@Grove` already has a current commit when installation begins.
 
-### Caches
-
-`@Sync Probe Caches`.
-
 ### Move Test
 
 Rename the folder, start `@Prepare an Agent` there through the caller’s launcher, then rename it back.

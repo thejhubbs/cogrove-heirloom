@@ -30,19 +30,9 @@ Each commit keeps a version of the `@Grove` together with the history that led t
 
 `@Commit a Writeset` uses `@Version Control - Commit` to keep the changes an author names. A `@Version Control Merge` brings together the changes from both histories with the chosen resolutions.
 
-After either makes a commit, `@The System` regenerates the outputs from that commit. Only outputs that changed go into a second commit. Unrelated edits stay with their authors. If regeneration fails, the first commit stands and the author learns what failed and how to retry.
+A reader can find each name in the commit that introduced or moved it. Looking up the name never requires a second commit.
 
 When the named files already match the current version, `@Commit a Writeset` leaves the history of the `@Grove` as it stands. A merge that joins two histories makes a commit with both parents even when the files stay exactly as they were.
-
----
-
-## Provides a `@Heading Hook`
-
-### Regenerates After a Commit
-
-After a new shared commit by `@Commit a Writeset` or a merge, `@Grove Version Control` collects each section from that commit. A fast-forward takes an existing commit with its outputs.
-
-Each `@Concept Hook - Consumer` names the outputs it keeps on its `@Spec`. Its `@Py Module` supplies `generate_all(root=root)` for the receiving folder and returns whether it committed changes and the resulting commit id. A failure warns the caller. A commit of the outputs ends the operation.
 
 ---
 

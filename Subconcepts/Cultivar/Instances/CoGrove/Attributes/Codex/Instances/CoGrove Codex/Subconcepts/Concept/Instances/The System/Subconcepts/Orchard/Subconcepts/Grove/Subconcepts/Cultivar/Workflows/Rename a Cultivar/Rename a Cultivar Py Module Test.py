@@ -7,7 +7,6 @@ import pytest
 import py_bootstrap
 
 import rename_a_cultivar_py_module
-import sync_probe_caches_py_module
 import system_probe_py_module
 import version_control_py_module
 
@@ -137,16 +136,6 @@ def test_a_new_name_a_cultivar_already_has_is_refused(shop: Path, taken: str) ->
 		rename_a_cultivar_py_module.rename(old_name="Gadget Shop", new_name=taken)
 
 
-#     ...And no output is regenerated after a rename that is refused.
-def test_a_refused_rename_regenerates_nothing(shop: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	def regenerate() -> dict:
-		raise AssertionError("the outputs were regenerated after a refused rename")
-
-	monkeypatch.setattr(sync_probe_caches_py_module, "generate_all", regenerate)
-	with _refused(shop, reason="a `@Cultivar` is already named 'Repair Stall'"):
-		rename_a_cultivar_py_module.rename(old_name="Gadget Shop", new_name="Repair Stall")
-
-
 # ...But the new name is no `@Concept - Name`: we wrote it with the at sign
 # in front. The rename makes the check `@Rename a Concept` makes of any new
 # name, and `@Rename a Concept Py Module Test` holds each name the check
@@ -255,7 +244,6 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 			for path, text in files.items():
 				_write(grove / root / path, text=text)
 		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
-		sync_probe_caches_py_module.generate_all()
 		yield grove / _SHOP_ROOT
 
 

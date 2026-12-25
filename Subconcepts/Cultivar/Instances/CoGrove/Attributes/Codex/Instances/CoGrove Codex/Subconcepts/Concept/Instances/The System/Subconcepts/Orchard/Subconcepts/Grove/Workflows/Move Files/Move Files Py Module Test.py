@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator
@@ -13,7 +14,7 @@ import concept_py_module
 import grove_version_control_py_module
 import move_files_py_module
 import py_lib_py_module
-import sync_probe_caches_py_module
+import ts_module_py_module
 import version_control_merge_py_module
 import version_control_py_module
 import version_control_worktree_py_module
@@ -101,7 +102,6 @@ def test_a_move_that_keeps_the_files_name_rewrites_nothing(fresh_shop: Path) -> 
 		"total_asset_rows_rewritten": 0,
 		"h1_rewritten": False,
 		"committed": version_control_py_module.current_commit(root=_grove(fresh_shop)),
-		"regenerated": True,
 	}
 
 
@@ -591,17 +591,22 @@ def test_one_commit_moves_the_py_module_and_its_import(fresh_shop: Path) -> None
 	assert _uncommitted(fresh_shop) == ""
 
 
-# The shop leaves the s off Complaints, so the move is refused.
-def test_a_refused_move_regenerates_nothing(shop: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	def regenerate() -> dict:
-		raise AssertionError("the outputs were regenerated after a refused move")
-
-	monkeypatch.setattr(sync_probe_caches_py_module, "generate_all", regenerate)
-	with _refused(shop, reason="old_path not found"):
-		move_files_py_module.perform_move(
-			old_path=_at("Customer Complaint.mdai"),
-			new_path=_at("Subconcepts/Customer Complaint.mdai"),
-		)
+# The shop files the Fancy Gadget under the Backroom Widget. A check can
+# find the moved TypeScript file from the author's commit alone.
+def test_one_commit_supplies_the_new_typescript_path(fresh_shop: Path, tmp_path: Path) -> None:
+	root = _grove(fresh_shop)
+	old = _at("Subconcepts/Fancy Gadget")
+	new = _at("Subconcepts/Backroom Widget/Subconcepts/Fancy Gadget")
+	(root / new).parent.mkdir(exist_ok=True)
+	before = version_control_py_module.current_commit(root=root)
+	payload = move_files_py_module.perform_move(old_path=old, new_path=new)
+	source = py_lib_py_module.CommittedFiles(root=root)
+	assert payload["committed"] == source.commit
+	assert version_control_py_module.commit_of("HEAD^", root=root) == before
+	ts_module_py_module.write_tsconfig_paths(tmp_path, paths=source.paths)
+	paths = json.loads((tmp_path / ".cache/tsconfig.paths.json").read_bytes())["compilerOptions"]["paths"]
+	assert paths["fancy_gadget_ts_module"] == ["../" + new + "/Fancy Gadget Ts Module.ts"]
+	assert _uncommitted(fresh_shop) == ""
 
 
 # ---------------------------------------------------------------------------
@@ -1035,7 +1040,6 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 			_write(root / path, text=text)
 		_write(grove / _SHOP_SIGN, text="Fancy Gadgets\n")
 		version_control_py_module.commit_paths(["."], message="The shop opens", root=grove)
-		sync_probe_caches_py_module.generate_all()
 		yield root
 
 
