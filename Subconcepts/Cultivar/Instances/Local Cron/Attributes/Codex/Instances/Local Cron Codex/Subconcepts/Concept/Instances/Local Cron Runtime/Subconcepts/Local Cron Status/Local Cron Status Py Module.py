@@ -4,6 +4,7 @@ from typing import Callable
 import local_cron_switch_py_module
 import local_cron_tick_py_module
 import py_lib_py_module
+import install_dependencies_py_module
 
 # A tick starts every minute while the switch is on; tolerate a missed one.
 _ALIVE_WITHIN = timedelta(minutes=3)
@@ -53,6 +54,7 @@ def _schedule_row(sched, *, run: dict | None, now: datetime) -> dict:
 	}
 
 
+@install_dependencies_py_module.using_packages(packages="python")
 def status(
 	*,
 	schedules: list[local_cron_tick_py_module.Schedule] | None = None,
@@ -123,6 +125,7 @@ def _schedule_problem(row: dict, *, alive: bool) -> str | None:
 	return None
 
 
+@install_dependencies_py_module.using_packages(packages="python")
 def problems(
 	*,
 	schedules: list[local_cron_tick_py_module.Schedule] | None = None,

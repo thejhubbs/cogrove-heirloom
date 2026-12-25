@@ -87,6 +87,10 @@ local_cron_switch_py_module.switch_state
 
 dict
 
+### Raises
+
+`InstallDependenciesError` if the Python packages are changing or differ from the commit. See `@Install Dependencies - While Packages Are in Use`.
+
 ---
 
 ## problems
@@ -167,3 +171,7 @@ local_cron_switch_py_module.switch_state
 #### Type
 
 list[str]
+
+### Raises
+
+`InstallDependenciesError` if the Python packages are changing or differ from the commit. See `@Install Dependencies - While Packages Are in Use`.

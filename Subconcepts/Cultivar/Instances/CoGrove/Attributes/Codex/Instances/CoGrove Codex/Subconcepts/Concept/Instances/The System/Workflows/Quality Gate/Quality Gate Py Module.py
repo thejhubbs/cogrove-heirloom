@@ -183,7 +183,7 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 	with heading_hook_py_module.one_scan(shared_files=files.shared):
 		for packages in sorted({name for _, check in planned for name in check.packages}):
 			try:
-				using.enter_context(deps.using_packages(py_bootstrap.GROVE_FOLDER_ROOT, packages=packages))
+				using.enter_context(deps.using_packages(packages=packages))
 			except (OSError, RuntimeError, ValueError) as exc:
 				path = deps.LOCKFILE_NAME if packages == "python" else deps.NODE_LOCKFILE_NAME
 				unavailable[packages] = Finding(path=path, code="packages-unavailable", message=str(exc))

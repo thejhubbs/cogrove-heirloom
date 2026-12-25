@@ -8,9 +8,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable, Protocol
 
-from croniter import croniter
-
 import py_bootstrap
+
+import install_dependencies_py_module
 
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiFile
@@ -89,6 +89,8 @@ def _parse_enabled(raw: str) -> bool:
 	raise ValueError(f"enabled must be `true` or `false`, not {raw.strip()!r}.")
 
 def _parse_schedule(concept: str, *, text: str) -> Schedule:
+	from croniter import croniter
+
 	fields = _parse_cron_schedule(text)
 	if fields is None:
 		raise ValueError("No H2 ending in `Cron Schedule`.")
@@ -226,6 +228,8 @@ def _tail(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 def latest_instant(expr: str, *, now: datetime) -> datetime:
+	from croniter import croniter
+
 	# croniter's get_prev excludes its start instant, so start just past `now`.
 	start = now.replace(microsecond=0) + timedelta(seconds=1)
 	return croniter(expr, start).get_prev(datetime)
@@ -361,6 +365,8 @@ def _run_tick(
 		"invalid": invalid,
 	}
 
+
+@install_dependencies_py_module.using_packages(packages="python")
 def tick(
 	*,
 	now_function: NowFunction = default_now,

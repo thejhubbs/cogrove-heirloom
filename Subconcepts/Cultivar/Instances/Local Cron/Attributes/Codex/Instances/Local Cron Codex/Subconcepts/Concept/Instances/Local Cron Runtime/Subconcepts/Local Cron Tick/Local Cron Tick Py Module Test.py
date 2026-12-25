@@ -9,6 +9,7 @@ import pytest
 
 import py_bootstrap
 
+import install_dependencies_py_module
 import py_cli_py_module
 import py_lib_py_module
 import localdb_connection_py_module
@@ -26,7 +27,7 @@ def _cron_run_schema() -> dict[str, dict]:
 
 
 @pytest.fixture(autouse=True)
-def db(tmp_path, monkeypatch):
+def db(tmp_path, monkeypatch, installed_packages):
 	schema = _cron_run_schema()
 	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: {"cron_run": schema})
@@ -72,6 +73,15 @@ def _seed(concept: str = "Nightly", **values) -> None:
 
 def _outcomes(result: dict) -> list[str]:
 	return [r["outcome"] for r in result["results"]]
+
+
+def test_a_tick_cannot_dispatch_while_the_packages_change(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	dispatch = Dispatch()
+	with install_dependencies_py_module.changing_packages(tmp_path):
+		with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="changing"):
+			_tick(datetime(2026, 10, 30, 9, 0), schedules=[_sched()], dispatch=dispatch)
+	assert dispatch.calls == []
 
 
 def test_a_schedule_that_never_fired_fires_on_its_first_tick() -> None:

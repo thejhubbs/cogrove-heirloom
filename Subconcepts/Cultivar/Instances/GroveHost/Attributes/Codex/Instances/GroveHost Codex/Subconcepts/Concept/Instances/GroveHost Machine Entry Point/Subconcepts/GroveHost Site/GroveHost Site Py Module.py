@@ -436,7 +436,7 @@ def _stop(signum, frame) -> None:
 def serve() -> None:
 	entry = grovehost_machine_entry_point_py_module
 	orchard = entry.heirloom_orchard(py_cli_command="grovehost_site_py_service")
-	with install_dependencies_py_module.using_packages(py_bootstrap.GROVE_FOLDER_ROOT, packages="python") as changing:
+	with install_dependencies_py_module.using_packages(packages="python") as changing:
 		asyncio.run(_read_pages(orchard, changing=changing))
 
 

@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
 			emit_json({"status": "uninstalled", "editor": editor, "extension_id": extension_id})
 			return 0
 		install = _resolved(ide_py_module.install_extension_line(_VSIX))
-		with install_dependencies_py_module.using_packages(py_bootstrap.GROVE_FOLDER_ROOT, packages="npm"):
+		with install_dependencies_py_module.using_packages(packages="npm"):
 			vsce = _require(
 				"vsce",
 				path=str(py_bootstrap.GROVE_FOLDER_ROOT / "node_modules/.bin"),

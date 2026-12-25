@@ -343,5 +343,5 @@ def serve(*, service: str, arguments: Sequence[str], port: int) -> None:
 	_hold_to_declaration(service=service, arguments=arguments)
 	if not _FIRST_OPEN_PORT <= port < _PAST_LAST_PORT:
 		raise ValueError("Expected an assigned port of at least 1024")
-	with install_dependencies_py_module.using_packages(py_bootstrap.GROVE_FOLDER_ROOT, packages="python") as changing:
+	with install_dependencies_py_module.using_packages(packages="python") as changing:
 		asyncio.run(_listen(service=service, arguments=arguments, port=port, changing=changing))

@@ -734,7 +734,8 @@ def _package_lock(root: Path, *, name: str) -> TextIO:
 
 
 @contextmanager
-def using_packages(root: Path, *, packages: str) -> Iterator[Callable[[], bool]]:
+def using_packages(root: Path | None = None, *, packages: str) -> Iterator[Callable[[], bool]]:
+	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
 	# Keep the installation still from the first comparison through the last
 	# import. A service needs to know when to finish and let the writer in.
 	with _package_lock(root, name="packages-changing") as notice, _package_lock(root, name="packages-in-use") as users:

@@ -193,7 +193,7 @@ dict[str, str]
 
 ## using_packages
 
-Within a `with` block, check the installation against this call's commit and keep it in place for the call. Several calls can share it. A service calls the yielded `changing` to learn when to stop taking requests. See `@Install Dependencies - While Packages Are in Use`.
+Use as a decorator or in a `with` block to check the installation against this call's commit and keep it in place for the call. Several calls can share it. A service calls the yielded `changing` to learn when to stop taking requests. See `@Install Dependencies - While Packages Are in Use`.
 
 ### Use
 
@@ -208,13 +208,19 @@ using_packages(
 
 #### root
 
-##### Positional
+##### Description
 
-##### Required
+Defaults to the working folder when the call begins.
+
+##### Positional
 
 ##### Type
 
-Path
+Path | None
+
+##### Default
+
+None
 
 #### packages
 
