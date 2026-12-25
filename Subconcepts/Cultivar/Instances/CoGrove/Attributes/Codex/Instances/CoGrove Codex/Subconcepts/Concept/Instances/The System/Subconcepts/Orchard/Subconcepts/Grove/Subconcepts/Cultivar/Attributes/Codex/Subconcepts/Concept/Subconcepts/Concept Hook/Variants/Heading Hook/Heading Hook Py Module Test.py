@@ -118,6 +118,16 @@ def test_a_missing_provider_is_refused(library: Path) -> None:
 		heading_hook_py_module.collect("`@Post Office - Provides a Heading Hook - Sells Stamps`")
 
 
+def test_supplying_shared_files_for_one_scan_keeps_the_committed_guest_book(library: Path, overdue: list[dict]) -> None:
+	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit(root=library), root=library)
+	del files[_spec(_MAP_ROOM)]
+	files[_GUEST_BOOK] = b"# An uncommitted guest book\n"
+	with heading_hook_py_module.one_scan(shared_files=files):
+		assert heading_hook_py_module.collect(_OVERDUE) == [item for item in overdue if item["concept"] != _MAP_ROOM]
+		assert not heading_hook_py_module.collect(_HOLIDAY)
+	assert heading_hook_py_module.collect(_OVERDUE) == overdue
+
+
 def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
 	read = system_probe_py_module.probe_system
 	calls = []

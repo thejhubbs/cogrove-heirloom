@@ -5,6 +5,8 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -51,19 +53,7 @@ _PIP_BOUND = re.compile(
 _NPM_VERSION = r"v?(?:\d+|[xX*])(?:\.(?:\d+|[xX*])){0,2}(?:-[\w.-]+)?(?:\+[\w.-]+)?"
 _NPM_BOUND = rf"(?:(?:[<>]=?|~>?|=|\^) ?)?{_NPM_VERSION}"
 _NPM_RANGE = re.compile(rf"(?:{_NPM_VERSION} - {_NPM_VERSION}|{_NPM_BOUND}(?: {_NPM_BOUND})*)")
-_NETWORK_MARKERS = (
-	"Name or service not known",
-	"Temporary failure in name resolution",
-	"Network is unreachable",
-	"getaddrinfo failed",
-	"Max retries exceeded",
-	"NewConnectionError",
-	"Failed to establish a new connection",
-	"Connection reset",
-	"Connection aborted",
-	"Read timed out",
-	"timed out",
-)
+_NPM_OPTIONS = ["--include=dev", "--engine-strict", "--no-audit", "--no-fund"]
 
 
 class InstallDependenciesError(RuntimeError):
@@ -370,11 +360,39 @@ def declared_tokens(text: str) -> list[str] | None:
 	return None
 
 
-def _lock_matches(root: Path, *, tokens: list[str]) -> bool:
-	lock = root / LOCKFILE_NAME
-	if not lock.is_file():
-		return False
-	return declared_tokens(lock.read_text(encoding="utf-8")) == tokens
+def _committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
+	try:
+		return source.read_text(source.root / name)
+	except FileNotFoundError as exc:
+		raise InstallDependenciesError(f"{name}, which is missing at {source.commit[:12]}") from exc
+
+
+def _python_pins(text: str, *, declarations: Declarations) -> dict[str, str]:
+	if declared_tokens(text) != requirement_tokens(declarations):
+		raise InstallDependenciesError(
+			f"{LOCKFILE_NAME}, which was resolved from another declared set. "
+			f"Required here: {describe_declarations(declarations)}"
+		)
+	pins = {}
+	for line in text.splitlines():
+		line = line.strip()
+		if not line or line.startswith("#"):
+			continue
+		name, separator, version = line.partition("==")
+		if not separator or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", name) or not re.fullmatch(
+			rf"{_PIP_VERSION}(?:\+[\w.-]+)?", version, re.IGNORECASE
+		):
+			raise InstallDependenciesError(f"{LOCKFILE_NAME} needs one exact version per line, found {line!r}")
+		key = normalize_pip_name(name)
+		if key in pins:
+			raise InstallDependenciesError(f"{LOCKFILE_NAME} names {name} twice")
+		pins[key] = version
+	missing = {normalize_pip_name(item.name) for item in declarations.packages} - pins.keys()
+	if missing:
+		raise InstallDependenciesError(
+			f"{', '.join(sorted(missing))} missing from {LOCKFILE_NAME}. Required here: {describe_declarations(declarations)}"
+		)
+	return pins
 
 
 def _cultivar_name(root: Path) -> str | None:
@@ -463,7 +481,7 @@ def venv_usable(root: Path) -> bool:
 	if home is not None and not Path(home).exists():
 		return False
 	result = subprocess.run(
-		[str(python), "-c", "import sys"],
+		[str(python), "-I", "-c", "import sys"],
 		capture_output=True,
 		text=True,
 	)
@@ -482,12 +500,6 @@ def rerun_with_base_python(
 		)
 	completed = subprocess.run([str(base), str(file), *sys.argv[1:]])
 	return completed.returncode
-
-
-def _delete_venv(root: Path) -> None:
-	venv = root / ".venv"
-	if venv.exists():
-		shutil.rmtree(venv)
 
 
 def _create_venv(root: Path) -> Path:
@@ -525,11 +537,12 @@ def _pip_env(root: Path) -> dict[str, str]:
 
 
 def _run_pip(
-	python: Path, *, args: list[str], root: Path
+	python: Path, *, args: list[str], root: Path, quiet: bool = False
 ) -> subprocess.CompletedProcess[str]:
-	print("pip " + " ".join(args), file=sys.stderr)
+	if not quiet:
+		print("pip " + " ".join(args), file=sys.stderr)
 	result = subprocess.run(
-		[str(python), "-m", "pip", *args],
+		[str(python), "-I", "-m", "pip", *args],
 		cwd=str(root),
 		capture_output=True,
 		text=True,
@@ -537,6 +550,8 @@ def _run_pip(
 		errors="replace",
 		env=_pip_env(root),
 	)
+	if quiet:
+		return result
 	if result.stdout:
 		print(result.stdout, file=sys.stderr, end="")
 		if not result.stdout.endswith("\n"):
@@ -549,28 +564,101 @@ def _run_pip(
 
 
 def _pip_failed(result: subprocess.CompletedProcess[str], *, declarations: Declarations) -> str:
-	detail = ((result.stderr or "") + "\n" + (result.stdout or "")).strip()
+	detail = ((result.stdout or "") + "\n" + (result.stderr or "")).strip()
 	if len(detail) > 8000:
 		detail = detail[-8000:]
 	who = describe_declarations(declarations)
 	return f"pip install failed.\n{detail}\nDeclared by: {who}"
 
 
-def _is_network_failure(result: subprocess.CompletedProcess[str]) -> bool:
-	output = (result.stderr or "") + (result.stdout or "")
-	return any(marker in output for marker in _NETWORK_MARKERS)
+def _distribution_versions(python: Path) -> dict[str, str]:
+	# Ask the target Python in isolation. Import names need not be distribution
+	# names, and importing a package could run its code.
+	result = subprocess.run(
+		[str(python), "-I", "-c", (
+			"import importlib.metadata, json; "
+			"print(json.dumps({d.name: d.version for d in importlib.metadata.distributions() if d.name}))"
+		)],
+		capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=20,
+	)
+	if result.returncode:
+		raise InstallDependenciesError((result.stderr or f"{python} exited {result.returncode}").strip())
+	return {
+		normalize_pip_name(name): version
+		for name, version in json.loads(result.stdout).items()
+	}
+
+
+def _python_problem(root: Path, *, pins: dict[str, str], declarations: Declarations) -> str | None:
+	python = venv_python(root)
+	if python is None or not venv_usable(root):
+		reason = "no .venv" if python is None else ".venv Python will not start"
+		required = ", ".join(
+			f"{item.name}=={pins[normalize_pip_name(item.name)]} ({item.path})" for item in declarations.packages
+		)
+		return f"{reason}. Required here: {required}" if required else reason
+	present = _distribution_versions(python)
+	# A new virtual environment supplies pip. Any other extra could hide an
+	# indirect requirement that the author left out of requirements.lock.
+	problems = []
+	for name in sorted(pins.keys() | (present.keys() - {"pip"})):
+		if name not in present:
+			problem = f"missing from .venv, locked at {pins[name]}"
+		elif name not in pins:
+			problem = f"installed at {present[name]}, missing from {LOCKFILE_NAME}"
+		elif present[name] != pins[name]:
+			problem = f"installed at {present[name]}, locked at {pins[name]}"
+		else:
+			continue
+		files = [item.path for item in declarations.packages if normalize_pip_name(item.name) == name]
+		problems.append(f"{name} {problem}" + (f" ({', '.join(dict.fromkeys(files))})" if files else ""))
+	if problems:
+		return ", ".join(problems)
+	# The names and versions agree. Ask pip about the ranges and the
+	# requirements of the packages themselves without fetching anything.
+	return _pip_problem(root, python=python, pins=pins, declarations=declarations)
+
+
+def _pip_problem(root: Path, *, python: Path, pins: dict[str, str], declarations: Declarations) -> str | None:
+	tokens = requirement_tokens(declarations)
+	if tokens:
+		check = _run_pip(
+			python, root=root, quiet=True,
+			args=["install", "--dry-run", "--no-index", "--no-deps", "--quiet", *tokens, *_exact(pins)],
+		)
+		if check.returncode:
+			return _pip_failed(check, declarations=declarations)
+	check = _run_pip(python, root=root, quiet=True, args=["check"])
+	if check.returncode:
+		return f"pip check failed for {LOCKFILE_NAME}: {(check.stdout + check.stderr).strip()}"
+	return None
+
+
+def _exact(pins: dict[str, str]) -> list[str]:
+	return [f"{name}=={version}" for name, version in pins.items()]
+
+
+def _install_python(root: Path, *, pins: dict[str, str], declarations: Declarations) -> None:
+	python = _create_venv(root)
+	if pins:
+		result = _run_pip(
+			python, args=["install", "--require-virtualenv", "--no-deps", *_exact(pins)], root=root,
+		)
+		if result.returncode:
+			raise InstallDependenciesError(_pip_failed(result, declarations=declarations))
+	if problem := _python_problem(root, pins=pins, declarations=declarations):
+		raise InstallDependenciesError(problem)
 
 
 # ---------------------------------------------------------------------------
 # Install
 # ---------------------------------------------------------------------------
 
-def _install_launcher(root: Path) -> None:
+def _install_launcher(source: py_lib_py_module.CommittedFiles) -> None:
 	# A timer or service can start while this install runs, long after the
 	# call that set it up has gone. Replace the whole file in one step.
-	launcher = root / ".venv/bin/pycli_launcher.py"
-	source = py_lib_py_module.CommittedFiles(root=root)
-	data = source.read_text(root / launcher.name).encode("utf-8")
+	launcher = source.root / ".venv/bin/pycli_launcher.py"
+	data = source.read_text(source.root / launcher.name).encode("utf-8")
 	if not launcher.is_symlink() and launcher.is_file() and launcher.read_bytes() == data:
 		return
 	with TemporaryDirectory(dir=launcher.parent) as staging:
@@ -579,102 +667,204 @@ def _install_launcher(root: Path) -> None:
 		copy.replace(launcher)
 
 
+def _resolution_needed(packages: str, *, detail: str, declarations: Declarations) -> str:
+	if packages == _NPM:
+		detail = _node_detail(detail, declarations=declarations)
+	return f"{detail}. Have the author run pycli install_dependencies_py_script --resolve {packages} and commit the choices."
+
+
+def _node_detail(detail: str, *, declarations: Declarations, pins: dict | None = None) -> str:
+	files = [item for item in declarations.npm_packages if item.name in detail]
+	if not files:
+		files = declarations.npm_packages
+	versions = {path.removeprefix("node_modules/"): item["version"] for path, item in (pins or {}).items()}
+	who = ", ".join(f"{item.name}@{versions.get(item.name, item.specifier or '*')} ({item.path})" for item in files)
+	return f"{detail}. Required here: {who}" if who else detail
+
+
+def verify_packages(root: Path, *, packages: str, declarations: Declarations) -> None:
+	source = py_lib_py_module.CommittedFiles(root=root)
+	if packages == _PYTHON:
+		try:
+			pins = _python_pins(_committed(source, name=LOCKFILE_NAME), declarations=declarations)
+		except InstallDependenciesError as exc:
+			raise InstallDependenciesError(_resolution_needed(packages, detail=str(exc), declarations=declarations)) from exc
+		problem = _python_problem(root, pins=pins, declarations=declarations)
+	elif packages == _NPM:
+		with TemporaryDirectory() as directory:
+			folder = Path(directory)
+			try:
+				pins = _node_pins(folder, source=source, declarations=declarations)
+			except InstallDependenciesError as exc:
+				raise InstallDependenciesError(_resolution_needed(packages, detail=str(exc), declarations=declarations)) from exc
+			problem = _installed_node_problem(root, folder=folder, pins=pins)
+			if problem:
+				problem = _node_detail(problem, declarations=declarations, pins=pins)
+	else:
+		raise ValueError(f"Expected python or npm, got {packages!r}")
+	if problem:
+		raise InstallDependenciesError(problem)
+
+
+@contextmanager
+def _replacing(path: Path, *, folder: Path) -> Iterator[None]:
+	# venv launchers keep absolute paths. Build at the final name and put
+	# the previous installation back if either package manager refuses.
+	previous = folder / ("previous-" + path.name)
+	if path.exists() or path.is_symlink():
+		path.rename(previous)
+	try:
+		yield
+	except BaseException:
+		if path.exists() or path.is_symlink():
+			path.rename(folder / ("failed-" + path.name))
+		if previous.exists() or previous.is_symlink():
+			previous.rename(path)
+		raise
+
+
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
 	with heading_hook_py_module.one_scan():
 		declarations = collect_declarations(root)
-	tokens = requirement_tokens(declarations)
-	# Check the npm ranges, extension IDs and Keep Searchable lines before writing anything.
 	ranges = npm_ranges(declarations)
 	extension_ids = [item.name for item in declared_ide_extensions(declarations)]
 	_refuse_unfenced_keep_searchable(root, declarations=declarations)
 	floors = _floors(declarations)
-	package_json_text = _package_json_text(ranges, floors=floors)
 	heirloom = _in_heirloom(root)
+	source = py_lib_py_module.CommittedFiles(root=root)
+	problems = []
 	if heirloom:
-		# Before anything is written, and before any start under the base Python.
-		_refuse_tracked_writes(
-			root, declarations=declarations, tokens=tokens, package_json_text=package_json_text, floors=floors
+		problems.extend(
+			f"{name}, which the declarations change"
+			for name in [
+				*_stale_ignore_files(root, declarations=declarations),
+				*_stale_version_files(root, floors=floors),
+			]
 		)
-	if _running_in_venv(root) and (
-		not _lock_matches(root, tokens=tokens) or not venv_usable(root)
-	):
-		raise NeedsBasePython()
-	# Before pip, which can fail on the network: the ignore files and the
-	# version files need nothing but the declarations.
-	ignore_files_written = _write_ignore_files(root, declarations=declarations)
-	version_files_written = _write_version_files(root, floors=floors)
-	recommended_extensions_written = not heirloom and _recommend(root, extension_ids=extension_ids) is not None
-	sync_probe_caches_py_module.write_tsconfig_paths(root, paths=py_lib_py_module.CommittedFiles(root=root).paths)
-	mode = "lock"
-	if _lock_matches(root, tokens=tokens):
-		if not venv_usable(root):
-			_delete_venv(root)
-		python = venv_python(root)
-		if python is None:
-			python = _create_venv(root)
-		if not _install_lock(root, python=python, declarations=declarations, heirloom=heirloom):
-			if _running_in_venv(root):
-				raise NeedsBasePython()
-			_fresh(root, declarations=declarations, tokens=tokens)
-			mode = "fresh"
-	else:
-		_fresh(root, declarations=declarations, tokens=tokens)
-		mode = "fresh"
-	_install_launcher(root)
-	package_json_written = _write_package_json(root, text=package_json_text)
-	_run_npm(root, args=_NPM_INSTALL_LOCKED if heirloom else _NPM_INSTALL)
+	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
+		folder = Path(directory)
+		try:
+			python_pins = _python_pins(_committed(source, name=LOCKFILE_NAME), declarations=declarations)
+		except InstallDependenciesError as exc:
+			problems.append(_resolution_needed(_PYTHON, detail=str(exc), declarations=declarations))
+		try:
+			node_pins = _node_pins(folder, source=source, declarations=declarations)
+		except InstallDependenciesError as exc:
+			problems.append(_resolution_needed(_NPM, detail=str(exc), declarations=declarations))
+		if problems:
+			raise InstallDependenciesError(" ".join(problems) + " The install has written nothing.")
+		rebuild = _python_problem(root, pins=python_pins, declarations=declarations)
+		if rebuild and _running_in_venv(root):
+			raise NeedsBasePython()
+		ignore_files_written = _write_ignore_files(root, declarations=declarations)
+		version_files_written = _write_version_files(root, floors=floors)
+		recommended_extensions_written = not heirloom and _recommend(root, extension_ids=extension_ids) is not None
+		sync_probe_caches_py_module.write_tsconfig_paths(root, paths=source.paths)
+		update_node = _installed_node_problem(root, folder=folder, pins=node_pins)
+		if update_node:
+			_run_npm(folder, args=["ci", *_NPM_OPTIONS])
+			if problem := _node_problem(folder, pins=node_pins):
+				raise InstallDependenciesError(_node_detail(problem, declarations=declarations, pins=node_pins))
+		with ExitStack() as replacing:
+			if rebuild:
+				replacing.enter_context(_replacing(root / ".venv", folder=folder))
+				_install_python(root, pins=python_pins, declarations=declarations)
+			_install_launcher(source)
+			if update_node:
+				replacing.enter_context(_replacing(root / "node_modules", folder=folder))
+				(folder / "node_modules").mkdir(exist_ok=True)
+				(folder / "node_modules").rename(root / "node_modules")
 	return {
-		"mode": mode,
+		"mode": "lock",
 		"lockfile": LOCKFILE_NAME,
 		"venv": ".venv",
-		"declared": tokens,
+		"declared": requirement_tokens(declarations),
 		"ignore_files_written": ignore_files_written,
 		"version_files_written": version_files_written,
 		"recommended_extensions_written": recommended_extensions_written,
 		"npm_declared": ranges,
-		"package_json_written": package_json_written,
+		"package_json_written": False,
 	}
 
 
-def _install_lock(
-	root: Path, *, python: Path, declarations: Declarations, heirloom: bool
-) -> bool:
-	result = _run_pip(
-		python,
-		args=["install", "--require-virtualenv", "-r", str(root / LOCKFILE_NAME)],
-		root=root,
-	)
-	if result.returncode == 0:
-		return True
-	if _is_network_failure(result):
-		raise InstallDependenciesError(_pip_failed(result, declarations=declarations))
-	if heirloom:
-		# Resolving the set again would write a lockfile the `@Heirloom` tracks.
-		raise InstallDependenciesError(
-			f"pip will not install {LOCKFILE_NAME} on this `@Machine`, and an `@Heirloom` keeps "
-			f"{LOCKFILE_NAME} as cloned, so the set is not resolved again here and "
-			f"{LOCKFILE_NAME} is kept.\n" + _pip_failed(result, declarations=declarations)
-		)
-	(root / LOCKFILE_NAME).unlink(missing_ok=True)
-	return False
+
+# ---------------------------------------------------------------------------
+# Choosing package versions
+# ---------------------------------------------------------------------------
+
+def _saved_shared_files(root: Path) -> dict[str, bytes]:
+	files = {}
+	for path in version_control_py_module.listed_paths(under=py_bootstrap.CULTIVAR_INSTANCES, root=root):
+		if not path.endswith(".mdai") or py_lib_py_module.is_artifact_path(path):
+			continue
+		file = root / path
+		if file.is_symlink():
+			raise InstallDependenciesError(f"Cannot resolve from a symbolic link: {path}")
+		if file.is_file():
+			files[path] = file.read_bytes()
+	return files
 
 
-def _fresh(root: Path, *, declarations: Declarations, tokens: list[str]) -> None:
-	_delete_venv(root)
-	python = _create_venv(root)
+def _resolve_python(folder: Path, *, declarations: Declarations) -> None:
+	tokens = requirement_tokens(declarations)
+	python = _create_venv(folder)
 	if tokens:
-		result = _run_pip(
-			python,
-			args=["install", "--require-virtualenv", *tokens],
-			root=root,
-		)
-		if result.returncode != 0:
+		result = _run_pip(python, args=["install", "--require-virtualenv", *tokens], root=folder)
+		if result.returncode:
 			raise InstallDependenciesError(_pip_failed(result, declarations=declarations))
-	freeze = _run_pip(python, args=["freeze"], root=root)
-	if freeze.returncode != 0:
+	freeze = _run_pip(python, args=["freeze"], root=folder)
+	if freeze.returncode:
 		raise InstallDependenciesError(_pip_failed(freeze, declarations=declarations))
-	_write_lock(root, tokens=tokens, freeze=freeze.stdout)
+	_write_lock(folder, tokens=tokens, freeze=freeze.stdout)
+	pins = _python_pins((folder / LOCKFILE_NAME).read_text(encoding="utf-8"), declarations=declarations)
+	if problem := _python_problem(folder, pins=pins, declarations=declarations):
+		raise InstallDependenciesError(problem)
+
+
+def _protect_drafts(source: py_lib_py_module.CommittedFiles, *, names: list[str]) -> None:
+	for name in names:
+		path = source.root / name
+		held = source.read_text(path).encode("utf-8") if name in source.paths else None
+		if path.is_symlink() or path.is_dir() or (path.read_bytes() if path.is_file() else None) != held:
+			raise InstallDependenciesError(f"{name} has uncommitted changes. Resolve would replace them.")
+
+
+def resolve(root: Path | None = None, *, packages: str) -> dict:
+	root = _root(root)
+	if packages not in (_PYTHON, _NPM, "both"):
+		raise InstallDependenciesError("Choose --resolve python, npm or both")
+	if _in_heirloom(root):
+		raise InstallDependenciesError("Resolve in the author’s `@Grove`. An `@Heirloom` takes the committed versions.")
+	source = py_lib_py_module.CommittedFiles(root=root)
+	names = []
+	if packages != _NPM:
+		names.append(LOCKFILE_NAME)
+	if packages != _PYTHON:
+		names.extend([NODE_PACKAGE_FILE_NAME, NODE_LOCKFILE_NAME])
+	_protect_drafts(source, names=names)
+	with heading_hook_py_module.one_scan(shared_files=_saved_shared_files(root)):
+		declarations = collect_declarations(root)
+	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
+		folder = Path(directory)
+		if LOCKFILE_NAME in names:
+			_resolve_python(folder, declarations=declarations)
+		if NODE_LOCKFILE_NAME in names:
+			_write_package_json(folder, text=_package_json_text(npm_ranges(declarations), floors=_floors(declarations)))
+			if NODE_LOCKFILE_NAME in source.paths:
+				(folder / NODE_LOCKFILE_NAME).write_text(_committed(source, name=NODE_LOCKFILE_NAME), encoding="utf-8")
+			_run_npm(folder, args=["install", "--package-lock-only", "--ignore-scripts", *_NPM_OPTIONS])
+			_read_node_lock(folder)
+		# Resolution can take a while. Check for edits again before replacing
+		# any file, and only write once both choices have succeeded.
+		_protect_drafts(source, names=names)
+		written = []
+		for name in names:
+			path = root / name
+			if not path.is_file() or path.read_bytes() != (folder / name).read_bytes():
+				(folder / name).replace(path)
+				written.append(name)
+	return {"mode": "resolve", "packages": packages, "files_written": written}
 
 
 def _root(root: Path | None) -> Path:
@@ -806,19 +996,6 @@ def _recommend(root: Path, *, extension_ids: list[str]) -> str | None:
 # any name.
 _PACKAGE_JSON_HEAD = {"name": "grove", "private": True, "type": "module"}
 _ANY_VERSION = "*"
-# The audit is the `@Ts Gate`'s to run.
-# `--engine-strict` refuses a node or npm below the floor `engines` gives, so
-# no older npm writes package-lock.json.
-_NPM_INSTALL = ["install", "--engine-strict", "--no-audit", "--no-fund"]
-# Once `_lock_problem` finds none, exactly what package-lock.json locks. With
-# `--no-save` npm writes neither package.json nor package-lock.json, whatever
-# its version, and unlike `npm ci` it leaves a `node_modules/` that is already
-# up to date as it is.
-_NPM_INSTALL_LOCKED = ["install", "--no-save", "--engine-strict", "--no-audit", "--no-fund"]
-# Reads package.json and package-lock.json alone, and writes nothing.
-_NPM_LS_LOCK = ["ls", "--all", "--package-lock-only", "--json"]
-
-
 def npm_ranges(declarations: Declarations) -> dict[str, str]:
 	given: dict[str, list[_PackageDeclaration]] = {}
 	for package in declarations.npm_packages:
@@ -877,33 +1054,96 @@ def _npm() -> str:
 	return npm
 
 
-def _lock_problem(root: Path) -> str | None:
-	# npm judges whether package-lock.json locks what package.json asks for:
-	# each package there, at a version its range allows.
+def _npm_tree(folder: Path, *, locked: bool) -> dict:
+	args = ["ls", "--all", "--include=dev", "--json", "--package-lock-only" if locked else "--long"]
 	result = subprocess.run(
-		[_npm(), *_NPM_LS_LOCK],
-		cwd=str(root),
-		capture_output=True,
-		text=True,
-		encoding="utf-8",
-		errors="replace",
-		stdin=subprocess.DEVNULL,
+		[_npm(), *args], cwd=str(folder), capture_output=True, text=True,
+		encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
 	)
-	if result.returncode == 0:
-		return None
 	try:
-		answer = json.loads(result.stdout)
+		tree = json.loads(result.stdout)
 	except json.JSONDecodeError:
-		answer = None
-	answer = answer if isinstance(answer, dict) else {}
-	problems = answer.get("problems") or []
-	if problems:
-		more = f", and {len(problems) - 1} more" if len(problems) > 1 else ""
-		return f"npm ls finds {problems[0]}{more}"
-	error = answer.get("error")
-	summary = error.get("summary") if isinstance(error, dict) else None
-	said = summary or (result.stderr or result.stdout).strip()[-500:]
-	return f"npm ls exits {result.returncode}: {said}" if said else f"npm ls exits {result.returncode}"
+		tree = None
+	if not isinstance(tree, dict):
+		raise InstallDependenciesError(f"npm ls exits {result.returncode}: {result.stderr.strip()[-500:] or 'no tree'}")
+	issues = tree.get("problems") or []
+	if issues:
+		more = f", and {len(issues) - 1} more" if len(issues) > 1 else ""
+		raise InstallDependenciesError(f"npm ls finds {issues[0].replace(str(folder) + '/', '')}{more}")
+	if result.returncode:
+		raise InstallDependenciesError(f"npm ls exits {result.returncode}: {result.stderr.strip()[-500:] or 'no details'}")
+	return tree
+
+
+def _node_pins(folder: Path, *, source: py_lib_py_module.CommittedFiles, declarations: Declarations) -> dict:
+	manifest = _committed(source, name=NODE_PACKAGE_FILE_NAME)
+	if manifest != _package_json_text(npm_ranges(declarations), floors=_floors(declarations)):
+		raise InstallDependenciesError(f"{NODE_PACKAGE_FILE_NAME}, which the declarations change")
+	lock = _committed(source, name=NODE_LOCKFILE_NAME)
+	(folder / NODE_PACKAGE_FILE_NAME).write_text(manifest, encoding="utf-8")
+	(folder / NODE_LOCKFILE_NAME).write_text(lock, encoding="utf-8")
+	return _read_node_lock(folder)
+
+
+def _read_node_lock(folder: Path) -> dict:
+	manifest = json.loads((folder / NODE_PACKAGE_FILE_NAME).read_bytes())
+	try:
+		packages = json.loads((folder / NODE_LOCKFILE_NAME).read_bytes())["packages"]
+		entry = packages[""]
+		if any(entry.get(key, {}) != manifest.get(key, {}) for key in ("name", "devDependencies", "engines")):
+			raise InstallDependenciesError(f"{NODE_LOCKFILE_NAME} was resolved from a different {NODE_PACKAGE_FILE_NAME}")
+		del packages[""]
+		if any(not isinstance(item, dict) or not item.get("version") for item in packages.values()):
+			raise InstallDependenciesError(f"{NODE_LOCKFILE_NAME} needs a version for every package")
+	except (KeyError, TypeError, AttributeError, ValueError) as exc:
+		raise InstallDependenciesError(f"Could not read {NODE_LOCKFILE_NAME}: {exc}") from exc
+	try:
+		_npm_tree(folder, locked=True)
+	except InstallDependenciesError as exc:
+		raise InstallDependenciesError(
+			f"{NODE_LOCKFILE_NAME}, which does not lock what {NODE_PACKAGE_FILE_NAME} asks for ({exc})"
+		) from exc
+	return packages
+
+
+def _node_problem(folder: Path, *, pins: dict) -> str | None:
+	# npm knows which optional packages apply here. The same name may have
+	# several versions in different folders, so match by installation path.
+	try:
+		tree = _npm_tree(folder, locked=False)
+	except InstallDependenciesError as exc:
+		return str(exc)
+	present = {}
+
+	def visit(node: dict) -> None:
+		for item in node.get("dependencies", {}).values():
+			if item.get("version") and item.get("path"):
+				present[Path(item["path"]).relative_to(folder).as_posix()] = item["version"]
+			visit(item)
+
+	visit(tree)
+	problems = []
+	for path in sorted(pins.keys() | present.keys()):
+		if path not in pins:
+			problems.append(f"{path} installed at {present[path]}, missing from {NODE_LOCKFILE_NAME}")
+		elif path not in present:
+			if not pins[path].get("optional"):
+				problems.append(f"{path} missing, locked at {pins[path]['version']}")
+		elif present[path] != pins[path]["version"]:
+			problems.append(f"{path} installed at {present[path]}, locked at {pins[path]['version']}")
+	return ", ".join(problems) or None
+
+
+def _installed_node_problem(root: Path, *, folder: Path, pins: dict) -> str | None:
+	# Only ls gets this link. ci always starts in a folder of its own.
+	link = folder / "node_modules"
+	if not (root / link.name).is_dir():
+		return "no node_modules/" if pins else None
+	link.symlink_to((root / link.name).absolute(), target_is_directory=True)
+	try:
+		return _node_problem(folder, pins=pins)
+	finally:
+		link.unlink()
 
 
 def _run_npm(root: Path, *, args: list[str]) -> None:
@@ -923,7 +1163,7 @@ def _run_npm(root: Path, *, args: list[str]) -> None:
 	if output:
 		print(output, file=sys.stderr, end="" if output.endswith("\n") else "\n")
 	if result.returncode != 0:
-		raise InstallDependenciesError(f"{command_line} failed in {root}: {output.strip()[-2000:]}")
+		raise InstallDependenciesError(f"{command_line} failed: {output.strip()[-2000:]}")
 
 
 # ---------------------------------------------------------------------------
@@ -937,58 +1177,3 @@ def _in_heirloom(root: Path) -> bool:
 		# An `@Heirloom` is a clone, so a folder with no repository is none.
 		return False
 	return place == orchard_py_module.HEIRLOOM_GROVE
-
-
-def _tracked_writes(
-	root: Path,
-	*,
-	declarations: Declarations,
-	tokens: list[str],
-	package_json_text: str,
-	floors: dict[str, tuple[int, ...]],
-) -> list[str]:
-	# Each tracked file that the install would have to write, and why.
-	found = [
-		f"{name}, which the declarations change"
-		for name in [
-			*_stale_ignore_files(root, declarations=declarations),
-			*_stale_version_files(root, floors=floors),
-		]
-	]
-	if not (root / LOCKFILE_NAME).is_file():
-		found.append(f"{LOCKFILE_NAME}, which is missing")
-	elif not _lock_matches(root, tokens=tokens):
-		found.append(f"{LOCKFILE_NAME}, which was resolved from another declared set")
-	if _package_json_stale(root, text=package_json_text):
-		# npm reads package.json as it stands, so package-lock.json is judged
-		# against it only once it is the one the declarations write.
-		found.append(f"{NODE_PACKAGE_FILE_NAME}, which the declarations change")
-		return found
-	if not (root / NODE_LOCKFILE_NAME).is_file():
-		found.append(f"{NODE_LOCKFILE_NAME}, which is missing")
-		return found
-	problem = _lock_problem(root)
-	if problem is not None:
-		found.append(
-			f"{NODE_LOCKFILE_NAME}, which does not lock what {NODE_PACKAGE_FILE_NAME} asks for ({problem})"
-		)
-	return found
-
-
-def _refuse_tracked_writes(
-	root: Path,
-	*,
-	declarations: Declarations,
-	tokens: list[str],
-	package_json_text: str,
-	floors: dict[str, tuple[int, ...]],
-) -> None:
-	found = _tracked_writes(
-		root, declarations=declarations, tokens=tokens, package_json_text=package_json_text, floors=floors
-	)
-	if found:
-		raise InstallDependenciesError(
-			"An `@Heirloom` keeps each tracked file as cloned, and the install would have to write "
-			+ "; ".join(found)
-			+ ". The install has written nothing."
-		)

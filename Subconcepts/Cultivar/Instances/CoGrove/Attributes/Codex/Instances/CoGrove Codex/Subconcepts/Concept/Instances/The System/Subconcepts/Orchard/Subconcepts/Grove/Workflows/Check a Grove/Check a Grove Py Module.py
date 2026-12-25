@@ -1,4 +1,3 @@
-import json
 import os
 import re
 import shutil
@@ -48,9 +47,6 @@ _VERSION_RE = re.compile(r"\d+(?:\.\d+)*")
 _VENV_MODULE = "ensurepip"
 _VERSION_SECONDS = 20
 _SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
-# The whole tree: without `--all`, npm reads only the packages `package.json`
-# names, and misses one they need that is gone.
-_NPM_LS = ("ls", "--all", "--json")
 
 
 def _result(name: str, *, status: str, detail: str) -> dict:
@@ -313,68 +309,17 @@ def _check_commit_identity(root: Path) -> dict:
 	return _result(f"{_SYSTEM} identity", status=_OK if ready else _FAIL, detail=detail)
 
 
-def _distribution_versions(python: Path) -> dict[str, str]:
-	# Ask the target Python in isolation. Import names need not be distribution
-	# names, and importing a package could run its code.
-	result = subprocess.run(
-		[str(python), "-I", "-c", (
-			"import importlib.metadata, json; "
-			"print(json.dumps({d.name: d.version for d in importlib.metadata.distributions() if d.name}))"
-		)],
-		capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=_VERSION_SECONDS,
-	)
-	if result.returncode:
-		raise RuntimeError((result.stderr or f"{python} exited {result.returncode}").strip())
-	return {
-		install_dependencies_py_module.normalize_pip_name(name): version
-		for name, version in json.loads(result.stdout).items()
-	}
-
-
 def _check_venv(root: Path) -> dict:
 	declarations = install_dependencies_py_module.collect_declarations(root)
 	tokens = install_dependencies_py_module.requirement_tokens(declarations)
-	paths: dict[str, list[str]] = {}
-	normalize = install_dependencies_py_module.normalize_pip_name
-	for package in declarations.packages:
-		paths.setdefault(normalize(package.name), []).append(package.path)
 
 	def problem(detail: str, *, status: str = _FAIL) -> dict:
 		return _result("venv", status=status, detail=f"{detail}; run {_before_install('install_dependencies_py_script')}")
 
-	python = install_dependencies_py_module.venv_python(root)
-	if python is None or not install_dependencies_py_module.venv_usable(root):
-		missing = "no .venv" if python is None else ".venv Python will not start"
-		return problem(f"{missing}. Required here: {install_dependencies_py_module.describe_declarations(declarations)}" if paths else missing)
-
-	lock = root / install_dependencies_py_module.LOCKFILE_NAME
-	text = lock.read_text(encoding="utf-8") if lock.is_file() else ""
-	locked = install_dependencies_py_module.declared_tokens(text)
-	if locked != tokens:
-		reason = "requirements.lock was resolved from a different declared set" if text else "no requirements.lock"
-		if not paths:
-			return problem(reason, status=_WARN)
-		return problem(f"{reason}. Required here: {install_dependencies_py_module.describe_declarations(declarations)}")
-
-	pins = {}
-	for line in text.splitlines():
-		name, separator, version = line.partition("==")
-		if separator and not name.startswith("#"):
-			pins[normalize(name.strip())] = version.strip()
-	present = _distribution_versions(python) if paths else {}
-	problems = []
-	for name, files in sorted(paths.items()):
-		if name not in present:
-			detail = "missing from .venv"
-		elif name not in pins:
-			detail = "missing from requirements.lock"
-		elif present[name] != pins[name]:
-			detail = f"installed at {present[name]}, locked at {pins[name]}"
-		else:
-			continue
-		problems.append(f"{name} {detail} ({', '.join(dict.fromkeys(files))})")
-	if problems:
-		return problem("; ".join(problems))
+	try:
+		install_dependencies_py_module.verify_packages(root, packages="python", declarations=declarations)
+	except install_dependencies_py_module.InstallDependenciesError as exc:
+		return problem(str(exc))
 	local = root / ".venv/bin/pycli_launcher.py"
 	if not local.is_file() or local.is_symlink():
 		return problem(f"{local} is missing or is a symbolic link", status=_WARN)
@@ -423,72 +368,15 @@ def _check_probe_caches(root: Path) -> dict:
 def _check_node_modules(root: Path) -> dict:
 	name = "node modules"
 	declarations = install_dependencies_py_module.collect_declarations(root)
-	ranges = install_dependencies_py_module.npm_ranges(declarations)
-	paths: dict[str, list[str]] = {}
-	for package in declarations.npm_packages:
-		paths.setdefault(package.name, []).append(package.path)
-
-	def problem(detail: str, *, status: str = _FAIL) -> dict:
-		return _result(name, status=status, detail=f"{detail}; run {_before_install('install_dependencies_py_script')}")
-
-	manifest = root / install_dependencies_py_module.NODE_PACKAGE_FILE_NAME
-	if not manifest.is_file() and not ranges:
-		return problem("no package.json", status=_WARN)
-	try:
-		package_json = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
-	except json.JSONDecodeError as exc:
-		return problem(f"Could not read package.json: {exc}")
-	given = package_json.get("devDependencies", {}) if isinstance(package_json, dict) else None
-	if not isinstance(given, dict):
-		return problem("Invalid devDependencies in package.json")
-	problems = []
-	for package_name, expected in ranges.items():
-		if given.get(package_name) != expected:
-			problems.append(
-				f"package.json needs {package_name}@{expected} ({', '.join(dict.fromkeys(paths[package_name]))})"
-			)
-	extra = sorted(given.keys() - ranges.keys())
-	if extra:
-		problems.append(f"package.json still declares {', '.join(extra)}")
-
-	npm = shutil.which("npm")
-	if npm is None:
-		if problems:
-			return problem("; ".join(problems))
+	if shutil.which("npm") is None:
 		return _result(
 			name, status=_WARN, detail="npm is not on PATH. Rerun the check where npm can inspect node_modules/"
 		)
-	if not manifest.is_file():
-		return problem("; ".join(problems))
-	result = subprocess.run(
-		[npm, *_NPM_LS], cwd=str(root), capture_output=True, text=True,
-		encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
-	)
 	try:
-		tree = json.loads(result.stdout)
-	except json.JSONDecodeError:
-		tree = None
-	if not isinstance(tree, dict):
-		return problem("; ".join([*problems, f"npm ls exits {result.returncode} and names no problem"]))
-	installed = tree.get("dependencies") or {}
-	for package_name, expected in ranges.items():
-		if given.get(package_name) != expected:
-			continue
-		item = installed.get(package_name) if isinstance(installed, dict) else None
-		if not isinstance(item, dict) or not item.get("version") or item.get("missing") or item.get("invalid"):
-			problems.append(
-				f"{package_name}@{expected} missing or incompatible in node_modules/ "
-				f"({', '.join(dict.fromkeys(paths[package_name]))})"
-			)
-	issues = tree.get("problems") or []
-	if issues:
-		more = f", and {len(issues) - 1} more" if len(issues) > 1 else ""
-		problems.append(f"npm ls finds {issues[0]}{more}")
-	elif result.returncode != 0:
-		problems.append(f"npm ls exits {result.returncode} and names no problem")
-	if problems:
-		return problem("; ".join(problems))
-	return _result(name, status=_OK, detail="npm ls finds node_modules/ in line with package.json")
+		install_dependencies_py_module.verify_packages(root, packages="npm", declarations=declarations)
+	except install_dependencies_py_module.InstallDependenciesError as exc:
+		return _result(name, status=_FAIL, detail=f"{exc}. Run {_before_install('install_dependencies_py_script')}")
+	return _result(name, status=_OK, detail="node_modules/ matches the committed package-lock.json")
 
 
 def _contribution(section: dict, *, root: Path, environ: Mapping[str, str], on_error: str) -> tuple[str, str]:

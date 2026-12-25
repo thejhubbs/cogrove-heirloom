@@ -1,30 +1,42 @@
 # Install Dependencies
 
-Bring the `@Grove` in line with its declarations: write `.gitignore`, `.ignore`, `package.json`, `.nvmrc`, `.python-version` and `@IDE - Recommended Extensions` whole from them, write the floor of python into `pyproject.toml`, and install the declared Python packages into `.venv` and the declared npm packages into `node_modules/`.
+Install the Python and npm versions chosen in this commit. The author makes those choices under `## Choosing Versions`.
 
 ---
 
 ## Whatever Changed
 
-A run where nothing changed is quick, and changes no file: pip finds each locked package in place, and npm finds `node_modules/` up to date. No caller needs to know which files change what the install does.
+One `@Grove` keeps one `.venv` and one `node_modules/`. A change to a page needs no new packages. An install that finds the chosen versions in place leaves them there.
+
+---
+
+## Choosing Versions
+
+The ranges under `@Dependency - Provides a Heading Hook - Depends On` tell the author which versions to try. The lockfiles tell every `@Grove` which versions the author chose.
+
+Save the declarations. Run `pycli install_dependencies_py_script --resolve python` for `requirements.lock`, `--resolve npm` for `package.json` and `package-lock.json`, or `--resolve both` for all three. Resolution takes place in a temporary folder. pip starts with an empty environment. npm starts with the committed lock when there is one, so a change to one requirement can keep the other choices. The declarations come from the saved shared files and the current commit of `@Artifact History`. The program making the choice still runs from its commit.
+
+Review the changed files, including the versions of packages needed by other packages. Use `@Commit a Writeset` to commit the declarations, the choices and their tests together. Then run `@Install Dependencies` and `@Check a Grove`.
+
+Resolution leaves the working installation alone. It refuses to replace a draft of a selected file. If either choice fails, neither is written.
 
 ---
 
 ## Lockfile
 
-`requirements.lock` at the `@Grove` `@Folder - Root` is what `pip freeze` prints, with a first `# declared:` line listing the declared requirements it was resolved from. The package name of the `@Grove` itself is left out: freeze run from there also lists that package's egg-info, and it is not a package inside `.venv`. Each token is the pip name of an `@Mdai Heading`, normalized the way pip compares names, plus that package's version ranges. Sorted. When that line matches, the install creates `.venv` if it is missing and installs that lockfile. Outside an `@Heirloom`, when the line differs, or there is no lockfile, the install deletes `.venv`, installs the declared set in one `pip install`, and writes a new lockfile.
+`requirements.lock` starts with `# declared:` and the sorted pip names and ranges from `@Dependency - Python Packages`. The rest comes from `pip freeze` in a fresh environment. Each line names one package at one exact version, including the packages those declarations need in turn.
 
-The ranges are part of the `# declared:` line so an edit that keeps the same `@Mdai Heading` cannot leave a locked version its `@Mdai Heading - Body` no longer allows.
+The install and `@Check a Grove` read that file from the commit of this call. A missing lock, a changed range or a missing direct choice needs the author. If a chosen version is unavailable, the install stops and keeps the choice.
 
-Outside an `@Heirloom`, a lockfile that `pip install -r` will not install on this `@Machine` is deleted, and this same run resolves each `@Mdai Heading` again. A failure that looks like the network is left alone.
+The install gives pip the exact versions with `--no-deps`. Every installed distribution apart from the pip supplied with the environment must have its version in the lock. Otherwise a previous install could hide a missing choice. pip checks both the declared ranges and the requirements of the installed packages.
 
 ---
 
 ## Virtualenv
 
-`.venv` is created with the Python that is running the install, which is the `python` of the `@Machine` before a `.venv` exists. Rebuilding deletes `.venv`. When `@Install Dependencies` is already running under that `.venv`, it starts again under the base Python named in `pyvenv.cfg`, and that process does the delete. `python -m venv` then uses the base interpreter.
+The install creates `.venv` with the Python running the install. It rebuilds an environment whose Python will not start, whose `pyvenv.cfg` points to a missing home or whose packages differ from this commit. A call running inside that environment starts again under the base Python named in `pyvenv.cfg`.
 
-A `.venv` whose `pyvenv.cfg` `home` is gone, or whose Python will not start, is deleted and rebuilt. The lockfile is kept when its `# declared:` line still matches.
+Launchers in `.venv` hold their full paths. The installer moves the previous environment aside, builds at the final path and puts the previous environment back if the install fails.
 
 Each install puts a copy of `pycli_launcher.py` from this call’s commit in `.venv/bin/`, including when the environment is reused or rebuilt. The copy can start a new `@Py CLI - Command` after the call that set it up is gone. See `@Py CLI - Starting a New Call`.
 
@@ -92,17 +104,17 @@ npm runs with `--engine-strict`, so a node or npm below `engines` stops the inst
 
 `package.json` at the `@Grove` `@Folder - Root` holds every `@Dependency - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
 
-Outside an `@Heirloom`, the install writes `package.json` whole once the Python install is done, and `npm install` then brings `package-lock.json` and `node_modules/` in line with it. Where `package-lock.json` and `node_modules/` already match `package.json`, npm leaves both as they are, and otherwise it resolves only what changed.
+The install and `@Check a Grove` give npm temporary copies of this commit's `package.json` and `package-lock.json`. npm checks the ranges. `npm ls` reports each installed copy, including nested copies, so both calls can compare the version at each path with its lock. npm can leave out optional packages for another `@Operating System`.
 
-npm alone judges what `node_modules/` holds. `node_modules/.package-lock.json`, which npm writes as it installs, leaves out each optional package that npm skips on the `@Operating System` of the `@Machine`, so code that compared that file with `package-lock.json` would find those packages missing on every run.
+Where a change is needed, `npm ci` installs in a fresh folder. Only a verified `node_modules/` replaces the previous one. A saved change to either package file stays in place and has no say in the install.
 
 ---
 
 ## In an `@Heirloom`
 
-An `@Heirloom` is left as cloned, so the install changes no `@Version Control - Tracked` file there. npm installs exactly what `package-lock.json` locks into `node_modules/`, and writes neither `package-lock.json` nor `package.json`, whichever version of npm the `@Machine` runs.
+An `@Heirloom` takes the same committed versions as any other `@Grove`. It refuses `--resolve`.
 
-The list of recommended extensions stays as cloned. The install neither compares it with the local choices nor writes it. Where the install would have to write another `@Version Control - Tracked` file, it stops before it writes anything, and names each such file. npm judges whether `package-lock.json` locks what `package.json` asks for. A `requirements.lock` that `pip install -r` will not install on this `@Machine` fails the install, and is kept.
+The list of recommended extensions stays as cloned. The install neither compares it with the local choices nor writes it. Where the install would have to write another `@Version Control - Tracked` file, it stops before it writes anything and names each such file.
 
 ---
 
@@ -172,7 +184,7 @@ Written whole by `## Floors`.
 
 #### Description
 
-Written whole by `## Node Packages`.
+Written whole under `## Choosing Versions`. See `## Node Packages`.
 
 ### Package-lock.json
 
@@ -182,4 +194,4 @@ Written whole by `## Node Packages`.
 
 #### Description
 
-Resolved from `package.json` by the `npm install` of `## Node Packages`.
+Resolved from `package.json` under `## Choosing Versions`.

@@ -87,7 +87,7 @@ def _pip_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Fin
 			_Finding(
 				path=_LOCKFILE,
 				code="lockfile-missing",
-				message=f"{_LOCKFILE} is missing; run `pycli install_dependencies_py_script`",
+				message=f"{_LOCKFILE} is missing. Run `pycli install_dependencies_py_script --resolve python` and commit it.",
 			)
 		]
 	with tempfile.TemporaryDirectory() as folder:
