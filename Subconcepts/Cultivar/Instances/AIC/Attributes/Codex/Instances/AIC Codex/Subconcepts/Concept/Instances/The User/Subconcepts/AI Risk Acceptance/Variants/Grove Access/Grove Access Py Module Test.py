@@ -46,6 +46,21 @@ def test_only_a_committed_reach_settles_the_problem(test_grove: Path) -> None:
 	assert len(grove_access_py_module.problems()) == 1
 
 
+def test_reach_needs_text_somewhere_under_its_own_heading(test_grove: Path) -> None:
+	path = grove_access_py_module.artifact_path()
+	rel = path.relative_to(test_grove).as_posix()
+	path.parent.mkdir(parents=True, exist_ok=True)
+	headings = "# Grove Access Artifact\n\n---\n\n## Reach\n\n### Local\n\n### Remote\n\n#### Files\n"
+	path.write_text(headings + "\n---\n\n## Consent\n\nAgreed.\n", encoding="utf-8")
+	artifact_history_py_module.commit_paths([rel], message="Leave the scope of access empty")
+	assert len(grove_access_py_module.problems()) == 1
+
+	path.write_text(headings + "\nRead the shared folder.\n", encoding="utf-8")
+	assert len(grove_access_py_module.problems()) == 1
+	artifact_history_py_module.commit_paths([rel], message="Grant access to one folder")
+	assert grove_access_py_module.problems() == []
+
+
 def test_a_work_grove_raises_nothing(monkeypatch, tmp_path) -> None:
 	_in_work_grove(monkeypatch, answer=True)
 	monkeypatch.setattr(grove_access_py_module, "artifact_path", lambda: tmp_path / "absent.mdai")
