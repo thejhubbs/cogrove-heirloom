@@ -30,7 +30,7 @@ A `@Grove` with no source dispatches nothing. Each `@Grove` ships its schedule o
 
 ## Timeouts
 
-`@Local Cron Tick Standard - Firing Policy - Timeout` kills a job after an hour, so `@Sync DaySteward RegisterBooks Py Script` gives the whole sync less. The one `@Agent` gives each `@Agent - Subagent` less than its harness gives one `@Command - Run`, so a read that runs long ends as a failed read, and not as a `@Command - Run` cut off around it.
+`@GroveCron Tick Standard - Firing Policy - Timeout` kills a job after an hour, so `@Sync DaySteward RegisterBooks Py Script` gives the whole sync less. The one `@Agent` gives each `@Agent - Subagent` less than its harness gives one `@Command - Run`, so a read that runs long ends as a failed read, and not as a `@Command - Run` cut off around it.
 
 ---
 

@@ -12,7 +12,7 @@ What `@Local Cron` stores about its own runs: when each `@Cron Schedule` last fi
 
 ## Overlap Lock
 
-The per-schedule `last_status` value `running` doubles as the overlap lock: `@Local Cron Tick` claims it when a job fires and replaces it with `success` or `error` when the job ends. A tick that dies mid-job leaves its lock behind; `@Local Cron Tick Standard - Firing Policy - Timeout` releases it once it has outlived the job timeout.
+The per-schedule `last_status` value `running` doubles as the overlap lock: `@Local Cron Tick` claims it when a job fires and replaces it with `success` or `error` when the job ends. A tick that dies mid-job leaves its lock behind; `@GroveCron Tick Standard - Firing Policy - Timeout` releases it once it has outlived the job timeout.
 
 ---
 

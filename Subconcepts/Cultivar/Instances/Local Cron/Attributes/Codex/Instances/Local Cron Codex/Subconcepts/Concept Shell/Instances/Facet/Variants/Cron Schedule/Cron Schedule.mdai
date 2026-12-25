@@ -12,7 +12,7 @@ Opt a `@Concept` into recurring `@Local Cron` execution.
 
 ## Summary
 
-Any `@Concept` opts into scheduled execution by carrying a `@Cron Schedule`. It declares a 5-field cron expression, the target `@Py Script`, its arguments, and an enabled flag. `@Local Cron Tick` discovers each one via `@System Probe`, evaluates each expression against now and the last-fired time, and fires the `@Py Script` of each due one. The `@Cron Schedule` is the only declaration of a schedule — `@Local Cron` never hard-codes one. The `@Py Script` it fires runs under `@Local Cron Tick Standard`.
+Any `@Concept` opts into scheduled execution by carrying a `@Cron Schedule`. It declares a 5-field cron expression, the target `@Py Script`, its arguments, and an enabled flag. `@Local Cron Tick` discovers each one via `@System Probe`, evaluates each expression against now and the last-fired time, and fires the `@Py Script` of each due one. The `@Cron Schedule` is the only declaration of a schedule — `@Local Cron` never hard-codes one. The `@Py Script` it fires runs under `@GroveCron Tick Standard`.
 
 ---
 

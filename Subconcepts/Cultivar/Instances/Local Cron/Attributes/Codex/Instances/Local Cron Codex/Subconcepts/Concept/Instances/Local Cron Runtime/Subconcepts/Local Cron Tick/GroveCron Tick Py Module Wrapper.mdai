@@ -12,7 +12,7 @@ import grovecron_tick_py_module
 
 ## tick
 
-One single-shot evaluation pass under `@Local Cron Tick Standard - Firing Policy`: discover, evaluate, fire the `@Py Script` of each due job, persist outcomes to `cron_run`, and write the tick itself on the `__tick__` row. Returns `{now, discovered, fired, results, invalid}`.
+One single-shot evaluation pass under `@GroveCron Tick Standard - Firing Policy`: discover, evaluate, fire the `@Py Script` of each due job, persist outcomes to `cron_run`, and write the tick itself on the `__tick__` row. Returns `{now, discovered, fired, results, invalid}`.
 
 ### Use
 
@@ -73,7 +73,7 @@ None
 
 ##### Description
 
-The job timeout of `@Local Cron Tick Standard - Firing Policy - Timeout`: the limit on each fired job, not on the tick. It also decides when another tick's `running` row counts as abandoned, so a value below that tick's own releases a job that is still running.
+The job timeout of `@GroveCron Tick Standard - Firing Policy - Timeout`: the limit on each fired job, not on the tick. It also decides when another tick's `running` row counts as abandoned, so a value below that tick's own releases a job that is still running.
 
 ##### Type
 
@@ -139,7 +139,7 @@ The job runner type `dispatch_function` takes: called with a `py_cli_command`, i
 
 ## default_dispatch
 
-Start `py_cli_command` through `@Py CLI Py Module Wrapper - run_command` in the working `@Grove` with the `@Local Cron Tick Standard - Job Environment`. Return its exit code and combined output.
+Start `py_cli_command` through `@Py CLI Py Module Wrapper - run_command` in the working `@Grove` with the `@GroveCron Tick Standard - Job Environment`. Return its exit code and combined output.
 
 ### Use
 
@@ -438,7 +438,7 @@ datetime
 
 ##### Description
 
-The job timeout of `@Local Cron Tick Standard - Firing Policy - Timeout`, as the ticks run with it: `JOB_TIMEOUT_SECONDS`, unless `tick` is passed another.
+The job timeout of `@GroveCron Tick Standard - Firing Policy - Timeout`, as the ticks run with it: `JOB_TIMEOUT_SECONDS`, unless `tick` is passed another.
 
 ##### Required
 
