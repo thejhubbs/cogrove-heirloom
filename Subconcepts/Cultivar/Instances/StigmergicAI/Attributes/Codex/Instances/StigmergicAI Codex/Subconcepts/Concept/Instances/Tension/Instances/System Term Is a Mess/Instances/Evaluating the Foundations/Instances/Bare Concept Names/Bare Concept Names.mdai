@@ -16,7 +16,7 @@ Partial. We can see which phrases writers usually link. How well does that predi
 
 ### Plan Status
 
-A promising lead to test.
+A trial on existing prose found both useful and misleading suggestions.
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Open
 
 ### Status Holds Until
 
-Try the suggestions on fresh writing. Which ones would the writer take, and which would make them wish the check were off?
+Try the suggestions on fresh writing. Would the writer take enough of them to leave the check on?
 
 ---
 
@@ -62,17 +62,25 @@ We could ask everyone who names a `@Concept` to say whether to flag the word whe
 
 ### What Writers Already Link
 
-In a sample of 1,037 shared `@Mdai File`s, writers used `@Concept - Folder` 56 times. They never wrote `concept folder` bare. Take away the first word and the picture changes. We found 174 uses of `@Folder` and 640 bare uses of `folder`.
+In a sample of 1,033 shared `@Mdai File`s, writers used `@Concept - Folder` 59 times. They never wrote `concept folder` bare. Take away the first word and the picture changes. We found 175 uses of `@Folder` and 615 bare uses of `folder`.
 
-We found 131 uses of `@Facet`, 265 of `@Orchard` and 172 of `@Instance`, with no bare uses of any of those names. All 72 matches for `staging changeset` led to `@Staging Changeset`, even though `@Check for Forbidden Words` lets `Read the staging changeset.` pass.
+We found 131 uses of `@Facet`, 265 of `@Orchard`, 320 of `@Heirloom` and 173 of `@Instance`, with no bare uses of any of those names. All 72 matches for `staging changeset` led to `@Staging Changeset`, even though `@Check for Forbidden Words` lets `Read the staging changeset.` pass.
 
-We counted ordinary prose, leaving out files with a `@Mdai Linter Standard - No-Lint Directive`, direct children of `@System Term`, each `@Probe Cache` and its `@Probe Cache Output`. We read the words on either side of ` - ` in a link as one phrase, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
+We counted ordinary prose, leaving out files with a `@Mdai Linter Standard - No-Lint Directive`, direct children of `@System Term`, each `@Probe Cache` and its `@Probe Cache Output`. We skipped each `@Mdai Heading`, each `@Code Fence`, other text in backticks and the types in an `@Executable Wrapper`. We read the words on either side of ` - ` in a link as one phrase, matched the longest phrase first, ignored capitalization and counted regular plurals with the singular.
 
-### Could the Pattern Guide a Suggestion?
+### What the Other Files Would Suggest
 
-`@CoGrove` could offer a link when writers elsewhere in the `@Grove` nearly always use one for the same phrase. The writer could take the whole link or leave the sentence alone.
+We took each file out of the count in turn. We tried offering a link in that file if the same phrase appeared in at least five other files and every use there linked to the same place. The trial used the names and links in the `@Grove` without consulting any list of forbidden words.
 
-“Did you mean `@Concept - Folder`? In all 56 matches I found for `concept folder`, the writer linked there.”
+In `@GroveCron Runtime - Summary`, the work lives in its “Subconcepts”. The suggestion was `@Subconcept`. The reader could follow the link to learn how each part relates to the whole.
+
+In the opening sentence of `@Codex Harness`, “OpenAI's Codex” drew a suggestion for `@Codex`. Following that link would take the reader to what a `@Cultivar` holds.
+
+### What a Single Exception Costs
+
+Writers linked `@Grove` 1,633 times. In `@Grove - Name` the writer quotes the word “Grove” as a possible ending for a name. That one use silenced the suggestion for `grove` in every other file.
+
+When we tried offering a link if at least 99 percent of uses elsewhere linked there, the suggestion came back. The same trial offered to link “the user” in “the user site” under `@Py CLI - Install`. The writer means a place Python installs packages. What would a writer gain from a link to `@The User` there?
 
 `@Facet as a System Term - Forbids` may be why every use of `facet` in the sample was a link. If writers start missing links and the next writer copies them, could the advice fall silent just when we need it most?
 
@@ -83,5 +91,9 @@ We counted ordinary prose, leaving out files with a `@Mdai Linter Standard - No-
 Try `in the concept folder` beside `in the folder`. Would the writer get one suggestion for the whole phrase in the first case and none in the second? Would accepting a suggestion for `one of the instances` leave the writer with “one of the `@Instance`s”?
 
 Try `in the work grove`. Would the writer get `@Work Grove` without a second warning about `grove`? Once the link is in place, the writer should hear nothing more.
+
+Try `in the primary grove`. Reading the words of `@Grove - Primary` in order gives us `grove primary`. Would the writer accept a suggestion for `@Grove` alone and miss the distinction that matters under `@GroveCron Switch - Grove Only`?
+
+Try `For instance, read the staging changeset.` The trial offered both `@Instance` and `@Staging Changeset`. Could the writer take just the second one and leave the opening words alone?
 
 Try the jeweler's sentence in a `@Grove` where people write about stones every day. What would it take for the advice to change there?

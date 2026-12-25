@@ -6,9 +6,11 @@ A `@System Term` tells a writer which `@Concept` a word names in each context an
 
 ## Provides an `@Instance Hook`
 
-When writers need to agree on what a word means or how to use it, they file one `@Instance` under `@System Term` in `@StigmergicAI`. The same entry covers the word wherever it comes up in the `@Grove`. Each time `@Check for Forbidden Words` checks a change, it gathers the forbidden uses from every filed `@Instance`.
+When writers need to agree on what a word means or how to use it, `@StigmergicAI` holds one `@Instance` for that word under `@System Term`. The writer names the entry under `@System Term Standard - Naming Convention` and puts the uses from every `@Cultivar` together there.
 
 When an entry makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`.
+
+Each time `@Check for Forbidden Words` checks a change, it gathers the forbidden uses from every filed `@Instance`.
 
 ---
 

@@ -20,15 +20,15 @@ The tools match words and phrases. A reviewer judges what each means in context.
 
 ### Plan Status
 
-Undeveloped
+First cut. `@Bare Concept Names` gives us a way to test what each entry adds.
 
 ### Work Status
 
-Pending
+Open
 
 ### Status Holds Until
 
-At `@Grove Maturity - Pre-Alpha`, try a principle from `@Evaluating the Foundations` on a word that changes the work and on a use of the same word nobody would mistake. Could we explain both calls to the next writer?
+Try the same passage with and without its entry, with help from `@CoGrove` in both cases. Which choice would the next writer miss?
 
 ---
 
@@ -57,6 +57,46 @@ A writer can look up both choices under `@Branch as a System Term - Concepts`. T
 The tools make choices too. In a trial with `Book as a System Term.mdai`, the quotation marks in `Build the "site" for this application.` kept the instruction out of `@Review a System Term Py Module Wrapper - list_mentions`.
 
 A helpful glossary could leave the library out. A strict linter might need to know about it. What do we want `@System Term` to promise this `@Grove`, and which rules, reviews and checks would it take to keep that promise?
+
+---
+
+## Plan
+
+Suppose `@CoGrove` offered the whole `@Concept Reference` wherever a writer left the name bare. Take the offer. What could two readers still do differently? Try the other words in `@System Term - Catch` too. A writer who calls a `@Grove` a “repo” has left no name to match.
+
+An `@Agent` proposes the following trials. The rules in each entry still apply.
+
+### Try Taking the Entry Away
+
+Start with `@Heirloom as a System Term`. The one word leads straight to `@Heirloom`.
+
+`@The User` proposed `@Orchard as a System Term` and `@Facet as a System Term`. Both point to several places. A writer can get from `@Orchard` to `@Orchard - Place` or `@Orchard - Repository` just by opening the file. What would a writer lose by going straight to `@Facet` and `@Facet Standard`? Try “CoGrove Orchard” too. The entry forbids the whole phrase.
+
+### Look for a Second Name
+
+`@Comment as a System Term` looks for “banner” and “divider”, `@Concept as a System Term` forbids “notion” and `@Workflow as a System Term` watches “process”. Find a passage where a reader needs the connection. Would giving the thing one name there settle it for the next writer?
+
+### Let the Ordinary Word Stand
+
+`@Code as a System Term` and `@Prose as a System Term` let the writer use the plain word freely outside the senses they name. Would the next writer still know when to link the word if we took that guidance away?
+
+### Keep the Choice Under Review
+
+`@Instance as a System Term` asks whether the work travels as an `@Instance` or stays on one `@Machine` as an `@Artifact`. `@Skill as a System Term` distinguishes what an `@Agent` runs from the `@Skill Wrapper` a caller reads. `@Standard as a System Term` distinguishes a rule from a promise in a `@Spec`. Would the writer discover each choice by following the link alone?
+
+`@Function as a System Term` also rules on names in code. A suggestion in prose leaves `fn` and `func` untouched. How much does the entry add to `@Code Standard - Naming a Concept`?
+
+### Keep the Distinction
+
+`@The User` suggested keeping `@Grove as a System Term`. Try “Turn the switch on in the `@Grove`.” Under `@GroveCron Switch - Grove Only`, a reader can turn the switch off in either copy but can turn it on only in the `@Grove - Primary`. The writer has to know when to specify which copy even after the link is in place.
+
+Try `@Machine as a System Term` for where to run a `@Command`, `@Agent as a System Term` for who answers to `@The User` and `@Command as a System Term` for the difference between a program and a whole `@Command - Line`.
+
+`@Cultivar as a System Term` asks how much of the application “project” takes in. `@Example as a System Term` asks whether the writer needs to cite an occurrence or can construct a sample.
+
+### Start From a Word the Writer Knows
+
+Where the word has no `@Concept` of the same name, a check for missing links gives us no reason on its own to keep or cut the entry. A writer can ask which “branch”, “site” or “table” to change without ever having seen the names in `@Branch as a System Term`, `@Site as a System Term` or `@Table as a System Term`.
 
 ---
 
