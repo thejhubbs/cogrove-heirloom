@@ -8,7 +8,7 @@ Turn the `@Local Cron` of a `@Grove` on or off — the `@Operating System` start
 
 One switch per `@Grove`. On turns on an `@Operating System Timer` that runs `@Local Cron Tick`; off turns it off. Nothing stays running between ticks: while the switch is on and the `@Machine` is awake, schedules fire at their minute; otherwise nothing fires.
 
-The timer starts `.venv/bin/python -I .venv/bin/pycli_launcher.py local_cron_tick_py_script` in this `@Grove` using the full paths to both files. `@Install Dependencies - Virtualenv` puts them there. Each tick takes the current commit under `@Py CLI - Grove Resolution`. Turning the switch on again replaces an earlier timer for this folder.
+The timer starts `.venv/bin/python -I .venv/bin/pycli_launcher.py grovecron_tick_py_script` in this `@Grove` using the full paths to both files. `@Install Dependencies - Virtualenv` puts them there. Each tick takes the current commit under `@Py CLI - Grove Resolution`. Turning the switch on again replaces an earlier timer for this folder.
 
 ---
 

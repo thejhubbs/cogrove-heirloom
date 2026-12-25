@@ -51,7 +51,7 @@ def test_the_primary_grove_turns_on_a_timer_that_runs_its_tick(tmp_path, monkeyp
 	name = f"CoGrove Local Cron: {grove}"
 	assert grovecron_switch_py_module.set_switch(on=True, root=grove) == {"on": True, "name": name, "state": "on"}
 	launcher = grove / ".venv/bin/pycli_launcher.py"
-	assert timers == {name: {"folder": grove, "command_line": [str(python), "-I", str(launcher), "local_cron_tick_py_script"]}}
+	assert timers == {name: {"folder": grove, "command_line": [str(python), "-I", str(launcher), "grovecron_tick_py_script"]}}
 
 
 def test_turning_off_leaves_the_timer_of_another_grove_of_the_same_name(tmp_path, timers) -> None:
