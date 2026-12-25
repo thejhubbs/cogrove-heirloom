@@ -1,41 +1,42 @@
 # Report as a System Term
 
+An account of the work for someone who needs to know what happened or what to do next.
+
 ---
 
 ## Catch
 
-"report", "reported", "reporting"
+"report", "reported", "reporting", "recap", "summary", "handoff", "hand off", "hand-off"
 
 ---
 
 ## `@Concept`s
 
-`@AI Chat - Report`, where an `@Agent` gives what it found and what is left to decide, to `@The User` or to the `@Agent` that dispatched it.
-`@Make a Release - Report`, where it is what a `@Release` would hold, read before anything moves.
+`@AI Chat - Report` gives the findings and what remains to be decided.
+`@AI Chat - Recap` tells what was done and whether it worked once the decisions are settled.
+`@AI Chat - Hand Off` lets the next reader pick up work that stopped partway.
+`@AI Chat - Response` gives the result a caller asked for.
+`@Make a Release - Report` shows what a proposed `@Release` would hold before anything moves.
 
 ---
 
 ## Allows
 
-A new finding that may lead to action, as an intelligence report gives, where code, a check or another program is what reports: what a check finds missing, what a sync finds in the way, what `npm audit` prints. In code, a value that holds one.
+A check or a program can report a finding. A value in code can hold the result.
 
-The `@Mdai Heading` that is the home of a `@Concept` above, as `@AI Chat - Report` is, and a step whose body names one, as `@Create a Concept Skill - The Steps - Report` is.
+An `@Mdai Heading` can name what it holds, as in `@AI Chat - Report`, or a step that asks for it, as in `@Create a Concept Skill - The Steps - Report`.
 
 ---
 
 ## Watches
 
-The bare word, in each use `## Allows` holds, since a summary of what was done is written the same way.
-"report", "reported", "reporting"
+A summary can tell a reader enough to finish a piece of work or leave a decision open. Which does the reader need?
+"report", "reported", "reporting", "recap", "summary", "hand off", "hand-off"
 
 ---
 
 ## Forbids
 
-A summary of what was already done, which is no report, as a book report is not. Where an `@Agent` gives one, it is an `@AI Chat - Recap`. Where code gives one, it is what the code returns.
+"handoff"
 
-What a dispatched `@Agent` was asked for and returns, which is its `@AI Chat - Response`.
-
-Where the work stands, for whoever picks it up, which is an `@AI Chat - Hand Off`.
-
-Text from an outside source, as in "a report to read". Name what the source sent, such as an invoice.
+Where “report” leaves the reader guessing what an outside source sent, name the document, such as an invoice.

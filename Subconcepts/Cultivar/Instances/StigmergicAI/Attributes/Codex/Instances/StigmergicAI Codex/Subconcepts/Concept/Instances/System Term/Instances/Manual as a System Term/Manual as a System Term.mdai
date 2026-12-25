@@ -1,43 +1,39 @@
 # Manual as a System Term
 
+Work someone does personally or without the tool that usually does it.
+
 ---
 
 ## Catch
 
-"hand", "handed", "handing", "handoff", "manual", "manually"
+"manual", "manually", "by hand"
 
 ---
 
 ## `@Concept`s
 
-`@AI Chat - Hand Off`, where it is where the work stands when it stops partway, so that whoever picks it up can carry on from there.
+`@The User`, when the person must do the work themselves.
+`@Agent`, when an AI must do the work or exercise judgment.
+`@Workflow`, when the choice is whether to follow the usual procedure.
+`@Command - Line`, when the instruction is to run a particular line directly.
 
 ---
 
 ## Allows
 
-"give" where one thing gives another something, "pass" or "pass on" where something moves along a chain, and "return" where it comes back.
+“By judgment” when the work calls for a decision. “Raw” when someone runs a `@Command - Line` directly in place of the usual `@Workflow`.
 
-"actors", where any human or AI at work is meant, and not `@The User` or an `@Agent` in particular.
-
-"raw", for a `@Command - Line` run in place of the `@Workflow` made for it. Any other operation done outside the `@Workflow` made for it names that `@Workflow` by its `@Concept Reference`.
-
-"by judgment", where an `@Agent` works a thing out with no script to follow.
-
-"freehand", for a look drawn without ruler or compass.
-
-"current work" and "in their control", in place of the idioms the word is part of.
+Where a tool would lose something, name what the work must preserve. “Keep the original formatting” lets whoever copies the text choose how to do it.
 
 ---
 
 ## Watches
 
-Where `@The User` does a thing themselves: typing, cutting, copying or pasting. An `@Artifact` belongs to `@The User` without being written by them, so an edit to one is not by hand for that reason alone.
-
+Keep “by hand” where the sentence makes clear that `@The User` does the work personally. If an `@Agent` could take the same words as permission to do the work without the usual tool, say who should act and which tools they can use. Ownership of an `@Artifact` tells us nothing about who made an edit.
 "by hand"
 
 ---
 
 ## Forbids
 
-"hand", "handed", "handing", "handoff", "manual", "manually"
+"manual", "manually"
