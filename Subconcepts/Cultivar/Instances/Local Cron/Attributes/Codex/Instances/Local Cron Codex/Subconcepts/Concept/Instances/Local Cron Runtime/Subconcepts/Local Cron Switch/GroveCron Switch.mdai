@@ -1,4 +1,4 @@
-# Local Cron Switch
+# GroveCron Switch
 
 Turn the `@Local Cron` of a `@Grove` on or off — the `@Operating System` starts `@Local Cron Tick` every minute while it is on.
 

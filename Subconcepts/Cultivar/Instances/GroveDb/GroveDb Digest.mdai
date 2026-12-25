@@ -30,4 +30,4 @@ All `@Database Table`s in a `@Grove` share one `@GroveDb Data`, regardless of wh
 
 #### `@GroveDb Data Backup` Is the Way Back
 
-`@Version Control` keeps no copy of `@GroveDb Data`, so `@GroveDb Data Backup` saves copies for recovery. While the `@Local Cron Switch` is on, `@Local Cron` takes a backup each day.
+`@Version Control` keeps no copy of `@GroveDb Data`, so `@GroveDb Data Backup` saves copies for recovery. While the `@GroveCron Switch` is on, `@Local Cron` takes a backup each day.

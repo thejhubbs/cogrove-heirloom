@@ -14,9 +14,9 @@ To schedule work on a `@Machine`, write how often it should run in a `@Cron Sche
 
 `@Local Cron` can run any `@Py Script` with the arguments its `@Cron Schedule` specifies.
 
-### `@Local Cron Switch` Controls Per `@Grove`
+### `@GroveCron Switch` Controls Per `@Grove`
 
-While the `@Local Cron Switch` for a `@Grove` is on, the `@Operating System` starts a `@Local Cron Tick` each minute. `@Local Cron` doesn't start a program that runs continuously.
+While the `@GroveCron Switch` for a `@Grove` is on, the `@Operating System` starts a `@Local Cron Tick` each minute. `@Local Cron` doesn't start a program that runs continuously.
 
 ### The `@Local Cron Tick` Is The Minute Manager
 
@@ -24,7 +24,7 @@ Each `@Local Cron Tick` finds every `@Cron Schedule`, runs each one that's due, 
 
 #### Missed Runs Become One
 
-Each `@Cron Schedule` that missed runs while the `@Local Cron Switch` was off or the `@Machine` was asleep makes up for them all with one late run at the next tick.
+Each `@Cron Schedule` that missed runs while the `@GroveCron Switch` was off or the `@Machine` was asleep makes up for them all with one late run at the next tick.
 
 ### `@Cron Run` Manages Across `@Local Cron Tick`s
 
@@ -38,4 +38,4 @@ Ticks use `@Cron Run` to skip a `@Cron Schedule` that's still running. If two ti
 
 ### `@GroveCron Status` Reports What Goes Wrong
 
-`@GroveCron Status` checks the `@Local Cron Switch` and compares each `@Cron Schedule` with its entry in `@Cron Run`. `@GroveCron Status` shows whether ticks are arriving, how each schedule's last run went, and which schedules are overdue or stuck.
+`@GroveCron Status` checks the `@GroveCron Switch` and compares each `@Cron Schedule` with its entry in `@Cron Run`. `@GroveCron Status` shows whether ticks are arriving, how each schedule's last run went, and which schedules are overdue or stuck.

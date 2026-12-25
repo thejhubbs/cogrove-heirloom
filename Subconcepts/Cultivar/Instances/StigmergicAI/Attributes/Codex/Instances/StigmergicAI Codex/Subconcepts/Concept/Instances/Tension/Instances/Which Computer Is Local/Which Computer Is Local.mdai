@@ -52,7 +52,7 @@ A `@Cultivar`'s name tells a reader what it does for a `@Grove` wherever the `@G
 
 Under `@Remote Machine - The Server Copy of a Grove`, the server keeps its own copy. A `@Cron Schedule` travels with both copies. Under `@Cron Schedule - Time Zone`, each copy reads the schedule by the clock of the `@Machine` running it. Each keeps its own `@Cron Run` history.
 
-Even a `@Work Grove` has its own `@GroveDb Data`. Only the `@Grove - Primary` can turn on `@Local Cron Switch`.
+Even a `@Work Grove` has its own `@GroveDb Data`. Only the `@Grove - Primary` can turn on `@GroveCron Switch`.
 
 ---
 
@@ -76,7 +76,7 @@ Suppose `@The User` wants last night's backup from the server. The laptop was of
 
 Each move commits separately. Find the declarations with `@System Probe` under `localdb_table` and `localdb_seed_data` before renaming either `@Facet`. Use `@GroveCron Status` to note which `@Cron Schedule`s are enabled and which jobs are running.
 
-Turn off an enabled `@Local Cron Switch` under its old name and let running jobs and other database users finish. A `@DaySteward Reminder` due during the pause can arrive late. Keep a private recovery copy of the database and snapshots outside both the move and `@Version Control`.
+Turn off an enabled `@GroveCron Switch` under its old name and let running jobs and other database users finish. A `@DaySteward Reminder` due during the pause can arrive late. Keep a private recovery copy of the database and snapshots outside both the move and `@Version Control`.
 
 ### What Readers and Callers Still Need
 
