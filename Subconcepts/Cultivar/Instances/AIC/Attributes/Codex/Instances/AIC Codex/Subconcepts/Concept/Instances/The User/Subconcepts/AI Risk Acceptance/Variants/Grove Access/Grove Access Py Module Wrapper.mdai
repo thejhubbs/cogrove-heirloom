@@ -44,7 +44,7 @@ Path
 
 ## problems
 
-In the `@Grove - Primary`, a warning appears until the `@Artifact` of `@Grove Access` in `@Artifact History` has text under Reach or any of its subheadings. Headings alone leave Reach empty. The caller judges whether the acceptance covers the work.
+One warning in the `@Grove - Primary` until the `@Artifact` of `@Grove Access` in `@Artifact History` has text directly under Reach or under any `@Mdai Heading` within Reach. Empty otherwise. The caller judges whether the acceptance covers the work.
 
 ### Use
 
