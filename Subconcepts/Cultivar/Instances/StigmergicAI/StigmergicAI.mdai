@@ -34,7 +34,15 @@ A discovery can outlive the question that brought it to light. Once the `@Grove`
 
 ### `@CoGrove`
 
+### `@DaySteward`
+
+### `@GroveHost`
+
 ### `@LangAI`
+
+### `@Local Cron`
+
+### `@LocalDb`
 
 ### `@MachineAI`
 
@@ -43,3 +51,5 @@ A discovery can outlive the question that brought it to light. Once the `@Grove`
 ### `@Py`
 
 ### `@Ts`
+
+### `@Web Builder`
