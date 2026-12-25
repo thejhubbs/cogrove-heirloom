@@ -54,7 +54,7 @@ dict
 
 ### launcher
 
-`fail` when `pycli` is off PATH or an editable `py-cli` install is left in a `site-packages` folder; `warn` when the installed `pycli_launcher.py` differs from `root`'s copy in more than line endings, or cannot be found.
+`fail` when `pycli` is off PATH or an editable `py-cli` install is left in a `site-packages` folder. `warn` when the installed `pycli_launcher.py` cannot be found or differs from the commit of this call in more than line endings. The install line under `@Py CLI - Install` works without `pycli`.
 
 ### git
 

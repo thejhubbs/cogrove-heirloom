@@ -13,6 +13,7 @@ import heading_hook_py_module
 import orchard_py_module
 
 import check_a_grove_py_module
+import version_control_py_module
 
 
 pytestmark = pytest.mark.usefixtures("dependency_sections")
@@ -329,7 +330,7 @@ def test_a_lock_alone_cannot_supply_a_missing_or_incompatible_distribution(tmp_p
 		held.update(versions)
 		result = check_a_grove_py_module._check_venv(tmp_path)
 		assert result["status"] == "fail"
-		for part in ("croniter", "Alpha.mdai", "Beta.mdai", "pycli install_dependencies_py_script"):
+		for part in ("croniter", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
 			assert part in result["detail"]
 	held["croniter"] = "6.2.4"
 	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
@@ -340,11 +341,13 @@ def test_the_probe_asks_the_target_environment_for_distribution_names() -> None:
 	assert versions["pytest"] == pytest.__version__
 
 
-def test_the_pip_command_line_carries_the_override_on_a_managed_python(tmp_path: Path, monkeypatch) -> None:
+def test_the_install_command_offers_the_override_only_on_a_managed_python(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(check_a_grove_py_module.sysconfig, "get_path", lambda name: str(tmp_path))
-	assert check_a_grove_py_module._pip_install() == "pip install --user ."
+	command = check_a_grove_py_module._pip_install()
+	assert command.endswith(" --install-launcher")
+	assert "pip install --user ." not in command
 	(tmp_path / "EXTERNALLY-MANAGED").write_text("", encoding="utf-8")
-	assert check_a_grove_py_module._pip_install() == "pip install --user --break-system-packages ."
+	assert check_a_grove_py_module._pip_install() == command + " --break-system-packages"
 
 
 def test_launcher_flags_an_editable_leftover(tmp_path: Path, monkeypatch) -> None:
@@ -358,23 +361,36 @@ def test_launcher_flags_an_editable_leftover(tmp_path: Path, monkeypatch) -> Non
 	assert "editable" in result["detail"]
 
 
-def test_launcher_compares_the_installed_copy(tmp_path: Path, monkeypatch) -> None:
+def test_launcher_compares_the_installed_copy_to_the_commit_of_this_call(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
 	site_packages = tmp_path / "site-packages"
 	site_packages.mkdir()
-	(site_packages / check_a_grove_py_module._LAUNCHER_NAME).write_text("old", encoding="utf-8")
-	(tmp_path / check_a_grove_py_module._LAUNCHER_NAME).write_text("new", encoding="utf-8")
+	working = test_grove / "pycli_launcher.py"
+	installed = site_packages / working.name
+	original = working.read_bytes()
+	installed.write_bytes(original.replace(b"\n", b"\r\n"))
 	monkeypatch.setattr(check_a_grove_py_module, "_site_packages_folders", lambda: [site_packages])
 	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda name: None)
-	assert check_a_grove_py_module._check_launcher(tmp_path)["status"] == check_a_grove_py_module._FAIL
+	missing = check_a_grove_py_module._check_launcher(test_grove)
+	assert missing["status"] == "fail"
+	install = check_a_grove_py_module._pip_install()
+	assert install in missing["detail"]
 	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda name: "pycli")
-	result = check_a_grove_py_module._check_launcher(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert "differs" in result["detail"]
-	(site_packages / check_a_grove_py_module._LAUNCHER_NAME).write_text("new", encoding="utf-8")
-	assert check_a_grove_py_module._check_launcher(tmp_path)["status"] == check_a_grove_py_module._OK
-	(site_packages / check_a_grove_py_module._LAUNCHER_NAME).write_bytes(b"line\r\nnew\r\n")
-	(tmp_path / check_a_grove_py_module._LAUNCHER_NAME).write_bytes(b"line\nnew\n")
-	assert check_a_grove_py_module._check_launcher(tmp_path)["status"] == check_a_grove_py_module._OK
+	working.write_text("draft", encoding="utf-8")
+	assert check_a_grove_py_module._check_launcher(test_grove)["status"] == "ok"
+	first = version_control_py_module.current_commit()
+	version_control_py_module.commit_paths([working.name], message="Change the launcher")
+	working.unlink()
+	with monkeypatch.context() as patch:
+		patch.setattr(py_bootstrap, "CALL_COMMIT", first)
+		assert check_a_grove_py_module._check_launcher(test_grove)["status"] == "ok"
+	changed = check_a_grove_py_module._check_launcher(test_grove)
+	assert changed["status"] == "warn"
+	assert "differs" in changed["detail"] and install in changed["detail"]
+	installed.write_text("draft", encoding="utf-8")
+	assert check_a_grove_py_module._check_launcher(test_grove)["status"] == "ok"
+	installed.unlink()
+	unknown = check_a_grove_py_module._check_launcher(test_grove)
+	assert unknown["status"] == "warn" and install in unknown["detail"]
 
 
 def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:
@@ -395,7 +411,7 @@ def test_node_modules_asks_npm_of_the_whole_tree(tmp_path: Path, monkeypatch) ->
 	result = check_a_grove_py_module._check_node_modules(grove)
 	assert (result["status"], result["detail"]) == (
 		check_a_grove_py_module._WARN,
-		"no package.json; run pycli install_dependencies_py_script",
+		"no package.json; run " + check_a_grove_py_module._before_install("install_dependencies_py_script"),
 	)
 	(grove / "package.json").write_text("{}", encoding="utf-8")
 	result = check_a_grove_py_module._check_node_modules(grove)
@@ -414,11 +430,11 @@ def test_node_modules_names_what_npm_finds_and_the_install(tmp_path: Path, monke
 	result = check_a_grove_py_module._check_node_modules(tmp_path)
 	assert (result["status"], result["detail"]) == (
 		check_a_grove_py_module._FAIL,
-		f"npm ls finds {problems[0]}, and 1 more; run pycli install_dependencies_py_script",
+		f"npm ls finds {problems[0]}, and 1 more; run " + check_a_grove_py_module._before_install("install_dependencies_py_script"),
 	)
 	_npm_answering(tmp_path, exit_code=1, said="not a tree")
 	assert check_a_grove_py_module._check_node_modules(tmp_path)["detail"] == (
-		"npm ls exits 1 and names no problem; run pycli install_dependencies_py_script"
+		"npm ls exits 1 and names no problem; run " + check_a_grove_py_module._before_install("install_dependencies_py_script")
 	)
 
 
@@ -435,7 +451,7 @@ def test_a_stale_manifest_and_an_incomplete_install_both_name_every_file(tmp_pat
 			_npm_answering(tmp_path, exit_code=1, said=json.dumps({"dependencies": {"esbuild": installed}}))
 		result = check_a_grove_py_module._check_node_modules(tmp_path)
 		assert result["status"] == "fail"
-		for part in ("esbuild", "Alpha.mdai", "Beta.mdai", "pycli install_dependencies_py_script"):
+		for part in ("esbuild", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
 			assert part in result["detail"]
 	_npm_answering(tmp_path, exit_code=0, said='{"dependencies": {"esbuild": {"version": "0.28.1"}}}')
 	assert check_a_grove_py_module._check_node_modules(tmp_path)["status"] == "ok"
@@ -581,15 +597,31 @@ def test_a_failed_check_does_not_hide_the_next_requirement(monkeypatch) -> None:
 	assert statuses["editor"] == "ok"
 
 
+def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_grove: Path) -> None:
+	launcher = test_grove / "pycli_launcher.py"
+	launcher.write_text('exec(open("py_entry.py").read())\n', encoding="utf-8")
+	version_control_py_module.commit_paths([launcher.name], message="Use an earlier launcher")
+	(test_grove / "py_entry.py").write_text('print("ran the draft")\n', encoding="utf-8")
+	result = subprocess.run(
+		["bash", "-c", check_a_grove_py_module._before_install("check_a_grove_py_script")],
+		cwd=test_grove, capture_output=True, text=True, timeout=30,
+	)
+	assert result.returncode == 1 and not result.stdout
+	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
+
+
 def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) -> None:
-	# With just git on PATH, no editor, harness or remote service can be contacted.
+	# With just Python and git on PATH, no editor, harness or remote service can be contacted.
 	machine = tmp_path / "bin"
 	machine.mkdir()
 	(machine / "git").symlink_to(shutil.which("git"))
+	(machine / "python").symlink_to(sys.executable)
 	assert not (test_grove / ".venv").exists()
+	for name in ("py_entry.py", "py_bootstrap.py", "pycli_launcher.py"):
+		(test_grove / name).write_text('raise AssertionError("ran the draft")', encoding="utf-8")
 	env = {**os.environ, "PATH": str(machine), "PYTHONPATH": "", "CODEX_THREAD_ID": "1", "CLAUDE_CODE_CHILD_SESSION": ""}
 	result = subprocess.run(
-		[sys.executable, "-S", "py_entry.py", "check_a_grove_py_script"],
+		[shutil.which("bash"), "-c", check_a_grove_py_module._before_install("check_a_grove_py_script")],
 		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
 	)
 	report = json.loads(result.stdout)
@@ -601,6 +633,16 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert statuses["commands"] == "fail"
 	assert statuses["ide extensions"] == statuses["user profile"] == "warn"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
+	assert check_a_grove_py_module._pip_install() in details["launcher"]
+	install = check_a_grove_py_module._before_install("install_dependencies_py_script")
+	assert install in details["venv"]
+	assert "npm is not on PATH" in details["node modules"]
+	help_text = subprocess.run(
+		[shutil.which("bash"), "-c", install + " --help"],
+		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
+	).stdout
+	assert "install_dependencies_py_script" in help_text
+	assert not (test_grove / ".venv").exists()
 	assert "Could not check installed extensions" in details["ide extensions"]
 	assert "nothing declared" in details["connectors"]
 	assert "claude" not in details["commands"] and "codex" not in details["commands"]

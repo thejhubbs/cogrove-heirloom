@@ -26,6 +26,24 @@ def _git(*args: str, root: Path, data: bytes | None = None) -> bytes:
 	return result.stdout
 
 
+def install_launcher(*, root: Path, commit: str, argv: list[str]) -> int:
+	# pip builds in its source folder. Keep drafts, other build files and
+	# all build outputs apart from the two files this package needs.
+	if argv not in ([], ["--break-system-packages"]):
+		raise RuntimeError("usage: --install-launcher [--break-system-packages]")
+	if sys.prefix != sys.base_prefix:
+		raise RuntimeError("install the launcher with the Python of the machine, outside any .venv")
+	with TemporaryDirectory() as package:
+		for name in ("pyproject.toml", "pycli_launcher.py"):
+			data = _git("cat-file", "blob", f"{commit}:{name}", root=root)
+			(Path(package) / name).write_bytes(data)
+		env = dict(os.environ)
+		env.pop("PYTHONPATH", None)
+		env.pop("PYTHONHOME", None)
+		command = [sys.executable, "-m", "pip", "install", "--user", *argv, "."]
+		return subprocess.run(command, cwd=package, env=env).returncode
+
+
 def _copy_code(code: Path, *, root: Path, commit: str) -> None:
 	# Keep regular files as stored, with no checkout filters, links into
 	# the working folder or dependence on the index.

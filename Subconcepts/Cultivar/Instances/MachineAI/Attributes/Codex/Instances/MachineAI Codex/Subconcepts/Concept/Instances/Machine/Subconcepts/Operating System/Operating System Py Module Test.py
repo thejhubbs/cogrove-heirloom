@@ -444,7 +444,11 @@ def test_changing_machines_in_a_work_grove_replaces_only_the_copies(test_grove: 
 
 def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove: Path) -> None:
 	assert not (test_grove / ".venv").exists()
-	command = [sys.executable, "-S", "py_entry.py", "operating_system_py_script"]
+	source = py_lib_py_module.CommittedFiles()
+	launcher = source.read_text(test_grove / "pycli_launcher.py")
+	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
+		(test_grove / name).unlink()
+	command = [sys.executable, "-I", "-S", "-c", launcher, "--from-clone", source.commit, "operating_system_py_script"]
 	first, second = [
 		json.loads(subprocess.run(command, cwd=test_grove, capture_output=True, text=True, check=True).stdout)
 		for _ in range(2)

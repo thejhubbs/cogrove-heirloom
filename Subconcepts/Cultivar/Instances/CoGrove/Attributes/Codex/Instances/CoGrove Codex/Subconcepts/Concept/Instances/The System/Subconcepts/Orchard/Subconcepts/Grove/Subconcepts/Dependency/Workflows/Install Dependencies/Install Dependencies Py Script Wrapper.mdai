@@ -10,7 +10,7 @@ Bring the `@Grove` in line with its declarations: write `.gitignore`, `.ignore`,
 pycli install_dependencies_py_script
 ```
 
-`python py_entry.py install_dependencies_py_script` from the `@Grove` `@Folder - Root` does the same work before `pycli` is on PATH.
+Use `grove_from_commit install_dependencies_py_script` from `@Py CLI - Before Installation` before `pycli` is on PATH.
 
 ---
 

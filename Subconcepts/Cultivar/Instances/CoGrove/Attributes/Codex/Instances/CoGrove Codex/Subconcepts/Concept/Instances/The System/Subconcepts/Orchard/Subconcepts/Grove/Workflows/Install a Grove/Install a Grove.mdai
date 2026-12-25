@@ -16,4 +16,4 @@ An `@Heirloom` is left as cloned, and follows the `@Heirloom - Channel` that `@T
 
 ## Before `@Prepare an Agent`
 
-Until the `@Grove` is installed, `pycli` may be missing or the `@Grove` may have no `.venv`. An `@Agent` can carry out this `@Workflow` before either `@Start a Session` or `@Prepare an Agent` can run.
+Until the `@Grove` is installed, `pycli` may be missing or the `@Grove` may have no `.venv`. An `@Agent` can carry out this `@Workflow` before either `@Start a Session` or `@Prepare an Agent` can run. `@Py CLI - Before Installation` starts each call from the commit using only `@Git` and Python.

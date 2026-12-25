@@ -411,7 +411,7 @@ def _write_lock(root: Path, *, tokens: list[str], freeze: str) -> None:
 # ---------------------------------------------------------------------------
 
 def venv_python(root: Path) -> Path | None:
-	# Same path as `py_entry.py` and `pycli_launcher.py`.
+	# Same path as `py_entry.py`.
 	candidate = root / ".venv/bin/python"
 	return candidate if candidate.is_file() else None
 

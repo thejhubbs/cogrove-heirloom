@@ -10,7 +10,7 @@ Report what this `@Grove` is missing.
 pycli check_a_grove_py_script
 ```
 
-`python py_entry.py check_a_grove_py_script` from the `@Grove` `@Folder - Root` does the same work when `pycli` or `.venv` is what is broken.
+Use `grove_from_commit check_a_grove_py_script` from `@Py CLI - Before Installation` when the launcher or `.venv` is missing.
 
 ---
 

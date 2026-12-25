@@ -377,6 +377,70 @@ def test_the_commit_cannot_change_between_finding_the_folder_and_reading_the_ent
 	assert "py_entry.py" in capfd.readouterr().err
 
 
+def test_the_clone_uses_the_commit_that_supplied_its_launcher(test_grove: Path) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	launcher = source.read_text(test_grove / "pycli_launcher.py")
+	(test_grove / ".python-version").write_text("91.1\n", encoding="utf-8")
+	version_control_py_module.commit_paths([".python-version"], message="Raise the floor")
+	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
+		(test_grove / name).unlink()
+
+	def before_install(commit: str):
+		return subprocess.run(
+			[sys.executable, "-I", "-c", launcher, "--from-clone", commit, "check_a_grove_py_script", "--help"],
+			cwd=test_grove, capture_output=True, text=True, timeout=30,
+		)
+
+	first = before_install(source.commit)
+	assert first.returncode == 0 and "usage:" in first.stdout
+	second = before_install(version_control_py_module.current_commit())
+	assert second.returncode == 1 and "Python 91.1" in json.loads(second.stdout)["error"]
+	assert before_install("HEAD").returncode == 1
+	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+@pytest.mark.parametrize("options, status", [([], 0), (["--break-system-packages"], 1)])
+def test_pip_gets_only_the_two_package_files_from_the_chosen_commit(
+	test_grove: Path, monkeypatch, options: list[str], status: int,
+) -> None:
+	commit = version_control_py_module.current_commit()
+	files = {name: (test_grove / name).read_bytes() for name in ("pycli_launcher.py", "pyproject.toml")}
+	for name in files:
+		(test_grove / name).write_text("newer", encoding="utf-8")
+	version_control_py_module.commit_paths(list(files), message="Replace both package files")
+	(test_grove / "setup.py").write_text("draft", encoding="utf-8")
+	(test_grove / "pycli_launcher.py").unlink()
+	monkeypatch.setattr(sys, "prefix", sys.base_prefix)
+	monkeypatch.setenv("PYTHONPATH", str(test_grove))
+	run = subprocess.run
+	packages = []
+
+	def intercept(command, **kwargs):
+		if command[0] == "git":
+			return run(command, **kwargs)
+		assert command == [sys.executable, "-m", "pip", "install", "--user", *options, "."]
+		assert "PYTHONPATH" not in kwargs["env"]
+		folder = Path(kwargs["cwd"])
+		packages.append(folder)
+		assert {file.name: file.read_bytes() for file in folder.iterdir()} == files
+		(folder / "build").mkdir()
+		return subprocess.CompletedProcess(command, status)
+
+	monkeypatch.setattr(subprocess, "run", intercept)
+	assert py_entry.install_launcher(root=test_grove, commit=commit, argv=options) == status
+	assert len(packages) == 1 and not packages[0].exists()
+	assert not (test_grove / "build").exists()
+
+
+def test_installing_the_launcher_cannot_change_the_pip_destination(test_grove: Path, monkeypatch) -> None:
+	commit = version_control_py_module.current_commit()
+	with pytest.raises(RuntimeError, match="usage"):
+		py_entry.install_launcher(root=test_grove, commit=commit, argv=["--target", "somewhere"])
+	monkeypatch.setattr(sys, "prefix", str(test_grove / ".venv"))
+	with pytest.raises(RuntimeError, match="outside any .venv"):
+		py_entry.install_launcher(root=test_grove, commit=commit, argv=[])
+
+
 def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove: Path) -> None:
 	floor = test_grove / ".python-version"
 	floor.write_text("91.1\n", encoding="utf-8")
