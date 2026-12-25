@@ -6,7 +6,7 @@ import artifact_history_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import daysteward_reminder_py_module
-import localdb_delete_py_module
+import grovedb_delete_py_module
 import localdb_get_list_py_module
 
 _ARTIFACTS = "Artifacts"
@@ -37,7 +37,7 @@ def delete_source(source: str) -> dict:
 	reminders = 0
 	for event in events:
 		reminders += daysteward_reminder_py_module.remove_unfired(event["key"])
-		localdb_delete_py_module.delete(database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"])
+		grovedb_delete_py_module.delete(database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"])
 	# The `@Artifact` goes last, so a failure before it leaves a source that can be dropped again.
 	artifact_history_py_module.save_changes(
 		{rel: None for rel in files}, message="Remove a DaySteward source", expected=snapshot

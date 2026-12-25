@@ -12,7 +12,7 @@ import fire_daysteward_reminders_py_script
 import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
 import localdb_connection_py_module
-import localdb_delete_py_module
+import grovedb_delete_py_module
 import localdb_get_list_py_module
 import localdb_get_record_py_module
 import grovedb_migrate_py_module
@@ -258,7 +258,7 @@ def test_a_reminder_whose_event_is_no_longer_attending_is_marked_with_no_alert(g
 def test_a_reminder_whose_event_is_gone_is_marked_with_no_alert(grove) -> None:
 	event = _event()
 	reminder = _reminder(event_key="k1", minutes_before=10)
-	localdb_delete_py_module.delete(database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"])
+	grovedb_delete_py_module.delete(database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"])
 	fired = fire_daysteward_reminders_py_module.fire_reminders()
 	assert grove["alerts"] == []
 	assert fired["reminders"][0]["why"] == "Its event is no longer on the calendar."
@@ -315,7 +315,7 @@ def test_a_reminder_removed_as_the_tick_reaches_it_shows_nothing(grove, monkeypa
 	def _list_then_remove(**arguments) -> list[dict]:
 		rows = listed(**arguments)
 		if arguments["database_table"] == daysteward_reminder_py_module.DATABASE_TABLE:
-			localdb_delete_py_module.delete(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"])
+			grovedb_delete_py_module.delete(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"])
 		return rows
 
 	monkeypatch.setattr(localdb_get_list_py_module, "get_list", _list_then_remove)

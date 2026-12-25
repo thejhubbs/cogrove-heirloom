@@ -5,7 +5,7 @@ import sys
 import pytest
 
 import localdb_connection_py_module
-import localdb_delete_py_module
+import grovedb_delete_py_module
 import localdb_get_count_py_module
 import localdb_get_list_py_module
 import localdb_get_record_py_module
@@ -48,13 +48,13 @@ def test_unknown_database_table_is_refused(db) -> None:
 		lambda: localdb_update_py_module.update_matching(
 			database_table="sqlite_sequence", filter={"name": "note"}, row_dict={"seq": 0}
 		),
-		lambda: localdb_delete_py_module.delete(database_table="SQLITE_SEQUENCE", id=1),
+		lambda: grovedb_delete_py_module.delete(database_table="SQLITE_SEQUENCE", id=1),
 	],
 )
 def test_sqlites_own_database_tables_are_refused(db, operation) -> None:
 	with pytest.raises(ValueError, match="SQLite's own"):
 		operation()
-	localdb_delete_py_module.delete(database_table="note", id=3)
+	grovedb_delete_py_module.delete(database_table="note", id=3)
 	assert localdb_insert_py_module.insert(database_table="note", row_dict={"title": "d"}) == 4
 
 
@@ -182,7 +182,7 @@ def test_insert_update_delete_validate_columns(db) -> None:
 		localdb_update_py_module.update(
 			database_table="note", id=new_id, row_dict={"rank = 0, title": "x"}
 		)
-	localdb_delete_py_module.delete(database_table="note", id=new_id)
+	grovedb_delete_py_module.delete(database_table="note", id=new_id)
 	assert localdb_get_count_py_module.get_count(database_table="note") == 3
 
 
@@ -190,7 +190,7 @@ def test_insert_update_delete_validate_columns(db) -> None:
 	"operation",
 	[
 		lambda: localdb_update_py_module.update(database_table="note", id=99, row_dict={"rank": 1}),
-		lambda: localdb_delete_py_module.delete(database_table="note", id=99),
+		lambda: grovedb_delete_py_module.delete(database_table="note", id=99),
 		lambda: localdb_get_record_py_module.get_record(database_table="note", id=99),
 	],
 )

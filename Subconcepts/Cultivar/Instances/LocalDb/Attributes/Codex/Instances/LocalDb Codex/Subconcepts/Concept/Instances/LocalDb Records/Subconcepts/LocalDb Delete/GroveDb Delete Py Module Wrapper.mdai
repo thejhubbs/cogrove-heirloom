@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_delete_py_module
+import grovedb_delete_py_module
 ```
 
 ---
