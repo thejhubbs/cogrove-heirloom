@@ -6,7 +6,7 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 
 KEEP_SNAPSHOTS = 14
 
@@ -16,7 +16,7 @@ _SAFETY = re.compile(r"localdb-([0-9]{8}-[0-9]{6})(?:-([0-9]+))?-before-.+\.db")
 
 def default_backup_dir() -> Path:
 	# Beside the live file, so a relocated database keeps its snapshots.
-	return Path(localdb_connection_py_module.DEFAULT_DB_PATH).parent / ".snapshots"
+	return Path(grovedb_connection_py_module.DEFAULT_DB_PATH).parent / ".snapshots"
 
 
 def _snapshots(backup_dir: Path, *, safety: bool) -> list[tuple[str, int, Path]]:
@@ -63,7 +63,7 @@ def backup_data(
 	now: datetime | None = None,
 	reason: str | None = None,
 ) -> dict:
-	db_path = Path(localdb_connection_py_module.DEFAULT_DB_PATH)
+	db_path = Path(grovedb_connection_py_module.DEFAULT_DB_PATH)
 
 	if backup_dir is None:
 		backup_dir = default_backup_dir()

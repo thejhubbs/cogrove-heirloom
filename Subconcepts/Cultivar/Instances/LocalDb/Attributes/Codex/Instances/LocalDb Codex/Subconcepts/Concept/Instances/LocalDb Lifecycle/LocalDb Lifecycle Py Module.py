@@ -1,12 +1,12 @@
 from pathlib import Path
 from typing import Any, Callable
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_migrate_py_module
 
 
 def is_new() -> bool:
-	db_path = Path(localdb_connection_py_module.DEFAULT_DB_PATH)
+	db_path = Path(grovedb_connection_py_module.DEFAULT_DB_PATH)
 	# An empty file is what a failed first migrate leaves behind.
 	return not db_path.exists() or db_path.stat().st_size == 0
 
@@ -18,7 +18,7 @@ def database(
 ) -> Any:
 	if is_new():
 		grovedb_migrate_py_module.migrate()
-	return localdb_connection_py_module.transaction(
+	return grovedb_connection_py_module.transaction(
 		callback_function=callback_function,
 		callback_args=callback_args,
 	)

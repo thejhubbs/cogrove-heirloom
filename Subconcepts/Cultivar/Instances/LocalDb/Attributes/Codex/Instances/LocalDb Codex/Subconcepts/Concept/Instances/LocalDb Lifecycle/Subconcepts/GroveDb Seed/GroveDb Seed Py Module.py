@@ -5,7 +5,7 @@ from pathlib import Path
 
 import py_bootstrap
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_insert_py_module
 import system_probe_py_module
 import py_lib_py_module
@@ -45,14 +45,14 @@ def _build_seed_row(entry: dict, *, col_meta: dict[str, dict]) -> dict:
 	# A column the entry leaves out is left out of the row, for its default in
 	# the `@Database Table` to fill.
 	row = {
-		col_name: localdb_connection_py_module.coerce_value(
+		col_name: grovedb_connection_py_module.coerce_value(
 			col_name, declared_type=meta["declared_type"], raw=entry[col_name]
 		)
 		for col_name, meta in col_meta.items()
 		if col_name in entry
 	}
 	if entry.get("id") is not None:
-		row["id"] = localdb_connection_py_module.coerce_value("id", declared_type="integer", raw=entry["id"])
+		row["id"] = grovedb_connection_py_module.coerce_value("id", declared_type="integer", raw=entry["id"])
 	return row
 
 
@@ -136,7 +136,7 @@ def seed(
 		raise ValueError(f"limit must be 1 or more, got {limit}.")
 
 	records = system_probe_py_module.scan_system_probe_records(include_text=True)
-	database_table_meta = localdb_connection_py_module.collect_database_table_metadata(system_probe_records=records)
+	database_table_meta = grovedb_connection_py_module.collect_database_table_metadata(system_probe_records=records)
 	targets = _probe_seed_targets(records)
 
 	def seed_callback(
@@ -156,7 +156,7 @@ def seed(
 					f"Seed file '{seed_path}' targets `@Database Table` '{database_table_name}', "
 					f"but no `@GroveDb Table` declares that `@Database Table`."
 				)
-			if localdb_connection_py_module.database_table_row_count(conn, database_table=database_table_name) > 0:
+			if grovedb_connection_py_module.database_table_row_count(conn, database_table=database_table_name) > 0:
 				results[database_table_name] = {
 					"status": "skipped",
 					"reason": "`@Database Table` already has rows",

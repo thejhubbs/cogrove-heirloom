@@ -1,14 +1,14 @@
 import sqlite3
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 from localdb_lifecycle_py_module import database
 
 
 def insert_row(*, conn: sqlite3.Connection, database_table: str, row_dict: dict) -> int:
-	quoted_database_table = localdb_connection_py_module.checked_database_table(
+	quoted_database_table = grovedb_connection_py_module.checked_database_table(
 		conn, database_table=database_table
 	)
-	columns, values = localdb_connection_py_module.checked_row(
+	columns, values = grovedb_connection_py_module.checked_row(
 		conn, database_table=database_table, row_dict=row_dict
 	)
 	if not columns:

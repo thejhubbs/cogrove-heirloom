@@ -2,7 +2,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_data_backup_py_module
 
 
@@ -51,7 +51,7 @@ def _refuse_if_in_use(db_path: Path) -> None:
 
 def restore_data(*, snapshot: str | Path) -> dict:
 	path = _resolve_snapshot(snapshot)
-	db_path = Path(localdb_connection_py_module.DEFAULT_DB_PATH)
+	db_path = Path(grovedb_connection_py_module.DEFAULT_DB_PATH)
 	# A leftover journal would be replayed onto the restored file.
 	if db_path.with_name(db_path.name + "-journal").exists():
 		raise ValueError(

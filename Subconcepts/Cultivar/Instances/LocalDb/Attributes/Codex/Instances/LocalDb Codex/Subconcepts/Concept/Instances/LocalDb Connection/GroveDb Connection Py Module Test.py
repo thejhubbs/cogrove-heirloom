@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_delete_py_module
 import grovedb_get_count_py_module
 import grovedb_get_list_py_module
@@ -28,12 +28,12 @@ def db(tmp_path, monkeypatch):
 	)
 	conn.commit()
 	conn.close()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", path)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 	return path
 
 
 def test_quote_ident_doubles_embedded_quotes() -> None:
-	assert localdb_connection_py_module.quote_ident('a"b') == '"a""b"'
+	assert grovedb_connection_py_module.quote_ident('a"b') == '"a""b"'
 
 
 def test_unknown_database_table_is_refused(db) -> None:
@@ -195,7 +195,7 @@ def test_insert_update_delete_validate_columns(db) -> None:
 	],
 )
 def test_missing_row_is_refused(db, operation) -> None:
-	with pytest.raises(localdb_connection_py_module.RecordNotFoundError, match="no row with id 99"):
+	with pytest.raises(grovedb_connection_py_module.RecordNotFoundError, match="no row with id 99"):
 		operation()
 
 
@@ -227,11 +227,11 @@ def test_a_write_waits_out_another_writer(db) -> None:
 
 
 def test_a_database_held_past_the_wait_is_reported_busy(db, monkeypatch) -> None:
-	monkeypatch.setattr(localdb_connection_py_module, "_BUSY_TIMEOUT_SECONDS", 0.1)
+	monkeypatch.setattr(grovedb_connection_py_module, "_BUSY_TIMEOUT_SECONDS", 0.1)
 	holder = sqlite3.connect(str(db), isolation_level=None)
 	holder.execute("BEGIN IMMEDIATE")
 	try:
-		with pytest.raises(localdb_connection_py_module.DatabaseBusyError, match="try again"):
+		with pytest.raises(grovedb_connection_py_module.DatabaseBusyError, match="try again"):
 			grovedb_get_count_py_module.get_count(database_table="note")
 	finally:
 		holder.execute("ROLLBACK")
@@ -262,12 +262,12 @@ def test_failed_operation_rolls_back(db) -> None:
 		raise RuntimeError("boom")
 
 	with pytest.raises(RuntimeError):
-		localdb_connection_py_module.transaction(callback_function=insert_then_fail)
+		grovedb_connection_py_module.transaction(callback_function=insert_then_fail)
 	assert grovedb_get_count_py_module.get_count(database_table="note") == 3
 
 
 def _note_table(text: str) -> dict:
-	return localdb_connection_py_module.collect_database_table_metadata(system_probe_records=[
+	return grovedb_connection_py_module.collect_database_table_metadata(system_probe_records=[
 		{"facet_chain": ["localdb_table"], "path": "Note LocalDb Table.mdai", "text": text},
 	])
 

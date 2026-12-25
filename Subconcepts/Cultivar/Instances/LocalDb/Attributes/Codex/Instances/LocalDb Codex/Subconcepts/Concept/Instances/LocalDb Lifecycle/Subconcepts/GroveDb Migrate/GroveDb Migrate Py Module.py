@@ -1,6 +1,6 @@
 import sqlite3
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_data_backup_py_module
 
 # A STRICT `@Database Table`, which refuses a value its column's type can't hold.
@@ -23,7 +23,7 @@ _TYPE_CHECKS: dict[str, str] = {
 
 
 def _type_check(column: str, *, declared_type: str) -> str:
-	condition = _TYPE_CHECKS[declared_type].format(column=localdb_connection_py_module.quote_ident(column))
+	condition = _TYPE_CHECKS[declared_type].format(column=grovedb_connection_py_module.quote_ident(column))
 	return f"CHECK ({condition})"
 
 
@@ -37,7 +37,7 @@ def _default_sql(value: str | int | float | None) -> str | None:
 
 
 def _column_def(column: str, *, meta: dict) -> str:
-	parts = [localdb_connection_py_module.quote_ident(column), meta["sqlite_type"]]
+	parts = [grovedb_connection_py_module.quote_ident(column), meta["sqlite_type"]]
 	if meta["declared_type"] in _TYPE_CHECKS:
 		parts.append(_type_check(column, declared_type=meta["declared_type"]))
 	if meta["unique"]:
@@ -95,14 +95,14 @@ def _live_kinds(conn: sqlite3.Connection, *, database_table: str) -> dict[str, s
 	).fetchone()[0]
 	return {
 		column: _live_kind(column, sqlite_type=sqlite_type, sql=sql)
-		for column, sqlite_type in localdb_connection_py_module.live_schema(conn, database_table=database_table).items()
+		for column, sqlite_type in grovedb_connection_py_module.live_schema(conn, database_table=database_table).items()
 	}
 
 
 def _live_defaults(conn: sqlite3.Connection, *, database_table: str) -> dict[str, str | None]:
 	return {
 		row[1]: row[4]
-		for row in conn.execute(f"PRAGMA table_info({localdb_connection_py_module.quote_ident(database_table)})")
+		for row in conn.execute(f"PRAGMA table_info({grovedb_connection_py_module.quote_ident(database_table)})")
 	}
 
 
@@ -125,7 +125,7 @@ def _plan_database_table(
 	desired_cols: dict[str, dict],
 ) -> dict:
 	_check_defaults(conn, database_table=database_table, desired_cols=desired_cols)
-	if not localdb_connection_py_module.database_table_exists(conn, database_table=database_table):
+	if not grovedb_connection_py_module.database_table_exists(conn, database_table=database_table):
 		return {
 			"status": "created",
 			"added": list(desired_cols),
@@ -137,7 +137,7 @@ def _plan_database_table(
 		}
 
 	live = _live_kinds(conn, database_table=database_table)
-	live_unique = localdb_connection_py_module.unique_columns(conn, database_table=database_table)
+	live_unique = grovedb_connection_py_module.unique_columns(conn, database_table=database_table)
 	desired = _desired_kinds(desired_cols)
 	added = [c for c in desired if c not in live]
 	dropped = [c for c in live if c not in desired]
@@ -182,7 +182,7 @@ def _plans(*, conn: sqlite3.Connection, desired: dict[str, dict]) -> dict[str, d
 
 
 def preview() -> dict:
-	desired = localdb_connection_py_module.collect_database_table_metadata()
+	desired = grovedb_connection_py_module.collect_database_table_metadata()
 
 	def preview_callback(*, conn: sqlite3.Connection) -> dict:
 		plans = _plans(conn=conn, desired=desired)
@@ -193,7 +193,7 @@ def preview() -> dict:
 			"possible_renames": _possible_renames(conn, plans=plans, desired=desired),
 		}
 
-	return localdb_connection_py_module.transaction(callback_function=preview_callback)
+	return grovedb_connection_py_module.transaction(callback_function=preview_callback)
 
 
 def pending() -> dict[str, dict]:
@@ -220,7 +220,7 @@ def _possible_renames(
 	undeclared = {
 		database_table: (
 			_live_kinds(conn, database_table=database_table),
-			localdb_connection_py_module.unique_columns(conn, database_table=database_table),
+			grovedb_connection_py_module.unique_columns(conn, database_table=database_table),
 		)
 		for database_table in _undeclared_database_tables(conn, declared=desired)
 	}
@@ -245,7 +245,7 @@ def _create_ddl(database_table: str, *, desired_cols: dict[str, dict]) -> str:
 		f", {_column_def(col, meta=meta)}" for col, meta in desired_cols.items()
 	)
 	return (
-		f"CREATE TABLE {localdb_connection_py_module.quote_ident(database_table)} "
+		f"CREATE TABLE {grovedb_connection_py_module.quote_ident(database_table)} "
 		f"(id INTEGER PRIMARY KEY AUTOINCREMENT{col_defs}) STRICT"
 	)
 
@@ -259,10 +259,10 @@ def _rebuild(
 ) -> None:
 	# Copy-then-swap keeps every row; only dropped columns lose their values.
 	staging = f"{database_table}__migrate"
-	quoted_database_table = localdb_connection_py_module.quote_ident(database_table)
-	quoted_staging = localdb_connection_py_module.quote_ident(staging)
+	quoted_database_table = grovedb_connection_py_module.quote_ident(database_table)
+	quoted_staging = grovedb_connection_py_module.quote_ident(staging)
 	kept = ", ".join(
-		localdb_connection_py_module.quote_ident(c) for c in ["id", *desired_cols] if c == "id" or c in live_cols
+		grovedb_connection_py_module.quote_ident(c) for c in ["id", *desired_cols] if c == "id" or c in live_cols
 	)
 	seq = conn.execute(
 		"SELECT seq FROM sqlite_sequence WHERE name = ?", (database_table,)
@@ -300,7 +300,7 @@ def migrate() -> dict:
 			f"LocalDb needs SQLite {'.'.join(map(str, _MIN_SQLITE))} or newer for "
 			f"a STRICT `@Database Table`; this Python has {sqlite3.sqlite_version}."
 		)
-	desired = localdb_connection_py_module.collect_database_table_metadata()
+	desired = grovedb_connection_py_module.collect_database_table_metadata()
 
 	def migrate_callback(*, conn: sqlite3.Connection) -> dict:
 		plans = _plans(conn=conn, desired=desired)
@@ -314,7 +314,7 @@ def migrate() -> dict:
 
 		for database_table, plan in plans.items():
 			desired_cols = desired[database_table]
-			quoted_database_table = localdb_connection_py_module.quote_ident(database_table)
+			quoted_database_table = grovedb_connection_py_module.quote_ident(database_table)
 			if plan["status"] == "created":
 				conn.execute(_create_ddl(database_table, desired_cols=desired_cols))
 			elif plan["status"] == "rebuilt":
@@ -322,7 +322,7 @@ def migrate() -> dict:
 					conn,
 					database_table=database_table,
 					desired_cols=desired_cols,
-					live_cols=localdb_connection_py_module.live_schema(conn, database_table=database_table),
+					live_cols=grovedb_connection_py_module.live_schema(conn, database_table=database_table),
 				)
 			elif plan["status"] == "altered":
 				for col in plan["added"]:
@@ -338,4 +338,4 @@ def migrate() -> dict:
 			"snapshot": snapshot,
 		}
 
-	return localdb_connection_py_module.transaction(callback_function=migrate_callback)
+	return grovedb_connection_py_module.transaction(callback_function=migrate_callback)

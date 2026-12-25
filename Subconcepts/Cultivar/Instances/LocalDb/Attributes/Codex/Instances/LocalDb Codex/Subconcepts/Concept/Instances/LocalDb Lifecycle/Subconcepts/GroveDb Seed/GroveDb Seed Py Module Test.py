@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_migrate_py_module
 import grovedb_seed_py_module
 import version_control_py_module
@@ -21,9 +21,9 @@ def db(tmp_path, monkeypatch):
 	)
 	conn.commit()
 	conn.close()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", path)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 	monkeypatch.setattr(
-		localdb_connection_py_module,
+		grovedb_connection_py_module,
 		"collect_database_table_metadata",
 		lambda *, system_probe_records: {
 			"note": {
@@ -114,7 +114,7 @@ def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(test_gr
 
 	def install(name: str) -> tuple:
 		path = tmp_path / name
-		monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", path)
+		monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 		grovedb_migrate_py_module.migrate()
 		grovedb_seed_py_module.seed(database_table="localdb_seed")
 		conn = sqlite3.connect(path)

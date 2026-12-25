@@ -1,6 +1,6 @@
 import sqlite3
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 from localdb_lifecycle_py_module import database
 
 
@@ -15,10 +15,10 @@ def _get_list(
 	where_sql: str | None = None,
 	where_params: list | None = None,
 ) -> list[dict]:
-	quoted_database_table = localdb_connection_py_module.checked_database_table(
+	quoted_database_table = grovedb_connection_py_module.checked_database_table(
 		conn, database_table=database_table
 	)
-	condition, params = localdb_connection_py_module.filter_condition(
+	condition, params = grovedb_connection_py_module.filter_condition(
 		conn,
 		database_table=database_table,
 		filter=filter,
@@ -27,7 +27,7 @@ def _get_list(
 	)
 	where_clause = f" WHERE {condition}" if condition else ""
 	if limit is None:
-		row_limit = localdb_connection_py_module.DEFAULT_GET_LIST_LIMIT
+		row_limit = grovedb_connection_py_module.DEFAULT_GET_LIST_LIMIT
 	elif limit <= 0:
 		row_limit = None
 	else:
@@ -64,7 +64,7 @@ def _get_list(
 				f"Invalid order_by direction '{direction}'. "
 				"Must be 'ASC' or 'DESC'."
 			)
-		(quoted_column,) = localdb_connection_py_module.checked_columns(
+		(quoted_column,) = grovedb_connection_py_module.checked_columns(
 			conn, database_table=database_table, columns=[column]
 		)
 		order_clause = f" ORDER BY {quoted_column} {direction}"

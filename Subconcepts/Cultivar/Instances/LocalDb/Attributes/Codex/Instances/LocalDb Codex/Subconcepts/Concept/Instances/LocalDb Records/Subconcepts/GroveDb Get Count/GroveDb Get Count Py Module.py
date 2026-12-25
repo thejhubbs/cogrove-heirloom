@@ -1,6 +1,6 @@
 import sqlite3
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 from localdb_lifecycle_py_module import database
 
 
@@ -19,10 +19,10 @@ def get_count(
 		where_sql: str | None,
 		where_params: list | None,
 	) -> int:
-		quoted_database_table = localdb_connection_py_module.checked_database_table(
+		quoted_database_table = grovedb_connection_py_module.checked_database_table(
 			conn, database_table=database_table
 		)
-		condition, params = localdb_connection_py_module.filter_condition(
+		condition, params = grovedb_connection_py_module.filter_condition(
 			conn,
 			database_table=database_table,
 			filter=filter,

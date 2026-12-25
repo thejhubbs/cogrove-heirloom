@@ -1,6 +1,6 @@
 import sqlite3
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_insert_py_module
 from localdb_lifecycle_py_module import database
 
@@ -24,19 +24,19 @@ def upsert(
 		where_sql: str | None,
 		where_params: list | None,
 	) -> bool:
-		quoted_database_table = localdb_connection_py_module.checked_database_table(
+		quoted_database_table = grovedb_connection_py_module.checked_database_table(
 			conn, database_table=database_table
 		)
 		# Keyed on id, the update writes the id the row already has.
-		columns, values = localdb_connection_py_module.checked_row(
+		columns, values = grovedb_connection_py_module.checked_row(
 			conn, database_table=database_table, row_dict=row_dict, allow_id=key == "id"
 		)
 		if row_dict.get(key) is None:
 			raise ValueError(f"The `@Database Table - Record` needs a value for its key column '{key}'.")
-		(quoted_key,) = localdb_connection_py_module.checked_columns(
+		(quoted_key,) = grovedb_connection_py_module.checked_columns(
 			conn, database_table=database_table, columns=[key]
 		)
-		if key != "id" and key not in localdb_connection_py_module.unique_columns(
+		if key != "id" and key not in grovedb_connection_py_module.unique_columns(
 			conn, database_table=database_table
 		):
 			raise ValueError(
@@ -56,7 +56,7 @@ def upsert(
 			)
 			return True
 
-		condition, params = localdb_connection_py_module.filter_condition(
+		condition, params = grovedb_connection_py_module.filter_condition(
 			conn,
 			database_table=database_table,
 			filter=filter,

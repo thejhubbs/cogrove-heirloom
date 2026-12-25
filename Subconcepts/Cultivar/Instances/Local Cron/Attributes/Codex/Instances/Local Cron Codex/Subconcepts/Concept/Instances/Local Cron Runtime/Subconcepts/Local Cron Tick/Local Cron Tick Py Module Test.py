@@ -11,7 +11,7 @@ import py_bootstrap
 
 import py_cli_py_module
 import py_lib_py_module
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_migrate_py_module
 import grovedb_upsert_py_module
 import local_cron_tick_py_module
@@ -22,14 +22,14 @@ DAILY = "0 3 * * *"
 
 @cache
 def _cron_run_schema() -> dict[str, dict]:
-	return localdb_connection_py_module.collect_database_table_metadata()["cron_run"]
+	return grovedb_connection_py_module.collect_database_table_metadata()["cron_run"]
 
 
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schema = _cron_run_schema()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: {"cron_run": schema})
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: {"cron_run": schema})
 	grovedb_migrate_py_module.migrate()
 
 

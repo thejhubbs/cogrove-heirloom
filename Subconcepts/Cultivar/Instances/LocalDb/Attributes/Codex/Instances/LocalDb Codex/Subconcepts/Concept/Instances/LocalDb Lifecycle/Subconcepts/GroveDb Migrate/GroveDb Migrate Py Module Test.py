@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_insert_py_module
 import grovedb_migrate_py_module
 import grovedb_update_py_module
@@ -12,7 +12,7 @@ import grovedb_update_py_module
 @pytest.fixture
 def db(tmp_path, monkeypatch):
 	path = tmp_path / "localdb.db"
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", path)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 	return path
 
 
@@ -22,7 +22,7 @@ def _declare(monkeypatch, *, database_tables: dict, defaults: dict | None = None
 	metadata = {
 		database_table: {
 			column: {
-				"sqlite_type": localdb_connection_py_module._sqlite_type(declared.split()[0]),
+				"sqlite_type": grovedb_connection_py_module._sqlite_type(declared.split()[0]),
 				"declared_type": declared.split()[0],
 				"default": (defaults or {}).get(column) if database_table == "note" else None,
 				"unique": declared.endswith(" unique"),
@@ -31,7 +31,7 @@ def _declare(monkeypatch, *, database_tables: dict, defaults: dict | None = None
 		}
 		for database_table, columns in database_tables.items()
 	}
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: metadata)
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: metadata)
 
 
 def _query(path: Path, *, sql: str) -> list[tuple]:

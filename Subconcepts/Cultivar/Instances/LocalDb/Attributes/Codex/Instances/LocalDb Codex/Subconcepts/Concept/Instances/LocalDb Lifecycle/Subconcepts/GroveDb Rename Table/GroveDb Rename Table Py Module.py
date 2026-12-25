@@ -1,6 +1,6 @@
 import sqlite3
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_data_backup_py_module
 from localdb_lifecycle_py_module import database
 
@@ -10,7 +10,7 @@ def rename_table(*, database_table: str, new_name: str) -> dict:
 		raise ValueError(f"`@Database Table` '{database_table}' already has that name.")
 	# A rename follows the rename of a `@Concept`, so the new name is one a `@GroveDb Table`
 	# already declares; anything else would be a `@Database Table` no schema owns.
-	if new_name not in localdb_connection_py_module.collect_database_table_metadata():
+	if new_name not in grovedb_connection_py_module.collect_database_table_metadata():
 		raise ValueError(
 			f"No `@GroveDb Table` declares a `@Database Table` named '{new_name}'; "
 			"nothing was renamed."
@@ -22,11 +22,11 @@ def rename_table(*, database_table: str, new_name: str) -> dict:
 		database_table: str,
 		new_name: str,
 	) -> dict:
-		quoted_database_table = localdb_connection_py_module.checked_database_table(conn, database_table=database_table)
+		quoted_database_table = grovedb_connection_py_module.checked_database_table(conn, database_table=database_table)
 		# A migrate run after the rename of the `@Concept` has already made the new
 		# `@Database Table`, empty; it gives way to the rows being moved.
-		target_exists = localdb_connection_py_module.database_table_exists(conn, database_table=new_name)
-		if target_exists and localdb_connection_py_module.database_table_row_count(conn, database_table=new_name) > 0:
+		target_exists = grovedb_connection_py_module.database_table_exists(conn, database_table=new_name)
+		if target_exists and grovedb_connection_py_module.database_table_row_count(conn, database_table=new_name) > 0:
 			raise ValueError(
 				f"`@Database Table` '{new_name}' already exists and has rows; "
 				"nothing was renamed."
@@ -35,9 +35,9 @@ def rename_table(*, database_table: str, new_name: str) -> dict:
 			reason="rename-table",
 		)["backup_path"]
 		if target_exists:
-			conn.execute(f"DROP TABLE {localdb_connection_py_module.quote_ident(new_name)}")
+			conn.execute(f"DROP TABLE {grovedb_connection_py_module.quote_ident(new_name)}")
 		conn.execute(
-			f"ALTER TABLE {quoted_database_table} RENAME TO {localdb_connection_py_module.quote_ident(new_name)}"
+			f"ALTER TABLE {quoted_database_table} RENAME TO {grovedb_connection_py_module.quote_ident(new_name)}"
 		)
 		return {"status": "ok", "snapshot": snapshot}
 

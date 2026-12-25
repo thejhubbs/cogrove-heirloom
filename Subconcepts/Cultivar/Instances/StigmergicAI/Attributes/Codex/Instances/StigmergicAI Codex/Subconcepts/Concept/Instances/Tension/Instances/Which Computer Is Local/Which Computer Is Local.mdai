@@ -82,7 +82,7 @@ Turn off an enabled `@Local Cron Switch` under its old name and let running jobs
 
 Use `@Move Files` to change the suffix of each `@GroveDb Table` to `GroveDb Table` and each `@GroveDb Seed Data` file to `GroveDb Seed Data`. Update the `@Mdai Table` titles, `@GroveDb Table File Template` and readers together. The declarations belong to `@Cron Run`, `@DaySteward Event` and `@DaySteward Reminder`, so the SQL names stay the same. `@GroveDb Seed Py Module Test` supplies a JSON example where this `@Grove` has no filed seed data.
 
-Check the lookup of `LocalDb Data` in `@LocalDb Connection Py Module`, the backup schedule's `py_cli_command`, `@DaySteward` callers, tests and `@Web Builder Site Example`. Follow names in plain prose and `@Mdai Heading` paths.
+Check the lookup of `LocalDb Data` in `@GroveDb Connection Py Module`, the backup schedule's `py_cli_command`, `@DaySteward` callers, tests and `@Web Builder Site Example`. Follow names in plain prose and `@Mdai Heading` paths.
 
 Describe the hosting copy in each `@Cultivar Brand` and `@Charter`. Rename the logo files and their entries, update `CoGrove Web Builder Site/Assets/index.html` and check the spelling list in `.vscode/settings.json`. Regenerate the `@Probe Cache` outputs and use `@Install Dependencies` for `.gitignore`.
 

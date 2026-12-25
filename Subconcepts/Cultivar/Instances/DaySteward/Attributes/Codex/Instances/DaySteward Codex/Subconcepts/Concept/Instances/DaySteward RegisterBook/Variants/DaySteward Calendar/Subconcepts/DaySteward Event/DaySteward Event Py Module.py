@@ -1,7 +1,7 @@
 import hashlib
 from datetime import datetime, timedelta
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 
 DATABASE_TABLE = "daysteward_event"
 
@@ -39,7 +39,7 @@ def stored_values(values: dict) -> dict:
 			stored[column] = stored_time(column, raw=stored[column])
 	for column in _BOOL_COLUMNS:
 		if column in stored:
-			stored[column] = localdb_connection_py_module.coerce_value(
+			stored[column] = grovedb_connection_py_module.coerce_value(
 				column, declared_type="bool", raw=stored[column]
 			)
 	return stored

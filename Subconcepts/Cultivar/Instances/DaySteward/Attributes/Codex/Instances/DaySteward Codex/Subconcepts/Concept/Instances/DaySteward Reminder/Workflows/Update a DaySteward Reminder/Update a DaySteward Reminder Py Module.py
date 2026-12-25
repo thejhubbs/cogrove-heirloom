@@ -1,7 +1,7 @@
 from datetime import datetime
 
 import daysteward_reminder_py_module
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_get_list_py_module
 import grovedb_get_record_py_module
 import grovedb_update_py_module
@@ -14,7 +14,7 @@ def _now() -> datetime:
 def _stored(id: int) -> dict:
 	try:
 		return grovedb_get_record_py_module.get_record(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=id)
-	except localdb_connection_py_module.RecordNotFoundError:
+	except grovedb_connection_py_module.RecordNotFoundError:
 		raise ValueError(f"No reminder holds the id {id!r}.") from None
 
 

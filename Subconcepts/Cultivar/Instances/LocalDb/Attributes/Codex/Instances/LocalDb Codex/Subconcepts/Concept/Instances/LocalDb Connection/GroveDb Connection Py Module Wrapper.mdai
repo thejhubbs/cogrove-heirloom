@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_connection_py_module
+import grovedb_connection_py_module
 ```
 
 ---

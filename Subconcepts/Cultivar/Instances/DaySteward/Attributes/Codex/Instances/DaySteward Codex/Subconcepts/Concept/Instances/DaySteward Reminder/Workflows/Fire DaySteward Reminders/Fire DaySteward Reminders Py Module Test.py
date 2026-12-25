@@ -11,7 +11,7 @@ import fire_daysteward_reminders_py_module
 import fire_daysteward_reminders_py_script
 import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_delete_py_module
 import grovedb_get_list_py_module
 import grovedb_get_record_py_module
@@ -26,7 +26,7 @@ ON_TIME = datetime(2026, 11, 10, 14, 50, 2)
 
 @cache
 def _schemas() -> dict[str, dict]:
-	held = localdb_connection_py_module.collect_database_table_metadata()
+	held = grovedb_connection_py_module.collect_database_table_metadata()
 	return {
 		database_table: held[database_table]
 		for database_table in (daysteward_event_py_module.DATABASE_TABLE, daysteward_reminder_py_module.DATABASE_TABLE)
@@ -36,8 +36,8 @@ def _schemas() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def grove(tmp_path, monkeypatch) -> dict:
 	schemas = _schemas()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	grovedb_migrate_py_module.migrate()
 	held = {"now": ON_TIME, "alerts": [], "answer": {"shown": True, "why": None}}
 
@@ -342,8 +342,8 @@ def test_the_py_script_with_nothing_due_fires_nothing(grove, capsys) -> None:
 def test_the_py_script_exits_1_where_the_database_table_is_missing(
 	grove, monkeypatch, tmp_path, capsys
 ) -> None:
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "empty.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: {})
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "empty.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: {})
 	grovedb_migrate_py_module.migrate()
 	assert fire_daysteward_reminders_py_script.main([]) == 1
 	assert "error" in json.loads(capsys.readouterr().out)

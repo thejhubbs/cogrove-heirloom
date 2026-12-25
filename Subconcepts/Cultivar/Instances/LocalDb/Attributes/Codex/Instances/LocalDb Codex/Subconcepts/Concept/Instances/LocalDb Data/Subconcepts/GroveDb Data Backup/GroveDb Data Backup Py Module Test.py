@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-import localdb_connection_py_module
+import grovedb_connection_py_module
 import grovedb_data_backup_py_module
 
 
@@ -160,5 +160,5 @@ def db(tmp_path, monkeypatch):
 	conn.executemany('INSERT INTO "note" ("title") VALUES (?)', [("a",), ("b",), ("c",)])
 	conn.commit()
 	conn.close()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", path)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 	return path

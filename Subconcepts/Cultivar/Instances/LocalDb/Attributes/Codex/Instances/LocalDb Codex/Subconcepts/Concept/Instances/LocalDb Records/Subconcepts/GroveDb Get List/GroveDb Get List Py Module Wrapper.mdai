@@ -60,7 +60,7 @@ None
 
 ##### Description
 
-The most rows to return. `None` means `localdb_connection_py_module.DEFAULT_GET_LIST_LIMIT`, and `0` means no limit.
+The most rows to return. `None` means `grovedb_connection_py_module.DEFAULT_GET_LIST_LIMIT`, and `0` means no limit.
 
 ##### Type
 
