@@ -15,6 +15,7 @@ const editor = vi.hoisted(() => ({
 		showInformationMessage: vi.fn(),
 	},
 	registerCommand: vi.fn(),
+	showStatus: vi.fn(),
 	rootFor: vi.fn(),
 	rootForFolder: vi.fn(),
 }));
@@ -32,7 +33,7 @@ vi.mock("cogrove_ide_grove_root_ts_module", () => ({
 		onDidGate = vi.fn();
 	},
 }));
-vi.mock("cogrove_ide_status_bar_ts_module", () => ({ registerStatusBar: () => ({ show: vi.fn() }) }));
+vi.mock("cogrove_ide_status_bar_ts_module", () => ({ registerStatusBar: () => ({ show: editor.showStatus }) }));
 vi.mock("cogrove_ide_navigation_ts_module", () => ({ registerNavigation: () => [] }));
 vi.mock("cogrove_ide_hover_ts_module");
 vi.mock("cogrove_ide_symbols_ts_module");
@@ -69,6 +70,14 @@ describe("CoGrove: Run Quality Gate", () => {
 		expect(editor.rootForFolder).not.toHaveBeenCalled();
 		expect(pocket.runGate).not.toHaveBeenCalled();
 		expect(primary.runGate).not.toHaveBeenCalled();
+	});
+
+	it("clears and restores the verdict when the same tab loses and regains its Grove", async () => {
+		editor.rootFor.mockResolvedValueOnce(undefined);
+		await runFull();
+		expect(editor.showStatus).toHaveBeenLastCalledWith({ groveFolderRoot: undefined, view: undefined, running: false });
+		await runFull();
+		expect(editor.showStatus).toHaveBeenLastCalledWith(expect.objectContaining({ groveFolderRoot: "pocket" }));
 	});
 
 	it("uses the first Grove in the window when no document is active", async () => {

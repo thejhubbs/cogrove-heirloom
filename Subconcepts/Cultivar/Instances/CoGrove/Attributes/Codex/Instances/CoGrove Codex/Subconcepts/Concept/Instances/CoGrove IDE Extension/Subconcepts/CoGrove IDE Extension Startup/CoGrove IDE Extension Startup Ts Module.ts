@@ -49,11 +49,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	};
 	const runFull = async (): Promise<void> => {
 		const document = vscode.window.activeTextEditor?.document;
-		const root = await activeRoot(document);
+		const root = await showActiveRoot(document);
 		if (root === undefined) {
 			const reason = document === undefined
 				? "No folder in this window belongs to a Grove."
-				: "No Grove found for the active document. Check its worktree for Subconcepts/Cultivar/Instances/.";
+				: "No Grove found for the active document. Check that its worktree contains Subconcepts/Cultivar/Instances.";
 			void vscode.window.showInformationMessage(`Cannot run Quality Gate. ${reason}`);
 			return;
 		}
@@ -69,11 +69,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	});
 	context.subscriptions.push(statusBar);
 	let shown: GroveRoot | undefined;
-	const showActiveRoot = async (): Promise<void> => {
-		const document = vscode.window.activeTextEditor?.document;
+	// A folder can disappear or return without a tab change. A request
+	// refreshes the verdict for the same root it is about to check.
+	const showActiveRoot = async (document = vscode.window.activeTextEditor?.document): Promise<GroveRoot | undefined> => {
 		const root = await activeRoot(document);
 		if (document !== vscode.window.activeTextEditor?.document) {
-			return;
+			return root;
 		}
 		shown = root;
 		statusBar.show({
@@ -81,6 +82,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 			view: shown === undefined ? undefined : viewOf(shown.results),
 			running: shown?.running ?? false,
 		});
+		return root;
 	};
 	context.subscriptions.push(
 		vscode.commands.registerCommand(RUN_QUALITY_GATE_COMMAND, runFull),
