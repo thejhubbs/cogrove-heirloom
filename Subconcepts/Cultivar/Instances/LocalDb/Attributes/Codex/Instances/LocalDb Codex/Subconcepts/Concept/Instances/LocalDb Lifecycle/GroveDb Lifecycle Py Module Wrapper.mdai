@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_lifecycle_py_module
+import grovedb_lifecycle_py_module
 ```
 
 ---

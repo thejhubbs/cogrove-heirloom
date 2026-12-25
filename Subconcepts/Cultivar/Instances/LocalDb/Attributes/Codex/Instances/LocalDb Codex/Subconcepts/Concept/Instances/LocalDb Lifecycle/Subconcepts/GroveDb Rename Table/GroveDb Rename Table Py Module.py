@@ -2,7 +2,7 @@ import sqlite3
 
 import grovedb_connection_py_module
 import grovedb_data_backup_py_module
-from localdb_lifecycle_py_module import database
+from grovedb_lifecycle_py_module import database
 
 
 def rename_table(*, database_table: str, new_name: str) -> dict:

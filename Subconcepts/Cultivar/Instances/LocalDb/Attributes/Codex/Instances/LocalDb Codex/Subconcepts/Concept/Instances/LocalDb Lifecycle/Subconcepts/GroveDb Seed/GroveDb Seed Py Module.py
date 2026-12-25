@@ -9,7 +9,7 @@ import grovedb_connection_py_module
 import grovedb_insert_py_module
 import system_probe_py_module
 import py_lib_py_module
-from localdb_lifecycle_py_module import database
+from grovedb_lifecycle_py_module import database
 
 
 # ---------------------------------------------------------------------------

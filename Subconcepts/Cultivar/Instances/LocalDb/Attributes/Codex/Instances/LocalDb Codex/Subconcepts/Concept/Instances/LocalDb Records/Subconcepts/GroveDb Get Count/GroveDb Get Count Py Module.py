@@ -1,7 +1,7 @@
 import sqlite3
 
 import grovedb_connection_py_module
-from localdb_lifecycle_py_module import database
+from grovedb_lifecycle_py_module import database
 
 
 def get_count(

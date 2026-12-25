@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-import localdb_lifecycle_py_module
+import grovedb_lifecycle_py_module
 import grovedb_connection_py_module
 import grovedb_migrate_py_module
 
@@ -31,7 +31,7 @@ def test_a_missing_or_empty_database_is_migrated_first(tmp_path, monkeypatch, ex
 		path.write_bytes(existing)
 	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 	_declare(monkeypatch, database_tables=["note"])
-	assert localdb_lifecycle_py_module.database(callback_function=_count_notes) == 0
+	assert grovedb_lifecycle_py_module.database(callback_function=_count_notes) == 0
 
 
 def test_an_existing_database_is_not_migrated(tmp_path, monkeypatch) -> None:
@@ -46,23 +46,23 @@ def test_an_existing_database_is_not_migrated(tmp_path, monkeypatch) -> None:
 		raise AssertionError("an existing database must not be migrated")
 
 	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", _refuse)
-	assert localdb_lifecycle_py_module.database(callback_function=_count_notes) == 0
+	assert grovedb_lifecycle_py_module.database(callback_function=_count_notes) == 0
 
 
 def test_a_schema_that_differs_from_its_localdb_table_is_a_problem_until_migrated(tmp_path, monkeypatch) -> None:
 	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
 	_declare(monkeypatch, database_tables=["note"])
-	localdb_lifecycle_py_module.database(callback_function=_count_notes)
-	assert localdb_lifecycle_py_module.problems() == []
+	grovedb_lifecycle_py_module.database(callback_function=_count_notes)
+	assert grovedb_lifecycle_py_module.problems() == []
 
 	_declare(monkeypatch, database_tables=["note", "tag", "label"])
-	assert localdb_lifecycle_py_module.problems() == [
+	assert grovedb_lifecycle_py_module.problems() == [
 		"`@LocalDb Lifecycle`: the live schema differs from the `@GroveDb Table` of `tag`, `label`. "
 		"`pycli grovedb_migrate_py_script` brings it in line, per `@Sync GroveDb Schema`."
 	]
 
 	grovedb_migrate_py_module.migrate()
-	assert localdb_lifecycle_py_module.problems() == []
+	assert grovedb_lifecycle_py_module.problems() == []
 
 
 @pytest.mark.parametrize("existing", [None, b""], ids=["missing", "empty"])
@@ -72,5 +72,5 @@ def test_a_missing_or_empty_database_is_no_problem_and_is_left_as_it_is(tmp_path
 		path.write_bytes(existing)
 	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 	_declare(monkeypatch, database_tables=["note"])
-	assert localdb_lifecycle_py_module.problems() == []
+	assert grovedb_lifecycle_py_module.problems() == []
 	assert (path.read_bytes() if path.exists() else None) == existing

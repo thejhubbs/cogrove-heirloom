@@ -1,5 +1,5 @@
 import install_what_arrived_py_module
-import localdb_lifecycle_py_module
+import grovedb_lifecycle_py_module
 import grovedb_migrate_py_module
 
 
@@ -9,7 +9,7 @@ _COMMAND_LINE = "pycli grovedb_migrate_py_script"
 
 def install() -> list[dict]:
 	# A new database differs from nothing: its first connection migrates it.
-	ahead = {} if localdb_lifecycle_py_module.is_new() else grovedb_migrate_py_module.preview()
+	ahead = {} if grovedb_lifecycle_py_module.is_new() else grovedb_migrate_py_module.preview()
 	if not ahead.get("database_tables"):
 		return [_step(install_what_arrived_py_module.NOT_NEEDED)]
 	judged = _needs_judging(ahead)

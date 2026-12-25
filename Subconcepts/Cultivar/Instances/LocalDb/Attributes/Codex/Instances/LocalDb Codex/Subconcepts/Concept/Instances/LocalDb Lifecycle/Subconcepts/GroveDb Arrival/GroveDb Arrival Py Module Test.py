@@ -14,7 +14,7 @@ def migrated(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 		ran.append("migrate")
 		return {"snapshot": None}
 
-	monkeypatch.setattr(grovedb_arrival_py_module.localdb_lifecycle_py_module, "is_new", lambda: False)
+	monkeypatch.setattr(grovedb_arrival_py_module.grovedb_lifecycle_py_module, "is_new", lambda: False)
 	monkeypatch.setattr(grovedb_arrival_py_module.grovedb_migrate_py_module, "migrate", migrate)
 	return ran
 
@@ -34,7 +34,7 @@ def test_nothing_changed_needs_nothing(migrated: list[str], monkeypatch: pytest.
 
 
 def test_a_grove_with_no_database_yet_needs_nothing(migrated: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(grovedb_arrival_py_module.localdb_lifecycle_py_module, "is_new", lambda: True)
+	monkeypatch.setattr(grovedb_arrival_py_module.grovedb_lifecycle_py_module, "is_new", lambda: True)
 	assert [step["state"] for step in grovedb_arrival_py_module.install()] == ["not_needed"]
 	assert migrated == []
 
