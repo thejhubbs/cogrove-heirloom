@@ -6,7 +6,7 @@ Report whether `@Local Cron` is on and actually ticking, and each schedule's run
 
 ## Summary
 
-`@GroveCron Status` reports the `@GroveCron Switch` of the `@Grove`, whether ticks are arriving (`alive`, from the reserved `__tick__` row), and every `@Cron Schedule` (via `@Local Cron Tick` discovery) joined to its `cron_run` row. Each schedule is flagged `overdue` when a scheduled instant has gone unfired, and `stale_lock` when its `running` lock has outlived its tick. Schedule files that do not parse are listed under `invalid`. It does not fire jobs.
+`@GroveCron Status` reports the `@GroveCron Switch` of the `@Grove`, whether ticks are arriving (`alive`, from the reserved `__tick__` row), and every `@Cron Schedule` (via `@GroveCron Tick` discovery) joined to its `cron_run` row. Each schedule is flagged `overdue` when a scheduled instant has gone unfired, and `stale_lock` when its `running` lock has outlived its tick. Schedule files that do not parse are listed under `invalid`. It does not fire jobs.
 
 ---
 

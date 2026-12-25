@@ -16,17 +16,17 @@ To schedule work on a `@Machine`, write how often it should run in a `@Cron Sche
 
 ### `@GroveCron Switch` Controls Per `@Grove`
 
-While the `@GroveCron Switch` for a `@Grove` is on, the `@Operating System` starts a `@Local Cron Tick` each minute. `@Local Cron` doesn't start a program that runs continuously.
+While the `@GroveCron Switch` for a `@Grove` is on, the `@Operating System` starts a `@GroveCron Tick` each minute. `@Local Cron` doesn't start a program that runs continuously.
 
-### The `@Local Cron Tick` Is The Minute Manager
+### The `@GroveCron Tick` Is The Minute Manager
 
-Each `@Local Cron Tick` finds every `@Cron Schedule`, runs each one that's due, and writes the results to `@Cron Run`.
+Each `@GroveCron Tick` finds every `@Cron Schedule`, runs each one that's due, and writes the results to `@Cron Run`.
 
 #### Missed Runs Become One
 
 Each `@Cron Schedule` that missed runs while the `@GroveCron Switch` was off or the `@Machine` was asleep makes up for them all with one late run at the next tick.
 
-### `@Cron Run` Manages Across `@Local Cron Tick`s
+### `@Cron Run` Manages Across `@GroveCron Tick`s
 
 `@Cron Run` stores details of each `@Cron Schedule`'s latest run in a `@GroveDb Table`.
 

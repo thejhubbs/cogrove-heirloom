@@ -274,7 +274,7 @@ def test_the_time_a_job_is_due_changes_when_the_schedule_is_committed(test_grove
 	path = folder / "Local Cron Tick Cron Schedule.mdai"
 	rel = path.relative_to(test_grove).as_posix()
 	path.write_text(
-		"# Local Cron Tick Cron Schedule\n\n---\n\n## `@Local Cron Tick` Cron Schedule\n\n"
+		"# Local Cron Tick Cron Schedule\n\n---\n\n## `@GroveCron Tick` Cron Schedule\n\n"
 		"### schedule\n\n* * * * *\n\n### py_cli_command\n\ncheck_time_py_script\n"
 	)
 	version_control_py_module.commit_paths([rel], message="Check every minute")

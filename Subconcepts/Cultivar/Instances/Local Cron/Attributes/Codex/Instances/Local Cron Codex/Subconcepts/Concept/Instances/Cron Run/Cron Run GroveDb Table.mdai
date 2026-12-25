@@ -14,7 +14,7 @@ string
 
 #### description
 
-Stem of the `@Concept` carrying the `@Cron Schedule` — the logical identity of a schedule. Survives moves; rename of the `@Concept` starts a fresh run-state row. The reserved value `__tick__` marks the single row kept for `@Local Cron Tick` itself.
+Stem of the `@Concept` carrying the `@Cron Schedule` — the logical identity of a schedule. Survives moves; rename of the `@Concept` starts a fresh run-state row. The reserved value `__tick__` marks the single row kept for `@GroveCron Tick` itself.
 
 ### last_fired_at
 

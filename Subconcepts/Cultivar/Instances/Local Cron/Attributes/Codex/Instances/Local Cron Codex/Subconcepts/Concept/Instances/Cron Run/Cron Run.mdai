@@ -1,18 +1,18 @@
 # Cron Run
 
-What `@Local Cron` stores about its own runs: when each `@Cron Schedule` last fired and how that went, and when `@Local Cron Tick` last ran.
+What `@Local Cron` stores about its own runs: when each `@Cron Schedule` last fired and how that went, and when `@GroveCron Tick` last ran.
 
 ---
 
 ## Summary
 
-`@Cron Run` is the persistence that lets `@Local Cron Tick` evaluate schedules without in-memory state: each tick reads a schedule's last-fired timestamp and status before deciding to fire, then writes the outcome back. It carries `@Cron Run GroveDb Table`; `@GroveDb Migrate` creates the `@Database Table` when `@GroveDb Lifecycle` first creates the database file, and applies later edits only when run (`@Sync GroveDb Schema`). Per-schedule rows are keyed by the stem of the owning `@Concept`; a single reserved row keyed `__tick__` keeps the newest tick in the same columns, for `@GroveCron Status` liveness. `@Local Cron Tick` is the only writer.
+`@Cron Run` is the persistence that lets `@GroveCron Tick` evaluate schedules without in-memory state: each tick reads a schedule's last-fired timestamp and status before deciding to fire, then writes the outcome back. It carries `@Cron Run GroveDb Table`; `@GroveDb Migrate` creates the `@Database Table` when `@GroveDb Lifecycle` first creates the database file, and applies later edits only when run (`@Sync GroveDb Schema`). Per-schedule rows are keyed by the stem of the owning `@Concept`; a single reserved row keyed `__tick__` keeps the newest tick in the same columns, for `@GroveCron Status` liveness. `@GroveCron Tick` is the only writer.
 
 ---
 
 ## Overlap Lock
 
-The per-schedule `last_status` value `running` doubles as the overlap lock: `@Local Cron Tick` claims it when a job fires and replaces it with `success` or `error` when the job ends. A tick that dies mid-job leaves its lock behind; `@GroveCron Tick Standard - Firing Policy - Timeout` releases it once it has outlived the job timeout.
+The per-schedule `last_status` value `running` doubles as the overlap lock: `@GroveCron Tick` claims it when a job fires and replaces it with `success` or `error` when the job ends. A tick that dies mid-job leaves its lock behind; `@GroveCron Tick Standard - Firing Policy - Timeout` releases it once it has outlived the job timeout.
 
 ---
 
@@ -20,4 +20,4 @@ The per-schedule `last_status` value `running` doubles as the overlap lock: `@Lo
 
 `@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
 
-Before renaming a `@Concept` with a `@Cron Schedule`, check `@GroveCron Status` and let any run of that schedule finish. Tell `@The User` that the first `@Local Cron Tick` to find the schedule enabled under a fresh name runs it immediately. The last run and the lock in `@Cron Run` belong to the old name.
+Before renaming a `@Concept` with a `@Cron Schedule`, check `@GroveCron Status` and let any run of that schedule finish. Tell `@The User` that the first `@GroveCron Tick` to find the schedule enabled under a fresh name runs it immediately. The last run and the lock in `@Cron Run` belong to the old name.

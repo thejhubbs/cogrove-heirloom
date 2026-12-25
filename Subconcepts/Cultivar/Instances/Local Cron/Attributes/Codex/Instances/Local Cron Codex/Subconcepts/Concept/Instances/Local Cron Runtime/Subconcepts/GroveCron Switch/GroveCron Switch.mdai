@@ -1,12 +1,12 @@
 # GroveCron Switch
 
-Turn the `@Local Cron` of a `@Grove` on or off — the `@Operating System` starts `@Local Cron Tick` every minute while it is on.
+Turn the `@Local Cron` of a `@Grove` on or off — the `@Operating System` starts `@GroveCron Tick` every minute while it is on.
 
 ---
 
 ## Summary
 
-One switch per `@Grove`. On turns on an `@Operating System Timer` that runs `@Local Cron Tick`; off turns it off. Nothing stays running between ticks: while the switch is on and the `@Machine` is awake, schedules fire at their minute; otherwise nothing fires.
+One switch per `@Grove`. On turns on an `@Operating System Timer` that runs `@GroveCron Tick`; off turns it off. Nothing stays running between ticks: while the switch is on and the `@Machine` is awake, schedules fire at their minute; otherwise nothing fires.
 
 The timer starts `.venv/bin/python -I .venv/bin/pycli_launcher.py grovecron_tick_py_script` in this `@Grove` using the full paths to both files. `@Install Dependencies - Virtualenv` puts them there. Each tick takes the current commit under `@Py CLI - Grove Resolution`. Turning the switch on again replaces an earlier timer for this folder.
 
@@ -38,7 +38,7 @@ Turn the switch on again where it was on before.
 
 `@Rename a Concept - Provides a Heading Hook - Relies on a Concept Name`
 
-The `@Operating System Timer` keeps the `@Py CLI - Command` of `@Local Cron Tick`. Before renaming `@Local Cron Tick`, check `pycli grovecron_switch_py_script`. If the switch is on, turn it off before the rename and back on afterwards to register the new name.
+The `@Operating System Timer` keeps the `@Py CLI - Command` of `@GroveCron Tick`. Before renaming `@GroveCron Tick`, check `pycli grovecron_switch_py_script`. If the switch is on, turn it off before the rename and back on afterwards to register the new name.
 
 ---
 
@@ -46,7 +46,7 @@ The `@Operating System Timer` keeps the `@Py CLI - Command` of `@Local Cron Tick
 
 `@Delete a Grove - Provides a Heading Hook - Cleans Up on Grove Deletion`
 
-While the switch is on, the `@Operating System` starts `@Local Cron Tick` in the `@Folder` of the `@Grove` every minute, and goes on trying once the `@Folder` is gone.
+While the switch is on, the `@Operating System` starts `@GroveCron Tick` in the `@Folder` of the `@Grove` every minute, and goes on trying once the `@Folder` is gone.
 
 ### Before the Delete
 
@@ -58,4 +58,4 @@ While the switch is on, the `@Operating System` starts `@Local Cron Tick` in the
 
 `@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
 
-A `@Grove` removed with its switch on can leave an `@Operating System Timer` behind. Under `@Operating System Timer Standard - crontab`, the line ends in `# CoGrove Local Cron: <path>`. Check that the full path lies inside this `@Orchard` and that the `@Command - Line` starts `@Local Cron Tick` there. Remove only those leftover lines, preserving every other entry even when another path begins with the same letters.
+A `@Grove` removed with its switch on can leave an `@Operating System Timer` behind. Under `@Operating System Timer Standard - crontab`, the line ends in `# CoGrove Local Cron: <path>`. Check that the full path lies inside this `@Orchard` and that the `@Command - Line` starts `@GroveCron Tick` there. Remove only those leftover lines, preserving every other entry even when another path begins with the same letters.

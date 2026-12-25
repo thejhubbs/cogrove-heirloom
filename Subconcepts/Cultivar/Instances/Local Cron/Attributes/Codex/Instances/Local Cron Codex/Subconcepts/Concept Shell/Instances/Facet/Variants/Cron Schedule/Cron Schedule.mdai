@@ -12,7 +12,7 @@ Opt a `@Concept` into recurring `@Local Cron` execution.
 
 ## Summary
 
-Any `@Concept` opts into scheduled execution by carrying a `@Cron Schedule`. It declares a 5-field cron expression, the target `@Py Script`, its arguments, and an enabled flag. `@Local Cron Tick` discovers each one via `@System Probe`, evaluates each expression against now and the last-fired time, and fires the `@Py Script` of each due one. The `@Cron Schedule` is the only declaration of a schedule — `@Local Cron` never hard-codes one. The `@Py Script` it fires runs under `@GroveCron Tick Standard`.
+Any `@Concept` opts into scheduled execution by carrying a `@Cron Schedule`. It declares a 5-field cron expression, the target `@Py Script`, its arguments, and an enabled flag. `@GroveCron Tick` discovers each one via `@System Probe`, evaluates each expression against now and the last-fired time, and fires the `@Py Script` of each due one. The `@Cron Schedule` is the only declaration of a schedule — `@Local Cron` never hard-codes one. The `@Py Script` it fires runs under `@GroveCron Tick Standard`.
 
 ---
 
@@ -64,16 +64,16 @@ whitespace-separated arguments passed to the `@Py Script`; empty when the field 
 
 ## Time Zone
 
-A cron expression is read in the `@Machine - Time` of the `@Machine` that runs `@Local Cron Tick`. This is the deliberate, documented choice so it is not re-litigated downstream; sub-minute resolution and coordination across more than one `@Machine` are out of scope.
+A cron expression is read in the `@Machine - Time` of the `@Machine` that runs `@GroveCron Tick`. This is the deliberate, documented choice so it is not re-litigated downstream; sub-minute resolution and coordination across more than one `@Machine` are out of scope.
 
 ---
 
 ## Discovery
 
-`@System Probe` classifies every `<Concept> Cron Schedule.mdai` as the `@Facet` `cron_schedule` (the slug derived from this variant's name). `@Local Cron Tick` discovers each one, whatever its `@Concept Kind` (`@Instance`, `@Workflow`, `@Subconcept`, …), and reads each returned path for its fields.
+`@System Probe` classifies every `<Concept> Cron Schedule.mdai` as the `@Facet` `cron_schedule` (the slug derived from this variant's name). `@GroveCron Tick` discovers each one, whatever its `@Concept Kind` (`@Instance`, `@Workflow`, `@Subconcept`, …), and reads each returned path for its fields.
 
 ---
 
 ## Run-State
 
-Each schedule's last-fired time, status, and duration live in `cron_run`, the `@Database Table` that `@Cron Run GroveDb Table` declares, keyed by the stem of the owning `@Concept`. The `@Cron Schedule` *declares* the cadence; `@Cron Run` *keeps* what happened. `@Local Cron Tick` writes; `@GroveCron Status` reads.
+Each schedule's last-fired time, status, and duration live in `cron_run`, the `@Database Table` that `@Cron Run GroveDb Table` declares, keyed by the stem of the owning `@Concept`. The `@Cron Schedule` *declares* the cadence; `@Cron Run` *keeps* what happened. `@GroveCron Tick` writes; `@GroveCron Status` reads.

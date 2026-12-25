@@ -1,4 +1,4 @@
-# Local Cron Tick
+# GroveCron Tick
 
 Fires each `@Cron Schedule` that is due, and notes how its job went.
 
