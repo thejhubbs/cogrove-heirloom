@@ -154,6 +154,7 @@ class _Server:
 	start: asyncio.Task[asyncio.subprocess.Process]
 	requests: int = 0
 	failed: bool = False
+	answered: bool = False
 
 	async def connect(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
 		try:
@@ -161,7 +162,9 @@ class _Server:
 				process = await asyncio.shield(self.start)
 				while process.returncode is None:
 					try:
-						return await asyncio.open_unix_connection(self.path)
+						connection = await asyncio.open_unix_connection(self.path)
+						self.answered = True
+						return connection
 					except (FileNotFoundError, ConnectionRefusedError):
 						await asyncio.sleep(0.02)
 				raise RuntimeError(f"Service exited with status {process.returncode}")
@@ -222,7 +225,9 @@ class _Listener:
 
 	def _retire(self, commit: str) -> None:
 		server = self._servers.get(commit)
-		if server is None or server.requests or (commit == self._current and not server.failed):
+		if server is None or server.requests:
+			return
+		if commit == self._current and not server.failed:
 			return
 		del self._servers[commit]
 		task = asyncio.create_task(server.stop())
@@ -255,13 +260,22 @@ class _Listener:
 			if not first:
 				return
 			commit = version_control_py_module.current_commit()
-			async with self._take(commit) as selected:
-				reader, writer = await selected.connect()
-				try:
-					await _relay(first, incoming=incoming, outgoing=outgoing, reader=reader, writer=writer)
-				except OSError:
-					# Once forwarding has begun a write may already have happened.
-					# Never send it again or append a second response.
+			for attempt in range(2):
+				async with self._take(commit) as selected:
+					try:
+						reader, writer = await selected.connect()
+					except (OSError, RuntimeError, ValueError):
+						# A server that used to answer may have exited. No bytes
+						# went out, so start it again at the very same commit.
+						if attempt or not selected.answered:
+							raise
+						continue
+					try:
+						await _relay(first, incoming=incoming, outgoing=outgoing, reader=reader, writer=writer)
+					except OSError:
+						# A write may already have happened. Never send it again
+						# or append an error to a response already underway.
+						pass
 					return
 		except (OSError, RuntimeError, ValueError) as exc:
 			print(f"Cannot serve {self.service}: {exc}", file=sys.stderr)

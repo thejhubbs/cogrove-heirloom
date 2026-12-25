@@ -284,4 +284,4 @@ None
 
 ### Raises
 
-`ValueError` if the `@Web Builder Site` has no module or if the caller fails to give exactly one of the port and the socket.
+`ValueError` if the `@Web Builder Site` has no `@Py Module` or if the caller fails to give exactly one of the port and the socket.
