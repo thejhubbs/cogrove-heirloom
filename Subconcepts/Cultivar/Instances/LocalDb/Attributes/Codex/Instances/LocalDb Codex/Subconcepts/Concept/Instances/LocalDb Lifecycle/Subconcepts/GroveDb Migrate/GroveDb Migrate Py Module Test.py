@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 import localdb_connection_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 import grovedb_migrate_py_module
 import localdb_update_py_module
 
@@ -158,8 +158,8 @@ def test_migrated_database_tables_refuse_values_their_types_cannot_hold(
 	_declare(monkeypatch, database_tables={"note": {"title": "string", "rank": "integer", "done": "bool"}})
 	grovedb_migrate_py_module.migrate()
 	with pytest.raises(ValueError, match=message):
-		localdb_insert_py_module.insert(database_table="note", row_dict=row_dict)
-	new_id = localdb_insert_py_module.insert(database_table="note", row_dict={"rank": "7", "done": True})
+		grovedb_insert_py_module.insert(database_table="note", row_dict=row_dict)
+	new_id = grovedb_insert_py_module.insert(database_table="note", row_dict={"rank": "7", "done": True})
 	with pytest.raises(ValueError, match="CHECK constraint failed"):
 		localdb_update_py_module.update(database_table="note", id=new_id, row_dict={"done": 5})
 	assert _query(db, sql='SELECT "rank", "done" FROM "note"') == [(7, 1)]
@@ -227,15 +227,15 @@ def test_a_datetime_column_refuses_what_is_not_a_time_to_the_second(db, monkeypa
 	_declare(monkeypatch, database_tables={"note": {"due": "datetime"}})
 	grovedb_migrate_py_module.migrate()
 	with pytest.raises(ValueError, match="CHECK constraint failed"):
-		localdb_insert_py_module.insert(database_table="note", row_dict={"due": value})
+		grovedb_insert_py_module.insert(database_table="note", row_dict={"due": value})
 	assert _query(db, sql='SELECT COUNT(*) FROM "note"') == [(0,)]
 
 
 def test_a_datetime_column_takes_a_time_or_nothing(db, monkeypatch) -> None:
 	_declare(monkeypatch, database_tables={"note": {"due": "datetime"}})
 	grovedb_migrate_py_module.migrate()
-	new_id = localdb_insert_py_module.insert(database_table="note", row_dict={"due": "2026-11-10T15:00:00"})
-	localdb_insert_py_module.insert(database_table="note", row_dict={"due": None})
+	new_id = grovedb_insert_py_module.insert(database_table="note", row_dict={"due": "2026-11-10T15:00:00"})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={"due": None})
 	with pytest.raises(ValueError, match="CHECK constraint failed"):
 		localdb_update_py_module.update(database_table="note", id=new_id, row_dict={"due": "3pm tomorrow"})
 	assert _query(db, sql='SELECT "due" FROM "note" ORDER BY id') == [("2026-11-10T15:00:00",), (None,)]
@@ -245,7 +245,7 @@ def test_string_to_datetime_is_a_retype_that_keeps_rows(db, monkeypatch) -> None
 	_declare(monkeypatch, database_tables={"note": {"due": "string"}})
 	grovedb_migrate_py_module.migrate()
 	for value in ("2026-11-10T15:00:00", None, "2027-01-02T03:04:05"):
-		localdb_insert_py_module.insert(database_table="note", row_dict={"due": value})
+		grovedb_insert_py_module.insert(database_table="note", row_dict={"due": value})
 	_declare(monkeypatch, database_tables={"note": {"due": "datetime"}})
 
 	plan = grovedb_migrate_py_module.migrate()["database_tables"]["note"]
@@ -262,7 +262,7 @@ def test_string_to_datetime_is_a_retype_that_keeps_rows(db, monkeypatch) -> None
 def test_a_string_column_holding_other_text_does_not_retype_to_datetime(db, monkeypatch) -> None:
 	_declare(monkeypatch, database_tables={"note": {"due": "string"}})
 	grovedb_migrate_py_module.migrate()
-	localdb_insert_py_module.insert(database_table="note", row_dict={"due": "3pm tomorrow"})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={"due": "3pm tomorrow"})
 	_declare(monkeypatch, database_tables={"note": {"due": "datetime"}})
 
 	with pytest.raises(ValueError, match="`@Database Table` 'note' holds a value"):
@@ -274,7 +274,7 @@ def test_a_string_column_holding_other_text_does_not_retype_to_datetime(db, monk
 def test_adding_a_datetime_column_alters_and_then_refuses(db, monkeypatch) -> None:
 	_declare(monkeypatch, database_tables={"note": {"title": "string"}})
 	grovedb_migrate_py_module.migrate()
-	localdb_insert_py_module.insert(database_table="note", row_dict={"title": "a"})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={"title": "a"})
 	_declare(monkeypatch, database_tables={"note": {"title": "string", "due": "datetime"}})
 
 	plan = grovedb_migrate_py_module.migrate()["database_tables"]["note"]
@@ -282,13 +282,13 @@ def test_adding_a_datetime_column_alters_and_then_refuses(db, monkeypatch) -> No
 	assert (plan["status"], plan["added"]) == ("altered", ["due"])
 	assert grovedb_migrate_py_module.migrate()["database_tables"]["note"]["status"] == "unchanged"
 	with pytest.raises(ValueError, match="CHECK constraint failed"):
-		localdb_insert_py_module.insert(database_table="note", row_dict={"due": "3pm tomorrow"})
+		grovedb_insert_py_module.insert(database_table="note", row_dict={"due": "3pm tomorrow"})
 
 
 def test_marking_a_column_unique_rebuilds_and_then_refuses_duplicates(db, monkeypatch) -> None:
 	_declare(monkeypatch, database_tables={"note": {"name": "string"}})
 	grovedb_migrate_py_module.migrate()
-	localdb_insert_py_module.insert(database_table="note", row_dict={"name": "a"})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={"name": "a"})
 	_declare(monkeypatch, database_tables={"note": {"name": "string unique"}})
 
 	plan = grovedb_migrate_py_module.migrate()["database_tables"]["note"]
@@ -296,14 +296,14 @@ def test_marking_a_column_unique_rebuilds_and_then_refuses_duplicates(db, monkey
 	assert (plan["status"], plan["unique_changed"]) == ("rebuilt", ["name"])
 	assert grovedb_migrate_py_module.migrate()["database_tables"]["note"]["status"] == "unchanged"
 	with pytest.raises(ValueError, match="UNIQUE constraint failed"):
-		localdb_insert_py_module.insert(database_table="note", row_dict={"name": "a"})
+		grovedb_insert_py_module.insert(database_table="note", row_dict={"name": "a"})
 
 
 def test_existing_duplicates_stop_a_unique_migrate(db, monkeypatch) -> None:
 	_declare(monkeypatch, database_tables={"note": {"name": "string"}})
 	grovedb_migrate_py_module.migrate()
 	for _ in range(2):
-		localdb_insert_py_module.insert(database_table="note", row_dict={"name": "a"})
+		grovedb_insert_py_module.insert(database_table="note", row_dict={"name": "a"})
 	_declare(monkeypatch, database_tables={"note": {"name": "string unique"}})
 	with pytest.raises(ValueError, match="`@Database Table` 'note' holds a value"):
 		grovedb_migrate_py_module.migrate()
@@ -344,8 +344,8 @@ def test_a_column_left_out_of_a_new_row_takes_its_default(db, monkeypatch) -> No
 	_declare(monkeypatch, database_tables={"note": columns}, defaults=defaults)
 	grovedb_migrate_py_module.migrate()
 
-	localdb_insert_py_module.insert(database_table="note", row_dict={})
-	localdb_insert_py_module.insert(database_table="note", row_dict={"title": "b", "rank": None})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={"title": "b", "rank": None})
 
 	assert _query(db, sql='SELECT "title", "rank", "done", "ratio", "due" FROM "note" ORDER BY id') == [
 		("it's new", -7, 0, 1.5, "2026-11-10T15:00:00"),
@@ -358,12 +358,12 @@ def test_a_column_left_out_of_a_new_row_takes_its_default(db, monkeypatch) -> No
 def test_a_changed_default_rebuilds_and_leaves_stored_values(db, monkeypatch, new_default) -> None:
 	_declare(monkeypatch, database_tables={"note": {"rank": "integer"}}, defaults={"rank": 3})
 	grovedb_migrate_py_module.migrate()
-	localdb_insert_py_module.insert(database_table="note", row_dict={})
-	localdb_insert_py_module.insert(database_table="note", row_dict={"rank": None})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={"rank": None})
 	_declare(monkeypatch, database_tables={"note": {"rank": "integer"}}, defaults={"rank": new_default})
 
 	plan = grovedb_migrate_py_module.migrate()["database_tables"]["note"]
-	localdb_insert_py_module.insert(database_table="note", row_dict={})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={})
 
 	assert (plan["status"], plan["default_changed"]) == ("rebuilt", ["rank"])
 	assert _query(db, sql='SELECT "rank" FROM "note" ORDER BY id') == [(3,), (None,), (new_default,)]
@@ -373,7 +373,7 @@ def test_a_changed_default_rebuilds_and_leaves_stored_values(db, monkeypatch, ne
 def test_an_added_column_gives_stored_rows_its_default(db, monkeypatch) -> None:
 	_declare(monkeypatch, database_tables={"note": {"title": "string"}})
 	grovedb_migrate_py_module.migrate()
-	localdb_insert_py_module.insert(database_table="note", row_dict={"title": "a"})
+	grovedb_insert_py_module.insert(database_table="note", row_dict={"title": "a"})
 	_declare(
 		monkeypatch,
 		database_tables={"note": {"title": "string", "done": "bool"}},

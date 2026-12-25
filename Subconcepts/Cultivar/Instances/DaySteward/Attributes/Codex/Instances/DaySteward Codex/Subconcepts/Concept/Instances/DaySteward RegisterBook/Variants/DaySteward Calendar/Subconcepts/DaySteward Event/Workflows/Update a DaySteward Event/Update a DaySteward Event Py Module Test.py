@@ -9,7 +9,7 @@ import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
 import grovedb_get_list_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 import grovedb_migrate_py_module
 import update_a_daysteward_event_py_module
 import update_a_daysteward_event_py_script
@@ -233,7 +233,7 @@ def test_the_py_script_exits_1_and_says_why_on_a_change_a_rule_refuses(capsys) -
 
 
 def _reminder(title: str, *, event_key: str | None = "k1", fired_at: str | None = None) -> None:
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		row_dict={
 			"fires_at": "2026-11-10T14:50:00",

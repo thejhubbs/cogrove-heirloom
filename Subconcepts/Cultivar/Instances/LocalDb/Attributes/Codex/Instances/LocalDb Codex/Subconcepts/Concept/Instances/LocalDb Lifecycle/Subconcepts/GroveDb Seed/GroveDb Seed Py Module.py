@@ -6,7 +6,7 @@ from pathlib import Path
 import py_bootstrap
 
 import localdb_connection_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 import system_probe_py_module
 import py_lib_py_module
 from localdb_lifecycle_py_module import database
@@ -171,7 +171,7 @@ def seed(
 		progress = _SeedProgress(sum(len(rows) for _, _, rows, _, _ in pending))
 		for seed_path, database_table_name, rows, total_entries, duplicates_removed in pending:
 			for row in rows:
-				localdb_insert_py_module.insert_row(
+				grovedb_insert_py_module.insert_row(
 					conn=conn, database_table=database_table_name, row_dict=row
 				)
 				progress.step()

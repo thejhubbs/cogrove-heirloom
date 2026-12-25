@@ -14,7 +14,7 @@ from datetime import datetime
 import py_bootstrap  # noqa: F401
 
 import grovedb_get_list_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 import system_probe_py_module
 from web_builder_route_server_py_module import RouteRefusal
 
@@ -50,7 +50,7 @@ def post_entry(request: dict) -> dict:
 	entry = str(request.get("entry", "")).strip()
 	if not name or not entry:
 		raise RouteRefusal("An entry takes a name and a few words.")
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=_DATABASE_TABLE,
 		row_dict={
 			"name": name,

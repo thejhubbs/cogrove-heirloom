@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_insert_py_module
+import grovedb_insert_py_module
 ```
 
 ---

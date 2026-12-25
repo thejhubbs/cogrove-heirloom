@@ -1,7 +1,7 @@
 import sqlite3
 
 import localdb_connection_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 from localdb_lifecycle_py_module import database
 
 
@@ -51,7 +51,7 @@ def upsert(
 			(row_dict[key],),
 		).fetchone()
 		if exists is None:
-			localdb_insert_py_module.insert_row(
+			grovedb_insert_py_module.insert_row(
 				conn=conn, database_table=database_table, row_dict=row_dict
 			)
 			return True

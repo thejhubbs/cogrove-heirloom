@@ -16,7 +16,7 @@ import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 import grovedb_migrate_py_module
 import update_a_daysteward_event_py_module
 from mdai_file_py_module import MdaiFile
@@ -69,7 +69,7 @@ def _event(title: str, *, starts_at: str, **values) -> dict:
 
 
 def _reminder(title: str, *, fires_at: str, **values) -> None:
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=REMINDER_DATABASE_TABLE, row_dict={"title": title, "fires_at": fires_at, **values}
 	)
 

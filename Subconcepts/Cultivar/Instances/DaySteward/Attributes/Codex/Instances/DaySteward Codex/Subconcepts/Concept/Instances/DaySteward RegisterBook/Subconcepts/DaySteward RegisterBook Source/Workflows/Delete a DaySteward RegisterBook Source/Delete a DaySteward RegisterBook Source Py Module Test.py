@@ -16,7 +16,7 @@ import delete_a_daysteward_registerbook_source_py_script
 import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
 import grovedb_get_list_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 import grovedb_migrate_py_module
 
 
@@ -62,7 +62,7 @@ def _event(key: str, *, source: str | None) -> dict:
 
 
 def _reminder(event_key: str | None, *, fired_at: str | None = None) -> None:
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		row_dict={
 			"fires_at": "2026-11-10T14:50:00",

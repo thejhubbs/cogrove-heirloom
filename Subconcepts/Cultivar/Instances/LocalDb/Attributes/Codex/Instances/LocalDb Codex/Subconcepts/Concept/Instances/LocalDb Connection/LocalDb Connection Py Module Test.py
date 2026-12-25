@@ -9,7 +9,7 @@ import grovedb_delete_py_module
 import grovedb_get_count_py_module
 import grovedb_get_list_py_module
 import grovedb_get_record_py_module
-import localdb_insert_py_module
+import grovedb_insert_py_module
 import localdb_update_py_module
 import localdb_upsert_py_module
 
@@ -55,7 +55,7 @@ def test_sqlites_own_database_tables_are_refused(db, operation) -> None:
 	with pytest.raises(ValueError, match="SQLite's own"):
 		operation()
 	grovedb_delete_py_module.delete(database_table="note", id=3)
-	assert localdb_insert_py_module.insert(database_table="note", row_dict={"title": "d"}) == 4
+	assert grovedb_insert_py_module.insert(database_table="note", row_dict={"title": "d"}) == 4
 
 
 @pytest.mark.parametrize(
@@ -121,8 +121,8 @@ def test_where_sql_shape_is_checked(db, where_sql, where_params, message) -> Non
 @pytest.mark.parametrize(
 	"operation",
 	[
-		lambda: localdb_insert_py_module.insert(database_table="note", row_dict=[]),
-		lambda: localdb_insert_py_module.insert(database_table="note", row_dict=0),
+		lambda: grovedb_insert_py_module.insert(database_table="note", row_dict=[]),
+		lambda: grovedb_insert_py_module.insert(database_table="note", row_dict=0),
 		lambda: localdb_update_py_module.update(database_table="note", id=1, row_dict="rank"),
 		lambda: localdb_upsert_py_module.upsert(database_table="note", key="title", row_dict=["x"]),
 		lambda: grovedb_get_count_py_module.get_count(database_table="note", filter=["rank"]),
@@ -136,7 +136,7 @@ def test_a_record_or_filter_that_is_not_an_object_is_refused(db, operation) -> N
 
 
 def test_an_empty_record_inserts_a_blank_row(db) -> None:
-	new_id = localdb_insert_py_module.insert(database_table="note", row_dict={})
+	new_id = grovedb_insert_py_module.insert(database_table="note", row_dict={})
 	assert grovedb_get_record_py_module.get_record(database_table="note", id=new_id) == {
 		"id": new_id,
 		"title": None,
@@ -171,7 +171,7 @@ def test_offset_without_limit_returns_the_rest(db) -> None:
 
 
 def test_insert_update_delete_validate_columns(db) -> None:
-	new_id = localdb_insert_py_module.insert(
+	new_id = grovedb_insert_py_module.insert(
 		database_table="note", row_dict={"title": "d", "rank": 4}
 	)
 	localdb_update_py_module.update(database_table="note", id=new_id, row_dict={"rank": 5})
@@ -220,7 +220,7 @@ def test_a_write_waits_out_another_writer(db) -> None:
 	)
 	try:
 		assert holder.stdout.readline().strip() == "locked"
-		localdb_insert_py_module.insert(database_table="note", row_dict={"title": "mine"})
+		grovedb_insert_py_module.insert(database_table="note", row_dict={"title": "mine"})
 	finally:
 		holder.wait()
 	assert grovedb_get_count_py_module.get_count(database_table="note") == 5
@@ -258,7 +258,7 @@ def test_a_where_sql_sqlite_refuses_is_reported_as_such(db, where_sql, where_par
 
 def test_failed_operation_rolls_back(db) -> None:
 	def insert_then_fail(*, conn) -> None:
-		localdb_insert_py_module.insert_row(conn=conn, database_table="note", row_dict={"title": "d"})
+		grovedb_insert_py_module.insert_row(conn=conn, database_table="note", row_dict={"title": "d"})
 		raise RuntimeError("boom")
 
 	with pytest.raises(RuntimeError):
