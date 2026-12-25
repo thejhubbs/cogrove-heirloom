@@ -9,7 +9,7 @@ import grovedb_drop_table_py_module
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	conn = sqlite3.connect(str(path))
 	conn.execute('CREATE TABLE "note" (id INTEGER PRIMARY KEY AUTOINCREMENT, "title" TEXT)')
 	conn.execute('INSERT INTO "note" ("title") VALUES (?)', ("a",))

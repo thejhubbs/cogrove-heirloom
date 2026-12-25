@@ -16,7 +16,7 @@ import grovedb_upsert_py_module
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	conn = sqlite3.connect(str(path))
 	conn.execute(
 		'CREATE TABLE "note" (id INTEGER PRIMARY KEY AUTOINCREMENT, '
@@ -268,14 +268,14 @@ def test_failed_operation_rolls_back(db) -> None:
 
 def _note_table(text: str) -> dict:
 	return grovedb_connection_py_module.collect_database_table_metadata(system_probe_records=[
-		{"facet_chain": ["localdb_table"], "path": "Note LocalDb Table.mdai", "text": text},
+		{"facet_chain": ["grovedb_table"], "path": "Note GroveDb Table.mdai", "text": text},
 	])
 
 
 @pytest.mark.parametrize("column", ["id", "ID"])
 def test_declared_id_column_is_refused(column) -> None:
 	text = (
-		"# Note LocalDb Table\n\n---\n\n## `@Note` LocalDb Table\n\n"
+		"# Note GroveDb Table\n\n---\n\n## `@Note` GroveDb Table\n\n"
 		f"### {column}\n\n#### type\n\ninteger\n"
 	)
 	with pytest.raises(ValueError, match="declares 'id'"):
@@ -285,15 +285,15 @@ def test_declared_id_column_is_refused(column) -> None:
 @pytest.mark.parametrize(
 	"body",
 	[
-		"## `@Note` LocalDb Tabel\n\n### title\n\n#### type\n\nstring\n",
-		"## `@Memo` LocalDb Table\n\n### title\n\n#### type\n\nstring\n",
-		"## `@Note` LocalDb Table\n\n### title\n\n#### type\n\nstring\n\n---\n\n"
-		"## `@Memo` LocalDb Table\n\n### title\n\n#### type\n\nstring\n",
+		"## `@Note` GroveDb Tabel\n\n### title\n\n#### type\n\nstring\n",
+		"## `@Memo` GroveDb Table\n\n### title\n\n#### type\n\nstring\n",
+		"## `@Note` GroveDb Table\n\n### title\n\n#### type\n\nstring\n\n---\n\n"
+		"## `@Memo` GroveDb Table\n\n### title\n\n#### type\n\nstring\n",
 	],
 	ids=["misspelt mdai body section title", "the name of another `@Concept`", "two mdai tables"],
 )
-def test_a_localdb_table_holds_one_mdai_table_named_for_its_own_concept(body) -> None:
-	text = f"# Note LocalDb Table\n\n---\n\n{body}"
+def test_a_grovedb_table_holds_one_mdai_table_named_for_its_own_concept(body) -> None:
+	text = f"# Note GroveDb Table\n\n---\n\n{body}"
 	with pytest.raises(ValueError, match="one `@Mdai Table` named for its own `@Concept`"):
 		_note_table(text)
 
@@ -371,7 +371,7 @@ def test_update_matching_counts_rows_and_matches_null(db) -> None:
 @pytest.mark.parametrize(("body", "unique"), [("", True), ("\n\nfalse", None)])
 def test_unique_is_marked_by_presence_alone(body, unique) -> None:
 	text = (
-		"# Note LocalDb Table\n\n---\n\n## `@Note` LocalDb Table\n\n"
+		"# Note GroveDb Table\n\n---\n\n## `@Note` GroveDb Table\n\n"
 		f"### title\n\n#### type\n\nstring\n\n#### unique{body}\n"
 	)
 	if unique is None:
@@ -400,7 +400,7 @@ def test_a_negative_offset_is_refused(db) -> None:
 )
 def test_a_default_is_read_as_its_columns_type(declared, body, default) -> None:
 	text = (
-		"# Note LocalDb Table\n\n---\n\n## `@Note` LocalDb Table\n\n"
+		"# Note GroveDb Table\n\n---\n\n## `@Note` GroveDb Table\n\n"
 		f"### state\n\n#### type\n\n{declared}\n\n#### default\n\n{body}\n"
 	)
 	if default is ValueError:

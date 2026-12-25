@@ -1,6 +1,6 @@
 # GroveDb Get Record Py Script Wrapper
 
-Fetch a single LocalDb row by id.
+Fetch a single `@GroveDb` row by id.
 
 ---
 

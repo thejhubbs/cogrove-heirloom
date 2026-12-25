@@ -1,6 +1,6 @@
 # GroveDb Update Py Script Wrapper
 
-Update a LocalDb row by id.
+Update a `@GroveDb` row by id.
 
 ---
 

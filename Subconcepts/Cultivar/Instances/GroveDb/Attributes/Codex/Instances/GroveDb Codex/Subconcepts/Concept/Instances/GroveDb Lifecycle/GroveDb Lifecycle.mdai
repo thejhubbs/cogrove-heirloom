@@ -1,6 +1,6 @@
 # GroveDb Lifecycle
 
-How the local database, and each `@Database Table` in it, is created, changed, and removed.
+How `@GroveDb` creates, changes and removes the database of a `@Grove` and each `@Database Table` in it.
 
 ---
 

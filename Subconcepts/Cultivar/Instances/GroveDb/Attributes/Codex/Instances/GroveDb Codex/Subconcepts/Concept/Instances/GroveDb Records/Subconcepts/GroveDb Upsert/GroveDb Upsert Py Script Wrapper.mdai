@@ -1,6 +1,6 @@
 # GroveDb Upsert Py Script Wrapper
 
-Insert or update a LocalDb row by its unique key.
+Insert or update a `@GroveDb` row by its unique key.
 
 ---
 

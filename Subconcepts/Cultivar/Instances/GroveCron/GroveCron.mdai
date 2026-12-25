@@ -1,6 +1,6 @@
 # GroveCron
 
-Runs the recurring work of a `@Grove` with nobody there to start it, on a cadence written beside the work, and makes up what was missed while the `@Machine` slept.
+Runs the recurring work of each `@Grove` by the clock of the `@Machine` that hosts it and makes up for work missed while the `@Machine` slept.
 
 ---
 
@@ -26,7 +26,7 @@ Recurring work that is failing, or has stopped running, is put before `@The User
 
 ### `@The User` Holds the Switch
 
-Nothing recurs until `@The User` turns `@GroveCron` on, and turning it off stops all of it.
+Each `@Grove - Primary` has its own switch. Recurring work waits until `@The User` turns `@GroveCron` on there. Turning it off stops future ticks for that copy alone.
 
 ---
 
@@ -48,9 +48,9 @@ If the switch is on, check job results with `@GroveCron Status Py Script Wrapper
 
 ### `@CoGrove`
 
-### `@LangAI`
-
 ### `@GroveDb`
+
+### `@LangAI`
 
 ### `@MachineAI`
 

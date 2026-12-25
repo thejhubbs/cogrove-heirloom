@@ -81,7 +81,7 @@ def _desired_kinds(desired_cols: dict[str, dict]) -> dict[str, str]:
 
 
 def _live_kind(column: str, *, sqlite_type: str, sql: str) -> str:
-	# LocalDb writes the DDL of every `@Database Table`, so a checked column is
+	# GroveDb writes the DDL of every `@Database Table`, so a checked column is
 	# the one whose own CHECK text appears in it.
 	for declared_type in _TYPE_CHECKS:
 		if _type_check(column, declared_type=declared_type) in sql:
@@ -297,7 +297,7 @@ def _rebuild(
 def migrate() -> dict:
 	if sqlite3.sqlite_version_info < _MIN_SQLITE:
 		raise ValueError(
-			f"LocalDb needs SQLite {'.'.join(map(str, _MIN_SQLITE))} or newer for "
+			f"GroveDb needs SQLite {'.'.join(map(str, _MIN_SQLITE))} or newer for "
 			f"a STRICT `@Database Table`; this Python has {sqlite3.sqlite_version}."
 		)
 	desired = grovedb_connection_py_module.collect_database_table_metadata()

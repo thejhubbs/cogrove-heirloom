@@ -6,7 +6,7 @@ Turn the `@GroveCron` of a `@Grove` on or off — the `@Operating System` starts
 
 ## Summary
 
-One switch per `@Grove`. On turns on an `@Operating System Timer` that runs `@GroveCron Tick`; off turns it off. Nothing stays running between ticks: while the switch is on and the `@Machine` is awake, schedules fire at their minute; otherwise nothing fires.
+The switch controls only the copy of the `@Grove` at this path on this `@Machine`. On turns on an `@Operating System Timer` that runs `@GroveCron Tick`; off turns it off. Nothing stays running between ticks: while the switch is on and the `@Machine` is awake, schedules fire at their minute; otherwise nothing fires.
 
 The timer starts `.venv/bin/python -I .venv/bin/pycli_launcher.py grovecron_tick_py_script` in this `@Grove` using the full paths to both files. `@Install Dependencies - Virtualenv` puts them there. Each tick takes the current commit under `@Py CLI - Grove Resolution`. Turning the switch on again replaces an earlier timer for this folder.
 
@@ -58,4 +58,4 @@ While the switch is on, the `@Operating System` starts `@GroveCron Tick` in the 
 
 `@Delete an Orchard - Provides a Heading Hook - Cleans Up on Orchard Deletion`
 
-A `@Grove` removed with its switch on can leave an `@Operating System Timer` behind. Under `@Operating System Timer Standard - crontab`, the line ends in `# CoGrove Local Cron: <path>`. Check that the full path lies inside this `@Orchard` and that the `@Command - Line` starts `@GroveCron Tick` there. Remove only those leftover lines, preserving every other entry even when another path begins with the same letters.
+A `@Grove` removed with its switch on can leave an `@Operating System Timer` behind. Under `@Operating System Timer Standard - crontab`, the line ends in `# CoGrove GroveCron: <path>`. Check that the full path lies inside this `@Orchard` and that the `@Command - Line` starts `@GroveCron Tick` there. Remove only those leftover lines, preserving every other entry even when another path begins with the same letters.

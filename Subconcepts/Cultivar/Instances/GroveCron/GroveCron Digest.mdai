@@ -4,7 +4,7 @@
 
 ## `@GroveCron`
 
-`@GroveCron` runs a `@Grove`'s recurring work automatically on the `@Machine` that hosts the `@Grove`.
+`@GroveCron` runs a `@Grove`'s recurring work by the clock of the `@Machine` that hosts the `@Grove`. Each copy has its own switch and run history.
 
 `@GroveCron` is made for work that can tolerate a late, skipped, or failed run.
 
@@ -16,7 +16,7 @@ To schedule work on a `@Machine`, write how often it should run in a `@Cron Sche
 
 ### `@GroveCron Switch` Controls Per `@Grove`
 
-While the `@GroveCron Switch` for a `@Grove` is on, the `@Operating System` starts a `@GroveCron Tick` each minute. `@GroveCron` doesn't start a program that runs continuously.
+Only a `@Grove - Primary` can turn on `@GroveCron Switch`. While the switch is on, the `@Operating System` starts a `@GroveCron Tick` each minute for that copy.
 
 ### The `@GroveCron Tick` Is The Minute Manager
 

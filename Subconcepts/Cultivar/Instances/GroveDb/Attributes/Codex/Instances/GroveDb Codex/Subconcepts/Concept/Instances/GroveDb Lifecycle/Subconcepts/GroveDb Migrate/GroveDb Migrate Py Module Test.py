@@ -11,7 +11,7 @@ import grovedb_update_py_module
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 	return path
 

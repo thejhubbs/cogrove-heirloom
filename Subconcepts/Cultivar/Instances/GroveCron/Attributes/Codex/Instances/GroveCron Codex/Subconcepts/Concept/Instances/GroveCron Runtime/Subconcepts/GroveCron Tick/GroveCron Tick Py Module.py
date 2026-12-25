@@ -117,7 +117,7 @@ def _parse_schedule(concept: str, *, text: str) -> Schedule:
 
 def discover_schedules() -> tuple[list[Schedule], list[dict]]:
 	# Every `@Concept Kind` — schedules live on each `@Instance`, `@Workflow`, and
-	# subconcepts (e.g. LocalDb Data Backup).
+	# subconcepts (e.g. GroveDb Data Backup).
 	payload = system_probe_py_module.probe_system(
 		facet=[_FACET_SLUG], system_probe_records=system_probe_py_module.scan_system_probe_records(include_text=True),
 	)
@@ -190,7 +190,7 @@ def _claim_row(
 	where_sql: str,
 	where_params: list,
 ) -> bool:
-	# Each write holds LocalDb's write lock from check to write, so two ticks
+	# Each write holds GroveDb's write lock from check to write, so two ticks
 	# racing on one row cannot both pass the condition.
 	return grovedb_upsert_py_module.upsert(
 		database_table=_CRON_RUN_DATABASE_TABLE,

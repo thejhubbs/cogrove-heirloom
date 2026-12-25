@@ -18,7 +18,7 @@ import py_lib_py_module
 # ---------------------------------------------------------------------------
 
 DEFAULT_DB_PATH: Path = (
-	concept_py_module.Concept.parse("LocalDb Data").to_folder_path() / "localdb.db"
+	concept_py_module.Concept.parse("GroveDb Data").to_folder_path() / "grovedb.db"
 )
 
 DEFAULT_GET_LIST_LIMIT = 100
@@ -39,7 +39,7 @@ class RecordNotFoundError(ValueError):
 class DatabaseBusyError(ValueError):
 	def __init__(self) -> None:
 		super().__init__(
-			"LocalDb is busy: another process held the database for more than "
+			"GroveDb is busy: another process held the database for more than "
 			f"{_BUSY_TIMEOUT_SECONDS:g} seconds. Nothing was changed; try again."
 		)
 
@@ -109,7 +109,7 @@ def _derive_database_table_name(mdai_body_section_title: str) -> str:
 	clean = concept_reference_py_module.CONCEPT_REFERENCE_RE.sub(
 		r"\1", mdai_body_section_title
 	)
-	clean = re.sub(r"\s+LocalDb\s+Table\s*$", "", clean, flags=re.IGNORECASE)
+	clean = re.sub(r"\s+GroveDb\s+Table\s*$", "", clean, flags=re.IGNORECASE)
 	clean = clean.strip()
 	return py_lib_py_module.identifier_from_concept(clean)
 
@@ -121,22 +121,22 @@ def _derive_database_table_name(mdai_body_section_title: str) -> str:
 def collect_database_table_metadata(*, system_probe_records: list[dict] | None = None) -> dict[str, dict[str, dict[str, Any]]]:
 	if system_probe_records is None:
 		system_probe_records = system_probe_py_module.scan_system_probe_records(include_text=True)
-	payload = system_probe_py_module.probe_system(facet=["localdb_table"], system_probe_records=system_probe_records)
+	payload = system_probe_py_module.probe_system(facet=["grovedb_table"], system_probe_records=system_probe_records)
 	database_table_meta: dict[str, dict[str, dict[str, Any]]] = {}
 	file_by_database_table: dict[str, str] = {}
 
 	for record in payload["system_probe_records"]:
 		if record.get("structural_error"):
 			continue
-		localdb_table_path = py_bootstrap.GROVE_FOLDER_ROOT / record["path"]
+		grovedb_table_path = py_bootstrap.GROVE_FOLDER_ROOT / record["path"]
 		document = mdai_file_py_module.MdaiFile.from_text(record["text"])
 		mdai_tables = list(document.mdai_tables)
 		own_name = py_lib_py_module.identifier_from_concept(
-			localdb_table_path.stem.removesuffix(" LocalDb Table")
+			grovedb_table_path.stem.removesuffix(" GroveDb Table")
 		)
 		if len(mdai_tables) != 1 or _derive_database_table_name(mdai_tables[0].mdai_heading) != own_name:
 			raise ValueError(
-				f"'{localdb_table_path}' must hold one `@Mdai Table` named for its own "
+				f"'{grovedb_table_path}' must hold one `@Mdai Table` named for its own "
 				f"`@Concept`, declaring `@Database Table` '{own_name}'."
 			)
 		for mdai_table in mdai_tables:
@@ -144,13 +144,13 @@ def collect_database_table_metadata(*, system_probe_records: list[dict] | None =
 			if database_table_name in database_table_meta:
 				raise ValueError(
 					f"Name collision: `@Database Table` '{database_table_name}' declared in both "
-					f"'{file_by_database_table[database_table_name]}' and '{localdb_table_path}'"
+					f"'{file_by_database_table[database_table_name]}' and '{grovedb_table_path}'"
 				)
 			col_meta: dict[str, dict[str, Any]] = {}
 			for row in mdai_table.rows:
 				if row.id.lower() == "id":
 					raise ValueError(
-						f"`@Database Table` '{database_table_name}' (file: {localdb_table_path}) "
+						f"`@Database Table` '{database_table_name}' (file: {grovedb_table_path}) "
 						"declares 'id', which every `@Database Table` already has as its "
 						"primary key."
 					)
@@ -158,7 +158,7 @@ def collect_database_table_metadata(*, system_probe_records: list[dict] | None =
 				if type_cv is None or not type_cv.value:
 					raise ValueError(
 						f"Column '{row.id}' in `@Database Table` '{database_table_name}' "
-						f"(file: {localdb_table_path}) has no 'type' declared."
+						f"(file: {grovedb_table_path}) has no 'type' declared."
 					)
 				declared = type_cv.value.strip().lower()
 				default_cv = row.column("default")
@@ -171,14 +171,14 @@ def collect_database_table_metadata(*, system_probe_records: list[dict] | None =
 					except ValueError as exc:
 						raise ValueError(
 							f"`@Database Table` '{database_table_name}' "
-							f"(file: {localdb_table_path}) declares a "
+							f"(file: {grovedb_table_path}) declares a "
 							f"default its column refuses. {exc}"
 						) from exc
 				unique_cv = row.column("unique")
 				if unique_cv is not None and not unique_cv.is_boolean:
 					raise ValueError(
 						f"Column '{row.id}' in `@Database Table` '{database_table_name}' "
-						f"(file: {localdb_table_path}) gives 'unique' a value; "
+						f"(file: {grovedb_table_path}) gives 'unique' a value; "
 						"its presence alone marks the column unique."
 					)
 				col_meta[row.id] = {
@@ -188,7 +188,7 @@ def collect_database_table_metadata(*, system_probe_records: list[dict] | None =
 					"unique": unique_cv is not None,
 				}
 			database_table_meta[database_table_name] = col_meta
-			file_by_database_table[database_table_name] = str(localdb_table_path)
+			file_by_database_table[database_table_name] = str(grovedb_table_path)
 
 	return database_table_meta
 

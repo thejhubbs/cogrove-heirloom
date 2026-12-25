@@ -1,6 +1,6 @@
 # GroveDb Delete Py Script Wrapper
 
-Delete a LocalDb row by id.
+Delete a `@GroveDb` row by id.
 
 ---
 

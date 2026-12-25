@@ -64,7 +64,7 @@ whitespace-separated arguments passed to the `@Py Script`; empty when the field 
 
 ## Time Zone
 
-A cron expression is read in the `@Machine - Time` of the `@Machine` that runs `@GroveCron Tick`. This is the deliberate, documented choice so it is not re-litigated downstream; sub-minute resolution and coordination across more than one `@Machine` are out of scope.
+Each copy of a `@Grove` reads a cron expression in the `@Machine - Time` of the `@Machine` running `@GroveCron Tick`. A job due at three in the morning on a `@Remote Machine` can run while the computer where `@The User` sits is off.
 
 ---
 

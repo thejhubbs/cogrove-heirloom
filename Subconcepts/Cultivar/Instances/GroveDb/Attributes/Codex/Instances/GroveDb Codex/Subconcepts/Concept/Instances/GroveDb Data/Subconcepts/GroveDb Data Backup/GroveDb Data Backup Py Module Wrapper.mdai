@@ -44,7 +44,7 @@ None
 
 ##### Description
 
-The time stamped into the snapshot's file name, in place of the clock's.
+The time to use in the filename. By default the backup uses `@Machine - Time` where it runs.
 
 ##### Type
 

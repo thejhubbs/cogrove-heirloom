@@ -43,7 +43,7 @@ def _refuse_if_in_use(db_path: Path) -> None:
 		probe.execute("ROLLBACK")
 	except sqlite3.OperationalError as exc:
 		raise ValueError(
-			f"LocalDb Data is open in another process; close it and retry. ({exc})"
+			f"GroveDb Data is open in another process; close it and retry. ({exc})"
 		) from exc
 	finally:
 		probe.close()
@@ -55,7 +55,7 @@ def restore_data(*, snapshot: str | Path) -> dict:
 	# A leftover journal would be replayed onto the restored file.
 	if db_path.with_name(db_path.name + "-journal").exists():
 		raise ValueError(
-			f"LocalDb Data has an unfinished write journal beside {db_path}; "
+			f"GroveDb Data has an unfinished write journal beside {db_path}; "
 			"open the database once to recover it, then retry."
 		)
 	db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -74,7 +74,7 @@ def restore_data(*, snapshot: str | Path) -> dict:
 			os.replace(staged, db_path)
 		except PermissionError as exc:
 			raise ValueError(
-				f"LocalDb Data is open in another process; close it and retry. ({exc})"
+				f"GroveDb Data is open in another process; close it and retry. ({exc})"
 			) from exc
 	finally:
 		staged.unlink(missing_ok=True)

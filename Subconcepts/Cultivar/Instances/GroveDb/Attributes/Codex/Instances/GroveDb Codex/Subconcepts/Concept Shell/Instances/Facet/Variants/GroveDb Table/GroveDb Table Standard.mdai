@@ -7,7 +7,7 @@
 A `@GroveDb Table` declares its `@Database Table` with an `@Mdai Table` in the following format:
 
 ```mdai
-## `@<Concept Name>` LocalDb Table
+## `@<Concept Name>` GroveDb Table
 ```
 
 The name of the `@Database Table` is the `@Concept - Programmatic Name` of the owning `@Concept`.

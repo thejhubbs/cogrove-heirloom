@@ -10,7 +10,7 @@ Should DaySteward's progress through a source be saved and restored with that so
 
 High
 
-In two trial copies, an unfinished description held up a read. Restoring the source alone moved the read time back and left the event on the calendar. Restoring LocalDb alone removed the event and left the later read time in place.
+In two trial copies, an unfinished description held up a read. Restoring the source alone moved the read time back and left the event on the calendar. Restoring `@GroveDb` alone removed the event and left the later read time in place.
 
 ### Understanding Status
 
@@ -20,7 +20,7 @@ The preferences and read times share a file. Which changes should come back toge
 
 ### Plan Status
 
-LocalDb proposed
+`@GroveDb` proposed
 
 ### Work Status
 
@@ -56,13 +56,13 @@ Under Sync State in `DaySteward RegisterBook Source.mdai`, DaySteward saves the 
 
 `@Artifact History - How an Artifact Reaches It - Through Its Writer` leaves another author's edit alone. DaySteward checks the whole file, so an edit to a description can prevent the next read from starting.
 
-A calendar event goes into LocalDb. A message can go into a conversation in `@Artifact History`. When `@The User` restores a source, which of those changes should the next read assume it has already seen?
+A calendar event goes into `@GroveDb`. A message can go into a conversation in `@Artifact History`. When `@The User` restores a source, which of those changes should the next read assume it has already seen?
 
 ---
 
 ## Plan
 
-One proposal keeps the read times and the last error in LocalDb under the source's name. Restoring preferences alone would leave the read times in place. If someone restores just the conversation or just LocalDb, which messages or events would the next read repeat or miss?
+One proposal keeps the read times and the last error in `@GroveDb` under the source's name. Restoring preferences alone would leave the read times in place. If someone restores just the conversation or just `@GroveDb`, which messages or events would the next read repeat or miss?
 
 ---
 

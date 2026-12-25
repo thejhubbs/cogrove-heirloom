@@ -4,7 +4,7 @@
 
 ## `@GroveDb`
 
-A `@Concept` can use `@GroveDb` to store data on the `@Machine` and find what it needs without reading every file.
+Each copy of a `@Grove` keeps its own database on the `@Machine` that hosts it. A `@Concept` can use `@GroveDb` to find the data it needs without reading every file.
 
 ### A `@GroveDb Table` Is Not a `@Database Table`
 
@@ -30,4 +30,4 @@ All `@Database Table`s in a `@Grove` share one `@GroveDb Data`, regardless of wh
 
 #### `@GroveDb Data Backup` Is the Way Back
 
-`@Version Control` keeps no copy of `@GroveDb Data`, so `@GroveDb Data Backup` saves copies for recovery. While the `@GroveCron Switch` is on, `@GroveCron` takes a backup each day.
+`@Version Control` keeps no copy of `@GroveDb Data`, so `@GroveDb Data Backup` saves copies for recovery. While the `@GroveCron Switch` is on, `@GroveCron` takes a daily backup beside that copy’s database.

@@ -30,7 +30,7 @@ def _schemas() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schemas = _schemas()
-	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
 	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	monkeypatch.setattr(update_a_daysteward_event_py_module, "_now", lambda: BEFORE)
 	grovedb_migrate_py_module.migrate()

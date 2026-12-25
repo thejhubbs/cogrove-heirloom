@@ -36,13 +36,13 @@ A discovery can outlive the question that brought it to light. Once the `@Grove`
 
 ### `@DaySteward`
 
-### `@GroveHost`
-
-### `@LangAI`
-
 ### `@GroveCron`
 
 ### `@GroveDb`
+
+### `@GroveHost`
+
+### `@LangAI`
 
 ### `@MachineAI`
 

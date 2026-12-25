@@ -18,7 +18,7 @@ from grovedb_lifecycle_py_module import database
 
 def _probe_seed_targets(records: list[dict]) -> list[tuple[Path, str, str]]:
 	payload = system_probe_py_module.probe_system(
-		facet=["localdb_seed_data"], system_probe_records=records,
+		facet=["grovedb_seed_data"], system_probe_records=records,
 	)
 	targets: list[tuple[Path, str, str]] = []
 	for system_probe_record in payload["system_probe_records"]:
@@ -185,7 +185,7 @@ def seed(
 
 		if database_table is not None and database_table not in results:
 			raise ValueError(
-				f"No LocalDb Seed Data file found for `@Database Table` '{database_table}'."
+				f"No GroveDb Seed Data file found for `@Database Table` '{database_table}'."
 			)
 
 		return {"database_tables": results}

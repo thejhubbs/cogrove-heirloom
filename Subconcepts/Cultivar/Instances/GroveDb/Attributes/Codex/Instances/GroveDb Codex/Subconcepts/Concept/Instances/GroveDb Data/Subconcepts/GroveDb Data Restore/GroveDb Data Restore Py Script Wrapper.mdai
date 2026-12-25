@@ -1,6 +1,6 @@
 # GroveDb Data Restore Py Script Wrapper
 
-Replace localdb.db with a LocalDb Data Backup snapshot.
+Restore a snapshot to `grovedb.db` in this copy of the `@Grove`.
 
 ---
 
@@ -19,7 +19,7 @@ pycli grovedb_data_restore_py_script
 
 #### Description
 
-Snapshot file name in `.snapshots/`, beside `localdb.db`, or a full path.
+A filename in `.snapshots/` beside this copy’s `grovedb.db`, or the full path to a snapshot.
 
 #### Required
 
@@ -40,5 +40,5 @@ str
 ## Invocation
 
 ```
-pycli grovedb_data_restore_py_script --snapshot localdb-20261030.db
+pycli grovedb_data_restore_py_script --snapshot grovedb-20261030.db
 ```

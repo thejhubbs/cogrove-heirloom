@@ -48,7 +48,7 @@ def _grove_with_work_grove(tmp_path: Path, *, monkeypatch: pytest.MonkeyPatch) -
 def test_the_primary_grove_turns_on_a_timer_that_runs_its_tick(tmp_path, monkeypatch, timers) -> None:
 	grove, _ = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
 	python = _with_venv(grove)
-	name = f"CoGrove Local Cron: {grove}"
+	name = f"CoGrove GroveCron: {grove}"
 	assert grovecron_switch_py_module.set_switch(on=True, root=grove) == {"on": True, "name": name, "state": "on"}
 	launcher = grove / ".venv/bin/pycli_launcher.py"
 	assert timers == {name: {"folder": grove, "command_line": [str(python), "-I", str(launcher), "grovecron_tick_py_script"]}}
@@ -58,7 +58,7 @@ def test_turning_off_leaves_the_timer_of_another_grove_of_the_same_name(tmp_path
 	for home in ("Groves", "Work"):
 		grove = tmp_path / home / "Sandbox"
 		_with_venv(grove)
-		timers[f"CoGrove Local Cron: {grove.resolve()}"] = {}
+		timers[f"CoGrove GroveCron: {grove.resolve()}"] = {}
 	gone = tmp_path / "Groves/Sandbox"
 	assert grovecron_switch_py_module.set_switch(on=False, root=gone)["on"] is False
 	assert grovecron_switch_py_module.switch_state(root=tmp_path / "Work/Sandbox")["on"] is True
@@ -98,6 +98,6 @@ def test_the_py_script_run_in_a_work_grove_exits_1_and_registers_nothing(tmp_pat
 
 def test_a_work_grove_can_still_turn_off(tmp_path, monkeypatch, timers) -> None:
 	_, work_grove = _grove_with_work_grove(tmp_path, monkeypatch=monkeypatch)
-	timers[f"CoGrove Local Cron: {work_grove}"] = {}
+	timers[f"CoGrove GroveCron: {work_grove}"] = {}
 	assert grovecron_switch_py_module.set_switch(on=False, root=work_grove)["on"] is False
 	assert timers == {}

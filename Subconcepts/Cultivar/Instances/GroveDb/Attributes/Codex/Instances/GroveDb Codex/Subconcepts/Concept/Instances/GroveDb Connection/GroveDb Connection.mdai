@@ -1,6 +1,6 @@
 # GroveDb Connection
 
-The connection to the local database that every operation of `@GroveDb Lifecycle` and `@GroveDb Records` shares, along with its transaction and the checks around it.
+The connection to `@GroveDb Data` that `@GroveDb Lifecycle` and `@GroveDb Records` share, along with its transaction and the checks around it.
 
 ---
 

@@ -22,7 +22,7 @@ A folder of JSON or Markdown files, read whole and filtered in code.
 
 ### Difference
 
-The only local database a `@Concept` gets by declaring a `@GroveDb Table` beside its own files.
+The only database a `@Concept` gets in each copy of a `@Grove` by declaring a `@GroveDb Table` beside its files.
 
 ---
 
@@ -30,7 +30,7 @@ The only local database a `@Concept` gets by declaring a `@GroveDb Table` beside
 
 ### Name
 
-LocalDb. One word, with a capital L and a capital D.
+GroveDb. One word, with a capital G and a capital D.
 
 ### Tagline
 
@@ -38,7 +38,7 @@ Memory, kept close.
 
 ### Elevator Line
 
-`@GroveDb` gives any part of a `@Grove` a `@Database Table` it can query and change, kept in one file on the developer's own disk.
+With `@GroveDb`, you declare a table beside the work that uses it and each copy of your `@Grove` keeps its own data in one SQLite file.
 
 ### Personality
 
@@ -78,12 +78,12 @@ A drum of three stacked bands, the common sign for a database, in Bark. The unev
 
 #### Safe
 
-The structured memory of a `@Concept`, locked close by: local, open to inspection, and under the control of the `@Grove`.
+Each copy of a `@Grove` keeps its own structured memory where the person tending it can inspect and restore it.
 
 ---
 
 ## Assets
 
-### local-db-logo.png
+### grove-db-logo.png
 
 The primary mark, 128 pixels square on a transparent ground.

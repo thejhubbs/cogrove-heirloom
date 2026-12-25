@@ -1,6 +1,6 @@
 # GroveCron Status Py Script Wrapper
 
-Report whether Local Cron is on and ticking, and how each schedule last ran.
+Report whether `@GroveCron` is ticking in this copy of the `@Grove` and how each schedule last ran here.
 
 ---
 

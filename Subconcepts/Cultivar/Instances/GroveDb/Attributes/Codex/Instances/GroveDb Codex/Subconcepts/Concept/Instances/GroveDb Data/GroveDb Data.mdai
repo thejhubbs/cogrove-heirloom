@@ -1,12 +1,12 @@
 # GroveDb Data
 
-The database file that `@GroveDb` keeps on disk, which holds every `@Database Table` that a `@GroveDb Table` declares.
+The SQLite file that holds every `@Database Table` declared in this copy of the `@Grove`.
 
 ---
 
 ## Database Location
 
-`localdb.db` lives in this `@Concept - Folder`, beside this file. 
+Each copy of the `@Grove` keeps its own `grovedb.db` in this `@Concept - Folder`. To inspect the data on a `@Remote Machine`, open the file in the server copy.
 
 ---
 
@@ -24,11 +24,7 @@ A `@Work Grove` has `@GroveDb Data` of its own, which starts fresh, so work that
 
 ## Destructive and Sensitive
 
-This file *is* the local database. Deleting this file will destroy all data.
-
-Deleting it and re-running `@GroveDb Migrate` rebuilds the schema; all data is lost.
-
-Snapshots: `@GroveDb Data Backup`. Restoring one: `@GroveDb Data Restore`.
+Deleting `grovedb.db` destroys every row in this copy of the `@Grove`. Running `@GroveDb Migrate` again recreates only the schema. `@GroveDb Data Restore` recovers the data from a `@GroveDb Data Backup` snapshot.
 
 ---
 
@@ -36,7 +32,7 @@ Snapshots: `@GroveDb Data Backup`. Restoring one: `@GroveDb Data Restore`.
 
 `@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
 
-`localdb.db` and each snapshot of it exist in the `@Folder` of the `@Grove` alone, so every row of every `@Database Table` is lost with it.
+`grovedb.db` and each snapshot of it exist in the `@Folder` of the `@Grove` alone, so every row of every `@Database Table` is lost with it.
 
 ---
 

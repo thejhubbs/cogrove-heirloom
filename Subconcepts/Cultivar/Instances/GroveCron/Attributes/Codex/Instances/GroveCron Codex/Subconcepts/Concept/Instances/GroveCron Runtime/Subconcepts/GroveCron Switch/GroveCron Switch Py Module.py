@@ -6,7 +6,7 @@ import operating_system_timer_py_module
 import py_lib_py_module
 
 _TICK_PY_SCRIPT = "grovecron_tick_py_script"
-_TIMER_NAME = "CoGrove Local Cron:"
+_TIMER_NAME = "CoGrove GroveCron:"
 
 def _require_primary_grove(root: Path) -> None:
 	# A tick in a `@Work Grove` would be a second scheduler, firing each schedule again.

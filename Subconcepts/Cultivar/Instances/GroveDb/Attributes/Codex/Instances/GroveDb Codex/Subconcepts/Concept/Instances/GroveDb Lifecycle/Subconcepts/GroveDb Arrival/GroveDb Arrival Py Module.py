@@ -3,7 +3,7 @@ import grovedb_lifecycle_py_module
 import grovedb_migrate_py_module
 
 
-_NAME = "localdb"
+_NAME = "grovedb"
 _COMMAND_LINE = "pycli grovedb_migrate_py_script"
 
 

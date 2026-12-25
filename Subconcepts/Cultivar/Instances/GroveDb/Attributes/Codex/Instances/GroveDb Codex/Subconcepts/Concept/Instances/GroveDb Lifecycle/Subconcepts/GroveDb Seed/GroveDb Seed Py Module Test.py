@@ -13,7 +13,7 @@ import system_probe_py_module
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	conn = sqlite3.connect(str(path))
 	conn.execute(
 		'CREATE TABLE "note" (id INTEGER PRIMARY KEY AUTOINCREMENT, '
@@ -40,8 +40,8 @@ def db(tmp_path, monkeypatch):
 def seed_file(monkeypatch):
 	def write(entries) -> None:
 		record = {
-			"concept": "Note", "facet_chain": ["localdb_seed_data"],
-			"path": "Note LocalDb Seed Data.json", "text": json.dumps(entries),
+			"concept": "Note", "facet_chain": ["grovedb_seed_data"],
+			"path": "Note GroveDb Seed Data.json", "text": json.dumps(entries),
 		}
 		monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda *, include_text: [record])
 
@@ -101,12 +101,12 @@ def test_a_limit_below_one_is_refused(db, seed_file, limit) -> None:
 
 
 def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(test_grove: Path, tmp_path, monkeypatch) -> None:
-	folder = next(test_grove.rglob("LocalDb Seed.mdai")).parent
-	table = folder / "LocalDb Seed LocalDb Table.mdai"
-	data = folder / "LocalDb Seed LocalDb Seed Data.json"
+	folder = next(test_grove.rglob("GroveDb Seed.mdai")).parent
+	table = folder / "GroveDb Seed GroveDb Table.mdai"
+	data = folder / "GroveDb Seed GroveDb Seed Data.json"
 	paths = [p.relative_to(test_grove).as_posix() for p in (table, data)]
 	table.write_text(
-		"# LocalDb Seed LocalDb Table\n\n---\n\n## `@GroveDb Seed` LocalDb Table\n\n"
+		"# GroveDb Seed GroveDb Table\n\n---\n\n## `@GroveDb Seed` GroveDb Table\n\n"
 		"### title\n\n#### type\n\nstring\n"
 	)
 	data.write_text('[{"title": "First"}]')
@@ -116,10 +116,10 @@ def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(test_gr
 		path = tmp_path / name
 		monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 		grovedb_migrate_py_module.migrate()
-		grovedb_seed_py_module.seed(database_table="localdb_seed")
+		grovedb_seed_py_module.seed(database_table="grovedb_seed")
 		conn = sqlite3.connect(path)
 		try:
-			return conn.execute("SELECT * FROM localdb_seed").fetchone()
+			return conn.execute("SELECT * FROM grovedb_seed").fetchone()
 		finally:
 			conn.close()
 

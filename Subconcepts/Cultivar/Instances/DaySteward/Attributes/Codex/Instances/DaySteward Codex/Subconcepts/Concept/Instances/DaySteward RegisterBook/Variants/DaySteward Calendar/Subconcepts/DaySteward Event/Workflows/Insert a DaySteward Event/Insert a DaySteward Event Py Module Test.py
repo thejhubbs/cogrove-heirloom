@@ -19,7 +19,7 @@ def _event_schema() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schema = _event_schema()
-	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
 	monkeypatch.setattr(
 		grovedb_connection_py_module, "collect_database_table_metadata", lambda: {daysteward_event_py_module.DATABASE_TABLE: schema}
 	)

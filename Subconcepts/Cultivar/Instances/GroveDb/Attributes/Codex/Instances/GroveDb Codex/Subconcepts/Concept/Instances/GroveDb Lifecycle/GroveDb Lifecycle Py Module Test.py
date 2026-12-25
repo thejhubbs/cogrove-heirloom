@@ -26,7 +26,7 @@ def _declare(monkeypatch, *, database_tables: list[str]) -> None:
 
 @pytest.mark.parametrize("existing", [None, b""], ids=["missing", "empty"])
 def test_a_missing_or_empty_database_is_migrated_first(tmp_path, monkeypatch, existing) -> None:
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	if existing is not None:
 		path.write_bytes(existing)
 	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
@@ -35,7 +35,7 @@ def test_a_missing_or_empty_database_is_migrated_first(tmp_path, monkeypatch, ex
 
 
 def test_an_existing_database_is_not_migrated(tmp_path, monkeypatch) -> None:
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	conn = sqlite3.connect(str(path))
 	conn.execute('CREATE TABLE "note" (id INTEGER PRIMARY KEY AUTOINCREMENT, "title" TEXT)')
 	conn.commit()
@@ -49,8 +49,8 @@ def test_an_existing_database_is_not_migrated(tmp_path, monkeypatch) -> None:
 	assert grovedb_lifecycle_py_module.database(callback_function=_count_notes) == 0
 
 
-def test_a_schema_that_differs_from_its_localdb_table_is_a_problem_until_migrated(tmp_path, monkeypatch) -> None:
-	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+def test_a_schema_that_differs_from_its_grovedb_table_is_a_problem_until_migrated(tmp_path, monkeypatch) -> None:
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
 	_declare(monkeypatch, database_tables=["note"])
 	grovedb_lifecycle_py_module.database(callback_function=_count_notes)
 	assert grovedb_lifecycle_py_module.problems() == []
@@ -67,7 +67,7 @@ def test_a_schema_that_differs_from_its_localdb_table_is_a_problem_until_migrate
 
 @pytest.mark.parametrize("existing", [None, b""], ids=["missing", "empty"])
 def test_a_missing_or_empty_database_is_no_problem_and_is_left_as_it_is(tmp_path, monkeypatch, existing) -> None:
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	if existing is not None:
 		path.write_bytes(existing)
 	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)

@@ -11,7 +11,7 @@ import grovedb_data_restore_py_module
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-	path = tmp_path / "localdb.db"
+	path = tmp_path / "grovedb.db"
 	conn = sqlite3.connect(str(path))
 	conn.execute('CREATE TABLE "note" (id INTEGER PRIMARY KEY AUTOINCREMENT, "title" TEXT)')
 	conn.executemany('INSERT INTO "note" ("title") VALUES (?)', [("a",), ("b",)])
@@ -47,7 +47,7 @@ def test_restore_round_trip_keeps_a_safety_snapshot(db) -> None:
 
 def test_missing_snapshot_is_refused(db) -> None:
 	with pytest.raises(ValueError, match="Snapshot not found"):
-		grovedb_data_restore_py_module.restore_data(snapshot="localdb-19990101.db")
+		grovedb_data_restore_py_module.restore_data(snapshot="grovedb-19990101.db")
 
 
 def test_open_live_database_is_refused_not_waited_on(db) -> None:

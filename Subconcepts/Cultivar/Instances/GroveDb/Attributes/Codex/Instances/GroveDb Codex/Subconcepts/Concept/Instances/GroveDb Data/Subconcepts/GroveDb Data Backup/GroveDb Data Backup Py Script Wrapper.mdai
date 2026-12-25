@@ -1,6 +1,6 @@
 # GroveDb Data Backup Py Script Wrapper
 
-Snapshot localdb.db into LocalDb Data Backup.
+Snapshot `grovedb.db` from this copy of the `@Grove`.
 
 ---
 
@@ -19,7 +19,7 @@ pycli grovedb_data_backup_py_script
 
 #### Description
 
-Directory for dated snapshots. Omitted uses `.snapshots/`, beside `localdb.db`.
+Directory for dated snapshots. Omitted uses `.snapshots/`, beside `grovedb.db`.
 
 #### Type
 
@@ -45,4 +45,4 @@ None
 pycli grovedb_data_backup_py_script
 ```
 
-Same-day re-runs overwrite `localdb-YYYYMMDD.db`. Restore with `pycli grovedb_data_restore_py_script`.
+Same-day re-runs overwrite `grovedb-YYYYMMDD.db`. Restore with `pycli grovedb_data_restore_py_script`.

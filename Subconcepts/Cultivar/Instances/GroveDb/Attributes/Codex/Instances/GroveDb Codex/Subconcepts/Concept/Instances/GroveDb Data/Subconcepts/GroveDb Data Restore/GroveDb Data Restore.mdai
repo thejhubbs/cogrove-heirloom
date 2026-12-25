@@ -1,6 +1,12 @@
 # GroveDb Data Restore
 
-Replace `@GroveDb Data` with a `@GroveDb Data Backup` snapshot.
+Restore a `@GroveDb Data Backup` snapshot to the copy of the `@Grove` where the restore runs.
+
+---
+
+## Which Copy
+
+To restore yesterday’s backup on a `@Remote Machine`, use `@GroveDb Data Restore Py Script Wrapper` in the server copy. Pick yesterday’s date by the server’s clock. A filename alone selects the snapshot beside that copy’s database. Even with a full path to a snapshot from elsewhere, the restore replaces `@GroveDb Data` in the copy running the command.
 
 ---
 

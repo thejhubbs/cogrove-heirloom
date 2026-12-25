@@ -28,7 +28,7 @@ def _cron_run_schema() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schema = _cron_run_schema()
-	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
 	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: {"cron_run": schema})
 	grovedb_migrate_py_module.migrate()
 
@@ -270,18 +270,18 @@ _SCHEDULE_TEXT = """# Nightly Cron Schedule
 
 
 def test_the_time_a_job_is_due_changes_when_the_schedule_is_committed(test_grove: Path) -> None:
-	folder = next(test_grove.rglob("Local Cron Tick.mdai")).parent
-	path = folder / "Local Cron Tick Cron Schedule.mdai"
+	folder = next(test_grove.rglob("GroveCron Tick.mdai")).parent
+	path = folder / "GroveCron Tick Cron Schedule.mdai"
 	rel = path.relative_to(test_grove).as_posix()
 	path.write_text(
-		"# Local Cron Tick Cron Schedule\n\n---\n\n## `@GroveCron Tick` Cron Schedule\n\n"
+		"# GroveCron Tick Cron Schedule\n\n---\n\n## `@GroveCron Tick` Cron Schedule\n\n"
 		"### schedule\n\n* * * * *\n\n### py_cli_command\n\ncheck_time_py_script\n"
 	)
 	version_control_py_module.commit_paths([rel], message="Check every minute")
 
 	def due() -> bool:
 		schedules, _ = grovecron_tick_py_module.discover_schedules()
-		job = next(s for s in schedules if s.concept == "Local Cron Tick")
+		job = next(s for s in schedules if s.concept == "GroveCron Tick")
 		return grovecron_tick_py_module.is_due(
 			job.schedule, now=datetime(2026, 11, 10, 11, 2), last_fired_at=datetime(2026, 11, 10, 11, 1)
 		)

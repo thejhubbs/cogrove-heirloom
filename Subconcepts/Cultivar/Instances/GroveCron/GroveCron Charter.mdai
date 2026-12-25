@@ -4,24 +4,24 @@
 
 ## Framing
 
-Recurring work still has to happen when nobody remembers to start it. Building timing into each task makes its cadence hard to see, change, or control as a whole.
+Recurring work still has to happen when nobody remembers to start it. Building timing into each task makes its cadence hard to see, change or control as a whole.
 
-Each task declares how often it should run, and `@GroveCron` runs it locally under the control of `@The User`.
+Each task declares how often it should run. `@GroveCron` keeps that cadence by the clock of the `@Machine` hosting the `@Grove`.
 
 ---
 
 ## Minimum Working State
 
-Declared recurring work can run locally under the control of `@The User`.
+`@The User` can run the recurring work of one `@Grove - Primary` independently of every other copy.
 
 ---
 
 ## Production
 
-Once you declare recurring mechanical work, you can trust it to run on schedule and see what went wrong whenever it doesn't. The same local scheduler serves every `@Concept`, so none needs its own timing code.
+Once you declare recurring work, you can trust each copy with `@GroveCron` turned on to run it by its own host’s clock. You can tell which jobs ran there, which fell behind and what went wrong. Every `@Concept` can use the same scheduler.
 
 ---
 
 ## Dream
 
-Cadence is a native property of work: a `@Concept` declares its rhythm where the work lives, and `@GroveCron` quietly keeps it. Scheduling disappears as infrastructure without disappearing from view.
+A `@Concept` declares its rhythm where the work lives and `@GroveCron` quietly keeps it. Whoever relies on the work can see when it runs without having to tend the scheduler.

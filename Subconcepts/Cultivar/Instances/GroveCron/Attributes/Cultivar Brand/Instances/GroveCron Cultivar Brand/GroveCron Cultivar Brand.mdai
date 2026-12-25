@@ -22,7 +22,7 @@ A calendar reminder, or a crontab line on one `@Machine` that nobody else reads.
 
 ### Difference
 
-The only scheduler that reads a task's cadence from beside the task and keeps it on your own `@Machine`.
+The only scheduler that reads a task's cadence from beside the task and keeps it by the clock of the `@Machine` running the `@Grove`.
 
 ---
 
@@ -30,7 +30,7 @@ The only scheduler that reads a task's cadence from beside the task and keeps it
 
 ### Name
 
-Local Cron. Two words, each capitalized.
+GroveCron. One word, with a capital G and a capital C.
 
 ### Tagline
 
@@ -38,7 +38,7 @@ Work that keeps its own time.
 
 ### Elevator Line
 
-`@GroveCron` runs the recurring work of a `@Grove` on the developer's own `@Machine`, on a cadence written down next to the work.
+Write a schedule beside the work and `@GroveCron` runs it by the host’s clock in each copy of your `@Grove` where you turn it on.
 
 ### Personality
 
@@ -64,7 +64,7 @@ What a schedule does when its time comes. A schedule fires, and its work runs.
 
 #### Headline
 
-Declare the cadence. Local Cron keeps it.
+Declare the cadence. GroveCron keeps it.
 
 #### Missed Run
 
@@ -88,6 +88,6 @@ Work returns in its season without being called.
 
 ## Assets
 
-### local-cron-logo.png
+### grove-cron-logo.png
 
 The primary mark, 128 pixels square on a transparent ground.

@@ -290,7 +290,7 @@ We also found a test for precisely that difficulty. It had been there as far bac
 
 We could find two answers to the question of when someone took up `@Generated Indexes Take a Second Commit`. The reviewer had written the time on the card. Four seconds later `@Git` had put a time on the commit that claimed it.
 
-`@The User` had given us a direction for `@Recording of Dates and Times`. Look to `@Git` for the times of changes to `@The System` and to LocalDb for times that belong to the data. Check what each of those times actually tells us. Look into every other place we keep one.
+`@The User` had given us a direction for `@Recording of Dates and Times`. Look to `@Git` for the times of changes to `@The System` and to `@GroveDb` for times that belong to the data. Check what each of those times actually tells us. Look into every other place we keep one.
 
 Even after several more edits, we could pick out the commit that put the claim on the card and the one that took it off. Did anyone need those four seconds?
 
@@ -320,13 +320,13 @@ The instructions asked the reviewer to write the date beside the reason. We chan
 
 The date had done its work even if nobody ever read it.
 
-We could put the time of the last confirmation in LocalDb and keep the reason with the conversation. We could count the month from whichever came later, a change to the file or a fresh confirmation. Then we tried restoring an earlier copy of the conversation. At the next sync that file would be four hours old too. Had anyone decided to give the delivery another month?
+We could put the time of the last confirmation in `@GroveDb` and keep the reason with the conversation. We could count the month from whichever came later, a change to the file or a fresh confirmation. Then we tried restoring an earlier copy of the conversation. At the next sync that file would be four hours old too. Had anyone decided to give the delivery another month?
 
-We'd already found a related difficulty on `@Where DaySteward Keeps Its Sync State`. A source kept its read times beside its preferences. In two trials we brought in a calendar event and then tried going back to an earlier version. Restore the source alone and the time went back while the event stayed. Restore LocalDb alone and the event went away while the source still said the read had succeeded.
+We'd already found a related difficulty on `@Where DaySteward Keeps Its Sync State`. A source kept its read times beside its preferences. In two trials we brought in a calendar event and then tried going back to an earlier version. Restore the source alone and the time went back while the event stayed. Restore `@GroveDb` alone and the event went away while the source still said the read had succeeded.
 
 By then we had a fair idea how to take a date out of a sentence. We had some work left to do to understand which things a reader would expect to get back together. We left `@Dates and Times in DaySteward` open.
 
-“LocalDb Backups” began with a much smaller trial. LocalDb keeps the fourteen newest daily copies. In a temporary folder we made one for each of the first fourteen days of January and added the fifteenth. January 1 went away.
+Our investigation of `@GroveDb Data Backup` began with a much smaller trial. `@GroveDb` keeps the fourteen newest daily copies. In a temporary folder we made one for each of the first fourteen days of January and added the fifteenth. January 1 went away.
 
 We tried again, giving the January 1 file a later modification time while leaving its contents alone. This time January 2 went away.
 

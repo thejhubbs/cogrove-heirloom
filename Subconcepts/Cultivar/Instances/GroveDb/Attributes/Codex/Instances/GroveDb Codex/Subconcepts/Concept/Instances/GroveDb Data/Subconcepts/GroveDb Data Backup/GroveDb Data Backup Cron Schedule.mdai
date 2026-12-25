@@ -24,4 +24,4 @@ true
 
 ## Mechanical Dependency
 
-Fires `grovedb_data_backup_py_script` once per day at 03:00 in `@Machine - Time`. No args.
+`@GroveCron` runs `grovedb_data_backup_py_script` daily at 03:00 in `@Machine - Time` on the host of this copy of the `@Grove`.
