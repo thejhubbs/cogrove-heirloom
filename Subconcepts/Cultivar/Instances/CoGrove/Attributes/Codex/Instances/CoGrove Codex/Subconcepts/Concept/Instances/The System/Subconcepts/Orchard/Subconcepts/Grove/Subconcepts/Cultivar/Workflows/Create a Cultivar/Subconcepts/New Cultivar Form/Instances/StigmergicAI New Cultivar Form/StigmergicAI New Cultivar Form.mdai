@@ -102,7 +102,7 @@ StigmergicAI/
 
 ### `@Tension`
 
-Try `@Naming a Concept Without Depending on Its Cultivar` from both ends. A reader of `@Generated Indexes Take a Second Commit` can follow a link to `@Ts Gate Py Module Wrapper - checks - typecheck`. Someone changing where the check gets its map can find the card among the references to the check.
+Try `@Naming a Concept Without Depending on Its Cultivar` from both ends. A reader of `@Generated Indexes Take a Second Commit` can follow a link to `@Ts Gate Py Module Wrapper - checks - typecheck`. Someone changing where the check gets its map can find the card by looking up what names the check.
 
 A card can name any `@Concept` in the `@Grove`. Each such use belongs to `StigmergicAI` under `@Cultivar - Uses`. Whoever adds the first use of another `@Cultivar` adds its declaration. Whoever removes the last use removes its declaration.
 
@@ -140,7 +140,7 @@ Cards about moving work from one `@Machine` to another refer to the `@Version Co
 
 ### `@Py`
 
-Cards about which version of a command runs refer to `@Py CLI`.
+`@Which Version of a Command Runs` asks which commit supplies a `@Py CLI - Command`.
 
 ### `@Ts`
 
