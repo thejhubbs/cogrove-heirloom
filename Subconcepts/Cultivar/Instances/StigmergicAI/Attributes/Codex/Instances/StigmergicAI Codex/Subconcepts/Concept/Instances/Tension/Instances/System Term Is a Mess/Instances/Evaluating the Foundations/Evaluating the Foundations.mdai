@@ -1,0 +1,91 @@
+# Evaluating the Foundations
+
+How can `@Prose` borrow the precision of `@Code` while leaving a writer free to say what they mean in ordinary English?
+
+---
+
+## Overview
+
+### Researched Status
+
+Moderate
+
+We can point to instructions where “by hand” changes meaning from one passage to another. The case of two names gradually acquiring different promises is a risk `@The User` wants us to investigate.
+
+### Understanding Status
+
+Partial
+
+A restriction can bring an unanswered question to the writer's attention, keep a distinction alive for later readers or save a reviewer time. Which of those gains warrants asking every writer to change how they write?
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Try to explain why a writer readily gives up `function` as a variable name in JavaScript yet feels the loss of `manually` in English. What can the writer still express as easily in each case?
+
+---
+
+## Missing Promise
+
+### Decision
+
+`@The User` wants a writer to be able to say what they mean without ambiguity. Two `@Agent`s can understand the same request, exercise the judgment the writer left them and reach different conclusions.
+
+Each `@Grove` can develop the vocabulary its work calls for. A `@Grove` built for a library may have good reason to give `branch` a meaning of its own.
+
+---
+
+## Truths
+
+### A Writer Can Leave a Choice Open
+
+“Choose the clearest document in the collection” leaves the reader to judge clarity. The writer has settled where the document must come from.
+
+### The Next Reader May Be the Next Writer
+
+An `@Agent` may know a piece of work only from the passage it came to change. The words it borrows from that passage can teach the next `@Agent` what to call the work and what to expect of it.
+
+### The Cost of a Shorter Review
+
+`@The User` has seen `@Agent`s struggle to write naturally under the current rules. Cutting a common phrase leaves fewer lines to read during `@Review a System Term`. Each writer who would have used the phrase has to find another way to say the same thing.
+
+---
+
+## The Collision
+
+### Who Copies the Notes?
+
+“Copy the notes `manually`.” An `@Agent` might take that to mean doing the work itself, even writing a short script for the occasion. To the person who asked, the whole operation can feel automatic. They never touched the notes.
+
+`@Hand as a System Term - Watches` gives “by hand” to `@The User` doing the work themselves. Under `@Router Standard - Route - Route Threshold` an `@Agent` can do something “by hand”. Under `@Sync a Remote Machine Skill - Completeness Condition` the update preserves every change made “by hand” on the server. Does that include a change an `@Agent` made at the request of `@The User`?
+
+Who started a merge, whether it went through the usual `@Workflow` and whether anyone had to judge how to resolve a conflict are separate questions. The merge itself can be mechanical. When `@Hand as a System Term - Forbids` makes the writer give up `manually`, which question does the writer discover they still need to answer?
+
+### What Would the Writer Have to Decide?
+
+“Give me an example of a document.” `@Example as a System Term - Allows` distinguishes “cite an occurrence” from “construct a sample”. One answer can show what the collection holds. The other can show what a document could look like even if the collection is empty.
+
+`@Example as a System Term - Forbids` rules out `for example`. `@Instance as a System Term - Forbids` does the same for `for instance`. `@The User` wanted fewer matches to review and is least attached to restrictions made for that reason. If the search could set those phrases aside, what reason would a writer still have to avoid them?
+
+### When the Names Grow Apart
+
+Suppose a writer calls the work “the program” and takes care to say how safe it must be. Another calls the same work “our application” and describes it as a side project, just an experiment. Both descriptions can be true.
+
+Now let successive `@Agent`s work from one passage or the other, each borrowing the words and assumptions of the passage they read. When might someone writing about “our application” start treating a safeguard as optional? `@Program as a System Term - Catch` already lists both words. When would `@System Term - Drift` warrant a change if every reader still knew the two names meant the same thing?
+
+---
+
+## Checks
+
+In [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/Expression_statement#forbidden_expressions), `{ foo: 1 }` at the start of a statement can be read as a block with a label. Parentheses in `({ foo: 1 })` make the object literal unambiguous. How often could a rule about where a word stands do the work of a rule against the word everywhere?
+
+Give two readers the same request. Ask what the writer has settled and what each reader is free to decide. Then let each write the next instruction. Can a third reader still tell which promises apply?
+
+What should `@System Term Is a Mess` ask a tool to find, a reviewer to judge and a writer to settle?

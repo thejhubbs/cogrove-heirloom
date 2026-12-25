@@ -1,6 +1,6 @@
 # System Term Is a Mess
 
-What role in `@The System` is `@System Term` supposed to play? Helpful glossary? Or strict linter? Anywhere in between?
+How much say should `@System Term` have over the words a writer uses in a `@Grove`?
 
 ---
 
@@ -16,7 +16,7 @@ In ordinary prose, `@Check for Forbidden Words` flags `branch` in the library ex
 
 Moderate
 
-The tools match words and phrases. A reviewer judges what each means in context. How much say `@System Term` should have over a writer's choice of words remains open.
+The tools match words and phrases. A reviewer judges what each means in context. We have yet to settle which distinctions a writer should have to make and which a reader can safely infer.
 
 ### Plan Status
 
@@ -28,7 +28,7 @@ Pending
 
 ### Status Holds Until
 
-Decide what help a writer and a reader need from `@System Term` at `@Grove Maturity - Pre-Alpha`. Try that answer on a word that changes the work and on a use of the same word nobody would mistake.
+At `@Grove Maturity - Pre-Alpha`, try a principle from `@Evaluating the Foundations` on a word that changes the work and on a use of the same word nobody would mistake. Could we explain both calls to the next writer?
 
 ---
 
@@ -57,3 +57,11 @@ A writer can look up both choices under `@Branch as a System Term - Concepts`. T
 The tools make choices too. In a trial with `Book as a System Term.mdai`, the quotation marks in `Build the "site" for this application.` kept the instruction out of `@Review a System Term Py Module Wrapper - list_mentions`.
 
 A helpful glossary could leave the library out. A strict linter might need to know about it. What do we want `@System Term` to promise this `@Grove`, and which rules, reviews and checks would it take to keep that promise?
+
+---
+
+## Checks
+
+`@Evaluating the Foundations` asks what a restriction buys the writer and the next reader. Would the reason for keeping a rule still hold if a tool could spare a reviewer the same work?
+
+`@Open Terms To Decide` holds the words still awaiting review. A ruling on every one could leave the next writer just as unsure what to do with a new word. What would that writer be able to carry over?
