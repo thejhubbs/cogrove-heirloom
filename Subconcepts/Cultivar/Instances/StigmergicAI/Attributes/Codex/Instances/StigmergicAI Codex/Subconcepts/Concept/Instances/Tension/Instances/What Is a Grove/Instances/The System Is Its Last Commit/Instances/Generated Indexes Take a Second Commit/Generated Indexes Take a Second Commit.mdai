@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Can a newly planted `@Grove` install, check and build with no tracked TypeScript map? Try moving a file before the first editor refresh.
+Can the TypeScript tools repeat the checks under `### One Reader at a Time` after the writer leaves `@Sync Probe Caches`?
 
 ---
 
@@ -70,9 +70,9 @@ Move a TypeScript file without committing it. The editor and a check of the comm
 
 ### Keep the TypeScript Map Local
 
-The writer is still in `@Sync Probe Caches Py Module Wrapper - write_tsconfig_paths`. Give it a home that survives the removal of `@Sync Probe Caches`. Keep it usable before `.venv` exists, leave an unchanged map alone and refuse a duplicate name before replacing the map.
+The writer is still in `@Sync Probe Caches Py Module Wrapper - write_tsconfig_paths`. Try putting the writer with `@Ts Module - Resolver`. The installer, the editor refresh, both checks and the extension build all supply their own paths. Keep it usable before `.venv` exists, leave an unchanged map alone and refuse a duplicate name before replacing the map.
 
-Keep the editor’s refresh with the saved names from `@System Probe`. The installer, both TypeScript checks and the extension build need a map before their first use in each copy. Retire `@Ts Module Probe Cache` and the tracked root map with the other outputs. Remove the mention of the tracked copy from `@Ts Module - Resolver`.
+Keep the editor’s refresh with the saved names from `@System Probe`. Have every other reader start from the files of its commit. Retire `@Ts Module Probe Cache` and the tracked root map together. Keep the checks on the local map when the tests of the generator go.
 
 ### Remove the Upkeep
 
@@ -92,18 +92,20 @@ Follow each broken `@Concept Reference` and search for “probe cache”, “reg
 
 ### One Reader at a Time
 
-Keep the check that a name and its contents stay together. Start a check, move a TypeScript file and commit the move. The earlier check must still find the earlier file while the next check finds the new one.
+We took out `@Ts Module Probe Cache` and its output in a `@Trial Work Grove`. The writer was still in `@Sync Probe Caches Py Module`. With neither map present, installation wrote the local one. Both `@Create a Grove` and `@Plant a Work Grove` succeeded.
 
-Start with no local map. Try installation, the editor, the fast `@Quality Gate`, the tests and the build. A repeat check leaves an unchanged map alone. With an uncommitted move, the editor finds the new path and the committed call finds the old one. After commit both agree. Try a newly planted `@Grove` and a `@Work Grove`.
+We saved a second copy of `CoGrove IDE Index Ts Module.ts`. The editor’s refresh through `@System Probe` named both paths and kept the map intact. Removing the old file gave the editor the new path. A repeat refresh left the map untouched. The compiler and Vitest each built a map with the earlier path in their own copy.
+
+After `@Move Files` committed the move, the next call found the new path. A call paused before the move finished with the old one. We packaged the extension before and after the move. The fast `@Quality Gate` passed after the move. We exercised the refresh through its `@Py CLI - Command`. Try it from the editor too.
+
+Three tests in `Sync Probe Caches Py Module Test.py` still expected the declaration or the tracked map. They cover committed paths, a draft left in place and retrying after a deletion. If the generator stays for a pass, give them the test library’s own index. Keep the checks on ordering, duplicate names and different paths with the writer.
 
 ### One Change at a Time
 
-We added a different `@AI Worldview Tenet` in each of two `@Trial Work Grove`s. In one copy we also moved `@Coordinate Over Differentiate` while a call was in progress. Each addition and the move took one commit. The earlier call kept the old path. The first bundle from the merge held both additions without a second commit.
-
-Two more copies each added a `@Py Module` and a `@Py Script`. Both new `@Py CLI - Command`s ran on the merge commit itself. `@The System Is Its Last Commit - Checks - Where an Import Looks` follows the move across two calls. Repeat the move and merge with a `@Ts Module`.
+We added a different `@AI Worldview Tenet` in each of two copies, then repeated the check with Python and TypeScript. In each pair, the merge itself made both additions available. The first bundle held both definitions. Both new `@Py CLI - Command`s ran. The compiler and Vitest found both new names. `@The System Is Its Last Commit - Checks - Where an Import Looks` follows the Python move across two calls.
 
 ### Older Work
 
-Repeat the merge with an older copy that has commits of its own. In the trial the merge could finish and report `regenerate_error` for a script that had gone away. A `@Version Control Branch` with a new `@Py Module` could keep an old index or conflict on it.
+`@Generated Files in a Merge - Checks - When a Declaration Goes` covers the case where the merged copy still has `@Sync Probe Caches`. Repeat with the writer and its `@Heading Hook` gone. In an earlier trial the merge finished, then the older caller reported `regenerate_error`. We tried its check in memory with no consumer. It had nothing to run. Removing the `@Heading Hook` as well made the older caller ask for a retry.
 
 In the `@Landing`, explain how to recognize a completed merge. There is no script to retry. Identify any obsolete `@Probe Cache Output` still present, including the old root `tsconfig.paths.json`, so the author can commit its removal. Update the `@Grove` doing the planting before it plants from a source that has already dropped the indexes.

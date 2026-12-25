@@ -88,7 +88,7 @@ Under `@Install Dependencies - Choosing Versions`, an author can resolve saved d
 
 ### Which Inputs Belong to the Result?
 
-In one trial `.vscode/extensions.json` held six recommendations with private declarations and four with shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
+Even with no `@Probe Cache Output` left, `@Create a Grove` still made a commit for `.vscode/extensions.json` alone. The source had six recommendations with private declarations. The new `@Grove` had four from shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
 
 ---
 
@@ -96,9 +96,11 @@ In one trial `.vscode/extensions.json` held six recommendations with private dec
 
 ### When a Declaration Goes
 
-In a `@Trial Work Grove` planted from `fb98ef48`, `@Sync a Grove` took the changes from `probe-read`. The receiving copy had changed the indexes of `@Cultivar`s and `@Router`s. The incoming copy had removed both declarations and their outputs. The merge kept both local indexes. In the next commit `@Sync Probe Caches` removed just those files.
+In a `@Trial Work Grove` the receiving copy had changed four indexes. The incoming copy removed the declarations and the outputs. The merge kept the four local files. `@Sync Probe Caches` removed just those files in the next commit.
 
-The receiving copy could still identify both outputs and the merged copy could still run the generator. `@Generated Indexes Take a Second Commit - Checks - Older Work` asks what happens when the generator goes too.
+We tried the last declaration on its own. Two copies had moved or added a `@Ts Module` without a tracked map. A third had committed another addition and the map it generated. The merge kept all three additions. The next commit removed only `tsconfig.paths.json`.
+
+In both trials the receiving copy could identify the outputs and the merged copy could still run the generator. `@Generated Indexes Take a Second Commit - Checks - Older Work` asks what happens when the generator goes too.
 
 ### What the Authors Chose
 
