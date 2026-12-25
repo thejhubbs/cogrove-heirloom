@@ -24,6 +24,8 @@ On exit 0, the JSON object includes `ok`, `detail`, `orchard`, `address`, `grove
 
 `groves` lists each `@Grove` as `{ "grove", "root", "address", "served", "reason", "folder", "password", "service", "port", "grovehost_program_reason", "status", "answered", "unit", "running", "port_answered" }`.
 
+A running listener with `port_answered` false could not obtain an answer from the service. Check the service at the current commit of the serving `@Grove`.
+
 On exit 1, the JSON object is `{ "error": "<message>" }`.
 
 `@Sync a GroveHost Machine Entry Point Py Script` refuses to run outside an `@Orchard`, in another `@Grove` of the `@Orchard` or in a `@Work Grove`. In either kind of `@Grove`, the error includes the `@Py CLI - Command - Line` to run in the `@Heirloom`.

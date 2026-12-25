@@ -46,7 +46,7 @@ dict | None
 
 ### Raises
 
-Raises `ValueError` if the declaration or the `@Artifact History` of `grove` cannot be read, the service name does not follow the `pycli` pattern `<name>_py_service` or the port is not a valid port number of at least 1024. The message starts with `its` or `the` so it can follow the name of a `@Grove`.
+Raises `ValueError` if the declaration or the `@Artifact History` of `grove` cannot be read, the declaration names the listener itself or the service, arguments or port break the rules of `@GroveHost Program Standard - Declaration`. The message starts with `its` or `the` so it can follow the name of a `@Grove`.
 
 ---
 
@@ -97,7 +97,7 @@ str
 
 ##### Description
 
-The startup arguments in order, without the port.
+The startup arguments in order. The listener supplies the socket.
 
 ##### Required
 
@@ -125,7 +125,7 @@ Path
 
 ### Raises
 
-Raises `ValueError` before writing anything if the service name is invalid or an argument contains a line break. An invalid service name produces the same message as in `declared_grovehost_program`.
+Raises `ValueError` before writing anything if the service name is invalid, an argument contains a line break or the caller tries to supply the socket. An invalid service name produces the same message as in `declared_grovehost_program`.
 
 ---
 

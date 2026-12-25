@@ -29,7 +29,7 @@ Keep the directive. Any `@Cultivar` can provide the service, and the directive k
 
 ## Arguments
 
-[ List the startup arguments in order, one per line. | Omit this `@Mdai Body Section` if the service takes no arguments. ]
+[ List the startup arguments in order, one per line. Leave the port and socket to the listener. | Omit this `@Mdai Body Section` if the service takes no arguments. ]
 
 ---
 
