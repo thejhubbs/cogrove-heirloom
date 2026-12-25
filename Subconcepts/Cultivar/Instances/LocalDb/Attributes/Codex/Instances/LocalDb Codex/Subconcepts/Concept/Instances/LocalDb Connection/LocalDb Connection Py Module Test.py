@@ -6,7 +6,7 @@ import pytest
 
 import localdb_connection_py_module
 import grovedb_delete_py_module
-import localdb_get_count_py_module
+import grovedb_get_count_py_module
 import localdb_get_list_py_module
 import localdb_get_record_py_module
 import localdb_insert_py_module
@@ -80,7 +80,7 @@ def test_a_rows_id_cannot_be_rewritten(db, operation) -> None:
 
 def test_unknown_filter_column_is_refused(db) -> None:
 	with pytest.raises(ValueError, match="Unknown column"):
-		localdb_get_count_py_module.get_count(
+		grovedb_get_count_py_module.get_count(
 			database_table="note", filter={"1=1 OR title": "x"}
 		)
 
@@ -90,14 +90,14 @@ def test_a_filter_key_is_a_column_never_sql(db) -> None:
 		localdb_update_py_module.update_matching(
 			database_table="note", filter={"sql": "1=1"}, row_dict={"rank": 0}
 		)
-	assert localdb_get_count_py_module.get_count(database_table="note", filter={"rank": 0}) == 0
+	assert grovedb_get_count_py_module.get_count(database_table="note", filter={"rank": 0}) == 0
 
 
 def test_where_sql_narrows_beside_a_filter(db) -> None:
-	assert localdb_get_count_py_module.get_count(
+	assert grovedb_get_count_py_module.get_count(
 		database_table="note", filter={"title": "b"}, where_sql="rank > ?", where_params=[0]
 	) == 1
-	assert localdb_get_count_py_module.get_count(
+	assert grovedb_get_count_py_module.get_count(
 		database_table="note", filter={"title": "b"}, where_sql="rank > ?", where_params=[2]
 	) == 0
 
@@ -113,7 +113,7 @@ def test_where_sql_narrows_beside_a_filter(db) -> None:
 )
 def test_where_sql_shape_is_checked(db, where_sql, where_params, message) -> None:
 	with pytest.raises(ValueError, match=message):
-		localdb_get_count_py_module.get_count(
+		grovedb_get_count_py_module.get_count(
 			database_table="note", where_sql=where_sql, where_params=where_params
 		)
 
@@ -125,14 +125,14 @@ def test_where_sql_shape_is_checked(db, where_sql, where_params, message) -> Non
 		lambda: localdb_insert_py_module.insert(database_table="note", row_dict=0),
 		lambda: localdb_update_py_module.update(database_table="note", id=1, row_dict="rank"),
 		lambda: localdb_upsert_py_module.upsert(database_table="note", key="title", row_dict=["x"]),
-		lambda: localdb_get_count_py_module.get_count(database_table="note", filter=["rank"]),
+		lambda: grovedb_get_count_py_module.get_count(database_table="note", filter=["rank"]),
 		lambda: localdb_get_list_py_module.get_list(database_table="note", filter=0),
 	],
 )
 def test_a_record_or_filter_that_is_not_an_object_is_refused(db, operation) -> None:
 	with pytest.raises(ValueError, match="is an object of column names"):
 		operation()
-	assert localdb_get_count_py_module.get_count(database_table="note") == 3
+	assert grovedb_get_count_py_module.get_count(database_table="note") == 3
 
 
 def test_an_empty_record_inserts_a_blank_row(db) -> None:
@@ -175,7 +175,7 @@ def test_insert_update_delete_validate_columns(db) -> None:
 		database_table="note", row_dict={"title": "d", "rank": 4}
 	)
 	localdb_update_py_module.update(database_table="note", id=new_id, row_dict={"rank": 5})
-	assert localdb_get_count_py_module.get_count(
+	assert grovedb_get_count_py_module.get_count(
 		database_table="note", filter={"rank": 5}
 	) == 1
 	with pytest.raises(ValueError, match="Unknown column"):
@@ -183,7 +183,7 @@ def test_insert_update_delete_validate_columns(db) -> None:
 			database_table="note", id=new_id, row_dict={"rank = 0, title": "x"}
 		)
 	grovedb_delete_py_module.delete(database_table="note", id=new_id)
-	assert localdb_get_count_py_module.get_count(database_table="note") == 3
+	assert grovedb_get_count_py_module.get_count(database_table="note") == 3
 
 
 @pytest.mark.parametrize(
@@ -223,7 +223,7 @@ def test_a_write_waits_out_another_writer(db) -> None:
 		localdb_insert_py_module.insert(database_table="note", row_dict={"title": "mine"})
 	finally:
 		holder.wait()
-	assert localdb_get_count_py_module.get_count(database_table="note") == 5
+	assert grovedb_get_count_py_module.get_count(database_table="note") == 5
 
 
 def test_a_database_held_past_the_wait_is_reported_busy(db, monkeypatch) -> None:
@@ -232,11 +232,11 @@ def test_a_database_held_past_the_wait_is_reported_busy(db, monkeypatch) -> None
 	holder.execute("BEGIN IMMEDIATE")
 	try:
 		with pytest.raises(localdb_connection_py_module.DatabaseBusyError, match="try again"):
-			localdb_get_count_py_module.get_count(database_table="note")
+			grovedb_get_count_py_module.get_count(database_table="note")
 	finally:
 		holder.execute("ROLLBACK")
 		holder.close()
-	assert localdb_get_count_py_module.get_count(database_table="note") == 3
+	assert grovedb_get_count_py_module.get_count(database_table="note") == 3
 
 
 @pytest.mark.parametrize(
@@ -253,7 +253,7 @@ def test_a_where_sql_sqlite_refuses_is_reported_as_such(db, where_sql, where_par
 		localdb_get_list_py_module.get_list(
 			database_table="note", where_sql=where_sql, where_params=where_params
 		)
-	assert localdb_get_count_py_module.get_count(database_table="note") == 3
+	assert grovedb_get_count_py_module.get_count(database_table="note") == 3
 
 
 def test_failed_operation_rolls_back(db) -> None:
@@ -263,7 +263,7 @@ def test_failed_operation_rolls_back(db) -> None:
 
 	with pytest.raises(RuntimeError):
 		localdb_connection_py_module.transaction(callback_function=insert_then_fail)
-	assert localdb_get_count_py_module.get_count(database_table="note") == 3
+	assert grovedb_get_count_py_module.get_count(database_table="note") == 3
 
 
 def _note_table(text: str) -> dict:
@@ -334,7 +334,7 @@ def test_upsert_leaves_a_row_that_no_longer_matches(db) -> None:
 		where_params=["busy"],
 	)
 	assert written is False
-	assert localdb_get_count_py_module.get_count(database_table="run", filter={"state": "busy"}) == 1
+	assert grovedb_get_count_py_module.get_count(database_table="run", filter={"state": "busy"}) == 1
 
 
 @pytest.mark.parametrize(

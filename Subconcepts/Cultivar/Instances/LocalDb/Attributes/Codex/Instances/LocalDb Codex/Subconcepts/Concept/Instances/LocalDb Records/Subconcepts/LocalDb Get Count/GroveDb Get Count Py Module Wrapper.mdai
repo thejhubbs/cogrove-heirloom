@@ -5,7 +5,7 @@
 ## Import
 
 ```python
-import localdb_get_count_py_module
+import grovedb_get_count_py_module
 ```
 
 ---
