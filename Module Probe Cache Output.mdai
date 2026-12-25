@@ -300,10 +300,6 @@ Path: `Subconcepts/Cultivar/Instances/Local Cron/Attributes/Codex/Instances/Loca
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Connection/LocalDb Connection Py Module.py`. `@LocalDb Connection Py Module Wrapper`
 
-### localdb_insert_py_module
-
-Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Records/Subconcepts/LocalDb Insert/LocalDb Insert Py Module.py`. `@LocalDb Insert Py Module Wrapper`
-
 ### localdb_lifecycle_py_module
 
 Path: `Subconcepts/Cultivar/Instances/LocalDb/Attributes/Codex/Instances/LocalDb Codex/Subconcepts/Concept/Instances/LocalDb Lifecycle/LocalDb Lifecycle Py Module.py`. `@LocalDb Lifecycle Py Module Wrapper`
