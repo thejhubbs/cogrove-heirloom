@@ -72,6 +72,26 @@ In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
 
 ---
 
+## Earns Its Place
+
+A `@System Term` passes on a distinction a writer could easily miss. After `## Catch`, the entry shows how two readers could act on the same words, what difference it would make and how a writer could settle the choice. Use a case the next reader can check against the work.
+
+### Rewrite Threshold
+
+Would an `@Agent` ask for a rewrite because another reading could change the work or what counts as evidence? Where the only advice is “say which one” or “supply the missing `@Concept Reference`”, leave that to `@Prose Standard - Naming a Concept`.
+
+### `@Example Block`
+
+In `@<Book as a System Term>`, the writer can show what happens to a hold.
+
+```
+## Earns Its Place
+
+“Hold this book for Ada” can leave Ada waiting for the copy she borrowed last time while another sits on the shelf. “Hold the first available copy” lets her take it home today. “Hold the copy with her notes in it” gives the librarian a reason to wait.
+```
+
+---
+
 ## `@Concept`s
 
 An entry names each `@Concept` the writer is likely to mean or would benefit from discovering. Each line tells the writer when to choose that name. The same word in `## Catch` can lead to any of several names.

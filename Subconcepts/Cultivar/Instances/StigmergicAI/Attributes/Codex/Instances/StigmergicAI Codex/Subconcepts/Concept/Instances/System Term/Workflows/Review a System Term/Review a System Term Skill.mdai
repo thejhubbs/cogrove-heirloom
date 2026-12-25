@@ -55,7 +55,7 @@ Go on when you can say what the word means in each kind of place, how often each
 
 Before you change a line, give `@The User` an `@AI Chat - Report` of each meaning, how often it comes up and which decisions you would keep in the `@System Term`. Make each call you are confident of, say what it changes, and ask only what would change something (`@Agent Standard - Decide Over Defer`). Offer each place a use may earn, along with what its uses show.
 
-Use `@System Term Standard - Which Entry` to file each decision. Add a new expression for a familiar idea to its `@System Term - Catch`. Where the idea needs an entry of its own, use `@System Term File Template`. Every pass works from the entry that holds the idea.
+Use `@System Term Standard - Which Entry` to file each decision. Add a new expression for a familiar idea to its `@System Term - Catch`. When proposing a new entry, show `@The User` the sentence that best meets `@System Term - Earns Its Place - Rewrite Threshold` and how the rewrite changes what a reader would do. Use `@System Term File Template` for the new entry.
 
 ### Replace
 
