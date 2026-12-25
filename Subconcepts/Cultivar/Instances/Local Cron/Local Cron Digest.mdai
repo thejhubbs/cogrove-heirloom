@@ -36,6 +36,6 @@ A tick lasts until its jobs finish, so when a job runs long, the next minute's t
 
 Ticks use `@Cron Run` to skip a `@Cron Schedule` that's still running. If two ticks try to start the same job at once, only one succeeds.
 
-### `@Local Cron Status` Reports What Goes Wrong
+### `@GroveCron Status` Reports What Goes Wrong
 
-`@Local Cron Status` checks the `@Local Cron Switch` and compares each `@Cron Schedule` with its entry in `@Cron Run`. `@Local Cron Status` shows whether ticks are arriving, how each schedule's last run went, and which schedules are overdue or stuck.
+`@GroveCron Status` checks the `@Local Cron Switch` and compares each `@Cron Schedule` with its entry in `@Cron Run`. `@GroveCron Status` shows whether ticks are arriving, how each schedule's last run went, and which schedules are overdue or stuck.
