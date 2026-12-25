@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, partial
 from pathlib import Path
 from types import ModuleType
 from typing import Literal
@@ -78,10 +78,13 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 	return "\n".join(lines[first + 1:]).strip()
 
 
-def _read_files(_root: Path) -> list[tuple[str, str, str]]:
-	records = system_probe_py_module.probe_system(
-		filetype=[MDAI_SUFFIX], system_probe_records=artifact_history_py_module.records(include_text=True)
+def _read_files(_root: Path, *, shared_files: dict[str, bytes] | None = None) -> list[tuple[str, str, str]]:
+	sources = (
+		artifact_history_py_module.records(include_text=True)
+		if shared_files is None
+		else system_probe_py_module.scan_system_probe_records(files=shared_files, include_text=True)
 	)
+	records = system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX], system_probe_records=sources)
 	files = []
 	for record in records["system_probe_records"]:
 		# An unclassified file has no known `@Concept Hook - Consumer`.
@@ -115,9 +118,10 @@ _read: ContextVar[Callable[[Path], list[tuple[str, str, str]]]] = ContextVar("re
 
 
 @contextmanager
-def one_scan() -> Iterator[None]:
+def one_scan(*, shared_files: dict[str, bytes] | None = None) -> Iterator[None]:
 	with artifact_history_py_module.one_snapshot():
-		token = _read.set(cache(_read_files))
+		read = _read_files if shared_files is None else partial(_read_files, shared_files=shared_files)
+		token = _read.set(cache(read))
 		try:
 			yield
 		finally:

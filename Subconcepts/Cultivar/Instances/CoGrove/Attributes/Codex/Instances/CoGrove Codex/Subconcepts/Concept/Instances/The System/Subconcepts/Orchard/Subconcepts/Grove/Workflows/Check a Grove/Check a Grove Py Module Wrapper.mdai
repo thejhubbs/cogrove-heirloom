@@ -68,7 +68,7 @@ Each warning includes the appropriate `@Command - Line` from `@Version Control B
 
 ### venv
 
-`fail` when `.venv` is missing, its Python will not start or a declared package is absent or differs from its lock. A missing or stale `requirements.lock` leaves the versions unverified. The detail names the declaring files and gives the install `@Command`.
+`fail` when `.venv` is missing, its Python will not start or `@Install Dependencies - Lockfile` finds a missing or incompatible choice. This includes indirect packages. The detail gives the declaring files for a direct requirement.
 
 `warn` when `.venv/bin/pycli_launcher.py` is missing, is a symbolic link or differs from the commit of this call. `@Install Dependencies - Virtualenv` supplies the copy.
 
@@ -78,7 +78,7 @@ Each warning includes the appropriate `@Command - Line` from `@Version Control B
 
 ### node modules
 
-`fail` for a declared package missing from `package.json` or `node_modules/` or at an incompatible range or version. The detail names each declaring file and gives the install `@Command`. `npm ls` checks the whole tree including what those packages need.
+`fail` when the committed package files disagree with the declarations or `@Install Dependencies - Node Packages` finds a missing or different version. `warn` if npm is unavailable to inspect the installation.
 
 ### requirement checks
 
