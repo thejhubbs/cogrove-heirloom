@@ -3,7 +3,7 @@ import os
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -383,22 +383,7 @@ def _shifted_mdai_heading_lines(node: MdaiHeadingNode, *, path: str) -> list[str
 	return lines
 
 
-def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
-	# A save can change the paths an editor needs while a check still
-	# needs the names of the commit it started from.
-	suffix = " Ts Module.ts"
-	modules = [
-		{"path": rel, "concept": Path(rel).name.removesuffix(suffix)}
-		for rel in sorted(paths)
-		if rel.startswith(py_bootstrap.CULTIVAR_INSTANCES + "/") and rel.endswith(suffix)
-	]
-	path = root / ".cache/tsconfig.paths.json"
-	data = _render_tsconfig_paths(modules, prefix="../").encode("utf-8")
-	if _held(path) != data:
-		_write_output(path, data=data)
-
-
-def _render_tsconfig_paths(system_probe_records: list[dict], *, prefix: str = "./") -> str:
+def _render_tsconfig_paths(system_probe_records: list[dict]) -> str:
 	paths: dict[str, str] = {}
 	for system_probe_record in system_probe_records:
 		concept = system_probe_record["concept"]
@@ -414,7 +399,7 @@ def _render_tsconfig_paths(system_probe_records: list[dict], *, prefix: str = ".
 	# Each path starts from the folder holding the map.
 	payload = {
 		"compilerOptions": {
-			"paths": {name: [f"{prefix}{paths[name]}"] for name in sorted(paths)},
+			"paths": {name: [f"./{paths[name]}"] for name in sorted(paths)},
 		},
 	}
 	return json.dumps(payload, indent=2) + "\n"

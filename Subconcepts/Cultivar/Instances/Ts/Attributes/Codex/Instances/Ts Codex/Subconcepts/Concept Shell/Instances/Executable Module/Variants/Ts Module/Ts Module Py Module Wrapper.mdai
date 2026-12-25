@@ -1,0 +1,56 @@
+# Ts Module Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import ts_module_py_module
+```
+
+---
+
+## write_tsconfig_paths
+
+Write the local map for `@Ts Module - Resolver`. Each entry points from the map to one `@Ts Module`. A refresh replaces the whole map at once and leaves an unchanged file alone.
+
+### Use
+
+```
+write_tsconfig_paths(
+	<root>,
+	paths=<paths>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+The folder whose TypeScript tools will use the map.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### paths
+
+##### Description
+
+File names relative to `root`. Supply the saved paths for the editor or the paths of the chosen commit for a check or build.
+
+##### Required
+
+##### Type
+
+Iterable[str]
+
+### Raises
+
+`RuntimeError` names both paths when two modules share a programmatic name. The previous map stays in place.

@@ -114,45 +114,6 @@ list[str]
 
 ---
 
-## write_tsconfig_paths
-
-Refresh the ignored TypeScript map from the names supplied. The paths in the map start beside it. Repeated calls leave an unchanged map alone. A duplicate programmatic name raises `RuntimeError` before anything is replaced.
-
-### Use
-
-```
-write_tsconfig_paths(
-	<root>,
-	paths=<paths>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Description
-
-The folder whose tools will use this map, either the editor’s folder or a temporary copy.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### paths
-
-##### Required
-
-##### Type
-
-Iterable[str]
-
----
-
 ## output_paths
 
 Read the absolute paths of the outputs from the current committed declarations without rendering.

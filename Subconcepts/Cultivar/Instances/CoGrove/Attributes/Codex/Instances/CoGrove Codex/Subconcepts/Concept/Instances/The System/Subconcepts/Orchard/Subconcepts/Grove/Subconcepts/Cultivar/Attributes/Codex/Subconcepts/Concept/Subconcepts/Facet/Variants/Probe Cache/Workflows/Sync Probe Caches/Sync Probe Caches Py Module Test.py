@@ -18,24 +18,6 @@ import system_probe_py_module
 import sync_probe_caches_py_module
 
 
-def test_the_local_typescript_map_keeps_each_readers_names(tmp_path: Path) -> None:
-	old = "Subconcepts/Cultivar/Instances/Shelf/Memo Ts Module.ts"
-	new = old.replace("/Shelf/", "/Shop/")
-	editor, gate = tmp_path / "editor", tmp_path / "gate"
-	cache = ".cache/tsconfig.paths.json"
-	for folder in (editor, gate):
-		sync_probe_caches_py_module.write_tsconfig_paths(folder, paths=[old, "root.ts"])
-	before = (gate / cache).stat().st_mtime_ns
-	sync_probe_caches_py_module.write_tsconfig_paths(gate, paths=[old])
-	assert (gate / cache).stat().st_mtime_ns == before
-	sync_probe_caches_py_module.write_tsconfig_paths(editor, paths=[new])
-	with pytest.raises(RuntimeError, match="duplicate"):
-		sync_probe_caches_py_module.write_tsconfig_paths(editor, paths=[new, old])
-	for root, expected in ((editor, new), (gate, old)):
-		assert json.loads((root / cache).read_bytes())["compilerOptions"]["paths"] == {"memo_ts_module": ["../" + expected]}
-		assert not (root / "tsconfig.paths.json").exists()
-
-
 def test_tsconfig_paths_orders_by_programmatic_name() -> None:
 	# "A 2" sorts before "A1" as a `@Concept - Name` (space before "1"), and after
 	# it as a programmatic name ("a_2" after "a1", because "_" sorts after "1").

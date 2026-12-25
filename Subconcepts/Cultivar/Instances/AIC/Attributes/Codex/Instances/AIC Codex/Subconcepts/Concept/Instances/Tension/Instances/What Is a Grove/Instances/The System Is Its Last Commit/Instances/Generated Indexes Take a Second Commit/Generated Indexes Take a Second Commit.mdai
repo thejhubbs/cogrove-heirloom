@@ -70,7 +70,7 @@ The compiler, Vitest and the extension build all resolve paths relative to their
 
 ### Keep the TypeScript Map Local
 
-The writer is still in `@Sync Probe Caches Py Module Wrapper - write_tsconfig_paths`. Give it a home that survives the removal of `@Sync Probe Caches`. Keep it usable before `.venv` exists, leave an unchanged map alone and refuse a duplicate name before replacing the map.
+Repeat the checks under `### One Reader at a Time` with `@Ts Module Py Module Wrapper - write_tsconfig_paths` and no tracked map.
 
 Keep the editor’s refresh with the saved names from `@System Probe`. The installer, both TypeScript checks and the extension build need a map before their first use in each copy. Retire `Ts Module Probe Cache.mdai` and the tracked root map with the other outputs. Remove the mention of the tracked copy from `Ts Module.mdai`.
 
