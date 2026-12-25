@@ -5,7 +5,7 @@ import pytest
 
 import daysteward_reminder_py_module
 import localdb_connection_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_insert_py_module
 import grovedb_migrate_py_module
 
@@ -46,7 +46,7 @@ def _reminder(title: str, *, event_key: str | None = None, fired_at: str | None 
 
 
 def _titles() -> list[str]:
-	rows = localdb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
+	rows = grovedb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
 	return sorted(row["title"] for row in rows)
 
 

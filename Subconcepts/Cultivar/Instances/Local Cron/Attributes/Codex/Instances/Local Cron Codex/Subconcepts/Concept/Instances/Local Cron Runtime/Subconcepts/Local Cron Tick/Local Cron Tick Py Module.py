@@ -17,7 +17,7 @@ from mdai_file_py_module import MdaiFile
 import py_cli_py_module
 import system_probe_py_module
 
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_update_py_module
 import localdb_upsert_py_module
 
@@ -180,7 +180,7 @@ def default_dispatch(py_cli_command: str, *, args: list[str], timeout: float) ->
 # ---------------------------------------------------------------------------
 
 def run_rows() -> dict[str, dict]:
-	rows = localdb_get_list_py_module.get_list(database_table=_CRON_RUN_DATABASE_TABLE, limit=0)
+	rows = grovedb_get_list_py_module.get_list(database_table=_CRON_RUN_DATABASE_TABLE, limit=0)
 	return {row["concept"]: row for row in rows}
 
 def _claim_row(

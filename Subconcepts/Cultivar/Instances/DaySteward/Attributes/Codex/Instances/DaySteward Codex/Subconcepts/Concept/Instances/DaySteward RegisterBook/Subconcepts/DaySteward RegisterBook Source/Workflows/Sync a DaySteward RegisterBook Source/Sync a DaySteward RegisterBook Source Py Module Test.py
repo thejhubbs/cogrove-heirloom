@@ -15,7 +15,7 @@ import daysteward_registerbook_source_py_module
 import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import grovedb_migrate_py_module
 import sync_a_daysteward_registerbook_source_py_module
 import sync_a_daysteward_registerbook_source_py_script
@@ -82,13 +82,13 @@ def record(tmp_path, monkeypatch) -> dict:
 
 
 def _rows() -> list[dict]:
-	return localdb_get_list_py_module.get_list(
+	return grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, limit=0, order_by={"column": "starts_at"}
 	)
 
 
 def _stored(key: str) -> dict:
-	(row,) = localdb_get_list_py_module.get_list(
+	(row,) = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key}
 	)
 	return row

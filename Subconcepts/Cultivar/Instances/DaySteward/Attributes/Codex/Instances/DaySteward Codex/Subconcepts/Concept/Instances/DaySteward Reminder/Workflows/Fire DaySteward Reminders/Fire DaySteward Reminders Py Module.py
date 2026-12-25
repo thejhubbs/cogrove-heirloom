@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import daysteward_alert_py_module
 import daysteward_event_py_module
 import daysteward_reminder_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_update_py_module
 
 # A tick runs each minute, so a reminder fired later than this came due while none ran.
@@ -21,7 +21,7 @@ def _now() -> datetime:
 def _event(reminder: dict) -> dict | None:
 	if reminder["event_key"] is None:
 		return None
-	events = localdb_get_list_py_module.get_list(
+	events = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": reminder["event_key"]}
 	)
 	return events[0] if events else None
@@ -83,7 +83,7 @@ def _fired(reminder: dict, *, now: datetime) -> dict:
 def fire_reminders() -> dict:
 	now = _now()
 	stamp = now.isoformat(timespec="seconds")
-	unfired = localdb_get_list_py_module.get_list(
+	unfired = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		filter={"fired_at": None},
 		limit=0,

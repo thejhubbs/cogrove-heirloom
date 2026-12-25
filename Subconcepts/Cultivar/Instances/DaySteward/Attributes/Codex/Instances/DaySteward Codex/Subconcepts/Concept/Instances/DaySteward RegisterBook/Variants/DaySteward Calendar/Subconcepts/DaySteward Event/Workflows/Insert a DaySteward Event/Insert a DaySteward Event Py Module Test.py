@@ -7,7 +7,7 @@ import daysteward_event_py_module
 import insert_a_daysteward_event_py_module
 import insert_a_daysteward_event_py_script
 import localdb_connection_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import grovedb_migrate_py_module
 
 
@@ -27,7 +27,7 @@ def db(tmp_path, monkeypatch):
 
 
 def _rows() -> list[dict]:
-	return localdb_get_list_py_module.get_list(database_table=daysteward_event_py_module.DATABASE_TABLE, limit=0)
+	return grovedb_get_list_py_module.get_list(database_table=daysteward_event_py_module.DATABASE_TABLE, limit=0)
 
 
 def test_an_event_lands_unapproved_with_a_key_of_its_own() -> None:

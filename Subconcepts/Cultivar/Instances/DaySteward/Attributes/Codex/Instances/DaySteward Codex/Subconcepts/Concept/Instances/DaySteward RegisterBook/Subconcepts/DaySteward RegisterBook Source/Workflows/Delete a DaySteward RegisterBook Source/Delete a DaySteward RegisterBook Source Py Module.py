@@ -7,7 +7,7 @@ import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import daysteward_reminder_py_module
 import grovedb_delete_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 
 _ARTIFACTS = "Artifacts"
 
@@ -31,7 +31,7 @@ def delete_source(source: str) -> dict:
 	relative = folder.relative_to(_root()).as_posix()
 	artifact_history_py_module.check_clean([relative])
 	files = [rel for rel in snapshot.paths() if rel.startswith(relative + "/")]
-	events = localdb_get_list_py_module.get_list(
+	events = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"source": name}, limit=0
 	)
 	reminders = 0

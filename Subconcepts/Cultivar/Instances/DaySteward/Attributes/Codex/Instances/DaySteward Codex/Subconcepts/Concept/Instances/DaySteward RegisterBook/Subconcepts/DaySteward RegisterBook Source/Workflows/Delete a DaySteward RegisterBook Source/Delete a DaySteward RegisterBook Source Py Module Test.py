@@ -15,7 +15,7 @@ import delete_a_daysteward_registerbook_source_py_module
 import delete_a_daysteward_registerbook_source_py_script
 import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_insert_py_module
 import grovedb_migrate_py_module
 
@@ -74,7 +74,7 @@ def _reminder(event_key: str | None, *, fired_at: str | None = None) -> None:
 
 
 def _rows(database_table: str) -> list[dict]:
-	return localdb_get_list_py_module.get_list(database_table=database_table, limit=0)
+	return grovedb_get_list_py_module.get_list(database_table=database_table, limit=0)
 
 
 def test_a_dropped_source_takes_its_events_and_its_record(grove) -> None:

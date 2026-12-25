@@ -7,7 +7,7 @@ import pytest
 import localdb_connection_py_module
 import grovedb_delete_py_module
 import grovedb_get_count_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_get_record_py_module
 import localdb_insert_py_module
 import localdb_update_py_module
@@ -38,13 +38,13 @@ def test_quote_ident_doubles_embedded_quotes() -> None:
 
 def test_unknown_database_table_is_refused(db) -> None:
 	with pytest.raises(ValueError, match="does not exist"):
-		localdb_get_list_py_module.get_list(database_table="note; DROP TABLE note")
+		grovedb_get_list_py_module.get_list(database_table="note; DROP TABLE note")
 
 
 @pytest.mark.parametrize(
 	"operation",
 	[
-		lambda: localdb_get_list_py_module.get_list(database_table="sqlite_sequence"),
+		lambda: grovedb_get_list_py_module.get_list(database_table="sqlite_sequence"),
 		lambda: localdb_update_py_module.update_matching(
 			database_table="sqlite_sequence", filter={"name": "note"}, row_dict={"seq": 0}
 		),
@@ -74,7 +74,7 @@ def test_a_rows_id_cannot_be_rewritten(db, operation) -> None:
 	with pytest.raises(ValueError, match="never changes"):
 		operation()
 	assert [
-		row["id"] for row in localdb_get_list_py_module.get_list(database_table="note")
+		row["id"] for row in grovedb_get_list_py_module.get_list(database_table="note")
 	] == [1, 2, 3]
 
 
@@ -126,7 +126,7 @@ def test_where_sql_shape_is_checked(db, where_sql, where_params, message) -> Non
 		lambda: localdb_update_py_module.update(database_table="note", id=1, row_dict="rank"),
 		lambda: localdb_upsert_py_module.upsert(database_table="note", key="title", row_dict=["x"]),
 		lambda: grovedb_get_count_py_module.get_count(database_table="note", filter=["rank"]),
-		lambda: localdb_get_list_py_module.get_list(database_table="note", filter=0),
+		lambda: grovedb_get_list_py_module.get_list(database_table="note", filter=0),
 	],
 )
 def test_a_record_or_filter_that_is_not_an_object_is_refused(db, operation) -> None:
@@ -150,18 +150,18 @@ def test_an_empty_record_inserts_a_blank_row(db) -> None:
 )
 def test_order_by_shape_is_checked(db, order_by) -> None:
 	with pytest.raises(ValueError, match="order_by"):
-		localdb_get_list_py_module.get_list(database_table="note", order_by=order_by)
+		grovedb_get_list_py_module.get_list(database_table="note", order_by=order_by)
 
 
 def test_unknown_order_by_column_is_refused(db) -> None:
 	with pytest.raises(ValueError, match="Unknown column"):
-		localdb_get_list_py_module.get_list(
+		grovedb_get_list_py_module.get_list(
 			database_table="note", order_by={"column": "rank; DROP TABLE note"}
 		)
 
 
 def test_offset_without_limit_returns_the_rest(db) -> None:
-	rows = localdb_get_list_py_module.get_list(
+	rows = grovedb_get_list_py_module.get_list(
 		database_table="note",
 		limit=0,
 		offset=1,
@@ -250,7 +250,7 @@ def test_a_database_held_past_the_wait_is_reported_busy(db, monkeypatch) -> None
 )
 def test_a_where_sql_sqlite_refuses_is_reported_as_such(db, where_sql, where_params) -> None:
 	with pytest.raises(ValueError, match="SQLite refused where_sql"):
-		localdb_get_list_py_module.get_list(
+		grovedb_get_list_py_module.get_list(
 			database_table="note", where_sql=where_sql, where_params=where_params
 		)
 	assert grovedb_get_count_py_module.get_count(database_table="note") == 3
@@ -316,7 +316,7 @@ def test_upsert_inserts_then_updates_by_key(db) -> None:
 	assert localdb_upsert_py_module.upsert(
 		database_table="run", key="name", row_dict={"name": "a", "state": "busy"}
 	)
-	assert localdb_get_list_py_module.get_list(database_table="run") == [
+	assert grovedb_get_list_py_module.get_list(database_table="run") == [
 		{"id": 1, "name": "a", "state": "busy", "seen": None}
 	]
 
@@ -360,7 +360,7 @@ def test_update_matching_counts_rows_and_matches_null(db) -> None:
 	) == 1
 	assert [
 		r["name"]
-		for r in localdb_get_list_py_module.get_list(database_table="run", filter={"state": "fresh"})
+		for r in grovedb_get_list_py_module.get_list(database_table="run", filter={"state": "fresh"})
 	] == ["a"]
 	with pytest.raises(ValueError, match="needs a filter"):
 		localdb_update_py_module.update_matching(
@@ -383,7 +383,7 @@ def test_unique_is_marked_by_presence_alone(body, unique) -> None:
 
 def test_a_negative_offset_is_refused(db) -> None:
 	with pytest.raises(ValueError, match="offset"):
-		localdb_get_list_py_module.get_list(database_table="note", offset=-1)
+		grovedb_get_list_py_module.get_list(database_table="note", offset=-1)
 
 
 @pytest.mark.parametrize(

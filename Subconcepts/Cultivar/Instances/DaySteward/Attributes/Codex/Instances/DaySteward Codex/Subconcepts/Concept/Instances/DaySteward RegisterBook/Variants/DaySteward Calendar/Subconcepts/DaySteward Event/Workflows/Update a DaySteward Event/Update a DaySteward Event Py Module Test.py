@@ -8,7 +8,7 @@ import daysteward_event_py_module
 import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
 import localdb_connection_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_insert_py_module
 import grovedb_migrate_py_module
 import update_a_daysteward_event_py_module
@@ -49,7 +49,7 @@ def _insert(key: str = "k1", **values) -> dict:
 
 
 def _stored(key: str = "k1") -> dict:
-	(row,) = localdb_get_list_py_module.get_list(
+	(row,) = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key}
 	)
 	return row
@@ -245,7 +245,7 @@ def _reminder(title: str, *, event_key: str | None = "k1", fired_at: str | None 
 
 
 def _reminders() -> list[str]:
-	rows = localdb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
+	rows = grovedb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
 	return sorted(row["title"] for row in rows)
 
 

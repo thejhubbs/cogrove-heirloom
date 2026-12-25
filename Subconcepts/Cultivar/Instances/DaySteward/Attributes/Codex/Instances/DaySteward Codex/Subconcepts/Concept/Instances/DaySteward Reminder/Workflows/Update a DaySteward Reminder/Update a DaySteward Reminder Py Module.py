@@ -2,7 +2,7 @@ from datetime import datetime
 
 import daysteward_reminder_py_module
 import localdb_connection_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_get_record_py_module
 import localdb_update_py_module
 
@@ -44,7 +44,7 @@ def update_reminder(id: int, *, changes: dict) -> dict:
 		return stored
 	if row["event_key"] is not None and changed.keys() & {"event_key", "fires_at"}:
 		# The same reminder for an event is one row, so it fires once.
-		held = localdb_get_list_py_module.get_list(
+		held = grovedb_get_list_py_module.get_list(
 			database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 			filter={"event_key": row["event_key"], "fires_at": row["fires_at"], "fired_at": None},
 		)

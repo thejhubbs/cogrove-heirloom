@@ -2,7 +2,7 @@ from datetime import datetime
 
 import daysteward_event_py_module
 import daysteward_reminder_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_get_record_py_module
 import localdb_update_py_module
 
@@ -62,7 +62,7 @@ def _update(stored: dict, *, asked: dict) -> dict:
 
 def update_event(key: str, *, changes: dict) -> dict:
 	asked = _asked(changes)
-	rows = localdb_get_list_py_module.get_list(
+	rows = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key}
 	)
 	if not rows:
@@ -72,7 +72,7 @@ def update_event(key: str, *, changes: dict) -> dict:
 
 def update_batch(batch: str, *, changes: dict) -> list[dict]:
 	asked = _asked(changes)
-	rows = localdb_get_list_py_module.get_list(
+	rows = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE,
 		filter={"batch": batch, "attending": None},
 		limit=0,

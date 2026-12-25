@@ -13,7 +13,7 @@ import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
 import localdb_connection_py_module
 import grovedb_delete_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_get_record_py_module
 import grovedb_migrate_py_module
 import localdb_update_py_module
@@ -76,7 +76,7 @@ def _stored(reminder: dict) -> dict:
 
 def _answer(key: str, *, values: dict) -> None:
 	# Changed under the update, as a raw write to the `@Database Table` is.
-	(event,) = localdb_get_list_py_module.get_list(
+	(event,) = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key}
 	)
 	localdb_update_py_module.update(
@@ -310,7 +310,7 @@ def test_a_reminder_whose_alert_cannot_be_read_is_marked_and_the_rest_still_fire
 
 def test_a_reminder_removed_as_the_tick_reaches_it_shows_nothing(grove, monkeypatch) -> None:
 	reminder = _reminder(fires_at="2026-11-10T14:50:00", title="Call the dentist")
-	listed = localdb_get_list_py_module.get_list
+	listed = grovedb_get_list_py_module.get_list
 
 	def _list_then_remove(**arguments) -> list[dict]:
 		rows = listed(**arguments)
@@ -318,7 +318,7 @@ def test_a_reminder_removed_as_the_tick_reaches_it_shows_nothing(grove, monkeypa
 			grovedb_delete_py_module.delete(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"])
 		return rows
 
-	monkeypatch.setattr(localdb_get_list_py_module, "get_list", _list_then_remove)
+	monkeypatch.setattr(grovedb_get_list_py_module, "get_list", _list_then_remove)
 	fired = fire_daysteward_reminders_py_module.fire_reminders()
 	assert grove["alerts"] == []
 	assert fired["reminders"][0]["why"] == "It was fired or removed as this tick reached it."

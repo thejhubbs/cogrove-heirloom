@@ -13,7 +13,7 @@ from datetime import datetime
 
 import py_bootstrap  # noqa: F401
 
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import localdb_insert_py_module
 import system_probe_py_module
 from web_builder_route_server_py_module import RouteRefusal
@@ -32,7 +32,7 @@ def get_backlog(request: dict) -> dict:
 
 
 def get_entries(request: dict) -> dict:
-	rows = localdb_get_list_py_module.get_list(
+	rows = grovedb_get_list_py_module.get_list(
 		database_table=_DATABASE_TABLE,
 		order_by={"column": "written_at", "direction": "DESC"},
 		limit=50,
