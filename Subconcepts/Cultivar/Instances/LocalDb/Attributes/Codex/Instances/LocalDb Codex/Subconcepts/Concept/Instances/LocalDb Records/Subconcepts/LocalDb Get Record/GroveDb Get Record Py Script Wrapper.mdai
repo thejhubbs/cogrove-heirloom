@@ -7,7 +7,7 @@ Fetch a single LocalDb row by id.
 ## Use
 
 ```
-pycli localdb_get_record_py_script
+pycli grovedb_get_record_py_script
 	--database-table <Name of the `@Database Table`>
 	--id <Row id>
 ```
@@ -53,5 +53,5 @@ int
 ## Invocation
 
 ```
-pycli localdb_get_record_py_script --database-table cron_run --id 1
+pycli grovedb_get_record_py_script --database-table cron_run --id 1
 ```
