@@ -12,7 +12,7 @@ Daily whole-file snapshot of `@LocalDb Data`.
 
 ### py_cli_command
 
-localdb_data_backup_py_script
+grovedb_data_backup_py_script
 
 ### args
 
@@ -24,4 +24,4 @@ true
 
 ## Mechanical Dependency
 
-Fires `localdb_data_backup_py_script` once per day at 03:00 in `@Machine - Time`. No args.
+Fires `grovedb_data_backup_py_script` once per day at 03:00 in `@Machine - Time`. No args.

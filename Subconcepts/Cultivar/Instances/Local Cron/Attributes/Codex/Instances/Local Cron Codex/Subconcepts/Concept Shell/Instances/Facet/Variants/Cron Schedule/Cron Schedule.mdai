@@ -27,7 +27,7 @@ A single H2 names the owning `@Concept` and ends in `` `Cron Schedule` ``; four 
 0 3 * * *
 
 ### py_cli_command
-localdb_data_backup_py_script
+grovedb_data_backup_py_script
 
 ### args
 
@@ -46,7 +46,7 @@ a 5-field cron expression (`minute hour day-of-month month day-of-week`, with `*
 
 #### Required
 
-the `@Py CLI - Command` of the `@Py Script` to fire, such as `localdb_data_backup_py_script`.
+the `@Py CLI - Command` of the `@Py Script` to fire, such as `grovedb_data_backup_py_script`.
 
 ### args
 
