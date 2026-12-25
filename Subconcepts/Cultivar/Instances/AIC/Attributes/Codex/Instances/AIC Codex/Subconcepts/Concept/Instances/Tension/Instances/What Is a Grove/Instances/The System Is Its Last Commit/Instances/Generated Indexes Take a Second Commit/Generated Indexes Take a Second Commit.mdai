@@ -60,7 +60,7 @@ An editor takes an author to a file they just moved. A `@Py CLI - Command` still
 
 ### A Move Can Leave the Old Path in Place
 
-Move a `@Py Module`. The author's commit holds the new path and the old entry in `@Py Module Probe Cache`. The loader has to know what to do when the file is missing there. If a different file now sits at the old path, how would the loader know to look again?
+Move a `@Py Module`. The author's commit holds the new path and the old entry in `@Py Module Probe Cache`. When the file is missing at the old path, Python searches by name. If both paths hold a file with that name, Python takes the indexed one without seeing the other.
 
 ### TypeScript Tools Can Work From an Ignored Map
 
@@ -110,7 +110,7 @@ Follow each broken `@Concept Reference` and search for “probe cache”, “reg
 
 ### One Reader at a Time
 
-One scan supplies all the readings in `@Prepare an Agent Py Script Wrapper - Autoload`. Keep the test of a move during a call. A caller that started before the move must still find the earlier file while the next caller finds the new one.
+Keep the check that a name and its contents stay together. Start a call, move a file and commit the move. The earlier call must still find the earlier file while the next call finds the new one.
 
 Start with no local map. Try installation, the editor, the fast `@Quality Gate`, the tests and the build. A repeat check leaves an unchanged map alone. With an uncommitted move, the editor finds the new path and the committed call finds the old one. After commit both agree. Try a newly planted `@Grove` and a `@Work Grove`.
 
