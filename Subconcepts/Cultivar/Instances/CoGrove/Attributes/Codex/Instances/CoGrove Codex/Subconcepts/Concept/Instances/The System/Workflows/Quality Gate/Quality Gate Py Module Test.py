@@ -82,13 +82,14 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 		if packages == "npm":
 			raise deps.InstallDependenciesError("esbuild installed at 0.28.2, locked at 0.28.1")
 
-	def check(name: str, *packages: str) -> Check:
+	def check(name: str, *, packages: tuple[str, ...] = ()) -> Check:
 		return Check(name=name, tier="fast", run=lambda files: ran.append(name) or [], packages=packages)
 
 	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
 	monkeypatch.setattr(deps, "verify_packages", verify)
 	_gates(monkeypatch, gates={_SHELF: _offering(
-		check("build", "npm"), check("tests", "python", "npm"), check("lint", "python"), check("specs"),
+		check("build", packages=("npm",)), check("tests", packages=("python", "npm")),
+		check("lint", packages=("python",)), check("specs"),
 	)})
 	payload = quality_gate_py_module.run(tier="fast")
 	assert not payload["ok"] and ran == ["lint", "specs"]

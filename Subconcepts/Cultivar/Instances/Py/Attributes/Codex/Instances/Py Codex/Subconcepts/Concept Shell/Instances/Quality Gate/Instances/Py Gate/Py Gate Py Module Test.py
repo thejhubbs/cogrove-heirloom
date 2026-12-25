@@ -216,9 +216,9 @@ def test_pytest_inspects_a_copy_of_the_installed_packages(test_grove: Path, monk
 
 
 def test_the_tests_and_the_audit_are_full_and_the_rest_fast() -> None:
-	assert {check.name: check.tier for check in py_gate_py_module.checks()} == {
-		"pytest": "full",
-		"Py Linter": "fast",
-		"pip-audit": "full",
-		"`@Py Module Wrapper`": "fast",
+	assert {check.name: (check.tier, check.packages) for check in py_gate_py_module.checks()} == {
+		"pytest": ("full", ("python", "npm")),
+		"Py Linter": ("fast", ("python",)),
+		"pip-audit": ("full", ("python",)),
+		"`@Py Module Wrapper`": ("fast", ()),
 	}
