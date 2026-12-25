@@ -1,25 +1,27 @@
 # Skill as a System Term
 
+A repeatable way of doing a job.
+
 ---
 
 ## Catch
 
-"skill", "procedure", "process"
+"procedure", "process", "workflow", "skill"
 
 ---
 
 ## `@Concept`s
 
-`@Skill`, where it is the goal an `@Agent` is given to perform a task, and the information it needs to reach it.
-`@Skill Wrapper`, where it is the `@Facet` beside one that says what it promises its caller.
+`@Workflow` names the action a `@Concept` defines, whoever carries it out.
+`@Skill` gives an `@Agent` the goal and instructions for carrying out the work.
+`@Skill Wrapper` tells a caller what to ask for and what to expect in return.
+`@Function` names a routine in code that a caller can invoke.
 
 ---
 
 ## Allows
 
-"ability", "know how to" for the general usage.
-"procedure" for a general series of steps, to take, in order.
-"process" the verb, to handle data.
+“Procedure” for a series of steps in general. “Ability” or “know how to” for what someone can do. “Process” as a verb for handling data.
 
 ---
 
