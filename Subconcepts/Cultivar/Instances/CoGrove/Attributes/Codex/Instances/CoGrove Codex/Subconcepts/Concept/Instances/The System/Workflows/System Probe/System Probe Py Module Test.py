@@ -277,6 +277,8 @@ def test_the_application_has_ordinary_facets_and_its_own_name(test_grove: Path) 
 	narrative = f"{name} Narrative.mdai"
 	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit())
 	files.pop(charter, None)
+	files[promise.name] = f"# {name}\n\n---\n\n## Assets Table\n\n### Prices\n\n#### Path\n\n`prices.txt`\n".encode()
+	files["prices.txt"] = b"One loaf 8\n"
 	files[narrative] = f"# {name} Narrative\n\nThe story.\n".encode()
 
 	def at_root() -> dict[str, dict]:
@@ -288,6 +290,9 @@ def test_the_application_has_ordinary_facets_and_its_own_name(test_grove: Path) 
 	assert first[narrative]["facet"] == "narrative"
 	assert first[narrative]["definition"] == "The story."
 	assert charter not in first
+	assert first["prices.txt"]["facet"] == "asset"
+	assert first["prices.txt"]["concept"] == name
+	assert first["prices.txt"]["cultivar"] is None
 	assert first["LICENSE"]["facet"] == "asset"
 	assert first["LICENSE"]["concept"] == "Grove"
 

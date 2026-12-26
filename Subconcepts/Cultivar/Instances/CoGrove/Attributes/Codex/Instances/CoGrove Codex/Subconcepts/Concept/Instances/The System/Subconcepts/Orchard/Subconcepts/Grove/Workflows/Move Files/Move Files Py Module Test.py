@@ -560,6 +560,17 @@ def test_a_root_row_of_an_assets_table_follows_its_file(fresh_shop: Path) -> Non
 	assert payload["asset_rewrites"] == {_at(_STOREFRONT): 1}
 
 
+def test_a_row_on_the_application_follows_a_file_beside_it(test_grove: Path) -> None:
+	promise = concept_py_module.grove_promise_facet()
+	text = f"# {promise.stem}\n\n---\n\n## Assets Table\n\n### Prices\n\n#### Path\n\n`prices.txt`\n"
+	_write(promise, text=text)
+	_write(test_grove / "prices.txt", text="One loaf 8\n")
+	version_control_py_module.commit_paths([promise.name, "prices.txt"], message="Post the prices")
+	result = move_files_py_module.perform_move(old_path="prices.txt", new_path="menu.txt")
+	assert result["asset_rewrites"] == {promise.name: 1}
+	assert _text(promise) == text.replace("`prices.txt`", "`menu.txt`")
+
+
 #     ...But the Holiday Hours leave the Storefront for the Cash Register, so their row has nowhere to follow, and is left.
 def test_a_row_of_an_assets_table_is_left_when_its_file_leaves_the_folder(fresh_shop: Path) -> None:
 	payload = move_files_py_module.perform_move(
