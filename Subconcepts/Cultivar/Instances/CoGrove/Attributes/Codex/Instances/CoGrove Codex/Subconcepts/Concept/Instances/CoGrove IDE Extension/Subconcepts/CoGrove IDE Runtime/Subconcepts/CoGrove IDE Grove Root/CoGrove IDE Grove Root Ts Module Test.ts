@@ -20,11 +20,7 @@ vi.mock("vscode", () => ({
 		dispose = vi.fn();
 	},
 	Uri: { file: (fsPath: string) => ({ scheme: "file", fsPath }) },
-	RelativePattern: class {
-		constructor(folder: unknown, glob: string) {
-			editor.pattern(folder, glob);
-		}
-	},
+	RelativePattern: editor.pattern,
 	workspace: {
 		workspaceFolders: [], textDocuments: [],
 		onDidSaveTextDocument: editor.save,
