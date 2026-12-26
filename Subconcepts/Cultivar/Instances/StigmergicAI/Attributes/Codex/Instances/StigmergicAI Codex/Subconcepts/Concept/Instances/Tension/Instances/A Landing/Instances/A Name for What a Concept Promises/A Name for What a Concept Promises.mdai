@@ -58,7 +58,7 @@ The printing in `@Promise Facet Digest - The Promise Is Judged as a Promise - A 
 
 “Each chapter is numbered, so a reader finds their place again.” Both halves sound at home in a specification. Under `@Standard Standard - Promise and Rule`, the chapter numbers belong in the `@Standard`. The reader can still find their place if the chapters have titles instead. What belongs in the `@Spec` is that the reader can find their place again.
 
-`Promise` leads straight to the question in `@Spec Standard - Content`, “What does it promise?” A `@Standard` holds rules. Ask about the promise of `@CoGrove` and the answer under `@CoGrove - Promises` gives several promises. `@The User` would sooner keep the shared word than introduce a term like `Contract` just to tell the whole from its parts.
+`Promise` leads straight to the question in `@Promise Facet Standard - Content`, “What does it promise?” A `@Standard` holds rules. Ask about the promise of `@CoGrove` and the answer under `@CoGrove - Promises` gives several promises. `@The User` would sooner keep the shared word than introduce a term like `Contract` just to tell the whole from its parts.
 
 Try “Read the promise of `@Review a Contribution`.” Under `@Review a Contribution - Promise`, `@The User` can accept good work from a stranger. Under `@Review a Contribution Skill Wrapper - Promise`, whoever reviews the work will understand it before any of it runs here. How can we keep the relationship clear and still meet `@Name Is Identity - Distinctive Naming`?
 
@@ -68,7 +68,7 @@ Try “Read the promise of `@Review a Contribution`.” Under `@Review a Contrib
 
 ### What Followed the Rename
 
-In a `@Trial Work Grove` planted at `d12c1a57`, `@Rename a Concept Py Script Wrapper` moved the folder and the files for `@Spec`, `@Spec Standard` and `@Promise Facet Digest`. The script rewrote 392 links in 138 files, including 73 links in Python. No `@Concept - Programmatic Name` changed. All 500 files that played the `@Spec` carried the name of their own `@Concept` alone. None needed a new suffix.
+In a `@Trial Work Grove` planted at `d12c1a57`, `@Rename a Concept Py Script Wrapper` moved the folder and the files for `@Spec`, `@Promise Facet Standard` and `@Promise Facet Digest`. The script rewrote 392 links in 138 files, including 73 links in Python. No `@Concept - Programmatic Name` changed. All 500 files that played the `@Spec` carried the name of their own `@Concept` alone. None needed a new suffix.
 
 Every fast check passed. Yet `@System Probe` accepted `--facet promise_facet` and found nothing. The old `--facet spec` still found all 500. Asking `@Concept Py Module Wrapper - Concept - parse` for the new role on `@Review a Contribution` sent it looking for `Review a Contribution Promise Facet.mdai`.
 
@@ -96,7 +96,7 @@ Try the definition on `@External System Wrapper - Support`. Where the promise is
 
 ### What the File Speaks For
 
-The `Promise Facet` would say what the whole `@Concept` promises `@The System` and `@The User`. Keep the authority of the file, its definition, the parts it names and the tags it carries together. Revisit “identity in full” in `@Spec Standard - Content` against the printing with the missing chapter.
+The `Promise Facet` would say what the whole `@Concept` promises `@The System` and `@The User`. Keep the authority of the file, its definition, the parts it names and the tags it carries together. Revisit “identity in full” in `@Promise Facet Standard - Content` against the printing with the missing chapter.
 
 Follow the links to `@Spec - Role` from `@Executable Wrapper - Promise` and `@Facet Digest`. An `@Executable Wrapper` can make a promise to its caller without becoming the highest authority on the whole. Follow the links to `@Promise Facet Digest` again after moving the shared example. A reviewer judging a promise may need a different file from a writer naming a part.
 

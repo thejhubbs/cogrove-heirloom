@@ -75,7 +75,7 @@ What no slot lands stays with the form.
 
 ## Design
 
-[ One H3 per concern: cross-cutting rules first, then each `@Concept` in Folder Layout order. Each states how it works. | Passed to `@Create a Concept` as `Notes`, with the `@Concept` it describes, and sorted there. A cross-cutting rule that says what the `@Cultivar` is lands in the body of the `@Cultivar` `@Spec` (`@Spec Standard - Intent Only`); any other goes with each `@Concept` it binds. A sentence that points at a finding that stays with the form lands as the rule alone. ]
+[ One H3 per concern: cross-cutting rules first, then each `@Concept` in Folder Layout order. Each states how it works. | Passed to `@Create a Concept` as `Notes`, with the `@Concept` it describes, and sorted there. A cross-cutting rule that says what the `@Cultivar` is lands in the body of the `@Cultivar` `@Spec` (`@Promise Facet Standard - Intent Only`); any other goes with each `@Concept` it binds. A sentence that points at a finding that stays with the form lands as the rule alone. ]
 
 ---
 

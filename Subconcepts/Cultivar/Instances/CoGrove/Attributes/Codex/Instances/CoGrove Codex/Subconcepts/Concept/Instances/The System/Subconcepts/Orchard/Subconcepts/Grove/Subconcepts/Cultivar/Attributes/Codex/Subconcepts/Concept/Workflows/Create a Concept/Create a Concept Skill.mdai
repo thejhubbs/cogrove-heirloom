@@ -113,7 +113,7 @@ Materialize or update the files of the `@Concept`. The approach is treated as co
 
 `@House Voice Example` shows what good prose looks like here.
 
-Sort what `Notes` and the dialogue gave before a file is written. What the `@Concept` is goes in its `@Spec`, and nothing else does (`@Spec Standard - Intent Only`). What a caller relies on goes in the `@Executable Wrapper`. The rest of how the `@Concept` works is left out, since the code holds it, and so is what was tested or weighed to plan it.
+Sort what `Notes` and the dialogue gave before a file is written. What the `@Concept` is goes in its `@Spec`, and nothing else does (`@Promise Facet Standard - Intent Only`). What a caller relies on goes in the `@Executable Wrapper`. The rest of how the `@Concept` works is left out, since the code holds it, and so is what was tested or weighed to plan it.
 
 Create all files outlined in the `@Create a Concept File Template - Format - Folder Layout Construction` section.
 
