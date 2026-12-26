@@ -20,7 +20,7 @@ A high or critical advisory with no fixed release to move to would hold the gate
 
 #### Path
 
-`read-signatures.cjs`
+`read-signatures.mjs`
 
 #### Description
 
