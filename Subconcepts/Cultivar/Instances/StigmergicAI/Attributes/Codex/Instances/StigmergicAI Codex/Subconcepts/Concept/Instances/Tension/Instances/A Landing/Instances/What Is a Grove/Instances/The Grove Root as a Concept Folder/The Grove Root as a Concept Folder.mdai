@@ -8,7 +8,7 @@ What does a tool miss when it looks for the work of a `@Concept` only inside a `
 
 ### Researched Status
 
-Installation, seeding and setup reproduced
+Seeding, setup and command discovery reproduced
 
 ### Understanding Status
 
@@ -16,15 +16,15 @@ Each reader chooses its own files
 
 ### Plan Status
 
-Version choice tested end to end
+Named JSON files tried in a copy
 
 ### Work Status
 
-Research complete, changes open
+Version choice fixed, seeding next
 
 ### Status Holds Until
 
-When the author saves a requirement on Recipe Book, will the resolver here choose versions that both package checks under `@Check a Grove` accept after commit? The trial passed in a copy.
+Can `@GroveDb Seed` put pea soup for two in `recipe_book` from `Recipe Book GroveDb Seed Data.json` beside the table?
 
 ---
 
@@ -50,17 +50,15 @@ For `@The User` the `@Orchard` on a `@Machine` starts the recursion. Each `@Grov
 
 `@Cultivar Py Module Wrapper - iter_peer_cultivars` needs exactly the peers under `Subconcepts/Cultivar/Instances/`. Whoever takes one into another application can tell from `@Cultivar - Uses` which others to bring.
 
+### Recipe Book Can Declare Its Own Requirements
+
+An author can put `@Dependency - Provides a Heading Hook - Depends On` in `Recipe Book.mdai` or `Recipe Book Charter.mdai`. Under `@Install Dependencies - Choosing Versions` the author can try a range as soon as the file is saved. Installation takes the declaration and the choice together from the commit.
+
+`@Install Dependencies Py Module Test` tries the same Python and npm requirements on the application, its `@Grove Charter` and Loans in Library. A search inside the packages alone missed the two files at the root.
+
 ---
 
 ## The Collision
-
-### A Requirement on Recipe Book
-
-In copies of `e8250903` we narrowed the range for Uvicorn to `>=0.54,<0.55` and asked for `ms` at `^2.1.3`. The installed versions already fit. The question was whether the author could record what the application needed.
-
-With `@Dependency - Provides a Heading Hook - Depends On` in `CoGrove.mdai`, `@Install Dependencies - Choosing Versions` worked. In `Recipe Book.mdai`, `--resolve both` reported success and missed both requirements. After commit the installer found both and refused the choices. A second resolution gave the same choices. We repeated the failure with `Recipe Book Charter.mdai`.
-
-`@Install Dependencies Py Module Wrapper - resolve` looks for saved declarations inside the packages. The installer asks `@System Probe` about the commit, which includes both named files of the application.
 
 ### A Table With No Supper
 
@@ -88,11 +86,9 @@ Suppose Recipe Book prints one copy per guest. If Kitchen imports a guest list f
 
 ## Plan
 
-The reviewing `@Agent` would fix version choice first. Let `@Version Control Py Module Wrapper - listed_paths` supply the saved shared `*.mdai` files and keep the existing reader and the committed `@Artifact History`. In a copy this took one change to the search. Keep the package lookup for old declarations that still need moving.
+The reviewing `@Agent` would take the JSON case next. In a copy we let `@System Probe` and the name index of `@Concept` consider named JSON files at the root. Recipe Book could seed its table. The same check still reported misplaced Python and TypeScript files. Include `@CoGrove IDE Grove Root` so the editor notices a save.
 
-Take the JSON case next. Admitting named JSON files in `@System Probe` and the name index of `@Concept` let Recipe Book seed its table while keeping the errors on root Python and TypeScript files. Include `@CoGrove IDE Grove Root` so the editor notices a save.
-
-The reviewing `@Agent` would wait for work that needs a module on the application. Before promising a private setting there, follow one through a `@Work Grove`, including refresh and retirement.
+A module on the application can wait for work that needs one. Before promising a private setting there, follow one through a `@Work Grove`, including refresh and retirement.
 
 `@Grove Root Searches Scratch` gives the inventory, the trials and what to check before changing each reader.
 
@@ -100,9 +96,9 @@ The reviewing `@Agent` would wait for work that needs a module on the applicatio
 
 ## Checks
 
-### Choosing Versions
+### Which Supper Comes From the Commit?
 
-In `@Install Dependencies Py Module Test` try the `@Promise Facet` and `@Grove Charter` separately. The resolver sees a saved requirement before commit. The installer sees it only after commit. Both agree once the choices and declarations are committed together. A draft of a private setting stays out.
+Commit pea soup for two. Save stew for three without committing it. Run `@GroveDb Seed` for all tables and read `recipe_book`. Try again with the table named. The first run should insert one row of pea soup for two and the second should leave it alone. Try finding the file by `recipe_book_grovedb_seed_data` in a `@Work Grove` called `pocket`.
 
 ### Keeping the Setting
 
