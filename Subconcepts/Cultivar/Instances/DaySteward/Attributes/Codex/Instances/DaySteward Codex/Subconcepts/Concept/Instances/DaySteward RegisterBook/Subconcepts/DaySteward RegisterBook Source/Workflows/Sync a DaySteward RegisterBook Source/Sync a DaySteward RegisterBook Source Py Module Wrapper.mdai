@@ -12,7 +12,7 @@ import sync_a_daysteward_registerbook_source_py_module
 
 ## open_read
 
-Open a read of one source under `@DaySteward RegisterBook Source - Sync State` and return `{source, kind, record, commit, sync_state, events}`. The private `commit` pins the preferences, general rules and account used to open the read. The result includes the source name and kind, the `@Grove - Path` of its `@Artifact` and its Sync State. The `events` list includes every calendar event from this source that has not ended, ordered by `starts_at`.
+Open a read of one source under `@DaySteward RegisterBook Source - Sync State` and return `{source, kind, record, commit, sync_state, events}`. The `commit` of `@Artifact History` pins the preferences, general rules and account used to open the read. The result includes the source name and kind, the `@Grove - Path` of its `@Artifact` and its Sync State. The `events` list includes every calendar event from this source that has not ended, ordered by `starts_at`.
 
 When a `@DaySteward Connector Source` links an account, `account` also gives `{name, path, wrapper}` as described in `@DaySteward Connector Source Py Module Wrapper - account`. A direct source retains the original result.
 
@@ -54,7 +54,7 @@ An open merge, a draft or a failed save raises `RuntimeError`. A `@Work Grove`, 
 
 ## check_read
 
-Check the decisions for the open read without writing anything and return `{source}`. If the calendar, read file and private settings stay unchanged, `close_read` will accept whatever passes `check_read`.
+Check the decisions for the open read without writing anything and return `{source}`. If the calendar, read file and settings in `@Artifact History` stay unchanged, `close_read` will accept whatever passes `check_read`.
 
 ### Use
 

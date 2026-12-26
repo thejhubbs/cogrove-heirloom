@@ -48,4 +48,4 @@ dict
 
 ### Raises
 
-`delete_source` raises `ValueError` if no source `@Artifact` has the supplied name or the `@Artifact` lacks its own `@Concept - Folder` under an `Artifacts/` collector. A `@Work Grove` also raises `ValueError`. An open merge, a draft or a failed private save raises `RuntimeError`.
+`delete_source` raises `ValueError` if no source `@Artifact` has the supplied name or the `@Artifact` lacks its own `@Concept - Folder` under an `Artifacts/` collector. A `@Work Grove` also raises `ValueError`. An open merge, a draft or a failed commit to `@Artifact History` raises `RuntimeError`.

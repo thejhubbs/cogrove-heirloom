@@ -12,7 +12,9 @@ An `@External System Wrapper` for reading occurrences from a named calendar over
 
 ## Declaration of Use
 
-The caller names one private `@Artifact` of `@E Calendar`. Its `Provider` names one supported `@Instance` and its `Identity` identifies the sign-in. Two accounts with the same provider can be used independently. If either the account or its provider is uncertain, the read stops.
+`@E Calendar File Template` identifies an account by its `Provider` and `Identity`. Several accounts can name the same supported `@Instance` as their provider.
+
+The caller names the account filed as an `@Artifact` under `@DaySteward - Promises - Personal Stays Personal`. If either the account or its provider is uncertain, the read stops.
 
 A caller that already has an iCalendar feed supplies its bytes directly to `@E Calendar Read Py Module Wrapper`. The feed itself identifies the calendar.
 

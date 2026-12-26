@@ -36,7 +36,7 @@ A build in a `@Work Grove` raises `ValueError`.
 
 ## finish_brief
 
-Save the completed draft as `@DaySteward Brief Artifact` and remove the draft after its commit. Return `{brief, committed}` with the path and private commit.
+Save the completed draft as `@DaySteward Brief Artifact` and remove the draft after its commit. Return `{brief, committed}` with the path and commit in `@Artifact History`.
 
 ### Use
 

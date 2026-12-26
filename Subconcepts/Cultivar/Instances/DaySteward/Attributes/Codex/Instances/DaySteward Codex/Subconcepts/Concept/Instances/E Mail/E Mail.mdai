@@ -12,7 +12,9 @@ An `@External System Wrapper` for reading messages from a named mailbox.
 
 ## Declaration of Use
 
-The caller names one private `@Artifact` of `@E Mail`. Its `Provider` names one supported `@Instance` and its `Identity` identifies the sign-in. Two accounts with the same provider can be used independently. If either the account or its provider is uncertain, the read stops.
+`@E Mail File Template` identifies an account by its `Provider` and `Identity`. Several accounts can name the same supported `@Instance` as their provider.
+
+The caller names the account filed as an `@Artifact` under `@DaySteward - Promises - Personal Stays Personal`. If either the account or its provider is uncertain, the read stops.
 
 ---
 

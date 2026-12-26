@@ -4,7 +4,7 @@
 
 ## Instructions
 
-Create one private `@Artifact` per source. Keep either Account or Connector as described in `@DaySteward Connector Source - Setup`. Keep only the preferences for the `@DaySteward RegisterBook` this source feeds. Code adds `@DaySteward RegisterBook Source - Sync State` at the end.
+Create one `@Artifact` per source. Keep either Account or Connector as described in `@DaySteward Connector Source - Setup`. Keep only the preferences for the `@DaySteward RegisterBook` this source feeds. Code adds `@DaySteward RegisterBook Source - Sync State` at the end.
 
 ---
 
@@ -19,7 +19,7 @@ Create one private `@Artifact` per source. Keep either Account or Connector as d
 
 ## Account
 
-[ One `@Concept Reference` to a private `@Artifact` of `@E Mail`, `@E Calendar` or `@E Document`. ]
+[ One `@Concept Reference` to an `@Artifact` of `@E Mail`, `@E Calendar` or `@E Document`. ]
 
 ---
 
