@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { ConceptIndex } from "cogrove_ide_index_ts_module";
 import type { SystemProbeRecord } from "system_probe_ts_module";
 
-function record(path: string, fields: Partial<SystemProbeRecord> = {}): SystemProbeRecord {
+function record(
+	path: string,
+	{ cultivar = null, facet = "promise_facet", structural_error = null }: Partial<SystemProbeRecord> = {},
+): SystemProbeRecord {
 	return {
-		path, cultivar: null, facet: "promise_facet", facet_chain: null, concept: null,
+		path, cultivar, facet, facet_chain: null, concept: null,
 		concept_chain: null, concept_kind: null, parent_concept: null, mdai_file_title: null,
-		definition: null, structural_error: null, ...fields,
+		definition: null, structural_error,
 	};
 }
 
