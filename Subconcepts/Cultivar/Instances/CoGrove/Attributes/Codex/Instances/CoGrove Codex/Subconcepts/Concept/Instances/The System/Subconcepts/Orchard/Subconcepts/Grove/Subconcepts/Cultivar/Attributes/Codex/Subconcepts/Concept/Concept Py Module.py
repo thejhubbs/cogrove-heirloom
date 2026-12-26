@@ -273,17 +273,20 @@ def grove_promise_facet(*, paths: frozenset[str] | None = None) -> Path:
 		stems = {path.stem for path in root.glob("*.mdai") if path.is_file()}
 	else:
 		stems = {Path(path).stem for path in paths if "/" not in path and path.endswith(".mdai")}
+	if not stems:
+		raise ValueError("Missing the application `@Promise Facet` at the root.")
 	name = py_lib_py_module.primary_grove_folder().name
 	if name in stems:
 		return root / f"{name}.mdai"
 
-	# A checkout for a test or the `@Remote Quality Gate` can have a temporary
-	# folder name. Only a single unpaired name can stand in for the folder.
-	if stems:
-		suffixes = tuple(facet_chains(paths=paths))
-		candidates = [stem for stem in stems if not stem.endswith(suffixes)]
-		if len(candidates) == 1:
-			return root / f"{candidates[0]}.mdai"
+	# A temporary checkout may lack the original folder name. A sibling
+	# can supply it even when the name itself ends in a `@Facet` word.
+	suffixes = tuple(facet_chains(paths=paths))
+	candidates = [stem for stem in stems if not stem.endswith(suffixes)]
+	if not candidates:
+		candidates = [stem for stem in stems if any(stem + suffix in stems for suffix in suffixes)]
+	if len(candidates) == 1:
+		return root / f"{candidates[0]}.mdai"
 	raise ValueError(f"Expected {name}.mdai or one application `@Promise Facet` at the root, found {sorted(stems)}")
 
 

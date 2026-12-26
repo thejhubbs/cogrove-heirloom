@@ -438,7 +438,7 @@ Path
 
 ## grove_promise_facet
 
-Find the `@Promise Facet` of the application in this copy under `@Grove Standard - Named Files`. Use the name of the `@Grove - Primary` even in a `@Work Grove`. A temporary checkout without that filename needs one unambiguous name at the root after setting aside the files with a `@Facet` suffix.
+Find the `@Promise Facet` of the application in this copy under `@Grove Standard - Named Files`. Use the name of the `@Grove - Primary` even in a `@Work Grove`. In a temporary checkout without that filename, look for a single name left after setting aside files with a `@Facet` suffix. When every name ends in a suffix, a file paired with its own `@Facet` can supply the name.
 
 ### Use
 

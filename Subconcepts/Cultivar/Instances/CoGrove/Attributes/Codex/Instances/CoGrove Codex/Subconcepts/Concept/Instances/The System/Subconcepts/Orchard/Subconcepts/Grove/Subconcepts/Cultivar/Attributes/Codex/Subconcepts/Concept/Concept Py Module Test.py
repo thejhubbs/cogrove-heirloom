@@ -290,8 +290,13 @@ def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, 
 	original.with_name(f"{original.stem} Charter.mdai").unlink(missing_ok=True)
 	name = "Recipe Book Narrative"
 	primary = test_grove.with_name(name)
-	original.rename(test_grove / f"{name}.mdai")
+	original.unlink()
+	(test_grove / f"{name}.mdai").write_text(f"# {name}\n\nA book of recipes.\n", encoding="utf-8")
+	# Without the folder name this could be the last surviving `@Narrative` of Recipe Book.
+	with pytest.raises(ValueError, match="at the root"):
+		concept_py_module.grove_promise_facet()
 	(test_grove / f"{name} Charter.mdai").write_text(f"# {name} Charter\n", encoding="utf-8")
+	assert concept_py_module.grove_promise_facet().stem == name
 	commit = version_control_py_module.commit_paths(["."], message="Name the recipe book")
 	test_grove.rename(primary)
 	work = primary / ".worktrees/pocket"
@@ -301,6 +306,8 @@ def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, 
 		concept_py_module.forget_ecosystem()
 		promise = root / f"{name}.mdai"
 		charter = root / f"{name} Charter.mdai"
+		# In either real copy the folder alone settles even a single-file snapshot.
+		assert concept_py_module.grove_promise_facet(paths=frozenset({promise.name})) == promise
 		assert concept_py_module.path_to_concept(name) == root
 		for token in (name, "recipe_book_narrative", promise, root, ".", f"`@{name} - Promises`"):
 			found = concept_py_module.Concept.parse(token)
