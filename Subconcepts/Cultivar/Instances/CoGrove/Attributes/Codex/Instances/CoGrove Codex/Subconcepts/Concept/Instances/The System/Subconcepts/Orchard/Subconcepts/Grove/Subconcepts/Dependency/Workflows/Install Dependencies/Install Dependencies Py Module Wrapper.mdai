@@ -48,6 +48,8 @@ dict
 
 `InstallDependenciesError` for invalid declarations, missing or incompatible package choices, an installation still in use, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
 
+`InstallDependenciesError` also names `pyproject.toml` when the installer cannot identify a single Python minimum or a change to the minimum would overwrite a draft.
+
 `NeedsBasePython` when this call has to rebuild the environment it runs in. `@Install Dependencies Py Script` starts again under the base Python.
 
 ---

@@ -108,6 +108,12 @@ The floor that `@Dependency - Commands` gives each of node, npm and python is wr
 
 `.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
 
+Commit a change to the Python minimum with the matching `.python-version` and `pyproject.toml`. Both `@Py CLI - Grove Resolution` and `@Py CLI - Install` need the minimum before the installer can write it.
+
+In `pyproject.toml` the installer changes only the version number in `project.requires-python`. The author keeps the explanation beside the number. A requirement with another condition needs the author's judgment.
+
+When the committed minimum already agrees with the declarations, the installer leaves a draft of `pyproject.toml` alone. When a correction would replace a draft, the installer stops before writing the version files. Once the author finishes the draft, run `@Install Dependencies` again.
+
 npm runs with `--engine-strict`, so a node or npm below `engines` stops the install. When the packages are already in place, `npm ci --dry-run` checks those floors offline.
 
 ---

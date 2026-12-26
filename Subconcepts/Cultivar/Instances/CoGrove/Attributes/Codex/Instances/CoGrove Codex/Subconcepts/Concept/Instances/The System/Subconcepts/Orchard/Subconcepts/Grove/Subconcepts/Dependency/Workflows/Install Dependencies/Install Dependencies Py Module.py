@@ -35,12 +35,11 @@ _PYPROJECT = "pyproject.toml"
 _IGNORE = "`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`"
 
 _DECLARED_PREFIX = "# declared:"
-_FLOOR_RE = re.compile(r">=(\d+(?:\.\d+)*)")
+_FLOOR_RE = re.compile(r">=[ \t]*(\d+(?:\.\d+)*)")
 _PYTHON = "python"
 # Each `@Command` whose floor `package.json` gives under `engines`.
 _NODE = "node"
 _NPM = "npm"
-_REQUIRES_PYTHON_RE = re.compile(r"^requires-python\s*=.*$", re.MULTILINE)
 # Reject broken declarations before changing the environment. Pip and npm
 # resolve the versions. These checks need to run even without either tool.
 _PIP_RELEASE = r"v?(?:\d+!)?\d+(?:\.\d+)*"
@@ -813,7 +812,7 @@ def install(root: Path | None = None) -> dict:
 			f"{name}, which the declarations change"
 			for name in [
 				*_stale_ignore_files(root, declarations=declarations),
-				*_stale_version_files(root, floors=floors),
+				*_stale_version_files(root, floors=floors, source=source),
 			]
 		)
 	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
@@ -831,8 +830,8 @@ def install(root: Path | None = None) -> dict:
 		rebuild = _python_problem(root, pins=python_pins, declarations=declarations)
 		if rebuild and _running_in_venv(root):
 			raise NeedsBasePython()
-		ignore_files_written = _write_ignore_files(root, declarations=declarations)
-		version_files_written = _write_version_files(root, floors=floors)
+		version_files_written = [] if heirloom else _write_version_files(root, floors=floors, source=source)
+		ignore_files_written = [] if heirloom else _write_ignore_files(root, declarations=declarations)
 		recommended_extensions_written = _recommend(root, extension_ids=extension_ids, tracked=source.paths) is not None
 		ts_module_py_module.write_tsconfig_paths(root, paths=source.paths)
 		update_node = _installed_node_problem(root, folder=folder, pins=node_pins)
@@ -905,7 +904,7 @@ def _protect_drafts(source: py_lib_py_module.CommittedFiles, *, names: list[str]
 		path = source.root / name
 		held = source.read_text(path).encode("utf-8") if name in source.paths else None
 		if path.is_symlink() or path.is_dir() or (path.read_bytes() if path.is_file() else None) != held:
-			raise InstallDependenciesError(f"{name} has uncommitted changes. Resolve would replace them.")
+			raise InstallDependenciesError(f"{name} has uncommitted changes. Writing it would replace them.")
 
 
 def resolve(root: Path | None = None, *, packages: str) -> dict:
@@ -1013,40 +1012,73 @@ def _shown_path(path: Path, *, root: Path) -> str:
 # Version files
 # ---------------------------------------------------------------------------
 
-def _version_file_texts(root: Path, *, floors: dict[str, tuple[int, ...]]) -> dict[str, str]:
-	# `.python-version` and `.nvmrc` each hold the floor, and the
-	# `@Remote Quality Gate` runs a release of it. pip and ruff read
-	# `requires-python`, and npm reads `engines`.
-	texts: dict[str, str] = {}
-	python_floor = floors.get(_PYTHON)
-	if python_floor is not None:
-		pyproject = root / _PYPROJECT
-		held = pyproject.read_text(encoding="utf-8") if pyproject.is_file() else ""
-		if _REQUIRES_PYTHON_RE.search(held) is None:
-			raise InstallDependenciesError(
-				f"{_PYPROJECT} holds no requires-python line for the floor of python to be written in"
-			)
-		texts[_PYTHON_VERSION_FILE] = _dotted(python_floor) + "\n"
-		texts[_PYPROJECT] = _REQUIRES_PYTHON_RE.sub(
-			f'requires-python = ">={_dotted(python_floor)}"', held, count=1
+def _python_minimum(text: str) -> str:
+	try:
+		project = tomllib.loads(text).get("project")
+	except tomllib.TOMLDecodeError as exc:
+		raise InstallDependenciesError(f"Cannot read {_PYPROJECT}: {exc}") from exc
+	if not isinstance(project, dict) or "requires-python" not in project:
+		raise InstallDependenciesError(f"{_PYPROJECT} holds no requires-python line under [project]")
+	value = project["requires-python"]
+	match = _FLOOR_RE.fullmatch(value.strip()) if isinstance(value, str) else None
+	if not match:
+		raise InstallDependenciesError(
+			f"{_PYPROJECT} needs one minimum such as '>=3.14' in project.requires-python. "
+			"Review the requirement before replacing it."
 		)
-	node_floor = floors.get(_NODE)
-	if node_floor is not None:
-		texts[_NODE_VERSION_FILE] = _dotted(node_floor) + "\n"
-	return texts
+	return match[1]
 
 
-def _stale_version_files(root: Path, *, floors: dict[str, tuple[int, ...]]) -> dict[str, str]:
+def _replace_minimum(text: str, *, previous: str, floor: str) -> str:
+	# The same minimum can appear in a comment, a string or another table.
+	# Accept an edit only when TOML sees the change in project.requires-python.
+	for match in _FLOOR_RE.finditer(text):
+		if match[1] == previous:
+			edited = text[:match.start(1)] + floor + text[match.end(1):]
+			if _python_minimum(edited) == floor:
+				return edited
+	raise InstallDependenciesError(f"Cannot locate the minimum in {_PYPROJECT} project.requires-python")
+
+
+def _stale_version_files(
+	root: Path, *, floors: dict[str, tuple[int, ...]], source: py_lib_py_module.CommittedFiles | None = None,
+) -> dict[str, str]:
 	stale: dict[str, str] = {}
-	for name, text in _version_file_texts(root, floors=floors).items():
+
+	def whole(name: str, *, floor: str) -> None:
 		path = root / name
-		if not path.is_file() or path.read_text(encoding="utf-8") != text:
-			stale[name] = text
+		if not path.is_file() or path.read_text(encoding="utf-8") != floor + "\n":
+			stale[name] = floor + "\n"
+
+	if _PYTHON in floors:
+		floor = _dotted(floors[_PYTHON])
+		whole(_PYTHON_VERSION_FILE, floor=floor)
+		path = root / _PYPROJECT
+		if path.is_symlink():
+			raise InstallDependenciesError(f"Cannot write the Python minimum through a symbolic link: {_PYPROJECT}")
+		try:
+			if source is not None:
+				held = _committed(source, name=_PYPROJECT)
+			else:
+				held = path.read_text(encoding="utf-8", newline="") if path.is_file() else ""
+		except UnicodeDecodeError as exc:
+			raise InstallDependenciesError(f"Cannot read {_PYPROJECT} as UTF-8: {exc}") from exc
+		previous = _python_minimum(held)
+		if previous != floor:
+			edited = _replace_minimum(held, previous=previous, floor=floor)
+			if not path.is_file() or path.read_bytes() != edited.encode("utf-8"):
+				stale[_PYPROJECT] = edited
+	if _NODE in floors:
+		whole(_NODE_VERSION_FILE, floor=_dotted(floors[_NODE]))
 	return stale
 
 
-def _write_version_files(root: Path, *, floors: dict[str, tuple[int, ...]]) -> list[str]:
-	stale = _stale_version_files(root, floors=floors)
+def _write_version_files(
+	root: Path, *, floors: dict[str, tuple[int, ...]], source: py_lib_py_module.CommittedFiles | None = None,
+) -> list[str]:
+	stale = _stale_version_files(root, floors=floors, source=source)
+	if source is not None and _PYPROJECT in stale:
+		_protect_drafts(source, names=[_PYPROJECT])
 	for name, text in stale.items():
 		(root / name).write_text(text, encoding="utf-8", newline="\n")
 	return list(stale)
