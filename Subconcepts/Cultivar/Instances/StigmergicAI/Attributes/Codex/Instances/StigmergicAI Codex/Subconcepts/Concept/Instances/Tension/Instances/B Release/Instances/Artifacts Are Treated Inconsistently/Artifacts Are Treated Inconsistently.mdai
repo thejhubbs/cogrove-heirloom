@@ -10,7 +10,7 @@ A separate commit history is the only difference between an `@Artifact` and an `
 
 High
 
-Copying `@Artifact History` into a test clone changed the editor choice and silenced a warning. The shared commit stayed the same.
+Two fresh installations from the same pair of commits reproduced the editor settings. The copy could read a setting before it could safely change it.
 
 ### Understanding Status
 
@@ -20,7 +20,7 @@ A public address and a personal note can share a commit history. Keeping that hi
 
 ### Plan Status
 
-Cases to compare
+First comparison tested
 
 ### Work Status
 
@@ -28,7 +28,7 @@ Investigating
 
 ### Status Holds Until
 
-Test each rule under `@Artifact Standard - Private` with a copy of the whole second repository. If `@The User` takes their settings to another `@Machine`, what does `@DaySteward - Promises - Personal Stays Personal` owe them for the conversations in the same history?
+Follow a fresh copy through `@Install a Grove` on a second `@Machine`. Can `@The User` use and change each saved choice without making it again? Account for anything the copy still needs from the original.
 
 ---
 
@@ -37,6 +37,8 @@ Test each rule under `@Artifact Standard - Private` with a copy of the whole sec
 An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only difference is that its commits go to a separate `@Version Control Repository`.
 
 ### Decision
+
+`@The User` wants an identical setup from the same `@Version Control Repository` of the `@Grove`, the same `@Artifact History` and the same installations.
 
 `@The User` chose a separate history as the full extent of what an `@Artifact` guarantees. Where the work needs more, such as secrecy or a tie to one `@Machine`, identify what would go wrong without it and which `@Concept` can provide it.
 
@@ -78,7 +80,25 @@ We tried the same comparison with the source itself. `@Heading Hook Py Module Wr
 
 ---
 
+## Plan
+
+Keep the choice to take `@Artifact History` separate from cloning the `@Grove`. Describe what each operation carries under `@Artifact Standard - Private` and `@Artifact History`. Give `@Grove Access - Way Back` the same account of what a second copy can recover.
+
+When `@The User` brings both repositories to a fresh folder, put the files from both commits in place before `@Install a Grove` files the requirements of the new `@Machine`. In a folder already in use, a missing file can be a deletion its author has yet to commit.
+
+Try the setup with an empty `@GroveDb`. Can a reader tell which choices the installation can reproduce, which need a sign-in or a value in `@Env File` and which need `@GroveDb Data Restore`? Try the same comparison with `@GroveCron Switch` on in the original. The timer belongs to the original path.
+
+---
+
 ## Checks
+
+### The Same Setup
+
+In two temporary folders on the same `@Machine`, we checked out both histories and ran `@Operating System - Machine Requirements` and `@Install Dependencies`. Both installations used the locked packages, picked up the same `@User Profile - Editor` and wrote the same `@IDE - Recommended Extensions`. Both commits stayed the same in the second folder. A `@DaySteward Reminder` saved in the first copy stayed in its `@GroveDb Data`.
+
+### A Setting the Copy Can Change
+
+When we copied `@Artifact History` without checking out its files, `@Artifact History Py Module Wrapper - check_clean` treated the absent profile as an uncommitted change. We simulated a move from `@WSL OS` to `@Ubuntu OS` by changing the detection inputs. Filing the new requirements stopped at a missing file. Restoring the working files from the current commit let the same operation update the requirements for `@WSL OS` and leave the editor choice intact.
 
 ### Who Reads a File
 
