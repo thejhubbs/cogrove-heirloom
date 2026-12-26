@@ -55,7 +55,7 @@ Decision, Plan and Checks are optional. A check can come before a plan.
 
 ### Decision
 
-[ What was decided, by whom and why. Keep only what the `@Promise` leaves unsaid. ]
+[ Which decision still bears on the open question? Say who made it and why. Keep only what the `@Promise` leaves unsaid. ]
 
 ---
 
@@ -84,6 +84,4 @@ Decision, Plan and Checks are optional. A check can come before a plan.
 ## Checks
 
 [ What would a reader see if the `@Promise` held? Try the original case or one that could expose a limit of the `@Promise`. ]
-
-[ Take the card away. Where in the `@Grove` would the next reader find the answer? ]
 ```
