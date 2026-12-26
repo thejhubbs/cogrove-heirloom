@@ -48,7 +48,7 @@ Before building a `@Cultivar` that depends on a change elsewhere, a reader can c
 
 `@Backlog Item File Template - Format - Work` can hold several tasks toward one outcome. `@New Cultivar Form File Template - Format - Prerequisites` uses the same `@Work Task Partial Template` for changes another `@Cultivar` needs before it can be built.
 
-In `@Prerequisites for a New Cultivar`, a printer can start at the fourth label. Whether that result holds up the first version depends on which sheets the design accepts. Even if we keep the research on a card, the form still needs a way to say what has to work before building starts.
+In `@Planning a New Cultivar`, a printer can start at the fourth label. Whether that result holds up the first version depends on which sheets the design accepts. Even if we keep the research on a card, the form still needs a way to say what has to work before building starts.
 
 For `@Tensions From Backlogs`, retiring `@Backlog Item` leaves the form's use of `@Work Task` intact. What would we lose if a plan on a card could describe the same change without filling in a task?
 
@@ -56,4 +56,4 @@ For `@Tensions From Backlogs`, retiring `@Backlog Item` leaves the form's use of
 
 ## Checks
 
-Give the reader the partly used sheet. Can they tell where printing starts now, what needs to change and how to check the result? Once the change lands, try the handoff in `@Prerequisites for a New Cultivar - The Collision`. Which answers still depend on having the task to hand?
+Give the reader the partly used sheet. Can they tell where printing starts now, what needs to change and how to check the result? Once the change lands, try the handoff in `@Planning a New Cultivar - The Collision`. Which answers still depend on having the task to hand?
