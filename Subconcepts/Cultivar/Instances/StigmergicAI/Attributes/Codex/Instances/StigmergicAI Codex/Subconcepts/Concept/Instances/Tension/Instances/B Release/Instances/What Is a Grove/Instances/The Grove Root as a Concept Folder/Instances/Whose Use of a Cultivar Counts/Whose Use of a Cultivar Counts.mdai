@@ -1,0 +1,65 @@
+# Whose Use of a Cultivar Counts
+
+When the application names a `@Cultivar`, who has taken on a dependency?
+
+---
+
+## Overview
+
+### Researched Status
+
+Very high
+
+### Understanding Status
+
+Moderate
+
+### Plan Status
+
+Alternatives to test
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Take a package that names the application into another `@Grove`. Which use has to travel with it, and how could a reader tell before the move?
+
+---
+
+## Missing Promise
+
+---
+
+## Truths
+
+### A Package Tells Us What It Needs
+
+Under `@Cultivar - Uses` each `@Cultivar` declares the peers its own files use. Someone carrying a package into another `@Grove` can tell what else to bring.
+
+### The Application Chooses the Work
+
+Under `@Grove Standard - Hierarchy - Content` the purpose of one application can give a `@Cultivar` a different role from the one it plays elsewhere. A `@Grove Charter` can explain what the application needs from that package.
+
+---
+
+## The Collision
+
+In memory we added a `@Concept Reference` to `@DaySteward` in `Heirloom Grove.mdai`. The declared use check in `@CoGrove Gate` asked for `@DaySteward` under Uses on `@CoGrove`. No file inside that package had changed.
+
+`@Grove - Assets Table - Application` gives the application file to `@Grove`. That puts the use on the package that defines what every `@Grove` is. Here `@CoGrove` already uses `@StigmergicAI`, which uses `@DaySteward`. How much difference would the extra declaration make?
+
+We supplied a new `@Cultivar` called Kitchen that nobody else used. Naming Kitchen in the application gave the same finding. A link from Kitchen back to `Heirloom Grove` counted as a use of `@CoGrove`, which Kitchen already declared. A reader following those declarations would bring Kitchen along with `@CoGrove` and have no warning that Kitchen relies on this particular application.
+
+We passed the same references to the check with the file classified as the application's own `@Spec` and no owning `@Cultivar`. Neither direction raised a finding. `@CoGrove Gate Py Module` skips files with no package when it checks uses and when it looks up the owner of a name.
+
+Does the application owe the same account of its uses as a package? What can `@The Grove Root as a Concept Folder` promise a reader taking a package away if that package relies on the name of the application it came from?
+
+---
+
+## Plan
+
+Try a `@Grove` that uses Kitchen and another that leaves it out. Let both carry the same `@CoGrove` files. Compare what we can tell from the packages present with what we need to know about the promises that depend on them.
+
+Then let a portable package link to the application by name. Plant a new application with a different name. Would that use still make sense there? Compare a package written for just one application. The test for either answer is what the reader can know before moving the package.

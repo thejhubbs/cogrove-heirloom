@@ -1,0 +1,69 @@
+# A Second Claim on the Grove's Name
+
+A `@Grove` can start with a unique name and lose it when a `@Cultivar` adds a file.
+
+---
+
+## Overview
+
+### Researched Status
+
+Very high
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+Failure case ready
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Make the duplicate fail the `@Quality Gate` with both paths visible. Try the same change against two tools that each require a `package.json`.
+
+---
+
+## Missing Promise
+
+A `@Concept Reference` to the application or any of its `@Facet`s has one target for as long as the name is in use.
+
+---
+
+## Truths
+
+### The Application Has a Claim
+
+`@Grove Standard - Named Files` asks whoever names a `@Grove` to find a stem of its own. The name must still lead to that application after another author brings in a `@Cultivar`.
+
+### Tools Can Require the Same Filename
+
+The `package.json` of `@Install Dependencies` and the one inside `@CoGrove IDE Extension` each have a claim on their own path under `@Asset - Assets Table Section - One Owner`.
+
+---
+
+## The Collision
+
+Starting at `26a44ce7` in a `@Trial Work Grove`, we added `Heirloom Grove/Heirloom Grove.mdai` beside the folder of `@The System` in `@CoGrove Codex`. The file at the root was unchanged. All eight fast checks of the `@Quality Gate` passed.
+
+`@Prepare an Agent` still read the application. `@Concept Py Module Wrapper - path_to_file` reported both paths. `@Concept Py Module Wrapper - path_to_concept` returned the new folder. Given the records from `@System Probe`, `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - lookup` went from finding neither file to finding only the new one. The index reported no collision.
+
+Before the addition, the heading check in `@Mdai File Py Module` caught a link to a nonexistent heading on the application. With both files present the same link passed. The heading check left the duplicate to `@Concept Reference Py Module Wrapper - stem_collisions`. That check and the editor both skip `@Asset`s.
+
+We tried passing the root file as a `@Spec` with no owning `@Cultivar` in memory. The editor index saw the collision. The Python collision check tried to sort the absent owner alongside a name and raised `TypeError` before reporting either path.
+
+Which files does `@The Grove Root as a Concept Folder` have to count as claims on a name even before we know how to report their owner?
+
+---
+
+## Checks
+
+Repeat with a second `Heirloom Grove Charter.mdai`. Try both orders of arrival. A reader should see the conflict as soon as both files are present, even when nobody has written a link yet.
+
+Remove the duplicate and try a broken heading again. Save a new `@Narrative` at the root with the editor already open. Does the index learn its name? Both the save filter and the file watcher in `@CoGrove IDE Grove Root Ts Module` look under `Subconcepts/Cultivar/Instances/`.
+
+Keep the separate `package.json` files throughout. A second claim on the same path must still fail.

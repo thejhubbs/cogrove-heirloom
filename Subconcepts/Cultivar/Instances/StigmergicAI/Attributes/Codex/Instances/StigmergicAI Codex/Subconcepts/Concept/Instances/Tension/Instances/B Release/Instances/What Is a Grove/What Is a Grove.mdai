@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Try the three questions in `## Plan` on `pocket/Heirloom Grove.mdai` under `@The Grove Root as a Concept Folder`. What can `@System Probe` learn about the application from the file and about the copy from its place?
+Compare a clone and a new plant at `@Create a Grove - Steps - Source Commit`. Both can start with the same files. At what point can a reader of each copy tell that one is becoming a different application?
 
 ---
 
@@ -69,6 +69,12 @@ Start both copies at the same commit. In `pocket`, commit a different default fo
 ---
 
 ## Checks
+
+### Which Application the Commit Describes
+
+At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` gave `@System Probe` the same relative path, title and definition for `Heirloom Grove.mdai`. Both records named `@Grove` as the owner. In `@Finding the Application in a Copy` the declaration inside that commit told `@Prepare an Agent` which `@Spec` to read even in `pocket`.
+
+`@Create a Grove - Steps - Move Test` also runs `@Prepare an Agent` in a folder with another name. This time `@Create a Grove Skill - The Steps - Plant It` has yet to replace the source's promises. Does the name tell us which application the commit describes, which one we are making or both?
 
 ### Where the Result Belongs
 

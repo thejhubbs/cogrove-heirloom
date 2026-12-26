@@ -1,0 +1,73 @@
+# Finding the Application in a Copy
+
+Which file tells a reader the name of the `@Grove` when the folder has another name?
+
+---
+
+## Overview
+
+### Researched Status
+
+Very high
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+Alternatives to test
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Give a reader only the files of one commit, with paths relative to the `@Folder - Root`. Can they identify the `@Spec`, pair each `@Facet` with it and explain what to report when two files could be the `@Spec`?
+
+---
+
+## Missing Promise
+
+The same files identify the same application wherever a copy of them is read.
+
+---
+
+## Truths
+
+### The Folder Settles the Name
+
+In a `@Concept - Folder` the name of the folder tells us which file is the `@Spec`. A `@Concept` can have a name that ends in the name of a `@Facet`.
+
+### The Work Has a Place of Its Own
+
+Under `@Work Grove - Works as the Grove Does` a reader can open the same `@Concept Reference` in either copy and read the work in that copy. The folder called `pocket` has a name the application never took.
+
+---
+
+## The Collision
+
+At `26a44ce7` we opened the same commit in the `@Grove - Primary` and a `@Trial Work Grove` called `pocket`. In both copies `@Readme Py Module Wrapper - application_path` found `Heirloom Grove.mdai` through `@Grove - Assets Table - Application`. The application part of `@Prepare an Agent` read the `@Spec` and `@Grove Charter` in both.
+
+`@Concept Py Module Wrapper - Concept - parse` recognized `Heirloom Grove` and `Heirloom Grove Charter` by name only in the primary folder. In `pocket`, asking for `Heirloom Grove` with `Charter` supplied separately still found the file. Neither copy recognized `heirloom_grove` or found the folder through `@Concept Py Module Wrapper - path_to_concept`.
+
+The name of the primary folder happens to match the stem. The search for a folder needs a listed path ending in `/<Name>/<Name>.mdai`. The index of `@Concept - Programmatic Name`s starts inside `@Cultivar - Ecosystem`. A file at the root has neither path.
+
+In a supplied tree for Recipe Book without a `@Grove Charter`, removing the Application row alone left the `@Spec` in place and `@Prepare an Agent` unable to name the application. The row that makes the file an `@Asset` also tells the first reader where to start.
+
+What can `@The Grove Root as a Concept Folder` count on to identify the application before the tools know which file carries its name?
+
+---
+
+## Plan
+
+Compare reading a declaration carried with the application with recognizing the `@Spec` from the files beside it. Try `Recipe Book Narrative.mdai` alone. Is the application called Recipe Book Narrative, or is the `@Spec` of Recipe Book missing? Add `Recipe Book.mdai`, then leave the declaration pointing at the old name through a rename. Where should a reader see the disagreement?
+
+Try the same readings during `@Create a Grove - Steps - Move Test`. The new folder already has the source commit. The new application has yet to receive its own `@Spec`.
+
+---
+
+## Checks
+
+Follow the name, the `@Concept - Programmatic Name`, the file path and the folder back to the same `@Spec` in each copy. From the `@Narrative` ask for its sibling `@Spec`. Save a changed promise in `pocket` alone. A lookup on disk should show the change there. A reading of the commit should still give the earlier promise.
