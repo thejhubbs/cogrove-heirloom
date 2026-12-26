@@ -1,6 +1,6 @@
 # What a Tension Plan Needs
 
-When does a plan on a `@Tension` need the same detail as a `@Work Task` on a `@New Cultivar Form`?
+How much of a change does one `@Agent` need to work out for another to take it up?
 
 ---
 
@@ -8,15 +8,15 @@ When does a plan on a `@Tension` need the same detail as a `@Work Task` on a `@N
 
 ### Researched Status
 
-Both uses of `@Work Task Partial Template` checked
+Both uses of `@Work Task` checked
 
 ### Understanding Status
 
-High for prerequisites, open for plans
+Open on how much to plan
 
 ### Plan Status
 
-Comparison ready
+Two handoffs to compare
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Try handing the same change to a reader through `@Tension File Template - Format - Plan` and `@Tension File Template - Format - Checks`. What would the reader have to work out again?
+Try `## Checks`. Which choice would the next reader have to make all over again?
 
 ---
 
@@ -34,26 +34,28 @@ Try handing the same change to a reader through `@Tension File Template - Format
 
 ## Truths
 
-### A Finding Can Wait for a Plan
+### A Check Can Come First
 
-A `@Tension` can be worth keeping while we still have several reasons to question the proposed change.
+Under `@Tension File Template - Instructions`, we can know how to tell whether a change works while we still have several ways to make it.
 
-### Someone Else Can Rely on the Result
+### A Decision Can Stand
 
-Before building a `@Cultivar` that depends on a change elsewhere, a reader can check that the change delivers what the design needs. Each of the `@Work Task - Checks` names a result the work would fail to give the reader today.
+Someone picking up the work can rely on a decision while its grounds hold. `@Tension File Template - Format - Missing Promise - Decision` gives that reader a place to look.
 
 ---
 
 ## The Collision
 
-`@Backlog Item File Template - Format - Work` can hold several tasks toward one outcome. `@New Cultivar Form File Template - Format - Prerequisites` uses the same `@Work Task Partial Template` for changes another `@Cultivar` needs before it can be built.
+`@Backlog Item File Template - Format - Work` and `@New Cultivar Form File Template - Format - Prerequisites` both use `@Work Task Partial Template`. The writer describes what stands today, what should change, how to do it and how to check the result. `@Tensions From Backlogs - Missing Promise - Decision` leaves us to judge how much of that work a plan on a `@Tension` calls for.
 
-In `@Planning a New Cultivar`, a printer can start at the fourth label. Whether that result holds up the first version depends on which sheets the design accepts. Even if we keep the research on a card, the form still needs a way to say what has to work before building starts.
+At `3d4fb15d` a reviewer found the decision about the editor map by looking up the wrapper beside the module. At `f39de8e6` one sentence in `@The System Digest - What to Read Before You Work` told the next reader to look for cards naming any file in the folder. What would a plan have added once we knew where to look and what the reader should find?
 
-For `@Tensions From Backlogs`, retiring `@Backlog Item` leaves the form's use of `@Work Task` intact. What would we lose if a plan on a card could describe the same change without filling in a task?
+In `@Planning a New Cultivar - Checks - The Fourth Label`, two readers can agree on how to test a partly used sheet. One would change the printing software first. The other would ship a version for fresh sheets today. What would tell them which choice `@The User` had made?
 
 ---
 
 ## Checks
 
-Give the reader the partly used sheet. Can they tell where printing starts now, what needs to change and how to check the result? Once the change lands, try the handoff in `@Planning a New Cultivar - The Collision`. Which answers still depend on having the task to hand?
+Give a reader the finding and `@Tension File Template - Format - Checks` for each case. Ask where they would start and what they would have to settle first.
+
+Try again with `@Tension File Template - Format - Plan` filled in. Which part spared a second investigation? Which part made a choice the reader was better placed to make?

@@ -24,7 +24,7 @@ Testing whether a reader can find the right child
 
 ### Status Holds Until
 
-Try `### A Finding From the Form`. Can a reader who missed the conversation find the existing case and tell whether the finding adds anything?
+Try `### A Finding From Planning`. Can a reader who missed the conversation find the existing case and tell whether the finding adds anything?
 
 ---
 
@@ -32,7 +32,7 @@ Try `### A Finding From the Form`. Can a reader who missed the conversation find
 
 ### Decision
 
-`@The User` wants `@Tension` to replace `@Backlog Item`. This card and its children carry the work of deciding what `@Tension` needs to take over and what can go.
+`@The User` wants to retire both `@Backlog Item` and `@Work Task`. This card and its children carry the work of deciding what `@Tension` needs to take over and what can go.
 
 One call to `@Tend a Grove` should give one `@Agent` one pass over one card. For now, `@The User` and the `@Agent - Live` choose the work to give each `@Agent - Subagent`. The aim is for an `@Agent` to make that choice from the `@Grove` alone.
 
@@ -90,9 +90,9 @@ Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent
 
 `@Review a Grove`, `@Orchestrate a Review` and `@End a Session` still send unfinished work to `@Create a Backlog Item Skill`. `@AIC Digest` points a new reader to the backlog too. Try a finding from a review before changing where the reviewer sends it.
 
-### A Finding From the Form
+### A Finding From Planning
 
-Ask a reviewer of `@New Cultivar Form` what can wait if nobody has tried an outside system the first version needs. Give a fresh reader only `@Create a Tension Skill` and the reviewer's finding.
+Give a fresh reader only `@Create a Tension Skill` and a finding from planning a new `@Cultivar`. The first version depends on an outside system nobody has tried.
 
 Try again with a system the design can do without. Under `@Tension Standard - One Card Threshold`, would the second case change how a reader understands the first? A reader who finds the whole case already on a child can leave the cards as they stand.
 
@@ -108,7 +108,7 @@ At `3d4fb15d` a reviewer given only the call in `@Review a Tension Skill Wrapper
 
 `@Team Accountability and Awareness` asks whose work a decision on an inherited card governs.
 
-`@What a Tension Plan Needs` shows where the `@New Cultivar Form` still uses `@Work Task` even if the backlog goes. Does a plan on a card need the same detail?
+`@What a Tension Plan Needs` compares a one-sentence change with planning a new `@Cultivar`. What would the next reader have to work out twice?
 
 ---
 
