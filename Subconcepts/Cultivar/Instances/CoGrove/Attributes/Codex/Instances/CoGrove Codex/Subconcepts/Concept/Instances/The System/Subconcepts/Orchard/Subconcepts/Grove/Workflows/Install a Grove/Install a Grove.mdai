@@ -8,9 +8,15 @@ Put what this `@Grove` needs onto the `@Machine` it sits on, with `@The User`, u
 
 `@Check a Grove` notices, and this `@Workflow` clears. A finding the `@Grove` clears itself carries its `@Command - Line` in the report. One the `@Operating System` clears, such as a missing package, is cleared the way the `@Operating System` `@Instance` of the `@Machine` says.
 
-A `@Grove` planted by `@Create a Grove` arrives mostly installed. A `@Grove` cloned onto a `@Machine` new to it starts with nothing.
+A `@Grove` planted by `@Create a Grove` arrives mostly installed and takes none of the source's settings. A clone of the `@Grove` alone starts without them.
 
-An `@Heirloom` is left as cloned, and follows the `@Heirloom - Channel` that `@The User` chooses: the `@Main Branch` for each `@Release`, or the `@Staging Branch` for each `@Landing`. It is put on that one, and `@Version Control` alone keeps the choice. From then on `@Sync Heirloom` is what brings it up to date. Work is made in any other cloned `@Grove`. A clone has only the `@Version Control Branch` it was cloned onto, so each of the `@Main Branch` and the `@Staging Branch` it lacks is made, and it is moved onto a new `@Dev Branch` at the `@Staging Branch` before any work is made there. A clone that only runs on a `@Remote Machine` stays on the `@Main Branch`, since no work is made in it.
+### The Same Setup
+
+The same commits of the `@Grove` and `@Artifact History` with the same installations give `@The User` the same setup. Bring `@Artifact History` before the first install under `@Install a Grove Skill - Preparation - Bring the Settings`. Recover the data an application has accumulated through its own backup.
+
+### The Branch to Work On
+
+An `@Heirloom` is left as cloned, and follows the `@Heirloom - Channel` that `@The User` chooses: the `@Main Branch` for each `@Release`, or the `@Staging Branch` for each `@Landing`. It is put on that one, and `@Version Control` alone keeps the choice. From then on `@Sync Heirloom` is what brings it up to date. Work is made in any other cloned `@Grove`. Give a working clone each of the `@Main Branch` and the `@Staging Branch` it lacks. Before work begins, start its `@Dev Branch` at the chosen shared commit for `### The Same Setup` or at the `@Staging Branch` for a new setup. A clone that only runs on a `@Remote Machine` stays on the `@Main Branch`, since no work is made in it.
 
 ---
 

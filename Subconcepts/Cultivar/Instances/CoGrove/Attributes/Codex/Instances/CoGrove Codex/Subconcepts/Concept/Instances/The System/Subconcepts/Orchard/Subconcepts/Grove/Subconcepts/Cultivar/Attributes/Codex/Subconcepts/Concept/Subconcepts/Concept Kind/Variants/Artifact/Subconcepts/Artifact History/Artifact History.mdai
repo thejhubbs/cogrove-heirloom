@@ -8,7 +8,7 @@ The `@Version Control Repository` that tracks each `@Artifact` of a `@Grove - Pr
 
 `@Artifact History` uses `@Version Control Repository - Separate History`. The repository lives in `.git/artifacts` in the `@Grove - Primary`. Its working files sit beside the work they govern.
 
-Cloning the `@Grove` alone leaves `@Artifact History` behind. So does `@Create a Grove`. Whoever receives a copy of `@Artifact History` can read earlier versions, even of files since deleted.
+Cloning the `@Grove` alone leaves `@Artifact History` behind. So does `@Create a Grove`. Whoever receives a copy of `@Artifact History` can read earlier versions, even of files since deleted. To take the settings to another `@Machine`, follow `@Install a Grove Skill - Preparation - Bring the Settings`.
 
 ---
 

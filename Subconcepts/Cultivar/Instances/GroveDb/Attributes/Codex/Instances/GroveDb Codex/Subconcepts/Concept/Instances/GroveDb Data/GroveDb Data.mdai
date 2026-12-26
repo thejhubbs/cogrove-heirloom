@@ -6,7 +6,7 @@ The SQLite file that holds every `@Database Table` declared in this copy of the 
 
 ## Database Location
 
-Each copy of the `@Grove` keeps its own `grovedb.db` in this `@Concept - Folder`. To inspect the data on a `@Remote Machine`, open the file in the server copy.
+Each copy of the `@Grove` keeps its own `grovedb.db` in this `@Concept - Folder`. `@Install a Grove - Body - The Same Setup` brings the table declarations. To bring the rows too, use `@GroveDb Data Restore`. To inspect the data on a `@Remote Machine`, open the file in the server copy.
 
 ---
 
@@ -32,7 +32,7 @@ Deleting `grovedb.db` destroys every row in this copy of the `@Grove`. Running `
 
 `@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
 
-`grovedb.db` and each snapshot of it exist in the `@Folder` of the `@Grove` alone, so every row of every `@Database Table` is lost with it.
+Deleting the `@Folder` removes `grovedb.db` and its local snapshots. Check whether `@The User` has a `@GroveDb Data Backup` elsewhere that covers the rows they need.
 
 ---
 

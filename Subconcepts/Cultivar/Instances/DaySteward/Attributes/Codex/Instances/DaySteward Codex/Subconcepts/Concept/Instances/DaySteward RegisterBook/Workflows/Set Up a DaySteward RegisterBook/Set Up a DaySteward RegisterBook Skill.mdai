@@ -49,13 +49,13 @@ Use `@Artifact History Py Script Wrapper - Read Invocation` for the rules, sourc
 
 ### Take the General Rules
 
-Walk through the choices in the `@File Template` with `@The User`. Write the rules they choose in the `@Artifact` as `@DaySteward RegisterBook - General Rules` describes. If a rule could miss something they want or bring in too much, try a concrete case with them and refine the rule.
+Keep the rules already in effect. Walk through choices still open in the `@File Template` with `@The User`. Write any changes in the `@Artifact` as `@DaySteward RegisterBook - General Rules` describes. If a rule could miss something they want or bring in too much, try a concrete case with them and refine the rule.
 
 Commit the rules through `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Commit the Choices` before fitting a source to them.
 
 #### A Skipped `@DaySteward RegisterBook`
 
-When `@The User` skips the `@DaySteward RegisterBook`, write the stub of its `@Artifact`, as `@Artifact Standard - Filling` describes. Commit the stub and end there.
+When `@The User` skips the `@DaySteward RegisterBook`, leave its rules and sources as they stand. If the `@Artifact` is missing, write and commit a stub under `@Artifact Standard - Filling`. End there.
 
 ### Set Up Each Source
 

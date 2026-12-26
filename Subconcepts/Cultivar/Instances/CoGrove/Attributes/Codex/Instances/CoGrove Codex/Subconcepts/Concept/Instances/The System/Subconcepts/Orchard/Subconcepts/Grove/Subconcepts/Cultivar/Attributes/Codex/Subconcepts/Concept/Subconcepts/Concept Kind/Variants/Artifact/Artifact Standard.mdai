@@ -34,7 +34,7 @@ If it needs to hold a shape, a parent says what the `@Artifact` is for and what 
 
 ## Filling
 
-An `@Artifact` `@The System` names is filled by the setup its parent carries, or from the parent's `@File Template` where it carries none. A stub stands in for one `@The User` skips or nothing fills yet: the H1 and its separator, with no H2.
+An `@Artifact` `@The System` names is filled by the setup its parent carries, or from the parent's `@File Template` where it carries none. A stub stands in for a missing `@Artifact` that `@The User` skips or nothing fills yet. The stub holds the H1 and its separator, with no H2. Skipping a choice during setup leaves an existing file intact.
 
 Until it is filled or stubbed, a `@Concept Reference` to it is broken. That is the signal that setup is unfinished, and `@Set Up a Grove` walks each one. Where `@The User` is not asked, as in a checkout that nobody sets up, `@Stub Artifacts` is what writes the stub.
 

@@ -64,7 +64,7 @@ If no `@Variant` can read the source, explain why and offer an alternative. A pu
 
 ### Connect It
 
-Follow the setup instructions in the `@Promise Facet` for the chosen `@Variant`. For a `@DaySteward Connector Source`, follow `@DaySteward Connector Source - Setup`. Ask which account `@The User` means. Reuse the matching account or create one from the corresponding `@File Template`. A provider can serve several accounts. Verify the sign-in without reading content. Keep the identity in the account `@Artifact`, the provider’s instructions in its `@Instance` and the preferences in the source.
+Follow the setup instructions in the `@Promise Facet` for the chosen `@Variant`. For a `@DaySteward Connector Source`, follow `@DaySteward Connector Source - Setup`. Use the account named in the source. Where the choice is open, ask which account `@The User` means. Reuse the matching account or create one from the corresponding `@File Template`. A provider can serve several accounts. Verify the sign-in without reading content. Keep the identity in the account `@Artifact`, the provider’s instructions in its `@Instance` and the preferences in the source.
 
 If signing in requires a new `@AI Session`, follow `### Commit the Choices` for the declarations already complete and stop here. The next run of this `@Skill` can resume from those declarations. Signing in may require a new `@AI Session` when a connector was enabled after the current `@AI Session` began.
 

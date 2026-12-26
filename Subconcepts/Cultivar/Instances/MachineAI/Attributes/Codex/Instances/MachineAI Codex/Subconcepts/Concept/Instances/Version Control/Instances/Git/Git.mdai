@@ -40,6 +40,32 @@ Use the specified folder. Quote each address, name and path as a single argument
 
 `git clone -- "<address>" "<folder>"` copies the repository and names its source `origin`. To open a specific line of work with a deploy key just for this copy, use `git clone -b "<name>" -c core.sshCommand="ssh -i '<key>' -o IdentitiesOnly=yes" -- "<SSH address>" "<folder>"`.
 
+### Bring a Separate History
+
+Use a fresh primary clone at the chosen shared commit, before installation. Work from its root. Leave an existing `.git/artifacts` alone, even if the working files are missing. A missing file can be an uncommitted deletion. For a `@Work Grove` use `@Artifact History - The Primary Folder Alone`.
+
+To bring `@Artifact History`, clone its repository into an unused folder under `.git`. Use the source's `.git/artifacts` or a backup of that repository. Use the full hexadecimal commit id for `<id>`. The copy includes earlier versions. Check that the intended readers may have them.
+
+```bash
+git clone --bare --no-local -- "<source>" "<copy>"
+git --git-dir="<copy>" rev-parse --verify "<id>^{commit}"
+git --git-dir="<copy>" ls-tree -r -z "<id>"
+```
+
+Check the full commit id against the one chosen. Read the tree as NUL-separated entries. Every entry must be a regular file under an `Artifacts/` collector in `Subconcepts/Cultivar/Instances/`. Check all paths before writing any. Stop for a path the shared repository tracks, an existing destination, a link or file in the way, or paths that would coincide on this disk.
+
+If `git --git-dir="<copy>" rev-parse HEAD` differs from the chosen id, give the chosen commit a new branch with `git --git-dir="<copy>" branch "<unused name>" "<id>"` and open it with `git --git-dir="<copy>" symbolic-ref HEAD "refs/heads/<unused name>"`.
+
+```bash
+git --git-dir="<copy>" remote remove origin
+git --git-dir="<copy>" config status.showUntrackedFiles no
+git --git-dir="<copy>" --work-tree=. read-tree HEAD
+git --git-dir="<copy>" --work-tree=. checkout-index --all --index
+git --git-dir="<copy>" --work-tree=. diff --quiet HEAD --
+```
+
+Stop on any failure. Move the prepared repository to `.git/artifacts` only while the destination is still absent. Check both commit ids again before continuing. The separate index and working files let a writer distinguish the chosen version from an unsaved edit.
+
 ### Set Up the Folder
 
 `git config --global user.name "<name>"` and `git config --global user.email "<email>"` set the identity on this `@Machine`. Only during setup, before anyone works in the folder, `git switch "<name>"` opens the chosen line of work. This uses the local version.

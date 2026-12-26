@@ -62,6 +62,12 @@ Declare each required package on the file that needs it under `@Dependency - Pro
 
 ---
 
+## Reproducing a Setup
+
+For `@Install a Grove - Body - The Same Setup`, bring the chosen commits of the `@Grove` and `@Artifact History` together before the first install. `@Set Up a Grove` uses the choices already there.
+
+---
+
 ## Keeping a Setting of `@The User`
 
 Use an `@Artifact` to keep a choice beside the work it governs and commit it separately. `@Artifact History` lets `@The User` return to an earlier choice. `@Set Up a Grove` asks for missing settings. `@Env File` keeps secrets.
