@@ -73,7 +73,7 @@ def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 		# A `@Work Grove` planted before it kept a snapshot. Reading it as
 		# empty would make every setting look unfilled.
 		raise NoSnapshot(
-			"This `@Work Grove` has no private snapshot, so its committed settings cannot be read. "
+			"This `@Work Grove` has no `@Artifact` snapshot, so its committed settings cannot be read. "
 			"Run `@Plant a Work Grove` again with its name to take one from the current commit. "
 			"The editable copies stay as they are."
 		)
@@ -86,10 +86,10 @@ def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 		if before != marker.read_text(encoding="utf-8"):
 			raise RuntimeError(f"The snapshot in {folder} changed during the read. Retry.")
 	except OSError as exc:
-		raise RuntimeError(f"Cannot read the private snapshot in {folder}: {exc}") from exc
+		raise RuntimeError(f"Cannot read the `@Artifact` snapshot in {folder}: {exc}") from exc
 	held = before.strip() or None
 	if commit is not None and held != commit:
-		raise ValueError(f"The work folder does not hold private commit {commit}")
+		raise ValueError(f"The `@Work Grove` has no snapshot of `@Artifact History` at {commit}")
 	return ArtifactSnapshot(held, files)
 
 
@@ -105,7 +105,7 @@ def _read_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 				path: data for path, data in contents.items() if py_lib_py_module.is_artifact_path(path)
 			})
 	if commit is not None:
-		raise ValueError(f"No private history holds commit {commit}")
+		raise ValueError(f"No `@Artifact History` holds commit {commit}")
 	return ArtifactSnapshot(None, {})
 
 
@@ -131,7 +131,7 @@ def snapshot(*, root: Path | None = None, commit: str | None = None) -> Artifact
 		current[folder] = _read_snapshot(folder, commit=commit)
 	view = current[folder]
 	if commit is not None and view.commit != commit:
-		raise ValueError(f"This operation already selected private commit {view.commit}")
+		raise ValueError(f"This operation already selected commit {view.commit} of `@Artifact History`")
 	return view
 
 
@@ -222,7 +222,7 @@ def save_changes(
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
 	paths = list(changes)
 	if not message.strip():
-		raise ValueError("Give the private change a message")
+		raise ValueError("Give the change to `@Artifact History` a message")
 	if not (folder / ".git").exists():
 		raise RuntimeError(f"No repository at {folder}")
 	work = py_lib_py_module.is_work_grove(root=folder)
@@ -254,7 +254,7 @@ def save_changes(
 		with expect_files(changed):
 			committed = commit_paths(list(changed), message=message, root=folder)
 		if committed is None:
-			raise RuntimeError("No private commit was returned")
+			raise RuntimeError("`@Artifact History` returned no commit")
 		return committed
 	except BaseException as exc:
 		left, others = _put_back(changed, before=before, folder=folder)
@@ -327,7 +327,7 @@ def after_writeset(paths: list[str], *, message: str) -> dict | None:
 			}
 		head = commit_paths(private, message=message)
 		if head is None and any((py_bootstrap.GROVE_FOLDER_ROOT / p).exists() for p in private):
-			raise RuntimeError("No private commit was returned")
+			raise RuntimeError("`@Artifact History` returned no commit")
 		return {"paths": private, "committed": head}
 	except Exception as exc:
 		reason = str(exc) or type(exc).__name__

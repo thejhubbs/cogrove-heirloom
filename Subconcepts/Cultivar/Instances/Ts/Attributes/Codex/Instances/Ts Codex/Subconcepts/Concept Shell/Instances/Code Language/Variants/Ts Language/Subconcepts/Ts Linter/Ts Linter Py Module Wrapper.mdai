@@ -12,7 +12,7 @@ import ts_linter_py_module
 
 ## lint
 
-Check `@Ts Linter - Coverage` at the commit and private snapshot chosen for the run.
+Check `@Ts Linter - Coverage` at the commit and `@Artifact` snapshot chosen for the run.
 
 ### Use
 

@@ -74,7 +74,7 @@ str | None
 
 ### Raises
 
-`RuntimeError` when the private history or snapshot cannot be read. `UnicodeError` when the profile is not UTF-8.
+`RuntimeError` when `@Artifact History` or the snapshot of a `@Work Grove` cannot be read. `UnicodeError` when the profile is not UTF-8.
 
 ---
 

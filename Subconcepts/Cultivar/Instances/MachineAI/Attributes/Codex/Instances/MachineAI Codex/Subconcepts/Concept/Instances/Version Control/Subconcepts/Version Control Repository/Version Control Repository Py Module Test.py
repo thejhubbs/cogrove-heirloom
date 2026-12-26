@@ -72,7 +72,7 @@ def test_a_missing_private_commit_is_not_an_empty_history(grove: Path) -> None:
 	head = history.commit_paths(["note"], message="first")
 	obj = history.location / "objects" / head[:2] / head[2:]
 	obj.rename(grove / "missing")
-	with pytest.raises(RuntimeError, match="private history"):
+	with pytest.raises(RuntimeError, match="separate history"):
 		history.snapshot()
 
 

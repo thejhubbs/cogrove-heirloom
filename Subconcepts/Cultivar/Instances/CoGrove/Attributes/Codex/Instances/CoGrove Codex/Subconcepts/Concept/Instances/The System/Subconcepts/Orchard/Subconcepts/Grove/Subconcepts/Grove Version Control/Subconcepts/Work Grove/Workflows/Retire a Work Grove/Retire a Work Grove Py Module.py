@@ -131,7 +131,7 @@ def _settled_token(differences: list[dict], *, grove: Path, folder: Path) -> str
 
 
 _NO_SNAPSHOT = (
-	"This `@Work Grove` has no private snapshot, so nothing shows which copies were changed here. "
+	"This `@Work Grove` has no `@Artifact` snapshot, so nothing shows which copies were changed here. "
 	"Treat each difference as unclear and ask `@The User` which copy holds the intended work."
 )
 
@@ -272,7 +272,7 @@ def _held_back(base: dict, *, folder: Path, grove: Path, settled: str | None) ->
 	try:
 		_check_private_changes(folder=folder, grove=grove)
 	except (ValueError, RuntimeError, OSError) as exc:
-		return _refused(base, status="private_changes", reason=f"Check the private changes before retiring {folder}. {exc}")
+		return _refused(base, status="private_changes", reason=f"Check the changes to each `@Artifact` before retiring {folder}. {exc}")
 	return None
 
 

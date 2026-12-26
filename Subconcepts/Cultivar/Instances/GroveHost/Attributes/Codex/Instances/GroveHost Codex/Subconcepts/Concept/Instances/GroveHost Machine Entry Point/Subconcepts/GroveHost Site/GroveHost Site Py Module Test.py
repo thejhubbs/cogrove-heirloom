@@ -278,9 +278,9 @@ def test_a_grove_whose_private_history_cannot_be_read_is_not_served(machine: _Ma
 	listed = machine.listed()
 	sandbox = _grove(listed, name="Sandbox")
 	assert (sandbox["served"], sandbox["folder"]) == (False, None)
-	assert sandbox["reason"].startswith("its declaration cannot be read: Could not read the private history")
+	assert sandbox["reason"].startswith("its declaration cannot be read: Could not read the separate history")
 	assert sandbox["grovehost_program_reason"].startswith(
-		"the declaration of its `@GroveHost Program` cannot be read: Could not read the private history"
+		"the declaration of its `@GroveHost Program` cannot be read: Could not read the separate history"
 	)
 	guest_book = _grove(listed, name="Guest Book")
 	assert (guest_book["served"], guest_book["folder"], guest_book["password"]) == (True, str(machine.guest_book / "Pages"), True)

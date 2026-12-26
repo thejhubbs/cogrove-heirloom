@@ -56,4 +56,4 @@ A `## Finding` of severity `error` fails its `## Check`. A `## Finding` of sever
 
 How much a `## Check` costs to run, and so how often it can run. Each `## Check` is `fast` or `full`. A run of the `fast` `## Tier` runs each `fast` `## Check`, cheaply enough to follow each commit. A run of the `full` `## Tier` runs every `## Check`.
 
-A verdict names the shared commit, the private snapshot and the `## Tier` it ran, and only a verdict of the `full` `## Tier` speaks for the `@Quality Gate`.
+A verdict names the shared commit, the `@Artifact` snapshot and the `## Tier` it ran, and only a verdict of the `full` `## Tier` speaks for the `@Quality Gate`.

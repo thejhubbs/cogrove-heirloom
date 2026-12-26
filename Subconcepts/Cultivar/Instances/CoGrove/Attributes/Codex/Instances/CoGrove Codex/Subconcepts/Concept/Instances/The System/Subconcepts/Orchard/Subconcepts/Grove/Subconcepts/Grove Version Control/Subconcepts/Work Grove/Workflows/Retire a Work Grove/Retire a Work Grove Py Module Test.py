@@ -266,7 +266,7 @@ def test_a_work_grove_without_a_snapshot_sends_each_difference_to_the_user(grove
 	_write(grove / f"{_NOTE}/Assets/inner.txt", text="an unrelated draft")
 
 	listing = retire_a_work_grove_py_module.artifact_differences("alpha", root=grove)
-	assert "no private snapshot" in listing["no_snapshot"] and "`@The User`" in listing["no_snapshot"]
+	assert "no `@Artifact` snapshot" in listing["no_snapshot"] and "`@The User`" in listing["no_snapshot"]
 	unsettled = retire_a_work_grove_py_module.retire("alpha", root=grove)
 	assert unsettled["status"] == "unsettled" and unsettled["no_snapshot"] == listing["no_snapshot"]
 

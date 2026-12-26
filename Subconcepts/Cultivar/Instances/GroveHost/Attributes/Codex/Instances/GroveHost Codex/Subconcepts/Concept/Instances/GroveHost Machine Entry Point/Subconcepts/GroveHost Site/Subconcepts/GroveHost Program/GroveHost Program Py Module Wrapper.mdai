@@ -52,7 +52,7 @@ Raises `ValueError` if the declaration or the `@Artifact History` of `grove` can
 
 ## write_declaration
 
-Write and commit the `@GroveHost Program Artifact` in `grove` at the path `declared_grovehost_program` reads and return that path. A draft or failed private commit raises `RuntimeError`. Include the `@Mdai Linter Standard - No-Lint Directive - Concept Reference` shown in the `@GroveHost Program File Template`, then list `service`, each of the `arguments` on its own line and `port`.
+Write and commit the `@GroveHost Program Artifact` in `grove` at the path `declared_grovehost_program` reads and return that path. A draft or failed commit to `@Artifact History` raises `RuntimeError`. Include the `@Mdai Linter Standard - No-Lint Directive - Concept Reference` shown in the `@GroveHost Program File Template`, then list `service`, each of the `arguments` on its own line and `port`.
 
 ### Use
 

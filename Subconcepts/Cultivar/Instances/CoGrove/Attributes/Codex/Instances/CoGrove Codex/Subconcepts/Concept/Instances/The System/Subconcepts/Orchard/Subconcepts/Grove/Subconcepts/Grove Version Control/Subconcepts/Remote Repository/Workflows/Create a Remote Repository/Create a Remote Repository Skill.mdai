@@ -77,7 +77,7 @@ Never delete a `@Remote Repository`, make a second one, add `origin`, or push a 
 
 The `@Grove` has a private `@Remote Repository` ready for `@Make a Landing`, or `@The User` knows what stopped setup and what remains. They know the address of any repository created, what it received and what the entries in `notes` mean.
 
-Once setup finishes, `@The User` knows that each `@Landing` goes through a `@Staging Pull Request` and that the forge runs the `@Remote Quality Gate` on each one. Under `@Remote Repository - What It Holds`, work on the `@Dev Branch` and each `@Artifact` stay on this `@Machine`.
+Once setup finishes, `@The User` knows that each `@Landing` goes through a `@Staging Pull Request` and that the forge runs the `@Remote Quality Gate` on each one. Under `@Remote Repository - What It Holds`, neither the `@Dev Branch` nor `@Artifact History` goes to the forge with a `@Landing`.
 
 ---
 

@@ -465,7 +465,7 @@ def test_a_work_grove_without_a_snapshot_says_so_until_a_rerun_takes_one(grove: 
 		path.rmdir() if path.is_dir() else path.unlink()
 	cache.rmdir()
 
-	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no private snapshot"):
+	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no `@Artifact` snapshot"):
 		artifact_history_py_module.snapshot(root=work)
 	with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="no snapshot"):
 		plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
