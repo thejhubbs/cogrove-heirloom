@@ -1,0 +1,87 @@
+# What the Caller Needs to Say
+
+When one `@Skill` calls another, how much of the procedure belongs in the caller?
+
+---
+
+## Overview
+
+### Researched Status
+
+Read all 61 `@Skill`s at `7b1baf46`
+
+### Understanding Status
+
+A useful call can sit a page away from the work the caller repeats.
+
+### Plan Status
+
+Cases to compare
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Try changing the procedure the callers share. Can a reader starting at either caller follow the change after we edit one account of it?
+
+---
+
+## Missing Promise
+
+---
+
+## Truths
+
+### A Call Can Carry the Procedure
+
+Under `@One Home` the reader follows a `@Concept Reference` to the procedure as it stands today. One account spares the reader the work of comparing two versions.
+
+### The Caller Knows Why It Asked
+
+In `@End a Session Skill`, whether to run `@Run a Quality Gate Pass Skill` depends on whether we made a `@Landing`. The caller knows which way that went.
+
+---
+
+## The Collision
+
+### The Same Interview
+
+At `7b1baf46`, `@Create a Web Builder Site Skill` calls `@Create a Concept Skill` at line 118. A page that takes in data may need a new `@Concept` to hold it. The call tells the reader when to make one.
+
+At lines 63 to 85 in both files, the reader gets nearly the same interview about how much of the existing work to keep. Suppose we want to keep the words, replace the layout and add a form. Which of the four kinds of edit did we choose? Which later step uses that answer?
+
+For `@Whose Use of a Cultivar Counts` the dependency was already visible. We could lose the whole interview and keep exactly the same use of `@Create a Concept Skill`.
+
+### The Detail We Would Lose
+
+`@Set Up a DaySteward RegisterBook Source Skill - The Steps - Connect It` sends the reader to `@DaySteward Connector Source - Setup` and then explains how to find or create an account. The caller also says to verify the sign-in without reading content. A cut that leaves only the call loses that precaution.
+
+### What the Names Tell Us
+
+We counted marked names that resolved to shared files in `7b1baf46`, setting aside declarations under `@Cultivar - Uses`. Ten destinations received half the 8,500 mentions across a `@Cultivar` boundary. `@The User`, `@Grove`, `@Agent` and `@Concept` alone received 2,979.
+
+Two `@Agent`s independently read the `@Skill`s without the counts. In twelve, at least one saw a clear cut and the other saw grounds for it at the same place. Both traced it to the same `@Concept`. Five of those overlaps were between files of the caller itself. In the running prose of the `@Skill`s, two further readers examined all 100 mentions of a `@Skill` or `@Skill Wrapper` outside the caller’s tree. They agreed that 97 earned their place. Three divided them.
+
+### How Far the Caller Looks
+
+We paired 68 other `@Concept`s by `@Cultivar`, kind of writing, length and number of outside mentions. Setting the ten common names aside, readers flagged six of the 34 that reached in more directions and three of their partners. The whole difference came from `@CoGrove`.
+
+Does crossing a `@Cultivar` boundary make us more careful? Of 120 mentions across the boundary, two readers questioned one. Of 120 within it but outside the caller’s `@Folder - Deep`, they questioned four. We tried 80 pairs from the same files, matching how precisely the names pointed and leaving out the ten common destinations. The readers questioned four across the boundary and two within. Too few cases separate the two to tell which reads better.
+
+### What the Reader Could See
+
+For each `@Skill` we gave one editor a list of the `@Concept`s it named outside its own tree, grouped by where they sit, with counts and line numbers. Another editor read the same `@Skill` without the list. Each could propose one cut or keep the text. Two further `@Agent`s judged the proposals without knowing who had the list.
+
+The editor with the list earned a higher score 15 times and a lower one eight times. With fresh readers the counts were seven and five. Most scores tied. In both trials much of the difference came from cases where only one editor proposed a change.
+
+Would looking at the two passages together help the writer tell what the caller needs to say?
+
+---
+
+## Checks
+
+Try `@Prose Standard - Naming a Concept - Part of the Sentence` on `@Review a Backlog Item Skill - The Steps - Advance One Stage`. Keep the freedom to change the name, category and readiness. Let `@Backlog Item Standard - One Card` say how to choose the name. Could adding a `@Concept Reference` leave the reader less to read?
+
+Then try sending a reader of `@Sync a Remote Machine Skill` to `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` for one short SSH `@Command`. Does the reader now owe the extra check on the server's shell?
