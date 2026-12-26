@@ -20,7 +20,7 @@ The TypeScript tools can get their paths from the files they read. That decision
 
 ## Impact
 
-At `b371d13f`, the card about what it means to commit a change disappeared. The readiness section of the backlog card now called `@The System Is Its Last Commit` still sent readers there until `9453bc3e`. We found no evidence that anyone followed the broken link.
+At `b371d13f`, the card about what it means to commit a change disappeared. The readiness section of `A The System Is Its Last Commit.mdai` still sent readers there until `9453bc3e`. We found no evidence that anyone followed the broken link.
 
 At `d0772dc0` the card about indexes sent us back to the merge proposal. We found a question the `@Mdai Linter` could not have raised. What tells us which part of a file we can reproduce?
 

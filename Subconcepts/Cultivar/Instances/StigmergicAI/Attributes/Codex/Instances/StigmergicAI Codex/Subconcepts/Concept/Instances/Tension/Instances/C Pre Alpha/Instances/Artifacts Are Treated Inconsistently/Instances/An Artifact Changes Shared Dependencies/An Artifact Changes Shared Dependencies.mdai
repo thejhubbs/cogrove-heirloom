@@ -42,7 +42,7 @@ A `@Grove` can fulfill the requirements of an `@Artifact` without changing its s
 
 ### A Shared Commit Stands on Its Own
 
-`@The System Is Its Last Commit` applies to the packages the shared work runs on. The `@Remote Quality Gate` installs the shared commit without the author's `@Artifact`s.
+Under `@Install Dependencies - Choosing Versions`, the shared commit gives the exact versions of the packages the work runs on. The `@Remote Quality Gate` installs the shared commit without the author's `@Artifact`s.
 
 ### Each Copy Meets Its Own Requirements
 
