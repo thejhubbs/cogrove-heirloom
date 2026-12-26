@@ -8,7 +8,7 @@ What identifies a `@Grove` across folders and commits, and what identifies the c
 
 ### Researched Status
 
-Copies tested
+Copy, rename and planting cases tested
 
 ### Understanding Status
 
@@ -16,7 +16,7 @@ Name and location understood
 
 ### Plan Status
 
-Compare planting and renaming
+Decide what carries over
 
 ### Work Status
 
@@ -48,11 +48,14 @@ Under `@Grove - Name`, a `@Work Grove` called `pocket` and its `@Grove - Primary
 
 ## The Collision
 
-Under `@Create a Grove - Steps - Source Commit` a clone and a newly planted application can start with the same files. At `@Create a Grove - Steps - Move Test` the new folder still holds `Recipe Book.mdai`.
+A clone and a newly planted application can start with the same files under `@Create a Grove - Steps - Source Commit`. At `@Create a Grove - Steps - Move Test` the new folder still holds `Recipe Book.mdai`.
 
-`@Rename a Grove Skill - The Steps - Inside the Grove` carries each `@Facet` of the application to its new name. In a trial move, a link to a heading in `Recipe Book Narrative.mdai` kept its old target until the move included that file too. An independent `@Concept` called Recipe Book Club also turns up in a name search. Its own folder tells us whose file it is.
+At `d0227dce` we tried both changes in a test tree. Recipe Book had a `@Narrative` and no `@Grove Charter`. A separate `@Concept` called Recipe Book Club linked to the Suppers section of the story.
 
-`@Create a Grove Skill - The Steps - Plant It` replaces the inherited `@Promise Facet` and settles the optional `@Grove Charter`. `@Sync a Grove Standard - The Application` leaves files named for the source with the source. What happens to its `@Narrative` at planting? What would tell a reader that Supper Book is a new application or the old one under a new name?
+1. `@Rename a Grove Skill - The Steps - Inside the Grove` carries each `@Facet` to the new name. We moved both files and updated their links. Recipe Book Club kept its name and its link opened Suppers in `Supper Book Narrative.mdai`.
+2. `@Create a Grove Skill - The Steps - Plant It` replaces the inherited `@Promise Facet` and settles the optional `@Grove Charter`. With just that change, `@System Probe` rejected `Recipe Book Narrative.mdai` in Supper Book. Removing the story cleared that error and broke the club's link.
+
+`@Sync a Grove Standard - The Application` leaves files named for the source with the source. At planting, which parts of the story belong to the new application? What should a reader of Recipe Book Club find there?
 
 ---
 
