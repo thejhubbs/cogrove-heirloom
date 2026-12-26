@@ -1,3 +1,9 @@
 # D Alpha
 
 ---
+
+### IDE Extension Builder
+
+Trace `@Install a CoGrove IDE Extension` from esbuild and `@vscode/vsce` to the finished package. Decide where building for the editor belongs. The working proposal gives the builder its own home outside `@IDE`. Leave installation and removal with `@IDE Extension Management`.
+
+Verify installation from a freshly built package and by third-party extension ID. Check removal for both.
