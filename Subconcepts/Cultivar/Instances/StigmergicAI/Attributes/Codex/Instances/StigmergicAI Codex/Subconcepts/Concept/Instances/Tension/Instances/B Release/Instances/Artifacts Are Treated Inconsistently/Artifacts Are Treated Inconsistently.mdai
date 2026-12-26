@@ -122,7 +122,13 @@ Repeat the checkout on a second `@Machine`. Try a folder with a draft and one wi
 
 `@Prepare an Agent` gives each `@Agent` the `@User Profile`. Under `@DaySteward Brief Standard - For The User`, an `@Agent` opens the Brief when the work calls for it. Anyone who receives all of `@Artifact History` with the profile can read earlier Briefs and the conversations kept there under `@DaySteward Correspondence Matter`.
 
-`@GroveHost Site - Password` already separates the choice to ask for a password from the password itself. `@When a Calendar Link Grants Access` tests the same distinction on a restore. `@Where DaySteward Keeps Its Sync State` asks which changes should come back together even when the same person may read them all.
+`@Where DaySteward Keeps Its Sync State` asks which changes should come back together even when the same person may read them all.
+
+### What a Reader Can Open
+
+We found no use that needs an `@Artifact` to hold a password, private key or sign-in token. `@GroveHost Site - Password` records whether to ask for a password. `@Remote Machine File Template - Instructions` asks where to find the key. Under `@DaySteward Feed Source - Address`, a public address can go in the file. If the address grants access, the file names its key in `@Env File`.
+
+A link can also arrive in a message. `@Sync a DaySteward RegisterBook Source Skill - The Steps - Response` asks for each selected message and note in full. If a message includes a password reset link, a reader of `@DaySteward Correspondence Matter` could follow it. If the link must stay out of history, `@DaySteward` has to leave it out when it copies the message. `@When a Calendar Link Grants Access` shows why removing it later leaves a copy within reach.
 
 ### What Belongs in Shared Work
 
