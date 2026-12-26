@@ -319,6 +319,20 @@ def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, 
 			assert found.sibling("Promise Facet").path == promise
 
 
+@pytest.mark.parametrize("name", ["Book", "book", "Book Charter"])
+def test_a_duplicate_stem_names_both_files_instead_of_trying_another_spelling(listing, name: str) -> None:
+	other = f"{_P_CODEX}/{name}/{name}.mdai"
+	listing(
+		f"{_P_CODEX}/Facet/Facet.mdai",
+		f"{_P_CODEX}/Facet/Variants/Charter/Charter.mdai",
+		f"{name}.mdai", other,
+	)
+	with pytest.raises(RuntimeError, match="multiple file paths") as error:
+		concept_py_module.Concept.parse(name)
+	assert f"'{name}.mdai'" in str(error.value)
+	assert other in str(error.value)
+
+
 def test_a_facet_argument_replaces_the_facet_the_value_names() -> None:
 	concept_py_module.forget_ecosystem()
 	promise_facet = concept_py_module.path_to_file("System Probe")

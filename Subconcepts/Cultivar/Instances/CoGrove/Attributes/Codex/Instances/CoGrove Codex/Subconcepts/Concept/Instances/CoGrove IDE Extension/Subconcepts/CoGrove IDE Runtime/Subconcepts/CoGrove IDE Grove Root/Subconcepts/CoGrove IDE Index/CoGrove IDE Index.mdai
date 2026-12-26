@@ -1,5 +1,5 @@
 # CoGrove IDE Index
 
-The file behind each name in a `@Grove`, from the application itself through every `@Cultivar`. Each stem leads to the `@System Probe - Record` from the last build of its `@CoGrove IDE Grove Root`.
+The file behind each name in a `@Grove`, from the application itself through every `@Cultivar`. Each unique stem leads to its `@System Probe - Record` from the last build of its `@CoGrove IDE Grove Root`. A shared stem has a list of competing paths.
 
 ---

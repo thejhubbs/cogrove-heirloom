@@ -46,7 +46,7 @@ None
 
 #### finding_count
 
-Total per-file findings across the `@Cultivar - Ecosystem`.
+Total per-file findings across the `@Grove`.
 
 #### findings_by_path
 
@@ -54,11 +54,11 @@ Total per-file findings across the `@Cultivar - Ecosystem`.
 
 #### stem_collisions
 
-Rule of `@Mdai Linter Standard - Ecosystem Rules`: every stem that more than one `@System Probe - Record` claims, leaving out each whose `facet` is `asset`, keyed by `@Cultivar` then paths.
+Each shared stem and the paths that claim it, as `@Concept Reference Py Module Wrapper - stem_collisions` returns them.
 
 #### hyphenated_stems
 
-Rule of `@Mdai Linter Standard - Ecosystem Rules`: every `@Promise Facet` stem containing a hyphen.
+Each `@Promise Facet` stem with a hyphen and its paths, as `@Concept Reference Py Module Wrapper - hyphenated_stems` returns them.
 
 #### concept_graph_problems
 

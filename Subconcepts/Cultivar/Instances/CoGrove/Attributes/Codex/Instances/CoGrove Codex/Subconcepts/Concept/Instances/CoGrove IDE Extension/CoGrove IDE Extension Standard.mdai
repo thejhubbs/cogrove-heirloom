@@ -6,6 +6,8 @@
 
 In a `.mdai` file, `@The User` can see what a `@Concept Reference` names without leaving the line, open it in one step, and write a new one by picking from what the `@Grove` holds.
 
+When several files claim a stem, hovering lists their paths. Navigation and completion offer the stem once it names a single file again.
+
 ### Hover
 
 Hovering over a `@Concept Reference` shows what it names (`@CoGrove IDE Hover`). One that names a file shows that file's `@Mdai Definition`. One that names an `@Mdai Heading` shows the `@Mdai Heading - Body` under it. If the `@Mdai Heading` is not found, or matches more than one, the hover shows the file's `@Mdai Definition` and says which of the two happened.
@@ -16,7 +18,7 @@ The stem of a `@Concept Reference` is a link, and the editor's go to definition 
 
 ### Completion
 
-While a `@Concept Reference` is being typed, the editor offers what can come next (`@CoGrove IDE Completion`). After the `@`, it offers each stem in the `@Grove`, with its `@Mdai Definition`. After each ` - `, it offers each `@Mdai Heading` one level below what is already typed.
+While a `@Concept Reference` is being typed, the editor offers what can come next (`@CoGrove IDE Completion`). After the `@`, it offers each unique stem in the `@Grove`, with its `@Mdai Definition`. After each ` - `, it offers each `@Mdai Heading` one level below what is already typed.
 
 ---
 

@@ -21,29 +21,23 @@ export class ConceptIndex {
 			if (systemProbeRecord.structural_error !== null) {
 				continue;
 			}
-			// `@Asset` filenames are tool-fixed (package.json, tsconfig.json,
-			// esbuild.js, ...) declared per `@Concept` in its `@Asset - Assets Table Section` — not
-			// `@Concept` identity claims, so two sharing one isn't a
-			// collision. Mirrors the same carve-out in `stem_collisions`
-			// (concept_reference_py_module).
+			// A tool fixes the filename of an `@Asset` such as package.json.
 			if (systemProbeRecord.facet === "asset") {
 				continue;
 			}
 			const stem = path.parse(systemProbeRecord.path).name;
-			const existing = next.get(stem);
-			if (existing) {
-				const bucket = collisionMap.get(stem);
-				if (bucket) {
-					bucket.push({ path: systemProbeRecord.path });
-				} else {
-					collisionMap.set(stem, [
-						{ path: existing.path },
-						{ path: systemProbeRecord.path },
-					]);
-				}
+			const collision = collisionMap.get(stem);
+			if (collision) {
+				collision.push({ path: systemProbeRecord.path });
 				continue;
 			}
-			next.set(stem, systemProbeRecord);
+			const existing = next.get(stem);
+			if (existing) {
+				next.delete(stem);
+				collisionMap.set(stem, [{ path: existing.path }, { path: systemProbeRecord.path }]);
+			} else {
+				next.set(stem, systemProbeRecord);
+			}
 		}
 		this.systemProbeRecords = next;
 		this.stemCollisions = Array.from(collisionMap.entries()).map(

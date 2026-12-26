@@ -28,4 +28,4 @@ list[quality_gate_py_module.Check]
 
 ### Mdai Linter
 
-`fast`. One pass of `@Mdai Linter Py Module Wrapper - lint_ecosystem` over the whole `@Cultivar - Ecosystem`. Each finding of a file is a `@Quality Gate - Finding` on its file and lines, with its code and severity. Each of `@Mdai Linter Standard - Ecosystem Rules` is a `@Quality Gate - Finding` on each file it names.
+`fast`. One pass of `@Mdai Linter Py Module Wrapper - lint_ecosystem` over the whole `@Grove`. Each finding of a file is a `@Quality Gate - Finding` on its file and lines, with its code and severity. Each of `@Mdai Linter Standard - Ecosystem Rules` is a `@Quality Gate - Finding` on each file it names. When files share a stem, the finding on each lists all their paths.

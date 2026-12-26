@@ -305,9 +305,7 @@ bool
 
 ## stem_collisions
 
-Stem uniqueness across the `@Cultivar - Ecosystem`: every stem that more than one non-`asset` `@System Probe - Record` shares, keyed by `@Cultivar` then paths.
-
-Each `@System Probe - Record` with `facet: asset` is excluded — `@Asset` filenames are not `@Concept` identity claims.
+Each stem that more than one file in the `@Grove` claims maps to all its paths in sorted order. The tool that uses an `@Asset` fixes its filename, so that file makes no claim on the stem.
 
 ### Use
 
@@ -333,13 +331,13 @@ list[dict]
 
 #### Type
 
-dict[str, dict[str, list[str]]]
+dict[str, list[str]]
 
 ---
 
 ## hyphenated_stems
 
-No-dash check across the `@Cultivar - Ecosystem`: every `@Promise Facet` stem containing a hyphen, keyed by `@Cultivar` then paths.
+Each `@Promise Facet` stem containing a hyphen maps to its paths in the `@Grove` in sorted order.
 
 ### Use
 
@@ -365,7 +363,7 @@ list[dict]
 
 #### Type
 
-dict[str, dict[str, list[str]]]
+dict[str, list[str]]
 
 ---
 

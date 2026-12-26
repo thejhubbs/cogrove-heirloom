@@ -314,12 +314,19 @@ def path_to_concept(stem: str) -> Path:
 
 
 def path_to_file(stem: str) -> Path:
+	path = _file_for_stem(stem)
+	if path is None:
+		raise RuntimeError(f"no file found for stem {stem!r}")
+	return path
+
+
+def _file_for_stem(stem: str) -> Path | None:
 	matches = [
 		line for line in py_lib_py_module.listed_paths(f"{stem}.*")
 		if Path(line).stem == stem
 	]
-	if len(matches) == 0:
-		raise RuntimeError(f"no file found for stem {stem!r}")
+	if not matches:
+		return None
 	if len(matches) > 1:
 		raise RuntimeError(
 			f"multiple file paths for stem {stem!r} (stem collision?): {matches}"
@@ -465,11 +472,9 @@ def _identity_from_stem(
 			raise RuntimeError(f"{path.name!r} belongs to {owner!r}, expected {name!r}")
 		return name, facet, path
 
-	# Exact stem hit first — `@Promise Facet` or already-compound `@Facet` filename.
-	try:
-		path = path_to_file(stem)
-	except RuntimeError:
-		path = None
+	# Try another spelling only when the exact stem is absent. A collision
+	# already tells the caller which paths need attention.
+	path = _file_for_stem(stem)
 
 	if path is not None:
 		parent_name = _folder_name(path.parent)
@@ -526,11 +531,8 @@ def _identity_from_stem(
 			facet = suf.lstrip(" ")
 			if prefix in promise_facet_stems:
 				file_stem = prefix if facet == _DEFAULT_FACET else f"{prefix} {facet}"
-				try:
-					path_to_file(file_stem)
-				except RuntimeError:
-					continue
-				viable.append((prefix, facet))
+				if _file_for_stem(file_stem) is not None:
+					viable.append((prefix, facet))
 		seen = set()
 		unique = []
 		for item in viable:

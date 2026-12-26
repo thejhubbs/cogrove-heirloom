@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
 import io
 import re
@@ -341,47 +342,27 @@ def is_concept_name_shape(name: str) -> bool:
 # Resolution over each `@System Probe - Record`
 # ---------------------------------------------------------------------------
 
-def stem_collisions(
-	system_probe_records: list[dict],
-) -> dict[str, dict[str, list[str]]]:
-	by_stem_cultivar: dict[str, dict[str, list[str]]] = {}
-	for system_probe_record in system_probe_records:
-		# An `@Asset` keeps the name its tool fixes (`package.json`,
-		# `tsconfig.json`, `esbuild.js`, ...), declared in the
-		# `@Asset - Assets Table Section` of its `@Concept`. Its stem is no
-		# `@Concept` identity claim, so two that share one do not
-		# collide -- only a stem that comes from a `@Promise Facet` or another
-		# `@Facet` can.
-		if system_probe_record.get("facet") == "asset":
-			continue
-		stem = Path(system_probe_record["path"]).stem
-		by_stem_cultivar.setdefault(stem, {}).setdefault(system_probe_record["cultivar"], []).append(
-			system_probe_record["path"]
-		)
-	return {
-		stem: {cultivar: sorted(paths) for cultivar, paths in sorted(cultivars.items())}
-		for stem, cultivars in sorted(by_stem_cultivar.items())
-		if sum(len(paths) for paths in cultivars.values()) > 1
-	}
+def _paths_by_stem(paths: Iterable[str]) -> dict[str, list[str]]:
+	by_stem: dict[str, list[str]] = {}
+	for path in paths:
+		by_stem.setdefault(Path(path).stem, []).append(path)
+	return {stem: sorted(paths) for stem, paths in sorted(by_stem.items())}
 
 
-def hyphenated_stems(
-	system_probe_records: list[dict],
-) -> dict[str, dict[str, list[str]]]:
-	by_stem_cultivar: dict[str, dict[str, list[str]]] = {}
-	for system_probe_record in system_probe_records:
-		if system_probe_record.get("facet") != "promise_facet":
-			continue
-		stem = Path(system_probe_record["path"]).stem
-		if "-" not in stem:
-			continue
-		by_stem_cultivar.setdefault(stem, {}).setdefault(system_probe_record["cultivar"], []).append(
-			system_probe_record["path"]
-		)
-	return {
-		stem: {cultivar: sorted(paths) for cultivar, paths in sorted(cultivars.items())}
-		for stem, cultivars in sorted(by_stem_cultivar.items())
-	}
+def stem_collisions(system_probe_records: list[dict]) -> dict[str, list[str]]:
+	# A tool fixes the filename of an `@Asset` such as package.json.
+	# Only the other files claim names in this `@Grove`.
+	by_stem = _paths_by_stem(
+		record["path"] for record in system_probe_records if record.get("facet") != "asset"
+	)
+	return {stem: paths for stem, paths in by_stem.items() if len(paths) > 1}
+
+
+def hyphenated_stems(system_probe_records: list[dict]) -> dict[str, list[str]]:
+	by_stem = _paths_by_stem(
+		record["path"] for record in system_probe_records if record.get("facet") == "promise_facet"
+	)
+	return {stem: paths for stem, paths in by_stem.items() if "-" in stem}
 
 
 def rewrite_concept_references(text: str, *, renames: dict[str, str]) -> tuple[str, int]:
