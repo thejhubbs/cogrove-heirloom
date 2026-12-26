@@ -52,7 +52,7 @@ Two copies of the same commit can hold different `@Artifact`s, as in `@What Is a
 
 ## The Collision
 
-`@Artifacts Are Treated Inconsistently - Missing Promise - Decision` covers reproducing a setup from both histories. A clone of the `@Grove` alone can receive a package requirement through the shared lockfile without receiving the `@Artifact` that declared it.
+To reproduce a setup under `@Install a Grove - Body - The Same Setup`, `@The User` brings both histories. A clone of the `@Grove` alone still gets the shared lockfile, including any requirement declared only in an `@Artifact`.
 
 At `8793aae2`, the shared work required Uvicorn `>=0.54,<1` and locked `0.54.0`. We tried the same commit with and without an extra declaration of `>=0.54,<0.55` in an `@Artifact`. Both ranges admit the chosen version.
 

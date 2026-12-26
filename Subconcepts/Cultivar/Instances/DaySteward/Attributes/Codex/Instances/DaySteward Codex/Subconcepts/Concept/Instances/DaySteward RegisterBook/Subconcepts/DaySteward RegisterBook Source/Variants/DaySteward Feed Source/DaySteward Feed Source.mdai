@@ -14,6 +14,12 @@ A calendar feed published by its owner at an address supplies only `@DaySteward 
 
 An address that grants access to a private calendar belongs in `@Env File`. The source names its key under `Address` as `env:DAYSTEWARD_REGISTERBOOK_SOURCE_<NAME>`. A public address can go directly under `Address`. The reader keeps each address out of its output.
 
+### Recovering Preferences
+
+Replacing an address with a key leaves the address in earlier commits of `@Artifact History`. Anyone who has those commits can still use the link while it grants access.
+
+`@Artifact History - A Restore` brings back the old address with the preferences. To recover just the preferences, use `@Mdai File Py Module Wrapper - MdaiFile - get_mdai_heading` to show the `@Agent` only the `DaySteward Calendar Preferences` section of the earlier version. Copy that section into the current source, keeping its address and `@DaySteward RegisterBook Source - Sync State`.
+
 ---
 
 ## Reading

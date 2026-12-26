@@ -1,6 +1,6 @@
 # Where DaySteward Keeps Its Sync State
 
-Should DaySteward's progress through a source be saved and restored with that source's preferences?
+When `@The User` restores a source's preferences, where should `@DaySteward` resume reading?
 
 ---
 
@@ -44,15 +44,15 @@ A sync can use the last committed preferences while `@The User` works on the nex
 
 ### A Read Can Pick Up Where It Left Off
 
-If a message arrives during a read, the next read must still find it. DaySteward needs to remember when the last successful read began.
+If a message arrives during a read, the next read must still find it. `@Sync a DaySteward RegisterBook Source Skill - The Steps - Read the Source` starts with messages from the beginning of the last successful read.
 
 ---
 
 ## The Collision
 
-`@Artifacts Are Treated Inconsistently - Missing Promise - Decision` separates recovering a setup from recovering the rows in `@GroveDb`. When the preferences travel without the events, where should the record of the last successful read go?
+Following `@Install a Grove - Body - The Same Setup` brings back the preferences and the time of the last successful read. Recovering the events takes a separate step under `@GroveDb Data - Database Location`.
 
-Under Sync State in `DaySteward RegisterBook Source.mdai`, DaySteward saves the start of a read, the last successful read and the last error beside the preferences. In `DaySteward RegisterBook Source Py Module.py`, `read_began` and `read_closed` each commit to `@Artifact History`. At the usual four-hour interval a source can gain twelve commits a day with no change of preference.
+`@DaySteward RegisterBook Source - Sync State` keeps the start of a read, the last successful read and the last error beside the preferences. `@DaySteward RegisterBook Source Py Module Wrapper - read_began` and `@DaySteward RegisterBook Source Py Module Wrapper - read_closed` each commit to `@Artifact History`. At the usual four-hour interval a source can gain twelve commits a day with no change of preference.
 
 `@Artifact History - How an Artifact Reaches It - Through Its Writer` leaves another author's edit alone. DaySteward checks the whole file, so an edit to a description can prevent the next read from starting.
 
@@ -70,4 +70,4 @@ One proposal keeps the read times and the last error in `@GroveDb` under the sou
 
 Try an edit during a read and a restore after it. Can the writer finish the edit and DaySteward finish the read without either committing the other's work? Can someone deliberately repeat an earlier read?
 
-Follow the source through setup, a failed read, the next Brief and deletion. Check the saved error against `@When a Calendar Link Grants Access`. Try the same unfinished edit on a suggested reply and on the Brief itself.
+Follow the source through setup, a failed read, the next Brief and deletion. With a missing key or a failed fetch, can the saved error identify the feed and keep its address out of the message as `@DaySteward Feed Source - Address` requires? Try the same unfinished edit on a suggested reply and on the Brief itself.
