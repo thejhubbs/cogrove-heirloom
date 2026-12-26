@@ -1,6 +1,6 @@
 # The Grove Root as a Concept Folder
 
-Can a `@Grove` run a `@Py Script` of its own beside its `@Promise Facet`?
+Which parts of its work can a `@Grove` keep beside its `@Promise Facet` and count on using there?
 
 ---
 
@@ -8,15 +8,15 @@ Can a `@Grove` run a `@Py Script` of its own beside its `@Promise Facet`?
 
 ### Researched Status
 
-Tested both locations
+Tested through a scheduled run
 
 ### Understanding Status
 
-Discovery differs by tool
+The tools search different places
 
 ### Plan Status
 
-One case to decide
+Trying a rule for ownership
 
 ### Work Status
 
@@ -24,17 +24,19 @@ Investigating
 
 ### Status Holds Until
 
-Where would we tell the author of Recipe Book to put the script that prints its recipes? What should work there?
+Recipe Book prints two copies every Sunday. Now it needs one copy per guest. Does the rule belong somewhere else once it takes code to count the guests?
 
 ---
 
 ## Missing `@Promise`
 
+When a `@Facet` earns its place on the application, whoever uses that `@Facet` can count on it working there as it would on any other `@Concept`.
+
 ### Decision
 
 For `@The User` the `@Orchard` on a `@Machine` starts the recursion. Each `@Grove` is a `@Concept` that carries the tools to check its own tree and can change them itself.
 
-`@Grove Standard - Named Files` gives the application its ordinary `@Promise Facet`, `@Charter` and other `@Facet`s. `@What Is a Grove` follows the application into another copy.
+`@Grove Standard - Named Files` gives the application its ordinary `@Promise Facet`, `@Charter` and other `@Facet`s.
 
 ---
 
@@ -42,34 +44,50 @@ For `@The User` the `@Orchard` on a `@Machine` starts the recursion. Each `@Grov
 
 ### A File Sits With What It Serves
 
-Under `@Facet - Body` any `@Concept` can carry any `@Facet`. A `@Narrative` beside `Recipe Book.mdai` belongs to Recipe Book.
+Under `@Facet - Body` any `@Concept` can carry any `@Facet`. Under `@Facet Standard - A Facet a Cultivar Defines` the `@Cultivar` that defines a `@Facet` finds each file that plays it wherever the file sits.
 
-### A Command Has to Be Found
+### What Travels With a Package
 
-`@Py CLI Py Module Wrapper - discover_py_cli_commands` looks for a `@Py Script Wrapper` inside each `@Cultivar`. It takes the executable from the same folder.
+Whoever takes a `@Cultivar` into another application can tell from `@Cultivar - Uses` which other packages to bring. One import in one file can add a package to that list.
 
 ---
 
 ## The Collision
 
-At `bf70a243` we gave Recipe Book these files in a test copy.
+In test copies of `5a0d3a5d` we gave Recipe Book a `@Cron Schedule` beside `Recipe Book.mdai`. `@GroveCron Tick Py Module Wrapper - discover_schedules` found the Sunday job under Recipe Book in every copy. We ran one `@GroveCron Tick` with that job alone.
 
-| File | What `@System Probe` found |
-| --- | --- |
-| `Recipe Book.mdai` | The application's `@Promise Facet` |
-| `Recipe Book Py Script Wrapper.mdai` | The application's `@Py Script Wrapper` |
-| `Recipe Book Py Script.py` | An unclaimed file |
+### The Same Order in Two Places
 
-Inside a `@Cultivar` we gave Print Recipes the same three roles. All three files were recognized. `@Py CLI` found only `print_recipes_py_script`. Even if `@System Probe` recognized the other script, the command would still be missing.
+Recipe Book asked for `print_recipes_py_script --copies 2` every Sunday at 5 pm. With the Print Recipes `@Workflow` under Recipes in the Kitchen `@Cultivar`, the command returned “Pea soup” twice.
 
-Which parts of the application can the author put directly in its folder and count on using there?
+With the same files under `Workflows/Print Recipes/` at the root, `@System Probe` left the whole `@Workflow` unclaimed. The same Sunday job failed because `@Py CLI` knew no such command.
+
+### A Script of the Application's Own
+
+We left the `@Py Module` in Kitchen and gave Recipe Book a `@Py Script` of its own. Running `Recipe Book Py Script.py` by filename with `--copies 2` returned “Pea soup” twice.
+
+Under `@System Probe - Root File` only the named `.mdai` files qualified as the application's own files. `@System Probe` recognized the `@Py Script Wrapper` and asked for an `@Asset` row for the script.
+
+We tried the row. The structural error disappeared and the file counted as an `@Asset`. The Sunday job still failed. `@Py CLI Py Module Wrapper - discover_py_cli_commands` looks for wrappers only inside each `@Cultivar`, so `@Py CLI` knew no command named `recipe_book_py_script`.
+
+### Who Chooses How Many Copies?
+
+The reviewing `@Agent` would keep the printer in Kitchen and the Sunday order on Recipe Book. Another book can take the printer without taking the order. The distinction matters to `@What Is a Grove` when planting a new application from Recipe Book.
+
+Suppose Recipe Book gets the guest list from a second `@Cultivar`. If Kitchen imports the guest list, even a book that always prints one copy has to bring both packages. If Recipe Book counts the guests itself, where can it run that code? Does this rule alone meet `@Cultivar Standard - New Cultivar Threshold`?
 
 ---
 
 ## Checks
 
-Try loading a module. In earlier trials `@Py Module - Resolver` and `@Ts Module - Resolver` each found only the module inside a `@Cultivar`.
+### A Setting for This Copy
 
-Try giving the printer a setting with its own `@Artifact History`. The ignore rule covers `Artifacts/House Copy/House Copy.mdai` at the root. `@Py Lib Py Module Wrapper - is_artifact_path` recognized that path only inside a `@Cultivar`. A `@Workflow` under `Workflows/Pack a Lunch/` at the root also went unclaimed.
+We tried keeping the number in `Artifacts/House Copy/House Copy.mdai`. At the root and under the root's Print Recipes `@Workflow`, `@Commit a Writeset` refused the ignored file. Neither history held it. Under Print Recipes in Kitchen, the file reached `@Artifact History` alone. `@Py Lib Py Module Wrapper - is_artifact_path` looks for the collector inside a `@Cultivar`.
 
-When following children, keep the two steps in `@Concept Standard - Record Path`. The thirteen packages had `@Cultivar` as parent. Following `Attributes/Codex/Instances/` inside `@CoGrove` finds just `@CoGrove Codex`. Asking for every `@Instance` of `@Codex` also finds `@AIC Codex`.
+### A Module by Name
+
+Only the copy inside Kitchen supplied an import under `@Py Module - Resolver` and an entry in the map under `@Ts Module - Resolver`. At the root `@System Probe` reported each `@Executable Module Wrapper` as missing its partner even with the source beside it.
+
+### Finding a Child
+
+Keep the two steps in `@Concept Standard - Record Path`. Each package had `@Cultivar` as parent. Following `Attributes/Codex/Instances/` inside `@CoGrove` finds just `@CoGrove Codex`. Asking for every `@Instance` of `@Codex` also finds `@AIC Codex`.
