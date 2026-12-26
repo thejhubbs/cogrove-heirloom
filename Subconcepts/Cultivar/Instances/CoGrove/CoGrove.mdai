@@ -16,7 +16,7 @@ The `@Cultivar` that defines `@The System`, from the `@Orchard` down to each `@C
 
 ### Each `@Cultivar` Is a Bounded Whole
 
-A `@Cultivar` is understood on its own, carried from one `@Grove` to another as a unit, and assumed working until its own work calls. What it holds serves one purpose, and each other `@Cultivar` it uses, it declares.
+A `@Cultivar` can be understood on its own and carried from one `@Grove` to another as a unit. The rest of the `@Grove` can work from its `@Promise`s. Everything it holds serves one purpose, and it declares each other `@Cultivar` it uses.
 
 ### The Structure Describes Itself
 
