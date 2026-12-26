@@ -34,13 +34,13 @@ In the `synced` and `unfinished` results, `was` identifies the local commit befo
 
 `landings` lists the `commit` and `title` of each incoming `@Landing`, newest first. `versions` lists the tags of the `@Release`s that the `@Heirloom - Channel` passed, oldest first, and is empty if the update crossed no `@Release`.
 
-`stranded_artifacts` lists each `Artifacts/` folder left on disk where the update removed all tracked files. `artifacts_wanted` lists each `@Artifact` that `@The System` names but the updated `@Heirloom` lacks. Each path in `artifacts_wanted` is relative to the root of the `@Heirloom`. If a template could not be read, `artifacts_wanted` is empty and `artifacts_error` explains why.
+`stranded_artifacts` lists each `Artifacts/` folder left on disk where the update removed all tracked files. `artifacts_wanted` lists each `@Artifact` that `@The System` names but the updated `@Heirloom` lacks. Each path in `artifacts_wanted` is relative to the root of the `@Heirloom`. If the installer could not report the list or read a template, `artifacts_wanted` is empty and `artifacts_error` explains why.
 
 The `steps` field follows `@Install What Arrived Py Script Wrapper - Returns`. Each `command_line` runs in the `@Heirloom`.
 
 `findings` lists the `name`, `status` and `detail` of each check from `@Check a Grove` that is new or changed after the `@Heirloom - Channel` advances and whose status is not `ok`. If the checks did not run before the update, `findings` includes every check whose status is not `ok`.
 
-`left_changed` lists each tracked file a step left changed. Changes to tracked files would block the next sync.
+`left_changed` lists each tracked file still changed after installation. Changes to tracked files would block the next sync.
 
 ---
 

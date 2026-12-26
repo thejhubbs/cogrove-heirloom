@@ -12,7 +12,9 @@ Put what new work brought into a `@Grove` to use there, so that the `@Grove` run
 
 ## One Owner
 
-Each `@Workflow` that brings work into a `@Grove` leaves installation to `@Install What Arrived`. Each `@Concept` keeps its own steps beside the work they apply to.
+After an update, the caller knows what changed. The commit that arrived knows how to install it. `@Bring Staging In`, `@Sync a Grove` and `@Sync Heirloom` run `pycli install_what_arrived_py_script` without options in the updated `@Grove`. That copy chooses the steps, their order and their arguments.
+
+Each `@Concept` keeps its own steps beside the work they apply to.
 
 ---
 
@@ -49,3 +51,5 @@ Since `@Install What Arrived` calls `install()` on every arrival, each `@Concept
 ## What Is Left Is Said
 
 Nothing that arrived is taken back when a step fails. A step that failed, or that was held back for an `@Agent` to judge, is reported with its reason and the `@Py CLI - Command - Line` that takes it.
+
+If the installer cannot start or cannot give a usable report, the caller keeps the result of the update and names `pycli install_what_arrived_py_script` as the step to retry. Repeating the update can tell us the files are current while installation is still unfinished.

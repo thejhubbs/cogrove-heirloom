@@ -59,12 +59,7 @@ def _edit_readme(side: Path) -> None:
 	_commit_all(side, message="staging")
 
 
-# What runs once work has arrived, in order.
-_ARRIVAL = [
-	"install_dependencies_py_script",
-	"install_what_arrived_py_script",
-	"check_a_grove_py_script",
-]
+_ARRIVAL = "install_what_arrived_py_script"
 
 
 class _Install:
@@ -76,6 +71,7 @@ class _Install:
 		self.fails: str | None = None
 
 	def run_py_script(self, name: str, *, root: Path, args=(), python=None) -> dict:
+		assert name == _ARRIVAL and args == ()
 		with grove_version_control_py_module.merge_turn(root=root) as free:
 			pass
 		self.runs.append(
@@ -89,11 +85,11 @@ class _Install:
 		)
 		for rel, text in self.writes.items():
 			_write(root, rel=rel, text=text)
-		if self.fails is not None and name == _ARRIVAL[0]:
+		if self.fails is not None:
 			raise bring_staging_in_py_module.install_what_arrived_py_module.create_a_grove_py_module.CreateAGroveError(
 				f"{name} failed in {root}: {self.fails}"
 			)
-		return {"mode": "lock"}
+		return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}], "findings": []}
 
 
 @pytest.fixture
@@ -142,8 +138,8 @@ def test_a_folder_with_no_commit_of_its_own_fast_forwards(
 	assert result["fast_forward"] is True
 	assert _head(grove) == _head(grove, ref="staging")
 	assert result["changed"] == ["concepts/alpha.txt"]
-	assert [run["name"] for run in install.runs] == _ARRIVAL
-	assert [step["state"] for step in result["steps"]] == ["done", "done"]
+	assert [run["name"] for run in install.runs] == [_ARRIVAL]
+	assert [step["step"] for step in result["steps"]] == ["oven"]
 	assert result["left_changed"] == []
 
 
@@ -156,8 +152,7 @@ def test_what_arrived_is_installed_once_the_merge_has_concluded_and_within_the_t
 	assert result["status"] == "brought_in"
 	assert result["fast_forward"] is False
 	assert install.runs == [
-		{"name": name, "root": grove, "merge_open": False, "turn_held": True, "head": result["head"]}
-		for name in _ARRIVAL
+		{"name": _ARRIVAL, "root": grove, "merge_open": False, "turn_held": True, "head": result["head"]}
 	]
 
 
@@ -173,7 +168,7 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 	assert result["ok"] is False
 	assert "\n" not in result["reason"]
 	assert "No matching distribution for seedlib==2.0" in result["reason"]
-	assert "`pycli install_dependencies_py_script`" in result["reason"]
+	assert f"`pycli {_ARRIVAL}`" in result["reason"]
 	assert result["left_changed"] == ["README.md"]
 	# What was brought in stays, merged and committed.
 	assert result["changed"] == ["concepts/alpha.txt"]
@@ -182,7 +177,7 @@ def test_an_install_that_fails_is_reported_and_what_was_brought_in_stays(
 	assert not version_control_py_module.merge_in_progress()
 
 
-def test_what_the_install_left_uncommitted_is_named_and_nothing_of_anyone_elses(
+def test_only_paths_that_became_uncommitted_during_the_install_are_named(
 	grove: Path, install: _Install
 ) -> None:
 	_on_staging_branch(grove, change=lambda side: _add_concept(side, name="alpha"))
@@ -244,7 +239,7 @@ def test_an_authored_conflict_opens_nothing_unasked(grove: Path, install: _Insta
 	# A concluded open merge is installed as one concluded at once is.
 	assert [(run["merge_open"], run["turn_held"], run["head"]) for run in install.runs] == [
 		(False, True, concluded["head"])
-	] * len(_ARRIVAL)
+	]
 
 
 def test_a_later_landing_does_not_change_what_the_reviewed_merge_brings_in(

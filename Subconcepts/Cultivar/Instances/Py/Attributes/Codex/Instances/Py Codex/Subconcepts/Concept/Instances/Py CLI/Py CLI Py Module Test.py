@@ -258,6 +258,8 @@ def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> 
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
 	assert py_entry.main(["install_dependencies_py_script"]) == 0
+	assert py_entry.main(["install_what_arrived_py_script"]) == 0
+	assert py_entry.main(["install_what_arrived_py_script", "--concepts"]) == 1
 
 
 def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypatch) -> None:

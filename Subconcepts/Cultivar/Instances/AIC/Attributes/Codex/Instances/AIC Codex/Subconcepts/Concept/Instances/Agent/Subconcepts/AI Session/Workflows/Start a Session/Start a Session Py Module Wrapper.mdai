@@ -12,7 +12,7 @@ import start_a_session_py_module
 
 ## start_a_session
 
-Run `@Bring Staging In` in the `@Grove - Primary` on the `@Dev Branch`. Then run `collect_problems` in a new process, so that it reads the code that arrived.
+Run `@Bring Staging In` in the `@Grove - Primary` on the `@Dev Branch`. Then run `## read_after_update` in a new process. If that process cannot run, read `@Start a Session Skill` directly from the latest commit and include a warning. The result of the update stays in the report.
 
 ### Use
 
@@ -57,3 +57,23 @@ collect_problems()
 #### Type
 
 list[str]
+
+---
+
+## read_after_update
+
+Collect the problems and read `@Start a Session Skill` at the commit this call started with.
+
+### Use
+
+```
+read_after_update()
+```
+
+### Returns
+
+`problems` holds the lines from `## collect_problems`. The `files` field holds `@Start a Session Skill` by name. If the instructions cannot be read, `problems` includes a warning and `files` is omitted.
+
+#### Type
+
+dict

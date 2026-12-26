@@ -101,7 +101,9 @@ The dispatched file's exit code, forwarded verbatim. Exit 1 with a message on st
 
 The launcher reads `py_entry.py` at that commit. The first line `# Grove Python entry 1` identifies a file that supplies `start`. Call it with the working folder (`root`), full commit id (`commit`), starting directory (`cwd`) and remaining arguments (`argv`).
 
-The entry makes a separate copy of the regular files of the commit under `.cache/pycli/<run>/<commit>/`. It uses the working folder’s `.venv/bin/python` when present. Without it, only `operating_system_py_script`, `install_dependencies_py_script` and `check_a_grove_py_script` can run on the launcher’s Python. The copy’s `.python-version` sets the minimum version.
+The entry makes a separate copy of the regular files of the commit under `.cache/pycli/<run>/<commit>/`. It uses the working folder’s `.venv/bin/python` when present. The copy’s `.python-version` sets the minimum version.
+
+When `.venv` is missing, the launcher’s Python can run `operating_system_py_script`, `install_dependencies_py_script`, `check_a_grove_py_script` and `install_what_arrived_py_script`. The last of these takes no arguments until `@Install Dependencies` creates the environment. The `--concepts` step needs the installed packages.
 
 Running `python py_entry.py` directly opens the saved file and its neighbors. Only the launcher reads the committed entry before any code of the chosen `@Grove` runs.
 
@@ -123,7 +125,7 @@ The launcher waits for the `@Py Script` or `@Py Service` to exit before removing
 
 Each new `## Command` begins at `## Grove Resolution`, even when both calls work in the same folder. Give the launcher the destination. A commit made since the caller started is already available there. The caller keeps using its own version.
 
-When the caller waits, `@Py CLI Py Module Wrapper - run_command` runs `python -I` on the caller’s copy of `pycli_launcher.py` in the destination folder. It clears the caller’s Python import path first. `@Create a Grove Py Module Wrapper - run_py_script` uses this for each step of `@Install What Arrived` after a merge.
+When the caller waits, `@Py CLI Py Module Wrapper - run_command` runs `python -I` on the caller’s copy of `pycli_launcher.py` in the destination folder. It clears the caller’s Python import path first. `@Create a Grove Py Module Wrapper - run_py_script` uses this to start `@Install What Arrived` after a merge. Under `@Install What Arrived - One Owner`, that new call chooses the steps.
 
 A start that can outlive the caller needs a lasting path. `@Install Dependencies - Virtualenv` puts the launcher beside the Python of that `@Grove`. Start it from the `@Grove` `@Folder - Root`.
 

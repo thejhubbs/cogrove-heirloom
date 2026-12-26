@@ -68,14 +68,46 @@ def collect_problems() -> list[str]:
 		return hook.gather(report_error=_warning)
 
 
-def _raised_problems() -> list[str]:
-	# This process loaded its code before the update. A new one reads the code that arrived.
+def read_after_update() -> dict:
+	# The warnings and instructions belong to the same call, after the update.
+	problems = collect_problems()
+	report: dict = {"problems": problems}
 	try:
-		return create_a_grove_py_module.run_py_script(
+		files = py_lib_py_module.CommittedFiles()
+		skill = files.named("Start a Session Skill.mdai")
+		report["files"] = {skill.stem: files.read_text(skill)}
+	except (OSError, ValueError, RuntimeError) as exc:
+		problems.append(f"Reading `@Start a Session Skill` failed: {_said(exc)}")
+	return report
+
+
+def _raised_problems() -> dict:
+	try:
+		report = create_a_grove_py_module.run_py_script(
 			_PY_SCRIPT, root=py_bootstrap.GROVE_FOLDER_ROOT, args=(_PROBLEMS_FLAG,)
-		)["problems"]
+		)
+		if not isinstance(report.get("problems"), list):
+			raise ValueError("missing problems")
+		return report
 	except Exception as exc:
-		return [f"Collecting the problems each `@Concept` raises failed: {_said(exc)}"]
+		return _without_new_process(exc)
+
+
+def _without_new_process(exc: Exception) -> dict:
+	# A broken install can keep the new process from starting. The skill
+	# explaining how to settle it is still available through `@Version Control`.
+	problems = [f"Collecting the problems each `@Concept` raises failed: {_said(exc)}"]
+	try:
+		commit = version_control_py_module.current_commit()
+		paths = version_control_py_module.tracked_paths(commit=commit)
+		path, = (p for p in paths if Path(p).name == "Start a Session Skill.mdai")
+		text = version_control_py_module.text_at(path, commit=commit)
+		if text is None:
+			raise FileNotFoundError(path)
+		return {"problems": problems, "files": {Path(path).stem: text}}
+	except (OSError, ValueError, RuntimeError) as failed:
+		problems.append(f"Reading `@Start a Session Skill` failed: {_said(failed)}")
+		return {"problems": problems}
 
 
 def _tend_folder(payload: dict, *, warnings: list[str]) -> None:
@@ -120,12 +152,8 @@ def start_a_session() -> dict:
 			report["tended_codebases"] = codebases
 	except OSError as exc:
 		warnings.append(f"Reading each `@Tended Codebase` failed: {_said(exc)}")
-	warnings.extend(_raised_problems())
-	# A broken install must still leave the caller the result of the merge.
-	try:
-		files = py_lib_py_module.CommittedFiles()
-		skill = files.named("Start a Session Skill.mdai")
-		report["files"] = {skill.stem: files.read_text(skill)}
-	except (OSError, ValueError, RuntimeError) as exc:
-		warnings.append(f"Reading `@Start a Session Skill` failed: {_said(exc)}")
+	updated = _raised_problems()
+	warnings.extend(updated["problems"])
+	if "files" in updated:
+		report["files"] = updated["files"]
 	return {"warnings": warnings, **report} if warnings else report
