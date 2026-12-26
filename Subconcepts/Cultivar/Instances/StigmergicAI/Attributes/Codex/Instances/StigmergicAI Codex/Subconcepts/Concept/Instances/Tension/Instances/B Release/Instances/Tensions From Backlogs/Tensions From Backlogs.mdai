@@ -98,7 +98,7 @@ Try again with a system the design can do without. Under `@Tension Standard - On
 
 ### What One Pass Can Settle
 
-Given only the call in `@Review a Tension Skill Wrapper` and `@Naming a Concept Without Depending on Its Cultivar`, a reviewer explained how `@StigmergicAI` settled the question in the title. At `3d4fb15d` the reviewer kept the card for a different question already in its opening line.
+At `3d4fb15d` a reviewer given only the call in `@Review a Tension Skill Wrapper` and a card found that `@StigmergicAI` already let the card name work in any `@Cultivar`. The reviewer tried the other direction. Looking up the TypeScript check led to a passage about Vitest. Looking up its wrapper found the decision about the editor map. `@The System Digest - What to Read Before You Work` now covers both.
 
 `@What One Pass Leaves for the Next - Checks` compares what different instructions leave for the next reader.
 
@@ -106,7 +106,7 @@ Given only the call in `@Review a Tension Skill Wrapper` and `@Naming a Concept 
 
 `@Direction Is Undervalued` asks how the `@Charter` and `@Grove Maturity` should guide the choice of work. Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` will the next reader still need?
 
-`@Names on a Tension Card` asks what a name still means when the work changes. Can a reader starting at the affected `@Concept` find the decision that bears on the change?
+`@Names on a Tension Card` asks what a name still means when the work changes.
 
 `@Work Tasks Outside the Backlog` shows where the `@New Cultivar Form` still uses `@Work Task` even if the backlog goes. Does a plan on a card need the same detail?
 

@@ -34,7 +34,7 @@ To find a file by its stem, run `pycli system_probe_py_script --name-glob "<Stem
 
 Before working with a `@Cultivar`, read its `@Promise Facet` and any `@Charter` and `@Cultivar - Instance Digest` it carries. Start with what the package is for and how it serves this application.
 
-Before changing a file, read the other files in its `@Concept - Folder`.
+Before changing a file, read the other files in its `@Concept - Folder`. Look for any `@Tension` that names a file in that folder.
 
 Then find the `@Facet` of the file you plan to change. Read the `@Promise Facet` of that `@Facet` and the files beside the `@Promise Facet` to learn how to write a file of that kind.
 
