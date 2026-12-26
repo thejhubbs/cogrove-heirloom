@@ -1,6 +1,6 @@
 # Generated Files in a Merge
 
-A merge preserves every choice it cannot reproduce from the inputs the authors have settled.
+A merge keeps the authors' choices even when a tool wrote the file.
 
 ---
 
@@ -8,15 +8,15 @@ A merge preserves every choice it cannot reproduce from the inputs the authors h
 
 ### Researched Status
 
-High
+Very High
 
 ### Understanding Status
 
-Moderate
+High
 
 ### Plan Status
 
-Proposals to test
+Proposal tested on packages
 
 ### Work Status
 
@@ -24,25 +24,25 @@ Pending
 
 ### Status Holds Until
 
-Try a merge where each author has committed the requirements and versions together as in `@Install Dependencies - Choosing Versions`. Which choices can the merge keep without asking either author?
+For `@Grove Maturity - Pre-Alpha`, would trying the combined package choices in a `@Trial Work Grove` be enough? What would require the merge itself to wait?
 
 ---
 
 ## Missing Promise
 
-A merge preserves every choice it cannot reproduce from the inputs the authors have settled. It asks for judgment only where the authors still have a choice to make.
+A merge keeps the authors' choices even when a tool wrote the file. It asks for judgment only where the changes leave a choice open.
 
 ---
 
 ## Truths
 
-### Two Authors Can Make Independent Changes
+### What the Inputs Settle
 
-Two authors can add packages in separate files. Once they agree to keep both additions, they have settled which packages they want. Under `@Grove Version Control - Commit`, the merge brings both changes together.
+Under `@Grove Version Control - Commit`, a merge brings together the changes from both histories. Once the authors agree on the TypeScript files, the tools can find every name and path. See `@The System Is Its Last Commit - Checks - One Commit for Each Change`.
 
-### A Range Leaves a Choice
+### What the Lockfile Adds
 
-Two versions can satisfy the same requirement. Under `@Install Dependencies - Lockfile`, `requirements.lock` can give another `@Grove` the exact version the first one used. Resolving the same requirements again can change even a package neither author touched.
+Under `@Install Dependencies - Choosing Versions`, a range tells an author which versions to try. The lockfile tells every `@Grove` which version the author chose. This includes the packages other packages need.
 
 ---
 
@@ -50,19 +50,15 @@ Two versions can satisfy the same requirement. Under `@Install Dependencies - Lo
 
 ### A Conflict Where the Authors Agree
 
-Both additions change the `# declared:` line of `requirements.lock`. A conflict there alone rules out `@Sync a Grove Standard - A Small Sync`.
+In separate `@Trial Work Grove`s, the authors added packages in different files. `@Sync a Grove` combined the declarations and reported conflicts in `requirements.lock`, `package.json` and `package-lock.json`.
 
-In trials with `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, conflicts in that file, `package-lock.json` and `.vscode/extensions.json` all stopped the merge. Preview named them and remaining markers gave `unresolved`.
+Both authors had kept Uvicorn at `0.54.0`. Resolving the combined requirements afresh brought in `0.58.0`. We tried a merge with each version. Both passed `@Install Dependencies` and `@Check a Grove`. Who chose to update Uvicorn?
 
-Choosing the local lock in one trial let the merge commit both declarations with just one package in the lock. The trials used real merges with a stand-in cache and simulated package tools. Under `@Install Dependencies - Lockfile`, that missing choice now stops installation after the merge has closed.
+### A Disagreement Where the Files Merge Cleanly
 
-### A Clean Merge Where Nobody Chose the Result
+One author added a requirement for Uvicorn below `0.55`. The other upgraded to `0.56.0` within the original range. The requirement changed the first line of `requirements.lock`. The version changed a line near the end.
 
-With the declarations unchanged, `@Git` combined edits to separate pins. The first line still matched. Neither author had chosen that combination.
-
-### What the Files Can Tell Us
-
-Under `@The System Is Its Last Commit - Checks - One Commit for Each Change`, the merged files supply every name the TypeScript tools need. A list of requirements can still leave more than one version to choose from. What would the merge need to know before it could replace a file without losing a choice?
+`@Git` kept both. By the time `@Install What Arrived` reported the disagreement, the merge had closed. The previous installation stayed in place. A second attempt failed for the same reason. Raising just the limit to `0.57` let the same upgrade through. Neither preview listed a conflict. What would warn someone following `@Sync a Grove Standard - A Small Sync`?
 
 ---
 
@@ -70,17 +66,21 @@ Under `@The System Is Its Last Commit - Checks - One Commit for Each Change`, th
 
 One proposal keeps a generated file in shared history when a reader needs it before the `@Grove` can run, as GitHub reads `README.md`, or when it keeps a choice the inputs leave open, as a lockfile does.
 
+### Which Versions Need a Choice Before the Merge Closes?
+
+Try `@Sync a Grove Standard - Both Sides Kept` on the choices in the file. Compare each side with the last commit they share. Keep the versions both left alone. Where one side changed a version, try that change against the combined requirements. If the authors chose different versions for the same caller, ask which to keep even when either would install.
+
+When both sides changed requirements or versions, try the merge in a `@Trial Work Grove` before bringing it onto `@Dev Branch`. Check what each caller loads. Ask before dropping a choice that still applies or taking a version neither author chose. If a package is unavailable, leave the check open.
+
+`@Make a Landing` already waits for a successful installation. Should `@Sync a Grove` and `@Bring Staging In` also wait for this check before they make a merge commit?
+
 ### How Would the Merge Know What Each Writer Owns?
 
 An `@Asset - Assets Table Section` can tell us which file a tool reads. The root `package.json` and the manifest of the editor extension have the same name. Even with the right path, what tells us which fields a tool can reproduce and which ones an author chose?
 
-### Which Versions Need a Choice Before the Merge Closes?
-
-One proposal keeps a compatible lock, asks about conflicting pins even after a clean merge and resolves combined additions when neither lock fits. It shows every changed version. Could an in-range update replace a deliberate choice?
-
-Under `@Install Dependencies - Choosing Versions`, an author can resolve saved declarations before committing. Resolution refuses to replace a draft of the lock. Where can the authors compare a proposed resolution with both sets of pins while the merge is open? If resolution fails offline, should the merge or `@Make a Landing` wait?
-
 ### Which Inputs Belong to the Result?
+
+In trials of `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, a conflict in `.vscode/extensions.json` stopped the merge.
 
 With all six indexes gone, `@Create a Grove` still made a commit for `.vscode/extensions.json` alone. The source had six recommendations with private declarations. The new `@Grove` had four from shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
 
@@ -96,6 +96,18 @@ In a `@Trial Work Grove`, the earlier version of `@Sync a Grove` kept a changed 
 
 ### What the Authors Chose
 
-Merge two independent additions, then incompatible ranges and deliberate changes to pins. Follow each from preview to a second installation of the merged commit. Include an offline resolution and a real npm update. Which versions changed, who chose them and what was committed?
+In trials from `8460131f`, one author added `colorama` and `is-even`. The other added `tabulate` and `is-number`. `@Install Dependencies` refused to resolve over the conflicts in the open merge. Keeping just one side's lockfiles and `package.json` let the merge close with both sets of declarations. Installation failed twice. Including the missing choices took another commit.
+
+In a separate copy we gave pip the combined declarations and both authors' versions as constraints. It kept every choice even with newer releases available. With a required package missing from the offline cache, a dry run reported `ResolutionImpossible` for that same set.
+
+The direct import of `is-number` loaded `7.0.0`. The copy that `is-odd` loaded for `is-even` moved under `is-odd` and stayed at `3.0.0`. After a second installation the same callers still got the same versions.
+
+### When the Versions Change
+
+Independent upgrades of `icalendar` and Uvicorn merged cleanly and survived a second installation. When one author upgraded Uvicorn to `0.56.0` and the other to `0.58.0`, the range allowed either. We chose `0.56.0` for the trial. The range gave us no reason to prefer it.
+
+With incompatible Python ranges the authors had to revisit a declaration. Under `@Dependency - Npm Packages`, even equivalent ranges written differently for the same direct package need one spelling.
+
+### What Else Can a Writer Reproduce?
 
 Try updating `requires-python` beside an unrelated edit to `pyproject.toml`. Could rendering `@Readme` erase the only copy of an older application's promises under `@Sync a Grove Standard - The Application`? A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins.

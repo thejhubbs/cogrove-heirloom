@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Can a merge preserve the package versions two authors chose when each author changed a different requirement?
+When should we check that the package choices on both sides of a merge can stand together?
 
 ---
 
@@ -66,7 +66,7 @@ The working folder supplies the files to work on. Its latest commit when the cal
 
 ### Two Authors Choose Packages
 
-Two authors can each commit the exact versions they tested. Even a merge with no conflict can put together a set neither one chose. `@Generated Files in a Merge` asks which choices the merge can preserve and which need another look.
+Both authors kept Uvicorn at `0.54.0`. Resolving their combined requirements again changed it to `0.58.0`. Each commit installed exactly the version it named. How do we keep the authors' choices as we make that commit? See `@Generated Files in a Merge - Checks - What the Authors Chose`.
 
 ### When the New Instructions Take Over
 
@@ -80,7 +80,7 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-Follow two authors through `@Generated Files in a Merge - Checks - What the Authors Chose`. Check which versions the next installation gives them, including when the merge reports no conflict.
+When both sides changed requirements or versions, try the merge in a `@Trial Work Grove`. Would that be enough for `@Grove Maturity - Pre-Alpha`? See `@Generated Files in a Merge - Plan - Which Versions Need a Choice Before the Merge Closes?`.
 
 ---
 
