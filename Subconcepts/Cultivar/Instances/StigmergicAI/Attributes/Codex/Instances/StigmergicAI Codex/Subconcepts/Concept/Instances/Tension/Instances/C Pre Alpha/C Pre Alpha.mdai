@@ -6,22 +6,4 @@ I should be able to put it on a spare local machine I have, and have it do alrig
 
 ## Pre-Alpha
 
-### Full Tend
 
-#### Consider
-
-Maturity, Landing, and Release Charters
-
-"Always online"
-
-#### Rank
-
-Maturity > Release > Landing > The System > The Grove
-
-### Stronger cultivar support
-
-#### Cultivar Marketplace
-
-Problem: How to maintain `@Cultivar`s outside of a `@Grove`? A single `@Grove`, `@<Cultivar Marketplace>` that's job is to carry one of each supported, updated, taken into account.
-
-#### Subgits?
