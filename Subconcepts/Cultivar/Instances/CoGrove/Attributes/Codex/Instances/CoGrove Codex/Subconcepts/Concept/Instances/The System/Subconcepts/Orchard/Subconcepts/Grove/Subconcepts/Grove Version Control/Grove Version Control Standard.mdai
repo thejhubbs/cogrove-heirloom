@@ -24,7 +24,7 @@ Where `@The System` provides a `@Workflow` for an operation, the `@Agent` uses i
 
 ## What a Merge Can Rebuild
 
-An `@Agent` can rebuild as much of a file as the merged inputs determine without another choice. The merge keeps what only the authors' files can supply. Under `@Install Dependencies - Floors`, the declarations give the Python minimum. A comment beside the number in `pyproject.toml` can be the only place an author explained the choice.
+An `@Agent` can rebuild as much of a file as the merged inputs determine without another choice. The merge keeps what only the authors' files can supply. Under `@Install Dependencies - Floors`, the declarations give the Python minimum. The author's reason for that minimum may appear only beside the number in `pyproject.toml`.
 
 The combined inputs can give a different answer from either parent even when `@Git` reports no conflict. The `@Agent` reviews `left_changed` from `@Install What Arrived Py Module Wrapper - install_after_merge` and uses `@Commit a Writeset` for corrections the shared declarations require.
 
