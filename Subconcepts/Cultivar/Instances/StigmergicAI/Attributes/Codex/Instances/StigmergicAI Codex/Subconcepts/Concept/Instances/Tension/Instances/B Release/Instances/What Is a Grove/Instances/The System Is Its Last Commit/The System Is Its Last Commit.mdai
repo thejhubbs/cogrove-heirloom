@@ -16,15 +16,15 @@ Very High
 
 ### Plan Status
 
-Tried in isolation
+Tested across calls and updates
 
 ### Work Status
 
-Partially implemented
+Settled for `@Grove Maturity - Pre-Alpha`
 
 ### Status Holds Until
 
-When the installation steps change, can the first update follow the new instructions and tell us what the updated copy still needs?
+Reopen if saving a draft changes the instructions `@The System` follows, a running call switches versions, or a new call misses a commit already in its copy. `@An Artifact Changes Shared Dependencies` has its own reason to reopen.
 
 ---
 
@@ -70,23 +70,17 @@ The call that brought in a change can say which copy changed, whether the merge 
 
 ## The Collision
 
+### Reading the Instructions
+
+Save a change to the default key in `@Assemble Files Py Script Wrapper`. Ask `@Assemble Files` to show that file. The text should show the default the author just saved. The key on that same text should follow the default the author last committed.
+
 ### When the New Instructions Take Over
 
-When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call.
+An update changes the commit while a call is running. Which instructions should the first installation follow?
 
-`@Bring Staging In`, `@Sync a Grove` and `@Sync Heirloom` start each installation step in the updated copy. The earlier commit still chooses the steps, their order and their arguments.
+When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. Each step ran the committed code, but the earlier caller still chose the steps and their arguments.
 
-The same choice affects the report. In separate trials `@Start a Session` returned a new warning with the previous `@Start a Session Skill`, and `@Sync Heirloom` missed an `@Artifact` the new commit called for.
-
----
-
-## Plan
-
-Let the earlier caller report what changed. Once the merge finishes, have the updated copy run `pycli install_what_arrived_py_script` without options, as in `@Sync a Remote Machine Skill - The Steps - Update the Server Copy`. Keep the merge result even if the installer cannot return a usable report.
-
-Let the updated copy say what it still needs. For `@Sync Heirloom`, read the templates there after installation. Keep the earlier check so the caller can tell which findings are new. For `@Start a Session`, collect the warnings and the instructions for settling them in the same call.
-
-Start with updates to installed copies. `@Plant a Work Grove` has to start without a `.venv`. Keep `--concepts` available to earlier callers and to `@Create a Grove`, which can test a move between installing packages and running the remaining steps.
+Under `@Install What Arrived - One Owner`, `@Bring Staging In`, `@Sync a Grove` and `@Sync Heirloom` now start one call in the updated folder. The earlier caller reports what changed. The new commit decides how to install it and what to ask for afterward.
 
 ---
 
@@ -96,23 +90,27 @@ The choice of working folder is under `@What Is a Grove - Checks - Where the Res
 
 ### When the Installer Changes
 
-In two `@Trial Work Grove`s, `@Sync a Grove` brought in the same change from `--concepts` to `--hooks`. The first caller still passed `--concepts`. The final check passed, but the sync reported `unfinished`. Another sync reported `current`. Running `@Install What Arrived` without options finished the work. The second caller did that from the start. The new commit chose `--hooks` and the first sync finished.
+At `05996fbe`, `@Install What Arrived Py Module Test` gives the new installer an option the caller has never seen. The caller runs `pycli install_what_arrived_py_script` without options. The first update succeeds.
 
-A held step gave exit code zero and `ok` set to false. When the installer stopped before returning a report, the caller returned only the error. Treating the failed call as an unfinished step kept the merge result and told the reader what to retry. In another run `left_changed` named the file the installer wrote and left out an earlier draft.
+We tried `@Sync a Grove` with a copy missing both `.venv` and `node_modules`. The new step loaded Uvicorn `0.54.0` from the lock. Both lockfiles, `package.json`, `.python-version`, `pyproject.toml` and an earlier draft stayed unchanged. Under `@Py CLI - Grove Resolution`, the full installation can start on the Python of the `@Machine`. The `--concepts` step needs the packages installed first.
 
-Without a `.venv`, `@Py CLI - Grove Resolution` refused to start `@Install What Arrived`. It can start `@Install Dependencies` on its own.
+Earlier callers and `@Plant a Work Grove` still use `--concepts`. `@Create a Grove` uses it after `@Create a Grove - Steps - Move Test`.
+
+A second sync can say `current` while installation is unfinished. In separate openings, a held step gave exit code zero with `ok` set to false, and an interrupted installer gave no report. Both openings kept the merge result. The first named the held step to retry. The second named the full installation.
 
 ### What the First Reader Gets
 
 Under `@Coding Agent Harness Instruction File - Entry into a Grove`, `AGENTS.md` tells a reader how to start. `@Prepare an Agent - The Bundle` supplies the shared instructions from the commit in the chosen folder.
 
-We changed the warning about an overdue loan and the opening instructions in one update to the test library in `@Start a Session Py Module Test`. The call with `--problems` saw the change. The opening read `@Start a Session Skill` through `@Py Lib Py Module Wrapper - CommittedFiles`, still on the earlier commit. In the trial we let the call with `--problems` return both. The report then matched the new commit.
+One update to the library in `@Start a Session Py Module Test` changed an overdue loan warning and `@Start a Session Skill` together. The opening used to pair the new warning with the earlier instructions. Under `@Start a Session Py Module Wrapper - read_after_update`, one call reads both. We saw the same result when the opening rebuilt its own `.venv` during the update. When the new process could not start, the opening still read the new instructions through `@Version Control`.
 
-In the `@Orchard` from `@Sync Heirloom Py Module Test`, an update added a template for a plot plan. A stand-in for an installation step saw the template. `@Sync Heirloom Py Script` reported `synced` and missed the plan because the caller still read the earlier templates. When the updated copy supplied `@Sync Heirloom - What Arrived - Artifacts Wanted`, the report named the missing plan and the caller still filtered out a pre-existing warning.
+In the test `@Orchard` of `@Sync Heirloom Py Module Test`, an update added a template for a plot plan. The earlier caller reported `synced` and missed the plan. Under `@Sync Heirloom - What Arrived - Artifacts Wanted`, the updated copy named the missing `@Artifact`. The earlier caller still had the first check and left out a warning that was already there.
 
 ### When a Default Takes Effect
 
-Under `@Py CLI - Dispatch`, defaults and imports come from the commit chosen at `@Py CLI - Grove Resolution`. In a `@Work Grove` called `pocket`, we saved a sentence in `Heirloom Grove.mdai` and changed the default key of `@Assemble Files` from `stem` to `name`. The sentence appeared immediately under `Heirloom Grove`. We committed just the default. The next call put the same draft sentence under `Heirloom Grove.mdai`.
+In a test copy we changed the default under `@Assemble Files Py Script Wrapper - Arguments Table - key` from `stem` to `name`. `@Assemble Files` gave us the text with `"name"` under the key `Assemble Files Py Script Wrapper`. After the commit the key gained `.mdai`. Saving `"stem"` again changed the text and left `.mdai` on the key.
+
+Under `@Py CLI - Dispatch`, defaults and imports come from the commit chosen at `@Py CLI - Grove Resolution`. In a `@Work Grove` called `pocket`, the same change gave the draft of `Heirloom Grove.mdai` under `Heirloom Grove` before the commit and `Heirloom Grove.mdai` afterward.
 
 On `@WSL OS`, the installed launcher and the editor agreed. Check that each destination can start from its commit before replacing the launcher they share. An `@Operating System Timer` keeps the line it was given. On `@Mac OS`, repeat the checks under launchd. Does each job take the latest commit when it starts? Does a service pick up a change on restart?
 
