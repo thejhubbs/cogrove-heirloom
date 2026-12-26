@@ -833,7 +833,7 @@ def install(root: Path | None = None) -> dict:
 			raise NeedsBasePython()
 		ignore_files_written = _write_ignore_files(root, declarations=declarations)
 		version_files_written = _write_version_files(root, floors=floors)
-		recommended_extensions_written = not heirloom and _recommend(root, extension_ids=extension_ids) is not None
+		recommended_extensions_written = _recommend(root, extension_ids=extension_ids, tracked=source.paths) is not None
 		ts_module_py_module.write_tsconfig_paths(root, paths=source.paths)
 		update_node = _installed_node_problem(root, folder=folder, pins=node_pins)
 		if update_node:
@@ -1056,11 +1056,13 @@ def _write_version_files(root: Path, *, floors: dict[str, tuple[int, ...]]) -> l
 # Recommended extensions
 # ---------------------------------------------------------------------------
 
-def _recommend(root: Path, *, extension_ids: list[str]) -> str | None:
+def _recommend(root: Path, *, extension_ids: list[str], tracked: tuple[str, ...] = ()) -> str | None:
 	import ide_extension_management_py_module as extensions
 	import ide_py_module
 
 	try:
+		if tracked and ide_py_module.recommended_extensions_path() in tracked:
+			return None
 		return extensions.recommend(root, extension_ids=extension_ids)
 	except ide_py_module.IdeError as exc:
 		raise InstallDependenciesError(str(exc)) from exc

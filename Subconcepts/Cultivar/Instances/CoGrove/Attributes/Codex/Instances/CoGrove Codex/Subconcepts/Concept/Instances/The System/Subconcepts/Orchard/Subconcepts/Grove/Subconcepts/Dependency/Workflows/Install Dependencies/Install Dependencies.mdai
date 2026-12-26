@@ -96,7 +96,9 @@ Collect `@Dependency - Provides a Heading Hook - Depends On` and the ignore line
 
 ## Recommended Extensions
 
-Outside an `@Heirloom` each run writes `@IDE - Recommended Extensions` whole, listing each of `@Dependency - IDE Extensions` once, sorted without case. An extension that none of them declares is gone once the run ends.
+Each copy of a `@Grove` keeps `@IDE - Recommended Extensions` outside shared history. The installer builds the list from `@Dependency - IDE Extensions` in the shared files and the `@Artifact`s of that copy. Each ID appears once, sorted without regard to case. Removing the last declaration drops the recommendation at the next install and leaves the installed extension alone.
+
+If the shared commit holds a file at the same path, the installer leaves that file untouched.
 
 ---
 
@@ -124,7 +126,7 @@ Where a change is needed, `npm ci` installs in a fresh folder. Only a verified `
 
 An `@Heirloom` takes the same committed versions as any other `@Grove`. It refuses `--resolve`.
 
-The list of recommended extensions stays as cloned. The install neither compares it with the local choices nor writes it. Where the install would have to write another `@Version Control - Tracked` file, it stops before it writes anything and names each such file.
+Where the install would have to write a `@Version Control - Tracked` file, it stops before it writes anything and names each such file.
 
 ---
 
