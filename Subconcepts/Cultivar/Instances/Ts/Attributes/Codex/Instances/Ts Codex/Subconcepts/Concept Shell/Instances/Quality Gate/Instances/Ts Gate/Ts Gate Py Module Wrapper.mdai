@@ -52,4 +52,4 @@ A positional subject or rest parameter keeps its name. Named arguments follow `@
 
 Type and default cells must spell the same TypeScript tokens as the code. Spaces inside a literal count. Formatting between tokens, comments and trailing separators may differ.
 
-A forbidden export or a signature the check cannot represent, such as an overload, marks the offending line in the `@Ts Module`. A difference in a call, an argument or a return marks its heading in the `@Ts Module Wrapper`. A missing method marks its owner. A missing top-level entry marks the wrapper as a whole.
+A forbidden export or a signature the check cannot represent, such as an overload, marks the offending line in the `@Ts Module`. A difference in a call, an argument or a return marks its `@Mdai Heading` in the `@Ts Module Wrapper`. A missing method marks its owner. A missing top-level entry marks the `@Ts Module Wrapper` as a whole.
