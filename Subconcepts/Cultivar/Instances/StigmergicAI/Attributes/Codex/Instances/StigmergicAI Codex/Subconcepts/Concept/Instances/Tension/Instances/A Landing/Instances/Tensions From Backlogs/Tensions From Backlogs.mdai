@@ -16,7 +16,7 @@ Moderate
 
 ### Plan Status
 
-`@Create a Tension` tried on a root card. `@Review a Tension` tried on a parent and its children.
+`@Create a Tension` tried on a root card. `@Review a Tension` tried on a parent and its children. `@Close a Tension` tried on a child.
 
 ### Work Status
 
@@ -118,4 +118,4 @@ Start at the affected work. Can a reader find the open question, add what the ca
 
 Give a child to an `@Agent` who missed the conversation. Can the reader take one useful step, say what changed for the parent and tell what can wait?
 
-Take away the resolved card. Where would the next reader find the answer if the same finding came up in review?
+Try `@Close a Tension Skill Wrapper` after implementation. Can the reviewer spot a problem the change left untouched? If the card goes, can the next reader still pick up the work that remains?
