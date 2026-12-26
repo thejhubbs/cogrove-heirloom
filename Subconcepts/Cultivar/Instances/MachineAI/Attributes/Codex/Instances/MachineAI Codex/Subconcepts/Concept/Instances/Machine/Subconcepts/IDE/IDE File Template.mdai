@@ -55,6 +55,14 @@ Code reads CLI, URL Scheme, Extensions and Recommended Extensions through `@IDE 
 
 ---
 
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+[ Give the path under Recommended Extensions with a leading slash in a fenced block. ]
+
+---
+
 ## Quirks
 
 ### [ Summary ]

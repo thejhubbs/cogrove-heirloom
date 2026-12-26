@@ -47,7 +47,17 @@ A `.code-workspace` file can name one window without changing the shared setting
 
 ## Recommended Extensions
 
-`.vscode/extensions.json`, whose `recommendations` lists each extension by ID. On opening the `@Grove`, VS Code offers to install each one not yet installed.
+`.vscode/extensions.json` lists extension IDs under `recommendations`. Once `@Install Dependencies` writes the list, VS Code offers to install the missing extensions when the workspace opens.
+
+---
+
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+```
+/.vscode/extensions.json
+```
 
 ---
 
@@ -104,9 +114,3 @@ Apply `## Cleans Up on Grove Deletion` to storage for the `@Orchard` root and it
 #### Path
 
 `/.vscode/settings.json`
-
-### Recommended Extensions
-
-#### Path
-
-`/.vscode/extensions.json`

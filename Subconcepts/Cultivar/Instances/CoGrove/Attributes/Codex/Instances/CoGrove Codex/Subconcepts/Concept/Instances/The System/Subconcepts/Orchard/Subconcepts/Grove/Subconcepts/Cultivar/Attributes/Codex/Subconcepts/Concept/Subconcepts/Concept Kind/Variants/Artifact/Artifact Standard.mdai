@@ -10,7 +10,7 @@ Each `@Artifact` of a `@Grove - Primary` is `@Version Control - Tracked` by `@Ar
 
 ### Kept Out of Shared History
 
-The `@Version Control Repository` of the `@Grove` ignores every `Artifacts/` collector, so an `@Artifact` never travels with the `@Grove`. Keep the contents out of shared files and commit messages. During `@Grove Maturity - Alpha`, `@Install Dependencies` may write a requirement and what the tool resolves from it to a shared package manifest, lockfile, version file or list of recommended extensions. The name and path of the `@Artifact` and the account it identifies stay on the `@Machine`.
+The `@Version Control Repository` of the `@Grove` ignores every `Artifacts/` collector, so an `@Artifact` never travels with the `@Grove`. Keep the contents out of shared files and commit messages. During `@Grove Maturity - Alpha`, `@Install Dependencies` may write a requirement and what the tool resolves from it to a shared package manifest, lockfile or version file. The name and path of the `@Artifact` and the account it identifies stay on the `@Machine`.
 
 ### A Secret Goes in `@Env File`
 
