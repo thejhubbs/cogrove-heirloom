@@ -20,15 +20,15 @@ A public address and a personal note can share a commit history. Keeping that hi
 
 ### Plan Status
 
-First comparison tested
+Ready for review
 
 ### Work Status
 
-Investigating
+Planning
 
 ### Status Holds Until
 
-Follow a fresh copy through `@Install a Grove` on a second `@Machine`. Can `@The User` use and change each saved choice without making it again? Account for anything the copy still needs from the original.
+Try the `## Plan` against the `## Checks`. With this card put aside, can a reader find what each repository carries and reproduce the setup on another `@Machine`?
 
 ---
 
@@ -38,7 +38,7 @@ An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only
 
 ### Decision
 
-`@The User` wants an identical setup from the same `@Version Control Repository` of the `@Grove`, the same `@Artifact History` and the same installations.
+`@The User` wants an identical setup from the same `@Version Control Repository` of the `@Grove`, the same `@Artifact History` and the same installations. `@The User` counts the rows in `@GroveDb` as data. Recovering those rows is a separate job for `@GroveDb Data Restore`.
 
 `@The User` chose a separate history as the full extent of what an `@Artifact` guarantees. Where the work needs more, such as secrecy or a tie to one `@Machine`, identify what would go wrong without it and which `@Concept` can provide it.
 
@@ -82,11 +82,25 @@ We tried the same comparison with the source itself. `@Heading Hook Py Module Wr
 
 ## Plan
 
-Keep the choice to take `@Artifact History` separate from cloning the `@Grove`. Describe what each operation carries under `@Artifact Standard - Private` and `@Artifact History`. Give `@Grove Access - Way Back` the same account of what a second copy can recover.
+### Say What Travels Together
 
-When `@The User` brings both repositories to a fresh folder, put the files from both commits in place before `@Install a Grove` files the requirements of the new `@Machine`. In a folder already in use, a missing file can be a deletion its author has yet to commit.
+Keep the definitions of `@Artifact` and `@Instance`. Rewrite `@Artifact Standard - Private` and `@Artifact History` around what cloning each repository brings. A clone of the `@Grove` alone leaves `@Artifact History` behind. Taking that history too brings every version it holds.
 
-Try the setup with an empty `@GroveDb`. Can a reader tell which choices the installation can reproduce, which need a sign-in or a value in `@Env File` and which need `@GroveDb Data Restore`? Try the same comparison with `@GroveCron Switch` on in the original. The timer belongs to the original path.
+Correct the advice about recovery in `@Grove Access - Way Back`, `@Remote Repository - What It Holds` and the warning in `@Artifact History - Warns on Grove Deletion`. Say what this copy will lose and what another copy would have to hold to recover it. Follow the same distinction through `@CoGrove Digest`, `@CoGrove Router`, `@Record as a System Term` and `@DaySteward Digest`.
+
+Keep `@Move Files` from changing the author's choice of history in a rename. Check `@Commit a Writeset` and `@Make a Landing Skill` for the same choice in shared messages. When rewording `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`, change the lookup in `@Grove Version Control Py Module` and its test together.
+
+### Put Both Commits in Place
+
+Give `@Git - From a Terminal` the steps for the first checkout of a separate history in a fresh clone. Use them before `@Install a Grove Skill - Preparation - File the Operating System` when `@The User` brings `@Artifact History`. Check the chosen commit, the paths it holds and the absence of any conflicting files before writing. Leave an existing checkout to its author. A missing file there can be a deletion its author has yet to commit.
+
+Keep an ordinary clone and `@Create a Grove` independent of the source's settings. Have `@Set Up a Grove` use the choices already present. Check what the new installation still needs, such as a sign-in, a value in `@Env File` or the timer for `@GroveCron Switch` at the new path.
+
+### Keep Each Further Guarantee With Its Owner
+
+Use `@AI Risk Acceptance - Acceptance - Reach` to say where a grant applies and what to do when the scope is unclear after a copy or restore. Keep the warning under `@Grove Access - Raises Problems` a check for missing text.
+
+Give `@DaySteward - Promises - Personal Stays Personal` the test under `### Who Reads a File`. Keep the reason an account belongs outside shared history with `@DaySteward`. Use `@E Calendar File Template` to explain what makes a record an account. Apply the same test to `@E Mail` and `@E Document`. Keep the existing choice of accounts unless a use calls for reading one from shared history.
 
 ---
 
@@ -99,6 +113,10 @@ In two temporary folders on the same `@Machine`, we checked out both histories a
 ### A Setting the Copy Can Change
 
 When we copied `@Artifact History` without checking out its files, `@Artifact History Py Module Wrapper - check_clean` treated the absent profile as an uncommitted change. We simulated a move from `@WSL OS` to `@Ubuntu OS` by changing the detection inputs. Filing the new requirements stopped at a missing file. Restoring the working files from the current commit let the same operation update the requirements for `@WSL OS` and leave the editor choice intact.
+
+In a fresh clone `@Py CLI - Before Installation` refused `@Artifact History Py Script` until the virtual environment existed. We used `@Git` to clone the second repository bare, load its index from the chosen commit and check out the files. The first `@Operating System Py Script` run left both commits intact. Changing the editor choice advanced only the second repository in the new folder.
+
+Repeat the checkout on a second `@Machine`. Try a folder with a draft and one with an uncommitted deletion. Both must stay as the author left them. With an empty `@GroveDb`, check that the same reminder preferences apply to a new event.
 
 ### Who Reads a File
 
