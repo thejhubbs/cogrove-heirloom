@@ -12,11 +12,11 @@ High
 
 ### Understanding Status
 
-Moderate
+Copy and commit understood
 
 ### Plan Status
 
-Questions to test
+First comparison ready
 
 ### Work Status
 
@@ -24,11 +24,13 @@ Investigating
 
 ### Status Holds Until
 
-Compare a clone and a new plant at `@Create a Grove - Steps - Source Commit`. Both can start with the same files. At what point can a reader of each copy tell that one is becoming a different application?
+Give a clone, a `@Work Grove` called `pocket` and a newly planted `@Grove` the same commit. When do the files first describe a different application?
 
 ---
 
 ## Missing `@Promise`
+
+A reader can tell which application the files describe without knowing where we put the copy or what we intend to make of it.
 
 ---
 
@@ -64,7 +66,7 @@ Try answering three questions separately.
 2. Which copy did we choose? `@Py CLI - Grove Resolution` stops at the nearest `@Version Control Worktree`. The temporary copy of the code belongs to the worktree that holds it.
 3. Which version runs? Under `@The System - Promises - When a Change Takes Effect`, the latest commit in that copy supplies the instructions when a call starts.
 
-Start both copies at the same commit. In `pocket`, commit a different default for `@Assemble Files` as in `@Nuanced Commit Collisions - Checks - When a Default Takes Effect`. The version changes while the application and working folder stay the same. The `@Grove - Primary` still uses its own default.
+Try changing just the running version in `pocket` as in `@Nuanced Commit Collisions - Checks - When a Default Takes Effect`. The application and the working folder stay the same. The `@Grove - Primary` keeps its own default.
 
 ---
 
@@ -72,9 +74,9 @@ Start both copies at the same commit. In `pocket`, commit a different default fo
 
 ### Which Application the Commit Describes
 
-At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` gave `@System Probe` the same relative path, title and definition for `Heirloom Grove.mdai`. In both copies `@System Probe` named `@Grove` as the owner. In `@Finding the Application in a Copy` the declaration inside that commit told `@Prepare an Agent` which `@Promise Facet` to read even in `pocket`.
+Start a clone and a new `@Grove` at the same commit under `@Create a Grove - Steps - Source Commit`. Call the new folder Corner Bakery. At `@Create a Grove - Steps - Move Test` it still holds the source's `@Promise Facet`. Try `@Finding the Application in a Copy` there and again after `@Create a Grove Skill - The Steps - Plant It` replaces that file.
 
-`@Create a Grove - Steps - Move Test` also runs `@Prepare an Agent` in a folder with another name. This time `@Create a Grove Skill - The Steps - Plant It` has yet to replace the source's `@Promise`s. Does the name tell us which application the commit describes, which one we are making or both?
+Compare a rename under `@What Follows the Application Name`. A change of name can carry the very same application forward. What more would tell us whether two applications share an identity or just a history?
 
 ### Where the Result Belongs
 

@@ -16,7 +16,7 @@ High
 
 ### Plan Status
 
-Alternatives to test
+Test the Application row
 
 ### Work Status
 
@@ -48,23 +48,31 @@ Under `@Work Grove - Works as the Grove Does` a reader can open the same `@Conce
 
 ## The Collision
 
-At `26a44ce7` we opened the same commit in the `@Grove - Primary` and a `@Trial Work Grove` called `pocket`. In both copies `@Readme Py Module Wrapper - application_path` found `Heirloom Grove.mdai` through `@Grove - Assets Table - Application`. The application part of `@Prepare an Agent` read the `@Promise Facet` and `@Grove Charter` in both.
+At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` held the same commit. In both copies `@Readme Py Module Wrapper - application_path` took the name from `@Grove - Assets Table - Application`. `@Prepare an Agent` read both files.
 
-`@Concept Py Module Wrapper - Concept - parse` recognized `Heirloom Grove` and `Heirloom Grove Charter` by name only in the primary folder. In `pocket`, asking for `Heirloom Grove` with `Charter` supplied separately still found the file. Neither copy recognized `heirloom_grove` or found the folder through `@Concept Py Module Wrapper - path_to_concept`.
+`@Concept Py Module Wrapper - Concept - parse` recognized `Heirloom Grove` and `Heirloom Grove Charter` by name only in the primary folder. Neither copy recognized `heirloom_grove` or found the folder through `@Concept Py Module Wrapper - path_to_concept`. The folder search needs a path ending in `/<Name>/<Name>.mdai`. The index of `@Concept - Programmatic Name`s starts inside `@Cultivar - Ecosystem`.
 
-The name of the primary folder happens to match the stem. The search for a folder needs a listed path ending in `/<Name>/<Name>.mdai`. The index of `@Concept - Programmatic Name`s starts inside `@Cultivar - Ecosystem`. A file at the root has neither path.
+In `pocket` giving `Charter` separately still found the file at `05996fbe`. At `6022c8d5` that request checked the enclosing folder too. With the same files under both folder names the request succeeded only in the primary folder.
 
-In a supplied tree for Recipe Book without a `@Grove Charter`, removing the Application row alone left the `@Promise Facet` in place and `@Prepare an Agent` unable to name the application. The row that makes the file an `@Asset` also tells the first reader where to start.
+Removing the Application row in a tree for Recipe Book left `@Prepare an Agent` unable to name the application even with `Recipe Book.mdai` in place.
 
-What can `@The Grove Root as a Concept Folder` count on to identify the application before the tools know which file carries its name?
+### A Missing Charter or a Missed One?
+
+At `6022c8d5` we gave `Heirloom Grove Charter.mdai` the name `Earlier Name Charter.mdai` in a supplied tree. We changed its title and the path under `@Grove - Assets Table - Application Charter` to match.
+
+All eight fast checks passed. `@System Probe` found the declared file. `@Prepare an Agent Py Module` looked for `Heirloom Grove Charter.mdai`. Its application step returned just the `@Promise Facet` without a warning, exactly as when we left out the `@Grove Charter` and its row.
+
+How can `@The Grove Root as a Concept Folder` distinguish those two cases?
 
 ---
 
 ## Plan
 
-Compare reading a declaration carried with the application with recognizing the `@Promise Facet` from the files beside it. Try `Recipe Book Narrative.mdai` alone. Is the application called Recipe Book Narrative, or is the `@Promise Facet` of Recipe Book missing? Add `Recipe Book.mdai`, then leave the declaration pointing at the old name through a rename. Where should a reader see the disagreement?
+Try locating the `@Promise Facet` by the Application row and pairing the `@Grove Charter` by name. While the second row exists, show both paths if they disagree.
 
-Try the same readings during `@Create a Grove - Steps - Move Test`. The new folder already has the source commit. The new application has yet to receive its own `@Promise Facet`.
+In `@Prepare an Agent Py Module Test` the reader already finds Corner Bakery while the old files are present. The new `@Promise Facet` has a title and a sentence. Looking for a complete `@Readme` source could pick the old application.
+
+Try any replacement for the row on an application named Recipe Book Narrative. Now take away the `@Promise Facet` of Recipe Book and leave only its `@Narrative`. What tells the two apart?
 
 ---
 

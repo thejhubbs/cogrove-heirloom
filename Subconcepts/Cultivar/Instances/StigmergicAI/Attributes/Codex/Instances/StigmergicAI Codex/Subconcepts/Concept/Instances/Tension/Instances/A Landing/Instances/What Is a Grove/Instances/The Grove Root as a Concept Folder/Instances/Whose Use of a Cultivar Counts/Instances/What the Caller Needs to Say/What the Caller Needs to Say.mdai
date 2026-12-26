@@ -30,6 +30,12 @@ Try changing the procedure the callers share. Can a reader starting at either ca
 
 ## Missing `@Promise`
 
+A reader can change how a shared step is done in one place. The caller says when to ask for it, what it needs back and which precautions belong to this call.
+
+### Decision
+
+`@The User` chose individual edits for clarity and brevity. A map of `@Concept Reference`s can suggest passages worth reading together. Keep `@Cultivar - Uses` without asking each `@Concept` to list imports. `@Whose Use of a Cultivar Counts` asks what a reader needs to know before taking a package elsewhere.
+
 ---
 
 ## Truths

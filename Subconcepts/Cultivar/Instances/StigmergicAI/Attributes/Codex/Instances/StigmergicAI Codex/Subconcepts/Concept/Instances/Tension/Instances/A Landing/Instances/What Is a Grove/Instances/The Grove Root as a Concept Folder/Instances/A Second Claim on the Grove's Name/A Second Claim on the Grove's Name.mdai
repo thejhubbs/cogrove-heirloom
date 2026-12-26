@@ -48,21 +48,21 @@ The `package.json` of `@Install Dependencies` and the one inside `@CoGrove IDE E
 
 ## The Collision
 
-Starting at `26a44ce7` in a `@Trial Work Grove`, we added `Heirloom Grove/Heirloom Grove.mdai` beside the folder of `@The System` in `@CoGrove Codex`. The file at the root was unchanged. All eight fast checks of the `@Quality Gate` passed.
+At `26a44ce7` in a `@Trial Work Grove` we added `Heirloom Grove/Heirloom Grove.mdai` beside `@The System` in `@CoGrove Codex`. `@Prepare an Agent` still read the application. `@Concept Py Module Wrapper - path_to_file` reported both paths. `@Concept Py Module Wrapper - path_to_concept` returned the new folder.
 
-`@Prepare an Agent` still read the application. `@Concept Py Module Wrapper - path_to_file` reported both paths. `@Concept Py Module Wrapper - path_to_concept` returned the new folder. Given the results of `@System Probe`, `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - lookup` went from finding neither file to finding only the new one. The index reported no collision.
+At `6022c8d5` we repeated the addition with the shared files and the named stubs of the `@Remote Quality Gate`. We tried `Heirloom Grove Charter/Heirloom Grove Charter.mdai` separately. Both trees passed all eight fast checks. Each time the editor found only the new file.
 
-Before the addition, `@Mdai File Py Module` caught a link to a nonexistent `@Mdai Heading` on the application. With both files present the same link passed. The check left the duplicate to `@Concept Reference Py Module Wrapper - stem_collisions`. That check and the editor both skip `@Asset`s.
+With two claims on `Heirloom Grove`, `@Mdai File Py Module` stopped reporting a link to a missing `@Mdai Heading` on the application. It left the duplicate to `@Concept Reference Py Module Wrapper - stem_collisions`. Both that check and the editor skip `@Asset`s.
 
-We tried passing the root file as a `@Promise Facet` with no owning `@Cultivar` in memory. The editor index saw the collision. The Python collision check tried to sort the absent owner alongside a name and raised `TypeError` before reporting either path.
+We presented the root file as a `@Promise Facet` with no owning `@Cultivar`. The Python check tried to sort the absent owner alongside a name and raised `TypeError`. `@CoGrove IDE Index Ts Module` reported both paths. Reversing the order changed which file `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - lookup` returned.
 
-Which files does `@The Grove Root as a Concept Folder` have to count as claims on a name even before we know how to report their owner?
+When `@The Grove Root as a Concept Folder` makes the conflict visible, what should a reader be able to open by name alone?
 
 ---
 
 ## Checks
 
-Repeat with a second `Heirloom Grove Charter.mdai`. Try both orders of arrival. A reader should see the conflict as soon as both files are present, even when nobody has written a link yet.
+Give the editor the two claims in either order. Ask for the name alone. Does the reader see both paths before either one opens? The `@Quality Gate` should flag both even if no link uses the name yet.
 
 Remove the duplicate and repeat the broken link test. Save a new `@Narrative` at the root with the editor already open. Does the index learn its name? Both the save filter and the file watcher in `@CoGrove IDE Grove Root Ts Module` look under `Subconcepts/Cultivar/Instances/`.
 

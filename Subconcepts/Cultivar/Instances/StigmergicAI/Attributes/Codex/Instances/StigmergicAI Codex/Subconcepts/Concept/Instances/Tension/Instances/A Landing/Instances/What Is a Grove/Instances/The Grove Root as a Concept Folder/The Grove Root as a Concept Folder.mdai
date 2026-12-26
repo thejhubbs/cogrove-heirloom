@@ -1,6 +1,6 @@
 # The Grove Root as a Concept Folder
 
-A `@Grove` is itself an `@Instance`. Its `@Folder - Root` works just like any other `@Concept - Folder`.
+Can a `@Grove` recognize itself as one of the `@Concept`s it checks?
 
 ---
 
@@ -12,13 +12,11 @@ Very high
 
 ### Understanding Status
 
-Moderate
-
-We can account for the missing links. What remains open is how much of being a `@Concept` depends on belonging to a package.
+High for the named files
 
 ### Plan Status
 
-Cases to test together
+Next `@Landing` proposed
 
 ### Work Status
 
@@ -26,13 +24,17 @@ Investigating
 
 ### Status Holds Until
 
-Try to describe the `@Concept` that carries the application without assigning it to a `@Cultivar`. Can the same account explain who takes on a dependency named in its `@Promise Facet` and where to put a `@Py Script` of its own?
+Give `@Prepare an Agent`, `@System Probe`, `@Concept Py Module` and the editor the same files in `pocket`. Do they agree on which application the files describe?
 
 ---
 
 ## Missing `@Promise`
 
-The `@Folder - Root` of a `@Grove` works exactly as that `@Grove`'s `@Concept - Folder`.
+The `@Folder - Root` is the `@Concept - Folder` of the application. Its own tools can find and check it as one named `@Instance` of `@Grove`.
+
+### Decision
+
+`@The User` has always counted the whole application as a `@Grove`. The tools enforced its shape through `Subconcepts/Cultivar/Instances/`. A `@Grove` carries those tools and can change them itself. An `@Orchard` has the shape of a `@Concept` too. How far the checks reach there is open.
 
 ---
 
@@ -42,9 +44,9 @@ The `@Folder - Root` of a `@Grove` works exactly as that `@Grove`'s `@Concept - 
 
 Under `@Instance - What Travels Together`, each `@Grove` is an `@Instance` with a history of its own. Its `@Promise Facet` says what this particular `@Grove` promises. Under `@Facet - Body`, any `@Concept` can carry any `@Facet`.
 
-### Each `@Cultivar` Has a Place in the Whole
+### What a Package Needs
 
-Under `@Cultivar - Ecosystem`, each piece of work belongs to one `@Cultivar`. Wherever that `@Cultivar` goes, the tools can tell which `@Concept`s it carries and what each one uses.
+Under `@Cultivar - Uses` a reader taking a package into another application can tell which peers to bring.
 
 ---
 
@@ -52,38 +54,46 @@ Under `@Cultivar - Ecosystem`, each piece of work belongs to one `@Cultivar`. Wh
 
 ### Whose `@Promise` Is It?
 
-Suppose Recipe Book uses a package called Kitchen to plan supper. Why would someone planting a second application to print sheet music have to bring Kitchen along?
+Suppose Recipe Book uses Kitchen to plan supper. Why would someone planting a second application to print sheet music have to bring Kitchen along?
 
-`@System Probe Py Module Wrapper - scan_system_probe_records` starts classifying `@Concept`s under `Subconcepts/Cultivar/Instances/`. Above that point `@System Probe - Root File` looks for a `@Concept` inside a package to claim each file.
-
-`@Grove - Assets Table` gives the `@Promise Facet` and optional `@Grove Charter` to `@Grove`, the definition shared by every application. In `@Whose Use of a Cultivar Counts` a link in the application made `@CoGrove Gate` ask `@CoGrove` to declare a dependency on Kitchen.
+`@System Probe - Root File` looks inside a package for a `@Concept` to claim each file at the root. `@Grove - Assets Table` gives both named files to `@Grove`. In `@Whose Use of a Cultivar Counts` one link in the application made `@CoGrove Gate` ask `@CoGrove` to declare a dependency on Kitchen. Taking the package off the file made the use disappear from the check.
 
 ### What Changed for an `@Instance`
 
-At `83040b6f`, `@Concept` already described the unit of meaning in a `@Cultivar`. An `@Instance` traveled with its `@Cultivar`. In `6cfca232` the test became what travels in one repository. That let an `@Orchard` and each `@Grove` be `@Instance`s in their own right. The definition of `@Concept` still begins inside a package.
+At `83040b6f` a `@Concept` belonged to a package and an `@Instance` traveled with it. In `6cfca232` the test became what travels in one repository. An `@Orchard` and each `@Grove` could be `@Instance`s in their own right. `@Concept` still begins inside a package.
 
-In `fcd46cf6` the application gained a named `@Promise Facet` of its own. Its `@Readme` became an output. The new file has the highest authority under `@Grove Standard - Hierarchy` and the same classification as `LICENSE`.
+In `fcd46cf6` the application gained a named `@Promise Facet`. It has the highest authority under `@Grove Standard - Hierarchy` and the same classification as `LICENSE`. A file can play that part for something other than a `@Concept` under `@Promise Facet - Role`. The claim to a `@Concept - Folder` comes from being a `@Concept Kind - Record`.
 
-A `@Promise Facet` alone leaves the question open. Under `@Promise Facet - Role` a file can play that part for something other than a `@Concept`. The stronger claim comes from `@Concept Kind - Record`. If this application is one `@Instance` of `@Grove`, what shape does it inherit?
+In a supplied tree `@System Probe` recognized a `@Narrative` beside this card. It reported `Heirloom Grove Narrative.mdai` beside the application as unclaimed. Giving it a row made it another `@Asset`.
 
-In a supplied tree `@System Probe` recognized `The Grove Root as a Concept Folder Narrative.mdai` beside this card as its `@Narrative`. It reported `Heirloom Grove Narrative.mdai` beside the application as unclaimed. Giving a `@Narrative` a row made it another `@Asset`.
+### Who Reads the Outermost Files?
 
-`@Orchard Standard - Named Files` already gives another `@Instance` the ordinary filenames of a `@Concept` at its root. The `@Orchard` has no enclosing `@Collector` and no `@Cultivar` of its own. What about a `@Concept` requires a package to hold it?
+`@Orchard Standard - Named Files` gives the outermost `@Instance` the ordinary filenames of a `@Concept`. The serving `@Heirloom` at `e918f437` and the working copy at `6022c8d5` could each follow all seven distinct links in the `@Promise Facet` of the surrounding `@Orchard`. Only the serving copy still knew `Spec`. Only the working copy knew `@Promise Facet`.
+
+A `@Grove` can read its own files even outside an `@Orchard`. When someone reads the `@Orchard` itself, should its links take their meaning from the serving copy under `@Orchard - Place`?
 
 ---
 
 ## Plan
 
-Start with `@A Second Claim on the Grove's Name`. The fast `@Quality Gate` let another file take the application's name in the editor. We can say what should fail even while `@Finding the Application in a Copy` tests how a reader can tell which file identifies the application.
+### Find the Application by Its Own Name
 
-Test the word “exactly” in `## Missing Promise` against `@What a Grove Can Carry Directly`. A `@Narrative` and a `@Py Script` both take the name of the `@Concept` that carries them. If the script has to live in a package, what about the work requires it? Try the answer on `@Whose Use of a Cultivar Counts` before changing what `@Concept` promises.
+Start with `@Grove Standard - Named Files`. Ask each reader who owns `Heirloom Grove.mdai` and `Heirloom Grove Charter.mdai` in `pocket`. Both files should lead to `Heirloom Grove`, the particular `@Instance`. A reader asking what every application has in common should still find `@Grove`.
 
-`@Which Instance Holds a Child` can proceed with the packages already here. Even `@CoGrove` appears to have no children when we ask `@System Probe` by parent name. Use that result in `@What Follows the Application Name` to distinguish a file of the application from a separate `@Concept` named for it.
+Try the Application row under `@Grove - Assets Table` as the starting point for `@Finding the Application in a Copy`. In `@A Second Claim on the Grove's Name` make a duplicate visible in the editor and the `@Quality Gate` before anyone writes a link. Show both paths before choosing either one.
+
+### What the Change Must Preserve
+
+Can a reader find the use of Kitchen on Recipe Book and still take `@CoGrove` elsewhere without Kitchen? Try the reverse link. Can someone taking Kitchen away see its reliance on Recipe Book?
+
+Keep the lookup of every `@Instance` of `@Cultivar` working. `@Which Instance Holds a Child` asks a different question of the same files.
+
+### Where to Try the Same Account Next
+
+Try a `@Narrative` in `@What a Grove Can Carry Directly`. In `@What Follows the Application Name`, can a rename carry it along and leave Recipe Book Club alone? Running a `@Py Script` or protecting an `@Artifact` there would take further work.
 
 ---
 
 ## Checks
 
-Start with a `@Grove` called Recipe Book. Can `@Concept Py Module Wrapper - path_to_concept` find its folder? Can a reader find all its `@Facet`s and tell which `@Concept` each belongs to? Can a reader follow the steps in `Subconcepts/Cultivar/Instances/` starting at Recipe Book?
-
-Add a `@Narrative` and leave out the `@Grove Charter`. Follow the name in a `@Work Grove` with a different folder name. After the work lands, try `@Rename a Grove`. Does the `@Narrative` follow the name as readily as the `@Promise Facet`? Can two tools still keep a `package.json` each?
+Follow the name, the `@Concept - Programmatic Name`, the path and a link to an `@Mdai Heading` back to the same application. Omit the `@Grove Charter`, then give it the previous name by mistake. Can the tools tell the two cases apart? Give another file a claim on each name in turn. Can we still keep two copies of `package.json`?
