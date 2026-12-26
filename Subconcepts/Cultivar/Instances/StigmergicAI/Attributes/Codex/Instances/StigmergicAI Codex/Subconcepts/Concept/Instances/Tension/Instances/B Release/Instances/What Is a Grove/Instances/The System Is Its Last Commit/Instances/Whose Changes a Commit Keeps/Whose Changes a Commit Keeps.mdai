@@ -1,0 +1,73 @@
+# Whose Changes a Commit Keeps
+
+Can one author withdraw a saved change after another author commits work in the same folder?
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced in test copies
+
+### Understanding Status
+
+Followed a saved requirement into both package files
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Open
+
+### Status Holds Until
+
+`@Direction Is Undervalued - Important Decision 2` gives grounds to wait if the collision is rare and an `@Agent` can readily put things right. We recovered the package files in the trial. How often do authors change requirements in the same copy? Could an `@Agent` recover a draft that existed only on disk?
+
+---
+
+## Missing Promise
+
+---
+
+## Truths
+
+### Each Author Chooses What to Keep
+
+`@Commit a Writeset - Promises - Names What Stands in the Way` promises to stop before taking another author's changes. `@The System Is Its Last Commit` makes what the commit took available to the next caller.
+
+### The Author Can Try a Requirement Before Committing It
+
+`@Install Dependencies - Choosing Versions` reads saved shared declarations. An author can see the result and commit the declarations with the choices they led to.
+
+---
+
+## The Collision
+
+### A Requirement the Author Withdrew
+
+In one copy we took both parts in turn. One author saved a change to TypeScript from `^5.6.0` to `^5.8.0` in `@Ts Language`. The other saved a change to Vitest from `^5.0.3` to `^5.1.0` in `@Ts Gate`. Both edits were valid. Neither had been committed.
+
+The first author ran `pycli install_dependencies_py_script --resolve npm` and committed `Ts Language.mdai`, `package.json` and `package-lock.json`. The other withdrew the edit to `Ts Gate.mdai`. The working folder was clean. The next install refused the commit. Both package files still asked for the new Vitest range.
+
+We saw this at `05996fbe`, `63bf6684` and `26a44ce7`. At `05996fbe` and `26a44ce7` we resolved again with the draft gone. We checked and committed the two changes to the Vitest range. Installation succeeded. The exact versions stayed at TypeScript 5.9.3 and Vitest 5.1.1 throughout. Both declarations were shared. `@An Artifact Changes Shared Dependencies` asks what happens when one is private.
+
+We compared the root `package.json` in every commit after `v0.3` through `05996fbe` and `89adf11a`. It stayed byte for byte the same. Both versions of `package-lock.json` kept the same TypeScript and Vitest ranges. The history shows no occurrence of this particular change. It cannot tell us how often authors had drafts open together.
+
+### Two Edits to One Path
+
+We staged an edit to `README.md`, saved a second edit to the same file and staged an edit to a different file. `@Commit a Writeset` took both edits to the named `README.md` and left the other file staged. Choosing the wrong path by mistake could fall under `@Direction Is Undervalued - Important Decision 1`. What can `@Commit a Writeset` tell about authorship when both authors chose the right path?
+
+### A Draft Replaced During Installation
+
+At `05996fbe` and `63bf6684`, outside the serving `@Heirloom`, installation kept a draft of `pyproject.toml` and replaced drafts of `.python-version`, `.nvmrc`, `.gitignore` and `.ignore`. The ignore files are generated in full. `@Install Dependencies - Floors` asks the author to commit `.python-version` with a change to the minimum.
+
+We simulated a successful merge by passing `{"status": "brought_in"}` to `install_after_merge` in `@Install What Arrived Py Module` with just `.python-version` already edited. Installation replaced `3.14.4` with `3.14` and reported `left_changed: []`. A path already changed when installation starts cannot join that list. At `ea4fb953` we set broader protection aside until authors regularly have to untangle one another's work. Which drafts can an author expect to find after installation?
+
+---
+
+## Checks
+
+Withdraw one author's requirement and try a fresh install of the other author's commit. Compare the ranges as well as the versions. For a file already edited when installation starts, compare the text before and after.

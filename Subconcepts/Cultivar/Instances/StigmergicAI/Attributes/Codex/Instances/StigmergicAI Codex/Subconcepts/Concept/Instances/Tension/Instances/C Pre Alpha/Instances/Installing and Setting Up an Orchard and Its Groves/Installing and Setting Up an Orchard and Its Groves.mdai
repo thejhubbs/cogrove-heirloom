@@ -76,6 +76,10 @@ Under `@Dependency - The Bar`, a personal service can be required by just the so
 
 Even if every question came up only once and every check passed, would someone feel comfortable starting again on another computer?
 
+### Before the First Clone
+
+The `README.md` of our `@Orchard` at `ee642e8` asks for both editor extensions and a GitHub sign-in. The `README.md` of the `@Heirloom` at `05996fbe` says either extension will do and the public clones need no GitHub sign-in. When someone next starts from scratch, which instructions will they reach first?
+
 ---
 
 ## Checks
