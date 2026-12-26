@@ -20,6 +20,6 @@ Maturity > Release > Landing > The System > The Grove
 
 #### Cultivar Marketplace
 
-Problem: How to maintain `@Culitvar`s outside of a `@Grove`? A single `@Grove`, `@<Cultivar Marketplace>` that's job is to carry one of each supported, updated, taken into account.
+Problem: How to maintain `@Cultivar`s outside of a `@Grove`? A single `@Grove`, `@<Cultivar Marketplace>` that's job is to carry one of each supported, updated, taken into account.
 
 #### Subgits?
