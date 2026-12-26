@@ -12,7 +12,7 @@ Compared the current call with the creation of `@StigmergicAI`
 
 ### Understanding Status
 
-Open on what others can count on at the end of planning
+Open on how much the next reader needs from the plan
 
 ### Plan Status
 
@@ -24,13 +24,13 @@ Investigating
 
 ### Status Holds Until
 
-Try `## Checks` from both sides of the first `@Promise`. What does each reader need to see?
+Try `## Checks`. Can someone else's need tell the next reader which part of the `@Promise` to take up first?
 
 ---
 
 ## Missing `@Promise`
 
-A reader can tell what the new `@Cultivar` is for, what works today and which choices are still open.
+A reader can pick up the plan for a new `@Cultivar` and see who needs what from it and which choices are still open.
 
 ### Decision
 
@@ -46,7 +46,7 @@ A reader following a `@Tension` might find that a `@Heading Hook`, a new `@Conce
 
 ### A Reader Can Rely on a `@Promise`
 
-Under `@Cultivar - Assumed Working`, someone choosing a `@Cultivar` for another piece of work can go by what it promises. Under `@Tension - Promises - Force`, a `@Concept` can make a `@Promise` long before the work keeps it.
+Under `@Cultivar - Assumed Working`, a reader can work from what another `@Cultivar` promises without learning how it is built. When the work falls short, the same `@Promise` tells the reader what they were owed (`@Tension - Promises - Force`). That holds whether the `@Codex` is empty or one call among a hundred is missing.
 
 ### Thinking Ahead Can Save Work
 
@@ -68,7 +68,7 @@ Suppose instead that several scripts spend most of their time on the same calcul
 
 Try ending `@Create a Cultivar` with a `@Promise Facet` and an empty `@Codex` under `@Cultivar Filesystem Template`. The planning card names the new `@Cultivar` and the gap. We want those scripts to be able to call the calculation in Rust. Today none of them can.
 
-The next reader can take up that gap through `@Review a Tension Skill`. Try one call from one script and time the same job again. A different reader comes across the new `@Cultivar` while planning another script. What tells them how much they can rely on today?
+An `@Agent` reviewing a `@Tension` about a slow report recognizes the calculation. The report could use the new `@Cultivar`, but the call it needs is missing. Bringing that case to the planning card can be the whole pass under `@Review a Tension Skill - The Steps - Take One Pass`. What does the next reader need from the report to try that call?
 
 ### Where the Cards Belong
 
@@ -84,7 +84,7 @@ At `d9ee182b` the whole of `@StigmergicAI` was its `@Promise Facet`, a `@Charter
 
 ### Two Readers
 
-Stop `### Perhaps With Rust` before the first call works. Give one reader the planning card. Can they tell what to try next and how to check whether the script gets faster? Start another reader at the new `@Cultivar`. Do they find the gap before counting on the call?
+In `### Perhaps With Rust`, start one reader at the slow report. Give the next reader only the planning card after that pass. Can they find the report, try the call and time the same job again? If the call works and the report is just as slow, which `@Tension` still needs attention?
 
 Try the same handoff with `### Where the Cards Belong`. Write the planning card from what was known at `bdc97de7`. At `d9ee182b`, can a reader tell that naming the TypeScript check still needs attention? For `@What a Tension Plan Needs`, what did the reader have to work out twice?
 
