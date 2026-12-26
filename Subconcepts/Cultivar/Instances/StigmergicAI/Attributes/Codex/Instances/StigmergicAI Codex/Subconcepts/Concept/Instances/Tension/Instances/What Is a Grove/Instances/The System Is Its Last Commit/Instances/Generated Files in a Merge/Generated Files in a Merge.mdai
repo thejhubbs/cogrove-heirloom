@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Which parts of a file can a tool reproduce after a merge? What must the merge preserve from the file itself?
+When can a working `@Grove` lose the use of a tool between the merge and the correction? Would the check at `@Make a Landing` come too late?
 
 ---
 
@@ -52,11 +52,15 @@ Under `@Install Dependencies - Choosing Versions`, a range tells an author which
 
 ## The Collision
 
-### Where the Author's Words Begin
+### When Neither Parent Has the Answer
 
-One author changes the minimum Python version. Another explains the choice in a comment beside `requires-python` in `pyproject.toml`. Suppose both edits survive the merge. Will the explanation survive `@Install What Arrived`?
+In two `@Trial Work Grove`s, the Python minimum started at `3.14.4`. One author lowered the requirement to `3.14.1` and changed both version files. The other added a requirement for `3.14.3`. The existing `3.14.4` already covered it. Each copy passed `@Check a Grove` and a second install changed nothing.
 
-In a temporary copy, `@Install Dependencies - Floors` preserved a change to the description and removed the comment beside `requires-python`. Even with the minimum unchanged, the installer replaced the whole line. Which part of that line belongs to the installer?
+`@Sync a Grove` reported no conflict. The merge kept both declarations and left `3.14.1` in the version files. Under `@Dependency - Commands` the highest remaining minimum was `3.14.3`. Neither parent had that number in the version files.
+
+`@Install What Arrived` wrote `3.14.3` to `.python-version` and `pyproject.toml` in the working folder. The report said `brought_in` and named both files in `left_changed`. The installation step of `@Make a Landing` refused the stale commit and passed after we committed the corrections.
+
+A reader of the commit still gets `3.14.1` until the correction enters the history. When does that interval matter?
 
 ---
 
@@ -66,11 +70,27 @@ One proposal keeps a generated file in shared history when a reader needs it bef
 
 ### How Would the Merge Know What Each Writer Owns?
 
-An `@Asset - Assets Table Section` can tell us which file a tool reads. The root `package.json` and the manifest of the editor extension have the same name. Even with the right path, what tells us which fields a tool can reproduce and which ones an author chose?
+An `@Asset - Assets Table Section` identifies the file. `@Grove Version Control Standard - What a Merge Can Rebuild` asks what the merged inputs determine without another choice.
+
+The trials support reviewing the corrections after the merge. An earlier check would earn its place if a `@Grove` that could use its tools before the merge could lose them while it waits for the correction.
 
 ---
 
 ## Checks
+
+### Who Reads the Minimum First
+
+`@Py CLI - Grove Resolution` reads the committed `.python-version` before starting the installer. We gave two files the same minimum of `3.14.3`. One author lowered one requirement to `3.13` and another lowered the other to `3.12`. Each author still needed `3.14.3` for the unchanged file. The merge kept `3.14.3` without a conflict. The installer wrote `3.13`.
+
+We gave the version check in `py_entry.py` a Python version of `3.13.1`. The check refused that version with the merged file and accepted it with the correction. Both parents would also have refused it. The trial ran on `3.14.4` throughout.
+
+The same check compares only the major and minor numbers. Given `3.14.1`, the check accepted it against `3.14.3`. Given the same version from a stand-in for `python --version`, `@Check a Grove - Checks - commands` required `3.14.3`. The difference persists with the correct file and matters if a declaration requires a patch release.
+
+### Where the Author's Words Begin
+
+In a `@Trial Work Grove`, one author changed the Python minimum. Another edited the explanation on the same line. `@Git` reported a conflict in `pyproject.toml`. We kept the new number and the new explanation. The install after the merge and a second install left the file alone.
+
+`@Install Dependencies Py Module Test` checks that a change to the minimum preserves the surrounding text even when another table or an example gives the same number. When the explanation was still a draft, the merge finished and the install stopped before touching the file. After the author committed the explanation, `@Install What Arrived` updated the number beside it.
 
 ### What Belongs to One Installation
 
@@ -110,4 +130,4 @@ With incompatible Python ranges the authors had to revisit a declaration. Under 
 
 ### What Else Can a Writer Reproduce?
 
-Could rendering `@Readme` erase the only copy of an older application's promises under `@Sync a Grove Standard - The Application`? A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins.
+An older application may keep its promises only in `README.md`. Under `@Sync a Grove Standard - The Application`, the author carries those promises into the application's `@Spec` before `@Readme` can reproduce them. A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins.
