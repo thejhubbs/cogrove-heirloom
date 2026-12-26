@@ -24,7 +24,7 @@ Every rule of the structure is a file inside it, filed where its `@Concept` sits
 
 #### Found by Name
 
-Each `@Concept` has one name across the `@Cultivar - Ecosystem`, and each mention of it reaches the one file that holds it. Whoever meets a term, `@The User` or an `@Agent`, can open it where they meet it.
+Each `@Concept` has one name across the `@Grove`, and each mention of it reaches the one file that holds it. Whoever meets a term, `@The User` or an `@Agent`, can open it where they meet it.
 
 #### Kept in Shape
 

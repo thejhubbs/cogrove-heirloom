@@ -166,45 +166,53 @@ def scan_system_probe_records(
 	system_probe_records: list[dict] = []
 	contents_by_path: dict[str, str] = {}
 	prefix = py_bootstrap.CULTIVAR_INSTANCES + "/"
-	ecosystem = frozenset(path for path in paths if path.startswith(prefix))
+	named_files = {path for path in paths if "/" not in path and path.endswith(".mdai")}
+	concept_paths = frozenset(path for path in paths if path.startswith(prefix) or path in named_files)
+	grove_name = None
+	root_error = _UNCLAIMED_ROOT_FILE
+	if named_files:
+		try:
+			grove_name = concept_py_module.grove_promise_facet(paths=concept_paths).stem
+		except ValueError as exc:
+			root_error = str(exc)
+
 	for grove_path in sorted(paths):
 		abs_path = root / grove_path
 		source = artifacts if artifacts is not None and grove_path in artifacts else files
-		is_root = grove_path not in ecosystem
-		if not is_root and not cultivar_py_module.is_in_walk_scope(abs_path):
-			continue
-		cultivar = grove_path.removeprefix(prefix).split("/", 1)[0]
+		cultivar = None
+		if grove_path.startswith(prefix):
+			if not cultivar_py_module.is_in_walk_scope(abs_path):
+				continue
+			cultivar = grove_path.removeprefix(prefix).split("/", 1)[0]
+			classification = _classify_path(abs_path, folder_name=abs_path.parent.name, paths=concept_paths)
+		elif grove_path in named_files and grove_name:
+			classification = _classify_path(abs_path, folder_name=grove_name, paths=concept_paths)
+		else:
+			classification = _structural_error(root_error if grove_path in named_files else _UNCLAIMED_ROOT_FILE)
+
+		contents = None
 		try:
-			contents = None
-			if not is_root or include_text or abs_path.suffix == ".mdai":
+			if cultivar or include_text or abs_path.suffix == ".mdai":
 				contents = source[grove_path].decode("utf-8") if source is not None else abs_path.read_text(encoding="utf-8")
 		except (UnicodeDecodeError, OSError) as exc:
-			if is_root:
-				system_probe_records.append(_root_file_system_probe_record(grove_path=grove_path, contents=None))
+			if source is not None and abs_path.suffix == ".mdai":
+				# A bad file must not hide its committed name or any other source.
+				classification["structural_error"] = f"Cannot read committed {grove_path}: {exc}"
+			elif cultivar:
 				continue
-			if source is None or abs_path.suffix != ".mdai":
-				continue
-			# Readers still need the committed name. An unreadable source
-			# must not look like an absent one or hide other sources.
-			broken = _build_system_probe_record(
-				abs_path=abs_path, grove_path=grove_path, cultivar=cultivar, contents=None, paths=ecosystem,
-			)
-			broken["structural_error"] = f"Cannot read committed {grove_path}: {exc}"
-			system_probe_records.append(broken)
-			continue
 		if contents is not None:
 			contents_by_path[grove_path] = contents
-		if is_root:
-			system_probe_records.append(_root_file_system_probe_record(grove_path=grove_path, contents=contents))
-			continue
-		system_probe_record = _build_system_probe_record(
-			abs_path=abs_path,
-			grove_path=grove_path,
-			cultivar=cultivar,
-			contents=contents,
-			paths=ecosystem,
-		)
-		system_probe_records.append(system_probe_record)
+		mdai_file_title, definition = (None, None)
+		if abs_path.suffix == ".mdai" and contents is not None:
+			document = mdai_file_py_module.MdaiFile.from_text(contents)
+			mdai_file_title, definition = document.mdai_file_title, document.definition
+		system_probe_records.append({
+			"cultivar": cultivar,
+			"path": grove_path,
+			**classification,
+			"mdai_file_title": mdai_file_title,
+			"definition": definition,
+		})
 
 	_finalize_system_probe_records(
 		system_probe_records, contents_by_path=contents_by_path, paths=paths
@@ -224,36 +232,14 @@ def _is_cultivar_instance_folder(folder: Path) -> bool:
 	return folder.parent == py_bootstrap.GROVE_FOLDER_ROOT / py_bootstrap.CULTIVAR_INSTANCES
 
 
-def _concept_chain_from_folder(concept_folder: Path, *, paths: frozenset[str]) -> list[str]:
-	# The `concept_chain` of a `@System Probe - Record`: the trailing Variants/ ancestry of the
-	# `@Concept - Folder`, ending at the `@Concept` itself. The
-	# `@Cultivar - Name` stands in for the `@Concept` the `@Cultivar` is, so a
-	# root-level Variants/ run still names its parent.
-	parts_rev: list[str] = []
-	cur = concept_folder
-	while not _is_cultivar_instance_folder(cur):
-		parts_rev.append(cur.name)
-		parent = cur.parent
-		if parent == cur:
-			raise RuntimeError(
-				f"`@Concept - Folder` {concept_folder} is not under {py_bootstrap.CULTIVAR_INSTANCES}/"
-			)
-		cur = parent
-	parts = (cur.name, *reversed(parts_rev))
-	return [
-		py_lib_py_module.identifier_from_concept(name)
-		for name in _folder_ancestry(parts, paths=paths)
-	]
-
-
-def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | None]:
+def _classify_path(abs_path: Path, *, folder_name: str, paths: frozenset[str]) -> dict:
 	parent = abs_path.parent
 	stem = abs_path.stem
 
-	# Case 1: the `@Promise Facet` (stem == parent.name). The `@Concept - Folder`
+	# Case 1: the `@Promise Facet` (stem == folder_name). The `@Concept - Folder`
 	# carries the same name as the stem of its `@Promise Facet`. Must run BEFORE suffix matching so a `@Concept - Name` ending in the
 	# name of a `@Facet` (e.g. ``File Template``) classifies as a `@Promise Facet`.
-	if stem == parent.name:
+	if stem == folder_name:
 		return _with_kind(
 			concept_name=stem,
 			facet="promise_facet",
@@ -274,7 +260,9 @@ def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | 
 		viable: list[tuple[str, dict[str, str | None]]] = []
 		errors: list[str] = []
 		for suf in matching_suffixes:
-			result = _classify_by_suffix(stem, matched_suffix=suf, parent=parent, paths=paths)
+			result = _classify_by_suffix(
+				stem, matched_suffix=suf, parent=parent, folder_name=folder_name, paths=paths,
+			)
 			err = result.get("structural_error")
 			if err is None:
 				viable.append((suf, result))
@@ -289,7 +277,7 @@ def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | 
 			)
 			return _structural_error(
 				f"ambiguous `@Facet` reverse-resolution for stem {stem!r}: "
-				f"multiple suffixes match under parent {parent.name!r}: "
+				f"multiple suffixes match under parent {folder_name!r}: "
 				f"{options}"
 			)
 		# 0 viable — surface the longest-suffix attempt's error (list is
@@ -305,6 +293,7 @@ def _classify_by_suffix(
 	*,
 	matched_suffix: str,
 	parent: Path,
+	folder_name: str,
 	paths: frozenset[str],
 ) -> dict[str, str | None]:
 	prefix = stem[: -len(matched_suffix)]
@@ -320,7 +309,7 @@ def _classify_by_suffix(
 	# under) and carries concept_kind None — and concept_chain None: the
 	# note name is not a graph node, so it has no is-a ancestry.
 	if facet == "scratch":
-		promise_facet_path = parent / f"{parent.name}.mdai"
+		promise_facet_path = parent / f"{folder_name}.mdai"
 		if py_lib_py_module.grove_path(promise_facet_path) in paths:
 			return {
 				"facet": "scratch",
@@ -328,20 +317,20 @@ def _classify_by_suffix(
 				"concept": prefix,
 				"concept_chain": None,
 				"concept_kind": None,
-				"parent_concept": parent.name,
+				"parent_concept": folder_name,
 				"structural_error": None,
 			}
 		return _structural_error(
 			f"scratch file with prefix {prefix!r} but parent folder "
-			f"{parent.name!r} holds no `@Promise Facet` "
-			f"(`{parent.name}/{parent.name}.mdai`); scratch sits beside a "
+			f"{folder_name!r} holds no `@Promise Facet` "
+			f"(`{folder_name}/{folder_name}.mdai`); scratch sits beside a "
 			f"`@Promise Facet`",
 		)
 
 	if _is_cultivar_instance_folder(parent):
 		# ``<X>/<X> <Suffix>.mdai`` — a `@Facet` in the `@Folder` of the
 		# `@Cultivar`, for the `@Concept` the `@Cultivar` is.
-		if prefix == parent.name:
+		if prefix == folder_name:
 			return _with_kind(
 				concept_name=prefix,
 				facet=facet,
@@ -351,11 +340,11 @@ def _classify_by_suffix(
 			)
 		return _structural_error(
 			f"`@Facet` at `@Cultivar` root has prefix {prefix!r} but the "
-			f"`@Cultivar` is named {parent.name!r}; only "
+			f"`@Cultivar` is named {folder_name!r}; only "
 			f"``<X>/<X> <Facet>.mdai`` files are accepted at the root",
 		)
 
-	if parent.name == prefix:
+	if folder_name == prefix:
 		return _with_kind(
 			concept_name=prefix,
 			facet=facet,
@@ -366,7 +355,7 @@ def _classify_by_suffix(
 
 	return _structural_error(
 		f"`@Facet` suffix {matched_suffix.strip()!r} but stem prefix "
-		f"{prefix!r} doesn't match parent folder {parent.name!r}",
+		f"{prefix!r} doesn't match parent folder {folder_name!r}",
 	)
 
 
@@ -400,13 +389,22 @@ def _with_kind(
 	concept_folder: Path,
 	paths: frozenset[str],
 ) -> dict[str, str | None]:
-	base: dict[str, str | None] = {
+	# A copy can live outside the `@Orchard`. Its ancestry starts at this
+	# `@Grove` regardless of which folder holds the copy.
+	parts = concept_folder.relative_to(py_bootstrap.GROVE_FOLDER_ROOT).parts or (concept_name,)
+	base = {
 		"facet": facet,
 		"facet_chain": facet_chain,
 		"concept": concept_name,
-		"concept_chain": _concept_chain_from_folder(concept_folder, paths=paths),
+		"concept_chain": [
+			py_lib_py_module.identifier_from_concept(name)
+			for name in _folder_ancestry(parts, paths=paths)
+		],
 		"structural_error": None,
 	}
+
+	if concept_folder == py_bootstrap.GROVE_FOLDER_ROOT:
+		return {**base, "concept_kind": "instance", "parent_concept": "Grove"}
 
 	folder_parent = concept_folder.parent
 
@@ -562,26 +560,6 @@ _UNCLAIMED_ROOT_FILE = (
 )
 
 
-def _root_file_system_probe_record(*, grove_path: str, contents: str | None) -> dict:
-	mdai_file_title, definition = (None, None)
-	if grove_path.endswith(".mdai") and contents is not None:
-		document = mdai_file_py_module.MdaiFile.from_text(contents)
-		mdai_file_title, definition = document.mdai_file_title, document.definition
-	return {
-		"cultivar": None,
-		"path": grove_path,
-		"facet": None,
-		"facet_chain": None,
-		"concept": None,
-		"concept_chain": None,
-		"concept_kind": None,
-		"parent_concept": None,
-		"mdai_file_title": mdai_file_title,
-		"definition": definition,
-		"structural_error": _UNCLAIMED_ROOT_FILE,
-	}
-
-
 def _finalize_system_probe_records(
 	system_probe_records: list[dict],
 	*,
@@ -596,40 +574,6 @@ def _finalize_system_probe_records(
 	_flag_unpaired_executable_module_facets(system_probe_records)
 
 
-# ---------------------------------------------------------------------------
-# Assembly of a `@System Probe - Record`
-# ---------------------------------------------------------------------------
-
-def _build_system_probe_record(
-	*,
-	abs_path: Path,
-	grove_path: str,
-	cultivar: str,
-	contents: str | None,
-	paths: frozenset[str],
-) -> dict:
-	classification = _classify_path(abs_path, paths=paths)
-	if abs_path.suffix == ".mdai" and contents is not None:
-		document = mdai_file_py_module.MdaiFile.from_text(contents)
-		mdai_file_title, definition = document.mdai_file_title, document.definition
-	else:
-		mdai_file_title, definition = (None, None)
-
-	return {
-		"cultivar": cultivar,
-		"path": grove_path,
-		"facet": classification["facet"],
-		"facet_chain": classification["facet_chain"],
-		"concept": classification["concept"],
-		"concept_chain": classification["concept_chain"],
-		"concept_kind": classification["concept_kind"],
-		"parent_concept": classification["parent_concept"],
-		"mdai_file_title": mdai_file_title,
-		"definition": definition,
-		"structural_error": classification["structural_error"],
-	}
-
-
 _MODULE_SUFFIX = "_module"
 _WRAPPER_SUFFIX = "_wrapper"
 
@@ -640,7 +584,7 @@ def _flag_unpaired_executable_module_facets(system_probe_records: list[dict]) ->
 	# ``_module`` (but not itself a ``_module_wrapper``) is an `@Executable Module`;
 	# it must have a sibling with the same leaf plus ``_wrapper`` in the same
 	# `@Cultivar` and `@Concept`.
-	present_by_concept: dict[tuple[str, str], set[str]] = {}
+	present_by_concept: dict[tuple[str | None, str], set[str]] = {}
 	for system_probe_record in system_probe_records:
 		facet = system_probe_record.get("facet")
 		if facet is None:

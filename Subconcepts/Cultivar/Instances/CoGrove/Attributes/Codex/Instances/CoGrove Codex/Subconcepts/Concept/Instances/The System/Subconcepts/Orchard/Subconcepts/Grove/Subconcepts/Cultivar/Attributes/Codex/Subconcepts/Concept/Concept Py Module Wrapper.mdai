@@ -436,9 +436,49 @@ Path
 
 ---
 
+## grove_promise_facet
+
+Find the `@Promise Facet` of the application in this copy under `@Grove Standard - Named Files`. Use the name of the `@Grove - Primary` even in a `@Work Grove`. A temporary checkout without that filename needs one unambiguous name at the root after setting aside the files with a `@Facet` suffix.
+
+### Use
+
+```
+grove_promise_facet(
+	paths=<paths>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+The `@Grove - Path`s in one tree, including the files that supply its `@Facet` names. Omit to use the working folder.
+
+##### Type
+
+frozenset[str] | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+### Raises
+
+`ValueError` when the file is missing or the checkout gives no single name.
+
+---
+
 ## path_to_concept
 
-Resolve a `@Concept - Name` to the `@Concept - Folder` that carries it.
+Resolve a `@Concept - Name` to the `@Concept - Folder` that carries it. For this `@Grove` that is the `@Folder - Root` of the copy in use.
 
 Resolves against `@Py Lib Py Module Wrapper - listed_paths`.
 

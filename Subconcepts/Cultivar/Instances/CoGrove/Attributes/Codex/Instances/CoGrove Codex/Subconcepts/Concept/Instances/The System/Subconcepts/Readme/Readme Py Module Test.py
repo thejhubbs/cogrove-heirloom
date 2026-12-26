@@ -5,16 +5,15 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 from mdai_file_py_module import MdaiFile, MdaiNotFoundError
+import concept_py_module
 import readme_py_module
 
 
 def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) -> None:
-	declaration = next(test_grove.rglob("Grove.mdai"))
-	old = readme_py_module.application_path()
+	old = concept_py_module.grove_promise_facet()
+	old.unlink()
+	old.with_name(f"{old.stem} Charter.mdai").unlink(missing_ok=True)
 	promise_facet = test_grove / "Bakery Grove.mdai"
-	declaration.write_text(
-		declaration.read_text(encoding="utf-8").replace(f"/{old.name}", f"/{promise_facet.name}"), encoding="utf-8"
-	)
 	text = (
 		"# Bakery Grove\n\nBread for everyone.\n\n---\n\n## Maturity\n\n`@Grove Maturity - Alpha`"
 		"\n\n---\n\n## Promises\n\n### Hours\n\nOpen daily.\n\n#### Sundays\n\nOpen at noon."
@@ -40,7 +39,7 @@ def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) 
 
 
 def test_an_incomplete_promise_facet_leaves_the_last_readme_alone(test_grove: Path) -> None:
-	path = readme_py_module.application_path()
+	path = concept_py_module.grove_promise_facet()
 	readme = test_grove / "README.md"
 	before = readme.read_bytes()
 	path.write_text(f"# {path.stem}\n\nBread.\n\n---\n\n## Maturity\n\nAlpha.\n", encoding="utf-8")
@@ -50,10 +49,9 @@ def test_an_incomplete_promise_facet_leaves_the_last_readme_alone(test_grove: Pa
 
 
 def test_the_application_must_be_at_the_root(test_grove: Path) -> None:
-	declaration = next(test_grove.rglob("Grove.mdai"))
-	old = readme_py_module.application_path()
-	declaration.write_text(
-		declaration.read_text(encoding="utf-8").replace(f"/{old.name}", "/../Other.mdai"), encoding="utf-8"
-	)
-	with pytest.raises(ValueError, match="Application"):
-		readme_py_module.application_path()
+	path = concept_py_module.grove_promise_facet()
+	path.rename(test_grove / "Subconcepts" / path.name)
+	before = (test_grove / "README.md").read_bytes()
+	with pytest.raises(ValueError, match="at the root"):
+		readme_py_module.write()
+	assert (test_grove / "README.md").read_bytes() == before

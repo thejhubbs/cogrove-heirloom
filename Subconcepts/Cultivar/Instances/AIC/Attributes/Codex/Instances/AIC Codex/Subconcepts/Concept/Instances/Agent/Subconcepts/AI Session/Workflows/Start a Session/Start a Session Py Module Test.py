@@ -10,6 +10,7 @@ import pytest
 
 import py_bootstrap
 import artifact_history_py_module
+import concept_py_module
 import create_a_grove_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
@@ -392,7 +393,7 @@ def test_the_first_agent_reads_the_new_promise_and_matching_version(test_grove: 
 	_write(test_grove, rel="README.md", text="Our bakery.\n")
 	_commit_all(test_grove, message="Set the bakery's starting maturity")
 	_run("branch", "staging", root=test_grove)
-	application = prepare_an_agent_py_module.readme_py_module.application_path()
+	application = concept_py_module.grove_promise_facet()
 	promise = f"# {application.stem}\n\nEvery recipe gives its baking time.\n\n---\n"
 	_on_staging_branch(test_grove, rel=application.name, text=promise)
 	_run("tag", "v0.3", "staging", root=test_grove)

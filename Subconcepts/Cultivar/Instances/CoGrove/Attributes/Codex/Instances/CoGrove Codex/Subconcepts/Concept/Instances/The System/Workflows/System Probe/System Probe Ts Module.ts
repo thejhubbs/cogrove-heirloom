@@ -1,7 +1,7 @@
 import { invokePyScript } from "pycli_invoke_ts_module";
 
 export interface SystemProbeRecord {
-	cultivar: string;
+	cultivar: string | null;
 	path: string;
 	facet: string | null;
 	facet_chain: string[] | null;
@@ -34,7 +34,7 @@ export interface ProbeErrorEnvelope {
 	error: string;
 }
 
-// Runs a probe over the whole `@Cultivar - Ecosystem` — the default of
+// Runs a probe over the whole `@Grove` — the default of
 // `@System Probe Py Script` (no anchor, no `--cultivar` filter, every
 // `@Cultivar` walked). The spawn/parse/envelope mechanics belong to
 // `@Pycli Invoke`; `runProbe` pins the `@Py Script` and keeps the `ProbeError`

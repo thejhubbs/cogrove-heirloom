@@ -22,4 +22,6 @@ What `@System Probe` reports of one file, as a keyed object: the roles the file 
 
 ## Root File
 
-A file outside the `@Cultivar - Ecosystem`, such as `pyproject.toml` or `.github/workflows/quality-gate.yml`. The `@Concept` that needs a root file claims it through an `@Asset - Assets Table Section - Root Path`. The file's `## Record` takes that `@Concept` and its `@Cultivar`. An unclaimed file carries a structural error that fails `@CoGrove Gate`.
+A file outside the `@Cultivar - Ecosystem`. At the `@Folder - Root` the `@Mdai` files under `@Grove Standard - Named Files` belong to this `@Instance` of `@Grove`. Their `## Record` gives the application as the `@Concept` and leaves `cultivar` empty.
+
+For a file with a fixed path such as `pyproject.toml` or `.github/workflows/quality-gate.yml`, the `@Concept` that needs it claims it through an `@Asset - Assets Table Section - Root Path`. Its `## Record` takes that owner's name and `@Cultivar`. An unclaimed file carries a structural error that fails `@CoGrove Gate`.

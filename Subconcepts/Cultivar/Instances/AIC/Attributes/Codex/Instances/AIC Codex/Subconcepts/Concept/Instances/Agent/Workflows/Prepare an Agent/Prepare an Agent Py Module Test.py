@@ -9,6 +9,7 @@ import py_bootstrap
 import artifact_history_py_module
 import bring_staging_in_py_module
 import coding_agent_harness_py_module as harnesses
+import concept_py_module
 import grove_version_control_py_module
 import orchard_py_module
 import plant_a_work_grove_py_module
@@ -417,17 +418,15 @@ def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_dra
 
 def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path, monkeypatch, tmp_path) -> None:
 	name = "Corner Bakery"
-	declaration = next(test_grove.rglob("Grove.mdai"))
-	before = declaration.read_text(encoding="utf-8")
-	old = prepare_an_agent_py_module.readme_py_module.application_path().stem
-	declaration.write_text(before.replace(f"/{old}.mdai", f"/{name}.mdai"), encoding="utf-8")
+	old = concept_py_module.grove_promise_facet().stem
+	(test_grove / f"{old}.mdai").unlink()
 	promise_facet = _write(test_grove, rel=f"{name}.mdai", text=f"# {name}\n\nBread for the whole street.\n")
 	_write(test_grove, rel="README.md", text="Old promises.\n")
 	before_commit = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	assert before_commit["application"] == old
 	assert name not in before_commit["files"]
 	version_control_py_module.commit_paths(
-		[declaration.relative_to(test_grove).as_posix(), promise_facet.name], message="Name the bakery"
+		[f"{old}.mdai", promise_facet.name], message="Name the bakery"
 	)
 	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	assert payload["application"] == name

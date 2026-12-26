@@ -10,45 +10,9 @@ import readme_py_module
 
 ---
 
-## application_path
-
-Find the `@Promise Facet` named by `@Grove - Assets Table - Application - Path` in this copy of the `@Grove`.
-
-### Use
-
-```
-application_path(
-	declaration=<declaration>
-)
-```
-
-### Arguments Table
-
-#### declaration
-
-##### Description
-
-The `@Promise Facet` of the `@Grove` to read, such as the one at the last commit. Omit it to use the file in the folder.
-
-##### Type
-
-MdaiFile | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-Path
-
----
-
 ## render
 
-Read the application and `@Readme File Template - Format - Plant One` as `@Mdai` and compose `@Readme - Grove`.
+Read the `@Promise Facet` that `@Concept Py Module Wrapper - grove_promise_facet` finds and `@Readme File Template - Format - Plant One` as `@Mdai` and compose `@Readme - Grove`.
 
 ### Use
 

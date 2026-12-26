@@ -70,7 +70,7 @@ Give `@The User` one list: what is renamed inside the `@Grove`, what is done bef
 
 ### Inside the `@Grove`
 
-Carry the named `@Promise Facet` and any `@Grove Charter` to the new name, with their titles, each `@Concept Reference` to them and their paths in `@Grove - Assets Table` (`@Grove Standard - Named Files`). Write the README under `@Readme - Grove - Write It`.
+Carry the `@Promise Facet` and each `@Facet` named for the application to the new name (`@Grove Standard - Named Files`). Update their titles and each `@Concept Reference` to them. Write the README under `@Readme - Grove - Write It`.
 
 `@Rename a Cultivar Skill` renames a `@Cultivar` named for the `@Grove`, and `@Rename a Concept Skill` a `@Concept`. Write what else changes, and `@Commit a Writeset` it in the `@Grove`.
 
