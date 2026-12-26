@@ -177,7 +177,9 @@ Resolved identity for a `@Concept` + `@Facet`. Equality is `name` + `facet`; `pa
 
 ### parse
 
-Resolve a `@Concept`, or one `@Facet` of it, from any form it is written in. It always resolves against the on-disk / listed hit at construction — missing stems raise. The `@Facet` split uses the `@Facet` vocabulary of the `@Cultivar - Ecosystem` (longest suffix); existence is the tie-break; residual ambiguity raises. `@Promise Facet` is the default `@Facet`, not "no `@Facet`."
+Resolve a `@Concept` or one `@Facet` of it. The default is the `@Promise Facet` (`promise_facet`). A file named for its folder takes precedence over any suffix in its name. `Promise Facet.mdai` belongs to `@Promise Facet`.
+
+For a file with a suffix, try the `@Facet` names in the `@Cultivar - Ecosystem`, longest first. Resolve against the files on disk or in the listing. A missing file or an ambiguous name raises `RuntimeError`.
 
 #### Use
 
@@ -394,7 +396,7 @@ Concept
 
 #### Raises
 
-`RuntimeError` when no such file exists.
+`RuntimeError` when the `@Concept` has no such file. A file of the same name in another `@Concept - Folder` belongs to that other `@Concept`.
 
 ---
 

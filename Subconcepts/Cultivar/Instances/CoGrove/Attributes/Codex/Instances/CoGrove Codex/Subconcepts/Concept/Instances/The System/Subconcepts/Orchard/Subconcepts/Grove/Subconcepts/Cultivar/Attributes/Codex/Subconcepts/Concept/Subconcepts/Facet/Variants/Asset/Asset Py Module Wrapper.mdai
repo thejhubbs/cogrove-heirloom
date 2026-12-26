@@ -39,7 +39,7 @@ The `@Grove - Path` of the file a `Path` cell gives: from the `@Grove` `@Folder 
 ```
 grove_path_of(
 	<path>,
-	spec_path=<spec_path>
+	promise_facet_path=<promise_facet_path>
 )
 ```
 
@@ -59,7 +59,7 @@ The path a row gives, as `parse_assets_table` returns it.
 
 str
 
-#### spec_path
+#### promise_facet_path
 
 ##### Description
 
@@ -87,13 +87,13 @@ The path each row of the `@Asset - Assets Table Section` of a `@Promise Facet` g
 
 ```
 parse_assets_table(
-	<spec_text>
+	<promise_facet_text>
 )
 ```
 
 ### Arguments Table
 
-#### spec_text
+#### promise_facet_text
 
 ##### Description
 
@@ -129,16 +129,16 @@ The text of a `@Promise Facet` once the `Path` of each row of its `@Asset - Asse
 
 ```
 follow_moves(
-	<spec_text>,
-	spec_path=<spec_path>,
-	new_spec_path=<new_spec_path>,
+	<promise_facet_text>,
+	promise_facet_path=<promise_facet_path>,
+	new_promise_facet_path=<new_promise_facet_path>,
 	moves=<moves>
 )
 ```
 
 ### Arguments Table
 
-#### spec_text
+#### promise_facet_text
 
 ##### Description
 
@@ -152,7 +152,7 @@ The whole text of the `@Promise Facet`.
 
 str
 
-#### spec_path
+#### promise_facet_path
 
 ##### Description
 
@@ -164,7 +164,7 @@ The `@Grove - Path` of the `@Promise Facet` before the moves.
 
 str
 
-#### new_spec_path
+#### new_promise_facet_path
 
 ##### Description
 

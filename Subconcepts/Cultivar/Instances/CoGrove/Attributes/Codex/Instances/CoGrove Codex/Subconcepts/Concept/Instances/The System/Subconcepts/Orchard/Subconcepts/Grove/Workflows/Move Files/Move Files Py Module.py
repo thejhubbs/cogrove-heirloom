@@ -290,8 +290,8 @@ def _plan_rewrites(
 		if ext in _MDAI_SHAPE_SUFFIXES:
 			new_text, asset_row_count = asset_py_module.follow_moves(
 				new_text,
-				spec_path=rel,
-				new_spec_path=mapping.get(rel, rel),
+				promise_facet_path=rel,
+				new_promise_facet_path=mapping.get(rel, rel),
 				moves=mapping,
 			)
 

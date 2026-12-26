@@ -18,7 +18,7 @@ def listing(monkeypatch):
 	concept_py_module.forget_ecosystem()
 
 
-def test_a_declaration_with_no_spec_drops_out_instead_of_raising(listing) -> None:
+def test_a_declaration_with_no_promise_facet_drops_out_instead_of_raising(listing) -> None:
 	listing(
 		"Subconcepts/Cultivar/Instances/P/Facet/Facet.mdai",
 		"Subconcepts/Cultivar/Instances/P/Facet/Variants/Py Module/Py Module.mdai",
@@ -46,7 +46,7 @@ def test_a_coherent_ecosystem_has_no_problems(listing) -> None:
 	assert concept_py_module.concept_chains()["Py Module"] == ["facet", "py_module"]
 
 
-def test_a_declaration_with_no_spec_is_shown_on_the_nearest_spec(listing) -> None:
+def test_a_declaration_with_no_promise_facet_is_shown_on_the_nearest_promise_facet(listing) -> None:
 	listing(
 		"Subconcepts/Cultivar/Instances/P/P.mdai",
 		"Subconcepts/Cultivar/Instances/P/Facet/Facet.mdai",
@@ -133,7 +133,7 @@ def test_a_moved_ecosystem_is_read_again_only_once_forgotten(listing, monkeypatc
 
 	concept_py_module.forget_ecosystem()
 	assert list(concept_py_module.facet_chains()) == [" Facet", " New Kind"]
-	assert concept_py_module._spec_stems() == {"Facet", "New Kind"}
+	assert concept_py_module._promise_facet_stems() == {"Facet", "New Kind"}
 
 
 def test_body_renames_follow_the_cultivar_walk_suffixes() -> None:
@@ -266,34 +266,82 @@ def test_a_rename_target_is_a_concept_folder_and_never_a_file(tmp_path, monkeypa
 	collector = tmp_path / "Subconcepts/Cultivar/Instances/P/Subconcepts"
 	folder = collector / "Thing"
 	folder.mkdir(parents=True)
-	spec = folder / "Thing.mdai"
+	promise_facet = folder / "Thing.mdai"
 	facet = folder / "Thing Skill.mdai"
 	flat = collector / "Flat.mdai"
 	code = collector / "Flat.py"
-	for path in (spec, facet, flat, code):
+	for path in (promise_facet, facet, flat, code):
 		path.write_text("x", encoding="utf-8")
 
 	assert concept_py_module.validate_concept_target(folder) is None
 	assert "not found" in concept_py_module.validate_concept_target(collector / "Missing")
 	for bare in (flat, code):
 		assert "sits bare in a `@Collector`" in concept_py_module.validate_concept_target(bare)
-	for inside in (spec, facet):
+	for inside in (promise_facet, facet):
 		assert "rename that folder" in concept_py_module.validate_concept_target(inside)
 
 
 def test_a_facet_argument_replaces_the_facet_the_value_names() -> None:
 	concept_py_module.forget_ecosystem()
-	spec = concept_py_module.path_to_file("System Probe")
+	promise_facet = concept_py_module.path_to_file("System Probe")
 	py_module = concept_py_module.path_to_file("System Probe Py Module")
 	py_module_wrapper = concept_py_module.path_to_file("System Probe Py Module Wrapper")
-	for value in ("System Probe", "System Probe Py Module", spec, py_module, py_module_wrapper):
+	for value in ("System Probe", "System Probe Py Module", promise_facet, py_module, py_module_wrapper):
 		parsed = concept_py_module.Concept.parse(value, facet="Py Module Wrapper")
 		assert (parsed.name, parsed.facet, parsed.path) == (
 			"System Probe", "Py Module Wrapper", py_module_wrapper,
 		)
 	for value in ("System Probe Py Module", py_module):
-		parsed = concept_py_module.Concept.parse(value, facet="Spec")
-		assert (parsed.name, parsed.facet, parsed.path) == ("System Probe", "Spec", spec)
+		parsed = concept_py_module.Concept.parse(value, facet="Promise Facet")
+		assert (parsed.name, parsed.facet, parsed.path) == ("System Probe", "Promise Facet", promise_facet)
 	with pytest.raises(RuntimeError):
 		concept_py_module.Concept.parse("System Probe", facet="Ts Script")
 	concept_py_module.forget_ecosystem()
+
+
+def test_promise_and_promise_facet_each_have_a_plainly_named_file(listing) -> None:
+	listing(
+		f"{_P_CODEX}/Facet/Facet.mdai",
+		f"{_P_CODEX}/Facet/Variants/Promise Facet/Promise Facet.mdai",
+		f"{_P_CODEX}/Facet/Variants/Standard/Standard.mdai",
+		f"{_P_CODEX}/Facet/Variants/Promise Facet/Promise Facet Standard.mdai",
+		f"{_P_CODEX}/Promise/Promise.mdai",
+	)
+	assert " Promise Facet" not in concept_py_module.facet_chains()
+	for name in ("Promise", "Promise Facet"):
+		plain = concept_py_module.Concept.parse(name)
+		assert plain.name == plain.to_string() == name
+		assert plain.facet == "Promise Facet"
+		assert plain.path.name == f"{name}.mdai"
+		assert plain.path.parent.name == name
+		assert plain.sibling("promise_facet").path == plain.path
+		assert concept_py_module.Concept.parse(plain.to_programmatic()).path == plain.path
+	standard = concept_py_module.Concept.parse("Promise Facet Standard")
+	assert standard.sibling("Promise Facet").path == concept_py_module.Concept.parse("Promise Facet").path
+
+
+@pytest.mark.parametrize(("name", "facet"), [("Promise", "Facet"), ("Grove", "Charter")])
+def test_a_file_in_another_concepts_folder_cannot_be_a_sibling(listing, name: str, facet: str) -> None:
+	listing(
+		f"{_P_CODEX}/Facet/Facet.mdai",
+		f"{_P_CODEX}/Facet/Variants/Charter/Charter.mdai",
+		f"{_P_CODEX}/Facet/Variants/Standard/Standard.mdai",
+		f"{_P_CODEX}/{name}/{name}.mdai",
+		f"{_P_CODEX}/{name}/{name} Standard.mdai",
+		f"{_P_CODEX}/{name} {facet}/{name} {facet}.mdai",
+	)
+	owner = concept_py_module.Concept.parse(f"{name} {facet}")
+	assert owner.name == f"{name} {facet}"
+	with pytest.raises(RuntimeError, match="belongs to"):
+		concept_py_module.Concept.parse(name).sibling(facet)
+	with pytest.raises(RuntimeError, match="belongs to"):
+		concept_py_module.Concept.parse(f"{name} Standard", facet=facet)
+
+
+def test_a_requested_file_is_named_even_when_its_concept_is_missing(listing) -> None:
+	listing(
+		f"{_P_CODEX}/Facet/Facet.mdai",
+		f"{_P_CODEX}/Facet/Variants/Standard/Standard.mdai",
+	)
+	with pytest.raises(RuntimeError, match="Missing Book Standard"):
+		concept_py_module.Concept.parse("Missing Book", facet="Standard")

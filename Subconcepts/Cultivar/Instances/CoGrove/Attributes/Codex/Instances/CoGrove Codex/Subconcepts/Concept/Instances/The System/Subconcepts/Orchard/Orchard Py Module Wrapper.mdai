@@ -154,14 +154,14 @@ Path
 
 ---
 
-## spec_path
+## promise_facet_path
 
 Where the `@Promise Facet` of `orchard` belongs. The file takes the `@Orchard - Name` and need not exist.
 
 ### Use
 
 ```
-spec_path(
+promise_facet_path(
 	<orchard>
 )
 ```

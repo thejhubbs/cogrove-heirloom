@@ -13,7 +13,7 @@ import py_lib_py_module
 import version_control_branch_py_module
 
 
-_SPEC = "Subconcepts/Cultivar/Instances/P/Thing/Thing.mdai"
+_PROMISE_FACET = "Subconcepts/Cultivar/Instances/P/Thing/Thing.mdai"
 _ARTIFACT = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
 _INSTANCE = "Subconcepts/Cultivar/Instances/P/Thing/Instances/Note/Note.mdai"
 _OTHER = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Other/Other.mdai"
@@ -80,28 +80,28 @@ def _merge_theirs(root: Path) -> None:
 
 
 def test_a_commit_during_a_merge_is_refused_before_add(grove: Path) -> None:
-	spec = _write(grove, rel=_SPEC)
-	grove_version_control_py_module.commit_writeset([spec], message="thing")
+	promise_facet = _write(grove, rel=_PROMISE_FACET)
+	grove_version_control_py_module.commit_writeset([promise_facet], message="thing")
 	_diverge(grove)
 	_merge_theirs(grove)
-	spec.write_text("edited", encoding="utf-8")
+	promise_facet.write_text("edited", encoding="utf-8")
 	with pytest.raises(RuntimeError, match="merge is open"):
-		grove_version_control_py_module.commit_writeset([spec], message="edit")
-	assert _SPEC not in _git("diff", "--cached", "--name-only", root=grove)
+		grove_version_control_py_module.commit_writeset([promise_facet], message="edit")
+	assert _PROMISE_FACET not in _git("diff", "--cached", "--name-only", root=grove)
 	# The refusal left the edit outside the merge, so it outlives the abort.
 	_git("merge", "--abort", root=grove)
-	assert spec.read_text(encoding="utf-8") == "edited"
+	assert promise_facet.read_text(encoding="utf-8") == "edited"
 
 
 def test_a_writeset_matching_head_is_not_returned_as_committed_during_a_merge(
 	grove: Path,
 ) -> None:
-	spec = _write(grove, rel=_SPEC)
-	grove_version_control_py_module.commit_writeset([spec], message="thing")
+	promise_facet = _write(grove, rel=_PROMISE_FACET)
+	grove_version_control_py_module.commit_writeset([promise_facet], message="thing")
 	_diverge(grove)
 	_merge_theirs(grove)
 	with pytest.raises(RuntimeError, match="merge is open"):
-		grove_version_control_py_module.commit_writeset([spec], message="again")
+		grove_version_control_py_module.commit_writeset([promise_facet], message="again")
 
 
 # We submit the same wording twice, then keep it when the other branch comes in.
@@ -140,11 +140,11 @@ def test_the_staging_branch_is_read_from_git(grove: Path) -> None:
 
 
 def test_an_artifact_beside_a_tracked_file_is_left_out(grove: Path) -> None:
-	spec = _write(grove, rel=_SPEC)
+	promise_facet = _write(grove, rel=_PROMISE_FACET)
 	note = _write(grove, rel=_ARTIFACT)
-	sha = grove_version_control_py_module.commit_writeset([spec, note], message="both")
+	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")
 	committed = _git("show", "--name-only", "--format=", sha, root=grove).split()
-	assert committed == [_SPEC]
+	assert committed == [_PROMISE_FACET]
 	# The index holds no change, and the note is still on disk, ignored.
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert note.is_file()
@@ -165,23 +165,23 @@ def test_commit_says_where_an_artifact_went(grove: Path) -> None:
 
 
 def test_commit_without_an_artifact_says_nothing_of_artifact_history(grove: Path) -> None:
-	_write(grove, rel=_SPEC)
-	assert "artifact_history" not in grove_version_control_py_module.commit(message="thing", paths=[_SPEC])
+	_write(grove, rel=_PROMISE_FACET)
+	assert "artifact_history" not in grove_version_control_py_module.commit(message="thing", paths=[_PROMISE_FACET])
 
 
 @pytest.mark.parametrize("message", ["t" * 73, "t" * 73 + "\n\nwhy", "a title\nand no blank line"])
 def test_commit_refuses_a_message_with_no_short_title(grove: Path, message: str) -> None:
-	_write(grove, rel=_SPEC)
+	_write(grove, rel=_PROMISE_FACET)
 	head = _git("rev-parse", "HEAD", root=grove)
 	with pytest.raises(ValueError, match="title"):
-		grove_version_control_py_module.commit(message=message, paths=[_SPEC])
+		grove_version_control_py_module.commit(message=message, paths=[_PROMISE_FACET])
 	assert _git("rev-parse", "HEAD", root=grove) == head
 
 
 def test_commit_takes_a_title_and_a_longer_body(grove: Path) -> None:
-	_write(grove, rel=_SPEC)
+	_write(grove, rel=_PROMISE_FACET)
 	message = "t" * 72 + "\n\n" + "why " * 40
-	grove_version_control_py_module.commit(message=message, paths=[_SPEC])
+	grove_version_control_py_module.commit(message=message, paths=[_PROMISE_FACET])
 	assert _git("log", "-1", "--format=%s", root=grove).strip() == "t" * 72
 
 
@@ -200,7 +200,7 @@ def _artifact_history(*args: str, root: Path) -> str:
 
 
 @pytest.mark.parametrize("caller", ["commit", "commit_writeset"])
-@pytest.mark.parametrize("paths", [[_ARTIFACT], [_SPEC], [_SPEC, _ARTIFACT]])
+@pytest.mark.parametrize("paths", [[_ARTIFACT], [_PROMISE_FACET], [_PROMISE_FACET, _ARTIFACT]])
 def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
 	grove: Path, monkeypatch: pytest.MonkeyPatch, caller: str, paths: list[str]
 ) -> None:
@@ -224,9 +224,9 @@ def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
 		else:
 			heads.append(grove_version_control_py_module.commit_writeset(files, message=message))
 	assert calls == [(paths, "submit"), (paths, "again")]
-	assert heads[0] == heads[1] and (before != heads[0]) == (_SPEC in paths)
-	if _SPEC in paths:
-		assert _git("show", "--name-only", "--format=%s", "HEAD", root=grove).split() == ["submit", _SPEC]
+	assert heads[0] == heads[1] and (before != heads[0]) == (_PROMISE_FACET in paths)
+	if _PROMISE_FACET in paths:
+		assert _git("show", "--name-only", "--format=%s", "HEAD", root=grove).split() == ["submit", _PROMISE_FACET]
 	if _ARTIFACT in paths:
 		assert _artifact_history("log", "--name-only", "--format=%s", root=grove).split() == ["submit", _ARTIFACT]
 	else:
@@ -276,7 +276,7 @@ def test_the_script_reports_the_paths_to_retry_without_repeating_the_shared_comm
 	def refuse(*args, **kwargs):
 		raise RuntimeError(f"{failed} failed")
 
-	for path in (_SPEC, _ARTIFACT, _OTHER):
+	for path in (_PROMISE_FACET, _ARTIFACT, _OTHER):
 		_write(grove, rel=path)
 	with monkeypatch.context() as patch:
 		if failed == "collection":
@@ -284,11 +284,11 @@ def test_the_script_reports_the_paths_to_retry_without_repeating_the_shared_comm
 		else:
 			patch.setattr(artifact_history_py_module, "commit_paths", refuse)
 		assert commit_a_writeset_py_script.main([
-			"--message", "submit", "--paths", json.dumps([_SPEC, _ARTIFACT, _OTHER])
+			"--message", "submit", "--paths", json.dumps([_PROMISE_FACET, _ARTIFACT, _OTHER])
 		]) == 0
 	printed = capsys.readouterr()
 	result = json.loads(printed.out)
-	assert _git("show", "--name-only", "--format=", result["committed"], root=grove).split() == [_SPEC]
+	assert _git("show", "--name-only", "--format=", result["committed"], root=grove).split() == [_PROMISE_FACET]
 	assert not (grove / ".git/artifacts").exists()
 	report = result["artifact_history"]
 	assert report["paths"] == [_ARTIFACT, _OTHER]
@@ -317,9 +317,9 @@ def test_a_partial_response_names_the_missing_path(grove: Path, monkeypatch: pyt
 
 
 def test_a_writeset_commits_to_both_repositories(grove: Path) -> None:
-	spec = _write(grove, rel=_SPEC)
+	promise_facet = _write(grove, rel=_PROMISE_FACET)
 	note = _write(grove, rel=_ARTIFACT)
-	grove_version_control_py_module.commit_writeset([spec, note], message="both")
+	grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")
 	assert _artifact_history("show", "--name-only", "--format=%s", "HEAD", root=grove).split() == ["both", _ARTIFACT]
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _ARTIFACT not in _git("log", "--name-only", "--format=", root=grove)
@@ -332,10 +332,10 @@ def test_a_failed_history_commit_leaves_the_writeset_committed(
 		raise RuntimeError("index.lock exists")
 
 	monkeypatch.setattr(artifact_history_py_module, "commit_paths", refuse)
-	spec = _write(grove, rel=_SPEC)
+	promise_facet = _write(grove, rel=_PROMISE_FACET)
 	note = _write(grove, rel=_ARTIFACT)
-	sha = grove_version_control_py_module.commit_writeset([spec, note], message="both")
-	assert _git("show", "--name-only", "--format=", sha, root=grove).split() == [_SPEC]
+	sha = grove_version_control_py_module.commit_writeset([promise_facet, note], message="both")
+	assert _git("show", "--name-only", "--format=", sha, root=grove).split() == [_PROMISE_FACET]
 	said = capsys.readouterr().err
 	assert "index.lock exists" in said and _ARTIFACT in said
 	_write(grove, rel=_ARTIFACT).write_text("again", encoding="utf-8")
@@ -372,7 +372,7 @@ def test_a_collector_moved_to_artifacts_leaves_git(grove: Path) -> None:
 
 
 def test_move_refuses_a_destination_that_exists(grove: Path) -> None:
-	source = _write(grove, rel=_SPEC)
+	source = _write(grove, rel=_PROMISE_FACET)
 	taken = _write(grove, rel="Subconcepts/Cultivar/Instances/P/Thing/Other.mdai")
 	with pytest.raises(ValueError, match="already exists"):
 		grove_version_control_py_module.move(old_abs=source, new_abs=taken)

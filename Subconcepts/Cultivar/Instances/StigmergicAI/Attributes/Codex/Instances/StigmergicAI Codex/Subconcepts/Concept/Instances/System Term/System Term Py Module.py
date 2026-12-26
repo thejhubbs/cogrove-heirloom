@@ -196,7 +196,7 @@ def load_system_terms(
 			continue
 		if (
 			system_probe_record.get("concept_kind") != "instance"
-			or system_probe_record.get("facet") != "spec"
+			or system_probe_record.get("facet") != "promise_facet"
 		):
 			continue
 		text = system_probe_record["text"]

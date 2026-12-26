@@ -46,14 +46,14 @@ bool
 
 ---
 
-## spec_path
+## promise_facet_path
 
 The `@Grove - Path` the `@Promise Facet` of a folder takes, whether or not the file exists.
 
 ### Use
 
 ```
-spec_path(
+promise_facet_path(
 	<folder>
 )
 ```
@@ -82,14 +82,14 @@ str
 
 ---
 
-## nearest_spec_path
+## nearest_promise_facet_path
 
 The file a problem with a folder is shown on: the `@Promise Facet` in the folder, or in the nearest folder above it that holds one. Empty when none does.
 
 ### Use
 
 ```
-nearest_spec_path(
+nearest_promise_facet_path(
 	<folder>,
 	concept_folders=<concept_folders>
 )

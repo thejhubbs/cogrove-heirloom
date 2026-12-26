@@ -161,10 +161,10 @@ def test_a_waived_advisory_is_passed_over_and_any_other_still_blocks() -> None:
 
 
 def test_each_row_of_the_waived_advisory_table_is_an_advisory_id() -> None:
-	spec = ts_gate_py_module.MdaiFile.from_text(
+	promise_facet = ts_gate_py_module.MdaiFile.from_text(
 		"# Scratch\n\n---\n\n## Waived Advisory Table\n\n### GHSA-fc5q-39xc-vjpf\n\n#### Reason\n\nNo fixed release.\n"
 	)
-	assert ts_gate_py_module._waived_advisories(spec) == {"GHSA-fc5q-39xc-vjpf"}
+	assert ts_gate_py_module._waived_advisories(promise_facet) == {"GHSA-fc5q-39xc-vjpf"}
 	bare = ts_gate_py_module.MdaiFile.from_text("# Scratch\n\n---\n\n## Body\n\nNothing waived.\n")
 	assert ts_gate_py_module._waived_advisories(bare) == set()
 

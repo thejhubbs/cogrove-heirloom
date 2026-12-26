@@ -73,14 +73,14 @@ def _bundle_folder(payload: dict, *, warnings: list[str]) -> None:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	payload["orchard"] = {"place": place, "path": None if orchard is None else str(orchard)}
 	if orchard is not None:
-		spec = orchard_py_module.spec_path(orchard)
-		payload["orchard"]["name"] = spec.stem
+		promise_facet = orchard_py_module.promise_facet_path(orchard)
+		payload["orchard"]["name"] = promise_facet.stem
 		try:
 			source = CommittedFiles(root=orchard)
 		except RuntimeError as exc:
 			warnings.append(f"Reading the last commit of {orchard} failed: {_said(exc)}")
 		else:
-			for path in (spec, orchard_py_module.charter_path(orchard)):
+			for path in (promise_facet, orchard_py_module.charter_path(orchard)):
 				_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
 	if in_work_grove:
 		payload["folder"] = {
@@ -175,15 +175,15 @@ def _bundled_files(source: CommittedFiles) -> _BundleFiles:
 def _bundle_application(payload: dict, *, source: CommittedFiles, warnings: list[str]) -> None:
 	try:
 		declaration = source.read_text(source.named("Grove.mdai"))
-		spec = readme_py_module.application_path(declaration=MdaiFile.from_text(declaration))
+		promise_facet = readme_py_module.application_path(declaration=MdaiFile.from_text(declaration))
 	except (MdaiError, ValueError, OSError, RuntimeError) as exc:
 		warnings.append(f"Finding the application `@Promise Facet` failed: {_said(exc)}")
 		return
-	payload["application"] = spec.stem
-	for path in (spec, spec.with_name(f"{spec.stem} Charter.mdai")):
+	payload["application"] = promise_facet.stem
+	for path in (promise_facet, promise_facet.with_name(f"{promise_facet.stem} Charter.mdai")):
 		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
-	if spec.name not in source.paths:
-		warnings.append(f"Missing application `@Promise Facet` at {spec}.")
+	if promise_facet.name not in source.paths:
+		warnings.append(f"Missing application `@Promise Facet` at {promise_facet}.")
 
 
 def _bundle_profile(

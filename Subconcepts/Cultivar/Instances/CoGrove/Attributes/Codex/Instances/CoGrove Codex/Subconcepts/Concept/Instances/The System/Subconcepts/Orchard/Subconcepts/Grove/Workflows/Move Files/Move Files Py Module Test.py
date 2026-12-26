@@ -217,11 +217,11 @@ def test_a_move_during_a_merge_is_refused_before_anything_moves(fresh_shop: Path
 
 #     ...The Fancy Gadget's `@Promise Facet` names the `@Workflow` we rename, and its edit is half made.
 def test_an_uncommitted_edit_in_a_file_the_move_rewrites_is_refused(fresh_shop: Path) -> None:
-	spec = "Subconcepts/Fancy Gadget/Fancy Gadget.mdai"
-	_write(fresh_shop / spec, text=_SHOP[spec] + "Now in blue")
-	with _refused(fresh_shop, reason=f"uncommitted changes .+: {_at(spec)}$"):
+	promise_facet = "Subconcepts/Fancy Gadget/Fancy Gadget.mdai"
+	_write(fresh_shop / promise_facet, text=_SHOP[promise_facet] + "Now in blue")
+	with _refused(fresh_shop, reason=f"uncommitted changes .+: {_at(promise_facet)}$"):
 		move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
-	assert _text(fresh_shop / spec) == _SHOP[spec] + "Now in blue"
+	assert _text(fresh_shop / promise_facet) == _SHOP[promise_facet] + "Now in blue"
 
 
 #     ...The file we move is the one being edited: Customer Complaints.
@@ -521,7 +521,7 @@ def test_a_file_git_has_never_seen_goes_with_its_folder_and_stays_uncommitted(fr
 
 
 # ...the Holiday Hours, renamed Festive Hours, and the path of its row follows, under the name it had.
-def test_a_row_of_an_assets_table_follows_a_file_renamed_beside_its_spec(fresh_shop: Path) -> None:
+def test_a_row_of_an_assets_table_follows_a_file_renamed_beside_its_promise_facet(fresh_shop: Path) -> None:
 	payload = move_files_py_module.perform_move(
 		old_path=_at("Subconcepts/Storefront/Holiday Hours.md"),
 		new_path=_at("Subconcepts/Storefront/Festive Hours.md"),

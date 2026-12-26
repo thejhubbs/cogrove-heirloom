@@ -176,9 +176,9 @@ def _npm_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Fin
 	npm = shutil.which("npm")
 	if npm is None:
 		return [_Finding(path=_PACKAGE_JSON, code="tool-missing", message="npm is not on PATH; install Node.js and run again")]
-	(spec_path,) = [rel for rel in files.shared if rel.endswith(f"/{_GATE_STEM}.mdai")]
-	spec = MdaiFile.from_path(files.root / spec_path)
-	waived = _waived_advisories(spec)
+	(promise_facet_path,) = [rel for rel in files.shared if rel.endswith(f"/{_GATE_STEM}.mdai")]
+	promise_facet = MdaiFile.from_path(files.root / promise_facet_path)
+	waived = _waived_advisories(promise_facet)
 	reported: set[str] = set()
 	findings: list[_Finding] = []
 	for root in _package_roots(files):
@@ -217,11 +217,11 @@ def _npm_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Fin
 				)
 			)
 	for advisory_id in sorted(waived - reported):
-		row = spec.get_mdai_heading(_WAIVED_ADVISORY_TABLE, advisory_id, required=False)
+		row = promise_facet.get_mdai_heading(_WAIVED_ADVISORY_TABLE, advisory_id, required=False)
 		line = row.line if row is not None else None
 		findings.append(
 			_Finding(
-				path=spec_path,
+				path=promise_facet_path,
 				start_line=line,
 				end_line=line,
 				severity="warning",
@@ -241,8 +241,8 @@ def _lock_line(lock_text: str, *, name: str) -> int | None:
 	return None
 
 
-def _waived_advisories(spec: MdaiFile) -> set[str]:
-	mdai_table = spec.mdai_table(_WAIVED_ADVISORY_TABLE, required=False)
+def _waived_advisories(promise_facet: MdaiFile) -> set[str]:
+	mdai_table = promise_facet.mdai_table(_WAIVED_ADVISORY_TABLE, required=False)
 	return set() if mdai_table is None else set(mdai_table.row_ids)
 
 

@@ -191,9 +191,9 @@ def test_the_heirloom_and_another_grove_read_the_same_machine_purpose(tmp_path, 
 	sandbox = _grove(orchard_py_module.groves_folder(orchard) / "Sandbox", monkeypatch=monkeypatch, first="main")
 	work = sandbox / ".worktrees" / "alpha"
 	_run("worktree", "add", "-q", "-b", "work/alpha", str(work), "main", root=sandbox)
-	spec = "# Bakery Orchard\n\nThe bakery can try a new recipe without changing the menu.\n"
+	promise_facet = "# Bakery Orchard\n\nThe bakery can try a new recipe without changing the menu.\n"
 	purpose = "# Bakery Orchard Charter\n\n---\n\n## Framing\n\nWe test new recipes here.\n"
-	(orchard / "Bakery Orchard.mdai").write_text(spec, encoding="utf-8")
+	(orchard / "Bakery Orchard.mdai").write_text(promise_facet, encoding="utf-8")
 	(orchard / "Bakery Orchard Charter.mdai").write_text(purpose, encoding="utf-8")
 	(orchard / "Other Charter.mdai").write_text("Another purpose", encoding="utf-8")
 	_commit_orchard(orchard)
@@ -204,7 +204,7 @@ def test_the_heirloom_and_another_grove_read_the_same_machine_purpose(tmp_path, 
 		payload, warnings = _folder()
 		assert payload["orchard"]["place"] == place
 		assert payload["orchard"]["name"] == "Bakery Orchard"
-		assert payload["files"] == {"Bakery Orchard": spec, "Bakery Orchard Charter": purpose}
+		assert payload["files"] == {"Bakery Orchard": promise_facet, "Bakery Orchard Charter": purpose}
 		assert warnings == []
 	version_control_py_module.commit_paths([charter.name], root=orchard, message="Deliver bread")
 	assert _folder()[0]["files"]["Bakery Orchard Charter"] == "Bake for delivery."
@@ -214,28 +214,28 @@ def test_an_empty_orchard_charter_is_optional_and_an_unreadable_one_gives_a_warn
 	orchard = tmp_path / "Workshop"
 	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
 	_grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
-	spec = "# Workshop\n\nEach project has its own tools.\n"
-	orchard_py_module.spec_path(orchard).write_text(spec, encoding="utf-8")
+	promise_facet = "# Workshop\n\nEach project has its own tools.\n"
+	orchard_py_module.promise_facet_path(orchard).write_text(promise_facet, encoding="utf-8")
 	charter = orchard_py_module.charter_path(orchard)
 	_commit_orchard(orchard)
 	payload, warnings = _folder()
-	assert payload["files"] == {"Workshop": spec}
+	assert payload["files"] == {"Workshop": promise_facet}
 	assert warnings == []
 	charter.write_text("  \n", encoding="utf-8")
 	version_control_py_module.commit_paths([charter.name], root=orchard, message="Leave the charter blank")
 	payload, warnings = _folder()
-	assert payload["files"] == {"Workshop": spec}
+	assert payload["files"] == {"Workshop": promise_facet}
 	assert warnings == []
 
 	charter.write_bytes(b"\xff")
 	version_control_py_module.commit_paths([charter.name], root=orchard, message="A broken charter")
 	payload, warnings = _folder()
-	assert payload["files"] == {"Workshop": spec}
+	assert payload["files"] == {"Workshop": promise_facet}
 	assert len(warnings) == 1
 	assert str(charter) in warnings[0]
 
 
-def test_the_named_charter_survives_a_missing_or_unreadable_spec(tmp_path, monkeypatch) -> None:
+def test_the_named_charter_survives_a_missing_or_unreadable_promise_facet(tmp_path, monkeypatch) -> None:
 	orchard = tmp_path / "Workshop"
 	orchard_py_module.groves_folder(orchard).mkdir(parents=True)
 	_grove(orchard_py_module.heirloom_folder(orchard), monkeypatch=monkeypatch, first="main")
@@ -244,26 +244,26 @@ def test_the_named_charter_survives_a_missing_or_unreadable_spec(tmp_path, monke
 	payload, warnings = _folder()
 	assert payload["files"] == {"Workshop Charter": "Try new tools here."}
 	assert warnings == []
-	spec = orchard_py_module.spec_path(orchard)
-	spec.write_bytes(b"\xff")
-	version_control_py_module.commit_paths([spec.name], root=orchard, message="A broken spec")
+	promise_facet = orchard_py_module.promise_facet_path(orchard)
+	promise_facet.write_bytes(b"\xff")
+	version_control_py_module.commit_paths([promise_facet.name], root=orchard, message="Break the orchard file")
 	payload, warnings = _folder()
 	assert payload["files"] == {"Workshop Charter": "Try new tools here."}
 	assert len(warnings) == 1
-	assert str(spec) in warnings[0]
+	assert str(promise_facet) in warnings[0]
 
 
-def test_the_orchard_spec_cannot_replace_another_bundled_file(tmp_path: Path) -> None:
-	spec = _write(tmp_path, rel="Workshop.mdai", text="Machine")
+def test_the_orchard_promise_facet_cannot_replace_another_bundled_file(tmp_path: Path) -> None:
+	promise_facet = _write(tmp_path, rel="Workshop.mdai", text="Machine")
 	files = {"Workshop": "Application"}
 	warnings = []
 	_commit_orchard(tmp_path)
 	prepare_an_agent_py_module._bundle_named_file(
-		spec, source=prepare_an_agent_py_module.CommittedFiles(root=tmp_path), files=files, warnings=warnings
+		promise_facet, source=prepare_an_agent_py_module.CommittedFiles(root=tmp_path), files=files, warnings=warnings
 	)
 	assert files == {"Workshop": "Application"}
 	assert len(warnings) == 1
-	assert str(spec) in warnings[0]
+	assert str(promise_facet) in warnings[0]
 
 
 def test_a_grove_inside_groves_is_named_on_the_dev_branch(tmp_path, monkeypatch) -> None:
@@ -421,15 +421,17 @@ def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_gr
 	before = declaration.read_text(encoding="utf-8")
 	old = prepare_an_agent_py_module.readme_py_module.application_path().stem
 	declaration.write_text(before.replace(f"/{old}.mdai", f"/{name}.mdai"), encoding="utf-8")
-	spec = _write(test_grove, rel=f"{name}.mdai", text=f"# {name}\n\nBread for the whole street.\n")
+	promise_facet = _write(test_grove, rel=f"{name}.mdai", text=f"# {name}\n\nBread for the whole street.\n")
 	_write(test_grove, rel="README.md", text="Old promises.\n")
 	before_commit = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	assert before_commit["application"] == old
 	assert name not in before_commit["files"]
-	version_control_py_module.commit_paths([declaration.relative_to(test_grove).as_posix(), spec.name], message="Name the bakery")
+	version_control_py_module.commit_paths(
+		[declaration.relative_to(test_grove).as_posix(), promise_facet.name], message="Name the bakery"
+	)
 	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	assert payload["application"] == name
-	assert payload["files"][name] == spec.read_text(encoding="utf-8")
+	assert payload["files"][name] == promise_facet.read_text(encoding="utf-8")
 	assert "README.md" not in payload["files"]
 	assert f"{old} Charter" not in payload["files"]
 	assert f"{name} Charter" not in payload["files"]
@@ -481,7 +483,7 @@ def test_each_agent_reads_the_last_commit_and_only_its_harness(test_grove: Path,
 # finishes on the earlier commit. The next one gets the shop in one reading.
 def test_a_single_commit_supplies_every_reading(test_grove: Path, monkeypatch) -> None:
 	shop = "Subconcepts/Cultivar/Instances/Corner Bakery"
-	spec = _write(test_grove, rel=f"{shop}/Corner Bakery.mdai", text="# Corner Bakery\n\nFresh bread.\n")
+	promise_facet = _write(test_grove, rel=f"{shop}/Corner Bakery.mdai", text="# Corner Bakery\n\nFresh bread.\n")
 	routes = "# Corner Bakery Router\n\n---\n\n## Orders\n\nOrder by noon.\n"
 	router = _write(test_grove, rel=f"{shop}/Corner Bakery Router.mdai", text=routes)
 	tenets = next(test_grove.rglob("AI Worldview Tenet.mdai")).parent / "Instances"
@@ -494,10 +496,12 @@ def test_a_single_commit_supplies_every_reading(test_grove: Path, monkeypatch) -
 		return scan(**kwargs)
 
 	with py_lib_py_module.one_commit() as started:
-		result = grove_version_control_py_module.commit_writeset_result([spec, router, tenet], message="Open the bakery")
+		result = grove_version_control_py_module.commit_writeset_result(
+			[promise_facet, router, tenet], message="Open the bakery"
+		)
 		assert result["committed"] == _head(test_grove)
 		assert _head(test_grove, ref="HEAD^") == started.commit
-		for path in (spec, router, tenet):
+		for path in (promise_facet, router, tenet):
 			path.write_text("Draft\n")
 		earlier = prepare_an_agent_py_module.prepare_an_agent()
 		assert earlier["commit"] == started.commit
@@ -567,8 +571,8 @@ def test_the_autoload_list_and_harness_section_come_from_the_same_commit(test_gr
 _IN_HARNESS = {"IN_THE_HARNESS": "1"}
 
 
-_TENETS = '--facet spec --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition'
-_CULTIVARS = "--facet spec --concept-kind instance --parent-concept Cultivar --read definition"
+_TENETS = '--facet promise_facet --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition'
+_CULTIVARS = "--facet promise_facet --concept-kind instance --parent-concept Cultivar --read definition"
 _ROUTERS = "--facet router --read text"
 
 

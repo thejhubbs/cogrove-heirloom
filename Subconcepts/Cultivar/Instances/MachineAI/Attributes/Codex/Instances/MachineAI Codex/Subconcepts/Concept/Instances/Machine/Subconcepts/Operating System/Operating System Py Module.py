@@ -165,8 +165,8 @@ def _supported_root(source: py_lib_py_module.CommittedFiles) -> str:
 	if len(names) != 1 or not is_concept_name_shape(names[0]):
 		raise OperatingSystemError("`@Operating System - Support` must name one family")
 	root = names[0]
-	spec = home.parent / "Instances" / root / f"{root}.mdai"
-	if spec.relative_to(source.root).as_posix() not in source.paths:
+	promise_facet = home.parent / "Instances" / root / f"{root}.mdai"
+	if promise_facet.relative_to(source.root).as_posix() not in source.paths:
 		raise OperatingSystemError(f"`@Operating System - Support` must name a family head, found {root}")
 	return root
 

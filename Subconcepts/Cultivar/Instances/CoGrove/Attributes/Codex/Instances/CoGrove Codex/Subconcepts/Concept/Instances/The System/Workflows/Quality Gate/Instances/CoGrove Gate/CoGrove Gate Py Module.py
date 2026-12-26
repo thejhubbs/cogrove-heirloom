@@ -25,7 +25,7 @@ def _declarations(system_probe_records: list[dict]) -> dict[str, set[str]]:
 	declared: dict[str, set[str]] = {}
 	for system_probe_record in system_probe_records:
 		if (
-			system_probe_record.get("facet") != "spec"
+			system_probe_record.get("facet") != "promise_facet"
 			or system_probe_record.get("parent_concept") != "Cultivar"
 			or system_probe_record.get("concept_kind") != "instance"
 		):
@@ -60,7 +60,7 @@ def _facet_cultivars(system_probe_records: list[dict]) -> dict[str, str]:
 	facet_cultivars: dict[str, str] = {}
 	for system_probe_record in system_probe_records:
 		chain = system_probe_record.get("concept_chain") or []
-		if system_probe_record.get("facet") == "spec" and chain and chain[0] == "facet":
+		if system_probe_record.get("facet") == "promise_facet" and chain and chain[0] == "facet":
 			facet_cultivars[chain[-1]] = system_probe_record["cultivar"]
 	return facet_cultivars
 

@@ -11,15 +11,15 @@ import readme_py_module
 def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) -> None:
 	declaration = next(test_grove.rglob("Grove.mdai"))
 	old = readme_py_module.application_path()
-	spec = test_grove / "Bakery Grove.mdai"
+	promise_facet = test_grove / "Bakery Grove.mdai"
 	declaration.write_text(
-		declaration.read_text(encoding="utf-8").replace(f"/{old.name}", f"/{spec.name}"), encoding="utf-8"
+		declaration.read_text(encoding="utf-8").replace(f"/{old.name}", f"/{promise_facet.name}"), encoding="utf-8"
 	)
 	text = (
 		"# Bakery Grove\n\nBread for everyone.\n\n---\n\n## Maturity\n\n`@Grove Maturity - Alpha`"
 		"\n\n---\n\n## Promises\n\n### Hours\n\nOpen daily.\n\n#### Sundays\n\nOpen at noon."
 	)
-	spec.write_text(text + "\n\n---\n\n## Notes\n\nOther work.\n", encoding="utf-8")
+	promise_facet.write_text(text + "\n\n---\n\n## Notes\n\nOther work.\n", encoding="utf-8")
 	readme = test_grove / "README.md"
 	readme.unlink()
 	assert readme_py_module.write()
@@ -33,12 +33,13 @@ def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) 
 	assert "`@Create a Grove`" in create
 	assert "<repository link>" in create
 	assert not readme_py_module.write()
-	spec.write_text(text.replace("noon", "ten") + "\n", encoding="utf-8")
+	linked = text.replace("## Promises", "## `@Promise`s").replace("noon", "ten")
+	promise_facet.write_text(linked + "\n", encoding="utf-8")
 	assert readme_py_module.write()
-	assert "Open at ten." in readme.read_text(encoding="utf-8")
+	assert readme.read_text(encoding="utf-8") == generated.replace("noon", "ten")
 
 
-def test_an_incomplete_spec_leaves_the_last_readme_alone(test_grove: Path) -> None:
+def test_an_incomplete_promise_facet_leaves_the_last_readme_alone(test_grove: Path) -> None:
 	path = readme_py_module.application_path()
 	readme = test_grove / "README.md"
 	before = readme.read_bytes()

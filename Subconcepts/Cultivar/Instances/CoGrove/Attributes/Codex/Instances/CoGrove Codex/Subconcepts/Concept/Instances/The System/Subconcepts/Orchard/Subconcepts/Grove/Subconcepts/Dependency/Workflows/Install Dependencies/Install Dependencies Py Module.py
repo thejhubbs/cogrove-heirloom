@@ -190,7 +190,7 @@ def _refuse_unmoved_files(root: Path) -> None:
 		raise InstallDependenciesError(
 			"Move the declarations in " + ", ".join(sorted(path.relative_to(root).as_posix() for path in old))
 			+ ". Put each requirement under Depends On on the file that needs it, each ignore line under "
-			"Keeps Files Out of Version Control on a shared file and each peer under Uses on the cultivar spec. "
+			"Keeps Files Out of Version Control on a shared file and each peer under Uses on the `@Promise Facet` of the `@Cultivar`. "
 			"Remove the emptied files and run pycli install_what_arrived_py_script again. Nothing has been written."
 		)
 

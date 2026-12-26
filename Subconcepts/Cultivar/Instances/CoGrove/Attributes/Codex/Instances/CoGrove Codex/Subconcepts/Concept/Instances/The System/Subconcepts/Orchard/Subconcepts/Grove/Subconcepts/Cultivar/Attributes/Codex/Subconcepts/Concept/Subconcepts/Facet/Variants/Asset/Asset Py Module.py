@@ -26,8 +26,8 @@ def _path_of(cell: str | None) -> str | None:
 	return path if path and "`" not in path else None
 
 
-def parse_assets_table(spec_text: str) -> list[str]:
-	document = mdai_file_py_module.MdaiFile.from_text(spec_text)
+def parse_assets_table(promise_facet_text: str) -> list[str]:
+	document = mdai_file_py_module.MdaiFile.from_text(promise_facet_text)
 	mdai_table = document.mdai_table(ASSETS_TABLE, required=False)
 	if mdai_table is None:
 		return []
@@ -44,10 +44,10 @@ def parse_assets_table(spec_text: str) -> list[str]:
 	return paths
 
 
-def grove_path_of(path: str, *, spec_path: str) -> str:
+def grove_path_of(path: str, *, promise_facet_path: str) -> str:
 	if path.startswith(ROOT_PREFIX):
 		return path[len(ROOT_PREFIX):]
-	return f"{PurePosixPath(spec_path).parent.as_posix()}/{path}"
+	return f"{PurePosixPath(promise_facet_path).parent.as_posix()}/{path}"
 
 
 def _relative(path: str, *, folder: str) -> str | None:
@@ -56,10 +56,10 @@ def _relative(path: str, *, folder: str) -> str | None:
 
 
 def follow_moves(
-	spec_text: str,
+	promise_facet_text: str,
 	*,
-	spec_path: str,
-	new_spec_path: str,
+	promise_facet_path: str,
+	new_promise_facet_path: str,
 	moves: dict[str, str],
 ) -> tuple[str, int]:
 	# A row of the folder gives a path from the folder its `@Promise Facet` sits in,
@@ -69,10 +69,10 @@ def follow_moves(
 	# `@Folder - Root`, so it follows its file wherever the file goes, and no
 	# move of the folder changes it. The name of a row is its own, and no move
 	# changes it.
-	if _SECTION_LINE not in spec_text:
-		return spec_text, 0
-	folder = PurePosixPath(spec_path).parent.as_posix()
-	new_folder = PurePosixPath(new_spec_path).parent.as_posix()
+	if _SECTION_LINE not in promise_facet_text:
+		return promise_facet_text, 0
+	folder = PurePosixPath(promise_facet_path).parent.as_posix()
+	new_folder = PurePosixPath(new_promise_facet_path).parent.as_posix()
 	renamed_rows: dict[str, str] = {}
 	for old, new in moves.items():
 		if old != new:
@@ -82,9 +82,9 @@ def follow_moves(
 		if old_row is not None and new_row is not None and old_row != new_row:
 			renamed_rows[old_row] = new_row
 	if not renamed_rows:
-		return spec_text, 0
+		return promise_facet_text, 0
 
-	lines = spec_text.split("\n")
+	lines = promise_facet_text.split("\n")
 	in_section = False
 	in_fence = False
 	in_path = False

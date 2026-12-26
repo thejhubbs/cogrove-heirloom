@@ -320,7 +320,7 @@ def survey(*, limit: int = 50) -> dict:
 	names = sorted({
 		system_probe_record["mdai_file_title"]
 		for system_probe_record in system_probe_records
-		if system_probe_record.get("facet") == "spec" and system_probe_record.get("mdai_file_title")
+		if system_probe_record.get("facet") == "promise_facet" and system_probe_record.get("mdai_file_title")
 	})
 	single = {name.lower() for name in names if " " not in name}
 	owners: dict[str, set[str]] = {}

@@ -231,7 +231,7 @@ def _matters() -> list[list[str]]:
 	for system_probe_record in artifact_history_py_module.records():
 		if (
 			system_probe_record["concept_kind"] != "artifact"
-			or system_probe_record["facet"] != "spec"
+			or system_probe_record["facet"] != "promise_facet"
 			or system_probe_record["parent_concept"] != _MATTER
 		):
 			continue

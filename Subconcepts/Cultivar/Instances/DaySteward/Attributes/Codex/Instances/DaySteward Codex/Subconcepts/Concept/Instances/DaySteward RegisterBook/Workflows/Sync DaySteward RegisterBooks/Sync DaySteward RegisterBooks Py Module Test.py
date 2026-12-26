@@ -31,7 +31,10 @@ def grove(tmp_path, monkeypatch):
 
 	monkeypatch.setattr(daysteward_registerbook_source_py_module, "records", lambda: calls["records"])
 	scanned = [
-		{"concept": "DaySteward Calendar", "concept_kind": "variant", "parent_concept": "DaySteward RegisterBook", "facet": "spec"}
+		{
+			"concept": "DaySteward Calendar", "concept_kind": "variant",
+			"parent_concept": "DaySteward RegisterBook", "facet": "promise_facet",
+		}
 	]
 	monkeypatch.setattr(artifact_history_py_module, "records", lambda: scanned)
 	monkeypatch.setattr(dispatch_an_agent_py_module, "dispatch_an_agent", _dispatch_an_agent)

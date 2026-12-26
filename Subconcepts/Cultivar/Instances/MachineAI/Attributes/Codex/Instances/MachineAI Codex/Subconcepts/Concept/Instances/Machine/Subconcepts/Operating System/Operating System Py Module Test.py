@@ -155,10 +155,12 @@ def test_an_instance_takes_the_one_it_is_a_variant_of_as_its_parent(harbor: Path
 
 def test_detection_follows_the_commit(test_grove: Path, monkeypatch) -> None:
 	_on(monkeypatch, platform="linux", kernel="generic", release={"ID": "ubuntu"})
-	spec = Concept.parse(value="Ubuntu OS").to_file_path()
-	spec.write_text(spec.read_text().replace("release ID=ubuntu", "release ID=another"))
+	promise_facet = Concept.parse(value="Ubuntu OS").to_file_path()
+	promise_facet.write_text(promise_facet.read_text().replace("release ID=ubuntu", "release ID=another"))
 	assert operating_system_py_module.this_system() == "Ubuntu OS"
-	version_control_py_module.commit_paths([spec.relative_to(test_grove).as_posix()], message="Change Ubuntu detection")
+	version_control_py_module.commit_paths(
+		[promise_facet.relative_to(test_grove).as_posix()], message="Change Ubuntu detection"
+	)
 	assert operating_system_py_module.this_system() == "Unix OS"
 
 
@@ -341,9 +343,9 @@ _HARBOR = {
 def harbor(test_grove: Path) -> Path:
 	instances = Concept.parse(value="Operating System").collector("Instances")
 	for name, folder in _HARBOR.items():
-		spec = instances / folder / f"{name}.mdai"
-		spec.parent.mkdir(parents=True)
-		spec.write_text(f"# {name}\n\n---\n", encoding="utf-8")
+		promise_facet = instances / folder / f"{name}.mdai"
+		promise_facet.parent.mkdir(parents=True)
+		promise_facet.write_text(f"# {name}\n\n---\n", encoding="utf-8")
 	version_control_py_module.commit_paths(["."], message="File the harbor", root=test_grove)
 	return test_grove
 

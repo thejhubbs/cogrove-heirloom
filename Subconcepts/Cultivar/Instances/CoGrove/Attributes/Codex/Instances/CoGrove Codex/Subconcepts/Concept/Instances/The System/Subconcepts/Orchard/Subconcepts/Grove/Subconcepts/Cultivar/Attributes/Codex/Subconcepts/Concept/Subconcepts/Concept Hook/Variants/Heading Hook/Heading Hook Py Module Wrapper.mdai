@@ -21,7 +21,7 @@ Collects every section that uses the specified `@Heading Hook` across the `@Cult
 ```
 collect(
 	<heading_hook>,
-	shared_specs_at=<shared_specs_at>,
+	shared_promise_facets_at=<shared_promise_facets_at>,
 	root=<root>
 )
 ```
@@ -42,7 +42,7 @@ The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consume
 
 str
 
-#### shared_specs_at
+#### shared_promise_facets_at
 
 ##### Description
 
@@ -60,7 +60,7 @@ None
 
 ##### Description
 
-The folder that holds the commit named by `shared_specs_at`.
+The folder that holds the commit named by `shared_promise_facets_at`.
 
 ##### Type
 
@@ -192,13 +192,13 @@ The work for one section. The runner calls `respond(section, result)` with an en
 
 Where a response can report a problem by returning normally, supply `problem(value)`. Return the reason as a string for an error or `None` for success. By default a normal return succeeds.
 
-### shared_specs_at
+### shared_promise_facets_at
 
-Supply `shared_specs_at(result)` to give `## collect` the shared commit to search. The argument is the result of the operation, or `None` before the operation.
+Supply `shared_promise_facets_at(result)` to give `## collect` the shared commit to search. The argument is the result of the operation, or `None` before the operation.
 
 ### root
 
-Supply the receiving folder when `shared_specs_at` names a commit there.
+Supply the receiving folder when `shared_promise_facets_at` names a commit there.
 
 ### gather
 

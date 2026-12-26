@@ -37,7 +37,7 @@ def groves_folder(orchard: Path) -> Path:
 	return orchard / _GROVES_FOLDER
 
 
-def spec_path(orchard: Path) -> Path:
+def promise_facet_path(orchard: Path) -> Path:
 	return orchard / f"{orchard.name}.mdai"
 
 

@@ -98,7 +98,7 @@ def _matter(grove: dict, *, name: str, body: str | None, parent: str = "DayStewa
 			"concept": name,
 			"concept_kind": "artifact",
 			"parent_concept": parent,
-			"facet": "spec",
+			"facet": "promise_facet",
 			"path": rel,
 		}
 	)

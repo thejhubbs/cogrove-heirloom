@@ -56,7 +56,7 @@ def test_the_shop_is_staged_and_its_rename_runs(shop: Path, the_rename: dict) ->
 
 
 # ...and its folder, its `@Promise Facet` and the `@Mdai File Title` of the `@Promise Facet` take the new name.
-def test_a_renamed_cultivar_takes_the_name_on_its_folder_its_spec_and_its_mdai_file_title(emporium: Path) -> None:
+def test_renaming_a_cultivar_changes_its_folder_its_promise_facet_and_its_title(emporium: Path) -> None:
 	assert not (emporium.parent / "Gadget Shop").exists()
 	assert _text(emporium / "Gizmo Emporium.mdai").startswith("# Gizmo Emporium\n")
 
@@ -89,7 +89,7 @@ def test_each_concept_reference_to_what_was_renamed_follows_it(emporium: Path) -
 		"Gizmo Emporium",
 		body="Sells each `@Fancy Gadget`, as `@Gizmo Emporium Charter - Dream` sets out.",
 	)
-	assert _text(_stall(emporium) / _STALL_SPEC) == _renamed(_STALL[_STALL_SPEC])
+	assert _text(_stall(emporium) / _STALL_PROMISE_FACET) == _renamed(_STALL[_STALL_PROMISE_FACET])
 
 
 #     ...And each file and each folder that takes the name is moved by a
@@ -109,7 +109,7 @@ def test_each_move_of_a_rename_is_a_commit_of_its_own(emporium: Path, the_rename
 def test_the_next_reading_names_the_cultivar_as_it_is_now(emporium: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", _grove(emporium))
 	definitions = system_probe_py_module.probe_system(
-		facet=["spec"], concept_kind=["instance"], parent_concept="Cultivar", read="definition",
+		facet=["promise_facet"], concept_kind=["instance"], parent_concept="Cultivar", read="definition",
 	)
 	assert "Gizmo Emporium" in definitions
 	assert "Gadget Shop" not in definitions
@@ -181,7 +181,7 @@ _CODEX = "Attributes/Codex/Instances/Gadget Shop Codex"
 _CONCEPTS = f"{_CODEX}/Subconcepts/Concept/Instances"
 
 # Where the Repair Stall says that it depends on the shop.
-_STALL_SPEC = "Repair Stall.mdai"
+_STALL_PROMISE_FACET = "Repair Stall.mdai"
 
 
 # An .mdai file: its `@Mdai File Title`, and a line under it when it has one.
@@ -207,7 +207,7 @@ _SHOP: dict[str, str] = {
 
 # Each file the Repair Stall has committed, by its path under the stall's root.
 _STALL: dict[str, str] = {
-	_STALL_SPEC: (
+	_STALL_PROMISE_FACET: (
 		"# Repair Stall\n\nMends what the shop next door sells.\n\n"
 		"---\n"
 		"\n"

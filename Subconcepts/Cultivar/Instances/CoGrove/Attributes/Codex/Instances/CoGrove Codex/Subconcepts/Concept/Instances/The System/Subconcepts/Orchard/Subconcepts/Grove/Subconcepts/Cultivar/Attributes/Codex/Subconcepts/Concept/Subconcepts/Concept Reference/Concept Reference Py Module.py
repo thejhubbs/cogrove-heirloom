@@ -370,7 +370,7 @@ def hyphenated_stems(
 ) -> dict[str, dict[str, list[str]]]:
 	by_stem_cultivar: dict[str, dict[str, list[str]]] = {}
 	for system_probe_record in system_probe_records:
-		if system_probe_record.get("facet") != "spec":
+		if system_probe_record.get("facet") != "promise_facet":
 			continue
 		stem = Path(system_probe_record["path"]).stem
 		if "-" not in stem:

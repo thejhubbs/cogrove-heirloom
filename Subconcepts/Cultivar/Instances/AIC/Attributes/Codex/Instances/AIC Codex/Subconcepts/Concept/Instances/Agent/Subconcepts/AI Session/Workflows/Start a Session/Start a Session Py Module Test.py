@@ -339,7 +339,7 @@ def test_the_opening_reads_the_skill_at_the_last_commit(test_grove: Path, monkey
 
 
 def test_each_concept_that_uses_the_hook_raises_problems(test_grove: Path, monkeypatch) -> None:
-	for concept, text in _LIBRARY_SPECS.items():
+	for concept, text in _LIBRARY_PROMISE_FACETS.items():
 		path = test_grove / _LIBRARY / concept / f"{concept}.mdai"
 		path.parent.mkdir(parents=True)
 		path.write_text(text, encoding="utf-8")
@@ -357,7 +357,7 @@ def test_problems_and_the_opening_skill_come_from_the_same_new_commit(test_grove
 	# A Landing has the ledger call a `@Function` it adds to `@Py Lib`, which the opening
 	# loaded before the update. The opening runs as `@The User` meets it, in a process of its own.
 	ledger = f"{_LIBRARY}/Loan Ledger/Loan Ledger"
-	_write(test_grove, rel=f"{ledger}.mdai", text=_LIBRARY_SPECS["Loan Ledger"])
+	_write(test_grove, rel=f"{ledger}.mdai", text=_LIBRARY_PROMISE_FACETS["Loan Ledger"])
 	_write(test_grove, rel=f"{ledger} Py Module.py", text="def problems() -> list[str]:\n\treturn []\n")
 	_leave_out_the_install(test_grove)
 	_run("branch", "staging", root=test_grove)
@@ -459,7 +459,7 @@ def test_another_opening_cannot_hide_a_stranded_artifact(test_grove: Path, monke
 # A library: its loans raise problems here, and so does the count of its shelves.
 _LIBRARY = "Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Codex/Subconcepts/Concept/Instances"
 _RAISES = "## Raises Problems\n\n`@Start a Session - Provides a Heading Hook - Raises Problems`"
-_LIBRARY_SPECS = {
+_LIBRARY_PROMISE_FACETS = {
 	"Loan Ledger": f"# Loan Ledger\n\nWho holds each book.\n\n---\n\n{_RAISES}\n\nA loan past its due date.\n",
 	"Shelf Count": f"# Shelf Count\n\nHow many books each shelf holds.\n\n---\n\n{_RAISES}\n\nA shelf that cannot be counted.\n",
 	# The text mentions the `@Heading Hook` in a sentence.

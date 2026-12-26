@@ -25,7 +25,7 @@ _facet_chains = concept_py_module.facet_chains
 
 def facet_choices() -> tuple[str, ...]:
 	return tuple(
-		sorted({name for chain in _facet_chains().values() for name in chain} | {"spec", "asset"})
+		sorted({name for chain in _facet_chains().values() for name in chain} | {"promise_facet", "asset"})
 	)
 
 
@@ -64,7 +64,7 @@ def probe_system(
 			if (chain := record.get("concept_chain")) and chain[0] == "facet"
 			for name in chain
 		}
-		choices = names | {"spec", "asset"} if names else set(facet_choices())
+		choices = names | {"promise_facet", "asset"} if names else set(facet_choices())
 		unknown = sorted(set(facet) - choices)
 		if unknown:
 			raise ValueError(
@@ -256,8 +256,8 @@ def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | 
 	if stem == parent.name:
 		return _with_kind(
 			concept_name=stem,
-			facet="spec",
-			facet_chain=["spec"],
+			facet="promise_facet",
+			facet_chain=["promise_facet"],
 			concept_folder=parent,
 			paths=paths,
 		)
@@ -320,8 +320,8 @@ def _classify_by_suffix(
 	# under) and carries concept_kind None — and concept_chain None: the
 	# note name is not a graph node, so it has no is-a ancestry.
 	if facet == "scratch":
-		spec_path = parent / f"{parent.name}.mdai"
-		if py_lib_py_module.grove_path(spec_path) in paths:
+		promise_facet_path = parent / f"{parent.name}.mdai"
+		if py_lib_py_module.grove_path(promise_facet_path) in paths:
 			return {
 				"facet": "scratch",
 				"facet_chain": chain,
@@ -492,16 +492,16 @@ def _build_declared_assets_map(
 	# has one owner, so a second claim on it is an error on the second `@Promise Facet`.
 	declared: dict[str, tuple[dict, str]] = {}
 	for system_probe_record in system_probe_records:
-		if system_probe_record["facet"] != "spec":
+		if system_probe_record["facet"] != "promise_facet":
 			continue
-		spec_path = system_probe_record["path"]
+		promise_facet_path = system_probe_record["path"]
 		try:
-			paths = asset_py_module.parse_assets_table(contents_by_path.get(spec_path, ""))
+			paths = asset_py_module.parse_assets_table(contents_by_path.get(promise_facet_path, ""))
 		except (mdai_file_py_module.MdaiAmbiguousAddressError, ValueError) as error:
 			system_probe_record["structural_error"] = str(error)
 			continue
 		for path in paths:
-			grove_path = asset_py_module.grove_path_of(path, spec_path=spec_path)
+			grove_path = asset_py_module.grove_path_of(path, promise_facet_path=promise_facet_path)
 			claimed = declared.get(grove_path)
 			if claimed is not None:
 				system_probe_record["structural_error"] = (
@@ -519,7 +519,7 @@ def _apply_declared_asset_classification(
 	declared_map: dict[str, tuple[dict, str]],
 ) -> None:
 	for system_probe_record in system_probe_records:
-		if system_probe_record["facet"] == "spec":
+		if system_probe_record["facet"] == "promise_facet":
 			continue
 		claim = declared_map.get(system_probe_record["path"])
 		if claim is None:
@@ -538,16 +538,16 @@ def _flag_missing_declared_assets(
 	declared_map: dict[str, tuple[dict, str]],
 	paths: set[str],
 ) -> None:
-	missing_by_spec: dict[str, tuple[dict, list[str]]] = {}
-	for grove_path, (spec_system_probe_record, path) in sorted(declared_map.items()):
+	missing_by_owner: dict[str, tuple[dict, list[str]]] = {}
+	for grove_path, (owner, path) in sorted(declared_map.items()):
 		if grove_path in paths:
 			continue
-		entry = missing_by_spec.setdefault(spec_system_probe_record["path"], (spec_system_probe_record, []))
+		entry = missing_by_owner.setdefault(owner["path"], (owner, []))
 		entry[1].append(path)
-	for spec_system_probe_record, missing in missing_by_spec.values():
+	for owner, missing in missing_by_owner.values():
 		names = ", ".join(repr(p) for p in missing)
-		spec_system_probe_record["structural_error"] = (
-			f"the `@Promise Facet` of `@{spec_system_probe_record['concept']}` declares asset(s) {names} in "
+		owner["structural_error"] = (
+			f"the `@Promise Facet` of `@{owner['concept']}` declares asset(s) {names} in "
 			f"`## Assets Table` but no file is at that path"
 		)
 

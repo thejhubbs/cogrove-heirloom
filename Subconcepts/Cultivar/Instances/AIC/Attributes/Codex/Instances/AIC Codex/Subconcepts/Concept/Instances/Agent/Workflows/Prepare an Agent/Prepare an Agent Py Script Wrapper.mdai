@@ -40,6 +40,6 @@ Remove only the file at this `bundle_path` once you have finished with it.
 `@Prose Standard`
 `@House Voice Example`
 `@Grove Version Control Digest`
-`@System Probe` `--facet spec --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition`
-`@System Probe` `--facet spec --concept-kind instance --parent-concept Cultivar --read definition`
+`@System Probe` `--facet promise_facet --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition`
+`@System Probe` `--facet promise_facet --concept-kind instance --parent-concept Cultivar --read definition`
 `@System Probe` `--facet router --read text`
