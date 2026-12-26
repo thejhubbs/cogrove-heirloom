@@ -1,6 +1,6 @@
 # What a Grove Can Carry Directly
 
-If a `@Grove` can carry any `@Facet`, can it run a script of its own beside its `@Spec`?
+If a `@Grove` can carry any `@Facet`, can it run a script of its own beside its `@Promise Facet`?
 
 ---
 
@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Where should the author put a `@Py Script` that prints the recipes of one application? What would the author gain or lose by keeping the script beside the application’s `@Spec`? Would the same reason settle where to put a private setting for the printer?
+Where should the author put a `@Py Script` that prints the recipes of one application? What would the author gain or lose by keeping the script beside the application’s `@Promise Facet`? Would the same reason settle where to put a private setting for the printer?
 
 ---
 

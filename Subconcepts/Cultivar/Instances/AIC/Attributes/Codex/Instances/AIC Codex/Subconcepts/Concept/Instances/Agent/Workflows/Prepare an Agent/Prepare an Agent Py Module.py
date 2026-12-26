@@ -177,13 +177,13 @@ def _bundle_application(payload: dict, *, source: CommittedFiles, warnings: list
 		declaration = source.read_text(source.named("Grove.mdai"))
 		spec = readme_py_module.application_path(declaration=MdaiFile.from_text(declaration))
 	except (MdaiError, ValueError, OSError, RuntimeError) as exc:
-		warnings.append(f"Finding the application `@Spec` failed: {_said(exc)}")
+		warnings.append(f"Finding the application `@Promise Facet` failed: {_said(exc)}")
 		return
 	payload["application"] = spec.stem
 	for path in (spec, spec.with_name(f"{spec.stem} Charter.mdai")):
 		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
 	if spec.name not in source.paths:
-		warnings.append(f"Missing application `@Spec` at {spec}.")
+		warnings.append(f"Missing application `@Promise Facet` at {spec}.")
 
 
 def _bundle_profile(

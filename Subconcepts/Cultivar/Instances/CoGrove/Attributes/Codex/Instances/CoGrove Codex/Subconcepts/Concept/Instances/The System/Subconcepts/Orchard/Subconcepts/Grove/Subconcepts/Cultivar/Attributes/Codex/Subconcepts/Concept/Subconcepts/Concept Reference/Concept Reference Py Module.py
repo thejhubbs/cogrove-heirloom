@@ -350,7 +350,7 @@ def stem_collisions(
 		# `tsconfig.json`, `esbuild.js`, ...), declared in the
 		# `@Asset - Assets Table Section` of its `@Concept`. Its stem is no
 		# `@Concept` identity claim, so two that share one do not
-		# collide -- only a stem that comes from a `@Spec` or another
+		# collide -- only a stem that comes from a `@Promise Facet` or another
 		# `@Facet` can.
 		if system_probe_record.get("facet") == "asset":
 			continue

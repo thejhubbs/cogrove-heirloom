@@ -60,7 +60,7 @@ Rule of `@Mdai Linter Standard - Ecosystem Rules`: every stem that more than one
 
 #### hyphenated_stems
 
-Rule of `@Mdai Linter Standard - Ecosystem Rules`: every `@Spec` stem containing a hyphen.
+Rule of `@Mdai Linter Standard - Ecosystem Rules`: every `@Promise Facet` stem containing a hyphen.
 
 #### concept_graph_problems
 

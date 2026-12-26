@@ -52,7 +52,7 @@ In memory we added a `@Concept Reference` to `@DaySteward` in `Heirloom Grove.md
 
 We supplied a new `@Cultivar` called Kitchen that nobody else used. Naming Kitchen in the application gave the same finding. A link from Kitchen back to `Heirloom Grove` counted as a use of `@CoGrove`, which Kitchen already declared. A reader following those declarations would bring Kitchen along with `@CoGrove` and have no warning that Kitchen relies on this particular application.
 
-We passed the same links to the check with the file classified as the application's own `@Spec` and no owning `@Cultivar`. Neither direction raised a finding. `@CoGrove Gate Py Module` skips files with no package when it checks uses and when it looks up the owner of a name.
+We passed the same links to the check with the file classified as the application's own `@Promise Facet` and no owning `@Cultivar`. Neither direction raised a finding. `@CoGrove Gate Py Module` skips files with no package when it checks uses and when it looks up the owner of a name.
 
 Does the application owe the same account of its uses as a package? What can `@The Grove Root as a Concept Folder` promise a reader taking a package away if that package relies on the name of the application it came from?
 

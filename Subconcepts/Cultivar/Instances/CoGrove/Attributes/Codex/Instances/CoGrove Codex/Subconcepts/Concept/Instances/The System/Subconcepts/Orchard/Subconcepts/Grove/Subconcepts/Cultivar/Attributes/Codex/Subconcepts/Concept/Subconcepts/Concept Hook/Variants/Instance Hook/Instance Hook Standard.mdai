@@ -4,9 +4,9 @@
 
 ## Providing an `@Instance Hook`
 
-Under `` ## Provides an `@Instance Hook` `` on its `@Spec`, the `@Concept Hook - Provider` says what each `@Instance` supplies, when it gathers the contributions and what it does with them.
+Under `` ## Provides an `@Instance Hook` `` on its `@Promise Facet`, the `@Concept Hook - Provider` says what each `@Instance` supplies, when it gathers the contributions and what it does with them.
 
-A reader of the `@Spec` can tell when to file an `@Instance` and how to name it.
+A reader of the `@Promise Facet` can tell when to file an `@Instance` and how to name it.
 
 ### `@Example Block`
 
@@ -30,4 +30,4 @@ The `@Concept Hook - Consumer` files the `@Instance` in its own `@Codex`. When t
 
 ## Collecting
 
-`@System Probe` reports one file at a time. To count each `@Instance` once, the `@Concept Hook - Provider` looks for the `@Spec` of each `@Instance` filed under it across the `@Cultivar - Ecosystem`.
+`@System Probe` reports one file at a time. To count each `@Instance` once, the `@Concept Hook - Provider` looks for the `@Promise Facet` of each `@Instance` filed under it across the `@Cultivar - Ecosystem`.

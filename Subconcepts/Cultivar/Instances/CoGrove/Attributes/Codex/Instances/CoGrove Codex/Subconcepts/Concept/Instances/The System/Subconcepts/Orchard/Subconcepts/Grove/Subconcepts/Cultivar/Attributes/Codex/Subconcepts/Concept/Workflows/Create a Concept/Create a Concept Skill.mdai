@@ -44,7 +44,7 @@ Prose.
 
 ### Identify Target & Intent
 
-Read the `@Spec` and each `@Template` of `@Concept` - they are the schema you work against, and the one the talk in `@AI Chat` works with. Read each `@Facet` of `@Concept` and get a full understanding of the purpose and shape of a `@Concept`.
+Read the `@Promise Facet` and each `@Template` of `@Concept` - they are the schema you work against, and the one the talk in `@AI Chat` works with. Read each `@Facet` of `@Concept` and get a full understanding of the purpose and shape of a `@Concept`.
 
 Read `@Review a Concept Skill` to understand what the finished `@Concept` will be judged on. Use `@Orchestrate a Review Digest - Judging the Work` to weigh the idea against what `@The System` already does.
 
@@ -84,16 +84,16 @@ Confirm alignment before moving forward; correct yourself where it's off.
 
 Optional. Open dialogue, brainstorming, research, ideas. Discovery — `@The User` feels heard, their ideas are parsed at a general level, the shape of a `@Concept` is taken into account from a high level. No pressure to decide or narrow.
 
-Judge whether this is a valid `@Concept`. Determine the best location and type for the new `@Concept`: a place `@Review a Concept Structure Skill` would leave as it is. Read the `@Spec` of each candidate `@Cultivar` and its `@Charter` where it has one. Choose the `@Cultivar` whose purpose the new `@Concept` serves.
+Judge whether this is a valid `@Concept`. Determine the best location and type for the new `@Concept`: a place `@Review a Concept Structure Skill` would leave as it is. Read the `@Promise Facet` of each candidate `@Cultivar` and its `@Charter` where it has one. Choose the `@Cultivar` whose purpose the new `@Concept` serves.
 
 ### Lock in the Name
 
 Once you have a good understanding of `@The User`'s intent, confirm with them, and suggest a name, if one does not exist.
 Run `@Review a Concept Name Skill` on each name before you suggest it.
 
-### Author the Grounding `@Spec`
+### Author the Grounding `@Promise Facet`
 
-Create a grounding `@Spec` file at the correct location, per `@Create a Concept File Template`.
+Create a grounding `@Promise Facet` file at the correct location, per `@Create a Concept File Template`.
 
 Do not capture all information given to you just yet. Fill in the Definition and the scaffolded sections only — these will be cleaned and updated throughout the procedure.
 
@@ -103,7 +103,7 @@ Move toward implementable. Surface and resolve open questions, draft the approac
 
 Consider each `@Facet` and `@Concept Kind` the new `@Concept` needs to carry, and anything else the `@Concept` may need to work as expected. Where the `@Concept` needs something from a product outside the `@Grove`, plan for it to ask through an `@External System Wrapper`.
 
-Outline the needed files, per `@Folder Layout`, in the `@Create a Concept File Template - Format - Folder Layout Construction` section of the new `@Spec` file. Each path follows `@Concept Kind Standard - Collector` and `@Concept Standard - Record Path`.
+Outline the needed files, per `@Folder Layout`, in the `@Create a Concept File Template - Format - Folder Layout Construction` section of the new `@Promise Facet` file. Each path follows `@Concept Kind Standard - Collector` and `@Concept Standard - Record Path`.
 
 Go over questions with `@The User`, take in their input, and build your mental model. Do not churn files at this time.
 
@@ -113,7 +113,7 @@ Materialize or update the files of the `@Concept`. The approach is treated as co
 
 `@House Voice Example` shows what good prose looks like here.
 
-Sort what `Notes` and the dialogue gave before a file is written. What the `@Concept` is goes in its `@Spec`, and nothing else does (`@Promise Facet Standard - Intent Only`). What a caller relies on goes in the `@Executable Wrapper`. The rest of how the `@Concept` works is left out, since the code holds it, and so is what was tested or weighed to plan it.
+Sort what `Notes` and the dialogue gave before a file is written. What the `@Concept` is goes in its `@Promise Facet`, and nothing else does (`@Promise Facet Standard - Intent Only`). What a caller relies on goes in the `@Executable Wrapper`. The rest of how the `@Concept` works is left out, since the code holds it, and so is what was tested or weighed to plan it.
 
 Create all files outlined in the `@Create a Concept File Template - Format - Folder Layout Construction` section.
 

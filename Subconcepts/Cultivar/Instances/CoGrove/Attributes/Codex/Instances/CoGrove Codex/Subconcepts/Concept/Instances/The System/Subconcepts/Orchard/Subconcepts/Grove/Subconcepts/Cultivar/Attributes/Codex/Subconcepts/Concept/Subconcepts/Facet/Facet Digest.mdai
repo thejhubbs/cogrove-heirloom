@@ -4,7 +4,7 @@
 
 ## Finding Information
 
-The `@Spec` shares the name of its `@Concept` and tells you what you can count on. To check whether a particular use of a `@Concept` follows the rules, read its `@Standard`. A `@Digest` can help when you know the rule but are unsure how it applies.
+The `@Promise Facet` shares the name of its `@Concept` and tells you what you can count on. To check whether a particular use of a `@Concept` follows the rules, read its `@Standard`. A `@Digest` can help when you know the rule but are unsure how it applies.
 
 To see where a `@Concept` is headed, read its `@Charter` when it has one.
 
@@ -38,7 +38,7 @@ A neighbor of the `@Concept` under review helps to show what that `@Concept` is.
 
 ##### `@Example Block`
 
-`@<Magazine>` and `@<Pamphlet>` are neighbors of `@<Book>`, and the `@Spec` of each of the three lists the weights of its paper. That makes three lists to sort out, and is no reason to leave the one in `@<Book>` where it is.
+`@<Magazine>` and `@<Pamphlet>` are neighbors of `@<Book>`, and the `@Promise Facet` of each of the three lists the weights of its paper. That makes three lists to sort out, and is no reason to leave the one in `@<Book>` where it is.
 
 ### Across Every `@Facet`
 
@@ -64,13 +64,13 @@ One `@Facet` can be a `@Variant` of another, which makes a `@Variant - Family`. 
 
 The `@Facet` at this level sets the bounds. Each other `@Facet`, each `@Concept Kind - Record` and the code say more than it does, and each of them is interpreted within it.
 
-#### `@Spec`
+#### `@Promise Facet`
 
 "Its identity, said as what it promises."
 
-A `@Spec` holds the identity of its `@Concept`, in full, and says what the `@Concept` is as what it promises `@The System`. It holds the definition of the `@Concept`, and its contract in the most general terms: each promise it upholds. It also says what a key part of the `@Concept` is, when that part has no `@Concept` of its own, and carries each `@Tag Hook - Tag` that says what the `@Concept` is to another `@Concept`.
+A `@Promise Facet` holds the identity of its `@Concept`, in full, and says what the `@Concept` is as what it promises `@The System`. It holds the definition of the `@Concept`, and its contract in the most general terms: each promise it upholds. It also says what a key part of the `@Concept` is, when that part has no `@Concept` of its own, and carries each `@Tag Hook - Tag` that says what the `@Concept` is to another `@Concept`.
 
-A `@Spec` holds only intent. A statement of how the `@Concept` is built belongs to a level below.
+A `@Promise Facet` holds only intent. A statement of how the `@Concept` is built belongs to a level below.
 
 ### Secondary Authority
 
@@ -84,15 +84,15 @@ A `@Standard` says how the promise of its `@Concept` is kept. It holds each rule
 
 ##### A Reason Is Weighed as a Promise
 
-A statement that gives a rule along with the reason for it holds two things, and they are placed separately. The rule goes to the `@Standard`. The reason is reworded as something the `@Concept` promises, and that promise is weighed for the `@Spec`.
+A statement that gives a rule along with the reason for it holds two things, and they are placed separately. The rule goes to the `@Standard`. The reason is reworded as something the `@Concept` promises, and that promise is weighed for the `@Promise Facet`.
 
 A reason is cut when it does not stand without its rule, or when a reader would take it as given. A rule is cut when it is too slight to be worth stating.
 
 ###### `@Example Block`
 
-The `@Spec` of a `@<Book>` says, "Each chapter is numbered, so a reader finds their place again." The reason, "a reader finds their place again", stands without the numbers, so it is a promise for the `@Spec`. The rule, "each chapter is numbered", is only one way to keep that promise, so it goes to the `@Standard`.
+The `@Promise Facet` of a `@<Book>` says, "Each chapter is numbered, so a reader finds their place again." The reason, "a reader finds their place again", stands without the numbers, so it is a promise for the `@Promise Facet`. The rule, "each chapter is numbered", is only one way to keep that promise, so it goes to the `@Standard`.
 
-The `@Spec` also says, "The title is on the cover, so the `@<Book>` has a title." Here the reason says nothing that the rule did not, so the reason is cut.
+The `@Promise Facet` also says, "The title is on the cover, so the `@<Book>` has a title." Here the reason says nothing that the rule did not, so the reason is cut.
 
 ##### A `@Threshold` Sits Inline
 
@@ -102,7 +102,7 @@ A `@Threshold` sits inside a file of the `@Concept` whose decision it gates. Tha
 
 "What would it take to fulfill the promise?"
 
-A `@Spec` can promise that a `@<Library>` lends books. The `@Charter` might say that a neighbor can borrow a book even when the library has only one shelf, that every resident can borrow from the whole collection when the service is complete, and that someday getting the right book could be as easy as asking a friend.
+A `@Promise Facet` can promise that a `@<Library>` lends books. The `@Charter` might say that a neighbor can borrow a book even when the library has only one shelf, that every resident can borrow from the whole collection when the service is complete, and that someday getting the right book could be as easy as asking a friend.
 
 #### `@Narrative`
 
@@ -126,13 +126,13 @@ When the `@Executable Source` restates the contract, in a `@Docstring` or a `@Co
 
 "What the `@Skill` promises its caller."
 
-A `@Skill Wrapper` fills the `@Spec - Role` in relation to its `@Skill`. It holds the words an `@Agent` might search for it by, how it is invoked, and each `@Executable Argument` described the way a caller needs it. It says what is there afterward, and what the `@Skill` promises its caller.
+A `@Skill Wrapper` fills the `@Promise Facet - Role` in relation to its `@Skill`. It holds the words an `@Agent` might search for it by, how it is invoked, and each `@Executable Argument` described the way a caller needs it. It says what is there afterward, and what the `@Skill` promises its caller.
 
 Could a manager read the `@Skill Wrapper` and know what they are buying, without knowing how the `@Agent` goes about it? A statement that prescribes how the `@Agent` thinks or speaks belongs in the `@Skill`.
 
 ###### `@Example Block`
 
-The `@Spec` of `@<Print a Book>` says that what is written reaches readers its author will never meet. Its `@Skill Wrapper` says that the copy will be true to the manuscript, and neatly bound. Its `@Skill` says to print a copy, then bind it.
+The `@Promise Facet` of `@<Print a Book>` says that what is written reaches readers its author will never meet. Its `@Skill Wrapper` says that the copy will be true to the manuscript, and neatly bound. Its `@Skill` says to print a copy, then bind it.
 
 ##### `@Executable Script Wrapper`
 
@@ -182,7 +182,7 @@ An `@Example` is a populated illustration of what something looks like filled in
 
 #### `@Asset`
 
-An `@Asset` is a file whose name and place are fixed by a tool. Its path is declared on the `@Spec` of its `@Concept`.
+An `@Asset` is a file whose name and place are fixed by a tool. Its path is declared on the `@Promise Facet` of its `@Concept`.
 
 ### Output
 
@@ -214,6 +214,6 @@ A file with no authority sits outside the hierarchy.
 
 #### `@Scratch`
 
-A `@Scratch` holds working notes beside the `@Spec`. 
+A `@Scratch` holds working notes beside the `@Promise Facet`. 
 
 Important information that does not fit any `@Facet - Schema` may go in one.

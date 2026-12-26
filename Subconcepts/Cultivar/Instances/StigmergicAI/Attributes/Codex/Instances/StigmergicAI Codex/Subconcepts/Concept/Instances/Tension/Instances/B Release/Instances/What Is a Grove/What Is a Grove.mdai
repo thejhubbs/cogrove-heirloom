@@ -46,7 +46,7 @@ Under `@Grove - Name`, a `@Work Grove` called `pocket` and its `@Grove - Primary
 
 ## The Collision
 
-Open `pocket/Heirloom Grove.mdai`. Whose `@Spec` is it?
+Open `pocket/Heirloom Grove.mdai`. Whose `@Promise Facet` is it?
 
 In `@The Grove Root as a Concept Folder`, `@System Probe` finds the file and assigns it to `@Grove`, the `@Concept` that describes every `@Grove`. It finds no `@Concept` named `Heirloom Grove`.
 
@@ -60,7 +60,7 @@ All three folders hold `Heirloom Grove.mdai`. How can `@The System` recognize on
 
 Try answering three questions separately.
 
-1. Which application does the file describe? `@The Grove Root as a Concept Folder` asks how to recognize its `@Spec`, `@Grove Charter` and other `@Facet`s together.
+1. Which application does the file describe? `@The Grove Root as a Concept Folder` asks how to recognize its `@Promise Facet`, `@Grove Charter` and other `@Facet`s together.
 2. Which copy did we choose? `@Py CLI - Grove Resolution` stops at the nearest `@Version Control Worktree`. The temporary copy of the code belongs to the worktree that holds it.
 3. Which version runs? Under `@The System Is Its Last Commit`, the latest commit in that copy supplies the instructions when a call starts.
 
@@ -72,7 +72,7 @@ Start both copies at the same commit. In `pocket`, commit a different default fo
 
 ### Which Application the Commit Describes
 
-At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` gave `@System Probe` the same relative path, title and definition for `Heirloom Grove.mdai`. In both copies `@System Probe` named `@Grove` as the owner. In `@Finding the Application in a Copy` the declaration inside that commit told `@Prepare an Agent` which `@Spec` to read even in `pocket`.
+At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` gave `@System Probe` the same relative path, title and definition for `Heirloom Grove.mdai`. In both copies `@System Probe` named `@Grove` as the owner. In `@Finding the Application in a Copy` the declaration inside that commit told `@Prepare an Agent` which `@Promise Facet` to read even in `pocket`.
 
 `@Create a Grove - Steps - Move Test` also runs `@Prepare an Agent` in a folder with another name. This time `@Create a Grove Skill - The Steps - Plant It` has yet to replace the source's promises. Does the name tell us which application the commit describes, which one we are making or both?
 

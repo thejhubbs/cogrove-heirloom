@@ -18,7 +18,7 @@ A source feeds one `@DaySteward RegisterBook`. When one place supplies several k
 
 ## Kinds
 
-Each `@Variant` is a kind of source with reading instructions in its `@Spec`, so a sync can follow the instructions without knowing any kind by name.
+Each `@Variant` is a kind of source with reading instructions in its `@Promise Facet`, so a sync can follow the instructions without knowing any kind by name.
 
 ---
 

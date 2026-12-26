@@ -1,6 +1,6 @@
 # Scratch
 
-Ephemeral working notes beside a `@Spec` — AI scaffolding, not `@Codex` truth.
+Ephemeral working notes beside a `@Promise Facet` — AI scaffolding, not `@Codex` truth.
 
 ---
 
@@ -12,7 +12,7 @@ Ephemeral working notes beside a `@Spec` — AI scaffolding, not `@Codex` truth.
 
 ## Earns Its Place
 
-`@Scratch` earns its place when work needs a durable surface the `@Spec` and `@Standard` shouldn't carry: inventories, surveys, research dumps, planning notes. It lives and dies with the work on its `@Concept` — written beside the `@Spec`, deleted when that work closes out. `@Version Control - History` is the archive.
+`@Scratch` earns its place when work needs a durable surface the `@Promise Facet` and `@Standard` shouldn't carry: inventories, surveys, research dumps, planning notes. It lives and dies with the work on its `@Concept` — written beside the `@Promise Facet`, deleted when that work closes out. `@Version Control - History` is the archive.
 
 The other use is important information that certainly fits no other `@Facet - Schema`.
 
@@ -20,7 +20,7 @@ The other use is important information that certainly fits no other `@Facet - Sc
 
 ## Filename
 
-`<Note> Scratch.mdai`, beside the `@Spec` `<Concept>/<Concept>.mdai`. The prefix names the note, not the `@Concept`, so one `@Folder` can carry more than one `@Scratch` — the one `@Facet` whose prefix is not the `@Concept - Name`.
+`<Note> Scratch.mdai`, beside the `@Promise Facet` `<Concept>/<Concept>.mdai`. The prefix names the note, not the `@Concept`, so one `@Folder` can carry more than one `@Scratch` — the one `@Facet` whose prefix is not the `@Concept - Name`.
 
 ---
 

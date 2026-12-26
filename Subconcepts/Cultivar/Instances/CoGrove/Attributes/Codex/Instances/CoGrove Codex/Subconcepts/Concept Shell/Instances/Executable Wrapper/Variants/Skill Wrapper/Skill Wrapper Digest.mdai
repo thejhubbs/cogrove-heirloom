@@ -4,7 +4,7 @@
 
 ## Definition
 
-The `@Mdai Definition` of the `@Spec` has most often said what the `@Skill` does. A `@Skill Wrapper` whose `@Mdai Definition` would only say it again has none.
+The `@Mdai Definition` of the `@Promise Facet` has most often said what the `@Skill` does. A `@Skill Wrapper` whose `@Mdai Definition` would only say it again has none.
 
 The `@Skill Wrapper` of a common `@Workflow` is invoked directly, so an `@Agent` should not be asking "how do I add a new review?" the way it might ask "how should I keep track of work we didn't do?" A phrase to be searched by belongs on a `@Skill Wrapper` that an `@Agent` might need to discover.
 
@@ -12,7 +12,7 @@ The `@Skill Wrapper` of a common `@Workflow` is invoked directly, so an `@Agent`
 
 #### Bad
 
-Do not say what the `@Spec` of `@<Shelve a Book>` says.
+Do not say what the `@Promise Facet` of `@<Shelve a Book>` says.
 
 ```
 Puts a book where it can be found again.
@@ -118,7 +118,7 @@ One sentence usually suffices. Where there are more, read each clause and ask wh
 
 ### It Holds However a Run Ends
 
-Read the `## Promise` against each way a run can end: one that finishes, one that is refused, and one that stops halfway. A clause that one of them breaks promises too much. A clause that lets go of something the `@Spec` holds to gives too much away.
+Read the `## Promise` against each way a run can end: one that finishes, one that is refused, and one that stops halfway. A clause that one of them breaks promises too much. A clause that lets go of something the `@Promise Facet` holds to gives too much away.
 
 #### `@Example Block`
 
@@ -180,4 +180,4 @@ The binding will last.
 
 ### Nothing Is Lost When It Is Rewritten
 
-An old `## Promise` may be the only place that says something. Before one is replaced, look in it for what is delivered, what a value does, what happens when an argument is left out, and what is owed to `@The System`. Each goes to the place that holds its kind, which is most often Outcome, the row of the argument, or the `@Spec`. Where the `@Spec` is empty, expect more of it.
+An old `## Promise` may be the only place that says something. Before one is replaced, look in it for what is delivered, what a value does, what happens when an argument is left out, and what is owed to `@The System`. Each goes to the place that holds its kind, which is most often Outcome, the row of the argument, or the `@Promise Facet`. Where the `@Promise Facet` is empty, expect more of it.

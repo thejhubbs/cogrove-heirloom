@@ -24,6 +24,6 @@ When setup ends, `@The User` can begin work in the `@Grove` and knows what is st
 
 ### Takes Part in `@Grove` Setup
 
-A `@Concept` describes on its `@Spec` what information or choice it needs from `@The User` during setup. A `@Concept` can also give a read-only check under Final Check in the same section.
+A `@Concept` describes on its `@Promise Facet` what information or choice it needs from `@The User` during setup. A `@Concept` can also give a read-only check under Final Check in the same section.
 
 `@Set Up a Grove` collects the sections before setup and runs the final checks after the choices take effect. A failed check holds up only the work that depends on it.

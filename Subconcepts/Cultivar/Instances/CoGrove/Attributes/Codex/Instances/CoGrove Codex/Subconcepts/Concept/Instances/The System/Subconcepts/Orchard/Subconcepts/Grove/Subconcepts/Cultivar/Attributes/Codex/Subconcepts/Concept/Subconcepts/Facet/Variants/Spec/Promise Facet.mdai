@@ -1,4 +1,4 @@
-# Spec
+# Promise Facet
 
 Outlines the identity of a `@Concept` - what it promises, what it brings, no matter how anything underneath or beside it is implemented.
 
@@ -16,11 +16,11 @@ Key enforcer of `@Intent Over Implementation`- everything it bounds can be rebui
 
 ### Top Authority
 
-Whoever has read the `@Spec` of a `@Concept` knows what they can count on from it, without reading further. Each other file of the `@Concept` is held to what its `@Spec` says.
+Whoever has read the `@Promise Facet` of a `@Concept` knows what they can count on from it, without reading further. Each other file of the `@Concept` is held to what its `@Promise Facet` says.
 
 ### The Promise Pulls the Code Forward
 
-A `@Spec` says what its `@Concept` should already be. Where the code falls short of a good promise, the promise stands as written and the code changes to keep it.
+A `@Promise Facet` says what its `@Concept` should already be. Where the code falls short of a good promise, the promise stands as written and the code changes to keep it.
 
 The promise already says what to build. A sentence beside the promise that excuses or lists the shortfall weakens the promise.
 

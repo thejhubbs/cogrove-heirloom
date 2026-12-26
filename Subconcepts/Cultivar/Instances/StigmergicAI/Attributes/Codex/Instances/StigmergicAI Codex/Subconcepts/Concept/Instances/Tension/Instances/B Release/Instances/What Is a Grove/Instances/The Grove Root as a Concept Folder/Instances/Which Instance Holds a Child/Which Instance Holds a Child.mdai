@@ -36,7 +36,7 @@ Start with `@CoGrove` and find just its `@Codex`. Use the same account of parent
 
 ### What the Child Is
 
-The `@Spec` of `@Cultivar` gives every package the same terms. `@Prepare an Agent Py Script Wrapper - Autoload` asks `@System Probe` for each `@Instance` of `@Cultivar` by that parent name.
+The `@Promise Facet` of `@Cultivar` gives every package the same terms. `@Prepare an Agent Py Script Wrapper - Autoload` asks `@System Probe` for each `@Instance` of `@Cultivar` by that parent name.
 
 ### Where the Child Belongs
 
@@ -48,9 +48,9 @@ Under `@Concept Standard - Record Path` a reader can follow the steps of a defin
 
 The path from the root to `@CoGrove Codex` starts with `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/`.
 
-At `26a44ce7`, `@Concept Py Module Wrapper - iter_subtree_concepts` walked through `Cultivar/` to all thirteen packages. `@System Probe` reported no `@Spec` with `Heirloom Grove` as its parent. Asking for the `@Instance`s of `@Cultivar` returned all thirteen.
+At `26a44ce7`, `@Concept Py Module Wrapper - iter_subtree_concepts` walked through `Cultivar/` to all thirteen packages. `@System Probe` reported no `@Promise Facet` with `Heirloom Grove` as its parent. Asking for the `@Instance`s of `@Cultivar` returned all thirteen.
 
-Try a folder the tools already agree is an `@Instance`. Asking for `@Spec`s with `@CoGrove` as parent returned none either. Asking for the `@Instance`s of `@Codex` found the ones in both packages. The step `Attributes/Codex/` has no `@Spec` of its own there. The definition of `@Codex` lives under the definition of `@Cultivar`.
+Try a folder the tools already agree is an `@Instance`. Asking for `@Promise Facet`s with `@CoGrove` as parent returned none either. Asking for the `@Instance`s of `@Codex` found the ones in both packages. The step `Attributes/Codex/` has no `@Promise Facet` of its own there. The definition of `@Codex` lives under the definition of `@Cultivar`.
 
 In contrast, asking for the `@Instance`s of `@What Is a Grove` finds `@The Grove Root as a Concept Folder` directly. This time the path goes straight from one card through `Instances/` to another.
 

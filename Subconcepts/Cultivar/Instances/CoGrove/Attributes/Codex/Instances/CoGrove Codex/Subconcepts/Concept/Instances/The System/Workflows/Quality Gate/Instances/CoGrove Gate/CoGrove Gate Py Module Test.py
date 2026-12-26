@@ -68,7 +68,7 @@ def test_a_concept_reference_counts_and_nothing_links_through(tmp_path: Path) ->
 	assert [(finding.path, finding.start_line, finding.code) for finding in findings] == [
 		(system_probe_records[-1]["path"], 3, "undeclared-use")
 	]
-	assert findings[0].message == "App uses Store via `@Store Shelf`; declare `@Store` under Uses on the `@Spec` of App"
+	assert findings[0].message == "App uses Store via `@Store Shelf`; declare `@Store` under Uses on the `@Promise Facet` of App"
 
 
 def test_only_the_cultivar_spec_declares_its_peers(tmp_path: Path) -> None:

@@ -96,7 +96,7 @@ The birthday receipt matters to both the weekly report and the work of taking or
 
 A fix can settle a finding on the spot. A reader drops a finding that proves false. As a rule, keep each true finding that remains unsettled in a `@Tension`, even one the next reader could easily find again.
 
-One ambiguous instruction can be enough. `@Review a Facet for a Concept Skill - Preparation - Learn the Concept` asks the reviewer to read the `@Concept - Folder`. For `@Tension`, does that mean the files beside the `@Spec` or every card in the tree too? The two readings give the reviewer different work. We can show the collision before anyone misses a file.
+One ambiguous instruction can be enough. `@Review a Facet for a Concept Skill - Preparation - Learn the Concept` asks the reviewer to read the `@Concept - Folder`. For `@Tension`, does that mean the files beside the `@Promise Facet` or every card in the tree too? The two readings give the reviewer different work. We can show the collision before anyone misses a file.
 
 Where should a sound rejection go when the next reader is likely to raise the same false finding again?
 

@@ -36,7 +36,7 @@ Until the next `@Release`, the version of a `@Grove` is its last `@Release` numb
 
 ### The `@Grove Maturity` at the End
 
-The current version of a `@Grove` ends with the `@Grove Maturity` that the `@Spec` gives and `@Make a Landing` copies to `README.md` on the `@Staging Branch`, as in `v0.2.3-alpha`. For a commit that names the former stage `Production`, the version is the number alone. The `@Version Control - Tag` of a `@Release` leaves out the `@Grove Maturity`.
+The current version of a `@Grove` ends with the `@Grove Maturity` that the `@Promise Facet` gives and `@Make a Landing` copies to `README.md` on the `@Staging Branch`, as in `v0.2.3-alpha`. For a commit that names the former stage `Production`, the version is the number alone. The `@Version Control - Tag` of a `@Release` leaves out the `@Grove Maturity`.
 
 ### Which `@Landing`s Count
 

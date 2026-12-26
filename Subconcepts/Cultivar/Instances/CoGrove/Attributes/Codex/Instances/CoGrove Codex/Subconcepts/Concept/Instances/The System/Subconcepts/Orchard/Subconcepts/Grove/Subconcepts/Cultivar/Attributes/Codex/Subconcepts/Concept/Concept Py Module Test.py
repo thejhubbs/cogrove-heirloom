@@ -31,7 +31,7 @@ def test_a_declaration_with_no_spec_drops_out_instead_of_raising(listing) -> Non
 	problems = concept_py_module.concept_graph_problems()
 	assert len(problems) == 2
 	assert all("no `" in p["sentence"] for p in problems)
-	# No folder above either declaration holds a `@Spec`.
+	# No folder above either declaration holds a `@Promise Facet`.
 	assert all(p["paths"] == [] for p in problems)
 	with pytest.raises(RuntimeError, match="exists anywhere in the `@Cultivar - Ecosystem`"):
 		concept_py_module.concept_chains()
@@ -99,7 +99,7 @@ def test_a_concept_declared_again_inside_a_chain_is_refused(listing) -> None:
 		f"{_R_SHELLS}/Facet/Variants/Book/Variants/Paper Book/Paper Book.mdai",
 	)
 	(problem,) = concept_py_module.concept_graph_problems()
-	assert problem["sentence"].startswith("@Book is declared again without its `@Spec`")
+	assert problem["sentence"].startswith("@Book is declared again without its `@Promise Facet`")
 	assert problem["paths"] == [f"{_Q_SHELLS}/Facet/Variants/Book/Book.mdai"]
 	assert " Book" not in concept_py_module.facet_chains()
 

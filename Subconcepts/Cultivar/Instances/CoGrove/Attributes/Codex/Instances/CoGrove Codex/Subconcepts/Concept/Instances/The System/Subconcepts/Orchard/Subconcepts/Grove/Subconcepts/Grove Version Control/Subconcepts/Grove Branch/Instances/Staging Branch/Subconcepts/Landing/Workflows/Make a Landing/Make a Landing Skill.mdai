@@ -46,7 +46,7 @@ On `staging_branch_refused`, `@Version Control` could not advance the local `@St
 
 On `install_changed`, `@Install Dependencies Py Script` generated the files listed in `uncommitted` from the declarations in the `@Staging Changeset`. Every file in `uncommitted` belongs in the `@Staging Changeset`, so use `@Commit a Writeset` to commit all the listed files and try again.
 
-On `readme_changed`, review `README.md` against the `@Spec` and `@Readme File Template`. Use `@Commit a Writeset` to commit the README and try again.
+On `readme_changed`, review `README.md` against the `@Promise Facet` and `@Readme File Template`. Use `@Commit a Writeset` to commit the README and try again.
 
 On `readme_failed`, address the problem named in `reason` before trying again.
 

@@ -32,7 +32,7 @@ The spine is loose.
 
 ## Providing a Tag
 
-A `@Concept` can serve as a tag once its `@Spec` says what the tag asks of a reader.
+A `@Concept` can serve as a tag once its `@Promise Facet` says what the tag asks of a reader.
 
 ---
 

@@ -92,7 +92,7 @@ Is there a grammatical or contextual reason to pluralize a `@Concept - Name`? Wi
 
 ## Programmatic Name
 
-A `@Concept - Name` as code writes it: lowercase, each space an underscore. A `@Facet` other than the `@Spec` takes its whole stem, the suffix included.
+A `@Concept - Name` as code writes it: lowercase, each space an underscore. A `@Facet` other than the `@Promise Facet` takes its whole stem, the suffix included.
 
 ### `@Example Block`
 

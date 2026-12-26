@@ -12,6 +12,6 @@ What differs from one outside system to another stays within the `@Concept - Rea
 
 ## Support
 
-The `@Spec` of an `@External System Wrapper` says which outside systems it supports. Every promise in that `@Spec` holds for every supported system. How the `@External System Wrapper` keeps a promise can vary from one system to the next.
+The `@Promise Facet` of an `@External System Wrapper` says which outside systems it supports. Every promise in that `@Promise Facet` holds for every supported system. How the `@External System Wrapper` keeps a promise can vary from one system to the next.
 
 When the promise is to try, making the attempt keeps that promise even if the outside system refuses.

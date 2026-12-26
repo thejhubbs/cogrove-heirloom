@@ -175,8 +175,8 @@ def _concept_graph(paths: frozenset[str] | None = None) -> tuple[dict[str, list[
 				"sentence": (
 					f"@{name} is declared in a Variants/ chain ({listed}) but no "
 					f"`{name}/{name}.mdai` exists anywhere in the `@Cultivar - Ecosystem`; "
-					"a folder with no `@Spec` in a Variants/ chain repeats a `@Concept` "
-					"whose `@Spec` is elsewhere"
+					"a folder with no `@Promise Facet` in a Variants/ chain repeats a `@Concept` "
+					"whose `@Promise Facet` is elsewhere"
 				),
 				"paths": sorted({
 					path
@@ -204,7 +204,7 @@ def _concept_graph(paths: frozenset[str] | None = None) -> tuple[dict[str, list[
 		if repeats:
 			problems.append({
 				"sentence": (
-					f"@{name} is declared again without its `@Spec` ({', '.join(repeats)}); "
+					f"@{name} is declared again without its `@Promise Facet` ({', '.join(repeats)}); "
 					"outside its `@Concept - Folder` a `@Concept` is declared only as a "
 					"`@Concept Shell`, directly under Concept Shell/Instances/ in a `@Codex`"
 				),
@@ -235,8 +235,8 @@ def facet_chains(*, paths: frozenset[str] | None = None) -> dict[str, list[str]]
 	for name, chain in _concept_graph(paths)[0].items():
 		if chain[0] != "facet":
 			continue
-		# `@Facet Standard - Filename Convention` gives `@Spec` and `@Asset` no suffix, so they contribute none (_classify_path
-		# Case 1 handles `@Spec`; declared-assets pre-pass handles `@Asset`)
+		# `@Facet Standard - Filename Convention` gives `@Promise Facet` and `@Asset` no suffix, so they contribute none (_classify_path
+		# Case 1 handles `@Promise Facet`; declared-assets pre-pass handles `@Asset`)
 		# and enter facet_choices() separately.
 		if name in ("Spec", "Asset"):
 			continue
@@ -315,8 +315,8 @@ def _spec_stems() -> frozenset[str]:
 
 @lru_cache(maxsize=1)
 def _programmatic_stem_index() -> tuple[tuple[str, str], ...]:
-	# Each `@Spec` and each `@Facet` beside one only, so a tool-fixed `@Asset` like aic.svg
-	# cannot collide with a `@Spec` stem like AIC.
+	# Each `@Promise Facet` and each `@Facet` beside one only, so a tool-fixed `@Asset` like aic.svg
+	# cannot collide with a `@Promise Facet` stem like AIC.
 	index: dict[str, str] = {}
 
 	def _add(stem: str) -> None:
@@ -393,7 +393,7 @@ def _facet_display_name(facet_token: str) -> str:
 	programmatic = py_lib_py_module.identifier_from_concept(token)
 	if programmatic in _facet_display_by_programmatic():
 		return _facet_display_by_programmatic()[programmatic]
-	# Display form already ("Py Module"), or a path or `@Concept Reference` to the `@Spec` of the `@Facet`.
+	# Display form already ("Py Module"), or a path or `@Concept Reference` to the `@Promise Facet` of the `@Facet`.
 	if f" {token}" in facet_chains():
 		return token
 	try:
@@ -419,7 +419,7 @@ def _identity_from_stem(
 			path = path_to_file(file_stem)
 		except RuntimeError:
 			path = None
-		# The usual call: `stem` names the `@Concept` alone. A `@Spec` asked for
+		# The usual call: `stem` names the `@Concept` alone. A `@Promise Facet` asked for
 		# by a stem that names another file of the `@Concept` is not that.
 		if path is not None and (
 			facet != _DEFAULT_FACET or path.stem == path.parent.name
@@ -434,7 +434,7 @@ def _identity_from_stem(
 			file_stem = name if facet == _DEFAULT_FACET else f"{name} {facet}"
 		return name, facet, path_to_file(file_stem)
 
-	# Exact stem hit first — `@Spec` or already-compound `@Facet` filename.
+	# Exact stem hit first — `@Promise Facet` or already-compound `@Facet` filename.
 	try:
 		path = path_to_file(stem)
 	except RuntimeError:
@@ -473,7 +473,7 @@ def _identity_from_stem(
 				raise RuntimeError(
 					f"ambiguous `@Facet` split for stem {stem!r}: {options}"
 				)
-		# A listed file that is not `@Spec`-shaped and not a co-located `@Facet`
+		# A listed file that is not `@Promise Facet`-shaped and not a co-located `@Facet`
 		# (e.g. an `@Asset`) is not a `@Concept` identity — fall through.
 
 	# Programmatic reverse via known-stem index.
@@ -584,7 +584,7 @@ def _parse_path_token(
 	if existing is not None:
 		return existing
 
-	# `@Concept - Folder` → `@Spec` (or explicit `@Facet` sibling).
+	# `@Concept - Folder` → `@Promise Facet` (or explicit `@Facet` sibling).
 	if abs_path.is_dir() or token.endswith("/") or token.endswith("\\"):
 		name = (
 			abs_path.name
@@ -635,13 +635,13 @@ def validate_concept_target(old_abs: Path) -> str | None:
 		spec = old_abs / f"{old_abs.name}.mdai"
 		if not spec.is_file():
 			return (
-				"target folder carries no <name>/<name>.mdai `@Spec`, "
+				"target folder carries no <name>/<name>.mdai `@Promise Facet`, "
 				f"so it is no `@Concept - Folder`: {old_abs}"
 			)
 		return None
 	# A rename takes the `@Concept - Folder` and never a file. A file sitting
 	# bare in a `@Collector` has no folder; any other belongs to the `@Concept - Folder`
-	# it sits in, as its `@Spec` or another `@Facet`.
+	# it sits in, as its `@Promise Facet` or another `@Facet`.
 	if old_abs.parent.name in cultivar_py_module.COLLECTOR_NAMES:
 		return (
 			"target file sits bare in a `@Collector`, in no `@Concept - Folder` "

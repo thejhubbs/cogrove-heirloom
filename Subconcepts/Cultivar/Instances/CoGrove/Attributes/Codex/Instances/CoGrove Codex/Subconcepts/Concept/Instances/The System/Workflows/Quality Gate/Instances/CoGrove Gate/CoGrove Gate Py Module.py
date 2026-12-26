@@ -56,7 +56,7 @@ def _programmatic_names(system_probe_records: list[dict]) -> dict[str, str]:
 
 
 def _facet_cultivars(system_probe_records: list[dict]) -> dict[str, str]:
-	# The `@Cultivar` of a `@Facet` holds its `@Spec`: the one whose `concept_chain` runs from `facet` to it.
+	# The `@Cultivar` of a `@Facet` holds its `@Promise Facet`: the one whose `concept_chain` runs from `facet` to it.
 	facet_cultivars: dict[str, str] = {}
 	for system_probe_record in system_probe_records:
 		chain = system_probe_record.get("concept_chain") or []
@@ -149,7 +149,7 @@ def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_modu
 						start_line=line,
 						end_line=line,
 						code="undeclared-use",
-						message=f"{cultivar} uses {peer} via {via}; declare `@{peer}` under Uses on the `@Spec` of {cultivar}",
+						message=f"{cultivar} uses {peer} via {via}; declare `@{peer}` under Uses on the `@Promise Facet` of {cultivar}",
 					)
 				)
 	return findings

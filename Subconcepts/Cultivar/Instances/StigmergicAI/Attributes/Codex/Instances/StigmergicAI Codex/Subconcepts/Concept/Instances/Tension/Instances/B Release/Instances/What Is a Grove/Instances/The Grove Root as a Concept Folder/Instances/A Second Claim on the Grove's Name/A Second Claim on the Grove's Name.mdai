@@ -54,7 +54,7 @@ Starting at `26a44ce7` in a `@Trial Work Grove`, we added `Heirloom Grove/Heirlo
 
 Before the addition, `@Mdai File Py Module` caught a link to a nonexistent `@Mdai Heading` on the application. With both files present the same link passed. The check left the duplicate to `@Concept Reference Py Module Wrapper - stem_collisions`. That check and the editor both skip `@Asset`s.
 
-We tried passing the root file as a `@Spec` with no owning `@Cultivar` in memory. The editor index saw the collision. The Python collision check tried to sort the absent owner alongside a name and raised `TypeError` before reporting either path.
+We tried passing the root file as a `@Promise Facet` with no owning `@Cultivar` in memory. The editor index saw the collision. The Python collision check tried to sort the absent owner alongside a name and raised `TypeError` before reporting either path.
 
 Which files does `@The Grove Root as a Concept Folder` have to count as claims on a name even before we know how to report their owner?
 

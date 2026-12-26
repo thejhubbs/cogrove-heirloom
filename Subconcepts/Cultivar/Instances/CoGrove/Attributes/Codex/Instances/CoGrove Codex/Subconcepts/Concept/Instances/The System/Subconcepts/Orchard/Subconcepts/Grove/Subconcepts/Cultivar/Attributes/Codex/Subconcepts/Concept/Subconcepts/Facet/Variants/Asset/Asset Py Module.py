@@ -7,7 +7,7 @@ import mdai_file_py_module
 
 # `@Asset - Assets Table Section`: the `@Mdai Heading` of the section, and
 # the cell of each row under it that gives one path, in backticks, from the
-# `@Concept - Folder` of the `@Spec` that holds the section, or from the
+# `@Concept - Folder` of the `@Promise Facet` that holds the section, or from the
 # `@Grove` `@Folder - Root` where it begins with `/` (`@Asset - Assets Table Section - Root Path`).
 ASSETS_TABLE = "Assets Table"
 ROOT_PREFIX = "/"
@@ -62,7 +62,7 @@ def follow_moves(
 	new_spec_path: str,
 	moves: dict[str, str],
 ) -> tuple[str, int]:
-	# A row of the folder gives a path from the folder its `@Spec` sits in,
+	# A row of the folder gives a path from the folder its `@Promise Facet` sits in,
 	# so it follows a file only where the file stays inside that folder: a
 	# folder that moves whole changes no row, and a file that leaves it has no
 	# row to follow to. A root row gives a path from the `@Grove`

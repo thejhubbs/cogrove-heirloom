@@ -12,7 +12,7 @@ A person who uses software or the work it produces.
 
 ## Earns Its Place
 
-In product documentation, “the user” often means a `@Visitor`. Put `The user can change the password.` in a `@Spec` and a reader could give every `@Visitor` that power. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it to open the page.
+In product documentation, “the user” often means a `@Visitor`. Put `The user can change the password.` in a `@Promise Facet` and a reader could give every `@Visitor` that power. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it to open the page.
 
 Even a sentence about access can concern none of the three roles. Under `@GroveHost Machine Entry Point Standard - View of the Disk`, the “reader” with access to the `@Orchard` is a service.
 
@@ -37,5 +37,5 @@ An account on a computer can take the name the `@Operating System` gives it, as 
 
 ## Watches
 
-In a `@Spec`, try each role in the sentence. Who would get access? Who could change what someone else sees?
+In a `@Promise Facet`, try each role in the sentence. Who would get access? Who could change what someone else sees?
 "user", "owner", "operator", "developer", "reader", "audience"

@@ -28,7 +28,7 @@ Shared tools, accounts and entries in a program's own history stay in place. A p
 
 ### Cleans Up on `@Orchard` Deletion
 
-A `@Concept` that keeps or runs something for the whole `@Orchard`, or that can leave something behind after a `@Grove` disappears, says on its `@Spec` how to identify what belongs to this `@Orchard`, what removing it affects and when to remove it.
+A `@Concept` that keeps or runs something for the whole `@Orchard`, or that can leave something behind after a `@Grove` disappears, says on its `@Promise Facet` how to identify what belongs to this `@Orchard`, what removing it affects and when to remove it.
 
 Before asking `@The User` to agree, the `@Agent` collects the sections from each `@Grove` and checks what this `@Machine` holds. If a loss or a running service remains unexplained, the `@Agent` reports it and stops with the `@Orchard` intact.
 

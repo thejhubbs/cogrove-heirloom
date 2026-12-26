@@ -89,7 +89,7 @@ def test_a_shell_carrying_a_spec_is_refused(listing) -> None:
 		f"{_P_CODEX}/Subconcepts/Concept Shell/Instances/Facet/Facet.mdai",
 	)
 	(problem,) = concept_shell_py_module.concept_shell_problems()
-	assert "has no `@Spec`" in problem["sentence"]
+	assert "has no `@Promise Facet`" in problem["sentence"]
 	assert problem["paths"] == [
 		f"{_P_CODEX}/Subconcepts/Concept Shell/Instances/Facet/Facet.mdai"
 	]

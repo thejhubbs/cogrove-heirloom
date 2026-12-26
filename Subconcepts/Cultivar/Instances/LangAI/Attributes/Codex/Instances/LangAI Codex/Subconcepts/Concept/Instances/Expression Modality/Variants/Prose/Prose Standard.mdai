@@ -60,11 +60,11 @@ Under `@Information Through Context`, the tree tells the reader where a file sit
 
 #### `@Example Block`
 
-The `@Spec` of a `@<Book>` describes what every kind of `@<Book>` has in common.
+The `@Promise Facet` of a `@<Book>` describes what every kind of `@<Book>` has in common.
 
 ##### Bad
 
-Do not list the kinds of `@<Book>` in the `@Spec`. As soon as someone adds a kind, the list is incomplete and nothing flags the omission.
+Do not list the kinds of `@<Book>` in the `@Promise Facet`. As soon as someone adds a kind, the list is incomplete and nothing flags the omission.
 
 ```
 The kinds of `@<Book>` are `@<Novel>`, `@<Atlas>` and `@<Cookbook>`.

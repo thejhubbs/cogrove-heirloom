@@ -6,12 +6,12 @@ One kind of its parent `@Concept`.
 
 ## Family
 
-A parent and each `@Variant` of it are a Family, a `@Variant` filed through a `@Concept Shell` in another `@Codex` among them (`@Concept - Reach`). A member is what its parent is, and what each parent above that one is, so what the `@Spec` and `@Standard` of a parent say holds for each member.
+A parent and each `@Variant` of it are a Family, a `@Variant` filed through a `@Concept Shell` in another `@Codex` among them (`@Concept - Reach`). A member is what its parent is, and what each parent above that one is, so what the `@Promise Facet` and `@Standard` of a parent say holds for each member.
 
 ---
 
-## Its Own `@Spec`
+## Its Own `@Promise Facet`
 
-The `@Spec` of a `@Variant` says what sets its kind apart, and is read by itself: where it builds on an `@Mdai Heading` of its parent, it names that `@Mdai Heading`. Where a `@Variant` sits names its parent, so its `@Spec` need not.
+The `@Promise Facet` of a `@Variant` says what sets its kind apart, and is read by itself: where it builds on an `@Mdai Heading` of its parent, it names that `@Mdai Heading`. Where a `@Variant` sits names its parent, so its `@Promise Facet` need not.
 
-A member adds to what its parent says, and contradicts none of it. Where a member has to change what its parent says, its `@Spec` also amends the `@Spec` of its parent (`@Amendment`).
+A member adds to what its parent says, and contradicts none of it. Where a member has to change what its parent says, its `@Promise Facet` also amends the `@Promise Facet` of its parent (`@Amendment`).

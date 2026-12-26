@@ -54,7 +54,7 @@ For a source that already feeds the requested `@DaySteward RegisterBook`, keep t
 
 ### Pick Its Kind
 
-Read `@DaySteward RegisterBook Source`, choose the `@Variant` that can read the source and read the `@Spec` and `@File Template` for that `@Variant`.
+Read `@DaySteward RegisterBook Source`, choose the `@Variant` that can read the source and read the `@Promise Facet` and `@File Template` for that `@Variant`.
 
 If no `@Variant` can read the source, explain why and offer an alternative. A published calendar feed may work when the provider has no connector `@The User` can enable. If `@The User` declines the alternatives, stop without writing anything.
 
@@ -64,7 +64,7 @@ If no `@Variant` can read the source, explain why and offer an alternative. A pu
 
 ### Connect It
 
-Follow the setup instructions in the `@Spec` for the chosen `@Variant`. For a `@DaySteward Connector Source`, follow `@DaySteward Connector Source - Setup`. Ask which account `@The User` means. Reuse the matching account or create one from the corresponding `@File Template`. A provider can serve several accounts. Verify the sign-in without reading content. Keep the identity in the private account, the provider’s instructions in its `@Instance` and the preferences in the source.
+Follow the setup instructions in the `@Promise Facet` for the chosen `@Variant`. For a `@DaySteward Connector Source`, follow `@DaySteward Connector Source - Setup`. Ask which account `@The User` means. Reuse the matching account or create one from the corresponding `@File Template`. A provider can serve several accounts. Verify the sign-in without reading content. Keep the identity in the private account, the provider’s instructions in its `@Instance` and the preferences in the source.
 
 If signing in requires a new `@AI Session`, follow `### Commit the Choices` for the declarations already complete and stop here. The next run of this `@Skill` can resume from those declarations. Signing in may require a new `@AI Session` when a connector was enabled after the current `@AI Session` began.
 
@@ -116,7 +116,7 @@ Show `@The User` what the first read brought in and adjust the preferences toget
 
 The choices that guided the read are in `@Artifact History`. `@The User` knows where the next read begins. An `@Agent` applying the preferences can tell what to include or exclude for this source and which general rules still apply.
 
-You completed the setup required by the `@Spec` for the chosen `@Variant`. No secret passed through `@AI Chat`.
+You completed the setup required by the `@Promise Facet` for the chosen `@Variant`. No secret passed through `@AI Chat`.
 
 A new source has a completed first read, a fresh starting time or a reported failure. An existing source keeps its history. `@The User` knows which sign-ins or answers are still needed.
 

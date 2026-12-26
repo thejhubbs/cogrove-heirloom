@@ -26,7 +26,7 @@ Investigating
 
 ### Status Holds Until
 
-Try to describe the `@Concept` that carries the application without assigning it to a `@Cultivar`. Can the same account explain who takes on a dependency named in its `@Spec` and where to put a `@Py Script` of its own?
+Try to describe the `@Concept` that carries the application without assigning it to a `@Cultivar`. Can the same account explain who takes on a dependency named in its `@Promise Facet` and where to put a `@Py Script` of its own?
 
 ---
 
@@ -40,7 +40,7 @@ The `@Folder - Root` of a `@Grove` works exactly as that `@Grove`'s `@Concept - 
 
 ### Each `@Grove` Has an Identity of Its Own
 
-Under `@Instance - What Travels Together`, each `@Grove` is an `@Instance` with a history of its own. Its `@Spec` says what this particular `@Grove` promises. Under `@Facet - Body`, any `@Concept` can carry any `@Facet`.
+Under `@Instance - What Travels Together`, each `@Grove` is an `@Instance` with a history of its own. Its `@Promise Facet` says what this particular `@Grove` promises. Under `@Facet - Body`, any `@Concept` can carry any `@Facet`.
 
 ### Each `@Cultivar` Has a Place in the Whole
 
@@ -56,15 +56,15 @@ Suppose Recipe Book uses a package called Kitchen to plan supper. Why would some
 
 `@System Probe Py Module Wrapper - scan_system_probe_records` starts classifying `@Concept`s under `Subconcepts/Cultivar/Instances/`. Above that point `@System Probe - Root File` looks for a `@Concept` inside a package to claim each file.
 
-`@Grove - Assets Table` gives the `@Spec` and optional `@Grove Charter` to `@Grove`, the definition shared by every application. In `@Whose Use of a Cultivar Counts` a link in the application made `@CoGrove Gate` ask `@CoGrove` to declare a dependency on Kitchen.
+`@Grove - Assets Table` gives the `@Promise Facet` and optional `@Grove Charter` to `@Grove`, the definition shared by every application. In `@Whose Use of a Cultivar Counts` a link in the application made `@CoGrove Gate` ask `@CoGrove` to declare a dependency on Kitchen.
 
 ### What Changed for an `@Instance`
 
 At `83040b6f`, `@Concept` already described the unit of meaning in a `@Cultivar`. An `@Instance` traveled with its `@Cultivar`. In `6cfca232` the test became what travels in one repository. That let an `@Orchard` and each `@Grove` be `@Instance`s in their own right. The definition of `@Concept` still begins inside a package.
 
-In `fcd46cf6` the application gained a named `@Spec` of its own. Its `@Readme` became an output. The new file has the highest authority under `@Grove Standard - Hierarchy` and the same classification as `LICENSE`.
+In `fcd46cf6` the application gained a named `@Promise Facet` of its own. Its `@Readme` became an output. The new file has the highest authority under `@Grove Standard - Hierarchy` and the same classification as `LICENSE`.
 
-A `@Spec` alone leaves the question open. Under `@Spec - Role` a file can play that part for something other than a `@Concept`. The stronger claim comes from `@Concept Kind - Record`. If this application is one `@Instance` of `@Grove`, what shape does it inherit?
+A `@Promise Facet` alone leaves the question open. Under `@Promise Facet - Role` a file can play that part for something other than a `@Concept`. The stronger claim comes from `@Concept Kind - Record`. If this application is one `@Instance` of `@Grove`, what shape does it inherit?
 
 In a supplied tree `@System Probe` recognized `The Grove Root as a Concept Folder Narrative.mdai` beside this card as its `@Narrative`. It reported `Heirloom Grove Narrative.mdai` beside the application as unclaimed. Giving a `@Narrative` a row made it another `@Asset`.
 
@@ -86,4 +86,4 @@ Test the word “exactly” in `## Missing Promise` against `@What a Grove Can C
 
 Start with a `@Grove` called Recipe Book. Can `@Concept Py Module Wrapper - path_to_concept` find its folder? Can a reader find all its `@Facet`s and tell which `@Concept` each belongs to? Can a reader follow the steps in `Subconcepts/Cultivar/Instances/` starting at Recipe Book?
 
-Add a `@Narrative` and leave out the `@Grove Charter`. Follow the name in a `@Work Grove` with a different folder name. After the work lands, try `@Rename a Grove`. Does the `@Narrative` follow the name as readily as the `@Spec`? Can two tools still keep a `package.json` each?
+Add a `@Narrative` and leave out the `@Grove Charter`. Follow the name in a `@Work Grove` with a different folder name. After the work lands, try `@Rename a Grove`. Does the `@Narrative` follow the name as readily as the `@Promise Facet`? Can two tools still keep a `package.json` each?

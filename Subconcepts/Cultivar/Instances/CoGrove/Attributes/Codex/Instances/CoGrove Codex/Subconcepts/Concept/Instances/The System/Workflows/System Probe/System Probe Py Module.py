@@ -250,9 +250,9 @@ def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | 
 	parent = abs_path.parent
 	stem = abs_path.stem
 
-	# Case 1: the `@Spec` (stem == parent.name). The `@Concept - Folder`
-	# carries the same name as the stem of its `@Spec`. Must run BEFORE suffix matching so a `@Concept - Name` ending in the
-	# name of a `@Facet` (e.g. ``File Template``) classifies as a `@Spec`.
+	# Case 1: the `@Promise Facet` (stem == parent.name). The `@Concept - Folder`
+	# carries the same name as the stem of its `@Promise Facet`. Must run BEFORE suffix matching so a `@Concept - Name` ending in the
+	# name of a `@Facet` (e.g. ``File Template``) classifies as a `@Promise Facet`.
 	if stem == parent.name:
 		return _with_kind(
 			concept_name=stem,
@@ -262,7 +262,7 @@ def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | 
 			paths=paths,
 		)
 
-	# Case 2: a `@Facet` that is no `@Spec` (filename suffix match). The name of one `@Facet` nests in another as
+	# Case 2: a `@Facet` that is no `@Promise Facet` (filename suffix match). The name of one `@Facet` nests in another as
 	# a suffix (" File Template" vs " Template"), so one stem can match
 	# several. Reverse-resolve by trying every matching suffix and keeping
 	# only classifications that pass the parent-folder rules; error loudly on 0
@@ -296,7 +296,7 @@ def _classify_path(abs_path: Path, *, paths: frozenset[str]) -> dict[str, str | 
 		# longest-first), which is the most specific failed candidate.
 		return _structural_error(errors[0])
 
-	# Case 3: structural error — no `@Spec` match, no suffix match.
+	# Case 3: structural error — no `@Promise Facet` match, no suffix match.
 	return _classify_structural_fallthrough(stem, parent=parent)
 
 
@@ -312,9 +312,9 @@ def _classify_by_suffix(
 	facet = chain[-1]
 
 	# Scratch skips the prefix == parent rule: its prefix names the note,
-	# not its `@Concept`. It's valid wherever its parent folder holds a `@Spec`
+	# not its `@Concept`. It's valid wherever its parent folder holds a `@Promise Facet`
 	# (`<parent>/<parent>.mdai`) — the note prefix becomes the `concept`,
-	# the folder that holds the `@Spec` the parent_concept. Scratch is free-form working
+	# the folder that holds the `@Promise Facet` the parent_concept. Scratch is free-form working
 	# notes, not a `@Concept` of its own, so it routes around _with_kind
 	# (which derives kind/parent from a Collector the prefix has no folder
 	# under) and carries concept_kind None — and concept_chain None: the
@@ -333,9 +333,9 @@ def _classify_by_suffix(
 			}
 		return _structural_error(
 			f"scratch file with prefix {prefix!r} but parent folder "
-			f"{parent.name!r} holds no `@Spec` "
+			f"{parent.name!r} holds no `@Promise Facet` "
 			f"(`{parent.name}/{parent.name}.mdai`); scratch sits beside a "
-			f"`@Spec`",
+			f"`@Promise Facet`",
 		)
 
 	if _is_cultivar_instance_folder(parent):
@@ -488,8 +488,8 @@ def _build_declared_assets_map(
 	contents_by_path: dict[str, str],
 ) -> dict[str, tuple[dict, str]]:
 	# Each file an `@Asset - Assets Table Section` claims, by its `@Grove - Path`,
-	# keyed to the `@Spec` that claims it and the path its row gives. A file
-	# has one owner, so a second claim on it is an error on the second `@Spec`.
+	# keyed to the `@Promise Facet` that claims it and the path its row gives. A file
+	# has one owner, so a second claim on it is an error on the second `@Promise Facet`.
 	declared: dict[str, tuple[dict, str]] = {}
 	for system_probe_record in system_probe_records:
 		if system_probe_record["facet"] != "spec":
@@ -505,7 +505,7 @@ def _build_declared_assets_map(
 			claimed = declared.get(grove_path)
 			if claimed is not None:
 				system_probe_record["structural_error"] = (
-					f"the `@Spec` of `@{system_probe_record['concept']}` claims {path!r} in "
+					f"the `@Promise Facet` of `@{system_probe_record['concept']}` claims {path!r} in "
 					f"`## Assets Table`, which `@{claimed[0]['concept']}` already claims"
 				)
 				continue
@@ -547,7 +547,7 @@ def _flag_missing_declared_assets(
 	for spec_system_probe_record, missing in missing_by_spec.values():
 		names = ", ".join(repr(p) for p in missing)
 		spec_system_probe_record["structural_error"] = (
-			f"the `@Spec` of `@{spec_system_probe_record['concept']}` declares asset(s) {names} in "
+			f"the `@Promise Facet` of `@{spec_system_probe_record['concept']}` declares asset(s) {names} in "
 			f"`## Assets Table` but no file is at that path"
 		)
 

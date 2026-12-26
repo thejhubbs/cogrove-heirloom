@@ -21,7 +21,7 @@ from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNod
 # `@Heading Hook Standard - Providing a Heading Hook`
 _PROVIDER_HEADING = "Provides a Heading Hook"
 
-# The stem of the `@Concept Hook - Provider` and the path to the `@Heading Hook` on its `@Spec`.
+# The stem of the `@Concept Hook - Provider` and the path to the `@Heading Hook` on its `@Promise Facet`.
 _HookReference = tuple[str, tuple[str, ...]]
 
 
@@ -54,7 +54,7 @@ def _check_provider(hook: _HookReference, *, files: list[tuple[str, str, str]]) 
 	except MdaiError as exc:
 		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: {exc}") from None
 	if section is None:
-		raise ValueError(f"{name!r} names no `@Heading Hook` on the `@Spec` of {stem!r}")
+		raise ValueError(f"{name!r} names no `@Heading Hook` on the `@Promise Facet` of {stem!r}")
 
 
 # The first line must contain only the `@Concept Reference` of the `@Heading Hook`.

@@ -156,7 +156,7 @@ Path
 
 ## spec_path
 
-Where the `@Spec` of `orchard` belongs. The file takes the `@Orchard - Name` and need not exist.
+Where the `@Promise Facet` of `orchard` belongs. The file takes the `@Orchard - Name` and need not exist.
 
 ### Use
 

@@ -100,7 +100,7 @@ def test_the_hook_reference_can_omit_backticks_and_at_sign(library: Path, overdu
 
 
 # The Front Desk tries to collect sections for Opening Hours...
-# ...But Opening Hours is an ordinary section of its `@Spec`.
+# ...But Opening Hours is an ordinary section of its `@Promise Facet`.
 def test_an_ordinary_section_is_refused(library: Path) -> None:
 	with pytest.raises(ValueError, match="does not name a `@Heading Hook`"):
 		heading_hook_py_module.collect("`@Front Desk - Opening Hours`")
@@ -484,7 +484,7 @@ _READING_ROOM_ANSWER = (
 )
 
 
-# The path to a room’s `@Spec` from the `@Folder - Root` of the `@Grove`.
+# The path to a room’s `@Promise Facet` from the `@Folder - Root` of the `@Grove`.
 def _spec(concept: str) -> str:
 	return f"{_CONCEPTS}/{concept}/{concept}.mdai"
 

@@ -20,14 +20,14 @@ import version_control_py_module
 # a new name, Gizmo Emporium, and each test below reads what that rename left
 # behind, or a rename that was refused.
 #
-# The shop carries a `@Charter` beside its `@Spec` and a `@Codex` named for it.
+# The shop carries a `@Charter` beside its `@Promise Facet` and a `@Codex` named for it.
 #
 # The Fancy Gadget and the Backroom Widget are not named for the shop. Nor
 # is Customer Complaints, which sits at the shop's root, incorrectly, since
 # nobody knew where else to put it.
 #
 # A Repair Stall next door mends what the shop sells. It is a `@Cultivar` of
-# its own, and its `@Spec` lists the shop under Uses.
+# its own, and its `@Promise Facet` lists the shop under Uses.
 #
 # Staging, at the foot of this file, lists each file of the two and writes
 # them into a copy of the `@Grove`. The shop is renamed once, in a copy of its
@@ -55,13 +55,13 @@ def test_the_shop_is_staged_and_its_rename_runs(shop: Path, the_rename: dict) ->
 # We rename the shop to Gizmo Emporium...
 
 
-# ...and its folder, its `@Spec` and the `@Mdai File Title` of the `@Spec` take the new name.
+# ...and its folder, its `@Promise Facet` and the `@Mdai File Title` of the `@Promise Facet` take the new name.
 def test_a_renamed_cultivar_takes_the_name_on_its_folder_its_spec_and_its_mdai_file_title(emporium: Path) -> None:
 	assert not (emporium.parent / "Gadget Shop").exists()
 	assert _text(emporium / "Gizmo Emporium.mdai").startswith("# Gizmo Emporium\n")
 
 
-#     ...And so do the `@Charter` beside the shop's `@Spec` and the `@Codex`
+#     ...And so do the `@Charter` beside the shop's `@Promise Facet` and the `@Codex`
 #        named for it. Each file keeps its contents under its new name.
 def test_the_charter_and_codex_take_the_new_name(emporium: Path) -> None:
 	for path in (_CHARTER, f"{_CODEX}/Gadget Shop Codex.mdai"):
@@ -94,8 +94,8 @@ def test_each_concept_reference_to_what_was_renamed_follows_it(emporium: Path) -
 
 #     ...And each file and each folder that takes the name is moved by a
 #        commit of its own, and nothing is left for us to commit. That is
-#        five moves for the shop's folder, `@Spec` and `@Charter`, and the
-#        folder and `@Spec` of its `@Codex`.
+#        five moves for the shop's folder, `@Promise Facet` and `@Charter`, and the
+#        folder and `@Promise Facet` of its `@Codex`.
 def test_each_move_of_a_rename_is_a_commit_of_its_own(emporium: Path, the_rename: dict) -> None:
 	assert the_rename["operations_planned"] == 5
 	assert the_rename["operations_executed"] == 5

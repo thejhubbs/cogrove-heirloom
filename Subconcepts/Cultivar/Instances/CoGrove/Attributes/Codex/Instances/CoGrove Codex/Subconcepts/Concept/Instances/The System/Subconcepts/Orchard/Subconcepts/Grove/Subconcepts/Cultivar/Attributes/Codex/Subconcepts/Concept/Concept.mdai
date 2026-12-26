@@ -6,7 +6,7 @@ The unit of meaning in a `@Cultivar`: one idea under one name, divided among the
 
 ## Folder
 
-The `@Folder` a `@Concept` has of its own. It carries the `@Concept - Name`, and holds the `@Spec` beside each other `@Facet`.
+The `@Folder` a `@Concept` has of its own. It carries the `@Concept - Name`, and holds the `@Promise Facet` beside each other `@Facet`.
 
 ---
 

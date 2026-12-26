@@ -46,7 +46,7 @@ str
 
 ##### Description
 
-For a hook declared and answered on shared `@Spec`s alone, supply the id of the shared commit that holds both the declaration and the sections.
+For a hook declared and answered on shared `@Promise Facet`s alone, supply the id of the shared commit that holds both the declaration and the sections.
 
 ##### Type
 

@@ -48,7 +48,7 @@ The copy at `.venv/bin/pycli_launcher.py` must match `pycli_launcher.py` from th
 
 ### Checks Its Requirements
 
-After the built-in checks have reported, `@Check a Grove` collects one section on the `@Spec` of each `@Concept` that checks a requirement of its own. The requirement checks run even when a built-in check reported a failure.
+After the built-in checks have reported, `@Check a Grove` collects one section on the `@Promise Facet` of each `@Concept` that checks a requirement of its own. The requirement checks run even when a built-in check reported a failure.
 
 After the `@Concept Reference`, write an H3 of the form `### <check name> (warn on error)` or `### <check name> (fail on error)`. Give the check a distinct, stable name. `@Sync Heirloom` uses it to recognize a new finding. The status in parentheses is the gravest the check can give. Under that H3 say what the check requires and how to clear a finding.
 

@@ -150,7 +150,7 @@ An `@Agent` trying to save the owner some time could just as easily decide that 
 
 How can the `@Agent` investigating the birthday order make sure the next reader knows what depends on the call?
 
-One way would be to write "The owner arranges Monday pickups by phone" into the `@Spec` for ordering a cake. Every `@Agent` working on orders would then have to keep that promise on the owner's behalf.
+One way would be to write "The owner arranges Monday pickups by phone" into the `@Promise Facet` for ordering a cake. Every `@Agent` working on orders would then have to keep that promise on the owner's behalf.
 
 The owner has decided what to do about each cake, one phone call at a time. Nobody has asked the owner what the bakery ought to promise everyone who orders a cake.
 

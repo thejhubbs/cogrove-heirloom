@@ -60,7 +60,7 @@ def test_the_shop_is_staged_and_the_rename_runs(shop: Path, the_rename: dict) ->
 # under it to follow...
 
 
-# ...and its folder, its `@Spec` and the `@Mdai File Title` of the `@Spec` take the new name.
+# ...and its folder, its `@Promise Facet` and the `@Mdai File Title` of the `@Promise Facet` take the new name.
 def test_a_renamed_concept_takes_the_name_on_its_folder_its_spec_and_its_mdai_file_title(renamed_shop: Path) -> None:
 	assert not (renamed_shop / _GADGET).exists()
 	assert _text(renamed_shop / _DELUXE / "Deluxe Gadget.mdai").startswith("# Deluxe Gadget\n")
@@ -152,7 +152,7 @@ def test_the_next_reading_names_the_concept_as_it_is_now(renamed_shop: Path, mon
 
 #     ...And the result says what was renamed and to what, that each
 #        `@Concept` under it was asked to follow, and gives each move in the
-#        order it was made. The `@Spec` of the Gadget is the move before
+#        order it was made. The `@Promise Facet` of the Gadget is the move before
 #        the last, which rewrote its `@Mdai File Title`, and its folder is the last.
 #        Each programmatic name rewritten is counted move by move and in
 #        all.
@@ -173,7 +173,7 @@ def test_the_result_says_what_was_renamed_and_each_move_made(the_rename: dict) -
 
 
 #     ...And the result gives each file to look at by the path it has once
-#        the rename is done. The `@Spec` of the Gadget was rewritten twice,
+#        the rename is done. The `@Promise Facet` of the Gadget was rewritten twice,
 #        once when its Guide was renamed and once when it was, and both
 #        counts sit under the one path it ends at. The Stand, which did not
 #        move, keeps the path it had.
@@ -334,7 +334,7 @@ def test_a_name_that_is_no_concept_name_is_refused(name: str, reason: str) -> No
 # We run a plan...
 
 
-# ...But a move is refused on the way. The plan renames the `@Spec` of the
+# ...But a move is refused on the way. The plan renames the `@Promise Facet` of the
 # Backroom Shelf and then its `@Skill`, which the shop never wrote. The
 # first move is made and stays made, the refusal names the second, and each
 # is told on stderr as it happens.

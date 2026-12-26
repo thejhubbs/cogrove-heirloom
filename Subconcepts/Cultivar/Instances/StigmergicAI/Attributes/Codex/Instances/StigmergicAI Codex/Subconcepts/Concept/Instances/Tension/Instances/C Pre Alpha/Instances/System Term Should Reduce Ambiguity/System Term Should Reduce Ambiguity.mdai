@@ -86,7 +86,7 @@ Now try “by hand”. `@Manual as a System Term - Watches` keeps the phrase whe
 
 ### The Choice a Link Can Hide
 
-`@The User` points out that “the user” in product documentation often means a `@Visitor`. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it. Put `The user can change the password.` in a `@Spec`. A reader could give every `@Visitor` that power. A writer could follow the spelling straight to `@The User` without ever asking who should get the button.
+`@The User` points out that “the user” in product documentation often means a `@Visitor`. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it. Put `The user can change the password.` in a `@Promise Facet`. A reader could give every `@Visitor` that power. A writer could follow the spelling straight to `@The User` without ever asking who should get the button.
 
 `@User as a System Term - Watches` asks who would get access. `@Check for Forbidden Words` lets the sentence pass. How could the question reach the writer before they choose the link?
 

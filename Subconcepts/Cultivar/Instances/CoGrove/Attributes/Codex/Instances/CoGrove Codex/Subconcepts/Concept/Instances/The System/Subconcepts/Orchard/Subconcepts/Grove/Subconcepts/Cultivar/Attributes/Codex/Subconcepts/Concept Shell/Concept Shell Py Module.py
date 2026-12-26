@@ -23,7 +23,7 @@ def nearest_spec_path(
 	*,
 	concept_folders: set[tuple[str, ...]] | frozenset[tuple[str, ...]],
 ) -> list[str]:
-	# A folder with no `@Spec` holds nothing a problem can be shown on,
+	# A folder with no `@Promise Facet` holds nothing a problem can be shown on,
 	# so the problem is shown on the nearest folder that has one.
 	for end in range(len(folder), 0, -1):
 		if folder[:end] in concept_folders:
@@ -56,7 +56,7 @@ def concept_shell_problems(*, paths: frozenset[str] | None = None) -> tuple[dict
 				problems.append({
 					"sentence": (
 						f"{listed} has no `{name}.mdai`; a folder under "
-						"Instances/ is an `@Instance` carrying its `@Spec`, or a "
+						"Instances/ is an `@Instance` carrying its `@Promise Facet`, or a "
 						"`@Concept Shell` under Concept Shell/Instances/ in a `@Codex`"
 					),
 					"paths": nearest,
@@ -74,7 +74,7 @@ def concept_shell_problems(*, paths: frozenset[str] | None = None) -> tuple[dict
 		if folder in concept_folders:
 			problems.append({
 				"sentence": (
-					f"{listed} carries `{name}.mdai`; a `@Concept Shell` has no `@Spec`"
+					f"{listed} carries `{name}.mdai`; a `@Concept Shell` has no `@Promise Facet`"
 				),
 				"paths": [spec_path(folder)],
 			})

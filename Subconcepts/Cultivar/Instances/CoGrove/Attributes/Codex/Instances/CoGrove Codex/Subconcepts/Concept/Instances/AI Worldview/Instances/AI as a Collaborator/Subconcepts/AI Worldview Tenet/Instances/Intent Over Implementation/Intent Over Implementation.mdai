@@ -13,7 +13,7 @@ This flip - to document intent over implementation - works because it provides t
 
 A stale narration competes with the live truth (`@Prose Is Runtime`), but a stable statement of intent *is* the truth the code is measured against.
 
-Intent runs from the general to the specific, as `@Concept Standard - Hierarchy` describes. A `@Spec` sets the bounds of its `@Concept`, each level below says more, and each is held to the one above. A `@Skill` does the same inside one file, where the Goal is the intent and the steps are one way to meet it (`@Skill Standard - Goal`).
+Intent runs from the general to the specific, as `@Concept Standard - Hierarchy` describes. A `@Promise Facet` sets the bounds of its `@Concept`, each level below says more, and each is held to the one above. A `@Skill` does the same inside one file, where the Goal is the intent and the steps are one way to meet it (`@Skill Standard - Goal`).
 
 ---
 

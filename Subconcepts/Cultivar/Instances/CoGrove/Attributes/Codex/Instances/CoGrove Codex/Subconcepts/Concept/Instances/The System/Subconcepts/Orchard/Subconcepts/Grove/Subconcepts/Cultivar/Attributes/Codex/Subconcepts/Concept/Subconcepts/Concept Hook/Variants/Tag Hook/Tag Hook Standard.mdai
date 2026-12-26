@@ -14,7 +14,7 @@ The text below a tag can explain why the file carries it and includes anything t
 
 ## Providing a Tag
 
-Under `` ## Provides a `@Tag Hook` `` on its `@Spec`, the `@Concept Hook - Provider` says which files carry the tag, what the reader does on seeing it and what text, if any, belongs below it.
+Under `` ## Provides a `@Tag Hook` `` on its `@Promise Facet`, the `@Concept Hook - Provider` says which files carry the tag, what the reader does on seeing it and what text, if any, belongs below it.
 
 ### `@Example Block`
 
@@ -26,6 +26,6 @@ Under `` ## Provides a `@Tag Hook` `` on its `@Spec`, the `@Concept Hook - Provi
 The file of each `@<Book>` with a loose binding carries this tag and says below it what has come loose. Anyone who takes down a tagged `@<Book>` reads it at a table and never opens it flat.
 ```
 
-### On the `@Spec` of a Parent
+### On the `@Promise Facet` of a Parent
 
-Under `@Variant - Family`, each `@Variant` inherits the `@Tag Hook` of its parent. If the `@Spec` of a `@Variant` has no `` ## Provides a `@Tag Hook` `` section, the reader looks for that section on the `@Spec` of a parent.
+Under `@Variant - Family`, each `@Variant` inherits the `@Tag Hook` of its parent. If the `@Promise Facet` of a `@Variant` has no `` ## Provides a `@Tag Hook` `` section, the reader looks for that section on the `@Promise Facet` of a parent.

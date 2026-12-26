@@ -63,7 +63,7 @@ tuple[str, ...]
 
 ## concept_chains
 
-The is-a graph across the `@Cultivar - Ecosystem`: every `Variants/` hop is a node whose value is its full ancestry, root included, each name a `@Concept - Programmatic Name`. Validates every declaration against its `@Spec` home — raises `RuntimeError` on a declaration with no home, two homes for one name, or a `@Concept` declared again outside a `@Concept Shell`. The first call reads the file listing and keeps the result for the process. Importing `@Concept Py Module` walks nothing.
+The is-a graph across the `@Cultivar - Ecosystem`: every `Variants/` hop is a node whose value is its full ancestry, root included, each name a `@Concept - Programmatic Name`. Validates every declaration against its `@Promise Facet` home — raises `RuntimeError` on a declaration with no home, two homes for one name, or a `@Concept` declared again outside a `@Concept Shell`. The first call reads the file listing and keeps the result for the process. Importing `@Concept Py Module` walks nothing.
 
 ### Use
 
@@ -115,7 +115,7 @@ The message `concept_chains` raises.
 
 #### paths
 
-The files the problem is shown on, each as a `@Grove - Path`: each `@Spec` of the name, or the nearest `@Spec` above each declaration of a name that has none.
+The files the problem is shown on, each as a `@Grove - Path`: each `@Promise Facet` of the name, or the nearest `@Promise Facet` above each declaration of a name that has none.
 
 #### Type
 
@@ -137,7 +137,7 @@ forget_ecosystem()
 
 ## facet_chains
 
-The view of the is-a graph rooted at `@Facet`: suffix (`" Py Script"`) → full chain for every graph node whose chain roots at `facet`. `@Spec` / `@Asset` contribute no suffix. Lenient where `concept_chains` is strict: an incoherent name (see `concept_graph_problems`) is left out instead of raising, so one bad folder breaks no read of the `@Cultivar - Ecosystem`. Cached; raises only when the `@Cultivar - Ecosystem` has no chain rooted at `@Facet`.
+The view of the is-a graph rooted at `@Facet`: suffix (`" Py Script"`) → full chain for every graph node whose chain roots at `facet`. `@Promise Facet` / `@Asset` contribute no suffix. Lenient where `concept_chains` is strict: an incoherent name (see `concept_graph_problems`) is left out instead of raising, so one bad folder breaks no read of the `@Cultivar - Ecosystem`. Cached; raises only when the `@Cultivar - Ecosystem` has no chain rooted at `@Facet`.
 
 ### Use
 
@@ -177,7 +177,7 @@ Resolved identity for a `@Concept` + `@Facet`. Equality is `name` + `facet`; `pa
 
 ### parse
 
-Resolve a `@Concept`, or one `@Facet` of it, from any form it is written in. It always resolves against the on-disk / listed hit at construction — missing stems raise. The `@Facet` split uses the `@Facet` vocabulary of the `@Cultivar - Ecosystem` (longest suffix); existence is the tie-break; residual ambiguity raises. `@Spec` is the default `@Facet`, not "no `@Facet`."
+Resolve a `@Concept`, or one `@Facet` of it, from any form it is written in. It always resolves against the on-disk / listed hit at construction — missing stems raise. The `@Facet` split uses the `@Facet` vocabulary of the `@Cultivar - Ecosystem` (longest suffix); existence is the tie-break; residual ambiguity raises. `@Promise Facet` is the default `@Facet`, not "no `@Facet`."
 
 #### Use
 
@@ -226,7 +226,7 @@ Concept
 
 ### to_string
 
-The name, followed by the `@Facet` unless it is the `@Spec`.
+The name, followed by the `@Facet` unless it is the `@Promise Facet`.
 
 #### Use
 
@@ -400,7 +400,7 @@ Concept
 
 ## path_to_file
 
-Resolve any unique file stem — of a `@Spec`, another `@Facet`, or an `@Executable` — without pinning the extension to `.mdai`.
+Resolve any unique file stem — of a `@Promise Facet`, another `@Facet`, or an `@Executable` — without pinning the extension to `.mdai`.
 
 ### Use
 
@@ -476,7 +476,7 @@ Path
 
 ## validate_concept_target
 
-Validate that `old_abs` names a renameable `@Concept`: it must exist, sit below the `@Folder` of a `@Cultivar`, and not be that `@Folder` itself. It must be the `@Concept - Folder`. A file is refused: the `@Spec` or another `@Facet` inside a `@Concept - Folder`, and a file sitting bare in a `@Collector`.
+Validate that `old_abs` names a renameable `@Concept`: it must exist, sit below the `@Folder` of a `@Cultivar`, and not be that `@Folder` itself. It must be the `@Concept - Folder`. A file is refused: the `@Promise Facet` or another `@Facet` inside a `@Concept - Folder`, and a file sitting bare in a `@Collector`.
 
 ### Use
 

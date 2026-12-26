@@ -32,7 +32,7 @@ str
 
 ## grove_path_of
 
-The `@Grove - Path` of the file a `Path` cell gives: from the `@Grove` `@Folder - Root` for an `@Asset - Assets Table Section - Root Path`, and from the `@Concept - Folder` of the `@Spec` for any other.
+The `@Grove - Path` of the file a `Path` cell gives: from the `@Grove` `@Folder - Root` for an `@Asset - Assets Table Section - Root Path`, and from the `@Concept - Folder` of the `@Promise Facet` for any other.
 
 ### Use
 
@@ -63,7 +63,7 @@ str
 
 ##### Description
 
-The `@Grove - Path` of the `@Spec` that holds the row.
+The `@Grove - Path` of the `@Promise Facet` that holds the row.
 
 ##### Required
 
@@ -81,7 +81,7 @@ str
 
 ## parse_assets_table
 
-The path each row of the `@Asset - Assets Table Section` of a `@Spec` gives in its `Path` cell, in the order the rows are written. A `@Spec` with no such section declares none.
+The path each row of the `@Asset - Assets Table Section` of a `@Promise Facet` gives in its `Path` cell, in the order the rows are written. A `@Promise Facet` with no such section declares none.
 
 ### Use
 
@@ -97,7 +97,7 @@ parse_assets_table(
 
 ##### Description
 
-The whole text of the `@Spec`.
+The whole text of the `@Promise Facet`.
 
 ##### Positional
 
@@ -115,7 +115,7 @@ list[str]
 
 ### Raises
 
-`MdaiAmbiguousAddressError` where the `@Spec` holds the section more than once.
+`MdaiAmbiguousAddressError` where the `@Promise Facet` holds the section more than once.
 
 `ValueError` where a row gives no `Path`, or one that is not a single path in backticks. It names the row.
 
@@ -123,7 +123,7 @@ list[str]
 
 ## follow_moves
 
-The text of a `@Spec` once the `Path` of each row of its `@Asset - Assets Table Section` gives its file where the file now sits, with the count of rows rewritten. The name of a row is left as written. A row follows a file that is renamed or moved inside the `@Concept - Folder` of the `@Spec`. A folder that moves whole changes no row, and a file that leaves it is left for `@System Probe` to flag. A row that gives an `@Asset - Assets Table Section - Root Path` follows its file wherever it moves.
+The text of a `@Promise Facet` once the `Path` of each row of its `@Asset - Assets Table Section` gives its file where the file now sits, with the count of rows rewritten. The name of a row is left as written. A row follows a file that is renamed or moved inside the `@Concept - Folder` of the `@Promise Facet`. A folder that moves whole changes no row, and a file that leaves it is left for `@System Probe` to flag. A row that gives an `@Asset - Assets Table Section - Root Path` follows its file wherever it moves.
 
 ### Use
 
@@ -142,7 +142,7 @@ follow_moves(
 
 ##### Description
 
-The whole text of the `@Spec`.
+The whole text of the `@Promise Facet`.
 
 ##### Positional
 
@@ -156,7 +156,7 @@ str
 
 ##### Description
 
-The `@Grove - Path` of the `@Spec` before the moves.
+The `@Grove - Path` of the `@Promise Facet` before the moves.
 
 ##### Required
 
@@ -168,7 +168,7 @@ str
 
 ##### Description
 
-The `@Grove - Path` of the `@Spec` once they are made.
+The `@Grove - Path` of the `@Promise Facet` once they are made.
 
 ##### Required
 

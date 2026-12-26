@@ -258,7 +258,7 @@ def test_only_a_misfiled_file_carries_a_structural_error(shop: dict[str, dict]) 
 	assert sorted(flagged) == sorted(_MISFILED)
 
 
-#     ...And each file the shop hung at the `@Grove` `@Folder - Root` comes back too: the shop sign, which takes the `@Concept` and the `@Cultivar` of the Fancy Gadget, whose `@Spec` claims it from `/`.
+#     ...And each file the shop hung at the `@Grove` `@Folder - Root` comes back too: the shop sign, which takes the `@Concept` and the `@Cultivar` of the Fancy Gadget, whose `@Promise Facet` claims it from `/`.
 def test_a_root_file_takes_the_concept_that_claims_it(shop: dict[str, dict], root_files: dict[str, dict]) -> None:
 	spec = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
 	sign = root_files["Gadget Shop Sign.md"]
@@ -273,7 +273,7 @@ def test_a_root_file_nothing_claims_is_an_error(root_files: dict[str, dict]) -> 
 	assert "no `@Concept` claims" in _unclassified_reason(umbrella)
 
 
-#         ...And the Sign Painter claims the shop sign as well, so its `@Spec` is flagged.
+#         ...And the Sign Painter claims the shop sign as well, so its `@Promise Facet` is flagged.
 def test_a_second_claim_flags_the_spec_that_makes_it(shop: dict[str, dict]) -> None:
 	spec = shop["Subconcepts/Sign Painter/Sign Painter.mdai"]
 	assert spec["facet"] == "spec"
@@ -281,7 +281,7 @@ def test_a_second_claim_flags_the_spec_that_makes_it(shop: dict[str, dict]) -> N
 	assert "@Fancy Gadget" in spec["structural_error"]
 
 
-# ...The `@Spec` of the Fancy Gadget, named as its folder is.
+# ...The `@Promise Facet` of the Fancy Gadget, named as its folder is.
 def test_a_spec_is_classified_by_its_folders_name(shop: dict[str, dict]) -> None:
 	spec = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
 	assert _classification(spec) == {
@@ -294,7 +294,7 @@ def test_a_spec_is_classified_by_its_folders_name(shop: dict[str, dict]) -> None
 	}
 
 
-#     ...And the `@Spec` of the shop itself, which is an `@Instance` of `@Cultivar`.
+#     ...And the `@Promise Facet` of the shop itself, which is an `@Instance` of `@Cultivar`.
 def test_a_cultivars_own_spec_is_an_instance_of_cultivar(shop: dict[str, dict]) -> None:
 	spec = shop["Gadget Shop.mdai"]
 	assert spec["facet"] == "spec"
@@ -303,7 +303,7 @@ def test_a_cultivars_own_spec_is_an_instance_of_cultivar(shop: dict[str, dict]) 
 	assert spec["parent_concept"] == "Cultivar"
 
 
-#     ...And Sales Digest, a `@Concept` whose name ends in the name of a `@Facet`, which still holds a `@Spec`.
+#     ...And Sales Digest, a `@Concept` whose name ends in the name of a `@Facet`, which still holds a `@Promise Facet`.
 def test_a_concept_named_for_a_facet_word_holds_a_spec(shop: dict[str, dict]) -> None:
 	spec = shop["Subconcepts/Sales Digest/Sales Digest.mdai"]
 	assert spec["facet"] == "spec"
@@ -606,21 +606,21 @@ def test_the_facet_vocabulary_follows_the_selected_files(test_grove: Path) -> No
 # We probe a shop in which each special kind of `@Facet` is held by a `@Concept`...
 
 
-# ...including a declared Asset, the Fancy Gadget's price list, which takes the `@Concept` of the `@Spec` that declares it.
+# ...including a declared Asset, the Fancy Gadget's price list, which takes the `@Concept` of the `@Promise Facet` that declares it.
 def test_a_declared_asset_joins_the_concept_that_declares_it(shop: dict[str, dict]) -> None:
 	spec = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
 	asset = shop["Subconcepts/Fancy Gadget/price-list.json"]
 	assert _classification(asset) == {**_classification(spec), "facet": "asset", "facet_chain": ["asset"]}
 
 
-#     ...But the `@Spec` of the Shop Window declares a file nobody saved.
+#     ...But the `@Promise Facet` of the Shop Window declares a file nobody saved.
 def test_a_missing_declared_asset_flags_the_spec_that_declares_it(shop: dict[str, dict]) -> None:
 	spec = shop["Subconcepts/Shop Window/Shop Window.mdai"]
 	assert spec["facet"] == "spec"
 	assert "'display.json'" in spec["structural_error"]
 
 
-#     ...But the `@Spec` of the Gift Wrap names a ribbon and gives no path for it.
+#     ...But the `@Promise Facet` of the Gift Wrap names a ribbon and gives no path for it.
 def test_a_declared_asset_with_no_path_flags_the_spec_that_declares_it(shop: dict[str, dict]) -> None:
 	spec = shop["Subconcepts/Gift Wrap/Gift Wrap.mdai"]
 	assert spec["facet"] == "spec"
@@ -667,7 +667,7 @@ def test_a_scratch_takes_its_notes_name_and_its_folders_concept(shop: dict[str, 
 	assert scratch["concept_kind"] is None
 
 
-#     ...But no `@Spec` sits beside it: a rota, left in the Staff Room.
+#     ...But no `@Promise Facet` sits beside it: a rota, left in the Staff Room.
 def test_a_scratch_beside_no_spec_is_an_error(shop: dict[str, dict]) -> None:
 	reason = _unclassified_reason(shop["Subconcepts/Staff Room/Rota Scratch.mdai"])
 	assert "'Rota'" in reason

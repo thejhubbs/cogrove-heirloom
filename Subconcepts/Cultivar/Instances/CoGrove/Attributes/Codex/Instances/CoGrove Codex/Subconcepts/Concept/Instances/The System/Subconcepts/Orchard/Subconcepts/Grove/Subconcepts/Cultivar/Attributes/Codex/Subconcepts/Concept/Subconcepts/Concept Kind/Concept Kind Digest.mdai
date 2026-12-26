@@ -6,7 +6,7 @@
 
 LOOK FOR a `@Concept` classified into the wrong kind. Maps to `@Concept Kind`.
 
-Each kind's `@Spec` says what its relation is. Surface a `@Concept` that sits on the line between two kinds as a suggestion. `@Review a Concept Structure` reads a whole tree for this.
+Each kind's `@Promise Facet` says what its relation is. Surface a `@Concept` that sits on the line between two kinds as a suggestion. `@Review a Concept Structure` reads a whole tree for this.
 
 Ultimately, the `@Concept Kind` should be treated as a datatype. The programming equivalent - some use cases work better with `Integer`s, and some work better with `Float`s, sometimes it just doesn't matter.
 
@@ -19,9 +19,9 @@ Ultimately, the `@Concept Kind` should be treated as a datatype. The programming
 
 ## Inherited `@Instance` Convention
 
-LOOK FOR the mechanics of the path, `@Mdai File Title` or `@Mdai Definition` of an `@Instance`, restated when `@Template File Template`, `@Mdai Preamble`, or the `@Spec` and `@Standard` of the parent `@Concept` already carry them. Maps to `@One Home`.
+LOOK FOR the mechanics of the path, `@Mdai File Title` or `@Mdai Definition` of an `@Instance`, restated when `@Template File Template`, `@Mdai Preamble`, or the `@Promise Facet` and `@Standard` of the parent `@Concept` already carry them. Maps to `@One Home`.
 
-Cut it, and relocate any part that is load-bearing to the parent `@Spec` or `@Standard`.
+Cut it, and relocate any part that is load-bearing to the parent `@Promise Facet` or `@Standard`.
 
 ### `@Example Block`
 
@@ -34,4 +34,4 @@ Use the file form when more than one `@<Book>` holds a `@Concept Reference` to t
 
 #### Good
 
-Cut, or move the load-bearing residue to the parent `@Spec` or `@Standard`.
+Cut, or move the load-bearing residue to the parent `@Promise Facet` or `@Standard`.

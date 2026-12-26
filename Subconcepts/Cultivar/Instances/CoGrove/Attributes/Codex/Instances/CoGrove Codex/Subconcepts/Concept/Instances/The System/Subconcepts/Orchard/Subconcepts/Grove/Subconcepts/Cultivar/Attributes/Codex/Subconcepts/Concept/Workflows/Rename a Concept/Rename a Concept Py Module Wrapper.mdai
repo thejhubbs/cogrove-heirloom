@@ -30,7 +30,7 @@ rename(
 
 ##### Description
 
-The `@Concept - Folder`, as a `@Grove - Path`: never the `@Spec` inside it.
+The `@Concept - Folder`, as a `@Grove - Path`: never the `@Promise Facet` inside it.
 
 ##### Required
 
@@ -122,7 +122,7 @@ plan_rename(
 
 ##### Description
 
-The `@Concept - Folder`, as a `@Grove - Path`: never the `@Spec` inside it.
+The `@Concept - Folder`, as a `@Grove - Path`: never the `@Promise Facet` inside it.
 
 ##### Required
 

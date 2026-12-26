@@ -14,7 +14,7 @@ The name of a `@Grove` is the name of its `@Folder` (`@Grove - Name`), so a rena
 
 ### Relies on the Name
 
-Most of a `@Grove` never says its own name, and runs under a new one as it stands. A `@Concept` relies on the name when an installed tool, a service or another `@Grove` keeps that name or a path that includes it. On its `@Spec`, the `@Concept` says what is done before the rename and what is done after it.
+Most of a `@Grove` never says its own name, and runs under a new one as it stands. A `@Concept` relies on the name when an installed tool, a service or another `@Grove` keeps that name or a path that includes it. On its `@Promise Facet`, the `@Concept` says what is done before the rename and what is done after it.
 
 Before asking `@The User` to agree, the `@Agent` collects the sections and works out which apply. The `@Folder` keeps its name until the agreed preparation succeeds.
 

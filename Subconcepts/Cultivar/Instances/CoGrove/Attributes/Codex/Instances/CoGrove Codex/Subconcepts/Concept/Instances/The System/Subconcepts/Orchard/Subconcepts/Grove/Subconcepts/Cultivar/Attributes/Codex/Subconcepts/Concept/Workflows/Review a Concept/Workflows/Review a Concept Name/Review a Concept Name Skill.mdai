@@ -48,7 +48,7 @@ Judge whether a name tells whoever meets it what its `@Concept` holds, and find 
 
 ### Learn the Rules for a Name
 
-Every `@Concept - Name` takes the form that `@Concept Standard - Naming Convention` gives it. Whatever the `@Concept` is filed under can add rules of its own, in its `@Standard` or its `@Spec`, as `@Workflow Standard - Naming Convention` does for each `@Workflow`.
+Every `@Concept - Name` takes the form that `@Concept Standard - Naming Convention` gives it. Whatever the `@Concept` is filed under can add rules of its own, in its `@Standard` or its `@Promise Facet`, as `@Workflow Standard - Naming Convention` does for each `@Workflow`.
 
 Some words have been used often enough that `@The System` has settled what they mean. Each of those has a `@System Term`, which names each `@Concept` the word can mean, and says what is done with every other use of it.
 
@@ -76,7 +76,7 @@ When the bearers are not one kind of thing, no name can fit all of them, and the
 
 #### What a Reader Brings to It
 
-Each word of the name carries a sense already, in `@The System` and in software at large. A reader brings that sense with them whatever the `@Spec` says, so a sense that differs from yours is a `@System Term - Collision`, even where no stem is taken.
+Each word of the name carries a sense already, in `@The System` and in software at large. A reader brings that sense with them whatever the `@Promise Facet` says, so a sense that differs from yours is a `@System Term - Collision`, even where no stem is taken.
 
 The names beside it set a pattern. Names of the same kind share one, down to word order and article, so that a reader who knows one can tell the shape of the next (`@Coordinate Over Differentiate`). Where the thing already has a name somewhere in `@The System`, a second one is a `@System Term - Drift`.
 

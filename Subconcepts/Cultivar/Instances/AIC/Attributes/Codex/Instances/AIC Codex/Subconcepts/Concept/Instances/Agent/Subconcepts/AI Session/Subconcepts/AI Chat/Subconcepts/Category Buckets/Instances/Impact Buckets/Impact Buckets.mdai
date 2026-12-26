@@ -39,7 +39,7 @@ The whole bucket is a tally of what was done.
 #### `@Example Block`
 
 ```
-5 wording fixes and 1 small bug in code. 3 files are 66% shorter. 2 `@Spec`s were split into the right `@Facet`s.
+5 wording fixes and 1 small bug in code. 3 files are 66% shorter. 2 `@Promise Facet`s were split into the right `@Facet`s.
 ```
 
 ### Cut
