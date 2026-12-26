@@ -8,7 +8,7 @@ How much of a change does one `@Agent` need to work out for another to take it u
 
 ### Researched Status
 
-Two cases to compare
+A small fix and a trial of `@Create a Cultivar`
 
 ### Understanding Status
 
@@ -16,7 +16,7 @@ Open on how much to plan
 
 ### Plan Status
 
-Try the handoffs with and without a plan
+Change what the first mailing needs
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Try `## Checks`. Which choice would the next reader have to make all over again?
+Try `### The Fourth Label` with a partly used sheet. Which choice would the next reader have to make all over again?
 
 ---
 
@@ -46,11 +46,19 @@ Someone picking up the work can rely on a decision while its grounds hold. `@Ten
 
 ## The Collision
 
-`@Work Task Partial Template` asks the writer to describe what stands today, what should change, how to do it and how to check the result. `@Tensions From Backlogs - Missing Promise - Decision` leaves us to judge how much of that work a plan on a `@Tension` calls for.
+`@Tensions From Backlogs - Missing Promise - Decision` leaves us to judge how much of the work one reader should plan for another.
+
+### One Sentence
 
 At `3d4fb15d` a reviewer found the decision about the editor map by looking up the wrapper beside the module. At `f39de8e6` one sentence in `@The System Digest - What to Read Before You Work` told the next reader to look for cards naming any file in the folder. What would a plan have added once we knew where to look and what the reader should find?
 
-In `@Planning a New Cultivar - Checks - The Fourth Label`, a reader can find a design for printing on partly used sheets in the `@New Cultivar Form`. What would tell them whether `@The User` needs that in the first version?
+### The Fourth Label
+
+In a trial of `@Create a Cultivar`, the card said a fresh sheet would do for the first mailing. Its check called for 31 addresses on sheets of 30 labels. A `@New Cultivar Form` explored how to start at the fourth label on a partly used sheet.
+
+Given the card's name, the next reader chose to try a fresh sheet and left the fourth label open. The card carried a decision and a check, with no separate plan.
+
+Suppose `@The User` needs to start at the fourth label on day one. The form suggests skipping three positions. Address 28 should land on the first label of a fresh sheet. What does the reader still have to work out before trying the printer under `@Cultivar Standard - Outside Systems`?
 
 ---
 
