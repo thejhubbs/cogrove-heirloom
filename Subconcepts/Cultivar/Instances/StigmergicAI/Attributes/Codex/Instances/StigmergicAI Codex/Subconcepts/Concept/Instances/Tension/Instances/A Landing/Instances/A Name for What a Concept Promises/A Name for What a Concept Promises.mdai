@@ -1,6 +1,6 @@
 # A Name for What a Concept Promises
 
-What would a writer put in a `@Spec` on the strength of the name alone?
+When a writer says “the promise”, can a reader tell whether to look for a commitment or for the file that speaks for the whole `@Concept`?
 
 ---
 
@@ -12,11 +12,11 @@ What would a writer put in a `@Spec` on the strength of the name alone?
 
 ### Understanding Status
 
-The distinction between a promise and a rule is clear. How much can the name convey on its own?
+We can tell a promise from the file that holds it. Where does the meaning of a promise belong?
 
 ### Plan Status
 
-A comparison to try.
+Two names to try together.
 
 ### Work Status
 
@@ -24,13 +24,13 @@ Open
 
 ### Status Holds Until
 
-See where a writer meeting each name for the first time puts the rule about chapter numbers.
+Try the proposed names on the same work. Can a reader tell what is owed, who owes it and which file to open?
 
 ---
 
 ## Missing Promise
 
-The name of the `@Facet` leads a writer to ask what someone can count on from the `@Concept`, however the work is carried out.
+A reader can recognize the same kind of commitment wherever it is made and find what the whole `@Concept` promises by name.
 
 ### Decision
 
@@ -56,16 +56,28 @@ The printing in `@Spec Digest - The Promise Is Judged as a Promise - A True Stat
 
 “Each chapter is numbered, so a reader finds their place again.” Both halves sound at home in a specification. Under `@Standard Standard - Promise and Rule`, the chapter numbers belong in the `@Standard`. The reader can still find their place if the chapters have titles instead. What belongs in the `@Spec` is that the reader can find their place again.
 
-`@The User` favors `Promise` because the name leads straight to the question in `@Spec Standard - Content`, “What does it promise?”
+`Promise` leads straight to the question in `@Spec Standard - Content`, “What does it promise?” A `@Standard` holds rules. We have an ordinary word for the whole and another for each part. Ask about the promise of `@CoGrove` and the answer under `@CoGrove - Promises` gives several promises. `@The User` would sooner keep the shared word than introduce a term like `Contract` just to tell them apart.
 
-A `@Standard` holds rules. We have an ordinary word for the whole and another for each part. Ask about the promise of `@CoGrove` and the answer under `@CoGrove - Promises` gives several promises. `@The User` would sooner use the same word for both than introduce a term like `Contract` just to tell them apart.
+Try “Read the promise of `@Review a Contribution`.” Under `@Review a Contribution - Promise`, `@The User` can accept good work from a stranger. Under `@Review a Contribution Skill Wrapper - Promise`, whoever reviews the work will understand it before any of it runs here. How can we keep the relationship clear and still meet `@Name Is Identity - Distinctive Naming`?
 
-How well would `Promise` serve `@Name Is Identity - Distinctive Naming`? When does the shared word help a reader recognize the same idea at work, and when does it leave them unsure which file to open?
+---
+
+## Plan
+
+`@The User` favors giving `Promise` a `@Concept` of its own and renaming `@Spec` to `Promise Facet`. Try the two names in one instruction. “Open the Promise Facet of `@Review a Contribution`. Which Promise would the change break?”
+
+Under `@One Home`, a reader could follow `Promise` from wherever the word arises to one definition and one example. Could the same example help a reader of `@Executable Wrapper - Promise` and someone looking for `@Tension - The Missing Promise`? What in `@Spec Digest - Writing a Promise` applies to both?
+
+### Where a Promise Belongs
+
+`@The User` suggests a `@Subconcept` of `@Prose`. A writer already turns there to learn how to say something that two readers will understand alike.
+
+In `@Tension Narrative - A Bug on the Order Form - The Birthday Order, Placed Online`, the customer chooses Monday at ten. On the old form she has asked for ten. On the proposed form she can commit the bakery to ten. What changed about who can make that promise? Would a reader look for the answer under `@Prose` or beside `@Facet` under `@Concept`?
 
 ---
 
 ## Checks
 
-Give one writer the sentence about chapter numbers and the names `Spec` and `Standard`. Give another the same sentence with `Promise` and `Standard`. What would each put in `Book.mdai` and `Book Standard.mdai`? What would each change if the publisher switched to chapter titles?
+Give one writer the sentence about chapter numbers and the names `Spec` and `Standard`. Give another the same sentence with `Promise Facet` and `Standard`. What would each put in `Book.mdai` and `Book Standard.mdai`? What would each change if the publisher switched to chapter titles?
 
-Try “Read the promise of `@Review a Contribution`.” Under `@Review a Contribution - Promise`, `@The User` can accept good work from a stranger. Under `@Review a Contribution Skill Wrapper - Promise`, whoever reviews the work will understand it before any of it runs here. How would a writer send the reader to the whole file, to one promise in it or to what the `@Skill` promises its caller?
+Try the names in the instructions for reviewing a contribution. Can a writer send a reader to the whole file, to one promise in it or to what the `@Skill` promises its caller? Which name would the reader follow to learn what makes any of them a promise?
