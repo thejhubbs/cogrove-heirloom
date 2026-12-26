@@ -46,11 +46,13 @@ A `@Grove` can fulfill the requirements of an `@Artifact` without changing its s
 
 ### Each Copy Meets Its Own Requirements
 
-Under `@Dependency - The Bar`, a requirement follows the file that declares it. An `@Artifact` can require a tool wherever that file is present. Removing the last declaration ends the requirement.
+Two copies of the same commit can hold different `@Artifact`s, as in `@What Is a Grove - Truths - Several Places to Work`. Under `@Dependency - The Bar`, a requirement follows the file that declares it. An `@Artifact` can require a tool wherever that file is present. Removing the last declaration ends the requirement.
 
 ---
 
 ## The Collision
+
+`@Artifacts Are Treated Inconsistently` asks what follows from keeping a separate history. A fresh clone can receive a package requirement through the shared lockfile even if it never receives the `@Artifact` that declared it.
 
 At `8793aae2`, the shared work required Uvicorn `>=0.54,<1` and locked `0.54.0`. We tried the same commit with and without an extra declaration of `>=0.54,<0.55` in an `@Artifact`. Both ranges admit the chosen version.
 
