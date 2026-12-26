@@ -1,6 +1,6 @@
 # Install What Arrived Py Script Wrapper
 
-Take each step of `@Install What Arrived` in this `@Grove`.
+Take each step of `@Install What Arrived` in this `@Grove`. The call without options can start before this `@Grove` has a `.venv`. The first step creates it.
 
 ---
 
@@ -19,7 +19,7 @@ pycli install_what_arrived_py_script
 
 #### Description
 
-Run only the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`.
+Run only the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`. This requires the packages already installed.
 
 #### Type
 
@@ -32,3 +32,5 @@ bool
 JSON, with exit 0 even where a step is left. `ok` is whether none is. `steps` lists each step in the order it was taken, as `step`, `state` and `command_line`, the `@Py CLI - Command - Line` that takes it. `state` is `done`, `not_needed`, `failed` or `held`. A `failed` or `held` step carries `reason`, and a step can carry more of its own. Where a step is left, `reason` at the top gives each one, in order.
 
 Without `--concepts` it also carries `install_dependencies` and `check`, what each of those gave, or null where it did not run, and `findings`, each check of `@Check a Grove` that is not `ok`.
+
+In the `@Heirloom`, the full installation also returns `artifacts_wanted` under `@Sync Heirloom - What Arrived - Artifacts Wanted`. If reading the templates fails, the list is empty and `artifacts_error` gives the reason.

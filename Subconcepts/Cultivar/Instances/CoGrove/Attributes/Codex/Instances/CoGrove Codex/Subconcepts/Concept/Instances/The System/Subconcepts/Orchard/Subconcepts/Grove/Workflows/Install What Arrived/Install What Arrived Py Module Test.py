@@ -1,5 +1,4 @@
 import json
-import venv
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -188,35 +187,81 @@ def test_each_consumer_offers_install() -> None:
 		assert callable(heading_hook_py_module.consumer_module(section).install)
 
 
-def test_each_step_after_a_merge_runs_the_code_that_arrived(test_grove: Path, monkeypatch) -> None:
+def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grove: Path, monkeypatch) -> None:
 	source = py_lib_py_module.CommittedFiles()
-	venv.EnvBuilder(symlinks=True).create(test_grove / ".venv")
-	scripts = [source.named(f"{name} Py Script.py") for name in ("Install Dependencies", "Install What Arrived", "Check a Grove")]
-	for script in scripts:
-		script.write_text(
-			"import json, sys, py_bootstrap\n"
-			"print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT, args=sys.argv[1:])))\n",
-			encoding="utf-8",
-		)
+	# No environment yet. The first step creates it, and the next one uses a
+	# flag the earlier commit knows nothing about.
+	assert not (test_grove / ".venv").exists()
+	scripts = {
+		"Install Dependencies": (
+			"import json, venv, py_bootstrap\n"
+			"venv.EnvBuilder(symlinks=True).create(py_bootstrap.GROVE_FOLDER_ROOT / '.venv')\n"
+			"print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT)))\n"
+		),
+		"Install What Arrived": (
+			"import json, sys, py_bootstrap, install_what_arrived_py_module as install\n"
+			"if sys.argv[1:] == ['--ovens']:\n"
+			"    oven = install.step('oven', command_line='pycli heat', state='done', commit=py_bootstrap.CALL_COMMIT)\n"
+			"    print(json.dumps(install.verdict([oven])))\n"
+			"else:\n"
+			"    assert not sys.argv[1:]\n"
+			"    install._CONCEPTS_FLAG = '--ovens'\n"
+			"    print(json.dumps(install.install_what_arrived()))\n"
+		),
+		"Check a Grove": (
+			"import json, py_bootstrap\n"
+			"print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT, checks=[])))\n"
+		),
+	}
+	paths = [source.named(f"{name} Py Script.py") for name in scripts]
+	for path, text in zip(paths, scripts.values(), strict=True):
+		path.write_text(text, encoding="utf-8")
 	arrived = version_control_py_module.commit_paths(
-		[py_lib_py_module.grove_path(script) for script in scripts], message="Bring in the new steps",
+		[py_lib_py_module.grove_path(path) for path in paths], message="Bring in the new steps",
 	)
-	for script in scripts:
-		script.write_text('raise AssertionError("draft")\n', encoding="utf-8")
+	for path in paths:
+		path.write_text('raise AssertionError("draft")\n', encoding="utf-8")
 	(test_grove / "py_entry.py").unlink()
 	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", source.commit)
 	seen = []
 
-	def run(name, **kwargs):
-		report = create_a_grove_py_module.run_py_script(name, **kwargs)
-		seen.append((name, report["commit"], report["args"]))
+	def run(name, *, root, args):
+		seen.append((name, args))
+		report = create_a_grove_py_module.run_py_script(name, root=root, args=args)
+		assert report["install_dependencies"]["commit"] == report["check"]["commit"] == arrived
 		return report
 
 	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"}, run_in_grove=run)
-	assert result["ok"]
-	assert seen == [(_INSTALL, arrived, []), (_ARRIVED, arrived, ["--concepts"]), (_CHECK, arrived, [])]
+	assert result["ok"], result
+	assert seen == [(_ARRIVED, ())]
+	assert result["steps"][1]["commit"] == arrived
 	assert py_lib_py_module.CommittedFiles().commit == source.commit
 	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+def test_the_steps_the_new_installer_left_are_reported_even_when_it_exited_cleanly(bakery: _Grove, test_grove: Path) -> None:
+	held = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="held", reason="no flour")
+	finding = {"name": "flour", "status": "warn", "detail": "none left"}
+	bakery.gives[_ARRIVED] = {**install_what_arrived_py_module.verdict([held]), "findings": [finding]}
+	result = install_what_arrived_py_module.install_after_merge({"ok": True, "status": "brought_in"}, run_in_grove=bakery.run)
+	assert result["status"] == "unfinished" and not result["ok"]
+	assert "pycli heat" in result["reason"]
+	assert result["steps"] == [held] and result["findings"] == [finding]
+	assert bakery.ran == [_ARRIVED]
+
+
+@pytest.mark.parametrize("report", [
+	{},
+	{"ok": False, "steps": [], "findings": []},
+	{"ok": True, "steps": [{}], "findings": []},
+	{"ok": True, "steps": [], "findings": [{}]},
+])
+def test_an_incomplete_report_names_the_installation_to_retry(bakery: _Grove, tmp_path: Path, report: dict) -> None:
+	bakery.gives[_ARRIVED] = report
+	result = install_what_arrived_py_module.install_in_updated_grove(root=tmp_path, run_in_grove=bakery.run)
+	assert not result["ok"] and result["findings"] == []
+	assert result["steps"][0]["state"] == "failed"
+	assert f"`pycli {_ARRIVED}`" in result["reason"] and "incomplete report" in result["reason"]
 
 
 def test_a_merge_that_brought_nothing_in_is_returned_as_it_is(bakery: _Grove, tmp_path: Path) -> None:

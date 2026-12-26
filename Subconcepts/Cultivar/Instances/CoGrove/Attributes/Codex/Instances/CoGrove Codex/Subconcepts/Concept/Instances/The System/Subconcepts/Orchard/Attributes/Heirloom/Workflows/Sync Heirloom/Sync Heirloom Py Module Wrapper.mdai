@@ -18,7 +18,7 @@ import sync_heirloom_py_module
 
 `sync_heirloom` requires an `@Heirloom` left as cloned even when the remote has nothing new. An untracked file at a path the newer `@Heirloom` tracks also blocks the update. If an update is available, neither condition applies and `@Sync Heirloom - Before a Change of Packages` allows the move, `sync_heirloom` fast-forwards the `@Heirloom - Channel` through `@Version Control Merge Py Module Wrapper - fast_forward`.
 
-After the `@Heirloom - Channel` advances, `@Install What Arrived Py Module Wrapper - install_what_arrived` runs the required steps. Each step that calls a `@Py Script` uses `run_in_grove` to start a new process so the updated code runs.
+After the `@Heirloom - Channel` advances, `@Install What Arrived Py Module Wrapper - install_in_updated_grove` uses `run_in_grove` to start the full installation. The updated `@Heirloom` returns its steps, findings and each missing `@Artifact`. The caller compares the findings with the earlier check.
 
 ### Use
 

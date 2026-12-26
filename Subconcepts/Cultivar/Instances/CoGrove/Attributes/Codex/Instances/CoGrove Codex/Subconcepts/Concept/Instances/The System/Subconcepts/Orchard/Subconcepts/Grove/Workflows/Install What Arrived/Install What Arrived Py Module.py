@@ -6,6 +6,8 @@ import py_bootstrap
 
 import create_a_grove_py_module
 import heading_hook_py_module
+import orchard_py_module
+import stub_artifacts_py_module
 import version_control_py_module
 
 
@@ -86,6 +88,16 @@ def install_concepts() -> list[dict]:
 # The whole of it
 # ---------------------------------------------------------------------------
 
+def _artifacts_wanted(root: Path) -> dict:
+	# Read from the templates that arrived. A template the reader turns back
+	# is the gate's to report, and costs the sync nothing else.
+	try:
+		named = stub_artifacts_py_module.named_artifacts(root=root)
+	except Exception as exc:  # noqa: BLE001 - reported, and the rest of the report stands
+		return {"artifacts_wanted": [], "artifacts_error": f"{type(exc).__name__}: {exc}"}
+	return {"artifacts_wanted": [rel for rel in named if not (root / rel).is_file()]}
+
+
 def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	# Each step runs in a process of its own: an install that rebuilds `.venv` can
 	# be rebuilding the one this process runs in, and what follows it has to read
@@ -107,12 +119,16 @@ def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[...
 		concepts = [taken] if ran is None else list(ran.get("steps", []))
 	checked, check = _run(run, name="check", py_script=_CHECK, root=root)
 	steps = [dependencies, *concepts, check]
-	return {
+	report = {
 		**verdict(steps),
 		"install_dependencies": installed,
 		"check": checked,
 		"findings": [found for found in (checked or {}).get("checks", []) if found["status"] != _CHECK_OK],
 	}
+	orchard = orchard_py_module.orchard_of(root)
+	if orchard is not None and root == orchard_py_module.heirloom_folder(orchard):
+		report.update(_artifacts_wanted(root))
+	return report
 
 
 def verdict(steps: list[dict]) -> dict:
@@ -134,11 +150,39 @@ def _run(
 	return payload, step(name, command_line=command_line, state=DONE)
 
 
+def _usable_report(report: dict) -> bool:
+	if not isinstance(report, dict) or not isinstance(report.get("ok"), bool):
+		return False
+	if not report["ok"] and not isinstance(report.get("reason"), str):
+		return False
+	if not isinstance(report.get("steps"), list) or _step_problem(report["steps"]) is not None:
+		return False
+	findings = report.get("findings")
+	return isinstance(findings, list) and all(
+		isinstance(item, dict) and all(isinstance(item.get(key), str) for key in ("name", "status", "detail"))
+		for item in findings
+	)
+
+
+# The earlier commit knows how to start the installation, even when the
+# commit that arrived changed its steps or the arguments they take.
+def install_in_updated_grove(
+	*, root: Path | None = None, run_in_grove: Callable[..., dict] | None = None,
+) -> dict:
+	run = run_in_grove or create_a_grove_py_module.run_py_script
+	report, attempt = _run(run, name="installation", py_script=_PY_SCRIPT, root=root or py_bootstrap.GROVE_FOLDER_ROOT)
+	if report is not None and _usable_report(report):
+		return report
+	if attempt["state"] == DONE:
+		attempt.update(state=FAILED, reason="the installer returned an incomplete report")
+	return {**verdict([attempt]), "findings": []}
+
+
 def install_after_merge(result: dict, *, root: Path | None = None, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	if result["status"] != "brought_in":
 		return result
 	before = set(version_control_py_module.uncommitted_paths(root=root))
-	arrived = install_what_arrived(root=root, run_in_grove=run_in_grove)
+	arrived = install_in_updated_grove(root=root, run_in_grove=run_in_grove)
 	report = {
 		**result,
 		"steps": arrived["steps"],

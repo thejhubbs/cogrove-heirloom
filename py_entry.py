@@ -163,6 +163,10 @@ def interpreter_action(root: Path, *, executable: Path, argv: list[str]) -> str:
 	venv = venv_python(root)
 	if venv is not None and not same_interpreter(left=executable, right=venv):
 		return "rerun"
+	# The whole installation starts by creating the environment.
+	# Its --concepts step alone needs the packages already in it.
+	if venv is None and argv == ["install_what_arrived_py_script"]:
+		return "continue"
 	if venv is None and (not argv or argv[0] not in _NO_VENV_PY_SCRIPTS):
 		return "refuse"
 	return "continue"

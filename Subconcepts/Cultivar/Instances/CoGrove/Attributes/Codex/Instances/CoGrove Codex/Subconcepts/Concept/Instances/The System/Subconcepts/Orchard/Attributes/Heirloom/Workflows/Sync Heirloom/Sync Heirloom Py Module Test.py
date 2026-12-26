@@ -8,6 +8,7 @@ import pytest
 
 import py_bootstrap
 import install_dependencies_py_module
+import install_what_arrived_py_module
 import orchard_py_module
 import sync_heirloom_py_module
 
@@ -211,8 +212,8 @@ def test_a_file_git_does_not_track_at_an_arriving_path_stops_the_sync(orchard: _
 def test_the_install_runs_each_time_the_heirloom_channel_moves(orchard: _Orchard) -> None:
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	result = orchard.sync()
-	assert orchard.machine.ran == [_CHECK, _INSTALL, _ARRIVED_STEPS, _CHECK]
-	assert orchard.machine.ran_in == [orchard.heirloom] * 4
+	assert orchard.machine.ran == [_CHECK, _ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
+	assert orchard.machine.ran_in == [orchard.heirloom] * 5
 	assert _states(result) == {
 		"dependencies": "done",
 		"oven": "done",
@@ -227,7 +228,7 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 		files={"requirements.lock": "seedlib==2.0\n", "package-lock.json": '{"lockfileVersion": 4}\n'},
 	)
 	result = orchard.sync()
-	assert orchard.machine.ran == [_CHECK, _INSTALL, _ARRIVED_STEPS, _CHECK]
+	assert orchard.machine.ran == [_CHECK, _ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
 	assert _states(result)["dependencies"] == "done"
 
 
@@ -317,6 +318,17 @@ def test_a_step_that_fails_is_reported_with_its_command_line_and_holds_what_rest
 		assert f"`{command_line}`" in result["reason"]
 
 
+def test_an_installer_that_cannot_start_leaves_the_new_head_and_a_retry(orchard: _Orchard) -> None:
+	orchard.machine.fails[_ARRIVED] = "cannot run the installer"
+	orchard.land("a-new-page", files={"page.txt": "new\n"})
+	result = orchard.sync()
+	assert not result["ok"] and result["status"] == "unfinished"
+	assert result["head"] == _head(orchard.heirloom) == orchard.remote_commit("staging")
+	assert result["artifacts_error"] and result["artifacts_wanted"] == []
+	assert _states(result) == {"installation": "failed"}
+	assert f"`pycli {_ARRIVED}`" in result["reason"]
+
+
 # The folder's check does not run on the newer code.
 def test_a_check_that_does_not_run_is_left_for_its_reader(orchard: _Orchard) -> None:
 	orchard.machine.fails[_CHECK] = "no .venv in this `@Grove`"
@@ -396,8 +408,9 @@ def test_an_artifacts_folder_left_at_an_emptied_path_is_named_and_not_moved(
 
 # A `@Landing` adds a `@Concept` whose File Template names one `@Artifact`.
 def test_an_artifact_the_newer_heirloom_names_and_the_folder_lacks_is_reported(
-	orchard: _Orchard,
+	orchard: _Orchard, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+	monkeypatch.setattr(py_bootstrap, "CALL_COMMIT", _head(orchard.heirloom))
 	orchard.land(
 		"a-plot-plan",
 		files={f"{_PLOT}/Plot Plan File Template.mdai": _template("Plot Plan", mdai_file_title="Plot Plan Artifact")},
@@ -415,7 +428,7 @@ def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) 
 		"a-plot-plan",
 		files={f"{_PLOT}/Plot Plan File Template.mdai": _template("Plot Plan", mdai_file_title="Plot Plan Artifact")},
 	)
-	orchard.machine.writes[_ARRIVED_STEPS.split()[0]] = {
+	orchard.machine.writes[_ARRIVED] = {
 		f"{_PLOT}/Artifacts/Plot Plan Artifact/Plot Plan Artifact.mdai": "# Plot Plan Artifact\n\n---\n",
 	}
 	result = orchard.sync()
@@ -443,7 +456,8 @@ def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) 
 
 _CHECK = "check_a_grove_py_script"
 _INSTALL = "install_dependencies_py_script"
-_ARRIVED_STEPS = "install_what_arrived_py_script --concepts"
+_ARRIVED = "install_what_arrived_py_script"
+_ARRIVED_STEPS = f"{_ARRIVED} --concepts"
 
 _CONCEPTS = "Subconcepts/Cultivar/Instances/Seed Shop"
 _SEED = f"{_CONCEPTS}/Seed"
@@ -531,6 +545,10 @@ class _Machine:
 		self.ran_in.append(root)
 		if name in self.fails:
 			raise RuntimeError(f"{name} failed in {root}: {self.fails[name]}")
+		if name == _ARRIVED and not args:
+			with pytest.MonkeyPatch.context() as patch:
+				patch.setattr(py_bootstrap, "CALL_COMMIT", _head(root))
+				return install_what_arrived_py_module.install_what_arrived(root=root, run_in_grove=self.run_in_grove)
 		for rel, text in self.writes.get(name, {}).items():
 			_write(root / rel, text=text)
 		if name == _CHECK:
@@ -540,7 +558,8 @@ class _Machine:
 			return {"ok": True, "root": str(root), "checks": [*found, _ok("git")]}
 		if name == _INSTALL:
 			return {"mode": "lock"}
-		if name == _ARRIVED_STEPS.split()[0]:
+		if name == _ARRIVED:
+			assert args == ("--concepts",)
 			return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}]}
 		return {}
 
