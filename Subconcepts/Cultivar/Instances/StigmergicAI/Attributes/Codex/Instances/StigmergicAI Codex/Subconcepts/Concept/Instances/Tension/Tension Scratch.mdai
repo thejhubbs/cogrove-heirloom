@@ -30,41 +30,19 @@ Try giving a reader `@Tension Walkthrough 1, Quoting the User Scratch - Phase 2.
 
 ---
 
-## Pass
-
-One pass takes up one stage of one `@Tension`. From the first investigation through implementation and review, each stage leaves an `@Agent` room in one context to understand the question, do the work and check the result.
-
-A trial can send a change back to research. Whoever comes next can see how far the work has come, what stands in the way and whether someone has taken it up.
-
-### Trying the Template
+## Trying the Template
 
 Give an `@Agent` an unfinished card and `@Tension File Template`. Can the next reader tell what the `@Grove` already promises, where the `@Promise` falls short and which choices are still open?
 
-Try `@System Term Should Reduce Ambiguity`. Suppose the next `@Agent` could fix the review of the quoted word in five minutes. What would they still want to investigate? If they would close the card, look at how much of it we gave to the one case we knew how to fix.
+Suppose the next `@Agent` could fix the review of a quoted word in five minutes. What would they still want to investigate? If they would close the card, look at how much of it we gave to the one case we knew how to fix.
 
 ---
 
-## Tree
-
-When a stage asks too much of one pass, the work divides among the children of the `@Tension`. Each child is a `@Tension` and can have children of its own. Finding where to divide the work can take a whole pass.
-
-A child can need a pass of its own even when its only purpose is to help resolve the parent. Whoever takes up the child knows what the parent needs from it. Whoever returns to the parent can judge what a finding changes for the whole without retracing the work of every child.
-
-A `@Tension` can bear on another `@Tension` it does not sit under. "Selling Cakes When We're Closed" sits under "Placing Online Orders" and also gives "Report Investigation" the receipt from Monday.
-
-### Trying Nested Instances
+## Trying Nested Instances
 
 In this trial, a top-level card sits in the `Instances` folder of `@Tension`. Each card can have an `Instances` folder of its own for its immediate children. `@System Probe` gives each child the card above it as its parent. Start at the roots and follow the children to find the whole tree.
 
 In `@Tension Walkthrough 1, Quoting the User Scratch` the card we called “Quoting The User” grew three children, became a leaf again and eventually came off the tree. `@What One Pass Leaves for the Next` still draws on the example that brought it to light.
-
----
-
-## Resolution
-
-Implementation begins at the leaves. As each child is resolved, the tree shrinks. When the last child is gone, the parent is a leaf again. Trying the original case against the changed `@Grove` can show that the whole holds together or reveal work nobody foresaw.
-
-A `@Tension` is resolved when the `@Grove` has absorbed the answer. The work meets the `@Promise` that drew it forward. Whatever a reader still needs to know to keep that `@Promise` has a home in the `@Codex`. The `@Tension` can disappear.
 
 ---
 

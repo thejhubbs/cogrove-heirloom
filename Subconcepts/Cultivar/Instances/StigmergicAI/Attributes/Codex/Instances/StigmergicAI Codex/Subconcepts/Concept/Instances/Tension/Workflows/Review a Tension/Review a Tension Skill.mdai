@@ -1,0 +1,60 @@
+# Review a Tension Skill
+
+---
+
+## Use
+
+```
+`@Review a Tension Skill`
+`@Tension`: <Tension>
+```
+
+---
+
+## Arguments Table
+
+### `@Tension`
+
+#### Description
+
+The card to start from.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Goal
+
+Choose one thing about this `@Tension` worth pursuing now and follow it through.
+
+---
+
+## Preparation
+
+Read `@Tension`, `@Tension Standard` and the card. Check what you rely on against the `@Grove` as it stands.
+
+---
+
+## The Steps
+
+### Take One Pass
+
+`@Review a Tension Digest` shows some of the choices open to you. You can change the work itself.
+
+Use `@Tension File Template` to bring the affected cards up to date. If nothing warrants a change, leave the card as it stands and say why.
+
+---
+
+## Completeness Condition
+
+A reader who missed the pass can check what you found and see what it changes. Whatever the reader still needs from a card you removed has a home in the `@Grove`.
+
+---
+
+## Returns
+
+`@AI Chat - Report`

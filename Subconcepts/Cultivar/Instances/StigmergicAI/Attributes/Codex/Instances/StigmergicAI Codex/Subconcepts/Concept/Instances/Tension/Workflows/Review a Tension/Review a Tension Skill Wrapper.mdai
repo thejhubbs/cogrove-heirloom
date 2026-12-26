@@ -1,0 +1,40 @@
+# Review a Tension Skill Wrapper
+
+Investigate a finding, reconsider a decision or take up unfinished work.
+
+---
+
+## Use
+
+```
+`@Review a Tension Skill`
+`@Tension`: <Tension>
+```
+
+---
+
+## Arguments Table
+
+### `@Tension`
+
+#### Description
+
+The card to give the reviewer, including a child at any depth.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` on what the pass settled and what remains open.
+
+---
+
+## `@Promise`
+
+One part of the `@Tension` will be taken up. What the review establishes will be kept with the work it affects.
