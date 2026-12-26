@@ -32,7 +32,7 @@ Find out how `@The User` can recover earlier preferences without exposing an old
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 Reading or restoring the preferences for a private calendar gives the reader no access to the calendar itself.
 

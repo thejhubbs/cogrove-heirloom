@@ -16,7 +16,7 @@ Moderate
 
 ### Plan Status
 
-A test of the promise
+A test of the `@Promise`
 
 ### Work Status
 
@@ -28,7 +28,7 @@ Where should the author put a `@Py Script` that prints the recipes of one applic
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 ---
 
@@ -50,7 +50,7 @@ In a temporary tree we put a `@Py Script` and its `@Py Script Wrapper` beside `R
 
 We tried module names in the same places. `@Py Module - Resolver` found only the inner module. Given both paths, the writer of the map under `@Ts Module - Resolver` kept only the inner module too. These readers choose where to look independently of `@System Probe`. The trial tested discovery alone.
 
-A `@Narrative` can be read as soon as someone finds it. An author can open a `@Py Script` and still have no way to run it through `@Py CLI`. How far does the promise in `@The Grove Root as a Concept Folder` reach when using the file takes more than finding it?
+A `@Narrative` can be read as soon as someone finds it. An author can open a `@Py Script` and still have no way to run it through `@Py CLI`. How far does the `@Promise` in `@The Grove Root as a Concept Folder` reach when using the file takes more than finding it?
 
 ---
 

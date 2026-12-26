@@ -44,7 +44,7 @@ A `@Facet` at this level holds one part of the implementation.
 
 #### Content Wrapper
 
-An `@Executable Wrapper` sets the contract its own `@Executable Source` must keep.
+The `@Executable Source` is held to each `@Promise` its `@Executable Wrapper` makes to callers.
 
 ### Output
 

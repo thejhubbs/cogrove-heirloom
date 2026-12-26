@@ -18,6 +18,6 @@ Get a server to use however you like, put this `@Grove` on it, or both.
 
 ---
 
-## Promise
+## `@Promise`
 
 `@The User` will be asked to handle only what requires their involvement. `@The User` decides what to rent, what to pay for and what to make public. No `@Grove` will be deployed unless `@The User` asks.

@@ -4,7 +4,7 @@
 
 ## Named Files
 
-At the `@Folder - Root`, `<Name>.mdai` holds the `@Promise Facet` of the application. Its `@Mdai File Title` is the `@Grove - Name`. It says what the application is for, names its `@Grove Maturity` and gives its promises under Promises. The optional `<Name> Charter.mdai` beside it holds its `@Grove Charter`.
+At the `@Folder - Root`, `<Name>.mdai` holds the `@Promise Facet` of the application. Its `@Mdai File Title` is the `@Grove - Name`. It says what the application is for, names its `@Grove Maturity` and gives its `@Promise`s under `@Readme File Template - Format - Promises`. The optional `<Name> Charter.mdai` beside it holds its `@Grove Charter`.
 
 When choosing the name, check that each of these files has a stem of its own among the other files in this `@Grove`. A `@Concept Reference` to the application names its `@Promise Facet` in this copy.
 

@@ -2,79 +2,21 @@
 
 ---
 
-## The Promise Is Judged as a Promise
+## The Definition
 
-Is the promise of the `@Promise Facet` a good one? Whether `@The System` keeps that promise is not part of the question.
+Take the `@Concept` away. What would `@The System`, `@The User` or an `@Agent` have to do instead? Read the work that depends on it. What would they lose even then?
 
-### A True Statement Is Not Yet a Promise
+### `@Example Block`
 
-Does the statement say what the `@Concept` promises `@The System`? A statement can be true and still not say what it promises.
-
-#### `@Example Block`
-
-A statement is drafted for the `@Promise Facet` of a `@<Book>`. One printing of a `@<Book>` leaves out its last chapter.
-
-##### Bad
-
-Do not stop at a statement that is still true of that printing. A reader can count on nothing from any of these.
-
-```
-A bound block of printed pages, with chapters, an index and a cover.
-What the shelves of a library hold.
-A way of transmitting information about a topic.
-```
-
-##### Good
-
-Say what a reader can count on. That printing breaks this statement, which is what makes it a promise.
-
-```
-Carries what its author wrote to readers the author will never meet, whole and as written.
-```
-
-### Gaps Are Expected
-
-The `@Promise Facet` is the purest form of a `@Concept` - what it should be, what it should do, what it should promise.
-
-When `@The System` does not live up to the `@Promise Facet`, that is usually on `@The System`. The promise is what pulls development forward.
-
-However:
-
-#### Either Outcome Is Possible
-
-During a review, the authority of a `@Promise Facet` does not guarantee that the `@Promise Facet` is right.
-
-Whatever steps outside the `@Promise Facet` is a discrepancy to investigate, and either of the two may be the one to change.
-
-When a file at a lower level fails a promise that is a good one, that file is the one to change, and its failure is the finding.
-
-##### `@Example Block`
-
-The `@Promise Facet` of a `@<Book>` says that it "carries what its author wrote to readers the author will never meet, on paper."
-
-###### Changing `@The System`
-
-Another `@Facet` claims, "I stand on a `@<Book>` and ride it to the store." Here the `@Facet` is the one to change.
-
-The `@Promise Facet` also says, "A reader finds their place again," but no page of the printed `@<Book>` is numbered. The promise is a good one and the printing fails it, so the `@Promise Facet` stands.
-
-###### Changing the `@Promise Facet`
-
-Another claims, "I can read an electronic version on my tablet." Here the `@Promise Facet` is the one to change, because "on paper" is too tight.
+`Book.mdai` plays the `@Promise Facet` for `@<Book>` under `@Facet Standard - Filename Convention`. The line in `@Promise Digest - Writing a Promise - Example Block - Good` could serve as its `@Mdai Definition`.
 
 ---
 
-## Writing a Promise
+## Who Makes the `@Promise`?
 
-### Take the `@Concept` Away, The Promise Is Not Yet Written
+Read `@Review a Contribution - Promise`. What can `@The User` count on when a stranger offers work? Now read `@Review a Contribution Skill Wrapper - Promise`. What care will the reviewer take before any of that work runs here?
 
-Why does `@The System` have this at all? Without this `@Concept`, what would `@The System`, `@The User`, or an `@Agent` do instead, and what would they lose?
-
-Do not rely on existing phrasing. Think critically. Evaluate the system. The answer is not written down - you have to reason about `@The System`.
-
-### Try To "Break It"
-
-Name one way the `@Concept` could fail this line. If you can't, it isn't a promise yet.
+The first answer belongs to the whole `@Workflow`. The second belongs to its `@Skill`. A different way of reviewing contributions would still owe `@The User` the first.
 
 ---
 

@@ -32,7 +32,7 @@ Check whether a move can identify each target before it changes any names, inclu
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 After a rename, every link still leads to the section it led to before.
 

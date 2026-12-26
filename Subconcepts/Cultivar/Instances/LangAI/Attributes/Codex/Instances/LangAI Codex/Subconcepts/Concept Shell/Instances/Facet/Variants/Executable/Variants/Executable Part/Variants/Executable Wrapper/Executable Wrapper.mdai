@@ -10,9 +10,9 @@ The face an `@Executable Source` shows its caller.
 
 ---
 
-## Promise
+## `@Promise`
 
-What one part promises its caller, apart from what its `@Concept` promises `@The System`. An `@Executable Wrapper` fills the `@Promise Facet - Role` in relation to its `@Executable Source`.
+An `@Executable Wrapper` says what the `@Executable Source` promises its caller. It speaks for that part alone. The `@Promise Facet` speaks for the whole `@Concept`.
 
 ---
 

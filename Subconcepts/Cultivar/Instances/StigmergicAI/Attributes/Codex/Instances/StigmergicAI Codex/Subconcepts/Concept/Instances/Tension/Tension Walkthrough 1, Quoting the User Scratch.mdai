@@ -30,7 +30,7 @@ We started a scratch file called “Names on a Backlog Card”. We were trying t
 
 In a trial with the checks back on, the `@Grove` found four names it couldn't resolve across sixteen cards. All four came from one block of notes on `@The System Is Its Last Commit`. We could show exactly how a broken link would escape notice. We couldn't point to a single reader who'd been led astray by one.
 
-The card linked to a promise about which version of a command should run. The notes looked like a quotation from someone asking where that promise belonged. An earlier `@Agent` had answered the question and brought the whole passage along when putting the answer under Findings.
+The card linked to a `@Promise` about which version of a command should run. The notes looked like a quotation from someone asking where that `@Promise` belonged. An earlier `@Agent` had answered the question and brought the whole passage along when putting the answer under Findings.
 
 In a second trial the `@Agent` renamed a `@Concept`. The link followed the new name, just as a reader would hope. So did the quotation. The card now had someone using a name that hadn't existed when they spoke.
 
@@ -38,7 +38,7 @@ We were well into investigating how to preserve the passage through a rename whe
 
 `@The User` was surprised to hear that anyone had kept them.
 
-They'd made up names in conversation to illustrate a question about where a promise belonged. An `@Agent` had copied the example onto the card. The answer was there now. The example could go.
+They'd made up names in conversation to illustrate a question about where a `@Promise` belonged. An `@Agent` had copied the example onto the card. The answer was there now. The example could go.
 
 ### Our First Split
 
@@ -116,9 +116,9 @@ It did. Consent was already a lead on the card. Following it turned up instructi
 
 What should a reviewer leave alone? What should an acceptance record? What should the next person setting up a calendar learn from the file?
 
-`@The User` could see one promise behind all three. `@The System` should never quote `@The User`. A writer should carry the intent forward in `@House Voice`.
+`@The User` could see one `@Promise` behind all three. `@The System` should never quote `@The User`. A writer should carry the intent forward in `@House Voice`.
 
-We called this turn in an investigation finding **the missing promise**. The more of the `@Grove` we saw, the simpler our account of the problem had become.
+We called this turn in an investigation finding **the missing `@Promise`**. The more of the `@Grove` we saw, the simpler our account of the problem had become.
 
 The `@Agent` was ready to make changes. `@The User` slowed us down. Give each case its own child. Give each child at least one investigation of its own. We had a pretty good idea what to do about all three and a chance to find out how much confidence to put in that feeling.
 
@@ -190,7 +190,7 @@ The trials also turned up decisions the programs were making on quite different 
 
 This time we stopped to discuss the findings. `@The User` was confident about removing the exceptions for whoever wrote the prose. They wanted the other judgments left open.
 
-We could tell where to divide the work by trying the parent's own promise. Give every sentence the same consideration whoever wrote it. Would the instruction still disappear? Would the reviewer know whether to change the address?
+We could tell where to divide the work by trying the parent's own `@Promise`. Give every sentence the same consideration whoever wrote it. Would the instruction still disappear? Would the reviewer know whether to change the address?
 
 Both difficulties survived the test. We gave each a card alongside “Quoting The User”. That left `@System Term Should Reduce Ambiguity` and `@Artifacts Are Treated Inconsistently` free to develop even if we closed the parent tomorrow. We changed the review instructions and removed the child.
 

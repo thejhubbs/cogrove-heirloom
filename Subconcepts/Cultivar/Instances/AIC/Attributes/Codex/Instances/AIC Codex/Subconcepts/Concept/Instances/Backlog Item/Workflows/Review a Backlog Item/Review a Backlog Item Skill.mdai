@@ -58,7 +58,7 @@ What would you ask for if nobody had suggested a solution? Apply `@Backlog Item 
 
 What would it take to reach the next stage that applies to this work? Do that work and bring the card up to date.
 
-Bring the card into the shape of `@Backlog Item File Template`. Keep a recommendation with the question it would answer. Where two promises pull in different directions, follow `@Orchestrate a Review Digest - Judging the Work - Finding a Foundational Tension`. When a question is settled, use `@Backlog Item Decision Standard` to judge which reasons to keep.
+Bring the card into the shape of `@Backlog Item File Template`. Keep a recommendation with the question it would answer. Where two `@Promise`s pull in different directions, follow `@Orchestrate a Review Digest - Judging the Work - Finding a Foundational Tension`. When a question is settled, use `@Backlog Item Decision Standard` to judge which reasons to keep.
 
 Change any setting on the card as the work warrants, including its name, `@Backlog Item - Category` and `@Backlog Item - Readiness`. Name the work as you understand it now. While the solution is open, choose a name that will still fit if the proposed solution changes.
 

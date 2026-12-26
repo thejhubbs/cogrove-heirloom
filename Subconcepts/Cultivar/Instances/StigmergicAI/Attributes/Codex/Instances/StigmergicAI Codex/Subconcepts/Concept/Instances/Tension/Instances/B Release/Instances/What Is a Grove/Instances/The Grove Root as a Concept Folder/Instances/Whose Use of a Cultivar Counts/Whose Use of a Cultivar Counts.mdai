@@ -28,7 +28,7 @@ Take a package that names the application into another `@Grove`. Which use has t
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 ---
 
@@ -60,6 +60,6 @@ Does the application owe the same account of its uses as a package? What can `@T
 
 ## Plan
 
-Try a `@Grove` that uses Kitchen and another that leaves it out. Let both carry the same `@CoGrove` files. Compare what we can tell from the packages present with what we need to know about the promises that depend on them.
+Try a `@Grove` that uses Kitchen and another that leaves it out. Let both carry the same `@CoGrove` files. Compare what we can tell from the packages present with what we need to know about the `@Promise`s that depend on them.
 
 Then let a portable package link to the application by name. Plant a new application with a different name. Would that use still make sense there? Compare a package written for just one application. The test for either answer is what the reader can know before moving the package.

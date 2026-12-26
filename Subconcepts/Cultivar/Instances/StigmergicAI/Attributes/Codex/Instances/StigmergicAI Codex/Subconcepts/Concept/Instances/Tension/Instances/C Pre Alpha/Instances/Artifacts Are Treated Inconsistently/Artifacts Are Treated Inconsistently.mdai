@@ -28,11 +28,11 @@ Pending
 
 ### Status Holds Until
 
-Test each choice that turns on a file being an `@Artifact` against the `## Missing Promise`. Where the work needs a further guarantee, identify what would go wrong without it and where that promise belongs.
+Test each choice that turns on a file being an `@Artifact` against the `## Missing Promise`. Where the work needs a further guarantee, identify what would go wrong without it and where that `@Promise` belongs.
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only difference is that its commits go to a separate `@Version Control Repository`.
 

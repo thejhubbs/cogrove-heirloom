@@ -66,11 +66,9 @@ The `@Facet` at this level sets the bounds. Each other `@Facet`, each `@Concept 
 
 #### `@Promise Facet`
 
-"Its identity, said as what it promises."
+"What can someone count on from the whole?"
 
-A `@Promise Facet` holds the identity of its `@Concept`, in full, and says what the `@Concept` is as what it promises `@The System`. It holds the definition of the `@Concept`, and its contract in the most general terms: each promise it upholds. It also says what a key part of the `@Concept` is, when that part has no `@Concept` of its own, and carries each `@Tag Hook - Tag` that says what the `@Concept` is to another `@Concept`.
-
-A `@Promise Facet` holds only intent. A statement of how the `@Concept` is built belongs to a level below.
+Weigh the statement under `@Promise Digest - Writing a Promise`. If it holds however the `@Concept` is built, it may belong here. Use `@Promise Facet Standard - Content` to place the `@Mdai Definition`, the parts the file names and the `@Tag Hook - Tag`s it carries.
 
 ### Secondary Authority
 
@@ -78,21 +76,15 @@ A `@Facet` at this level applies to the whole `@Concept`. What it says holds how
 
 #### `@Standard`
 
-"One way of keeping the promise."
+"One way of keeping the `@Promise`."
 
-A `@Standard` says how the promise of its `@Concept` is kept. It holds each rule for whoever makes, reads or uses one. A statement is a rule when it could be written another way and the promise of the `@Concept` would still hold.
+A `@Standard` holds the rules for whoever makes, reads or uses a `@Concept`.
 
-##### A Reason Is Weighed as a Promise
+##### A Reason Is Weighed as a `@Promise`
 
-A statement that gives a rule along with the reason for it holds two things, and they are placed separately. The rule goes to the `@Standard`. The reason is reworded as something the `@Concept` promises, and that promise is weighed for the `@Promise Facet`.
+Try separating a rule from the reason given for it, as in `@Standard Standard - Promise and Rule`. Does the reason still hold when the rule changes? If someone can count on it from the whole `@Concept`, it may belong in the `@Promise Facet`.
 
 A reason is cut when it does not stand without its rule, or when a reader would take it as given. A rule is cut when it is too slight to be worth stating.
-
-###### `@Example Block`
-
-The `@Promise Facet` of a `@<Book>` says, "Each chapter is numbered, so a reader finds their place again." The reason, "a reader finds their place again", stands without the numbers, so it is a promise for the `@Promise Facet`. The rule, "each chapter is numbered", is only one way to keep that promise, so it goes to the `@Standard`.
-
-The `@Promise Facet` also says, "The title is on the cover, so the `@<Book>` has a title." Here the reason says nothing that the rule did not, so the reason is cut.
 
 ##### A `@Threshold` Sits Inline
 
@@ -100,9 +92,9 @@ A `@Threshold` sits inside a file of the `@Concept` whose decision it gates. Tha
 
 #### `@Charter`
 
-"What would it take to fulfill the promise?"
+"What would it take to fulfill the `@Promise`?"
 
-A `@Promise Facet` can promise that a `@<Library>` lends books. The `@Charter` might say that a neighbor can borrow a book even when the library has only one shelf, that every resident can borrow from the whole collection when the service is complete, and that someday getting the right book could be as easy as asking a friend.
+A `@<Library>` promises to lend books. The `@Charter` might say that a neighbor can borrow a book even when the library has only one shelf, that every resident can borrow from the whole collection when the service is complete, and that someday getting the right book could be as easy as asking a friend.
 
 #### `@Narrative`
 
@@ -126,7 +118,7 @@ When the `@Executable Source` restates the contract, in a `@Docstring` or a `@Co
 
 "What the `@Skill` promises its caller."
 
-A `@Skill Wrapper` fills the `@Promise Facet - Role` in relation to its `@Skill`. It holds the words an `@Agent` might search for it by, how it is invoked, and each `@Executable Argument` described the way a caller needs it. It says what is there afterward, and what the `@Skill` promises its caller.
+The `@Skill Wrapper` holds the `@Promise` the `@Skill` makes to its caller. It also holds the words an `@Agent` might search for it by, how it is invoked, each `@Executable Argument` described the way a caller needs it and what is there afterward.
 
 Could a manager read the `@Skill Wrapper` and know what they are buying, without knowing how the `@Agent` goes about it? A statement that prescribes how the `@Agent` thinks or speaks belongs in the `@Skill`.
 
@@ -214,6 +206,6 @@ A file with no authority sits outside the hierarchy.
 
 #### `@Scratch`
 
-A `@Scratch` holds working notes beside the `@Promise Facet`. 
+A `@Scratch` holds working notes beside the `@Promise Facet`.
 
 Important information that does not fit any `@Facet - Schema` may go in one.

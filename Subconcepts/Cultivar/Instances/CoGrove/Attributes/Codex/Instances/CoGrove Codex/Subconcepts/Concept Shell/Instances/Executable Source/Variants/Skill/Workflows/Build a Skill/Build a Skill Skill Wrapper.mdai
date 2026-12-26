@@ -38,6 +38,6 @@ What the `@Skill` is expected to achieve.
 
 ---
 
-## Promise
+## `@Promise`
 
 The `@Skill` will be one that an `@Agent` runs well from the call alone, shown by the work of one that did.

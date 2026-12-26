@@ -28,7 +28,7 @@ Deferred
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 A `@Grove` can fulfill the requirements of an `@Artifact` without changing its shared history.
 

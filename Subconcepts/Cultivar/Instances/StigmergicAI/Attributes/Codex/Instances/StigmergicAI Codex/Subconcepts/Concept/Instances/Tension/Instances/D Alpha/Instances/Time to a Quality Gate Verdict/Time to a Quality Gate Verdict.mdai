@@ -32,7 +32,7 @@ Time the checks in a fresh full run. If the possible saving warrants a change, f
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 A shorter wait for a full run leaves the verdict, every finding and the source of each finding intact.
 

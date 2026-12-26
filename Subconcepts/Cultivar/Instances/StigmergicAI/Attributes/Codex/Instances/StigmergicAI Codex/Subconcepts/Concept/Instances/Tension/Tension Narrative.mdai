@@ -144,13 +144,13 @@ As far back as the `@Agent` has looked, every cake has reached its customer. Wei
 
 It would be easy to close the bug report here. The form works, and the `@Agent` can explain why.
 
-Consider the next `@Agent` asked to make sure a customer can only choose a time when someone will be there. Checking the form against the shop hours would seem a sensible way to keep that promise. The owner would stop getting requests for Monday pickups.
+Consider the next `@Agent` asked to make sure a customer can only choose a time when someone will be there. Checking the form against the shop hours would seem a sensible way to keep that `@Promise`. The owner would stop getting requests for Monday pickups.
 
 An `@Agent` trying to save the owner some time could just as easily decide that a customer who has already filled out a form can check the details without a phone call. The next customer to ask for Monday at ten could find herself waiting outside a locked shop.
 
 How can the `@Agent` investigating the birthday order make sure the next reader knows what depends on the call?
 
-One way would be to write "The owner arranges Monday pickups by phone" into the `@Promise Facet` for ordering a cake. Every `@Agent` working on orders would then have to keep that promise on the owner's behalf.
+One way would be to write "The owner arranges Monday pickups by phone" into the `@Promise Facet` for ordering a cake. Every `@Agent` working on orders would then have to keep that `@Promise` on the owner's behalf.
 
 The owner has decided what to do about each cake, one phone call at a time. Nobody has asked the owner what the bakery ought to promise everyone who orders a cake.
 

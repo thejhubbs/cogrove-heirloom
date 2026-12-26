@@ -30,7 +30,7 @@ Try to describe the `@Concept` that carries the application without assigning it
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 The `@Folder - Root` of a `@Grove` works exactly as that `@Grove`'s `@Concept - Folder`.
 
@@ -50,7 +50,7 @@ Under `@Cultivar - Ecosystem`, each piece of work belongs to one `@Cultivar`. Wh
 
 ## The Collision
 
-### Whose Promise Is It?
+### Whose `@Promise` Is It?
 
 Suppose Recipe Book uses a package called Kitchen to plan supper. Why would someone planting a second application to print sheet music have to bring Kitchen along?
 

@@ -16,7 +16,7 @@ Each `@Grove` has a `@Cultivar - Ecosystem` of its own. Each `@Cultivar` sits al
 
 Nearly everything about `@The System` is written as `@Prose` in `.mdai` files. Each `@Code File` sits alongside the `.mdai` files.
 
-Each `@Concept` has a `@Folder` of its own. The `@Promise Facet` tells the reader what the `@Concept` is and what it promises. The `@Facet` of each file beside the `@Promise Facet` tells the reader which part of the `@Concept` the file holds.
+Each `@Concept` has a `@Folder` of its own. Open the file named for the `@Concept` to read its `@Promise Facet`. It gives the `@Promise`s of the whole. The `@Facet` of each file beside it tells the reader which part of the `@Concept` the file holds.
 
 The more closely someone works with a `@Concept`, the more of its `@Concept - Folder` they read. `@Facet Digest - Finding Information` helps a reader choose which file to open first.
 

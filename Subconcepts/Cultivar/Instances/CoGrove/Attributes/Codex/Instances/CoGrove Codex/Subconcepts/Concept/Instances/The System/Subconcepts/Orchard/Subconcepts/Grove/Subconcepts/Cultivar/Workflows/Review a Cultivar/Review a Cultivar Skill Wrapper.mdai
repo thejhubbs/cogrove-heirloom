@@ -1,6 +1,6 @@
 # Review a Cultivar Skill Wrapper
 
-Review how well a `@Cultivar` keeps its promise across everything it holds.
+Review how well a `@Cultivar` keeps its `@Promise` across everything it holds.
 
 ---
 
@@ -29,6 +29,6 @@ A `@Cultivar - Name`.
 
 ---
 
-## Promise
+## `@Promise`
 
 Each part of the `@Cultivar` will be held to what the `@Cultivar` is for, with `@The User` settling each round of changes, and where it is not there yet, they will know how far is left.

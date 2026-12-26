@@ -38,7 +38,7 @@ A trial can send a change back to research. Whoever comes next can see how far t
 
 ### Trying the Template
 
-Give an `@Agent` an unfinished card and `@Tension File Template`. Can the next reader tell what the `@Grove` already promises, where the promise falls short and which choices are still open?
+Give an `@Agent` an unfinished card and `@Tension File Template`. Can the next reader tell what the `@Grove` already promises, where the `@Promise` falls short and which choices are still open?
 
 Try `@System Term Should Reduce Ambiguity`. Suppose the next `@Agent` could fix the review of the quoted word in five minutes. What would they still want to investigate? If they would close the card, look at how much of it we gave to the one case we knew how to fix.
 
@@ -64,7 +64,7 @@ In `@Tension Walkthrough 1, Quoting the User Scratch` the card we called “Quot
 
 Implementation begins at the leaves. As each child is resolved, the tree shrinks. When the last child is gone, the parent is a leaf again. Trying the original case against the changed `@Grove` can show that the whole holds together or reveal work nobody foresaw.
 
-A `@Tension` is resolved when the `@Grove` has absorbed the answer. The work meets the promise that drew it forward. Whatever a reader still needs to know to keep that promise has a home in the `@Codex`. The `@Tension` can disappear.
+A `@Tension` is resolved when the `@Grove` has absorbed the answer. The work meets the `@Promise` that drew it forward. Whatever a reader still needs to know to keep that `@Promise` has a home in the `@Codex`. The `@Tension` can disappear.
 
 ---
 
@@ -136,23 +136,23 @@ Where else have we found the same difficulty? What led us to look there, and whe
 
 ### Completely Researched
 
-Our understanding can grow simpler as the apparent reach of a `@Tension` grows. One idea can explain how the cases came to pull apart. One promise can bring them into agreement.
+Our understanding can grow simpler as the apparent reach of a `@Tension` grows. One idea can explain how the cases came to pull apart. One `@Promise` can bring them into agreement.
 
-Suppose two `@Agent`s each take up a different case. With the same promise to guide them, would they independently make choices that fit together? Try the promise on the outliers and on a case that played no part in arriving at it.
+Suppose two `@Agent`s each take up a different case. With the same `@Promise` to guide them, would they independently make choices that fit together? Try the `@Promise` on the outliers and on a case that played no part in arriving at it.
 
-The research can be complete while the choice of whether to make the promise still belongs to `@The User` and the work of keeping it still lies ahead.
+The research can be complete while the choice of whether to make the `@Promise` still belongs to `@The User` and the work of keeping it still lies ahead.
 
 ---
 
-## The Missing Promise
+## The Missing `@Promise`
 
-There is a turn in the investigation when questions we had been trying to answer separately all yield to one promise. Call that the missing promise. Sometimes the `@Grove` already makes it. What we missed was how far it reaches.
+There is a turn in the investigation when questions we had been trying to answer separately all yield to one `@Promise`. Call that the missing `@Promise`. Sometimes the `@Grove` already makes it. What we missed was how far it reaches.
 
 On `@The System Is Its Last Commit` the answer became the name of the card. Which instructions does an `@Agent` follow? Which version of a page does a reader see? Whatever `@The System` runs or serves comes from the last commit, as `@The System - Promises - When a Change Takes Effect` promises.
 
-In `@Tension Walkthrough 1, Quoting the User Scratch - Phase 1. The Initial Quote Loop` the missing promise was *No Quoting*. A reviewer can judge a sentence, an `@Agent` can respect a refusal and a writer can carry out a request without preserving the words of `@The User`.
+In `@Tension Walkthrough 1, Quoting the User Scratch - Phase 1. The Initial Quote Loop` the missing `@Promise` was *No Quoting*. A reviewer can judge a sentence, an `@Agent` can respect a refusal and a writer can carry out a request without preserving the words of `@The User`.
 
-That is what 100% simplicity would mean for one card. Each child can still need an investigation of its own. If one of them turns up a case the promise cannot answer, what have we missed about the knot?
+That is what 100% simplicity would mean for one card. Each child can still need an investigation of its own. If one of them turns up a case the `@Promise` cannot answer, what have we missed about the knot?
 
 ```
 I see it now. And I think I've been considerably undervaluing it.
@@ -253,7 +253,7 @@ I haven't changed anything. I think this deserves its own discussion before we r
 
 `@Tension Walkthrough 1, Quoting the User Scratch - Phase 2. How Would We Know When to Stop? - What the Name Was For` shows what two other cards needed when a `@Tension` disappeared.
 
-The last promise under `@Tension - Promises - Understanding` gives us a further test. Try a story that mirrors "The Same Bug Again". The same finding comes up after the `@Tension` is gone. Can the `@Grove` itself answer it?
+The last `@Promise` under `@Tension - Promises - Understanding` gives us a further test. Try a story that mirrors "The Same Bug Again". The same finding comes up after the `@Tension` is gone. Can the `@Grove` itself answer it?
 
 ---
 
@@ -262,7 +262,7 @@ The last promise under `@Tension - Promises - Understanding` gives us a further 
 - A small bug, not worth developing on its own
 - Case gets more complicated, and gathers more tension, the tree grows children.
 - It seems worse and worse
-- Until we realize, it's a lack of a promise.
+- Until we realize, it's a lack of a `@Promise`.
 - Investigate until we decide what we want to promise.
-- One strong Promise solves all cases.
+- One strong `@Promise` solves all cases.
 - Cases are treated fully individually, as the tree needs, until nothing is left.

@@ -16,7 +16,7 @@ Would understanding this occurrence change how a reader understands an existing 
 
 ## Truths
 
-Each truth on a card stands on its own. A shortfall shows where a promise goes unkept. The grounds for letting it wait belong with the decision to wait.
+Each truth on a card stands on its own. A shortfall shows where a `@Promise` goes unkept. The grounds for letting it wait belong with the decision to wait.
 
 ---
 

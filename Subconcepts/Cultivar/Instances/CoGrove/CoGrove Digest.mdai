@@ -36,7 +36,7 @@ A `@Cultivar` runs only alongside its peers in a `@Cultivar - Ecosystem`. Each `
 
 #### `@Charter` and `@Codex`
 
-The `@Promise Facet` says what a `@Cultivar` promises. Its `@Charter`, when present, says what fulfilling that promise looks like. The `@Codex` holds the `@Concept`s that do the work.
+The `@Promise Facet` says what a `@Cultivar` promises. Its `@Charter`, when present, says what fulfilling that `@Promise` looks like. The `@Codex` holds the `@Concept`s that do the work.
 
 ### A `@Concept` Is One Idea Under One Name
 
@@ -56,7 +56,7 @@ An `@Instance` and an `@Artifact` each represent one thing of the kind their par
 
 Each file of a `@Concept` plays a `@Facet` that determines what belongs in the file and how much authority the file has.
 
-The `@Promise Facet` has the most authority, and the code has to keep every promise the `@Promise Facet` makes for the `@Concept`. When a `@Digest` like this one disagrees with a source, the source wins.
+The `@Promise Facet` has the most authority. The code has to keep each `@Promise` the `@Concept` makes there. When a `@Digest` like this one disagrees with a source, the source wins.
 
 ### The Structure Describes Itself
 

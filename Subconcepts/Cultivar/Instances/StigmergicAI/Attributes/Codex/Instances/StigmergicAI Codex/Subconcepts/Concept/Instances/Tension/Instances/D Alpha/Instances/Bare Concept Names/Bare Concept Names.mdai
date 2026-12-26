@@ -28,7 +28,7 @@ Watch a writer take, change or dismiss each suggestion. Would they leave the che
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 When a writer means a `@Concept`, the reader can follow its name and `@Rename a Concept` can find it. When the writer means the ordinary word, the reader can take it at face value.
 

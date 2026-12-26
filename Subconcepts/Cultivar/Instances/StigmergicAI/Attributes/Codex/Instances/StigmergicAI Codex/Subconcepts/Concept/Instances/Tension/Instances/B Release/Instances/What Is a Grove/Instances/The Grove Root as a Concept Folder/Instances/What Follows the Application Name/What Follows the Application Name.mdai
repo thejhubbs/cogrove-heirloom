@@ -28,7 +28,7 @@ Give Recipe Book a `@Narrative` and no `@Grove Charter`. Compare renaming it to 
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 ---
 
@@ -58,8 +58,8 @@ When planting, `@Create a Grove Skill - The Steps - Plant It` replaces the sourc
 
 ## Checks
 
-Clone Recipe Book as the same application. Then plant Supper Book as a new one. Add a `@Narrative` in Recipe Book after the two part and bring in an update that also changes a shared tool. Can Supper Book take the tool without acquiring the promises or the name of Recipe Book?
+Clone Recipe Book as the same application. Then plant Supper Book as a new one. Add a `@Narrative` in Recipe Book after the two part and bring in an update that also changes a shared tool. Can Supper Book take the tool without acquiring the `@Promise`s or the name of Recipe Book?
 
 For the rename, keep a `@Work Grove` on an earlier commit. After `@Work Grove - Relies on the Name - After the Rename`, which name should a link in that commit still reach?
 
-Try choosing a new name too. In a temporary folder the destination check in `@Create a Grove Py Module` accepted `Recipe-Book` and refused `The Baker's Book` as a hostname. `@Rename a Concept Py Module Wrapper - validate_new_name` gave the opposite answers. Which promises does a name have to keep when it serves both purposes?
+Try choosing a new name too. In a temporary folder the destination check in `@Create a Grove Py Module` accepted `Recipe-Book` and refused `The Baker's Book` as a hostname. `@Rename a Concept Py Module Wrapper - validate_new_name` gave the opposite answers. Which `@Promise`s does a name have to keep when it serves both purposes?

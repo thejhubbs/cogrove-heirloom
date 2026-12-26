@@ -8,7 +8,7 @@ A `@Grove` of pure potential - everything a `@Grove` needs to get itself started
 
 `@Grove Maturity - Pre-Alpha`
 
-Work on the `@Heirloom` itself puts its promise to the test. Can an `@Agent` tell from the `@Grove` alone what is worth doing next and carry it through? Can `@The User` see where the work stands, change course and leave the next `@Agent` to carry on?
+Work on the `@Heirloom` itself puts its `@Promise` to the test. Can an `@Agent` tell from the `@Grove` alone what is worth doing next and carry it through? Can `@The User` see where the work stands, change course and leave the next `@Agent` to carry on?
 
 ---
 

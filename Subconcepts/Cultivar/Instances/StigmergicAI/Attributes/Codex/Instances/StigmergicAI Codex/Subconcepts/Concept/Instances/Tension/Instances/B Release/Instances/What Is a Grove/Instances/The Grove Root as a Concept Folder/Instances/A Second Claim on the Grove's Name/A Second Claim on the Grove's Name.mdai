@@ -28,7 +28,7 @@ Make the duplicate fail the `@Quality Gate` with both paths visible. Try the sam
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 A `@Concept Reference` to the application or any of its `@Facet`s has one target for as long as the name is in use.
 

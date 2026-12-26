@@ -49,6 +49,6 @@ The current committed version in this `@Grove`.
 
 ---
 
-## Promise
+## `@Promise`
 
 The caller gets messages in a span that match the caller’s filters from the named account or learns what prevented the read. The mailbox stays unchanged.

@@ -28,7 +28,7 @@ Give a reader only the files of one commit, with paths relative to the `@Folder 
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 The same files identify the same application wherever a copy of them is read.
 
@@ -70,4 +70,4 @@ Try the same readings during `@Create a Grove - Steps - Move Test`. The new fold
 
 ## Checks
 
-Follow the name, the `@Concept - Programmatic Name`, the file path and the folder back to the same `@Promise Facet` in each copy. From the `@Narrative` ask for its sibling `@Promise Facet`. Save a changed promise in `pocket` alone. A lookup on disk should show the change there. A reading of the commit should still give the earlier promise.
+Follow the name, the `@Concept - Programmatic Name`, the file path and the folder back to the same `@Promise Facet` in each copy. From the `@Narrative` ask for its sibling `@Promise Facet`. Save a changed `@Promise` in `pocket` alone. A lookup on disk should show the change there. A reading of the commit should still give the earlier `@Promise`.

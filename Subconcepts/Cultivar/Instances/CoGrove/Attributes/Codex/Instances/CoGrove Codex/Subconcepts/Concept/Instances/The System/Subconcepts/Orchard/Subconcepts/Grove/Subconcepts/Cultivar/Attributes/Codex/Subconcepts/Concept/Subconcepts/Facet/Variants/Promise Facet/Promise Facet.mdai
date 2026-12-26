@@ -1,28 +1,26 @@
 # Promise Facet
 
-Outlines the identity of a `@Concept` - what it promises, what it brings, no matter how anything underneath or beside it is implemented.
+The file named for the `@Concept` itself and the highest authority on what the whole promises `@The System` and `@The User`.
 
 ---
 
 ## Role
 
-To say what something is and what it promises to `@The System` and `@The User`, apart from how that is carried out. A file can fill this role in relation to something other than a `@Concept`.
+One `@Promise Facet` can hold several `@Promise`s. A reader can count on each of them however the `@Concept` is built.
 
-Key enforcer of `@Intent Over Implementation`- everything it bounds can be rebuilt, and it still holds true.
+A file can speak in the same way for something other than a `@Concept`. An `@Executable Wrapper` speaks for its `@Executable Source` alone.
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### Top Authority
 
-Whoever has read the `@Promise Facet` of a `@Concept` knows what they can count on from it, without reading further. Each other file of the `@Concept` is held to what its `@Promise Facet` says.
+Whoever has read the `@Promise Facet` knows what each other file of the `@Concept` must uphold. Under `@Intent Over Implementation` the work can be rebuilt from the ground up and still keep every `@Promise`.
 
-### The Promise Pulls the Code Forward
+### What the Work Owes Today
 
-A `@Promise Facet` says what its `@Concept` should already be. Where the code falls short of a good promise, the promise stands as written and the code changes to keep it.
-
-The promise already says what to build. A sentence beside the promise that excuses or lists the shortfall weakens the promise.
+The `@Promise Facet` says what the `@Concept` should already do. When the work falls short of a good `@Promise`, the `@Promise` stands and the work changes to keep it. An excuse beside it would leave the reader wondering whether it still holds.
 
 ---
 

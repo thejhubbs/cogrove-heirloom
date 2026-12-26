@@ -64,11 +64,11 @@ The sentence pins the *kind* of help. It lists no parts, and names neither the f
 
 ### Complete Operating State
 
-No core step is left for the consumer to invent. Complete is scoped by the promise of the `@Concept`, and not by everything it might ever become: a foundation need not contain every application library, and an internal product need not be public.
+No core step is left for the consumer to invent. Complete is scoped by the `@Promise` of the `@Concept`, and not by everything it might ever become: a foundation need not contain every application library, and an internal product need not be public.
 
 ### Complete, Not Perfect
 
-Production can contain friction, defects, awkward edges, human approvals, and future improvements. Those imperfections do not leave the promise unfinished.
+Production can contain friction, defects, awkward edges, human approvals, and future improvements. Those imperfections do not leave the `@Promise` unfinished.
 
 Human involvement is not evidence of incompleteness. A `@Concept` can understand and act across the whole of its work while judgment, approval, platform limits, or collaboration keep a person in control.
 
@@ -78,19 +78,19 @@ Production is the correct complete operating state for the `@Concept`, whether o
 
 ### Standing Bar for Shipping
 
-When a change breaks the promise, the `@Concept` has fallen below Production until the promise is restored.
+When a change breaks the `@Promise`, the `@Concept` has fallen below Production until the `@Promise` is restored.
 
 ### Qualitative Language
 
 Subjective language is load-bearing. Words such as "easy," "clean," "dependable," "trusted," "adaptable," "right," and "coherent" ask for judgment in the current context and uses of the `@Concept`. Each is chosen for the consumers, uses, failures, and changes the `@Concept` actually expects.
 
-### The Full Promise Is Visible
+### The Full `@Promise` Is Visible
 
-The statement makes clear what enters, who or what uses the `@Concept`, what complete outcome leaves, and any transfer central to the promise. It need not enumerate every internal step.
+The statement makes clear what enters, who or what uses the `@Concept`, what complete outcome leaves, and any transfer central to the `@Promise`. It need not enumerate every internal step.
 
-Named stages can establish the span of the promise without prescribing its implementation. The audience or consumer promise comes first, and machinery explains how the `@Concept` sustains it only when that boundary would otherwise be unclear.
+Named stages can establish the span of the `@Promise` without prescribing its implementation. The audience or consumer `@Promise` comes first, and machinery explains how the `@Concept` sustains it only when that boundary would otherwise be unclear.
 
-Normal failure belongs to the promise where trust requires it. Recurring work does not fail invisibly, changing data remains recoverable, and continuity survives each transfer the `@Concept` promises.
+Normal failure belongs to the `@Promise` where trust requires it. Recurring work does not fail invisibly, changing data remains recoverable, and continuity survives each transfer the `@Concept` promises.
 
 ### Journey, Not Inventory
 
@@ -108,7 +108,7 @@ A `@Concept` need not serve every kind of consumer. A language base works across
 
 Completeness does not mean centralizing the whole of the work in one `@Concept`. A shared foundation owns the common concerns completely, while the consuming application owns what is genuinely its own. A service boundary absorbs its external machinery without taking ownership of the consumer's product.
 
-The statement can span a transfer between one `@Concept` and another when the transfer itself is part of the promise. It remains clear what this `@Concept` carries, and where the responsibility of another begins.
+The statement can span a transfer between one `@Concept` and another when the transfer itself is part of the `@Promise`. It remains clear what this `@Concept` carries, and where the responsibility of another begins.
 
 ### Particular to the `@Concept`
 

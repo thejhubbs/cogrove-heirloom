@@ -28,7 +28,7 @@ Would we keep the finding about `get_backlog()` alongside `@Tend a Grove` under 
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 ### Decision
 
@@ -38,7 +38,7 @@ One call to `@Tend a Grove` should give one `@Agent` one pass over one card. For
 
 `@The User` favors keeping each sound finding that remains unsettled. At `@Grove Maturity - Pre-Alpha`, weigh a further investigation by what the answer would change for us now.
 
-One shortfall can start a card. Where two truths pull apart, each has to stand on its own. We may learn that one was mistaken or that a promise we already have settles the matter.
+One shortfall can start a card. Where two truths pull apart, each has to stand on its own. We may learn that one was mistaken or that a `@Promise` we already have settles the matter.
 
 ---
 
@@ -50,7 +50,7 @@ An `@Agent` who missed the conversation can check an earlier finding and tell wh
 
 ### A Reader Can Change Course
 
-A different promise can leave every finding intact and change what deserves attention. Even work ready to carry out can wait.
+A different `@Promise` can leave every finding intact and change what deserves attention. Even work ready to carry out can wait.
 
 ---
 
@@ -92,9 +92,9 @@ At that commit, how would a reader starting at `@What Is a Grove`, one of the 12
 
 ### What One Pass Can Settle
 
-One proposal gives each stage a result another reader can use. An investigation establishes what happens and why. Finding `@Tension - The Missing Promise` gives the cases a common answer. Planning shows how to keep the promise.
+One proposal gives each stage a result another reader can use. An investigation establishes what happens and why. Finding `@Tension - The Missing Promise` gives the cases a common answer. Planning shows how to keep the `@Promise`.
 
-A review of the plan can call the promise itself into question. When is the plan ready to carry out and when should the reviewer reopen the question it answers? Implementation leaves a change that passes its checks. A review of the result asks whether the `@Grove` can keep the promise once the card is gone.
+A review of the plan can call the `@Promise` itself into question. When is the plan ready to carry out and when should the reviewer reopen the question it answers? Implementation leaves a change that passes its checks. A review of the result asks whether the `@Grove` can keep the `@Promise` once the card is gone.
 
 Several passes can go into the same stage. Dividing the work among children can take a pass of its own. A reader can start or pause without marking the card. What the reader learns changes the card itself. `@What One Pass Leaves for the Next` asks how a reader can tell what a finding on a child changes for the parent.
 

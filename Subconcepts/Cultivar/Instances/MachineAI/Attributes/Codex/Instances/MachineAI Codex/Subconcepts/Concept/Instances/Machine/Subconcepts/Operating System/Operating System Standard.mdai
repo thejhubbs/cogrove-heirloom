@@ -30,9 +30,9 @@ A test reads what every process on the `@Operating System` can read. A variable 
 
 ### One `@Concept` Each
 
-Each `@External Feature Wrapper` of `@Operating System` is a `@Subconcept` named `Operating System <Feature>`. The `@Promise Facet` of `@Operating System` names it and says what a caller can ask for. Its own `@Promise Facet` gives the full promise wherever it runs.
+Each `@External Feature Wrapper` of `@Operating System` is a `@Subconcept` named `Operating System <Feature>`. The `@Promise Facet` of `@Operating System` names it and says what a caller can ask for. Its own `@Promise Facet` gives the full `@Promise` wherever it runs.
 
-Where a reader needs more than the code to understand how one `@Operating System` keeps the promise, the feature's `@Standard` explains it under the name of that `@Operating System`.
+Where a reader needs more than the code to understand how one `@Operating System` keeps the `@Promise`, the feature's `@Standard` explains it under the name of that `@Operating System`.
 
 ### Asked in the Words of the Caller
 
@@ -42,7 +42,7 @@ Each public name says what is wanted, such as `turn_timer_on`, and takes nothing
 
 Each feature's `@Py Module` holds one map, `_WAYS`, from each `@Operating System` `@Instance` to the way it carries out the request. Every `@Instance` has a line.
 
-Each member of the family named under `@Operating System - Support` needs a way to keep the promise in the feature's `@Promise Facet`. Where a member uses its parent's way, its line names that way.
+Each member of the family named under `@Operating System - Support` needs a way to keep the `@Promise` in the feature's `@Promise Facet`. Where a member uses its parent's way, its line names that way.
 
 Outside the family the line holds `None`. A missing way never sends a request back to a parent.
 
@@ -75,7 +75,7 @@ When a request fails, the `@External Feature Wrapper` raises `@Operating System 
 
 #### When a Failure Stops Nothing
 
-Where the feature's `@Promise Facet` promises that a failure stops nothing, the feature catches the error and returns the reason. Where it handles several requests at once, it carries on past the one that failed and returns the reason for each failure.
+Where the feature promises that a failure stops nothing, the feature catches the error and returns the reason. Where it handles several requests at once, it carries on past the one that failed and returns the reason for each failure.
 
 #### Never Half Done
 

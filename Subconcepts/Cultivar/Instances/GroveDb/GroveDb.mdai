@@ -10,7 +10,7 @@ Each copy of a `@Grove` keeps a database of its own where any `@Concept` can fin
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### Declaring It Is Enough
 

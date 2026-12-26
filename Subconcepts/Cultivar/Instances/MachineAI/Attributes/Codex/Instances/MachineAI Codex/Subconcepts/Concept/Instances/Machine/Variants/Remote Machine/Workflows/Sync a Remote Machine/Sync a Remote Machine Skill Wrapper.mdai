@@ -18,6 +18,6 @@ On the `@Remote Machine`, the `@Grove` runs the latest commit on the `@Main Bran
 
 ---
 
-## Promise
+## `@Promise`
 
 `@The User` will see the proposed changes before deployment, and nothing will go live without their approval. If the update cannot proceed, the current version will keep running and `@The User` will know why.

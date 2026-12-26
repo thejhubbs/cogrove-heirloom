@@ -33,6 +33,6 @@ The `@Artifact` of the `@DaySteward RegisterBook`, the `@Artifact` of each sourc
 
 ---
 
-## Promise
+## `@Promise`
 
 Each rule will do what `@The User` intends.

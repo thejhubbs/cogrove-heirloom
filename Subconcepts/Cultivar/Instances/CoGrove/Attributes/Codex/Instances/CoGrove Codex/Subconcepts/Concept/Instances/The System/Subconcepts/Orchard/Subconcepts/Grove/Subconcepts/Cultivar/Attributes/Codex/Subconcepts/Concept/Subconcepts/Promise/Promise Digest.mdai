@@ -1,0 +1,43 @@
+# Promise Digest
+
+---
+
+## Writing a `@Promise`
+
+Who would miss this if it went away? What would they lose? Try to name a way the work could let them down. Would they have a complaint under the words you wrote?
+
+### `@Example Block`
+
+One printing of a `@<Book>` leaves out the last chapter.
+
+#### Bad
+
+Do not settle for a description that leaves the reader of that copy with no grounds to complain.
+
+```
+A bound block of printed pages, with chapters, an index and a cover.
+```
+
+#### Good
+
+Say what the reader is owed.
+
+```
+Carries what its author wrote to readers the author will never meet, whole and as written.
+```
+
+The reader still has a `@<Book>`. “Whole and as written” gives them grounds to ask for the last chapter.
+
+---
+
+## Judging a `@Promise`
+
+Would a weaker `@Promise` leave someone without something they need? Would this one rule out a perfectly good way of meeting that need?
+
+Ask separately whether the work kept the `@Promise`. Under `@Promise - Keeping a Promise`, what did the person who relied on it receive?
+
+### `@Example Block`
+
+The reader in `## Writing a Promise` gets the whole text on a tablet. Suppose we had added “on paper” to what every `@<Book>` owes its reader. The electronic copy would fall short too.
+
+Restore the missing chapter to the printing. Strike “on paper” from the `@Promise`.

@@ -28,7 +28,7 @@ Try the same advice on a sentence that leaves a choice open and one that already
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 Two readers can agree on what the writer has settled and what they are free to decide. They can still disagree about the best way to do the work.
 
@@ -62,7 +62,7 @@ In a trial rename of `@GroveDb Data Backup Py Script`, `@Move Files` found two l
 
 ### The Next Writer Learns From This One
 
-Suppose “the program” has to protect its customers' information. Someone calls it “our application” in a passage about a weekend experiment. Everyone reading it today knows the two names mean the same thing. The next writer picks up “our application” from the experiment. Will they pick up the promise too?
+Suppose “the program” has to protect its customers' information. Someone calls it “our application” in a passage about a weekend experiment. Everyone reading it today knows the two names mean the same thing. The next writer picks up “our application” from the experiment. Will they pick up the `@Promise` too?
 
 ---
 
@@ -96,9 +96,9 @@ Now try “by hand”. `@Manual as a System Term - Watches` keeps the phrase whe
 
 Start with `Copy the notes manually.` and `Read the manual.` Ask two readers what each requires and what they would be free to decide. Give the writer the questions about the notes and let them revise either sentence. Try the new wording with fresh readers. Which decision came back to the writer? Which choices stayed with the readers? Did the second sentence gain anything from a rewrite?
 
-Then let each reader write the next instruction. Could someone who sees only that instruction tell which promises still apply?
+Then let each reader write the next instruction. Could someone who sees only that instruction tell which `@Promise`s still apply?
 
-Try it again without the entry. If we settled the promise about customer information where both readers will find it, would we still need to watch both names? If we fixed every use of `manually` today, what would keep tomorrow's writer from making the same mistake?
+Try it again without the entry. If we settled the `@Promise` about customer information where both readers will find it, would we still need to watch both names? If we fixed every use of `manually` today, what would keep tomorrow's writer from making the same mistake?
 
 ---
 
@@ -112,9 +112,9 @@ At `3aba40d2`, `@System Term Py Module Wrapper - mdai_mentions` found “process
 
 In a trial with `Book as a System Term.mdai`, `@Review a System Term Py Module Wrapper - list_mentions` found `Take the site offline.` and missed `Take the "site" offline.` In both cases stopping the `@GroveHost Program` can leave the pages of the `@GroveHost Site` visible. Can a review keep the spellings in a list of words intact and still find the instruction?
 
-### How Much Does the Promise Cover?
+### How Much Does the `@Promise` Cover?
 
-In `@Mdai - Promises - Every Part Has an Address`, can a link reach a section of “any file”? `@Mdai Linter` accepted links by name to `@Mdai File`, `@Mdai File Py Module` and `Mdai Parse Fixture.json` beside them. The fixture holds a sample with a section called Body. Adding ` - Body` to its link failed. Only an `@Mdai File` can take a `@Concept Reference Standard - Format - Heading Path`. Would the advice that clarifies this promise still let the writer move every file, fixture included?
+In `@Mdai - Promises - Every Part Has an Address`, can a link reach a section of “any file”? `@Mdai Linter` accepted links by name to `@Mdai File`, `@Mdai File Py Module` and `Mdai Parse Fixture.json` beside them. The fixture holds a sample with a section called Body. Adding ` - Body` to its link failed. Only an `@Mdai File` can take a `@Concept Reference Standard - Format - Heading Path`. Would the advice that clarifies this `@Promise` still let the writer move every file, fixture included?
 
 `@Review a Facet for a Concept Skill - Preparation - Learn the Concept` asks the reviewer to read the `@Concept - Folder`. Before changing `@Tension File Template`, does the reviewer read the files beside it or every card below it? `@Folder - Shallow` and `@Folder - Deep` give us names for both. A search for bare uses of “folder” misses the choice inside a perfectly good link.
 

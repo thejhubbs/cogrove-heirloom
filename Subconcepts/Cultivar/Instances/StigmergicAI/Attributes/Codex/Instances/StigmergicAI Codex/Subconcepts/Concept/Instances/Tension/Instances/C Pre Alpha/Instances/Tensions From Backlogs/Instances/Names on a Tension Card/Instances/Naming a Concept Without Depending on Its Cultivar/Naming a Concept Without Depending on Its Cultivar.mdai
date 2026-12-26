@@ -28,7 +28,7 @@ In a copy of the backlog card now called `@The System Is Its Last Commit`, chang
 
 `@Record as a System Term - Earns Its Place` uses a calendar to show why adding an account with the same provider belongs in a private file. At `63bf6684`, leaving `Subconcepts/Cultivar/Instances/DaySteward/` out of the files we checked broke the link to the example and the declaration under `@StigmergicAI - Uses`. At `89adf11a`, the example in `@Whose Use of a Cultivar Counts - The Collision` added three more broken links.
 
-Leaving out `Subconcepts/Cultivar/Instances/Web Builder/` at either commit broke six links. One declared the use, four illustrated `@Program as a System Term` and one told a reader of `@The System Is Its Last Commit - Checks - What a Request Sees` where to check a promise about routes.
+Leaving out `Subconcepts/Cultivar/Instances/Web Builder/` at either commit broke six links. One declared the use, four illustrated `@Program as a System Term` and one told a reader of `@The System Is Its Last Commit - Checks - What a Request Sees` where to check a `@Promise` about routes.
 
 With each package present, dropping just its declaration led `@CoGrove Gate` to ask for it at every remaining use. With the package and declaration gone, replacing the remaining links with plain words cleared `@Mdai Linter` and the check on declared uses.
 

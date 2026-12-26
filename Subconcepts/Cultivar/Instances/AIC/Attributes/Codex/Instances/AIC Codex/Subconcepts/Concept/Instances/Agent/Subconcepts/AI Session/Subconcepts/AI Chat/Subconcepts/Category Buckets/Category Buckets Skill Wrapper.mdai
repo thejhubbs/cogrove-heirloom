@@ -46,6 +46,6 @@ A grouped list, as an `@AI Chat - Response`.
 
 ---
 
-## Promise
+## `@Promise`
 
 The whole list will be returned, with each item where it belongs.

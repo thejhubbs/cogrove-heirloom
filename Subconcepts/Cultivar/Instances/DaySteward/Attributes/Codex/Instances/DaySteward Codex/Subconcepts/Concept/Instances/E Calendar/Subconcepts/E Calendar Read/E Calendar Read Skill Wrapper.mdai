@@ -49,6 +49,6 @@ The current committed version in this `@Grove`.
 
 ---
 
-## Promise
+## `@Promise`
 
 The caller gets the occurrences on a calendar over a given span from the named account or learns what prevented the read. The calendar account stays unchanged.

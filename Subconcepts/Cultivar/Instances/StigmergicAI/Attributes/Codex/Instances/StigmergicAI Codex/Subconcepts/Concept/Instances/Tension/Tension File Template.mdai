@@ -49,13 +49,13 @@ Decision, Plan and Checks are optional. A check can come before a plan.
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 [ `@Tension - The Missing Promise` | Leave this section blank if the answer is unclear. ]
 
 ### Decision
 
-[ What was decided, by whom and why. Keep only what the promise leaves unsaid. ]
+[ What was decided, by whom and why. Keep only what the `@Promise` leaves unsaid. ]
 
 ---
 
@@ -77,13 +77,13 @@ Decision, Plan and Checks are optional. A check can come before a plan.
 
 ## Plan
 
-[ What would change to keep the promise? What stays? Point to the work and any children it depends on. ]
+[ What would change to keep the `@Promise`? What stays? Point to the work and any children it depends on. ]
 
 ---
 
 ## Checks
 
-[ What would a reader see if the promise held? Try the original case or one that could expose a limit of the promise. ]
+[ What would a reader see if the `@Promise` held? Try the original case or one that could expose a limit of the `@Promise`. ]
 
 [ Take the card away. Where in the `@Grove` would the next reader find the answer? ]
 ```

@@ -32,7 +32,7 @@ Trace a word from a note through naming, linking and lookup. For each restrictio
 
 ---
 
-## Missing Promise
+## Missing `@Promise`
 
 The `@Grove` supports the language `@The User` chooses. Any restriction follows from what the text has to do and applies for the same reason in every language.
 
