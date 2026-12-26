@@ -50,7 +50,7 @@ If a message arrives during a read, the next read must still find it. DaySteward
 
 ## The Collision
 
-`@Artifacts Are Treated Inconsistently` asks whether a program can keep its work in an `@Artifact`. A separate commit history works for a program as well as for `@The User`. What calls for keeping their changes in the same file?
+`@Artifacts Are Treated Inconsistently - Missing Promise - Decision` separates recovering a setup from recovering the rows in `@GroveDb`. When the preferences travel without the events, where should the record of the last successful read go?
 
 Under Sync State in `DaySteward RegisterBook Source.mdai`, DaySteward saves the start of a read, the last successful read and the last error beside the preferences. In `DaySteward RegisterBook Source Py Module.py`, `read_began` and `read_closed` each commit to `@Artifact History`. At the usual four-hour interval a source can gain twelve commits a day with no change of preference.
 

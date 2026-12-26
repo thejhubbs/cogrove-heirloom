@@ -10,25 +10,21 @@ A separate commit history is the only difference between an `@Artifact` and an `
 
 High
 
-Two fresh installations from the same pair of commits reproduced the editor settings. The copy could read a setting before it could safely change it.
-
 ### Understanding Status
 
 High
 
-A public address and a personal note can share a commit history. Keeping that history separate says nothing about who can read either file or where its contents apply.
-
 ### Plan Status
 
-In use
+Implemented
 
 ### Work Status
 
-Implementing
+Parent settled, children open
 
 ### Status Holds Until
 
-Try the `## Plan` against the `## Checks`. With this card put aside, can a reader find what each repository carries and reproduce the setup on another `@Machine`?
+Revisit the parent if a use relies on a guarantee beyond `@Artifact Standard - Separate History` or if the same inputs fail to reproduce `@Install a Grove - Body - The Same Setup`.
 
 ---
 
@@ -58,29 +54,13 @@ An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only
 
 ## The Collision
 
-### What a Clone Leaves Behind
+A choice of `@IDE` and a personal message can share `@Artifact History`. Whoever takes that history to reproduce the editor settings can read the message too. `@DaySteward - Promises - Personal Stays Personal` says which history gets the message and when an `@Agent` should open the Brief.
 
-`@Version Control Repository - Separate History` lets repositories track files in the same folder. A clone of the `@Grove` alone leaves `@Artifact History` behind. Taking both repositories can give a reader a setting before the copy can safely change it.
+A copy of a grant that said “This machine only” cleared the warning under `@Grove Access - Raises Problems`. Restoring the grant after removing it cleared the warning again. The warning checks for text. The `@Agent` judges whether the grant covers the work here under `@AI Risk Acceptance - Acceptance - Reach`.
 
-We committed a choice of `@IDE` under `@User Profile - Editor` and a test grant of `@Grove Access` that said “This machine only.” A clone on the same `@Machine` had neither. After we copied the separate repository, `@User Profile Py Module Wrapper - editor` found the choice and `@Grove Access Py Module Wrapper - problems` gave no warning. Both working files were still missing.
+### What Each Writer Needs
 
-Restoring an earlier grant silenced the warning again. `@Grove Access - Raises Problems` checks for text. `@AI Risk Acceptance - Acceptance - Reach` leaves the `@Agent` to judge whether the grant still covers the work here.
-
-### What Kind of Thing a Reader Finds
-
-`@E Calendar File Template` identifies an account by its provider and sign-in. `@DaySteward - Promises - Personal Stays Personal` gives the reason to keep accounts outside shared history. `@E Mail` and `@E Document` make the same choice.
-
-We filed the same made-up account under `@E Calendar` in two temporary copies. Only the choice of `Instances/` or `Artifacts/` differed. `@System Probe` found both. `@DaySteward Connector Source Py Module Wrapper - account` resolved only the `@Artifact`. Moving a source between histories likewise changed whether `@DaySteward RegisterBook Source Py Module Wrapper - records` listed it. `@Heading Hook Py Module Wrapper - collect` found its connector requirement in either history.
-
----
-
-## Plan
-
-### Put Both Commits in Place
-
-Give `@Git - From a Terminal` the steps for the first checkout of a separate history in a fresh clone. Use them before `@Install a Grove Skill - Preparation - File the Operating System` when `@The User` brings `@Artifact History`. Check the chosen commit, the paths it holds and the absence of any conflicting files before writing. Leave an existing checkout to its author. A missing file there can be a deletion its author has yet to commit.
-
-Keep an ordinary clone and `@Create a Grove` independent of the source's settings. Have `@Set Up a Grove` use the choices already present. Check what the new installation still needs, such as a sign-in, a value in `@Env File` or the timer for `@GroveCron Switch` at the new path.
+`@When a Calendar Link Grants Access` asks how to recover preferences from a version that holds a link. `@Where DaySteward Keeps Its Sync State` asks whether recovering preferences should also move the next read back. `@An Artifact Changes Shared Dependencies` asks what a declaration in one history can require of someone who takes only the other.
 
 ---
 
@@ -88,30 +68,20 @@ Keep an ordinary clone and `@Create a Grove` independent of the source's setting
 
 ### The Same Setup
 
-In two temporary folders on the same `@Machine`, we checked out both histories and ran `@Operating System - Machine Requirements` and `@Install Dependencies`. Both installations used the locked packages, picked up the same `@User Profile - Editor` and wrote the same `@IDE - Recommended Extensions`. Both commits stayed the same in the second folder. A `@DaySteward Reminder` saved in the first copy stayed in its `@GroveDb Data`.
+A shared clone alone carried none of the saved choices. In a fresh working clone we followed `@Install a Grove Skill - Preparation - Bring the Settings` with a shared commit ahead of the `@Staging Branch`. `@Artifact History Py Module Test` checks that a copy can change its own setting without changing either source commit.
 
-### A Setting the Copy Can Change
+In a separate Linux environment on the same `@Machine`, we supplied the repositories and installed from cached packages. `@Check a Grove` reported the missing harness and editor tools. With the tools available, every check passed and both commits held. Simulating a change from `@WSL OS` to `@Ubuntu OS` changed only the requirements for `@WSL OS`.
 
-When we copied `@Artifact History` without checking out its files, `@Artifact History Py Module Wrapper - check_clean` treated the absent profile as an uncommitted change. We simulated a move from `@WSL OS` to `@Ubuntu OS` by changing the detection inputs. Filing the new requirements stopped at a missing file. Restoring the working files from the current commit let the same operation update the requirements for `@WSL OS` and leave the editor choice intact.
+A draft and an uncommitted deletion each survived a repeat install. `@Git - From a Terminal - Bring a Separate History` applies only to a fresh checkout. An existing copy with a missing file can look just like a bare repository whose files have yet to be written.
 
-In a fresh clone `@Py CLI - Before Installation` refused `@Artifact History Py Script` until the virtual environment existed. We used `@Git` to clone the second repository bare, load its index from the chosen commit and check out the files. The first `@Operating System Py Script` run left both commits intact. Changing the editor choice advanced only the second repository in the new folder.
+The `@DaySteward Calendar Artifact` carried a preference for a reminder seventeen minutes before a call. `@GroveDb Data` began empty. Applying the same choice to a new event in each copy gave each its own `@DaySteward Reminder` at the chosen interval.
 
-Repeat the checkout on a second `@Machine`. Try a folder with a draft and one with an uncommitted deletion. Both must stay as the author left them. With an empty `@GroveDb`, check that the same reminder preferences apply to a new event.
+### Where an Account Belongs
 
-### Who Reads a File
-
-`@Prepare an Agent` gives each `@Agent` the `@User Profile`. Under `@DaySteward Brief Standard - For The User`, an `@Agent` opens the Brief when the work calls for it. Anyone who receives all of `@Artifact History` with the profile can read earlier Briefs and the conversations kept there under `@DaySteward Correspondence Matter`.
-
-`@Where DaySteward Keeps Its Sync State` asks which changes should come back together even when the same person may read them all.
+`@E Calendar File Template` identifies an account by its provider and sign-in. `@System Probe` found the same sample account in either history. `@DaySteward Connector Source Py Module Wrapper - account` looks only in `@Artifact History`, where `@DaySteward` keeps accounts. `@E Mail` and `@E Document` make the same choice.
 
 ### What a Reader Can Open
 
-We found no use that needs an `@Artifact` to hold a password, private key or sign-in token. `@GroveHost Site - Password` records whether to ask for a password. `@Remote Machine File Template - Instructions` asks where to find the key. Under `@DaySteward Feed Source - Address`, a public address can go in the file. If the address grants access, the file names its key in `@Env File`.
+`@GroveHost Site - Password` records whether to ask for a password. `@Remote Machine File Template - Instructions` asks where to find the key. `@DaySteward Feed Source - Address` gives a key in `@Env File` for a link that grants access. None of these uses needs a secret in an `@Artifact`.
 
-A link can also arrive in a message. `@Sync a DaySteward RegisterBook Source Skill - The Steps - Response` asks for each selected message and note in full. If a message includes a password reset link, a reader of `@DaySteward Correspondence Matter` could follow it. If the link must stay out of history, `@DaySteward` has to leave it out when it copies the message. `@When a Calendar Link Grants Access` shows why removing it later leaves a copy within reach.
-
-### What Belongs in Shared Work
-
-`@Move Files - Keeps an Artifact Out of Shared History` stops a move that would put an `@Artifact` into shared history. The stop preserves the author's choice of history even for a file anyone can read. `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` gives both commits the same message. `@Make a Landing Skill` keeps the title and summary to the work that travels with the `@Grove`.
-
-The extension ID under `@Codex Harness - IDE Extension` is public. Whether a particular copy needs that extension depends on the files in that copy. `@An Artifact Changes Shared Dependencies` asks what everyone else should have to install.
+`@Sync a DaySteward RegisterBook Source Skill - The Steps - Response` asks for each selected message and note in full. A password reset link could arrive in a message. If the link must stay out of history, `@DaySteward` has to leave it out when copying the message.
