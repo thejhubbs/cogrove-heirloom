@@ -50,7 +50,7 @@ In a temporary folder the planner in `@Rename a Concept Py Module` paired `Print
 
 `@Rename a Grove Skill - Preparation - Find What Is Named for the Grove` searches for every filename containing the old name. `@Rename a Grove Skill - The Steps - Inside the Grove` singles out the `@Spec` and optional `@Grove Charter`. The search can find both `Recipe Book Narrative.mdai` and a separate `@Concept` called Recipe Book Club. Which one has to move with the application?
 
-We gave the rewrite step of `@Move Files` a move from `Recipe Book.mdai` to `Supper Book.mdai` in memory. The title, a link in the `@Narrative` and the Application row followed. A link to the Suppers heading in the `@Narrative` kept its old target until we supplied the move of the `@Narrative` too. The heading survived both moves. We tried no rename on the `@Machine`.
+We gave the rewrite step of `@Move Files` a move from `Recipe Book.mdai` to `Supper Book.mdai` in memory. The title, a link in the `@Narrative` and the Application row followed. A link to the Suppers section in the `@Narrative` kept its old target until we supplied the move of the `@Narrative` too. The `@Mdai Heading` survived both moves. The trial left the folders on the `@Machine` in place.
 
 When planting, `@Create a Grove Skill - The Steps - Plant It` replaces the source's `@Spec` and settles its `@Grove Charter`. What should happen to the source's `@Narrative` and links to it? What does `@The Grove Root as a Concept Folder` need to tell both operations about which files belong together?
 

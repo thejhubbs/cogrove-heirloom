@@ -72,7 +72,7 @@ Start both copies at the same commit. In `pocket`, commit a different default fo
 
 ### Which Application the Commit Describes
 
-At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` gave `@System Probe` the same relative path, title and definition for `Heirloom Grove.mdai`. Both records named `@Grove` as the owner. In `@Finding the Application in a Copy` the declaration inside that commit told `@Prepare an Agent` which `@Spec` to read even in `pocket`.
+At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` gave `@System Probe` the same relative path, title and definition for `Heirloom Grove.mdai`. In both copies `@System Probe` named `@Grove` as the owner. In `@Finding the Application in a Copy` the declaration inside that commit told `@Prepare an Agent` which `@Spec` to read even in `pocket`.
 
 `@Create a Grove - Steps - Move Test` also runs `@Prepare an Agent` in a folder with another name. This time `@Create a Grove Skill - The Steps - Plant It` has yet to replace the source's promises. Does the name tell us which application the commit describes, which one we are making or both?
 

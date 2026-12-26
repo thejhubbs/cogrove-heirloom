@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Try to place a command that prints the recipes of one application. What does the author gain or lose by putting the command on the application itself? Would the same reason settle where to put a private setting for the printer?
+Where should the author put a `@Py Script` that prints the recipes of one application? What would the author gain or lose by keeping the script beside the application’s `@Spec`? Would the same reason settle where to put a private setting for the printer?
 
 ---
 
@@ -40,17 +40,17 @@ Under `@Facet - Body` any `@Concept` can carry any `@Facet`. `@Facet Standard - 
 
 ### A Package Has Bounds
 
-Under `@Cultivar - One Purpose` a reader knows what each part of a package is for. `@Cultivar - Ecosystem` gives each piece of work one package it belongs to. A tool can find every command by looking inside those packages.
+Under `@Cultivar - One Purpose` a reader knows what each part of a package is for. `@Cultivar - Ecosystem` gives each piece of work one package it belongs to. `@Py CLI` can find every `@Py Script` by looking inside those packages.
 
 ---
 
 ## The Collision
 
-In a temporary tree we put a `@Py Script` and its `@Py Script Wrapper` beside `Recipe Book.mdai`. We gave Print Recipes inside a package the same kinds of files. `@Py CLI Py Module` discovered only the command inside the package.
+In a temporary tree we put a `@Py Script` and its `@Py Script Wrapper` beside `Recipe Book.mdai`. We gave Print Recipes inside a package the same kinds of files. `@Py CLI Py Module` discovered only the script inside the package.
 
 We tried module names in the same places. `@Py Module - Resolver` found only the inner module. Given both paths, the writer of the map under `@Ts Module - Resolver` kept only the inner module too. These readers choose where to look independently of `@System Probe`. The trial tested discovery alone.
 
-A `@Narrative` can be read as soon as someone finds it. A command an author can find by name can still be missing from `@Py CLI`. How far does the promise in `@The Grove Root as a Concept Folder` reach when using the file takes more than finding it?
+A `@Narrative` can be read as soon as someone finds it. An author can open a `@Py Script` and still have no way to run it through `@Py CLI`. How far does the promise in `@The Grove Root as a Concept Folder` reach when using the file takes more than finding it?
 
 ---
 
@@ -58,7 +58,7 @@ A `@Narrative` can be read as soon as someone finds it. A command an author can 
 
 ### A File With a Name of Its Own
 
-`py_bootstrap.py` already runs from the root. `@System Probe` gives that `@Asset` to `@Py CLI`. Can the reader still tell which package needs the file and which application a command serves?
+`py_bootstrap.py` already runs from the root. `@System Probe` gives that `@Asset` to `@Py CLI`. Can the reader still tell which package needs the file and which application a script serves?
 
 ### A Child With Its Own History
 

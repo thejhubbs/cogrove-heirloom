@@ -26,7 +26,7 @@ Investigating
 
 ### Status Holds Until
 
-Try to describe the `@Concept` that carries the application without assigning it to a `@Cultivar`. Can the same account explain who is responsible for a reference in its `@Spec` and where to put a command of its own?
+Try to describe the `@Concept` that carries the application without assigning it to a `@Cultivar`. Can the same account explain who takes on a dependency named in its `@Spec` and where to put a `@Py Script` of its own?
 
 ---
 
@@ -56,13 +56,15 @@ Suppose Recipe Book uses a package called Kitchen to plan supper. Why would some
 
 `@System Probe Py Module Wrapper - scan_system_probe_records` starts classifying `@Concept`s under `Subconcepts/Cultivar/Instances/`. Above that point `@System Probe - Root File` looks for a `@Concept` inside a package to claim each file.
 
-`@Grove - Assets Table` gives the `@Spec` and optional `@Grove Charter` to `@Grove`, the definition shared by every application. In `@Whose Use of a Cultivar Counts` a reference in the application made `@CoGrove Gate` ask `@CoGrove` to declare a dependency on Kitchen.
+`@Grove - Assets Table` gives the `@Spec` and optional `@Grove Charter` to `@Grove`, the definition shared by every application. In `@Whose Use of a Cultivar Counts` a link in the application made `@CoGrove Gate` ask `@CoGrove` to declare a dependency on Kitchen.
 
 ### What Changed for an `@Instance`
 
 At `83040b6f`, `@Concept` already described the unit of meaning in a `@Cultivar`. An `@Instance` traveled with its `@Cultivar`. In `6cfca232` the test became what travels in one repository. That let an `@Orchard` and each `@Grove` be `@Instance`s in their own right. The definition of `@Concept` still begins inside a package.
 
 In `fcd46cf6` the application gained a named `@Spec` of its own. Its `@Readme` became an output. The new file has the highest authority under `@Grove Standard - Hierarchy` and the same classification as `LICENSE`.
+
+A `@Spec` alone leaves the question open. Under `@Spec - Role` a file can play that part for something other than a `@Concept`. The stronger claim comes from `@Concept Kind - Record`. If this application is one `@Instance` of `@Grove`, what shape does it inherit?
 
 In a supplied tree `@System Probe` recognized `The Grove Root as a Concept Folder Narrative.mdai` beside this card as its `@Narrative`. It reported `Heirloom Grove Narrative.mdai` beside the application as unclaimed. Giving a `@Narrative` a row made it another `@Asset`.
 
