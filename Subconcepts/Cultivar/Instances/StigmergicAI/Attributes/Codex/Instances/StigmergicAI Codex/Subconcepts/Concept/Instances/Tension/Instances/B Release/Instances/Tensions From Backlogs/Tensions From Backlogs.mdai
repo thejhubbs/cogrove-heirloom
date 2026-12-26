@@ -24,7 +24,7 @@ Testing whether a reader can find the right child
 
 ### Status Holds Until
 
-Give a fresh reader `@Create a Tension Skill` and only the first paragraph of `### A Finding From the Form`. Can the reader find the existing case and tell whether the finding adds anything?
+Try `### A Finding From the Form`. Can a reader who missed the conversation find the existing case and tell whether the finding adds anything?
 
 ---
 
@@ -92,9 +92,9 @@ Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent
 
 ### A Finding From the Form
 
-`@New Cultivar Form File Template - Format - Outside Interfaces` sends untested work to the backlog. A reader following that instruction could put off the very test the first version depends on. `@New Cultivar Form Standard - Outside Interfaces - Tested` requires the test before review.
+Ask a reviewer of `@New Cultivar Form` what can wait if nobody has tried an outside system the first version needs. Give a fresh reader only `@Create a Tension Skill` and the reviewer's finding.
 
-`@Prerequisites for a New Cultivar - Checks` already puts that case to the reader. Try the finding again with a test the first version can do without. Under `@Tension Standard - One Card Threshold`, what would change for the reader of that card?
+Try again with a system the design can do without. Under `@Tension Standard - One Card Threshold`, would the second case change how a reader understands the first? A reader who finds the whole case already on a child can leave the cards as they stand.
 
 ### What One Pass Can Settle
 
