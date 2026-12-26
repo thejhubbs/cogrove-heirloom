@@ -330,16 +330,6 @@ error
 
 `@Concept Reference Standard - Same File Mdai Heading`
 
-### system-term-word-misplaced
-
-#### Severity
-
-error
-
-#### Enforces
-
-`@System Term`
-
 ---
 
 ## Ecosystem Rules

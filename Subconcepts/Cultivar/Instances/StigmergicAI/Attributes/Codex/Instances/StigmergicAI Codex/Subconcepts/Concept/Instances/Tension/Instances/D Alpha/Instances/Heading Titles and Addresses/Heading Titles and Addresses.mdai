@@ -56,7 +56,7 @@ Under `@Concept Reference Standard - Format - Heading Path`, each ` - ` after th
 
 ## The Collision
 
-Putting `@Concept Kind - Record` in the title would break `@Mdai Heading Standard - Line`. The ` - ` that leads into `@Concept Kind` would also look like a step to a child inside `@Concept Standard`. `@Record as a System Term - Allows` lets the writer use the word alone.
+Putting `@Concept Kind - Record` in the title would break `@Mdai Heading Standard - Line`. The ` - ` that leads into `@Concept Kind` would also look like a step to a child inside `@Concept Standard`. `@Record as a System Term - Earns Its Place` shows how the first sentence can supply the link.
 
 Try two sections side by side, one about `@Folder - Shallow` and one about `@Folder - Deep`. In a trial, `@Mdai Linter` rejected both links as titles. Shortening both to `@Folder` gave the two sections the same address. Shallow and Deep passed, and neither title linked to its subject.
 

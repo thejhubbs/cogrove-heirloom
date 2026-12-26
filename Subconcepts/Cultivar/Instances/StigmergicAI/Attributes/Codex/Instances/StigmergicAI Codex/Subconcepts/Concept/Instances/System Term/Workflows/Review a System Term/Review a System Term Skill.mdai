@@ -37,11 +37,11 @@ Make the writer's meaning clear wherever the words occur. Give each `@Concept` t
 
 ### Learn What the Word Means Here
 
-Read `@Review a System Term` and `@Review a System Term Digest`. When starting from a word, look for it under `@System Term - Catch` across the entries. “Package” can lead to `@Program as a System Term` even though the title never says “package”.
+Read `@Review a System Term` and `@Review a System Term Digest`. Give the expression to `@Review a System Term Py Script Wrapper`. Look under `entries` even when `written` is false. “Package” can lead to `@Program as a System Term` even though the title never says “package”.
 
 Read the `@System Term - Meaning` of each match. Where the entry gives a case under `@System Term - Earns Its Place`, ask whether the same choice arises in the sentence in front of you. Under `@User as a System Term - Earns Its Place`, even a sentence about access can name a service.
 
-Give `@Review a System Term Py Script Wrapper` the name of the entry to list all its words, or the word alone to look for an unfiled expression. Read each line and sort it by `@Review a System Term - What a Mention Ends As`.
+Use the name of each entry that fits the requested idea to list all its words. Read each mention in context under `@Review a System Term - What a Mention Ends As`. A word without an entry can still be reviewed on its own.
 
 The text is what you are reviewing, so do not take its word for itself. Read it as `@The Architect` would, to learn what `@The System` actually does: the way a line is worded today may be the very thing that is wrong.
 
@@ -63,7 +63,7 @@ A review can end with corrections to the writing alone. When the next writer has
 
 ### Replace
 
-Bring each mention to the end `@Review a System Term - What a Mention Ends As` gives it, by judgment (`@Review a System Term - By Judgment`). `@Prose Digest - Naming a Concept` shows how a sentence is worded around a `@Concept Reference`. Claim or change each mention of a watched use (`@System Term - Watches - Review`), and list each one you claim.
+Apply `@Review a System Term - By Judgment` to each mention. Keep the choices the writer meant to leave open. `@Prose Digest - Naming a Concept` shows how to word a sentence around a `@Concept Reference`.
 
 #### The Order of the Passes
 
@@ -105,15 +105,15 @@ A pass ends with the `@Quality Gate` green (`@Run a Quality Gate Pass Skill`), e
 
 ### Bring Back What Was Unsure
 
-Sort the lines no `@Agent` could settle by what made each one hard, and give them to `@The User` along with each watched use that was claimed. The unsettled lines are where another `@Concept` may come to light. Apply each ruling and use `### Settle It With The User` to decide whether it needs an entry. A ruling that names a new sense opens a pass of its own, which starts as a new `@Concept` does under `#### The Order of the Passes`.
+Sort the lines no `@Agent` could settle by what made each one hard, and give them to `@The User` with the difference each reading would make. The unsettled lines are where another `@Concept` may come to light. Apply each ruling and use `### Settle It With The User` to decide whether it needs an entry. A ruling that names a new sense opens a pass of its own, which starts as a new `@Concept` does under `#### The Order of the Passes`.
 
 ---
 
 ## Completeness Condition
 
-Each mention, including each `@Concept Reference` already in place, meets `@Review a System Term - What a Mention Ends As` on a fresh reading. Each changed sentence reads as well as it did. Where the idea earns an entry, a writer can find it by its `@System Term - Catch`, tell the `@Concept`s apart and find each decision the next writer needs, including each claimed use under `@System Term - Watches`.
+Each mention, including each `@Concept Reference` already in place, meets `@Review a System Term - What a Mention Ends As` on a fresh reading. Each changed sentence reads as well as it did. Where the idea earns an entry, a writer can find it by its `@System Term - Catch`, tell the `@Concept`s apart and find each decision the next writer needs.
 
-`@The User` has settled each call that was theirs, the `@Quality Gate` is green, and each change is committed. The `@AI Chat - Report` says what the word means now, each kind of line left as it was and why, and what another `@System Term` still has to settle.
+`@The User` has settled each call that was theirs, the `@Quality Gate` is green, and each change is committed. The `@AI Chat - Report` says where a change mattered, which choices remain open to the reader and what needs a decision elsewhere.
 
 ---
 

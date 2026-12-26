@@ -12,11 +12,9 @@ import mdai_linter_py_module
 
 ## lint_ecosystem
 
-Check the files of one run under `@Quality Gate - Whole Coverage`. Each link resolves against the same files, even when the target is first opened later in the run. The check of a `@System Term` and the advice of `@Check for Forbidden Words` both take effect at commit.
+Check the files of one run under `@Quality Gate - Whole Coverage`. Each link resolves against the same files, even when the target is first opened later in the run.
 
 One `@System Probe` run feeds the pass. The linter builds one immutable `MdaiResolutionContext`, invokes `doc.lint(context=…)` on every `.mdai` through `@Mdai File`, scans each backtick `@Concept Reference` in each `@Comment` and each non-test string of `.py`, `.ts`, `.tsx`, `.js`, `.mjs`, and `.toml`, then adds `@Mdai Linter Standard - Ecosystem Rules` on top. A bare `@` in those code files contributes nothing. The paths include the root files.
-
-Each `@System Term` is read once for the pass. Each of `@System Term Py Module Wrapper - SystemTerm - problems` adds a `system-term-word-misplaced` error to the file of that `@System Term`, unless that file carries either form of `@Mdai Linter Standard - No-Lint Directive`.
 
 ### Use
 

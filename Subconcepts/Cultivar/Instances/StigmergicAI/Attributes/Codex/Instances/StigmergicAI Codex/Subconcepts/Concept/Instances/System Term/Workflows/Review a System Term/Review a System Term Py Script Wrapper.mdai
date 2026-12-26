@@ -1,6 +1,6 @@
 # Review a System Term Py Script Wrapper
 
-List each place the words of a `@System Term` are written, with where each one stands and what its `@System Term` says of it.
+Find where writers use an expression or the words of a `@System Term`.
 
 ---
 
@@ -27,7 +27,7 @@ pycli review_a_system_term_py_script
 
 #### Description
 
-The `@System Term` to list, by its name or by its word. A word no `@System Term` is named for yet is listed alone, as its own `@System Term - Catch`, and stands `@System Term - Unresolved`.
+An entry’s name or main word searches its whole `@System Term - Catch`. Any other expression searches for that expression alone and lists the entries that include it.
 
 #### Type
 
@@ -91,9 +91,11 @@ JSON. Exit 1 is `{ "error": "<message>" }`.
 
 ### A `@System Term`
 
-`system_term`, and `written`, false for a word no `@System Term` is named for yet. `problems` holds each way the `@System Term` breaks, as `@System Term Py Module Wrapper - SystemTerm - problems` has it. `mention_count`, `file_count`, and `by_bucket`. `counts` holds a count for each place, then for each word. `rows_path` is the file of every mention, and `batches` lists each batch file with its `mentions` and `files`. Each run replaces the files that the run before it wrote for that `@System Term`.
+`system_term` names the entry searched. When no entry bears that name, `written` is false and the name is formed from the expression. `entries` lists the names of all entries whose `@System Term - Catch` includes the expression. A search for “package” can lead to `@Program as a System Term` without including every mention of “program”.
 
-Each mention holds its `path`, `line`, `place`, `word`, `bucket` and `text`. Its `bucket` is the `@Mdai Body Section - Title` a line of words lists the word under, or `Unresolved` where none does. The `place` named `quoted` describes punctuation. `@Review a System Term Py Module Wrapper - list_mentions` gives the places and omissions.
+`problems` gives any trouble reading the selected entry under `@System Term Py Module Wrapper - SystemTerm - problems`. `mention_count` and `file_count` give totals. `counts` groups mentions by place and then by word. `rows_path` names the file of every mention. Each item in `batches` names its file under `path` and gives the number of `mentions` and `files` in it. Each run replaces the files the previous run wrote for that name.
+
+Each mention holds its `path`, `line`, `place`, `word` and `text`. The `place` named `quoted` describes punctuation. `@Review a System Term Py Module Wrapper - list_mentions` gives the places and omissions.
 
 A `@Concept Reference` is never a mention. Neither is a word inside a name that already holds the `@Concept - Programmatic Name` of a `@Concept` the `@System Term` names, of two words or more, as `run_command_line` holds that of `@Command - Line`.
 

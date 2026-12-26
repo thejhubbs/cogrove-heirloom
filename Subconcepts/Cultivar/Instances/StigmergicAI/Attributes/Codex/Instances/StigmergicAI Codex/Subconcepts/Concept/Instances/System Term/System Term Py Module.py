@@ -8,13 +8,6 @@ import mdai_element_py_module
 import mdai_file_py_module
 
 
-# The `@Mdai Body Section - Title` of each bucket, in the order a `@System Term` holds them.
-BUCKETS = ("Allows", "Watches", "Forbids")
-
-# `@System Term - Unresolved`: the bucket of a word of the Catch that no line
-# of words under `BUCKETS` lists.
-UNRESOLVED = "Unresolved"
-
 # `@System Term - Catch`
 _CATCH = "Catch"
 
@@ -58,7 +51,7 @@ class SystemTerm:
 	name: str
 	word: str
 	concepts: tuple[str, ...]
-	words: tuple[tuple[str, str], ...]
+	words: tuple[str, ...]
 	problems: tuple[str, ...]
 	# Each `@Mdai Heading` a line names as a `@Concept`, as its file, then the `@Mdai Heading`.
 	declared: tuple[tuple[str, str], ...] = ()
@@ -71,7 +64,6 @@ class SystemTerm:
 class Mention:
 	word: str
 	term: str
-	bucket: str
 	start: int
 	end: int
 	line: int
@@ -79,12 +71,10 @@ class Mention:
 	quoted: bool = False
 
 
-def _bucket_mdai_body_section(
+def _body_section(
 	document: mdai_file_py_module.MdaiFile, *, mdai_body_section_title: str
 ) -> mdai_file_py_module.MdaiHeadingNode | None:
-	# The `@Mdai Body Section - Title` of `@System Term - Concepts` holds a `@Concept Reference`,
-	# so it is compared with the marking taken off, as a
-	# `@Concept Reference Standard - Format - Heading Path` matches it.
+	# Compare `@System Term - Concepts` by its plain title.
 	for mdai_body_section in document.mdai_body_sections:
 		plain = mdai_body_section.mdai_heading.replace("`", "").replace("@", "").strip()
 		if plain.lower() == mdai_body_section_title.lower():
@@ -102,7 +92,7 @@ def _line_of_words(line: str) -> list[str] | None:
 def _mdai_body_section_lines(
 	document: mdai_file_py_module.MdaiFile, *, mdai_body_section_title: str
 ) -> tuple[str, ...]:
-	mdai_body_section = _bucket_mdai_body_section(document, mdai_body_section_title=mdai_body_section_title)
+	mdai_body_section = _body_section(document, mdai_body_section_title=mdai_body_section_title)
 	return () if mdai_body_section is None else mdai_body_section.mdai_heading_body_text_lines
 
 
@@ -114,7 +104,7 @@ def read_system_term(document: mdai_file_py_module.MdaiFile) -> SystemTerm:
 	concepts: list[str] = []
 	declared: list[tuple[str, str]] = []
 	programmatic_names: list[str] = []
-	mdai_body_section = _bucket_mdai_body_section(document, mdai_body_section_title="Concepts")
+	mdai_body_section = _body_section(document, mdai_body_section_title="Concepts")
 	if mdai_body_section is not None:
 		for line in mdai_body_section.mdai_heading_body_text_lines:
 			match = concept_reference_py_module.CONCEPT_REFERENCE_RE.match(line.strip())
@@ -144,43 +134,13 @@ def read_system_term(document: mdai_file_py_module.MdaiFile) -> SystemTerm:
 	if word not in caught:
 		problems.append(f'"{word}" is missing from {_CATCH}')
 
-	placed: dict[str, str] = {}
-	for bucket in BUCKETS:
-		for line in _mdai_body_section_lines(document, mdai_body_section_title=bucket):
-			for listed in _line_of_words(line) or ():
-				earlier = placed.setdefault(listed, bucket)
-				if earlier != bucket:
-					problems.append(
-						f'"{listed}" is listed under {earlier} and under {bucket}'
-					)
-
-	# A phrase that holds a word of the Catch is taken before the word inside
-	# it. Any other word a line lists is a wording to write, not one to find.
-	catch_alone = SystemTerm(
-		name=name,
-		word=word,
-		concepts=(),
-		words=tuple((listed, UNRESOLVED) for listed in caught),
-		problems=(),
-	)
-	words = [(listed, placed.get(listed, UNRESOLVED)) for listed in caught]
-	for listed, bucket in placed.items():
-		if listed in caught:
-			continue
-		if find_mentions(listed, terms=(catch_alone,)):
-			words.append((listed, bucket))
-		elif bucket == "Forbids":
-			problems.append(
-				f'"{listed}" is listed under Forbids, and holds no word of {_CATCH}'
-			)
-
 	return SystemTerm(
 		name=name,
 		word=word,
 		concepts=tuple(concepts),
 		declared=tuple(declared),
 		programmatic_names=tuple(programmatic_names),
-		words=tuple(words),
+		words=tuple(caught),
 		problems=tuple(problems),
 	)
 
@@ -225,7 +185,7 @@ def _matcher(
 ) -> tuple[re.Pattern[str], dict[str, str]]:
 	# Longest first, so a phrase is taken before the word inside it.
 	listed = sorted(
-		{word for term in terms for word, _bucket in term.words},
+		{word for term in terms for word in term.words},
 		key=lambda word: (-len(word), word),
 	)
 	groups = {f"g{index}": word for index, word in enumerate(listed)}
@@ -256,7 +216,7 @@ def _gate(terms: tuple[SystemTerm, ...]) -> re.Pattern[str]:
 	# as a name finds it, which every other way of reading the text narrows. A
 	# view blanks what stands between two words of a phrase, so a phrase that
 	# holds no listed word answers from its first word alone.
-	listed = {word for term in terms for word, _bucket in term.words}
+	listed = {word for term in terms for word in term.words}
 	alone = {word for word in listed if " " not in word}
 	firsts = sorted({
 		re.escape(word.split()[0])
@@ -318,10 +278,10 @@ def find_mentions(
 	in_names: bool = False,
 ) -> list[Mention]:
 	pattern, groups = _matcher(tuple(terms), in_names=in_names)
-	listings: dict[str, list[tuple[str, str]]] = {}
+	listings: dict[str, list[str]] = {}
 	for term in terms:
-		for word, bucket in term.words:
-			listings.setdefault(word, []).append((term.name, bucket))
+		for word in term.words:
+			listings.setdefault(word, []).append(term.name)
 	programmatic_names = {term.name: term.programmatic_names for term in terms}
 
 	mentions: list[Mention] = []
@@ -340,7 +300,7 @@ def find_mentions(
 		)
 		word = groups[match.lastgroup]
 		line = text.count("\n", 0, start) + 1
-		for term_name, bucket in listings[word]:
+		for term_name in listings[word]:
 			if in_names and _names_a_concept(
 				text, start=start, end=end, programmatic_names=programmatic_names[term_name]
 			):
@@ -348,7 +308,6 @@ def find_mentions(
 			mentions.append(Mention(
 				word=word,
 				term=term_name,
-				bucket=bucket,
 				start=start,
 				end=end,
 				line=line,
@@ -490,6 +449,9 @@ def mdai_mentions(
 		elif index == 0 and stripped.startswith("# "):
 			# The `@Mdai File Title` is the file's own name.
 			places.append("")
+		elif mdai_file_title.endswith(_NAME_SUFFIX) and mdai_heading == _CATCH and _line_of_words(line):
+			# A spelling in `@System Term - Catch` declares the word. Quoted prose still uses it.
+			places.append("")
 		elif stripped.startswith("#"):
 			mdai_heading = _mdai_heading(line)
 			entry = module_wrapper and stripped.startswith("## ") and mdai_heading.casefold() != "import"
@@ -567,16 +529,3 @@ def mdai_mentions(
 		),
 		key=lambda mention: (mention.start, mention.term),
 	)
-
-
-def forbidden_mentions(
-	text: str, *, terms: tuple[SystemTerm, ...]
-) -> list[Mention]:
-	# `@System Term - Forbids` is the one `@Mdai Body Section` code can hold a line
-	# to: the others take judgment. A fence with no tag says nothing of its
-	# language, so what it holds is left to judgment as well.
-	return [
-		mention
-		for mention in mdai_mentions(text, terms=terms)
-		if mention.bucket == "Forbids" and mention.place in ("prose", "mdai heading", "mdai fence")
-	]

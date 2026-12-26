@@ -15,10 +15,8 @@ import version_control_py_module
 # Scenario
 # ---------------------------------------------------------------------------
 
-# A bookshop is one `@Cultivar`, Bookshop, and sells the Paper Book. It has
-# settled the word "book", and catches "book", "volume" and "tome": "book club"
-# is allowed, "tome" and "volume" are watched, and "book" is forbidden anywhere
-# else.
+# A bookshop sells the Paper Book. The entry for “book” also lists “volume”,
+# “tome” and “book club”. The reviewer needs to see each use in context.
 #
 # The shop's own page still holds the word in an `@Mdai Body Section - Title`, in
 # prose, in backticks and in a fence. The Paper Book holds it in a `@Comment`, a
@@ -49,21 +47,21 @@ def test_a_review_runs_and_writes_its_rows(shop: Path, the_review: dict) -> None
 #
 # We list each place the shop wrote its word...
 
-# Each row says where the word stands and what the System Term says of it.
-def test_each_mention_is_listed_with_its_place_and_its_bucket(the_rows: list[dict]) -> None:
+# Each row gives the expression and where to read it.
+def test_each_mention_is_listed_with_its_place(the_rows: list[dict]) -> None:
 	assert _shop_rows(the_rows) == [
-		(_PAGE, _line("## The Book Shelf"), "mdai heading", "book", "Forbids"),
-		(_PAGE, _line("Each book is priced"), "prose", "book", "Forbids"),
-		(_PAGE, _line("The book club meets"), "prose", "book club", "Allows"),
-		(_PAGE, _line("A tome is a"), "prose", "tome", "Watches"),
-		(_PAGE, _line("A tome is a"), "backticks", "book", "Forbids"),
-		(_PAGE, _line("One paper book is kept"), "prose", "book", "Forbids"),
-		(_PAGE, _line("One volume per"), "fence", "volume", "Watches"),
-		(_TEST, 1, "string in test", "book", "Forbids"),
-		(_CODE, 1, "comment", "book", "Forbids"),
-		(_CODE, 2, "name", "book", "Forbids"),
-		(_CODE, 3, "string", "book", "Forbids"),
-		(_README, 1, "plain file", "book", "Forbids"),
+		(_PAGE, _line("## The Book Shelf"), "mdai heading", "book"),
+		(_PAGE, _line("Each book is priced"), "prose", "book"),
+		(_PAGE, _line("The book club meets"), "prose", "book club"),
+		(_PAGE, _line("A tome is a"), "prose", "tome"),
+		(_PAGE, _line("A tome is a"), "backticks", "book"),
+		(_PAGE, _line("One paper book is kept"), "prose", "book"),
+		(_PAGE, _line("One volume per"), "fence", "volume"),
+		(_TEST, 1, "string in test", "book"),
+		(_CODE, 1, "comment", "book"),
+		(_CODE, 2, "name", "book"),
+		(_CODE, 3, "string", "book"),
+		(_README, 1, "plain file", "book"),
 	]
 
 
@@ -77,6 +75,9 @@ def test_the_rows_file_holds_each_mention(
 ) -> None:
 	rows = json.loads((shop / the_review["rows_path"]).read_text(encoding="utf-8"))
 	assert _shop_rows(rows) == _shop_rows(the_rows)
+	assert set(rows[0]) == {"path", "line", "place", "word", "text"}
+	assert the_review["entries"] == ["Book as a System Term"]
+	assert the_review["counts"]["prose"]["book club"] >= 1
 
 
 # A batch is kept to the places asked for, and names each line it holds.
@@ -86,23 +87,32 @@ def test_a_batch_holds_only_the_places_asked_for(shop: Path, the_review: dict) -
 		for batch in the_review["batches"]
 	)
 	page = text.split(f"===== {_PAGE}\n", 1)[1].split("\n=====", 1)[0]
-	assert [line.split()[:3] for line in page.strip().split("\n")] == [
-		[str(_line("Each book is priced")), "prose", "Forbids"],
-		[str(_line("The book club meets")), "prose", "Allows"],
-		[str(_line("A tome is a")), "prose", "Watches"],
-		[str(_line("One paper book is kept")), "prose", "Forbids"],
+	assert [line.split(" | ")[0].split() for line in page.strip().split("\n")] == [
+		[str(_line("Each book is priced")), "prose", "book"],
+		[str(_line("The book club meets")), "prose", "book", "club"],
+		[str(_line("A tome is a")), "prose", "tome"],
+		[str(_line("One paper book is kept")), "prose", "book"],
 	]
 	assert _CODE not in text
 
 
-# A word the shop never settled is listed alone, as its own Catch, Unresolved.
-def test_a_word_with_no_system_term_is_unresolved(shop: Path) -> None:
+# A clerk starts with a synonym and finds the entry without taking on all its words.
+def test_a_synonym_finds_the_entry_and_searches_only_that_word(shop: Path) -> None:
+	payload = review_a_system_term_py_module.review("Tome")
+	assert payload["written"] is False
+	assert payload["entries"] == ["Book as a System Term"]
+	rows = json.loads((shop / payload["rows_path"]).read_text(encoding="utf-8"))
+	assert _shop_rows(rows) == [(_PAGE, _line("A tome is a"), "prose", "tome")]
+
+
+# A word with no entry still gives the reviewer its uses.
+def test_a_word_with_no_system_term_is_listed_alone(shop: Path) -> None:
 	payload = review_a_system_term_py_module.review("regular")
 	assert payload["written"] is False
-	assert payload["by_bucket"] == {"Unresolved": payload["mention_count"]}
+	assert payload["entries"] == []
 	rows = json.loads((shop / payload["rows_path"]).read_text(encoding="utf-8"))
 	assert _shop_rows(rows) == [
-		(_PAGE, _line("One paper book is kept"), "prose", "regular", "Unresolved"),
+		(_PAGE, _line("One paper book is kept"), "prose", "regular"),
 	]
 
 
@@ -226,6 +236,13 @@ def test_the_words_a_system_term_lists_are_not_mentions() -> None:
 	assert rows == []
 
 
+# A quoted term can still tell the reader what to do.
+def test_only_the_search_list_is_skipped_in_an_entry() -> None:
+	text = _SYSTEM_TERM + '\nPut the "book" on the shelf.\nBring the “tome”.\n'
+	rows = review_a_system_term_py_module._file_rows(text, rel=_FILED, term=_BOOK)
+	assert [(row["word"], row["place"]) for row in rows] == [("book", "quoted"), ("tome", "quoted")]
+
+
 # _cut_batches
 #
 # Three folders hold two lines each, and a batch is to hold about three...
@@ -286,31 +303,13 @@ _SYSTEM_TERM = (
 	"\n"
 	"## Catch\n"
 	"\n"
-	'"book", "volume", "tome"\n'
+	'"book", "volume", "tome", "book club"\n'
 	"\n"
 	"---\n"
 	"\n"
 	"## `@Concept`s\n"
 	"\n"
 	"`@Paper Book`\n"
-	"\n"
-	"---\n"
-	"\n"
-	"## Allows\n"
-	"\n"
-	'"book club"\n'
-	"\n"
-	"---\n"
-	"\n"
-	"## Watches\n"
-	"\n"
-	'"volume", "tome"\n'
-	"\n"
-	"---\n"
-	"\n"
-	"## Forbids\n"
-	"\n"
-	'"book"\n'
 )
 
 # The shop's own page.
@@ -359,12 +358,7 @@ _BOOK = system_term_py_module.SystemTerm(
 	name="Book as a System Term",
 	word="book",
 	concepts=("Paper Book",),
-	words=(
-		("book", "Forbids"),
-		("volume", "Watches"),
-		("tome", "Watches"),
-		("book club", "Allows"),
-	),
+	words=("book", "volume", "tome", "book club"),
 	problems=(),
 )
 
@@ -390,7 +384,7 @@ def _line(opening: str) -> int:
 # Each row the shop's own files gave, in the order listed.
 def _shop_rows(rows: list[dict]) -> list[tuple]:
 	return [
-		(row["path"], row["line"], row["place"], row["word"], row["bucket"])
+		(row["path"], row["line"], row["place"], row["word"])
 		for row in rows
 		if row["path"].startswith(_SHOP_ROOT)
 	]

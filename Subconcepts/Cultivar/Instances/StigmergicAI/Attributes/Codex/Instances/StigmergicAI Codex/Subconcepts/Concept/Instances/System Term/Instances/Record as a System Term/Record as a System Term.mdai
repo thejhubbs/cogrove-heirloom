@@ -14,6 +14,12 @@ One item kept or described in a form shared by others of its kind.
 
 `Add an instance for the new calendar.` Under `@E Calendar - Declaration of Use`, an `@Instance` describes a provider. Filing a second account that way would put its identity in shared history. “Connect another account with the same provider” calls for a private `@Artifact`.
 
+“Record the result” can ask the reader simply to write it down. If the next reader needs to retrieve it, say where to keep it. “For instance” introduces a case without saying anything about how it is filed.
+
+In `@Concept Standard - Record Path`, the title uses “Record” alone because `@Mdai Heading Standard - Line` reserves ` - ` for addresses. The first sentence supplies the link.
+
+A DNS record, TypeScript’s `Record<K, V>` and an instance of a Python class belong to the system that names them. Keep the spelling that code or a path needs, as in `instanceof`, `Instances/` and `--concept-kind instance`.
+
 ---
 
 ## `@Concept`s
@@ -23,34 +29,6 @@ One item kept or described in a form shared by others of its kind.
 `@Artifact` has a separate history on its `@Machine`, kept by `@Artifact History`.
 `@Collector` is the folder that holds the items of one `@Concept Kind`, such as `Instances/`.
 `@Facet - Record` is a file that plays a `@Facet` for its `@Concept`.
-`@System Probe - Record` is what `@System Probe` reports about one file.
+`@System Probe - Record` is what `@System Probe` reports about one file. Code can name it `system_probe_record`, as in `scan_system_probe_records`.
 `@Database Table - Row` is one entry in a `@Database Table`.
 `@Database Table - Record` gives the values of one `@Database Table - Row` by column name.
-
----
-
-## Allows
-
-"Record", in an `@Mdai Heading` that means a `@Concept Kind - Record`, where its `@Concept Reference` would put ` - ` into the `@Mdai Heading`, as in `@Concept Standard - Record Path`.
-"Record Path"
-
-`record`, in code that names a `@Concept Kind - Record`, as `HarnessRecord` does.
-
-`system_probe_record`, the `@Concept - Programmatic Name` of `@System Probe - Record`, in code that names one, as `SystemProbeRecord` and `scan_system_probe_records` do.
-
-`record`, in database code that names the values of one row.
-
-`Instances/` in a path or in code that names the folder. A tool can take the kind as an argument.
-"--concept-kind instance"
-
-The vocabulary of another system, such as a DNS "record", TypeScript's `Record<K, V>`, the ASCII "record separator", a Python "instance" of a class, JavaScript's `instanceof` or the output of Caddy.
-"DNS record", "record separator"
-
-“Write”, “note” or “keep” in place of the verb. “Occurrence”, “case” or “one” where the writer means a particular case. “Such as” in place of “for instance”.
-
----
-
-## Forbids
-
-"record", as a verb, as a plain word for whatever keeps an account of something, and as a name in code for a keyed object that no `@Concept` above holds.
-"record", "recorded", "recording", "instance", "instantiable", "for instance"

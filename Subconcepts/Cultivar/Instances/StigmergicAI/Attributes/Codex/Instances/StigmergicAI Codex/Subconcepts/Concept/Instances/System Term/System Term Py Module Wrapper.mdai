@@ -12,26 +12,6 @@ import system_term_py_module
 
 ---
 
-## BUCKETS
-
-The `@Mdai Body Section - Title` of each bucket, in the order a `@System Term` holds them: `Allows`, `Watches`, `Forbids`.
-
-### Type
-
-tuple[str, ...]
-
----
-
-## UNRESOLVED
-
-The bucket of a word of `@System Term - Catch` that no line of words under `BUCKETS` lists, as `@System Term - Unresolved` has it: `Unresolved`.
-
-### Type
-
-str
-
----
-
 ## SystemTerm
 
 One `@System Term` as code reads it. Frozen.
@@ -62,15 +42,15 @@ tuple[str, ...]
 
 ### words
 
-Each word of `@System Term - Catch`, then each phrase on a line of words that holds one of them, in lower case, with its bucket: the `@Mdai Body Section - Title` over the line of words that lists it, or `UNRESOLVED`. A line of words is the one `@System Term Standard - Line of Words` describes, and code reads no other line.
+Each distinct word or phrase under `@System Term - Catch`, in lower case and in the order written.
 
 #### Type
 
-tuple[tuple[str, str], ...]
+tuple[str, ...]
 
 ### problems
 
-Each way the `@System Term` breaks: a line under `@System Term - Catch` that is no line of words, its own word missing from it, a word listed under more than one `@Mdai Body Section - Title`, or a word under `@System Term - Forbids` that holds no word of `@System Term - Catch`.
+A malformed line under `@System Term - Catch` or the entry’s own word missing from the list.
 
 #### Type
 
@@ -96,7 +76,7 @@ tuple[str, ...]
 
 ## Mention
 
-One place a word stands in a text. Frozen: `word` as its `@System Term` lists it, the `term` that lists it and the `bucket` it stands under there, `start` and `end` as character offsets, and the 1-indexed `line`. A word two of the `terms` list gives one `Mention` for each.
+One place a word stands in a text. Frozen: `word` as its `@System Term` lists it, the `term` that lists it, `start` and `end` as character offsets, and the 1-indexed `line`. A word two of the `terms` list gives one `Mention` for each.
 
 ### place
 
@@ -250,7 +230,7 @@ list[Mention]
 
 ## may_mention
 
-Whether `text` holds a place where a word of `terms` could stand, in any view of `text` that `find_mentions`, `mdai_mentions`, `mentions_beyond_prose` or `forbidden_mentions` reads. A text that answers false holds no mention, so a caller skips the slower read. A text that answers true may still hold none.
+Whether `text` holds a place where a word of `terms` could stand, in any view of `text` that `find_mentions`, `mdai_mentions` or `mentions_beyond_prose` reads. A text that answers false holds no mention, so a caller skips the slower read. A text that answers true may still hold none.
 
 ### Use
 
@@ -394,7 +374,7 @@ list[Mention]
 
 ## mdai_mentions
 
-Each place a word of `terms` stands in the text of an `@Mdai File`, with its `place`. The `@Mdai File Title` is the file's own name and gives none, and neither does one in an `mdai` fence, an `@Mdai Heading` that `@System Term - Concepts` names, or a `@Concept Reference`. An `@Mdai Heading` or a key that is a name in code takes `name` as its place, wherever it is written, and so does each entry of an `@Executable Module Wrapper` and the type an `@Executable Wrapper` gives under Type. A backtick span that wraps onto the next line is one span. A quoted word in prose or in an `@Mdai Heading` takes `quoted` as its place.
+Each place a word of `terms` stands in the text of an `@Mdai File`, with its `place`. The `@Mdai File Title` is the file's own name and gives none, and neither does one in an `mdai` fence, an `@Mdai Heading` that `@System Term - Concepts` names, or a `@Concept Reference`. An `@Mdai Heading` or a key that is a name in code takes `name` as its place, wherever it is written, and so does each entry of an `@Executable Module Wrapper` and the type an `@Executable Wrapper` gives under Type. A backtick span that wraps onto the next line is one span. A line of words under `@System Term - Catch` declares the spellings to search for and contributes no mentions. A quoted word in prose or in an `@Mdai Heading` takes `quoted` as its place.
 
 ### Use
 
@@ -439,47 +419,6 @@ bool
 ##### Default
 
 False
-
-### Returns
-
-#### Type
-
-list[Mention]
-
----
-
-## forbidden_mentions
-
-Each match for a word under `@System Term - Forbids` whose `place` is `prose`, `mdai heading` or `mdai fence`. These are the matches `@Check for Forbidden Words` reports in the files it reads. A match listed as `quoted` draws no warning.
-
-### Use
-
-```
-forbidden_mentions(
-	<text>,
-	terms=<terms>
-)
-```
-
-### Arguments Table
-
-#### text
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### terms
-
-##### Required
-
-##### Type
-
-tuple[SystemTerm, ...]
 
 ### Returns
 

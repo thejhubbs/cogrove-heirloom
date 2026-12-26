@@ -16,6 +16,8 @@ An AI that takes on work and answers for the result.
 
 `Send the next agent a link to this chat.` A reader expecting the earlier messages could get an `@AI Chat - Link` with just a prompt. To let the next `@Agent` pick up the work, say “Include the decisions and the next step in the `@AI Chat - Hand Off`.”
 
+In an HTTP request, `User-Agent` identifies the client. The filename `AGENTS.md` tells a `@Coding Agent Harness` where to find instructions. Neither spelling tells the reader which `@Agent` should act.
+
 ---
 
 ## `@Concept`s
@@ -33,21 +35,3 @@ An AI that takes on work and answers for the result.
 `@Start a Session` opens that sitting and leaves a report to settle.
 `@Prepare an Agent` gives each `@Agent` its instructions on its first turn.
 `@End a Session` brings unfinished work to the attention of `@The User` before the sitting ends.
-
----
-
-## Allows
-
-"user-agent", "agents.md"
-
----
-
-## Watches
-
-"ai", "executor"
-
----
-
-## Forbids
-
-"agent", "subagent"

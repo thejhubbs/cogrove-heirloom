@@ -8,11 +8,11 @@ A `@System Term` helps a writer notice a choice they were about to leave to the 
 
 ### Researched Status
 
-High. We can reproduce both missed choices and needless rewrites.
+High. The same word can hide a consequential choice in one sentence and tell a reader enough in another.
 
 ### Understanding Status
 
-We know what earns an entry. When should we interrupt the writer?
+Can a writer recognize the distinction in time to use it, even when nobody asks for a review?
 
 ### Plan Status
 
@@ -24,7 +24,7 @@ Open
 
 ### Status Holds Until
 
-Try the same advice on a sentence that leaves a choice open and one that already says enough. Would the writer want it both times?
+Give a writer the usual preparation and a task that calls for a distinction under `@System Term Digest`. Does the writer recognize the choice before a reviewer prompts them?
 
 ---
 
@@ -38,7 +38,9 @@ Two readers can agree on what the writer has settled and what they are free to d
 
 Give the idea one English name and one entry in `@StigmergicAI` for all the `@Cultivar`s that use it. Gather the words and phrases a writer might reach for under `@System Term - Catch`. Follow with a case under `@System Term - Earns Its Place` that shows what two readers could do differently. Under `@System Term - Concepts`, offer the names the writer might mean or want to know about. Choose the most specific one that keeps the whole claim true.
 
-Would a reviewer ask an `@Agent` to rethink or rewrite the sentence because another reading changes the work or what counts as evidence? That is `@System Term - Earns Its Place - Rewrite Threshold`. One such case can earn an entry. It takes a separate decision to put a phrase under `@System Term - Forbids` and ask for a rewrite every time.
+Would a reviewer ask an `@Agent` to rethink or rewrite the sentence because another reading changes the work or what counts as evidence? That is `@System Term - Earns Its Place - Rewrite Threshold`. One such case can earn an entry. Whether a particular sentence would benefit from a rewrite depends on what a reader could do with it.
+
+`@The User` wants writers to encounter the advice while writing. `@Prose Standard - Naming a Concept - When a Word Leaves a Choice Open` leads to `@System Term Digest`. Both reviews are by request alone. `@Review System Terms in Prose` offers advice on the chosen text. `@Review a System Term` follows one idea across the `@Grove` when its uses need attention.
 
 `@The User` would leave a doubtful entry out until a fresh case brings it back. `@Bare Concept Names` asks how to catch a missing `@Concept Reference`. Each `@Concept` sets its own rules. When all a writer needs is a link, a more specific name or a reminder of the rule, a review can end with the correction.
 
@@ -70,17 +72,15 @@ Suppose “the program” has to protect its customers' information. Someone cal
 
 `Copy the notes manually.` An `@Agent` might write a little script to copy the notes without the usual importer. As far as `@The User` can tell, the work was entirely automatic. Perhaps they wanted to copy the notes themselves.
 
-`@Check for Forbidden Words` flags `manually`. It also flags `manual` in `Read the manual.` Both draw the same advice. Supply the `@Concept Reference` you meant or choose another word.
-
-Sometimes we have taken away a perfectly good word. Sometimes the writer has yet to make a decision. How could the advice help the writer tell the difference?
+At `6022c8d5` the same advice to supply a link or change a word came back for both `Copy the notes manually.` and `Read the manual.` What would the second instruction gain from a rewrite?
 
 `@Manual as a System Term - Earns Its Place` gives us two questions. Who should copy the notes? What would go wrong if we used the importer? If it drops italics, “Copy the notes and keep the italics” settles what matters and leaves the reader free to use the importer the day it is fixed.
 
-Now try “by hand”. `@Manual as a System Term - Watches` keeps the phrase where `@The User` does the work personally. In `@Router Standard - Route - Route Threshold` an `@Agent` does it. `@Sync a Remote Machine Skill - Completeness Condition` asks us to preserve every change made by hand on the server. If an `@Agent` made a fix there yesterday, does it stay?
+Now try “by hand”. Someone reading the phrase might expect `@The User` to do the work personally. In `@Router Standard - Route - Route Threshold` an `@Agent` does it. `@Sync a Remote Machine Skill - Completeness Condition` asks us to preserve every change made by hand on the server. `@Sync a Remote Machine - Promises - Nothing There Is Lost` covers edits by anyone. Would a reader of the instruction alone know to preserve a fix an `@Agent` made there yesterday?
 
 ### The Same Phrase Twice
 
-`For example, ask for example documents.` In a trial on ordinary prose, `@Check for Forbidden Words` flagged both occurrences of `for example`. The first introduces a suggestion. The second could ask for real submissions or invented samples. If we want to know what people have been sending us, one answer invents evidence.
+`For example, ask for example documents.` At `6022c8d5` the word check flagged both occurrences of `for example`. The first introduces a suggestion. The second could ask for real submissions or invented samples. If we want to know what people have been sending us, one answer invents evidence.
 
 `@Example as a System Term - Earns Its Place` gives the writer “cite an occurrence” and “construct a sample”. If we skipped the phrase to save the reviewer time, we would miss the second use. How could we bring that choice to the writer at the second occurrence alone?
 
@@ -88,7 +88,7 @@ Now try “by hand”. `@Manual as a System Term - Watches` keeps the phrase whe
 
 `@The User` points out that “the user” in product documentation often means a `@Visitor`. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it. Put `The user can change the password.` in a `@Promise Facet`. A reader could give every `@Visitor` that power. A writer could follow the spelling straight to `@The User` without ever asking who should get the button.
 
-`@User as a System Term - Watches` asks who would get access. `@Check for Forbidden Words` lets the sentence pass. How could the question reach the writer before they choose the link?
+`@User as a System Term - Earns Its Place` asks who would get access. How could the question reach the writer before they choose the link?
 
 ---
 
@@ -98,7 +98,7 @@ Start with `Copy the notes manually.` and `Read the manual.` Ask two readers wha
 
 Then let each reader write the next instruction. Could someone who sees only that instruction tell which `@Promise`s still apply?
 
-Try it again without the entry. If we settled the `@Promise` about customer information where both readers will find it, would we still need to watch both names? If we fixed every use of `manually` today, what would keep tomorrow's writer from making the same mistake?
+Try it again without the entry. If we settled the `@Promise` about customer information where both readers will find it, would a writer using either name still need the entry? If we fixed every use of `manually` today, what would keep tomorrow's writer from making the same mistake?
 
 ---
 
@@ -106,11 +106,11 @@ Try it again without the entry. If we settled the `@Promise` about customer info
 
 ### Can the Writer Find the Choice?
 
-`@Program as a System Term - Catch` lists “process” alongside “package”. Give either word to `@Review a System Term Py Script Wrapper` and `written` comes back false. `@Review a System Term Skill - Preparation - Learn What the Word Means Here` asks the reviewer to look through the entries for the word.
+`@Program as a System Term - Catch` lists “process” alongside “package”. `@Review a System Term Py Script Wrapper` can point from either word to that entry while listing uses of the word alone. What would lead a writer who has yet to hear of that entry to look there?
 
-At `3aba40d2`, `@System Term Py Module Wrapper - mdai_mentions` found “process” 65 times in the prose of 1,021 shared `@Mdai File`s. We left out `@System Term` and its entries, the cards in this investigation, the generated indexes and files with a `@Mdai Linter Standard - No-Lint Directive`. We read 59 as running programs, four as verbs and two as a series of steps. Could someone reviewing just this word find the entry without taking on a review of every word in it?
+At `3aba40d2`, `@System Term Py Module Wrapper - mdai_mentions` found “process” 65 times in the prose of 1,021 shared `@Mdai File`s. We left out `@System Term` and its entries, the cards in this investigation, the generated indexes and files with a `@Mdai Linter Standard - No-Lint Directive`. We read 59 as running programs, four as verbs and two as a series of steps. Which of those writers would gain anything by looking up the word?
 
-In a trial with `Book as a System Term.mdai`, `@Review a System Term Py Module Wrapper - list_mentions` found `Take the site offline.` and missed `Take the "site" offline.` In both cases stopping the `@GroveHost Program` can leave the pages of the `@GroveHost Site` visible. Can a review keep the spellings in a list of words intact and still find the instruction?
+In `Take the "site" offline.` the quotation marks can signal the name of a button or an instruction about the `@GroveHost Site`. `@Review a System Term Py Module Wrapper - list_mentions` leaves the spelling list alone and finds the instruction. Can the reviewer tell whether the exact wording matters?
 
 ### How Much Does the `@Promise` Cover?
 

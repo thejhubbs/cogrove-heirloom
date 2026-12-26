@@ -14,6 +14,8 @@ An idea given a name so people can refer to it and find what it governs.
 
 `Review the whole Quality Gate concept.` A search inside the `@Concept - Folder` of `@Quality Gate` finds `@CoGrove Gate` but misses `@Py Gate`. `@Py` files its contribution under a `@Concept Shell`. “Review every `@Instance` of `@Quality Gate` wherever it is filed” follows `@Concept - Reach` across `@Cultivar`s.
 
+An idea can stay an idea until a writer needs to refer to it by name. Where the name already exists, keep its spelling in the form the reader needs. A flag such as `--parent-concept`, a key such as `concept_kind` and a path through `Subconcepts/` can all lead to the same work.
+
 ---
 
 ## `@Concept`s
@@ -28,21 +30,3 @@ An idea given a name so people can refer to it and find what it governs.
 `@Concept - Name`, where it is the name one goes by.
 `@Concept - Reach`, where it is all that one governs, wherever that sits.
 `@Variant - Family`, where it is a parent and each `@Variant` beneath it, as a chain or a graph.
-
----
-
-## Allows
-
-`concept`, the `@Concept - Programmatic Name`, in code: a name, a key, an argument or a flag, as `concept_kind`, `parent_concept`, `--parent-concept` and the class `Concept`, which is an entry of `@Concept Py Module Wrapper` as well. `Concept/`, `Concept Shell/` and `Subconcepts/` in a path, and `<Concept>` as a placeholder.
-"--parent-concept concept", "--parent-concept"
-
-The word inside a `@Concept - Name`, written as its `@Concept Reference`, as `@Rename a Concept` and `@Review a Concept Name`, and inside a name that a test makes up for a fixture.
-
-An idea the writer has no reason to give a name of its own.
-"idea"
-
----
-
-## Forbids
-
-"concept", "notion"

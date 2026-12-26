@@ -1,0 +1,36 @@
+# Review System Terms in Prose Skill Wrapper
+
+A second reading for ambiguity in a draft or in work already written.
+
+---
+
+## Use
+
+```
+`@Review System Terms in Prose Skill`
+Text: <Text>
+```
+
+---
+
+## Arguments Table
+
+### Text
+
+#### Description
+
+The passage or body of work the writer wants advice on. A `@Concept Reference` or a path can identify the text.
+
+#### Required
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` with suggested wording. The work will be left as the writer supplied it.
+
+---
+
+## `@Promise`
+
+The writer will be shown where different readings could change the work and which choices the reader can safely keep.

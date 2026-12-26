@@ -2,20 +2,6 @@ import mdai_file_py_module
 import mdai_linter_py_module
 
 
-def test_a_misplaced_word_is_an_error_on_the_file_of_its_system_term() -> None:
-	document = mdai_file_py_module.MdaiFile.from_text(
-		'# Book as a System Term\n\n---\n\n## Catch\n\n"book", "tome"\n\n---\n\n'
-		'## Watches\n\n"tome"\n\n---\n\n## Forbids\n\n"book", "tome"\n'
-	)
-	system_probe_record = {"concept_kind": "instance", "facet": "promise_facet", "parent_concept": "System Term"}
-	findings = mdai_linter_py_module._system_term_findings(system_probe_record, document=document)
-	assert [(finding["code"], finding["severity"], finding["message"]) for finding in findings] == [
-		("system-term-word-misplaced", "error", '"tome" is listed under Watches and under Forbids'),
-	]
-	other = {"mdai_file_title": "Notes", "parent_concept": "Concept"}
-	assert mdai_linter_py_module._system_term_findings(other, document=document) == []
-
-
 def _grove_version_control_context() -> mdai_file_py_module.MdaiResolutionContext:
 	path = mdai_file_py_module.MdaiFile.from_stem("Grove Version Control").path
 	return mdai_file_py_module.MdaiResolutionContext(

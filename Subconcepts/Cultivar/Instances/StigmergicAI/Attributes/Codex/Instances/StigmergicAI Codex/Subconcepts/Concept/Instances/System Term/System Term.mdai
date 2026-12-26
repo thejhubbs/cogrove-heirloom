@@ -10,15 +10,15 @@ When writers need help deciding what they mean by a familiar expression, `@Stigm
 
 When an entry makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`.
 
-Each time `@Check for Forbidden Words` checks a change, it gathers the forbidden uses from every filed `@Instance`.
+A writer can consult `@System Term Digest` while drafting. When `@The User` asks for advice on a passage, `@Review System Terms in Prose Skill Wrapper` covers the writing they chose. When they ask to follow one idea throughout the `@Grove`, `@Review a System Term Skill Wrapper` covers all its uses.
+
+Both reviews run only at the request of `@The User`.
 
 ---
 
 ## Bare Use
 
-A word is bare if it is neither part of a `@Concept Reference` nor used as `## Allows` prescribes.
-
-A bare word leaves the reader guessing whether the writer meant a `@Concept` or used the word in its ordinary sense. Renaming a `@Concept` neither updates bare mentions nor flags them. One bare mention can lead to more because an `@Agent` tends to copy the wording it reads.
+A writer can mean a `@Concept` and leave its name in ordinary text. `@Rename a Concept` will miss that use. A reader following `@Prose Standard - Naming a Concept` can tell a missing link from an ordinary word only by reading the sentence.
 
 ---
 
@@ -58,7 +58,7 @@ The `@Mdai Definition` says in ordinary English what a writer might be trying to
 
 `## Catch` lists the chosen word and the other words and phrases a writer might naturally use to express the same idea. A writer can add a word before anyone uses it in the `@Grove`.
 
-The same word can lead to several entries when each idea meets the `### Rewrite Threshold` on its own.
+The same word can lead to several entries when each idea meets the `### Rewrite Threshold` on its own. Finding the word gives a reviewer a place to look. The sentence may already say enough.
 
 ### `@Example Block`
 
@@ -74,7 +74,7 @@ In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
 
 ## Earns Its Place
 
-A `@System Term` passes on a distinction a writer could easily miss. After `## Catch`, the entry shows how two readers could act on the same words, what difference it would make and how a writer could settle the choice. Use a case the next reader can check against the work.
+A `@System Term` passes on a distinction a writer could easily miss. After `## Catch`, the entry shows how two readers could act on the same words, what difference it would make and how a writer could settle the choice. Use a case the next reader can check against the work. Where the wording already leaves the right choice to the reader, show why it can stand.
 
 ### Rewrite Threshold
 
@@ -108,74 +108,3 @@ In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
 `@<Book>`, where the rule holds for every copy of a work.
 `@<Library Copy>`, where it matters which one a reader borrowed.
 ```
-
----
-
-## Allows
-
-`@Prose Standard - Naming a Concept - A Name in Ordinary English` covers an unrelated meaning. A particular case earns a line under `## Allows` when a writer needs to preserve a phrase or would benefit from knowing a clearer way to say it.
-
-### `@Example Block`
-
-A library labels a button “Book a room”. Directions that tell a reader which button to press need the exact label. In `@<Book as a System Term>`, a writer can keep the label and suggest “reserve a room” for the action.
-
-```
-## Allows
-
-The label on the button.
-"Book a room"
-
-“Reserve a room” for the action.
-```
-
----
-
-## Watches
-
-Whether a watched use is appropriate depends on the sentence. Listing a use under `## Watches` means a reviewer has confirmed that each mention fits its context.
-
-### `@Example Block`
-
-`@<Book as a System Term>` watches "writing". A writer can say "writing a letter" but should avoid calling a `@<Book>` "the writing".
-
-### Review
-
-During `@Review a System Term`, the reviewer decides whether to keep or change each watched mention.
-
-#### Claim It
-
-Keep the mention if the wording matters enough to review again.
-
-#### Change It
-
-If the use is not worth reviewing again, change the mention.
-
----
-
-## Forbids
-
-`## Forbids` lists uses that always need rewording. During `@Review a System Term`, the reviewer rewords each forbidden use without consulting `@The User`. `@Check for Forbidden Words` flags each bare mention of a forbidden word in the prose of a changed `@Mdai File`.
-
-### `@Example Block`
-
-In `@<Book as a System Term>`, "novel" is forbidden, because every use of it has a valid synonym.
-
-```
-## Allows
-
-"new" or "innovative", in place of "novel".
-
----
-
-## Forbids
-
-"novel"
-```
-
----
-
-## Unresolved
-
-Listing a word under `## Allows`, `## Watches` or `## Forbids` means someone has decided how to treat it. A word listed only under `## Catch` remains `## Unresolved`.
-
-The reviewer treats an unresolved word like a watched word while sorting out its different meanings.

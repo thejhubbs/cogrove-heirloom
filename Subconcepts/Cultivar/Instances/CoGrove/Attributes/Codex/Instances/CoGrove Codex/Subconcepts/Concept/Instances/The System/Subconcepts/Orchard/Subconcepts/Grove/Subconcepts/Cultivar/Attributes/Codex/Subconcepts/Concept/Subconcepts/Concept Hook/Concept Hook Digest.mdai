@@ -30,4 +30,4 @@ Could the `@Concept Hook - Provider` still do the job it promised if nobody cont
 
 `@Delete a Grove` still deletes the `@Grove` when nobody needs to clean up. A `@Concept` that does need to clean up uses a `@Heading Hook`.
 
-With no `@Instance` of `@Quality Gate`, there are no `@Quality Gate - Check`s to run. With no `@Instance` of `@System Term`, `@Check for Forbidden Words` has no words to flag. In each case the `@Instance Hook` lets the contributors define the work itself.
+With no `@Instance` of `@Quality Gate`, there are no `@Quality Gate - Check`s to run. The `@Instance Hook` lets the contributors define the work itself.

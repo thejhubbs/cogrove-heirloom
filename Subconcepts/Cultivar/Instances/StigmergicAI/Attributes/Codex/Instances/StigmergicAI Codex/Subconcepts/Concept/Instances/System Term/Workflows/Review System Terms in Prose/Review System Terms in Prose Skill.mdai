@@ -1,0 +1,56 @@
+# Review System Terms in Prose Skill
+
+---
+
+## Use
+
+```
+`@Review System Terms in Prose Skill`
+Text: <Text>
+```
+
+---
+
+## Arguments Table
+
+### Text
+
+#### Description
+
+Read the supplied passage or the writing named by the caller. Use the surrounding work to understand it. Keep the review within the requested text.
+
+#### Required
+
+---
+
+## Goal
+
+Help the writer see where two readers could disagree about what the writer has settled.
+
+---
+
+## Preparation
+
+Read the text as someone about to act on it. Learn from the work what the reader needs to decide and what would count as success. `@System Term Digest` gives a few places a familiar expression can hide a choice. Look for the expression under `@System Term - Catch` when an entry might help.
+
+---
+
+## The Steps
+
+### Show the Difference
+
+For each consequential ambiguity, quote the words and show what each reading would lead someone to do or accept as evidence. A `@Concept Reference` can hide a choice as easily as a plain word can.
+
+Suggest the smallest change that settles what the work already establishes. When the intent is still open, give the writer the question and show how the wording depends on the answer. Leave the text untouched.
+
+---
+
+## Completeness Condition
+
+The writer can tell why each suggestion matters. Every proposed revision keeps the freedom the writer meant the reader to have. When the passage already says enough, say so.
+
+---
+
+## Returns
+
+`@AI Chat - Report`
