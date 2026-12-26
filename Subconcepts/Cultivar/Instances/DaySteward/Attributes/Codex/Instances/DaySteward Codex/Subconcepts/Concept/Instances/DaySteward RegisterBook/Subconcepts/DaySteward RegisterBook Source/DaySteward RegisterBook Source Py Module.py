@@ -47,7 +47,7 @@ def records() -> list[dict]:
 		{"name": system_probe_record["concept"], "kind": system_probe_record["parent_concept"], "path": system_probe_record["path"]}
 		for system_probe_record in scanned
 		if system_probe_record["concept_kind"] == "artifact"
-		and system_probe_record["facet"] == "spec"
+		and system_probe_record["facet"] == "promise_facet"
 		and system_probe_record["parent_concept"] in kinds
 	]
 	return sorted(found, key=lambda record: record["name"].casefold())
@@ -79,7 +79,7 @@ def registerbook(record: dict) -> str | None:
 		for system_probe_record in artifact_history_py_module.records()
 		if system_probe_record["concept_kind"] == "variant"
 		and system_probe_record["parent_concept"] == _REGISTERBOOK
-		and system_probe_record["facet"] == "spec"
+		and system_probe_record["facet"] == "promise_facet"
 	)
 	doc = _document(record)
 	fed = [name for name in names if doc.get_mdai_heading(f"{name}{_PREFERENCES}", required=False) is not None]

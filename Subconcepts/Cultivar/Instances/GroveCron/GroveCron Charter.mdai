@@ -1,0 +1,27 @@
+# GroveCron Charter
+
+---
+
+## Framing
+
+Recurring work still has to happen when nobody remembers to start it. Building timing into each task makes its cadence hard to see, change or control as a whole.
+
+Each task declares how often it should run. `@GroveCron` keeps that cadence by the clock of the `@Machine` hosting the `@Grove`.
+
+---
+
+## Minimum Working State
+
+`@The User` can run the recurring work of one `@Grove - Primary` independently of every other copy.
+
+---
+
+## Production
+
+Once you declare recurring work, you can trust each copy with `@GroveCron` turned on to run it by its own host’s clock. You can tell which jobs ran there, which fell behind and what went wrong. Every `@Concept` can use the same scheduler.
+
+---
+
+## Dream
+
+A `@Concept` declares its rhythm where the work lives and `@GroveCron` quietly keeps it. Whoever relies on the work can see when it runs without having to tend the scheduler.

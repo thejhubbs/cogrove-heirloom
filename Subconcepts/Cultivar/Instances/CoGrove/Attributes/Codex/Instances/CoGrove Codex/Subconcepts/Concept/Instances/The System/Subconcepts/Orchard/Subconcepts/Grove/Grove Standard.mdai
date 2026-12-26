@@ -4,11 +4,11 @@
 
 ## Named Files
 
-At the `@Folder - Root`, `<Name>.mdai` holds the `@Spec` of the application. Its `@Mdai File Title` is the `@Grove - Name`. It says what the application is for, names its `@Grove Maturity` and gives its promises under Promises. The optional `<Name> Charter.mdai` beside it holds its `@Grove Charter`.
+At the `@Folder - Root`, `<Name>.mdai` holds the `@Promise Facet` of the application. Its `@Mdai File Title` is the `@Grove - Name`. It says what the application is for, names its `@Grove Maturity` and gives its `@Promise`s under `@Readme File Template - Format - Promises`. The optional `<Name> Charter.mdai` beside it holds its `@Grove Charter`.
 
-When choosing the name, check that each of these files has a stem of its own among the other files in this `@Grove`. A `@Concept Reference` to the application names its `@Spec` in this copy.
+When choosing the name, check that each of these files has a stem of its own among the other files in this `@Grove`. A `@Concept Reference` to the application names its `@Promise Facet` in this copy.
 
-`@Grove - Assets Table` names the `@Spec` under Application and the `@Charter` under Application Charter only where there is one. These paths travel with the application. A `@Work Grove` reads the same names as the `@Grove - Primary`.
+`@Grove - Assets Table` names the `@Promise Facet` under Application and the `@Charter` under Application Charter only where there is one. These paths travel with the application. A `@Work Grove` reads the same names as the `@Grove - Primary`.
 
 ---
 
@@ -18,19 +18,19 @@ When choosing the name, check that each of these files has a stem of its own amo
 
 ### Top
 
-The `@Spec` under `## Named Files` is the highest authority on the `@Grove`.
+The `@Promise Facet` under `## Named Files` is the highest authority on the `@Grove`.
 
 ### Secondary Authority
 
 A part at this level applies to the whole `@Grove`, whatever the `@Grove` is for.
 
-An optional `@Grove Charter` expands the `@Spec` into what the `@Grove` is meant to become, read at each `@Horizon` altitude.
+An optional `@Grove Charter` expands the `@Promise Facet` into what the `@Grove` is meant to become, read at each `@Horizon` altitude.
 
 Each `@Cultivar` that the `@Grove` stands on gives it a way of working, such as how its files are shaped or how its recurring work is run. Every other part of the `@Grove` works that way too.
 
 ### Content
 
-Each `@Cultivar` that does what the `@Spec` says the `@Grove` is for, with each `@Artifact` that fits it to this `@Grove`.
+Each `@Cultivar` that does what the `@Promise Facet` says the `@Grove` is for, with each `@Artifact` that fits it to this `@Grove`.
 
 What the `@Grove` uses a `@Cultivar` for settles its level, and where the `@Cultivar` came from does not. A `@Cultivar` made for one `@Grove` is nearly always here. One that the `@Heirloom` ships is here when it does what the `@Grove` is for, and at `### Secondary Authority` in a `@Grove` that only stands on it.
 

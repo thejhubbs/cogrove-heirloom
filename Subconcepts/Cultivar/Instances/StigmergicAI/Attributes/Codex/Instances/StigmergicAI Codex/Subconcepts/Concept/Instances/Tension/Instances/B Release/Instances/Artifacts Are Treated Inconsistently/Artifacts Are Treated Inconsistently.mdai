@@ -1,0 +1,67 @@
+# Artifacts Are Treated Inconsistently
+
+A separate commit history is the only difference between an `@Artifact` and an `@Instance`.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+`@Artifact Standard - Private` puts limits on where an `@Artifact` can go and what a writer can use from it in shared work.
+
+### Understanding Status
+
+High
+
+A public address and a personal note can share a commit history. Keeping that history separate says nothing about who can read either file.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Test each choice that turns on a file being an `@Artifact` against the `## Missing Promise`. Where the work needs a further guarantee, identify what would go wrong without it and where that `@Promise` belongs.
+
+---
+
+## Missing `@Promise`
+
+An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only difference is that its commits go to a separate `@Version Control Repository`.
+
+---
+
+## Truths
+
+### What Goes Into the Shared History
+
+`@The User` can leave a file out of the shared history of the `@Grove` and still use it in the work.
+
+### A History for What Stays Out
+
+`@The User` can commit changes to that file, follow its history and restore an earlier version.
+
+---
+
+## The Collision
+
+Under `@Version Control Repository - Private History`, two repositories can keep files in the same folder. Cloning the first leaves the second behind. `@Artifact History` goes further and promises that the second repository never leaves its `@Machine`.
+
+Suppose `@The User` copies the second repository to another `@Machine` too. The histories are still separate. Would a backup of the first `@Machine` still be the only way to recover an `@Artifact` after a disk failure, as `@Grove Access - Way Back` says?
+
+The extension ID under `@Codex Harness - IDE Extension` is public. Whether a particular copy needs that extension depends on the files in that copy. `@An Artifact Changes Shared Dependencies` asks what everyone else should have to install.
+
+What can a reader infer from the separate history alone? Which guarantees have to come from the `@Concept` that uses the file?
+
+---
+
+## Checks
+
+Suppose `@The User` copies the `@Artifact` that holds a grant to another `@Machine`. Can an `@Agent` tell from `@AI Risk Acceptance - Acceptance - Reach` whether the grant applies there? What would the `@Agent` have to assume about how the file got there?

@@ -1,0 +1,41 @@
+# GroveCron Digest
+
+---
+
+## `@GroveCron`
+
+`@GroveCron` runs a `@Grove`'s recurring work by the clock of the `@Machine` that hosts the `@Grove`. Each copy has its own switch and run history.
+
+`@GroveCron` is made for work that can tolerate a late, skipped, or failed run.
+
+### A `@Cron Schedule` Lives Beside Its Work
+
+To schedule work on a `@Machine`, write how often it should run in a `@Cron Schedule` `@Facet` on any `@Concept`.
+
+`@GroveCron` can run any `@Py Script` with the arguments its `@Cron Schedule` specifies.
+
+### `@GroveCron Switch` Controls Per `@Grove`
+
+Only a `@Grove - Primary` can turn on `@GroveCron Switch`. While the switch is on, the `@Operating System` starts a `@GroveCron Tick` each minute for that copy.
+
+### The `@GroveCron Tick` Is The Minute Manager
+
+Each `@GroveCron Tick` finds every `@Cron Schedule`, runs each one that's due, and writes the results to `@Cron Run`.
+
+#### Missed Runs Become One
+
+Each `@Cron Schedule` that missed runs while the `@GroveCron Switch` was off or the `@Machine` was asleep makes up for them all with one late run at the next tick.
+
+### `@Cron Run` Manages Across `@GroveCron Tick`s
+
+`@Cron Run` stores details of each `@Cron Schedule`'s latest run in a `@GroveDb Table`.
+
+#### Coordinating Overlap
+
+A tick lasts until its jobs finish, so when a job runs long, the next minute's tick starts while the first tick is still running.
+
+Ticks use `@Cron Run` to skip a `@Cron Schedule` that's still running. If two ticks try to start the same job at once, only one succeeds.
+
+### `@GroveCron Status` Reports What Goes Wrong
+
+`@GroveCron Status` checks the `@GroveCron Switch` and compares each `@Cron Schedule` with its entry in `@Cron Run`. `@GroveCron Status` shows whether ticks are arriving, how each schedule's last run went, and which schedules are overdue or stuck.

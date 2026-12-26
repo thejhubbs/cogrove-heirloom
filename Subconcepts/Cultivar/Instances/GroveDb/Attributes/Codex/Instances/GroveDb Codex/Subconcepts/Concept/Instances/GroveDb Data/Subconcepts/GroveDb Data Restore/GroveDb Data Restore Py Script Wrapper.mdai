@@ -1,0 +1,44 @@
+# GroveDb Data Restore Py Script Wrapper
+
+Restore a snapshot to `grovedb.db` in this copy of the `@Grove`.
+
+---
+
+## Use
+
+```
+pycli grovedb_data_restore_py_script
+	--snapshot <Snapshot name or path>
+```
+
+---
+
+## Arguments Table
+
+### snapshot
+
+#### Description
+
+A filename in `.snapshots/` beside this copy’s `grovedb.db`, or the full path to a snapshot.
+
+#### Required
+
+#### Type
+
+str
+
+---
+
+## Returns
+
+### restore_data
+
+`{"status": "ok", "restored_from": "...", "safety_snapshot": "..."}`
+
+---
+
+## Invocation
+
+```
+pycli grovedb_data_restore_py_script --snapshot grovedb-20261030.db
+```

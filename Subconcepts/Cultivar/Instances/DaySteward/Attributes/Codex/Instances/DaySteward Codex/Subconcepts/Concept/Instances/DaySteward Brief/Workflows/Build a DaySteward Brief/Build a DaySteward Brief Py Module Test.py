@@ -15,9 +15,9 @@ import build_a_daysteward_brief_py_script
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import insert_a_daysteward_event_py_module
-import localdb_connection_py_module
-import localdb_insert_py_module
-import localdb_migrate_py_module
+import grovedb_connection_py_module
+import grovedb_insert_py_module
+import grovedb_migrate_py_module
 import update_a_daysteward_event_py_module
 from mdai_file_py_module import MdaiFile
 
@@ -40,7 +40,7 @@ _REAL_BRIEF_PATH = build_a_daysteward_brief_py_module._brief_path
 
 @cache
 def _schemas() -> dict[str, dict]:
-	held = localdb_connection_py_module.collect_database_table_metadata()
+	held = grovedb_connection_py_module.collect_database_table_metadata()
 	return {
 		database_table: held[database_table]
 		for database_table in (daysteward_event_py_module.DATABASE_TABLE, REMINDER_DATABASE_TABLE)
@@ -50,9 +50,9 @@ def _schemas() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def grove(tmp_path, monkeypatch) -> dict:
 	schemas = _schemas()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
-	localdb_migrate_py_module.migrate()
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
+	grovedb_migrate_py_module.migrate()
 	version_control_repository_py_module.start_repository("dev", root=tmp_path)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	held = {"now": NOW, "root": tmp_path, "sources": [], "matters": []}
@@ -69,7 +69,7 @@ def _event(title: str, *, starts_at: str, **values) -> dict:
 
 
 def _reminder(title: str, *, fires_at: str, **values) -> None:
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=REMINDER_DATABASE_TABLE, row_dict={"title": title, "fires_at": fires_at, **values}
 	)
 
@@ -98,7 +98,7 @@ def _matter(grove: dict, *, name: str, body: str | None, parent: str = "DayStewa
 			"concept": name,
 			"concept_kind": "artifact",
 			"parent_concept": parent,
-			"facet": "spec",
+			"facet": "promise_facet",
 			"path": rel,
 		}
 	)

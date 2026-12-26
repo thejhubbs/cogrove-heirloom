@@ -14,6 +14,20 @@ A high or critical advisory with no fixed release to move to would hold the gate
 
 ---
 
+## Assets Table
+
+### Signature Reader
+
+#### Path
+
+`read-signatures.mjs`
+
+#### Description
+
+Node reads the public declarations in the selected TypeScript files and compares the spelling of types and defaults with the `@Ts Module Wrapper`.
+
+---
+
 ## Depends On
 
 `@Dependency - Provides a Heading Hook - Depends On`

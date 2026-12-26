@@ -6,15 +6,15 @@ The `@Py Module` of a `@Web Builder Site` that a `@Grove` keeps as its own, with
 
 ## `@Py Module`
 
-The `@Web Builder Site` shows each card of the backlog. It keeps a guest book: a page shows each entry, and a form adds one, to the `@Database Table` the `@LocalDb Table` of `@<Guest Book Entry>` declares.
+The `@Web Builder Site` shows each card of the backlog. It keeps a guest book: a page shows each entry, and a form adds one, to the `@Database Table` the `@GroveDb Table` of `@<Guest Book Entry>` declares.
 
 ```python
 from datetime import datetime
 
 import py_bootstrap  # noqa: F401
 
-import localdb_get_list_py_module
-import localdb_insert_py_module
+import grovedb_get_list_py_module
+import grovedb_insert_py_module
 import system_probe_py_module
 from web_builder_route_server_py_module import RouteRefusal
 
@@ -22,7 +22,7 @@ _DATABASE_TABLE = "guest_book_entry"
 
 
 def get_backlog(request: dict) -> dict:
-	cards = system_probe_py_module.probe_system(parent_concept="Backlog Item", concept_kind=["instance"], facet=["spec"])
+	cards = system_probe_py_module.probe_system(parent_concept="Backlog Item", concept_kind=["instance"], facet=["promise_facet"])
 	return {
 		"cards": [
 			{"name": card["concept"], "definition": card["definition"]}
@@ -32,7 +32,7 @@ def get_backlog(request: dict) -> dict:
 
 
 def get_entries(request: dict) -> dict:
-	rows = localdb_get_list_py_module.get_list(
+	rows = grovedb_get_list_py_module.get_list(
 		database_table=_DATABASE_TABLE,
 		order_by={"column": "written_at", "direction": "DESC"},
 		limit=50,
@@ -50,7 +50,7 @@ def post_entry(request: dict) -> dict:
 	entry = str(request.get("entry", "")).strip()
 	if not name or not entry:
 		raise RouteRefusal("An entry takes a name and a few words.")
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=_DATABASE_TABLE,
 		row_dict={
 			"name": name,

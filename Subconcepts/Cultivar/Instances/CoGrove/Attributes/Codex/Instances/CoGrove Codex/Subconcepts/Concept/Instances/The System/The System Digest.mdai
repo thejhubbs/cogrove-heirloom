@@ -16,7 +16,7 @@ Each `@Grove` has a `@Cultivar - Ecosystem` of its own. Each `@Cultivar` sits al
 
 Nearly everything about `@The System` is written as `@Prose` in `.mdai` files. Each `@Code File` sits alongside the `.mdai` files.
 
-Each `@Concept` has a `@Folder` of its own. The `@Spec` tells the reader what the `@Concept` is and what it promises. The `@Facet` of each file beside the `@Spec` tells the reader which part of the `@Concept` the file holds.
+Each `@Concept` has a `@Folder` of its own. Open the file named for the `@Concept` to read its `@Promise Facet`. It gives the `@Promise`s of the whole. The `@Facet` of each file beside it tells the reader which part of the `@Concept` the file holds.
 
 The more closely someone works with a `@Concept`, the more of its `@Concept - Folder` they read. `@Facet Digest - Finding Information` helps a reader choose which file to open first.
 
@@ -32,11 +32,11 @@ To find a file by its stem, run `pycli system_probe_py_script --name-glob "<Stem
 
 `@Prepare an Agent` gives you enough to find your way around, but the work itself takes more reading. Read and search freely without asking anyone first. Read more files than you think you need.
 
-Before working with a `@Cultivar`, read its `@Spec` and any `@Charter` and `@Cultivar - Instance Digest` it carries. Start with what the package is for and how it serves this application.
+Before working with a `@Cultivar`, read its `@Promise Facet` and any `@Charter` and `@Cultivar - Instance Digest` it carries. Start with what the package is for and how it serves this application.
 
 Before changing a file, read the other files in its `@Concept - Folder`.
 
-Then find the `@Facet` of the file you plan to change. Read the `@Spec` of that `@Facet` and the files beside the `@Spec` to learn how to write a file of that kind.
+Then find the `@Facet` of the file you plan to change. Read the `@Promise Facet` of that `@Facet` and the files beside the `@Promise Facet` to learn how to write a file of that kind.
 
 ---
 
@@ -115,4 +115,4 @@ pycli assemble_files_py_script <input>[#deep|#shallow]
 
 ### `@Quality Gate`
 
-`pycli quality_gate_py_script` runs every `@Quality Gate - Check` of each filed `@Instance` and reports the file and line of each `@Quality Gate - Finding`. Add `--tier fast` to run only the `@Quality Gate - Check`s that take little enough time to run after every save.
+`pycli quality_gate_py_script` runs every `@Quality Gate - Check` of each filed `@Instance` and reports the file and line of each `@Quality Gate - Finding`. Add `--tier fast` to run only the `@Quality Gate - Check`s that take little enough time to run after every commit.

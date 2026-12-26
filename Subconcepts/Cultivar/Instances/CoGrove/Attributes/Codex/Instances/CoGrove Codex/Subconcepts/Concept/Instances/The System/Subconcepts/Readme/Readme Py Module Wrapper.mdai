@@ -12,7 +12,7 @@ import readme_py_module
 
 ## application_path
 
-Find the `@Spec` named by `@Grove - Assets Table - Application - Path` in this copy of the `@Grove`.
+Find the `@Promise Facet` named by `@Grove - Assets Table - Application - Path` in this copy of the `@Grove`.
 
 ### Use
 
@@ -28,7 +28,7 @@ application_path(
 
 ##### Description
 
-The `@Spec` of the `@Grove` to read, such as the one at the last commit. Omit it to use the file in the folder.
+The `@Promise Facet` of the `@Grove` to read, such as the one at the last commit. Omit it to use the file in the folder.
 
 ##### Type
 

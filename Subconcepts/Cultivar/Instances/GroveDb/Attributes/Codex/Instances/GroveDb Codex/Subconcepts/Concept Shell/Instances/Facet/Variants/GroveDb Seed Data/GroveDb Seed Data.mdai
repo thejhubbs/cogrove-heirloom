@@ -1,0 +1,33 @@
+# GroveDb Seed Data
+
+How to seed a `@Database Table` of `@GroveDb`.
+
+---
+
+## Authority
+
+`@Facet Standard - Hierarchy - Content`
+
+---
+
+## Summary
+
+Each seed file is a JSON array of objects, applied by `@GroveDb Seed`. Every key names a column the `@GroveDb Table` declares.
+
+---
+
+## Values
+
+`null` stores NULL. `integer` columns and `id` take whole numbers only. `bool` columns take `true` / `false` or `1` / `0`, stored as `1` / `0`. A non-string value in a `string` column is stored as its JSON text.
+
+---
+
+## Default Values
+
+Omitted columns receive the `default` from the `@GroveDb Table` when declared.
+
+---
+
+## Ids
+
+Seeds may or may not include an `id` column.

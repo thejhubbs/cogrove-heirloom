@@ -1,9 +1,0 @@
-# Local Cron Runtime
-
-The three parts of `@Local Cron` that do its work: `@Local Cron Tick` fires each task that is due, `@Local Cron Status` reports how each one went, and `@Local Cron Switch` turns all of it on or off.
-
----
-
-## Summary
-
-`@Local Cron Runtime` is the consumer of the `@Cron Schedule` contract and the only writer of `cron_run`, the `@Database Table` of `@Cron Run`. It owns no `@Py Module` or `@Py Script` of its own; the work lives in its Subconcepts.

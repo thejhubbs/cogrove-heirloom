@@ -30,7 +30,7 @@ A `@DaySteward RegisterBook` keeps one kind of information, such as messages, an
 
 ### `@Sync DaySteward RegisterBooks` Only Reads
 
-A sync brings in new messages and events without changing their sources. `@Local Cron` starts each sync while the `@Local Cron Switch` is on.
+A sync brings in new messages and events without changing their sources. `@GroveCron` starts each sync while the `@GroveCron Switch` is on.
 
 ### What `@The User` Sees
 

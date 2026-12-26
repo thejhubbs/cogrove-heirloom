@@ -1,0 +1,43 @@
+# Check as a System Term
+
+A test of whether something meets a requirement.
+
+---
+
+## Catch
+
+"check", "test", "verify", "validate"
+
+---
+
+## Earns Its Place
+
+`Test the update.` An `@Executable Test` gives the next developer a way to catch the same fault. It can pass while the server still runs the old version. To verify what reached the server, `@Sync a Remote Machine Skill - The Steps - Verify the Deployment` asks the reader to try each affected feature on the `@Remote Machine`.
+
+---
+
+## `@Concept`s
+
+`@Workflow Standard - Verb Table - Check` gives the verb for an action that reports pass or fail.
+`@Check a Grove` reports what a `@Grove` needs to work.
+`@Quality Gate - Check` tests one rule.
+`@Quality Gate` gives the verdict across all the rules it tests.
+`@Remote Quality Gate` runs those tests on the `@Remote Repository`.
+`@Forge Check` reads the host's result for a particular change.
+`@Linter` reports where files break rules it can check mechanically.
+
+`@Executable Test` lets someone run the same case again and see a wrong result fail.
+`@AI Worldview Tenet - Test` gives a reader a question to judge the work by.
+`@New Cultivar Form Standard - Outside Interfaces - Tested` calls for a trial with the outside system on a real `@Machine`.
+
+---
+
+## Allows
+
+The verb, and the name of a step `@Check a Grove` takes.
+
+---
+
+## Watches
+
+A check the host runs outside `@Remote Quality Gate`.

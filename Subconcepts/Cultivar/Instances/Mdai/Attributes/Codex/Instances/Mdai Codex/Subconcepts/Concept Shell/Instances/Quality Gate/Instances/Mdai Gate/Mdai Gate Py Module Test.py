@@ -41,7 +41,7 @@ def test_a_hyphenated_stem_and_each_graph_and_shell_problem_name_their_files() -
 	payload = _payload(
 		hyphenated_stems={"Book-End": {"Store": ["Store/Book-End.mdai"]}},
 		concept_graph_problems=[{"sentence": "declared twice", "paths": ["Store/Shelf.mdai"]}],
-		concept_shell_problems=[{"sentence": "no spec", "paths": ["Store/Cart.mdai"]}],
+		concept_shell_problems=[{"sentence": "missing `@Promise Facet`", "paths": ["Store/Cart.mdai"]}],
 	)
 	assert [(finding.path, finding.code, finding.severity) for finding in mdai_gate_py_module._findings(payload)] == [
 		("Store/Book-End.mdai", "ecosystem-stem-hyphenated", "error"),

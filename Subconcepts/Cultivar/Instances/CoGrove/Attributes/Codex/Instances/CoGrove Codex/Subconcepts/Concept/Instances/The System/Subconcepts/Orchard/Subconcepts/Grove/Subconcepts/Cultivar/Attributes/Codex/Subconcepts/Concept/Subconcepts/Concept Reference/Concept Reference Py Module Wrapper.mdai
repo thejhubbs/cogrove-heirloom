@@ -339,7 +339,7 @@ dict[str, dict[str, list[str]]]
 
 ## hyphenated_stems
 
-No-dash check across the `@Cultivar - Ecosystem`: every `@Spec` stem containing a hyphen, keyed by `@Cultivar` then paths.
+No-dash check across the `@Cultivar - Ecosystem`: every `@Promise Facet` stem containing a hyphen, keyed by `@Cultivar` then paths.
 
 ### Use
 

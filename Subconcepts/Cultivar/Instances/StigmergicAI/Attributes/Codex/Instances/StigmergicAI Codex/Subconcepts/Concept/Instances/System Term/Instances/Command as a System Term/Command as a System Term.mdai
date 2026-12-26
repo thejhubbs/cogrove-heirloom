@@ -1,0 +1,47 @@
+# Command as a System Term
+
+What someone types to tell a shell or another program what to run.
+
+---
+
+## Catch
+
+"command", "subcommand"
+
+---
+
+## Earns Its Place
+
+`Copy the command into the schedule.` The shell takes `pycli grovedb_data_backup_py_script`. Neither that whole line nor `pycli` alone names a job that `@GroveCron Tick` can start. Put only `grovedb_data_backup_py_script` under `@Cron Schedule - File Format - py_cli_command` and any arguments under `@Cron Schedule - File Format - args`.
+
+---
+
+## `@Concept`s
+
+`@Command`, where it is what a shell runs by the word typed for it, as `pip`, `caddy` or `pycli`.
+`@Dependency - Commands`, where it is one that a file declares, and that `@Check a Grove` asks for its version.
+`@Command - Line`, where it is all a shell is given to run once, or what such a line holds: its length, its arguments, a flag of it.
+`@Command - Run`, where a file asks for a `@Command - Line` to be run, or speaks of one run.
+`@Command - Package`, where it is what installs a `@Command` on one `@Operating System`.
+`@Py CLI - Command`, where it is the word after `pycli`, which names a `@Py Script` or a `@Py Service`. In code it is `py_cli_command`.
+`@Py CLI - Command - Line`, where it is a `@Command - Line` that `pycli` begins.
+`@Workflow`, where what is run is one of ours, named whole, as each one an `AGENTS.md` sends an `@Agent` to run.
+
+---
+
+## Allows
+
+Another program's word "command" for one of its own, and the keys of ours that mirror it: a "command" of VS Code or of an editor built on it, as `vscode.commands.registerCommand` registers one, or the "click command" of a status bar; `command -v` in a shell; the `cmd` of `subprocess`; and a `.cmd` file on Windows.
+"command -v", "register command", "click command"
+
+The interface a shell offers, meant whole, where no one `@Command - Line` is meant.
+"command line interface", "command-line interface"
+
+The word of git and of argparse for what follows a `@Command` and picks what it does, as `status` in `git status`.
+"subcommand"
+
+---
+
+## Forbids
+
+"command", "command line", "command-line"

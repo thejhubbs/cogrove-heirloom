@@ -1,0 +1,25 @@
+# GroveCron Status Py Script Wrapper
+
+Report whether `@GroveCron` is ticking in this copy of the `@Grove` and how each schedule last ran here.
+
+---
+
+## Use
+
+```
+pycli grovecron_status_py_script
+```
+
+---
+
+## Returns
+
+`{switch, alive, last_tick, schedule_count, schedules, invalid}` — each schedule: `concept`, `schedule`, `enabled`, `last_fired_at`, `last_status`, `last_duration_ms`, `last_error`, `stale_lock`, `overdue`.
+
+---
+
+## Invocation
+
+```
+pycli grovecron_status_py_script
+```

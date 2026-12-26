@@ -1,0 +1,9 @@
+# GroveDb Connection
+
+The connection to `@GroveDb Data` that `@GroveDb Lifecycle` and `@GroveDb Records` share, along with its transaction and the checks around it.
+
+---
+
+## Busy Database
+
+One process works in the database at a time. An operation that finds another process holding it waits five seconds, then raises `DatabaseBusyError` with nothing changed, so the caller can run it again.

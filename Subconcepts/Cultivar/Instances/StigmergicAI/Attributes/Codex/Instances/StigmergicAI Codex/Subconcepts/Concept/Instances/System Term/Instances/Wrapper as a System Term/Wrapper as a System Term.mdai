@@ -1,0 +1,49 @@
+# Wrapper as a System Term
+
+An interface that lets a caller use something without knowing how it works inside.
+
+---
+
+## Catch
+
+"wrapper", "wrap", "wrapping", "interface"
+
+---
+
+## Earns Its Place
+
+`Correct the default in the wrapper.` `@Quality Gate Py Module Wrapper - run` describes the default a Python caller gets. `@Quality Gate Py Script Wrapper - Arguments Table - tier - Default` sets the value that `pycli` passes to Python. Changing it from `full` to `fast` would skip the tests on a plain `pycli quality_gate_py_script` call. For a wording fix, say “Clarify the help and keep `full` when `--tier` is omitted.”
+
+---
+
+## `@Concept`s
+
+`@External System Wrapper`, where a whole `@Concept` handles what differs from one outside system to another.
+`@External Feature Wrapper`, where it is one thing a caller can ask for on every supported system.
+`@Executable Wrapper`, the `@Facet` beside a source that says what it does and how it is called, where the sentence holds for more than one kind.
+`@Skill Wrapper`, where it is the one beside a `@Skill`.
+`@Executable Module Wrapper`, where it is the one beside an `@Executable Module`, and the sentence holds in each language.
+`@Executable Script Wrapper`, where it is the one beside an `@Executable Script`, and the sentence holds in each language.
+`@Executable Service Wrapper`, where it is the one beside an `@Executable Service`, and the sentence holds in each language.
+`@Py Module Wrapper`, where it is the one beside a `@Py Module`.
+`@Ts Module Wrapper`, where it is the one beside a `@Ts Module`.
+`@Py Script Wrapper`, where it is the one beside a `@Py Script`.
+`@Py Service Wrapper`, where it is the one beside a `@Py Service`.
+`@System Probe Py Script Wrapper` and each other `@Executable Wrapper` by its own `@Concept Reference`, where the sentence is about that file, or an `@Agent` is told to call what it stands beside. Never what acts, which is the `@Py Script`.
+`@Facet Standard - Hierarchy - Content - Content Wrapper`, where it is the level of authority each `@Executable Wrapper` holds.
+
+---
+
+## Allows
+
+The level of authority, where an `@Mdai Heading` names it.
+"content wrapper"
+
+The verb, for what encloses a value, breaks a line of text, or ends an `@AI Session`.
+"wrap", "wrapping"
+
+---
+
+## Forbids
+
+"wrapper"

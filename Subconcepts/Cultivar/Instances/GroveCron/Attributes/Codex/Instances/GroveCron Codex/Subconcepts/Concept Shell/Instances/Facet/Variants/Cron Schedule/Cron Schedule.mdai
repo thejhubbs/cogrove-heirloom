@@ -1,0 +1,79 @@
+# Cron Schedule
+
+Opt a `@Concept` into recurring `@GroveCron` execution.
+
+---
+
+## Authority
+
+`@Facet Standard - Hierarchy - Content`
+
+---
+
+## Summary
+
+Any `@Concept` opts into scheduled execution by carrying a `@Cron Schedule`. It declares a 5-field cron expression, the target `@Py Script`, its arguments, and an enabled flag. `@GroveCron Tick` discovers each one via `@System Probe`, evaluates each expression against now and the last-fired time, and fires the `@Py Script` of each due one. The `@Cron Schedule` is the only declaration of a schedule — `@GroveCron` never hard-codes one. The `@Py Script` it fires runs under `@GroveCron Tick Standard`.
+
+---
+
+## File Format
+
+A single H2 names the owning `@Concept` and ends in `` `Cron Schedule` ``; four H3 fields follow, each field's value sitting as the body directly under its H3:
+
+```mdai
+## `@<Concept Name>` Cron Schedule
+
+### schedule
+0 3 * * *
+
+### py_cli_command
+grovedb_data_backup_py_script
+
+### args
+
+
+### enabled
+true
+```
+
+### schedule
+
+#### Required
+
+a 5-field cron expression (`minute hour day-of-month month day-of-week`, with `*`, ranges, lists, and `*/n` steps), evaluated with `croniter`.
+
+### py_cli_command
+
+#### Required
+
+the `@Py CLI - Command` of the `@Py Script` to fire, such as `grovedb_data_backup_py_script`.
+
+### args
+
+#### Optional
+
+whitespace-separated arguments passed to the `@Py Script`; empty when the field is blank or omitted.
+
+### enabled
+
+#### Optional
+
+`true` or `false`; default `true`. A disabled `@Cron Schedule` is still discovered but never fired.
+
+---
+
+## Time Zone
+
+Each copy of a `@Grove` reads a cron expression in the `@Machine - Time` of the `@Machine` running `@GroveCron Tick`. A job due at three in the morning on a `@Remote Machine` can run while the computer where `@The User` sits is off.
+
+---
+
+## Discovery
+
+`@System Probe` classifies every `<Concept> Cron Schedule.mdai` as the `@Facet` `cron_schedule` (the slug derived from this variant's name). `@GroveCron Tick` discovers each one, whatever its `@Concept Kind` (`@Instance`, `@Workflow`, `@Subconcept`, …), and reads each returned path for its fields.
+
+---
+
+## Run-State
+
+Each schedule's last-fired time, status, and duration live in `cron_run`, the `@Database Table` that `@Cron Run GroveDb Table` declares, keyed by the stem of the owning `@Concept`. The `@Cron Schedule` *declares* the cadence; `@Cron Run` *keeps* what happened. `@GroveCron Tick` writes; `@GroveCron Status` reads.

@@ -46,14 +46,14 @@ bool
 
 ---
 
-## spec_path
+## promise_facet_path
 
-The `@Grove - Path` the `@Spec` of a folder takes, whether or not the file exists.
+The `@Grove - Path` the `@Promise Facet` of a folder takes, whether or not the file exists.
 
 ### Use
 
 ```
-spec_path(
+promise_facet_path(
 	<folder>
 )
 ```
@@ -82,14 +82,14 @@ str
 
 ---
 
-## nearest_spec_path
+## nearest_promise_facet_path
 
-The file a problem with a folder is shown on: the `@Spec` in the folder, or in the nearest folder above it that holds one. Empty when none does.
+The file a problem with a folder is shown on: the `@Promise Facet` in the folder, or in the nearest folder above it that holds one. Empty when none does.
 
 ### Use
 
 ```
-nearest_spec_path(
+nearest_promise_facet_path(
 	<folder>,
 	concept_folders=<concept_folders>
 )
@@ -133,7 +133,7 @@ list[str]
 
 ## concept_shell_problems
 
-One problem per folder under an `Instances/` collector that breaks `@Concept Shell`: an `@Instance` without its `@Spec` outside a `@Codex`'s `Concept Shell/Instances/`, or a `@Concept Shell` that sits outside an `@Instance` of `@Codex`, carries a `@Spec`, or does not resolve to exactly one `@Concept - Folder` in another `@Codex`.
+One problem per folder under an `Instances/` collector that breaks `@Concept Shell`: an `@Instance` without its `@Promise Facet` outside a `@Codex`'s `Concept Shell/Instances/`, or a `@Concept Shell` that sits outside an `@Instance` of `@Codex`, carries a `@Promise Facet`, or does not resolve to exactly one `@Concept - Folder` in another `@Codex`.
 
 ### Use
 
@@ -167,7 +167,7 @@ What is wrong, naming the folder.
 
 #### paths
 
-The files the problem is shown on, each as a `@Grove - Path`: the `@Spec` a `@Concept Shell` carries, the `@Spec` of each `@Concept - Folder` it resolves to, or the nearest `@Spec` above a folder that holds none.
+The files the problem is shown on, each as a `@Grove - Path`: the `@Promise Facet` a `@Concept Shell` carries, the `@Promise Facet` of each `@Concept - Folder` it resolves to, or the nearest `@Promise Facet` above a folder that holds none.
 
 #### Type
 

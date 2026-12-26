@@ -17,16 +17,16 @@ def application_path(*, declaration: MdaiFile | None = None) -> Path:
 
 def render() -> str:
 	path = application_path()
-	spec = MdaiFile.from_path(path)
-	if spec.mdai_file_title != path.stem or not spec.definition:
+	promise_facet = MdaiFile.from_path(path)
+	if promise_facet.mdai_file_title != path.stem or not promise_facet.definition:
 		raise ValueError(f"{path.name} needs the title {path.stem!r} and a definition.")
-	maturity = spec.get_mdai_heading("Maturity").mdai_heading_body
-	promises = spec.get_mdai_heading("Promises").mdai_heading_body
+	maturity = promise_facet.get_mdai_heading("Maturity").mdai_heading_body
+	promises = promise_facet.get_mdai_heading("Promises").mdai_heading_body
 	plant = MdaiFile.read_concept_reference("Readme File Template - Format - Plant One")
 	if not all(body.strip() for body in (maturity, promises, plant)):
 		raise ValueError("The README needs Maturity, Promises and Plant One.")
 	return "\n\n---\n\n".join((
-		f"# {spec.mdai_file_title}\n\n{spec.definition}",
+		f"# {promise_facet.mdai_file_title}\n\n{promise_facet.definition}",
 		f"## Maturity\n\n{maturity}",
 		f"## Promises\n\n{promises}",
 		f"## Plant One\n\n{plant}",

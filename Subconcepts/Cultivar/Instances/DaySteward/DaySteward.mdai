@@ -10,7 +10,7 @@ Gathers what needs the attention of `@The User` into their `@Grove` and brings e
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### One Place
 
@@ -64,9 +64,9 @@ For a result from `@DaySteward Alert Py Script Wrapper`, give the reason in `why
 
 ### `@CoGrove`
 
-### `@Local Cron`
+### `@GroveCron`
 
-### `@LocalDb`
+### `@GroveDb`
 
 ### `@MachineAI`
 

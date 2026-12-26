@@ -1,0 +1,91 @@
+# What Is a Grove
+
+What identifies a `@Grove` across folders and commits, and what identifies the copy we chose?
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+### Understanding Status
+
+Moderate
+
+### Plan Status
+
+Questions to test
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Compare a clone and a new plant at `@Create a Grove - Steps - Source Commit`. Both can start with the same files. At what point can a reader of each copy tell that one is becoming a different application?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### One Application
+
+Each `@Grove` has a history of its own under `@Instance - What Travels Together`. `@Grove - Whole on Its Own` promises that the application carries the code and prose that run it.
+
+### Several Places to Work
+
+Under `@Grove - Name`, a `@Work Grove` called `pocket` and its `@Grove - Primary` share an application name. Even at the same commit, the two can hold different drafts and different `@User Profile` settings.
+
+---
+
+## The Collision
+
+Open `pocket/Heirloom Grove.mdai`. Whose `@Promise Facet` is it?
+
+In `@The Grove Root as a Concept Folder`, `@System Probe` finds the file and assigns it to `@Grove`, the `@Concept` that describes every `@Grove`. It finds no `@Concept` named `Heirloom Grove`.
+
+The code running in `pocket` has its own copy of `Heirloom Grove.mdai` under `@Grove - Cache`. Open that file in the editor and ask for the `@Quality Gate`. The check runs in `pocket`.
+
+All three folders hold `Heirloom Grove.mdai`. How can `@The System` recognize one application, two places to work on it and a temporary copy of its code?
+
+---
+
+## Plan
+
+Try answering three questions separately.
+
+1. Which application does the file describe? `@The Grove Root as a Concept Folder` asks how to recognize its `@Promise Facet`, `@Grove Charter` and other `@Facet`s together.
+2. Which copy did we choose? `@Py CLI - Grove Resolution` stops at the nearest `@Version Control Worktree`. The temporary copy of the code belongs to the worktree that holds it.
+3. Which version runs? Under `@The System - Promises - When a Change Takes Effect`, the latest commit in that copy supplies the instructions when a call starts.
+
+Start both copies at the same commit. In `pocket`, commit a different default for `@Assemble Files` as in `@Nuanced Commit Collisions - Checks - When a Default Takes Effect`. The version changes while the application and working folder stay the same. The `@Grove - Primary` still uses its own default.
+
+---
+
+## Checks
+
+### Which Application the Commit Describes
+
+At `26a44ce7` the `@Grove - Primary` and a `@Trial Work Grove` called `pocket` gave `@System Probe` the same relative path, title and definition for `Heirloom Grove.mdai`. In both copies `@System Probe` named `@Grove` as the owner. In `@Finding the Application in a Copy` the declaration inside that commit told `@Prepare an Agent` which `@Promise Facet` to read even in `pocket`.
+
+`@Create a Grove - Steps - Move Test` also runs `@Prepare an Agent` in a folder with another name. This time `@Create a Grove Skill - The Steps - Plant It` has yet to replace the source's `@Promise`s. Does the name tell us which application the commit describes, which one we are making or both?
+
+### Where the Result Belongs
+
+With `py_entry.py` missing from disk in `pocket`, an earlier launcher walked up to the `@Grove - Primary` and left the bundle from `@Prepare an Agent` there.
+
+On `@WSL OS`, the installed launcher read the entry from the commit in `pocket`. Under `@Py File Standard - Folder Root`, the bundle stayed there after the temporary copy of the code was gone. A private change to `@User Profile` in the primary folder reached only the bundle there. The bundle in `pocket` kept its earlier profile until refresh.
+
+### Which Copy Serves an Address
+
+In a `@GroveHost` trial, both copies of the `@Heirloom` had the same name, commit and declared folder. `@Orchard Py Module Wrapper - grove_named` needed the path to tell them apart.
+
+Under `@Orchard - Place`, the copy at `Attributes/Heirloom Grove/` served `localhost` and held the directory of the `@Orchard`. The working copy at `Subconcepts/Grove/Instances/Heirloom Grove/` served `heirloom-grove.localhost`. Committing a page in the working copy changed only what its own address showed.
+
+The place tells us which copy serves each address. What tells us that both copies are of the same application?

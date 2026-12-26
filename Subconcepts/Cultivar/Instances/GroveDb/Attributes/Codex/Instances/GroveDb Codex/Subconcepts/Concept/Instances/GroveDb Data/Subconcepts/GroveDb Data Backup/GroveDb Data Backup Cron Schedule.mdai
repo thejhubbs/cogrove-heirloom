@@ -1,0 +1,27 @@
+# GroveDb Data Backup Cron Schedule
+
+Daily whole-file snapshot of `@GroveDb Data`.
+
+---
+
+## `@GroveDb Data Backup` Cron Schedule
+
+### schedule
+
+0 3 * * *
+
+### py_cli_command
+
+grovedb_data_backup_py_script
+
+### args
+
+### enabled
+
+true
+
+---
+
+## Mechanical Dependency
+
+`@GroveCron` runs `grovedb_data_backup_py_script` daily at 03:00 in `@Machine - Time` on the host of this copy of the `@Grove`.

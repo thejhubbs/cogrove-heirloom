@@ -43,7 +43,7 @@ def grove(tmp_path, monkeypatch):
 		if kind == "artifact":
 			artifact_history_py_module.commit_paths([rel], message="Set up an account or source")
 		rows.append({
-			"concept": name, "parent_concept": parent, "concept_kind": kind, "path": rel, "facet": "spec",
+			"concept": name, "parent_concept": parent, "concept_kind": kind, "path": rel, "facet": "promise_facet",
 			"text": path.read_text(encoding="utf-8"),
 		})
 		return path

@@ -1,0 +1,27 @@
+# GroveDb Charter
+
+---
+
+## Framing
+
+A file suits a single document. To find one event among thousands, a `@Concept` would have to read through the files or keep an index of its own.
+
+Each copy of a `@Grove` gives its `@Concept`s one database to share. Each `@Concept` can ask for just the data it needs.
+
+---
+
+## Minimum Working State
+
+A `@Concept` can find and update a single `@Database Table - Record` in the copy of the `@Grove` where it runs.
+
+---
+
+## Production
+
+A `@Concept` can rely on `@GroveDb` throughout the life of its data. Each `@Database Table - Record` remains usable, open to inspection and recoverable as the schema changes. No `@Cultivar` needs to manage a database of its own.
+
+---
+
+## Dream
+
+`@GroveDb` is a safe for the structured memory of a `@Grove`. Whoever tends a copy can see what it holds and carry that memory forward as `@The System` changes. The safe stands for ownership and continuity. It promises no encryption.

@@ -12,7 +12,7 @@ A test is written from its story (`@Executable Test - Scenario and Stories`), an
 
 ## Completeness
 
-Each stated requirement maps to a test. One question is asked of the tests of a `@Concept` against its `@Spec`: do these tests cover all realistic use cases relating to the `@Concept`?
+Each stated requirement maps to a test. One question is asked of the tests of a `@Concept` against its `@Promise Facet`: do these tests cover all realistic use cases relating to the `@Concept`?
 
 ---
 
@@ -44,9 +44,9 @@ Someone drops a script, `ledger.py`, into a folder, and renames it `Ledger Py Mo
 
 ## Against Convention
 
-Convention is what `@The System` says in each `@Spec` and `@Standard`. A form it rules out gets no test. The sign is that nothing in the `@Grove` is written that way, and the `@Grove` holds occurrences of the contrary.
+Convention is what `@The System` says in each `@Promise Facet` and `@Standard`. A form it rules out gets no test. The sign is that nothing in the `@Grove` is written that way, and the `@Grove` holds occurrences of the contrary.
 
-A form in doubt is decided either way: the `@Spec` or `@Standard` it falls under is sharpened and then relied on, or the form is tested.
+A form in doubt is decided either way: the `@Promise Facet` or `@Standard` it falls under is sharpened and then relied on, or the form is tested.
 
 ---
 

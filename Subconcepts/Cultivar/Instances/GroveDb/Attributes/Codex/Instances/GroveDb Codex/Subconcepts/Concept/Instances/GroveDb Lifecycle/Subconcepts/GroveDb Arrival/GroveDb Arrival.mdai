@@ -1,0 +1,17 @@
+# GroveDb Arrival
+
+`@GroveDb Arrival` keeps the live database in step with the files that arrived.
+
+---
+
+## Runs When Work Arrives
+
+`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
+
+`@GroveDb Arrival` uses `@GroveDb Migrate` to bring an existing database in line with each `@GroveDb Table` that arrived.
+
+---
+
+## Held Back
+
+A change that would lose the values of a column, or that looks like a renamed `@Database Table`, is left for an `@Agent` to judge, as `@Sync GroveDb Schema` says. A `@Database Table` taken for a new one would stand empty beside the one that holds its rows.

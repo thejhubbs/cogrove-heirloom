@@ -11,17 +11,17 @@ import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
 import insert_a_daysteward_reminder_py_script
-import localdb_connection_py_module
-import localdb_get_list_py_module
-import localdb_migrate_py_module
-import localdb_update_py_module
+import grovedb_connection_py_module
+import grovedb_get_list_py_module
+import grovedb_migrate_py_module
+import grovedb_update_py_module
 
 NOW = datetime(2026, 11, 10, 9, 0, 0)
 
 
 @cache
 def _schemas() -> dict[str, dict]:
-	held = localdb_connection_py_module.collect_database_table_metadata()
+	held = grovedb_connection_py_module.collect_database_table_metadata()
 	return {
 		database_table: held[database_table]
 		for database_table in (daysteward_event_py_module.DATABASE_TABLE, daysteward_reminder_py_module.DATABASE_TABLE)
@@ -35,11 +35,11 @@ def _no_alert(alert: dict) -> dict:
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schemas = _schemas()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	monkeypatch.setattr(insert_a_daysteward_reminder_py_module, "_now", lambda: NOW)
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _no_alert)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def _event(key: str = "k1", **values) -> dict:
 
 
 def _rows() -> list[dict]:
-	return localdb_get_list_py_module.get_list(
+	return grovedb_get_list_py_module.get_list(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0, order_by={"column": "fires_at"}
 	)
 
@@ -154,7 +154,7 @@ def test_the_same_reminder_set_twice_for_an_event_is_one_row() -> None:
 def test_a_reminder_that_has_fired_does_not_stand_in_for_a_new_one() -> None:
 	_event()
 	first = insert_a_daysteward_reminder_py_module.insert_reminder({"event_key": "k1", "minutes_before": 10})
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		id=first["id"],
 		row_dict={"fired_at": "2026-11-10T08:00:00"},

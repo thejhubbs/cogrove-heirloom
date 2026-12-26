@@ -167,7 +167,7 @@ def test_the_heirloom_path_is_known_before_the_clone(tmp_path: Path) -> None:
 def test_the_destination_and_named_files_are_known_before_the_orchard_exists(tmp_path: Path) -> None:
 	orchard = tmp_path / "Workshop Orchard"
 	assert orchard_py_module.groves_folder(orchard) == orchard / "Subconcepts/Grove/Instances"
-	assert orchard_py_module.spec_path(orchard) == orchard / "Workshop Orchard.mdai"
+	assert orchard_py_module.promise_facet_path(orchard) == orchard / "Workshop Orchard.mdai"
 	assert orchard_py_module.charter_path(orchard) == orchard / "Workshop Orchard Charter.mdai"
 	assert not orchard.exists()
 

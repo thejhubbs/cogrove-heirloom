@@ -1,0 +1,93 @@
+# GroveCron Cultivar Brand
+
+---
+
+## `@Tag Hook`
+
+### `@Amendment`
+
+`@CoGrove Cultivar Brand`
+
+---
+
+## Position
+
+### Audience
+
+The same developer on a Thursday, remembering the cleanup that was meant to run on Monday.
+
+### Alternative
+
+A calendar reminder, or a crontab line on one `@Machine` that nobody else reads.
+
+### Difference
+
+The only scheduler that reads a task's cadence from beside the task and keeps it by the clock of the `@Machine` running the `@Grove`.
+
+---
+
+## Identity
+
+### Name
+
+GroveCron. One word, with a capital G and a capital C.
+
+### Tagline
+
+Work that keeps its own time.
+
+### Elevator Line
+
+Write a schedule beside the work and `@GroveCron` runs it by the host’s clock in each copy of your `@Grove` where you turn it on.
+
+### Personality
+
+#### Quiet
+
+Keeps time without announcing it, and speaks when a run is missed. Never silent about a failure.
+
+---
+
+## Verbal
+
+### Vocabulary
+
+#### Cadence
+
+How often work returns. Said where another tool says frequency or interval.
+
+#### Fire
+
+What a schedule does when its time comes. A schedule fires, and its work runs.
+
+### Sample Lines
+
+#### Headline
+
+Declare the cadence. GroveCron keeps it.
+
+#### Missed Run
+
+Nightly Backup has not fired since Monday at 02:00.
+
+---
+
+## Visual
+
+### Logo
+
+Four level rows in Leaf, joined by Bark diagonals into one zigzag. Each row is the same work come round again. It holds at 16 pixels, and sits on Paper. On Ink the Bark is lost.
+
+### Illustrative Metaphors
+
+#### Season
+
+Work returns in its season without being called.
+
+---
+
+## Assets
+
+### grovecron-logo.png
+
+The primary mark, 128 pixels square on a transparent ground.

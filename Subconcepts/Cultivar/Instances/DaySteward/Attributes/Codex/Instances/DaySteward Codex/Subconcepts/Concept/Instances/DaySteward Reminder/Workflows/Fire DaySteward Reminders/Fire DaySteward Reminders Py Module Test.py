@@ -11,12 +11,12 @@ import fire_daysteward_reminders_py_module
 import fire_daysteward_reminders_py_script
 import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
-import localdb_connection_py_module
-import localdb_delete_py_module
-import localdb_get_list_py_module
-import localdb_get_record_py_module
-import localdb_migrate_py_module
-import localdb_update_py_module
+import grovedb_connection_py_module
+import grovedb_delete_py_module
+import grovedb_get_list_py_module
+import grovedb_get_record_py_module
+import grovedb_migrate_py_module
+import grovedb_update_py_module
 import update_a_daysteward_event_py_module
 
 MORNING = datetime(2026, 11, 10, 9, 0, 0)
@@ -26,7 +26,7 @@ ON_TIME = datetime(2026, 11, 10, 14, 50, 2)
 
 @cache
 def _schemas() -> dict[str, dict]:
-	held = localdb_connection_py_module.collect_database_table_metadata()
+	held = grovedb_connection_py_module.collect_database_table_metadata()
 	return {
 		database_table: held[database_table]
 		for database_table in (daysteward_event_py_module.DATABASE_TABLE, daysteward_reminder_py_module.DATABASE_TABLE)
@@ -36,9 +36,9 @@ def _schemas() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def grove(tmp_path, monkeypatch) -> dict:
 	schemas = _schemas()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
-	localdb_migrate_py_module.migrate()
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
+	grovedb_migrate_py_module.migrate()
 	held = {"now": ON_TIME, "alerts": [], "answer": {"shown": True, "why": None}}
 
 	def _fire_alert(alert: dict) -> dict:
@@ -69,17 +69,17 @@ def _reminder(**values) -> dict:
 
 
 def _stored(reminder: dict) -> dict:
-	return localdb_get_record_py_module.get_record(
+	return grovedb_get_record_py_module.get_record(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"]
 	)
 
 
 def _answer(key: str, *, values: dict) -> None:
 	# Changed under the update, as a raw write to the `@Database Table` is.
-	(event,) = localdb_get_list_py_module.get_list(
+	(event,) = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key}
 	)
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"], row_dict=values
 	)
 
@@ -258,7 +258,7 @@ def test_a_reminder_whose_event_is_no_longer_attending_is_marked_with_no_alert(g
 def test_a_reminder_whose_event_is_gone_is_marked_with_no_alert(grove) -> None:
 	event = _event()
 	reminder = _reminder(event_key="k1", minutes_before=10)
-	localdb_delete_py_module.delete(database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"])
+	grovedb_delete_py_module.delete(database_table=daysteward_event_py_module.DATABASE_TABLE, id=event["id"])
 	fired = fire_daysteward_reminders_py_module.fire_reminders()
 	assert grove["alerts"] == []
 	assert fired["reminders"][0]["why"] == "Its event is no longer on the calendar."
@@ -295,7 +295,7 @@ def test_a_reminder_whose_alert_cannot_be_read_is_marked_and_the_rest_still_fire
 
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _fire_alert)
 	bad = _reminder(fires_at="2026-11-10T14:49:30", title="Pick up the parcel")
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=bad["id"], row_dict=broken
 	)
 	_reminder(fires_at="2026-11-10T14:50:00", title="Call the dentist")
@@ -310,15 +310,15 @@ def test_a_reminder_whose_alert_cannot_be_read_is_marked_and_the_rest_still_fire
 
 def test_a_reminder_removed_as_the_tick_reaches_it_shows_nothing(grove, monkeypatch) -> None:
 	reminder = _reminder(fires_at="2026-11-10T14:50:00", title="Call the dentist")
-	listed = localdb_get_list_py_module.get_list
+	listed = grovedb_get_list_py_module.get_list
 
 	def _list_then_remove(**arguments) -> list[dict]:
 		rows = listed(**arguments)
 		if arguments["database_table"] == daysteward_reminder_py_module.DATABASE_TABLE:
-			localdb_delete_py_module.delete(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"])
+			grovedb_delete_py_module.delete(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"])
 		return rows
 
-	monkeypatch.setattr(localdb_get_list_py_module, "get_list", _list_then_remove)
+	monkeypatch.setattr(grovedb_get_list_py_module, "get_list", _list_then_remove)
 	fired = fire_daysteward_reminders_py_module.fire_reminders()
 	assert grove["alerts"] == []
 	assert fired["reminders"][0]["why"] == "It was fired or removed as this tick reached it."
@@ -342,9 +342,9 @@ def test_the_py_script_with_nothing_due_fires_nothing(grove, capsys) -> None:
 def test_the_py_script_exits_1_where_the_database_table_is_missing(
 	grove, monkeypatch, tmp_path, capsys
 ) -> None:
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "empty.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: {})
-	localdb_migrate_py_module.migrate()
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "empty.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: {})
+	grovedb_migrate_py_module.migrate()
 	assert fire_daysteward_reminders_py_script.main([]) == 1
 	assert "error" in json.loads(capsys.readouterr().out)
 	assert grove["alerts"] == []

@@ -1,0 +1,65 @@
+# What Follows the Application Name
+
+Which files follow a `@Grove` through a rename, and which belong only to the source when someone plants another `@Grove` from it?
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+### Understanding Status
+
+Moderate
+
+### Plan Status
+
+Tested individual moves
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Give Recipe Book a `@Narrative` and no `@Grove Charter`. Compare renaming it to Supper Book with planting Supper Book from it. Which parts of the application does each operation need to find before it begins?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### The Same Application Under a New Name
+
+`@Rename a Grove` carries the application through a change of name. The `@Machine` can still depend on the old path after every link in the work has been updated.
+
+### A New Application Can Share the Work
+
+Under `@Create a Grove - Steps - Source Commit` a new application begins with every tracked file of its source. Under `@Sync a Grove Standard - The Application` a file the source names for itself stays with the source.
+
+---
+
+## The Collision
+
+In a temporary folder the planner in `@Rename a Concept Py Module` paired `Print Recipes Narrative.mdai` with `Print Menus Narrative.mdai` along with the `@Promise Facet` and the code beside it. `@Concept Py Module Wrapper - validate_concept_target` refused the root of Recipe Book. Even a `@Cultivar` has a rename of its own.
+
+`@Rename a Grove Skill - Preparation - Find What Is Named for the Grove` searches for every filename containing the old name. `@Rename a Grove Skill - The Steps - Inside the Grove` singles out the `@Promise Facet` and optional `@Grove Charter`. The search can find both `Recipe Book Narrative.mdai` and a separate `@Concept` called Recipe Book Club. Which one has to move with the application?
+
+We gave the rewrite step of `@Move Files` a move from `Recipe Book.mdai` to `Supper Book.mdai` in memory. The title, a link in the `@Narrative` and the Application row followed. A link to the Suppers section in the `@Narrative` kept its old target until we supplied the move of the `@Narrative` too. The `@Mdai Heading` survived both moves. The trial left the folders on the `@Machine` in place.
+
+When planting, `@Create a Grove Skill - The Steps - Plant It` replaces the source's `@Promise Facet` and settles its `@Grove Charter`. What should happen to the source's `@Narrative` and links to it? What does `@The Grove Root as a Concept Folder` need to tell both operations about which files belong together?
+
+---
+
+## Checks
+
+Clone Recipe Book as the same application. Then plant Supper Book as a new one. Add a `@Narrative` in Recipe Book after the two part and bring in an update that also changes a shared tool. Can Supper Book take the tool without acquiring the `@Promise`s or the name of Recipe Book?
+
+For the rename, keep a `@Work Grove` on an earlier commit. After `@Work Grove - Relies on the Name - After the Rename`, which name should a link in that commit still reach?
+
+Try choosing a new name too. In a temporary folder the destination check in `@Create a Grove Py Module` accepted `Recipe-Book` and refused `The Baker's Book` as a hostname. `@Rename a Concept Py Module Wrapper - validate_new_name` gave the opposite answers. Which `@Promise`s does a name have to keep when it serves both purposes?

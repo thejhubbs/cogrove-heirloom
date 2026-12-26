@@ -4,10 +4,10 @@ from functools import cache
 import pytest
 
 import daysteward_reminder_py_module
-import localdb_connection_py_module
-import localdb_get_list_py_module
-import localdb_insert_py_module
-import localdb_migrate_py_module
+import grovedb_connection_py_module
+import grovedb_get_list_py_module
+import grovedb_insert_py_module
+import grovedb_migrate_py_module
 
 NOW = datetime(2026, 11, 10, 9, 0, 0)
 
@@ -20,21 +20,21 @@ _ALERT = {
 
 @cache
 def _schema() -> dict[str, dict]:
-	return localdb_connection_py_module.collect_database_table_metadata()[daysteward_reminder_py_module.DATABASE_TABLE]
+	return grovedb_connection_py_module.collect_database_table_metadata()[daysteward_reminder_py_module.DATABASE_TABLE]
 
 
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schema = _schema()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
 	monkeypatch.setattr(
-		localdb_connection_py_module, "collect_database_table_metadata", lambda: {daysteward_reminder_py_module.DATABASE_TABLE: schema}
+		grovedb_connection_py_module, "collect_database_table_metadata", lambda: {daysteward_reminder_py_module.DATABASE_TABLE: schema}
 	)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 def _reminder(title: str, *, event_key: str | None = None, fired_at: str | None = None) -> int:
-	return localdb_insert_py_module.insert(
+	return grovedb_insert_py_module.insert(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		row_dict={
 			"fires_at": "2026-11-10T14:50:00",
@@ -46,7 +46,7 @@ def _reminder(title: str, *, event_key: str | None = None, fired_at: str | None 
 
 
 def _titles() -> list[str]:
-	rows = localdb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
+	rows = grovedb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
 	return sorted(row["title"] for row in rows)
 
 

@@ -8,7 +8,7 @@ import artifact_history_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import e_calendar_read_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 
 _CALENDAR_SCHEMES = ("webcal", "webcals")
 
@@ -72,7 +72,7 @@ def read_feed(source: str, *, days: int = 30, commit: str | None = None) -> dict
 	events, unreadable = _events(body, name=name, start=start, end=end)
 	held = {
 		row["key"]
-		for row in localdb_get_list_py_module.get_list(
+		for row in grovedb_get_list_py_module.get_list(
 			database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"source": name}, limit=0
 		)
 	}

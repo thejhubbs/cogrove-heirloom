@@ -24,11 +24,11 @@ Follow what changes from the first step to the last. Where one step undoes anoth
 
 ### What the Solution Buys
 
-What becomes simpler, more consistent or newly possible once the change is made? Where a change restores a broken promise, ask what made keeping that promise so difficult in the first place.
+What becomes simpler, more consistent or newly possible once the change is made? Where a change restores a broken `@Promise`, ask what made keeping that `@Promise` so difficult in the first place.
 
 ### Half-Solution
 
-A complicated way of obeying a rule can be the first sign that the rule itself needs another look. `@Spec Digest - The Promise Is Judged as a Promise` helps tell a poor promise from a good one the work has yet to keep.
+A complicated way of obeying a rule can be the first sign that the rule itself needs another look. `@Promise Digest - Judging a Promise` helps tell a poor `@Promise` from a good one the work has yet to keep.
 
 #### `@Example Block`
 
@@ -106,13 +106,13 @@ A special case, a step done by hand or a rule in an unexpected place can be how 
 
 #### Both Statements Are Solid
 
-For a conflict between promises, write each side as a plain sentence `@The User` would agree with before reading the other. Show who runs into the conflict and what happens to them, whether it has happened yet or only could.
+For a conflict between `@Promise`s, write each side as a plain sentence `@The User` would agree with before reading the other. Show who runs into the conflict and what happens to them, whether it has happened yet or only could.
 
 Where nothing in `@The System` stands behind one side, a `@Impact Buckets - Buckets - Functionality Change` may settle the matter. Where key decisions already rest on a mistaken premise, `@The User` needs to see what rests on it before any of those decisions can be made again.
 
 #### Unfinished Work Is Not a Side
 
-Where the code falls short of a good promise, the promise stands and the code catches up. A sentence that excuses the shortfall weakens the promise.
+Where the code falls short of a good `@Promise`, the `@Promise` stands and the code catches up. A sentence that excuses the shortfall weakens the `@Promise`.
 
 #### The Question
 

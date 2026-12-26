@@ -7,7 +7,7 @@ def test_a_misplaced_word_is_an_error_on_the_file_of_its_system_term() -> None:
 		'# Book as a System Term\n\n---\n\n## Catch\n\n"book", "tome"\n\n---\n\n'
 		'## Watches\n\n"tome"\n\n---\n\n## Forbids\n\n"book", "tome"\n'
 	)
-	system_probe_record = {"concept_kind": "instance", "facet": "spec", "parent_concept": "System Term"}
+	system_probe_record = {"concept_kind": "instance", "facet": "promise_facet", "parent_concept": "System Term"}
 	findings = mdai_linter_py_module._system_term_findings(system_probe_record, document=document)
 	assert [(finding["code"], finding["severity"], finding["message"]) for finding in findings] == [
 		("system-term-word-misplaced", "error", '"tome" is listed under Watches and under Forbids'),

@@ -1,0 +1,35 @@
+# GroveDb Data Backup
+
+Whole-file snapshots of `@GroveDb Data` (`grovedb.db`) — the one recovery path for `@GroveDb`.
+
+---
+
+## Snapshot
+
+```
+pycli grovedb_data_backup_py_script
+```
+
+Each snapshot is a copy of `@GroveDb Data`, and lands in `.snapshots/` beside `grovedb.db`, where the `*.db` line that `@GroveDb Data - Keeps Files Out of Version Control` adds to `.gitignore` keeps it out of `@Version Control`.
+
+### Daily Snapshots
+
+`@GroveDb Data Backup Cron Schedule` sets the hour in `@Machine - Time` on the host of this copy of the `@Grove`. Each daily backup uses that clock for the date in `grovedb-YYYYMMDD.db`. Another daily backup on the same date replaces that file in this copy alone.
+
+### Safety Snapshots
+
+`grovedb-YYYYMMDD-HHMMSS-before-<operation>.db`, taken before `@GroveDb Migrate` rebuilds a `@Database Table`, before `@GroveDb Drop Table` or `@GroveDb Rename Table`, and before `@GroveDb Data Restore`.
+
+When several operations fall in the same second, each gets its own snapshot. The second has `-2` after `HHMMSS`, the third has `-3` and so on.
+
+### Retention
+
+After each backup, `@GroveDb` keeps the newest `@GroveDb Data Backup Py Module Wrapper - KEEP_SNAPSHOTS` snapshots of that kind. Daily snapshots go by the date in the filename. Safety snapshots go by the date, time and sequence number in the filename. Copying an old snapshot today leaves its place in that order unchanged.
+
+If the clock goes back far enough that a new safety snapshot would be discarded immediately, the operation stops before changing the data.
+
+---
+
+## Restore
+
+`@GroveDb Data Restore`.

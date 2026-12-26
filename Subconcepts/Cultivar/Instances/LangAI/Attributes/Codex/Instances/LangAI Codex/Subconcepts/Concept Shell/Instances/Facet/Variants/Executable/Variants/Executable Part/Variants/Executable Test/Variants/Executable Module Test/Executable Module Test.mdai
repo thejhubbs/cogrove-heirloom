@@ -42,7 +42,7 @@ A unit test runs real collaborators, and that claims nothing.
 
 #### When Red
 
-A promise of the `@Executable Module Wrapper` broke.
+A `@Promise` of the `@Executable Module Wrapper` broke.
 
 ### Private Unit Tests
 

@@ -24,7 +24,7 @@ How the work is arranged around the judgment of the `@Agent`.
 
 ## Completeness Condition
 
-The promise the procedure ends in, subjective and in detail. It tells the `@Agent` how good the work has to be before it is done.
+The `@Promise` the procedure ends in, subjective and in detail. It tells the `@Agent` how good the work has to be before it is done.
 
 ---
 

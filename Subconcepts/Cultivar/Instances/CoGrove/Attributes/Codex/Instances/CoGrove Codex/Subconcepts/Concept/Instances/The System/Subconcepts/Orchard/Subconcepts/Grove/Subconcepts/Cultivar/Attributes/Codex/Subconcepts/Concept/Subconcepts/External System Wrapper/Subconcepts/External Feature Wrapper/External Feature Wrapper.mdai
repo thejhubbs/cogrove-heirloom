@@ -6,6 +6,6 @@ An `@External Feature Wrapper` lets a caller ask for one thing `@The System` req
 
 ## What the Caller Can Count On
 
-The promise says what the caller can ask for, when it can be done and what answer the caller gets. Those terms hold whichever supported system does the work.
+The `@Promise` says what the caller can ask for, when it can be done and what answer the caller gets. Those terms hold whichever supported system does the work.
 
-Where a product cannot do the work on its own, the `@External Feature Wrapper` can enlist another tool to keep the same promise.
+Where a product cannot do the work on its own, the `@External Feature Wrapper` can enlist another tool to keep the same `@Promise`.

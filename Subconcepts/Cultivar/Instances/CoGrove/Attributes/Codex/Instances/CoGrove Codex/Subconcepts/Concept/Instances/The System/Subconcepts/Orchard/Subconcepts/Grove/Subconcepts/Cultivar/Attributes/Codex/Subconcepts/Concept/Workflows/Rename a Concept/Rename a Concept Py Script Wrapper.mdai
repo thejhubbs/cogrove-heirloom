@@ -21,7 +21,7 @@ pycli rename_a_concept_py_script
 
 #### Description
 
-Current `@Grove - Path` of the `@Concept - Folder`. A folder that carries no `@Spec` of its own is refused.
+Current `@Grove - Path` of the `@Concept - Folder`. A folder that carries no `@Promise Facet` of its own is refused.
 
 #### Required
 

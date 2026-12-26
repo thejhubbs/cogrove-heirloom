@@ -1,0 +1,70 @@
+# Reference as a System Term
+
+A way of naming something so a reader or a program can find it.
+
+---
+
+## Catch
+
+"reference", "referenced", "referencing", "referenceable", "referential", "cross-reference", "ref", "link", "citation"
+
+---
+
+## Earns Its Place
+
+`List every reference to the backup script.` A list of every `@Concept Reference` would miss the file that schedules the job. `@GroveDb Data Backup Cron Schedule` uses the `@Concept - Programmatic Name`. When planning a rename, “find the links and the names callers use” covers both kinds of name that `@Move Files` rewrites.
+
+---
+
+## `@Concept`s
+
+`@Concept Reference`, where it is a name in backticks with an `@` in front, which resolves to one file.
+`@Concept Reference Standard - Format - Heading Path`, where it names an `@Mdai Heading` inside the file it resolves to.
+`@Concept Reference Standard - Format - Placeholder`, where it is a name in angle brackets, which nothing resolves.
+`@Concept Reference Standard - Same File Mdai Heading`, where it names an `@Mdai Heading` of its own file, as `## <Heading>`, with no `@`.
+`@Prose Standard - Naming a Concept - Part of the Sentence`, where it is tacked onto a sentence that is already whole, as a citation.
+`@Concept - Programmatic Name`, where it is a name in code, as an import or a `pycli` call names an `@Executable`.
+`@AI Chat - Link` opens a conversation with a prompt already filled in.
+
+---
+
+## Allows
+
+"a `@Concept Reference` to it", in place of the verb, as in "leave a `@Concept Reference`" and "include a `@Concept Reference` to this one". "Name", where that reads better.
+
+"to" or "in", for which way a `@Concept Reference` points. Each one to `@<Concept X>` points at it from wherever it is written, and each one in `@<Concept X>` points out of it. "Of" says neither.
+
+"everything that names it", in place of "every reference to it", where a `@Concept - Programmatic Name` is meant as well as a `@Concept Reference`, as `@Move Files` rewrites both.
+
+"citation", for a `@Concept Reference` tacked onto a sentence that is already whole.
+
+A scope an editor's theme colours by name, as `concept-ref` and `concept-ref-backticked`, which the settings of every `@Grove` on a `@Machine` spell the same.
+
+The `@Concept - Programmatic Name` in kebab case, where a lint code or the second form of `@Mdai Linter Standard - No-Lint Directive` spells it, as `concept-reference-broken` and `<!-- mdai-no-lint concept-reference -->`.
+"concept-reference"
+
+The words of another program: Python's forward reference, a reference page of documentation, and GitHub's "Reference already exists".
+"forward reference", "reference page", "Reference already exists"
+
+---
+
+## Watches
+
+Git's ref, a name that points at a commit, as `refs/heads/main` and `update-ref` have it, stays. A short form of `@Concept Reference` in code takes `concept_reference`, or `ConceptReference` in TypeScript.
+"ref"
+
+The use that `@Prose Standard - Naming a Concept - Part of the Sentence` warns against. Anywhere else it is a `@Concept Reference`, or a "citation".
+"cross-reference"
+
+---
+
+## Forbids
+
+The plain word, and a short form of the name, for a `@Concept Reference`.
+
+The verb, for whatever names a thing, and the plain word for something kept to look back on, as "kept as a reference".
+
+"every reference to it", where a `@Concept - Programmatic Name` is meant as well.
+
+"referential", the old name of the form `` `@<Name>` ``.
+"reference", "referenced", "referencing", "referenceable", "referential", "every reference to it", "kept as a reference"

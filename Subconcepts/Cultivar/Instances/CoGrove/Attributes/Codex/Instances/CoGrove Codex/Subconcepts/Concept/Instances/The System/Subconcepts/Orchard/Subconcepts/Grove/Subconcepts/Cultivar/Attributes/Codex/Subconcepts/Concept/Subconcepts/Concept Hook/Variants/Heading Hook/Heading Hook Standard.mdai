@@ -12,13 +12,13 @@ The `@Mdai Linter` reports a `@Concept Reference` that no longer leads to the `@
 
 ## Providing a `@Heading Hook`
 
-The `@Concept Hook - Provider` gives each `@Heading Hook` its own `@Mdai Heading` under `` ## Provides a `@Heading Hook` `` on its `@Spec`.
+The `@Concept Hook - Provider` gives each `@Heading Hook` its own `@Mdai Heading` under `` ## Provides a `@Heading Hook` `` on its `@Promise Facet`.
 
 For each `@Heading Hook`, the declaration names the operation, what each `@Concept Hook - Consumer` writes and in which file, and how the `@Concept Hook - Provider` acts on each section.
 
 The declaration says whether the `@Heading Hook` runs before or after the operation and whether an error warns or fails the work. Where the work needs more precise timing, the declaration names the point that matters. Where the sections are collected in advance, the declaration says when they are read as well as when the work is done.
 
-When the `@Concept Hook - Provider` calls a `@Function`, the `@Spec` also describes the `@Function` each `@Concept Hook - Consumer` defines in its `@Executable Module`.
+When the `@Concept Hook - Provider` calls a `@Function`, the `@Promise Facet` also describes the `@Function` each `@Concept Hook - Consumer` defines in its `@Executable Module`.
 
 ### `@Example Block`
 
@@ -31,20 +31,20 @@ When the `@Concept Hook - Provider` calls a `@Function`, the `@Spec` also descri
 
 Before printing the morning list, the `@<Front Desk>` collects the sections and calls `overdue()` on the `@Py Module` of each lender. If any call fails, the `@<Front Desk>` reports the errors and prints nothing. The `@<Librarian>` needs a complete list.
 
-Each lender says on its `@Spec` what can fall overdue and who needs to know. Its `overdue()` returns one line for each overdue `@<Loan>`.
+Each lender says on its `@Promise Facet` what can fall overdue and who needs to know. Its `overdue()` returns one line for each overdue `@<Loan>`.
 
 ### Keeps a Copy
 
 After the printer accepts the list, the `@<Front Desk>` collects the sections and calls `file_copy(receipt)` on the `@Py Module` of each room that keeps a copy. An error gives a warning.
 
-Each room says on its `@Spec` where it keeps the copy. The receipt gives the number of the list to file.
+Each room says on its `@Promise Facet` where it keeps the copy. The receipt gives the number of the list to file.
 ```
 
 ---
 
 ## Name
 
-The name of a `@Heading Hook` completes a sentence about the `@Concept Hook - Consumer`. A reader who sees "The Reading Room reports overdue loans" knows what the section is for before opening the `@Spec` of the `@Concept Hook - Provider`.
+The name of a `@Heading Hook` completes a sentence about the `@Concept Hook - Consumer`. A reader who sees "The Reading Room reports overdue loans" knows what the section is for before opening the `@Promise Facet` of the `@Concept Hook - Provider`.
 
 ---
 

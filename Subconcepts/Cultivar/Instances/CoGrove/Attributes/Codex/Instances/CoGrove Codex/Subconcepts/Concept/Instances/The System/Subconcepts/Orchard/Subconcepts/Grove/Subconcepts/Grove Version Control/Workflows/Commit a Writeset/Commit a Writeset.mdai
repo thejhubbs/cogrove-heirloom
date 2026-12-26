@@ -10,7 +10,7 @@ The writeset lists the files the author wrote for one change. `@Commit a Writese
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### Takes Only the Writeset
 
@@ -32,6 +32,6 @@ Nothing is part of `@The System` until it is committed. This is the main method 
 
 `@Commit a Writeset` leaves every `@Artifact` out of shared history. After `@Version Control` accepts the shared files, even when the list is empty or nothing changed, `@Commit a Writeset` collects the sections from that shared commit. A refusal ends the operation before collection.
 
-Each `@Concept Hook - Consumer` says on its `@Spec` which files it keeps. Its `@Py Module` receives the author's original list of `@Grove - Path`s and message once in `after_writeset(paths, message=message)`. The response gives the outcome for the paths it keeps, or `None` when none belong to it.
+Each `@Concept Hook - Consumer` says on its `@Promise Facet` which files it keeps. Its `@Py Module` receives the author's original list of `@Grove - Path`s and message once in `after_writeset(paths, message=message)`. The response gives the outcome for the paths it keeps, or `None` when none belong to it.
 
 An error warns the author and leaves the shared commit in place. The report names each private file the author still needs to commit, even when no section answered.

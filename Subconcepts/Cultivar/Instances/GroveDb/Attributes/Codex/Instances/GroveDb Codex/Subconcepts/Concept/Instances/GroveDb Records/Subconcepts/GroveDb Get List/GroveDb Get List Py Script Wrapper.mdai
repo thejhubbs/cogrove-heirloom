@@ -1,0 +1,126 @@
+# GroveDb Get List Py Script Wrapper
+
+List rows from a `@Database Table`.
+
+---
+
+## Use
+
+```
+pycli grovedb_get_list_py_script
+	--database-table <Name of the `@Database Table`>
+	[--filter <JSON filter>]
+	[--limit <Maximum rows>]
+	[--offset <Rows to skip>]
+	[--order-by <JSON order>]
+	[--where-sql <WHERE expression>]
+	[--where-params <JSON list>]
+```
+
+---
+
+## Arguments Table
+
+### database-table
+
+#### Description
+
+The name of the `@Database Table`: the `@Concept - Programmatic Name` of its `@Concept`
+
+#### Required
+
+#### Type
+
+str
+
+### filter
+
+#### Description
+
+JSON filter: {"col": "val"} for ANDed equality on known columns (null matches NULL).
+
+#### Type
+
+json.loads
+
+### limit
+
+#### Description
+
+Maximum rows (default 100; 0 for no limit).
+
+#### Type
+
+int
+
+### offset
+
+#### Description
+
+Number of rows to skip.
+
+#### Type
+
+int
+
+### order-by
+
+#### Description
+
+JSON order: {"column": "name", "direction": "ASC"|"DESC"}.
+
+#### Type
+
+json.loads
+
+### where-sql
+
+#### Description
+
+Raw WHERE expression a row must also meet. It is trusted and spliced in verbatim.
+
+#### Type
+
+str
+
+### where-params
+
+#### Description
+
+JSON list of values bound to the ? placeholders in --where-sql.
+
+#### Type
+
+json.loads
+
+---
+
+## Returns
+
+### get_list
+
+`{"rows": [...]}`
+
+---
+
+## List Rows Invocation
+
+```
+pycli grovedb_get_list_py_script --database-table cron_run --limit 10
+```
+
+---
+
+## Filters Invocation
+
+```
+pycli grovedb_get_list_py_script --database-table cron_run --filter '{"last_status": "error"}'
+```
+
+---
+
+## Raw SQL Invocation
+
+```
+pycli grovedb_get_list_py_script --database-table cron_run --where-sql "last_status = 'error' AND last_duration_ms > ?" --where-params "[1000]" --order-by "{\"column\": \"last_fired_at\", \"direction\": \"DESC\"}" --limit 100
+```

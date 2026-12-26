@@ -1,0 +1,45 @@
+# Manual as a System Term
+
+Work someone does personally or without the tool that usually does it.
+
+---
+
+## Catch
+
+"manual", "manually", "by hand"
+
+---
+
+## Earns Its Place
+
+`Copy the notes manually.` Should `@The User` do it, or should an `@Agent` do it without the importer? “Ask `@The User` to copy the notes” settles who acts. If the only objection to the importer is that it drops italics, “Copy the notes and keep the italics” still works when the importer is fixed.
+
+---
+
+## `@Concept`s
+
+`@The User`, when the person must do the work themselves.
+`@Agent`, when an AI must do the work or exercise judgment.
+`@Workflow`, when the choice is whether to follow the usual procedure.
+`@Command - Line`, when the instruction is to run a particular line directly.
+
+---
+
+## Allows
+
+“By judgment” when the work calls for a decision. “Raw” when someone runs a `@Command - Line` directly in place of the usual `@Workflow`.
+
+Where a tool would lose something, name what the work must preserve. “Keep the original formatting” lets whoever copies the text choose how to do it.
+
+---
+
+## Watches
+
+Keep “by hand” where the sentence makes clear that `@The User` does the work personally. If an `@Agent` could take the same words as permission to do the work without the usual tool, say who should act and which tools they can use. Ownership of an `@Artifact` tells us nothing about who made an edit.
+"by hand"
+
+---
+
+## Forbids
+
+"manual", "manually"

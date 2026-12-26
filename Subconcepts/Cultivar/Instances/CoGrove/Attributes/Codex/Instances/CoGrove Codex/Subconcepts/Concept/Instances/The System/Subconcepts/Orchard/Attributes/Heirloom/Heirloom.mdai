@@ -4,7 +4,7 @@ The `@Heirloom` is the `@Grove` that `@The Publisher` supplies and supports as a
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### The Example
 
@@ -36,7 +36,7 @@ Each `@Cultivar` in the `@Heirloom` is shipped with it.
 
 ## Provides a `@Tag Hook`
 
-The `@Spec` of each `@Cultivar` shipped with the `@Heirloom` carries `@Heirloom` as a `@Tag Hook - Tag`. The `@Tag Hook - Tag` tells a reader that the `@Cultivar` came from the `@Heirloom`, so `@Sync a Grove` can bring something new to the `@Cultivar`.
+The `@Promise Facet` of each `@Cultivar` shipped with the `@Heirloom` carries `@Heirloom` as a `@Tag Hook - Tag`. The `@Tag Hook - Tag` tells a reader that the `@Cultivar` came from the `@Heirloom`, so `@Sync a Grove` can bring something new to the `@Cultivar`.
 
 The `@Tag Hook - Tag` travels with the `@Cultivar`, and stays when a `@Grove` changes its copy. A `@Cultivar` made in another `@Grove` never carries the `@Tag Hook - Tag`, however many `@Grove`s are planted from that one.
 

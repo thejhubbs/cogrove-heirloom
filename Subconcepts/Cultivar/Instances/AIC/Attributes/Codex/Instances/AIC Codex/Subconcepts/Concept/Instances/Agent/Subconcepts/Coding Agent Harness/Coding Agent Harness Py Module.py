@@ -15,15 +15,15 @@ class CodingAgentHarnessError(RuntimeError):
 def supported_instances() -> dict[str, Path]:
 	try:
 		with py_lib_py_module.one_commit() as source:
-			spec = source.named("Coding Agent Harness.mdai")
-			support = MdaiFile.from_text(source.read_text(spec)).get_mdai_heading("Support")
+			promise_facet = source.named("Coding Agent Harness.mdai")
+			support = MdaiFile.from_text(source.read_text(promise_facet)).get_mdai_heading("Support")
 	except (OSError, MdaiError, RuntimeError, UnicodeError) as error:
 		raise CodingAgentHarnessError("Cannot read `@Coding Agent Harness - Support`") from error
 	instances = {}
 	for name in CONCEPT_REFERENCE_RE.findall(support.mdai_heading_body_text):
 		if not is_concept_name_shape(name) or name in instances:
 			raise CodingAgentHarnessError(f"Invalid or repeated harness under Support: {name!r}")
-		path = spec.parent / "Instances" / name / f"{name}.mdai"
+		path = promise_facet.parent / "Instances" / name / f"{name}.mdai"
 		if path.relative_to(source.root).as_posix() not in source.paths:
 			raise CodingAgentHarnessError(f"`@Coding Agent Harness - Support` names a missing harness: {name}")
 		instances[name] = path

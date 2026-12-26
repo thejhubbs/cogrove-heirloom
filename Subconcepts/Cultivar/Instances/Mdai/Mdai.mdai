@@ -10,7 +10,7 @@ Markdown with firm rules, so that an `@Agent`, `@Code` and `@IDE` each read the 
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### One Reading
 
@@ -41,5 +41,7 @@ Each rule of `@Mdai` asks more of Markdown, and none asks for anything Markdown 
 ### `@MachineAI`
 
 ### `@Py`
+
+### `@StigmergicAI`
 
 ### `@Ts`

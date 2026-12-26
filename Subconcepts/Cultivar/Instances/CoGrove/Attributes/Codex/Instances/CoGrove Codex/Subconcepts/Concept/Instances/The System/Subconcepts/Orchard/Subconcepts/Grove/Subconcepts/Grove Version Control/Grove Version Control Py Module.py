@@ -157,7 +157,7 @@ def commit_writeset_result(
 		operation=lambda _: version_control_py_module.commit_paths(shared, message=message),
 		after=[heading_hook_py_module.Hook(
 			reference=_PRIVATE_FILES, respond=respond, on_error="warn",
-			shared_specs_at=lambda head: head,
+			shared_promise_facets_at=lambda head: head,
 			problem=lambda report: report.get("error") if report is not None else None,
 		)],
 	)

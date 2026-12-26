@@ -12,7 +12,7 @@ Installing service files can require root access.
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### Nothing Private Is Opened
 

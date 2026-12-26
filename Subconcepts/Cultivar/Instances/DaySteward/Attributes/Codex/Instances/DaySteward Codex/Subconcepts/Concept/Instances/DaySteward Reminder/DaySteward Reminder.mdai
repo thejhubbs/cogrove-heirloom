@@ -42,7 +42,7 @@ When a reminder fires, code marks it as fired so it never fires again.
 
 ### Late
 
-A reminder is late if no tick reaches it in time, perhaps because the `@Machine` was asleep or the `@Local Cron Switch` was off when the reminder came due. A late alert says when the reminder was due. If the event has already ended, the late reminder is marked as fired without showing an alert.
+A reminder is late if no tick reaches it in time, perhaps because the `@Machine` was asleep or the `@GroveCron Switch` was off when the reminder came due. A late alert says when the reminder was due. If the event has already ended, the late reminder is marked as fired without showing an alert.
 
 ### No Longer Attending
 
@@ -56,4 +56,4 @@ The reminder is marked as fired even if the `@Operating System` shows no alert. 
 
 ## Changing One
 
-`@LocalDb Delete` removes a reminder. `@Update a DaySteward Reminder` changes a reminder that has yet to fire.
+`@GroveDb Delete` removes a reminder. `@Update a DaySteward Reminder` changes a reminder that has yet to fire.

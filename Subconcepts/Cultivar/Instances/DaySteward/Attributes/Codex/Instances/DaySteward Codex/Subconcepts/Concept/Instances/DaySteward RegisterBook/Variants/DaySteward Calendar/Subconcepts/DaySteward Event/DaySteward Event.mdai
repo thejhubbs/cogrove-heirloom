@@ -46,7 +46,7 @@ A cancelled event stays on the calendar, marked cancelled, so `@The User` sees t
 
 Each time is in `@Machine - Time`.
 
-An all-day event is marked all-day and held at midnight, since a `@LocalDb Table Standard - Type Vocabulary - datetime` column refuses a bare date. It starts at the midnight that opens its first day, and ends at the one that closes its last.
+An all-day event is marked all-day and held at midnight, since a `@GroveDb Table Standard - Type Vocabulary - datetime` column refuses a bare date. It starts at the midnight that opens its first day, and ends at the one that closes its last.
 
 An event with no end ends as it starts.
 

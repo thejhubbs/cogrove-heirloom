@@ -119,7 +119,7 @@ def test_a_name_that_is_blank_or_a_dot_is_no_cultivar(ecosystem: Path, name: str
 # Staging
 # ---------------------------------------------------------------------------
 
-# The `@Spec` of the Fancy Gadget, by its path under the `@Cultivar - Ecosystem`.
+# The `@Promise Facet` of the Fancy Gadget, by its path under the `@Cultivar - Ecosystem`.
 _FANCY_GADGET = (
 	"Gadget Shop/Attributes/Codex/Instances/Gadget Shop Codex"
 	"/Subconcepts/Concept/Instances/Fancy Gadget/Fancy Gadget.mdai"

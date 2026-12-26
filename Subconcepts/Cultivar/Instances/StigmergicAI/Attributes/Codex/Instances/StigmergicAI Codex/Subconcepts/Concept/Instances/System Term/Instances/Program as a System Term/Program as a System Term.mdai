@@ -1,0 +1,79 @@
+# Program as a System Term
+
+Software put together to do a job, on its own or as part of something larger.
+
+---
+
+## Catch
+
+"program", "software", "process", "system", "application", "app", "site", "website", "package", "project", "codebase", "repository", "repo", "grove", "cultivar"
+
+---
+
+## Earns Its Place
+
+`Take the site offline.` Stopping the `@GroveHost Program` can leave every page of the `@GroveHost Site` visible. A `@Grove` can publish a folder without running a service of its own. To take the whole application offline, say “Stop serving the pages and every route under `/api/` at this address.”
+
+---
+
+## `@Concept`s
+
+`@Grove` is one whole application.
+`@Cultivar` is a part that serves one purpose and can serve it in several applications.
+`@Cultivar - Ecosystem` takes in all the parts working together in one `@Grove`.
+`@The System` reaches across applications and includes what each adds for itself.
+`@CoGrove` is the particular `@Cultivar` that defines how the parts fit together.
+
+`@Grove - Primary` is the top-level copy when the distinction between copies matters.
+`@Work Grove` is a copy for one piece of work.
+`@Trial Work Grove` is a copy for trying something out and discarding it.
+`@Heirloom` is the application the others start from.
+
+`@Web Builder Site` is what a `@Grove` builds for the web, including its pages and routes.
+`@Web Builder Site - Starter Site` supplies the first files of a new `@Web Builder Site`.
+`@Orchard Directory Web Builder Site` lists the applications in an `@Orchard`.
+`@GroveHost Site` determines what opens at a web address and who can see it, even when all it serves is a folder of files.
+`@GroveHost Program` answers requests that need a running service.
+`@GroveHost Machine Entry Point - Site Config` is the file that tells the web server what to serve at one address.
+
+`@Version Control Repository` holds a codebase and its history.
+`@Tended Codebase` is a project a `@Grove` looks after but someone else owns.
+`@Dependency` is something a file needs installed, such as a Python or npm package.
+`@Command - Package` is what installs a particular `@Command` on one `@Operating System`.
+
+`@Executable` is what a host runs.
+`@Executable Source` is the source the host runs.
+`@Skill` is a program an `@Agent` runs.
+`@Operating System Service` is a program the `@Operating System` keeps running.
+`@Operating System` is the software the other programs on a `@Machine` run under.
+`@AI as a Program` is the view that instructions for an AI deserve the care given to code.
+
+---
+
+## Allows
+
+A program in general, a process running on a computer or software from elsewhere can take its ordinary name. “Develop” can express the act of writing a program.
+
+A tool can take the name of a `@Concept` as an argument.
+"--parent-concept cultivar"
+
+A website from elsewhere can take its ordinary name. Caddy calls the part of its configuration for one address a `site block`. Python has its own names for where packages are installed.
+"website", "site block", "site-packages", "user site"
+
+An `@Mdai Heading` or a check can name `@GroveHost Machine Entry Point - Site Config`. File names such as `site.js` and `site.css` keep their spelling, as does the path to `@GroveHost Machine Entry Point - Site Config - Folder`.
+"Site Config"
+
+“Place” or “location” for a point in code or text.
+
+---
+
+## Watches
+
+Choose the most specific name that covers the whole claim. In `@Grove Charter - Contract`, a “package” has a purpose wherever it is used. That is a `@Cultivar`. In `@Dependency - Python Packages`, a “package” is something to install with pip.
+"program", "software", "system", "application", "app", "project", "codebase", "repo"
+
+---
+
+## Forbids
+
+"grove", "cultivar", "site", "call site", "import site"

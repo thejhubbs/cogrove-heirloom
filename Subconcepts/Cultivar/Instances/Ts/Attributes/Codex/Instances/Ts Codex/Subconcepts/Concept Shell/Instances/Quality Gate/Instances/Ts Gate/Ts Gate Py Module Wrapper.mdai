@@ -32,7 +32,7 @@ list[quality_gate_py_module.Check]
 
 ### typecheck
 
-`fast`. `tsc --pretty false` reads the committed `tsconfig.json`. Both TypeScript checks build a local `.cache/tsconfig.paths.json` from the names they check, leaving the writer’s map untouched. The compiler checks the chosen TypeScript files under `Subconcepts/Cultivar/Instances` and at the `@Grove` `@Folder - Root`, including `vitest.config.ts` and the extension scaffolds. Each diagnostic keeps its file, line, code and whole message, and one that names no file sits on `tsconfig.json`.
+`fast`. `tsc --pretty false` reads the committed `tsconfig.json`. `typecheck` and `vitest` each build a local `.cache/tsconfig.paths.json` from the names they check, leaving the writer’s map untouched. The compiler checks the chosen TypeScript files under `Subconcepts/Cultivar/Instances` and at the `@Grove` `@Folder - Root`, including `vitest.config.ts` and the extension scaffolds. Each diagnostic keeps its file, line, code and whole message, and one that names no file sits on `tsconfig.json`.
 
 ### `@Ts Linter`
 
@@ -44,4 +44,12 @@ list[quality_gate_py_module.Check]
 
 ### `@Ts Module Wrapper`
 
-`fast`. Each `@Ts Module` in `@Py Lib Py Module Wrapper - listed_files` holds to `@Executable Module Wrapper - Public Surface`, the Use and the rows of every `@Executable Module Wrapper - Public Surface - Function Entry` agreeing with the signature in the source. Signatures are read in the shape `@Function Standard - Named Arguments` allows, with the member types of an options object taken from an inline type literal or a same-file interface or type alias. An export that is not a named declaration, and a signature outside that shape, each sit on the `@Ts Module`, and every other finding on the line of its `@Mdai Heading` in the `@Ts Module Wrapper`.
+`fast`. The TypeScript compiler reads the `@Ts Module`s selected by `@Quality Gate Py Module Wrapper - CheckedFiles` in one Node process. The check uses the npm installation verified for that commit. An installation mismatch marks `package-lock.json`. A missing compiler or an unreadable reply fails the check.
+
+The check matches named exports to `@Executable Module Wrapper - Public Surface`. It checks the Use, argument rows and return type of exported functions, including arrow functions and function expressions assigned directly at declaration. The same check covers public methods on classes, interfaces and object type aliases. A constructor entry shows the call with `new`.
+
+A positional subject or rest parameter keeps its name. Named arguments follow `@Ts File Standard - Code Shape`. Each option takes its public name and default from the binding and its type from a property declared inline or in a local interface or object type alias without type parameters.
+
+Type and default cells must spell the same TypeScript tokens as the code. Spaces inside a literal count. Formatting between tokens, comments and trailing separators may differ.
+
+A forbidden export or a signature the check cannot represent, such as an overload, marks the offending line in the `@Ts Module`. A difference in a call, an argument or a return marks its `@Mdai Heading` in the `@Ts Module Wrapper`. A missing method marks its owner. A missing top-level entry marks the `@Ts Module Wrapper` as a whole.

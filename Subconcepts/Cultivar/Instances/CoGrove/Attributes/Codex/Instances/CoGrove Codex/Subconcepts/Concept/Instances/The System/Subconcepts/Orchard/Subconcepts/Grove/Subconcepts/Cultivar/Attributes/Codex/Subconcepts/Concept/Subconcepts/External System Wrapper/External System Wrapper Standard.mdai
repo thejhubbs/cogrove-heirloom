@@ -4,7 +4,7 @@
 
 ## Declaration
 
-The `@Spec` of each `@External System Wrapper` names the systems it supports in a section titled Support. Use a `@Concept Reference` for each supported `@Instance`. Where support extends to a whole `@Variant - Family`, name its head and say that the family is supported.
+The `@Promise Facet` of each `@External System Wrapper` names the systems it supports in a section titled Support. Use a `@Concept Reference` for each supported `@Instance`. Where support extends to a whole `@Variant - Family`, name its head and say that the family is supported.
 
 An `@Instance` can describe an outside system that the `@External System Wrapper` leaves unsupported.
 
@@ -12,7 +12,7 @@ An `@Instance` can describe an outside system that the `@External System Wrapper
 
 ## Filing
 
-The `@Spec` of the `@External System Wrapper` says what callers can ask for across all supported systems. Each `@Instance` holds the facts particular to one outside system.
+The `@Promise Facet` of the `@External System Wrapper` says what callers can ask for across all supported systems. Each `@Instance` holds the facts particular to one outside system.
 
 The `@External System Wrapper` identifies what each `@External Feature Wrapper` promises, directly or by `@Concept Reference`. Where the work has a `@Concept` of its own, the ways to do it on different systems belong together there.
 
@@ -28,7 +28,7 @@ The `@External System Wrapper` identifies each part of its `@Concept - Reach` th
 
 ## Declaration of Use
 
-The `@Spec` of the `@External System Wrapper` says how to determine which systems answer a request and what happens when that cannot be settled.
+The `@Promise Facet` of the `@External System Wrapper` says how to determine which systems answer a request and what happens when that cannot be settled.
 
 A request about work already under way can have just one answer. A request to start work can leave the choice open, even within the same `@External System Wrapper`.
 
@@ -48,6 +48,6 @@ A review asks what each caller would have to change if one outside system replac
 
 Before declaring support for an outside system, the author tries every promised operation on it through the `@External System Wrapper`. Adding an `@External Feature Wrapper` calls for the same check in the other direction. The author tries its operations on every system already supported.
 
-The author checks the answer the caller receives against the promise, including any conditions the promise names.
+The author checks the answer the caller receives against the `@Promise`, including any conditions the `@Promise` names.
 
-Where the promise is to try, the author verifies that the `@External System Wrapper` made the attempt. A failure message alone leaves open whether the outside system refused or the `@External System Wrapper` had no way to try.
+Where the `@Promise` is to try, the author verifies that the `@External System Wrapper` made the attempt. A failure message alone leaves open whether the outside system refused or the `@External System Wrapper` had no way to try.

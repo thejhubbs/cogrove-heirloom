@@ -1,5 +1,0 @@
-# LocalDb Migrate
-
-Bring the live schema in line with each `@LocalDb Table`, keeping every row.
-
----

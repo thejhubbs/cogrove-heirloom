@@ -1,0 +1,34 @@
+# Automation as a System Term
+
+Work a computer carries out without a person taking each step.
+
+---
+
+## Catch
+
+"automation", "automate", "automated", "automatic", "automatically", "unattended"
+
+---
+
+## Earns Its Place
+
+`Automate the backup.` `@GroveDb Data Backup Py Script` takes a snapshot in one call. Someone might still have to start it every day. “Take a snapshot each morning with nobody signed in” calls for `@GroveDb Data Backup Cron Schedule` and a check that `@GroveCron Switch` is on.
+
+---
+
+## `@Concept`s
+
+`@Workflow` names the work, whoever carries it out.
+`@Py Script` can do the work in one run. A person can still start each run.
+`@Cron Schedule` says when a `@Py Script` should run without anyone starting it.
+`@GroveCron Tick` starts each job that is due.
+`@Operating System Service` is a program the `@Operating System` keeps running unattended.
+`@Unattended Agent` describes the risk when an `@Agent` works while `@The User` is away. The work can still call for judgment.
+`@Expression Modality` distinguishes instructions a computer follows mechanically from those a reader has to interpret.
+
+---
+
+## Allows
+
+“Automate the backup” can leave the means open. When the work depends on what starts the backup, say when it should happen.
+"automate", "automated", "automation"

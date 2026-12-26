@@ -40,7 +40,7 @@ Prose.
 
 ## Goal
 
-With `@The User`, make the `@Charter` clear enough for someone who knows the promise of the `@Concept` to judge how fully it is kept.
+With `@The User`, make the `@Charter` clear enough for someone who knows the `@Promise` of the `@Concept` to judge how fully it is kept.
 
 ---
 
@@ -54,7 +54,7 @@ Read `@Charter`, `@Horizon`, and `@Horizon Standard`. Go on when you could tell 
 
 For the `@Orchard`, use `orchard.path` and `orchard.name` from `@Prepare an Agent` to find the pair and follow the `AGENTS.md` at that root.
 
-Read the `@Spec` and `@Charter` of the `@Concept` together. Look at how people use the `@Concept`. Go on when you can say what problem it answers and where the `@Charter` says otherwise or leaves the answer unclear.
+Read the `@Promise Facet` and `@Charter` of the `@Concept` together. Look at how people use the `@Concept`. Go on when you can say what problem it answers and where the `@Charter` says otherwise or leaves the answer unclear.
 
 ---
 
@@ -62,7 +62,7 @@ Read the `@Spec` and `@Charter` of the `@Concept` together. Look at how people u
 
 ### Plan the Round
 
-Start with what brought `@The User` here. Weigh each change against the promise in the `@Spec` and the conditions under which the `@Horizon` changes.
+Start with what brought `@The User` here. Weigh each change against what the `@Concept` promises and the conditions under which the `@Horizon` changes.
 
 #### Check In
 

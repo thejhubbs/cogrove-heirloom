@@ -32,11 +32,11 @@ A `@Work Grove` keeps one self-contained piece of work apart from the rest and e
 
 Everything in a `@Cultivar` serves one purpose. You can assume each `@Cultivar` works until it needs attention, so you can work on one part of a `@Grove` without having to understand the whole.
 
-A `@Cultivar` runs only alongside its peers in a `@Cultivar - Ecosystem`. Each `@Cultivar` names the others it uses under Uses on its `@Spec`. Two `@Cultivar`s can depend on each other.
+A `@Cultivar` runs only alongside its peers in a `@Cultivar - Ecosystem`. Each `@Cultivar` names the others it uses under Uses on its `@Promise Facet`. Two `@Cultivar`s can depend on each other.
 
 #### `@Charter` and `@Codex`
 
-The `@Spec` says what a `@Cultivar` promises. Its `@Charter`, when present, says what fulfilling that promise looks like. The `@Codex` holds the `@Concept`s that do the work.
+The `@Promise Facet` says what a `@Cultivar` promises. Its `@Charter`, when present, says what fulfilling that `@Promise` looks like. The `@Codex` holds the `@Concept`s that do the work.
 
 ### A `@Concept` Is One Idea Under One Name
 
@@ -56,11 +56,11 @@ An `@Instance` and an `@Artifact` each represent one thing of the kind their par
 
 Each file of a `@Concept` plays a `@Facet` that determines what belongs in the file and how much authority the file has.
 
-The `@Spec` has the most authority, and the code has to keep every promise the `@Spec` makes for the `@Concept`. When a `@Digest` like this one disagrees with a source, the source wins.
+The `@Promise Facet` has the most authority. The code has to keep each `@Promise` the `@Concept` makes there. When a `@Digest` like this one disagrees with a source, the source wins.
 
 ### The Structure Describes Itself
 
-Follow `@Grove` or `@Facet` and you open the `@Spec` that defines it, just as you would for any other `@Concept`.
+Follow `@Grove` or `@Facet` and you open the `@Promise Facet` that defines it, just as you would for any other `@Concept`.
 
 #### `@System Probe`
 

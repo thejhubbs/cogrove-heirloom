@@ -1,0 +1,43 @@
+# What Remains After the Work Lands
+
+Which findings and decisions still belong on the card when `@Version Control` can tell the next reader what changed?
+
+---
+
+## Knowledge
+
+`@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets the next reader start from what is known today. Keeping an open card up to date is part of tending it.
+
+At `942e079a` the card about generated indexes still said that `scan_system_probe_records` dropped the text it read. Its list of readers of `tsconfig.paths.json` still left out the TypeScript check. Every name resolved.
+
+At `362e18c0` the scan could already keep the text. At `83037935` the TypeScript check copied the committed map beside the compiler settings. One change had answered part of the question on the card. The other had given the author of the map another reader to account for.
+
+`@Prepare an Agent` and `@Py Module - Resolver` both need a name to stay with its text. A move during a call tests that `@Promise` in either reader. What else should the next reader carry over?
+
+---
+
+## Simplicity
+
+At `942e079a`, two entries for one name in the Python index stopped startup. With one entry and a second copy on disk, Python took the indexed file.
+
+`@Py Module - Resolver` now refuses a duplicate when someone imports that name. The old code cannot tell us why we waited until import. In a trial, refusing all duplicates at startup let one extra file stop even `@System Probe`. Waiting let other imports run and the fast `@Quality Gate` name the duplicate.
+
+---
+
+## Impact
+
+We could trace the TypeScript task without opening either Python index. In a trial at `942e079a`, we simulated a commit missing only `tsconfig.paths.json`. `_tsc_findings` raised `FileNotFoundError` before `tsc` ran. Writing a local map before the check would still leave the check looking for the committed copy.
+
+The TypeScript writer has to reject a duplicate before it replaces the map. A JSON object would keep only one path for the name. The check has to come earlier here than it does in Python.
+
+---
+
+## Reach
+
+On `@Dev Branch`, `a251089e` replaced an earlier task on `A The System Is Its Last Commit.mdai` with the work still open. The old account survives at `a251089e^`.
+
+At `ee1cf47b`, the card on the `@Linter` described moving a TypeScript file. `@Nuanced Commit Collisions - Truths - 1. A Tracked Save - 1a. Feedback Before a Commit` keeps the part that matters for `@Ts Gate Py Module Wrapper - checks - typecheck`. A saved move gives the editor and the check two different paths for the same name.
+
+Follow the same check from `@Nuanced Commit Collisions - The Collision - 6b. Two Writers for the Editor Map`. The original trial passed before `83037935`. Until the card moved, a reader could have taken that trial as evidence for a check that had since changed.
+
+Once a finished task leaves the card, which of its findings or decisions still change what someone should do about the work that remains?

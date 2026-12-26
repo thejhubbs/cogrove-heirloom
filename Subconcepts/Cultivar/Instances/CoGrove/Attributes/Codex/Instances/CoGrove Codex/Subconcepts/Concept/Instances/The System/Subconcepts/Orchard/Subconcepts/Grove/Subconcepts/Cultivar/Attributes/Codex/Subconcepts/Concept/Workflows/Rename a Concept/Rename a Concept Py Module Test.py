@@ -60,8 +60,8 @@ def test_the_shop_is_staged_and_the_rename_runs(shop: Path, the_rename: dict) ->
 # under it to follow...
 
 
-# ...and its folder, its `@Spec` and the `@Mdai File Title` of the `@Spec` take the new name.
-def test_a_renamed_concept_takes_the_name_on_its_folder_its_spec_and_its_mdai_file_title(renamed_shop: Path) -> None:
+# ...and its folder, its `@Promise Facet` and the `@Mdai File Title` of the `@Promise Facet` take the new name.
+def test_renaming_a_concept_changes_its_folder_its_promise_facet_and_its_title(renamed_shop: Path) -> None:
 	assert not (renamed_shop / _GADGET).exists()
 	assert _text(renamed_shop / _DELUXE / "Deluxe Gadget.mdai").startswith("# Deluxe Gadget\n")
 
@@ -86,12 +86,12 @@ def test_a_file_not_named_for_the_concept_keeps_its_name(renamed_shop: Path) -> 
 #        the new word. Fancy becomes Deluxe, so the Guide and the Prototype
 #        follow, and so does the Wrapping, which shares that word alone.
 def test_each_concept_under_it_that_begins_with_the_replaced_word_follows(renamed_shop: Path) -> None:
-	for spec in (
+	for promise_facet in (
 		"Subconcepts/Deluxe Gadget Guide/Deluxe Gadget Guide.mdai",
 		"Subconcepts/Deluxe Wrapping/Deluxe Wrapping.mdai",
 		"Instances/Deluxe Gadget Prototype/Deluxe Gadget Prototype.mdai",
 	):
-		assert _text(renamed_shop / _DELUXE / spec) == f"# {Path(spec).stem}\n"
+		assert _text(renamed_shop / _DELUXE / promise_facet) == f"# {Path(promise_facet).stem}\n"
 	assert (renamed_shop / _DELUXE / "Subconcepts/Deluxe Gadget Guide/Deluxe Gadget Guide Py Module.py").is_file()
 
 
@@ -100,11 +100,11 @@ def test_each_concept_under_it_that_begins_with_the_replaced_word_follows(rename
 #        Edition, which only begins with the same letters. No file of the
 #        shop is left under an old name, and none is lost.
 def test_a_concept_under_it_that_begins_otherwise_keeps_its_name(renamed_shop: Path) -> None:
-	for spec in (
+	for promise_facet in (
 		"Workflows/Build a Fancy Gadget/Build a Fancy Gadget.mdai",
 		"Variants/Fancypants Edition/Fancypants Edition.mdai",
 	):
-		assert _text(renamed_shop / _DELUXE / spec) == _SHOP[f"{_GADGET}/{spec}"]
+		assert _text(renamed_shop / _DELUXE / promise_facet) == _SHOP[f"{_GADGET}/{promise_facet}"]
 	assert _tracked(renamed_shop) == sorted(_RENAMED.get(path, path) for path in _SHOP)
 
 
@@ -145,14 +145,14 @@ def test_each_move_of_a_rename_is_a_commit_of_its_own(renamed_shop: Path, the_re
 def test_the_next_reading_names_the_concept_as_it_is_now(renamed_shop: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", _grove(renamed_shop))
 	definitions = system_probe_py_module.probe_system(
-		facet=["spec"], concept_kind=["instance"], parent_concept="Cultivar", read="definition",
+		facet=["promise_facet"], concept_kind=["instance"], parent_concept="Cultivar", read="definition",
 	)
 	assert definitions["Gadget Shop"] == "Sells each `@Deluxe Gadget`."
 
 
 #     ...And the result says what was renamed and to what, that each
 #        `@Concept` under it was asked to follow, and gives each move in the
-#        order it was made. The `@Spec` of the Gadget is the move before
+#        order it was made. The `@Promise Facet` of the Gadget is the move before
 #        the last, which rewrote its `@Mdai File Title`, and its folder is the last.
 #        Each programmatic name rewritten is counted move by move and in
 #        all.
@@ -173,7 +173,7 @@ def test_the_result_says_what_was_renamed_and_each_move_made(the_rename: dict) -
 
 
 #     ...And the result gives each file to look at by the path it has once
-#        the rename is done. The `@Spec` of the Gadget was rewritten twice,
+#        the rename is done. The `@Promise Facet` of the Gadget was rewritten twice,
 #        once when its Guide was renamed and once when it was, and both
 #        counts sit under the one path it ends at. The Stand, which did not
 #        move, keeps the path it had.
@@ -334,7 +334,7 @@ def test_a_name_that_is_no_concept_name_is_refused(name: str, reason: str) -> No
 # We run a plan...
 
 
-# ...But a move is refused on the way. The plan renames the `@Spec` of the
+# ...But a move is refused on the way. The plan renames the `@Promise Facet` of the
 # Backroom Shelf and then its `@Skill`, which the shop never wrote. The
 # first move is made and stays made, the refusal names the second, and each
 # is told on stderr as it happens.

@@ -4,7 +4,7 @@
 
 ## What Does Support Cover?
 
-Every promise made to a supported family holds for a new member of that family.
+Every `@Promise` made to a supported family holds for a new member of that family.
 
 An `@Instance` alone does not make a system supported. `@Windows OS` has an `@Instance` so that `@Operating System - Detection` can recognize it, and a `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
 

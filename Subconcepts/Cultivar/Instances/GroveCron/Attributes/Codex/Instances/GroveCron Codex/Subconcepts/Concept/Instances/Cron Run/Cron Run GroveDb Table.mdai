@@ -1,0 +1,57 @@
+# Cron Run GroveDb Table
+
+---
+
+## `@Cron Run` GroveDb Table
+
+### concept
+
+#### type
+
+string
+
+#### unique
+
+#### description
+
+Stem of the `@Concept` carrying the `@Cron Schedule` — the logical identity of a schedule. Survives moves; rename of the `@Concept` starts a fresh run-state row. The reserved value `__tick__` marks the single row kept for `@GroveCron Tick` itself.
+
+### last_fired_at
+
+#### type
+
+datetime
+
+#### description
+
+When the tick that last fired this schedule's job started. On the `__tick__` row, when the newest tick started.
+
+### last_status
+
+#### type
+
+string
+
+#### description
+
+Outcome of the last fire: `success`, `error`, or `running`. The `running` value doubles as the per-schedule overlap lock.
+
+### last_duration_ms
+
+#### type
+
+integer
+
+#### description
+
+Wall-clock duration of the last completed run, in milliseconds.
+
+### last_error
+
+#### type
+
+string
+
+#### description
+
+Why the last run failed: the tail of the job's output, a timeout, or an abandoned lock. Empty after a success.

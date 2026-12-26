@@ -1,0 +1,67 @@
+# Every Language and Character
+
+The `@Grove` supports the language `@The User` chooses. Any restriction follows from what the text has to do and applies for the same reason in every language.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+The same words can pass through an `@Mdai File` intact and fail the check for a new `@Concept - Name`.
+
+### Understanding Status
+
+Moderate
+
+We know where some restrictions come from. We have yet to establish which ones the work requires and how far each should reach.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Trace a word from a note through naming, linking and lookup. For each restriction, identify what would break without it and where that reason stops applying.
+
+---
+
+## Missing `@Promise`
+
+The `@Grove` supports the language `@The User` chooses. Any restriction follows from what the text has to do and applies for the same reason in every language.
+
+---
+
+## Truths
+
+### The Writer Chooses the Words
+
+Someone who writes a name in an `@Artifact` can expect to find it again with its spelling and meaning intact. A familiar word like “piñata” deserves the same care as a word the reader has never seen.
+
+### The Reader Can Follow the Rules
+
+A `@Concept Reference` has to lead to one place. `@Mdai Heading Standard - Line` keeps ` - ` out of a title because the same characters lead to a child section in an address.
+
+---
+
+## The Collision
+
+`@Concept Standard - Naming Convention - Shape` allows letters. In a trial, `@Rename a Concept Py Module Wrapper - validate_new_name` accepted Cafe and Pinata. It refused Café, Piñata, كتاب and 図書館. The check for letters in `@Concept Reference Py Module` accepts only A through Z and a through z.
+
+All four spellings survived in prose and as section titles. With the four names on its list of known stems, `@Concept Reference Py Module Wrapper - check_text_for_concept_references` recognized links to all four. Given the same text, `@Concept Reference Ts Module Wrapper - findConceptReferences` found none.
+
+A writer meets a different rule under `@Prose Standard - Say It Whole`, which calls for ordinary English. Whose writing does that rule govern? What does a shared instruction need that a note, a name or a link might not?
+
+---
+
+## Checks
+
+Try “café” and “piñata” alongside “كتاب” and “図書館”. Write each in a note. Use each as a section title and as a `@Concept - Name`, capitalizing where the language calls for it. Find each by name, follow a link to it and rename it. Try an emoji in the same places.
+
+Can a reader explain each difference from the rule for that use? Would the explanation still hold if the reader spoke a different language?

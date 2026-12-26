@@ -1,0 +1,53 @@
+# System Term File Template
+
+---
+
+## Instructions
+
+Each slot is held to `@System Term Standard`.
+
+---
+
+## Format
+
+```mdai
+# [ `@Mdai File Title` ]
+
+[ `@Mdai Definition` | `@System Term - Meaning` ]
+
+---
+
+## Catch
+
+[ `@System Term - Catch` | A line of words. ]
+
+---
+
+## Earns Its Place
+
+[ `@System Term - Earns Its Place` | What might a writer say? What could two readers do differently? Give the wording that would settle it. ]
+
+---
+
+## `@Concept`s
+
+[ `@System Term - Concepts` | Begin each line with one `@Concept Reference` and say when to choose it. ]
+
+---
+
+## Allows
+
+[ `@System Term - Allows` | Repeat for each. Omit the `@Mdai Body Section` when it holds none. ]
+
+---
+
+## Watches
+
+[ `@System Term - Watches` | Repeat for each. Omit the `@Mdai Body Section` when it holds none. ]
+
+---
+
+## Forbids
+
+[ `@System Term - Forbids` | Repeat for each. Omit the `@Mdai Body Section` when it holds none. ]
+```

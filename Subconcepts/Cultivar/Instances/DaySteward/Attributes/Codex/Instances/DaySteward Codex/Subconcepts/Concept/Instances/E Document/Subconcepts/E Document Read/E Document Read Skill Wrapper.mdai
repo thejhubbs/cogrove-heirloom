@@ -49,6 +49,6 @@ The current committed version in this `@Grove`.
 
 ---
 
-## Promise
+## `@Promise`
 
 The caller gets the text and origin of selected documents from the named account or learns what prevented the read. The document account stays unchanged.

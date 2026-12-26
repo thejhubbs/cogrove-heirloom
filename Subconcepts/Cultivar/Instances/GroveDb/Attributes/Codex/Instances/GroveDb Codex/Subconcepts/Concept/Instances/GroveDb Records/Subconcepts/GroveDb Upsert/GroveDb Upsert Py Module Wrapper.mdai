@@ -1,0 +1,118 @@
+# GroveDb Upsert Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import grovedb_upsert_py_module
+```
+
+---
+
+## upsert
+
+Writes `row_dict` as the row whose `key` column holds `row_dict[key]`: inserts it when no such row exists, otherwise updates that row, but only while it also matches `filter` and `where_sql`. Returns whether a row was written, so a `False` means the existing row no longer matched.
+
+### Use
+
+```
+upsert(
+	database_table=<database_table>,
+	key=<key>,
+	row_dict=<row_dict>,
+	filter=<filter>,
+	where_sql=<where_sql>,
+	where_params=<where_params>
+)
+```
+
+### Arguments Table
+
+#### database_table
+
+##### Description
+
+The name of the `@Database Table`: the `@Concept - Programmatic Name` of its `@Concept`
+
+##### Required
+
+##### Type
+
+str
+
+#### key
+
+##### Description
+
+A column name: `id`, or a column the `@GroveDb Table` of the `@Database Table` marks `unique`.
+
+##### Required
+
+##### Type
+
+str
+
+#### row_dict
+
+##### Description
+
+The row's values by column name. It holds a value for `key`, and carries `id` only when `key` is `id`.
+
+##### Required
+
+##### Type
+
+dict
+
+#### filter
+
+##### Description
+
+The condition a row must meet, per `@GroveDb Records - Filter`.
+
+##### Type
+
+dict | None
+
+##### Default
+
+None
+
+#### where_sql
+
+##### Description
+
+A raw condition a row must also meet, per `@GroveDb Records - Where SQL`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### where_params
+
+##### Description
+
+The values bound to the `?` placeholders in `where_sql`.
+
+##### Type
+
+list | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+bool
+
+### Raises
+
+`ValueError` for a `@Database Table` the live database lacks, a `key` that is neither `id` nor unique, a `row_dict` that isn't a dict, lacks a value for `key`, carries `id` beside another `key`, or names a column the `@Database Table` lacks, a `filter` that isn't a dict or names a column the `@Database Table` lacks, a `where_sql` SQLite refuses, or a value its column refuses. `DatabaseBusyError`, per `@GroveDb Connection - Busy Database`.

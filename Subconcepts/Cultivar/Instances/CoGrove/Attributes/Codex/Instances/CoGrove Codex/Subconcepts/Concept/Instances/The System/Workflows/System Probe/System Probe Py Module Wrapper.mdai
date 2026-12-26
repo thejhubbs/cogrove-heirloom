@@ -16,7 +16,7 @@ Return the matching `@System Probe - Record`s or read the same selection by file
 
 The probe takes names, contents and the graph of `@Concept Py Module Wrapper - facet_chains` from the same view of the `@Grove`.
 
-Each asset a `@Spec` declares in its `@Asset - Assets Table Section` classifies the matching walked file as `facet: asset`; a declared path with no file, or one another `@Spec` already claims, flags that `@Spec`. Each `@System Probe - Root File` takes the `@Cultivar` of what claims it, and one that nothing claims carries `structural_error` with a null `cultivar`.
+Each asset a `@Promise Facet` declares in its `@Asset - Assets Table Section` classifies the matching walked file as `facet: asset`; a declared path with no file, or one another `@Promise Facet` already claims, flags that `@Promise Facet`. Each `@System Probe - Root File` takes the `@Cultivar` of what claims it, and one that nothing claims carries `structural_error` with a null `cultivar`.
 
 ### Use
 
@@ -184,7 +184,7 @@ The filters the caller chose.
 
 Each `@System Probe - Record` the filters keep, sorted by `cultivar`, then `path`, with an unclaimed `@System Probe - Root File` first. Each is one classified file.
 
-A file that cannot be classified carries `structural_error` with every classification field null. A classified `@Spec` whose `@Asset - Assets Table Section` is ambiguous, holds a row that gives no path, or names a missing file keeps its classification and also carries `structural_error`.
+A file that cannot be classified carries `structural_error` with every classification field null. A classified `@Promise Facet` whose `@Asset - Assets Table Section` is ambiguous, holds a row that gives no path, or names a missing file keeps its classification and also carries `structural_error`.
 
 ##### cultivar
 
@@ -200,7 +200,7 @@ The `@Facet` slug — the leaf of `facet_chain`.
 
 ##### facet_chain
 
-The full is-a chain of the classifying `@Facet`, each link a `@Concept - Programmatic Name`, root included (e.g. `["facet", "executable", "executable_source", "executable_script", "py_script"]`); `["spec"]` / `["asset"]` for a `@Spec` and an `@Asset`, which carry no suffix.
+The full is-a chain of the classifying `@Facet`, each link a `@Concept - Programmatic Name`, root included. A `@Py Script` gives `["facet", "executable", "executable_source", "executable_script", "py_script"]`. The two roles without a suffix give `["promise_facet"]` and `["asset"]`.
 
 ##### concept
 
@@ -343,7 +343,7 @@ translate_filter(
 
 ##### Description
 
-Give the arguments as one string, quoting a value that holds spaces as in `--facet spec --parent-concept "AI Worldview Tenet" --read definition`. The caller chooses the scan. Leave out `--on-disk` and `--refresh-ts-paths`.
+Give the arguments as one string, quoting a value that holds spaces as in `--facet promise_facet --parent-concept "AI Worldview Tenet" --read definition`. The caller chooses the scan. Leave out `--on-disk` and `--refresh-ts-paths`.
 
 ##### Positional
 
@@ -363,7 +363,7 @@ dict
 
 ## facet_choices
 
-The valid `@Facet` slugs — every `@Concept - Programmatic Name` that appears in any chain rooted at `@Facet` from `@Concept Py Module Wrapper - facet_chains`, plus `spec` and `asset`. Chains include their `facet` root, so `facet` itself is queryable (`--facet facet` = any `@Facet` that carries a suffix). The set the `--facet` CLI flag accepts; a leaf name is an exact match, an ancestor name matches any of its descendants. Vocabulary ownership is `@Concept Py Module`; Probe only exposes the CLI choice set.
+The `@Concept - Programmatic Name`s that `--facet` accepts. `@Concept Py Module Wrapper - facet_chains` supplies each name in every chain rooted at `@Facet`. `@Promise Facet` and `@Asset` add `promise_facet` and `asset`. A name matches its descendants too, so `--facet facet` finds every `@Facet` that carries a suffix.
 
 ### Use
 

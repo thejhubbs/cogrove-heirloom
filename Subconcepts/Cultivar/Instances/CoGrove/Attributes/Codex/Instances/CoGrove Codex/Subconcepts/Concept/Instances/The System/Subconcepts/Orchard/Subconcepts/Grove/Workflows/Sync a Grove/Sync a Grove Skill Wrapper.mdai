@@ -42,6 +42,6 @@ A `@Landing` that brings in the new work from the source.
 
 ---
 
-## Promise
+## `@Promise`
 
 The sync will combine the incoming changes with the work of `@The User` in a way that respects the intent of both. The `@Agent` will explain each decision to `@The User`.

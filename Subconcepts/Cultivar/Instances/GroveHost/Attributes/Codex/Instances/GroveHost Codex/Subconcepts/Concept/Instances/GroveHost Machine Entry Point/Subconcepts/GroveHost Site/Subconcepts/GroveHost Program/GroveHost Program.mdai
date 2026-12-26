@@ -4,7 +4,7 @@ Allows live read and write to the `@Grove` from outside it, over the web.
 
 ---
 
-## Promises
+## `@Promise`s
 
 ### Runs What a `@Grove` Declares
 

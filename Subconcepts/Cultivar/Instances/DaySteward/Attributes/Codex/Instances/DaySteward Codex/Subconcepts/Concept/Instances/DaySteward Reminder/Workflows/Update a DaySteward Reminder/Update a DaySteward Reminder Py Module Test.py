@@ -9,10 +9,10 @@ import daysteward_event_py_module
 import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
 import insert_a_daysteward_reminder_py_module
-import localdb_connection_py_module
-import localdb_get_record_py_module
-import localdb_migrate_py_module
-import localdb_update_py_module
+import grovedb_connection_py_module
+import grovedb_get_record_py_module
+import grovedb_migrate_py_module
+import grovedb_update_py_module
 import update_a_daysteward_reminder_py_module
 import update_a_daysteward_reminder_py_script
 
@@ -21,7 +21,7 @@ NOW = datetime(2026, 11, 10, 9, 0, 0)
 
 @cache
 def _schemas() -> dict[str, dict]:
-	held = localdb_connection_py_module.collect_database_table_metadata()
+	held = grovedb_connection_py_module.collect_database_table_metadata()
 	return {
 		database_table: held[database_table]
 		for database_table in (daysteward_event_py_module.DATABASE_TABLE, daysteward_reminder_py_module.DATABASE_TABLE)
@@ -35,12 +35,12 @@ def _no_alert(alert: dict) -> dict:
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schemas = _schemas()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	monkeypatch.setattr(insert_a_daysteward_reminder_py_module, "_now", lambda: NOW)
 	monkeypatch.setattr(update_a_daysteward_reminder_py_module, "_now", lambda: NOW)
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _no_alert)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 def _event(key: str = "k1", **values) -> dict:
@@ -65,13 +65,13 @@ def _update(reminder: dict, **changes) -> dict:
 
 
 def _stored(reminder: dict) -> dict:
-	return localdb_get_record_py_module.get_record(
+	return grovedb_get_record_py_module.get_record(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=reminder["id"]
 	)
 
 
 def _fire(reminder: dict) -> None:
-	localdb_update_py_module.update(
+	grovedb_update_py_module.update(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		id=reminder["id"],
 		row_dict={"fired_at": "2026-11-10T14:50:02"},
@@ -162,17 +162,17 @@ def test_a_reminder_that_has_fired_is_not_changed() -> None:
 def test_a_reminder_that_fires_as_it_is_changed_stays_as_it_fired(monkeypatch) -> None:
 	_event()
 	reminder = _reminder(event_key="k1", minutes_before=10)
-	read = localdb_get_record_py_module.get_record
+	read = grovedb_get_record_py_module.get_record
 
 	def _read_then_fire(**arguments) -> dict:
 		row = read(**arguments)
 		_fire(reminder)
 		return row
 
-	monkeypatch.setattr(localdb_get_record_py_module, "get_record", _read_then_fire)
+	monkeypatch.setattr(grovedb_get_record_py_module, "get_record", _read_then_fire)
 	with pytest.raises(ValueError, match="fired or was removed as the change reached it"):
 		_update(reminder, minutes_before=5)
-	monkeypatch.setattr(localdb_get_record_py_module, "get_record", read)
+	monkeypatch.setattr(grovedb_get_record_py_module, "get_record", read)
 	assert (_stored(reminder)["fires_at"], _stored(reminder)["fired_at"]) == ("2026-11-10T14:50:00", "2026-11-10T14:50:02")
 
 
@@ -192,7 +192,7 @@ def test_a_change_that_leaves_the_reminder_as_it_was_writes_nothing(monkeypatch)
 	def _no_write(**arguments) -> int:
 		raise AssertionError("A change that changes nothing writes nothing.")
 
-	monkeypatch.setattr(localdb_update_py_module, "update_matching", _no_write)
+	monkeypatch.setattr(grovedb_update_py_module, "update_matching", _no_write)
 	assert _update(reminder, fires_at="2026-11-10T14:50", title="Call with Ada") == reminder
 
 

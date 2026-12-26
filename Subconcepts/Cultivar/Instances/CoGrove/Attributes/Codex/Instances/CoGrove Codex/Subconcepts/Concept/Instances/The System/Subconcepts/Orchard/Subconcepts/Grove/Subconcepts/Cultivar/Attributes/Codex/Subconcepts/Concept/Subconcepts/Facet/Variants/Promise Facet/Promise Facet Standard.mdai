@@ -1,0 +1,25 @@
+# Promise Facet Standard
+
+---
+
+## Intent Only
+
+Each `@Promise Facet` follows `@Intent Over Implementation`.
+
+---
+
+## Content
+
+What does the whole `@Concept` promise `@The System` and `@The User`? Each `@Promise` that answers that question belongs in the `@Promise Facet`. A `@Promise` that one part makes to its caller belongs with that part.
+
+### The Definition
+
+When a `@Promise Facet` carries an `@Mdai Definition`, that line says what `@The System` would lack without the `@Concept`.
+
+### Parts
+
+When a part of the `@Concept` has no `@Concept` of its own, the `@Promise Facet` says what that part is.
+
+### Tags
+
+A `@Tag Hook - Tag` that says what a `@Concept` is to another `@Concept` goes on the `@Promise Facet`, as the `@Tag Hook - Tag` of `@Heirloom` does.

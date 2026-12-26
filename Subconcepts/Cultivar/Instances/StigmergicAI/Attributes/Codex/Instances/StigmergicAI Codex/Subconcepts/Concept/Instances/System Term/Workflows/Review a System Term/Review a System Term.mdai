@@ -1,0 +1,57 @@
+# Review a System Term
+
+A review of the words writers use for an idea, so each reader can tell which `@Concept` a writer means and when the words carry their ordinary meaning.
+
+---
+
+## What a Mention Ends As
+
+Judge each mention by what it means where it stands. The same instruction gets the same review whoever wrote it, even when it repeats what someone said. Where several entries catch a word, start with the `@System Term - Meaning` that fits the sentence. Take the first outcome below that fits the use.
+
+### A More Specific `@Concept`
+
+The writer means only one kind of the `@Concept` or one part named by an `@Mdai Heading`. Use the most specific `@Concept Reference` that keeps the whole claim true.
+
+#### `@Example Block`
+
+Beside a `@<Book>` there are also a `@<Coloring Book>` and a `@<Novel>`. Some of the lines that say "book", and some of those that say `@<Book>`, mean one of these two instead. "The front of the book" may be `@<Book> - <Cover>`.
+
+### Its `@Concept Reference`
+
+The sentence holds for the whole `@Concept` under `@System Term - Concepts`.
+
+### An Allowed Wording
+
+It means a use that `@System Term - Allows` holds, whichever word it was written with. It is written as that line writes it.
+
+### What Its Use Takes
+
+It means none of those. The line that holds its use says what is done with it, under `@System Term - Watches` or `@System Term - Forbids`. Where no line holds the use, a line of words that lists its word does.
+
+### A Known Use
+
+The word is `@System Term - Unresolved` and the meaning is clear. For an unrelated meaning, apply `@Prose Standard - Naming a Concept - A Name in Ordinary English`. Where the next writer needs a decision about this particular use, give it a line under `@System Term - Allows`, `@System Term - Watches` or `@System Term - Forbids`.
+
+### An Unsure Use
+
+Its meaning is not certain. It stays as it is written, and goes back to `@The User`.
+
+---
+
+## By Judgment
+
+Quotation marks alone cannot tell whether the writer is naming a word or using it. A `@System Term Standard - Line of Words` gives the spellings to look for. Keep those spellings when reviewing the prose around the list. In an instruction, the same word between marks can name a `@Concept`.
+
+Each mention is read where it stands, and its sentence is reworded where the `@Concept Reference` needs it. None is changed by search and replace.
+
+In an `@Mdai Heading`, the `@Concept Reference` takes the place of the word, and nothing else in it changes. An `@Mdai Heading` holds on its own, and the `@Mdai Heading - Body` can say the thing more exactly.
+
+---
+
+## A Place of Its Own
+
+A use that comes up ten times or more for the same reason may earn a place of its own, as a `@Concept` or as an `@Mdai Heading` of one. That holds for a use under `@System Term - Watches`, and for a sense no `@Concept` holds. It is offered to `@The User` along with what its uses show, and the name is theirs.
+
+### `@Example Block`
+
+When "instruction book" is written again and again, it points to a `@<Manual>` that nobody has made. In `@<Book as a System Term>`, "writing" is watched, and when "how long the writing process took" is written again and again, it may be `@<Book> - <Writing Process Time>`.

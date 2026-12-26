@@ -1,0 +1,48 @@
+# Report as a System Term
+
+An account of the work for someone who needs to know what happened or what to do next.
+
+---
+
+## Catch
+
+"report", "reported", "reporting", "recap", "summary", "handoff", "hand off", "hand-off"
+
+---
+
+## Earns Its Place
+
+`Report on the release.` A `@Make a Release - Report` lets `@The User` decide whether to publish. An `@AI Chat - Recap` can tell them what went out. By then the chance to withhold approval has passed. “Show the proposed `@Release` and wait for approval” puts the decision before publication.
+
+---
+
+## `@Concept`s
+
+`@AI Chat - Report` gives the findings and what remains to be decided.
+`@AI Chat - Recap` tells what was done and whether it worked once the decisions are settled.
+`@AI Chat - Hand Off` lets the next reader pick up work that stopped partway.
+`@AI Chat - Response` gives the result a caller asked for.
+`@Make a Release - Report` shows what a proposed `@Release` would hold before anything moves.
+
+---
+
+## Allows
+
+A check or a program can report a finding. A value in code can hold the result.
+
+An `@Mdai Heading` can name what it holds, as in `@AI Chat - Report`, or a step that asks for it, as in `@Create a Concept Skill - The Steps - Report`.
+
+---
+
+## Watches
+
+A summary can tell a reader enough to finish a piece of work or leave a decision open. Which does the reader need?
+"report", "reported", "reporting"
+
+---
+
+## Forbids
+
+"handoff"
+
+Where “report” leaves the reader guessing what an outside source sent, name the document, such as an invoice.

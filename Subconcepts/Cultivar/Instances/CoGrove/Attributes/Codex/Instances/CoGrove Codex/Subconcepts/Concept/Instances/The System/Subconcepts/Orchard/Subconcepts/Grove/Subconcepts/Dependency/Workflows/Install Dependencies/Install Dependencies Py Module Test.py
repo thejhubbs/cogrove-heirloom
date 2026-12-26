@@ -92,7 +92,7 @@ def test_normalize_pip_name_folds_case_and_separators() -> None:
 
 
 def test_exact_version_is_refused(tmp_path: Path) -> None:
-	_write_dependency(tmp_path, concept="Local Cron", packages=[("croniter", "==6.2.2")])
+	_write_dependency(tmp_path, concept="GroveCron", packages=[("croniter", "==6.2.2")])
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
 		install_dependencies_py_module.collect_declarations(tmp_path)
 	assert "requirements.lock" in str(raised.value)

@@ -56,10 +56,10 @@ def test_the_library_is_staged_and_the_front_desk_collects(library: Path, overdu
 def test_each_section_for_the_hook_is_collected(overdue: list[dict]) -> None:
 	assert [(section["concept"], section["path"], section["mdai_heading"]) for section in overdue] == [
 		("Guest Book", _GUEST_BOOK, "Reports Overdue Loans"),
-		(_MAP_ROOM, _spec(_MAP_ROOM), "Reports Overdue Loans"),
-		(_MUSIC_ROOM, _spec(_MUSIC_ROOM), "Reports Overdue Loans"),
-		(_PERIODICALS, _spec(_PERIODICALS), "Reports Overdue Loans"),
-		(_READING_ROOM, _spec(_READING_ROOM), "Reports Overdue Loans"),
+		(_MAP_ROOM, _promise_facet(_MAP_ROOM), "Reports Overdue Loans"),
+		(_MUSIC_ROOM, _promise_facet(_MUSIC_ROOM), "Reports Overdue Loans"),
+		(_PERIODICALS, _promise_facet(_PERIODICALS), "Reports Overdue Loans"),
+		(_READING_ROOM, _promise_facet(_READING_ROOM), "Reports Overdue Loans"),
 	]
 
 
@@ -100,7 +100,7 @@ def test_the_hook_reference_can_omit_backticks_and_at_sign(library: Path, overdu
 
 
 # The Front Desk tries to collect sections for Opening Hours...
-# ...But Opening Hours is an ordinary section of its `@Spec`.
+# ...But Opening Hours is an ordinary section of its `@Promise Facet`.
 def test_an_ordinary_section_is_refused(library: Path) -> None:
 	with pytest.raises(ValueError, match="does not name a `@Heading Hook`"):
 		heading_hook_py_module.collect("`@Front Desk - Opening Hours`")
@@ -120,7 +120,7 @@ def test_a_missing_provider_is_refused(library: Path) -> None:
 
 def test_supplying_shared_files_for_one_scan_keeps_the_committed_guest_book(library: Path, overdue: list[dict]) -> None:
 	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit(root=library), root=library)
-	del files[_spec(_MAP_ROOM)]
+	del files[_promise_facet(_MAP_ROOM)]
 	files[_GUEST_BOOK] = b"# An uncommitted guest book\n"
 	with heading_hook_py_module.one_scan(shared_files=files):
 		assert heading_hook_py_module.collect(_OVERDUE) == [item for item in overdue if item["concept"] != _MAP_ROOM]
@@ -137,21 +137,21 @@ def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
 		return read(**kwargs)
 
 	monkeypatch.setattr(system_probe_py_module, "probe_system", counted)
-	path = library / _spec(_MAP_ROOM)
+	path = library / _promise_facet(_MAP_ROOM)
 	before = path.read_text(encoding="utf-8")
 	try:
 		with pytest.raises(RuntimeError, match="failed check"), heading_hook_py_module.one_scan():
 			assert heading_hook_py_module.collect(_HOLIDAY)
 			path.write_text("# Map Room\n\n---\n", encoding="utf-8")
-			version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Withdraw the room from the notice")
-			assert _spec(_MAP_ROOM) in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+			version_control_py_module.commit_paths([_promise_facet(_MAP_ROOM)], message="Withdraw the room from the notice")
+			assert _promise_facet(_MAP_ROOM) in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
 			assert len(calls) == 1
 			raise RuntimeError("failed check")
-		assert _spec(_MAP_ROOM) not in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
+		assert _promise_facet(_MAP_ROOM) not in {section["path"] for section in heading_hook_py_module.collect(_OVERDUE)}
 		assert len(calls) == 2
 	finally:
 		path.write_text(before, encoding="utf-8")
-		version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Restore the room")
+		version_control_py_module.commit_paths([_promise_facet(_MAP_ROOM)], message="Restore the room")
 
 
 # The Map Room supplies the check for its own overdue loans.
@@ -248,8 +248,8 @@ def test_each_error_reaches_the_caller_before_the_operation_can_run(
 	)
 	expected = [section["concept"] for section in overdue]
 	assert [(r.section["path"], r.status, r.error) for r in outcome.before if r.error] == [
-		(_spec(_MAP_ROOM), on_error, "catalogue unavailable"),
-		(_spec(_MUSIC_ROOM), on_error, "score"),
+		(_promise_facet(_MAP_ROOM), on_error, "catalogue unavailable"),
+		(_promise_facet(_MUSIC_ROOM), on_error, "score"),
 	]
 	if on_error == "fail":
 		assert calls == expected
@@ -354,16 +354,16 @@ def test_collection_failure_is_not_an_empty_list(library: Path) -> None:
 def test_a_consumer_can_join_and_leave_without_changing_the_provider(library: Path) -> None:
 	hook = heading_hook_py_module.Hook(reference=_HOLIDAY, respond=lambda section, _: section["concept"], on_error="fail")
 	printed = []
-	path = library / _spec(_MAP_ROOM)
+	path = library / _promise_facet(_MAP_ROOM)
 	original = path.read_text(encoding="utf-8")
 	try:
 		path.write_text(original.split("## Closes for a Holiday")[0], encoding="utf-8")
 		assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
-		version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Open for the holiday")
+		version_control_py_module.commit_paths([_promise_facet(_MAP_ROOM)], message="Open for the holiday")
 		assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
 	finally:
 		path.write_text(original, encoding="utf-8")
-		version_control_py_module.commit_paths([_spec(_MAP_ROOM)], message="Close for the holiday")
+		version_control_py_module.commit_paths([_promise_facet(_MAP_ROOM)], message="Close for the holiday")
 	assert heading_hook_py_module.run(before=[hook], operation=printed.append).ok
 	assert printed == [[_MAP_ROOM], [], [_MAP_ROOM]]
 
@@ -445,10 +445,10 @@ def test_a_response_uses_the_version_selected_for_collection(library: Path, test
 	assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == _GUEST_BOOK_TEXT.replace("closing", "noon")
 
 
-def test_shared_specs_use_the_requested_commit_even_with_a_private_section(library: Path, monkeypatch) -> None:
+def test_shared_promise_facets_use_the_requested_commit_even_with_a_private_section(library: Path, monkeypatch) -> None:
 	head = version_control_py_module.current_commit()
 	monkeypatch.setattr(artifact_history_py_module, "records", lambda: pytest.fail("read private files"))
-	sections = heading_hook_py_module.collect(_OVERDUE, shared_specs_at=head)
+	sections = heading_hook_py_module.collect(_OVERDUE, shared_promise_facets_at=head)
 	assert [section["concept"] for section in sections] == [_MAP_ROOM, _MUSIC_ROOM, _PERIODICALS, _READING_ROOM]
 
 
@@ -484,8 +484,8 @@ _READING_ROOM_ANSWER = (
 )
 
 
-# The path to a room’s `@Spec` from the `@Folder - Root` of the `@Grove`.
-def _spec(concept: str) -> str:
+# The path to a room’s `@Promise Facet` from the `@Folder - Root` of the `@Grove`.
+def _promise_facet(concept: str) -> str:
 	return f"{_CONCEPTS}/{concept}/{concept}.mdai"
 
 
@@ -501,33 +501,33 @@ _TEMPLATE = f"{_CONCEPTS}/Reading Room/Reading Room File Template.mdai"
 # Each file of the library that git tracks, by its path from the `@Grove`
 # `@Folder - Root`, with what it says.
 _FILES: dict[str, str] = {
-	_spec(_FRONT_DESK): (
+	_promise_facet(_FRONT_DESK): (
 		"# Front Desk\n\n---\n\n"
 		"## Opening Hours\n\nNine to five.\n\n---\n\n"
 		"## Provides a `@Heading Hook`\n\n"
 		"### Reports Overdue Loans\n\nA room says what can fall overdue.\n\n"
 		"### Closes for a Holiday\n\nA room says what it locks away.\n"
 	),
-	_spec(_READING_ROOM): (
+	_promise_facet(_READING_ROOM): (
 		"# Reading Room\n\n---\n\n"
 		f"## Reports Overdue Loans\n\n{_OVERDUE}\n\n{_READING_ROOM_ANSWER}\n\n---\n\n"
 		f"## Keeps a Copy\n\n{_COPY}\n\nFile the volume under the number on the receipt.\n"
 	),
-	_spec(_MAP_ROOM): (
+	_promise_facet(_MAP_ROOM): (
 		"# Map Room\n\n---\n\n"
 		"## Lending\n\nA map leaves the room for one day.\n\n"
 		f"### Reports Overdue Loans\n\n{_OVERDUE}\n\nA map is overdue after one day.\n\n---\n\n"
 		f"## Closes for a Holiday\n\n{_HOLIDAY}\n\nThe atlas case is locked.\n"
 	),
-	_spec(_MUSIC_ROOM): (
+	_promise_facet(_MUSIC_ROOM): (
 		"# Music Room\n\n---\n\n"
 		"## Reports Overdue Loans\n\n`@Front Desk  - Provides a Heading Hook - Reports Overdue Loans`\n\nA score is overdue after two weeks.\n"
 	),
-	_spec(_PERIODICALS): (
+	_promise_facet(_PERIODICALS): (
 		"# Periodicals\n\n---\n\n"
 		"## Reports Overdue Loans\n\n`@Front Desk - provides a heading hook - reports overdue loans`\n\nA magazine is overdue after a week.\n"
 	),
-	_spec(_BINDERY): (
+	_promise_facet(_BINDERY): (
 		"# Bindery\n\n---\n\n"
 		f"## Repairs\n\nA book under repair is never lent, so the Bindery does not use {_OVERDUE}.\n\n---\n\n"
 		"## Provides a `@Heading Hook`\n\n"

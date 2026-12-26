@@ -18,8 +18,8 @@ import daysteward_feed_source_py_module
 import daysteward_feed_source_py_script
 import daysteward_registerbook_source_py_module
 import insert_a_daysteward_event_py_module
-import localdb_connection_py_module
-import localdb_migrate_py_module
+import grovedb_connection_py_module
+import grovedb_migrate_py_module
 
 _HOST = "feeds.example.test"
 _SECRET = "secret-token-9f3"
@@ -51,17 +51,17 @@ _DENTIST = """
 
 @cache
 def _event_schema() -> dict[str, dict]:
-	return localdb_connection_py_module.collect_database_table_metadata()[daysteward_event_py_module.DATABASE_TABLE]
+	return grovedb_connection_py_module.collect_database_table_metadata()[daysteward_event_py_module.DATABASE_TABLE]
 
 
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schema = _event_schema()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
 	monkeypatch.setattr(
-		localdb_connection_py_module, "collect_database_table_metadata", lambda: {daysteward_event_py_module.DATABASE_TABLE: schema}
+		grovedb_connection_py_module, "collect_database_table_metadata", lambda: {daysteward_event_py_module.DATABASE_TABLE: schema}
 	)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 def _path(name: str) -> str:

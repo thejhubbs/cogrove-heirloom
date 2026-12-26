@@ -1,0 +1,83 @@
+# An Artifact Changes Shared Dependencies
+
+A `@Grove` can fulfill the requirements of an `@Artifact` without changing its shared history.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+Partially developed
+
+### Work Status
+
+Deferred
+
+### Status Holds Until
+
+`@The User` agreed to wait at `@Grove Maturity - Pre-Alpha`. The `@Artifact`s here leave the shared package requirements and version files unchanged. Reopen when one adds or narrows a package requirement or raises a minimum in a shared file, even if the installed version already satisfies it.
+
+---
+
+## Missing `@Promise`
+
+A `@Grove` can fulfill the requirements of an `@Artifact` without changing its shared history.
+
+### Decision
+
+`@The User` chose to keep the package locks with the shared work and let each installation write `@IDE - Recommended Extensions`. A fresh clone gets recommendations on installation. Revisit that timing if someone needs the list to get through the first install.
+
+---
+
+## Truths
+
+### A Shared Commit Stands on Its Own
+
+Under `@Install Dependencies - Choosing Versions`, the shared commit gives the exact versions of the packages the work runs on. The `@Remote Quality Gate` installs the shared commit without the author's `@Artifact`s.
+
+### Each Copy Meets Its Own Requirements
+
+Two copies of the same commit can hold different `@Artifact`s, as in `@What Is a Grove - Truths - Several Places to Work`. Under `@Dependency - The Bar`, a requirement follows the file that declares it. An `@Artifact` can require a tool wherever that file is present. Removing the last declaration ends the requirement.
+
+---
+
+## The Collision
+
+`@Artifacts Are Treated Inconsistently` asks what follows from keeping a separate history. A fresh clone can receive a package requirement through the shared lockfile even if it never receives the `@Artifact` that declared it.
+
+At `8793aae2`, the shared work required Uvicorn `>=0.54,<1` and locked `0.54.0`. We tried the same commit with and without an extra declaration of `>=0.54,<0.55` in an `@Artifact`. Both ranges admit the chosen version.
+
+In an in-memory trial, pip accepted the installed versions with either set of requirements. `@Install Dependencies - Lockfile` rejected the shared lock in the copy with the extra declaration. Changing only the `# declared:` line to include both ranges made the other copy reject the lock. Neither copy needed a different package.
+
+`@Install Dependencies - Choosing Versions` takes declarations from both histories. An extra npm requirement can change the shared `package.json`. A higher Python minimum under `@Install Dependencies - Floors` can change `.python-version` and `pyproject.toml` even when the packages stay the same.
+
+What can one copy add without changing what the shared work runs on? Where should a version chosen only for the `@Artifact` be kept?
+
+---
+
+## Plan
+
+Give one of two copies of the same commit an extra requirement through an `@Artifact`. Can both copies meet their requirements and leave the shared files unchanged?
+
+Separate what determines the shared files from what `@Check a Grove` must find in this installation. Try an extra requirement the shared choice already satisfies, one that conflicts with it and one for a package the shared work never uses.
+
+A `@Grove` has one `.venv` and one `node_modules/`. If the extra package needs different versions, can the work that needs it run separately? If two copies receive the same `@Artifact History`, do both need the same additional versions?
+
+---
+
+## Checks
+
+### What the Editor Recommends
+
+`@Create a Grove` planted a copy with four recommendations from a source with six. Both kept the same shared commit. Committing an `@Artifact` for a `@Coding Agent Harness` added its recommendation on the next install. Committing the removal dropped it. A draft left the list alone.
+
+`@Install Dependencies - Recommended Extensions` gives each copy its own list. `@Install Dependencies Py Module Test` checks that adding and removing an `@Artifact` leaves the shared files clean.

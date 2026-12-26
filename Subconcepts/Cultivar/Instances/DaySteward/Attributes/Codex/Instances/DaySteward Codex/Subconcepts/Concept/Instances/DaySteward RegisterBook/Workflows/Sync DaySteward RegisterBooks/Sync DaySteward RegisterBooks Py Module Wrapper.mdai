@@ -32,7 +32,7 @@ str
 
 ## TIMEOUT_SECONDS
 
-How long the whole sync is given, in seconds, under the hour of `@Local Cron Tick Standard - Firing Policy - Timeout`.
+How long the whole sync is given, in seconds, under the hour of `@GroveCron Tick Standard - Firing Policy - Timeout`.
 
 ### Type
 

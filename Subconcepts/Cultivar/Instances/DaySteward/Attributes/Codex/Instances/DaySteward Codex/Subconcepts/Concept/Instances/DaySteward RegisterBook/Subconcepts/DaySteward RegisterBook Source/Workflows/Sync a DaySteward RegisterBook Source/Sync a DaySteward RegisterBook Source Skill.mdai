@@ -41,7 +41,7 @@ Follow both the `@DaySteward RegisterBook Source - Preferences` of `@The User` a
 
 ### Read the Source
 
-Find the `@Spec` for this kind of source and follow its instructions for reading the source. For a feed or a website pass the same `--commit` to its `@Py Script Wrapper`.
+Find the `@Promise Facet` for this kind of source and follow its instructions for reading the source. For a feed or a website pass the same `--commit` to its `@Py Script Wrapper`.
 
 Only read from the source. Do not send, mark, move or label anything there.
 

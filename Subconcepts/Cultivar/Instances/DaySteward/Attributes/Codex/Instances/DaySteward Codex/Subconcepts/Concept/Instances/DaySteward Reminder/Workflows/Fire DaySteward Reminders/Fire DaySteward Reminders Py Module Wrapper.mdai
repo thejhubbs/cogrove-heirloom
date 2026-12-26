@@ -30,4 +30,4 @@ dict
 
 ### Raises
 
-Raises `ValueError` if the live database lacks a `@Database Table` and `DatabaseBusyError` under `@LocalDb Connection - Busy Database`.
+Raises `ValueError` if the live database lacks a `@Database Table` and `DatabaseBusyError` under `@GroveDb Connection - Busy Database`.

@@ -37,7 +37,7 @@ str
 
 #### Values
 
-`spec`, `asset`, `facet`, `scratch`, `skill`, … — full set is `@System Probe Py Module Wrapper - facet_choices`.
+`promise_facet`, `asset`, `facet`, `scratch`, `skill`, … — full set is `@System Probe Py Module Wrapper - facet_choices`.
 
 ### concept-kind
 
@@ -169,7 +169,7 @@ Every `@Executable Module`, regardless of language.
 
 The `@Mdai Definition` of each `@AI Worldview Tenet`.
 
-`--facet spec --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition`
+`--facet promise_facet --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition`
 
 ---
 
@@ -177,4 +177,4 @@ The `@Mdai Definition` of each `@AI Worldview Tenet`.
 
 Every `@Concept` in a `@Cultivar`.
 
-`--facet spec --cultivar Mdai`
+`--facet promise_facet --cultivar Mdai`

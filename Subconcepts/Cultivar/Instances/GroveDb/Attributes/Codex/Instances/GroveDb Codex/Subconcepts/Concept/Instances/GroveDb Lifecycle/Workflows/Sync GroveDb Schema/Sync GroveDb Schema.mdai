@@ -1,0 +1,35 @@
+# Sync GroveDb Schema
+
+---
+
+## Overview
+
+Edit the `@GroveDb Table` and commit the edit, then run `@GroveDb Migrate` to bring the live database in line with the `@GroveDb Table`. The `@GroveDb Table` is the only place the schema is written; there are no migration files.
+
+---
+
+## Steps
+
+### Edit the `@GroveDb Table`
+
+Add, remove, or retype columns in the `@GroveDb Table`, or change what one declares.
+
+### Apply the Migration
+
+```bash
+pycli grovedb_migrate_py_script
+```
+
+Read the report: the changes to each `@Database Table`, any `@Database Table` in the database that no `@GroveDb Table` declares, and any new `@Database Table` with exactly the columns of an undeclared one. That pair is most likely a renamed `@Concept`; move its rows with `@GroveDb Rename Table`.
+
+---
+
+## Safety
+
+### What a Migration Keeps
+
+Every row survives. Removing a column discards that column's values; retyping converts each value to the new type, and a value that won't convert without loss stops the migration. A new or changed `default` reaches the rows inserted after it: a stored row keeps its values, and a column added with a `default` holds it in every stored row. A failed migration changes nothing.
+
+### Undoing a Migration
+
+A migration that rebuilds a `@Database Table` (removing or retyping a column, or changing its `default` or whether it is unique) first takes a `@GroveDb Data Backup` snapshot, named in the report. `@GroveDb Data Restore` puts it back.

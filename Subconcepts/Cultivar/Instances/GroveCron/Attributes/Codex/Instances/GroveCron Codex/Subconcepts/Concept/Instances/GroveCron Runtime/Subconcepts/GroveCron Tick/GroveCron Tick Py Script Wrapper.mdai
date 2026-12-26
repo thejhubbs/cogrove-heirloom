@@ -1,0 +1,25 @@
+# GroveCron Tick Py Script Wrapper
+
+Fire every due `@Cron Schedule` once and write the outcomes.
+
+---
+
+## Use
+
+```
+pycli grovecron_tick_py_script
+```
+
+---
+
+## Returns
+
+`{now, discovered, fired, results, invalid}`
+
+---
+
+## Invocation
+
+```
+pycli grovecron_tick_py_script
+```

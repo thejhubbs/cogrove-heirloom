@@ -1,0 +1,73 @@
+# Links Through a Renamed Heading
+
+A link still reaches the same section when any `@Mdai Heading` in its path is renamed.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+An earlier review traced 18 missed mentions to three titles when Project became `@Cultivar`. A trial with a single rename reproduced the break in a document and a `@Comment`.
+
+### Understanding Status
+
+High
+
+The rewrite follows a name inside a title and leaves the old title in the paths that run through it.
+
+### Plan Status
+
+Proposal awaiting review
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Check whether a move can identify each target before it changes any names, including when a recursive rename changes two parts of one path.
+
+---
+
+## Missing `@Promise`
+
+After a rename, every link still leads to the section it led to before.
+
+---
+
+## Truths
+
+### A Title Follows the Name It Uses
+
+When a title links to a `@Concept`, `@Rename a Concept` carries the new name into the title.
+
+### The Same Words Can Name Something Else
+
+Another section can use the old words in their ordinary sense. Its title and every link to it should stay as they were.
+
+---
+
+## The Collision
+
+Two sections in a temporary document had the title Shelf Labels. The first linked the word Shelf to a `@Concept`. The second sat under a different parent and used the same words in plain text.
+
+Given the rename from Shelf to Rack, `body_rename` in `@Concept Py Module` changed only the first title. The old path to the first section and the path through it to its child Size both stopped working. The mention in the same file and the path in a `@Comment` still said Shelf Labels. The path to the plain title still worked.
+
+`rewrite_concept_references` in `@Concept Reference Py Module` keeps everything after the first ` - `. `@Mdai Heading - Relies on a Concept Name` leaves the reader to repair the paths and run `@Mdai Linter`. Replacing every occurrence of Shelf Labels would break the link that still works.
+
+`@Heading Titles and Addresses` asks whether the title should serve as the address. As long as it does, how can a rename tell which links followed the first title?
+
+---
+
+## Plan
+
+One proposal follows each link to its target before `_plan_rewrites` in `@Move Files Py Module` prepares the edits. Work out the new address of each affected target while both titles can still be told apart.
+
+---
+
+## Checks
+
+In one pass, rename the file a link points to and a `@Concept` named in one of its titles. Follow the links to that section and its child from another file, from a `@Comment` and from the file itself. Does each still reach the same text? Does the link to the plain title still work?

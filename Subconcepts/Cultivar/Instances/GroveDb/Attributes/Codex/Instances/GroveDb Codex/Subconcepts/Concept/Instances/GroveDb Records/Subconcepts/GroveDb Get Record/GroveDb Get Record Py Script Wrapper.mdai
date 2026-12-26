@@ -1,0 +1,57 @@
+# GroveDb Get Record Py Script Wrapper
+
+Fetch a single `@GroveDb` row by id.
+
+---
+
+## Use
+
+```
+pycli grovedb_get_record_py_script
+	--database-table <Name of the `@Database Table`>
+	--id <Row id>
+```
+
+---
+
+## Arguments Table
+
+### database-table
+
+#### Description
+
+The name of the `@Database Table`: the `@Concept - Programmatic Name` of its `@Concept`
+
+#### Required
+
+#### Type
+
+str
+
+### id
+
+#### Description
+
+Row id.
+
+#### Required
+
+#### Type
+
+int
+
+---
+
+## Returns
+
+### get_record
+
+`{"row": {...}}`
+
+---
+
+## Invocation
+
+```
+pycli grovedb_get_record_py_script --database-table cron_run --id 1
+```

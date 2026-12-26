@@ -142,10 +142,10 @@ def test_each_use_of_a_harness_follows_its_commit(test_grove: Path) -> None:
 
 
 # A filed harness outside the declaration cannot answer a request.
-def test_only_declared_harnesses_can_be_chosen(spec: Path) -> None:
-	spec.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\nUse `@Codex Harness`.\n")
+def test_only_declared_harnesses_can_be_chosen(promise_facet: Path) -> None:
+	promise_facet.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\nUse `@Codex Harness`.\n")
 	assert harness.instance_path(preference="Claude Code").stem == "Claude Code Harness"
-	_commit_support(spec)
+	_commit_support(promise_facet)
 	assert harness.instance_path(preference="Codex").stem == "Codex Harness"
 	with pytest.raises(harness.CodingAgentHarnessError, match="Unknown harness"):
 		harness.instance_path(preference="Claude Code")
@@ -159,17 +159,17 @@ def test_only_declared_harnesses_can_be_chosen(spec: Path) -> None:
 		("## Support\n\n`@Codex Harness`\n\n`@Codex Harness`", "repeated harness"),
 	],
 )
-def test_an_invalid_declaration_stops_the_request(spec: Path, support: str, message: str) -> None:
-	spec.write_text(f"# Coding Agent Harness\n\n---\n\n{support}\n")
-	_commit_support(spec)
+def test_an_invalid_declaration_stops_the_request(promise_facet: Path, support: str, message: str) -> None:
+	promise_facet.write_text(f"# Coding Agent Harness\n\n---\n\n{support}\n")
+	_commit_support(promise_facet)
 	with pytest.raises(harness.CodingAgentHarnessError, match=message):
 		harness.instance_path(preference="Codex")
 
 
 # A support declaration cannot point outside its own Instances collector.
-def test_an_unfiled_harness_cannot_be_selected(spec: Path) -> None:
-	spec.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\n`@Other Harness`\n")
-	_commit_support(spec)
+def test_an_unfiled_harness_cannot_be_selected(promise_facet: Path) -> None:
+	promise_facet.write_text("# Coding Agent Harness\n\n---\n\n## Support\n\n`@Other Harness`\n")
+	_commit_support(promise_facet)
 	with pytest.raises(harness.CodingAgentHarnessError, match="Other Harness"):
 		harness.instance_path(preference="Other")
 
@@ -190,18 +190,18 @@ def _mark(choices: Path, *, name: str) -> None:
 
 
 @pytest.fixture
-def spec(test_grove: Path) -> Path:
+def promise_facet(test_grove: Path) -> Path:
 	return concept_py_module.path_to_file("Coding Agent Harness")
 
 
-def _commit_support(spec: Path) -> None:
-	rel = spec.relative_to(py_bootstrap.GROVE_FOLDER_ROOT).as_posix()
+def _commit_support(promise_facet: Path) -> None:
+	rel = promise_facet.relative_to(py_bootstrap.GROVE_FOLDER_ROOT).as_posix()
 	version_control_py_module.commit_paths([rel], message="Choose which harnesses to support")
 
 
 @pytest.fixture
-def choices(spec: Path) -> Path:
-	choices = spec.parent / "Instances"
+def choices(promise_facet: Path) -> Path:
+	choices = promise_facet.parent / "Instances"
 	_mark(choices, name="Claude Code")
 	_save(choices)
 	return choices

@@ -59,6 +59,6 @@ The `@Cultivar`, each change it needed in another `@Cultivar`, and a `@Backlog I
 
 ---
 
-## Promise
+## `@Promise`
 
 The idea will be tested while it is still cheap to change, only what is worth building will be built, and what the `@Cultivar` is for will be left to `@The User`.

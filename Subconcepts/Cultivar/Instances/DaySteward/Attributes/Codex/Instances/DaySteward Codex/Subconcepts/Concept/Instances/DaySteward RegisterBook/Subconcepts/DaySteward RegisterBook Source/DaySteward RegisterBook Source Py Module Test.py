@@ -53,7 +53,7 @@ def record(tmp_path, monkeypatch) -> dict:
 	return {"name": "Team Calendar", "kind": "DaySteward Feed Source", "path": _PATH}
 
 
-def _probed(concept: str, *, kind: str, parent: str, facet: str = "spec") -> dict:
+def _probed(concept: str, *, kind: str, parent: str, facet: str = "promise_facet") -> dict:
 	return {
 		"concept": concept,
 		"concept_kind": kind,

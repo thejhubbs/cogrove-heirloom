@@ -102,6 +102,16 @@ def test_an_unknown_cultivar_is_refused(shop_system_probe_records: list[dict]) -
 
 
 # ...Searching by `@Facet`.
+def test_the_promise_facet_filter_keeps_the_files_named_for_their_concepts(shop_system_probe_records: list[dict]) -> None:
+	payload = system_probe_py_module.probe_system(facet=["promise_facet"], system_probe_records=shop_system_probe_records)
+	expected = [
+		record for record in shop_system_probe_records
+		if record["concept"] and Path(record["path"]).name == f"{record['concept']}.mdai"
+	]
+	assert expected
+	assert payload["system_probe_records"] == expected
+
+
 def test_a_facet_keeps_the_files_playing_that_role(shop_system_probe_records: list[dict]) -> None:
 	payload = system_probe_py_module.probe_system(facet=["py_module"], system_probe_records=shop_system_probe_records)
 	assert _file_names(payload) == ["Backroom Widget Py Module.py"]
@@ -206,9 +216,11 @@ def test_a_probe_given_system_probe_records_filters_them_without_a_new_walk(
 		raise AssertionError("the probe walked the `@Grove` again")
 
 	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", no_walk)
-	specs = system_probe_py_module.probe_system(facet=["spec"], system_probe_records=shop_system_probe_records)
+	promise_facets = system_probe_py_module.probe_system(
+		facet=["promise_facet"], system_probe_records=shop_system_probe_records,
+	)
 	executable_modules = system_probe_py_module.probe_system(facet=["executable_module"], system_probe_records=shop_system_probe_records)
-	assert specs["scanned_count"] == executable_modules["scanned_count"] == len(shop_system_probe_records)
+	assert promise_facets["scanned_count"] == executable_modules["scanned_count"] == len(shop_system_probe_records)
 
 
 # A reading gives only what the caller asked for, under each matching stem.
@@ -258,11 +270,11 @@ def test_only_a_misfiled_file_carries_a_structural_error(shop: dict[str, dict]) 
 	assert sorted(flagged) == sorted(_MISFILED)
 
 
-#     ...And each file the shop hung at the `@Grove` `@Folder - Root` comes back too: the shop sign, which takes the `@Concept` and the `@Cultivar` of the Fancy Gadget, whose `@Spec` claims it from `/`.
+#     ...And each file the shop hung at the `@Grove` `@Folder - Root` comes back too: the shop sign, which takes the `@Concept` and the `@Cultivar` of the Fancy Gadget, whose `@Promise Facet` claims it from `/`.
 def test_a_root_file_takes_the_concept_that_claims_it(shop: dict[str, dict], root_files: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
+	promise_facet = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
 	sign = root_files["Gadget Shop Sign.md"]
-	assert _classification(sign) == {**_classification(spec), "facet": "asset", "facet_chain": ["asset"]}
+	assert _classification(sign) == {**_classification(promise_facet), "facet": "asset", "facet_chain": ["asset"]}
 	assert (sign["cultivar"], sign["structural_error"]) == ("Gadget Shop", None)
 
 
@@ -273,20 +285,20 @@ def test_a_root_file_nothing_claims_is_an_error(root_files: dict[str, dict]) -> 
 	assert "no `@Concept` claims" in _unclassified_reason(umbrella)
 
 
-#         ...And the Sign Painter claims the shop sign as well, so its `@Spec` is flagged.
-def test_a_second_claim_flags_the_spec_that_makes_it(shop: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Sign Painter/Sign Painter.mdai"]
-	assert spec["facet"] == "spec"
-	assert "already claims" in spec["structural_error"]
-	assert "@Fancy Gadget" in spec["structural_error"]
+#         ...And the Sign Painter claims the shop sign as well, so its `@Promise Facet` is flagged.
+def test_a_second_claim_flags_the_promise_facet_that_makes_it(shop: dict[str, dict]) -> None:
+	promise_facet = shop["Subconcepts/Sign Painter/Sign Painter.mdai"]
+	assert promise_facet["facet"] == "promise_facet"
+	assert "already claims" in promise_facet["structural_error"]
+	assert "@Fancy Gadget" in promise_facet["structural_error"]
 
 
-# ...The `@Spec` of the Fancy Gadget, named as its folder is.
-def test_a_spec_is_classified_by_its_folders_name(shop: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
-	assert _classification(spec) == {
-		"facet": "spec",
-		"facet_chain": ["spec"],
+# ...The `@Promise Facet` of the Fancy Gadget, named as its folder is.
+def test_a_promise_facet_is_classified_by_its_folders_name(shop: dict[str, dict]) -> None:
+	promise_facet = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
+	assert _classification(promise_facet) == {
+		"facet": "promise_facet",
+		"facet_chain": ["promise_facet"],
 		"concept": "Fancy Gadget",
 		"concept_chain": ["fancy_gadget"],
 		"concept_kind": "subconcept",
@@ -294,20 +306,20 @@ def test_a_spec_is_classified_by_its_folders_name(shop: dict[str, dict]) -> None
 	}
 
 
-#     ...And the `@Spec` of the shop itself, which is an `@Instance` of `@Cultivar`.
-def test_a_cultivars_own_spec_is_an_instance_of_cultivar(shop: dict[str, dict]) -> None:
-	spec = shop["Gadget Shop.mdai"]
-	assert spec["facet"] == "spec"
-	assert spec["concept"] == "Gadget Shop"
-	assert spec["concept_kind"] == "instance"
-	assert spec["parent_concept"] == "Cultivar"
+#     ...And the `@Promise Facet` of the shop itself, which is an `@Instance` of `@Cultivar`.
+def test_a_cultivars_own_promise_facet_is_an_instance_of_cultivar(shop: dict[str, dict]) -> None:
+	promise_facet = shop["Gadget Shop.mdai"]
+	assert promise_facet["facet"] == "promise_facet"
+	assert promise_facet["concept"] == "Gadget Shop"
+	assert promise_facet["concept_kind"] == "instance"
+	assert promise_facet["parent_concept"] == "Cultivar"
 
 
-#     ...And Sales Digest, a `@Concept` whose name ends in the name of a `@Facet`, which still holds a `@Spec`.
-def test_a_concept_named_for_a_facet_word_holds_a_spec(shop: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Sales Digest/Sales Digest.mdai"]
-	assert spec["facet"] == "spec"
-	assert spec["concept"] == "Sales Digest"
+#     ...And Sales Digest, a `@Concept` whose name ends in the name of a `@Facet`, which still holds a `@Promise Facet`.
+def test_a_concept_named_for_a_facet_word_holds_a_promise_facet(shop: dict[str, dict]) -> None:
+	promise_facet = shop["Subconcepts/Sales Digest/Sales Digest.mdai"]
+	assert promise_facet["facet"] == "promise_facet"
+	assert promise_facet["concept"] == "Sales Digest"
 
 
 # ...The Fancy Gadget's `@Ts Module`, named for its `@Concept` and its `@Facet`.
@@ -329,10 +341,10 @@ def test_a_file_template_is_not_read_as_a_template(shop: dict[str, dict]) -> Non
 
 # ...An .mdai file carries its `@Mdai File Title` and its `@Mdai Definition`, and a code file carries neither.
 def test_an_mdai_system_probe_record_carries_its_mdai_file_title_and_definition(shop: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
+	promise_facet = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
 	code = shop["Subconcepts/Fancy Gadget/Fancy Gadget Ts Module.ts"]
-	assert spec["mdai_file_title"] == "Fancy Gadget"
-	assert spec["definition"] == "What the shop makes and sells."
+	assert promise_facet["mdai_file_title"] == "Fancy Gadget"
+	assert promise_facet["definition"] == "What the shop makes and sells."
 	assert (code["mdai_file_title"], code["definition"]) == (None, None)
 
 
@@ -352,7 +364,7 @@ def test_a_chain_reaching_the_cultivar_root_starts_from_the_cultivars_name(shop:
 # from that collector, as each `@Concept` does from its own.
 def test_a_file_under_artifacts_is_an_artifact_of_its_parent(shop: dict[str, dict]) -> None:
 	sale = shop["Subconcepts/Fancy Gadget/Artifacts/First Sale/First Sale.mdai"]
-	assert sale["facet"] == "spec"
+	assert sale["facet"] == "promise_facet"
 	assert sale["concept"] == "First Sale"
 	assert sale["concept_kind"] == "artifact"
 	assert sale["parent_concept"] == "Fancy Gadget"
@@ -419,16 +431,16 @@ def test_two_fitting_readings_are_an_error_naming_each(test_grove: Path) -> None
 
 # ...and get the arguments probe_system takes.
 def test_a_filter_string_becomes_probe_arguments(shop_system_probe_records: list[dict]) -> None:
-	arguments = system_probe_py_module.translate_filter("--facet spec --concept-kind workflow")
-	assert arguments == {"facet": ["spec"], "concept_kind": ["workflow"]}
+	arguments = system_probe_py_module.translate_filter("--facet promise_facet --concept-kind workflow")
+	assert arguments == {"facet": ["promise_facet"], "concept_kind": ["workflow"]}
 	payload = system_probe_py_module.probe_system(**arguments, system_probe_records=shop_system_probe_records)
 	assert _file_names(payload) == ["Build a Fancy Gadget.mdai"]
 
 
 #     ...And a flag given twice gathers both values.
 def test_a_repeated_flag_gathers_into_a_list() -> None:
-	arguments = system_probe_py_module.translate_filter("--facet spec --facet py_module")
-	assert arguments == {"facet": ["spec", "py_module"]}
+	arguments = system_probe_py_module.translate_filter("--facet promise_facet --facet py_module")
+	assert arguments == {"facet": ["promise_facet", "py_module"]}
 
 
 #     ...And a value with a space is quoted.
@@ -440,12 +452,12 @@ def test_a_quoted_value_keeps_its_spaces() -> None:
 #     ...And each of the six flags has its argument.
 def test_each_flag_becomes_its_argument() -> None:
 	arguments = system_probe_py_module.translate_filter(
-		'--cultivar "Gadget Shop" --facet spec --concept-kind workflow'
+		'--cultivar "Gadget Shop" --facet promise_facet --concept-kind workflow'
 		' --parent-concept "Fancy Gadget" --name-glob "Build*" --filetype .mdai'
 	)
 	assert arguments == {
 		"cultivar": ["Gadget Shop"],
-		"facet": ["spec"],
+		"facet": ["promise_facet"],
 		"concept_kind": ["workflow"],
 		"parent_concept": "Fancy Gadget",
 		"name_glob": "Build*",
@@ -489,9 +501,9 @@ def test_a_flag_with_no_value_is_refused() -> None:
 # facet_choices
 #
 # We ask which `@Facet` a search can name.
-def test_the_choices_hold_every_facet_its_ancestors_spec_and_asset() -> None:
+def test_the_choices_hold_every_facet_its_ancestors_promise_facet_and_asset() -> None:
 	choices = system_probe_py_module.facet_choices()
-	assert {"py_module", "executable_module", "facet", "spec", "asset"}.issubset(choices)
+	assert {"py_module", "executable_module", "facet", "promise_facet", "asset"}.issubset(choices)
 
 
 # ---------------------------------------------------------------------------
@@ -509,24 +521,24 @@ def test_the_choices_hold_every_facet_its_ancestors_spec_and_asset() -> None:
 # The shop and the sale are committed separately. While both are being
 # edited, the editor sees the drafts and the next reader sees both originals.
 def test_the_command_reads_committed_files_unless_asked_for_the_working_folder(test_grove: Path, capsys) -> None:
-	spec = f"{_SHOP_ROOT}/Gadget Shop.mdai"
+	promise_facet = f"{_SHOP_ROOT}/Gadget Shop.mdai"
 	sale = f"{_SHOP_ROOT}/Artifacts/First Sale/First Sale.mdai"
-	_write(test_grove / spec, text="# Gadget Shop\n\nOpen.\n")
-	version_control_py_module.commit_paths([spec], message="Open the shop")
+	_write(test_grove / promise_facet, text="# Gadget Shop\n\nOpen.\n")
+	version_control_py_module.commit_paths([promise_facet], message="Open the shop")
 	artifact_history_py_module.save_changes({sale: b"# First Sale\n\nOne.\n"}, message="Make a sale")
-	_write(test_grove / spec, text="# Gadget Shop\n\nClosed.\n")
+	_write(test_grove / promise_facet, text="# Gadget Shop\n\nClosed.\n")
 	_write(test_grove / sale, text="# First Sale\n\nTwo.\n")
 
 	def definitions(*flags: str) -> dict:
 		assert system_probe_py_script.main(["--cultivar", "Gadget Shop", *flags]) == 0
 		return {r["path"]: r["definition"] for r in json.loads(capsys.readouterr().out)["system_probe_records"]}
 
-	assert definitions() == {spec: "Open.", sale: "One."}
+	assert definitions() == {promise_facet: "Open.", sale: "One."}
 	scan = system_probe_py_module.scan_system_probe_records(include_text=True)
 	assert {r["path"]: r["text"] for r in scan if r["cultivar"] == "Gadget Shop"} == {
-		spec: "# Gadget Shop\n\nOpen.\n", sale: "# First Sale\n\nOne.\n",
+		promise_facet: "# Gadget Shop\n\nOpen.\n", sale: "# First Sale\n\nOne.\n",
 	}
-	assert definitions("--on-disk") == {spec: "Closed.", sale: "Two."}
+	assert definitions("--on-disk") == {promise_facet: "Closed.", sale: "Two."}
 	args = ["--cultivar", "Gadget Shop", "--read"]
 	assert system_probe_py_script.main([*args, "definition"]) == 0
 	assert json.loads(capsys.readouterr().out) == {"Gadget Shop": "Open.", "First Sale": "One."}
@@ -536,8 +548,8 @@ def test_the_command_reads_committed_files_unless_asked_for_the_working_folder(t
 	assert "title" in json.loads(capsys.readouterr().out)["error"]
 	assert system_probe_py_script.main([*args, "text", "--name-glob", "Missing"]) == 1
 	assert "No files matched" in json.loads(capsys.readouterr().out)["error"]
-	version_control_py_module.commit_paths([spec], message="Close the shop")
-	assert definitions() == {spec: "Closed.", sale: "One."}
+	version_control_py_module.commit_paths([promise_facet], message="Close the shop")
+	assert definitions() == {promise_facet: "Closed.", sale: "One."}
 
 
 def test_only_the_editor_can_request_the_map_and_filters_leave_its_names_alone(test_grove: Path, capsys) -> None:
@@ -546,10 +558,10 @@ def test_only_the_editor_can_request_the_map_and_filters_leave_its_names_alone(t
 	cache = test_grove / ".cache/tsconfig.paths.json"
 	assert system_probe_py_script.main(["--refresh-ts-paths"]) == 1
 	assert "--on-disk" in json.loads(capsys.readouterr().out)["error"]
-	assert system_probe_py_script.main(["--on-disk", "--facet", "spec"]) == 0
+	assert system_probe_py_script.main(["--on-disk", "--facet", "promise_facet"]) == 0
 	capsys.readouterr()
 	assert not cache.exists()
-	assert system_probe_py_script.main(["--on-disk", "--refresh-ts-paths", "--facet", "spec"]) == 0
+	assert system_probe_py_script.main(["--on-disk", "--refresh-ts-paths", "--facet", "promise_facet"]) == 0
 	results = json.loads(capsys.readouterr().out)["system_probe_records"]
 	assert module not in {r["path"] for r in results}
 	assert system_probe_py_script.main(["--on-disk", "--refresh-ts-paths", "--name-glob", "Gadget Shop Ts Module", "--read", "text"]) == 0
@@ -560,10 +572,10 @@ def test_only_the_editor_can_request_the_map_and_filters_leave_its_names_alone(t
 # The shop moves in the folder. An earlier tree still names its old
 # location, the price list and the note's original owner.
 def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) -> None:
-	spec = "Subconcepts/Fancy Gadget/Fancy Gadget.mdai"
+	promise_facet = "Subconcepts/Fancy Gadget/Fancy Gadget.mdai"
 	price = "Subconcepts/Fancy Gadget/price-list.json"
 	note = "Subconcepts/Fancy Gadget/Orders Scratch.mdai"
-	for path in (spec, price, note):
+	for path in (promise_facet, price, note):
 		_write(test_grove / _SHOP_ROOT / path, text=_TEXT.get(path))
 	_write(test_grove / "Gadget Shop Sign.md")
 	head = version_control_py_module.commit_paths([_SHOP_ROOT, "Gadget Shop Sign.md"], message="Open the shop")
@@ -572,7 +584,7 @@ def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) 
 	shop_folder.rename(shop_folder.with_name("New Shop"))
 	(test_grove / "Gadget Shop Sign.md").unlink()
 	shop = _under_the_shop(system_probe_py_module.probe_system(cultivar=["Gadget Shop"])["system_probe_records"])
-	assert shop[spec]["structural_error"] is None
+	assert shop[promise_facet]["structural_error"] is None
 	assert shop[note]["facet"] == "scratch"
 	assert shop[price]["facet"] == "asset"
 	assert all("text" not in record for record in shop.values())
@@ -586,7 +598,7 @@ def test_the_selected_tree_supplies_names_contents_and_owners(test_grove: Path) 
 	assert not _under_the_shop(system_probe_py_module.scan_system_probe_records())
 	assert system_probe_py_module.probe_system(
 		system_probe_records=scan, cultivar=["Gadget Shop"], name_glob="Fancy Gadget", read="text",
-	) == {"Fancy Gadget": _TEXT[spec]}
+	) == {"Fancy Gadget": _TEXT[promise_facet]}
 	assert _under_the_shop(system_probe_py_module.scan_system_probe_records(files=files, artifacts={})) == shop
 
 
@@ -606,25 +618,25 @@ def test_the_facet_vocabulary_follows_the_selected_files(test_grove: Path) -> No
 # We probe a shop in which each special kind of `@Facet` is held by a `@Concept`...
 
 
-# ...including a declared Asset, the Fancy Gadget's price list, which takes the `@Concept` of the `@Spec` that declares it.
+# ...including a declared Asset, the Fancy Gadget's price list, which takes the `@Concept` of the `@Promise Facet` that declares it.
 def test_a_declared_asset_joins_the_concept_that_declares_it(shop: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
+	promise_facet = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
 	asset = shop["Subconcepts/Fancy Gadget/price-list.json"]
-	assert _classification(asset) == {**_classification(spec), "facet": "asset", "facet_chain": ["asset"]}
+	assert _classification(asset) == {**_classification(promise_facet), "facet": "asset", "facet_chain": ["asset"]}
 
 
-#     ...But the `@Spec` of the Shop Window declares a file nobody saved.
-def test_a_missing_declared_asset_flags_the_spec_that_declares_it(shop: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Shop Window/Shop Window.mdai"]
-	assert spec["facet"] == "spec"
-	assert "'display.json'" in spec["structural_error"]
+#     ...But the `@Promise Facet` of the Shop Window declares a file nobody saved.
+def test_a_missing_declared_asset_flags_the_promise_facet_that_declares_it(shop: dict[str, dict]) -> None:
+	promise_facet = shop["Subconcepts/Shop Window/Shop Window.mdai"]
+	assert promise_facet["facet"] == "promise_facet"
+	assert "'display.json'" in promise_facet["structural_error"]
 
 
-#     ...But the `@Spec` of the Gift Wrap names a ribbon and gives no path for it.
-def test_a_declared_asset_with_no_path_flags_the_spec_that_declares_it(shop: dict[str, dict]) -> None:
-	spec = shop["Subconcepts/Gift Wrap/Gift Wrap.mdai"]
-	assert spec["facet"] == "spec"
-	assert "'Ribbon'" in spec["structural_error"]
+#     ...But the `@Promise Facet` of the Gift Wrap names a ribbon and gives no path for it.
+def test_a_declared_asset_with_no_path_flags_the_promise_facet_that_declares_it(shop: dict[str, dict]) -> None:
+	promise_facet = shop["Subconcepts/Gift Wrap/Gift Wrap.mdai"]
+	assert promise_facet["facet"] == "promise_facet"
+	assert "'Ribbon'" in promise_facet["structural_error"]
 
 
 # ...including a `@Py Module` and its `@Py Module Wrapper`, which pass as a pair: the Backroom Widget's.
@@ -667,8 +679,8 @@ def test_a_scratch_takes_its_notes_name_and_its_folders_concept(shop: dict[str, 
 	assert scratch["concept_kind"] is None
 
 
-#     ...But no `@Spec` sits beside it: a rota, left in the Staff Room.
-def test_a_scratch_beside_no_spec_is_an_error(shop: dict[str, dict]) -> None:
+#     ...But no `@Promise Facet` sits beside it: a rota, left in the Staff Room.
+def test_a_scratch_beside_no_promise_facet_is_an_error(shop: dict[str, dict]) -> None:
 	reason = _unclassified_reason(shop["Subconcepts/Staff Room/Rota Scratch.mdai"])
 	assert "'Rota'" in reason
 	assert "'Staff Room'" in reason

@@ -14,7 +14,7 @@
 # Grove
 .cache/
 
-# LocalDb Data
+# GroveDb Data
 *.db
 *.db.tmp
 

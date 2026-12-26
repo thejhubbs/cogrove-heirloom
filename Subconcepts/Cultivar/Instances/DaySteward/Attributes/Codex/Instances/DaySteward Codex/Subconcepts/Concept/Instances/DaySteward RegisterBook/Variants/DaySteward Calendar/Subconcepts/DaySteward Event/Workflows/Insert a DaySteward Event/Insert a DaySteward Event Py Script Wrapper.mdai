@@ -19,7 +19,7 @@ pycli insert_a_daysteward_event_py_script
 
 #### Description
 
-JSON object of the event's values by column of `@DaySteward Event LocalDb Table`. It holds a `title` and `starts_at`. A time is ISO-8601 text, and a time with a zone moves to `@Machine - Time`. An all-day event takes a bare date. An event given no `attending` lands Unapproved.
+JSON object of the event's values by column of `@DaySteward Event GroveDb Table`. It holds a `title` and `starts_at`. A time is ISO-8601 text, and a time with a zone moves to `@Machine - Time`. An all-day event takes a bare date. An event given no `attending` lands Unapproved.
 
 #### Required
 

@@ -12,7 +12,7 @@ The minimum setup for a new `@Quality Gate` `@Instance`.
 
 ```
 [ `@Concept Shell` | Of `@Quality Gate`. ]/Instances/<Cultivar Name> Gate/
-├── <Cultivar Name> Gate.mdai  ← `@Spec`; what the `@Instance` holds the `@Cultivar - Ecosystem` to
+├── <Cultivar Name> Gate.mdai  ← `@Promise Facet`; what the `@Instance` holds the `@Cultivar - Ecosystem` to
 ├── <Cultivar Name> Gate Py Module.py  ← `checks()`, each `@Quality Gate - Check` of the `@Instance`
 ├── <Cultivar Name> Gate Py Module Wrapper.mdai  ← `checks`, with each `@Quality Gate - Check` under it
 ├── <Cultivar Name> Gate Py Script.py  ← `@Quality Gate Py Module Wrapper - run` with `gate` set to this `@Instance`

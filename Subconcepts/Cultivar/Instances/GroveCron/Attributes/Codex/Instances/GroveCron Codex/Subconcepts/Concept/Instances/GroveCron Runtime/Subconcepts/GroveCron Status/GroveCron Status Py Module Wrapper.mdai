@@ -1,0 +1,177 @@
+# GroveCron Status Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import grovecron_status_py_module
+```
+
+---
+
+## status
+
+Report the switch, tick liveness, and the run-state of each `@Cron Schedule`.
+
+### Use
+
+```
+status(
+	schedules=<schedules>,
+	invalid=<invalid>,
+	now_function=<now_function>,
+	switch_function=<switch_function>
+)
+```
+
+### Arguments Table
+
+#### schedules
+
+##### Description
+
+Schedules as `grovecron_tick_py_module.discover_schedules` lists them, to use in place of discovery.
+
+##### Type
+
+list[grovecron_tick_py_module.Schedule] | None
+
+##### Default
+
+None
+
+#### invalid
+
+##### Description
+
+The `@Cron Schedule` files that do not parse, as `grovecron_tick_py_module.discover_schedules` lists them. Ignored unless `schedules` is passed.
+
+##### Type
+
+list[dict] | None
+
+##### Default
+
+None
+
+#### now_function
+
+##### Description
+
+The clock: a `@Function` returning the current time as a naive `datetime` in `@Machine - Time`.
+
+##### Type
+
+grovecron_tick_py_module.NowFunction
+
+##### Default
+
+grovecron_tick_py_module.default_now
+
+#### switch_function
+
+##### Type
+
+Callable[[], dict]
+
+##### Default
+
+grovecron_switch_py_module.switch_state
+
+### Returns
+
+`{switch, alive, last_tick, schedule_count, schedules, invalid}`. Each `schedules` row has `concept`, `schedule`, `enabled`, `last_fired_at`, `last_status`, `last_duration_ms`, `last_error`, `stale_lock`, and `overdue`. A schedule that has never fired has `None` in its four `last_` fields.
+
+#### Type
+
+dict
+
+### Raises
+
+`InstallDependenciesError` if the Python packages are changing or differ from the commit. See `@Install Dependencies - While Packages Are in Use`.
+
+---
+
+## problems
+
+What needs attention, one line each: unparseable `@Cron Schedule` files, ticks that have stopped (the switch on but silent, or off while an enabled schedule waits on it, outside a `@Work Grove`), a failed last tick, and each enabled schedule that failed, holds a stale lock, or is overdue while ticks arrive. Empty when nothing is wrong.
+
+### Use
+
+```
+problems(
+	schedules=<schedules>,
+	invalid=<invalid>,
+	now_function=<now_function>,
+	switch_function=<switch_function>
+)
+```
+
+### Arguments Table
+
+#### schedules
+
+##### Description
+
+Schedules as `grovecron_tick_py_module.discover_schedules` lists them, to use in place of discovery.
+
+##### Type
+
+list[grovecron_tick_py_module.Schedule] | None
+
+##### Default
+
+None
+
+#### invalid
+
+##### Description
+
+The `@Cron Schedule` files that do not parse, as `grovecron_tick_py_module.discover_schedules` lists them. Ignored unless `schedules` is passed.
+
+##### Type
+
+list[dict] | None
+
+##### Default
+
+None
+
+#### now_function
+
+##### Description
+
+The clock: a `@Function` returning the current time as a naive `datetime` in `@Machine - Time`.
+
+##### Type
+
+grovecron_tick_py_module.NowFunction
+
+##### Default
+
+grovecron_tick_py_module.default_now
+
+#### switch_function
+
+##### Description
+
+Called only when ticks have stopped, since the default asks the `@Operating System` and arriving ticks already show the switch is on.
+
+##### Type
+
+Callable[[], dict]
+
+##### Default
+
+grovecron_switch_py_module.switch_state
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`InstallDependenciesError` if the Python packages are changing or differ from the commit. See `@Install Dependencies - While Packages Are in Use`.

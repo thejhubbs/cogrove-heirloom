@@ -38,7 +38,7 @@ def _stem_problems(by_stem: dict[str, dict[str, list[str]]], *, collision: bool)
 		sentence = (
 			f'Stem "{stem}" is shared by {len(paths)} files; a stem is unique across the `@Cultivar - Ecosystem`'
 			if collision
-			else f'`@Spec` stem "{stem}" holds a hyphen; a `@Concept - Name` holds none'
+			else f'`@Promise Facet` stem "{stem}" holds a hyphen; a `@Concept - Name` holds none'
 		)
 		problems.append({"sentence": sentence, "paths": paths})
 	return problems

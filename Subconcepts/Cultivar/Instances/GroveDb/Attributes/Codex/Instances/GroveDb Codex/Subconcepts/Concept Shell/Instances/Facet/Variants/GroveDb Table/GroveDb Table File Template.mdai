@@ -1,0 +1,33 @@
+# GroveDb Table File Template
+
+---
+
+## Instructions
+
+---
+
+## Format
+
+```mdai
+# [ `@Mdai File Title` ]
+
+---
+
+## `@<Concept Name>` GroveDb Table
+
+### [ The name of the column. | Repeat for each column. ]
+
+#### type
+
+[ `@GroveDb Table Standard - Type Vocabulary` ]
+
+#### description
+
+[ What the column holds. | Optional. ]
+
+#### default
+
+[ The value a new row takes when it leaves the column out. | Optional. ]
+
+#### unique [ Only include if it is. ]
+```

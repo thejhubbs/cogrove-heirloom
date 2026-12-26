@@ -1,0 +1,33 @@
+# System Term Standard
+
+---
+
+## Naming Convention
+
+The `@System Term - Name` is written `<Word> as a System Term`. An expression that names one thing, such as “operating system”, stays whole.
+
+### `@Example Block`
+
+The word for a `@<Book>` is "book", so the `@System Term` named for it is `@<Book as a System Term>`.
+
+---
+
+## Which Entry
+
+The `@Mdai Definition` of each entry gives its `@System Term - Meaning`. Could a writer have used the proposed wording to express that idea? If so, the wording belongs in the existing `@System Term - Catch`. Apply `@System Term - Earns Its Place - Rewrite Threshold` to a different idea even when the two share a spelling.
+
+One use can justify the entry. Whether every use of a word needs a rewrite is a separate question under `@System Term - Forbids`.
+
+---
+
+## Line of Words
+
+A line of words holds only words or phrases, each in double quotes, with a comma between entries.
+
+`@System Term - Catch` holds lines of words alone. Under `@System Term - Allows`, `@System Term - Watches` and `@System Term - Forbids`, code reads a line of words, and any other line is read by judgment alone.
+
+---
+
+## One Place for Each Word
+
+A word is listed under one of `@System Term - Allows`, `@System Term - Watches` and `@System Term - Forbids` at most. A word listed under `@System Term - Forbids` holds a word of `@System Term - Catch`.

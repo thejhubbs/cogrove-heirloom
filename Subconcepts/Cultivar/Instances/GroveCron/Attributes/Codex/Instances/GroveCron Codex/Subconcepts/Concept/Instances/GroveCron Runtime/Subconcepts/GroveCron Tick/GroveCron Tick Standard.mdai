@@ -1,0 +1,25 @@
+# GroveCron Tick Standard
+
+---
+
+## Firing Policy
+
+### Due
+
+A `@Cron Schedule` is due when an instant its cron expression matches has come since it last fired, and one that has never fired is due at the first tick that finds it. Instants missed while no tick ran collapse into one fire.
+
+### Timeout
+
+A job still running after an hour is killed, and written as an `error`.
+
+A job whose tick stopped before noting how it went is written as an abandoned `error` once the timeout and a grace period have passed since it fired. The instant it was fired for is not fired again.
+
+---
+
+## Job Environment
+
+Each job starts a new call under `@Py CLI - Starting a New Call`. A commit made since the tick began can supply the code of the next job. The tick finishes on its original version.
+
+A job runs with the `PATH` of the login shell of `@The User`, read each time it fires. When the login shell gives no `PATH`, a job keeps the `PATH` of its tick.
+
+A folder a job needs on its `PATH` is added in the profile of `@The User`, and not in a file that only an interactive shell reads.

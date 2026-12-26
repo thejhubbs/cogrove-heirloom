@@ -1,0 +1,5 @@
+# GroveDb Upsert
+
+Write a row by its unique key: insert it when absent, otherwise update it, optionally only when it still matches a filter.
+
+---

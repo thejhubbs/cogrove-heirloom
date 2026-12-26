@@ -1,0 +1,46 @@
+# GroveDb Data
+
+The SQLite file that holds every `@Database Table` declared in this copy of the `@Grove`.
+
+---
+
+## Database Location
+
+Each copy of the `@Grove` keeps its own `grovedb.db` in this `@Concept - Folder`. To inspect the data on a `@Remote Machine`, open the file in the server copy.
+
+---
+
+## In a `@Work Grove`
+
+A `@Work Grove` has `@GroveDb Data` of its own, which starts fresh, so work that changes a `@GroveDb Table` there changes no live data. The `@GroveDb Data` of the `@Grove - Primary` meets that change once the work reaches it (`@GroveDb Arrival`).
+
+---
+
+## Lifecycle
+
+`@GroveDb Lifecycle`
+
+---
+
+## Destructive and Sensitive
+
+Deleting `grovedb.db` destroys every row in this copy of the `@Grove`. Running `@GroveDb Migrate` again recreates only the schema. `@GroveDb Data Restore` recovers the data from a `@GroveDb Data Backup` snapshot.
+
+---
+
+## Warns on `@Grove` Deletion
+
+`@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
+
+`grovedb.db` and each snapshot of it exist in the `@Folder` of the `@Grove` alone, so every row of every `@Database Table` is lost with it.
+
+---
+
+## Keeps Files Out of Version Control
+
+`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+
+```
+*.db
+*.db.tmp
+```

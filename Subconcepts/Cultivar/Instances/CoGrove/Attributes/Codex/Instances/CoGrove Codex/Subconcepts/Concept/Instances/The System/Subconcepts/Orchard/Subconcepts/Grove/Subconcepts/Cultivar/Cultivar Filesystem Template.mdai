@@ -8,7 +8,7 @@ A `@Grove` holds each `@Cultivar` at `Subconcepts/Cultivar/Instances/<Cultivar N
 
 Inside it:
 
-### The `@Cultivar` `@Spec`
+### The `@Cultivar` `@Promise Facet`
 
 At `<Cultivar Name>.mdai`. Its `@Mdai Definition` states the role the `@Cultivar` plays. Its Uses section lists the others it uses as `@Cultivar - Uses` directs.
 

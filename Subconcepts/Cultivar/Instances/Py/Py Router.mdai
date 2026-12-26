@@ -4,7 +4,7 @@
 
 ## Something to Run From the Terminal
 
-Once a `@Py Script` beside any `@Concept` has a `@Py Script Wrapper`, `pycli` can run it from anywhere in the `@Grove`. The `@Py Script Wrapper` defines the arguments and supplies `--help`, so there's no parser to write.
+Once a `@Py Script` beside any `@Concept` is committed with its `@Py Script Wrapper`, `pycli` can run it from anywhere in the `@Grove`. The `@Py Script Wrapper` defines the arguments and supplies `--help`, so there's no parser to write.
 
 ---
 

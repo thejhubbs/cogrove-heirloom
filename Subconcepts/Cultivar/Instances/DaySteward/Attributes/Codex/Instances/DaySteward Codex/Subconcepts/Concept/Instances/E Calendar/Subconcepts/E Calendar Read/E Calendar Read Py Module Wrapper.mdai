@@ -12,7 +12,7 @@ import e_calendar_read_py_module
 
 ## read_icalendar
 
-Read the occurrences that overlap a span in an iCalendar feed. The caller supplies the bytes and keeps the address private.
+Read the occurrences that overlap a span in an iCalendar feed. The caller supplies the bytes and keeps the address private. The span and the returned times use `@Machine - Time` on the `@Machine` running `read_icalendar`. A time in the feed without a zone uses that same clock.
 
 ### Use
 
@@ -44,7 +44,7 @@ bytes
 
 ##### Description
 
-The beginning of the span in `@Machine - Time`, inclusive. Give a local time without a zone.
+The start of the span on the host’s clock, inclusive. Give the time without a zone.
 
 ##### Required
 
@@ -56,7 +56,7 @@ datetime
 
 ##### Description
 
-The end of the span in `@Machine - Time`, exclusive. Give a local time without a zone.
+The end of the span on the host’s clock, exclusive. Give the time without a zone.
 
 ##### Required
 

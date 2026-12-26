@@ -7,10 +7,10 @@ import pytest
 import daysteward_event_py_module
 import daysteward_reminder_py_module
 import insert_a_daysteward_event_py_module
-import localdb_connection_py_module
-import localdb_get_list_py_module
-import localdb_insert_py_module
-import localdb_migrate_py_module
+import grovedb_connection_py_module
+import grovedb_get_list_py_module
+import grovedb_insert_py_module
+import grovedb_migrate_py_module
 import update_a_daysteward_event_py_module
 import update_a_daysteward_event_py_script
 
@@ -20,7 +20,7 @@ AFTER = datetime(2026, 11, 10, 18, 0, 0)
 
 @cache
 def _schemas() -> dict[str, dict]:
-	held = localdb_connection_py_module.collect_database_table_metadata()
+	held = grovedb_connection_py_module.collect_database_table_metadata()
 	return {
 		database_table: held[database_table]
 		for database_table in (daysteward_event_py_module.DATABASE_TABLE, daysteward_reminder_py_module.DATABASE_TABLE)
@@ -30,10 +30,10 @@ def _schemas() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def db(tmp_path, monkeypatch):
 	schemas = _schemas()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
 	monkeypatch.setattr(update_a_daysteward_event_py_module, "_now", lambda: BEFORE)
-	localdb_migrate_py_module.migrate()
+	grovedb_migrate_py_module.migrate()
 
 
 def _insert(key: str = "k1", **values) -> dict:
@@ -49,7 +49,7 @@ def _insert(key: str = "k1", **values) -> dict:
 
 
 def _stored(key: str = "k1") -> dict:
-	(row,) = localdb_get_list_py_module.get_list(
+	(row,) = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key}
 	)
 	return row
@@ -233,7 +233,7 @@ def test_the_py_script_exits_1_and_says_why_on_a_change_a_rule_refuses(capsys) -
 
 
 def _reminder(title: str, *, event_key: str | None = "k1", fired_at: str | None = None) -> None:
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		row_dict={
 			"fires_at": "2026-11-10T14:50:00",
@@ -245,7 +245,7 @@ def _reminder(title: str, *, event_key: str | None = "k1", fired_at: str | None 
 
 
 def _reminders() -> list[str]:
-	rows = localdb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
+	rows = grovedb_get_list_py_module.get_list(database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0)
 	return sorted(row["title"] for row in rows)
 
 

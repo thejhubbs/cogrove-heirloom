@@ -1,0 +1,65 @@
+# Which Instance Holds a Child
+
+A `@Concept Kind - Record` can tell us what kind of thing it is and still leave us asking which whole it belongs to.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+### Understanding Status
+
+High
+
+### Plan Status
+
+Cases to compare
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Start with `@CoGrove` and find just its `@Codex`. Use the same account of parentage to start with this `@Grove` and find its `@Cultivar`s. Can a reader still find every `@Instance` of a given kind?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### What the Child Is
+
+The `@Promise Facet` of `@Cultivar` gives every package the same terms. `@Prepare an Agent Py Script Wrapper - Autoload` asks `@System Probe` for each `@Instance` of `@Cultivar` by that parent name.
+
+### Where the Child Belongs
+
+Under `@Concept Standard - Record Path` a reader can follow the steps of a definition through the particular `@Instance`s that hold the work. `@CoGrove Codex` belongs to `@CoGrove` and `@AIC Codex` belongs to `@AIC`.
+
+---
+
+## The Collision
+
+The path from the root to `@CoGrove Codex` starts with `Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove Codex/`.
+
+At `26a44ce7`, `@Concept Py Module Wrapper - iter_subtree_concepts` walked through `Cultivar/` to all thirteen packages. `@System Probe` reported no `@Promise Facet` with `Heirloom Grove` as its parent. Asking for the `@Instance`s of `@Cultivar` returned all thirteen.
+
+Try a folder the tools already agree is an `@Instance`. Asking for `@Promise Facet`s with `@CoGrove` as parent returned none either. Asking for the `@Instance`s of `@Codex` found the ones in both packages. The step `Attributes/Codex/` has no `@Promise Facet` of its own there. The definition of `@Codex` lives under the definition of `@Cultivar`.
+
+In contrast, asking for the `@Instance`s of `@What Is a Grove` finds `@The Grove Root as a Concept Folder` directly. This time the path goes straight from one card through `Instances/` to another.
+
+Giving the root a `@System Probe - Record` would leave the parent on every package unchanged. When a reader asks for the children of an `@Instance`, which steps can they follow through the definition and which must they follow in that particular folder?
+
+---
+
+## Checks
+
+Start at `@AIC` and follow `Attributes/Codex/`. Can the reader find the definition in `@CoGrove` without taking `@CoGrove Codex` for a part of `@AIC`?
+
+Now try the serving `@Heirloom`. Under `@Orchard - Place` its place is an `@Attribute` of the `@Orchard`. The application there is still an `@Instance` of `@Grove`. The same commit can also sit outside an `@Orchard`. What could a reader learn from that commit alone?

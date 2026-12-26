@@ -4,7 +4,7 @@
 
 ## Prose and Truth
 
-A prose pass is not the place to close a gap between a `@Spec`, its `@Executable Wrapper` and the code. Gaps are expected.
+A prose pass is not the place to close a gap between a `@Promise Facet`, its `@Executable Wrapper` and the code. Gaps are expected.
 
 A sentence can read better and give the reader different instructions. Compare who does what in each version, when they do it and how much choice they have. Could someone following the original do something the revision rules out, or the other way around?
 

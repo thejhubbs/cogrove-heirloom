@@ -48,8 +48,8 @@ def test_a_partial_read_distinguishes_an_omission_from_an_empty_span() -> None:
 
 
 @pytest.mark.parametrize("end", [_START, _END.replace(tzinfo=timezone.utc)])
-def test_the_span_is_local_and_increasing(end) -> None:
-	with pytest.raises(ValueError, match="span"):
+def test_the_span_uses_the_host_clock_and_must_increase(end) -> None:
+	with pytest.raises(ValueError, match="span.*machine running read_icalendar"):
 		e_calendar_read_py_module.read_icalendar(_feed(), start=_START, end=end)
 
 

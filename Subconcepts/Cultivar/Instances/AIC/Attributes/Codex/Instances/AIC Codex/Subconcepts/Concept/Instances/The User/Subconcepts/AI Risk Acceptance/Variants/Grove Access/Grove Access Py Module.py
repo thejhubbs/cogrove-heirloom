@@ -3,7 +3,7 @@ from pathlib import Path
 import py_bootstrap
 import artifact_history_py_module
 import py_lib_py_module
-from mdai_file_py_module import MdaiFile
+from mdai_file_py_module import MdaiFile, MdaiHeadingNode
 
 
 _FOLDER = py_bootstrap.code_path(__file__).parent
@@ -21,6 +21,10 @@ def artifact_path(*, root: Path | None = None) -> Path:
 	return folder / py_lib_py_module.ARTIFACTS_COLLECTOR / _ARTIFACT / f"{_ARTIFACT}.mdai"
 
 
+def _has_text(heading: MdaiHeadingNode) -> bool:
+	return bool(heading.mdai_heading_body_text) or any(_has_text(child) for child in heading.mdai_headings)
+
+
 def problems() -> list[str]:
 	if py_lib_py_module.is_work_grove():
 		return []
@@ -28,4 +32,4 @@ def problems() -> list[str]:
 	if text is None:
 		return [_PROBLEM]
 	reach = MdaiFile.from_text(text).get_mdai_heading("Reach", required=False)
-	return [] if reach and reach.mdai_heading_body_text else [_PROBLEM]
+	return [] if reach and _has_text(reach) else [_PROBLEM]

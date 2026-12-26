@@ -227,7 +227,7 @@ def test_the_readme_has_to_be_in_the_commit_that_lands(grove: Path, gate: _Gate,
 	assert _git("show", "staging:README.md", root=grove).strip() == "# Bakery"
 
 
-def test_invalid_spec_stops_before_the_gate(grove: Path, gate: _Gate, monkeypatch) -> None:
+def test_invalid_promise_facet_stops_before_the_gate(grove: Path, gate: _Gate, monkeypatch) -> None:
 	def invalid() -> str:
 		raise ValueError("Missing Promises")
 

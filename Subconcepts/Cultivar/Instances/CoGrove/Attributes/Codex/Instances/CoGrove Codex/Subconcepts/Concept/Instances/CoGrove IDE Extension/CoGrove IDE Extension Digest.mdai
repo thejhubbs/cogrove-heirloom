@@ -24,7 +24,7 @@ The editor runs one JavaScript file, not a tree of `@Ts Module`s. esbuild starts
 
 `@Install a CoGrove IDE Extension` packs the bundle, the manifest and the assets into a VSIX, the package an editor built on VS Code installs from, and gives it to the editor. The editor keeps its own copy, with no link back to the `@Grove` it was built in.
 
-A change to the extension's code reaches the editor only once it is installed again.
+A change to the extension's code reaches the editor only once the change is committed and the extension is installed again.
 
 ### One Install, Every `@Grove`
 

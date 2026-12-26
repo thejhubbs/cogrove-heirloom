@@ -3,8 +3,8 @@ from datetime import datetime, timedelta
 
 import daysteward_alert_py_module
 import daysteward_event_py_module
-import localdb_delete_py_module
-import localdb_get_list_py_module
+import grovedb_delete_py_module
+import grovedb_get_list_py_module
 
 DATABASE_TABLE = "daysteward_reminder"
 
@@ -35,7 +35,7 @@ def _named(names: tuple[str, ...] | list[str]) -> str:
 
 def _event(key: object, *, now: datetime) -> dict:
 	rows = (
-		localdb_get_list_py_module.get_list(database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key})
+		grovedb_get_list_py_module.get_list(database_table=daysteward_event_py_module.DATABASE_TABLE, filter={"key": key})
 		if isinstance(key, str)
 		else []
 	)
@@ -144,9 +144,9 @@ def stored_alert(reminder: dict) -> dict:
 
 
 def remove_unfired(event_key: str) -> int:
-	unfired = localdb_get_list_py_module.get_list(
+	unfired = grovedb_get_list_py_module.get_list(
 		database_table=DATABASE_TABLE, filter={"event_key": event_key, "fired_at": None}, limit=0
 	)
 	for reminder in unfired:
-		localdb_delete_py_module.delete(database_table=DATABASE_TABLE, id=reminder["id"])
+		grovedb_delete_py_module.delete(database_table=DATABASE_TABLE, id=reminder["id"])
 	return len(unfired)

@@ -1,0 +1,5 @@
+# GroveDb Drop Table
+
+Drop a named `@Database Table` and all its rows.
+
+---

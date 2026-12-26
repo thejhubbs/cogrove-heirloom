@@ -46,7 +46,7 @@ dict
 
 ### Raises
 
-`ValueError` if `reminder` breaks a rule in `insert_reminder - Reminder` or if `@DaySteward Alert Py Module Wrapper - checked_alert` rejects the alert. `DatabaseBusyError` as described in `@LocalDb Connection - Busy Database`.
+`ValueError` if `reminder` breaks a rule in `insert_reminder - Reminder` or if `@DaySteward Alert Py Module Wrapper - checked_alert` rejects the alert. `DatabaseBusyError` as described in `@GroveDb Connection - Busy Database`.
 
 ### Reminder
 

@@ -1,0 +1,94 @@
+# GroveCron Switch Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import grovecron_switch_py_module
+```
+
+---
+
+## switch_state
+
+Whether the minute tick of this `@Grove` is registered with the `@Operating System`. Returns `{on, name, state}`.
+
+### Use
+
+```
+switch_state(
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+The `@Grove` `@Folder - Root`. A relative path resolves against the working directory.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict
+
+---
+
+## set_switch
+
+Register or remove the minute tick of this `@Grove`, then return `switch_state()`. Idempotent in both directions. Turning on is refused inside a `@Work Grove`, and turning off works in both the `@Grove - Primary` and each `@Work Grove`.
+
+### Use
+
+```
+set_switch(
+	on=<on>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### on
+
+##### Required
+
+##### Type
+
+bool
+
+#### root
+
+##### Description
+
+The `@Grove` `@Folder - Root`. A relative path resolves against the working directory.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict
+
+### Raises
+
+`ValueError` when turning on inside a `@Work Grove`, naming the `@Grove` it sits in, or when turning on and either the Python or the launcher from `@Install Dependencies - Virtualenv` is missing. `@Operating System Py Module Wrapper - OperatingSystemError` as `@Operating System Timer Py Module Wrapper - turn_timer_on` raises it. `RuntimeError` when turning on outside a `@Version Control Repository`.

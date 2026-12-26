@@ -18,8 +18,8 @@ def _cultivar(root: Path, *, cultivar: str, depends: list[str]) -> dict:
 		"cultivar": cultivar,
 		"path": path,
 		"text": "\n".join(lines),
-		"facet": "spec",
-		"facet_chain": ["spec"],
+		"facet": "promise_facet",
+		"facet_chain": ["promise_facet"],
 		"parent_concept": "Cultivar",
 		"concept_kind": "instance",
 	}
@@ -31,7 +31,7 @@ def _file(
 	cultivar: str,
 	name: str,
 	text: str = "",
-	facet: str = "spec",
+	facet: str = "promise_facet",
 	facet_chain: list[str] | None = None,
 	concept_chain: list[str] | None = None,
 ) -> dict:
@@ -68,14 +68,14 @@ def test_a_concept_reference_counts_and_nothing_links_through(tmp_path: Path) ->
 	assert [(finding.path, finding.start_line, finding.code) for finding in findings] == [
 		(system_probe_records[-1]["path"], 3, "undeclared-use")
 	]
-	assert findings[0].message == "App uses Store via `@Store Shelf`; declare `@Store` under Uses on the `@Spec` of App"
+	assert findings[0].message == "App uses Store via `@Store Shelf`; declare `@Store` under Uses on the `@Promise Facet` of App"
 
 
-def test_only_the_cultivar_spec_declares_its_peers(tmp_path: Path) -> None:
+def test_only_the_cultivar_promise_facet_declares_its_peers(tmp_path: Path) -> None:
 	records = _store(tmp_path)
 	for name, parent, kind, facet in [
-		("Other", "Book", "instance", "spec"),
-		("Tool", "Cultivar", "subconcept", "spec"),
+		("Other", "Book", "instance", "promise_facet"),
+		("Tool", "Cultivar", "subconcept", "promise_facet"),
 		("Base Digest", "Cultivar", "instance", "digest"),
 	]:
 		records.append({

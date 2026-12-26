@@ -6,7 +6,7 @@
 
 ### Review Each File
 
-Judge each `@Mdai File` on its own, and not once for the whole `@Concept`. A `@Workflow` may have a `@Spec`, a `@Skill` and a `@Skill Wrapper`, and the `@Mdai Definition` slot of each gets a pass of its own.
+Judge each `@Mdai File` on its own, and not once for the whole `@Concept`. A `@Workflow` may have a `@Promise Facet`, a `@Skill` and a `@Skill Wrapper`, and the `@Mdai Definition` slot of each gets a pass of its own.
 
 ### The Two Questions
 
@@ -26,7 +26,7 @@ When searchability *does* earn an `@Mdai Definition`, add only a short phrase in
 
 ### By `@Facet`
 
-The `@Digest` of a `@Facet - Schema` says what is particular to the `@Mdai Definition` of that `@Facet`, as `@Spec Digest`, `@Skill Digest` and `@Skill Wrapper Digest` do.
+The `@Digest` of a `@Facet - Schema` says what is particular to the `@Mdai Definition` of that `@Facet`, as `@Promise Facet Digest`, `@Skill Digest` and `@Skill Wrapper Digest` do.
 
 ### Each `@Mdai Definition` `@Earns Its Place`
 
@@ -114,7 +114,7 @@ The thing that does A.
 
 #### No Repeating the Obvious
 
-Do not spell out what a `@Template`, a `@Spec` or a sibling file already implies.
+Do not spell out what a `@Template`, a `@Promise Facet` or a sibling file already implies.
 
 ##### `@Example Block`
 

@@ -1,0 +1,122 @@
+# Review a System Term Skill
+
+---
+
+## Use
+
+```
+`@Review a System Term Skill`
+`@System Term`: <System Term>
+```
+
+---
+
+## Arguments Table
+
+### `@System Term`
+
+#### Description
+
+The `@System Term` to review or a word to start from. Follow the word to every place it is written, whatever it means there, and each other word of the entry's `@System Term - Catch` with it. Where the word is a `@Concept - Name`, follow every form the name is written in, short forms included.
+
+#### Required
+
+#### Values
+
+A `@System Term`, or a plain word. Any `@Concept - Name` can be one, and so can any word taken from a longer name.
+
+---
+
+## Goal
+
+Make the writer's meaning clear wherever the words occur. Give each `@Concept` the most specific `@Concept Reference` the sentence supports. Keep what `@The User` settles with the idea it belongs to.
+
+---
+
+## Preparation
+
+### Learn What the Word Means Here
+
+Read `@Review a System Term` and `@Review a System Term Digest`. When starting from a word, look for it under `@System Term - Catch` across the entries. “Package” can lead to `@Program as a System Term` even though the title never says “package”.
+
+Read the `@System Term - Meaning` of each match. Where the entry gives a case under `@System Term - Earns Its Place`, ask whether the same choice arises in the sentence in front of you. Under `@User as a System Term - Earns Its Place`, even a sentence about access can name a service.
+
+Give `@Review a System Term Py Script Wrapper` the name of the entry to list all its words, or the word alone to look for an unfiled expression. Read each line and sort it by `@Review a System Term - What a Mention Ends As`.
+
+The text is what you are reviewing, so do not take its word for itself. Read it as `@The Architect` would, to learn what `@The System` actually does: the way a line is worded today may be the very thing that is wrong.
+
+A word that looks cut and dried may split into more specific `@Concept`s, and so may a `@Concept Reference` written before the kinds of its `@Concept` were told apart. Each other word written in its place is `@System Term - Drift`, and each other sense it is written in is a `@System Term - Collision`. A compound that keeps coming up may be an `@Mdai Heading` of a `@Concept`, and a sense that keeps coming up with no `@Concept` to hold it may earn one (`@Review a System Term - A Place of Its Own`).
+
+Go on when you can say what the word means in each kind of place, how often each meaning comes up and which uses need a decision in the `@System Term`.
+
+---
+
+## The Steps
+
+### Settle It With `@The User`
+
+Before you change a line, give `@The User` an `@AI Chat - Report` of each meaning, how often it comes up and which decisions you would keep in the `@System Term`. Make each call you are confident of, say what it changes, and ask only what would change something (`@Agent Standard - Decide Over Defer`). Offer each place a use may earn, along with what its uses show.
+
+Use `@System Term Standard - Which Entry` to file each decision. Add a new expression for a familiar idea to its `@System Term - Catch`. When proposing a new entry, show `@The User` the sentence that best meets `@System Term - Earns Its Place - Rewrite Threshold` and how the rewrite changes what a reader would do. Use `@System Term File Template` for the new entry.
+
+A review can end with corrections to the writing alone. When the next writer has all the guidance they need in `@Prose Standard - Naming a Concept` or the rule that governs the work, make the corrections without filing a `@System Term`.
+
+### Replace
+
+Bring each mention to the end `@Review a System Term - What a Mention Ends As` gives it, by judgment (`@Review a System Term - By Judgment`). `@Prose Digest - Naming a Concept` shows how a sentence is worded around a `@Concept Reference`. Claim or change each mention of a watched use (`@System Term - Watches - Review`), and list each one you claim.
+
+#### The Order of the Passes
+
+The word takes several passes. Run each one to its end before the next begins.
+
+##### The Senses That Collide
+
+Each sense that makes a `@System Term - Collision` goes first. Once its mentions are settled, most of what is left has only one sense.
+
+###### `@Example Block`
+
+Once "book an appointment" and "instruction book" are settled, nearly every "book" that is left means a `@<Book>`.
+
+##### A New `@Concept`
+
+A `@Concept` that `@The User` settled on is made through `@Create a Concept Skill`, and each line that already named it some other way takes its `@Concept Reference`. Every other mention waits for the passes after.
+
+##### The Main Sense in Prose
+
+The text of each `@Mdai File`, each `@Mdai Heading`, and each `@Comment`.
+
+##### Each `@Concept Reference` Already in Place
+
+Each one is put to the same test as the plain word. The listing leaves them out, so find them with a content search for the `@Concept Reference` itself. Most of them stay as they are.
+
+##### Every Other Place
+
+Each other kind of place in `@Review a System Term Digest - Scope`. Code that means the `@Concept` takes its `@Concept - Programmatic Name`, along with each thing that reads it (`@Code Standard - Naming a Concept`).
+
+#### Each Pass
+
+List the lines of the pass with `@Review a System Term Py Script Wrapper`, a `--place` for each kind of place it takes, and cut them into batches sized by how much judgment they take. A word of the pass that is not one of `@System Term - Catch`, such as a short form of a `@Concept - Name`, is listed on its own, and its lines go out with the batches.
+
+Dispatch an `@Agent - Subagent` for each batch. Size the batches by the judgment each takes. Give them all one `@Agent Standard - Dispatch Brief` with the wording under review, its `@System Term` if it has one and the test that tells the possible `@Concept`s apart, taken from the `@Promise Facet` of each. Each edits its own batch and nothing else. You do the committing, and you alone run anything that writes for the whole `@Grove`. Copy each untracked file before an `@Agent` edits it, since nothing else can bring it back.
+
+Read each `@AI Chat - Report` side by side with what its `@Agent` changed. No `@Agent` sees what the others decided, so settle once each thing two of them settled differently, then list the word again: the lines the first listing missed show up now.
+
+A pass ends with the `@Quality Gate` green (`@Run a Quality Gate Pass Skill`), each batch committed through `@Commit a Writeset`, and the sentences it reworded put before `@The User`.
+
+### Bring Back What Was Unsure
+
+Sort the lines no `@Agent` could settle by what made each one hard, and give them to `@The User` along with each watched use that was claimed. The unsettled lines are where another `@Concept` may come to light. Apply each ruling and use `### Settle It With The User` to decide whether it needs an entry. A ruling that names a new sense opens a pass of its own, which starts as a new `@Concept` does under `#### The Order of the Passes`.
+
+---
+
+## Completeness Condition
+
+Each mention, including each `@Concept Reference` already in place, meets `@Review a System Term - What a Mention Ends As` on a fresh reading. Each changed sentence reads as well as it did. Where the idea earns an entry, a writer can find it by its `@System Term - Catch`, tell the `@Concept`s apart and find each decision the next writer needs, including each claimed use under `@System Term - Watches`.
+
+`@The User` has settled each call that was theirs, the `@Quality Gate` is green, and each change is committed. The `@AI Chat - Report` says what the word means now, each kind of line left as it was and why, and what another `@System Term` still has to settle.
+
+---
+
+## Returns
+
+`@AI Chat - Report`

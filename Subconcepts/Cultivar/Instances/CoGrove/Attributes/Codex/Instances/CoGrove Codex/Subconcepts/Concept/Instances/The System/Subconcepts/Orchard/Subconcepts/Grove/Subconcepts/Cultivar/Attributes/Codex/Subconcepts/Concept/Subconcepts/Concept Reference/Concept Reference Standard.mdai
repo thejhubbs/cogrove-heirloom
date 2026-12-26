@@ -74,9 +74,9 @@ An `@Mdai Heading` in any other file is named with a `@Concept Reference`.
 
 ## Resolution
 
-The target of a `@Concept Reference` is most often the `@Spec` of a `@Concept`, `<Name>.mdai`. Any other `@Facet`, such as `<Concept> Py Module.py`, is just as valid a target.
+The target of a `@Concept Reference` is most often the `@Promise Facet` of a `@Concept`, `<Name>.mdai`. Any other `@Facet`, such as `<Concept> Py Module.py`, is just as valid a target.
 
-In a `@Cultivar` shared across applications, name what travels with it (`@Instance - What Travels Together`). The role of `@Heirloom` is defined in `@CoGrove`. The named `@Spec` of one application stays with that application.
+In a `@Cultivar` shared across applications, name what travels with it (`@Instance - What Travels Together`). The role of `@Heirloom` is defined in `@CoGrove`. The named `@Promise Facet` of one application stays with that application.
 
 A stem that names no file is broken. A `### Heading Path` is missing when it matches no `@Mdai Heading` in the target, and ambiguous when it matches more than one. Upper and lower case make no difference to whether an `@Mdai Heading` matches.
 

@@ -4,7 +4,7 @@
 
 ## Instructions
 
-Write the `@Spec` of a new `@Grove` from the format through Promises. `@Spec Digest` shows what makes a promise good. The `README.md` adds Plant One.
+Write the `@Promise Facet` of a new `@Grove` from the format through `## Promises`. Use `@Promise Digest - Writing a Promise` for each `@Promise` the `@Grove` makes. The `README.md` adds Plant One.
 
 A new `@Grove` is at `@Grove Maturity - Pre-Alpha`, so Maturity is copied word for word until `@The User` moves it. Plant One is the same in every `@Grove`, and is copied word for word.
 
@@ -25,9 +25,11 @@ A new `@Grove` is at `@Grove Maturity - Pre-Alpha`, so Maturity is copied word f
 
 ---
 
-## Promises
+## `@Promise`s
 
-### [ Promise | Repeat for each. ]
+[ Where one `@Promise` covers the whole `@Grove`, give it here. | Omit where each stands on its own. ]
+
+### [ Name the `@Promise`. | Repeat for each. ]
 
 [ What whoever uses the `@Grove` can count on. ]
 

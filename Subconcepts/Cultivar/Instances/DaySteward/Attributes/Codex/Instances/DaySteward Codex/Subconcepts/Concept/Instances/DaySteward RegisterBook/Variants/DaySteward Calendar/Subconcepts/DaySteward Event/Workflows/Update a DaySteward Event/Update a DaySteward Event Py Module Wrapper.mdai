@@ -41,7 +41,7 @@ str
 
 ##### Description
 
-The columns of `@DaySteward Event LocalDb Table` to change, and the new value for each. A time is ISO-8601 text. `attending` takes true for Attending, false for Declined, and null for Unapproved.
+The columns of `@DaySteward Event GroveDb Table` to change, and the new value for each. A time is ISO-8601 text. `attending` takes true for Attending, false for Declined, and null for Unapproved.
 
 If the changes give the event a new time, or change whether it is cancelled, and they do not include `attending`, the event becomes Unapproved. If the event has already ended, a cancellation is dropped from the changes. An event that the changes cancel loses its batch mark. If the changes answer for the event as Attending or Declined and do not include `trouble`, the event's `trouble` is cleared.
 
@@ -61,7 +61,7 @@ dict
 
 `ValueError` is raised when `@DaySteward Event Py Module Wrapper - checked_event` would raise it for the event as it would be after the change. It is also raised when no event has the key given, and when `changes` is empty, gives the event a different `key`, or names a column that the `@Database Table` does not have.
 
-`DatabaseBusyError` is raised when the database is busy, as `@LocalDb Connection - Busy Database` describes.
+`DatabaseBusyError` is raised when the database is busy, as `@GroveDb Connection - Busy Database` describes.
 
 ---
 
@@ -116,4 +116,4 @@ list[dict]
 
 `ValueError` is raised for the same reasons that `update_event` raises it, and also when no Unapproved event carries the mark.
 
-`DatabaseBusyError` is raised when the database is busy, as `@LocalDb Connection - Busy Database` describes.
+`DatabaseBusyError` is raised when the database is busy, as `@GroveDb Connection - Busy Database` describes.

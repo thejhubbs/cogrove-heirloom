@@ -26,7 +26,7 @@ Would a person give this to someone they hired for the same work? Lean toward th
 
 ## Each Permission
 
-Each `@Variant` of `@AI Risk Acceptance` is one permission. Its `@Spec` opens on what an `@Agent` does with it, and holds each of these.
+Each `@Variant` of `@AI Risk Acceptance` is one permission. Its `@Promise Facet` opens on what an `@Agent` does with it, and holds each of these.
 
 ### Risk
 
@@ -48,7 +48,7 @@ What an `@Agent` does while it works to keep the risk small.
 
 The tag is a suggestion. The `@Agent` judges which permissions apply to the work. For each one, it follows `@AI Risk Acceptance - When to Raise a Risk` and the `### Care` of that permission.
 
-Each permission is a tag. It goes on the `@Spec` of the work or on a file that holds the material, such as `@Untrusted Text`. Any text below the tag describes the part of the work it points to.
+Each permission is a tag. It goes on the `@Promise Facet` of the work or on a file that holds the material, such as `@Untrusted Text`. Any text below the tag describes the part of the work it points to.
 
 ---
 
@@ -90,4 +90,4 @@ The acceptance follows the permission. If `@Bring Staging In` leaves the `@Artif
 
 ### Reach
 
-Say what the acceptance covers on this `@Machine`, such as one repository, an account, a token or the whole `@Machine`. Include any limits `@The User` set. Leave out what the `@Spec` of the permission already says.
+Say what the acceptance covers on this `@Machine`, such as one repository, an account, a token or the whole `@Machine`. Include any limits `@The User` set. Leave out what the `@Promise Facet` of the permission already says.

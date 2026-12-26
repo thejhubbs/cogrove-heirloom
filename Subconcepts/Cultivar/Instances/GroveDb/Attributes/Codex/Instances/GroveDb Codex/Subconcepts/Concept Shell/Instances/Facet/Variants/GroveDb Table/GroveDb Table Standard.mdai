@@ -1,0 +1,77 @@
+# GroveDb Table Standard
+
+---
+
+## Naming Convention
+
+A `@GroveDb Table` declares its `@Database Table` with an `@Mdai Table` in the following format:
+
+```mdai
+## `@<Concept Name>` GroveDb Table
+```
+
+The name of the `@Database Table` is the `@Concept - Programmatic Name` of the owning `@Concept`.
+
+---
+
+## Schema Grammar
+
+Each row of that `@Mdai Table` is one database column, named by the row's id, and each cell says one thing about that column.
+
+### Column Metadata — H4
+
+A column carries the cells named here. Any other cell is ignored.
+
+#### type
+
+##### Required
+
+The declared storage type (see `## Type Vocabulary`).
+
+#### description
+
+##### Optional
+
+A human-readable note on the column's role. It leaves the schema as it is.
+
+#### default
+
+##### Optional
+
+The value a new row takes for the column when the row leaves it out, read as the column's type.
+
+#### unique
+
+##### Optional
+
+Present with no value, it marks the column unique: no two rows share a value. `@GroveDb Upsert` keys on such a column.
+
+### Implicit Primary Key
+
+Every `@Database Table` of `@GroveDb` gains an implicit `id INTEGER PRIMARY KEY AUTOINCREMENT` column, so a deleted row's id is never reused. Declaring `id` in a `@GroveDb Table` is an error.
+
+---
+
+## Type Vocabulary
+
+Every `@Database Table` of `@GroveDb` is `STRICT`: a write is refused when its value can't be held by the column's type without loss. `"7"` lands in an `integer` column as `7`; `"high"` and `7.5` are refused.
+
+### string
+
+`TEXT`
+
+### integer
+
+`INTEGER`
+
+### real
+
+`REAL`
+
+### bool
+
+`INTEGER`, holding only `0` or `1`.
+
+### datetime
+
+`TEXT`, holding only an ISO-8601 time to the second in `@Machine - Time`, as `2026-11-10T15:00:00`.

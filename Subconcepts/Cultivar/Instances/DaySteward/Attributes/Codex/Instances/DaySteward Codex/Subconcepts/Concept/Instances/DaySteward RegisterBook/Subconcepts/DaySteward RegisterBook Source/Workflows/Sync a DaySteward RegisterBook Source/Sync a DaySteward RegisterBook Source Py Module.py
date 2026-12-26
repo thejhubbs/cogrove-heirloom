@@ -10,7 +10,7 @@ import daysteward_connector_source_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import insert_a_daysteward_event_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import update_a_daysteward_event_py_module
 
 _READ_KEYS = ("land", "events", "cancelled")
@@ -79,7 +79,7 @@ class _Plan:
 
 
 def _calendar() -> list[dict]:
-	return localdb_get_list_py_module.get_list(
+	return grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, limit=0, order_by={"column": "starts_at"}
 	)
 

@@ -50,15 +50,15 @@ The highest authority defines what the whole promises.
 
 ### Secondary Authority
 
-Secondary authority governs how the whole keeps its promise, however the work is built.
+Secondary authority governs how the whole keeps its `@Promise`, however the work is built.
 
 ### Content
 
-The content is the work that carries out the promise.
+The content is the work that carries out the `@Promise`.
 
 ### Output
 
-An output is what the work produces. A fault in the output can show where the work falls short. The promise still holds.
+An output is what the work produces. A fault in the output can show where the work falls short. The `@Promise` still holds.
 
 ---
 
@@ -92,7 +92,7 @@ Is there a grammatical or contextual reason to pluralize a `@Concept - Name`? Wi
 
 ## Programmatic Name
 
-A `@Concept - Name` as code writes it: lowercase, each space an underscore. A `@Facet` other than the `@Spec` takes its whole stem, the suffix included.
+A `@Concept - Name` as code writes it: lowercase, each space an underscore. A `@Facet` other than the `@Promise Facet` takes its whole stem, the suffix included.
 
 ### `@Example Block`
 

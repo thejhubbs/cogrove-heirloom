@@ -1,0 +1,648 @@
+# GroveDb Connection Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import grovedb_connection_py_module
+```
+
+---
+
+## DEFAULT_DB_PATH
+
+`grovedb.db` inside `@GroveDb Data`.
+
+### Type
+
+Path
+
+---
+
+## DEFAULT_GET_LIST_LIMIT
+
+`100`.
+
+### Type
+
+int
+
+---
+
+## RecordNotFoundError
+
+A `ValueError` raised when an operation addresses a row id the `@Database Table` doesn't have.
+
+---
+
+## DatabaseBusyError
+
+A `ValueError` raised per `@GroveDb Connection - Busy Database`.
+
+---
+
+## transaction
+
+Runs `callback_function` as one transaction and returns its result: every write commits together, or none do when the callback raises. Callers never manage a connection. `@GroveDb Migrate` runs here directly; every other operation goes through `@GroveDb Lifecycle`'s `database`.
+
+### Use
+
+```
+transaction(
+	callback_function=<callback_function>,
+	callback_args=<callback_args>
+)
+```
+
+### Arguments Table
+
+#### callback_function
+
+##### Description
+
+The work to run inside the transaction, called as `callback_function(conn=<open connection>, **callback_args)`.
+
+##### Required
+
+##### Type
+
+Callable[..., Any]
+
+#### callback_args
+
+##### Type
+
+dict[str, Any] | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Any
+
+### Raises
+
+`DatabaseBusyError`, per `@GroveDb Connection - Busy Database`. `ValueError` when a write breaks a column's type or constraint. Any other error the callback raises, once its writes are rolled back.
+
+---
+
+## collect_database_table_metadata
+
+Each `@Database Table` a `@GroveDb Table` declares, keyed by its name, with each column's declared type, SQLite type, default as `coerce_value` reads it, and whether it is unique.
+
+### Use
+
+```
+collect_database_table_metadata(
+	system_probe_records=<system_probe_records>
+)
+```
+
+### Arguments Table
+
+#### system_probe_records
+
+##### Description
+
+A scan from `@System Probe Py Module Wrapper - scan_system_probe_records` with `include_text=True`. Omit it to read the last commit. `@GroveDb Seed` uses one scan for both the tables and their first rows.
+
+##### Type
+
+list[dict] | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict[str, dict[str, dict[str, Any]]]
+
+### Raises
+
+`ValueError` on a `@GroveDb Table` that holds no `@Mdai Table`, more than one, or one that names another `@Concept`, a `@Database Table` whose name collides with another across the `@Cultivar - Ecosystem`, a column with no type or an unknown one, a `default` its column's type refuses, a `unique` given a value, or a declared `id`.
+
+---
+
+## coerce_value
+
+`raw` as the value a column of `declared_type` stores, per `@GroveDb Seed Data - Values`. A seed value and a `@GroveDb Table` `default` are both read through here.
+
+### Use
+
+```
+coerce_value(
+	<column>,
+	declared_type=<declared_type>,
+	raw=<raw>
+)
+```
+
+### Arguments Table
+
+#### column
+
+##### Description
+
+The column's name, for the error a refused value raises.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### declared_type
+
+##### Description
+
+The column's type, one of `@GroveDb Table Standard - Type Vocabulary`.
+
+##### Required
+
+##### Type
+
+str
+
+#### raw
+
+##### Required
+
+##### Type
+
+Any
+
+### Returns
+
+#### Type
+
+Any
+
+### Raises
+
+`ValueError` for a value an `integer`, `real`, or `bool` column can't take.
+
+---
+
+## quote_ident
+
+`name` as a double-quoted SQLite identifier, embedded quotes doubled.
+
+### Use
+
+```
+quote_ident(
+	<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## checked_database_table
+
+`database_table` quoted, after confirming the live schema has it. Every name of a `@Database Table` an operation splices into SQL passes through here.
+
+### Use
+
+```
+checked_database_table(
+	<conn>,
+	database_table=<database_table>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`ValueError` for a `@Database Table` the live schema lacks, and for one of SQLite's own, whose name begins `sqlite_`.
+
+---
+
+## checked_columns
+
+`columns` quoted, after confirming the live `@Database Table` has each one (`id` included). Every column name an operation splices into SQL passes through here.
+
+### Use
+
+```
+checked_columns(
+	<conn>,
+	database_table=<database_table>,
+	columns=<columns>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+#### columns
+
+##### Description
+
+The column names; the quoted names come back in the same order.
+
+##### Required
+
+##### Type
+
+list[str]
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`ValueError` naming each column the live `@Database Table` lacks.
+
+---
+
+## checked_row
+
+`row_dict` split into its columns, checked and quoted per `checked_columns`, and its values in the same order. Every row an operation writes passes through here.
+
+### Use
+
+```
+checked_row(
+	<conn>,
+	database_table=<database_table>,
+	row_dict=<row_dict>,
+	allow_id=<allow_id>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+#### row_dict
+
+##### Required
+
+##### Type
+
+dict
+
+#### allow_id
+
+##### Description
+
+Whether the row may carry `id`. An insert may choose its row's id; a write to an existing row passes `False`.
+
+##### Type
+
+bool
+
+##### Default
+
+True
+
+### Returns
+
+#### Type
+
+tuple[list[str], list]
+
+### Raises
+
+`ValueError` when `row_dict` isn't a dict, when it names a column the live `@Database Table` lacks, when it carries `id` against `allow_id`, or when a value isn't a single scalar (a dict or list, say).
+
+---
+
+## database_table_exists
+
+Whether the live database has the `@Database Table`.
+
+### Use
+
+```
+database_table_exists(
+	<conn>,
+	database_table=<database_table>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## live_schema
+
+Column name to declared SQLite type, excluding `id`; empty for a missing `@Database Table`.
+
+### Use
+
+```
+live_schema(
+	<conn>,
+	database_table=<database_table>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+---
+
+## unique_columns
+
+The columns of the live `@Database Table` that carry a single-column `UNIQUE` constraint.
+
+### Use
+
+```
+unique_columns(
+	<conn>,
+	database_table=<database_table>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+set[str]
+
+---
+
+## database_table_row_count
+
+The row count of the live `@Database Table`, through `checked_database_table`.
+
+### Use
+
+```
+database_table_row_count(
+	<conn>,
+	database_table=<database_table>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+int
+
+---
+
+## filter_condition
+
+The condition and parameters a filter and a `where_sql` put after `WHERE`, joined by `AND`; empty when both are. The filter's keys must name live columns of `database_table`.
+
+### Use
+
+```
+filter_condition(
+	<conn>,
+	database_table=<database_table>,
+	filter=<filter>,
+	where_sql=<where_sql>,
+	where_params=<where_params>
+)
+```
+
+### Arguments Table
+
+#### conn
+
+##### Positional
+
+##### Required
+
+##### Type
+
+sqlite3.Connection
+
+#### database_table
+
+##### Required
+
+##### Type
+
+str
+
+#### filter
+
+##### Description
+
+The condition a row must meet, per `@GroveDb Records - Filter`.
+
+##### Required
+
+##### Type
+
+dict | None
+
+#### where_sql
+
+##### Description
+
+A raw condition a row must also meet, per `@GroveDb Records - Where SQL`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### where_params
+
+##### Description
+
+The values bound to the `?` placeholders in `where_sql`.
+
+##### Type
+
+list | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+tuple[str, list]
+
+### Raises
+
+`ValueError` when `filter` is not a dict, when one of its keys names no live column, when `where_sql` is not text or SQLite refuses it, when `where_params` is not a list, or when `where_params` comes without a `where_sql`.

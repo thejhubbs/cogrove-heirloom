@@ -1,0 +1,69 @@
+# What a Grove Can Carry Directly
+
+If a `@Grove` can carry any `@Facet`, can it run a script of its own beside its `@Promise Facet`?
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+### Understanding Status
+
+Moderate
+
+### Plan Status
+
+A test of the `@Promise`
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Where should the author put a `@Py Script` that prints the recipes of one application? What would the author gain or lose by keeping the script beside the application’s `@Promise Facet`? Would the same reason settle where to put a private setting for the printer?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### A File Sits With What It Serves
+
+Under `@Facet - Body` any `@Concept` can carry any `@Facet`. `@Facet Standard - Body` asks whether the file earns its place there.
+
+### A Package Has Bounds
+
+Under `@Cultivar - One Purpose` a reader knows what each part of a package is for. `@Cultivar - Ecosystem` gives each piece of work one package it belongs to. `@Py CLI` can find every `@Py Script` by looking inside those packages.
+
+---
+
+## The Collision
+
+In a temporary tree we put a `@Py Script` and its `@Py Script Wrapper` beside `Recipe Book.mdai`. We gave Print Recipes inside a package the same kinds of files. `@Py CLI Py Module` discovered only the script inside the package.
+
+We tried module names in the same places. `@Py Module - Resolver` found only the inner module. Given both paths, the writer of the map under `@Ts Module - Resolver` kept only the inner module too. These readers choose where to look independently of `@System Probe`. The trial tested discovery alone.
+
+A `@Narrative` can be read as soon as someone finds it. An author can open a `@Py Script` and still have no way to run it through `@Py CLI`. How far does the `@Promise` in `@The Grove Root as a Concept Folder` reach when using the file takes more than finding it?
+
+---
+
+## Checks
+
+### A File With a Name of Its Own
+
+`py_bootstrap.py` already runs from the root. `@System Probe` gives that `@Asset` to `@Py CLI`. Can the reader still tell which package needs the file and which application a script serves?
+
+### A Child With Its Own History
+
+In a supplied tree `@System Probe` treated `Workflows/Pack a Lunch/Pack a Lunch.mdai` at the root as an unclaimed file. Try an `Artifacts/` folder there too.
+
+The ignore rule of `@Artifact` covers `Artifacts/House Copy/House Copy.mdai` at the root. `@Py Lib Py Module Wrapper - is_artifact_path` returned false for that path and true for an `Artifacts/` path inside a package. `@Artifact History` uses that test to select its files. Which places can an author trust to keep a setting in a history of its own?
+
+`@Artifacts Are Treated Inconsistently` asks what follows from the choice of history. Here the question comes earlier. Can the application hold that child at all?

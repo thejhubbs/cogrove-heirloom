@@ -1,0 +1,41 @@
+# User as a System Term
+
+A person who uses software or the work it produces.
+
+---
+
+## Catch
+
+"user", "end user", "visitor", "customer", "owner", "operator", "developer", "publisher", "reader", "audience"
+
+---
+
+## Earns Its Place
+
+In product documentation, “the user” often means a `@Visitor`. Put `The user can change the password.` in a `@Promise Facet` and a reader could give every `@Visitor` that power. Under `@GroveHost Site - Password`, `@The User` sets the password and a `@Visitor` enters it to open the page.
+
+Even a sentence about access can concern none of the three roles. Under `@GroveHost Machine Entry Point Standard - View of the Disk`, the “reader” with access to the `@Orchard` is a service.
+
+---
+
+## `@Concept`s
+
+`@Visitor` uses what a `@Grove` makes, such as a published page, without using `@The System` that made it.
+`@The User` has the final say over what their `@Grove` should do.
+`@The Publisher` is the person or business that supplies `@The System` and decides what ships in the `@Heirloom`.
+
+`@Cultivar Brand Standard - Position - Audience` describes the person a `@Cultivar` addresses and when they encounter it.
+
+---
+
+## Allows
+
+An account on a computer can take the name the `@Operating System` gives it, as in “user ID”. Python calls one installation location the “user site”.
+"user input", "user story"
+
+---
+
+## Watches
+
+In a `@Promise Facet`, try each role in the sentence. Who would get access? Who could change what someone else sees?
+"user", "owner", "operator", "developer", "reader", "audience"

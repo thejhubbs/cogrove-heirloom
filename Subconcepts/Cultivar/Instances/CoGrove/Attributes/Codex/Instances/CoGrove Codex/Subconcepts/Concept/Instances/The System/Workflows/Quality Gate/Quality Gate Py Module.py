@@ -125,7 +125,7 @@ def emit_progress(message: str = "") -> None:
 
 def discover_instances(files: CheckedFiles | None = None) -> list[GateInstance]:
 	payload = system_probe_py_module.probe_system(
-		facet=["spec"],
+		facet=["promise_facet"],
 		concept_kind=["instance"],
 		parent_concept="Quality Gate",
 		system_probe_records=files.records if files is not None else None,
@@ -133,13 +133,13 @@ def discover_instances(files: CheckedFiles | None = None) -> list[GateInstance]:
 	instances: list[GateInstance] = []
 	for system_probe_record in payload["system_probe_records"]:
 		concept = system_probe_record["concept"]
-		spec = PurePosixPath(system_probe_record["path"])
+		promise_facet = PurePosixPath(system_probe_record["path"])
 		instances.append(
 			GateInstance(
 				cultivar=system_probe_record["cultivar"],
 				concept=concept,
 				py_module=py_lib_py_module.identifier_from_concept(concept) + "_py_module",
-				path=str(spec.with_name(f"{concept} Py Module.py")),
+				path=str(promise_facet.with_name(f"{concept} Py Module.py")),
 			),
 		)
 	return instances

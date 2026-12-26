@@ -14,10 +14,10 @@ import daysteward_reminder_py_module
 import delete_a_daysteward_registerbook_source_py_module
 import delete_a_daysteward_registerbook_source_py_script
 import insert_a_daysteward_event_py_module
-import localdb_connection_py_module
-import localdb_get_list_py_module
-import localdb_insert_py_module
-import localdb_migrate_py_module
+import grovedb_connection_py_module
+import grovedb_get_list_py_module
+import grovedb_insert_py_module
+import grovedb_migrate_py_module
 
 
 _FOLDER = f"{py_bootstrap.CULTIVAR_INSTANCES}/DaySteward/Artifacts/Team Calendar"
@@ -26,7 +26,7 @@ _RECORD = f"{_FOLDER}/Team Calendar.mdai"
 
 @cache
 def _schemas() -> dict[str, dict]:
-	every = localdb_connection_py_module.collect_database_table_metadata()
+	every = grovedb_connection_py_module.collect_database_table_metadata()
 	return {
 		database_table: every[database_table]
 		for database_table in (daysteward_event_py_module.DATABASE_TABLE, daysteward_reminder_py_module.DATABASE_TABLE)
@@ -36,9 +36,9 @@ def _schemas() -> dict[str, dict]:
 @pytest.fixture(autouse=True)
 def grove(tmp_path, monkeypatch):
 	schemas = _schemas()
-	monkeypatch.setattr(localdb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "localdb.db")
-	monkeypatch.setattr(localdb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
-	localdb_migrate_py_module.migrate()
+	monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", tmp_path / "grovedb.db")
+	monkeypatch.setattr(grovedb_connection_py_module, "collect_database_table_metadata", lambda: schemas)
+	grovedb_migrate_py_module.migrate()
 	version_control_repository_py_module.start_repository("dev", root=tmp_path)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	folder = tmp_path / _FOLDER
@@ -62,7 +62,7 @@ def _event(key: str, *, source: str | None) -> dict:
 
 
 def _reminder(event_key: str | None, *, fired_at: str | None = None) -> None:
-	localdb_insert_py_module.insert(
+	grovedb_insert_py_module.insert(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		row_dict={
 			"fires_at": "2026-11-10T14:50:00",
@@ -74,7 +74,7 @@ def _reminder(event_key: str | None, *, fired_at: str | None = None) -> None:
 
 
 def _rows(database_table: str) -> list[dict]:
-	return localdb_get_list_py_module.get_list(database_table=database_table, limit=0)
+	return grovedb_get_list_py_module.get_list(database_table=database_table, limit=0)
 
 
 def test_a_dropped_source_takes_its_events_and_its_record(grove) -> None:

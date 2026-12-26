@@ -144,7 +144,7 @@ def _refuse_an_old_python() -> None:
 
 _INSTALL_PY_SCRIPT = "install_dependencies_py_script"
 # Each `@Py Script` that runs on the Python of the `@Machine` when `.venv` is missing:
-# file the local requirements, check the folder or create the environment.
+# file the requirements for this machine, check the folder or create the environment.
 _NO_VENV_PY_SCRIPTS = (_INSTALL_PY_SCRIPT, "check_a_grove_py_script", "operating_system_py_script")
 
 

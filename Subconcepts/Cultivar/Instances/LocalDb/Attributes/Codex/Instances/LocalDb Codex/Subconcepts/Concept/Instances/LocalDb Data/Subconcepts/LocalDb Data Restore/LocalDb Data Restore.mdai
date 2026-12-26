@@ -1,9 +1,0 @@
-# LocalDb Data Restore
-
-Replace `@LocalDb Data` with a `@LocalDb Data Backup` snapshot.
-
----
-
-## Schema Drift
-
-A snapshot carries the schema it was taken with. Run `@LocalDb Migrate` afterward when a `@LocalDb Table` has changed since.

@@ -33,11 +33,11 @@ What no slot lands stays with the form.
 
 ### Definition
 
-[ One line. | Lands as the `@Mdai Definition` of the `@Cultivar` `@Spec`. ]
+[ One line. | Lands as the `@Mdai Definition` of the `@Cultivar` `@Promise Facet`. ]
 
 ### Shipped
 
-[ Whether `@Heirloom - Shipped` holds, and why. | Lands as the `@Tag Hook - Tag` of `@Heirloom` on the `@Cultivar` `@Spec` when it does. ]
+[ Whether `@Heirloom - Shipped` holds, and why. | Lands as the `@Tag Hook - Tag` of `@Heirloom` on the `@Cultivar` `@Promise Facet` when it does. ]
 
 ### New `@Cultivar` Threshold
 
@@ -51,7 +51,7 @@ What no slot lands stays with the form.
 
 ## `@Charter`
 
-[ What `@The User` wants to be able to do with this `@Cultivar`. | Start with what is known. Where a `@Charter` would help, develop each `@Horizon` as an H3 using `@Charter File Template`. The result lands as the `@Charter`. Otherwise keep the promise in Definition and omit this section. ]
+[ What `@The User` wants to be able to do with this `@Cultivar`. | Start with what is known. Where a `@Charter` would help, develop each `@Horizon` as an H3 using `@Charter File Template`. The result lands as the `@Charter`. Otherwise keep the `@Promise` in Definition and omit this section. ]
 
 ---
 
@@ -75,7 +75,7 @@ What no slot lands stays with the form.
 
 ## Design
 
-[ One H3 per concern: cross-cutting rules first, then each `@Concept` in Folder Layout order. Each states how it works. | Passed to `@Create a Concept` as `Notes`, with the `@Concept` it describes, and sorted there. A cross-cutting rule that says what the `@Cultivar` is lands in the body of the `@Cultivar` `@Spec` (`@Spec Standard - Intent Only`); any other goes with each `@Concept` it binds. A sentence that points at a finding that stays with the form lands as the rule alone. ]
+[ One H3 per concern: cross-cutting rules first, then each `@Concept` in Folder Layout order. Each states how it works. | Passed to `@Create a Concept` as `Notes`, with the `@Concept` it describes, and sorted there. A cross-cutting rule that says what the `@Cultivar` is lands in the body of the `@Cultivar` `@Promise Facet` (`@Promise Facet Standard - Intent Only`); any other goes with each `@Concept` it binds. A sentence that points at a finding that stays with the form lands as the rule alone. ]
 
 ---
 
@@ -87,7 +87,7 @@ What no slot lands stays with the form.
 
 ## Uses
 
-[ One H3 per other `@Cultivar` used, each with why. | Put the list on the `@Spec` under `@Cultivar - Uses`. ]
+[ One H3 per other `@Cultivar` used, each with why. | Put the list on the `@Promise Facet` under `@Cultivar - Uses`. ]
 
 ---
 

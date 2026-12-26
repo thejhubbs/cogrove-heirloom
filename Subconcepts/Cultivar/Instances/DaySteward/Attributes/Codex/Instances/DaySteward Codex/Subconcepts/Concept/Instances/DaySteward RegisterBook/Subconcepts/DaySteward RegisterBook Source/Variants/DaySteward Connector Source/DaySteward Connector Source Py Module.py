@@ -41,16 +41,18 @@ def _account(record: dict) -> dict | None:
 	if wrapper is None:
 		raise ValueError("The source needs preferences for one book that reads an account.")
 
-	specs = [row for row in artifact_history_py_module.records(include_text=True) if row["facet"] == "spec"]
-	accounts = [row for row in specs if row["concept"] == name and row["concept_kind"] == "artifact"]
+	promise_facets = [
+		row for row in artifact_history_py_module.records(include_text=True) if row["facet"] == "promise_facet"
+	]
+	accounts = [row for row in promise_facets if row["concept"] == name and row["concept_kind"] == "artifact"]
 	if len(accounts) != 1 or accounts[0]["parent_concept"] != wrapper:
 		raise ValueError(f"The source needs one named account of {wrapper} for {book}.")
 	path = accounts[0]["path"]
 	account = _declaration(path)
 	provider = _reference(account, title="Provider")
-	owners = [row for row in specs if row["concept"] == wrapper and row["concept_kind"] != "artifact"]
+	owners = [row for row in promise_facets if row["concept"] == wrapper and row["concept_kind"] != "artifact"]
 	providers = [
-		row for row in specs
+		row for row in promise_facets
 		if row["concept"] == provider and row["concept_kind"] == "instance" and row["parent_concept"] == wrapper
 	]
 	if len(owners) != 1 or len(providers) != 1:

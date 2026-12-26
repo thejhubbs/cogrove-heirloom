@@ -1,0 +1,69 @@
+# When a Calendar Link Grants Access
+
+Reading or restoring a private calendar's preferences grants no access to its events.
+
+---
+
+## Overview
+
+### Researched Status
+
+High
+
+In a temporary `@Grove`, restoring an older source brought a sample address back beside the preferences.
+
+### Understanding Status
+
+High
+
+Possession of the link can grant access. An `@Artifact` keeps earlier versions of the link within reach of whoever can read its history.
+
+### Plan Status
+
+New feeds covered, restore open
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Find out how `@The User` can recover earlier preferences without exposing an old link to the next `@Agent` that reads them.
+
+---
+
+## Missing `@Promise`
+
+Reading or restoring the preferences for a private calendar gives the reader no access to the calendar itself.
+
+---
+
+## Truths
+
+### A Calendar DaySteward Can Read
+
+DaySteward needs the address to fetch the events. For a public feed the owner can give the address to anyone.
+
+### Preferences a Reader Can Recover
+
+An `@Agent` can help `@The User` recover which events to include and how far ahead to look.
+
+---
+
+## The Collision
+
+`@Artifacts Are Treated Inconsistently` asks what protection a link gains from being kept in an `@Artifact`. Anyone who can read the file can still read the link.
+
+Under Address in `DaySteward Feed Source.mdai`, `@The User` puts an address that grants access in `@Env File`. The source holds an `env:` key. The program looks up the address when it fetches the feed. Under `@Env File Standard - Writing a Value`, the `@Agent` helping with setup never sees the value.
+
+An older source can hold the address itself. In the trial, the first commit held a made-up address and the second held only the key. `@Artifact History - A Restore` made a new commit with the address back in the source. Read the Rules in `Sync a DaySteward RegisterBook Source Skill.mdai` has the `@Agent` read that file before the program fetches anything.
+
+How can someone recover an earlier choice without first giving the reader the very link the owner took out?
+
+---
+
+## Checks
+
+Try a public address, a private feed with a dummy address and a restored copy from before the owner moved the address to `@Env File`. Check what the reader sees before the first fetch. With a missing key or a failed fetch, can the reader identify the source without the address appearing in the reply or the saved error?
+
+`@Where DaySteward Keeps Its Sync State` asks where that error belongs. The same check applies wherever DaySteward saves it.

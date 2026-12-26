@@ -86,7 +86,7 @@ _BAKERY = "Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC Cod
 _ARRIVAL_HOOK = "`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`"
 
 
-def test_a_section_on_the_spec_offers_work_but_a_mention_does_not(test_grove: Path, monkeypatch) -> None:
+def test_a_section_on_the_promise_facet_offers_work_but_a_mention_does_not(test_grove: Path, monkeypatch) -> None:
 	for concept, text in {
 		"Bakery Oven": f"## Runs When Work Arrives\n\n{_ARRIVAL_HOOK}\n\nHeat the oven.\n",
 		"Bakery Counter": f"## Orders\n\nThe oven uses {_ARRIVAL_HOOK}.\n",

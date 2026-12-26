@@ -18,7 +18,7 @@ A `@Cultivar` that reads a kind of file any `@Concept` can carry, the way a `@<F
 
 ## Filename Convention
 
-The filename of a `@Spec` is its `@Concept - Name`, with nothing after it (`<Concept>.mdai`). A file whose name is fixed by a tool keeps that name, and is an `@Asset`. Every other file is named for its `@Concept` first, and carries the name of its `@Facet` after that as a suffix.
+The filename of a `@Promise Facet` is its `@Concept - Name`, with nothing after it (`<Concept>.mdai`). A file whose name is fixed by a tool keeps that name, and is an `@Asset`. Every other file is named for its `@Concept` first, and carries the name of its `@Facet` after that as a suffix.
 
 The name of one `@Facet` can end in the name of another, the way `@File Template` ends in `@Template`. A filename that ends in the longer name ends in the shorter one as well, and the `@Folder` the file sits in settles which of them is its `@Facet`. If the `@Folder` leaves that open, the filename is a structural error.
 
@@ -26,11 +26,11 @@ The name of one `@Facet` can end in the name of another, the way `@File Template
 
 ## Hierarchy
 
-The `@Spec` of a `@Facet` or its `@Facet - Family` gives the place of the file in `@Concept Standard - Hierarchy`.
+The `@Promise Facet` of a `@Facet` or its `@Facet - Family` gives the place of the file in `@Concept Standard - Hierarchy`.
 
 ### Top
 
-A `@Spec` is the highest authority on its `@Concept`, and it sets the bounds. Each other `@Facet`, each `@Concept Kind - Record` and the code say more than the `@Spec` does, and each of them is interpreted within it.
+A `@Promise Facet` is the highest authority on its `@Concept`, and it sets the bounds. Each other `@Facet`, each `@Concept Kind - Record` and the code say more than the `@Promise Facet` does, and each of them is interpreted within it.
 
 ### Secondary Authority
 
@@ -44,7 +44,7 @@ A `@Facet` at this level holds one part of the implementation.
 
 #### Content Wrapper
 
-An `@Executable Wrapper` sets the contract its own `@Executable Source` must keep.
+The `@Executable Source` is held to each `@Promise` its `@Executable Wrapper` makes to callers.
 
 ### Output
 

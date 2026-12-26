@@ -215,13 +215,13 @@ def test_a_move_during_a_merge_is_refused_before_anything_moves(fresh_shop: Path
 # Each case takes a copy of its own.
 
 
-#     ...The Fancy Gadget's `@Spec` names the `@Workflow` we rename, and its edit is half made.
+#     ...The Fancy Gadget's `@Promise Facet` names the `@Workflow` we rename, and its edit is half made.
 def test_an_uncommitted_edit_in_a_file_the_move_rewrites_is_refused(fresh_shop: Path) -> None:
-	spec = "Subconcepts/Fancy Gadget/Fancy Gadget.mdai"
-	_write(fresh_shop / spec, text=_SHOP[spec] + "Now in blue")
-	with _refused(fresh_shop, reason=f"uncommitted changes .+: {_at(spec)}$"):
+	promise_facet = "Subconcepts/Fancy Gadget/Fancy Gadget.mdai"
+	_write(fresh_shop / promise_facet, text=_SHOP[promise_facet] + "Now in blue")
+	with _refused(fresh_shop, reason=f"uncommitted changes .+: {_at(promise_facet)}$"):
 		move_files_py_module.perform_move(old_path=_at(_BUILD), new_path=_at(_ASSEMBLE))
-	assert _text(fresh_shop / spec) == _SHOP[spec] + "Now in blue"
+	assert _text(fresh_shop / promise_facet) == _SHOP[promise_facet] + "Now in blue"
 
 
 #     ...The file we move is the one being edited: Customer Complaints.
@@ -282,7 +282,7 @@ def test_an_mdai_file_title_another_file_shares_with_the_old_name_is_left(rename
 	assert _text(renamed_shop / page) == _SHOP[page]
 
 
-# ...and each `@Concept Reference` to it follows: in an .mdai file, the `@Spec`
+# ...and each `@Concept Reference` to it follows: in an .mdai file, the `@Promise Facet`
 # of the Fancy Gadget, and in a code file, its `@Ts Module`. `@Concept Reference`
 # says which code file can hold one.
 @pytest.mark.parametrize(
@@ -484,7 +484,7 @@ def test_a_moved_folder_takes_each_file_inside_it(fresh_shop: Path) -> None:
 
 # ...But we rename the Loyalty Card's folder to Rewards Card and expect the
 # `@Concept` to be renamed. A folder's move renames no file inside it, so the
-# `@Spec` keeps its name and its `@Mdai File Title`, and the Cash Register
+# `@Promise Facet` keeps its name and its `@Mdai File Title`, and the Cash Register
 # still names it.
 def test_a_renamed_folder_renames_no_file_inside_it(fresh_shop: Path) -> None:
 	payload = move_files_py_module.perform_move(
@@ -513,7 +513,7 @@ def test_a_file_git_has_never_seen_goes_with_its_folder_and_stays_uncommitted(fr
 	assert _uncommitted(fresh_shop) == f"?? {_at(moved)}"
 
 
-# We move a file the Storefront's `@Spec` names in its `@Asset - Assets Table Section`...
+# We move a file the Storefront's `@Promise Facet` names in its `@Asset - Assets Table Section`...
 #
 # Each row names a path from the Storefront's folder, and moves only when
 # the file it names stays inside that folder. The row of the shop sign names
@@ -521,7 +521,7 @@ def test_a_file_git_has_never_seen_goes_with_its_folder_and_stays_uncommitted(fr
 
 
 # ...the Holiday Hours, renamed Festive Hours, and the path of its row follows, under the name it had.
-def test_a_row_of_an_assets_table_follows_a_file_renamed_beside_its_spec(fresh_shop: Path) -> None:
+def test_a_row_of_an_assets_table_follows_a_file_renamed_beside_its_promise_facet(fresh_shop: Path) -> None:
 	payload = move_files_py_module.perform_move(
 		old_path=_at("Subconcepts/Storefront/Holiday Hours.md"),
 		new_path=_at("Subconcepts/Storefront/Festive Hours.md"),
@@ -1012,7 +1012,7 @@ _LAUNCH_NOTES = "Subconcepts/Fancy Gadget/Artifacts/Launch Notes/Launch Notes.md
 _LAUNCH_NOTES_TEXT = _mdai("Launch Notes", body="The first batch followed `@Build a Fancy Gadget`.")
 _HALF_MADE_EDIT = "Subconcepts/Returns Policy/Returns Policy.mdai"
 
-# The `@Spec` whose `@Asset - Assets Table Section` names two files beside it,
+# The `@Promise Facet` whose `@Asset - Assets Table Section` names two files beside it,
 # and the shop sign at the `@Grove` `@Folder - Root`.
 _STOREFRONT = "Subconcepts/Storefront/Storefront.mdai"
 _SHOP_SIGN = "Shop Sign.md"

@@ -1,0 +1,45 @@
+# GroveDb
+
+Each copy of a `@Grove` keeps a database of its own where any `@Concept` can find the data it needs without reading every file.
+
+---
+
+## `@Tag Hook`
+
+### `@Heirloom`
+
+---
+
+## `@Promise`s
+
+### Declaring It Is Enough
+
+A `@Concept` says what it keeps, beside its own files, and has a `@Database Table` of that shape. No `@Cultivar` builds storage of its own.
+
+### Whole or Not at All
+
+A write that does not fit what was declared, or cannot finish, is refused and changes nothing, however many are writing at once.
+
+### No Loss Without a Way Back
+
+A `@Concept` can change what it keeps, or take a new name, and its rows come with it. Whatever is lost by mistake is noticed, and can be brought back.
+
+### It Stays on the `@Machine`
+
+The data in a `@Database Table` belongs to `@The User` and stays with the copy of the `@Grove` that wrote it. Only the declaration travels with a commit.
+
+---
+
+## Uses
+
+### `@AIC`
+
+### `@CoGrove`
+
+### `@GroveCron`
+
+### `@MachineAI`
+
+### `@Mdai`
+
+### `@Py`

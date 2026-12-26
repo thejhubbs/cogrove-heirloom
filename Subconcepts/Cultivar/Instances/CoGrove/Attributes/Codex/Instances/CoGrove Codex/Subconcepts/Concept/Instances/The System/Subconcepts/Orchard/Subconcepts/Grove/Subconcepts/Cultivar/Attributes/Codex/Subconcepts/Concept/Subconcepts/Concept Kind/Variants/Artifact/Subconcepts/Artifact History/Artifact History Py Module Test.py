@@ -11,7 +11,7 @@ import artifact_history_py_script
 
 _NOTE = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
 _OTHER = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Other/Other.mdai"
-_SPEC = "Subconcepts/Cultivar/Instances/P/Thing/Thing.mdai"
+_PROMISE_FACET = "Subconcepts/Cultivar/Instances/P/Thing/Thing.mdai"
 
 
 def _git(*args: str, root: Path) -> str:
@@ -38,7 +38,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
 	_git("init", "-q", "--initial-branch=dev", root=tmp_path)
 	(tmp_path / ".gitignore").write_text("**/Artifacts/\n", encoding="utf-8")
-	_write(tmp_path, rel=_SPEC)
+	_write(tmp_path, rel=_PROMISE_FACET)
 	_git("add", ".", root=tmp_path)
 	_git("commit", "-q", "-m", "root", root=tmp_path)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
@@ -59,7 +59,7 @@ def test_the_first_commit_creates_the_history_inside_the_git_folder(grove: Path)
 
 def test_a_path_that_is_not_an_artifact_is_left_out(grove: Path) -> None:
 	_write(grove, rel=_NOTE)
-	artifact_history_py_module.commit_paths([_SPEC, _NOTE], message="both")
+	artifact_history_py_module.commit_paths([_PROMISE_FACET, _NOTE], message="both")
 	assert _history("ls-files", root=grove).split() == [_NOTE]
 
 
@@ -204,9 +204,9 @@ def test_saving_against_a_stale_version_names_the_file(grove: Path) -> None:
 
 def test_the_response_reports_failure_without_promising_a_retry(grove: Path, monkeypatch) -> None:
 	_write(grove, rel=_NOTE)
-	assert artifact_history_py_module.after_writeset([_SPEC], message="shared") is None
+	assert artifact_history_py_module.after_writeset([_PROMISE_FACET], message="shared") is None
 	monkeypatch.setattr(artifact_history_py_module, "commit_paths", lambda *args, **kwargs: None)
-	result = artifact_history_py_module.after_writeset([_NOTE, _SPEC], message="both")
+	result = artifact_history_py_module.after_writeset([_NOTE, _PROMISE_FACET], message="both")
 	assert result["paths"] == [_NOTE]
 	assert _NOTE in result["error"] and "Start a Session" not in result["error"]
 

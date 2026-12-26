@@ -38,7 +38,7 @@ Each `@Concept` under `### Runs When Work Arrives` works with the packages just 
 
 ### Runs When Work Arrives
 
-A `@Concept` uses this `@Heading Hook` when it needs to bring something outside `@Version Control` into line with the files that arrived. On its `@Spec`, the `@Concept` says what it brings up to date.
+A `@Concept` uses this `@Heading Hook` when it needs to bring something outside `@Version Control` into line with the files that arrived. On its `@Promise Facet`, the `@Concept` says what it brings up to date.
 
 After `@Install Dependencies` succeeds, `@Install What Arrived` collects the sections and calls `install()` on the `@Py Module` of each responding `@Concept` with no arguments. The `@Function` returns a list of steps in the form `@Install What Arrived Py Module Wrapper - step` gives.
 

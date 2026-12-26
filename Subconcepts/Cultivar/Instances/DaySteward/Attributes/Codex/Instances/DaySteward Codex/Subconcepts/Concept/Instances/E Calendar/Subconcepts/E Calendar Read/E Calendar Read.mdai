@@ -14,7 +14,7 @@ Read the occurrences on a calendar over a given span without changing anything a
 
 Ask an `@Agent` through `@E Calendar Read Skill Wrapper`. `@E Calendar - Declaration of Use` settles the account. Name the calendar, such as the main one, and give the beginning and end of the span with a time zone. Include any limits on the occurrences to return.
 
-For a published feed, `@E Calendar Read Py Module Wrapper` takes the bytes and a local time span. It expands repeating events and reports unreadable items separately.
+For a published feed, give `@E Calendar Read Py Module Wrapper` the bytes and a span in `@Machine - Time` where `read_icalendar` runs. A server reading a feed uses its own clock, even when `@The User` sits in another time zone. The reader expands repeating events and reports unreadable items separately.
 
 ---
 

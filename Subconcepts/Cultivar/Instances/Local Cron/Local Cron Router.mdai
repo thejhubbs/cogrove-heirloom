@@ -1,7 +1,0 @@
-# Local Cron Router
-
----
-
-## Something That Will Need Running Again
-
-A `@Cron Schedule` beside any `@Concept` sets how often a `@Py Script` runs. One late run makes up for all the runs missed while the `@Machine` slept.

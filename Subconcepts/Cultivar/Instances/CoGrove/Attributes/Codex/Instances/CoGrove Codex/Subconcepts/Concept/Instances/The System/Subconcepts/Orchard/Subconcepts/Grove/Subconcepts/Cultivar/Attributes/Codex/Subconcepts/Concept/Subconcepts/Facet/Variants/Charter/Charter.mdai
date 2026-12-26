@@ -1,6 +1,6 @@
 # Charter
 
-What the promise of a `@Concept` means at each `@Horizon`, so that whoever works on it can tell which way is forward.
+What the `@Promise` of a `@Concept` means at each `@Horizon`, so that whoever works on it can tell which way is forward.
 
 ---
 
@@ -12,9 +12,9 @@ What the promise of a `@Concept` means at each `@Horizon`, so that whoever works
 
 ## When to Write One
 
-The `@Spec` says what someone can count on from the `@Concept`. A `@Charter` earns its place when people who agree on that promise could still disagree about what would count as fulfilling it.
+A `@Charter` earns its place when people can agree on every `@Promise` in the `@Promise Facet` and still disagree about what it would take to fulfill them.
 
-When a part of the work has a direction of its own, the `@Charter` belongs beside the `@Spec` of that part.
+When a part of the work has a direction of its own, the `@Charter` belongs beside the `@Promise Facet` of that part.
 
 ---
 

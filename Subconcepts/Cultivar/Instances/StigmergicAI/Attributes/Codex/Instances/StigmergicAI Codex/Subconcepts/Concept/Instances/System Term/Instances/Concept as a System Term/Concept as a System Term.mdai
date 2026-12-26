@@ -1,0 +1,48 @@
+# Concept as a System Term
+
+An idea given a name so people can refer to it and find what it governs.
+
+---
+
+## Catch
+
+"concept", "notion", "idea"
+
+---
+
+## Earns Its Place
+
+`Review the whole Quality Gate concept.` A search inside the `@Concept - Folder` of `@Quality Gate` finds `@CoGrove Gate` but misses `@Py Gate`. `@Py` files its contribution under a `@Concept Shell`. “Review every `@Instance` of `@Quality Gate` wherever it is filed” follows `@Concept - Reach` across `@Cultivar`s.
+
+---
+
+## `@Concept`s
+
+`@Concept`, where it is one idea under one name, and the sentence holds whatever its `@Concept Kind`.
+`@Instance`, `@Variant` and each other `@Concept Kind` by its own `@Concept Reference`, where the sentence is true of that kind alone.
+`@Codex - Codex-Level Concept`, where it sits in a `@Codex` under no other `@Concept`.
+`@Concept Kind`, where it is how one relates to the `@Concept` it sits under.
+`@Concept Reference`, where it is a name written as `@<Name>` in text.
+`@Concept Shell`, where it is how a `@Cultivar` files under one that another `@Cultivar` holds.
+`@Concept - Folder`, where it is the `@Folder` one has of its own.
+`@Concept - Name`, where it is the name one goes by.
+`@Concept - Reach`, where it is all that one governs, wherever that sits.
+`@Variant - Family`, where it is a parent and each `@Variant` beneath it, as a chain or a graph.
+
+---
+
+## Allows
+
+`concept`, the `@Concept - Programmatic Name`, in code: a name, a key, an argument or a flag, as `concept_kind`, `parent_concept`, `--parent-concept` and the class `Concept`, which is an entry of `@Concept Py Module Wrapper` as well. `Concept/`, `Concept Shell/` and `Subconcepts/` in a path, and `<Concept>` as a placeholder.
+"--parent-concept concept", "--parent-concept"
+
+The word inside a `@Concept - Name`, written as its `@Concept Reference`, as `@Rename a Concept` and `@Review a Concept Name`, and inside a name that a test makes up for a fixture.
+
+An idea the writer has no reason to give a name of its own.
+"idea"
+
+---
+
+## Forbids
+
+"concept", "notion"

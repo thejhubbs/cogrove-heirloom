@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import py_bootstrap
 
@@ -25,6 +25,7 @@ _INSTALL_PY_SCRIPT = "install_dependencies_py_script"
 _PACKAGE_JSON = "package.json"
 _VITEST_CONFIG = "vitest.config.ts"
 _TSCONFIG = "tsconfig.json"
+_SIGNATURE_READER = Path(__file__).with_name("read-signatures.mjs")
 
 
 def _node_tool(name: str, *, root: Path) -> str | None:
@@ -175,9 +176,9 @@ def _npm_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Fin
 	npm = shutil.which("npm")
 	if npm is None:
 		return [_Finding(path=_PACKAGE_JSON, code="tool-missing", message="npm is not on PATH; install Node.js and run again")]
-	(spec_path,) = [rel for rel in files.shared if rel.endswith(f"/{_GATE_STEM}.mdai")]
-	spec = MdaiFile.from_path(files.root / spec_path)
-	waived = _waived_advisories(spec)
+	(promise_facet_path,) = [rel for rel in files.shared if rel.endswith(f"/{_GATE_STEM}.mdai")]
+	promise_facet = MdaiFile.from_path(files.root / promise_facet_path)
+	waived = _waived_advisories(promise_facet)
 	reported: set[str] = set()
 	findings: list[_Finding] = []
 	for root in _package_roots(files):
@@ -216,11 +217,11 @@ def _npm_audit_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Fin
 				)
 			)
 	for advisory_id in sorted(waived - reported):
-		row = spec.get_mdai_heading(_WAIVED_ADVISORY_TABLE, advisory_id, required=False)
+		row = promise_facet.get_mdai_heading(_WAIVED_ADVISORY_TABLE, advisory_id, required=False)
 		line = row.line if row is not None else None
 		findings.append(
 			_Finding(
-				path=spec_path,
+				path=promise_facet_path,
 				start_line=line,
 				end_line=line,
 				severity="warning",
@@ -240,8 +241,8 @@ def _lock_line(lock_text: str, *, name: str) -> int | None:
 	return None
 
 
-def _waived_advisories(spec: MdaiFile) -> set[str]:
-	mdai_table = spec.mdai_table(_WAIVED_ADVISORY_TABLE, required=False)
+def _waived_advisories(promise_facet: MdaiFile) -> set[str]:
+	mdai_table = promise_facet.mdai_table(_WAIVED_ADVISORY_TABLE, required=False)
 	return set() if mdai_table is None else set(mdai_table.row_ids)
 
 
@@ -264,69 +265,96 @@ def _blocking_advisories(advisories: dict[str, dict], *, waived: set[str]) -> li
 	]
 
 
-_EXPORT_LINE = re.compile(r"^export\b.*$", re.M)
-_NAMED_EXPORT = re.compile(
-	r"export\s+(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?"
-	r"(?:function\*?|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)"
-)
+def _signature_cells(wrapper: Path) -> list[tuple[str, str]]:
+	# Send the compiler only the cells that can hold TypeScript.
+	def cells(nodes):
+		for node in nodes:
+			if node.mdai_heading in ("Type", "Default"):
+				yield node.mdai_heading, node.mdai_heading_body_text
+			yield from cells(node.mdai_headings)
+
+	return list(cells(MdaiFile.from_path(wrapper).mdai_body_sections))
 
 
 def _ts_module_wrapper_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Finding]:
-	findings: list[_Finding] = []
-	for rel in files.paths:
-		path = files.root / rel
-		ts_module_wrapper = path.with_name(f"{path.stem} Wrapper.mdai")
-		if not path.name.endswith(" Ts Module.ts") or not path.is_file() or not ts_module_wrapper.is_file():
-			continue
-		findings.extend(
-			_ts_module_findings(
-				path.read_text(encoding="utf-8"),
-				ts_module=rel,
-				ts_module_wrapper=ts_module_wrapper,
-			)
-		)
-	return findings
-
-
-def _ts_module_findings(text: str, *, ts_module: str, ts_module_wrapper: Path) -> list[_Finding]:
-	# A finding about an export sits on the `@Ts Module`, and one about an entry on its `@Ts Module Wrapper`.
-	wrapper = str(PurePosixPath(ts_module).with_name(ts_module_wrapper.name))
-
-	def on_module(message: str, *, line: int | None = None) -> _Finding:
-		return _Finding(path=ts_module, start_line=line, end_line=line, code="ts-module-wrapper", message=message)
-
-	def on_wrapper(finding: executable_module_wrapper_py_module.WrapperFinding) -> _Finding:
-		return _Finding(
-			path=wrapper, start_line=finding.line, end_line=finding.line, code="ts-module-wrapper", message=finding.message
-		)
-
-	exported: list[str] = []
-	findings: list[_Finding] = []
-	for match in _EXPORT_LINE.finditer(text):
-		named = _NAMED_EXPORT.match(match.group(0))
-		if named:
-			exported.append(named.group(1))
-		else:
-			findings.append(
-				on_module(
-					f"`{match.group(0).strip()}` is not a named declaration export",
-					line=text.count("\n", 0, match.start()) + 1,
-				)
-			)
-	findings.extend(
-		on_wrapper(finding)
-		for finding in executable_module_wrapper_py_module.public_surface_findings(ts_module_wrapper, public=exported)
-	)
+	wrappers = {
+		rel: rel.removesuffix(".ts") + " Wrapper.mdai"
+		for rel in files.paths if rel.endswith(" Ts Module.ts")
+	}
+	modules = {
+		rel: _signature_cells(files.root / wrapper)
+		for rel, wrapper in wrappers.items() if wrapper in files.shared or wrapper in files.private
+	}
+	if not modules:
+		return []
+	if shutil.which("node") is None:
+		return [_Finding(path=_PACKAGE_JSON, code="tool-missing", message="Install Node.js and run again")]
+	if not (files.root / "node_modules/typescript").is_dir():
+		return [_Finding(
+			path=_PACKAGE_JSON, code="tool-missing",
+			message=f"TypeScript is missing. Run `pycli {_INSTALL_PY_SCRIPT}`",
+		)]
 	try:
-		signatures = _signatures(text)
-	except _SignatureError as error:
-		return [*findings, on_module(f"cannot read a signature: {error}")]
-	findings.extend(
-		on_wrapper(finding)
-		for finding in executable_module_wrapper_py_module.signature_findings(
-			ts_module_wrapper, signatures=signatures, normalize=_normalize_type, named_arguments=_named_arguments
-		)
+		report = _read_declarations(modules, root=files.root)
+		return [
+			finding for rel in modules
+			for finding in _ts_module_findings(report[rel], ts_module=rel, wrapper=wrappers[rel], root=files.root)
+		]
+	except (OSError, subprocess.CalledProcessError, ValueError, TypeError, KeyError) as exc:
+		return [_Finding(
+			path=py_bootstrap.code_path(__file__).as_posix(), code="tool-unread",
+			message=f"Cannot read TypeScript signatures. Check {_SIGNATURE_READER.name} and its output. {exc}",
+		)]
+
+
+def _read_declarations(modules: dict[str, list[tuple[str, str]]], *, root: Path) -> dict:
+	result = subprocess.run(
+		["node", str(_SIGNATURE_READER)],
+		cwd=root, input=json.dumps(modules), stdout=subprocess.PIPE, text=True, encoding="utf-8", check=True,
 	)
+	return json.loads(result.stdout)
+
+
+def _signatures(report: dict) -> dict[tuple[str, ...], executable_module_wrapper_py_module.FunctionSignature]:
+	signatures = {}
+	for declaration in report["signatures"]:
+		entry = tuple(declaration["entry"])
+		constructor = len(entry) == 2 and entry[1] == "constructor"
+		signatures[entry] = executable_module_wrapper_py_module.FunctionSignature(
+			parameters=tuple(
+				executable_module_wrapper_py_module.FunctionParameter(**parameter)
+				for parameter in declaration["parameters"]
+			),
+			returns=declaration["returns"],
+			hook=constructor,
+			call=f"new {entry[0]}" if constructor else None,
+		)
+	return signatures
+
+
+def _ts_module_findings(report: dict, *, ts_module: str, wrapper: str, root: Path) -> list[_Finding]:
+	findings = [
+		_Finding(
+			path=ts_module, start_line=issue["line"], end_line=issue["line"],
+			code="ts-module-wrapper", message=issue["message"],
+		)
+		for issue in report["issues"]
+	]
+	if findings and "exported" not in report:
+		# The parser could not read the file. A list of missing entries would be misleading.
+		return findings
+	ts_module_wrapper = root / wrapper
+	for finding in [
+		*executable_module_wrapper_py_module.public_surface_findings(ts_module_wrapper, public=report["exported"]),
+		*executable_module_wrapper_py_module.signature_findings(
+			ts_module_wrapper, signatures=_signatures(report),
+			normalize=report["normalized"].__getitem__, named_arguments=_named_arguments,
+		),
+	]:
+		findings.append(_Finding(
+			path=wrapper, start_line=finding.line, end_line=finding.line,
+			code="ts-module-wrapper", message=finding.message,
+		))
 	return findings
 
 
@@ -338,279 +366,11 @@ def _named_arguments(names: list[str]) -> list[str]:
 	return [f"{{\n{members}\n\t}}"]
 
 
-# Signatures are read in the shape Named Arguments allows, per
-# `@Function Standard - Named Arguments`: a positional subject or
-# rest parameter, then one destructured options object whose member types come
-# from an inline type literal or a same-file interface or type alias.
-
-_IDENTIFIER = r"[A-Za-z_$][\w$]*"
-_EXPORT_FUNCTION = re.compile(rf"^export\s+(?:async\s+)?function\*?\s+({_IDENTIFIER})", re.M)
-_EXPORT_CLASS = re.compile(rf"^export\s+(?:abstract\s+)?class\s+({_IDENTIFIER})", re.M)
-_CLASS_MEMBER = re.compile(
-	rf"^\t((?:(?:public|private|protected|static|async|override|readonly|abstract)\s+)*)"
-	rf"(?:(get|set)\s+)?(#?{_IDENTIFIER})\s*(?=[<(])",
-	re.M,
-)
-_CLOSERS = {"(": ")", "[": "]", "{": "}", "<": ">"}
-
-
-class _SignatureError(Exception):
-	pass
-
-
-def _blank_comments(text: str) -> str:
-	# Each `@Comment` becomes spaces so every index still points at the same source.
-	out = list(text)
-	i = 0
-	quote: str | None = None
-	while i < len(text):
-		char = text[i]
-		if quote is not None:
-			if char == "\\":
-				i += 2
-				continue
-			if char == quote:
-				quote = None
-		elif char in "\"'`":
-			quote = char
-		elif text.startswith("//", i):
-			end = text.find("\n", i)
-			end = len(text) if end == -1 else end
-			out[i:end] = " " * (end - i)
-			i = end
-			continue
-		elif text.startswith("/*", i):
-			end = text.find("*/", i + 2)
-			end = len(text) if end == -1 else end + 2
-			out[i:end] = [c if c == "\n" else " " for c in text[i:end]]
-			i = end
-			continue
-		i += 1
-	return "".join(out)
-
-
-def _matching(text: str, *, start: int) -> int:
-	# The index just past the bracket that closes the one at `start`.
-	depth = 0
-	quote: str | None = None
-	i = start
-	while i < len(text):
-		char = text[i]
-		if quote is not None:
-			if char == "\\":
-				i += 2
-				continue
-			if char == quote:
-				quote = None
-		elif char in "\"'`":
-			quote = char
-		elif char in "([{<":
-			depth += 1
-		elif char in ")]}>" and not (char == ">" and text[i - 1] == "="):
-			depth -= 1
-			if depth == 0:
-				return i + 1
-		i += 1
-	raise _SignatureError(f"unclosed `{text[start]}` at offset {start}")
-
-
-def _split_top(text: str, *, separators: str) -> list[str]:
-	parts: list[str] = []
-	depth = 0
-	quote: str | None = None
-	current: list[str] = []
-	for i, char in enumerate(text):
-		if quote is not None:
-			if char == quote and text[i - 1] != "\\":
-				quote = None
-		elif char in "\"'`":
-			quote = char
-		elif char in "([{<":
-			depth += 1
-		elif char in ")]}>" and not (char == ">" and text[i - 1] == "="):
-			depth -= 1
-		elif depth == 0 and char in separators:
-			parts.append("".join(current))
-			current = []
-			continue
-		current.append(char)
-	parts.append("".join(current))
-	return [part.strip() for part in parts if part.strip()]
-
-
-def _split_once(text: str, *, separator: str) -> tuple[str, str | None]:
-	# Split at the first top-level separator; `=` skips `=>`, `==`, and `!=`.
-	depth = 0
-	quote: str | None = None
-	for i, char in enumerate(text):
-		if quote is not None:
-			if char == quote:
-				quote = None
-		elif char in "\"'`":
-			quote = char
-		elif char in "([{<":
-			depth += 1
-		elif char in ")]}>" and not (char == ">" and text[i - 1] == "="):
-			depth -= 1
-		elif depth == 0 and char == separator:
-			after = text[i + 1 : i + 2]
-			before = text[i - 1 : i]
-			if separator == "=" and (after in (">", "=") or before in ("!", "<", ">", "=")):
-				continue
-			return text[:i].strip(), text[i + 1 :].strip()
-	return text.strip(), None
-
-
-def _members(type_text: str, *, text: str) -> dict[str, tuple[str, bool]]:
-	# An options object's members as name -> (type, optional).
-	type_text = type_text.strip()
-	if not type_text.startswith("{"):
-		named = re.search(
-			rf"\b(?:interface\s+{re.escape(type_text)}\s*|type\s+{re.escape(type_text)}\s*=\s*)(?=\{{)",
-			text,
-		)
-		if named is None:
-			raise _SignatureError(f"options type `{type_text}` is not an inline literal or same-file type")
-		start = named.end()
-		type_text = text[start : _matching(text, start=start)]
-	members: dict[str, tuple[str, bool]] = {}
-	for member in _split_top(type_text.strip()[1:-1], separators=";,\n"):
-		name, member_type = _split_once(member, separator=":")
-		optional = name.endswith("?")
-		members[name.rstrip("?").replace("readonly ", "").strip()] = (member_type or "", optional)
-	return members
-
-
-def _parameters(params_text: str, *, text: str) -> tuple[executable_module_wrapper_py_module.FunctionParameter, ...]:
-	parameters: list[executable_module_wrapper_py_module.FunctionParameter] = []
-	for param in _split_top(params_text, separators=","):
-		if param.startswith("{"):
-			pattern_end = _matching(param, start=0)
-			pattern = param[:pattern_end]
-			rest = param[pattern_end:].strip()
-			type_text = _split_once(rest[1:], separator="=")[0] if rest.startswith(":") else None
-			members = _members(type_text, text=text) if type_text else {}
-			for item in _split_top(pattern[1:-1], separators=","):
-				name_part, default = _split_once(item, separator="=")
-				name = _split_once(name_part, separator=":")[0]
-				member_type, optional = members.get(name, (None, False))
-				parameters.append(
-					executable_module_wrapper_py_module.FunctionParameter(
-						name=name,
-						required=not optional and default is None,
-						type=_normalize_type(member_type) if member_type else None,
-						default=_normalize_type(default) if default is not None else None,
-					)
-				)
-			continue
-		declaration, default = _split_once(param, separator="=")
-		name, type_text = _split_once(declaration, separator=":")
-		# A constructor parameter property keeps its modifiers off its name.
-		name = re.sub(r"^(?:(?:public|private|protected|readonly|override)\s+)+", "", name)
-		rest_parameter = name.startswith("...")
-		optional = name.endswith("?")
-		parameters.append(
-			executable_module_wrapper_py_module.FunctionParameter(
-				name=name.lstrip(".").rstrip("?"),
-				positional=True,
-				repeatable=rest_parameter,
-				required=not (optional or rest_parameter or default is not None),
-				type=_normalize_type(type_text) if type_text else None,
-				default=_normalize_type(default) if default is not None else None,
-			)
-		)
-	return tuple(parameters)
-
-
-def _function_signature_at(stripped: str, *, start: int) -> executable_module_wrapper_py_module.FunctionSignature | None:
-	# `start` sits just past the name of a `@Function`. None for an overload stub.
-	i = start
-	while stripped[i].isspace():
-		i += 1
-	if stripped[i] == "<":
-		i = _matching(stripped, start=i)
-	while stripped[i].isspace():
-		i += 1
-	if stripped[i] != "(":
-		raise _SignatureError(f"no parameter list at offset {i}")
-	close = _matching(stripped, start=i)
-	parameters = _parameters(stripped[i + 1 : close - 1], text=stripped)
-	j = close
-	while j < len(stripped) and stripped[j].isspace():
-		j += 1
-	returns: str | None = None
-	if j < len(stripped) and stripped[j] == ":":
-		k = j + 1
-		depth = 0
-		while k < len(stripped):
-			char = stripped[k]
-			if char == ";" and depth == 0:
-				return None
-			if char == "{" and depth == 0:
-				before = stripped[j + 1 : k].rstrip()
-				# A `{` that follows an operator opens an object type, not the body.
-				if before and before[-1] not in "|&:,(<=":
-					break
-				k = _matching(stripped, start=k)
-				continue
-			if char in "([<":
-				depth += 1
-			elif char in ")]>" and not (char == ">" and stripped[k - 1] == "="):
-				depth -= 1
-			k += 1
-		returns = _normalize_type(stripped[j + 1 : k])
-		j = k
-	elif j < len(stripped) and stripped[j] == ";":
-		return None
-	if returns in ("void", None):
-		returns = None
-	return executable_module_wrapper_py_module.FunctionSignature(parameters=parameters, returns=returns)
-
-
-def _signatures(text: str) -> dict[tuple[str, ...], executable_module_wrapper_py_module.FunctionSignature]:
-	stripped = _blank_comments(text)
-	signatures: dict[tuple[str, ...], executable_module_wrapper_py_module.FunctionSignature] = {}
-	for match in _EXPORT_FUNCTION.finditer(stripped):
-		signature = _function_signature_at(stripped, start=match.end())
-		if signature is not None:
-			signatures[(match.group(1),)] = signature
-	for match in _EXPORT_CLASS.finditer(stripped):
-		open_brace = stripped.index("{", match.end())
-		body_end = _matching(stripped, start=open_brace)
-		for member in _CLASS_MEMBER.finditer(stripped, open_brace, body_end):
-			modifiers, accessor, name = member.group(1), member.group(2), member.group(3)
-			if accessor or name.startswith(("#", "_")) or re.search(r"\b(private|protected)\b", modifiers):
-				continue
-			signature = _function_signature_at(stripped, start=member.end())
-			if signature is None:
-				continue
-			if name == "constructor":
-				# A caller reaches the constructor through `new`, and only when it constructs the type.
-				signature = dataclasses.replace(signature, hook=True, call=f"new {match.group(1)}")
-			signatures[(match.group(1), name)] = signature
-	return signatures
-
-
-def _normalize_type(text: str) -> str:
-	# Spacing, line breaks, and trailing separators differ between a
-	# `@Ts Module Wrapper` and the source; the type they spell is what must agree.
-	text = re.sub(r"\s+", " ", text.strip().strip("`")).strip()
-	text = re.sub(r"\s*[;,]\s*(?=[}\])>])", " ", text)
-	text = re.sub(r"\s*([;,])\s*", r"\1 ", text)
-	text = re.sub(r"([(\[<])\s+", r"\1", text)
-	text = re.sub(r"\s+([)\]>])", r"\1", text)
-	text = re.sub(r"\{\s*", "{ ", text)
-	text = re.sub(r"\s*\}", " }", text)
-	text = re.sub(r"\s*(\?)?:\s*", lambda m: (m.group(1) or "") + ": ", text)
-	text = re.sub(r"\s*(=>|\||&)\s*", r" \1 ", text)
-	return text.replace("{ }", "{}").strip()
-
-
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
 		quality_gate_py_module.Check(name="vitest", tier="full", run=_vitest_findings, packages=("npm",)),
 		quality_gate_py_module.Check(name="typecheck", tier="fast", run=_tsc_findings, packages=("npm",)),
 		quality_gate_py_module.Check(name="Ts Linter", tier="fast", run=ts_linter_py_module.lint, packages=("npm",)),
 		quality_gate_py_module.Check(name="npm audit", tier="full", run=_npm_audit_findings),
-		quality_gate_py_module.Check(name="`@Ts Module Wrapper`", tier="fast", run=_ts_module_wrapper_findings),
+		quality_gate_py_module.Check(name="`@Ts Module Wrapper`", tier="fast", run=_ts_module_wrapper_findings, packages=("npm",)),
 	]

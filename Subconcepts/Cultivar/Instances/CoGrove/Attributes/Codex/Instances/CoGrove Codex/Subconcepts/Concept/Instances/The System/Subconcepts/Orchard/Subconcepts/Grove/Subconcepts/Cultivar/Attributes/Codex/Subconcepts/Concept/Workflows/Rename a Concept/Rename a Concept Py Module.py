@@ -84,7 +84,7 @@ def _derive_prefix_transform(old_stem: str, *, new_name: str) -> tuple[str, str]
 	# Strip a shared tail only when it is whole words. "Local Database" /
 	# "Remote Database" share "Database", so the prefix is Local → Remote.
 	# A glued tail such as "Db" is not a word: keep the full stems, or
-	# "LocalDb" would match the unrelated "Local Database".
+	# "GroveDb" would match the unrelated "Grove Database".
 	old_words = old_stem.split(" ")
 	new_words = new_name.split(" ")
 	shared = 0

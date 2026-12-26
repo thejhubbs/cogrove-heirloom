@@ -37,7 +37,7 @@ def test_a_shell_with_one_concept_folder_in_another_codex_is_quiet(listing) -> N
 	assert concept_shell_py_module.concept_shell_problems() == ()
 
 
-def test_a_spec_less_instance_outside_the_shell_collector_is_refused(listing) -> None:
+def test_an_instance_without_a_promise_facet_outside_the_shell_collector_is_refused(listing) -> None:
 	listing(
 		_Q_FACET_HOME,
 		f"{_P_CODEX}/Subconcepts/Concept/Instances/Facet/Variants/Note/Note.mdai",
@@ -83,13 +83,13 @@ def test_a_shell_with_two_concept_folders_is_shown_on_each(listing) -> None:
 	assert problem["paths"] == sorted([_Q_FACET_HOME, p_home])
 
 
-def test_a_shell_carrying_a_spec_is_refused(listing) -> None:
+def test_a_shell_carrying_a_promise_facet_is_refused(listing) -> None:
 	listing(
 		_Q_FACET_HOME,
 		f"{_P_CODEX}/Subconcepts/Concept Shell/Instances/Facet/Facet.mdai",
 	)
 	(problem,) = concept_shell_py_module.concept_shell_problems()
-	assert "has no `@Spec`" in problem["sentence"]
+	assert "has no `@Promise Facet`" in problem["sentence"]
 	assert problem["paths"] == [
 		f"{_P_CODEX}/Subconcepts/Concept Shell/Instances/Facet/Facet.mdai"
 	]

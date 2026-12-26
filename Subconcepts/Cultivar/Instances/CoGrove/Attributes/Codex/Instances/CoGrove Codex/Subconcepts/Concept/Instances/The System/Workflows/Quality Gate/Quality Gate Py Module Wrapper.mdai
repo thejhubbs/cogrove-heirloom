@@ -84,7 +84,7 @@ str
 
 ## discover_instances
 
-Probe every `@Cultivar` for the `@Spec` of each `@Instance` of `@Quality Gate`, and return one `GateInstance` for each.
+Probe every `@Cultivar` for the `@Promise Facet` of each `@Instance` of `@Quality Gate`, and return one `GateInstance` for each.
 
 ### Use
 

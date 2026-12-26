@@ -1,0 +1,45 @@
+# Machine as a System Term
+
+The computer on which work takes place, whether nearby or reached over a network.
+
+---
+
+## Catch
+
+"machine", "computer"
+
+---
+
+## Earns Its Place
+
+`Use the time on the local machine.` A program on a `@Remote Machine` reads the server clock as local time. `@Machine - Local` means the computer `@The User` sits at, which can be hours ahead. `@Cron Schedule - Time Zone` settles the choice by naming the clock of the `@Machine` running `@GroveCron Tick`.
+
+---
+
+## `@Concept`s
+
+`@Machine`, where it is whatever a `@Grove`, an `@Agent` or a program runs on, whichever one that is.
+`@Machine - Local`, where it is the one `@The User` sits at.
+`@Remote Machine`, where it is one `@The User` reaches over the network, which runs with no one logged in.
+`@Machine - Time`, where it is the wall clock of the `@Machine`.
+`@Operating System`, where it is what a `@Machine` runs under everything else.
+
+---
+
+## Allows
+
+"machine-readable"
+
+---
+
+## Watches
+
+"computer"
+
+The definition of `@Machine` is claimed: it says what the word means.
+
+---
+
+## Forbids
+
+"machine"

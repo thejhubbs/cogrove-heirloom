@@ -1,0 +1,40 @@
+# Review a System Term Skill Wrapper
+
+Bare mentions, drift, a word used in two senses.
+
+---
+
+## Use
+
+```
+`@Review a System Term Skill`
+`@System Term`: <System Term>
+```
+
+---
+
+## Arguments Table
+
+### `@System Term`
+
+#### Description
+
+The `@System Term` to review or a word to start from, including any word in a `@System Term - Catch`.
+
+#### Required
+
+#### Values
+
+A `@System Term`, or a plain word.
+
+---
+
+## Outcome
+
+The wording will be brought into line with the decisions of `@The User`. A distinction that meets `@System Term - Earns Its Place - Rewrite Threshold` will be kept in a `@System Term`.
+
+---
+
+## `@Promise`
+
+The word will be made clear wherever it is written, and what it means will be settled by `@The User`.

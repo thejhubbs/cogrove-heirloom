@@ -1,10 +1,10 @@
 from datetime import datetime
 
 import daysteward_reminder_py_module
-import localdb_connection_py_module
-import localdb_get_list_py_module
-import localdb_get_record_py_module
-import localdb_update_py_module
+import grovedb_connection_py_module
+import grovedb_get_list_py_module
+import grovedb_get_record_py_module
+import grovedb_update_py_module
 
 
 def _now() -> datetime:
@@ -13,8 +13,8 @@ def _now() -> datetime:
 
 def _stored(id: int) -> dict:
 	try:
-		return localdb_get_record_py_module.get_record(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=id)
-	except localdb_connection_py_module.RecordNotFoundError:
+		return grovedb_get_record_py_module.get_record(database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=id)
+	except grovedb_connection_py_module.RecordNotFoundError:
 		raise ValueError(f"No reminder holds the id {id!r}.") from None
 
 
@@ -44,23 +44,23 @@ def update_reminder(id: int, *, changes: dict) -> dict:
 		return stored
 	if row["event_key"] is not None and changed.keys() & {"event_key", "fires_at"}:
 		# The same reminder for an event is one row, so it fires once.
-		held = localdb_get_list_py_module.get_list(
+		held = grovedb_get_list_py_module.get_list(
 			database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 			filter={"event_key": row["event_key"], "fires_at": row["fires_at"], "fired_at": None},
 		)
 		if held:
 			raise ValueError(
 				f"Reminder {held[0]['id']} is already set for that event at {row['fires_at']}. "
-				f"Keep that one, and remove reminder {id} through `@LocalDb Delete`."
+				f"Keep that one, and remove reminder {id} through `@GroveDb Delete`."
 			)
 	# Written only while it is still to fire, so one that fires meanwhile stays as it fired.
-	written = localdb_update_py_module.update_matching(
+	written = grovedb_update_py_module.update_matching(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE,
 		filter={"id": stored["id"], "fired_at": None},
 		row_dict=changed,
 	)
 	if not written:
 		raise ValueError(f"Reminder {id} fired or was removed as the change reached it, so nothing was changed.")
-	return localdb_get_record_py_module.get_record(
+	return grovedb_get_record_py_module.get_record(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, id=stored["id"]
 	)

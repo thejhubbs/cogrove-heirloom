@@ -9,7 +9,7 @@ import concept_py_module
 import daysteward_event_py_module
 import daysteward_registerbook_source_py_module
 import daysteward_reminder_py_module
-import localdb_get_list_py_module
+import grovedb_get_list_py_module
 import py_lib_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
 
@@ -118,7 +118,7 @@ def _listed(items: list[list[str]], *, none: str) -> list[str]:
 def _reminders(*, events: dict[str, dict], now: datetime) -> list[list[str]]:
 	midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
 	items: list[list[str]] = []
-	for reminder in localdb_get_list_py_module.get_list(
+	for reminder in grovedb_get_list_py_module.get_list(
 		database_table=daysteward_reminder_py_module.DATABASE_TABLE, limit=0, order_by={"column": "fires_at"}
 	):
 		fires = datetime.fromisoformat(reminder["fires_at"])
@@ -231,7 +231,7 @@ def _matters() -> list[list[str]]:
 	for system_probe_record in artifact_history_py_module.records():
 		if (
 			system_probe_record["concept_kind"] != "artifact"
-			or system_probe_record["facet"] != "spec"
+			or system_probe_record["facet"] != "promise_facet"
 			or system_probe_record["parent_concept"] != _MATTER
 		):
 			continue
@@ -272,7 +272,7 @@ def build_brief() -> dict:
 	snapshot = artifact_history_py_module.snapshot()
 	staged = set(artifact_history_py_module.staged_paths())
 	previous = snapshot.read_text(path)
-	events = localdb_get_list_py_module.get_list(
+	events = grovedb_get_list_py_module.get_list(
 		database_table=daysteward_event_py_module.DATABASE_TABLE, limit=0, order_by={"column": "starts_at"}
 	)
 	ahead = [event for event in events if not daysteward_event_py_module.has_ended(event, now=now)]

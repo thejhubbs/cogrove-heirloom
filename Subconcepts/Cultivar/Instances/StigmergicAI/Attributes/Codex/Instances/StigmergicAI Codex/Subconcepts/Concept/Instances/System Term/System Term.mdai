@@ -1,0 +1,181 @@
+# System Term
+
+A `@System Term` lets a writer start with the English words that come to mind and discover the distinctions a `@Grove` makes for that idea.
+
+---
+
+## Provides an `@Instance Hook`
+
+When writers need help deciding what they mean by a familiar expression, `@StigmergicAI` holds one `@Instance` of `@System Term` for the idea. The writer names the entry under `@System Term Standard - Naming Convention` and brings together the uses from every `@Cultivar`.
+
+When an entry makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`.
+
+Each time `@Check for Forbidden Words` checks a change, it gathers the forbidden uses from every filed `@Instance`.
+
+---
+
+## Bare Use
+
+A word is bare if it is neither part of a `@Concept Reference` nor used as `## Allows` prescribes.
+
+A bare word leaves the reader guessing whether the writer meant a `@Concept` or used the word in its ordinary sense. Renaming a `@Concept` neither updates bare mentions nor flags them. One bare mention can lead to more because an `@Agent` tends to copy the wording it reads.
+
+---
+
+## Drift
+
+Different words for one thing.
+
+### `@Example Block`
+
+A `@<Book>` is called "the story" in one place and "the writing" in another.
+
+---
+
+## Collision
+
+One word for different things.
+
+### `@Example Block`
+
+A `@<Book>` is a `@Concept`, but the text also says "book an appointment".
+
+---
+
+## Name
+
+The writer chooses the English word that best brings the idea to mind. Where several words would serve equally well, the writer picks one and puts the others in the same entry.
+
+---
+
+## Meaning
+
+The `@Mdai Definition` says in ordinary English what a writer might be trying to express. A reader can recognize the idea before learning what anyone in the `@Grove` calls it.
+
+---
+
+## Catch
+
+`## Catch` lists the chosen word and the other words and phrases a writer might naturally use to express the same idea. A writer can add a word before anyone uses it in the `@Grove`.
+
+The same word can lead to several entries when each idea meets the `### Rewrite Threshold` on its own.
+
+### `@Example Block`
+
+In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
+
+```
+## Catch
+
+"book", "novel", "story", "writing"
+```
+
+---
+
+## Earns Its Place
+
+A `@System Term` passes on a distinction a writer could easily miss. After `## Catch`, the entry shows how two readers could act on the same words, what difference it would make and how a writer could settle the choice. Use a case the next reader can check against the work.
+
+### Rewrite Threshold
+
+Would a reviewer ask an `@Agent` to rethink or rewrite the sentence because another reading could change the work or what counts as evidence? Where the only advice is “say which one”, “supply the missing `@Concept Reference`” or “follow the rule”, rely on `@Prose Standard - Naming a Concept` or the rule itself. In doubt, leave the entry out until a sentence shows what a writer would miss.
+
+### `@Example Block`
+
+In `@<Book as a System Term>`, the writer can show what happens to a hold.
+
+```
+## Earns Its Place
+
+“Hold this book for Ada” can leave Ada waiting for the copy she borrowed last time while another sits on the shelf. “Hold the first available copy” lets her take it home today. “Hold the copy with her notes in it” gives the librarian a reason to wait.
+```
+
+---
+
+## `@Concept`s
+
+An entry names each `@Concept` the writer is likely to mean or would benefit from discovering. Each line tells the writer when to choose that name. The same word in `## Catch` can lead to any of several names.
+
+Where the writer means a `@Concept`, the writer uses the most specific `@Concept Reference` that keeps the sentence true for everything it covers.
+
+### `@Example Block`
+
+In `@<Book as a System Term>`, this `@Mdai Body Section` might hold:
+
+```
+## `@Concept`s
+
+`@<Book>`, where the rule holds for every copy of a work.
+`@<Library Copy>`, where it matters which one a reader borrowed.
+```
+
+---
+
+## Allows
+
+`@Prose Standard - Naming a Concept - A Name in Ordinary English` covers an unrelated meaning. A particular case earns a line under `## Allows` when a writer needs to preserve a phrase or would benefit from knowing a clearer way to say it.
+
+### `@Example Block`
+
+A library labels a button “Book a room”. Directions that tell a reader which button to press need the exact label. In `@<Book as a System Term>`, a writer can keep the label and suggest “reserve a room” for the action.
+
+```
+## Allows
+
+The label on the button.
+"Book a room"
+
+“Reserve a room” for the action.
+```
+
+---
+
+## Watches
+
+Whether a watched use is appropriate depends on the sentence. Listing a use under `## Watches` means a reviewer has confirmed that each mention fits its context.
+
+### `@Example Block`
+
+`@<Book as a System Term>` watches "writing". A writer can say "writing a letter" but should avoid calling a `@<Book>` "the writing".
+
+### Review
+
+During `@Review a System Term`, the reviewer decides whether to keep or change each watched mention.
+
+#### Claim It
+
+Keep the mention if the wording matters enough to review again.
+
+#### Change It
+
+If the use is not worth reviewing again, change the mention.
+
+---
+
+## Forbids
+
+`## Forbids` lists uses that always need rewording. During `@Review a System Term`, the reviewer rewords each forbidden use without consulting `@The User`. `@Check for Forbidden Words` flags each bare mention of a forbidden word in the prose of a changed `@Mdai File`.
+
+### `@Example Block`
+
+In `@<Book as a System Term>`, "novel" is forbidden, because every use of it has a valid synonym.
+
+```
+## Allows
+
+"new" or "innovative", in place of "novel".
+
+---
+
+## Forbids
+
+"novel"
+```
+
+---
+
+## Unresolved
+
+Listing a word under `## Allows`, `## Watches` or `## Forbids` means someone has decided how to treat it. A word listed only under `## Catch` remains `## Unresolved`.
+
+The reviewer treats an unresolved word like a watched word while sorting out its different meanings.

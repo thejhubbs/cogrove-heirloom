@@ -22,7 +22,7 @@ def _system_term_findings(
 	if (
 		system_probe_record.get("parent_concept") != "System Term"
 		or system_probe_record.get("concept_kind") != "instance"
-		or system_probe_record.get("facet") != "spec"
+		or system_probe_record.get("facet") != "promise_facet"
 	):
 		return []
 	return [

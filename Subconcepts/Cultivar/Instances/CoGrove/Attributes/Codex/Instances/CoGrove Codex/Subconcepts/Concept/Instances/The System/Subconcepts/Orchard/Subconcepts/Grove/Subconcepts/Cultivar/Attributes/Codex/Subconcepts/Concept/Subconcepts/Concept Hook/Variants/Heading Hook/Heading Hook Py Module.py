@@ -21,7 +21,7 @@ from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNod
 # `@Heading Hook Standard - Providing a Heading Hook`
 _PROVIDER_HEADING = "Provides a Heading Hook"
 
-# The stem of the `@Concept Hook - Provider` and the path to the `@Heading Hook` on its `@Spec`.
+# The stem of the `@Concept Hook - Provider` and the path to the `@Heading Hook` on its `@Promise Facet`.
 _HookReference = tuple[str, tuple[str, ...]]
 
 
@@ -46,15 +46,15 @@ def _hook_reference(heading_hook: str) -> _HookReference:
 def _check_provider(hook: _HookReference, *, files: list[tuple[str, str, str]]) -> None:
 	stem, mdai_heading_path = hook
 	name = " - ".join((stem, *mdai_heading_path))
-	specs = [text for concept, path, text in files if concept == stem and Path(path).stem == stem]
-	if len(specs) != 1:
-		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: found {len(specs)} providers")
+	promise_facets = [text for concept, path, text in files if concept == stem and Path(path).stem == stem]
+	if len(promise_facets) != 1:
+		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: found {len(promise_facets)} providers")
 	try:
-		section = MdaiFile.from_text(specs[0]).get_mdai_heading(*mdai_heading_path, required=False)
+		section = MdaiFile.from_text(promise_facets[0]).get_mdai_heading(*mdai_heading_path, required=False)
 	except MdaiError as exc:
 		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: {exc}") from None
 	if section is None:
-		raise ValueError(f"{name!r} names no `@Heading Hook` on the `@Spec` of {stem!r}")
+		raise ValueError(f"{name!r} names no `@Heading Hook` on the `@Promise Facet` of {stem!r}")
 
 
 # The first line must contain only the `@Concept Reference` of the `@Heading Hook`.
@@ -96,19 +96,19 @@ def _read_files(_root: Path, *, shared_files: dict[str, bytes] | None = None) ->
 	return files
 
 
-def _shared_specs(provider: str, *, commit: str, root: Path | None) -> list[tuple[str, str, str]]:
+def _shared_promise_facets(provider: str, *, commit: str, root: Path | None) -> list[tuple[str, str, str]]:
 	# The provider's own title and every consumer's reference name the
 	# provider. Search that commit alone, even while its files are being edited.
 	files = []
 	for path in version_control_py_module.paths_containing(
 		provider, commit=commit, root=root, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/*{MDAI_SUFFIX}"
 	):
-		spec = Path(path)
-		if spec.stem == spec.parent.name and not py_lib_py_module.is_artifact_path(path):
+		promise_facet = Path(path)
+		if promise_facet.stem == promise_facet.parent.name and not py_lib_py_module.is_artifact_path(path):
 			text = version_control_py_module.text_at(path, commit=commit, root=root)
 			if text is None:
 				raise RuntimeError(f"Could not read {path} at {commit}")
-			files.append((spec.stem, path, text))
+			files.append((promise_facet.stem, path, text))
 	return files
 
 
@@ -128,14 +128,14 @@ def one_scan(*, shared_files: dict[str, bytes] | None = None) -> Iterator[None]:
 			_read.reset(token)
 
 
-def collect(heading_hook: str, *, shared_specs_at: str | None = None, root: Path | None = None) -> list[dict]:
+def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None, root: Path | None = None) -> list[dict]:
 	hook = _hook_reference(heading_hook)
 	mention = f"@{hook[0]}"
 	sections: list[dict] = []
 	files = (
 		_read.get()(py_bootstrap.GROVE_FOLDER_ROOT)
-		if shared_specs_at is None
-		else _shared_specs(hook[0], commit=shared_specs_at, root=root)
+		if shared_promise_facets_at is None
+		else _shared_promise_facets(hook[0], commit=shared_promise_facets_at, root=root)
 	)
 	_check_provider(hook, files=files)
 	for concept, path, text in files:
@@ -181,7 +181,7 @@ class Hook:
 	respond: Callable[[dict, object], object]
 	on_error: Literal["warn", "fail"]
 	problem: Callable[[object], str | None] | None = None
-	shared_specs_at: Callable[[object], str] | None = None
+	shared_promise_facets_at: Callable[[object], str] | None = None
 	root: Path | None = None
 
 	def __post_init__(self) -> None:
@@ -200,10 +200,12 @@ class Hook:
 
 	def _responses(self, *, result: object = None, gather: bool = False) -> list[Response]:
 		try:
-			if self.shared_specs_at is None:
+			if self.shared_promise_facets_at is None:
 				sections = collect(self.reference)
 			else:
-				sections = collect(self.reference, shared_specs_at=self.shared_specs_at(result), root=self.root)
+				sections = collect(
+					self.reference, shared_promise_facets_at=self.shared_promise_facets_at(result), root=self.root
+				)
 		except Exception as exc:
 			return [Response(reference=self.reference, section=None, status=self.on_error, error=_message(exc))]
 

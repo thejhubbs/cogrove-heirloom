@@ -2,7 +2,11 @@ import * as vscode from "vscode";
 import type { GateTier, GateView } from "quality_gate_ts_module";
 
 export interface StatusBar extends vscode.Disposable {
-	show(state: { groveFolderRoot: string | undefined; view: GateView | undefined; running: GateTier[] }): void;
+	show({ groveFolderRoot, view, running }: {
+		groveFolderRoot: string | undefined;
+		view: GateView | undefined;
+		running: GateTier[];
+	}): void;
 }
 
 export function registerStatusBar({

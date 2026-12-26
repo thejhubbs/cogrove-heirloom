@@ -85,6 +85,6 @@ Derived from Capture, with the reasoning that came with it.
 
 ---
 
-## Promise
+## `@Promise`
 
 Work `@The User` asks to keep will be written down on a new or existing card. Discoveries by an `@Agent` will be kept when they meet `@Backlog Item Standard - Filing Threshold`. Whoever takes up the work later will be able to start from the card alone.

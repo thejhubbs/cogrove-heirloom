@@ -38,7 +38,7 @@ Callers read an `@Executable Wrapper`, such as a `@Py Script Wrapper` or a `@Py 
 
 ### `@Py Gate` Covers All of It
 
-As the `@Quality Gate` `@Instance` for Python, `@Py Gate` applies the same checks to Python code in every `@Cultivar` and covers each new file as soon as it exists.
+As the `@Quality Gate` `@Instance` for Python, `@Py Gate` applies the same checks to Python code in every `@Cultivar` and covers each new file as soon as it is committed.
 
 #### `@Py Module Test`
 

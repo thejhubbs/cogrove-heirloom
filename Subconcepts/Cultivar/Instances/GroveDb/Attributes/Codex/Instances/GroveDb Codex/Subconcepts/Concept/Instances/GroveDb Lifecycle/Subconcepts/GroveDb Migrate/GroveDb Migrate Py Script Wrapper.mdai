@@ -1,0 +1,29 @@
+# GroveDb Migrate Py Script Wrapper
+
+Migrate every `@Database Table` to match its `@GroveDb Table`, keeping every row.
+
+---
+
+## Use
+
+```
+pycli grovedb_migrate_py_script
+```
+
+---
+
+## Returns
+
+JSON on stdout.
+
+### migrate
+
+`{"database_tables": {"<database_table>": {"status": "...", "added": [...], "dropped": [...], "retyped": [...], "unique_changed": [...], "default_changed": [...], "made_strict": false}}, "undeclared_database_tables": [...], "possible_renames": [{"database_table": "...", "renamed_from": "..."}], "snapshot": "..." | null}`
+
+---
+
+## Invocation
+
+```
+pycli grovedb_migrate_py_script
+```

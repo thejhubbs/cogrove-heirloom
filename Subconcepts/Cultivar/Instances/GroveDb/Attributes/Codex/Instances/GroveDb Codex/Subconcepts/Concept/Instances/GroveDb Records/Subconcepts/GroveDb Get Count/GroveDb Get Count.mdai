@@ -1,0 +1,5 @@
+# GroveDb Get Count
+
+Count rows in a `@Database Table` matching an optional filter.
+
+---
