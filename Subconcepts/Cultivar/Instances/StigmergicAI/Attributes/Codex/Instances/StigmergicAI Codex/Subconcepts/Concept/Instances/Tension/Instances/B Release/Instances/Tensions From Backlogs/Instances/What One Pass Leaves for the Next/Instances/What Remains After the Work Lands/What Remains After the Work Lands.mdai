@@ -4,40 +4,72 @@ Which findings and decisions still belong on the card when `@Version Control` ca
 
 ---
 
-## Knowledge
+## Overview
 
-`@Work Task - Current State` stays as written once the work lands. `@Backlog Item - Promises` lets the next reader start from what is known today. Keeping an open card up to date is part of tending it.
+### Researched Status
 
-At `942e079a` the card about generated indexes still said that `scan_system_probe_records` dropped the text it read. Its list of readers of `tsconfig.paths.json` still left out the TypeScript check. Every name resolved.
+Checked both readers of a duplicate name
 
-At `362e18c0` the scan could already keep the text. At `83037935` the TypeScript check copied the committed map beside the compiler settings. One change had answered part of the question on the card. The other had given the author of the map another reader to account for.
+### Understanding Status
 
-`@Prepare an Agent` and `@Py Module - Resolver` both need a name to stay with its text. A move during a call tests that `@Promise` in either reader. What else should the next reader carry over?
+The work can explain a choice as well as show the result.
 
----
+### Plan Status
 
-## Simplicity
+A decision to test
 
-At `942e079a`, two entries for one name in the Python index stopped startup. With one entry and a second copy on disk, Python took the indexed file.
+### Work Status
 
-`@Py Module - Resolver` now refuses a duplicate when someone imports that name. The old code cannot tell us why we waited until import. In a trial, refusing all duplicates at startup let one extra file stop even `@System Probe`. Waiting let other imports run and the fast `@Quality Gate` name the duplicate.
+Investigating
 
----
+### Status Holds Until
 
-## Impact
-
-We could trace the TypeScript task without opening either Python index. In a trial at `942e079a`, we simulated a commit missing only `tsconfig.paths.json`. `_tsc_findings` raised `FileNotFoundError` before `tsc` ran. Writing a local map before the check would still leave the check looking for the committed copy.
-
-The TypeScript writer has to reject a duplicate before it replaces the map. A JSON object would keep only one path for the name. The check has to come earlier here than it does in Python.
+Set aside `@Nuanced Commit Collisions - The Collision - 6b. Two Writers for the Editor Map`. Can a reader tell from the work alone what would warrant reconsidering the choice of one map per copy?
 
 ---
 
-## Reach
+## Missing `@Promise`
 
-On `@Dev Branch`, `a251089e` replaced an earlier task on `A The System Is Its Last Commit.mdai` with the work still open. The old account survives at `a251089e^`.
+---
 
-At `ee1cf47b`, the card on the `@Linter` described moving a TypeScript file. `@Nuanced Commit Collisions - Truths - 1. A Tracked Save - 1a. Feedback Before a Commit` keeps the part that matters for `@Ts Gate Py Module Wrapper - checks - typecheck`. A saved move gives the editor and the check two different paths for the same name.
+## Truths
 
-Follow the same check from `@Nuanced Commit Collisions - The Collision - 6b. Two Writers for the Editor Map`. The original trial passed before `83037935`. Until the card moved, a reader could have taken that trial as evidence for a check that had since changed.
+### The Earlier Test
 
-Once a finished task leaves the card, which of its findings or decisions still change what someone should do about the work that remains?
+A reader checking a trial needs to know which work the trial tested. `@Work Task - Current State` keeps the account of what stood before the change. At `a251089e` a finished task left `A The System Is Its Last Commit.mdai`. A reader can still find the task at `a251089e^`.
+
+### The Work Ahead
+
+A reader taking up unfinished work needs an account that holds today. A change elsewhere in the `@Grove` can settle part of the question or bring another reader into the case.
+
+---
+
+## The Collision
+
+### A Trial Outlived Its Result
+
+At `942e079a` the card about generated indexes still said that `scan_system_probe_records` dropped the text it read. At `362e18c0` the scan could already keep the text. Every name on the card resolved.
+
+An early trial of a local TypeScript map had passed. At `83037935` the TypeScript check began copying the committed map beside the compiler settings. The card still left the check off its list of readers. In a trial at `942e079a` we left only `tsconfig.paths.json` out of the commit. `_tsc_findings` raised `FileNotFoundError` before the compiler ran.
+
+Today `@Ts Gate Py Module Wrapper - checks - typecheck` builds its own map. The saved move on the `@Linter` card at `ee1cf47b` still matters under `@Nuanced Commit Collisions - Truths - 1. A Tracked Save - 1a. Feedback Before a Commit`. The editor and the check can use different paths for the same name.
+
+### A Reason the Work Can Give
+
+At `942e079a` two entries for one name in the Python index stopped startup. With one entry and a second copy on disk, Python took the indexed file. In a trial, refusing every duplicate at startup let one extra file stop even `@System Probe`.
+
+The comment in `_ModuleFinder.find_spec` in `py_bootstrap.py` gives the reason for waiting until import. Other imports can still run the checks that explain the collision. `test_only_the_ambiguous_import_fails` in `@Py CLI Py Module Test` tries both an unrelated name and the disputed one.
+
+Would the same reasoning let the editor wait until someone imports a TypeScript module? JSON can hold both paths in a list. `@Ts Module - Resolver` gives each name a single path. By the time the editor reads a replacement map with one of the paths, the writer has already chosen between the files.
+
+At `3418ecfb` we gave `@Ts Module Py Module Wrapper - write_tsconfig_paths` a second file with the same name. The writer reported both paths and left the earlier map byte for byte intact. `test_a_collision_reports_both_paths_and_preserves_the_map` in `@Ts Module Py Module Test` keeps the case.
+
+What would a reader of `@What One Pass Leaves for the Next` lose if the account of the duplicate on this card gave way to the tests and the reason beside the code?
+
+---
+
+## Checks
+
+Pause a call and move a file. `@Prepare an Agent - The Bundle` and `@Py Module - Resolver` both need the name to stay with its text. Which part of the first trial would help someone check the second?
+
+Try the same question about the editor map. Compare what the tests tell the reader with what `@The User` chose to live with under `@Nuanced Commit Collisions - The Collision - 6b. Two Writers for the Editor Map`. Which part of the decision would a reader still need if the card went away?
