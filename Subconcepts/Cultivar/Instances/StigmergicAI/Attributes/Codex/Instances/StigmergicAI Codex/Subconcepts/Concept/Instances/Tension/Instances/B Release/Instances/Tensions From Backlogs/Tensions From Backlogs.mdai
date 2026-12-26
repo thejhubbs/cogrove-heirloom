@@ -16,7 +16,7 @@ Moderate
 
 ### Plan Status
 
-`@Create a Tension` tried on a root card. `@Review a Tension` tried on two children.
+`@Create a Tension` tried on a root card. `@Review a Tension` tried on a parent and its children.
 
 ### Work Status
 
@@ -106,7 +106,7 @@ At `3d4fb15d` a reviewer given only the call in `@Review a Tension Skill Wrapper
 
 `@Direction Is Undervalued` asks how the `@Charter` and `@Grove Maturity` should guide the choice of work. Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` will the next reader still need?
 
-`@Names on a Tension Card` asks what a name still means when the work changes.
+`@Team Accountability and Awareness` asks whose work a decision on an inherited card governs.
 
 `@Work Tasks Outside the Backlog` shows where the `@New Cultivar Form` still uses `@Work Task` even if the backlog goes. Does a plan on a card need the same detail?
 

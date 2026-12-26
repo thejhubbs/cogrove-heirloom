@@ -29,7 +29,7 @@ Deferred to `@Grove Maturity - Alpha`
 - Revisit `#### 1a. Feedback Before a Commit` at `@Grove Maturity - Alpha` or sooner if waiting holds up an author.
 - `#### 1b. Committing a Repair` lies outside `@Grove Maturity - Pre-Alpha`.
 - Check `### 4d. A Python Minimum That Names a Patch` when a declaration needs one.
-- Try `### 8a. A Job Started by the Operating System` on `@Mac OS`.
+- Try `### 7a. A Job Started by the Operating System` on `@Mac OS`.
 
 Revisit sooner if a draft directs ordinary work, a call changes versions midway or a new call misses a commit in its copy. Look also for an author's choice we cannot recover, a job that cannot wait or a collision that regularly takes an `@Agent` away from the work.
 
@@ -147,15 +147,11 @@ At `63bf6684` we moved `CoGrove IDE Index Ts Module.ts` on disk. `pycli system_p
 
 `@The User` chose one local map per copy so the TypeScript tools can all use their usual settings. `@Ts Gate Py Module Wrapper - checks - typecheck` builds a map from the names in its own copy. Revisit if a stale map regularly misleads an author or the compiler can ask code to resolve a name.
 
-### 7. Whose Decision Travels
-
-`@Create a Grove - Steps - Source Commit` carries the cards into the new application. A link to `@The User` still resolves. If another application inherits `@Quality Gate Concurrency - Overview - Status Holds Until`, will its reader know that the owner of the `@Heirloom` deferred even planning?
-
-### 8. An Earlier Launcher
+### 7. An Earlier Launcher
 
 In a test copy updated to `05996fbe`, the launcher from `v0.3` ran a line saved only in `py_entry.py` and took a saved default. The new launcher kept the committed default. Check for an earlier caller if a draft takes effect after an update here. `@Installing and Setting Up an Orchard and Its Groves - The Collision - Before the First Clone` concerns a fresh installation.
 
-### 8a. A Job Started by the Operating System
+### 7a. A Job Started by the Operating System
 
 On `@WSL OS`, the installed launcher and editor agreed. An `@Operating System Timer` keeps the line it was given. Under `@Py CLI - Install`, check each destination before replacing a launcher they share. On `@Mac OS` the check under `launchd` remains open. Does each job take the latest commit when it starts? Does a running service pick up the change on restart?
 
