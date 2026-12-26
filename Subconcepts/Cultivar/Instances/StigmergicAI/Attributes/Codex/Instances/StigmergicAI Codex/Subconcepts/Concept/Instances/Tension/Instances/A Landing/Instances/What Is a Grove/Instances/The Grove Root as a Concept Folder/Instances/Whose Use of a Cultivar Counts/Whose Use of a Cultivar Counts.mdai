@@ -1,6 +1,6 @@
 # Whose Use of a Cultivar Counts
 
-When the application names a `@Cultivar`, who has taken on a dependency?
+A `@Cultivar` can name its application and still leave someone taking the package away unaware of what will break.
 
 ---
 
@@ -12,11 +12,11 @@ Very high
 
 ### Understanding Status
 
-Moderate
+Both directions tested
 
 ### Plan Status
 
-Alternatives to test
+Compare the warning with the move
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Take a package that names the application into another `@Grove`. Which use has to travel with it, and how could a reader tell before the move?
+Take a package written for one application and a package intended to travel. Would either author want to hear before a move that the package names the application?
 
 ---
 
@@ -46,20 +46,22 @@ Under `@Grove Standard - Hierarchy - Content` the purpose of one application can
 
 ## The Collision
 
-In memory we added a `@Concept Reference` to `@DaySteward` in `Heirloom Grove.mdai`. The declared use check in `@CoGrove Gate` asked for `@DaySteward` under Uses on `@CoGrove`. No file inside that package had changed.
+### Recipe Book Names Kitchen
 
-`@Grove - Assets Table - Application` gives the application file to `@Grove`. That puts the use on the package that defines what every `@Grove` is. Here `@CoGrove` already uses `@StigmergicAI`, which uses `@DaySteward`. How much difference would the extra declaration make?
+At `3c6fcd8a` we tried a new `@Cultivar` called Kitchen that nobody else used. A link to Kitchen from the `@Promise Facet` of the application made `@CoGrove Gate` ask `@CoGrove` to declare Kitchen. The application files were `@Asset`s of `@Grove`.
 
-We supplied a new `@Cultivar` called Kitchen that nobody else used. Naming Kitchen in the application gave the same finding. A link from Kitchen back to `Heirloom Grove` counted as a use of `@CoGrove`, which Kitchen already declared. A reader following those declarations would bring Kitchen along with `@CoGrove` and have no warning that Kitchen relies on this particular application.
+With `@The Grove Root as a Concept Folder`, Recipe Book can use Kitchen while Sheet Music takes the same `@CoGrove` without Kitchen. Remove Kitchen from Recipe Book and `@Mdai Linter` reports the broken link in `Recipe Book.mdai`. If Kitchen itself uses `@DaySteward` without declaring it, `@CoGrove Gate` still points to Kitchen.
 
-We passed the same links to the check with the file classified as the application's own `@Promise Facet` and no owning `@Cultivar`. Neither direction raised a finding. `@CoGrove Gate Py Module` skips files with no package when it checks uses and when it looks up the owner of a name.
+### Kitchen Names Recipe Book
 
-Does the application owe the same account of its uses as a package? What can `@The Grove Root as a Concept Folder` promise a reader taking a package away if that package relies on the name of the application it came from?
+We tried the reverse link in the supplied files. Kitchen could name Recipe Book. We then took the very same Kitchen into Sheet Music. `@Mdai Linter` pointed to `Kitchen.mdai` and named the missing Recipe Book.
+
+The existing checks tell the reader after the move. A declaration under `@Cultivar - Uses` would tell the reader which other package to bring, but no other package supplies the name Recipe Book. When would the reader need to know before the move?
 
 ---
 
 ## Plan
 
-Try a `@Grove` that uses Kitchen and another that leaves it out. Let both carry the same `@CoGrove` files. Compare what we can tell from the packages present with what we need to know about the `@Promise`s that depend on them.
+Compare Kitchen written just for Recipe Book with a Kitchen meant to travel. Would a check when taking a package away give the reader what they need? In the shared files at `3c6fcd8a` we found no marked link from a package back to the application or its `@Charter`.
 
-Then let a portable package link to the application by name. Plant a new application with a different name. Would that use still make sense there? Compare a package written for just one application. The test for either answer is what the reader can know before moving the package.
+`@What the Caller Needs to Say` asks a separate question about the prose at a call. Requiring more declarations would leave the same instructions in both places.

@@ -50,7 +50,7 @@ Under `@Grove - Name`, a `@Work Grove` called `pocket` and its `@Grove - Primary
 
 Open `pocket/Heirloom Grove.mdai`. Whose `@Promise Facet` is it?
 
-In `@The Grove Root as a Concept Folder`, `@System Probe` finds the file and assigns it to `@Grove`, the `@Concept` that describes every `@Grove`. It finds no `@Concept` named `Heirloom Grove`.
+Under `@Grove Standard - Named Files`, `@System Probe` gives that file to `Heirloom Grove`, the particular `@Instance` of `@Grove`. The `@Work Grove` and its `@Grove - Primary` can supply different texts for that same name.
 
 The code running in `pocket` has its own copy of `Heirloom Grove.mdai` under `@Grove - Cache`. Open that file in the editor and ask for the `@Quality Gate`. The check runs in `pocket`.
 
@@ -62,7 +62,7 @@ All three folders hold `Heirloom Grove.mdai`. How can `@The System` recognize on
 
 Try answering three questions separately.
 
-1. Which application does the file describe? `@The Grove Root as a Concept Folder` asks how to recognize its `@Promise Facet`, `@Grove Charter` and other `@Facet`s together.
+1. Which application does the file describe? In `@The Grove Root as a Concept Folder` the `@Promise Facet`, `@Charter` and `@Narrative` all name the same application.
 2. Which copy did we choose? `@Py CLI - Grove Resolution` stops at the nearest `@Version Control Worktree`. The temporary copy of the code belongs to the worktree that holds it.
 3. Which version runs? Under `@The System - Promises - When a Change Takes Effect`, the latest commit in that copy supplies the instructions when a call starts.
 

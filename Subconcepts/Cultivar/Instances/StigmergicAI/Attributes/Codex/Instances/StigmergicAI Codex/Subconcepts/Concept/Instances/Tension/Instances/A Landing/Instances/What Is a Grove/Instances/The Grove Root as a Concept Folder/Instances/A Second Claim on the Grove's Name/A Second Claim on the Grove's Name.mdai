@@ -20,11 +20,11 @@ Failure case ready
 
 ### Work Status
 
-Investigating
+Held for discussion
 
 ### Status Holds Until
 
-Make the duplicate fail the `@Quality Gate` with both paths visible. Try the same change against two tools that each require a `package.json`.
+`@The User` asked to discuss the two readers before changing either. When a name has two targets, should the editor open one, offer both or wait for a rename?
 
 ---
 
@@ -54,9 +54,9 @@ At `6022c8d5` we repeated the addition with the shared files and the named stubs
 
 With two claims on `Heirloom Grove`, `@Mdai File Py Module` stopped reporting a link to a missing `@Mdai Heading` on the application. It left the duplicate to `@Concept Reference Py Module Wrapper - stem_collisions`. Both that check and the editor skip `@Asset`s.
 
-We presented the root file as a `@Promise Facet` with no owning `@Cultivar`. The Python check tried to sort the absent owner alongside a name and raised `TypeError`. `@CoGrove IDE Index Ts Module` reported both paths. Reversing the order changed which file `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - lookup` returned.
+With `@The Grove Root as a Concept Folder` the files belong to the application. We tried each duplicate against that classification. `@Concept Reference Py Module Wrapper - stem_collisions` tried to sort the absent `@Cultivar` alongside a name and raised `TypeError`. `@CoGrove IDE Index Ts Module` reported both paths. Reversing the order changed which file `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - lookup` returned.
 
-When `@The Grove Root as a Concept Folder` makes the conflict visible, what should a reader be able to open by name alone?
+The pathname still tells us which file to read. What should a reader be able to open by name alone?
 
 ---
 
@@ -64,6 +64,6 @@ When `@The Grove Root as a Concept Folder` makes the conflict visible, what shou
 
 Give the editor the two claims in either order. Ask for the name alone. Does the reader see both paths before either one opens? The `@Quality Gate` should flag both even if no link uses the name yet.
 
-Remove the duplicate and repeat the broken link test. Save a new `@Narrative` at the root with the editor already open. Does the index learn its name? Both the save filter and the file watcher in `@CoGrove IDE Grove Root Ts Module` look under `Subconcepts/Cultivar/Instances/`.
+Remove the duplicate and repeat the broken link test. `@CoGrove IDE Grove Root Ts Module Test` checks that a save of a new `@Narrative` at the root refreshes the index.
 
 Keep the separate `package.json` files throughout. A second claim on the same path must still fail.

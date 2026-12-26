@@ -54,7 +54,7 @@ Try a folder the tools already agree is an `@Instance`. Asking for `@Promise Fac
 
 In contrast, asking for the `@Instance`s of `@What Is a Grove` finds `@The Grove Root as a Concept Folder` directly. This time the path goes straight from one card through `Instances/` to another.
 
-Giving the root a `@System Probe - Record` would leave the parent on every package unchanged. When a reader asks for the children of an `@Instance`, which steps can they follow through the definition and which must they follow in that particular folder?
+The root now has its own `@System Probe - Record`. Every package still has `@Cultivar` as its parent. When a reader asks for the children of an `@Instance`, which steps can they follow through the definition and which must they follow in that particular folder?
 
 ---
 
