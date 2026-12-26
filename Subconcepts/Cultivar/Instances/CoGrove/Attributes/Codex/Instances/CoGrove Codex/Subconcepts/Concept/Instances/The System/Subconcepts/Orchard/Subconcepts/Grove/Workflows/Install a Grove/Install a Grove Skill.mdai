@@ -70,7 +70,7 @@ Once nothing is left that needs nobody, put all that this install needs from `@T
 
 A password, a browser, a permission window, or a value only they hold, such as their name. Give them the `@Command - Line` that does it. For the name and email each commit carries, use `@Version Control - From a Terminal`.
 
-In an `@Heirloom` (`@Orchard - Place`), which `@Heirloom - Channel` it follows: the `@Main Branch` for each `@Release`, or the `@Staging Branch` for each `@Landing`. Say which `@Version Control Branch` it is on now, and recommend the `@Main Branch` unless they want work before it is released. A fresh clone is on the `@Main Branch`.
+For a serving `@Heirloom`, keep the `@Heirloom - Channel` chosen under `### Bring the Settings`. If the choice is open, say which `@Version Control Branch` the `@Heirloom` is on now. Recommend the `@Main Branch` for each `@Release` unless `@The User` wants each `@Landing` on the `@Staging Branch` before release.
 
 #### `@Example Block`
 

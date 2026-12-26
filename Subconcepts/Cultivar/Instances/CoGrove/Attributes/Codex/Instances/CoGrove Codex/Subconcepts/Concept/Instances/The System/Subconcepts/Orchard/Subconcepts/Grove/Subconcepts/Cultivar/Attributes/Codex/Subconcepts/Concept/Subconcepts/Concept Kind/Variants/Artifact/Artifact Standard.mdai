@@ -20,15 +20,13 @@ When a setting needs a secret such as a password, keep the value in `@Env File`.
 
 ## `@Concept Reference`
 
-A 1:1 `@Artifact` can have a `@Concept Reference` in a shared file.
-
-A 1:M `@Artifact` can have a `@Concept Reference` in another `@Artifact`.
+An `@Artifact` can name another `@Artifact` by `@Concept Reference`. A shared file can name a 1:1 `@Artifact` because the parent supplies the name.
 
 ---
 
 ## Shape
 
-If it needs to hold a shape, a parent says what the `@Artifact` is for and what shape it takes. The shape is a `@File Template` of the parent, and its Format block is titled `<Concept> Artifact`, which is how `@Stub Artifacts` finds the `@Artifact`.
+The parent says what the `@Artifact` is for and gives any required shape in its `@File Template`. When the Format block names the file `<Concept> Artifact`, `@Stub Artifacts` can find it. A placeholder for a name leaves the choice to the author.
 
 ---
 
@@ -42,7 +40,6 @@ Until it is filled or stubbed, a `@Concept Reference` to it is broken. That is t
 
 ## Naming Convention
 
-A 1:1 `@Artifact` is `<Concept> Artifact`. 
-The name of a 1:M `@Artifact` is custom. 
+A 1:1 `@Artifact` is `<Concept> Artifact`. The name of a 1:M `@Artifact` is custom.
 
 The file of an `@Artifact` goes at `<Parent>/Artifacts/<Name>/<Name>.mdai`. The parent of a 1:1 `@Artifact` is the `@Concept` its name carries.
