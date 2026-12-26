@@ -1,0 +1,71 @@
+# A Name for What a Concept Promises
+
+What would a writer put in a `@Spec` on the strength of the name alone?
+
+---
+
+## Overview
+
+### Researched Status
+
+`@The User` has had to explain the name repeatedly.
+
+### Understanding Status
+
+The distinction between a promise and a rule is clear. How much can the name convey on its own?
+
+### Plan Status
+
+A comparison to try.
+
+### Work Status
+
+Open
+
+### Status Holds Until
+
+See where a writer meeting each name for the first time puts the rule about chapter numbers.
+
+---
+
+## Missing Promise
+
+The name of the `@Facet` leads a writer to ask what someone can count on from the `@Concept`, however the work is carried out.
+
+### Decision
+
+`@The User` wants the file to keep the plain name of the `@Concept` and its place as the highest authority on the whole. Under `@Facet Standard - Filename Convention`, a reader opens `Book.mdai` to find out what a `@<Book>` is.
+
+---
+
+## Truths
+
+### What the Reader Is Owed
+
+A `@<Book>` carries what the author wrote to the reader, whole and as written. Every printing owes the reader the last chapter.
+
+### What the Reader Got
+
+The printing in `@Spec Digest - The Promise Is Judged as a Promise - A True Statement Is Not Yet a Promise` leaves out the last chapter. The reader still has a `@<Book>` and has good reason to complain. We learn what a `@Concept` is both from what it promises and from what it actually does.
+
+---
+
+## The Collision
+
+`@The User` keeps having to explain that `@Spec` means what the `@Concept` promises `@The System`. Under `@Name Is Identity - Accurate Naming`, needing that explanation over and over is reason to question the name.
+
+“Each chapter is numbered, so a reader finds their place again.” Both halves sound at home in a specification. Under `@Standard Standard - Promise and Rule`, the chapter numbers belong in the `@Standard`. The reader can still find their place if the chapters have titles instead. What belongs in the `@Spec` is that the reader can find their place again.
+
+`@The User` favors `Promise` because the name leads straight to the question in `@Spec Standard - Content`, “What does it promise?”
+
+A `@Standard` holds rules. We have an ordinary word for the whole and another for each part. Ask about the promise of `@CoGrove` and the answer under `@CoGrove - Promises` gives several promises. `@The User` would sooner use the same word for both than introduce a term like `Contract` just to tell them apart.
+
+How well would `Promise` serve `@Name Is Identity - Distinctive Naming`? When does the shared word help a reader recognize the same idea at work, and when does it leave them unsure which file to open?
+
+---
+
+## Checks
+
+Give one writer the sentence about chapter numbers and the names `Spec` and `Standard`. Give another the same sentence with `Promise` and `Standard`. What would each put in `Book.mdai` and `Book Standard.mdai`? What would each change if the publisher switched to chapter titles?
+
+Try “Read the promise of `@Review a Contribution`.” Under `@Review a Contribution - Promise`, `@The User` can accept good work from a stranger. Under `@Review a Contribution Skill Wrapper - Promise`, whoever reviews the work will understand it before any of it runs here. How would a writer send the reader to the whole file, to one promise in it or to what the `@Skill` promises its caller?
