@@ -48,7 +48,7 @@ A `@<Book>` carries what the author wrote to the reader, whole and as written. E
 
 ### What the Reader Got
 
-The printing in `@Spec Digest - The Promise Is Judged as a Promise - A True Statement Is Not Yet a Promise` leaves out the last chapter. The reader still has a `@<Book>` and has good reason to complain. We learn what a `@Concept` is both from what it promises and from what it actually does.
+The printing in `@Promise Facet Digest - The Promise Is Judged as a Promise - A True Statement Is Not Yet a Promise` leaves out the last chapter. The reader still has a `@<Book>` and has good reason to complain. We learn what a `@Concept` is both from what it promises and from what it actually does.
 
 ---
 
@@ -68,7 +68,7 @@ Try “Read the promise of `@Review a Contribution`.” Under `@Review a Contrib
 
 ### What Followed the Rename
 
-In a `@Trial Work Grove` planted at `d12c1a57`, `@Rename a Concept Py Script Wrapper` moved the folder and the files for `@Spec`, `@Spec Standard` and `@Spec Digest`. The script rewrote 392 links in 138 files, including 73 links in Python. No `@Concept - Programmatic Name` changed. All 500 files that played the `@Spec` carried the name of their own `@Concept` alone. None needed a new suffix.
+In a `@Trial Work Grove` planted at `d12c1a57`, `@Rename a Concept Py Script Wrapper` moved the folder and the files for `@Spec`, `@Spec Standard` and `@Promise Facet Digest`. The script rewrote 392 links in 138 files, including 73 links in Python. No `@Concept - Programmatic Name` changed. All 500 files that played the `@Spec` carried the name of their own `@Concept` alone. None needed a new suffix.
 
 Every fast check passed. Yet `@System Probe` accepted `--facet promise_facet` and found nothing. The old `--facet spec` still found all 500. Asking `@Concept Py Module Wrapper - Concept - parse` for the new role on `@Review a Contribution` sent it looking for `Review a Contribution Promise Facet.mdai`.
 
@@ -90,7 +90,7 @@ The new filter found 501 files. Asking by name alone and asking explicitly for `
 
 ### What Every Promise Has in Common
 
-Try “A promise says what someone is entitled to count on, even when the work falls short.” Use the last chapter to show how a reader can tell whether the promise was kept. Bring the test of how a promise could be broken from `@Spec Digest - Writing a Promise` to that example. Keep the judgment of whether a promise is worth making separate from the judgment of whether the work keeps it.
+Try “A promise says what someone is entitled to count on, even when the work falls short.” Use the last chapter to show how a reader can tell whether the promise was kept. Bring the test of how a promise could be broken from `@Promise Facet Digest - Writing a Promise` to that example. Keep the judgment of whether a promise is worth making separate from the judgment of whether the work keeps it.
 
 Try the definition on `@External System Wrapper - Support`. Where the promise is to try, an outside refusal can leave it fully kept. Under `@Tension - The Missing Promise`, the reader may still be working out what anyone ought to promise. What would turn that proposal into a commitment?
 
@@ -98,7 +98,7 @@ Try the definition on `@External System Wrapper - Support`. Where the promise is
 
 The `Promise Facet` would say what the whole `@Concept` promises `@The System` and `@The User`. Keep the authority of the file, its definition, the parts it names and the tags it carries together. Revisit “identity in full” in `@Spec Standard - Content` against the printing with the missing chapter.
 
-Follow the links to `@Spec - Role` from `@Executable Wrapper - Promise` and `@Facet Digest`. An `@Executable Wrapper` can make a promise to its caller without becoming the highest authority on the whole. Follow the links to `@Spec Digest` again after moving the shared example. A reviewer judging a promise may need a different file from a writer naming a part.
+Follow the links to `@Spec - Role` from `@Executable Wrapper - Promise` and `@Facet Digest`. An `@Executable Wrapper` can make a promise to its caller without becoming the highest authority on the whole. Follow the links to `@Promise Facet Digest` again after moving the shared example. A reviewer judging a promise may need a different file from a writer naming a part.
 
 ### What Has to Work Together
 
