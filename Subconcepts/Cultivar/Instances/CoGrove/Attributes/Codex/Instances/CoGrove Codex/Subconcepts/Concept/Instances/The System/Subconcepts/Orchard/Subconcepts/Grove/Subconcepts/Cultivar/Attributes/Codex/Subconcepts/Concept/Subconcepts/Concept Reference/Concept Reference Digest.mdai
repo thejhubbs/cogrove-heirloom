@@ -4,6 +4,8 @@
 
 ## Placeholder
 
+If a proposed name should become a link, write it as `` `@<Proposed Concept>` ``. When a file takes that name, `@Mdai Linter` flags the placeholder.
+
 ### `@Example Block`
 
 #### Bad

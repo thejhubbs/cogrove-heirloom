@@ -16,7 +16,7 @@ Moderate
 
 ### Plan Status
 
-`@Create a Tension` tried on a root card. `@Review a Tension` ready to try.
+`@Create a Tension` tried on a root card. `@Review a Tension` tried on two children.
 
 ### Work Status
 
@@ -98,13 +98,15 @@ Try again with a system the design can do without. Under `@Tension Standard - On
 
 ### What One Pass Can Settle
 
-Try the call in `@Review a Tension Skill Wrapper` without suggesting what to do about the card. Where does the reviewer stop? `@What One Pass Leaves for the Next - Checks` compares what different instructions leave for the next reader.
+Given only the call in `@Review a Tension Skill Wrapper` and `@Naming a Concept Without Depending on Its Cultivar`, a reviewer explained how `@StigmergicAI` settled the question in the title. At `3d4fb15d` the reviewer kept the card for a different question already in its opening line.
+
+`@What One Pass Leaves for the Next - Checks` compares what different instructions leave for the next reader.
 
 ### What the Next Reader Needs
 
 `@Direction Is Undervalued` asks how the `@Charter` and `@Grove Maturity` should guide the choice of work. Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` will the next reader still need?
 
-`@Names on a Tension Card` asks how a reader can follow the work from either end. `@The User` allowed unchecked names so a card in `@AIC` could concern any `@Cultivar` in the `@Grove`. How can a reader starting at the affected `@Concept` find the card too?
+`@Names on a Tension Card` asks what a name still means when the work changes. Can a reader starting at the affected `@Concept` find the decision that bears on the change?
 
 `@Work Tasks Outside the Backlog` shows where the `@New Cultivar Form` still uses `@Work Task` even if the backlog goes. Does a plan on a card need the same detail?
 
