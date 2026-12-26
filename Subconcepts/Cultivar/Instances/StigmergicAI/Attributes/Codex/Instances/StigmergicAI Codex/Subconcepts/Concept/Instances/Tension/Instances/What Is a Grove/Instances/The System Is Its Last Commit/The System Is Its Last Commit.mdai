@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-When should we check that the package choices on both sides of a merge can stand together?
+When an update changes the instructions for installing what arrived, which commit should give the next instruction?
 
 ---
 
@@ -64,10 +64,6 @@ The working folder supplies the files to work on. Its latest commit when the cal
 
 ## The Collision
 
-### Two Authors Choose Packages
-
-Both authors kept Uvicorn at `0.54.0`. Resolving their combined requirements again changed it to `0.58.0`. Each commit installed exactly the version it named. How do we keep the authors' choices as we make that commit? See `@Generated Files in a Merge - Checks - What the Authors Chose`.
-
 ### When the New Instructions Take Over
 
 When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call with the new argument. We saw the same boundary when the last shared index went away. The caller that finished the merge still expected a step the new commit had removed. See `@Generated Files in a Merge - Checks - When a Declaration Goes`.
@@ -80,7 +76,7 @@ A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` bef
 
 ## Plan
 
-When both sides changed requirements or versions, try the merge in a `@Trial Work Grove`. Would that be enough for `@Grove Maturity - Pre-Alpha`? See `@Generated Files in a Merge - Plan - Which Versions Need a Choice Before the Merge Closes?`.
+Trace the first call to `@Install What Arrived` after a merge. Which instructions must the earlier caller know for the arriving commit to take over?
 
 ---
 
@@ -123,6 +119,8 @@ Reusing Caddy’s connection to the earlier server sent the next request there t
 ### What an Install Keeps
 
 Two copies of one commit once passed `@Check a Grove` with different versions of Uvicorn. Both met the range. Under `@Install Dependencies - Choosing Versions`, the author commits the exact versions with the declarations. With only 0.54.0 available, the installer that landed in `5a964873` stopped in both a `@Trial Work Grove` and an isolated `@Heirloom`. Both kept the choice of 0.58.0 and installed it when it became available.
+
+In `@Generated Files in a Merge - Checks - A Conflict Where the Authors Agree`, Uvicorn `0.54.0` and `0.58.0` both installed. Only `0.54.0` kept the choice both authors made. Under `@Grove Version Control Standard - Package Choices in a Merge`, the `@Agent` checks what the authors chose even when installation succeeds.
 
 ### One Installation Across Calls
 

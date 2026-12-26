@@ -66,6 +66,8 @@ To restore an `@Artifact`, use the `@Artifact History Py Script Wrapper - Restor
 
 Each `@Version Control Merge` goes through `@Bring Staging In`, `@Make a Landing` or `@Sync a Grove`. The `@Workflow` that starts the merge makes the merge commit. `@Make a Landing` merges each `@Staging Pull Request`.
 
+When both sides changed package requirements or versions, follow `@Grove Version Control Standard - Package Choices in a Merge` even if the preview lists no conflicts.
+
 ### A Push
 
 `@Make a Landing` pushes a `@Staging Changeset`, and `@Make a Release` pushes a `@Release`. `@Create a Remote Repository` makes the first push to a new `@Remote Repository`. `@Contribute a Landing` pushes a contribution for another `@Grove`.

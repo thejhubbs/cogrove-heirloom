@@ -22,6 +22,16 @@ Where `@The System` provides a `@Workflow` for an operation, the `@Agent` uses i
 
 ---
 
+## Package Choices in a Merge
+
+The `@Agent` compares the package requirements and versions on each side with the last shared commit. The merge keeps compatible changes and leaves other versions alone. A package can move within `node_modules/` while each caller still loads the version its author chose.
+
+At `@Grove Maturity - Pre-Alpha`, when both sides changed package requirements or versions, the `@Agent` tries the merge in a `@Trial Work Grove` first, even if `@Git` reports no conflict. If `@Bring Staging In` has already made the merge commit, the `@Agent` compares the result with both parents. In either case the `@Agent` checks that the packages install and that each affected caller loads the intended version.
+
+Where the choices cannot stand together or the merge needs a version neither author chose, the `@Agent` explains what would change and asks `@The User` to choose. An unavailable package leaves the check open and the choice in place.
+
+---
+
 ## Left Undone by a Merge
 
 `@Version Control` brings only tracked files into a `@Folder`, so a `@Version Control Merge`, a fast-forward and planting all leave the rest to be done separately.

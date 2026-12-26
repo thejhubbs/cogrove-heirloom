@@ -16,21 +16,25 @@ High
 
 ### Plan Status
 
-Proposal tested on packages
+Partially developed
 
 ### Work Status
 
-Pending
+Partially implemented
 
 ### Status Holds Until
 
-For `@Grove Maturity - Pre-Alpha`, would trying the combined package choices in a `@Trial Work Grove` be enough? What would require the merge itself to wait?
+Should a shared list of editor extensions depend on a requirement that only one copy of the `@Grove` holds?
 
 ---
 
 ## Missing Promise
 
 A merge keeps the authors' choices even when a tool wrote the file. It asks for judgment only where the changes leave a choice open.
+
+### Decision
+
+For `@Grove Maturity - Pre-Alpha`, `@The User` chose the trial under `@Grove Version Control Standard - Package Choices in a Merge`. An installation can succeed with a version neither author chose. `@The User` left an automatic check for later. Reconsider if the review regularly comes too late to preserve a choice.
 
 ---
 
@@ -48,17 +52,11 @@ Under `@Install Dependencies - Choosing Versions`, a range tells an author which
 
 ## The Collision
 
-### A Conflict Where the Authors Agree
+### Which Inputs Belong to the Result?
 
-In separate `@Trial Work Grove`s, the authors added packages in different files. `@Sync a Grove` combined the declarations and reported conflicts in `requirements.lock`, `package.json` and `package-lock.json`.
+In trials of `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, a conflict in `.vscode/extensions.json` stopped the merge.
 
-Both authors had kept Uvicorn at `0.54.0`. Resolving the combined requirements afresh brought in `0.58.0`. We tried a merge with each version. Both passed `@Install Dependencies` and `@Check a Grove`. Who chose to update Uvicorn?
-
-### A Disagreement Where the Files Merge Cleanly
-
-One author added a requirement for Uvicorn below `0.55`. The other upgraded to `0.56.0` within the original range. The requirement changed the first line of `requirements.lock`. The version changed a line near the end.
-
-`@Git` kept both. By the time `@Install What Arrived` reported the disagreement, the merge had closed. The previous installation stayed in place. A second attempt failed for the same reason. Raising just the limit to `0.57` let the same upgrade through. Neither preview listed a conflict. What would warn someone following `@Sync a Grove Standard - A Small Sync`?
+With all six indexes gone, `@Create a Grove` still made a commit for `.vscode/extensions.json` alone. The source had six recommendations with private declarations. The new `@Grove` had four from shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
 
 ---
 
@@ -66,23 +64,9 @@ One author added a requirement for Uvicorn below `0.55`. The other upgraded to `
 
 One proposal keeps a generated file in shared history when a reader needs it before the `@Grove` can run, as GitHub reads `README.md`, or when it keeps a choice the inputs leave open, as a lockfile does.
 
-### Which Versions Need a Choice Before the Merge Closes?
-
-Try `@Sync a Grove Standard - Both Sides Kept` on the choices in the file. Compare each side with the last commit they share. Keep the versions both left alone. Where one side changed a version, try that change against the combined requirements. If the authors chose different versions for the same caller, ask which to keep even when either would install.
-
-When both sides changed requirements or versions, try the merge in a `@Trial Work Grove` before bringing it onto `@Dev Branch`. Check what each caller loads. Ask before dropping a choice that still applies or taking a version neither author chose. If a package is unavailable, leave the check open.
-
-`@Make a Landing` already waits for a successful installation. Should `@Sync a Grove` and `@Bring Staging In` also wait for this check before they make a merge commit?
-
 ### How Would the Merge Know What Each Writer Owns?
 
 An `@Asset - Assets Table Section` can tell us which file a tool reads. The root `package.json` and the manifest of the editor extension have the same name. Even with the right path, what tells us which fields a tool can reproduce and which ones an author chose?
-
-### Which Inputs Belong to the Result?
-
-In trials of `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, a conflict in `.vscode/extensions.json` stopped the merge.
-
-With all six indexes gone, `@Create a Grove` still made a commit for `.vscode/extensions.json` alone. The source had six recommendations with private declarations. The new `@Grove` had four from shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
 
 ---
 
@@ -93,6 +77,18 @@ With all six indexes gone, `@Create a Grove` still made a commit for `.vscode/ex
 `@Bring Staging In` brought `f38e9142` onto `@Dev Branch` at `ea48f347`. Of the five retired indexes, the one for `@AI Worldview Tenet` had stayed the same here and went away in the merge. The indexes for `@Cultivar`, `@Router`, `@Py Module` and `@Py Script` had changed here. The merge kept those four local files. A final sync removed just those four in `d8d2f44e`.
 
 In a `@Trial Work Grove`, the earlier version of `@Sync a Grove` kept a changed `tsconfig.paths.json` when the declaration and its writer went away together. The merge had finished when the earlier caller reported `regenerate_error`. We checked both parents and removed the obsolete map with `@Commit a Writeset`. The added TypeScript file still had its name in the local map.
+
+### A Conflict Where the Authors Agree
+
+In separate `@Trial Work Grove`s, the authors added packages in different files. `@Sync a Grove` combined the declarations and reported conflicts in `requirements.lock`, `package.json` and `package-lock.json`.
+
+Both authors had kept Uvicorn at `0.54.0`. Resolving the combined requirements afresh brought in `0.58.0`. We tried a merge with each version. Both passed `@Install Dependencies` and `@Check a Grove`. Neither author had asked to update Uvicorn.
+
+### A Disagreement Where the Files Merge Cleanly
+
+One author added a requirement for Uvicorn below `0.55`. The other upgraded to `0.56.0` within the original range. The requirement changed the first line of `requirements.lock`. The version changed a line near the end.
+
+`@Git` kept both. By the time `@Install What Arrived` reported the disagreement, the merge had closed. The previous installation stayed in place. A second attempt failed for the same reason. Raising just the limit to `0.57` let the same upgrade through. Neither preview listed a conflict.
 
 ### What the Authors Chose
 
