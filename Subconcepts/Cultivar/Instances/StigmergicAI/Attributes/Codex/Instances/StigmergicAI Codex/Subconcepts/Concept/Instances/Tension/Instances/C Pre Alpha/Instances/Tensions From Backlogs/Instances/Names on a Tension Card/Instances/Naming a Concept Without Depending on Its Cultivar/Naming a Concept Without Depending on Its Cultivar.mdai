@@ -24,19 +24,11 @@ In a copy of the backlog card now called `@The System Is Its Last Commit`, chang
 
 ### Taking a Tool Away
 
-`Heirloom Grove.mdai` says an unused tool can go without breaking the rest. `@Cultivar - Uses - Use - Concept Reference` counts a checked name in prose as a use.
+`@The User` sees `@StigmergicAI` as the memory of the `@Grove`. Removing `@DaySteward` calls for work wherever that memory uses it. Each `@Cultivar` declares its own uses under `@Cultivar - Uses`. Start with the declarations, then look for what names the tool in each package.
 
-`@Record as a System Term - Earns Its Place` uses a calendar to show why adding an account with the same provider belongs in a private file. At `63bf6684`, leaving `Subconcepts/Cultivar/Instances/DaySteward/` out of the files we checked broke the link to the example and the declaration under `@StigmergicAI - Uses`. At `89adf11a`, the example in `@Whose Use of a Cultivar Counts - The Collision` added three more broken links.
+The declaration under `@StigmergicAI - Uses` tells us where to look. The checked names lead to the calendar lesson in `@Record as a System Term - Earns Its Place` and the trial in `@Whose Use of a Cultivar Counts - The Collision`.
 
-Leaving out `Subconcepts/Cultivar/Instances/Web Builder/` at either commit broke six links. One declared the use, four illustrated `@Program as a System Term` and one told a reader of `@The System Is Its Last Commit - Checks - What a Request Sees` where to check a `@Promise` about routes.
-
-With each package present, dropping just its declaration led `@CoGrove Gate` to ask for it at every remaining use. With the package and declaration gone, replacing the remaining links with plain words cleared `@Mdai Linter` and the check on declared uses.
-
-In separate test copies of `89adf11a` we tried keeping the lessons. For the calendar we made up a provider under `@Cultivar - Uses - Real Use Only` and described the earlier trial by its commit. `@Install Dependencies - Choosing Versions` still had work to do. Removing the tool removed its Python requirements. Resolving again with the same versions available dropped `icalendar`, `recurring-ical-events`, `tzdata` and `x-wr-timezone`. Installation and the fast `@Quality Gate` passed.
-
-For the web pages we removed the vocabulary entries and gave the route lesson a filename and commit. `@GroveHost Site - Depends On - Python Packages` still asked for the same libraries. Installation and the fast `@Quality Gate` passed with the original lock.
-
-`@Tension Standard - Keeping the Card - Naming the Affected Work` lets someone changing a tool find a lesson by looking up what names the tool. When the tool goes, is it enough that a reader starting from the lesson can still find the earlier work?
+At `89adf11a` we tried removing the tool in a test copy. We kept the lesson with a made-up provider and named the earlier trial by commit. Removing the calendar requirements also called for a new Python lock. Removing `@Web Builder` in another copy meant revisiting the vocabulary and the route example in `@The System Is Its Last Commit - Checks - What a Request Sees`. `@GroveHost Site - Depends On - Python Packages` still needed the same libraries. Both copies installed and passed the fast `@Quality Gate`. The detailed comparison remains at `7b1baf46`.
 
 ---
 

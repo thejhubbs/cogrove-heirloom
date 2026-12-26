@@ -20,13 +20,11 @@ Tested across calls and updates
 
 ### Work Status
 
-Commit choice settled for `@Grove Maturity - Pre-Alpha`. Open cases under `@When a Draft Changes a Call`, `@Whose Changes a Commit Keeps` and `@When a Call Starts Another`.
+Settled for `@Grove Maturity - Pre-Alpha`
 
 ### Status Holds Until
 
-Reopen if saving a draft changes the instructions `@The System` follows, a running call switches versions, or a new call misses a commit already in its copy. Saving a file changed which instructions a caller could request. `@When a Draft Changes a Call` follows the choice as far as the prompt.
-
-`@Direction Is Undervalued - Reviewing The System Is Its Last Commit` keeps the questions from the review with the decisions about what can wait.
+`@Nuanced Commit Collisions` keeps the cases from the review for `@Grove Maturity - Alpha`. Reopen this card if a draft governs work in ordinary use, a running call switches versions or a new call misses a commit already in its copy.
 
 ---
 
@@ -63,8 +61,6 @@ At `@Grove Maturity - Pre-Alpha`, `@The User` chose the trial under `@Grove Vers
 ### A Tracked Save
 
 `@The User` proposed thinking of a commit as a tracked save. Saving a file changes what the author can read. Committing the chosen files changes what the next call in that copy runs, even partway through a rename. `@Make a Landing - The Staging Branch Stays Green` asks whether the version about to land installs and passes the `@Quality Gate`.
-
-We tried `--help` across the rename of `@GroveCron Tick` on `@Dev Branch`. At `a14db72b` the earlier name worked. At `e85721ce` and `95242031` neither name was available. At `adf001da` the new name worked. We found no missed backup. For `@Direction Is Undervalued - Important Decision 2`, repeating a request for help is easy. Could a timer in the changing copy still do its work after the rename?
 
 ### One Version Throughout a Call
 
@@ -122,8 +118,6 @@ Under `@Py CLI - Dispatch`, defaults and imports come from the commit chosen at 
 
 On `@WSL OS`, the installed launcher and the editor agreed. Check that each destination can start from its commit before replacing the launcher they share. An `@Operating System Timer` keeps the line it was given. On `@Mac OS`, repeat the checks under launchd. Does each job take the latest commit when it starts? Does a service pick up a change on restart?
 
-We tried the launcher from `v0.3` on a copy updated to `05996fbe`. It ran a line we had only saved in `py_entry.py` and took the saved default. The updated launcher kept the committed default. The old launcher matters if we find one still in use here.
-
 ### Where an Import Looks
 
 Under `@Py Module - Resolver` a name and the file it loads come from the same copy. In a `@Trial Work Grove` we paused a call before its first import and moved `@Assemble Files` in one commit. The next call found the `@Py Module` and `@Py Script` at their new paths. The paused call resumed with both earlier paths. A newly planted `@Grove` could also prepare an `@Agent` after the whole folder moved.
@@ -143,16 +137,6 @@ We paused a call in a `@Trial Work Grove` after it chose its commit. We changed 
 Under `@Quality Gate - Whole Coverage`, one shared commit and one snapshot of `@Artifact History` supply the rules and the files. A `@Work Grove` keeps its snapshot until refresh.
 
 We moved `CoGrove IDE Index Ts Module.ts` and introduced a type error. The editor followed the saved path immediately. The check first reported the error at the new path on commit. Saving a correction left the finding in place.
-
-### A Symbolic Link to a Page
-
-`@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows `latest.html` to point to `index.html` beside it. We found no tracked symbolic link from `v0.3` through `05996fbe` and `89adf11a`. We committed just that link in test copies of `05996fbe` and `63bf6684`. The page reader returned the same bytes for both names.
-
-The launcher copied regular files. `@Quality Gate Py Module` tried to read every tracked path from that copy. Both tiers stopped at the missing `latest.html` before the first check. No page request was needed.
-
-At `89adf11a` we tried the same link one step at a time. While it was only on disk the fast checks passed. Committing the link stopped them. Deleting the link on disk left the page available under both names and the checks unable to start. Committing the deletion restored the verdict.
-
-At `00f54bcf`, `@The User` saw no use for a committed symbolic link at `@Grove Maturity - Pre-Alpha` and preferred to leave the rule open. If we find a use for one, can the example from `@GroveHost Site Py Module Test` get a verdict through `@Py CLI`?
 
 ### What a Request Sees
 
@@ -174,7 +158,7 @@ The same landing, `cdb4c40e`, took the editor recommendations out of shared hist
 
 From a minimum of `3.14.4`, one author lowered the requirement to `3.14.1` and another added a requirement for `3.14.3`. Both copies passed `@Check a Grove`. The merge kept `3.14.1` without a conflict. `@Install What Arrived` wrote `3.14.3` and named both files in `left_changed`. `@Make a Landing` refused the stale commit until we committed the correction.
 
-`left_changed` lists paths with uncommitted changes after installation that had none before it. `@Whose Changes a Commit Keeps - The Collision - A Draft Replaced During Installation` shows how the list can miss a change to a file already edited. When `cdb4c40e` reached `@Dev Branch`, the list included both paths of each card another author moved during the run. Compare the files before attributing a change to the installer.
+`left_changed` lists paths with uncommitted changes after installation that had none before it. `@Nuanced Commit Collisions - The Collision - 4c. A Draft Replaced During Installation` shows how the list can miss a change to a file already edited. When `cdb4c40e` reached `@Dev Branch`, the list included both paths of each card another author moved during the run. Compare the files before attributing a change to the installer.
 
 Reconsider checking before the merge if the delay costs a working copy the use of its tools. We saw no such loss in the trials.
 
@@ -203,5 +187,3 @@ In a `@Trial Work Grove` we saved a second copy of `CoGrove IDE Index Ts Module.
 `@Move Files` committed the move alone. A check already running finished with the earlier path. The next check and build used the new one. We added a different name in each of two copies and merged them. Both imports worked from the merge commit alone.
 
 In a separate trial we sent save and delete events to the extension code outside the editor. In one running TypeScript server, `Go to Definition` followed a file to its new folder and back.
-
-On `05996fbe` and `63bf6684` we moved the same file on disk and ran `pycli system_probe_py_script --on-disk --refresh-ts-paths`. The map named the new path. Before committing the move we ran `pycli install_dependencies_py_script`. Installation succeeded and put the missing old path back in `.cache/tsconfig.paths.json`. Refreshing the map again restored the new path. We checked the map outside the editor. For `@Direction Is Undervalued - Important Decision 2`, how often does installation fall between the move and the commit?

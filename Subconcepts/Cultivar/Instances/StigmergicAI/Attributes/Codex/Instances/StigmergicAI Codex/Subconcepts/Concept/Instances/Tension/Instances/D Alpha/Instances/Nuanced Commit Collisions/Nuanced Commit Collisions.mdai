@@ -1,0 +1,135 @@
+# Nuanced Commit Collisions
+
+When a caller, an author and a tool disagree about what a commit kept, can the next `@Agent` tell what took effect and recover the work?
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced in test copies
+
+### Understanding Status
+
+Causes known, frequency uncertain
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Deferred to `@Grove Maturity - Alpha`
+
+### Status Holds Until
+
+`@The User` chose to keep these cases together for `@Grove Maturity - Alpha`. The `@Heirloom` is the only `@Grove` in use at `@Grove Maturity - Pre-Alpha`. We found no recurring loss of work here.
+
+Revisit sooner if ordinary work loses an author's choice, misses a job that cannot wait or regularly leaves an `@Agent` to untangle the same collision.
+
+---
+
+## Missing `@Promise`
+
+### Decision
+
+`@Direction Is Undervalued - Important Decision 1` leaves protection against mistakes by `@The User` for later. In 3a, asking for a skill that exists only in draft might be a mistake. In 3b, asking for its committed name during a rename is ordinary use.
+
+`@Direction Is Undervalued - Important Decision 2` leaves a rare collision for later when an `@Agent` can easily recover. In 6b, refreshing the editor map restored the intended path. In 4c, recovery depended on another copy of the author's choice. In 5b, tomorrow’s run could still leave today’s work undone.
+
+---
+
+## Truths
+
+### 1. A Tracked Save
+
+Under `@The System Is Its Last Commit - Truths - A Tracked Save`, a new call takes the latest commit in its copy. An intermediate save can leave work unfinished. `@Make a Landing - The Staging Branch Stays Green` requires a successful install and full checks before landing.
+
+During the rename of `@GroveCron Tick`, `--help` worked under the old name at `a14db72b`, under neither name at `e85721ce` and `95242031`, and under the new name at `adf001da`. We found no missed backup.
+
+### 2. What the Memory Names
+
+`@The User` expects to maintain the memory of a tool when removing it. `@Naming a Concept Without Depending on Its Cultivar - Impact - Taking a Tool Away` shows how the declared uses lead us to that work.
+
+---
+
+## The Collision
+
+### 3a. A Skill on Disk
+
+At `bbf59f65` we intercepted the prompt from `@Dispatch an Agent Py Module` before any worker ran. Passing `concept="The System"` produced a prompt only after we saved an untracked `The System Skill.mdai` beside `The System.mdai`. Saving a second `Review The System Skill.mdai` blocked a request for `@Review The System Skill`. `@Concept Py Module` looks through the Git index and untracked files.
+
+The prompt carried only the name. In a separate trial we edited the goal of the `@Skill`. `@System Probe` with `--read text` gave the committed goal and `@Assemble Files` gave the draft. Which would guide a worker?
+
+### 3b. A Rename Before Its Commit
+
+We asked `@Rename a Concept` to rename `@Review The System` to `Examine the Whole`. We paused `@Move Files` just before and after moving the skill file. Both calls to the dispatcher used the same shared and private commits. The old name worked only at the first pause.
+
+At `89adf11a` the new name worked at the second pause. At `bbf59f65` the dispatcher refused both names there. Committing the file move still left the new name at odds with the enclosing folder. Once the rename finished, the new name worked.
+
+### 3c. A Second Path to the Data
+
+At `89adf11a` we copied `GroveDb Data.mdai` into `Drafts/GroveDb Data/` beside its original folder. `@GroveDb Connection Py Module` could no longer locate `@GroveDb Data`. A count of `cron_run` and even `pycli grovecron_status_py_script --help` failed during import. The fast `@Quality Gate` passed throughout. Removing our test copy restored both calls.
+
+### 3d. Advice From a Draft
+
+At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. `@Check a Grove` now recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
+
+### 4a. A Requirement the Author Withdrew
+
+At `26a44ce7` we played both authors. One saved TypeScript `^5.8.0` in `@Ts Language`. The other saved Vitest `^5.1.0` in `@Ts Gate`. `@Install Dependencies - Choosing Versions` read both. The first author ran `pycli install_dependencies_py_script --resolve npm` and committed only `Ts Language.mdai`, `package.json` and `package-lock.json`.
+
+The other author withdrew the Vitest edit. The folder was clean. Installation refused the commit because both package files still asked for `^5.1.0`. A second resolution and a commit restored `^5.0.3` without changing either installed version.
+
+The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@An Artifact Changes Shared Dependencies` covers private declarations. Both here were shared.
+
+### 4b. Two Edits to One Path
+
+We staged an edit to `README.md`, saved a second edit there and staged an edit elsewhere. `@Commit a Writeset` took both edits to the named file and left the other path staged. Under `@Commit a Writeset - Promises - Names What Stands in the Way`, how can a path tell us who wrote each change?
+
+### 4c. A Draft Replaced During Installation
+
+At `63bf6684` we gave `@Install What Arrived Py Module` a successful merge result with `.python-version` already edited. Installation replaced `3.14.4` with `3.14` and returned `left_changed: []`. That list omits paths already changed when installation started. In separate trials installation also replaced drafts of `.nvmrc`, `.gitignore` and `.ignore`.
+
+At `bbf59f65` we saved `3.14.4` in all the places required by `@Install Dependencies - Floors`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
+
+### 5a. A Retry That Fails Again
+
+At `05996fbe` we ran `pycli install_what_arrived_py_script`. During installation we committed a rename of `--concepts` to `--participants` in both the caller and the step it starts. The earlier caller sent the old option to the new step. `@Install What Arrived` exited with zero, reported `ok` as false and suggested the rejected option again. The full call without options worked before and after the change.
+
+### 5b. A Daily Job That Has Had Its Turn
+
+At `26a44ce7` we gave `@GroveCron Tick` a test clock and a daily job that read `README.md`. After the tick chose the job we committed a rename of `--key` to `--label` in the `@Cron Schedule` and `@Assemble Files`. The new reader rejected the old arguments. A minute later the corrected job was `not-due`. It succeeded the next day. Would a later run still do the work we needed that day?
+
+### 5c. A Commit That Introduces Its Own Hook
+
+At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files` and its `@Py Module` in one commit. The call found the new declaration and looked for its module in the earlier commit. The commit stood with a warning. The next writeset ran the hook. No private work was lost. Which writeset should first use a new hook?
+
+### 6a. A Symbolic Link to a Page
+
+`@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows `latest.html` to point to `index.html` beside it. At `05996fbe` and `63bf6684` the page reader served both names. The launcher copied only regular files. `@Quality Gate Py Module` tried to read the omitted link and both tiers stopped before the first check.
+
+At `89adf11a` the checks passed until we committed the link. Deleting it on disk left them unable to start until we committed the deletion. We found no tracked symbolic link in the release. At `00f54bcf`, `@The User` left the rule open until we need one.
+
+### 6b. Two Writers for the Editor Map
+
+At `63bf6684` we moved `CoGrove IDE Index Ts Module.ts` on disk. `pycli system_probe_py_script --on-disk --refresh-ts-paths` put the new path in `.cache/tsconfig.paths.json`. Before commit, `@Install Dependencies` put back the missing old path. Refreshing again restored the new path. We checked the map outside the editor.
+
+### 7. Whose Decision Travels
+
+`@Create a Grove - Steps - Source Commit` carries the cards into the new application. A link to `@The User` still resolves. If another application inherits `@Quality Gate Concurrency - Overview - Status Holds Until`, will its reader know that the owner of the `@Heirloom` deferred even planning?
+
+### 8. An Earlier Launcher
+
+In a test copy updated to `05996fbe`, the launcher from `v0.3` ran a line saved only in `py_entry.py` and took a saved default. The new launcher kept the committed default. Check for an earlier caller if a draft takes effect after an update here. `@Installing and Setting Up an Orchard and Its Groves - The Collision - Before the First Clone` concerns a fresh installation.
+
+---
+
+## Checks
+
+The cards at `7b1baf46` under `@The System Is Its Last Commit` give the earlier trials in full.
+
+Hold the shared and private commits still while saving a draft. Then commit the change. What can the author see at each step? What governs the call?
+
+When each commit works on its own, pause the first call after it chooses the work and advance the commit before the next step starts. Can an `@Agent` tell what already happened, what is safe to repeat and which choices still survive?
