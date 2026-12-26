@@ -8,17 +8,12 @@ import install_dependencies_py_module
 import install_what_arrived_py_module
 import orchard_py_module
 import py_lib_py_module
-import stub_artifacts_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
 import version_control_merge_py_module
 import version_control_py_module
 import version_control_remote_py_module
 
-
-# Each `@Py Module` this one calls is imported above, so it is loaded before the
-# `@Heirloom - Channel` moves. Once that has moved, the files on disk are the newer
-# ones, and each `@Py Script` is run by a new process, which reads those.
 
 _REMOTE = version_control_remote_py_module.REMOTE_NAME
 _PY_SCRIPT = "sync_heirloom_py_script"
@@ -218,14 +213,18 @@ def _carried(
 			old_head=old, head=head
 		),
 	}
-	arrived = install_what_arrived_py_module.install_what_arrived(root=root, run_in_grove=run_in_grove)
+	arrived = install_what_arrived_py_module.install_in_updated_grove(root=root, run_in_grove=run_in_grove)
 	report.update(
-		**_artifacts_wanted(root),
+		artifacts_wanted=arrived.get("artifacts_wanted", []),
 		steps=arrived["steps"],
 		findings=_new_findings(before=before, after=arrived["findings"]),
 		# A tracked file a step wrote, which the next sync would refuse over.
 		left_changed=version_control_py_module.uncommitted_paths(tracked_only=True),
 	)
+	if "artifacts_error" in arrived:
+		report["artifacts_error"] = arrived["artifacts_error"]
+	elif "artifacts_wanted" not in arrived:
+		report["artifacts_error"] = "The installer returned no list of missing `@Artifact`s."
 	if arrived["ok"]:
 		return {**report, "ok": True, "status": "synced"}
 	return _refused(
@@ -247,16 +246,6 @@ def _versions(*, old: str, new: str) -> list[str]:
 		and not version_control_py_module.is_ancestor(ancestor=commit, descendant=old)
 	]
 	return [grove_version_control_py_module.release_tag(number) for number in sorted(passed)]
-
-
-def _artifacts_wanted(root: Path) -> dict:
-	# Read from the templates that arrived. A template the reader turns back
-	# is the gate's to report, and costs the sync nothing else.
-	try:
-		named = stub_artifacts_py_module.named_artifacts(root=root)
-	except Exception as exc:  # noqa: BLE001 - reported, and the rest of the report stands
-		return {"artifacts_wanted": [], "artifacts_error": f"{type(exc).__name__}: {exc}"}
-	return {"artifacts_wanted": [rel for rel in named if not (root / rel).is_file()]}
 
 
 def _check(run_in_grove: Callable[..., dict], *, root: Path) -> dict | None:

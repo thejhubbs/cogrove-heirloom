@@ -19,7 +19,7 @@ pycli start_a_session_py_script
 
 #### Description
 
-Only collect what each `@Concept` raises under `@Start a Session - Provides a Heading Hook - Raises Problems`. No `@AI Session` is opened.
+Read `@Start a Session Skill` and collect what each `@Concept` raises under `@Start a Session - Provides a Heading Hook - Raises Problems` in the same call. No `@AI Session` is opened.
 
 #### Type
 
@@ -35,7 +35,7 @@ bool
 
 Remove only the file at this `bundle_path` once you have finished with it.
 
-With `--problems`, the output is `{"problems": [<line>, ...]}` and no file is written.
+With `--problems`, the output is the result of `@Start a Session Py Module Wrapper - read_after_update` and no file is written.
 
 ### Exit 1
 

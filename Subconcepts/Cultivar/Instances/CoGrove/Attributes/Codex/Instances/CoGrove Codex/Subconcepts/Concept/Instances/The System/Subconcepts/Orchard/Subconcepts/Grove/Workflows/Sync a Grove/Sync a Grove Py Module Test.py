@@ -49,8 +49,8 @@ def test_a_grove_takes_what_arrived_in_the_heirloom_and_keeps_its_own_work(
 	assert [landing["title"] for landing in result["landings"]] == ["a-new-page"]
 	assert (orchard.grove / "page.txt").read_text(encoding="utf-8") == "new\n"
 	assert (orchard.grove / "mine.txt").read_text(encoding="utf-8") == "my own\n"
-	assert [step["step"] for step in result["steps"]] == ["dependencies", "check"]
-	assert set(orchard.arrived_in) == {orchard.grove}
+	assert [step["step"] for step in result["steps"]] == ["oven"]
+	assert orchard.arrived_in == [orchard.grove]
 	# One merge commit, whose parents are the commit the `@Dev Branch` held and that of
 	# the `@Heirloom`.
 	assert _parents(orchard.grove) == [was, arrived]
@@ -98,7 +98,7 @@ def test_a_grove_with_no_work_of_its_own_moves_forward_onto_the_heirlooms_commit
 	result = orchard.sync()
 	assert (result["status"], result["fast_forward"]) == ("brought_in", True)
 	assert _head(orchard.grove) == arrived
-	assert set(orchard.arrived_in) == {orchard.grove}
+	assert orchard.arrived_in == [orchard.grove]
 
 
 # `@The User` and a `@Landing` each changed the same line of one file.
@@ -309,7 +309,7 @@ def test_the_folder_to_sync_is_given_as_an_argument(
 	assert (result["status"], result["folder"]) == ("brought_in", str(orchard.grove))
 	assert result["head"] == _head(orchard.grove)
 	assert _parents(orchard.grove) == [mine, arrived]
-	assert set(orchard.arrived_in) == {orchard.grove}
+	assert orchard.arrived_in == [orchard.grove]
 	for name in ("mine", "theirs"):
 		assert _git("show", f"HEAD:{name}.txt", root=orchard.grove) == name
 	assert _refs(orchard.heirloom) == heirloom_was
@@ -865,8 +865,9 @@ class _Orchard:
 
 	def run_in_grove(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
 		assert not _merge_open(root)
+		assert name == "install_what_arrived_py_script" and args == ()
 		self.arrived_in.append(root)
-		return {}
+		return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}], "findings": []}
 
 	def sync(self, *, folder: Path | None = ..., source: str | None = None, open_merge: bool = False) -> dict:
 		return sync_a_grove_py_module.sync_a_grove(

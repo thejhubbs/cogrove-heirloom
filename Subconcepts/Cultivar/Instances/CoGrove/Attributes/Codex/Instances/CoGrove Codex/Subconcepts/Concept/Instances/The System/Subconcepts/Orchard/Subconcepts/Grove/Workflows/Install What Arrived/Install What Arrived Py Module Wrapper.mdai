@@ -184,7 +184,9 @@ list[dict]
 
 ## install_what_arrived
 
-Start each step of `@Install What Arrived` through `@Create a Grove Py Module Wrapper - run_py_script` in `root`. Each new call takes the current commit there, even after a merge in the caller’s own folder. Where the install fails, the steps of each `@Cultivar` are held as one.
+Choose the steps of `@Install What Arrived` using the code already running. Start each step through `@Create a Grove Py Module Wrapper - run_py_script` in `root`. If `@Install Dependencies` fails, hold the steps of all participating `@Concept`s together.
+
+After an update, use `## install_in_updated_grove` so the commit that arrived chooses the steps.
 
 ### Use
 
@@ -235,6 +237,59 @@ dict
 
 ---
 
+## install_in_updated_grove
+
+Start `pycli install_what_arrived_py_script` without options in `root`. The updated `@Grove` chooses the steps.
+
+### Use
+
+```
+install_in_updated_grove(
+	root=<root>,
+	run_in_grove=<run_in_grove>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Description
+
+A `@Grove` `@Folder - Root`. Defaults to that of the `@Grove` whose code is running.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+#### run_in_grove
+
+##### Description
+
+What runs a `@Py Script` of a `@Grove` in its folder, called as `run_in_grove(<name>, root=<folder>, args=<words>)`. Defaults to `@Create a Grove Py Module Wrapper - run_py_script`.
+
+##### Type
+
+Callable[..., dict] | None
+
+##### Default
+
+None
+
+### Returns
+
+The report under `@Install What Arrived Py Script Wrapper - Returns`. If the call fails or the report is incomplete, `ok` is false. The one step names the installation to retry and `findings` is empty.
+
+#### Type
+
+dict
+
+---
+
 ## verdict
 
 `ok` and `steps` of a list of steps, with `reason` where one is `FAILED` or `HELD`.
@@ -269,7 +324,9 @@ dict
 
 ## install_after_merge
 
-Take each step of `@Install What Arrived` once a merge has brought work in, and return the result of the merge with `steps`, `findings` and `left_changed` added. `left_changed` is each `@Grove - Path` a step left `@Version Control - Uncommitted` that was not before it. Where a step is left, `ok` is false, `status` is `unfinished`, and `reason` says which. A result whose `status` is not `brought_in` is returned as it is.
+When `status` is `brought_in`, call `## install_in_updated_grove`. Return the result of the merge with `steps`, `findings` and `left_changed` added. If an installation step remains, `ok` is false, `status` is `unfinished` and `reason` says what to retry. Return any other merge result as it is.
+
+`left_changed` lists each `@Grove - Path` that became `@Version Control - Uncommitted` during installation. Another author can have changed a file during that time.
 
 ### Use
 
