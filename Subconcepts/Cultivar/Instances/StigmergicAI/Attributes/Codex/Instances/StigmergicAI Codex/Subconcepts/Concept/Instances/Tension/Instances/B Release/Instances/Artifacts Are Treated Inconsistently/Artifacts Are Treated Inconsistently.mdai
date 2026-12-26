@@ -28,7 +28,7 @@ Investigating
 
 ### Status Holds Until
 
-Start with `@DaySteward - Promises - Personal Stays Personal`. If `@The User` takes their settings to a second `@Machine`, what do they expect to happen to the conversations kept alongside them?
+Test each rule under `@Artifact Standard - Private` with a copy of the whole second repository. If `@The User` takes their settings to another `@Machine`, what does `@DaySteward - Promises - Personal Stays Personal` owe them for the conversations in the same history?
 
 ---
 
@@ -38,7 +38,7 @@ An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only
 
 ### Decision
 
-`@The User` wants each use of an `@Artifact` to stand on this `@Promise` alone. Where the work needs more, such as secrecy or a tie to one `@Machine`, identify what would go wrong without it and which `@Concept` can provide it.
+`@The User` chose a separate history as the full extent of what an `@Artifact` guarantees. Where the work needs more, such as secrecy or a tie to one `@Machine`, identify what would go wrong without it and which `@Concept` can provide it.
 
 ---
 
@@ -64,7 +64,7 @@ In a temporary `@Grove` we committed a choice of `@IDE` under `@User Profile - E
 
 Removing the grant in the original brought the warning back there alone. Restoring the earlier grant under `@Artifact History - A Restore` silenced the warning again. The shared commit never changed.
 
-Under `@Grove Access - Raises Problems` the warning checks only for text. An `@Agent` still has to judge the `@AI Risk Acceptance - Acceptance - Reach` of the grant. Copying the words “this machine” gives the reader no way to identify the original `@Machine`. Even there, how could the reader tell whether restoring the file renewed the grant?
+Under `@Grove Access - Raises Problems` the warning checks only for text. An `@Agent` still has to judge the `@AI Risk Acceptance - Acceptance - Reach` of the grant. The words “this machine” alone leave a reader of the copy unable to identify the original `@Machine`. Even on the original, how could the reader tell whether restoring the file renewed the grant?
 
 ### What Kind of Thing a Reader Finds
 
@@ -82,7 +82,7 @@ We tried the same comparison with the source itself. `@Heading Hook Py Module Wr
 
 ### Who Reads a File
 
-`@Prepare an Agent` gives each `@Agent` the `@User Profile`. Under `@DaySteward Brief Standard - For The User`, an `@Agent` opens the Brief when the work calls for it. Both files live in `@Artifact History`. What if someone who may read the profile must never see the Brief, even an earlier version?
+`@Prepare an Agent` gives each `@Agent` the `@User Profile`. Under `@DaySteward Brief Standard - For The User`, an `@Agent` opens the Brief when the work calls for it. Anyone who receives all of `@Artifact History` with the profile can read earlier Briefs and the conversations kept there under `@DaySteward Correspondence Matter`.
 
 `@GroveHost Site - Password` already separates the choice to ask for a password from the password itself. `@When a Calendar Link Grants Access` tests the same distinction on a restore. `@Where DaySteward Keeps Its Sync State` asks which changes should come back together even when the same person may read them all.
 
