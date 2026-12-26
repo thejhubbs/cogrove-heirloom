@@ -65,7 +65,7 @@ def set_local_setting(key: str, *, value: str | None, root: Path | None = None) 
 
 
 # ---------------------------------------------------------------------------
-# `@Version Control Repository - Private History`
+# `@Version Control Repository - Separate History`
 # ---------------------------------------------------------------------------
 
 def private_history_folder(name: str, *, root: Path | None = None) -> Path:

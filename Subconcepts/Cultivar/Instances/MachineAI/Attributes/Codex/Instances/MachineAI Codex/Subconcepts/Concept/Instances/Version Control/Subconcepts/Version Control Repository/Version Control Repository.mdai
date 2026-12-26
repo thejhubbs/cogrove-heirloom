@@ -4,9 +4,9 @@ The `@External Feature Wrapper` for a codebase and its history. A caller can sta
 
 ---
 
-## Private History
+## Separate History
 
-A second history can keep files in the same folder, including ones the first ignores. Its commits stay on this `@Machine` when the first history is copied or shared. A caller can read the names and contents of all files at one commit, follow the history of a file or folder and restore it from a chosen commit.
+Separate repositories can track files in the same folder. Each can track files the other ignores. Cloning one repository brings only its own history. To take both histories, copy each repository. A caller can read the names and contents of all files at one commit, follow the history of a file or folder and restore it from a chosen commit.
 
 ---
 

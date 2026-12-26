@@ -48,9 +48,9 @@ The `@Concept Kind` tells you how a `@Concept` relates to its parent. A `@Concep
 
 The long paths in a `@Grove` spell out each relationship, so you can trace a `@Concept` back through its parents just by reading its path.
 
-##### An `@Instance` Travels and an `@Artifact` Stays
+##### Which History Holds a Record
 
-An `@Instance` and an `@Artifact` each represent one thing of the kind their parent defines. An `@Instance` travels with the shared work. A `@Cultivar` travels with its `@Grove`, and each `@Grove` has a history of its own. An `@Artifact` stays with `@The User` on their `@Machine` in `@Artifact History`.
+An `@Instance` and an `@Artifact` are both records of the kind their parent defines. The difference is where their commits go. An `@Instance` travels with the shared work. An `@Artifact` travels with `@Artifact History`. Cloning a `@Grove` brings its `@Cultivar`s. Copy `@Artifact History` separately to bring the settings too.
 
 #### Each File Plays a `@Facet`
 

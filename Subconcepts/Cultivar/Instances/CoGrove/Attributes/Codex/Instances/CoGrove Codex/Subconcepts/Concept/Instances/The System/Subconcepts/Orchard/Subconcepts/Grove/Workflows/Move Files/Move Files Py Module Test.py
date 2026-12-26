@@ -846,7 +846,7 @@ def test_an_edit_before_the_private_save_stays_out_of_both_histories(fresh_shop:
 	assert _ASSEMBLE in _tracked(fresh_shop) and _LAUNCH_NOTES not in _tracked(fresh_shop)
 
 
-def test_a_private_rename_keeps_the_names_out_of_a_shared_message(fresh_shop: Path) -> None:
+def test_an_artifact_rename_keeps_the_names_out_of_a_shared_message(fresh_shop: Path) -> None:
 	notes = fresh_shop / _LAUNCH_NOTES
 	_write(notes, text=_LAUNCH_NOTES_TEXT)
 	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
@@ -872,7 +872,7 @@ def test_a_case_only_private_move_commits_both_halves(fresh_shop: Path) -> None:
 	assert _last_commit(fresh_shop) == head
 
 
-def test_a_move_cannot_publish_a_private_file(fresh_shop: Path) -> None:
+def test_a_move_cannot_put_an_artifact_in_shared_history(fresh_shop: Path) -> None:
 	_write(fresh_shop / _LAUNCH_NOTES, text=_LAUNCH_NOTES_TEXT)
 	artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Notes")
 	with _refused(fresh_shop, reason=_LAUNCH_NOTES):

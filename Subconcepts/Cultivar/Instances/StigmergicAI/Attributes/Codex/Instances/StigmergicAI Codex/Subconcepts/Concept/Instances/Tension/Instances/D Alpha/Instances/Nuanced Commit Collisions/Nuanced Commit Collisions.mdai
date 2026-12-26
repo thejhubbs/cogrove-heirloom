@@ -87,7 +87,7 @@ The prompt carried only the name. In a separate trial we edited the goal of the 
 
 ### 3b. A Rename Before Its Commit
 
-We asked `@Rename a Concept` to rename `@Review The System` to `Examine the Whole`. We paused `@Move Files` just before and after moving the skill file. Both calls to the dispatcher used the same shared and private commits. The old name worked only at the first pause.
+We asked `@Rename a Concept` to rename `@Review The System` to `Examine the Whole`. We paused `@Move Files` just before and after moving the skill file. Both calls to the dispatcher used the same commit in each history. The old name worked only at the first pause.
 
 At `89adf11a` the new name worked at the second pause. At `bbf59f65` the dispatcher refused both names there. Committing the file move still left the new name at odds with the enclosing folder. Once the rename finished, the new name worked.
 
@@ -105,7 +105,7 @@ At `26a44ce7` we played both authors. One saved TypeScript `^5.8.0` in `@Ts Lang
 
 The other author withdrew the Vitest edit. The folder was clean. Installation refused the commit because both package files still asked for `^5.1.0`. A second resolution and a commit restored `^5.0.3` without changing either installed version.
 
-The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@An Artifact Changes Shared Dependencies` covers private declarations. Both here were shared.
+The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@An Artifact Changes Shared Dependencies` covers declarations in an `@Artifact`. Both here were shared.
 
 ### 4b. Two Edits to One Path
 
@@ -133,7 +133,7 @@ At `26a44ce7` we gave `@GroveCron Tick` a test clock and a daily job that read `
 
 ### 5c. A Commit That Introduces Its Own Hook
 
-At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files` and its `@Py Module` in one commit. The call found the new declaration and looked for its module in the earlier commit. The commit stood with a warning. The next writeset ran the hook. No private work was lost. Which writeset should first use a new hook?
+At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` and its `@Py Module` in one commit. The call found the new declaration and looked for its module in the earlier commit. The commit stood with a warning. The next writeset ran the hook. The `@Artifact` files stayed intact. Which writeset should first use a new hook?
 
 ### 6a. A Symbolic Link to a Page
 
@@ -165,7 +165,7 @@ On `@WSL OS`, the installed launcher and editor agreed. An `@Operating System Ti
 
 The release trials are in `The System Is Its Last Commit.mdai` at `8e364b57`. Its children at `7b1baf46` give the earlier trials for 3, 4 and 5 in full.
 
-Hold the shared and private commits still while saving a draft. Then commit the change. What can the author see at each step? What governs the call?
+Hold both commits still while saving a draft. Then commit the change. What can the author see at each step? What governs the call?
 
 When each commit works on its own, pause the first call after it chooses the work and advance the commit before the next step starts. Can an `@Agent` tell what already happened, what is safe to repeat and which choices still survive?
 

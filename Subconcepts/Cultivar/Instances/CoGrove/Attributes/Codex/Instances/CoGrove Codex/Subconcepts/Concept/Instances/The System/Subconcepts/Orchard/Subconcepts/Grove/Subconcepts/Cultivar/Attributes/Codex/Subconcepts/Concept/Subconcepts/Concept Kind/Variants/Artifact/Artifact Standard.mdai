@@ -2,25 +2,25 @@
 
 ---
 
-## Private
+## Separate History
 
-### Tracked in `@Artifact History`
+Choose between an `@Instance` and an `@Artifact` by where the commits belong. The `@Version Control Repository` of the `@Grove` ignores each `Artifacts/` collector. `@Artifact History` tracks the files there in the `@Grove - Primary`. A `@Work Grove` uses a snapshot under `@Artifact History - The Primary Folder Alone`.
 
-Each `@Artifact` of a `@Grove - Primary` is `@Version Control - Tracked` by `@Artifact History`, which keeps every committed version of it and stays on the `@Machine`. A `@Work Grove` keeps none (`@Artifact History - The Primary Folder Alone`).
+Anyone who gets `@Artifact History` can read the versions it holds. A parent that needs to limit who can read a record or where a setting applies says how to meet that need.
 
 ### Kept Out of Shared History
 
-The `@Version Control Repository` of the `@Grove` ignores every `Artifacts/` collector, so an `@Artifact` never travels with the `@Grove`. Keep the contents out of shared files and commit messages. During `@Grove Maturity - Alpha`, `@Install Dependencies` may write a requirement and what the tool resolves from it to a shared package manifest, lockfile or version file. The name and path of the `@Artifact` and the account it identifies stay on the `@Machine`.
+Keep the contents of an `@Artifact` out of shared files and shared commit messages. During `@Grove Maturity - Alpha`, `@Install Dependencies` may write a requirement and what the tool resolves from it to a shared package manifest, lockfile or version file. Leave the name and path of the declaring `@Artifact` and any account it identifies out of those files.
 
 ### A Secret Goes in `@Env File`
 
-A value that only `@The User` may see, such as a password, is kept in `@Env File` in place of an `@Artifact`.
+When a setting needs a secret such as a password, keep the value in `@Env File`. An `@Artifact` can name the key.
 
 ---
 
 ## `@Concept Reference`
 
-A 1:1 `@Artifact` can have a `@Concept Reference` in a committed file.
+A 1:1 `@Artifact` can have a `@Concept Reference` in a shared file.
 
 A 1:M `@Artifact` can have a `@Concept Reference` in another `@Artifact`.
 

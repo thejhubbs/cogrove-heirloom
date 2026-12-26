@@ -64,4 +64,4 @@ Declare each required package on the file that needs it under `@Dependency - Pro
 
 ## Keeping a Setting of `@The User`
 
-An `@Artifact` keeps a path or a choice of `@The User` on their `@Machine` and out of the shared history of the `@Grove`. `@Artifact History` lets `@The User` return to an earlier version. If a `@Grove` lacks the `@Artifact`, `@Set Up a Grove` asks for it. `@Env File` keeps secrets.
+Use an `@Artifact` to keep a choice beside the work it governs and commit it separately. `@Artifact History` lets `@The User` return to an earlier choice. `@Set Up a Grove` asks for missing settings. `@Env File` keeps secrets.

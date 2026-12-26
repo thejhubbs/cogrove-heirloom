@@ -12,9 +12,9 @@ An `@Agent`, by mistake or misled by something it read, breaks the `@Machine`, o
 
 ## Way Back
 
-`@Version Control` keeps the history of the `@Grove`, and `@Artifact History` keeps that of each `@Artifact`. Turning off the connection of an account, in that account's own settings, cuts every `@Agent` off from it at once. The README sets a `@Machine` up again from nothing.
+Keep a copy of each repository off the disk it protects. A backup of the `@Machine` can cover both. After a disk failure, `@Install a Grove Skill` can recover the setup from the saved commits of the `@Grove` and `@Artifact History`. A copy of the `@Grove` alone leaves the settings behind.
 
-An `@Artifact` never leaves the `@Machine`, and neither does `@Artifact History`, so a lost disk takes both. A backup of the `@Machine` is the one way back for them, and `@The User` is advised to keep one.
+Turning off the connection of an account in the account's own settings cuts every `@Agent` off from it at once.
 
 Nothing takes back the reading of a file once it is exposed.
 
@@ -34,4 +34,4 @@ An `@Agent` says in its `@AI Chat - Recap` what it ran as root, and what it chan
 
 `@Start a Session` warns while the committed `@Artifact` of `@Grove Access` has no filled Reach. Explain in a few plain lines what `@The System` does on the `@Machine` and follow `@AI Risk Acceptance - When to Raise a Risk`. Commit only an acceptance.
 
-The warning checks for a filled Reach. The `@Agent` still judges whether the acceptance covers the work. A `@Work Grove` raises nothing, since `@The User` is told in the `@Grove` it sits in.
+The warning checks for a filled Reach. The `@Agent` still judges whether `@AI Risk Acceptance - Acceptance - Reach` covers the work here. A `@Work Grove` raises nothing, since `@The User` is told in the `@Grove` it sits in.

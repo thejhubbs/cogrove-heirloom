@@ -137,7 +137,7 @@ def commit_writeset(
 	return commit_writeset_result(writeset, message=message)["committed"]
 
 
-_PRIVATE_FILES = "`@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`"
+_SEPARATE_HISTORY = "`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`"
 
 
 def commit_writeset_result(
@@ -147,7 +147,7 @@ def commit_writeset_result(
 ) -> dict:
 	paths = [py_lib_py_module.grove_path(path) for path in writeset]
 	shared = [path for path in paths if not py_lib_py_module.is_artifact_path(path)]
-	private = list(dict.fromkeys(path for path in paths if py_lib_py_module.is_artifact_path(path)))
+	artifacts = list(dict.fromkeys(path for path in paths if py_lib_py_module.is_artifact_path(path)))
 
 	def respond(section: dict, _head: object) -> dict | None:
 		consumer = heading_hook_py_module.consumer_module(section)
@@ -156,7 +156,7 @@ def commit_writeset_result(
 	outcome = heading_hook_py_module.run(
 		operation=lambda _: version_control_py_module.commit_paths(shared, message=message),
 		after=[heading_hook_py_module.Hook(
-			reference=_PRIVATE_FILES, respond=respond, on_error="warn",
+			reference=_SEPARATE_HISTORY, respond=respond, on_error="warn",
 			shared_promise_facets_at=lambda head: head,
 			problem=lambda report: report.get("error") if report is not None else None,
 		)],
@@ -165,16 +165,16 @@ def commit_writeset_result(
 		reasons = [response.error for response in outcome.before if response.error]
 		raise RuntimeError(outcome.error or "\n".join(reasons) or "Writeset refused")
 	result = {"committed": outcome.result}
-	report = _private_report(private, responses=outcome.after)
+	report = _artifact_report(artifacts, responses=outcome.after)
 	if report is not None:
 		result["artifact_history"] = report
 	return result
 
 
-def _private_report(private: list[str], *, responses: list[heading_hook_py_module.Response]) -> dict | None:
+def _artifact_report(artifacts: list[str], *, responses: list[heading_hook_py_module.Response]) -> dict | None:
 	# A warning leaves the shared commit successful. A missing section
-	# leaves no response at all. Neither confirms the private save.
-	missing = dict.fromkeys(private)
+	# leaves no response at all. Neither confirms the commit to `@Artifact History`.
+	missing = dict.fromkeys(artifacts)
 	report = None
 	errors = []
 	for response in responses:
@@ -191,7 +191,7 @@ def _private_report(private: list[str], *, responses: list[heading_hook_py_modul
 				missing.pop(path)
 				report = value
 	if missing:
-		reason = "\n".join(errors) or f"No response from {_PRIVATE_FILES} accounted for these paths."
+		reason = "\n".join(errors) or f"No response from {_SEPARATE_HISTORY} accounted for these paths."
 		error = f"{reason} Retry with `@Commit a Writeset`: {', '.join(missing)}"
 		print(error, file=sys.stderr)
 		return {"paths": list(missing), "error": error}

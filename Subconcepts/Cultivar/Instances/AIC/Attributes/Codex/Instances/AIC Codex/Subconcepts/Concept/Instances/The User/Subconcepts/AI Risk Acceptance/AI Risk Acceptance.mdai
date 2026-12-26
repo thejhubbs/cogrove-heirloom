@@ -90,4 +90,6 @@ The acceptance follows the permission. If `@Bring Staging In` leaves the `@Artif
 
 ### Reach
 
-Say what the acceptance covers on this `@Machine`, such as one repository, an account, a token or the whole `@Machine`. Include any limits `@The User` set. Leave out what the `@Promise Facet` of the permission already says.
+Say what the acceptance covers, such as one repository, an account or a `@Machine`. Include any limits `@The User` set. For a grant limited to one `@Machine`, identify it in terms `@The User` would recognize from another. Leave out what the `@Promise Facet` of the permission already says.
+
+Copying or restoring an `@Artifact` neither extends a grant nor renews one `@The User` withdrew. If the scope or continued permission is unclear, follow `@AI Risk Acceptance - When to Raise a Risk` for the use in question.

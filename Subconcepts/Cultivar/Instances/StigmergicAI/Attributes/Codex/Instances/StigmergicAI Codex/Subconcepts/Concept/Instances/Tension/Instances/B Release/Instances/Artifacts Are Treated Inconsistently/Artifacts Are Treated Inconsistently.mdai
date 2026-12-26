@@ -20,11 +20,11 @@ A public address and a personal note can share a commit history. Keeping that hi
 
 ### Plan Status
 
-Ready for review
+In use
 
 ### Work Status
 
-Planning
+Implementing
 
 ### Status Holds Until
 
@@ -60,47 +60,27 @@ An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only
 
 ### What a Clone Leaves Behind
 
-Under `@Version Control Repository - Private History`, two repositories can keep files in the same folder. Cloning the first leaves the second behind. `@Artifact Standard - Private` and `@Artifact History` go further and say the second repository never leaves its `@Machine`. `@Grove Access - Way Back` counts on that when it calls a backup of the whole `@Machine` the only way back after a disk failure.
+`@Version Control Repository - Separate History` lets repositories track files in the same folder. A clone of the `@Grove` alone leaves `@Artifact History` behind. Taking both repositories can give a reader a setting before the copy can safely change it.
 
-In a temporary `@Grove` we committed a choice of `@IDE` under `@User Profile - Editor` and a test grant of `@Grove Access` that said “This machine only.” A clone on the same `@Machine` had neither. We copied just the second repository into the clone. Before either file was on disk in the working folder, `@User Profile Py Module Wrapper - editor` found the choice and `@Grove Access Py Module Wrapper - problems` gave no warning.
+We committed a choice of `@IDE` under `@User Profile - Editor` and a test grant of `@Grove Access` that said “This machine only.” A clone on the same `@Machine` had neither. After we copied the separate repository, `@User Profile Py Module Wrapper - editor` found the choice and `@Grove Access Py Module Wrapper - problems` gave no warning. Both working files were still missing.
 
-Removing the grant in the original brought the warning back there alone. Restoring the earlier grant under `@Artifact History - A Restore` silenced the warning again. The shared commit never changed.
-
-Under `@Grove Access - Raises Problems` the warning checks only for text. An `@Agent` still has to judge the `@AI Risk Acceptance - Acceptance - Reach` of the grant. The words “this machine” alone leave a reader of the copy unable to identify the original `@Machine`. Even on the original, how could the reader tell whether restoring the file renewed the grant?
+Restoring an earlier grant silenced the warning again. `@Grove Access - Raises Problems` checks for text. `@AI Risk Acceptance - Acceptance - Reach` leaves the `@Agent` to judge whether the grant still covers the work here.
 
 ### What Kind of Thing a Reader Finds
 
-Under `@E Calendar - Declaration of Use`, an `@Instance` describes a provider and an `@Artifact` describes an account. The provider and the account have the same parent.
+`@E Calendar File Template` identifies an account by its provider and sign-in. `@DaySteward - Promises - Personal Stays Personal` gives the reason to keep accounts outside shared history. `@E Mail` and `@E Document` make the same choice.
 
-We filed the same made-up account under `@E Calendar` in two temporary copies. Only the choice of `Instances/` or `Artifacts/` differed. `@System Probe` found the same name, parent and contents in both. `@DaySteward Connector Source Py Module Wrapper - account` resolved the `@Artifact` and reported a missing account for the `@Instance`. The trial stopped before sign-in.
-
-We tried the same comparison with the source itself. `@Heading Hook Py Module Wrapper - collect` found its connector requirement in either history. `@DaySteward RegisterBook Source Py Module Wrapper - records` listed only the `@Artifact`.
-
-`@DaySteward - Promises - Personal Stays Personal` gives a reason to keep someone's choices out of shared history. Can a reader recognize an account from `@E Calendar File Template` and decide separately where that account belongs?
+We filed the same made-up account under `@E Calendar` in two temporary copies. Only the choice of `Instances/` or `Artifacts/` differed. `@System Probe` found both. `@DaySteward Connector Source Py Module Wrapper - account` resolved only the `@Artifact`. Moving a source between histories likewise changed whether `@DaySteward RegisterBook Source Py Module Wrapper - records` listed it. `@Heading Hook Py Module Wrapper - collect` found its connector requirement in either history.
 
 ---
 
 ## Plan
-
-### Say What Travels Together
-
-Keep the definitions of `@Artifact` and `@Instance`. Rewrite `@Artifact Standard - Private` and `@Artifact History` around what cloning each repository brings. A clone of the `@Grove` alone leaves `@Artifact History` behind. Taking that history too brings every version it holds.
-
-Correct the advice about recovery in `@Grove Access - Way Back`, `@Remote Repository - What It Holds` and the warning in `@Artifact History - Warns on Grove Deletion`. Say what this copy will lose and what another copy would have to hold to recover it. Follow the same distinction through `@CoGrove Digest`, `@CoGrove Router`, `@Record as a System Term` and `@DaySteward Digest`.
-
-Keep `@Move Files` from changing the author's choice of history in a rename. Check `@Commit a Writeset` and `@Make a Landing Skill` for the same choice in shared messages. When rewording `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`, change the lookup in `@Grove Version Control Py Module` and its test together.
 
 ### Put Both Commits in Place
 
 Give `@Git - From a Terminal` the steps for the first checkout of a separate history in a fresh clone. Use them before `@Install a Grove Skill - Preparation - File the Operating System` when `@The User` brings `@Artifact History`. Check the chosen commit, the paths it holds and the absence of any conflicting files before writing. Leave an existing checkout to its author. A missing file there can be a deletion its author has yet to commit.
 
 Keep an ordinary clone and `@Create a Grove` independent of the source's settings. Have `@Set Up a Grove` use the choices already present. Check what the new installation still needs, such as a sign-in, a value in `@Env File` or the timer for `@GroveCron Switch` at the new path.
-
-### Keep Each Further Guarantee With Its Owner
-
-Use `@AI Risk Acceptance - Acceptance - Reach` to say where a grant applies and what to do when the scope is unclear after a copy or restore. Keep the warning under `@Grove Access - Raises Problems` a check for missing text.
-
-Give `@DaySteward - Promises - Personal Stays Personal` the test under `### Who Reads a File`. Keep the reason an account belongs outside shared history with `@DaySteward`. Use `@E Calendar File Template` to explain what makes a record an account. Apply the same test to `@E Mail` and `@E Document`. Keep the existing choice of accounts unless a use calls for reading one from shared history.
 
 ---
 
@@ -132,6 +112,6 @@ A link can also arrive in a message. `@Sync a DaySteward RegisterBook Source Ski
 
 ### What Belongs in Shared Work
 
-`@Move Files - Keeps Private Files Private` stops a move that would put an `@Artifact` into shared history. The stop preserves the author's choice of history even for a file anyone can read.
+`@Move Files - Keeps an Artifact Out of Shared History` stops a move that would put an `@Artifact` into shared history. The stop preserves the author's choice of history even for a file anyone can read. `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` gives both commits the same message. `@Make a Landing Skill` keeps the title and summary to the work that travels with the `@Grove`.
 
 The extension ID under `@Codex Harness - IDE Extension` is public. Whether a particular copy needs that extension depends on the files in that copy. `@An Artifact Changes Shared Dependencies` asks what everyone else should have to install.

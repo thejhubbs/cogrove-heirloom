@@ -6,7 +6,7 @@
 
 Write the message in the `@House Voice` for someone reading the history without opening the files.
 
-When a writeset includes shared files, the author keeps private names and details out of the message that accompanies both commits.
+A writeset that changes both histories gives both commits the same message. Describe the shared change and keep names and details drawn from `@Artifact History` out of the message.
 
 ### Title
 
