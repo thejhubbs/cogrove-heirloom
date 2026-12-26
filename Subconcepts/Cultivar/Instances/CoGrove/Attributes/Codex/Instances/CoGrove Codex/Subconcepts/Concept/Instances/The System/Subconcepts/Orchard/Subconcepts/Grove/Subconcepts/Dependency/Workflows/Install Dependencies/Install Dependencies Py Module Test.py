@@ -9,6 +9,9 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
+import artifact_history_py_module
+import concept_py_module
+import ide_py_module
 import orchard_py_module
 
 import install_dependencies_py_module
@@ -523,6 +526,75 @@ def test_the_floor_of_python_is_written_into_python_version_and_requires_python(
 	assert install_dependencies_py_module._write_version_files(tmp_path, floors=floors) == []
 
 
+# The merge kept the explanation on the same line as the minimum.
+@pytest.mark.parametrize("previous", ["3.14", "3.11"])
+def test_the_installer_owns_only_the_minimum_in_the_project_table(tmp_path: Path, previous: str) -> None:
+	deps = install_dependencies_py_module
+	project = tmp_path / "pyproject.toml"
+	(tmp_path / ".python-version").write_bytes(b"3.14\n")
+	other = (
+		f'[tool.example]\r\nrequires-python = ">={previous}"\r\n'
+		f'[project]\r\ndescription = """Example:\r\nrequires-python = ">={previous}"\r\n"""\r\n'
+	)
+	line = "\trequires-python  =  '>= {}'  # Keep the café open."
+	project.write_bytes((other + line.format(previous)).encode())
+
+	written = deps._write_version_files(tmp_path, floors={"python": (3, 14)})
+
+	assert written == ([] if previous == "3.14" else ["pyproject.toml"])
+	assert project.read_bytes() == (other + line.format("3.14")).encode()
+	assert deps._write_version_files(tmp_path, floors={"python": (3, 14)}) == []
+
+
+@pytest.mark.parametrize("text", [
+	b'[tool.example]\nrequires-python = ">=3.11"\n',
+	b'[project]\nrequires-python = ">=3.11,<4" # An upper bound\n',
+	b'[project]\nrequires-python = ">=3.11"\nrequires-python = ">=3.12"\n',
+	b'[project]\nrequires-python = ">=3.11" # \xff\n',
+])
+def test_a_minimum_the_installer_cannot_replace_leaves_every_version_file_alone(tmp_path: Path, text: bytes) -> None:
+	project = tmp_path / "pyproject.toml"
+	project.write_bytes(text)
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="pyproject.toml"):
+		install_dependencies_py_module._write_version_files(tmp_path, floors={"python": (3, 14), "node": (22,)})
+	assert project.read_bytes() == text
+	assert not (tmp_path / ".python-version").exists()
+	assert not (tmp_path / ".nvmrc").exists()
+
+
+def test_an_install_never_mixes_a_new_minimum_into_an_authors_draft(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+	deps = install_dependencies_py_module
+	grove = tmp_path / "grove"
+	_write_dependency(grove, concept="Reader", packages=[], commands=[("python", ">=3.14")])
+	_with_launcher(grove)
+	monkeypatch.setattr(deps, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
+	project = grove / "pyproject.toml"
+	project.write_text('[project]\nrequires-python = ">=3.11"\n')
+	version_control_py_module.commit_paths([project.name], message="Keep the earlier minimum", root=grove)
+
+	draft = '[project]\nrequires-python = ">=3.11" # An open question\n'
+	project.write_text(draft)
+	with pytest.raises(deps.InstallDependenciesError, match="pyproject.toml.*uncommitted"):
+		deps.install(grove)
+	assert project.read_text() == draft
+	assert not (grove / ".python-version").exists()
+	assert not (grove / ".gitignore").exists()
+
+	version_control_py_module.commit_paths([project.name], message="Keep the question", root=grove)
+	assert deps.install(grove)["version_files_written"] == [".python-version", "pyproject.toml"]
+	assert project.read_text() == draft.replace("3.11", "3.14")
+	assert deps.install(grove)["version_files_written"] == []
+
+	# Once the commit agrees with the declaration, even a new draft minimum stays out of the install.
+	version_control_py_module.commit_paths([project.name, ".python-version"], message="Raise the minimum", root=grove)
+	project.write_text(draft)
+	assert deps.install(grove)["version_files_written"] == []
+	assert project.read_text() == draft
+
+
 def test_the_floor_of_node_is_written_into_nvmrc(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], commands=[("node", ">=22.24"), ("npm", ">=10")])
 	floors = install_dependencies_py_module._floors(install_dependencies_py_module.collect_declarations(tmp_path))
@@ -753,6 +825,38 @@ def test_the_recommendations_are_written_only_when_the_editor_would_change_them(
 	assert recommend(tmp_path, extension_ids=names) is None
 
 
+def test_recommendations_follow_the_artifact_without_changing_the_shared_copy(test_grove: Path) -> None:
+	deps = install_dependencies_py_module
+	path = ide_py_module.recommended_extensions_path()
+	tracked = tuple(version_control_py_module.tracked_paths())
+	assert path not in tracked
+	assert not (test_grove / path).exists()
+
+	def refresh() -> set[str]:
+		declarations = deps.collect_declarations(test_grove)
+		assert not deps._stale_ignore_files(test_grove, declarations=declarations)
+		ids = [item.name for item in deps.declared_ide_extensions(declarations)]
+		assert deps._recommend(test_grove, extension_ids=ids, tracked=tracked) == path
+		assert (test_grove / path).read_text() == ide_py_module.recommended_extensions_text(ids)
+		assert not version_control_py_module.uncommitted_paths()
+		return set(ids)
+
+	shared = refresh()
+	harness = concept_py_module.Concept.parse("Codex Harness")
+	artifact = harness.collector("Artifacts") / "Codex Harness Artifact" / "Codex Harness Artifact.mdai"
+	artifact.parent.mkdir(parents=True)
+	artifact.write_text(
+		"# Codex Harness Artifact\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"### IDE Extensions\n\n#### reader.tool\n"
+	)
+	rel = artifact.relative_to(test_grove).as_posix()
+	artifact_history_py_module.commit_paths([rel], message="Use the reader")
+	assert refresh() == shared | {"reader.tool"}
+	artifact.unlink()
+	artifact_history_py_module.commit_paths([rel], message="Remove the reader")
+	assert refresh() == shared
+
+
 def test_this_grove_recommends_the_extension_of_each_gate_and_its_own() -> None:
 	names = {
 		item.name
@@ -880,6 +984,7 @@ def test_in_an_heirloom_a_version_file_the_floors_change_is_named_and_nothing_is
 	)
 	(heirloom / "pyproject.toml").write_text('[project]\nrequires-python = ">=3.14"\n', encoding="utf-8")
 	_in_step(heirloom)
+	(heirloom / "pyproject.toml").write_text('[project]\nrequires-python = ">=3.14"  # Keep this note.\n')
 	(heirloom / ".python-version").write_text("3.13\n", encoding="utf-8")
 	_as_cloned(heirloom)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
@@ -939,6 +1044,26 @@ def test_in_an_heirloom_a_package_lock_npm_finds_stale_stops_the_install_before_
 		install_dependencies_py_module.install(heirloom)
 
 
+def test_an_heirloom_writes_its_own_ignored_recommendations(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	heirloom = _heirloom(tmp_path)
+	path = ide_py_module.recommended_extensions_path()
+	_write_dependency(
+		heirloom, concept="Reader", packages=[], ide_extensions=["reader.tool"], ignore=[".venv/", ".cache/", "/" + path],
+	)
+	_in_step(heirloom)
+	(heirloom / path).unlink()
+	(heirloom / "pycli_launcher.py").write_text("# Grove Python launcher 1\n", encoding="utf-8")
+	_as_cloned(heirloom)
+	(heirloom / ".venv/bin").mkdir(parents=True)
+	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
+	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+
+	assert install_dependencies_py_module.install(heirloom)["recommended_extensions_written"]
+	assert (heirloom / path).read_text() == ide_py_module.recommended_extensions_text(["reader.tool"])
+	assert not install_dependencies_py_module.install(heirloom)["recommended_extensions_written"]
+	assert not version_control_py_module.uncommitted_paths(root=heirloom)
+
+
 def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -947,12 +1072,11 @@ def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 		heirloom, concept="Alpha", packages=[("croniter", ">=1,<2")], npm_packages=[("vitest", "^5.0.3")], ignore=[".env", ".venv/", ".cache/", "node_modules/"]
 	)
 	_in_step(heirloom)
-	recommended = heirloom / ".vscode/extensions.json"
-	recommended.write_text('{"recommendations":["other.tool"]}\n')
+	recommended = heirloom / ide_py_module.recommended_extensions_path()
+	recommended.write_text(ide_py_module.recommended_extensions_text(["other.tool"]))
 	(heirloom / "pycli_launcher.py").write_text("# Grove Python launcher 1\n", encoding="utf-8")
 	_as_cloned(heirloom)
 	(heirloom / ".venv/bin").mkdir(parents=True)
-	monkeypatch.setattr(install_dependencies_py_module, "_recommend", lambda *args, **kwargs: pytest.fail("asked the editor"))
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
 	(heirloom / "requirements.lock").write_text("draft\n", encoding="utf-8")
@@ -965,6 +1089,7 @@ def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 	assert json.loads((heirloom / ".cache/tsconfig.paths.json").read_bytes())["compilerOptions"]["paths"] == {}
 	assert (heirloom / ".venv/bin/pycli_launcher.py").read_bytes() == (heirloom / "pycli_launcher.py").read_bytes()
 	assert result["recommended_extensions_written"] is False
+	assert recommended.read_text() == ide_py_module.recommended_extensions_text(["other.tool"])
 	assert _asked(tmp_path) == [
 		"ls --all --include=dev --json --package-lock-only",
 		"ci --include=dev --engine-strict --no-audit --no-fund",

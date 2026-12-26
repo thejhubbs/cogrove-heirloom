@@ -96,7 +96,9 @@ Collect `@Dependency - Provides a Heading Hook - Depends On` and the ignore line
 
 ## Recommended Extensions
 
-Outside an `@Heirloom` each run writes `@IDE - Recommended Extensions` whole, listing each of `@Dependency - IDE Extensions` once, sorted without case. An extension that none of them declares is gone once the run ends.
+Each copy of a `@Grove` keeps `@IDE - Recommended Extensions` outside shared history. The installer builds the list from `@Dependency - IDE Extensions` in the shared files and the `@Artifact`s of that copy. Each ID appears once, sorted without regard to case. Removing the last declaration drops the recommendation at the next install and leaves the installed extension alone.
+
+If the shared commit holds a file at the same path, the installer leaves that file untouched.
 
 ---
 
@@ -105,6 +107,12 @@ Outside an `@Heirloom` each run writes `@IDE - Recommended Extensions` whole, li
 The floor that `@Dependency - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one file declares a floor for the same `@Command`, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
 
 `.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
+
+Commit a change to the Python minimum with the matching `.python-version` and `pyproject.toml`. Both `@Py CLI - Grove Resolution` and `@Py CLI - Install` need the minimum before the installer can write it.
+
+In `pyproject.toml` the installer changes only the version number in `project.requires-python`. The author keeps the explanation beside the number. A requirement with another condition needs the author's judgment.
+
+When the committed minimum already agrees with the declarations, the installer leaves a draft of `pyproject.toml` alone. When a correction would replace a draft, the installer stops before writing the version files. Once the author finishes the draft, run `@Install Dependencies` again.
 
 npm runs with `--engine-strict`, so a node or npm below `engines` stops the install. When the packages are already in place, `npm ci --dry-run` checks those floors offline.
 
@@ -124,7 +132,7 @@ Where a change is needed, `npm ci` installs in a fresh folder. Only a verified `
 
 An `@Heirloom` takes the same committed versions as any other `@Grove`. It refuses `--resolve`.
 
-The list of recommended extensions stays as cloned. The install neither compares it with the local choices nor writes it. Where the install would have to write another `@Version Control - Tracked` file, it stops before it writes anything and names each such file.
+Where the install would have to write a `@Version Control - Tracked` file, it stops before it writes anything and names each such file.
 
 ---
 

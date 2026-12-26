@@ -32,5 +32,8 @@ __pycache__/
 **/node_modules/**
 **/dist/**
 
+# VS Code IDE
+/.vscode/extensions.json
+
 # Work Grove
 /.worktrees/
