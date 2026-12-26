@@ -1,4 +1,8 @@
+import dataclasses
+import subprocess
 from pathlib import Path
+
+import pytest
 
 import py_bootstrap
 import quality_gate_py_module
@@ -15,6 +19,7 @@ def test_each_node_tool_names_the_install_where_node_modules_lacks_it(test_grove
 		for findings in (
 			ts_gate_py_module._vitest_findings(files),
 			ts_gate_py_module._tsc_findings(files),
+			ts_gate_py_module._ts_module_wrapper_findings(files),
 		):
 			(finding,) = findings
 			assert (finding.path, finding.code, finding.severity) == ("package.json", "tool-missing", "error")
@@ -111,23 +116,8 @@ def test_each_check_has_its_tier_and_uses_of_installed_packages() -> None:
 		"typecheck": ("fast", ("npm",)),
 		"Ts Linter": ("fast", ("npm",)),
 		"npm audit": ("full", ()),
-		"`@Ts Module Wrapper`": ("fast", ()),
+		"`@Ts Module Wrapper`": ("fast", ("npm",)),
 	}
-
-
-def _ts_module_findings(text: str, *, ts_module_wrapper: Path) -> list[str]:
-	return [
-		finding.message
-		for finding in ts_gate_py_module._ts_module_findings(
-			text, ts_module="Shelf/Scratch Ts Module.ts", ts_module_wrapper=ts_module_wrapper
-		)
-	]
-
-
-def _ts_module_wrapper(tmp_path: Path, *, entries: str) -> Path:
-	ts_module_wrapper = tmp_path / "Scratch Ts Module Wrapper.mdai"
-	ts_module_wrapper.write_text("# Scratch Ts Module Wrapper\n\n---\n\n" + entries, encoding="utf-8")
-	return ts_module_wrapper
 
 
 def _audit_report(advisories: list[dict]) -> dict:
@@ -216,15 +206,14 @@ def test_named_declaration_exports_match_their_ts_module_wrapper(tmp_path: Path)
 		"export class Index {}\n"
 		"function internal(): void {}\n"
 	)
-	ts_module_wrapper = _ts_module_wrapper(
-		tmp_path,
-		entries="## liftMdai\n\n### Use\n\n```\nliftMdai(\n\t<text>\n)\n```\n\n"
+	entry = (
+		"## liftMdai\n\n### Use\n\n```\nliftMdai(\n\t<text>\n)\n```\n\n"
 		"### Arguments Table\n\n#### text\n\n##### Positional\n\n##### Required\n\n"
 		"##### Type\n\nstring\n\n### Returns\n\n#### Type\n\nstring\n\n---\n\n"
 		"## load\n\n### Use\n\n```\nload()\n```\n\n### Returns\n\n#### Type\n\nPromise<void>\n\n---\n\n"
-		"## MdaiHeadingNode\n\n---\n\n## Hit\n\n---\n\n## LIMIT\n\n---\n\n## Index\n",
+		"## MdaiHeadingNode\n\n---\n\n## Hit\n\n---\n\n## LIMIT\n\n---\n\n## Index\n"
 	)
-	assert _ts_module_findings(text, ts_module_wrapper=ts_module_wrapper) == []
+	assert _wrapper_check(tmp_path, modules={"Scratch": (text, entry)}) == []
 
 
 def test_other_export_forms_and_missing_entries_are_findings(tmp_path: Path) -> None:
@@ -234,15 +223,16 @@ def test_other_export_forms_and_missing_entries_are_findings(tmp_path: Path) -> 
 		"export { shown as alias };\n"
 		"export default shown;\n"
 	)
-	ts_module_wrapper = _ts_module_wrapper(tmp_path, entries="## shown\n\n### Use\n\n```\nshown()\n```\n")
-	assert _ts_module_findings(text, ts_module_wrapper=ts_module_wrapper) == [
+	entry = "## shown\n\n### Use\n\n```\nshown()\n```\n"
+	findings = _wrapper_check(tmp_path, modules={"Scratch": (text, entry)})
+	assert [finding.message for finding in findings] == [
 		"`export { shown as alias };` is not a named declaration export",
 		"`export default shown;` is not a named declaration export",
 		"`hidden` is public but has no entry on the `@Executable Module Wrapper`",
 	]
 
 
-def test_signatures_read_a_subject_and_its_options_object() -> None:
+def test_signatures_read_a_subject_and_its_options_object(tmp_path: Path) -> None:
 	text = (
 		"interface RunOptions {\n"
 		"\troot: string;\n"
@@ -260,7 +250,7 @@ def test_signatures_read_a_subject_and_its_options_object() -> None:
 		"): void {}\n"
 		"export function join(...parts: string[]): string { return parts.join(); }\n"
 	)
-	signatures = ts_gate_py_module._signatures(text)
+	signatures = _read_signatures(tmp_path, source=text)
 	assert _shape(signatures[("run",)]) == (
 		[
 			("script", True, False, True, "string", None),
@@ -273,7 +263,7 @@ def test_signatures_read_a_subject_and_its_options_object() -> None:
 	assert _shape(signatures[("join",)]) == ([("parts", True, True, False, "string[]", None)], "string")
 
 
-def test_signatures_read_public_class_members_only() -> None:
+def test_signatures_read_public_class_members_only(tmp_path: Path) -> None:
 	text = (
 		"export class Lifecycle<T> {\n"
 		"\tprivate dirty = false;\n"
@@ -281,11 +271,13 @@ def test_signatures_read_public_class_members_only() -> None:
 		"\tconstructor(private readonly options: Options<T>) {}\n"
 		"\trequestBuild(): void {}\n"
 		"\tprivate async runBuild(): Promise<void> {}\n"
+		"\tprotected stop(): void {}\n"
+		"\t#close(): void {}\n"
 		"\tget ready(): boolean { return true; }\n"
 		"\tlookup(stem: string): T | undefined { return undefined; }\n"
 		"}\n"
 	)
-	signatures = ts_gate_py_module._signatures(text)
+	signatures = _read_signatures(tmp_path, source=text)
 	assert sorted(signatures) == [
 		("Lifecycle", "constructor"), ("Lifecycle", "lookup"), ("Lifecycle", "requestBuild"),
 	]
@@ -311,13 +303,13 @@ def test_named_arguments_travel_in_one_options_object() -> None:
 
 def test_ts_module_wrapper_rows_that_disagree_with_the_code_are_findings(tmp_path: Path) -> None:
 	text = "export function greet(name: string, { loud = false }: { loud?: boolean } = {}): string { return name; }\n"
-	ts_module_wrapper = _ts_module_wrapper(
-		tmp_path,
-		entries="## greet\n\n### Use\n\n```\ngreet(\n\t<name>,\n\t{\n\t\tloud: <loud>\n\t}\n)\n```\n\n"
+	entry = (
+		"## greet\n\n### Use\n\n```\ngreet(\n\t<name>,\n\t{\n\t\tloud: <loud>\n\t}\n)\n```\n\n"
 		"### Arguments Table\n\n#### name\n\n##### Positional\n\n##### Required\n\n"
-		"##### Type\n\nnumber\n\n#### loud\n\n##### Type\n\nboolean\n\n### Returns\n\n#### Type\n\nstring\n",
+		"##### Type\n\nnumber\n\n#### loud\n\n##### Type\n\nboolean\n\n### Returns\n\n#### Type\n\nstring\n"
 	)
-	assert _ts_module_findings(text, ts_module_wrapper=ts_module_wrapper) == [
+	findings = _wrapper_check(tmp_path, modules={"Scratch": (text, entry)})
+	assert [finding.message for finding in findings] == [
 		"`greet` argument `name` Type is `number`; the code declares `string`",
 		"`greet` argument `loud` Default is absent; the code declares `false`",
 	]
@@ -325,11 +317,198 @@ def test_ts_module_wrapper_rows_that_disagree_with_the_code_are_findings(tmp_pat
 
 def test_an_export_finding_sits_on_the_module_and_an_entry_finding_on_the_wrapper(tmp_path: Path) -> None:
 	text = "export function shown(): void {}\nexport default shown;\n"
-	ts_module_wrapper = _ts_module_wrapper(tmp_path, entries="## shown\n\n### Use\n\n```\nshown()\n```\n\n---\n\n## gone\n")
-	findings = ts_gate_py_module._ts_module_findings(
-		text, ts_module="Shelf/Scratch Ts Module.ts", ts_module_wrapper=ts_module_wrapper
-	)
+	entry = "## shown\n\n### Use\n\n```\nshown()\n```\n\n---\n\n## gone\n"
+	findings = _wrapper_check(tmp_path, modules={"Shelf/Scratch": (text, entry)})
 	assert [(finding.path, finding.start_line) for finding in findings] == [
 		("Shelf/Scratch Ts Module.ts", 2),
 		("Shelf/Scratch Ts Module Wrapper.mdai", 15),
 	]
+
+
+# A label can depend on the count. Its caller sees the default on the singular row.
+def test_comparisons_and_generics_in_the_same_signature(tmp_path: Path) -> None:
+	modules = {}
+	expected = []
+	options = "{ readonly singular?: boolean; labels?: Map<string, number>; }"
+	for name, expression, declaration, annotation in (
+		("Equal", "count === 1", "", options),
+		("Less", "count < 2", f"interface Options {options}\n", "Options"),
+		("Greater", "count > 2", f"type Options = {options};\n", "Options"),
+	):
+		source = (
+			f"{declaration}export function label(\n"
+			"\tcount: number,\n"
+			f"\t{{ singular = {expression}, labels }}: {annotation} = {{}},\n"
+			"): boolean { return singular; }\n"
+		)
+		for suffix, documented in (
+			("Match", expression), ("Compact", expression.replace(" ", "")), ("Wrong", expression[:-1] + "9"),
+		):
+			module = name + suffix
+			entry = (
+				"## label\n\n### Use\n\n```\nlabel(\n\t<count>,\n\t{\n\t\tsingular: <singular>,\n\t\tlabels: <labels>\n\t}\n)\n```\n\n"
+				"### Arguments Table\n\n#### count\n\n##### Positional\n\n##### Required\n\n##### Type\n\nnumber\n\n"
+				f"#### singular\n\n##### Type\n\nboolean\n\n##### Default\n\n{documented}\n\n"
+				"#### labels\n\n##### Type\n\nMap<string,number>\n\n### Returns\n\n#### Type\n\nboolean\n"
+			)
+			modules[module] = (source, entry)
+			if suffix == "Wrong":
+				expected.append((f"{module} Ts Module Wrapper.mdai", _row(entry, name="singular")))
+	findings = _wrapper_check(tmp_path, modules=modules)
+	assert [(finding.path, finding.start_line) for finding in findings] == sorted(expected)
+	assert all("`singular` Default" in finding.message for finding in findings)
+
+
+# A caller receives both spaces in a label, even when a wrapper lost one.
+def test_spaces_in_literals_are_part_of_the_default(tmp_path: Path) -> None:
+	modules = {}
+	for name, value in (("String", '"a  b"'), ("Template", "`a  ${1} b`"), ("Pattern", "/a  b/.source")):
+		source = f"export function label(text: string = {value}): void {{}}\n"
+		entry = (
+			"## label\n\n### Use\n\n```\nlabel(\n\t<text>\n)\n```\n\n"
+			"### Arguments Table\n\n#### text\n\n##### Positional\n\n##### Type\n\nstring\n\n"
+			f"##### Default\n\n{value}\n"
+		)
+		modules[name] = (source, entry)
+		modules[name + "Wrong"] = (source, entry.replace("a  ", "a "))
+	findings = _wrapper_check(tmp_path, modules=modules)
+	assert [(finding.path, finding.start_line) for finding in findings] == [
+		(f"{name}Wrong Ts Module Wrapper.mdai", _row(entry, name="text")) for name in ("Pattern", "String", "Template")
+	]
+
+
+# A bad declaration cannot hide a later error in the same file.
+def test_unreadable_options_and_forbidden_exports_keep_their_lines(tmp_path: Path) -> None:
+	source = (
+		"/*\nexport const example = 1;\n*/\n"
+		"export function broken(\n\t{ count }: ImportedOptions,\n): void {}\n"
+		"  export default broken;\n"
+		"export function valid(): number { return 1; }\n"
+	)
+	entry = "## broken\n\n---\n\n## valid\n\n### Use\n\n```\nvalid()\n```\n\n### Returns\n\n#### Type\n\nstring\n"
+	findings = _wrapper_check(tmp_path, modules={"Shelf": (source, entry)})
+	assert [(finding.path, finding.start_line) for finding in findings] == [
+		("Shelf Ts Module.ts", 5),
+		("Shelf Ts Module.ts", 7),
+		("Shelf Ts Module Wrapper.mdai", _row(entry, name="Returns")),
+	]
+
+
+# A caller can also reach a method through its interface and a function through a constant.
+def test_declarations_without_a_function_keyword_still_have_signatures(tmp_path: Path) -> None:
+	source = (
+		"export interface Printer { print(text: string): void; }\n"
+		"export const limit = 1, start = (): void => {};\n"
+	)
+	entry = "## Printer\n\n---\n\n## limit\n\n---\n\n## start\n"
+	findings = _wrapper_check(tmp_path, modules={"Shelf": (source, entry)})
+	assert [(finding.start_line, finding.message) for finding in findings] == [
+		(_row(entry, name="Printer"), "`Printer.print` is public but has no entry on the `@Executable Module Wrapper`"),
+		(_row(entry, name="start"), "`start` has no Use block"),
+	]
+
+
+# A line break, a comment and a trailing separator all leave the tokens of a call intact.
+def test_type_and_default_formatting_preserves_the_tokens(tmp_path: Path) -> None:
+	source = (
+		"export function label(\n"
+		"\tparts: readonly string[] = [\n\t\t\"a\", /* second */ \"b\",\n\t],\n"
+		"): { text: string; } { return { text: parts.join() }; }\n"
+	)
+	entry = (
+		"## label\n\n### Use\n\n```\nlabel(\n\t<parts>\n)\n```\n\n"
+		"### Arguments Table\n\n#### parts\n\n##### Positional\n\n##### Type\n\nreadonly string[]\n\n"
+		"##### Default\n\n[\"a\",\"b\"]\n\n### Returns\n\n#### Type\n\n{text:string}\n"
+	)
+	findings = _wrapper_check(tmp_path, modules={
+		"List": (source, entry),
+		"Hole": (source.replace('"b",', '"b",,'), entry),
+		"Type": (source, entry.replace("readonly string", "readonlystring")),
+	})
+	assert [(finding.path, finding.start_line) for finding in findings] == [
+		(f"{name} Ts Module Wrapper.mdai", _row(entry, name="parts")) for name in ("Hole", "Type")
+	]
+
+
+# An overload cannot silently take the place of another signature with the same name.
+def test_an_ambiguous_or_broken_signature_marks_the_source(tmp_path: Path) -> None:
+	entry = "## label\n"
+	overloaded = (
+		"export function label(count: number): string;\n"
+		"export function label(word: string): string;\n"
+		"export function label(value: string | number): string { return String(value); }\n"
+	)
+	findings = _wrapper_check(tmp_path, modules={
+		"Broken": ("export function label(\n\tcount: ,\n): void {}\n", entry),
+		"Overloaded": (overloaded, entry),
+	})
+	assert [(finding.path, finding.start_line) for finding in findings] == [
+		("Broken Ts Module.ts", 2), ("Overloaded Ts Module.ts", 2),
+	]
+
+
+# The reader must account for every file in its batch, even on exit zero.
+@pytest.mark.parametrize("output", ["not json", "{}"])
+def test_an_unreadable_or_incomplete_report_fails_the_check(tmp_path: Path, monkeypatch, output: str) -> None:
+	def unreadable(command, **kwargs):
+		return subprocess.CompletedProcess(command, 0, stdout=output)
+
+	monkeypatch.setattr(subprocess, "run", unreadable)
+	(finding,) = _wrapper_check(tmp_path, modules={"Shelf": ("export const limit = 1;", "## limit\n")})
+	assert (finding.code, finding.severity) == ("tool-unread", "error")
+
+
+# A saved correction to the label takes effect with the commit that includes it.
+def test_signatures_and_wrappers_come_from_the_checked_commit(test_grove: Path) -> None:
+	(test_grove / "node_modules").symlink_to(_ROOT / "node_modules", target_is_directory=True)
+	source = "Shelf Ts Module.ts"
+	wrapper = "Shelf Ts Module Wrapper.mdai"
+	(test_grove / source).write_text("export function label(): string { return \"book\"; }\n")
+	path = test_grove / wrapper
+	path.write_text(_WRAPPER_HEADER + "## label\n\n### Use\n\n```\nlabel()\n```\n\n### Returns\n\n#### Type\n\nnumber\n")
+
+	def check_label():
+		with quality_gate_py_module.checked_files() as files:
+			pair = {rel: files.shared[rel] for rel in (source, wrapper)}
+			return _wrapper_gate().run(dataclasses.replace(files, shared=pair, private={}))
+
+	version_control_py_module.commit_paths([source, wrapper], message="Describe a label")
+	path.write_text(path.read_text().replace("number", "string"))
+	(finding,) = check_label()
+	assert finding.path == wrapper and "Returns Type" in finding.message
+	version_control_py_module.commit_paths([wrapper], message="Correct the return type")
+	(test_grove / source).write_text("export function label(): number { return 1; }\n")
+	assert check_label() == []
+
+
+_WRAPPER_HEADER = "# Scratch Ts Module Wrapper\n\n---\n\n"
+
+
+def _row(entry: str, *, name: str) -> int:
+	return next(i for i, line in enumerate((_WRAPPER_HEADER + entry).splitlines(), 1) if line.lstrip("# ") == name)
+
+
+def _wrapper_check(root: Path, *, modules: dict[str, tuple[str, str]]) -> list[quality_gate_py_module.Finding]:
+	(root / "node_modules").symlink_to(_ROOT / "node_modules", target_is_directory=True)
+	shared = {}
+	for name, (source, entry) in modules.items():
+		shared[f"{name} Ts Module.ts"] = source.encode()
+		shared[f"{name} Ts Module Wrapper.mdai"] = (_WRAPPER_HEADER + entry).encode()
+	for rel, data in shared.items():
+		(root / rel).parent.mkdir(parents=True, exist_ok=True)
+		(root / rel).write_bytes(data)
+	files = quality_gate_py_module.CheckedFiles(root=root, commit="test", artifact_commit=None, shared=shared, private={})
+	return _wrapper_gate().run(files)
+
+
+def _wrapper_gate() -> quality_gate_py_module.Check:
+	return next(check for check in ts_gate_py_module.checks() if check.name == "`@Ts Module Wrapper`")
+
+
+def _read_signatures(root: Path, *, source: str) -> dict:
+	(root / "node_modules").symlink_to(_ROOT / "node_modules", target_is_directory=True)
+	path = "Scratch Ts Module.ts"
+	(root / path).write_text(source)
+	report = ts_gate_py_module._read_declarations({path: []}, root=root)[path]
+	assert not report["issues"]
+	return ts_gate_py_module._signatures(report)

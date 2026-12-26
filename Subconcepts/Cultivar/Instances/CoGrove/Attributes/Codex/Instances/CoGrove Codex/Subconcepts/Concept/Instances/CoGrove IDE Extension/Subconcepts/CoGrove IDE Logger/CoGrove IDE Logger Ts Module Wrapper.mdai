@@ -12,7 +12,31 @@ import { … } from "cogrove_ide_logger_ts_module";
 
 ## IdeExtensionLogger
 
-`{ log(line: string): void }` — the narrow interface every component below `activate()` depends on.
+Components below `activate()` use the logger without taking ownership of the output channel.
+
+### log
+
+Append one line to the channel.
+
+#### Use
+
+```
+<logger>.log(
+	<line>
+)
+```
+
+#### Arguments Table
+
+##### line
+
+###### Positional
+
+###### Required
+
+###### Type
+
+string
 
 ---
 
