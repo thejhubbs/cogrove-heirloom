@@ -30,4 +30,4 @@ A host can run its own checks alongside `@Remote Quality Gate`. When a release d
 
 `@Executable Test` lets someone run the same case again and see a wrong result fail.
 `@AI Worldview Tenet - Test` gives a reader a question to judge the work by.
-`@New Cultivar Form Standard - Outside Interfaces - Tested` calls for a trial with the outside system on a real `@Machine`.
+`@Cultivar Standard - Outside Systems` calls for a trial on a real `@Machine` before the work depends on an outside system.

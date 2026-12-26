@@ -4,17 +4,7 @@
 
 ## Instructions
 
-Each section is held to `@New Cultivar Form Standard`.
-
-`@` marks a `@Concept Reference` that resolves today. A name the form adds stays plain code until it exists.
-
-A new word becomes a `@Concept` in the Folder Layout, or gives way to plain words.
-
-Each fact has one home. Design says how this `@Cultivar` works; Outside Interfaces, what was learned about systems outside the `@Grove`; a Prerequisite, what another `@Cultivar` changes first. Elsewhere, point there as `<Section> - <H3>`.
-
-A settled question is written as how it works, without the question.
-
-What no slot lands stays with the form.
+Keep only the sections that help (`@New Cultivar Form Standard`). Use `@Concept Reference Digest - Placeholder` for a proposed name that should become a link.
 
 ---
 
@@ -22,36 +12,6 @@ What no slot lands stays with the form.
 
 ```mdai
 # [ Working Name ] New Cultivar Form
-
----
-
-## Info
-
-### Name
-
-[ Working name. | Lands as the `@Cultivar - Name` once settled. ]
-
-### Definition
-
-[ One line. | Lands as the `@Mdai Definition` of the `@Cultivar` `@Promise Facet`. ]
-
-### Shipped
-
-[ Whether `@Heirloom - Shipped` holds, and why. | Lands as the `@Tag Hook - Tag` of `@Heirloom` on the `@Cultivar` `@Promise Facet` when it does. ]
-
-### New `@Cultivar` Threshold
-
-[ The answer to `@Cultivar Standard - New Cultivar Threshold`. ]
-
-### `@Cultivar Brand`
-
-[ Whether one is wanted now. | Default: not yet. Lands as a `@Cultivar Brand`. ]
-
----
-
-## `@Charter`
-
-[ What `@The User` wants to be able to do with this `@Cultivar`. | Start with what is known. Where a `@Charter` would help, develop each `@Horizon` as an H3 using `@Charter File Template`. The result lands as the `@Charter`. Otherwise keep the `@Promise` in Definition and omit this section. ]
 
 ---
 
@@ -63,45 +23,23 @@ What no slot lands stays with the form.
 
 ## User Stories
 
-[ `@New Cultivar Form - User Story` | One H3 each, opening with its need. ]
+[ `@New Cultivar Form - User Story` | One H3 each. ]
 
 ---
 
 ## Folder Layout
 
-[ `@Folder Layout Partial Template` | The tree of the `@Cultivar`, then one tree per `@Concept Shell` it opens on the `@Concept` of another `@Cultivar`. Each `@Concept` lands through `@Create a Concept`. ]
+[ `@Folder Layout Partial Template` | Sketch the part the design turns on. ]
 
 ---
 
 ## Design
 
-[ One H3 per concern: cross-cutting rules first, then each `@Concept` in Folder Layout order. Each states how it works. | Passed to `@Create a Concept` as `Notes`, with the `@Concept` it describes, and sorted there. A cross-cutting rule that says what the `@Cultivar` is lands in the body of the `@Cultivar` `@Promise Facet` (`@Promise Facet Standard - Intent Only`); any other goes with each `@Concept` it binds. A sentence that points at a finding that stays with the form lands as the rule alone. ]
+[ How might this work? What changes if someone makes a different choice? ]
 
 ---
 
 ## Outside Interfaces
 
-[ What the `@Cultivar` adopts. Give each outside system an H3 saying what it supplies and what was tested. | Declare each required tool on the file that needs it under `@Dependency - Provides a Heading Hook - Depends On`. Follow `@Operating System Standard - Filing` for the systems a `@Grove` runs on. Give each other outside system its own `@External System Wrapper`. Put what remains untested in a `@Backlog Item`. ]
-
----
-
-## Uses
-
-[ One H3 per other `@Cultivar` used, each with why. | Put the list on the `@Promise Facet` under `@Cultivar - Uses`. ]
-
----
-
-## Prerequisites
-
-### [ Name ] Prerequisite
-
-[ Which `@Cultivar` it changes, and what it gives this one. ]
-
-[ `@Work Task Partial Template` | Repeat for each Prerequisite. Or, None. ]
-
----
-
-## Open Questions
-
-[ One H3 per decision that needs `@The User`: the options, their costs, and a lean. | Omit when none. Empty before the `@Cultivar` is scaffolded. ]
+[ What could an outside system supply? What has anyone actually tried under `@Cultivar Standard - Outside Systems`? ]
 ```

@@ -12,7 +12,7 @@ Every `@Concept` in a `@Cultivar` serves the same purpose, which is what makes i
 
 ## Assumed Working
 
-A `@Cultivar` is assumed to be working until its own work calls. Whoever relies on a `@Cultivar` goes by what it promises, and has no need to know how it is built.
+Whoever relies on a `@Cultivar` can go by what it promises without having to know how it is built. When the work falls short, that same `@Promise` tells the caller what is missing.
 
 ---
 

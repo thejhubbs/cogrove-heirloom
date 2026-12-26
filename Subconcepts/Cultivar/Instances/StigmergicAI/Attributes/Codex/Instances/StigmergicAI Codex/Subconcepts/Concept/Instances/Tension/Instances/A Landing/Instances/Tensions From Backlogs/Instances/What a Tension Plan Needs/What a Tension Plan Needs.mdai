@@ -8,7 +8,7 @@ How much of a change does one `@Agent` need to work out for another to take it u
 
 ### Researched Status
 
-Both uses of `@Work Task` checked
+Two cases to compare
 
 ### Understanding Status
 
@@ -16,7 +16,7 @@ Open on how much to plan
 
 ### Plan Status
 
-Two handoffs to compare
+Try the handoffs with and without a plan
 
 ### Work Status
 
@@ -46,7 +46,7 @@ Someone picking up the work can rely on a decision while its grounds hold. `@Ten
 
 ## The Collision
 
-`@Backlog Item File Template - Format - Work` and `@New Cultivar Form File Template - Format - Prerequisites` both use `@Work Task Partial Template`. The writer describes what stands today, what should change, how to do it and how to check the result. `@Tensions From Backlogs - Missing Promise - Decision` leaves us to judge how much of that work a plan on a `@Tension` calls for.
+`@Work Task Partial Template` asks the writer to describe what stands today, what should change, how to do it and how to check the result. `@Tensions From Backlogs - Missing Promise - Decision` leaves us to judge how much of that work a plan on a `@Tension` calls for.
 
 At `3d4fb15d` a reviewer found the decision about the editor map by looking up the wrapper beside the module. At `f39de8e6` one sentence in `@The System Digest - What to Read Before You Work` told the next reader to look for cards naming any file in the folder. What would a plan have added once we knew where to look and what the reader should find?
 

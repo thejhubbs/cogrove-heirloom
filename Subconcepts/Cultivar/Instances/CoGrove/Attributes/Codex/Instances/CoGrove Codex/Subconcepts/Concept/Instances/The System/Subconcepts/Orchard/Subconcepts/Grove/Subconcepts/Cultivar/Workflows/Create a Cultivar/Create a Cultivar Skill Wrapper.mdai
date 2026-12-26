@@ -1,6 +1,6 @@
 # Create a Cultivar Skill Wrapper
 
-Plan an idea, build something new.
+Plan a new package for an ability the `@Grove` lacks.
 
 ---
 
@@ -21,31 +21,35 @@ Notes: <Notes>
 
 #### Description
 
-The `@New Cultivar Form` of a `@Cultivar` already begun. The work will be taken up where it stopped.
+A card to continue or a draft you want considered.
 
 #### Values
 
-Any `@Instance` of `@New Cultivar Form`.
+A `@Tension` or a `@New Cultivar Form`.
 
 #### Default
 
-Will create a new `@New Cultivar Form` if none is provided.
+Start from Notes.
 
 ### Name
 
 #### Description
 
-A working name. What the `@Cultivar` is called will be settled with `@The User` before it is built.
+A name you have in mind.
 
 #### Values
 
-A name that keeps `@Cultivar Standard - Naming Convention`, which becomes the `@Cultivar - Name`.
+A working name under `@Cultivar Standard - Naming Convention`.
+
+#### Default
+
+Settle a name with `@The User`.
 
 ### Notes
 
 #### Description
 
-The idea and what it is for, with whatever exists of it already, such as a draft or a `@Concept - Name`. None of it will be dropped without `@The User`.
+What you want to do and any ideas or decisions to carry forward. A request in your own words will do.
 
 #### Values
 
@@ -55,10 +59,10 @@ Prose.
 
 ## Outcome
 
-The `@Cultivar`, each change it needed in another `@Cultivar`, and a `@Backlog Item` for whatever is worth coming back to.
+A `@Cultivar` with its `@Promise Facet`, an empty `@Codex` and an optional `@Charter`. An open `@Tension` carries the plan through implementation.
 
 ---
 
 ## `@Promise`
 
-The idea will be tested while it is still cheap to change, only what is worth building will be built, and what the `@Cultivar` is for will be left to `@The User`.
+A new `@Cultivar` will be started only for a purpose of its own, with the name and purpose settled by `@The User`. The next reader will be able to pick up the work from the need that prompted it.

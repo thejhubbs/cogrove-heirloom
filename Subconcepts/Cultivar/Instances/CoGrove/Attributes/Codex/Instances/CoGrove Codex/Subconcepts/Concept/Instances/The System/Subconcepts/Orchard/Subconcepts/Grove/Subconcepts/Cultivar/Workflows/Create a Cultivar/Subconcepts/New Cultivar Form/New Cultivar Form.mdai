@@ -1,39 +1,21 @@
 # New Cultivar Form
 
-A complete outline of a `@Cultivar` not yet created, kept in one file and reviewed as a whole until the `@Cultivar` is built from it.
+A place to think ahead about a `@Cultivar` without committing the next reader to build the design.
 
 ---
 
 ## Name
 
-`<Working Name> New Cultivar Form`. The working name can change while the form is planned, and the form moves with it. The `@Cultivar` takes the settled name when it is scaffolded.
+`<Working Name> New Cultivar Form`. When the name changes, the form moves with it.
 
 ---
 
 ## Use Case
 
-One concrete person or setting the `@Cultivar` serves, and what they need from it. The use cases are the consumers `@Horizon - Production` serves.
+One concrete person or setting the `@Cultivar` serves, and what they need from it.
 
 ---
 
 ## User Story
 
-Describe one need from the person's point of view and walk through how they use the `@Cultivar` to meet it. The stories run from first setup to steady use. A story that needs what the `@Folder Layout` lacks has found a gap in it.
-
----
-
-## Prerequisite
-
-A `@Work Task` in another `@Cultivar`, landed before this one is built. Once it has landed, it leaves the form.
-
----
-
-## Scope
-
-Everything the form's Folder Layout and Design hold is built. Planning is where scope settles: it keeps what `@Horizon - Minimum Working State` needs, and weighs the rest of Production against its cost. A piece scoped and then cut moves to a `@Backlog Item` when its research is worth keeping, or is cut outright.
-
----
-
-## Life
-
-A form is filled from one `@AI Session` to the next, and committed after each pass. Once its `@Cultivar` is built, the form is deleted; `@Version Control` keeps it.
+How someone would use the `@Cultivar` to meet one need, told from their point of view. Walking the story through a design can reveal a gap while the design is still cheap to change.

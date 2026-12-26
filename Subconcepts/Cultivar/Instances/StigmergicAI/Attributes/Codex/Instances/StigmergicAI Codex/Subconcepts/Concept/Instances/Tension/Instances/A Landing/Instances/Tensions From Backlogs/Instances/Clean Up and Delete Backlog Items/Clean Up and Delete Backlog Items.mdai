@@ -58,7 +58,6 @@ At `87b0690b` a `@System Probe` search for `@Instance`s directly under `@Backlog
 
 - Route unfinished work from `@Review a Grove`, `@Orchestrate a Review` and `@End a Session` through `@Create a Tension`. Update `@AIC Digest` and `@Agent Standard - Where Past and Future Work Belong` to match.
 - Give `@Tend a Grove`, its `@Skill` and its `@Skill Wrapper` one pass on a `@Tension`. Try a nested card as in `@Tensions From Backlogs - The Collision - Where to Find the Work`.
-- Follow `@Planning a New Cultivar` through `@Create a Cultivar`, its `@Skill` and its `@Skill Wrapper`. Remove the backlog and task requirements from `@New Cultivar Form - Scope`, `@New Cultivar Form - Prerequisite` and `@New Cultivar Form File Template`. Keep the form available for thinking ahead.
 - Update the guidance on cards in `@Review a System Term Digest` and the `get_backlog()` query in `Web Builder Site Example.mdai`. The query names its target as a string.
 - Update the remaining references on open cards, including this one, and in `@Tension Walkthrough 1, Quoting the User Scratch`. A historical example can name its file at the commit where it existed.
 

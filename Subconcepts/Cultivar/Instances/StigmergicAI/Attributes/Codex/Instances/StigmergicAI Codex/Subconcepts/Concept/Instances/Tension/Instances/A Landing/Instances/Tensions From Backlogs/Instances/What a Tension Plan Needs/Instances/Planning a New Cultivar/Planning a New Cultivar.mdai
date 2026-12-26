@@ -12,15 +12,15 @@ Compared the current call with the creation of `@StigmergicAI`
 
 ### Understanding Status
 
-Open on how much the next reader needs from the plan
+Ready to test the handoff
 
 ### Plan Status
 
-An empty `@Cultivar` to try against two cases
+Try `@Create a Cultivar Skill Wrapper` in a `@Trial Work Grove`
 
 ### Work Status
 
-Investigating
+Checking the change
 
 ### Status Holds Until
 
@@ -56,9 +56,7 @@ Walking a `@New Cultivar Form - User Story` through a design can expose a gap wh
 
 ## The Collision
 
-Today `@Create a Cultivar Skill - The Steps - Plan It` takes the whole form through review. The same call lands the prerequisites and builds the new `@Cultivar`, starting with what `@Horizon - Minimum Working State` needs. `@Create a Cultivar Skill Wrapper - Outcome` promises the finished work.
-
-Under `@New Cultivar Form - Scope`, everything in Folder Layout and Design gets built. How can someone think ahead without committing the next reader to build it all?
+`@Create a Cultivar Skill Wrapper - Outcome` leaves the `@Codex` empty. Can another reader take up the work through the same `@Tension` and tell a choice `@The User` made from a design someone explored?
 
 ### Perhaps With Rust
 
@@ -92,4 +90,4 @@ Try the same handoff with `### Where the Cards Belong`. Write the planning card 
 
 Suppose the first version prints addresses on fresh sheets. Someone has worked out how to start at the fourth label on a partly used sheet and left the design in the form. Can the next reader build the first version and leave that choice open?
 
-Now suppose `@The User` needs partly used sheets on day one. The printing `@Cultivar` always starts at the top left. What changes on the card? What can the reader use from the form? If nobody has tried the printer even on a fresh sheet, what would `@New Cultivar Form Standard - Outside Interfaces - Tested` ask them to establish in either case?
+Now suppose `@The User` needs partly used sheets on day one. The printing `@Cultivar` always starts at the top left. What changes on the card? What can the reader use from the form? If nobody has tried the printer even on a fresh sheet, what would `@Cultivar Standard - Outside Systems` ask them to establish in either case?
