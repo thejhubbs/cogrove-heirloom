@@ -16,15 +16,15 @@ Moderate
 
 ### Plan Status
 
-Creation drafted, later stages proposed
+`@Create a Tension` tried on a root card. Later stages proposed.
 
 ### Work Status
 
-Reviewing the first use of `@Create a Tension`
+Testing whether a reader can find the right child
 
 ### Status Holds Until
 
-Would we keep the finding about `get_backlog()` alongside `@Tend a Grove` under `### Where to Find the Work`? What does it add to the question a reader would take up next?
+Give a fresh reader `@Create a Tension Skill` and only the first paragraph of `### A Finding From the Form`. Can the reader find the existing case and tell whether the finding adds anything?
 
 ---
 
@@ -72,11 +72,11 @@ What would let an `@Agent` make that choice without someone directing each pass?
 
 ### Where to Find the Work
 
-The last cards in `@Backlog Item` moved to `@Tension`. `@Nuanced Commit Collisions - Checks - One Commit for Each Change` and `@Nuanced Commit Collisions - Checks - What a Merge Can Rebuild` keep the findings about indexes and merges. `@Tend a Grove Skill - The Steps - Choose One Card` still sends the reader to `@Backlog Item`.
+`@Tend a Grove Skill - Preparation` asks the reader to look through the open cards under `@Backlog Item`. The last cards moved to `@Tension`. `@Nuanced Commit Collisions - Checks - One Commit for Each Change` and `@Nuanced Commit Collisions - Checks - What a Merge Can Rebuild` keep the findings about indexes and merges.
 
-`Web Builder Site Example.mdai` promises to show each card of the backlog. At `0de5ffa4`, the `@System Probe` query in `get_backlog()` returned no cards. Changing only `parent_concept` to `"Tension"` returned 12 of the 37 cards. Each of the other 25 had another card for a parent.
+`Web Builder Site Example.mdai` promises to show every card. At `83303b57` the `@System Probe` query in `get_backlog()` returned none. Changing `parent_concept` to `"Tension"` returned only the five groups from `@A Landing` through `@E Beta`. Asking for `--read definition` failed at `@A Landing`, which had no `@Mdai Definition`.
 
-At that commit, how would a reader starting at `@What Is a Grove`, one of the 12, know to look two levels down for the next pass on merging generated files?
+We asked for the `@System Probe - Record`s of all the `@Instance`s in `@StigmergicAI` and followed `parent_concept` from each group to its children and theirs. We found 30 cards beneath the groups, including `@An Artifact Changes Shared Dependencies`. The page should show that card too. What would lead `@Tend a Grove` to find it and still respect the decision to wait?
 
 ---
 
@@ -86,9 +86,15 @@ At that commit, how would a reader starting at `@What Is a Grove`, one of the 12
 
 `@Create a Tension Skill Wrapper` takes a finding as it came up. The first pass leaves enough for someone meeting the same difficulty to recognize it and pick up the work. The investigation can wait.
 
-`@Tension Standard - One Card Threshold` carries forward the judgment about recognizing the same work under another name. Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent` found this card and added the case at `06c9536a`. This card sits at the root. Would a reader recognize the same work if the card to write on were itself several levels down?
+Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent` found this card and added the case at `06c9536a`. The card then sat at the root. The case gives us a way to check which cards a reader can find before asking which deserve attention.
 
-`@Review a Grove`, `@Orchestrate a Review` and `@End a Session` still send unfinished work to `@Create a Backlog Item Skill Wrapper`. `@AIC Digest` points a new reader there too. What would we need to see in a trial before sending that work to `@Create a Tension`?
+`@Review a Grove`, `@Orchestrate a Review` and `@End a Session` still send unfinished work to `@Create a Backlog Item Skill`. `@AIC Digest` points a new reader to the backlog too. Try a finding from a review before changing where the reviewer sends it.
+
+### A Finding From the Form
+
+`@New Cultivar Form File Template - Format - Outside Interfaces` sends untested work to the backlog. A reader following that instruction could put off the very test the first version depends on. `@New Cultivar Form Standard - Outside Interfaces - Tested` requires the test before review.
+
+`@Prerequisites for a New Cultivar - Checks` already puts that case to the reader. Try the finding again with a test the first version can do without. Under `@Tension Standard - One Card Threshold`, what would change for the reader of that card?
 
 ### What One Pass Can Settle
 
@@ -104,10 +110,14 @@ Several passes can go into the same stage. Dividing the work among children can 
 
 `@Names on a Tension Card` asks how a reader can follow the work from either end. `@The User` allowed unchecked names so a card in `@AIC` could concern any `@Cultivar` in the `@Grove`. How can a reader starting at the affected `@Concept` find the card too?
 
-`@Work Tasks Outside the Backlog` asks which parts of a `@Work Task` a plan needs to share with a prerequisite on the `@New Cultivar Form`.
+`@Work Tasks Outside the Backlog` shows where the `@New Cultivar Form` still uses `@Work Task` even if the backlog goes. Does a plan on a card need the same detail?
 
 ---
 
 ## Checks
 
-When a pass ends, can an `@Agent` who missed the conversation tell what changed for the work that remains and what can wait? Once this card goes, where will `@Tend a Grove` find enough to make the same judgment?
+Start at the affected work. Can a reader find the open question, add what the case changes and leave a settled choice alone while its grounds hold?
+
+Give a child to an `@Agent` who missed the conversation. Can the reader take one useful step, say what changed for the parent and tell what can wait?
+
+Take away the resolved card. Where would the next reader find the answer if the same finding came up in review?
