@@ -56,6 +56,8 @@ With two claims on `Heirloom Grove`, `@Mdai File Py Module` stopped reporting a 
 
 With `@The Grove Root as a Concept Folder` the files belong to the application. We tried each duplicate against that classification. `@Concept Reference Py Module Wrapper - stem_collisions` tried to sort the absent `@Cultivar` alongside a name and raised `TypeError`. `@CoGrove IDE Index Ts Module` reported both paths. Reversing the order changed which file `@CoGrove IDE Index Ts Module Wrapper - ConceptIndex - lookup` returned.
 
+At `bf8dc2b2` we tried both additions separately with the shared files and fourteen stubs. The `@Mdai Linter` check of `@Quality Gate` failed each time. Its finding pointed to `@Mdai Gate Py Module` with the sorting error. In the order `@System Probe` returned the files, the editor index returned the application file. Removing the extra file cleared the error.
+
 The pathname still tells us which file to read. What should a reader be able to open by name alone?
 
 ---

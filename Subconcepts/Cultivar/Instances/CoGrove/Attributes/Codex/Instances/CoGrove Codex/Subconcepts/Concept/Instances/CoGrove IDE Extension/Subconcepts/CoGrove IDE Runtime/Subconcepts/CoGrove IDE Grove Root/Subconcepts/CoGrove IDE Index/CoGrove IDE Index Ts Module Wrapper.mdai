@@ -14,7 +14,7 @@ import { … } from "cogrove_ide_index_ts_module";
 
 A pure map from each stem to its `@System Probe - Record` — zero `vscode.*`, no `@Cultivar` discovery, no build lifecycle of its own. No-arg constructor.
 
-Readiness (`ready`), retry, and error state live on the `BuildLifecycle<ProbePayload>` the root of each `@Cultivar - Ecosystem` holds beside its index (`@CoGrove IDE Grove Root Ts Module Wrapper - GroveRoot`) — not here. Path resolution is `@Cultivar Ts Module Wrapper - resolveSystemProbeRecordPath` — a pure `@Function`, called directly, not routed through this class.
+`@CoGrove IDE Grove Root Ts Module Wrapper - GroveRoot` holds the `BuildLifecycle<ProbePayload>` that supplies readiness (`ready`), retries and errors. `@Cultivar Ts Module Wrapper - resolveSystemProbeRecordPath` resolves each file path from the root of that copy.
 
 ### setSystemProbeRecords
 
