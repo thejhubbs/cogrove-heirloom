@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-Should a shared list of editor extensions depend on a requirement that only one copy of the `@Grove` holds?
+Which parts of a file can a tool reproduce after a merge? What must the merge preserve from the file itself?
 
 ---
 
@@ -52,11 +52,11 @@ Under `@Install Dependencies - Choosing Versions`, a range tells an author which
 
 ## The Collision
 
-### Which Inputs Belong to the Result?
+### Where the Author's Words Begin
 
-In trials of `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test`, a conflict in `.vscode/extensions.json` stopped the merge.
+One author changes the minimum Python version. Another explains the choice in a comment beside `requires-python` in `pyproject.toml`. Suppose both edits survive the merge. Will the explanation survive `@Install What Arrived`?
 
-With all six indexes gone, `@Create a Grove` still made a commit for `.vscode/extensions.json` alone. The source had six recommendations with private declarations. The new `@Grove` had four from shared declarations alone. `@Artifact Standard - Private - Kept Out of Shared History` allows some shared outputs from private requirements during alpha. Can we use shared inputs for shared files and still honor private requirements on installation?
+In a temporary copy, `@Install Dependencies - Floors` preserved a change to the description and removed the comment beside `requires-python`. Even with the minimum unchanged, the installer replaced the whole line. Which part of that line belongs to the installer?
 
 ---
 
@@ -71,6 +71,10 @@ An `@Asset - Assets Table Section` can tell us which file a tool reads. The root
 ---
 
 ## Checks
+
+### What Belongs to One Installation
+
+The trials of `@Sync a Grove Py Module Test` and `@Bring Staging In Py Module Test` stopped at a conflict in `.vscode/extensions.json`. Each installation can build its own list. `@An Artifact Changes Shared Dependencies` asks which requirements should reach the shared files in the first place.
 
 ### When a Declaration Goes
 
@@ -106,4 +110,4 @@ With incompatible Python ranges the authors had to revisit a declaration. Under 
 
 ### What Else Can a Writer Reproduce?
 
-Try updating `requires-python` beside an unrelated edit to `pyproject.toml`. Could rendering `@Readme` erase the only copy of an older application's promises under `@Sync a Grove Standard - The Application`? A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins.
+Could rendering `@Readme` erase the only copy of an older application's promises under `@Sync a Grove Standard - The Application`? A `@Digest` takes judgment to rewrite even where `@Facet Standard - Hierarchy - Output` settles which source wins.

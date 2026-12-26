@@ -56,11 +56,9 @@ Under `@Version Control Repository - Private History`, two repositories can keep
 
 Suppose `@The User` copies the second repository to another `@Machine` too. The histories are still separate. Would a backup of the first `@Machine` still be the only way to recover an `@Artifact` after a disk failure, as `@Grove Access - Way Back` says?
 
-Anyone can find `openai.chatgpt` under `@Codex Harness - IDE Extension`. When `@Install Dependencies` reads the same name in an `@Artifact` filled from `@Codex Harness File Template`, putting it in the shared recommendations takes a special allowance under `@Artifact Standard - Private - Kept Out of Shared History` during `@Grove Maturity - Alpha`.
+The extension ID under `@Codex Harness - IDE Extension` is public. Whether a particular copy needs that extension depends on the files in that copy. `@An Artifact Changes Shared Dependencies` asks what everyone else should have to install.
 
-Should everyone get a recommendation for an extension one person uses? Would the recommendation disclose anything about that person?
-
-Which of these questions can a reader answer from the fact that the file is an `@Artifact`? Which need a promise from the `@Concept` that uses it?
+What can a reader infer from the separate history alone? Which guarantees have to come from the `@Concept` that uses the file?
 
 ---
 
