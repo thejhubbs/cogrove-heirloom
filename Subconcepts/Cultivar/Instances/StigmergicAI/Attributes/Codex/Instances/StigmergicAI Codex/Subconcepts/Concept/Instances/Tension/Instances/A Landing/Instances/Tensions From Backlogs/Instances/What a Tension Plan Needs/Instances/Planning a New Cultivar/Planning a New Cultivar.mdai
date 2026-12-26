@@ -1,6 +1,6 @@
 # Planning a New Cultivar
 
-What does a plan for a new `@Cultivar` need to settle on a `@Tension` before anyone starts building?
+How can planning a new `@Cultivar` develop as a `@Tension` from the first idea through implementation?
 
 ---
 
@@ -12,7 +12,7 @@ Compared the current call with the creation of `@StigmergicAI`
 
 ### Understanding Status
 
-The stopping point is settled. What the plan needs is open.
+Open on what belongs on the card and what can stay in the form
 
 ### Plan Status
 
@@ -24,15 +24,17 @@ Investigating
 
 ### Status Holds Until
 
-Try `### Where the Cards Belong`. Can a second reader judge the proposal from the revised card and the `@Grove` as it stood then?
+Try `### Where the Cards Belong`. Can a second reader tell what to build next and which ideas are still up for discussion?
 
 ---
 
 ## Missing `@Promise`
 
+A reader can take up the next part of the work without mistaking an idea someone explored for a decision to build it.
+
 ### Decision
 
-`@The User` wants `@Create a Cultivar` to stop at planning and leave implementation for separate work. The `@Tension` should carry the plan from one `@AI Session` to the next.
+`@The User` wants `@Create a Cultivar` to stop at planning. Planning is itself a `@Tension`. Successive readers develop the plan and carry it out through that same `@Tension`. The `@New Cultivar Form` temporarily holds ideas they work out in advance.
 
 ---
 
@@ -40,17 +42,19 @@ Try `### Where the Cards Belong`. Can a second reader judge the proposal from th
 
 ### The Idea Can Change
 
-Under `@Cultivar Standard - New Cultivar Threshold`, an existing `@Cultivar` may already serve the need. A reader can question the proposal while the finding that prompted it still stands.
+A reader following a `@Tension` might find that a `@Heading Hook`, a new `@Concept` or a new `@Cultivar` would meet the need. `@Cultivar Standard - New Cultivar Threshold` helps the reader judge when the work deserves a home of its own.
 
-### Someone Else Can Start the Work
+### Thinking Ahead Can Save Work
 
-A reader who missed the planning can tell what the first version must do and what the design relies on.
+Walking a `@New Cultivar Form - User Story` through a design can expose a gap while changing the design is still cheap. The person who will need that discovery may come along several passes later.
 
 ---
 
 ## The Collision
 
-Today `@Create a Cultivar Skill - The Steps - Plan It` takes a `@New Cultivar Form` through review. The same call lands changes in other `@Cultivar`s and builds the new one. `@Create a Cultivar Skill Wrapper - Outcome` promises the finished work. What would make planning worthwhile even if the proposal never gets built?
+Today `@Create a Cultivar Skill - The Steps - Plan It` takes the whole form through review. The same call lands the prerequisites and builds the new `@Cultivar`, starting with what `@Horizon - Minimum Working State` needs. `@Create a Cultivar Skill Wrapper - Outcome` promises the finished work.
+
+Under `@New Cultivar Form - Scope`, everything in Folder Layout and Design gets built. Where can a reader leave an idea for a later pass while the choice to build it is still open?
 
 ### Where the Cards Belong
 
@@ -60,16 +64,16 @@ At `bdc97de7`, `Naming a Concept Without Depending on Its Cultivar.mdai` asked h
 
 At `d9ee182b` the new `@Cultivar` had a `@Charter` and a place in the `@Heirloom`. By `e95cb9e6` the cards could name the work directly and the form was gone.
 
-Go back to `bdc97de7`. How much of the proposal belongs on the card about dependencies? What, if anything, deserves a `@Tension` of its own?
+Go back to `bdc97de7`. Try writing a `@Tension` card for planning `@StigmergicAI`. What can the reader learn from the card about dependencies? Which parts of the proposed design can wait in the form?
 
 ---
 
 ## Checks
 
-Try writing the plan on the card. Give a reader that version and the earlier `@Grove` without the form. Can they weigh the case for a new `@Cultivar` against keeping the cards in `@AIC`? For `@What a Tension Plan Needs`, which part of the proposal did they have to work out again?
+Give a fresh reader the planning card and the form. Stop again at `d9ee182b`. Can the next reader pick up implementation on the same card and see that naming the TypeScript check still needs attention? For `@What a Tension Plan Needs`, what did the reader have to work out twice?
 
 ### The Fourth Label
 
-Suppose the first version prints addresses on partly used sheets. With the first three labels gone, printing must start at the fourth. The `@Cultivar` that drives the printer always starts at the top left. What can planning establish before anyone changes it?
+Suppose the first version prints addresses on fresh sheets. Someone has worked out how to start at the fourth label on a partly used sheet and left the design in the form. Can the next reader build the first version and leave that choice open?
 
-Now suppose the first version needs only fresh sheets. Which work can wait? If nobody has tried the printer even on a fresh sheet, `@New Cultivar Form Standard - Outside Interfaces - Tested` holds up the review. How would a reader of the plan tell which uncertainty still matters?
+Now suppose `@The User` needs partly used sheets on day one. The printing `@Cultivar` always starts at the top left. What changes on the card? What can the reader use from the form? If nobody has tried the printer even on a fresh sheet, what would `@New Cultivar Form Standard - Outside Interfaces - Tested` ask them to establish in either case?

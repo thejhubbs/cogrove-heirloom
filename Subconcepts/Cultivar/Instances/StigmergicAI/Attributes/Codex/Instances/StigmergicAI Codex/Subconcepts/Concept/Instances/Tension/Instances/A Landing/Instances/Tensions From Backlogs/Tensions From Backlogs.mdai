@@ -32,7 +32,7 @@ Try `### A Finding From Planning`. Can a reader who missed the conversation find
 
 ### Decision
 
-`@The User` wants to retire both `@Backlog Item` and `@Work Task`. This card and its children carry the work of deciding what `@Tension` needs to take over and what can go.
+`@The User` wants to retire `@Backlog Item`, `@Concern` and `@Work Task`. This card and its children carry the work of deciding what `@Tension` needs to take over and what can go.
 
 One call to `@Tend a Grove` should give one `@Agent` one pass over one card. For now, `@The User` and the `@Agent - Live` choose the work to give each `@Agent - Subagent`. The aim is for an `@Agent` to make that choice from the `@Grove` alone.
 
@@ -88,7 +88,7 @@ We asked for the `@System Probe - Record`s of all the `@Instance`s in `@Stigmerg
 
 Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent` found this card and added the case at `06c9536a`. The card then sat at the root. The case gives us a way to check which cards a reader can find before asking which deserve attention.
 
-`@Review a Grove`, `@Orchestrate a Review` and `@End a Session` still send unfinished work to `@Create a Backlog Item Skill`. `@AIC Digest` points a new reader to the backlog too. Try a finding from a review before changing where the reviewer sends it.
+`@Clean Up and Delete Backlog Items` lists what still depends on the backlog. Try a finding from a review before changing where the reviewer sends it.
 
 ### A Finding From Planning
 
