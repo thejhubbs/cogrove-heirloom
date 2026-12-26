@@ -1,29 +1,59 @@
 # Work Tasks Outside the Backlog
 
-When `@Tension` replaces `@Backlog Item`, what will readers elsewhere in the `@Grove` still need from a `@Work Task`?
+When does a plan on a `@Tension` need the same detail as a `@Work Task` on a `@New Cultivar Form`?
 
 ---
 
-## Knowledge
+## Overview
 
-`@Backlog Item File Template - Format - Work` and `@New Cultivar Form File Template - Format - Prerequisites` both use `@Work Task Partial Template`. The first can hold several tasks toward one outcome. The second holds work in another `@Cultivar` that the new one needs before it can be built.
+### Researched Status
+
+Both uses of `@Work Task Partial Template` checked
+
+### Understanding Status
+
+High for prerequisites, open for plans
+
+### Plan Status
+
+Comparison ready
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Try handing the same change to a reader through `@Tension File Template - Format - Plan` and `@Tension File Template - Format - Checks`. What would the reader have to work out again?
 
 ---
 
-## Simplicity
-
-A `@Tension` can be worth pursuing long before anyone knows what to change. By the time someone writes `@Work Task - Checks`, they can name a result the `@Grove` would fail to give them today.
+## Missing `@Promise`
 
 ---
 
-## Impact
+## Truths
 
-A change to how a task describes the old state or how it leaves a card could also change what someone needs to supply before building a `@Cultivar`. Retiring the backlog alone leaves that use of `@Work Task` in place.
+### A Finding Can Wait for a Plan
+
+A `@Tension` can be worth keeping while we still have several reasons to question the proposed change.
+
+### Someone Else Can Rely on the Result
+
+Before building a `@Cultivar` that depends on a change elsewhere, a reader can check that the change delivers what the design needs. Each of the `@Work Task - Checks` names a result the work would fail to give the reader today.
 
 ---
 
-## Reach
+## The Collision
 
-`@Prerequisites for a New Cultivar` follows a task from the form into the work it belongs to and back to the person waiting on it.
+`@Backlog Item File Template - Format - Work` can hold several tasks toward one outcome. `@New Cultivar Form File Template - Format - Prerequisites` uses the same `@Work Task Partial Template` for changes another `@Cultivar` needs before it can be built.
 
-What does a `@Work Task` give both readers that each will still need when the backlog is gone?
+In `@Prerequisites for a New Cultivar`, a printer can start at the fourth label. Whether that result holds up the first version depends on which sheets the design accepts. Even if we keep the research on a card, the form still needs a way to say what has to work before building starts.
+
+For `@Tensions From Backlogs`, retiring `@Backlog Item` leaves the form's use of `@Work Task` intact. What would we lose if a plan on a card could describe the same change without filling in a task?
+
+---
+
+## Checks
+
+Give the reader the partly used sheet. Can they tell where printing starts now, what needs to change and how to check the result? Once the change lands, try the handoff in `@Prerequisites for a New Cultivar - The Collision`. Which answers still depend on having the task to hand?

@@ -1,29 +1,63 @@
 # Prerequisites for a New Cultivar
 
-When can someone planning a new `@Cultivar` count on a change to an existing one, and how can the next reader check?
+Once a prerequisite leaves a `@New Cultivar Form`, how can the next reader check what the design now relies on?
 
 ---
 
-## Knowledge
+## Overview
 
-`@Create a Cultivar Skill - The Steps - Land the Prerequisites` follows each task through its checks. The finished task leaves the form. `@Create a Cultivar Skill - The Steps - Build It` then calls for another review of the whole plan against the changed `@Grove`.
+### Researched Status
+
+Read the instructions. The case is hypothetical.
+
+### Understanding Status
+
+We know when the task leaves the form.
+
+### Plan Status
+
+One case to try
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Give a reader the form just after the task leaves it. Can they find what lets them start printing at the fourth label and tell whether the design will work?
 
 ---
 
-## Simplicity
-
-The form also sends work elsewhere. Under `@New Cultivar Form - Scope`, something cut from the plan can become a `@Backlog Item` when the research is worth keeping. The new `@Cultivar` can go ahead without it.
+## Missing `@Promise`
 
 ---
 
-## Impact
+## Truths
 
-Suppose the change passes its checks and the `@AI Session` ends before the review. The next `@Agent` opens a form with no task left to follow. Can they tell what the design now relies on and check it in the other `@Cultivar`?
+### One Account of the Change
+
+Under `@New Cultivar Form File Template - Instructions`, the prerequisite says what another `@Cultivar` has to change. The design can point to that part of the form.
+
+### A Design We Can Still Check
+
+`@Create a Cultivar Skill - The Steps - Build It` calls for a review of the whole form against the `@Grove` as the prerequisites left it. A new `@Agent` can take up the review in another `@AI Session`.
 
 ---
 
-## Reach
+## The Collision
 
-Try the same change first as a prerequisite and then as an idea cut from the plan. `@Work Tasks Outside the Backlog` needs to know which part of each case depends on the task having a home of its own.
+Suppose a new `@Cultivar` prints addresses on partly used sheets of labels. The `@Cultivar` that does the printing always starts at the top left. The design points to `Prerequisites - First Unused Label Prerequisite` for the change the printer needs.
 
-When the form goes away, what still needs attention, and where would the next reader find it?
+Under `@Create a Cultivar Skill - The Steps - Land the Prerequisites`, we try a sheet with the first three labels gone. The address prints on the fourth. Under `@New Cultivar Form - Prerequisite`, the task leaves the form.
+
+If the `@AI Session` ends here, the reader who follows the design's pointer finds no such heading. What should take its place before the task goes?
+
+---
+
+## Checks
+
+Can the reviewer find where the printing `@Cultivar` promises to start at the chosen position? `@Work Tasks Outside the Backlog` needs to know what the reviewer still needs from the task once that `@Promise` is in place.
+
+Suppose the first version takes only fresh sheets. Under `@New Cultivar Form - Scope`, research on partly used sheets can go on a `@Backlog Item`. What would still be worth keeping if nobody had chosen how to print on them?
+
+`@New Cultivar Form File Template - Format - Outside Interfaces` sends untested work to a `@Backlog Item`. Suppose nobody has tried the printer even on a fresh sheet. Under `@New Cultivar Form Standard - Outside Interfaces - Tested`, the review has to wait. Would a reader know which work can leave the form before the printer works?

@@ -10,25 +10,25 @@ A separate commit history is the only difference between an `@Artifact` and an `
 
 High
 
-`@Artifact Standard - Private` puts limits on where an `@Artifact` can go and what a writer can use from it in shared work.
+Copying `@Artifact History` into a test clone changed the editor choice and silenced a warning. The shared commit stayed the same.
 
 ### Understanding Status
 
 High
 
-A public address and a personal note can share a commit history. Keeping that history separate says nothing about who can read either file.
+A public address and a personal note can share a commit history. Keeping that history separate says nothing about who can read either file or where its contents apply.
 
 ### Plan Status
 
-Undeveloped
+Cases to compare
 
 ### Work Status
 
-Pending
+Investigating
 
 ### Status Holds Until
 
-Test each choice that turns on a file being an `@Artifact` against the `## Missing Promise`. Where the work needs a further guarantee, identify what would go wrong without it and where that `@Promise` belongs.
+Start with `@DaySteward - Promises - Personal Stays Personal`. If `@The User` takes their settings to a second `@Machine`, what do they expect to happen to the conversations kept alongside them?
 
 ---
 
@@ -36,32 +36,58 @@ Test each choice that turns on a file being an `@Artifact` against the `## Missi
 
 An `@Artifact` is a `@Concept Kind - Record` just as an `@Instance` is. The only difference is that its commits go to a separate `@Version Control Repository`.
 
+### Decision
+
+`@The User` wants each use of an `@Artifact` to stand on this `@Promise` alone. Where the work needs more, such as secrecy or a tie to one `@Machine`, identify what would go wrong without it and which `@Concept` can provide it.
+
 ---
 
 ## Truths
 
 ### What Goes Into the Shared History
 
-`@The User` can leave a file out of the shared history of the `@Grove` and still use it in the work.
+`@The User` can keep a setting beside the work it governs and leave it out of the shared history of the `@Grove`.
 
 ### A History for What Stays Out
 
-`@The User` can commit changes to that file, follow its history and restore an earlier version.
+`@The User` can commit changes to a setting, follow its history and restore an earlier version.
 
 ---
 
 ## The Collision
 
-Under `@Version Control Repository - Private History`, two repositories can keep files in the same folder. Cloning the first leaves the second behind. `@Artifact History` goes further and promises that the second repository never leaves its `@Machine`.
+### What a Clone Leaves Behind
 
-Suppose `@The User` copies the second repository to another `@Machine` too. The histories are still separate. Would a backup of the first `@Machine` still be the only way to recover an `@Artifact` after a disk failure, as `@Grove Access - Way Back` says?
+Under `@Version Control Repository - Private History`, two repositories can keep files in the same folder. Cloning the first leaves the second behind. `@Artifact Standard - Private` and `@Artifact History` go further and say the second repository never leaves its `@Machine`. `@Grove Access - Way Back` counts on that when it calls a backup of the whole `@Machine` the only way back after a disk failure.
 
-The extension ID under `@Codex Harness - IDE Extension` is public. Whether a particular copy needs that extension depends on the files in that copy. `@An Artifact Changes Shared Dependencies` asks what everyone else should have to install.
+In a temporary `@Grove` we committed a choice of `@IDE` under `@User Profile - Editor` and a test grant of `@Grove Access` that said “This machine only.” A clone on the same `@Machine` had neither. We copied just the second repository into the clone. Before either file was on disk in the working folder, `@User Profile Py Module Wrapper - editor` found the choice and `@Grove Access Py Module Wrapper - problems` gave no warning.
 
-What can a reader infer from the separate history alone? Which guarantees have to come from the `@Concept` that uses the file?
+Removing the grant in the original brought the warning back there alone. Restoring the earlier grant under `@Artifact History - A Restore` silenced the warning again. The shared commit never changed.
+
+Under `@Grove Access - Raises Problems` the warning checks only for text. An `@Agent` still has to judge the `@AI Risk Acceptance - Acceptance - Reach` of the grant. Copying the words “this machine” gives the reader no way to identify the original `@Machine`. Even there, how could the reader tell whether restoring the file renewed the grant?
+
+### What Kind of Thing a Reader Finds
+
+Under `@E Calendar - Declaration of Use`, an `@Instance` describes a provider and an `@Artifact` describes an account. The provider and the account have the same parent.
+
+We filed the same made-up account under `@E Calendar` in two temporary copies. Only the choice of `Instances/` or `Artifacts/` differed. `@System Probe` found the same name, parent and contents in both. `@DaySteward Connector Source Py Module Wrapper - account` resolved the `@Artifact` and reported a missing account for the `@Instance`. The trial stopped before sign-in.
+
+We tried the same comparison with the source itself. `@Heading Hook Py Module Wrapper - collect` found its connector requirement in either history. `@DaySteward RegisterBook Source Py Module Wrapper - records` listed only the `@Artifact`.
+
+`@DaySteward - Promises - Personal Stays Personal` gives a reason to keep someone's choices out of shared history. Can a reader recognize an account from `@E Calendar File Template` and decide separately where that account belongs?
 
 ---
 
 ## Checks
 
-Suppose `@The User` copies the `@Artifact` that holds a grant to another `@Machine`. Can an `@Agent` tell from `@AI Risk Acceptance - Acceptance - Reach` whether the grant applies there? What would the `@Agent` have to assume about how the file got there?
+### Who Reads a File
+
+`@Prepare an Agent` gives each `@Agent` the `@User Profile`. Under `@DaySteward Brief Standard - For The User`, an `@Agent` opens the Brief when the work calls for it. Both files live in `@Artifact History`. What if someone who may read the profile must never see the Brief, even an earlier version?
+
+`@GroveHost Site - Password` already separates the choice to ask for a password from the password itself. `@When a Calendar Link Grants Access` tests the same distinction on a restore. `@Where DaySteward Keeps Its Sync State` asks which changes should come back together even when the same person may read them all.
+
+### What Belongs in Shared Work
+
+`@Move Files - Keeps Private Files Private` stops a move that would put an `@Artifact` into shared history. The stop preserves the author's choice of history even for a file anyone can read.
+
+The extension ID under `@Codex Harness - IDE Extension` is public. Whether a particular copy needs that extension depends on the files in that copy. `@An Artifact Changes Shared Dependencies` asks what everyone else should have to install.
