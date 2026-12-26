@@ -1,8 +1,10 @@
-const { readFileSync } = require("node:fs");
-const { resolve } = require("node:path");
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { stdout } from "node:process";
 
 // Resolve only the installation in the folder chosen by the check.
-const ts = require(resolve("node_modules/typescript"));
+const ts = createRequire(resolve("package.json"))("./node_modules/typescript");
 const { SyntaxKind } = ts;
 
 function parse(text, { path = "cell.ts" } = {}) {
@@ -183,4 +185,4 @@ function readModule(path, { cells }) {
 
 const modules = JSON.parse(readFileSync(0, "utf8"));
 const results = Object.entries(modules).map(([path, cells]) => [path, readModule(path, { cells })]);
-process.stdout.write(JSON.stringify(Object.fromEntries(results)));
+stdout.write(JSON.stringify(Object.fromEntries(results)));

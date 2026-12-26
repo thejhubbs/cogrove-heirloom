@@ -25,6 +25,7 @@ _INSTALL_PY_SCRIPT = "install_dependencies_py_script"
 _PACKAGE_JSON = "package.json"
 _VITEST_CONFIG = "vitest.config.ts"
 _TSCONFIG = "tsconfig.json"
+_SIGNATURE_READER = Path(__file__).with_name("read-signatures.mjs")
 
 
 def _node_tool(name: str, *, root: Path) -> str | None:
@@ -302,13 +303,13 @@ def _ts_module_wrapper_findings(files: quality_gate_py_module.CheckedFiles) -> l
 	except (OSError, subprocess.CalledProcessError, ValueError, TypeError, KeyError) as exc:
 		return [_Finding(
 			path=py_bootstrap.code_path(__file__).as_posix(), code="tool-unread",
-			message=f"Cannot read TypeScript signatures. Check read-signatures.cjs and its output: {exc}",
+			message=f"Cannot read TypeScript signatures. Check {_SIGNATURE_READER.name} and its output. {exc}",
 		)]
 
 
 def _read_declarations(modules: dict[str, list[tuple[str, str]]], *, root: Path) -> dict:
 	result = subprocess.run(
-		["node", str(Path(__file__).with_name("read-signatures.cjs"))],
+		["node", str(_SIGNATURE_READER)],
 		cwd=root, input=json.dumps(modules), stdout=subprocess.PIPE, text=True, encoding="utf-8", check=True,
 	)
 	return json.loads(result.stdout)
