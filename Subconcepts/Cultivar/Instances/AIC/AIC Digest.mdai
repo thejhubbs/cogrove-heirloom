@@ -42,7 +42,7 @@ An `@AI Session` is one sitting of `@The User` and an `@Agent - Live` together i
 
 #### What Has to Last Is Kept in the `@Grove`
 
-The next `@Agent` should be able to pick up the work from the `@Grove` without asking `@The User` to recount the last `@AI Session`. On its first turn, each `@Agent` runs `@Prepare an Agent` to read the instructions in its own folder, including edits made since its parent began work.
+The next `@Agent` should be able to pick up the work from the `@Grove` without asking `@The User` to recount the last `@AI Session`. On its first turn, each `@Agent` runs `@Prepare an Agent` to read the instructions in its own folder, including edits committed since its parent began work.
 
 #### `@Backlog Item`
 

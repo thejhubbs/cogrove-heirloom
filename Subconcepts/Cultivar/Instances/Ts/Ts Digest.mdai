@@ -18,7 +18,7 @@
 
 A `@Ts Module` holds the logic of its `@Concept`. One `@Ts Module` imports another by its `@Concept - Programmatic Name` and never by a path, so a `@Concept` can move without breaking the `@Code` that uses it.
 
-The build resolves each `@Ts Module` name before the `@Code` runs. The `@IDE` runs a built copy, so a change to a `@Ts Module` is not in the `@IDE` until `@CoGrove IDE Extension` is installed again.
+The build resolves each `@Ts Module` name before the `@Code` runs. The `@IDE` runs a copy built from a commit, so a change to a `@Ts Module` is not in the `@IDE` until the change is committed and `@CoGrove IDE Extension` is installed again.
 
 #### `@Ts Script`
 

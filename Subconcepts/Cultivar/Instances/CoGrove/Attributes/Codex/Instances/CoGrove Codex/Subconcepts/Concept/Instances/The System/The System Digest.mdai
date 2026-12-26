@@ -115,4 +115,4 @@ pycli assemble_files_py_script <input>[#deep|#shallow]
 
 ### `@Quality Gate`
 
-`pycli quality_gate_py_script` runs every `@Quality Gate - Check` of each filed `@Instance` and reports the file and line of each `@Quality Gate - Finding`. Add `--tier fast` to run only the `@Quality Gate - Check`s that take little enough time to run after every save.
+`pycli quality_gate_py_script` runs every `@Quality Gate - Check` of each filed `@Instance` and reports the file and line of each `@Quality Gate - Finding`. Add `--tier fast` to run only the `@Quality Gate - Check`s that take little enough time to run after every commit.

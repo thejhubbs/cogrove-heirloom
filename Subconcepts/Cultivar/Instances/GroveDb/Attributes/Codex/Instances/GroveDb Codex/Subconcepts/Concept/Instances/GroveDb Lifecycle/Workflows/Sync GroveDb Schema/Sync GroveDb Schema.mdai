@@ -4,7 +4,7 @@
 
 ## Overview
 
-Edit the `@GroveDb Table`, then run `@GroveDb Migrate` to bring the live database in line with it. The `@GroveDb Table` is the only place the schema is written; there are no migration files.
+Edit the `@GroveDb Table` and commit the edit, then run `@GroveDb Migrate` to bring the live database in line with the `@GroveDb Table`. The `@GroveDb Table` is the only place the schema is written; there are no migration files.
 
 ---
 
