@@ -12,11 +12,11 @@ Read all 61 `@Skill`s at `7b1baf46`
 
 ### Understanding Status
 
-A useful call can sit a page away from the work the caller repeats.
+Repeated steps located
 
 ### Plan Status
 
-Cases to compare
+Try changing one step
 
 ### Work Status
 
@@ -34,7 +34,7 @@ A reader can change how a shared step is done in one place. The caller says when
 
 ### Decision
 
-`@The User` chose individual edits for clarity and brevity. A map of `@Concept Reference`s can suggest passages worth reading together. Keep `@Cultivar - Uses` without asking each `@Concept` to list imports. `@Whose Use of a Cultivar Counts` asks what a reader needs to know before taking a package elsewhere.
+`@The User` chose individual edits for clarity and brevity. A map of `@Concept Reference`s can suggest passages worth reading together. Keep `@Cultivar - Uses` without asking each `@Concept` to list imports.
 
 ---
 
@@ -58,7 +58,7 @@ At `7b1baf46`, `@Create a Web Builder Site Skill` calls `@Create a Concept Skill
 
 At lines 63 to 85 in both files, the reader gets nearly the same interview about how much of the existing work to keep. Suppose we want to keep the words, replace the layout and add a form. Which of the four kinds of edit did we choose? Which later step uses that answer?
 
-For `@Whose Use of a Cultivar Counts` the dependency was already visible. We could lose the whole interview and keep exactly the same use of `@Create a Concept Skill`.
+Cutting the whole interview would leave the call to `@Create a Concept Skill` unchanged.
 
 ### The Detail We Would Lose
 
@@ -66,23 +66,21 @@ For `@Whose Use of a Cultivar Counts` the dependency was already visible. We cou
 
 ### What the Names Tell Us
 
-We counted marked names that resolved to shared files in `7b1baf46`, setting aside declarations under `@Cultivar - Uses`. Ten destinations received half the 8,500 mentions across a `@Cultivar` boundary. `@The User`, `@Grove`, `@Agent` and `@Concept` alone received 2,979.
+We counted references to shared files at `7b1baf46`, setting aside `@Cultivar - Uses`. Ten destinations received half the 8,500 mentions across a `@Cultivar` boundary. `@The User`, `@Grove`, `@Agent` and `@Concept` alone received 2,979.
 
-Two `@Agent`s independently read the `@Skill`s without the counts. In twelve, at least one saw a clear cut and the other saw grounds for it at the same place. Both traced it to the same `@Concept`. Five of those overlaps were between files of the caller itself. In the running prose of the `@Skill`s, two further readers examined all 100 mentions of a `@Skill` or `@Skill Wrapper` outside the caller’s tree. They agreed that 97 earned their place. Three divided them.
+Two `@Agent`s read all 61 `@Skill`s without the counts. In twelve, one saw a clear cut and the other saw grounds for it in the same passage. Both traced it to the same `@Concept`. Five of those overlaps were between files of the caller itself. Two more readers examined all 100 mentions of an outside `@Skill` or `@Skill Wrapper` in the running prose. They agreed that 97 earned their place. Three divided them.
 
-### How Far the Caller Looks
+We paired 68 other `@Concept`s by `@Cultivar`, kind of writing, length and number of outside mentions. Setting the ten common names aside, readers flagged six of the 34 that reached in more directions and three of their partners. The difference came entirely from `@CoGrove`.
 
-We paired 68 other `@Concept`s by `@Cultivar`, kind of writing, length and number of outside mentions. Setting the ten common names aside, readers flagged six of the 34 that reached in more directions and three of their partners. The whole difference came from `@CoGrove`.
-
-Does crossing a `@Cultivar` boundary make us more careful? Of 120 mentions across the boundary, two readers questioned one. Of 120 within it but outside the caller’s `@Folder - Deep`, they questioned four. We tried 80 pairs from the same files, matching how precisely the names pointed and leaving out the ten common destinations. The readers questioned four across the boundary and two within. Too few cases separate the two to tell which reads better.
+In two samples of 120 mentions each, the readers questioned one across a `@Cultivar` boundary and four within it but outside the caller’s `@Folder - Deep`. Matching 80 pairs in the same files for precision and leaving out the ten common destinations gave four across and two within. Too few cases separate the two to tell which reads better.
 
 ### What the Reader Could See
 
-For each `@Skill` we gave one editor a list of the `@Concept`s it named outside its own tree, grouped by where they sit, with counts and line numbers. Another editor read the same `@Skill` without the list. Each could propose one cut or keep the text. Two further `@Agent`s judged the proposals without knowing who had the list.
+For each `@Skill`, one editor saw a list of the `@Concept`s it named outside its tree, grouped by location, with counts and line numbers. Another read the same `@Skill` without the list. Each could propose one cut or keep the text. Two further `@Agent`s judged the proposals without knowing who had the list.
 
-The editor with the list earned a higher score 15 times and a lower one eight times. With fresh readers the counts were seven and five. Most scores tied. In both trials much of the difference came from cases where only one editor proposed a change.
+The editor with the list scored higher 15 times and lower eight times. With fresh readers the counts were seven and five. Most scores tied. Much of the difference in both trials came from cases where only one editor proposed a change.
 
-Would looking at the two passages together help the writer tell what the caller needs to say?
+Would seeing the two passages together help the writer tell what the caller needs to say?
 
 ---
 

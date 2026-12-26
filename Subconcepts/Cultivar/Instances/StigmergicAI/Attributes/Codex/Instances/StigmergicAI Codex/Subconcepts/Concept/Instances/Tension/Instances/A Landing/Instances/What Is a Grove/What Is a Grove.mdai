@@ -8,15 +8,15 @@ What identifies a `@Grove` across folders and commits, and what identifies the c
 
 ### Researched Status
 
-High
+Copies tested
 
 ### Understanding Status
 
-Copy and commit understood
+Name and location understood
 
 ### Plan Status
 
-First comparison ready
+Compare planting and renaming
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Give a clone, a `@Work Grove` called `pocket` and a newly planted `@Grove` the same commit. When do the files first describe a different application?
+Give Recipe Book a `@Narrative`. Rename one copy to Supper Book and plant another application by that name. What should happen to the story and the links to it in each case?
 
 ---
 
@@ -48,25 +48,11 @@ Under `@Grove - Name`, a `@Work Grove` called `pocket` and its `@Grove - Primary
 
 ## The Collision
 
-Open `pocket/Heirloom Grove.mdai`. Whose `@Promise Facet` is it?
+Under `@Create a Grove - Steps - Source Commit` a clone and a newly planted application can start with the same files. At `@Create a Grove - Steps - Move Test` the new folder still holds `Recipe Book.mdai`.
 
-Under `@Grove Standard - Named Files`, `@System Probe` gives that file to `Heirloom Grove`, the particular `@Instance` of `@Grove`. The `@Work Grove` and its `@Grove - Primary` can supply different texts for that same name.
+`@Rename a Grove Skill - The Steps - Inside the Grove` carries each `@Facet` of the application to its new name. In a trial move, a link to a heading in `Recipe Book Narrative.mdai` kept its old target until the move included that file too. An independent `@Concept` called Recipe Book Club also turns up in a name search. Its own folder tells us whose file it is.
 
-The code running in `pocket` has its own copy of `Heirloom Grove.mdai` under `@Grove - Cache`. Open that file in the editor and ask for the `@Quality Gate`. The check runs in `pocket`.
-
-All three folders hold `Heirloom Grove.mdai`. How can `@The System` recognize one application, two places to work on it and a temporary copy of its code?
-
----
-
-## Plan
-
-Try answering three questions separately.
-
-1. Which application does the file describe? In `@The Grove Root as a Concept Folder` the `@Promise Facet`, `@Charter` and `@Narrative` all name the same application.
-2. Which copy did we choose? `@Py CLI - Grove Resolution` stops at the nearest `@Version Control Worktree`. The temporary copy of the code belongs to the worktree that holds it.
-3. Which version runs? Under `@The System - Promises - When a Change Takes Effect`, the latest commit in that copy supplies the instructions when a call starts.
-
-Try changing just the running version in `pocket` as in `@Nuanced Commit Collisions - Checks - When a Default Takes Effect`. The application and the working folder stay the same. The `@Grove - Primary` keeps its own default.
+`@Create a Grove Skill - The Steps - Plant It` replaces the inherited `@Promise Facet` and settles the optional `@Grove Charter`. `@Sync a Grove Standard - The Application` leaves files named for the source with the source. What happens to its `@Narrative` at planting? What would tell a reader that Supper Book is a new application or the old one under a new name?
 
 ---
 
@@ -74,11 +60,13 @@ Try changing just the running version in `pocket` as in `@Nuanced Commit Collisi
 
 ### Which Application the Commit Describes
 
-Start a clone and a new `@Grove` at the same commit under `@Create a Grove - Steps - Source Commit`. Call the new folder Corner Bakery. At `@Create a Grove - Steps - Move Test` it still holds the source's `@Promise Facet`. Try `@Finding the Application in a Copy` there and again after `@Create a Grove Skill - The Steps - Plant It` replaces that file.
+In `@Concept Py Module Test` the primary folder Recipe Book Narrative makes `Recipe Book Narrative.mdai` the `@Promise Facet` even in `pocket`. In a temporary checkout without that folder name, `Recipe Book Narrative Charter.mdai` can supply the clue. With the first file alone, `@Concept Py Module Wrapper - grove_promise_facet` refuses to guess. It could also be the surviving `@Narrative` of Recipe Book.
 
-Compare a rename under `@What Follows the Application Name`. A change of name can carry the very same application forward. What more would tell us whether two applications share an identity or just a history?
+Try the new name under `@Create a Grove - Destination` and `@Concept Standard - Naming Convention - Shape`. The hostname check accepted `Recipe-Book` and refused `The Baker's Book`. The `@Concept` name check gave the opposite answers.
 
 ### Where the Result Belongs
+
+`@Py CLI - Grove Resolution` chooses the nearest `@Version Control Worktree`. The latest commit in that copy supplies the instructions when a call starts under `@The System - Promises - When a Change Takes Effect`.
 
 With `py_entry.py` missing from disk in `pocket`, an earlier launcher walked up to the `@Grove - Primary` and left the bundle from `@Prepare an Agent` there.
 
@@ -86,8 +74,8 @@ On `@WSL OS`, the installed launcher read the entry from the commit in `pocket`.
 
 ### Which Copy Serves an Address
 
-In a `@GroveHost` trial, both copies of the `@Heirloom` had the same name, commit and declared folder. `@Orchard Py Module Wrapper - grove_named` needed the path to tell them apart.
+In a `@GroveHost` trial, two copies of the `@Heirloom` had the same name, commit and declared folder. `@Orchard Py Module Wrapper - grove_named` needed the path to tell them apart.
 
-Under `@Orchard - Place`, the copy at `Attributes/Heirloom Grove/` served `localhost` and held the directory of the `@Orchard`. The working copy at `Subconcepts/Grove/Instances/Heirloom Grove/` served `heirloom-grove.localhost`. Committing a page in the working copy changed only what its own address showed.
+Under `@Orchard - Place` the copy at `Attributes/Heirloom Grove/` served `localhost`. The copy at `Subconcepts/Grove/Instances/Heirloom Grove/` served `heirloom-grove.localhost`. Committing a page in the working copy changed only what its own address showed.
 
-The place tells us which copy serves each address. What tells us that both copies are of the same application?
+Which copy reads the files under `@Orchard Standard - Named Files`? The serving copy at `e918f437` and the working copy at `6022c8d5` could each follow all seven distinct links in the surrounding `@Orchard`'s `@Promise Facet`. Only the serving copy still knew `Spec`. Only the working copy knew `@Promise Facet`. Try a link that only one of them could follow.
