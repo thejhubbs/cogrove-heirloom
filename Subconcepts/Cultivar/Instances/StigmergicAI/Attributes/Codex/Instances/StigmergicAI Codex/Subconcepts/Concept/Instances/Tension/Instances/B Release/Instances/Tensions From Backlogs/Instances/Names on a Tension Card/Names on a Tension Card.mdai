@@ -14,7 +14,7 @@ How can a reader tell what a `@Tension` card means by a name as the `@Grove` cha
 
 ## Simplicity
 
-The TypeScript tools can get their paths from the files they read. That decision still explains why the declarations went away. `@Generated Files in a Merge - Plan - How Would the Merge Know What Each Writer Owns?` once proposed using those declarations. The link to the proposal still worked after its premise was gone.
+The TypeScript tools can get their paths from the files they read. That decision still explains why the declarations went away. An earlier plan for merging generated files proposed using those declarations. The link to the proposal still worked after its premise was gone.
 
 ---
 

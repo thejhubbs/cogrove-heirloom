@@ -16,7 +16,7 @@ Very High
 
 ### Plan Status
 
-Partially developed
+Tried in isolation
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Partially implemented
 
 ### Status Holds Until
 
-When an update changes the instructions for installing what arrived, which commit should give the next instruction?
+When the installation steps change, can the first update follow the new instructions and tell us what the updated copy still needs?
 
 ---
 
@@ -48,6 +48,8 @@ For `@Grove Maturity - Pre-Alpha`, `@The User` chose to have the committed `@Lin
 
 `@The User` put the filters beside the named files in `@Prepare an Agent Py Script Wrapper - Autoload`. Each list has one reader. Reconsider if several readers start repeating the same filters or conversions.
 
+At `@Grove Maturity - Pre-Alpha`, `@The User` chose the trial under `@Grove Version Control Standard - Package Choices in a Merge`. A successful install can still lose a version both authors chose. Reconsider an automatic check if the review regularly comes too late to preserve a choice.
+
 ---
 
 ## Truths
@@ -60,29 +62,53 @@ For `@Grove Maturity - Pre-Alpha`, `@The User` chose to have the committed `@Lin
 
 The working folder supplies the files to work on. Its latest commit when the call begins supplies the instructions. Changing interpreters to finish the call keeps that choice. Under `@Py CLI - Starting a New Call`, starting a job or restarting a service makes a new choice.
 
+### What Each Commit Knows
+
+The call that brought in a change can say which copy changed, whether the merge finished and what was already there. Under `@Install What Arrived - One Owner`, the files that arrived say how to put the change to use.
+
 ---
 
 ## The Collision
 
 ### When the New Instructions Take Over
 
-When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call with the new argument. We saw the same boundary when the last shared index went away. The caller that finished the merge still expected a step the new commit had removed. See `@Generated Files in a Merge - Checks - When a Declaration Goes`.
+When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to `@Install What Arrived`. The new version expected `--concepts`. The files arrived, but putting them into service took a second call.
 
-At what point should the arriving commit take over the update?
+`@Bring Staging In`, `@Sync a Grove` and `@Sync Heirloom` start each installation step in the updated copy. The earlier commit still chooses the steps, their order and their arguments.
 
-A `@Coding Agent Harness` reads its `@Coding Agent Harness Instruction File` before `@Py CLI` starts. Which directions have to be there for the first call?
+The same choice affects the report. In separate trials `@Start a Session` returned a new warning with the previous `@Start a Session Skill`, and `@Sync Heirloom` missed an `@Artifact` the new commit called for.
 
 ---
 
 ## Plan
 
-Trace the first call to `@Install What Arrived` after a merge. Which instructions must the earlier caller know for the arriving commit to take over?
+Let the earlier caller report what changed. Once the merge finishes, have the updated copy run `pycli install_what_arrived_py_script` without options, as in `@Sync a Remote Machine Skill - The Steps - Update the Server Copy`. Keep the merge result even if the installer cannot return a usable report.
+
+Let the updated copy say what it still needs. For `@Sync Heirloom`, read the templates there after installation. Keep the earlier check so the caller can tell which findings are new. For `@Start a Session`, collect the warnings and the instructions for settling them in the same call.
+
+Start with updates to installed copies. `@Plant a Work Grove` has to start without a `.venv`. Keep `--concepts` available to earlier callers and to `@Create a Grove`, which can test a move between installing packages and running the remaining steps.
 
 ---
 
 ## Checks
 
 The choice of working folder is under `@What Is a Grove - Checks - Where the Result Belongs`. The four earlier cards and their trials are together under this card at `ee1cf47b` on `@Dev Branch`. The changes landed in `11f5104b` for `@Py CLI` and the `@Quality Gate`, `3649d99d` for pages and `93ccbc4e` for routes. In `f38e9142`, `@Prepare an Agent` and `@Py Module - Resolver` stopped needing a second commit to find what the author changed.
+
+### When the Installer Changes
+
+In two `@Trial Work Grove`s, `@Sync a Grove` brought in the same change from `--concepts` to `--hooks`. The first caller still passed `--concepts`. The final check passed, but the sync reported `unfinished`. Another sync reported `current`. Running `@Install What Arrived` without options finished the work. The second caller did that from the start. The new commit chose `--hooks` and the first sync finished.
+
+A held step gave exit code zero and `ok` set to false. When the installer stopped before returning a report, the caller returned only the error. Treating the failed call as an unfinished step kept the merge result and told the reader what to retry. In another run `left_changed` named the file the installer wrote and left out an earlier draft.
+
+Without a `.venv`, `@Py CLI - Grove Resolution` refused to start `@Install What Arrived`. It can start `@Install Dependencies` on its own.
+
+### What the First Reader Gets
+
+Under `@Coding Agent Harness Instruction File - Entry into a Grove`, `AGENTS.md` tells a reader how to start. `@Prepare an Agent - The Bundle` supplies the shared instructions from the commit in the chosen folder.
+
+We changed the warning about an overdue loan and the opening instructions in one update to the test library in `@Start a Session Py Module Test`. The call with `--problems` saw the change. The opening read `@Start a Session Skill` through `@Py Lib Py Module Wrapper - CommittedFiles`, still on the earlier commit. In the trial we let the call with `--problems` return both. The report then matched the new commit.
+
+In the `@Orchard` from `@Sync Heirloom Py Module Test`, an update added a template for a plot plan. A stand-in for an installation step saw the template. `@Sync Heirloom Py Script` reported `synced` and missed the plan because the caller still read the earlier templates. When the updated copy supplied `@Sync Heirloom - What Arrived - Artifacts Wanted`, the report named the missing plan and the caller still filtered out a pre-existing warning.
 
 ### When a Default Takes Effect
 
@@ -120,7 +146,23 @@ Reusing Caddy’s connection to the earlier server sent the next request there t
 
 Two copies of one commit once passed `@Check a Grove` with different versions of Uvicorn. Both met the range. Under `@Install Dependencies - Choosing Versions`, the author commits the exact versions with the declarations. With only 0.54.0 available, the installer that landed in `5a964873` stopped in both a `@Trial Work Grove` and an isolated `@Heirloom`. Both kept the choice of 0.58.0 and installed it when it became available.
 
-In `@Generated Files in a Merge - Checks - A Conflict Where the Authors Agree`, Uvicorn `0.54.0` and `0.58.0` both installed. Only `0.54.0` kept the choice both authors made. Under `@Grove Version Control Standard - Package Choices in a Merge`, the `@Agent` checks what the authors chose even when installation succeeds.
+Both authors kept Uvicorn at `0.54.0` when they added different packages. Resolving the combined requirements afresh gave us `0.58.0`. Both versions installed. Only `0.54.0` preserved their choice.
+
+### What a Merge Can Rebuild
+
+The declarations give the Python minimum. The author's explanation beside it may exist only in `pyproject.toml`. Under `@Grove Version Control Standard - What a Merge Can Rebuild`, `@Install Dependencies - Floors` changes just the number and stops if the change would overwrite a draft.
+
+The same landing, `cdb4c40e`, took the editor recommendations out of shared history. `@Install Dependencies - Recommended Extensions` builds the list in each copy. `@An Artifact Changes Shared Dependencies` asks when the needs of one copy can still change the files everyone gets.
+
+From a minimum of `3.14.4`, one author lowered the requirement to `3.14.1` and another added a requirement for `3.14.3`. Both copies passed `@Check a Grove`. The merge kept `3.14.1` without a conflict. `@Install What Arrived` wrote `3.14.3` and named both files in `left_changed`. `@Make a Landing` refused the stale commit until we committed the correction.
+
+`left_changed` tells us which paths changed during installation. When `cdb4c40e` reached `@Dev Branch`, the list included both paths of each card another author moved during the run. Compare the files before attributing a change to the installer.
+
+Reconsider checking before the merge if the delay costs a working copy the use of its tools. We saw no such loss in the trials.
+
+If a declaration needs a patch release, check `py_entry.py` too. In a simulation `py_entry.py` let Python `3.14.1` run against a minimum of `3.14.3`. `@Check a Grove - Checks - commands` required the full version.
+
+The merge card and its trials remain at `7816afc0` on `@Dev Branch`.
 
 ### One Installation Across Calls
 
@@ -133,6 +175,8 @@ In an isolated `@Heirloom`, the last reply finished on Uvicorn 0.54.0 and the fi
 With esbuild 0.28.1 committed, `@Quality Gate` and `@Install a CoGrove IDE Extension` refused the installed 0.28.2 even with a draft naming that version. Both used 0.28.1 after installation. The package card and its trials are under this card at `d6bb812e` on `@Dev Branch`.
 
 ### One Commit for Each Change
+
+When `f38e9142` reached `@Dev Branch`, the merge kept four indexes that had changed here. We removed those copies in `d8d2f44e`. In a separate trial, the earlier `@Sync a Grove` still tried to rebuild a map after the merge removed its writer. The merge stood despite `regenerate_error`.
 
 The last shared index left in `e918f437`. `@Ts Gate Py Module Wrapper - checks - typecheck` builds a local map from the names in its own copy. The earlier card and its trials remain at `90f670b1` on `@Dev Branch`.
 

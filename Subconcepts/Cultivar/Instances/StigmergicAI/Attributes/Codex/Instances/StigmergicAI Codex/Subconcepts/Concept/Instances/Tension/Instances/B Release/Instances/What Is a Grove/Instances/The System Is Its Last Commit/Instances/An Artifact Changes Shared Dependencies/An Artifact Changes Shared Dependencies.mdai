@@ -20,11 +20,11 @@ Partially developed
 
 ### Work Status
 
-Partially implemented
+Deferred
 
 ### Status Holds Until
 
-Try the same commit in two copies. Give one an `@Artifact` that needs an additional package or a higher version of a `@Command`. Can both copies meet their requirements and keep the shared files unchanged?
+`@The User` agreed to wait at `@Grove Maturity - Pre-Alpha`. The `@Artifact`s here leave the shared package requirements and version files unchanged. Reopen when one adds or narrows a package requirement or raises a minimum in a shared file, even if the installed version already satisfies it.
 
 ---
 
@@ -63,6 +63,8 @@ What can one copy add without changing what the shared work runs on? Where shoul
 ---
 
 ## Plan
+
+Give one of two copies of the same commit an extra requirement through an `@Artifact`. Can both copies meet their requirements and leave the shared files unchanged?
 
 Separate what determines the shared files from what `@Check a Grove` must find in this installation. Try an extra requirement the shared choice already satisfies, one that conflicts with it and one for a package the shared work never uses.
 
