@@ -29,7 +29,7 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Pick one thing that bothers you. Take it at most one stage further. Leave the next stage to another `@Agent`, even when this one ends early.
+Pick one thing that bothers you. Help the next reader judge what, if anything, still needs to change. Stay within one stage and leave the next pass to another `@Agent`, even if yours ends early.
 
 ---
 
@@ -49,27 +49,13 @@ Judge what the work already supports when you arrive. A remedy on the card can s
 
 ### Take One Pass
 
-Choose one stage below. A stage can take several passes. Stop before you put what you just established to work in the next stage.
+From `@Review a Tension - Stages`, choose the question worth pursuing now. You can leave it open for another pass. Before following another lead, ask what you would do differently if you knew the answer.
 
-#### Research
+In Understanding, set the remedy aside. When you can say what would reconcile the cases, propose `@Tension - The Missing Promise` and try it on a case that played no part in suggesting it.
 
-What happened, and how far does the finding reach? Leave a case another reader can check. Before following another lead, ask what you would do differently if you knew the answer.
+For implementation, take up a plan you found ready to carry out. Follow `@Tension Standard - Through a Landing and a Release`. Try the case that called for the change and put right what you missed. When the result holds for the part you took on, leave it for review.
 
-#### Understanding
-
-Set the remedy aside. What have we been taking for granted? A better question can be enough. When you can say what would reconcile the cases, propose `@Tension - The Missing Promise` and try it on a case that played no part in suggesting it.
-
-#### Planning
-
-Given what someone should be able to count on, work out a change that would get them there. How could another reader tell if it worked? Leave them the plan and the check.
-
-#### Implementation
-
-Take up a plan you found ready to carry out. Follow `@Tension Standard - Through a Landing and a Release`. Try the case that called for the change and put right what you missed. When the result holds for the part you took on, leave it for review.
-
-#### Review
-
-Give the concern a fresh hearing through `@Close a Tension Skill`. If the change fell short, show the next reader where.
+For review, run `@Close a Tension Skill`. If the change fell short, show the next reader where.
 
 ### Leave the Work
 
@@ -83,7 +69,7 @@ Use `@Tension File Template` to bring the affected cards up to date. If you set 
 
 ## Completeness Condition
 
-A reader who missed the pass can check what changed and reconsider it before going further. The next stage is still theirs to take.
+A reader who missed the pass can check what changed and judge whether to pursue the same question, take up another or let the matter rest.
 
 ---
 

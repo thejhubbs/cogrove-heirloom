@@ -1,5 +1,29 @@
 # Review a Tension
 
-One `@Agent` takes up one part of a `@Tension` for at most one stage. Another can reconsider what the first made of it before taking it further.
+One `@Agent` gives part of a `@Tension` a fresh look so the next reader can judge what still needs doing.
 
 ---
+
+## Stages
+
+A pass is one reader's turn. The stage tells us which question the reader is working on. A stage can take many passes. A later reader can go back to a question that seemed settled.
+
+### Research
+
+What happens in the `@Grove` today? One reader can leave a case someone else can check. Another can find out how far it reaches or where the account breaks down.
+
+### Understanding
+
+What should someone be able to count on? One reader can uncover an assumption the cases share. Another can ask whether it holds, or find that the cases call for different things.
+
+### Planning
+
+What change would keep the `@Promise`, and how could someone tell? A reader can rule out one way of keeping it while the choice of another stays open.
+
+### Implementation
+
+Which part of the plan can we put to use now? A reader can make one part work and show that it holds for the case that called for it. Another can build on that part.
+
+### Review
+
+Would the original concern still warrant a card today? A reader can find a case the checks missed. Another can judge how much of the concern it reopens.
