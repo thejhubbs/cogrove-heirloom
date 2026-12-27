@@ -1,6 +1,6 @@
 # Tensions From Backlogs
 
-How can one `@Agent` after another tell from a `@Tension` what work still matters to `@The User` and how far to take it in one pass?
+How can one `@Agent` after another tell from a `@Tension` what work still matters to `@The User` and which card to take up next?
 
 ---
 
@@ -24,7 +24,7 @@ Testing whether a reader can find the right child
 
 ### Status Holds Until
 
-Try `### A Finding From Planning`. Can a reader who missed the conversation find the existing case and tell whether the finding adds anything?
+Try `### A Finding From a Review`. Can a reader who missed the conversation find the existing case and tell whether the finding adds anything?
 
 ---
 
@@ -88,27 +88,25 @@ We asked for the `@System Probe - Record`s of all the `@Instance`s in `@Stigmerg
 
 Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent` found this card and added the case at `06c9536a`. The card then sat at the root. The case gives us a way to check which cards a reader can find before asking which deserve attention.
 
-`@Clean Up and Delete Backlog Items` lists what still depends on the backlog. Try a finding from a review before changing where the reviewer sends it.
+`@Clean Up and Delete Backlog Items` lists what still depends on the backlog.
 
-### A Finding From Planning
+### A Finding From a Review
 
-Give a fresh reader only `@Create a Tension Skill` and a finding from planning a new `@Cultivar`. The first version depends on an outside system nobody has tried.
+Give a fresh reader only `@Create a Tension Skill` and the finding that `@Review a Grove Skill - The Steps - Carry It Out` still sends unfinished work to the backlog.
 
-Try again with a system the design can do without. Under `@Tension Standard - One Card Threshold`, would the second case change how a reader understands the first? A reader who finds the whole case already on a child can leave the cards as they stand.
+Try again with the finding that a review gave too little weight to `@Grove Maturity`. Both findings concern the same review. Under `@Tension Standard - One Card Threshold`, do they belong on the same card? A reader who finds the whole case already on a child can leave the cards as they stand.
 
 ### What One Pass Can Settle
 
 At `3d4fb15d` a reviewer given only the call in `@Review a Tension Skill Wrapper` and a card found that `@StigmergicAI` already let the card name work in any `@Cultivar`. The reviewer tried the other direction. Looking up the TypeScript check led to a passage about Vitest. Looking up its wrapper found the decision about the editor map. `@The System Digest - What to Read Before You Work` now covers both.
 
-`@How Far Does One Pass Go - Checks` compares what different instructions leave for the next reader.
+The question of when to stop is deferred under `@How Far Does One Pass Go`.
 
 ### What the Next Reader Needs
 
 `@Direction Is Undervalued` asks how the `@Charter` and `@Grove Maturity` should guide the choice of work. Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` will the next reader still need?
 
 `@Team Accountability and Awareness` asks whose work a decision on an inherited card governs.
-
-`@What a Tension Plan Needs` compares a one-sentence change with planning a new `@Cultivar`. What would the next reader have to work out twice?
 
 ---
 
