@@ -12,7 +12,7 @@ Plant, clone, resume and check paths traced. Standalone discovery and both copie
 
 ### Understanding Status
 
-Most of the work already has a home.
+The command report could undo the route in the skill.
 
 ### Plan Status
 
@@ -20,7 +20,7 @@ Keep the three `@Skill`s independently usable and let one conversation carry thr
 
 ### Work Status
 
-Grove Installation of `@Installing and Setting Up an Orchard and Its Groves`. Ready to try on an existing `@Machine`.
+Grove Installation of `@Installing and Setting Up an Orchard and Its Groves`. Plant and clone tried locally.
 
 ### Status Holds Until
 
@@ -50,37 +50,27 @@ A plant takes none of the source's settings under `@Install a Grove - Body`. A r
 
 ### Where the Conversation Breaks
 
-Planting already runs `@Install Dependencies` under `@Create a Grove - Steps - Install`. `@Create a Grove - Steps - Each Participating Concept` can even sync the sites of the whole `@Orchard` through `@GroveHost Arrival`. Yet `@Create a Grove - Steps - What Comes Next` sends the person to another session to request installation and setup. The new session may know less about the agreement than the one that planted the application.
+Planting already runs `@Install Dependencies` under `@Create a Grove - Steps - Install`. `@Create a Grove - Steps - Each Participating Concept` can even sync the sites of the whole `@Orchard` through `@GroveHost Arrival`. In the first trial the updated `@Create a Grove Skill` continued in the current conversation, yet the command's `next` still sent the person to another session. After changing the report, a second plant led back to `@Install a Grove` and `@Set Up a Grove` in the same chat.
 
 The clone path already tells an `@Agent` how to check an installed copy and resume a partial one. `@Install a Grove Skill - The Steps - Ask Once` and `@Set Up a Grove Skill - The Steps - Settle the Choices` can still each reach a choice settled in `@What the Next Grove Is For`.
 
 ### What a Standalone Copy Still Sees
 
-In a temporary standalone clone of `ef934c3c` the role was `no_orchard`. Both steps of `@GroveHost Arrival` returned `not_needed`. Yet `@Heading Hook Py Module Wrapper - collect` still found all nine sections, including `@Orchard - Takes Part in Grove Setup` with its offer to name the computer. That section has no condition for an absent `@Orchard`. We checked collection, without running an interview or installing anything in that copy.
+In a temporary standalone clone of `ef934c3c` the role was `no_orchard`. Both steps of `@GroveHost Arrival` returned `not_needed`. Yet `@Heading Hook Py Module Wrapper - collect` still found all nine sections, including `@Orchard - Takes Part in Grove Setup` with its offer to name the computer. That section then had no condition for an absent `@Orchard`. It now skips that case. We checked collection, without running an interview or installing anything in that copy.
+
+### A Trial of Both Paths
+
+In the isolated `@Orchard` under `@Starting an Orchard From the Heirloom`, `@Create a Grove Skill - The Steps - Plant It` produced a working application with no `origin`. We gave it its own `@Promise Facet` and README and removed the inherited `@Grove Charter`. `@The First Tension in a New Grove` follows the work across a return to setup.
+
+A separate working clone of the `@Heirloom` kept the source for fetch and push. Its `@Dev Branch` matched the `@Staging Branch`. Both the new application and the working clone passed `@Check a Grove` with their own environments. A repeat check in the working clone preserved an unfinished edit, the current branch, every branch reference and the remote. The source was local. Authentication with the original forge remains untested in this trial.
 
 ---
 
 ## Plan
 
-### A New Application
+Try `@Create a Grove Skill - The Steps - Open a Working Copy` with unfinished work. Match each repository address and preserve the owner's branch, settings and edits. Use `@Install a Grove Skill` for what remains of an install and `@Set Up a Grove Skill` for the chosen settings. Try the final check alone when returning to work.
 
-Use `@Create a Grove Skill - The Steps - Plant It` after settling the destination, the source and any effects of serving the new application. Keep the clean source and destination checks. Inspect the plant report, including `concepts`. Finish the new `@Promise Facet`, any `@Grove Charter` and the README in that copy. Leave `@The First Tension in a New Grove` to `@Set Up a Grove` there. `@What Is a Grove` already tracks what to do about other files inherited from a source.
-
-### A Working Copy
-
-Use `@Create a Grove Skill - The Steps - Open a Working Copy` to match the folder and every address of `origin`. Clone only when absent. For a fresh development clone, start the `@Dev Branch` from the `@Staging Branch` and give the copy its own environments. Keep the separate window for `@The Publisher`.
-
-For an interrupted setup, check what remains and protect work in progress. For an installed copy being reopened, follow the existing read-only path. A request to change settings can go directly to `@Set Up a Grove`.
-
-### Finish What Remains
-
-Keep `@Create a Grove Py Script Wrapper - Returns` and the `@AI Chat - Hand Off` useful to anyone resuming. Adapt both endings of `@Create a Grove Skill` so the same `@Agent` can continue in the chosen folder as far as agreed. Follow its own `@Coding Agent Harness Instruction File`. Run `@Install a Grove Skill` against the actual findings, then `@Set Up a Grove Skill` as needed.
-
-Let both use what is already settled and keep their own way to ask when called alone. Check the choices in effect before writing. Reconcile the sections contributed by this copy with `@Finding Setup Before the First Clone`. Apply `@Orchard - Takes Part in Grove Setup` only inside an `@Orchard`. Keep machine hosting in the serving copy.
-
-Under `@Dependency - The Bar` a personal service can be required by just the source that uses it. `@DaySteward - Takes Part in Grove Setup` visits every register book. Let a decision to skip the service reach `@Set Up a DaySteward RegisterBook Skill` without reopening it for every account.
-
-Verify the result through `@Where the Next Edit Will Go`. Use `@GroveCron - Takes Part in Grove Setup - Final Check` and `@User Profile - Declined Warnings` to distinguish a schedule waiting for its switch from a failure that blocks the person's work.
+Check that a decision to skip a personal service reaches `@Set Up a DaySteward RegisterBook Skill` without reopening it for every account. Compare the result with `@GroveCron - Takes Part in Grove Setup - Final Check` and `@User Profile - Declined Warnings`. Use `@Where the Next Edit Will Go` to judge whether someone can really begin.
 
 ---
 

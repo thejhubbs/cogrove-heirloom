@@ -8,7 +8,7 @@ A person can settle what to put on this computer while every choice is still eas
 
 ### Researched Status
 
-An early install cost us a rebuild on `@Ubuntu OS`.
+An early install cost us a rebuild. Two interviews tried on `@Ubuntu OS`.
 
 ### Understanding Status
 
@@ -16,11 +16,11 @@ The order matters even when someone keeps the suggested name.
 
 ### Plan Status
 
-Try reading ahead from the link.
+Read ahead from the link and check what the person actually chose.
 
 ### Work Status
 
-Machine Interview of `@Installing and Setting Up an Orchard and Its Groves`. Ready to try.
+Machine Interview of `@Installing and Setting Up an Orchard and Its Groves` now lives in `@Set Up an Orchard Skill`.
 
 ### Status Holds Until
 
@@ -54,27 +54,23 @@ A short `@Charter` can help another `@Agent` judge what to suggest in every `@Gr
 
 In a fresh installation the `@Agent` asked for the name and started installing under the suggested name while the answer was still open. The new name moved the installation. We had to rebuild the Python environment under `@Install Dependencies - Relies on the Name`.
 
-`ORCHARD.md` and `@Orchard - Takes Part in Grove Setup` put the name first. `@Set Up a Grove Skill - The Steps - Settle the Choices` puts the harness first so a source can make its first read. By then `@Install a Grove Skill - The Steps - Clear What Needs Nobody` can already have installed the tools.
+At the time, `ORCHARD.md` and `@Orchard - Takes Part in Grove Setup` put the name first. `@Set Up a Grove Skill - The Steps - Settle the Choices` puts the harness first so a source can make its first read. By then `@Install a Grove Skill - The Steps - Clear What Needs Nobody` can already have installed the tools.
 
-Keeping the suggested name and leaving the `@Charter` empty look just like never having been asked. A later visit to the same section can reopen both choices.
+A name left as suggested and a purpose left blank looked like questions still open. A later visit could reopen both choices.
+
+### A Trial With Hosting Left for Later
+
+Two fresh readers saw the same case. A newcomer on `@Ubuntu OS` wanted to try the system, had a few ideas for later, had yet to choose a name and wanted to leave hosting for later. The first reader offered a path and waited for agreement, but said Caddy could be left out.
+
+After `@Finding Setup Before the First Clone` made the requirements visible and `@GroveHost - Takes Part in Grove Setup` described the package, the second reader explained the effect of installing it, the consequence of leaving it out and the risk of the default page starting. The reader proposed a folder without assuming the name was settled. Both trials were conversations with a reader limited to the linked files.
 
 ---
 
 ## Plan
 
-### Read Ahead for the Computer
+Use `@Set Up an Orchard Skill - The Steps - Machine Interview`. Read the work through its checks, including `@What the Next Grove Is For` when there is an application in mind. Follow what the person has already told you and what the computer can tell you.
 
-Read `@Orchard`, `@Orchard Standard - What the Machine Is For` and `@Heirloom - Serves the Orchard` to see what later applications will find here. Read the work in `@Starting an Orchard From the Heirloom` through its checks.
-
-Read `@Install a Grove Skill` and `@Set Up a Grove Skill` for the serving copy. Follow `@Install a Grove Skill - Preparation - Learn the Machine` and `@Check a Grove - Checks` to see what may be missing. Use `@Finding Setup Before the First Clone` to follow the sections that bear on what the person wants. An idea for a first application can change what the computer needs. Follow that thread into `@What the Next Grove Is For` while the choice is still open.
-
-Learn what you can from the computer without changing it. From what the person has told you about their plans and their experience, judge what would help them understand the work and what remains to settle with them before beginning.
-
-### Carry the Answer Into the Work
-
-Let the agreed name determine the first path. Treat a deliberately omitted `@Charter` as a complete setup. On a return visit, use the existing `@Orchard` as it stands unless the person wants a change. Where an older clone still describes another computer, establish whose purpose it carries before relying on it.
-
-Keep the harness first among choices that depend on it for a read. A sign-in, a private value or an administrator action can still need the person at the point of use. Explain what will depend on it before beginning. Settle a change in the agreed work before acting on it.
+Keep the harness first among choices that depend on it for a read. A sign-in, a private value or an administrator action can still need the person at the point of use. Explain that dependency before beginning. Later, settle any change in the agreed work before acting on it.
 
 ---
 

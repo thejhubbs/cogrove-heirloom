@@ -8,23 +8,23 @@ An `@Agent` who missed setup can find the first piece of work that matters to th
 
 ### Researched Status
 
-Two small trials of three readers each and one trial during planting.
+Tried first setup in two plants and resumed one of them.
 
 ### Understanding Status
 
-The inherited cards can occupy the whole first pass.
+Both fresh readers could distinguish the owner's priority from their own.
 
 ### Plan Status
 
-Kickstart the work during `@Set Up a Grove`.
+Follow the intent from an actual interview into the cards.
 
 ### Work Status
 
-Part of `@Getting a Grove Ready for Work` on a new application.
+`@Tension - Takes Part in Grove Setup - Kickstart Tensions` is part of `@Getting a Grove Ready for Work`.
 
 ### Status Holds Until
 
-A fresh reader can use `@Tend a Grove Skill` to pursue what the owner cared about without the setup conversation.
+Someone uses the full setup route with their own idea.
 
 ---
 
@@ -54,22 +54,30 @@ The new `@Promise Facet` says what someone hopes to do. They may be able to poin
 
 We planted a trial application and called `@Tend a Grove Skill` three times in fresh copies. One `@Agent` opened a card for the application. Two weighed the inherited cards, found none that would help the owner and left the application as it stood.
 
-In a trial version the `@Skill` first considered where the work fell furthest short of what the application promised. All three readers opened a card for the application. In another trial the `@Agent` that planted it wrote the first card while the owner was there to say what mattered. Those trials tell us who wrote a card. They leave open what the next reader would do with it. Today `@Tend a Grove Skill - The Steps - Choose One Card` chooses among open cards and can leave the work as it stands.
+In a trial version the `@Skill` first considered where the work fell furthest short of what the application promised. All three readers opened a card for the application. In another trial the `@Agent` that planted it wrote the first card while the owner was there to say what mattered. Those trials told us who wrote a card, leaving open what the next reader would do with it. Today `@Tend a Grove Skill - The Steps - Choose One Card` chooses among open cards and can leave the work as it stands.
 
 The owner can care about several gaps without ranking them. A reader needs to be able to tell a priority the owner named from a judgment made later by an `@Agent`.
+
+### What a Fresh Reader Found
+
+A disposable application inherited 33 cards and groups from its source. The owner in the trial wanted to keep track of food as it was used up, with dinner ideas for later. During first setup one `@Agent` kept those two gaps separately. One card asked whether a second person could tell that only beans remained after someone used the last of the rice. The other kept the reason to wait.
+
+A fresh `@Agent` resuming setup found both cards and made no changes. Another, given only the resulting `@Grove` and `@Tend a Grove Skill` through the choice of a card, chose pantry tracking first. It identified the same test. All inherited cards remained. The reader stopped before implementation.
+
+In a second plant the owner wanted the same two things and left the order open. Both new cards said so. A fresh reader again chose the list. This time it explained that the choice was its own, since a reliable list might help with dinner ideas. It also saw how the family could try dinner ideas with a handwritten list. The two trials led to the same first task for different reasons.
+
+In both cases we gave the owner's words directly to the setup step. What survives when the owner describes the idea earlier, during the interview?
 
 ---
 
 ## Plan
 
-While drafting the application under `@Create a Grove Skill - The Steps - Plan a New Application`, notice what the owner already expects to be able to do. During `@Set Up a Grove Skill` in the new application, compare that expectation with the actual work and the inherited cards.
-
-Where the gap is clear, use `@Create a Tension Skill` in the new `@Grove`. Build on an existing card when it fits. Keep the owner's words distinct from what the `@Agent` inferred. Apply `@Tension Standard - Filing Threshold` when someone is simply exploring.
+Follow one idea through `@What the Next Grove Is For` and `@Getting a Grove Ready for Work`. Use `@Create a Tension Skill` in the application for what clears `@Tension Standard - Filing Threshold`. Someone simply looking around may have no concrete gap to file.
 
 ---
 
 ## Checks
 
-Try the same application with the owner choosing the first priority during setup and with the choice left to the next reader. Give each fresh reader only the resulting `@Grove`. Compare the work they pursue with what the owner wanted. Count duplicate or speculative cards as well as useful ones.
+Give a fresh reader only the resulting `@Grove`. Compare what they choose with what the owner meant. Check for duplicate or speculative cards as well as useful ones.
 
 Try a second setup of the same copy. Does the first card still describe the work once, with the source's own cards intact?

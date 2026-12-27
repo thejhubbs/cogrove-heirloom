@@ -16,11 +16,11 @@ The chat, the editor and the browser each tell us something different.
 
 ### Plan Status
 
-Try the existing final checks from the original chat.
+Compare what the person can see with the verified target of an edit.
 
 ### Work Status
 
-Verification for `@Getting a Grove Ready for Work` and `@Starting an Orchard From the Heirloom`.
+Final checks in `@Set Up a Grove Skill` cover `@Getting a Grove Ready for Work` and `@Starting an Orchard From the Heirloom`.
 
 ### Status Holds Until
 
@@ -57,6 +57,12 @@ After a rename, the `@Orchard Directory Web Builder Site` still said “Your Orc
 ### What Does a Working Link Prove?
 
 After the first `@Sync a GroveHost Machine Entry Point` both local addresses answered with HTTP 200. Each showed the placeholder. Only after the sites were declared and synced did one open the directory and the other the `@CoGrove Web Builder Site`.
+
+### What We Could Verify
+
+Both live copies passed `@Check a Grove`. The serving copy stayed at `ef934c3c` on the `@Main Branch` while changes landed on the `@Dev Branch` of the working copy. A browser showed Directory first and Development second, each at the expected address. The working site displayed the new `@Heirloom` link. A separate preview of the proposed directory used the same local response and distinguished both copies.
+
+Those checks say which page answered. They leave open whether the person can see where this conversation will edit.
 
 ---
 

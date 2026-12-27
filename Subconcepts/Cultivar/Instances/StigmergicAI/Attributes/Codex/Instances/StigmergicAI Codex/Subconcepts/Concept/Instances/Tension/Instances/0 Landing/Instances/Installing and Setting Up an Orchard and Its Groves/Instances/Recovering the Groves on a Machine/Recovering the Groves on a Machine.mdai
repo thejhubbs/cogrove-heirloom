@@ -56,7 +56,7 @@ Suppose a third `@Grove` held work that never left the lost disk. A list kept el
 
 ## Plan
 
-Try reconstructing the collection from the local history proposed in `@Starting an Orchard From the Heirloom`. Compare it with what `@Orchard Py Module Wrapper - orchard_groves` can see on the original disk. Try adding only the information the person needs to distinguish the copies and locate their saved work.
+Try reconstructing the collection from the local history now created by `@Set Up an Orchard`. In the trial under `@Starting an Orchard From the Heirloom` that commit stayed unchanged when two working copies were added. Compare it with what `@Orchard Py Module Wrapper - orchard_groves` can see on the original disk. Try adding only the information the person needs to distinguish the copies and locate their saved work.
 
 Keep the trial separate from initial installation. A local history helps after loss of the disk only if the owner saved it elsewhere.
 

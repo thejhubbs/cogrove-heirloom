@@ -8,19 +8,19 @@ Setting up an `@Orchard` should be easy, almost fun. One link and one conversati
 
 ### Researched Status
 
-Both repositories traced. First install tried on `@Ubuntu OS`.
+The original installation and a clean trial on `@Ubuntu OS` exposed the extra work.
 
 ### Understanding Status
 
-We know where the work overlaps. We have yet to watch a newcomer try the shorter route.
+The smaller trials worked. We have yet to follow a newcomer through the whole conversation.
 
 ### Plan Status
 
-Five stages mapped to the work below.
+Five stages, with a place to stop after the computer is ready.
 
 ### Work Status
 
-Plan ready to try. The published instructions still begin with two clones.
+The route is on the `@Dev Branch`. The public links still need to change together.
 
 ### Status Holds Until
 
@@ -54,13 +54,13 @@ A family might want a grocery list today and a place to try all sorts of project
 
 ## The Collision
 
-There is no separate `Set Up an Orchard Skill.mdai`. At `7c60e16` the root `AGENTS.md` sends the reader to `ORCHARD.md`. It handles naming, finds the first unfinished step in the serving copy and directs the person to their application. It arrives with the first clone.
+At `7c60e16` the `@Orchard` has no separate `Set Up an Orchard Skill.mdai`. Its root `AGENTS.md` sends the reader to `ORCHARD.md`. It handles naming, finds the first unfinished step in the serving copy and directs the person to their application. It arrives with the first clone.
 
 Inside the `@Heirloom`, `@Create a Grove Skill` already distinguishes planting, cloning and reopening. `@Install a Grove Skill` can start before `pycli` works. `@Set Up a Grove Skill` can fit an installed copy to its owner or just check it. Each has a use long after the first day.
 
 ### Before the First Clone
 
-Both published READMEs tell an `@Agent` to help install `@Git` if needed, clone the `@Orchard` and clone the `@Heirloom`. The name can still be open as work begins. Later the person has to ask again in a new window. The files that explain their choices arrive after the work has started.
+Both READMEs in the original installation told an `@Agent` to help install `@Git` if needed, clone the `@Orchard` and clone the `@Heirloom`. Work could begin while the name was still open. The person had to ask again in a new window. The files that explained their choices arrived after the work had started.
 
 ---
 
@@ -86,11 +86,11 @@ Both published READMEs tell an `@Agent` to help install `@Git` if needed, clone 
 
 `@Getting a Grove Ready for Work` plants, clones or resumes only as needed. `@Set Up a Grove` takes up `@The First Tension in a New Grove` for a new application. `@Where the Next Edit Will Go` checks what the person can actually open and use. Someone who only wants to check a copy can start with that final check.
 
-### Where to Begin Development
+### What Remains
 
-First try the introduction and machine interview through a serving `@Heirloom` with an empty folder of applications. Then try adding a new application and opening the separate working copy of `@The Publisher`. Keep direct calls to the existing `@Skill`s working throughout.
+In separate trials, a reader found `@Inspect the Heirloom Skill` from the link alone. `@Set Up an Orchard Skill` took a fresh clone through the serving check with no applications. A second home supported a new application and a separate working copy of the `@Heirloom`. `@Set Up a Grove Skill` left the owner's priority where a fresh reader found it.
 
-Update the published links and prompts together once those routes work. Keep existing installations usable. `@Recovering the Groves on a Machine` can proceed independently.
+Try the whole route with one person on their own computer. Coordinate the old link with the `@Release` as in `@How an Agent First Meets the Heirloom`. Preserve existing installations. `@Recovering the Groves on a Machine` can proceed independently.
 
 ---
 

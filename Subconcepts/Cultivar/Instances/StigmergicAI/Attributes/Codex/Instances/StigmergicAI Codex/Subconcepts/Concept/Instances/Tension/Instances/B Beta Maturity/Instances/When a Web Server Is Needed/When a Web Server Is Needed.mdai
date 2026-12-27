@@ -52,7 +52,7 @@ Under `@Dependency - The Bar` a requirement declared by a shared file applies to
 
 ## The Collision
 
-`@GroveHost Machine Entry Point - Depends On` declares `caddy` on a shared file. In a fresh serving copy with no address, both steps of `@GroveHost Arrival` returned `not_needed`. The commands check in `@Check a Grove` passed. Hiding only `caddy` from the command lookup made it fail and cite that same file.
+`@GroveHost Machine Entry Point - Depends On` declares `caddy` on a shared file. In a fresh serving copy with no address, both steps of `@GroveHost Arrival` returned `not_needed`. The commands check in `@Check a Grove` passed. Hiding only `caddy` from the command lookup made it fail and cite that same file. A repeat in a new home at `5a7ac53d` confirmed the same requirement. `@What This Machine Needs` records the difference this made to the interview.
 
 `@Install a Grove Skill` can therefore ask for the package before anyone reaches the offer to host a page. `@Ubuntu OS - Quirks - Caddy Starts During Installation` describes why even installing the package can start a service.
 
@@ -64,7 +64,7 @@ If a person leaves hosting for later, should installation still require the web 
 
 Trace the uses of `caddy` in the checks and tests for an ordinary `@Grove`. Try making the requirement follow the chosen entry point if the rest can run without it. Keep a missing package visible whenever the agreed work actually needs it.
 
-Until then, include the current requirement in `@What This Machine Needs`. Separate agreeing to a package from agreeing to start a service or publish a site. Show what would remain unfinished if the person declines.
+For `@Grove Maturity - Alpha` the README includes the package among the shared requirements. `@GroveHost - Takes Part in Grove Setup` explains the installation check and separates the package from the decision to serve a site.
 
 ---
 

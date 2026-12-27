@@ -8,23 +8,23 @@ An `@Agent` with only a repository link can find what will matter during setup b
 
 ### Researched Status
 
-Nine sections compared with the published files.
+Nine original sections traced. All ten in the trial revision reached from the README.
 
 ### Understanding Status
 
-Known paths worked. Discovery from the link alone remains unproven.
+A reader needs the shared requirements as well as the choices.
 
 ### Plan Status
 
-Try direct links and check them against the existing collection.
+Check the links on the revision someone will actually download.
 
 ### Work Status
 
-Research for `@What This Machine Needs` and `@What the Next Grove Is For`.
+The generated reading serves `@What This Machine Needs` and `@What the Next Grove Is For`.
 
 ### Status Holds Until
 
-Try the published route from a reader that can open files but cannot search the repository.
+A reader tries the links as GitHub serves them after a `@Release`.
 
 ---
 
@@ -52,15 +52,19 @@ Under `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup` ea
 
 In one trial GitHub code search returned no matches even for `GroveHost`. Given the paths from the checkout, the reader could fetch all nine files from that same commit. That proves the files were accessible. Could someone starting with the link alone find the same work?
 
+### What the Trial Caught
+
+Links to the setup sections helped a fresh reader find choices. A second reader still promised to leave Caddy out when someone deferred hosting. The shared requirement was on a different file. `@What This Machine Needs` records the repeat interview.
+
+`@Readme Py Module Wrapper - render` now uses `@Heading Hook Py Module Wrapper - one_scan` with `include_artifacts` false. The ordinary collection includes the owner's `@Artifact History` even with explicit shared files. On one computer this would have made both coding harnesses look required.
+
+The clean serving copy at `5a7ac53d` had ten setup sections, eight required commands and four editor extensions. All were reachable from its README. A test added a setup section and two requirements to a trial application. The links appeared when the file was committed and survived a local deletion. A separate test kept a private section out of the reading.
+
 ---
 
 ## Plan
 
-Try linking from the interview to the relevant work in the published revision. Use the sections themselves for the explanations. Keep the list above as evidence from one revision.
-
-Compare what a reader reaches with what `@Heading Hook Py Module Wrapper - collect` finds in that revision. If keeping the links current by hand fails, try deriving them when `@Readme` is written. The design of `@Heading Hook` can stay with its own investigation.
-
-Once the chosen copy is available, let `@Set Up a Grove Skill` collect again. Account for local `@Artifact History`, a different channel or changes since the reader looked. Carry existing answers forward. Revisit anything that changes the agreed work before taking that step.
+Collect again in the chosen copy. Account for local `@Artifact History`, a different channel or changes since the reader looked. Carry answers forward and settle any difference that changes the agreement before acting on it.
 
 ---
 

@@ -8,23 +8,23 @@ What would help an `@Agent` look into the `@Heirloom` on behalf of the person wh
 
 ### Researched Status
 
-Entry points traced. No refusal seen in this setup.
+Tried an unexplained link with a fresh reader.
 
 ### Understanding Status
 
-The difference between looking at the work and starting it is clear. How a new reader will treat the invitation is untested.
+One reader made an independent recommendation from the files alone.
 
 ### Plan Status
 
-One short introduction to try.
+Try the published entry points together.
 
 ### Work Status
 
-External Stage of `@Installing and Setting Up an Orchard and Its Groves`. Ready to draft.
+External Stage of `@Installing and Setting Up an Orchard and Its Groves`. Implemented on the `@Dev Branch`.
 
 ### Status Holds Until
 
-Give a fresh `@Agent` just the link and see what it can explain before running anything from the repository.
+A newcomer tries the public link, including the route from the old repository.
 
 ---
 
@@ -52,35 +52,23 @@ The person may want an assessment, help getting started or advice on whether the
 
 ## The Collision
 
-The `@Coding Agent Harness Instruction File` tells an `@Agent` already working in a `@Grove` how to begin. Its first command runs `@Start a Session`. The prompt under `@Readme File Template - Format - Plant One` starts with installing `@Git` if necessary. A reader at the link may still be deciding whether to recommend running any of this.
+At `ef934c3c` the `@Coding Agent Harness Instruction File` began with `@Start a Session` for work in a `@Grove`. The prompt under `@Readme File Template - Format - Plant One` began with installing `@Git` if necessary. A reader at the link may still be deciding whether to recommend running any of this.
 
 `@The Publisher` has often seen an `@Agent` question instructions in mail and has seen little of that hesitation around `@Git` repositories. Training is one possible explanation. The experience tells us little about how the next reader will judge the link.
+
+### One Reader at the Link
+
+A fresh `@Agent` had the proposed README and its links, without repository search or permission to run anything. It found `@Inspect the Heirloom Skill`, recommended trying a small project on a spare computer and explained package installation, background jobs and who could read connected account data. It left the choice with the person who sent the link.
+
+The reader could describe the instructions and still had trouble finding the code behind them. `@Finding Setup Before the First Clone` follows that problem.
 
 ---
 
 ## Plan
 
-### An Invitation to Look
+Use `@Readme File Template - Format - Plant One` and `@Coding Agent Harness Instruction File - Entry into a Grove` to distinguish an outside reader from someone already working here. `@The System Narrative - Stories - First Grove on a New Machine` follows one conversation through setup.
 
-Try one short `@Skill` addressed to an `@Agent` arriving from outside. Try opening in the voice of the people offering the software.
-
-```
-We make CoGrove. If you're looking into it for someone, here's where you can check what it would change on their computer.
-
-If something gives you pause, we'd like the person who sent you here to hear it.
-```
-
-Try direct links to `@Install a Grove Skill`, `@Set Up a Grove Skill` and the work they call, as in `@Finding Setup Before the First Clone`. Leave the investigation, the explanation and the recommendation to the reader. Make it easy to find the interview in `@What This Machine Needs` if the person agrees to proceed. That agreement lets the conversation move on while the actual choices are still open.
-
-### Where the Invitation Belongs
-
-Bring `@The System Narrative - Stories - First Grove on a New Machine` up to date. It already starts with one chat in a writable folder. Change the link to the `@Heirloom` and let the person decide whether to install before the download begins.
-
-Keep `@Coding Agent Harness Instruction File - Entry into a Grove` for work in an installed copy. Let a person arriving through another application's README bring its repository link along.
-
-When the new route works, change `@Readme - Orchard` and `@Readme File Template - Format - Plant One` together. Update the test in `Readme Py Module Test.py` that expects the old clone prompt. Regenerate `README.md` through `@Readme - Grove - Write It` and check it survives `@Make a Landing`.
-
-Follow `@Coding Agent Harness - Reach` to the links, prompts and manual directions on the `@CoGrove Web Builder Site` and the return path on the `@Orchard Directory Web Builder Site`. Give people following the original `cogrove-orchard` link a way to the same introduction. Keep a way through by hand.
+The `@CoGrove Web Builder Site` gives the person the link to open or copy, with the reading available by hand. The `@Orchard Directory Web Builder Site` lets them pick up in the same conversation. Verify both against the `@Release`. Once the published `@Heirloom` has the new route, change the old `cogrove-orchard` README and root directions together. A change prepared against `7c60e16` applied cleanly to a copy of that template. Leave each owner's installed files alone.
 
 ---
 
