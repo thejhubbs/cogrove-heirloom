@@ -13,7 +13,7 @@ import version_control_py_module
 import version_control_repository_py_module
 
 
-def _git(root: Path, *args: str) -> str:
+def _git(*args: str, root: Path) -> str:
 	return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True, text=True).stdout.strip()
 
 
@@ -37,16 +37,16 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.mark.parametrize("channel", ["main", "staging"])
 def test_only_the_home_is_created(home: Path, channel: str, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
 	root = _clone(orchard_py_module.heirloom_folder(home), branch=channel)
-	head = _git(root, "rev-parse", "HEAD")
+	head = _git("rev-parse", "HEAD", root=root)
 	assert orchard_py_module.orchard_of(root) is None
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
 	assert set_up_an_orchard_py_script.main(["--purpose", "Try recipes together."]) == 0
 	result = json.loads(capsys.readouterr().out)
-	assert result == {"orchard": str(home), "commit": _git(home, "rev-parse", "HEAD"), "created": True}
-	assert _git(home, "remote") == ""
-	assert _git(root, "rev-parse", "HEAD") == head
-	assert _git(root, "status", "--porcelain") == ""
-	assert _git(root, "branch", "--show-current") == channel
+	assert result == {"orchard": str(home), "commit": _git("rev-parse", "HEAD", root=home), "created": True}
+	assert _git("remote", root=home) == ""
+	assert _git("rev-parse", "HEAD", root=root) == head
+	assert _git("status", "--porcelain", root=root) == ""
+	assert _git("branch", "--show-current", root=root) == channel
 	assert orchard_py_module.orchard_groves(home) == [root]
 	assert set(version_control_py_module.tracked_paths(root=home)) == {
 		".gitignore", "AGENTS.md", "README.md", "Robin's Workshop.mdai", "Robin's Workshop Charter.mdai",
@@ -63,7 +63,7 @@ def test_only_the_home_is_created(home: Path, channel: str, monkeypatch: pytest.
 		assert payload["files"]["Robin's Workshop"].startswith("# Robin's Workshop\n")
 		assert payload["files"]["Robin's Workshop Charter"].endswith("## Framing\n\nTry recipes together.\n")
 	(home / ".env").write_text("private", encoding="utf-8")
-	assert _git(home, "status", "--porcelain") == ""
+	assert _git("status", "--porcelain", root=home) == ""
 	assert set_up_an_orchard_py_module.start(root=root, purpose="Try recipes together.") == {**result, "created": False}
 
 
@@ -76,7 +76,7 @@ def test_without_a_charter_and_after_a_failed_first_commit(home: Path, monkeypat
 	assert list(home.iterdir()) == [root.parent]
 	set_up_an_orchard_py_module.start(root=root)
 	assert not orchard_py_module.charter_path(home).exists()
-	assert _git(home, "rev-list", "--count", "HEAD") == "1"
+	assert _git("rev-list", "--count", "HEAD", root=home) == "1"
 	assert not set_up_an_orchard_py_module.start(root=root)["created"]
 	with pytest.raises(ValueError):
 		set_up_an_orchard_py_module.start(root=root, purpose="Change the plans.")
@@ -109,7 +109,7 @@ def test_refusal_keeps_existing_work(home: Path, kind: str, monkeypatch: pytest.
 		(home / "README.md").write_text("Draft", encoding="utf-8")
 	if kind == "existing":
 		set_up_an_orchard_py_module.start(root=root)
-		_git(home, "remote", "add", "origin", "https://example.org/owner/repo")
+		_git("remote", "add", "origin", "https://example.org/owner/repo", root=home)
 		(home / "README.md").write_text("Draft", encoding="utf-8")
 	before = {p: p.read_bytes() for p in home.rglob("*") if p.is_file()}
 	assert set_up_an_orchard_py_script.main(["--purpose", "More\nlines"] if kind == "purpose" else []) == 1
