@@ -1,6 +1,6 @@
 # Orchestrate a Review
 
-Puts an `@Agent` between a review and `@The User`, so that one can criticize freely and the other hears only what matters.
+A `@Grove` can act on what a review uncovers without waiting for `@The User` to sort through the findings.
 
 ---
 
@@ -8,8 +8,18 @@ Puts an `@Agent` between a review and `@The User`, so that one can criticize fre
 
 ### The Review Holds Nothing Back
 
-The `@Agent` that reviews can follow any suspicion as far as it goes, because a wrong finding costs `@The User` nothing.
+The `@Agent` that reviews can follow any suspicion as far as it goes. Each finding is judged afresh against the work itself. A sound finding stands even when the reviewer is wrong about the cause or the remedy.
 
-### `@The User` Keeps Sight of the Whole
+### Fix It Now
 
-Whatever reaches `@The User` is true, and tells them what it means for the work they have under way. A decision that shapes the work reaches them while it is still theirs to make.
+When what should happen is clear and the remedy is local, the fault is put right during the review. The correction holds in the case that exposed the fault and preserves what others count on.
+
+### Create or Update a `@Tension`
+
+Whatever still calls for attention starts a `@Tension` or adds to one. Even a bug with a clear answer can expose a `@Tension`. If putting one thing right seems to call for a redesign, why does the remedy reach so far?
+
+Where two truths pull apart, the next reader can see who relies on each and what they would lose by giving it up. A choice that belongs to `@The User` stays theirs to make.
+
+### Drop It
+
+A mistaken finding leaves no work for `@The User` or the next `@Agent`. Even a true finding can go when nobody stands to gain from acting on it or remembering it.
