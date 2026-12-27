@@ -1,6 +1,6 @@
 # Orchestrate a Review Skill Wrapper
 
-A large review, a second opinion on what a review found, a review that returns too much noise.
+An independent review, a second opinion, a review that turns up too much noise.
 
 ---
 
@@ -19,7 +19,7 @@ A large review, a second opinion on what a review found, a review that returns t
 
 #### Description
 
-The work to have done and then filtered. It is mostly meant for a `@Skill` that reviews something.
+The work to have a fresh reader assess before any changes are made.
 
 #### Required
 
@@ -31,10 +31,10 @@ The call of a `@Skill`, with the arguments it takes.
 
 ## Outcome
 
-An `@AI Chat - Report`, sorted into `@Impact Buckets`.
+An `@AI Chat - Report` on what the review settled and where to find what remains open.
 
 ---
 
 ## `@Promise`
 
-`@The User` will hear what the review means for their work, and can rely on each finding they are given. Small faults will be put right without troubling them, and whatever would change the work itself will wait for their decision.
+Each finding will be judged independently of the reviewer. Clear local faults will be put right and checked within the authority given for the review. Whatever still deserves attention will be kept in a `@Tension` another reader can take up without the report.
