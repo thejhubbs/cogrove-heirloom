@@ -26,6 +26,10 @@ If `pycli` cannot run yet (`@Install a Grove - Before Prepare an Agent`), say so
 
 Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that matches it and each parent above that `@Instance` in its `@Variant - Family`. A `@Machine` whose `@Operating System` has no `@Instance` goes by the nearest one (`@Operating System Standard - Filing`). Go on when you know how this `@Machine` installs a package, and who may run the install.
 
+### Work From the Agreement
+
+Read ahead through this install and its checks. When coming from `@Set Up an Orchard Skill` or `@Create a Grove Skill`, carry forward what the owner already chose for this copy. When called directly, learn what they want to do here and settle the work that would change their computer before beginning. Check a new finding against the agreement before acting on it. A password or a permission window can still need the owner at the time of use.
+
 ### Bring the Settings
 
 For a new setup, leave `@Artifact History` to the first writer. On a repeat install, keep the existing history and working files in place.
@@ -56,7 +60,7 @@ Before changing the `@Machine`, verify that the finding holds where the work wil
 
 ### Clear What Needs Nobody
 
-Clear each finding that needs nobody, and run the check again after each one. Take each `fail` before each `warn`, and what the `@Operating System` installs before what the `@Grove` installs itself, since the `@Grove` runs each `@Command - Line` of its own on what the `@Operating System` gives it.
+Within the agreed work, clear each finding that needs nobody, and run the check again after each one. Take each `fail` before each `warn`, and what the `@Operating System` installs before what the `@Grove` installs itself, since the `@Grove` runs each `@Command - Line` of its own on what the `@Operating System` gives it.
 
 Use `@Py CLI - Install` for the shared launcher. Before refreshing it, check the entry in every `@Grove` that uses it. Use `grove_from_commit install_dependencies_py_script` for the dependencies of this `@Grove`. The report gives the same calls as self-contained lines.
 
@@ -64,7 +68,7 @@ In a `@Grove` that was cloned and is no `@Heirloom` (`@Orchard - Place`), follow
 
 ### Ask Once
 
-Once nothing is left that needs nobody, put all that this install needs from `@The User` in one reply, under Next Install Steps, and wait for each answer. Leave what the install did, and what comes after it, for the end. Where it needs nothing from them, go on.
+Use the answers already given. Bring together whatever still needs `@The User` and wait for what depends on them. Where nothing remains, go on.
 
 #### What Takes `@The User`
 
@@ -96,7 +100,7 @@ Run `pycli prepare_an_agent_py_script` in the installed `@Grove`. Read `warnings
 
 ## Completeness Condition
 
-`@Check a Grove` reports nothing that fails, and each `warn` it still gives is `@Set Up a Grove`'s. `@Prepare an Agent` can supply its bundle, and `@Set Up a Grove` can answer any warning left in it. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` was asked once, and only for what was theirs to do or choose. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
+`@Check a Grove` reports nothing that fails, and each `warn` it still gives is `@Set Up a Grove`'s. `@Prepare an Agent` can supply its bundle, and `@Set Up a Grove` can answer any warning left in it. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` could settle each choice once, including when the conversation began before the clone. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
 
 ---
 

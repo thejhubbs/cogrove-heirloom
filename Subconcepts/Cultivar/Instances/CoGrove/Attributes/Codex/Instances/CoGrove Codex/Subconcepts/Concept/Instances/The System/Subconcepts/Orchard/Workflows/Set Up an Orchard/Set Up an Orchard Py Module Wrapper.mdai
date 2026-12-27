@@ -1,0 +1,68 @@
+# Set Up an Orchard Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import set_up_an_orchard_py_module
+```
+
+---
+
+## start
+
+Start the local history around the serving clone in `@Orchard - Place`. Write the files under `@Orchard Standard - Named Files` and keep the empty folder for applications. The new history has no remote. The serving clone stays as it was.
+
+### Use
+
+```
+start(
+	purpose=<purpose>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### purpose
+
+##### Description
+
+One line for Framing in the local `@Charter`. Omit it to start without a `@Charter`.
+
+##### Type
+
+str | None
+
+##### Default
+
+None
+
+#### root
+
+##### Description
+
+The serving clone in its final place. Defaults to the current `@Grove`.
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict
+
+#### Description
+
+`orchard` gives the full path, `commit` the local commit and `created` whether the call started a new history. A repeat with matching files makes no change.
+
+### Raises
+
+`ValueError` on the wrong copy, a conflicting destination or an invalid name or purpose. `RuntimeError` or `OSError` when the repository or files cannot be read or written. A partial set of matching files can be completed by repeating the call.

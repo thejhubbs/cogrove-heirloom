@@ -16,7 +16,7 @@ What every `@Grove` would otherwise ask of the `@Machine` for itself is settled 
 
 ### A Way In From Nothing
 
-Whoever has the `@Orchard` and nothing else, `@The User` or an `@Agent`, can get from there to a `@Grove` that is ready to work.
+With just the link to the `@Heirloom`, `@The User` and an `@Agent` can agree on the work and set up a computer ready for its first application.
 
 ---
 
@@ -38,9 +38,9 @@ The `@Heirloom` is an `@Instance` of `@Grove`. Its place apart from the other ap
 
 ## Repository
 
-`@The User` first clones the `@Version Control Repository` of the `@Orchard`. It holds what belongs to the `@Orchard` itself, including the way to set up the first `@Grove`. Each `@Grove`, including the `@Heirloom`, keeps a `@Version Control Repository` of its own.
+`@Set Up an Orchard` starts a local `@Version Control Repository` for the files of this computer. It has its own first commit and no `origin`. Each `@Grove`, including the serving `@Heirloom`, keeps a separate repository outside that history.
 
-It changes so rarely that nobody thinks of its push. An `@Agent` that commits a change to it offers `@The User` the push right away.
+Keep changes to the computer's name and purpose local. An older `@Orchard` may still have a link to the repository it came from. That link gives no reason to publish the owner's choices.
 
 ---
 
@@ -48,12 +48,10 @@ It changes so rarely that nobody thinks of its push. An `@Agent` that commits a 
 
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
-Where `@The User` has yet to choose a name for this computer, offer to keep the folder name or use a name of their own, before anything else is set up. A new name moves every `@Grove` here, including the one being set up, so each `@Grove` then needs what `@Rename a Grove - Provides a Heading Hook - Relies on the Name` asks for. `@Orchard Standard - Named Files` says what carries the name.
+Skip this section outside an `@Orchard`. Use the name already chosen for the computer and any purpose the owner confirmed under `@Orchard Standard - What the Machine Is For`. Keeping the folder name and omitting a `@Charter` are complete choices.
 
-Where no `@Charter` says what this `@Machine` is for yet, ask `@The User` what they use this computer for. State that purpose in the `@Charter` as `@Orchard Standard - What the Machine Is For` describes.
+A later request to change the name moves every `@Grove` here. See `@Orchard Standard - Named Files` and `@Rename a Grove - Provides a Heading Hook - Relies on the Name` before moving any of them.
 
 ### Developing the `@Heirloom`
 
-When setting up the serving copy, use the purpose `@The User` confirmed for this `@Machine`. A freshly cloned `@Orchard` can carry the previous owner's `@Charter`.
-
-If `@The User` develops the `@Heirloom` here, offer to open a separate working copy after setup. Explain that the serving copy follows its chosen `@Heirloom - Channel` while work from the other copy lands in the original repository. On acceptance, run `@Create a Grove Skill` for that repository as `@The Publisher`. Leave the choice open if they decline.
+If the owner develops the `@Heirloom` here, the working copy belongs alongside the other applications. When `@Set Up an Orchard Skill` is continuing with that copy, leave it to that caller. Otherwise, on a direct setup of the serving copy, offer the separate window if the choice is open. On acceptance, finish the serving checks first, then use `@Create a Grove Skill` for the original repository as `@The Publisher`.
