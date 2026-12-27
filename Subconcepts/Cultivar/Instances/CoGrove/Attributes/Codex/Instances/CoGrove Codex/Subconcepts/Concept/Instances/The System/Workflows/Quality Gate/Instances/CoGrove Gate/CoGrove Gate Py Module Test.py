@@ -1,7 +1,5 @@
 from pathlib import Path
 
-import py_bootstrap
-
 import cogrove_gate_py_module
 import py_lib_py_module
 import quality_gate_py_module
@@ -85,27 +83,6 @@ def test_an_application_link_leaves_each_cultivars_uses_with_that_cultivar(tmp_p
 	reader["text"] += "From `@Store Shelf`.\n"
 	(finding,) = cogrove_gate_py_module._use_findings([*records, reader])
 	assert finding.path == reader["path"] and "App uses Store" in finding.message
-
-
-# The owner declines Store in a private note. App itself reads a setting from Store.
-def test_only_the_shared_file_has_to_declare_its_use_of_a_peer(tmp_path: Path) -> None:
-	prefix = py_bootstrap.CULTIVAR_INSTANCES
-	app = f"{prefix}/App/App.mdai"
-	files = quality_gate_py_module.CheckedFiles(
-		root=tmp_path, commit="shared", artifact_commit="private",
-		shared={
-			app: b"# App\n\n---\n\n## Settings\n\nRead `@Store Artifact`.\n",
-			f"{prefix}/Store/Store.mdai": b"# Store\n\n---\n",
-		},
-		private={
-			f"{prefix}/App/Artifacts/Profile/Profile.mdai": b"# Profile\n\n---\n\n## Declined Warnings\n\nLeave `@Store` off.\n",
-			f"{prefix}/Store/Artifacts/Store Artifact/Store Artifact.mdai": b"# Store Artifact\n\n---\n",
-		},
-	)
-	check = next(check for check in cogrove_gate_py_module.checks() if check.name == "Declared Use")
-	(finding,) = check.run(files)
-	assert finding.path == app and finding.code == "undeclared-use"
-	assert "App uses Store via `@Store Artifact`" in finding.message
 
 
 def test_only_the_cultivar_promise_facet_declares_its_peers(tmp_path: Path) -> None:

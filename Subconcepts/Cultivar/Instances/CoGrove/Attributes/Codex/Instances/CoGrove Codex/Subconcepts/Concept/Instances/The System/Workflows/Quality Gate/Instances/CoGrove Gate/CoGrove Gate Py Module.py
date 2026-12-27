@@ -130,8 +130,6 @@ def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_modu
 		rel = system_probe_record["path"]
 		if not cultivar or Path(rel).suffix not in _READ_SUFFIXES:
 			continue
-		if py_lib_py_module.is_artifact_path(rel):
-			continue
 		if "scratch" in (system_probe_record.get("facet_chain") or ()):
 			continue
 		if _silences_concept_references(rel, text=system_probe_record["text"]):
