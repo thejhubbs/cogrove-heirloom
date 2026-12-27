@@ -1,6 +1,6 @@
 # Recovering the Groves on a Machine
 
-When replacing a `@Machine`, how can `@The User` tell which `@Grove`s were installed and what they can recover?
+After losing a `@Machine`, how can the owner tell which `@Grove`s they had and what they can recover?
 
 ---
 
@@ -8,60 +8,56 @@ When replacing a `@Machine`, how can `@The User` tell which `@Grove`s were insta
 
 ### Researched Status
 
-The root ignores the nested repositories. A restore of the collection remains untried.
+Restored the outer history of a trial `@Orchard` with three copies.
 
 ### Understanding Status
 
-We know how to restore one `@Grove` from saved copies. Which details would let someone find the right copies for a whole `@Machine`?
+The history kept the machine's purpose. It had no record of the installed copies.
 
 ### Plan Status
 
-A restore trial is proposed. The record itself is open.
+Compare what a list of installed copies can tell us with what can actually be restored.
 
 ### Work Status
 
-Deferred. `@The User` wants `@Installing and Setting Up an Orchard and Its Groves` to proceed independently.
+Deferred. `@The User` of the `@Heirloom` wanted `@Installing and Setting Up an Orchard and Its Groves` to proceed independently.
 
 ### Status Holds Until
 
-Try reconstructing an `@Orchard` on another `@Machine` with only what the owner saved elsewhere.
+Try rebuilding the collection from what the owner could save away from the original disk.
 
 ---
 
 ## Missing `@Promise`
 
-After losing a `@Machine`, `@The User` can account for each installed `@Grove` and tell what work, settings and data they can bring back.
+Before losing the disk, the owner can tell which applications, settings and data they could bring back and which work exists only here.
+
+### Decision
+
+`@The User` suggested keeping an independent `@Git` history of installed `@Grove`s. What that history should record remains open.
 
 ---
 
 ## Truths
 
-### The Collection Belongs to Its Owner
+### Each Copy Has Its Own Job
 
-`@The User` suggested an independent `@Git` history of which `@Grove`s they install. The local commit tried in `@Starting an Orchard From the Heirloom` already lets two copies read one purpose. The ignore rules in the published `@Orchard - Repository` leave both copies out of its history. An owner looking at that commit alone could miss both installations.
+The serving and working copies of the `@Heirloom` can share a name, a repository address and a commit. Their roles under `@Orchard - Place` and their settings can differ.
 
 ### Each Copy Has Its Own History
 
-`@Install a Grove - Body - The Same Setup` pairs a commit of the `@Grove` with a commit of its `@Artifact History`. Recovering the database takes a snapshot from `@GroveDb Data Backup`.
+`@Install a Grove - Body - The Same Setup` pairs the application's commit with a commit of its `@Artifact History`. Recovering a database needs its own `@GroveDb Data Backup`.
 
 ---
 
 ## The Collision
 
-The serving and working copies of the `@Heirloom` can share a name, a repository address and even a commit. Under `@Orchard - Place`, each has a different job. Which settings belong to which copy?
+At `cdd8e0b5` we tried `@Set Up an Orchard` with a serving copy, then added a working copy of the `@Heirloom` and a local project with an uncommitted edit. `@Orchard Py Module Wrapper - orchard_groves` found all three. The outer commit stayed unchanged because `@Orchard - Repository` keeps the nested repositories separate.
 
-Suppose a third `@Grove` held work that never left the lost disk. A list kept elsewhere could tell the owner which `@Grove` was missing. The work would still be lost. How could the owner spot that gap while they still have the original disk?
-
----
-
-## Plan
-
-Try reconstructing the collection from the local history now created by `@Set Up an Orchard`. In the trial under `@Starting an Orchard From the Heirloom` that commit stayed unchanged when two working copies were added. Compare it with what `@Orchard Py Module Wrapper - orchard_groves` can see on the original disk. Try adding only the information the person needs to distinguish the copies and locate their saved work.
-
-Keep the trial separate from initial installation. A local history helps after loss of the disk only if the owner saved it elsewhere.
+We copied only the outer history to another folder. The name and `@Charter` were there. The same lookup found zero `@Grove`s. Even a list of all three would leave the local edit on the lost disk. What would warn the owner about that gap in time?
 
 ---
 
 ## Checks
 
-Start with both copies of the `@Heirloom` and a `@Grove` with local work. Set the original `@Machine` aside. Can someone else identify each copy, put it back in the right place and say exactly what is missing using only what was saved elsewhere?
+Give a second reader only the proposed record and copies saved elsewhere. Can they put each application back in its role, match it with its settings and identify precisely what is missing?
