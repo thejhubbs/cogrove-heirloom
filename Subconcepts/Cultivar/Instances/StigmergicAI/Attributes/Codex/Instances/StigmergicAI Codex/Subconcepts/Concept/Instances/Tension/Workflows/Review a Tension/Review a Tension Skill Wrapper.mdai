@@ -1,6 +1,6 @@
 # Review a Tension Skill Wrapper
 
-Investigate a finding, reconsider a decision or take up unfinished work.
+Take one pass on a chosen card.
 
 ---
 
@@ -37,4 +37,4 @@ An `@AI Chat - Report` on what the pass settled and what remains open.
 
 ## `@Promise`
 
-At most one stage of one concern will be taken up, however many cards it touches. The next stage will be left to another `@Agent`.
+At most one stage of one concern will be taken up, however many cards it touches. The next pass will be left to another `@Agent`, even if the same stage still needs work.

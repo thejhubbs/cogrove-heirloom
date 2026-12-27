@@ -6,24 +6,32 @@ One `@Agent` gives part of a `@Tension` a fresh look so the next reader can judg
 
 ## Stages
 
-A pass is one reader's turn. The stage tells us which question the reader is working on. A stage can take many passes. A later reader can go back to a question that seemed settled.
+The statuses on a card describe where the work stands. A stage describes the kind of progress a reader is trying to make. A pass is one reader's contribution. A stage can take many passes. Children of the same card can be at different stages. A new case can reopen an earlier question.
 
-### Research
+### Gather Truths
 
-What happens in the `@Grove` today? One reader can leave a case someone else can check. Another can find out how far it reaches or where the account breaks down.
+What is someone counting on, and why? A reader can give one side of a question a fair hearing before anyone sees what pulls the other way. `@Create a Tension` can begin with a single occurrence.
 
-### Understanding
+### Initial Investigation
 
-What should someone be able to count on? One reader can uncover an assumption the cases share. Another can ask whether it holds, or find that the cases call for different things.
+How did the work come to be this way? Follow a case into the `@Grove`. Another reader can trace where else the same choice matters or find where the explanation breaks down. A mistake on one side can settle the question. A better question can be the whole gain from a pass.
 
-### Planning
+### The Missing `@Promise`
 
-What change would keep the `@Promise`, and how could someone tell? A reader can rule out one way of keeping it while the choice of another stays open.
+Sometimes questions that seemed to need separate decisions begin to yield to one answer. A reader who inherits that answer can try it on a case that played no part in suggesting it. Which choices now follow from `@Tension - The Missing Promise`? Which still have to be made?
+
+### Planning Investigation
+
+Given what someone should be able to count on, how far would the change reach? One reader can rule out a remedy. Another can work out a part of the plan and how to tell whether it works.
+
+### Planning Review
+
+Do the parts of the plan make sense together? A reader who sees all the children at once can find work they would each do twice, a case they all missed or a reason to question the `@Promise` itself.
 
 ### Implementation
 
-Which part of the plan can we put to use now? A reader can make one part work and show that it holds for the case that called for it. Another can build on that part.
+Which part of the plan can someone put to use now? A reader can make one part work and show that it holds for the case that called for it. Another can build on that part.
 
-### Review
+### Resolution Review
 
-Would the original concern still warrant a card today? A reader can find a case the checks missed. Another can judge how much of the concern it reopens.
+Did the change do what was planned? Would the original concern still warrant a card today? Every child can have passed its checks while the parent still has an open question.

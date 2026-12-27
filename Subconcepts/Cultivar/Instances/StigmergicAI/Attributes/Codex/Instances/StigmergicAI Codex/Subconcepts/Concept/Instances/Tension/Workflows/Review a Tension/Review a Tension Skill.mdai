@@ -17,7 +17,7 @@
 
 #### Description
 
-The card to start from.
+The card chosen for this pass.
 
 #### Required
 
@@ -29,7 +29,7 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Pick one thing that bothers you. Help the next reader judge what, if anything, still needs to change. Stay within one stage and leave the next pass to another `@Agent`, even if yours ends early.
+Pick one thing that bothers you about this `@Tension`. Help the next reader judge what, if anything, still needs to change. Stay within one stage and leave the next pass to another `@Agent`, even if yours ends early.
 
 ---
 
@@ -41,21 +41,19 @@ Read `@Tension`, `@Tension Standard` and the card. Check what you rely on agains
 
 ## The Steps
 
-### Choose Where to Begin
-
-What would count as progress at this `@Grove Maturity`? If you know the aim of the next `@Landing` or `@Release`, let it guide your choice.
-
-Judge what the work already supports when you arrive. A remedy on the card can still be a guess. If an earlier judgment looks doubtful, you can spend the pass questioning it.
-
 ### Take One Pass
 
-From `@Review a Tension - Stages`, choose the question worth pursuing now. You can leave it open for another pass. Before following another lead, ask what you would do differently if you knew the answer.
+Judge what the work on this card already supports. A remedy on the card can still be a guess. Use `@Review a Tension - Stages` to decide what this concern needs from one reader. You can stay with the same question as the last reader or reopen an earlier one.
 
-In Understanding, set the remedy aside. When you can say what would reconcile the cases, propose `@Tension - The Missing Promise` and try it on a case that played no part in suggesting it.
+When gathering truths or investigating what happened, set the proposed remedy aside. Give each truth its own grounds under `@Tension Digest - Two Truths`. Before following another lead, ask what you would do differently if you knew the answer.
+
+Let `@Tension - The Missing Promise` emerge in the course of the investigation. If an answer occurs to you, leave it on the card as a possibility. A pass on the `@Promise` begins with a candidate already in hand. Try it under `@Tension Digest - Missing Promise - Choices`.
+
+In planning review, read the proposed changes together against the concern that called for them. Leave any gaps with the part of the plan they affect.
 
 For implementation, take up a plan you found ready to carry out. Follow `@Tension Standard - Through a Landing and a Release`. Try the case that called for the change and put right what you missed. When the result holds for the part you took on, leave it for review.
 
-For review, run `@Close a Tension Skill`. If the change fell short, show the next reader where.
+For resolution review, run `@Close a Tension Skill`. If the change fell short, show the next reader where.
 
 ### Leave the Work
 
