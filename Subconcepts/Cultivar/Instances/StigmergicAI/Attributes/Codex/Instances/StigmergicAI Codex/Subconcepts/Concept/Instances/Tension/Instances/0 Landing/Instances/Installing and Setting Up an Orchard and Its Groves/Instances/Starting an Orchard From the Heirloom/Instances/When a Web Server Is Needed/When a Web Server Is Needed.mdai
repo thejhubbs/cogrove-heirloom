@@ -1,0 +1,71 @@
+# When a Web Server Is Needed
+
+A person who leaves hosting for later can tell what the installation will still put on their computer.
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced without a configured address at `ef934c3c`.
+
+### Understanding Status
+
+The package check and the decision to serve a page happen at different times.
+
+### Plan Status
+
+Try making the package follow the choice to host.
+
+### Work Status
+
+Open under `@Starting an Orchard From the Heirloom`. Setup with hosting can proceed.
+
+### Status Holds Until
+
+Compare installation without hosting with enabling it later on the same `@Machine`.
+
+---
+
+## Missing `@Promise`
+
+Someone can decide what to run on their computer before installation commits them to it.
+
+---
+
+## Truths
+
+### The Shared Work Must Run
+
+Under `@Dependency - The Bar` a requirement declared by a shared file applies to everyone. A tool used by a check can be needed even when there is no site to show.
+
+### Hosting Can Wait
+
+`@GroveHost - Takes Part in Grove Setup` offers the `@GroveHost Machine Entry Point` in the serving copy. `@GroveHost Arrival - Where There Is Nothing to Serve` leaves the sites and programs alone outside an `@Orchard` or without an entry point in place.
+
+---
+
+## The Collision
+
+`@GroveHost Machine Entry Point - Depends On` declares `caddy` on a shared file. In a fresh serving copy with no address, both steps of `@GroveHost Arrival` returned `not_needed`. The commands check in `@Check a Grove` passed. Hiding only `caddy` from the command lookup made it fail and cite that same file.
+
+`@Install a Grove Skill` can therefore ask for the package before anyone reaches the offer to host a page. `@Ubuntu OS - Quirks - Caddy Starts During Installation` describes why even installing the package can start a service.
+
+If a person leaves hosting for later, should installation still require the web server package?
+
+---
+
+## Plan
+
+Trace the uses of `caddy` in the checks and tests for an ordinary `@Grove`. Try making the requirement follow the chosen entry point if the rest can run without it. Keep a missing package visible whenever the agreed work actually needs it.
+
+Until then, include the current requirement in `@What This Machine Needs`. Separate agreeing to a package from agreeing to start a service or publish a site. Show what would remain unfinished if the person declines.
+
+---
+
+## Checks
+
+Start on `@Ubuntu OS` without the package or a running service. Leave hosting for later. Compare the commands check, the actual service state and what the person was told. Try again outside an `@Orchard`.
+
+Then choose `localhost`, complete `@Install a GroveHost Machine Entry Point Skill` and verify the directory. Check that a later `@Grove` uses the same entry point and that a missing tool needed for hosting still produces a finding.

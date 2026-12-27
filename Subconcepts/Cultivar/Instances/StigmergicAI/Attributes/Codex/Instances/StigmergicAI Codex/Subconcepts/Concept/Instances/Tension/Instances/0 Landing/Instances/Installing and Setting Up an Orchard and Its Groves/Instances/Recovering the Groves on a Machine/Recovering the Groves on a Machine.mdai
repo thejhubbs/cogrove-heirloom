@@ -8,7 +8,7 @@ When replacing a `@Machine`, how can `@The User` tell which `@Grove`s were insta
 
 ### Researched Status
 
-The current `@Orchard - Repository` leaves each `@Grove` out of its history. We have yet to try rebuilding the collection from a separate record.
+The root ignores the nested repositories. A restore of the collection remains untried.
 
 ### Understanding Status
 
@@ -16,11 +16,11 @@ We know how to restore one `@Grove` from saved copies. Which details would let s
 
 ### Plan Status
 
-Open
+A restore trial is proposed. The record itself is open.
 
 ### Work Status
 
-Deferred. `@Installing and Setting Up an Orchard and Its Groves` can go ahead without choosing how to keep this record.
+Deferred. `@The User` wants `@Installing and Setting Up an Orchard and Its Groves` to proceed independently.
 
 ### Status Holds Until
 
@@ -38,7 +38,7 @@ After losing a `@Machine`, `@The User` can account for each installed `@Grove` a
 
 ### The Collection Belongs to Its Owner
 
-`@The User` suggested an independent `@Git` history of which `@Grove`s they install. Setup could start that history locally even if `@The Publisher` ships only the `@Heirloom`.
+`@The User` suggested an independent `@Git` history of which `@Grove`s they install. The local commit tried in `@Starting an Orchard From the Heirloom` already lets two copies read one purpose. The ignore rules in the published `@Orchard - Repository` leave both copies out of its history. An owner looking at that commit alone could miss both installations.
 
 ### Each Copy Has Its Own History
 
@@ -51,6 +51,14 @@ After losing a `@Machine`, `@The User` can account for each installed `@Grove` a
 The serving and working copies of the `@Heirloom` can share a name, a repository address and even a commit. Under `@Orchard - Place`, each has a different job. Which settings belong to which copy?
 
 Suppose a third `@Grove` held work that never left the lost disk. A list kept elsewhere could tell the owner which `@Grove` was missing. The work would still be lost. How could the owner spot that gap while they still have the original disk?
+
+---
+
+## Plan
+
+Try reconstructing the collection from the local history proposed in `@Starting an Orchard From the Heirloom`. Compare it with what `@Orchard Py Module Wrapper - orchard_groves` can see on the original disk. Try adding only the information the person needs to distinguish the copies and locate their saved work.
+
+Keep the trial separate from initial installation. A local history helps after loss of the disk only if the owner saved it elsewhere.
 
 ---
 

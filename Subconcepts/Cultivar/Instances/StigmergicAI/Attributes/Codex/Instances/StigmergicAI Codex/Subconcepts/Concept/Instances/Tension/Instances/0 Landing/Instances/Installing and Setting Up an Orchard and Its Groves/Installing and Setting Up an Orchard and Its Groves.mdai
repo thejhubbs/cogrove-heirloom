@@ -1,6 +1,6 @@
 # Installing and Setting Up an Orchard and Its Groves
 
-Setting up an `@Orchard` should be easy, almost fun.
+Setting up an `@Orchard` should be easy, almost fun. One link and one conversation should take someone as far as they want to go.
 
 ---
 
@@ -8,164 +8,98 @@ Setting up an `@Orchard` should be easy, almost fun.
 
 ### Researched Status
 
-High
-
-`@The User` finds setup intimidating. The directions show several places someone might hesitate. We have yet to follow a newcomer through them.
+Both repositories traced. First install tried on `@Ubuntu OS`.
 
 ### Understanding Status
 
-Moderate
-
-We can see where two steps disagree. We know less about what makes a choice feel risky even when the directions agree.
+We know where the work overlaps. We have yet to watch a newcomer try the shorter route.
 
 ### Plan Status
 
-Approach agreed.
+Five stages mapped to the work below.
 
 ### Work Status
 
-Ready to try the interviews. The installer still follows the published steps.
+Plan ready to try. The published instructions still begin with two clones.
 
 ### Status Holds Until
 
-Follow someone from a single link to their first working `@Grove`, then through adding another `@Grove` later. Where do they hesitate? What do they worry might go wrong? When do they start looking forward to what they can build?
+Follow someone from the link through their first useful change, then watch them add another `@Grove` later.
 
 ---
 
 ## Missing `@Promise`
 
-Setting up an `@Orchard` should be easy, almost fun.
+Someone can give an `@Agent` one link, understand what would change and agree on the setup in the same `@AI Chat` before the first clone. They can stop with the computer ready or go straight to work on an application.
 
 ### Decision
 
-`@The User` chose to keep installation and setup together. A choice made before installation can change what every `@Grove` asks later. Reconsider when a part can be settled on its own. The design of `@Heading Hook` has its own investigation.
+`@The User` wants `@The Publisher` to ship the `@Heirloom` alone. It can create the `@Orchard` where it will live. Installation and setup stay together in the conversation because one choice can affect several installations.
 
-`@The User` wants to give an `@Agent` one link and agree on the setup in the same `@AI Chat` before the first clone. The `@Heirloom` can then create the `@Orchard` on the spot. `@The Publisher` need only ship the `@Heirloom`.
-
-`@The User` wants each interview to give the `@Agent` enough understanding of the work to choose its own questions. What the two settle in `@AI Chat` carries straight into the work.
-
-An `@Orchard` created this way can still keep a history of its own. `@Recovering the Groves on a Machine` can explore what that history would need to hold while work on first setup goes ahead.
+`@The User` wants the approach of `@Create a Concept Skill - The Steps - Identify Target & Intent` in both interviews. Read ahead through the work and the checks that will judge it. Let what the person has already said guide what you still need to learn.
 
 ---
 
 ## Truths
 
-### The Choices Belong to the Person Doing the Work
+### Someone Can Be Here Just to Try It
 
-Someone may want to name the computer, say what it is for or choose which services a `@Grove` can use. Under `@Set Up a Grove - Promises - Each Choice Is Theirs`, they can leave any choice for later.
-
-### Someone Can Start With an Idea
-
-Someone who wants to try building something can start with the suggested choices. They can see what already works, what can wait and how to change their mind.
+Under `@Set Up a Grove - Promises - Each Choice Is Theirs`, someone can keep a suggestion or leave a choice for later and know what they can do today.
 
 ### The Computer Can Outlast the First Idea
 
-Someone can want a grocery list today and a place to try all sorts of projects for years. The purpose of the `@Machine` guides every `@Grove` here. What makes a grocery list useful belongs to that application alone.
+A family might want a grocery list today and a place to try all sorts of projects for years. Their plans for the computer can guide every `@Grove`. The need to use the list at the store belongs to one application.
 
 ---
 
 ## The Collision
 
-Suppose someone keeps the suggested name, leaves the `@Charter` empty and skips a personal service. Each choice is allowed. What would give them confidence that they can get on with their idea?
+There is no separate `Set Up an Orchard Skill.mdai`. At `7c60e16` the root `AGENTS.md` sends the reader to `ORCHARD.md`. It handles naming, finds the first unfinished step in the serving copy and directs the person to their application. It arrives with the first clone.
 
-### Did My Answer Take Effect?
-
-`ORCHARD.md` asks for the name before installation. `@Orchard - Takes Part in Grove Setup` offers a name to anyone who has yet to choose. Keeping the suggested name leaves the same folder as never having been asked. If the question comes back, did the first answer count?
-
-A new name now moves every `@Grove` and leaves installed tools with the old path under `@Install Dependencies - Relies on the Name`. The directions even give two starting points. The `@Orchard` asks to go first, and `@Set Up a Grove Skill - The Steps - Settle the Choices` starts with the harness so it can make the first read.
-
-In a fresh install on `@Ubuntu OS`, the `@Agent` asked for the name first and began installing under the suggested name while the question was still open. When `@The Publisher` answered, the `@Agent` had to rebuild the Python environment in the new location. What can safely start while someone is still choosing a name?
-
-### Where Am I Working?
-
-In one `@AI Chat`, `@The Publisher` gave the link to the `@Orchard` and the `@Agent` installed both copies of the `@Heirloom`. After `@Create a Grove Skill - The Steps - Open a Working Copy`, the Publisher window had this card open on the `@Dev Branch`. The original `@AI Chat` still had the parent folder of the `@Orchard` as its working directory. With all the setup checks passing, `@The Publisher` asked whether we were on the `@Dev Branch` here.
-
-The `@Orchard Directory Web Builder Site` showed “Your Orchard” and “Heirloom” after the rename. Both links read “Heirloom Grove”, with “Directory” and “Development” beside them. How can someone tell which copy the next edit will reach from the chat they already have open?
-
-### What Does a Working Link Prove?
-
-On the first `@Sync a GroveHost Machine Entry Point`, both local addresses answered with HTTP 200. Each still showed the `@GroveHost Site - Assets Table - Placeholder Page`. Only after the sites were declared and synced did one open the directory and the other the `@CoGrove Web Builder Site`.
-
-### What Did I Agree To?
-
-A fresh clone can carry the previous owner's purpose. Under `@Orchard Standard - What the Machine Is For`, `@Prepare an Agent` reads that purpose for every `@Grove`. If someone skips the `@Charter`, whose plans will shape the next recommendation?
-
-At `7c60e16`, `CoGrove Orchard.mdai` and its `@Charter` both describe the computer of `@The Publisher`. `ORCHARD.md` has the `@Agent` ask only about the `@Charter`.
-
-Under `@Dependency - The Bar`, a personal service can be required by just the source that uses it. Setup still visits each register book under `DaySteward.mdai`. A schedule waiting for its switch can produce a warning. How does someone who skipped the service tell what the warning keeps them from doing?
-
-### Where Does My Answer Go?
-
-Setup commits what the computer is for in the `@Folder` of the `@Orchard`. `ORCHARD.md` and `@Orchard - Repository` then have the `@Agent` offer the push right away. In a fresh clone, `origin` is still the repository `@The Publisher` ships.
-
-Someone without write access there would be refused. `@The Publisher` setting up another computer could accept, and every later clone would start with the purpose of that computer. In a trial setup the `@Agent` kept the commit local and made no offer. Another could follow the instruction as written. How would an `@Agent` tell a change meant for every `@Orchard` from an answer about this one?
-
-### Can I Safely Try This?
-
-`ORCHARD.md` leaves the serving `@Heirloom` as cloned. Setup calls `@Run a Quality Gate Pass Skill`, which commits each fix. If a check fails there, how would someone know whether to let the `@Agent` make a change?
-
-Even if every question came up only once and every check passed, would someone feel comfortable starting again on another computer?
-
-### Kickstart Tensions During Setup
-
-`@Create a Grove - Steps - Source Commit` gives a new `@Grove` the open cards of its source. Its own `@Promise Facet` says what the owner hopes for. No card says how far off that is.
-
-We planted a trial application and called `@Tend a Grove Skill` there three times, each in a fresh copy. One `@Agent` opened a card for the application. Two weighed the inherited cards, found none that would help the owner and left everything as it stood. We then had the `@Skill` first ask where the work falls furthest short of what the application promises. All three who tried that version opened a card for the application.
-
-In another trial, the `@Agent` that planted the application wrote its first card while the owner was still there to say what mattered. `@The User` of the `@Heirloom` sees this as part of starting up. What would setup ask so the first card holds the work the owner cares about most?
+Inside the `@Heirloom`, `@Create a Grove Skill` already distinguishes planting, cloning and reopening. `@Install a Grove Skill` can start before `pycli` works. `@Set Up a Grove Skill` can fit an installed copy to its owner or just check it. Each has a use long after the first day.
 
 ### Before the First Clone
 
-The published `README.md` of our `@Orchard` at `7c60e16` and the `README.md` of the `@Heirloom` give a newcomer the same prompt. The prompt has the `@Agent` check for `@Git` and help install it before cloning anything. We have yet to follow a newcomer through that prompt on a computer without `@Git`. Where would a newcomer need our help before the first clone?
-
-`@Set Up a Grove - Promises - Asked Once` depends on finding the questions each part of the application contributes. Today `@Set Up a Grove Skill - Preparation` collects them with `pycli` inside the chosen copy. With only the link, how can an `@Agent` find the choices that would change the installation without walking a newcomer through every service they might someday use?
+Both published READMEs tell an `@Agent` to help install `@Git` if needed, clone the `@Orchard` and clone the `@Heirloom`. The name can still be open as work begins. Later the person has to ask again in a new window. The files that explain their choices arrive after the work has started.
 
 ---
 
 ## Plan
 
-Try the approach that worked for `@The User` in `@Create a Concept Skill - The Steps - Identify Target & Intent`. Read ahead through the work you are about to do, including the checks you will use to judge the result. From what `@The User` has told you, decide which parts apply and what you still need to learn from them before you begin.
-
 ### External Stage
 
-`@How an Agent First Meets the Heirloom` leaves the investigation and recommendation to the `@Agent` who received the link. If `@The User` wants to go ahead with installation, continue in the same `@AI Chat`.
+`@How an Agent First Meets the Heirloom` gives the reader a way to investigate on the person's behalf. With their agreement to proceed, stay in the same `@AI Chat` for the interview.
 
 ### Machine Interview
 
-Read `@Orchard`, `@Orchard Standard - What the Machine Is For` and `@Heirloom - Serves the Orchard` to understand what every application on this computer will share.
-
-Read `@Install a Grove Skill` and `@Set Up a Grove Skill` with the serving copy in mind. Follow the setup sections in the linked repository that bear on what the person wants. Learn what you can from the `@Machine` without changing it. Settle what remains with the person before the first clone.
+`@What This Machine Needs` takes the first idea into account when settling what the computer should be ready for. `@Finding Setup Before the First Clone` tests how to read ahead without the installed tools.
 
 ### Machine Installation
 
-Create the `@Orchard` and install and set up the serving `@Heirloom` as agreed. Check that the person can use what they chose. They can stop here until they have an application in mind.
+`@Starting an Orchard From the Heirloom` creates the local home, puts the serving copy in its final place and verifies what the person chose. Someone with no application in mind can finish here. `@When a Web Server Is Needed` takes up the case of someone who wants to skip hosting.
 
 ### Grove Interview
 
-Read `@Create a Grove Skill` to understand which work lies ahead. For a new application, read `@Readme File Template - Format - Promises` and `@Grove Charter` to see what you will write together. For an existing one, start with its own `@Promise Facet` and any `@Charter`.
-
-Read `@Install a Grove Skill` and `@Set Up a Grove Skill` through the final checks for this particular `@Grove`. See what the `@Orchard` already provides before deciding what still needs the person's attention.
+`@What the Next Grove Is For` picks up the person's idea or repository link and settles what remains for that application. Start here when adding another `@Grove`. `@The First Tension in a New Grove` carries the owner's priorities into a new application.
 
 ### Grove Installation
 
-Carry out the agreed work through `@Create a Grove`, `@Install a Grove` and `@Set Up a Grove` as needed. If a discovery changes what the person agreed to, settle the difference with them. Verify the result against what they wanted to do.
+`@Getting a Grove Ready for Work` plants, clones or resumes only as needed. `@Where the Next Edit Will Go` checks what the person can actually open and use. Someone who only wants to check a copy can start with that final check.
+
+### Where to Begin Development
+
+First try the introduction and machine interview through a serving `@Heirloom` with an empty folder of applications. Then try adding a new application and opening the separate working copy of `@The Publisher`. Keep direct calls to the existing `@Skill`s working throughout.
+
+Update the published links and prompts together once those routes work. Keep existing installations usable. `@Recovering the Groves on a Machine` can proceed independently.
 
 ---
 
 ## Checks
 
-Give an `@Agent` just the link. Leave the name open, then choose a different one. Check that nothing has been cloned, created or installed while the choice was open. Can the person begin work without a second chat or a separate clone of the `@Orchard`?
+Give a fresh `@Agent` only the link. Try a curious newcomer, a returning owner with several ideas and someone with a specific need. Where did the conversations diverge? What did the `@Agent` pick up from the first message?
 
-Try the interviews with a curious newcomer, a returning owner with several ideas and someone with a specific need. Where did the conversations diverge? Did the `@Agent` make use of what each person volunteered with the link?
+Leave the name open, then change it. Check the computer while the choice is still open. Can the person get all the way to their chosen stopping point without a second chat or a separate download of the `@Orchard`?
 
-When installation brings up a choice for the first time, look back at the work the `@Agent` read. Could the `@Agent` have anticipated that choice from the link, the `@Machine` or an earlier answer? Which choices genuinely had to wait?
+For each surprise during installation, check what the `@Agent` could have learned earlier. Did it stop to settle anything that changed the agreement?
 
-Try `@Web Builder - Takes Part in Grove Setup - Final Check` before and after declaring the sites. From the original `@AI Chat`, ask which copy would receive an edit. Compare the answer with the open file's repository and branch.
-
-On a fresh Mac, try keeping the name and skipping the `@Charter`. Compare the serving `@Heirloom` with the first `@Grove` planted for work. Does each pick up the owner's choices? Can someone leave a personal service for later and choose it when they first want to use it?
-
-Try setting up a family laptop for several projects, starting with a grocery list someone wants to use on their phone at the store. When they add another `@Grove`, does it pick up the family's plans for the laptop? Does the need for phone access stay with the grocery list?
-
-Ask the person what they want to do next. Do they know how to begin, or are they still wondering whether they set everything up correctly?
-
-Then ask an `@Agent` that missed setup to `@Tend a Grove`. Does the work it chooses come from what the owner asked for?
+Come back to the family laptop for a second project. Check what the new `@Grove` understands about the family and what stayed with the grocery list. Ask the person to show where they would start work. Where did they hesitate, and when did they start looking forward to what they could build?

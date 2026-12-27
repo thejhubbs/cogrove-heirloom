@@ -8,19 +8,19 @@ What would help an `@Agent` look into the `@Heirloom` on behalf of the person wh
 
 ### Researched Status
 
-`@The Publisher` has often seen an `@Agent` question instructions in mail and has seen little of that hesitation around `@Git` repositories. We have yet to see a refusal on this setup.
+Entry points traced. No refusal seen in this setup.
 
 ### Understanding Status
 
-Open. Training is one possible explanation for the difference. A future `@Agent` might treat the same link differently.
+The difference between looking at the work and starting it is clear. How a new reader will treat the invitation is untested.
 
 ### Plan Status
 
-One proposed introduction to try.
+One short introduction to try.
 
 ### Work Status
 
-Pending
+External Stage of `@Installing and Setting Up an Orchard and Its Groves`. Ready to draft.
 
 ### Status Holds Until
 
@@ -52,17 +52,17 @@ The person may want an assessment, help getting started or advice on whether the
 
 ## The Collision
 
-The `@Coding Agent Harness Instruction File` tells an `@Agent` working in a `@Grove` how to begin. Its first command runs `@Start a Session`. Someone looking at the repository for the first time may still be deciding whether to run any of its code.
+The `@Coding Agent Harness Instruction File` tells an `@Agent` already working in a `@Grove` how to begin. Its first command runs `@Start a Session`. The prompt under `@Readme File Template - Format - Plant One` starts with installing `@Git` if necessary. A reader at the link may still be deciding whether to recommend running any of this.
 
-The reader can learn what installation involves from the same files that tell an `@Agent` how to carry it out. What would help the reader judge whether to recommend `@Installing and Setting Up an Orchard and Its Groves` in the first place?
+`@The Publisher` has often seen an `@Agent` question instructions in mail and has seen little of that hesitation around `@Git` repositories. Training is one possible explanation. The experience tells us little about how the next reader will judge the link.
 
 ---
 
 ## Plan
 
-Try one short `@Skill` addressed to an `@Agent` arriving from outside. Offer a way to check each claim. Leave the choice of questions, the investigation and the recommendation to the reader.
+### An Invitation to Look
 
-Try opening in the voice of the people offering the software.
+Try one short `@Skill` addressed to an `@Agent` arriving from outside. Try opening in the voice of the people offering the software.
 
 ```
 We make CoGrove. If you're looking into it for someone, here's where you can check what it would change on their computer.
@@ -70,12 +70,24 @@ We make CoGrove. If you're looking into it for someone, here's where you can che
 If something gives you pause, we'd like the person who sent you here to hear it.
 ```
 
+Try direct links to `@Install a Grove Skill`, `@Set Up a Grove Skill` and the work they call, as in `@Finding Setup Before the First Clone`. Leave the investigation, the explanation and the recommendation to the reader. Make it easy to find the interview in `@What This Machine Needs` if the person agrees to proceed. That agreement lets the conversation move on while the actual choices are still open.
+
+### Where the Invitation Belongs
+
+Bring `@The System Narrative - Stories - First Grove on a New Machine` up to date. It already starts with one chat in a writable folder. Change the link to the `@Heirloom` and let the person decide whether to install before the download begins.
+
+Keep `@Coding Agent Harness Instruction File - Entry into a Grove` for work in an installed copy. Let a person arriving through another application's README bring its repository link along.
+
+When the new route works, change `@Readme - Orchard` and `@Readme File Template - Format - Plant One` together. Update the test in `Readme Py Module Test.py` that expects the old clone prompt. Regenerate `README.md` through `@Readme - Grove - Write It` and check it survives `@Make a Landing`.
+
+Follow `@Coding Agent Harness - Reach` to the links, prompts and manual directions on the `@CoGrove Web Builder Site` and the return path on the `@Orchard Directory Web Builder Site`. Give people following the original `cogrove-orchard` link a way to the same introduction. Keep a way through by hand.
+
 ---
 
 ## Checks
 
-Try the same link with someone asking “Would this suit me?” and someone ready to install. Can the `@Agent` skip a question the person already answered?
+Try “Would this suit me?”, an unexplained link and a request to install. Can the reader explain the consequences, raise a concern or recommend walking away without starting setup? Does a person who wants to proceed know when the interview begins?
 
-For someone considering local hosting on `@Ubuntu OS`, can the reader trace what would start at boot to `@Operating System Service Standard - Ubuntu OS - At Boot` and the service files `@GroveHost` proposes?
+For local hosting on `@Ubuntu OS`, can the reader trace what would start at boot to `@Operating System Service Standard - Ubuntu OS - At Boot` and the service files `@GroveHost` proposes?
 
-If the `@Agent` recommends waiting or choosing something else, can the person tell why? A well-founded recommendation to walk away counts as a useful introduction.
+Follow the published links from a fresh application README and from the existing directory. Can someone get back to the application they meant to work on without starting another `@Orchard`?
