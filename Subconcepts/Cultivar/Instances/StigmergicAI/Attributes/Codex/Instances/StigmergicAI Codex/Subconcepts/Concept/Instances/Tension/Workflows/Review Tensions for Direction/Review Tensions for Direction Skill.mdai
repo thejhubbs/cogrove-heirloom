@@ -1,0 +1,53 @@
+# Review Tensions for Direction Skill
+
+---
+
+## Use
+
+```
+`@Review Tensions for Direction Skill`
+```
+
+---
+
+## Goal
+
+Choose the one open `@Tension` most worth taking up now, if any. Leave the work on it to `@Review a Tension`.
+
+---
+
+## Preparation
+
+Read the application files under `@Grove Standard - Named Files`. What should the people this `@Grove` serves be able to count on at its present `@Grove Maturity`? Consider any direction `@The User` has given for the next `@Landing` or `@Release`.
+
+Read `@Tension` and `@Tension Standard`. Look through the cards at every depth. In the `@System Probe - Record`s for `@StigmergicAI`, follow `parent_concept` from `@Tension` to its children and theirs. A group without a `@Mdai Definition` can still have children.
+
+An open card under `@0 Landing` or `@1 Release` can still need a pass. Leave the question of whether to land or release the work as a whole to `@Review the Case for a Landing` or `@Review the Case for a Release`.
+
+---
+
+## The Steps
+
+### Weigh the Candidates
+
+Check the strongest candidates against the work itself. Where a card gives a reason to wait, find out whether it still holds. What would someone gain from another pass? Use `@Orchestrate a Review Digest - Judging the Work` to weigh that gain against what would have to wait.
+
+### Name the Card
+
+Choose the card where the next reader can best take up the concern. A child can be ready while its parent waits. What the children have learned together can also give a reader reason to return to the parent.
+
+Leave the cards as you found them. If nothing warrants a pass, say why and stop.
+
+---
+
+## Completeness Condition
+
+A reader can tell why this concern deserves attention now, or why the open work can wait. The reader who takes it up can still judge where to begin.
+
+---
+
+## Returns
+
+`@AI Chat - Report`
+
+Give the `@Concept Reference` of the chosen card and the grounds for the choice, or say why none was chosen.

@@ -1,0 +1,5 @@
+# Review Tensions for Direction
+
+An `@Agent` can tell which open `@Tension` most deserves a pass now, even when the work that matters is several children down.
+
+---

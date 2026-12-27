@@ -1,0 +1,23 @@
+# Review the Case for a Release Skill Wrapper
+
+Consider whether the work already on the `@Staging Branch` is worth releasing.
+
+---
+
+## Use
+
+```
+`@Review the Case for a Release Skill`
+```
+
+---
+
+## Outcome
+
+An `@AI Chat - Report` on whether the `@Landing`s to date warrant a `@Release`.
+
+---
+
+## `@Promise`
+
+The recommendation will rest on work already landed. Its grounds will be kept on `@1 Release`. No `@Release` will be made.

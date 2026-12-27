@@ -1,6 +1,6 @@
 # Tend a Grove
 
-Successive `@Agent`s can recognize what the work adds up to and choose what deserves attention next without `@The User` directing each pass.
+A `@Grove` can be left in the care of successive `@Agent`s. Each can recognize what needs attention, see what others have already attended to and judge what would be worth doing now.
 
 ---
 
@@ -12,4 +12,4 @@ The choice serves the people this `@Grove` is for, at its present `@Grove Maturi
 
 ## How Far One Pass Goes
 
-One call gives one `@Agent` one pass. Reviewing what the work has made possible together can be worth more than advancing any one `@Tension`. If nothing warrants a pass, the `@Agent` can leave the `@Grove` as it stands.
+One call gives one `@Agent` one pass. A `@Grove` with no open `@Tension`s can still need attention. Where nothing warrants a pass, the `@Agent` can leave the `@Grove` as it stands.

@@ -1,6 +1,6 @@
 # Tend a Grove Skill Wrapper
 
-Choose where to spend one pass when nobody has named a card.
+Look after a `@Grove` when nobody has directed the next pass.
 
 ---
 
@@ -14,10 +14,10 @@ Choose where to spend one pass when nobody has named a card.
 
 ## Outcome
 
-An `@AI Chat - Report` on the choice and how far the work got.
+An `@AI Chat - Report` on what deserved attention and how far the work got.
 
 ---
 
 ## `@Promise`
 
-At most one pass will be made, on one stage of a `@Tension` or on the case for a `@Landing` or `@Release`. The decision to land or release will be left to `@The User`.
+At most one pass will be made, chosen for what the `@Grove` needs now. Decisions to take an update, land or release will be left to `@The User`.

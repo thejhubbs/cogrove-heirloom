@@ -1,0 +1,47 @@
+# Review the Case for a Release Skill
+
+---
+
+## Use
+
+```
+`@Review the Case for a Release Skill`
+```
+
+---
+
+## Goal
+
+Show `@The User` what someone taking this update could do that they could not do at the last `@Release`.
+
+---
+
+## Preparation
+
+Read `@1 Release` and `@Release Standard - When One Is Due`. Use `@Version Control - History` to find the `@Landing`s that would reach the `@Main Branch` under `@Make a Release - What Reaches the Main Branch`.
+
+---
+
+## The Steps
+
+### Try the Headline
+
+If nothing new has landed, say so and stop. Apply `@1 Release - Checks` to the work on the `@Staging Branch`. Would the headline still hold for someone who took the update today?
+
+### Leave a Recommendation
+
+Keep the judgment on `@1 Release` with the work it covers and the evidence another reader could use to reconsider it. An earlier judgment can stand while its grounds hold. Use `@Create a Tension Skill` for a gap worth pursuing. Stop at the recommendation.
+
+---
+
+## Completeness Condition
+
+`@The User` can tell what earns a `@Release` or what warrants waiting. The decision to release remains theirs.
+
+---
+
+## Returns
+
+`@AI Chat - Report`
+
+Give the headline and what earns it, or say where the case for a release falls short.

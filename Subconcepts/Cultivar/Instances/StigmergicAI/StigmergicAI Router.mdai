@@ -5,3 +5,9 @@
 ## A Request in Plain Words
 
 `@Open a Tension Channel Skill Wrapper` takes a request in `@The User`'s own words. Even a suggestion for a new tool can belong on an existing card about the work it would improve.
+
+---
+
+## Choosing a `@Tension`
+
+`@Review Tensions for Direction Skill Wrapper` weighs the open cards when the question is which one deserves attention. With a card in hand, `@Review a Tension Skill Wrapper` takes one pass on it.

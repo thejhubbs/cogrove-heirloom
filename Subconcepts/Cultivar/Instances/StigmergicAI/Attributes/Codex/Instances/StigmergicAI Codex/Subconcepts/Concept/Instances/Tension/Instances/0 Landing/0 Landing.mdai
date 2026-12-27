@@ -6,6 +6,8 @@ What can someone try, learn or use if we land the work so far?
 
 ## Checks
 
+`@Review the Case for a Landing Skill Wrapper` gives `@The User` a recommendation on the work as it stands.
+
 Compare the cards here with the whole `@Staging Changeset`. Try what the changes let someone do together. What would still get in their way?
 
 Would another change make the trial more telling, or would we learn more by landing what we have? If the work is ready, give the `@Landing` a title and show `@The User` how to try it.
@@ -17,5 +19,7 @@ Would another change make the trial more telling, or would we learn more by land
 `@The User` of the `@Heirloom` judged it too early to land the changes to `@Tend a Grove` and the handling of settled cards. `@Direction Is Undervalued - The Collision - The First Recommendation` holds the disagreement. What would change the case for landing this work?
 
 In a separate `@Trial Work Grove`, a reader corrected an earlier account in `@AIC Digest`, checked the copy in `@Prepare an Agent` and kept the settled child for review. The links between the child and its open parent worked in both directions. Would the links still help someone judging a `@Release`?
+
+Suppose the open cards can all wait and the application still falls short of its purpose. Would `@Tend a Grove Skill Wrapper` lead to a fresh look at the application? If the owner named a card instead, could `@Review a Tension Skill Wrapper` take it up without weighing the other work first?
 
 On the `@Dev Branch`, later commits would go into the same `@Staging Changeset`. How would someone returning to the work tell whether an earlier judgment still applied?
