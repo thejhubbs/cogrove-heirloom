@@ -8,7 +8,7 @@ When several people contribute to a `@Grove`, how can each tell who made a decis
 
 ### Researched Status
 
-One example, no known misattribution
+Several examples, no known misattribution
 
 ### Understanding Status
 
@@ -50,6 +50,16 @@ Under `@Heirloom - Promises - Passed Down`, what grows from the `@Heirloom` belo
 
 In `@Quality Gate Concurrency - Overview - Status Holds Until`, the owner of the `@Heirloom` deferred even planning how to run the checks. `@Create a Grove - Steps - Source Commit` carries the card into a new application. The link to `@The User` still works. Whose decision will a reader think it was?
 
+### Whose Goal Is It
+
+`@A Alpha Maturity` begins with “I should be able to put it on a spare machine i have”. In a trial `@Grove` planted on someone's spare computer, that reads as the goal of the new owner. The `@Agent`s that read the cards there took the goal and the decisions to wait for those of the `@Heirloom`'s owner. One had to go through the `@Git` log to tell. What would let a reader tell from the card alone?
+
+### A Card the New Owner Removes
+
+In a trial merge, the new owner had removed the inherited cards. The `@Heirloom` had since changed two of them and added another. The merge stopped on both changed cards, and the new one arrived without anyone being asked. Cards the new owner left untouched went away cleanly once the `@Heirloom` removed them.
+
+The new owner had already decided. Who needs to hear about it, and how often should they have to answer? `@What Is a Grove` asks what a new `@Grove` should keep in the first place.
+
 ---
 
 ## Checks
@@ -57,3 +67,5 @@ In `@Quality Gate Concurrency - Overview - Status Holds Until`, the owner of the
 Read “a user” in place of `@The User`. Would the reader take the same next step? Compare `@Nuanced Commit Collisions - Missing Promise - Decision`, which names the application and the stage.
 
 Suppose the new owner asks someone to start planning today. Who needs to hear about the change? Whose work can still wait?
+
+Remove an inherited card from a planted `@Grove`, change that card in the source, then run `@Sync a Grove`. Does the new owner's answer hold?
