@@ -88,7 +88,7 @@ Even if every question came up only once and every check passed, would someone f
 
 `@Create a Grove - Steps - Source Commit` gives a new `@Grove` the open cards of its source. Its own `@Promise Facet` says what the owner hopes for. No card says how far off that is.
 
-We planted a trial application and called `@Tend a Grove Skill` there three times, each in a fresh copy. One `@Agent` opened a card for the application. Two weighed the inherited cards, found none that would help the owner and left everything as it stood. We then had the `@Skill` first ask where the work falls furthest short of what the application promises. All three who tried that version opened a card for the application.
+We planted a trial application and called `@Tend the Tensions Tick Skill` there three times, each in a fresh copy. One `@Agent` opened a card for the application. Two weighed the inherited cards, found none that would help the owner and left everything as it stood. We then had the `@Skill` first ask where the work falls furthest short of what the application promises. All three who tried that version opened a card for the application.
 
 In another trial, the `@Agent` that planted the application wrote its first card while the owner was still there to say what mattered. `@The User` of the `@Heirloom` sees this as part of starting up. What would setup ask so the first card holds the work the owner cares about most?
 

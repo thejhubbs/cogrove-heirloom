@@ -70,6 +70,6 @@ Moving a card to `@1 Release` would show whether a reader could follow a decisio
 
 At `ee11a8fd`, the recommendation on `@0 Landing` asked whether the next reader could move the card to `@1 Release` and leave its parent open. Try that recommendation against the whole `@Staging Changeset` at `b228b32a` and again at `b5e9950e`.
 
-The measurements on `@Investigate Test Speeds` changed what would land and left the trial possible. Reopening `@Direction Is Undervalued` back under `@A Alpha Maturity` left no child of `@0 Landing` to move. Neither change touched `@Tend a Grove Skill`.
+The measurements on `@Investigate Test Speeds` changed what would land and left the trial possible. Reopening `@Direction Is Undervalued` back under `@A Alpha Maturity` left no child of `@0 Landing` to move. Neither change touched `@Tend the Tensions Tick Skill`.
 
 Give a reader the work up to `96f1e7c0`, then up to `3649d99d`, with the later history out of sight. The owner wants to edit a published page today and has a custom service that takes only `--port`. What would the reader wait for at each point? Try again with an owner who keeps drafts elsewhere and has time for only one sync.
