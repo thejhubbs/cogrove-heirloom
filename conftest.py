@@ -3,6 +3,7 @@ import shutil
 import subprocess
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -78,20 +79,34 @@ def test_grove(tmp_path: Path, open_test_grove) -> Iterator[Path]:
 		yield copy
 
 
+_OpenGrove = Callable[[Path], AbstractContextManager[Path]]
+
+
+# Commit the starting files once. Pack the objects so each copy has a
+# history of its own without copying thousands of loose files.
+@pytest.fixture(scope="session")
+def prepare_grove_copies(tmp_path_factory: pytest.TempPathFactory) -> Callable[[], _OpenGrove]:
+	def prepare() -> _OpenGrove:
+		with _test_grove(tmp_path_factory.mktemp("template")) as template:
+			subprocess.run(["git", "repack", "-adq", "--window=0"], cwd=template, check=True)
+		return partial(_test_grove, template=template)
+
+	return prepare
+
+
 # Cases that share one copy open it themselves, from a fixture of wider
 # scope: `with open_test_grove(folder) as grove:`. The copy is the `@Grove`
 # only inside that block.
 @pytest.fixture(scope="session")
-def open_test_grove(tmp_path_factory: pytest.TempPathFactory) -> Callable[[Path], AbstractContextManager[Path]]:
+def open_test_grove(prepare_grove_copies) -> _OpenGrove:
 	source = py_bootstrap.GROVE_FOLDER_ROOT
-	# Commit the starting files once. Pack the objects so each copy has a
-	# history of its own without copying thousands of loose files.
-	with _test_grove(tmp_path_factory.mktemp("template")) as template:
-		subprocess.run(["git", "repack", "-adq", "--window=0"], cwd=template, check=True)
+	open_original = prepare_grove_copies()
 
 	def open_copy(folder: Path) -> AbstractContextManager[Path]:
+		if py_bootstrap.GROVE_FOLDER_ROOT == source:
+			return open_original(folder)
 		# A nested copy starts from the scenario as it stands, including drafts.
-		return _test_grove(folder, template=template if py_bootstrap.GROVE_FOLDER_ROOT == source else None)
+		return _test_grove(folder)
 
 	return open_copy
 

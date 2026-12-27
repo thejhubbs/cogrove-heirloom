@@ -1042,18 +1042,22 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 		yield root
 
 
-# The shop in a copy of its own, for the one test that moves something in
-# it. `test_grove` copies what the `@Grove` tracks, and the `@Grove` is the shared
-# copy while `shop` is open, so the shop is already committed in this one.
+# Every move starts with the same shop. Prepare its history once.
+@pytest.fixture(scope="module")
+def open_shop_copy(shop: Path, prepare_grove_copies):
+	return prepare_grove_copies()
+
+
 @pytest.fixture
-def fresh_shop(shop: Path, test_grove: Path) -> Path:
-	return test_grove / _SHOP_ROOT
+def fresh_shop(open_shop_copy, tmp_path: Path) -> Iterator[Path]:
+	with open_shop_copy(tmp_path) as grove:
+		yield grove / _SHOP_ROOT
 
 
 # The tests that inspect the move of Customer Complaints read the same result.
 @pytest.fixture(scope="module")
-def complaints_move(shop: Path, open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict]:
-	with open_test_grove(tmp_path_factory.mktemp("complaints")) as grove:
+def complaints_move(open_shop_copy, tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict]:
+	with open_shop_copy(tmp_path_factory.mktemp("complaints")) as grove:
 		root = grove / _SHOP_ROOT
 		(root / "Subconcepts/Customer Complaints").mkdir()
 		payload = move_files_py_module.perform_move(
@@ -1067,12 +1071,8 @@ def complaints_move(shop: Path, open_test_grove, tmp_path_factory: pytest.TempPa
 # what the rename left. The copy stops being the `@Grove` once the rename is
 # made, and its files stay to be read.
 @pytest.fixture(scope="module")
-def _the_rename_made_once(
-	shop: Path,
-	open_test_grove,
-	tmp_path_factory: pytest.TempPathFactory,
-) -> tuple[Path, dict]:
-	with open_test_grove(tmp_path_factory.mktemp("rename")) as grove:
+def _the_rename_made_once(open_shop_copy, tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict]:
+	with open_shop_copy(tmp_path_factory.mktemp("rename")) as grove:
 		root = grove / _SHOP_ROOT
 		_write(root / _LAUNCH_NOTES, text=_LAUNCH_NOTES_TEXT)
 		artifact_history_py_module.commit_paths([_at(_LAUNCH_NOTES)], message="Launch notes")
