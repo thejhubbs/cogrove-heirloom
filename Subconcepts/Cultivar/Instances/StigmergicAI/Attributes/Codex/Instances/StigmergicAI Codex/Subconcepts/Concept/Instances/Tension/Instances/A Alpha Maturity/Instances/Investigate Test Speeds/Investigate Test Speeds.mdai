@@ -1,0 +1,77 @@
+# Investigate Test Speeds
+
+How much of the wait for the full `@Quality Gate` comes from the number of tests, and how much from work the tests repeat?
+
+---
+
+## Overview
+
+### Researched Status
+
+Measured in one `@Work Grove`
+
+### Understanding Status
+
+The slow cases are known. The cost of repeated reads is open.
+
+### Plan Status
+
+Measure repeated reads first
+
+### Work Status
+
+Pending
+
+### Status Holds Until
+
+Time the calls to `@System Probe` in the profile test below. How often does the same text reach the parser, and how much of the run does that take?
+
+---
+
+## Missing `@Promise`
+
+A test of one change stays quick as unrelated parts of the `@Grove` grow.
+
+---
+
+## Truths
+
+### Time to Tend
+
+`@A Alpha Maturity` calls for a spare `@Machine` to tend a `@Grove` on its own. Each `@Landing` waits for a full run on that machine.
+
+### A Fresh Start
+
+A test can change its own files and history without affecting another test. Each reader sees the committed version even when a draft is open.
+
+---
+
+## The Collision
+
+### What the Count Tells Us
+
+At `001b18e5` the full local run took 9 minutes 37 seconds. Of 3,028 Python cases, 2,215 took less than a tenth of a second each. Together they accounted for 6% of the time spent in Python cases.
+
+At `73757515`, which landed as `1400e265`, the suite had 3,024 Python cases and the same 125 TypeScript cases. The full run took 5 minutes 46 seconds with one pytest process and 2 minutes 56 seconds with four workers. The `@Py Gate` spent 2 minutes 29 seconds in pytest alone.
+
+`@Time to a Quality Gate Verdict` asks which checks could run together. What keeps pytest busy while those checks wait?
+
+### One Profile Changes
+
+Each worker already prepares a starting `@Grove` once. Adding the case times across all four workers gives 562 seconds. Setup for the 178 cases that took fresh copies accounts for about 33 of those seconds.
+
+In `test_the_profile_reaches_every_reader_only_when_committed`, the test calls `@Prepare an Agent` eight times as the `@User Profile` changes. The case took 7.36 seconds, including 0.16 seconds of setup. Each call can send the same shared files through `@System Probe`. The timing leaves open how much of the wait went to reading and parsing those files.
+
+### How Much of a `@Grove` Does a Test Need?
+
+In the single-process runs, six linter cases took 44.9 seconds in all. After the tests limited the files they committed and combined repeated checks, four cases covered the examples in 3.4 seconds.
+
+Which other tests could use a smaller `@Grove`? Where the whole matters, what can a worker safely remember about unchanged files when the next call reads a different commit or a new snapshot of `@Artifact History`?
+
+---
+
+## Checks
+
+Compare repeated runs on the same commit and private snapshot. Record elapsed time separately from the sum of the case times.
+
+Change only the profile. Check what each reader sees before and after a commit, a rename and a deletion. Then leave the profile alone and change a shared file that `@Prepare an Agent` reads. Would a reader miss either change?

@@ -2857,7 +2857,7 @@ def findings_for_concept_reference(
 	if concept_reference.status == "placeholder_stem":
 		return [MdaiFinding(
 			code="concept-reference-placeholder-stem",
-			severity="error",
+			severity="warning",
 			message=(
 				f"`@{concept_reference.concept_name}` wraps a real stem in placeholder "
 				"brackets"

@@ -1733,12 +1733,13 @@ def test_one_injected_context_serves_a_ecosystem_pass() -> None:
 	assert [f.code for f in broken] == ["concept-reference-broken"]
 
 
-def test_a_placeholder_around_a_real_stem_is_flagged() -> None:
+def test_a_placeholder_around_a_real_stem_is_a_warning() -> None:
 	context = _ResolutionContext(stems=frozenset({"Known"}))
 	document = _Document.from_text(
 		"# One\n\n---\n\n## Body\n\n`@<Known> Table` fills `@<Concept Name> - <Heading>`\n"
 	)
-	assert [f.code for f in document.lint(context=context)] == ["concept-reference-placeholder-stem"]
+	findings = document.lint(context=context)
+	assert [(f.code, f.severity) for f in findings] == [("concept-reference-placeholder-stem", "warning")]
 
 
 def test_a_wrapped_concept_reference_is_spans_lines_and_not_a_missing_mdai_heading() -> None:

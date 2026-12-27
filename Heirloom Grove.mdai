@@ -6,9 +6,9 @@ A `@Grove` of pure potential - everything a `@Grove` needs to get itself started
 
 ## Maturity
 
-`@Grove Maturity - Pre-Alpha`
+`@Grove Maturity - Alpha`
 
-Work on the `@Heirloom` itself puts its `@Promise` to the test. Can an `@Agent` tell from the `@Grove` alone what is worth doing next and carry it through? Can `@The User` see where the work stands, change course and leave the next `@Agent` to carry on?
+The trial is to let successive `@Agent`s tend the `@Heirloom` on a spare computer. Can they use the open `@Tension`s to keep improving the `@Heirloom` without someone directing each pass? Can `@The User` see what changed and steer the work when they choose?
 
 ---
 

@@ -1,0 +1,117 @@
+# Seamless File Viewing and Editing
+
+Give `@The User` a canvas where the `@Cultivar - Ecosystem` is seen, planned, and edited as a graph of `@Concept`s, the way a WYSIWYG editor shapes a page, so that building out files and `@Folder`s is as direct as writing the prose inside them.
+
+---
+
+<!-- mdai-no-lint concept-reference -->
+
+---
+
+## Readiness
+
+Needs Initial Research
+
+---
+
+## Context
+
+The editors built on VS Code are moving away from editing files and toward running agents. An editor of that kind treats a file as something an agent changes out of sight, and leaves `@The User` a file tree and a chat. Nothing in them makes the shape of a codebase something `@The User` sees whole and shapes by hand.
+
+`@The System` is better placed for this than a codebase of plain files, because its tree already carries meaning. A `@Concept - Folder` is a node, a `@Facet` says what each file in it is, a `@Subconcept`, an `@Instance` and a `@Variant` say how nodes nest, and each `@Concept Reference` is an edge. A canvas over the `@Cultivar - Ecosystem` draws what `@The System` already says of itself.
+
+Most of this card is a dream to be researched, not a plan. Nothing is planned until the research under `## Research` is done.
+
+---
+
+## What Is Already in Place
+
+`@CoGrove IDE Extension` gives each `.mdai` file in the editor what a language gets, through each `@CoGrove IDE Feature`. A canvas would sit beside that extension and lean on the same `@CoGrove IDE Resolver`.
+
+`@System Probe` finds the files of every `@Cultivar` by `@Facet`, by kind of `@Concept`, and by parent `@Concept`, as JSON a canvas can draw from.
+
+`@Move Files` moves a file or a `@Folder` so that everything that names it still finds it. A drag on the canvas can be a call to `@Move Files`, which is what makes a WYSIWYG over file structure safe here, where in a plain codebase it would be a move that breaks every link to the file.
+
+Each `@File Template` is a shape a new file takes, so the templates can be the palette a new node is stamped from.
+
+`@Mdai Linter` gives the findings a node would wear as a badge.
+
+`@Commit a Writeset` and `@Artifact History` hold what changed and when, which a canvas could replay.
+
+---
+
+## The Dream
+
+### Semantic Zoom
+
+Zoom is how the canvas collapses and expands. Zoomed out, each `@Cultivar` is one shape. Closer in, each `@Concept` is a card. Closer still, a card opens into its files, one per `@Facet`. All the way in, a file's prose is written in place, on the canvas.
+
+### Drag to Restructure
+
+Dragging a card into another card moves its `@Concept - Folder` there through `@Move Files`. Before the move is made, the canvas shows a preview of the files that would move and each `@Concept Reference` that would be rewritten, and nothing is written until `@The User` accepts it.
+
+### Ghost Nodes
+
+A ghost is a node drawn on the canvas that has no file yet. `@The User` plans by sketching ghosts and the edges between them. A `@Concept Reference` to a stem that has no file is drawn as a ghost too, so writing a name first is a way to plan. Materializing a ghost stamps it from its `@File Template`, writes it, and commits it. A ghost could also be filed as a `@Backlog Item` of its own.
+
+### Agents on the Canvas
+
+Drawing a lasso around nodes and giving them to an `@Agent` makes those nodes the scope of its `@Agent - Dispatch Brief`. While the `@Agent` works, its `@Commit a Writeset - The Writeset` lights up on the canvas, the way a collaborator's cursor shows in a shared document. Two `@Agent`s whose scopes are about to overlap are seen to overlap before either writes. This joins agents and files into one view, instead of choosing between them.
+
+### Time
+
+A scrubber replays the `@Cultivar - Ecosystem` through `@Version Control` and `@Artifact History`, so `@The User` watches a `@Concept` grow, split, and move.
+
+---
+
+## Research
+
+### Where the Canvas Lives
+
+The likeliest home is a webview inside `@CoGrove IDE Extension`, which a VS Code extension can open as a full editor tab, so that the canvas runs in every editor built on VS Code and costs no upkeep when VS Code releases. A fork of VS Code could change the editor itself, but has to be rebased onto each monthly release of VS Code, and that upkeep is the reason to rule it out unless the canvas needs something a webview cannot do. A browser served by `@GroveHost Machine Entry Point`, through a server build of VS Code, would carry the canvas with it.
+
+This research decides which home the canvas takes, and what a webview cannot do that the dream needs.
+
+### Prior Art
+
+Each tool here has solved part of the dream, and is read for what it learned.
+
+#### Code Bubbles
+
+A research editor from Brown University that put code on a canvas as bubbles.
+
+#### Haystack Editor
+
+A fork of VS Code that puts code on an infinite canvas.
+
+#### Obsidian Canvas
+
+A board where each card is a real file, saved in the open JSON Canvas format, which could hold the layout of the canvas.
+
+#### Heptabase and Kinopio
+
+How a canvas of notes feels to plan on.
+
+#### tldraw and React Flow
+
+Libraries a canvas could be built on.
+
+#### TreeSheets
+
+Nested structure that collapses, as the main way to edit.
+
+### Where Layout Is Kept
+
+The position and size of each node is not part of what `@The System` says, but `@The User` would expect it to stay where it was put. This research decides whether layout is kept per `@User Profile`, per `@Grove`, or computed fresh each time, and whether it is committed.
+
+### What a Ghost Is
+
+This research decides whether a ghost is only drawn, or is written somewhere so that it outlives the canvas, and how a ghost relates to a `@Backlog Item`.
+
+### What the Canvas Writes
+
+The canvas writes through the same tools an `@Agent` writes through, `@Move Files` and `@Commit a Writeset`, so that the canvas, like `@CoGrove IDE Extension`, holds no rule of its own and only shows what `@The System` says. This research names each write the dream needs, and which tool makes it.
+
+### Done
+
+The research is done when the home of the canvas is chosen, the first slice of the dream that is worth building is named, and that slice has a card of its own.
