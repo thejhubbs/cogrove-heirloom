@@ -2,15 +2,25 @@
 
 ---
 
-## What would a neglected `@Grove` look like?
+## The Story
 
-Imagine the `@<Bakery Grove>`. We leave it alone for five years. When we come back, everything still passes the `@Quality Gate`. There might not be a single open `@Tension`. But, it can still be a neglected `@Grove`.
+### What does it feel like to "tend"?
 
-### Deprecated
+I can sit down on a Sunday morning, open my Grove, and say, “Let's see how things are going.”
+
+I have no particular complaint. No feature request. No predetermined scope. I'm taking an interest in the continued welfare of something I've built.
+
+###  What would a neglected `@Grove` look like?
+
+Imagine the `@<Bakery Grove>`. We leave it alone for five years. 
+
+When we come back, everything still passes the `@Quality Gate`. There might not be a single open `@Tension`. But, it can still be a neglected `@Grove`.
+
+#### Deprecated
 
 The operating system is getting old. Some of the things it runs depend on are no longer supported.
 
-### Outdated
+#### Outdated
 
 An entire Cultivar maintains a feature the bakery stopped using two years ago. 
 
@@ -18,7 +28,7 @@ The owner has learned to work around a problem with the way inventory is counted
 
 The bakery has started taking wedding orders. The owner keeps a separate spreadsheet for those.
 
-### Updates Available
+#### Updates Available
 
 There's something available in the `@Heirloom` now that would replace a considerable amount of custom work.
 
