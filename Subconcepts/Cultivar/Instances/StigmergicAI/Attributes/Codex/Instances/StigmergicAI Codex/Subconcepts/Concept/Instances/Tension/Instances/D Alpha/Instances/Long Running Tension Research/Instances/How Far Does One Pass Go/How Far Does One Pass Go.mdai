@@ -8,7 +8,7 @@ How far should one `@Agent` follow a question on a `@Tension` before leaving the
 
 ### Researched Status
 
-A reader caught a faulty premise.
+A reader caught a faulty premise
 
 ### Understanding Status
 
@@ -20,11 +20,11 @@ Two instructions to compare
 
 ### Work Status
 
-Investigating
+Deferred
 
 ### Status Holds Until
 
-Try `## Checks` with the same starting card. Would asking an investigator to make the next reader's work easier change where the investigator stops?
+`@The User` has left this question for `@Long Running Tension Research`. So far the handoffs give us little reason to change `@Review a Tension Skill - Goal`. Revisit when stopping short leaves another reader to repeat an investigation, or when going further settles a choice that deserved its own pass.
 
 ---
 
@@ -62,7 +62,7 @@ An `@Agent` left the original question beside the answer about which version of 
 
 At `3418ecfb`, `What Remains After the Work Lands.mdai` said a JSON object could keep only one path for a name. A reader could disprove the claim by putting two paths in a list under the same name. The reader could also ask why `@Py Module - Resolver` can wait for an import while `@Ts Module - Resolver` has to reject a duplicate before replacing the map.
 
-Which part of that investigation belongs to the reader who spotted the mistake? What would `@Tensions From Backlogs` have to ask of every reviewer for the work to hold together over many passes?
+Which part of that investigation belongs to the reader who spotted the mistake? What does the next reader do differently depending on where the first stops?
 
 ---
 
