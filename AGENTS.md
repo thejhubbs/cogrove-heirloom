@@ -1,3 +1,7 @@
+## Looking into this repository from a link
+
+If someone sent you the link to look into setup, see [Plant One](README.md#plant-one) and `@Inspect the Heirloom Skill` there. The commands below are for work in a chosen Grove. You can inspect the files and discuss setup before running anything.
+
 ## First turn in this Grove
 
 If another agent or a schedule dispatched you, go straight to `@Prepare an Agent`, however many agents came before you. Only the agent working directly with the user opens or closes an `@AI Session`.

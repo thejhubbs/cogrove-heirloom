@@ -54,9 +54,17 @@ Read `@Grove`, `@Grove Narrative`, `@Orchard` and `@Readme`. Go on when you coul
 
 ### Settle It With `@The User`
 
-In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, ask `@The User` where it goes.
+#### Grove Interview
 
-Ask which `@Grove` to start from unless `@The User` has said. Name each `@Grove` of the `@Orchard`, giving its path where two copies share a name. Offer the serving `@Heirloom` as the default.
+Read ahead through the work this application needs, including `@Install a Grove Skill` and `@Set Up a Grove Skill` through their final checks. Follow the setup sections in the source the person has in mind. Its `README.md` can help you find them before a clone. Find out what the computer already provides.
+
+For an existing application, read its `@Promise Facet` and any `@Charter`. For a new one, read `@Readme File Template - Format - Promises` and `@Grove Charter` to see what you will write together. Let what the person has already told you guide what to learn from them before you begin. A choice that would affect other applications belongs in that conversation too.
+
+#### Where the Work Belongs
+
+In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, use the location agreed with `@The User`.
+
+The serving `@Heirloom` is the usual starting point. When more than one copy fits, use their full paths to distinguish them. Settle any effects of planting under `@Create a Grove - Steps - Each Participating Concept` before running the plant.
 
 For a repository link or a request to develop the source itself, settle where the work should land. A new application starts with no `origin`. To send work back to the same repository, follow the clone path below and finish there. For a new application, go straight to planning it.
 
@@ -72,11 +80,11 @@ For `@The Publisher`, reuse a local workspace that marks the window Publisher an
 
 #### In the Working Window
 
-Give `@The User` an `@AI Chat - Hand Off` for the working copy with its full path, the chosen repository and the checks that follow.
+Keep going in this `@AI Chat`. Opening a window leaves your working directory to you. Run the agreed work from the verified folder and use its own `AGENTS.md`. Give an `@AI Chat - Hand Off` with its full path, repository and remaining work if you have to stop.
 
 For a fresh clone, run `@Install a Grove Skill` then `@Set Up a Grove Skill` there. Check that the `@Dev Branch` starts at the `@Staging Branch` and that the clone has its own environments.
 
-On return to an installed clone, use only `@Set Up a Grove Skill - The Steps - Final Check`. Where installation stopped partway, use `@Check a Grove Py Script Wrapper` to identify what remains. Resume only the unfinished steps that leave work in progress intact. If a step would move a `@Version Control Branch` in use or overwrite an edit, stop and tell `@The User` what it would affect.
+When simply reopening an installed clone, use only `@Set Up a Grove Skill - The Steps - Final Check`. For a requested change to its settings, use `@Set Up a Grove Skill` there. Where installation stopped partway, use `@Check a Grove Py Script Wrapper` to identify what remains. Resume only the unfinished steps that leave work in progress intact. If a step would move a `@Version Control Branch` in use or overwrite an edit, stop and tell `@The User` what it would affect.
 
 Compare the `@Main Branch` and `@Staging Branch` with their respective remote commits without moving them. Report any difference, anything you could not verify and any pending sign-in for a `@Landing`.
 
@@ -96,13 +104,19 @@ Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit 
 
 Where `concepts` in the report is not `ok`, its `reason` says what is left to do for the new `@Grove`, and how.
 
+### Finish in the New Application
+
+For a request to get started, continue here in the same `@AI Chat`. Use the new folder and its own `AGENTS.md`. The plant has already run `@Install Dependencies`. Use `@Install a Grove Skill` for what remains and `@Set Up a Grove Skill` for this newly planted application. Carry the owner's intent through to `@Tension - Takes Part in Grove Setup` there.
+
+If they wanted just the plant or setup has to pause, give an `@AI Chat - Hand Off` under `@Create a Grove - Steps - What Comes Next`.
+
 ---
 
 ## Completeness Condition
 
 `@The User` knows which folder to open in its own editor window, where their work will land and how to start or resume there. A clone keeps its application, repository and work in progress. `@The Publisher` can tell the working window from the serving copy, whose channel and commit are unchanged.
 
-A new `@Grove` starts from the commit its source holds. Its `README.md` says what `@The User` wants it for in words they would keep. Give them any address from `concepts` and the request for their first `@AI Session` there, `@Install a Grove` then `@Set Up a Grove`.
+A new `@Grove` starts from the commit its source holds. Its `README.md` says what `@The User` wants it for in words they would keep. Check what any address from `concepts` actually opens before describing it. The owner knows what they can do next and what, if anything, remains to set up.
 
 ---
 

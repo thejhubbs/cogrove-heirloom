@@ -28,8 +28,8 @@ _FIRST_TAG = grove_version_control_py_module.FIRST_RELEASE_TAG
 _MOVE_SUFFIX = "~moved"
 _MOVE_TEST_PY_SCRIPT = "prepare_an_agent_py_script"
 _NEXT = (
-	"Open the new `@Grove` and ask its `@Agent` for `@Install a Grove`, then "
-	"`@Set Up a Grove`, which fills what is personal to it."
+	"Continue in this `@AI Chat` from the new `@Grove`. Finish the agreed work with "
+	"`@Install a Grove`, then `@Set Up a Grove` for the newly planted application."
 )
 
 

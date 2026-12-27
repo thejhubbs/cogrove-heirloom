@@ -1,0 +1,89 @@
+# Set Up an Orchard Skill
+
+---
+
+## Use
+
+```
+`@Set Up an Orchard Skill`
+```
+
+---
+
+## Goal
+
+Help the owner get this computer ready for the work they want to do. Stay with them in the same `@AI Chat` from the agreement through the first thing they can use.
+
+---
+
+## Preparation
+
+When someone is still deciding whether to install, `@Inspect the Heirloom Skill` is the way in.
+
+Find out what is already here without making changes. `@Orchard - Place` tells the two kinds of copies apart. When the owner wants an application on a ready `@Orchard`, go straight to `@Create a Grove Skill` in its serving copy. For a check alone use `@Set Up a Grove Skill - The Steps - Final Check` in the chosen copy.
+
+---
+
+## The Steps
+
+### Machine Interview
+
+Read `@Orchard`, `@Orchard Standard - What the Machine Is For` and `@Heirloom - Serves the Orchard` to see what each application will find here. Read the work ahead through its final check. Follow `@Install a Grove Skill` and `@Set Up a Grove Skill` for the serving copy, using the setup links in `README.md` before the tools are available. If the person came with an application in mind, read ahead into `@Create a Grove Skill` for it too.
+
+Use what you can learn from the computer and what the person has told you about their plans and experience. Judge what they need to understand and what you still need to learn together. Use the shared requirements in `README.md` and `@Dependency - The Bar` to distinguish what every installation needs from what the person wants to run. Explain the consequences of the work you recommend, including any part that needs their access or can start a service during installation.
+
+Settle that work and its final location with them before creating a folder, installing a tool or cloning anything. An agreed name, even the suggested `CoGrove Orchard`, settles the name. A purpose they leave out stays out. Wait for any answer that could change the work. If something new changes the agreement later, settle that difference before acting on it.
+
+### Machine Installation
+
+#### Start in the Final Place
+
+For a new home use a writable location outside other repositories. Use `@Orchard Standard - Named Files` for its name. Check `git --version` and the Python required by `.python-version`. Use the matching `@Operating System` and `@Install a Grove Skill - Preparation - Learn the Machine` for anything missing.
+
+From the chosen parent, the following example takes each release. Substitute the agreed name and `@Heirloom - Channel`. A link to the person's application belongs to `@Create a Grove Skill` later.
+
+```bash
+home='CoGrove Orchard'
+mkdir -- "$home" &&
+git clone --branch main -- https://github.com/thejhubbs/cogrove-heirloom.git "$home/Attributes/Heirloom Grove"
+```
+
+If the folder already exists, check it before doing anything there. Verify the full path, repository and channel of a previous clone. Resume only the work left in the agreed location. Leave a different or uncertain destination alone.
+
+#### Give the Computer Its Own History
+
+Work inside `Attributes/Heirloom Grove`. Check the commit identity under `@Check a Grove - Checks - git identity`. For a new home, define `grove_from_commit` as in `@Py CLI - Before Installation` and run `@Set Up an Orchard Py Script Wrapper`. Supply `--purpose` only for the one line agreed for this computer.
+
+```bash
+grove_from_commit set_up_an_orchard_py_script
+```
+
+Keep an existing `@Orchard` and its history. Check that `@Orchard - Place` now identifies this copy as serving. An older clone may describe another owner's computer. Rely only on a purpose confirmed for this one. Keep the owner's choices local.
+
+#### Finish in the Serving Copy
+
+Use `@Install a Grove Skill` for a fresh or unfinished install and `@Set Up a Grove Skill` for the agreed setup. Pass on the answers already given. Compare what the checkout actually asks for with what you read ahead. Follow its `AGENTS.md` for work there once the tools are ready.
+
+Verify the selected channel, the local purpose seen by `@Prepare an Agent` and the final checks for the services chosen. A person who wanted only the computer ready can finish here.
+
+### Continue With an Application
+
+Take their idea or original repository link into `@Create a Grove Skill` from the serving copy. The separate working copy for `@The Publisher` follows the same path. Keep what you learned in the interview when you continue in the chosen folder.
+
+---
+
+## An Early End
+
+Say what is in place and where to pick up. A clone can stand before the local commit, and the local commit before installation. Use `@Check a Grove` and the settings already in effect to tell what remains. A warning about a choice the person left for later holds up only the work that needs it.
+
+---
+
+## Completeness Condition
+
+The person can use what they agreed to, tell where their work belongs and return without repeating setup. For anything left open they know what it affects and why.
+
+---
+
+## Returns
+
+`@AI Chat - Response`

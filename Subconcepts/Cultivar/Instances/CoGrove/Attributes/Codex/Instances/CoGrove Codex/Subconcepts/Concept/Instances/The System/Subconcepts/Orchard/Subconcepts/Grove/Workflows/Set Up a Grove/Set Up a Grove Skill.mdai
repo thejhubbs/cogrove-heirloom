@@ -28,19 +28,21 @@ Use `@Heading Hook Py Script Wrapper` to collect the sections for `@Set Up a Gro
 
 ### Settle the Choices
 
-Work from the choices already in effect. Read them through `@Artifact History Py Script Wrapper - Read Invocation`. Keep a filled choice unless `@The User` changes it or the choice needs a decision here. Explain and ask for what is still missing. Save each section's Final Check for the end.
+Read the collected sections through their final checks. Compare what applies to this copy with the work already agreed in `@AI Chat`. Use `@Artifact History Py Script Wrapper - Read Invocation` to see what is in effect here. Keep existing choices unless the owner changes them or a conflict needs their attention. Settle what remains before making changes. Save each section's Final Check for the end.
 
 Check what the installations at this path still need. Naming an account leaves the sign-in to the connector. Naming a key in `@Env File` leaves its value to `@The User`. Apply `@AI Risk Acceptance - Acceptance - Reach` to the work here.
 
-Begin with `@Coding Agent Harness - Takes Part in Grove Setup` so any later step that needs a first read can use the harness that will run unattended.
+Use `@Coding Agent Harness - Takes Part in Grove Setup` before any source that needs a first read. A choice to leave a service for later applies to the sources that depend on it.
+
+For a newly planted application, use `@Tension - Takes Part in Grove Setup - Kickstart Tensions` with what the owner told you. Do this once as part of the collected work, when the application's own promises are in place.
 
 Once the choices are filed, run `@Install Dependencies Py Script Wrapper` and then `@Check a Grove Py Script Wrapper`. Clear new findings as `@Install a Grove Skill` directs and check again before finishing.
 
-`@Run a Quality Gate Pass Skill` makes sure everything has caught up.
+In the serving `@Heirloom`, use `@Quality Gate Py Script Wrapper` for the verdict. Report any failure that would take a source change for work in a separate copy. Keep the serving commit on its chosen channel. For a working copy use `@Run a Quality Gate Pass Skill` within the agreed scope.
 
 ### Final Check
 
-Keep this check read-only. In a fresh shell in the chosen folder, run `@Check a Grove Py Script Wrapper`. Match the reported root to the intended copy and, where `@The User` works in the `@IDE`, to the folder open there. Check the current `@Version Control Branch` against `@Install a Grove`. If you cannot verify the open folder, say which path to open.
+Keep this check read-only. In a fresh shell in the chosen folder, run `@Check a Grove Py Script Wrapper`. Match the reported root to the intended copy and, where `@The User` works in the `@IDE`, to the folder open there. Check the current `@Version Control Branch` against `@Install a Grove`. Opening a window can leave this `@AI Chat` in its original folder. Check the path from which you would make the next edit as well. If you cannot verify the open folder, say which path to open.
 
 Read `ok` and the individual results even on exit 0. A warning can limit one activity while the rest of the work can begin. Apply `@User Profile - Declined Warnings` to warnings from `@Start a Session`, `@Prepare an Agent` and `@Check a Grove`.
 
@@ -52,7 +54,7 @@ Run each section's Final Check where it applies. Report only what you could veri
 
 `@The User` knows what they can do next in the chosen copy. The closing reply names the full path, the role of the copy and its current `@Version Control Branch`.
 
-Keep the reply brief. Say what worked, what `@The User` left for later, what failed and what went untested. For each gap, say why, what it affects and what would settle it.
+For a new application, point out where the owner's first work was captured, if any. Keep the reply brief. Say what worked, what `@The User` left for later, what failed and what went untested. For each gap, say why, what it affects and what would settle it.
 
 ---
 

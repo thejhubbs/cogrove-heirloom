@@ -126,7 +126,27 @@ function sendOnSubmit(form) {
 	});
 }
 
+function offerRepositoryLink(container) {
+	const button = container.querySelector("button");
+	const link = container.querySelector("a");
+	const label = button.textContent;
+	button.hidden = false;
+	button.addEventListener("click", async () => {
+		try {
+			await navigator.clipboard.writeText(link.href);
+			button.textContent = "Copied";
+		} catch {
+			window.getSelection().selectAllChildren(link);
+			button.textContent = "Link selected";
+		}
+		setTimeout(() => {
+			button.textContent = label;
+		}, 2000);
+	});
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+	document.querySelectorAll(".repository").forEach(offerRepositoryLink);
 	document.querySelectorAll("[data-read]").forEach(readInto);
 	document.querySelectorAll("form[data-send]").forEach(sendOnSubmit);
 });

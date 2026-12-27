@@ -1,0 +1,65 @@
+# When a Web Server Is Needed
+
+Should someone who leaves hosting for later still have to install a web server?
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced with no site configured and with Caddy hidden from the command check.
+
+### Understanding Status
+
+A shared package is required even when no application needs a site.
+
+### Plan Status
+
+Compare installing without hosting with enabling it later.
+
+### Work Status
+
+Deferred to `@B Beta Maturity`.
+
+### Status Holds Until
+
+At `@Grove Maturity - Beta`, revisit which packages can follow the features the owner chooses.
+
+---
+
+## Missing `@Promise`
+
+Someone can leave hosting for later and know what will be installed or started on their computer.
+
+### Decision
+
+`@The User` of the `@Heirloom` put installation customization in `@Grove Maturity - Beta`. The standard `@Grove Maturity - Alpha` install requires Caddy. Serving a site remains the owner's choice.
+
+---
+
+## Truths
+
+### Shared Work Must Run
+
+Under `@Dependency - The Bar` a requirement declared on a shared file applies to everyone. `@GroveHost Machine Entry Point - Depends On` declares `caddy`.
+
+### Hosting Can Wait
+
+Without a configured address, both steps of `@GroveHost Arrival` returned `not_needed` in a fresh serving copy. On `@Ubuntu OS`, installing the package alone can start a service under `@Ubuntu OS - Quirks - Caddy Starts During Installation`.
+
+---
+
+## The Collision
+
+A reader told someone who wanted to defer hosting that Caddy could be left out. Hiding only `caddy` made `@Check a Grove - Checks - commands` fail. After the README showed the shared requirements and `@GroveHost - Takes Part in Grove Setup` explained the package, a fresh reader could explain the consequence before installation.
+
+The owner can now see the requirement. Which checks or other shared work would fail if the package became conditional?
+
+---
+
+## Checks
+
+Start on `@Ubuntu OS` without Caddy or a running service. Leave hosting for later and compare the installation verdict, actual service state and what the owner was told. Repeat outside an `@Orchard`.
+
+Then choose `localhost`, complete `@Install a GroveHost Machine Entry Point Skill` and verify the directory. Can a later `@Grove` use that entry point? Does a missing tool still produce a finding when the work needs it?

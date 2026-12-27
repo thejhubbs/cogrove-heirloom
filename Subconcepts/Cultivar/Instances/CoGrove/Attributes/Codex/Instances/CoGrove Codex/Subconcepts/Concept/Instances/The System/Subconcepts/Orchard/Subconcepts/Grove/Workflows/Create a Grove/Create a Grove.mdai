@@ -66,7 +66,7 @@ The new `@Grove` then runs the steps contributed through `@Install What Arrived 
 
 ### What Comes Next
 
-The `@AI Chat - Hand Off` ends by naming `@Install a Grove`, then `@Set Up a Grove`, which `@The User` runs in the first `@AI Session` opened in the new `@Grove`.
+The report names `@Install a Grove` and `@Set Up a Grove`. The same `@Agent` can continue in the new application. When work stops partway, the `@AI Chat - Hand Off` gives the full path, what the owner wants to do in this newly planted application and what remains of those steps.
 
 ---
 

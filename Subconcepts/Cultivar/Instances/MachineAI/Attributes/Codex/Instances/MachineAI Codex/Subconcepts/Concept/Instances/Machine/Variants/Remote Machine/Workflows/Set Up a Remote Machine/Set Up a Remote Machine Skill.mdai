@@ -76,7 +76,7 @@ Continue once `ssh <name>` connects without asking for a password. Show `@The Us
 
 ### Set Up the `@Orchard` on the Server
 
-Complete this step and the next only if `@The User` wants to deploy this `@Grove`. If the `@Remote Machine` has no `@Orchard`, follow `@Readme - Orchard` to clone the `@Orchard` and its `@Heirloom`. Run `@Install a Grove Skill` and then `@Set Up a Grove Skill` in the new `@Heirloom`.
+Complete this step and the next only if `@The User` wants to deploy this `@Grove`. When the `@Remote Machine` needs an `@Orchard`, use `@Set Up an Orchard Skill` on the server through the serving copy's final checks. Carry forward the work agreed for the deployment. Return here for the application itself.
 
 Every `@Grove` on the `@Remote Machine` shares the same `@Command`s, so tell `@The User` before upgrading a `@Command` that another `@Grove` uses.
 

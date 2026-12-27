@@ -20,18 +20,18 @@ Undeveloped
 
 ### Work Status
 
-Deferred to `@Grove Maturity - Alpha`
+Open for review at `@Grove Maturity - Alpha`.
 
 ### Status Holds Until
 
-`@The User` chose to keep these cases together for `@Grove Maturity - Alpha`. The `@Heirloom` is the only `@Grove` in use at `@Grove Maturity - Pre-Alpha`. We found no recurring loss of work here.
+At `@Grove Maturity - Pre-Alpha` the `@Heirloom` was the only `@Grove` in use here. We found no recurring loss of work. `@The User` of the `@Heirloom` chose to keep the cases together for `@Grove Maturity - Alpha`.
 
-- Revisit `#### 1a. Feedback Before a Commit` at `@Grove Maturity - Alpha` or sooner if waiting holds up an author.
-- `#### 1b. Committing a Repair` lies outside `@Grove Maturity - Pre-Alpha`.
+- In `#### 1a. Feedback Before a Commit`, does waiting for a commit hold up an author?
+- In `#### 1b. Committing a Repair`, how would an author commit a fix if the command itself broke?
 - Check `### 4d. A Python Minimum That Names a Patch` when a declaration needs one.
 - Try `### 7a. A Job Started by the Operating System` on `@Mac OS`.
 
-Revisit sooner if a draft directs ordinary work, a call changes versions midway or a new call misses a commit in its copy. Look also for an author's choice we cannot recover, a job that cannot wait or a collision that regularly takes an `@Agent` away from the work.
+Reconsider the cost of waiting if a draft directs ordinary work, a call changes versions midway or a new call misses a commit in its copy. Look also for an author's choice we cannot recover, a job that cannot wait or a collision that regularly takes an `@Agent` away from the work.
 
 ---
 
@@ -149,7 +149,7 @@ At `63bf6684` we moved `CoGrove IDE Index Ts Module.ts` on disk. `pycli system_p
 
 ### 7. An Earlier Launcher
 
-In a test copy updated to `05996fbe`, the launcher from `v0.3` ran a line saved only in `py_entry.py` and took a saved default. The new launcher kept the committed default. Check for an earlier caller if a draft takes effect after an update here. `@Installing and Setting Up an Orchard and Its Groves - The Collision - Before the First Clone` concerns a fresh installation.
+In a test copy updated to `05996fbe`, the launcher from `v0.3` ran a line saved only in `py_entry.py` and took a saved default. The new launcher kept the committed default. Check for an earlier caller if a draft takes effect after an update here.
 
 ### 7a. A Job Started by the Operating System
 

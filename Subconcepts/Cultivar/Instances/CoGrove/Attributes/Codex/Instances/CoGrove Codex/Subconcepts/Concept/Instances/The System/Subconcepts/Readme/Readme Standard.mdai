@@ -4,7 +4,7 @@
 
 ## `@Concept Reference`
 
-A `README.md` writes each name that `@The System` defines as a `@Concept Reference`, as an `@Mdai File` does. Nothing resolves on GitHub, and the `@Concept Reference` does two other things there. It marks the README, quietly, as one of `@The System`'s own. It also gets each `@Agent` that reads the README used to the format, before it opens its first `@Mdai File`.
+A `README.md` writes each name that `@The System` defines as a `@Concept Reference`, as an `@Mdai File` does. The setup reading links each name to its file on GitHub. Elsewhere the `@Concept Reference` still gives the reader the name to look up and introduces the format before they open their first `@Mdai File`.
 
 ### `@Example Block`
 

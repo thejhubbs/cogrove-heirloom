@@ -128,6 +128,19 @@ def test_supplying_shared_files_for_one_scan_keeps_the_committed_guest_book(libr
 	assert heading_hook_py_module.collect(_OVERDUE) == overdue
 
 
+def test_a_public_scan_omits_the_guest_book_without_reading_it(library: Path, overdue: list[dict], monkeypatch) -> None:
+	expected = [item for item in overdue if item["path"] != _GUEST_BOOK]
+	assert len(expected) < len(overdue)
+	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit(root=library), root=library)
+	files[_GUEST_BOOK] = _GUEST_BOOK_TEXT.encode()
+	with monkeypatch.context() as changes:
+		changes.setattr(artifact_history_py_module, "snapshot", lambda: pytest.fail("read private files"))
+		for shared in (None, files):
+			with heading_hook_py_module.one_scan(shared_files=shared, include_artifacts=False):
+				assert heading_hook_py_module.collect(_OVERDUE) == expected
+	assert heading_hook_py_module.collect(_OVERDUE) == overdue
+
+
 def test_a_scan_ends_even_if_a_check_fails(library: Path, monkeypatch) -> None:
 	read = system_probe_py_module.probe_system
 	calls = []
