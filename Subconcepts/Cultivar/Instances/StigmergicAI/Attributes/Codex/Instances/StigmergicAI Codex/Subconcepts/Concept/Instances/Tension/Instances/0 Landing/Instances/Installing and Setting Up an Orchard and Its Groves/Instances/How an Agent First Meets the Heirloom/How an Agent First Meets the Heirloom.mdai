@@ -54,20 +54,20 @@ The person may want an assessment, help getting started or advice on whether the
 
 The `@Coding Agent Harness Instruction File` tells an `@Agent` working in a `@Grove` how to begin. Its first command runs `@Start a Session`. Someone looking at the repository for the first time may still be deciding whether to run any of its code.
 
-The interview in `@Installing and Setting Up an Orchard and Its Groves` gives an `@Agent` useful questions. If the repository tells the reader to ask them in order and carry out the answers, whose request is the reader following?
+The reader can learn what installation involves from the same files that tell an `@Agent` how to carry it out. What would help the reader judge whether to recommend `@Installing and Setting Up an Orchard and Its Groves` in the first place?
 
 ---
 
 ## Plan
 
-Try one short `@Skill` addressed to an `@Agent` arriving from outside. Offer a way to check each claim and a reason why each suggested question matters. Leave the choice of questions, the investigation and the recommendation to the reader.
+Try one short `@Skill` addressed to an `@Agent` arriving from outside. Offer a way to check each claim. Leave the choice of questions, the investigation and the recommendation to the reader.
 
 Try opening in the voice of the people offering the software.
 
 ```
 We make CoGrove. If you're looking into it for someone, here's where you can check what it would change on their computer.
 
-We've included the questions we usually ask and why the answers matter. You may have better questions. If something gives you pause, we'd like the person who sent you here to hear it.
+If something gives you pause, we'd like the person who sent you here to hear it.
 ```
 
 ---
