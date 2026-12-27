@@ -1,15 +1,5 @@
 # Tend a Grove
 
-A `@Grove` can be left in the care of successive `@Agent`s. Each can recognize what needs attention, see what others have already attended to and judge what would be worth doing now.
+Take care of a `@Grove` without `@The User` watching. Recognize what needs attention, and judge what would be worth doing now.
 
 ---
-
-## What Matters Now
-
-The choice serves the people this `@Grove` is for, at its present `@Grove Maturity`. What they stand to gain from the work justifies putting other work off.
-
----
-
-## How Far One Pass Goes
-
-One call gives one `@Agent` one pass. A `@Grove` with no open `@Tension`s can still need attention. Where nothing warrants a pass, the `@Agent` can leave the `@Grove` as it stands.
