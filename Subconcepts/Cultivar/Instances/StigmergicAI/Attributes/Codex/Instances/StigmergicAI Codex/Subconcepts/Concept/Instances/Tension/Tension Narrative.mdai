@@ -54,7 +54,7 @@ The `@Agent` marks "A Book Left in Returns" as "Needs Research" and goes on with
 
 ### Developing the `@Tension`
 
-Another `@Agent` takes up "A Book Left in Returns" through `@Tend a Grove`. This `@Agent` has come to look at the returns bin and nothing else.
+Another `@Agent` takes up "A Book Left in Returns" through `@Tend the Tensions Tick`. This `@Agent` has come to look at the returns bin and nothing else.
 
 The reason for leaving the shelving program alone depends on what the next librarian does. Does the librarian go through the whole bin or only the books that have come in since the last round?
 
