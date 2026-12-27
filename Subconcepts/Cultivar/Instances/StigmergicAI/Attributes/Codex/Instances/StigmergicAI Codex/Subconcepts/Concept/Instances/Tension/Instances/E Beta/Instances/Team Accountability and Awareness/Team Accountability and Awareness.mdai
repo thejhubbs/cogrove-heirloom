@@ -54,6 +54,6 @@ In `@Quality Gate Concurrency - Overview - Status Holds Until`, the owner of the
 
 ## Checks
 
-Read “a user” in place of `@The User`. Would the reader take the same next step? Compare `@Direction Is Undervalued - Important Decision 1` and `@Direction Is Undervalued - Important Decision 2`, which name the application and the stage.
+Read “a user” in place of `@The User`. Would the reader take the same next step? Compare the two cases in `@Direction Is Undervalued - Missing Promise - Decision`. Each names the application and the stage.
 
 Suppose the new owner asks someone to start planning today. Who needs to hear about the change? Whose work can still wait?

@@ -104,7 +104,7 @@ The question of when to stop is deferred under `@How Far Does One Pass Go`.
 
 ### What the Next Reader Needs
 
-`@Direction Is Undervalued` asks how the `@Charter` and `@Grove Maturity` should guide the choice of work. Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` will the next reader still need?
+`@Direction Is Undervalued` asks what would help a reviewer recognize progress toward a `@Landing` or `@Release` at this `@Grove Maturity`. Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` will the next reader still need?
 
 `@Team Accountability and Awareness` asks whose work a decision on an inherited card governs.
 

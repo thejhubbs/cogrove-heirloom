@@ -1,0 +1,113 @@
+# Planning Across Maturity, Release and Landing
+
+How can someone choosing the next `@Landing` tell whether it brings a worthwhile `@Release` closer at this `@Grove Maturity`?
+
+---
+
+## Overview
+
+### Researched Status
+
+Existing definitions and one example
+
+### Understanding Status
+
+Open on how to plan ahead
+
+### Plan Status
+
+Questions to try across all three
+
+### Work Status
+
+Deferred
+
+### Status Holds Until
+
+`@The User` has left the deeper planning questions for `@D Alpha`. Revisit when successive `@Agent`s need to choose work on their own and the purpose of the next `@Landing` or `@Release` would change the choice.
+
+---
+
+## Missing `@Promise`
+
+A reader can tell what progress would mean now, what we have promised to do next and what we are still free to change.
+
+---
+
+## Truths
+
+### The Work Has a Direction
+
+A `@Charter` can say how far a `@Promise` reaches. `@Grove Maturity - What the Work Is Held To` tells a reader how much of that distance matters now.
+
+### The Work Can Teach Us What to Aim For
+
+Under `@Release Standard - When One Is Due`, a `@Release` can become clear from the work already done.
+
+---
+
+## The Collision
+
+In `@Release Standard - Writing the Page - Example Block`, one `@Landing` lets a reader renew a loan by phone. Another lets them reserve a book. Together they give the library a headline, “Borrow by phone”.
+
+Would it have helped to choose that headline before the first `@Landing`? Suppose the first trial shows that readers can renew a loan only with the librarian walking them through every step. Should the next pass make renewal easier or add reservations?
+
+For `@Long Running Tension Research`, can a reader who missed the first trial tell which way to go?
+
+---
+
+## Plan
+
+`@The User` wants to compare the three. Try these questions against the same work.
+
+### Planning Questions Table
+
+#### `@Grove Maturity`
+
+##### Meaning
+
+How much of what the `@Grove` promises matters now? Who needs it and under what conditions?
+
+##### What Makes a Good One
+
+Can we tell both what deserves attention now and what evidence would justify `@Grove Maturity - Moving On`?
+
+##### Planning Ahead
+
+What should we learn at this stage before choosing what to promise at the next?
+
+#### `@Release`
+
+##### Meaning
+
+`@The User` makes a point on the `@Staging Branch` public. What changes for the people who take it up?
+
+##### What Makes a Good One
+
+What can someone do now that earns the headline on the `@Release - Page`?
+
+##### Planning Ahead
+
+When would a proposed headline help us choose between `@Landing`s? What would make us change it?
+
+#### `@Landing`
+
+##### Meaning
+
+One `@Staging Changeset` reaches the `@Staging Branch` as a single merge commit. Which changes belong together?
+
+##### What Makes a Good One
+
+Beyond the checks in `@Make a Landing - The Staging Branch Stays Green`, what can someone try, learn or use that they could not before?
+
+##### Planning Ahead
+
+How much of the next change can we choose before seeing what this one teaches us?
+
+---
+
+## Checks
+
+Try the library's choice at `@Grove Maturity - Alpha` and again at `@Grove Maturity - Beta`. Then hold the stage steady and change the aim of the `@Release`. Which decision changes?
+
+`@D Alpha - Alpha - Full Tend` suggests a `@Charter` for each and an order of precedence. Try a case where the aims disagree. What would each `@Charter` have to say to help? Which choices still belong to `@The User`?
