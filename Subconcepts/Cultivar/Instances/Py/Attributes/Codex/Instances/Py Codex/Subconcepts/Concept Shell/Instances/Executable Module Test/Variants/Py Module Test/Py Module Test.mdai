@@ -44,6 +44,10 @@ A test asserts on what Staging wrote, never on what the `@Grove` itself holds.
 
 `test_grove` gives one test a copy of its own, which starts from the scenario. A test that changes the scenario takes one.
 
+### Linting a Scenario
+
+`stage_lint_grove()` gives one test its own copy with the settings and entry points still committed. It leaves the files of the `@Cultivar - Ecosystem` on disk as drafts. Pass the filenames the scenario needs to keep in the commit, then commit the sources to check. The linter reads that commit even while a draft differs from it.
+
 ---
 
 ## Installed Packages
@@ -68,4 +72,4 @@ A test of work that uses packages can ask for `installed_packages` when its stag
 
 #### Description
 
-Holds `open_test_grove`, `test_grove` (`## Test Grove`) and `stage_orchard` (`## Test Orchard`), which pytest passes to each test that names one.
+Holds `open_test_grove`, `test_grove`, `stage_lint_grove` (`## Test Grove`) and `stage_orchard` (`## Test Orchard`), which pytest passes to each test that names one.

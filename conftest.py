@@ -97,6 +97,22 @@ def open_test_grove(tmp_path_factory: pytest.TempPathFactory) -> Callable[[Path]
 
 
 @pytest.fixture
+def stage_lint_grove(test_grove: Path) -> Callable[..., Path]:
+	# Leave the other sources on disk as drafts. The tools still read the
+	# real settings and the files the scenario commits, through the usual gate.
+	def stage(*keep: str) -> Path:
+		exceptions = [f":(exclude)*/{name}" for name in keep]
+		subprocess.run(
+			["git", "rm", "--cached", "-qr", "--", py_bootstrap.CULTIVAR_INSTANCES, *exceptions],
+			cwd=test_grove, check=True,
+		)
+		subprocess.run(["git", "commit", "-qm", "Leave the other sources as drafts"], cwd=test_grove, check=True)
+		return test_grove
+
+	return stage
+
+
+@pytest.fixture
 def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
 	# The test process already has the packages. A calendar or schedule
 	# staged with no environment of its own can use them too.

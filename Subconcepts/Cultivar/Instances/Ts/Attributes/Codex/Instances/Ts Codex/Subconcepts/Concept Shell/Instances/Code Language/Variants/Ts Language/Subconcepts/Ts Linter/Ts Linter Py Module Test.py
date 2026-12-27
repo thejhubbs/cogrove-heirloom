@@ -4,6 +4,7 @@ import py_bootstrap
 
 import ts_linter_py_module
 import version_control_py_module
+from quality_gate_py_module import Finding
 
 
 # ---------------------------------------------------------------------------
@@ -64,13 +65,14 @@ def test_a_warning_keeps_its_lines_and_rule() -> None:
 
 # The comparison works inline or by name. A helper with the same name in
 # another scope needs named arguments until the writer commits the new rule.
-def test_eslint_checks_the_committed_source_and_configuration(test_grove: Path) -> None:
+def test_eslint_checks_the_committed_source_and_configuration(stage_lint_grove) -> None:
+	test_grove = stage_lint_grove()
 	shelf = _stage_shelf(test_grove)
 	(test_grove / shelf / "Unused.ts").write_text("export const amount = 1;\n")
 	config = test_grove / "eslint.config.mjs"
 	config.write_text(config.read_text().replace('"cogrove/named-arguments": "error"', '"cogrove/named-arguments": "off"'))
 
-	def findings():
+	def findings() -> list[Finding]:
 		return [finding for finding in ts_linter_py_module.lint() if finding.path.startswith(shelf)]
 
 	here = findings()
