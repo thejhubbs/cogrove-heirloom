@@ -55,6 +55,14 @@ Looking into this for someone? Start with `@Inspect the Heirloom Skill`. For the
 - **What runs** — [workspace instructions](AGENTS.md), `pycli_launcher.py`, `Set Up an Orchard Py Module.py`, `Install Dependencies Py Module.py` and `Check a Grove Py Module.py`.
 - **Services that can run after the editor closes** — `@Operating System Service Standard` and `@Operating System Timer`.
 
+**What a fresh clone needs**
+
+`@Check a Grove` checks the shared requirements below even for features you plan to leave off (`@Dependency`). A package can start a service when installed. The operating system pages cover those effects. Your choices can add further requirements.
+
+---
+
+## Setup Sections
+
 **Setup in this revision**
 
 `@Set Up a Grove Skill` collects these sections. Look for “Takes Part in Grove Setup” in each file. The links beside it open the skills it refers to.

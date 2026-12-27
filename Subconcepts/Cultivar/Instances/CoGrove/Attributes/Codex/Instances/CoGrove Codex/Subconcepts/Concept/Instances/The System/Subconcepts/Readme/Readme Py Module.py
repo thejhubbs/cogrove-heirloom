@@ -5,6 +5,7 @@ import py_bootstrap
 import concept_py_module
 import concept_reference_py_module
 import heading_hook_py_module
+import install_dependencies_py_module
 from mdai_file_py_module import MdaiFile
 import py_lib_py_module
 
@@ -13,10 +14,9 @@ def _plant_one(plant: str) -> str:
 	# Before the first clone, a reader may be able to follow links but
 	# have neither repository search nor a working launcher.
 	source = py_lib_py_module.CommittedFiles()
-	sections = heading_hook_py_module.collect(
-		"Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup",
-		shared_promise_facets_at=source.commit, root=source.root,
-	)
+	with heading_hook_py_module.one_scan(shared_files=source.read_all(), include_artifacts=False):
+		sections = heading_hook_py_module.collect("Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup")
+		declarations = install_dependencies_py_module.collect_declarations(source.root)
 
 	def link(label: str, *, path: str) -> str:
 		if py_lib_py_module.is_artifact_path(path):
@@ -39,6 +39,14 @@ def _plant_one(plant: str) -> str:
 
 	reading = MdaiFile.read_concept_reference("Readme File Template - Setup Reading")
 	reading = re.sub(r"`([^`@\n]+\.py)`", lambda m: named_file(m[0], filename=m[1]), reading)
+	commands = []
+	for command in install_dependencies_py_module.declared_commands(declarations):
+		version = " >= " + ".".join(map(str, command.floor)) if command.floor else ""
+		commands.append(link(f"`{command.name}{version}`", path=command.paths[0]))
+	extensions = [
+		link(f"`{extension.name}`", path=extension.paths[0])
+		for extension in install_dependencies_py_module.declared_ide_extensions(declarations)
+	]
 	parts = []
 	for section in sections:
 		links = [link(f"`@{section['concept']}`", path=section["path"])]
@@ -51,6 +59,9 @@ def _plant_one(plant: str) -> str:
 		linked(plant),
 		"<details>\n<summary>Read the setup files before downloading</summary>",
 		linked(reading),
+		"**Required commands**  " + " · ".join(commands),
+		"**Editor extensions**  " + " · ".join(extensions),
+		linked(MdaiFile.read_concept_reference("Readme File Template - Setup Sections")),
 		"\n".join(parts),
 		"</details>",
 	))

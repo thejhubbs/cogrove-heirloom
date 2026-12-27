@@ -76,17 +76,9 @@ A password, a browser, a permission window, or a value only they hold, such as t
 
 For a serving `@Heirloom`, keep the `@Heirloom - Channel` chosen under `### Bring the Settings`. If the choice is open, say which `@Version Control Branch` the `@Heirloom` is on now. Recommend the `@Main Branch` for each `@Release` unless `@The User` wants each `@Landing` on the `@Staging Branch` before release.
 
-#### `@Example Block`
-
-```
-## Next Install Steps
-- Give me the **name and email** you want your commits to carry.
-- **`@Heirloom - Channel`:** this `@Heirloom` is on the `@Main Branch`, so it takes each `@Release`. I recommend keeping it there. If you want the newest work before it is released, say `staging`.
-```
-
 ### Finish With Their Answers
 
-Clear each item with its answer, and run the check again until it is clean.
+Apply their answers and run the check again. If a required step remains outside the agreement, say what is unfinished and what depends on it.
 
 #### The Channel of an `@Heirloom`
 

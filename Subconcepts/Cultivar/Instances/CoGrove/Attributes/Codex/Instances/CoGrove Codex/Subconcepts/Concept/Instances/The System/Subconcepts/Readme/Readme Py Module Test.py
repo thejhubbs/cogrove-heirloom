@@ -59,9 +59,14 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 	step.write_text(
 		"# Bakery\n\n---\n\n## Before opening\n\n"
 		"`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`\n\n"
-		"Check the flour.\n", encoding="utf-8",
+		"Check the flour.\n\n---\n\n## Depends On\n\n"
+		"`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n"
+		"### IDE Extensions\n\n#### bakery.proofing\n", encoding="utf-8",
 	)
-	assert "[`@Bakery`](" not in readme_py_module.render()
+	before = readme_py_module.render()
+	assert "[`@Bakery`](" not in before
+	assert "grain-mill" not in before and "bakery.proofing" not in before
 	version_control_py_module.commit_paths(
 		[step.relative_to(test_grove).as_posix()], message="Check supplies at setup", root=test_grove,
 	)
@@ -69,6 +74,9 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 	generated = readme_py_module.render()
 	assert generated.count("[`@Bakery`](") == 1
 	assert "Check the flour." not in generated
+	path = step.relative_to(test_grove).as_posix()
+	assert f"[`grain-mill >= 3.5`]({path})" in generated
+	assert f"[`bakery.proofing`]({path})" in generated
 
 
 def test_an_incomplete_promise_facet_leaves_the_last_readme_alone(test_grove: Path) -> None:

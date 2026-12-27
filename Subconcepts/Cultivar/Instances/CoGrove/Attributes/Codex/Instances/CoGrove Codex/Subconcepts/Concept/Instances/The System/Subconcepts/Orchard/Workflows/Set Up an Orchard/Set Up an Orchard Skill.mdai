@@ -30,7 +30,7 @@ Find out what is already here without making changes. `@Orchard - Place` tells t
 
 Read `@Orchard`, `@Orchard Standard - What the Machine Is For` and `@Heirloom - Serves the Orchard` to see what each application will find here. Read the work ahead through its final check. Follow `@Install a Grove Skill` and `@Set Up a Grove Skill` for the serving copy, using the setup links in `README.md` before the tools are available. If the person came with an application in mind, read ahead into `@Create a Grove Skill` for it too.
 
-Use what you can learn from the computer and what the person has told you about their plans and experience. Judge what they need to understand and what you still need to learn together. Explain the consequences of the work you recommend, including any part that needs their access or will keep running.
+Use what you can learn from the computer and what the person has told you about their plans and experience. Judge what they need to understand and what you still need to learn together. Use the shared requirements in `README.md` and `@Dependency - The Bar` to distinguish what every installation needs from what the person wants to run. Explain the consequences of the work you recommend, including any part that needs their access or can start a service during installation.
 
 Settle that work and its final location with them before creating a folder, installing a tool or cloning anything. An agreed name, even the suggested `CoGrove Orchard`, settles the name. A purpose they leave out stays out. Wait for any answer that could change the work. If something new changes the agreement later, settle that difference before acting on it.
 
