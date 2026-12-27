@@ -1,6 +1,6 @@
 # Shared Rules on Private Settings
 
-Which rules written for shared work should the private settings of `@The User` also have to pass?
+Why would recording a no to scheduled work require `@AIC` to declare that it uses `@GroveCron`?
 
 ---
 
@@ -8,23 +8,23 @@ Which rules written for shared work should the private settings of `@The User` a
 
 ### Researched Status
 
-Reproduced at `4ee3a7fb`
+Reproduced in two copies
 
 ### Understanding Status
 
-One case understood, reach open
+The check is understood. The question is open.
 
 ### Plan Status
 
-One change to weigh
+Open
 
 ### Work Status
 
-Pending
+Investigating
 
 ### Status Holds Until
 
-`@The User` of the `@Heirloom` placed this at `@Grove Maturity - Alpha`. Revisit sooner if someone's own settings hold up a `@Landing`.
+A reader can say which assumption in the account below deserves another look and what turns on it.
 
 ---
 
@@ -36,7 +36,7 @@ Pending
 
 ### An Owner Can Say No
 
-Under `@User Profile - Declined Warnings`, `@The User` turns down a warning once. The `@Agent` that hears the no writes down which warning it answers, and nobody asks again.
+Under `@User Profile - Declined Warnings`, the warning still reaches the next `@Agent`. As long as the answer stands, `@The User` hears the question only once.
 
 ### A Package Says What It Uses
 
@@ -46,24 +46,24 @@ Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can fi
 
 ## The Collision
 
-In two trial copies, the owner turned down scheduled jobs. Each `@Agent` wrote the no in `@User Profile Artifact` and named `@GroveCron`. That file belongs to `@AIC`, and `@AIC - Uses` leaves out `@GroveCron`. `@CoGrove Gate Py Module Wrapper - checks - Declared Use` answered with an error.
+### Remembering a No
 
-One `@Agent` met the error while setting up and put the note in plain words. The other was in an ordinary session and left without noticing. The `@Quality Gate` reads `@Artifact History` too, so the next `@Landing` would have stopped on a note nobody else can see.
+In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` wrote the answer in `@User Profile Artifact` and named `@GroveCron` so the next reader could tell which warning the owner had answered.
 
-Declaring the use would have every copy say that `@AIC` needs `@GroveCron`, because one owner said no to it. Plain words pass and leave the next reader to work out which warning they answer.
+At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked for a declaration under `@AIC - Uses`. One `@Agent` saw the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
+
+Suppose both had written the answer in plain words. At `@GroveCron - Takes Part in Grove Setup - Final Check` the switch is still off. What does the next `@Agent` need to know?
+
+### What Passing the Check Settled
+
+At `7850ecd4`, Declared Use stopped looking for uses in `@Artifact`s. The note passed. The `@Mdai Linter` still caught a misspelling of `@GroveCron`. `@The User` of the `@Heirloom` asked to undo the change. The note gave little reason to change the rule for every `@Artifact`.
+
+`@DaySteward Cultivar Source - Uses` calls for a declaration when an owner chooses a peer as a source. A `@GroveHost Program Artifact` can name a service before it arrives. If a service that ran yesterday disappears, the declaration can still pass both checks and the next request can get a 503 from `@GroveHost Program Py Service Wrapper - Returns`.
 
 ---
 
-## Plan
+## Next Suggested Steps
 
-Try having Declared Use pass over each `@Artifact`. At `4ee3a7fb` that cleared the error, and the check had nothing else to report on the private settings here.
+Try telling the story from the first warning to the next without mentioning the `@Quality Gate`. What is `@User Profile` being asked to do here? What, if anything, still bothers you?
 
-`@Mdai Linter` would still report a name that no longer leads anywhere. What else would someone removing `@GroveCron` need to learn from a private note?
-
----
-
-## Checks
-
-Turn down a warning in an ordinary session, name what it concerns and run the `@Quality Gate`. Would a real mistake in the same file still be caught?
-
-Go through the other checks that read an `@Artifact`. Which protect the person who wrote it, and which protect only the people who share the work? `@Should Artifacts Be Allowed to Customize Packages` asks the same of package requirements.
+Leave the next reader a better question and the case that led to it.
