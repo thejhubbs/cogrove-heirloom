@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
@@ -46,15 +48,18 @@ def stage_committed_orchard(stage_orchard) -> Callable[[Path, tuple[str, ...]], 
 # block ends. Only the files are a copy: the code that runs is still the code
 # of this `@Grove`.
 @contextmanager
-def _test_grove(folder: Path) -> Iterator[Path]:
+def _test_grove(folder: Path, *, template: Path | None = None) -> Iterator[Path]:
 	copy = folder / "Grove"
-	create_a_grove_py_module.copy_tracked(source=py_bootstrap.GROVE_FOLDER_ROOT, destination=copy)
 	with pytest.MonkeyPatch.context() as patch:
 		for role in ("AUTHOR", "COMMITTER"):
 			patch.setenv(f"GIT_{role}_NAME", "t")
 			patch.setenv(f"GIT_{role}_EMAIL", "t@t")
-		version_control_repository_py_module.start_repository("dev", root=copy)
-		version_control_py_module.commit_paths(["."], message="root", root=copy)
+		if template is None:
+			create_a_grove_py_module.copy_tracked(source=py_bootstrap.GROVE_FOLDER_ROOT, destination=copy)
+			version_control_repository_py_module.start_repository("dev", root=copy)
+			version_control_py_module.commit_paths(["."], message="root", root=copy)
+		else:
+			shutil.copytree(template, copy)
 		patch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", copy)
 		# Each `@Facet` of the `@Cultivar - Ecosystem` is read once per process, so what was read is forgotten
 		# on the way in, and again on the way out.
@@ -68,8 +73,8 @@ def _test_grove(folder: Path) -> Iterator[Path]:
 # A test that changes the `@Grove` asks for `test_grove` by name and changes
 # the copy, which lasts for that one test.
 @pytest.fixture
-def test_grove(tmp_path: Path) -> Iterator[Path]:
-	with _test_grove(tmp_path) as copy:
+def test_grove(tmp_path: Path, open_test_grove) -> Iterator[Path]:
+	with open_test_grove(tmp_path) as copy:
 		yield copy
 
 
@@ -77,8 +82,18 @@ def test_grove(tmp_path: Path) -> Iterator[Path]:
 # scope: `with open_test_grove(folder) as grove:`. The copy is the `@Grove`
 # only inside that block.
 @pytest.fixture(scope="session")
-def open_test_grove() -> Callable[[Path], AbstractContextManager[Path]]:
-	return _test_grove
+def open_test_grove(tmp_path_factory: pytest.TempPathFactory) -> Callable[[Path], AbstractContextManager[Path]]:
+	source = py_bootstrap.GROVE_FOLDER_ROOT
+	# Commit the starting files once. Pack the objects so each copy has a
+	# history of its own without copying thousands of loose files.
+	with _test_grove(tmp_path_factory.mktemp("template")) as template:
+		subprocess.run(["git", "repack", "-adq", "--window=0"], cwd=template, check=True)
+
+	def open_copy(folder: Path) -> AbstractContextManager[Path]:
+		# A nested copy starts from the scenario as it stands, including drafts.
+		return _test_grove(folder, template=template if py_bootstrap.GROVE_FOLDER_ROOT == source else None)
+
+	return open_copy
 
 
 @pytest.fixture
