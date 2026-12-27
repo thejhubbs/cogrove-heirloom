@@ -653,17 +653,16 @@ def _parse_path_token(
 def validate_concept_target(old_abs: Path) -> str | None:
 	if not old_abs.exists():
 		return f"target not found: {old_abs}"
-	cultivar_root = cultivar_py_module.find_cultivar_root(old_abs)
+	target = old_abs.resolve()
+	if target == py_bootstrap.GROVE_FOLDER_ROOT:
+		return f"rename the application via `@Rename a Grove`: {old_abs}"
+	cultivar_root = cultivar_py_module.find_cultivar_root(target)
 	if cultivar_root is None:
-		return (
-			"target is not below a `@Cultivar` root "
-			f"({py_bootstrap.CULTIVAR_INSTANCES}/<X>/): {old_abs}"
-		)
-	if old_abs.resolve() == cultivar_root.resolve():
-		return (
-			"target is the `@Folder` of the `@Cultivar` itself, not a `@Concept - Folder` "
-			f"-- rename the `@Cultivar` via `@Rename a Cultivar`: {old_abs}"
-		)
+		collector = py_bootstrap.GROVE_FOLDER_ROOT / py_lib_py_module.ARTIFACTS_COLLECTOR
+		if collector not in target.parents:
+			return f"target must be inside a `@Cultivar` or the application's `{collector.name}/`: {old_abs}"
+	elif target == cultivar_root.resolve():
+		return f"rename the `@Cultivar` via `@Rename a Cultivar`: {old_abs}"
 	if old_abs.is_dir():
 		promise_facet = old_abs / f"{old_abs.name}.mdai"
 		if not promise_facet.is_file():

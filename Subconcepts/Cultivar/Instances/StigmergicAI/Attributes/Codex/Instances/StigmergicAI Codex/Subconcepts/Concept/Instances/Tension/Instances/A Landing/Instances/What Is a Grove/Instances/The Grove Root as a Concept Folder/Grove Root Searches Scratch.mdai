@@ -23,7 +23,7 @@ We used disposable repositories populated from shared commits, local package cac
 ### The Application and Its Files
 
 - `System Probe Py Module.py` (168, 232). Lines 168–191 originally put the packages and direct root `.mdai` files through classification. The probe now also sees JSON named for the application and a `@Facet`, and files in the application's `Artifacts/`. Keep 232 to recognize the `@Instance` of `@Cultivar`. Lines 406–418 decide who owns each child.
-- `Concept Py Module.py` (345, 656). The name index and the probe now share `@Concept Py Module Wrapper - GROVE_FACET_EXTENSIONS` at the root. Line 656 explains a refusal from `@Rename a Concept`. The enclosing folder has its own `@Rename a Grove` procedure, including installed paths. The same refusal reaches a direct child.
+- `Concept Py Module.py` (345, 656). The name index and the probe now share `@Concept Py Module Wrapper - GROVE_FACET_EXTENSIONS` at the root. At 656 `@Rename a Concept` used to refuse a record in the application's own `Artifacts/`. It now accepts a `@Concept - Folder` there. The application and each package have separate rename procedures.
 - `Mdai Linter Py Module.py` (90). The restriction feeds the graph of `@Variant`s and checks on `@Concept Shell`s. The linter still reads the other files. We put a broken link in each of three stories and got all three findings. Revisit the graph if filing children directly on the application.
 - `Install Dependencies Py Module.py` (185, 875). The check at 185 still looks for files left at the old package addresses. At 875 the search for saved declarations now takes `*.mdai` files across the `@Grove`.
 - `Heading Hook Py Module.py` (104). The special search of one shared commit also requires the file stem to match its enclosing folder. Its only current caller is `@Grove Version Control` after a writeset. The ordinary reader uses the probe. The resolver never takes the path through 104.
@@ -114,6 +114,14 @@ We also started `pocket` from the earlier code. It took the snapshot and failed 
 
 The search for settings includes the root collector and those inside packages. It leaves `.cache/`, `node_modules/` and other worktrees alone. `@An Artifact Changes Shared Dependencies` asks a separate question about what a private declaration can change.
 
+### Changing the Name on a Setting
+
+At `b4b49d47` a rename of Early Table in Kitchen moved the file and its folder, updated the title and changed a link from a second record. The same call on Front Table in the application failed before the first move. It needed a `@Cultivar` above the record.
+
+After admitting folders inside the application's own `Artifacts/`, the two calls had the same effect. A draft on the linking record stopped the first move. A rename in `pocket` changed the editable files alone. Retirement listed the old name in the primary, the new name in `pocket` and the change to the link. The matching rename in the primary settled all three. The shared commit stayed the same.
+
+For a one-to-one setting try the name Supper Book Artifact. The record moved. The title in the Format block in `Recipe Book File Template.mdai` still said Recipe Book Artifact. We changed that title with the application files and tried setup again. It kept the eight copies already on order. The old path and its old commit still gave the original setting.
+
 ### A Child in Two Copies
 
 `@Concept Py Module Wrapper - path_to_concept` found `Workflows/Print Recipes/Print Recipes.mdai`. A link to its `@Skill` passed. The programmatic spelling `print_recipes` failed. No owner or hook came through the probe. We saw the same absence under `Subconcepts/`, `Attributes/`, `Variants/` and `Instances/` at the root. A sibling `@Narrative` and a freely named `@Scratch` both worked.
@@ -121,6 +129,16 @@ The search for settings includes the root collector and those inside packages. I
 Letting the probe classify paths below the known collectors brought the hooks through. In a linked copy called `pocket`, the application and its story still said Recipe Book. The direct children said their parent was `pocket`. A deeper child correctly named Binding. The direct `@Variant` had only its own name in the ancestry. The name index still missed the children.
 
 Keep the schema steps under `@Concept Standard - Record Path`. The packages all had `@Cultivar` as parent. Following `Attributes/Codex/Instances/` inside `@CoGrove` finds just `@CoGrove Codex`. Asking for every `@Instance` of `@Codex` also finds `@AIC Codex`.
+
+### Giving the Order a Name
+
+In a copy of `b4b49d47` we put a `@Skill` and its `@Skill Wrapper` beside `Recipe Book.mdai`. Both spellings of each name worked in the primary and in `pocket`. `@Assemble Files` returned the instructions. We ran the two commands as the `@Agent` filling the order, using the confirmed count from Banquet as the number of cards for Kitchen. A fourth guest saved on disk alone stayed out of the order. With a fixed argument, the Sunday job from the earlier trial could run unattended. This trial needed someone to supply the count.
+
+The first fast run found a use of Kitchen in this investigation's own card. Quoting the programmatic name of the command had been harmless until a package supplied it. Describing the order as two cards instead cleared the finding. Kitchen and Banquet each passed without declaring the other.
+
+We tried a `@Workflow` called Serve Supper under the application and under a package called Suppers. In the first case each `@Mdai` file came back unclaimed and `serve_supper_skill` failed. In the second all three files had Suppers as parent and passed all eight fast checks.
+
+In a disposable copy we then let the probe and name index see `.mdai` and `.json` in the other collectors. Both names, the role and the parent worked in both copies. `@Rename a Concept` still refused the `@Workflow`. A `@Variant` of Recipe Book still lacked the application in its chain. `@Stub Artifacts` refused `Workflows/Serve Supper/Artifacts/Serve Supper Artifact/Serve Supper Artifact.mdai`. A new file at that path in `pocket` was ignored by shared history and absent from the retirement comparison. We tried no removal.
 
 ### How Far a Name Gets
 

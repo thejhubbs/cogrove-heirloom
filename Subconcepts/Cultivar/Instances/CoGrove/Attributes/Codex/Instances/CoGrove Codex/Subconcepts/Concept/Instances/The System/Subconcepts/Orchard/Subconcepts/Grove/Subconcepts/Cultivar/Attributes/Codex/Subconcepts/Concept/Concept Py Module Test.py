@@ -265,9 +265,10 @@ def test_text_comes_back_as_it_was_when_no_name_changed() -> None:
 	assert concept_py_module.programmatic_rename(text, renames={}) == (text, 0)
 
 
-def test_a_rename_target_is_a_concept_folder_and_never_a_file(tmp_path, monkeypatch) -> None:
+@pytest.mark.parametrize("under", ["Subconcepts/Cultivar/Instances/P/Subconcepts", "Artifacts"])
+def test_a_rename_target_is_a_concept_folder_and_never_a_file(tmp_path, monkeypatch, under: str) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	collector = tmp_path / "Subconcepts/Cultivar/Instances/P/Subconcepts"
+	collector = tmp_path / under
 	folder = collector / "Thing"
 	folder.mkdir(parents=True)
 	promise_facet = folder / "Thing.mdai"
@@ -283,6 +284,22 @@ def test_a_rename_target_is_a_concept_folder_and_never_a_file(tmp_path, monkeypa
 		assert "sits bare in a `@Collector`" in concept_py_module.validate_concept_target(bare)
 	for inside in (promise_facet, facet):
 		assert "rename that folder" in concept_py_module.validate_concept_target(inside)
+
+
+def test_the_application_and_the_package_have_their_own_renames(tmp_path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	package = tmp_path / py_bootstrap.CULTIVAR_INSTANCES / "Shop"
+	package.mkdir(parents=True)
+	assert "`@Rename a Grove`" in concept_py_module.validate_concept_target(tmp_path)
+	assert "`@Rename a Cultivar`" in concept_py_module.validate_concept_target(package)
+
+
+def test_the_collector_and_a_cached_copy_are_out_of_reach(tmp_path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	for folder in (tmp_path / "Artifacts", tmp_path / ".cache/artifact-snapshot/Artifacts/Thing"):
+		folder.mkdir(parents=True, exist_ok=True)
+		(folder / f"{folder.name}.mdai").write_text("x", encoding="utf-8")
+		assert concept_py_module.validate_concept_target(folder) is not None
 
 
 def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, monkeypatch) -> None:

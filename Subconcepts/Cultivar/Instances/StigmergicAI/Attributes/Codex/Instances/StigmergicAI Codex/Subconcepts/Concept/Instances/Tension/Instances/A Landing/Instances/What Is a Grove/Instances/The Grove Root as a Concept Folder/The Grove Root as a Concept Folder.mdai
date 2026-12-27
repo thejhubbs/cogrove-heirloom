@@ -8,7 +8,7 @@ What does a tool miss when it looks for the work of a `@Concept` only inside a `
 
 ### Researched Status
 
-Settings and command discovery reproduced
+Setup, names and execution tested
 
 ### Understanding Status
 
@@ -16,15 +16,15 @@ Each reader chooses its own files
 
 ### Plan Status
 
-Waiting for an application workflow
+Direct children deferred
 
 ### Work Status
 
-Dependencies, seed data and settings working
+Requirements, seed data and settings working
 
 ### Status Holds Until
 
-The reviewing `@Agent` would wait for a `@Workflow` that needs to belong to the application. One Sunday order worked with a schedule on Recipe Book and a command in Kitchen. What happens when the order needs two packages that should stay independent?
+The reviewing `@Agent` would wait for work that needs its own name directly under the application. Recipe Book filled a Sunday order using two independent packages. A separate `@Workflow` worked in a `@Cultivar` made for this book. What would either arrangement prevent an author from doing?
 
 ---
 
@@ -64,7 +64,9 @@ The JSON example in `@GroveDb Seed Data` works at the root. In a `@Work Grove` c
 
 A `@File Template` on Recipe Book can give it the one-to-one `@Artifact` in `@Artifact Standard - Naming Convention`. `@Stub Artifacts` creates it once. A change reaches `@Artifact History` in the `@Grove - Primary` and a `@Work Grove` can refresh its copy.
 
-In `pocket` the author had written five copies. The primary had committed four. After refresh the author still saw five and `@System Probe` read four. `@Retire a Work Grove` caught the difference and waited for the agreed setting to reach its own history.
+In `pocket` an author changed the order to five copies. The `@Grove - Primary` had committed four. After refresh the author still saw five and `@System Probe` read four. `@Retire a Work Grove` caught the difference and waited for the agreed setting to reach its own history.
+
+`@Rename a Concept` can rename a record in this collector and update a link from another record. `@Rename a Grove Skill - The Steps - Inside the Grove` covers the case where the setting carries the application's name.
 
 ---
 
@@ -72,19 +74,23 @@ In `pocket` the author had written five copies. The primary had committed four. 
 
 ### An Order for Sunday
 
-In test copies of `5a0d3a5d` we put a `@Cron Schedule` beside `Recipe Book.mdai`. `@GroveCron Tick Py Module Wrapper - discover_schedules` found the Sunday order for `print_recipes_py_script --copies 2` in each copy.
+In test copies of `5a0d3a5d` we put a `@Cron Schedule` beside `Recipe Book.mdai`. `@GroveCron Tick Py Module Wrapper - discover_schedules` found the Sunday order for two recipe cards in each copy.
 
 With the Print Recipes `@Workflow` under Recipes in Kitchen, one `@GroveCron Tick` succeeded and the command returned “Pea soup” twice. Under `Workflows/Print Recipes/` at the root, the files went unclaimed and `@Py CLI` knew no such command. With the module in Kitchen, running `Recipe Book Py Script.py` by filename worked. Giving it an `@Asset` row still left the Sunday job without a command.
 
-The reviewing `@Agent` would keep the printer in Kitchen and the Sunday order on Recipe Book. Another book can take the printer without taking the order. `@What Is a Grove` asks what comes along when planting from Recipe Book.
+### One Card Per Guest
 
-Suppose Recipe Book prints one copy per guest. If Kitchen imports a guest list from another `@Cultivar`, every book taking Kitchen needs both packages. Where could Recipe Book count its guests?
+In a second trial `Recipe Book Skill.mdai` asked the `@Agent` to size the order. Banquet counted the confirmed guests. Kitchen prepared the cards. The `@Grove - Primary` got three cards and `pocket` got two, each according to its own snapshot. Each package could still travel on its own. The `@Agent` passed the count from one command to the other. A `@Cron Schedule` takes arguments written in advance.
+
+We gave the procedure a name of its own. Under `Workflows/Serve Supper/` at the root, a reader could open Serve Supper Skill by name. The programmatic name failed. `@System Probe` found all three files without an owner. In Suppers, a `@Cultivar` for this book under `@Grove Standard - Hierarchy - Content`, the same three files had names and an owner.
+
+If the next book takes Kitchen but fills a different order, which part of Serve Supper would it want? `@What Is a Grove` asks what travels when planting from Recipe Book.
 
 ---
 
 ## Plan
 
-Try the guest list first as instructions for the person filling the order. Can a `@Skill` on Recipe Book use the count from one package and the printer from the other? If the work calls for a separate `@Workflow`, check its name, parent and hooks before deciding where its code runs.
+Keep the order on Recipe Book while one `@Skill` or `@Cron Schedule` suffices. For a separately named procedure try the `@Cultivar` that owns the work. Revisit direct children if these choices put a requirement on another application that has no use for it.
 
 `@Grove Root Searches Scratch` gives the inventory, the trials and what to check before changing each reader.
 
@@ -98,4 +104,6 @@ In the import trial the committed copy already held `Recipe Book Py Module.py`. 
 
 In a trial that admitted ordinary source names at the root, every fast check passed on a `@Py Module` that failed to import. Default test discovery skipped its `@Py Module Test`. Run the test by name.
 
-For a direct child in `pocket`, check the parent too. A trial that let the probe look inside `Workflows/` gave Print Recipes to `pocket`. Its parent in that copy would still be Recipe Book.
+### What Becomes of a Setting
+
+When trying a direct child, give Serve Supper a `@File Template` for its own `@Artifact`. In a trial that widened the probe and the name index, the parent in `pocket` was correctly Recipe Book. Setup still refused the setting. `@Retire a Work Grove` listed no difference for the only draft. We stopped before removal.

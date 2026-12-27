@@ -24,7 +24,7 @@ The `@Concept` to rename. Each call of `@Rename a Concept Py Script Wrapper` tak
 
 #### Values
 
-Any `@Concept` in the `@Cultivar - Ecosystem`.
+A `@Concept` inside a `@Cultivar` or inside the application's own `Artifacts/`. For the enclosing folders use `@Rename a Cultivar Skill Wrapper` or `@Rename a Grove Skill Wrapper`.
 
 ### New Name
 
