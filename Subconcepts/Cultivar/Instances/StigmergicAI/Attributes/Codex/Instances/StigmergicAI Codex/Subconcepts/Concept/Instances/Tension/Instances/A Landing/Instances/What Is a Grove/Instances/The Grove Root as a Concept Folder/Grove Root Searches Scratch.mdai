@@ -8,7 +8,7 @@
 
 ## How to Read This Survey
 
-For `@The Grove Root as a Concept Folder`, start with what the caller is trying to find. A package has a particular address. A declaration can belong to the application. A file can have the right owner and still be invisible to the tool that runs it.
+For `@What a Grove Can Carry Directly`, start with what the caller is trying to find. A package has a particular address. A declaration can belong to the application. A file can have the right owner and still be invisible to the tool that runs it.
 
 All line numbers refer to `e8250903`. We searched the 1,471 shared files in that commit for `Cultivar/Instances` and `CULTIVAR_INSTANCES` without regard to case. We also looked for paths built from pieces, followed the callers of the path helpers and checked what happens when a record has no `cultivar`. The direct matches were 40 lines in 24 code and configuration files, 141 in 45 test files and 25 in 16 `@Mdai` files. The inventory below accounts for the 24. Seven further lines build the path from parts in `Cultivar Ts Module Test.ts`, already counted among the test files.
 
