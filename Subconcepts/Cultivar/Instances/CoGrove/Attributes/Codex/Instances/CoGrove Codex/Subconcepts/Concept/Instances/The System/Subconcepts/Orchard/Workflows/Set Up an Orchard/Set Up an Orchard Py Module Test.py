@@ -85,6 +85,37 @@ def test_without_a_charter_and_after_a_failed_first_commit(home: Path, monkeypat
 	assert not orchard_py_module.charter_path(home).exists()
 
 
+def test_a_retry_keeps_the_part_already_written(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	root = _clone(orchard_py_module.heirloom_folder(home))
+	open_path = Path.open
+
+	def interrupted(path: Path, *args, **kwargs):
+		if path == home / "AGENTS.md":
+			raise OSError("interrupted")
+		return open_path(path, *args, **kwargs)
+
+	with monkeypatch.context() as changes:
+		changes.setattr(Path, "open", interrupted)
+		with pytest.raises(OSError, match="interrupted"):
+			set_up_an_orchard_py_module.start(root=root)
+	assert not (home / ".git").exists()
+	ignore = home / ".gitignore"
+	before = ignore.stat()
+	assert set_up_an_orchard_py_module.start(root=root)["created"]
+	assert ignore.stat().st_ino == before.st_ino and ignore.stat().st_mtime_ns == before.st_mtime_ns
+	assert _git("status", "--porcelain", root=home) == ""
+	assert _git("rev-list", "--count", "HEAD", root=home) == "1"
+
+
+@pytest.mark.parametrize("name", ["Heirloom Grove", "One  Two", "My_Desk", "Empty "])
+def test_an_unsuitable_name_leaves_the_home_untouched(home: Path, name: str) -> None:
+	home = home.with_name(name)
+	root = _clone(orchard_py_module.heirloom_folder(home))
+	with pytest.raises(ValueError, match="own name"):
+		set_up_an_orchard_py_module.start(root=root)
+	assert list(home.iterdir()) == [root.parent]
+
+
 @pytest.mark.parametrize("kind", ["working", "standalone", "dev"])
 def test_only_a_serving_clone_can_start_a_home(home: Path, kind: str) -> None:
 	root = _clone({
