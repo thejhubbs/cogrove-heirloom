@@ -38,8 +38,10 @@ When a card makes the first use of another `@Cultivar` under `@Cultivar - Uses`,
 
 ## Through a `@Landing` and a `@Release`
 
-When implementation starts, the card goes under `@0 Landing`. Where only part of a question is ready, a child can carry that part through on its own. Where a move separates a child from its parent, the cards name one another so a reader can still follow the investigation. Each change of home goes through `@Move Files`.
+When implementation starts, the card goes under `@0 Landing`. A child can carry one part of the work while the parent stays open. If a move separates the two, the cards name one another so a reader can still follow the investigation. Each change of home goes through `@Move Files`.
 
 A settled card in either group stays for review. Its `@Tension File Template - Format - Overview - Work Status` says Settled and its checks show how to tell the change worked. The concern is open again if the evidence no longer holds.
 
-Once the work lands, the cards for that work go together under `@1 Release`. Once the work is released, the settled cards can go. Any question still open goes back where a reader can pursue it. A recommendation alone leaves the cards in place.
+Once the work lands, the cards for that work go together under `@1 Release`. Once the work is released, the settled cards can go. Any question still open goes back where a reader can pursue it.
+
+A recommendation on a group card names the work it covers and leaves the cards in place. The recommendation comes off when the work goes through or the grounds for it no longer hold.

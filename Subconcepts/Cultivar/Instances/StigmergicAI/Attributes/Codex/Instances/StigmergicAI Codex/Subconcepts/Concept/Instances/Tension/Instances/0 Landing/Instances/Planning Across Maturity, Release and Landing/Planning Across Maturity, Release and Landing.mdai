@@ -8,7 +8,7 @@ How can someone choosing the next `@Landing` tell whether it brings a worthwhile
 
 ### Researched Status
 
-One example and an Alpha trial to run
+Successive readers tried before a `@Landing`
 
 ### Understanding Status
 
@@ -24,7 +24,7 @@ Trying the changes to `@Tend a Grove`
 
 ### Status Holds Until
 
-Watch a reader choose between another change and a trial of the work so far. Can `@The User` judge the recommendation without having followed each pass?
+Try the next pass after the work lands. Can `@The User` judge what to release without having followed each pass?
 
 ---
 
@@ -118,8 +118,14 @@ Give successive readers `@Tend a Grove Skill` alone. Let each start with the wor
 
 When a child has an answer and its parent still has work, can a reader take the child through a `@Landing` and still find what the parent needs? Can the next reader tell a recommendation from a decision and a decision from what actually landed?
 
+### When the Work Keeps Moving
+
+In a `@Trial Work Grove` planted at `d347f076`, a reader recommended a `@Landing` and the next reader took up `@Investigate Test Speeds`. On the `@Dev Branch`, later commits would go into the same `@Staging Changeset`. Which changes would give a reader reason to reconsider the recommendation?
+
+In another trial, we gave a reader the earlier account in `@AIC Digest` that a settled card disappears. The reader corrected the account, checked the copy in `@Prepare an Agent` and kept the settled child under `@0 Landing`. The links between the child and its open parent worked in both directions. Would they still help someone judging a `@Release`?
+
 ### With an Aim
 
 Try the library's choice at `@Grove Maturity - Alpha` and again at `@Grove Maturity - Beta`. Then hold the stage steady and change the aim of the `@Release`. Which decision changes?
 
-Suggests a `@Charter` for each and an order of precedence. Try a case where the aims disagree. What would each `@Charter` have to say to help? Which choices still belong to `@The User`?
+Try a case where the aims disagree. Would a `@Charter` for each tell a reader which aim takes precedence? Which choices still belong to `@The User`?
