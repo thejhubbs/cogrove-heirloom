@@ -1,3 +1,11 @@
 # 0 Landing
 
+What can someone try, learn or use if we land the work so far?
+
 ---
+
+## Checks
+
+Compare the cards here with the whole `@Staging Changeset`. Try what the changes let someone do together. What would still get in their way?
+
+Would another change make the trial more telling, or would we learn more by landing what we have? If the work is ready, give the `@Landing` a title and show `@The User` how to try it.
