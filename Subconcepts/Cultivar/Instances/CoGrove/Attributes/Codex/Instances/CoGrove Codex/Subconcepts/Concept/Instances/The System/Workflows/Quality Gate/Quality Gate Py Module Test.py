@@ -307,10 +307,11 @@ def test_lint_and_the_gate_resolve_the_same_heading_with_a_draft_open(test_grove
 	def problems() -> list[str]:
 		return [item["code"] for item in mdai_linter_py_module.lint_ecosystem()["findings_by_path"].get(writer.name, [])]
 
-	assert problems() == ["concept-reference-heading-missing"]
+	before = problems()
+	assert before == ["concept-reference-heading-missing"]
 	report = quality_gate_py_module.run(tier="fast", gate="Mdai Gate")
 	assert report["commit"] == chosen and report["artifact_commit"] is None
-	assert [item["code"] for item in report["findings"] if item["path"] == writer.name] == problems()
+	assert [item["code"] for item in report["findings"] if item["path"] == writer.name] == before
 	version_control_py_module.commit_paths([target.name], message="File the chapter")
 	target.unlink()
 	assert problems() == []

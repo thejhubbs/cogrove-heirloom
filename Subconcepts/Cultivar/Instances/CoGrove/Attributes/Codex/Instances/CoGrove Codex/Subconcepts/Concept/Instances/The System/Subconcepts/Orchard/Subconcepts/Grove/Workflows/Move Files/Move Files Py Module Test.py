@@ -49,13 +49,9 @@ import version_control_worktree_py_module
 # ---------------------------------------------------------------------------
 
 # The shop is in the copy as Staging lists it, and a file of it moves.
-def test_the_shop_is_staged_and_a_file_of_it_moves(fresh_shop: Path) -> None:
-	assert _tracked(fresh_shop) == sorted(_SHOP)
-	(fresh_shop / "Subconcepts/Customer Complaints").mkdir()
-	payload = move_files_py_module.perform_move(
-		old_path=_at("Customer Complaints.mdai"),
-		new_path=_at("Subconcepts/Customer Complaints/Customer Complaints.mdai"),
-	)
+def test_the_shop_is_staged_and_a_file_of_it_moves(shop: Path, complaints_move: tuple[Path, dict]) -> None:
+	assert _tracked(shop) == sorted(_SHOP)
+	_, payload = complaints_move
 	assert payload["committed"]
 
 
@@ -69,27 +65,19 @@ def test_the_shop_is_staged_and_a_file_of_it_moves(fresh_shop: Path) -> None:
 
 
 # ...Customer Complaints, out of the shop's root and into a folder made for it.
-def test_a_moved_file_is_committed_at_its_new_path(fresh_shop: Path) -> None:
-	(fresh_shop / "Subconcepts/Customer Complaints").mkdir()
-	payload = move_files_py_module.perform_move(
-		old_path=_at("Customer Complaints.mdai"),
-		new_path=_at("Subconcepts/Customer Complaints/Customer Complaints.mdai"),
-	)
-	assert not (fresh_shop / "Customer Complaints.mdai").exists()
-	moved = fresh_shop / "Subconcepts/Customer Complaints/Customer Complaints.mdai"
+def test_a_moved_file_is_committed_at_its_new_path(complaints_move: tuple[Path, dict]) -> None:
+	root, payload = complaints_move
+	assert not (root / "Customer Complaints.mdai").exists()
+	moved = root / "Subconcepts/Customer Complaints/Customer Complaints.mdai"
 	assert _text(moved) == _SHOP["Customer Complaints.mdai"]
-	assert _last_commit(fresh_shop) == f"{payload['committed']} @Move Files: @Customer Complaints\n"
-	assert _uncommitted(fresh_shop) == ""
+	assert _last_commit(root) == f"{payload['committed']} @Move Files: @Customer Complaints\n"
+	assert _uncommitted(root) == ""
 
 
 #     ...And its name did not change, so nothing that names it is rewritten, and the statistics say so.
-def test_a_move_that_keeps_the_files_name_rewrites_nothing(fresh_shop: Path) -> None:
-	(fresh_shop / "Subconcepts/Customer Complaints").mkdir()
-	payload = move_files_py_module.perform_move(
-		old_path=_at("Customer Complaints.mdai"),
-		new_path=_at("Subconcepts/Customer Complaints/Customer Complaints.mdai"),
-	)
-	assert _text(fresh_shop / "Gadget Shop.mdai") == _SHOP["Gadget Shop.mdai"]
+def test_a_move_that_keeps_the_files_name_rewrites_nothing(complaints_move: tuple[Path, dict]) -> None:
+	root, payload = complaints_move
+	assert _text(root / "Gadget Shop.mdai") == _SHOP["Gadget Shop.mdai"]
 	assert payload == {
 		"old_path": _at("Customer Complaints.mdai"),
 		"new_path": _at("Subconcepts/Customer Complaints/Customer Complaints.mdai"),
@@ -101,7 +89,7 @@ def test_a_move_that_keeps_the_files_name_rewrites_nothing(fresh_shop: Path) -> 
 		"asset_rewrites": {},
 		"total_asset_rows_rewritten": 0,
 		"h1_rewritten": False,
-		"committed": version_control_py_module.current_commit(root=_grove(fresh_shop)),
+		"committed": version_control_py_module.current_commit(root=_grove(root)),
 	}
 
 
@@ -1060,6 +1048,19 @@ def shop(open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> Iterator[
 @pytest.fixture
 def fresh_shop(shop: Path, test_grove: Path) -> Path:
 	return test_grove / _SHOP_ROOT
+
+
+# The tests that inspect the move of Customer Complaints read the same result.
+@pytest.fixture(scope="module")
+def complaints_move(shop: Path, open_test_grove, tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict]:
+	with open_test_grove(tmp_path_factory.mktemp("complaints")) as grove:
+		root = grove / _SHOP_ROOT
+		(root / "Subconcepts/Customer Complaints").mkdir()
+		payload = move_files_py_module.perform_move(
+			old_path=_at("Customer Complaints.mdai"),
+			new_path=_at("Subconcepts/Customer Complaints/Customer Complaints.mdai"),
+		)
+	return root, payload
 
 
 # The `@Workflow` renamed once, in a copy of its own, for each test that reads
