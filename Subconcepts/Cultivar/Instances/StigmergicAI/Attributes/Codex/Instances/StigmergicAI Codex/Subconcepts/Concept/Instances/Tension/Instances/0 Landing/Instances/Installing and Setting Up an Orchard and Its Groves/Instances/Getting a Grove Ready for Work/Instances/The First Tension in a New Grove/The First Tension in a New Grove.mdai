@@ -16,11 +16,11 @@ The inherited cards can occupy the whole first pass.
 
 ### Plan Status
 
-Try writing the first card while the owner is present.
+Kickstart the work during `@Set Up a Grove`.
 
 ### Work Status
 
-Open under `@What the Next Grove Is For`. Applies to new applications.
+Part of `@Getting a Grove Ready for Work` on a new application.
 
 ### Status Holds Until
 
@@ -34,7 +34,7 @@ A new `@Grove` can inherit the understanding of its source and make its own most
 
 ### Decision
 
-`@The User` sees getting that first card started as part of setup.
+`@The User` assigned kickstarting `@Tension`s to `@Set Up a Grove`. The interview in `@What the Next Grove Is For` gives it the owner’s intent.
 
 ---
 
@@ -56,13 +56,13 @@ We planted a trial application and called `@Tend a Grove Skill` three times in f
 
 In a trial version the `@Skill` first considered where the work fell furthest short of what the application promised. All three readers opened a card for the application. In another trial the `@Agent` that planted it wrote the first card while the owner was there to say what mattered. Those trials tell us who wrote a card. They leave open what the next reader would do with it. Today `@Tend a Grove Skill - The Steps - Choose One Card` chooses among open cards and can leave the work as it stands.
 
-When the owner describes several real gaps without ranking them, should setup help them settle which to tackle first, or record the gaps and leave the choice to `@Tend a Grove`?
+The owner can care about several gaps without ranking them. A reader needs to be able to tell a priority the owner named from a judgment made later by an `@Agent`.
 
 ---
 
 ## Plan
 
-While drafting the application under `@Create a Grove Skill - The Steps - Plan a New Application`, notice what the owner already expects to be able to do. After planting, compare that expectation with the actual work and the inherited cards.
+While drafting the application under `@Create a Grove Skill - The Steps - Plan a New Application`, notice what the owner already expects to be able to do. During `@Set Up a Grove Skill` in the new application, compare that expectation with the actual work and the inherited cards.
 
 Where the gap is clear, use `@Create a Tension Skill` in the new `@Grove`. Build on an existing card when it fits. Keep the owner's words distinct from what the `@Agent` inferred. Apply `@Tension Standard - Filing Threshold` when someone is simply exploring.
 

@@ -16,21 +16,25 @@ The package check and the decision to serve a page happen at different times.
 
 ### Plan Status
 
-Try making the package follow the choice to host.
+Revisit the package requirement at `@Grove Maturity - Beta`.
 
 ### Work Status
 
-Open under `@Starting an Orchard From the Heirloom`. Setup with hosting can proceed.
+Deferred to `@B Beta Maturity`. The `@Grove Maturity - Alpha` install keeps the shared package requirement.
 
 ### Status Holds Until
 
-Compare installation without hosting with enabling it later on the same `@Machine`.
+At `@Grove Maturity - Beta`, compare an install without hosting with enabling it later on the same `@Machine`.
 
 ---
 
 ## Missing `@Promise`
 
 Someone can decide what to run on their computer before installation commits them to it.
+
+### Decision
+
+`@The User` puts customizing the installation when someone declines a feature in `@Grove Maturity - Beta`. `@Starting an Orchard From the Heirloom` can proceed with the standard packages. Agreement to install a package still leaves the choice of what to serve with the owner.
 
 ---
 

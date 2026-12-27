@@ -86,7 +86,7 @@ Reduce the root instructions under `@Orchard Standard - Instruction File` to fin
 
 Run `@Install a Grove Skill` in the serving folder, starting from `@Py CLI - Before Installation`. Keep the agreed channel. Use `@Set Up a Grove Skill` there for the choices that apply. Keep its settings in `@Artifact History`. Use `@Quality Gate Py Script Wrapper` to check the shared work there. Report any source fix for a working copy and keep the serving commit on its chosen channel.
 
-For hosting, use `@Install a GroveHost Machine Entry Point Skill` with its checks before and after administrator work. Follow `@Web Builder - Takes Part in Grove Setup` to declare the directory and verify the page. `@When a Web Server Is Needed` covers the case where the owner wants to wait.
+For hosting, use `@Install a GroveHost Machine Entry Point Skill` with its checks before and after administrator work. Follow `@Web Builder - Takes Part in Grove Setup` to declare the directory and verify the page. The shared package stays in the standard install. `@When a Web Server Is Needed` is deferred to `@Grove Maturity - Beta`.
 
 Finish with `@Set Up a Grove Skill - The Steps - Final Check`. Carry a request to develop the `@Heirloom` into `@What the Next Grove Is For` once, even if the setup section for `@Orchard` also reaches it. Otherwise the computer can be ready with no working copy.
 

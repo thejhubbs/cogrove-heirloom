@@ -76,15 +76,15 @@ Both published READMEs tell an `@Agent` to help install `@Git` if needed, clone 
 
 ### Machine Installation
 
-`@Starting an Orchard From the Heirloom` creates the local home, puts the serving copy in its final place and verifies what the person chose. Someone with no application in mind can finish here. `@When a Web Server Is Needed` takes up the case of someone who wants to skip hosting.
+`@Starting an Orchard From the Heirloom` creates the local home, puts the serving copy in its final place and verifies what the person chose. Someone with no application in mind can finish here. `@The User` put the package choice in `@When a Web Server Is Needed` under `@B Beta Maturity`.
 
 ### Grove Interview
 
-`@What the Next Grove Is For` picks up the person's idea or repository link and settles what remains for that application. Start here when adding another `@Grove`. `@The First Tension in a New Grove` carries the owner's priorities into a new application.
+`@What the Next Grove Is For` picks up the person's idea or repository link and settles what remains for that application. Start here when adding another `@Grove`.
 
 ### Grove Installation
 
-`@Getting a Grove Ready for Work` plants, clones or resumes only as needed. `@Where the Next Edit Will Go` checks what the person can actually open and use. Someone who only wants to check a copy can start with that final check.
+`@Getting a Grove Ready for Work` plants, clones or resumes only as needed. `@Set Up a Grove` takes up `@The First Tension in a New Grove` for a new application. `@Where the Next Edit Will Go` checks what the person can actually open and use. Someone who only wants to check a copy can start with that final check.
 
 ### Where to Begin Development
 
