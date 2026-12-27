@@ -18,31 +18,21 @@ Give this `@Grove` the kind of attention it most needs now. Take one pass, or le
 
 ## Preparation
 
-Read the application files under `@Grove Standard - Named Files`. What do the people this `@Grove` serves need from it at its present `@Grove Maturity`? Look at what has changed since the work last had attention. Consider any direction `@The User` has given.
+Read the application files under `@Grove Standard - Named Files`. What do the people this `@Grove` serves need from it at its present `@Grove Maturity`? Consider any direction `@The User` has given. Look at what has changed since the last pass and what is underway now.
 
 ---
 
 ## The Steps
 
-### Choose the Work
-
-What would someone gain from a pass now? Weigh that against what would have to wait. An earlier recommendation can stand while its grounds hold.
-
 ### Take One Pass
 
-Choose one kind of work. Stop with the result of that pass.
+What would someone gain from a pass now? If nothing warrants one, leave the work as it stands and say why.
 
-#### Where the Cards Stand
-
-If a `@Landing` or `@Release` has left the cards behind, bring them into line with `@Version Control - History` under `@Tension Standard - Through a Landing and a Release`. Use `@Close a Tension Skill` for a settled card once its change has been released.
+Choose one kind of attention that lets the people already using, changing or tending the `@Grove` carry on. Stop with the result of that pass.
 
 #### What the `@Grove` Remembers
 
-Use `@Review Tensions for Direction Skill` to choose a card. If it names one, run `@Review a Tension Skill` once on that card. If none warrants attention, leave the work as it stands.
-
-#### What the Work Adds Up To
-
-Use `@Review the Case for a Landing Skill` for work that could land together or `@Review the Case for a Release Skill` for what has already landed. Leave both decisions to `@The User`.
+The usual choice is `@Review Tensions for Direction Skill`. Use it to build on what earlier readers have learned.
 
 #### What the Work May Have Missed
 
@@ -50,7 +40,7 @@ Use `@Review a Grove Skill` to judge this application against its purpose. Use `
 
 #### What Has Changed Elsewhere
 
-Where an update could matter here, find out what it would bring. Under `@Sync a Grove - When The User Chooses`, leave the decision to take it to `@The User`.
+Where an update could matter here, find out what it would bring. For an update from the source of this `@Grove`, use `--preview` with `@Sync a Grove Py Script Wrapper`. Under `@Sync a Grove - When The User Chooses`, leave the decision to take it to `@The User`.
 
 ---
 

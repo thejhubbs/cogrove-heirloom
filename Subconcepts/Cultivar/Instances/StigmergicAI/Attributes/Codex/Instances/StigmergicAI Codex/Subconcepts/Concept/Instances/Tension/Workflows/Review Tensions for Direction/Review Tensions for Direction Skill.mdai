@@ -12,7 +12,7 @@
 
 ## Goal
 
-Choose the one open `@Tension` most worth taking up now, if any. Leave the work on it to `@Review a Tension`.
+Use what the `@Grove` remembers to decide whether a pass is worthwhile now. If so, choose one and take it.
 
 ---
 
@@ -22,7 +22,7 @@ Read the application files under `@Grove Standard - Named Files`. What should th
 
 Read `@Tension` and `@Tension Standard`. Look through the cards at every depth. In the `@System Probe - Record`s for `@StigmergicAI`, follow `parent_concept` from `@Tension` to its children and theirs. A group without a `@Mdai Definition` can still have children.
 
-An open card under `@0 Landing` or `@1 Release` can still need a pass. Leave the question of whether to land or release the work as a whole to `@Review the Case for a Landing` or `@Review the Case for a Release`.
+Compare `@0 Landing` and `@1 Release` with `@Version Control - History`. An open card in either group can still need a pass.
 
 ---
 
@@ -30,19 +30,31 @@ An open card under `@0 Landing` or `@1 Release` can still need a pass. Leave the
 
 ### Weigh the Candidates
 
-Check the strongest candidates against the work itself. Where a card gives a reason to wait, find out whether it still holds. What would someone gain from another pass? Use `@Orchestrate a Review Digest - Judging the Work` to weigh that gain against what would have to wait.
+Check the strongest candidates against the work itself. Where a card gives a reason to wait, find out whether it still holds. An earlier recommendation can stand while its grounds hold.
 
-### Name the Card
+What would someone gain from another pass? Use `@Orchestrate a Review Digest - Judging the Work` to weigh that gain against what would have to wait. If nothing warrants a pass, leave the work as it stands, say why and stop.
 
-Choose the card where the next reader can best take up the concern. A child can be ready while its parent waits. What the children have learned together can also give a reader reason to return to the parent.
+### Take One Pass
 
-Leave the cards as you found them. If nothing warrants a pass, say why and stop.
+Choose one of the following and stop with its result. Leave the next pass to another `@Agent`.
+
+#### One Concern
+
+Use `@Review a Tension Skill` once on the card where you can best take up the concern. A child can be ready while its parent waits. What the children have learned together can also give you reason to return to the parent.
+
+#### What the Work Adds Up To
+
+Use `@Review the Case for a Landing Skill` for work that could land together or `@Review the Case for a Release Skill` for what has already landed. Leave both decisions to `@The User`.
+
+#### Where the Cards Stand
+
+If a `@Landing` or `@Release` has left the cards behind, bring them into line with `@Version Control - History` under `@Tension Standard - Through a Landing and a Release`. Use `@Close a Tension Skill` for a settled card once its change has been released.
 
 ---
 
 ## Completeness Condition
 
-A reader can tell why this concern deserves attention now, or why the open work can wait. The reader who takes it up can still judge where to begin.
+A reader can tell why this pass mattered now and what it settled, or why the work could wait. The next reader can find what remains open and tell which choices still belong to `@The User`.
 
 ---
 
@@ -50,4 +62,4 @@ A reader can tell why this concern deserves attention now, or why the open work 
 
 `@AI Chat - Report`
 
-Give the `@Concept Reference` of the chosen card and the grounds for the choice, or say why none was chosen.
+Point to the work that informed the choice and say what came of it.
