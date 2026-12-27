@@ -2,12 +2,24 @@
 
 ---
 
-## A Request in Plain Words
+## Where to Begin
 
-`@Open the Tensions Channel Skill Wrapper` takes a request in `@The User`'s own words. Even a suggestion for a new tool can belong on an existing card about the work it would improve.
+`@Tend the Tensions Tick Skill Wrapper` gives the `@Grove` a pass when nobody has named a task. `@Open the Tensions Channel Skill Wrapper` starts with what `@The User` wants to discuss.
+
+---
+
+## An Independent Review
+
+`@Orchestrate a Review Skill Wrapper` brings in a fresh reader and weighs the findings against the work.
 
 ---
 
 ## Taking Up the Work
 
-`@Orchestrate Tensions Skill Wrapper` chooses and carries out one pass on a concern or on the work as a whole. With a card already chosen, `@Review a Tension Skill Wrapper` takes one pass on it.
+`@Orchestrate Tensions Skill Wrapper` chooses and carries out a pass on a concern or on the work as a whole. `@Review the Case for a Landing Skill Wrapper` weighs what could land together. `@Review the Case for a Release Skill Wrapper` weighs what has already landed.
+
+### One Concern
+
+`@Review a Tension Skill Wrapper` takes one pass on a chosen card.
+
+`@Create a Tension Skill Wrapper` keeps a finding on a new or existing card. `@Investigate a Tension Skill Wrapper` pursues one stage of an open question. `@Close a Tension Skill Wrapper` checks whether the concern is settled and whether the card can go.

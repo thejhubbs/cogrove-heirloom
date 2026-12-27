@@ -17,7 +17,7 @@ Request: <Request>
 
 #### Description
 
-What `@The User` asked for, including any ideas they offered about how to get there.
+What `@The User` wants to talk about, in their own words.
 
 #### Required
 
@@ -29,13 +29,13 @@ Prose.
 
 ## Goal
 
-Find where to take up the request, even if the first idea for meeting it changes.
+Work out with `@The User` what deserves attention and how far they want to take it.
 
 ---
 
 ## Preparation
 
-Read the request in context. What would `@The User` be able to do if it were met?
+Read what `@The User` brought up in context. What led them to raise it now?
 
 ---
 
@@ -43,15 +43,17 @@ Read the request in context. What would `@The User` be able to do if it were met
 
 ### Find Where to Begin
 
-Follow the request into the work. See how far the `@Grove` can already take it. Keep a suggestion distinct from a choice `@The User` has made.
+Follow the concern into the work together. Keep a suggestion distinct from a choice `@The User` has made. If the discussion is enough, leave the work as it stands and stop.
 
-Use `@Create a Tension Skill` for what remains unsettled. Where the request calls for taking a card further, use `@Review a Tension Skill`.
+For an independent look at the work, use `@Orchestrate a Review Skill` with the review that fits the question. Where the conversation gives the open work a new direction, use `@Orchestrate Tensions Skill` in light of what `@The User` has decided.
+
+Use `@Create a Tension Skill` for a finding that needs a home. Where `@The User` wants to take a particular card further, use `@Review a Tension Skill` on that card.
 
 ---
 
 ## Completeness Condition
 
-`@The User` can tell where the work starts and why, without having to name a `@Concept` or choose a `@Workflow`.
+`@The User` can tell what was decided, what remains open and where any work belongs, without having to name a `@Concept` or choose a `@Workflow`.
 
 ---
 

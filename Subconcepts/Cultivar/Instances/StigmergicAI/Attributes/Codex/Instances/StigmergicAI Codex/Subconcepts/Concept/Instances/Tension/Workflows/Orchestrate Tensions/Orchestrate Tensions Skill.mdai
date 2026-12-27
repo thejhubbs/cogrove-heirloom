@@ -18,7 +18,7 @@ Use what the `@Grove` remembers to decide whether a pass is worthwhile now. If s
 
 ## Preparation
 
-Read the application files under `@Grove Standard - Named Files`. What should the people this `@Grove` serves be able to count on at its present `@Grove Maturity`? Consider any direction `@The User` has given for the next `@Landing` or `@Release`.
+Read the application files under `@Grove Standard - Named Files`. What should the people this `@Grove` serves be able to count on at its present `@Grove Maturity`? Consider any direction `@The User` has given, including what they want from the next `@Landing` or `@Release`.
 
 Read `@Tension` and `@Tension Standard`. Look through the cards at every depth. In the `@System Probe - Record`s for `@StigmergicAI`, follow `parent_concept` from `@Tension` to its children and theirs. A group without a `@Mdai Definition` can still have children.
 
@@ -45,6 +45,10 @@ Use `@Review a Tension Skill` once on the card where you can best take up the co
 #### What the Work Adds Up To
 
 Use `@Review the Case for a Landing Skill` for work that could land together or `@Review the Case for a Release Skill` for what has already landed. Leave both decisions to `@The User`.
+
+#### Carry Out a Decision
+
+When `@The User` has asked to land or release the work, use `@Make a Landing Skill` or `@Make a Release Skill` respectively. Keep the approvals the chosen `@Skill` calls for.
 
 #### Where the Cards Stand
 

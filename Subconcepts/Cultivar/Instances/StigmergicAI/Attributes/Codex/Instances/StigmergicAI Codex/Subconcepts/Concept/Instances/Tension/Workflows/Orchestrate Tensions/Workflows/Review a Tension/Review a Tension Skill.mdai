@@ -29,13 +29,13 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Pick one thing that bothers you about this `@Tension`. Help the next reader judge what, if anything, still needs to change. Stay within one stage and leave the next pass to another `@Agent`, even if yours ends early.
+Give this `@Tension` one pass on what it needs now. Stay within one stage and leave the next pass to another `@Agent`, even if yours ends early.
 
 ---
 
 ## Preparation
 
-Read `@Tension`, `@Tension Standard` and the card. Check what you rely on against the `@Grove` as it stands.
+Read `@Tension`, `@Tension Standard` and the chosen card. Check what the card says against the work as it stands.
 
 ---
 
@@ -43,25 +43,13 @@ Read `@Tension`, `@Tension Standard` and the card. Check what you rely on agains
 
 ### Take One Pass
 
-Judge what the work on this card already supports. A remedy on the card can still be a guess. Use `@Review a Tension - Stages` to decide what this concern needs from one reader. You can stay with the same question as the last reader or reopen an earlier one.
+Choose one kind of work and stop with its result. `@Review a Tension Digest` shows what one pass can leave behind.
 
-When gathering truths or investigating what happened, set the proposed remedy aside. Give each truth its own grounds under `@Tension Digest - Two Truths`. Before following another lead, ask what you would do differently if you knew the answer.
+Where a finding needs a home, use `@Create a Tension Skill`. The finding can add to this card or belong on one of its own.
 
-Let `@Tension - The Missing Promise` emerge in the course of the investigation. If an answer occurs to you, leave it on the card as a possibility. A pass on the `@Promise` begins with a candidate already in hand. Try it under `@Tension Digest - Missing Promise - Choices`.
+To pursue an open question, use `@Investigate a Tension Skill` on this card. That includes finding out how much a change settled.
 
-In planning review, read the proposed changes together against the concern that called for them. Leave any gaps with the part of the plan they affect.
-
-For implementation, take up a plan you found ready to carry out. Follow `@Tension Standard - Through a Landing and a Release`. Try the case that called for the change and put right what you missed. When the result holds for the part you took on, leave it for review.
-
-For resolution review, run `@Close a Tension Skill`. If the change fell short, show the next reader where.
-
-### Leave the Work
-
-At any stage, the question itself can change. Creating a card, splitting one, joining cases or deciding to wait can be the whole pass. Use `@Create a Tension Skill` for a finding that belongs elsewhere. Leave each new question for another pass. `@Review a Tension Digest` shows some of the choices open to you.
-
-If a choice belongs to `@The User`, put it to them with what turns on it. Leave it open on the card until they decide.
-
-Use `@Tension File Template` to bring the affected cards up to date. If you set the question aside, say what would make it worth coming back to. If nothing warrants a change, leave the work as it stands and say why.
+Where the concern appears settled and the question is whether the card can go, use `@Close a Tension Skill`.
 
 ---
 
@@ -75,4 +63,4 @@ A reader who missed the pass can check what changed and judge whether to pursue 
 
 `@AI Chat - Report`
 
-Say which stage you took up and where you stopped.
+Say what you took up, which stage you investigated if any, and where you stopped.

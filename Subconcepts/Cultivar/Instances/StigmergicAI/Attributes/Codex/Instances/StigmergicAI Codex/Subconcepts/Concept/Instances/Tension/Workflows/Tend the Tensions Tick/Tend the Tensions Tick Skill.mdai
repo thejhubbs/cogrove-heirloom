@@ -36,7 +36,7 @@ The usual choice is `@Orchestrate Tensions Skill`. Use it to build on what earli
 
 #### What the Work May Have Missed
 
-Use `@Review a Grove Skill` to judge this application against its purpose. Use `@Review The System Skill` where the question reaches across applications or concerns the design they share. Keep the check-ins of the review you choose.
+Use `@Review a Grove Skill` to judge this application against its purpose. Use `@Review The System Skill` where the question reaches across applications or concerns the design they share. When `@The User` wants a fresh reader, give the chosen call to `@Orchestrate a Review Skill`. Keep the check-ins of the review you choose.
 
 #### What Has Changed Elsewhere
 
