@@ -8,7 +8,7 @@ When overlapping checks of the same versions disagree, which result can the writ
 
 ### Researched Status
 
-Fully
+Reproduced with simulated results at `1dfcdf6f`.
 
 ### Understanding Status
 
@@ -20,11 +20,13 @@ Undeveloped
 
 ### Work Status
 
-Deferred
+Open for review at `@Grove Maturity - Alpha`.
 
 ### Status Holds Until
 
-`@The User` wants both fast and slow checks. Revisit how they should run when the `@Grove` moves beyond `@Grove Maturity - Pre-Alpha`. `@The User` has deferred even planning, since what we need from each run may change by then.
+`@The User` of the `@Heirloom` wants both fast and slow checks. They deferred even planning until after `@Grove Maturity - Pre-Alpha` because what writers need from each run could change.
+
+Can two real runs on the same versions disagree? Look for a case where the order of the results changes what a writer sees.
 
 ---
 

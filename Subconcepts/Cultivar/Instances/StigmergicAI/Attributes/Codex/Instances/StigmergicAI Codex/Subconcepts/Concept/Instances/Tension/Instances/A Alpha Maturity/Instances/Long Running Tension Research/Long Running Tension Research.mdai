@@ -64,7 +64,7 @@ Compare `When Does Consent Have to Be Written Down.mdai` at `529d05c0` and `7108
 
 ### What the Statuses Tell a Reader
 
-One investigator stopped for the evening. On `@Quality Gate Concurrency`, `@The User` chose to defer even planning. Can a reader tell which work to leave alone from `@Tension File Template - Format - Overview - Work Status` and `@Tension File Template - Format - Overview - Status Holds Until`?
+One investigator stopped for the evening. At `1dfcdf6f`, `@Quality Gate Concurrency` said `@The User` had deferred even planning until after `@Grove Maturity - Pre-Alpha`. The `@Heirloom` had already reached `@Grove Maturity - Alpha` at `bccd2657`. Can a reader tell which work to leave alone from `@Tension File Template - Format - Overview - Work Status` and `@Tension File Template - Format - Overview - Status Holds Until`?
 
 Try two cards with the same statuses. Both problems are well understood and neither has a plan. On one we know what to promise. On the other that choice is open. Would a separate status for `@Tension - The Missing Promise` change what the reader does?
 
