@@ -34,12 +34,17 @@ def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) 
 	assert "[`@Create a Grove Skill`](" in reading
 	assert "[`@Set Up a Grove Skill`](" in reading
 	assert reading.count("[`@Tension`](") == 1
-	for name, path in re.findall(r"\[`@([^`]+)`\]\(([^)]+)\)", generated):
+	assert "[`Set Up an Orchard Py Module.py`](" in reading
+	assert "[`Install Dependencies Py Module.py`](" in reading
+	assert "[`@Create a Tension Skill`](" in reading
+	for label, path in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", generated):
 		if path.startswith("https://"):
 			continue
 		assert " " not in path
 		target = test_grove / unquote(path)
-		assert target.is_file() and target.stem == name
+		assert target.is_file() and target.resolve().is_relative_to(test_grove)
+		if label.startswith("`@"):
+			assert target.stem == label[2:-1]
 	assert not readme_py_module.write()
 	linked = text.replace("## Promises", "## `@Promise`s").replace("noon", "ten")
 	promise_facet.write_text(linked + "\n", encoding="utf-8")

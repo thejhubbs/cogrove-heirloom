@@ -39,7 +39,7 @@ A new `@Grove` is at `@Grove Maturity - Pre-Alpha`, so Maturity is copied word f
 
 Open a folder you can write to in VS Code with Codex or Claude Code. On Windows, use a folder inside WSL. **Send your coding agent the link to this repository.** You can bring an idea or just look around.
 
-Your agent can help you decide whether to install and work out what this computer needs with you before the first download. Stay in the same chat. One [`@Heirloom`](https://github.com/thejhubbs/cogrove-heirloom) serves the applications on this computer. If you already have one, tell your agent where it is.
+Work with your agent to decide whether to install and what this computer needs before the first download. You can build an application together in the same chat. Each application gets its own folder and Git history. One [`@Heirloom`](https://github.com/thejhubbs/cogrove-heirloom) serves the applications on this computer. If you already have one, tell your agent where it is.
 
 Looking into this for someone? Start with `@Inspect the Heirloom Skill`. For the steps by hand, see `@Set Up an Orchard Skill`.
 ````
@@ -48,8 +48,13 @@ Looking into this for someone? Start with `@Inspect the Heirloom Skill`. For the
 
 ## Setup Reading
 
-The computer and what it shares appear in `@Orchard`, `@Orchard Standard` and `@Heirloom`. The starting point for a new or existing application is `@Create a Grove Skill`.
+- **This computer** — `@Orchard`, `@Orchard Standard` and `@Heirloom`.
+- **A new or existing application** — `@Create a Grove Skill`, `@Readme File Template` and `@Grove Charter`.
+- **Installation** — `@Install a Grove Skill`, `@Set Up an Orchard Py Script Wrapper`, `@Py CLI` and `@Check a Grove`.
+- **System requirements** — [Python](.python-version), [Node](.nvmrc), `@Ubuntu OS`, `@Mac OS`, `@WSL OS` and `@Unix OS`.
+- **What runs** — [workspace instructions](AGENTS.md), `pycli_launcher.py`, `Set Up an Orchard Py Module.py`, `Install Dependencies Py Module.py` and `Check a Grove Py Module.py`.
+- **Services that can run after the editor closes** — `@Operating System Service Standard` and `@Operating System Timer`.
 
-For the installation and its checks, see `@Install a Grove Skill`, `@Check a Grove`, `@Set Up a Grove Skill` and `@Py CLI`. The first local commit is described in `@Set Up an Orchard Py Script Wrapper`.
+**Setup in this revision**
 
-For this computer, see `@Ubuntu OS`, `@Mac OS`, `@WSL OS` and `@Unix OS`.
+`@Set Up a Grove Skill` collects these sections. Look for “Takes Part in Grove Setup” in each file. The links beside it open the skills it refers to.

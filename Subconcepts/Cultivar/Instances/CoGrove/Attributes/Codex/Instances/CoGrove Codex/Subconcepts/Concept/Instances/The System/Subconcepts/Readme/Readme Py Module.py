@@ -23,24 +23,35 @@ def _plant_one(plant: str) -> str:
 			raise ValueError("Setup links must be in the shared files.")
 		return f"[{label}]({quote(path)})"
 
+	def named_file(label: str, *, filename: str) -> str:
+		path = source.named(filename).relative_to(source.root)
+		return link(label, path=path.as_posix())
+
 	def reference(match: re.Match[str]) -> str:
 		# An explicit link can point outside this repository.
 		if match.string[match.end():].startswith("]("):
 			return match[0]
 		stem, _ = concept_reference_py_module.split_stem_mdai_heading(match[1])
-		path = source.named(f"{stem}.mdai").relative_to(source.root)
-		return link(match[0], path=path.as_posix())
+		return named_file(match[0], filename=f"{stem}.mdai")
 
 	def linked(text: str) -> str:
 		return concept_reference_py_module.CONCEPT_REFERENCE_RE.sub(reference, text)
 
 	reading = MdaiFile.read_concept_reference("Readme File Template - Setup Reading")
-	parts = [link(f"`@{s['concept']}`", path=s["path"]) for s in sections]
+	reading = re.sub(r"`([^`@\n]+\.py)`", lambda m: named_file(m[0], filename=m[1]), reading)
+	parts = []
+	for section in sections:
+		links = [link(f"`@{section['concept']}`", path=section["path"])]
+		for match in concept_reference_py_module.CONCEPT_REFERENCE_RE.finditer(section["answer"]):
+			stem, _ = concept_reference_py_module.split_stem_mdai_heading(match[1])
+			if stem.endswith(" Skill"):
+				links.append(named_file(f"`@{stem}`", filename=f"{stem}.mdai"))
+		parts.append("- " + " · ".join(dict.fromkeys(links)))
 	return "\n\n".join((
 		linked(plant),
 		"<details>\n<summary>Read the setup files before downloading</summary>",
 		linked(reading),
-		" · ".join(parts),
+		"\n".join(parts),
 		"</details>",
 	))
 
