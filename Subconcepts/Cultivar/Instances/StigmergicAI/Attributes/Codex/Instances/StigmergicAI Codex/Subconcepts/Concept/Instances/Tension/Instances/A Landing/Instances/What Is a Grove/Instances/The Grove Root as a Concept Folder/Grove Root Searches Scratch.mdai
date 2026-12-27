@@ -112,7 +112,7 @@ We tried an empty snapshot, one with each tree alone and one with both. All sixt
 
 We also started `pocket` from the earlier code. It took the snapshot and failed to read the new path before it could install Python packages. Advancing staging left the old code in `pocket`. We kept its draft in the primary's separate history, retired the incomplete folder and planted again. The new copy read the chosen setting. See `@Plant a Work Grove - Rerun`.
 
-The search for settings includes the root collector and those inside packages. It leaves `.cache/`, `node_modules/` and other worktrees alone. `@An Artifact Changes Shared Dependencies` asks a separate question about what a private declaration can change.
+The search for settings includes the root collector and those inside packages. It leaves `.cache/`, `node_modules/` and other worktrees alone. `@Should Artifacts Be Allowed to Customize Packages` asks a separate question about what a private declaration can change.
 
 ### Changing the Name on a Setting
 

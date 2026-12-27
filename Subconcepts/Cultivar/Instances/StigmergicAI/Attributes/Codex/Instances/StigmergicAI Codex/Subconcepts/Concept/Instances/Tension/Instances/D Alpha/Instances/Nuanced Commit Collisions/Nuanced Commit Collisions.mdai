@@ -105,7 +105,7 @@ At `26a44ce7` we played both authors. One saved TypeScript `^5.8.0` in `@Ts Lang
 
 The other author withdrew the Vitest edit. The folder was clean. Installation refused the commit because both package files still asked for `^5.1.0`. A second resolution and a commit restored `^5.0.3` without changing either installed version.
 
-The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@An Artifact Changes Shared Dependencies` covers declarations in an `@Artifact`. Both here were shared.
+The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@Should Artifacts Be Allowed to Customize Packages` covers declarations in an `@Artifact`. Both here were shared.
 
 ### 4b. Two Edits to One Path
 

@@ -1,4 +1,4 @@
-# An Artifact Changes Shared Dependencies
+# Should Artifacts Be Allowed to Customize Packages
 
 A `@Grove` can fulfill the requirements of an `@Artifact` without changing its shared history.
 
