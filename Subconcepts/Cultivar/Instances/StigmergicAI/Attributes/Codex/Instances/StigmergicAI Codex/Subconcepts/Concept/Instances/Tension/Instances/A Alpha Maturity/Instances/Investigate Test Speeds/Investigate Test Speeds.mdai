@@ -12,11 +12,11 @@ Full runs and shorter reading lists
 
 ### Understanding Status
 
-Repeated scans across one test file
+A saving on one worker, no shorter wait yet
 
 ### Plan Status
 
-Compare the time saved on one worker with the wait for all of them.
+Measure the variation between full runs.
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-How much sooner does the full `@Quality Gate` finish with four workers? Which file keeps the last worker busy?
+On the spare `@Machine`, how much does the wait vary over repeated runs of one commit? Which tests keep taking enough time to matter across those runs?
 
 ---
 
@@ -71,6 +71,14 @@ In the test copy we committed just `@Agent Standard` under `@Prepare an Agent Py
 When we made the reader take the draft of the `@User Profile`, the shorter test failed as soon as we saved the first draft. With the usual reader and a fixed profile, we changed `@Agent Standard`. The next call saw the change only after we committed it.
 
 `@Repeated Scans in Preparation Tests` shows which cases still need a scan and which mistakes the shorter tests catch. We ran both versions of `@Prepare an Agent Py Module Test` against `6a175527` in one process per run. All 39 cases passed each time. Over three runs of each, the median fell from 19.67 seconds to 8.75 seconds.
+
+### What the Other Workers Were Doing
+
+The full `@Quality Gate` passed at `6a175527` and `4a4b2016` with the same private snapshot, four workers and `PYTEST_ADDOPTS=--durations=0`. Adding the reported times for setup, each case and cleanup in `@Prepare an Agent Py Module Test` gave 31.51 seconds before and 13.90 seconds after. The other files together took about 32 seconds more across the workers.
+
+The elapsed time for pytest went from 128.52 to 133.35 seconds. The full wait went from 155.08 to 157.25 seconds. Other work was running on the same `@Machine`. One run of each version tells us little about a difference that small.
+
+In both runs `@Sync a GroveHost Machine Entry Point Py Module Test` took about 29 seconds on one worker. How much work do those cases repeat?
 
 ### How Much of a `@Grove` Does a Test Need?
 
