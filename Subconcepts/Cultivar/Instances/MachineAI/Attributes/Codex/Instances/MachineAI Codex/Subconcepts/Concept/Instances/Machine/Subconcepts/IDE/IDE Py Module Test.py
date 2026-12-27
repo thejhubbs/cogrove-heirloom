@@ -52,9 +52,10 @@ def test_the_cli_and_scheme_are_the_first_code_span_of_their_heading(instance) -
 	assert ide_py_module.url_scheme() == "padlink"
 
 
-# Pad takes the path of a package as one argument, even with a space in it.
+# Pad takes a package path or an extension ID in the same slot.
 def test_each_extension_line_is_read_in_the_order_of_the_template(instance) -> None:
 	assert ide_py_module.install_extension_line(Path("/a b/x.pkg")) == ["pad", "--add", "/a b/x.pkg", "--quiet"]
+	assert ide_py_module.install_extension_line("pub.tool") == ["pad", "--add", "pub.tool", "--quiet"]
 	assert ide_py_module.list_extensions_line() == ["pad", "--show"]
 	assert ide_py_module.uninstall_extension_line("local.one") == ["pad", "--drop", "local.one"]
 
@@ -94,11 +95,6 @@ def test_extension_installation_follows_the_commit(instance: Path) -> None:
 	assert ide_py_module.install_extension_line("pub.tool") == ["pad", "--add", "pub.tool", "--verbose"]
 	instance.unlink()
 	assert ide_py_module.cli() == "pad"
-
-
-# An extension from the catalog takes the same place as a package.
-def test_an_extension_installs_by_id_through_the_same_line(instance) -> None:
-	assert ide_py_module.install_extension_line("pub.tool") == ["pad", "--add", "pub.tool", "--quiet"]
 
 
 # Pad reads the recommendations from its own file under its own key.

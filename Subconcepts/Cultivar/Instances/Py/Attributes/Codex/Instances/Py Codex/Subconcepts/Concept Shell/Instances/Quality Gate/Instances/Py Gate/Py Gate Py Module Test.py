@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 import py_gate_py_module
 import quality_gate_py_module
+import version_control_py_module
 
 
 def test_defined_names_reads_top_level_definitions_but_not_imports() -> None:
@@ -130,33 +131,27 @@ def test_normalize_expression_ignores_spacing_and_quote_style() -> None:
 	assert py_gate_py_module._normalize_expression("not ( valid") == "not ( valid"
 
 
-def test_a_test_failure_sits_on_its_failing_line_in_its_own_file() -> None:
-	failure = {
-		"nodeid": "Shelf/Shelf Test.py::test_one_is_two",
-		"when": "call",
-		"path": "Shelf/Shelf Test.py",
-		"line": 5,
-		"crash_path": str(py_bootstrap.GROVE_FOLDER_ROOT / "Shelf/Shelf Test.py"),
-		"crash_line": 7,
-		"message": "assert 1 == 2",
-	}
-	finding = py_gate_py_module._test_failure(failure, root=py_bootstrap.GROVE_FOLDER_ROOT)
-	assert (finding.path, finding.start_line, finding.code) == ("Shelf/Shelf Test.py", 7, "test-failed")
-	assert finding.message == "test_one_is_two failed: assert 1 == 2"
+# One worker fails inside a test. The other fails in a fixture outside its test file.
+def test_workers_report_each_failure_once_on_its_own_line(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
+	monkeypatch.setenv("PYTEST_XDIST_AUTO_NUM_WORKERS", "2")
+	(test_grove / "pyproject.toml").write_text('[tool.pytest.ini_options]\ntestpaths = ["Shelf"]\n')
+	shelf = test_grove / "Shelf"
+	shelf.mkdir()
+	(shelf / "test_loan.py").write_text(
+		"def test_one_is_two(worker_id):\n    assert worker_id != 'master'\n    assert 1 == 2\n"
+	)
+	(shelf / "conftest.py").write_text("import pytest\n@pytest.fixture\ndef book():\n    raise KeyError('book')\n")
+	(shelf / "test_shelf.py").write_text("def test_reads(book):\n    pass\n")
+	version_control_py_module.commit_paths(["pyproject.toml", "Shelf"], message="Stage the two failures")
 
-
-def test_a_test_failure_raised_elsewhere_sits_on_the_test() -> None:
-	failure = {
-		"nodeid": "Shelf/Shelf Test.py::test_reads",
-		"when": "setup",
-		"path": "Shelf/Shelf Test.py",
-		"line": 12,
-		"crash_path": "/elsewhere/shelf_py_module.py",
-		"crash_line": 40,
-		"message": "KeyError: 'book'",
-	}
-	finding = py_gate_py_module._test_failure(failure, root=py_bootstrap.GROVE_FOLDER_ROOT)
-	assert (finding.start_line, finding.message) == (12, "test_reads failed in setup: KeyError: 'book'")
+	check = next(check for check in py_gate_py_module.checks() if check.name == "pytest")
+	with quality_gate_py_module.checked_files() as files:
+		findings = check.run(files)
+	assert [(f.path, f.start_line, f.code, f.message) for f in findings] == [
+		("Shelf/test_loan.py", 3, "test-failed", "test_one_is_two failed: assert 1 == 2"),
+		("Shelf/test_shelf.py", 1, "test-failed", "test_reads failed in setup: KeyError: 'book'"),
+	]
 
 
 def test_an_error_of_collection_sits_on_its_file() -> None:

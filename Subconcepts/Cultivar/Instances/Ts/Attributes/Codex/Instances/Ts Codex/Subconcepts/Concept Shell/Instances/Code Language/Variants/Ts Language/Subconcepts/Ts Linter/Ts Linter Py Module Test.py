@@ -4,6 +4,7 @@ import py_bootstrap
 
 import ts_linter_py_module
 import version_control_py_module
+from quality_gate_py_module import Finding
 
 
 # ---------------------------------------------------------------------------
@@ -62,12 +63,19 @@ def test_a_warning_keeps_its_lines_and_rule() -> None:
 # ---------------------------------------------------------------------------
 
 
-# The same comparison works inline or by name. A helper with the same name
-# in a different scope still needs named arguments.
-def test_eslint_recognises_callbacks_by_binding_and_preserves_other_findings(test_grove: Path) -> None:
+# The comparison works inline or by name. A helper with the same name in
+# another scope needs named arguments until the writer commits the new rule.
+def test_eslint_checks_the_committed_source_and_configuration(stage_lint_grove) -> None:
+	test_grove = stage_lint_grove()
 	shelf = _stage_shelf(test_grove)
-	findings = ts_linter_py_module.lint()
-	here = [finding for finding in findings if finding.path.startswith(shelf)]
+	(test_grove / shelf / "Unused.ts").write_text("export const amount = 1;\n")
+	config = test_grove / "eslint.config.mjs"
+	config.write_text(config.read_text().replace('"cogrove/named-arguments": "error"', '"cogrove/named-arguments": "off"'))
+
+	def findings() -> list[Finding]:
+		return [finding for finding in ts_linter_py_module.lint() if finding.path.startswith(shelf)]
+
+	here = findings()
 	assert sorted((f.path, f.start_line, f.end_line, f.code, f.severity) for f in here) == [
 		(shelf + "Broken.ts", 1, 1, "parse-error", "error"),
 		(shelf + "Loan.ts", 2, 4, "named-arguments", "error"),
@@ -76,22 +84,10 @@ def test_eslint_recognises_callbacks_by_binding_and_preserves_other_findings(tes
 		(shelf + "Warning.ts", 1, 1, "lint", "warning"),
 	]
 	assert all(f.marked_by_extension for f in here)
-
-
-def test_eslint_checks_the_committed_source_and_configuration(test_grove: Path) -> None:
-	shelf = _stage_shelf(test_grove)
-	(test_grove / shelf / "Unused.ts").write_text("export const amount = 1;\n")
-	config = test_grove / "eslint.config.mjs"
-	config.write_text(config.read_text().replace('"cogrove/named-arguments": "error"', '"cogrove/named-arguments": "off"'))
-
-	def codes() -> set[str]:
-		return {finding.code for finding in ts_linter_py_module.lint() if finding.path.startswith(shelf)}
-
-	assert "named-arguments" in codes()
 	version_control_py_module.commit_paths([config.name], message="Allow positional arguments")
-	assert codes() == {"parse-error", "@typescript-eslint/no-unused-vars", "lint"}
+	assert {f.code for f in findings()} == {"parse-error", "@typescript-eslint/no-unused-vars", "lint"}
 	version_control_py_module.commit_paths([shelf + "Unused.ts"], message="Use the amount")
-	assert codes() == {"parse-error", "lint"}
+	assert {f.code for f in findings()} == {"parse-error", "lint"}
 
 
 # ---------------------------------------------------------------------------

@@ -7,6 +7,7 @@ import py_bootstrap
 
 import py_linter_py_module
 import version_control_py_module
+from quality_gate_py_module import Finding
 
 
 # ---------------------------------------------------------------------------
@@ -117,35 +118,31 @@ def test_positional_overflow_lets_pytest_set_test_and_fixture_signatures() -> No
 # ---------------------------------------------------------------------------
 
 
-# The writer commits a callback, a helper with two positional parameters and an unused import.
-def test_ruff_and_named_arguments_report_together(test_grove: Path) -> None:
-	shelf = _stage_shelf(test_grove)
-	findings = py_linter_py_module.lint()
-	here = [finding for finding in findings if finding.path.startswith(shelf)]
-	assert sorted((f.path, f.start_line, f.end_line, f.code, f.severity, f.marked_by_extension) for f in here) == [
-		(shelf + "Loan.py", 1, 1, "F401", "error", True),
-		(shelf + "Loan.py", 3, 3, "named-arguments", "error", False),
-	]
-
-
-def test_ruff_checks_the_committed_source_and_configuration(test_grove: Path) -> None:
+# A callback, a helper with two positional parameters and an unused import are on file.
+# The writer changes the configuration and the helper, then commits them one at a time.
+def test_ruff_checks_the_committed_source_and_configuration(stage_lint_grove) -> None:
+	test_grove = stage_lint_grove()
 	shelf = _stage_shelf(test_grove)
 	(test_grove / shelf / "Loan.py").write_text("pass\n")
 	config = test_grove / "pyproject.toml"
 	config.write_text(config.read_text() + '\nextend-ignore = ["F401"]\n')
 
-	def codes() -> set[str]:
-		return {finding.code for finding in py_linter_py_module.lint() if finding.path == shelf + "Loan.py"}
+	def findings() -> list[Finding]:
+		return [finding for finding in py_linter_py_module.lint() if finding.path.startswith(shelf)]
 
-	assert codes() == {"F401", "named-arguments"}
+	assert sorted((f.path, f.start_line, f.end_line, f.code, f.severity, f.marked_by_extension) for f in findings()) == [
+		(shelf + "Loan.py", 1, 1, "F401", "error", True),
+		(shelf + "Loan.py", 3, 3, "named-arguments", "error", False),
+	]
 	version_control_py_module.commit_paths([config.name], message="Allow unused imports")
-	assert codes() == {"named-arguments"}
+	assert [f.code for f in findings()] == ["named-arguments"]
 	version_control_py_module.commit_paths([shelf + "Loan.py"], message="Remove the helper")
-	assert codes() == set()
+	assert findings() == []
 
 
 # A syntax error in a second file leaves the first file's findings intact.
-def test_a_source_that_does_not_parse_keeps_its_own_diagnostic(test_grove: Path) -> None:
+def test_a_source_that_does_not_parse_keeps_its_own_diagnostic(stage_lint_grove) -> None:
+	test_grove = stage_lint_grove()
 	shelf = _stage_shelf(test_grove)
 	broken = shelf + "Broken.py"
 	(test_grove / broken).write_text("def missing(:\n    pass\n", encoding="utf-8")
