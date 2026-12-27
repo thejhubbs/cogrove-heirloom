@@ -24,6 +24,8 @@ Each truth on a card stands on its own. A shortfall shows where a `@Promise` goe
 
 Each card is an `@Instance` of `@Tension` or of another card. A child makes clear what its parent can learn from it.
 
+When cards are combined or divided, the findings and decisions that still matter stay with the work they bear on. Each `@Concept Reference` follows the work to its new home.
+
 The name and `@Mdai Definition` still fit if the proposed remedy changes. Whoever writes the card keeps private details out of shared history.
 
 ### Naming the Affected Work

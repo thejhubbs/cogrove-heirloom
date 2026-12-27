@@ -44,9 +44,9 @@ An `@AI Session` is one sitting of `@The User` and an `@Agent - Live` together i
 
 The next `@Agent` should be able to pick up the work from the `@Grove` without asking `@The User` to recount the last `@AI Session`. On its first turn, each `@Agent` runs `@Prepare an Agent` to read the instructions in its own folder, including edits committed since its parent began work.
 
-#### `@Backlog Item`
+#### `@Tension`
 
-`@Create a Backlog Item Skill Wrapper` keeps work for later on a card of its own. `@Review a Backlog Item Skill Wrapper` takes the work forward one stage at a time.
+`@Create a Tension Skill Wrapper` keeps a finding on a new or existing card. `@Review a Tension Skill Wrapper` takes up one part worth pursuing now. `@Close a Tension Skill Wrapper` removes the card when a fresh review finds the matter settled.
 
 ### A `@Coding Agent Harness` Can Change
 

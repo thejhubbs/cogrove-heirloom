@@ -1,5 +1,7 @@
 # Tend a Grove Skill Wrapper
 
+Choose where to spend one pass when nobody has named a card.
+
 ---
 
 ## Use
@@ -18,4 +20,4 @@ An `@AI Chat - Report` on the choice and how far the work got.
 
 ## `@Promise`
 
-At most one `@Backlog Item` will be taken up for one stage. Where the work is divided, the pieces will be left on that card for another pass. If nothing warrants work now, the `@Grove` will be left as it stands.
+At most one `@Tension` will be chosen for one pass. If nothing warrants work now, the `@Grove` will be left as it stands.

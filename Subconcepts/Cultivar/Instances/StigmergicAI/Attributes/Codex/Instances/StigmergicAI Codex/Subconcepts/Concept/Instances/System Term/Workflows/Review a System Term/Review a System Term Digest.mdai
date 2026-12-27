@@ -26,9 +26,9 @@ Especially, but not limited to, needlessly using the word in a test string when 
 
 #### Each `@Artifact`
 
-#### Each `@Backlog Item`
+#### Each `@Tension`
 
-A card may be the first place an `@Agent` meets a term. Apply `@Review a System Term - By Judgment` to the prose on the card. Keep the intent of the request clear as the wording changes.
+A card may be the first place an `@Agent` meets a term. Apply `@Review a System Term - By Judgment` to the prose on each card, including children. Keep the finding and any decision clear as the wording changes.
 
 ### `@The User` Facing Text
 

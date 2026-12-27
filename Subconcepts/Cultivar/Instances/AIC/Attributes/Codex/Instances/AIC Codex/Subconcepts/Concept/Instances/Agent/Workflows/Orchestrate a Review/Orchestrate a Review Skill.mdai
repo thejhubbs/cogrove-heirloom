@@ -67,7 +67,7 @@ Check what the reviewer changed as closely as you checked what it found.
 
 #### Carry Out What Was Agreed
 
-Whatever `@The User` agrees to can go to the reviewer, as the fixes did. What is too large for this `@AI Session` goes on a `@Backlog Item`, through `@Create a Backlog Item Skill`.
+Whatever `@The User` agrees to can go to the reviewer, as the fixes did. Use `@Create a Tension Skill` for any finding that remains unsettled, including work that will outlast this `@AI Session`.
 
 ---
 

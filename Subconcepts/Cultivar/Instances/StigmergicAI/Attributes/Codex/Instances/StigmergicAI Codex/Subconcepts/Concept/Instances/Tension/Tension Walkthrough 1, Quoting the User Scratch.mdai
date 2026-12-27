@@ -22,7 +22,7 @@ Those were the occasions when we could see how much of our understanding had act
 
 ### A Good Investigation Going in the Wrong Direction
 
-We started with a small puzzle. A writer could break a link on a `@Backlog Item` by changing a single word and the usual checks would let it through. The template turned those checks off.
+We started with a small puzzle. A writer could break a link on a card by changing a single word and the usual checks would let it through. At `942e079a`, `Backlog Item File Template.mdai` turned those checks off.
 
 `@The User` had some idea of what we'd find if we followed this far enough. They kept that to themselves. They suspected we might have to live with part of the problem and wanted the `@Agent` to keep investigating until there was a move worth making.
 
@@ -54,7 +54,7 @@ That was our first experience of finishing a piece of work and *opening* a `@Ten
 
 The parent now asked what a reader could expect a name on a card to continue to mean as the `@Grove` changed.
 
-Another child took up a particular difficulty. A `@Work Task` describes the current state of the work. Once the task lands, that description stays as written. What happens to the next reader of a card with several tasks still open?
+Another child took up a particular difficulty. In `Work Task.mdai` at `942e079a`, the description of the current state stayed as written once the task landed. What would the next reader make of a card with several tasks still open?
 
 We called the child “Current State After the Work Lands”. The `@Agent` in the conversation had a good idea where to look next. `@The User` wanted to know whether the card was any good without that `@Agent`.
 
@@ -88,9 +88,9 @@ By then, coming from the other end of the problem, we'd arrived at a question mu
 
 *When a piece of work is finished, what have we learned that the next reader ought to inherit?*
 
-`@The User` had been waiting to see whether the `@Agent` would make the connection to `@Backlog Items Don't Capture What They Need To`. It was the one other `@Tension` we had when we started. We'd arrived at its central question independently.
+`@The User` had been waiting to see whether the `@Agent` would make the connection to “Backlog Items Don't Capture What They Need To”. It was the one other `@Tension` we had when we started. We'd arrived at its central question independently.
 
-Now we could give that nearly empty card some substance. We'd seen work completed on one card change what somebody ought to do next on another. We knew why cards needed to reach across the `@Grove`. We'd even found that the same `@Work Task` used on a backlog card also described prerequisites for a new `@Cultivar`. What would happen to those prerequisites when we retired the backlog?
+Now we could give that nearly empty card some substance. We'd seen work completed on one card change what somebody ought to do next on another. We knew why cards needed to reach across the `@Grove`. We'd even found that the same task template also described prerequisites for a new `@Cultivar`. What would happen to those prerequisites when we retired the backlog?
 
 We redrew the tree. Most of our investigation went under that existing card. The child about the quotation went with it.
 
@@ -274,11 +274,11 @@ We were ready to try the original card on a fresh reader again.
 
 This reader went back to the occasion when the question about the last commit had followed its answer onto the card. They looked up the instructions the writer had *at the time*.
 
-`@Backlog Item Standard - What Belongs on the Card` already said to drop a settled question and keep the finding or decision that mattered.
+“What Belongs on the Card” in `Backlog Item Standard.mdai` at `942e079a` already said to drop a settled question and keep the finding or decision that mattered.
 
 We'd spent part of Phase 1 wondering where we could say that. Here it was, in force when somebody had done the very thing we wanted to prevent.
 
-The reader gave us a better way to try the passage. `@Backlog Item File Template - Format - Findings` asks what somebody else can check. Follow the calls under `@Py CLI - Dispatch` and you can tell who chooses which version of a `@Py CLI - Command` to run. Where would you go to check one of the four invented names?
+The reader gave us a better way to try the passage. Under “Findings” the template asked what somebody else could check. Follow the calls under `@Py CLI - Dispatch` and you can tell who chooses which version of a `@Py CLI - Command` to run. Where would you go to check one of the four invented names?
 
 The review found no further case of a writer keeping the words of `@The User` as evidence of what they'd asked for. We marked the card settled. We kept it around as an example while we worked on the other two.
 

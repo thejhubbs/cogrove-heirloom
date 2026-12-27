@@ -26,6 +26,8 @@ Worth keeping for when we develop the structure of an `@Instance`. An unsuccessf
 
 A reader can tell a proposal from a decision. Where a judgment would be hard to recover, the reader can tell who decided, why the decision stands and what would warrant another look.
 
+Agreement to investigate a problem leaves the remedy open. A decision to wait gives the next reader a reason to wait and a reason to come back.
+
 Try giving a reader `@Tension Walkthrough 1, Quoting the User Scratch - Phase 2. How Would We Know When to Stop? - Where We Picked Up Again` and the cards. Which work would they put off, and why? On `@Quality Gate Concurrency`, `@The User` gave a reason to postpone planning. The end of the earlier pass told us only that `@The User` was ready to work on something else.
 
 ---
@@ -72,6 +74,8 @@ The birthday receipt matters to both the weekly report and the work of taking or
 
 ## When One Starts
 
+A long `@Promise Facet` can give a reader a reason to look. Two passages that give different answers to the same question give the next reader something to check, even while the answer is open.
+
 A fix can settle a finding on the spot. A reader drops a finding that proves false. As a rule, keep each true finding that remains unsettled in a `@Tension`, even one the next reader could easily find again.
 
 One ambiguous instruction can be enough. `@Review a Facet for a Concept Skill - Preparation - Learn the Concept` asks the reviewer to read the `@Concept - Folder`. For `@Tension`, does that mean the files beside the `@Promise Facet` or every card in the tree too? The two readings give the reviewer different work. We can show the collision before anyone misses a file.
@@ -93,6 +97,14 @@ Stigmergy here means using the `@Grove` itself to pass information from one read
 In the stories a standing says how far a judgment has been tested. "Needs Research" marks a judgment an `@Agent` reasoned out in passing. "Researched" marks a judgment someone followed from end to end and found sound. "Needs Decisions" marks a `@Tension` that waits on a choice.
 
 What could a reader tell about a `@Tension` from its standing alone? Try describing where our understanding stands along each of these dimensions. The stage of work an `@Agent` takes up next is a separate question.
+
+### Which Card Comes Next
+
+Compare `Which Version of the Linter Runs.mdai` at `d3922c08` and `5f908670`. All four statuses stayed the same. The next pass moved to a different card. Could the editor and terminal start a command from the same commit while a draft stayed open?
+
+In `When Does Consent Have to Be Written Down.mdai` at `529d05c0` the plan was ready for review. By `7108dddc` the research still stood and the plan was gone. Why did `@Create a Remote Repository` get a say in what counted as permission?
+
+Give a reader the earlier cards. What would lead them to reconsider a ready plan or take up another card first?
 
 ### Knowledge
 
