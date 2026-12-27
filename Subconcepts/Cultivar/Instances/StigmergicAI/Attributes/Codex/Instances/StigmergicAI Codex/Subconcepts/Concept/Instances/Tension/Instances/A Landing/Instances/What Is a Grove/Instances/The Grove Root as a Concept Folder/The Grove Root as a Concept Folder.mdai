@@ -8,7 +8,7 @@ What does a tool miss when it looks for the work of a `@Concept` only inside a `
 
 ### Researched Status
 
-Seeding, setup and command discovery reproduced
+Setup and command discovery reproduced
 
 ### Understanding Status
 
@@ -16,15 +16,15 @@ Each reader chooses its own files
 
 ### Plan Status
 
-Named JSON files tried in a copy
+Private settings traced through one refresh
 
 ### Work Status
 
-Version choice fixed, seeding next
+Version choice and seeding fixed
 
 ### Status Holds Until
 
-Can `@GroveDb Seed` put pea soup for two in `recipe_book` from `Recipe Book GroveDb Seed Data.json` beside the table?
+Can a setting on Recipe Book stay private and reach the tools in a `@Work Grove` through setup, refresh and retirement? In a partial trial the editable file and the snapshot disagreed.
 
 ---
 
@@ -56,15 +56,13 @@ An author can put `@Dependency - Provides a Heading Hook - Depends On` in `Recip
 
 `@Install Dependencies Py Module Test` tries the same Python and npm requirements on the application, its `@Grove Charter` and Loans in Library. A search inside the packages alone missed the two files at the root.
 
+### Recipe Book Can Supply the First Rows
+
+The JSON example in `@GroveDb Seed Data` works at the root. In a `@Work Grove` called `pocket`, both `Recipe Book GroveDb Seed Data` and `recipe_book_grovedb_seed_data` lead to the file in `pocket`. `@GroveDb Seed` reads the commit of that copy. A saved change to the number of servings can wait while the author finishes the recipe.
+
 ---
 
 ## The Collision
-
-### A Table With No Supper
-
-`@GroveDb Migrate` created `recipe_book` from `Recipe Book GroveDb Table.mdai`. Beside it, `Recipe Book GroveDb Seed Data.json` held one row of pea soup for two.
-
-`@GroveDb Seed` succeeded. It filled the matching table in Kitchen and left `recipe_book` empty. Asked for that table alone, it reported no seed file. `@System Probe - Root File` gave the table to Recipe Book and left the JSON unclaimed. Adding the suggested `@Asset` row cleared the error and gave the file a different role. The reader still found no `@GroveDb Seed Data`.
 
 ### A Setting for This Copy
 
@@ -86,19 +84,15 @@ Suppose Recipe Book prints one copy per guest. If Kitchen imports a guest list f
 
 ## Plan
 
-The reviewing `@Agent` would take the JSON case next. In a copy we let `@System Probe` and the name index of `@Concept` consider named JSON files at the root. Recipe Book could seed its table. The same check still reported misplaced Python and TypeScript files. Include `@CoGrove IDE Grove Root` so the editor notices a save.
+The reviewing `@Agent` would follow a private setting through a `@Work Grove` next. What has to move as a unit when the snapshot changes? Try an interrupted refresh before trusting a successful one.
 
-A module on the application can wait for work that needs one. Before promising a private setting there, follow one through a `@Work Grove`, including refresh and retirement.
+A module on the application can wait for work that needs one.
 
 `@Grove Root Searches Scratch` gives the inventory, the trials and what to check before changing each reader.
 
 ---
 
 ## Checks
-
-### Which Supper Comes From the Commit?
-
-Commit pea soup for two. Save stew for three without committing it. Run `@GroveDb Seed` for all tables and read `recipe_book`. Try again with the table named. The first run should insert one row of pea soup for two and the second should leave it alone. Try finding the file by `recipe_book_grovedb_seed_data` in a `@Work Grove` called `pocket`.
 
 ### Keeping the Setting
 

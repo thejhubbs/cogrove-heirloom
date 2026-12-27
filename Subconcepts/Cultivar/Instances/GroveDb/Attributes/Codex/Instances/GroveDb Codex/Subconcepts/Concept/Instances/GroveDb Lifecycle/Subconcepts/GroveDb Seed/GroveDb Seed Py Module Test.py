@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+import concept_py_module
 import grovedb_connection_py_module
 import grovedb_migrate_py_module
 import grovedb_seed_py_module
@@ -100,33 +101,40 @@ def test_a_limit_below_one_is_refused(db, seed_file, limit) -> None:
 		grovedb_seed_py_module.seed(limit=limit)
 
 
-def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(test_grove: Path, tmp_path, monkeypatch) -> None:
-	folder = next(test_grove.rglob("GroveDb Seed.mdai")).parent
-	table = folder / "GroveDb Seed GroveDb Table.mdai"
-	data = folder / "GroveDb Seed GroveDb Seed Data.json"
+@pytest.mark.parametrize("at_root", [False, True], ids=["workflow", "application"])
+def test_a_new_database_takes_its_columns_and_first_rows_from_the_commit(
+	test_grove: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, at_root: bool,
+) -> None:
+	owner = concept_py_module.grove_promise_facet() if at_root else concept_py_module.path_to_file("GroveDb Seed")
+	table_name = concept_py_module.Concept.parse(owner).to_programmatic()
+	table = owner.with_name(f"{owner.stem} GroveDb Table.mdai")
+	data = owner.with_name(f"{owner.stem} GroveDb Seed Data.json")
 	paths = [p.relative_to(test_grove).as_posix() for p in (table, data)]
 	table.write_text(
-		"# GroveDb Seed GroveDb Table\n\n---\n\n## `@GroveDb Seed` GroveDb Table\n\n"
+		f"# {owner.stem} GroveDb Table\n\n---\n\n## `@{owner.stem}` GroveDb Table\n\n"
 		"### title\n\n#### type\n\nstring\n"
 	)
 	data.write_text('[{"title": "First"}]')
 	version_control_py_module.commit_paths(paths, message="Give a note its title")
 
-	def install(name: str) -> tuple:
+	def install(name: str, *, only: str | None = None) -> tuple:
 		path = tmp_path / name
 		monkeypatch.setattr(grovedb_connection_py_module, "DEFAULT_DB_PATH", path)
 		grovedb_migrate_py_module.migrate()
-		grovedb_seed_py_module.seed(database_table="grovedb_seed")
+		seeded = grovedb_seed_py_module.seed(database_table=only)
+		assert seeded["database_tables"][table_name]["inserted"] == 1
 		conn = sqlite3.connect(path)
 		try:
-			return conn.execute("SELECT * FROM grovedb_seed").fetchone()
+			return conn.execute(f"SELECT * FROM {grovedb_connection_py_module.quote_ident(table_name)}").fetchone()
 		finally:
 			conn.close()
 
 	assert install("first.db") == (1, "First")
+	again = grovedb_seed_py_module.seed(database_table=table_name)
+	assert again["database_tables"][table_name]["status"] == "skipped"
 	table.write_text(table.read_text() + "\n### rank\n\n#### type\n\ninteger\n")
 	data.write_text('[{"title": "Second", "rank": 3}]')
-	assert install("saved.db") == (1, "First")
+	assert install("saved.db", only=table_name) == (1, "First")
 	version_control_py_module.commit_paths(paths, message="Give a note a rank")
 	assert install("committed.db") == (1, "Second", 3)
 

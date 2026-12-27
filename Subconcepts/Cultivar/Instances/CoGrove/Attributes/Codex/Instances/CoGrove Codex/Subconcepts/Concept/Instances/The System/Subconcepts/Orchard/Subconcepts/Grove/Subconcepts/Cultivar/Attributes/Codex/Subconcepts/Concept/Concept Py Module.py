@@ -28,6 +28,8 @@ _VARIANTS_COLLECTOR = "Variants"
 _DEFAULT_FACET = "Promise Facet"
 _DEFAULT_FACET_SLUG = py_lib_py_module.identifier_from_concept(_DEFAULT_FACET)
 
+GROVE_FACET_EXTENSIONS = (".mdai", ".json")
+
 # Filename extensions a parse may strip when the caller gives a file name.
 _FILE_NAME_SUFFIXES = (
 	".mdai",
@@ -270,9 +272,10 @@ def _facet_display_by_programmatic() -> dict[str, str]:
 def grove_promise_facet(*, paths: frozenset[str] | None = None) -> Path:
 	root = py_bootstrap.GROVE_FOLDER_ROOT
 	if paths is None:
-		stems = {path.stem for path in root.glob("*.mdai") if path.is_file()}
+		files = {path.name for path in root.iterdir() if path.name.endswith(GROVE_FACET_EXTENSIONS) and path.is_file()}
 	else:
-		stems = {Path(path).stem for path in paths if "/" not in path and path.endswith(".mdai")}
+		files = {path for path in paths if "/" not in path and path.endswith(GROVE_FACET_EXTENSIONS)}
+	stems = {Path(path).stem for path in files if path.endswith(".mdai")}
 	if not stems:
 		raise ValueError("Missing the application `@Promise Facet` at the root.")
 	name = py_lib_py_module.primary_grove_folder().name
@@ -284,7 +287,8 @@ def grove_promise_facet(*, paths: frozenset[str] | None = None) -> Path:
 	suffixes = tuple(facet_chains(paths=paths))
 	candidates = [stem for stem in stems if not stem.endswith(suffixes)]
 	if not candidates:
-		candidates = [stem for stem in stems if any(stem + suffix in stems for suffix in suffixes)]
+		siblings = {Path(path).stem for path in files}
+		candidates = [stem for stem in stems if any(stem + suffix in siblings for suffix in suffixes)]
 	if len(candidates) == 1:
 		return root / f"{candidates[0]}.mdai"
 	raise ValueError(f"Expected {name}.mdai or one application `@Promise Facet` at the root, found {sorted(stems)}")
@@ -345,7 +349,7 @@ def _concept_files() -> Iterator[tuple[str, str]]:
 		if path.startswith(py_bootstrap.CULTIVAR_INSTANCES + "/"):
 			_, parent, filename = path.rsplit("/", 2)
 			yield parent, filename
-		elif grove_name and "/" not in path and path.endswith(".mdai"):
+		elif grove_name and "/" not in path and path.endswith(GROVE_FACET_EXTENSIONS):
 			yield grove_name, path
 
 

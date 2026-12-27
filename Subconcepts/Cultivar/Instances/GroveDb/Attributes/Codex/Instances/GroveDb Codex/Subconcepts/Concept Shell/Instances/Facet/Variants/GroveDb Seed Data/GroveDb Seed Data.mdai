@@ -14,6 +14,12 @@ How to seed a `@Database Table` of `@GroveDb`.
 
 Each seed file is a JSON array of objects, applied by `@GroveDb Seed`. Every key names a column the `@GroveDb Table` declares.
 
+For example, a `@Grove` named Recipe Book can keep `Recipe Book GroveDb Seed Data.json` beside `Recipe Book GroveDb Table.mdai` at the `@Folder - Root`. If the table declares `dish` and `servings`, the seed file can hold one supper.
+
+```json
+[{"dish": "Pea soup", "servings": 2}]
+```
+
 ---
 
 ## Values

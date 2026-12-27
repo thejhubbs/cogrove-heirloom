@@ -22,8 +22,8 @@ We used disposable repositories populated from shared commits, local package cac
 
 ### The Application and Its Files
 
-- `System Probe Py Module.py` (168, 232). Lines 168–191 put the packages and direct root `.mdai` files through classification. Other paths need a claim. Keep 232 to recognize the `@Instance` of `@Cultivar`. Lines 406–418 decide who owns each child. Review the direct file rule for `@GroveDb Seed Data`.
-- `Concept Py Module.py` (345, 656). The name index takes all package files and only root `.mdai` files. Check it alongside the probe. Line 656 explains a refusal from `@Rename a Concept`. The enclosing folder has its own `@Rename a Grove` procedure, including installed paths. The same refusal reaches a direct child.
+- `System Probe Py Module.py` (168, 232). Lines 168–191 originally put the packages and direct root `.mdai` files through classification. The probe now also sees JSON named for the application and a `@Facet`. Keep 232 to recognize the `@Instance` of `@Cultivar`. Lines 406–418 decide who owns each child.
+- `Concept Py Module.py` (345, 656). The name index and the probe now share `@Concept Py Module Wrapper - GROVE_FACET_EXTENSIONS` at the root. Line 656 explains a refusal from `@Rename a Concept`. The enclosing folder has its own `@Rename a Grove` procedure, including installed paths. The same refusal reaches a direct child.
 - `Mdai Linter Py Module.py` (90). The restriction feeds the graph of `@Variant`s and checks on `@Concept Shell`s. The linter still reads the other files. We put a broken link in each of three stories and got all three findings. Revisit the graph if filing children directly on the application.
 - `Install Dependencies Py Module.py` (185, 875). The check at 185 still looks for files left at the old package addresses. At 875 the search for saved declarations now takes `*.mdai` files across the `@Grove`.
 - `Heading Hook Py Module.py` (104). The special search of one shared commit also requires the file stem to match its enclosing folder. Its only current caller is `@Grove Version Control` after a writeset. The ordinary reader uses the probe. The resolver never takes the path through 104.
@@ -40,7 +40,7 @@ We used disposable repositories populated from shared commits, local package cac
 - `Sync a Grove Py Module.py` (327). Keep both layouts to compare package names in the ancestor, the source and the receiving commit. `test_preview_recognizes_deleted_packages_across_the_move` exercises this.
 - `Cultivar Ts Module.ts` (5, 15, 89, 92). The editor stops at the nearest worktree, recognizes either package layout and tests membership in that tree. Keep the stop. A broken inner checkout must never fall through to its parent.
 - `package.json` of `@CoGrove IDE Extension` (6–7) supplies two [activation patterns](https://code.visualstudio.com/api/references/activation-events#workspaceContains). Its `esbuild.js` (15) locates the current layout even in a build copy with no `.git`. Neither searches for a file of the application.
-- `CoGrove IDE Extension Startup Ts Module.ts` (56) gives advice when discovery fails. `CoGrove IDE Grove Root Ts Module.ts` (59) mentions path length in a comment. The actual save rule (156) and watcher (400–411) cover root `*.mdai` and the package tree. Check them again for each newly admitted file.
+- `CoGrove IDE Extension Startup Ts Module.ts` (56) gives advice when discovery fails. `CoGrove IDE Grove Root Ts Module.ts` (59) mentions path length in a comment. The actual save rule (156) and watcher (400–411) now cover root `*.mdai` and `* *.json` as well as the package tree.
 
 ### Loading Code and Checking It
 
@@ -72,25 +72,21 @@ The wider list still goes through the same reader. It picked up a claimed `.mdai
 
 ### What the Seed Reader Sees
 
-In a disposable copy, give Recipe Book and Recipes in Kitchen identical `dish` and `servings` columns of types `string` and `integer`. Put `[{"dish":"Pea soup","servings":2}]` beside each table with the same owner's name followed by ` GroveDb Seed Data.json`. Run `grovedb_migrate_py_script`, `grovedb_seed_py_script`, then `grovedb_get_list_py_script --database-table recipe_book` through `@Py CLI`. Try the seed command again with `--database-table recipe_book`.
+In a disposable copy, give Recipe Book the table and row from `@GroveDb Seed Data`. Give Recipes in Kitchen the same columns and a row of pancakes for four. Run `grovedb_migrate_py_script`, `grovedb_seed_py_script`, then `grovedb_get_list_py_script --database-table recipe_book` through `@Py CLI`. Try the seed command again with `--database-table recipe_book`.
 
-Let the probe apply its usual suffix rules to a direct source whose stem starts with the application name and a space. This alone loaded the row. The next run skipped the populated table. The display name already worked in `@Concept Py Module Wrapper - Concept - parse`. The spelling `recipe_book_grovedb_seed_data` worked only after extending `_concept_files` too.
+At `c5a4cde8` the first run filled the table in Kitchen alone. The second reported no seed file. An `@Asset` row cleared the structural error but gave the file a different role. The seed reader still missed it. The test `test_discovery_covers_every_concept_kind` starts with a record in hand and misses this failure.
 
-Three tests in the copies covered classification, both spellings and an actual migration and seed from a commit with a newer draft on disk. All three failed before and passed after, along with 113 existing tests in the same three files. The existing `test_discovery_covers_every_concept_kind` supplies a record directly, bypassing the search that missed the JSON.
-
-The broad trial also accepted `Recipe Book Narrative.json`, `Recipe Book Scratch.js` and paired Python files. `Recipe Book.json` and a stranger's files stayed unclaimed. `package.json` kept its original owner. A clean structural check on the module gives the caller little assurance that the code can run.
+Changing `@System Probe` alone was enough to load the row. `@Concept Py Module Wrapper - Concept - parse` could already reach the file by its display name. It needed the name index to find `recipe_book_grovedb_seed_data` too.
 
 ### A Smaller Change for Data
 
-We narrowed the trial in both readers. Keep the root `.mdai` search and add direct `.json` files whose names begin with the application name and a space. Let the existing suffix check decide the role. The seed test passed. The probe still refused loose `.py` and `.ts` modules and tests and a `.py` script. The same suffix rule accepted a file ending in ` Narrative.json` both at the root and inside a package. This trial makes no general check that each file has the right extension.
+In the first trial we opened the search to every recognized source extension. The fast checks passed on a root Python module that failed to import and whose test would never run. We kept the change to named JSON. The usual suffix check still decides the role. As inside a package, it can accept a file ending in ` Narrative.json`. It makes no general check that each role has the right extension.
 
-In a linked copy named `pocket`, `recipe_book_grovedb_seed_data` found the local file. The probe gave it to Recipe Book. The seed reader got pea soup for two from the commit and stew for three when supplied with the disk scan. We read the records without running a database in that copy.
+In a linked copy named `pocket` we checked both spellings, the records on disk and in the commit, and the rows in a fresh database. An invalid serving count left both tables empty. With the number corrected and committed, seeding `recipe_book` alone gave `pocket` stew for three. Seeding everything then gave Kitchen its pancakes and left the stew alone. The primary still had pea soup for two.
 
-With this trial and the version search together, 510 tests across 19 Python test files passed, including six added for the trials.
+In a temporary checkout the application can itself have a name ending in a `@Facet`. Given `Recipe Book Narrative.mdai` and `Recipe Book Narrative Ingredients.json`, the second file can establish which name the first carries when Ingredients is a `@Facet`.
 
-We asked the simulated editor to rebuild its index on saving the seed file. The test failed. We added root `.json` saves to `@CoGrove IDE Grove Root` and `*.json` to its watch pattern. All 26 tests in the three editor and discovery suites passed. Saves in another copy and under `.cache/` still left the index alone. This also watches fixed root files such as `package.json`. We checked the pattern and simulated saves, without running a live editor.
-
-With those changes together, a copy carrying the root table and seed file passed all eight fast checks. Adding a root Python module, its wrapper and test brought back the three structural errors present before the trial.
+In the simulated editor, saving the named JSON rebuilt the index in that copy alone. Saving `package.json`, a file in another copy or a file under `.cache/` left it alone. We checked the pattern and simulated saves without running a live editor.
 
 ### Writing a Setting
 

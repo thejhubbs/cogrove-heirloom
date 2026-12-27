@@ -16,7 +16,7 @@ Return the matching `@System Probe - Record`s or read the same selection by file
 
 The probe takes names, contents and the graph of `@Concept Py Module Wrapper - facet_chains` from the same view of the `@Grove`.
 
-Each asset a `@Promise Facet` declares in its `@Asset - Assets Table Section` classifies the matching walked file as `facet: asset`; a declared path with no file, or one another `@Promise Facet` already claims, flags that `@Promise Facet`. At the `@Folder - Root` the `@Mdai` files of `@Grove Standard - Named Files` follow the same `@Facet` rules. Each belongs to the application, an `@Instance` of `@Grove`. A `@System Probe - Root File` with no owner carries `structural_error`.
+Each asset a `@Promise Facet` declares in its `@Asset - Assets Table Section` classifies the matching walked file as `facet: asset`. A declared path with no file, or one another `@Promise Facet` already claims, flags that `@Promise Facet`. Each file named for the application under `@System Probe - Root File` follows the same `@Facet` rules as a file inside a `@Cultivar`. A file with no owner carries `structural_error`.
 
 ### Use
 

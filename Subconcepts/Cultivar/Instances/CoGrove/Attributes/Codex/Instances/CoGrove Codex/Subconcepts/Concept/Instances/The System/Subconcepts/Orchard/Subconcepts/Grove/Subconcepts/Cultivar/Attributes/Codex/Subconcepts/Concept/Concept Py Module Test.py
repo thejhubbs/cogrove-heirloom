@@ -295,9 +295,16 @@ def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, 
 	# Without the folder name this could be the last surviving `@Narrative` of Recipe Book.
 	with pytest.raises(ValueError, match="at the root"):
 		concept_py_module.grove_promise_facet()
-	(test_grove / f"{name} Charter.mdai").write_text(f"# {name} Charter\n", encoding="utf-8")
+	charter = test_grove / f"{name} Charter.mdai"
+	charter.write_text(f"# {name} Charter\n", encoding="utf-8")
 	assert concept_py_module.grove_promise_facet().stem == name
+	ingredients = concept_py_module.path_to_concept("Facet") / "Variants/Ingredients/Ingredients.mdai"
+	ingredients.parent.mkdir(parents=True)
+	ingredients.write_text("# Ingredients\n", encoding="utf-8")
+	(test_grove / f"{name} Ingredients.json").write_text("[]\n", encoding="utf-8")
 	commit = version_control_py_module.commit_paths(["."], message="Name the recipe book")
+	without_charter = frozenset(version_control_py_module.tracked_paths(commit=commit)) - {charter.name}
+	assert concept_py_module.grove_promise_facet(paths=without_charter).stem == name
 	test_grove.rename(primary)
 	work = primary / ".worktrees/pocket"
 	version_control_worktree_py_module.open_worktree(work, name="work/pocket", commit=commit, root=primary)
@@ -317,6 +324,9 @@ def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, 
 			found = concept_py_module.Concept.parse(token)
 			assert (found.name, found.facet, found.path) == (name, "Charter", charter)
 			assert found.sibling("Promise Facet").path == promise
+		for token in (f"{name} Ingredients", "recipe_book_narrative_ingredients"):
+			found = concept_py_module.Concept.parse(token)
+			assert (found.name, found.facet, found.path) == (name, "Ingredients", root / f"{name} Ingredients.json")
 
 
 @pytest.mark.parametrize("name", ["Book", "book", "Book Charter"])

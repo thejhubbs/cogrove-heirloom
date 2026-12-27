@@ -166,7 +166,7 @@ def scan_system_probe_records(
 	system_probe_records: list[dict] = []
 	contents_by_path: dict[str, str] = {}
 	prefix = py_bootstrap.CULTIVAR_INSTANCES + "/"
-	named_files = {path for path in paths if "/" not in path and path.endswith(".mdai")}
+	named_files = {path for path in paths if "/" not in path and path.endswith(concept_py_module.GROVE_FACET_EXTENSIONS)}
 	concept_paths = frozenset(path for path in paths if path.startswith(prefix) or path in named_files)
 	grove_name = None
 	root_error = _UNCLAIMED_ROOT_FILE
@@ -185,7 +185,9 @@ def scan_system_probe_records(
 				continue
 			cultivar = grove_path.removeprefix(prefix).split("/", 1)[0]
 			classification = _classify_path(abs_path, folder_name=abs_path.parent.name, paths=concept_paths)
-		elif grove_path in named_files and grove_name:
+		elif grove_path in named_files and grove_name and (
+			abs_path.suffix == ".mdai" or grove_path.startswith(f"{grove_name} ")
+		):
 			classification = _classify_path(abs_path, folder_name=grove_name, paths=concept_paths)
 		else:
 			classification = _structural_error(root_error if grove_path in named_files else _UNCLAIMED_ROOT_FILE)

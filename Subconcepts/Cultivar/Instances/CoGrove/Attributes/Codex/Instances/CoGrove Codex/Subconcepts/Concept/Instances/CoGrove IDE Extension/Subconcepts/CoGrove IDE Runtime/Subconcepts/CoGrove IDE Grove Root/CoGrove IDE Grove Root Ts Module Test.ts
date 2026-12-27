@@ -93,9 +93,12 @@ describe("the open Grove", () => {
 	it("watches the application and rebuilds only for a save in this copy", async () => {
 		await keeper.rootForFolder("garden");
 		await tick();
-		expect(editor.pattern).toHaveBeenCalledWith(expect.objectContaining({ fsPath: "garden" }), "{*.mdai,trees/**}");
+		expect(editor.pattern).toHaveBeenCalledWith(expect.objectContaining({ fsPath: "garden" }), "{*.mdai,* *.json,trees/**}");
 		const save = editor.save.mock.calls[0][0];
-		for (const fsPath of ["other/Book.mdai", "garden/.cache/Book.mdai", "garden/README.md"]) {
+		for (const fsPath of [
+			"other/Book.mdai", "garden/.cache/Book.mdai", "garden/README.md",
+			"other/Book Ingredients.json", "garden/.cache/Book Ingredients.json", "garden/package.json",
+		]) {
 			save({ uri: { fsPath } });
 		}
 		await tick(700);
@@ -103,6 +106,9 @@ describe("the open Grove", () => {
 		save({ uri: { fsPath: "garden/Book Narrative.mdai" } });
 		await tick(700);
 		expect(runProbe).toHaveBeenCalledTimes(2);
+		save({ uri: { fsPath: "garden/Book Ingredients.json" } });
+		await tick(700);
+		expect(runProbe).toHaveBeenCalledTimes(3);
 		expect(runQualityGate).toHaveBeenCalledTimes(1);
 	});
 

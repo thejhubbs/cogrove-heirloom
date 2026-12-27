@@ -436,6 +436,16 @@ Path
 
 ---
 
+## GROVE_FACET_EXTENSIONS
+
+The file extensions considered for `@Grove Standard - Named Files` at the `@Folder - Root`. The name of the file still has to identify its role under `@System Probe - Root File`.
+
+### Type
+
+tuple[str, ...]
+
+---
+
 ## grove_promise_facet
 
 Find the `@Promise Facet` of the application in this copy under `@Grove Standard - Named Files`. Use the name of the `@Grove - Primary` even in a `@Work Grove`. In a temporary checkout without that filename, look for a single name left after setting aside files with a `@Facet` suffix. When every name ends in a suffix, a file paired with its own `@Facet` can supply the name.
