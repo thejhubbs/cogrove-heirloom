@@ -1,12 +1,14 @@
 import re
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
-import py_bootstrap  # noqa: F401
-from mdai_file_py_module import MdaiFile, MdaiNotFoundError
+import py_bootstrap
+from mdai_file_py_module import MdaiNotFoundError
 import concept_py_module
 import readme_py_module
+import version_control_py_module
 
 
 def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) -> None:
@@ -22,20 +24,46 @@ def test_a_new_application_keeps_its_promises_in_any_checkout(test_grove: Path) 
 	readme = test_grove / "README.md"
 	readme.unlink()
 	assert readme_py_module.write()
-	plant = MdaiFile.read_concept_reference("Readme File Template - Format - Plant One")
 	generated = readme.read_text(encoding="utf-8")
-	assert generated == f"{text}\n\n---\n\n## Plant One\n\n{plant}\n"
-	setup, create = re.findall(r"^```\n(.*?)\n```$", generated, re.MULTILINE | re.DOTALL)
-	assert "git --version" in setup
-	assert "https://github.com/thejhubbs/cogrove-orchard.git" in setup
-	assert "AGENTS.md" in setup
-	assert "`@Create a Grove`" in create
-	assert "<repository link>" in create
+	assert generated.startswith(f"{text}\n\n---\n\n## Plant One\n\n")
+	assert "cogrove-orchard" not in generated
+	assert "https://github.com/thejhubbs/cogrove-heirloom" in generated
+	visible, reading = generated.split("<details>")
+	assert "[`@Inspect the Heirloom Skill`](" in visible
+	assert "[`@Set Up an Orchard Skill`](" in visible
+	assert "[`@Create a Grove Skill`](" in reading
+	assert "[`@Set Up a Grove Skill`](" in reading
+	assert reading.count("[`@Tension`](") == 1
+	for name, path in re.findall(r"\[`@([^`]+)`\]\(([^)]+)\)", generated):
+		if path.startswith("https://"):
+			continue
+		assert " " not in path
+		target = test_grove / unquote(path)
+		assert target.is_file() and target.stem == name
 	assert not readme_py_module.write()
 	linked = text.replace("## Promises", "## `@Promise`s").replace("noon", "ten")
 	promise_facet.write_text(linked + "\n", encoding="utf-8")
 	assert readme_py_module.write()
 	assert readme.read_text(encoding="utf-8") == generated.replace("noon", "ten")
+
+
+def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> None:
+	folder = test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Bakery"
+	step = folder / "Bakery.mdai"
+	step.parent.mkdir(parents=True)
+	step.write_text(
+		"# Bakery\n\n---\n\n## Before opening\n\n"
+		"`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`\n\n"
+		"Check the flour.\n", encoding="utf-8",
+	)
+	assert "[`@Bakery`](" not in readme_py_module.render()
+	version_control_py_module.commit_paths(
+		[step.relative_to(test_grove).as_posix()], message="Check supplies at setup", root=test_grove,
+	)
+	step.unlink()
+	generated = readme_py_module.render()
+	assert generated.count("[`@Bakery`](") == 1
+	assert "Check the flour." not in generated
 
 
 def test_an_incomplete_promise_facet_leaves_the_last_readme_alone(test_grove: Path) -> None:

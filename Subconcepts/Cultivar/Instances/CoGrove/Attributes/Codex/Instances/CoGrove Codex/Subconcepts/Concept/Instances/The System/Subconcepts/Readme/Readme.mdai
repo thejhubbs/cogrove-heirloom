@@ -12,19 +12,19 @@ A `README.md` is the window into an `@Orchard` or a `@Grove` before it is instal
 
 ## What It Holds
 
-The README of an `@Orchard` holds each step a human takes themselves. The README of a `@Grove` holds what the `@Grove` promises, its `@Grove Maturity`, and the way to plant one like it.
+The README of an `@Orchard` tells the owner where their work belongs. The README of a `@Grove` holds what the `@Grove` promises, its `@Grove Maturity` and the way in from the link alone.
 
 ---
 
 ## `@Orchard`
 
-Where a human starts, with nothing yet cloned. It says what the `@Orchard` holds, what has to be ready before the first step, and each step from the clone to the first `@AI Session` in the `@Heirloom`. It ends with how to create a `@Grove` of their own.
+`@Set Up an Orchard` writes the local README for the computer the owner named. It distinguishes the serving copy from the applications they work on and tells them how to start or come back.
 
 ---
 
 ## `@Heirloom`
 
-The `@Heirloom` carries the README of the application `@The Publisher` ships.
+The link to the `@Heirloom` opens the README of the application `@The Publisher` ships. `@Inspect the Heirloom Skill Wrapper` gives a reader a way to look into the work before starting.
 
 ---
 
@@ -32,7 +32,7 @@ The `@Heirloom` carries the README of the application `@The Publisher` ships.
 
 The README is `@Grove Standard - Hierarchy - Output`. Its title, introduction, `@Grove Maturity` and `@Promise`s come from the application's `@Promise Facet` (`@Grove Standard - Named Files`). `@Readme File Template - Format - Plant One` tells the reader how to plant one like it.
 
-Change the `@Promise Facet` to change what the application promises. Change Plant One in the template to change the shared instructions. `@Make a Landing` writes the README from both before the `@Quality Gate` runs.
+Change the `@Promise Facet` to change what the application promises. Change Plant One in the template to change the shared introduction. `@Readme File Template - Setup Reading` gives the reader direct paths into the work. `@Readme Py Module Wrapper - render` links those names and each shared section of `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup` in this revision. `@Make a Landing` writes the README before the `@Quality Gate` runs.
 
 ### Write It
 

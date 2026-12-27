@@ -6,6 +6,8 @@ The `AGENTS.md` that tells an `@Agent` how to begin work in a `@Grove`.
 
 ## Entry into a `@Grove`
 
+A reader considering installation from a link can follow `@Readme - Grove` to `@Inspect the Heirloom Skill Wrapper`. The first-turn commands apply to work in the chosen folder.
+
 Each supported `@Coding Agent Harness` gives an `@Agent` working at the `@Grove` `@Folder - Root` the instructions in `AGENTS.md` there before it begins work. The `@Agent - Live` opens an `@AI Session` through `@Start a Session Py Script Wrapper`. Every `@Agent` gets its own instructions through `@Prepare an Agent Py Script Wrapper`.
 
 Under `@Agent Standard - Means of Dispatch` the `@Agent - Orchestrator` chooses an `@Agent - Subagent` that receives these instructions.

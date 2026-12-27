@@ -1,6 +1,48 @@
+import re
+from urllib.parse import quote
+
 import py_bootstrap
 import concept_py_module
+import concept_reference_py_module
+import heading_hook_py_module
 from mdai_file_py_module import MdaiFile
+import py_lib_py_module
+
+
+def _plant_one(plant: str) -> str:
+	# Before the first clone, a reader may be able to follow links but
+	# have neither repository search nor a working launcher.
+	source = py_lib_py_module.CommittedFiles()
+	sections = heading_hook_py_module.collect(
+		"Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup",
+		shared_promise_facets_at=source.commit, root=source.root,
+	)
+
+	def link(label: str, *, path: str) -> str:
+		if py_lib_py_module.is_artifact_path(path):
+			raise ValueError("Setup links must be in the shared files.")
+		return f"[{label}]({quote(path)})"
+
+	def reference(match: re.Match[str]) -> str:
+		# An explicit link can point outside this repository.
+		if match.string[match.end():].startswith("]("):
+			return match[0]
+		stem, _ = concept_reference_py_module.split_stem_mdai_heading(match[1])
+		path = source.named(f"{stem}.mdai").relative_to(source.root)
+		return link(match[0], path=path.as_posix())
+
+	def linked(text: str) -> str:
+		return concept_reference_py_module.CONCEPT_REFERENCE_RE.sub(reference, text)
+
+	reading = MdaiFile.read_concept_reference("Readme File Template - Setup Reading")
+	parts = [link(f"`@{s['concept']}`", path=s["path"]) for s in sections]
+	return "\n\n".join((
+		linked(plant),
+		"<details>\n<summary>Read the setup files before downloading</summary>",
+		linked(reading),
+		" · ".join(parts),
+		"</details>",
+	))
 
 
 def render() -> str:
@@ -17,7 +59,7 @@ def render() -> str:
 		f"# {promise_facet.mdai_file_title}\n\n{promise_facet.definition}",
 		f"## Maturity\n\n{maturity}",
 		f"## Promises\n\n{promises}",
-		f"## Plant One\n\n{plant}",
+		f"## Plant One\n\n{_plant_one(plant)}",
 	)) + "\n"
 
 

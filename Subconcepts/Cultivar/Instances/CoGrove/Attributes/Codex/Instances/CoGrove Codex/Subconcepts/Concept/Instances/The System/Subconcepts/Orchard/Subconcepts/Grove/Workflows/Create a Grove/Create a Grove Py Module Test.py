@@ -209,6 +209,8 @@ def test_plant_starts_from_the_commit_its_source_holds(tmp_path: Path, monkeypat
 	sandbox = tmp_path / "Sandbox"
 	planted = _plant(source, sandbox=sandbox, monkeypatch=monkeypatch)
 	assert planted["commit"] == head
+	assert "Continue in this `@AI Chat`" in planted["next"]
+	assert "`@Set Up a Grove`" in planted["next"]
 	assert "copied" not in planted
 	# The source's own commits, and no new one on top of them.
 	assert _read("rev-parse", "HEAD", root=sandbox) == head

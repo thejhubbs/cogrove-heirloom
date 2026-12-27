@@ -28,34 +28,21 @@ Nobody asks for something ordinary and finds that the `@Grove` has never heard o
 
 ## Plant One
 
-Save the URL of this application's repository before you leave this page. You'll need it in a new VS Code window.
+Open a folder you can write to in VS Code with Codex or Claude Code. On Windows, use a folder inside WSL. **Send your coding agent the link to this repository.** You can bring an idea or just look around.
 
-Your `@Orchard` keeps the `@Heirloom` that serves it in `Attributes/Heirloom Grove/`. Each application you work on has its own folder under `Subconcepts/Grove/Instances/`.
+Your agent can help you decide whether to install and work out what this computer needs with you before the first download. Stay in the same chat. One [`@Heirloom`](https://github.com/thejhubbs/cogrove-heirloom) serves the applications on this computer. If you already have one, tell your agent where it is.
 
-**Already have an `@Orchard`?** Open its `Attributes/Heirloom Grove/` in its own VS Code window and skip to the last prompt.
+Looking into this for someone? Start with [`@Inspect the Heirloom Skill`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Attributes/Heirloom/Workflows/Inspect%20the%20Heirloom/Inspect%20the%20Heirloom%20Skill.mdai). For the steps by hand, see [`@Set Up an Orchard Skill`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Workflows/Set%20Up%20an%20Orchard/Set%20Up%20an%20Orchard%20Skill.mdai).
 
-**First `@Orchard`?** In VS Code, install either Claude Code or Codex and sign in to that extension. You can clone the `@Orchard` and `@Heirloom` without signing in to GitHub.
+<details>
+<summary>Read the setup files before downloading</summary>
 
-Open a folder you can write to in VS Code. On Windows, use a folder on the Linux side of WSL. Paste this prompt into your extension.
+The computer and what it shares appear in [`@Orchard`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Orchard.mdai), [`@Orchard Standard`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Orchard%20Standard.mdai) and [`@Heirloom`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Attributes/Heirloom/Heirloom.mdai). The starting point for a new or existing application is [`@Create a Grove Skill`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Create%20a%20Grove/Create%20a%20Grove%20Skill.mdai).
 
-```
-Run git --version to check for Git.
-If Git is missing, help me install it and check again.
-Clone https://github.com/thejhubbs/cogrove-orchard.git
-into a new folder named `CoGrove Orchard` here.
-From inside that folder, follow AGENTS.md.
-Use README.md to clone the serving copy into
-`Attributes/Heirloom Grove` inside that folder.
-Tell me when to open that copy in its own VS Code window.
-```
+For the installation and its checks, see [`@Install a Grove Skill`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Install%20a%20Grove/Install%20a%20Grove%20Skill.mdai), [`@Check a Grove`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Check%20a%20Grove/Check%20a%20Grove.mdai), [`@Set Up a Grove Skill`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Subconcepts/Grove/Workflows/Set%20Up%20a%20Grove/Set%20Up%20a%20Grove%20Skill.mdai) and [`@Py CLI`](Subconcepts/Cultivar/Instances/Py/Attributes/Codex/Instances/Py%20Codex/Subconcepts/Concept/Instances/Py%20CLI/Py%20CLI.mdai). The first local commit is described in [`@Set Up an Orchard Py Script Wrapper`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Workflows/Set%20Up%20an%20Orchard/Set%20Up%20an%20Orchard%20Py%20Script%20Wrapper.mdai).
 
-To clone by hand, follow the steps at <https://github.com/thejhubbs/cogrove-orchard#before-you-start>.
+For this computer, see [`@Ubuntu OS`](Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI%20Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/Operating%20System/Instances/Unix%20OS/Variants/Ubuntu%20OS/Ubuntu%20OS.mdai), [`@Mac OS`](Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI%20Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/Operating%20System/Instances/Unix%20OS/Variants/Mac%20OS/Mac%20OS.mdai), [`@WSL OS`](Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI%20Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/Operating%20System/Instances/Unix%20OS/Variants/Ubuntu%20OS/Variants/WSL%20OS/WSL%20OS.mdai) and [`@Unix OS`](Subconcepts/Cultivar/Instances/MachineAI/Attributes/Codex/Instances/MachineAI%20Codex/Subconcepts/Concept/Instances/Machine/Subconcepts/Operating%20System/Instances/Unix%20OS/Unix%20OS.mdai).
 
-Once both clones are in place, open the new `Attributes/Heirloom Grove/` in its own VS Code window. Ask your `@Agent` there for `@Install a Grove`, then `@Set Up a Grove`.
+[`@Artifact`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Cultivar/Attributes/Codex/Subconcepts/Concept/Subconcepts/Concept%20Kind/Variants/Artifact/Artifact.mdai) · [`@Coding Agent Harness`](Subconcepts/Cultivar/Instances/AIC/Attributes/Codex/Instances/AIC%20Codex/Subconcepts/Concept/Instances/Agent/Subconcepts/Coding%20Agent%20Harness/Coding%20Agent%20Harness.mdai) · [`@DaySteward`](Subconcepts/Cultivar/Instances/DaySteward/DaySteward.mdai) · [`@Grove`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Subconcepts/Grove/Grove.mdai) · [`@GroveCron`](Subconcepts/Cultivar/Instances/GroveCron/GroveCron.mdai) · [`@GroveHost`](Subconcepts/Cultivar/Instances/GroveHost/GroveHost.mdai) · [`@Orchard`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Orchard.mdai) · [`@Remote Repository`](Subconcepts/Cultivar/Instances/CoGrove/Attributes/Codex/Instances/CoGrove%20Codex/Subconcepts/Concept/Instances/The%20System/Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/Grove%20Version%20Control/Subconcepts/Remote%20Repository/Remote%20Repository.mdai) · [`@Tension`](Subconcepts/Cultivar/Instances/StigmergicAI/Attributes/Codex/Instances/StigmergicAI%20Codex/Subconcepts/Concept/Instances/Tension/Tension.mdai) · [`@Web Builder`](Subconcepts/Cultivar/Instances/Web%20Builder/Web%20Builder.mdai)
 
-**Plant from this page.** In the `Attributes/Heirloom Grove/` window, paste this prompt into your extension and replace `<repository link>` with the link you saved.
-
-```
-Please `@Create a Grove` from this repository.
-<repository link>
-```
+</details>

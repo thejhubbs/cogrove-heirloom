@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import py_bootstrap
+import concept_reference_py_module
 import grove_version_control_py_module
 import orchard_py_module
 import version_control_branch_py_module
@@ -49,8 +50,7 @@ def _home(root: Path) -> Path:
 		raise ValueError("Run in the serving clone at Attributes/Heirloom Grove on main or staging.")
 	name = home.name
 	if (
-		not name or not name[0].isalnum() or name.strip() != name or "  " in name
-		or any(not (c.isalnum() or c in " ',") for c in name)
+		not concept_reference_py_module.is_concept_name_shape(name) or name.strip() != name or "  " in name
 		or name.casefold() == root.name.casefold()
 	):
 		raise ValueError("Give the Orchard its own name under `@Orchard Standard - Named Files` before installation.")
