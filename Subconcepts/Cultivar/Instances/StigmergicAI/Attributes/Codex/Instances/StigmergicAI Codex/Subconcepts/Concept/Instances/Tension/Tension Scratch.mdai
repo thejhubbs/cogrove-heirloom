@@ -1,0 +1,100 @@
+# Tension Scratch
+
+---
+
+```
+"Writers room" is what i was thinking. 
+
+Looking for a mental model, image of a process i'm working on.
+
+"Assembly line" is too 1 directional. Things get built.
+
+"Writers room" is what i was considering. a fundamental shifting and discussing and what something is, drawing out the best of it.
+
+But it still implies... a bit of a deadline. a finished project. Could be wrong, but thats why i'm here. It's not quite as expirimental as i'd like to be. Does a "writers room" drop a whole script? Splitting a script into two? turning a script for a tv show and pitching it as a movie?
+
+What other terms, what creative process metaphor am i looking for?
+
+A writers' room does occasionally throw out an entire script, split a storyline across episodes, or pivot a concept completely—especially during early "blue-sky" development—but your instinct is right: it usually carries the weight of a production schedule, a network deadline, and a rigid format (like a 22-minute or 60-minute episode).
+If you want a mental model that captures deep, collaborative reshaping, open-ended experimentation, and radical structural shifts (splitting, merging, or changing the medium entirely) without the pressure of a factory line or a broadcast deadline, consider these metaphors:
+
+1. The R&D Lab (or Skunkworks)
+
+• The vibe: Pure experimentation, testing hypotheses, and pivoting when the data—or intuition—tells you to.
+• Why it fits: In an R&D lab, "failure" isn't a missed deadline; it's a finding. You might start trying to build a strong adhesive and end up inventing a Post-it Note (changing the medium entirely). You can split one compound into two, scrap a whole batch, and explore without a customer waiting at the end of a conveyor belt.
+
+2. The Jam Session (or Jazz Ensemble)
+
+• The vibe: Real-time, fluid discovery where structure emerges from interplay rather than a blueprint.
+• Why it fits: Musicians in a jam session take a central theme, pass it around, deconstruct it, change the tempo, and draw out the best parts of what everyone brings to the room. There is no "finished product" required at the end of the session—just exploration, chemistry, and finding out what a raw idea can become.
+
+3. The Sandbox (or Prototyping Studio)
+
+• The vibe: Low-stakes, tactile play where rules are suspended so you can test wild structural changes.
+• Why it fits: A sandbox explicitly removes the deadline. It’s a safe environment to break things, mash two unrelated ideas together, or see if a feature actually wants to be its own standalone thing.
+
+4. The Clay Studio (or Sculpting Workshop)
+
+• The vibe: Hands-on, malleable transformation where the material talks back to you.
+• Why it fits: Unlike an assembly line where parts are bolted together in a fixed order, clay stays wet and workable. You can squash a sculpture back into a lump, split it into two smaller pieces, or realize a bust actually wants to be a bowl—all while keeping the core material intact.
+
+5. The Jam / Test Kitchen
+
+• The vibe: Tasting, tweaking, substituting ingredients, and completely changing the dish mid-cook.
+• Why it fits: A test kitchen isn't fulfilling dinner orders (no line cooks, no ticket times). Chefs test flavor profiles, realize a soup base works better as a sauce, and iterate freely until the essence of the dish shines.
+
+Which one to pick?
+
+If your process leans heavily toward analytical questioning and structural pivots, I would go with The R&D Lab. If it leans more toward fluid, creative riffing and organic discovery, The Jam Session or The Clay Studio will serve you better.
+If you’d like to narrow this down, tell me a bit about:
+• What you're actually shaping (software, stories, business ideas, etc.)
+• Whether this is a solo process or a group effort
+I can help you tailor the exact metaphor or naming system to fit your workflow.
+
+R&D and Clay is where we're headed.
+
+Here's the actual task - writing skills for ai to improve on developing bug reports to find and understand the actual underlying problem using techniques like layered research taking advantage of stigmergy.
+
+I held off telling you the exact reason, because the intuition is to collapse back to a more structured format.
+
+But that's what i'm suggesting we do with bugs - R&D, clay. Shape, play, investigate, ask, wait.
+
+You hit on something really sharp by withholding the context. Standard bug triage is an assembly line: intake → reproduce → assign → patch. It forces premature closure and pushes AI agents to jump straight to a surface-level fix before anyone actually understands the system's underlying pathology.
+Blending R&D (hypothesis-driven investigation) with Clay (keeping the problem definition wet, malleable, and open to splitting or reshaping) alongside stigmergy (agents leaving indirect environmental traces in a shared workspace for future passes to build upon) gives you a completely different architecture for AI skills.
+To mirror that exact workflow, I would organize the AI skill set around clay-based stages rather than a linear ticket lifecycle:
+
+1. The Wet Clay Phase (De-structuring & Observation)
+
+• The Goal: Resist closing the ticket or jumping to a root cause. Keep the bug report malleable.
+• AI Skill Behavior: Strip away the user's or developer's assumed solution. Log raw symptoms, stack traces, and environmental anomalies into a shared artifact (your stigmergic substrate—like a living markdown dossier or canvas) without forcing a conclusion.
+• Prompting Posture: "Observe without diagnosing. What else is touching this state?"
+
+2. Stigmergic Layering (Asynchronous Breadcrumbs)
+
+• The Goal: Let multiple agent passes—or human-AI handoffs—build on each other indirectly through the artifact itself, rather than through rigid conversational handoffs.
+• AI Skill Behavior: Instead of writing a final summary, each agent pass leaves "pheromone trails" in the bug dossier: dead ends ruled out, suspicious code paths flagged with confidence weights, and open questions left for the next pass. Subsequent runs read the state of the clay and push the shape further.
+• Prompting Posture: "Leave clear traces of what you tested and what felt off, so the next pass doesn't repeat your steps."
+
+3. Splitting & Reshaping (R&D Experimentation)
+
+• The Goal: Accept that a "bug" might actually be three unrelated issues, a misunderstood feature, or a fundamental architectural flaw.
+• AI Skill Behavior: Explicitly empower the AI to cleave one bug dossier into two separate investigations, merge two seemingly unrelated reports that share an underlying symptom, or reclassify a bug as a design contradiction.
+• Prompting Posture: "Does this want to be one problem, or two? If we pull this thread, does the whole premise change?"
+
+4. Firing the Clay (Readiness for Action)
+
+• The Goal: Only harden the diagnosis into an actionable engineering spec once the underlying systemic issue is fully understood.
+• AI Skill Behavior: Transition from R&D mode to execution mode only when the open questions in the stigmergic log reach zero and the root cause explains all observed symptoms, not just the loudest one.
+
+What to Call This Mental Model
+
+Since you are blending R&D and Clay with stigmergy, a few terms that capture this exact spirit without slipping back into "ticket triage" jargon:
+• The Kiln / The Clay Studio: Emphasizes that bugs stay wet (unfired, reshapeable) during investigation and only get fired into rigid engineering tasks once the true form is found.
+• The Excavation / Field Lab: Captures layered research—brushing away dirt slowly across multiple passes to see if you found one bone or an entire skeleton before trying to assemble anything.
+• The Petri Dish / Culture Lab: Fits stigmergy and R&D well—letting signals grow, interact, and reveal hidden patterns over time before intervening.
+The Clay Studio (or simply Wet Clay vs. Fired states) is the strongest anchor here because it gives your AI skills an explicit rule: never try to build on wet clay.
+If you want to start drafting the actual AI skill instructions (like a system prompt or markdown skill file), let me know:
+• Your target environment (e.g., Cursor rules, Claude skills, or a multi-agent pipeline)
+• Where the stigmergic traces will live (e.g., local markdown files, GitHub issues, or a database)
+
+```
