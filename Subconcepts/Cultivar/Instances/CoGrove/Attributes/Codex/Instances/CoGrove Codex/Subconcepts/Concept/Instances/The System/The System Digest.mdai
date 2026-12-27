@@ -6,7 +6,7 @@ This `@Digest` gives an `@Agent` just enough to learn the rest of `@The System` 
 
 ## How `@The System` Fits Together
 
-Each `@Machine` has one `@Orchard`. A single `@Orchard` can run any number of `@Grove`s.
+One `@Orchard` coordinates the work of any number of `@Grove`s on a `@Machine`. `@The User` can put a `@Remote Machine` to work for that `@Orchard` without setting up an `@Orchard` on the server.
 
 Each `@Grove` has a `@Cultivar - Ecosystem` of its own. Each `@Cultivar` sits alongside its peers at `Subconcepts/Cultivar/Instances/<Name>/`.
 
