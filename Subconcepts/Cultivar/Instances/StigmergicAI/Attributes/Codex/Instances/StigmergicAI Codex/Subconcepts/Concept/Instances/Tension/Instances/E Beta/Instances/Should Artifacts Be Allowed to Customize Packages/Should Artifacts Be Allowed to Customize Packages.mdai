@@ -1,6 +1,6 @@
 # Should Artifacts Be Allowed to Customize Packages
 
-A `@Grove` can fulfill the requirements of an `@Artifact` without changing its shared history.
+What would someone lose if only shared files could declare Python and npm package requirements?
 
 ---
 
@@ -8,29 +8,29 @@ A `@Grove` can fulfill the requirements of an `@Artifact` without changing its s
 
 ### Researched Status
 
-High
+Reproduced with a test `@Artifact`
 
 ### Understanding Status
 
-High
+Cause understood, need unproven
 
 ### Plan Status
 
-Partially developed
+Open
 
 ### Work Status
 
-Deferred
+Deferred to `@Grove Maturity - Beta`
 
 ### Status Holds Until
 
-`@The User` agreed to wait at `@Grove Maturity - Pre-Alpha`. The `@Artifact`s here leave the shared package requirements and version files unchanged. Reopen when one adds or narrows a package requirement or raises a minimum in a shared file, even if the installed version already satisfies it.
+`@The User` of the `@Heirloom` agreed to wait. No `@Artifact` in use here adds a package, narrows a version range or raises a minimum in a shared file.
+
+At `@Grove Maturity - Beta`, follow someone setting up a `@Grove` on their own. Revisit sooner if a real `@Artifact` calls for any of those changes, even if the installed version already satisfies it.
 
 ---
 
 ## Missing `@Promise`
-
-A `@Grove` can fulfill the requirements of an `@Artifact` without changing its shared history.
 
 ### Decision
 
@@ -52,7 +52,7 @@ Two copies of the same commit can hold different `@Artifact`s, as in `@What Is a
 
 ## The Collision
 
-To reproduce a setup under `@Install a Grove - Body - The Same Setup`, `@The User` brings both histories. A clone of the `@Grove` alone still gets the shared lockfile, including any requirement declared only in an `@Artifact`.
+To reproduce a setup under `@Install a Grove - Body - The Same Setup`, `@The User` brings both histories. A clone of the `@Grove` alone gets the shared lockfile. If the author resolved the lock with a requirement from an `@Artifact`, the clone gets the requirement without the file that asked for it.
 
 At `8793aae2`, the shared work required Uvicorn `>=0.54,<1` and locked `0.54.0`. We tried the same commit with and without an extra declaration of `>=0.54,<0.55` in an `@Artifact`. Both ranges admit the chosen version.
 
@@ -60,21 +60,21 @@ In an in-memory trial, pip accepted the installed versions with either set of re
 
 `@Install Dependencies - Choosing Versions` takes declarations from both histories. An extra npm requirement can change the shared `package.json`. A higher Python minimum under `@Install Dependencies - Floors` can change `.python-version` and `pyproject.toml` even when the packages stay the same.
 
-What can one copy add without changing what the shared work runs on? Where should a version chosen only for the `@Artifact` be kept?
-
----
-
-## Plan
-
-Give one of two copies of the same commit an extra requirement through an `@Artifact`. Can both copies meet their requirements and leave the shared files unchanged?
-
-Separate what determines the shared files from what `@Check a Grove` must find in this installation. Try an extra requirement the shared choice already satisfies, one that conflicts with it and one for a package the shared work never uses.
-
-A `@Grove` has one `.venv` and one `node_modules/`. If the extra package needs different versions, can the work that needs it run separately? If two copies receive the same `@Artifact History`, do both need the same additional versions?
+We invented the extra Uvicorn requirement to test the lock. What work would actually need a private package requirement? Could the shared file that uses the package declare it, leaving the `@Artifact` to choose whether to use the feature?
 
 ---
 
 ## Checks
+
+### Who Needs the Package
+
+Try the first real case in two copies of one commit. Give only one copy the `@Artifact`. Put the requirement on the shared file that uses the package. What does the other copy have to install? Would that cost justify letting the `@Artifact` declare the requirement instead?
+
+If the shared declaration suffices, how would an author who tried to put it on an `@Artifact` learn where it belongs?
+
+If the requirement needs to stay private, can both copies pass `@Check a Grove` with the same shared files? Would checking the versions already installed suffice?
+
+A `@Grove` has one `.venv` and one `node_modules/`. If one copy needs an extra package or a conflicting version, can the work that needs it run separately? What would a second installation with the same `@Artifact History` have to reproduce?
 
 ### What the Editor Recommends
 
