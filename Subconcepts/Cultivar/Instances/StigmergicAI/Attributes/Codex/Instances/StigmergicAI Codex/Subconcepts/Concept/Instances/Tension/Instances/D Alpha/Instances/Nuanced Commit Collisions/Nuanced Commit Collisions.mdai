@@ -41,9 +41,9 @@ Revisit sooner if a draft directs ordinary work, a call changes versions midway 
 
 ### Decision
 
-`@Direction Is Undervalued - Missing Promise - Decision - A Mistake by The User` leaves protection against mistakes by `@The User` for later. In 3a, asking for a skill that exists only in draft might be a mistake. In 3b, asking for its committed name during a rename is ordinary use.
+At `@Grove Maturity - Pre-Alpha`, `@The User` of the `@Heirloom` chose to wait on safeguards against their own mistakes. In 3a, asking for a skill that exists only in draft might be a mistake. In 3b, asking for its committed name during a rename is ordinary use.
 
-`@Direction Is Undervalued - Missing Promise - Decision - A Rare Collision` leaves a rare collision for later when an `@Agent` can easily recover. In 6b, refreshing the editor map restored the intended path. In 4c, recovery depended on another copy of the author's choice. In 5b, tomorrow’s run could still leave today’s work undone.
+They also chose to wait when a collision is rare and an `@Agent` can easily recover. In 6b, refreshing the editor map restored the intended path. We still don't know how often an author would need to do that. In 4c, recovery depended on another copy of the author's choice. In 5b, tomorrow’s run could still leave today’s work undone.
 
 ---
 

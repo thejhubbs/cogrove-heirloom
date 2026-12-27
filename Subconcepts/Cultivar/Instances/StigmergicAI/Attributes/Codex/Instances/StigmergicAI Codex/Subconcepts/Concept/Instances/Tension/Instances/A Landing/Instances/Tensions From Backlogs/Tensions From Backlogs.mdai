@@ -94,7 +94,7 @@ Given only the call and the finding about `get_backlog()`, an `@Agent - Subagent
 
 Give a fresh reader only `@Create a Tension Skill` and the finding that `@Review a Grove Skill - The Steps - Carry It Out` still sends unfinished work to the backlog.
 
-Try again with the finding that a review gave too little weight to `@Grove Maturity`. Both findings concern the same review. Under `@Tension Standard - One Card Threshold`, do they belong on the same card? A reader who finds the whole case already on a child can leave the cards as they stand.
+Suppose the same review turns up a second finding. Two readers recommend different `@Landing`s because each has a different `@Release` in mind. Under `@Tension Standard - One Card Threshold`, do the two findings belong on the same card? A reader who finds the whole case already on a child can leave the cards as they stand.
 
 ### What One Pass Can Settle
 
@@ -104,7 +104,9 @@ The question of when to stop is deferred under `@How Far Does One Pass Go`.
 
 ### What the Next Reader Needs
 
-`@Direction Is Undervalued` asks what would help a reviewer recognize progress toward a `@Landing` or `@Release` at this `@Grove Maturity`. Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` will the next reader still need?
+Which judgments from `@Backlog Item - Category`, `@Backlog Item - Readiness` and a `@Backlog Item Decision` would change what a reader takes up for the next `@Landing` or `@Release`?
+
+`@Planning Across Maturity, Release and Landing` asks when to set a goal for that work and when to reconsider it.
 
 `@Team Accountability and Awareness` asks whose work a decision on an inherited card governs.
 

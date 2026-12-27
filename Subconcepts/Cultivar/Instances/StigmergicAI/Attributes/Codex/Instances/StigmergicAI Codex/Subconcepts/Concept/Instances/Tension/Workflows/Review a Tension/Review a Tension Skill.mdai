@@ -43,6 +43,8 @@ Read `@Tension`, `@Tension Standard` and the card. Check what you rely on agains
 
 ### Take One Pass
 
+What would count as progress at this `@Grove Maturity`? If you know the aim of the next `@Landing` or `@Release`, let it guide your choice.
+
 `@Review a Tension Digest` shows some of the choices open to you. You can change the work itself.
 
 Use `@Create a Tension Skill` for a finding that belongs on another card. After implementation, or whenever the concern seems settled, run `@Close a Tension Skill`.

@@ -49,6 +49,8 @@ While the reviewer works, learn what is under review and what relies on it, and 
 
 A finding is a claim until you have held it against the files it is about. The problem and the solution offered for it are separate claims, and either can be right without the other.
 
+At this `@Grove Maturity`, what difference would it make to `@The User` if the work waited? Consider any aim they have for the next `@Landing` or `@Release`.
+
 Use `@Orchestrate a Review Digest - Judging a Review` to weigh what came back. Sort what you found to be true into `@Impact Buckets`.
 
 ### Settle the Fixes
