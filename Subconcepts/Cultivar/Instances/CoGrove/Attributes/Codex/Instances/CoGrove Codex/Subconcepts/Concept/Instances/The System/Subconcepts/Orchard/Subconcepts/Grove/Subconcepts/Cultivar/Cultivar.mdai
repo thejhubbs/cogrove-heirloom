@@ -50,7 +50,9 @@ The `@Promise Facet` of each `@Cultivar` lists one H3 for each other `@Cultivar`
 
 ### Use
 
-One `@Cultivar` uses another when a file of its own does any of the following. Leave out `@Scratch` and files that carry a `@Mdai Linter Standard - No-Lint Directive`.
+One `@Cultivar` uses another when one of its shared files does any of the following. Leave out `@Scratch` and files that carry a `@Mdai Linter Standard - No-Lint Directive`.
+
+An `@Artifact` can name a peer without putting that peer on the list. A shared file that names an `@Artifact` of a peer still uses that peer.
 
 #### `@Concept Reference`
 

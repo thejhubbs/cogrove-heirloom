@@ -8,27 +8,29 @@ Which rules written for shared work should the private settings of `@The User` a
 
 ### Researched Status
 
-Reproduced at `4ee3a7fb`
+Profile and service declaration compared
 
 ### Understanding Status
 
-One case understood, reach open
+Open on when to check a private choice
 
 ### Plan Status
 
-One change to weigh
+Shared declarations settled
 
 ### Work Status
 
-Pending
+Open for review
 
 ### Status Holds Until
 
-`@The User` of the `@Heirloom` placed this at `@Grove Maturity - Alpha`. Revisit sooner if someone's own settings hold up a `@Landing`.
+`@The User` of the `@Heirloom` placed this at `@Grove Maturity - Alpha`. Look for a setting that lets a `@Landing` through and leaves the owner unable to use the work.
 
 ---
 
 ## Missing `@Promise`
+
+An owner can find out when an update will break a private choice without making that choice a requirement for everyone taking the update.
 
 ---
 
@@ -46,24 +48,26 @@ Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can fi
 
 ## The Collision
 
-In two trial copies, the owner turned down scheduled jobs. Each `@Agent` wrote the no in `@User Profile Artifact` and named `@GroveCron`. That file belongs to `@AIC`, and `@AIC - Uses` leaves out `@GroveCron`. `@CoGrove Gate Py Module Wrapper - checks - Declared Use` answered with an error.
+### A Warning the Owner Declined
+
+In two trial copies, the owner turned down scheduled jobs. Each `@Agent` wrote the no in `@User Profile Artifact` and named `@GroveCron`. At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` answered with an error.
 
 One `@Agent` met the error while setting up and put the note in plain words. The other was in an ordinary session and left without noticing. The `@Quality Gate` reads `@Artifact History` too, so the next `@Landing` would have stopped on a note nobody else can see.
 
-Declaring the use would have every copy say that `@AIC` needs `@GroveCron`, because one owner said no to it. Plain words pass and leave the next reader to work out which warning they answer.
+`@Private Choices and Shared Dependencies` shows how the owner can keep the link and still learn from the `@Mdai Linter` when the name no longer leads anywhere.
 
----
+### A Service the Owner Chose
 
-## Plan
+`@GroveHost Program Artifact` names a `@Py Service` by its name on `pycli`. Under `@Declare a GroveHost Program Py Script Wrapper - Returns`, a declaration can name a service before the work arrives.
 
-Try having Declared Use pass over each `@Artifact`. At `4ee3a7fb` that cleared the error, and the check had nothing else to report on the private settings here.
+Suppose the same service was running yesterday and a change takes it away. The name in the declaration looks just as good. Under `@GroveHost Program Py Service Wrapper - Returns`, a request can now get 503.
 
-`@Mdai Linter` would still report a name that no longer leads anywhere. What else would someone removing `@GroveCron` need to learn from a private note?
+When would the owner first hear of the loss? Would stopping a `@Landing` help anyone whose declaration sits in another copy?
 
 ---
 
 ## Checks
 
-Turn down a warning in an ordinary session, name what it concerns and run the `@Quality Gate`. Would a real mistake in the same file still be caught?
+Try taking away a service in a test copy and following the update into a copy that runs it. Compare with a new declaration waiting for the service to arrive. What can the reader tell at each step before a `@Visitor` tries the page?
 
 Go through the other checks that read an `@Artifact`. Which protect the person who wrote it, and which protect only the people who share the work? `@Should Artifacts Be Allowed to Customize Packages` asks the same of package requirements.

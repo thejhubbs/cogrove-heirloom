@@ -88,8 +88,7 @@ def _declaration_text(*, service: str, arguments: Sequence[str], port: int) -> s
 	if arguments:
 		mdai_body_sections.append(f"\n## {_ARGUMENTS_MDAI_BODY_SECTION}\n\n" + "\n".join(arguments) + "\n")
 	mdai_body_sections.append(f"\n## {_PORT_MDAI_BODY_SECTION}\n\n{port}\n")
-	# A declaration names a service that any `@Cultivar` may hold, and the directive
-	# keeps that name from reading as a use of that `@Cultivar` by `@GroveHost`.
+	# `@GroveHost Program File Template - Instructions`
 	directive = mdai_file_py_module.NO_LINT_CONCEPT_REFERENCE_DIRECTIVE
 	return f"# {_ARTIFACT}\n\n---\n\n{directive}\n\n---\n" + "\n---\n".join(mdai_body_sections)
 
