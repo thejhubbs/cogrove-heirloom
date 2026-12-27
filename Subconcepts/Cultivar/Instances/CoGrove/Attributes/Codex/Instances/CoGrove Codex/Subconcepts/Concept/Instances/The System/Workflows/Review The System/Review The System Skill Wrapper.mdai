@@ -1,6 +1,6 @@
 # Review The System Skill Wrapper
 
-An audit of the whole, a fresh look from outside, a cleanup after many `@AI Session`s.
+An audit of the whole, a fresh look from outside, drift over many `@AI Session`s.
 
 ---
 
@@ -12,6 +12,12 @@ An audit of the whole, a fresh look from outside, a cleanup after many `@AI Sess
 
 ---
 
+## Outcome
+
+An `@AI Chat - Report` in `@Triage Buckets`. The work under review will be left untouched.
+
+---
+
 ## `@Promise`
 
-The gaps between `@The System` and what it is meant to be will be found wherever they lie, and each will be put to `@The User` with a way for `@The System` to grow past it. Nothing will be changed before `@The User` agrees.
+Gaps that only appear when the parts are seen together will be traced to their source. Each proposed change will be weighed for what it would mean across `@The System`.

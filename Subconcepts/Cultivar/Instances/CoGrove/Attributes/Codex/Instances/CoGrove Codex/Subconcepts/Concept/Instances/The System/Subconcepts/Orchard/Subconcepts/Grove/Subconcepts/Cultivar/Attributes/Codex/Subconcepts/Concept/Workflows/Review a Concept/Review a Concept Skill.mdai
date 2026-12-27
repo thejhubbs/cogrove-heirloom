@@ -29,7 +29,7 @@ A `@Concept Reference`.
 
 ## Goal
 
-Set the whole of one `@Concept` right, so that `@The System` can rely on it as it stands.
+Judge whether `@The System` can rely on this `@Concept` as it stands.
 
 ---
 
@@ -37,48 +37,36 @@ Set the whole of one `@Concept` right, so that `@The System` can rely on it as i
 
 ### Learn What It Is
 
-Read the `@Concept`, then what outside it leans on it or speaks of it. Use `@Orchestrate a Review Digest - Judging the Work` to weigh what the `@Concept` promises against those uses. Go on when you could tell someone who has never opened it what it is, and what `@The System` relies on it for.
+Read the `@Concept`, then what outside it leans on it or speaks of it. Use `@Orchestrate a Review Digest - Judging the Work` to weigh what the `@Concept` promises against those uses. Go on when you could tell someone who has never opened it what it is and what `@The System` relies on it for.
 
 `@Review a Concept Name Skill` tests whether the name of the `@Concept` tells a reader what it holds, and `@Review a Concept Structure Skill` whether where it sits does.
 
-Where `@The User` has to settle what the `@Concept` is, the review ends there, whether that comes up here or later. What was changed stays, and the `@AI Chat - Report` says what was not begun.
+Where only `@The User` can settle what the `@Concept` is, end the review with the question and show what turns on the answer. Include what you could establish and say what you left unexamined.
 
 ---
 
 ## The Steps
 
-### Plan the Review
+### Consider What You Would Change
 
 Look at the `@Concept` as each of these `@Skill`s would, and note what it would change.
 
-`@Consolidate a Concept Skill` brings home what `@The System` says of the `@Concept` elsewhere. 
+`@Consolidate a Concept Skill Wrapper` covers what belongs to this `@Concept` but is said elsewhere in `@The System`.
 
-`@Review Facets for a Concept Skill` gives it the files it should have, each holding what is its own. Start with the `@Promise Facet`. Use `@Promise Facet Digest` to tell what belongs to the whole and `@Promise Digest - Judging a Promise` to weigh each `@Promise` on its merits.
+`@Review Facets for a Concept Skill Wrapper` covers which files the `@Concept` needs and what belongs in each. Start with the `@Promise Facet`. Use `@Promise Facet Digest` to tell what belongs to the whole and `@Promise Digest - Judging a Promise` to weigh each `@Promise` on its merits.
 
-`@Editor Tool Skill` weighs the structure and statements of an `@Mdai File`, and `@Review Prose in a File Skill` rewrites a file so that it reads well.
-
-#### Check In
-
-`@AI Chat - Report` - `@Triage Buckets`
-
-Say what you found, what you would change and why. Nothing is changed before `@The User` agrees.
-
-### Carry It Out
-
-Do what the check-in agreed. You can change whatever the work needs, in the files of the `@Concept` and outside them.
-
-A statement is placed once it is home, weighed once it is placed, and worded once it is known to stay.
+`@Editor Tool Skill Wrapper` covers the structure and statements of an `@Mdai File`, and `@Review Prose in a File Skill Wrapper` the wording of what belongs there.
 
 ---
 
 ## Completeness Condition
 
-Whoever meets the `@Concept` for the first time, as it now stands, learns from it alone what it is and what `@The System` relies on it for, and finds nothing elsewhere that says otherwise. They find each thing in the file they would open for it, and nothing they would cut or reword.
-
-Whoever knew the `@Concept` before finds everything it said that was worth saying, in it or where it went. Whoever is sent to it from elsewhere still finds what they were sent for, and `@The User` would keep each change.
+Someone new to the `@Concept` can tell what it is and what `@The System` relies on it for. Someone who knows it well can check each finding within `@Concept - Reach` and see what a change would mean for them. Where you would move or cut a passage, the review shows how readers would still find what they need.
 
 ---
 
 ## Returns
 
 `@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.

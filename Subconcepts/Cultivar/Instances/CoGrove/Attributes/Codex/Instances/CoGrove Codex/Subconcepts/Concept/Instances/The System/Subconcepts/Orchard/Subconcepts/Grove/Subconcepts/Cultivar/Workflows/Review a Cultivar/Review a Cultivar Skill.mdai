@@ -17,7 +17,7 @@
 
 #### Description
 
-The `@Cultivar` to review. Every `@Concept` it holds is in scope.
+The `@Cultivar` to review. The review can reach any `@Concept` it holds.
 
 #### Required
 
@@ -29,7 +29,7 @@ A `@Cultivar - Name`.
 
 ## Goal
 
-Review one `@Cultivar` from the top down, so that what it says it is, what it is for, and what it holds agree.
+Judge how well the parts of this `@Cultivar` work together to keep its `@Promise` to `@The System`.
 
 ---
 
@@ -37,54 +37,44 @@ Review one `@Cultivar` from the top down, so that what it says it is, what it is
 
 ### Learn the `@Cultivar`
 
-Start with its `@Promise Facet` and any `@Charter` and `@Cultivar - Instance Digest` it carries. Read the `@Concept`s it holds and see how `@The System` uses it. Read `@Orchestrate a Review Digest - Judging the Work` with those uses in mind. Go on when you could say what the `@Cultivar` is for, and where what it holds parts ways with that.
+Take account of any scope `@The User` has set for this round under `@Review a Cultivar - How Far a Review Goes`.
+
+Start with the `@Promise Facet` and any `@Charter` and `@Cultivar - Instance Digest` the `@Cultivar` carries. Read the `@Concept`s it holds and see how `@The System` uses it. Read `@Orchestrate a Review Digest - Judging the Work` with those uses in mind. Go on when you could explain what a caller relies on the `@Cultivar` for and how its parts meet that need.
 
 ---
 
 ## The Steps
 
-### Plan the Round
+### Follow the `@Promise` Through the `@Cultivar`
 
-Review each level of `@Cultivar Standard - Hierarchy` in order, from the top.
-
-Each level should be individually investigated and reported on. Problems falling outside can be combined within the closest match.
+Review each level of `@Cultivar Standard - Hierarchy` in order, from the top. Show where each finding belongs in that hierarchy.
 
 #### Top
 
-Use `@Review a Facet for a Concept Skill` on the `@Promise Facet`. Apply `@Promise Digest - Judging a Promise` to what the `@Cultivar` owes `@The System`.
+Read the `@Promise Facet` for what the whole `@Cultivar` owes `@The System`. Weigh each `@Promise` under `@Promise Digest - Judging a Promise`.
 
 #### Secondary Authority
 
-Where the `@Cultivar` carries a `@Charter`, `@Review a Charter Skill` helps judge it. A `@Cultivar Brand` is read against its `@Cultivar Brand - Contract`.
+Where the `@Cultivar` carries a `@Charter`, `@Review a Charter Skill` helps judge it. Read a `@Cultivar Brand` against `@Cultivar Brand - Contract`.
 
 #### Content
 
-`@Review a Concept Structure Skill` can be used on the `@Cultivar` whole, since a `@Cultivar` is a `@Concept` itself. `@Review a Concept Skill` can be used on any `@Concept` the `@Codex` holds. 
+`@Review a Concept Structure Skill` applies to the `@Cultivar` as a whole, since a `@Cultivar` is a `@Concept` itself. `@Review a Concept Skill` applies to any `@Concept` the `@Codex` holds.
 
 #### Output
 
-`@Review a Digest for a Cultivar Skill` guides the `@Cultivar - Instance Digest`, and `@Review a Router for a Cultivar Skill` guides the `@Cultivar - Instance Router`. The `@Promise Facet` lists each `@Cultivar` the `@Codex` uses under Uses, as `@Cultivar - Uses - Use` defines it.
-
-### Check In
-
-`@AI Chat - Report` - `@Triage Buckets`
-
-Say what you found, what you would change and why, taking `@Review a Cultivar - How Far a Review Goes` into account.
-
-### Carry It Out
-
-Do what the round agreed. You can change whatever the work needs.
-
-An `@Agent - Subagent` is sent only on work agreed at the check-in.
+Could someone new to the `@Cultivar` see how the parts fit together from its `@Cultivar - Instance Digest`? Would the `@Cultivar - Instance Router` help an `@Agent` find what the `@Cultivar` already does before building it again? Compare the uses named on the `@Promise Facet` with what the `@Codex` relies on under `@Cultivar - Uses - Use`.
 
 ---
 
 ## Completeness Condition
 
-The `@Cultivar` is a bounded whole that keeps the `@Promise` it makes to `@The System`. Everything in it belongs there, and everything that belongs is in it. Each `@Concept` it holds is fully developed and does its part toward that `@Promise`.
+A reader can tell how far this round reached and what each finding means for someone relying on the whole `@Cultivar`. Where a part is missing, the reader can see what a caller is left to do. Where a part belongs elsewhere, the reader can see which purpose it serves.
 
 ---
 
 ## Returns
 
-`@AI Chat - Report`
+`@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.

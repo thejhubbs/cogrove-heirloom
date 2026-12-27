@@ -42,7 +42,7 @@ Prose.
 
 ## Outcome
 
-A verdict on each name, and a recommendation, as an `@AI Chat - Report`.
+An `@AI Chat - Report` in `@Triage Buckets` with a verdict on each name and a recommendation, or the reason no one name can serve. The work under review will be left untouched.
 
 ---
 

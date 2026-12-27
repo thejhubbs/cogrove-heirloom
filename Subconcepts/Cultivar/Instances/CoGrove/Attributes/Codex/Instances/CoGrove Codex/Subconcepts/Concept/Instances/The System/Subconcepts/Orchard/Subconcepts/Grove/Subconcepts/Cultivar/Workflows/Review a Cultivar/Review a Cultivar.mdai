@@ -6,8 +6,6 @@ A read of one `@Cultivar` from what it is for down to what it holds, so that the
 
 ## How Far a Review Goes
 
-`@Review a Concept` is total: one `@Concept` is set right in one `@AI Session`. `@Review The System` is continuous: it is never done, and each run returns the largest problems it finds. 
+`@Review a Concept` covers one `@Concept` in full in one `@AI Session`. `@Review The System` is continuous. Each review brings the largest problems it finds to light.
 
-A `@Cultivar` sits between the two. Its review can take more than one `@AI Session`, and each one has an aim of its own on the way to the whole.
-
-Allow `@The User` freedom to scope the review, orchestrating `@Agent - Subagent`s to aid as necessary.
+A `@Cultivar` sits between the two. Its review can take more than one `@AI Session`, and each one has an aim of its own on the way to the whole. `@The User` can set the scope of each round.

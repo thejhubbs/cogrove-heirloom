@@ -60,7 +60,7 @@ A word in a proposed name can already mean several things to a reader. `@System 
 
 A name is judged by what its reader expects of it before they open what it names. That reader knows `@The System`, and has never opened this `@Concept`. They meet the name at the start of a filename, inside a sentence that refers to it, and as a plain word.
 
-Write down what the name promises that reader before you read what it stands for, because once you have read it, you can no longer read the name cold. When you already know what the name stands for, an `@Agent - Subagent` that does not can still give you that reading.
+Note what the name leads you to expect before you read what it stands for. Once you have seen the work, you can no longer read the name cold. When you already know what the name stands for, an `@Agent - Subagent` that does not can still give you that reading.
 
 #### `@Example Block`
 
@@ -88,7 +88,7 @@ Once `Cover` is a suffix, `@<Book Cover>` reads as the cover of `@<Book>`, and n
 
 #### Closing the Gap
 
-A name that falls short takes the smallest change that closes the gap, since a new name changes every file that names it. In order, that is a reading stated as its `@Mdai Definition`, then a longer name, with a word that tells it from its neighbors (`@Name Is Identity - Distinctive Naming`), then a new name, which is read cold in its turn, as this one was.
+Where a name falls short, consider the smallest change that would close the gap, since a new name changes every file that names it. In order, that is a reading stated as its `@Mdai Definition`, then a longer name, with a word that tells it from its neighbors (`@Name Is Identity - Distinctive Naming`), then a new name, which is read cold in its turn, as this one was.
 
 A reading makes the name true of every bearer, and a cold reader accepts it as soon as they are told it. A definition that explains why the `@Concept` is not what its name says is no reading, and the name still fails `@Name Is Identity - Accurate Naming`.
 
@@ -100,12 +100,14 @@ A reading makes the name true of every bearer, and a cold reader accepts it as s
 
 ## Completeness Condition
 
-Each name has a verdict that whoever met it cold would come to as well, once they had seen everything it stands for. The `@AI Chat - Report` says what decided each verdict, and for a name that falls short, what would close the gap.
+A reader who met the name cold can see what decided the verdict on each name and what would close any gap. Where one name can serve, the review recommends one, even if it is the name already in use. Where the bearers are too different for that, the review shows what needs settling first.
 
-One name is recommended. The `@Concept - Name` is for `@The User` to settle, and they could settle it from the `@AI Chat - Report` alone, without opening the `@Concept`.
+`@The User` could decide from the review alone, without opening the `@Concept`.
 
 ---
 
 ## Returns
 
-`@AI Chat - Report`
+`@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.

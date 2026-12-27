@@ -12,7 +12,7 @@
 
 ## Goal
 
-Hold this `@Grove` to the one purpose it is for, so that it does what `@The User` needs for that purpose, as one application.
+Judge this `@Grove` as one application against what `@The User` needs it to do.
 
 ---
 
@@ -22,23 +22,23 @@ Hold this `@Grove` to the one purpose it is for, so that it does what `@The User
 
 Read its `@Promise Facet` under `@Grove Standard - Named Files`, and its `@Grove Charter` where it has one. `@Grove Narrative - Stories` shows what a `@Grove` is to the people who have one. Go on when you could tell `@The User` what they count on this `@Grove` for, in words they would use themselves.
 
-Where neither file says what the `@Grove` is for, settle that with `@The User` first, since everything else is held to it.
+Where the files leave the purpose open, draw on what `@The User` has said. If you still cannot tell what the `@Grove` is for, end the review with the question that would settle it and why the answer matters.
 
 ### Learn What Is There
 
-Learn what each `@Cultivar` does for this `@Grove`, and what makes this `@Grove` its own. Much of that is in each `@Artifact` and in the database, which no commit of the `@Grove` holds. Go on when you could follow something `@The User` needs from where it starts to where they have it, and say where it breaks off.
+Learn what each `@Cultivar` does for this `@Grove`, and what makes this `@Grove` its own. Much of that is in each `@Artifact` and in the database, which no commit of the `@Grove` holds. Go on when you could follow something `@The User` needs from start to finish or point to where the work breaks off.
 
 ### What Only This Review Sees
 
-`@Review a Cultivar Skill` finds what is wrong within one part, and `@Review The System Skill` what is wrong in every `@Grove`. Read `@Orchestrate a Review Digest - Judging the Work` with an eye to what `@The User` loses between the parts of this `@Grove`.
+`@Review a Cultivar` considers one part on its own, and `@Review The System` the design shared by many `@Grove`s. Read `@Orchestrate a Review Digest - Judging the Work` with an eye to what `@The User` loses between the parts of this `@Grove`.
 
 ---
 
 ## The Steps
 
-### Plan the Round
+### Follow the Work Through the Application
 
-Review each level of `@Grove Standard - Hierarchy`, from the top. Let `@Grove Maturity` guide which gaps matter now and how far to go in closing them. What looks wrong low down often comes from above, so carry each gap to the highest place it comes from.
+Review each level of `@Grove Standard - Hierarchy`, from the top. Let `@Grove Maturity` guide which gaps matter now and how far you would go to close them. What looks wrong low down often comes from above, so carry each gap to the highest place it comes from.
 
 #### Top
 
@@ -50,32 +50,22 @@ Where the `@Grove` has a `@Grove Charter`, read it against `@Horizon Standard`. 
 
 #### Content
 
-A `@Cultivar` that does what the `@Grove` is for is read for what it does toward that. Where it needs `@Review a Cultivar Skill`, say so at the check-in.
+Judge each `@Cultivar` by what it contributes to this application. Where a question warrants a separate `@Review a Cultivar`, show how it came up in the work of the `@Grove`.
 
 #### Output
 
-Meet what the `@Grove` puts out the way the people it is for do: open the page, or read the chapter. What is wrong there is traced back to what made it.
-
-### Check In
-
-`@AI Chat - Report` - `@Triage Buckets`
-
-Say what you found, what you would change and why, and what the `@Grove` does not do yet. Nothing is changed before `@The User` agrees.
-
-### Carry It Out
-
-Do what the check-in agreed. You can change whatever the work needs. Use `@Create a Tension Skill` for any finding that remains unsettled, including work that will outlast this `@AI Session`.
+Meet what the `@Grove` puts out the way the people it is for do. Open the page or read the chapter. Trace what is wrong there back to what made it.
 
 ---
 
 ## Completeness Condition
 
-Whoever reads the `README.md` and then uses the `@Grove` finds the application it describes. What `@The User` needs for its purpose is done there, and passes from one part to the next without `@The User` carrying it. What was made for the `@Grove` serves that purpose, and whatever serves another is pointed out as a `@Grove` of its own.
-
-Where any of this is not so yet, `@The User` knows what is missing and what it would take. They would keep each change that was made.
+A reader can compare the application described in the `README.md` with the one `@The User` can use today. Where `@The User` has to carry work from one part to the next, the reader can see what is missing and what it would take to close the gap. Where a part deserves a `@Grove` of its own, the review shows the separate purpose it serves.
 
 ---
 
 ## Returns
 
-`@AI Chat - Report`
+`@AI Chat - Report` - `@Triage Buckets`
+
+Leave the work as you found it.
