@@ -84,6 +84,8 @@ ARTIFACTS_COLLECTOR = "Artifacts"
 
 
 def is_artifact_path(rel: str) -> bool:
+	if rel.split("/", 1)[0] == ARTIFACTS_COLLECTOR:
+		return True
 	prefix = py_bootstrap.CULTIVAR_INSTANCES + "/"
 	return rel.startswith(prefix) and ARTIFACTS_COLLECTOR in rel[len(prefix):].split("/")
 
@@ -150,7 +152,7 @@ def listed_paths(name: str | None = None) -> list[str]:
 	# still includes them.
 	listed = version_control_py_module.listed_paths(name=name)
 	artifacts = version_control_py_module.ignored_paths(
-		under=py_bootstrap.CULTIVAR_INSTANCES, folder=ARTIFACTS_COLLECTOR, name=name
+		under=py_bootstrap.CULTIVAR_INSTANCES, folder=ARTIFACTS_COLLECTOR, include_root=True, name=name
 	)
 	return list(dict.fromkeys(listed + artifacts))
 

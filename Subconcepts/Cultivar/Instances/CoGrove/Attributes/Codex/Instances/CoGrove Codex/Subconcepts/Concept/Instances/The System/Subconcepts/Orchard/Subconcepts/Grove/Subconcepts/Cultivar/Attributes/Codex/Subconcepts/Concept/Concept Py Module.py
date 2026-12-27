@@ -346,8 +346,8 @@ def _concept_files() -> Iterator[tuple[str, str]]:
 		# A missing application must not hide the `@Cultivar`s.
 		grove_name = None
 	for path in paths:
-		if path.startswith(py_bootstrap.CULTIVAR_INSTANCES + "/"):
-			_, parent, filename = path.rsplit("/", 2)
+		if path.startswith((py_bootstrap.CULTIVAR_INSTANCES + "/", py_lib_py_module.ARTIFACTS_COLLECTOR + "/")):
+			parent, filename = path.rsplit("/", 2)[-2:]
 			yield parent, filename
 		elif grove_name and "/" not in path and path.endswith(GROVE_FACET_EXTENSIONS):
 			yield grove_name, path

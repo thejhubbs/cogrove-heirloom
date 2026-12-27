@@ -188,7 +188,7 @@ A file that cannot be classified carries `structural_error` with every classific
 
 ##### cultivar
 
-The owning `@Cultivar - Name`, or null for the application's own files and for unclaimed files at the root.
+The owning `@Cultivar - Name`, or null for the application's own files, its `@Artifact`s and unclaimed files at the root.
 
 ##### path
 

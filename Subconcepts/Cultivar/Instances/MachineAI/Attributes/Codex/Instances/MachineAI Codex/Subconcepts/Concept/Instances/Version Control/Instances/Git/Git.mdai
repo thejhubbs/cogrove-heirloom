@@ -52,7 +52,7 @@ git --git-dir="<copy>" rev-parse --verify "<id>^{commit}"
 git --git-dir="<copy>" ls-tree -r -z "<id>"
 ```
 
-Check the full commit id against the one chosen. Read the tree as NUL-separated entries. Every entry must be a regular file under an `Artifacts/` collector in `Subconcepts/Cultivar/Instances/`. Check all paths before writing any. Stop for a path the shared repository tracks, an existing destination, a link or file in the way, or paths that would coincide on this disk.
+Check the full commit id against the one chosen. Read the tree as NUL-separated entries. Every entry must be a regular file under an `Artifacts/` collector. The collector must sit directly at the repository root or within `Subconcepts/Cultivar/Instances/`. Check all paths before writing any. Stop for a path the shared repository tracks, an existing destination, a link or file in the way, or paths that would coincide on this disk.
 
 If `git --git-dir="<copy>" rev-parse HEAD` differs from the chosen id, give the chosen commit a new branch with `git --git-dir="<copy>" branch "<unused name>" "<id>"` and open it with `git --git-dir="<copy>" symbolic-ref HEAD "refs/heads/<unused name>"`.
 

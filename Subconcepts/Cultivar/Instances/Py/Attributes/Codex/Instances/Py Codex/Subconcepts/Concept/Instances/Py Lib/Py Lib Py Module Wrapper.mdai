@@ -287,7 +287,7 @@ str
 
 ## is_artifact_path
 
-Whether a `@Grove - Path` is an `Artifacts/` `@Collector` in the `@Cultivar - Ecosystem`, or sits under one.
+Whether a `@Grove - Path` names an `Artifacts/` `@Collector` or anything inside it. The collector can sit directly at the `@Folder - Root` or inside the `@Cultivar - Ecosystem`.
 
 ### Use
 

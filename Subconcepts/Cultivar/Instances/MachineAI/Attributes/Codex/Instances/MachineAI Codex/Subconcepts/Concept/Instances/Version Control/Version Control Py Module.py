@@ -218,14 +218,16 @@ def listed_paths(
 
 
 def ignored_paths(
-	*, under: str, folder: str, name: str | None = None, root: Path | None = None
+	*, under: str, folder: str, include_root: bool = False, name: str | None = None, root: Path | None = None
 ) -> list[str]:
 	# Narrow the walk to the requested folders rather than traversing every
 	# ignored dependency, build output and cache on disk.
-	pattern = f":(glob){under}/**/{folder}/**"
+	patterns = [f":(glob){under}/**/{folder}/**"]
+	if include_root:
+		patterns.append(f":(glob){folder}/**")
 	if name is not None:
-		pattern += f"/{name}"
-	return git_py_module.read_paths("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", pattern, root=root)
+		patterns = [f"{pattern}/{name}" for pattern in patterns]
+	return git_py_module.read_paths("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *patterns, root=root)
 
 
 def tracked_paths(*, commit: str | None = None, root: Path | None = None) -> list[str]:

@@ -166,8 +166,9 @@ def scan_system_probe_records(
 	system_probe_records: list[dict] = []
 	contents_by_path: dict[str, str] = {}
 	prefix = py_bootstrap.CULTIVAR_INSTANCES + "/"
+	collector = py_lib_py_module.ARTIFACTS_COLLECTOR + "/"
 	named_files = {path for path in paths if "/" not in path and path.endswith(concept_py_module.GROVE_FACET_EXTENSIONS)}
-	concept_paths = frozenset(path for path in paths if path.startswith(prefix) or path in named_files)
+	concept_paths = frozenset(path for path in paths if path.startswith((prefix, collector)) or path in named_files)
 	grove_name = None
 	root_error = _UNCLAIMED_ROOT_FILE
 	if named_files:
@@ -179,16 +180,15 @@ def scan_system_probe_records(
 	for grove_path in sorted(paths):
 		abs_path = root / grove_path
 		source = artifacts if artifacts is not None and grove_path in artifacts else files
-		cultivar = None
-		if grove_path.startswith(prefix):
-			if not cultivar_py_module.is_in_walk_scope(abs_path):
-				continue
-			cultivar = grove_path.removeprefix(prefix).split("/", 1)[0]
-			classification = _classify_path(abs_path, folder_name=abs_path.parent.name, paths=concept_paths)
-		elif grove_path in named_files and grove_name and (
+		cultivar = grove_path.removeprefix(prefix).split("/", 1)[0] if grove_path.startswith(prefix) else None
+		in_folder = cultivar is not None or (grove_name is not None and grove_path.startswith(collector))
+		if in_folder and not cultivar_py_module.is_in_walk_scope(abs_path):
+			continue
+		application_file = grove_path in named_files and grove_name is not None and (
 			abs_path.suffix == ".mdai" or grove_path.startswith(f"{grove_name} ")
-		):
-			classification = _classify_path(abs_path, folder_name=grove_name, paths=concept_paths)
+		)
+		if in_folder or application_file:
+			classification = _classify_path(abs_path, grove_name=grove_name, paths=concept_paths)
 		else:
 			classification = _structural_error(root_error if grove_path in named_files else _UNCLAIMED_ROOT_FILE)
 
@@ -234,8 +234,9 @@ def _is_cultivar_instance_folder(folder: Path) -> bool:
 	return folder.parent == py_bootstrap.GROVE_FOLDER_ROOT / py_bootstrap.CULTIVAR_INSTANCES
 
 
-def _classify_path(abs_path: Path, *, folder_name: str, paths: frozenset[str]) -> dict:
+def _classify_path(abs_path: Path, *, grove_name: str | None, paths: frozenset[str]) -> dict:
 	parent = abs_path.parent
+	folder_name = grove_name if grove_name and parent == py_bootstrap.GROVE_FOLDER_ROOT else parent.name
 	stem = abs_path.stem
 
 	# Case 1: the `@Promise Facet` (stem == folder_name). The `@Concept - Folder`
@@ -247,6 +248,7 @@ def _classify_path(abs_path: Path, *, folder_name: str, paths: frozenset[str]) -
 			facet="promise_facet",
 			facet_chain=["promise_facet"],
 			concept_folder=parent,
+			grove_name=grove_name,
 			paths=paths,
 		)
 
@@ -263,7 +265,7 @@ def _classify_path(abs_path: Path, *, folder_name: str, paths: frozenset[str]) -
 		errors: list[str] = []
 		for suf in matching_suffixes:
 			result = _classify_by_suffix(
-				stem, matched_suffix=suf, parent=parent, folder_name=folder_name, paths=paths,
+				stem, matched_suffix=suf, parent=parent, folder_name=folder_name, grove_name=grove_name, paths=paths,
 			)
 			err = result.get("structural_error")
 			if err is None:
@@ -296,6 +298,7 @@ def _classify_by_suffix(
 	matched_suffix: str,
 	parent: Path,
 	folder_name: str,
+	grove_name: str | None,
 	paths: frozenset[str],
 ) -> dict[str, str | None]:
 	prefix = stem[: -len(matched_suffix)]
@@ -329,30 +332,21 @@ def _classify_by_suffix(
 			f"`@Promise Facet`",
 		)
 
-	if _is_cultivar_instance_folder(parent):
-		# ``<X>/<X> <Suffix>.mdai`` — a `@Facet` in the `@Folder` of the
-		# `@Cultivar`, for the `@Concept` the `@Cultivar` is.
-		if prefix == folder_name:
-			return _with_kind(
-				concept_name=prefix,
-				facet=facet,
-				facet_chain=chain,
-				concept_folder=parent,
-				paths=paths,
-			)
-		return _structural_error(
-			f"`@Facet` at `@Cultivar` root has prefix {prefix!r} but the "
-			f"`@Cultivar` is named {folder_name!r}; only "
-			f"``<X>/<X> <Facet>.mdai`` files are accepted at the root",
-		)
-
 	if folder_name == prefix:
 		return _with_kind(
 			concept_name=prefix,
 			facet=facet,
 			facet_chain=chain,
 			concept_folder=parent,
+			grove_name=grove_name,
 			paths=paths,
+		)
+
+	if _is_cultivar_instance_folder(parent):
+		return _structural_error(
+			f"`@Facet` at `@Cultivar` root has prefix {prefix!r} but the "
+			f"`@Cultivar` is named {folder_name!r}; only "
+			f"``<X>/<X> <Facet>.mdai`` files are accepted at the root",
 		)
 
 	return _structural_error(
@@ -389,6 +383,7 @@ def _with_kind(
 	facet: str,
 	facet_chain: list[str],
 	concept_folder: Path,
+	grove_name: str | None,
 	paths: frozenset[str],
 ) -> dict[str, str | None]:
 	# A copy can live outside the `@Orchard`. Its ancestry starts at this
@@ -414,10 +409,11 @@ def _with_kind(
 		return {**base, "concept_kind": "instance", "parent_concept": "Cultivar"}
 
 	if folder_parent.name in cultivar_py_module.COLLECTOR_NAMES:
+		parent = folder_parent.parent
 		return {
 			**base,
 			"concept_kind": cultivar_py_module.COLLECTOR_KIND_BY_NAME[folder_parent.name],
-			"parent_concept": folder_parent.parent.name,
+			"parent_concept": grove_name if parent == py_bootstrap.GROVE_FOLDER_ROOT else parent.name,
 		}
 
 	# No known collector and not the `@Folder` of a `@Cultivar` — structurally

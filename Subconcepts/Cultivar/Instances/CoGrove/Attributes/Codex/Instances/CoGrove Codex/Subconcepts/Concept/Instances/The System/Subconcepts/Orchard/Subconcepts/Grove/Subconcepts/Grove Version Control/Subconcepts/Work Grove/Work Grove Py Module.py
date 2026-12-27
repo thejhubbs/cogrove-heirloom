@@ -46,7 +46,7 @@ def is_trial_work_grove_branch(version_control_branch: str | None) -> bool:
 
 def artifact_files(folder: Path) -> list[str]:
 	return sorted(version_control_py_module.ignored_paths(
-		under=py_bootstrap.CULTIVAR_INSTANCES, folder=py_lib_py_module.ARTIFACTS_COLLECTOR, root=folder
+		under=py_bootstrap.CULTIVAR_INSTANCES, folder=py_lib_py_module.ARTIFACTS_COLLECTOR, include_root=True, root=folder
 	))
 
 
@@ -54,8 +54,8 @@ def artifact_of(path: str) -> tuple[str, str]:
 	# The `@Concept - Folder` holds the collector; the `@Artifact` is the
 	# collector's child the file sits in.
 	parts = path.split("/")
-	at = parts.index(py_lib_py_module.ARTIFACTS_COLLECTOR, len(Path(py_bootstrap.CULTIVAR_INSTANCES).parts))
-	return "/".join(parts[:at]), "/".join(parts[: at + 2])
+	at = parts.index(py_lib_py_module.ARTIFACTS_COLLECTOR)
+	return "/".join(parts[:at]) or ".", "/".join(parts[: at + 2])
 
 
 # ---------------------------------------------------------------------------

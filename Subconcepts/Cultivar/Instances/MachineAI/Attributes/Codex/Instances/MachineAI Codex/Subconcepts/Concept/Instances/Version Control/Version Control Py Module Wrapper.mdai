@@ -1251,6 +1251,7 @@ Each ignored path in folders of the given name under `under`, at any depth.
 ignored_paths(
 	under=<under>,
 	folder=<folder>,
+	include_root=<include_root>,
 	name=<name>,
 	root=<root>
 )
@@ -1277,6 +1278,20 @@ One folder name.
 ##### Type
 
 str
+
+#### include_root
+
+##### Description
+
+Also look in `folder` directly at the repository root. A folder with that name anywhere else outside `under` stays out of the search.
+
+##### Type
+
+bool
+
+##### Default
+
+False
 
 #### name
 

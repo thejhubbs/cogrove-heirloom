@@ -47,6 +47,10 @@ def test_artifact_files_lists_each_artifact_file_at_any_depth(tmp_path: Path) ->
 	_write(folder / ".gitignore", text="**/Artifacts/\n/ignored.txt\nnode_modules/\n")
 	_write(folder / "Subconcepts/Cultivar/Instances/A/A.mdai", text="# A\n")
 	_write(folder / "ignored.txt", text="not an artifact")
+	_write(folder / "Artifacts/House Copy/House Copy.mdai", text="# House Copy\n")
+	_write(folder / ".cache/artifact-snapshot/Artifacts/House Copy/House Copy.mdai", text="snapshot")
+	_write(folder / ".worktrees/pocket/Artifacts/House Copy/House Copy.mdai", text="another copy")
+	_write(folder / "node_modules/library/Artifacts/Build.txt", text="output")
 	_write(folder / "Subconcepts/Cultivar/Instances/A/node_modules/x.js", text="not an artifact")
 	_write(folder / "Subconcepts/Cultivar/Instances/A/Artifacts/Note/Note.mdai", text="# Note\n")
 	_write(folder / "Subconcepts/Cultivar/Instances/A/Artifacts/Note/Assets/inner.txt", text="inner")
@@ -55,10 +59,12 @@ def test_artifact_files_lists_each_artifact_file_at_any_depth(tmp_path: Path) ->
 	files = work_grove_py_module.artifact_files(folder)
 
 	assert files == sorted([
+		"Artifacts/House Copy/House Copy.mdai",
 		"Subconcepts/Cultivar/Instances/A/Artifacts/Note/Assets/inner.txt",
 		"Subconcepts/Cultivar/Instances/A/Artifacts/Note/Note.mdai",
 		f"{deep}/Artifacts/Card/Card.mdai",
 	])
+	assert work_grove_py_module.artifact_of("Artifacts/House Copy/House Copy.mdai") == (".", "Artifacts/House Copy")
 	assert work_grove_py_module.artifact_of(f"{deep}/Artifacts/Card/Card.mdai") == (deep, f"{deep}/Artifacts/Card")
 	assert work_grove_py_module.artifact_of("Subconcepts/Cultivar/Instances/A/Artifacts/Note/Assets/inner.txt") == (
 		"Subconcepts/Cultivar/Instances/A",

@@ -22,6 +22,8 @@ Before opening the `@Work Grove`, check the entry in its starting commit under `
 
 `@Plant a Work Grove` copies `.env` from the `@Grove - Primary` and takes a snapshot of `@Artifact History` at one commit. Only an `@Artifact` whose `@Concept` has a `@Folder` in the starting commit gets a place in the snapshot.
 
+The application itself holds the `Artifacts/` collector at the `@Folder - Root`. Before committing the first setting there, check that the `@Staging Branch` can read it. A version that recognizes `@Artifact`s only inside a `@Cultivar` stops during installation when it encounters the new path in its snapshot.
+
 The `@Work Grove` keeps the snapshot apart from the copies an author edits. Each file is a separate copy, so removing the `@Work Grove` leaves the originals untouched.
 
 ### Installs
@@ -45,5 +47,7 @@ The `@Work Grove` keeps the snapshot apart from the copies an author edits. Each
 ## Rerun
 
 If planting fails halfway, rerun `@Plant a Work Grove` with the same name to finish. A rerun copies missing files from the snapshot already taken and leaves existing files untouched. Its report lists what the first run left behind.
+
+A rerun keeps the commit of the existing `@Work Grove`. If that commit cannot read the snapshot and installation stopped before the tools could run, first check that the `@Staging Branch` has the reader. From the `@Grove - Primary` use `@Retire a Work Grove Skill` to settle any changes and retire the incomplete copy. Plant again from the updated `@Staging Branch`.
 
 A `@Work Grove` planted before it kept a snapshot can read no committed setting. A rerun takes a snapshot from the current commit and leaves the editable copies as they are.

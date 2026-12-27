@@ -104,7 +104,7 @@ def _local(folder: Path, *, path: str) -> Path:
 
 
 def _held_concepts(*, source: Path, commit: str) -> set[str]:
-	return set(version_control_py_module.folders_under(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=source))
+	return {".", *version_control_py_module.folders_under(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=source)}
 
 
 def _left_behind(snapshot: artifact_history_py_module.ArtifactSnapshot, *, held: set[str]) -> list[str]:
@@ -172,27 +172,24 @@ def _copy_artifacts(*, source: Path, folder: Path, commit: str) -> dict:
 def _publish_refresh(*, cache: Path, stage: Path) -> None:
 	# A reader checks the marker before and after reading. Keep the folder
 	# in place so an interrupted refresh cannot look like an empty snapshot.
-	tree = Path(py_bootstrap.CULTIVAR_INSTANCES).parts[0]
 	previous = stage.parent / "previous"
 	previous.mkdir()
-	had_tree = (cache / tree).exists()
+	moves = [
+		(cache / _MARKER, previous / _MARKER),
+		*((path, previous / path.name) for path in cache.iterdir() if path.name != _MARKER),
+		*((path, cache / path.name) for path in stage.iterdir() if path.name != _MARKER),
+		(stage / _MARKER, cache / _MARKER),
+	]
 	try:
-		(cache / _MARKER).rename(previous / _MARKER)
-		if had_tree:
-			(cache / tree).rename(previous / tree)
-		if (stage / tree).exists():
-			(stage / tree).rename(cache / tree)
-		(stage / _MARKER).rename(cache / _MARKER)
+		for source, target in moves:
+			source.rename(target)
 	except BaseException:
 		# Even an interrupt puts the old snapshot back before the temporary
 		# folder that holds it is removed. Judge each step by what is on disk,
 		# since the interrupt can fall between a rename and the next line.
-		if (cache / tree).exists() and (not had_tree or (previous / tree).exists()):
-			(cache / tree).rename(stage / tree)
-		if (previous / tree).exists():
-			(previous / tree).rename(cache / tree)
-		if (previous / _MARKER).exists():
-			(previous / _MARKER).rename(cache / _MARKER)
+		for source, target in reversed(moves):
+			if not source.exists() and target.exists():
+				target.rename(source)
 		raise
 
 

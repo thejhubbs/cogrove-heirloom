@@ -52,7 +52,7 @@ An `@Agent` following a setting uses `@Artifact History Py Script Wrapper - Read
 
 ## A Restore
 
-Give the current path under `@Cultivar Filesystem Template` to see the history of a file or folder, even for commits that held the packages directly under the `@Grove` root.
+Give the current `@Grove - Path` under `@Artifact Standard - Naming Convention` to see the history of a file or folder, even for commits that held the packages directly under the `@Grove` root.
 
 An `@Artifact`, or one file of it, is restored from any commit of `@Artifact History` through `@Artifact History Py Script Wrapper`. A file the `@Artifact` gained since that commit is taken away with the rest. The restore is itself a commit of `@Artifact History`, so a restore is undone by restoring from the commit before it.
 

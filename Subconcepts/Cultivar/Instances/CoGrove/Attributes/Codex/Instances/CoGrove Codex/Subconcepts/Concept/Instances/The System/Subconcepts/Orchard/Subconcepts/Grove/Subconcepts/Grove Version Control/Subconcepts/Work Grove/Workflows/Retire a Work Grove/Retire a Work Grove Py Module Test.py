@@ -172,6 +172,23 @@ def test_an_unsettled_artifact_stops_a_retire_until_passed_as_settled(grove: Pat
 	assert "Left out" not in (grove / f"{_CARD}/Card.mdai").read_text(encoding="utf-8")
 
 
+def test_the_application_setting_must_reach_private_history_before_retirement(grove: Path) -> None:
+	work = _work_grove(grove)
+	path = "Artifacts/House Copy/House Copy.mdai"
+	_write(work / path, text="# House Copy\n\nPrint two copies.\n")
+
+	refused = retire_a_work_grove_py_module.retire("alpha", root=grove)
+	assert refused["status"] == "unsettled"
+	assert refused["differences"] == [{"artifact": "Artifacts/House Copy", "differs": "work_grove_only"}]
+	_write(grove / path, text=(work / path).read_text())
+	assert retire_a_work_grove_py_module.retire("alpha", root=grove)["status"] == "private_changes"
+	assert work.is_dir()
+
+	artifact_history_py_module.commit_paths([path], message="Keep the print setting", root=grove)
+	assert retire_a_work_grove_py_module.retire("alpha", root=grove)["status"] == "retired"
+	assert artifact_history_py_module.snapshot(root=grove).read_text(path) == (grove / path).read_text()
+
+
 @pytest.mark.parametrize("kind", ["new", "edit", "remove"])
 def test_a_failed_private_save_stops_retirement_even_when_the_copies_match(grove: Path, monkeypatch, kind) -> None:
 	work = _work_grove(grove)

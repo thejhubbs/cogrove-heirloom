@@ -22,7 +22,7 @@ We used disposable repositories populated from shared commits, local package cac
 
 ### The Application and Its Files
 
-- `System Probe Py Module.py` (168, 232). Lines 168–191 originally put the packages and direct root `.mdai` files through classification. The probe now also sees JSON named for the application and a `@Facet`. Keep 232 to recognize the `@Instance` of `@Cultivar`. Lines 406–418 decide who owns each child.
+- `System Probe Py Module.py` (168, 232). Lines 168–191 originally put the packages and direct root `.mdai` files through classification. The probe now also sees JSON named for the application and a `@Facet`, and files in the application's `Artifacts/`. Keep 232 to recognize the `@Instance` of `@Cultivar`. Lines 406–418 decide who owns each child.
 - `Concept Py Module.py` (345, 656). The name index and the probe now share `@Concept Py Module Wrapper - GROVE_FACET_EXTENSIONS` at the root. Line 656 explains a refusal from `@Rename a Concept`. The enclosing folder has its own `@Rename a Grove` procedure, including installed paths. The same refusal reaches a direct child.
 - `Mdai Linter Py Module.py` (90). The restriction feeds the graph of `@Variant`s and checks on `@Concept Shell`s. The linter still reads the other files. We put a broken link in each of three stories and got all three findings. Revisit the graph if filing children directly on the application.
 - `Install Dependencies Py Module.py` (185, 875). The check at 185 still looks for files left at the old package addresses. At 875 the search for saved declarations now takes `*.mdai` files across the `@Grove`.
@@ -31,8 +31,8 @@ We used disposable repositories populated from shared commits, local package cac
 ### A Setting That Travels Separately
 
 - `Py Lib Py Module.py` (87, 153). One limit decides which history gets a path. The other decides which ignored files turn up on disk. `@Commit a Writeset`, `@Move Files`, `@Artifact History` and `@Quality Gate` all rely on the first.
-- `Work Grove Py Module.py` (49, 57). Listing editable copies starts inside the packages. Finding the parent skips the first three path components. `@Retire a Work Grove` relies on these answers.
-- `Plant a Work Grove Py Module.py` (107, 175). A setting travels if the destination commit holds the parent's folder. That list starts inside the packages. Refresh replaces the `Subconcepts` tree and the snapshot marker. Test both steps together before accepting another tree.
+- `Work Grove Py Module.py` (49, 57). Listing editable copies now includes the application's own `Artifacts/`. The first collector marks the boundary. A parent path of `.` means the application. `@Retire a Work Grove` relies on these answers.
+- `Plant a Work Grove Py Module.py` (107, 175). A setting travels if the destination commit holds the parent's folder. The root counts. Refresh used to replace just the `Subconcepts` tree. It now moves each tree while the snapshot marker is out of the way.
 
 ### Finding and Moving Packages
 
@@ -52,7 +52,7 @@ We used disposable repositories populated from shared commits, local package cac
 
 ### What the Other Matches Protect
 
-The `@Cultivar Filesystem Template`, `@Cultivar Py Module Wrapper`, `@Cultivar Ts Module Wrapper`, `@Cultivar`, `@The System Digest` and the examples for `@Move Files` and `@Assemble Files` give addresses. `@Sync a Grove Skill` covers deleted packages. `@Artifact History Py Module Wrapper - log` reaches back across the move. `@Py Linter`, `@Py Module`, `@Ts Linter`, `@Ts Gate` and `@Ts Gate Py Module Wrapper` describe today’s search limits. The card itself mentions the path. `@Git - From a Terminal - Bring a Separate History` accepts regular files under `Artifacts/` inside a package alone. Include it in any change to where private settings live.
+The `@Cultivar Filesystem Template`, `@Cultivar Py Module Wrapper`, `@Cultivar Ts Module Wrapper`, `@Cultivar`, `@The System Digest` and the examples for `@Move Files` and `@Assemble Files` give addresses. `@Sync a Grove Skill` covers deleted packages. `@Artifact History Py Module Wrapper - log` reaches back across the move. `@Py Linter`, `@Py Module`, `@Ts Linter`, `@Ts Gate` and `@Ts Gate Py Module Wrapper` describe today’s search limits. The card itself mentions the path. `@Git - From a Terminal - Bring a Separate History` now admits regular files in the application's own `Artifacts/` as well as in the packages.
 
 ---
 
@@ -90,7 +90,7 @@ In the simulated editor, saving the named JSON rebuilt the index in that copy al
 
 ### Writing a Setting
 
-Give the root and Recipes a `@File Template` whose Format block names each owner's `@Artifact`. Both templates classified. The request for missing settings listed both. `stub_artifacts_py_script` failed on the application path and wrote no stubs. Without that template it succeeded. Asking `@Move Files` to move the package setting into an existing `Artifacts/` at the root triggered the protection against moving private data to shared history. The source stayed in place.
+Before the change, we gave the root and Recipes a `@File Template` whose Format block named each owner's `@Artifact`. Both templates classified. The request for missing settings listed both. `stub_artifacts_py_script` failed on the application path and wrote no stubs. Without that template it succeeded. Asking `@Move Files` to move the package setting into an existing `Artifacts/` at the root triggered the protection against moving private data to shared history. The source stayed in place.
 
 We then tried a setting called House Copy at the root and Kitchen Copy under Recipes. The steps below describe successive experiments in one disposable repository.
 
@@ -98,7 +98,21 @@ We then tried a setting called House Copy at the root and Kitchen Copy under Rec
 - Let `artifact_of` see the first component. The parent came back as the empty relative path. The snapshot left the setting behind because the parent was outside the list of held folders.
 - Count the root as held too. The initial copy took both settings. Commit a change from two to three in both, then refresh `pocket`. Both editable files said three. The snapshot had the new commit and still said two for House Copy. Kitchen Copy said three. `_publish_refresh` exchanged only `Subconcepts/`.
 
-That last result belongs to the partial trial. Today the root setting fails at the first commit. Check the original and the copied setting through refresh, interrupted refresh and retirement before widening the rule. `@An Artifact Changes Shared Dependencies` asks a separate question about what a private declaration can change.
+In a separate trial at `a02c9077`, `@Retire a Work Grove` listed no differences for a new setting in `pocket`. Its checks would also let the folder go after we copied the draft to the primary without committing it. We stopped before removal.
+
+### Taking a Setting Through Two Copies
+
+With the changes in place, `@Install What Arrived` asked for the application setting. `@Stub Artifacts` wrote the stub on the first run and kept it on the next. We set the order to two, committed both settings, planted `pocket` and repeated the refresh above. Both copies and both snapshots said three. Repeating the refresh wrote nothing.
+
+We then saved five in `pocket` and committed four at home. A refresh kept the draft and updated the other setting. `@System Probe` read four from the snapshot and five on disk. The application was still Recipe Book in both folders. We checked the names in prose and in code. `@Move Files` let Kitchen Copy travel to the application and back and refused the move into shared history.
+
+We tried an empty snapshot, one with each tree alone and one with both. All sixteen changes from one layout to another succeeded. An interrupt just before or after each move left the old snapshot intact in all 128 trials. `@Plant a Work Grove Py Module Test` checks the editable copies too.
+
+`@Retire a Work Grove` caught the draft and refused a stale settlement after we changed five to six. It waited when the primary held the same draft. Committing six to `@Artifact History` cleared the way. A restore of the first order brought back two without changing Kitchen Copy or the shared commit.
+
+We also started `pocket` from the earlier code. It took the snapshot and failed to read the new path before it could install Python packages. Advancing staging left the old code in `pocket`. We kept its draft in the primary's separate history, retired the incomplete folder and planted again. The new copy read the chosen setting. See `@Plant a Work Grove - Rerun`.
+
+The search for settings includes the root collector and those inside packages. It leaves `.cache/`, `node_modules/` and other worktrees alone. `@An Artifact Changes Shared Dependencies` asks a separate question about what a private declaration can change.
 
 ### A Child in Two Copies
 

@@ -8,7 +8,7 @@ What does a tool miss when it looks for the work of a `@Concept` only inside a `
 
 ### Researched Status
 
-Setup and command discovery reproduced
+Settings and command discovery reproduced
 
 ### Understanding Status
 
@@ -16,15 +16,15 @@ Each reader chooses its own files
 
 ### Plan Status
 
-Private settings traced through one refresh
+Waiting for an application workflow
 
 ### Work Status
 
-Version choice and seeding fixed
+Dependencies, seed data and settings working
 
 ### Status Holds Until
 
-Can a setting on Recipe Book stay private and reach the tools in a `@Work Grove` through setup, refresh and retirement? In a partial trial the editable file and the snapshot disagreed.
+The reviewing `@Agent` would wait for a `@Workflow` that needs to belong to the application. One Sunday order worked with a schedule on Recipe Book and a command in Kitchen. What happens when the order needs two packages that should stay independent?
 
 ---
 
@@ -60,15 +60,15 @@ An author can put `@Dependency - Provides a Heading Hook - Depends On` in `Recip
 
 The JSON example in `@GroveDb Seed Data` works at the root. In a `@Work Grove` called `pocket`, both `Recipe Book GroveDb Seed Data` and `recipe_book_grovedb_seed_data` lead to the file in `pocket`. `@GroveDb Seed` reads the commit of that copy. A saved change to the number of servings can wait while the author finishes the recipe.
 
+### Recipe Book Can Keep Its Own Setting
+
+A `@File Template` on Recipe Book can give it the one-to-one `@Artifact` in `@Artifact Standard - Naming Convention`. `@Stub Artifacts` creates it once. A change reaches `@Artifact History` in the `@Grove - Primary` and a `@Work Grove` can refresh its copy.
+
+In `pocket` the author had written five copies. The primary had committed four. After refresh the author still saw five and `@System Probe` read four. `@Retire a Work Grove` caught the difference and waited for the agreed setting to reach its own history.
+
 ---
 
 ## The Collision
-
-### A Setting for This Copy
-
-The check for missing settings in `@Install What Arrived` saw the `@File Template` for a one-to-one `@Artifact` on Recipe Book. `@Stub Artifacts` tried the path under `@Artifact Standard - Naming Convention`. `@Artifact History` refused `Artifacts/Recipe Book Artifact/Recipe Book Artifact.mdai` before any stub was written. Removing that template let the batch through.
-
-`@Commit a Writeset` also refused a setting at the root. Shared history ignores every `Artifacts/`. `@Py Lib Py Module Wrapper - is_artifact_path` recognizes the collector only inside a `@Cultivar`.
 
 ### An Order for Sunday
 
@@ -84,19 +84,13 @@ Suppose Recipe Book prints one copy per guest. If Kitchen imports a guest list f
 
 ## Plan
 
-The reviewing `@Agent` would follow a private setting through a `@Work Grove` next. What has to move as a unit when the snapshot changes? Try an interrupted refresh before trusting a successful one.
-
-A module on the application can wait for work that needs one.
+Try the guest list first as instructions for the person filling the order. Can a `@Skill` on Recipe Book use the count from one package and the printer from the other? If the work calls for a separate `@Workflow`, check its name, parent and hooks before deciding where its code runs.
 
 `@Grove Root Searches Scratch` gives the inventory, the trials and what to check before changing each reader.
 
 ---
 
 ## Checks
-
-### Keeping the Setting
-
-Start a `@Work Grove` called `pocket` with the number of copies set to two. Change two to three in the `@Grove - Primary` and refresh. Check the editable file and the snapshot the tools read. After we changed just enough to save the setting and copy it the first time, `@Plant a Work Grove` reported a successful refresh. The file said three. The snapshot still said two.
 
 ### Knowing a File by Name
 

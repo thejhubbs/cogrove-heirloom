@@ -417,15 +417,22 @@ def test_a_rerun_reports_what_the_first_run_left_behind(grove: Path, steps: list
 	assert planted["artifacts"]["left_behind"] == [f"{_FRESH}/Artifacts/New"]
 
 
-@pytest.mark.parametrize("step", range(4))
+# Both the application and a package have a setting. Either the old pair
+# or the new pair must go with the commit a reader sees.
+@pytest.mark.parametrize("step", range(6))
 def test_an_interrupt_at_any_step_of_publishing_keeps_the_first_snapshot(
 	grove: Path, steps: list, monkeypatch, step: int
 ) -> None:
+	house = "Artifacts/House Copy/House Copy.mdai"
+	_write(grove / house, text="two")
+	artifact_history_py_module.commit_paths([house], message="Print two copies", root=grove)
 	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
 	before = artifact_history_py_module.snapshot(root=work)
+	assert before.read_text(house) == (work / house).read_text() == "two"
 	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
 	_write(grove / note, text="updated")
-	head = artifact_history_py_module.commit_paths([note], message="Update the note", root=grove)
+	_write(grove / house, text="three")
+	head = artifact_history_py_module.commit_paths([house, note], message="Print three copies of the update", root=grove)
 	publish = plant_a_work_grove_py_module._publish_refresh
 	rename = Path.rename
 	renames = []
@@ -449,10 +456,14 @@ def test_an_interrupt_at_any_step_of_publishing_keeps_the_first_snapshot(
 			plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
 	assert artifact_history_py_module.snapshot(root=work) == before
 	assert (work / note).read_text() == "# Note\n"
+	assert (work / house).read_text() == "two"
 
 	retried = plant_a_work_grove_py_module.refresh_artifacts("alpha", root=work)
-	assert retried["commit"] == head and retried["refreshed"] == [note]
-	assert artifact_history_py_module.snapshot(root=work).read_text(note) == "updated"
+	assert retried["commit"] == head and retried["refreshed"] == [house, note]
+	after = artifact_history_py_module.snapshot(root=work)
+	assert after.commit == head
+	assert after.read_text(note) == (work / note).read_text() == "updated"
+	assert after.read_text(house) == (work / house).read_text() == "three"
 
 
 def test_a_work_grove_without_a_snapshot_says_so_until_a_rerun_takes_one(grove: Path, steps: list) -> None:
