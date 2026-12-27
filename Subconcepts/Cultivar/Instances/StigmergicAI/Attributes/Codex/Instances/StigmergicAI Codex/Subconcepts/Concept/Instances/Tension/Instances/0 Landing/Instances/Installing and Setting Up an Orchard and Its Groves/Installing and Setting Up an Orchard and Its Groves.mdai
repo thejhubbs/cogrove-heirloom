@@ -20,11 +20,11 @@ We can see where two steps disagree. We know less about what makes a choice feel
 
 ### Plan Status
 
-Direction agreed. The first conversation still needs a trial.
+The opening interview is ready to try from a single link.
 
 ### Work Status
 
-Pending
+First conversation drafted. The installer still follows the published steps.
 
 ### Status Holds Until
 
@@ -40,7 +40,7 @@ Setting up an `@Orchard` should be easy, almost fun.
 
 `@The User` chose to keep installation and setup together. A choice made before installation can change what every `@Grove` asks later. Reconsider when a part can be settled on its own. The design of `@Heading Hook` has its own investigation.
 
-`@The User` wants to give an `@Agent` one link and settle the choices in the same `@AI Chat` before installation begins. The `@Heirloom` can create the `@Orchard` on the spot. `@The Publisher` need only ship the `@Heirloom`.
+`@The User` wants to give an `@Agent` one link and agree on the setup in the same `@AI Chat` before the first clone. The interview starts with how familiar the person is with the process and what they want to use this computer for. The `@Heirloom` can then create the `@Orchard` on the spot. `@The Publisher` need only ship the `@Heirloom`.
 
 An `@Orchard` created this way can still keep a history of its own. `@Recovering the Groves on a Machine` can explore what that history would need to hold while work on first setup goes ahead.
 
@@ -55,6 +55,10 @@ Someone may want to name the computer, say what it is for or choose which servic
 ### Someone Can Start With an Idea
 
 Someone who wants to try building something can start with the suggested choices. They can see what already works, what can wait and how to change their mind.
+
+### The Computer Can Outlast the First Idea
+
+Someone can want a grocery list today and a place to try all sorts of projects for years. The purpose of the `@Machine` guides every `@Grove` here. What makes a grocery list useful belongs to that application alone.
 
 ---
 
@@ -112,25 +116,97 @@ In another trial, the `@Agent` that planted the application wrote its first card
 
 The published `README.md` of our `@Orchard` at `7c60e16` and the `README.md` of the `@Heirloom` give a newcomer the same prompt. The prompt has the `@Agent` check for `@Git` and help install it before cloning anything. We have yet to follow a newcomer through that prompt on a computer without `@Git`. Where would a newcomer need our help before the first clone?
 
+`@Set Up a Grove - Promises - Asked Once` depends on finding the questions each part of the application contributes. Today `@Set Up a Grove Skill - Preparation` collects them with `pycli` inside the chosen copy. With only the link, how can an `@Agent` find the choices that would change the installation without walking a newcomer through every service they might someday use?
+
 ---
 
 ## Plan
 
-Try the conversation first. Find out what the person wants to do. Check what the `@Machine` already has without changing it. Ask only for choices still open that affect the requested setup. Show where the work will go and what the `@Agent` will install. Wait for the answers before creating a folder or installing anything.
+### Try the Opening in One Chat
 
-Use the answers to run `@Install a Grove`, `@Set Up a Grove` and `@Create a Grove` as needed. If a step needs a password or a sign-in, let the person handle it in the terminal or browser and resume in the same `@AI Chat`. Finish by showing the person where to make their first edit.
+Give the `@Agent` the link to the `@Heirloom`. Try this opening with someone who supplied nothing else. Use what the person has already told us wherever it answers a question.
+
+```
+Welcome to CoGrove! I can help you set up this computer to build and run applications together.
+
+First we'll talk through what you want. I'll check what's already here and show you what would change. I'll wait for your go-ahead before I download a copy or change anything.
+
+Have you set up CoGrove before? I can walk you through it, give you a quick refresher, or keep it short.
+```
+
+Let the answer set the pace. If someone has done this before, ask what they want to carry over to this computer. Leave the tour to someone who wants it.
+
+```
+What do you want to use this computer for? Tell me in your own words, or pick whichever sounds closest.
+
+“I'm just here to test it out.”
+“I have a few ideas ready to go.”
+“There's something specific I need.”
+```
+
+### Let the Answer Change the Next Question
+
+#### Just Here to Test It Out
+
+Ask what they would like to see work. Recommend the smallest setup that would let them try it. Explain what would stay on the computer and how to remove it. Can they try it without having to invent a project?
+
+#### A Few Ideas Ready to Go
+
+Ask which idea they would enjoy trying first. If they would rather choose later, offer to get the computer ready and stop there. Keep the other ideas out of the first application's requirements.
+
+#### Something Specific
+
+Ask what the person needs to be able to do and who else needs to do it. If they already have an application, ask for its link and where their changes should go.
+
+### Find Out What Belongs on This Computer
+
+Check the operating system, tools and existing installations without changing anything. Offer a name and a location for the `@Orchard`. Ask what the checks cannot tell us when the answer would change the plan. Will the computer be set aside for this work or used every day? Should anything keep running while its owner is away? Does anyone need to reach it from another computer?
+
+Offer a sentence about the computer for the optional `@Charter` under `@Orchard Standard - What the Machine Is For`. Bring the first useful outcome to `@Create a Grove Skill - The Steps - Plan a New Application`. Offer a `@Grove Charter` if the person has more to say about where the application should go. Let them correct or skip either draft before saving it.
+
+#### `@Example Block`
+
+```
+“I want to make a grocery list. This is our family laptop.”
+
+“What would make the first version useful?”
+
+“If I could tick things off on my phone at the store. We'll use the laptop for other projects too.”
+
+“A list that only opens on this laptop won't reach you at the store. Would you like to try it here first, or should we plan for the phone from the start?”
+
+“Let's try it here first.”
+
+“I'll describe this laptop as a place for family projects. I'll keep the phone idea with the grocery list so we can come back to it. Does that sound right?”
+```
+
+### Agree on What Will Change
+
+Recommend one plan in the person's own terms. Name the destination, what is already available, what needs installing and what they can try when it works. Explain any access to accounts, who can reach a site, what would run in the background and where the person would need to sign in or approve a change. Say what can wait and what will be unavailable until then.
+
+Ask whether to go ahead or change the plan. A link, a suggested answer or a pause leaves that question open. Wait for agreement before cloning, creating a folder, saving the drafts or installing anything.
+
+### Follow Through
+
+Carry the answers into `@Install a Grove`, `@Set Up a Grove` and `@Create a Grove` as needed. If a new finding would change the agreed plan, settle that change with the person before taking the affected step. Leave passwords and sign-ins to the person in their terminal or browser. Resume in the same `@AI Chat`.
+
+Have the person try the outcome they asked for. Show where the next edit will go, or how to start the first application if they chose to wait.
 
 ---
 
 ## Checks
 
-Give an `@Agent` just the link. Leave the question about the name open, then choose a different name. Did anything get installed under the suggested name? Can the person begin work without a second chat or a separate clone of the `@Orchard`?
+Give an `@Agent` just the link. Leave the name open, then choose a different one. Pause again at the proposed plan. At both pauses, check that nothing has been cloned, created or installed. Change one choice and agree to the revised plan. Can the person begin work without a second chat or a separate clone of the `@Orchard`?
+
+Try the opening with a curious newcomer, a returning owner with several ideas and someone who needs the grocery list at the store. Which answers changed the plan? Which questions could we drop? Does a person who gave their purpose with the link have to say it again?
+
+Compare the agreed plan with the choices the installed copy asks for. For each surprise, could we have learned it from the link, the `@Machine` or an earlier answer? Try settling the name before the `@Coding Agent Harness`. Which choices genuinely had to wait?
 
 Try `@Web Builder - Takes Part in Grove Setup - Final Check` before and after declaring the sites. From the original `@AI Chat`, ask which copy would receive an edit. Compare the answer with the open file's repository and branch.
 
 On a fresh Mac, try keeping the name and skipping the `@Charter`. Compare the serving `@Heirloom` with the first `@Grove` planted for work. Does each pick up the owner's choices? Can someone leave a personal service for later and choose it when they first want to use it?
 
-Try settling the name before the harness. Naming needs no first read. What changes if `@Set Up a Grove` decides the order from what each section needs? Which questions can wait until the work calls for them?
+Add another `@Grove`. Does it pick up the family's plans for the laptop? Does the grocery list's need for phone access stay with the grocery list?
 
 Ask the person what they want to do next. Do they know how to begin, or are they still wondering whether they set everything up correctly?
 
