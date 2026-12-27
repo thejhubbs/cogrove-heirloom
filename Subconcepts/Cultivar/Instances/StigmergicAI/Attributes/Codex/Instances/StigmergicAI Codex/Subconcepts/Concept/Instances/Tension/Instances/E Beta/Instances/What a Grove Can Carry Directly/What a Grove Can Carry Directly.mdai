@@ -1,6 +1,6 @@
 # What a Grove Can Carry Directly
 
-What does a tool miss when it looks for the work of a `@Concept` only inside a `@Cultivar`?
+When does an application need a `@Workflow` or executable of its own at the `@Folder - Root`?
 
 ---
 
@@ -8,35 +8,33 @@ What does a tool miss when it looks for the work of a `@Concept` only inside a `
 
 ### Researched Status
 
-Setup, names and execution tested
+Direct and packaged cases tested
 
 ### Understanding Status
 
-Each reader chooses its own files
+Limits understood, need unproven
 
 ### Plan Status
 
-Direct children deferred
+Observe independent use
 
 ### Work Status
 
-Requirements, seed data and settings working
+Deferred to `@Grove Maturity - Beta`
 
 ### Status Holds Until
 
-The reviewing `@Agent` would wait for work that needs its own name directly under the application. Recipe Book filled a Sunday order using two independent packages. A separate `@Workflow` worked in a `@Cultivar` made for this book. What would either arrangement prevent an author from doing?
+`@The User` agreed to wait. The examples worked with a `@Skill` on the application or a `@Cultivar` made for it. At Beta, watch someone choose where to put a procedure without guidance. Revisit sooner if a real task fits neither place.
 
 ---
 
 ## Missing `@Promise`
 
-When a `@Facet` earns its place on the application, whoever uses that `@Facet` can count on it working there as it would on any other `@Concept`.
+When a `@Facet` earns its place on the application, its author can use it there as on any other `@Concept`.
 
 ### Decision
 
-For `@The User` the `@Orchard` on a `@Machine` starts the recursion. Each `@Grove` is a `@Concept` that carries the tools to check its own tree and can change them itself.
-
-`@The User` leans toward letting the application do what any `@Concept` can. Examine each use of `Cultivar/Instances`. What does the caller need to find, and what would go wrong if it looked further? Running a `@Py Module` at the root is unusual enough that understanding the limit may suffice. An elaborate workaround needs a stronger case.
+`@The User` sees the `@Orchard` as the outermost `@Concept` and each `@Grove` as a `@Concept` in its own right. Examine each use of `Cultivar/Instances`. That boundary finds peer packages but can hide an application declaration. A workaround for running a root `@Py Module` needs a concrete use.
 
 ---
 
@@ -44,66 +42,32 @@ For `@The User` the `@Orchard` on a `@Machine` starts the recursion. Each `@Grov
 
 ### The Application Has Files of Its Own
 
-`@Grove Standard - Named Files` gives the application its ordinary `@Promise Facet`, `@Charter` and other `@Facet`s. Under `@Facet Standard - A Facet a Cultivar Defines` the `@Cultivar` that defines a `@Facet` finds each file that plays it wherever the file sits.
+Under `@Grove Standard - Named Files`, Recipe Book can declare requirements in its `@Promise Facet` or `@Grove Charter`, supply `@GroveDb Seed Data` and keep an `@Artifact` in its own `Artifacts/`.
 
-### A Search Can Be About Packages
+### Packages Can Travel Independently
 
-`@Cultivar Py Module Wrapper - iter_peer_cultivars` needs exactly the peers under `Subconcepts/Cultivar/Instances/`. Whoever takes one into another application can tell from `@Cultivar - Uses` which others to bring.
-
-### Recipe Book Can Declare Its Own Requirements
-
-An author can put `@Dependency - Provides a Heading Hook - Depends On` in `Recipe Book.mdai` or `Recipe Book Charter.mdai`. Under `@Install Dependencies - Choosing Versions` the author can try a range as soon as the file is saved. Installation takes the declaration and the choice together from the commit.
-
-`@Install Dependencies Py Module Test` tries the same Python and npm requirements on the application, its `@Grove Charter` and Loans in Library. A search inside the packages alone missed the two files at the root.
-
-### Recipe Book Can Supply the First Rows
-
-The JSON example in `@GroveDb Seed Data` works at the root. In a `@Work Grove` called `pocket`, both `Recipe Book GroveDb Seed Data` and `recipe_book_grovedb_seed_data` lead to the file in `pocket`. `@GroveDb Seed` reads the commit of that copy. A saved change to the number of servings can wait while the author finishes the recipe.
-
-### Recipe Book Can Keep Its Own Setting
-
-A `@File Template` on Recipe Book can give it the one-to-one `@Artifact` in `@Artifact Standard - Naming Convention`. `@Stub Artifacts` creates it once. A change reaches `@Artifact History` in the `@Grove - Primary` and a `@Work Grove` can refresh its copy.
-
-In `pocket` an author changed the order to five copies. The `@Grove - Primary` had committed four. After refresh the author still saw five and `@System Probe` read four. `@Retire a Work Grove` caught the difference and waited for the agreed setting to reach its own history.
-
-`@Rename a Concept` can rename a record in this collector and update a link from another record. `@Rename a Grove Skill - The Steps - Inside the Grove` covers the case where the setting carries the application's name.
+A `@Cron Schedule` on Recipe Book ordered two recipe cards from Kitchen. For one per guest, an `@Agent` following `Recipe Book Skill.mdai` passed Banquet's guest count to Kitchen. Neither package needed the other. `@What Is a Grove` asks what travels when planting another book.
 
 ---
 
 ## The Collision
 
-### An Order for Sunday
+Under `Workflows/Serve Supper/` at the root, `Serve Supper Skill` opened by name. Its programmatic name failed and `@System Probe` found three files without an owner. In Suppers, a `@Cultivar` for this book, all three resolved.
 
-In test copies of `5a0d3a5d` we put a `@Cron Schedule` beside `Recipe Book.mdai`. `@GroveCron Tick Py Module Wrapper - discover_schedules` found the Sunday order for two recipe cards in each copy.
-
-With the Print Recipes `@Workflow` under Recipes in Kitchen, one `@GroveCron Tick` succeeded and the command returned “Pea soup” twice. Under `Workflows/Print Recipes/` at the root, the files went unclaimed and `@Py CLI` knew no such command. With the module in Kitchen, running `Recipe Book Py Script.py` by filename worked. Giving it an `@Asset` row still left the Sunday job without a command.
-
-### One Card Per Guest
-
-In a second trial `Recipe Book Skill.mdai` asked the `@Agent` to size the order. Banquet counted the confirmed guests. Kitchen prepared the cards. The `@Grove - Primary` got three cards and `pocket` got two, each according to its own snapshot. Each package could still travel on its own. The `@Agent` passed the count from one command to the other. A `@Cron Schedule` takes arguments written in advance.
-
-We gave the procedure a name of its own. Under `Workflows/Serve Supper/` at the root, a reader could open Serve Supper Skill by name. The programmatic name failed. `@System Probe` found all three files without an owner. In Suppers, a `@Cultivar` for this book under `@Grove Standard - Hierarchy - Content`, the same three files had names and an owner.
-
-If the next book takes Kitchen but fills a different order, which part of Serve Supper would it want? `@What Is a Grove` asks what travels when planting from Recipe Book.
-
----
-
-## Plan
-
-Keep the order on Recipe Book while one `@Skill` or `@Cron Schedule` suffices. For a separately named procedure try the `@Cultivar` that owns the work. Revisit direct children if these choices put a requirement on another application that has no use for it.
-
-`@Grove Root Searches Scratch` gives the inventory, the trials and what to check before changing each reader.
+What would an author gain by putting Serve Supper directly on Recipe Book?
 
 ---
 
 ## Checks
 
-### Knowing a File by Name
+### Can the Tool Run It?
 
-In the import trial the committed copy already held `Recipe Book Py Module.py`. The walk under `@Py Module - Resolver` starts below it. `@Py CLI Py Module Wrapper - discover_py_cli_commands` searches packages separately and expects the enclosing folder to supply the name. The outer folder of the running code is named for the commit.
+`@Py Module - Resolver` starts inside packages. `@Py CLI Py Module Wrapper - discover_py_cli_commands` searches wrappers separately and expects the enclosing folder's name. The running copy's folder is named for the commit.
 
-In a trial that admitted ordinary source names at the root, every fast check passed on a `@Py Module` that failed to import. Default test discovery skipped its `@Py Module Test`. Run the test by name.
+In a trial that admitted root source files, all eight fast checks passed. Default pytest discovery skipped the test. Running it by name gave `ModuleNotFoundError`. Check the `@Ts Module - Resolver` map and Vitest discovery separately.
 
-### What Becomes of a Setting
+### Who Keeps the Draft?
 
-When trying a direct child, give Serve Supper a `@File Template` for its own `@Artifact`. In a trial that widened the probe and the name index, the parent in `pocket` was correctly Recipe Book. Setup still refused the setting. `@Retire a Work Grove` listed no difference for the only draft. We stopped before removal.
+In a trial with a wider probe and name index, Serve Supper had the right parent, Recipe Book, even in a `@Work Grove` called `pocket`. `@Rename a Concept` still refused the child. `@Stub Artifacts` refused its setting. `@Retire a Work Grove` missed the only draft under `Workflows/Serve Supper/Artifacts/`. We stopped before removal.
+
+The notes beside this card at `addfe99d` give the search checklist. The full survey of 24 files and the trials are at `cd198d6b`.
