@@ -33,3 +33,13 @@ The name and `@Mdai Definition` still fit if the proposed remedy changes. Whoeve
 A card names the affected work by `@Concept Reference` so a reader looking up what names that work can find the card. The work can belong to any `@Cultivar` in the `@Grove`.
 
 When a card makes the first use of another `@Cultivar` under `@Cultivar - Uses`, the writer declares it under `@StigmergicAI - Uses`. Whoever removes the last use anywhere in `@StigmergicAI` removes the declaration too.
+
+---
+
+## Through a `@Landing` and a `@Release`
+
+When implementation starts, the card goes under `@0 Landing`. Where only part of a question is ready, a child can carry that part through on its own. Where a move separates a child from its parent, the cards name one another so a reader can still follow the investigation. Each change of home goes through `@Move Files`.
+
+A settled card in either group stays for review. Its `@Tension File Template - Format - Overview - Work Status` says Settled and its checks show how to tell the change worked. The concern is open again if the evidence no longer holds.
+
+Once the work lands, the cards for that work go together under `@1 Release`. Once the work is released, the settled cards can go. Any question still open goes back where a reader can pursue it. A recommendation alone leaves the cards in place.

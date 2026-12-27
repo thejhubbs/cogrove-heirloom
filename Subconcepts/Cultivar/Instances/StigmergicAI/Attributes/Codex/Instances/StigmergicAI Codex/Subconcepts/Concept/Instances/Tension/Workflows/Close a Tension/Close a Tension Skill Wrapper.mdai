@@ -31,10 +31,10 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Outcome
 
-An `@AI Chat - Recap` of whether the card was closed and why.
+An `@AI Chat - Recap` of whether the concern is settled and why the card stayed or went.
 
 ---
 
 ## `@Promise`
 
-The card will be removed only if a fresh review finds its concern settled. Unfinished work will still be reachable.
+A settled concern will be kept for any `@Landing` or `@Release` still to be reviewed. Unfinished work will still be reachable.

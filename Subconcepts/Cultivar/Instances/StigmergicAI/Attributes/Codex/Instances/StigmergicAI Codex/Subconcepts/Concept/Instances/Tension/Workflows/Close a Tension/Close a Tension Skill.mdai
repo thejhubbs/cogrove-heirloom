@@ -49,6 +49,10 @@ Under `@Tension Standard - Filing Threshold`, would we open this `@Tension` toda
 
 If so, or if you cannot tell yet, use `@Tension File Template` to bring the card up to date and stop.
 
+### Keep What a Reviewer Needs
+
+If the card still serves a review under `@Tension Standard - Through a Landing and a Release`, mark it settled, keep the case that convinced you and stop.
+
 ### Take the Card Away
 
 Give any open children a home with `@Move Files`. Follow each incoming `@Concept Reference` and update or remove it. Keep on other cards only what their open questions still need.
@@ -67,4 +71,4 @@ The card stays open only while its concern remains unsettled. The next reader ca
 
 `@AI Chat - Recap`
 
-Say whether you closed the card and why.
+Say what you found and why the card stayed or went.

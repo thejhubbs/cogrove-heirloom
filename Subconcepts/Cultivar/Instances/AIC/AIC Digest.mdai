@@ -46,7 +46,7 @@ The next `@Agent` should be able to pick up the work from the `@Grove` without a
 
 #### `@Tension`
 
-`@Create a Tension Skill Wrapper` keeps a finding on a new or existing card. `@Review a Tension Skill Wrapper` takes up one part worth pursuing now. `@Close a Tension Skill Wrapper` removes the card when a fresh review finds the matter settled.
+`@Tend a Grove Skill Wrapper` lets an `@Agent` choose where to spend a pass. `@Create a Tension Skill Wrapper` keeps a finding on a new or existing card. `@Review a Tension Skill Wrapper` takes up one part worth pursuing now. `@Close a Tension Skill Wrapper` checks the work afresh. A settled card can still help someone judge a `@Landing` or `@Release`.
 
 ### A `@Coding Agent Harness` Can Change
 
