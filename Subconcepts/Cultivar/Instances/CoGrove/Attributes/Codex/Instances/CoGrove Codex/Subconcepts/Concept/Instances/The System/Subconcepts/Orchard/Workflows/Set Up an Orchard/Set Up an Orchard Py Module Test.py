@@ -44,6 +44,8 @@ def test_only_the_home_is_created(home: Path, channel: str, monkeypatch: pytest.
 	result = json.loads(capsys.readouterr().out)
 	assert result == {"orchard": str(home), "commit": _git("rev-parse", "HEAD", root=home), "created": True}
 	assert _git("remote", root=home) == ""
+	for filename in ("README.md", "AGENTS.md"):
+		assert "Attributes/Heirloom%20Grove/README.md#plant-one" in (home / filename).read_text(encoding="utf-8")
 	assert _git("rev-parse", "HEAD", root=root) == head
 	assert _git("status", "--porcelain", root=root) == ""
 	assert _git("branch", "--show-current", root=root) == channel

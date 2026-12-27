@@ -25,8 +25,9 @@ _IGNORE = """/Attributes/Heirloom Grove/
 
 _INSTRUCTIONS = """These directions apply only at this root. Inside a Grove use its own AGENTS.md.
 
-For setup, a new application or a return to work, find Set Up an Orchard Skill.mdai
-in Attributes/Heirloom Grove. Run pycli inside the chosen copy.
+For setup, a new application or a return to work, open the serving copy's
+[Plant One](Attributes/Heirloom%20Grove/README.md#plant-one) and follow its link
+to Set Up an Orchard Skill.mdai. Run pycli inside the chosen copy.
 The serving copy stays as shipped. Work belongs under Subconcepts/Grove/Instances.
 Keep changes here local to this machine.
 """
@@ -64,7 +65,8 @@ def _files(home: Path, *, purpose: str | None) -> dict[Path, str]:
 		home / "AGENTS.md": _INSTRUCTIONS,
 		home / "README.md": (
 			f"# {name}\n\n"
-			"The copy in `Attributes/Heirloom Grove` serves this computer. "
+			"The copy in [`Attributes/Heirloom Grove`](Attributes/Heirloom%20Grove/README.md#plant-one) "
+			"serves this computer. "
 			"Each application you work on has its own repository under `Subconcepts/Grove/Instances`.\n\n"
 			"Ask your agent here to finish setup, start an application or reopen one. "
 			"Include the repository link if you have one.\n"
