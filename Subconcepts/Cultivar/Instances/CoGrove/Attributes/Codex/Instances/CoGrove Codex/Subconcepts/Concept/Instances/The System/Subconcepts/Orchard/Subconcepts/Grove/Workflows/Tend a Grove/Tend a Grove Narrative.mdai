@@ -2,134 +2,99 @@
 
 ---
 
-## The Story
+## Saturday's Baking List
 
-### What does it feel like to "tend"?
+On Sunday morning the owner of a neighborhood bakery sits down with her coffee, opens the `@<Bakery Grove>` and says to an `@Agent`, “Let's see how things are going.”
 
-Someone can sit down on a Sunday morning, open their Grove, and say, "Let's see how things are going."
+Every order went out on time yesterday. The `@<Bakery Grove>` passes the `@Quality Gate` and has no open `@Tension`.
 
-They have no particular complaint. No feature request. No predetermined scope. They are taking an interest in the continued welfare of something built.
+The `@Agent` compares Saturday's baking list with the orders and the receipts from the till.
 
-###  What would a neglected `@Grove` look like?
+“The list calls for seventy-two rolls. The restaurants took all seventy-two. Where did the forty-eight you sold over the counter come from?”
 
-Imagine the `@<Bakery Grove>`. We leave it alone for five years. 
+The owner brings in the sheet of paper the baker worked from. Beside the printed “72” is a penciled “+ 48”.
 
-When we come back, everything still passes the `@Quality Gate`. There might not be a single open `@Tension`. But, it can still be a neglected `@Grove`.
+### When the Forty-Eight Came First
 
-#### Deprecated
+Five years ago the `@<Bakery Grove>` was a website with the menu and the opening hours. The owner wrote out the baking list on Friday afternoon and came in at four on Saturday morning to do the baking.
 
-The operating system is getting old. Some of the things it runs depend on are no longer supported.
+When the cook from the restaurant on the corner asked for two dozen rolls every Saturday, she wrote “48 + 24” beside the rolls. On a wet Saturday she might bake half as many for the shop. The cook would be at the side door at seven for his two dozen whatever the weather.
 
-#### Outdated
+Now the bakery supplies three restaurants. The `@<Bakery Grove>` adds up their orders and prints the baking list. The owner used to add the restaurants to the shop. Now she adds the shop to the restaurants.
 
-An entire Cultivar maintains a feature the bakery stopped using two years ago. 
+A baker comes in at four these days, and a friend looks after the counter on Friday afternoons so the owner can go home after lunch.
 
-The owner has learned to work around a problem with the way inventory is counted.
-
-The bakery has started taking wedding orders. The owner keeps a separate spreadsheet for those.
-
-#### Updates Available
-
-There's something available in the `@Heirloom` now that would replace a considerable amount of custom work.
-
-There are three unfinished improvements, any one of which would be useful if someone finished it.
-
-#### User Experience
-
-If i walk into a store i'm unfamiliar with, an old boss, and i can't find the trashcan, that's because historical "Tends" up until this point, have failed.
-
-If i walk into a store i'm unfmiliar with, a new hire, and am prevented from accepting a delievery because i lack some specific system knowledge, because i don't understand a quirk, that is the historical "tend"s that's failed. 
-
-If i walk into a store i'm unfamiliar with.
-I can find the trashcan, but don't know how to take out the trash
-So far, that's not "Tends" fault.
-But, I should be able to figure out how to. From a manual, a sign, etc.
-If one doesn't exist, or its outdated, that's "tend" that's failed.
-
-If i cant take out the trash because someone happened to throw away radioactive material, that's not quite "tend"s fault.
-If it's happened 8 times in the past, and everyone around knows except for me, and they all know the number to call, it is "Tends" fault.
-
-### What would a well-tended Grove look like?
-
-Let's give the same bakery the same five years.
-
-It's Friday afternoon and the owner's daughter has just placed her first order with the bakery. She's asked for five dozen rolls, ready by nine tomorrow morning.
-
-The rolls are for the shop.
-
-Five years ago I'd have had some trouble explaining to her mother what it would mean for the bakery to place an order with itself.
-
-Back then the owner sold bread and cakes over the counter in a little shop at the front of the bakery. I helped her put the hours and the menu up on a website. That was the beginning of the `@<Bakery Grove>`.
-
-Before she went home on a Friday she'd make out the baking list for Saturday morning. She could be fairly brief about it. She was usually the one who'd be in at four to do the baking.
-
-One Saturday the cook from the restaurant on the corner came in for two dozen rolls. He was early enough to get them. By the time the owner had put the last of them in the bag they'd agreed she'd have two dozen ready for him at the side door every Saturday at seven.
-
-The following Friday, beside the rolls on her baking list, she wrote “48 + 24”.
-
-I remember asking her once why she kept the two figures separate. She said if she woke up on Saturday morning and it was pouring with rain she might well come in and make half as many rolls for the shop. The cook would be round at seven for his two dozen whatever the weather.
-
-By the time a second restaurant started buying bread from her, the `@<Bakery Grove>` could already tell her whose birthday cakes were due on Saturday and what time each customer was coming in. We tried putting the cook's order in with the cakes. There he was at the top of Saturday's list, due at the side door at seven.
-
-It took us a little longer to work out what he meant by “every Saturday”. For one thing, he took August off.
-
-Over the next couple of years the bakery took on a third restaurant and began making deliveries. The restaurants ordered much of the same bread, in different quantities on different days. The owner used to go down the orders with a pencil, adding up how many of each kind to make. Once we had the `@<Bakery Grove>` do the adding up, she could print the whole morning's baking list on one sheet of paper.
-
-She asked if we could leave a little more room down the right-hand side.
-
-We did.
-
-One Sunday morning we were looking over the orders for the week just gone. I was rather taken with how much bread the little shop was turning out by then.
-
-“Seventy-two rolls yesterday,” I said.
-
-“A hundred and twenty,” she said.
-
-I went back over the orders. They came to seventy-two. She went out to the bakery and came back with the sheet of paper the baker had worked from the morning before.
-
-Beside the rolls, in the space we'd left her down the right-hand side, she'd written “+ 48”.
-
-The forty-eight had crossed over to the other side of the plus sign.
-
-We used to add the restaurants to the shop. Now we were adding the shop to the restaurants.
-
-By then there were twice as many people working at the bakery. The owner had a baker who came in at four, and a couple of afternoons a week she could go home after lunch.
-
-“Who puts the figures in for the shop on your afternoons off?” I asked.
+“Who fills in the figures for the shop on Fridays?” the `@Agent` asks.
 
 “Oh, I get a call at three.”
 
-A friend who'd been selling bread alongside her for eleven years looked after the shop on those afternoons. At closing time she'd ring the owner and they'd go down the list together. How much rye was left? What time had the white loaves run out? As they talked, her friend would pencil in the figures for the morning.
+At closing time her friend rings from the shop. They go down the list together. How much rye is left? What time did the white loaves run out?
 
-“She generally tells me how many we'll need,” the owner said. “She's there when we run out.”
+“Most of the time she tells me how much we'll need,” the owner says. “She's there when we run out.”
 
-We got to wondering why either of them thought the owner needed a call at three.
+### An Order for the Shop
 
-“Well,” she said, “I used to be the one getting up at four to bake it all.”
+“Could your friend put in an order for the shop the way the cook does for the restaurant?” the `@Agent` asks.
 
-The following Friday the two of them sat down at the counter and put in an order for the shop through the `@<Bakery Grove>`. They started with the rolls. On Saturday morning the baker had his total and could see how many rolls he needed in time for the first delivery. There was still plenty of room down the right-hand side for the rest of the baking.
+“I tried that last winter. The rolls came out on the list exactly where I wanted them. Then at the end of the month the bakery sent itself a bill.”
 
-Over the next few weeks the handwriting gradually disappeared from the sheet. On the afternoons the owner went home early, her friend put in the order for the shop before she closed up. The owner had the whole afternoon to herself.
+The owner and the `@Agent` work out how the shop can order bread without getting a bill. That Friday her friend orders four dozen rolls for the shop.
 
-One Friday the cook rang late to ask for an extra dozen rolls. For the first time the owner could print a fresh copy of the list and throw the old one away.
+On Saturday the baker can see how many rolls the bakery has promised the restaurants and how many the shop expects to sell. If it's pouring with rain at four in the morning, he knows which figure he can cut in half.
 
-When she showed me the spreadsheet she keeps for wedding orders, I wondered if there might be another forty-eight rolls in there.
+Over the next few weeks the handwriting gradually disappears from the list. One Friday the cook rings late for an extra dozen rolls. For the first time the owner's friend can print a fresh copy of the list and throw the old one away.
 
-We've had it open together a few times on a Sunday morning. On one occasion a couple had worked out what it would cost to have a little cake on every table. On the next sheet they'd priced a single, rather grand cake for the two of them to cut. There was a third sheet called “What if everybody comes?”
+The owner has the whole afternoon off.
 
-I asked which cake they'd chosen.
+### Every Saturday
+
+“Can the baker always go by a fresh copy?” the `@Agent` asks.
+
+The owner thinks for a moment.
+
+“In August I cross things out.”
+
+The first time the cook took August off, the owner found out when he failed to turn up at seven. By now everyone at the counter knows to cross out his two dozen rolls each week in August.
+
+The `@Agent` looks up the closing instructions in the `@<Bakery Grove>`. The last job on a Friday is to print Saturday's list and leave it for the baker. Someone new could do exactly as the instructions say and leave the baker an order for a restaurant that's closed.
+
+This year the owner marks August off on the standing order. The cook's two dozen rolls disappear from the August lists and turn up again on the first Saturday in September.
+
+### The Wedding Cakes
+
+The owner keeps a separate spreadsheet for each wedding. One Sunday an `@Agent` asks how the baker knows which cakes to make.
+
+The owner opens the plans for a September wedding. On the first sheet the couple have worked out what it would cost to put a little cake on every table. On the next they've priced a single grand cake to cut together. The last sheet is called “What if everybody comes?”
+
+“Which cake did they choose?”
 
 “They're coming in this afternoon to taste the lemon again.”
 
-I left them to it. When they settled on the little cakes, the owner put in an order for fourteen of them. The baker could see there was a wedding coming up on the Saturday and he'd need to start on the cakes on Thursday.
+As soon as the couple settle on fourteen little cakes, the owner puts the order into the `@<Bakery Grove>`. The cakes are due on Saturday and go on Thursday's baking list so the baker knows when to start.
 
-There are perhaps six weddings a year. The owner still sits down with each couple over a fresh copy of that spreadsheet.
+The bakery takes about six wedding orders a year. The owner still sits down with each couple over a fresh copy of the spreadsheet.
 
-The owner's daughter started working in the shop a few weeks ago. Today is her first Friday looking after the counter on her own. Her mother comes in as she's closing up and has a look at what she's ordered for the morning.
+### The Right-Hand Margin
 
-“Five dozen? We usually do four.”
+The bakery has a little program of its own for printing the baking list. An `@Agent` finds that the program won't run on the next version of the `@Operating System` and that an update from the `@Heirloom` could do the job.
 
-“I know. I looked up how many we sold the last four Saturdays.”
+While the bakery carries on taking orders, the `@Agent` tries the update on a copy of the `@<Bakery Grove>`. The owner lays the two versions of Saturday's list side by side. Both fit on one sheet and give the baker the same figures in the same order.
+
+The only difference is the wide margin down the right-hand side of the old list. The owner remembers asking for room to write “+ 48”.
+
+She takes the update and retires the old program.
+
+### Five Dozen
+
+On the first Friday in August the owner's daughter is closing up on her own. She's been working at the bakery for a few weeks.
+
+One of the other restaurants rings to cancel next week's deliveries. She's never had to change a standing order before. She finds the directions for skipping a week on the order itself and checks the date of the next delivery with the caller.
+
+Her mother stops by just as Saturday's list comes off the printer. Out of habit she reaches for a pencil. The cook's order is already off the list.
+
+“Five dozen rolls for the shop? We usually do four.”
+
+“I looked up how many we sold the last four Saturdays.”
 
 “And?”
 
@@ -137,16 +102,12 @@ The owner's daughter started working in the shop a few weeks ago. Today is her f
 
 Her mother pulls up a chair.
 
-“Now look what time we sold the last one,” her daughter says.
+“Now look what time we sold the last one.”
 
-On three of the four Saturdays the last roll went over the counter before eleven. The shop stays open until three.
+Her daughter shows her where to look on the receipts in the `@<Bakery Grove>`. On three of the last four Saturdays the shop ran out of rolls before eleven. The shop stays open until three.
 
-For years the owner had relied on somebody remembering what sort of a Saturday it had been. Had she sold the last roll as she was turning the sign on the door, or had she spent half the day telling people she was sorry?
+On Sunday morning the owner sits down with her coffee and opens the `@<Bakery Grove>`.
 
-Her daughter has found a way to tell from the receipts in the `@<Bakery Grove>`. She shows her mother where to look.
+The shop sold all sixty.
 
-On Sunday morning I sit down with my coffee and open the `@<Bakery Grove>`.
-
-They sold all sixty.
-
-I look to see what time.
+She looks to see what time.
