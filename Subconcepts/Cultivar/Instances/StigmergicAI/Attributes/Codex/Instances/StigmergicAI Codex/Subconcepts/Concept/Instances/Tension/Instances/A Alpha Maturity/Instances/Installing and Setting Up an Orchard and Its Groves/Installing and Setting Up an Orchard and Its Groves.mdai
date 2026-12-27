@@ -64,6 +64,18 @@ Suppose someone keeps the suggested name, leaves the `@Charter` empty and skips 
 
 A new name now moves every `@Grove` and leaves installed tools with the old path under `@Install Dependencies - Relies on the Name`. The directions even give two starting points. The `@Orchard` asks to go first, and `@Set Up a Grove Skill - The Steps - Settle the Choices` starts with the harness so it can make the first read.
 
+In a fresh install on `@Ubuntu OS`, the `@Agent` asked for the name first and began installing under the suggested name while the question was still open. When `@The Publisher` answered, the `@Agent` had to rebuild the Python environment in the new location. What can safely start while someone is still choosing a name?
+
+### Where Am I Working?
+
+In one `@AI Chat`, `@The Publisher` gave the link to the `@Orchard` and the `@Agent` installed both copies of the `@Heirloom`. After `@Create a Grove Skill - The Steps - Open a Working Copy`, the Publisher window had this card open on the `@Dev Branch`. The original `@AI Chat` still had the parent folder of the `@Orchard` as its working directory. With all the setup checks passing, `@The Publisher` asked whether we were on the `@Dev Branch` here.
+
+The `@Orchard Directory Web Builder Site` showed “Your Orchard” and “Heirloom” after the rename. Both links read “Heirloom Grove”, with “Directory” and “Development” beside them. How can someone tell which copy the next edit will reach from the chat they already have open?
+
+### What Does a Working Link Prove?
+
+On the first `@Sync a GroveHost Machine Entry Point`, both local addresses answered with HTTP 200. Each still showed the `@GroveHost Site - Assets Table - Placeholder Page`. Only after the sites were declared and synced did one open the directory and the other the `@CoGrove Web Builder Site`.
+
 ### What Did I Agree To?
 
 A fresh clone can carry the previous owner's purpose. Under `@Orchard Standard - What the Machine Is For`, `@Prepare an Agent` reads that purpose for every `@Grove`. If someone skips the `@Charter`, whose plans will shape the next recommendation?
@@ -99,6 +111,8 @@ The published `README.md` of our `@Orchard` at `7c60e16` and the `README.md` of 
 ---
 
 ## Checks
+
+Try `@Web Builder - Takes Part in Grove Setup - Final Check` before and after declaring the sites. From the original `@AI Chat`, ask which copy would receive an edit. Compare the answer with the open file's repository and branch.
 
 On a fresh Mac, try keeping the name and skipping the `@Charter`. Compare the serving `@Heirloom` with the first `@Grove` planted for work. Does each pick up the owner's choices? Can someone leave a personal service for later and choose it when they first want to use it?
 
