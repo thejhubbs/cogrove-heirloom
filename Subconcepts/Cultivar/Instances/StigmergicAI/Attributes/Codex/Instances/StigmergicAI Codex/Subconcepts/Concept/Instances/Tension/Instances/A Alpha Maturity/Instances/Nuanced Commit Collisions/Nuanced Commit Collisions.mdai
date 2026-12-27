@@ -149,7 +149,7 @@ At `63bf6684` we moved `CoGrove IDE Index Ts Module.ts` on disk. `pycli system_p
 
 ### 7. An Earlier Launcher
 
-In a test copy updated to `05996fbe`, the launcher from `v0.3` ran a line saved only in `py_entry.py` and took a saved default. The new launcher kept the committed default. Check for an earlier caller if a draft takes effect after an update here. `@Installing and Setting Up an Orchard and Its Groves - The Collision - Before the First Clone` concerns a fresh installation.
+In a test copy updated to `05996fbe`, the launcher from `v0.3` ran a line saved only in `py_entry.py` and took a saved default. The new launcher kept the committed default. Check for an earlier caller if a draft takes effect after an update here.
 
 ### 7a. A Job Started by the Operating System
 
