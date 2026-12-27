@@ -37,4 +37,4 @@ An `@AI Chat - Report` on what the pass settled and what remains open.
 
 ## `@Promise`
 
-One part of the `@Tension` will be taken up. Any work it leaves open will be ready for another reader.
+At most one stage of one concern will be taken up, however many cards it touches. The next stage will be left to another `@Agent`.

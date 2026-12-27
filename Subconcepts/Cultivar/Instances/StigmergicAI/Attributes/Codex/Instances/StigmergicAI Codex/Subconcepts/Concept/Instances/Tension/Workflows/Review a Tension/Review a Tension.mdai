@@ -1,5 +1,5 @@
 # Review a Tension
 
-One pass takes up one part of a `@Tension`, however many cards the work touches.
+One `@Agent` takes up one part of a `@Tension` for at most one stage. Another can reconsider what the first made of it before taking it further.
 
 ---

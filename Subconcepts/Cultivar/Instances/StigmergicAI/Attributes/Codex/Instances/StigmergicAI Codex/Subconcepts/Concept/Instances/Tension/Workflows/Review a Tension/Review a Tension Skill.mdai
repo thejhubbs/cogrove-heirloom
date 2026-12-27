@@ -29,7 +29,7 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Pick one thing that bothers you. Take it far enough that the next reader of this `@Tension` can do something they couldn't before.
+Pick one thing that bothers you. Take it at most one stage further. Leave the next stage to another `@Agent`, even when this one ends early.
 
 ---
 
@@ -41,28 +41,54 @@ Read `@Tension`, `@Tension Standard` and the card. Check what you rely on agains
 
 ## The Steps
 
-### Take One Pass
+### Choose Where to Begin
 
 What would count as progress at this `@Grove Maturity`? If you know the aim of the next `@Landing` or `@Release`, let it guide your choice.
 
-`@Review a Tension Digest` shows some of the choices open to you. Before following another lead, ask what you would do differently if you knew the answer.
+Judge what the work already supports when you arrive. A remedy on the card can still be a guess. If an earlier judgment looks doubtful, you can spend the pass questioning it.
 
-When you can say what would reconcile the cases, propose `@Tension - The Missing Promise` on the card. Try it on a case that played no part in suggesting it. If the choice belongs to `@The User`, put the proposal to them with what turns on it. Leave the choice open on the card until they decide.
+### Take One Pass
 
-When you know what someone should be able to count on and how to tell whether they can, you can make the change. Follow `@Tension Standard - Through a Landing and a Release`. Try the case that called for the change and put right what you missed. Stop when the result holds for the part you took on.
+Choose one stage below. A stage can take several passes. Stop before you put what you just established to work in the next stage.
 
-Use `@Create a Tension Skill` for a finding that belongs on another card. After implementation, or whenever the concern seems settled, run `@Close a Tension Skill`.
+#### Research
 
-Use `@Tension File Template` to bring open cards up to date. If you set the question aside, say what would make it worth coming back to. If nothing warrants a change, leave the card as it stands and say why.
+What happened, and how far does the finding reach? Leave a case another reader can check. Before following another lead, ask what you would do differently if you knew the answer.
+
+#### Understanding
+
+Set the remedy aside. What have we been taking for granted? A better question can be enough. When you can say what would reconcile the cases, propose `@Tension - The Missing Promise` and try it on a case that played no part in suggesting it.
+
+#### Planning
+
+Given what someone should be able to count on, work out a change that would get them there. How could another reader tell if it worked? Leave them the plan and the check.
+
+#### Implementation
+
+Take up a plan you found ready to carry out. Follow `@Tension Standard - Through a Landing and a Release`. Try the case that called for the change and put right what you missed. When the result holds for the part you took on, leave it for review.
+
+#### Review
+
+Give the concern a fresh hearing through `@Close a Tension Skill`. If the change fell short, show the next reader where.
+
+### Leave the Work
+
+At any stage, the question itself can change. Creating a card, splitting one, joining cases or deciding to wait can be the whole pass. Use `@Create a Tension Skill` for a finding that belongs elsewhere. Leave each new question for another pass. `@Review a Tension Digest` shows some of the choices open to you.
+
+If a choice belongs to `@The User`, put it to them with what turns on it. Leave it open on the card until they decide.
+
+Use `@Tension File Template` to bring the affected cards up to date. If you set the question aside, say what would make it worth coming back to. If nothing warrants a change, leave the work as it stands and say why.
 
 ---
 
 ## Completeness Condition
 
-A reader who missed the pass can check what changed and pick up whatever remains open.
+A reader who missed the pass can check what changed and reconsider it before going further. The next stage is still theirs to take.
 
 ---
 
 ## Returns
 
 `@AI Chat - Report`
+
+Say which stage you took up and where you stopped.

@@ -40,7 +40,9 @@ When a card makes the first use of another `@Cultivar` under `@Cultivar - Uses`,
 
 When implementation starts, the card goes under `@0 Landing`. A child can carry one part of the work while the parent stays open. If a move separates the two, the cards name one another so a reader can still follow the investigation. Each change of home goes through `@Move Files`.
 
-A settled card in either group stays for review. Its `@Tension File Template - Format - Overview - Work Status` says Settled and its checks show how to tell the change worked. The concern is open again if the evidence no longer holds.
+When the change passes its checks, leave the card under `@0 Landing` and set its `@Tension File Template - Format - Overview - Work Status` to Ready for review. Another `@Agent` reviews the concern before marking it settled.
+
+A settled card in either group stays for review. Its work status says Settled and its checks show how to tell the change worked. The concern is open again if the evidence no longer holds.
 
 Once the work lands, the cards for that work go together under `@1 Release`. Once the work is released, the settled cards can go. Any question still open goes back where a reader can pursue it.
 
