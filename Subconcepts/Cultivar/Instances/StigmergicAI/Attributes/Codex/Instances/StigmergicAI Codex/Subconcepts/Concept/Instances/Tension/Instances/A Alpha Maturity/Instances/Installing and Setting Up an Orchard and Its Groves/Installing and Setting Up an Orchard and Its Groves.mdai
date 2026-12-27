@@ -78,7 +78,7 @@ Even if every question came up only once and every check passed, would someone f
 
 ### Before the First Clone
 
-The `README.md` of our `@Orchard` at `ee642e8` asks for both editor extensions and a GitHub sign-in. The `README.md` of the `@Heirloom` at `05996fbe` says either extension will do and the public clones need no GitHub sign-in. When someone next starts from scratch, which instructions will they reach first?
+The published `README.md` of our `@Orchard` at `7c60e16` and the `README.md` of the `@Heirloom` give a newcomer the same prompt. The prompt has the `@Agent` check for `@Git` and help install it before cloning anything. We have yet to follow a newcomer through that prompt on a computer without `@Git`. Where would a newcomer need our help before the first clone?
 
 ---
 
