@@ -40,7 +40,7 @@ Use `@Review a Grove Skill` to judge this application against its purpose. Use `
 
 #### What Has Changed Elsewhere
 
-Where an update could matter here, find out what it would bring. For an update from the source of this `@Grove`, use `--preview` with `@Sync a Grove Py Script Wrapper`. Under `@Sync a Grove - When The User Chooses`, leave the decision to take it to `@The User`.
+Where an update could matter here, consult the `@Workflow` this `@Grove` uses to receive it. Find out what it would bring and leave the decision to take it to `@The User`.
 
 ---
 
