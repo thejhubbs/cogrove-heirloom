@@ -1,0 +1,59 @@
+# What a Release Is For
+
+What makes a good `@Release`? What makes this point in the work worth choosing over the one before or after it?
+
+---
+
+## Overview
+
+### Researched Status
+
+A tagged version and an example to compare
+
+### Understanding Status
+
+Open on what makes the update worthwhile
+
+### Plan Status
+
+No change proposed
+
+### Work Status
+
+Open for review
+
+### Status Holds Until
+
+Find a case where a reader could give the work a good headline and still have a reason to wait. Who would gain or lose by waiting?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### A Reader Can Already Have the Work
+
+The `@Heirloom - Channel` lets someone follow the `@Staging Branch` and take each `@Landing` as it comes.
+
+### A Choice for Everyone Who Takes the Update
+
+The `@Main Branch` is what a new reader gets by default. Under `@Make a Release - What Reaches the Main Branch`, the choice takes in everything that has landed.
+
+---
+
+## The Collision
+
+In the `@Heirloom`, `1400e265` shortened the wait for the tests. The next `@Landing`, `ef934c3c`, moved the application to `@Grove Maturity - Alpha` and grouped the open work by stage. The `@Version Control - Tag` `v0.5` marks that second point.
+
+Who gained what by taking both changes together? What would have been different for someone taking the first alone, or waiting for a trial of `@Tend a Grove`?
+
+In `@Release Standard - Writing the Page - Example Block`, “Borrow by phone” brings two changes together easily. Would renewal alone have made a good `@Release`? For `@Direction Is Undervalued`, when would anticipating that headline help us choose the next `@Landing`, and when would the work give us cause to change it?
+
+---
+
+## Next Suggested Steps
+
+One way to try `@Review a Concept Skill Wrapper` on `@Release` is to start with someone deciding whether to take an update. What might the person making the recommendation overlook?

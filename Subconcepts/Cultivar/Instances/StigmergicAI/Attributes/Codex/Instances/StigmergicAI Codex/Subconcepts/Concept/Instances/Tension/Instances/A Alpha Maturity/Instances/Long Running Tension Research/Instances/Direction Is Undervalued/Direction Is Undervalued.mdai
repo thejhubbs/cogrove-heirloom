@@ -1,6 +1,6 @@
 # Direction Is Undervalued
 
-How can someone choosing the next `@Landing` tell whether it brings a worthwhile `@Release` closer at this `@Grove Maturity`?
+How do `@Grove Maturity`, a `@Landing`, a `@Release`, `@The System` and the `@Grove` we are tending shape what we choose to do next?
 
 ---
 
@@ -8,23 +8,23 @@ How can someone choosing the next `@Landing` tell whether it brings a worthwhile
 
 ### Researched Status
 
-Successive readers tried before a `@Landing`
+One recommendation that `@The User` found premature
 
 ### Understanding Status
 
-Open on when to put the work to use
+Open on what should have guided the choice
 
 ### Plan Status
 
-Try successive passes without a target
+Questions to try against the same work
 
 ### Work Status
 
-Trying the changes to `@Tend a Grove`
+Long-running investigation
 
 ### Status Holds Until
 
-Try the next pass after the work lands. Can `@The User` judge what to release without having followed each pass?
+Return to the question when readers agree on what works and disagree about what to do next. What would change either reader's mind?
 
 ---
 
@@ -34,98 +34,44 @@ A reader can tell what progress would mean now, what we have promised to do next
 
 ### Decision
 
-For `@A Alpha Maturity`, `@The User` wants to try letting the work suggest a `@Landing` and the `@Landing`s suggest a `@Release`. `@The User` will decide whether to take each recommendation. Where the two judgments differ, what did the `@Agent` miss that would have changed the choice?
+For `@A Alpha Maturity`, `@The User` of the `@Heirloom` wants to try letting the work suggest a `@Landing` and the `@Landing`s suggest a `@Release`. `@The User` decides whether to take each recommendation.
 
 ---
 
 ## Truths
 
-### The Work Has a Direction
+### The Work Already Has a Direction
 
-A `@Charter` can say how far a `@Promise` reaches. `@Grove Maturity - What the Work Is Held To` tells a reader how much of that distance matters now.
+The `@Promise`s of `@The System` apply across applications. A `@Grove Charter` can tell us why the same change would matter more in one application than in another. `@Grove Maturity - What the Work Is Held To` asks how much of what we promise matters now.
 
 ### The Work Can Teach Us What to Aim For
 
-Under `@Release Standard - When One Is Due`, a `@Release` can become clear from the work already done.
+Under `@Release Standard - When One Is Due`, a `@Release` can become clear from the work already done. An aim we settle on earlier can change which work we take up in the first place.
 
 ---
 
 ## The Collision
 
+### The First Recommendation
+
+In a `@Trial Work Grove` planted at `d347f076`, a reader given only `@Tend a Grove Skill` recommended landing the changes to that very procedure. A `@Landing` would let another reader try moving the cards to `@1 Release`. The next reader let the recommendation stand and took up `@Investigate Test Speeds`.
+
+`@The User` of the `@Heirloom` found the recommendation premature. We had shown that a reader could recommend a `@Landing`. What had we learned about the reader's judgment of whether the work was worth landing?
+
+An `@Agent` can follow every step we gave it and still leave `@The User` to supply the direction. For `@Long Running Tension Research`, what would let someone who missed that exchange recognize the same difficulty in quite different work?
+
+### Borrow by Phone
+
 In `@Release Standard - Writing the Page - Example Block`, one `@Landing` lets a reader renew a loan by phone. Another lets them reserve a book. Together they give the library a headline, “Borrow by phone”.
 
-Would it have helped to choose that headline before the first `@Landing`? Suppose the first trial shows that readers can renew a loan only with the librarian walking them through every step. Should the next pass make renewal easier or add reservations?
+Suppose the first trial shows that readers can renew only with a librarian walking them through every step. Would the next change make renewal easier or add reservations?
 
-For `@Long Running Tension Research`, can a reader who missed the first trial tell which way to go?
-
----
-
-## Plan
-
-`@The User` wants to compare the three. Try these questions against the same work.
-
-### Planning Questions Table
-
-#### `@Grove Maturity`
-
-##### Meaning
-
-How much of what the `@Grove` promises matters now? Who needs it and under what conditions?
-
-##### What Makes a Good One
-
-Can we tell both what deserves attention now and what evidence would justify `@Grove Maturity - Moving On`?
-
-##### Planning Ahead
-
-What should we learn at this stage before choosing what to promise at the next?
-
-#### `@Release`
-
-##### Meaning
-
-`@The User` makes a point on the `@Staging Branch` public. What changes for the people who take it up?
-
-##### What Makes a Good One
-
-What can someone do now that earns the headline on the `@Release - Page`?
-
-##### Planning Ahead
-
-When would a proposed headline help us choose between `@Landing`s? What would make us change it?
-
-#### `@Landing`
-
-##### Meaning
-
-One `@Staging Changeset` reaches the `@Staging Branch` as a single merge commit. Which changes belong together?
-
-##### What Makes a Good One
-
-Beyond the checks in `@Make a Landing - The Staging Branch Stays Green`, what can someone try, learn or use that they could not before?
-
-##### Planning Ahead
-
-How much of the next change can we choose before seeing what this one teaches us?
+One library wants to reach people who cannot visit. Another needs to free the only librarian at the desk to help people who have come in. What does `@The System - Promises - Discoverability` ask of both? How much help can each library count on at this stage? Would choosing the headline before the first trial have helped either library decide?
 
 ---
 
 ## Checks
 
-### Without a Plan for the Whole
+Try the same choice at `@Grove Maturity - Alpha` and `@Grove Maturity - Beta`. Then hold the stage steady and change what the library hopes to offer in the next `@Release`. Which choice changes, and why?
 
-Give successive readers `@Tend a Grove Skill` alone. Let each start with the work the last one left. Can a reader show a benefit of the changes together that no one had in mind at the start? If they want one more change, try the work without it. Who gets stuck?
-
-When a child has an answer and its parent still has work, can a reader take the child through a `@Landing` and still find what the parent needs? Can the next reader tell a recommendation from a decision and a decision from what actually landed?
-
-### When the Work Keeps Moving
-
-In a `@Trial Work Grove` planted at `d347f076`, a reader recommended a `@Landing` and the next reader took up `@Investigate Test Speeds`. On the `@Dev Branch`, later commits would go into the same `@Staging Changeset`. Which changes would give a reader reason to reconsider the recommendation?
-
-In another trial, we gave a reader the earlier account in `@AIC Digest` that a settled card disappears. The reader corrected the account, checked the copy in `@Prepare an Agent` and kept the settled child under `@0 Landing`. The links between the child and its open parent worked in both directions. Would they still help someone judging a `@Release`?
-
-### With an Aim
-
-Try the library's choice at `@Grove Maturity - Alpha` and again at `@Grove Maturity - Beta`. Then hold the stage steady and change the aim of the `@Release`. Which decision changes?
-
-Try a case where the aims disagree. Would a `@Charter` for each tell a reader which aim takes precedence? Which choices still belong to `@The User`?
+`@What Grove Maturity Is For`, `@What a Landing Is For` and `@What a Release Is For` can each bring a different reading of the same case back here. Where the readings pull apart, would a `@Charter` or an order of precedence help? What can the work itself settle, and which choices still belong to `@The User`?

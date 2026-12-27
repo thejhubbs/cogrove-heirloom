@@ -1,0 +1,59 @@
+# What a Landing Is For
+
+What makes a good `@Landing`? What would we lose by landing the same changes separately, together with more work, or as soon as each was made?
+
+---
+
+## Overview
+
+### Researched Status
+
+Two successive changes and a premature recommendation
+
+### Understanding Status
+
+Open on what belongs together
+
+### Plan Status
+
+No change proposed
+
+### Work Status
+
+Open for review
+
+### Status Holds Until
+
+Find a case where it matters to someone which changes land together. What can a reader tell before the work lands?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### A Change Can Already Be in Use
+
+Under `@The System - Promises - When a Change Takes Effect`, a change can be at work in the copy where it was committed before anyone makes a `@Landing`.
+
+### Other Work Can Depend on It
+
+Under `@Staging Branch - Where Folders Meet`, work in separate copies comes together through a `@Landing`. A `@Staging Changeset` lands whole.
+
+---
+
+## The Collision
+
+In the `@Heirloom`, `3649d99d` let `@GroveHost` serve a page from the commit its request started on. The next `@Landing`, `93ccbc4e`, did the same for a request to a running `@GroveHost Program`. The first update asked the owner to install a page reader. The second asked them to update the serving copy and the applications together.
+
+What did a reader gain by having the first change on its own? What would have been easier if the two had arrived together? How much can `@Make a Landing - The Staging Branch Stays Green` tell us about that choice?
+
+For `@Direction Is Undervalued`, would the same answer hold if nobody had an aim yet for the next `@Release`? In `@0 Landing`, what would have made the case for waiting visible to the first reviewer?
+
+---
+
+## Next Suggested Steps
+
+One way in is `@Review a Concept Skill Wrapper` on `@Landing`. What would people working in the same `@Grove` miss if every commit that passed the checks went straight to the `@Staging Branch`?
