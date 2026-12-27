@@ -296,7 +296,9 @@ def test_a_missing_work_snapshot_cannot_give_a_clean_verdict(
 	assert not results_folder.exists()
 
 
-def test_lint_and_the_gate_resolve_the_same_heading_with_a_draft_open(test_grove: Path) -> None:
+def test_lint_and_the_gate_resolve_the_same_heading_with_a_draft_open(stage_lint_grove) -> None:
+	# Keep the gate and one `@Facet` variant for discovery.
+	test_grove = stage_lint_grove("Mdai Gate.mdai", "Facet.mdai", "Standard.mdai")
 	writer = test_grove / "Writer.mdai"
 	target = test_grove / "Book.mdai"
 	writer.write_text("# Writer\n\n---\n\n## Reads\n\nSee `@Book - Chapter`.\n")
@@ -307,10 +309,11 @@ def test_lint_and_the_gate_resolve_the_same_heading_with_a_draft_open(test_grove
 	def problems() -> list[str]:
 		return [item["code"] for item in mdai_linter_py_module.lint_ecosystem()["findings_by_path"].get(writer.name, [])]
 
-	assert problems() == ["concept-reference-heading-missing"]
+	before = problems()
+	assert before == ["concept-reference-heading-missing"]
 	report = quality_gate_py_module.run(tier="fast", gate="Mdai Gate")
 	assert report["commit"] == chosen and report["artifact_commit"] is None
-	assert [item["code"] for item in report["findings"] if item["path"] == writer.name] == problems()
+	assert [item["code"] for item in report["findings"] if item["path"] == writer.name] == before
 	version_control_py_module.commit_paths([target.name], message="File the chapter")
 	target.unlink()
 	assert problems() == []

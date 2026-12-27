@@ -1,4 +1,4 @@
-# declared: croniter>=6.2.2,<7 httpx2>=2.16,<3 icalendar>=7.3.0,<8 pip-audit pytest recurring-ical-events>=3.8.2,<4 ruff starlette>=1.10,<2 uvicorn>=0.54,<1
+# declared: croniter>=6.2.2,<7 httpx2>=2.16,<3 icalendar>=7.3.0,<8 pip-audit pytest pytest-xdist recurring-ical-events>=3.8.2,<4 ruff starlette>=1.10,<2 uvicorn>=0.54,<1
 anyio==4.16.0
 boolean.py==5.0
 CacheControl==0.15.0
@@ -8,6 +8,7 @@ click==8.5.1
 croniter==6.2.4
 cyclonedx-python-lib==11.12.0
 defusedxml==0.7.1
+execnet==2.1.2
 filelock==4.3.1
 h11==0.16.0
 httpcore2==2.16.2
@@ -30,6 +31,7 @@ py-serializable==2.2.0
 Pygments==2.21.0
 pyparsing==3.3.3
 pytest==9.2.0
+pytest-xdist==3.9.0
 python-dateutil==2.9.0.post0
 recurring-ical-events==3.8.2
 requests==2.34.2

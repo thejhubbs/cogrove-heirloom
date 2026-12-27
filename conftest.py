@@ -1,6 +1,9 @@
 import json
+import shutil
+import subprocess
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -46,15 +49,18 @@ def stage_committed_orchard(stage_orchard) -> Callable[[Path, tuple[str, ...]], 
 # block ends. Only the files are a copy: the code that runs is still the code
 # of this `@Grove`.
 @contextmanager
-def _test_grove(folder: Path) -> Iterator[Path]:
+def _test_grove(folder: Path, *, template: Path | None = None) -> Iterator[Path]:
 	copy = folder / "Grove"
-	create_a_grove_py_module.copy_tracked(source=py_bootstrap.GROVE_FOLDER_ROOT, destination=copy)
 	with pytest.MonkeyPatch.context() as patch:
 		for role in ("AUTHOR", "COMMITTER"):
 			patch.setenv(f"GIT_{role}_NAME", "t")
 			patch.setenv(f"GIT_{role}_EMAIL", "t@t")
-		version_control_repository_py_module.start_repository("dev", root=copy)
-		version_control_py_module.commit_paths(["."], message="root", root=copy)
+		if template is None:
+			create_a_grove_py_module.copy_tracked(source=py_bootstrap.GROVE_FOLDER_ROOT, destination=copy)
+			version_control_repository_py_module.start_repository("dev", root=copy)
+			version_control_py_module.commit_paths(["."], message="root", root=copy)
+		else:
+			shutil.copytree(template, copy)
 		patch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", copy)
 		# Each `@Facet` of the `@Cultivar - Ecosystem` is read once per process, so what was read is forgotten
 		# on the way in, and again on the way out.
@@ -68,17 +74,57 @@ def _test_grove(folder: Path) -> Iterator[Path]:
 # A test that changes the `@Grove` asks for `test_grove` by name and changes
 # the copy, which lasts for that one test.
 @pytest.fixture
-def test_grove(tmp_path: Path) -> Iterator[Path]:
-	with _test_grove(tmp_path) as copy:
+def test_grove(tmp_path: Path, open_test_grove) -> Iterator[Path]:
+	with open_test_grove(tmp_path) as copy:
 		yield copy
+
+
+_OpenGrove = Callable[[Path], AbstractContextManager[Path]]
+
+
+# Commit the starting files once. Pack the objects so each copy has a
+# history of its own without copying thousands of loose files.
+@pytest.fixture(scope="session")
+def prepare_grove_copies(tmp_path_factory: pytest.TempPathFactory) -> Callable[[], _OpenGrove]:
+	def prepare() -> _OpenGrove:
+		with _test_grove(tmp_path_factory.mktemp("template")) as template:
+			subprocess.run(["git", "repack", "-adq", "--window=0"], cwd=template, check=True)
+		return partial(_test_grove, template=template)
+
+	return prepare
 
 
 # Cases that share one copy open it themselves, from a fixture of wider
 # scope: `with open_test_grove(folder) as grove:`. The copy is the `@Grove`
 # only inside that block.
 @pytest.fixture(scope="session")
-def open_test_grove() -> Callable[[Path], AbstractContextManager[Path]]:
-	return _test_grove
+def open_test_grove(prepare_grove_copies) -> _OpenGrove:
+	source = py_bootstrap.GROVE_FOLDER_ROOT
+	open_original = prepare_grove_copies()
+
+	def open_copy(folder: Path) -> AbstractContextManager[Path]:
+		if py_bootstrap.GROVE_FOLDER_ROOT == source:
+			return open_original(folder)
+		# A nested copy starts from the scenario as it stands, including drafts.
+		return _test_grove(folder)
+
+	return open_copy
+
+
+@pytest.fixture
+def stage_lint_grove(test_grove: Path) -> Callable[..., Path]:
+	# Leave the other sources on disk as drafts. The tools still read the
+	# real settings and the files the scenario commits, through the usual gate.
+	def stage(*keep: str) -> Path:
+		exceptions = [f":(exclude)*/{name}" for name in keep]
+		subprocess.run(
+			["git", "rm", "--cached", "-qr", "--", py_bootstrap.CULTIVAR_INSTANCES, *exceptions],
+			cwd=test_grove, check=True,
+		)
+		subprocess.run(["git", "commit", "-qm", "Leave the other sources as drafts"], cwd=test_grove, check=True)
+		return test_grove
+
+	return stage
 
 
 @pytest.fixture
@@ -146,7 +192,8 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 def pytest_configure(config: pytest.Config) -> None:
 	failures_file = config.getoption("failures_file")
-	if failures_file:
+	# Workers forward each report to the controller. Only it opens the file.
+	if failures_file and not hasattr(config, "workerinput"):
 		config.pluginmanager.register(_FailureRecorder(Path(failures_file)), "failure-recorder")
 
 
