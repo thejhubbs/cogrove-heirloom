@@ -100,7 +100,7 @@ Try again with a system the design can do without. Under `@Tension Standard - On
 
 At `3d4fb15d` a reviewer given only the call in `@Review a Tension Skill Wrapper` and a card found that `@StigmergicAI` already let the card name work in any `@Cultivar`. The reviewer tried the other direction. Looking up the TypeScript check led to a passage about Vitest. Looking up its wrapper found the decision about the editor map. `@The System Digest - What to Read Before You Work` now covers both.
 
-`@What One Pass Leaves for the Next - Checks` compares what different instructions leave for the next reader.
+`@How Far Does One Pass Go - Checks` compares what different instructions leave for the next reader.
 
 ### What the Next Reader Needs
 
