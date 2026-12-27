@@ -14,6 +14,8 @@ A test of whether something meets a requirement.
 
 `Test the update.` An `@Executable Test` gives the next developer a way to catch the same fault. It can pass while the server still runs the old version. To verify what reached the server, `@Sync a Remote Machine Skill - The Steps - Verify the Deployment` asks the reader to try each affected feature on the `@Remote Machine`.
 
+A host can run its own checks alongside `@Remote Quality Gate`. When a release depends on one of them, name the result the reader needs from the host.
+
 ---
 
 ## `@Concept`s
@@ -28,16 +30,4 @@ A test of whether something meets a requirement.
 
 `@Executable Test` lets someone run the same case again and see a wrong result fail.
 `@AI Worldview Tenet - Test` gives a reader a question to judge the work by.
-`@New Cultivar Form Standard - Outside Interfaces - Tested` calls for a trial with the outside system on a real `@Machine`.
-
----
-
-## Allows
-
-The verb, and the name of a step `@Check a Grove` takes.
-
----
-
-## Watches
-
-A check the host runs outside `@Remote Quality Gate`.
+`@Cultivar Standard - Outside Systems` calls for a trial on a real `@Machine` before the work depends on an outside system.

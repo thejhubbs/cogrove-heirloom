@@ -10,13 +10,13 @@ import py_bootstrap
 
 import artifact_history_py_module
 import coding_agent_harness_detection_py_module as harness_detection
+import concept_py_module
 import concept_reference_py_module
 import grove_version_control_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
 import operating_system_py_module
 import orchard_py_module
 import py_lib_py_module
-import readme_py_module
 import system_probe_py_module
 import user_profile_py_module
 import version_control_branch_py_module
@@ -174,16 +174,13 @@ def _bundled_files(source: CommittedFiles) -> _BundleFiles:
 
 def _bundle_application(payload: dict, *, source: CommittedFiles, warnings: list[str]) -> None:
 	try:
-		declaration = source.read_text(source.named("Grove.mdai"))
-		promise_facet = readme_py_module.application_path(declaration=MdaiFile.from_text(declaration))
-	except (MdaiError, ValueError, OSError, RuntimeError) as exc:
+		promise_facet = concept_py_module.grove_promise_facet(paths=frozenset(source.paths))
+	except (ValueError, OSError, RuntimeError) as exc:
 		warnings.append(f"Finding the application `@Promise Facet` failed: {_said(exc)}")
 		return
 	payload["application"] = promise_facet.stem
 	for path in (promise_facet, promise_facet.with_name(f"{promise_facet.stem} Charter.mdai")):
 		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
-	if promise_facet.name not in source.paths:
-		warnings.append(f"Missing application `@Promise Facet` at {promise_facet}.")
 
 
 def _bundle_profile(

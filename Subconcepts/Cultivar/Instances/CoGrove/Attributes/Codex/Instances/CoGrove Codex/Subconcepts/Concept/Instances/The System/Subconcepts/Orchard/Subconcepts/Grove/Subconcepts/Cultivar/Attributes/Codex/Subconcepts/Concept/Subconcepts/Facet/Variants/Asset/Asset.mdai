@@ -1,6 +1,6 @@
 # Asset
 
-A file a `@Concept` declares by path because a tool or the application itself sets its name.
+A file a `@Concept` declares by path because a tool fixes its name.
 
 ---
 
@@ -13,12 +13,6 @@ A file a `@Concept` declares by path because a tool or the application itself se
 ## Earns Its Place
 
 `@Asset` earns its place when a `@Concept` carries files whose names and paths are fixed by npm, vsce, TextMate, or other toolchain contracts. The `## Assets Table` of its `@Promise Facet` names each one and gives its path; `@System Probe` classifies matching files as `facet: asset` and verifies declared paths exist on disk.
-
----
-
-## The Application
-
-The `@Grove` names its own files under `@Grove Standard - Named Files`. The `@Asset` declaration tells the tools where to find them. Their authority over the application follows `@Grove Standard - Hierarchy`.
 
 ---
 
@@ -56,6 +50,6 @@ One row claims each file. A second row that claims the same file flags its `@Pro
 
 An optional `Description` column cell under a row describes the file's role. Prose never sits directly under the `@Mdai Heading` of a row (`@Mdai Table Standard - Malformed Child Shape - Stray Text`), so the description is always that cell.
 
-`@System Probe` honors the `@Asset - Assets Table Section` both ways: walked files matching a declared path classify as `facet: asset` on that `@Concept`, and in its `@Cultivar`; a declared path with no matching file on disk, or a row that gives no path, flags a structural error on that `@Promise Facet`. A file that no `@Cultivar` holds, and no row claims, is flagged in turn (`@System Probe - Root File`).
+`@System Probe` gives each declared path to the `@Concept` that claims it. A missing file or a row without a path flags the `@Promise Facet` that holds the table. A file outside every `@Cultivar` can also be a `@Facet` of the application itself (`@System Probe - Root File`).
 
 `@Move Files` rewrites the `Path` of a row when its file is renamed or moved inside the `@Concept - Folder`, and leaves its name. A `@Concept - Folder` that moves whole changes no row, and a file that leaves it leaves its row for `@System Probe` to flag. A `### Root Path` follows its file wherever it moves, and a `@Concept - Folder` that moves changes none.

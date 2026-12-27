@@ -110,7 +110,7 @@ async function versionIn(groveFolderRoot: string): Promise<GateVersion> {
 	const artifact = linked
 		? (await readFile(path.join(groveFolderRoot, ".cache/artifact-snapshot/.commit"), "utf8")).trim() || null
 		: privateCommit;
-	if (artifact !== null && !COMMIT.test(artifact)) throw new QualityGateError("Cannot read the private snapshot id");
+	if (artifact !== null && !COMMIT.test(artifact)) throw new QualityGateError("Cannot read the `@Artifact` snapshot id");
 	return { commit, artifact_commit: artifact };
 }
 

@@ -12,7 +12,7 @@ import grove_version_control_py_module
 
 ## commit_writeset
 
-`commit_writeset` gives the shared commit id alone. Use `## commit_writeset_result` when later work depends on the private save.
+`commit_writeset` gives the shared commit id alone. Use `## commit_writeset_result` when later work depends on the commit to `@Artifact History`.
 
 ### Use
 
@@ -108,7 +108,7 @@ dict
 
 ## commit
 
-Submit the author's list of files to `@Commit a Writeset`. The shared commit excludes each `@Artifact` even when `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files` gets no response.
+Submit the author's list of files to `@Commit a Writeset`. The shared commit excludes each `@Artifact` even when `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` gets no response.
 
 ### Use
 
@@ -147,7 +147,7 @@ list[str]
 
 ### Returns
 
-The result includes the sync report from `@Commit a Writeset Py Script Wrapper - Returns` after a new shared commit, `committed` with the author’s commit id and, for a writeset with private files, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the private files committed checks `artifact_history.committed` before proceeding.
+The result includes the sync report from `@Commit a Writeset Py Script Wrapper - Returns` after a new shared commit, `committed` with the author’s commit id and, for a writeset with `@Artifact` paths, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the `@Artifact` files committed checks `artifact_history.committed` before proceeding.
 
 #### Type
 

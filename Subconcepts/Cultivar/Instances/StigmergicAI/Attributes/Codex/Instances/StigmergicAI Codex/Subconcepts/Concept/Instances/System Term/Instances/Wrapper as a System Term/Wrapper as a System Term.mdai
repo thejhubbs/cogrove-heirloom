@@ -14,6 +14,8 @@ An interface that lets a caller use something without knowing how it works insid
 
 `Correct the default in the wrapper.` `@Quality Gate Py Module Wrapper - run` describes the default a Python caller gets. `@Quality Gate Py Script Wrapper - Arguments Table - tier - Default` sets the value that `pycli` passes to Python. Changing it from `full` to `fast` would skip the tests on a plain `pycli quality_gate_py_script` call. For a wording fix, say “Clarify the help and keep `full` when `--tier` is omitted.”
 
+A request to wrap a line of text or enclose a value can stand as written. When a reader must run something, give them the name of what runs. The file that describes the call tells them what to pass.
+
 ---
 
 ## `@Concept`s
@@ -31,19 +33,3 @@ An interface that lets a caller use something without knowing how it works insid
 `@Py Service Wrapper`, where it is the one beside a `@Py Service`.
 `@System Probe Py Script Wrapper` and each other `@Executable Wrapper` by its own `@Concept Reference`, where the sentence is about that file, or an `@Agent` is told to call what it stands beside. Never what acts, which is the `@Py Script`.
 `@Facet Standard - Hierarchy - Content - Content Wrapper`, where it is the level of authority each `@Executable Wrapper` holds.
-
----
-
-## Allows
-
-The level of authority, where an `@Mdai Heading` names it.
-"content wrapper"
-
-The verb, for what encloses a value, breaks a line of text, or ends an `@AI Session`.
-"wrap", "wrapping"
-
----
-
-## Forbids
-
-"wrapper"

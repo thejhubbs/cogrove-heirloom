@@ -26,9 +26,19 @@ If `pycli` cannot run yet (`@Install a Grove - Before Prepare an Agent`), say so
 
 Tell which `@Operating System` the `@Machine` is, and read the `@Instance` that matches it and each parent above that `@Instance` in its `@Variant - Family`. A `@Machine` whose `@Operating System` has no `@Instance` goes by the nearest one (`@Operating System Standard - Filing`). Go on when you know how this `@Machine` installs a package, and who may run the install.
 
+### Bring the Settings
+
+For a new setup, leave `@Artifact History` to the first writer. On a repeat install, keep the existing history and working files in place.
+
+To reproduce a setup in a fresh clone, take the full commit ids of the `@Grove` and `@Artifact History` that `@The User` wants together. In the source `@Grove - Primary`, `git rev-parse HEAD` and `git --git-dir=.git/artifacts rev-parse HEAD` give the current pair. Uncommitted edits stay behind.
+
+Open the chosen shared commit on the `@Version Control Branch` for the role of this copy. Before work begins, a new `@Dev Branch` can start there with `git switch -c dev "<id>"`. Leave an existing branch in place. For a serving `@Heirloom` or a `@Remote Machine`, check that the chosen channel or `@Main Branch` holds the intended version.
+
+Check `git rev-parse HEAD` against the chosen id. Use `@Git - From a Terminal - Bring a Separate History` for the other commit before filing the `@Operating System`. If either commit is missing or the checkout fails, stop and report what is needed.
+
 ### File the `@Operating System`
 
-The first install commits the `@Operating System - Machine Requirements` of the `@Machine` being set up to `@Artifact History`. Check the name and email for `@Check a Grove - Checks - git identity` before filing them. If they are missing, get them from `@The User`.
+The installer files the `@Operating System - Machine Requirements` of this `@Machine` even when settings came from another one. Only changed requirements need a commit to `@Artifact History`. Check the name and email for `@Check a Grove - Checks - git identity` before filing them. If they are missing, get them from `@The User`.
 
 Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python. Where `python` does not answer, substitute `python3` for `python`.
 
@@ -50,7 +60,7 @@ Clear each finding that needs nobody, and run the check again after each one. Ta
 
 Use `@Py CLI - Install` for the shared launcher. Before refreshing it, check the entry in every `@Grove` that uses it. Use `grove_from_commit install_dependencies_py_script` for the dependencies of this `@Grove`. The report gives the same calls as self-contained lines.
 
-In a `@Grove` that was cloned and is no `@Heirloom` (`@Orchard - Place`), the finding about the `@Version Control Repository` needs nobody. Each `@Command - Line` it gives makes a `@Version Control Branch` the clone lacks, or puts the folder on a new `@Dev Branch` at the `@Staging Branch`, which is done before any work is made there. A `@Grove` that only runs on a `@Remote Machine` takes no work, so it stays on the `@Main Branch`.
+In a `@Grove` that was cloned and is no `@Heirloom` (`@Orchard - Place`), follow the finding about the `@Version Control Repository` to create the missing branches. A `@Grove` that only runs on a `@Remote Machine` stays on the `@Main Branch`. For Direct work, keep the `@Dev Branch` opened under `### Bring the Settings` or start one at the `@Staging Branch` before work begins.
 
 ### Ask Once
 
@@ -60,7 +70,7 @@ Once nothing is left that needs nobody, put all that this install needs from `@T
 
 A password, a browser, a permission window, or a value only they hold, such as their name. Give them the `@Command - Line` that does it. For the name and email each commit carries, use `@Version Control - From a Terminal`.
 
-In an `@Heirloom` (`@Orchard - Place`), which `@Heirloom - Channel` it follows: the `@Main Branch` for each `@Release`, or the `@Staging Branch` for each `@Landing`. Say which `@Version Control Branch` it is on now, and recommend the `@Main Branch` unless they want work before it is released. A fresh clone is on the `@Main Branch`.
+For a serving `@Heirloom`, keep the `@Heirloom - Channel` chosen under `### Bring the Settings`. If the choice is open, say which `@Version Control Branch` the `@Heirloom` is on now. Recommend the `@Main Branch` for each `@Release` unless `@The User` wants each `@Landing` on the `@Staging Branch` before release.
 
 #### `@Example Block`
 

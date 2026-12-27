@@ -4,7 +4,7 @@
 
 ## Instructions
 
-Use one private `@Artifact` per calendar account, named by `@The User`. Reuse it wherever that account is read. Keep sign-in secrets out of the `@Grove`. Each caller keeps its own selection and progress.
+Use one `@Artifact` per calendar account, named by `@The User`. Reuse it wherever that account is read. Keep sign-in secrets out of the `@Grove`. Each caller keeps its own selection and progress.
 
 ---
 

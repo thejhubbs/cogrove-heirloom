@@ -156,7 +156,7 @@ def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_modu
 
 
 def _structural_findings(system_probe_records: list[dict]) -> list[quality_gate_py_module.Finding]:
-	return [
+	findings = [
 		quality_gate_py_module.Finding(
 			path=system_probe_record["path"],
 			code="structural-error",
@@ -165,6 +165,14 @@ def _structural_findings(system_probe_records: list[dict]) -> list[quality_gate_
 		for system_probe_record in system_probe_records
 		if system_probe_record.get("structural_error") is not None
 	]
+	# If every named file is missing, the probe has no file to flag.
+	if not any("/" not in r["path"] and r["path"].endswith(".mdai") for r in system_probe_records):
+		findings.append(quality_gate_py_module.Finding(
+			path=f"{py_lib_py_module.primary_grove_folder().name}.mdai",
+			code="structural-error",
+			message="The `@Grove` needs its own `@Promise Facet` at the `@Folder - Root`.",
+		))
+	return findings
 
 
 def checks() -> list[quality_gate_py_module.Check]:

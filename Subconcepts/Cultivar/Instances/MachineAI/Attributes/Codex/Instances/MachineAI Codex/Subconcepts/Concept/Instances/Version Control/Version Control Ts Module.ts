@@ -27,7 +27,7 @@ async function privateCommit(location: string, { cwd }: { cwd: string }): Promis
 	const dir = `--git-dir=${location}`;
 	try {
 		const id = await git([dir, "rev-parse", "--verify", "-q", "HEAD^{commit}"], { cwd });
-		if (!COMMIT.test(id)) throw new Error("Invalid private commit");
+		if (!COMMIT.test(id)) throw new Error("Invalid commit in the separate history");
 		return id;
 	} catch (error) {
 		// An unborn history has no references. A damaged one must not
@@ -47,7 +47,7 @@ export async function readWorktreeVersion(
 	folder: string,
 	{ history }: { history: string },
 ): Promise<WorktreeVersion> {
-	if (!/^[a-z][a-z0-9-]*$/.test(history)) throw new Error("Expected a private history name");
+	if (!/^[a-z][a-z0-9-]*$/.test(history)) throw new Error("Expected a name for the separate history");
 	const cwd = await realpath(folder);
 	const info = await git([
 		"rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir", "--verify", "HEAD^{commit}",

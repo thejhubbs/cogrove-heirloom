@@ -1,0 +1,99 @@
+# Where DaySteward Keeps Its Sync State
+
+When a source, a conversation and the calendar can each go back to a different version, where should `@DaySteward` resume reading?
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced in trial copies
+
+### Understanding Status
+
+Cause established, recovery still open
+
+### Plan Status
+
+Partially developed
+
+### Work Status
+
+Deferred
+
+### Status Holds Until
+
+`@The User` chose to wait at `@Grove Maturity - Pre-Alpha` unless a direct fix emerged. No source is set up here. Recovering just the preferences already works, and moving the read time alone leaves a gap after a restore. Revisit before a `@Grove` relies on a source, or sooner if an edit holds up a sync.
+
+---
+
+## Missing `@Promise`
+
+`@The User` can change or recover a source's preferences without losing the place where `@DaySteward` should resume. After a restore, `@The User` can tell which work a regular sync can recover and which needs a separate read.
+
+---
+
+## Truths
+
+### An Edit Stays With Its Author
+
+A sync can read the last committed preferences while `@The User` works on the next version. The author chooses when to commit that edit.
+
+### A Read Can Pick Up Where It Left Off
+
+`@Sync a DaySteward RegisterBook Source Skill - The Steps - Read the Source` starts with messages from the beginning of the last successful read. A message that arrived during that read is still in reach.
+
+### A Choice Can Look Like a Read
+
+When `@The User` chooses to start fresh, `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Run the First Read` records a successful read without opening any messages. The time marks how far back `@The User` wanted to go.
+
+---
+
+## The Collision
+
+### A Draft Description
+
+`@DaySteward RegisterBook Source - Sync State` shares a file with the preferences. `@DaySteward RegisterBook Source Py Module Wrapper - read_began` and `@DaySteward RegisterBook Source Py Module Wrapper - read_closed` each commit to `@Artifact History`. At the usual four-hour interval a source can gain twelve commits a day with no change of preference.
+
+Under `@Artifact History - How an Artifact Reaches It - Through Its Writer`, an unfinished description can block a read. In a trial, an edit during the read blocked both closing it and recording a failure. The draft stayed intact. The `@DaySteward Brief - Parts - Sources` section flagged the source. Once the author committed the edit, the next read kept the original start time.
+
+### One Message in Two Places
+
+In a trial with a simulated inbox, the 1 p.m. read took in a 10 a.m. message setting a time for practice. The message went into a `@DaySteward Correspondence Matter` in `@Artifact History` and the practice went into `@DaySteward Calendar` in `@GroveDb`.
+
+Restoring only the database to its morning copy removed the event. Restoring only the conversation to its morning version removed the message. In either case the next inbox read began at 1 p.m., too late to see the 10 a.m. message again.
+
+Restoring only the source to its morning version put the message back in scope. Submitting the unchanged event with the same `@DaySteward Event - Key` kept one event and its approval.
+
+### What a Feed Can Recover
+
+A `@DaySteward Feed Source` reads the days ahead. In a trial, after `@GroveDb Data Restore` removed an upcoming event, the next read of the same feed brought the selected event back. The event came back Unapproved. Only the local copy had held the answer.
+
+---
+
+## Plan
+
+### Recover Preferences Alone
+
+`@DaySteward Feed Source - Address - Recovering Preferences` gives the narrow operation. In the trial, copying only the earlier preferences section into the current file kept the current address and read time. A whole-file restore under `@Artifact History - A Restore` takes the address and read time back with the preferences.
+
+### Separate Routine Writes
+
+Try keeping read times and the last error in `@GroveDb` by source name. A sync could then use the committed preferences through an edit. Try moving an existing source's state, listing it and showing its last error in the `@DaySteward Brief`. After `@Delete a DaySteward RegisterBook Source`, a new source with the old name needs its own starting point.
+
+Under `@Install a Grove - Body - The Same Setup`, the settings can arrive without the database. How would a new copy know when a mailbox started fresh or which notes had already been copied under `@DaySteward Notebook - Pulled Once`?
+
+### Repeat Part of a Read
+
+With the read time in `@GroveDb`, restoring the conversation alone would still leave the message outside the next read. A database restore could bring already saved messages back into scope. When should a restore prompt `@The User` to repeat a particular span? Try `@E Mail Read Skill Wrapper` for that span while keeping the next scheduled read in place.
+
+---
+
+## Checks
+
+Can a sync finish through a draft description while leaving the draft to its author? A draft reply in a matter the read must update still calls for `@Sync DaySteward RegisterBooks Skill - The Steps - Write the Matters`. Try a draft of the Brief itself too.
+
+Repeat the practice case after restoring each part alone. Can the reader recover what is missing without duplicating a message, reviving a declined suggestion or losing an answer still on the calendar?
+
+With a missing key or a failed fetch, can the saved error identify the feed and keep its address out of the message as `@DaySteward Feed Source - Address` requires?

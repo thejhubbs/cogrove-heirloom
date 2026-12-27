@@ -1,6 +1,6 @@
 # Artifact History Py Script Wrapper
 
-Read committed private settings, check a file before an unattended edit or look up and restore a version of an `@Artifact`.
+Read committed settings, check a file before an unattended edit or look up and restore a version of an `@Artifact`.
 
 ---
 
@@ -21,7 +21,7 @@ pycli artifact_history_py_script
 
 #### Description
 
-The `@Grove - Path` of a private file or folder. Required for every operation except `--list`.
+The `@Grove - Path` of an `@Artifact` file or folder. Required for every operation except `--list`.
 
 #### Type
 
@@ -51,7 +51,7 @@ bool
 
 #### Description
 
-Use with `--read` or `--list` to keep reading at the private commit ID returned by the first call. A `@Work Grove` can read only its own snapshot.
+Use with `--read` or `--list` to keep reading at the commit ID returned by the first call. A `@Work Grove` can read only its own snapshot.
 
 #### Type
 
@@ -87,7 +87,7 @@ With only `--path` the result is `{"path": <path>, "history": [{"commit", "date"
 
 ### List
 
-`{"paths": [<path>, ...], "committed": <id>}` gives the selected version. A folder with no private commit returns an empty list and a null ID.
+`{"paths": [<path>, ...], "committed": <id>}` gives the selected version. A folder with no commit in `@Artifact History` returns an empty list and a null ID.
 
 ### Read
 

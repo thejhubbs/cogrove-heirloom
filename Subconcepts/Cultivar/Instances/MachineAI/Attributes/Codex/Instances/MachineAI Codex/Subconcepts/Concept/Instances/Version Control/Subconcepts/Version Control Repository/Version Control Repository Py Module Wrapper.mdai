@@ -40,7 +40,7 @@ str
 
 ##### Description
 
-Start with the files and history at this source’s current commit. Leave its other names, tags, private history and local changes behind. A copy starts in an empty folder.
+Start with the files and history at this source’s current commit. Leave its other names, tags, separate histories and local changes behind. A copy starts in an empty folder.
 
 ##### Type
 
@@ -276,7 +276,7 @@ None
 
 ## private_history_folder
 
-Where a named private history belongs on this `@Machine`, even before its first use.
+Where a separate repository belongs in this folder, even before its first use.
 
 ### Use
 
@@ -323,11 +323,11 @@ Path
 
 ## PrivateHistory
 
-A separate local history returned by `## private_history`. Its files live in `folder` and its history in `location`.
+A separate history returned by `## private_history`. Its files live in `folder` and its history in `location`.
 
 ### snapshot
 
-Read one private tree without touching the working files or index.
+Read one tree in this repository without touching the working files or index.
 
 #### Use
 
@@ -343,7 +343,7 @@ Read one private tree without touching the working files or index.
 
 ###### Description
 
-A private commit ID. By default the reader takes the current one.
+A commit ID in this repository. By default the reader takes the current one.
 
 ###### Type
 
@@ -552,7 +552,7 @@ str
 
 ## private_history
 
-Open a private history of files in this folder, creating the history if absent. Its commits stay on this `@Machine` when the main history is copied or shared.
+Open a `@Version Control Repository - Separate History` for files in this folder, creating the repository if absent.
 
 ### Use
 

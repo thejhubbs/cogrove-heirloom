@@ -1,0 +1,75 @@
+# Long Running Tension Research
+
+What can we learn about tending a `@Grove` by following a `@Tension` from one reader to the next?
+
+---
+
+## Overview
+
+### Researched Status
+
+Individual handoffs tried
+
+### Understanding Status
+
+Open on what happens over many passes
+
+### Plan Status
+
+Compare cases as they arise
+
+### Work Status
+
+Deferred
+
+### Status Holds Until
+
+`@The User` has set this research aside for `@D Alpha`. Return to a question when a later pass gives us reason to reconsider an earlier one.
+
+---
+
+## Missing `@Promise`
+
+Successive `@Agent`s can carry the work forward without `@The User` having to direct each pass.
+
+---
+
+## Truths
+
+### A Later Reader Can Test a Judgment
+
+Under `@Review a Tension Skill - Completeness Condition`, someone who missed the pass can check what changed and pick up whatever remains open.
+
+---
+
+## The Collision
+
+In a trial, a reader started with a cashier who needed a running total. The reader found a card about a calculation shared with the weekly report and added a check. Could the cashier see the first total before the second receipt arrived?
+
+That gave the next reader a concrete case. `@D Alpha` asks more. Left to choose their own work, would successive readers ever get the cashier that first total?
+
+`@How Far Does One Pass Go` asks how the point where one reader stops affects what the next can do.
+
+`@Planning Across Maturity, Release and Landing` asks how successive readers can choose work that adds up to something worth releasing.
+
+---
+
+## Checks
+
+### Which Card Comes Next
+
+Give a reader `Which Version of the Linter Runs.mdai` at `d3922c08` and again at `5f908670`. All four statuses stayed the same. What tells the reader to ask which version of a command runs before reviewing the plan for the `@Linter`?
+
+Compare `When Does Consent Have to Be Written Down.mdai` at `529d05c0` and `7108dddc`. The research still stood. Why did a plan ready for review give way to a question about who decides what counts as permission?
+
+### What the Statuses Tell a Reader
+
+One investigator stopped for the evening. On `@Quality Gate Concurrency`, `@The User` chose to defer even planning. Can a reader tell which work to leave alone from `@Tension File Template - Format - Overview - Work Status` and `@Tension File Template - Format - Overview - Status Holds Until`?
+
+Try two cards with the same statuses. Both problems are well understood and neither has a plan. On one we know what to promise. On the other that choice is open. Would a separate status for `@Tension - The Missing Promise` change what the reader does?
+
+### What the Next Reader Needs
+
+Try `@Where DaySteward Keeps Its Sync State - Checks` with a missing order number. An earlier copy of the conversation holds both the number and a suggestion to ask the seller about delivery. Restoring that copy brings the suggestion back into the draft `@DaySteward Brief`.
+
+In one version of the case the buyer had declined the suggestion. In another the writer had cleared it by mistake. The restored files looked the same. What would the next reader need to know to recover the number and respect the buyer's decision?

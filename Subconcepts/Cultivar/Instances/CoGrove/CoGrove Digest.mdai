@@ -30,7 +30,7 @@ A `@Work Grove` keeps one self-contained piece of work apart from the rest and e
 
 ### How a `@Cultivar` Fits Into a `@Grove`
 
-Everything in a `@Cultivar` serves one purpose. You can assume each `@Cultivar` works until it needs attention, so you can work on one part of a `@Grove` without having to understand the whole.
+Everything in a `@Cultivar` serves one purpose. You can work on one part of a `@Grove` without having to understand the whole. If another `@Cultivar` promises something you need, you know where to turn even if the work to keep that `@Promise` has yet to begin.
 
 A `@Cultivar` runs only alongside its peers in a `@Cultivar - Ecosystem`. Each `@Cultivar` names the others it uses under Uses on its `@Promise Facet`. Two `@Cultivar`s can depend on each other.
 
@@ -48,9 +48,9 @@ The `@Concept Kind` tells you how a `@Concept` relates to its parent. A `@Concep
 
 The long paths in a `@Grove` spell out each relationship, so you can trace a `@Concept` back through its parents just by reading its path.
 
-##### An `@Instance` Travels and an `@Artifact` Stays
+##### Which History Holds a Record
 
-An `@Instance` and an `@Artifact` each represent one thing of the kind their parent defines. An `@Instance` travels with the shared work. A `@Cultivar` travels with its `@Grove`, and each `@Grove` has a history of its own. An `@Artifact` stays with `@The User` on their `@Machine` in `@Artifact History`.
+An `@Instance` and an `@Artifact` are both records of the kind their parent defines. The difference is where their commits go. An `@Instance` travels with the shared work. An `@Artifact` travels with `@Artifact History`. Cloning a `@Grove` brings its `@Cultivar`s. Copy `@Artifact History` separately to bring the settings too.
 
 #### Each File Plays a `@Facet`
 

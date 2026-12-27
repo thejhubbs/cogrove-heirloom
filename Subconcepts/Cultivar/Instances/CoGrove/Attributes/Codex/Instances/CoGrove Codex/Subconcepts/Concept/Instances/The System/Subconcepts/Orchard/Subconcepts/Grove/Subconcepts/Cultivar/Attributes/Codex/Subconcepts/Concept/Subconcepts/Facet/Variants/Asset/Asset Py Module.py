@@ -47,12 +47,7 @@ def parse_assets_table(promise_facet_text: str) -> list[str]:
 def grove_path_of(path: str, *, promise_facet_path: str) -> str:
 	if path.startswith(ROOT_PREFIX):
 		return path[len(ROOT_PREFIX):]
-	return f"{PurePosixPath(promise_facet_path).parent.as_posix()}/{path}"
-
-
-def _relative(path: str, *, folder: str) -> str | None:
-	prefix = f"{folder}/"
-	return path[len(prefix):] if path.startswith(prefix) else None
+	return (PurePosixPath(promise_facet_path).parent / path).as_posix()
 
 
 def follow_moves(
@@ -71,15 +66,18 @@ def follow_moves(
 	# changes it.
 	if _SECTION_LINE not in promise_facet_text:
 		return promise_facet_text, 0
-	folder = PurePosixPath(promise_facet_path).parent.as_posix()
-	new_folder = PurePosixPath(new_promise_facet_path).parent.as_posix()
+	folder = PurePosixPath(promise_facet_path).parent
+	new_folder = PurePosixPath(new_promise_facet_path).parent
 	renamed_rows: dict[str, str] = {}
 	for old, new in moves.items():
 		if old != new:
 			renamed_rows[f"{ROOT_PREFIX}{old}"] = f"{ROOT_PREFIX}{new}"
-		old_row = _relative(old, folder=folder)
-		new_row = _relative(new, folder=new_folder)
-		if old_row is not None and new_row is not None and old_row != new_row:
+		try:
+			old_row = PurePosixPath(old).relative_to(folder).as_posix()
+			new_row = PurePosixPath(new).relative_to(new_folder).as_posix()
+		except ValueError:
+			continue
+		if old_row != new_row:
 			renamed_rows[old_row] = new_row
 	if not renamed_rows:
 		return promise_facet_text, 0

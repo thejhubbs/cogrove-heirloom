@@ -54,7 +54,7 @@ When a writer means a `@Concept`, the reader can follow its name and `@Rename a 
 
 `Do this to the facet.` The writer can know exactly which file to change and never think of `facet` as a name. `@Mdai Linter Standard - Rules Table - concept-reference-bare-mention` catches a missing pair of backticks when the writer supplies an `@`. Here we have neither an `@` nor a capital letter to go on.
 
-`@Check for Forbidden Words` lets both uses of `facet` pass. In `the concept folder` it picks out `concept`. The link the reader could follow is `@Concept - Folder`. Could the way writers already link the phrase tell us when to offer that link?
+At `6022c8d5` the word check passed both uses of `facet`. In `the concept folder` it picked out `concept`. The link the reader could follow is `@Concept - Folder`. Could the way writers already link the phrase tell us when to offer that link?
 
 ### What Writers Already Link
 
@@ -80,7 +80,7 @@ Writers linked `@Grove` 1,635 times. In `@Grove - Name` the writer quotes the wo
 
 When we tried offering a link if at least 99 percent of uses elsewhere linked there, the suggestion came back. The same trial offered `@The User` for `the user` in `the user site` under `@Py CLI - Install`. The writer means a place Python installs packages.
 
-`@Check for Forbidden Words` used to flag bare uses of `facet`. That may be why every use was a link. If one writer misses a link and the next writer copies them, could the advice fall silent just when we need it most?
+Earlier reviews flagged bare uses of `facet`. That may be why every use was a link. If one writer misses a link and the next writer copies them, could the advice fall silent just when we need it most?
 
 ---
 
@@ -96,6 +96,6 @@ Try `The user sets the password.` beside `The user enters the password.` Under `
 
 Try `For instance, read the staging changeset.` The trial offered both `@Instance` and `@Staging Changeset`. Could the writer take just the second one and leave the opening words alone?
 
-How far should a suggestion reach beyond the name itself? Of the 12 expressions that `@Check for Forbidden Words` stopped flagging between `3aba40d2` and `4b67f295`, only `function`, `skill`, `spec` and `standard` were whole names. Would a writer want `@Function` for `fn` or `@AI Chat` for `chat`?
+How far should a suggestion reach beyond the name itself? Of the 12 expressions the word check stopped flagging between `3aba40d2` and `4b67f295`, only `function`, `skill`, `spec` and `standard` were whole names. Would a writer want `@Function` for `fn` or `@AI Chat` for `chat`?
 
 Try “Record” in the title of `@Concept Standard - Record Path`. As `@Heading Titles and Addresses` shows, the writer knows exactly which section to link and the title cannot take that link. Could the writer accept the suggestion there?

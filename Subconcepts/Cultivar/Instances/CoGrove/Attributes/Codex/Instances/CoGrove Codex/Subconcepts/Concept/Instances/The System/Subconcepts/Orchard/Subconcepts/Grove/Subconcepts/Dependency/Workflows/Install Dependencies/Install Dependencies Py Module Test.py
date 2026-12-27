@@ -1256,28 +1256,45 @@ def test_only_the_author_resolves_and_only_the_requested_files(
 	assert previous.read_text() == "still here\n"
 
 
-def test_only_resolution_reads_a_new_shared_declaration(test_grove: Path, monkeypatch) -> None:
-	file = test_grove / (
-		"Subconcepts/Cultivar/Instances/Library/Attributes/Codex/Instances/Library Codex/"
-		"Subconcepts/Concept/Instances/Loans/Loans.mdai"
-	)
-	file.parent.mkdir(parents=True)
+# The library can ask for its calendar on the application, its charter or Loans alone.
+@pytest.mark.parametrize("path", [
+	"{application}.mdai",
+	"{application} Charter.mdai",
+	"Subconcepts/Cultivar/Instances/Library/Attributes/Codex/Instances/Library Codex/"
+	"Subconcepts/Concept/Instances/Loans/Loans.mdai",
+], ids=["application", "charter", "loans"])
+def test_only_resolution_reads_a_new_shared_declaration(
+	test_grove: Path, monkeypatch: pytest.MonkeyPatch, path: str,
+) -> None:
+	deps = install_dependencies_py_module
+	application = concept_py_module.grove_promise_facet().stem
+	file = test_grove / path.format(application=application)
+	file.parent.mkdir(parents=True, exist_ok=True)
 	file.write_text(
-		"# Loans\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
-		"### Python Packages\n\n#### library-calendar\n\n>=3\n"
+		f"# {file.stem}\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"### Python Packages\n\n#### library-calendar\n\n>=3\n\n"
+		"### Npm Packages\n\n#### library-datepicker\n\n^2.0.0\n"
 	)
 	seen = []
 
 	def choose(folder, *, declarations):
-		seen.extend(install_dependencies_py_module.requirement_tokens(declarations))
-		raise install_dependencies_py_module.InstallDependenciesError("stop before pip")
+		seen.append(declarations)
+		raise deps.InstallDependenciesError("stop before pip")
 
-	monkeypatch.setattr(install_dependencies_py_module, "_resolve_python", choose)
-	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="stop before pip"):
-		install_dependencies_py_module.resolve(test_grove, packages="python")
-	assert "library-calendar>=3" in seen
-	current = install_dependencies_py_module.collect_declarations(test_grove)
-	assert "library-calendar>=3" not in install_dependencies_py_module.requirement_tokens(current)
+	monkeypatch.setattr(deps, "_resolve_python", choose)
+	with pytest.raises(deps.InstallDependenciesError, match="stop before pip"):
+		deps.resolve(test_grove, packages="both")
+	(saved,) = seen
+	assert "library-calendar>=3" in deps.requirement_tokens(saved)
+	assert deps.npm_ranges(saved)["library-datepicker"] == "^2.0.0"
+	current = deps.collect_declarations(test_grove)
+	assert "library-calendar>=3" not in deps.requirement_tokens(current)
+	assert "library-datepicker" not in deps.npm_ranges(current)
+
+	version_control_py_module.commit_paths([file.relative_to(test_grove).as_posix()], message="Require the library calendar")
+	committed = deps.collect_declarations(test_grove)
+	assert deps.requirement_tokens(committed) == deps.requirement_tokens(saved)
+	assert deps.npm_ranges(committed) == deps.npm_ranges(saved)
 
 
 def test_failed_resolution_changes_neither_choice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

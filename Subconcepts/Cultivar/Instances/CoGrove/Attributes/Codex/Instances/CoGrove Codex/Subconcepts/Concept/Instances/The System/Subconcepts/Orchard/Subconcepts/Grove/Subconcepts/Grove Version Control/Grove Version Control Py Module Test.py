@@ -45,11 +45,11 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_git("init", "-q", root=tmp_path)
 	(tmp_path / ".gitignore").write_text("**/Artifacts/\n", encoding="utf-8")
 	_write(tmp_path, rel=_PROVIDER, text=(
-		"# Commit a Writeset\n\n---\n\n## Provides a `@Heading Hook`\n\n### Keeps the Private Files\n"
+		"# Commit a Writeset\n\n---\n\n## Provides a `@Heading Hook`\n\n### Commits Files to a Separate History\n"
 	))
 	_write(tmp_path, rel=_CONSUMER, text=(
-		"# Artifact History\n\n---\n\n## Keeps the Private Files\n\n"
-		"`@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`\n"
+		"# Artifact History\n\n---\n\n## Commits Files to a Separate History\n\n"
+		"`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`\n"
 	))
 	_git("add", ".gitignore", _PROVIDER, _CONSUMER, root=tmp_path)
 	_git("commit", "-q", "-m", "root", root=tmp_path)
@@ -234,7 +234,7 @@ def test_each_acceptance_reaches_the_consumer_once_even_when_nothing_changes(
 
 
 @pytest.mark.parametrize("refusal", ["merge", "before"])
-def test_a_refusal_never_hands_off_the_private_files(
+def test_a_refusal_never_hands_off_the_artifacts(
 	grove: Path, monkeypatch: pytest.MonkeyPatch, refusal: str
 ) -> None:
 	if refusal == "merge":
@@ -246,7 +246,7 @@ def test_a_refusal_never_hands_off_the_private_files(
 			reference="Missing - Provides a Heading Hook - Required", respond=lambda *_: pytest.fail(), on_error="fail"
 		)
 		monkeypatch.setattr(heading_hook_py_module, "run", lambda **kwargs: run(before=[required], **kwargs))
-	monkeypatch.setattr(artifact_history_py_module, "after_writeset", lambda *a, **kw: pytest.fail("private save"))
+	monkeypatch.setattr(artifact_history_py_module, "after_writeset", lambda *a, **kw: pytest.fail("commit to Artifact History"))
 	before = _git("rev-parse", "HEAD", root=grove)
 	_write(grove, rel=_ARTIFACT)
 	with pytest.raises(RuntimeError):

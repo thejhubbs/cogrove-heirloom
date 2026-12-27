@@ -436,9 +436,59 @@ Path
 
 ---
 
+## GROVE_FACET_EXTENSIONS
+
+The file extensions considered for `@Grove Standard - Named Files` at the `@Folder - Root`. The name of the file still has to identify its role under `@System Probe - Root File`.
+
+### Type
+
+tuple[str, ...]
+
+---
+
+## grove_promise_facet
+
+Find the `@Promise Facet` of the application in this copy under `@Grove Standard - Named Files`. Use the name of the `@Grove - Primary` even in a `@Work Grove`. In a temporary checkout without that filename, look for a single name left after setting aside files with a `@Facet` suffix. When every name ends in a suffix, a file paired with its own `@Facet` can supply the name.
+
+### Use
+
+```
+grove_promise_facet(
+	paths=<paths>
+)
+```
+
+### Arguments Table
+
+#### paths
+
+##### Description
+
+The `@Grove - Path`s in one tree, including the files that supply its `@Facet` names. Omit to use the working folder.
+
+##### Type
+
+frozenset[str] | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+Path
+
+### Raises
+
+`ValueError` when the file is missing or the checkout gives no single name.
+
+---
+
 ## path_to_concept
 
-Resolve a `@Concept - Name` to the `@Concept - Folder` that carries it.
+Resolve a `@Concept - Name` to the `@Concept - Folder` that carries it. For this `@Grove` that is the `@Folder - Root` of the copy in use.
 
 Resolves against `@Py Lib Py Module Wrapper - listed_paths`.
 
@@ -478,7 +528,7 @@ Path
 
 ## validate_concept_target
 
-Validate that `old_abs` names a renameable `@Concept`: it must exist, sit below the `@Folder` of a `@Cultivar`, and not be that `@Folder` itself. It must be the `@Concept - Folder`. A file is refused: the `@Promise Facet` or another `@Facet` inside a `@Concept - Folder`, and a file sitting bare in a `@Collector`.
+Check that `old_abs` names an existing `@Concept - Folder` inside a `@Cultivar` or inside the application's own `Artifacts/`. A file is refused even when it is the `@Promise Facet`. The enclosing folders have their own procedures under `@Rename a Cultivar` and `@Rename a Grove`.
 
 ### Use
 

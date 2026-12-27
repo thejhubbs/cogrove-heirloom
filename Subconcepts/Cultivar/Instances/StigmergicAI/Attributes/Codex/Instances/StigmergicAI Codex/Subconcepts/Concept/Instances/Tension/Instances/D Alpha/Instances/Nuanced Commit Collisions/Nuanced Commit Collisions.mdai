@@ -29,7 +29,7 @@ Deferred to `@Grove Maturity - Alpha`
 - Revisit `#### 1a. Feedback Before a Commit` at `@Grove Maturity - Alpha` or sooner if waiting holds up an author.
 - `#### 1b. Committing a Repair` lies outside `@Grove Maturity - Pre-Alpha`.
 - Check `### 4d. A Python Minimum That Names a Patch` when a declaration needs one.
-- Try `### 8a. A Job Started by the Operating System` on `@Mac OS`.
+- Try `### 7a. A Job Started by the Operating System` on `@Mac OS`.
 
 Revisit sooner if a draft directs ordinary work, a call changes versions midway or a new call misses a commit in its copy. Look also for an author's choice we cannot recover, a job that cannot wait or a collision that regularly takes an `@Agent` away from the work.
 
@@ -41,9 +41,9 @@ Revisit sooner if a draft directs ordinary work, a call changes versions midway 
 
 ### Decision
 
-`@Direction Is Undervalued - Important Decision 1` leaves protection against mistakes by `@The User` for later. In 3a, asking for a skill that exists only in draft might be a mistake. In 3b, asking for its committed name during a rename is ordinary use.
+At `@Grove Maturity - Pre-Alpha`, `@The User` of the `@Heirloom` chose to wait on safeguards against their own mistakes. In 3a, asking for a skill that exists only in draft might be a mistake. In 3b, asking for its committed name during a rename is ordinary use.
 
-`@Direction Is Undervalued - Important Decision 2` leaves a rare collision for later when an `@Agent` can easily recover. In 6b, refreshing the editor map restored the intended path. In 4c, recovery depended on another copy of the author's choice. In 5b, tomorrow’s run could still leave today’s work undone.
+They also chose to wait when a collision is rare and an `@Agent` can easily recover. In 6b, refreshing the editor map restored the intended path. We still don't know how often an author would need to do that. In 4c, recovery depended on another copy of the author's choice. In 5b, tomorrow’s run could still leave today’s work undone.
 
 ---
 
@@ -71,9 +71,9 @@ If a commit breaks `@Commit a Writeset` itself, saving the repair still leaves t
 
 ### 2. What the Memory Names
 
-`@The User` sees `@StigmergicAI` as the memory of the `@Grove`. Following `@Cultivar - Uses` when removing a tool is the maintenance they expect. `@StigmergicAI - Uses` leads us to the work on `@DaySteward`. The names on the cards lead to the calendar lesson in `@Record as a System Term - Earns Its Place` and the trial in `@Whose Use of a Cultivar Counts - The Collision`.
+`@The User` sees `@StigmergicAI` as the memory of the `@Grove`. Following `@Cultivar - Uses` when removing a tool is the maintenance they expect. `@StigmergicAI - Uses` leads us to the work on `@DaySteward`. The names on the cards lead to the calendar lesson in `@Record as a System Term - Earns Its Place` and the sign-in precaution in `@Set Up a DaySteward RegisterBook Source Skill - The Steps - Connect It`.
 
-At `89adf11a` we removed `@DaySteward` in a test copy. We kept the lesson with a made-up provider and named the earlier trial by commit. Removing the calendar requirements also called for a new Python lock. Removing `@Web Builder` in another copy meant revisiting the vocabulary and the route example under `### What a Request Sees`. `@GroveHost Site - Depends On - Python Packages` still needed the same libraries. Both copies installed and passed the fast `@Quality Gate`.
+At `89adf11a` we removed `@DaySteward` in a test copy. We kept the calendar lesson with a made-up provider and referred to an earlier trial by commit. Removing the calendar requirements also called for a new Python lock. Removing `@Web Builder` in another copy meant revisiting the vocabulary and the route example under `### What a Request Sees`. `@GroveHost Site - Depends On - Python Packages` still needed the same libraries. Both copies installed and passed the fast `@Quality Gate`.
 
 ---
 
@@ -87,7 +87,7 @@ The prompt carried only the name. In a separate trial we edited the goal of the 
 
 ### 3b. A Rename Before Its Commit
 
-We asked `@Rename a Concept` to rename `@Review The System` to `Examine the Whole`. We paused `@Move Files` just before and after moving the skill file. Both calls to the dispatcher used the same shared and private commits. The old name worked only at the first pause.
+We asked `@Rename a Concept` to rename `@Review The System` to `Examine the Whole`. We paused `@Move Files` just before and after moving the skill file. Both calls to the dispatcher used the same commit in each history. The old name worked only at the first pause.
 
 At `89adf11a` the new name worked at the second pause. At `bbf59f65` the dispatcher refused both names there. Committing the file move still left the new name at odds with the enclosing folder. Once the rename finished, the new name worked.
 
@@ -105,7 +105,7 @@ At `26a44ce7` we played both authors. One saved TypeScript `^5.8.0` in `@Ts Lang
 
 The other author withdrew the Vitest edit. The folder was clean. Installation refused the commit because both package files still asked for `^5.1.0`. A second resolution and a commit restored `^5.0.3` without changing either installed version.
 
-The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@An Artifact Changes Shared Dependencies` covers private declarations. Both here were shared.
+The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf11a`. `@Should Artifacts Be Allowed to Customize Packages` covers declarations in an `@Artifact`. Both here were shared.
 
 ### 4b. Two Edits to One Path
 
@@ -133,7 +133,7 @@ At `26a44ce7` we gave `@GroveCron Tick` a test clock and a daily job that read `
 
 ### 5c. A Commit That Introduces Its Own Hook
 
-At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files` and its `@Py Module` in one commit. The call found the new declaration and looked for its module in the earlier commit. The commit stood with a warning. The next writeset ran the hook. No private work was lost. Which writeset should first use a new hook?
+At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` and its `@Py Module` in one commit. The call found the new declaration and looked for its module in the earlier commit. The commit stood with a warning. The next writeset ran the hook. The `@Artifact` files stayed intact. Which writeset should first use a new hook?
 
 ### 6a. A Symbolic Link to a Page
 
@@ -147,15 +147,11 @@ At `63bf6684` we moved `CoGrove IDE Index Ts Module.ts` on disk. `pycli system_p
 
 `@The User` chose one local map per copy so the TypeScript tools can all use their usual settings. `@Ts Gate Py Module Wrapper - checks - typecheck` builds a map from the names in its own copy. Revisit if a stale map regularly misleads an author or the compiler can ask code to resolve a name.
 
-### 7. Whose Decision Travels
-
-`@Create a Grove - Steps - Source Commit` carries the cards into the new application. A link to `@The User` still resolves. If another application inherits `@Quality Gate Concurrency - Overview - Status Holds Until`, will its reader know that the owner of the `@Heirloom` deferred even planning?
-
-### 8. An Earlier Launcher
+### 7. An Earlier Launcher
 
 In a test copy updated to `05996fbe`, the launcher from `v0.3` ran a line saved only in `py_entry.py` and took a saved default. The new launcher kept the committed default. Check for an earlier caller if a draft takes effect after an update here. `@Installing and Setting Up an Orchard and Its Groves - The Collision - Before the First Clone` concerns a fresh installation.
 
-### 8a. A Job Started by the Operating System
+### 7a. A Job Started by the Operating System
 
 On `@WSL OS`, the installed launcher and editor agreed. An `@Operating System Timer` keeps the line it was given. Under `@Py CLI - Install`, check each destination before replacing a launcher they share. On `@Mac OS` the check under `launchd` remains open. Does each job take the latest commit when it starts? Does a running service pick up the change on restart?
 
@@ -165,7 +161,7 @@ On `@WSL OS`, the installed launcher and editor agreed. An `@Operating System Ti
 
 The release trials are in `The System Is Its Last Commit.mdai` at `8e364b57`. Its children at `7b1baf46` give the earlier trials for 3, 4 and 5 in full.
 
-Hold the shared and private commits still while saving a draft. Then commit the change. What can the author see at each step? What governs the call?
+Hold both commits still while saving a draft. Then commit the change. What can the author see at each step? What governs the call?
 
 When each commit works on its own, pause the first call after it chooses the work and advance the commit before the next step starts. Can an `@Agent` tell what already happened, what is safe to repeat and which choices still survive?
 

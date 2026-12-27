@@ -16,7 +16,7 @@ The `@Cultivar` that defines `@The System`, from the `@Orchard` down to each `@C
 
 ### Each `@Cultivar` Is a Bounded Whole
 
-A `@Cultivar` is understood on its own, carried from one `@Grove` to another as a unit, and assumed working until its own work calls. What it holds serves one purpose, and each other `@Cultivar` it uses, it declares.
+A `@Cultivar` can be understood on its own and carried from one `@Grove` to another as a unit. The rest of the `@Grove` can work from its `@Promise`s. Everything it holds serves one purpose, and it declares each other `@Cultivar` it uses.
 
 ### The Structure Describes Itself
 
@@ -24,7 +24,7 @@ Every rule of the structure is a file inside it, filed where its `@Concept` sits
 
 #### Found by Name
 
-Each `@Concept` has one name across the `@Cultivar - Ecosystem`, and each mention of it reaches the one file that holds it. Whoever meets a term, `@The User` or an `@Agent`, can open it where they meet it.
+Each `@Concept` has one name across the `@Grove`, and each mention of it reaches the one file that holds it. Whoever meets a term, `@The User` or an `@Agent`, can open it where they meet it.
 
 #### Kept in Shape
 

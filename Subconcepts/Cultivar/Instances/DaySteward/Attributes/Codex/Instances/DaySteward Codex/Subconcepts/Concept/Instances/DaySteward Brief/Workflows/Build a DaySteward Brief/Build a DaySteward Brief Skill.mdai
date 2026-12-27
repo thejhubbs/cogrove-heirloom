@@ -14,7 +14,7 @@
 
 ### Run the `@Py Script Wrapper`
 
-`@Command - Run` `@Build a DaySteward Brief Py Script Wrapper`. The build returns the draft path `brief`, the previous Brief’s path where one exists, the private `commit` and the counts.
+`@Command - Run` `@Build a DaySteward Brief Py Script Wrapper`. The build returns the draft path `brief`, the previous Brief’s path where one exists, the `commit` in `@Artifact History` and the counts.
 
 ### Read Both Briefs
 
@@ -40,7 +40,7 @@ Run `@Build a DaySteward Brief Py Script Wrapper` with `--finish` and the draft 
 
 ### Fire the `@DaySteward Alert`
 
-Use the returned private commit in the prompt for `@Build a DaySteward Brief - One DaySteward Alert`. When the save failed, fire the alert all the same. Its body names the file that stopped the save, and its prompt opens the kept draft at `brief`.
+Use the returned commit in the prompt for `@Build a DaySteward Brief - One DaySteward Alert`. When the save failed, fire the alert all the same. Its body names the file that stopped the save, and its prompt opens the kept draft at `brief`.
 
 ### Response
 

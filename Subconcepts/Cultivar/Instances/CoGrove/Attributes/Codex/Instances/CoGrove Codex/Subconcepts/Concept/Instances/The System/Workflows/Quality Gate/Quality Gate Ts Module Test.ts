@@ -64,7 +64,7 @@ function keep(grove: string, { payload, at = payload }: { payload: GatePayload; 
 }
 
 describe("readResults", () => {
-	it("leaves a late full run behind when the shared or private commit moves", async () => {
+	it("leaves a late full run behind when either commit moves", async () => {
 		const grove = mkdtempSync(path.join(tmpdir(), "quality-gate-"));
 		temporary.push(grove);
 		const fast = run({ tier: "fast", started: "2026-12-14T01:00:00+00:00", failing: [] });

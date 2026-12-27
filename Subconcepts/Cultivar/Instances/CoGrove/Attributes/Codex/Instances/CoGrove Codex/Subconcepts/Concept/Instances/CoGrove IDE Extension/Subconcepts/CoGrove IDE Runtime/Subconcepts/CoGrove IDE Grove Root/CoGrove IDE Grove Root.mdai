@@ -1,6 +1,6 @@
 # CoGrove IDE Grove Root
 
-One `@Cultivar - Ecosystem` as the editor sees it. Its `@CoGrove IDE Index` follows saved files. Its `@Quality Gate` follows commits.
+One `@Grove` as the editor sees it. Its `@CoGrove IDE Index` follows saved files. Its `@Quality Gate` follows commits.
 
 ---
 
@@ -8,6 +8,6 @@ One `@Cultivar - Ecosystem` as the editor sees it. Its `@CoGrove IDE Index` foll
 
 `@Cultivar Ts Module Wrapper - findGroveFolderRoot` stops at the file’s own `@Version Control Worktree`. A tab in a `@Work Grove` still belongs there when the author moves `Subconcepts/` aside. While the collection is missing the editor cannot find a root for that tab. Restoring the folder lets the next request find it again.
 
-Each root uses `@Py CLI - Extension Consumer Contract` to run the committed `@System Probe` and `@Quality Gate` of its own `@Grove`. A save rebuilds the index and refreshes the map under `@Ts Module - Resolver` in that folder alone.
+Each root uses `@Py CLI - Extension Consumer Contract` to run the committed `@System Probe` and `@Quality Gate` of its own `@Grove`. Saving a file in the `@Cultivar - Ecosystem` or in the application's own `Artifacts/` rebuilds the index and refreshes the map under `@Ts Module - Resolver` in that copy alone. At the `@Folder - Root` the editor also watches `*.mdai` and `* *.json` to catch the files named under `@System Probe - Root File`. The space separates the application name from the name of the `@Facet`.
 
 Opening the root starts a fast check. The editor watches the shared commit and the `@Artifact History` snapshot for as long as a folder or tab keeps the root open. A change to either starts another fast check, even if the index cannot be built. The full check runs on request.

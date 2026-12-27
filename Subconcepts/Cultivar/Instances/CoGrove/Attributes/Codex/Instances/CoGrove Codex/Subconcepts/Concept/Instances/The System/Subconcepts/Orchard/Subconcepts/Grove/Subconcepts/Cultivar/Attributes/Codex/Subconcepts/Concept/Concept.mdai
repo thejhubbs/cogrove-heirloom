@@ -1,6 +1,6 @@
 # Concept
 
-The unit of meaning in a `@Cultivar`: one idea under one name, divided among the parts that hold it.
+One idea under one name, divided among the parts that hold it.
 
 ---
 
@@ -12,7 +12,9 @@ What a `@Concept` promises and what it actually does both tell us what it is. Re
 
 ## Folder
 
-The `@Folder` a `@Concept` has of its own. It carries the `@Concept - Name`, and holds the `@Promise Facet` beside each other `@Facet`.
+The `@Folder` a `@Concept` has of its own. It carries the `@Concept - Name` and holds the `@Promise Facet` beside each other `@Facet`.
+
+On a `@Machine` the `@Orchard` is the outermost `@Concept`. Each `@Grove` is a `@Concept` in its own right and carries the tools that check its own tree.
 
 ---
 
@@ -28,7 +30,7 @@ A style guide for novels governs each novel printed under it, on whichever shelf
 
 ## Name
 
-A `@Concept - Name` is unique across the whole `@Cultivar - Ecosystem`. 
+Each `@Concept - Name` is unique within a `@Grove`, including the name of the `@Grove` itself.
 
 ---
 

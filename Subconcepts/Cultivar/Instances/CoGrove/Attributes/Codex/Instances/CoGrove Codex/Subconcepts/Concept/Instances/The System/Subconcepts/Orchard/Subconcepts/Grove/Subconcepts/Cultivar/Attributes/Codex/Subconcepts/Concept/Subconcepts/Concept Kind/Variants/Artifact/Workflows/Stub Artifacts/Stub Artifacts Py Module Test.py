@@ -6,7 +6,9 @@ import pytest
 import py_bootstrap  # noqa: F401
 
 import artifact_history_py_module
+import concept_py_module
 import stub_artifacts_py_module
+import system_probe_py_module
 import version_control_py_module
 
 
@@ -59,6 +61,29 @@ def test_a_named_artifact_the_folder_lacks_is_stubbed(checkout: Path, the_runs: 
 	assert _record(_CATALOG) in first["written"]
 	assert _record(_CATALOG) not in first["kept"]
 	assert _text(checkout / _record(_CATALOG)) == "# Seed Catalog Artifact\n\n---\n"
+
+
+def test_the_application_can_keep_a_setting_beside_its_own_files(test_grove: Path) -> None:
+	name = concept_py_module.grove_promise_facet().stem
+	title = f"{name} Artifact"
+	template = test_grove / f"{name} File Template.mdai"
+	_write(template, text=_template(name, mdai_file_title=title))
+	head = version_control_py_module.commit_paths([template.name], message="Give this shop a setting")
+
+	path = f"Artifacts/{title}/{title}.mdai"
+	assert path in stub_artifacts_py_module.stub_artifacts()["written"]
+	assert path in stub_artifacts_py_module.stub_artifacts()["kept"]
+	assert version_control_py_module.current_commit() == head
+	assert path not in version_control_py_module.listed_paths()
+	assert artifact_history_py_module.snapshot().read_text(path) == f"# {title}\n\n---\n"
+	_write(test_grove / path, text=f"# {title}\n\nOpen Sundays.\n")
+	assert concept_py_module.Concept.parse(title).path == test_grove / path
+	for on_disk in (False, True):
+		records = system_probe_py_module.scan_system_probe_records(on_disk=on_disk)
+		record = next(r for r in records if r["path"] == path)
+		assert (record["concept"], record["concept_kind"], record["parent_concept"]) == (title, "artifact", name)
+		assert record["cultivar"] is None and record["structural_error"] is None
+		assert record["definition"] == ("Open Sundays." if on_disk else None)
 
 
 def test_only_new_stubs_enter_the_private_history(checkout: Path, the_runs: tuple[dict, dict]) -> None:

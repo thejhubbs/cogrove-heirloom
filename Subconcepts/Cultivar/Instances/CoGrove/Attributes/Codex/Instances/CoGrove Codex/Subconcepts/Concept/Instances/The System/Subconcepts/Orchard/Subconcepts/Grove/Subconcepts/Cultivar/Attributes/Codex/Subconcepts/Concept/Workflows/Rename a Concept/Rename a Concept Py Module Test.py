@@ -6,6 +6,7 @@ import pytest
 
 import py_bootstrap
 
+import artifact_history_py_module
 import rename_a_concept_py_module
 import system_probe_py_module
 import version_control_py_module
@@ -202,6 +203,29 @@ def test_an_uncommitted_edit_the_rename_would_commit_is_refused_before_the_first
 	_write(fresh_shop / _STAND, text=_SHOP[_STAND] + "Painted red")
 	with _refused(fresh_shop, reason=f"uncommitted changes .+, so nothing was moved.+: {_at(_STAND)}$"):
 		rename_a_concept_py_module.rename(old_path=_at(_GADGET), new_name="Deluxe Gadget", recursive=True)
+
+
+# The application keeps the shopkeeper's display choices. One of them
+# names the window whose display has moved to the back of the shop.
+def test_the_application_can_rename_a_window_and_its_link_in_private_history(fresh_shop: Path) -> None:
+	def order_for(window: str) -> str:
+		return _mdai("Display Order", body=f"See `@{window}`.")
+
+	grove = _grove(fresh_shop)
+	old = "Artifacts/Front Window/Front Window.mdai"
+	new = "Artifacts/Back Window/Back Window.mdai"
+	order = "Artifacts/Display Order/Display Order.mdai"
+	_write(grove / old, text=_mdai("Front Window"))
+	_write(grove / order, text=order_for("Front Window"))
+	artifact_history_py_module.commit_paths([old, order], message="Set up the display")
+	head = version_control_py_module.current_commit()
+
+	rename_a_concept_py_module.rename(old_path="Artifacts/Front Window", new_name="Back Window")
+	view = artifact_history_py_module.snapshot()
+	assert view.read_text(old) is None and not (grove / "Artifacts/Front Window").exists()
+	assert view.read_text(new) == _text(grove / new) == _mdai("Back Window")
+	assert view.read_text(order) == _text(grove / order) == order_for("Back Window")
+	assert version_control_py_module.current_commit() == head
 
 
 # plan_rename

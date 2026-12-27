@@ -105,7 +105,7 @@ def test_a_sync_waits_for_the_retry_of_a_failed_save(machine: _Machine, monkeypa
 		return result["artifact_history"]
 
 	def refuse(*args, **kwargs):
-		raise RuntimeError("Cannot write private history")
+		raise RuntimeError("Cannot write separate history")
 
 	with monkeypatch.context() as patch:
 		patch.setattr(artifact_history_py_module, "commit_paths", refuse)
@@ -364,7 +364,7 @@ def test_a_grove_whose_private_history_cannot_be_read_stops_no_other(machine: _M
 	assert sorted(_texts(machine.grovehost_machine_entry_point_site_config_folder)) == ["guest-book.caddy", "heirloom.root.caddy"]
 	sandbox = _grove(report["groves"], name="Sandbox")
 	assert (sandbox["served"], sandbox["answered"]) == (False, False)
-	assert "Could not read the private history" in sandbox["reason"]
+	assert "Could not read the separate history" in sandbox["reason"]
 	guest_book = _grove(report["groves"], name="Guest Book")
 	assert (guest_book["served"], guest_book["answered"], guest_book["port"], guest_book["running"]) == (True, True, 18100, True)
 

@@ -19,7 +19,6 @@ import system_term_py_module
 _CODE_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".mjs")
 _TEST_SUFFIXES = ("Test.py", "Test.ts", "Test.tsx")
 _LOCKFILES = ("package-lock.json", "requirements.lock")
-_SYSTEM_TERM_SUFFIX = " as a System Term.mdai"
 _OUTPUT_FOLDER = ".cache/review-a-system-term"
 _TEXT_LIMIT = 300
 
@@ -33,19 +32,20 @@ _SHORT_FORM_STOP = frozenset(
 )
 
 
-def _resolve_term(name: str) -> system_term_py_module.SystemTerm:
+def _resolve_term(
+	name: str, *, terms: tuple[system_term_py_module.SystemTerm, ...]
+) -> system_term_py_module.SystemTerm:
 	plain = name.replace("`", "").lstrip("@").strip()
-	for term in system_term_py_module.load_system_terms():
+	for term in terms:
 		if plain.lower() in (term.name.lower(), term.word):
 			return term
-	# A word that has no `@System Term` is its own `@System Term - Catch`, and
-	# stands `@System Term - Unresolved`.
+	# A phrase can lead to several entries. Only a name selects a whole entry.
 	word = plain.lower()
 	return system_term_py_module.SystemTerm(
 		name=f"{plain.title()} as a System Term",
 		word=word,
 		concepts=(),
-		words=((word, system_term_py_module.UNRESOLVED),),
+		words=(word,),
 		problems=(),
 	)
 
@@ -174,9 +174,6 @@ def _file_rows(
 		mentions = system_term_py_module.mdai_mentions(
 			text, terms=(term,), in_names=True
 		)
-		if name.endswith(_SYSTEM_TERM_SUFFIX):
-			# This skips the lists in a `@System Term` and any other match between marks here.
-			mentions = [mention for mention in mentions if not mention.quoted]
 		if py_lib_py_module.is_artifact_path(rel):
 			mentions = [replace(mention, place="artifact") for mention in mentions]
 	elif rel.endswith(_CODE_SUFFIXES):
@@ -198,7 +195,6 @@ def _file_rows(
 			"line": mention.line,
 			"place": mention.place,
 			"word": mention.word,
-			"bucket": mention.bucket,
 			"text": lines[mention.line - 1].strip()[:_TEXT_LIMIT],
 		}
 		for mention in sorted(mentions, key=lambda mention: mention.start)
@@ -257,10 +253,7 @@ def _batch_text(batch: list[dict]) -> str:
 			lines.append("")
 			lines.append(f"===== {row['path']}")
 			last = row["path"]
-		lines.append(
-			f"{row['line']:5} {row['place']:14} {row['bucket']:10} "
-			f"{row['word']} | {row['text']}"
-		)
+		lines.append(f"{row['line']:5} {row['place']:14} {row['word']} | {row['text']}")
 	return "\n".join(lines).lstrip("\n") + "\n"
 
 
@@ -270,10 +263,8 @@ def review(
 	places: list[str] | None = None,
 	batch_target: int | None = None,
 ) -> dict:
-	term = _resolve_term(name)
-	has_system_term = any(
-		term.name == known.name for known in system_term_py_module.load_system_terms()
-	)
+	terms = system_term_py_module.load_system_terms()
+	term = _resolve_term(name, terms=terms)
 	rows = list_mentions(term)
 	folder = (
 		py_bootstrap.GROVE_FOLDER_ROOT
@@ -304,11 +295,11 @@ def review(
 
 	return {
 		"system_term": term.name,
-		"written": has_system_term,
+		"written": term in terms,
+		"entries": [known.name for known in terms if term.word in known.words],
 		"problems": list(term.problems),
 		"mention_count": len(rows),
 		"file_count": len({row["path"] for row in rows}),
-		"by_bucket": dict(sorted(Counter(row["bucket"] for row in rows).items())),
 		"counts": _count(rows),
 		"rows_path": py_lib_py_module.grove_path(rows_path),
 		"batches": batches,
@@ -338,7 +329,7 @@ def survey(*, limit: int = 50) -> dict:
 			name=name,
 			word=word,
 			concepts=(),
-			words=((word, system_term_py_module.UNRESOLVED),),
+			words=(word,),
 			problems=(),
 		)
 
@@ -350,7 +341,7 @@ def survey(*, limit: int = 50) -> dict:
 	settled = {
 		word
 		for term in system_term_py_module.load_system_terms(system_probe_records)
-		for word, _bucket in term.words
+		for word in term.words
 	}
 
 	lines: Counter = Counter()

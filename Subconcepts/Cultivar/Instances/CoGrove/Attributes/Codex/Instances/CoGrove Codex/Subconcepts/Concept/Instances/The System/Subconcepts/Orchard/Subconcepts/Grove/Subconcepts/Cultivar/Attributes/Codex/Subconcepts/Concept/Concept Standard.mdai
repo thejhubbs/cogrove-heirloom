@@ -64,7 +64,7 @@ An output is what the work produces. A fault in the output can show where the wo
 
 ## Record Path
 
-The path of a `@Concept Kind - Record` keeps each `<Kind>s/<Concept>/` step of the schema path, and adds `Instances/<Instance>/` after each step that has an `@Instance`: the `@Concept - Folder` of that `@Instance`.
+The path of a `@Concept Kind - Record` keeps each `<Kind>s/<Concept>/` step of the schema path. After each step that has a record, add its `@Concept - Folder` under `Instances/<Instance>/` for an `@Instance` or `Artifacts/<Artifact>/` for an `@Artifact`.
 
 ---
 

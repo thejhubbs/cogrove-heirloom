@@ -1,0 +1,91 @@
+# How Far Does One Pass Go
+
+How far should one `@Agent` follow a question on a `@Tension` before leaving the work for another?
+
+---
+
+## Overview
+
+### Researched Status
+
+A reader caught a faulty premise
+
+### Understanding Status
+
+Open on when to stop
+
+### Plan Status
+
+Two instructions to compare
+
+### Work Status
+
+Deferred
+
+### Status Holds Until
+
+`@The User` has left this question for `@Long Running Tension Research`. So far the handoffs give us little reason to change `@Review a Tension Skill - Goal`. Revisit when stopping short leaves another reader to repeat an investigation, or when going further settles a choice that deserved its own pass.
+
+---
+
+## Missing `@Promise`
+
+### Decision
+
+`@The User` wants what we learn to change the card itself. The report of the pass can go.
+
+---
+
+## Truths
+
+### One Reader Can Follow a Hunch
+
+A reader can spot a mistake worth checking long before anyone knows what use another reader will make of the answer.
+
+### Another Reader Can Question the Finding
+
+A reader who missed the investigation can tell what was tried, where to check the result and how far the evidence goes.
+
+---
+
+## The Collision
+
+### Before the Work Landed
+
+An `@Agent` received the path to `Current State After the Work Lands.mdai` and a request for one investigative pass. At `942e079a` the card named two readers, a case to try and what the parent needed to learn. The investigator had none of the conversation.
+
+We had asked what a reader could trust after the work landed. At `1efad4e2` the investigator showed that the TypeScript check already read the map we were about to move. The list of readers in `B Where Generated Indexes Are Kept.mdai` was out of date before the work began.
+
+### What a Reader Might Keep
+
+An `@Agent` left the original question beside the answer about which version of a `@Py CLI - Command` runs. The next reader investigated how to preserve four names invented to ask that question. Following `@The System - Promises - When a Change Takes Effect` to `@Py CLI - Dispatch` gives a reader enough to check the answer alone.
+
+At `3418ecfb`, `What Remains After the Work Lands.mdai` said a JSON object could keep only one path for a name. A reader could disprove the claim by putting two paths in a list under the same name. The reader could also ask why `@Py Module - Resolver` can wait for an import while `@Ts Module - Resolver` has to reject a duplicate before replacing the map.
+
+Which part of that investigation belongs to the reader who spotted the mistake? What does the next reader do differently depending on where the first stops?
+
+---
+
+## Plan
+
+Try giving the investigator a stopping point they can recognize from their own work. Judge what the investigation left for the next reader by watching what the next reader does.
+
+---
+
+## Checks
+
+Give each investigator a separate copy of the `@Grove` at `3418ecfb`. Ask each to investigate and revise `What Remains After the Work Lands.mdai` in that copy. Vary only the instruction about how far to go.
+
+### One Concern
+
+Stop once you have followed up on one thing that bothers you and worked the result into the card.
+
+### The Next Reader
+
+Keep going until your revision makes the next reader's work easier.
+
+### Try Each Card Again
+
+Give each revision to a fresh reader with the same request for one more pass. Leave the first investigator's report behind. What can each reader build on or call into question? What do they have to establish all over again? Can they tell what changed for the parent?
+
+How much work did each pair do? Where one pair learned more, what choice would that change at this `@Grove Maturity`?

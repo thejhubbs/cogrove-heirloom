@@ -14,6 +14,10 @@ Software put together to do a job, on its own or as part of something larger.
 
 `Take the site offline.` Stopping the `@GroveHost Program` can leave every page of the `@GroveHost Site` visible. A `@Grove` can publish a folder without running a service of its own. To take the whole application offline, say “Stop serving the pages and every route under `/api/` at this address.”
 
+In `@Grove Charter - Contract` a “package” has a purpose wherever it is used. That is a `@Cultivar`. In `@Dependency - Python Packages` a “package” is something to install with pip.
+
+A process can be a running program or a way of doing the work. A call site is a place in code. In Caddy a `site block` configures an address, while Python’s `site-packages` and user site name places to install software. Keep the spelling someone needs to find a file such as `site.js` or `site.css`.
+
 ---
 
 ## `@Concept`s
@@ -47,33 +51,3 @@ Software put together to do a job, on its own or as part of something larger.
 `@Operating System Service` is a program the `@Operating System` keeps running.
 `@Operating System` is the software the other programs on a `@Machine` run under.
 `@AI as a Program` is the view that instructions for an AI deserve the care given to code.
-
----
-
-## Allows
-
-A program in general, a process running on a computer or software from elsewhere can take its ordinary name. “Develop” can express the act of writing a program.
-
-A tool can take the name of a `@Concept` as an argument.
-"--parent-concept cultivar"
-
-A website from elsewhere can take its ordinary name. Caddy calls the part of its configuration for one address a `site block`. Python has its own names for where packages are installed.
-"website", "site block", "site-packages", "user site"
-
-An `@Mdai Heading` or a check can name `@GroveHost Machine Entry Point - Site Config`. File names such as `site.js` and `site.css` keep their spelling, as does the path to `@GroveHost Machine Entry Point - Site Config - Folder`.
-"Site Config"
-
-“Place” or “location” for a point in code or text.
-
----
-
-## Watches
-
-Choose the most specific name that covers the whole claim. In `@Grove Charter - Contract`, a “package” has a purpose wherever it is used. That is a `@Cultivar`. In `@Dependency - Python Packages`, a “package” is something to install with pip.
-"program", "software", "system", "application", "app", "project", "codebase", "repo"
-
----
-
-## Forbids
-
-"grove", "cultivar", "site", "call site", "import site"

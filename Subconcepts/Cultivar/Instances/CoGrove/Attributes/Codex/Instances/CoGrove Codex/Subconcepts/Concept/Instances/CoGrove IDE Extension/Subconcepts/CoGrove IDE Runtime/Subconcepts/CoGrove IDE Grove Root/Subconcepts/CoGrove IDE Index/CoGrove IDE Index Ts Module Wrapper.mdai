@@ -14,11 +14,11 @@ import { … } from "cogrove_ide_index_ts_module";
 
 A pure map from each stem to its `@System Probe - Record` — zero `vscode.*`, no `@Cultivar` discovery, no build lifecycle of its own. No-arg constructor.
 
-Readiness (`ready`), retry, and error state live on the `BuildLifecycle<ProbePayload>` the root of each `@Cultivar - Ecosystem` holds beside its index (`@CoGrove IDE Grove Root Ts Module Wrapper - GroveRoot`) — not here. Path resolution is `@Cultivar Ts Module Wrapper - resolveSystemProbeRecordPath` — a pure `@Function`, called directly, not routed through this class.
+`@CoGrove IDE Grove Root Ts Module Wrapper - GroveRoot` holds the `BuildLifecycle<ProbePayload>` that supplies readiness (`ready`), retries and errors. `@Cultivar Ts Module Wrapper - resolveSystemProbeRecordPath` resolves each file path from the root of that copy.
 
 ### setSystemProbeRecords
 
-Rebuilds the stem map and collision list from each `@System Probe - Record` of a fresh probe. One with a `structural_error` or with `facet: "asset"` is skipped entirely — `@Asset` filenames are tool-fixed (`package.json`, `tsconfig.json`, `esbuild.js`, ...) declared per `@Concept`, not `@Concept` identity claims, so they're neither indexed nor eligible to collide. Mirrors the same carve-out in `stem_collisions` (`concept_reference_py_module`).
+Rebuilds the index from a fresh probe, skipping each `@System Probe - Record` with a `structural_error` or with `facet: "asset"`. Only unique stems enter the map that navigation and completion read. All paths for a shared stem go into `collisions`.
 
 #### Use
 
@@ -42,7 +42,7 @@ readonly SystemProbeRecord[]
 
 ### size
 
-How many stems are indexed.
+How many stems name exactly one file.
 
 #### Type
 
@@ -58,7 +58,7 @@ readonly StemCollision[]
 
 ### lookup
 
-The `@System Probe - Record` a stem names, or `undefined`.
+The `@System Probe - Record` a stem names, or `undefined` if the stem is absent or shared.
 
 #### Use
 

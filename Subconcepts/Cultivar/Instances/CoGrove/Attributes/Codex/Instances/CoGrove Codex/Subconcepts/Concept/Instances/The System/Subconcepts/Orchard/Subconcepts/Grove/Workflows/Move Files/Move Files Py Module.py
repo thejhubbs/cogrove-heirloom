@@ -323,7 +323,7 @@ def _uncommitted_in(
 	]
 	if exposed:
 		raise ValueError(
-			"A move cannot publish private files. Prepare the files to share separately: " + ", ".join(exposed)
+			"A move cannot put an `@Artifact` in shared history. Prepare the files to share separately: " + ", ".join(exposed)
 		)
 	changed = set(version_control_py_module.uncommitted_paths(tracked_only=True))
 	touched = mapping.keys() | rewrites.keys()
@@ -512,7 +512,7 @@ def _commit_move(
 		result = grove_version_control_py_module.commit_writeset_result(writeset, message=message)
 	report = result.get("artifact_history", {})
 	if expected and not (report.get("committed") or report.get("not_kept")):
-		error = report.get("error") or "No private commit for " + ", ".join(expected)
+		error = report.get("error") or "No commit in `@Artifact History` for " + ", ".join(expected)
 		raise ValueError(f"The shared commit stands at {result['committed']}. {error}")
 	return result
 
@@ -552,7 +552,7 @@ def _move_halfway(plan: dict, *, progress: dict) -> tuple[Path, dict[str, str]]:
 	halfway_abs = plan["new_abs"].with_name(plan["new_abs"].name + _HALFWAY_SUFFIX)
 	# Each of these is read off the source, so before it moves.
 	halfway = _build_mapping(old_abs=old_abs, new_abs=halfway_abs)
-	message = "@Move Files, first half: move private files"
+	message = "@Move Files, first half: move files in Artifact History"
 	if not py_lib_py_module.is_artifact_path(py_lib_py_module.grove_path(old_abs)):
 		message = grove_version_control_py_module.format_commit_message(
 			operation="@Move Files, first half", target_abs=old_abs
@@ -570,12 +570,12 @@ def _execute_move(plan: dict) -> dict:
 	new_abs = plan["new_abs"]
 	mapping = plan["mapping"]
 
-	# `@Artifact Standard - Private` keeps the destination's name out of the
+	# `@Artifact Standard - Separate History - Kept Out of Shared History` keeps the destination's name out of the
 	# message, so a move into an ``Artifacts/`` collector names the source.
 	# The message is built here because the source is gone after the move.
 	source_message: str | None = None
 	if py_lib_py_module.is_artifact_path(py_lib_py_module.grove_path(old_abs)):
-		source_message = "@Move Files: move private files"
+		source_message = "@Move Files: move files in Artifact History"
 	elif py_lib_py_module.is_artifact_path(py_lib_py_module.grove_path(new_abs)):
 		source_message = grove_version_control_py_module.format_commit_message(
 			operation="@Move Files", target_abs=old_abs

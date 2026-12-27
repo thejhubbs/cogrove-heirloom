@@ -57,6 +57,38 @@ def test_the_first_commit_creates_the_history_inside_the_git_folder(grove: Path)
 	assert _NOTE not in _git("log", "--name-only", "--format=", root=grove)
 
 
+def test_a_clone_can_take_the_artifacts_separately_and_edit_its_own_copy(
+	grove: Path, tmp_path_factory: pytest.TempPathFactory,
+) -> None:
+	shared = _git("rev-parse", "HEAD", root=grove)
+	first = artifact_history_py_module.save_changes({_NOTE: b"one"}, message="first")
+	second = artifact_history_py_module.save_changes({_NOTE: b"two"}, message="second")
+	copy = tmp_path_factory.mktemp("another-grove")
+	_git("clone", "--no-local", "--", str(grove), str(copy), root=grove)
+	assert artifact_history_py_module.snapshot(root=copy).paths() == []
+	assert not (copy / _NOTE).exists()
+
+	# `@Git - From a Terminal - Bring a Separate History`. The bare copy
+	# supplies the committed view before a writer can use the working files.
+	source = artifact_history_py_module.history_folder()
+	_git("clone", "--bare", "--no-local", "--", str(source), ".git/artifacts", root=copy)
+	view = artifact_history_py_module.snapshot(root=copy)
+	assert view.commit == second and view.read_bytes(_NOTE) == b"two"
+	assert artifact_history_py_module.snapshot(root=copy, commit=first).read_bytes(_NOTE) == b"one"
+	_history("read-tree", "HEAD", root=copy)
+	with pytest.raises(RuntimeError, match=_NOTE):
+		artifact_history_py_module.check_clean([_NOTE], root=copy)
+	_history("checkout-index", "--all", "--index", root=copy)
+	artifact_history_py_module.check_clean([_NOTE], root=copy)
+
+	changed = artifact_history_py_module.save_changes({_NOTE: b"three"}, message="edit", root=copy)
+	assert changed and changed != second
+	assert _git("rev-parse", "HEAD", root=copy) == shared
+	assert artifact_history_py_module.snapshot(root=copy).read_bytes(_NOTE) == b"three"
+	assert artifact_history_py_module.snapshot().commit == second
+	assert (grove / _NOTE).read_bytes() == b"two"
+
+
 def test_a_path_that_is_not_an_artifact_is_left_out(grove: Path) -> None:
 	_write(grove, rel=_NOTE)
 	artifact_history_py_module.commit_paths([_PROMISE_FACET, _NOTE], message="both")
@@ -287,7 +319,7 @@ def test_a_work_grove_is_left_alone(grove: Path, monkeypatch: pytest.MonkeyPatch
 	_write(work, rel=_NOTE)
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", work)
 	assert artifact_history_py_module.commit_paths([_NOTE], message="note") is None
-	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no private snapshot"):
+	with pytest.raises(artifact_history_py_module.NoSnapshot, match="no `@Artifact` snapshot"):
 		artifact_history_py_module.snapshot()
 	assert not (grove / ".git" / "artifacts").exists()
 	with pytest.raises(artifact_history_py_module.NotHere):

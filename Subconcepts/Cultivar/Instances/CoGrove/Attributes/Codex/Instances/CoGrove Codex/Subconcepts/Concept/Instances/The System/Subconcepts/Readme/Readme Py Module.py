@@ -1,22 +1,10 @@
-import re
-from pathlib import Path
-
 import py_bootstrap
+import concept_py_module
 from mdai_file_py_module import MdaiFile
 
 
-def application_path(*, declaration: MdaiFile | None = None) -> Path:
-	if declaration is None:
-		declaration = MdaiFile.from_stem("Grove")
-	cell = declaration.get_mdai_heading("Assets Table", "Application", "Path").mdai_heading_body_text.strip()
-	match = re.fullmatch(r"`/([^/\\`\r\n]+\.mdai)`", cell)
-	if match is None:
-		raise ValueError("Expected `/<Name>.mdai` in `@Grove - Assets Table - Application - Path`.")
-	return py_bootstrap.GROVE_FOLDER_ROOT / match[1]
-
-
 def render() -> str:
-	path = application_path()
+	path = concept_py_module.grove_promise_facet()
 	promise_facet = MdaiFile.from_path(path)
 	if promise_facet.mdai_file_title != path.stem or not promise_facet.definition:
 		raise ValueError(f"{path.name} needs the title {path.stem!r} and a definition.")

@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import pytest
 
 import py_bootstrap
 import concept_py_module
 import cultivar_py_module
 import py_lib_py_module
+import version_control_py_module
+import version_control_worktree_py_module
 
 
 @pytest.fixture
@@ -261,9 +265,10 @@ def test_text_comes_back_as_it_was_when_no_name_changed() -> None:
 	assert concept_py_module.programmatic_rename(text, renames={}) == (text, 0)
 
 
-def test_a_rename_target_is_a_concept_folder_and_never_a_file(tmp_path, monkeypatch) -> None:
+@pytest.mark.parametrize("under", ["Subconcepts/Cultivar/Instances/P/Subconcepts", "Artifacts"])
+def test_a_rename_target_is_a_concept_folder_and_never_a_file(tmp_path, monkeypatch, under: str) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	collector = tmp_path / "Subconcepts/Cultivar/Instances/P/Subconcepts"
+	collector = tmp_path / under
 	folder = collector / "Thing"
 	folder.mkdir(parents=True)
 	promise_facet = folder / "Thing.mdai"
@@ -279,6 +284,80 @@ def test_a_rename_target_is_a_concept_folder_and_never_a_file(tmp_path, monkeypa
 		assert "sits bare in a `@Collector`" in concept_py_module.validate_concept_target(bare)
 	for inside in (promise_facet, facet):
 		assert "rename that folder" in concept_py_module.validate_concept_target(inside)
+
+
+def test_the_application_and_the_package_have_their_own_renames(tmp_path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	package = tmp_path / py_bootstrap.CULTIVAR_INSTANCES / "Shop"
+	package.mkdir(parents=True)
+	assert "`@Rename a Grove`" in concept_py_module.validate_concept_target(tmp_path)
+	assert "`@Rename a Cultivar`" in concept_py_module.validate_concept_target(package)
+
+
+def test_the_collector_and_a_cached_copy_are_out_of_reach(tmp_path, monkeypatch) -> None:
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	for folder in (tmp_path / "Artifacts", tmp_path / ".cache/artifact-snapshot/Artifacts/Thing"):
+		folder.mkdir(parents=True, exist_ok=True)
+		(folder / f"{folder.name}.mdai").write_text("x", encoding="utf-8")
+		assert concept_py_module.validate_concept_target(folder) is not None
+
+
+def test_a_work_grove_uses_its_primary_name_and_its_own_files(test_grove: Path, monkeypatch) -> None:
+	original = concept_py_module.grove_promise_facet()
+	original.with_name(f"{original.stem} Charter.mdai").unlink(missing_ok=True)
+	name = "Recipe Book Narrative"
+	primary = test_grove.with_name(name)
+	original.unlink()
+	(test_grove / f"{name}.mdai").write_text(f"# {name}\n\nA book of recipes.\n", encoding="utf-8")
+	# Without the folder name this could be the last surviving `@Narrative` of Recipe Book.
+	with pytest.raises(ValueError, match="at the root"):
+		concept_py_module.grove_promise_facet()
+	charter = test_grove / f"{name} Charter.mdai"
+	charter.write_text(f"# {name} Charter\n", encoding="utf-8")
+	assert concept_py_module.grove_promise_facet().stem == name
+	ingredients = concept_py_module.path_to_concept("Facet") / "Variants/Ingredients/Ingredients.mdai"
+	ingredients.parent.mkdir(parents=True)
+	ingredients.write_text("# Ingredients\n", encoding="utf-8")
+	(test_grove / f"{name} Ingredients.json").write_text("[]\n", encoding="utf-8")
+	commit = version_control_py_module.commit_paths(["."], message="Name the recipe book")
+	without_charter = frozenset(version_control_py_module.tracked_paths(commit=commit)) - {charter.name}
+	assert concept_py_module.grove_promise_facet(paths=without_charter).stem == name
+	test_grove.rename(primary)
+	work = primary / ".worktrees/pocket"
+	version_control_worktree_py_module.open_worktree(work, name="work/pocket", commit=commit, root=primary)
+	for root in (primary, work):
+		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
+		concept_py_module.forget_ecosystem()
+		promise = root / f"{name}.mdai"
+		charter = root / f"{name} Charter.mdai"
+		# In either real copy the folder alone settles even a single-file snapshot.
+		assert concept_py_module.grove_promise_facet(paths=frozenset({promise.name})) == promise
+		assert concept_py_module.path_to_concept(name) == root
+		for token in (name, "recipe_book_narrative", promise, root, ".", f"`@{name} - Promises`"):
+			found = concept_py_module.Concept.parse(token)
+			assert (found.name, found.facet, found.path) == (name, "Promise Facet", promise)
+			assert found.sibling("Charter").path == charter
+		for token in (charter, "recipe_book_narrative_charter"):
+			found = concept_py_module.Concept.parse(token)
+			assert (found.name, found.facet, found.path) == (name, "Charter", charter)
+			assert found.sibling("Promise Facet").path == promise
+		for token in (f"{name} Ingredients", "recipe_book_narrative_ingredients"):
+			found = concept_py_module.Concept.parse(token)
+			assert (found.name, found.facet, found.path) == (name, "Ingredients", root / f"{name} Ingredients.json")
+
+
+@pytest.mark.parametrize("name", ["Book", "book", "Book Charter"])
+def test_a_duplicate_stem_names_both_files_instead_of_trying_another_spelling(listing, name: str) -> None:
+	other = f"{_P_CODEX}/{name}/{name}.mdai"
+	listing(
+		f"{_P_CODEX}/Facet/Facet.mdai",
+		f"{_P_CODEX}/Facet/Variants/Charter/Charter.mdai",
+		f"{name}.mdai", other,
+	)
+	with pytest.raises(RuntimeError, match="multiple file paths") as error:
+		concept_py_module.Concept.parse(name)
+	assert f"'{name}.mdai'" in str(error.value)
+	assert other in str(error.value)
 
 
 def test_a_facet_argument_replaces_the_facet_the_value_names() -> None:

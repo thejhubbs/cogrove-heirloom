@@ -872,8 +872,8 @@ def install(root: Path | None = None) -> dict:
 
 def _saved_shared_files(root: Path) -> dict[str, bytes]:
 	files = {}
-	for path in version_control_py_module.listed_paths(under=py_bootstrap.CULTIVAR_INSTANCES, root=root):
-		if not path.endswith(".mdai") or py_lib_py_module.is_artifact_path(path):
+	for path in version_control_py_module.listed_paths(name="*.mdai", root=root):
+		if py_lib_py_module.is_artifact_path(path):
 			continue
 		file = root / path
 		if file.is_symlink():

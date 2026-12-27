@@ -12,7 +12,7 @@ The work a developer and their `@Agent`s tend together grows beyond what anyone 
 
 ## Minimum Working State
 
-A `@Cultivar` can be treated as a bounded whole and assumed working until it needs attention.
+A reader can rely on a `@Cultivar` as a whole without having to understand its parts.
 
 ---
 

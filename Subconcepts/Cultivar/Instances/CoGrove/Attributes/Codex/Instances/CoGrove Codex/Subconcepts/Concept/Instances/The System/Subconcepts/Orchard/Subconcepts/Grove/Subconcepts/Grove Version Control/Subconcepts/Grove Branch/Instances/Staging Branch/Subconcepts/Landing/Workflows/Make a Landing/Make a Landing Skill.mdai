@@ -26,7 +26,7 @@ Run `pycli make_a_landing_py_script` to complete the `@Landing` in one run. Use 
 
 Write a title that tells someone unfamiliar with the work what the `@Staging Changeset` changes, such as "Let a reader renew a loan by phone". In two or three plain sentences, summarize why the change was needed and what is different now.
 
-If someone needs to take any steps when their `@Grove` brings in the `@Landing`, list those steps in a separate paragraph at the end of the summary. Begin the paragraph with "Action needed:" so the `@Release - Page` can include it. Under `@Artifact Standard - Private`, keep anything from an `@Artifact` out of both the title and the summary.
+If someone needs to take any steps when their `@Grove` brings in the `@Landing`, list those steps in a separate paragraph at the end of the summary. Begin the paragraph with "Action needed:" so the `@Release - Page` can include it. Keep both the title and the summary to shared work under `@Artifact Standard - Separate History - Kept Out of Shared History`.
 
 #### The Name
 

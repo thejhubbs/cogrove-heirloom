@@ -28,8 +28,10 @@ list[quality_gate_py_module.Check]
 
 ### System Probe
 
-Each `@System Probe - Record` that carries a structural error, as a `@Quality Gate - Finding` on its file.
+Each `@System Probe - Record` that carries a structural error, as a `@Quality Gate - Finding` on its file. If every file under `@Grove Standard - Named Files` is missing, the finding names the expected `@Promise Facet`.
 
 ### Declared Use
 
-Each use that a file makes of another `@Cultivar` (`@Cultivar - Uses - Use`) which the `@Cultivar` of the file does not declare, as a `@Quality Gate - Finding` on the line of the use. A use is a `@Concept Reference`, a programmatic name, or a `@Facet` carried. It reads each `.mdai` and code file that `@System Probe` classifies, and passes over a `@Scratch` and a file that carries a `@Mdai Linter Standard - No-Lint Directive`.
+Each use of a peer that the file's own `@Cultivar` leaves out of `@Cultivar - Uses`, as a `@Quality Gate - Finding` on the line of the use. A use is a `@Concept Reference`, a programmatic name, or a `@Facet` carried. The check reads each `.mdai` and code file in a `@Cultivar`, passing over `@Scratch` and files that silence references under `@Mdai Linter Standard - No-Lint Directive`.
+
+A link between a `@Cultivar` and its application is checked like any other `@Concept Reference`. Only links between peers count here.

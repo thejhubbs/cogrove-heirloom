@@ -4,4 +4,4 @@
 
 ## Collector
 
-The `@Concept - Folder` of a `@Concept` sits in the `@Collector` of its `@Concept Kind`.
+A `@Concept` filed under another sits in the `@Collector` of its `@Concept Kind`. `@Orchard Standard - Where an Instance Belongs` gives the outermost `@Instance` and each `@Grove` its place.

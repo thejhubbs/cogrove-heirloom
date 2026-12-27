@@ -31,14 +31,13 @@ def _findings(payload: dict) -> list[quality_gate_py_module.Finding]:
 	return findings
 
 
-def _stem_problems(by_stem: dict[str, dict[str, list[str]]], *, collision: bool) -> list[dict]:
+def _stem_problems(by_stem: dict[str, list[str]], *, collision: bool) -> list[dict]:
 	problems: list[dict] = []
-	for stem, by_cultivar in by_stem.items():
-		paths = [path for cultivar_paths in by_cultivar.values() for path in cultivar_paths]
+	for stem, paths in by_stem.items():
 		sentence = (
-			f'Stem "{stem}" is shared by {len(paths)} files; a stem is unique across the `@Cultivar - Ecosystem`'
+			f'Stem "{stem}" is shared by {len(paths)} files in this `@Grove` ({", ".join(paths)})'
 			if collision
-			else f'`@Promise Facet` stem "{stem}" holds a hyphen; a `@Concept - Name` holds none'
+			else f'`@Promise Facet` stem "{stem}" holds a hyphen. A `@Concept - Name` holds none'
 		)
 		problems.append({"sentence": sentence, "paths": paths})
 	return problems

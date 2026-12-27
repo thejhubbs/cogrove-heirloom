@@ -49,7 +49,7 @@ Read the file, then what it describes: the code, the tests, and the files it nam
 
 You can change anything in the file, each `@Mdai Heading` included, and anything outside the file that names something you changed.
 
-`@Prose Standard - Naming a Concept` says how a `@Concept` is named in prose. Where a word has a `@System Term`, `@Review a System Term - What a Mention Ends As` says what to do with each mention of that word.
+`@Prose Standard - Naming a Concept` says how a `@Concept` is named in prose. A familiar word can leave a decision to the reader. `@System Term Digest` shows choices worth noticing. If the writer wants advice on those choices, `@Review System Terms in Prose Skill Wrapper` offers a separate reading.
 
 When you are in doubt about the order or the layout of the file, the `@Facet - Schema` of the `@Facet` it plays says what a file of that kind is for.
 

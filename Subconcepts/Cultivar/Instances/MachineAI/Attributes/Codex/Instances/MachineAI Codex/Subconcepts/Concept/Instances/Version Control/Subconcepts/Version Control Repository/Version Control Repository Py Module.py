@@ -65,7 +65,7 @@ def set_local_setting(key: str, *, value: str | None, root: Path | None = None) 
 
 
 # ---------------------------------------------------------------------------
-# `@Version Control Repository - Private History`
+# `@Version Control Repository - Separate History`
 # ---------------------------------------------------------------------------
 
 def private_history_folder(name: str, *, root: Path | None = None) -> Path:
@@ -75,7 +75,7 @@ def private_history_folder(name: str, *, root: Path | None = None) -> Path:
 		"modules", "objects", "packed-refs", "refs", "reftable", "worktrees",
 	}
 	if not name or Path(name).name != name or name.casefold() in reserved:
-		raise ValueError("A private history needs a folder name of its own.")
+		raise ValueError("A separate history needs a folder name of its own.")
 	common = git_py_module.read("rev-parse", "--path-format=absolute", "--git-common-dir", root=root)
 	return Path(common.removesuffix("\n")).resolve() / name
 
@@ -103,19 +103,19 @@ class PrivateHistory:
 				refs = git_py_module.run(f"--git-dir={self.location}", "show-ref", "--head", root=self.folder)
 				if refs.returncode != 1:
 					detail = refs.stderr.strip() or "HEAD does not name a commit"
-					raise RuntimeError(f"Could not read the private history: {detail}")
+					raise RuntimeError(f"Could not read the separate history: {detail}")
 			return None
 		if result.returncode:
-			raise RuntimeError(f"Could not read the private history: {result.stderr.strip()}")
+			raise RuntimeError(f"Could not read the separate history: {result.stderr.strip()}")
 		return result.stdout.strip()
 
 	def snapshot(self, *, commit: str | None = None) -> tuple[str | None, dict[str, bytes]]:
 		if commit is not None and not version_control_py_module.valid_commit_id(commit):
-			raise ValueError(f"Expected a private commit id, got {commit!r}")
+			raise ValueError(f"Expected a commit id for the separate history, got {commit!r}")
 		source = self._commit(commit or "HEAD")
 		if source is None:
 			if commit is not None:
-				raise ValueError(f"The private history holds no commit {commit}")
+				raise ValueError(f"The separate history holds no commit {commit}")
 			return None, {}
 
 		return source, git_py_module.files_at(commit=source, history=self.location, root=self.folder)
@@ -150,14 +150,14 @@ class PrivateHistory:
 	def restore(self, path: str, *, commit: str, added_parent: str | None = None) -> str:
 		source = self._commit(commit)
 		if source is None:
-			raise ValueError(f"The private history holds no commit {commit}")
+			raise ValueError(f"The separate history holds no commit {commit}")
 		restore_from = source
 		if not self._git("ls-tree", "-r", "--name-only", "-z", source, "--", path):
 			# A folder may have acquired a parent since the version being
 			# restored. Attach the older tree under it for this restore alone.
 			earlier = path.removeprefix(f"{added_parent}/") if added_parent else path
 			if earlier == path or not self._git("ls-tree", "-r", "--name-only", "-z", source, "--", earlier):
-				raise ValueError(f"{path} is not in commit {source[:12]} of the private history")
+				raise ValueError(f"{path} is not in commit {source[:12]} of the separate history")
 			tree = self._git("rev-parse", f"{source}^{{tree}}").strip()
 			restore_from = self._git("mktree", "-z", stdin_text=f"040000 tree {tree}\t{added_parent}\0").strip()
 		self._git("restore", f"--source={restore_from}", "--worktree", "--", path)
@@ -171,7 +171,7 @@ def private_history(name: str, *, root: Path | None = None) -> PrivateHistory:
 	# in the separate repository.
 	history = PrivateHistory(folder=folder, location=location)
 	if location.exists() and not (location / "HEAD").is_file():
-		raise RuntimeError(f"The location for the private history is already in use: {location}")
+		raise RuntimeError(f"The location for the separate history is already in use: {location}")
 	if not location.exists():
 		git_py_module.read("init", "-q", "--bare", f"--initial-branch={name}", str(location), root=folder)
 		history._git("config", "status.showUntrackedFiles", "no")

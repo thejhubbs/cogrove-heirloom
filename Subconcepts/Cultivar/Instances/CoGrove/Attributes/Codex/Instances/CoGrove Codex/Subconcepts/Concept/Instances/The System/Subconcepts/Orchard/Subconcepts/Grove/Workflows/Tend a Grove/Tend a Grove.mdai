@@ -1,6 +1,6 @@
 # Tend a Grove
 
-One pass takes up the `@Backlog Item` most worth advancing for this `@Grove` now.
+An `@Agent` can choose which `@Tension` most deserves attention in this `@Grove` now.
 
 ---
 
@@ -12,4 +12,4 @@ The choice serves the people this `@Grove` is for, at its present `@Grove Maturi
 
 ## How Far One Pass Goes
 
-One pass covers one stage of `@Backlog Item - Readiness` on one card. When the work is too large, dividing it into pieces that can each be finished and checked on their own is enough for one pass.
+One call gives one `@Agent` one pass on a `@Tension`. If nothing warrants a pass, the `@Agent` can leave the `@Grove` as it stands.

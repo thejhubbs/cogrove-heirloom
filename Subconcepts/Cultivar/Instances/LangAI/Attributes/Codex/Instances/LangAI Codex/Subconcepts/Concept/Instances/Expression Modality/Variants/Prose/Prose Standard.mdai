@@ -230,6 +230,10 @@ Every mention of a `@Concept` takes its `@Concept Reference`, even in a file tha
 
 Where the sentence reads just as well, the writer uses a `@Concept Reference` in the singular and avoids the possessive.
 
+### When a Word Leaves a Choice Open
+
+“Automate the backup” can leave a person starting it each morning. `@System Term Digest` helps a writer spot the choice while deciding what to ask for.
+
 ### A Name in Ordinary English
 
 When an ordinary word also names a `@Concept`, the writer prefers another expression if it says the same thing just as clearly. Where a substitute would sound forced or change the meaning, the writer keeps the ordinary word.

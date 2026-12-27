@@ -34,7 +34,13 @@ class ConceptHoverProvider implements vscode.HoverProvider {
 				discovery: root.discovery,
 			});
 			if (result.kind === "unresolved-concept") {
-				return undefined;
+				const collision = root.index.collisions.find((c) => c.stem === conceptReference.stem);
+				if (!collision) {
+					return undefined;
+				}
+				const paths = collision.systemProbeRecords.map((r) => r.path);
+				const message = [`Several files share the name "${collision.stem}".`, ...paths].join("\n");
+				return new vscode.Hover(new vscode.MarkdownString().appendText(message), conceptReference.fullRange);
 			}
 			const contents = await renderHover(result);
 			if (contents === undefined) {

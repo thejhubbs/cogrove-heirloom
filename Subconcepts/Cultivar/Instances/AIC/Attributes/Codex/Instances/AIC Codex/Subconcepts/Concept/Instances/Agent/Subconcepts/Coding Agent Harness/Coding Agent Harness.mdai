@@ -24,7 +24,9 @@ Give the `@Artifact` of the harness that should run unattended an H2 titled Defa
 
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
-Ask which harnesses `@The User` uses. They can skip all of them. For each chosen `@Instance` file the `@Artifact` from its `@File Template`. For each one skipped leave a stub. Ask which should run unattended and put Default there.
+Start with the harnesses and `### Default` in `@Artifact History`. Where those choices are still open, ask `@The User` which harnesses they use and which should run unattended. They can skip all of them.
+
+Use the `@File Template` of each newly chosen `@Instance`. Stub a skipped harness only where its `@Artifact` is missing. Keep existing choices until `@The User` changes them.
 
 Use `@Commit a Writeset` for the choices just made and check that `@Artifact History` committed them before setting up sources. If the save failed, report which files still need saving and wait to start the first read.
 
@@ -36,7 +38,7 @@ Before setting up sources, check that the chosen `@Command` runs at the required
 
 ## Reach
 
-Each filed harness declares its `@Command` and editor extension under `@Dependency - Provides a Heading Hook - Depends On`. `@Claude Code Harness - Keeps Files Out of Version Control` keeps local settings private in every `@Grove`. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
+Each filed harness declares its `@Command` and editor extension under `@Dependency - Provides a Heading Hook - Depends On`. `@Claude Code Harness - Keeps Files Out of Version Control` keeps local settings out of the shared history of each `@Grove`. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
 
 The lines that name the harnesses in the setup instructions belong here too. Find them under Before You Start and With an `@Agent` in `@Readme - Orchard`, under `Plant your first grove` on the `@CoGrove` page and under `Start here` on the `@Orchard` directory page. Each page carries those lines in `Assets/index.html`.
 

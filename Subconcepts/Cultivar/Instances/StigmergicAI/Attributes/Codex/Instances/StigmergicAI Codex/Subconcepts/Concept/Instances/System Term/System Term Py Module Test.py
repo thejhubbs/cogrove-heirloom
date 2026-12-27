@@ -15,16 +15,9 @@ import version_control_py_module
 # Scenario
 # ---------------------------------------------------------------------------
 
-# A bookshop has settled the word "book". It catches "book", "volume", "tome"
-# and "paperback", and the word means a Book or a Coloring Book. The shop
-# allows "book club", writes "reserve" for booking a seat, and allows the
-# sense of booking an appointment, which it wrote as a sentence. It watches
-# "volume" and "tome", which a clerk writes now and then for a Book. It forbids
-# "book" anywhere else. No line says more of "paperback".
-#
-# Each test below reads that one System Term, or a line of the shop's own
-# writing held up against it. Staging, at the foot of this file, holds the
-# System Term as the shop wrote it.
+# A bookshop files the words its clerks use for a book. A clerk can look for
+# "tome" in the shelf notes or read about booking an appointment in the entry.
+# The list of spellings itself is outside the review.
 
 
 # ---------------------------------------------------------------------------
@@ -33,7 +26,7 @@ import version_control_py_module
 
 # The shop's System Term reads, and its word is found in a line.
 def test_the_system_term_reads_and_finds_its_word() -> None:
-	assert _words("Each book is priced at the till.") == [("book", "Forbids")]
+	assert _words("Each book is priced at the till.") == ["book"]
 
 
 # ---------------------------------------------------------------------------
@@ -65,54 +58,29 @@ def test_each_concept_line_gives_the_name_code_writes_for_it() -> None:
 	assert term.programmatic_names == ("book", "coloring_book", "book_rare_copy")
 
 
-# Each word of the Catch takes the `@Mdai Body Section - Title` over the line that
-# lists it, or stands Unresolved, and a phrase that holds one follows.
-def test_each_caught_word_keeps_the_mdai_body_section_title_it_stands_under() -> None:
-	assert _BOOK.words == (
-		("book", "Forbids"),
-		("volume", "Watches"),
-		("tome", "Watches"),
-		("paperback", "Unresolved"),
-		("book club", "Allows"),
-	)
-
-
-# The sense about an appointment holds a quoted word, and is a sentence.
-def test_a_sense_is_never_read_as_words() -> None:
-	assert "book an appointment" not in dict(_BOOK.words)
+# The list of search words includes a phrase and keeps the first spelling of each word.
+def test_only_the_catch_supplies_search_words() -> None:
+	assert _BOOK.words == ("book", "volume", "tome", "paperback", "book club")
 	assert _BOOK.problems == ()
 
 
-# "Reserve" is a wording to write, and holds no word of the Catch.
-def test_a_wording_that_holds_no_caught_word_is_not_searched_for() -> None:
-	assert "reserve" not in dict(_BOOK.words)
-
-
-# A clerk lists "tome" under Forbids as well.
-def test_a_word_under_two_mdai_body_section_titles_is_a_problem() -> None:
-	term = _read(_SYSTEM_TERM.replace('"book"\n', '"book", "tome"\n'))
-	assert term.problems == ('"tome" is listed under Watches and under Forbids',)
+# Two entries can lead a reviewer to the same word.
+def test_a_shared_word_finds_both_entries() -> None:
+	other = replace(_BOOK, name="Story as a System Term", word="story", words=("story", "book"))
+	found = system_term_py_module.find_mentions("One book.", terms=(_BOOK, other))
+	assert [mention.term for mention in found] == [_BOOK.name, other.name]
 
 
 # A clerk takes "book" off the Catch.
 def test_its_own_word_missing_from_the_catch_is_a_problem() -> None:
 	term = _read(_SYSTEM_TERM.replace('"book", "volume"', '"volume"'))
-	assert term.problems == (
-		'"book" is missing from Catch',
-		'"book" is listed under Forbids, and holds no word of Catch',
-	)
+	assert term.problems == ('"book" is missing from Catch',)
 
 
 # A clerk writes a sentence under the Catch.
 def test_a_line_of_the_catch_that_is_no_line_of_words_is_a_problem() -> None:
 	term = _read(_SYSTEM_TERM.replace('"paperback"\n', '"paperback"\nAny word for a book.\n'))
 	assert term.problems == ("Catch holds a line that is no line of words: Any word for a book.",)
-
-
-# A clerk forbids "hardcover", which nothing searches for.
-def test_a_forbidden_word_the_catch_does_not_hold_is_a_problem() -> None:
-	term = _read(_SYSTEM_TERM.replace('"book"\n', '"book", "hardcover"\n'))
-	assert term.problems == ('"hardcover" is listed under Forbids, and holds no word of Catch',)
 
 
 # load_system_terms
@@ -149,7 +117,7 @@ def test_a_phrase_split_by_a_backtick_span_answers() -> None:
 		name="Book Club as a System Term",
 		word="book club",
 		concepts=(),
-		words=(("book club", system_term_py_module.UNRESOLVED),),
+		words=("book club",),
 		problems=(),
 	)
 	text = "# Notes\n\n---\n\n## Shelf\n\nThe book `Tuesday` club meets.\n"
@@ -165,29 +133,29 @@ def test_a_phrase_split_by_a_backtick_span_answers() -> None:
 
 # A word answers for its plural and its possessive, in any case.
 def test_a_plural_a_possessive_and_a_capital_are_found() -> None:
-	assert _words("Books sell. The book's spine. A BOOK.") == [("book", "Forbids")] * 3
+	assert _words("Books sell. The book's spine. A BOOK.") == ["book"] * 3
 
 
-# "Book club" is allowed, and holds the forbidden word.
+# The clerk wants to see the whole phrase when it appears.
 def test_a_phrase_is_taken_before_the_word_inside_it() -> None:
 	assert _words("The book club reads one book.") == [
-		("book club", "Allows"),
-		("book", "Forbids"),
+		"book club",
+		"book",
 	]
 
 
 # A full stop, a comma or a hyphen after the word hides nothing.
 def test_a_word_before_a_full_stop_or_a_hyphen_is_found() -> None:
 	assert _words("Tested on this book. A book-wide rule, and a tome.") == [
-		("book", "Forbids"),
-		("book", "Forbids"),
-		("tome", "Watches"),
+		"book",
+		"book",
+		"tome",
 	]
 
 
-# No line says more of "paperback", so it stands Unresolved.
-def test_a_word_only_the_catch_holds_is_found_unresolved() -> None:
-	assert _words("A paperback is light.") == [("paperback", "Unresolved")]
+# A clerk uses another word the shop listed.
+def test_a_synonym_in_the_catch_is_found() -> None:
+	assert _words("A paperback is light.") == ["paperback"]
 
 
 # A longer name holds the letters and is another word.
@@ -258,7 +226,7 @@ def test_a_name_that_holds_the_words_of_a_concept_out_of_order_is_a_mention() ->
 
 # In prose, "coloring book" is the words, and each is read.
 def test_prose_that_holds_a_concept_of_the_term_is_a_mention() -> None:
-	assert _words("A coloring book is on the counter.") == [("book", "Forbids")]
+	assert _words("A coloring book is on the counter.") == ["book"]
 
 
 # mask_code_spans
@@ -356,11 +324,9 @@ def test_a_quoted_word_in_prose_takes_quoted_as_its_place() -> None:
 	text = '# Notes\n\n---\n\n## Shelf\n\nThe word "book" is ours.\n'
 	found = system_term_py_module.mdai_mentions(text, terms=(_BOOK,))
 	assert [mention.place for mention in found] == ["quoted"]
-	assert system_term_py_module.forbidden_mentions(text, terms=(_BOOK,)) == []
 
 
-# A page that documents code holds its names in an `@Mdai Heading`, a fence and backticks. A name
-# is Code, so `@Check for Forbidden Words` reports none of them.
+# A page that documents code holds its names in an `@Mdai Heading`, a fence and backticks.
 def test_a_name_is_given_wherever_a_page_writes_it() -> None:
 	text = (
 		"# Notes\n\n---\n\n## book_count\n\nThe `book_count` of one shelf.\n\n"
@@ -371,7 +337,6 @@ def test_a_name_is_given_wherever_a_page_writes_it() -> None:
 		(5, "name"), (7, "name"), (10, "name"), (11, "name"), (15, "name"),
 	]
 	assert system_term_py_module.mdai_mentions(text, terms=(_BOOK,)) == []
-	assert system_term_py_module.forbidden_mentions(text, terms=(_BOOK,)) == []
 
 
 # A backtick in a template's fence is no end to one in the prose around it.
@@ -389,28 +354,12 @@ def test_the_mdai_file_title_of_a_page_gives_no_name() -> None:
 	assert system_term_py_module.mdai_mentions(text, terms=(_BOOK,), in_names=True) == []
 
 
-# forbidden_mentions
-#
-# We ask what `@Check for Forbidden Words` would report on that page...
-
-# The prose, the `@Mdai Body Section - Title` and the slot of a template: the backticks, the plain
-# fence and the watched word stay out.
-def test_a_forbidden_word_in_prose_is_reported_wherever_the_prose_stands() -> None:
-	found = system_term_py_module.forbidden_mentions(_NOTES, terms=(_BOOK,))
-	assert [(mention.line, mention.word) for mention in found] == [
-		(_line("## The Book Shelf"), "book"),
-		(_line("Each book is priced"), "book"),
-		(_line("[ The book the"), "book"),
-	]
-
-
 # The shop documents a `@Function`, and an `@Mdai Body Section - Title` there is a name in code.
 @pytest.mark.parametrize("mdai_heading", ["book", "book_shelf", "BOOK", "old-book", "bookShelf"])
 def test_an_mdai_heading_that_is_a_name_in_code_is_code(mdai_heading: str) -> None:
 	text = f"# Notes\n\n---\n\n## {mdai_heading}\n"
 	found = system_term_py_module.mdai_mentions(text, terms=(_BOOK,))
 	assert {mention.place for mention in found} <= {"name"}
-	assert system_term_py_module.forbidden_mentions(text, terms=(_BOOK,)) == []
 
 
 # The shop documents its Python, and each entry of the `@Executable Module Wrapper` names an
@@ -418,14 +367,13 @@ def test_an_mdai_heading_that_is_a_name_in_code_is_code(mdai_heading: str) -> No
 @pytest.mark.parametrize(("mdai_file_title", "lines"), [("Shelf Py Module Wrapper", [7]), ("Shelf Skill Wrapper", [5, 7])])
 def test_an_entry_of_a_module_wrapper_is_a_name_in_code(mdai_file_title: str, lines: list[int]) -> None:
 	text = f"# {mdai_file_title}\n\n---\n\n## Book\n\nEach book is priced at the till.\n"
-	found = system_term_py_module.forbidden_mentions(text, terms=(_BOOK,))
-	assert [mention.line for mention in found] == lines
+	found = system_term_py_module.mdai_mentions(text, terms=(_BOOK,))
+	assert [mention.line for mention in found if mention.place != "name"] == lines
 
 
 # A `@Function` of that Wrapper returns a Book, and the Type its entry gives is Code.
 def test_the_type_a_wrapper_gives_is_code() -> None:
 	text = "# Shelf Py Module Wrapper\n\n---\n\n## find\n\n### Returns\n\n#### Type\n\nBook\n"
-	assert system_term_py_module.forbidden_mentions(text, terms=(_BOOK,)) == []
 	assert [
 		mention.place for mention in system_term_py_module.mdai_mentions(text, terms=(_BOOK,))
 	] == ["name"]
@@ -434,13 +382,12 @@ def test_the_type_a_wrapper_gives_is_code() -> None:
 # An `@Mdai Heading` in lower case that holds a space is no name.
 def test_an_mdai_heading_of_several_words_is_prose() -> None:
 	text = "# Notes\n\n---\n\n## book shelf\n"
-	assert len(system_term_py_module.forbidden_mentions(text, terms=(_BOOK,))) == 1
+	assert [m.place for m in system_term_py_module.mdai_mentions(text, terms=(_BOOK,))] == ["mdai heading"]
 
 
 # A template writes a key and the slot after it, and the `@Mdai File Title` of its own content.
 def test_a_key_and_an_mdai_file_title_in_a_template_are_names() -> None:
 	text = "# Notes\n\n---\n\n## Format\n\n```mdai\n# [ Name ] Book\n\nbook [ a price ]\n```\n"
-	assert system_term_py_module.forbidden_mentions(text, terms=(_BOOK,)) == []
 	assert [
 		mention.place for mention in system_term_py_module.mdai_mentions(text, terms=(_BOOK,))
 	] == ["name"]
@@ -451,7 +398,7 @@ def test_an_mdai_heading_a_term_names_as_its_concept_declares_the_word() -> None
 	term = replace(_BOOK, declared=(("Shelf", "Rare Book"),))
 	for mdai_file_title, reported in (("Shelf", 0), ("Counter", 1)):
 		text = f"# {mdai_file_title}\n\n---\n\n## Rare Book\n"
-		assert len(system_term_py_module.forbidden_mentions(text, terms=(term,))) == reported
+		assert len(system_term_py_module.mdai_mentions(text, terms=(term,))) == reported
 
 
 # ---------------------------------------------------------------------------
@@ -481,6 +428,13 @@ _SYSTEM_TERM = (
 	"## Catch\n"
 	"\n"
 	'"book", "volume", "tome", "paperback"\n'
+	'"book club", "Tome"\n'
+	"\n"
+	"---\n"
+	"\n"
+	"## Earns Its Place\n"
+	"\n"
+	'To "book an appointment", reserve a time.\n'
 	"\n"
 	"---\n"
 	"\n"
@@ -488,26 +442,6 @@ _SYSTEM_TERM = (
 	"\n"
 	"`@Book`, where it is bound.\n"
 	"`@Coloring Book`, where it is drawn in.\n"
-	"\n"
-	"---\n"
-	"\n"
-	"## Allows\n"
-	"\n"
-	'"book club"\n'
-	'"reserve"\n'
-	'To "book an appointment".\n'
-	"\n"
-	"---\n"
-	"\n"
-	"## Watches\n"
-	"\n"
-	'"volume", "tome"\n'
-	"\n"
-	"---\n"
-	"\n"
-	"## Forbids\n"
-	"\n"
-	'"book"\n'
 )
 
 # A page of the shop's notes, which holds the word in each place.
@@ -548,12 +482,9 @@ def _read(text: str) -> system_term_py_module.SystemTerm:
 _BOOK = _read(_SYSTEM_TERM)
 
 
-# Each word found in a line, with the `@Mdai Body Section - Title` it stands under.
-def _words(text: str) -> list[tuple[str, str]]:
-	return [
-		(mention.word, mention.bucket)
-		for mention in system_term_py_module.find_mentions(text, terms=(_BOOK,))
-	]
+# Each matching expression, in the order it appears.
+def _words(text: str) -> list[str]:
+	return [mention.word for mention in system_term_py_module.find_mentions(text, terms=(_BOOK,))]
 
 
 # Each word of a line that its prose does not hold.

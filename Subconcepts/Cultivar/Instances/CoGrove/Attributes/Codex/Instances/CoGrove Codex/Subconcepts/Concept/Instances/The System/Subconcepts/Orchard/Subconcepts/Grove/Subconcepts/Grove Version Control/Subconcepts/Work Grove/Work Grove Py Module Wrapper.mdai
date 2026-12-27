@@ -183,7 +183,7 @@ bool
 
 ## artifact_files
 
-`artifact_files` lists every `@Artifact` file on disk at any depth under `folder`. In both the `@Grove - Primary` and a `@Work Grove`, `artifact_files` finds each `@Artifact` among the files `@Version Control` ignores. The sorted paths are relative to `folder` and use forward slashes.
+`artifact_files` lists the files on disk that `@Version Control` ignores under the `Artifacts/` collectors described in `@Py Lib Py Module Wrapper - is_artifact_path`. The sorted paths are relative to `folder` and use forward slashes.
 
 ### Use
 
@@ -251,7 +251,7 @@ str
 
 ### Returns
 
-`artifact_of` returns `(concept, artifact)` with both paths relative to the same folder as `path`.
+`artifact_of` returns `(concept, artifact)` with both paths relative to the same folder as `path`. When the application holds the `@Artifact`, `concept` is `.`.
 
 #### Type
 

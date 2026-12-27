@@ -61,7 +61,7 @@ Wait for `@The User` to confirm they have written the password because a `@Grove
 
 ### Commit the Declaration
 
-Run `@Commit a Writeset` in the `@Grove - Primary` with the `@GroveHost Site Artifact` alone. Keep the password in the `.env` file. Check `artifact_history` in `@Commit a Writeset Py Script Wrapper - Returns` for the declaration path and a private commit ID. If either is missing or the save fails, report the path and the reason. Tell `@The User` that the new settings could not be confirmed and the `@GroveHost Site` may still be public. Stop before the sync until a retry succeeds.
+Run `@Commit a Writeset` in the `@Grove - Primary` with the `@GroveHost Site Artifact` alone. Keep the password in the `.env` file. Check `artifact_history` in `@Commit a Writeset Py Script Wrapper - Returns` for the declaration path and a commit ID in `@Artifact History`. If either is missing or the save fails, report the path and the reason. Tell `@The User` that the new settings could not be confirmed and the `@GroveHost Site` may still be public. Stop before the sync until a retry succeeds.
 
 ### Serve It
 

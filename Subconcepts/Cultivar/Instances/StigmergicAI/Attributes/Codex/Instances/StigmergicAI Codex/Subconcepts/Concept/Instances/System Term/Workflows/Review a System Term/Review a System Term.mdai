@@ -1,57 +1,41 @@
 # Review a System Term
 
-A review of the words writers use for an idea, so each reader can tell which `@Concept` a writer means and when the words carry their ordinary meaning.
+When `@The User` asks to review one idea across the `@Grove`, each use of its words is read in context. A writer can keep an ordinary expression wherever it already tells the reader enough.
 
 ---
 
 ## What a Mention Ends As
 
-Judge each mention by what it means where it stands. The same instruction gets the same review whoever wrote it, even when it repeats what someone said. Where several entries catch a word, start with the `@System Term - Meaning` that fits the sentence. Take the first outcome below that fits the use.
+What could readers do differently because of the wording? Use `@System Term - Earns Its Place` to see whether the distinction applies here. The same instruction gets the same consideration whoever wrote it.
 
-### A More Specific `@Concept`
+### A `@Concept Reference`
 
-The writer means only one kind of the `@Concept` or one part named by an `@Mdai Heading`. Use the most specific `@Concept Reference` that keeps the whole claim true.
+Where the writer means a `@Concept`, `@Prose Standard - Naming a Concept` applies. Use the most specific name that keeps the whole claim true. A link already in place can be too broad or too narrow.
 
-#### `@Example Block`
+### A Clearer Instruction
 
-Beside a `@<Book>` there are also a `@<Coloring Book>` and a `@<Novel>`. Some of the lines that say "book", and some of those that say `@<Book>`, mean one of these two instead. "The front of the book" may be `@<Book> - <Cover>`.
+A link alone can hide the decision. In `@User as a System Term - Earns Its Place`, who can change the password determines which name belongs in the sentence. Where the work settles the question, say what the reader needs to know. Where only `@The User` can decide, keep the wording and bring them the choice.
 
-### Its `@Concept Reference`
+### The Existing Wording
 
-The sentence holds for the whole `@Concept` under `@System Term - Concepts`.
-
-### An Allowed Wording
-
-It means a use that `@System Term - Allows` holds, whichever word it was written with. It is written as that line writes it.
-
-### What Its Use Takes
-
-It means none of those. The line that holds its use says what is done with it, under `@System Term - Watches` or `@System Term - Forbids`. Where no line holds the use, a line of words that lists its word does.
-
-### A Known Use
-
-The word is `@System Term - Unresolved` and the meaning is clear. For an unrelated meaning, apply `@Prose Standard - Naming a Concept - A Name in Ordinary English`. Where the next writer needs a decision about this particular use, give it a line under `@System Term - Allows`, `@System Term - Watches` or `@System Term - Forbids`.
-
-### An Unsure Use
-
-Its meaning is not certain. It stays as it is written, and goes back to `@The User`.
+Keep the sentence when it gives the reader just the freedom the writer intended. Preserve the spelling a reader needs to find a name in a tool or in code.
 
 ---
 
 ## By Judgment
 
-Quotation marks alone cannot tell whether the writer is naming a word or using it. A `@System Term Standard - Line of Words` gives the spellings to look for. Keep those spellings when reviewing the prose around the list. In an instruction, the same word between marks can name a `@Concept`.
+Keep the spellings under `@System Term - Catch` intact when reviewing the prose around the list. A word in quotation marks in an instruction can still name a `@Concept`.
 
 Each mention is read where it stands, and its sentence is reworded where the `@Concept Reference` needs it. None is changed by search and replace.
 
-In an `@Mdai Heading`, the `@Concept Reference` takes the place of the word, and nothing else in it changes. An `@Mdai Heading` holds on its own, and the `@Mdai Heading - Body` can say the thing more exactly.
+When the full name would break the address of an `@Mdai Heading`, put the link in the `@Mdai Heading - Body`, as `@Record as a System Term - Earns Its Place` shows.
 
 ---
 
 ## A Place of Its Own
 
-A use that comes up ten times or more for the same reason may earn a place of its own, as a `@Concept` or as an `@Mdai Heading` of one. That holds for a use under `@System Term - Watches`, and for a sense no `@Concept` holds. It is offered to `@The User` along with what its uses show, and the name is theirs.
+A use that comes up ten times or more for the same reason may earn a place of its own, as a `@Concept` or as an `@Mdai Heading` of one. It is offered to `@The User` along with what its uses show, and the name is theirs.
 
 ### `@Example Block`
 
-When "instruction book" is written again and again, it points to a `@<Manual>` that nobody has made. In `@<Book as a System Term>`, "writing" is watched, and when "how long the writing process took" is written again and again, it may be `@<Book> - <Writing Process Time>`.
+When “instruction book” keeps coming up, the shop may need a `@<Manual>` of its own. When the shop tracks how long a book took to write, the figures might belong under `@<Book> - <Writing Time>`.

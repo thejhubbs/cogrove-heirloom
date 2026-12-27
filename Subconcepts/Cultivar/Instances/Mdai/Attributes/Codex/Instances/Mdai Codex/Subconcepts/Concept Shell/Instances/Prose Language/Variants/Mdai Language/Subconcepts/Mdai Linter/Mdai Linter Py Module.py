@@ -4,7 +4,6 @@ import concept_py_module
 import concept_reference_py_module
 import concept_shell_py_module
 import mdai_file_py_module
-import system_term_py_module
 
 
 # `@Mdai Linter Py Module Wrapper`: the `@Cultivar - Ecosystem`
@@ -12,29 +11,6 @@ import system_term_py_module
 # `MdaiResolutionContext`, per-file `doc.lint(context=...)` on `.mdai`,
 # then each backtick `@Concept Reference` in each `@Comment` and non-test string,
 # then `@Mdai Linter Standard - Ecosystem Rules`.
-
-
-def _system_term_findings(
-	system_probe_record: dict,
-	*,
-	document: mdai_file_py_module.MdaiFile,
-) -> list[dict]:
-	if (
-		system_probe_record.get("parent_concept") != "System Term"
-		or system_probe_record.get("concept_kind") != "instance"
-		or system_probe_record.get("facet") != "promise_facet"
-	):
-		return []
-	return [
-		{
-			"code": "system-term-word-misplaced",
-			"severity": "error",
-			"message": problem,
-			"start_line": 1,
-			"end_line": 1,
-		}
-		for problem in system_term_py_module.read_system_term(document).problems
-	]
 
 
 def _finding_to_dict(finding: mdai_file_py_module.MdaiFinding) -> dict:
@@ -125,8 +101,6 @@ def lint_ecosystem(files: CheckedFiles | None = None) -> dict:
 				_finding_to_dict(finding)
 				for finding in document.lint(context=context)
 			]
-			if not (document.no_lint or document.no_lint_concept_reference):
-				findings.extend(_system_term_findings(system_probe_record, document=document))
 		except Exception as exc:
 			findings = [{
 				"code": "lint-crash",

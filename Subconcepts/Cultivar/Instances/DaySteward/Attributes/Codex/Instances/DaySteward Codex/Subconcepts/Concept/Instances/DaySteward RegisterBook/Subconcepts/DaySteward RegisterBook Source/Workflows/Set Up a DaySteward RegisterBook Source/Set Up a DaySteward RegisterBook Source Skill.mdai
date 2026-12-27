@@ -48,7 +48,7 @@ Work with `@The User` to set up the source so `@DaySteward` can read it unattend
 
 ### Find Its `@Artifact`
 
-Find existing sources, rules and accounts with `@Artifact History Py Script Wrapper - Read Invocation`. Use the same private commit for the list and the files it names. Before changing a file, including creating one, use `@Artifact History Py Script Wrapper - Check Invocation`. Leave another author’s draft alone and report the path.
+Find existing sources, rules and accounts with `@Artifact History Py Script Wrapper - Read Invocation`. Use the same commit for the list and the files it names. Before changing a file, including creating one, use `@Artifact History Py Script Wrapper - Check Invocation`. Leave another author’s draft alone and report the path.
 
 For a source that already feeds the requested `@DaySteward RegisterBook`, keep the source `@Artifact` and its Sync State. Refine its preferences with `@The User`. When linking an old source, follow `@DaySteward Connector Source - Setup - Direct Connectors`. If the same place already feeds another `@DaySteward RegisterBook`, use the existing connection and set up a new source for the requested `@DaySteward RegisterBook`.
 
@@ -64,7 +64,7 @@ If no `@Variant` can read the source, explain why and offer an alternative. A pu
 
 ### Connect It
 
-Follow the setup instructions in the `@Promise Facet` for the chosen `@Variant`. For a `@DaySteward Connector Source`, follow `@DaySteward Connector Source - Setup`. Ask which account `@The User` means. Reuse the matching account or create one from the corresponding `@File Template`. A provider can serve several accounts. Verify the sign-in without reading content. Keep the identity in the private account, the provider’s instructions in its `@Instance` and the preferences in the source.
+Follow the setup instructions in the `@Promise Facet` for the chosen `@Variant`. For a `@DaySteward Connector Source`, follow `@DaySteward Connector Source - Setup`. Use the account named in the source. Where the choice is open, ask which account `@The User` means. Reuse the matching account or create one from the corresponding `@File Template`. A provider can serve several accounts. Verify the sign-in without reading content. Keep the identity in the account `@Artifact`, the provider’s instructions in its `@Instance` and the preferences in the source.
 
 If signing in requires a new `@AI Session`, follow `### Commit the Choices` for the declarations already complete and stop here. The next run of this `@Skill` can resume from those declarations. Signing in may require a new `@AI Session` when a connector was enabled after the current `@AI Session` began.
 
@@ -90,9 +90,9 @@ For messages, ask `@The User` whether the first read should include the source�
 
 When the first read will need a dispatch, settle any missing `@Coding Agent Harness - Declaration of Use - Default` with `@The User` before committing.
 
-Before submitting a changed file, verify it still holds just what this setup wrote. Use `@Commit a Writeset Py Script Wrapper` to submit the changed declarations for the source, the linked account, the book and the harness together. Keep private names out of the message. Leave `@Env File` out of the submission.
+Before submitting a changed file, verify it still holds just what this setup wrote. Use `@Commit a Writeset Py Script Wrapper` to submit the changed declarations for the source, the linked account, the book and the harness together. Keep account and source names out of the message. Leave `@Env File` out of the submission.
 
-For each submission, check that `artifact_history.paths` accounts for every submitted file and `artifact_history.committed` gives a private commit. If the save fails or you cannot confirm it, stop before opening or dispatching a read. Name the paths still to commit and why. In a `@Work Grove` leave the choices for retirement and run the first read in the `@Grove - Primary` once the choices take effect there.
+For each submission, check that `artifact_history.paths` accounts for every submitted file and `artifact_history.committed` gives a commit in `@Artifact History`. If the save fails or you cannot confirm it, stop before opening or dispatching a read. Name the paths still to commit and why. In a `@Work Grove` leave the choices for retirement and run the first read in the `@Grove - Primary` once the choices take effect there.
 
 ### Run the First Read
 
@@ -106,7 +106,7 @@ For every other first read, take the committed default that `@Coding Agent Harne
 
 If the dispatched `@Agent` cannot verify the account or finish the read, use `--error` unless the failure was already saved. Preserve the last successful read. Tell `@The User` which harness tried the read and why it failed. End here.
 
-Write each matter and note from the reply as described in `@DaySteward Correspondence Matter - Writing` and `@DaySteward Note - Writing`. Commit the matters and notes you wrote and verify the private save as in `### Commit the Choices` before advancing the read. To close the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--read` and the JSON from the reply. Correct any obvious mistake in JSON that `--read` rejects. If `--read` rejects the JSON and you see no obvious mistake, use `--error` to mark the read as failed.
+Write each matter and note from the reply as described in `@DaySteward Correspondence Matter - Writing` and `@DaySteward Note - Writing`. Commit the matters and notes you wrote and verify the commit as in `### Commit the Choices` before advancing the read. To close the read, `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--read` and the JSON from the reply. Correct any obvious mistake in JSON that `--read` rejects. If `--read` rejects the JSON and you see no obvious mistake, use `--error` to mark the read as failed.
 
 Show `@The User` what the first read brought in and adjust the preferences together if the read brought in too much or too little. Commit the agreed changes as in `### Commit the Choices`.
 

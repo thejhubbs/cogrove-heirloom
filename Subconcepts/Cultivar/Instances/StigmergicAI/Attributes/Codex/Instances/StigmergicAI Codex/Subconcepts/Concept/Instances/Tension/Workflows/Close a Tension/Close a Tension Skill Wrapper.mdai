@@ -1,0 +1,40 @@
+# Close a Tension Skill Wrapper
+
+Review the work after implementation or check whether a card can be retired.
+
+---
+
+## Use
+
+```
+`@Close a Tension Skill`
+`@Tension`: <Tension>
+```
+
+---
+
+## Arguments Table
+
+### `@Tension`
+
+#### Description
+
+The card to consider for closure, including a child at any depth.
+
+#### Required
+
+#### Values
+
+The name of one card, its `@Concept Reference` or its path.
+
+---
+
+## Outcome
+
+An `@AI Chat - Recap` of whether the card was closed and why.
+
+---
+
+## `@Promise`
+
+The card will be removed only if a fresh review finds its concern settled. Unfinished work will still be reachable.

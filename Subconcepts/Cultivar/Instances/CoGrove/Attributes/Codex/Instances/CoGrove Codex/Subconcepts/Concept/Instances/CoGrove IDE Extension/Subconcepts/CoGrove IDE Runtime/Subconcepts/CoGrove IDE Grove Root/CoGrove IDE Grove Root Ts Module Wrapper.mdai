@@ -202,7 +202,7 @@ vscode.Event<GroveRoot>
 
 One folder’s `discovery` (`CultivarDiscovery`), its `lifecycle` (`BuildLifecycle<ProbePayload>`) and its `index` (`ConceptIndex`) serve features that follow saved names. `results` (`GateResults`) holds the current versions and the runs that match them. `running` (`GateTier[]`) names the tiers in flight in this window.
 
-The root polls for commits and results independently of index builds. A new shared commit or private snapshot requests the fast tier. Each tier can have one run in flight and one more queued.
+The root polls for commits and results independently of index builds. A new shared commit or `@Artifact` snapshot requests the fast tier. Each tier can have one run in flight and one more queued.
 
 ### runGate
 

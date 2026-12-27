@@ -19,31 +19,35 @@ Notes: <Notes>
 
 #### Description
 
-The `@New Cultivar Form` of a `@Cultivar` already begun. It shows how far the work got, and you go on from there.
+The card that brought the need to light, or a draft to draw on.
 
 #### Values
 
-Any `@Instance` of `@New Cultivar Form`.
+A `@Tension` or a `@New Cultivar Form`.
 
 #### Default
 
-A new `@New Cultivar Form`.
+Start from Notes.
 
 ### Name
 
 #### Description
 
-A working name. It names the `@New Cultivar Form` until `### Lock in the Name` settles it.
+A name to test against the purpose of the `@Cultivar`.
 
 #### Values
 
-A name that keeps `@Cultivar Standard - Naming Convention`, which becomes the `@Cultivar - Name`.
+A working name under `@Cultivar Standard - Naming Convention`.
+
+#### Default
+
+Settle a name with `@The User`.
 
 ### Notes
 
 #### Description
 
-The idea and what it is for, with whatever exists of it already: draft folders, and each `@Concept` or `@Workflow` already named. It is where `@The User` starts, and each part of it is placed in the form or cut with them.
+What `@The User` wants to do, what they have settled and anything they have already worked out.
 
 #### Values
 
@@ -53,66 +57,44 @@ Prose.
 
 ## Goal
 
-With `@The User`, turn an idea into a built `@Cultivar` that does what they mean it for, testing it while it is still cheap to change, and building only what is worth building.
+Give the new `@Cultivar` its first `@Promise` and leave the work of keeping it on a `@Tension`.
 
 ---
 
 ## Preparation
 
-### Learn What a `@Cultivar` Asks
-
-Read `@Cultivar`, `@Cultivar Standard`, `@Cultivar Filesystem Template`, `@Charter`, `@Horizon` and `@Horizon Standard`. Read `@New Cultivar Form`, `@New Cultivar Form Standard` and `@New Cultivar Form File Template`. Go on when you could say what earns a `@Cultivar` its place, and where each part of a form lands once it is built.
-
-### Learn Where It Stands
-
-Read the Existing `@Instance` where there is one, and what Notes point to. An earlier `@AI Session` committed the form after each pass, so it holds all that was settled.
+Start with the need behind the request. Read any card or draft that came with it. What would someone rely on this `@Cultivar` for?
 
 ---
 
 ## The Steps
 
-### Learn What the Package Is For
+### Find Where the Need Belongs
 
-Start with what `@The User` has already told you. If the purpose is unclear, ask what they want to be able to do with this `@Cultivar`. Offer to put the direction in a `@Charter` while you settle what the `@Cultivar` promises.
+Apply `@Cultivar Standard - New Cultivar Threshold`. If the work belongs in an existing `@Cultivar`, show where, use `@Create a Tension Skill` for any gap that remains and stop.
 
-### Test the Idea
+Settle the purpose and name with `@The User`. Use `@Review a Concept Name Skill` before proposing a name. If either choice has to wait, use `@Create a Tension Skill` to keep the question open and stop here.
 
-Gather each `@New Cultivar Form - Use Case`, then the products, libraries and services outside the `@Grove` that already serve them, and answer `@Cultivar Standard - New Cultivar Threshold` against both. Where the idea belongs to a `@Cultivar` that stands, say so, and make nothing. Where it is too big to build at once, `@Grove Narrative - Stories - A Big Idea` shows how to say that.
+### Start the `@Cultivar`
 
-### Plan It
+Follow `@Cultivar Filesystem Template`. Write the `@Promise Facet`, an empty `@Codex` and a `@Charter` if `@The User` wants one. Apply `@Heirloom - Provides a Tag Hook`.
 
-Once a working name exists, open the `@New Cultivar Form` per `@New Cultivar Form - Name`, and write down the purpose first. Where `@The User` wants a `@Charter`, develop the `@Horizon`s with them from their notes. Fill the form in passes, each held to `@New Cultivar Form Standard`. `@Commit a Writeset` after each pass, so that an `@AI Session` can end at any of them.
+Use `@Create a Tension Skill` to put the gap between the `@Promise` and what works today on the card. Keep the card that led here when it holds the same question. Name the new `@Cultivar` on it and give the next reader a case to try.
 
-Walk each `@New Cultivar Form - User Story` through the Folder Layout and the Design. Test each outside system as `@New Cultivar Form Standard - Outside Interfaces` asks. An `@External System Wrapper` in the Folder Layout keeps what is particular to an outside system out of the rest of the Design.
+Use a `@New Cultivar Form` if it helps to think ahead. Leave implementation to later passes of `@Review a Tension Skill`.
 
-Planning is done when a review of the whole form as `@The Architect`, against `@The System` and the code, changes nothing, and Open Questions is empty. Cut as readily as you add (`@New Cultivar Form - Scope`).
-
-### Lock in the Name
-
-`@Review a Concept Name Skill` tests each name before you propose it, and `@The User` settles it. Move the form with `@Move Files` where it differs from the working name.
-
-### Land the Prerequisites
-
-Land each `@New Cultivar Form - Prerequisite` in the `@Cultivar` it changes, through its Work, until its Checks pass.
-
-### Build It
-
-Review the whole form as `@The Architect` once more, against `@The System` as the Prerequisites left it, held to the bar of the planning review.
-
-Scaffold the `@Cultivar` per `@Cultivar Filesystem Template`. Once you commit the `@Promise Facet`, `@Prepare an Agent` includes its `@Mdai Definition`. Land each section of the form where its slot in `@New Cultivar Form File Template` says. Build first what `@Horizon - Minimum Working State` needs. Each `@Concept` built is a place an `@AI Session` can end.
-
-Once every section has landed, delete the form, and run `@Run a Quality Gate Pass Skill`.
+Commit the new `@Cultivar` and the card together and run `@Run a Quality Gate Pass Skill` over your changes.
 
 ---
 
 ## Completeness Condition
 
-The `@Cultivar` stands in the `@Cultivar - Ecosystem`, with the `@Promise` `@The User` settled on in its `@Promise Facet` and a `@Charter` if they chose one. Each `@Concept` that `@Horizon - Minimum Working State` needs is built and works, and each outside system it relies on was tested before anything depended on it. Each Prerequisite landed in the `@Cultivar` it changed. Nothing was built that could be adopted from outside the `@Grove`, and nothing was built that the planning review would cut.
-
-The form is gone, and each thing it held landed where its slot says, went to a `@Backlog Item`, or was cut with `@The User`. The `@Quality Gate` passes, and the `@AI Chat - Response` names each `@Backlog Item` the form left. Where the work stopped early, the committed form holds everything settled so far.
+The new `@Cultivar` has a purpose of its own and an empty `@Codex`. A reader can find the open `@Tension` from the `@Cultivar` and tell who needs what, which choices stand and how to tell whether the work helps.
 
 ---
 
 ## Returns
 
 `@AI Chat - Response`
+
+Say where the work belongs, name any card and say what is still open.

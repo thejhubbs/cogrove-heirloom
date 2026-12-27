@@ -90,7 +90,7 @@ Settle the new `@Grove - Name` with them. Check the folder and hostname under `@
 
 `pycli create_a_grove_py_script "<Groves>/<Name>" --source "<Source>"`, where `<Source>` is the folder or the link they chose. It refuses while a folder it plants from has uncommitted work (`@Create a Grove - Steps - Clean Source`).
 
-Once planted, replace the source's `@Promise Facet` with the draft under the new name. If they chose a `@Grove Charter`, write the draft under the new name in place of any inherited one. Otherwise remove the inherited `@Grove Charter` if present. Give each file its own title and path in `@Grove - Assets Table` as `@Grove Standard - Named Files` says. Remove the Application Charter row where there is no `@Charter`.
+Once planted, replace the source's `@Promise Facet` with the draft under the new name. If they chose a `@Grove Charter`, write the draft under the new name in place of any inherited one. Otherwise remove the inherited `@Grove Charter` if present. Give each file its name and title under `@Grove Standard - Named Files`.
 
 Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit a Writeset` all of it in the new `@Grove`, through `pycli -C <new grove>`.
 

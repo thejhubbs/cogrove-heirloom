@@ -1,0 +1,73 @@
+# What a Grove Can Carry Directly
+
+When does an application need a `@Workflow` or executable of its own at the `@Folder - Root`?
+
+---
+
+## Overview
+
+### Researched Status
+
+Direct and packaged cases tested
+
+### Understanding Status
+
+Limits understood, need unproven
+
+### Plan Status
+
+Observe independent use
+
+### Work Status
+
+Deferred to `@Grove Maturity - Beta`
+
+### Status Holds Until
+
+`@The User` agreed to wait. The examples worked with a `@Skill` on the application or a `@Cultivar` made for it. At Beta, watch someone choose where to put a procedure without guidance. Revisit sooner if a real task fits neither place.
+
+---
+
+## Missing `@Promise`
+
+When a `@Facet` earns its place on the application, its author can use it there as on any other `@Concept`.
+
+### Decision
+
+`@The User` sees the `@Orchard` as the outermost `@Concept` and each `@Grove` as a `@Concept` in its own right. Examine each use of `Cultivar/Instances`. That boundary finds peer packages but can hide an application declaration. A workaround for running a root `@Py Module` needs a concrete use.
+
+---
+
+## Truths
+
+### The Application Has Files of Its Own
+
+Under `@Grove Standard - Named Files`, Recipe Book can declare requirements in its `@Promise Facet` or `@Grove Charter`, supply `@GroveDb Seed Data` and keep an `@Artifact` in its own `Artifacts/`.
+
+### Packages Can Travel Independently
+
+A `@Cron Schedule` on Recipe Book ordered two recipe cards from Kitchen. For one per guest, an `@Agent` following `Recipe Book Skill.mdai` passed Banquet's guest count to Kitchen. Neither package needed the other. `@What Is a Grove` asks what travels when planting another book.
+
+---
+
+## The Collision
+
+Under `Workflows/Serve Supper/` at the root, `Serve Supper Skill` opened by name. Its programmatic name failed and `@System Probe` found three files without an owner. In Suppers, a `@Cultivar` for this book, all three resolved.
+
+What would an author gain by putting Serve Supper directly on Recipe Book?
+
+---
+
+## Checks
+
+### Can the Tool Run It?
+
+`@Py Module - Resolver` starts inside packages. `@Py CLI Py Module Wrapper - discover_py_cli_commands` searches wrappers separately and expects the enclosing folder's name. The running copy's folder is named for the commit.
+
+In a trial that admitted root source files, all eight fast checks passed. Default pytest discovery skipped the test. Running it by name gave `ModuleNotFoundError`. Check the `@Ts Module - Resolver` map and Vitest discovery separately.
+
+### Who Keeps the Draft?
+
+In a trial with a wider probe and name index, Serve Supper had the right parent, Recipe Book, even in a `@Work Grove` called `pocket`. `@Rename a Concept` still refused the child. `@Stub Artifacts` refused its setting. `@Retire a Work Grove` missed the only draft under `Workflows/Serve Supper/Artifacts/`. We stopped before removal.
+
+The notes beside this card at `addfe99d` give the search checklist. The full survey of 24 files and the trials are at `cd198d6b`.

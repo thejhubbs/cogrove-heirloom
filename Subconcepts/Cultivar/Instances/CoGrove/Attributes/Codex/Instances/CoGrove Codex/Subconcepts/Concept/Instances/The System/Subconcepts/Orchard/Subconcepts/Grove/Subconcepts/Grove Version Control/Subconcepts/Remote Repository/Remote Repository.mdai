@@ -16,7 +16,9 @@ A `@Grove` gets a new `@Remote Repository` only when `@The User` asks for one.
 
 A `@Remote Repository` backs up the tracked work of the `@Grove` that has landed, along with each incoming `@Staging Changeset`. It holds the `@Main Branch`, the `@Staging Branch` and the `@Version Control - Tag` of each `@Release`.
 
-The `@Grove` ignores each `@Artifact`, so `@Artifact History` keeps it on the `@Machine` and the `@Remote Repository` never receives it. Under `@Dev Branch - Private to One Clone`, the `@Dev Branch` stays in its clone. Until it lands, work on the `@Dev Branch` lives on just one `@Machine`.
+A push to the `@Remote Repository` carries only the shared history. Back up `@Artifact History` separately to keep the settings too.
+
+Under `@Dev Branch - Private to One Clone`, the `@Dev Branch` stays in its clone. Until it lands, work on the `@Dev Branch` lives on just one `@Machine`.
 
 ---
 

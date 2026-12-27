@@ -1,3 +1,4 @@
+import concept_reference_py_module
 import mdai_gate_py_module
 import quality_gate_py_module
 
@@ -27,19 +28,36 @@ def test_each_finding_of_a_file_keeps_its_place_code_and_severity() -> None:
 	]
 
 
-def test_a_stem_collision_is_shown_on_each_file_that_shares_the_stem() -> None:
-	payload = _payload(stem_collisions={"Book": {"Store": ["Store/Book.mdai"], "Shelf": ["Shelf/Book.mdai"]}})
-	findings = mdai_gate_py_module._findings(payload)
-	assert [(finding.path, finding.code) for finding in findings] == [
-		("Store/Book.mdai", "ecosystem-stem-collision"),
-		("Shelf/Book.mdai", "ecosystem-stem-collision"),
+def test_the_gate_names_every_claim_even_without_a_reference_or_an_enclosing_cultivar() -> None:
+	records = [
+		{"path": "Store/Book.mdai", "facet": "promise_facet", "cultivar": "Store"},
+		{"path": "Book.mdai", "facet": "promise_facet", "cultivar": None},
+		{"path": "Book Charter.mdai", "facet": "charter", "cultivar": None},
+		{"path": "Store/Book Charter.mdai", "facet": "promise_facet", "cultivar": "Store"},
+		{"path": "Store/Other/Book.mdai", "facet": "promise_facet", "cultivar": "Store"},
+		{"path": "Shelf/Book.mdai", "facet": "promise_facet", "cultivar": "Shelf"},
+		{"path": "Store/package.json", "facet": "asset", "cultivar": "Store"},
+		{"path": "package.json", "facet": "asset", "cultivar": None},
 	]
-	assert findings[0].message.startswith('Stem "Book" is shared by 2 files')
+	expected = {
+		"Book": ["Book.mdai", "Shelf/Book.mdai", "Store/Book.mdai", "Store/Other/Book.mdai"],
+		"Book Charter": ["Book Charter.mdai", "Store/Book Charter.mdai"],
+	}
+	for order in (records, records[::-1]):
+		collisions = concept_reference_py_module.stem_collisions(order)
+		assert collisions == expected
+		findings = mdai_gate_py_module._findings(_payload(stem_collisions=collisions))
+		assert [(finding.path, finding.code) for finding in findings] == [
+			(path, "ecosystem-stem-collision") for paths in expected.values() for path in paths
+		]
+		for finding in findings:
+			paths = next(paths for paths in expected.values() if finding.path in paths)
+			assert all(path in finding.message for path in paths)
 
 
 def test_a_hyphenated_stem_and_each_graph_and_shell_problem_name_their_files() -> None:
 	payload = _payload(
-		hyphenated_stems={"Book-End": {"Store": ["Store/Book-End.mdai"]}},
+		hyphenated_stems={"Book-End": ["Store/Book-End.mdai"]},
 		concept_graph_problems=[{"sentence": "declared twice", "paths": ["Store/Shelf.mdai"]}],
 		concept_shell_problems=[{"sentence": "missing `@Promise Facet`", "paths": ["Store/Cart.mdai"]}],
 	)
@@ -52,3 +70,15 @@ def test_a_hyphenated_stem_and_each_graph_and_shell_problem_name_their_files() -
 
 def test_the_linter_is_fast() -> None:
 	assert [(check.name, check.tier) for check in mdai_gate_py_module.checks()] == [("Mdai Linter", "fast")]
+
+
+def test_a_hyphenated_name_is_reported_for_each_promise_facet() -> None:
+	records = [
+		{"path": "Store/Book-End.mdai", "facet": "promise_facet", "cultivar": "Store"},
+		{"path": "Book-End.mdai", "facet": "promise_facet", "cultivar": None},
+		{"path": "Book-End Charter.mdai", "facet": "charter", "cultivar": None},
+		{"path": "Book.mdai", "facet": "promise_facet", "cultivar": "Shelf"},
+	]
+	assert concept_reference_py_module.hyphenated_stems(records) == {
+		"Book-End": ["Book-End.mdai", "Store/Book-End.mdai"],
+	}

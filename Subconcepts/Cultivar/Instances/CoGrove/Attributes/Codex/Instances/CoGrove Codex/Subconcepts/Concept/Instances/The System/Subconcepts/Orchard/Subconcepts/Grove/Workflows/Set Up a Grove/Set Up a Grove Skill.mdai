@@ -28,7 +28,9 @@ Use `@Heading Hook Py Script Wrapper` to collect the sections for `@Set Up a Gro
 
 ### Settle the Choices
 
-Work through the sections with `@The User`. Ask for the information each needs and explain what each choice means. Save each section's Final Check for the end.
+Work from the choices already in effect. Read them through `@Artifact History Py Script Wrapper - Read Invocation`. Keep a filled choice unless `@The User` changes it or the choice needs a decision here. Explain and ask for what is still missing. Save each section's Final Check for the end.
+
+Check what the installations at this path still need. Naming an account leaves the sign-in to the connector. Naming a key in `@Env File` leaves its value to `@The User`. Apply `@AI Risk Acceptance - Acceptance - Reach` to the work here.
 
 Begin with `@Coding Agent Harness - Takes Part in Grove Setup` so any later step that needs a first read can use the harness that will run unattended.
 

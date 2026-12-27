@@ -68,4 +68,4 @@ Promise<ResolveResult>
 
 ## ResolveResult
 
-What `resolveConceptReference` found, by `kind`: `unresolved-concept` when no file has the stem, `concept` for a `@Concept Reference` that names no `@Mdai Heading`, `mdai-heading` with its `mdaiHeadingHit`, `mdai-heading-not-found` with the `mdaiHeading` it looked for and, when one segment failed, its index as `failedSegment`, and `mdai-heading-ambiguous` with the `mdaiHeading` it looked for when a segment matches more than one. Every kind carries the `conceptReference`, and every kind but the first the `systemProbeRecord` and a `location`.
+What `resolveConceptReference` found, by `kind`: `unresolved-concept` when the stem is absent or shared, `concept` for a `@Concept Reference` that names no `@Mdai Heading`, `mdai-heading` with its `mdaiHeadingHit`, `mdai-heading-not-found` with the `mdaiHeading` it looked for and, when one segment failed, its index as `failedSegment`, and `mdai-heading-ambiguous` with the `mdaiHeading` it looked for when a segment matches more than one. Every kind carries the `conceptReference`, and every kind but the first the `systemProbeRecord` and a `location`.

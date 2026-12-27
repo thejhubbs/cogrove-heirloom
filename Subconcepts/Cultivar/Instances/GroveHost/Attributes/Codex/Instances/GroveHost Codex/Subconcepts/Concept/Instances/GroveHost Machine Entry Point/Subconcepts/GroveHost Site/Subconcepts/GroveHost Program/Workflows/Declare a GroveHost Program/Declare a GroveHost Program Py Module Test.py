@@ -94,7 +94,7 @@ def test_a_grove_whose_private_history_cannot_be_read_stops_no_other(machine: _M
 	_break_history(machine.guest_book)
 	assert machine.declare("Sandbox", service="serve_sandbox_py_service")["port"] == 18100
 	assert grovehost_program_py_module.declared_grovehost_program(machine.sandbox)["port"] == 18100
-	with pytest.raises(RuntimeError, match="Could not read the private history"):
+	with pytest.raises(RuntimeError, match="Could not read the separate history"):
 		machine.declare("Guest Book", arguments=["--book", "Guest Book"])
 	assert declaration.read_bytes() == written
 

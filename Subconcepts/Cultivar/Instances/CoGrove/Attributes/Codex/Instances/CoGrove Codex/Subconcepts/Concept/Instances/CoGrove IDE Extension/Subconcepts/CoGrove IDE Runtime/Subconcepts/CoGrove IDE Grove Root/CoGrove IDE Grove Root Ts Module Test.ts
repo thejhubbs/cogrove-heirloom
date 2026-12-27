@@ -8,6 +8,7 @@ import type { ProbePayload } from "system_probe_ts_module";
 
 const editor = vi.hoisted(() => ({
 	save: vi.fn(),
+	pattern: vi.fn(),
 	folders: vi.fn(),
 	close: vi.fn(),
 	listen: () => ({ dispose: vi.fn() }),
@@ -19,7 +20,7 @@ vi.mock("vscode", () => ({
 		dispose = vi.fn();
 	},
 	Uri: { file: (fsPath: string) => ({ scheme: "file", fsPath }) },
-	RelativePattern: class {},
+	RelativePattern: editor.pattern,
 	workspace: {
 		workspaceFolders: [], textDocuments: [],
 		onDidSaveTextDocument: editor.save,
@@ -34,7 +35,7 @@ vi.mock("vscode", () => ({
 vi.mock("cultivar_ts_module", () => ({
 	findGroveFolderRoot: async () => "garden",
 	discoverCultivar: async () => ({ groveFolderRoot: "garden", cultivarRoots: new Map(), instancesRelative: "trees" }),
-	isInCultivarTree: () => true,
+	isInCultivarTree: (file: string) => file.startsWith("garden/trees/"),
 }));
 vi.mock("system_probe_ts_module", () => ({ runProbe: vi.fn() }));
 vi.mock("quality_gate_ts_module", async (original) => ({
@@ -87,6 +88,32 @@ describe("the open Grove", () => {
 		root?.runGate("full");
 		await tick();
 		expect(runQualityGate).toHaveBeenLastCalledWith("garden", expect.objectContaining({ tier: "full" }));
+	});
+
+	it("watches the application and rebuilds only for a save in this copy", async () => {
+		await keeper.rootForFolder("garden");
+		await tick();
+		expect(editor.pattern).toHaveBeenCalledWith(expect.objectContaining({ fsPath: "garden" }), "{*.mdai,* *.json,Artifacts/**,trees/**}");
+		const save = editor.save.mock.calls[0][0];
+		for (const fsPath of [
+			"other/Book.mdai", "garden/.cache/Book.mdai", "garden/README.md",
+			"other/Book Ingredients.json", "garden/.cache/Book Ingredients.json", "garden/package.json",
+			"other/Artifacts/Menu/Menu.mdai", "garden/.cache/artifact-snapshot/Artifacts/Menu/Menu.mdai",
+		]) {
+			save({ uri: { fsPath } });
+		}
+		await tick(700);
+		expect(runProbe).toHaveBeenCalledTimes(1);
+		save({ uri: { fsPath: "garden/Book Narrative.mdai" } });
+		await tick(700);
+		expect(runProbe).toHaveBeenCalledTimes(2);
+		save({ uri: { fsPath: "garden/Book Ingredients.json" } });
+		await tick(700);
+		expect(runProbe).toHaveBeenCalledTimes(3);
+		save({ uri: { fsPath: "garden/Artifacts/Menu/Menu.mdai" } });
+		await tick(700);
+		expect(runProbe).toHaveBeenCalledTimes(4);
+		expect(runQualityGate).toHaveBeenCalledTimes(1);
 	});
 
 	it("picks up a verdict from another window, clears it on a read failure and stops polling on disposal", async () => {

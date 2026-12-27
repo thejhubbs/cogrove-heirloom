@@ -22,7 +22,7 @@ The `@IDE` can read the open text as `@The User` types. Navigation follows saved
 
 ### The Same Answer an `@Agent` Gets
 
-For the same commit and private snapshot, the `@IDE` shows the verdict an `@Agent` gets from `@Quality Gate`. A finding marks the file only while the text matches the version checked.
+For the same commit and `@Artifact` snapshot, the `@IDE` shows the verdict an `@Agent` gets from `@Quality Gate`. A finding marks the file only while the text matches the version checked.
 
 ---
 

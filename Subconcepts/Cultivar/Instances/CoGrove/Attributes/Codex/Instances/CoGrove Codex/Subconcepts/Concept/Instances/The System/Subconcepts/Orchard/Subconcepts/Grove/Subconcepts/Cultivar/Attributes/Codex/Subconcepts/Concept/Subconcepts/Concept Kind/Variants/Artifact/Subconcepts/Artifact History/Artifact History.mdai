@@ -1,18 +1,14 @@
 # Artifact History
 
-A private `@Version Control Repository` that keeps every committed version of each `@Artifact` of a `@Grove - Primary`, and never leaves its `@Machine`.
-
----
-
-## Tracked for One `@Grove`
-
-The `@Version Control Repository` of the `@Grove` either tracks a file for everyone who receives the `@Grove`, or ignores it. `@Artifact History` tracks each `@Artifact` for the `@Grove - Primary` alone, so a bad edit to an `@Artifact` can be undone, and the notes of `@The User` that no source can rebuild are kept.
+The `@Version Control Repository` that tracks each `@Artifact` of a `@Grove - Primary`.
 
 ---
 
 ## Where It Lives
 
-`@Artifact History` uses `@Version Control Repository - Private History` for the files of the `@Grove - Primary`. A copy of the `@Grove` carries none of that history, even when `@Create a Grove` starts another `@Grove` from it.
+`@Artifact History` uses `@Version Control Repository - Separate History`. The repository lives in `.git/artifacts` in the `@Grove - Primary`. Its working files sit beside the work they govern.
+
+Cloning the `@Grove` alone leaves `@Artifact History` behind. So does `@Create a Grove`. Whoever receives a copy of `@Artifact History` can read earlier versions, even of files since deleted. To take the settings to another `@Machine`, follow `@Install a Grove Skill - Preparation - Bring the Settings`.
 
 ---
 
@@ -22,9 +18,9 @@ The `@Version Control Repository` of the `@Grove` either tracks a file for every
 
 ---
 
-## Keeps the Private Files
+## Commits Files to a Separate History
 
-`@Commit a Writeset - Provides a Heading Hook - Keeps the Private Files`
+`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`
 
 `@Artifact History` takes the `@Artifact` paths from the original submission and reports which ones it kept. On a failure the author can retry those paths alone. In a `@Work Grove` the report explains how the changes reach the primary folder.
 
@@ -38,7 +34,7 @@ Each `@Artifact` path in a writeset is committed to `@Artifact History` under th
 
 ### Through Its Writer
 
-An unattended writer checks the private files it needs. If a file has an uncommitted change, the writer leaves it alone and names it in the report. Each writer commits its own changes before another operation relies on them.
+An unattended writer checks each `@Artifact` file it needs. If a file has an uncommitted change, the writer leaves it alone and names it in the report. Each writer commits its own changes before another operation relies on them.
 
 ### One Commit, Its Own Paths
 
@@ -48,7 +44,7 @@ Each commit to `@Artifact History` takes only the paths it was given, so `@The U
 
 ## When a Change Takes Effect
 
-In the `@Grove - Primary`, an `@Artifact` takes effect when `@Artifact History` commits it. Each operation uses the names and contents of one private commit per `@Grove`. A missing file has no setting in that version. A failure to read the version is reported.
+In the `@Grove - Primary`, an `@Artifact` takes effect when `@Artifact History` commits it. Each operation uses the names and contents of one commit of `@Artifact History` per `@Grove`. A missing file has no setting in that version. A failure to read the version is reported.
 
 An `@Agent` following a setting uses `@Artifact History Py Script Wrapper - Read Invocation`.
 
@@ -56,7 +52,7 @@ An `@Agent` following a setting uses `@Artifact History Py Script Wrapper - Read
 
 ## A Restore
 
-Give the current path under `@Cultivar Filesystem Template` to see the history of a file or folder, even for commits that held the packages directly under the `@Grove` root.
+Give the current `@Grove - Path` under `@Artifact Standard - Naming Convention` to see the history of a file or folder, even for commits that held the packages directly under the `@Grove` root.
 
 An `@Artifact`, or one file of it, is restored from any commit of `@Artifact History` through `@Artifact History Py Script Wrapper`. A file the `@Artifact` gained since that commit is taken away with the rest. The restore is itself a commit of `@Artifact History`, so a restore is undone by restoring from the commit before it.
 
@@ -72,4 +68,4 @@ A `@Work Grove` reads the committed snapshot it received at planting. Its editab
 
 `@Delete a Grove - Provides a Heading Hook - Warns on Grove Deletion`
 
-Each `@Artifact` of the `@Grove` and every earlier version of it exist in its `@Folder` alone. Each file under an `Artifacts/` collector is one. What `@The User` wrote there themselves, such as their `@User Profile`, is what no source can rebuild.
+Deleting the `@Folder` removes the working files under `Artifacts/` and this copy of `@Artifact History`. A clone of the `@Grove` alone cannot recover a setting or an earlier version. Check which commits another copy of `@Artifact History` holds and which edits still exist only in the working files.

@@ -49,6 +49,8 @@ While the reviewer works, learn what is under review and what relies on it, and 
 
 A finding is a claim until you have held it against the files it is about. The problem and the solution offered for it are separate claims, and either can be right without the other.
 
+At this `@Grove Maturity`, what difference would it make to `@The User` if the work waited? Consider any aim they have for the next `@Landing` or `@Release`.
+
 Use `@Orchestrate a Review Digest - Judging a Review` to weigh what came back. Sort what you found to be true into `@Impact Buckets`.
 
 ### Settle the Fixes
@@ -65,7 +67,7 @@ Check what the reviewer changed as closely as you checked what it found.
 
 #### Carry Out What Was Agreed
 
-Whatever `@The User` agrees to can go to the reviewer, as the fixes did. What is too large for this `@AI Session` goes on a `@Backlog Item`, through `@Create a Backlog Item Skill`.
+Whatever `@The User` agrees to can go to the reviewer, as the fixes did. Use `@Create a Tension Skill` for any finding that remains unsettled, including work that will outlast this `@AI Session`.
 
 ---
 

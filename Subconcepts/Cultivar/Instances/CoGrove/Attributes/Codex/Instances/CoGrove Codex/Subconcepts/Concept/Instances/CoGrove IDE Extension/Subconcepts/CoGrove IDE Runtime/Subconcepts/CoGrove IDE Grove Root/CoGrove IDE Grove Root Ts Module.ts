@@ -150,8 +150,12 @@ export class RootKeeper implements GroveRoots, vscode.Disposable {
 	}
 
 	private noteSave(document: vscode.TextDocument): void {
+		const file = document.uri.fsPath;
+		const name = path.basename(file);
+		const namedFile = name.endsWith(".mdai") || (name.endsWith(".json") && name.includes(" "));
 		for (const root of this.live) {
-			if (isInCultivarTree(document.uri.fsPath, root.discovery)) {
+			const relative = path.relative(root.discovery.groveFolderRoot, file);
+			if ((relative === name && namedFile) || relative.startsWith("Artifacts" + path.sep) || isInCultivarTree(file, root.discovery)) {
 				root.trigger(document.uri, { source: "save" });
 			}
 		}
@@ -396,7 +400,7 @@ class LiveRoot implements GroveRoot, vscode.Disposable {
 // no watch of its own inside that `@Work Grove`, which on Windows could hold the
 // folder open against its removal.
 function watchPattern({ groveFolderRoot, instancesRelative }: CultivarDiscovery): vscode.RelativePattern {
-	const watchGlob = `${instancesRelative}/**`;
+	const watchGlob = `{*.mdai,* *.json,Artifacts/**,${instancesRelative}/**}`;
 	const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(groveFolderRoot));
 	if (folder === undefined) {
 		return new vscode.RelativePattern(vscode.Uri.file(groveFolderRoot), watchGlob);

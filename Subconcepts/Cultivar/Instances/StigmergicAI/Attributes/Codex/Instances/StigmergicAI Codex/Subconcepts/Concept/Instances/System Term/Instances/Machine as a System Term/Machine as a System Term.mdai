@@ -14,6 +14,8 @@ The computer on which work takes place, whether nearby or reached over a network
 
 `Use the time on the local machine.` A program on a `@Remote Machine` reads the server clock as local time. `@Machine - Local` means the computer `@The User` sits at, which can be hours ahead. `@Cron Schedule - Time Zone` settles the choice by naming the clock of the `@Machine` running `@GroveCron Tick`.
 
+“Machine-readable” describes the format. A reader needs to know which computer reads it only when that changes the work.
+
 ---
 
 ## `@Concept`s
@@ -23,23 +25,3 @@ The computer on which work takes place, whether nearby or reached over a network
 `@Remote Machine`, where it is one `@The User` reaches over the network, which runs with no one logged in.
 `@Machine - Time`, where it is the wall clock of the `@Machine`.
 `@Operating System`, where it is what a `@Machine` runs under everything else.
-
----
-
-## Allows
-
-"machine-readable"
-
----
-
-## Watches
-
-"computer"
-
-The definition of `@Machine` is claimed: it says what the word means.
-
----
-
-## Forbids
-
-"machine"

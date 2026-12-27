@@ -16,7 +16,7 @@ Return the matching `@System Probe - Record`s or read the same selection by file
 
 The probe takes names, contents and the graph of `@Concept Py Module Wrapper - facet_chains` from the same view of the `@Grove`.
 
-Each asset a `@Promise Facet` declares in its `@Asset - Assets Table Section` classifies the matching walked file as `facet: asset`; a declared path with no file, or one another `@Promise Facet` already claims, flags that `@Promise Facet`. Each `@System Probe - Root File` takes the `@Cultivar` of what claims it, and one that nothing claims carries `structural_error` with a null `cultivar`.
+Each asset a `@Promise Facet` declares in its `@Asset - Assets Table Section` classifies the matching walked file as `facet: asset`. A declared path with no file, or one another `@Promise Facet` already claims, flags that `@Promise Facet`. Each file named for the application under `@System Probe - Root File` follows the same `@Facet` rules as a file inside a `@Cultivar`. A file with no owner carries `structural_error`.
 
 ### Use
 
@@ -182,13 +182,13 @@ The filters the caller chose.
 
 #### system_probe_records
 
-Each `@System Probe - Record` the filters keep, sorted by `cultivar`, then `path`, with an unclaimed `@System Probe - Root File` first. Each is one classified file.
+Each `@System Probe - Record` the filters keep, sorted by `cultivar`, then `path`, with files outside every `@Cultivar` first. Each is one classified file.
 
 A file that cannot be classified carries `structural_error` with every classification field null. A classified `@Promise Facet` whose `@Asset - Assets Table Section` is ambiguous, holds a row that gives no path, or names a missing file keeps its classification and also carries `structural_error`.
 
 ##### cultivar
 
-The owning `@Cultivar - Name`, or null for a `@System Probe - Root File` that nothing claims.
+The owning `@Cultivar - Name`, or null for the application's own files, its `@Artifact`s and unclaimed files at the root.
 
 ##### path
 
@@ -291,7 +291,7 @@ None
 
 ##### Description
 
-Use these private paths and bytes with `files`, or with the shared files on disk when supplied alone. Pass an empty dictionary to exclude every `@Artifact`. By default a committed scan reads `@Artifact History` and a scan on disk reads the copies in the folder.
+Use these `@Artifact` paths and bytes with `files`, or with the shared files on disk when supplied alone. Pass an empty dictionary to exclude every `@Artifact`. By default a committed scan reads `@Artifact History` and a scan on disk reads the copies in the folder.
 
 An unreadable committed `.mdai` file in a `@Cultivar` keeps its classification with a `structural_error` naming the file. A walk of the working folder skips unreadable files.
 

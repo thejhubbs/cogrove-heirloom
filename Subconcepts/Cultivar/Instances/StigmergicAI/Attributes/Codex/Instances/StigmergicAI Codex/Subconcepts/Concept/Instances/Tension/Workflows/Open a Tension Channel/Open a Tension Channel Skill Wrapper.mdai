@@ -1,0 +1,40 @@
+# Open a Tension Channel Skill Wrapper
+
+Bring a request when you know what you want to do and are unsure where to start.
+
+---
+
+## Use
+
+```
+`@Open a Tension Channel Skill`
+Request: <Request>
+```
+
+---
+
+## Arguments Table
+
+### Request
+
+#### Description
+
+What you want to do, in your own words.
+
+#### Required
+
+#### Values
+
+Prose.
+
+---
+
+## Outcome
+
+An `@AI Chat - Response` about where the request leads and any `@Tension` it opened or advanced.
+
+---
+
+## `@Promise`
+
+The request will be taken up where the work belongs. Any suggestion about how to meet it will be kept open until the choice is made.

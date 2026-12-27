@@ -10,11 +10,13 @@ A move commits each tracked file it moves or rewrites. Before the first move, `@
 
 ---
 
-## Keeps Private Files Private
+## Keeps an `@Artifact` Out of Shared History
 
-In the `@Grove - Primary`, `@Artifact History` keeps both sides of a private move and every private file the move rewrites. In a `@Work Grove`, each private copy is the work done there, edited or not, so a move carries it along and `@Retire a Work Grove` settles the result in the `@Grove - Primary`. A shared commit message keeps private names out. A move that would put an `@Artifact` among shared files stops before anything moves.
+A move that would put an `@Artifact` among shared files stops before anything moves. A shared commit message leaves out the names of files in `@Artifact History`.
 
-When another author changes an `@Artifact` during a move, `@Move Files` leaves the change to its author. A change before the files move on disk stops the move before anything moves. A change after the files move on disk stops the move before the rest is committed, and the report says where the move stopped, which files still name the old path and which files are left to commit. If a private save fails after the shared commit, the report names the private paths to retry.
+In the `@Grove - Primary`, `@Artifact History` keeps both sides of a rename and each change the move makes to an `@Artifact`. In a `@Work Grove`, a move carries each working copy along and `@Retire a Work Grove` settles the result in the `@Grove - Primary`.
+
+When another author changes an `@Artifact` during a move, `@Move Files` leaves the change to its author. A change before the files move on disk stops the move before anything moves. A change after the files move on disk stops the move before the rest is committed, and the report says where the move stopped, which files still name the old path and which files are left to commit. If the commit to `@Artifact History` fails after the shared commit, the report names the `@Artifact` paths to retry.
 
 ---
 

@@ -10,7 +10,7 @@ The index holds the changes prepared for a commit. `@Version Control - Commit` p
 
 A merge writes an incoming file over an ignored one at the same path without a word. `--no-overwrite-ignore` prevents that only in a fast-forward, so `@Version Control Merge Py Module Wrapper - begin_merge` looks for such a file before it opens a merge.
 
-A linked worktree has a file named `.git` where the primary folder has a directory. Each worktree has its own index and merge state. A separate bare repository inside the common directory keeps a `@Version Control Repository - Private History`.
+A linked worktree has a file named `.git` where the primary folder has a directory. Each worktree has its own index and merge state. A separate bare repository inside the common directory keeps a `@Version Control Repository - Separate History`.
 
 ---
 
@@ -39,6 +39,32 @@ Use the specified folder. Quote each address, name and path as a single argument
 ### Copy a Repository
 
 `git clone -- "<address>" "<folder>"` copies the repository and names its source `origin`. To open a specific line of work with a deploy key just for this copy, use `git clone -b "<name>" -c core.sshCommand="ssh -i '<key>' -o IdentitiesOnly=yes" -- "<SSH address>" "<folder>"`.
+
+### Bring a Separate History
+
+Use a fresh primary clone at the chosen shared commit, before installation. Work from its root and stop on any failure. Leave an existing `.git/artifacts` alone, even if the working files are missing. A missing file can be an uncommitted deletion. For a `@Work Grove` use `@Artifact History - The Primary Folder Alone`.
+
+To bring `@Artifact History`, clone its repository into an unused folder under `.git`. Use the source's `.git/artifacts` or a backup of that repository. Use the full hexadecimal commit id for `<id>`. The copy includes earlier versions. Check that the intended readers may have them.
+
+```bash
+git clone --bare --no-local -- "<source>" "<copy>"
+git --git-dir="<copy>" rev-parse --verify "<id>^{commit}"
+git --git-dir="<copy>" ls-tree -r -z "<id>"
+```
+
+Check the full commit id against the one chosen. Read the tree as NUL-separated entries. Every entry must be a regular file under an `Artifacts/` collector. The collector must sit directly at the repository root or within `Subconcepts/Cultivar/Instances/`. Check all paths before writing any. Stop for a path the shared repository tracks, an existing destination, a link or file in the way, or paths that would coincide on this disk.
+
+If `git --git-dir="<copy>" rev-parse HEAD` differs from the chosen id, give the chosen commit a new branch with `git --git-dir="<copy>" branch "<unused name>" "<id>"` and open it with `git --git-dir="<copy>" symbolic-ref HEAD "refs/heads/<unused name>"`.
+
+```bash
+git --git-dir="<copy>" remote remove origin
+git --git-dir="<copy>" config status.showUntrackedFiles no
+git --git-dir="<copy>" --work-tree=. read-tree HEAD
+git --git-dir="<copy>" --work-tree=. checkout-index --all --index
+git --git-dir="<copy>" --work-tree=. diff --quiet HEAD --
+```
+
+Move the prepared repository to `.git/artifacts` only while the destination is still absent. Check both commit ids again before continuing. The separate index and working files let a writer distinguish the chosen version from an unsaved edit.
 
 ### Set Up the Folder
 
@@ -104,7 +130,7 @@ The `git` and `git identity` findings under `@Check a Grove - Checks` use the na
 
 The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The `git config` lines in the file for `@Remote Quality Gate`, identified by `@Version Control Forge - Reach`, give the tests a name, email and default line of work.
 
-The editor reads the shared and private commit ids through `@Version Control Ts Module Wrapper - readWorktreeVersion`. A linked worktree has a state directory of its own.
+The editor reads the commit id of each repository through `@Version Control Ts Module Wrapper - readWorktreeVersion`. A linked worktree has a state directory of its own.
 
 The `git` invocations and `GIT_` settings in the setup and assertions of `@Py Module Test` and `@Ts Module Test` files and `conftest.py` exercise the implementation on temporary repositories.
 

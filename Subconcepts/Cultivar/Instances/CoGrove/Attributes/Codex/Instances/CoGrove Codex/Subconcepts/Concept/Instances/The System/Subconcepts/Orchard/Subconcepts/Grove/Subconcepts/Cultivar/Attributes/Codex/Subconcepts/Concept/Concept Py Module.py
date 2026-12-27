@@ -28,6 +28,8 @@ _VARIANTS_COLLECTOR = "Variants"
 _DEFAULT_FACET = "Promise Facet"
 _DEFAULT_FACET_SLUG = py_lib_py_module.identifier_from_concept(_DEFAULT_FACET)
 
+GROVE_FACET_EXTENSIONS = (".mdai", ".json")
+
 # Filename extensions a parse may strip when the caller gives a file name.
 _FILE_NAME_SUFFIXES = (
 	".mdai",
@@ -59,7 +61,7 @@ class Concept:
 		if not token:
 			raise RuntimeError("Concept.parse received an empty value")
 
-		if "/" in token or "\\" in token:
+		if token == "." or "/" in token or "\\" in token:
 			name, facet_name, path = _parse_path_token(
 				token, explicit_facet=facet
 			)
@@ -267,12 +269,43 @@ def _facet_display_by_programmatic() -> dict[str, str]:
 	return display
 
 
+def grove_promise_facet(*, paths: frozenset[str] | None = None) -> Path:
+	root = py_bootstrap.GROVE_FOLDER_ROOT
+	if paths is None:
+		files = {path.name for path in root.iterdir() if path.name.endswith(GROVE_FACET_EXTENSIONS) and path.is_file()}
+	else:
+		files = {path for path in paths if "/" not in path and path.endswith(GROVE_FACET_EXTENSIONS)}
+	stems = {Path(path).stem for path in files if path.endswith(".mdai")}
+	if not stems:
+		raise ValueError("Missing the application `@Promise Facet` at the root.")
+	name = py_lib_py_module.primary_grove_folder().name
+	if name in stems:
+		return root / f"{name}.mdai"
+
+	# A temporary checkout may lack the original folder name. A sibling
+	# can supply it even when the name itself ends in a `@Facet` word.
+	suffixes = tuple(facet_chains(paths=paths))
+	candidates = [stem for stem in stems if not stem.endswith(suffixes)]
+	if not candidates:
+		siblings = {Path(path).stem for path in files}
+		candidates = [stem for stem in stems if any(stem + suffix in siblings for suffix in suffixes)]
+	if len(candidates) == 1:
+		return root / f"{candidates[0]}.mdai"
+	raise ValueError(f"Expected {name}.mdai or one application `@Promise Facet` at the root, found {sorted(stems)}")
+
+
+def _folder_name(folder: Path) -> str:
+	if folder == py_bootstrap.GROVE_FOLDER_ROOT:
+		return grove_promise_facet().stem
+	return folder.name
+
+
 def path_to_concept(stem: str) -> Path:
-	promise_facet_name = f"{stem}/{stem}{mdai_file_py_module.MDAI_SUFFIX}"
+	filename = f"{stem}{mdai_file_py_module.MDAI_SUFFIX}"
 	matches = [
-		line for line in py_lib_py_module.listed_paths(promise_facet_name)
-		if _PROMISE_FACET_PATH_RE.match(line)
-		and line.endswith(f"/{promise_facet_name}")
+		line for line in py_lib_py_module.listed_paths(filename)
+		if (line == filename and grove_promise_facet().name == filename)
+		or (_PROMISE_FACET_PATH_RE.match(line) and line.endswith(f"/{stem}/{filename}"))
 	]
 	if len(matches) == 0:
 		raise RuntimeError(f"no `@Concept` found for stem {stem!r}")
@@ -285,12 +318,19 @@ def path_to_concept(stem: str) -> Path:
 
 
 def path_to_file(stem: str) -> Path:
+	path = _file_for_stem(stem)
+	if path is None:
+		raise RuntimeError(f"no file found for stem {stem!r}")
+	return path
+
+
+def _file_for_stem(stem: str) -> Path | None:
 	matches = [
 		line for line in py_lib_py_module.listed_paths(f"{stem}.*")
 		if Path(line).stem == stem
 	]
-	if len(matches) == 0:
-		raise RuntimeError(f"no file found for stem {stem!r}")
+	if not matches:
+		return None
 	if len(matches) > 1:
 		raise RuntimeError(
 			f"multiple file paths for stem {stem!r} (stem collision?): {matches}"
@@ -298,17 +338,27 @@ def path_to_file(stem: str) -> Path:
 	return py_bootstrap.GROVE_FOLDER_ROOT / matches[0]
 
 
+def _concept_files() -> Iterator[tuple[str, str]]:
+	paths = frozenset(py_lib_py_module.listed_paths())
+	try:
+		grove_name = grove_promise_facet(paths=paths).stem
+	except ValueError:
+		# A missing application must not hide the `@Cultivar`s.
+		grove_name = None
+	for path in paths:
+		if path.startswith((py_bootstrap.CULTIVAR_INSTANCES + "/", py_lib_py_module.ARTIFACTS_COLLECTOR + "/")):
+			parent, filename = path.rsplit("/", 2)[-2:]
+			yield parent, filename
+		elif grove_name and "/" not in path and path.endswith(GROVE_FACET_EXTENSIONS):
+			yield grove_name, path
+
+
 @lru_cache(maxsize=1)
 def _promise_facet_stems() -> frozenset[str]:
-	stems: set[str] = set()
-	for line in cultivar_py_module.ecosystem_paths():
-		parts = line.split("/")
-		if len(parts) < 2:
-			continue
-		folder_name = parts[-2]
-		if parts[-1] == f"{folder_name}{mdai_file_py_module.MDAI_SUFFIX}":
-			stems.add(folder_name)
-	return frozenset(stems)
+	return frozenset(
+		name for name, filename in _concept_files()
+		if filename == f"{name}{mdai_file_py_module.MDAI_SUFFIX}"
+	)
 
 
 @lru_cache(maxsize=1)
@@ -326,13 +376,9 @@ def _programmatic_stem_index() -> tuple[tuple[str, str], ...]:
 			)
 		index[key] = stem
 
-	for line in cultivar_py_module.ecosystem_paths():
-		parts = line.split("/")
-		if len(parts) < 2:
-			continue
-		stem = Path(line).stem
-		parent = parts[-2]
-		if parts[-1] == f"{parent}{mdai_file_py_module.MDAI_SUFFIX}":
+	for parent, filename in _concept_files():
+		stem = Path(filename).stem
+		if filename == f"{parent}{mdai_file_py_module.MDAI_SUFFIX}":
 			_add(stem)
 			continue
 		for suf in _facet_suffixes_by_length():
@@ -425,19 +471,18 @@ def _identity_from_stem(
 				name = stem
 		file_stem = name if facet == _DEFAULT_FACET else f"{name} {facet}"
 		path = path_to_file(file_stem)
-		if path.parent.name != name:
-			raise RuntimeError(f"{path.name!r} belongs to {path.parent.name!r}, expected {name!r}")
+		owner = _folder_name(path.parent)
+		if owner != name:
+			raise RuntimeError(f"{path.name!r} belongs to {owner!r}, expected {name!r}")
 		return name, facet, path
 
-	# Exact stem hit first — `@Promise Facet` or already-compound `@Facet` filename.
-	try:
-		path = path_to_file(stem)
-	except RuntimeError:
-		path = None
+	# Try another spelling only when the exact stem is absent. A collision
+	# already tells the caller which paths need attention.
+	path = _file_for_stem(stem)
 
 	if path is not None:
-		parent = path.parent
-		if path.stem == parent.name:
+		parent_name = _folder_name(path.parent)
+		if path.stem == parent_name:
 			return path.stem, _DEFAULT_FACET, path
 		matching = [
 			suf for suf in _facet_suffixes_by_length() if path.stem.endswith(suf)
@@ -449,7 +494,7 @@ def _identity_from_stem(
 			for suf in matching:
 				prefix = path.stem[: -len(suf)]
 				facet = suf.lstrip(" ")
-				if prefix == parent.name or prefix in promise_facet_stems:
+				if prefix == parent_name or prefix in promise_facet_stems:
 					viable.append((prefix, facet))
 			# De-dupe while preserving longest-first order.
 			seen: set[tuple[str, str]] = set()
@@ -490,11 +535,8 @@ def _identity_from_stem(
 			facet = suf.lstrip(" ")
 			if prefix in promise_facet_stems:
 				file_stem = prefix if facet == _DEFAULT_FACET else f"{prefix} {facet}"
-				try:
-					path_to_file(file_stem)
-				except RuntimeError:
-					continue
-				viable.append((prefix, facet))
+				if _file_for_stem(file_stem) is not None:
+					viable.append((prefix, facet))
 		seen = set()
 		unique = []
 		for item in viable:
@@ -524,18 +566,18 @@ def _identity_from_existing_path(
 	if not abs_path.is_file():
 		return None
 	stem = abs_path.stem
-	parent = abs_path.parent
+	parent_name = _folder_name(abs_path.parent)
 	if explicit_facet is not None:
 		facet = _facet_display_name(explicit_facet)
-		in_folder = stem == parent.name or stem.startswith(parent.name + " ")
-		name = parent.name if in_folder else stem
+		in_folder = stem == parent_name or stem.startswith(parent_name + " ")
+		name = parent_name if in_folder else stem
 		file_stem = name if facet == _DEFAULT_FACET else f"{name} {facet}"
 		# The file given is that of the `@Facet` asked for: no lookup needed.
 		if stem == file_stem:
 			return name, facet, abs_path
 		# Otherwise it is a sibling of that `@Facet`, which has its own path.
 		return _identity_from_stem(name, explicit_facet=explicit_facet)
-	if stem == parent.name:
+	if stem == parent_name:
 		return stem, _DEFAULT_FACET, abs_path
 	matching = [
 		suf for suf in _facet_suffixes_by_length() if stem.endswith(suf)
@@ -546,7 +588,7 @@ def _identity_from_existing_path(
 	for suf in matching:
 		prefix = stem[: -len(suf)]
 		facet = suf.lstrip(" ")
-		if prefix == parent.name:
+		if prefix == parent_name:
 			viable.append((prefix, facet))
 	seen: set[tuple[str, str]] = set()
 	unique: list[tuple[str, str]] = []
@@ -581,11 +623,7 @@ def _parse_path_token(
 
 	# `@Concept - Folder` → `@Promise Facet` (or explicit `@Facet` sibling).
 	if abs_path.is_dir() or token.endswith("/") or token.endswith("\\"):
-		name = (
-			abs_path.name
-			if not token.endswith(("/", "\\"))
-			else Path(token.rstrip("/\\")).name
-		)
+		name = _folder_name(abs_path)
 		promise_facet = abs_path / f"{name}{mdai_file_py_module.MDAI_SUFFIX}"
 		if abs_path.is_dir() and promise_facet.is_file() and explicit_facet is None:
 			return name, _DEFAULT_FACET, promise_facet
@@ -601,7 +639,7 @@ def _parse_path_token(
 	# When the caller gave a path that isn't on disk yet, fall through to
 	# resolution by stem.
 	if explicit_facet is not None:
-		parent_name = abs_path.parent.name
+		parent_name = _folder_name(abs_path.parent)
 		if stem == parent_name or stem.startswith(parent_name + " "):
 			return _identity_from_stem(
 				parent_name, explicit_facet=explicit_facet
@@ -615,17 +653,16 @@ def _parse_path_token(
 def validate_concept_target(old_abs: Path) -> str | None:
 	if not old_abs.exists():
 		return f"target not found: {old_abs}"
-	cultivar_root = cultivar_py_module.find_cultivar_root(old_abs)
+	target = old_abs.resolve()
+	if target == py_bootstrap.GROVE_FOLDER_ROOT:
+		return f"rename the application via `@Rename a Grove`: {old_abs}"
+	cultivar_root = cultivar_py_module.find_cultivar_root(target)
 	if cultivar_root is None:
-		return (
-			"target is not below a `@Cultivar` root "
-			f"({py_bootstrap.CULTIVAR_INSTANCES}/<X>/): {old_abs}"
-		)
-	if old_abs.resolve() == cultivar_root.resolve():
-		return (
-			"target is the `@Folder` of the `@Cultivar` itself, not a `@Concept - Folder` "
-			f"-- rename the `@Cultivar` via `@Rename a Cultivar`: {old_abs}"
-		)
+		collector = py_bootstrap.GROVE_FOLDER_ROOT / py_lib_py_module.ARTIFACTS_COLLECTOR
+		if collector not in target.parents:
+			return f"target must be inside a `@Cultivar` or the application's `{collector.name}/`: {old_abs}"
+	elif target == cultivar_root.resolve():
+		return f"rename the `@Cultivar` via `@Rename a Cultivar`: {old_abs}"
 	if old_abs.is_dir():
 		promise_facet = old_abs / f"{old_abs.name}.mdai"
 		if not promise_facet.is_file():

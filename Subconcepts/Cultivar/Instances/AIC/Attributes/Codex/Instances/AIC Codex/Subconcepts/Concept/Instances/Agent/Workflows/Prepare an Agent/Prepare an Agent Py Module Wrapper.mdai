@@ -99,7 +99,7 @@ The last commit in this `@Grove` when preparation began. It supplies the Autoloa
 
 #### application
 
-The stem of the `@Promise Facet` declared under `@Grove - Assets Table - Application`. The `@Promise Facet` and optional `@Grove Charter` appear in `files` under `<Name>` and `<Name> Charter`. A missing declaration gives a warning.
+The `@Grove - Name` from `@Concept Py Module Wrapper - grove_promise_facet` at the chosen commit. The `@Promise Facet` and optional `@Grove Charter` appear in `files` under `<Name>` and `<Name> Charter`. A missing `@Promise Facet` gives a warning.
 
 #### orchard
 

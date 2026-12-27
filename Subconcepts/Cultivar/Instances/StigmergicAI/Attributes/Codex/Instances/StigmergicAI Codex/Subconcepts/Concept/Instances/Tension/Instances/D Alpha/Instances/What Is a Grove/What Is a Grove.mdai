@@ -1,0 +1,77 @@
+# What Is a Grove
+
+What should a new `@Grove` keep when it starts from another application's commit?
+
+---
+
+## Overview
+
+### Researched Status
+
+Clone, rename and planting compared
+
+### Understanding Status
+
+Copy identity understood
+
+### Plan Status
+
+Test through the first sync
+
+### Work Status
+
+Investigating
+
+### Status Holds Until
+
+Decide where Recipe Book Club's link should lead in Supper Book. Check it at planting and after the first `@Sync a Grove`.
+
+---
+
+## Missing `@Promise`
+
+An author can carry work into a new application and trust the links in the work they keep.
+
+---
+
+## Truths
+
+### One Application
+
+A clone keeps the application under `@Create a Grove - Working on the Same Application`. `@Rename a Grove Skill - The Steps - Inside the Grove` carries its files and links to the new name.
+
+### Several Places to Work
+
+Under `@Grove - Name`, a `@Work Grove` called `pocket` shares the name of its `@Grove - Primary`. Even at the same commit, drafts and `@User Profile` settings can differ.
+
+---
+
+## The Collision
+
+Recipe Book Club links to Suppers in Recipe Book's `@Narrative`. When we renamed the application in a test copy of `d0227dce`, the club kept its name and the link opened Suppers in `Supper Book Narrative.mdai`.
+
+Planting Supper Book from Recipe Book starts with the same files under `@Create a Grove - Steps - Source Commit`. Following `@Create a Grove Skill - The Steps - Plant It` for the `@Promise Facet` and optional `@Grove Charter` left `Recipe Book Narrative.mdai` in Supper Book. `@System Probe` rejected it. Removing it broke the link.
+
+`@Sync a Grove Standard - The Application` leaves files named for the source with the source. If Supper Book keeps the club, what becomes of the story?
+
+---
+
+## Checks
+
+### What Else Travels
+
+Try the same choice with `@GroveDb Seed Data`. Supper Book might keep the table and supply its own first rows. `@What a Grove Can Carry Directly` covers what can live at the root.
+
+### Where the Result Belongs
+
+Even with `py_entry.py` missing from disk in `pocket`, `@Py CLI - Grove Resolution` chose its commit. `@Prepare an Agent` left the bundle there using that copy's profile.
+
+### Which Name Fits
+
+The hostname check at `@Create a Grove - Destination` accepted `Recipe-Book` and refused `The Baker's Book`. `@Concept Standard - Naming Convention - Shape` gave the opposite answers.
+
+Given only `Recipe Book Narrative.mdai` in a temporary checkout, `@Concept Py Module Wrapper - grove_promise_facet` refused to guess whether it named the application or a story about Recipe Book.
+
+### Which Copy Reads the Orchard
+
+`@GroveHost` distinguished two copies of the `@Heirloom` with the same name by `@Orchard - Place`. Which should interpret a link under `@Orchard Standard - Named Files` that only one can follow?

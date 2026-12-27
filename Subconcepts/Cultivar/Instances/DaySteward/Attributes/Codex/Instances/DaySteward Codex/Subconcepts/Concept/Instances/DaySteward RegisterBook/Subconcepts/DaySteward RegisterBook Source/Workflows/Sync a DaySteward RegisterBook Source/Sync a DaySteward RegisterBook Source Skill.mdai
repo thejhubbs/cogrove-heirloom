@@ -31,7 +31,7 @@ Any `@DaySteward RegisterBook Source` by its `@Artifact` name.
 
 ### Open the Read
 
-`@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`. Keep the returned private `commit` for this read. `@Sync a DaySteward RegisterBook Source Py Script` also returns the source path, kind, Sync State and every calendar event from this source that has not ended. A linked source also returns `account` with the account name, its path and the `@External System Wrapper` that reads it. If opening fails, go to Note a Failed Read.
+`@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with `--open`. Keep the returned `commit` of `@Artifact History` for this read. `@Sync a DaySteward RegisterBook Source Py Script` also returns the source path, kind, Sync State and every calendar event from this source that has not ended. A linked source also returns `account` with the account name, its path and the `@External System Wrapper` that reads it. If opening fails, go to Note a Failed Read.
 
 ### Read the Rules
 
@@ -53,7 +53,7 @@ For events, read as far into the future as the rules say to plan.
 
 #### A Linked Account
 
-Give the matching `@Skill` the account name from `--open` as `Account` and the same private commit as `Commit`. Follow it in this harness. Keep the source name for closing the read.
+Give the matching `@Skill` the account name from `--open` as `Account` and the same commit as `Commit`. Follow it in this harness. Keep the source name for closing the read.
 
 - For `@E Mail`, run `@E Mail Read Skill`. Give `Scope` the message filters and the span up to Read Began. Apply `@DaySteward Inbox - What Is Read`.
 - For `@E Calendar`, run `@E Calendar Read Skill`. Give `Scope` the requested calendar and planning span. Include occurrences already being followed so changes are visible.
@@ -101,7 +101,7 @@ Take in every note the rules call for and keep each note with its origin as `@Da
 
 Prepare the calendar JSON in the format for `--read` and `@Command - Run` `@Sync a DaySteward RegisterBook Source Py Script Wrapper` with the JSON as the value of `--check`. If you have nothing for the calendar, check `{}`.
 
-Correct invalid JSON and repeat the check. For a problem with the source, account or private history, go to Note a Failed Read.
+Correct invalid JSON and repeat the check. For a problem with the source, account or `@Artifact History`, go to Note a Failed Read.
 
 Leave the read open so the `@Agent` that started it can write each matter and note from your reply and then close the read with the JSON you checked.
 

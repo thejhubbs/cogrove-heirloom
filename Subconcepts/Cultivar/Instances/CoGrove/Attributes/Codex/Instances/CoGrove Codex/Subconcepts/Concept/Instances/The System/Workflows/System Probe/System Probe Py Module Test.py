@@ -270,6 +270,63 @@ def test_only_a_misfiled_file_carries_a_structural_error(shop: dict[str, dict]) 
 	assert sorted(flagged) == sorted(_MISFILED)
 
 
+def test_the_application_has_ordinary_facets_and_its_own_name(test_grove: Path) -> None:
+	promise = concept_py_module.grove_promise_facet()
+	name = promise.stem
+	charter = f"{name} Charter.mdai"
+	narrative = f"{name} Narrative.mdai"
+	prices = f"{name} Price List.json"
+	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit())
+	facet = concept_py_module.path_to_concept("Facet").relative_to(test_grove)
+	files[f"{facet.as_posix()}/Variants/Price List/Price List.mdai"] = b"# Price List\n"
+	files.pop(charter, None)
+	files[promise.name] = f"# {name}\n\n---\n\n## Assets Table\n\n### Prices\n\n#### Path\n\n`prices.txt`\n".encode()
+	files["prices.txt"] = b"One loaf 8\n"
+	files[narrative] = f"# {name} Narrative\n\nThe story.\n".encode()
+	files[prices] = b"[8]"
+
+	def at_root() -> dict[str, dict]:
+		records = system_probe_py_module.scan_system_probe_records(files=files, artifacts={})
+		return {r["path"]: r for r in records if "/" not in r["path"]}
+
+	first = at_root()
+	assert first[promise.name]["facet"] == "promise_facet"
+	assert first[narrative]["facet"] == "narrative"
+	assert first[narrative]["definition"] == "The story."
+	assert first[prices]["facet"] == "price_list"
+	assert first["package.json"]["facet"] == "asset"
+	assert charter not in first
+	assert first["prices.txt"]["facet"] == "asset"
+	assert first["prices.txt"]["concept"] == name
+	assert first["prices.txt"]["cultivar"] is None
+	assert first["LICENSE"]["facet"] == "asset"
+	assert first["LICENSE"]["concept"] == "Grove"
+
+	files[charter] = f"# {name} Charter\n".encode()
+	files["Earlier Name Charter.mdai"] = b"# Earlier Name Charter\n"
+	loose = [f"{name}.json", "Earlier Name Price List.json", f"{name} Py Script.py", f"{name} Ts Module.ts"]
+	for path in loose:
+		files[path] = b""
+	second = at_root()
+	assert second[charter]["facet"] == "charter"
+	assert "Earlier Name" in second["Earlier Name Charter.mdai"]["structural_error"]
+	for path in loose:
+		assert second[path]["facet"] is None
+		assert second[path]["structural_error"]
+	for path in (promise.name, charter, narrative, prices):
+		record = second[path]
+		assert record["concept"] == name
+		assert record["concept_chain"] == [name.lower().replace(" ", "_")]
+		assert record["cultivar"] is None
+		assert (record["concept_kind"], record["parent_concept"]) == ("instance", "Grove")
+		assert record["structural_error"] is None
+
+	del files[promise.name]
+	missing = at_root()
+	assert missing[narrative]["structural_error"]
+	assert missing[prices]["structural_error"]
+
+
 #     ...And each file the shop hung at the `@Grove` `@Folder - Root` comes back too: the shop sign, which takes the `@Concept` and the `@Cultivar` of the Fancy Gadget, whose `@Promise Facet` claims it from `/`.
 def test_a_root_file_takes_the_concept_that_claims_it(shop: dict[str, dict], root_files: dict[str, dict]) -> None:
 	promise_facet = shop["Subconcepts/Fancy Gadget/Fancy Gadget.mdai"]
