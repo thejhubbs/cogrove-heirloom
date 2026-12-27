@@ -146,7 +146,8 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 def pytest_configure(config: pytest.Config) -> None:
 	failures_file = config.getoption("failures_file")
-	if failures_file:
+	# Workers forward each report to the controller. Only it opens the file.
+	if failures_file and not hasattr(config, "workerinput"):
 		config.pluginmanager.register(_FailureRecorder(Path(failures_file)), "failure-recorder")
 
 

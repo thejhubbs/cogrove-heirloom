@@ -54,9 +54,15 @@ def _pytest_findings(files: quality_gate_py_module.CheckedFiles) -> list[_Findin
 		(files.root / ".venv").symlink_to(venv, target_is_directory=True)
 	with tempfile.TemporaryDirectory() as folder:
 		failures_file = Path(folder) / "failures.jsonl"
-		result = _tool("pytest", "--tb=short", "-q", "--failures-file", str(failures_file), root=files.root)
+		# Keep each file's shared scenario on one worker. Each worker can hold a full copy of the `@Grove`.
+		result = _tool(
+			"pytest", "-n", "logical", "--maxprocesses=4", "--dist=loadfile",
+			"--tb=short", "-q", f"--failures-file={failures_file}", root=files.root,
+		)
 		lines = failures_file.read_text(encoding="utf-8").splitlines() if failures_file.is_file() else []
 	findings = [_test_failure(json.loads(line), root=files.root) for line in lines if line.strip()]
+	# Workers can finish in a different order on each run.
+	findings.sort(key=lambda finding: (finding.path, finding.start_line or 0, finding.message))
 	return quality_gate_py_module.tool_findings(
 		findings, returncode=result.returncode, path=_PYPROJECT, tool="python -m pytest"
 	)

@@ -28,7 +28,11 @@ list[quality_gate_py_module.Check]
 
 ### pytest
 
-`full`. `python -m pytest` in the temporary copy with its own `@Version Control Repository` at the chosen commit. Give npm a copy of the installed packages so `@Check a Grove` can inspect them in place. Read each failure from what `conftest.py` writes to `--failures-file`. A failure sits on the line that failed where that line is in the file of its test, and on the line of the test otherwise. A run that fails, and writes no failure to that file, is read against `pyproject.toml`, which configures pytest.
+`full`. Run `python -m pytest` in the temporary copy with its own `@Version Control Repository` at the chosen commit. Give npm a copy of the installed packages so `@Check a Grove` can inspect them in place.
+
+`pytest-xdist` assigns whole files to at most four workers. Each file stages its shared scenario once. Set `PYTEST_XDIST_AUTO_NUM_WORKERS=0` to run in one process.
+
+`conftest.py` writes each failure to `--failures-file` once in the main pytest process. `@Py Gate` reports the failures in file and line order. A failure sits on the line that failed where that line is in the file of its test, and on the line of the test otherwise. A run that fails, and writes no failure to that file, is read against `pyproject.toml`, which configures pytest.
 
 ### `@Py Linter`
 

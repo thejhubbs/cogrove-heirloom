@@ -13,3 +13,5 @@ The `@Quality Gate` `@Instance` of `@Py`: every test passes, `@Py Linter` is cle
 #### pip-audit
 
 #### pytest
+
+#### pytest-xdist
