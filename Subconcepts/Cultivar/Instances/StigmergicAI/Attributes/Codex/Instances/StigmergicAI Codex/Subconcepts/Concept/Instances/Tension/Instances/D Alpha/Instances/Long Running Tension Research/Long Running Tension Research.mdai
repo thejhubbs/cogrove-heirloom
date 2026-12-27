@@ -51,3 +51,25 @@ That gave the next reader a concrete case. `@D Alpha` asks more. Left to choose 
 `@How Far Does One Pass Go` asks how the point where one reader stops affects what the next can do.
 
 `@Planning Across Maturity, Release and Landing` asks how successive readers can choose work that adds up to something worth releasing.
+
+---
+
+## Checks
+
+### Which Card Comes Next
+
+Give a reader `Which Version of the Linter Runs.mdai` at `d3922c08` and again at `5f908670`. All four statuses stayed the same. What tells the reader to ask which version of a command runs before reviewing the plan for the `@Linter`?
+
+Compare `When Does Consent Have to Be Written Down.mdai` at `529d05c0` and `7108dddc`. The research still stood. Why did a plan ready for review give way to a question about who decides what counts as permission?
+
+### What the Statuses Tell a Reader
+
+One investigator stopped for the evening. On `@Quality Gate Concurrency`, `@The User` chose to defer even planning. Can a reader tell which work to leave alone from `@Tension File Template - Format - Overview - Work Status` and `@Tension File Template - Format - Overview - Status Holds Until`?
+
+Try two cards with the same statuses. Both problems are well understood and neither has a plan. On one we know what to promise. On the other that choice is open. Would a separate status for `@Tension - The Missing Promise` change what the reader does?
+
+### What the Next Reader Needs
+
+Try `@Where DaySteward Keeps Its Sync State - Checks` with a missing order number. An earlier copy of the conversation holds both the number and a suggestion to ask the seller about delivery. Restoring that copy brings the suggestion back into the draft `@DaySteward Brief`.
+
+In one version of the case the buyer had declined the suggestion. In another the writer had cleared it by mistake. The restored files looked the same. What would the next reader need to know to recover the number and respect the buyer's decision?

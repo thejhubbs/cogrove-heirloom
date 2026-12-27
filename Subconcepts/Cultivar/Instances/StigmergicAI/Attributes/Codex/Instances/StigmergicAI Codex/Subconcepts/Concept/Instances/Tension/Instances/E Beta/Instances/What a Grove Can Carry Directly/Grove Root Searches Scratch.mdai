@@ -6,143 +6,56 @@
 
 ---
 
-## How to Read This Survey
+## What Would Reopen the Question
 
-For `@What a Grove Can Carry Directly`, start with what the caller is trying to find. A package has a particular address. A declaration can belong to the application. A file can have the right owner and still be invisible to the tool that runs it.
+For `@What a Grove Can Carry Directly`, try to fill the order in Recipe Book. Can a `@Skill` on the book call the two packages? If the procedure needs its own name, can Suppers own it? What would another application have to take along with Kitchen?
 
-All line numbers refer to `e8250903`. We searched the 1,471 shared files in that commit for `Cultivar/Instances` and `CULTIVAR_INSTANCES` without regard to case. We also looked for paths built from pieces, followed the callers of the path helpers and checked what happens when a record has no `cultivar`. The direct matches were 40 lines in 24 code and configuration files, 141 in 45 test files and 25 in 16 `@Mdai` files. The inventory below accounts for the 24. Seven further lines build the path from parts in `Cultivar Ts Module Test.ts`, already counted among the test files.
-
-`c48e7744` moved the packages under `Subconcepts/`. The saved declaration search (`1d3c99fe`) and Python import search (`fb36b059`) both predate the application files in `@System Probe` (`4c16ccb3`). That order helps explain why readers disagree. The cases below test the need for each limit.
-
-We used disposable repositories populated from shared commits, local package caches and invented settings. Changes described as trials went into those copies alone.
+The trials used disposable copies and invented settings. `Grove Root Searches Scratch.mdai` at `cd198d6b` has the original search, the intermediate failures and the trials for requirements, seed data and settings. Those three now work on the application itself. The open question concerns a child such as `Workflows/Serve Supper/`.
 
 ---
 
 ## Where Each Search Starts
 
-### The Application and Its Files
+The survey at `e8250903` found 24 code and configuration files by searching for `Cultivar/Instances` and `CULTIVAR_INSTANCES`. To repeat it, include paths assembled from parts and follow callers that use the results. Check what each caller does with a record that has no `cultivar`.
 
-- `System Probe Py Module.py` (168, 232). Lines 168–191 originally put the packages and direct root `.mdai` files through classification. The probe now also sees JSON named for the application and a `@Facet`, and files in the application's `Artifacts/`. Keep 232 to recognize the `@Instance` of `@Cultivar`. Lines 406–418 decide who owns each child.
-- `Concept Py Module.py` (345, 656). The name index and the probe now share `@Concept Py Module Wrapper - GROVE_FACET_EXTENSIONS` at the root. At 656 `@Rename a Concept` used to refuse a record in the application's own `Artifacts/`. It now accepts a `@Concept - Folder` there. The application and each package have separate rename procedures.
-- `Mdai Linter Py Module.py` (90). The restriction feeds the graph of `@Variant`s and checks on `@Concept Shell`s. The linter still reads the other files. We put a broken link in each of three stories and got all three findings. Revisit the graph if filing children directly on the application.
-- `Install Dependencies Py Module.py` (185, 875). The check at 185 still looks for files left at the old package addresses. At 875 the search for saved declarations now takes `*.mdai` files across the `@Grove`.
-- `Heading Hook Py Module.py` (104). The special search of one shared commit also requires the file stem to match its enclosing folder. Its only current caller is `@Grove Version Control` after a writeset. The ordinary reader uses the probe. The resolver never takes the path through 104.
+### Which Files Belong to the Application
 
-### A Setting That Travels Separately
+- `System Probe Py Module.py` assigns the owner and role. `Concept Py Module.py` builds the name index. Both use `GROVE_FACET_EXTENSIONS` at the root. Try both the display name and the programmatic name in each copy.
+- `Mdai Linter Py Module.py` reads links in the application files. The graph of variants and checks on `@Concept Shell`s start inside packages. Try a direct `@Variant` and inspect its ancestry.
+- `Install Dependencies Py Module.py` reads saved declarations through `_saved_shared_files`. The separate package path check looks for files left at old addresses.
+- `Heading Hook Py Module.py` has two searches. With `shared_promise_facets_at` it looks inside packages for a file named after its enclosing folder. The ordinary call uses the probe. Try the same commit both ways with `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`.
 
-- `Py Lib Py Module.py` (87, 153). One limit decides which history gets a path. The other decides which ignored files turn up on disk. `@Commit a Writeset`, `@Move Files`, `@Artifact History` and `@Quality Gate` all rely on the first.
-- `Work Grove Py Module.py` (49, 57). Listing editable copies now includes the application's own `Artifacts/`. The first collector marks the boundary. A parent path of `.` means the application. `@Retire a Work Grove` relies on these answers.
-- `Plant a Work Grove Py Module.py` (107, 175). A setting travels if the destination commit holds the parent's folder. The root counts. Refresh used to replace just the `Subconcepts` tree. It now moves each tree while the snapshot marker is out of the way.
+### Which Copy Holds a Setting
 
-### Finding and Moving Packages
+- `Py Lib Py Module.py` decides which history holds a path and which ignored files to read from disk. `Work Grove Py Module.py` identifies the collector and its parent. For the application that parent is `.`.
+- `Plant a Work Grove Py Module.py` checks which parents the destination holds and publishes the snapshot on refresh. Check both the editable file and the committed snapshot. A draft can make the two differ.
 
-- `Cultivar Py Module.py` (25, 40, 45, 55). The list of files in packages, error for an unknown package, peer list and search for the enclosing package all describe `@Cultivar - Ecosystem`. Keep them. `@Rename a Cultivar` needs the peers. `@Py CLI` borrows the same list to find commands.
-- `Sync a Grove Py Module.py` (327). Keep both layouts to compare package names in the ancestor, the source and the receiving commit. `test_preview_recognizes_deleted_packages_across_the_move` exercises this.
-- `Cultivar Ts Module.ts` (5, 15, 89, 92). The editor stops at the nearest worktree, recognizes either package layout and tests membership in that tree. Keep the stop. A broken inner checkout must never fall through to its parent.
-- `package.json` of `@CoGrove IDE Extension` (6–7) supplies two [activation patterns](https://code.visualstudio.com/api/references/activation-events#workspaceContains). Its `esbuild.js` (15) locates the current layout even in a build copy with no `.git`. Neither searches for a file of the application.
-- `CoGrove IDE Extension Startup Ts Module.ts` (56) gives advice when discovery fails. `CoGrove IDE Grove Root Ts Module.ts` (59) mentions path length in a comment. The actual save rule (156) and watcher (400–411) now cover root `*.mdai` and `* *.json` as well as the package tree.
+### Which Searches Need Packages
 
-### Loading Code and Checking It
+- `Cultivar Py Module.py` finds peers. `Sync a Grove Py Module.py` compares both package layouts across a move. `Cultivar Ts Module.ts` stops at the nearest worktree, even if that copy is broken.
+- In `@CoGrove IDE Extension`, `package.json` controls activation and `esbuild.js` locates the packages in a build copy. `CoGrove IDE Extension Startup Ts Module.ts` explains discovery failures. `CoGrove IDE Grove Root Ts Module.ts` decides which saves rebuild the index. Try a save in each copy and check which index changed.
+- `Ts Gate Py Module.py` audits the application package and extra manifests inside packages. What other package, if any, installs separately?
 
-- `py_bootstrap.py` (17, 26). The address lets Python find its first imports. The [walk](https://docs.python.org/3.14/library/pathlib.html#pathlib.Path.walk) starts below all application files. It prunes hidden folders, `Artifacts`, `node_modules` and `dist` and skips links. Keep those exclusions.
-- `Py Linter Py Module.py` (13) gives Ruff the packages plus four named support files. The later Python syntax tree check reaches all listed `.py` files. `pyproject.toml` sets the [default pytest search](https://docs.pytest.org/en/stable/reference/reference.html#confval-testpaths) (25). Ruff uses its [`src` setting](https://docs.astral.sh/ruff/settings/#src) (39) to classify imports. The list at 13 sets the scope of the command at 25.
-- `Ts Module Py Module.py` (15) builds the [import map](https://www.typescriptlang.org/tsconfig/paths.html) from package modules. `tsconfig.json` (14) also includes direct root `*.ts` for type checking. `vitest.config.ts` (38) [collects tests](https://vitest.dev/config/include.html) only inside packages.
-- `Ts Linter Py Module.py` (16) gives ESLint the package directory. `eslint.config.mjs` (58, 72) scopes the additional rules and the exception for tests.
-- `Ts Gate Py Module.py` (171) selects extra shared `package.json` files inside packages for audit. It already includes the application package at 169. Keep this boundary unless another independently installed package needs auditing. We inspected the list without sending a dependency tree to a registry.
+### Which Code Runs
 
-### What the Other Matches Protect
-
-The `@Cultivar Filesystem Template`, `@Cultivar Py Module Wrapper`, `@Cultivar Ts Module Wrapper`, `@Cultivar`, `@The System Digest` and the examples for `@Move Files` and `@Assemble Files` give addresses. `@Sync a Grove Skill` covers deleted packages. `@Artifact History Py Module Wrapper - log` reaches back across the move. `@Py Linter`, `@Py Module`, `@Ts Linter`, `@Ts Gate` and `@Ts Gate Py Module Wrapper` describe today’s search limits. The card itself mentions the path. `@Git - From a Terminal - Bring a Separate History` now admits regular files in the application's own `Artifacts/` as well as in the packages.
+- `py_bootstrap.py` walks packages before it can import `@Concept`. `Py Linter Py Module.py` sets the scope for Ruff. `pyproject.toml` sets the default pytest search. Run the test by name as well.
+- `Ts Module Py Module.py` builds the import map. `tsconfig.json` includes root `*.ts` files too. `vitest.config.ts` collects tests inside packages. `Ts Linter Py Module.py` and `eslint.config.mjs` set the scope for ESLint.
 
 ---
 
 ## Trials Worth Repeating
 
-### An Author Chooses Versions
-
-Start with a working application and its current locks. The original choices already included Uvicorn `0.54.0` and, through other packages, `ms` `2.1.3`. Give one file a real `@Dependency - Provides a Heading Hook - Depends On` section asking for Uvicorn `>=0.54,<0.55` and npm `ms` `^2.1.3`.
-
-1. Run `pycli install_dependencies_py_script --resolve both`. Inspect the first line of `requirements.lock` and the direct requirements in both npm files. Commit the declarations and choices together, then run the installer. Try resolving again after commit.
-2. Compare `CoGrove.mdai` with `Recipe Book.mdai` and `Recipe Book Charter.mdai`. At `e8250903` the package file worked. The two root files, tried separately, went missing from the choices. Installation named both the stale lock header and the stale `package.json`. The `venv` and `node modules` checks of `@Check a Grove` also failed on the Charter.
-3. In `_saved_shared_files` the call to `@Version Control Py Module Wrapper - listed_paths` now gives `name="*.mdai"`. Under `@Git` a [path pattern](https://git-scm.com/docs/gitglossary) can match files in subfolders too. On the same shared commit this took the list from 1,055 to 1,057 files.
-4. Try `--resolve python` and `--resolve npm` separately. Each wrote only its own choices. After commit, installation, the two package checks, `pip check` and `npm ls --depth=0` passed offline. Moving both requirements from the application to a new Charter left all three choices untouched. Removing the Charter restored the three original files byte for byte.
-5. In a `@Work Grove` called `pocket` put the Python requirement on Recipe Book and the npm requirement on its Charter. An invalid range in either file stopped resolution and named that file. With both ranges valid, we committed the choices and declarations together. Installation succeeded, a second resolution wrote nothing and the `@Grove - Primary` stayed clean.
-
-The wider list still goes through the same reader. It picked up a claimed `.mdai` asset and an actual hook in `@Scratch`. A loose document and an unclaimed child supplied nothing. In a package it used the committed private setting while a new draft was on disk. It refused an unrelated `.mdai` symbolic link before looking for an owner. Keep that refusal visible in review. `@Nuanced Commit Collisions - The Collision - 6a. A Symbolic Link to a Page` records the wider question.
-
-### What the Seed Reader Sees
-
-In a disposable copy, give Recipe Book the table and row from `@GroveDb Seed Data`. Give Recipes in Kitchen the same columns and a row of pancakes for four. Run `grovedb_migrate_py_script`, `grovedb_seed_py_script`, then `grovedb_get_list_py_script --database-table recipe_book` through `@Py CLI`. Try the seed command again with `--database-table recipe_book`.
-
-At `c5a4cde8` the first run filled the table in Kitchen alone. The second reported no seed file. An `@Asset` row cleared the structural error but gave the file a different role. The seed reader still missed it. The test `test_discovery_covers_every_concept_kind` starts with a record in hand and misses this failure.
-
-Changing `@System Probe` alone was enough to load the row. `@Concept Py Module Wrapper - Concept - parse` could already reach the file by its display name. It needed the name index to find `recipe_book_grovedb_seed_data` too.
-
-### A Smaller Change for Data
-
-In the first trial we opened the search to every recognized source extension. The fast checks passed on a root Python module that failed to import and whose test would never run. We kept the change to named JSON. The usual suffix check still decides the role. As inside a package, it can accept a file ending in ` Narrative.json`. It makes no general check that each role has the right extension.
-
-In a linked copy named `pocket` we checked both spellings, the records on disk and in the commit, and the rows in a fresh database. An invalid serving count left both tables empty. With the number corrected and committed, seeding `recipe_book` alone gave `pocket` stew for three. Seeding everything then gave Kitchen its pancakes and left the stew alone. The primary still had pea soup for two.
-
-In a temporary checkout the application can itself have a name ending in a `@Facet`. Given `Recipe Book Narrative.mdai` and `Recipe Book Narrative Ingredients.json`, the second file can establish which name the first carries when Ingredients is a `@Facet`.
-
-In the simulated editor, saving the named JSON rebuilt the index in that copy alone. Saving `package.json`, a file in another copy or a file under `.cache/` left it alone. We checked the pattern and simulated saves without running a live editor.
-
-### Writing a Setting
-
-Before the change, we gave the root and Recipes a `@File Template` whose Format block named each owner's `@Artifact`. Both templates classified. The request for missing settings listed both. `stub_artifacts_py_script` failed on the application path and wrote no stubs. Without that template it succeeded. Asking `@Move Files` to move the package setting into an existing `Artifacts/` at the root triggered the protection against moving private data to shared history. The source stayed in place.
-
-We then tried a setting called House Copy at the root and Kitchen Copy under Recipes. The steps below describe successive experiments in one disposable repository.
-
-- Recognize `Artifacts/` in `is_artifact_path`. The separate history received the setting and the shared history stayed clear. The disk search still missed it, the committed probe left it unclaimed and `artifact_of` failed to find the collector.
-- Let `artifact_of` see the first component. The parent came back as the empty relative path. The snapshot left the setting behind because the parent was outside the list of held folders.
-- Count the root as held too. The initial copy took both settings. Commit a change from two to three in both, then refresh `pocket`. Both editable files said three. The snapshot had the new commit and still said two for House Copy. Kitchen Copy said three. `_publish_refresh` exchanged only `Subconcepts/`.
-
-In a separate trial at `a02c9077`, `@Retire a Work Grove` listed no differences for a new setting in `pocket`. Its checks would also let the folder go after we copied the draft to the primary without committing it. We stopped before removal.
-
-### Taking a Setting Through Two Copies
-
-With the changes in place, `@Install What Arrived` asked for the application setting. `@Stub Artifacts` wrote the stub on the first run and kept it on the next. We set the order to two, committed both settings, planted `pocket` and repeated the refresh above. Both copies and both snapshots said three. Repeating the refresh wrote nothing.
-
-We then saved five in `pocket` and committed four at home. A refresh kept the draft and updated the other setting. `@System Probe` read four from the snapshot and five on disk. The application was still Recipe Book in both folders. We checked the names in prose and in code. `@Move Files` let Kitchen Copy travel to the application and back and refused the move into shared history.
-
-We tried an empty snapshot, one with each tree alone and one with both. All sixteen changes from one layout to another succeeded. An interrupt just before or after each move left the old snapshot intact in all 128 trials. `@Plant a Work Grove Py Module Test` checks the editable copies too.
-
-`@Retire a Work Grove` caught the draft and refused a stale settlement after we changed five to six. It waited when the primary held the same draft. Committing six to `@Artifact History` cleared the way. A restore of the first order brought back two without changing Kitchen Copy or the shared commit.
-
-We also started `pocket` from the earlier code. It took the snapshot and failed to read the new path before it could install Python packages. Advancing staging left the old code in `pocket`. We kept its draft in the primary's separate history, retired the incomplete folder and planted again. The new copy read the chosen setting. See `@Plant a Work Grove - Rerun`.
-
-The search for settings includes the root collector and those inside packages. It leaves `.cache/`, `node_modules/` and other worktrees alone. `@Should Artifacts Be Allowed to Customize Packages` asks a separate question about what a private declaration can change.
-
-### Changing the Name on a Setting
-
-At `b4b49d47` a rename of Early Table in Kitchen moved the file and its folder, updated the title and changed a link from a second record. The same call on Front Table in the application failed before the first move. It needed a `@Cultivar` above the record.
-
-After admitting folders inside the application's own `Artifacts/`, the two calls had the same effect. A draft on the linking record stopped the first move. A rename in `pocket` changed the editable files alone. Retirement listed the old name in the primary, the new name in `pocket` and the change to the link. The matching rename in the primary settled all three. The shared commit stayed the same.
-
-For a one-to-one setting try the name Supper Book Artifact. The record moved. The title in the Format block in `Recipe Book File Template.mdai` still said Recipe Book Artifact. We changed that title with the application files and tried setup again. It kept the eight copies already on order. The old path and its old commit still gave the original setting.
-
 ### A Child in Two Copies
 
-`@Concept Py Module Wrapper - path_to_concept` found `Workflows/Print Recipes/Print Recipes.mdai`. A link to its `@Skill` passed. The programmatic spelling `print_recipes` failed. No owner or hook came through the probe. We saw the same absence under `Subconcepts/`, `Attributes/`, `Variants/` and `Instances/` at the root. A sibling `@Narrative` and a freely named `@Scratch` both worked.
+In a primary copy named Recipe Book and a linked copy named `pocket`, try Serve Supper under `Workflows/` at the root and in the Suppers package. Give it a `@Skill`, a `@Skill Wrapper` and a setting. Check both names, the parent, the hook, a rename and the setting.
 
-Letting the probe classify paths below the known collectors brought the hooks through. In a linked copy called `pocket`, the application and its story still said Recipe Book. The direct children said their parent was `pocket`. A deeper child correctly named Binding. The direct `@Variant` had only its own name in the ancestry. The name index still missed the children.
+In a trial that widened the probe alone, a direct child named `pocket` as its parent. A deeper child correctly named Binding. With the name index widened too and the parent corrected, `@Rename a Concept` still refused the direct child. A direct variant still lacked Recipe Book in its ancestry.
 
-Keep the schema steps under `@Concept Standard - Record Path`. The packages all had `@Cultivar` as parent. Following `Attributes/Codex/Instances/` inside `@CoGrove` finds just `@CoGrove Codex`. Asking for every `@Instance` of `@Codex` also finds `@AIC Codex`.
-
-### Giving the Order a Name
-
-In a copy of `b4b49d47` we put a `@Skill` and its `@Skill Wrapper` beside `Recipe Book.mdai`. Both spellings of each name worked in the primary and in `pocket`. `@Assemble Files` returned the instructions. We ran the two commands as the `@Agent` filling the order, using the confirmed count from Banquet as the number of cards for Kitchen. A fourth guest saved on disk alone stayed out of the order. With a fixed argument, the Sunday job from the earlier trial could run unattended. This trial needed someone to supply the count.
-
-The first fast run found a use of Kitchen in this investigation's own card. Quoting the programmatic name of the command had been harmless until a package supplied it. Describing the order as two cards instead cleared the finding. Kitchen and Banquet each passed without declaring the other.
-
-We tried a `@Workflow` called Serve Supper under the application and under a package called Suppers. In the first case each `@Mdai` file came back unclaimed and `serve_supper_skill` failed. In the second all three files had Suppers as parent and passed all eight fast checks.
-
-In a disposable copy we then let the probe and name index see `.mdai` and `.json` in the other collectors. Both names, the role and the parent worked in both copies. `@Rename a Concept` still refused the `@Workflow`. A `@Variant` of Recipe Book still lacked the application in its chain. `@Stub Artifacts` refused `Workflows/Serve Supper/Artifacts/Serve Supper Artifact/Serve Supper Artifact.mdai`. A new file at that path in `pocket` was ignored by shared history and absent from the retirement comparison. We tried no removal.
+`@Stub Artifacts` refused `Workflows/Serve Supper/Artifacts/Serve Supper Artifact/Serve Supper Artifact.mdai`. A draft there in `pocket` was ignored by shared history and missing from the retirement comparison. Check that the only copy of a draft appears in the comparison before trying retirement.
 
 ### How Far a Name Gets
 
-On `e8250903` we put a module and test in each of three places. The application files were named for Recipe Book. A direct `@Workflow` was named Print Recipes. The control was Cook Dinner in Kitchen.
+At `e8250903` the same module and test gave different results on Recipe Book, in Print Recipes directly under the application and in Cook Dinner inside Kitchen.
 
 | Check | Recipe Book | Print Recipes | Cook Dinner |
 | --- | --- | --- | --- |
@@ -154,16 +67,12 @@ On `e8250903` we put a module and test in each of three places. The application 
 | TypeScript import by programmatic name | Missed | Missed | Found |
 | Default pytest and Vitest discovery | Missed | Missed | Found |
 
-After the broad source trial, the application module, wrapper and test in an otherwise clean copy passed all eight fast checks. Running its Python test explicitly gave `ModuleNotFoundError`. The original probe raised three structural errors on the same files. In the original editor a simulated root story save rebuilt the index. The JSON, Python, TypeScript and direct child saves did not.
+A trial that let the probe accept every source extension passed the fast checks. Running the Python test explicitly gave `ModuleNotFoundError`.
 
 ### Who Can Run the Module
 
-In the earlier `f4524842` trial the committed copy held `Recipe Book Py Module.py`. `@Py CLI - Assets Table - Bootstrap` has to find the first imports before it can load `@Concept`. Starting the walk below the file explains the missing import.
+Widening the import search let a stray root script compete with a package command. Requiring a matching `.mdai` file also admitted `Recipe Book Narrative Py Module.py` because the book had a story.
 
-Including just the loose root files as well let Kitchen import the committed module even after a new working edit. In `@Py CLI Py Module Test` a stray `Scratch Tool Py Script.py` at the root then competed with the real one inside a package. Requiring a matching `.mdai` file passed the five import tests we tried. It also admitted `Recipe Book Narrative Py Module.py` because `Recipe Book Narrative.mdai` existed. That file held a story about Recipe Book.
+`@Py CLI Py Module Wrapper - discover_py_cli_commands` also needs a wrapper named for its enclosing folder. In a running copy that folder is named for the commit. The wrapper says Recipe Book.
 
-`@Py CLI Py Module Wrapper - discover_py_cli_commands` searches wrappers separately. Even if we let it search the root, it asks for a wrapper named after the enclosing folder. Under `@Py CLI - Grove Resolution` the folder holding the running code is named after the commit. The wrapper says Recipe Book.
-
-For a hook that runs code, ask `@Heading Hook Py Module Wrapper - collect` about `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`. In a test commit the ordinary call saw both Recipe Book and `@Artifact History`. With `shared_promise_facets_at` set to the same commit it saw only `@Artifact History`. Asking for the consumer module of Recipe Book then failed by name even with the file present.
-
-`@CoGrove Gate` checks `@Cultivar - Uses` between packages. It skips an application file as a source of uses and as a peer to declare. A link from Kitchen to the application story passed that check. If Kitchen needs the application in order to run, what travels when someone takes Kitchen?
+The `@CoGrove Gate` check on `@Cultivar - Uses` let Kitchen link to the application story. Try taking Kitchen into a different book. What does the link point to there?

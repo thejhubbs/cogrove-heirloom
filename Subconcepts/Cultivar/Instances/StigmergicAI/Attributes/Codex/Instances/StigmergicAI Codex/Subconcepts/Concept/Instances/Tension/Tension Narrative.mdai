@@ -246,6 +246,18 @@ You could still say yes to a birthday cake on your day off. Last week that
 would have taken two calls.
 ```
 
+### Monday Without the Card
+
+The owner keeps the Monday calls. Once the new form is in use, an `@Agent` takes up "Selling Cakes When We're Closed" again.
+
+The `@Agent` tries the birthday order twice. For Tuesday at ten the customer gets a confirmation. For Monday at ten the customer gets a message.
+
+"We've received your request for Monday at ten. We'll call to arrange a pickup time."
+
+Where does the request go? The owner opens the list of calls to make. There's the birthday order, still waiting for a time. The `@Agent` takes the card away.
+
+At the next review someone spots Monday on the form again. The reviewer follows a Monday order from the request to the confirmation. The customer asked for ten. The owner offered noon. The confirmation went out when the customer accepted.
+
 ---
 
 ## An Hour Late

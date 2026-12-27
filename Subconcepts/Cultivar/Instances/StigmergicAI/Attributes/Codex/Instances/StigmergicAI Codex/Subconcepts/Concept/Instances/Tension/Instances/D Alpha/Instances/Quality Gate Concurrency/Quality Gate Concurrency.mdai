@@ -56,4 +56,6 @@ The fast run starts when a `@Grove` opens or either commit changes. The slow run
 
 `@CoGrove IDE Extension Standard - A Fault Is Marked Where It Sits - Diagnostics` promises the result of each check from the newest run that included it. `@Quality Gate Py Module Wrapper - run - Returns - started` gives the time to the second. In a tie, `@Quality Gate Ts Module Wrapper - viewOf` takes the result of the full run.
 
-Do overlapping runs of the same versions ever give a writer different answers that matter? `@Make a Landing` runs the full `@Quality Gate` for itself.
+We gave `@Quality Gate Ts Module Wrapper - viewOf` two results for the same check and the same versions. The full run passed and the fast run failed. We tried starting the full run one tenth of a second past noon and the fast run nine tenths past. Both records said noon. The editor would show a pass. Moving the fast start two tenths of a second later made the error visible.
+
+We supplied the disagreement. When would overlapping runs of the same versions give a writer different answers in practice? `@Make a Landing` runs the full `@Quality Gate` for itself.
