@@ -1,6 +1,6 @@
 # Tend a Grove Skill Wrapper
 
-Look after a `@Grove` when nobody has directed the next pass.
+See how things are going in a `@Grove` with no particular task in mind.
 
 ---
 
@@ -14,10 +14,12 @@ Look after a `@Grove` when nobody has directed the next pass.
 
 ## Outcome
 
-An `@AI Chat - Report` on what deserved attention and how far the work got.
+An `@AI Chat - Report` on what, if anything, deserved attention, why it mattered and what came of it.
 
 ---
 
 ## `@Promise`
 
-At most one pass will be made, chosen for what the `@Grove` needs now. Decisions to take an update, land or release will be left to `@The User`.
+What deserves attention will be judged by how well the `@Grove` fits the work people do today and what they stand to gain or lose from a change.
+
+At most one pass will be made, without getting in the way of anyone using, changing or tending the `@Grove`. Decisions to take an update, land or release will be left to `@The User`.
