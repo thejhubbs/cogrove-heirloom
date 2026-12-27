@@ -6,7 +6,7 @@ The landing page of `@CoGrove`: one page that tells someone who has never heard 
 
 ## What It Is For
 
-It says what `@CoGrove` is, simply, to a reader who has never met `@The System`. It lists each `@Cultivar` the `@Heirloom` ships, with a line on what that `@Cultivar` does for the reader. It ends with how to set up an `@Orchard`.
+It says what `@CoGrove` is, simply, to a reader who has never met `@The System`. It lists each `@Cultivar` the `@Heirloom` ships, with a line on what that `@Cultivar` does for the reader. It gives the reader one link to the `@Heirloom` to open or copy into their current `@AI Chat`. They can also read the setup files themselves.
 
 The list is written by hand, so a `@Cultivar` the `@Heirloom` gains or loses is added to it or taken off it here. The page reads nothing from the `@Grove`, and takes nothing in.
 
@@ -20,7 +20,7 @@ A developer who builds with an `@Agent`, and has never heard of `@CoGrove`.
 
 ## How It Looks
 
-As `@CoGrove Cultivar Brand` says: the mark at the top, Paper for the ground, Ink for the text, Leaf for the mark, each rule and the one button, and Bark for the small labels. Titles are set in Fraunces, and the reading text in Inter. Each `@Cultivar` in the list is marked with a small ring stood on its corner, taken from the mark. The page stays light whatever the browser asks, since the mark loses its outline on Ink.
+As `@CoGrove Cultivar Brand` says: the mark at the top, Paper for the ground, Ink for the text, Leaf for the mark, each rule and both buttons, and Bark for the small labels. Titles are set in Fraunces, and the reading text in Inter. Each `@Cultivar` in the list is marked with a small ring stood on its corner, taken from the mark. The page stays light whatever the browser asks, since the mark loses its outline on Ink.
 
 ---
 
@@ -34,4 +34,4 @@ As `@CoGrove Cultivar Brand` says: the mark at the top, Paper for the ground, In
 
 #### Description
 
-Its copy of the JavaScript of the `@Web Builder Site - Starter Site`. The page reads no route, so the JavaScript finds nothing on it to fill.
+The JavaScript from `@Web Builder Site - Starter Site` with a button to copy the repository link. If the browser refuses the copy, the link stays selected for copying by hand.
