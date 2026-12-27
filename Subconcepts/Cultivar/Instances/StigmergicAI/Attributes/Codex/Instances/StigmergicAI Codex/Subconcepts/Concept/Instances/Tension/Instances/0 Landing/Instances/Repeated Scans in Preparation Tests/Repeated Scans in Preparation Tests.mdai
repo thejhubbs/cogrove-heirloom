@@ -1,0 +1,59 @@
+# Repeated Scans in Preparation Tests
+
+Which tests of `@Prepare an Agent` depend on the groups `@System Probe` finds?
+
+---
+
+## Overview
+
+### Researched Status
+
+Both reading lists tried
+
+### Understanding Status
+
+Checked with faulty readers
+
+### Plan Status
+
+In place
+
+### Work Status
+
+Settled
+
+### Status Holds Until
+
+Reconsider if a change to a group can escape the tests or if a test of a named file needs the scan again.
+
+---
+
+## Missing `@Promise`
+
+A test can follow a named file across commits without asking `@System Probe` to find the same groups each time.
+
+---
+
+## Truths
+
+### Each Reader Can See a Change
+
+Under `@Prepare an Agent - The Bundle`, each reader sees the shared instructions and the `@User Profile` in force when the reader arrived.
+
+---
+
+## The Collision
+
+In `@Investigate Test Speeds - The Collision - One Profile Changes`, eight calls scanned the same shared files while only the `@User Profile` changed. In the bakery case in `@Prepare an Agent Py Module Test`, the very point is to notice the new shop.
+
+The tests of named files leave the groups out of `@Prepare an Agent Py Script Wrapper - Autoload` in their own copies. A test of a bad entry puts the entry first so an error in the request can stop the reading before the first scan. An empty result or a repeated group still takes a scan.
+
+---
+
+## Checks
+
+Count calls to `@System Probe Py Module Wrapper - scan_system_probe_records` while running `@Prepare an Agent Py Module Test`. At `6a175527` the file needed 44 scans. The same cases now need eight. The profile case still makes eight calls to `@Prepare an Agent` and needs no scan. A normal startup still gets the profile and all the groups.
+
+We gave the reader the draft of the `@User Profile`, then in a separate trial the draft of `@Agent Standard`. Each test failed on the first read after the edit. With the usual reader the change reached only the reader after the commit.
+
+In the bakery case, choosing the latest commit again during the call let the first reader see the shop too soon. With an unreadable profile we tried leaving out every `@Router`. Each test caught the fault.

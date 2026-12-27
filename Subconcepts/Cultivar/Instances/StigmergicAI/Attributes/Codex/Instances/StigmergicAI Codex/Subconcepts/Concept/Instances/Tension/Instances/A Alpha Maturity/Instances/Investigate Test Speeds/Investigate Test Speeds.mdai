@@ -8,15 +8,15 @@ How much of the wait for the full `@Quality Gate` comes from the number of tests
 
 ### Researched Status
 
-Full runs and a trial with a shorter reading list
+Full runs and shorter reading lists
 
 ### Understanding Status
 
-Repeated scans account for most of one case.
+Repeated scans across one test file
 
 ### Plan Status
 
-Check which cases need the full reading list.
+Compare the time saved on one worker with the wait for all of them.
 
 ### Work Status
 
@@ -24,7 +24,7 @@ Investigating
 
 ### Status Holds Until
 
-Which cases in `@Prepare an Agent Py Module Test` would miss a fault with the shorter list? Time the file with the full list only where it matters. How much sooner does the full `@Quality Gate` finish with four workers?
+How much sooner does the full `@Quality Gate` finish with four workers? Which file keeps the last worker busy?
 
 ---
 
@@ -70,7 +70,7 @@ In the test copy we committed just `@Agent Standard` under `@Prepare an Agent Py
 
 When we made the reader take the draft of the `@User Profile`, the shorter test failed as soon as we saved the first draft. With the usual reader and a fixed profile, we changed `@Agent Standard`. The next call saw the change only after we committed it.
 
-The shorter list leaves out every group that `@System Probe` supplies. In `test_a_single_commit_supplies_every_reading`, a bakery opens while a reader is starting. Only the next reader should find the bakery in the groups. That case needs the scan.
+`@Repeated Scans in Preparation Tests` shows which cases still need a scan and which mistakes the shorter tests catch. We ran both versions of `@Prepare an Agent Py Module Test` against `6a175527` in one process per run. All 39 cases passed each time. Over three runs of each, the median fell from 19.67 seconds to 8.75 seconds.
 
 ### How Much of a `@Grove` Does a Test Need?
 

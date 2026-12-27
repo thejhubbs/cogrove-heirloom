@@ -1,5 +1,6 @@
 import json
 import subprocess
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ import bring_staging_in_py_module
 import coding_agent_harness_py_module as harnesses
 import concept_py_module
 import grove_version_control_py_module
+from mdai_file_py_module import MdaiFile
 import orchard_py_module
 import plant_a_work_grove_py_module
 import prepare_an_agent_py_module
@@ -51,11 +53,7 @@ def test_each_call_gets_a_file_of_its_own(tmp_path: Path, monkeypatch: pytest.Mo
 # ---------------------------------------------------------------------------
 
 def test_match(monkeypatch, tmp_path) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
-		environ=_IN_HARNESS,
-	)
+	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	# Only the running harness contributes instructions, even when several are supported.
 	harness, *others = harnesses.supported_instances().values()
 	parts = _parts_of(harness, payload=payload)
@@ -67,13 +65,12 @@ def test_match(monkeypatch, tmp_path) -> None:
 	assert all(not _parts_of(other, payload=payload) for other in others)
 	assert payload["files"]["User Profile Artifact"] == "notes"
 	assert payload["files"]["Grove Version Control Digest"]
+	assert payload["files"][_TENETS] and payload["files"][_CULTIVARS] and payload["files"][_ROUTERS]
 	assert "warnings" not in payload
 
 
-def test_an_agent_under_wsl_is_told_its_system_and_each_base(monkeypatch, tmp_path) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
+def test_an_agent_under_wsl_is_told_its_system_and_each_base(prepare) -> None:
+	payload = prepare(
 		environ=_IN_HARNESS,
 		platform="linux",
 		release={"ID": "ubuntu"},
@@ -84,10 +81,8 @@ def test_an_agent_under_wsl_is_told_its_system_and_each_base(monkeypatch, tmp_pa
 	assert "warnings" not in payload
 
 
-def test_an_agent_on_ubuntu_alone_is_told_it_and_no_wsl(monkeypatch, tmp_path) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
+def test_an_agent_on_ubuntu_alone_is_told_it_and_no_wsl(prepare) -> None:
+	payload = prepare(
 		environ=_IN_HARNESS,
 		platform="linux",
 		release={"ID": "ubuntu"},
@@ -96,21 +91,15 @@ def test_an_agent_on_ubuntu_alone_is_told_it_and_no_wsl(monkeypatch, tmp_path) -
 	assert "warnings" not in payload
 
 
-def test_an_agent_on_windows_is_told_windows_with_no_warning(monkeypatch, tmp_path) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
-		environ=_IN_HARNESS,
-	)
+def test_an_agent_on_windows_is_told_windows_with_no_warning(prepare) -> None:
+	payload = prepare(environ=_IN_HARNESS)
 	assert payload["operating_systems"] == ["Windows OS"]
 	assert "warnings" not in payload
 
 
 @pytest.mark.parametrize("release", [{"ID": "debian"}, {"ID": "fedora"}, {}])
-def test_an_agent_on_linux_with_no_more_specific_match_is_told_unix(monkeypatch, tmp_path, release) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
+def test_an_agent_on_linux_with_no_more_specific_match_is_told_unix(prepare, release) -> None:
+	payload = prepare(
 		environ=_IN_HARNESS,
 		platform="linux",
 		release=release,
@@ -119,10 +108,8 @@ def test_an_agent_on_linux_with_no_more_specific_match_is_told_unix(monkeypatch,
 	assert "warnings" not in payload
 
 
-def test_a_system_with_no_instance_is_a_warning(monkeypatch, tmp_path) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
+def test_a_system_with_no_instance_is_a_warning(prepare) -> None:
+	payload = prepare(
 		environ=_IN_HARNESS,
 		platform="unknown",
 	)
@@ -130,21 +117,15 @@ def test_a_system_with_no_instance_is_a_warning(monkeypatch, tmp_path) -> None:
 	assert payload["warnings"] == ["no `@Operating System` `@Instance` matches this `@Machine`"]
 
 
-def test_no_match(monkeypatch, tmp_path) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
-		environ={},
-	)
+def test_no_match(prepare) -> None:
+	payload = prepare(environ={})
 	assert all(not _parts_of(path, payload=payload) for path in harnesses.supported_instances().values())
 	assert payload["files"]["Grove Version Control Digest"]
 	assert payload["warnings"] == [prepare_an_agent_py_module.harness_detection.not_detected_warning()]
 
 
-def test_no_profile(monkeypatch, tmp_path) -> None:
-	payload = _prepare(
-		monkeypatch=monkeypatch,
-		tmp_path=tmp_path,
+def test_no_profile(prepare) -> None:
+	payload = prepare(
 		environ=_IN_HARNESS,
 		profile=None,
 	)
@@ -156,8 +137,8 @@ def test_no_profile(monkeypatch, tmp_path) -> None:
 	)
 
 
-def test_what_is_acted_on_is_written_before_the_files(monkeypatch, tmp_path) -> None:
-	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ={})
+def test_what_is_acted_on_is_written_before_the_files(prepare) -> None:
+	payload = prepare(environ={})
 	assert list(payload)[0] == "warnings"
 	assert list(payload)[-1] == "files"
 
@@ -345,6 +326,7 @@ def test_an_agent_in_a_trial_is_told_its_kind(grove: Path, monkeypatch) -> None:
 # ---------------------------------------------------------------------------
 
 def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) -> None:
+	_keep_named_readings(test_grove)
 	path = user_profile_py_module.profile_path()
 	rel = path.relative_to(test_grove).as_posix()
 	other = path.with_name("Other.mdai")
@@ -380,6 +362,7 @@ def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) 
 
 
 def test_preparation_follows_the_snapshot_even_after_a_trial_or_a_resume(test_grove: Path, monkeypatch) -> None:
+	_keep_named_readings(test_grove)
 	monkeypatch.setattr(
 		plant_a_work_grove_py_module.install_what_arrived_py_module, "install_what_arrived",
 		lambda *, root: {"ok": True, "install_dependencies": {}, "check": {}},
@@ -417,6 +400,7 @@ def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_dra
 
 
 def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path, monkeypatch, tmp_path) -> None:
+	_keep_named_readings(test_grove)
 	name = "Corner Bakery"
 	old = concept_py_module.grove_promise_facet().stem
 	(test_grove / f"{old}.mdai").unlink()
@@ -443,6 +427,8 @@ def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_gr
 
 
 def test_each_agent_reads_the_last_commit_and_only_its_harness(test_grove: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+	_keep_named_readings(test_grove)
+
 	def opening(*args, **kwargs):
 		pytest.fail("an agent preparing to work repeated a duty of the live opening")
 
@@ -544,6 +530,8 @@ def test_an_invalid_reading_names_the_line_and_stops_preparation(test_grove: Pat
 
 
 def test_the_autoload_list_and_harness_section_come_from_the_same_commit(test_grove: Path) -> None:
+	_keep_named_readings(test_grove)
+
 	def files() -> dict:
 		return prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})["files"]
 
@@ -575,9 +563,38 @@ _CULTIVARS = "--facet promise_facet --concept-kind instance --parent-concept Cul
 _ROUTERS = "--facet router --read text"
 
 
+# The groups share one scan per call. A test following a named file
+# across commits can keep reading it without the groups.
+def _keep_named_readings(root: Path) -> None:
+	wrapper = next(root.rglob("Prepare an Agent Py Script Wrapper.mdai"))
+	doc = MdaiFile.from_path(wrapper)
+	readings = doc.get_mdai_heading("Autoload")
+	lines = [line for line in readings.mdai_heading_body_text_lines if not line.strip().startswith("`@System Probe` ")]
+	readings.set_mdai_heading_body(lines)
+	doc.write()
+	version_control_py_module.commit_paths([wrapper.relative_to(root).as_posix()], message="Read named files only")
+
+
+@pytest.fixture(scope="module")
+def named_readings(open_test_grove, tmp_path_factory) -> Path:
+	with open_test_grove(tmp_path_factory.mktemp("readings")) as root:
+		_keep_named_readings(root)
+		return root
+
+
+@pytest.fixture
+def prepare(named_readings: Path, monkeypatch, tmp_path):
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", named_readings)
+	return partial(_prepare, monkeypatch=monkeypatch, tmp_path=tmp_path)
+
+
 def _add_reading(root: Path, *, line: str) -> None:
 	wrapper = next(root.rglob("Prepare an Agent Py Script Wrapper.mdai"))
-	wrapper.write_text(wrapper.read_text() + line + "\n")
+	doc = MdaiFile.from_path(wrapper)
+	readings = doc.get_mdai_heading("Autoload")
+	# An invalid entry can fail before any group needs a scan.
+	readings.set_mdai_heading_body([line, *readings.mdai_heading_body_text_lines])
+	doc.write()
 	version_control_py_module.commit_paths(["."], message="Expand the reading")
 
 
