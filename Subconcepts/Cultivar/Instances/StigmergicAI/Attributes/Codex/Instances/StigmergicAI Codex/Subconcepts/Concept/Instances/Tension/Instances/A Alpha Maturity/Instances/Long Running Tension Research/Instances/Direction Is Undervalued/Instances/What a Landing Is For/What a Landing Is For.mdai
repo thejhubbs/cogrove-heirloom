@@ -1,6 +1,6 @@
 # What a Landing Is For
 
-What makes a good `@Landing`? What would we lose by landing the same changes separately, together with more work, or as soon as each was made?
+Who gains by taking the whole `@Staging Changeset` now? What would they lose if we waited for the next change?
 
 ---
 
@@ -8,15 +8,15 @@ What makes a good `@Landing`? What would we lose by landing the same changes sep
 
 ### Researched Status
 
-Two successive changes and a premature recommendation
+Compared separate and combined changes in the `@Heirloom`
 
 ### Understanding Status
 
-Open on what belongs together
+Open on when a trial warrants a `@Landing`
 
 ### Plan Status
 
-No change proposed
+Try a choice before anyone lands the work
 
 ### Work Status
 
@@ -24,11 +24,13 @@ Open for review
 
 ### Status Holds Until
 
-Find a case where it matters to someone which changes land together. What can a reader tell before the work lands?
+Would a reader given only the work spot when the grounds for a `@Landing` changed? Compare the reader's choice with what the person taking the update needed.
 
 ---
 
 ## Missing `@Promise`
+
+A reader can show what someone could do with a `@Landing` even if the next change never came, and why that is worth asking them to take the update now.
 
 ---
 
@@ -46,14 +48,28 @@ Under `@Staging Branch - Where Folders Meet`, work in separate copies comes toge
 
 ## The Collision
 
-In the `@Heirloom`, `3649d99d` let `@GroveHost` serve a page from the commit its request started on. The next `@Landing`, `93ccbc4e`, did the same for a request to a running `@GroveHost Program`. The first update asked the owner to install a page reader. The second asked them to update the serving copy and the applications together.
+### When Does the Page Change?
 
-What did a reader gain by having the first change on its own? What would have been easier if the two had arrived together? How much can `@Make a Landing - The Staging Branch Stays Green` tell us about that choice?
+At `96f1e7c0`, `@GroveHost Router` told an author that saving a page put it on the web. In `@GroveHost Site Py Module Test`, `test_the_declaration_and_the_page_change_at_different_times` expected the old page until the author committed the new one. At `56a6f5d3` the directions caught up. Taking the code alone would have left an author following the directions and wondering why the page never changed.
 
-For `@Direction Is Undervalued`, would the same answer hold if nobody had an aim yet for the next `@Release`? In `@0 Landing`, what would have made the case for waiting visible to the first reviewer?
+The `@Landing` at `3649d99d` brought both changes together. Someone following the `@Staging Branch` could install the page reader and edit a published page without showing a draft. A custom `@GroveHost Program` could still take `--port`.
+
+The next `@Landing`, `93ccbc4e`, let a running program finish each request on the commit it started with. An owner whose service took only `--port` had to adapt it to take `--socket` and update the applications and the serving `@Heirloom` together. Taking both updates at once would have saved a second sync. Until then, a draft saved in the published folder could still reach a `@Visitor`.
+
+### Who Was Waiting for Faster Tests?
+
+At `73757515`, the `@Work Grove` could already run pytest on several workers. Compare `@Py Gate Py Module` on the `@Dev Branch` at `aa4f8045` and `dbfe3bc6`. The `@Landing` at `1400e265` let the author preparing the move to `@Grove Maturity - Alpha` bring in the faster checks for that very work. We can see who stood to gain without knowing the aim of the next `@Release`.
+
+### Who Is Waiting to Try `@Tend a Grove`?
+
+Moving a card to `@1 Release` would show whether a reader could follow a decision we had already made. `@Direction Is Undervalued` asks whether we can leave a reader to judge which work is worth landing in the first place. Under `@Trial Work Grove - Starts From Here`, another reader can already try making that choice with the latest instructions.
 
 ---
 
-## Next Suggested Steps
+## Checks
 
-One way in is `@Review a Concept Skill Wrapper` on `@Landing`. What would people working in the same `@Grove` miss if every commit that passed the checks went straight to the `@Staging Branch`?
+At `ee11a8fd`, the recommendation on `@0 Landing` asked whether the next reader could move the card to `@1 Release` and leave its parent open. Try that recommendation against the whole `@Staging Changeset` at `b228b32a` and again at `b5e9950e`.
+
+The measurements on `@Investigate Test Speeds` changed what would land and left the trial possible. Reopening `@Direction Is Undervalued` back under `@A Alpha Maturity` left no child of `@0 Landing` to move. Neither change touched `@Tend a Grove Skill`.
+
+Give a reader the work up to `96f1e7c0`, then up to `3649d99d`, with the later history out of sight. The owner wants to edit a published page today and has a custom service that takes only `--port`. What would the reader wait for at each point? Try again with an owner who keeps drafts elsewhere and has time for only one sync.
