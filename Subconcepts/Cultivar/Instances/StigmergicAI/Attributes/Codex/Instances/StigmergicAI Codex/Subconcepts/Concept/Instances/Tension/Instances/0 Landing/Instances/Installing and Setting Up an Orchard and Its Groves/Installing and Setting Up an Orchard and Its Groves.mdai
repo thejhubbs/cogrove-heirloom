@@ -20,7 +20,7 @@ We can see where two steps disagree. We know less about what makes a choice feel
 
 ### Plan Status
 
-Undeveloped
+Direction agreed. The first conversation still needs a trial.
 
 ### Work Status
 
@@ -28,7 +28,7 @@ Pending
 
 ### Status Holds Until
 
-Follow someone from a fresh clone of the `@Orchard` to their first working `@Grove`, then through adding another `@Grove` later. Where do they hesitate? What do they worry might go wrong? When do they start looking forward to what they can build?
+Follow someone from a single link to their first working `@Grove`, then through adding another `@Grove` later. Where do they hesitate? What do they worry might go wrong? When do they start looking forward to what they can build?
 
 ---
 
@@ -39,6 +39,10 @@ Setting up an `@Orchard` should be easy, almost fun.
 ### Decision
 
 `@The User` chose to keep installation and setup together. A choice made before installation can change what every `@Grove` asks later. Reconsider when a part can be settled on its own. The design of `@Heading Hook` has its own investigation.
+
+`@The User` wants to give an `@Agent` one link and settle the choices in the same `@AI Chat` before installation begins. The `@Heirloom` can create the `@Orchard` on the spot. `@The Publisher` need only ship the `@Heirloom`.
+
+An `@Orchard` created this way can still keep a history of its own. `@Recovering the Groves on a Machine` can explore what that history would need to hold while work on first setup goes ahead.
 
 ---
 
@@ -110,7 +114,17 @@ The published `README.md` of our `@Orchard` at `7c60e16` and the `README.md` of 
 
 ---
 
+## Plan
+
+Try the conversation first. Find out what the person wants to do. Check what the `@Machine` already has without changing it. Ask only for choices still open that affect the requested setup. Show where the work will go and what the `@Agent` will install. Wait for the answers before creating a folder or installing anything.
+
+Use the answers to run `@Install a Grove`, `@Set Up a Grove` and `@Create a Grove` as needed. If a step needs a password or a sign-in, let the person handle it in the terminal or browser and resume in the same `@AI Chat`. Finish by showing the person where to make their first edit.
+
+---
+
 ## Checks
+
+Give an `@Agent` just the link. Leave the question about the name open, then choose a different name. Did anything get installed under the suggested name? Can the person begin work without a second chat or a separate clone of the `@Orchard`?
 
 Try `@Web Builder - Takes Part in Grove Setup - Final Check` before and after declaring the sites. From the original `@AI Chat`, ask which copy would receive an edit. Compare the answer with the open file's repository and branch.
 

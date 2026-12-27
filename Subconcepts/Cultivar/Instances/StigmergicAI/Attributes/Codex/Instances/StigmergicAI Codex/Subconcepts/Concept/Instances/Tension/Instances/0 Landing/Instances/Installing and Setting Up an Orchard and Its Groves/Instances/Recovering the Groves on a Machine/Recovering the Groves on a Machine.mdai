@@ -1,0 +1,59 @@
+# Recovering the Groves on a Machine
+
+When replacing a `@Machine`, how can `@The User` tell which `@Grove`s were installed and what they can recover?
+
+---
+
+## Overview
+
+### Researched Status
+
+The current `@Orchard - Repository` leaves each `@Grove` out of its history. We have yet to try rebuilding the collection from a separate record.
+
+### Understanding Status
+
+We know how to restore one `@Grove` from saved copies. Which details would let someone find the right copies for a whole `@Machine`?
+
+### Plan Status
+
+Open
+
+### Work Status
+
+Deferred. `@Installing and Setting Up an Orchard and Its Groves` can go ahead without choosing how to keep this record.
+
+### Status Holds Until
+
+Try reconstructing an `@Orchard` on another `@Machine` with only what the owner saved elsewhere.
+
+---
+
+## Missing `@Promise`
+
+After losing a `@Machine`, `@The User` can account for each installed `@Grove` and tell what work, settings and data they can bring back.
+
+---
+
+## Truths
+
+### The Collection Belongs to Its Owner
+
+`@The User` suggested an independent `@Git` history of which `@Grove`s they install. Setup could start that history locally even if `@The Publisher` ships only the `@Heirloom`.
+
+### Each Copy Has Its Own History
+
+`@Install a Grove - Body - The Same Setup` pairs a commit of the `@Grove` with a commit of its `@Artifact History`. Recovering the database takes a snapshot from `@GroveDb Data Backup`.
+
+---
+
+## The Collision
+
+The serving and working copies of the `@Heirloom` can share a name, a repository address and even a commit. Under `@Orchard - Place`, each has a different job. Which settings belong to which copy?
+
+Suppose a third `@Grove` held work that never left the lost disk. A list kept elsewhere could tell the owner which `@Grove` was missing. The work would still be lost. How could the owner spot that gap while they still have the original disk?
+
+---
+
+## Checks
+
+Start with both copies of the `@Heirloom` and a `@Grove` with local work. Set the original `@Machine` aside. Can someone else identify each copy, put it back in the right place and say exactly what is missing using only what was saved elsewhere?
