@@ -43,7 +43,7 @@ Know what `@The User` has already decided about the work and which changes you c
 
 ### Get a Fresh Reading
 
-Dispatch one `@Agent - Subagent` under `@Agent Standard - Dispatch Brief`. Give the reviewer the call without suggesting what the `@Review` should find. Ask the reviewer to stop with an `@AI Chat - Report` before changing anything.
+Dispatch one `@Agent - Subagent` under `@Agent Standard - Dispatch Brief`. Give the reviewer the call without suggesting what the `@Review` should find. Ask the reviewer to leave the work untouched and finish with an `@AI Chat - Report`.
 
 While the reviewer works, read the application files under `@Grove Standard - Named Files`. Use `@Review Digest - Judging the Work` to form your own view of what the work is for and who relies on it.
 
@@ -65,7 +65,7 @@ Use `@Category Buckets Skill` to sort your decisions into `@Review Outcome Bucke
 
 If `@The User` asked for judgment alone, leave the work and the cards untouched. Stop with the proposed outcomes in `@Review Outcome Buckets`, including how you would check each correction.
 
-For `@Review Outcome Buckets - Buckets - Fix It Now`, have the reviewer make the corrections you can authorize. Check each correction yourself on the case that exposed the fault and see what else the change affects.
+For `@Review Outcome Buckets - Buckets - Fix It Now`, make each authorized correction yourself. Check it against the case that exposed the fault and see what else the change affects.
 
 For `@Review Outcome Buckets - Buckets - Create a Tension`, give `@Create a Tension Skill` the case and what the next reader might otherwise miss.
 
