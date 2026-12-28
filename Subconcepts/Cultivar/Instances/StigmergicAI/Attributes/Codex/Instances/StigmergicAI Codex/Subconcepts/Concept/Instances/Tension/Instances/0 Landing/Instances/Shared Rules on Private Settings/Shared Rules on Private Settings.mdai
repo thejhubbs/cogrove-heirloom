@@ -4,31 +4,9 @@ Why would recording a no to scheduled work require `@AIC` to declare that it use
 
 ---
 
-## Overview
+## Stage
 
-### Researched Status
-
-Reproduced in two copies and a disposable profile
-
-### Understanding Status
-
-The check is understood. The question is open.
-
-### Plan Status
-
-Open
-
-### Work Status
-
-Deferred
-
-### Status Holds Until
-
-`@The User` left this question for a separate investigation of declined warnings. When that work resumes, which assumption in the account below deserves another look and what turns on it?
-
----
-
-## Missing `@Promise`
+Validate Truths
 
 ---
 
@@ -46,26 +24,10 @@ Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can fi
 
 ## The Collision
 
-### Remembering a No
-
 In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` wrote the answer in `@User Profile Artifact` and named `@GroveCron` so the next reader could tell which warning the owner had answered.
 
-At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked for a declaration under `@AIC - Uses`. One `@Agent` saw the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
+At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked for a declaration under `@AIC - Uses`.
 
-At `1dfcdf6f` we tried the same check with a disposable profile. “Scheduled jobs can wait” passed. Changing just the note to “`@GroveCron` can wait” produced `undeclared-use`.
+One `@Agent` encountered the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
 
-Suppose both had written the answer in plain words. At `@GroveCron - Takes Part in Grove Setup - Final Check` the switch is still off. What does the next `@Agent` need to know?
-
-### What Passing the Check Settled
-
-At `7850ecd4`, Declared Use stopped looking for uses in `@Artifact`s. The note passed. The `@Mdai Linter` still caught a misspelling of `@GroveCron`. `@The User` of the `@Heirloom` asked to undo the change. The note gave little reason to change the rule for every `@Artifact`.
-
-`@DaySteward Cultivar Source - Uses` calls for a declaration when an owner chooses a peer as a source. A `@GroveHost Program Artifact` can name a service before it arrives. If a service that ran yesterday disappears, the declaration can still pass both checks and the next request can get a 503 from `@GroveHost Program Py Service Wrapper - Returns`.
-
----
-
-## Next Suggested Steps
-
-Try telling the story from the first warning to the next without mentioning the `@Quality Gate`. What is `@User Profile` being asked to do here? What, if anything, still bothers you?
-
-Leave the next reader a better question and the case that led to it.
+The owner had declined scheduled work. Why did that give `@AIC` a new dependency?
