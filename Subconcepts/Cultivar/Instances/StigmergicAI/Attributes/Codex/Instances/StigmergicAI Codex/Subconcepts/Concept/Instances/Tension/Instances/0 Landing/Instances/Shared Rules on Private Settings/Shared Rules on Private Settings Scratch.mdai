@@ -1,0 +1,37 @@
+# Shared Rules on Private Settings Scratch
+
+Why would recording a no to scheduled work require `@AIC` to declare that it uses `@GroveCron`?
+
+---
+
+<!-- mdai-no-lint -->
+
+---
+
+## Stage
+
+Validate Truths
+
+---
+
+## Truths
+
+### An Owner Can Settle a Question Once
+
+When `@The User` makes a decision that is theirs to make, they can count on each successive `@Agent` to respect that decision for as long as it stands.
+
+### The Consequences of a Change Are Discoverable
+
+Whoever changes or removes a `@Cultivar` can find the work that relies on it without first having to understand the whole `@Grove`.
+
+---
+
+## The Collision
+
+In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` wrote the answer in `@User Profile Artifact` and named `@GroveCron` so the next reader could tell which warning the owner had answered.
+
+At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked for a declaration under `@AIC - Uses`.
+
+One `@Agent` encountered the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
+
+The owner had declined scheduled work. Why did that give `@AIC` a new dependency?
