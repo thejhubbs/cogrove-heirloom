@@ -6,7 +6,7 @@ Why would recording a no to scheduled work require `@AIC` to declare that it use
 
 ## Stage
 
-The Missing Promise
+Validate Truths
 
 ---
 
@@ -26,57 +26,15 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ### An Owner Can Say No
 
-`@The User` can decline an offer once under `@User Profile - Declined Warnings` and count on each `@Agent` to honour the answer until `@The User` takes it back. The next `@Agent` needs to know just which question the answer settles. If the owner later turns scheduled work on and nothing runs, the owner still needs to hear about it.
-
-### A Note Can Break Too
-
-Someone changing or removing a `@Cultivar` needs to find everything the change could break. Whoever renames `@GroveCron` needs to find the owner's answer too. An old name in the answer can lead the next `@Agent` to a dead end even while every program runs.
+Under `@User Profile - Declined Warnings`, the warning still reaches the next `@Agent`. As long as the answer stands, `@The User` hears the question only once.
 
 ### A Package Says What It Uses
 
-Someone taking a `@Cultivar` to another `@Grove` needs to know what must come along for the `@Cultivar` to keep its `@Promise`s and what can safely stay behind.
-
-A clone leaves the owner's answer behind under `@Artifact History - Where It Lives`. If `@AIC` lists `@GroveCron` under `@Cultivar - Uses` on the strength of that answer, how can the next owner tell whether `@AIC` needs `@GroveCron`?
-
-### A No Can Stay With One Copy
-
-`@The User` may want scheduled work to run on a server and leave it off on a laptop. The owner should be able to give or take back a no on the laptop without changing the work both copies share.
-
-Suppose `@AIC - Uses` said plainly that only the owner's note named `@GroveCron`. A reader could tell what to bring along. Why should the server still inherit a declaration made for the laptop?
-
-### The Rest of the Work Can Go Ahead
-
-An owner who declines scheduled work should be able to keep that answer while making unrelated changes.
-
-Suppose each `@Agent` can find and honour the answer on the laptop and `@AIC - Uses` still says exactly what the package needs. Under `@Quality Gate - Whole Coverage`, the owner's answer comes up for a check even when the only change to land is a spelling correction. Why should keeping the answer hold up that `@Landing`?
+Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can find the others that lean on it.
 
 ---
 
 ## Initial Investigation
-
-### Which Warning?
-
-`@GroveCron Status - Raises Problems` names `@GroveCron` both when the switch is off while work waits and when the switch is on but no ticks arrive. “The `@GroveCron` switch can stay off here” answers only the first warning.
-
-### Which Check Needs the Name?
-
-Try that answer in a sample `@User Profile Artifact`. With `@GroveCron` present, the `@Mdai Linter` accepts the link and `@CoGrove Gate Py Module Wrapper - checks - Declared Use` reports `undeclared-use`. Leave the target out of the sample and the `@Mdai Linter` reports `concept-reference-broken` on the same line. The use error disappears.
-
-### Whose Use?
-
-`@System Probe` identifies `@User Profile Artifact` as both an `@Artifact` and a file of `@AIC`. Under `@Cultivar - Uses - Use`, belonging to `@AIC` is enough for the link to count against `@AIC - Uses`.
-
-`@User Profile - Editor` calls for `@IDE` by name. Even a clone without the owner's settings carries that instruction and needs `@MachineAI` to resolve the name. `@User Profile - Declined Warnings` calls for the warning the owner answered. In the sample, only the answer names `@GroveCron`.
-
-### When the Owner Says Yes
-
-To read a `@DaySteward Cultivar Source`, an `@Agent` needs the instructions of the peer named in the source `@Artifact`. `@DaySteward Cultivar Source - Uses` calls for that peer under `@DaySteward - Uses`.
-
-When `@GroveHost Program Artifact` names `@Web Builder Route Server Py Service`, `@GroveHost` needs `@Web Builder` in the serving copy. `@GroveHost Program File Template` deliberately keeps the service name from counting against `@GroveHost - Uses`.
-
-Remove the `@Mdai Linter Standard - No-Lint Directive - Concept Reference` from a sample `@GroveHost Program Artifact` and `@CoGrove Gate` reports `undeclared-use` on the service name. Put the same directive in the sample `@User Profile Artifact` and even a broken link to `@GroveCron` goes unreported.
-
-Under `@CoGrove - Promises - Each Cultivar Is a Bounded Whole`, a reader can carry a `@Cultivar` to another `@Grove` as a unit. Why should checking the links in a setting decide which peers the author has to list under `@Cultivar - Uses` when the setting stays behind?
 
 ---
 
