@@ -1,6 +1,6 @@
 # Shared Rules on Private Settings
 
-Why would recording a no to scheduled work require `@AIC` to declare that it uses `@GroveCron`?
+Why should recording a choice in one copy of a `@Grove` change what a `@Cultivar` says it needs in every copy?
 
 ---
 
@@ -12,13 +12,17 @@ Validate Truths
 
 ## Truths
 
-### An Owner Can Say No
+### An Owner Can Settle One Question
 
-Under `@User Profile - Declined Warnings`, the warning still reaches the next `@Agent`. As long as the answer stands, `@The User` hears the question only once.
+`@The User` can decline an offer once and change their mind later. Each new `@Agent` knows which question to leave settled and which problems still need the attention of `@The User`.
 
-### A Package Says What It Uses
+### A Reader Can Tell What Would Break
 
-Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can find the others that lean on it.
+Someone about to change or remove a `@Cultivar` can find the work that relies on it, even a setting that would leave the next reader following a broken link.
+
+### A Choice Can Stay With One Copy
+
+Two people can use the same shared work and choose differently among the options it already offers. Neither has to change the work the other receives just to record an answer.
 
 ---
 
@@ -26,8 +30,12 @@ Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can fi
 
 In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` wrote the answer in `@User Profile Artifact` and named `@GroveCron` so the next reader could tell which warning the owner had answered.
 
+Under `@User Profile - Declined Warnings`, the next `@Agent` still sees the warning from `@GroveCron Status` that enabled schedules are waiting. The owner has already said to leave the switch off. If the owner later turns the switch on and nothing runs, the owner needs to hear about it.
+
 At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked for a declaration under `@AIC - Uses`.
 
 One `@Agent` encountered the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
 
-The owner had declined scheduled work. Why did that give `@AIC` a new dependency?
+Suppose an `@Agent` adds `@GroveCron` under `@AIC - Uses`. The declaration satisfies `@Cultivar - Uses` in that copy. The owner can keep the answer and someone changing `@GroveCron` can find the note.
+
+A clone of the `@Grove` alone takes the declaration and leaves the note behind in `@Artifact History`. What would someone opening `@AIC` in the clone find that needs `@GroveCron`?
