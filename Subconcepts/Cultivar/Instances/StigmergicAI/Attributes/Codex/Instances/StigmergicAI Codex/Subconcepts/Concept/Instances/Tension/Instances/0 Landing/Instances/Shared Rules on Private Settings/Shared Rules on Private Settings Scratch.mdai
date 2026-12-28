@@ -16,7 +16,7 @@ Validate Truths
 
 ## The Simple Absurdity
 
-Under the current set up, saying "no" to `@GroveCron` would make `@AIC` rely on it. Seems weird to have to add a dependency to say "no" to it. 
+Under the current set up, saying "no" to `@GroveCron` would make `@AIC` rely on it. Seems weird to have to add a dependency just to say "no" to it. 
 
 ---
 
@@ -29,6 +29,10 @@ When `@The User` makes a decision that is theirs to make, they can count on each
 ### The Consequences of a Change Are Discoverable
 
 Whoever changes or removes a `@Cultivar` can find the work that relies on it without first having to understand the whole `@Grove`.
+
+---
+
+## The Missing Promise
 
 ---
 
