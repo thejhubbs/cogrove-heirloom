@@ -22,9 +22,13 @@ Why should naming the feature I declined in a note to my assistant change what t
 
 Under `@User Profile - Declined Warnings`, `@The User` can decline an offer once and count on each `@Agent` to respect that choice until `@The User` takes it back. Each `@Agent` still sees the warning and needs to know just which question the owner answered. Someone who leaves scheduled work off today still needs to hear if a job fails after they turn scheduling on.
 
+### A Maintainer Can Find What Would Break
+
+Whoever changes or removes a `@Cultivar` needs to know what else could break, even if every program still runs. If a note makes an exception to a rule, a broken link can leave the next reader guessing which rule.
+
 ### A Package Says What It Uses
 
-Whoever changes or removes a `@Cultivar` needs to know what else could break. Under `@Cultivar - Uses`, a reader can find the other packages that rely on a name even when the name appears only in prose.
+Whoever takes a `@Cultivar` to another `@Grove` needs to know which other packages the `@Cultivar` relies on directly. If an entry under `@Cultivar - Uses` can stand for a use left behind, the new owner has to check every entry against the files they received.
 
 ### Owners Can Choose for Their Own Copies
 
@@ -42,4 +46,6 @@ One `@Agent` encountered the error during setup and put the answer in plain word
 
 Suppose the `@Agent` adds the declaration. The next `@Agent` can respect the answer, and a reader about to remove `@GroveCron` can find the note whose link would break.
 
-Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration without the note. Whose use of `@GroveCron` does `@AIC - Uses` describe in that copy?
+Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration without the note. A reader checking `@AIC - Uses` against `@Cultivar - Uses - Real Use Only` finds that the declaration itself is the only mention of `@GroveCron` in `@AIC`. If the reader removes the declaration and the original owner takes in that change, the note holds up the next `@Landing` again.
+
+What can both readers count on `@AIC - Uses` to tell them?
