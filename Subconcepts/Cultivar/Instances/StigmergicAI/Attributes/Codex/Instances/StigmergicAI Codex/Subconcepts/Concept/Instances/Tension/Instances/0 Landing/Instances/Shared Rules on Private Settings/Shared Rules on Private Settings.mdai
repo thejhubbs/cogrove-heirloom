@@ -10,6 +10,12 @@ Initial Investigation
 
 ---
 
+## Missing `@Promise`
+
+Could `@Dependency - The Bar` hold between `@Cultivar`s too? Each `@Cultivar` would declare just the peers its shared work uses directly. An `@Artifact` could require another peer in the copies that hold it.
+
+---
+
 ## Truths
 
 ### An Owner Can Settle One Question
@@ -49,6 +55,8 @@ The note “Leave recurring work off even while enabled schedules wait” passes
 Suppose an `@Artifact` held directly by the application contains the same line. Under `@System Probe - Root File`, no `@Cultivar` owns that file, so the link calls for no declaration. Misspell the target in either file and the `@Mdai Linter` reports a broken link. Only the line in `@User Profile Artifact` settles the warning.
 
 The shared instructions for `@User Profile - Editor` name `@IDE` even in a copy where everyone works in a terminal. A reader can see why `@AIC - Uses` lists `@MachineAI` before anyone fills in the profile. Under `@User Profile - Declined Warnings`, the `@Agent` need only identify the warning, wherever it came from.
+
+In `@Install Dependencies Py Module Test`, another `@Artifact` of `@AIC`, this time under `@Codex Harness`, asks for the `reader.tool` extension. Under `@Install Dependencies - Recommended Extensions`, the recommendation appears in that copy and disappears when the `@Artifact` goes. The shared files stay the same throughout.
 
 Suppose `@AIC - Uses` listed `@GroveCron` before anyone answered. Each owner could record a precise answer without changing the shared work. Someone changing `@GroveCron` could still find the note in the copy that held it.
 
