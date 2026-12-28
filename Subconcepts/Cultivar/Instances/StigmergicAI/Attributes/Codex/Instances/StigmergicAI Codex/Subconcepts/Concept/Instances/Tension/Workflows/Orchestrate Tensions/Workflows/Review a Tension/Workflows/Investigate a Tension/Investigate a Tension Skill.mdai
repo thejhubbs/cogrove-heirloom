@@ -29,7 +29,7 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Pick one thing that bothers you about this `@Tension`. Help the next reader judge what, if anything, still needs to change. Stay within one stage and leave the next pass to another `@Agent`, even if yours ends early.
+Pick one thing that bothers you about this `@Tension`. Pursue it within the stage named on the card. Leave the next pass to another `@Agent`, even if yours ends early.
 
 ---
 
@@ -37,15 +37,19 @@ Pick one thing that bothers you about this `@Tension`. Help the next reader judg
 
 Read `@Tension`, `@Tension Standard` and the card. Check what you rely on against the `@Grove` as it stands.
 
+Read the card's `Stage` section and the matching question under `@Investigate a Tension - Stages`. Choose a stage yourself only when the card has none.
+
 ---
 
 ## The Steps
 
 ### Take One Pass
 
-Judge what the work on this card already supports. A remedy on the card can still be a guess. Choose one stage under `@Investigate a Tension - Stages`. You can stay with the same question as the last reader or reopen an earlier one.
+Before following another lead, ask what you would do differently if you knew the answer.
 
-When gathering truths or investigating what happened, set the proposed remedy aside. Give each truth its own grounds under `@Tension Digest - Two Truths`. Before following another lead, ask what you would do differently if you knew the answer.
+When validating truths or investigating what happened, set the proposed remedy aside. Give each truth its own grounds under `@Tension Digest - Two Truths`.
+
+For `@Investigate a Tension - Stages - Validate Truths`, compare what each `@Concept` asks of the others with what the rest of `@The System` asks in similar cases. Where one stands apart, who needs that difference enough to justify its cost (`@Earn the Complexity`)?
 
 Let `@Tension - The Missing Promise` emerge in the course of the investigation. If an answer occurs to you, leave it on the card as a possibility. A pass on the `@Promise` begins with a candidate already in hand. Try it under `@Tension Digest - Missing Promise - Choices`.
 
@@ -61,13 +65,13 @@ At any stage, the question itself can change. Creating a card, splitting one, jo
 
 If a choice belongs to `@The User`, put it to them with what turns on it. Leave it open on the card until they decide.
 
-Use `@Tension File Template` to bring the affected cards up to date. If you set the question aside, say what would make it worth coming back to. If nothing warrants a change, leave the work as it stands and say why.
+Revise the card in place when what you learned changes what the next reader would understand or try. Keep the card's form and leave its stage unchanged. If you set the question aside, say what would make it worth coming back to. If nothing warrants a change, leave the work as it stands and say why.
 
 ---
 
 ## Completeness Condition
 
-A reader who missed the pass can check what changed and judge whether to pursue the same question, take up another or let the matter rest.
+A reader who missed the pass can tell what it established about the question at this stage, check the grounds for it and see what remains open.
 
 ---
 
@@ -75,4 +79,4 @@ A reader who missed the pass can check what changed and judge whether to pursue 
 
 `@AI Chat - Report`
 
-Say which stage you took up and where you stopped.
+Name the stage and say where you stopped. If another stage deserves a pass, say why.

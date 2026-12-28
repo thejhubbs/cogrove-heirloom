@@ -1,6 +1,6 @@
 # Investigate a Tension Skill Wrapper
 
-Take one stage of the investigation on a chosen card.
+Take one pass at the stage named on a chosen card.
 
 ---
 
@@ -37,4 +37,4 @@ An `@AI Chat - Report` on the stage taken up, what the reader learned and where 
 
 ## `@Promise`
 
-At most one stage of one concern will be taken up, however many cards it touches. The next pass will be left to another `@Agent`, even if the same stage still needs work.
+The pass will stay within one stage of one concern, however many cards it touches. Where the card names a stage, that stage will govern the pass and remain unchanged.
