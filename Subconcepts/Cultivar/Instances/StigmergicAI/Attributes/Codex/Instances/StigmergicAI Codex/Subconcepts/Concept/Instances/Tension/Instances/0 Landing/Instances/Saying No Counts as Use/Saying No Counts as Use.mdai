@@ -38,6 +38,12 @@ Someone taking a `@Cultivar` to another `@Grove` needs to know what must come al
 
 A clone leaves the owner's answer behind under `@Artifact History - Where It Lives`. If `@AIC` lists `@GroveCron` under `@Cultivar - Uses` on the strength of that answer, how can the next owner tell whether `@AIC` needs `@GroveCron`?
 
+### A No Can Stay With One Copy
+
+`@The User` may want scheduled work to run on a server and leave it off on a laptop. The owner should be able to give or take back a no on the laptop without changing the work both copies share.
+
+Suppose `@AIC - Uses` said plainly that only the owner's note named `@GroveCron`. A reader could tell what to bring along. Why should the server still inherit a declaration made for the laptop?
+
 ---
 
 ## Initial Investigation
