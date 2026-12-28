@@ -14,6 +14,12 @@ Validate Truths
 
 ---
 
+## The Simple Absurdity
+
+Under the current set up, saying "no" to `@GroveCron` would make `@AIC` rely on it. Seems weird to have to add a dependency to say "no" to it. 
+
+---
+
 ## Truths
 
 ### An Owner Can Settle a Question Once
