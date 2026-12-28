@@ -24,13 +24,17 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ## Validate Truths
 
-### An Owner Can Say No
+### A Choice Can Stay With One Copy
 
-Under `@User Profile - Declined Warnings`, the warning still reaches the next `@Agent`. As long as the answer stands, `@The User` hears the question only once.
+Two copies of a `@Grove` can have identical shared files and different answers to the same question. Under `@User Profile - Declined Warnings`, the next `@Agent` can tell what `@The User` declined in this copy without asking again.
+
+### A Reader Can Follow Any Mention
+
+Wherever a writer names a `@Concept`, a reader can follow the `@Concept Reference` to see exactly what the writer meant. Whoever renames the `@Concept` can find every mention that needs to change.
 
 ### A Package Says What It Uses
 
-Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can find the others that lean on it.
+Someone about to remove a `@Cultivar` can tell from the shared declarations under `@Cultivar - Uses` which other `@Cultivar`s rely on it. Removing a `@Cultivar` can leave a reader with a broken link even when every program still runs.
 
 ---
 
