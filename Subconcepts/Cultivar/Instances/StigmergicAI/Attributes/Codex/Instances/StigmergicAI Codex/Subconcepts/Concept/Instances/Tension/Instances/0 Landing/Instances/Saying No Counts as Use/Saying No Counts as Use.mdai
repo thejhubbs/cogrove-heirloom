@@ -54,6 +54,22 @@ Suppose each `@Agent` can find and honour the answer on the laptop and `@AIC - U
 
 ## Initial Investigation
 
+### Which Warning?
+
+`@GroveCron Status - Raises Problems` names `@GroveCron` both when the switch is off while work waits and when the switch is on but no ticks arrive. “The `@GroveCron` switch can stay off here” answers only the first warning.
+
+### Which Check Needs the Name?
+
+Try that answer in a sample `@User Profile Artifact`. With `@GroveCron` present, the `@Mdai Linter` accepts the link and `@CoGrove Gate Py Module Wrapper - checks - Declared Use` reports `undeclared-use`. Leave the target out of the sample and the `@Mdai Linter` reports `concept-reference-broken` on the same line. The use error disappears.
+
+### Whose Use?
+
+`@System Probe` identifies `@User Profile Artifact` as both an `@Artifact` and a file of `@AIC`. Under `@Cultivar - Uses - Use`, belonging to `@AIC` is enough for the link to count against `@AIC - Uses`.
+
+`@User Profile - Editor` calls for `@IDE` by name. Even a clone without the owner's settings carries that instruction and needs `@MachineAI` to resolve the name. `@User Profile - Declined Warnings` calls for the warning the owner answered. In the sample, only the answer names `@GroveCron`.
+
+Who relies on a shared declaration of a use that stays behind when the `@Cultivar` travels?
+
 ---
 
 ## The Missing Promise
