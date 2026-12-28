@@ -24,17 +24,17 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ## Validate Truths
 
-### A Choice Can Stay With One Copy
+### `@AIC` Owns the File That Records What `@The User` Declines
 
-`@The User` can settle a question for one copy of a `@Grove` without changing what the copies share. Under `@User Profile - Declined Warnings`, the next `@Agent` can tell exactly which warning a no settles without asking again.
+When `@The User` declines to turn on scheduled work, an `@Agent` records the answer in `@User Profile Artifact`. Under `@User Profile - Declined Warnings`, the next `@Agent` can recognize the same warning and spare `@The User` the same question.
 
-### A Reader Can Follow Any Mention
+### Naming `@GroveCron` in a Refusal Gives the Next `@Agent` a Link to Follow
 
-Wherever a writer names a `@Concept`, a reader can go straight from the name to the `@Concept` the writer meant.
+An `@Agent` reading “Leave `@GroveCron` off” can follow the name to see exactly what `@The User` declined to turn on. Removing `@GroveCron` would break the link in the answer even if no scheduled work ever ran.
 
-### A `@Cultivar` Says What It Needs
+### `@AIC` Declares Which `@Cultivar`s Its Files Link To
 
-Whoever takes a `@Cultivar` to another `@Grove` can tell from the shared declarations under `@Cultivar - Uses` which other `@Cultivar`s to bring along. A reader may need another `@Cultivar` just to follow a name.
+Under `@Cultivar - Uses`, a link from `@User Profile Artifact` to another `@Cultivar` counts as use by `@AIC` even when only one copy of the `@Grove` contains the link. Whoever considers removing a `@Cultivar` can check the shared declarations to see whose links are at risk.
 
 ---
 
