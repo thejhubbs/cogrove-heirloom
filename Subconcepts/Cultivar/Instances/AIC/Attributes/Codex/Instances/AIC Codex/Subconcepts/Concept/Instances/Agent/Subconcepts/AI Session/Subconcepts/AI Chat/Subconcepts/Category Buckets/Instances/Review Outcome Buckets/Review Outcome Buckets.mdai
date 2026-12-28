@@ -6,9 +6,9 @@ What the findings of a `@Review` warrant at the present `@Grove Maturity`.
 
 ## Use
 
-Sort the decisions with `@Category Buckets`. The reviewer's `@Triage Buckets` say how settled an answer seems. One recommendation can yield both a correction worth making now and a question worth keeping.
+Sort the decisions with `@Category Buckets`. The reviewer's `@Triage Buckets` say how settled an answer seems. 
 
-Each entry distinguishes work done from work proposed.
+One recommendation can yield both a correction worth making now and a question worth keeping. Both should be investigated independently.
 
 ---
 
@@ -16,18 +16,32 @@ Each entry distinguishes work done from work proposed.
 
 ### Fix It Now
 
-The benefit to someone doing the work now justifies making and maintaining the correction. The intended outcome is clear and the remedy is local.
+There is a small, easily fixable issue. If it passes the `@Threshold`, fix it now.
 
-An entry says who encounters the fault, what changed for them and how the correction was checked.
+#### `@Threshold`
 
-### Create or Update a `@Tension`
+Are you sure you're fixing or clarifying something? Is there a clear benefit to doing this work now? Does it justify making and maintaining the correction? Or is covering up a larger issue? Is it introducing new complexity or potential collisions later? What is the worst thing that can happen if the fix is skipped? Is there anything to gain (`@Negative Space Is Signal`) from delaying the fix? Lean `### Abstain`, unless it's a true catch. 
 
-What a later reader can learn from the open concern justifies keeping a card, even if the work can wait. A fault with a clear answer can belong here when putting it right calls for a wider investigation.
+### `@Create a Tension`
 
-An entry names the card, says what remains open and shows what the next `@Agent` would lose if the finding went unrecorded.
+A `@Tension` has been found, and one does not exist. It if passes the `@Threshold`, follow the `@Create a Tension` `@Skill`.
 
-### Drop It
+#### `@Threshold`
 
-The finding is mistaken, or the benefit of acting on it or remembering it is too small to justify either.
+Given the open `@Tension`s, does creating this `@Tension` better represent the goal and focus of `@The System`, or does it distract from it? Lean `### Abstain`, unless you are convinced this something that is helping the direction of `@The System`.
 
-An entry says briefly what settled the matter or why the finding can go even though it is true.
+### Expand a `@Tension`
+
+A `@Tension` has been found, and one does exist. It if passes the `@Threshold`, expand the `@Tension`.
+
+#### `@Threshold`
+
+Does adding this information help uncover a new perspective that helps understand the `@Tension` better? Is there a clear reason to add it to the card based on it's stage, or will this be discovered when the card is naturally investigated, based on what it already says? Or is it just adding more detail to wade through? Lean `### Abstain`, unless you've exposed a real clue.
+
+### Abstain
+
+Something is off, but we don't have the bandwidth to pull on it now.
+
+`### Abstain` does not mean you don't care, or that it doesn't matter. It means we're not in a position for it to be a priority. 
+
+The rules of stigmergy imply "the environment communicates the issue". So when we `### Abstain`, that means we've decided that "leaving it as is"; is actually, the safest, purest way to continue to communicate the issue exists.
