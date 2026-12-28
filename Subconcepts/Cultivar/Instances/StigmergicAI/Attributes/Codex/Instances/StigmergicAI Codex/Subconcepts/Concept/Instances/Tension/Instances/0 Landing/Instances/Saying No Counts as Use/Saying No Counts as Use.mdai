@@ -26,15 +26,15 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ### A Choice Can Stay With One Copy
 
-Two copies of a `@Grove` can have identical shared files and different answers to the same question. Under `@User Profile - Declined Warnings`, the next `@Agent` can tell what `@The User` declined in this copy without asking again.
+`@The User` can settle a question for one copy of a `@Grove` without changing what the copies share. Under `@User Profile - Declined Warnings`, the next `@Agent` can tell exactly which warning a no settles without asking again.
 
 ### A Reader Can Follow Any Mention
 
-Wherever a writer names a `@Concept`, a reader can follow the `@Concept Reference` to see exactly what the writer meant. Whoever renames the `@Concept` can find every mention that needs to change.
+Wherever a writer names a `@Concept`, a reader can go straight from the name to the `@Concept` the writer meant.
 
-### A Package Says What It Uses
+### A `@Cultivar` Says What It Needs
 
-Someone about to remove a `@Cultivar` can tell from the shared declarations under `@Cultivar - Uses` which other `@Cultivar`s rely on it. Removing a `@Cultivar` can leave a reader with a broken link even when every program still runs.
+Whoever takes a `@Cultivar` to another `@Grove` can tell from the shared declarations under `@Cultivar - Uses` which other `@Cultivar`s to bring along. A reader may need another `@Cultivar` just to follow a name.
 
 ---
 
