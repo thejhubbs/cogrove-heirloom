@@ -16,7 +16,7 @@ Validate Truths
 
 ## The Simple Absurdity
 
-Under the current set up, saying "no" to `@GroveCron` would make `@AIC` rely on it. Seems weird to have to add a dependency just to say "no" to it. 
+Under the current set up, saying "no" to `@GroveCron` would make `@AIC` rely on it. Seems weird to have to add a dependency just to say "no" to it.
 
 ---
 
@@ -41,6 +41,22 @@ Two copies of a `@Grove` can run the same `@Release` while `@The User` gives dif
 ---
 
 ## Core Parts
+
+### `@Artifact`
+
+The parent defines what an `@Artifact` can hold. The owner's setting travels with `@Artifact History`. A `@Concept Reference` in that setting can break if someone removes the work it names.
+
+### `@Cultivar - Uses`
+
+Under `@Cultivar - Uses - Use`, a `@Cultivar` uses a peer when “a file of its own” names one of the peer's files by `@Concept Reference`. The declaration goes on the shared `@Promise Facet`.
+
+Does a `@Cultivar` count the owner's `@Artifact` as “a file of its own” when declaring what the `@Cultivar` relies on? Who needs that declaration in a copy without the setting?
+
+### What Can Change Without Losing the Conflict?
+
+At `d90bac85`, we tried sample settings in memory with `@CoGrove Gate Py Module Wrapper - checks - Declared Use`. In `@User Profile Artifact`, “When you explain `@GroveCron`, start with an example” called for the same declaration as declining scheduled work.
+
+In `@DaySteward Notebook Artifact`, both “Keep notes about `@GroveHost`” and “Leave out notes about `@GroveHost`” called for `@DaySteward` to declare `@GroveHost`. “Keep notes about web hosting” passed the same check.
 
 ---
 
