@@ -56,8 +56,10 @@ Under `@Quality Gate - Whole Coverage`, `@CoGrove Gate` reads the shared files a
 
 With the same `@Mdai Linter Standard - No-Lint Directive - Concept Reference` on `@User Profile Artifact`, `@CoGrove Gate` stops asking for the declaration. `@Mdai Linter` also stops telling the owner when the answer points to a heading that no longer exists.
 
-Suppose the `@Agent` keeps the links checked and adds the declaration. The next `@Agent` can respect the answer, and a reader about to remove `@GroveCron` can find the note whose link would break.
+Compare the same answer in an `@Artifact` of the application itself. Under `@System Probe - Root File`, the file belongs to no `@Cultivar`. Even without the directive, `@CoGrove Gate` asks for no declaration and `@Mdai Linter` still catches a missing heading. Keeping the answer there alone would leave it out of the `@User Profile` that `@Prepare an Agent` gives each `@Agent`.
+
+Suppose the `@Agent` keeps the links in `@User Profile Artifact` checked and adds the declaration. The next `@Agent` can respect the answer, and a reader about to remove `@GroveCron` can find the note whose link would break.
 
 Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration without the note. A reader checking `@AIC - Uses` against `@Cultivar - Uses - Real Use Only` finds that the declaration itself is the only mention of `@GroveCron` in `@AIC`. If the reader removes the declaration and the original owner takes in that change, the note holds up the next `@Landing` again.
 
-What can both readers count on `@AIC - Uses` to tell them?
+Could `@Cultivar - Uses` name just the peers the shared files rely on while each `@Grove` still checks the links in its own settings?
