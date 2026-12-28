@@ -1,6 +1,6 @@
 # Shared Rules on Private Settings
 
-Why should recording a choice in one copy of a `@Grove` change what a `@Cultivar` says it needs in every copy?
+A feature one owner turns down can look like a requirement to someone who never received the owner's answer.
 
 ---
 
@@ -24,6 +24,10 @@ Someone about to change or remove a `@Cultivar` can find the work that relies on
 
 Two people can use the same shared work and choose differently among the options it already offers. Neither has to change the work the other receives just to record an answer.
 
+### A Reader Can Trust What the Shared Work Says It Needs
+
+Someone taking a `@Cultivar` to another `@Grove` can tell which peers the shared work uses directly without checking every file or asking for the settings left behind.
+
 ---
 
 ## The Collision
@@ -32,10 +36,12 @@ In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` 
 
 Under `@User Profile - Declined Warnings`, the next `@Agent` still sees the warning from `@GroveCron Status` that enabled schedules are waiting. The owner has already said to leave the switch off. If the owner later turns the switch on and nothing runs, the owner needs to hear about it.
 
-At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked for a declaration under `@AIC - Uses`.
+`@CoGrove Gate Py Module Wrapper - checks - Declared Use` asks for a declaration under `@AIC - Uses` when the note names `@GroveCron` by `@Concept Reference`.
 
 One `@Agent` encountered the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
 
-Suppose an `@Agent` adds `@GroveCron` under `@AIC - Uses`. The declaration satisfies `@Cultivar - Uses` in that copy. The owner can keep the answer and someone changing `@GroveCron` can find the note.
+Suppose `@AIC - Uses` listed `@GroveCron` before anyone answered. Each owner could record a precise answer without changing the shared work. Someone changing `@GroveCron` could still find the note in the copy that held it.
 
-A clone of the `@Grove` alone takes the declaration and leaves the note behind in `@Artifact History`. What would someone opening `@AIC` in the clone find that needs `@GroveCron`?
+A clone of the `@Grove` alone takes the declaration and leaves the note behind in `@Artifact History`. The only mention of `@GroveCron` in the shared files of `@AIC` would be the declaration itself.
+
+Under `@Cultivar - Uses - Real Use Only`, a reader has reason to look for work in `@AIC` that relies directly on `@GroveCron`. How could the reader tell whether they missed a use or the only use stayed behind?
