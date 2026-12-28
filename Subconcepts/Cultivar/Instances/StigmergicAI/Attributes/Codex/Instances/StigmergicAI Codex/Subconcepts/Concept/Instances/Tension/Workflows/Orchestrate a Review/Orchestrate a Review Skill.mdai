@@ -57,6 +57,8 @@ Weigh the findings together under `@Orchestrate a Review Digest - Judging a Revi
 
 Consider the open `@Tension`s. Would a new card help someone choose where to take the `@Grove`? Where a card already fits, what would this finding add at the present stage of the investigation?
 
+In `@Tension Narrative - A Bug on the Order Form - The Same Bug Again`, why can the reviewer leave the latest Monday order off the card about pickups? In `@Tension Narrative - An Hour Late - A Rule for Mondays`, why does Monday's receipt belong on the parent card even if the weekly total is put right?
+
 Use `@Category Buckets Skill` to sort your decisions into `@Review Outcome Buckets`. In doubt, lean `@Review Outcome Buckets - Buckets - Abstain`.
 
 ### Settle the Findings
@@ -72,8 +74,6 @@ For `@Review Outcome Buckets - Buckets - Expand a Tension`, tell `@Create a Tens
 In either case, include what remains open after any correction and any choice that belongs to `@The User`. Leave the investigation for another pass.
 
 For `@Review Outcome Buckets - Buckets - Abstain`, leave the work and the cards as they stand.
-
-`@Tension Narrative - A Review of the City Library - Evaluating Work` shows where a `@Review` can end and an investigation begin.
 
 ---
 
