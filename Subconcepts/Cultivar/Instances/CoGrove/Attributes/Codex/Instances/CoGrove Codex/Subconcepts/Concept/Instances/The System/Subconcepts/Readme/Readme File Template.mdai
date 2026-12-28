@@ -6,7 +6,7 @@
 
 Write the `@Promise Facet` of a new `@Grove` from the format through `## Promises`. Use `@Promise Digest - Writing a Promise` for each `@Promise` the `@Grove` makes. The `README.md` adds Plant One.
 
-A new `@Grove` is at `@Grove Maturity - Pre-Alpha`, so Maturity is copied word for word until `@The User` moves it. Plant One is the same in every `@Grove`, and is copied word for word.
+A new `@Grove` is at `@Grove Maturity - Pre-Alpha`, so Maturity is copied word for word until `@The User` moves it. `@Readme - Grove` links the reading below to the files in the shared commit.
 
 ---
 
@@ -37,35 +37,32 @@ A new `@Grove` is at `@Grove Maturity - Pre-Alpha`, so Maturity is copied word f
 
 ## Plant One
 
-Save the URL of this application's repository before you leave this page. You'll need it in a new VS Code window.
+Open a folder you can write to in VS Code with Codex or Claude Code. On Windows, use a folder inside WSL. **Send your coding agent the link to this repository.** You can bring an idea or just look around.
 
-Your `@Orchard` keeps the `@Heirloom` that serves it in `Attributes/Heirloom Grove/`. Each application you work on has its own folder under `Subconcepts/Grove/Instances/`.
+Work with your agent to decide whether to install and what this computer needs before the first download. You can build an application together in the same chat. Each application gets its own folder and Git history. One [`@Heirloom`](https://github.com/thejhubbs/cogrove-heirloom) serves the applications on this computer. If you already have one, tell your agent where it is.
 
-**Already have an `@Orchard`?** Open its `Attributes/Heirloom Grove/` in its own VS Code window and skip to the last prompt.
-
-**First `@Orchard`?** In VS Code, install either Claude Code or Codex and sign in to that extension. You can clone the `@Orchard` and `@Heirloom` without signing in to GitHub.
-
-Open a folder you can write to in VS Code. On Windows, use a folder on the Linux side of WSL. Paste this prompt into your extension.
-
-```
-Run git --version to check for Git.
-If Git is missing, help me install it and check again.
-Clone https://github.com/thejhubbs/cogrove-orchard.git
-into a new folder named `CoGrove Orchard` here.
-From inside that folder, follow AGENTS.md.
-Use README.md to clone the serving copy into
-`Attributes/Heirloom Grove` inside that folder.
-Tell me when to open that copy in its own VS Code window.
-```
-
-To clone by hand, follow the steps at <https://github.com/thejhubbs/cogrove-orchard#before-you-start>.
-
-Once both clones are in place, open the new `Attributes/Heirloom Grove/` in its own VS Code window. Ask your `@Agent` there for `@Install a Grove`, then `@Set Up a Grove`.
-
-**Plant from this page.** In the `Attributes/Heirloom Grove/` window, paste this prompt into your extension and replace `<repository link>` with the link you saved.
-
-```
-Please `@Create a Grove` from this repository.
-<repository link>
-```
+Looking into this for someone? Start with `@Inspect the Heirloom Skill`. For the steps by hand, see `@Set Up an Orchard Skill`.
 ````
+
+---
+
+## Setup Reading
+
+- **This computer** — `@Orchard`, `@Orchard Standard` and `@Heirloom`.
+- **A new or existing application** — `@Create a Grove Skill`, `@Readme File Template` and `@Grove Charter`.
+- **Installation** — `@Install a Grove Skill`, `@Set Up an Orchard Py Script Wrapper`, `@Py CLI` and `@Check a Grove`.
+- **System requirements** — [Python](.python-version), [Node](.nvmrc), `@Ubuntu OS`, `@Mac OS`, `@WSL OS` and `@Unix OS`.
+- **What runs** — [workspace instructions](AGENTS.md), `pycli_launcher.py`, `Set Up an Orchard Py Module.py`, `Install Dependencies Py Module.py` and `Check a Grove Py Module.py`.
+- **Services that can run after the editor closes** — `@Operating System Service Standard` and `@Operating System Timer`.
+
+**What a fresh clone needs**
+
+`@Check a Grove` checks the shared requirements below even for features you plan to leave off (`@Dependency`). A package can start a service when installed. The operating system pages cover those effects. Your choices can add further requirements.
+
+---
+
+## Setup Sections
+
+**Setup in this revision**
+
+`@Set Up a Grove Skill` collects these sections. Look for “Takes Part in Grove Setup” in each file. The links beside it open the skills it refers to.

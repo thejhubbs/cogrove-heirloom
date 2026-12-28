@@ -132,20 +132,9 @@ a.quiet {
 	font-size: 0.9375rem;
 }
 
-code,
-pre {
+code {
 	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 	font-size: 0.9375rem;
-}
-
-pre {
-	margin: 0.75rem 0 0;
-	padding: 0.875rem 1rem;
-	overflow-x: auto;
-	background: #fffdf7;
-	border: 2px solid var(--ink);
-	white-space: pre-wrap;
-	word-break: break-word;
 }
 
 /* Sections */
@@ -272,18 +261,35 @@ section:last-child {
 
 /* Plant your first grove */
 
-.steps {
-	padding-left: 1.5rem;
+.repository {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin-bottom: 1rem;
+	background: #fffdf7;
+	border: 2px solid var(--ink);
 }
 
-.steps li {
-	margin-bottom: 0.75rem;
-	padding-left: 0.25rem;
+.repository a {
+	flex: 1 1 23rem;
+	padding: 0.75rem 1rem;
+	overflow-wrap: anywhere;
+	font-size: 1rem;
 }
 
-.steps li::marker {
-	color: var(--bark);
-	font-weight: 600;
+.repository button {
+	flex: 1 0 8rem;
+	align-self: stretch;
+	padding: 0.75rem 1rem;
+	border: 0;
+	background: var(--leaf);
+	color: var(--ink);
+	font: 600 1rem var(--reading);
+	cursor: pointer;
+}
+
+.repository button:hover {
+	background: #2fb866;
 }
 
 /* The foot of the page */

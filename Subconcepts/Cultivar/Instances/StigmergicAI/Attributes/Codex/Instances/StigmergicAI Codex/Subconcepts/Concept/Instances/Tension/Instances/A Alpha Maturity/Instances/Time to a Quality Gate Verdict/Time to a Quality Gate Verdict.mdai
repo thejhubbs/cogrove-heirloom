@@ -16,7 +16,7 @@ High
 
 Moderate
 
-One run gives us an upper bound on the time we might save. We have yet to see whether the saving would matter.
+We know the most we could save at the speeds we measured. How much could we save in practice?
 
 ### Plan Status
 
@@ -28,7 +28,7 @@ Pending
 
 ### Status Holds Until
 
-Time the checks in a fresh full run. If the possible saving warrants a change, find which checks can run together without affecting each other.
+Time the other checks individually. Which take enough time to justify running alongside pytest, and which files do they share with it?
 
 ---
 
@@ -52,7 +52,9 @@ A writer can act on a finding as soon as it appears. To make a `@Landing`, the w
 
 ## The Collision
 
-In one full run, pytest took about 94 of 124 seconds. Even if all the other checks could finish while pytest ran, that would save at most 30 seconds at those speeds. A test could write a file another check reads.
+In one full run, pytest took about 94 of 124 seconds. At `1dfcdf6f`, pytest reported 270 seconds for 3,043 cases. The full run took about 331 seconds from the recorded start until the verdict was saved.
+
+Even if all the other checks finished while pytest ran, the most we could have saved was about 30 seconds in the first run and a minute in the second. That assumes pytest stays just as fast. A test could also write a file another check reads.
 
 `@Quality Gate Concurrency` asks which findings a writer should see when two runs overlap. Within one run, which checks need to wait for each other? Would the time saved justify the change?
 

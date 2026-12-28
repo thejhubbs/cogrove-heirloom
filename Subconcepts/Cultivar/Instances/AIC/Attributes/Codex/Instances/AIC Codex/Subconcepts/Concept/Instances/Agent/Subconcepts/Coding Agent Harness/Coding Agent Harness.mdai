@@ -40,7 +40,7 @@ Before setting up sources, check that the chosen `@Command` runs at the required
 
 Each filed harness declares its `@Command` and editor extension under `@Dependency - Provides a Heading Hook - Depends On`. `@Claude Code Harness - Keeps Files Out of Version Control` keeps local settings out of the shared history of each `@Grove`. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
 
-The lines that name the harnesses in the setup instructions belong here too. Find them under Before You Start and With an `@Agent` in `@Readme - Orchard`, under `Plant your first grove` on the `@CoGrove` page and under `Start here` on the `@Orchard` directory page. Each page carries those lines in `Assets/index.html`.
+The shared introduction in `@Readme File Template - Format - Plant One` names the supported harnesses. Keep those names in step with `Plant your first grove` on the `@CoGrove` page and `Start here` on the `@Orchard` directory page. Both pages carry their directions in `Assets/index.html`.
 
 The `AGENTS.md` at the `@Grove` `@Folder - Root` brings each `@Agent` into `@The System`. Each person signs in to the harnesses and connects their own accounts outside the `@Grove`.
 

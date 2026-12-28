@@ -1,0 +1,63 @@
+# Recovering the Groves on a Machine
+
+After losing a `@Machine`, how can the owner tell which `@Grove`s they had and what they can recover?
+
+---
+
+## Overview
+
+### Researched Status
+
+Restored the outer history of a trial `@Orchard` with three copies.
+
+### Understanding Status
+
+The history kept the machine's purpose. It had no record of the installed copies.
+
+### Plan Status
+
+Compare what a list of installed copies can tell us with what can actually be restored.
+
+### Work Status
+
+Deferred to `@B Beta Maturity`.
+
+### Status Holds Until
+
+`@The User` of the `@Heirloom` chose to let the `@Grove Maturity - Alpha` trials proceed without this work. At `@Grove Maturity - Beta`, try rebuilding the collection from what the owner could save away from the original disk.
+
+---
+
+## Missing `@Promise`
+
+Before losing the disk, the owner can tell which applications, settings and data they could bring back and which work exists only here.
+
+### Decision
+
+`@The User` suggested keeping an independent `@Git` history of installed `@Grove`s. What that history should record remains open.
+
+---
+
+## Truths
+
+### Each Copy Has Its Own Job
+
+The serving and working copies of the `@Heirloom` can share a name, a repository address and a commit. Their roles under `@Orchard - Place` and their settings can differ.
+
+### Each Copy Has Its Own History
+
+`@Install a Grove - Body - The Same Setup` pairs the application's commit with a commit of its `@Artifact History`. Recovering a database needs its own `@GroveDb Data Backup`.
+
+---
+
+## The Collision
+
+At `cdd8e0b5` we tried `@Set Up an Orchard` with a serving copy, then added a working copy of the `@Heirloom` and a local project with an uncommitted edit. `@Orchard Py Module Wrapper - orchard_groves` found all three. The outer commit stayed unchanged because `@Orchard - Repository` keeps the nested repositories separate.
+
+We copied only the outer history to another folder. The name and `@Charter` were there. The same lookup found zero `@Grove`s. Even a list of all three would leave the local edit on the lost disk. What would warn the owner about that gap in time?
+
+---
+
+## Checks
+
+Give a second reader only the proposed record and copies saved elsewhere. Can they put each application back in its role, match it with its settings and identify precisely what is missing?

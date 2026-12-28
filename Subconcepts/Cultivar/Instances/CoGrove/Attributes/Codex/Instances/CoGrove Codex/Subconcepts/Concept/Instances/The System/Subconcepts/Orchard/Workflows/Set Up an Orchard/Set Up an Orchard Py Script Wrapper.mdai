@@ -1,0 +1,46 @@
+# Set Up an Orchard Py Script Wrapper
+
+Start the local files and history of an `@Orchard` from its serving clone.
+
+---
+
+## Use
+
+```
+pycli set_up_an_orchard_py_script
+	[--purpose <purpose>]
+```
+
+---
+
+## Arguments Table
+
+### purpose
+
+#### Description
+
+What the owner wants this computer to be ready for. Give only the sentence agreed for the local `@Charter`. Omit this to leave the `@Charter` out.
+
+#### Type
+
+str
+
+#### Default
+
+None
+
+---
+
+## Returns
+
+On exit 0, `orchard` is the full path, `commit` is the local commit and `created` is true for a new history. An existing match is left in place. Exit 1 gives the reason in `error`.
+
+---
+
+## Before Installation
+
+From `Attributes/Heirloom Grove`, use `@Py CLI - Before Installation`.
+
+```bash
+grove_from_commit set_up_an_orchard_py_script
+```

@@ -108,7 +108,8 @@ Use `with one_scan():` for a run that reads several hooks from the same files. E
 
 ```
 one_scan(
-	shared_files=<shared_files>
+	shared_files=<shared_files>,
+	include_artifacts=<include_artifacts>
 )
 ```
 
@@ -118,7 +119,7 @@ one_scan(
 
 ##### Description
 
-An explicit set of shared paths and their contents for this scan. `@Install Dependencies - Choosing Versions` uses this to read saved declarations. An `@Artifact` still comes from `@Artifact History`.
+An explicit set of shared paths and their contents for this scan. `@Install Dependencies - Choosing Versions` uses this to read saved declarations. By default each `@Artifact` still comes from `@Artifact History`.
 
 ##### Type
 
@@ -127,6 +128,20 @@ dict[str, bytes] | None
 ##### Default
 
 None
+
+#### include_artifacts
+
+##### Description
+
+Use False to collect from the shared files alone, as when `@Readme` shows what a fresh clone will need. Without explicit files, use the shared commit. This choice applies to collection. A responder can still read files of its own.
+
+##### Type
+
+bool
+
+##### Default
+
+True
 
 ### Returns
 

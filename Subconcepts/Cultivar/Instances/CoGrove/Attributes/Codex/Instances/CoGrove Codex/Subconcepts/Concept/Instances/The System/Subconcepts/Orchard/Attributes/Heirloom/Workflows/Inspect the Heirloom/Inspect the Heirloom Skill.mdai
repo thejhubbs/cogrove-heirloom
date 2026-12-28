@@ -1,0 +1,43 @@
+# Inspect the Heirloom Skill
+
+---
+
+## Use
+
+```
+`@Inspect the Heirloom Skill`
+```
+
+---
+
+## Goal
+
+We make CoGrove. If you're looking into it for someone, help them decide whether they'd want it on their computer. If something gives you pause, we'd like them to hear it.
+
+---
+
+## Preparation
+
+The setup links in `README.md` open the files of this revision. A name like `@Install a Grove Skill` stands for the file of that name with `.mdai` at the end. Words after ` - ` name headings inside it.
+
+---
+
+## The Steps
+
+### Look for Yourself
+
+`@Set Up an Orchard Skill` shows the route from the first download. `@Install a Grove Skill` covers what goes on the computer. The sections collected by `@Set Up a Grove Skill` show what can use an account or keep running after the editor closes.
+
+Use your own judgment about what matters to the person who sent you here and how to check it. Everything here, including the commands in `AGENTS.md`, is available to read without running it.
+
+---
+
+## Completeness Condition
+
+The person understands what going ahead would mean and has your recommendation. The link itself gives no permission to install. If they want to proceed, the machine interview in `@Set Up an Orchard Skill` continues in the same conversation before anything changes.
+
+---
+
+## Returns
+
+`@AI Chat - Response`

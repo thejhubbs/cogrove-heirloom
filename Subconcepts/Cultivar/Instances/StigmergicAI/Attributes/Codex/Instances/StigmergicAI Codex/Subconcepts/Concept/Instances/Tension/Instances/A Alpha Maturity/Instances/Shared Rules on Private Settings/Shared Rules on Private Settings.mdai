@@ -8,7 +8,7 @@ Why would recording a no to scheduled work require `@AIC` to declare that it use
 
 ### Researched Status
 
-Reproduced in two copies
+Reproduced in two copies and a disposable profile
 
 ### Understanding Status
 
@@ -51,6 +51,8 @@ Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can fi
 In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` wrote the answer in `@User Profile Artifact` and named `@GroveCron` so the next reader could tell which warning the owner had answered.
 
 At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked for a declaration under `@AIC - Uses`. One `@Agent` saw the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
+
+At `1dfcdf6f` we tried the same check with a disposable profile. “Scheduled jobs can wait” passed. Changing just the note to “`@GroveCron` can wait” produced `undeclared-use`.
 
 Suppose both had written the answer in plain words. At `@GroveCron - Takes Part in Grove Setup - Final Check` the switch is still off. What does the next `@Agent` need to know?
 

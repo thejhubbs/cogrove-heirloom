@@ -78,11 +78,15 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 	return "\n".join(lines[first + 1:]).strip()
 
 
-def _read_files(_root: Path, *, shared_files: dict[str, bytes] | None = None) -> list[tuple[str, str, str]]:
+def _read_files(
+	_root: Path, *, shared_files: dict[str, bytes] | None = None, include_artifacts: bool = True,
+) -> list[tuple[str, str, str]]:
 	sources = (
 		artifact_history_py_module.records(include_text=True)
 		if shared_files is None
-		else system_probe_py_module.scan_system_probe_records(files=shared_files, include_text=True)
+		else system_probe_py_module.scan_system_probe_records(
+			files=shared_files, artifacts=None if include_artifacts else {}, include_text=True,
+		)
 	)
 	records = system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX], system_probe_records=sources)
 	files = []
@@ -118,9 +122,13 @@ _read: ContextVar[Callable[[Path], list[tuple[str, str, str]]]] = ContextVar("re
 
 
 @contextmanager
-def one_scan(*, shared_files: dict[str, bytes] | None = None) -> Iterator[None]:
+def one_scan(*, shared_files: dict[str, bytes] | None = None, include_artifacts: bool = True) -> Iterator[None]:
+	if not include_artifacts and shared_files is None:
+		shared_files = py_lib_py_module.CommittedFiles().read_all()
 	with artifact_history_py_module.one_snapshot():
-		read = _read_files if shared_files is None else partial(_read_files, shared_files=shared_files)
+		read = _read_files if shared_files is None else partial(
+			_read_files, shared_files=shared_files, include_artifacts=include_artifacts,
+		)
 		token = _read.set(cache(read))
 		try:
 			yield
