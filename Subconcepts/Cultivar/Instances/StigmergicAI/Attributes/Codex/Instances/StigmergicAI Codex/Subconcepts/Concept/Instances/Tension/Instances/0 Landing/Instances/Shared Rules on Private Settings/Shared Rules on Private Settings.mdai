@@ -1,6 +1,6 @@
 # Shared Rules on Private Settings
 
-A feature one owner turns down can look like a requirement to someone who never received the owner's answer.
+A private answer can hold up an unrelated correction or make a feature look like a requirement to someone who never received the answer.
 
 ---
 
@@ -22,7 +22,7 @@ Someone about to change or remove a `@Cultivar` can find the work that relies on
 
 ### A Choice Can Stay With One Copy
 
-Two people can use the same shared work and choose differently among the options it already offers. Neither has to change the work the other receives just to record an answer.
+Two people can use the same shared work and choose differently among the options it already offers. Neither has to change the shared work to record an answer or rewrite the answer to share an unrelated correction.
 
 ### A Reader Can Trust What the Shared Work Says It Needs
 
@@ -36,9 +36,11 @@ In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` 
 
 Under `@User Profile - Declined Warnings`, the next `@Agent` still sees the warning from `@GroveCron Status` that enabled schedules are waiting. The owner has already said to leave the switch off. If the owner later turns the switch on and nothing runs, the owner needs to hear about it.
 
-`@CoGrove Gate Py Module Wrapper - checks - Declared Use` asks for a declaration under `@AIC - Uses` when the note names `@GroveCron` by `@Concept Reference`.
+During setup in one copy, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` flagged the `@Concept Reference`. The `@Agent` put the answer in plain words. In the other copy, the `@Agent` finished an ordinary session unaware that the note would hold up the next `@Landing`.
 
-One `@Agent` encountered the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
+Suppose the next `@Landing` corrects a spelling mistake. Under `@Quality Gate - Whole Coverage`, the private note comes up for review alongside the correction.
+
+The note “Leave recurring work off even while enabled schedules wait” passes the check. Replace “recurring work” with `@GroveCron` and the check asks for a declaration under `@AIC - Uses`. The link opens the right file and the answer is the same, yet `@Make a Landing` stops.
 
 Suppose `@AIC - Uses` listed `@GroveCron` before anyone answered. Each owner could record a precise answer without changing the shared work. Someone changing `@GroveCron` could still find the note in the copy that held it.
 
