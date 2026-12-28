@@ -29,7 +29,7 @@ The name of one card, its `@Concept Reference` or its path.
 
 ## Goal
 
-Pick one thing that bothers you about this `@Tension`. Pursue it within the stage named on the card. Leave the next pass to another `@Agent`, even if yours ends early.
+Decide whether to edit this `@Tension` or advance it under `@Investigate a Tension Standard - Stages`. Take one pass at the stage named on the card. Leave the next pass to another `@Agent`, even if yours ends early.
 
 ---
 
@@ -37,7 +37,7 @@ Pick one thing that bothers you about this `@Tension`. Pursue it within the stag
 
 Read `@Tension`, `@Tension Standard` and the card. Check what you rely on against the `@Grove` as it stands.
 
-Read the card's `Stage` section and the matching question under `@Investigate a Tension - Stages`. Choose a stage yourself only when the card has none.
+Read the card's `Stage` section. Find the question for that stage under `@Investigate a Tension - Stages` or `@Investigate a Tension Standard - Stages`. Choose a starting stage yourself only when the card has none.
 
 ---
 
@@ -45,7 +45,9 @@ Read the card's `Stage` section and the matching question under `@Investigate a 
 
 ### Take One Pass
 
-Before following another lead, ask what you would do differently if you knew the answer.
+Is the card as you found it ready for the next stage? Judge it by what the current stage sets out to establish. If the card is ready, change only its `Stage` section to name the next stage and stop.
+
+Pick one thing that bothers you about this `@Tension`. Pursue it within the current stage. Before following another lead, ask what you would do differently if you knew the answer.
 
 When validating truths or investigating what happened, set the proposed remedy aside. Give each truth its own grounds under `@Tension Digest - Two Truths`.
 
@@ -67,13 +69,13 @@ At any stage, the question itself can change. Creating a card, splitting one, jo
 
 If a choice belongs to `@The User`, put it to them with what turns on it. Leave it open on the card until they decide.
 
-Revise the card in place when what you learned changes what the next reader would understand or try. Keep the card's form and leave its stage unchanged. If you set the question aside, say what would make it worth coming back to. If nothing warrants a change, leave the work as it stands and say why.
+When what you learned changes what the next reader would understand or try, revise the card in place. Keep its form and leave the revised card at the same stage for another reader to judge. If you set the question aside, say what would make it worth coming back to. If nothing warrants a change, leave the work as it stands and say why.
 
 ---
 
 ## Completeness Condition
 
-A reader who missed the pass can tell what it established about the question at this stage, check the grounds for it and see what remains open.
+A reader who missed the pass can tell what the card establishes, check the grounds for it and see which question to take up next.
 
 ---
 
@@ -81,4 +83,4 @@ A reader who missed the pass can tell what it established about the question at 
 
 `@AI Chat - Report`
 
-Name the stage and say where you stopped. If another stage deserves a pass, say why.
+Name the stage you took up and explain why you advanced the card or left it at that stage.

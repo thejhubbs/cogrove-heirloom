@@ -37,4 +37,4 @@ An `@AI Chat - Report` on the stage taken up, what the reader learned and where 
 
 ## `@Promise`
 
-The pass will stay within one stage of one concern, however many cards it touches. Where the card names a stage, that stage will govern the pass and remain unchanged.
+The pass will stay within one stage of one concern, however many cards it touches. Where the card names a stage, that stage will govern the pass. If the card is advanced, only its `Stage` section will be changed.
