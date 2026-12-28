@@ -42,6 +42,14 @@ Suppose the next `@Landing` corrects a spelling mistake. Under `@Quality Gate - 
 
 The note “Leave recurring work off even while enabled schedules wait” passes the check. Replace “recurring work” with `@GroveCron` and the check asks for a declaration under `@AIC - Uses`. The link opens the right file and the answer is the same, yet `@Make a Landing` stops.
 
+`@GroveCron Status - Raises Problems` names `@Start a Session - Provides a Heading Hook - Raises Problems`, so `@GroveCron - Uses` lists `@AIC`. The `@Heading Hook` lets `@Start a Session` collect the warning without naming `@GroveCron`.
+
+`@System Probe` identifies `@User Profile Artifact` as both an `@Artifact` and a file of `@AIC`. Under `@Cultivar - Uses - Use`, `@AIC` must declare `@GroveCron` because a file of its own names `@GroveCron`, even when only `@Artifact History` holds that file.
+
+Suppose an `@Artifact` held directly by the application contains the same line. Under `@System Probe - Root File`, no `@Cultivar` owns that file, so the link calls for no declaration. Misspell the target in either file and the `@Mdai Linter` reports a broken link. Only the line in `@User Profile Artifact` settles the warning.
+
+The shared instructions for `@User Profile - Editor` name `@IDE` even in a copy where everyone works in a terminal. A reader can see why `@AIC - Uses` lists `@MachineAI` before anyone fills in the profile. Under `@User Profile - Declined Warnings`, the `@Agent` need only identify the warning, wherever it came from.
+
 Suppose `@AIC - Uses` listed `@GroveCron` before anyone answered. Each owner could record a precise answer without changing the shared work. Someone changing `@GroveCron` could still find the note in the copy that held it.
 
 A clone of the `@Grove` alone takes the declaration and leaves the note behind in `@Artifact History`. The only mention of `@GroveCron` in the shared files of `@AIC` would be the declaration itself.
