@@ -1,4 +1,4 @@
-# Saying No Counts as Use
+# Saying No Counts as Use Original Scratch
 
 Why would recording a no to scheduled work require `@AIC` to declare that it uses `@GroveCron`?
 
@@ -6,39 +6,11 @@ Why would recording a no to scheduled work require `@AIC` to declare that it use
 
 ## Stage
 
-Missing Promise
+Validate Truths
 
 ---
 
 ## The Initial Absurdity
-
-Why should naming the feature I declined in a note to my assistant change what the software we share says it needs?
-
----
-
-## Truths
-
-### An Owner Can Say No
-
-Under `@User Profile - Declined Warnings`, `@The User` can decline an offer once and count on each `@Agent` to respect that choice until `@The User` takes it back. Each `@Agent` still sees the warning and needs to know just which question the owner answered. Someone who leaves scheduled work off today still needs to hear if a job fails after they turn scheduling on.
-
-### A Maintainer Can Find What Would Break
-
-Whoever changes or removes a `@Cultivar` needs to know what else could break, even if every program still runs. If a note makes an exception to a rule, a broken link can leave the next reader guessing which rule.
-
-### A Package Says What It Uses
-
-Whoever takes a `@Cultivar` to another `@Grove` needs to know which other packages the `@Cultivar` relies on directly. If an entry under `@Cultivar - Uses` can stand for a use left behind, the new owner has to check every entry against the files they received.
-
-### Owners Can Choose for Their Own Copies
-
-People should be able to choose which features to turn on and name the offers they decline without changing the package they share.
-
-Two owners can leave scheduled work off, one because they are still deciding and the other because they have decided against it. The next `@Agent` needs to know whether to ask again. Under `@Heirloom - Promises - Passed Down`, each owner leaves the serving copy as cloned.
-
----
-
-## The Collision
 
 In two trial copies, the owner chose to leave scheduled work off. Each `@Agent` wrote the answer in `@User Profile Artifact` and named `@GroveCron` so the next reader could tell which warning the owner had answered.
 
@@ -46,20 +18,24 @@ At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked f
 
 One `@Agent` encountered the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
 
-`@GroveCron - Takes Part in Grove Setup - Final Check` sends the `@Agent` to `@User Profile - Declined Warnings`, and `@GroveCron - Uses` lists `@AIC`. Where does the use in the other direction begin?
+The owner had declined something. Why would declining something require `@AIC` to declare that it uses `@GroveCron`? It doesn't make sense to have to include a `@Cultivar`, just to say "no" to it.
 
-`@User Profile - Editor` names `@IDE` even when the owner leaves the section out. Take the answer about scheduled work out of `@User Profile Artifact` and nothing in `@AIC` names `@GroveCron`.
+---
 
-Under `@Quality Gate - Whole Coverage`, `@CoGrove Gate` reads the shared files and the settings together. `@System Probe` identifies `@User Profile Artifact` as a file of `@AIC`, so under `@Cultivar - Uses - Use` the link counts just as if `@User Profile` itself named `@GroveCron`.
+## Truths
 
-`@GroveHost` can run `@Web Builder Route Server` without listing `@Web Builder` under `@GroveHost - Uses`. Leave out the directive called for by `@GroveHost Program File Template - Instructions` and the service name alone in `@GroveHost Program Artifact` prompts the same demand for a declaration.
+### An Owner Can Say No
 
-With the same `@Mdai Linter Standard - No-Lint Directive - Concept Reference` on `@User Profile Artifact`, `@CoGrove Gate` stops asking for the declaration. `@Mdai Linter` also stops telling the owner when the answer points to a heading that no longer exists.
+Under `@User Profile - Declined Warnings`, the warning still reaches the next `@Agent`. As long as the answer stands, `@The User` hears the question only once.
 
-Compare the same answer in an `@Artifact` of the application itself. Under `@System Probe - Root File`, the file belongs to no `@Cultivar`. Even without the directive, `@CoGrove Gate` asks for no declaration and `@Mdai Linter` still catches a missing heading. Keeping the answer there alone would leave it out of the `@User Profile` that `@Prepare an Agent` gives each `@Agent`.
+### A Package Says What It Uses
 
-Suppose the `@Agent` keeps the links in `@User Profile Artifact` checked and adds the declaration. The next `@Agent` can respect the answer, and a reader about to remove `@GroveCron` can find the note whose link would break.
+Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can find the others that lean on it.
 
-Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration without the note. A reader checking `@AIC - Uses` against `@Cultivar - Uses - Real Use Only` finds that the declaration itself is the only mention of `@GroveCron` in `@AIC`. If the reader removes the declaration and the original owner takes in that change, the note holds up the next `@Landing` again.
+---
 
-Could `@Cultivar - Uses` name just the peers the shared files rely on while each `@Grove` still checks the links in its own settings?
+## The Investigation
+
+---
+
+## The Missing Promise
