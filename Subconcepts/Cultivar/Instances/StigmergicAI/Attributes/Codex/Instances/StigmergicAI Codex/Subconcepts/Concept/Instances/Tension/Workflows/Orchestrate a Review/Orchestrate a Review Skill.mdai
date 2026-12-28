@@ -29,7 +29,7 @@ The call of a `@Skill`, with the arguments it takes.
 
 ## Goal
 
-Get an independent review and act on its findings under `@Orchestrate a Review - Promises`.
+Get an independent review. Judge which findings deserve the attention of the `@Grove` and settle what you can under `@Orchestrate a Review - Promises`.
 
 ---
 
@@ -45,27 +45,33 @@ Know what `@The User` has already decided about the work and which changes you c
 
 Dispatch one `@Agent - Subagent` under `@Agent Standard - Dispatch Brief`. Give the reviewer the call without suggesting what the review should find. Ask the reviewer to stop with an `@AI Chat - Report` before changing anything.
 
-While the reviewer works, form your own view of what the work is for and who relies on it. Use `@Orchestrate a Review Digest - Judging the Work`. At this `@Grove Maturity`, what would it cost someone to leave the work as it stands?
+While the reviewer works, read the application files under `@Grove Standard - Named Files`. Use `@Orchestrate a Review Digest - Judging the Work` to form your own view of what the work is for and who relies on it.
 
 ### Weigh the Findings
 
-Check each finding against the work itself. What can you establish with the suggested remedy set aside? Use `@Orchestrate a Review Digest - Judging a Review` to weigh the findings together.
+Set the suggested remedy aside and check each finding against the work itself. What would someone have to do to run into the problem? If a test reproduces the failure, trace how the conditions of the test could arise together in the `@Grove`. How likely is someone to encounter the problem at this `@Grove Maturity`, and what would it cost them?
 
-Follow a doubt until you can judge what the finding warrants. `@Tension Narrative - A Review of the City Library - Evaluating Work` shows where a review can end and an investigation begin.
+Can you defend another position on what should happen? What does someone rely on in `@The System` that the proposed correction could take away?
+
+Weigh the findings together under `@Orchestrate a Review Digest - Judging a Review`. Several small faults can point to the same cause. What would the next `@Agent` lose if you let a finding go?
 
 ### Settle the Findings
 
-Where the remedy is clear and local, have the reviewer make the corrections you can authorize. Check each correction yourself on the case that exposed the fault and see what else the change affects.
+Let a finding go when nobody stands to gain from acting on it or remembering it, even when the reviewer was right.
+
+When the outcome is clear and the remedy is local, have the reviewer make the corrections you can authorize. Check each correction yourself on the case that exposed the fault and see what else the change affects.
 
 Use `@Create a Tension Skill` for what still calls for attention, even after a correction. Give it the case you found and what remains open, including any choice that still belongs to `@The User`. Leave the investigation for another pass.
 
-Let the rest go.
+`@Tension Narrative - A Review of the City Library - Evaluating Work` shows where a review can end and an investigation begin.
 
 ---
 
 ## Completeness Condition
 
-Every correction holds in the case that called for it, and no correction has settled a choice that belongs to `@The User`. A reader who missed the review can pick up each remaining concern from its `@Tension` and judge it on the evidence. No one has to sort through the findings again.
+For each change you made or finding you kept, you can say who stands to gain and why the work was worth doing or remembering at this `@Grove Maturity`.
+
+Every correction holds in the case that called for it and preserves what others count on. Each choice that belongs to `@The User` remains theirs. A reader who missed the review can pick up each remaining concern from its `@Tension` and judge it on the evidence. No one has to sort through the findings again.
 
 ---
 
