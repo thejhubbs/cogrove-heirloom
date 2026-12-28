@@ -42,7 +42,9 @@ Show `@The User` the title of each `@Landing`, explain what you need to install 
 
 ### Update the Server Copy
 
-Install any required `@Command` upgrades first. Without those upgrades, the installation could fail after the files change, leaving the `@Grove` with new files and old packages.
+In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to check for changes to `@Version Control - Tracked` files before upgrading any `@Command` and again immediately before advancing the `@Main Branch`. If either check fails or finds changes, stop and leave the server copy intact. Tell `@The User` why the check failed or which files changed.
+
+Install any required `@Command` upgrades between the checks. Without those upgrades, the installation could fail after the files change, leaving the `@Grove` with new files and old packages.
 
 In the server copy of the `@Grove`, follow `@Version Control - From a Terminal` to advance the open `@Main Branch` from the local id you reviewed to the incoming id `@The User` approved. If `@Version Control` refuses, leave the server copy intact. Explain to `@The User` what changed on the server and recommend whether to bring those changes back to the `@Machine - Local` for a `@Landing` or discard them.
 

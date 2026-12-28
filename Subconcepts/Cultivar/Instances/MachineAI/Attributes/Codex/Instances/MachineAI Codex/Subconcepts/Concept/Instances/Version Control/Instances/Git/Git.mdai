@@ -88,6 +88,10 @@ To verify a clone, compare `git rev-parse --show-toplevel` with the intended fol
 
 In the receiving folder, `git fetch origin "<name>"` brings over the named version. Only after that succeeds, read its full id with `git rev-parse FETCH_HEAD` and the local id with `git rev-parse HEAD`. Keep both ids for the review. `git log --oneline <local>..<incoming>` lists the incoming work and `git show "<incoming>:<path>"` reads a file there.
 
+### Check for Changes to Tracked Files
+
+`git status --porcelain=v1 --untracked-files=no` lists changes to `@Version Control - Tracked` files, both in the index and on disk. Only exit 0 with no output means there are no such changes.
+
 ### Advance the Open Folder
 
 For the update in `@Sync a Remote Machine`, check that `git branch --show-current` names the intended line of work and `git rev-parse HEAD` still gives the local id reviewed. Check that `git merge-base --is-ancestor <local> <incoming>` succeeds. With those checks settled, `git merge --ff-only --no-overwrite-ignore <incoming>` advances to the reviewed id. Verify the new id with `git rev-parse HEAD`.
