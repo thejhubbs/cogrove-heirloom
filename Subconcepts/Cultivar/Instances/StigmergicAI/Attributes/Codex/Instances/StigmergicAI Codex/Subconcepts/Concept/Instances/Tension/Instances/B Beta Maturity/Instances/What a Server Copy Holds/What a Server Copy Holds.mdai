@@ -1,0 +1,49 @@
+# What a Server Copy Holds
+
+When someone deploys a release, should they be able to find unreleased work in the server copy's history?
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced in a local clone
+
+### Understanding Status
+
+Clear on what runs, open on what may arrive
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Captured
+
+### Status Holds Until
+
+Follow a first deployment through `@Check a Grove`. What does someone expect to stay off the server when they choose a release?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### The Owner Chooses What Reaches the Server
+
+Under `@Remote Machine - The Server Copy of a Grove` and `@MachineAI Digest`, the deployed application receives and runs only released work. The serving `@Heirloom` follows its own `@Heirloom - Channel`.
+
+---
+
+## The Collision
+
+We put a file called `draft` on the `@Staging Branch` alone. We tried the clone from `@Set Up a Remote Machine Skill` and `@Git - From a Terminal - Copy a Repository` in a disposable repository. After `git clone -b main`, the file was absent from the open `@Main Branch`. We could read it in that same clone with `git show origin/staging:draft`.
+
+`@Remote Machine Standard` keeps the application on the `@Main Branch` so it cannot take in unreleased changes at session start. Even with only that branch open, `@Check a Grove Py Module` can recommend fetching a missing local `@Staging Branch` as it would for a development copy. The check itself fetches nothing.
+
+Does choosing a release govern only the files the application uses, or also the history brought to that machine?

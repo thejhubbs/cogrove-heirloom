@@ -1,0 +1,49 @@
+# Unrelated Edits During a Merge
+
+While one author resolves a conflict, another stages a change to an unrelated file. Finishing the merge takes that change and aborting can erase it.
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced on conclusion and abort in disposable repositories
+
+### Understanding Status
+
+Known cause, open question of authorship
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Captured
+
+### Status Holds Until
+
+Follow a chosen resolution and an unrelated edit through the same open merge. What tells the caller which changes the author meant to include?
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### The Other Author Keeps Their Edit
+
+Under `@Version Control Merge - An Open Conflict` and `@Bring Staging In - Nothing Is Lost`, the author of an unrelated change can come back to it after either outcome and still choose when to commit it.
+
+---
+
+## The Collision
+
+At `e26ed7c9` we opened a merge with a conflict in `order` alone. While it was open we edited `notes`. When we only saved the file, both `conclude_merge_in` and `abort_merge_in` in `@Grove Version Control Py Module` left the edit on disk, outside the commit.
+
+In fresh copies we also staged `notes` with `@Git`. We resolved `order` and concluded one merge. The commit included `notes`. We aborted the other merge. The old contents of `notes` replaced the edit on disk and the working tree was clean.
+
+`@Commit a Writeset` refuses during an open merge. Someone working in an editor can still stage a file. Both exits in `@Version Control Merge Py Module` act on the whole index. The question in `@Nuanced Commit Collisions` reaches even authors working on separate paths. How can the next `@Agent` tell which changes belonged to the merge before either choice takes effect?

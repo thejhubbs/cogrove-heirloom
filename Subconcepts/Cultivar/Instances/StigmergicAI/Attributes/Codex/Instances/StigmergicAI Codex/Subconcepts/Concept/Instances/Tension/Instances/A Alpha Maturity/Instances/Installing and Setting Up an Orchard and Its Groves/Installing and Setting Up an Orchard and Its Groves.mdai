@@ -72,6 +72,8 @@ At `7c60e16`, `CoGrove Orchard.mdai` and its `@Charter` both describe the comput
 
 Under `@Dependency - The Bar`, a personal service can be required by just the source that uses it. Setup still visits each register book under `DaySteward.mdai`. A schedule waiting for its switch can produce a warning. How does someone who skipped the service tell what the warning keeps them from doing?
 
+Suppose someone asked for access to a server and later asks to go live. `@Set Up a Remote Machine Skill` saved the connection details. Under `@Remote Machine File Template` the record can say nothing about a copy of this `@Grove` there. `@Sync a Remote Machine Skill` finds the record and asks for a comparison with a copy that may never have existed. Without a record it calls setup, which can deploy before sync shows the proposed changes. In either case, where does someone see and approve what will go live the first time?
+
 ### Where Does My Answer Go?
 
 Setup commits what the computer is for in the `@Folder` of the `@Orchard`. `ORCHARD.md` and `@Orchard - Repository` then have the `@Agent` offer the push right away. In a fresh clone, `origin` is still the repository `@The Publisher` ships.

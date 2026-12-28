@@ -111,6 +111,8 @@ The root `package.json` never changed from `v0.3` through `05996fbe` and `89adf1
 
 We staged an edit to `README.md`, saved a second edit there and staged an edit elsewhere. `@Commit a Writeset` took both edits to the named file and left the other path staged. Under `@Commit a Writeset - Promises - Names What Stands in the Way`, how can a path tell us who wrote each change?
 
+In `@Unrelated Edits During a Merge` the authors worked on separate paths. Aborting the merge erased the other author's staged edit from disk.
+
 ### 4c. A Draft Replaced During Installation
 
 At `63bf6684` we gave `@Install What Arrived Py Module` a successful merge result with `.python-version` already edited. Installation replaced `3.14.4` with `3.14` and returned `left_changed: []`. That list omits paths already changed when installation started. In separate trials installation also replaced drafts of `.nvmrc`, `.gitignore` and `.ignore`.
@@ -190,6 +192,10 @@ A held step gave exit code zero with `ok` false. An interruption gave no report.
 ### What a Request Sees
 
 `@The User` included every page and route served by `@GroveHost`. Each request takes the latest commit in the serving copy. A commit in a development copy leaves the deployed copy alone. Revisit if someone needs to commit in the serving copy while keeping an earlier version online.
+
+`@Sync a Remote Machine Skill Wrapper` offers that assurance if an update cannot proceed. `@Sync a Remote Machine Skill` advances the serving copy before installation. If installation fails, `@Install What Arrived - What Is Left Is Said` keeps the new commit. In `@GroveHost Program Py Module Test`, when the new commit requires a package the listener lacks, the next request gets a 503.
+
+Someone visiting the site counts on the working version staying available. Someone correcting a release counts on the next request using the commit in the serving copy. When does the new release take over if installation stops halfway?
 
 Hold a reply open across a commit. On the same browser connection, the next request should get the new version while the earlier reply finishes on the old one. Reusing Caddy's connection to the earlier server once sent both requests there. Caddy now opens a connection to `@GroveHost Program Standard - Service - The Listener` for each request. Check `@GroveHost Site Standard - Served Where It Sits` for pages and `@Web Builder Route Server - A Route Runs as the Grove Stands` for routes.
 
