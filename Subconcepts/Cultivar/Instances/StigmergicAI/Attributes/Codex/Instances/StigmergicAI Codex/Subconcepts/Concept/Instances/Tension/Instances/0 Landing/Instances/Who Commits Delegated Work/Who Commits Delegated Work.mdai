@@ -1,6 +1,6 @@
 # Who Commits Delegated Work
 
-When an `@Agent - Subagent` edits a file, can its `@Agent - Orchestrator` reserve the commit for itself?
+An `@Agent - Subagent` can commit its own edits while the `@Agent - Orchestrator` answers for the whole review.
 
 ---
 
@@ -16,19 +16,23 @@ The two truths are compatible. No need found for the parent to commit a child's 
 
 ### Plan Status
 
-Undeveloped
+The ordinary rule for writers covers each batch.
 
 ### Work Status
 
-Truth validation
+Ready for review
 
 ### Status Holds Until
 
-A reader judges whether the ordinary rule for writers covers even a change that spans batches.
+Another reader checks who commits a single correction and who settles a disagreement across batches.
 
 ---
 
 ## Missing `@Promise`
+
+### Decision
+
+`@The User` of the `@Heirloom` agreed to drop the instruction reserving the commits for the parent. The parent can compare the edits without taking over the commits.
 
 ---
 
@@ -50,11 +54,11 @@ Under `@User as a System Term - Earns Its Place`, `@The User` sets the password 
 
 ## The Collision
 
-Take a pass with just one batch. The `@Agent - Subagent` corrects one sentence. `@Review a System Term Skill - The Steps - Replace - Each Pass` assigns the child the editing and tells the parent “You do the committing.” If the child commits before reporting back, it does the parent's part. If it returns the draft, it ends its turn with its change uncommitted and leaves the parent to commit another author's work. There need be no disagreement about the sentence.
+At `83040b6f`, `@Review a System Term Skill - The Steps - Replace - Each Pass` assigned the child the editing and told the parent “You do the committing.” Even for one sentence in one batch, the child had to do the parent's part or leave a draft for another author to commit.
 
 `@Agent Standard - Spirit Over Letter` gives a live parent some discretion over another author's changes. The child still has its own turn to account for.
 
-Both instructions were present at `83040b6f`. Back then `@Commit a Writeset` already allowed the rest of the work to be unfinished. `@Nuanced Commit Collisions - Truths - 1. A Tracked Save` gives an example. In `@Review Digest Files Skill - The Steps - Review One File`, the child commits its own changes and reports what it could not settle.
+`@Commit a Writeset` already allowed the rest of the work to be unfinished. `@Nuanced Commit Collisions - Truths - 1. A Tracked Save` gives an example. In `@Review Digest Files Skill - The Steps - Review One File`, the child commits its own changes and reports what it could not settle.
 
 ### When the Parent Needs the Whole Picture
 
@@ -64,10 +68,18 @@ Under `@Sync DaySteward RegisterBooks - One Agent`, a conversation can run acros
 
 Under `@Set Up a GroveHost Site Skill - The Steps - Settle the Declaration - A Password`, the declaration stays a draft if setup ends before `@The User` confirms the password. A sync could otherwise try to serve a site without the password it requires. The wait has a reason and an end.
 
-Under `@The System - Promises - When a Change Takes Effect`, another `@Agent` could act on one batch's reading before the parent spots a disagreement with another batch. A parent could compare every edit before committing the first batch. It could also commit the first batch while the others were still out. Either satisfies the instruction about who commits. Under `@Quality Gate - Whole Coverage`, the checks see the edits only once they are committed.
+Under `@The System - Promises - When a Change Takes Effect`, another `@Agent` could act on one batch's reading before the parent spots a disagreement with another batch. The old instruction let the parent compare every edit before committing the first batch. It also let the parent commit the first batch while the others were still out. Under `@Quality Gate - Whole Coverage`, the checks see the edits only once they are committed.
 
 ### What Earns Its Place
 
 Comparing the edits earns its place. The comparison can catch two answers to the password question even after both writers have committed. Reserving every commit for the parent asks each writer to depart from the usual rule even when there is only one batch. Under `@Earn the Complexity`, we found no gain that needs that exception.
 
-Consider `@Review a System Term Skill - The Steps - Replace - The Order of the Passes - Every Other Place`. Suppose one batch renames a function and another updates its caller. Either change alone could break the next call. Does the caller depend on who commits the files, or on the two changes taking effect together?
+Consider `@Review a System Term Skill - The Steps - Replace - The Order of the Passes - Every Other Place`. If one batch renames a function and another updates its caller, the next call can fail between commits. Giving the parent both commits still leaves that gap. What matters to the caller is whether the edits take effect together.
+
+---
+
+## Checks
+
+Read `@Review a System Term Skill - The Steps - Replace - Each Pass` alongside `@Commit a Writeset Standard - Turn by Turn`. For one correction in one batch, the child can commit before reporting back and leave the parent no draft to take over.
+
+Suppose two batches disagree about who can set the same password. Even after both commits, the parent still has to compare the reports with the edits and settle the disagreement. Check what the parent alone can run for the whole `@Grove` and what has to be true before the pass ends.
