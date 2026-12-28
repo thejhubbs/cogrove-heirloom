@@ -6,40 +6,64 @@ One reader can carry a `@Tension` further by pursuing a single question, even wh
 
 ## Stages
 
-A pass is one reader's contribution. The stage named on the card sets the bounds of that pass. A stage can take many passes. Children of the same card can be at different stages. A new case can reopen an earlier question.
-
 ### Validate Truths
+
+What is worth preserving?
 
 What should someone be able to count on, and why? A fact tells us what happens today. If we rebuilt the work tomorrow, what would someone still need from it? What would they lose without it?
 
 A single occurrence can show what one person stands to lose before anyone sees what pulls the other way. Could we honour every truth on the card and still get the very result that struck someone as absurd? If so, what else were they counting on?
 
-Once a reader can explain what is at stake, the next question may be how the work came to put it at risk.
+#### Start By
+
+Gathering and evaluating Truths about the conflict.
+
+##### Fact or Truth?
+
+For each, are they a fact, or a truth? Are they simply a description of how the system works, or is there something worth preserving, independently of how we've arranged it?
+
+Cut the fact, or bring out the truth.
+
+##### How Would You Phrase It?
+
+If each hold as truth, is there a better way you'd phrase them? Rephrase each truth independently of its current implementation.
+
+##### Is That All?
+
+Express the collision as its most simple absurdity. What's actually going wrong here? Ask whether every identified truth could be satisfied while the absurdity survives, and look for other truths that would explain why the absurdity bothers us.
+
+#### Until
+
+We understand what is at stake, even if we have no idea who is at fault.
 
 ### Initial Investigation
 
+Where does the trouble actually originate?
+
 What does the `@Grove` do today, and how did it come to work that way? Which `@Concept` brings the trouble to our attention? Where does one `@Concept` require what the others merely allow? The same trouble can show up elsewhere for a different reason.
 
-A reader who can account for the case can point to the choice that made the difference and show what would have happened had the choice gone the other way. A mistake on one side can settle the question. Sometimes the choice reveals a `@Promise` worth putting to the test.
+A reader who can account for the case can point to the choice that made the difference and show what would have happened had the choice gone the other way. A mistake on one side can settle the question.
 
-### The Missing `@Promise`
+#### Start By
 
-What have we been counting on without saying so? A reader who inherits a possible answer can try it on a case that played no part in suggesting it. Which choices now follow from `@Tension - The Missing Promise`? What would it rule out that someone still needs?
+Investigating and gathering information about the core parts involved. Compare similar cases, eliminate incidental circumstances, and examine how other similar parts deal with their responsibilities.
 
-The simplest `@Promise` that accounts for the cases may be one the `@Grove` already makes. When readers can agree on what the work owes them while proposing different ways to keep that `@Promise`, the next question may be how to keep it.
+##### Who is the Outlier?
 
-### Planning Investigation
+Which `@Concept` is asking something of the rest of `@The System` that nothing else like it asks?
 
-Given what someone should be able to count on, how far would the change reach? One reader can rule out a remedy. Another can work out a part of the plan and how to tell whether it works.
+#### Until
 
-### Planning Review
+We can account for the collision. We know who is doing what, why it creates the conflict and what evidence supports that judgment.
 
-Is this the simplest plan that would keep the `@Promise`? What new difficulty might it introduce? A reader who sees all the children at once can find work they would each do twice, a case they all missed or a reason to question the `@Promise` itself.
+### Missing Promise
 
-### Implementation
+What should be true that would settle the conflict?
 
-Does the proposed change work in the `@Grove`? A reader can build one part of the plan and try it on the case that called for it. Another can build on that part.
+#### Start By
 
-### Resolution Review
+-
 
-How much of the original concern did the change settle? What remains? Every child can have passed its checks while the parent still has an open question.
+#### Until
+
+The `@Promise` is sufficiently established that independent investigators could use it to reach compatible conclusions.
