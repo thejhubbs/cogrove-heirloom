@@ -80,6 +80,8 @@ Suppose the owner takes both the editor choice and the refusal out of `@User Pro
 
 ## The Missing Promise
 
+`@User Profile` has no business tracking all decisions across `@The System`.
+
 ---
 
 ## The Collision
