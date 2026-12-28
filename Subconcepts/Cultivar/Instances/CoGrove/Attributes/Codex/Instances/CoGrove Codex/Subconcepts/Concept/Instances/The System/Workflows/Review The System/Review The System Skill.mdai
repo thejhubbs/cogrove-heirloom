@@ -26,17 +26,27 @@ As `@The Architect`, find where `@The System` as a whole falls short of what it 
 
 Read `@Review Digest - Judging the Work` before deciding what you would change. Look for what `@Review a Grove`, `@Review a Cultivar` and `@Review a Concept` could each miss even if they all went well. A single occurrence can show where a decision high in `@The System Standard - Hierarchy` works against the purpose of `@The System`.
 
-When a need in one `@Grove` suggests a change to `@The System`, consider what that change would ask of every `@Grove` still at `@Grove Maturity - Pre-Alpha`.
-
 ---
 
 ## The Steps
 
-### Work From the Top
+### Judge `@The System` as a Whole
 
-A gap high in `@The System Standard - Hierarchy` shapes every part below it, so what looks wrong low down is often a symptom of something above. Work from the top, and carry each gap to the highest place it comes from.
+Work from the top of `@The System Standard - Hierarchy` and carry each gap to the highest place it comes from. Where what `@The System` does and what its files say part ways, either may be the one to change.
 
-Where what `@The System` does and what its files say part ways, either may be the one to change.
+#### One Design
+
+How well do the parts together keep `@The System - Promises`? After many `@AI Session`s, how much of what someone learns in one part can they count on in the next? Where two parts answer the same question differently, what calls for the difference?
+
+#### Where It Meets Other Systems
+
+What work does `@The System` take on and what does it leave to the tools it works through (`@The System - Reach`)? When one of those tools changes, how far does the change travel? `@External System Wrapper - What Stays Inside` gives one way to tell where it should stop.
+
+#### Its Place in the Work
+
+What can `@The User` and an `@Agent` do together because of `@The System`? Where does it get in their way? How much room does it leave each of them for judgment (`@AI as a Collaborator`)? Could a new `@Agent` or `@The User` returning a year later pick up the work (`@AI as a Successor`)?
+
+When a need in one `@Grove` suggests a change to `@The System`, consider what that change would ask of every `@Grove` still at `@Grove Maturity - Pre-Alpha`.
 
 ---
 
