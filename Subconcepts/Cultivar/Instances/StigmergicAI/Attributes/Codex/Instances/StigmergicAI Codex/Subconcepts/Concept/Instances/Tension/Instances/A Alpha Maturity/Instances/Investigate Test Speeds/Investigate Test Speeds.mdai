@@ -70,7 +70,7 @@ In the test copy we committed just `@Agent Standard` under `@Prepare an Agent Py
 
 When we made the reader take the draft of the `@User Profile`, the shorter test failed as soon as we saved the first draft. With the usual reader and a fixed profile, we changed `@Agent Standard`. The next call saw the change only after we committed it.
 
-`@Repeated Scans in Preparation Tests` shows which cases still need a scan and which mistakes the shorter tests catch. We ran both versions of `@Prepare an Agent Py Module Test` against `6a175527` in one process per run. All 39 cases passed each time. Over three runs of each, the median fell from 19.67 seconds to 8.75 seconds.
+`Repeated Scans in Preparation Tests.mdai` at `79970074` shows which cases still need a scan and which mistakes the shorter tests catch. We ran both versions of `@Prepare an Agent Py Module Test` against `6a175527` in one process per run. All 39 cases passed each time. Over three runs of each, the median fell from 19.67 seconds to 8.75 seconds.
 
 ### What the Other Workers Were Doing
 
