@@ -24,17 +24,19 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ## Validate Truths
 
-### `@AIC` Owns the File That Records What `@The User` Declines
+### `@AIC` Keeps a Record of Which Warnings `@The User` Declined in This `@Grove`
 
-When `@The User` declines to turn on scheduled work, an `@Agent` records the answer in `@User Profile Artifact`. Under `@User Profile - Declined Warnings`, the next `@Agent` can recognize the same warning and spare `@The User` the same question.
+Under `@User Profile - Declined Warnings`, an `@Agent` names the warning in `@User Profile Artifact` so the next `@Agent` can honor the answer without asking again. “Leave scheduled work off” can identify the warning without naming a `@Cultivar`.
 
 ### Naming `@GroveCron` in a Refusal Gives the Next `@Agent` a Link to Follow
 
-An `@Agent` reading “Leave `@GroveCron` off” can follow the name to see exactly what `@The User` declined to turn on. Removing `@GroveCron` would break the link in the answer even if no scheduled work ever ran.
+Under `@Prose Standard - Naming a Concept`, the name in “Leave `@GroveCron` off” is a `@Concept Reference`. Removing `@GroveCron` would break the link in the answer even if no scheduled work ever ran.
 
-### `@AIC` Declares Which `@Cultivar`s Its Files Link To
+### `@AIC` Declares Which `@Cultivar`s Its Files Link To, Even in Local Settings
 
-Under `@Cultivar - Uses`, a link from `@User Profile Artifact` to another `@Cultivar` counts as use by `@AIC` even when only one copy of the `@Grove` contains the link. Whoever considers removing a `@Cultivar` can check the shared declarations to see whose links are at risk.
+Whoever considers removing a `@Cultivar` can check the shared declarations under `@Cultivar - Uses` to see whose links are at risk. Each `@Grove` keeps its own copy of `@User Profile Artifact` in `@AIC`.
+
+Whether `@User Profile Artifact` says “Leave `@GroveCron` off” or “Turn `@GroveCron` on”, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asks for the same declaration under `@AIC - Uses`.
 
 ---
 
