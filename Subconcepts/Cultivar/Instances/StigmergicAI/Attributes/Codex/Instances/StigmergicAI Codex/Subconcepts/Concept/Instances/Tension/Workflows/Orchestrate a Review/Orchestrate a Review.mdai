@@ -1,18 +1,18 @@
 # Orchestrate a Review
 
-A `@Grove` can act on what a review uncovers without waiting for `@The User` to sort through the findings.
+A `@Grove` can act on what a `@Review` uncovers without waiting for `@The User` to sort through the findings.
 
 ---
 
 ## `@Promise`s
 
-### The Review Holds Nothing Back
+### The `@Review` Holds Nothing Back
 
 The `@Agent` that reviews can follow any suspicion as far as it goes. Each finding is judged afresh against the work itself. A sound finding stands even when the reviewer is wrong about the cause or the remedy.
 
 ### Fix It Now
 
-When what should happen is clear and the remedy is local, the fault is put right during the review. The correction holds in the case that exposed the fault and preserves what others count on.
+When the intended outcome is clear and the remedy is local, `@Orchestrate a Review` sees the correction through. The correction holds in the case that exposed the fault and preserves what others count on.
 
 ### Create or Update a `@Tension`
 

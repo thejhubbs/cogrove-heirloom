@@ -1,6 +1,6 @@
 # Orchestrate a Review Skill Wrapper
 
-An independent review, a second opinion, a review that turns up too much noise.
+An independent `@Review`, a second opinion, a `@Review` that turns up too much noise.
 
 ---
 
@@ -31,10 +31,10 @@ The call of a `@Skill`, with the arguments it takes.
 
 ## Outcome
 
-An `@AI Chat - Report` on what the review settled and where to find what remains open.
+An `@AI Chat - Report` on what came of the `@Review` and where to find what remains open.
 
 ---
 
 ## `@Promise`
 
-Each finding will be judged independently of the reviewer. Clear local faults will be put right and checked within the authority given for the review. Whatever still deserves attention will be kept in a `@Tension` another reader can take up without the report.
+Each finding will be judged independently of the reviewer. Clear local faults will be put right and checked within the authority given for the `@Review`. Whatever still deserves attention will be kept in a `@Tension` another reader can take up without the report.

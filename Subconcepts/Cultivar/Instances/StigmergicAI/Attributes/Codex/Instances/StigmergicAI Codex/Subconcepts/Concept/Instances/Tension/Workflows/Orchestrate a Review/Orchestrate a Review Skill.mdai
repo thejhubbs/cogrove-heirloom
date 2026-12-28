@@ -29,7 +29,7 @@ The call of a `@Skill`, with the arguments it takes.
 
 ## Goal
 
-Get an independent review. Judge which findings deserve the attention of the `@Grove` and settle what you can under `@Orchestrate a Review - Promises`.
+Get an independent `@Review`. Judge which findings deserve the attention of the `@Grove` and settle what you can under `@Orchestrate a Review - Promises`.
 
 ---
 
@@ -43,9 +43,9 @@ Know what `@The User` has already decided about the work and which changes you c
 
 ### Get a Fresh Reading
 
-Dispatch one `@Agent - Subagent` under `@Agent Standard - Dispatch Brief`. Give the reviewer the call without suggesting what the review should find. Ask the reviewer to stop with an `@AI Chat - Report` before changing anything.
+Dispatch one `@Agent - Subagent` under `@Agent Standard - Dispatch Brief`. Give the reviewer the call without suggesting what the `@Review` should find. Ask the reviewer to stop with an `@AI Chat - Report` before changing anything.
 
-While the reviewer works, read the application files under `@Grove Standard - Named Files`. Use `@Orchestrate a Review Digest - Judging the Work` to form your own view of what the work is for and who relies on it.
+While the reviewer works, read the application files under `@Grove Standard - Named Files`. Use `@Review Digest - Judging the Work` to form your own view of what the work is for and who relies on it.
 
 ### Weigh the Findings
 
@@ -63,7 +63,7 @@ When the outcome is clear and the remedy is local, have the reviewer make the co
 
 Use `@Create a Tension Skill` for what still calls for attention, even after a correction. Give it the case you found and what remains open, including any choice that still belongs to `@The User`. Leave the investigation for another pass.
 
-`@Tension Narrative - A Review of the City Library - Evaluating Work` shows where a review can end and an investigation begin.
+`@Tension Narrative - A Review of the City Library - Evaluating Work` shows where a `@Review` can end and an investigation begin.
 
 ---
 
@@ -71,7 +71,7 @@ Use `@Create a Tension Skill` for what still calls for attention, even after a c
 
 For each change you made or finding you kept, you can say who stands to gain and why the work was worth doing or remembering at this `@Grove Maturity`.
 
-Every correction holds in the case that called for it and preserves what others count on. Each choice that belongs to `@The User` remains theirs. A reader who missed the review can pick up each remaining concern from its `@Tension` and judge it on the evidence. No one has to sort through the findings again.
+Every correction holds in the case that called for it and preserves what others count on. Each choice that belongs to `@The User` remains theirs. A reader who missed the `@Review` can pick up each remaining concern from its `@Tension` and judge it on the evidence. No one has to sort through the findings again.
 
 ---
 

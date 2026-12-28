@@ -17,7 +17,7 @@
 
 #### Description
 
-The `@Cultivar` to review. The review can reach any `@Concept` it holds.
+The `@Cultivar` to review. The `@Review` can reach any `@Concept` it holds.
 
 #### Required
 
@@ -39,7 +39,7 @@ Judge how well the parts of this `@Cultivar` work together to keep its `@Promise
 
 Take account of any scope `@The User` has set for this round under `@Review a Cultivar - How Far a Review Goes`.
 
-Start with the `@Promise Facet` and any `@Charter` and `@Cultivar - Instance Digest` the `@Cultivar` carries. Read the `@Concept`s it holds and see how `@The System` uses it. Read `@Orchestrate a Review Digest - Judging the Work` with those uses in mind. Go on when you could explain what a caller relies on the `@Cultivar` for and how its parts meet that need.
+Start with the `@Promise Facet` and any `@Charter` and `@Cultivar - Instance Digest` the `@Cultivar` carries. Read the `@Concept`s it holds and see how `@The System` uses it. Read `@Review Digest - Judging the Work` with those uses in mind. Go on when you could explain what a caller relies on the `@Cultivar` for and how its parts meet that need.
 
 ---
 
