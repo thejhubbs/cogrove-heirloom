@@ -73,7 +73,7 @@ The `@Agent - Orchestrator - Dispatch Brief` sets out the scope of the work and 
 
 ### What a `@Concept Reference` Can Say
 
-An `@Agent - Subagent` can follow a `@Concept Reference` because `@Prepare an Agent` gives it the current instructions and it has the same tools as its parent. Wherever a `@Concept Reference` will do, the `@Agent - Orchestrator` lets it stand alone. A summary or restatement can drift from the source.
+An `@Agent - Subagent` can follow a `@Concept Reference` because `@Prepare an Agent` gives it the current instructions and it has the same `@Grove` tools as its parent. Wherever a `@Concept Reference` will do, the `@Agent - Orchestrator` lets it stand alone. A summary or restatement can drift from the source.
 
 ### Findings and Evidence
 
