@@ -6,9 +6,9 @@ What the findings of a `@Review` warrant at the present `@Grove Maturity`.
 
 ## Use
 
-Sort the decisions with `@Category Buckets`. The reviewer's `@Triage Buckets` say how settled an answer seems. 
+Sort the decisions with `@Category Buckets`. The reviewer's `@Triage Buckets` say how settled an answer seems. Take each finding as true and weigh what it means for the people who rely on this `@Grove`.
 
-One recommendation can yield both a correction worth making now and a question worth keeping. Both should be investigated independently.
+One recommendation can yield both a correction worth making now and a question worth keeping. Both should be judged independently.
 
 ---
 
@@ -16,32 +16,30 @@ One recommendation can yield both a correction worth making now and a question w
 
 ### Fix It Now
 
-There is a small, easily fixable issue. If it passes the `@Threshold`, fix it now.
+A small, local change corrects or clarifies something people rely on today.
 
-#### `@Threshold`
+#### Local Correction Threshold
 
-Are you sure you're fixing or clarifying something? Is there a clear benefit to doing this work now? Does it justify making and maintaining the correction? Or is covering up a larger issue? Is it introducing new complexity or potential collisions later? What is the worst thing that can happen if the fix is skipped? Is there anything to gain (`@Negative Space Is Signal`) from delaying the fix? Lean `### Abstain`, unless it's a true catch. 
+What would leaving this alone cost someone doing the work now? Would the change help enough to justify its upkeep and the risk of introducing a new difficulty or hiding a larger one? In doubt, lean `### Abstain`.
 
 ### `@Create a Tension`
 
-A `@Tension` has been found, and one does not exist. It if passes the `@Threshold`, follow the `@Create a Tension` `@Skill`.
+No existing card covers the concern. A new card would bring it to the next reader's attention in time to act.
 
-#### `@Threshold`
+#### New `@Tension` Threshold
 
-Given the open `@Tension`s, does creating this `@Tension` better represent the goal and focus of `@The System`, or does it distract from it? Lean `### Abstain`, unless you are convinced this something that is helping the direction of `@The System`.
+Would the open `@Tension`s give the next `@Agent` clearer direction with this card among them? Or would it draw attention away from what matters most to `@The System`? In doubt, lean `### Abstain`.
 
 ### Expand a `@Tension`
 
-A `@Tension` has been found, and one does exist. It if passes the `@Threshold`, expand the `@Tension`.
+An existing card covers the concern. The finding gives the next reader a clue that advances the investigation.
 
-#### `@Threshold`
+#### Expansion Threshold
 
-Does adding this information help uncover a new perspective that helps understand the `@Tension` better? Is there a clear reason to add it to the card based on it's stage, or will this be discovered when the card is naturally investigated, based on what it already says? Or is it just adding more detail to wade through? Lean `### Abstain`, unless you've exposed a real clue.
+Would the next reader make the same discovery by following the card as it stands? At this stage of the investigation, what would they see or try differently that justifies the extra detail? In doubt, lean `### Abstain`.
 
 ### Abstain
 
-Something is off, but we don't have the bandwidth to pull on it now.
+The `@Grove` is better served by leaving the work and the cards as they stand.
 
-`### Abstain` does not mean you don't care, or that it doesn't matter. It means we're not in a position for it to be a priority. 
-
-The rules of stigmergy imply "the environment communicates the issue". So when we `### Abstain`, that means we've decided that "leaving it as is"; is actually, the safest, purest way to continue to communicate the issue exists.
+The work itself can bring a difficulty to the attention of whoever needs to see it, as `@AI as a Successor` describes. Naming it separately can draw more attention to it than it deserves (`@Negative Space Is Signal`).

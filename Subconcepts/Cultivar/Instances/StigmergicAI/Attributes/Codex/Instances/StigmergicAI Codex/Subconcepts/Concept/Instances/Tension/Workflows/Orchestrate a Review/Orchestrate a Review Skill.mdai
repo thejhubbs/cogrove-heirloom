@@ -29,7 +29,7 @@ The call of a `@Skill`, with the arguments it takes.
 
 ## Goal
 
-Get an independent `@Review`. Judge which findings deserve the attention of the `@Grove` and settle what you can under `@Orchestrate a Review - Promises`.
+Get an independent `@Review`. Judge what, if anything, would leave the `@Grove` better off and see it through under `@Orchestrate a Review - Promises`.
 
 ---
 
@@ -49,13 +49,15 @@ While the reviewer works, read the application files under `@Grove Standard - Na
 
 ### Weigh the Findings
 
-Set the suggested remedy aside and check each finding against the work itself. What would someone have to do to run into the problem? If a test reproduces the failure, trace how the conditions of the test could arise together in the `@Grove`. How likely is someone to encounter the problem at this `@Grove Maturity`, and what would it cost them?
+Assume the reviewer is right about what happens. Set the proposed remedy aside. Who would run into this problem in the `@Grove` and how? Where a test exposes a failure, trace how its conditions could arise together in use. How likely is that at this `@Grove Maturity`, and what would it cost the person affected?
 
 Can you defend another position on what should happen? What does someone rely on in `@The System` that the proposed correction could take away?
 
-Weigh the findings together under `@Orchestrate a Review Digest - Judging a Review`. Several small faults can point to the same cause. What would the next `@Agent` lose if you let a finding go?
+Weigh the findings together under `@Orchestrate a Review Digest - Judging a Review`. Several small faults can point to the same cause. Judge the case for a correction separately from the case for keeping a concern. What would the work itself tell the next `@Agent` after the correction?
 
-Use `@Category Buckets Skill` to sort your decisions on the findings into `@Review Outcome Buckets`.
+Consider the open `@Tension`s. Would a new card help someone choose where to take the `@Grove`? Where a card already fits, what would this finding add at the present stage of the investigation?
+
+Use `@Category Buckets Skill` to sort your decisions into `@Review Outcome Buckets`. In doubt, lean `@Review Outcome Buckets - Buckets - Abstain`.
 
 ### Settle the Findings
 
@@ -63,9 +65,13 @@ If `@The User` asked for judgment alone, leave the work and the cards untouched.
 
 For `@Review Outcome Buckets - Buckets - Fix It Now`, have the reviewer make the corrections you can authorize. Check each correction yourself on the case that exposed the fault and see what else the change affects.
 
-For `@Review Outcome Buckets - Buckets - Create or Update a Tension`, give `@Create a Tension Skill` the case you found and what remains open, even after a correction. Include any choice that still belongs to `@The User`. Leave the investigation for another pass.
+For `@Review Outcome Buckets - Buckets - Create a Tension`, give `@Create a Tension Skill` the case and what the next reader might otherwise miss.
 
-For `@Review Outcome Buckets - Buckets - Drop It`, leave the work and the cards untouched, even when the reviewer was right.
+For `@Review Outcome Buckets - Buckets - Expand a Tension`, tell `@Create a Tension Skill` which card fits, what you found and how it advances the investigation.
+
+In either case, include what remains open after any correction and any choice that belongs to `@The User`. Leave the investigation for another pass.
+
+For `@Review Outcome Buckets - Buckets - Abstain`, leave the work and the cards as they stand.
 
 `@Tension Narrative - A Review of the City Library - Evaluating Work` shows where a `@Review` can end and an investigation begin.
 
@@ -73,9 +79,9 @@ For `@Review Outcome Buckets - Buckets - Drop It`, leave the work and the cards 
 
 ## Completeness Condition
 
-For each change you made or finding you kept, you can say who stands to gain and why the work was worth doing or remembering at this `@Grove Maturity`.
+A reader can tell from the report why each decision serves the `@Grove` at its present `@Grove Maturity`. Each choice that belongs to `@The User` remains theirs.
 
-Every correction holds in the case that called for it and preserves what others count on. Each choice that belongs to `@The User` remains theirs. A reader who missed the `@Review` can pick up each remaining concern from its `@Tension` and judge it on the evidence. No one has to sort through the findings again.
+Every correction made holds in the case that called for it and preserves what others count on. Someone who missed the `@Review` can judge from the `@Grove` what deserves attention next.
 
 ---
 

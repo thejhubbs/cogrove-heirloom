@@ -8,18 +8,22 @@ A `@Grove` can act on what a `@Review` uncovers without waiting for `@The User` 
 
 ### The `@Review` Holds Nothing Back
 
-The `@Agent` that reviews can follow any suspicion as far as it goes. Each finding is judged afresh against the work itself. A sound finding stands even when the reviewer is wrong about the cause or the remedy.
+The `@Agent` that reviews can follow any suspicion as far as it goes. `@Orchestrate a Review` takes each finding as true and judges what it means for the people who rely on this `@Grove` at its present `@Grove Maturity`.
 
 ### Fix It Now
 
 When a clear local correction is worth making now, `@Orchestrate a Review` sees it through. The correction holds in the case that exposed the fault and preserves what others count on.
 
-### Create or Update a `@Tension`
+### `@Create a Tension`
 
-Whatever still calls for attention starts a `@Tension` or adds to one. Even a bug with a clear answer can expose a `@Tension`. If putting one thing right seems to call for a redesign, why does the remedy reach so far?
+A new card brings a concern to the attention of someone who might otherwise miss it when choosing what to work on. Even a bug with a clear answer can expose a `@Tension`. If putting one thing right seems to call for a redesign, why does the remedy reach so far?
 
 Where two truths pull apart, the next reader can see who relies on each and what they would lose by giving it up. A choice that belongs to `@The User` stays theirs to make.
 
-### Drop It
+### Expand a `@Tension`
 
-A mistaken finding leaves no work for `@The User` or the next `@Agent`. Even a true finding can end with the `@Review` when neither a correction nor a card would be worth the attention.
+A finding earns a place on an existing card when it helps the next reader see the concern differently or take the investigation further.
+
+### Abstain
+
+The work itself can show the next reader what deserves attention. Where a change would add little or obscure the concern, `@Orchestrate a Review` leaves the work and the cards as they stand.

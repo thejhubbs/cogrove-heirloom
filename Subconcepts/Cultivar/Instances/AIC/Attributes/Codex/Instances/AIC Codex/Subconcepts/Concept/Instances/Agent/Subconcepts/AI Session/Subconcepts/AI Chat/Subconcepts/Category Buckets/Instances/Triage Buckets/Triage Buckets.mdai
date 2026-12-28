@@ -26,22 +26,6 @@ Low confidence. Something is off, and the answer is not clear. Give the pros and
 
 ---
 
-## Outcomes
-
-### Fix
-
-Make sure there are no remaining questions, and fix the next pass.
-
-### Defer
-
-This is a valid issue, but it requires more focus than the next pass can give it. Keep it in your mind, and bring it back up.
-
-### Skip
-
-This is an invalid issue for the current context (incorrect assumption, or out of scope). Skip it, and do not bring it back up, unless it legitimately arises on its own again.
-
----
-
 ## Item Template
 
 ```
