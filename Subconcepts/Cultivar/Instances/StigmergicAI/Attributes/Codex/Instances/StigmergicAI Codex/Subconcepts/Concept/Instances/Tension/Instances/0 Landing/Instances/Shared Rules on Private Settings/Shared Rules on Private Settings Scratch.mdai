@@ -30,13 +30,31 @@ When `@The User` makes a decision that is theirs to make, they can count on each
 
 Whoever changes or removes a `@Cultivar` can find the work that relies on it without first having to understand the whole `@Grove`.
 
-### A Tool Can Remain Independent of What Someone Puts in It
+### A New Caller Can Work Entirely in Its Own Files
 
-A `@Cultivar` can serve work whose subject it knows nothing about.
+When a `@Cultivar` offers a service to any of its peers, the author of a new `@Cultivar` can take up that offer without changing the `@Cultivar` that made it.
 
-### An Owner's Choices Belong to Their Copy
+### An Owner Can Change a Setting Without Changing the Application
 
-`@The User` can make a choice for their own `@Grove` without changing what someone else receives when they take a copy of its shared work.
+Two copies of a `@Grove` can run the same `@Release` while `@The User` gives different answers in each copy. Taking back either answer leaves the shared work alone.
+
+---
+
+## What the Simple Absurdity Tests
+
+Suppose we add `@GroveCron` under `@AIC - Uses`. The next `@Agent` can honour the owner's answer. Someone removing `@GroveCron` can find `@AIC`. The first two truths hold and the absurdity remains.
+
+### Who Has to Change When a New Caller Arrives?
+
+A tool can serve work its author never imagined. Under `@Concept Hook - Consumer`, the author of a new `@Cultivar` can go ahead without waiting for the author of the tool to support it.
+
+`@GroveCron Status - Raises Problems` already gives the warning to `@Start a Session` that way. Why would `@AIC` need to change to remember the answer when it needed no change to receive the question?
+
+### What Changes When the Owner Takes Back an Answer?
+
+A clone leaves `@Artifact History` behind. Even if nobody ever makes a clone, an owner running a `@Release` needs to be able to change a setting without becoming a maintainer of the shared work. Under `@Dependency - The Bar`, a requirement that only an `@Artifact` declares ends when the file goes.
+
+Suppose the owner takes both the editor choice and the refusal out of `@User Profile Artifact`. The shared instructions in `@User Profile - Editor` still name `@IDE` and `@User Profile Py Module Wrapper - works_in_ide` still looks for it. Apart from the declaration itself, what in the shared work of `@AIC` would still call for `@GroveCron`?
 
 ---
 
