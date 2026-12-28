@@ -20,11 +20,11 @@ The ordinary rule for writers covers each batch.
 
 ### Work Status
 
-Ready for review
+Settled
 
 ### Status Holds Until
 
-Another reader checks who commits a single correction and who settles a disagreement across batches.
+Reopen if a writer has to leave a draft for its parent to commit, or if committing a batch prevents the parent from settling a disagreement.
 
 ---
 
@@ -80,6 +80,6 @@ Consider `@Review a System Term Skill - The Steps - Replace - The Order of the P
 
 ## Checks
 
-Read `@Review a System Term Skill - The Steps - Replace - Each Pass` alongside `@Commit a Writeset Standard - Turn by Turn`. For one correction in one batch, the child can commit before reporting back and leave the parent no draft to take over.
+At `c894184d`, `@Review a System Term Skill - The Steps - Replace - Each Pass` leaves `@Commit a Writeset Standard - Turn by Turn` in force. For one correction in one batch, the child commits before reporting back. In the review of `@Agent`, the child corrected a single reference at `a9ae4ad7`. The parent could follow the corrected reference and check exactly what changed without taking over a draft.
 
-Suppose two batches disagree about who can set the same password. Even after both commits, the parent still has to compare the reports with the edits and settle the disagreement. Check what the parent alone can run for the whole `@Grove` and what has to be true before the pass ends.
+Suppose two batches disagree about who can set the same password. Even after both commits, the parent still has to compare the reports with the edits and settle the disagreement. The parent alone runs anything that writes for the whole `@Grove`. The pass still requires each batch committed, the `@Quality Gate` green and the reworded sentences put before `@The User`.
