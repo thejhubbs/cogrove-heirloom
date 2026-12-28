@@ -12,7 +12,7 @@ Validate Truths
 
 ## The Initial Absurdity
 
-Why would recording a no to scheduled work require `@AIC` to declare that it uses `@GroveCron`? It doesn't make sense to have to include a `@Cultivar`, just to say "no" to it.
+Why should naming the feature I declined in a note to my assistant change what the software we share says it needs?
 
 ---
 
@@ -20,11 +20,15 @@ Why would recording a no to scheduled work require `@AIC` to declare that it use
 
 ### An Owner Can Say No
 
-Under `@User Profile - Declined Warnings`, the warning still reaches the next `@Agent`. As long as the answer stands, `@The User` hears the question only once.
+Under `@User Profile - Declined Warnings`, `@The User` can decline an offer once and count on each `@Agent` to respect that choice until `@The User` takes it back. Each `@Agent` still sees the warning and needs to know just which question the owner answered. Someone who leaves scheduled work off today still needs to hear if a job fails after they turn scheduling on.
 
 ### A Package Says What It Uses
 
-Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can find the others that lean on it.
+Whoever changes or removes a `@Cultivar` needs to know what else could break. Under `@Cultivar - Uses`, a reader can find the other packages that rely on a name even when the name appears only in prose.
+
+### Owners Can Choose for Their Own Copies
+
+People who share a package should be able to make different choices about which features to turn on without having to maintain different versions of the package.
 
 ---
 
@@ -36,4 +40,6 @@ At `4ee3a7fb`, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asked f
 
 One `@Agent` encountered the error during setup and put the answer in plain words. The other finished an ordinary session unaware that the note would hold up the next `@Landing`.
 
-The owner had declined scheduled work. Why did that give `@AIC` a new dependency?
+Suppose the `@Agent` adds the declaration. The next `@Agent` can respect the answer, and a reader about to remove `@GroveCron` can find the note whose link would break.
+
+Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration without the note. Whose use of `@GroveCron` does `@AIC - Uses` describe in that copy?
