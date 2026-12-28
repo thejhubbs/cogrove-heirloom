@@ -55,13 +55,17 @@ Can you defend another position on what should happen? What does someone rely on
 
 Weigh the findings together under `@Orchestrate a Review Digest - Judging a Review`. Several small faults can point to the same cause. What would the next `@Agent` lose if you let a finding go?
 
+Use `@Category Buckets Skill` to sort your decisions on the findings into `@Review Outcome Buckets`.
+
 ### Settle the Findings
 
-Let a finding go when nobody stands to gain from acting on it or remembering it, even when the reviewer was right.
+If `@The User` asked for judgment alone, leave the work and the cards untouched. Stop with the proposed outcomes in `@Review Outcome Buckets`, including how you would check each correction.
 
-When the outcome is clear and the remedy is local, have the reviewer make the corrections you can authorize. Check each correction yourself on the case that exposed the fault and see what else the change affects.
+For `@Review Outcome Buckets - Buckets - Fix It Now`, have the reviewer make the corrections you can authorize. Check each correction yourself on the case that exposed the fault and see what else the change affects.
 
-Use `@Create a Tension Skill` for what still calls for attention, even after a correction. Give it the case you found and what remains open, including any choice that still belongs to `@The User`. Leave the investigation for another pass.
+For `@Review Outcome Buckets - Buckets - Create or Update a Tension`, give `@Create a Tension Skill` the case you found and what remains open, even after a correction. Include any choice that still belongs to `@The User`. Leave the investigation for another pass.
+
+For `@Review Outcome Buckets - Buckets - Drop It`, leave the work and the cards untouched, even when the reviewer was right.
 
 `@Tension Narrative - A Review of the City Library - Evaluating Work` shows where a `@Review` can end and an investigation begin.
 
@@ -77,6 +81,6 @@ Every correction holds in the case that called for it and preserves what others 
 
 ## Returns
 
-`@AI Chat - Report`
+`@AI Chat - Report` - `@Review Outcome Buckets`
 
-Say what changed for the people who rely on the work and how you checked it. Point to the cards that carry the open questions. If nothing warranted action, say why.
+If the `@Review` turned up no findings, say what the reviewer examined.

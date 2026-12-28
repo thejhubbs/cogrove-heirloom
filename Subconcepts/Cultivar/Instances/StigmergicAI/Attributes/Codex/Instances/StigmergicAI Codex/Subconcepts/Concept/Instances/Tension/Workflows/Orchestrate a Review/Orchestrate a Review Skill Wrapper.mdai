@@ -31,10 +31,10 @@ The call of a `@Skill`, with the arguments it takes.
 
 ## Outcome
 
-An `@AI Chat - Report` on what came of the `@Review` and where to find what remains open.
+An `@AI Chat - Report` in `@Review Outcome Buckets` on what came of the `@Review` and where to find what remains open.
 
 ---
 
 ## `@Promise`
 
-Each finding will be judged independently of the reviewer. Clear local faults will be put right and checked within the authority given for the `@Review`. Whatever still deserves attention will be kept in a `@Tension` another reader can take up without the report.
+Each finding will be judged independently of the reviewer. Within the authority given for the `@Review`, clear local corrections worth making now will be made and checked, and open concerns worth keeping will be recorded in a `@Tension` another reader can take up without the report.

@@ -1,47 +1,33 @@
 # Review Outcome Buckets
 
-Buckets for what a finding changes about the work `@The User` has under way.
+What the findings of a `@Review` warrant at the present `@Grove Maturity`.
 
 ---
 
 ## Use
 
-Sort a list with `@Category Buckets`.
+Sort the decisions with `@Category Buckets`. The reviewer's `@Triage Buckets` say how settled an answer seems. One recommendation can yield both a correction worth making now and a question worth keeping.
+
+Each entry distinguishes work done from work proposed.
 
 ---
 
 ## Buckets
 
-### Foundational Tension
+### Fix It Now
 
-Two parts conflict at the foundation, or one part was misjudged and key decisions now rest on it. Each side can have strong support in `@The System` and still imply something the other rules out. No finding is more serious.
+The benefit to someone doing the work now justifies making and maintaining the correction. The intended outcome is clear and the remedy is local.
 
-An entry shows what each side holds, what has been built on it, and where the two fail to meet. The entry surfaces the tension and leaves it unsolved, because `@The User` has to see it before anyone builds around it.
+An entry says who encounters the fault, what changed for them and how the correction was checked.
 
-### Feature Request
+### Create or Update a `@Tension`
 
-The end goal has grown, and reaching it takes something that has not been built. Nothing that exists is a mistake. The work has not gone this far yet.
+What a later reader can learn from the open concern justifies keeping a card, even if the work can wait. A fault with a clear answer can belong here when putting it right calls for a wider investigation.
 
-An entry says what `@The User` could do that they cannot do now, and weighs whether the addition would `@Earn the Complexity`.
+An entry names the card, says what remains open and shows what the next `@Agent` would lose if the finding went unrecorded.
 
-### Functionality Change
+### Drop It
 
-The end goal stands, and the way `@The System` goes about it has to change.
+The finding is mistaken, or the benefit of acting on it or remembering it is too small to justify either.
 
-An entry says how the work is done now, how it would be done instead, and what else would feel the change.
-
-### Fixes & Polish
-
-The goal and the approach both stand, and something was wrong in how a step was carried out.
-
-The whole bucket is a tally of what was done.
-
-#### `@Example Block`
-
-```
-5 wording fixes and 1 small bug in code. 3 files are 66% shorter. 2 `@Promise Facet`s were split into the right `@Facet`s.
-```
-
-### Cut
-
-The finding is wrong, or acting on it would gain nothing. The report leaves it out.
+An entry says briefly what settled the matter or why the finding can go even though it is true.
