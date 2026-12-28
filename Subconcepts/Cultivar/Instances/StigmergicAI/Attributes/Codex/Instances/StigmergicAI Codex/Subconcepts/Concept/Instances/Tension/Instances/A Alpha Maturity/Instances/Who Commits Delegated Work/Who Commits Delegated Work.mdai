@@ -1,0 +1,57 @@
+# Who Commits Delegated Work
+
+When an `@Agent - Subagent` edits a file, can its `@Agent - Orchestrator` reserve the commit for itself?
+
+---
+
+## Overview
+
+### Researched Status
+
+Conflicting instructions confirmed. No loss of work observed.
+
+### Understanding Status
+
+The parent needs to compare the edits. Its role in committing them is open.
+
+### Plan Status
+
+Undeveloped
+
+### Work Status
+
+Initial investigation
+
+### Status Holds Until
+
+A reader can judge whether any part of a term review depends on keeping the edits uncommitted.
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### A Writer Can Leave the Work in Other Hands
+
+Under `@Commit a Writeset Standard - Turn by Turn`, an `@Agent` commits what it wrote before its turn ends. Under `@Commit a Writeset Standard - Another Author's Changes`, the next writer leaves a draft alone. A commit lets the next writer build on the change even when the job continues.
+
+### Someone Sees the Whole Review
+
+Two writers can give the same word different meanings in separate files. Under `@Review a System Term Skill - The Steps - Replace - Each Pass`, each sees only its own batch. The `@Agent - Orchestrator` compares the reports with the edits and settles any disagreement.
+
+---
+
+## The Collision
+
+Take a pass with just one batch. The `@Agent - Subagent` corrects one sentence. The same passage that assigns the editing tells the parent “You do the committing.” If the child commits before reporting back, it does the parent's part. If it returns the draft, it ends its turn with its change uncommitted and leaves the parent to commit another author's work. There need be no disagreement about the sentence.
+
+`@Agent Standard - Spirit Over Letter` gives a live parent some discretion over another author's changes. The child still has its own turn to account for.
+
+Both instructions were present at `83040b6f`. Back then `@Commit a Writeset` already allowed the rest of the work to be unfinished. `@Nuanced Commit Collisions - Truths - 1. A Tracked Save` gives an example. In `@Review Digest Files Skill - The Steps - Review One File`, the child commits its own changes and reports what it could not settle.
+
+Under `@The System - Promises - When a Change Takes Effect`, another `@Agent` could act on one batch's reading before the parent spots a disagreement with another batch. The term review calls for each batch to be committed. It leaves open whether the comparison has to come before the first commit.
+
+What, if anything, must the parent settle before even one batch can take effect?
