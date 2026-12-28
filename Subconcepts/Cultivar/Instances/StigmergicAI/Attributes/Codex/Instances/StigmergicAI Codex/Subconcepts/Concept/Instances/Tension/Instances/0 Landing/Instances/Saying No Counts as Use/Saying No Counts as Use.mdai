@@ -26,11 +26,19 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ### An Owner Can Say No
 
-Under `@User Profile - Declined Warnings`, the warning still reaches the next `@Agent`. As long as the answer stands, `@The User` hears the question only once.
+`@The User` can decline an offer once and count on each `@Agent` to honour the answer until `@The User` takes it back. “Leave scheduled work off here” under `@User Profile - Declined Warnings` settles whether to turn it on. If the owner later turns scheduled work on and the jobs fail, the owner still needs to hear about the failure.
 
-### A Package Says What It Uses
+### A Maintainer Can Find What a Change Would Break
 
-Under `@Cultivar - Uses`, someone about to change or remove a `@Cultivar` can find the others that lean on it.
+Whoever changes or removes a `@Cultivar` needs to find what relies on it. If `@GroveCron` gets a new name, will the next `@Agent` recognise the warning the owner answered under the old name?
+
+### A Reader Can Tell What Can Stay Behind
+
+Someone taking `@AIC` to another `@Grove` needs to know which other `@Cultivar`s can stay behind while `@AIC` still keeps every `@Promise`.
+
+Suppose we add `@GroveCron` to `@AIC - Uses` solely because the owner's answer names it. The owner hears the question once and whoever renames `@GroveCron` knows to look in `@AIC`.
+
+A clone takes the declaration along and leaves the answer behind under `@Artifact History - Where It Lives`. How can the new owner tell from `@Cultivar - Uses` whether `@AIC` in the clone needs `@GroveCron`?
 
 ---
 
