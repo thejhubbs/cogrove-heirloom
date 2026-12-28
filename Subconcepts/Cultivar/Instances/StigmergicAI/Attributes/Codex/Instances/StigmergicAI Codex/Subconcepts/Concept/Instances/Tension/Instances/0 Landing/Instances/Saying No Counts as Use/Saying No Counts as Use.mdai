@@ -68,7 +68,15 @@ Try that answer in a sample `@User Profile Artifact`. With `@GroveCron` present,
 
 `@User Profile - Editor` calls for `@IDE` by name. Even a clone without the owner's settings carries that instruction and needs `@MachineAI` to resolve the name. `@User Profile - Declined Warnings` calls for the warning the owner answered. In the sample, only the answer names `@GroveCron`.
 
-Who relies on a shared declaration of a use that stays behind when the `@Cultivar` travels?
+### When the Owner Says Yes
+
+To read a `@DaySteward Cultivar Source`, an `@Agent` needs the instructions of the peer named in the source `@Artifact`. `@DaySteward Cultivar Source - Uses` calls for that peer under `@DaySteward - Uses`.
+
+When `@GroveHost Program Artifact` names `@Web Builder Route Server Py Service`, `@GroveHost` needs `@Web Builder` in the serving copy. `@GroveHost Program File Template` deliberately keeps the service name from counting against `@GroveHost - Uses`.
+
+Remove the `@Mdai Linter Standard - No-Lint Directive - Concept Reference` from a sample `@GroveHost Program Artifact` and `@CoGrove Gate` reports `undeclared-use` on the service name. Put the same directive in the sample `@User Profile Artifact` and even a broken link to `@GroveCron` goes unreported.
+
+Under `@CoGrove - Promises - Each Cultivar Is a Bounded Whole`, a reader can carry a `@Cultivar` to another `@Grove` as a unit. Why should checking the links in a setting decide which peers the author has to list under `@Cultivar - Uses` when the setting stays behind?
 
 ---
 
