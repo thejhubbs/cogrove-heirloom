@@ -24,19 +24,19 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ## Validate Truths
 
-### `@AIC` Keeps a Record of Which Warnings `@The User` Declined in This `@Grove`
+### `@AIC` Keeps a Record of Declined Warnings for Each `@Grove`
 
-Under `@User Profile - Declined Warnings`, an `@Agent` names the warning in `@User Profile Artifact` so the next `@Agent` can honor the answer without asking again. “Leave scheduled work off” can identify the warning without naming a `@Cultivar`.
+Under `@User Profile - Declined Warnings`, an `@Agent` records which warning `@The User` answered so the next `@Agent` can honor the answer without asking again. “Leave scheduled work off” in `@User Profile Artifact` identifies the warning without naming a `@Cultivar`.
 
-### Naming `@GroveCron` in a Refusal Gives the Next `@Agent` a Link to Follow
+### The Link in “Leave `@GroveCron` off” Still Depends on `@GroveCron`
 
-Under `@Prose Standard - Naming a Concept`, the name in “Leave `@GroveCron` off” is a `@Concept Reference`. Removing `@GroveCron` would break the link in the answer even if no scheduled work ever ran.
+Under `@Prose Standard - Naming a Concept`, the name in “Leave `@GroveCron` off” is a `@Concept Reference` the next `@Agent` can follow. Turning off `@GroveCron` leaves the link intact. Removing `@GroveCron` breaks the link.
 
-### `@AIC` Declares Which `@Cultivar`s Its Files Link To, Even in Local Settings
+### Each `@Cultivar` Declares Which Other `@Cultivar`s Its Links Depend On
 
-Whoever considers removing a `@Cultivar` can check the shared declarations under `@Cultivar - Uses` to see whose links are at risk. Each `@Grove` keeps its own copy of `@User Profile Artifact` in `@AIC`.
+Before removing a `@Cultivar`, a reader can look under `@Cultivar - Uses` to see whose links are at risk. Since `@AIC` owns `@User Profile Artifact`, a link in one `@Grove`’s answer can call for a shared declaration.
 
-Whether `@User Profile Artifact` says “Leave `@GroveCron` off” or “Turn `@GroveCron` on”, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` asks for the same declaration under `@AIC - Uses`.
+“Leave scheduled work off” passes `@CoGrove Gate Py Module Wrapper - checks - Declared Use`. Both “Leave `@GroveCron` off” and “Turn `@GroveCron` on” call for the same declaration under `@AIC - Uses`.
 
 ---
 
