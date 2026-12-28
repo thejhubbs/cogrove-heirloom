@@ -24,19 +24,19 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ## Validate Truths
 
-### `@AIC` Records Which Warning Each No Answers
+### Each `@Grove` Records Its Declined Warnings in a File of `@AIC`
 
-Under `@User Profile - Declined Warnings`, an `@Agent` records a refusal in `@User Profile Artifact`, a file of `@AIC` that each `@Grove` fills for itself. The next `@Agent` can leave scheduled work off without asking again and still report a failed job.
+Under `@User Profile - Declined Warnings`, an `@Agent` records which warning the owner declined in `@User Profile Artifact`. `@GroveCron Status` begins both the warning about the switch and the report of a failed job with `@GroveCron`. An answer about the switch lets the next `@Agent` report the failure without asking again about the switch.
 
-### Naming `@GroveCron` in a Refusal Gives the Reader a Link to Follow
+### A Reader Can Follow the Name `@GroveCron` Even in a Refusal
 
-`@GroveCron Status` begins the warning about the switch with `@GroveCron`. Both “Leave scheduled work off” and “Leave `@GroveCron` off” identify the warning. Under `@Prose Standard - Naming a Concept`, the name `@GroveCron` leads to the same file in the answer as in the warning.
+“Leave scheduled work off” identifies the warning. Under `@Prose Standard - Naming a Concept`, a writer who calls the scheduler by name writes “Leave `@GroveCron` off”. The name leads to the same file in the answer as in the warning.
 
 ### Each `@Cultivar` Declares the Peers Its Files Link To
 
-Before removing a `@Cultivar`, a reader can check `@Cultivar - Uses` to see whose files would lose a link. Removing `@GroveCron` would break a `@Concept Reference` in `@User Profile Artifact` just as it would in a shared file of `@AIC`.
+Someone about to remove `@GroveCron` can look under `@Cultivar - Uses` to see whose links would break. A link in `@User Profile Artifact` needs its destination just as much as a link in a shared file of `@AIC`.
 
-`@CoGrove Gate Py Module Wrapper - checks - Declared Use` accepts “Leave scheduled work off”. Both “Leave `@GroveCron` off” and “Turn `@GroveCron` on” require the same declaration under `@AIC - Uses`. The answer belongs to one `@Grove`. The declaration travels with `@AIC`.
+`@CoGrove Gate Py Module Wrapper - checks - Declared Use` accepts “Leave scheduled work off”. “Leave `@GroveCron` off”, “Turn `@GroveCron` on” and “Leave `@GroveCron Switch` off” all require the same entry under `@AIC - Uses`. A copy of `@AIC` carries the declaration even when the owner’s answer stays behind.
 
 ---
 
