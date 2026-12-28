@@ -24,17 +24,19 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ## Validate Truths
 
-### Each `@Grove` Records Its Declined Warnings in a File of `@AIC`
+### Each `@Grove` Records Its Declined Warnings in an `@Artifact` of `@AIC`
 
 Under `@User Profile - Declined Warnings`, the line an `@Agent` writes in `@User Profile Artifact` names the warning the owner declined. `@GroveCron Status` begins both the warning about the switch and the report of a failed job with `@GroveCron`. “Leave scheduled work off” lets the next `@Agent` report the failure without asking again about the switch.
 
-### A Reader Can Follow the Name `@GroveCron` Even in a Refusal
+### Naming `@GroveCron` in the Owner’s Answer Gives the Reader a Checked Link
 
 “Leave scheduled work off” and “Leave `@GroveCron` off” identify the same warning. Under `@Prose Standard - Naming a Concept`, the name `@GroveCron` leads to the same file in the answer as in the warning.
 
+If the owner removed `@GroveCron` from the `@Grove`, the `@Mdai Linter` would flag a broken link in “Leave `@GroveCron` off”. “Leave scheduled work off” would still pass.
+
 ### Each `@Cultivar` Declares the Peers Its Checked Links Lead To
 
-Before removing a `@Cultivar`, a reader can check `@Cultivar - Uses` to see whose files would lose a link. Removing `@GroveCron` would break a `@Concept Reference` in `@User Profile Artifact` just as it would in a shared file of `@AIC`.
+Before removing a `@Cultivar`, a reader can check `@Cultivar - Uses` to see whose files would lose a link. A `@Concept Reference` in `@User Profile Artifact` counts as a link from `@AIC` just as it would in a shared file of `@AIC`.
 
 `@CoGrove Gate Py Module Wrapper - checks - Declared Use` accepts “Leave scheduled work off”. “Leave `@GroveCron` off”, “Turn `@GroveCron` on” and “Leave `@GroveCron Switch` off” all require the same entry under `@AIC - Uses`. A copy of `@AIC` carries the declaration even when the owner’s answer stays behind.
 
