@@ -30,7 +30,7 @@ Learn what each `@Cultivar` does for this `@Grove`, and what makes this `@Grove`
 
 ### What Only This `@Review` Sees
 
-`@Review a Cultivar` considers one part on its own, and `@Review The System` the design shared by many `@Grove`s. Read `@Review Digest - Judging the Work` with an eye to what `@The User` loses between the parts of this `@Grove`.
+`@Review a Cultivar` asks whether a `@Grove` can rely on one part, and `@Review The System` considers the design shared by many `@Grove`s. Read `@Review Digest - Judging the Work` with an eye to what `@The User` loses between the parts of this application.
 
 ---
 
@@ -38,29 +38,31 @@ Learn what each `@Cultivar` does for this `@Grove`, and what makes this `@Grove`
 
 ### Follow the Work Through the Application
 
-Review each level of `@Grove Standard - Hierarchy`, from the top. Let `@Grove Maturity` guide which gaps matter now and how far you would go to close them. What looks wrong low down often comes from above, so carry each gap to the highest place it comes from.
+Work from the top of `@Grove Standard - Hierarchy`. Weigh each `@Promise` under `@Promise Digest - Judging a Promise`. Where the `@Grove` has a `@Grove Charter`, read it against `@Horizon Standard`. Let `@Grove Maturity` guide which gaps matter now and how far you would go to close them.
 
-#### Top
+Look at what the `@Grove` puts out as the people it serves would. In `@Grove Narrative - Stories - The Business Owner`, when the bakery sells the last cake, what does the next customer see on the menu? Trace each gap to the highest place it comes from.
 
-Read the `@Promise Facet` of the `@Grove`. Use `@Promise Digest - Judging a Promise` to weigh each `@Promise` the `@Grove` makes.
+#### Its `@Cultivar`s
 
-#### Secondary Authority
+How well do the `@Cultivar`s work together to do what this `@Grove` is for? What does `@The User` still have to carry from one to the next? Does each `@Cultivar` serve the purpose of this application?
 
-Where the `@Grove` has a `@Grove Charter`, read it against `@Horizon Standard`. Go by what each `@Cultivar` promises the `@Grove` (`@Cultivar - Assumed Working`).
+Go by what each `@Cultivar` promises the `@Grove` (`@Cultivar - Assumed Working`). Where a question warrants a separate `@Review a Cultivar`, show how it came up in the work of the `@Grove`.
 
-#### Content
+#### Other `@Grove`s
 
-Judge each `@Cultivar` by what it contributes to this application. Where a question warrants a separate `@Review a Cultivar`, show how it came up in the work of the `@Grove`.
+In `@Grove Narrative - Stories - Many Ideas, One Place`, a game and a channel share a narrator. What can another `@Grove` take from this one and make its own? Which choices belong to this application alone? Where two `@Grove`s share work, can either change or go away without disturbing the other (`@Orchard - Promises - Each Grove Is Left Alone`)?
 
-#### Output
+#### Its Place on the `@Machine`
 
-Meet what the `@Grove` puts out the way the people it is for do. Open the page or read the chapter. Trace what is wrong there back to what made it.
+What does `@The User` need this copy to do on this `@Machine`? Where it belongs to an `@Orchard`, what does the `@Grove` decide for itself and what does the `@Orchard` settle for every application here (`@Orchard Standard - Hierarchy`)?
+
+Where does this `@Grove` fall short of its role or take on too much? Has it outgrown what the `@Machine` can give it?
 
 ---
 
 ## Completeness Condition
 
-A reader can compare the application described in the `README.md` with the one `@The User` can use today. Where `@The User` has to carry work from one part to the next, the reader can see what is missing and what it would take to close the gap. Where a part deserves a `@Grove` of its own, the `@Review` shows the separate purpose it serves.
+A reader can compare the application described in the `README.md` with the one `@The User` can use today. They can see who encounters each gap, what it costs them and what it would take to close it. Where a part deserves a `@Grove` of its own, the `@Review` shows the separate purpose it serves.
 
 ---
 

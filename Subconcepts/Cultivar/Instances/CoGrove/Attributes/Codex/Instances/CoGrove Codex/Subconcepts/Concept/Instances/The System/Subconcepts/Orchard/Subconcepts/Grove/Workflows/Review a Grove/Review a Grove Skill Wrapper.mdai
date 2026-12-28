@@ -1,6 +1,6 @@
 # Review a Grove Skill Wrapper
 
-A checkup of an application, whether it does what it is for, what it still lacks.
+A checkup of an application, what falls between its parts, whether it has outgrown its place on a `@Machine`.
 
 ---
 
@@ -20,4 +20,4 @@ An `@AI Chat - Report` in `@Triage Buckets`. The work under review will be left 
 
 ## `@Promise`
 
-The `@Grove` will be judged as one application by what `@The User` wants it for. Gaps between its parts will be shown through the work they leave to the people using it.
+The `@Grove` will be judged as one application by what `@The User` wants it for. Each gap will be shown through the work it leaves to the people using or keeping the application.

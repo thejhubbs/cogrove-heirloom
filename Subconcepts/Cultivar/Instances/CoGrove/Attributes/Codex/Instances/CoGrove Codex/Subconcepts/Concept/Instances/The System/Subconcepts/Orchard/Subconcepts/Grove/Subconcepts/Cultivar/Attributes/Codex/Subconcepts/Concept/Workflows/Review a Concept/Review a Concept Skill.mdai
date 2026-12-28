@@ -17,7 +17,7 @@
 
 #### Description
 
-The `@Concept` to review.
+The `@Concept` to review, including what it governs beyond its own files (`@Concept - Reach`).
 
 #### Required
 
@@ -37,31 +37,45 @@ Judge whether `@The System` can rely on this `@Concept` as it stands.
 
 ### Learn What It Is
 
-Read the `@Concept`, then what outside it leans on it or speaks of it. Use `@Review Digest - Judging the Work` to weigh what the `@Concept` promises against those uses. Go on when you could tell someone who has never opened it what it is and what `@The System` relies on it for.
-
-`@Review a Concept Name Skill` tests whether the name of the `@Concept` tells a reader what it holds, and `@Review a Concept Structure Skill` whether where it sits does.
+Read the `@Concept` and see how the rest of `@The System` uses it and speaks of it. Draw on `@Concept - The Work` and `@Review Digest - Judging the Work`. Go on when you could tell a newcomer what the idea is and what people count on it for.
 
 Where only `@The User` can settle what the `@Concept` is, end the `@Review` with the question and show what turns on the answer. Include what you could establish and say what you left unexamined.
+
+### What Only This `@Review` Sees
+
+`@Review a Cultivar` asks how the `@Concept`s of a `@Cultivar` work together toward one purpose. Here you follow one name wherever it is used. Two callers can each get what they need today while counting on that name to mean different things.
 
 ---
 
 ## The Steps
 
-### Consider What You Would Change
+### Judge the `@Concept` as a Whole
 
-Look at the `@Concept` as each of these `@Skill`s would, and note what it would change.
+Start with the `@Promise Facet`. Use `@Promise Facet Digest` to tell what belongs to the whole and `@Promise Digest - Judging a Promise` to weigh each `@Promise` on its merits. Where the parts disagree, `@Facet Standard - Hierarchy` says which carries authority.
 
-`@Consolidate a Concept Skill Wrapper` covers what belongs to this `@Concept` but is said elsewhere in `@The System`.
+#### Its `@Facet`s
 
-`@Review Facets for a Concept Skill Wrapper` covers which files the `@Concept` needs and what belongs in each. Start with the `@Promise Facet`. Use `@Promise Facet Digest` to tell what belongs to the whole and `@Promise Digest - Judging a Promise` to weigh each `@Promise` on its merits.
+How well do the `@Facet`s together express the idea and carry it out? What is a reader left to work out on their own? Does each `@Facet` have a part of its own to play?
 
-`@Editor Tool Skill Wrapper` covers the structure and statements of an `@Mdai File`, and `@Review Prose in a File Skill Wrapper` the wording of what belongs there.
+`@Review Facets for a Concept Skill Wrapper` covers which files the `@Concept` needs and what belongs in each. `@Editor Tool Skill Wrapper` covers the structure and statements of an `@Mdai File`, and `@Review Prose in a File Skill Wrapper` the wording of what belongs there.
+
+#### Its Peers
+
+How does this `@Concept` work with other `@Concept`s across `@The System`? Where two meet, do they agree on what each owes the other? Can a reader tell where one leaves off and the other takes over?
+
+`@Review a Concept Name Skill` tests what the name tells a reader. `@Consolidate a Concept Skill Wrapper` covers what belongs to this `@Concept` but is said elsewhere.
+
+#### Its Place in the Whole
+
+What does the `@Cultivar` or larger `@Concept` need this one to do? Where does it fall short of that role or take on too much? Has it outgrown its place?
+
+`@Review a Concept Structure Skill` tests whether the place of the `@Concept` in the tree tells a reader what role it plays.
 
 ---
 
 ## Completeness Condition
 
-Someone new to the `@Concept` can tell what it is and what `@The System` relies on it for. Someone who knows it well can check each finding within `@Concept - Reach` and see what a change would mean for them. Where you would move or cut a passage, the `@Review` shows how readers would still find what they need.
+Someone new to the `@Concept` can tell it from its peers and say what `@The System` relies on it for. Someone who knows it well can check each finding within `@Concept - Reach` and see what a change would mean for them. Where you would move or cut a passage, the `@Review` shows how readers would still find what they need.
 
 ---
 
