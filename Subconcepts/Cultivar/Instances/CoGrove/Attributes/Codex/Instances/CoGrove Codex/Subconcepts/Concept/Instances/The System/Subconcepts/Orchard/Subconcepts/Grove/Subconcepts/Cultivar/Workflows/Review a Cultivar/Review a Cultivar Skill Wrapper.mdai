@@ -1,6 +1,6 @@
 # Review a Cultivar Skill Wrapper
 
-Review how well a `@Cultivar` keeps its `@Promise` across everything it holds.
+How the parts of a `@Cultivar` fit together, where one `@Cultivar` leaves off and another takes over.
 
 ---
 
@@ -37,4 +37,4 @@ An `@AI Chat - Report` in `@Triage Buckets`. The work under review will be left 
 
 ## `@Promise`
 
-Each finding will be weighed against the purpose of the whole `@Cultivar`. The extent of the review and what remains to be examined will be clear.
+Each finding will be weighed against what a `@Grove` needs from the `@Cultivar` as a whole. The scope of this round and what remains to be examined will be clear.
