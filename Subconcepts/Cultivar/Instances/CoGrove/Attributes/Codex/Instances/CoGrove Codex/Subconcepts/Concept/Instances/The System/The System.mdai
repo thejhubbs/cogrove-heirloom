@@ -32,6 +32,16 @@ Any part of `@The System` can be moved without editing the files that name it. E
 
 What `@The System` does, it does from inside a single `@Grove`, and idealistically, leans on nothing else.
 
+### Self-Defined
+
+`@The System` is built around definitions of what things are and how they relate to one another. From those definitions, `@The User` and an `@Agent` can judge what the work must preserve, where it falls short and what remains theirs to decide, even in a use nobody foresaw.
+
+#### Ontological
+
+Whoever understands what a `@Concept` is and what it is to the others can work out what follows, even where nobody has written down what to do.
+
+The architecture of @The System is the things it defines and the relationships between them. The work that gives each `@Concept` effect can be rebuilt while the `@Concept` remains itself.
+
 ### When a Change Takes Effect
 
 `@The System` is its last commit. Whatever `@The System` runs or serves comes from that commit.
