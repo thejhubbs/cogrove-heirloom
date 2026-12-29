@@ -1,0 +1,149 @@
+# Rewrite the Dependency System
+
+When `@GroveHost` and `@Web Builder` both need `uvicorn`, why does `@CoGrove` have to know how to install a Python package?
+
+---
+
+## The Missing `@Promise`
+
+**Every `@Dependency` belongs to a `@Cultivar`.** As `@The User` put it, there is no separate class of “Grove Dependencies”. A `@Grove` needs what its `@Cultivar`s need.
+
+Each file declares what it needs. The `@Cultivar` that provides it brings the requests together, checks whether they are met, does what it can and explains what remains. It can depend on another `@Cultivar` in turn.
+
+This follows from `@Cultivar - Ecosystem`. Even `@Grove` itself, which requests a spell checker and excludes `.cache/` from history, is a `@Concept` of `@CoGrove`. A file at the root can serve everyone and still have one owner.
+
+Could the same owner answer for a requirement during `@Check a Grove`, `@Install Dependencies` and `@Install What Arrived`? How many separate workflows would that leave?
+
+`@The User` wants to start with what is clear and question what each change reveals. The rewrite is open. The trials and the division of work below are proposals.
+
+---
+
+## Where to start
+
+### CAG-06 · Why did three checks fail?
+
+In a trial at `9931e584`, adding one `Keeps Files Out of Version Control` answer without a code fence made `commands`, `venv` and `node modules` all report failure. Neither package verification ran. All three checks in `@Check a Grove Py Module` call `collect_declarations` in `@Install Dependencies Py Module`, which reads the ignore rules too.
+
+In `@Check a Grove Py Module Test`, have `collect` in `@Heading Hook Py Module` return one extra, malformed answer. Aim for one finding at the offending file. Introduce a package problem alongside it and verify that the package check still finds it. Keep the installer's protection against writing from incomplete declarations. Which checks still need to share a failure?
+
+### CAG-01 and DEP-01 · Follow the ignore rules all the way through
+
+`@Version Control Py Module` already renders the files. In a temporary copy, removing `*.db` and `.env` from `.gitignore` let `_stale_ignore_files` in `@Install Dependencies Py Module` detect the difference without writing. `_write_ignore_files` restored both rules in one write. A second pass wrote nothing. `@Check a Grove` currently misses that difference.
+
+Try giving `@Version Control` the whole comparison through a `@Heading Hook`. Use it for a read-only check, then to verify a permitted repair. Include `.ignore` and its searchable exceptions. Try the same case with an author's draft present and in a serving `@Heirloom`. `@Nuanced Commit Collisions` records how an install could replace a draft. Which decisions belong to `@Version Control`, and which belong to the caller that knows whether it may write?
+
+Pause after that trial. What did `@CoGrove` stop needing to know? What would a second provider actually have to repeat?
+
+---
+
+## DEP-01 · Who asks and who supplies
+
+`@GroveHost Site` and `@Web Builder Route Server` each declare `httpx2`, `starlette` and `uvicorn` with the same ranges. In memory, removing either declaration left all three direct requirements intact. Removing both ended all three. Each caller has a reason to keep its own declaration. `@Py` can meet both with one installation.
+
+```text
+GroveHost Site ───────────┐
+                          ├─ Python packages → Py
+Web Builder Route Server ─┘                    └─ python and pip → MachineAI
+
+GroveDb Data ── *.db ─────┐
+                          ├─ Keep new local files out of shared history
+Env File ────── .env ─────┘  └─ Version Control → ignore rules
+```
+
+Git can run without a `.gitignore`. `@GroveDb Data` and `@Env File` need the exclusions to keep their files local. Each knows its paths. `@Version Control` knows how to express the combined exclusions.
+
+Commit `2a490357` moved requirements from lists per `@Cultivar` to the files that need them. Keep that gain. At `9931e584`, across 16 shared `Depends On` sections and 10 shared ignore sections, every caller either belonged to the proposed provider or already declared it under `@Cultivar - Uses`.
+
+---
+
+## CAG-05 · What the installer took on
+
+At `9931e584`, `@Dependency Py Module` recognizes five kinds of requirement by name. `@Install Dependencies` in `@CoGrove` owns `requirements.lock`, `package.json`, `package-lock.json`, `.python-version`, `.nvmrc`, `.gitignore` and `.ignore`. It also writes editor recommendations and seeds the TypeScript path map.
+
+`@Check a Grove` runs seven built-in checks. Connectors, editor extensions and Forge sign-in already come through `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`. `@Install What Arrived` runs `@Install Dependencies`, then calls `@Operating System`, `@GroveDb Arrival` and `@GroveHost Arrival` through another hook, then runs `@Check a Grove`.
+
+The work that looks like an extra step on arrival may be the clearest example of the ownership the rest needs. `@CoGrove` can ask `@GroveDb` to bring a database up to date without ever learning how to migrate a table. Could it ask `@Py` to do the same for packages?
+
+`@Py CLI - Before Installation` needs Git and Python to read and run the committed code. The check has to explain a missing environment before that environment exists. Those are reasons to do some work early. Which work actually has to wait for npm? `@Cultivar - Cycles` allows two peers to use each other. Their declarations of use cannot give the order of installation.
+
+---
+
+## Possible homes for the work
+
+### `@Py` and `@Ts`
+
+`@Py Language` sets the Python minimum. `@Py` could keep package installation, the lock and the virtual environment together. `@Py CLI` knows the difference between the launcher shared by a machine and the copy in `.venv`.
+
+`@Ts Language` sets the Node and npm minimums. `@Ts` could manage npm packages, the manifest, the lock and `node_modules`. `@Ts Module - Resolver` already describes the map that installation seeds.
+
+### `@MachineAI` and `@AIC`
+
+`@Command` and `@Operating System` know how to find a program and what installs it. `@IDE Extension Management` can distinguish a recommendation, an installed extension and an editor that could not answer. `@Coding Agent Harness Connector` in `@AIC` can check a service that a `@DaySteward Connector Source` requests.
+
+`@Version Control` and `@Forge Authentication` can report what is present. `@Grove Version Control` and `@Remote Repository` in `@CoGrove` know which work calls for it.
+
+### `@GroveDb` and `@GroveHost`
+
+Each already brings something outside shared history into line with the files that arrived. Can the declarations of tables and sites serve directly, without teaching a central reader two more kinds of requirement?
+
+### `@CoGrove`
+
+A planted `@Grove` has to work as a whole. Someone has to gather the answers, notice a missing answer and say what can proceed. `@Quality Gate` already brings independent judgments together across the ecosystem.
+
+---
+
+## CAG-06 and CAG-08 · One check for each requirement
+
+```text
+First install      Choices changed      Work arrived      Inspection
+       └──────────────────┴───────────────────┴────────────────┘
+                                  ↓
+                 What must this copy be able to do?
+                   What may this run change?
+                                  ↓
+          Follow each need to the work it depends on.
+          Combine requests and keep track of who asked.
+                                  ↓
+              Each owner checks what is in place.
+                 ├─ Met → leave it alone.
+                 ├─ Missing, safe and allowed → act and check again.
+                 └─ Otherwise → say what is missing or still unknown.
+                                  ↓
+       What changed? What can proceed? Who can clear the rest?
+```
+
+`@Check a Grove` can ask the question without changing anything. `@Install Dependencies` can act on the answer. `@Install a Grove Skill` already directs the installer to check again after each change. `@Set Up a Grove` supplies choices that can change what applies. `@Install What Arrived` lets the new commit answer for what it brought.
+
+A `@Landing` needs packages for its `@Quality Gate`. Preparing that test gives no reason to migrate live data or restart a hosted program. Choosing new versions under `@Install Dependencies - Choosing Versions` is an author's decision. An ordinary install takes the choices in the commit.
+
+In a simulation, `@Install What Arrived Py Module` returned `ok` true while its final check returned `ok` false. The finding survived. All the steps had run and a required editor extension was still missing. A current recommendation alone cannot establish what is installed. If the editor cannot answer, the caller needs to know that the extension remains unverified.
+
+---
+
+## Questions to carry forward
+
+### CAG-03 and CAG-04 · Which warnings still belong here?
+
+The investigation began with `@User Profile - Declined Warnings`. `@Prepare an Agent` now reads Autoload, the orchard and the harness. A failed reading leaves the other results available. `@Grove Access` belongs to `@AI Risk Acceptance`. The checks for harness detection and `@User Profile` came out of `@Check a Grove` in `9931e584`. Checking a connector needed by the work remains a separate question.
+
+### Who declined anything?
+
+`@Set Up a Remote Machine Skill` tells an `@Agent` to record two declined warnings for a deployed copy. It stays on the `@Main Branch` and makes no landings. Nobody declined a `@Dev Branch` or a Forge sign-in. A fresh development clone can also be on `main` with an `origin`. Which caller knows the intended work? What can a standalone check say without that knowledge? `@What a Server Copy Holds` records a related finding about advice to fetch a local `@Staging Branch`.
+
+Compare a real choice to leave `@GroveCron` off with a job that ran and failed. `@Saying No Counts as Use` asks where the choice belongs. Eliminate inapplicable warnings first, then see which decisions still need remembering. `@When a Web Server Is Needed` records a limit on that reasoning. At Alpha, deferring hosting still leaves Caddy required.
+
+### CAG-07 and Prep thread 8 · What if nothing new arrives tomorrow?
+
+In a trial, interrupt installation after the files arrive. On a second pass, can the same owner discover and finish what remains?
+
+`@GroveDb Arrival` holds back a migration that would lose column values. `@GroveDb Lifecycle` can surface the pending change at the next `@Start a Session`. Can both carry the same reason for holding it back? Try an existing database and a copy whose first connection will create it. Check what `@GroveHost Arrival` would need to inspect a site without changing it.
+
+`@Operating System` also participates on arrival, yet it can change which requirements apply. First installation files the machine requirements before the first check. An update refreshes them after the package step. Compare the same commit and settings on the same machine by both routes. Use `terminal-notifier` from `@Mac OS File Template`. Detection alone can run without writing. Does either route act on stale information?
+
+---
+
+## CAG-02 · What is left to name?
+
+`@Dependency` may already be the noun the work needed. Before renaming workflows or choosing a common mechanism, try adding a kind of dependency that its provider alone understands. Can it find every request, satisfy it where allowed and explain what remains, without editing a list of kinds or the installation and checking workflows in `@CoGrove`?
+
+For `@0 Landing`, try the bad rule and the two missing exclusions together. What can someone diagnose or repair now that they could not before? Let that answer guide the next change.
