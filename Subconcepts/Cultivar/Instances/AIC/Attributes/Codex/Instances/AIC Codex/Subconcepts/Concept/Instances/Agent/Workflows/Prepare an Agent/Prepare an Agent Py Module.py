@@ -11,18 +11,13 @@ import py_bootstrap
 import artifact_history_py_module
 import coding_agent_harness_detection_py_module as harness_detection
 import concept_reference_py_module
-import grove_version_control_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
 import orchard_py_module
 import py_lib_py_module
 import system_probe_py_module
-import version_control_branch_py_module
 from py_lib_py_module import CommittedFiles
-import work_grove_py_module
 
 
-_WORK_GROVE = "work_grove"
-_TRIAL_WORK_GROVE = "trial_work_grove"
 # `files` is long enough that a reader may take it in more than one read, so what an `@Agent` acts on comes before it.
 _WARNINGS = "warnings"
 _FILES = "files"
@@ -75,32 +70,6 @@ def _bundle_orchard(payload: dict, *, warnings: list[str]) -> None:
 		return
 	for path in (promise_facet, orchard_py_module.charter_path(orchard)):
 		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
-
-
-def _bundle_folder(payload: dict, *, warnings: list[str]) -> None:
-	try:
-		version_control_branch = version_control_branch_py_module.current_version_control_branch()
-		primary = py_lib_py_module.primary_grove_folder() if py_lib_py_module.is_work_grove() else None
-	except Exception as exc:
-		warnings.append(f"Reading which folder this is failed: {_said(exc)}")
-		return
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	if primary is not None:
-		payload["folder"] = {
-			"kind": _kind_of(version_control_branch),
-			"name": root.name,
-			"work_grove_branch": version_control_branch,
-			"path": str(root),
-			"primary_grove_folder": str(primary),
-		}
-	elif version_control_branch == grove_version_control_py_module.DEV_BRANCH:
-		payload["folder"] = {"kind": "primary_grove", "dev_branch": version_control_branch, "path": str(root)}
-	else:
-		payload["folder"] = {"kind": "primary_grove", "version_control_branch": version_control_branch, "path": str(root)}
-
-
-def _kind_of(version_control_branch: str | None) -> str:
-	return _TRIAL_WORK_GROVE if work_grove_py_module.is_trial_work_grove_branch(version_control_branch) else _WORK_GROVE
 
 
 def _said(exc: Exception) -> str:
@@ -207,7 +176,6 @@ def prepare_an_agent(*, environ: Mapping[str, str] | None = None) -> dict:
 		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source, warnings=warnings)}
 		_bundle_harness(bundle[_FILES], source=source, environ=os.environ if environ is None else environ, warnings=warnings)
 	_bundle_orchard(bundle, warnings=warnings)
-	_bundle_folder(bundle, warnings=warnings)
 	if warnings:
 		bundle[_WARNINGS] = warnings
 	return _acted_on_first(bundle)

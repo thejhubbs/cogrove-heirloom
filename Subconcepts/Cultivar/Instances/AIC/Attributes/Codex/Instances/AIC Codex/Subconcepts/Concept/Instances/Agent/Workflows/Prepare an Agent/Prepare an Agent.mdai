@@ -14,10 +14,6 @@ Every `@Agent` runs `@Prepare an Agent` on its own first turn. The `@Agent - Liv
 
 Each `@Agent` receives a fresh reading of the files, sections and definitions that pass `@Prepare an Agent Standard - Preload Threshold`. The shared instructions come from the current commit in the `@Agent`'s folder. A change committed during an `@AI Session` reaches the next `@Agent` dispatched there, however many others stand between it and the `@Agent - Live`.
 
-Each `@Agent` reads the `@User Profile` in effect in its folder. The bundle warns the `@Agent` when a reading fails or `@Coding Agent Harness Detection` cannot identify a single harness.
+Each `@Agent` reads the `@User Profile` in effect in its folder and learns the `@Orchard - Place` of this `@Grove`.
 
----
-
-## Where the Work Is
-
-Each `@Agent` learns the `@Orchard - Place` of this `@Grove` and whether it has the `@Grove - Primary` or a `@Work Grove`. In a `@Work Grove` the `@Agent` learns the kind of `@Work Grove`, its `@Work Grove - Branch` and the location of the `@Grove - Primary`.
+The bundle warns the `@Agent` when a reading fails or `@Coding Agent Harness Detection` cannot identify a single harness.
