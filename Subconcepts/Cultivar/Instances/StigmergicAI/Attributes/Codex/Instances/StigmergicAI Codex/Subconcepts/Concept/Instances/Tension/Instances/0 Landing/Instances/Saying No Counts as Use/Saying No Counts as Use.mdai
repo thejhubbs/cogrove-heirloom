@@ -64,6 +64,34 @@ Put “Leave `@GroveCron` off” in the application's own `@Promise Facet` and `
 
 Confidence is high for the owner's answer. `@DaySteward Cultivar Source - Uses` makes a harder case. An `@Agent` follows the link in the source `@Artifact` to learn how to read the source. If only the `@Artifact` names the peer, how would someone about to remove the peer find the sources that would stop working?
 
+### Pass 2
+
+#### My Theory
+
+“`@AIC` has to declare that it uses `@GroveCron` just to record a no” happens because “Each `@Cultivar` Declares the Peers Its Checked Links Lead To” is misguided. The main offending `@Concept` is `@Cultivar`. Even a reply with no link can make the owner's choice count as a use by `@AIC`.
+
+If “Each `@Cultivar` declares only the peers its shared files use, and anyone about to remove a peer can also find every `@Artifact` in this `@Grove` that uses it” were true, the absurdity would no longer happen.
+
+#### The Same No Without a Link
+
+The switch warning from `@GroveCron Status` gives the command for turning scheduled work on. In an in-memory trial, “I declined `pycli grovecron_switch_py_script on`” was the whole answer in `@User Profile Artifact`. Under `@Cultivar - Uses - Use - Programmatic Name`, `@CoGrove Gate` still asked for `@GroveCron` under `@AIC - Uses`.
+
+With both the command and the link to `@GroveCron` in the answer, `@CoGrove Gate` reported the same missing declaration twice. With `@GroveCron` removed, the `@Mdai Linter` flagged only the link.
+
+#### Which Sources Would Stop Working?
+
+In a second trial, a marketplace offered orders and notices through separate `@Concept`s. The marketplace had reason to declare `@DaySteward` in every copy because the offer stood in every copy. `@DaySteward Cultivar Source - Uses` also calls for a declaration in the other direction when the owner takes up the offer. `@CoGrove Gate` accepted the same entry under `@DaySteward - Uses` with both sources, with one and with neither.
+
+For each `@Artifact` that `@System Probe` found, we grouped the uses by peer before `@CoGrove Gate` set aside the declared uses. Looking up the marketplace gave us exactly the sources still present in each copy. Looking up `@GroveCron` gave us the owner's line even when the answer quoted only the command.
+
+When we removed just the instructions for orders, the `@Mdai Linter` flagged the orders source alone.
+
+`@DaySteward Connector Source - Setup` already lets each source declare the service it needs. Under `@Dependency - The Bar`, `@Check a Grove` can name every file that needs the service, and removing the last file ends the requirement.
+
+#### Confidence
+
+Confidence is high that a shared declaration should cover only what the shared files use. A change confined to checked links would still count the command against `@AIC`. Skipping `@Artifact`s altogether would hide which sources the owner stands to lose.
+
 ---
 
 ## The Missing Promise
