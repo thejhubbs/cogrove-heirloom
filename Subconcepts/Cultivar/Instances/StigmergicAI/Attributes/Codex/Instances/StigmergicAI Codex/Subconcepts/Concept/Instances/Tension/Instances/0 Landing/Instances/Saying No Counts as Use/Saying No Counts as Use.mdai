@@ -70,6 +70,30 @@ I added the declaration in the profile trial, then took back the answer as `@Use
 
 Moderate. `@Prepare an Agent` included the answer only when the profile held it. If the application owned the answer, how would every `@Agent` who sees the warning know that `@The User` had already said no?
 
+### Pass 2
+
+#### My Theory
+
+"Writing ‘Leave `@GroveCron` off’ requires a declaration under `@AIC - Uses`" happens because "Each `@Cultivar` Declares the Peers Its Checked Links Lead To" is misguided. The main offending `@Concept` is "`@Cultivar`".
+
+#### A Profile Without a Declined Warning
+
+At `b41502eb` I put “Show `@GroveCron` run times in my time zone” in a test `@User Profile Artifact` as the owner’s only preference. `@Prepare an Agent` passed the request along and `@CoGrove Gate` asked for the same declaration. Moving every declined warning out of the profile would leave this case untouched.
+
+I added `@GroveCron` to `@AIC - Uses` and tried those shared files with the stub profile that `@Stub Artifacts` would give the `@Remote Quality Gate`. When I hid `@GroveCron` from the `@Mdai Linter`, the only link that broke in `@AIC` was the declaration itself.
+
+In the copy with the request, I took the declaration out. The `@Mdai Linter` still found the broken link in the request.
+
+#### Who Would Miss the Declaration?
+
+Under `@DaySteward Cultivar Source - Reading`, an `@Agent` follows the link in a source `@Artifact` to learn how to read the source. `@DaySteward Cultivar Source - Uses` requires a declaration under `@DaySteward - Uses`. Someone about to remove the peer knows to check `@DaySteward` before a link breaks.
+
+I tried a `@GroveHost Program Artifact` naming `@Web Builder Route Server Py Service`. Only when I removed the directive in `@GroveHost Program File Template` did `@CoGrove Gate` ask for `@Web Builder` under `@GroveHost - Uses`. In the profile, the same directive silenced the demand for a declaration and hid the broken link in “Leave `@GroveCron` off” from the `@Mdai Linter`.
+
+#### Confidence
+
+Moderate. `@Cultivar - Uses` treats a link as an import. I question making `@AIC` carry the owner’s import into copies that never received the request. But suppose the maintainer with the stub wants to remove `@GroveCron` from the shared work. What else would alert that maintainer to a use in a profile they cannot see?
+
 ---
 
 ## The Missing Promise
