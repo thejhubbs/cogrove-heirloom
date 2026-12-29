@@ -1,5 +1,7 @@
 # Saying No Counts as Use
 
+Why does recording a choice to leave `@GroveCron` off require `@AIC` to declare that it uses the scheduler? This question led to `@Rewrite the Dependency System`.
+
 ---
 
 ## Stage
