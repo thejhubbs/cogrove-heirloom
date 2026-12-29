@@ -46,11 +46,13 @@ Tells an `@Agent` at work outside the `@Cultivar` when to reach into it, for wha
 
 ## Uses
 
-The `@Promise Facet` of each `@Cultivar` lists one H3 for each other `@Cultivar` it uses. The `@Mdai Heading` holds the `@Concept Reference` of that `@Cultivar`. Each lists its own uses, so using one gives no claim on the others it lists.
+The `@Promise Facet` of each `@Cultivar` lists one H3 for each other `@Cultivar` it uses.
+
+"Using" a `@Cultivar` is the functional equivalent of "importing" a code package. Any `@Concept Reference` anywhere in a `@Cultivar` needs a corresponding import, or else it shouldn't know that other `@Cultivar` exists. There is no distinction between a "link" and a "use". They are all a "use".
 
 ### Use
 
-One `@Cultivar` uses another when a file of its own does any of the following. Leave out `@Scratch` and files that carry a `@Mdai Linter Standard - No-Lint Directive`.
+One `@Cultivar` uses another when any single file of its own does any of the following. Leave out `@Scratch` and files that carry a `@Mdai Linter Standard - No-Lint Directive`.
 
 #### `@Concept Reference`
 
