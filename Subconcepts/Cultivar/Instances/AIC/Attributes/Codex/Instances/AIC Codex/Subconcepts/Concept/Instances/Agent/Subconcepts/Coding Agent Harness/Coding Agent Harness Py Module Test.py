@@ -112,7 +112,7 @@ def test_the_default_guides_each_choice_except_the_running_harness(choices: Path
 	assert models.model_for("Coding").harness == "Claude Code Harness"
 	assert extension.extension_id() == "anthropic.claude-code"
 	assert connectors.connectors_address() == connectors.connectors_address(preference="Claude Code")
-	assert harness.terminal_chat_link("Read it.") is not None
+	assert extension.ide_chat_link("Read it.") is not None
 	_file(choices, name="Claude Code").unlink()
 	_mark(choices, name="Codex")
 	assert harness.instance_path().stem == "Claude Code Harness"
@@ -120,7 +120,7 @@ def test_the_default_guides_each_choice_except_the_running_harness(choices: Path
 	assert models.model_for("Coding").harness == "Codex Harness"
 	assert extension.extension_id() == "openai.chatgpt"
 	assert connectors.connectors_address() == connectors.connectors_address(preference="Codex")
-	assert harness.terminal_chat_link("Read it.") is None
+	assert extension.ide_chat_link("Read it.") is None
 	assert extension.extension_id(preference="Claude Code") == "anthropic.claude-code"
 	assert detection.detected_instance(env).stem == "Codex Harness"
 

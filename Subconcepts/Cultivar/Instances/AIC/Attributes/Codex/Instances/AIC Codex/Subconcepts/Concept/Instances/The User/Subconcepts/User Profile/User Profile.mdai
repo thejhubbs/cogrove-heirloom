@@ -1,6 +1,6 @@
 # User Profile
 
-What `@The User` wants an `@Agent` to know when talking with them, and whether they work in the `@IDE`. One per `@Grove`. Notes can differ from one `@Grove` of `@The User` to another.
+What `@The User` wants each `@Agent` in a `@Grove` to know about them. Each `@Grove` has its own profile.
 
 ---
 
@@ -13,12 +13,6 @@ The settings in `@User Profile Artifact` take effect when committed to `@Artifac
 ## Shape
 
 `@User Profile File Template` is the empty file. `@Set Up a Grove` fills each `@Grove`'s own from it, with `@The User`.
-
----
-
-## Editor
-
-Where `@The User` works in the `@IDE`, this `@Mdai Body Section` names `@IDE` by its `@Concept Reference`, and an `@AI Chat - Link` that code opens for them opens in the `@IDE`. Where they work in a terminal, the `@Mdai Body Section` is left out, and the `@AI Chat - Link` opens in a terminal.
 
 ---
 
@@ -40,4 +34,4 @@ Would clearing this warning mean choosing to take on something the `@Grove` offe
 
 ### user profile (fail on error)
 
-Warn when `@User Profile Artifact` is missing or its `@User Profile - Editor` is filled with anything other than `@IDE`. `@Set Up a Grove` fills the profile.
+Warn when `@User Profile Artifact` is missing. `@Set Up a Grove` fills the profile.

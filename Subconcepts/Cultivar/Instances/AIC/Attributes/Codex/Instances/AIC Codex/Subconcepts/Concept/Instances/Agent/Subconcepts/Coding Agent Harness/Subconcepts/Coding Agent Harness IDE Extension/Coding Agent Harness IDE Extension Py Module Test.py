@@ -1,7 +1,8 @@
 import pytest
 
 import coding_agent_harness_ide_extension_py_module as extension
-import coding_agent_harness_py_module as harness
+from coding_agent_harness_py_module import CodingAgentHarnessError
+import ide_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -38,17 +39,18 @@ def test_an_ide_chat_link_leaves_the_prompt_ready_for_review(monkeypatch) -> Non
 	assert extension.ide_chat_link("`@Walk`\na & b?#%/", preference="Claude Code") == "padlink://chat/ready"
 
 
-# A terminal link carries the Grove as well as the prompt.
-def test_a_terminal_chat_link_quotes_each_value_once(tmp_path, open_test_grove) -> None:
-	with open_test_grove(tmp_path / "Tea Shop") as root:
-		encoded = str(root).replace("/", "%2F").replace(" ", "%20")
-		link = harness.terminal_chat_link("Walk & read?", preference="Claude Code")
-		assert link == f"claude-cli://open?cwd={encoded}&q=Walk%20%26%20read%3F"
-
-
 # An unavailable shortcut is absent even when the other harness has one.
-@pytest.mark.parametrize("link", [extension.ide_chat_link, harness.terminal_chat_link])
-def test_a_link_is_offered_only_where_it_can_work(link) -> None:
-	assert link("Demo", preference="Codex") is None
-	assert link("x" * 5001, preference="Claude Code") is None
-	assert link("x" * 5000, preference="Claude Code") is not None
+def test_a_link_is_offered_only_where_it_can_work() -> None:
+	assert extension.ide_chat_link("Demo", preference="Codex") is None
+	assert extension.ide_chat_link("x" * 5001, preference="Claude Code") is None
+	assert extension.ide_chat_link("x" * 5000, preference="Claude Code") is not None
+
+
+# A caller can still deliver the notification when the editor cannot supply a link.
+def test_a_missing_url_scheme_reaches_the_caller_as_a_harness_error(monkeypatch) -> None:
+	def missing_scheme():
+		raise ide_py_module.IdeError("Missing URL scheme")
+
+	monkeypatch.setattr(ide_py_module, "url_scheme", missing_scheme)
+	with pytest.raises(CodingAgentHarnessError, match="Missing URL scheme"):
+		extension.ide_chat_link("Review the brief.", preference="Claude Code")

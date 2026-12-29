@@ -62,7 +62,7 @@ Git on the Linux side starts with no GitHub login, so it cannot clone a private 
 
 ### An Alert Crosses to Windows
 
-A Windows program starts from the Linux side by its full path under `/mnt/c`, from a process no terminal started as well. A toast `powershell.exe` shows that way appears on the Windows desktop. Its links open there, and `@AI Chat` opens through the `editor` `@AI Chat - Link` of the harness, in the window already open.
+A Windows program starts from the Linux side by its full path under `/mnt/c`, from a process no terminal started as well. A toast `powershell.exe` shows that way appears on the Windows desktop. Its links open on Windows. An `@AI Chat - Link` opens in the existing `@IDE` window.
 
 ### Reaching It From Windows
 

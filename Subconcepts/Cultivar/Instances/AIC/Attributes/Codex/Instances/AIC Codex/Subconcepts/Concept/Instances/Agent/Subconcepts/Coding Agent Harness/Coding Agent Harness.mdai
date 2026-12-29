@@ -66,13 +66,13 @@ The `AGENTS.md` at the `@Grove` `@Folder - Root` brings each `@Agent` into `@The
 
 ## IDE Extension
 
-`@Coding Agent Harness IDE Extension` is the `@External Feature Wrapper` for identifying the extension that brings the harness into the `@IDE`.
+`@The User` works with an `@Agent` in `@AI Chat` through the `@Coding Agent Harness IDE Extension` in the `@IDE`.
 
 ---
 
 ## `@AI Chat` Links
 
-Where the harness can open a prompt for `@The User` to read and send, a caller can ask for an `@AI Chat - Link` into a terminal or a `@Coding Agent Harness IDE Chat Link`. Some harnesses offer neither.
+A caller can ask for a `@Coding Agent Harness IDE Chat Link`. The chosen extension determines whether it can open `@AI Chat` with a prompt ready for `@The User` to review.
 
 ---
 

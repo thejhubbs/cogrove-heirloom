@@ -101,4 +101,4 @@ str | None
 
 ### Raises
 
-`CodingAgentHarnessError` when the harness or extension cannot be identified.
+`CodingAgentHarnessError` when the harness or extension cannot be identified or `@IDE Launch` cannot read the editor's URL scheme.

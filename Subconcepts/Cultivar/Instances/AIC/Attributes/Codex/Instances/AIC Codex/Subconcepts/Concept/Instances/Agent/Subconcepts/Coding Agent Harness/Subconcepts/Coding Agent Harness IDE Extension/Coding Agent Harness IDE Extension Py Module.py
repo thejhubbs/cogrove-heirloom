@@ -3,6 +3,7 @@ from urllib.parse import quote
 from coding_agent_harness_py_module import CodingAgentHarnessError, instance_document
 import ide_extension_management_py_module as extensions
 import ide_launch_py_module
+from ide_py_module import IdeError
 from mdai_file_py_module import MdaiError, MdaiFile
 
 
@@ -26,4 +27,7 @@ def ide_chat_link(prompt: str, *, preference: str | None = None) -> str | None:
 	if document.mdai_file_title != "Claude Code Harness" or len(prompt) > 5000:
 		return None
 	destination = "open?prompt=" + quote(prompt, safe="")
-	return ide_launch_py_module.extension_link(_extension_id(document), destination=destination)
+	try:
+		return ide_launch_py_module.extension_link(_extension_id(document), destination=destination)
+	except IdeError as error:
+		raise CodingAgentHarnessError(str(error)) from error

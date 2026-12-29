@@ -10,8 +10,8 @@ An alert carries at most one link, which a click on its body opens.
 
 ### `@AI Chat` Link
 
-The chosen `@Coding Agent Harness` can offer an `@AI Chat - Link` into the `@IDE` where `@User Profile - Editor` says `@The User` works in it, and into a terminal otherwise.
+An alert can ask the chosen `@Coding Agent Harness` for an `@AI Chat - Link` into the `@IDE`.
 
-If the harness cannot be chosen or offers no link to that destination, the alert still shows its title and body. The prompt stays out of the notification text.
+If the harness cannot be chosen or offers no link, the alert still shows its title and body. The prompt stays out of the notification text.
 
-`@The User` reads the prompt and presses Enter. A link never sends one. The prompt typically names a `@Skill` to run.
+Only `@The User` sends the prompt.

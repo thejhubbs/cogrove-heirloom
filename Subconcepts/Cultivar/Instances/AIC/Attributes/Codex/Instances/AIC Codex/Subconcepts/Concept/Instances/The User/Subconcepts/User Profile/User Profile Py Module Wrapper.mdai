@@ -78,85 +78,11 @@ str | None
 
 ---
 
-## IDE_CONCEPT_REFERENCE
-
-The `@Concept Reference` to `@IDE`, as `@User Profile - Editor` holds it.
-
-### Type
-
-str
-
----
-
-## editor
-
-The text under `@User Profile - Editor` in the committed `@User Profile Artifact` of the `@Grove` at `root`, or `None` while the `@Artifact` is unfilled, stubbed or holds no such text.
-
-### Use
-
-```
-editor(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-str | None
-
----
-
-## works_in_ide
-
-Whether `@User Profile - Editor` in the `@Grove` at `root` says `@The User` works in the `@IDE`: whether its text holds `IDE_CONCEPT_REFERENCE`.
-
-### Use
-
-```
-works_in_ide(
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-bool
-
----
-
 ## check_grove
 
 Return the status and detail of `user profile` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
 
-`warn` when `@User Profile Artifact` is unfilled, or when `@User Profile - Editor` is written and does not name `@IDE`.
+`warn` when `@User Profile Artifact` is missing from the committed settings.
 
 ### Use
 

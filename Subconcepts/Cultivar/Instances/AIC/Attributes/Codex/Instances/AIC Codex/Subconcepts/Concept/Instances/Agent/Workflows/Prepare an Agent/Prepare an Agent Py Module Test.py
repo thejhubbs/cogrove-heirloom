@@ -336,18 +336,19 @@ def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) 
 		report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
 		assert report["files"].get(path.stem) == expected
 		assert any("is unfilled" in line for line in report.get("warnings", [])) == (expected is None)
-		assert user_profile_py_module.works_in_ide() == ("`@IDE`" in (expected or ""))
+		status, _ = user_profile_py_module.check_grove(root=test_grove, environ={})
+		assert status == ("warn" if expected is None else "ok")
 
 	check(None)
-	text = "# User Profile Artifact\n\n---\n\n## Editor\n\n`@IDE`\n"
+	text = "# User Profile Artifact\n\n---\n\n## User Profile\n\nDetailed answers.\n"
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_text(text)
 	check(None)
-	artifact_history_py_module.commit_paths([rel], message="Choose the editor")
-	edited = "# User Profile Artifact\n\n---\n\n## User Profile\n\nShort answers.\n"
+	artifact_history_py_module.commit_paths([rel], message="Set preferences")
+	edited = text.replace("Detailed", "Short")
 	path.write_text(edited)
 	check(text)
-	artifact_history_py_module.commit_paths([rel], message="Switch to the terminal")
+	artifact_history_py_module.commit_paths([rel], message="Change preferences")
 	check(edited)
 	path.rename(other)
 	check(edited)
