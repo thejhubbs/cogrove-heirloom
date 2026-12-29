@@ -8,27 +8,29 @@ When one file declares a requirement we cannot read, which other work can still 
 
 ### Researched Status
 
-Reproduced in memory at `ce8cc7c1`
+Reproduced at `ce8cc7c1` and repeated after the ignore rules moved in `969e8589`.
 
 ### Understanding Status
 
-Shared cause traced to declaration collection
+A caller that needs a complete list of exclusions can still use a complete list of commands when an exclusion is unreadable. The same file can provide both lists.
 
 ### Plan Status
 
-Open on which failures must stop which work
+Follow the first unnecessary failure left in `@Dependency - Provides a Heading Hook - Depends On`. Can a bad npm range leave all the commands available to check?
 
 ### Work Status
 
-Next investigation under `@Rewrite the Dependency System` (CAG-06)
+`@Version Control` owns the exclusions through inspection, repair and verification. The child stays open on the reach of failures inside Depends On (CAG-06).
 
 ### Status Holds Until
 
-Compare a bad ignore rule with an unreadable npm range and a valid range that disagrees with the lock. Bring back to the parent what a provider must know before it can check, use or change an installation.
+Run the command trial below with the real checks. Bring the result back to `@Rewrite the Dependency System` before deciding which declarations need their own hooks.
 
 ---
 
 ## Missing `@Promise`
+
+A failed read should stop the work that needs the missing answer. Report the failed read where the file asked for that work. Keep checking everything else whose inputs remain trustworthy.
 
 ---
 
@@ -52,7 +54,7 @@ In a trial at `9931e584`, one `Keeps Files Out of Version Control` answer withou
 
 At `ce8cc7c1`, we removed just the fence around `*.db` and `*.db.tmp` in an in-memory copy of `@GroveDb Data`. `@GroveCron Status Py Module` stopped before reading the schedules. The full `@Quality Gate` attributed seven blocked checks to the two lockfiles. Both locks were unchanged.
 
-`@Check a Grove Py Module` and `using_packages` both call `collect_declarations` in `@Install Dependencies Py Module`. It reads the exclusions and package requirements together. The error from the exclusions reached each caller before it could verify either installation.
+At that commit `@Check a Grove Py Module` and `using_packages` both called `collect_declarations` in `@Install Dependencies Py Module`. It read the exclusions and package requirements together. The error from the exclusions reached each caller before it could verify either installation.
 
 ### Two ways to get the Vitest range wrong
 
@@ -76,4 +78,29 @@ In `@Quality Gate Py Module`, use `checked_files` and vary only the shared bytes
 
 These counts measure which checks could start. The trial skipped the bodies of the gate checks and the schedule read.
 
-In `@Check a Grove Py Module Test`, have `collect` in `@Heading Hook Py Module` return an extra malformed ignore answer alongside the changed Vitest range. Can a reader find both causes, each at the file that asked for it? Check separately that an installation with incomplete declarations still stops before writing.
+### After the first repair
+
+At `969e8589`, `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control` has its own read. The installer asks for both reads in the same scan and reports errors from either before writing. Callers checking packages or commands ask only for Depends On. `@MachineAI Gate` runs even when no package check can start.
+
+| Trial | Package verifications reached | Gate checks reached | Schedule reading reached |
+| --- | --- | --- | --- |
+| Unchanged | 2 | 13 of 13 | Yes |
+| Missing database fence | 2 | 13 of 13 | Yes |
+| Missing fence on `@Ts Language` beside the Node and npm declarations | 2 | 13 of 13 | Yes |
+| Invalid Vitest range | 0 | 6 of 13 | No |
+| Readable range outside the committed choices | 2 | 8 of 13 | Yes |
+| Readable change and missing database fence together | 2 | 8 of 13 | Yes |
+
+The repeat kept the package verifications and the new ignore check real. It counted entry to the other checks and stopped at the schedule read. The missing fence gave one finding at the heading on the declaring file. In a disposable copy with Caddy hidden, the combined trial also ran `@Check a Grove`. It reported missing Caddy, the npm disagreement and the bad database exclusion together. The Python environment passed.
+
+---
+
+## Next trial · Commands in the same section
+
+`@Ts Language` asks for TypeScript, Node and npm under one Depends On. Change the TypeScript range to `wrong`. In a trial with shared files alone, `@Dependency Py Module Wrapper - requirements` still returned all eight command declarations, including Node and npm. `@Install Dependencies Py Module` then rejected the range before `@Check a Grove` could look up a single program.
+
+In memory we passed only the command entries from `requirements_in` to the installer's value checks. All eight lookups ran and a missing Caddy surfaced. The hook, headings and files stayed the same. This trial is not installed.
+
+Try giving the command check just the values it needs. Keep its rules for combining floors and naming each caller. A bad npm range should reach its own check and still stop an install before writing. Repeat with a valid range outside the lock and with an invalid floor on npm itself.
+
+A second trial changed the package name to `type script`. The shared reader rejected the name before it returned any entries. This is where to test whether the sections themselves need separate readers. A separate hook for each kind is still an open question.

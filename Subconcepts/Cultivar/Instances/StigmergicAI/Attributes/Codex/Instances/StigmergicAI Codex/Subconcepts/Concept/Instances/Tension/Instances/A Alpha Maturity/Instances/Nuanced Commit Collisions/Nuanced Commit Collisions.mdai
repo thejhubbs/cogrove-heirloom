@@ -119,6 +119,8 @@ At `63bf6684` we gave `@Install What Arrived Py Module` a successful merge resul
 
 At `bbf59f65` we saved `3.14.4` in all the places required by `@Install Dependencies - Floors`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
 
+`@Rewrite the Dependency System` took up the two ignore files in `969e8589`. `@Install Dependencies - Before Writing` now checks for drafts before asking `@Version Control` to replace either file. Tests cover a draft already present and one saved during the package checks. The cases for `.python-version`, `.nvmrc` and the meaning of `left_changed` remain open.
+
 ### 4d. A Python Minimum That Names a Patch
 
 We simulated a minimum of `3.14.3`. Under `@Check a Grove - Checks - commands`, Python `3.14.1` fell short. The `below_the_floor` check in `py_entry.py` compared only the first two numbers and let it run. At `8e364b57` the minimum is `3.14`. When a declaration first needs a particular patch, can both checks agree on which Python may run the commit?

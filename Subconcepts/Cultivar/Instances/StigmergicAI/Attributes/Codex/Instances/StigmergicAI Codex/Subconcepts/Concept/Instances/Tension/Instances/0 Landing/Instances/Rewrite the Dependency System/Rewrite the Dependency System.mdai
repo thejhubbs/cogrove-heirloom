@@ -16,7 +16,7 @@ Even `@Grove` itself, which requests a spell checker and excludes `.cache/` from
 
 ## CAG-02 · `@Dependency` absorbs `@Check a Grove`
 
-**The ownership question is settled.** All ten checks have an owner. Every caller needs either the report or some part of it. Once `@Dependency` can deliver that report, `@Check a Grove` has no separate job left.
+**The ownership question is settled.** The original ten checks have owners. `@Version Control` has since added the eleventh through the existing hook. Every caller needs either the report or some part of it. Once `@Dependency` can deliver that report, `@Check a Grove` has no separate job left.
 
 `@Dependency` in `@CoGrove` gathers the answers, identifies the copy checked and reports what can proceed. Each provider decides what would satisfy a requirement, how to meet it and when to ask for a decision.
 
@@ -34,11 +34,13 @@ The move can begin before we choose a final command or convert all seven built-i
 
 ---
 
-## Where to start
+## Where to continue
 
-Take up `@How Far Does a Broken Dependency Reach` first (CAG-06). An unreadable ignore rule prevented `@GroveCron Status` from running. Find which work actually needs the missing information. Bring that distinction back here before deciding how the providers work together.
+Continue `@How Far Does a Broken Dependency Reach` (CAG-06). A missing fence in `@GroveDb Data` now leaves commands, packages and `@GroveCron Status` available. The installer still needs a complete set of exclusions before it can write.
 
-Then follow the ignore files through a repair (CAG-01 and DEP-01). Try the same approach with an editor extension (CAG-08). What evidence tells the provider its work is done? Use what those trials reveal to decide whether applicability (CAG-03 and CAG-04) and interrupted installation (CAG-07) each need a child of their own.
+**Next, put an invalid TypeScript range beside working Node and npm declarations in `@Ts Language`.** The reader can give us every command. Asking for the npm ranges at the same time loses them all. In the child’s trial, narrowing the values checked recovered every command without moving a heading. Find how far that approach holds when a heading itself is malformed.
+
+Then follow an editor extension through inspection and repair (CAG-08). What evidence tells its provider the work is done? Use the two providers to decide what they need from `@Dependency`. Revisit applicability (CAG-03 and CAG-04) and interrupted installation (CAG-07) as their cases arise.
 
 ### Bring related work into each trial
 
@@ -49,19 +51,17 @@ Then follow the ignore files through a repair (CAG-01 and DEP-01). Try the same 
 - **What may a repair change?** `@Nuanced Commit Collisions` records an install replacing an author's draft (4c) and a retry failing because the next commit had retired an option (5a). Try both as we move repairs and change the entry point.
 - **When does the work need it?** In `@What a Server Copy Holds`, the check can recommend fetching a local `@Staging Branch` on a deployed copy. In `@When a Web Server Is Needed`, choosing to defer hosting still leaves Caddy required at Alpha. Try both when deciding which requirements a choice can change.
 
-### CAG-01 and DEP-01 · Follow the ignore rules through a repair
+### CAG-01 and DEP-01 · The first provider through a repair
 
-`@Check a Grove` misses stale ignore files. The installer already knows how to find them. In one trial, `_stale_ignore_files` in `@Install Dependencies Py Module` detected that `.gitignore` lacked `*.db` and `.env`. `_write_ignore_files` restored both in one write.
+At `969e8589` the ten consumers direct their exclusions to `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`. `@Version Control` compares both files, writes only what differs and checks the result. `@Check a Grove` received `ignore files` through `Checks Its Requirements` without a change to the runner. `@MachineAI Gate` uses the same comparison on the checked commit.
 
-**A provider can add a check on its own.** After the CAG-02 move in a disposable copy, changing only `@Version Control` and `@Version Control Py Module` added an eleventh check through `Checks Its Requirements`. It read the existing declarations and used its own renderer. Removing those two exclusions from `.gitignore` and a searchable exception from `.ignore` produced one finding naming both files. Inspection left both files untouched. The original ten results stayed the same.
+In a disposable copy, removing `*.db` and `.env` from `.gitignore` and one searchable exception from `.ignore` changed just one result. Inspection left the files untouched. `@Install Dependencies` restored both files in one run. The same check passed and a second install wrote neither file.
 
-The trial called the provider's repair directly. It restored both files, the same check passed and a second repair wrote nothing. Now try letting installation ask for that repair. Keep one copy of the rules for reading, comparing and writing. Test an author's draft and a serving `@Heirloom`. `@Nuanced Commit Collisions` records how an install could replace a draft.
-
-Try a second provider before generalizing the hook. Look for what both providers need from `@Dependency` to act on a finding.
+`@Install Dependencies - Before Writing` stops if a repair would replace an author’s draft or lose an exclusion addressed to the previous provider. A serving `@Heirloom` still reports the shared files that would change and writes none of them. See `@Nuanced Commit Collisions` (4c) for the remaining cases.
 
 ---
 
-## Who answers for the ten checks
+## Who answers for the checks
 
 ### `@Py`
 
@@ -73,7 +73,7 @@ Try a second provider before generalizing the hook. Look for what both providers
 
 ### `@MachineAI`
 
-`commands` checks the programs on this machine against the versions requested. `@Operating System` knows what installs them. `ide extensions` belongs to `@IDE Extension Management`, which can ask the editor what is actually installed.
+`ignore files` belongs to `@Version Control`. `commands` checks the programs on this machine against the versions requested. `@Operating System` knows what installs them. `ide extensions` belongs to `@IDE Extension Management`, which can ask the editor what is actually installed.
 
 ### `@AIC`
 
@@ -133,7 +133,7 @@ Commit `2a490357` moved requirements from lists per `@Cultivar` to the files tha
 
 ## CAG-05 · What the installer took on
 
-At `9931e584`, `@Dependency Py Module` recognizes five kinds of requirement by name. `@Install Dependencies` in `@CoGrove` owns `requirements.lock`, `package.json`, `package-lock.json`, `.python-version`, `.nvmrc`, `.gitignore` and `.ignore`. It also writes editor recommendations and seeds the TypeScript path map.
+At `9931e584`, `@Dependency Py Module` recognized five kinds of requirement by name. `@Install Dependencies` in `@CoGrove` owned `requirements.lock`, `package.json`, `package-lock.json`, `.python-version`, `.nvmrc`, `.gitignore` and `.ignore`. It also wrote editor recommendations and seeded the TypeScript path map. `@Version Control` has since taken the two ignore files.
 
 `@Install What Arrived` runs `@Install Dependencies`, calls `@Operating System`, `@GroveDb Arrival` and `@GroveHost Arrival` through a hook, then checks the result. The extra steps on arrival already show how ownership can work. `@CoGrove` can ask `@GroveDb` to bring a database up to date without learning how to migrate a table.
 
@@ -193,4 +193,4 @@ First installation files the `@Operating System` requirements before checking. A
 
 ## What to try at a `@Landing`
 
-For `@0 Landing`, put a malformed ignore rule beside a real package problem. Check that both causes are visible. Once both are clear, try the two missing exclusions. Verify that one permitted write fixes both and a second pass leaves the files untouched.
+For `@0 Landing`, repeat the combined failure and repair under `@How Far Does a Broken Dependency Reach` and this card. Hide Caddy and give TypeScript an invalid range in the same commit. Can the reader see both causes and tell which work remains possible?
