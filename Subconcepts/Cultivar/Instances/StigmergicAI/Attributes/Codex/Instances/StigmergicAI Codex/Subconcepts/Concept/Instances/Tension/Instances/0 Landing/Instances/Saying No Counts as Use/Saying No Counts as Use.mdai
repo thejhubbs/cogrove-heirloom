@@ -20,6 +20,22 @@ The owner had declined something. Why would declining something require `@AIC` t
 
 ## Validate Truths
 
+### `@User Profile Artifact` names each warning `@The User` has declined
+
+Under `@User Profile - Declined Warnings`, the next `@Agent` can tell which question `@The User` has already answered. A decision to leave the switch off settles the warning about waiting schedules. A warning that a job failed still needs attention.
+
+### Each mention of a `@Concept` in prose leads to its file
+
+“Leave scheduled work off” can identify the warning without naming the scheduler. When the answer names `@GroveCron`, `@Prose Standard - Naming a Concept` makes the name a `@Concept Reference`.
+
+### The `@Quality Gate` checks `@User Profile Artifact` as a file of `@AIC`
+
+Each `@Grove` keeps its own answers in `@Artifact History`. Under `@Quality Gate - Whole Coverage`, the same checks reach those answers and the shared work that relies on them.
+
+### A `@Cultivar` declares each peer its checked files link to
+
+Under `@Cultivar - Uses`, the link itself counts as use. Someone taking a `@Cultivar` to another `@Grove` can tell which peers must be there for the links to work.
+
 ---
 
 ## Initial Investigation
