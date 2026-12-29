@@ -744,7 +744,7 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert not (test_grove / ".venv").exists()
 	for name in ("py_entry.py", "py_bootstrap.py", "pycli_launcher.py"):
 		(test_grove / name).write_text('raise AssertionError("ran the draft")', encoding="utf-8")
-	env = {**os.environ, "PATH": str(machine), "PYTHONPATH": "", "CODEX_THREAD_ID": "1", "CLAUDE_CODE_CHILD_SESSION": ""}
+	env = {**os.environ, "PATH": str(machine), "PYTHONPATH": ""}
 	result = subprocess.run(
 		[shutil.which("bash"), "-c", check_a_grove_py_module._before_install("check_a_grove_py_script")],
 		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
@@ -753,10 +753,11 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	statuses = _statuses(report)
 	assert report["ok"] is False
 	assert statuses["venv"] == statuses["launcher"] == "fail"
-	assert statuses["harness"] == statuses["forge sign-in"] == "ok"
+	assert "harness" not in statuses and "user profile" not in statuses
+	assert statuses["forge sign-in"] == "ok"
 	assert statuses["connectors"] == "ok"
 	assert statuses["commands"] == "fail"
-	assert statuses["ide extensions"] == statuses["user profile"] == "warn"
+	assert statuses["ide extensions"] == "warn"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	assert check_a_grove_py_module._pip_install() in details["launcher"]
 	install = check_a_grove_py_module._before_install("install_dependencies_py_script")

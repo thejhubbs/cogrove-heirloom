@@ -1,4 +1,3 @@
-from collections.abc import Mapping
 from pathlib import Path
 
 import py_bootstrap
@@ -21,10 +20,3 @@ def profile_text(*, root: Path | None = None) -> str | None:
 	folder = root or py_bootstrap.GROVE_FOLDER_ROOT
 	path = profile_path(root=folder).relative_to(folder).as_posix()
 	return artifact_history_py_module.snapshot(root=folder).read_text(path)
-
-
-def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
-	path = profile_path(root=root)
-	if profile_text(root=root) is None:
-		return "warn", f"`@{path.stem}` is unfilled; `@Set Up a Grove` fills it"
-	return "ok", str(path)

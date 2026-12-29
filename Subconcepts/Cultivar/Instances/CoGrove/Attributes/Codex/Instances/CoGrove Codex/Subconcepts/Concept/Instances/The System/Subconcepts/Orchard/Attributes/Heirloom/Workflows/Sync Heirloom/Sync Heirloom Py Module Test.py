@@ -272,10 +272,9 @@ def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, m
 	assert orchard.sync()["status"] == "synced"
 
 
-# The folder lacked its `@User Profile Artifact` before the sync, and the newer `@Heirloom`
-# ships a launcher the installed one differs from.
+# The machine already lacked venv. Only the launcher changed in the newer `@Heirloom`.
 def test_only_what_the_folder_newly_lacks_is_reported(orchard: _Orchard) -> None:
-	standing = _finding("user profile", detail="`@User Profile Artifact` is unfilled")
+	standing = _finding("python venv", detail="Python lacks venv")
 	launcher = _finding("launcher", detail="installed launcher differs; pip install --user .")
 	orchard.machine.before = [standing]
 	orchard.machine.after = [standing, launcher]
@@ -285,12 +284,11 @@ def test_only_what_the_folder_newly_lacks_is_reported(orchard: _Orchard) -> None
 	assert result["status"] == "synced"
 
 
-# The folder's check ran only once the `@Heirloom - Channel` had moved, and finds
-# it lacking its `@User Profile Artifact`, as it may have been all along.
+# Without the earlier check we cannot tell how long the machine has lacked venv.
 def test_each_finding_is_listed_where_the_check_did_not_run_before_the_move(
 	orchard: _Orchard,
 ) -> None:
-	lacking = _finding("user profile", detail="`@User Profile Artifact` is unfilled")
+	lacking = _finding("python venv", detail="Python lacks venv")
 	orchard.machine.before = None
 	orchard.machine.after = [lacking]
 	orchard.land("a-new-page", files={"page.txt": "new\n"})

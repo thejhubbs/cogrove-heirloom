@@ -246,7 +246,7 @@ def test_preparation_reads_the_orchard_without_checking_the_branch(tmp_path: Pat
 		assert "Orchard" in report["warnings"][0]
 
 
-def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) -> None:
+def test_preparation_reads_only_the_committed_profile(test_grove: Path) -> None:
 	_keep_named_readings(test_grove)
 	path = user_profile_py_module.profile_path()
 	rel = path.relative_to(test_grove).as_posix()
@@ -257,8 +257,6 @@ def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) 
 		report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
 		assert report["files"].get(path.stem) == expected
 		assert any(f"`@{path.stem}`" in line for line in report.get("warnings", [])) == (expected is None)
-		status, _ = user_profile_py_module.check_grove(root=test_grove, environ={})
-		assert status == ("warn" if expected is None else "ok")
 
 	check(None)
 	text = "# User Profile Artifact\n\n---\n\n## User Profile\n\nDetailed answers.\n"

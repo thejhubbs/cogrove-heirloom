@@ -39,16 +39,3 @@ def test_the_committed_profile_reaches_other_readers_while_a_draft_waits(tmp_pat
 	assert user_profile_py_module.profile_text(root=tmp_path) == notes
 	artifact_history_py_module.commit_paths([rel], message="Change preferences", root=tmp_path)
 	assert user_profile_py_module.profile_text(root=tmp_path) == edited
-
-
-def test_check_grove_warns_until_the_profile_is_filed(tmp_path: Path) -> None:
-	version_control_repository_py_module.start_repository("dev", root=tmp_path)
-	path = user_profile_py_module.profile_path(root=tmp_path)
-	path.parent.mkdir(parents=True)
-	path.write_text("# User Profile Artifact\n\n---\n", encoding="utf-8")
-	status, detail = user_profile_py_module.check_grove(root=tmp_path, environ={})
-	assert status == "warn" and path.stem in detail
-	artifact_history_py_module.commit_paths(
-		[path.relative_to(tmp_path).as_posix()], message="Stub the profile", root=tmp_path,
-	)
-	assert user_profile_py_module.check_grove(root=tmp_path, environ={}) == ("ok", str(path))
