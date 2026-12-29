@@ -44,6 +44,26 @@ Before removing a `@Cultivar`, a reader can check `@Cultivar - Uses` to see whos
 
 ## Initial Investigation
 
+### Pass 1
+
+#### My Theory
+
+“`@AIC` has to declare that it uses `@GroveCron` just to record a no” happens because “Each `@Cultivar` Declares the Peers Its Checked Links Lead To” is misguided. The main offending `@Concept` is `@Cultivar`. Under `@Cultivar - Uses`, a link the owner adds to `@User Profile Artifact` counts just as if `@AIC` supplied the link in `@User Profile File Template`.
+
+If “A checked link calls for a declaration by a `@Cultivar` only when the link travels with that `@Cultivar`” were true, the absurdity would no longer happen.
+
+#### What Travels With `@AIC`
+
+`@Prepare an Agent` gives each `@Agent` the owner's answer. `@GroveCron` already declares that it uses `@AIC` because setup consults `@User Profile - Declined Warnings`. The same profile can serve every new source of warnings without `@AIC` knowing in advance who might raise one.
+
+Add the requested declaration and copy `@AIC` without `@Artifact History`. Even with an empty profile, `@User Profile - Editor` still names `@IDE`. The only link to `@GroveCron` left in `@AIC` is the declaration itself. Remove `@GroveCron` from that copy and the `@Mdai Linter` points to `@AIC - Uses` for an answer the copy never held.
+
+Put “Leave `@GroveCron` off” in the application's own `@Promise Facet` and `@CoGrove Gate` asks no `@Cultivar` for a declaration. The `@Mdai Linter` still finds the broken link if `@GroveCron` goes.
+
+#### Confidence
+
+Confidence is high for the owner's answer. `@DaySteward Cultivar Source - Uses` makes a harder case. An `@Agent` follows the link in the source `@Artifact` to learn how to read the source. If only the `@Artifact` names the peer, how would someone about to remove the peer find the sources that would stop working?
+
 ---
 
 ## The Missing Promise
