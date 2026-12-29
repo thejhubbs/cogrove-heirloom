@@ -116,6 +116,30 @@ The `@Mdai Linter` pointed to the broken link in the second profile. Neither che
 
 High. “Leave scheduled work off” can settle the warning. When the owner names what they declined, I would keep the link. The link in “Leave `@GroveCron` off” still worked after the rename. The broken link to the script gave the next `@Agent` reason to check whether the owner’s answer still covered the command in the warning.
 
+### Pass 4
+
+#### My Theory
+
+"Writing ‘Leave `@GroveCron` off’ requires a declaration under `@AIC - Uses`" happens because "Each `@Cultivar` Declares the Peers Its Checked Links Lead To" is misguided. The main offending `@Concept` is "`@Cultivar`".
+
+#### Who Can Make the Declaration?
+
+At `8ee8f4cf` I set up a serving `@Heirloom` with a local repository standing in for the official remote. With “Leave `@GroveCron` off” in `@User Profile Artifact`, `@Prepare an Agent` delivered the answer, `@CoGrove Gate` asked for the declaration and `@Sync Heirloom` returned `current`.
+
+I committed just the declaration in the serving copy. `@CoGrove Gate` accepted the answer. `@Sync Heirloom` returned `not_as_cloned` and named my commit.
+
+I tried the original shared files with an empty profile. In an `@Artifact` for a `@Remote Machine` I wrote “`@GroveCron` runs in `/srv/Trial Grove`.” Now `@CoGrove Gate` asked for `@GroveCron` under `@MachineAI - Uses`.
+
+#### The Link Going the Other Way
+
+With the profile still empty, I tried leaving `@AIC` out of `@GroveCron - Uses`. `@CoGrove Gate` pointed to `@GroveCron - Takes Part in Grove Setup - Final Check`. The instruction to consult `@User Profile - Declined Warnings` travels with every copy of `@GroveCron`, even where nobody ever says no.
+
+#### Confidence
+
+High. I would keep the declaration for the setup instruction. I question counting a link that only the owner’s answer carries as an import by `@AIC`.
+
+The maintainer in Pass 2 could use advance warning of a link in a profile they cannot see. Under `@Heirloom - Promises - Passed Down`, `@The Publisher` ships `@AIC` before a new owner writes a word. How could `@The Publisher` cover every peer an owner might name and still honor `@Cultivar - Uses - Real Use Only`?
+
 ---
 
 ## The Missing Promise
