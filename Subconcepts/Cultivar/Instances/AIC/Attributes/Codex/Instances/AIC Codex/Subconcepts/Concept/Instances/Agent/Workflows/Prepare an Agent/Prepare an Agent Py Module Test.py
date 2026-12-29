@@ -52,7 +52,7 @@ def test_each_call_gets_a_file_of_its_own(tmp_path: Path, monkeypatch: pytest.Mo
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
-def test_match(monkeypatch, tmp_path) -> None:
+def test_match(test_grove: Path, monkeypatch, tmp_path) -> None:
 	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
 	# Only the running harness contributes instructions, even when several are supported.
 	harness, *others = harnesses.supported_instances().values()
@@ -131,10 +131,7 @@ def test_no_profile(prepare) -> None:
 	)
 	assert _parts_of(next(iter(harnesses.supported_instances().values())), payload=payload)
 	assert "User Profile Artifact" not in payload["files"]
-	assert any(
-		"`@User Profile Artifact` is unfilled" in warning
-		for warning in payload["warnings"]
-	)
+	assert any("`@User Profile Artifact`" in warning and "Autoload" in warning for warning in payload["warnings"])
 
 
 def test_what_is_acted_on_is_written_before_the_files(prepare) -> None:
@@ -320,7 +317,7 @@ def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) 
 	def check(expected):
 		report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
 		assert report["files"].get(path.stem) == expected
-		assert any("is unfilled" in line for line in report.get("warnings", [])) == (expected is None)
+		assert any(f"`@{path.stem}`" in line for line in report.get("warnings", [])) == (expected is None)
 		status, _ = user_profile_py_module.check_grove(root=test_grove, environ={})
 		assert status == ("warn" if expected is None else "ok")
 
@@ -382,7 +379,55 @@ def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_dra
 	payload = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
 	assert path.stem not in payload["files"]
 	assert payload["files"][_TENETS] and payload["files"][_CULTIVARS] and payload["files"][_ROUTERS]
-	assert any("Reading the committed `@User Profile Artifact` failed" in line for line in payload["warnings"])
+	assert any("`@Artifact History`" in line for line in payload["warnings"])
+	assert any("`@User Profile Artifact`" in line for line in payload["warnings"])
+
+
+def test_a_file_its_section_and_its_group_share_one_reading_of_each_history(test_grove: Path, monkeypatch) -> None:
+	recipe = "Artifacts/Bakery Recipe/Bakery Recipe.mdai"
+	guide = "Subconcepts/Cultivar/Instances/Bakery Guide/Bakery Guide.mdai"
+	profile = user_profile_py_module.profile_path().relative_to(test_grove).as_posix()
+	original = "# Bakery Recipe\n\nBread for two.\n\n---\n\n## Baking\n\nBake for an hour.\n"
+	promise = "# Bakery Guide\n\nThe daily bake.\n"
+	path = _write(test_grove, rel=recipe, text=original)
+	_write(test_grove, rel=guide, text=promise)
+	_write(test_grove, rel=profile, text="# User Profile Artifact\n")
+	artifact_history_py_module.commit_paths([recipe, profile], message="Save the recipe and the profile")
+	flags = '--name-glob "Bakery *" --read text'
+	_set_readings(test_grove, lines=[
+		"`@Bakery Recipe`", "`@Bakery Recipe - Baking`", "`@Bakery Guide`", f"`@System Probe` `{flags}`",
+	])
+	path.write_text("Draft", encoding="utf-8")
+	scan = system_probe_py_module.scan_system_probe_records
+
+	def scan_after_commit(**kwargs):
+		path.write_text(original.replace("an hour", "half an hour"), encoding="utf-8")
+		artifact_history_py_module.commit_paths([recipe], message="Bake for less time")
+		return scan(**kwargs)
+
+	with monkeypatch.context() as patch:
+		patch.setattr(system_probe_py_module, "scan_system_probe_records", scan_after_commit)
+		files = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})["files"]
+	assert "User Profile Artifact" not in files
+	assert files["Bakery Guide"] == promise
+	assert files["Bakery Recipe"] == original
+	assert files["Bakery Recipe - Baking"].strip() == "## Baking\n\nBake for an hour."
+	assert files[flags] == {"Bakery Recipe": original, "Bakery Guide": promise}
+	later = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})["files"]
+	assert later["Bakery Recipe"] == later[flags]["Bakery Recipe"] == path.read_text(encoding="utf-8")
+	assert "half an hour" in later["Bakery Recipe - Baking"]
+
+
+def test_a_name_in_both_histories_is_ambiguous(test_grove: Path) -> None:
+	path = "Artifacts/Bakery Menu/Bakery Menu.mdai"
+	_write(test_grove, rel=path, text="# Bakery Menu\n\nToday's specials.\n")
+	artifact_history_py_module.commit_paths([path], message="Choose the specials")
+	_write(test_grove, rel="Subconcepts/Cultivar/Instances/Bakery Menu/Bakery Menu.mdai", text="# Bakery Menu\n\nBreakfast.\n")
+	_set_readings(test_grove, lines=["`@Bakery Menu`", "`@Agent Standard`"])
+	report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+	assert "Bakery Menu" not in report["files"]
+	assert report["files"]["Agent Standard"]
+	assert any(path in line and "Instances/Bakery Menu/" in line for line in report["warnings"])
 
 
 def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path) -> None:
@@ -488,7 +533,7 @@ def test_a_single_commit_supplies_every_reading(test_grove: Path, monkeypatch) -
 	assert later["files"][_TENETS]["Taste First"] == "Try the bread before selling it."
 	assert len(scans) == 1
 	assert scans[0]["files"][f"{shop}/Corner Bakery Router.mdai"] == routes.encode()
-	assert scans[0]["include_text"] and scans[0]["artifacts"] == {}
+	assert scans[0]["include_text"]
 
 
 def test_the_autoload_list_can_request_another_group(test_grove: Path) -> None:
@@ -635,8 +680,8 @@ def _prepare(*, monkeypatch, tmp_path, environ, profile="notes", platform="win32
 		path.parent.mkdir(parents=True, exist_ok=True)
 		path.write_text(profile, encoding="utf-8")
 		artifact_history_py_module.commit_paths([path.relative_to(folder).as_posix()], message="Profile", root=folder)
-	read = user_profile_py_module.profile_text
-	monkeypatch.setattr(user_profile_py_module, "profile_text", lambda *, root=None: read(root=folder))
+	read = artifact_history_py_module.snapshot
+	monkeypatch.setattr(artifact_history_py_module, "snapshot", lambda *, root=None, commit=None: read(root=folder, commit=commit))
 	monkeypatch.setattr(prepare_an_agent_py_module, "_bundle_folder", lambda payload, *, warnings: None)
 	monkeypatch.setattr(
 		prepare_an_agent_py_module.harness_detection,

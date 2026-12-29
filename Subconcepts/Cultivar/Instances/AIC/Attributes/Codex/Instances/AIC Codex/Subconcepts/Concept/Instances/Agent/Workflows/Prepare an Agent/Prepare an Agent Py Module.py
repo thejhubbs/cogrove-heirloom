@@ -4,6 +4,7 @@ import re
 import sys
 import tempfile
 from collections.abc import Mapping
+from functools import cached_property
 from pathlib import Path
 
 import py_bootstrap
@@ -17,7 +18,6 @@ import operating_system_py_module
 import orchard_py_module
 import py_lib_py_module
 import system_probe_py_module
-import user_profile_py_module
 import version_control_branch_py_module
 from py_lib_py_module import CommittedFiles
 import work_grove_py_module
@@ -112,8 +112,35 @@ def _part(text: str, *, mdai_heading_path: list[str]) -> str:
 	return f"{'#' * found.level} {found.mdai_heading}\n\n{found.mdai_heading_body}\n"
 
 
+class _ReadingSource:
+	"""A name and a group see the same files, even if a commit arrives between them."""
+
+	def __init__(self, source: CommittedFiles, *, warnings: list[str]) -> None:
+		self._shared = {path: data for path, data in source.read_all().items() if not py_lib_py_module.is_artifact_path(path)}
+		try:
+			snapshot = artifact_history_py_module.snapshot()
+			self._artifacts = {path: data for path in snapshot.paths() if (data := snapshot.read_bytes(path)) is not None}
+		except (OSError, RuntimeError, ValueError) as exc:
+			warnings.append(f"Reading `@Artifact History` failed: {_said(exc)}")
+			self._artifacts = {}
+		self._files = self._shared | self._artifacts
+
+	def text(self, filename: str) -> str:
+		suffix = f"/{filename}"
+		matches = [path for path in self._files if path == filename or path.endswith(suffix)]
+		if not matches:
+			raise RuntimeError(f"No committed file named {filename}")
+		if len(matches) > 1:
+			raise RuntimeError(f"More than one file named {filename}: {', '.join(matches)}")
+		return self._files[matches[0]].decode("utf-8")
+
+	@cached_property
+	def records(self) -> list[dict]:
+		return system_probe_py_module.scan_system_probe_records(files=self._shared, artifacts=self._artifacts, include_text=True)
+
+
 def _bundled_files(source: CommittedFiles, *, warnings: list[str]) -> _BundleFiles:
-	shared = source.read_all()
+	readings = _ReadingSource(source, warnings=warnings)
 	try:
 		wrapper = source.named("Prepare an Agent Py Script Wrapper.mdai")
 		doc = MdaiFile.from_text(source.read_text(wrapper))
@@ -126,22 +153,19 @@ def _bundled_files(source: CommittedFiles, *, warnings: list[str]) -> _BundleFil
 		return {}
 
 	files: _BundleFiles = {}
-	records = None
 	for line in lines:
 		try:
 			if named := concept_reference_py_module.CONCEPT_REFERENCE_RE.fullmatch(line):
 				name = named.group(1)
 				stem, headings = concept_reference_py_module.split_mdai_heading_path(name)
-				text = source.read_text(source.named(f"{stem}.mdai"))
+				text = readings.text(f"{stem}.mdai")
 				value = _part(text, mdai_heading_path=headings) if headings else text
 			elif reading := re.fullmatch(r"`@System Probe`\s+`([^`]+)`", line):
 				name = reading.group(1)
 				options = system_probe_py_module.translate_filter(name)
 				if "read" not in options:
 					raise ValueError("Choose --read definition or --read text")
-				if records is None:
-					records = system_probe_py_module.scan_system_probe_records(files=shared, artifacts={}, include_text=True)
-				value = system_probe_py_module.probe_system(system_probe_records=records, **options)
+				value = system_probe_py_module.probe_system(system_probe_records=readings.records, **options)
 			else:
 				raise ValueError("Invalid entry")
 			if name in files:
@@ -152,14 +176,13 @@ def _bundled_files(source: CommittedFiles, *, warnings: list[str]) -> _BundleFil
 	return files
 
 
-def _bundle_profile(
-	payload: dict,
+def _bundle_harness(
+	files: _BundleFiles,
 	*,
 	source: CommittedFiles,
 	environ: Mapping[str, str],
 	warnings: list[str],
 ) -> None:
-	files: _BundleFiles = payload[_FILES]
 	try:
 		harness = harness_detection.detected_instance(environ)
 		if harness is None:
@@ -169,18 +192,6 @@ def _bundle_profile(
 			files[f"{harness.stem} - At Startup"] = _part(text, mdai_heading_path=["At Startup"])
 	except (MdaiError, OSError, RuntimeError) as exc:
 		warnings.append(f"Reading the instructions for the current `@Coding Agent Harness` failed: {_said(exc)}")
-	path = user_profile_py_module.profile_path()
-	try:
-		profile = user_profile_py_module.profile_text()
-	except (OSError, RuntimeError, ValueError) as exc:
-		warnings.append(f"Reading the committed `@{path.stem}` failed: {_said(exc)}")
-	else:
-		if profile is None:
-			warnings.append(f"`@{path.stem}` is unfilled; `@Set Up a Grove` fills it")
-		elif path.stem in files:
-			warnings.append(f"Could not include {path} because the bundle already holds {path.stem!r}.")
-		else:
-			files[path.stem] = profile
 
 
 def _name_systems(
@@ -215,7 +226,7 @@ def prepare_an_agent(
 	warnings: list[str] = []
 	with py_lib_py_module.one_commit() as source:
 		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source, warnings=warnings)}
-		_bundle_profile(bundle, source=source, environ=env, warnings=warnings)
+		_bundle_harness(bundle[_FILES], source=source, environ=env, warnings=warnings)
 		_name_systems(
 			bundle,
 			environ=env,

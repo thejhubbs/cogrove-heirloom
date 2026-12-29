@@ -12,7 +12,7 @@ import prepare_an_agent_py_module
 
 ## prepare_an_agent
 
-Read the instructions in effect in this folder. A missing or unreadable `@User Profile` gives a warning and leaves the profile out of the bundle. Each call is independent of any `@Start a Session` report.
+Read the instructions in effect in this folder. Each call is independent of any `@Start a Session` report.
 
 ### Use
 
@@ -87,7 +87,9 @@ None
 
 In `files` each named file goes by its stem. Each section goes by its full name from `@Prepare an Agent Py Script Wrapper - Autoload` without the backticks and the `@`, and includes the `@Mdai Heading` and everything under it. The section for `@Prepare an Agent Standard - Which Harness Is Running` goes by the name of the `@Instance` followed by ` - At Startup`.
 
-Each `@System Probe` entry goes by its arguments exactly as written inside the backticks. The value maps each matching file stem to its `@Mdai Definition` or whole text. One scan of the shared files at `#### commit` supplies every group. The `@User Profile` comes separately from `@Artifact History`.
+Each `@System Probe` entry goes by its arguments exactly as written inside the backticks. The value maps each matching file stem to its `@Mdai Definition` or whole text. One scan supplies every group.
+
+Names, sections and groups all read the files at `#### commit` together with the `@Artifact History` snapshot in effect in this folder. If the snapshot cannot be read, the bundle reports the problem and still reads the shared files.
 
 `operating_systems` lists the `@Operating System` `@Instance` names from `@Operating System Py Module Wrapper - resolve_systems`. The list is empty when none matches.
 
@@ -95,7 +97,7 @@ The bundle puts `warnings` first when there is anything to act on, one line for 
 
 #### commit
 
-The last commit in this `@Grove` when preparation began. It supplies the Autoload list, the instructions named there and the harness section.
+The last commit in this `@Grove` when preparation began. It supplies the Autoload list, the shared files and the harness section.
 
 #### orchard
 
