@@ -49,3 +49,17 @@ Before removing a `@Cultivar`, a reader can check `@Cultivar - Uses` to see whos
 ---
 
 ## The Missing Promise
+
+### A Possible `@Promise`
+
+Whoever copies a `@Cultivar` can count on `@Cultivar - Uses` to name exactly the peers its shared files use. Before removing a peer, the owner can also find every `@Artifact` in their `@Grove` that relies on it.
+
+In a trial, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` gave the same finding for “Leave `@GroveCron` off” in `@User Profile File Template` and in `@User Profile Artifact`. Under the proposed `@Promise`, only the template would earn `@GroveCron` a place under `@AIC - Uses`. Every copy of `@AIC` carries the template. The owner’s answer travels with `@Artifact History`.
+
+### When the Owner Says Yes
+
+Suppose a marketplace offers to supply buyer messages to `@DaySteward`. Under `@DaySteward Cultivar Source - Uses`, the marketplace lists `@DaySteward`. Once an owner files a source `@Artifact` that links to the marketplace’s instructions for reading messages, `@DaySteward` must list the marketplace in return.
+
+In an in-memory trial, `@CoGrove Gate Py Module Wrapper - checks - Declared Use` accepted both declarations in the copy without the source. Under the proposed `@Promise`, the marketplace would still list `@DaySteward` because the offer travels with the marketplace. The return link travels with the source alone.
+
+In the copy with the source, the `@Mdai Linter` flagged the broken link to the instructions once the marketplace was gone. How would the owner find the source before removing the marketplace if `@DaySteward - Uses` no longer pointed the way?
