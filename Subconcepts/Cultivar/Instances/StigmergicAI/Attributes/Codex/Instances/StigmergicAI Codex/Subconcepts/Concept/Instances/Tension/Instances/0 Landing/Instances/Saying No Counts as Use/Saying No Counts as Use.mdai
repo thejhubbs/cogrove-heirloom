@@ -44,6 +44,32 @@ Before removing a `@Cultivar`, a reader can check `@Cultivar - Uses` to see whos
 
 ## Initial Investigation
 
+### Pass 1
+
+#### My Theory
+
+"Writing ‘Leave `@GroveCron` off’ requires a declaration under `@AIC - Uses`" happens because "Each `@Grove` Records Its Declined Warnings in an `@Artifact` of `@AIC`" is misguided. The main offending `@Concept` is "`@User Profile`".
+
+#### Who Needs to Know the Name?
+
+Even if the owner removes `@IDE` from the profile, `@User Profile - Editor` still names `@IDE` to explain where an `@AI Chat - Link` opens.
+
+`@GroveCron - Uses` lists `@AIC` because `@GroveCron Status` uses `@Start a Session - Provides a Heading Hook - Raises Problems` to raise the warning. `@AIC` delivers the warning without naming `@GroveCron` in any shared file.
+
+If we add `@GroveCron` to `@AIC - Uses` for the owner's answer, the owner can withdraw the only reason for that shared declaration by deleting one line of their profile.
+
+#### The Same Answer in Two Places
+
+At `3744e4f9` I tried “Leave `@GroveCron` off” in two test snapshots of `@Artifact History`. In one, `@User Profile Artifact` held the line. In the other, the `@Grove` held the line in an `@Artifact` of its own.
+
+`@System Probe - Root File` assigns the second file to the application itself. Only the profile drew a finding from `@CoGrove Gate`. When I left `@GroveCron` out of the files the `@Mdai Linter` could see, the same link broke in both places.
+
+I added the declaration in the profile trial, then took back the answer as `@User Profile - Declined Warnings` directs. Once the answer was gone, `@CoGrove Gate` accepted `@AIC` both with and without the declaration.
+
+#### Confidence
+
+Moderate. `@Prepare an Agent` included the answer only when the profile held it. If the application owned the answer, how would every `@Agent` who sees the warning know that `@The User` had already said no?
+
 ---
 
 ## The Missing Promise
