@@ -1,0 +1,53 @@
+# Narrative Digest
+
+---
+
+## Finding the `@Promise`
+
+Read `@Narrative Example` as far as the bus stop on Tuesday. What does Rosa need to know before the doors close?
+
+Suppose the library sends a pickup notice as soon as a librarian puts Rosa's name in a book. Follow Rosa off the bus and up to the desk. Where is her book? How long will it take her to get home?
+
+Once Rosa gets the pickup notice, she can count on the book being there for her at the branch she chose. A reader who walks to the library is owed just as much.
+
+---
+
+## What to Keep in an `@Executable Test`
+
+Leave the parcel out of `@Narrative Example`. A library that makes Rosa wait for the particular copy with her name in it now serves her just as well as one that gives her the first copy she can pick up.
+
+Put the parcel back. On which day does Rosa get the notice? When the van arrives, can anyone else borrow the copy from North End?
+
+The test can leave out the bus. What would it lose if the van came first?
+
+---
+
+## How a Case Arises
+
+A reviewer can make almost any failure sound likely by starting the story a moment before it happens. An `@Agent` can even put together two things that never happen at the same time. Go back far enough to see what would bring the circumstances together. How often would someone going about their work get that far?
+
+In `@Tend the Tensions Tick Narrative - The Spare Computer - The Nineteenth Link`, what brings a second writer to the work before the first has finished? The spare computer starts another `@Agent` every twenty minutes. How long does it take to try the rename?
+
+### `@Example Block`
+
+The `@<Binding Procedure>` describes a book before it has a cover. `@<Shelve a Book>` says to look on the cover for the call number.
+
+#### Bad
+
+Do not take those two lines as a reason to invent `@<Find a Call Number from a Title>` for a librarian trying to shelve a book without a cover.
+
+#### Good
+
+Follow the book through the bindery. By the time the librarian receives the book, the cover is on. Leave `@<Shelve a Book>` alone.
+
+What if a borrowed book comes back with its cover torn off? Follow that book from the returns desk. Where does the librarian take it next?
+
+---
+
+## Where to Spend Another Page
+
+One sentence about a sold-out cake in `@Grove Narrative - Stories - The Business Owner` gives `@Review a Grove Skill` a question to ask about the whole application. What does the next customer see on the menu?
+
+A single line in `@System Probe Narrative - Stories - Searching - Parent Search - Multi Parent` widens the range of searches someone can count on. How would a test that named one parent ever catch a search that kept only the last one?
+
+Try ending the investigation at `@Tension Narrative - A Bug on the Order Form - The Same Bug Again`. The reason to leave Monday on the form still holds. Follow the owner a little further and the calls that made it safe to wait turn out to be keeping the owner at work after closing time.
