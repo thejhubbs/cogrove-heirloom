@@ -385,31 +385,31 @@ def test_a_profile_that_cannot_be_read_reports_a_failure_without_serving_the_dra
 	assert any("Reading the committed `@User Profile Artifact` failed" in line for line in payload["warnings"])
 
 
-def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path, monkeypatch, tmp_path) -> None:
-	_keep_named_readings(test_grove)
+def test_the_bundle_reads_the_named_application_and_only_its_own_charter(test_grove: Path) -> None:
+	def reading() -> dict:
+		report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+		assert "application" not in report
+		group = report["files"][_GROVE]
+		assert group.keys().isdisjoint(report["files"])
+		return group
+
 	name = "Corner Bakery"
 	old = concept_py_module.grove_promise_facet().stem
 	(test_grove / f"{old}.mdai").unlink()
 	promise_facet = _write(test_grove, rel=f"{name}.mdai", text=f"# {name}\n\nBread for the whole street.\n")
 	_write(test_grove, rel="README.md", text="Old promises.\n")
-	before_commit = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
-	assert before_commit["application"] == old
-	assert name not in before_commit["files"]
+	before_commit = reading()
+	assert old in before_commit and name not in before_commit
 	version_control_py_module.commit_paths(
 		[f"{old}.mdai", promise_facet.name], message="Name the bakery"
 	)
-	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
-	assert payload["application"] == name
-	assert payload["files"][name] == promise_facet.read_text(encoding="utf-8")
-	assert "README.md" not in payload["files"]
-	assert f"{old} Charter" not in payload["files"]
-	assert f"{name} Charter" not in payload["files"]
+	promise = {name: promise_facet.read_text(encoding="utf-8")}
+	assert reading() == promise
 
 	charter = _write(test_grove, rel=f"{name} Charter.mdai", text=f"# {name} Charter\n\n---\n\n## Dream\n\nBread.\n")
-	assert charter.stem not in _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)["files"]
+	assert reading() == promise
 	version_control_py_module.commit_paths([charter.name], message="Set the bakery's purpose")
-	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
-	assert payload["files"][charter.stem] == charter.read_text(encoding="utf-8")
+	assert reading() == {**promise, charter.stem: charter.read_text(encoding="utf-8")}
 
 
 def test_each_agent_reads_the_last_commit_and_only_its_harness(test_grove: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
@@ -494,9 +494,11 @@ def test_a_single_commit_supplies_every_reading(test_grove: Path, monkeypatch) -
 def test_the_autoload_list_can_request_another_group(test_grove: Path) -> None:
 	flags = '--read text --name-glob "Shop Guide"'
 	guide = "# Shop Guide\n\nFind us on the square.\n"
-	_write(test_grove, rel="Shop Guide.mdai", text=guide)
-	_set_readings(test_grove, [f"`@System Probe` `{flags}`"])
-	assert prepare_an_agent_py_module.prepare_an_agent()["files"][flags] == {"Shop Guide": guide}
+	_write(test_grove, rel="Subconcepts/Cultivar/Instances/Shop Guide/Shop Guide.mdai", text=guide)
+	_set_readings(test_grove, lines=[f"`@System Probe` `{flags}`"])
+	files = prepare_an_agent_py_module.prepare_an_agent()["files"]
+	assert files[flags] == {"Shop Guide": guide}
+	assert _GROVE not in files and concept_py_module.grove_promise_facet().stem not in files
 
 
 def test_each_failed_reading_names_its_line_and_leaves_the_others_in_the_bundle(test_grove: Path, capsys) -> None:
@@ -514,7 +516,7 @@ def test_each_failed_reading_names_its_line_and_leaves_the_others_in_the_bundle(
 		"`@Agent`": "Repeated entry",
 		f"`@System Probe` `{_ROUTERS}`": "Repeated entry",
 	}
-	_set_readings(test_grove, [
+	_set_readings(test_grove, lines=[
 		"`@Agent`", f"`@System Probe` `{_ROUTERS}`",
 		*bad,
 		"`@Agent Standard`", f"`@System Probe` `{_TENETS}`",
@@ -529,7 +531,7 @@ def test_each_failed_reading_names_its_line_and_leaves_the_others_in_the_bundle(
 
 
 def test_a_list_with_no_successful_readings_still_reports_each_problem(test_grove: Path) -> None:
-	_set_readings(test_grove, ["`@Missing Recipe`", "`@Missing Menu`"])
+	_set_readings(test_grove, lines=["`@Missing Recipe`", "`@Missing Menu`"])
 	report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
 	assert "Missing Recipe" in report["warnings"][0]
 	assert "Missing Menu" in report["warnings"][1]
@@ -537,7 +539,7 @@ def test_a_list_with_no_successful_readings_still_reports_each_problem(test_grov
 
 
 def test_an_empty_list_leaves_the_harness_instructions_available(test_grove: Path) -> None:
-	_set_readings(test_grove, [])
+	_set_readings(test_grove, lines=[])
 	report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
 	assert "Autoload" in report["warnings"][0]
 	assert report["files"]["Codex Harness - At Startup"]
@@ -575,6 +577,7 @@ _IN_HARNESS = {"IN_THE_HARNESS": "1"}
 _TENETS = '--facet promise_facet --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition'
 _CULTIVARS = "--facet promise_facet --concept-kind instance --parent-concept Cultivar --read definition"
 _ROUTERS = "--facet router --read text"
+_GROVE = "--facet promise_facet --facet charter --concept-kind instance --parent-concept Grove --read text"
 
 
 # The groups share one scan per call. A test following a named file
@@ -602,7 +605,7 @@ def prepare(named_readings: Path, monkeypatch, tmp_path):
 	return partial(_prepare, monkeypatch=monkeypatch, tmp_path=tmp_path)
 
 
-def _set_readings(root: Path, lines: list[str]) -> None:
+def _set_readings(root: Path, *, lines: list[str]) -> None:
 	wrapper = next(root.rglob("Prepare an Agent Py Script Wrapper.mdai"))
 	doc = MdaiFile.from_path(wrapper)
 	readings = doc.get_mdai_heading("Autoload")

@@ -24,7 +24,7 @@ An entry named by the arguments to `@System Probe` groups the matches by file st
 
 When `orchard.name` is present, use it as `<Name>`. Read `<Name>` and `<Name> Charter` in `files` first where present. The `@Promise Facet` says what the applications share here. Let the purpose of this `@Machine` guide what you suggest installing, starting or running here.
 
-Use `application` as `<Name>`. Read the `@Promise Facet` under `<Name>` and any `@Grove Charter` under `<Name> Charter` in `files`. Use what the application is for and where `@The User` wants to take it to guide your work.
+Read the `@Promise Facet` and any `@Grove Charter` together in the `@System Probe` group with `--parent-concept Grove`. Use what the application is for and where `@The User` wants to take it to guide your work.
 
 `orchard` gives the `@Orchard - Place` of this `@Grove`. When present, `folder` tells you whether you are working in the `@Grove - Primary` or in a `@Work Grove`.
 

@@ -95,11 +95,7 @@ The bundle puts `warnings` first when there is anything to act on, one line for 
 
 #### commit
 
-The last commit in this `@Grove` when preparation began. It supplies the Autoload list and the instructions named there, the application and its charter, and the harness section.
-
-#### application
-
-The `@Grove - Name` from `@Concept Py Module Wrapper - grove_promise_facet` at the chosen commit. The `@Promise Facet` and optional `@Grove Charter` appear in `files` under `<Name>` and `<Name> Charter`. A missing `@Promise Facet` gives a warning.
+The last commit in this `@Grove` when preparation began. It supplies the Autoload list, the instructions named there and the harness section.
 
 #### orchard
 

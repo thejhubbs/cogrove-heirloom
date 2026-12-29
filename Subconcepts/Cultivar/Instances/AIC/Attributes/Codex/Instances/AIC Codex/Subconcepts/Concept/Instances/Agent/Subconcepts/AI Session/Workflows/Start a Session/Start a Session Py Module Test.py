@@ -402,7 +402,7 @@ def test_the_first_agent_reads_the_new_promise_and_matching_version(test_grove: 
 	assert report["bring_staging_in"]["status"] == "brought_in"
 	assert report["version"] == "v0.3.0-pre-alpha"
 	payload = prepare_an_agent_py_module.prepare_an_agent()
-	assert payload["files"][application.stem] == promise
+	assert any(isinstance(group, dict) and group.get(application.stem) == promise for group in payload["files"].values())
 	assert application.stem not in report["files"]
 
 

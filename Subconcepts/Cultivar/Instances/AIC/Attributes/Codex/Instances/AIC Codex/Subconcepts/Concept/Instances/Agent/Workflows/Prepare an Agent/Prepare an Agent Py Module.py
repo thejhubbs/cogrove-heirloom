@@ -10,7 +10,6 @@ import py_bootstrap
 
 import artifact_history_py_module
 import coding_agent_harness_detection_py_module as harness_detection
-import concept_py_module
 import concept_reference_py_module
 import grove_version_control_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
@@ -153,17 +152,6 @@ def _bundled_files(source: CommittedFiles, *, warnings: list[str]) -> _BundleFil
 	return files
 
 
-def _bundle_application(payload: dict, *, source: CommittedFiles, warnings: list[str]) -> None:
-	try:
-		promise_facet = concept_py_module.grove_promise_facet(paths=frozenset(source.paths))
-	except (ValueError, OSError, RuntimeError) as exc:
-		warnings.append(f"Finding the application `@Promise Facet` failed: {_said(exc)}")
-		return
-	payload["application"] = promise_facet.stem
-	for path in (promise_facet, promise_facet.with_name(f"{promise_facet.stem} Charter.mdai")):
-		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
-
-
 def _bundle_profile(
 	payload: dict,
 	*,
@@ -228,7 +216,6 @@ def prepare_an_agent(
 	with py_lib_py_module.one_commit() as source:
 		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source, warnings=warnings)}
 		_bundle_profile(bundle, source=source, environ=env, warnings=warnings)
-		_bundle_application(bundle, source=source, warnings=warnings)
 		_name_systems(
 			bundle,
 			environ=env,
