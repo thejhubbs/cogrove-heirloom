@@ -495,24 +495,52 @@ def test_the_autoload_list_can_request_another_group(test_grove: Path) -> None:
 	flags = '--read text --name-glob "Shop Guide"'
 	guide = "# Shop Guide\n\nFind us on the square.\n"
 	_write(test_grove, rel="Shop Guide.mdai", text=guide)
-	_add_reading(test_grove, line=f"`@System Probe` `{flags}`")
+	_set_readings(test_grove, [f"`@System Probe` `{flags}`"])
 	assert prepare_an_agent_py_module.prepare_an_agent()["files"][flags] == {"Shop Guide": guide}
 
 
-@pytest.mark.parametrize(("line", "problem"), [
-	("`@System Probe` --facet router --read text", "Invalid entry"),
-	("`@System Probe` `--facet router`", "Choose --read"),
-	("`@System Probe` `--facter router --read text`", "--facter"),
-	("`@System Probe` `--on-disk --read text`", "--on-disk"),
-	("`@System Probe` `--facet router --read title`", "title"),
-	("`@System Probe` `--name-glob NoSuchFile --read text`", "No files matched"),
-	("`@System Probe` `--facet router --read text`", "Repeated entry"),
-])
-def test_an_invalid_reading_names_the_line_and_stops_preparation(test_grove: Path, line: str, problem: str, capsys) -> None:
-	_add_reading(test_grove, line=line)
-	assert prepare_an_agent_py_script.main([]) == 1
-	error = json.loads(capsys.readouterr().out)["error"]
-	assert line in error and problem in error
+def test_each_failed_reading_names_its_line_and_leaves_the_others_in_the_bundle(test_grove: Path, capsys) -> None:
+	(test_grove / "Burnt Recipe.mdai").write_bytes(b"\xff")
+	bad = {
+		"`@Missing Recipe`": "Missing Recipe.mdai",
+		"`@Burnt Recipe`": "decode",
+		"`@Agent - Missing Heading`": "Missing Heading",
+		"`@System Probe` --facet router --read text": "Invalid entry",
+		"`@System Probe` `--facet router`": "Choose --read",
+		"`@System Probe` `--facter router --read text`": "--facter",
+		"`@System Probe` `--on-disk --read text`": "--on-disk",
+		"`@System Probe` `--facet router --read title`": "title",
+		"`@System Probe` `--name-glob NoSuchFile --read text`": "No files matched",
+		"`@Agent`": "Repeated entry",
+		f"`@System Probe` `{_ROUTERS}`": "Repeated entry",
+	}
+	_set_readings(test_grove, [
+		"`@Agent`", f"`@System Probe` `{_ROUTERS}`",
+		*bad,
+		"`@Agent Standard`", f"`@System Probe` `{_TENETS}`",
+	])
+	payload = json.loads(_prepare_file(test_grove, capsys=capsys).read_text(encoding="utf-8"))
+	for key in ("Agent", _ROUTERS, "Agent Standard", _TENETS):
+		assert payload["files"][key]
+	assert not {"Missing Recipe", "Burnt Recipe"}.intersection(payload["files"])
+	warnings = [warning for warning in payload["warnings"] if "## Autoload" in warning]
+	for (line, problem), warning in zip(bad.items(), warnings, strict=True):
+		assert line in warning and problem in warning
+
+
+def test_a_list_with_no_successful_readings_still_reports_each_problem(test_grove: Path) -> None:
+	_set_readings(test_grove, ["`@Missing Recipe`", "`@Missing Menu`"])
+	report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+	assert "Missing Recipe" in report["warnings"][0]
+	assert "Missing Menu" in report["warnings"][1]
+	assert report["files"]["Codex Harness - At Startup"]
+
+
+def test_an_empty_list_leaves_the_harness_instructions_available(test_grove: Path) -> None:
+	_set_readings(test_grove, [])
+	report = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+	assert "Autoload" in report["warnings"][0]
+	assert report["files"]["Codex Harness - At Startup"]
 
 
 def test_the_autoload_list_and_harness_section_come_from_the_same_commit(test_grove: Path) -> None:
@@ -574,14 +602,13 @@ def prepare(named_readings: Path, monkeypatch, tmp_path):
 	return partial(_prepare, monkeypatch=monkeypatch, tmp_path=tmp_path)
 
 
-def _add_reading(root: Path, *, line: str) -> None:
+def _set_readings(root: Path, lines: list[str]) -> None:
 	wrapper = next(root.rglob("Prepare an Agent Py Script Wrapper.mdai"))
 	doc = MdaiFile.from_path(wrapper)
 	readings = doc.get_mdai_heading("Autoload")
-	# An invalid entry can fail before any group needs a scan.
-	readings.set_mdai_heading_body([line, *readings.mdai_heading_body_text_lines])
+	readings.set_mdai_heading_body(lines)
 	doc.write()
-	version_control_py_module.commit_paths(["."], message="Expand the reading")
+	version_control_py_module.commit_paths(["."], message="Choose the readings")
 
 
 def _commit_orchard(root: Path) -> None:

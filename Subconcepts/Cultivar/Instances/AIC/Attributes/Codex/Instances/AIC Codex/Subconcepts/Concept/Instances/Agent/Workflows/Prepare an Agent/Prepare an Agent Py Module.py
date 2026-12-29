@@ -113,43 +113,43 @@ def _part(text: str, *, mdai_heading_path: list[str]) -> str:
 	return f"{'#' * found.level} {found.mdai_heading}\n\n{found.mdai_heading_body}\n"
 
 
-def _bundled_files(source: CommittedFiles) -> _BundleFiles:
+def _bundled_files(source: CommittedFiles, *, warnings: list[str]) -> _BundleFiles:
 	shared = source.read_all()
-	wrapper = source.named("Prepare an Agent Py Script Wrapper.mdai")
-	doc = MdaiFile.from_text(source.read_text(wrapper))
-	section = doc.get_mdai_heading("Autoload", required=False)
-	if section is None:
-		raise RuntimeError(f"no `## Autoload` found in {wrapper}")
+	try:
+		wrapper = source.named("Prepare an Agent Py Script Wrapper.mdai")
+		doc = MdaiFile.from_text(source.read_text(wrapper))
+		section = doc.get_mdai_heading("Autoload")
+		lines = [line.strip() for line in section.mdai_heading_body_text_lines if line.strip()]
+		if not lines:
+			raise ValueError("No readings listed")
+	except (MdaiError, OSError, RuntimeError, ValueError) as exc:
+		warnings.append(f"Reading `@Prepare an Agent Py Script Wrapper - Autoload` failed: {_said(exc)}")
+		return {}
 
 	files: _BundleFiles = {}
 	records = None
-	for raw in section.mdai_heading_body_text_lines:
-		line = raw.strip()
-		if not line:
-			continue
-		if named := concept_reference_py_module.CONCEPT_REFERENCE_RE.fullmatch(line):
-			name = named.group(1)
-			stem, headings = concept_reference_py_module.split_mdai_heading_path(name)
-			text = source.read_text(source.named(f"{stem}.mdai"))
-			value = _part(text, mdai_heading_path=headings) if headings else text
-		elif reading := re.fullmatch(r"`@System Probe`\s+`([^`]+)`", line):
-			name = reading.group(1)
-			try:
+	for line in lines:
+		try:
+			if named := concept_reference_py_module.CONCEPT_REFERENCE_RE.fullmatch(line):
+				name = named.group(1)
+				stem, headings = concept_reference_py_module.split_mdai_heading_path(name)
+				text = source.read_text(source.named(f"{stem}.mdai"))
+				value = _part(text, mdai_heading_path=headings) if headings else text
+			elif reading := re.fullmatch(r"`@System Probe`\s+`([^`]+)`", line):
+				name = reading.group(1)
 				options = system_probe_py_module.translate_filter(name)
 				if "read" not in options:
 					raise ValueError("Choose --read definition or --read text")
 				if records is None:
 					records = system_probe_py_module.scan_system_probe_records(files=shared, artifacts={}, include_text=True)
 				value = system_probe_py_module.probe_system(system_probe_records=records, **options)
-			except (ValueError, RuntimeError) as exc:
-				raise RuntimeError(f"Cannot read {line} in `## Autoload`: {exc}") from exc
-		else:
-			raise RuntimeError(f"Invalid entry in `## Autoload`: {line}")
-		if name in files:
-			raise RuntimeError(f"Repeated entry in `## Autoload`: {line}")
-		files[name] = value
-	if not files:
-		raise RuntimeError(f"no autoload entries found in {wrapper}")
+			else:
+				raise ValueError("Invalid entry")
+			if name in files:
+				raise ValueError("Repeated entry")
+			files[name] = value
+		except (MdaiError, OSError, RuntimeError, ValueError) as exc:
+			warnings.append(f"Cannot read {line} in `## Autoload`: {_said(exc)}")
 	return files
 
 
@@ -169,8 +169,8 @@ def _bundle_profile(
 	*,
 	source: CommittedFiles,
 	environ: Mapping[str, str],
-) -> dict:
-	warnings: list[str] = []
+	warnings: list[str],
+) -> None:
 	files: _BundleFiles = payload[_FILES]
 	try:
 		harness = harness_detection.detected_instance(environ)
@@ -190,12 +190,9 @@ def _bundle_profile(
 		if profile is None:
 			warnings.append(f"`@{path.stem}` is unfilled; `@Set Up a Grove` fills it")
 		elif path.stem in files:
-			raise RuntimeError(f"profile bundle key collision: {path.stem!r}")
+			warnings.append(f"Could not include {path} because the bundle already holds {path.stem!r}.")
 		else:
 			files[path.stem] = profile
-	if warnings:
-		payload[_WARNINGS] = warnings
-	return payload
 
 
 def _name_systems(
@@ -227,10 +224,10 @@ def prepare_an_agent(
 	kernel: str | None = None,
 ) -> dict:
 	env: Mapping[str, str] = os.environ if environ is None else environ
+	warnings: list[str] = []
 	with py_lib_py_module.one_commit() as source:
-		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source)}
-		_bundle_profile(bundle, source=source, environ=env)
-		warnings: list[str] = bundle.get(_WARNINGS, [])
+		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source, warnings=warnings)}
+		_bundle_profile(bundle, source=source, environ=env, warnings=warnings)
 		_bundle_application(bundle, source=source, warnings=warnings)
 		_name_systems(
 			bundle,

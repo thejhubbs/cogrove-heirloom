@@ -10,6 +10,8 @@ Give each reading a line in `@Prepare an Agent Py Script Wrapper - Autoload`. Na
 
 When every file in a group qualifies, follow `@System Probe` on the same line with the filters and `--read definition` or `--read text` together in backticks. Choose `--read definition` when the `@Mdai Definition` alone tells an `@Agent` what it needs. Each new match joins the bundle on commit.
 
+Each line gets a reading. When a reading fails, the bundle names the line and the problem in a warning and keeps every reading that succeeded.
+
 ---
 
 ## Which Harness Is Running

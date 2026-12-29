@@ -91,7 +91,7 @@ Each `@System Probe` entry goes by its arguments exactly as written inside the b
 
 `operating_systems` lists the `@Operating System` `@Instance` names from `@Operating System Py Module Wrapper - resolve_systems`. The list is empty when none matches.
 
-The bundle puts `warnings` first when there is anything to act on, one line for each problem, and `files` last.
+The bundle puts `warnings` first when there is anything to act on, one line for each problem, and `files` last. An empty or unreadable Autoload list gives a warning. A failed reading names its line in `warnings` and leaves the other readings in `files`. A repeated entry leaves the first reading in place.
 
 #### commit
 
@@ -117,7 +117,7 @@ dict
 
 ### Raises
 
-An unreadable commit, a missing or ambiguous name or an invalid or repeated Autoload entry raises `RuntimeError`. A failed reading under `@System Probe Py Module Wrapper - probe_system` names the line and stops preparation.
+An unreadable commit of this `@Grove` raises `RuntimeError`.
 
 ---
 
