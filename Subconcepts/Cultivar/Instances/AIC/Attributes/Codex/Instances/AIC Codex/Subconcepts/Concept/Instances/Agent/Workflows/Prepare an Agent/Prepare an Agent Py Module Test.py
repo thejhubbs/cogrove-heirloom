@@ -258,31 +258,16 @@ def test_a_grove_inside_groves_is_named_on_the_dev_branch(tmp_path, monkeypatch)
 	assert payload["folder"]["kind"] == "primary_grove"
 
 
-def test_each_open_work_grove_is_named(grove: Path) -> None:
-	work_grove = grove / ".worktrees" / "alpha"
-	_run("worktree", "add", "-q", "-b", "work/alpha", str(work_grove), "staging", root=grove)
-	payload, warnings = _folder()
-	assert payload["work_groves"] == [
-		{"name": "alpha", "kind": "work_grove", "work_grove_branch": "work/alpha", "path": str(work_grove.resolve())},
-	]
-	assert warnings == []
-
-
-def test_an_open_trial_is_named_as_a_trial(grove: Path) -> None:
-	trial = grove / ".worktrees" / "alpha"
-	_run("worktree", "add", "-q", "-b", "trial/alpha", str(trial), "dev", root=grove)
-	payload, warnings = _folder()
-	assert payload["work_groves"] == [
-		{"name": "alpha", "kind": "trial_work_grove", "work_grove_branch": "trial/alpha", "path": str(trial.resolve())},
-	]
-	assert warnings == []
-
-
-def test_a_trial_and_a_work_grove_open_side_by_side_are_told_apart(grove: Path) -> None:
+def test_an_agent_on_dev_sees_only_its_own_folder(grove: Path) -> None:
 	_run("worktree", "add", "-q", "-b", "trial/alpha", str(grove / ".worktrees" / "alpha"), "dev", root=grove)
 	_run("worktree", "add", "-q", "-b", "work/beta", str(grove / ".worktrees" / "beta"), "staging", root=grove)
-	payload, _ = _folder()
-	assert [each["kind"] for each in payload["work_groves"]] == ["trial_work_grove", "work_grove"]
+	payload, warnings = _folder()
+	assert payload == {
+		"files": {},
+		"orchard": {"place": "no_orchard", "path": None},
+		"folder": {"kind": "primary_grove", "dev_branch": "dev", "path": str(grove)},
+	}
+	assert warnings == []
 
 
 def test_an_agent_in_a_work_grove_is_told_where_it_is(grove: Path, monkeypatch) -> None:

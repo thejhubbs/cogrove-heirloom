@@ -111,10 +111,6 @@ The `@Grove - Primary` on the `@Dev Branch` gives `{"kind": "primary_grove", "de
 
 A `@Work Grove` gives `{"kind": "work_grove", "name", "work_grove_branch", "path", "primary_grove_folder"}`. A `@Trial Work Grove` gives `trial_work_grove` as its `kind`.
 
-#### work_groves
-
-On the `@Dev Branch`: `{"name", "kind", "work_grove_branch", "path"}` for each open `@Work Grove`, `kind` as `folder` gives it, empty when none is.
-
 #### Type
 
 dict

@@ -21,5 +21,3 @@ The bundle gives each `@Agent` the `@User Profile` in effect in its folder. The 
 ## Where the Work Is
 
 Each `@Agent` learns the `@Orchard - Place` of this `@Grove` and whether it has the `@Grove - Primary` or a `@Work Grove`. In a `@Work Grove` the `@Agent` learns the kind of `@Work Grove`, its `@Work Grove - Branch` and the location of the `@Grove - Primary`.
-
-In the `@Grove - Primary` on the `@Dev Branch`, the `@Agent` learns which work stands apart in each open `@Work Grove`.

@@ -21,7 +21,6 @@ import system_probe_py_module
 import user_profile_py_module
 import version_control_branch_py_module
 from py_lib_py_module import CommittedFiles
-import version_control_worktree_py_module
 import work_grove_py_module
 
 
@@ -64,8 +63,7 @@ def _bundle_named_file(path: Path, *, source: CommittedFiles, files: _BundleFile
 def _bundle_folder(payload: dict, *, warnings: list[str]) -> None:
 	try:
 		version_control_branch = version_control_branch_py_module.current_version_control_branch()
-		in_work_grove = py_lib_py_module.is_work_grove()
-		grove = py_lib_py_module.primary_grove_folder()
+		primary = py_lib_py_module.primary_grove_folder() if py_lib_py_module.is_work_grove() else None
 		place, orchard = orchard_py_module.orchard_place()
 	except Exception as exc:
 		warnings.append(f"Reading which folder this is failed: {_said(exc)}")
@@ -82,22 +80,18 @@ def _bundle_folder(payload: dict, *, warnings: list[str]) -> None:
 		else:
 			for path in (promise_facet, orchard_py_module.charter_path(orchard)):
 				_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
-	if in_work_grove:
+	if primary is not None:
 		payload["folder"] = {
 			"kind": _kind_of(version_control_branch),
 			"name": root.name,
 			"work_grove_branch": version_control_branch,
 			"path": str(root),
-			"primary_grove_folder": str(grove),
+			"primary_grove_folder": str(primary),
 		}
-		return
-	if version_control_branch != grove_version_control_py_module.DEV_BRANCH:
+	elif version_control_branch == grove_version_control_py_module.DEV_BRANCH:
+		payload["folder"] = {"kind": "primary_grove", "dev_branch": version_control_branch, "path": str(root)}
+	else:
 		payload["folder"] = {"kind": "primary_grove", "version_control_branch": version_control_branch, "path": str(root)}
-		return
-	payload["folder"] = {"kind": "primary_grove", "dev_branch": version_control_branch, "path": str(root)}
-	work_groves = _open_work_groves(grove=grove, warnings=warnings)
-	if work_groves is not None:
-		payload["work_groves"] = work_groves
 
 
 def _kind_of(version_control_branch: str | None) -> str:
@@ -106,19 +100,6 @@ def _kind_of(version_control_branch: str | None) -> str:
 
 def _said(exc: Exception) -> str:
 	return str(exc) or type(exc).__name__
-
-
-def _open_work_groves(*, grove: Path, warnings: list[str]) -> list[dict] | None:
-	try:
-		registered = version_control_worktree_py_module.registered_worktrees()
-	except RuntimeError as exc:
-		warnings.append(f"Listing each open `@Work Grove` failed: {_said(exc)}")
-		return None
-	return [
-		{"name": path.name, "kind": _kind_of(worktree.version_control_branch), "work_grove_branch": worktree.version_control_branch, "path": str(path)}
-		for path, worktree in registered.items()
-		if not worktree.bare and not worktree.gone and path != grove.resolve()
-	]
 
 
 def _acted_on_first(payload: dict) -> dict:
