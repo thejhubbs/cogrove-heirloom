@@ -38,9 +38,9 @@ Read the entries for your `@Coding Agent Harness` to learn what to expect from i
 
 ### Act on Each Warning
 
-The bundle lists each problem under `warnings`. Treat a warning that `@The User` has declined under `@User Profile - Declined Warnings` as settled.
+The bundle lists each problem under `warnings`.
 
-If you are the `@Agent - Live`, resolve each remaining warning or tell `@The User` what needs their attention. If you were dispatched, stay within your assignment and report whatever still needs attention to whoever dispatched you.
+If you are the `@Agent - Live`, resolve each warning or tell `@The User` what needs their attention. If you were dispatched, stay within your assignment and report whatever still needs attention to whoever dispatched you.
 
 ---
 
