@@ -38,11 +38,13 @@ In `@Check a Grove Py Module Test`, have `collect` in `@Heading Hook Py Module` 
 
 ### CAG-01 and DEP-01 · Follow the ignore rules through a repair
 
-`@Version Control Py Module` already renders the files. In a temporary copy, removing `*.db` and `.env` from `.gitignore` let `_stale_ignore_files` in `@Install Dependencies Py Module` detect the difference without writing. `_write_ignore_files` restored both rules in one write. A second pass wrote nothing. `@Check a Grove` currently misses that difference.
+`@Check a Grove` misses stale ignore files. The installer already knows how to find them. In one trial, `_stale_ignore_files` in `@Install Dependencies Py Module` detected that `.gitignore` lacked `*.db` and `.env`. `_write_ignore_files` restored both in one write.
 
-Let `@Version Control` offer the comparison through a `@Heading Hook`. Use it for a read-only check and to verify a permitted repair. Include `.ignore` and its searchable exceptions. Test an author's draft and a serving `@Heirloom`. `@Nuanced Commit Collisions` records how an install could replace a draft.
+**A provider can add a check on its own.** After the CAG-02 move in a disposable copy, changing only `@Version Control` and `@Version Control Py Module` added an eleventh check through `Checks Its Requirements`. It read the existing declarations and used its own renderer. Removing those two exclusions from `.gitignore` and a searchable exception from `.ignore` produced one finding naming both files. Inspection left both files untouched. The original ten results stayed the same.
 
-Identify what `@CoGrove` can now give up. Before generalizing the hook, see what a second provider has to repeat. The test for extensibility is whether a provider can introduce a new kind of requirement without editing a central list.
+The trial called the provider's repair directly. It restored both files, the same check passed and a second repair wrote nothing. The next step is to let installation ask for that repair. Keep one copy of the rules for reading, comparing and writing. Test an author's draft and a serving `@Heirloom`. `@Nuanced Commit Collisions` records how an install could replace a draft.
+
+Try a second provider before generalizing the hook. Look for what both providers need from `@Dependency` to act on a finding.
 
 ---
 
