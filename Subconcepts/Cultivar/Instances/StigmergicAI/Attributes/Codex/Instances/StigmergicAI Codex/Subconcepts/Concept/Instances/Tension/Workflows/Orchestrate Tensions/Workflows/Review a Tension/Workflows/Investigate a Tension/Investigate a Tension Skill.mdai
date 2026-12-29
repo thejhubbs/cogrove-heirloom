@@ -89,31 +89,20 @@ Which `@Concept` is asking something of the rest of `@The System` that nothing e
 
 ##### Each Pass Goes Until:
 
-You give a recommendation for or against any truth; with a confidence rating, phrased in the following way:
-
-###### Positive Argument for a Misguided Truth
+You give a recommendation for any truth; with a confidence rating, phrased in the following way:
 
 ```
 ### Pass <Number>
 
 #### My Theory
 
-"[ Initial Absurdity ]" happens because "[ Truth Heading, Verbatim ]" is misguided. The main offending `@Concept` is "[ Chosen Concept ]".
-```
-
-###### Negative Argument for a Misguided Truth
-
-```
-### Pass <Number>
-
-#### My Theory
-
-"[ Initial Absurdity ]" happens, but "[ Truth Heading, Verbatim ]" is more important than what's happening here.
+"[ Initial Absurdity ]" happens because "[ Truth Heading, Verbatim ]" is misguided. The main offending `@Concept`(s) is/are [ Chosen Concept ].
+If "[ rewritten, new Truth ]" were true, the absurdity would no longer happen.
 ```
 
 ##### The Stage Goes Until:
 
-All Truths have been investigated, and ruled out. The strongest case for each has been considered, but one is the clear winner. You arrive and can fully defend and agree with the last recommendation as the troubled area. 
+All Truths have been looked at, and considered seriously. There is one clear Validated Truth that should not be true within `@The System`. You arrive and can fully defend and agree with the last recommendation as the troubled area. 
 
 ---
 
