@@ -44,22 +44,6 @@ Before removing a `@Cultivar`, a reader can check `@Cultivar - Uses` to see whos
 
 ## Initial Investigation
 
-### Pass 1
-
-#### The Last Link to `@GroveCron` in `@AIC`
-
-I recommend against counting the owner’s link alone as a use of `@GroveCron` by `@AIC` (high confidence).
-
-`@GroveCron - Takes Part in Grove Setup - Final Check` tells an `@Agent` to consult `@User Profile - Declined Warnings`. That instruction explains why `@GroveCron - Uses` lists `@AIC`. Only the owner’s answer points back.
-
-In memory at `5dfe55c9`, I put “Leave `@GroveCron` off” in `@User Profile Artifact` and added the declaration under `@AIC - Uses`. I then took back the no as `@User Profile - Declined Warnings` directs, by deleting the line. `@CoGrove Gate Py Module Wrapper - checks - Declared Use` still passed. When I removed `@GroveCron`, the only broken link the `@Mdai Linter` found in `@AIC` was the declaration itself.
-
-To test the link alone, I put the same line in an `@Artifact` held directly by the `@Grove`. Under `@System Probe - Root File`, the link belonged to no `@Cultivar`. The line needed no declaration, and the `@Mdai Linter` still flagged it when I removed `@GroveCron`.
-
-`@DaySteward Cultivar Source - Uses` gives a reason to count a link in an `@Artifact`. An `@Agent` must follow the link to learn how to read the source. An `@Agent` can match “Leave `@GroveCron` off” to the warning in `@Start a Session` without opening `@GroveCron`.
-
-Someone removing `@GroveCron` in a clone without the owner’s `@Artifact History` cannot search the owner’s answer for links. Should `@Cultivar - Uses` warn that reader about a link in another copy?
-
 ---
 
 ## The Missing Promise

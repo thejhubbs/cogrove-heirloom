@@ -89,7 +89,27 @@ Which `@Concept` is asking something of the rest of `@The System` that nothing e
 
 ##### Each Pass Goes Until:
 
-You give a recommendation for or against any truth; with a confidence rating. You leave your argument in the file, under a new heading.
+You give a recommendation for or against any truth; with a confidence rating, phrased in the following way:
+
+###### Positive Argument for a Misguided Truth
+
+```
+### Pass <Number>
+
+#### My Theory
+
+"[ Initial Absurdity ]" happens because "[ Truth Heading, Verbatim ]" is misguided. The main offending `@Concept` is "[ Chosen Concept ]".
+```
+
+###### Negative Argument for a Misguided Truth
+
+```
+### Pass <Number>
+
+#### My Theory
+
+"[ Initial Absurdity ]" happens, but "[ Truth Heading, Verbatim ]" is more important than what's happening here.
+```
 
 ##### The Stage Goes Until:
 
