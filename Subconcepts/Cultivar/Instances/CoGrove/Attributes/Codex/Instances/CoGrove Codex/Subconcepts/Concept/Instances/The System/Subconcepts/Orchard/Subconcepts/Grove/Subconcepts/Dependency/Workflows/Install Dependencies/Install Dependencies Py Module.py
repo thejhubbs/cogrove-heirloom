@@ -32,7 +32,6 @@ NODE_LOCKFILE_NAME = "package-lock.json"
 _PYTHON_VERSION_FILE = ".python-version"
 _NODE_VERSION_FILE = ".nvmrc"
 _PYPROJECT = "pyproject.toml"
-_IGNORE = "`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`"
 
 _DECLARED_PREFIX = "# declared:"
 _FLOOR_RE = re.compile(r">=[ \t]*(\d+(?:\.\d+)*)")
@@ -88,19 +87,10 @@ class _IdeExtensionDeclaration:
 	path: str
 
 
-@dataclass(frozen=True)
-class _GitIgnoreDeclaration:
-	concept: str
-	path: Path
-	lines: tuple[str, ...]
-	keep_searchable: tuple[str, ...]
-
-
 @dataclass
 class Declarations:
 	packages: list[_PackageDeclaration] = field(default_factory=list)
 	npm_packages: list[_PackageDeclaration] = field(default_factory=list)
-	git_ignores: list[_GitIgnoreDeclaration] = field(default_factory=list)
 	commands: list[_CommandDeclaration] = field(default_factory=list)
 	ide_extensions: list[_IdeExtensionDeclaration] = field(default_factory=list)
 
@@ -195,19 +185,39 @@ def _refuse_unmoved_files(root: Path) -> None:
 		)
 
 
+def _refuse_unmoved_exclusions(source: py_lib_py_module.CommittedFiles) -> None:
+	# A local consumer can survive a sync that moved the provider. Rebuilding
+	# the files without that answer could put a private path back into history.
+	from mdai_file_py_module import MdaiFile
+
+	previous = "Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control"
+	unmoved = []
+	for path in version_control_py_module.paths_containing(previous, commit=source.commit, pattern="*.mdai", root=source.root):
+		document = MdaiFile.from_text(source.read_text(source.root / path))
+		sections = list(document.mdai_body_sections)
+		while sections:
+			section = sections.pop()
+			lines = section.mdai_heading_body_text_lines
+			if lines and lines[0].strip() == f"`@{previous}`":
+				unmoved.append(path)
+				break
+			sections.extend(section.mdai_headings)
+	if unmoved:
+		raise InstallDependenciesError(
+			"Update the ignore declarations in " + ", ".join(unmoved)
+			+ " to `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`. "
+			"The install has written nothing."
+		)
+
+
 def collect_declarations(root: Path) -> Declarations:
 	_refuse_unmoved_files(root)
 	try:
 		return dependency_py_module.read_declarations(
 			root,
-			before=[
-				heading_hook_py_module.Hook(
-					reference=dependency_py_module.DEPENDS_ON, respond=_requirements, on_error="fail",
-				),
-				heading_hook_py_module.Hook(
-					reference=_IGNORE, respond=lambda answer, _: _ignore(answer, root=root), on_error="fail",
-				),
-			],
+			before=[heading_hook_py_module.Hook(
+				reference=dependency_py_module.DEPENDS_ON, respond=_requirements, on_error="fail",
+			)],
 			combine=_combine,
 		)
 	except ValueError as exc:
@@ -235,22 +245,6 @@ def _requirements(answer: dict, _) -> Declarations:
 	return declarations
 
 
-def _ignore(answer: dict, *, root: Path) -> Declarations:
-	path = answer["path"]
-	section = dependency_py_module.section(answer, hook=_IGNORE)
-	if py_lib_py_module.is_artifact_path(path):
-		raise InstallDependenciesError(f"{path} is private. Declare ignore lines on a shared file.")
-	children = section.mdai_headings
-	if len(children) > 1 or any(child.level != 3 or child.mdai_heading.casefold() != "keep searchable" or child.mdai_headings for child in children):
-		raise InstallDependenciesError(f"{path} allows only Keep Searchable under {section.mdai_heading}")
-	return Declarations(git_ignores=[_GitIgnoreDeclaration(
-		concept=answer["concept"],
-		path=root / path,
-		lines=_fenced_lines(section.mdai_heading_body_text_lines, path=path),
-		keep_searchable=_fenced_lines(children[0].mdai_heading_body_text_lines, path=path) if children else (),
-	)])
-
-
 def _combine(groups: list[Declarations]) -> Declarations:
 	declarations = Declarations()
 	for group in groups:
@@ -258,7 +252,6 @@ def _combine(groups: list[Declarations]) -> Declarations:
 		declarations.npm_packages.extend(group.npm_packages)
 		declarations.commands.extend(group.commands)
 		declarations.ide_extensions.extend(group.ide_extensions)
-		declarations.git_ignores.extend(group.git_ignores)
 	return declarations
 
 
@@ -326,20 +319,6 @@ def _floors(declarations: Declarations) -> dict[str, tuple[int, ...]]:
 
 def _dotted(floor: tuple[int, ...]) -> str:
 	return ".".join(str(part) for part in floor)
-
-
-def _fenced_lines(lines: tuple[str, ...], *, path: str) -> tuple[str, ...]:
-	collected: list[str] = []
-	in_fence = False
-	for line in lines:
-		if line.lstrip().startswith("```"):
-			in_fence = not in_fence
-			continue
-		if in_fence and line.strip():
-			collected.append(line)
-	if in_fence or not collected:
-		raise InstallDependenciesError(f"{path} needs a closed fence holding its ignore lines")
-	return tuple(collected)
 
 
 # ---------------------------------------------------------------------------
@@ -796,24 +775,41 @@ def _replacing(path: Path, *, folder: Path) -> Iterator[None]:
 		raise
 
 
+def _installation_inputs(root: Path) -> tuple[Declarations, dict[str, str]]:
+	# Both reads must succeed before the install writes. Let each report its own failures.
+	problems = []
+	with heading_hook_py_module.one_scan():
+		try:
+			declarations = collect_declarations(root)
+		except InstallDependenciesError as exc:
+			problems.append(str(exc))
+		try:
+			expected = version_control_py_module.ignore_files(root)
+		except ValueError as exc:
+			problems.append(str(exc))
+	if problems:
+		raise InstallDependenciesError(" | ".join(problems))
+	return declarations, expected
+
+
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
-	with heading_hook_py_module.one_scan():
-		declarations = collect_declarations(root)
+	declarations, expected = _installation_inputs(root)
 	ranges = npm_ranges(declarations)
 	extension_ids = [item.name for item in declared_ide_extensions(declarations)]
-	_refuse_unfenced_keep_searchable(root, declarations=declarations)
 	floors = _floors(declarations)
 	heirloom = _in_heirloom(root)
 	source = py_lib_py_module.CommittedFiles(root=root)
 	problems = []
 	if heirloom:
+		try:
+			stale = version_control_py_module.stale_ignore_files(root, expected=expected)
+		except (OSError, ValueError) as exc:
+			problems.append(str(exc))
+			stale = []
 		problems.extend(
 			f"{name}, which the declarations change"
-			for name in [
-				*_stale_ignore_files(root, declarations=declarations),
-				*_stale_version_files(root, floors=floors, source=source),
-			]
+			for name in [*stale, *_stale_version_files(root, floors=floors, source=source)]
 		)
 	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
 		folder = Path(directory)
@@ -830,8 +826,20 @@ def install(root: Path | None = None) -> dict:
 		rebuild = _python_problem(root, pins=python_pins, declarations=declarations)
 		if rebuild and _running_in_venv(root):
 			raise NeedsBasePython()
-		version_files_written = [] if heirloom else _write_version_files(root, floors=floors, source=source)
-		ignore_files_written = [] if heirloom else _write_ignore_files(root, declarations=declarations)
+		version_files_written = []
+		ignore_files_written = []
+		if not heirloom:
+			# A draft may have arrived while the package checks ran.
+			try:
+				stale = version_control_py_module.stale_ignore_files(root, expected=expected)
+				if stale:
+					_refuse_unmoved_exclusions(source)
+					_protect_drafts(source, names=stale)
+				version_files_written = _write_version_files(root, floors=floors, source=source)
+				if stale:
+					ignore_files_written = version_control_py_module.write_ignore_files(root, expected=expected)
+			except (OSError, ValueError) as exc:
+				raise InstallDependenciesError(str(exc)) from exc
 		recommended_extensions_written = _recommend(root, extension_ids=extension_ids, tracked=source.paths) is not None
 		ts_module_py_module.write_tsconfig_paths(root, paths=source.paths)
 		update_node = _installed_node_problem(root, folder=folder, pins=node_pins)
@@ -946,66 +954,6 @@ def resolve(root: Path | None = None, *, packages: str) -> dict:
 
 def _root(root: Path | None) -> Path:
 	return py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
-
-
-# ---------------------------------------------------------------------------
-# Ignore files
-# ---------------------------------------------------------------------------
-
-def _render_ignore_files(declarations: Declarations) -> dict[str, str]:
-	# The two files are shared. Only the name of a shared `@Concept` goes in either.
-	def source(heading: str) -> str:
-		return f"pycli install_dependencies_py_script writes this file whole from {heading} on shared files."
-
-	groups: dict[str, tuple[list[str], list[str]]] = {}
-	for group in declarations.git_ignores:
-		lines, searchable = groups.setdefault(group.concept, ([], []))
-		lines.extend(group.lines)
-		searchable.extend(group.keep_searchable)
-	return version_control_py_module.ignore_files(
-		[(concept, tuple(lines), tuple(keep)) for concept, (lines, keep) in groups.items()],
-		ignored_source=source("Keeps Files Out of Version Control"),
-		searchable_source=source("Keep Searchable"),
-	)
-
-
-def _stale_ignore_files(root: Path, *, declarations: Declarations) -> dict[str, str]:
-	# Each ignore file whose lines differ from the declarations, with the text
-	# the declarations give it.
-	stale: dict[str, str] = {}
-	for name, text in _render_ignore_files(declarations).items():
-		path = root / name
-		held = path.read_text(encoding="utf-8") if path.is_file() else ""
-		if held.splitlines() != text.splitlines():
-			stale[name] = text
-	return stale
-
-
-def _write_ignore_files(root: Path, *, declarations: Declarations) -> list[str]:
-	stale = _stale_ignore_files(root, declarations=declarations)
-	for name, text in stale.items():
-		(root / name).write_text(text, encoding="utf-8", newline="\n")
-	return list(stale)
-
-
-def _refuse_unfenced_keep_searchable(root: Path, *, declarations: Declarations) -> None:
-	# Only a path excluded from the history needs to be made searchable again.
-	unfenced = [
-		f"{_shown_path(git_ignore.path, root=root)} holds {line!r}"
-		for git_ignore in declarations.git_ignores
-		for line in git_ignore.keep_searchable
-		if line not in git_ignore.lines
-	]
-	if unfenced:
-		raise InstallDependenciesError(
-			"Each line of a Keep Searchable is a line of the first fence under Keeps Files Out of Version Control, and "
-			+ "; ".join(unfenced)
-			+ " under Keep Searchable alone. Write each such line in that first fence as well, or cut it."
-		)
-
-
-def _shown_path(path: Path, *, root: Path) -> str:
-	return path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
 
 
 # ---------------------------------------------------------------------------

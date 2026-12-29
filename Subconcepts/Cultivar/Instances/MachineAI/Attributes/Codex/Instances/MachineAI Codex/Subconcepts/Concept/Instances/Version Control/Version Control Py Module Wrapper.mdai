@@ -1117,25 +1117,19 @@ None
 
 ## ignore_files
 
-Give the text of each file that keeps paths out of the history and allows selected paths back into searches. No file is written.
+Read `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control` and give the complete text of `.gitignore` and `.ignore` without writing.
 
 ### Use
 
 ```
 ignore_files(
-	<groups>,
-	ignored_source=<ignored_source>,
-	searchable_source=<searchable_source>
+	<root>
 )
 ```
 
 ### Arguments Table
 
-#### groups
-
-##### Description
-
-Each group gives a label, the patterns to ignore and the subset to keep searchable. Keep the given order.
+#### root
 
 ##### Positional
 
@@ -1143,39 +1137,154 @@ Each group gives a label, the patterns to ignore and the subset to keep searchab
 
 ##### Type
 
-list[tuple[str, tuple[str, ...], tuple[str, ...]]]
-
-#### ignored_source
-
-##### Description
-
-Tell a reader where to change the exclusions.
-
-##### Required
-
-##### Type
-
-str
-
-#### searchable_source
-
-##### Description
-
-Tell a reader where to change the exceptions.
-
-##### Required
-
-##### Type
-
-str
+Path
 
 ### Returns
-
-The text to write at each relative path.
 
 #### Type
 
 dict[str, str]
+
+### Raises
+
+`ValueError` if the root is another `@Grove` or the declarations cannot be read. `@Dependency Py Module Wrapper - DeclarationError` names each failed search or section.
+
+---
+
+## stale_ignore_files
+
+Give the names of the missing or different files under `@Version Control - Ignore Files`. Line endings can differ.
+
+### Use
+
+```
+stale_ignore_files(
+	<root>,
+	expected=<expected>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### expected
+
+##### Description
+
+The two texts from `## ignore_files`.
+
+##### Required
+
+##### Type
+
+dict[str, str]
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`ValueError` for a symbolic link or another entry that cannot hold a regular file.
+
+---
+
+## write_ignore_files
+
+After the caller has checked that it may replace the files, write only those named by `## stale_ignore_files`. Check again after writing. Return the names written.
+
+### Use
+
+```
+write_ignore_files(
+	<root>,
+	expected=<expected>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### expected
+
+##### Description
+
+The two texts from `## ignore_files`.
+
+##### Required
+
+##### Type
+
+dict[str, str]
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`ValueError` if a file is unsafe to replace or the result still differs.
+
+---
+
+## check_grove
+
+Report `@Version Control - Checks Its Requirements` to `@Check a Grove`. Return `ok` when both files match or `fail` with the names of the files to repair. A failed read reaches the caller as a failed check.
+
+### Use
+
+```
+check_grove(
+	root=<root>,
+	environ=<environ>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Required
+
+##### Type
+
+Path
+
+#### environ
+
+##### Required
+
+##### Type
+
+Mapping[str, str]
+
+### Returns
+
+#### Type
+
+tuple[str, str]
 
 ---
 

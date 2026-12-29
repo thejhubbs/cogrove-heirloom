@@ -20,7 +20,7 @@ The Python each `@Py File` is written in.
 
 ## Keeps Files Out of Version Control
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
 
 ```
 __pycache__/

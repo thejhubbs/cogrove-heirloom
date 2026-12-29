@@ -26,7 +26,7 @@ Each secret value in the `.env` exists in the `@Folder` of the `@Grove` alone. N
 
 ## Keeps Files Out of Version Control
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
 
 ```
 .env

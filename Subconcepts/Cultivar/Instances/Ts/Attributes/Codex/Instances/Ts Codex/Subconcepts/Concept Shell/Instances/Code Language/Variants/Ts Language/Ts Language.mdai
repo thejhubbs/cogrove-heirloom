@@ -32,7 +32,7 @@ The TypeScript each `@Ts File` is written in.
 
 ## Keeps Files Out of Version Control
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
 
 ```
 **/node_modules/**

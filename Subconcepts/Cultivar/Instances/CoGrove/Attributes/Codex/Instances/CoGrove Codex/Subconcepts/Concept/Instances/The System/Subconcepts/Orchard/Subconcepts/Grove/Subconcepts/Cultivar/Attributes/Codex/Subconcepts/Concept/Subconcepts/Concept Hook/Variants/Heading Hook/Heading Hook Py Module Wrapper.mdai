@@ -82,6 +82,10 @@ The `@Concept - Name` of the `@Concept Hook - Consumer`.
 
 The `@Grove - Path` of the file that holds the section.
 
+#### line
+
+The line number of the heading in that file, counting from one.
+
 #### mdai_heading
 
 The title of the section as the `@Concept Hook - Consumer` wrote it.

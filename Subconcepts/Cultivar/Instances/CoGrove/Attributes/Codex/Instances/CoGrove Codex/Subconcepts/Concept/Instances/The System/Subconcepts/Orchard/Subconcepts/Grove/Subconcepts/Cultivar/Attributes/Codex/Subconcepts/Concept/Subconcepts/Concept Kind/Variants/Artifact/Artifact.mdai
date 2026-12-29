@@ -14,7 +14,7 @@ The `@Mdai Linter` lists each `@Concept Reference` that an unfilled `@Artifact` 
 
 ## Keeps Files Out of Version Control
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
 
 ```
 **/Artifacts/

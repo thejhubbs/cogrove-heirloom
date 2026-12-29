@@ -24,7 +24,7 @@ A `@Grove` `@Concept` can describe a Tended Codebase, naming its code in plain b
 
 ## Keeps Files Out of Version Control
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
 
 ```
 /Tended Codebases/

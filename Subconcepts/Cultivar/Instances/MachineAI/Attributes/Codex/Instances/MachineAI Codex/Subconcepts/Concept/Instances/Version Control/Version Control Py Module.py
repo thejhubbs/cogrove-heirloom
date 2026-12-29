@@ -1,5 +1,6 @@
 import os
 import re
+from collections.abc import Mapping
 from pathlib import Path
 
 import git_py_module
@@ -188,24 +189,118 @@ def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Paths and `@Version Control - Commit`
+# `@Version Control - Ignored`
 # ---------------------------------------------------------------------------
 
-def ignore_files(
-	groups: list[tuple[str, tuple[str, ...], tuple[str, ...]]], *, ignored_source: str, searchable_source: str
-) -> dict[str, str]:
-	ignored = [f"# {ignored_source}", "# An ignore line of your own goes in .git/info/exclude."]
+_IGNORE = "`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`"
+_IgnoreGroup = tuple[str, tuple[str, ...], tuple[str, ...]]
+
+
+def _fenced_lines(lines: tuple[str, ...], *, path: str) -> tuple[str, ...]:
+	collected: list[str] = []
+	in_fence = False
+	for line in lines:
+		if line.lstrip().startswith("```"):
+			in_fence = not in_fence
+			continue
+		if in_fence and line.strip():
+			collected.append(line)
+	if in_fence or not collected:
+		raise ValueError(f"{path} needs a closed fence holding its ignore lines")
+	return tuple(collected)
+
+
+def _ignore_group(answer: dict, _) -> _IgnoreGroup:
+	import dependency_py_module
+	import py_lib_py_module
+
+	path = answer["path"]
+	section = dependency_py_module.section(answer, hook=_IGNORE)
+	if py_lib_py_module.is_artifact_path(path):
+		raise ValueError(f"{path} is private. Declare ignore lines on a shared file.")
+	children = section.mdai_headings
+	if len(children) > 1 or any(
+		child.level != 3 or child.mdai_heading.casefold() != "keep searchable" or child.mdai_headings
+		for child in children
+	):
+		raise ValueError(f"{path} allows only Keep Searchable under {section.mdai_heading}")
+	lines = _fenced_lines(section.mdai_heading_body_text_lines, path=path)
+	searchable = _fenced_lines(children[0].mdai_heading_body_text_lines, path=path) if children else ()
+	missing = [f"{path} holds {line!r}" for line in searchable if line not in lines]
+	if missing:
+		raise ValueError(
+			", ".join(missing) + " under Keep Searchable alone. "
+			"Write each such line in the first fence under Keeps Files Out of Version Control as well, or cut it."
+		)
+	return answer["concept"], lines, searchable
+
+
+def _render_ignore_files(answers: list[_IgnoreGroup]) -> dict[str, str]:
+	def source(heading: str) -> str:
+		return f"# pycli install_dependencies_py_script writes this file whole from {heading} on shared files."
+
+	groups: dict[str, tuple[list[str], list[str]]] = {}
+	for concept, lines, exceptions in answers:
+		patterns, keep = groups.setdefault(concept, ([], []))
+		patterns.extend(lines)
+		keep.extend(exceptions)
+	ignored = [source("Keeps Files Out of Version Control"), "# An ignore line of your own goes in .git/info/exclude."]
 	searchable = [
-		f"# {searchable_source}",
+		source("Keep Searchable"),
 		"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
 	]
-	for label, patterns, exceptions in groups:
-		if patterns:
-			ignored.extend(["", f"# {label}", *patterns])
-		if exceptions:
-			searchable.extend(["", f"# {label}", *("!" + line for line in exceptions)])
+	for label, (patterns, keep) in groups.items():
+		ignored.extend(["", f"# {label}", *patterns])
+		if keep:
+			searchable.extend(["", f"# {label}", *("!" + line for line in keep)])
 	return {".gitignore": "\n".join(ignored) + "\n", ".ignore": "\n".join(searchable) + "\n"}
 
+
+def ignore_files(root: Path) -> dict[str, str]:
+	# `@Heading Hook` uses this module to read the history before it can collect answers.
+	import dependency_py_module
+	import heading_hook_py_module
+
+	return dependency_py_module.read_declarations(
+		root,
+		before=[heading_hook_py_module.Hook(reference=_IGNORE, respond=_ignore_group, on_error="fail")],
+		combine=_render_ignore_files,
+	)
+
+
+def stale_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
+	stale = []
+	for name in (".gitignore", ".ignore"):
+		path = root / name
+		if path.is_symlink() or (path.exists() and not path.is_file()):
+			raise ValueError(f"{name} must be a regular file")
+		if not path.is_file() or path.read_bytes().splitlines() != expected[name].encode("utf-8").splitlines():
+			stale.append(name)
+	return stale
+
+
+def write_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
+	stale = stale_ignore_files(root, expected=expected)
+	for name in stale:
+		(root / name).write_text(expected[name], encoding="utf-8", newline="\n")
+	if stale and (remaining := stale_ignore_files(root, expected=expected)):
+		raise ValueError(f"After writing, {', '.join(remaining)} still differ from the ignore declarations")
+	return stale
+
+
+def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+	stale = stale_ignore_files(root, expected=ignore_files(root))
+	if stale:
+		return "fail", (
+			f"{', '.join(stale)} out of date. Run pycli install_dependencies_py_script "
+			"in the author's `@Grove` and commit the updated files."
+		)
+	return "ok", ".gitignore and .ignore match the declarations"
+
+
+# ---------------------------------------------------------------------------
+# Paths and `@Version Control - Commit`
+# ---------------------------------------------------------------------------
 
 def listed_paths(
 	*, name: str | None = None, under: str | None = None, root: Path | None = None

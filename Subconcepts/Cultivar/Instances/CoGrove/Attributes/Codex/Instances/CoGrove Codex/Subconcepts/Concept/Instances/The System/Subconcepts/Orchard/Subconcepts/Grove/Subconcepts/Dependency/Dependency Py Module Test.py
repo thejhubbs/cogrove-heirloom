@@ -78,21 +78,9 @@ def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
 	with pytest.raises(installer.InstallDependenciesError, match="git ls-files") as raised:
-		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
+		installer.install()
 	assert "Depends On" in str(raised.value)
 	assert "Keeps Files Out of Version Control" in str(raised.value)
-
-
-def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
-	def answers(hook):
-		if "Depends On" in hook:
-			return []
-		return [{"concept": "Secret", "path": "Subconcepts/Cultivar/Instances/Book/Artifacts/Secret/Secret.mdai",
-			"mdai_heading": "Keeps Files Out of Version Control", "answer": "```\n*.secret\n```"}]
-
-	monkeypatch.setattr(heading_hook_py_module, "collect", answers)
-	with pytest.raises(installer.InstallDependenciesError, match="private"):
-		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
 # ---------------------------------------------------------------------------

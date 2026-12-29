@@ -20,6 +20,12 @@ str
 
 ---
 
+## DeclarationError
+
+A `ValueError` with the failed `@Heading Hook Py Module Wrapper - Response` entries in `failures`. Each section carries its path and line for a caller reporting the error at its source. A failure to collect the hook has no section.
+
+---
+
 ## read_declarations
 
 Use `@Heading Hook Py Module Wrapper - run` to read the required declarations of this `@Grove` before combining them. The caller supplies the work for one section of each kind.
@@ -78,7 +84,7 @@ Result
 
 ### Raises
 
-`ValueError` if the caller is in another `@Grove`, any search or section failed or the answers could not be combined. A failure before combining names each failed search or section.
+`## DeclarationError` if any search or section failed. `ValueError` if the caller is in another `@Grove` or the answers could not be combined.
 
 ---
 

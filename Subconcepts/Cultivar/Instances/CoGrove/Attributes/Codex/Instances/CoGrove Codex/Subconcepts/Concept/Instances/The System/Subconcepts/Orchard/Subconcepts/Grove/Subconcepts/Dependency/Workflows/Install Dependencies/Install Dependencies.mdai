@@ -68,29 +68,15 @@ Once `@Version Control` can reach each `@Work Grove` again, rebuild each environ
 
 ---
 
-## Provides a `@Heading Hook`
-
-### Keeps Files Out of Version Control
-
-On the shared file that needs them, give a fenced block of gitignore lines. Add an H3 titled Keep Searchable with a fence holding any of those lines that search should still reach, written without a `!`.
-
-Each run reads these sections alongside `@Dependency - Provides a Heading Hook - Depends On` before combining the declarations. An `@Artifact` cannot supply one. A failed search or a section the run cannot read stops the install before it writes anything. Errors in one set of sections leave the other set free to report.
-
-Where a searchable line is missing from the first fence of its own section, the run stops and names the file and the line.
-
-An exclusion that only `@The User` needs belongs where `@Git - Configuration` says to put it.
-
----
-
-## Git Ignore
-
-Outside an `@Heirloom` each run writes `.gitignore` and `.ignore` whole from `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`, grouping each set of lines under the plain name of the `@Concept` that declares it. Each line of Keep Searchable goes into `.ignore` with a `!` before it so ripgrep and the `@IDE` still search those paths.
-
----
-
 ## Before Writing
 
-Collect `@Dependency - Provides a Heading Hook - Depends On` and the ignore lines first. Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move requirements to Depends On, ignore lines to Keeps Files Out of Version Control and the peers a `@Cultivar` uses to `@Cultivar - Uses`. Remove the emptied files and rerun `@Install What Arrived`.
+Ask for `@Dependency - Provides a Heading Hook - Depends On` and `@Version Control Py Module Wrapper - ignore_files` separately in one scan. Report errors from both. If either read fails, stop before writing anything. Checking or using packages and choosing versions need only the first read.
+
+Ask `@Version Control` which ignore files differ. In an author's `@Grove`, stop if a repair would replace an uncommitted change. Otherwise let `@Version Control Py Module Wrapper - write_ignore_files` refresh and verify the files that differ. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
+
+An update can bring the new provider of the ignore rules to a `@Grove` that still directs its own exclusions to `@Install Dependencies`. Before replacing either file, stop and name each such consumer. Change the first line of its section to `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control` and commit the change.
+
+Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move requirements to Depends On, ignore lines to Keeps Files Out of Version Control and the peers a `@Cultivar` uses to `@Cultivar - Uses`. Remove the emptied files and rerun `@Install What Arrived`.
 
 ---
 
@@ -153,26 +139,6 @@ Where the install would have to write a `@Version Control - Tracked` file, it st
 #### Description
 
 The `## Lockfile`.
-
-### Gitignore
-
-#### Path
-
-`/.gitignore`
-
-#### Description
-
-Written whole by `## Git Ignore`.
-
-### Ignore
-
-#### Path
-
-`/.ignore`
-
-#### Description
-
-Written whole by `## Git Ignore`. ripgrep and the search of the `@IDE` read it beside `.gitignore`, and each `!` line keeps a path that `@Version Control` ignores searchable.
 
 ### Node Version
 

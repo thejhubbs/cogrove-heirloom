@@ -735,6 +735,27 @@ def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_gro
 	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
 
 
+def test_a_broken_exclusion_and_a_missing_command_each_reach_the_report(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+	machine = tmp_path / "bin"
+	machine.mkdir()
+	(machine / "git").symlink_to(shutil.which("git"))
+	(machine / "python").symlink_to(sys.executable)
+	monkeypatch.setenv("PATH", str(machine))
+	path = next(test_grove.rglob("GroveDb Data.mdai"))
+	path.write_text(path.read_text().replace("```\n*.db\n*.db.tmp\n```", "*.db\n*.db.tmp"))
+	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Lose the fence")
+	report = check_a_grove_py_module.check(environ={})
+	details = {item["name"]: item["detail"] for item in report["checks"]}
+	assert _statuses(report)["ignore files"] == "fail"
+	assert "GroveDb Data.mdai needs a closed fence" in details["ignore files"]
+	assert [name for name, detail in details.items() if "closed fence" in detail] == ["ignore files"]
+	assert "caddy not found on PATH" in details["commands"]
+	assert "npm is not on PATH" in details["node modules"]
+	assert ".venv" in details["venv"]
+	assert not (test_grove / ".venv").exists()
+	assert not version_control_py_module.uncommitted_paths()
+
+
 def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) -> None:
 	# With just Python and git on PATH, no editor, harness or remote service can be contacted.
 	machine = tmp_path / "bin"
@@ -758,6 +779,7 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert statuses["connectors"] == "ok"
 	assert statuses["commands"] == "fail"
 	assert statuses["ide extensions"] == "warn"
+	assert statuses["ignore files"] == "ok"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	assert check_a_grove_py_module._pip_install() in details["launcher"]
 	install = check_a_grove_py_module._before_install("install_dependencies_py_script")

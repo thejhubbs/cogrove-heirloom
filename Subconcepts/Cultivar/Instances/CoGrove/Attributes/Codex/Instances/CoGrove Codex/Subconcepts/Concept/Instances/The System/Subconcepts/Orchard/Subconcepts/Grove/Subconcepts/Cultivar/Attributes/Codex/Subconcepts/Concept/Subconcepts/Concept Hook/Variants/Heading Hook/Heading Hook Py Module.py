@@ -155,6 +155,7 @@ def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None, r
 				sections.append({
 					"concept": concept,
 					"path": path,
+					"line": mdai_heading_node.line,
 					"mdai_heading": mdai_heading_node.mdai_heading,
 					"answer": _answer(mdai_heading_node),
 				})

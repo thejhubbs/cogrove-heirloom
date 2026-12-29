@@ -66,21 +66,6 @@ def _package_json(declarations: install_dependencies_py_module.Declarations) -> 
 	)
 
 
-# The text of an ignore file: the lines it opens on, then `groups`.
-def _with_header(name: str, *, groups: str) -> str:
-	headers = {
-		".gitignore": (
-			"# pycli install_dependencies_py_script writes this file whole from Keeps Files Out of Version Control on shared files.",
-			"# An ignore line of your own goes in .git/info/exclude.",
-		),
-		".ignore": (
-			"# pycli install_dependencies_py_script writes this file whole from Keep Searchable on shared files.",
-			"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
-		),
-	}
-	return "\n".join(headers[name]) + "\n" + groups
-
-
 def test_normalize_pip_name_folds_case_and_separators() -> None:
 	assert install_dependencies_py_module.normalize_pip_name("Pillow") == "pillow"
 	assert install_dependencies_py_module.normalize_pip_name("pil_low") == "pil-low"
@@ -140,7 +125,43 @@ def test_prereleases_and_compound_ranges_keep_their_meaning(tmp_path: Path) -> N
 	}
 
 
-def test_declarations_union_ranges_and_ignore_fences(tmp_path: Path) -> None:
+def test_a_bad_ignore_rule_does_not_hide_requirements_in_the_same_file(tmp_path: Path) -> None:
+	_write_dependency(tmp_path, concept="Desk", packages=[("paper", ">=1")], commands=[("press", "")], ignore=[])
+	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
+	assert install_dependencies_py_module.requirement_tokens(declarations) == ["paper>=1"]
+	assert [command.name for command in declarations.commands] == ["press"]
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Desk.mdai needs a closed fence"):
+		install_dependencies_py_module.install(tmp_path)
+	assert list(tmp_path.iterdir()) == [tmp_path / "Desk.mdai"]
+
+
+def test_package_users_can_verify_both_installations_with_a_broken_ignore_fence(tmp_path: Path, monkeypatch) -> None:
+	deps = install_dependencies_py_module
+	_write_dependency(tmp_path, concept="Desk", packages=[("paper", ">=1")], npm_packages=[("ink", "^2.0")], ignore=[])
+	verified = []
+
+	def verify(root, *, packages, declarations):
+		assert deps.requirement_tokens(declarations) == ["paper>=1"]
+		assert deps.npm_ranges(declarations) == {"ink": "^2.0"}
+		verified.append(packages)
+
+	monkeypatch.setattr(deps, "verify_packages", verify)
+	for name in ("python", "npm"):
+		with deps.using_packages(tmp_path, packages=name) as changing:
+			assert not changing()
+	assert verified == ["python", "npm"]
+
+
+def test_invalid_npm_range_does_not_hide_stale_ignore_files(tmp_path: Path) -> None:
+	_write_dependency(tmp_path, concept="Desk", packages=[], npm_packages=[("ink", "wrong")], ignore=["*.draft"])
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="invalid npm range"):
+		install_dependencies_py_module.collect_declarations(tmp_path)
+	status, detail = version_control_py_module.check_grove(root=tmp_path, environ={})
+	assert status == "fail" and ".gitignore, .ignore" in detail
+	assert list(tmp_path.iterdir()) == [tmp_path / "Desk.mdai"]
+
+
+def test_declarations_union_ranges(tmp_path: Path) -> None:
 	_write_dependency(
 		tmp_path,
 		concept="Alpha",
@@ -167,119 +188,11 @@ def test_declarations_union_ranges_and_ignore_fences(tmp_path: Path) -> None:
 		"pillow>=9,<11",
 		"ruff",
 	]
-	assert [(git_ignore.concept, git_ignore.lines) for git_ignore in declarations.git_ignores] == [
-		("Alpha", ("*.alpha", "shared")),
-		("Beta", ("shared", "beta-out/")),
-	]
 	assert "not-a-package" not in tokens
 	described = install_dependencies_py_module.describe_declarations(declarations)
 	assert "Pillow>=9 (Alpha.mdai)" in described
 	assert "pillow<11 (Beta.mdai)" in described
 	assert "Ruff (Beta.mdai)" in described
-
-
-def test_prose_outside_the_gitignore_fence_is_not_an_ignore_line(
-	tmp_path: Path,
-) -> None:
-	_write_dependency(
-		tmp_path,
-		concept="Alpha",
-		packages=[],
-		ignore=["keep-me"],
-	)
-	path = tmp_path / "Alpha.mdai"
-	path.write_text(
-		path.read_text(encoding="utf-8") + "\nnot a pattern\n",
-		encoding="utf-8",
-	)
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	assert [git_ignore.lines for git_ignore in declarations.git_ignores] == [("keep-me",)]
-
-
-def test_keep_searchable_is_read_from_its_own_fence_under_git_ignore(tmp_path: Path) -> None:
-	_write_dependency(
-		tmp_path,
-		concept="Alpha",
-		packages=[],
-		ignore=["**/Artifacts/", ".env"],
-		keep_searchable=["**/Artifacts/"],
-	)
-	(git_ignore,) = install_dependencies_py_module.collect_declarations(tmp_path).git_ignores
-	assert git_ignore.lines == ("**/Artifacts/", ".env")
-	assert git_ignore.keep_searchable == ("**/Artifacts/",)
-	assert git_ignore.path == tmp_path / "Alpha.mdai"
-
-
-def test_each_concept_has_its_group_under_its_plain_name(tmp_path: Path) -> None:
-	_write_dependency(
-		tmp_path,
-		concept="Beta",
-		packages=[],
-		ignore=["beta-out/", "shared"],
-	)
-	_write_dependency(
-		tmp_path,
-		concept="Alpha",
-		packages=[],
-		ignore=["/Tended Codebases/", "*.alpha", "shared"],
-		keep_searchable=["/Tended Codebases/"],
-	)
-	_write_dependency(tmp_path, concept="Gamma", packages=[("croniter", "")])
-
-	files = install_dependencies_py_module._render_ignore_files(
-		install_dependencies_py_module.collect_declarations(tmp_path)
-	)
-
-	assert files[".gitignore"] == _with_header(
-		".gitignore",
-		groups="\n# Alpha\n/Tended Codebases/\n*.alpha\nshared\n\n# Beta\nbeta-out/\nshared\n",
-	)
-	assert files[".ignore"] == _with_header(".ignore", groups="\n# Alpha\n!/Tended Codebases/\n")
-
-
-def test_two_shared_files_of_one_concept_keep_a_single_group(monkeypatch) -> None:
-	def collect(hook):
-		if "Depends On" in hook:
-			return []
-		return [
-			{"concept": "Book", "path": path, "mdai_heading": "Keeps Files Out of Version Control",
-				"answer": f"```\n{line}\n```\n\n### Keep Searchable\n\n```\n{line}\n```"}
-			for path, line in [("Book.mdai", "shelf/"), ("Book Standard.mdai", "*.draft")]
-		]
-
-	import heading_hook_py_module
-
-	monkeypatch.setattr(heading_hook_py_module, "collect", collect)
-	declarations = install_dependencies_py_module.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
-	generated = install_dependencies_py_module._render_ignore_files(declarations)
-	assert generated[".gitignore"] == _with_header(".gitignore", groups="\n# Book\nshelf/\n*.draft\n")
-	assert generated[".ignore"] == _with_header(".ignore", groups="\n# Book\n!shelf/\n!*.draft\n")
-
-
-def test_writing_the_ignore_files_drops_each_line_no_declaration_holds(tmp_path: Path) -> None:
-	_write_dependency(tmp_path, concept="Alpha", packages=[], ignore=[".env", "/build/"])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	install_dependencies_py_module._write_ignore_files(tmp_path, declarations=declarations)
-	gitignore = tmp_path / ".gitignore"
-	gitignore.write_text(gitignore.read_text(encoding="utf-8") + "undeclared/\n", encoding="utf-8")
-	(tmp_path / ".ignore").unlink()
-	_write_dependency(tmp_path, concept="Alpha", packages=[], ignore=[".env"])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-
-	written = install_dependencies_py_module._write_ignore_files(tmp_path, declarations=declarations)
-
-	assert written == [".gitignore", ".ignore"]
-	files = install_dependencies_py_module._render_ignore_files(declarations)
-	assert gitignore.read_text(encoding="utf-8") == files[".gitignore"]
-	assert (tmp_path / ".ignore").read_text(encoding="utf-8") == files[".ignore"]
-	assert "/build/" not in files[".gitignore"].splitlines()
-
-
-def test_ignore_files_that_hold_the_declared_lines_are_left_as_they_are(tmp_path: Path) -> None:
-	_write_dependency(tmp_path, concept="Alpha", packages=[], ignore=[".env"])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	install_dependencies_py_module._write_ignore_files(tmp_path, declarations=declarations)
-	assert install_dependencies_py_module._write_ignore_files(tmp_path, declarations=declarations) == []
 
 
 def test_declared_line_round_trip() -> None:
@@ -349,22 +262,7 @@ def test_an_update_stops_before_losing_a_package_or_an_ignore_line(tmp_path: Pat
 	peer.unlink()
 	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
 	assert install_dependencies_py_module.requirement_tokens(declarations) == ["croniter"]
-	assert ".secret\n" in install_dependencies_py_module._render_ignore_files(declarations)[".gitignore"]
-
-
-def test_the_ignore_lines_of_the_grove_sit_under_its_own_name(tmp_path: Path) -> None:
-	_write_dependency(tmp_path, concept="Alpha", packages=[], ignore=[".env"])
-	_write_dependency(tmp_path, concept="Grove", packages=[], ignore=["/team-notes/"], keep_searchable=["/team-notes/"])
-
-	files = install_dependencies_py_module._render_ignore_files(
-		install_dependencies_py_module.collect_declarations(tmp_path)
-	)
-
-	assert files[".gitignore"] == _with_header(
-		".gitignore",
-		groups="\n# Alpha\n.env\n\n# Grove\n/team-notes/\n",
-	)
-	assert files[".ignore"] == _with_header(".ignore", groups="\n# Grove\n!/team-notes/\n")
+	assert ".secret\n" in version_control_py_module.ignore_files(tmp_path)[".gitignore"]
 
 
 def test_an_npm_package_of_the_grove_joins_package_json_and_two_ranges_name_both(tmp_path: Path) -> None:
@@ -560,6 +458,83 @@ def test_a_minimum_the_installer_cannot_replace_leaves_every_version_file_alone(
 	assert project.read_bytes() == text
 	assert not (tmp_path / ".python-version").exists()
 	assert not (tmp_path / ".nvmrc").exists()
+
+
+def test_an_update_cannot_drop_exclusions_still_addressed_to_the_previous_provider(tmp_path: Path, monkeypatch) -> None:
+	grove = tmp_path / "grove"
+	_write_dependency(grove, concept="Reader", packages=[], ignore=["*.draft"])
+	_with_launcher(grove)
+	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
+	local = grove / "Local/Notes.mdai"
+	local.parent.mkdir()
+	hook = "Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control"
+	body = f"## Keeps Files Out of Version Control\n\n`@{hook}`\n\n```\n.env\n```\n"
+	local.write_text("# Notes\n\n---\n\n" + body)
+	ignored = grove / ".gitignore"
+	ignored.write_text(".env\n")
+	vc = version_control_py_module
+	vc.commit_paths(["Local/Notes.mdai", ignored.name], message="Use the previous provider", root=grove)
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Local/Notes.mdai.*Version Control"):
+		install_dependencies_py_module.install(grove)
+	assert ignored.read_text() == ".env\n"
+	assert not (grove / ".ignore").exists()
+
+	# A prose mention of the old address asks for no exclusion.
+	local.write_text(f"# Notes\n\nThe old hook was `@{hook}`.\n")
+	vc.commit_paths(["Local/Notes.mdai"], message="Retire the declaration", root=grove)
+	assert install_dependencies_py_module.install(grove)["ignore_files_written"] == [".gitignore", ".ignore"]
+
+
+def test_an_install_protects_a_draft_then_repairs_and_rechecks_both_ignore_files(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+	deps = install_dependencies_py_module
+	vc = version_control_py_module
+	grove = tmp_path / "grove"
+	_write_dependency(grove, concept="Reader", packages=[], ignore=[".env", "drafts/"], keep_searchable=["drafts/"])
+	_with_launcher(grove)
+	monkeypatch.setattr(deps, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
+	ignored = grove / ".gitignore"
+	searchable = grove / ".ignore"
+	ignored.write_text("# Old exclusions\n")
+	searchable.write_text("# Old exceptions\n")
+	vc.commit_paths([ignored.name, searchable.name], message="Keep the old files", root=grove)
+
+	searchable.write_text("# Draft\n")
+	status, detail = vc.check_grove(root=grove, environ={})
+	assert status == "fail" and ".gitignore, .ignore" in detail
+	with pytest.raises(deps.InstallDependenciesError, match=r"\.ignore has uncommitted changes"):
+		deps.install(grove)
+	assert ignored.read_text() == "# Old exclusions\n"
+	assert searchable.read_text() == "# Draft\n"
+
+	searchable.write_text("# Old exceptions\n")
+	assert deps.install(grove)["ignore_files_written"] == [".gitignore", ".ignore"]
+	assert vc.check_grove(root=grove, environ={})[0] == "ok"
+	assert ".env" in ignored.read_text().splitlines()
+	assert "!drafts/" in searchable.read_text().splitlines()
+	assert deps.install(grove)["ignore_files_written"] == []
+
+
+def test_a_draft_saved_while_checking_packages_is_also_protected(tmp_path: Path, monkeypatch) -> None:
+	grove = tmp_path / "grove"
+	_write_dependency(grove, concept="Reader", packages=[], ignore=[".env"])
+	_with_launcher(grove)
+	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
+	vc = version_control_py_module
+	names = vc.write_ignore_files(grove, expected=vc.ignore_files(grove))
+	vc.commit_paths(names, message="Keep the exclusions", root=grove)
+	ignored = grove / ".gitignore"
+
+	def save_draft(root, **kwargs):
+		ignored.write_text("# Draft\n")
+
+	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", save_draft)
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match=r"\.gitignore has uncommitted"):
+		install_dependencies_py_module.install(grove)
+	assert ignored.read_text() == "# Draft\n"
 
 
 def test_an_install_never_mixes_a_new_minimum_into_an_authors_draft(
@@ -834,7 +809,7 @@ def test_recommendations_follow_the_artifact_without_changing_the_shared_copy(te
 
 	def refresh() -> set[str]:
 		declarations = deps.collect_declarations(test_grove)
-		assert not deps._stale_ignore_files(test_grove, declarations=declarations)
+		assert not version_control_py_module.stale_ignore_files(test_grove, expected=version_control_py_module.ignore_files(test_grove))
 		ids = [item.name for item in deps.declared_ide_extensions(declarations)]
 		assert deps._recommend(test_grove, extension_ids=ids, tracked=tracked) == path
 		assert (test_grove / path).read_text() == ide_py_module.recommended_extensions_text(ids)
@@ -896,7 +871,7 @@ def _as_cloned(root: Path) -> None:
 def _in_step(root: Path) -> None:
 	# Each file the install writes, as the declarations write it.
 	declarations = install_dependencies_py_module.collect_declarations(root)
-	for name, text in install_dependencies_py_module._render_ignore_files(declarations).items():
+	for name, text in version_control_py_module.ignore_files(root).items():
 		(root / name).write_text(text, encoding="utf-8")
 	_locks(root)
 	install_dependencies_py_module._write_version_files(
@@ -1231,7 +1206,7 @@ def test_only_the_author_resolves_and_only_the_requested_files(
 ) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=1,<2")])
 	_with_launcher(tmp_path)
-	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=2,<3")])
+	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=2,<3")], ignore=[])
 	manifest = tmp_path / "package.json"
 	manifest.write_text("draft\n")
 	previous = tmp_path / ".venv/bin/previous"

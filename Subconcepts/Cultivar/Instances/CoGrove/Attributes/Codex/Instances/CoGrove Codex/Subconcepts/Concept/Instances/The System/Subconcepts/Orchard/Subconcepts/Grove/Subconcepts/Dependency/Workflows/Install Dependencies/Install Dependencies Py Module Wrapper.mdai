@@ -12,7 +12,7 @@ import install_dependencies_py_module
 
 ## install
 
-Install the versions chosen by this call's commit under `@Install Dependencies - Lockfile` and `@Install Dependencies - Node Packages`. Refresh the launcher, the map under `@Ts Module - Resolver`, the ignore files, the version floors and `@IDE - Recommended Extensions` as set out in `@Install Dependencies`.
+Install the versions chosen by this call's commit under `@Install Dependencies - Lockfile` and `@Install Dependencies - Node Packages`. Refresh the launcher, the map under `@Ts Module - Resolver`, the files under `@Version Control - Ignore Files`, the version floors and `@IDE - Recommended Extensions` as set out in `@Install Dependencies`.
 
 Return `mode` (`lock`), `lockfile`, `venv`, `declared` and `npm_declared`. The lists `ignore_files_written` and `version_files_written` name the files changed. `recommended_extensions_written` says whether the recommendations changed. `package_json_written` is always false.
 
@@ -328,7 +328,7 @@ str
 
 ## collect_declarations
 
-Read `@Dependency - Provides a Heading Hook - Depends On` and `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control` in this `@Grove`. `@Dependency Py Module Wrapper - read_declarations` combines the answers only when every section can be read. `InstallDependenciesError` names each section that failed, each search that failed or the files left to move under `@Install Dependencies - Before Writing`.
+Read `@Dependency - Provides a Heading Hook - Depends On` in this `@Grove`. `@Dependency Py Module Wrapper - read_declarations` combines the answers only when every section can be read. `InstallDependenciesError` names each section that failed, each search that failed or the files left to move under `@Install Dependencies - Before Writing`.
 
 ### Use
 
@@ -361,8 +361,6 @@ Declarations
 ## Declarations
 
 Each of `packages` and `npm_packages` gives the `name`, `specifier` and `path` of each declaration, with an empty `specifier` for any version. Each of `commands` gives the `name`, `floor` as a tuple of numbers and `path`. Each of `ide_extensions` gives the `name` and `path`. These paths are strings relative to the `@Grove`.
-
-Each of `git_ignores` gives the shared `concept`, full `path`, `lines` and `keep_searchable` of one section under `@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`.
 
 ---
 

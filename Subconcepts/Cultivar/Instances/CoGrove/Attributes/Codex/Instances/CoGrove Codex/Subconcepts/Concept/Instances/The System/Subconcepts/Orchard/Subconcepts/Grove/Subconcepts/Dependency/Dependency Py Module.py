@@ -31,6 +31,12 @@ def _key(title: str) -> str:
 	return CONCEPT_REFERENCE_RE.sub(r"\1", title).strip().casefold()
 
 
+class DeclarationError(ValueError):
+	def __init__(self, failures: list[heading_hook_py_module.Response]) -> None:
+		self.failures = failures
+		super().__init__(" | ".join(_problem(response) for response in failures))
+
+
 def read_declarations[Result](
 	root: Path, *, before: list[heading_hook_py_module.Hook], combine: Callable[[list], Result]
 ) -> Result:
@@ -42,7 +48,7 @@ def read_declarations[Result](
 	if report.error is not None:
 		raise ValueError(report.error)
 	if not report.ok:
-		raise ValueError(" | ".join(_problem(response) for response in report.before if response.status == "fail"))
+		raise DeclarationError([response for response in report.before if response.status == "fail"])
 	return report.result
 
 

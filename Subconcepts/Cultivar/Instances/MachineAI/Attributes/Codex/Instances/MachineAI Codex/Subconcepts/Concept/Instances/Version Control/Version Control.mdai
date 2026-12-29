@@ -60,6 +60,34 @@ A file a `@Version Control Repository` leaves out of its history on purpose. Ano
 
 ---
 
+## Provides a `@Heading Hook`
+
+### Keeps Files Out of Version Control
+
+On the shared file that needs an exclusion, give a fenced block of gitignore lines. An optional H3 named Keep Searchable holds a fence with the lines from that block that search should still reach, written without `!`. An exclusion for one machine belongs where `@Git - Configuration` says to put it.
+
+Before checking or writing the ignore files, collect every section. An unreadable section, a line under Keep Searchable missing from its own first fence or a section on an `@Artifact` fails this read. Report each failed section. A failed search also stops the read. Never build the files from a partial list.
+
+---
+
+## Ignore Files
+
+Group the lines of each shared `@Concept` under its plain name in `.gitignore`. In `.ignore` give each line of Keep Searchable a leading `!` so ripgrep and the `@IDE` still search those paths.
+
+Compare the lines of both files with what the declarations require. On a repair requested by `@Install Dependencies - Before Writing`, write each missing or different file whole, then compare again. Leave a file that already agrees untouched.
+
+---
+
+## Checks Its Requirements
+
+`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
+
+### ignore files (fail on error)
+
+Read the declarations and compare both files without writing. Correct a bad declaration on the file that supplied it. To refresh the files, run `pycli install_dependencies_py_script` in the author's `@Grove` and commit the result.
+
+---
+
 ## Uncommitted
 
 Work that has yet to enter the history, including changes and deletions of `## Tracked` files and new files outside `## Ignored`. A caller can ask which paths hold such work.
@@ -101,3 +129,27 @@ Follow `@Grove Version Control Standard - Access Control` in a `@Grove`. When a 
 ## Reach
 
 `@Git - Configuration` identifies the entries outside this folder.
+
+---
+
+## Assets Table
+
+### Gitignore
+
+#### Path
+
+`/.gitignore`
+
+#### Description
+
+Written whole by `## Ignore Files`.
+
+### Ignore
+
+#### Path
+
+`/.ignore`
+
+#### Description
+
+Written whole by `## Ignore Files`. ripgrep and the search of the `@IDE` read it beside `.gitignore`, and each `!` line keeps a path that `@Version Control` ignores searchable.

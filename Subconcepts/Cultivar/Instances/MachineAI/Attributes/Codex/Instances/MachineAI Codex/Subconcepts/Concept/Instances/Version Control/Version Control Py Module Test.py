@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
+import heading_hook_py_module
 import version_control_branch_py_module
 import version_control_py_module
 import version_control_remote_py_module
@@ -20,6 +21,150 @@ import version_control_remote_py_module
 # ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
+
+def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
+	def answers(hook):
+		return [{"concept": "Secret", "path": "Subconcepts/Cultivar/Instances/Book/Artifacts/Secret/Secret.mdai",
+			"mdai_heading": "Keeps Files Out of Version Control", "answer": "```\n*.secret\n```"}]
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", answers)
+	with pytest.raises(ValueError, match="private"):
+		version_control_py_module.ignore_files(py_bootstrap.GROVE_FOLDER_ROOT)
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_prose_outside_the_gitignore_fence_is_not_an_ignore_line(
+	tmp_path: Path,
+) -> None:
+	_exclude(
+		tmp_path,
+		concept="Alpha",
+		ignore=["keep-me"],
+	)
+	path = tmp_path / "Alpha.mdai"
+	path.write_text(
+		path.read_text(encoding="utf-8") + "\nnot a pattern\n",
+		encoding="utf-8",
+	)
+	assert version_control_py_module.ignore_files(tmp_path)[".gitignore"] == _with_header(
+		".gitignore", groups="\n# Alpha\nkeep-me\n",
+	)
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_keep_searchable_is_read_from_its_own_fence_under_git_ignore(tmp_path: Path) -> None:
+	_exclude(
+		tmp_path,
+		concept="Alpha",
+		ignore=["**/Artifacts/", ".env"],
+		keep_searchable=["**/Artifacts/"],
+	)
+	files = version_control_py_module.ignore_files(tmp_path)
+	assert files[".gitignore"] == _with_header(".gitignore", groups="\n# Alpha\n**/Artifacts/\n.env\n")
+	assert files[".ignore"] == _with_header(".ignore", groups="\n# Alpha\n!**/Artifacts/\n")
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_each_concept_has_its_group_under_its_plain_name(tmp_path: Path) -> None:
+	_exclude(
+		tmp_path,
+		concept="Beta",
+		ignore=["beta-out/", "shared"],
+	)
+	_exclude(
+		tmp_path,
+		concept="Alpha",
+		ignore=["/Tended Codebases/", "*.alpha", "shared"],
+		keep_searchable=["/Tended Codebases/"],
+	)
+	(tmp_path / "Gamma.mdai").write_text("# Gamma\n")
+
+	files = version_control_py_module.ignore_files(tmp_path)
+
+	assert files[".gitignore"] == _with_header(
+		".gitignore",
+		groups="\n# Alpha\n/Tended Codebases/\n*.alpha\nshared\n\n# Beta\nbeta-out/\nshared\n",
+	)
+	assert files[".ignore"] == _with_header(".ignore", groups="\n# Alpha\n!/Tended Codebases/\n")
+
+
+def test_two_shared_files_of_one_concept_keep_a_single_group(monkeypatch) -> None:
+	def collect(hook):
+		return [
+			{"concept": "Book", "path": path, "mdai_heading": "Keeps Files Out of Version Control",
+				"answer": f"```\n{line}\n```\n\n### Keep Searchable\n\n```\n{line}\n```"}
+			for path, line in [("Book.mdai", "shelf/"), ("Book Standard.mdai", "*.draft")]
+		]
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", collect)
+	generated = version_control_py_module.ignore_files(py_bootstrap.GROVE_FOLDER_ROOT)
+	assert generated[".gitignore"] == _with_header(".gitignore", groups="\n# Book\nshelf/\n*.draft\n")
+	assert generated[".ignore"] == _with_header(".ignore", groups="\n# Book\n!shelf/\n!*.draft\n")
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_writing_the_ignore_files_drops_each_line_no_declaration_holds(tmp_path: Path) -> None:
+	_exclude(tmp_path, concept="Alpha", ignore=[".env", "/build/"])
+	files = version_control_py_module.ignore_files(tmp_path)
+	version_control_py_module.write_ignore_files(tmp_path, expected=files)
+	gitignore = tmp_path / ".gitignore"
+	gitignore.write_text(gitignore.read_text(encoding="utf-8") + "undeclared/\n", encoding="utf-8")
+	(tmp_path / ".ignore").unlink()
+	_exclude(tmp_path, concept="Alpha", ignore=[".env"])
+	files = version_control_py_module.ignore_files(tmp_path)
+
+	written = version_control_py_module.write_ignore_files(tmp_path, expected=files)
+
+	assert written == [".gitignore", ".ignore"]
+	assert gitignore.read_text(encoding="utf-8") == files[".gitignore"]
+	assert (tmp_path / ".ignore").read_text(encoding="utf-8") == files[".ignore"]
+	assert "/build/" not in files[".gitignore"].splitlines()
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_ignore_files_that_hold_the_declared_lines_are_left_as_they_are(tmp_path: Path) -> None:
+	_exclude(tmp_path, concept="Alpha", ignore=[".env"])
+	files = version_control_py_module.ignore_files(tmp_path)
+	version_control_py_module.write_ignore_files(tmp_path, expected=files)
+	crlf = files[".gitignore"].replace("\n", "\r\n").encode("utf-8")
+	(tmp_path / ".gitignore").write_bytes(crlf)
+	assert version_control_py_module.write_ignore_files(tmp_path, expected=files) == []
+	assert (tmp_path / ".gitignore").read_bytes() == crlf
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_the_ignore_lines_of_the_grove_sit_under_its_own_name(tmp_path: Path) -> None:
+	_exclude(tmp_path, concept="Alpha", ignore=[".env"])
+	_exclude(tmp_path, concept="Grove", ignore=["/team-notes/"], keep_searchable=["/team-notes/"])
+
+	files = version_control_py_module.ignore_files(tmp_path)
+
+	assert files[".gitignore"] == _with_header(
+		".gitignore",
+		groups="\n# Alpha\n.env\n\n# Grove\n/team-notes/\n",
+	)
+	assert files[".ignore"] == _with_header(".ignore", groups="\n# Grove\n!/team-notes/\n")
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_both_files_are_checked_before_writing_either(tmp_path: Path) -> None:
+	files = version_control_py_module.ignore_files(tmp_path)
+	target = tmp_path / "unrelated"
+	target.write_text("draft\n")
+	(tmp_path / ".ignore").symlink_to(target)
+	with pytest.raises(ValueError, match=r"\.ignore must be a regular file"):
+		version_control_py_module.write_ignore_files(tmp_path, expected=files)
+	assert target.read_text() == "draft\n"
+	assert not (tmp_path / ".gitignore").exists()
+
+
+@pytest.mark.usefixtures("dependency_sections")
+def test_the_same_comparison_verifies_the_repair(tmp_path: Path, monkeypatch) -> None:
+	files = version_control_py_module.ignore_files(tmp_path)
+	monkeypatch.setattr(Path, "write_text", lambda *args, **kwargs: 0)
+	with pytest.raises(ValueError, match=r"After writing, \.gitignore, \.ignore"):
+		version_control_py_module.write_ignore_files(tmp_path, expected=files)
+
 
 def test_files_at_reads_one_committed_tree(grove: Path) -> None:
 	name = "line\nbreak"
@@ -373,3 +518,25 @@ def _merge_theirs(root: Path) -> None:
 		["git", "-C", str(root), "merge", "theirs"], capture_output=True, text=True
 	)
 	assert result.returncode == 1, result.stderr
+
+
+def _exclude(root: Path, *, concept: str, ignore: list[str], keep_searchable: list[str] | None = None) -> None:
+	lines = [f"# {concept}", "", "---", "", "## Keeps Files Out of Version Control", "", "```", *ignore, "```", ""]
+	if keep_searchable is not None:
+		lines.extend(["### Keep Searchable", "", "```", *keep_searchable, "```", ""])
+	(root / f"{concept}.mdai").write_text("\n".join(lines), encoding="utf-8")
+
+
+# The text of an ignore file: the lines it opens on, then `groups`.
+def _with_header(name: str, *, groups: str) -> str:
+	headers = {
+		".gitignore": (
+			"# pycli install_dependencies_py_script writes this file whole from Keeps Files Out of Version Control on shared files.",
+			"# An ignore line of your own goes in .git/info/exclude.",
+		),
+		".ignore": (
+			"# pycli install_dependencies_py_script writes this file whole from Keep Searchable on shared files.",
+			"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
+		),
+	}
+	return "\n".join(headers[name]) + "\n" + groups

@@ -126,7 +126,7 @@ An `@AI Chat` opened at the `@Orchard` root or in a `@Folder` that no longer hol
 
 ## Keeps Files Out of Version Control
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
 
 ```
 .claude/settings.local.json

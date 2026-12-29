@@ -116,7 +116,7 @@ What others may do with this `@Grove`, as its owner chose under `## License`.
 
 ## Keeps Files Out of Version Control
 
-`@Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
 
 ```
 .cache/
