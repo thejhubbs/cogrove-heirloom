@@ -48,6 +48,8 @@ Names, sections and groups all read the files at `#### commit` together with the
 
 The bundle puts `warnings` first when there is anything to act on, one line for each problem, and `files` last. An empty or unreadable Autoload list gives a warning. A failed reading names its line in `warnings` and leaves the other readings in `files`. A repeated entry leaves the first reading in place.
 
+The bundle reads `orchard` and `folder` independently. If either reading fails, a warning names the problem and the other reading still runs.
+
 #### commit
 
 The last commit in this `@Grove` when preparation began. It supplies the Autoload list, the shared files and the harness section.

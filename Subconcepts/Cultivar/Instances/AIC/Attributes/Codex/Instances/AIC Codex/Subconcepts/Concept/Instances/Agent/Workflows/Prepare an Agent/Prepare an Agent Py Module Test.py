@@ -20,6 +20,7 @@ import py_lib_py_module
 import start_a_session_py_module
 import system_probe_py_module
 import user_profile_py_module
+import version_control_branch_py_module
 import version_control_py_module
 import version_control_repository_py_module
 
@@ -260,6 +261,50 @@ def test_an_agent_in_a_trial_is_told_its_kind(grove: Path, monkeypatch) -> None:
 # ---------------------------------------------------------------------------
 # Integration Tests
 # ---------------------------------------------------------------------------
+
+def test_the_orchard_and_folder_can_fail_independently(tmp_path: Path, open_test_grove, monkeypatch) -> None:
+	def no_branch():
+		raise RuntimeError("branch unavailable")
+
+	def no_place():
+		raise RuntimeError("place unavailable")
+
+	orchard = tmp_path / "Bakery"
+	orchard_py_module.heirloom_folder(orchard).mkdir(parents=True)
+	with open_test_grove(orchard_py_module.groves_folder(orchard)) as root:
+		_set_readings(root, lines=["`@Agent Standard`"])
+		orchard_py_module.promise_facet_path(orchard).write_text("The bakery.", encoding="utf-8")
+		orchard_py_module.charter_path(orchard).write_text("Try recipes here.", encoding="utf-8")
+		_commit_orchard(orchard)
+		env = {"CODEX_THREAD_ID": "live"}
+
+		with monkeypatch.context() as patch:
+			patch.setattr(version_control_branch_py_module, "current_version_control_branch", no_branch)
+			report = prepare_an_agent_py_module.prepare_an_agent(environ=env)
+		assert "folder" not in report
+		assert report["orchard"] == {"place": "inside_groves", "path": str(orchard.resolve()), "name": "Bakery"}
+		assert report["files"]["Bakery"] == "The bakery."
+		assert report["files"]["Bakery Charter"] == "Try recipes here."
+		assert len(report["warnings"]) == 1 and "branch unavailable" in report["warnings"][0]
+
+		with monkeypatch.context() as patch:
+			patch.setattr(orchard_py_module, "orchard_place", no_place)
+			report = prepare_an_agent_py_module.prepare_an_agent(environ=env)
+		assert "orchard" not in report
+		assert report["folder"]["path"] == str(root)
+		assert set(report["files"]) == {"Agent Standard", "Codex Harness - At Startup"}
+		assert len(report["warnings"]) == 1 and "place unavailable" in report["warnings"][0]
+		assert "Orchard" in report["warnings"][0]
+
+		with monkeypatch.context() as patch:
+			patch.setattr(version_control_branch_py_module, "current_version_control_branch", no_branch)
+			patch.setattr(orchard_py_module, "orchard_place", no_place)
+			both = prepare_an_agent_py_module.prepare_an_agent(environ=env)
+		assert both["files"] == report["files"]
+		assert len(both["warnings"]) == 2
+		assert any("branch unavailable" in warning for warning in both["warnings"])
+		assert any("place unavailable" in warning for warning in both["warnings"])
+
 
 def test_the_profile_reaches_every_reader_only_when_committed(test_grove: Path) -> None:
 	_keep_named_readings(test_grove)
@@ -667,5 +712,6 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def _folder() -> tuple[dict, list[str]]:
 	payload: dict = {"files": {}}
 	warnings: list[str] = []
+	prepare_an_agent_py_module._bundle_orchard(payload, warnings=warnings)
 	prepare_an_agent_py_module._bundle_folder(payload, warnings=warnings)
 	return payload, warnings

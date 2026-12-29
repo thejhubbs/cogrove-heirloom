@@ -59,7 +59,7 @@ def test_only_the_home_is_created(home: Path, channel: str, monkeypatch: pytest.
 		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", copy)
 		payload = {"files": {}}
 		warnings = []
-		prepare_an_agent_py_module._bundle_folder(payload, warnings=warnings)
+		prepare_an_agent_py_module._bundle_orchard(payload, warnings=warnings)
 		assert warnings == []
 		assert payload["orchard"]["place"] == role
 		assert payload["files"]["Robin's Workshop"].startswith("# Robin's Workshop\n")

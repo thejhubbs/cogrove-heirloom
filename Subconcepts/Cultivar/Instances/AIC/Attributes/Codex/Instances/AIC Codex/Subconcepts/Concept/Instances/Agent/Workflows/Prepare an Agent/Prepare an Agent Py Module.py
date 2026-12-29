@@ -57,26 +57,34 @@ def _bundle_named_file(path: Path, *, source: CommittedFiles, files: _BundleFile
 		files[path.stem] = text
 
 
+def _bundle_orchard(payload: dict, *, warnings: list[str]) -> None:
+	try:
+		place, orchard = orchard_py_module.orchard_place()
+	except Exception as exc:
+		warnings.append(f"Could not determine the `@Orchard - Place` of this `@Grove`. {_said(exc)}")
+		return
+	payload["orchard"] = {"place": place, "path": None if orchard is None else str(orchard)}
+	if orchard is None:
+		return
+	promise_facet = orchard_py_module.promise_facet_path(orchard)
+	payload["orchard"]["name"] = promise_facet.stem
+	try:
+		source = CommittedFiles(root=orchard)
+	except (OSError, RuntimeError, ValueError) as exc:
+		warnings.append(f"Reading the last commit of {orchard} failed: {_said(exc)}")
+		return
+	for path in (promise_facet, orchard_py_module.charter_path(orchard)):
+		_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
+
+
 def _bundle_folder(payload: dict, *, warnings: list[str]) -> None:
 	try:
 		version_control_branch = version_control_branch_py_module.current_version_control_branch()
 		primary = py_lib_py_module.primary_grove_folder() if py_lib_py_module.is_work_grove() else None
-		place, orchard = orchard_py_module.orchard_place()
 	except Exception as exc:
 		warnings.append(f"Reading which folder this is failed: {_said(exc)}")
 		return
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	payload["orchard"] = {"place": place, "path": None if orchard is None else str(orchard)}
-	if orchard is not None:
-		promise_facet = orchard_py_module.promise_facet_path(orchard)
-		payload["orchard"]["name"] = promise_facet.stem
-		try:
-			source = CommittedFiles(root=orchard)
-		except RuntimeError as exc:
-			warnings.append(f"Reading the last commit of {orchard} failed: {_said(exc)}")
-		else:
-			for path in (promise_facet, orchard_py_module.charter_path(orchard)):
-				_bundle_named_file(path, source=source, files=payload[_FILES], warnings=warnings)
 	if primary is not None:
 		payload["folder"] = {
 			"kind": _kind_of(version_control_branch),
@@ -198,6 +206,7 @@ def prepare_an_agent(*, environ: Mapping[str, str] | None = None) -> dict:
 	with py_lib_py_module.one_commit() as source:
 		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source, warnings=warnings)}
 		_bundle_harness(bundle[_FILES], source=source, environ=os.environ if environ is None else environ, warnings=warnings)
+	_bundle_orchard(bundle, warnings=warnings)
 	_bundle_folder(bundle, warnings=warnings)
 	if warnings:
 		bundle[_WARNINGS] = warnings
