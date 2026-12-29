@@ -14,6 +14,8 @@ It takes a new conversation to find out what the story does for someone who miss
 
 ## What to Keep in an `@Executable Test`
 
+In `@Tension Narrative - An Hour Late - Still a Cake Short`, the time on the receipt lets a reader recognize the birthday cake before the reviewer traces the sale back to the order. A test of the weekly total could move the sale from 12:12 to 12:13 and still catch the missing cake. Move the sale to Tuesday and even the faulty report counts it.
+
 At the end of `@Narrative Narrative`, the writer repeats a search for every `@Narrative` in the `@Grove`. What would a search by name get wrong?
 
 A search for the word “Narrative” would turn up `@Narrative Standard` as well. A search for yesterday's titles would miss `@Narrative Narrative`.
@@ -26,7 +28,7 @@ An `@Executable Test` of the search by `@Facet` can start with the files already
 
 A reviewer can make almost any failure sound likely by starting the story a moment before it happens. An `@Agent` can even put together two things that never happen at the same time. Go back far enough to see what would bring the circumstances together. How often would someone going about their work get that far?
 
-Two `@Grove`s can run their backups at the same time every night. How does a second `@Agent` come to be setting up a backup under the same account before the first `@Agent` has finished? A story about waking up to a missing backup can make the loss painfully clear and still leave that question open.
+Two `@Grove`s can run their backups at the same time every night. What would bring two `@Agent`s to change the timers on the same account at once? A story about waking up to a missing backup can make the loss painfully clear and still leave that question open.
 
 In `@Tend the Tensions Tick Narrative - The Spare Computer - The Nineteenth Link`, what brings a second writer to the work before the first has finished? The spare computer starts another `@Agent` every twenty minutes. How long does it take to try the rename?
 
