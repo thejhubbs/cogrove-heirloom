@@ -195,7 +195,7 @@ def _on(monkeypatch, *, platform: str, kernel: str, release: dict[str, str]) -> 
 	monkeypatch.setattr(operating_system_py_module, "release_fields", lambda: release)
 
 
-# The same detection records serve the session and each feature.
+# The same detection records serve installation and each feature.
 def test_linux_cannot_select_a_family_with_no_matching_record(monkeypatch) -> None:
 	monkeypatch.setattr(operating_system_py_module, "system_records", lambda: [_record("Unix OS")])
 	_on(monkeypatch, platform="linux", kernel="6.8.0-generic", release={"ID": "debian"})

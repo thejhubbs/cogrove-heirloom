@@ -1,6 +1,5 @@
 import json
 import subprocess
-from functools import partial
 from pathlib import Path
 
 import pytest
@@ -52,90 +51,45 @@ def test_each_call_gets_a_file_of_its_own(tmp_path: Path, monkeypatch: pytest.Mo
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
-def test_match(test_grove: Path, monkeypatch, tmp_path) -> None:
-	payload = _prepare(monkeypatch=monkeypatch, tmp_path=tmp_path, environ=_IN_HARNESS)
-	# Only the running harness contributes instructions, even when several are supported.
-	harness, *others = harnesses.supported_instances().values()
+def test_only_the_running_harness_contributes_instructions(test_grove: Path) -> None:
+	_fill_profile(test_grove)
+	payload = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+	harnesses_here = harnesses.supported_instances()
+	harness = harnesses_here.pop("Codex Harness")
 	parts = _parts_of(harness, payload=payload)
 	assert list(parts) == [f"{harness.stem} - At Startup"]
 	part = next(iter(parts.values()))
 	assert part.startswith("## At Startup\n")
 	assert part in harness.read_text(encoding="utf-8")
 	assert harness.stem not in payload["files"]
-	assert all(not _parts_of(other, payload=payload) for other in others)
+	assert all(not _parts_of(other, payload=payload) for other in harnesses_here.values())
 	assert payload["files"]["User Profile Artifact"] == "notes"
 	assert payload["files"]["Grove Version Control Digest"]
 	assert payload["files"][_TENETS] and payload["files"][_CULTIVARS] and payload["files"][_ROUTERS]
+	assert "operating_systems" not in payload
 	assert "warnings" not in payload
 
 
-def test_an_agent_under_wsl_is_told_its_system_and_each_base(prepare) -> None:
-	payload = prepare(
-		environ=_IN_HARNESS,
-		platform="linux",
-		release={"ID": "ubuntu"},
-		kernel="6.18.58.1-microsoft-standard-WSL2",
-	)
-	assert sorted(payload["operating_systems"]) == ["Ubuntu OS", "Unix OS", "WSL OS"]
-	assert "WSL OS" not in payload["files"]
-	assert "warnings" not in payload
-
-
-def test_an_agent_on_ubuntu_alone_is_told_it_and_no_wsl(prepare) -> None:
-	payload = prepare(
-		environ=_IN_HARNESS,
-		platform="linux",
-		release={"ID": "ubuntu"},
-	)
-	assert payload["operating_systems"] == ["Ubuntu OS", "Unix OS"]
-	assert "warnings" not in payload
-
-
-def test_an_agent_on_windows_is_told_windows_with_no_warning(prepare) -> None:
-	payload = prepare(environ=_IN_HARNESS)
-	assert payload["operating_systems"] == ["Windows OS"]
-	assert "warnings" not in payload
-
-
-@pytest.mark.parametrize("release", [{"ID": "debian"}, {"ID": "fedora"}, {}])
-def test_an_agent_on_linux_with_no_more_specific_match_is_told_unix(prepare, release) -> None:
-	payload = prepare(
-		environ=_IN_HARNESS,
-		platform="linux",
-		release=release,
-	)
-	assert payload["operating_systems"] == ["Unix OS"]
-	assert "warnings" not in payload
-
-
-def test_a_system_with_no_instance_is_a_warning(prepare) -> None:
-	payload = prepare(
-		environ=_IN_HARNESS,
-		platform="unknown",
-	)
-	assert payload["operating_systems"] == []
-	assert payload["warnings"] == ["no `@Operating System` `@Instance` matches this `@Machine`"]
-
-
-def test_no_match(prepare) -> None:
-	payload = prepare(environ={})
+def test_no_match(test_grove: Path) -> None:
+	_keep_named_readings(test_grove)
+	_fill_profile(test_grove)
+	payload = prepare_an_agent_py_module.prepare_an_agent(environ={})
 	assert all(not _parts_of(path, payload=payload) for path in harnesses.supported_instances().values())
 	assert payload["files"]["Grove Version Control Digest"]
 	assert payload["warnings"] == [prepare_an_agent_py_module.harness_detection.not_detected_warning()]
 
 
-def test_no_profile(prepare) -> None:
-	payload = prepare(
-		environ=_IN_HARNESS,
-		profile=None,
-	)
-	assert _parts_of(next(iter(harnesses.supported_instances().values())), payload=payload)
+def test_no_profile(test_grove: Path) -> None:
+	_keep_named_readings(test_grove)
+	payload = prepare_an_agent_py_module.prepare_an_agent(environ={"CODEX_THREAD_ID": "live"})
+	assert payload["files"]["Codex Harness - At Startup"]
 	assert "User Profile Artifact" not in payload["files"]
 	assert any("`@User Profile Artifact`" in warning and "Autoload" in warning for warning in payload["warnings"])
 
 
-def test_what_is_acted_on_is_written_before_the_files(prepare) -> None:
-	payload = prepare(environ={})
+def test_what_is_acted_on_is_written_before_the_files(test_grove: Path) -> None:
+	_keep_named_readings(test_grove)
+	payload = prepare_an_agent_py_module.prepare_an_agent(environ={})
 	assert list(payload)[0] == "warnings"
 	assert list(payload)[-1] == "files"
 
@@ -616,9 +570,6 @@ def test_the_autoload_list_and_harness_section_come_from_the_same_commit(test_gr
 # Staging
 # ---------------------------------------------------------------------------
 
-_IN_HARNESS = {"IN_THE_HARNESS": "1"}
-
-
 _TENETS = '--facet promise_facet --concept-kind instance --parent-concept "AI Worldview Tenet" --read definition'
 _CULTIVARS = "--facet promise_facet --concept-kind instance --parent-concept Cultivar --read definition"
 _ROUTERS = "--facet router --read text"
@@ -635,19 +586,6 @@ def _keep_named_readings(root: Path) -> None:
 	readings.set_mdai_heading_body(lines)
 	doc.write()
 	version_control_py_module.commit_paths([wrapper.relative_to(root).as_posix()], message="Read named files only")
-
-
-@pytest.fixture(scope="module")
-def named_readings(open_test_grove, tmp_path_factory) -> Path:
-	with open_test_grove(tmp_path_factory.mktemp("readings")) as root:
-		_keep_named_readings(root)
-		return root
-
-
-@pytest.fixture
-def prepare(named_readings: Path, monkeypatch, tmp_path):
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", named_readings)
-	return partial(_prepare, monkeypatch=monkeypatch, tmp_path=tmp_path)
 
 
 def _set_readings(root: Path, *, lines: list[str]) -> None:
@@ -670,25 +608,10 @@ def _prepare_file(root: Path, *, capsys) -> Path:
 	return root / json.loads(capsys.readouterr().out)["bundle_path"]
 
 
-def _prepare(*, monkeypatch, tmp_path, environ, profile="notes", platform="win32", release=None, kernel=""):
-	folder = tmp_path / "profile"
-	if not folder.exists():
-		folder.mkdir()
-		_run("init", "-q", root=folder)
-	if profile is not None:
-		path = user_profile_py_module.profile_path(root=folder)
-		path.parent.mkdir(parents=True, exist_ok=True)
-		path.write_text(profile, encoding="utf-8")
-		artifact_history_py_module.commit_paths([path.relative_to(folder).as_posix()], message="Profile", root=folder)
-	read = artifact_history_py_module.snapshot
-	monkeypatch.setattr(artifact_history_py_module, "snapshot", lambda *, root=None, commit=None: read(root=folder, commit=commit))
-	monkeypatch.setattr(prepare_an_agent_py_module, "_bundle_folder", lambda payload, *, warnings: None)
-	monkeypatch.setattr(
-		prepare_an_agent_py_module.harness_detection,
-		"detected_instance",
-		lambda environ: next(iter(harnesses.supported_instances().values())) if environ == _IN_HARNESS else None,
-	)
-	return prepare_an_agent_py_module.prepare_an_agent(environ=environ, platform=platform, release=release or {}, kernel=kernel)
+def _fill_profile(root: Path) -> None:
+	rel = user_profile_py_module.profile_path(root=root).relative_to(root).as_posix()
+	_write(root, rel=rel, text="notes")
+	artifact_history_py_module.commit_paths([rel], message="Set preferences", root=root)
 
 
 def _parts_of(path: Path, *, payload: dict) -> dict[str, str]:

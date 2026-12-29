@@ -1,7 +1,6 @@
 import json
 import os
 import re
-import sys
 import tempfile
 from collections.abc import Mapping
 from functools import cached_property
@@ -14,7 +13,6 @@ import coding_agent_harness_detection_py_module as harness_detection
 import concept_reference_py_module
 import grove_version_control_py_module
 from mdai_file_py_module import MdaiError, MdaiFile
-import operating_system_py_module
 import orchard_py_module
 import py_lib_py_module
 import system_probe_py_module
@@ -194,47 +192,12 @@ def _bundle_harness(
 		warnings.append(f"Reading the instructions for the current `@Coding Agent Harness` failed: {_said(exc)}")
 
 
-def _name_systems(
-	payload: dict,
-	*,
-	environ: Mapping[str, str],
-	platform: str,
-	release: Mapping[str, str],
-	kernel: str,
-	warnings: list[str],
-) -> None:
-	carried, problems = operating_system_py_module.resolve_systems(
-		operating_system_py_module.system_records(),
-		environ=environ,
-		platform=platform,
-		release=release,
-		kernel=kernel,
-	)
-	payload["operating_systems"] = [record.name for record in carried]
-	warnings.extend(problems)
-
-
 @artifact_history_py_module.one_snapshot()
-def prepare_an_agent(
-	*,
-	environ: Mapping[str, str] | None = None,
-	platform: str | None = None,
-	release: Mapping[str, str] | None = None,
-	kernel: str | None = None,
-) -> dict:
-	env: Mapping[str, str] = os.environ if environ is None else environ
+def prepare_an_agent(*, environ: Mapping[str, str] | None = None) -> dict:
 	warnings: list[str] = []
 	with py_lib_py_module.one_commit() as source:
 		bundle: dict = {"commit": source.commit, _FILES: _bundled_files(source, warnings=warnings)}
-		_bundle_harness(bundle[_FILES], source=source, environ=env, warnings=warnings)
-		_name_systems(
-			bundle,
-			environ=env,
-			platform=sys.platform if platform is None else platform,
-			release=operating_system_py_module.release_fields() if release is None else release,
-			kernel=operating_system_py_module.kernel_release() if kernel is None else kernel,
-			warnings=warnings,
-		)
+		_bundle_harness(bundle[_FILES], source=source, environ=os.environ if environ is None else environ, warnings=warnings)
 	_bundle_folder(bundle, warnings=warnings)
 	if warnings:
 		bundle[_WARNINGS] = warnings
