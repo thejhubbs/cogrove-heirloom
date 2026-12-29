@@ -26,15 +26,28 @@ The move can begin before we choose a final command or convert all seven built-i
 
 ---
 
+## Where the investigation started
+
+`@Saying No Counts as Use` led to this rewrite. An owner declined scheduled work. Naming `@GroveCron` in the answer made the `@Quality Gate` ask `@AIC` to declare that it used the scheduler. What does a file oblige us to supply when it names a peer, chooses a service or asks for an installation?
+
+`@How Far Does One Pass Go - The Collision - A Suggestion Became a Rule` follows an earlier attempt to settle that same refusal by changing `@Cultivar - Uses`. Bring back the cases any proposed rule would change so another reader can challenge its reach.
+
+---
+
 ## Where to start
 
-`@The User` wants to start with what is clear and reconsider the next change after each trial.
+Take up `@How Far Does a Broken Dependency Reach` first (CAG-06). An unreadable ignore rule prevented `@GroveCron Status` from running. Find which work actually needs the missing information. Bring that distinction back here before deciding how the providers work together.
 
-### CAG-06 · Report one broken rule once
+Then follow the ignore files through a repair (CAG-01 and DEP-01). Try the same approach with an editor extension (CAG-08). What evidence tells the provider its work is done? Use what those trials reveal to decide whether applicability (CAG-03 and CAG-04) and interrupted installation (CAG-07) each need a child of their own.
 
-In a trial at `9931e584`, adding one `Keeps Files Out of Version Control` answer without a code fence made `commands`, `venv` and `node modules` all report failure. Neither package verification ran. All three checks in `@Check a Grove Py Module` call `collect_declarations` in `@Install Dependencies Py Module`, which reads the ignore rules too.
+### Bring related work into each trial
 
-In `@Check a Grove Py Module Test`, have `collect` in `@Heading Hook Py Module` return one extra malformed answer. Aim for one finding at the offending file. Introduce a package problem alongside it and verify that the package check still finds it. Keep the installer's protection against writing from incomplete declarations.
+`@The User` wants to bring deferred work into this investigation wherever the rewrite can help resolve it. When a decision here bears on one of these cases, take up that part of the linked card in the same pass. Carry back what the trial settled and reconsider the grounds for waiting on the rest.
+
+- **Who asks?** `@What a Grove Can Carry Directly` points to requests on the application itself. In `@Install Dependencies Py Module Test`, `test_only_resolution_reads_a_new_shared_declaration` puts the same request on the application, its `@Grove Charter` or a file in a `@Cultivar`. Each must reach its provider.
+- **Which copy needs it?** Read `@Should Artifacts Be Allowed to Customize Packages` alongside `@Saying No Counts as Use`. Two copies could use the same version of `uvicorn`. An `@Artifact` in one narrowed the range, so the declarations recorded in the shared lock could match only one copy. Test both copies when deciding what a local choice requires of everyone.
+- **What may a repair change?** `@Nuanced Commit Collisions` records an install replacing an author's draft (4c) and a retry failing because the next commit had retired an option (5a). Try both as we move repairs and change the entry point.
+- **When does the work need it?** In `@What a Server Copy Holds`, the check can recommend fetching a local `@Staging Branch` on a deployed copy. In `@When a Web Server Is Needed`, choosing to defer hosting still leaves Caddy required at Alpha. Try both when deciding which requirements a choice can change.
 
 ### CAG-01 and DEP-01 · Follow the ignore rules through a repair
 
@@ -42,7 +55,7 @@ In `@Check a Grove Py Module Test`, have `collect` in `@Heading Hook Py Module` 
 
 **A provider can add a check on its own.** After the CAG-02 move in a disposable copy, changing only `@Version Control` and `@Version Control Py Module` added an eleventh check through `Checks Its Requirements`. It read the existing declarations and used its own renderer. Removing those two exclusions from `.gitignore` and a searchable exception from `.ignore` produced one finding naming both files. Inspection left both files untouched. The original ten results stayed the same.
 
-The trial called the provider's repair directly. It restored both files, the same check passed and a second repair wrote nothing. The next step is to let installation ask for that repair. Keep one copy of the rules for reading, comparing and writing. Test an author's draft and a serving `@Heirloom`. `@Nuanced Commit Collisions` records how an install could replace a draft.
+The trial called the provider's repair directly. It restored both files, the same check passed and a second repair wrote nothing. Now try letting installation ask for that repair. Keep one copy of the rules for reading, comparing and writing. Test an author's draft and a serving `@Heirloom`. `@Nuanced Commit Collisions` records how an install could replace a draft.
 
 Try a second provider before generalizing the hook. Look for what both providers need from `@Dependency` to act on a finding.
 
@@ -160,15 +173,15 @@ In a simulation, `@Install What Arrived Py Module` returned `ok` true while its 
 
 ### CAG-03 and CAG-04 · When does a requirement apply?
 
-The investigation began with `@User Profile - Declined Warnings`. `@Prepare an Agent` reads Autoload, the orchard and the harness. A failed reading leaves the others available. `@Grove Access` belongs to `@AI Risk Acceptance`. Harness detection and `@User Profile` came out of `@Check a Grove` in `9931e584`. A connector required by the work still earns a check.
+Following the refusal through `@User Profile - Declined Warnings` led us to separate preparing an agent from checking requirements. `@Prepare an Agent` reads Autoload, the orchard and the harness. A failed reading leaves the others available. `@Grove Access` belongs to `@AI Risk Acceptance`. Harness detection and `@User Profile` came out of `@Check a Grove` in `9931e584`. A connector required by the work still earns a check.
 
-`@Set Up a Remote Machine Skill` tells an `@Agent` to record two declines for a deployed copy. It stays on the `@Main Branch` and makes no landings. Nobody declined a `@Dev Branch` or Forge sign-in. A fresh development clone can also be on `main` with an `origin`. Find which caller knows the intended work and what a standalone inspection can establish. `@What a Server Copy Holds` covers the advice to fetch a local `@Staging Branch`.
+`@Set Up a Remote Machine Skill` tells an `@Agent` to record two declines for a deployed copy. It stays on the `@Main Branch` and makes no landings. Nobody declined a `@Dev Branch` or Forge sign-in. A fresh development clone can also be on `main` with an `origin`. Find which caller knows the intended work and what a standalone inspection can establish.
 
-`@Saying No Counts as Use` follows a genuine choice to leave `@GroveCron` off. That choice cannot settle a warning that a job ran and failed. `@When a Web Server Is Needed` records another limit. At Alpha, deferring hosting still leaves Caddy required.
+An owner who leaves `@GroveCron` off has answered the warning about schedules waiting. The same answer cannot settle a warning that a job ran and failed.
 
 ### CAG-07 · What if nothing new arrives tomorrow?
 
-In a trial, interrupt installation after the files arrive. Can the same owner discover and finish what remains?
+`@Nuanced Commit Collisions - Checks - The First Call After an Update` records a second sync reporting `current` while services are down. Interrupt installation after the files arrive. Can the same owner discover and finish what remains?
 
 `@GroveDb Arrival` holds back a migration that would lose column values. `@GroveDb Lifecycle` can surface the pending change at the next `@Start a Session`. Can both carry the same reason for holding it back? Try an existing database and a copy whose first connection will create it. Check what `@GroveHost Arrival` needs to inspect a site without changing it.
 

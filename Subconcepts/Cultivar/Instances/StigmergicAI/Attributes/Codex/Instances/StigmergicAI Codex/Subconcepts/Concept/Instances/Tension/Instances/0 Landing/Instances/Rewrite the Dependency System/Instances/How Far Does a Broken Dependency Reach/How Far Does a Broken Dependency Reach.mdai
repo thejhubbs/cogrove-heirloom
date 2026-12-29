@@ -1,0 +1,79 @@
+# How Far Does a Broken Dependency Reach
+
+When one file declares a requirement we cannot read, which other work can still proceed?
+
+---
+
+## Overview
+
+### Researched Status
+
+Reproduced in memory at `ce8cc7c1`
+
+### Understanding Status
+
+Shared cause traced to declaration collection
+
+### Plan Status
+
+Open on which failures must stop which work
+
+### Work Status
+
+Next investigation under `@Rewrite the Dependency System` (CAG-06)
+
+### Status Holds Until
+
+Compare a bad ignore rule with an unreadable npm range and a valid range that disagrees with the lock. Bring back to the parent what a provider must know before it can check, use or change an installation.
+
+---
+
+## Missing `@Promise`
+
+---
+
+## Truths
+
+### An install needs trustworthy declarations
+
+Under `@Install Dependencies - Before Writing`, the installer collects the requirements and ignore rules before writing. If it misses an exclusion, rebuilding `.gitignore` from the rest could expose a local file to shared history.
+
+### A caller needs the packages it uses
+
+`@GroveCron Status` needs the Python installation. In `@Py Gate Py Module`, the Python linter asks for Python alone and pytest asks for both Python and npm. `@Install Dependencies Py Module Wrapper - using_packages` checks each requested installation and keeps it in place for the call.
+
+---
+
+## The Collision
+
+### A missing fence around the database exclusions
+
+In a trial at `9931e584`, one `Keeps Files Out of Version Control` answer without a code fence made `commands`, `venv` and `node modules` all report failure in `@Check a Grove`. Neither package verification ran.
+
+At `ce8cc7c1`, we removed just the fence around `*.db` and `*.db.tmp` in an in-memory copy of `@GroveDb Data`. `@GroveCron Status Py Module` stopped before reading the schedules. The full `@Quality Gate` attributed seven blocked checks to the two lockfiles. Both locks were unchanged.
+
+`@Check a Grove Py Module` and `using_packages` both call `collect_declarations` in `@Install Dependencies Py Module`. It reads the exclusions and package requirements together. The error from the exclusions reached each caller before it could verify either installation.
+
+### Two ways to get the Vitest range wrong
+
+Starting again with the fence in place, we changed the Vitest range in `@Ts Gate` from `^5.0.3`. With `wrong`, the same seven checks were blocked and `@GroveCron Status` could not run. With `^5.1.0`, the declaration could be read but disagreed with the committed package choices. The Python linter and scheduler could proceed. The five checks requiring npm still stopped.
+
+With the readable range and the missing fence together, the fence error hid the disagreement about Vitest. What information about Python became unreliable when the fence went missing?
+
+---
+
+## Checks
+
+In `@Quality Gate Py Module`, use `checked_files` and vary only the shared bytes passed to `_run`. Count calls to `_run_check` with a stand-in. Keep the real package checks. Give `@GroveCron Status Py Module` the same files through `one_scan` in `@Heading Hook Py Module` and see whether `status` reaches a stand-in for `_gather`.
+
+| Trial at `ce8cc7c1` | Package verifications reached | Gate checks reached | Schedule reading reached |
+| --- | --- | --- | --- |
+| Unchanged | 2 | 12 of 12 | Yes |
+| Missing fence | 0 | 5 of 12 | No |
+| Invalid Vitest range | 0 | 5 of 12 | No |
+| Readable range outside the committed choices | 2 | 7 of 12 | Yes |
+| Readable change and missing fence together | 0 | 5 of 12 | No |
+
+These counts measure which checks could start. The trial skipped the bodies of the gate checks and the schedule read.
+
+In `@Check a Grove Py Module Test`, have `collect` in `@Heading Hook Py Module` return an extra malformed ignore answer alongside the changed Vitest range. Can a reader find both causes, each at the file that asked for it? Check separately that an installation with incomplete declarations still stops before writing.
