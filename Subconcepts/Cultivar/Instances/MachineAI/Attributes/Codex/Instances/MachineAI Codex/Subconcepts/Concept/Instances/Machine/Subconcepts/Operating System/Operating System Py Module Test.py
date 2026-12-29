@@ -11,6 +11,7 @@ import py_bootstrap  # noqa: F401
 import artifact_history_py_module
 import dependency_py_module
 import operating_system_py_module
+import operating_system_py_script
 import py_lib_py_module
 import version_control_py_module
 from concept_py_module import Concept
@@ -220,6 +221,36 @@ def test_a_process_is_on_the_most_specific_system_that_matches(
 ) -> None:
 	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
 	assert operating_system_py_module.this_system() == system
+
+
+@pytest.mark.parametrize(("platform", "kernel", "release", "expected"), [
+	("linux", "microsoft-standard-WSL2", {"ID": "ubuntu"}, ["WSL OS", "Ubuntu OS", "Unix OS"]),
+	("win32", "11", {}, ["Windows OS"]),
+])
+def test_detection_needs_no_machine_requirements(
+	monkeypatch, capsys, platform: str, kernel: str, release: dict, expected: list[str],
+) -> None:
+	def unexpected(*args, **kwargs):
+		pytest.fail("Detection opened Artifact History")
+
+	monkeypatch.setattr(artifact_history_py_module, "snapshot", unexpected)
+	monkeypatch.setattr(artifact_history_py_module, "save_changes", unexpected)
+	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
+	assert operating_system_py_script.main(["--detect"]) == 0
+	assert json.loads(capsys.readouterr().out) == {"detected": expected}
+
+
+@pytest.mark.parametrize(("platform", "release", "reason"), [
+	("unknown", {}, operating_system_py_module.NO_SYSTEM_DETECTED),
+	("darwin", {"ID": "ubuntu"}, "Mac OS, Ubuntu OS"),
+])
+def test_detection_explains_why_it_cannot_choose_one_system(monkeypatch, capsys, platform, release, reason) -> None:
+	_on(monkeypatch, platform=platform, kernel="", release=release)
+	assert operating_system_py_script.main(["--detect"]) == 1
+	reply = json.loads(capsys.readouterr().out)
+	assert list(reply) == ["error"]
+	assert reason in reply["error"]
+	assert "templates" not in reply["error"]
 
 
 def test_the_way_of_this_system_is_given_and_a_gap_is_named(monkeypatch) -> None:
@@ -451,11 +482,14 @@ def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove
 	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
 		(test_grove / name).unlink()
 	command = [sys.executable, "-I", "-S", "-c", launcher, "--from-clone", source.commit, "operating_system_py_script"]
+	detection = subprocess.run([*command, "--detect"], cwd=test_grove, capture_output=True, text=True, check=True)
+	assert not artifact_history_py_module.history_folder().exists()
 	first, second = [
 		json.loads(subprocess.run(command, cwd=test_grove, capture_output=True, text=True, check=True).stdout)
 		for _ in range(2)
 	]
 	assert first["written"] and second["written"] == []
+	assert json.loads(detection.stdout) == {"detected": first["detected"]}
 	assert first["detected"] == second["detected"]
 	view = artifact_history_py_module.snapshot()
 	assert sorted(first["written"]) == view.paths()

@@ -7,12 +7,18 @@ import operating_system_py_module
 
 
 def main(argv: list[str] | None = None) -> int:
-	pycli_parser(file=__file__, argv=argv)
+	args = pycli_parser(file=__file__, argv=argv)
 	try:
-		emit_json(operating_system_py_module.file_artifacts())
+		if args.detect:
+			emit_json({"detected": operating_system_py_module.detected_systems()})
+		else:
+			emit_json(operating_system_py_module.file_artifacts())
 		return 0
 	except Exception as exc:  # noqa: BLE001 - setup must report a broken template or a repository it cannot read
-		emit_error(f"Could not file the operating system. Check git ls-files and the templates, then retry. {exc}")
+		if args.detect:
+			emit_error(f"Could not detect the operating system. {exc}")
+		else:
+			emit_error(f"Could not file the operating system. Check git ls-files and the templates, then retry. {exc}")
 		return 1
 
 

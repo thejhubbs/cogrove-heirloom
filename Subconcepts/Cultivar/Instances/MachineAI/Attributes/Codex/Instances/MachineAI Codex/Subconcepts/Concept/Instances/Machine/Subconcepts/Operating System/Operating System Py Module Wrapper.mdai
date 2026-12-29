@@ -108,6 +108,28 @@ str
 
 ---
 
+## detected_systems
+
+The name from `## this_system` followed by each parent in turn. The process checks this `@Machine` against the detection tests in the last commit without opening `@Artifact History`.
+
+### Use
+
+```
+detected_systems()
+```
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`OperatingSystemError` when the process cannot identify one most specific system.
+
+---
+
 ## way_here
 
 The way `ways` gives for `this_system` within the family named under `@Operating System - Support`. The single `@Concept Reference` there names the head of the family.

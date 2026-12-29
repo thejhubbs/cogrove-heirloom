@@ -135,10 +135,14 @@ def resolve_systems(
 
 
 def this_system() -> str:
+	return detected_systems()[0]
+
+
+def detected_systems() -> list[str]:
 	return _detected(system_records())
 
 
-def _detected(records: list[SystemRecord]) -> str:
+def _detected(records: list[SystemRecord]) -> list[str]:
 	carried, warnings = resolve_systems(
 		records,
 		environ=os.environ,
@@ -152,7 +156,11 @@ def _detected(records: list[SystemRecord]) -> str:
 	leaves = [record.name for record in carried if record.name not in parents]
 	if len(leaves) != 1:
 		raise OperatingSystemError(f"Cannot choose one `@Operating System` from {', '.join(leaves)}")
-	return leaves[0]
+	by_name = {record.name: record for record in carried}
+	detected = [leaves[0]]
+	while parent := by_name[detected[-1]].parent:
+		detected.append(parent)
+	return detected
 
 
 def _supported_root(source: py_lib_py_module.CommittedFiles) -> str:
@@ -204,10 +212,7 @@ def file_artifacts() -> dict:
 		family = _supported_root(source)
 		systems = system_records()
 	root = source.root
-	records = {record.name: record for record in systems}
-	detected = [_detected(systems)]
-	while parent := records[detected[-1]].parent:
-		detected.append(parent)
+	detected = _detected(systems)
 	if detected[-1] != family:
 		raise OperatingSystemError(f"`@{detected[0]}` falls outside the supported family of `@{family}`")
 
@@ -216,7 +221,8 @@ def file_artifacts() -> dict:
 	before = artifact_history_py_module.snapshot(root=root)
 	work = py_lib_py_module.is_work_grove(root=root)
 	changes: dict[str, bytes] = {}
-	for name in records:
+	for system in systems:
+		name = system.name
 		folder = source.named(f"{name}.mdai").parent
 		if folder_ancestry(folder.parts)[0] != family:
 			continue
