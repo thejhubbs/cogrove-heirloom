@@ -94,6 +94,28 @@ I tried a `@GroveHost Program Artifact` naming `@Web Builder Route Server Py Ser
 
 Moderate. `@Cultivar - Uses` treats a link as an import. I question making `@AIC` carry the owner’s import into copies that never received the request. But suppose the maintainer with the stub wants to remove `@GroveCron` from the shared work. What else would alert that maintainer to a use in a profile they cannot see?
 
+### Pass 3
+
+#### My Theory
+
+"Writing ‘Leave `@GroveCron` off’ requires a declaration under `@AIC - Uses`" happens, but "Naming `@GroveCron` in the Owner’s Answer Gives the Reader a Checked Link" is more important than what's happening here.
+
+#### The Command in the Warning
+
+At `0ac49f01` I gave `@GroveCron Status` one enabled schedule and a switch that was off. I copied the command from the warning into a test `@User Profile Artifact` and wrote “Do not ask me to run `pycli grovecron_switch_py_script on`.”
+
+In another profile I wrote “Do not ask me to run `@GroveCron Switch Py Script` with `on`.” Both answers named the same file. Under `@Cultivar - Uses - Use - Programmatic Name`, quoting the command alone was enough for `@CoGrove Gate` to ask for the same declaration.
+
+#### When the Switch Changes Name
+
+I added `@GroveCron` to `@AIC - Uses` in the trial and simulated a rename of `@GroveCron Switch` in the shared files alone. Under `@Sync a Grove - What Takes Judgment - An Artifact`, a merge leaves the owner’s answer untouched.
+
+The `@Mdai Linter` pointed to the broken link in the second profile. Neither check flagged the old command in the first, even when I took the declaration back out. Once the name no longer identified a script, `@CoGrove Gate` stopped counting it as a use.
+
+#### Confidence
+
+High. “Leave scheduled work off” can settle the warning. When the owner names what they declined, I would keep the link. The link in “Leave `@GroveCron` off” still worked after the rename. The broken link to the script gave the next `@Agent` reason to check whether the owner’s answer still covered the command in the warning.
+
 ---
 
 ## The Missing Promise
