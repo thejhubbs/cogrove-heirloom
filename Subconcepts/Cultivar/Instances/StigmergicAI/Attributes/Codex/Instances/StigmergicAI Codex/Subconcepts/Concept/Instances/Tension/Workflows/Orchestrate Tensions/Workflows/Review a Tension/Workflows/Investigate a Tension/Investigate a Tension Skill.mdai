@@ -61,6 +61,40 @@ even though it might initially seem absurd, that's actually why it makes sense w
 
 You arrive at a `@Tension`, and there is no change that needs making more than passing it on to the next stage.
 
+#### Initial Investigation
+
+##### Start Each Pass By
+
+Which truth is misguided and why?
+
+What does the `@Grove` do today, and how did it come to work that way? Which `@Concept` brings the trouble to our attention? Where does one `@Concept` require what the others merely allow?
+
+Investigate and gather information about the core parts involved. Compare similar cases, eliminate incidental circumstances, and examine how other similar parts deal with their responsibilities.
+
+###### Who Asked for This?
+
+For each part involved in the collision, who asked it to do what it does? What would happen if it stopped?
+
+###### Who Has Already Had This problem?
+
+Where else does someone have the same responsibility? Where has someone already overcome the difficulty we face here?
+
+###### What Business Is It of Theirs?
+
+Read each participant's `@Promise Facet`. What about its purpose makes it the right place for this responsibility?
+
+###### Who is the Outlier?
+
+Which `@Concept` is asking something of the rest of `@The System` that nothing else like it asks?
+
+##### Each Pass Goes Until:
+
+You can give a recommendation for the troubled concept, with a confidence rating. You leave your argument in the file.
+
+##### The Stage Goes Until:
+
+You arrive and can fully defend and agree with the last recommendation as the troubled area.
+
 ---
 
 ## Completeness Condition
