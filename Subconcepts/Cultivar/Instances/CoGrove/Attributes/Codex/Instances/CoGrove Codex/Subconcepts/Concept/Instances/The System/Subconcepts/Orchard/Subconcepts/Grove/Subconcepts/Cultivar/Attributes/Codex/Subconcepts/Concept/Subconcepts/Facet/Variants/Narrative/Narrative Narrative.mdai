@@ -2,86 +2,30 @@
 
 ---
 
-## Where Do We Start?
+## A Word is Worth 1,000 Rules
 
-By the time I've finished explaining what I want to an `@Agent`, we're usually getting along pretty well.
+Kay has an idea. How does she communicate that to an `@Agent`?
 
-Which leaves me with exactly one `@Agent` who knows what I want.
+### Where Do We Start?
 
-This afternoon it's `@Narrative` itself we're trying to get right. I get about as far as “what it feels like, all the way through” before I want to reach over and show you one.
+Kay doesn't care about the specifications. She isn't thinking about tests. She doesn't know how it will play with every part of `@The System`, or what order to start building it.
 
-Here. The bakery.
+That's not what drives a creative mind. 
 
-Half a page into `@Tension Narrative` I'm ready to take Monday off the order form. The shop's closed. Then somebody turns up the receipt for a cake a woman ordered for her daughter's birthday. Last Monday, 12:12 p.m.
+Those questions are important, but it's not helpful to Kay, or the `@Agents` tending the `@Grove`, developing this idea. Forcing her to articulate is counterproductive for all involved; and so is deciding arbitrarily from the start.
 
-I catch myself leaning in for a better look at a receipt that doesn't exist.
+If we could see into her mind, we'd probably take a picture of the idea. But so far, we can't do that. So we ask her to describe how she imagines it working, how it feels to use. And through that, we build one of the most intuitive ways for a human to capture a `@Concept`.
 
-Who was there to give her the cake?
+### Covers the Range of Intended Uses
 
-I'd love to be able to say, “Do that.”
+Kay explains to the `@Agent` how she imagines her new `@Concept` working. It can be given in any way - snippets, fragmented, or whole. The `@Agent - Live` helps work it into one smooth story; or three.
 
-### And by Several
+From that, future `@Agent`s and conversations have something to lean on for realistic expected expectations.
 
-We ask `@System Probe` for every `@Narrative` in the `@Grove`. When we get to the gadget shop in `@System Probe Narrative`, I can go a long way down the list of searches without once wondering what happens next.
+An `@Example` can be created as a companion. The `@Narrative` can be distilled down to a `@Promise Facet`. `@Standard`s can be set up to see if they hold. It can be thought out into a `@Charter` to scope its actual development. Any `@Executable Test` can use it as the basis, to make sure its testing things are possible. 
 
-Take the bit where I ask for everything filed under the Fancy Gadget.
+### Exposes the Design
 
-“We could just say ‘I can search by parent.’ That covers it, doesn't it?”
+Anyone Kay knows can read the `@Narrative`, see the full intent, and give their input. They can pick up the story and use their judgement to tell what should be expected of it.
 
-Hang on.
-
-The next line says “And by several, to see everything filed under the Fancy Gadget and the Backroom Widget.”
-
-I remember what I was thinking about when I wrote that. The tests.
-
-“Have we ever tried it?”
-
-We pick a couple of parents in our own `@Grove`. We try one, then the other, then both together. Out comes a perfectly respectable list.
-
-“Where's everything from the first one?”
-
-We switch the order. There it is. Now the other one's missing.
-
-I scroll back up to see where we went from talking about how to write a `@Narrative` to doing a `@Review` of `@System Probe`.
-
-Right about “And by several”.
-
-### The Bit I'd Like to Happen Tomorrow
-
-I try to leave the next `@Agent` a sentence.
-
-“A good `@Narrative` tells you what to test.”
-
-I can just see that woman taking an extra minute to find her wallet. The receipt says 12:13. The test fails.
-
-I delete the sentence. Halfway through telling the next `@Agent` about the bakery, I cut the whole thing out of `@AI Chat` and put it here.
-
-Tomorrow I open a fresh `@AI Chat`.
-
-“Could you read what I wrote about `@Narrative` and have a go at the gadget shop? I'd like to get a better sense of what it's like to use `@System Probe`.”
-
-Out of habit I start a second message.
-
-“Hang on, before you do anything with the bit about searching by parent…”
-
-The reply comes in.
-
-“I'm keeping the search for both parents. What were you in the middle of doing when you wanted both sets of files on the same list?”
-
-I hold down Backspace.
-
-Maybe they're taking inventory. Would the person counting the gadgets have to look up the widget?
-
-I'm halfway through designing the way this shop takes inventory just so somebody will need my search.
-
-“Give me a minute on that one. I can tell you about a search I made yesterday. I wanted to show somebody a good `@Narrative`. I knew where to find the bakery. If I'd stopped there I'd have missed the gadget shop.”
-
-“That's a search by `@Facet`.”
-
-“Right. Let's write that one. I still owe you the other one.”
-
-We try yesterday's search again.
-
-There's one more on the list.
-
-This one.
+An `@Agent` can use `@Review a Concept` to judge the gaps in its implementation.
