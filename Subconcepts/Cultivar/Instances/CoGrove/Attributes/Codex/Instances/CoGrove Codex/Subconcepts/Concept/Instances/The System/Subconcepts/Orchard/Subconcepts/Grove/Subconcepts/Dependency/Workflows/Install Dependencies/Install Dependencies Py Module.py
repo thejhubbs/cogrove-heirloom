@@ -241,10 +241,12 @@ def _saved_shared_files(root: Path) -> dict[str, bytes]:
 
 
 def _protect_drafts(source: py_lib_py_module.CommittedFiles, *, names: list[str]) -> None:
+	# The saved file can match the commit while the index holds another version.
+	drafts = set(version_control_py_module.uncommitted_paths(root=source.root, tracked_only=True))
 	for name in names:
 		path = source.root / name
 		held = source.read_text(path).encode("utf-8") if name in source.paths else None
-		if path.is_symlink() or path.is_dir() or (path.read_bytes() if path.is_file() else None) != held:
+		if name in drafts or path.is_symlink() or path.is_dir() or (path.read_bytes() if path.is_file() else None) != held:
 			raise InstallDependenciesError(f"{name} has uncommitted changes. Writing it would replace them.")
 
 
@@ -269,6 +271,9 @@ def resolve(root: Path | None = None, *, packages: str) -> dict:
 		folder = Path(directory)
 		with heading_hook_py_module.one_scan(shared_files=_saved_shared_files(root)):
 			try:
+				problems = dependency_py_module.declaration_problems()
+				if problems:
+					raise InstallDependenciesError(" | ".join(f"{path}:{line}: {why}" for path, line, why in problems))
 				if packages != "npm":
 					py_py_module.resolve_packages(folder, source=source)
 				if packages != "python":

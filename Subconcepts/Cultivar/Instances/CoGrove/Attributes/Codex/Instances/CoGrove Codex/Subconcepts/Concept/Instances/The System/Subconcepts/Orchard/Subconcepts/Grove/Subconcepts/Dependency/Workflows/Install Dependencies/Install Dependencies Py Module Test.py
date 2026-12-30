@@ -563,6 +563,23 @@ def test_an_install_never_mixes_a_new_minimum_into_an_authors_draft(
 	assert project.read_text() == draft
 
 
+@pytest.mark.parametrize("name", [".python-version", ".nvmrc"])
+def test_an_install_keeps_an_authors_new_minimum_until_commit(
+	test_grove: Path, monkeypatch: pytest.MonkeyPatch, name: str,
+) -> None:
+	# A second author is still working on the minimum in one of the files.
+	file = test_grove / name
+	draft = file.read_text().strip() + ".4\n"
+	file.write_text(draft)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(ts, "_installed_node_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(ts, "_run_npm", lambda *args, **kwargs: pytest.fail("started npm while a draft needed protection"))
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match=f"{name} has uncommitted"):
+		install_dependencies_py_module.install()
+	assert file.read_text() == draft
+	assert version_control_py_module.uncommitted_paths() == [name]
+
+
 def test_the_floor_of_node_is_written_into_nvmrc(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], commands=[("node", ">=22.24"), ("npm", ">=10")])
 	floor = ts._floors(tmp_path)["node"]
@@ -1178,32 +1195,33 @@ def test_an_incomplete_or_ambiguous_commit_cannot_borrow_a_saved_pin(
 
 
 def test_only_the_author_resolves_and_only_the_requested_files(
-	tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+	test_grove: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=1,<2")])
-	_with_launcher(tmp_path)
-	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=2,<3")], ignore=[])
-	manifest = tmp_path / "package.json"
+	tick = next(test_grove.rglob("GroveCron Tick.mdai"))
+	tick.write_text(tick.read_text().split("#### croniter\n")[0] + "#### croniter\n\n>=2,<3\n")
+	manifest = test_grove / "package.json"
 	manifest.write_text("draft\n")
-	previous = tmp_path / ".venv/bin/previous"
+	previous = test_grove / ".venv/bin/previous"
+	previous.parent.mkdir(parents=True)
 	previous.write_text("still here\n")
 
 	def choose(folder, *, source):
-		assert folder != tmp_path
+		assert folder != test_grove
 		declarations = python.declared_packages(source.root)
 		python._write_lock(
 			folder, tokens=python.requirement_tokens(declarations), freeze="croniter==2.1\n",
 		)
 
 	monkeypatch.setattr(python, "resolve_packages", choose)
-	assert install_dependencies_py_module.resolve(tmp_path, packages="python") == {
+	assert install_dependencies_py_module.resolve(test_grove, packages="python") == {
 		"mode": "resolve", "packages": "python", "files_written": ["requirements.lock"]
 	}
-	lock = tmp_path / "requirements.lock"
-	assert lock.read_text() == "# declared: croniter>=2,<3\ncroniter==2.1\n"
+	lock = test_grove / "requirements.lock"
+	assert "croniter>=2,<3" in lock.read_text().splitlines()[0].split()
+	assert lock.read_text().endswith("\ncroniter==2.1\n")
 	for packages, file in (("npm", "package.json"), ("python", "requirements.lock")):
 		with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match=f"{file} has uncommitted"):
-			install_dependencies_py_module.resolve(tmp_path, packages=packages)
+			install_dependencies_py_module.resolve(test_grove, packages=packages)
 	assert manifest.read_text() == "draft\n"
 	assert previous.read_text() == "still here\n"
 
@@ -1254,10 +1272,37 @@ def test_only_resolution_reads_a_new_shared_declaration(
 	assert read() == saved
 
 
-def test_failed_resolution_changes_neither_choice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	_write_dependency(tmp_path, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
-	_with_launcher(tmp_path)
-	original = {path: path.read_bytes() for path in tmp_path.iterdir() if path.is_file()}
+def test_resolution_cannot_drop_a_request_still_addressed_to_the_old_provider(
+	test_grove: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+	tick = next(test_grove.rglob("GroveCron Tick.mdai"))
+	tick.write_text(tick.read_text().replace(
+		"## Introduces `@Py` Dependencies\n\n`@Py - Provides a Heading Hook - Introduces Py Dependencies`",
+		"## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`",
+	))
+	lock = test_grove / "requirements.lock"
+	original = lock.read_bytes()
+	monkeypatch.setattr(python, "resolve_packages", lambda *args, **kw: pytest.fail("asked pip for incomplete choices"))
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="GroveCron Tick.mdai.*Move Depends On"):
+		install_dependencies_py_module.resolve(test_grove, packages="python")
+	assert lock.read_bytes() == original
+
+
+def test_a_staged_choice_is_a_draft_even_if_the_saved_file_matches_the_commit(test_grove: Path, monkeypatch) -> None:
+	lock = test_grove / "requirements.lock"
+	original = lock.read_bytes()
+	lock.write_text("a different choice\n")
+	_git("add", "--", lock.name, root=test_grove)
+	lock.write_bytes(original)
+	monkeypatch.setattr(python, "resolve_packages", lambda *args, **kw: pytest.fail("asked pip to replace a draft"))
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="requirements.lock has uncommitted"):
+		install_dependencies_py_module.resolve(test_grove, packages="python")
+	assert lock.read_bytes() == original
+	assert _git("show", ":requirements.lock", root=test_grove) == "a different choice\n"
+
+
+def test_failed_resolution_changes_neither_choice(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	original = {path: path.read_bytes() for path in test_grove.iterdir() if path.is_file()}
 
 	def refuse(folder, *, args):
 		assert "--package-lock-only" in args
@@ -1266,8 +1311,8 @@ def test_failed_resolution_changes_neither_choice(tmp_path: Path, monkeypatch: p
 	monkeypatch.setattr(ts, "_run_npm", refuse)
 	monkeypatch.setattr(python, "resolve_packages", lambda folder, **kw: (folder / "requirements.lock").write_text("replacement"))
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="npm refused"):
-		install_dependencies_py_module.resolve(tmp_path, packages="both")
-	assert {path: path.read_bytes() for path in tmp_path.iterdir() if path.is_file()} == original
+		install_dependencies_py_module.resolve(test_grove, packages="both")
+	assert {path: path.read_bytes() for path in test_grove.iterdir() if path.is_file()} == original
 
 
 def test_resolve_refuses_an_heirloom(tmp_path: Path) -> None:
