@@ -18,7 +18,7 @@ import version_control_py_module
 
 _INSTALL = "install_dependencies_py_script"
 _ARRIVED = "install_what_arrived_py_script"
-_CHECK = "check_a_grove_py_script"
+_CHECK = f"{_INSTALL} --check"
 
 
 class _Grove:
@@ -29,6 +29,8 @@ class _Grove:
 
 	def run(self, name: str, *, root: Path, args=()) -> dict:
 		self.ran.append(" ".join([name, *args]))
+		if name == _INSTALL and args:
+			name = self.ran[-1]
 		if name in self.fails:
 			raise RuntimeError(self.fails[name])
 		return self.gives.get(name, {})
@@ -194,9 +196,13 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 	assert not (test_grove / ".venv").exists()
 	scripts = {
 		"Install Dependencies": (
-			"import json, venv, py_bootstrap\n"
-			"venv.EnvBuilder(symlinks=True).create(py_bootstrap.GROVE_FOLDER_ROOT / '.venv')\n"
-			"print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT)))\n"
+			"import json, sys, venv, py_bootstrap\n"
+			"if sys.argv[1:] == ['--check']:\n"
+			"    print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT, ok=True, checks=[])))\n"
+			"else:\n"
+			"    assert not sys.argv[1:]\n"
+			"    venv.EnvBuilder(symlinks=True).create(py_bootstrap.GROVE_FOLDER_ROOT / '.venv')\n"
+			"    print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT)))\n"
 		),
 		"Install What Arrived": (
 			"import json, sys, py_bootstrap, install_what_arrived_py_module as install\n"
@@ -207,10 +213,6 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 			"    assert not sys.argv[1:]\n"
 			"    install._CONCEPTS_FLAG = '--ovens'\n"
 			"    print(json.dumps(install.install_what_arrived()))\n"
-		),
-		"Check a Grove": (
-			"import json, py_bootstrap\n"
-			"print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT, checks=[])))\n"
 		),
 	}
 	paths = [source.named(f"{name} Py Script.py") for name in scripts]

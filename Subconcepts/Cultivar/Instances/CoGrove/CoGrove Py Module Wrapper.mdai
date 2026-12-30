@@ -30,7 +30,7 @@ tuple[dict[str, set[str]], list[tuple[str, int, str]]]
 
 ## manage_dependencies
 
-Check declared peers under `@CoGrove - Manages Dependencies`. Before installation, also stop for any missing or unreadable peer.
+Check declared peers under `@CoGrove - Manages Dependencies`. Check the repository, commit identity and forge sign-in separately. Before installation stop for any missing or unreadable peer.
 
 ### Use
 

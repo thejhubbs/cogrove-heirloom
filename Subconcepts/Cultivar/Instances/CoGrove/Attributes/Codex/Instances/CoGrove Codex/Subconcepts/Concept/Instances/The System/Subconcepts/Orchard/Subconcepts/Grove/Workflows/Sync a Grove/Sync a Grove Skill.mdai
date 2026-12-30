@@ -164,7 +164,7 @@ Run `pycli -C "<Heirloom>" sync_a_grove_py_script --folder "<grove>" --planted-f
 
 Continue with `### Merge and Settle`. The first sync brings in every `@Landing` since planting, so expect it to be the largest sync for this `@Grove`. Follow `@Install a Grove Skill` for anything else the updated `@Grove` needs on this `@Machine`. The `@Grove` now has its own copy of each `@Py Script`.
 
-Use the `@Command - Line` from `@Check a Grove` to create the `@Staging Branch`. Follow `@Version Control - From a Terminal` to look for the `v0.0` tag. Only if it is absent, give it to the first commit of the `@Grove` from `first_commits`. Leave an existing tag where it is.
+Use the `@Command - Line` from `@Dependency - Inspection` to create the `@Staging Branch`. Follow `@Version Control - From a Terminal` to look for the `v0.0` tag. Only if it is absent, give it to the first commit of the `@Grove` from `first_commits`. Leave an existing tag where it is.
 
 Then complete the work left by the merge and land the sync from the `@Grove` with `@Make a Landing Skill`. In a `@Grove` this old, every `@Concept` with an `@Artifact` may well have moved. Resolve `stranded_artifacts` according to the rule behind each move.
 

@@ -52,7 +52,7 @@ If the folder already exists, check it before doing anything there. Verify the f
 
 #### Give the Computer Its Own History
 
-Work inside `Attributes/Heirloom Grove`. Check the commit identity under `@Check a Grove - Checks - git identity`. For a new home, define `grove_from_commit` as in `@Py CLI - Before Installation` and run `@Set Up an Orchard Py Script Wrapper`. Supply `--purpose` only for the one line agreed for this computer.
+Work inside `Attributes/Heirloom Grove`. Check the commit identity under `@Grove Version Control - Repository Checks - Commit Identity`. For a new home, define `grove_from_commit` as in `@Py CLI - Before Installation` and run `@Set Up an Orchard Py Script Wrapper`. Supply `--purpose` only for the one line agreed for this computer.
 
 ```bash
 grove_from_commit set_up_an_orchard_py_script
@@ -74,7 +74,7 @@ Take their idea or original repository link into `@Create a Grove Skill` from th
 
 ## An Early End
 
-Say what is in place and where to pick up. A clone can stand before the local commit, and the local commit before installation. Use `@Check a Grove` and the settings already in effect to tell what remains. A warning about a choice the person left for later holds up only the work that needs it.
+Say what is in place and where to pick up. A clone can stand before the local commit, and the local commit before installation. Use `@Dependency - Inspection` and the settings already in effect to tell what remains. A warning about a choice the person left for later holds up only the work that needs it.
 
 ---
 

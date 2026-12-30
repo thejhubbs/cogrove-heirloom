@@ -58,7 +58,7 @@ The `@Heirloom` installs the versions in the incoming lockfiles under `@Install 
 
 If a step fails, the sync reports the failure and the `@Command - Line` for that step. The sync puts each dependent step on hold and reports its `@Command - Line` too. The `@Heirloom - Channel` has already advanced and the sync rolls nothing back.
 
-The sync runs `@Check a Grove` before the `@Heirloom - Channel` advances, and `@Install What Arrived` checks the folder again afterward. The sync reports only new requirements for the `@Machine`, such as a newer launcher or a package from `@Operating System - Package Manager - Packages`. Each new requirement can be met as in `@Install a Grove`. Existing issues remain with `@The User` and the sync does not report them again.
+The sync runs `@Dependency - Inspection` before the `@Heirloom - Channel` advances, and `@Install What Arrived` checks the folder again afterward. The sync reports only new requirements for the `@Machine`, such as a newer launcher or a package from `@Operating System - Package Manager - Packages`. Each new requirement can be met as in `@Install a Grove`. Existing issues remain with `@The User` and the sync does not report them again.
 
 ---
 

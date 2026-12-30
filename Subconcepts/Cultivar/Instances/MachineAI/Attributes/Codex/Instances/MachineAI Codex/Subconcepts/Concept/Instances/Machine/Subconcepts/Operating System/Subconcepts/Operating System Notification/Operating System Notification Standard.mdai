@@ -4,7 +4,7 @@
 
 ## `@Mac OS`
 
-`@Check a Grove` reports a missing `terminal-notifier`. Its package is under `@Mac OS - Package Manager - Packages - terminal-notifier`. When it is installed but no banner appears, `terminal-notifier -diagnose` reports whether macOS allows notifications. `@Mac OS - Quirks - A Notification Waits for Leave` explains how to grant permission.
+`@Dependency - Inspection` reports a missing `terminal-notifier`. Its package is under `@Mac OS - Package Manager - Packages - terminal-notifier`. When it is installed but no banner appears, `terminal-notifier -diagnose` reports whether macOS allows notifications. `@Mac OS - Quirks - A Notification Waits for Leave` explains how to grant permission.
 
 ---
 

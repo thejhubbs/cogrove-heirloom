@@ -26,7 +26,7 @@ What a `@Grove` does not declare stays out of reach, whatever else the `@Machine
 
 `@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`
 
-`@GroveHost Machine Entry Point - Introduces MachineAI Dependencies` makes Caddy a shared requirement even when the owner leaves hosting for later. Include the package and any automatic startup in the installation discussion. On `@Ubuntu OS` see `@Ubuntu OS - Quirks - Caddy Starts During Installation`. Without the package, `@Check a Grove - Checks - commands` fails and the installation remains unfinished.
+`@GroveHost Machine Entry Point - Introduces MachineAI Dependencies` makes Caddy a shared requirement even when the owner leaves hosting for later. Include the package and any automatic startup in the installation discussion. On `@Ubuntu OS` see `@Ubuntu OS - Quirks - Caddy Starts During Installation`. Without the package, `@MachineAI - Commands` fails and the installation remains unfinished.
 
 In the `@Heirloom`, use `@Install a GroveHost Machine Entry Point Skill` for the hosting the owner chose. Offer it if that choice is still open. In any other `@Grove`, stub `@GroveHost Machine Entry Point Artifact`, since only the address in the `@Heirloom` applies.
 

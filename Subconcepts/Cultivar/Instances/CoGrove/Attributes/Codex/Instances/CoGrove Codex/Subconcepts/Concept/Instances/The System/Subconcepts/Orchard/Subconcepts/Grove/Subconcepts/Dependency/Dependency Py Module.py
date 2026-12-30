@@ -1,3 +1,4 @@
+import os
 import re
 from collections.abc import Callable, Mapping
 from contextlib import ExitStack
@@ -160,6 +161,20 @@ def manage(request: Inspection | Installation) -> None:
 		request.checks.extend(errors)
 	else:
 		request.problems.extend(f"{error['name']}: {error['detail']}" for error in errors)
+
+
+def inspect(*, environ: Mapping[str, str] | None = None) -> dict:
+	root = py_bootstrap.GROVE_FOLDER_ROOT
+	request = Inspection(root=root, environ=os.environ if environ is None else environ)
+	with heading_hook_py_module.one_scan():
+		manage(request)
+	if not request.checks:
+		request.check("dependency requirements", run=lambda: ("fail", f"No Cultivar answered {_MANAGES}"))
+	return {
+		"ok": all(check["status"] != "fail" for check in request.checks),
+		"root": str(root),
+		"checks": request.checks,
+	}
 
 
 @dataclass(frozen=True)

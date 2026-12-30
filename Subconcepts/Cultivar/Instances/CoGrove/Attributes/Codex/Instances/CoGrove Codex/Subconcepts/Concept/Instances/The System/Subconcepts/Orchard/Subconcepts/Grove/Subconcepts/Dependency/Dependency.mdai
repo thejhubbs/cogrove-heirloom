@@ -8,7 +8,7 @@ What a file needs a `@Cultivar` to supply and keep working while the file is pre
 
 Declare what it takes to run the work. What a shared file declares is required of everyone. What an `@Artifact` declares is required wherever that file is present. A stub that `@Stub Artifacts` writes and a fenced example ask for nothing. Listing an outside system under Support does not ask anyone to install it.
 
-Where several files declare the same requirement, `@Check a Grove` gives every declaring path. The last removal ends the requirement. Removing the file leaves any account it used alone.
+Where several files declare the same requirement, a finding names the declaring paths. The last removal ends the requirement. Removing the file leaves any account it used alone.
 
 ---
 
@@ -35,3 +35,13 @@ The provider gives the groups it accepts. Each gets an H3, and each entry under 
 `@CoGrove Gate` and inspection report disconnected requests and providers. Move each live `Depends On` section to its providers and each old exclusion to `@MachineAI - Version Control`. Keep the request on its original file. Fenced examples ask for nothing.
 
 Read a recognized group only when the work needs it. An unknown H3 could hide a requested group and fails the read. A failed search names the `@Heading Hook`. Name each file that could not be read.
+
+---
+
+## Inspection
+
+Use `pycli install_dependencies_py_script --check` to ask each provider what this copy can do. Before installation use `@Py CLI - Before Installation`. The check reads one commit and one snapshot of `@Artifact History`. It needs Git and Python and can report on a missing or incomplete installation.
+
+The report names the folder and gives one `name`, `status` and `detail` per check. A warning explains what remains uncertain or needs attention. A failure tells the reader what is missing or broken and how to proceed. Each provider can still report when another fails. Inspecting leaves the installation and the declarations alone.
+
+The exit status tells whether the report could be built. The `ok` field tells whether any check failed. See `@Install Dependencies Py Script Wrapper - Returns`.

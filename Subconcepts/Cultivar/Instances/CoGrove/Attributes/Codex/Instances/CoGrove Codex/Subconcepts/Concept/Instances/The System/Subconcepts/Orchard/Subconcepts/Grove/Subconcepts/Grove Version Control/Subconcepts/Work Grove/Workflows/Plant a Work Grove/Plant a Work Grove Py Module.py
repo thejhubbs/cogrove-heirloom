@@ -309,7 +309,7 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		if env:
 			_copy_missing(source=source / _ENV_FILE, target=folder / _ENV_FILE)
 		artifacts = _copy_artifacts(source=source, folder=folder, commit=start)
-		arrived = install_what_arrived_py_module.install_what_arrived(root=folder)
+		arrived = install_what_arrived_py_module.install_in_updated_grove(root=folder)
 		if not arrived["ok"]:
 			raise RuntimeError(arrived["reason"])
 	# RuntimeError covers `@Plant a Work Grove Py Module Wrapper - PlantAWorkGroveError`,

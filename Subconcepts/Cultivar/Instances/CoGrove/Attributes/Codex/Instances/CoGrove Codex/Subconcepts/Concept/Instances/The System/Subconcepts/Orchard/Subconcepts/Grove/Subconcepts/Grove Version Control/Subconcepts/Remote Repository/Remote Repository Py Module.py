@@ -1,6 +1,6 @@
 import sys
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -177,7 +177,7 @@ def _progress(message: str) -> None:
 	print(message, file=sys.stderr)
 
 
-def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+def check_sign_in(root: Path) -> tuple[str, str]:
 	# Only a `@Grove` that lands on a `@Remote Repository` signs in to one. The `@Heirloom` is left as
 	# cloned, and lands nothing.
 	if not version_control_remote_py_module.has_remote(root=root):

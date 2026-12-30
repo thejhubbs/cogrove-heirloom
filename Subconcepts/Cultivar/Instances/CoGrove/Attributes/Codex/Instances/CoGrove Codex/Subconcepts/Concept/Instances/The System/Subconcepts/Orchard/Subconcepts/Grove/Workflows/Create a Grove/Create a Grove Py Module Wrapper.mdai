@@ -161,7 +161,7 @@ dict
 
 ### Raises
 
-`CreateAGroveError` when the `@Py Script` exits nonzero, carrying its `error` when it printed one, or when it exits 0 without a JSON object on stdout. One that exits 0 has its object returned as printed, so a `check_a_grove_py_script` with `ok` false is the caller's to read.
+`CreateAGroveError` when the `@Py Script` exits nonzero, carrying its `error` when it printed one, or when it exits 0 without a JSON object on stdout. One that exits 0 has its object returned as printed, so a `install_dependencies_py_script --check` with `ok` false is the caller's to read.
 
 ---
 

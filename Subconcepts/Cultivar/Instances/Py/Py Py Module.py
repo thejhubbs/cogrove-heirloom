@@ -267,11 +267,13 @@ def venv_usable(root: Path) -> bool:
 	home = _cfg_value(root, key="home")
 	if home is not None and not Path(home).exists():
 		return False
-	result = subprocess.run(
-		[str(python), "-I", "-c", "import sys"],
-		capture_output=True,
-		text=True,
-	)
+	try:
+		result = subprocess.run(
+			[str(python), "-I", "-c", "import sys"],
+			capture_output=True, text=True, timeout=20,
+		)
+	except (OSError, subprocess.TimeoutExpired):
+		return False
 	return result.returncode == 0
 
 

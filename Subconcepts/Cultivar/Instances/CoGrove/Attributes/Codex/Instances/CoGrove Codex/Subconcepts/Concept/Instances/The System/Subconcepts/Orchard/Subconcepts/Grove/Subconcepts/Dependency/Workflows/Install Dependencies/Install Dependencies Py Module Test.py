@@ -11,6 +11,7 @@ import pytest
 import py_bootstrap
 import artifact_history_py_module
 import concept_py_module
+import dependency_py_module
 import command_py_module
 import ide_extension_management_py_module as extensions
 import ide_py_module
@@ -1285,12 +1286,31 @@ def test_resolve_does_not_run_the_install(monkeypatch, capsys) -> None:
 	assert json.loads(capsys.readouterr().out) == {"packages": "npm"}
 
 
+def test_inspection_reports_a_failed_check_without_running_a_repair(monkeypatch, capsys) -> None:
+	report = {"ok": False, "root": "/bakery", "checks": [{"name": "oven", "status": "fail", "detail": "cold"}]}
+	monkeypatch.setattr(dependency_py_module, "inspect", lambda: report)
+	monkeypatch.setattr(install_dependencies_py_module, "install", lambda: pytest.fail("installed during inspection"))
+	monkeypatch.setattr(install_dependencies_py_module, "resolve", lambda **kw: pytest.fail("resolved during inspection"))
+	assert install_dependencies_py_script.main(["--check"]) == 0
+	assert json.loads(capsys.readouterr().out) == report
+	assert install_dependencies_py_script.main(["--check", "--resolve", "both"]) == 1
+	assert "Choose" in json.loads(capsys.readouterr().out)["error"]
+
+	def broken():
+		raise RuntimeError("cannot build a report")
+
+	monkeypatch.setattr(dependency_py_module, "inspect", broken)
+	assert install_dependencies_py_script.main(["--check"]) == 1
+	assert "cannot build a report" in json.loads(capsys.readouterr().out)["error"]
+
+
 def test_the_one_install_gives_what_the_install_returns(
 	monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
 	monkeypatch.setattr(install_dependencies_py_module, "install", lambda root=None: {"mode": "lock"})
+	monkeypatch.setattr(dependency_py_module, "inspect", lambda: {"ok": False, "checks": []})
 	assert install_dependencies_py_script.main([]) == 0
-	assert json.loads(capsys.readouterr().out) == {"mode": "lock"}
+	assert json.loads(capsys.readouterr().out) == {"mode": "lock", "check": {"ok": False, "checks": []}}
 
 	def refused(root: Path | None = None) -> dict:
 		raise install_dependencies_py_module.InstallDependenciesError("pip refused the set")

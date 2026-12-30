@@ -84,7 +84,7 @@ Keep going in this `@AI Chat`. Opening a window leaves your working directory to
 
 For a fresh clone, run `@Install a Grove Skill` then `@Set Up a Grove Skill` there. Check that the `@Dev Branch` starts at the `@Staging Branch` and that the clone has its own environments.
 
-When simply reopening an installed clone, use only `@Set Up a Grove Skill - The Steps - Final Check`. For a requested change to its settings, use `@Set Up a Grove Skill` there. Where installation stopped partway, use `@Check a Grove Py Script Wrapper` to identify what remains. Resume only the unfinished steps that leave work in progress intact. If a step would move a `@Version Control Branch` in use or overwrite an edit, stop and tell `@The User` what it would affect.
+When simply reopening an installed clone, use only `@Set Up a Grove Skill - The Steps - Final Check`. For a requested change to its settings, use `@Set Up a Grove Skill` there. Where installation stopped partway, use `@Install Dependencies Py Script Wrapper - Inspection` to identify what remains. Resume only the unfinished steps that leave work in progress intact. If a step would move a `@Version Control Branch` in use or overwrite an edit, stop and tell `@The User` what it would affect.
 
 Compare the `@Main Branch` and `@Staging Branch` with their respective remote commits without moving them. Report any difference, anything you could not verify and any pending sign-in for a `@Landing`.
 

@@ -411,7 +411,7 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 	_on_staging_branch(test_grove, rel="new.txt", text="arrived")
 
 	def install(name: str, *, root, args):
-		if name == "install_dependencies_py_script":
+		if name == "install_dependencies_py_script" and not args:
 			_write(root, rel="new.lock", text="new contents")
 			raise RuntimeError("the package index is down")
 		return {"checks": [{"name": "oven", "status": "warn", "detail": "the oven is off"}]}

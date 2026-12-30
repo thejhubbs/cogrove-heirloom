@@ -23,7 +23,7 @@ _RUNS_WHEN_WORK_ARRIVES = "`@Install What Arrived - Provides a Heading Hook - Ru
 _PY_SCRIPT = "install_what_arrived_py_script"
 _CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
-_CHECK = "check_a_grove_py_script"
+_CHECK_FLAG = "--check"
 _CHECK_OK = "ok"
 # How long the words of a `@Command - Run` run before they are cut. A message
 # usually ends with its cause, so a cut keeps more of the end than the start.
@@ -117,7 +117,7 @@ def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[...
 	else:
 		ran, taken = _run(run, name="concepts", py_script=_PY_SCRIPT, root=root, args=(_CONCEPTS_FLAG,))
 		concepts = [taken] if ran is None else list(ran.get("steps", []))
-	checked, check = _run(run, name="check", py_script=_CHECK, root=root)
+	checked, check = _run(run, name="check", py_script=_INSTALL, root=root, args=(_CHECK_FLAG,))
 	steps = [dependencies, *concepts, check]
 	report = {
 		**verdict(steps),

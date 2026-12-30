@@ -50,11 +50,11 @@ Under `@Install Dependencies - Before Writing`, the installer collects the requi
 
 ### A missing fence around the database exclusions
 
-In a trial at `9931e584`, one `Keeps Files Out of Version Control` answer without a code fence made `commands`, `venv` and `node modules` all report failure in `@Check a Grove`. Neither package verification ran.
+In a trial at `9931e584`, one `Keeps Files Out of Version Control` answer without a code fence made `commands`, `venv` and `node modules` all report failure in `Check a Grove`. Neither package verification ran.
 
 At `ce8cc7c1`, we removed just the fence around `*.db` and `*.db.tmp` in an in-memory copy of `@GroveDb Data`. `@GroveCron Status Py Module` stopped before reading the schedules. The full `@Quality Gate` attributed seven blocked checks to the two lockfiles. Both locks were unchanged.
 
-At that commit `@Check a Grove Py Module` and `using_packages` both called `collect_declarations` in `@Install Dependencies Py Module`. It read the exclusions and package requirements together. The error from the exclusions reached each caller before it could verify either installation.
+At that commit the former `Check a Grove` module and `using_packages` both called `collect_declarations` in `@Install Dependencies Py Module`. It read the exclusions and package requirements together. The error from the exclusions reached each caller before it could verify either installation.
 
 ### Two ways to get the Vitest range wrong
 
@@ -91,7 +91,7 @@ At `969e8589`, `@MachineAI - Provides a Heading Hook - Introduces MachineAI Depe
 | Readable range outside the committed choices | 2 | 8 of 13 | Yes |
 | Readable change and missing database fence together | 2 | 8 of 13 | Yes |
 
-The repeat kept the package verifications and the new ignore check real. It counted entry to the other checks and stopped at the schedule read. The missing fence gave one finding at the heading on the declaring file. In a disposable copy with Caddy hidden, the combined trial also ran `@Check a Grove`. It reported missing Caddy, the npm disagreement and the bad database exclusion together. The Python environment passed.
+The repeat kept the package verifications and the new ignore check real. It counted entry to the other checks and stopped at the schedule read. The missing fence gave one finding at the heading on the declaring file. In a disposable copy with Caddy hidden, the combined trial also ran `Check a Grove`. It reported missing Caddy, the npm disagreement and the bad database exclusion together. The Python environment passed.
 
 ---
 

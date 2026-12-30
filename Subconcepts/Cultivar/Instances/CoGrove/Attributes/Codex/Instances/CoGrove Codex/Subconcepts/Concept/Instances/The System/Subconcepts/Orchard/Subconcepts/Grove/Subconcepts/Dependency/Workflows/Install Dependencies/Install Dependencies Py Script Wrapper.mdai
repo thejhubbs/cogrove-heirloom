@@ -1,6 +1,6 @@
 # Install Dependencies Py Script Wrapper
 
-Install the package versions chosen in this commit, or prepare new choices for review under `@Install Dependencies - Choosing Versions`.
+Inspect the requirements of this `@Grove`, install the committed choices or prepare new package choices for review under `@Install Dependencies - Choosing Versions`.
 
 ---
 
@@ -8,6 +8,7 @@ Install the package versions chosen in this commit, or prepare new choices for r
 
 ```
 pycli install_dependencies_py_script
+	[--check]
 	[--resolve <resolve>]
 ```
 
@@ -16,6 +17,16 @@ Use `grove_from_commit install_dependencies_py_script` from `@Py CLI - Before In
 ---
 
 ## Arguments Table
+
+### check
+
+#### Description
+
+Run `@Dependency Py Module Wrapper - inspect` without making changes. This works before the `@Grove` has been installed. Use this option on its own.
+
+#### Type
+
+bool
 
 ### resolve
 
@@ -35,6 +46,18 @@ str
 
 ## Returns
 
-On exit 0 the JSON gives the result of `@Install Dependencies Py Module Wrapper - install`, or of `@Install Dependencies Py Module Wrapper - resolve` with `--resolve`.
+With `--check`, exit 0 gives a JSON report with `root`, `checks` and `ok`. Each check gives `name`, `status` (`ok`, `warn` or `fail`) and `detail`. Any failed check makes `ok` false. A report with failed checks is still a successful inspection.
 
-On exit 1 the JSON gives `{ "error": "<message>" }`. A failed install keeps the committed choices. A failed resolution leaves the previous installation in place.
+Without options, exit 0 gives the result of `@Install Dependencies Py Module Wrapper - install` and the same report under `check` after installation. With `--resolve`, exit 0 gives the result of `@Install Dependencies Py Module Wrapper - resolve`.
+
+Exit 1 gives `{ "error": "<message>" }` if the report could not be built, the selected operation failed or both options were given. A failed install keeps the committed choices. A failed resolution leaves the previous installation in place.
+
+---
+
+## Inspection
+
+```
+pycli install_dependencies_py_script --check
+```
+
+Use `grove_from_commit install_dependencies_py_script --check` from `@Py CLI - Before Installation` when the launcher or environment is missing.

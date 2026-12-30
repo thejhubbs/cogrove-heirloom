@@ -63,3 +63,13 @@ Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Wr
 #### `@MachineAI`
 
 #### `@Mdai`
+
+---
+
+## Checking Python
+
+Before installation, check that the machine’s interpreter can create a virtual environment with pip. In an installed copy, check that the environment starts, its distributions agree with the committed choices and its local `@Py CLI` launcher matches the commit.
+
+### Launcher
+
+The shared `pycli` must be on PATH and its installed `pycli_launcher.py` must match this commit, allowing for line endings. An editable installation can tie every `@Grove` to one checkout. The `launcher` finding under `@Dependency - Inspection` gives the command for the machine’s Python, including the override when the operating system manages that interpreter.

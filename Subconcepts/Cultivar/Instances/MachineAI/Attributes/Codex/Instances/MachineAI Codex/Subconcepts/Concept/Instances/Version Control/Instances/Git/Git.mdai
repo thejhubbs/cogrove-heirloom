@@ -130,7 +130,7 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 `@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Version Control - Assets Table - Gitignore` and `@Version Control - Assets Table - Ignore` identify the files that `@Version Control` maintains for `@Install Dependencies`. An exclusion for one `@Machine` belongs in `.git/info/exclude`, which no commit carries and each linked worktree reads as well.
 
-The `git` and `git identity` findings under `@Check a Grove - Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
+The `git` and `git identity` findings under `@Grove Version Control - Repository Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
 
 The `.git` entry in `WATCH_IGNORE` of `@CoGrove IDE Grove Root Ts Module` keeps repository metadata out of file watching. The `git config` lines in the file for `@Remote Quality Gate`, identified by `@Version Control Forge - Reach`, give the tests a name, email and default line of work.
 

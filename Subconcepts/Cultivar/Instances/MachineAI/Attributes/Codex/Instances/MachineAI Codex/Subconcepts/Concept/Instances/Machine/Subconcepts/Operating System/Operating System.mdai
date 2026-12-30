@@ -64,7 +64,7 @@ The `@Command` that installs each of `@Operating System - Package Manager - Pack
 
 ### Packages
 
-The `@Command - Package` of each of `@MachineAI - Commands`, and what installs any other part of the `@Operating System` that `@Check a Grove` finds missing.
+The `@Command - Package` of each of `@MachineAI - Commands`, and what installs any other part of the `@Operating System` that `@Dependency - Inspection` finds missing.
 
 ---
 
@@ -76,7 +76,7 @@ Each thing the `@Operating System` does that `@The User` or an `@Agent` arriving
 
 ## `@Machine` Requirements
 
-Run `@Operating System Py Script` without arguments on the `@Machine` being set up. For a server copy, detection runs on the `@Remote Machine`. Before the first `@Check a Grove`, the script files the `@Artifact` of each system found under `## Detection`, including each parent. The detection tests and the Format of each `@File Template` come from the last commit. The other members of `## Support` get stubs. A requirement common to a whole family belongs on the parent’s template.
+Run `@Operating System Py Script` without arguments on the `@Machine` being set up. For a server copy, detection runs on the `@Remote Machine`. Before the first `@Dependency - Inspection`, the script files the `@Artifact` of each system found under `## Detection`, including each parent. The detection tests and the Format of each `@File Template` come from the last commit. The other members of `## Support` get stubs. A requirement common to a whole family belongs on the parent’s template.
 
 Only files whose contents differ are written. In a `@Grove - Primary`, the writer reports a file with an uncommitted change and leaves it alone. The writer commits the requirements in `@Artifact History` before the check uses them. A `@Work Grove` writes only its own copies. An `@Heirloom` detects its own system.
 

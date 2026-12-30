@@ -65,7 +65,7 @@ On `no_token`, give `@The User` the sign-in instructions from `@Version Control 
 
 On `name_taken` or `bad_name` for a new repository, leave any existing repository untouched and ask `@The User` for another name. On `bad_name` for an unfinished repository, show `@The User` its address and explain that only that repository can be finished. To resume its setup, omit `--name`.
 
-On `version_control_branch_missing`, `@Check a Grove` supplies the `@Command - Line` to create the missing `@Version Control Branch`.
+On `version_control_branch_missing`, `@Dependency - Inspection` supplies the `@Command - Line` to create the missing `@Version Control Branch`.
 
 #### Only `@Create a Remote Repository` Knows Its Steps
 

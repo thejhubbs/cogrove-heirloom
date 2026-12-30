@@ -36,15 +36,15 @@ Use `@Coding Agent Harness - Takes Part in Grove Setup` before any source that n
 
 For a newly planted application, use `@Tension - Takes Part in Grove Setup - Kickstart Tensions` with what the owner told you. Do this once as part of the collected work, when the application's own promises are in place.
 
-Once the choices are filed, run `@Install Dependencies Py Script Wrapper` and then `@Check a Grove Py Script Wrapper`. Clear new findings as `@Install a Grove Skill` directs and check again before finishing.
+Once the choices are filed, run `@Install Dependencies Py Script Wrapper` without options and read its `check` report. Clear new findings as `@Install a Grove Skill` directs and check again before finishing.
 
 In the serving `@Heirloom`, use `@Quality Gate Py Script Wrapper` for the verdict. Report any failure that would take a source change for work in a separate copy. Keep the serving commit on its chosen channel. For a working copy use `@Run a Quality Gate Pass Skill` within the agreed scope.
 
 ### Final Check
 
-Keep this check read-only. In a fresh shell in the chosen folder, run `@Check a Grove Py Script Wrapper`. Match the reported root to the intended copy. For the copy where `@The User` works, also match the root to the folder open in the `@IDE`. Check the current `@Version Control Branch` against `@Install a Grove`. Opening a window can leave this `@AI Chat` in its original folder. Check the path from which you would make the next edit as well. If you cannot verify the open folder, say which path to open.
+Keep this check read-only. In a fresh shell in the chosen folder, run `@Install Dependencies Py Script Wrapper - Inspection`. Match the reported root to the intended copy. For the copy where `@The User` works, also match the root to the folder open in the `@IDE`. Check the current `@Version Control Branch` against `@Install a Grove`. Opening a window can leave this `@AI Chat` in its original folder. Check the path from which you would make the next edit as well. If you cannot verify the open folder, say which path to open.
 
-Read `ok` and the individual results even on exit 0. A warning can limit one activity while the rest of the work can begin. Apply `@User Profile - Declined Warnings` to warnings from `@Start a Session` and `@Check a Grove`.
+Read `ok` and the individual results even on exit 0. A warning can limit one activity while the rest of the work can begin. Apply `@User Profile - Declined Warnings` to warnings from `@Start a Session` and `@Dependency - Inspection`.
 
 Run each section's Final Check where it applies. Report only what you could verify. A setting that starts a service at boot leaves recovery after a reboot untested. If a test would change anything, explain its effects and offer it separately.
 

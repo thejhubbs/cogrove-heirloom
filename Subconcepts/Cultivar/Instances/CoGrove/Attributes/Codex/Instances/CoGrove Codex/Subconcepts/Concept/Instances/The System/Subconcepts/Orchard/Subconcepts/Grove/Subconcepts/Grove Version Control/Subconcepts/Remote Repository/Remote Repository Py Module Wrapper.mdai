@@ -493,16 +493,15 @@ dict
 
 ---
 
-## check_grove
+## check_sign_in
 
-Check the sign-in only where this `@Grove` lands on a remote.
+Report `ok` if the `@Grove` needs no sign-in or the forge confirms it. Give `warn` with the reason or login command when a remote landing would need attention.
 
 ### Use
 
 ```
-check_grove(
-	root=<root>,
-	environ=<environ>
+check_sign_in(
+	<root>
 )
 ```
 
@@ -510,23 +509,15 @@ check_grove(
 
 #### root
 
+##### Positional
+
 ##### Required
 
 ##### Type
 
 Path
 
-#### environ
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
-
 ### Returns
-
-The status and an explanation. A missing sign-in gives a warning with the instruction for signing in.
 
 #### Type
 

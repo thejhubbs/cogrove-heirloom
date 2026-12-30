@@ -450,12 +450,12 @@ def test_plant_commits_nothing_when_the_install_changed_no_tracked_file(tmp_path
 
 def test_run_py_script_defaults_to_the_python_outside_this_venv(tmp_path: Path, monkeypatch) -> None:
 	def run(name, *, root, python, args):
-		assert (name, root, python, args) == ("check_a_grove_py_script", tmp_path, Path("base-python"), ())
+		assert (name, root, python, args) == ("install_dependencies_py_script", tmp_path, Path("base-python"), ("--check",))
 		return subprocess.CompletedProcess([name], 0, stdout="{}", stderr="")
 
 	monkeypatch.setattr(create_a_grove_py_module, "_base_python", lambda source: Path("base-python"))
 	monkeypatch.setattr(py_cli_py_module, "run_command", run)
-	assert create_a_grove_py_module.run_py_script("check_a_grove_py_script", root=tmp_path) == {}
+	assert create_a_grove_py_module.run_py_script("install_dependencies_py_script", root=tmp_path, args=("--check",)) == {}
 
 
 def test_plant_refuses_a_dirty_source_before_writing(tmp_path: Path) -> None:

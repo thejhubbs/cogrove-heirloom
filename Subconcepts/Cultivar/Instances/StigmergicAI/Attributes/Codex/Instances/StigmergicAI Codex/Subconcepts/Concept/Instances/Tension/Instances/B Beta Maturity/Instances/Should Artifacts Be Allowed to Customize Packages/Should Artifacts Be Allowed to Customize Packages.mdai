@@ -72,7 +72,7 @@ Try the first real case in two copies of one commit. Give only one copy the `@Ar
 
 If the shared declaration suffices, how would an author who tried to put it on an `@Artifact` learn where it belongs?
 
-If the requirement needs to stay private, can both copies pass `@Check a Grove` with the same shared files? Would checking the versions already installed suffice?
+If the requirement needs to stay private, can both copies pass `Check a Grove` with the same shared files? Would checking the versions already installed suffice?
 
 A `@Grove` has one `.venv` and one `node_modules/`. If one copy needs an extra package or a conflicting version, can the work that needs it run separately? What would a second installation with the same `@Artifact History` have to reproduce?
 

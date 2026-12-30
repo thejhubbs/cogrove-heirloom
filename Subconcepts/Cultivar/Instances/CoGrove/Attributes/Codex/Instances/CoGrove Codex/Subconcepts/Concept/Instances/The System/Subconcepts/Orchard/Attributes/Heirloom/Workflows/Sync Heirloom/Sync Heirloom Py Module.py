@@ -25,7 +25,7 @@ _FETCH_SECONDS = 300
 # How many names a sentence holds before it says how many more there are.
 _NAMED = 10
 
-_CHECK = "check_a_grove_py_script"
+_CHECK = "install_dependencies_py_script"
 _CHECK_OK = "ok"
 
 
@@ -254,7 +254,7 @@ def _check(run_in_grove: Callable[..., dict], *, root: Path) -> dict | None:
 	# What the folder lacks, by the `@Grove`'s own account of it. A check that
 	# cannot run answers nothing, and holds up nothing.
 	try:
-		report = run_in_grove(_CHECK, root=root)
+		report = run_in_grove(_CHECK, root=root, args=("--check",))
 	except RuntimeError:
 		return None
 	return {check["name"]: check for check in report.get("checks", [])}

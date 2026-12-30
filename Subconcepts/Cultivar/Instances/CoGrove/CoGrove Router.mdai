@@ -58,7 +58,7 @@ Checking out or merging a contributor's `@Version Control Forge - Pull Request` 
 
 ## Installing a Package
 
-Declare each requirement on the file that needs it as `@Dependency - Declaring a Requirement` describes. Follow `@Install Dependencies - Choosing Versions` to resolve saved package requests, review the choices and commit them together. Then run `@Install Dependencies` and `@Check a Grove`.
+Declare each requirement on the file that needs it as `@Dependency - Declaring a Requirement` describes. Follow `@Install Dependencies - Choosing Versions` to resolve saved package requests, review the choices and commit them together. Then run `@Install Dependencies` and read the inspection report.
 
 ---
 

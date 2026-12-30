@@ -12,7 +12,7 @@
 
 ## Goal
 
-Put onto this `@Machine` everything this `@Grove` needs to run, until `@Check a Grove` reports nothing missing that is not `@Set Up a Grove`'s to fill. Clear by yourself whatever needs nobody, and bring `@The User` in only for what they alone can do or choose. The `@Grove` ends on the `@Version Control Branch` that its place calls for (`@Install a Grove`).
+Put onto this `@Machine` everything this `@Grove` needs to run, until `@Dependency - Inspection` reports nothing missing that is not `@Set Up a Grove`'s to fill. Clear by yourself whatever needs nobody, and bring `@The User` in only for what they alone can do or choose. The `@Grove` ends on the `@Version Control Branch` that its place calls for (`@Install a Grove`).
 
 ---
 
@@ -42,7 +42,7 @@ Check `git rev-parse HEAD` against the chosen id. Use `@Git - From a Terminal - 
 
 ### File the `@Operating System`
 
-The installer files the `@Operating System - Machine Requirements` of this `@Machine` even when settings came from another one. Only changed requirements need a commit to `@Artifact History`. Check the name and email for `@Check a Grove - Checks - git identity` before filing them. If they are missing, get them from `@The User`.
+The installer files the `@Operating System - Machine Requirements` of this `@Machine` even when settings came from another one. Only changed requirements need a commit to `@Artifact History`. Check the name and email for `@Grove Version Control - Repository Checks - Commit Identity` before filing them. If they are missing, get them from `@The User`.
 
 Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python. Where `python` does not answer, substitute `python3` for `python`.
 
@@ -50,7 +50,7 @@ Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Fol
 
 ### Read the Check
 
-`@Command - Run` `grove_from_commit check_a_grove_py_script`. It works before `pycli` is installed and while an older launcher is on PATH. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
+`@Command - Run` `grove_from_commit install_dependencies_py_script --check`. It works before `pycli` is installed and while an older launcher is on PATH. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
 
 Before changing the `@Machine`, verify that the finding holds where the work will run. If a check is inconclusive, leave the affected setting alone and tell `@The User` which read-only check would settle it.
 
@@ -92,7 +92,7 @@ Run `pycli prepare_an_agent_py_script` in the installed `@Grove`. Read `warnings
 
 ## Completeness Condition
 
-`@Check a Grove` reports nothing that fails, and each `warn` it still gives is `@Set Up a Grove`'s. `@Prepare an Agent` can supply its bundle, and `@Set Up a Grove` can answer any warning left in it. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` could settle each choice once, including when the conversation began before the clone. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
+`@Dependency - Inspection` reports nothing that fails, and each `warn` it still gives is `@Set Up a Grove`'s. `@Prepare an Agent` can supply its bundle, and `@Set Up a Grove` can answer any warning left in it. An `@Heirloom` is on the `@Heirloom - Channel` `@The User` chose, a `@Grove` that only runs on a `@Remote Machine` is on the `@Main Branch` (`@Remote Machine Standard - On the Main Branch`), and any other cloned `@Grove` is on its own `@Dev Branch`. `@The User` could settle each choice once, including when the conversation began before the clone. `@The User` knows that the install is clean, and that `@Set Up a Grove` comes next.
 
 ---
 

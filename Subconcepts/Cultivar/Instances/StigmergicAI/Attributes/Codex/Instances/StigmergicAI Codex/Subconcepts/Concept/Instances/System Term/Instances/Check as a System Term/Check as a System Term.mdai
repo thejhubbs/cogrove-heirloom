@@ -21,7 +21,7 @@ A host can run its own checks alongside `@Remote Quality Gate`. When a release d
 ## `@Concept`s
 
 `@Workflow Standard - Verb Table - Check` gives the verb for an action that reports pass or fail.
-`@Check a Grove` reports what a `@Grove` needs to work.
+`@Dependency - Inspection` reports what a `@Grove` needs to work.
 `@Quality Gate - Check` tests one rule.
 `@Quality Gate` gives the verdict across all the rules it tests.
 `@Remote Quality Gate` runs those tests on the `@Remote Repository`.

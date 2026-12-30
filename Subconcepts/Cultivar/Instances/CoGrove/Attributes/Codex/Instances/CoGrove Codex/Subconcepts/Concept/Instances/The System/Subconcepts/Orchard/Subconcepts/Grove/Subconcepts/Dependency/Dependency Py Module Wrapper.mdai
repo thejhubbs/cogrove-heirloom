@@ -412,3 +412,39 @@ declaration_problems()
 #### Type
 
 list[tuple[str, int, str]]
+
+---
+
+## inspect
+
+Read this `@Grove` without installing anything. Return the `root`, the list of `checks` and `ok`, true when no check failed. Each result gives a stable `name`, `status` and `detail`.
+
+### Use
+
+```
+inspect(
+	environ=<environ>
+)
+```
+
+### Arguments Table
+
+#### environ
+
+##### Description
+
+The process environment to offer each provider. Omit to use the current environment.
+
+##### Type
+
+Mapping[str, str] | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+dict

@@ -97,7 +97,7 @@ At `89adf11a` we copied `GroveDb Data.mdai` into `Drafts/GroveDb Data/` beside i
 
 ### 3d. Advice From a Draft
 
-At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. `@Check a Grove` now recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
+At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. `Check a Grove` now recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
 
 ### 4a. A Requirement the Author Withdrew
 
@@ -123,7 +123,7 @@ At `bbf59f65` we saved `3.14.4` in all the places required by `@Install Dependen
 
 ### 4d. A Python Minimum That Names a Patch
 
-We simulated a minimum of `3.14.3`. Under `@Check a Grove - Checks - commands`, Python `3.14.1` fell short. The `below_the_floor` check in `py_entry.py` compared only the first two numbers and let it run. At `8e364b57` the minimum is `3.14`. When a declaration first needs a particular patch, can both checks agree on which Python may run the commit?
+We simulated a minimum of `3.14.3`. Under `@MachineAI - Commands`, Python `3.14.1` fell short. The `below_the_floor` check in `py_entry.py` compared only the first two numbers and let it run. At `8e364b57` the minimum is `3.14`. When a declaration first needs a particular patch, can both checks agree on which Python may run the commit?
 
 ### 5a. A Retry That Fails Again
 

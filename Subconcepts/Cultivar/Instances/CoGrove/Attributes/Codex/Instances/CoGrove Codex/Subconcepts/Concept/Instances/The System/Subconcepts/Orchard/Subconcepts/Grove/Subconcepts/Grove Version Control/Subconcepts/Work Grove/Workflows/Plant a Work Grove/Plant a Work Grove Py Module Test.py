@@ -62,15 +62,15 @@ def steps(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Path]]:
 
 	def fake_run_py_script(name: str, *, root: Path, args=(), python=None) -> dict:
 		seen.append((name, root))
-		if name == "check_a_grove_py_script":
-			return {
-				"ok": True,
-				"checks": [
-					{"name": "git", "status": "ok", "detail": ""},
-					{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"},
-				],
-			}
-		return {}
+		assert name == "install_what_arrived_py_script" and args == ()
+		checks = [
+			{"name": "git", "status": "ok", "detail": ""},
+			{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"},
+		]
+		return {
+			"ok": True, "steps": [], "findings": checks[1:],
+			"install_dependencies": {"mode": "lock"}, "check": {"ok": True, "checks": checks},
+		}
 
 	monkeypatch.setattr(plant_a_work_grove_py_module.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", fake_run_py_script)
 	return seen
@@ -82,7 +82,7 @@ def _install_fails(monkeypatch: pytest.MonkeyPatch) -> None:
 	stood_in = create_a_grove.run_py_script
 
 	def run_py_script(name: str, **kwargs) -> dict:
-		if name == "install_dependencies_py_script":
+		if name == "install_what_arrived_py_script":
 			raise create_a_grove.CreateAGroveError(f"{name} failed: npm install failed")
 		return stood_in(name, **kwargs)
 
@@ -112,11 +112,7 @@ def test_plant_makes_a_whole_work_grove_from_the_staging_branch(grove: Path, ste
 		"left_behind": [f"{_FRESH}/Artifacts/New"],
 	}
 
-	assert steps == [
-		("install_dependencies_py_script", work_grove),
-		("install_what_arrived_py_script", work_grove),
-		("check_a_grove_py_script", work_grove),
-	]
+	assert steps == [("install_what_arrived_py_script", work_grove)]
 	assert planted["check_a_grove"] == {
 		"ok": True,
 		"not_ok": [{"name": "forge sign-in", "status": "warn", "detail": "sign-in failed"}],
@@ -210,11 +206,7 @@ def test_a_trial_starts_from_the_folder_it_is_planted_in(grove: Path, steps: lis
 	assert (work_grove / f"{_FRESH}/Artifacts/New/New.mdai").is_file()
 	assert planted["artifacts"] == {"copied": 3, "files": 4, "left_behind": []}
 
-	assert [name for name, _root in steps] == [
-		"install_dependencies_py_script",
-		"install_what_arrived_py_script",
-		"check_a_grove_py_script",
-	]
+	assert steps == [("install_what_arrived_py_script", work_grove)]
 	assert _git("branch", "--list", "work/*", root=grove) == ""
 	assert _git("status", "--porcelain", root=grove) == ""
 	assert _git("status", "--porcelain", root=work_grove) == ""

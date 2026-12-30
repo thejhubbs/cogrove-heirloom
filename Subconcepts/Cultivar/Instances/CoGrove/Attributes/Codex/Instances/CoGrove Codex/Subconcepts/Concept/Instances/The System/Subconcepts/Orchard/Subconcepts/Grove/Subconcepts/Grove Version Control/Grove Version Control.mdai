@@ -57,3 +57,15 @@ A `@Remote Repository` holds what has landed there, so a `@Grove` that has one l
 #### Description
 
 Git stores each text file with `LF` line endings regardless of the `@Operating System` on the `@Machine` that commits it.
+
+---
+
+## Repository Checks
+
+The `git` check needs a repository with a current commit. A primary `@Grove` used for Direct work needs the `@Dev Branch` checked out and both the `@Staging Branch` and the `@Main Branch` available. The `@Heirloom` follows its `@Heirloom - Channel`. A `@Work Grove` needs the `@Staging Branch` alongside its own branch.
+
+A clone may have only its starting branch. Where a branch is missing the report gives the `@Command - Line` to fetch it from the `@Remote Repository` or create it from a local branch.
+
+### Commit Identity
+
+`@Version Control Repository Py Module Wrapper - commit_identity` checks for the name and email that each commit needs. The report calls this check `git identity`.

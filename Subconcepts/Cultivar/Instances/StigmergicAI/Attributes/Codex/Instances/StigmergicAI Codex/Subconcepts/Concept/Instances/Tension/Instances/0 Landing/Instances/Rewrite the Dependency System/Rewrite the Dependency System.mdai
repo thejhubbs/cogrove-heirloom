@@ -1,6 +1,6 @@
 # Rewrite the Dependency System
 
-Retire `@Check a Grove`. `@Dependency` takes over checking and maintaining what the work in a `@Grove` requires. Each `@Cultivar` answers for what it provides.
+Retire `Check a Grove`. `@Dependency` takes over checking and maintaining what the work in a `@Grove` requires. Each `@Cultivar` answers for what it provides.
 
 ---
 
@@ -14,9 +14,9 @@ Even `@Grove` itself, which requests a spell checker and excludes `.cache/` from
 
 ---
 
-## CAG-02 · `@Dependency` absorbs `@Check a Grove`
+## CAG-02 · `@Dependency` absorbs `Check a Grove`
 
-**The ownership question is settled.** The original ten checks have owners. `@Version Control` has since added the eleventh through the existing hook. Every caller needs either the report or some part of it. Once `@Dependency` can deliver that report, `@Check a Grove` has no separate job left.
+**The ownership question is settled.** The original ten checks have owners. `@Version Control` has since added the eleventh through the existing hook. Every caller needs either the report or some part of it. Once `@Dependency` can deliver that report, `Check a Grove` has no separate job left.
 
 `@Dependency` in `@CoGrove` gathers the answers, identifies the copy checked and reports what can proceed. Each provider decides what would satisfy a requirement, how to meet it and when to ask for a decision.
 
@@ -55,7 +55,7 @@ Then follow an editor extension through inspection and repair (CAG-08). What evi
 
 ### CAG-01 and DEP-01 · The first provider through a repair
 
-At `969e8589` the ten consumers direct their exclusions to `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`. `@Version Control` compares both files, writes only what differs and checks the result. `@Check a Grove` received `ignore files` through `Checks Its Requirements` without a change to the runner. `@MachineAI Gate` uses the same comparison on the checked commit.
+At `969e8589` the ten consumers direct their exclusions to `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`. `@Version Control` compares both files, writes only what differs and checks the result. `Check a Grove` received `ignore files` through `Checks Its Requirements` without a change to the runner. `@MachineAI Gate` uses the same comparison on the checked commit.
 
 In a disposable copy, removing `*.db` and `.env` from `.gitignore` and one searchable exception from `.ignore` changed just one result. Inspection left the files untouched. `@Install Dependencies` restored both files in one run. The same check passed and a second install wrote neither file.
 
@@ -91,7 +91,7 @@ In a disposable copy, removing `*.db` and `.env` from `.gitignore` and one searc
 
 ## CAG-02 · How to retire the workflow
 
-In a disposable copy, `@Dependency` took over the report and the `Checks Its Requirements` hook. The trial removed the `@Check a Grove` folder. The seven built-in checks ran through the installer. The trial used `install_dependencies_py_script --check` for inspection. That option exists only in the trial. The checks can move to their final homes independently.
+In a disposable copy, `@Dependency` took over the report and the `Checks Its Requirements` hook. The trial removed the `Check a Grove` folder. The seven built-in checks ran through the installer. The trial used `install_dependencies_py_script --check` for inspection. That option exists only in the trial. The checks can move to their final homes independently.
 
 ### Let the target copy choose its steps
 
@@ -107,7 +107,7 @@ Moving the hook alone returned seven checks without a collection error. Moving t
 
 With only Git and Python on the path, the complete reports matched before and after the move. Neither run created `.venv`. The reports also matched with an environment present but packages missing. `@Plant a Work Grove Py Module` gave the same summary. `@Sync Heirloom Py Module` found no new problems. It compares the name, status and detail of each finding.
 
-Preserve the distinction in `@Check a Grove Py Script Wrapper`. A check can report a failure and still deliver a usable report. A failure to build the report itself gives the caller no such answer.
+Preserve the distinction in `@Install Dependencies Py Script Wrapper - Inspection`. A check can report a failure and still deliver a usable report. A failure to build the report itself gives the caller no such answer.
 
 Exercise `@Py CLI - Before Installation`, the read-only final check in `@Set Up a Grove Skill` and `@Install What Arrived` after a failed step. Switch the callers, instructions and `@Readme File Template` to the new entry and retire the old one.
 
@@ -175,7 +175,7 @@ In a simulation, `@Install What Arrived Py Module` returned `ok` true while its 
 
 ### CAG-03 and CAG-04 · When does a requirement apply?
 
-Following the refusal through `@User Profile - Declined Warnings` led us to separate preparing an agent from checking requirements. `@Prepare an Agent` reads Autoload, the orchard and the harness. A failed reading leaves the others available. `@Grove Access` belongs to `@AI Risk Acceptance`. Harness detection and `@User Profile` came out of `@Check a Grove` in `9931e584`. A connector required by the work still earns a check.
+Following the refusal through `@User Profile - Declined Warnings` led us to separate preparing an agent from checking requirements. `@Prepare an Agent` reads Autoload, the orchard and the harness. A failed reading leaves the others available. `@Grove Access` belongs to `@AI Risk Acceptance`. Harness detection and `@User Profile` came out of `Check a Grove` in `9931e584`. A connector required by the work still earns a check.
 
 `@Set Up a Remote Machine Skill` tells an `@Agent` to record two declines for a deployed copy. It stays on the `@Main Branch` and makes no landings. Nobody declined a `@Dev Branch` or Forge sign-in. A fresh development clone can also be on `main` with an `origin`. Find which caller knows the intended work and what a standalone inspection can establish.
 

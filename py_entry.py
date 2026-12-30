@@ -105,7 +105,9 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 		with TemporaryDirectory(dir=calls) as run:
 			code = Path(run) / commit
 			_copy_code(code, root=root, commit=commit)
-			python = venv_python(root) or Path(sys.executable)
+			python = Path(sys.executable)
+			if not _inspects_dependencies(argv):
+				python = venv_python(root) or python
 			# Ignore inherited PYTHONPATH. The entry imports its own neighbors.
 			command = [str(python), "-E", "-B", str(code / "py_entry.py"), *argv]
 			with subprocess.Popen(command, cwd=cwd, start_new_session=bool(previous)) as child:
@@ -146,8 +148,13 @@ _INSTALL_PY_SCRIPT = "install_dependencies_py_script"
 # Each `@Py Script` that runs on the Python of the `@Machine` when `.venv` is missing:
 # file the requirements for this machine, check the folder or create the environment.
 _NO_VENV_PY_SCRIPTS = (
-	_INSTALL_PY_SCRIPT, "check_a_grove_py_script", "operating_system_py_script", "set_up_an_orchard_py_script",
+	_INSTALL_PY_SCRIPT, "operating_system_py_script", "set_up_an_orchard_py_script",
 )
+
+
+def _inspects_dependencies(argv: list[str]) -> bool:
+	# The interpreter under inspection may be present but unable to start.
+	return argv[:1] == [_INSTALL_PY_SCRIPT] and "--check" in argv[1:]
 
 
 def venv_python(root: Path) -> Path | None:
@@ -162,6 +169,8 @@ def same_interpreter(*, left: Path, right: Path) -> bool:
 
 def interpreter_action(root: Path, *, executable: Path, argv: list[str]) -> str:
 	# `rerun` into `.venv`, `refuse` when it is missing, or `continue`.
+	if _inspects_dependencies(argv):
+		return "continue"
 	venv = venv_python(root)
 	if venv is not None and not same_interpreter(left=executable, right=venv):
 		return "rerun"

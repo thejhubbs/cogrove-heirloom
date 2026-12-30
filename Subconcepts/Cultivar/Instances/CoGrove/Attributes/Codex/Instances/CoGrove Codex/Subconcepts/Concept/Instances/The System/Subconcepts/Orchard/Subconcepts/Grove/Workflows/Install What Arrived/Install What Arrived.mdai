@@ -30,7 +30,7 @@ Each `@Concept` under `### Runs When Work Arrives` works with the packages just 
 
 ### What the `@Grove` Still Lacks
 
-`@Check a Grove` runs last, and what it finds is cleared as `@Install a Grove` clears it.
+`@Dependency - Inspection` runs last, and what it finds is cleared as `@Install a Grove` clears it.
 
 ---
 

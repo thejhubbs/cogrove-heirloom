@@ -1,6 +1,6 @@
 # Install Dependencies
 
-Install the Python and npm versions chosen in this commit. The author makes those choices under `## Choosing Versions`.
+Ask each provider to prepare what this `@Grove` requires, apply the repairs and inspect the result. For a read-only report use `@Dependency - Inspection`. The author makes the package choices under `## Choosing Versions`.
 
 ---
 
@@ -26,7 +26,7 @@ The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` tell the autho
 
 Save the declarations. Run `pycli install_dependencies_py_script --resolve python` for `requirements.lock`, `--resolve npm` for `package.json` and `package-lock.json`, or `--resolve both` for all three. Resolution takes place in a temporary folder. pip starts with an empty environment. npm starts with the committed lock when there is one, so a change to one requirement can keep the other choices. The declarations come from the saved shared files and the current commit of `@Artifact History`. The program making the choice still runs from its commit.
 
-Review the changed files, including the versions of packages needed by other packages. Use `@Commit a Writeset` to commit the declarations, the choices and their tests together. Then run `@Install Dependencies` and `@Check a Grove`.
+Review the changed files, including the versions of packages needed by other packages. Use `@Commit a Writeset` to commit the declarations, the choices and their tests together. Then run `@Install Dependencies` and read the report under `check`.
 
 Resolution leaves the working installation alone. It refuses to replace a draft of a selected file. If either choice fails, neither is written.
 
@@ -36,7 +36,7 @@ Resolution leaves the working installation alone. It refuses to replace a draft 
 
 `requirements.lock` starts with `# declared:` and the sorted pip names and ranges from `@Py - Python Packages`. The rest comes from `pip freeze` in a fresh environment. Each line names one package at one exact version, including the packages those declarations need in turn.
 
-The install and `@Check a Grove` read that file from the commit of this call. A missing lock, a changed range or a missing direct choice needs the author. If a chosen version is unavailable, the install stops and keeps the choice.
+The install and `@Dependency - Inspection` read that file from the commit of this call. A missing lock, a changed range or a missing direct choice needs the author. If a chosen version is unavailable, the install stops and keeps the choice.
 
 The install gives pip the exact versions with `--no-deps`. Every installed distribution apart from the pip supplied with the environment must have its version in the lock. Otherwise a previous install could hide a missing choice. pip checks both the declared ranges and the requirements of the installed packages.
 
@@ -108,7 +108,7 @@ npm runs with `--engine-strict`, so a node or npm below `engines` stops the inst
 
 `package.json` at the `@Grove` `@Folder - Root` holds every `@Ts - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
 
-The install and `@Check a Grove` give npm temporary copies of this commit's `package.json` and `package-lock.json`. npm checks the ranges. For `npm ls`, the temporary folder also holds the installed `package.json` files at their own paths, including nested copies. Both calls compare the version at each path with its lock. A tool cache or the hidden lock inside `node_modules` has no say in the result. npm can leave out optional packages for another `@Operating System`.
+The install and `@Dependency - Inspection` give npm temporary copies of this commit's `package.json` and `package-lock.json`. npm checks the ranges. For `npm ls`, the temporary folder also holds the installed `package.json` files at their own paths, including nested copies. Both calls compare the version at each path with its lock. A tool cache or the hidden lock inside `node_modules` has no say in the result. npm can leave out optional packages for another `@Operating System`.
 
 Where a change is needed, `npm ci` installs in a fresh folder. Only a verified `node_modules/` replaces the previous one. A saved change to either package file stays in place and has no say in the install.
 

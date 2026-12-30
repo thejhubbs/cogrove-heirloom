@@ -265,7 +265,7 @@ def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> 
 def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
-	assert py_entry.main(["check_a_grove_py_script"]) == 0
+	assert py_entry.main(["install_dependencies_py_script", "--check"]) == 0
 	assert py_entry.main(["operating_system_py_script"]) == 0
 	assert py_entry.main(["set_up_an_orchard_py_script"]) == 0
 
@@ -376,7 +376,7 @@ def test_the_clone_uses_the_commit_that_supplied_its_launcher(test_grove: Path) 
 
 	def before_install(commit: str):
 		return subprocess.run(
-			[sys.executable, "-I", "-c", launcher, "--from-clone", commit, "check_a_grove_py_script", "--help"],
+			[sys.executable, "-I", "-c", launcher, "--from-clone", commit, "install_dependencies_py_script", "--check", "--help"],
 			cwd=test_grove, capture_output=True, text=True, timeout=30,
 		)
 
@@ -435,9 +435,9 @@ def test_the_committed_floor_and_install_rules_apply_before_the_venv(test_grove:
 	floor.write_text("91.1\n", encoding="utf-8")
 	refusal = _launch(test_grove, "assemble_files_py_script", status=1)
 	assert "install_dependencies_py_script" in json.loads(refusal)["error"]
-	assert "usage:" in _launch(test_grove, "check_a_grove_py_script", "--help")
+	assert "usage:" in _launch(test_grove, "install_dependencies_py_script", "--check", "--help")
 	version_control_py_module.commit_paths([".python-version"], message="Raise the floor")
-	refusal = _launch(test_grove, "check_a_grove_py_script", "--help", status=1)
+	refusal = _launch(test_grove, "install_dependencies_py_script", "--check", "--help", status=1)
 	assert "Python 91.1" in json.loads(refusal)["error"]
 
 

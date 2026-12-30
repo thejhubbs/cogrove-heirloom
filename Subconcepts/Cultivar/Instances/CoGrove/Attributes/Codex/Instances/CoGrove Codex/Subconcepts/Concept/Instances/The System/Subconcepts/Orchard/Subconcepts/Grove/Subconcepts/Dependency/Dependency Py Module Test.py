@@ -1,3 +1,8 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -8,6 +13,7 @@ import py_bootstrap
 import command_py_module
 import py_py_module
 import py_lib_py_module
+import version_control_py_module
 import dependency_py_module as dependency
 import heading_hook_py_module
 import install_dependencies_py_module as installer
@@ -179,3 +185,180 @@ def test_only_live_sections_require_migration() -> None:
 		problems = dependency.declaration_problems()
 	assert len(problems) == 2 and all(rel == path for rel, _, _ in problems)
 	assert "Start Introduces Ts" in problems[0][2] and "Move Depends On" in problems[1][2]
+
+
+def _statuses(report: dict) -> dict[str, str]:
+	return {item["name"]: item["status"] for item in report["checks"]}
+
+
+def test_report_guards_every_check(test_grove: Path, monkeypatch) -> None:
+	def boom(root):
+		raise RuntimeError("broken virtual environment")
+
+	monkeypatch.setattr(py_py_module, "_check_venv", boom)
+	report = dependency.inspect(environ={})
+	statuses = _statuses(report)
+	assert report["ok"] is False
+	assert statuses["venv"] == "fail"
+	assert "broken virtual environment" in next(
+		item["detail"] for item in report["checks"] if item["name"] == "venv"
+	)
+	assert statuses["git"] != "fail"
+	json.dumps(report)
+
+
+def test_no_missing_hook_can_give_an_all_clear(monkeypatch) -> None:
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [])
+	report = dependency.inspect()
+	assert not report["ok"]
+	assert any("Manages Dependencies" in item["detail"] for item in report["checks"])
+
+
+def test_failure_to_collect_is_a_finding(monkeypatch) -> None:
+	def unavailable(hook):
+		raise RuntimeError("git ls-files failed")
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
+	report = dependency.inspect()
+	assert not report["ok"]
+	assert _statuses(report)["dependency requirements"] == "fail"
+	assert "git ls-files failed" in report["checks"][-1]["detail"]
+
+
+def test_a_failed_check_does_not_hide_the_next_provider(monkeypatch) -> None:
+	def broken(request):
+		request.check("launcher", run=lambda: ("fail", "missing"))
+
+	def editor(request):
+		request.check("editor", run=lambda: ("ok", "ready"))
+
+	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
+		{"concept": "Broken"}, {"concept": "Service"}, {"concept": "Editor"},
+	])
+	monkeypatch.setitem(sys.modules, "service_py_module", None)
+	monkeypatch.setitem(sys.modules, "broken_py_module", SimpleNamespace(manage_dependencies=broken))
+	monkeypatch.setitem(sys.modules, "editor_py_module", SimpleNamespace(manage_dependencies=editor))
+	report = dependency.inspect()
+	assert not report["ok"]
+	assert _statuses(report) == {"launcher": "fail", "editor": "ok", "Service requirements": "fail"}
+
+
+def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_grove: Path) -> None:
+	launcher = test_grove / "pycli_launcher.py"
+	launcher.write_text('exec(open("py_entry.py").read())\n', encoding="utf-8")
+	version_control_py_module.commit_paths([launcher.name], message="Use an earlier launcher")
+	(test_grove / "py_entry.py").write_text('print("ran the draft")\n', encoding="utf-8")
+	result = subprocess.run(
+		["bash", "-c", py_py_module.before_install("install_dependencies_py_script --check")],
+		cwd=test_grove, capture_output=True, text=True, timeout=30,
+	)
+	assert result.returncode == 1 and not result.stdout
+	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
+
+
+def _only_python_and_git(tmp_path: Path) -> Path:
+	machine = tmp_path / "bin"
+	machine.mkdir()
+	(machine / "git").symlink_to(shutil.which("git"))
+	(machine / "python").symlink_to(sys.executable)
+	return machine
+
+
+def test_the_report_keeps_the_command_and_package_failures_separate(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+	machine = _only_python_and_git(tmp_path)
+	monkeypatch.setenv("PATH", str(machine))
+	path = next(test_grove.rglob("Ts Language.mdai"))
+	path.write_text(path.read_text().replace("#### typescript\n", "#### type script\n"))
+	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Break the TypeScript name")
+	report = dependency.inspect(environ={})
+	details = {item["name"]: item["detail"] for item in report["checks"]}
+	statuses = _statuses(report)
+	assert statuses["commands"] == statuses["node modules"] == "fail"
+	for name in ("caddy", "node", "npm"):
+		assert f"{name} not found on PATH" in details["commands"]
+	assert "type script" not in details["commands"]
+	assert "Ts Language.mdai" in details["node modules"] and "type script" in details["node modules"]
+	assert statuses["connectors"] == statuses["ignore files"] == "ok"
+	assert statuses["ide extensions"] == "warn"
+	assert not (test_grove / ".venv").exists()
+	assert not version_control_py_module.uncommitted_paths()
+
+
+def test_a_broken_exclusion_and_a_missing_command_each_reach_the_report(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+	machine = _only_python_and_git(tmp_path)
+	monkeypatch.setenv("PATH", str(machine))
+	path = next(test_grove.rglob("GroveDb Data.mdai"))
+	path.write_text(path.read_text().replace("```\n*.db\n*.db.tmp\n```", "*.db\n*.db.tmp"))
+	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Lose the fence")
+	report = dependency.inspect(environ={})
+	details = {item["name"]: item["detail"] for item in report["checks"]}
+	assert _statuses(report)["ignore files"] == "fail"
+	assert "GroveDb Data.mdai needs a closed fence" in details["ignore files"]
+	assert [name for name, detail in details.items() if "closed fence" in detail] == ["ignore files"]
+	assert "caddy not found on PATH" in details["commands"]
+	assert "npm is not on PATH" in details["node modules"]
+	assert ".venv" in details["venv"]
+	assert not (test_grove / ".venv").exists()
+	assert not version_control_py_module.uncommitted_paths()
+
+
+def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) -> None:
+	# With just Python and git on PATH, no editor, harness or remote service can be contacted.
+	machine = _only_python_and_git(tmp_path)
+	assert not (test_grove / ".venv").exists()
+	for name in ("py_entry.py", "py_bootstrap.py", "pycli_launcher.py"):
+		(test_grove / name).write_text('raise AssertionError("ran the draft")', encoding="utf-8")
+	env = {**os.environ, "PATH": str(machine), "PYTHONPATH": ""}
+	result = subprocess.run(
+		[shutil.which("bash"), "-c", py_py_module.before_install("install_dependencies_py_script --check")],
+		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
+	)
+	report = json.loads(result.stdout)
+	statuses = _statuses(report)
+	assert report["ok"] is False
+	assert statuses["venv"] == statuses["launcher"] == "fail"
+	assert "harness" not in statuses and "user profile" not in statuses
+	assert statuses["forge sign-in"] == "ok"
+	assert statuses["connectors"] == "ok"
+	assert statuses["commands"] == "fail"
+	assert statuses["ide extensions"] == "warn"
+	assert statuses["ignore files"] == "ok"
+	assert statuses["cultivars"] == "ok"
+	details = {item["name"]: item["detail"] for item in report["checks"]}
+	assert py_py_module._pip_install() in details["launcher"]
+	install = py_py_module.before_install("install_dependencies_py_script")
+	assert install in details["venv"]
+	assert "npm is not on PATH" in details["node modules"]
+	help_text = subprocess.run(
+		[shutil.which("bash"), "-c", install + " --help"],
+		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
+	).stdout
+	assert "install_dependencies_py_script" in help_text
+	assert not (test_grove / ".venv").exists()
+	assert "Could not check installed extensions" in details["ide extensions"]
+	assert "nothing declared" in details["connectors"]
+	assert "claude" not in details["commands"] and "codex" not in details["commands"]
+	assert set(statuses) == {
+		"git", "git identity", "forge sign-in", "cultivars", "connectors", "commands", "ide extensions",
+		"ignore files", "launcher", "python venv", "venv", "node modules",
+	}
+	assert all(set(check) == {"name", "status", "detail"} for check in report["checks"])
+
+
+def test_an_unusable_interpreter_cannot_prevent_inspection(test_grove: Path, tmp_path: Path) -> None:
+	machine = _only_python_and_git(tmp_path)
+	broken = test_grove / ".venv/bin/python"
+	broken.parent.mkdir(parents=True)
+	broken.write_text("#!/bin/sh\nexit 42\n")
+	broken.chmod(0o755)
+	result = subprocess.run(
+		[shutil.which("bash"), "-c", py_py_module.before_install("install_dependencies_py_script --check")],
+		env={**os.environ, "PATH": str(machine), "PYTHONPATH": ""}, cwd=test_grove, capture_output=True, text=True, check=True,
+	)
+	report = json.loads(result.stdout)
+	assert not report["ok"] and report["root"] == str(test_grove)
+	assert _statuses(report)["venv"] == "fail" and _statuses(report)["cultivars"] == "ok"
+	assert any("Python will not start" in check["detail"] for check in report["checks"])
+	assert broken.read_text() == "#!/bin/sh\nexit 42\n"
+	assert not version_control_py_module.uncommitted_paths(root=test_grove)

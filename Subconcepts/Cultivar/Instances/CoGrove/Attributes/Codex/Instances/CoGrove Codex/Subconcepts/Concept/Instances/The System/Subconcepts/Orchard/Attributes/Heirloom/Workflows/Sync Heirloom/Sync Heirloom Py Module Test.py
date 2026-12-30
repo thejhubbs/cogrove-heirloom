@@ -450,8 +450,8 @@ def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) 
 # Staging
 # ---------------------------------------------------------------------------
 
-_CHECK = "check_a_grove_py_script"
 _INSTALL = "install_dependencies_py_script"
+_CHECK = f"{_INSTALL} --check"
 _ARRIVED = "install_what_arrived_py_script"
 _ARRIVED_STEPS = f"{_ARRIVED} --concepts"
 
@@ -539,6 +539,8 @@ class _Machine:
 	def run_in_grove(self, name: str, *, root: Path, args: tuple[str, ...] = ()) -> dict:
 		self.ran.append(" ".join([name, *args]))
 		self.ran_in.append(root)
+		if self.ran[-1] == _CHECK:
+			name = _CHECK
 		if name in self.fails:
 			raise RuntimeError(f"{name} failed in {root}: {self.fails[name]}")
 		if name == _ARRIVED and not args:
