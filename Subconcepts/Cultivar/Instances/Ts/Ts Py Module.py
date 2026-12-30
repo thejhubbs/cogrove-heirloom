@@ -63,7 +63,7 @@ def _node_detail(detail: str, *, declarations: list[dependency_py_module.Require
 	return f"{detail}. Required here: {who}" if who else detail
 
 
-def npm_ranges(declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
+def _npm_ranges(declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	given: dict[str, list[dependency_py_module.Requirement]] = {}
 	for package in declarations:
 		given.setdefault(package.name, []).append(package)
@@ -102,7 +102,7 @@ class _Declared:
 def _declared(root: Path) -> _Declared:
 	packages = declared_packages(root)
 	return _Declared(
-		packages=packages, ranges=npm_ranges(packages),
+		packages=packages, ranges=_npm_ranges(packages),
 		engines={name: f">={floor}" for name, floor in _floors(root, names=(_NODE, _NPM)).items()},
 	)
 

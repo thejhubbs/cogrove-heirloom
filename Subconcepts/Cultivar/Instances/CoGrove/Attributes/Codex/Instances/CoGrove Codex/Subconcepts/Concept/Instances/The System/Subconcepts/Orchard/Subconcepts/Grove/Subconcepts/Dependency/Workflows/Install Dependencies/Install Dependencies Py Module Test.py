@@ -382,8 +382,8 @@ def test_a_caller_needs_the_version_in_the_commit(library: Path, monkeypatch: py
 	_ask(library, file="Desk", packages={"croniter": ">=1,<2"})
 	_keep(library)
 	(library / "requirements.lock").write_text("# declared: croniter>=1,<2\ncroniter==1.1\n")
-	monkeypatch.setattr(python, "venv_python", lambda root: root / ".venv/bin/python")
-	monkeypatch.setattr(python, "venv_usable", lambda root: True)
+	monkeypatch.setattr(python, "_venv_python", lambda root: root / ".venv/bin/python")
+	monkeypatch.setattr(python, "_venv_usable", lambda root: True)
 	monkeypatch.setattr(python, "_distribution_versions", lambda python: {"croniter": "1.1"})
 	with pytest.raises(DependencyError, match=r"croniter installed at 1.1, locked at 1.0.*install_dependencies_py_script"):
 		with installer.using_packages(library, packages=python.PACKAGES):
@@ -404,7 +404,7 @@ def test_only_the_requested_files_are_chosen(test_grove: Path, monkeypatch: pyte
 
 	def choose(folder: Path, *, source) -> None:
 		assert folder != test_grove
-		tokens = python.requirement_tokens(python.declared_packages(source.root))
+		tokens = python._requirement_tokens(python.declared_packages(source.root))
 		python._write_lock(folder, tokens=tokens, freeze="croniter==2.1\n")
 
 	_pip_chooses(monkeypatch, choose=choose)
@@ -445,11 +445,8 @@ def test_only_resolution_reads_a_request_before_it_is_committed(
 	)
 	seen = []
 
-	def read() -> tuple[list[str], dict[str, str]]:
-		return (
-			python.requirement_tokens(python.declared_packages(test_grove)),
-			ts.npm_ranges(ts.declared_packages(test_grove)),
-		)
+	def read() -> dict[str, str]:
+		return {item.name: item.value for item in (*python.declared_packages(test_grove), *ts.declared_packages(test_grove))}
 
 	def choose(folder: Path, *, source) -> None:
 		seen.append(read())
@@ -459,11 +456,8 @@ def test_only_resolution_reads_a_request_before_it_is_committed(
 	with pytest.raises(DependencyError, match="stop before pip"):
 		installer.resolve(test_grove, packages="both")
 	(saved,) = seen
-	assert "library-calendar>=3" in saved[0]
-	assert saved[1]["library-datepicker"] == "^2.0.0"
-	current = read()
-	assert "library-calendar>=3" not in current[0]
-	assert "library-datepicker" not in current[1]
+	assert saved["library-calendar"] == ">=3" and saved["library-datepicker"] == "^2.0.0"
+	assert not {"library-calendar", "library-datepicker"} & read().keys()
 
 	version_control_py_module.commit_paths([file.relative_to(test_grove).as_posix()], message="Require the library calendar")
 	assert read() == saved
@@ -745,7 +739,7 @@ def _keep(root: Path) -> None:
 def _choices(root: Path) -> list[str]:
 	declarations = python.declared_packages(root)
 	python._write_lock(
-		root, tokens=python.requirement_tokens(declarations), freeze="croniter==1.0\n" if declarations else "",
+		root, tokens=python._requirement_tokens(declarations), freeze="croniter==1.0\n" if declarations else "",
 	)
 	text = _package_json(root)
 	pins = {f"node_modules/{name}": {"version": "5.1.1"} for name in json.loads(text)["devDependencies"]}

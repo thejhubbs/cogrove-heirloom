@@ -59,7 +59,7 @@ def declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
 	)
 
 
-def normalize_pip_name(name: str) -> str:
+def _normalize_pip_name(name: str) -> str:
 	return re.sub(r"[-_.]+", "-", name).lower()
 
 
@@ -83,7 +83,7 @@ def _clean_specifier(mdai_heading_body_text: str, *, path: str, package: str) ->
 	return specifier
 
 
-def requirement_tokens(declarations: list[dependency_py_module.Requirement]) -> list[str]:
+def _requirement_tokens(declarations: list[dependency_py_module.Requirement]) -> list[str]:
 	# Ranges ride along with the name. An `@Mdai Heading` whose `@Mdai Heading - Body`
 	# changes `<7` to `<8` keeps the name `croniter`; a name-only `# declared:` line
 	# would reuse a lock that `@Mdai Heading - Body` no longer allows.
@@ -98,12 +98,12 @@ def requirement_tokens(declarations: list[dependency_py_module.Requirement]) -> 
 
 
 def _add_specifier(specifiers: dict[str, list[str]], *, name: str, specifier: str) -> None:
-	bucket = specifiers.setdefault(normalize_pip_name(name), [])
+	bucket = specifiers.setdefault(_normalize_pip_name(name), [])
 	if specifier and specifier not in bucket:
 		bucket.append(specifier)
 
 
-def describe_declarations(declarations: list[dependency_py_module.Requirement]) -> str:
+def _describe_declarations(declarations: list[dependency_py_module.Requirement]) -> str:
 	parts: list[str] = []
 	for package in declarations:
 		label = package.name + package.value if package.value else package.name
@@ -111,7 +111,7 @@ def describe_declarations(declarations: list[dependency_py_module.Requirement]) 
 	return ", ".join(parts)
 
 
-def declared_tokens(text: str) -> list[str] | None:
+def _declared_tokens(text: str) -> list[str] | None:
 	for line in text.splitlines():
 		stripped = line.strip()
 		if stripped.startswith(_DECLARED_PREFIX):
@@ -124,16 +124,16 @@ def declared_tokens(text: str) -> list[str] | None:
 
 
 def _python_pins(text: str, *, declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
-	if declared_tokens(text) != requirement_tokens(declarations):
+	if _declared_tokens(text) != _requirement_tokens(declarations):
 		raise DependencyError(
 			f"{_LOCKFILE_NAME}, which was resolved from another declared set. "
-			f"Required here: {describe_declarations(declarations)}"
+			f"Required here: {_describe_declarations(declarations)}"
 		)
 	pins = _pinned_versions(text)
-	missing = {normalize_pip_name(item.name) for item in declarations} - pins.keys()
+	missing = {_normalize_pip_name(item.name) for item in declarations} - pins.keys()
 	if missing:
 		raise DependencyError(
-			f"{', '.join(sorted(missing))} missing from {_LOCKFILE_NAME}. Required here: {describe_declarations(declarations)}"
+			f"{', '.join(sorted(missing))} missing from {_LOCKFILE_NAME}. Required here: {_describe_declarations(declarations)}"
 		)
 	return pins
 
@@ -154,7 +154,7 @@ def _pinned_versions(text: str) -> dict[str, str]:
 			rf"{_PIP_VERSION}(?:\+[\w.-]+)?", version, re.IGNORECASE
 		):
 			raise DependencyError(f"{_LOCKFILE_NAME} needs one exact version per line, found {line!r}")
-		key = normalize_pip_name(name)
+		key = _normalize_pip_name(name)
 		if key in pins:
 			raise DependencyError(f"{_LOCKFILE_NAME} names {name} twice")
 		pins[key] = version
@@ -170,7 +170,7 @@ def _write_lock(folder: Path, *, tokens: list[str], freeze: str) -> None:
 # Virtualenv
 # ---------------------------------------------------------------------------
 
-def venv_python(root: Path) -> Path | None:
+def _venv_python(root: Path) -> Path | None:
 	# Same path as `py_entry.py`.
 	candidate = root / ".venv/bin/python"
 	return candidate if candidate.is_file() else None
@@ -213,8 +213,8 @@ def _running_in_venv(root: Path) -> bool:
 	return _inside(Path(sys.prefix), venv=(root / ".venv").resolve())
 
 
-def venv_usable(root: Path) -> bool:
-	python = venv_python(root)
+def _venv_usable(root: Path) -> bool:
+	python = _venv_python(root)
 	if python is None:
 		return False
 	home = _cfg_value(root, key="home")
@@ -248,7 +248,7 @@ def _create_venv(root: Path) -> Path:
 	if result.returncode != 0:
 		detail = (result.stderr or result.stdout or "python -m venv failed").strip()
 		raise DependencyError(detail)
-	python = venv_python(root)
+	python = _venv_python(root)
 	if python is None:
 		raise DependencyError("venv created but its Python is missing")
 	return python
@@ -295,7 +295,7 @@ def _pip_failed(result: subprocess.CompletedProcess[str], *, declarations: list[
 	detail = ((result.stdout or "") + "\n" + (result.stderr or "")).strip()
 	if len(detail) > 8000:
 		detail = detail[-8000:]
-	who = describe_declarations(declarations)
+	who = _describe_declarations(declarations)
 	return f"pip install failed.\n{detail}\nDeclared by: {who}"
 
 
@@ -312,17 +312,17 @@ def _distribution_versions(python: Path) -> dict[str, str]:
 	if result.returncode:
 		raise DependencyError((result.stderr or f"{python} exited {result.returncode}").strip())
 	return {
-		normalize_pip_name(name): version
+		_normalize_pip_name(name): version
 		for name, version in json.loads(result.stdout).items()
 	}
 
 
 def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[dependency_py_module.Requirement]) -> str | None:
-	python = venv_python(root)
-	if python is None or not venv_usable(root):
+	python = _venv_python(root)
+	if python is None or not _venv_usable(root):
 		reason = "no .venv" if python is None else ".venv Python will not start"
 		required = ", ".join(
-			f"{item.name}=={pins[normalize_pip_name(item.name)]} ({item.path})" for item in declarations
+			f"{item.name}=={pins[_normalize_pip_name(item.name)]} ({item.path})" for item in declarations
 		)
 		return f"{reason}. Required here: {required}" if required else reason
 	present = _distribution_versions(python)
@@ -338,7 +338,7 @@ def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[depe
 			problem = f"installed at {present[name]}, locked at {pins[name]}"
 		else:
 			continue
-		files = [item.path for item in declarations if normalize_pip_name(item.name) == name]
+		files = [item.path for item in declarations if _normalize_pip_name(item.name) == name]
 		problems.append(f"{name} {problem}" + (f" ({', '.join(dict.fromkeys(files))})" if files else ""))
 	if problems:
 		return ", ".join(problems)
@@ -348,7 +348,7 @@ def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[depe
 
 
 def _pip_problem(root: Path, *, python: Path, pins: dict[str, str], declarations: list[dependency_py_module.Requirement]) -> str | None:
-	tokens = requirement_tokens(declarations)
+	tokens = _requirement_tokens(declarations)
 	if tokens:
 		check = _run_pip(
 			python, root=root, quiet=True,
@@ -398,7 +398,7 @@ def _install_launcher(source: py_lib_py_module.CommittedFiles) -> list[str]:
 
 def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
 	declarations = declared_packages(source.root)
-	tokens = requirement_tokens(declarations)
+	tokens = _requirement_tokens(declarations)
 	python = _create_venv(folder)
 	if tokens:
 		result = _run_pip(python, args=["install", "--require-virtualenv", *tokens], root=folder)
@@ -551,7 +551,7 @@ def _check_venv(
 		return problem(f"{local} is missing or is a symbolic link", status="warn")
 	if local.read_bytes() != source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8"):
 		return problem(f"{local} differs from {py_cli_py_module.LAUNCHER} at {source.commit[:12]}", status="warn")
-	return "ok", f".venv current with {len(requirement_tokens(declarations))} declared requirement(s)"
+	return "ok", f".venv current with {len(_requirement_tokens(declarations))} declared requirement(s)"
 
 
 def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.Need]:

@@ -79,7 +79,7 @@ def test_two_ranges_for_one_package_name_both_files(tmp_path: Path) -> None:
 	_ask(tmp_path, file="Page", packages={"left-pad": "", "vitest": "^5.0.3"})
 	_ask(tmp_path, file="Proofreader", packages={"left-pad": "*", "vitest": "^6.0.0"})
 	with pytest.raises(dependency_py_module.DependencyError) as raised:
-		ts_py_module.npm_ranges(ts_py_module.declared_packages(tmp_path))
+		_chosen(tmp_path)
 	assert "vitest is given ^5.0.3 by Page.mdai and ^6.0.0 by Proofreader.mdai" in str(raised.value)
 	assert "left-pad" not in str(raised.value)
 

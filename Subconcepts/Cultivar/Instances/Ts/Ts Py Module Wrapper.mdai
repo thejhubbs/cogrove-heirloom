@@ -46,38 +46,6 @@ list[dependency_py_module.Requirement]
 
 ---
 
-## npm_ranges
-
-Give the range for each npm package. Refuse conflicting ranges with the paths that requested them.
-
-### Use
-
-```
-npm_ranges(
-	<declarations>
-)
-```
-
-### Arguments Table
-
-#### declarations
-
-##### Positional
-
-##### Required
-
-##### Type
-
-list[dependency_py_module.Requirement]
-
-### Returns
-
-#### Type
-
-dict[str, str]
-
----
-
 ## PACKAGES
 
 The npm packages in `node_modules/`.

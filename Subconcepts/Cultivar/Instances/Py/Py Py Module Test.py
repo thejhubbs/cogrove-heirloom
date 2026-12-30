@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 import venv
@@ -28,16 +29,17 @@ pytestmark = pytest.mark.usefixtures("dependency_sections")
 # Smoke
 # ---------------------------------------------------------------------------
 
-# The press and the desk use some of the same packages, each in its own spelling.
-def test_two_files_share_one_set_of_requirements(tmp_path: Path) -> None:
+# The press and the desk use some of the same packages, each in its own spelling. pip finds
+# one version of each, and the ink that all of them need.
+def test_both_files_reach_one_lock(tmp_path: Path, pip: list[list[str]]) -> None:
 	_ask(tmp_path, file="Desk", packages={"Pillow": ">=9", "croniter": ""})
 	_ask(tmp_path, file="Press", packages={"pillow": "<11", "croniter": ">=6.2.2,<7", "Ruff": ""})
 	(tmp_path / "Notes.mdai").write_text("# Notes\n\n---\n\n## Python Packages\n\n### not-a-package\n\n>=1\n")
-	declarations = py_py_module.declared_packages(tmp_path)
-	assert py_py_module.requirement_tokens(declarations) == ["croniter>=6.2.2,<7", "pillow>=9,<11", "ruff"]
-	described = py_py_module.describe_declarations(declarations)
-	for said in ("Pillow>=9 (Desk.mdai)", "pillow<11 (Press.mdai)", "Ruff (Press.mdai)"):
-		assert said in described
+	assert _chosen(tmp_path) == (
+		"# declared: croniter>=6.2.2,<7 pillow>=9,<11 ruff\n"
+		"ink==3.1\ncroniter==1.5\npillow==1.5\nruff==1.5\n"
+	)
+	assert pip == [["install", "--require-virtualenv", "croniter>=6.2.2,<7", "pillow>=9,<11", "ruff"], ["freeze"]]
 
 
 # ---------------------------------------------------------------------------
@@ -46,15 +48,15 @@ def test_two_files_share_one_set_of_requirements(tmp_path: Path) -> None:
 
 # The desk copies a name from an invoice, which writes it another way.
 @pytest.mark.parametrize(("written", "name"), [("Pillow", "pillow"), ("pil_low", "pil-low"), ("A.B_C", "a-b-c")])
-def test_one_package_has_one_name(written: str, name: str) -> None:
-	assert py_py_module.normalize_pip_name(written) == name
+def test_one_package_has_one_name(tmp_path: Path, pip: list[list[str]], written: str, name: str) -> None:
+	_ask(tmp_path, file="Desk", packages={written: ""})
+	assert _chosen(tmp_path).splitlines()[0] == f"# declared: {name}"
 
 
 # The press leaves out one release that smudged.
-def test_a_compound_range_keeps_its_meaning(tmp_path: Path) -> None:
+def test_a_compound_range_keeps_its_meaning(tmp_path: Path, pip: list[list[str]]) -> None:
 	_ask(tmp_path, file="Press", packages={"paper": ">=1.0rc1, !=1.2.*, <2"})
-	declarations = py_py_module.declared_packages(tmp_path)
-	assert py_py_module.requirement_tokens(declarations) == ["paper>=1.0rc1,!=1.2.*,<2"]
+	assert _chosen(tmp_path).splitlines()[0] == "# declared: paper>=1.0rc1,!=1.2.*,<2"
 
 
 # But pip cannot use the range, or it holds the one version that belongs in the lock.
@@ -68,33 +70,20 @@ def test_a_range_the_lock_cannot_answer_names_its_file(tmp_path: Path, value: st
 		py_py_module.declared_packages(tmp_path)
 
 
-# The lock opens with the requirements it answers.
-@pytest.mark.parametrize(("text", "tokens"), [
-	("# declared: croniter>=6.2.2,<7 pytest\ncroniter==6.2.2\n", ["croniter>=6.2.2,<7", "pytest"]),
-	("# declared:\n", []), ("croniter==6.2.2\n", None),
-])
-def test_a_lock_says_what_it_was_resolved_from(text: str, tokens: list[str] | None) -> None:
-	assert py_py_module.declared_tokens(text) == tokens
-
-
-# The author asks pip for new versions and gets each package it chose.
-def test_pip_chooses_from_the_declared_ranges(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	_ask(tmp_path, file="Desk", packages={"paper": ">=1,<2"})
-	_keep(tmp_path, lock="# declared: paper>=1,<2\npaper==1.0\n")
-	asked = []
-
-	def pip(python: Path, *, root: Path, args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
-		asked.append(args)
-		return subprocess.CompletedProcess(args, 0, stdout="ink==3.1\npaper==1.5\n", stderr="")
-
-	monkeypatch.setattr(py_py_module, "_create_venv", lambda root: root / ".venv/bin/python")
-	monkeypatch.setattr(py_py_module, "_run_pip", pip)
-	monkeypatch.setattr(py_py_module, "_python_problem", lambda *args, **kwargs: None)
-	folder = tmp_path / "ready"
-	folder.mkdir()
-	py_py_module.PACKAGES.choose(folder, source=py_lib_py_module.CommittedFiles(root=tmp_path))
-	assert asked == [["install", "--require-virtualenv", "paper>=1,<2"], ["freeze"]]
-	assert (folder / "requirements.lock").read_text() == "# declared: paper>=1,<2\nink==3.1\npaper==1.5\n"
+# But no version of a package suits them both.
+def test_a_refusal_from_pip_names_both_files(tmp_path: Path, pip: list[list[str]], monkeypatch: pytest.MonkeyPatch) -> None:
+	_ask(tmp_path, file="Desk", packages={"Pillow": ">=9"})
+	_ask(tmp_path, file="Press", packages={"pillow": "<9"})
+	monkeypatch.setattr(
+		py_py_module, "_run_pip",
+		lambda python, *, root, args: subprocess.CompletedProcess(
+			args, int(args[0] == "install"), stdout="", stderr="No matching distribution"
+		),
+	)
+	with pytest.raises(dependency_py_module.DependencyError) as raised:
+		_chosen(tmp_path)
+	for said in ("No matching distribution", "Pillow>=9 (Desk.mdai)", "pillow<9 (Press.mdai)"):
+		assert said in str(raised.value)
 
 
 # The press needs a newer Python, and two tools each read the minimum from a file of their own.
@@ -201,6 +190,7 @@ def test_pip_finds_a_requirement_missing_from_both(tmp_path: Path, monkeypatch: 
 # But the commit holds no lock its author finished, whatever the saved file says.
 @pytest.mark.parametrize("lock", [
 	None,
+	"croniter==1.0\n",
 	"# declared: croniter\ncroniter==1.0\n",
 	"# declared: croniter>=1,<2\n",
 	"# declared: croniter>=1,<2\ncroniter>=1\n",
@@ -334,11 +324,37 @@ def _keep(root: Path, *, lock: str | None) -> Path:
 def installed(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
 	# What the shop's environment holds, without a Python to start.
 	held: dict[str, str] = {}
-	monkeypatch.setattr(py_py_module, "venv_python", lambda root: root)
-	monkeypatch.setattr(py_py_module, "venv_usable", lambda root: True)
+	monkeypatch.setattr(py_py_module, "_venv_python", lambda root: root)
+	monkeypatch.setattr(py_py_module, "_venv_usable", lambda root: True)
 	monkeypatch.setattr(py_py_module, "_pip_problem", lambda root, **kwargs: None)
 	monkeypatch.setattr(py_py_module, "_distribution_versions", lambda python: held)
 	return held
+
+
+@pytest.fixture
+def pip(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+	# A pip of the shop's own, with one version of everything. It keeps each question.
+	asked: list[list[str]] = []
+
+	def answer(python: Path, *, root: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
+		asked.append(args)
+		names = [re.split("[<>=!~]", item)[0] for item in asked[0][2:]]
+		found = "ink==3.1\n" + "".join(f"{name}==1.5\n" for name in names)
+		return subprocess.CompletedProcess(args, 0, stdout=found if args == ["freeze"] else "", stderr="")
+
+	monkeypatch.setattr(py_py_module, "_create_venv", lambda root: root / ".venv/bin/python")
+	monkeypatch.setattr(py_py_module, "_run_pip", answer)
+	monkeypatch.setattr(py_py_module, "_python_problem", lambda *args, **kwargs: None)
+	return asked
+
+
+def _chosen(root: Path) -> str:
+	version_control_repository_py_module.start_repository("dev", root=root)
+	version_control_py_module.commit_paths(["."], message="Ask for what we use", root=root)
+	folder = root / "ready"
+	folder.mkdir()
+	py_py_module.PACKAGES.choose(folder, source=py_lib_py_module.CommittedFiles(root=root))
+	return (folder / "requirements.lock").read_text()
 
 
 def _need(name: str, *, root: Path) -> dependency_py_module.Need:
