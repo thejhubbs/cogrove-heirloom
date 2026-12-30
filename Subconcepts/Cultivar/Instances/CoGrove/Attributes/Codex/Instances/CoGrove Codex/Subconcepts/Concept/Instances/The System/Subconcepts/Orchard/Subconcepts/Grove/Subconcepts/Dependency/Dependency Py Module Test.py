@@ -19,6 +19,7 @@ import version_control_py_module
 import dependency_py_module as dependency
 import heading_hook_py_module
 import install_dependencies_py_module as installer
+import machineai_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -130,7 +131,7 @@ def test_a_named_group_can_be_read_beside_a_broken_one(monkeypatch, unrelated: s
 		"path": "Desk.mdai", "mdai_heading": "Introduces MachineAI Dependencies",
 		"answer": f"{unrelated}\n\n### Commands\n\n#### press",
 	}])
-	assert [item.name for item in command_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT)] == ["press"]
+	assert [item.name for item in machineai_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT)] == ["press"]
 
 
 def test_an_unknown_group_cannot_look_like_an_empty_group() -> None:
@@ -152,7 +153,7 @@ def test_a_command_read_cannot_silently_lose_a_possible_command(monkeypatch, pro
 		for path, text in [("One.mdai", "### Commands\n\n#### binder"), ("Two.mdai", problem)]
 	])
 	with pytest.raises(ValueError, match="Two.mdai"):
-		command_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT)
+		command_py_module.combined(machineai_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT))
 
 
 @pytest.mark.parametrize("answer", [
@@ -188,7 +189,7 @@ def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 		raise RuntimeError("cannot list files")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
-	with pytest.raises(installer.InstallDependenciesError, match="cannot list files") as raised:
+	with pytest.raises(dependency.DependencyError, match="cannot list files") as raised:
 		installer.install()
 	assert "Manages Dependencies" in str(raised.value)
 

@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
 
 		# The run under the base Python rebuilds `.venv` and does the rest.
 		return py_py_module.rerun_with_base_python(Path(__file__))
-	except install_dependencies_py_module.InstallDependenciesError as exc:
+	except dependency_py_module.DependencyError as exc:
 		emit_error(str(exc))
 		return 1
 	except Exception as exc:

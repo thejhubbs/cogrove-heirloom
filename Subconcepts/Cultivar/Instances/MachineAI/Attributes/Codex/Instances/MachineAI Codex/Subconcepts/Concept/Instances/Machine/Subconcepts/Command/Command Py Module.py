@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import dependency_py_module
-import machineai_py_module
 
 
 _NAME = re.compile(r"[\w+][\w.+-]*")
@@ -16,58 +15,51 @@ _VERSION_SECONDS = 20
 _SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 
 
-def _floor(mdai_heading_body_text: str, *, path: str, command: str) -> tuple[int, ...]:
-	text = "".join(mdai_heading_body_text.split())
-	if not text:
-		return ()
-	match = _FLOOR_RE.fullmatch(text)
-	if match is None:
-		raise ValueError(
-			f"{path} declares {command} with {text!r}, "
-			"which is not a lowest version. Write one as `>=22.12`"
-		)
-	return tuple(int(piece) for piece in match.group(1).split("."))
-
-
 @dataclass(frozen=True)
-class DeclaredCommand:
+class RequiredCommand:
 	name: str
 	floor: tuple[int, ...]
 	paths: tuple[str, ...]
 
 
-def declared_commands(
-	root: Path, *, names: tuple[str, ...] | None = None, problems: list[tuple[str, int, str]] | None = None,
-) -> list[DeclaredCommand]:
-	items = machineai_py_module.read_group(
-		root, kind="Commands", read=lambda answer, group: dependency_py_module.entries(answer, group=group),
-	)
+def minimum(request: dependency_py_module.Requirement) -> tuple[int, ...]:
+	if not _NAME.fullmatch(request.name):
+		raise ValueError(f"{request.path} needs a valid command name, got {request.name!r}")
+	text = "".join(request.value.split())
+	if not text:
+		return ()
+	match = _FLOOR_RE.fullmatch(text)
+	if match is None:
+		raise ValueError(
+			f"{request.path} declares {request.name} with {text!r}, "
+			"which is not a lowest version. Write one as `>=22.12`"
+		)
+	return tuple(int(piece) for piece in match.group(1).split("."))
+
+
+def combined(requests: list[dependency_py_module.Requirement]) -> list[RequiredCommand]:
 	floors: dict[str, tuple[int, ...]] = {}
 	paths: dict[str, list[str]] = {}
-	failures = []
-	invalid = set()
-	for item in items:
-		if names is not None and item.name not in names:
-			continue
+	problems = []
+	for request in requests:
 		try:
-			if not _NAME.fullmatch(item.name):
-				raise ValueError(f"{item.path} needs a valid command name, got {item.name!r}")
-			floor = _floor(item.value, path=item.path, command=item.name)
+			floor = minimum(request)
 		except ValueError as exc:
-			invalid.add(item.name)
-			failures.append((item.path, item.line, str(exc)))
+			problems.append(str(exc))
 			continue
-		floors[item.name] = max(floors.get(item.name, ()), floor)
-		paths.setdefault(item.name, []).append(item.path)
-	if problems is not None:
-		problems.extend(failures)
-	elif failures:
-		raise ValueError(" | ".join(detail for _, _, detail in failures))
-	# One unreadable floor rules out a verdict for the whole program.
+		floors[request.name] = max(floors.get(request.name, ()), floor)
+		paths.setdefault(request.name, []).append(request.path)
+	if problems:
+		raise ValueError(" | ".join(problems))
 	return [
-		DeclaredCommand(name=name, floor=floors[name], paths=tuple(dict.fromkeys(paths[name])))
-		for name in sorted(floors.keys() - invalid)
+		RequiredCommand(name=name, floor=floors[name], paths=tuple(dict.fromkeys(paths[name])))
+		for name in sorted(floors)
 	]
+
+
+def minimums(requests: list[dependency_py_module.Requirement], *, names: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
+	wanted = [request for request in requests if request.name in names]
+	return {command.name: command.floor for command in combined(wanted) if command.floor}
 
 
 def _machine_path(root: Path) -> str:
@@ -93,15 +85,19 @@ def _dotted(numbers: tuple[int, ...]) -> str:
 	return ".".join(str(part) for part in numbers)
 
 
-def check_commands(root: Path) -> tuple[str, str]:
-	failures = []
-	commands = declared_commands(root, problems=failures)
-	problems = [detail for _, _, detail in failures]
-	if not commands and not problems:
+def check_commands(root: Path, *, requests: list[dependency_py_module.Requirement]) -> tuple[str, str]:
+	if not requests:
 		return "ok", "nothing declared under `@MachineAI - Commands`"
 	path = _machine_path(root)
 	found: list[str] = []
-	for declared in commands:
+	problems: list[str] = []
+	for name in sorted({request.name for request in requests}):
+		# One unreadable minimum rules out a verdict for this program alone.
+		try:
+			(declared,) = combined([request for request in requests if request.name == name])
+		except ValueError as exc:
+			problems.append(str(exc))
+			continue
 		who = ", ".join(declared.paths)
 		executable = shutil.which(declared.name, path=path)
 		if executable is None:
@@ -133,7 +129,3 @@ def check_commands(root: Path) -> tuple[str, str]:
 			f"Install missing requirements {_SYSTEM_CLEARS}"
 		)
 	return "ok", ", ".join(found)
-
-
-def minimums(root: Path, *, names: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
-	return {item.name: item.floor for item in declared_commands(root, names=names) if item.floor}

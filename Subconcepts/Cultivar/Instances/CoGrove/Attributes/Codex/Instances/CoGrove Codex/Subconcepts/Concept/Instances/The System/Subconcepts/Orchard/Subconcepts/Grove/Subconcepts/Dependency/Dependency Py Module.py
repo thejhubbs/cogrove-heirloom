@@ -1,7 +1,7 @@
 import os
 import re
-from collections.abc import Callable, Mapping
-from contextlib import ExitStack
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
@@ -15,6 +15,10 @@ from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode
 
 
 _MANAGES = "`@Dependency - Provides a Heading Hook - Manages Dependencies`"
+
+
+class DependencyError(RuntimeError):
+	pass
 
 
 @dataclass(kw_only=True)
@@ -67,6 +71,30 @@ class Installation:
 				self.repairs.append(repair)
 		except Exception as exc:
 			self.problems.append(str(exc) or type(exc).__name__)
+
+
+def committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
+	try:
+		return source.read_text(source.root / name)
+	except FileNotFoundError as exc:
+		raise DependencyError(f"{name}, which is missing at {source.commit[:12]}") from exc
+
+
+@contextmanager
+def replacing(path: Path, *, folder: Path) -> Iterator[None]:
+	# venv launchers keep absolute paths. Build at the final name and put
+	# the previous installation back if either package manager refuses.
+	previous = folder / ("previous-" + path.name)
+	if path.exists() or path.is_symlink():
+		path.rename(previous)
+	try:
+		yield
+	except BaseException:
+		if path.exists() or path.is_symlink():
+			path.rename(folder / ("failed-" + path.name))
+		if previous.exists() or previous.is_symlink():
+			previous.rename(path)
+		raise
 
 
 _INTRODUCES = re.compile(r"Introduces (.+) Dependencies", re.IGNORECASE)

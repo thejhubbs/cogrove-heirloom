@@ -212,7 +212,7 @@ dict[str, str]
 
 ### Raises
 
-`InstallDependenciesError` for an invalid or repeated choice. `ValueError` or `RuntimeError` if the commit or its lock cannot be read.
+`@Dependency Py Module Wrapper - DependencyError` for an invalid or repeated choice. `ValueError` or `RuntimeError` if the commit or its lock cannot be read.
 
 ---
 
@@ -359,7 +359,7 @@ int
 
 ### Raises
 
-`InstallDependenciesError` when `pyvenv.cfg` names no base Python that exists.
+`@Dependency Py Module Wrapper - DependencyError` when `pyvenv.cfg` names no base Python that exists.
 
 ---
 
@@ -430,7 +430,7 @@ int
 
 ### Raises
 
-`@Install Dependencies Py Module Wrapper - InstallDependenciesError` for an unusable installation. `ValueError` for an unreadable declaration.
+`@Dependency Py Module Wrapper - DependencyError` for an unusable installation. `ValueError` for an unreadable declaration.
 
 ---
 

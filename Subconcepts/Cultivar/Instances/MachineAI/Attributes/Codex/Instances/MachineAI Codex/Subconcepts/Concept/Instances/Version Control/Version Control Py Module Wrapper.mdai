@@ -1115,21 +1115,31 @@ None
 
 ---
 
+## IgnoreGroup
+
+What one shared file keeps out of the history: the name of its `concept`, its ignore `lines` and the ones that stay `searchable`.
+
+---
+
 ## ignore_files
 
-Read `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` and give the complete text of `.gitignore` and `.ignore` without writing.
+Give the complete text of `.gitignore` and `.ignore` for these groups without writing. The groups of one `@Concept` share its heading.
 
 ### Use
 
 ```
 ignore_files(
-	<root>
+	<declared>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### declared
+
+##### Description
+
+The groups of every shared file. A partial list would let a private path into the history.
 
 ##### Positional
 
@@ -1137,17 +1147,13 @@ ignore_files(
 
 ##### Type
 
-Path
+list[IgnoreGroup]
 
 ### Returns
 
 #### Type
 
 dict[str, str]
-
-### Raises
-
-`ValueError` if the root is another `@Grove` or the declarations cannot be read. `@Dependency Py Module Wrapper - DeclarationError` names each failed search or section.
 
 ---
 
@@ -1257,7 +1263,8 @@ Return `ok` when both files match the declarations under `@MachineAI - Version C
 
 ```
 check_ignore_files(
-	<root>
+	<root>,
+	expected=<expected>
 )
 ```
 
@@ -1272,6 +1279,18 @@ check_ignore_files(
 ##### Type
 
 Path
+
+#### expected
+
+##### Description
+
+The two texts from `## ignore_files`.
+
+##### Required
+
+##### Type
+
+dict[str, str]
 
 ### Returns
 

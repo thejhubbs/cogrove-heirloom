@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 import artifact_history_py_module
+import dependency_py_module
 import install_dependencies_py_module
 import mdai_linter_py_module
 import py_lib_py_module
@@ -80,7 +81,7 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 		assert root == test_grove
 		verified.append(packages)
 		if packages == "npm":
-			raise deps.InstallDependenciesError("esbuild installed at 0.28.2, locked at 0.28.1")
+			raise dependency_py_module.DependencyError("esbuild installed at 0.28.2, locked at 0.28.1")
 
 	def check(name: str, *, packages: tuple[str, ...] = ()) -> Check:
 		return Check(name=name, tier="fast", run=lambda files: ran.append(name) or [], packages=packages)
@@ -106,7 +107,7 @@ def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch
 	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
 
 	def use(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
-		with pytest.raises(deps.InstallDependenciesError, match="still in use"):
+		with pytest.raises(dependency_py_module.DependencyError, match="still in use"):
 			with deps.changing_packages(test_grove):
 				pytest.fail("The install took the packages away")
 		return []

@@ -96,6 +96,98 @@ Callable[[], Repair | None]
 
 ---
 
+## DependencyError
+
+A `RuntimeError` for a requirement that cannot be met. Its message names what to change.
+
+---
+
+## committed
+
+Read one shared file from this commit.
+
+### Use
+
+```
+committed(
+	<source>,
+	name=<name>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+### Raises
+
+`## DependencyError` with the file and the commit if the file is missing.
+
+---
+
+## replacing
+
+Use this context manager under the exclusive package lock. Hold the previous installation in the staging folder. Restore it if a replacement fails.
+
+### Use
+
+```
+replacing(
+	<path>,
+	folder=<folder>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### folder
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Iterator[None]
+
+---
+
 ## manage
 
 Ask each `@Cultivar` that answers `@Dependency - Provides a Heading Hook - Manages Dependencies` to inspect its requirements or prepare its repairs. A failed answer joins the report.

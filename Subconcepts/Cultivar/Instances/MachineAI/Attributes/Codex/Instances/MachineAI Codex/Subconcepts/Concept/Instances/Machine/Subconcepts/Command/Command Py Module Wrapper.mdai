@@ -10,29 +10,27 @@ import command_py_module
 
 ---
 
-## DeclaredCommand
+## RequiredCommand
 
 One `@Command` with its `name`, highest `floor` as a tuple of integers and all declaring `paths`. An empty tuple allows any version.
 
 ---
 
-## declared_commands
+## minimum
 
-Combine requests for each program under `@MachineAI - Commands`. Keep the highest minimum and all the paths that require it.
+Read the lowest version one request gives for its program. An empty tuple allows any version.
 
 ### Use
 
 ```
-declared_commands(
-	<root>,
-	names=<names>,
-	problems=<problems>
+minimum(
+	<request>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### request
 
 ##### Positional
 
@@ -40,57 +38,70 @@ declared_commands(
 
 ##### Type
 
-Path
-
-#### names
-
-##### Description
-
-Read the minimums of just these programs. Omit to read every program.
-
-##### Type
-
-tuple[str, ...] | None
-
-##### Default
-
-None
-
-#### problems
-
-##### Description
-
-For an inspection, collect each faulty path, section line and message here and skip that program entirely. Omit to stop on an error.
-
-##### Type
-
-list[tuple[str, int, str]] | None
-
-##### Default
-
-None
+dependency_py_module.Requirement
 
 ### Returns
 
 #### Type
 
-list[DeclaredCommand]
+tuple[int, ...]
 
 ### Raises
 
-`ValueError` for an incomplete collection or an invalid declaration without a place to collect problems.
+`ValueError` naming the file for an invalid program name or a body that is no lowest version.
+
+---
+
+## combined
+
+Combine the requests for each program. Keep the highest minimum and all the paths that require it.
+
+### Use
+
+```
+combined(
+	<requests>
+)
+```
+
+### Arguments Table
+
+#### requests
+
+##### Description
+
+Every request for a program, one for each file that asks.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[dependency_py_module.Requirement]
+
+### Returns
+
+#### Type
+
+list[RequiredCommand]
+
+### Raises
+
+`ValueError` naming each file with a request that `## minimum` cannot read.
 
 ---
 
 ## check_commands
 
-Check the programs on the machine outside the local environment. Return `ok` or `fail` with the versions found or the problems and their sources.
+Check the programs on the machine outside the local environment. Return `ok` or `fail` with the versions found or the problems and their sources. A program with an unreadable minimum gets no verdict, and the others are still checked.
 
 ### Use
 
 ```
 check_commands(
-	<root>
+	<root>,
+	requests=<requests>
 )
 ```
 
@@ -105,6 +116,18 @@ check_commands(
 ##### Type
 
 Path
+
+#### requests
+
+##### Description
+
+Every request for a program, one for each file that asks.
+
+##### Required
+
+##### Type
+
+list[dependency_py_module.Requirement]
 
 ### Returns
 
@@ -116,20 +139,24 @@ tuple[str, str]
 
 ## minimums
 
-Give the highest declared minimum for each requested program that has one. A bad minimum for any of those programs stops the read.
+Give the highest declared minimum for each named program that has one. Only a request for one of those programs can stop the read.
 
 ### Use
 
 ```
 minimums(
-	<root>,
+	<requests>,
 	names=<names>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### requests
+
+##### Description
+
+Every request for a program, one for each file that asks.
 
 ##### Positional
 
@@ -137,7 +164,7 @@ minimums(
 
 ##### Type
 
-Path
+list[dependency_py_module.Requirement]
 
 #### names
 
@@ -152,3 +179,7 @@ tuple[str, ...]
 #### Type
 
 dict[str, tuple[int, ...]]
+
+### Raises
+
+`ValueError` naming each file with a request that `## minimum` cannot read.

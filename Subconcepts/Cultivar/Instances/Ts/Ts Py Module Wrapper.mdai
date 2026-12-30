@@ -155,7 +155,7 @@ Path
 
 ### Raises
 
-`@Install Dependencies Py Module Wrapper - InstallDependenciesError` for an unusable installation. `ValueError` for an unreadable declaration.
+`@Dependency Py Module Wrapper - DependencyError` for an unusable installation. `ValueError` for an unreadable declaration.
 
 ---
 

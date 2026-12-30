@@ -64,6 +64,8 @@ Use the ID from `@IDE - Extensions` with an empty body. Compare without case. `@
 
 On a shared file, put a fenced block of gitignore lines under `Ignores`. An optional second H4 named `Keep Searchable` holds a fence with the lines from the first block that search should still reach, written without `!`.
 
+An unreadable section, a line under Keep Searchable that its own Ignores fence lacks or a section on an `@Artifact` fails the read. Report each failed section.
+
 `@Version Control - Ignore Files` explains how the declarations become files. An exclusion for one machine belongs where `@Git - Configuration` says to put it.
 
 ---

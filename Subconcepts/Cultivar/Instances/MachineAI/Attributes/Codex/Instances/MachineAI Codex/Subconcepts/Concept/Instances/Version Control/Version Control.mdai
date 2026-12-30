@@ -62,13 +62,11 @@ A file a `@Version Control Repository` leaves out of its history on purpose. Ano
 
 ## Ignore Files
 
-Collect `@MachineAI - Version Control`. An unreadable section, a line under Keep Searchable missing from its own Ignores fence or a section on an `@Artifact` fails this read. Report each failed section. A failed search also stops the read. Never build the files from a partial list.
+`@MachineAI` reads `@MachineAI - Version Control` on the shared files and hands over the complete list. Never build the files from a partial one, which would let a private path into the history.
 
 Group the lines of each shared `@Concept` under its plain name in `.gitignore`. In `.ignore` give each line of Keep Searchable a leading `!` so ripgrep and the `@IDE` still search those paths.
 
-Compare the lines of both files with what the declarations require. On a repair requested by `@Install Dependencies - Before Writing`, write each missing or different file whole, then compare again. Leave a file that already agrees untouched.
-
-Read the declarations and compare both files without writing. Correct a bad declaration on the file that supplied it. To refresh the files, run `pycli install_dependencies_py_script` in the author's `@Grove` and commit the result.
+`@Install Dependencies` writes a missing or different file whole and leaves one that already agrees untouched. `@Dependency - Inspection` compares them without writing. Correct a bad declaration on the file that supplied it. To refresh the files, run `pycli install_dependencies_py_script` in the author's `@Grove` and commit the result.
 
 ---
 

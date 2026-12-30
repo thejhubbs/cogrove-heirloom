@@ -4,9 +4,7 @@ import shlex
 from pathlib import Path
 
 from py_lib_py_module import CommittedFiles
-import dependency_py_module
 import ide_py_module
-import machineai_py_module
 
 
 _EXTENSION_CONCEPT = "CoGrove IDE Extension"
@@ -94,18 +92,7 @@ def _extension_clears(extension: str, *, own: str | None) -> str:
 	return f"`{install_command(extension)}`"
 
 
-def declared_extensions(root: Path) -> dict[str, list[str]]:
-	def read(answer, group):
-		items = dependency_py_module.entries(answer, group=group, names_only=True)
-		for item in items:
-			extension_key(item.name)
-		return items
-
-	return dependency_py_module.named_paths(machineai_py_module.read_group(root, kind="IDE Extensions", read=read))
-
-
-def check_extensions(root: Path) -> tuple[str, str]:
-	declared = declared_extensions(root)
+def check_extensions(declared: dict[str, list[str]]) -> tuple[str, str]:
 	if not declared:
 		return "ok", "nothing declared under `@MachineAI - IDE Extensions`"
 	try:

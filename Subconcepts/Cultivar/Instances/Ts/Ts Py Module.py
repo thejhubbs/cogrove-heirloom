@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 
 import command_py_module
 import dependency_py_module
-from install_dependencies_py_module import InstallDependenciesError, committed, replacing
+from dependency_py_module import DependencyError, committed, replacing
+import machineai_py_module
 import py_lib_py_module
 import ts_module_py_module
 
@@ -79,7 +80,7 @@ def npm_ranges(declarations: list[dependency_py_module.Requirement]) -> dict[str
 			+ " and ".join(f"{package.value or _ANY_VERSION} by {package.path}" for package in given[name])
 		)
 	if conflicts:
-		raise InstallDependenciesError(
+		raise DependencyError(
 			"Each npm package takes one range, and "
 			+ "; ".join(conflicts)
 			+ ". Give each one range in every file that declares it."
@@ -117,7 +118,7 @@ def _write_package_json(root: Path, *, text: str) -> bool:
 def _npm() -> str:
 	npm = shutil.which("npm")
 	if npm is None:
-		raise InstallDependenciesError("npm is not on PATH; install Node.js")
+		raise DependencyError("npm is not on PATH; install Node.js")
 	return npm
 
 
@@ -132,13 +133,13 @@ def _npm_tree(folder: Path, *, locked: bool) -> dict:
 	except json.JSONDecodeError:
 		tree = None
 	if not isinstance(tree, dict):
-		raise InstallDependenciesError(f"npm ls exits {result.returncode}: {result.stderr.strip()[-500:] or 'no tree'}")
+		raise DependencyError(f"npm ls exits {result.returncode}: {result.stderr.strip()[-500:] or 'no tree'}")
 	issues = tree.get("problems") or []
 	if issues:
 		more = f", and {len(issues) - 1} more" if len(issues) > 1 else ""
-		raise InstallDependenciesError(f"npm ls finds {issues[0].replace(str(folder) + '/', '')}{more}")
+		raise DependencyError(f"npm ls finds {issues[0].replace(str(folder) + '/', '')}{more}")
 	if result.returncode:
-		raise InstallDependenciesError(f"npm ls exits {result.returncode}: {result.stderr.strip()[-500:] or 'no details'}")
+		raise DependencyError(f"npm ls exits {result.returncode}: {result.stderr.strip()[-500:] or 'no details'}")
 	return tree
 
 
@@ -147,7 +148,7 @@ def _node_pins(
 ) -> dict:
 	manifest = committed(source, name=NODE_PACKAGE_FILE_NAME)
 	if manifest != _package_json_text(npm_ranges(declarations), floors=floors):
-		raise InstallDependenciesError(f"{NODE_PACKAGE_FILE_NAME}, which the declarations change")
+		raise DependencyError(f"{NODE_PACKAGE_FILE_NAME}, which the declarations change")
 	lock = committed(source, name=NODE_LOCKFILE_NAME)
 	(folder / NODE_PACKAGE_FILE_NAME).write_text(manifest, encoding="utf-8")
 	(folder / NODE_LOCKFILE_NAME).write_text(lock, encoding="utf-8")
@@ -160,16 +161,16 @@ def _read_node_lock(folder: Path) -> dict:
 		packages = json.loads((folder / NODE_LOCKFILE_NAME).read_bytes())["packages"]
 		entry = packages[""]
 		if any(entry.get(key, {}) != manifest.get(key, {}) for key in ("name", "devDependencies", "engines")):
-			raise InstallDependenciesError(f"{NODE_LOCKFILE_NAME} was resolved from a different {NODE_PACKAGE_FILE_NAME}")
+			raise DependencyError(f"{NODE_LOCKFILE_NAME} was resolved from a different {NODE_PACKAGE_FILE_NAME}")
 		del packages[""]
 		if any(not isinstance(item, dict) or not item.get("version") for item in packages.values()):
-			raise InstallDependenciesError(f"{NODE_LOCKFILE_NAME} needs a version for every package")
+			raise DependencyError(f"{NODE_LOCKFILE_NAME} needs a version for every package")
 	except (KeyError, TypeError, AttributeError, ValueError) as exc:
-		raise InstallDependenciesError(f"Could not read {NODE_LOCKFILE_NAME}: {exc}") from exc
+		raise DependencyError(f"Could not read {NODE_LOCKFILE_NAME}: {exc}") from exc
 	try:
 		_npm_tree(folder, locked=True)
-	except InstallDependenciesError as exc:
-		raise InstallDependenciesError(
+	except DependencyError as exc:
+		raise DependencyError(
 			f"{NODE_LOCKFILE_NAME}, which does not lock what {NODE_PACKAGE_FILE_NAME} asks for ({exc})"
 		) from exc
 	return packages
@@ -180,7 +181,7 @@ def _node_problem(folder: Path, *, pins: dict) -> str | None:
 	# several versions in different folders, so match by installation path.
 	try:
 		tree = _npm_tree(folder, locked=False)
-	except InstallDependenciesError as exc:
+	except DependencyError as exc:
 		return str(exc)
 	present = {}
 
@@ -241,11 +242,11 @@ def _run_npm(root: Path, *, args: list[str]) -> None:
 	if output and "--dry-run" not in args:
 		print(output, file=sys.stderr, end="" if output.endswith("\n") else "\n")
 	if result.returncode != 0:
-		raise InstallDependenciesError(f"{command_line} failed: {output.strip()[-2000:]}")
+		raise DependencyError(f"{command_line} failed: {output.strip()[-2000:]}")
 
 
 def _floors(root: Path) -> dict[str, tuple[int, ...]]:
-	return command_py_module.minimums(root, names=(_NODE, _NPM))
+	return command_py_module.minimums(machineai_py_module.declared_commands(root), names=(_NODE, _NPM))
 
 
 def resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
@@ -263,7 +264,7 @@ def _node_version(root: Path, *, floor: tuple[int, ...] | None, check_only: bool
 		return []
 	path = root / _NODE_VERSION_FILE
 	if path.is_symlink() or (path.exists() and not path.is_file()):
-		raise InstallDependenciesError(f"{_NODE_VERSION_FILE} must be a regular file")
+		raise DependencyError(f"{_NODE_VERSION_FILE} must be a regular file")
 	expected = _dotted(floor) + "\n"
 	if path.is_file() and path.read_text(encoding="utf-8") == expected:
 		return []
@@ -274,7 +275,7 @@ def _node_version(root: Path, *, floor: tuple[int, ...] | None, check_only: bool
 
 def _configuration(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
 	root = request.root
-	floor = command_py_module.minimums(root, names=(_NODE,)).get(_NODE)
+	floor = command_py_module.minimums(machineai_py_module.declared_commands(root), names=(_NODE,)).get(_NODE)
 
 	def apply(_):
 		written = [] if request.heirloom else _node_version(root, floor=floor, check_only=False)
@@ -290,9 +291,9 @@ def _pins(
 ) -> dict:
 	try:
 		return _node_pins(folder, source=source, declarations=declarations, floors=floors)
-	except InstallDependenciesError as exc:
+	except DependencyError as exc:
 		detail = _node_detail(str(exc), declarations=declarations)
-		raise InstallDependenciesError(
+		raise DependencyError(
 			f"{detail}. Have the author run pycli install_dependencies_py_script --resolve npm and commit the choices."
 		) from exc
 
@@ -309,7 +310,7 @@ def _environment(request: dependency_py_module.Installation) -> dependency_py_mo
 		if update:
 			_run_npm(folder, args=["ci", *_NPM_OPTIONS])
 			if problem := _node_problem(folder, pins=pins):
-				raise InstallDependenciesError(_node_detail(problem, declarations=declarations, pins=pins))
+				raise DependencyError(_node_detail(problem, declarations=declarations, pins=pins))
 		elif _engines(floors):
 			# ls checks the packages, but only the installer enforces engines.
 			_run_npm(folder, args=["ci", "--dry-run", "--offline", "--ignore-scripts", *_NPM_OPTIONS])
@@ -329,7 +330,7 @@ def _verify(root: Path, *, declarations: list[dependency_py_module.Requirement],
 		folder = Path(directory)
 		pins = _pins(folder, source=py_lib_py_module.CommittedFiles(root=root), declarations=declarations, floors=floors)
 		if problem := _installed_node_problem(root, folder=folder, pins=pins):
-			raise InstallDependenciesError(_node_detail(problem, declarations=declarations, pins=pins))
+			raise DependencyError(_node_detail(problem, declarations=declarations, pins=pins))
 
 
 def verify_packages(root: Path) -> None:
@@ -345,7 +346,7 @@ def _check_node_modules(root: Path) -> tuple[str, str]:
 		return "warn", "npm is not on PATH. Rerun the check where npm can inspect node_modules/"
 	try:
 		_verify(root, declarations=declarations, floors=floors)
-	except InstallDependenciesError as exc:
+	except DependencyError as exc:
 		return "fail", f"{exc}. Run {py_py_module.before_install('install_dependencies_py_script')}"
 	return "ok", "node_modules/ matches the committed package-lock.json"
 

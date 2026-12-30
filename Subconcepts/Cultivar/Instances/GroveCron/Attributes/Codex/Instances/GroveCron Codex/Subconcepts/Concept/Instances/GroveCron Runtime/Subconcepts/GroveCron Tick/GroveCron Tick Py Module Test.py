@@ -9,6 +9,7 @@ import pytest
 
 import py_bootstrap
 
+import dependency_py_module
 import install_dependencies_py_module
 import py_cli_py_module
 import py_lib_py_module
@@ -79,7 +80,7 @@ def test_a_tick_cannot_dispatch_while_the_packages_change(tmp_path: Path, monkey
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	dispatch = Dispatch()
 	with install_dependencies_py_module.changing_packages(tmp_path):
-		with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="changing"):
+		with pytest.raises(dependency_py_module.DependencyError, match="changing"):
 			_tick(datetime(2026, 10, 30, 9, 0), schedules=[_sched()], dispatch=dispatch)
 	assert dispatch.calls == []
 

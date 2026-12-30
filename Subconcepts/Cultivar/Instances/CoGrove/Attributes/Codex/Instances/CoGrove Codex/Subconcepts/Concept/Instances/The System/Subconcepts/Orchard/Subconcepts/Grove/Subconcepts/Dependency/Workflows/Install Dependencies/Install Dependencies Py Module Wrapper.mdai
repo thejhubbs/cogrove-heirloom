@@ -46,9 +46,9 @@ dict
 
 ### Raises
 
-`InstallDependenciesError` for invalid declarations, missing or incompatible package choices, an installation still in use, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
+`@Dependency Py Module Wrapper - DependencyError` for invalid declarations, missing or incompatible package choices, an installation still in use, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
 
-`InstallDependenciesError` also names `pyproject.toml` when the installer cannot identify a single Python minimum or a change to the minimum would overwrite a draft.
+`@Dependency Py Module Wrapper - DependencyError` also names `pyproject.toml` when the installer cannot identify a single Python minimum or a change to the minimum would overwrite a draft.
 
 `NeedsBasePython` when this call has to rebuild the environment it runs in. `@Install Dependencies Py Script` starts again under the base Python.
 
@@ -101,7 +101,7 @@ dict
 
 ### Raises
 
-`InstallDependenciesError` for an unknown selection, an `@Heirloom`, a draft of a selected file, invalid declarations or a failed resolution.
+`@Dependency Py Module Wrapper - DependencyError` for an unknown selection, an `@Heirloom`, a draft of a selected file, invalid declarations or a failed resolution.
 
 ---
 
@@ -156,7 +156,7 @@ Iterator[Callable[[], bool]]
 
 ### Raises
 
-`ValueError` for an unknown selection. `InstallDependenciesError` if the installation is changing or fails `## verify_packages`. `OSError` if the folder cannot be locked.
+`ValueError` for an unknown selection. `@Dependency Py Module Wrapper - DependencyError` if the installation is changing or fails `## verify_packages`. `OSError` if the folder cannot be locked.
 
 ---
 
@@ -192,7 +192,7 @@ Iterator[None]
 
 ### Raises
 
-`InstallDependenciesError` if the installation is still in use after the wait. `OSError` if the folder cannot be locked.
+`@Dependency Py Module Wrapper - DependencyError` if the installation is still in use after the wait. `OSError` if the folder cannot be locked.
 
 ---
 
@@ -231,95 +231,7 @@ str
 
 ### Raises
 
-`## InstallDependenciesError` if the package user cannot proceed.
-
----
-
-## committed
-
-Read one shared file from this commit. Give its name and the commit if it is missing.
-
-### Use
-
-```
-committed(
-	<source>,
-	name=<name>
-)
-```
-
-### Arguments Table
-
-#### source
-
-##### Positional
-
-##### Required
-
-##### Type
-
-py_lib_py_module.CommittedFiles
-
-#### name
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-str
-
----
-
-## replacing
-
-Use this context manager under the exclusive package lock. Hold the previous installation in the staging folder. Restore it if a replacement fails.
-
-### Use
-
-```
-replacing(
-	<path>,
-	folder=<folder>
-)
-```
-
-### Arguments Table
-
-#### path
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### folder
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-Iterator[None]
-
----
-
-## InstallDependenciesError
-
-A `RuntimeError`.
+`@Dependency Py Module Wrapper - DependencyError` if the package user cannot proceed.
 
 ---
 

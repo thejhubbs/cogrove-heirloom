@@ -18,7 +18,7 @@ Where several files declare the same requirement, a finding names the declaring 
 
 Each `@Cultivar` that manages requirements answers on its `@Promise Facet`. Say what the `@Cultivar` checks there. On the same file provide a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
 
-During inspection `@Dependency` calls `manage_dependencies(request)` on each answering `@Py Module`. The `@Cultivar` collects its own requests and reports each result through `@Dependency Py Module Wrapper - Inspection - check`. Each check keeps a distinct name across releases so `@Sync Heirloom` can recognize a new finding.
+During inspection `@Dependency` calls `manage_dependencies(request)` on each answering `@Py Module`. The `@Cultivar` collects its own requests, hands what it read to each `@Concept` that does the checking and reports each result through `@Dependency Py Module Wrapper - Inspection - check`. Each check keeps a distinct name across releases so `@Sync Heirloom` can recognize a new finding.
 
 For installation the same call receives `@Dependency Py Module Wrapper - Installation`. Read all declarations first. Where changes are needed, supply the repairs to perform once the complete set is known. An incomplete read stops installation before any repair runs.
 

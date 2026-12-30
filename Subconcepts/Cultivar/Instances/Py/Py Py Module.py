@@ -15,7 +15,8 @@ import py_bootstrap
 
 import command_py_module
 import dependency_py_module
-from install_dependencies_py_module import InstallDependenciesError, committed, replacing
+from dependency_py_module import DependencyError, committed, replacing
+import machineai_py_module
 import py_lib_py_module
 import version_control_py_module
 
@@ -72,7 +73,7 @@ def _split_requirement(requirement: str) -> tuple[str, str]:
 		requirement,
 	)
 	if match is None:
-		raise InstallDependenciesError(
+		raise DependencyError(
 			f"not a pip requirement: {requirement!r}"
 		)
 	name = match.group(1)
@@ -85,7 +86,7 @@ def _clean_specifier(mdai_heading_body_text: str, *, path: str, package: str) ->
 	if not specifier:
 		return ""
 	if specifier.startswith("=="):
-		raise InstallDependenciesError(
+		raise DependencyError(
 			f"{path} declares {package} as {specifier}, an exact version. "
 			"Exact versions belong in requirements.lock; write a range."
 		)
@@ -93,7 +94,7 @@ def _clean_specifier(mdai_heading_body_text: str, *, path: str, package: str) ->
 		not _PIP_BOUND.fullmatch(bound) or (bound.startswith("~=") and "." not in bound)
 		for bound in specifier.split(",")
 	):
-		raise InstallDependenciesError(
+		raise DependencyError(
 			f"{path} declares {package} with {specifier!r}, "
 			"which is not a pip version range."
 		)
@@ -146,14 +147,14 @@ def declared_tokens(text: str) -> list[str] | None:
 
 def _python_pins(text: str, *, declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	if declared_tokens(text) != requirement_tokens(declarations):
-		raise InstallDependenciesError(
+		raise DependencyError(
 			f"{LOCKFILE_NAME}, which was resolved from another declared set. "
 			f"Required here: {describe_declarations(declarations)}"
 		)
 	pins = _pinned_versions(text)
 	missing = {normalize_pip_name(item.name) for item in declarations} - pins.keys()
 	if missing:
-		raise InstallDependenciesError(
+		raise DependencyError(
 			f"{', '.join(sorted(missing))} missing from {LOCKFILE_NAME}. Required here: {describe_declarations(declarations)}"
 		)
 	return pins
@@ -174,10 +175,10 @@ def _pinned_versions(text: str) -> dict[str, str]:
 		if not separator or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", name) or not re.fullmatch(
 			rf"{_PIP_VERSION}(?:\+[\w.-]+)?", version, re.IGNORECASE
 		):
-			raise InstallDependenciesError(f"{LOCKFILE_NAME} needs one exact version per line, found {line!r}")
+			raise DependencyError(f"{LOCKFILE_NAME} needs one exact version per line, found {line!r}")
 		key = normalize_pip_name(name)
 		if key in pins:
-			raise InstallDependenciesError(f"{LOCKFILE_NAME} names {name} twice")
+			raise DependencyError(f"{LOCKFILE_NAME} names {name} twice")
 		pins[key] = version
 	return pins
 
@@ -283,7 +284,7 @@ def rerun_with_base_python(
 	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
 	base = base_python(root)
 	if base is None:
-		raise InstallDependenciesError(
+		raise DependencyError(
 			"the install has to rebuild .venv from a Python outside it, "
 			"and pyvenv.cfg does not name one that exists"
 		)
@@ -293,7 +294,7 @@ def rerun_with_base_python(
 
 def _create_venv(root: Path) -> Path:
 	if _running_in_venv(root):
-		raise InstallDependenciesError(
+		raise DependencyError(
 			"refusing to rebuild .venv from the interpreter inside it"
 		)
 	venv = root / ".venv"
@@ -308,10 +309,10 @@ def _create_venv(root: Path) -> Path:
 	)
 	if result.returncode != 0:
 		detail = (result.stderr or result.stdout or "python -m venv failed").strip()
-		raise InstallDependenciesError(detail)
+		raise DependencyError(detail)
 	python = venv_python(root)
 	if python is None:
-		raise InstallDependenciesError("venv created but its Python is missing")
+		raise DependencyError("venv created but its Python is missing")
 	return python
 
 
@@ -371,7 +372,7 @@ def _distribution_versions(python: Path) -> dict[str, str]:
 		capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=20,
 	)
 	if result.returncode:
-		raise InstallDependenciesError((result.stderr or f"{python} exited {result.returncode}").strip())
+		raise DependencyError((result.stderr or f"{python} exited {result.returncode}").strip())
 	return {
 		normalize_pip_name(name): version
 		for name, version in json.loads(result.stdout).items()
@@ -434,9 +435,9 @@ def _install_python(root: Path, *, pins: dict[str, str], declarations: list[depe
 			python, args=["install", "--require-virtualenv", "--no-deps", *_exact(pins)], root=root,
 		)
 		if result.returncode:
-			raise InstallDependenciesError(_pip_failed(result, declarations=declarations))
+			raise DependencyError(_pip_failed(result, declarations=declarations))
 	if problem := _python_problem(root, pins=pins, declarations=declarations):
-		raise InstallDependenciesError(problem)
+		raise DependencyError(problem)
 
 
 # ---------------------------------------------------------------------------
@@ -463,14 +464,14 @@ def resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -
 	if tokens:
 		result = _run_pip(python, args=["install", "--require-virtualenv", *tokens], root=folder)
 		if result.returncode:
-			raise InstallDependenciesError(_pip_failed(result, declarations=declarations))
+			raise DependencyError(_pip_failed(result, declarations=declarations))
 	freeze = _run_pip(python, args=["freeze"], root=folder)
 	if freeze.returncode:
-		raise InstallDependenciesError(_pip_failed(freeze, declarations=declarations))
+		raise DependencyError(_pip_failed(freeze, declarations=declarations))
 	_write_lock(folder, tokens=tokens, freeze=freeze.stdout)
 	pins = _python_pins((folder / LOCKFILE_NAME).read_text(encoding="utf-8"), declarations=declarations)
 	if problem := _python_problem(folder, pins=pins, declarations=declarations):
-		raise InstallDependenciesError(problem)
+		raise DependencyError(problem)
 
 
 
@@ -482,13 +483,13 @@ def _python_minimum(text: str) -> str:
 	try:
 		project = tomllib.loads(text).get("project")
 	except tomllib.TOMLDecodeError as exc:
-		raise InstallDependenciesError(f"Cannot read {_PYPROJECT}: {exc}") from exc
+		raise DependencyError(f"Cannot read {_PYPROJECT}: {exc}") from exc
 	if not isinstance(project, dict) or "requires-python" not in project:
-		raise InstallDependenciesError(f"{_PYPROJECT} holds no requires-python line under [project]")
+		raise DependencyError(f"{_PYPROJECT} holds no requires-python line under [project]")
 	value = project["requires-python"]
 	match = _FLOOR_RE.fullmatch(value.strip()) if isinstance(value, str) else None
 	if not match:
-		raise InstallDependenciesError(
+		raise DependencyError(
 			f"{_PYPROJECT} needs one minimum such as '>=3.14' in project.requires-python. "
 			"Review the requirement before replacing it."
 		)
@@ -503,7 +504,7 @@ def _replace_minimum(text: str, *, previous: str, floor: str) -> str:
 			edited = text[:match.start(1)] + floor + text[match.end(1):]
 			if _python_minimum(edited) == floor:
 				return edited
-	raise InstallDependenciesError(f"Cannot locate the minimum in {_PYPROJECT} project.requires-python")
+	raise DependencyError(f"Cannot locate the minimum in {_PYPROJECT} project.requires-python")
 
 
 def _stale_version_files(
@@ -521,14 +522,14 @@ def _stale_version_files(
 		whole(_PYTHON_VERSION_FILE, floor=floor)
 		path = root / _PYPROJECT
 		if path.is_symlink():
-			raise InstallDependenciesError(f"Cannot write the Python minimum through a symbolic link: {_PYPROJECT}")
+			raise DependencyError(f"Cannot write the Python minimum through a symbolic link: {_PYPROJECT}")
 		try:
 			if source is not None:
 				held = committed(source, name=_PYPROJECT)
 			else:
 				held = path.read_text(encoding="utf-8", newline="") if path.is_file() else ""
 		except UnicodeDecodeError as exc:
-			raise InstallDependenciesError(f"Cannot read {_PYPROJECT} as UTF-8: {exc}") from exc
+			raise DependencyError(f"Cannot read {_PYPROJECT} as UTF-8: {exc}") from exc
 		previous = _python_minimum(held)
 		if previous != floor:
 			edited = _replace_minimum(held, previous=previous, floor=floor)
@@ -547,7 +548,7 @@ def _write_version_files(
 
 
 def _versions(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
-	floors = command_py_module.minimums(request.root, names=(_PYTHON,))
+	floors = command_py_module.minimums(machineai_py_module.declared_commands(request.root), names=(_PYTHON,))
 	if not floors:
 		return dependency_py_module.Repair(apply=lambda _: {"version_files_written": []})
 
@@ -567,8 +568,8 @@ def _versions(request: dependency_py_module.Installation) -> dependency_py_modul
 def _pins(source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	try:
 		return _python_pins(committed(source, name=LOCKFILE_NAME), declarations=declarations)
-	except InstallDependenciesError as exc:
-		raise InstallDependenciesError(
+	except DependencyError as exc:
+		raise DependencyError(
 			f"{exc}. Have the author run pycli install_dependencies_py_script --resolve python and commit the choices."
 		) from exc
 
@@ -595,7 +596,7 @@ def verify_packages(root: Path) -> int:
 	declarations = declared_packages(root)
 	pins = _pins(py_lib_py_module.CommittedFiles(root=root), declarations=declarations)
 	if problem := _python_problem(root, pins=pins, declarations=declarations):
-		raise InstallDependenciesError(problem)
+		raise DependencyError(problem)
 	return len(requirement_tokens(declarations))
 
 
@@ -712,7 +713,7 @@ def _check_venv(root: Path) -> tuple[str, str]:
 
 	try:
 		count = verify_packages(root)
-	except (ValueError, InstallDependenciesError) as exc:
+	except (ValueError, DependencyError) as exc:
 		return problem(str(exc))
 	local = root / ".venv/bin/pycli_launcher.py"
 	if not local.is_file() or local.is_symlink():

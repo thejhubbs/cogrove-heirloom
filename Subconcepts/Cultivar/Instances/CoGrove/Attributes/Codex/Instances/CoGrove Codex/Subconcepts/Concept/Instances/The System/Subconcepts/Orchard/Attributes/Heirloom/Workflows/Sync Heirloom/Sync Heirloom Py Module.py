@@ -88,7 +88,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	try:
 		with deps.changing_packages(root) if packages.intersection(changed) else nullcontext():
 			version_control_merge_py_module.fast_forward(remote, expected=head)
-	except deps.InstallDependenciesError as exc:
+	except dependency_py_module.DependencyError as exc:
 		return _refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
 	try:
 		return _carried(

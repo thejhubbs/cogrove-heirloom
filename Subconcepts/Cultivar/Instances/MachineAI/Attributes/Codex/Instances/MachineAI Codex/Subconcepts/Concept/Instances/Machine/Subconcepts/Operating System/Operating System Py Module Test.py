@@ -9,9 +9,9 @@ import pytest
 import py_bootstrap  # noqa: F401
 
 import artifact_history_py_module
-import command_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
+import machineai_py_module
 import operating_system_py_module
 import operating_system_py_script
 import py_lib_py_module
@@ -410,7 +410,7 @@ def test_each_local_system_is_filed_once_and_only_a_mac_needs_the_notifier(
 		assert path.is_relative_to(test_grove)
 		assert bool(MdaiFile.from_path(path).mdai_body_sections) == (name in expected)
 		times[path] = path.stat().st_mtime_ns
-	commands = {item.name for item in command_py_module.declared_commands(test_grove)}
+	commands = {item.name for item in machineai_py_module.declared_commands(test_grove)}
 	assert ("terminal-notifier" in commands) == ("Mac OS" in expected)
 	assert operating_system_py_module.file_artifacts()["written"] == []
 	assert all(path.stat().st_mtime_ns == modified for path, modified in times.items())
@@ -441,7 +441,7 @@ def test_arrival_refreshes_an_old_mac_template_before_reading_the_declarations(t
 	))
 	relative = path.relative_to(test_grove).as_posix()
 	artifact_history_py_module.commit_paths([relative], message="Start with the earlier notifier declaration")
-	assert "terminal-notifier" not in {item.name for item in command_py_module.declared_commands(test_grove)}
+	assert "terminal-notifier" not in {item.name for item in machineai_py_module.declared_commands(test_grove)}
 
 	def before(section):
 		assert section["concept"] == "Operating System"
@@ -452,7 +452,7 @@ def test_arrival_refreshes_an_old_mac_template_before_reading_the_declarations(t
 	(step,) = install_what_arrived_py_module.install_concepts(phase="before")
 	assert step["state"] == "done" and step["written"] == [relative]
 	assert artifact_history_py_module.snapshot().read_text(relative) == expected
-	assert "terminal-notifier" in {item.name for item in command_py_module.declared_commands(test_grove)}
+	assert "terminal-notifier" in {item.name for item in machineai_py_module.declared_commands(test_grove)}
 	assert not (test_grove / ".venv").exists()
 	(repeat,) = install_what_arrived_py_module.install_concepts(phase="before")
 	assert repeat["state"] == "not_needed"
@@ -478,7 +478,7 @@ def test_arrival_waits_for_the_author_then_commits_the_new_requirements(test_gro
 	assert "new-notifier" in path.read_text()
 	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
 	assert operating_system_py_module.install()[0]["state"] == "not_needed"
-	assert "new-notifier" in {item.name for item in command_py_module.declared_commands(test_grove)}
+	assert "new-notifier" in {item.name for item in machineai_py_module.declared_commands(test_grove)}
 
 
 def test_changing_machines_in_a_work_grove_replaces_only_the_copies(test_grove: Path, monkeypatch) -> None:

@@ -10,17 +10,15 @@ import machineai_py_module
 
 ---
 
-## read_group
+## declared_commands
 
-Read the named group from `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`. Give each answer and its group to `read` and collect its entries in declaration order.
+Read `@MachineAI - Commands`. Give each request with its file.
 
 ### Use
 
 ```
-read_group(
-	<root>,
-	kind=<kind>,
-	read=<read>
+declared_commands(
+	<root>
 )
 ```
 
@@ -36,33 +34,93 @@ read_group(
 
 Path
 
-#### kind
+### Returns
+
+#### Type
+
+list[dependency_py_module.Requirement]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
+
+---
+
+## declared_extensions
+
+Read `@MachineAI - IDE Extensions`. Validate each ID and give all its declaring paths, keeping the first spelling of the ID.
+
+### Use
+
+```
+declared_extensions(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
 
 ##### Required
 
 ##### Type
 
-str
-
-#### read
-
-##### Required
-
-##### Type
-
-Callable[[dict, MdaiHeadingNode], list[Entry]]
+Path
 
 ### Returns
 
 #### Type
 
-list[Entry]
+dict[str, list[str]]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
+
+---
+
+## declared_ignores
+
+Read `@MachineAI - Version Control` from the shared files. Give one group for each file.
+
+### Use
+
+```
+declared_ignores(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[version_control_py_module.IgnoreGroup]
+
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read, including any on an `@Artifact`. `ValueError` for another `@Grove`.
 
 ---
 
 ## manage_dependencies
 
-Ask `@Command`, `@IDE Extension Management` and `@Version Control` to check their requirements independently. On installation, validate command minimums and prepare workspace recommendations and the two ignore files.
+Hand what was declared to `@Command`, `@IDE Extension Management` and `@Version Control` and report a separate check from each. On installation, validate command minimums and prepare workspace recommendations and the two ignore files.
 
 ### Use
 

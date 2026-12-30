@@ -9,14 +9,11 @@ from typing import TextIO
 import py_bootstrap
 
 import dependency_py_module
+from dependency_py_module import DependencyError
 import heading_hook_py_module
 import orchard_py_module
 import py_lib_py_module
 import version_control_py_module
-
-
-class InstallDependenciesError(RuntimeError):
-	pass
 
 
 class NeedsBasePython(Exception):
@@ -33,7 +30,7 @@ def _refuse_unmoved_files(root: Path) -> None:
 	old.extend(cultivars.glob("*/Attributes/Codex/Instances/*/Subconcepts/Concept/Instances/The System/"
 		"Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/*/**/Grove Dependency Instance.mdai"))
 	if old:
-		raise InstallDependenciesError(
+		raise DependencyError(
 			"Move the declarations in " + ", ".join(sorted(path.relative_to(root).as_posix() for path in old))
 			+ ". Put packages under Introduces Py Dependencies or Introduces Ts Dependencies and ignore lines under Version Control in "
 			"Introduces MachineAI Dependencies on shared files. Declare peers in Introduces CoGrove Dependencies. "
@@ -59,18 +56,11 @@ def _refuse_unmoved_exclusions(source: py_lib_py_module.CommittedFiles) -> None:
 				break
 			sections.extend(section.mdai_headings)
 	if unmoved:
-		raise InstallDependenciesError(
+		raise DependencyError(
 			"Update the ignore declarations in " + ", ".join(unmoved)
 			+ " to Version Control under Introduces MachineAI Dependencies. "
 			"The install has written nothing."
 		)
-
-
-def committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
-	try:
-		return source.read_text(source.root / name)
-	except FileNotFoundError as exc:
-		raise InstallDependenciesError(f"{name}, which is missing at {source.commit[:12]}") from exc
 
 
 def verify_packages(root: Path, *, packages: str) -> None:
@@ -86,7 +76,7 @@ def verify_packages(root: Path, *, packages: str) -> None:
 		else:
 			raise ValueError(f"Expected python or npm, got {packages!r}")
 	except ValueError as exc:
-		raise InstallDependenciesError(str(exc)) from exc
+		raise DependencyError(str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -120,13 +110,13 @@ def using_packages(root: Path | None = None, *, packages: str) -> Iterator[Calla
 		try:
 			fcntl.flock(users, fcntl.LOCK_SH | fcntl.LOCK_NB)
 		except BlockingIOError:
-			raise InstallDependenciesError(_CHANGING) from None
+			raise DependencyError(_CHANGING) from None
 		if changing():
-			raise InstallDependenciesError(_CHANGING)
+			raise DependencyError(_CHANGING)
 		try:
 			verify_packages(root, packages=packages)
-		except InstallDependenciesError as exc:
-			raise InstallDependenciesError(f"{exc}. Run pycli install_dependencies_py_script.") from exc
+		except DependencyError as exc:
+			raise DependencyError(f"{exc}. Run pycli install_dependencies_py_script.") from exc
 		yield changing
 
 
@@ -143,28 +133,11 @@ def changing_packages(root: Path) -> Iterator[None]:
 					break
 				except BlockingIOError:
 					if time.monotonic() >= until:
-						raise InstallDependenciesError(
+						raise DependencyError(
 							"Packages are still in use. Let the running calls finish and try again."
 						) from None
 					time.sleep(0.05)
 		yield
-
-
-@contextmanager
-def replacing(path: Path, *, folder: Path) -> Iterator[None]:
-	# venv launchers keep absolute paths. Build at the final name and put
-	# the previous installation back if either package manager refuses.
-	previous = folder / ("previous-" + path.name)
-	if path.exists() or path.is_symlink():
-		path.rename(previous)
-	try:
-		yield
-	except BaseException:
-		if path.exists() or path.is_symlink():
-			path.rename(folder / ("failed-" + path.name))
-		if previous.exists() or previous.is_symlink():
-			previous.rename(path)
-		raise
 
 
 def _shared_changes(request: dependency_py_module.Installation) -> list[str]:
@@ -178,7 +151,7 @@ def _shared_changes(request: dependency_py_module.Installation) -> list[str]:
 	if request.heirloom:
 		request.problems.extend(f"{name}, which the declarations change" for name in changes)
 	if request.problems:
-		raise InstallDependenciesError(" | ".join(dict.fromkeys(request.problems)) + " The install has written nothing.")
+		raise DependencyError(" | ".join(dict.fromkeys(request.problems)) + " The install has written nothing.")
 	if changes:
 		_refuse_unmoved_exclusions(request.source)
 		_protect_drafts(request.source, names=changes)
@@ -206,7 +179,7 @@ def _apply(request: dependency_py_module.Installation) -> dict:
 				elif isinstance(result[key], list) and isinstance(value, list):
 					result[key].extend(value)
 				else:
-					raise InstallDependenciesError(f"More than one provider supplied {key!r}")
+					raise DependencyError(f"More than one provider supplied {key!r}")
 	return result
 
 
@@ -220,7 +193,7 @@ def install(root: Path | None = None) -> dict:
 		try:
 			return _apply(request)
 		except (OSError, ValueError) as exc:
-			raise InstallDependenciesError(str(exc)) from exc
+			raise DependencyError(str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -234,7 +207,7 @@ def _saved_shared_files(root: Path) -> dict[str, bytes]:
 			continue
 		file = root / path
 		if file.is_symlink():
-			raise InstallDependenciesError(f"Cannot resolve from a symbolic link: {path}")
+			raise DependencyError(f"Cannot resolve from a symbolic link: {path}")
 		if file.is_file():
 			files[path] = file.read_bytes()
 	return files
@@ -247,7 +220,7 @@ def _protect_drafts(source: py_lib_py_module.CommittedFiles, *, names: list[str]
 		path = source.root / name
 		held = source.read_text(path).encode("utf-8") if name in source.paths else None
 		if name in drafts or path.is_symlink() or path.is_dir() or (path.read_bytes() if path.is_file() else None) != held:
-			raise InstallDependenciesError(f"{name} has uncommitted changes. Writing it would replace them.")
+			raise DependencyError(f"{name} has uncommitted changes. Writing it would replace them.")
 
 
 def resolve(root: Path | None = None, *, packages: str) -> dict:
@@ -256,9 +229,9 @@ def resolve(root: Path | None = None, *, packages: str) -> dict:
 
 	root = _root(root)
 	if packages not in ("python", "npm", "both"):
-		raise InstallDependenciesError("Choose --resolve python, npm or both")
+		raise DependencyError("Choose --resolve python, npm or both")
 	if _in_heirloom(root):
-		raise InstallDependenciesError("Resolve in the author’s `@Grove`. An `@Heirloom` takes the committed versions.")
+		raise DependencyError("Resolve in the author’s `@Grove`. An `@Heirloom` takes the committed versions.")
 	_refuse_unmoved_files(root)
 	source = py_lib_py_module.CommittedFiles(root=root)
 	names = []
@@ -273,13 +246,13 @@ def resolve(root: Path | None = None, *, packages: str) -> dict:
 			try:
 				problems = dependency_py_module.declaration_problems()
 				if problems:
-					raise InstallDependenciesError(" | ".join(f"{path}:{line}: {why}" for path, line, why in problems))
+					raise DependencyError(" | ".join(f"{path}:{line}: {why}" for path, line, why in problems))
 				if packages != "npm":
 					py_py_module.resolve_packages(folder, source=source)
 				if packages != "python":
 					ts_py_module.resolve_packages(folder, source=source)
 			except ValueError as exc:
-				raise InstallDependenciesError(str(exc)) from exc
+				raise DependencyError(str(exc)) from exc
 		# Resolution can take a while. Check for edits again before replacing
 		# any file, and only write once both choices have succeeded.
 		_protect_drafts(source, names=names)

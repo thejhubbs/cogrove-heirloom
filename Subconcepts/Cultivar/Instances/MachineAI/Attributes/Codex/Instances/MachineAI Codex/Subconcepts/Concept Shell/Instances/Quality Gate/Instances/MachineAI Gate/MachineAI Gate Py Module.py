@@ -3,6 +3,7 @@ import py_bootstrap
 import command_py_module
 import dependency_py_module
 import heading_hook_py_module
+import machineai_py_module
 import quality_gate_py_module
 import version_control_py_module
 
@@ -20,24 +21,28 @@ def _errors(exc: dependency_py_module.DeclarationError, *, code: str) -> list[qu
 
 
 def _command_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality_gate_py_module.Finding]:
-	problems = []
+	code = "command-declaration"
 	try:
 		with heading_hook_py_module.one_scan(system_probe_records=files.records):
-			command_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT, problems=problems)
+			requests = machineai_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT)
 	except dependency_py_module.DeclarationError as exc:
-		return _errors(exc, code="command-declaration")
-	return [
-		quality_gate_py_module.Finding(path=path, start_line=line, code="command-declaration", message=detail)
-		for path, line, detail in problems
-	]
+		return _errors(exc, code=code)
+	findings = []
+	for request in requests:
+		try:
+			command_py_module.minimum(request)
+		except ValueError as exc:
+			findings.append(quality_gate_py_module.Finding(path=request.path, start_line=request.line, code=code, message=str(exc)))
+	return findings
 
 
 def _ignore_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality_gate_py_module.Finding]:
 	try:
 		with heading_hook_py_module.one_scan(system_probe_records=files.records):
-			expected = version_control_py_module.ignore_files(py_bootstrap.GROVE_FOLDER_ROOT)
+			declared = machineai_py_module.declared_ignores(py_bootstrap.GROVE_FOLDER_ROOT)
 	except dependency_py_module.DeclarationError as exc:
 		return _errors(exc, code="ignore-declaration")
+	expected = version_control_py_module.ignore_files(declared)
 	return [
 		quality_gate_py_module.Finding(
 			path=name,

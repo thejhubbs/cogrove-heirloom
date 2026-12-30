@@ -1,5 +1,6 @@
 import os
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 import git_py_module
@@ -191,58 +192,22 @@ def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
 # `@Version Control - Ignored`
 # ---------------------------------------------------------------------------
 
-_IgnoreGroup = tuple[str, tuple[str, ...], tuple[str, ...]]
+@dataclass(frozen=True, kw_only=True)
+class IgnoreGroup:
+	concept: str
+	lines: tuple[str, ...]
+	searchable: tuple[str, ...] = ()
 
 
-def _fenced_lines(lines: tuple[str, ...], *, path: str) -> tuple[str, ...]:
-	collected: list[str] = []
-	in_fence = False
-	for line in lines:
-		if line.lstrip().startswith("```"):
-			in_fence = not in_fence
-			continue
-		if in_fence and line.strip():
-			collected.append(line)
-	if in_fence or not collected:
-		raise ValueError(f"{path} needs a closed fence holding its ignore lines")
-	return tuple(collected)
-
-
-def _ignore_group(answer: dict, group) -> list[_IgnoreGroup]:
-	import dependency_py_module
-	import py_lib_py_module
-
-	path = answer["path"]
-	if py_lib_py_module.is_artifact_path(path):
-		raise ValueError(f"{path} is private. Declare ignore lines on a shared file.")
-	blocks = {}
-	for item in dependency_py_module.entries(answer, group=group):
-		key = item.name.casefold()
-		if key not in ("ignores", "keep searchable"):
-			raise ValueError(f"{path} allows only Ignores and Keep Searchable under Version Control")
-		blocks[key] = _fenced_lines(tuple(item.value.splitlines()), path=path)
-	if "ignores" not in blocks:
-		raise ValueError(f"{path} needs Ignores under Version Control")
-	lines = blocks["ignores"]
-	searchable = blocks.get("keep searchable", ())
-	missing = [f"{path} holds {line!r}" for line in searchable if line not in lines]
-	if missing:
-		raise ValueError(
-			", ".join(missing) + " under Keep Searchable alone. "
-			"Write each such line in the fence under Ignores as well, or cut it."
-		)
-	return [(answer["concept"], lines, searchable)]
-
-
-def _render_ignore_files(answers: list[_IgnoreGroup]) -> dict[str, str]:
+def ignore_files(declared: list[IgnoreGroup]) -> dict[str, str]:
 	def source(heading: str) -> str:
 		return f"# pycli install_dependencies_py_script writes this file whole from {heading} on shared files."
 
 	groups: dict[str, tuple[list[str], list[str]]] = {}
-	for concept, lines, exceptions in answers:
-		patterns, keep = groups.setdefault(concept, ([], []))
-		patterns.extend(lines)
-		keep.extend(exceptions)
+	for group in declared:
+		patterns, keep = groups.setdefault(group.concept, ([], []))
+		patterns.extend(group.lines)
+		keep.extend(group.searchable)
 	ignored = [source("Version Control / Ignores"), "# An ignore line of your own goes in .git/info/exclude."]
 	searchable = [
 		source("Keep Searchable"),
@@ -253,13 +218,6 @@ def _render_ignore_files(answers: list[_IgnoreGroup]) -> dict[str, str]:
 		if keep:
 			searchable.extend(["", f"# {label}", *("!" + line for line in keep)])
 	return {".gitignore": "\n".join(ignored) + "\n", ".ignore": "\n".join(searchable) + "\n"}
-
-
-def ignore_files(root: Path) -> dict[str, str]:
-	# `@Heading Hook` reads the history through this module.
-	import machineai_py_module
-
-	return _render_ignore_files(machineai_py_module.read_group(root, kind="Version Control", read=_ignore_group))
 
 
 def stale_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
@@ -282,8 +240,8 @@ def write_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
 	return stale
 
 
-def check_ignore_files(root: Path) -> tuple[str, str]:
-	stale = stale_ignore_files(root, expected=ignore_files(root))
+def check_ignore_files(root: Path, *, expected: dict[str, str]) -> tuple[str, str]:
+	stale = stale_ignore_files(root, expected=expected)
 	if stale:
 		return "fail", (
 			f"{', '.join(stale)} out of date. Run pycli install_dependencies_py_script "

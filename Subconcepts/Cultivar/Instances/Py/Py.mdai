@@ -64,6 +64,8 @@ Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Wr
 
 #### `@Mdai`
 
+#### `@Ts`
+
 ---
 
 ## Checking Python

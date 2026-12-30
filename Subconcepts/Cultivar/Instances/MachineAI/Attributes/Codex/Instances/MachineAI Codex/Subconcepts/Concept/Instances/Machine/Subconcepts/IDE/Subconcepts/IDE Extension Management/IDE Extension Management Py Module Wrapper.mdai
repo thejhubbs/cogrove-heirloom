@@ -271,38 +271,6 @@ str | None
 
 ---
 
-## declared_extensions
-
-Read `@MachineAI - IDE Extensions`. Validate each ID and give all its declaring paths, keeping the first spelling of the ID.
-
-### Use
-
-```
-declared_extensions(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-dict[str, list[str]]
-
----
-
 ## check_extensions
 
 Ask the `@IDE` what is installed. Return `warn` if the editor cannot answer, `fail` with the missing extensions and their remedies or `ok` when each one is present.
@@ -311,13 +279,17 @@ Ask the `@IDE` what is installed. Return `warn` if the editor cannot answer, `fa
 
 ```
 check_extensions(
-	<root>
+	<declared>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### declared
+
+##### Description
+
+Each ID with the files that ask for it.
 
 ##### Positional
 
@@ -325,7 +297,7 @@ check_extensions(
 
 ##### Type
 
-Path
+dict[str, list[str]]
 
 ### Returns
 

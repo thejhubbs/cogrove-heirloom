@@ -11,9 +11,6 @@ import ide_extension_management_py_module as extensions
 import ide_py_module
 
 
-pytestmark = pytest.mark.usefixtures("dependency_sections")
-
-
 # ---------------------------------------------------------------------------
 # Scenario
 # ---------------------------------------------------------------------------
@@ -157,22 +154,15 @@ def test_recommendations_cannot_replace_another_workspaces_file(tmp_path, monkey
 	assert original.read_text() == "private\n"
 
 
-def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeypatch) -> None:
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = extensions.check_extensions(tmp_path)
-	assert result == (
-		"ok",
-		"nothing declared under `@MachineAI - IDE Extensions`",
-	)
-	_declare_ide_extensions(tmp_path, concept="Beta", extensions=["local.cogrove-ide", "pub.tool"])
-	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["Pub.Tool"])
+def test_each_declared_ide_extension_is_asked_of_the_ide(monkeypatch) -> None:
+	assert extensions.check_extensions({}) == ("ok", "nothing declared under `@MachineAI - IDE Extensions`")
+	declared = {"local.cogrove-ide": ["Beta.mdai"], "Pub.Tool": ["Alpha.mdai", "Beta.mdai"]}
 	monkeypatch.setattr(extensions, "_extension_id", lambda: "local.cogrove-ide")
 	monkeypatch.setattr(extensions, "install_command", lambda name: f"pad --add {name}")
 	monkeypatch.setattr(extensions, "installed", lambda: {"local.cogrove-ide", "pub.tool", "other.one"})
-	result = extensions.check_extensions(tmp_path)
-	assert result == ("ok", "local.cogrove-ide, Pub.Tool")
+	assert extensions.check_extensions(declared) == ("ok", "local.cogrove-ide, Pub.Tool")
 	monkeypatch.setattr(extensions, "installed", lambda: {"other.one"})
-	result = extensions.check_extensions(tmp_path)
+	result = extensions.check_extensions(declared)
 	assert result[0] == "fail"
 	assert result[1] == (
 		"Missing extensions: local.cogrove-ide (Beta.mdai): run install_a_cogrove_ide_extension_py_script; "
@@ -185,33 +175,26 @@ def test_the_advice_for_a_local_extension_uses_the_committed_name(test_grove: Pa
 	data = json.loads(manifest.read_text())
 	own = f"{data['publisher']}.{data['name']}"
 	monkeypatch.setattr(extensions, "installed", lambda: set())
-	before = extensions.check_extensions(test_grove)
+	declared = {own: [manifest.with_name("CoGrove IDE Extension.mdai").name]}
+	before = extensions.check_extensions(declared)
 	assert before[0] == "fail" and own in before[1]
 	assert "run install_a_cogrove_ide_extension_py_script" in before[1]
 	manifest.write_text(json.dumps({**data, "name": "new-name"}))
-	assert extensions.check_extensions(test_grove) == before
+	assert extensions.check_extensions(declared) == before
 
 
-def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_path: Path, monkeypatch) -> None:
-	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["pub.tool", "local.cogrove-ide"])
-
+def test_an_editor_without_a_session_cannot_report_every_extension_missing(monkeypatch) -> None:
 	def _decline(argv, **options):
 		return subprocess.CompletedProcess(
 			argv, 0, stdout="Command is only available in WSL or inside a Visual Studio Code terminal.\n", stderr=""
 		)
 
 	monkeypatch.setattr(ide_py_module, "_run", _decline)
-	result = extensions.check_extensions(tmp_path)
+	result = extensions.check_extensions({"pub.tool": ["Alpha.mdai"], "local.cogrove-ide": ["Alpha.mdai"]})
 	assert result[0] == "warn"
 	assert "no session" in result[1]
 	assert "pub.tool" not in result[1]
 	assert "install_a_cogrove_ide_extension_py_script" not in result[1]
-
-
-def test_an_invalid_extension_names_who_declared_it(tmp_path: Path) -> None:
-	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["--bad.id"])
-	with pytest.raises(ValueError, match="Alpha.mdai.*--bad.id"):
-		extensions.check_extensions(tmp_path)
 
 
 # ---------------------------------------------------------------------------
@@ -263,10 +246,3 @@ def editor(monkeypatch):
 	run = Mock(return_value=_reply(""))
 	monkeypatch.setattr(ide_py_module, "_run", run)
 	return run
-
-
-def _declare_ide_extensions(root: Path, *, concept: str, extensions: list[str]) -> None:
-	lines = [f"# {concept}", "", "---", "", "## Introduces MachineAI Dependencies", "", "### IDE Extensions", ""]
-	for extension in extensions:
-		lines.extend([f"#### {extension}", ""])
-	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")

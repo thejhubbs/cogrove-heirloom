@@ -91,7 +91,7 @@ dict
 
 ### Raises
 
-`InstallDependenciesError` if the Python packages are changing or differ from the commit. See `@Install Dependencies - While Packages Are in Use`.
+`@Dependency Py Module Wrapper - DependencyError` if the Python packages are changing or differ from the commit. See `@Install Dependencies - While Packages Are in Use`.
 
 ---
 

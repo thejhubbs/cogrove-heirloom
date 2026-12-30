@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import machineai_gate_py_module
+import machineai_py_module
 import quality_gate_py_module
 import version_control_py_module
 
@@ -31,7 +32,8 @@ def test_the_gate_checks_the_commit_even_when_a_draft_fixes_both_files(test_grov
 	version_control_py_module.commit_paths(list(originals), message="Lose the ignore rules")
 	for name, data in originals.items():
 		(test_grove / name).write_bytes(data)
-	assert version_control_py_module.check_ignore_files(test_grove)[0] == "ok"
+	expected = version_control_py_module.ignore_files(machineai_py_module.declared_ignores(test_grove))
+	assert version_control_py_module.check_ignore_files(test_grove, expected=expected)[0] == "ok"
 	with quality_gate_py_module.checked_files() as files:
 		findings = check.run(files)
 	assert [finding.path for finding in findings] == [".gitignore", ".ignore"]
