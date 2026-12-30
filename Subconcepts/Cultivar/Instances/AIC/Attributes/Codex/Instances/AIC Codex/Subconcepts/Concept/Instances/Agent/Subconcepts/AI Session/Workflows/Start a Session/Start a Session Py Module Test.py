@@ -411,6 +411,8 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 	_on_staging_branch(test_grove, rel="new.txt", text="arrived")
 
 	def install(name: str, *, root, args):
+		if name == "install_what_arrived_py_script":
+			return {"ok": True, "steps": []}
 		if name == "install_dependencies_py_script" and not args:
 			_write(root, rel="new.lock", text="new contents")
 			raise RuntimeError("the package index is down")
@@ -493,6 +495,8 @@ def _report(monkeypatch, *, tmp_path, codebases=None, raised_problems=None) -> d
 
 
 def _installed(name: str, *, root: Path, args) -> dict:
+	if name == "install_what_arrived_py_script":
+		return {"ok": True, "steps": []}
 	if name == "install_dependencies_py_script" and args == ("--check",):
 		return {"ok": True, "root": str(root), "checks": [{"name": "oven", "status": "ok", "detail": "ready"}]}
 	return {}

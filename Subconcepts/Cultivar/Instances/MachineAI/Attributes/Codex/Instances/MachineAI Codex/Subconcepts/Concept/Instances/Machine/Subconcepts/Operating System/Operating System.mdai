@@ -86,4 +86,6 @@ Only files whose contents differ are written. In a `@Grove - Primary`, the write
 
 `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
 
-Refresh `## Machine Requirements` before the check so a change to a template takes effect on this `@Machine`.
+### Before Dependencies
+
+Refresh `## Machine Requirements` before `@Install Dependencies` reads the declarations. This includes changes to the format of a template already filed on this `@Machine`.

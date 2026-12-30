@@ -145,11 +145,12 @@ def _refuse_an_old_python() -> None:
 
 
 def _runs_before_install(argv: list[str]) -> bool:
-	# The interpreter we need to inspect or repair may exist but fail to
-	# start. Only the --concepts step needs the packages just installed.
-	return argv == ["install_what_arrived_py_script"] or bool(argv and argv[0] in (
-		"install_dependencies_py_script", "operating_system_py_script", "set_up_an_orchard_py_script",
-	))
+	# The interpreter we need to inspect or repair may exist but fail to start.
+	if not argv:
+		return False
+	if argv[0] == "install_what_arrived_py_script":
+		return argv[1:] in ([], ["--phase", "before"], ["--phase=before"])
+	return argv[0] in ("install_dependencies_py_script", "operating_system_py_script", "set_up_an_orchard_py_script")
 
 
 def venv_python(root: Path) -> Path | None:

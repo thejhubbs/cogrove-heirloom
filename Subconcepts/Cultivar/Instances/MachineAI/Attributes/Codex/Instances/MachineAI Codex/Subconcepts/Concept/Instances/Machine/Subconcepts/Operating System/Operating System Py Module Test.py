@@ -10,6 +10,8 @@ import py_bootstrap  # noqa: F401
 
 import artifact_history_py_module
 import command_py_module
+import heading_hook_py_module
+import install_what_arrived_py_module
 import operating_system_py_module
 import operating_system_py_script
 import py_lib_py_module
@@ -426,6 +428,34 @@ def test_first_install_files_the_committed_template(test_grove: Path, monkeypatc
 	version_control_py_module.commit_paths([template.relative_to(test_grove).as_posix()], message="Change the notifier")
 	operating_system_py_module.install()
 	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
+
+
+def test_arrival_refreshes_an_old_mac_template_before_reading_the_declarations(test_grove: Path, monkeypatch) -> None:
+	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
+	operating_system_py_module.file_artifacts()
+	path = _artifact("Mac OS")
+	expected = path.read_text()
+	path.write_text(expected.replace(
+		"## Introduces `@MachineAI` Dependencies\n\n`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`",
+		"## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`",
+	))
+	relative = path.relative_to(test_grove).as_posix()
+	artifact_history_py_module.commit_paths([relative], message="Start with the earlier notifier declaration")
+	assert "terminal-notifier" not in {item.name for item in command_py_module.declared_commands(test_grove)}
+
+	def before(section):
+		assert section["concept"] == "Operating System"
+		return operating_system_py_module
+
+	# The database and host may both need packages this copy still lacks.
+	monkeypatch.setattr(heading_hook_py_module, "consumer_module", before)
+	(step,) = install_what_arrived_py_module.install_concepts(phase="before")
+	assert step["state"] == "done" and step["written"] == [relative]
+	assert artifact_history_py_module.snapshot().read_text(relative) == expected
+	assert "terminal-notifier" in {item.name for item in command_py_module.declared_commands(test_grove)}
+	assert not (test_grove / ".venv").exists()
+	(repeat,) = install_what_arrived_py_module.install_concepts(phase="before")
+	assert repeat["state"] == "not_needed"
 
 
 def test_arrival_waits_for_the_author_then_commits_the_new_requirements(test_grove: Path, monkeypatch) -> None:

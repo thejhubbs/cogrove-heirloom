@@ -259,6 +259,8 @@ def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> 
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
 	assert py_entry.main(["install_dependencies_py_script"]) == 0
 	assert py_entry.main(["install_what_arrived_py_script"]) == 0
+	assert py_entry.main(["install_what_arrived_py_script", "--phase", "before"]) == 0
+	assert py_entry.main(["install_what_arrived_py_script", "--phase", "after"]) == 1
 	assert py_entry.main(["install_what_arrived_py_script", "--concepts"]) == 1
 
 
