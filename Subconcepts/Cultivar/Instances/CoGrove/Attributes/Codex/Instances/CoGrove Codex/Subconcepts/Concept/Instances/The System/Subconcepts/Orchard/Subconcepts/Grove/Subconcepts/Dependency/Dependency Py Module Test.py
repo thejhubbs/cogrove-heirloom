@@ -11,6 +11,7 @@ import pytest
 import py_bootstrap
 
 import command_py_module
+import concept_py_module
 import py_py_module
 import py_lib_py_module
 import version_control_py_module
@@ -362,3 +363,65 @@ def test_an_unusable_interpreter_cannot_prevent_inspection(test_grove: Path, tmp
 	assert any("Python will not start" in check["detail"] for check in report["checks"])
 	assert broken.read_text() == "#!/bin/sh\nexit 42\n"
 	assert not version_control_py_module.uncommitted_paths(root=test_grove)
+
+
+def test_one_bad_npm_minimum_still_leaves_caddy_visible(test_grove: Path, tmp_path: Path) -> None:
+	machine = _only_python_and_git(tmp_path)
+	npm = machine / "npm"
+	npm.write_text("#!/bin/sh\necho 9.5\n")
+	npm.chmod(0o755)
+	application = concept_py_module.grove_promise_facet()
+	application.write_text(
+		application.read_text().rstrip() + "\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n"
+		"`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
+		"### `@Command`s\n\n#### npm\n\n>=9\n"
+	)
+	language = next(test_grove.rglob("Ts Language.mdai"))
+	original = language.read_text()
+	language.write_text(original.replace("#### npm\n\n>=10", "#### npm\n\nwrong"))
+	paths = [file.relative_to(test_grove).as_posix() for file in (language, application)]
+	version_control_py_module.commit_paths(paths, message="Ask twice for npm and leave one minimum unreadable")
+
+	def inspect():
+		result = subprocess.run(
+			[shutil.which("bash"), "-c", py_py_module.before_install("install_dependencies_py_script --check")],
+			env={**os.environ, "PATH": str(machine), "PYTHONPATH": ""}, cwd=test_grove, capture_output=True, text=True, check=True,
+		)
+		report = json.loads(result.stdout)
+		assert not report["ok"] and _statuses(report)["commands"] == "fail"
+		return {item["name"]: item["detail"] for item in report["checks"]}
+
+	details = inspect()
+	assert "Ts Language.mdai declares npm with 'wrong'" in details["commands"]
+	assert "caddy not found on PATH" in details["commands"]
+	assert "npm 9.5" not in details["commands"]
+	assert "wrong" in details["node modules"] and "wrong" not in details["venv"]
+	language.write_text(original)
+	version_control_py_module.commit_paths(paths[:1], message="Restore the higher npm minimum")
+	commands = inspect()["commands"]
+	assert "npm 9.5, 10 or newer is needed" in commands
+	assert all(path in commands for path in paths)
+	assert "caddy not found on PATH" in commands
+	assert not (test_grove / ".venv").exists()
+	assert not version_control_py_module.uncommitted_paths()
+
+
+def test_a_failed_repair_still_returns_the_checks_after_an_update(test_grove: Path, tmp_path: Path) -> None:
+	machine = _only_python_and_git(tmp_path)
+	broken = test_grove / ".venv/bin/python"
+	broken.parent.mkdir(parents=True)
+	broken.write_text("#!/bin/sh\nexit 42\n")
+	broken.chmod(0o755)
+	result = subprocess.run(
+		[shutil.which("bash"), "-c", py_py_module.before_install("install_what_arrived_py_script")],
+		env={**os.environ, "PATH": str(machine), "PYTHONPATH": ""}, cwd=test_grove, capture_output=True, text=True, check=True,
+	)
+	report = json.loads(result.stdout)
+	assert not report["ok"] and not report["check"]["ok"]
+	assert [step["state"] for step in report["steps"]] == ["failed", "held", "done"]
+	assert "npm" in report["steps"][0]["reason"]
+	assert _statuses(report["check"])["venv"] == "fail"
+	assert _statuses(report["check"])["cultivars"] == "ok"
+	assert report["findings"] == [item for item in report["check"]["checks"] if item["status"] != "ok"]
+	assert broken.read_text() == "#!/bin/sh\nexit 42\n"
+	assert not version_control_py_module.uncommitted_paths()

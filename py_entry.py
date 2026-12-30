@@ -106,7 +106,7 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 			code = Path(run) / commit
 			_copy_code(code, root=root, commit=commit)
 			python = Path(sys.executable)
-			if not _inspects_dependencies(argv):
+			if not _runs_before_install(argv):
 				python = venv_python(root) or python
 			# Ignore inherited PYTHONPATH. The entry imports its own neighbors.
 			command = [str(python), "-E", "-B", str(code / "py_entry.py"), *argv]
@@ -144,17 +144,12 @@ def _refuse_an_old_python() -> None:
 		sys.exit(1)
 
 
-_INSTALL_PY_SCRIPT = "install_dependencies_py_script"
-# Each `@Py Script` that runs on the Python of the `@Machine` when `.venv` is missing:
-# file the requirements for this machine, check the folder or create the environment.
-_NO_VENV_PY_SCRIPTS = (
-	_INSTALL_PY_SCRIPT, "operating_system_py_script", "set_up_an_orchard_py_script",
-)
-
-
-def _inspects_dependencies(argv: list[str]) -> bool:
-	# The interpreter under inspection may be present but unable to start.
-	return argv[:1] == [_INSTALL_PY_SCRIPT] and "--check" in argv[1:]
+def _runs_before_install(argv: list[str]) -> bool:
+	# The interpreter we need to inspect or repair may exist but fail to
+	# start. Only the --concepts step needs the packages just installed.
+	return argv == ["install_what_arrived_py_script"] or bool(argv and argv[0] in (
+		"install_dependencies_py_script", "operating_system_py_script", "set_up_an_orchard_py_script",
+	))
 
 
 def venv_python(root: Path) -> Path | None:
@@ -169,16 +164,12 @@ def same_interpreter(*, left: Path, right: Path) -> bool:
 
 def interpreter_action(root: Path, *, executable: Path, argv: list[str]) -> str:
 	# `rerun` into `.venv`, `refuse` when it is missing, or `continue`.
-	if _inspects_dependencies(argv):
+	if _runs_before_install(argv):
 		return "continue"
 	venv = venv_python(root)
 	if venv is not None and not same_interpreter(left=executable, right=venv):
 		return "rerun"
-	# The whole installation starts by creating the environment.
-	# Its --concepts step alone needs the packages already in it.
-	if venv is None and argv == ["install_what_arrived_py_script"]:
-		return "continue"
-	if venv is None and (not argv or argv[0] not in _NO_VENV_PY_SCRIPTS):
+	if venv is None:
 		return "refuse"
 	return "continue"
 

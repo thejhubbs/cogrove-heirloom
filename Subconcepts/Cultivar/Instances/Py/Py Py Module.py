@@ -616,8 +616,7 @@ def _missing_modules(python: Path, *, names: tuple[str, ...]) -> list[str]:
 
 
 def _machine_python(root: Path) -> Path:
-	# With a `.venv` the check runs inside it, where pip is always present,
-	# so the parts are asked of the Python that `.venv` was made from.
+	# Check the Python used to create this environment when it is known.
 	return base_python(root) or Path(sys.executable)
 
 
