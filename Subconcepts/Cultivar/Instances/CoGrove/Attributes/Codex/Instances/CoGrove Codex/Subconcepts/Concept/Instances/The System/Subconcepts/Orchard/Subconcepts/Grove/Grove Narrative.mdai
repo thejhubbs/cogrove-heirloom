@@ -28,21 +28,19 @@ When the game has a world to explore, and people who come back to it, it is stil
 
 ## A `@Grove` for Each Client
 
-A freelancer, or a small business, sets up a `@Grove` for each business they work for. In their `@Orchard`, each `@Grove` is a client. One client needs to take bookings, and another needs to keep an inventory, so each `@Grove` does something different. What they all stand on is the same.
+A freelancer builds a website for a hair salon. Customers can check the hours and book an appointment. The owner of the bakery next door would like a site where customers can read the menu and write to the bakery.
 
-They update and manage every client from that one place.
+The freelancer plants a `@<Bakery Grove>` alongside the `@<Salon Grove>` and looks after both from the same `@Orchard`. When the salon asks for a way to post holiday hours in advance, the freelancer offers it to the bakery too.
 
 ### The Business Owner
 
-The owner of a small business, such as one of those clients, wants some help, and wants to take some of the benefit of AI. They need a way in. In their `@Grove`, they are `@The User`.
+Some days the bakery sells out of lemon cakes before lunch. Customers have taken to writing in to ask if there are any left before they make the trip.
 
-Theirs is a `@<Bakery Grove>`. It starts as a website, with the hours and the menu. When the hours change for a holiday, the owner says so, and the website says the new hours. Customers write to the bakery through it.
+The freelancer shows the owner how to work with an `@Agent` in the `@<Bakery Grove>`. Now when the last lemon cake goes, the owner takes out their phone and marks it sold out on the menu.
 
-As the bakery needs more, the `@<Bakery Grove>` does more. It keeps the inventory, so a cake that has run out is marked as sold out on the menu. It holds the instructions for each job, so someone new can look up how the oven is cleaned. Bought one at a time, these would be several services that know nothing of each other.
+Later, the staff start using the `@<Bakery Grove>` to keep track of what they bake and what they sell. For a while, every time they run out of something, they have to record the sale in one place and update the menu in another.
 
-The owner opens a page on their phone, and sees what they need to see.
-
-They never have to know that it is a `@Grove`, that it runs on a server, how it was installed, or what it takes care of for them. Whoever set it up looks after it, and does not bring them each small update.
+The owner asks the `@Agent` if recording the sale could do both jobs. The next time someone sells the last lemon cake, the owner checks the menu on their phone and finds it already marked sold out.
 
 ---
 
