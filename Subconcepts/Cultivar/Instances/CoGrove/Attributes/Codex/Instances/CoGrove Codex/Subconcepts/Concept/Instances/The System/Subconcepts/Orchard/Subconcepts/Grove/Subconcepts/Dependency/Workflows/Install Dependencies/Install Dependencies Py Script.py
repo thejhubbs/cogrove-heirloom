@@ -5,6 +5,7 @@ import py_bootstrap  # noqa: F401
 from py_lib_py_module import emit_error, emit_json, run_main
 from py_script_wrapper_py_module import pycli_parser
 import install_dependencies_py_module
+import py_py_module
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -16,7 +17,7 @@ def main(argv: list[str] | None = None) -> int:
 			result = install_dependencies_py_module.resolve(packages=args.resolve)
 	except install_dependencies_py_module.NeedsBasePython:
 		# The run under the base Python rebuilds `.venv` and does the rest.
-		return install_dependencies_py_module.rerun_with_base_python(Path(__file__))
+		return py_py_module.rerun_with_base_python(Path(__file__))
 	except install_dependencies_py_module.InstallDependenciesError as exc:
 		emit_error(str(exc))
 		return 1

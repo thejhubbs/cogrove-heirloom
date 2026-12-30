@@ -15,7 +15,7 @@ import concept_py_module
 import daysteward_connector_source_py_module
 import grove_version_control_py_module
 import aic_py_module
-import install_dependencies_py_module
+import dependency_py_module
 import daysteward_registerbook_source_py_module
 import sync_a_daysteward_registerbook_source_py_module
 import sync_daysteward_registerbooks_py_module
@@ -199,7 +199,6 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 		path.write_text(f"# {name}\n\n---\n\n{body}\n")
 		return path
 
-	before = install_dependencies_py_module.collect_declarations(test_grove)
 	account = add(_ACCOUNT, parent="E Mail", body="## Provider\n\n`@Gmail`\n\n---\n\n## Identity\n\nhome@example.test")
 	original = account.read_bytes()
 	source = (
@@ -218,7 +217,9 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 	sources.read_closed(record)
 	assert sources.sync_state(record)["last_successful_read"]
 	# No name, path or identity from either private file enters an installer output.
-	assert install_dependencies_py_module.collect_declarations(test_grove) == before
+	request = dependency_py_module.Installation(root=test_grove, folder=test_grove, heirloom=False)
+	aic_py_module.manage_dependencies(request)
+	assert not request.problems and not request.repairs
 
 	monkeypatch.setattr(connectors, "instance_path", lambda: Path("Default Harness.mdai"))
 	monkeypatch.setattr(connectors, "connectors_address", lambda *, preference: "settings")

@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 
 import cogrove_py_module
+import dependency_py_module
 import concept_reference_py_module
 import heading_hook_py_module
 import mdai_file_py_module
@@ -157,6 +158,14 @@ def _structural_findings(system_probe_records: list[dict]) -> list[quality_gate_
 	return findings
 
 
+def _dependency_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality_gate_py_module.Finding]:
+	with heading_hook_py_module.one_scan(system_probe_records=files.records):
+		return [
+			quality_gate_py_module.Finding(path=path, start_line=line, code="dependency-declaration", message=message)
+			for path, line, message in dependency_py_module.declaration_problems()
+		]
+
+
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
 		quality_gate_py_module.Check(
@@ -165,4 +174,5 @@ def checks() -> list[quality_gate_py_module.Check]:
 		quality_gate_py_module.Check(
 			name="Declared Use", tier="fast", run=lambda files: _use_findings(files.records)
 		),
+		quality_gate_py_module.Check(name="Dependency Declarations", tier="fast", run=_dependency_findings),
 	]

@@ -36,7 +36,7 @@ The move can begin before we choose a final command or convert all seven built-i
 
 ## Where to continue
 
-Continue `@How Far Does a Broken Dependency Reach` (CAG-06). A bad exclusion now leaves command and package checks available. At `0581196f` even a bad package name beside the commands in `@Ts Language` left all eight shared lookups available. The existing H3s under `@Dependency - Provides a Heading Hook - Depends On` were enough to separate them.
+Continue `@How Far Does a Broken Dependency Reach` (CAG-06). A bad exclusion now leaves command and package checks available. At `0581196f` even a bad package name beside the commands in `@Ts Language` left all eight shared lookups available. The existing H3s under the former `Depends On` hook were enough to separate them.
 
 **Next, give npm an unreadable minimum and hide Caddy.** The command check still loses every lookup. Trying each name separately recovered the other seven in memory. Keep every file asking for a given program together when deciding whether the installed version suffices.
 

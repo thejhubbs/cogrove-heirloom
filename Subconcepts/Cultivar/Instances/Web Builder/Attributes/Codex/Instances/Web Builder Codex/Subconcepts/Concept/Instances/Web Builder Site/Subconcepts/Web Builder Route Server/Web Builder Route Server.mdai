@@ -46,9 +46,9 @@ A `@Web Builder Site` that the `@Grove` does not have, or that has no `@Py Modul
 
 ---
 
-## Depends On
+## Introduces `@Py` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@Py - Provides a Heading Hook - Introduces Py Dependencies`
 
 ### Python Packages
 

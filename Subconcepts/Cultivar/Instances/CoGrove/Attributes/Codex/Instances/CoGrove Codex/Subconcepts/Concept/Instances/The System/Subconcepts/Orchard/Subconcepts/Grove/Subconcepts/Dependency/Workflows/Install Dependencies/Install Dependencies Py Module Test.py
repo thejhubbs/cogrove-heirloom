@@ -17,6 +17,8 @@ import ide_py_module
 import orchard_py_module
 
 import install_dependencies_py_module
+import py_py_module as python
+import ts_py_module as ts
 import install_dependencies_py_script
 import version_control_py_module
 import version_control_repository_py_module
@@ -47,9 +49,11 @@ def _write_dependency(
 			if value:
 				lines.extend([value, ""])
 
-	if packages or npm_packages:
-		lines.extend(["---", "", "## Depends On", ""])
+	if packages:
+		lines.extend(["---", "", "## Introduces Py Dependencies", ""])
 		entries("Python Packages", items=packages)
+	if npm_packages:
+		lines.extend(["---", "", "## Introduces Ts Dependencies", ""])
 		entries("Npm Packages", items=npm_packages)
 	if commands or ide_extensions or ignore is not None:
 		lines.extend(["---", "", "## Introduces MachineAI Dependencies", ""])
@@ -62,28 +66,24 @@ def _write_dependency(
 	(root / f"{concept}.mdai").write_text("\n".join(lines), encoding="utf-8")
 
 
-# The text of `package.json` as the install writes it from `declarations`.
-def _package_json(declarations: install_dependencies_py_module.Declarations) -> str:
-	return install_dependencies_py_module._package_json_text(
-		install_dependencies_py_module.npm_ranges(declarations),
-		floors=install_dependencies_py_module._floors(declarations),
-	)
+def _package_json(root: Path) -> str:
+	return ts._package_json_text(ts.npm_ranges(ts.declared_packages(root)), floors=ts._floors(root))
 
 
 def test_normalize_pip_name_folds_case_and_separators() -> None:
-	assert install_dependencies_py_module.normalize_pip_name("Pillow") == "pillow"
-	assert install_dependencies_py_module.normalize_pip_name("pil_low") == "pil-low"
-	assert install_dependencies_py_module.normalize_pip_name("A.B_C") == "a-b-c"
+	assert python.normalize_pip_name("Pillow") == "pillow"
+	assert python.normalize_pip_name("pil_low") == "pil-low"
+	assert python.normalize_pip_name("A.B_C") == "a-b-c"
 	assert (
-		install_dependencies_py_module.normalize_pip_name("Pillow")
-		== install_dependencies_py_module.normalize_pip_name("pillow")
+		python.normalize_pip_name("Pillow")
+		== python.normalize_pip_name("pillow")
 	)
 
 
 def test_exact_version_is_refused(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="GroveCron", packages=[("croniter", "==6.2.2")])
-	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
-		install_dependencies_py_module.collect_declarations(tmp_path)
+	with pytest.raises(ValueError) as raised:
+		python.declared_packages(tmp_path)
 	assert "requirements.lock" in str(raised.value)
 
 
@@ -106,7 +106,6 @@ def test_each_bad_file_is_reported_before_the_install_can_write(tmp_path: Path, 
 	_write_dependency(tmp_path, concept="Reader", packages=[], commands=[("press", "newest")])
 	_write_dependency(tmp_path, concept="Drafts", packages=[], ignore=[])
 	_write_dependency(tmp_path, concept="Shelf", packages=[], ignore=["*.shelf"])
-	monkeypatch.setattr(install_dependencies_py_module, "_combine", lambda _: pytest.fail("combined incomplete declarations"))
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
 		install_dependencies_py_module.install(tmp_path)
 	message = str(raised.value)
@@ -122,18 +121,18 @@ def test_prereleases_and_compound_ranges_keep_their_meaning(tmp_path: Path) -> N
 		tmp_path, concept="Reader", packages=[("paper", ">=1.0rc1, !=1.2.*, <2")],
 		npm_packages=[("print", ">=1.2.3-beta.1 <2.0.0 || 4.x"), ("desk", "1.0 - 2.1")],
 	)
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	assert install_dependencies_py_module.requirement_tokens(declarations) == ["paper>=1.0rc1,!=1.2.*,<2"]
-	assert install_dependencies_py_module.npm_ranges(declarations) == {
+	declarations = python.declared_packages(tmp_path)
+	assert python.requirement_tokens(declarations) == ["paper>=1.0rc1,!=1.2.*,<2"]
+	assert ts.npm_ranges(ts.declared_packages(tmp_path)) == {
 		"desk": "1.0 - 2.1", "print": ">=1.2.3-beta.1 <2.0.0 || 4.x",
 	}
 
 
 def test_a_bad_ignore_rule_does_not_hide_requirements_in_the_same_file(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Desk", packages=[("paper", ">=1")], commands=[("press", "")], ignore=[])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	assert install_dependencies_py_module.requirement_tokens(declarations) == ["paper>=1"]
-	assert [command.name for command in declarations.commands] == ["press"]
+	declarations = python.declared_packages(tmp_path)
+	assert python.requirement_tokens(declarations) == ["paper>=1"]
+	assert [command.name for command in command_py_module.declared_commands(tmp_path)] == ["press"]
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Desk.mdai needs a closed fence"):
 		install_dependencies_py_module.install(tmp_path)
 	assert list(tmp_path.iterdir()) == [tmp_path / "Desk.mdai"]
@@ -144,14 +143,16 @@ def test_package_users_can_verify_both_installations_with_a_broken_ignore_fence(
 	_write_dependency(tmp_path, concept="Desk", packages=[("paper", ">=1")], npm_packages=[("ink", "^2.0")], ignore=[])
 	verified = []
 
-	def verify(root, *, packages, declarations):
-		if packages == "python":
-			assert deps.requirement_tokens(declarations) == ["paper>=1"]
-		else:
-			assert deps.npm_ranges(declarations) == {"ink": "^2.0"}
-		verified.append(packages)
+	def verify_python(root):
+		assert python.requirement_tokens(python.declared_packages(root)) == ["paper>=1"]
+		verified.append("python")
 
-	monkeypatch.setattr(deps, "verify_packages", verify)
+	def verify_npm(root):
+		assert ts.npm_ranges(ts.declared_packages(root)) == {"ink": "^2.0"}
+		verified.append("npm")
+
+	monkeypatch.setattr(python, "verify_packages", verify_python)
+	monkeypatch.setattr(ts, "verify_packages", verify_npm)
 	for name in ("python", "npm"):
 		with deps.using_packages(tmp_path, packages=name) as changing:
 			assert not changing()
@@ -160,8 +161,8 @@ def test_package_users_can_verify_both_installations_with_a_broken_ignore_fence(
 
 def test_invalid_npm_range_does_not_hide_stale_ignore_files(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Desk", packages=[], npm_packages=[("ink", "wrong")], ignore=["*.draft"])
-	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="invalid npm range"):
-		install_dependencies_py_module.collect_declarations(tmp_path)
+	with pytest.raises(ValueError, match="invalid npm range"):
+		ts.declared_packages(tmp_path)
 	status, detail = version_control_py_module.check_ignore_files(tmp_path)
 	assert status == "fail" and ".gitignore, .ignore" in detail
 	assert list(tmp_path.iterdir()) == [tmp_path / "Desk.mdai"]
@@ -186,8 +187,8 @@ def test_declarations_union_ranges(tmp_path: Path) -> None:
 		encoding="utf-8",
 	)
 
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	tokens = install_dependencies_py_module.requirement_tokens(declarations)
+	declarations = python.declared_packages(tmp_path)
+	tokens = python.requirement_tokens(declarations)
 
 	assert tokens == [
 		"croniter>=6.2.2,<7",
@@ -195,7 +196,7 @@ def test_declarations_union_ranges(tmp_path: Path) -> None:
 		"ruff",
 	]
 	assert "not-a-package" not in tokens
-	described = install_dependencies_py_module.describe_declarations(declarations)
+	described = python.describe_declarations(declarations)
 	assert "Pillow>=9 (Alpha.mdai)" in described
 	assert "pillow<11 (Beta.mdai)" in described
 	assert "Ruff (Beta.mdai)" in described
@@ -203,9 +204,9 @@ def test_declarations_union_ranges(tmp_path: Path) -> None:
 
 def test_declared_line_round_trip() -> None:
 	tokens = ["croniter>=6.2.2,<7", "pytest"]
-	text = install_dependencies_py_module._declared_line(tokens) + "\ncroniter==6.2.2\n"
-	assert install_dependencies_py_module.declared_tokens(text) == tokens
-	assert install_dependencies_py_module.declared_tokens("croniter==6.2.2\n") is None
+	text = python._declared_line(tokens) + "\ncroniter==6.2.2\n"
+	assert python.declared_tokens(text) == tokens
+	assert python.declared_tokens("croniter==6.2.2\n") is None
 
 
 def test_base_python_ignores_an_executable_inside_the_venv(tmp_path: Path) -> None:
@@ -220,7 +221,7 @@ def test_base_python_ignores_an_executable_inside_the_venv(tmp_path: Path) -> No
 		f"home = {outside.parent}\nexecutable = {venv_py}\n",
 		encoding="utf-8",
 	)
-	assert install_dependencies_py_module.base_python(tmp_path) == outside.resolve()
+	assert python.base_python(tmp_path) == outside.resolve()
 
 
 def test_a_rebuild_inside_the_venv_starts_again_under_the_base_python_before_it_writes(
@@ -229,7 +230,7 @@ def test_a_rebuild_inside_the_venv_starts_again_under_the_base_python_before_it_
 	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=1,<2")], ignore=[".env"])
 	_with_launcher(tmp_path)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
-	monkeypatch.setattr(install_dependencies_py_module.sys, "prefix", str(tmp_path / ".venv"))
+	monkeypatch.setattr(python.sys, "prefix", str(tmp_path / ".venv"))
 	with pytest.raises(install_dependencies_py_module.NeedsBasePython):
 		install_dependencies_py_module.install(tmp_path)
 	assert not (tmp_path / ".gitignore").exists()
@@ -240,7 +241,7 @@ def test_lockfile_omits_the_grove_cultivar_egg_info(tmp_path: Path) -> None:
 		'[project]\nname = "py-cli"\nversion = "0.1.0"\n',
 		encoding="utf-8",
 	)
-	install_dependencies_py_module._write_lock(
+	python._write_lock(
 		tmp_path,
 		tokens=["pytest"],
 		freeze="pytest==9.1.1\npy-cli==0.1.0\n",
@@ -262,45 +263,37 @@ def test_an_update_stops_before_losing_a_package_or_an_ignore_line(tmp_path: Pat
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
 		install_dependencies_py_module.install(tmp_path)
 	assert peer.relative_to(tmp_path).as_posix() in str(raised.value)
-	assert "Depends On" in str(raised.value) and "Introduces MachineAI Dependencies" in str(raised.value)
+	assert "Introduces Py Dependencies" in str(raised.value) and "Introduces MachineAI Dependencies" in str(raised.value)
 	assert current.read_text() == ".secret\n" and environment.exists()
 	_write_dependency(tmp_path, concept="Extra", packages=[("croniter", "")], ignore=[".secret"])
 	peer.unlink()
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	assert install_dependencies_py_module.requirement_tokens(declarations) == ["croniter"]
+	assert python.requirement_tokens(python.declared_packages(tmp_path)) == ["croniter"]
 	assert ".secret\n" in version_control_py_module.ignore_files(tmp_path)[".gitignore"]
 
 
 def test_an_npm_package_of_the_grove_joins_package_json_and_two_ranges_name_both(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
 	_write_dependency(tmp_path, concept="Grove", packages=[], npm_packages=[("left-pad", "^1.3.0"), ("vitest", "^5.0.3")])
-	text = _package_json(
-		install_dependencies_py_module.collect_declarations(tmp_path)
-	)
+	text = _package_json(tmp_path)
 	assert json.loads(text)["devDependencies"] == {"left-pad": "^1.3.0", "vitest": "^5.0.3"}
 
 	_write_dependency(tmp_path, concept="Grove", packages=[], npm_packages=[("vitest", "^6.0.0")])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
-		_package_json(declarations)
+		_package_json(tmp_path)
 	assert "vitest is given ^5.0.3 by Alpha.mdai and ^6.0.0 by Grove.mdai" in str(raised.value)
 
 
 def test_this_grove_declares_the_gate_tools() -> None:
-	declarations = install_dependencies_py_module.collect_declarations(
-		py_bootstrap.GROVE_FOLDER_ROOT
-	)
-	tokens = install_dependencies_py_module.requirement_tokens(declarations)
+	declarations = python.declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
+	tokens = python.requirement_tokens(declarations)
 	assert "pytest" in tokens
 	assert "ruff" in tokens
 	assert "pip-audit" in tokens
 
 
 def test_this_grove_declares_the_npm_packages_of_its_gate_and_its_extension() -> None:
-	declarations = install_dependencies_py_module.collect_declarations(
-		py_bootstrap.GROVE_FOLDER_ROOT
-	)
-	declared = {(package.name, Path(package.path).stem) for package in declarations.npm_packages}
+	declarations = ts.declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
+	declared = {(package.name, Path(package.path).stem) for package in declarations}
 	assert {("typescript", "Ts Language"), ("vitest", "Ts Gate"), ("eslint", "ESLint")} <= declared
 	assert {("@vscode/vsce", "CoGrove IDE Extension"), ("esbuild", "CoGrove IDE Extension")} <= declared
 
@@ -312,21 +305,19 @@ def test_npm_packages_are_read_with_their_ranges(tmp_path: Path) -> None:
 		packages=[("croniter", "")],
 		npm_packages=[("@scope/tool", "^1.2.0"), ("left-pad", ""), ("spaced", ">=1.2   <2")],
 	)
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	assert [(package.name, package.specifier, package.path) for package in declarations.npm_packages] == [
+	declarations = ts.declared_packages(tmp_path)
+	assert [(package.name, package.value, package.path) for package in declarations] == [
 		("@scope/tool", "^1.2.0", "Alpha.mdai"),
 		("left-pad", "", "Alpha.mdai"),
 		("spaced", ">=1.2 <2", "Alpha.mdai"),
 	]
-	assert install_dependencies_py_module.requirement_tokens(declarations) == ["croniter"]
+	assert python.requirement_tokens(python.declared_packages(tmp_path)) == ["croniter"]
 
 
 def test_package_json_holds_each_npm_package_the_way_npm_writes_it(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Beta", packages=[], npm_packages=[("vitest", "^5.0.3"), ("left-pad", "")])
 	_write_dependency(tmp_path, concept="Alpha", packages=[], npm_packages=[("@scope/tool", "^1.2.0"), ("vitest", "^5.0.3")])
-	text = _package_json(
-		install_dependencies_py_module.collect_declarations(tmp_path)
-	)
+	text = _package_json(tmp_path)
 	assert text == (
 		"{\n"
 		'  "name": "grove",\n'
@@ -344,18 +335,15 @@ def test_package_json_holds_each_npm_package_the_way_npm_writes_it(tmp_path: Pat
 def test_an_npm_package_given_two_ranges_is_refused_with_both_paths_named(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
 	_write_dependency(tmp_path, concept="Beta", packages=[], npm_packages=[("vitest", "^6.0.0")])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
-		_package_json(declarations)
+		_package_json(tmp_path)
 	assert "vitest is given ^5.0.3 by Alpha.mdai and ^6.0.0 by Beta.mdai" in str(raised.value)
 
 
 def test_no_range_and_the_any_range_are_one_range(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], npm_packages=[("left-pad", "")])
 	_write_dependency(tmp_path, concept="Beta", packages=[], npm_packages=[("left-pad", "*")])
-	text = _package_json(
-		install_dependencies_py_module.collect_declarations(tmp_path)
-	)
+	text = _package_json(tmp_path)
 	assert '"left-pad": "*"' in text
 
 
@@ -378,8 +366,8 @@ def test_each_command_is_held_to_its_highest_floor_with_each_file_that_declares_
 def test_a_floor_that_is_no_lowest_version_is_refused(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], commands=[("node", "22.12")])
 
-	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Alpha.mdai declares node"):
-		install_dependencies_py_module.collect_declarations(tmp_path)
+	with pytest.raises(ValueError, match="Alpha.mdai declares node"):
+		command_py_module.declared_commands(tmp_path)
 
 
 def test_package_json_gives_the_floors_of_node_and_npm_under_engines(tmp_path: Path) -> None:
@@ -388,10 +376,8 @@ def test_package_json_gives_the_floors_of_node_and_npm_under_engines(tmp_path: P
 		commands=[("node", ">=22.12"), ("npm", ""), ("git", ">=2.30")],
 	)
 	_write_dependency(tmp_path, concept="Beta", packages=[], commands=[("node", ">=20"), ("npm", ">=10")])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-
-	assert install_dependencies_py_module._floors(declarations) == {"node": (22, 12), "npm": (10,), "git": (2, 30)}
-	assert _package_json(declarations) == (
+	assert ts._floors(tmp_path) == {"node": (22, 12), "npm": (10,)}
+	assert _package_json(tmp_path) == (
 		"{\n"
 		'  "name": "grove",\n'
 		'  "private": true,\n'
@@ -409,8 +395,8 @@ def test_package_json_gives_the_floors_of_node_and_npm_under_engines(tmp_path: P
 
 def test_a_floor_that_is_not_a_lowest_version_is_refused(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], commands=[("node", "^22")])
-	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Alpha.mdai declares node with '\\^22'"):
-		install_dependencies_py_module.collect_declarations(tmp_path)
+	with pytest.raises(ValueError, match="Alpha.mdai declares node with '\\^22'"):
+		command_py_module.declared_commands(tmp_path)
 
 
 def test_the_floor_of_python_is_written_into_python_version_and_requires_python(tmp_path: Path) -> None:
@@ -418,22 +404,21 @@ def test_the_floor_of_python_is_written_into_python_version_and_requires_python(
 	_write_dependency(tmp_path, concept="Beta", packages=[], commands=[("python", "")])
 	pyproject = tmp_path / "pyproject.toml"
 	pyproject.write_text('[project]\nname = "py-cli"\nrequires-python = ">=3.9"\n\n[tool.ruff]\nsrc = []\n', encoding="utf-8")
-	floors = install_dependencies_py_module._floors(install_dependencies_py_module.collect_declarations(tmp_path))
+	floors = command_py_module.minimums(tmp_path, names=("python",))
 
-	written = install_dependencies_py_module._write_version_files(tmp_path, floors=floors)
+	written = python._write_version_files(tmp_path, floors=floors)
 
 	assert written == [".python-version", "pyproject.toml"]
 	assert (tmp_path / ".python-version").read_text(encoding="utf-8") == "3.14\n"
 	assert pyproject.read_text(encoding="utf-8") == (
 		'[project]\nname = "py-cli"\nrequires-python = ">=3.14"\n\n[tool.ruff]\nsrc = []\n'
 	)
-	assert install_dependencies_py_module._write_version_files(tmp_path, floors=floors) == []
+	assert python._write_version_files(tmp_path, floors=floors) == []
 
 
 # The merge kept the explanation on the same line as the minimum.
 @pytest.mark.parametrize("previous", ["3.14", "3.11"])
 def test_the_installer_owns_only_the_minimum_in_the_project_table(tmp_path: Path, previous: str) -> None:
-	deps = install_dependencies_py_module
 	project = tmp_path / "pyproject.toml"
 	(tmp_path / ".python-version").write_bytes(b"3.14\n")
 	other = (
@@ -443,11 +428,11 @@ def test_the_installer_owns_only_the_minimum_in_the_project_table(tmp_path: Path
 	line = "\trequires-python  =  '>= {}'  # Keep the café open."
 	project.write_bytes((other + line.format(previous)).encode())
 
-	written = deps._write_version_files(tmp_path, floors={"python": (3, 14)})
+	written = python._write_version_files(tmp_path, floors={"python": (3, 14)})
 
 	assert written == ([] if previous == "3.14" else ["pyproject.toml"])
 	assert project.read_bytes() == (other + line.format("3.14")).encode()
-	assert deps._write_version_files(tmp_path, floors={"python": (3, 14)}) == []
+	assert python._write_version_files(tmp_path, floors={"python": (3, 14)}) == []
 
 
 @pytest.mark.parametrize("text", [
@@ -460,7 +445,7 @@ def test_a_minimum_the_installer_cannot_replace_leaves_every_version_file_alone(
 	project = tmp_path / "pyproject.toml"
 	project.write_bytes(text)
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="pyproject.toml"):
-		install_dependencies_py_module._write_version_files(tmp_path, floors={"python": (3, 14), "node": (22,)})
+		python._write_version_files(tmp_path, floors={"python": (3, 14), "node": (22,)})
 	assert project.read_bytes() == text
 	assert not (tmp_path / ".python-version").exists()
 	assert not (tmp_path / ".nvmrc").exists()
@@ -471,7 +456,7 @@ def test_an_update_cannot_drop_exclusions_still_addressed_to_the_previous_provid
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Reader", packages=[], ignore=["*.draft"])
 	_with_launcher(grove)
-	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	local = grove / "Local/Notes.mdai"
 	local.parent.mkdir()
@@ -501,7 +486,7 @@ def test_an_install_protects_a_draft_then_repairs_and_rechecks_both_ignore_files
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Reader", packages=[], ignore=[".env", "drafts/"], keep_searchable=["drafts/"])
 	_with_launcher(grove)
-	monkeypatch.setattr(deps, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	ignored = grove / ".gitignore"
 	searchable = grove / ".ignore"
@@ -538,7 +523,7 @@ def test_a_draft_saved_while_checking_packages_is_also_protected(tmp_path: Path,
 	def save_draft(root, **kwargs):
 		ignored.write_text("# Draft\n")
 
-	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", save_draft)
+	monkeypatch.setattr(python, "_python_problem", save_draft)
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match=r"\.gitignore has uncommitted"):
 		install_dependencies_py_module.install(grove)
 	assert ignored.read_text() == "# Draft\n"
@@ -551,7 +536,7 @@ def test_an_install_never_mixes_a_new_minimum_into_an_authors_draft(
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Reader", packages=[], commands=[("python", ">=3.14")])
 	_with_launcher(grove)
-	monkeypatch.setattr(deps, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	project = grove / "pyproject.toml"
 	project.write_text('[project]\nrequires-python = ">=3.11"\n')
@@ -579,40 +564,40 @@ def test_an_install_never_mixes_a_new_minimum_into_an_authors_draft(
 
 def test_the_floor_of_node_is_written_into_nvmrc(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], commands=[("node", ">=22.24"), ("npm", ">=10")])
-	floors = install_dependencies_py_module._floors(install_dependencies_py_module.collect_declarations(tmp_path))
+	floor = ts._floors(tmp_path)["node"]
 
-	written = install_dependencies_py_module._write_version_files(tmp_path, floors=floors)
+	written = ts._node_version(tmp_path, floor=floor, check_only=False)
 
 	assert written == [".nvmrc"]
 	assert (tmp_path / ".nvmrc").read_text(encoding="utf-8") == "22.24\n"
 	assert not (tmp_path / "pyproject.toml").exists()
-	assert install_dependencies_py_module._write_version_files(tmp_path, floors=floors) == []
+	assert ts._node_version(tmp_path, floor=floor, check_only=False) == []
 
 
 def test_a_pyproject_with_no_requires_python_line_is_refused(tmp_path: Path) -> None:
 	(tmp_path / "pyproject.toml").write_text('[project]\nname = "py-cli"\n', encoding="utf-8")
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="no requires-python line"):
-		install_dependencies_py_module._write_version_files(tmp_path, floors={"python": (3, 14)})
+		python._write_version_files(tmp_path, floors={"python": (3, 14)})
 	assert not (tmp_path / ".python-version").exists()
 
 
 def test_package_json_is_written_only_where_its_text_differs(tmp_path: Path) -> None:
-	text = _package_json(install_dependencies_py_module.Declarations())
-	assert install_dependencies_py_module._write_package_json(tmp_path, text=text) is True
-	assert install_dependencies_py_module._write_package_json(tmp_path, text=text) is False
-	path = tmp_path / install_dependencies_py_module.NODE_PACKAGE_FILE_NAME
+	text = _package_json(tmp_path)
+	assert ts._write_package_json(tmp_path, text=text) is True
+	assert ts._write_package_json(tmp_path, text=text) is False
+	path = tmp_path / ts.NODE_PACKAGE_FILE_NAME
 	path.write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
-	assert install_dependencies_py_module._write_package_json(tmp_path, text=text) is True
+	assert ts._write_package_json(tmp_path, text=text) is True
 	assert path.read_bytes() == text.encode("utf-8")
 
 
 def _locks(root: Path) -> None:
-	declarations = install_dependencies_py_module.collect_declarations(root)
-	install_dependencies_py_module._write_lock(
-		root, tokens=install_dependencies_py_module.requirement_tokens(declarations),
-		freeze="croniter==1.0\n" if declarations.packages else "",
+	declarations = python.declared_packages(root)
+	python._write_lock(
+		root, tokens=python.requirement_tokens(declarations),
+		freeze="croniter==1.0\n" if declarations else "",
 	)
-	text = _package_json(declarations)
+	text = _package_json(root)
 	(root / "package.json").write_text(text, encoding="utf-8")
 	manifest = json.loads(text)
 	packages = {"": manifest}
@@ -639,7 +624,7 @@ def test_the_install_uses_the_commit_and_leaves_all_three_drafts_alone(
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
 	_with_launcher(grove)
-	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	for name in ("requirements.lock", "package.json", "package-lock.json"):
 		(grove / name).write_text("draft\n", encoding="utf-8")
@@ -647,9 +632,7 @@ def test_the_install_uses_the_commit_and_leaves_all_three_drafts_alone(
 	result = install_dependencies_py_module.install(grove)
 
 	assert (result["npm_declared"], result["package_json_written"]) == ({"vitest": "^5.0.3"}, False)
-	assert (grove / "node_modules/installed").read_text(encoding="utf-8") == _package_json(
-		install_dependencies_py_module.collect_declarations(grove)
-	)
+	assert (grove / "node_modules/installed").read_text(encoding="utf-8") == _package_json(grove)
 	local = grove / ".venv/bin/pycli_launcher.py"
 	assert local.read_text(encoding="utf-8") == "# Grove Python launcher 1\n"
 	local.write_text("# stale\n", encoding="utf-8")
@@ -670,22 +653,21 @@ def test_npm_sees_the_packages_with_or_without_its_hidden_lock(tmp_path: Path) -
 	manifest = packages / "vitest/package.json"
 	manifest.parent.mkdir(parents=True)
 	manifest.write_text('{"name":"vitest","version":"5.1.1"}')
-	declared = deps.collect_declarations(grove)
 	(packages / ".vite").mkdir()
-	deps.verify_packages(grove, packages="npm", declarations=declared)
+	deps.verify_packages(grove, packages="npm")
 
 	# A hidden lock can retain 5.1.1 when only the contents of a file change.
 	shutil.copyfile(grove / "package-lock.json", packages / ".package-lock.json")
 	manifest.write_text('{"name":"vitest","version":"5.1.2"}')
 	with pytest.raises(deps.InstallDependenciesError, match="vitest installed at 5.1.2, locked at 5.1.1"):
-		deps.verify_packages(grove, packages="npm", declarations=declared)
+		deps.verify_packages(grove, packages="npm")
 
 
 def test_reuse_still_holds_node_to_its_floor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Alpha", packages=[], commands=[("node", ">=77")])
 	_with_launcher(grove)
-	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}", ci_exit=1).parent))
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="npm says so"):
 		install_dependencies_py_module.install(grove)
@@ -716,7 +698,7 @@ def test_a_fresh_install_seeds_the_local_map_from_the_commit_before_creating_the
 		assert entries == {"alpha_ts_module": ["../" + module]}
 		raise RuntimeError("stop before pip")
 
-	monkeypatch.setattr(install_dependencies_py_module, "_install_python", before_install)
+	monkeypatch.setattr(python, "_install_python", before_install)
 	with pytest.raises(RuntimeError, match="stop before pip"):
 		install_dependencies_py_module.install(root)
 
@@ -756,7 +738,7 @@ def test_npm_packages_that_do_not_install_are_refused_in_npms_words(
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Alpha", packages=[], npm_packages=[("vitest", "^5.0.3")])
 	_with_launcher(grove)
-	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 	# git stays reachable, so only npm is missing.
 	only_git = tmp_path / "only-git"
 	only_git.mkdir()
@@ -865,13 +847,12 @@ def _as_cloned(root: Path) -> None:
 
 def _in_step(root: Path) -> None:
 	# Each file the install writes, as the declarations write it.
-	declarations = install_dependencies_py_module.collect_declarations(root)
+	floors = command_py_module.minimums(root, names=("python", "node"))
 	for name, text in version_control_py_module.ignore_files(root).items():
 		(root / name).write_text(text, encoding="utf-8")
 	_locks(root)
-	install_dependencies_py_module._write_version_files(
-		root, floors=install_dependencies_py_module._floors(declarations)
-	)
+	python._write_version_files(root, floors=floors)
+	ts._node_version(root, floor=floors.get("node"), check_only=False)
 	extensions.recommend(
 		root, extension_ids=list(extensions.declared_extensions(root))
 	)
@@ -1026,7 +1007,7 @@ def test_an_heirloom_writes_its_own_ignored_recommendations(tmp_path: Path, monk
 	_as_cloned(heirloom)
 	(heirloom / ".venv/bin").mkdir(parents=True)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
-	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 
 	assert install_dependencies_py_module.install(heirloom)["recommended_extensions_written"]
 	assert (heirloom / path).read_text() == ide_py_module.recommended_extensions_text(["reader.tool"])
@@ -1048,7 +1029,7 @@ def test_in_an_heirloom_npm_installs_what_the_lock_locks_and_saves_nothing(
 	_as_cloned(heirloom)
 	(heirloom / ".venv/bin").mkdir(parents=True)
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
-	monkeypatch.setattr(install_dependencies_py_module, "_python_problem", lambda *args, **kwargs: None)
+	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
 	(heirloom / "requirements.lock").write_text("draft\n", encoding="utf-8")
 
 	result = install_dependencies_py_module.install(heirloom)
@@ -1078,7 +1059,7 @@ def test_in_an_heirloom_a_stale_lockfile_is_refused_before_any_start_under_the_b
 	_as_cloned(heirloom)
 	venv = heirloom / ".venv"
 	venv.mkdir()
-	monkeypatch.setattr(install_dependencies_py_module.sys, "prefix", str(venv))
+	monkeypatch.setattr(python.sys, "prefix", str(venv))
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	with pytest.raises(
 		install_dependencies_py_module.InstallDependenciesError,
@@ -1091,7 +1072,6 @@ def test_in_an_heirloom_a_stale_lockfile_is_refused_before_any_start_under_the_b
 def test_changing_packages_waits_for_the_last_user_in_this_folder(tmp_path: Path, monkeypatch) -> None:
 	deps = install_dependencies_py_module
 	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
-	monkeypatch.setattr(deps, "collect_declarations", lambda root, **kwargs: deps.Declarations())
 	reached = threading.Event()
 	leave = threading.Event()
 
@@ -1134,9 +1114,9 @@ def test_a_caller_needs_the_pin_in_the_commit_even_with_a_matching_draft(tmp_pat
 	_write_dependency(tmp_path, concept="Alpha", packages=[("croniter", ">=1,<2")])
 	_with_launcher(tmp_path)
 	(tmp_path / "requirements.lock").write_text("# declared: croniter>=1,<2\ncroniter==1.1\n")
-	monkeypatch.setattr(deps, "venv_python", lambda root: root / ".venv/bin/python")
-	monkeypatch.setattr(deps, "venv_usable", lambda root: True)
-	monkeypatch.setattr(deps, "_distribution_versions", lambda python: {"croniter": "1.1"})
+	monkeypatch.setattr(python, "venv_python", lambda root: root / ".venv/bin/python")
+	monkeypatch.setattr(python, "venv_usable", lambda root: True)
+	monkeypatch.setattr(python, "_distribution_versions", lambda python: {"croniter": "1.1"})
 	with pytest.raises(deps.InstallDependenciesError, match=r"croniter installed at 1.1, locked at 1.0.*install_dependencies_py_script"):
 		with deps.using_packages(tmp_path, packages="python"):
 			pytest.fail("The test would have used the saved version")
@@ -1167,8 +1147,8 @@ def test_an_unavailable_pin_stops_the_install_and_restores_the_previous_environm
 			"ERROR: No matching distribution found for croniter==1.0\n"
 		))
 
-	monkeypatch.setattr(install_dependencies_py_module, "_create_venv", create)
-	monkeypatch.setattr(install_dependencies_py_module, "_run_pip", refused)
+	monkeypatch.setattr(python, "_create_venv", create)
+	monkeypatch.setattr(python, "_run_pip", refused)
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
 		install_dependencies_py_module.install(grove)
 	assert "No matching distribution found for croniter==1.0" in str(raised.value)
@@ -1207,13 +1187,14 @@ def test_only_the_author_resolves_and_only_the_requested_files(
 	previous = tmp_path / ".venv/bin/previous"
 	previous.write_text("still here\n")
 
-	def choose(folder, *, declarations):
+	def choose(folder, *, source):
 		assert folder != tmp_path
-		install_dependencies_py_module._write_lock(
-			folder, tokens=install_dependencies_py_module.requirement_tokens(declarations), freeze="croniter==2.1\n",
+		declarations = python.declared_packages(source.root)
+		python._write_lock(
+			folder, tokens=python.requirement_tokens(declarations), freeze="croniter==2.1\n",
 		)
 
-	monkeypatch.setattr(install_dependencies_py_module, "_resolve_python", choose)
+	monkeypatch.setattr(python, "resolve_packages", choose)
 	assert install_dependencies_py_module.resolve(tmp_path, packages="python") == {
 		"mode": "resolve", "packages": "python", "files_written": ["requirements.lock"]
 	}
@@ -1241,30 +1222,35 @@ def test_only_resolution_reads_a_new_shared_declaration(
 	file = test_grove / path.format(application=application)
 	file.parent.mkdir(parents=True, exist_ok=True)
 	file.write_text(
-		f"# {file.stem}\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		f"# {file.stem}\n\n---\n\n## Introduces `@Py` Dependencies\n\n`@Py - Provides a Heading Hook - Introduces Py Dependencies`\n\n"
 		"### Python Packages\n\n#### library-calendar\n\n>=3\n\n"
+		"---\n\n## Introduces `@Ts` Dependencies\n\n`@Ts - Provides a Heading Hook - Introduces Ts Dependencies`\n\n"
 		"### Npm Packages\n\n#### library-datepicker\n\n^2.0.0\n"
 	)
 	seen = []
 
-	def choose(folder, *, declarations):
-		seen.append(declarations)
+	def read():
+		return (
+			python.requirement_tokens(python.declared_packages(test_grove)),
+			ts.npm_ranges(ts.declared_packages(test_grove)),
+		)
+
+	def choose(folder, *, source):
+		seen.append(read())
 		raise deps.InstallDependenciesError("stop before pip")
 
-	monkeypatch.setattr(deps, "_resolve_python", choose)
+	monkeypatch.setattr(python, "resolve_packages", choose)
 	with pytest.raises(deps.InstallDependenciesError, match="stop before pip"):
 		deps.resolve(test_grove, packages="both")
 	(saved,) = seen
-	assert "library-calendar>=3" in deps.requirement_tokens(saved)
-	assert deps.npm_ranges(saved)["library-datepicker"] == "^2.0.0"
-	current = deps.collect_declarations(test_grove)
-	assert "library-calendar>=3" not in deps.requirement_tokens(current)
-	assert "library-datepicker" not in deps.npm_ranges(current)
+	assert "library-calendar>=3" in saved[0]
+	assert saved[1]["library-datepicker"] == "^2.0.0"
+	current = read()
+	assert "library-calendar>=3" not in current[0]
+	assert "library-datepicker" not in current[1]
 
 	version_control_py_module.commit_paths([file.relative_to(test_grove).as_posix()], message="Require the library calendar")
-	committed = deps.collect_declarations(test_grove)
-	assert deps.requirement_tokens(committed) == deps.requirement_tokens(saved)
-	assert deps.npm_ranges(committed) == deps.npm_ranges(saved)
+	assert read() == saved
 
 
 def test_failed_resolution_changes_neither_choice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1276,8 +1262,8 @@ def test_failed_resolution_changes_neither_choice(tmp_path: Path, monkeypatch: p
 		assert "--package-lock-only" in args
 		raise install_dependencies_py_module.InstallDependenciesError("npm refused")
 
-	monkeypatch.setattr(install_dependencies_py_module, "_run_npm", refuse)
-	monkeypatch.setattr(install_dependencies_py_module, "_resolve_python", lambda folder, **kw: (folder / "requirements.lock").write_text("replacement"))
+	monkeypatch.setattr(ts, "_run_npm", refuse)
+	monkeypatch.setattr(python, "resolve_packages", lambda folder, **kw: (folder / "requirements.lock").write_text("replacement"))
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="npm refused"):
 		install_dependencies_py_module.resolve(tmp_path, packages="both")
 	assert {path: path.read_bytes() for path in tmp_path.iterdir() if path.is_file()} == original
@@ -1321,5 +1307,5 @@ def test_a_run_that_rebuilds_the_venv_leaves_the_rest_to_the_run_under_the_base_
 		raise install_dependencies_py_module.NeedsBasePython()
 
 	monkeypatch.setattr(install_dependencies_py_module, "install", needs_base_python)
-	monkeypatch.setattr(install_dependencies_py_module, "rerun_with_base_python", lambda file, root=None: 7)
+	monkeypatch.setattr(python, "rerun_with_base_python", lambda file, root=None: 7)
 	assert install_dependencies_py_script.main([]) == 7

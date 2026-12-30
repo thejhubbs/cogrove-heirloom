@@ -26,9 +26,9 @@ An empty answer means the requested scope was read and nothing matched. If the a
 
 ---
 
-## Depends On
+## Introduces `@Py` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@Py - Provides a Heading Hook - Introduces Py Dependencies`
 
 ### Python Packages
 

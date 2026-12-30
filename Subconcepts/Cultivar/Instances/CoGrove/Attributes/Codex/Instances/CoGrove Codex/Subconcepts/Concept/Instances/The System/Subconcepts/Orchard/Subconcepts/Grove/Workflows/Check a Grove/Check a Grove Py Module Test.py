@@ -3,7 +3,6 @@ import os
 import shutil
 import subprocess
 import sys
-import venv
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,10 +12,10 @@ import py_bootstrap
 import heading_hook_py_module
 import orchard_py_module
 
+import dependency_py_module
 import check_a_grove_py_module
-import install_dependencies_py_module
+import py_py_module
 import version_control_py_module
-import version_control_repository_py_module
 
 
 pytestmark = pytest.mark.usefixtures("dependency_sections")
@@ -33,31 +32,6 @@ def _git(*args: str, root: Path) -> None:
 
 def _statuses(report: dict) -> dict[str, str]:
 	return {item["name"]: item["status"] for item in report["checks"]}
-
-
-def test_missing_modules_are_named_by_the_python_asked() -> None:
-	assert check_a_grove_py_module._missing_modules(Path(sys.executable), names=("json", "no_such_module_here")) == [
-		"no_such_module_here"
-	]
-
-
-def test_python_venv_names_the_part_missing(tmp_path: Path, monkeypatch) -> None:
-	monkeypatch.setattr(check_a_grove_py_module, "_missing_modules", lambda python, *, names: [])
-	assert check_a_grove_py_module._check_python_venv(tmp_path)["status"] == check_a_grove_py_module._OK
-	monkeypatch.setattr(check_a_grove_py_module, "_missing_modules", lambda python, *, names: ["ensurepip"])
-	result = check_a_grove_py_module._check_python_venv(tmp_path)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert "lacks venv;" in result["detail"]
-
-
-def test_python_venv_asks_the_python_outside_the_venv(tmp_path: Path, monkeypatch) -> None:
-	assert check_a_grove_py_module._machine_python(tmp_path) == Path(sys.executable)
-	outside = tmp_path / "base/python3"
-	outside.parent.mkdir()
-	outside.write_text("", encoding="utf-8")
-	(tmp_path / ".venv").mkdir()
-	(tmp_path / ".venv/pyvenv.cfg").write_text(f"executable = {outside}\n", encoding="utf-8")
-	assert check_a_grove_py_module._machine_python(tmp_path) == outside
 
 
 def test_git_identity_fails_on_either_key_unset(tmp_path: Path, monkeypatch) -> None:
@@ -212,309 +186,11 @@ def test_git_holds_a_work_grove_to_the_staging_branch_alone(tmp_path: Path) -> N
 	assert "not on the `@Dev Branch`" not in result["detail"]
 
 
-def test_a_missing_environment_names_the_committed_version(tmp_path: Path) -> None:
-	_package(tmp_path, file="Web", kind="Python", name="uvicorn", version=">=0.54,<1")
-	lock = tmp_path / "requirements.lock"
-	lock.write_text("# declared: uvicorn>=0.54,<1\nuvicorn==0.58.0\n")
-	version_control_repository_py_module.start_repository("dev", root=tmp_path)
-	version_control_py_module.commit_paths([lock.name], message="Keep the version", root=tmp_path)
-	lock.unlink()
-	result = check_a_grove_py_module._check_venv(tmp_path)
-	assert result["status"] == check_a_grove_py_module._FAIL
-	assert "install_dependencies_py_script" in result["detail"]
-	assert "uvicorn==0.58.0 (Web.mdai)" in result["detail"]
-
-
-def _install_venv_launcher(root: Path) -> Path:
-	version_control_repository_py_module.start_repository("dev", root=root)
-	launcher = root / "pycli_launcher.py"
-	launcher.write_text("# Grove Python launcher 1\n", encoding="utf-8")
-	names = [launcher.name]
-	if (root / "requirements.lock").is_file():
-		names.append("requirements.lock")
-	version_control_py_module.commit_paths(names, message="Record the launcher", root=root)
-	local = root / ".venv/bin/pycli_launcher.py"
-	local.parent.mkdir(parents=True)
-	local.write_bytes(launcher.read_bytes())
-	return local
-
-
-def test_venv_warns_when_the_local_launcher_needs_installing(tmp_path: Path, monkeypatch) -> None:
-	monkeypatch.setattr(install_dependencies_py_module, "venv_python", lambda root: root)
-	monkeypatch.setattr(install_dependencies_py_module, "venv_usable", lambda root: True)
-	monkeypatch.setattr(install_dependencies_py_module, "_pip_problem", lambda root, **kwargs: None)
-	monkeypatch.setattr(install_dependencies_py_module, "_distribution_versions", lambda python: {})
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	(tmp_path / "requirements.lock").write_text("# declared:\n", encoding="utf-8")
-	local = _install_venv_launcher(tmp_path)
-	working = tmp_path / "pycli_launcher.py"
-	working.write_text("# draft\n", encoding="utf-8")
-	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
-	local.write_bytes(working.read_bytes())
-	stale = check_a_grove_py_module._check_venv(tmp_path)
-	assert stale["status"] == "warn" and "differs" in stale["detail"]
-	local.unlink()
-	missing = check_a_grove_py_module._check_venv(tmp_path)
-	assert missing["status"] == "warn" and str(local) in missing["detail"]
-	assert "install_dependencies_py_script" in missing["detail"]
-
-
-def test_venv_follows_the_committed_lock_even_with_a_saved_correction(tmp_path: Path, monkeypatch) -> None:
-	monkeypatch.setattr(install_dependencies_py_module, "venv_python", lambda root: root)
-	monkeypatch.setattr(install_dependencies_py_module, "venv_usable", lambda root: True)
-	monkeypatch.setattr(install_dependencies_py_module, "_pip_problem", lambda root, **kwargs: None)
-	monkeypatch.setattr(install_dependencies_py_module, "_distribution_versions", lambda python: {})
-	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	_install_venv_launcher(tmp_path)
-	lock = tmp_path / "requirements.lock"
-	lock.write_text("# declared: pytest\n", encoding="utf-8")
-	assert "requirements.lock, which is missing" in check_a_grove_py_module._check_venv(tmp_path)["detail"]
-	version_control_py_module.commit_paths([lock.name], message="Declare pytest", root=tmp_path)
-	lock.write_text("# declared:\n", encoding="utf-8")
-	broken = check_a_grove_py_module._check_venv(tmp_path)
-	assert broken["status"] == "fail" and "--resolve python" in broken["detail"]
-	version_control_py_module.commit_paths([lock.name], message="Remove pytest", root=tmp_path)
-	lock.unlink()
-	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
-
-
-def _package(root: Path, *, file: str, kind: str, name: str, version: str) -> None:
-	(root / f"{file}.mdai").write_text(
-		f"# {file}\n\n---\n\n## Depends On\n\n### {kind} Packages\n\n#### {name}\n\n{version}\n"
-	)
-
-
-def test_a_lock_alone_cannot_supply_a_missing_or_incompatible_distribution(tmp_path: Path, monkeypatch) -> None:
-	for file in ("Alpha", "Beta"):
-		_package(tmp_path, file=file, kind="Python", name="croniter", version=">=6,<7")
-	(tmp_path / "requirements.lock").write_text("# declared: croniter>=6,<7\ncroniter==6.2.4\n")
-	monkeypatch.setattr(install_dependencies_py_module, "venv_python", lambda root: root)
-	monkeypatch.setattr(install_dependencies_py_module, "venv_usable", lambda root: True)
-	monkeypatch.setattr(install_dependencies_py_module, "_pip_problem", lambda root, **kwargs: None)
-	_install_venv_launcher(tmp_path)
-	held = {}
-	monkeypatch.setattr(install_dependencies_py_module, "_distribution_versions", lambda python: held)
-	for versions in ({}, {"croniter": "5.0.0"}):
-		held.update(versions)
-		result = check_a_grove_py_module._check_venv(tmp_path)
-		assert result["status"] == "fail"
-		for part in ("croniter", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
-			assert part in result["detail"]
-	held["croniter"] = "6.2.4"
-	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
-
-
-def test_an_indirect_pin_must_be_present_in_both_places(tmp_path: Path, monkeypatch) -> None:
-	_package(tmp_path, file="Web", kind="Python", name="uvicorn", version=">=0.54,<1")
-	lock = tmp_path / "requirements.lock"
-	direct = "# declared: uvicorn>=0.54,<1\nuvicorn==0.54.0\n"
-	lock.write_text(direct + "Click==8.5.1\n")
-	_install_venv_launcher(tmp_path)
-	installed = {"uvicorn": "0.54.0", "click": "8.5.0", "pip": "25.1"}
-	monkeypatch.setattr(install_dependencies_py_module, "venv_python", lambda root: root)
-	monkeypatch.setattr(install_dependencies_py_module, "venv_usable", lambda root: True)
-	monkeypatch.setattr(install_dependencies_py_module, "_distribution_versions", lambda python: installed)
-	lock.write_text(direct + "click==8.5.0\n")
-	check = check_a_grove_py_module._check_venv
-	assert "click installed at 8.5.0, locked at 8.5.1" in check(tmp_path)["detail"]
-	del installed["click"]
-	assert "click missing from .venv, locked at 8.5.1" in check(tmp_path)["detail"]
-	installed["click"] = "8.5.1"
-	lock.write_text(direct)
-	version_control_py_module.commit_paths([lock.name], message="Omit Click", root=tmp_path)
-	assert "click installed at 8.5.1, missing from requirements.lock" in check(tmp_path)["detail"]
-
-
-def test_pip_finds_a_requirement_missing_from_both_the_lock_and_the_environment(tmp_path: Path, monkeypatch) -> None:
-	# Only distribution metadata is needed. This installation fetches no packages.
-	monkeypatch.setenv("PIP_NO_INDEX", "1")
-	_package(tmp_path, file="Web", kind="Python", name="server", version=">=1,<2")
-	lock = tmp_path / "requirements.lock"
-	lock.write_text("# declared: server>=1,<2\nserver==1.5\n")
-	_install_venv_launcher(tmp_path)
-	venv.EnvBuilder(with_pip=True, symlinks=True).create(tmp_path / ".venv")
-	site = next((tmp_path / ".venv/lib").glob("python*/site-packages"))
-	metadata = site / "server-1.5.dist-info"
-	metadata.mkdir()
-	(metadata / "METADATA").write_text("Metadata-Version: 2.1\nName: server\nVersion: 1.5\nRequires-Dist: helper\n")
-	result = check_a_grove_py_module._check_venv(tmp_path)
-	assert result["status"] == "fail" and "helper" in result["detail"]
-	(metadata / "METADATA").write_text("Metadata-Version: 2.1\nName: server\nVersion: 1.5\n")
-	assert check_a_grove_py_module._check_venv(tmp_path)["status"] == "ok"
-
-
-def test_the_probe_asks_the_target_environment_for_distribution_names() -> None:
-	versions = install_dependencies_py_module._distribution_versions(Path(sys.executable))
-	assert versions["pytest"] == pytest.__version__
-
-
-def test_the_install_command_offers_the_override_only_on_a_managed_python(tmp_path: Path, monkeypatch) -> None:
-	monkeypatch.setattr(check_a_grove_py_module.sysconfig, "get_path", lambda name: str(tmp_path))
-	command = check_a_grove_py_module._pip_install()
-	assert command.endswith(" --install-launcher")
-	assert "pip install --user ." not in command
-	(tmp_path / "EXTERNALLY-MANAGED").write_text("", encoding="utf-8")
-	assert check_a_grove_py_module._pip_install() == command + " --break-system-packages"
-
-
-def test_launcher_flags_an_editable_leftover(tmp_path: Path, monkeypatch) -> None:
-	site_packages = tmp_path / "site-packages"
-	site_packages.mkdir()
-	(site_packages / "__editable__.py_cli-0.1.0.pth").write_text("", encoding="utf-8")
-	monkeypatch.setattr(check_a_grove_py_module, "_site_packages_folders", lambda: [site_packages])
-	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda name: "pycli")
-	result = check_a_grove_py_module._check_launcher(tmp_path)
-	assert result["status"] == check_a_grove_py_module._FAIL
-	assert "editable" in result["detail"]
-
-
-def test_launcher_compares_the_installed_copy_to_the_commit_of_this_call(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
-	site_packages = tmp_path / "site-packages"
-	site_packages.mkdir()
-	working = test_grove / "pycli_launcher.py"
-	installed = site_packages / working.name
-	original = working.read_bytes()
-	installed.write_bytes(original.replace(b"\n", b"\r\n"))
-	monkeypatch.setattr(check_a_grove_py_module, "_site_packages_folders", lambda: [site_packages])
-	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda name: None)
-	missing = check_a_grove_py_module._check_launcher(test_grove)
-	assert missing["status"] == "fail"
-	install = check_a_grove_py_module._pip_install()
-	assert install in missing["detail"]
-	monkeypatch.setattr(check_a_grove_py_module.shutil, "which", lambda name: "pycli")
-	working.write_text("draft", encoding="utf-8")
-	assert check_a_grove_py_module._check_launcher(test_grove)["status"] == "ok"
-	first = version_control_py_module.current_commit()
-	version_control_py_module.commit_paths([working.name], message="Change the launcher")
-	working.unlink()
-	with monkeypatch.context() as patch:
-		patch.setattr(py_bootstrap, "CALL_COMMIT", first)
-		assert check_a_grove_py_module._check_launcher(test_grove)["status"] == "ok"
-	changed = check_a_grove_py_module._check_launcher(test_grove)
-	assert changed["status"] == "warn"
-	assert "differs" in changed["detail"] and install in changed["detail"]
-	installed.write_text("draft", encoding="utf-8")
-	assert check_a_grove_py_module._check_launcher(test_grove)["status"] == "ok"
-	installed.unlink()
-	unknown = check_a_grove_py_module._check_launcher(test_grove)
-	assert unknown["status"] == "warn" and install in unknown["detail"]
-
-
-def _node_files(root: Path, *, pins: dict | None = None) -> None:
-	version_control_repository_py_module.start_repository("dev", root=root)
-	declarations = install_dependencies_py_module.collect_declarations(root)
-	text = install_dependencies_py_module._package_json_text(install_dependencies_py_module.npm_ranges(declarations), floors={})
-	(root / "package.json").write_text(text)
-	(root / "package-lock.json").write_text(json.dumps({"packages": {"": json.loads(text), **(pins or {})}}))
-	version_control_py_module.commit_paths(["package.json", "package-lock.json"], message="Keep the npm choices", root=root)
-	(root / "node_modules").mkdir()
-
-
-def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:
-	# npm gives each installed copy a path under the project it was asked about.
-	npm = folder / "npm"
-	npm.write_text(
-		f'#!/bin/sh\necho "$@" > "{folder}/asked"\n'
-		'case "$*" in *--package-lock-only*) echo "{}"; exit 0 ;; esac\n'
-		f"echo '{said}'\nexit {exit_code}\n".replace("<root>", "'\"$PWD\"'"),
-		encoding="utf-8",
-	)
-	npm.chmod(0o755)
-
-
-def test_node_modules_asks_npm_of_the_whole_tree(tmp_path: Path, monkeypatch) -> None:
-	grove, machine = tmp_path / "grove", tmp_path / "machine"
-	grove.mkdir()
-	machine.mkdir()
-	_node_files(grove)
-	(machine / "git").symlink_to(shutil.which("git"))
-	monkeypatch.setenv("PATH", str(machine))
-	result = check_a_grove_py_module._check_node_modules(grove)
-	assert result["status"] == check_a_grove_py_module._WARN
-	assert result["detail"].startswith("npm is not on PATH")
-	_npm_answering(machine, exit_code=0)
-	assert check_a_grove_py_module._check_node_modules(grove)["status"] == check_a_grove_py_module._OK
-	assert (machine / "asked").read_text(encoding="utf-8").split() == ["ls", "--all", "--include=dev", "--json", "--long"]
-
-
-def test_node_modules_names_what_npm_finds_and_the_install(tmp_path: Path, monkeypatch) -> None:
-	_node_files(tmp_path)
-	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
-	problems = ["missing: tslib@^2.6.2, required by @azure/core-auth@1.11.0", "missing: tslib@^2.2.0, required by @azure/identity@4.14.1"]
-	_npm_answering(tmp_path, exit_code=1, said=json.dumps({"problems": problems}))
-	result = check_a_grove_py_module._check_node_modules(tmp_path)
-	assert result["status"] == check_a_grove_py_module._FAIL
-	assert f"npm ls finds {problems[0]}, and 1 more" in result["detail"]
-	assert check_a_grove_py_module._before_install("install_dependencies_py_script") in result["detail"]
-	_npm_answering(tmp_path, exit_code=1, said="not a tree")
-	assert "npm ls exits 1" in check_a_grove_py_module._check_node_modules(tmp_path)["detail"]
-
-
-def test_a_stale_manifest_and_an_incomplete_install_both_name_every_file(tmp_path: Path, monkeypatch) -> None:
-	for file in ("Alpha", "Beta"):
-		_package(tmp_path, file=file, kind="Npm", name="esbuild", version="^0.28.1")
-	_node_files(tmp_path, pins={"node_modules/esbuild": {"version": "0.28.1"}})
-	manifest = tmp_path / "package.json"
-	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
-	saved = manifest.read_bytes()
-	manifest.write_text("{}")
-	version_control_py_module.commit_paths([manifest.name], message="Stale manifest", root=tmp_path)
-	manifest.write_bytes(saved)
-	_npm_answering(tmp_path, exit_code=0)
-	for installed in (None, {"missing": True}, {"version": "0.18.0", "invalid": "^0.28.1"}):
-		if installed is not None:
-			_npm_answering(tmp_path, exit_code=1, said=json.dumps({"dependencies": {"esbuild": installed}}))
-		result = check_a_grove_py_module._check_node_modules(tmp_path)
-		assert result["status"] == "fail"
-		for part in ("esbuild", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
-			assert part in result["detail"]
-		if installed is None:
-			assert "--resolve npm" in result["detail"]
-			version_control_py_module.commit_paths([manifest.name], message="Restore the manifest", root=tmp_path)
-		else:
-			assert "esbuild@0.28.1" in result["detail"]
-	manifest.unlink()
-	lock = tmp_path / "package-lock.json"
-	lock.write_text(lock.read_text().replace("0.28.1", "0.28.2"))
-	for version in ("0.28.2", "0.28.1"):
-		tree = {"dependencies": {"esbuild": {"version": version, "path": "<root>/node_modules/esbuild"}}}
-		_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-		result = check_a_grove_py_module._check_node_modules(tmp_path)
-		if version == "0.28.1":
-			assert result["status"] == "ok"
-		else:
-			assert result["status"] == "fail"
-			assert "esbuild installed at 0.28.2, locked at 0.28.1" in result["detail"]
-
-
-def test_nested_copies_have_separate_versions_and_npm_can_skip_an_optional_package(tmp_path: Path, monkeypatch) -> None:
-	_package(tmp_path, file="Alpha", kind="Npm", name="one", version="^1")
-	_node_files(tmp_path, pins={
-		"node_modules/one": {"version": "1.0.0"},
-		"node_modules/one/node_modules/two": {"version": "1.1.0"},
-		"node_modules/two": {"version": "2.0.0"},
-		"node_modules/elsewhere": {"version": "3.0.0", "optional": True},
-	})
-	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
-	copy = {"version": "1.1.0", "path": "<root>/node_modules/one/node_modules/two"}
-	tree = {"dependencies": {
-		"one": {"version": "1.0.0", "path": "<root>/node_modules/one", "dependencies": {"two": copy, "elsewhere": {}}},
-		"two": {"version": "2.0.0", "path": "<root>/node_modules/two"},
-	}}
-	_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-	assert check_a_grove_py_module._check_node_modules(tmp_path)["status"] == "ok"
-	copy["version"] = "1.2.0"
-	_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-	result = check_a_grove_py_module._check_node_modules(tmp_path)
-	assert "one/node_modules/two installed at 1.2.0, locked at 1.1.0" in result["detail"]
-
-
-def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
+def test_report_guards_every_check(test_grove: Path, monkeypatch) -> None:
 	def boom(root):
 		raise RuntimeError("broken virtual environment")
 
-	monkeypatch.setattr(check_a_grove_py_module, "_check_venv", boom)
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_py_module, "_check_venv", boom)
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
 	assert report["ok"] is False
@@ -522,7 +198,7 @@ def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
 	assert "broken virtual environment" in next(
 		item["detail"] for item in report["checks"] if item["name"] == "venv"
 	)
-	assert statuses["git"] == check_a_grove_py_module._FAIL
+	assert statuses["git"] != check_a_grove_py_module._FAIL
 	json.dumps(report)
 
 
@@ -531,16 +207,9 @@ def test_the_grove_still_checks_itself_without_participants(monkeypatch) -> None
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [] if "Checks Its Requirements" in hook or "Manages Dependencies" in hook else collect(hook))
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
-	assert set(statuses) == {
-		"python venv", "launcher", "git", "git identity", "venv", "node modules",
-	}
+	assert set(statuses) == {"git", "git identity", "dependency declarations"}
+	assert statuses["dependency declarations"] == "fail"
 	assert statuses["git"] != "fail"
-	assert statuses["node modules"] == "ok"
-	# An older environment can still run this check before its next install.
-	if statuses["venv"] == "warn":
-		assert ".venv/bin/pycli_launcher.py" in next(item["detail"] for item in report["checks"] if item["name"] == "venv")
-	else:
-		assert statuses["venv"] == "ok"
 
 
 def test_collection_failure_names_the_gap_and_keeps_the_builtin_results(monkeypatch) -> None:
@@ -551,7 +220,7 @@ def test_collection_failure_names_the_gap_and_keeps_the_builtin_results(monkeypa
 	report = check_a_grove_py_module.check(environ={})
 	assert report["ok"] is False
 	assert "dependency requirements" in _statuses(report)
-	assert "node modules" in _statuses(report)
+	assert "git" in _statuses(report)
 	assert _statuses(report)["requirement checks"] == "fail"
 	assert "git ls-files failed" in report["checks"][-1]["detail"]
 
@@ -576,6 +245,7 @@ def test_each_check_keeps_its_name_and_severity_even_when_it_cannot_run(monkeypa
 	monkeypatch.setitem(sys.modules, "broken_tool_py_module", SimpleNamespace(check_grove=broken))
 	monkeypatch.setitem(sys.modules, "working_tool_py_module", SimpleNamespace(check_grove=working))
 	# Isolate the report verdict from the state of this machine.
+	monkeypatch.setattr(dependency_py_module, "declaration_problems", lambda: [])
 	monkeypatch.setattr(check_a_grove_py_module, "_guard", lambda *, name, run: {"name": name, "status": "ok", "detail": ""})
 	report = check_a_grove_py_module.check(environ=env)
 	assert report["ok"] is True
@@ -595,6 +265,7 @@ def test_a_bad_contribution_cannot_replace_a_check_or_break_the_report(monkeypat
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections if "Checks Its Requirements" in hook else [])
 	module = SimpleNamespace(check_grove=lambda **kwargs: ("unknown", object()))
 	monkeypatch.setitem(sys.modules, "example_tool_py_module", module)
+	monkeypatch.setattr(dependency_py_module, "declaration_problems", lambda: [])
 	monkeypatch.setattr(check_a_grove_py_module, "_guard", lambda *, name, run: {"name": name, "status": "ok", "detail": ""})
 	report = check_a_grove_py_module.check(environ={})
 	assert not report["ok"]
@@ -611,7 +282,7 @@ def test_a_failed_check_does_not_hide_the_next_requirement(monkeypatch) -> None:
 
 	def built_in(*, name, run):
 		calls.append(name)
-		return {"name": name, "status": "fail" if name == "launcher" else "ok", "detail": ""}
+		return {"name": name, "status": "fail" if name == "git" else "ok", "detail": ""}
 
 	def collect(hook):
 		if "Manages Dependencies" in hook:
@@ -626,15 +297,16 @@ def test_a_failed_check_does_not_hide_the_next_requirement(monkeypatch) -> None:
 		calls.append("editor")
 		return "ok", "ready"
 
+	monkeypatch.setattr(dependency_py_module, "declaration_problems", lambda: [])
 	monkeypatch.setattr(check_a_grove_py_module, "_guard", built_in)
 	monkeypatch.setattr(heading_hook_py_module, "collect", collect)
 	monkeypatch.setitem(sys.modules, "service_py_module", None)
 	monkeypatch.setitem(sys.modules, "editor_py_module", SimpleNamespace(check_grove=editor))
 	report = check_a_grove_py_module.check(environ={})
-	assert calls[-3:] == ["node modules", "collect", "editor"]
+	assert calls[-3:] == ["git identity", "collect", "editor"]
 	assert not report["ok"]
 	statuses = _statuses(report)
-	assert statuses["launcher"] == statuses["service"] == "fail"
+	assert statuses["git"] == statuses["service"] == "fail"
 	assert statuses["editor"] == "ok"
 
 
@@ -644,7 +316,7 @@ def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_gro
 	version_control_py_module.commit_paths([launcher.name], message="Use an earlier launcher")
 	(test_grove / "py_entry.py").write_text('print("ran the draft")\n', encoding="utf-8")
 	result = subprocess.run(
-		["bash", "-c", check_a_grove_py_module._before_install("check_a_grove_py_script")],
+		["bash", "-c", py_py_module.before_install("check_a_grove_py_script")],
 		cwd=test_grove, capture_output=True, text=True, timeout=30,
 	)
 	assert result.returncode == 1 and not result.stdout
@@ -705,7 +377,7 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 		(test_grove / name).write_text('raise AssertionError("ran the draft")', encoding="utf-8")
 	env = {**os.environ, "PATH": str(machine), "PYTHONPATH": ""}
 	result = subprocess.run(
-		[shutil.which("bash"), "-c", check_a_grove_py_module._before_install("check_a_grove_py_script")],
+		[shutil.which("bash"), "-c", py_py_module.before_install("check_a_grove_py_script")],
 		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
 	)
 	report = json.loads(result.stdout)
@@ -720,8 +392,8 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert statuses["ignore files"] == "ok"
 	assert statuses["cultivars"] == "ok"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
-	assert check_a_grove_py_module._pip_install() in details["launcher"]
-	install = check_a_grove_py_module._before_install("install_dependencies_py_script")
+	assert py_py_module._pip_install() in details["launcher"]
+	install = py_py_module.before_install("install_dependencies_py_script")
 	assert install in details["venv"]
 	assert "npm is not on PATH" in details["node modules"]
 	help_text = subprocess.run(

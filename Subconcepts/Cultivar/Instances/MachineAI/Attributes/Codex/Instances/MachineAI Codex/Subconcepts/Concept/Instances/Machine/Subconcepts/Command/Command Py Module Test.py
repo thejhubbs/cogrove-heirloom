@@ -93,16 +93,17 @@ def test_a_body_that_is_no_lowest_version_fails_the_commands_check(tmp_path: Pat
 def test_a_bad_package_cannot_hide_commands_in_the_same_file(
 	tmp_path: Path, monkeypatch, package: str, problem: str,
 ) -> None:
-	monkeypatch.setenv("PATH", str(tmp_path))
 	_declare(tmp_path, concept="Web", packages=[("caddy", ""), ("node", ">=18")])
 	(tmp_path / "Tools.mdai").write_text(
-		"# Tools\n\n---\n\n## Depends On\n\n"
+		"# Tools\n\n---\n\n## Introduces Ts Dependencies\n\n"
 		f"### Npm Packages\n\n{package}\n\n---\n\n## Introduces MachineAI Dependencies\n\n### `@Command`s\n\n#### node\n\n>=22\n\n#### npm\n\n>=10\n"
 	)
 	node = tmp_path / "node"
 	node.write_text("#!/bin/sh\necho v20.0.0\n")
 	node.chmod(0o755)
-	result = command_py_module.check_commands(tmp_path)
+	with monkeypatch.context() as path:
+		path.setenv("PATH", str(tmp_path))
+		result = command_py_module.check_commands(tmp_path)
 	assert result[0] == "fail"
 	assert "caddy not found on PATH (Web.mdai)" in result[1]
 	assert "node 20.0.0, 22 or newer is needed (Tools.mdai, Web.mdai)" in result[1]

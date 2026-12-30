@@ -28,9 +28,9 @@ A job finds each `@Command` installed for `@The User` alone, whether its tick wa
 
 ---
 
-## Depends On
+## Introduces `@Py` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@Py - Provides a Heading Hook - Introduces Py Dependencies`
 
 ### Python Packages
 

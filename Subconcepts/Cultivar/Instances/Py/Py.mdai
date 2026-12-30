@@ -26,6 +26,28 @@ Each `@Cultivar` that writes Python, those that wire `@The System` among them, s
 
 ---
 
+## Manages Dependencies
+
+`@Dependency - Provides a Heading Hook - Manages Dependencies`
+
+Check Python on the machine, the `@Py CLI` launcher and the environment in this copy. Prepare the minimum version files, install the committed packages and check the result.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Introduces `@Py` Dependencies
+
+Give an H3 named Python Packages with one H4 per package, as `@Py - Python Packages` describes.
+
+---
+
+## Python Packages
+
+Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Write a range such as `>=6.2.2,<7` as the `@Mdai Heading - Body - Text` or leave it empty for any version. All ranges hold together. An exact version belongs in the lockfile.
+
+---
+
 ## Introduces `@CoGrove` Dependencies
 
 `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`

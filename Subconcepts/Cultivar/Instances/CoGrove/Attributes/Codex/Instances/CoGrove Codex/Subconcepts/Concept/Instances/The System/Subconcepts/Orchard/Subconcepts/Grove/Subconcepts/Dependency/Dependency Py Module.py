@@ -68,7 +68,84 @@ class Installation:
 			self.problems.append(str(exc) or type(exc).__name__)
 
 
+_INTRODUCES = re.compile(r"Introduces (.+) Dependencies", re.IGNORECASE)
+
+
+def declaration_problems() -> list[tuple[str, int, str]]:
+	# A missing first line makes a request invisible to collection. Compare
+	# the hooks on the actual providers with the sections that need them.
+	records = heading_hook_py_module.records()
+	providers = {
+		record["path"]: record["cultivar"] for record in records
+		if record.get("parent_concept") == "Cultivar" and record.get("concept_kind") == "instance"
+		and record.get("facet") == "promise_facet"
+	}
+	problems = []
+	managers = set()
+	for answer in heading_hook_py_module.collect(_MANAGES):
+		path = answer["path"]
+		name = answer["concept"]
+		if providers.get(path) != name or _key(answer["mdai_heading"]) != "manages dependencies":
+			problems.append((path, answer["line"], "Answer Manages Dependencies on the Cultivar's Promise Facet"))
+		elif name in managers:
+			problems.append((path, answer["line"], f"{name} answers Manages Dependencies more than once"))
+		else:
+			managers.add(name)
+
+	for record in records:
+		path = record["path"]
+		text = record.get("text")
+		if not path.endswith(".mdai") or not text or record.get("concept") is None:
+			continue
+		if path not in providers and not any(
+			word in text.casefold() for word in ("introduces ", "depends on", "keeps files out of version control")
+		):
+			continue
+		try:
+			document = MdaiFile.from_text(text)
+			if path in providers:
+				name = providers[path]
+				title = f"Introduces {name} Dependencies"
+				inner = document.get_mdai_heading("Provides a Heading Hook", title, required=False)
+				outer = document.get_mdai_heading("Manages Dependencies", required=False)
+				if (outer or inner) and name not in managers:
+					problems.append((path, (outer or inner).line, f"Start Manages Dependencies with {_MANAGES}"))
+				if name in managers and inner is None:
+					problems.append((path, 1, f"Provide the heading hook {title}"))
+			for section in document.mdai_body_sections:
+				title = CONCEPT_REFERENCE_RE.sub(r"\1", section.mdai_heading)
+				lines = section.mdai_heading_body_text_lines
+				first = lines[0].strip() if lines else ""
+				if first.casefold().endswith((
+					" - provides a heading hook - depends on`",
+					" - provides a heading hook - keeps files out of version control`",
+				)):
+					problems.append((path, section.line, f"Move {title} to Introduces <Cultivar> Dependencies before installing"))
+					continue
+				match = _INTRODUCES.fullmatch(title)
+				if match:
+					name = match[1]
+					expected = f"`@{name} - Provides a Heading Hook - Introduces {name} Dependencies`"
+					if name not in managers:
+						problems.append((path, section.line, f"{name} does not answer Manages Dependencies"))
+					elif _key(first) != _key(expected):
+						problems.append((path, section.line, f"Start {title} with {expected}"))
+		except MdaiError as exc:
+			problems.append((path, 1, str(exc)))
+	return problems
+
+
 def manage(request: Inspection | Installation) -> None:
+	try:
+		problems = [f"{path}:{line}: {detail}" for path, line, detail in declaration_problems()]
+	except Exception as exc:
+		problems = [f"Could not read {_MANAGES}: {exc}"]
+	if problems:
+		if isinstance(request, Inspection):
+			request.check("dependency declarations", run=lambda: ("fail", " | ".join(problems)))
+		else:
+			request.problems.extend(problems)
+
 	def respond(section, _):
 		heading_hook_py_module.consumer_module(section).manage_dependencies(request)
 		return []
@@ -85,17 +162,8 @@ def manage(request: Inspection | Installation) -> None:
 		request.problems.extend(f"{error['name']}: {error['detail']}" for error in errors)
 
 
-DEPENDS_ON = "`@Dependency - Provides a Heading Hook - Depends On`"
-_KINDS = ("Python Packages", "Npm Packages")
-_NAMES = {
-	"Python Packages": re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"),
-	"Npm Packages": re.compile(r"(?:@[\w~-][\w.~-]*/)?[A-Za-z0-9~][\w.~-]*"),
-}
-
-
 @dataclass(frozen=True)
 class Requirement:
-	kind: str
 	name: str
 	value: str
 	path: str
@@ -147,22 +215,21 @@ def section(answer: dict, *, hook: str) -> MdaiHeadingNode:
 		raise ValueError(f"{path} has an invalid {title} section. {exc}") from exc
 
 
-def _groups(answer: dict, *, hook: str, kinds: tuple[str, ...], selected: tuple[str, ...]) -> dict[str, MdaiHeadingNode]:
-	if not selected or set(selected) - set(kinds):
-		raise ValueError(f"Choose one or more kinds from {', '.join(kinds)}")
+def _group(answer: dict, *, hook: str, kinds: tuple[str, ...], kind: str) -> MdaiHeadingNode | None:
 	path = answer["path"]
 	declaration = section(answer, hook=hook)
 	if declaration.mdai_heading_body_text or not declaration.mdai_headings:
 		raise ValueError(f"{path} needs an H3 for each kind of requirement under {declaration.mdai_heading}")
-	by_title = {kind.casefold(): kind for kind in kinds}
-	groups = {}
+	allowed = {name.casefold() for name in kinds}
+	found = None
 	for group in declaration.mdai_headings:
-		kind = by_title.get(_key(group.mdai_heading))
-		if group.level != 3 or kind is None or kind in groups:
+		title = _key(group.mdai_heading)
+		selected = title == kind.casefold()
+		if group.level != 3 or title not in allowed or (selected and found is not None):
 			raise ValueError(f"{path} has an unexpected or repeated H3 {group.mdai_heading!r}. Use one of {', '.join(kinds)}")
-		if kind in selected:
-			groups[kind] = group
-	return groups
+		if selected:
+			found = group
+	return found
 
 
 def read_group[Entry](
@@ -173,7 +240,7 @@ def read_group[Entry](
 		raise ValueError(f"Choose one of {', '.join(kinds)}")
 
 	def respond(answer, _):
-		group = _groups(answer, hook=hook, kinds=kinds, selected=(kind,)).get(kind)
+		group = _group(answer, hook=hook, kinds=kinds, kind=kind)
 		return [] if group is None else read(answer, group)
 
 	return read_declarations(
@@ -199,29 +266,8 @@ def entries(answer: dict, *, group: MdaiHeadingNode, names_only: bool = False) -
 		names.add(_key(name))
 		if value and names_only:
 			raise ValueError(f"{path} must leave {name!r} empty under {kind}")
-		found.append(Requirement(kind=kind, name=name, value=value, path=path, line=answer.get("line", 1)))
+		found.append(Requirement(name=name, value=value, path=path, line=answer.get("line", 1)))
 	return found
-
-
-def requirements_in(answer: dict, *, kinds: tuple[str, ...] | None = None) -> list[Requirement]:
-	groups = _groups(answer, hook=DEPENDS_ON, kinds=_KINDS, selected=kinds if kinds is not None else _KINDS)
-	found = []
-	for kind, group in groups.items():
-		for item in entries(answer, group=group):
-			if kind in _NAMES and not _NAMES[kind].fullmatch(item.name):
-				raise ValueError(f"{item.path} needs an H4 with a valid name under {kind}, got {item.name!r}")
-			found.append(Requirement(kind=kind, name=item.name, value=item.value, path=item.path, line=item.line))
-	return found
-
-
-def requirements(root: Path, *, kinds: tuple[str, ...] | None = None) -> list[Requirement]:
-	return read_declarations(
-		root,
-		before=[heading_hook_py_module.Hook(
-			reference=DEPENDS_ON, respond=lambda answer, _: requirements_in(answer, kinds=kinds), on_error="fail",
-		)],
-		combine=lambda groups: [item for group in groups for item in group],
-	)
 
 
 def named_paths(items: list[Requirement]) -> dict[str, list[str]]:

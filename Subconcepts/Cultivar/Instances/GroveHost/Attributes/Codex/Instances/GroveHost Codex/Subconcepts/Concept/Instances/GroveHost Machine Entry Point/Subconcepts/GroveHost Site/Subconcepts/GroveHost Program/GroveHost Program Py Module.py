@@ -13,6 +13,7 @@ import py_bootstrap
 
 import artifact_history_py_module
 import install_dependencies_py_module
+import py_py_module
 import mdai_file_py_module
 import operating_system_service_py_module
 import py_lib_py_module
@@ -141,7 +142,7 @@ async def _start(
 	*, service: str, arguments: Sequence[str], commit: str, path: Path, versions: dict[str, str],
 ) -> asyncio.subprocess.Process:
 	# A working Grove can commit a new lock without going through a sync.
-	if await asyncio.to_thread(install_dependencies_py_module.python_versions, commit) != versions:
+	if await asyncio.to_thread(py_py_module.python_versions, commit) != versions:
 		raise RuntimeError(f"{commit} needs different Python packages. Run pycli install_dependencies_py_script.")
 	# The request has already chosen. Under `@Py CLI - Before Installation`
 	# take that id through the launcher, entry, service and all its imports.
@@ -232,7 +233,7 @@ class _Listener:
 		self.folder = folder
 		self.service = service
 		self.arguments = arguments
-		self._versions = install_dependencies_py_module.python_versions(py_lib_py_module.CommittedFiles().commit)
+		self._versions = py_py_module.python_versions(py_lib_py_module.CommittedFiles().commit)
 		self._servers: dict[str, _Server] = {}
 		self._current: str | None = None
 		self._next = 0

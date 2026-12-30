@@ -6,6 +6,8 @@ import pytest
 import py_bootstrap
 
 import command_py_module
+import py_py_module
+import py_lib_py_module
 import dependency_py_module as dependency
 import heading_hook_py_module
 import install_dependencies_py_module as installer
@@ -24,7 +26,7 @@ import install_dependencies_py_module as installer
 
 def test_an_install_in_another_folder_cannot_read_the_choices_here(tmp_path: Path) -> None:
 	with pytest.raises(ValueError, match="pycli -C"):
-		dependency.requirements(tmp_path)
+		py_py_module.declared_packages(tmp_path)
 
 
 # ---------------------------------------------------------------------------
@@ -49,6 +51,7 @@ def test_one_consumer_can_report_several_checks_even_if_another_breaks(monkeypat
 	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: SimpleNamespace(
 		manage_dependencies=responders[section["concept"]],
 	))
+	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
 	dependency.manage(request)
 	assert [(row["name"], row["status"]) for row in request.checks] == [
 		("service", "warn"), ("editor", "warn"), ("tools", "ok"), ("Store requirements", "fail"),
@@ -100,26 +103,26 @@ def test_a_command_read_cannot_silently_lose_a_possible_command(monkeypatch, pro
 
 
 @pytest.mark.parametrize("answer", [
-	"", "### Commnds\n\n#### one", "### Commands", "### Commands\n\n##### one",
-	"### Commands\n\n#### two words", "### Connectors\n\n#### Gmail\n\n#### gmail", "### Python Packages\n\n#### --flag",
-	"### Connectors\n\n#### Gmail\n\nan account", "### Commands\n\n#### one\n\n##### two",
-	"### Commands\n\n#### one\n\n### Commands\n\n#### two",
+	"", "### Python Packages", "### Python Packages\n\n##### one",
+	"### Python Packages\n\n#### two words", "### Python Packages\n\n#### --flag",
+	"### Python Packages\n\n#### one\n\n##### two",
+	"### Python Packages\n\n#### one\n\n### Python Packages\n\n#### two",
 ])
 def test_a_malformed_section_names_its_file(monkeypatch, answer: str) -> None:
 	_answers(monkeypatch, answers=[("Notes.mdai", answer)])
-	with pytest.raises(installer.InstallDependenciesError, match="Notes.mdai"):
-		installer.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
+	with pytest.raises(dependency.DeclarationError, match="Notes.mdai"):
+		py_py_module.declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
 # A broken list from the desk must leave the shelves free to report.
 def test_a_bad_requirement_in_each_file_reaches_the_reader(monkeypatch) -> None:
 	_answers(monkeypatch, answers=[
 		("Desk.mdai", "### Python Packages"),
-		("Ledger.mdai", "### Npm Packages\n\n#### calendar"),
+		("Ledger.mdai", "### Python Packages\n\n#### calendar"),
 		("Shelves.mdai", "### Unrecognized"),
 	])
 	with pytest.raises(ValueError) as raised:
-		dependency.requirements(py_bootstrap.GROVE_FOLDER_ROOT)
+		py_py_module.declared_packages(py_bootstrap.GROVE_FOLDER_ROOT)
 	message = str(raised.value)
 	assert "Desk.mdai needs one H4" in message
 	assert "Shelves.mdai has an unexpected" in message
@@ -132,10 +135,9 @@ def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 		raise RuntimeError("cannot list files")
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
-	with pytest.raises(installer.InstallDependenciesError, match="git ls-files") as raised:
+	with pytest.raises(installer.InstallDependenciesError, match="cannot list files") as raised:
 		installer.install()
-	assert "Depends On" in str(raised.value)
-	assert "Introduces MachineAI Dependencies" in str(raised.value)
+	assert "Manages Dependencies" in str(raised.value)
 
 
 # ---------------------------------------------------------------------------
@@ -145,8 +147,35 @@ def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 def _answers(monkeypatch, *, answers: list[tuple[str, str]]) -> None:
 	def give(hook):
 		return [
-			{"concept": "Notes", "path": path, "mdai_heading": "Depends On", "answer": text}
-			for path, text in answers if "Depends On" in hook
+			{"concept": "Notes", "path": path, "mdai_heading": "Introduces Py Dependencies", "answer": text}
+			for path, text in answers if "Introduces Py Dependencies" in hook
 		]
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", give)
+
+
+def test_a_provider_cannot_disappear_while_its_consumers_still_ask() -> None:
+	source = py_lib_py_module.CommittedFiles()
+	files = source.read_all()
+	path = source.named("Ts.mdai").relative_to(source.root).as_posix()
+	files[path] = files[path].replace(b"`@Dependency - Provides a Heading Hook - Manages Dependencies`", b"Unplugged")
+	with heading_hook_py_module.one_scan(shared_files=files, include_artifacts=False):
+		problems = dependency.declaration_problems()
+	assert any(rel == path and "Start Manages" in problem for rel, _, problem in problems)
+	assert any(rel.endswith("Ts Language.mdai") and "does not answer" in problem for rel, _, problem in problems)
+
+
+def test_only_live_sections_require_migration() -> None:
+	source = py_lib_py_module.CommittedFiles()
+	files = source.read_all()
+	path = source.named("Ts Language.mdai").relative_to(source.root).as_posix()
+	old = b"## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n### Commands\n\n#### old\n"
+	files[path] += b"\n---\n\n## Notes\n\n```mdai\n" + old + b"```\n"
+	with heading_hook_py_module.one_scan(shared_files=files, include_artifacts=False):
+		assert not dependency.declaration_problems()
+	files[path] += b"\n---\n\n" + old
+	files[path] = files[path].replace(b"`@Ts - Provides a Heading Hook - Introduces Ts Dependencies`", b"")
+	with heading_hook_py_module.one_scan(shared_files=files, include_artifacts=False):
+		problems = dependency.declaration_problems()
+	assert len(problems) == 2 and all(rel == path for rel, _, _ in problems)
+	assert "Start Introduces Ts" in problems[0][2] and "Move Depends On" in problems[1][2]

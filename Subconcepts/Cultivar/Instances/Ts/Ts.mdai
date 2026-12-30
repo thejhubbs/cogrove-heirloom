@@ -26,6 +26,28 @@ For the same commit and `@Artifact` snapshot, the `@IDE` shows the verdict an `@
 
 ---
 
+## Manages Dependencies
+
+`@Dependency - Provides a Heading Hook - Manages Dependencies`
+
+Check the installed npm packages against the commit. Prepare the Node minimum and the `@Ts Module - Resolver` path map and install the committed choices.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Introduces `@Ts` Dependencies
+
+Give an H3 named Npm Packages with one H4 per package, as `@Ts - Npm Packages` describes.
+
+---
+
+## Npm Packages
+
+Use the npm name, including the scope where it has one. Write a range such as `^9.22.0` or leave the body empty for any version. `@Install Dependencies` refuses two different ranges for the same name and names each file.
+
+---
+
 ## Introduces `@CoGrove` Dependencies
 
 `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`

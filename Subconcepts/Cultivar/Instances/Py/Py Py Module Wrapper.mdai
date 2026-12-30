@@ -1,0 +1,491 @@
+# Py Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import py_py_module
+```
+
+---
+
+## LOCKFILE_NAME
+
+`requirements.lock`, the lockfile `resolve_packages` writes at the `@Grove` `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
+## declared_packages
+
+Read `@Py - Python Packages`. Keep each name with its range and declaring path. A bad range names the file.
+
+### Use
+
+```
+declared_packages(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Requirement]
+
+---
+
+## normalize_pip_name
+
+Compare pip names the way pip does: case-insensitive, with `-`, `_`, and `.` alike.
+
+### Use
+
+```
+normalize_pip_name(
+	<name>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## requirement_tokens
+
+Combine the ranges for each normalized name and sort the direct requirements for the `# declared:` line of `requirements.lock`.
+
+### Use
+
+```
+requirement_tokens(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[dependency_py_module.Requirement]
+
+### Returns
+
+#### Type
+
+list[str]
+
+---
+
+## describe_declarations
+
+List each Python requirement and the file that supplied it.
+
+### Use
+
+```
+describe_declarations(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[dependency_py_module.Requirement]
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## declared_tokens
+
+The tokens from the `# declared:` line of a lockfile, or `None` when that line is absent.
+
+### Use
+
+```
+declared_tokens(
+	<text>
+)
+```
+
+### Arguments Table
+
+#### text
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+list[str] | None
+
+---
+
+## python_versions
+
+Read the exact Python versions named by one commit in this `@Grove`. Return them by normalized distribution name. A caller already holding a checked installation can compare two choices even when only the declared ranges have changed.
+
+### Use
+
+```
+python_versions(
+	<commit>
+)
+```
+
+### Arguments Table
+
+#### commit
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+### Raises
+
+`InstallDependenciesError` for an invalid or repeated choice. `ValueError` or `RuntimeError` if the commit or its lock cannot be read.
+
+---
+
+## venv_python
+
+`.venv/bin/python`, when that file exists.
+
+### Use
+
+```
+venv_python(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Path | None
+
+---
+
+## base_python
+
+The interpreter outside `<root>/.venv` that its `pyvenv.cfg` names: `executable`, else a Python under `home`. `None` when neither is a file outside the venv.
+
+### Use
+
+```
+base_python(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Path | None
+
+---
+
+## venv_usable
+
+True when `venv_python` finds a Python, the `home` its `pyvenv.cfg` names still exists, and it starts.
+
+### Use
+
+```
+venv_usable(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
+## rerun_with_base_python
+
+Run `file` under the base Python from `pyvenv.cfg` and return the child's exit code.
+
+### Use
+
+```
+rerun_with_base_python(
+	<file>,
+	root=<root>
+)
+```
+
+### Arguments Table
+
+#### file
+
+##### Description
+
+The Python file to run again, in practice the caller's own `__file__`. The child is passed the arguments of the `@Command - Line` that started this process.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### root
+
+##### Type
+
+Path | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+int
+
+### Raises
+
+`InstallDependenciesError` when `pyvenv.cfg` names no base Python that exists.
+
+---
+
+## resolve_packages
+
+Read the declarations in the current scan. Resolve and check the Python lock in the temporary folder. See `@Install Dependencies - Choosing Versions`.
+
+### Use
+
+```
+resolve_packages(
+	<folder>,
+	source=<source>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### source
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+---
+
+## verify_packages
+
+Check the installed distributions, including indirect requirements, against the committed lock and the declarations. Return the number of direct requirements.
+
+### Use
+
+```
+verify_packages(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+int
+
+### Raises
+
+`@Install Dependencies Py Module Wrapper - InstallDependenciesError` for an unusable installation. `ValueError` for an unreadable declaration.
+
+---
+
+## before_install
+
+Give the shell command from `@Py CLI - Before Installation` with the supplied arguments. Only pass arguments the caller controls.
+
+### Use
+
+```
+before_install(
+	<args>
+)
+```
+
+### Arguments Table
+
+#### args
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## manage_dependencies
+
+Check Python on the machine, the shared launcher and the local environment independently. On installation prepare the version files and the environment from the committed choices.
+
+### Use
+
+```
+manage_dependencies(
+	<request>
+)
+```
+
+### Arguments Table
+
+#### request
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dependency_py_module.Inspection | dependency_py_module.Installation

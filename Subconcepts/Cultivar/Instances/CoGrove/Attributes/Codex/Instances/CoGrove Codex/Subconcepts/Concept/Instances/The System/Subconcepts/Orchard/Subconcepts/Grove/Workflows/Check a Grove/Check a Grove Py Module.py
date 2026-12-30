@@ -1,10 +1,5 @@
 import os
 import re
-import shutil
-import site
-import subprocess
-import sys
-import sysconfig
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -12,7 +7,6 @@ import py_bootstrap
 
 import dependency_py_module
 import heading_hook_py_module
-import install_dependencies_py_module
 import orchard_py_module
 import py_lib_py_module
 import grove_version_control_py_module
@@ -36,14 +30,8 @@ _VERSION_CONTROL_BRANCH_USES = {
 	_MAIN_BRANCH: "`@Main Branch`, which `@Make a Release` moves",
 	_STAGING_BRANCH: "`@Staging Branch`, which every folder starts from, brings in and lands on",
 }
-_LAUNCHER_NAME = "pycli_launcher.py"
-_EDITABLE_MARKERS = ("py_cli", "py-cli")
 _CHECKS_ITS_REQUIREMENTS = "`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`"
 _CHECK_HEADING = re.compile(r"### (\S(?:.*\S)?) \((warn|fail) on error\)")
-# An `@Operating System` that splits `venv` out of its Python leaves out `ensurepip`,
-# which every new `.venv` needs.
-_VENV_MODULE = "ensurepip"
-_SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 
 
 def _result(name: str, *, status: str, detail: str) -> dict:
@@ -53,124 +41,6 @@ def _result(name: str, *, status: str, detail: str) -> dict:
 # ---------------------------------------------------------------------------
 # Checks
 # ---------------------------------------------------------------------------
-
-def _missing_modules(python: Path, *, names: tuple[str, ...]) -> list[str]:
-	probe = (
-		"import importlib.util, sys; "
-		"print(' '.join(name for name in sys.argv[1:] if importlib.util.find_spec(name) is None))"
-	)
-	result = subprocess.run(
-		[str(python), "-c", probe, *names],
-		capture_output=True,
-		text=True,
-		stdin=subprocess.DEVNULL,
-	)
-	if result.returncode != 0:
-		raise RuntimeError((result.stderr or f"{python} exited {result.returncode}").strip())
-	return result.stdout.split()
-
-
-def _machine_python(root: Path) -> Path:
-	# With a `.venv` the check runs inside it, where pip is always present,
-	# so the parts are asked of the Python that `.venv` was made from.
-	return install_dependencies_py_module.base_python(root) or Path(sys.executable)
-
-
-def _check_python_venv(root: Path) -> dict:
-	name = "python venv"
-	python = _machine_python(root)
-	if _missing_modules(python, names=(_VENV_MODULE,)):
-		return _result(name, status=_WARN, detail=f"{python} lacks venv; install it {_SYSTEM_CLEARS}")
-	return _result(name, status=_OK, detail=f"{python} has venv")
-
-
-def _site_packages_folders() -> list[Path]:
-	folders: list[Path] = []
-	try:
-		folders.append(Path(site.getusersitepackages()))
-	except Exception:  # noqa: BLE001 - `site` can refuse under odd embeddings
-		pass
-	try:
-		folders.extend(Path(item) for item in site.getsitepackages())
-	except Exception:  # noqa: BLE001
-		pass
-	return [folder for folder in folders if folder.is_dir()]
-
-
-def _editable_leftovers(folders: list[Path]) -> list[Path]:
-	# A wheel install leaves only `pycli_launcher.py` and a dist-info. An
-	# editable install leaves a `.pth` or `.egg-link` naming the package,
-	# and that file pins `pycli` to one checkout.
-	found: list[Path] = []
-	for folder in folders:
-		for child in folder.iterdir():
-			name = child.name.lower()
-			if child.suffix in {".pth", ".egg-link"} and any(
-				marker in name for marker in _EDITABLE_MARKERS
-			):
-				found.append(child)
-	return found
-
-
-def _before_install(args: str) -> str:
-	# The same first read as `@Py CLI - Before Installation`. Each line
-	# the report gives must work without pycli or an active environment.
-	return (
-		'commit=$(git rev-parse --verify HEAD) && '
-		'launcher=$(git cat-file blob "${commit}:pycli_launcher.py") && '
-		r"""case "$launcher" in '# Grove Python launcher 1'$'\n'*) true ;; """
-		'*) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;; esac && '
-		'python -I -c "$launcher" --from-clone "$commit" ' + args
-	)
-
-
-def _pip_install() -> str:
-	# An `@Operating System` that manages its own Python refuses a user install without
-	# the override. The launcher is one stdlib file in the user site.
-	marker = Path(sysconfig.get_path("stdlib")) / "EXTERNALLY-MANAGED"
-	override = " --break-system-packages" if marker.is_file() else ""
-	return _before_install(f"--install-launcher{override}")
-
-
-def _check_launcher(root: Path) -> dict:
-	on_path = shutil.which("pycli")
-	folders = _site_packages_folders()
-	leftovers = _editable_leftovers(folders)
-	if leftovers:
-		listed = ", ".join(str(path) for path in leftovers)
-		return _result(
-			"launcher",
-			status=_FAIL,
-			detail=f"editable py-cli install left at {listed}; "
-			f"use its Python to run `python -m pip uninstall py-cli`, then run {_pip_install()}",
-		)
-	if on_path is None:
-		return _result(
-			"launcher",
-			status=_FAIL,
-			detail="pycli is not on PATH. Check that PATH includes Python's user scripts folder. "
-			f"If pycli is missing, run {_pip_install()}",
-		)
-	installed = next(
-		(folder / _LAUNCHER_NAME for folder in folders if (folder / _LAUNCHER_NAME).is_file()),
-		None,
-	)
-	if installed is None:
-		return _result(
-			"launcher", status=_WARN,
-			detail=f"pycli at {on_path}, but no {_LAUNCHER_NAME} in a `site-packages` folder. Check the install before running {_pip_install()}",
-		)
-	source = py_lib_py_module.CommittedFiles(root=root)
-	own = source.read_text(root / _LAUNCHER_NAME)
-	if installed.read_text(encoding="utf-8") != own.replace("\r\n", "\n"):
-		return _result(
-			"launcher",
-			status=_WARN,
-			detail=f"installed {installed} differs from {_LAUNCHER_NAME} at {source.commit[:12]}. "
-			f"Before refreshing a shared launcher, check `@Py CLI - Install`. To refresh it, run {_pip_install()}",
-		)
-	return _result("launcher", status=_OK, detail=f"pycli at {on_path}; launcher {installed}")
-
 
 def _check_repository(root: Path) -> dict:
 	try:
@@ -238,40 +108,6 @@ def _check_commit_identity(root: Path) -> dict:
 	return _result(f"{_SYSTEM} identity", status=_OK if ready else _FAIL, detail=detail)
 
 
-def _check_venv(root: Path) -> dict:
-	declarations = install_dependencies_py_module.collect_declarations(root, packages="python")
-	tokens = install_dependencies_py_module.requirement_tokens(declarations)
-
-	def problem(detail: str, *, status: str = _FAIL) -> dict:
-		return _result("venv", status=status, detail=f"{detail}; run {_before_install('install_dependencies_py_script')}")
-
-	try:
-		install_dependencies_py_module.verify_packages(root, packages="python", declarations=declarations)
-	except install_dependencies_py_module.InstallDependenciesError as exc:
-		return problem(str(exc))
-	local = root / ".venv/bin/pycli_launcher.py"
-	if not local.is_file() or local.is_symlink():
-		return problem(f"{local} is missing or is a symbolic link", status=_WARN)
-	source = py_lib_py_module.CommittedFiles(root=root)
-	if local.read_bytes() != source.read_text(root / _LAUNCHER_NAME).encode("utf-8"):
-		return problem(f"{local} differs from {_LAUNCHER_NAME} at {source.commit[:12]}", status=_WARN)
-	return _result("venv", status=_OK, detail=f".venv current with {len(tokens)} declared requirement(s)")
-
-
-def _check_node_modules(root: Path) -> dict:
-	name = "node modules"
-	declarations = install_dependencies_py_module.collect_declarations(root, packages="npm")
-	if shutil.which("npm") is None:
-		return _result(
-			name, status=_WARN, detail="npm is not on PATH. Rerun the check where npm can inspect node_modules/"
-		)
-	try:
-		install_dependencies_py_module.verify_packages(root, packages="npm", declarations=declarations)
-	except install_dependencies_py_module.InstallDependenciesError as exc:
-		return _result(name, status=_FAIL, detail=f"{exc}. Run {_before_install('install_dependencies_py_script')}")
-	return _result(name, status=_OK, detail="node_modules/ matches the committed package-lock.json")
-
-
 def _contribution(section: dict, *, root: Path, environ: Mapping[str, str], on_error: str) -> tuple[str, str]:
 	concept = section["concept"]
 	module = heading_hook_py_module.consumer_module(section)
@@ -335,12 +171,8 @@ def check(
 
 	def built_in_checks(_):
 		checks = [
-			_guard(name="python venv", run=lambda: _check_python_venv(root)),
-			_guard(name="launcher", run=lambda: _check_launcher(root)),
 			_guard(name=_SYSTEM, run=lambda: _check_repository(root)),
 			_guard(name=f"{_SYSTEM} identity", run=lambda: _check_commit_identity(root)),
-			_guard(name="venv", run=lambda: _check_venv(root)),
-			_guard(name="node modules", run=lambda: _check_node_modules(root)),
 		]
 		dependency_py_module.manage(dependency_py_module.Inspection(root=root, environ=env, checks=checks))
 		names.update(item["name"] for item in checks)

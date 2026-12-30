@@ -4,9 +4,9 @@ The TypeScript each `@Ts File` is written in.
 
 ---
 
-## Depends On
+## Introduces `@Ts` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@Ts - Provides a Heading Hook - Introduces Ts Dependencies`
 
 ### Npm Packages
 

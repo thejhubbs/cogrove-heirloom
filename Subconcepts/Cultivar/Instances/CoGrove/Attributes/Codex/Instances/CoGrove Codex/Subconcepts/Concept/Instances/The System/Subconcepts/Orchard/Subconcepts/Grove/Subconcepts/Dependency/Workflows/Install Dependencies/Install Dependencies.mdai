@@ -22,7 +22,7 @@ The locks belong to the working folder. Closing the files releases them, even if
 
 ## Choosing Versions
 
-The ranges under `@Dependency - Provides a Heading Hook - Depends On` tell the author which versions to try. The lockfiles tell every `@Grove` which versions the author chose.
+The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` tell the author which versions to try. The lockfiles tell every `@Grove` which versions the author chose.
 
 Save the declarations. Run `pycli install_dependencies_py_script --resolve python` for `requirements.lock`, `--resolve npm` for `package.json` and `package-lock.json`, or `--resolve both` for all three. Resolution takes place in a temporary folder. pip starts with an empty environment. npm starts with the committed lock when there is one, so a change to one requirement can keep the other choices. The declarations come from the saved shared files and the current commit of `@Artifact History`. The program making the choice still runs from its commit.
 
@@ -34,7 +34,7 @@ Resolution leaves the working installation alone. It refuses to replace a draft 
 
 ## Lockfile
 
-`requirements.lock` starts with `# declared:` and the sorted pip names and ranges from `@Dependency - Python Packages`. The rest comes from `pip freeze` in a fresh environment. Each line names one package at one exact version, including the packages those declarations need in turn.
+`requirements.lock` starts with `# declared:` and the sorted pip names and ranges from `@Py - Python Packages`. The rest comes from `pip freeze` in a fresh environment. Each line names one package at one exact version, including the packages those declarations need in turn.
 
 The install and `@Check a Grove` read that file from the commit of this call. A missing lock, a changed range or a missing direct choice needs the author. If a chosen version is unavailable, the install stops and keeps the choice.
 
@@ -70,9 +70,9 @@ Once `@Version Control` can reach each `@Work Grove` again, rebuild each environ
 
 ## Before Writing
 
-Read the package declarations and the groups under `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` separately in one scan. Report failures together and stop before writing if any read fails. Python package users read Python packages. npm package users also need the minimums for Node and npm.
+Ask each provider through `@Dependency - Provides a Heading Hook - Manages Dependencies` to prepare its repairs in one scan. Check for sections still addressed to the previous hooks. Each provider names the shared files that its repair would change. Report failures together and stop before writing if any read fails. Python package users read Python packages. npm package users also need the minimums for Node and npm.
 
-Ask `@Version Control` which ignore files differ. In an author's `@Grove`, stop if a repair would replace an uncommitted change. Otherwise let `@Version Control Py Module Wrapper - write_ignore_files` refresh and verify the files that differ. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
+Check every shared file again after preparing the packages and waiting for other users. In an author’s `@Grove`, stop if a repair would replace an uncommitted change. Ask `@Version Control` which ignore files differ. Let `@Version Control Py Module Wrapper - write_ignore_files` refresh and verify the files that differ. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
 
 An update may leave a local exclusion addressed to an earlier provider. Before replacing either file, stop and name each such consumer. Move its lines to `@MachineAI - Version Control`.
 
@@ -106,7 +106,7 @@ npm runs with `--engine-strict`, so a node or npm below `engines` stops the inst
 
 ## Node Packages
 
-`package.json` at the `@Grove` `@Folder - Root` holds every `@Dependency - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
+`package.json` at the `@Grove` `@Folder - Root` holds every `@Ts - Npm Packages`, with each package under `devDependencies`. The name in `package.json` is always `grove`, so the lockfile npm writes from it is the same in a `@Folder` of any name. `package.json` is written the way npm writes it, since npm writes `package-lock.json` with the indent and line ending it finds in `package.json`.
 
 The install and `@Check a Grove` give npm temporary copies of this commit's `package.json` and `package-lock.json`. npm checks the ranges. For `npm ls`, the temporary folder also holds the installed `package.json` files at their own paths, including nested copies. Both calls compare the version at each path with its lock. A tool cache or the hidden lock inside `node_modules` has no say in the result. npm can leave out optional packages for another `@Operating System`.
 

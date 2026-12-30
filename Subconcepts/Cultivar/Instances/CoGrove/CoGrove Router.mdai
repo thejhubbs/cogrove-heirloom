@@ -58,7 +58,7 @@ Checking out or merging a contributor's `@Version Control Forge - Pull Request` 
 
 ## Installing a Package
 
-Declare each required package on the file that needs it under `@Dependency - Provides a Heading Hook - Depends On`. Follow `@Install Dependencies - Choosing Versions` to resolve the saved requirements, review the versions and commit them together. Then run `@Install Dependencies` and `@Check a Grove`. Declare a required `@Command`, connector or `@IDE` extension under the same hook.
+Declare each requirement on the file that needs it as `@Dependency - Declaring a Requirement` describes. Follow `@Install Dependencies - Choosing Versions` to resolve saved package requests, review the choices and commit them together. Then run `@Install Dependencies` and `@Check a Grove`.
 
 ---
 

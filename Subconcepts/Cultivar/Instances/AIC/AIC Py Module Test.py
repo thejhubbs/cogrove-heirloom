@@ -35,6 +35,7 @@ def test_an_unreadable_request_stops_installation_without_contacting_a_service(t
 	)
 	request = dependency.Installation(root=tmp_path, folder=tmp_path, heirloom=False)
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": "AIC"}])
+	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
 	dependency.manage(request)
 	assert "Source.mdai" in request.problems[0]
 	assert not request.repairs

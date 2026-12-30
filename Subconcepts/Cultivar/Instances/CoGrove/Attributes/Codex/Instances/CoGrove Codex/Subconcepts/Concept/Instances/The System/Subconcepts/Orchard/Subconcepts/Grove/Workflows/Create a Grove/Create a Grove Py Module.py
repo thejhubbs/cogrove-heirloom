@@ -7,7 +7,7 @@ from pathlib import Path
 
 import py_bootstrap
 
-import install_dependencies_py_module
+import py_py_module
 import orchard_py_module
 import py_cli_py_module
 import py_lib_py_module
@@ -140,7 +140,7 @@ def _base_python(source: Path) -> Path:
 	# `.venv` is created with the interpreter running the install, and it
 	# has to be one outside any venv so the new folder's pyvenv.cfg points
 	# at a real installation.
-	found = install_dependencies_py_module.base_python(source)
+	found = py_py_module.base_python(source)
 	if found is not None:
 		return found
 	base = getattr(sys, "_base_executable", None) or sys.executable

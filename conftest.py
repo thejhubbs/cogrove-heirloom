@@ -133,7 +133,6 @@ def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
 	# staged with no environment of its own can use them too.
 	import install_dependencies_py_module as deps
 
-	monkeypatch.setattr(deps, "collect_declarations", lambda root, **kwargs: deps.Declarations())
 	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
 
 

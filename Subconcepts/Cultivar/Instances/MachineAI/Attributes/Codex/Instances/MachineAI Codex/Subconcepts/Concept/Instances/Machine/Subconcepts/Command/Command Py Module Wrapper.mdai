@@ -111,3 +111,44 @@ Path
 #### Type
 
 tuple[str, str]
+
+---
+
+## minimums
+
+Give the highest declared minimum for each requested program that has one. A bad minimum for any of those programs stops the read.
+
+### Use
+
+```
+minimums(
+	<root>,
+	names=<names>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### names
+
+##### Required
+
+##### Type
+
+tuple[str, ...]
+
+### Returns
+
+#### Type
+
+dict[str, tuple[int, ...]]

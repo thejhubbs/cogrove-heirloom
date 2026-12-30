@@ -126,9 +126,9 @@ An `@Mdai File` that holds one of each thing the `### Manifest` colors, so a cha
 
 ---
 
-## Depends On
+## Introduces `@Ts` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@Ts - Provides a Heading Hook - Introduces Ts Dependencies`
 
 ### Npm Packages
 

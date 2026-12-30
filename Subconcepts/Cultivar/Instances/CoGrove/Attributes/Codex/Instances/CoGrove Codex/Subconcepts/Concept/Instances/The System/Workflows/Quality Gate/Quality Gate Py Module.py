@@ -20,6 +20,8 @@ import py_bootstrap
 import artifact_history_py_module
 import heading_hook_py_module
 import install_dependencies_py_module
+import py_py_module
+import ts_py_module
 import py_lib_py_module
 import system_probe_py_module
 import version_control_py_module
@@ -185,7 +187,7 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 			try:
 				using.enter_context(deps.using_packages(packages=packages))
 			except (OSError, RuntimeError, ValueError) as exc:
-				path = deps.LOCKFILE_NAME if packages == "python" else deps.NODE_LOCKFILE_NAME
+				path = py_py_module.LOCKFILE_NAME if packages == "python" else ts_py_module.NODE_LOCKFILE_NAME
 				unavailable[packages] = Finding(path=path, code="packages-unavailable", message=str(exc))
 
 	results: list[dict] = []

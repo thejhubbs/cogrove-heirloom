@@ -76,7 +76,7 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 	verified: list[str] = []
 	ran: list[str] = []
 
-	def verify(root, *, packages, declarations) -> None:
+	def verify(root, *, packages) -> None:
 		assert root == test_grove
 		verified.append(packages)
 		if packages == "npm":
@@ -85,7 +85,6 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 	def check(name: str, *, packages: tuple[str, ...] = ()) -> Check:
 		return Check(name=name, tier="fast", run=lambda files: ran.append(name) or [], packages=packages)
 
-	monkeypatch.setattr(deps, "collect_declarations", lambda root, **kwargs: deps.Declarations())
 	monkeypatch.setattr(deps, "verify_packages", verify)
 	_gates(monkeypatch, gates={_SHELF: _offering(
 		check("build", packages=("npm",)), check("tests", packages=("python", "npm")),
@@ -103,7 +102,6 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 # A test may import another package after it starts.
 def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "collect_declarations", lambda root, **kwargs: deps.Declarations())
 	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
 	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
 

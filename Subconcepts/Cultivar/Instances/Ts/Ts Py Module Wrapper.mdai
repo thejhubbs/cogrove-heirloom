@@ -1,0 +1,184 @@
+# Ts Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import ts_py_module
+```
+
+---
+
+## NODE_PACKAGE_FILE_NAME
+
+`package.json`, which `resolve_packages` writes at the `@Grove` `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
+## NODE_LOCKFILE_NAME
+
+`package-lock.json`, the lockfile npm resolves from `package.json` at the `@Grove` `@Folder - Root`.
+
+### Type
+
+str
+
+---
+
+## declared_packages
+
+Read `@Ts - Npm Packages`. Keep each valid npm name with its range and declaring path.
+
+### Use
+
+```
+declared_packages(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Requirement]
+
+---
+
+## npm_ranges
+
+Give the range for each npm package. Refuse conflicting ranges with the paths that requested them.
+
+### Use
+
+```
+npm_ranges(
+	<declarations>
+)
+```
+
+### Arguments Table
+
+#### declarations
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[dependency_py_module.Requirement]
+
+### Returns
+
+#### Type
+
+dict[str, str]
+
+---
+
+## resolve_packages
+
+Read the declarations in the current scan. Prepare and check the npm manifest and lock in a temporary folder for `@Install Dependencies - Choosing Versions`.
+
+### Use
+
+```
+resolve_packages(
+	<folder>,
+	source=<source>
+)
+```
+
+### Arguments Table
+
+#### folder
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### source
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+---
+
+## verify_packages
+
+Check the manifest, lock and installed tree against the package ranges and the Node and npm minimums.
+
+### Use
+
+```
+verify_packages(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Raises
+
+`@Install Dependencies Py Module Wrapper - InstallDependenciesError` for an unusable installation. `ValueError` for an unreadable declaration.
+
+---
+
+## manage_dependencies
+
+Inspect the installed npm tree. On installation prepare the Node minimum, the TypeScript path map and the packages from the committed choices.
+
+### Use
+
+```
+manage_dependencies(
+	<request>
+)
+```
+
+### Arguments Table
+
+#### request
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dependency_py_module.Inspection | dependency_py_module.Installation

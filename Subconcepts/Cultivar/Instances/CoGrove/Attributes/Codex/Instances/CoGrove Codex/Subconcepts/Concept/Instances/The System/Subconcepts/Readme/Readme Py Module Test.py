@@ -84,7 +84,7 @@ def test_the_setup_list_reads_commands_and_extensions_even_with_a_bad_package(te
 	step = folder / "Bakery.mdai"
 	folder.mkdir()
 	step.write_text(
-		"# Bakery\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"# Bakery\n\n---\n\n## Introduces `@Py` Dependencies\n\n`@Py - Provides a Heading Hook - Introduces Py Dependencies`\n\n"
 		"### Python Packages\n\n#### flour\n\nwrong\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
 		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n### IDE Extensions\n\n#### bakery.proofing\n"
 	)

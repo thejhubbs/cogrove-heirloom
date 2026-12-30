@@ -133,3 +133,7 @@ def check_commands(root: Path) -> tuple[str, str]:
 			f"Install missing requirements {_SYSTEM_CLEARS}"
 		)
 	return "ok", ", ".join(found)
+
+
+def minimums(root: Path, *, names: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
+	return {item.name: item.floor for item in declared_commands(root, names=names) if item.floor}

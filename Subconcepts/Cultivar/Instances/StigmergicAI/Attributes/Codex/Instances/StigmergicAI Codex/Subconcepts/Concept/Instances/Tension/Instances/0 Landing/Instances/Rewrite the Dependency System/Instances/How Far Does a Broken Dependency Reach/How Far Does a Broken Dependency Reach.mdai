@@ -99,7 +99,7 @@ The repeat kept the package verifications and the new ignore check real. It coun
 
 `@Ts Language` asks for TypeScript, Node and npm under one Depends On. At `e5d634a0` changing the TypeScript range to `wrong` stopped all eight shared command lookups. The name `type script` also stopped the connector and editor checks.
 
-At `0581196f`, `@Dependency Py Module Wrapper - requirements_in` recognizes the H3 before reading the names and values below it. The command check asks for Commands. `@Readme` asks for Commands and IDE Extensions together. The installer still asks for all kinds. The declarations and their hook stayed in place.
+At `0581196f`, the former `requirements_in` reader recognizes the H3 before reading the names and values below it. The command check asks for Commands. `@Readme` asks for Commands and IDE Extensions together. The installer still asks for all kinds. The declarations and their hook stayed in place.
 
 ### The real checks in a disposable copy
 

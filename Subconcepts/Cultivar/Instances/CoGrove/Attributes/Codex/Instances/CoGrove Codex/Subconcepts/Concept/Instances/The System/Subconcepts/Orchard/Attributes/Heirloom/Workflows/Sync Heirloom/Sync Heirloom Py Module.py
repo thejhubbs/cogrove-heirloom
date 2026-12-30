@@ -5,6 +5,8 @@ from pathlib import Path
 import py_bootstrap
 import create_a_grove_py_module
 import install_dependencies_py_module
+import py_py_module
+import ts_py_module
 import install_what_arrived_py_module
 import orchard_py_module
 import py_lib_py_module
@@ -80,7 +82,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	before = _check(run_in_grove, root=root)
 	changed = version_control_py_module.changed_paths(old=head, new=remote)
 	deps = install_dependencies_py_module
-	packages = {deps.LOCKFILE_NAME, deps.NODE_PACKAGE_FILE_NAME, deps.NODE_LOCKFILE_NAME}
+	packages = {py_py_module.LOCKFILE_NAME, ts_py_module.NODE_PACKAGE_FILE_NAME, ts_py_module.NODE_LOCKFILE_NAME}
 	# A request can choose the arriving commit as soon as the branch moves.
 	# From then on each new caller checks the installation against that commit.
 	try:

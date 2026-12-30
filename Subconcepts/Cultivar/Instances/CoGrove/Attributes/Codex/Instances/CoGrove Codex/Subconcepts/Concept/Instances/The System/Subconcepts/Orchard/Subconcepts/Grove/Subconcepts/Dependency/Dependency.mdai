@@ -24,22 +24,14 @@ For installation the same call receives `@Dependency Py Module Wrapper - Install
 
 A failed collection or response fails the inspection. Each independent check still runs. Inspection works before installation and leaves the copy untouched.
 
-### Depends On
-
-On the file that needs something, give each kind below an H3 and each name under it an H4. Use the names below for the kinds. Leave out kinds with no entries.
-
-Collect every section before combining requirements. A reader can ask for one or more kinds. Once a reader recognizes an H3, it reads the entries under it only if it needs that kind. An invalid package name or range leaves the `@Command`s beside it available to check. An unknown H3 could hide a requested kind and fails the read.
-
-`@Install Dependencies` needs every kind before it writes anything. An incomplete read stops the install. Report each faulty file. A failed search names the `@Heading Hook`.
-
 ---
 
-## Python Packages
+## Declaring a Requirement
 
-Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Write a range such as `>=6.2.2,<7` as the `@Mdai Heading - Body - Text` or leave it empty for any version. All ranges hold together. An exact version belongs in the lockfile.
+On the file that needs something, use one H2 named `Introduces <Name> Dependencies` per provider. The first line names its `@Heading Hook`. For example, `@Ts Language` uses `@Ts Language - Introduces Ts Dependencies` for packages and `@Ts Language - Introduces MachineAI Dependencies` for commands and ignore rules.
 
----
+The provider gives the groups it accepts. Each gets an H3, and each entry under it gets an H4. Leave out groups with no entries. The provider decides what each name and body mean, how to combine requests and which checks or repairs they need.
 
-## Npm Packages
+`@CoGrove Gate` and inspection report disconnected requests and providers. Move each live `Depends On` section to its providers and each old exclusion to `@MachineAI - Version Control`. Keep the request on its original file. Fenced examples ask for nothing.
 
-Use the npm name, including the scope where it has one. Write a range such as `^9.22.0` or leave the body empty for any version. `@Install Dependencies` refuses two different ranges for the same name and names each file.
+Read a recognized group only when the work needs it. An unknown H3 could hide a requested group and fails the read. A failed search names the `@Heading Hook`. Name each file that could not be read.
