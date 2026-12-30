@@ -60,6 +60,8 @@ In an in-memory trial, pip accepted the installed versions with either set of re
 
 `@Install Dependencies - Choosing Versions` takes declarations from both histories. An extra npm requirement can change the shared `package.json`. A higher Python minimum under `@Install Dependencies - Floors` can change `.python-version` and `pyproject.toml` even when the packages stay the same.
 
+At `b90db636` we repeated the two readings on one installed copy with a test `@Artifact` and without it. Only `venv` changed. It named the extra declaration and the lock whose set no longer matched. Removing the declaration restored all twelve answers without reinstalling anything. The provider change preserves the choice above.
+
 We invented the extra Uvicorn requirement to test the lock. What work would actually need a private package requirement? Could the shared file that uses the package declare it, leaving the `@Artifact` to choose whether to use the feature?
 
 ---
@@ -72,7 +74,7 @@ Try the first real case in two copies of one commit. Give only one copy the `@Ar
 
 If the shared declaration suffices, how would an author who tried to put it on an `@Artifact` learn where it belongs?
 
-If the requirement needs to stay private, can both copies pass `Check a Grove` with the same shared files? Would checking the versions already installed suffice?
+If the requirement needs to stay private, can both copies pass `@Dependency - Inspection` with the same shared files? Would checking the versions already installed suffice?
 
 A `@Grove` has one `.venv` and one `node_modules/`. If one copy needs an extra package or a conflicting version, can the work that needs it run separately? What would a second installation with the same `@Artifact History` have to reproduce?
 

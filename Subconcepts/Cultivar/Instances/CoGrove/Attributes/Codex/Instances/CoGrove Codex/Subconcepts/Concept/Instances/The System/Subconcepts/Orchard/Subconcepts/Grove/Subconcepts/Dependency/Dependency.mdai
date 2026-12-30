@@ -38,6 +38,25 @@ Read a recognized group only when the work needs it. An unknown H3 could hide a 
 
 ---
 
+## Moving Earlier Declarations
+
+An update can bring a new provider while a local `@Artifact` still names an old hook. Run `pycli install_dependencies_py_script --check` to find each file. Keep the choices and any other text in that file. Where one `Depends On` section named several providers, split its groups by provider. Use the H2 and first line shown under `## Declaring a Requirement`.
+
+| Earlier request | Where the request goes |
+| --- | --- |
+| `Uses` on a `@Cultivar` | `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`, one H4 per peer under Cultivars |
+| Commands and IDE Extensions | `@MachineAI - Commands` and `@MachineAI - IDE Extensions` together |
+| Keeps Files Out of Version Control | `@MachineAI - Version Control`, in that same section |
+| Python Packages | `@Py - Python Packages` |
+| Npm Packages | `@Ts - Npm Packages` |
+| Connectors | `@AIC - Connectors` |
+
+For a harness, change the heading and hook reference and keep the requested programs, extensions and other preferences. Keep a connector's source and account details in place. For generated `@Operating System` files run `pycli operating_system_py_script` on that machine. `@Install What Arrived` does this before installing.
+
+Use `@Commit a Writeset` for the files you changed. A setting takes effect under `@Artifact History - When a Change Takes Effect`. In a `@Work Grove`, see `@Artifact History - The Primary Folder Alone` and `@Plant a Work Grove Py Script Wrapper - Arguments Table - refresh-artifacts`. Inspect again. If the update had to stop, retry `pycli install_what_arrived_py_script` without options.
+
+---
+
 ## Inspection
 
 Use `pycli install_dependencies_py_script --check` to ask each provider what this copy can do. Before installation use `@Py CLI - Before Installation`. The check reads one commit and one snapshot of `@Artifact History`. It needs Git and Python and can report on a missing or incomplete installation.

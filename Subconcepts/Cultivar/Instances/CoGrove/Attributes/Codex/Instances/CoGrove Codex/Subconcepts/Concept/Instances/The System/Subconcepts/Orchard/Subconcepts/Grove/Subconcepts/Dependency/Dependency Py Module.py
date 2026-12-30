@@ -121,7 +121,10 @@ def declaration_problems() -> list[tuple[str, int, str]]:
 					" - provides a heading hook - depends on`",
 					" - provides a heading hook - keeps files out of version control`",
 				)):
-					problems.append((path, section.line, f"Move {title} to Introduces <Cultivar> Dependencies before installing"))
+					problems.append((
+						path, section.line,
+						f"Move {title} to Introduces <Cultivar> Dependencies before installing. See `@Dependency - Moving Earlier Declarations`",
+					))
 					continue
 				match = _INTRODUCES.fullmatch(title)
 				if match:

@@ -60,6 +60,8 @@ The owner can now see the requirement. Which checks or other shared work would f
 
 ## Checks
 
+At `5eb6bc92`, `@Dependency Py Module Test` hides Caddy from an installation with no site configured. The commands check still names the file that asks for it, even with an unreadable npm minimum in a second file. Choosing when to enable a site has no effect on this shared requirement at Alpha.
+
 Start on `@Ubuntu OS` without Caddy or a running service. Leave hosting for later and compare the installation verdict, actual service state and what the owner was told. Repeat outside an `@Orchard`.
 
 Then choose `localhost`, complete `@Install a GroveHost Machine Entry Point Skill` and verify the directory. Can a later `@Grove` use that entry point? Does a missing tool still produce a finding when the work needs it?

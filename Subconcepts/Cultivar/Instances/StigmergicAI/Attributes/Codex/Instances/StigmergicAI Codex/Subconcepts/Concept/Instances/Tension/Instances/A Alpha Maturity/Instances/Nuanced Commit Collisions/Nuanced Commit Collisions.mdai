@@ -28,7 +28,6 @@ At `@Grove Maturity - Pre-Alpha` the `@Heirloom` was the only `@Grove` in use he
 
 - In `#### 1a. Feedback Before a Commit`, does waiting for a commit hold up an author?
 - In `#### 1b. Committing a Repair`, how would an author commit a fix if the command itself broke?
-- Check `### 4d. A Python Minimum That Names a Patch` when a declaration needs one.
 - Try `### 7a. A Job Started by the Operating System` on `@Mac OS`.
 
 Reconsider the cost of waiting if a draft directs ordinary work, a call changes versions midway or a new call misses a commit in its copy. Look also for an author's choice we cannot recover, a job that cannot wait or a collision that regularly takes an `@Agent` away from the work.
@@ -97,7 +96,9 @@ At `89adf11a` we copied `GroveDb Data.mdai` into `Drafts/GroveDb Data/` beside i
 
 ### 3d. Advice From a Draft
 
-At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. `Check a Grove` now recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
+At `26a44ce7` a stand-in for the editor reported no extensions. We changed only `name` in the `package.json` of `@CoGrove IDE Extension`. `@IDE Extension Management Py Module` read the draft. The former `Check a Grove` workflow recommended the Marketplace for an extension distributed only here. Restoring the name brought back `@Install a CoGrove IDE Extension`.
+
+`@IDE Extension Management - Checking Requirements` now reads that name from the commit. In `@IDE Extension Management Py Module Test`, a saved rename leaves the advice unchanged.
 
 ### 4a. A Requirement the Author Withdrew
 
@@ -119,17 +120,19 @@ At `63bf6684` we gave `@Install What Arrived Py Module` a successful merge resul
 
 At `bbf59f65` we saved `3.14.4` in all the places required by `@Install Dependencies - Floors`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
 
-`@Rewrite the Dependency System` took up the two ignore files in `969e8589`. `@Install Dependencies - Before Writing` now checks for drafts before asking `@Version Control` to replace either file. Tests cover a draft already present and one saved during the package checks. The cases for `.python-version`, `.nvmrc` and the meaning of `left_changed` remain open.
+`@Rewrite the Dependency System` took up the two ignore files in `969e8589`. `@Install Dependencies - Before Writing` now checks for drafts before asking `@Version Control` to replace either file. Tests cover a draft already present and one saved during the package checks. At `1087cff0` the same protection covers `.python-version`, `.nvmrc` and the Python minimum in `pyproject.toml`. A staged choice is safe even if the saved file matches the commit. `@Install Dependencies Py Module Test` tries those cases. The meaning of `left_changed` remains open.
 
 ### 4d. A Python Minimum That Names a Patch
 
-We simulated a minimum of `3.14.3`. Under `@MachineAI - Commands`, Python `3.14.1` fell short. The `below_the_floor` check in `py_entry.py` compared only the first two numbers and let it run. At `8e364b57` the minimum is `3.14`. When a declaration first needs a particular patch, can both checks agree on which Python may run the commit?
+We simulated a minimum of `3.14.3`. Under `@MachineAI - Commands`, Python `3.14.1` fell short. The `below_the_floor` check in `py_entry.py` compared only the first two numbers and let it run. At `8e364b57` the minimum is `3.14`. In `@Py CLI Py Module Test` and `@Command Py Module Test` both checks now refuse `3.14.1` for this requirement. The launcher accepts `3.14.3` and `3.15.0`.
 
 ### 5a. A Retry That Fails Again
 
 When `@Sync Heirloom` advanced from `5ea81142` to `11f5104b`, the earlier caller passed `--cultivars` to a new installer that expected `--concepts`. Under `@Install What Arrived - One Owner`, `@Bring Staging In`, `@Sync a Grove` and `@Sync Heirloom` now report what changed and start one call without options in the updated folder. The new commit chooses the steps and arguments. What if the commit changes again during that call?
 
 At `05996fbe` we ran `pycli install_what_arrived_py_script`. During installation we committed a rename of `--concepts` to `--participants` in both the caller and the step it starts. The earlier caller sent the old option to the new step. `@Install What Arrived` exited with zero, reported `ok` as false and suggested the rejected option again. The full call without options worked before and after the change.
+
+`@Plant a Work Grove` now also asks the target commit to choose its steps. Before and after `b8f46a5f`, the check uses different commands. In both directions the earlier and later installers returned all twelve checks, including after a simulated package failure. If a commit changes again during installation, `@Install What Arrived` now gives the full call without options as the retry. The steps still say which calls failed.
 
 ### 5b. A Daily Job That Has Had Its Turn
 
