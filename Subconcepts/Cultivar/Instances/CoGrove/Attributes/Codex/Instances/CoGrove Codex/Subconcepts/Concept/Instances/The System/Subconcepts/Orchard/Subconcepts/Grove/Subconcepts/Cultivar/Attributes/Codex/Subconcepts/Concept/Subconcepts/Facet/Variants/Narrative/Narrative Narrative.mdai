@@ -42,6 +42,8 @@ A simple story, told intuitively, has become the seed of the `@Concept`.
 
 ### Exposes the Design
 
-Anyone Kay knows can read the `@Narrative`, see the full intent, and give their input. They can pick up the story and use their judgement to tell what should be expected of it.
+Kay wants a second opinion. Her sister knows next to nothing about her business, so Kay figures she'll have some explaining to do. She sends her the `@Narrative` ahead of time.
+
+By the time Kay calls to explain what she's trying to accomplish, her sister's already thought of a constructive question to ask.
 
 An `@Agent` can use `@Review a Concept` to judge the gaps in its implementation.
