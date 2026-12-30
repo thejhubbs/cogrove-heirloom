@@ -63,7 +63,7 @@ def test_the_absent_mill_reaches_the_inspection_through_both_hooks(bakery):
 	del bakery[_MILL]
 	request = dependency_py_module.Inspection(root=py_bootstrap.GROVE_FOLDER_ROOT, environ={})
 	with heading_hook_py_module.one_scan(shared_files=bakery, include_artifacts=False):
-		dependency_py_module.inspect_providers(request)
+		dependency_py_module.manage(request)
 	assert len(request.checks) == 1
 	check = request.checks[0]
 	assert (check["name"], check["status"]) == ("cultivars", "fail")

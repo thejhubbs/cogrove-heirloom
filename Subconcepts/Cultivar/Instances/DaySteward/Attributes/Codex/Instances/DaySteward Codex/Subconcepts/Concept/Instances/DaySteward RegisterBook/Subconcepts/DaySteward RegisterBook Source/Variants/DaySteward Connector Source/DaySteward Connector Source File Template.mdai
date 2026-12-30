@@ -29,9 +29,9 @@ Create one `@Artifact` per source. Keep either Account or Connector as described
 
 ---
 
-## Depends On
+## Introduces `@AIC` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@AIC - Provides a Heading Hook - Introduces AIC Dependencies`
 
 ### Connectors
 

@@ -1,0 +1,67 @@
+# AIC Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import aic_py_module
+```
+
+---
+
+## declared_connectors
+
+Read `@AIC - Connectors`. Give each name with every file that requests it, keeping the first spelling.
+
+### Use
+
+```
+declared_connectors(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+dict[str, list[str]]
+
+---
+
+## manage_dependencies
+
+Ask the harness chosen for unattended work about the services this copy requires. With no declarations leave the harness alone. Installation validates the service names without connecting an account.
+
+### Use
+
+```
+manage_dependencies(
+	<request>
+)
+```
+
+### Arguments Table
+
+#### request
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dependency_py_module.Inspection | dependency_py_module.Installation

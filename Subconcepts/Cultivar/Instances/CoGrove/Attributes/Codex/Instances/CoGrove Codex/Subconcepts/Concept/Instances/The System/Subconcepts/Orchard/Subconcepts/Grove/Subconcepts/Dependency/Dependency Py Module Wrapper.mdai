@@ -60,14 +60,50 @@ str
 
 ---
 
-## inspect_providers
+## Repair
 
-Run `@Dependency - Provides a Heading Hook - Manages Dependencies` in the current scan. Any provider that cannot answer adds a failure alongside the checks that ran.
+Return one repair from `@Dependency Py Module Wrapper - Installation - prepare`. `apply` receives an `ExitStack` for changes that must be undone on failure and gives the fields to report. Optional `shared` lists the shared files the repair would change. Optional `stage` prepares work in the temporary folder. Set `changes_packages` when the repair needs exclusive use of the installed packages.
+
+---
+
+## Installation
+
+One installation has a `root`, its committed `source`, a temporary `folder` and an `heirloom` flag. Collect `repairs` and `problems` from all providers before applying anything. Set `restart` when this interpreter cannot safely complete the work.
+
+### prepare
+
+Read one independent set of declarations and prepare any repair. Collect any exception as a problem and leave the other reads free to run.
+
+#### Use
+
+```
+<installation>.prepare(
+	<read>
+)
+```
+
+#### Arguments Table
+
+##### read
+
+###### Positional
+
+###### Required
+
+###### Type
+
+Callable[[], Repair | None]
+
+---
+
+## manage
+
+Ask each `@Cultivar` that answers `@Dependency - Provides a Heading Hook - Manages Dependencies` to inspect its requirements or prepare its repairs. A failed answer joins the report.
 
 ### Use
 
 ```
-inspect_providers(
+manage(
 	<request>
 )
 ```
@@ -82,7 +118,7 @@ inspect_providers(
 
 ##### Type
 
-Inspection
+Inspection | Installation
 
 ---
 
@@ -310,47 +346,6 @@ list[Requirement]
 ### Raises
 
 `ValueError` from `## read_declarations` naming the failed search or each faulty file.
-
----
-
-## declared_names
-
-Ask `## requirements` for the named kind alone and read its H4 names. Match without case, keep the first spelling and list every declaring path once in the order read. Return the names sorted without case.
-
-### Use
-
-```
-declared_names(
-	<root>,
-	section=<section>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### section
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-dict[str, list[str]]
 
 ---
 

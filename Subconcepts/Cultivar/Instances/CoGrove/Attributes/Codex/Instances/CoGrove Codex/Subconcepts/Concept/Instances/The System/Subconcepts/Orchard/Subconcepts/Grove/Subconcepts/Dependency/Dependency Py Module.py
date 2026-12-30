@@ -1,11 +1,14 @@
 import re
 from collections.abc import Callable, Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 import py_bootstrap
 
 import heading_hook_py_module
+import py_lib_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode
 
@@ -33,7 +36,39 @@ class Inspection:
 		self.checks.append({"name": name, "status": status, "detail": detail})
 
 
-def inspect_providers(request: Inspection) -> None:
+@dataclass(frozen=True, kw_only=True)
+class Repair:
+	apply: Callable[[ExitStack], dict]
+	shared: Callable[[], list[str]] | None = None
+	stage: Callable[[], None] | None = None
+	changes_packages: bool = False
+
+
+@dataclass(kw_only=True)
+class Installation:
+	root: Path
+	folder: Path
+	heirloom: bool
+	repairs: list[Repair] = field(default_factory=list)
+	problems: list[str] = field(default_factory=list)
+	restart: bool = False
+
+	@cached_property
+	def source(self) -> py_lib_py_module.CommittedFiles:
+		return py_lib_py_module.CommittedFiles(root=self.root)
+
+	def prepare(self, read: Callable[[], Repair | None]) -> None:
+		try:
+			repair = read()
+			if repair is not None:
+				if not isinstance(repair, Repair):
+					raise TypeError("Expected a Repair or None")
+				self.repairs.append(repair)
+		except Exception as exc:
+			self.problems.append(str(exc) or type(exc).__name__)
+
+
+def manage(request: Inspection | Installation) -> None:
 	def respond(section, _):
 		heading_hook_py_module.consumer_module(section).manage_dependencies(request)
 		return []
@@ -43,11 +78,15 @@ def inspect_providers(request: Inspection) -> None:
 		return {"name": f"{who} requirements", "status": "fail", "detail": response.error}
 
 	hook = heading_hook_py_module.Hook(reference=_MANAGES, respond=respond, on_error="fail")
-	request.checks.extend(hook.gather(report_error=failure))
+	errors = hook.gather(report_error=failure)
+	if isinstance(request, Inspection):
+		request.checks.extend(errors)
+	else:
+		request.problems.extend(f"{error['name']}: {error['detail']}" for error in errors)
 
 
 DEPENDS_ON = "`@Dependency - Provides a Heading Hook - Depends On`"
-_KINDS = ("Python Packages", "Npm Packages", "Connectors")
+_KINDS = ("Python Packages", "Npm Packages")
 _NAMES = {
 	"Python Packages": re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"),
 	"Npm Packages": re.compile(r"(?:@[\w~-][\w.~-]*/)?[A-Za-z0-9~][\w.~-]*"),
@@ -168,7 +207,7 @@ def requirements_in(answer: dict, *, kinds: tuple[str, ...] | None = None) -> li
 	groups = _groups(answer, hook=DEPENDS_ON, kinds=_KINDS, selected=kinds if kinds is not None else _KINDS)
 	found = []
 	for kind, group in groups.items():
-		for item in entries(answer, group=group, names_only=kind == "Connectors"):
+		for item in entries(answer, group=group):
 			if kind in _NAMES and not _NAMES[kind].fullmatch(item.name):
 				raise ValueError(f"{item.path} needs an H4 with a valid name under {kind}, got {item.name!r}")
 			found.append(Requirement(kind=kind, name=item.name, value=item.value, path=item.path, line=item.line))
@@ -183,10 +222,6 @@ def requirements(root: Path, *, kinds: tuple[str, ...] | None = None) -> list[Re
 		)],
 		combine=lambda groups: [item for group in groups for item in group],
 	)
-
-
-def declared_names(root: Path, *, section: str) -> dict[str, list[str]]:
-	return named_paths(requirements(root, kinds=(section,)))
 
 
 def named_paths(items: list[Requirement]) -> dict[str, list[str]]:

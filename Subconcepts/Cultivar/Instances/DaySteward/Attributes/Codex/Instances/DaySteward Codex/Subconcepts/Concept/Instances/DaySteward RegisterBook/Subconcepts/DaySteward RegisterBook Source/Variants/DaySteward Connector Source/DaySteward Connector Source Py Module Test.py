@@ -14,6 +14,7 @@ import coding_agent_harness_py_module
 import concept_py_module
 import daysteward_connector_source_py_module
 import grove_version_control_py_module
+import aic_py_module
 import install_dependencies_py_module
 import daysteward_registerbook_source_py_module
 import sync_a_daysteward_registerbook_source_py_module
@@ -202,8 +203,8 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 	account = add(_ACCOUNT, parent="E Mail", body="## Provider\n\n`@Gmail`\n\n---\n\n## Identity\n\nhome@example.test")
 	original = account.read_bytes()
 	source = (
-		f"## Account\n\n`@{_ACCOUNT}`\n\n---\n\n## Depends On\n\n"
-		"`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		f"## Account\n\n`@{_ACCOUNT}`\n\n---\n\n## Introduces `@AIC` Dependencies\n\n"
+		"`@AIC - Provides a Heading Hook - Introduces AIC Dependencies`\n\n"
 		"### Connectors\n\n#### Gmail\n\n---\n\n## DaySteward Inbox Preferences\n\nOnly arrivals."
 	)
 	first, second = [add(name, parent=_KIND, body=source) for name in (_SOURCE, "Second Inbox")]
@@ -223,7 +224,7 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 	monkeypatch.setattr(connectors, "connectors_address", lambda *, preference: "settings")
 	monkeypatch.setattr(connectors, "connectors_on", lambda *, preference: set())
 	for remaining in ([first, second], [second], []):
-		status, detail = connectors.check_grove(root=test_grove, environ={})
+		status, detail = connectors.check_connectors(aic_py_module.declared_connectors(test_grove))
 		assert status == ("fail" if remaining else "ok")
 		for path in (first, second):
 			assert (path.relative_to(test_grove).as_posix() in detail) == (path in remaining)

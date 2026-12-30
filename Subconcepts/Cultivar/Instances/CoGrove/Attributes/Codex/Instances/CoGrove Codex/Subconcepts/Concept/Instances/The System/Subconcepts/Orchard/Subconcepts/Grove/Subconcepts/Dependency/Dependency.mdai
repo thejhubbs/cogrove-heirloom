@@ -20,6 +20,8 @@ Each `@Cultivar` that manages requirements answers on its `@Promise Facet`. Say 
 
 During inspection `@Dependency` calls `manage_dependencies(request)` on each answering `@Py Module`. The `@Cultivar` collects its own requests and reports each result through `@Dependency Py Module Wrapper - Inspection - check`. Each check keeps a distinct name across releases so `@Sync Heirloom` can recognize a new finding.
 
+For installation the same call receives `@Dependency Py Module Wrapper - Installation`. Read all declarations first. Where changes are needed, supply the repairs to perform once the complete set is known. An incomplete read stops installation before any repair runs.
+
 A failed collection or response fails the inspection. Each independent check still runs. Inspection works before installation and leaves the copy untouched.
 
 ### Depends On
@@ -41,9 +43,3 @@ Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Wr
 ## Npm Packages
 
 Use the npm name, including the scope where it has one. Write a range such as `^9.22.0` or leave the body empty for any version. `@Install Dependencies` refuses two different ranges for the same name and names each file.
-
----
-
-## Connectors
-
-Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. Names compare without case. `@Coding Agent Harness Connector - Checks Its Requirements` asks the harness that runs unattended work.

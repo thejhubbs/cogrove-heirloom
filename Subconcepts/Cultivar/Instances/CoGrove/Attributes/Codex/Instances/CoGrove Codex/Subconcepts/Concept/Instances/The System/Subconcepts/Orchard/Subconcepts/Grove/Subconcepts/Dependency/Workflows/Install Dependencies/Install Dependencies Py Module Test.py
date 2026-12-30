@@ -795,7 +795,7 @@ def test_an_invalid_extension_names_its_declarer_before_the_install_writes(tmp_p
 def test_the_recommendations_are_written_only_when_the_editor_would_change_them(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], ide_extensions=["pub.tool"])
 	names = list(extensions.declared_extensions(tmp_path))
-	recommend = install_dependencies_py_module._recommend
+	recommend = extensions.recommend
 	file = recommend(tmp_path, extension_ids=names)
 	assert file
 	assert (tmp_path / file).is_file()
@@ -803,7 +803,6 @@ def test_the_recommendations_are_written_only_when_the_editor_would_change_them(
 
 
 def test_recommendations_follow_the_artifact_without_changing_the_shared_copy(test_grove: Path) -> None:
-	deps = install_dependencies_py_module
 	path = ide_py_module.recommended_extensions_path()
 	tracked = tuple(version_control_py_module.tracked_paths())
 	assert path not in tracked
@@ -812,7 +811,7 @@ def test_recommendations_follow_the_artifact_without_changing_the_shared_copy(te
 	def refresh() -> set[str]:
 		assert not version_control_py_module.stale_ignore_files(test_grove, expected=version_control_py_module.ignore_files(test_grove))
 		ids = list(extensions.declared_extensions(test_grove))
-		assert deps._recommend(test_grove, extension_ids=ids, tracked=tracked) == path
+		assert extensions.recommend(test_grove, extension_ids=ids) == path
 		assert (test_grove / path).read_text() == ide_py_module.recommended_extensions_text(ids)
 		assert not version_control_py_module.uncommitted_paths()
 		return set(ids)
@@ -873,7 +872,7 @@ def _in_step(root: Path) -> None:
 	install_dependencies_py_module._write_version_files(
 		root, floors=install_dependencies_py_module._floors(declarations)
 	)
-	install_dependencies_py_module._recommend(
+	extensions.recommend(
 		root, extension_ids=list(extensions.declared_extensions(root))
 	)
 

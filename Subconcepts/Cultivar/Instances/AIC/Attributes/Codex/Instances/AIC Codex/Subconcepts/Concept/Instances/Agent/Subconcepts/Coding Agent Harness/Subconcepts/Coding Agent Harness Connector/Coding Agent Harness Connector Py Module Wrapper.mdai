@@ -90,38 +90,29 @@ str
 
 ---
 
-## check_grove
+## check_connectors
 
-Return the status and detail of `connectors` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
-
-Ask the default under `@Coding Agent Harness - Declaration of Use - Default` even from another harness. Give `fail` for each of `@Dependency - Connectors` missing from `## connectors_on`, compared without case. Include each declaring path and `## connectors_address`. Give `warn` where there is no default or the harness cannot answer. With no declaration ask nothing and give `ok`.
+Ask the harness for unattended work which services it has connected. Return `ok` if all are present or none are required, `warn` if the harness cannot answer and `fail` with the declaring paths and settings address if services are missing.
 
 ### Use
 
 ```
-check_grove(
-	root=<root>,
-	environ=<environ>
+check_connectors(
+	<declared>
 )
 ```
 
 ### Arguments Table
 
-#### root
+#### declared
+
+##### Positional
 
 ##### Required
 
 ##### Type
 
-Path
-
-#### environ
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
+dict[str, list[str]]
 
 ### Returns
 

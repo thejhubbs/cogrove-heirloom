@@ -49,7 +49,7 @@ def test_one_consumer_can_report_several_checks_even_if_another_breaks(monkeypat
 	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: SimpleNamespace(
 		manage_dependencies=responders[section["concept"]],
 	))
-	dependency.inspect_providers(request)
+	dependency.manage(request)
 	assert [(row["name"], row["status"]) for row in request.checks] == [
 		("service", "warn"), ("editor", "warn"), ("tools", "ok"), ("Store requirements", "fail"),
 	]
@@ -64,43 +64,24 @@ def test_checks_cannot_replace_each_other():
 	assert len(request.checks) == 1
 
 
-def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch) -> None:
-	_answers(monkeypatch, answers=[
-		("Alpha.mdai", "### connectors\n\n#### gmail"),
-		("Beta.mdai", "### Connectors\n\n#### Gmail\n\n#### Google Docs"),
-		("Notes.mdai", "### Connectors\n\n#### GMAIL\n\n#### Calendar"),
-	])
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	assert dependency.declared_names(root, section="Connectors") == {
-		"Calendar": ["Notes.mdai"],
-		"gmail": ["Alpha.mdai", "Beta.mdai", "Notes.mdai"],
-		"Google Docs": ["Beta.mdai"],
-	}
-	assert dependency.declared_names(root, section="Python Packages") == {}
-
-
 @pytest.mark.parametrize("unrelated", [
-	"### Npm Packages\n\n#### type script",
-	"### Npm Packages\n\n#### ink\n\n#### ink",
-	"### Python Packages\n\n#### --flag",
-	"### Python Packages\n\nprose instead of a package",
-	"### Npm Packages\n\n#### ink\n\n### Npm Packages\n\n#### paper",
+	"### Version Control\n\n#### Ignores\n\nmissing fence",
+	"### IDE Extensions\n\n#### invalid",
+	"### IDE Extensions\n\nprose instead of an entry",
 ])
-def test_a_named_kind_can_be_read_beside_an_invalid_package_group(monkeypatch, unrelated: str) -> None:
-	_answers(monkeypatch, answers=[("Desk.mdai", (
-		f"{unrelated}\n\n### Connectors\n\n#### Calendar"
-	))])
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	assert dependency.declared_names(root, section="Connectors") == {"Calendar": ["Desk.mdai"]}
-	with pytest.raises(dependency.DeclarationError, match="Desk.mdai"):
-		dependency.requirements(root)
+def test_a_named_group_can_be_read_beside_a_broken_one(monkeypatch, unrelated: str) -> None:
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{
+		"path": "Desk.mdai", "mdai_heading": "Introduces MachineAI Dependencies",
+		"answer": f"{unrelated}\n\n### Commands\n\n#### press",
+	}])
+	assert [item.name for item in command_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT)] == ["press"]
 
 
-@pytest.mark.parametrize("kinds", [(), ("Commnds",), ("Connectors", "Missing")])
-def test_an_unknown_request_cannot_look_like_an_empty_group(kinds: tuple[str, ...]) -> None:
-	answer = {"path": "Notes.mdai", "mdai_heading": "Depends On", "answer": "### Commands\n\n#### press"}
-	with pytest.raises(ValueError, match="Choose one or more kinds"):
-		dependency.requirements_in(answer, kinds=kinds)
+def test_an_unknown_group_cannot_look_like_an_empty_group() -> None:
+	with pytest.raises(ValueError, match="Choose one"):
+		dependency.read_group(
+			py_bootstrap.GROVE_FOLDER_ROOT, hook="Example", kinds=("Tools",), kind="Tool", read=lambda *_: [],
+		)
 
 
 @pytest.mark.parametrize("problem", [
@@ -134,7 +115,7 @@ def test_a_malformed_section_names_its_file(monkeypatch, answer: str) -> None:
 def test_a_bad_requirement_in_each_file_reaches_the_reader(monkeypatch) -> None:
 	_answers(monkeypatch, answers=[
 		("Desk.mdai", "### Python Packages"),
-		("Ledger.mdai", "### Connectors\n\n#### Calendar"),
+		("Ledger.mdai", "### Npm Packages\n\n#### calendar"),
 		("Shelves.mdai", "### Unrecognized"),
 	])
 	with pytest.raises(ValueError) as raised:

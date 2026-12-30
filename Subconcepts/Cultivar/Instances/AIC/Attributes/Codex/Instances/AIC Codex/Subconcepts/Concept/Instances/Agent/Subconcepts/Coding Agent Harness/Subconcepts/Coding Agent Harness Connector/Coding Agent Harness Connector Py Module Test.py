@@ -6,6 +6,9 @@ from pathlib import Path
 
 import pytest
 
+import aic_py_module
+import dependency_py_module
+
 import coding_agent_harness_connector_py_module as connector
 import coding_agent_harness_py_module as harness
 from mdai_file_py_module import MdaiFile
@@ -112,7 +115,11 @@ def test_only_the_default_connection_serves_the_schedule(tmp_path: Path, monkeyp
 	monkeypatch.setattr(connector, "instance_path", lambda: Path("Claude Code Harness.mdai"))
 	monkeypatch.setattr(connector, "connectors_on", lambda *, preference: {"Gmail"} if preference == on else set())
 	monkeypatch.setattr(connector, "connectors_address", lambda *, preference: f"{preference} settings")
-	status, detail = connector.check_grove(root=tmp_path, environ=env)
+	request = dependency_py_module.Inspection(root=tmp_path, environ=env)
+	aic_py_module.manage_dependencies(request)
+	check, = request.checks
+	assert check["name"] == "connectors"
+	status, detail = check["status"], check["detail"]
 	if on == "Claude Code Harness":
 		assert status == "ok"
 	else:
@@ -124,32 +131,32 @@ def test_without_a_default_the_check_warns_only_if_a_source_needs_it(tmp_path: P
 	def missing():
 		raise harness.CodingAgentHarnessError("Add ## Default")
 	monkeypatch.setattr(connector, "instance_path", missing)
-	assert connector.check_grove(root=tmp_path, environ={})[0] == "ok"
+	assert connector.check_connectors(aic_py_module.declared_connectors(tmp_path))[0] == "ok"
 	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
-	status, detail = connector.check_grove(root=tmp_path, environ={})
+	status, detail = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
 	assert status == "warn" and "Default" in detail
 
 
 def test_connectors_fail_for_each_missing_connection(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = connector.check_grove(root=tmp_path, environ={})
-	assert result[1] == "nothing declared under `@Dependency - Connectors`"
+	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
+	assert result[1] == "nothing declared under `@AIC - Connectors`"
 	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail", "Google Calendar", "Google Docs"])
 	_connectors_on(monkeypatch=monkeypatch, on={"GMAIL", "Google Calendar"})
-	result = connector.check_grove(root=tmp_path, environ={})
+	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
 	assert result == (
 		"fail",
 		f"not turned on and connected in Default Harness: Google Docs (Alpha.mdai); turn each on at {_ADDRESS}",
 	)
 	_connectors_on(monkeypatch=monkeypatch, on={"Gmail", "Google Calendar", "Google Docs"})
-	result = connector.check_grove(root=tmp_path, environ={})
+	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
 	assert result == ("ok", "Gmail, Google Calendar, Google Docs")
 
 
 def test_connectors_warn_where_the_harness_cannot_be_asked(tmp_path: Path, monkeypatch) -> None:
 	_declare_connectors(tmp_path, concept="Alpha", connectors=["Gmail"])
 	_connectors_on(monkeypatch=monkeypatch, on=None)
-	result = connector.check_grove(root=tmp_path, environ={})
+	result = connector.check_connectors(aic_py_module.declared_connectors(tmp_path))
 	assert result[0] == "warn"
 	assert result[1].endswith(f"these go unchecked: Gmail; each is turned on at {_ADDRESS}")
 
@@ -244,7 +251,7 @@ if line:
 
 
 def _declare_connectors(root: Path, *, concept: str, connectors: list[str]) -> None:
-	lines = [f"# {concept}", "", "---", "", "## Depends On", "", "### Connectors", ""]
+	lines = [f"# {concept}", "", "---", "", "## Introduces AIC Dependencies", "", "### Connectors", ""]
 	for name in connectors:
 		lines.extend([f"#### {name}", ""])
 	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")

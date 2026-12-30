@@ -62,7 +62,7 @@ list[Entry]
 
 ## manage_dependencies
 
-Ask `@Command`, `@IDE Extension Management` and `@Version Control` to check their requirements independently.
+Ask `@Command`, `@IDE Extension Management` and `@Version Control` to check their requirements independently. On installation, validate command minimums and prepare workspace recommendations and the two ignore files.
 
 ### Use
 
@@ -82,4 +82,4 @@ manage_dependencies(
 
 ##### Type
 
-dependency_py_module.Inspection
+dependency_py_module.Inspection | dependency_py_module.Installation

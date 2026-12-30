@@ -2,12 +2,9 @@ import json
 import re
 import shutil
 import subprocess
-from collections.abc import Mapping
-from pathlib import Path
 from threading import Timer
 
 import py_bootstrap
-import dependency_py_module
 from coding_agent_harness_py_module import CodingAgentHarnessError, instance_document, instance_path
 from mdai_file_py_module import MdaiError
 
@@ -152,10 +149,9 @@ def connectors_address(*, preference: str | None = None) -> str:
 	return address[1]
 
 
-def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
-	declared = dependency_py_module.declared_names(root, section="Connectors")
+def check_connectors(declared: dict[str, list[str]]) -> tuple[str, str]:
 	if not declared:
-		return "ok", "nothing declared under `@Dependency - Connectors`"
+		return "ok", "nothing declared under `@AIC - Connectors`"
 	try:
 		harness = instance_path()
 		where = connectors_address(preference=harness.stem)

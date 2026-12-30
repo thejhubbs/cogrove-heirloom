@@ -70,5 +70,10 @@ def _check_peers() -> tuple[str, str]:
 	return "ok", f"All declared peers present in {len(declared)} Cultivars"
 
 
-def manage_dependencies(request: dependency_py_module.Inspection) -> None:
+def manage_dependencies(request: dependency_py_module.Inspection | dependency_py_module.Installation) -> None:
+	if isinstance(request, dependency_py_module.Installation):
+		status, detail = _check_peers()
+		if status == "fail":
+			request.problems.append(detail)
+		return
 	request.check("cultivars", run=_check_peers)

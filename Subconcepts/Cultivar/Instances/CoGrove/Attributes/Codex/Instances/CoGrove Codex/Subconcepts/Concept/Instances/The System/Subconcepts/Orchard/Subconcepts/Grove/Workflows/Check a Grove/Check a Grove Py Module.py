@@ -342,7 +342,7 @@ def check(
 			_guard(name="venv", run=lambda: _check_venv(root)),
 			_guard(name="node modules", run=lambda: _check_node_modules(root)),
 		]
-		dependency_py_module.inspect_providers(dependency_py_module.Inspection(root=root, environ=env, checks=checks))
+		dependency_py_module.manage(dependency_py_module.Inspection(root=root, environ=env, checks=checks))
 		names.update(item["name"] for item in checks)
 		return checks
 

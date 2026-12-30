@@ -18,7 +18,6 @@ import py_bootstrap
 
 import command_py_module
 import dependency_py_module
-import ide_extension_management_py_module
 import heading_hook_py_module
 import py_lib_py_module
 import orchard_py_module
@@ -712,106 +711,114 @@ def _replacing(path: Path, *, folder: Path) -> Iterator[None]:
 		raise
 
 
-def _installation_inputs(root: Path) -> tuple[Declarations, dict[str, str], list[str]]:
-	# All reads must succeed before the install writes. Let each report its own failures.
-	problems = []
-	with heading_hook_py_module.one_scan():
-		try:
-			declarations = collect_declarations(root)
-		except InstallDependenciesError as exc:
-			problems.append(str(exc))
-		try:
-			extension_ids = list(ide_extension_management_py_module.declared_extensions(root))
-		except ValueError as exc:
-			problems.append(str(exc))
-		try:
-			expected = version_control_py_module.ignore_files(root)
-		except ValueError as exc:
-			problems.append(str(exc))
-	if problems:
-		raise InstallDependenciesError(" | ".join(problems))
-	return declarations, expected, extension_ids
+def _shared_changes(request: dependency_py_module.Installation) -> list[str]:
+	changes = []
+	for repair in request.repairs:
+		if repair.shared is not None:
+			try:
+				changes.extend(repair.shared())
+			except (OSError, ValueError, InstallDependenciesError) as exc:
+				request.problems.append(str(exc))
+	if request.heirloom:
+		request.problems.extend(f"{name}, which the declarations change" for name in changes)
+	if request.problems:
+		raise InstallDependenciesError(" | ".join(dict.fromkeys(request.problems)) + " The install has written nothing.")
+	if changes:
+		_refuse_unmoved_exclusions(request.source)
+		_protect_drafts(request.source, names=changes)
+	return changes
 
 
-def install(root: Path | None = None) -> dict:
-	root = _root(root)
-	declarations, expected, extension_ids = _installation_inputs(root)
+def _apply(request: dependency_py_module.Installation) -> dict:
+	_shared_changes(request)
+	if request.restart:
+		raise NeedsBasePython()
+	for repair in request.repairs:
+		if repair.stage is not None:
+			repair.stage()
+	result = {"mode": "lock"}
+	with ExitStack() as replacing:
+		if any(repair.changes_packages for repair in request.repairs):
+			replacing.enter_context(changing_packages(request.root))
+		# A draft can arrive while preparing a replacement or waiting for other users.
+		_shared_changes(request)
+		for repair in request.repairs:
+			for key, value in repair.apply(replacing).items():
+				if key not in result:
+					result[key] = value
+				elif isinstance(result[key], list) and isinstance(value, list):
+					result[key].extend(value)
+				else:
+					raise InstallDependenciesError(f"More than one provider supplied {key!r}")
+	return result
+
+
+def _packages(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
+	root = request.root
+	folder = request.folder
+	declarations = collect_declarations(root)
 	ranges = npm_ranges(declarations)
 	floors = _floors(declarations)
-	heirloom = _in_heirloom(root)
-	source = py_lib_py_module.CommittedFiles(root=root)
-	problems = []
-	if heirloom:
-		try:
-			stale = version_control_py_module.stale_ignore_files(root, expected=expected)
-		except (OSError, ValueError) as exc:
-			problems.append(str(exc))
-			stale = []
-		problems.extend(
-			f"{name}, which the declarations change"
-			for name in [*stale, *_stale_version_files(root, floors=floors, source=source)]
-		)
-	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
-		folder = Path(directory)
-		try:
-			python_pins = _python_pins(_committed(source, name=LOCKFILE_NAME), declarations=declarations)
-		except InstallDependenciesError as exc:
-			problems.append(_resolution_needed(_PYTHON, detail=str(exc), declarations=declarations))
-		try:
-			node_pins = _node_pins(folder, source=source, declarations=declarations)
-		except InstallDependenciesError as exc:
-			problems.append(_resolution_needed(_NPM, detail=str(exc), declarations=declarations))
-		if problems:
-			raise InstallDependenciesError(" ".join(problems) + " The install has written nothing.")
-		rebuild = _python_problem(root, pins=python_pins, declarations=declarations)
-		if rebuild and _running_in_venv(root):
-			raise NeedsBasePython()
-		version_files_written = []
-		ignore_files_written = []
-		if not heirloom:
-			# A draft may have arrived while the package checks ran.
-			try:
-				stale = version_control_py_module.stale_ignore_files(root, expected=expected)
-				if stale:
-					_refuse_unmoved_exclusions(source)
-					_protect_drafts(source, names=stale)
-				version_files_written = _write_version_files(root, floors=floors, source=source)
-				if stale:
-					ignore_files_written = version_control_py_module.write_ignore_files(root, expected=expected)
-			except (OSError, ValueError) as exc:
-				raise InstallDependenciesError(str(exc)) from exc
-		recommended_extensions_written = _recommend(root, extension_ids=extension_ids, tracked=source.paths) is not None
-		ts_module_py_module.write_tsconfig_paths(root, paths=source.paths)
-		update_node = _installed_node_problem(root, folder=folder, pins=node_pins)
+	source = request.source
+	try:
+		python_pins = _python_pins(_committed(source, name=LOCKFILE_NAME), declarations=declarations)
+	except InstallDependenciesError as exc:
+		request.problems.append(_resolution_needed(_PYTHON, detail=str(exc), declarations=declarations))
+	try:
+		node_pins = _node_pins(folder, source=source, declarations=declarations)
+	except InstallDependenciesError as exc:
+		request.problems.append(_resolution_needed(_NPM, detail=str(exc), declarations=declarations))
+
+	def shared():
+		return list(_stale_version_files(root, floors=floors, source=source))
+
+	if request.problems:
+		return dependency_py_module.Repair(shared=shared, apply=lambda _: {})
+	rebuild = _python_problem(root, pins=python_pins, declarations=declarations)
+	if rebuild and _running_in_venv(root):
+		request.restart = True
+	update_node = _installed_node_problem(root, folder=folder, pins=node_pins)
+
+	def stage():
 		if update_node:
 			_run_npm(folder, args=["ci", *_NPM_OPTIONS])
 			if problem := _node_problem(folder, pins=node_pins):
 				raise InstallDependenciesError(_node_detail(problem, declarations=declarations, pins=node_pins))
 		elif _engines(floors):
-			# ls checks the packages, but only the installer enforces engines.
 			_run_npm(folder, args=["ci", "--dry-run", "--offline", "--ignore-scripts", *_NPM_OPTIONS])
-		with ExitStack() as replacing:
-			if rebuild or update_node:
-				replacing.enter_context(changing_packages(root))
-			if rebuild:
-				replacing.enter_context(_replacing(root / ".venv", folder=folder))
-				_install_python(root, pins=python_pins, declarations=declarations)
-			_install_launcher(source)
-			if update_node:
-				replacing.enter_context(_replacing(root / "node_modules", folder=folder))
-				(folder / "node_modules").mkdir(exist_ok=True)
-				(folder / "node_modules").rename(root / "node_modules")
-	return {
-		"mode": "lock",
-		"lockfile": LOCKFILE_NAME,
-		"venv": ".venv",
-		"declared": requirement_tokens(declarations),
-		"ignore_files_written": ignore_files_written,
-		"version_files_written": version_files_written,
-		"recommended_extensions_written": recommended_extensions_written,
-		"npm_declared": ranges,
-		"package_json_written": False,
-	}
+
+	def apply(replacing):
+		written = [] if request.heirloom else _write_version_files(root, floors=floors, source=source)
+		ts_module_py_module.write_tsconfig_paths(root, paths=source.paths)
+		if rebuild:
+			replacing.enter_context(_replacing(root / ".venv", folder=folder))
+			_install_python(root, pins=python_pins, declarations=declarations)
+		_install_launcher(source)
+		if update_node:
+			replacing.enter_context(_replacing(root / "node_modules", folder=folder))
+			(folder / "node_modules").mkdir(exist_ok=True)
+			(folder / "node_modules").rename(root / "node_modules")
+		return {
+			"lockfile": LOCKFILE_NAME, "venv": ".venv", "declared": requirement_tokens(declarations),
+			"version_files_written": written, "npm_declared": ranges, "package_json_written": False,
+		}
+
+	return dependency_py_module.Repair(
+		shared=shared, stage=stage, apply=apply, changes_packages=bool(rebuild or update_node),
+	)
+
+
+def install(root: Path | None = None) -> dict:
+	root = _root(root)
+	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
+		request = dependency_py_module.Installation(root=root, folder=Path(directory), heirloom=_in_heirloom(root))
+		with heading_hook_py_module.one_scan():
+			dependency_py_module.manage(request)
+			request.prepare(lambda: _packages(request))
+		try:
+			return _apply(request)
+		except (OSError, ValueError) as exc:
+			raise InstallDependenciesError(str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -970,22 +977,6 @@ def _write_version_files(
 	for name, text in stale.items():
 		(root / name).write_text(text, encoding="utf-8", newline="\n")
 	return list(stale)
-
-
-# ---------------------------------------------------------------------------
-# Recommended extensions
-# ---------------------------------------------------------------------------
-
-def _recommend(root: Path, *, extension_ids: list[str], tracked: tuple[str, ...] = ()) -> str | None:
-	import ide_extension_management_py_module as extensions
-	import ide_py_module
-
-	try:
-		if tracked and ide_py_module.recommended_extensions_path() in tracked:
-			return None
-		return extensions.recommend(root, extension_ids=extension_ids)
-	except ide_py_module.IdeError as exc:
-		raise InstallDependenciesError(str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------

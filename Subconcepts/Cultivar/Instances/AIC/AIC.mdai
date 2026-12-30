@@ -48,6 +48,28 @@ The `@Coding Agent Harness` and an `@AI Chat` are enough. An `@Agent` started wi
 
 ---
 
+## Manages Dependencies
+
+`@Dependency - Provides a Heading Hook - Manages Dependencies`
+
+Ask `@Coding Agent Harness Connector - Checking Requirements` about the harness chosen for unattended work.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Introduces `@AIC` Dependencies
+
+On each file that needs a service, give an H3 named Connectors with one H4 for each required service under `@AIC - Connectors`.
+
+---
+
+## Connectors
+
+Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. Compare names without case. The last removal ends the requirement and leaves the account alone.
+
+---
+
 ## Introduces `@CoGrove` Dependencies
 
 `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
