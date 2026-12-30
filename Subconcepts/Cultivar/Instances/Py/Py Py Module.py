@@ -1,11 +1,8 @@
 import json
 import os
 import re
-import shutil
-import site
 import subprocess
 import sys
-import sysconfig
 import tomllib
 from contextlib import ExitStack
 from dataclasses import replace
@@ -16,6 +13,8 @@ import command_py_module
 import dependency_py_module
 from dependency_py_module import DependencyError, committed, replacing
 import machineai_py_module
+import operating_system_py_module
+import py_cli_py_module
 import py_lib_py_module
 import version_control_py_module
 
@@ -39,13 +38,10 @@ _PIP_BOUND = re.compile(
 	rf"(?:(?:<=|>=|<|>|~=){_PIP_VERSION}|!=(?:{_PIP_RELEASE}\.\*|{_PIP_VERSION}(?:\+[\w.-]+)?))",
 	re.IGNORECASE,
 )
-_LAUNCHER_NAME = "pycli_launcher.py"
-_LOCAL_LAUNCHER = f".venv/bin/{_LAUNCHER_NAME}"
-_EDITABLE_MARKERS = ("py_cli", "py-cli")
+_LOCAL_LAUNCHER = f".venv/bin/{py_cli_py_module.LAUNCHER}"
 # An `@Operating System` that splits `venv` out of its Python leaves out `ensurepip`,
 # which every new `.venv` needs.
 _VENV_MODULE = "ensurepip"
-_SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 
 
 def declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
@@ -65,20 +61,6 @@ def declared_packages(root: Path) -> list[dependency_py_module.Requirement]:
 
 def normalize_pip_name(name: str) -> str:
 	return re.sub(r"[-_.]+", "-", name).lower()
-
-
-def _split_requirement(requirement: str) -> tuple[str, str]:
-	match = re.match(
-		r"\s*([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)",
-		requirement,
-	)
-	if match is None:
-		raise DependencyError(
-			f"not a pip requirement: {requirement!r}"
-		)
-	name = match.group(1)
-	specifier = "".join(requirement[match.end():].split())
-	return name, specifier
 
 
 def _clean_specifier(mdai_heading_body_text: str, *, path: str, package: str) -> str:
@@ -127,10 +109,6 @@ def describe_declarations(declarations: list[dependency_py_module.Requirement]) 
 		label = package.name + package.value if package.value else package.name
 		parts.append(f"{label} ({package.path})")
 	return ", ".join(parts)
-
-
-def _declared_line(tokens: list[str]) -> str:
-	return _DECLARED_PREFIX + " " + " ".join(tokens)
 
 
 def declared_tokens(text: str) -> list[str] | None:
@@ -183,35 +161,9 @@ def _pinned_versions(text: str) -> dict[str, str]:
 	return pins
 
 
-def _cultivar_name(root: Path) -> str | None:
-	path = root / "pyproject.toml"
-	if not path.is_file():
-		return None
-	data = tomllib.loads(path.read_text(encoding="utf-8"))
-	name = (data.get("project") or {}).get("name")
-	return name if isinstance(name, str) else None
-
-
-def _write_lock(root: Path, *, tokens: list[str], freeze: str) -> None:
-	# `pip freeze` from the `@Grove` `@Folder - Root` also lists this package's egg-info
-	# (`py-cli`). That name is not installed in the venv, and a later
-	# `pip install -r` would try to download it.
-	own = _cultivar_name(root)
-	own_norm = normalize_pip_name(own) if own else None
-	lines = [_declared_line(tokens)]
-	for line in freeze.splitlines():
-		stripped = line.strip()
-		if not stripped or stripped.startswith("#") or stripped.startswith("-e"):
-			continue
-		name, _specifier = _split_requirement(stripped)
-		if own_norm is not None and normalize_pip_name(name) == own_norm:
-			continue
-		lines.append(stripped)
-	(root / _LOCKFILE_NAME).write_text(
-		"\n".join(lines) + "\n",
-		encoding="utf-8",
-		newline="\n",
-	)
+def _write_lock(folder: Path, *, tokens: list[str], freeze: str) -> None:
+	text = f"{_DECLARED_PREFIX} {' '.join(tokens)}\n{freeze}"
+	(folder / _LOCKFILE_NAME).write_text(text, encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------
@@ -235,7 +187,7 @@ def _cfg_value(root: Path, *, key: str) -> str | None:
 	return None
 
 
-def base_python(root: Path) -> Path | None:
+def _base_python(root: Path) -> Path | None:
 	venv = (root / ".venv").resolve()
 	executable = _cfg_value(root, key="executable")
 	if executable:
@@ -434,7 +386,7 @@ def _install_launcher(source: py_lib_py_module.CommittedFiles) -> list[str]:
 	# A timer or service can start while this install runs, long after the
 	# call that set it up has gone. Replace the whole file in one step.
 	launcher = source.root / _LOCAL_LAUNCHER
-	data = source.read_text(source.root / _LAUNCHER_NAME).encode("utf-8")
+	data = source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8")
 	if not launcher.is_symlink() and launcher.is_file() and launcher.read_bytes() == data:
 		return []
 	with TemporaryDirectory(dir=launcher.parent) as staging:
@@ -498,7 +450,7 @@ def _version_files(source: py_lib_py_module.CommittedFiles) -> dict[str, str]:
 	floors = command_py_module.minimums(machineai_py_module.declared_commands(source.root), names=(_PYTHON,))
 	if _PYTHON not in floors:
 		return {}
-	floor = ".".join(map(str, floors[_PYTHON]))
+	floor = floors[_PYTHON]
 	held = committed(source, name=_PYPROJECT)
 	files = {_PYTHON_VERSION_FILE: floor + "\n", _PYPROJECT: _with_minimum(held, floor=floor)}
 	# Once the commit holds the minimum, a draft of its file is the author's alone.
@@ -570,7 +522,7 @@ def _missing_modules(python: Path, *, names: tuple[str, ...]) -> list[str]:
 
 def _machine_python(root: Path) -> Path:
 	# Check the Python used to create this environment when it is known.
-	return base_python(root) or Path(sys.executable)
+	return _base_python(root) or Path(sys.executable)
 
 
 def _check_python_venv(root: Path) -> tuple[str, str]:
@@ -580,93 +532,15 @@ def _check_python_venv(root: Path) -> tuple[str, str]:
 	except (OSError, RuntimeError) as exc:
 		return "warn", f"Could not ask {python} about venv: {exc}"
 	if missing:
-		return "warn", f"{python} lacks venv; install it {_SYSTEM_CLEARS}"
+		return "warn", f"{python} lacks venv; install it {operating_system_py_module.HOW_TO_INSTALL}"
 	return "ok", f"{python} has venv"
-
-
-def _site_packages_folders() -> list[Path]:
-	folders: list[Path] = []
-	try:
-		folders.append(Path(site.getusersitepackages()))
-	except Exception:  # noqa: BLE001 - `site` can refuse under odd embeddings
-		pass
-	try:
-		folders.extend(Path(item) for item in site.getsitepackages())
-	except Exception:  # noqa: BLE001
-		pass
-	return [folder for folder in folders if folder.is_dir()]
-
-
-def _editable_leftovers(folders: list[Path]) -> list[Path]:
-	# A wheel install leaves only `pycli_launcher.py` and a dist-info. An
-	# editable install leaves a `.pth` or `.egg-link` naming the package,
-	# and that file pins `pycli` to one checkout.
-	found: list[Path] = []
-	for folder in folders:
-		for child in folder.iterdir():
-			name = child.name.lower()
-			if child.suffix in {".pth", ".egg-link"} and any(
-				marker in name for marker in _EDITABLE_MARKERS
-			):
-				found.append(child)
-	return found
-
-
-def before_install(args: str) -> str:
-	# The same first read as `@Py CLI - Before Installation`. Each line
-	# the report gives must work without pycli or an active environment.
-	return (
-		'commit=$(git rev-parse --verify HEAD) && '
-		'launcher=$(git cat-file blob "${commit}:pycli_launcher.py") && '
-		r"""case "$launcher" in '# Grove Python launcher 1'$'\n'*) true ;; """
-		'*) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;; esac && '
-		'python -I -c "$launcher" --from-clone "$commit" ' + args
-	)
-
-
-def _pip_install() -> str:
-	# An `@Operating System` that manages its own Python refuses a user install without
-	# the override. The launcher is one stdlib file in the user site.
-	marker = Path(sysconfig.get_path("stdlib")) / "EXTERNALLY-MANAGED"
-	override = " --break-system-packages" if marker.is_file() else ""
-	return before_install(f"--install-launcher{override}")
-
-
-def _check_launcher(source: py_lib_py_module.CommittedFiles) -> tuple[str, str]:
-	on_path = shutil.which("pycli")
-	folders = _site_packages_folders()
-	leftovers = _editable_leftovers(folders)
-	if leftovers:
-		listed = ", ".join(str(path) for path in leftovers)
-		return "fail", (
-			f"editable py-cli install left at {listed}; "
-			f"use its Python to run `python -m pip uninstall py-cli`, then run {_pip_install()}"
-		)
-	if on_path is None:
-		return "fail", (
-			"pycli is not on PATH. Check that PATH includes Python's user scripts folder. "
-			f"If pycli is missing, run {_pip_install()}"
-		)
-	installed = next(
-		(folder / _LAUNCHER_NAME for folder in folders if (folder / _LAUNCHER_NAME).is_file()),
-		None,
-	)
-	if installed is None:
-		return "warn", f"pycli at {on_path}, but no {_LAUNCHER_NAME} in a `site-packages` folder. Check the install before running {_pip_install()}"
-	own = source.read_text(source.root / _LAUNCHER_NAME)
-	if installed.read_text(encoding="utf-8") != own.replace("\r\n", "\n"):
-		return "warn", (
-			f"installed {installed} differs from {_LAUNCHER_NAME} at {source.commit[:12]}. "
-			f"Before refreshing a shared launcher, check `@Py CLI - Install`. To refresh it, run {_pip_install()}"
-		)
-	return "ok", f"pycli at {on_path}; launcher {installed}"
 
 
 def _check_venv(
 	source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]
 ) -> tuple[str, str]:
 	def problem(detail: str, *, status: str = "fail") -> tuple[str, str]:
-		return status, f"{detail}; run {before_install('install_dependencies_py_script')}"
+		return status, f"{detail}; run {py_cli_py_module.before_install('install_dependencies_py_script')}"
 
 	try:
 		_verify(source, declarations=declarations)
@@ -675,8 +549,8 @@ def _check_venv(
 	local = source.root / _LOCAL_LAUNCHER
 	if not local.is_file() or local.is_symlink():
 		return problem(f"{local} is missing or is a symbolic link", status="warn")
-	if local.read_bytes() != source.read_text(source.root / _LAUNCHER_NAME).encode("utf-8"):
-		return problem(f"{local} differs from {_LAUNCHER_NAME} at {source.commit[:12]}", status="warn")
+	if local.read_bytes() != source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8"):
+		return problem(f"{local} differs from {py_cli_py_module.LAUNCHER} at {source.commit[:12]}", status="warn")
 	return "ok", f".venv current with {len(requirement_tokens(declarations))} declared requirement(s)"
 
 
@@ -684,7 +558,7 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.
 	root = source.root
 	return [
 		dependency_py_module.Need(name="python venv", check=lambda _: _check_python_venv(root)),
-		dependency_py_module.Need(name="launcher", check=lambda _: _check_launcher(source)),
+		dependency_py_module.Need(name="launcher", check=lambda _: py_cli_py_module.check_launcher(source)),
 		dependency_py_module.kept_files(root, name="python version files", expected=lambda: _version_files(source)),
 		dependency_py_module.Need(
 			name="venv", read=lambda: declared_packages(root), packages=PACKAGES,

@@ -14,6 +14,7 @@ import py_bootstrap
 import artifact_history_py_module
 import command_py_module
 import concept_py_module
+import py_cli_py_module
 import py_py_module
 import py_lib_py_module
 import version_control_py_module
@@ -68,6 +69,15 @@ def test_one_need_can_break_and_leave_the_others_to_report(monkeypatch) -> None:
 	assert details["prices"] == "Desk.mdai has no price"
 	assert details["stock"] == "ValueError: unavailable"
 	assert "invalid status" in details["lamp"]
+	with pytest.raises(dependency.DependencyError, match="Desk.mdai has no price"):
+		installer.install()
+
+
+# A shop can open with a flickering lamp.
+def test_a_warning_alone_leaves_the_report_ok(monkeypatch) -> None:
+	_providers(monkeypatch, offering={"Store": lambda source: [_need("lamp", status="warn")]})
+	report = dependency.inspect()
+	assert report["ok"] and [item["name"] for item in dependency.findings(report)] == ["lamp"]
 
 
 def test_a_new_provider_can_collect_inspect_and_repair_its_own_requirements(test_grove: Path, monkeypatch) -> None:
@@ -224,7 +234,7 @@ def test_only_a_cultivar_can_answer_for_itself_and_only_once(facet: str, times: 
 	assert rel == path and problem in why
 
 
-# An update retired the hook a private file still names. Its exclusion must not vanish from the ignore files.
+# An update retired the hook a private file still names, so nobody would read what the file asks for.
 def test_a_request_nobody_collects_stops_an_install_before_it_writes(test_grove: Path) -> None:
 	ignored = test_grove / ".gitignore"
 	original = ignored.read_bytes()
@@ -329,6 +339,24 @@ def test_a_kept_file_with_the_same_lines_is_left_as_it_is(tmp_path: Path) -> Non
 	assert (tmp_path / "prices").read_bytes() == b"bread 3\r\n"
 
 
+# An editor still has the old list open.
+def test_a_kept_file_is_replaced_in_one_step(tmp_path: Path) -> None:
+	(tmp_path / "prices").write_text("bread 2\n")
+	with (tmp_path / "prices").open() as reader:
+		_apply(_kept(tmp_path, texts={"prices": "bread 3\n"}), folder=tmp_path / "ready")
+		assert reader.read() == "bread 2\n"
+	assert (tmp_path / "prices").read_text() == "bread 3\n"
+
+
+# But a folder stands where the list belongs.
+def test_a_folder_cannot_stand_in_for_a_kept_file(tmp_path: Path) -> None:
+	(tmp_path / "prices").mkdir()
+	need = _kept(tmp_path, texts={"window": "rye\n", "prices": "bread 3\n"})
+	with pytest.raises(dependency.DependencyError, match="prices must be a regular file"):
+		_apply(need, folder=tmp_path / "ready")
+	assert not (tmp_path / "window").exists()
+
+
 # Only an author can put a shared file right. A copy writes a file of its own.
 def test_a_private_file_out_of_date_is_a_warning_and_asks_nobody_to_commit(tmp_path: Path) -> None:
 	need = _kept(tmp_path, texts={"prices": "bread 3\n"}, shared=False)
@@ -355,19 +383,6 @@ def test_a_link_cannot_make_a_kept_file_replace_something_elsewhere(tmp_path: Pa
 	with pytest.raises(dependency.DependencyError, match="window/today must be a regular file"):
 		_apply(need, folder=tmp_path / "ready")
 	assert private.read_text() == "private\n" and not (shop / "prices").exists()
-
-
-def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_grove: Path) -> None:
-	launcher = test_grove / "pycli_launcher.py"
-	launcher.write_text('exec(open("py_entry.py").read())\n', encoding="utf-8")
-	version_control_py_module.commit_paths([launcher.name], message="Use an earlier launcher")
-	(test_grove / "py_entry.py").write_text('print("ran the draft")\n', encoding="utf-8")
-	result = subprocess.run(
-		["bash", "-c", py_py_module.before_install("install_dependencies_py_script --check")],
-		cwd=test_grove, capture_output=True, text=True, timeout=30,
-	)
-	assert result.returncode == 1 and not result.stdout
-	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
 
 
 def test_the_report_keeps_the_command_and_package_failures_separate(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
@@ -416,7 +431,7 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 		(test_grove / name).write_text('raise AssertionError("ran the draft")', encoding="utf-8")
 	env = {**os.environ, "PATH": str(machine), "PYTHONPATH": ""}
 	result = subprocess.run(
-		[shutil.which("bash"), "-c", py_py_module.before_install("install_dependencies_py_script --check")],
+		[shutil.which("bash"), "-c", py_cli_py_module.before_install("install_dependencies_py_script --check")],
 		env=env, cwd=test_grove, capture_output=True, text=True, check=True,
 	)
 	report = json.loads(result.stdout)
@@ -434,8 +449,8 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	):
 		assert statuses[name] == "ok"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
-	assert py_py_module._pip_install() in details["launcher"]
-	install = py_py_module.before_install("install_dependencies_py_script")
+	assert py_cli_py_module._pip_install() in details["launcher"]
+	install = py_cli_py_module.before_install("install_dependencies_py_script")
 	assert install in details["venv"]
 	assert "npm is not on PATH" in details["node modules"]
 	help_text = subprocess.run(
@@ -462,7 +477,7 @@ def test_an_unusable_interpreter_cannot_prevent_inspection(test_grove: Path, tmp
 	broken.write_text("#!/bin/sh\nexit 42\n")
 	broken.chmod(0o755)
 	result = subprocess.run(
-		[shutil.which("bash"), "-c", py_py_module.before_install("install_dependencies_py_script --check")],
+		[shutil.which("bash"), "-c", py_cli_py_module.before_install("install_dependencies_py_script --check")],
 		env={**os.environ, "PATH": str(machine), "PYTHONPATH": ""}, cwd=test_grove, capture_output=True, text=True, check=True,
 	)
 	report = json.loads(result.stdout)
@@ -492,7 +507,7 @@ def test_one_bad_npm_minimum_still_leaves_caddy_visible(test_grove: Path, tmp_pa
 
 	def inspect():
 		result = subprocess.run(
-			[shutil.which("bash"), "-c", py_py_module.before_install("install_dependencies_py_script --check")],
+			[shutil.which("bash"), "-c", py_cli_py_module.before_install("install_dependencies_py_script --check")],
 			env={**os.environ, "PATH": str(machine), "PYTHONPATH": ""}, cwd=test_grove, capture_output=True, text=True, check=True,
 		)
 		report = json.loads(result.stdout)
@@ -522,7 +537,7 @@ def test_a_failed_repair_still_returns_the_checks_after_an_update(test_grove: Pa
 	broken.write_text("#!/bin/sh\nexit 42\n")
 	broken.chmod(0o755)
 	result = subprocess.run(
-		[shutil.which("bash"), "-c", py_py_module.before_install("install_what_arrived_py_script")],
+		[shutil.which("bash"), "-c", py_cli_py_module.before_install("install_what_arrived_py_script")],
 		env={**os.environ, "PATH": str(machine), "PYTHONPATH": ""}, cwd=test_grove, capture_output=True, text=True, check=True,
 	)
 	report = json.loads(result.stdout)

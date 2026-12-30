@@ -1,8 +1,8 @@
 import py_bootstrap
-import create_a_grove_py_module
 import forge_pull_request_py_module
 import version_control_forge_py_module
 import remote_repository_py_module
+import py_cli_py_module
 import py_lib_py_module
 import quality_gate_py_module
 import readme_py_module
@@ -218,7 +218,7 @@ def _land_on_remote(
 def _install(base: dict) -> dict | None:
 	# In a process of its own, since the install can replace the `.venv` this one runs in.
 	try:
-		create_a_grove_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
+		py_cli_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
 	except (RuntimeError, OSError) as exc:
 		said = " ".join(str(exc).split()) or type(exc).__name__
 		return _refused(

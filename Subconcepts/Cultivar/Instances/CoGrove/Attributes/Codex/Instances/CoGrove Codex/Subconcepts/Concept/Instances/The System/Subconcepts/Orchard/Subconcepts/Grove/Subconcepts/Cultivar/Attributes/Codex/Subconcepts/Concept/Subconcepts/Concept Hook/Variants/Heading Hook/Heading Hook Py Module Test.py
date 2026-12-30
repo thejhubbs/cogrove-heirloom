@@ -132,6 +132,9 @@ def test_a_missing_provider_is_refused(library: Path) -> None:
 # Each section in the library names its hook. The Bindery's sentence and the fenced template use none.
 def test_a_library_where_every_section_is_collected_has_nothing_to_report(library: Path) -> None:
 	assert heading_hook_py_module.disconnected() == []
+	# `@System Probe` is the one to report a file nobody can read.
+	with heading_hook_py_module.one_scan(shared_files={**_shared_files(library), "Hallway/Photo.mdai": b"\xff"}):
+		assert heading_hook_py_module.disconnected() == []
 
 
 # The Front Desk renames a hook. The rooms and the private Guest Book still use the old name.
@@ -142,6 +145,17 @@ def test_each_section_left_with_a_retired_name_is_reported(library: Path, overdu
 		problems = heading_hook_py_module.disconnected()
 	assert {(path, line) for path, line, _ in problems} == {(section["path"], section["line"]) for section in overdue}
 	assert all("names no `@Heading Hook`" in why for *_, why in problems)
+
+
+# The Front Desk moves its hooks to its Skill. Only its `@Promise Facet` can provide them, so the rooms are left behind.
+def test_a_hook_on_any_other_file_is_no_hook(library: Path) -> None:
+	files = _shared_files(library)
+	path = _promise_facet(_FRONT_DESK)
+	files[path], hooks = files[path].split(b"## Provides", 1)
+	files[path.replace("Desk.mdai", "Desk Skill.mdai")] = b"# Front Desk Skill\n\n---\n\n## Provides" + hooks
+	with heading_hook_py_module.one_scan(shared_files=files):
+		problems = heading_hook_py_module.disconnected()
+	assert problems and all("names no `@Heading Hook`" in why for *_, why in problems)
 
 
 # A room gives its section the right title and forgets the first line. The Front Desk would never hear of its loans,
@@ -158,6 +172,16 @@ def test_a_title_without_its_first_line_is_reported_with_the_line_it_needs(libra
 		assert heading_hook_py_module.disconnected() == [
 			(section["path"], section["line"], f"Start Reports Overdue Loans with {_OVERDUE}")
 		]
+
+
+# The Map Room writes the name of the list as a reference and forgets the first line.
+def test_a_title_that_holds_a_reference_is_still_the_title_of_its_hook(library: Path) -> None:
+	files = _shared_files(library)
+	path = _promise_facet(_MAP_ROOM)
+	files[path] = files[path].replace(f"### Reports Overdue Loans\n\n{_OVERDUE}\n".encode(), b"### Reports `@Overdue Loans`\n")
+	with heading_hook_py_module.one_scan(shared_files=files):
+		(rel, _, why), = heading_hook_py_module.disconnected()
+	assert (rel, why) == (path, f"Start Reports `@Overdue Loans` with {_OVERDUE}")
 
 
 # Somebody leaves a note in the hallway. No room answers for it.

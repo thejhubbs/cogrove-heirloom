@@ -12,7 +12,7 @@ import operating_system_py_module
 
 ## SystemRecord
 
-Frozen `name`, `detection` (its `@Operating System Standard - Detection` tests, each a `@Mdai File Py Module Wrapper - MdaiKeyLine`), `parent` (the name of the `@Instance` it is a `@Variant` of, or `None`), and `text`, for one `@Operating System` `@Instance`.
+Frozen `name`, `detection` (its `@Operating System Standard - Detection` tests, each a `@Mdai File Py Module Wrapper - MdaiKeyLine`) and `parent` (the name of the `@Instance` it is a `@Variant` of, or `None`), for one `@Operating System` `@Instance`.
 
 ---
 
@@ -73,6 +73,16 @@ str
 ## NO_SYSTEM_DETECTED
 
 The warning `resolve_systems` returns when no `@Operating System` `@Instance` matches.
+
+### Type
+
+str
+
+---
+
+## HOW_TO_INSTALL
+
+Words that follow “install” in a message, pointing to the `@Operating System - Package Manager` of this `@Machine`.
 
 ### Type
 

@@ -34,7 +34,7 @@ sync_heirloom(
 
 ##### Description
 
-The `@Function` that runs a `@Py Script` of the `@Grove` in the specified folder. The call `run_in_grove(<name>, root=<folder>, args=<words>)` returns the output of the `@Py Script` as a dict or raises `RuntimeError` if the `@Py Script` fails. The default for `run_in_grove` is `@Create a Grove Py Module Wrapper - run_py_script`.
+The `@Function` that runs a `@Py Script` of the `@Grove` in the specified folder. The call `run_in_grove(<name>, root=<folder>, args=<words>)` returns the output of the `@Py Script` as a dict or raises `RuntimeError` if the `@Py Script` fails. The default for `run_in_grove` is `@Py CLI Py Module Wrapper - run_py_script`.
 
 ##### Type
 

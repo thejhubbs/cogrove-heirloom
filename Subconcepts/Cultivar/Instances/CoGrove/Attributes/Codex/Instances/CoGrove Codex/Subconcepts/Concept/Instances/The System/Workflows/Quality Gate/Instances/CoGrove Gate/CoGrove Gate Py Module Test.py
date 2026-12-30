@@ -224,6 +224,19 @@ def test_a_section_nobody_collects_is_a_finding_on_its_line(tmp_path: Path) -> N
 	)]
 
 
+# The store offers to take requests and reads none of them.
+def test_an_offer_nobody_answers_for_is_a_finding_on_its_line(tmp_path: Path) -> None:
+	offers = _file(tmp_path, cultivar="Dependency", name="Dependency.mdai", text=(
+		"# Dependency\n\n---\n\n## Provides a `@Heading Hook`\n\n### Manages Dependencies\n"
+	))
+	store = _cultivar(tmp_path, cultivar="Store", depends=[])
+	store["text"] = "# Store\n\n---\n\n## Provides a `@Heading Hook`\n\n### Introduces `@Store` Dependencies\n"
+	(check,) = [check for check in cogrove_gate_py_module.checks() if check.name == "Dependency Declarations"]
+	(finding,) = check.run(SimpleNamespace(records=[offers, store]))
+	assert (finding.path, finding.start_line, finding.code) == (store["path"], 7, "dependency-declaration")
+	assert "until Store answers" in finding.message
+
+
 def test_a_grove_still_needs_its_promise_facet_when_no_named_files_remain() -> None:
 	records = [{"path": "README.md", "structural_error": None}]
 	(finding,) = cogrove_gate_py_module._structural_findings(records)

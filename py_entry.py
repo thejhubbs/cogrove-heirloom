@@ -153,7 +153,7 @@ def _runs_before_install(argv: list[str]) -> bool:
 
 
 def venv_python(root: Path) -> Path | None:
-	# Same path as `@Install Dependencies`.
+	# Same path as `@Py Py Module Wrapper - venv_python`.
 	candidate = root / ".venv/bin/python"
 	return candidate if candidate.is_file() else None
 

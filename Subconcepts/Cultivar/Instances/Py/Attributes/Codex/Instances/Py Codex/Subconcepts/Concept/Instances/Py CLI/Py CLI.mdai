@@ -36,7 +36,7 @@ grove_from_commit install_dependencies_py_script
 
 Install `pycli` once per `@Machine`. Before replacing a shared launcher, check that the latest commit of each `@Grove` it serves has the entry described in `## Grove Resolution`. This launcher refuses an older entry. An older launcher still opens the saved `py_entry.py`.
 
-Use the line from `@Py - Checking Python - Launcher` for the Python of the `@Machine`. With `grove_from_commit` defined as in `## Before Installation`, the usual install takes this form.
+Use the line that `### Checking the Launcher` gives for the Python of the `@Machine`. With `grove_from_commit` defined as in `## Before Installation`, the usual install takes this form.
 
 ```bash
 grove_from_commit --install-launcher
@@ -47,6 +47,10 @@ Where the `@Operating System` marks its Python as externally managed, the line a
 The committed `py_entry.py` gives `python -m pip install --user` a temporary folder holding only `pyproject.toml` and `pycli_launcher.py` from that commit. The folder goes away after pip exits. The non-editable install copies just the launcher into site-packages and puts the `pycli` console script in the user scripts folder. The launcher needs only the standard library and `@Git`. It keeps no path to a `@Grove`.
 
 Check `pycli --help` from the installed `@Grove`. A call from another folder can use `pycli -C "<path>" --help`.
+
+### Checking the Launcher
+
+The shared `pycli` must be on PATH and its installed `pycli_launcher.py` must match the commit of the `@Grove` that asks, allowing for line endings. An editable installation can tie every `@Grove` to one checkout. The `launcher` finding under `@Dependency - Inspection` gives the command for the Python of the `@Machine`, including the override when the `@Operating System` manages that interpreter.
 
 ---
 
@@ -126,9 +130,9 @@ The launcher waits for the `@Py Script` or `@Py Service` to exit before removing
 
 Each new `## Command` begins at `## Grove Resolution`, even when both calls work in the same folder. Give the launcher the destination. A commit made since the caller started is already available there. The caller keeps using its own version.
 
-When the caller waits, `@Py CLI Py Module Wrapper - run_command` runs `python -I` on the caller’s copy of `pycli_launcher.py` in the destination folder. It clears the caller’s Python import path first. `@Create a Grove Py Module Wrapper - run_py_script` uses this to start `@Install What Arrived` after a merge. Under `@Install What Arrived - One Owner`, that new call chooses the steps.
+When the caller waits, `@Py CLI Py Module Wrapper - run_command` runs `python -I` on the caller’s copy of `pycli_launcher.py` in the destination folder. It clears the caller’s Python import path first. `@Install What Arrived` starts as a new call after a merge, and under `@Install What Arrived - One Owner` that call chooses the steps.
 
-A start that can outlive the caller needs a lasting path. `@Install Dependencies - Virtualenv` puts the launcher beside the Python of that `@Grove`. Start it from the `@Grove` `@Folder - Root`.
+A start that can outlive the caller needs a lasting path. `@Py - Virtualenv` keeps the launcher beside the Python of that `@Grove`. Start it from the `@Grove` `@Folder - Root`.
 
 ```text
 .venv/bin/python -I .venv/bin/pycli_launcher.py <py_cli_command> [args...]
@@ -174,7 +178,7 @@ Use the Python that installed the launcher. Check `python -m pip show -f py-cli`
 
 #### Description
 
-What pip reads from the temporary folder under `## Install`. Its `requires-python` is written by `@Install Dependencies - Floors`. It also holds settings for `@Py Module Test - Collection` and `@Py Linter`.
+What pip reads from the temporary folder under `## Install`. Its `requires-python` holds the `@Py - Python Minimum`. It also holds settings for `@Py Module Test - Collection` and `@Py Linter`.
 
 ### Entry
 

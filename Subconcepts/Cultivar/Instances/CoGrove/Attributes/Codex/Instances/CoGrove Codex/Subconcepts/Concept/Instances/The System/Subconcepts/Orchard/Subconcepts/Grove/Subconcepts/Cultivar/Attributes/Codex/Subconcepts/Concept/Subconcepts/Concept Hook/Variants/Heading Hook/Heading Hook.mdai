@@ -36,7 +36,7 @@ Each time a `@Heading Hook` runs, the `@Concept Hook - Provider` collects every 
 
 An `@Artifact` contributes the sections it holds in `@Artifact History`. The name and the text come from the same commit.
 
-A section that would never be collected is reported with its file and line. Its first line may name a `@Heading Hook` that nobody provides, or it may have the title of a `@Heading Hook` and leave the first line out.
+A section that would never be collected is reported with its file and line. The first line of such a section may name a `@Heading Hook` that nobody provides, or the section may have the title of a `@Heading Hook` and leave the first line out.
 
 ### Before
 

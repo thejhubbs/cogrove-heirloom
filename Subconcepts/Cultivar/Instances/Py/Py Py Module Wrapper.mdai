@@ -40,6 +40,10 @@ Path
 
 list[dependency_py_module.Requirement]
 
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
+
 ---
 
 ## normalize_pip_name
@@ -238,38 +242,6 @@ Path | None
 
 ---
 
-## base_python
-
-The interpreter outside `<root>/.venv` that its `pyvenv.cfg` names: `executable`, else a Python under `home`. `None` when neither is a file outside the venv.
-
-### Use
-
-```
-base_python(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-Path | None
-
----
-
 ## venv_usable
 
 True when `venv_python` finds a Python, the `home` its `pyvenv.cfg` names still exists, and it starts.
@@ -312,41 +284,9 @@ dependency_py_module.PackageSet
 
 ---
 
-## before_install
-
-Give the shell command from `@Py CLI - Before Installation` with the supplied arguments. Only pass arguments the caller controls.
-
-### Use
-
-```
-before_install(
-	<args>
-)
-```
-
-### Arguments Table
-
-#### args
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-### Returns
-
-#### Type
-
-str
-
----
-
 ## needs
 
-Give the needs for the Python of the `@Machine`, the shared launcher, the version files under `@Install Dependencies - Floors` and the `.venv` this commit chooses.
+Give the needs for the Python of the `@Machine`, the shared launcher, the files that carry the `@Py - Python Minimum` and the `.venv` this commit chooses.
 
 ### Use
 

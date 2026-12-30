@@ -26,7 +26,6 @@ class DependencyError(RuntimeError):
 
 @dataclass(frozen=True, kw_only=True)
 class Repair:
-	# One with nothing to do keeps each default.
 	shared: Callable[[], list[str]] = lambda: []
 	stage: Callable[[], None] = lambda: None
 	apply: Callable[[ExitStack], list[str]] = lambda undo: []
@@ -43,7 +42,6 @@ class PackageSet:
 
 @dataclass(frozen=True, kw_only=True)
 class Need[Declared]:
-	# Inspecting and installing both start from what `read` gives.
 	name: str
 	check: Callable[[Declared], tuple[str, str]]
 	read: Callable[[], Declared] = lambda: None
@@ -78,7 +76,7 @@ def replacing(path: Path, *, folder: Path) -> Iterator[None]:
 
 
 # ---------------------------------------------------------------------------
-# Files an install writes whole
+# Files whose whole text a provider can give
 # ---------------------------------------------------------------------------
 
 def stale_files(root: Path, *, expected: dict[str, str]) -> list[str]:
@@ -87,7 +85,6 @@ def stale_files(root: Path, *, expected: dict[str, str]) -> list[str]:
 		path = root.resolve() / name
 		if path.resolve() != path or (path.exists() and not path.is_file()):
 			raise DependencyError(f"{name} must be a regular file in {root}")
-		# A checkout may have chosen other line endings.
 		if not path.is_file() or path.read_bytes().splitlines() != text.encode("utf-8").splitlines():
 			stale.append(name)
 	return stale
@@ -130,28 +127,35 @@ def kept_files(root: Path, *, name: str, expected: Callable[[], dict[str, str]],
 # Every provider
 # ---------------------------------------------------------------------------
 
-def declaration_problems() -> list[tuple[str, int, str]]:
-	# A provider that never answers leaves every request made of it unread.
-	cultivars = {
+def cultivar_answers(hook: str) -> tuple[list[tuple[dict, dict | None]], list[tuple[str, int, str]]]:
+	facets = {
 		record["path"]: record for record in heading_hook_py_module.records()
 		if record.get("parent_concept") == "Cultivar" and record.get("concept_kind") == "instance"
 		and record.get("facet") == "promise_facet"
 	}
+	title = _title(hook)
+	answers = {}
 	problems = []
-	managers = set()
-	for answer in heading_hook_py_module.collect(_MANAGES):
+	for answer in heading_hook_py_module.collect(hook):
 		path = answer["path"]
-		if path not in cultivars:
-			problems.append((path, answer["line"], "Answer Manages Dependencies on the Cultivar's Promise Facet"))
-		elif path in managers:
-			problems.append((path, answer["line"], f"{answer['concept']} answers Manages Dependencies more than once"))
-		managers.add(path)
-	for path, record in cultivars.items():
-		offered = MdaiFile.from_text(record["text"]).get_mdai_heading(
-			"Provides a Heading Hook", f"Introduces {record['cultivar']} Dependencies", required=False,
+		if path not in facets:
+			problems.append((path, answer["line"], f"Answer {title} on the Cultivar's Promise Facet"))
+		elif path in answers:
+			problems.append((path, answer["line"], f"{answer['concept']} answers {title} more than once"))
+		else:
+			answers[path] = answer
+	return [(facet, answers.get(path)) for path, facet in facets.items()], problems
+
+
+def declaration_problems() -> list[tuple[str, int, str]]:
+	facets, problems = cultivar_answers(_MANAGES)
+	for facet, answer in facets:
+		cultivar = facet["cultivar"]
+		offered = MdaiFile.from_text(facet["text"]).get_mdai_heading(
+			"Provides a Heading Hook", f"Introduces {cultivar} Dependencies", required=False,
 		)
-		if offered is not None and path not in managers:
-			problems.append((path, offered.line, f"Nobody reads these requests until {record['cultivar']} answers {_MANAGES}"))
+		if offered is not None and answer is None:
+			problems.append((facet["path"], offered.line, f"Nobody reads these requests until {cultivar} answers {_MANAGES}"))
 	return problems
 
 
@@ -259,21 +263,6 @@ class DeclarationError(ValueError):
 		super().__init__(" | ".join(_problem(response) for response in failures))
 
 
-def read_declarations[Result](
-	root: Path, *, before: list[heading_hook_py_module.Hook], combine: Callable[[list], Result]
-) -> Result:
-	# A caller writing into a second folder must never install the requirements
-	# of the first. Each `@Grove` runs its own collector.
-	if root.resolve() != py_bootstrap.GROVE_FOLDER_ROOT.resolve():
-		raise ValueError(f"Run pycli -C {str(root)!r} in the `@Grove` whose dependencies you want")
-	report = heading_hook_py_module.run(before=before, operation=combine)
-	if report.error is not None:
-		raise ValueError(report.error)
-	if not report.ok:
-		raise DeclarationError([response for response in report.before if response.status == "fail"])
-	return report.result
-
-
 def _problem(response: heading_hook_py_module.Response) -> str:
 	if response.section is None:
 		return f"Could not collect {response.reference}. Check the hook and that git ls-files works here. {response.error}"
@@ -282,8 +271,12 @@ def _problem(response: heading_hook_py_module.Response) -> str:
 	return f"{response.reference}: {detail}"
 
 
-def section(answer: dict, *, hook: str) -> MdaiHeadingNode:
-	title = hook.rsplit(" - ", 1)[-1].rstrip("`")
+def _title(hook: str) -> str:
+	return hook.rsplit(" - ", 1)[-1].rstrip("`")
+
+
+def _section(answer: dict, *, hook: str) -> MdaiHeadingNode:
+	title = _title(hook)
 	path = answer["path"]
 	if normalize_mdai_heading(answer["mdai_heading"]) != normalize_mdai_heading(title):
 		raise ValueError(f"{path} must name the section {title}")
@@ -294,20 +287,20 @@ def section(answer: dict, *, hook: str) -> MdaiHeadingNode:
 		raise ValueError(f"{path} has an invalid {title} section. {exc}") from exc
 
 
-def _group(answer: dict, *, hook: str, kinds: tuple[str, ...], kind: str) -> MdaiHeadingNode | None:
+def group(answer: dict, *, hook: str, kinds: tuple[str, ...], kind: str) -> MdaiHeadingNode | None:
 	path = answer["path"]
-	declaration = section(answer, hook=hook)
-	if declaration.mdai_heading_body_text or not declaration.mdai_headings:
-		raise ValueError(f"{path} needs an H3 for each kind of requirement under {declaration.mdai_heading}")
+	section = _section(answer, hook=hook)
+	if section.mdai_heading_body_text or not section.mdai_headings:
+		raise ValueError(f"{path} needs an H3 for each kind of requirement under {section.mdai_heading}")
 	allowed = {name.casefold() for name in kinds}
 	found = None
-	for group in declaration.mdai_headings:
-		title = normalize_mdai_heading(group.mdai_heading)
+	for heading in section.mdai_headings:
+		title = normalize_mdai_heading(heading.mdai_heading)
 		selected = title == kind.casefold()
-		if group.level != 3 or title not in allowed or (selected and found is not None):
-			raise ValueError(f"{path} has an unexpected or repeated H3 {group.mdai_heading!r}. Use one of {', '.join(kinds)}")
+		if heading.level != 3 or title not in allowed or (selected and found is not None):
+			raise ValueError(f"{path} has an unexpected or repeated H3 {heading.mdai_heading!r}. Use one of {', '.join(kinds)}")
 		if selected:
-			found = group
+			found = heading
 	return found
 
 
@@ -317,15 +310,22 @@ def read_group[Entry](
 ) -> list[Entry]:
 	if kind not in kinds:
 		raise ValueError(f"Choose one of {', '.join(kinds)}")
+	# A caller writing into a second folder must never install the requirements
+	# of the first. Each `@Grove` runs its own collector.
+	if root.resolve() != py_bootstrap.GROVE_FOLDER_ROOT.resolve():
+		raise ValueError(f"Run pycli -C {str(root)!r} in the `@Grove` whose dependencies you want")
 
-	def respond(answer, _):
-		group = _group(answer, hook=hook, kinds=kinds, kind=kind)
-		return [] if group is None else read(answer, group)
+	def respond(answer: dict, _) -> list[Entry]:
+		selected = group(answer, hook=hook, kinds=kinds, kind=kind)
+		return [] if selected is None else read(answer, selected)
 
-	return read_declarations(
-		root, before=[heading_hook_py_module.Hook(reference=hook, respond=respond, on_error="fail")],
-		combine=lambda groups: [item for group in groups for item in group],
+	report = heading_hook_py_module.run(
+		before=[heading_hook_py_module.Hook(reference=hook, respond=respond, on_error="fail")],
+		operation=lambda answers: answers,
 	)
+	if not report.ok:
+		raise DeclarationError([response for response in report.before if response.status == "fail"])
+	return [item for items in report.result for item in items]
 
 
 def entries(answer: dict, *, group: MdaiHeadingNode, names_only: bool = False) -> list[Requirement]:

@@ -18,7 +18,7 @@ def main(argv: list[str] | None = None) -> int:
 			)
 		)
 		return 0
-	except create_a_grove_py_module.CreateAGroveError as exc:
+	except RuntimeError as exc:
 		emit_error(str(exc))
 		return 1
 

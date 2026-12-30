@@ -116,7 +116,8 @@ def _check_shared_files(
 	if changes and _in_heirloom(source.root):
 		found.extend(f"{name}, which the declarations change" for name in changes)
 	if found:
-		raise DependencyError(" | ".join(dict.fromkeys(found)) + " The install has written nothing.")
+		reasons = " | ".join(reason.rstrip(".") for reason in dict.fromkeys(found))
+		raise DependencyError(f"{reasons}. The install has written nothing.")
 	if changes:
 		_protect_drafts(source, names=changes)
 

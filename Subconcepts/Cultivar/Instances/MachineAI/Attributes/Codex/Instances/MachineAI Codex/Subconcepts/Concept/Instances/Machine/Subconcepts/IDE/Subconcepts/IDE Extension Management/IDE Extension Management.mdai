@@ -26,7 +26,9 @@ A caller can remove an extension by the same ID. After either change, `@IDE Exte
 
 ## Recommendations
 
-A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it. Keep this file in the workspace. A symbolic link in its path stops the write.
+Each copy of a `@Grove` keeps its own list of the extensions the `@IDE` recommends there, outside shared history, since an `@Artifact` can ask for an extension too. The list holds each ID under `@MachineAI - IDE Extensions` once. When the last file stops asking for an extension, the recommendation goes and the installed extension stays.
+
+A list that the shared commit holds is the author's and stays as it is.
 
 ---
 

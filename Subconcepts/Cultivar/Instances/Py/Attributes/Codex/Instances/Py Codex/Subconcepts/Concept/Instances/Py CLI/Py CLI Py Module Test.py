@@ -1,9 +1,11 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import venv
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -200,6 +202,42 @@ def test_child_resolves_py_bootstrap_from_this_grove(tmp_path) -> None:
 	assert result.stdout.strip() == str(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
+@pytest.mark.parametrize(("status", "out", "err", "said"), [
+	(1, '{"error": "no .venv in this Grove"}', "noise", "no .venv in this Grove"),
+	(1, "", "the oven is off", "the oven is off"),
+	(2, "", "", "exit 2"),
+	(0, "warm", "", "non-JSON stdout: 'warm'"),
+	(0, '["warm"]', "", """non-JSON stdout: '["warm"]'"""),
+])
+def test_run_py_script_says_why_there_is_no_answer(tmp_path: Path, monkeypatch, status: int, out: str, err: str, said: str) -> None:
+	monkeypatch.setattr(
+		py_cli_py_module, "run_command",
+		lambda name, *, root, args: subprocess.CompletedProcess([name, *args], status, stdout=out, stderr=err),
+	)
+	with pytest.raises(RuntimeError, match=f"heat_the_oven_py_script .*{re.escape(str(tmp_path))}.* {re.escape(said)}$"):
+		py_cli_py_module.run_py_script("heat_the_oven_py_script", root=tmp_path, args=["--flag"])
+
+
+def test_run_py_script_passes_on_what_a_script_says_beside_its_answer(tmp_path: Path, monkeypatch, capsys) -> None:
+	monkeypatch.setattr(
+		py_cli_py_module, "run_command",
+		lambda name, *, root, args: subprocess.CompletedProcess([name], 0, stdout='{"ok": false}', stderr="the oven is warm\n"),
+	)
+	assert py_cli_py_module.run_py_script("heat_the_oven_py_script", root=tmp_path) == {"ok": False}
+	assert capsys.readouterr() == ("", f"{tmp_path.name}: heat_the_oven_py_script\nthe oven is warm\n")
+
+
+def test_launcher_flags_an_editable_leftover(tmp_path: Path, monkeypatch) -> None:
+	site_packages = tmp_path / "site-packages"
+	site_packages.mkdir()
+	(site_packages / "__editable__.py_cli-0.1.0.pth").write_text("", encoding="utf-8")
+	monkeypatch.setattr(py_cli_py_module, "_site_packages_folders", lambda: [site_packages])
+	monkeypatch.setattr(py_cli_py_module.shutil, "which", lambda name: "pycli")
+	result = py_cli_py_module.check_launcher(SimpleNamespace(root=tmp_path))
+	assert result[0] == "fail"
+	assert "editable" in result[1]
+
+
 def test_launcher_split_args_peels_only_a_leading_dash_c() -> None:
 	assert pycli_launcher.split_args(["-C", "x", "book", "--k"]) == (
 		Path("x"),
@@ -302,6 +340,15 @@ def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypa
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
+
+def test_the_install_command_offers_the_override_only_on_a_managed_python(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(py_cli_py_module.sysconfig, "get_path", lambda name: str(tmp_path))
+	command = py_cli_py_module._pip_install()
+	assert command.endswith(" --install-launcher")
+	assert "pip install --user ." not in command
+	(tmp_path / "EXTERNALLY-MANAGED").write_text("", encoding="utf-8")
+	assert py_cli_py_module._pip_install() == command + " --break-system-packages"
+
 
 @pytest.mark.parametrize("facet", ["Py Module", "Py Script"])
 def test_only_the_ambiguous_import_fails(tmp_path: Path, facet: str) -> None:
@@ -415,6 +462,20 @@ def test_the_clone_uses_the_commit_that_supplied_its_launcher(test_grove: Path) 
 	assert second.returncode == 1 and "Python 91.1" in json.loads(second.stdout)["error"]
 	assert before_install("HEAD").returncode == 1
 	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+# The author goes back to an earlier launcher with a draft of the entry open.
+def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_grove: Path) -> None:
+	launcher = test_grove / "pycli_launcher.py"
+	launcher.write_text('exec(open("py_entry.py").read())\n', encoding="utf-8")
+	version_control_py_module.commit_paths([launcher.name], message="Use an earlier launcher")
+	(test_grove / "py_entry.py").write_text('print("ran the draft")\n', encoding="utf-8")
+	result = subprocess.run(
+		["bash", "-c", py_cli_py_module.before_install("install_dependencies_py_script --check")],
+		cwd=test_grove, capture_output=True, text=True, timeout=30,
+	)
+	assert result.returncode == 1 and not result.stdout
+	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
 
 
 @pytest.mark.parametrize("options, status", [([], 0), (["--break-system-packages"], 1)])
@@ -594,10 +655,66 @@ def test_a_timeout_stops_the_command_and_removes_its_copy(test_grove: Path, monk
 
 	monkeypatch.setattr(subprocess.Popen, "communicate", expire)
 	with pytest.raises(subprocess.TimeoutExpired):
-		py_cli_py_module.run_command("scratch_tool_py_service", root=test_grove, python=Path(sys.executable), timeout=0.01)
+		py_cli_py_module.run_command("scratch_tool_py_service", root=test_grove, timeout=0.01)
 	with pytest.raises(ProcessLookupError):
 		os.kill(started[0], 0)
 	assert not any((test_grove / ".cache/pycli").iterdir())
+
+
+def test_launcher_compares_the_installed_copy_to_the_commit_of_this_call(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+	site_packages = tmp_path / "site-packages"
+	site_packages.mkdir()
+	working = test_grove / "pycli_launcher.py"
+	installed = site_packages / working.name
+	original = working.read_bytes()
+	installed.write_bytes(original.replace(b"\n", b"\r\n"))
+	monkeypatch.setattr(py_cli_py_module, "_site_packages_folders", lambda: [site_packages])
+	monkeypatch.setattr(py_cli_py_module.shutil, "which", lambda name: None)
+	missing = py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())
+	assert missing[0] == "fail"
+	install = py_cli_py_module._pip_install()
+	assert install in missing[1]
+	monkeypatch.setattr(py_cli_py_module.shutil, "which", lambda name: "pycli")
+	working.write_text("draft", encoding="utf-8")
+	assert py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
+	first = version_control_py_module.current_commit()
+	version_control_py_module.commit_paths([working.name], message="Change the launcher")
+	working.unlink()
+	with monkeypatch.context() as patch:
+		patch.setattr(py_bootstrap, "CALL_COMMIT", first)
+		assert py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
+	changed = py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())
+	assert changed[0] == "warn"
+	assert "differs" in changed[1] and install in changed[1]
+	installed.write_text("draft", encoding="utf-8")
+	assert py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
+	installed.unlink()
+	unknown = py_cli_py_module.check_launcher(py_lib_py_module.CommittedFiles())
+	assert unknown[0] == "warn" and install in unknown[1]
+
+
+def test_run_py_script_reads_the_destination_commit_and_its_working_input(test_grove: Path, monkeypatch) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	pocket = test_grove / ".worktrees/pocket"
+	version_control_worktree_py_module.open_worktree(pocket, name="work/pocket", commit=source.commit)
+	venv.EnvBuilder(symlinks=True).create(pocket / ".venv")
+	wrapper = source.named("Assemble Files Py Script Wrapper.mdai").relative_to(test_grove)
+	(pocket / wrapper).write_text(source.read_text(test_grove / wrapper).replace('"stem"', '"name"'), encoding="utf-8")
+	(pocket / "note.mdai").write_text("Draft", encoding="utf-8")
+	for name in ("py_entry.py", "py_bootstrap.py", "pycli_launcher.py"):
+		(pocket / name).unlink()
+	monkeypatch.setenv("PYTHONPATH", str(test_grove))
+	monkeypatch.setenv("PYTHONHOME", str(test_grove))
+	monkeypatch.setenv("VIRTUAL_ENV", str(test_grove / ".venv"))
+
+	def read() -> dict:
+		return py_cli_py_module.run_py_script("assemble_files_py_script", root=pocket, args=["note.mdai"])["files"]
+
+	assert read() == {"note": "Draft"}
+	version_control_py_module.commit_paths([wrapper.as_posix()], message="Use the whole name", root=pocket)
+	assert read() == {"note.mdai": "Draft"}
+	assert not any((pocket / ".cache/pycli").iterdir())
+	assert not (test_grove / ".cache/pycli").exists()
 
 
 def test_preparation_uses_the_original_instructions_and_the_working_profile(test_grove: Path) -> None:

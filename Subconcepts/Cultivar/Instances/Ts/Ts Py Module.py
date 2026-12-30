@@ -12,9 +12,10 @@ import command_py_module
 import dependency_py_module
 from dependency_py_module import DependencyError, committed, replacing
 import machineai_py_module
+import py_cli_py_module
 import py_lib_py_module
-import py_py_module
 import ts_module_py_module
+import version_control_py_module
 
 
 _HOOK = "`@Ts - Provides a Heading Hook - Introduces Ts Dependencies`"
@@ -62,10 +63,6 @@ def _node_detail(detail: str, *, declarations: list[dependency_py_module.Require
 	return f"{detail}. Required here: {who}" if who else detail
 
 
-def _dotted(floor: tuple[int, ...]) -> str:
-	return ".".join(str(part) for part in floor)
-
-
 def npm_ranges(declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	given: dict[str, list[dependency_py_module.Requirement]] = {}
 	for package in declarations:
@@ -90,7 +87,7 @@ def npm_ranges(declarations: list[dependency_py_module.Requirement]) -> dict[str
 	return ranges
 
 
-def _floors(root: Path, *, names: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
+def _floors(root: Path, *, names: tuple[str, ...]) -> dict[str, str]:
 	return command_py_module.minimums(machineai_py_module.declared_commands(root), names=names)
 
 
@@ -106,7 +103,7 @@ def _declared(root: Path) -> _Declared:
 	packages = declared_packages(root)
 	return _Declared(
 		packages=packages, ranges=npm_ranges(packages),
-		engines={name: ">=" + _dotted(floor) for name, floor in _floors(root, names=(_NODE, _NPM)).items()},
+		engines={name: f">={floor}" for name, floor in _floors(root, names=(_NODE, _NPM)).items()},
 	)
 
 
@@ -251,7 +248,8 @@ def _run_npm(root: Path, *, args: list[str]) -> None:
 def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
 	(folder / _NODE_PACKAGE_FILE_NAME).write_text(_package_json_text(_declared(source.root)), encoding="utf-8")
 	if _NODE_LOCKFILE_NAME in source.paths:
-		(folder / _NODE_LOCKFILE_NAME).write_text(committed(source, name=_NODE_LOCKFILE_NAME), encoding="utf-8")
+		held = version_control_py_module.file_bytes_at(_NODE_LOCKFILE_NAME, commit=source.commit, root=source.root)
+		(folder / _NODE_LOCKFILE_NAME).write_bytes(held)
 	_run_npm(folder, args=["install", "--package-lock-only", "--ignore-scripts", *_NPM_OPTIONS])
 	_read_node_lock(folder)
 
@@ -262,7 +260,7 @@ def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) 
 
 def _version_file(root: Path) -> dict[str, str]:
 	floors = _floors(root, names=(_NODE,))
-	return {_NODE_VERSION_FILE: _dotted(floors[_NODE]) + "\n"} if _NODE in floors else {}
+	return {_NODE_VERSION_FILE: floors[_NODE] + "\n"} if _NODE in floors else {}
 
 
 def _pins(folder: Path, *, source: py_lib_py_module.CommittedFiles, declared: _Declared) -> dict:
@@ -325,7 +323,7 @@ def _check_node_modules(source: py_lib_py_module.CommittedFiles, *, declared: _D
 	try:
 		_verify(source, declared=declared)
 	except DependencyError as exc:
-		return "fail", f"{exc}. Run {py_py_module.before_install('install_dependencies_py_script')}"
+		return "fail", f"{exc}. Run {py_cli_py_module.before_install('install_dependencies_py_script')}"
 	return "ok", "node_modules/ matches the committed package-lock.json"
 
 

@@ -106,7 +106,7 @@ list[dict]
 
 ## disconnected
 
-Finds each section that `## collect` passes over without a word. Its first line names a `@Heading Hook` that nobody provides, it has the title of a `@Heading Hook` and never names it, or no `@Concept` holds its file. Fenced text and a mention inside a sentence are no section.
+Finds each section that `## collect` passes over without a word. The first line of the section names a `@Heading Hook` that nobody provides, the section has the title of a `@Heading Hook` and never names it, or no `@Concept` holds the file. Fenced text and a mention inside a sentence are no section.
 
 ### Use
 
@@ -144,7 +144,7 @@ one_scan(
 
 ##### Description
 
-An explicit set of shared paths and their contents for this scan. `@Install Dependencies - Choosing Versions` uses this to read saved declarations. By default each `@Artifact` still comes from `@Artifact History`.
+An explicit set of shared paths and their contents for this scan. By default each `@Artifact` still comes from `@Artifact History`.
 
 ##### Type
 
@@ -158,7 +158,7 @@ None
 
 ##### Description
 
-Use False to collect from the shared files alone, as when `@Readme` shows what a fresh clone will need. Without explicit files, use the shared commit. This choice applies to collection. A responder can still read files of its own.
+Use False to collect from the shared files alone, as a fresh clone would. Without explicit files, use the shared commit. This choice applies to collection. A responder can still read files of its own.
 
 ##### Type
 
@@ -187,6 +187,10 @@ None
 #### Type
 
 Iterator[None]
+
+### Raises
+
+`ValueError` for `system_probe_records` together with `shared_files` or without `@Artifact`s.
 
 ---
 

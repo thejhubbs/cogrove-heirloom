@@ -30,7 +30,7 @@ Each `@Cultivar` that writes Python, those that wire `@The System` among them, s
 
 `@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-Check Python on the machine, the `@Py CLI` launcher, the files that hold the Python minimum and the environment in this copy. Write those files and install the committed packages.
+Check the Python of the `@Machine`, the `@Py CLI` launcher, the files that carry the `## Python Minimum` and the `## Virtualenv` of this copy. Write those files and install the locked packages.
 
 ---
 
@@ -44,7 +44,51 @@ Give an H3 named Python Packages with one H4 per package, as `@Py - Python Packa
 
 ## Python Packages
 
-Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Write a range such as `>=6.2.2,<7` as the `@Mdai Heading - Body - Text` or leave it empty for any version. All ranges hold together. An exact version belongs in the lockfile.
+Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Write a range such as `>=6.2.2,<7` as the `@Mdai Heading - Body - Text` or leave it empty for any version. All ranges hold together. An exact version belongs in the `## Lockfile`.
+
+---
+
+## Lockfile
+
+`requirements.lock` holds the versions the author chose under `@Install Dependencies - Choosing Versions`. The lockfile gives one exact version to each of the `## Python Packages` and to every package they need in turn. pip chooses every version anew, so a change to one requirement can move the other versions as well. The first line of the lockfile repeats the ranges the versions were chosen from, so a changed range sends the choice back to the author.
+
+An install takes the lockfile from the commit. A saved change to the lockfile stays where it is and has no say. The locked versions are installed and no others. If a locked version can no longer be had, the install stops and leaves the choice to the author. A package in the `## Virtualenv` that the lockfile leaves out is a fault, since that package could hide a choice nobody made. pip comes with the environment and needs no entry.
+
+---
+
+## Virtualenv
+
+Each `@Grove` keeps its Python packages in a `.venv` of its own, made with the Python of the `@Machine`. The first install needs the part of Python that makes an environment, which an `@Operating System` can ship as a separate `@Command - Package`.
+
+An environment whose Python will not start or whose packages differ from the `## Lockfile` is built again. The programs in `.venv` hold its full path, so the new environment is built where it will stay. The previous environment is set aside meanwhile and comes back if the install fails.
+
+Beside its Python, `.venv` holds the `@Py CLI` launcher of the commit. A `@Py CLI - Command` can then start long after the call that set it up is gone, as `@Py CLI - Starting a New Call` describes.
+
+---
+
+## Python Minimum
+
+`.python-version` carries the minimum of `python` under `@MachineAI - Commands` to `@Py CLI - Grove Resolution` and the `@Remote Quality Gate`. `requires-python` in `pyproject.toml` carries the minimum to pip under `@Py CLI - Install`.
+
+`pycli` needs the minimum before an install can write it, so commit a new minimum together with both files.
+
+In `pyproject.toml` only the number follows from the declarations. The explanation beside the number stays as the author wrote it, and a requirement that says more than a minimum needs the author's judgment. Once the commit holds the minimum, a draft of `pyproject.toml` is the author's alone.
+
+---
+
+## Relies on the Name
+
+`@Rename a Grove - Provides a Heading Hook - Relies on the Name`
+
+Launchers such as `.venv/bin/pip` keep the full path to Python. After a move, `.venv/bin/python` can still run while `.venv/bin/pip` looks for Python in the old folder.
+
+### Before the Rename
+
+Look for `.venv` in the `@Grove - Primary` and each `@Work Grove` that will stay. Note where you find one.
+
+### After the Rename
+
+Once `@Version Control` can reach each `@Work Grove` again, rebuild each environment before restarting anything that uses it. At each new path, move `.venv` aside to an unused name under `.cache/`. Run `pycli -C "<Grove>" install_dependencies_py_script` with that new path. Check that `"<Grove>/.venv/bin/pip" --version` shows the new path and `"<Grove>/.venv/bin/pip" check` passes before discarding the saved environment.
 
 ---
 
@@ -68,10 +112,24 @@ Use the pip name. Names compare without case and with `-`, `_` and `.` alike. Wr
 
 ---
 
-## Checking Python
+## Assets Table
 
-Before installation, check that the machine’s interpreter can create a virtual environment with pip. In an installed copy, check that the environment starts, its distributions agree with the committed choices and its local `@Py CLI` launcher matches the commit.
+### Requirements Lock
 
-### Launcher
+#### Path
 
-The shared `pycli` must be on PATH and its installed `pycli_launcher.py` must match this commit, allowing for line endings. An editable installation can tie every `@Grove` to one checkout. The `launcher` finding under `@Dependency - Inspection` gives the command for the machine’s Python, including the override when the operating system manages that interpreter.
+`/requirements.lock`
+
+#### Description
+
+The `## Lockfile`.
+
+### Python Version
+
+#### Path
+
+`/.python-version`
+
+#### Description
+
+The `## Python Minimum` and nothing else.

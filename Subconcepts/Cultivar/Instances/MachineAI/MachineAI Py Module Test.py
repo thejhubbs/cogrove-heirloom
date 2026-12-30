@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -5,45 +6,55 @@ import pytest
 
 import py_bootstrap
 
-import command_py_module
+import artifact_history_py_module
+import concept_py_module
 import dependency_py_module
 import heading_hook_py_module
 import ide_extension_management_py_module as extensions
 import ide_py_module
 import machineai_py_module
+import py_lib_py_module
+import version_control_py_module
 from version_control_py_module import IgnoreGroup
 
 
 pytestmark = pytest.mark.usefixtures("dependency_sections")
 
 
-def test_ide_extensions_are_read_once_without_case_with_each_file_that_declares_them(tmp_path: Path) -> None:
-	_declare(tmp_path, concept="Beta", text="### IDE Extensions\n\n#### Pub.Tool\n\n#### pub.lint")
-	_declare(tmp_path, concept="Alpha", text="### IDE Extensions\n\n#### pub.tool")
-	_declare(tmp_path, concept="Grove", text="### IDE Extensions\n\n#### other.speller")
+# ---------------------------------------------------------------------------
+# Scenario
+# ---------------------------------------------------------------------------
+
+# A library shares one folder. Its desk, its page and its reading room ask for
+# programs, for editor extensions and for notes to stay out of the history.
+
+
+# ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+# The desk, the page and the whole library each name an extension, one of them twice.
+def test_an_extension_is_read_once_with_each_file_that_asks(tmp_path: Path) -> None:
+	_declare(tmp_path, concept="Page", text="### IDE Extensions\n\n#### Pub.Tool\n\n#### pub.lint")
+	_declare(tmp_path, concept="Desk", text="### IDE Extensions\n\n#### pub.tool")
+	_declare(tmp_path, concept="Library", text="### IDE Extensions\n\n#### other.speller")
 
 	assert machineai_py_module.declared_extensions(tmp_path) == {
-		"other.speller": ["Grove.mdai"],
-		"pub.lint": ["Beta.mdai"],
-		"pub.tool": ["Alpha.mdai", "Beta.mdai"],
+		"other.speller": ["Library.mdai"],
+		"pub.lint": ["Page.mdai"],
+		"pub.tool": ["Desk.mdai", "Page.mdai"],
 	}
 
 
-def test_an_invalid_extension_names_who_declared_it(tmp_path: Path) -> None:
-	_declare(tmp_path, concept="Alpha", text="### IDE Extensions\n\n#### --bad.id")
-	with pytest.raises(ValueError, match="Alpha.mdai.*--bad.id"):
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
+# But the desk pasted an option in place of an ID.
+def test_an_invalid_extension_names_the_file_that_asks(tmp_path: Path) -> None:
+	_declare(tmp_path, concept="Desk", text="### IDE Extensions\n\n#### --bad.id")
+	with pytest.raises(ValueError, match="Desk.mdai.*--bad.id"):
 		machineai_py_module.declared_extensions(tmp_path)
-
-
-def test_this_grove_recommends_the_extension_of_each_gate_and_its_own() -> None:
-	names = set(machineai_py_module.declared_extensions(py_bootstrap.GROVE_FOLDER_ROOT))
-	assert {"charliermarsh.ruff", "dbaeumer.vscode-eslint", "local.cogrove-ide"} <= names
-
-
-# Only macOS shows a banner through another program.
-def test_this_grove_asks_for_the_notifier_on_a_mac_alone() -> None:
-	asked = command_py_module.combined(machineai_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT))
-	assert [command.name for command in asked if command.systems == ("Mac OS",)] == ["terminal-notifier"]
 
 
 # The reader keeps private notes out of the history and still wants to search them.
@@ -60,17 +71,20 @@ def test_each_file_gives_its_own_ignore_lines(tmp_path: Path) -> None:
 	]
 
 
+# The desk explains its rule around the fence.
 def test_only_the_fenced_lines_are_ignore_lines(tmp_path: Path) -> None:
-	_declare(tmp_path, concept="Alpha", text=(
+	_declare(tmp_path, concept="Desk", text=(
 		"### Version Control\n\n#### Ignores\n\nKeep these out.\n\n```\nkeep-me\n```\n\nnot a pattern"
 	))
-	assert machineai_py_module.declared_ignores(tmp_path) == [IgnoreGroup(concept="Alpha", lines=("keep-me",))]
+	assert machineai_py_module.declared_ignores(tmp_path) == [IgnoreGroup(concept="Desk", lines=("keep-me",))]
 
 
+# But the entry is unfinished, or holds a line the ignore file would not.
 @pytest.mark.parametrize(("text", "problem"), [
 	("#### Ignores\n\n```\n*.draft", "needs a closed fence"),
 	("#### Ignores\n\n*.draft", "needs a closed fence"),
 	("#### Keep Searchable\n\n```\n*.draft\n```", "needs Ignores"),
+	("#### Ignores\n\n```\n.env\n```\n\n#### Keep Searchable\n\n```\n/drafts/\n```", "holds '/drafts/' under Keep Searchable alone"),
 	("#### Ignores\n\n```\n*.draft\n```\n\n#### Excludes\n\n```\n*.tmp\n```", "allows only Ignores"),
 ])
 def test_an_entry_that_could_lose_an_ignore_line_names_its_file(tmp_path: Path, text: str, problem: str) -> None:
@@ -79,30 +93,19 @@ def test_an_entry_that_could_lose_an_ignore_line_names_its_file(tmp_path: Path, 
 		machineai_py_module.declared_ignores(tmp_path)
 
 
-def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
-	def answers(hook):
-		return [{"concept": "Secret", "path": "Subconcepts/Cultivar/Instances/Book/Artifacts/Secret/Secret.mdai",
-			"mdai_heading": "Introduces MachineAI Dependencies", "answer": "### Version Control\n\n#### Ignores\n\n```\n*.secret\n```"}]
-
-	monkeypatch.setattr(heading_hook_py_module, "collect", answers)
-	with pytest.raises(ValueError, match="private"):
-		machineai_py_module.declared_ignores(py_bootstrap.GROVE_FOLDER_ROOT)
-
-
-# The desk writes the publisher's name another way. The editor recommends each extension once.
+# The page writes the publisher's name another way. The editor recommends each extension once.
 def test_the_editor_recommends_every_declared_extension_and_nothing_else(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(ide_py_module, "_recommended_extensions_spans", lambda: ("/.pad/wanted.json", "wanted"))
-	_declare(tmp_path, concept="Alpha", text="### IDE Extensions\n\n#### team.other\n\n#### Publisher.Speller")
-	_declare(tmp_path, concept="Desk", text="### IDE Extensions\n\n#### publisher.speller")
-	source = SimpleNamespace(root=tmp_path, paths=())
-	assert machineai_py_module._recommendations(source) == {
+	_declare(tmp_path, concept="Page", text="### IDE Extensions\n\n#### team.other\n\n#### publisher.speller")
+	_declare(tmp_path, concept="Desk", text="### IDE Extensions\n\n#### Publisher.Speller")
+	assert _recommended(tmp_path) == {
 		".pad/wanted.json": '{\n\t"wanted": [\n\t\t"Publisher.Speller",\n\t\t"team.other"\n\t]\n}\n',
 	}
 	for path in tmp_path.iterdir():
 		path.unlink()
-	assert machineai_py_module._recommendations(source) == {".pad/wanted.json": '{\n\t"wanted": []\n}\n'}
+	assert _recommended(tmp_path) == {".pad/wanted.json": '{\n\t"wanted": []\n}\n'}
 	# An author who commits the list keeps their own.
-	assert machineai_py_module._recommendations(SimpleNamespace(root=tmp_path, paths=(".pad/wanted.json",))) == {}
+	assert _recommended(tmp_path, committed=(".pad/wanted.json",)) == {}
 
 
 # A recommended extension can be missing even when all the local files agree.
@@ -137,6 +140,70 @@ def test_the_editor_has_to_confirm_the_recommendation(tmp_path: Path, monkeypatc
 
 
 # ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# The needs reach every edge.
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
+
+# The Standard of a Concept asks on its behalf, and the lines stand under the name of the Concept.
+def test_an_ignore_line_stands_under_the_concept_that_asks(monkeypatch) -> None:
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{
+		"concept": "Book", "path": "Book Standard.mdai", "mdai_heading": "Introduces MachineAI Dependencies",
+		"answer": "### Version Control\n\n#### Ignores\n\n```\n*.draft\n```",
+	}])
+	assert machineai_py_module.declared_ignores(py_bootstrap.GROVE_FOLDER_ROOT) == [IgnoreGroup(concept="Book", lines=("*.draft",))]
+
+
+# But a private file asks, and its line would reach the shared history.
+def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
+	def answers(hook):
+		return [{"concept": "Secret", "path": "Subconcepts/Cultivar/Instances/Book/Artifacts/Secret/Secret.mdai",
+			"mdai_heading": "Introduces MachineAI Dependencies", "answer": "### Version Control\n\n#### Ignores\n\n```\n*.secret\n```"}]
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", answers)
+	with pytest.raises(ValueError, match="private"):
+		machineai_py_module.declared_ignores(py_bootstrap.GROVE_FOLDER_ROOT)
+
+
+# A person's own notes ask for one more extension. Their editor recommends it, and the shared files stay as they are.
+def test_the_recommendations_follow_a_private_file(test_grove: Path, tmp_path: Path) -> None:
+	path = ide_py_module.recommended_extensions_path()
+
+	def refresh() -> set[str]:
+		ids = list(machineai_py_module.declared_extensions(test_grove))
+		need, = (
+			need for need in machineai_py_module.needs(py_lib_py_module.CommittedFiles()) if need.name == "recommended extensions"
+		)
+		assert need.check(need.read())[0] == "warn"
+		repair = need.prepare(need.read(), tmp_path)
+		with ExitStack() as undo:
+			assert (repair.shared(), repair.apply(undo)) == ([], [path])
+		assert need.check(need.read())[0] == "ok"
+		assert (test_grove / path).read_text() == ide_py_module.recommended_extensions_text(ids)
+		assert not version_control_py_module.uncommitted_paths()
+		return set(ids)
+
+	shared = refresh()
+	notes = concept_py_module.Concept.parse("Codex Harness").collector("Artifacts") / "Codex Harness Artifact/Codex Harness Artifact.mdai"
+	notes.parent.mkdir(parents=True)
+	notes.write_text(
+		"# Codex Harness Artifact\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n"
+		"`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n### IDE Extensions\n\n#### reader.tool\n"
+	)
+	rel = notes.relative_to(test_grove).as_posix()
+	artifact_history_py_module.commit_paths([rel], message="Use the reader")
+	assert refresh() == shared | {"reader.tool"}
+	notes.unlink()
+	artifact_history_py_module.commit_paths([rel], message="Remove the reader")
+	assert refresh() == shared
+
+
+# ---------------------------------------------------------------------------
 # Staging
 # ---------------------------------------------------------------------------
 
@@ -144,3 +211,8 @@ def _declare(root: Path, *, concept: str, text: str) -> None:
 	(root / f"{concept}.mdai").write_text(
 		f"# {concept}\n\n---\n\n## Introduces MachineAI Dependencies\n\n{text}\n", encoding="utf-8",
 	)
+
+
+def _recommended(root: Path, *, committed: tuple[str, ...] = ()) -> dict[str, str]:
+	needs = machineai_py_module.needs(SimpleNamespace(root=root, paths=committed))
+	return next(need for need in needs if need.name == "recommended extensions").read()

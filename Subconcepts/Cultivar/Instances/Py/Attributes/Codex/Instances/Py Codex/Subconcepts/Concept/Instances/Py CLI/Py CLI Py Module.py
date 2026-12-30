@@ -1,8 +1,12 @@
 import difflib
+import json
 import os
+import shutil
 import signal
+import site
 import subprocess
 import sys
+import sysconfig
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,10 +17,13 @@ import mdai_file_py_module
 import cultivar_py_module
 import py_lib_py_module
 
+LAUNCHER = "pycli_launcher.py"
+
 _PY_SCRIPT_FACET = "Py Script"
 _SERVICE_FACET = "Py Service"
 
 _EXECUTABLE_WRAPPER_GLOB = "* Wrapper.mdai"
+_EDITABLE_MARKERS = ("py_cli", "py-cli")
 
 
 @dataclass(frozen=True)
@@ -99,17 +106,16 @@ def run_command(
 	name: str,
 	*,
 	root: Path,
-	python: Path,
 	args: Sequence[str] = (),
 	path: str | None = None,
 	timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str]:
 	# Keep this call's launcher until the next call finishes. The working
 	# folder alone tells it where to choose a commit and an interpreter.
-	launcher = py_bootstrap.CODE_FOLDER / "pycli_launcher.py"
+	launcher = py_bootstrap.CODE_FOLDER / LAUNCHER
 	# Consume the launcher options here, so even a name starting with
 	# a dash goes on to dispatch in this folder.
-	command = [str(python), "-I", str(launcher), "-C", ".", name, *args]
+	command = [sys.executable, "-I", str(launcher), "-C", ".", name, *args]
 	env = dict(os.environ)
 	for key in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX", "VIRTUAL_ENV"):
 		env.pop(key, None)
@@ -131,6 +137,24 @@ def run_command(
 				running.kill()
 			raise
 	return subprocess.CompletedProcess(command, running.returncode, stdout=out, stderr=err)
+
+
+def run_py_script(name: str, *, root: Path, args: Sequence[str] = ()) -> dict:
+	print(f"{root.name}: {name}", file=sys.stderr)
+	result = run_command(name, root=root, args=args)
+	if result.stderr:
+		print(result.stderr, file=sys.stderr, end="" if result.stderr.endswith("\n") else "\n")
+	try:
+		payload = json.loads(result.stdout)
+	except json.JSONDecodeError:
+		payload = None
+	if result.returncode:
+		said = payload.get("error") if isinstance(payload, dict) else None
+		detail = said or (result.stdout or result.stderr).strip() or f"exit {result.returncode}"
+		raise RuntimeError(f"{name} failed in {root}: {detail}")
+	if not isinstance(payload, dict):
+		raise RuntimeError(f"{name} in {root} returned non-JSON stdout: {result.stdout!r}")
+	return payload
 
 
 def child_env() -> dict[str, str]:
@@ -180,3 +204,85 @@ def dispatch(argv: list[str] | None = None, *, replace_process: bool = False) ->
 		# The launcher waits for this process before removing the code.
 		os.execve(sys.executable, command, child_env())
 	return subprocess.run(command, env=child_env()).returncode
+
+
+# ---------------------------------------------------------------------------
+# The installed launcher
+# ---------------------------------------------------------------------------
+
+def _site_packages_folders() -> list[Path]:
+	folders: list[Path] = []
+	try:
+		folders.append(Path(site.getusersitepackages()))
+	except Exception:  # noqa: BLE001 - `site` can refuse under odd embeddings
+		pass
+	try:
+		folders.extend(Path(item) for item in site.getsitepackages())
+	except Exception:  # noqa: BLE001
+		pass
+	return [folder for folder in folders if folder.is_dir()]
+
+
+def _editable_leftovers(folders: list[Path]) -> list[Path]:
+	# A wheel install leaves only `pycli_launcher.py` and a dist-info. An
+	# editable install leaves a `.pth` or `.egg-link` naming the package,
+	# and that file pins `pycli` to one checkout.
+	found: list[Path] = []
+	for folder in folders:
+		for child in folder.iterdir():
+			name = child.name.lower()
+			if child.suffix in {".pth", ".egg-link"} and any(
+				marker in name for marker in _EDITABLE_MARKERS
+			):
+				found.append(child)
+	return found
+
+
+def before_install(args: str) -> str:
+	# The same first read as `@Py CLI - Before Installation`. Each line
+	# the report gives must work without pycli or an active environment.
+	return (
+		'commit=$(git rev-parse --verify HEAD) && '
+		'launcher=$(git cat-file blob "${commit}:pycli_launcher.py") && '
+		r"""case "$launcher" in '# Grove Python launcher 1'$'\n'*) true ;; """
+		'*) echo "pycli: incompatible launcher in $PWD at $commit" >&2; false ;; esac && '
+		'python -I -c "$launcher" --from-clone "$commit" ' + args
+	)
+
+
+def _pip_install() -> str:
+	# An `@Operating System` that manages its own Python refuses a user install without
+	# the override. The launcher is one stdlib file in the user site.
+	marker = Path(sysconfig.get_path("stdlib")) / "EXTERNALLY-MANAGED"
+	override = " --break-system-packages" if marker.is_file() else ""
+	return before_install(f"--install-launcher{override}")
+
+
+def check_launcher(source: py_lib_py_module.CommittedFiles) -> tuple[str, str]:
+	on_path = shutil.which("pycli")
+	folders = _site_packages_folders()
+	leftovers = _editable_leftovers(folders)
+	if leftovers:
+		listed = ", ".join(str(path) for path in leftovers)
+		return "fail", (
+			f"editable py-cli install left at {listed}; "
+			f"use its Python to run `python -m pip uninstall py-cli`, then run {_pip_install()}"
+		)
+	if on_path is None:
+		return "fail", (
+			"pycli is not on PATH. Check that PATH includes Python's user scripts folder. "
+			f"If pycli is missing, run {_pip_install()}"
+		)
+	installed = next(
+		(folder / LAUNCHER for folder in folders if (folder / LAUNCHER).is_file()),
+		None,
+	)
+	if installed is None:
+		return "warn", f"pycli at {on_path}, but no {LAUNCHER} in a `site-packages` folder. Check the install before running {_pip_install()}"
+	own = source.read_text(source.root / LAUNCHER)
+	if installed.read_text(encoding="utf-8") != own.replace("\r\n", "\n"):
+		return "warn", (
+			f"installed {installed} differs from {LAUNCHER} at {source.commit[:12]}. "
+			f"Before refreshing a shared launcher, check `@Py CLI - Install`. To refresh it, run {_pip_install()}"
+		)
+	return "ok", f"pycli at {on_path}; launcher {installed}"

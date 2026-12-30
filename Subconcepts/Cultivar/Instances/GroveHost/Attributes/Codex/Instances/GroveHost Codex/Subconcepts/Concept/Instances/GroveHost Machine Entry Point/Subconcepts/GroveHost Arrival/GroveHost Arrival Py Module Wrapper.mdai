@@ -32,7 +32,7 @@ install(
 
 ##### Description
 
-A `@Function` that runs a `@Py Script` in the folder of its `@Grove`. Defaults to `@Create a Grove Py Module Wrapper - run_py_script`.
+A `@Function` that runs a `@Py Script` in the folder of its `@Grove`. Defaults to `@Py CLI Py Module Wrapper - run_py_script`.
 
 ##### Type
 

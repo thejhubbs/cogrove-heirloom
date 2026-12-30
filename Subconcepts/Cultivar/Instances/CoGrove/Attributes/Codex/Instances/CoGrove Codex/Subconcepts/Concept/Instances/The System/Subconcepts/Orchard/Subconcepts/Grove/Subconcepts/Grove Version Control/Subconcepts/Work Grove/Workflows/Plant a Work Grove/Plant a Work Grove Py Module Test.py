@@ -5,6 +5,7 @@ import pytest
 
 import artifact_history_py_module
 import plant_a_work_grove_py_module
+import py_cli_py_module
 import version_control_branch_py_module
 import version_control_py_module
 import work_grove_py_module
@@ -60,7 +61,7 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def steps(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Path]]:
 	seen: list[tuple[str, Path]] = []
 
-	def fake_run_py_script(name: str, *, root: Path, args=(), python=None) -> dict:
+	def fake_run_py_script(name: str, *, root: Path, args=()) -> dict:
 		seen.append((name, root))
 		assert name == "install_what_arrived_py_script" and args == ()
 		checks = [
@@ -72,21 +73,20 @@ def steps(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Path]]:
 			"install_dependencies": {"changed": []}, "check": {"ok": True, "checks": checks},
 		}
 
-	monkeypatch.setattr(plant_a_work_grove_py_module.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", fake_run_py_script)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", fake_run_py_script)
 	return seen
 
 
 def _install_fails(monkeypatch: pytest.MonkeyPatch) -> None:
 	# The install in the `@Work Grove` fails, as one does when npm cannot reach its registry.
-	create_a_grove = plant_a_work_grove_py_module.install_what_arrived_py_module.create_a_grove_py_module
-	stood_in = create_a_grove.run_py_script
+	stood_in = py_cli_py_module.run_py_script
 
 	def run_py_script(name: str, **kwargs) -> dict:
 		if name == "install_what_arrived_py_script":
-			raise create_a_grove.CreateAGroveError(f"{name} failed: npm install failed")
+			raise RuntimeError(f"{name} failed: npm install failed")
 		return stood_in(name, **kwargs)
 
-	monkeypatch.setattr(create_a_grove, "run_py_script", run_py_script)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", run_py_script)
 
 
 def test_plant_makes_a_whole_work_grove_from_the_staging_branch(grove: Path, steps: list) -> None:

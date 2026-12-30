@@ -2,12 +2,10 @@ import json
 import os
 import shutil
 import sys
-from collections.abc import Sequence
 from pathlib import Path
 
 import py_bootstrap
 
-import py_py_module
 import orchard_py_module
 import py_cli_py_module
 import py_lib_py_module
@@ -136,54 +134,8 @@ def copy_tracked(*, source: Path, destination: Path) -> int:
 # Running another folder
 # ---------------------------------------------------------------------------
 
-def _base_python(source: Path) -> Path:
-	# `.venv` is created with the interpreter running the install, and it
-	# has to be one outside any venv so the new folder's pyvenv.cfg points
-	# at a real installation.
-	found = py_py_module.base_python(source)
-	if found is not None:
-		return found
-	base = getattr(sys, "_base_executable", None) or sys.executable
-	return Path(base)
-
-
 def _step(message: str) -> None:
 	print(message, file=sys.stderr)
-
-
-def run_py_script(
-	name: str,
-	*,
-	root: Path,
-	args: Sequence[str] = (),
-	python: Path | None = None,
-) -> dict:
-	if python is None:
-		python = _base_python(py_bootstrap.GROVE_FOLDER_ROOT)
-	_step(f"{root.name}: {name}")
-	result = py_cli_py_module.run_command(name, root=root, python=python, args=args)
-	if result.stderr:
-		print(result.stderr, file=sys.stderr, end="")
-		if not result.stderr.endswith("\n"):
-			print(file=sys.stderr)
-	payload: dict | None = None
-	try:
-		payload = json.loads(result.stdout) if result.stdout.strip() else None
-	except json.JSONDecodeError:
-		payload = None
-	if result.returncode != 0:
-		if isinstance(payload, dict) and payload.get("error"):
-			detail = str(payload["error"])
-		else:
-			detail = (result.stdout or result.stderr or "").strip() or (
-				f"exit {result.returncode}"
-			)
-		raise CreateAGroveError(f"{name} failed in {root}: {detail}")
-	if not isinstance(payload, dict):
-		raise CreateAGroveError(
-			f"{name} in {root} returned non-JSON stdout: {result.stdout!r}"
-		)
-	return payload
 
 
 def _start_from_source(*, source: Path | str, destination: Path) -> str:
@@ -201,14 +153,14 @@ def _start_from_source(*, source: Path | str, destination: Path) -> str:
 		raise CreateAGroveError(str(exc)) from exc
 
 
-def _commit_what_the_install_wrote(*, destination: Path, python: Path) -> None:
+def _commit_what_the_install_wrote(*, destination: Path) -> None:
 	try:
 		paths = version_control_py_module.uncommitted_paths(root=destination)
 	except RuntimeError as exc:
 		raise CreateAGroveError(str(exc)) from exc
 	if not paths:
 		return
-	run_py_script(
+	py_cli_py_module.run_py_script(
 		"commit_a_writeset_py_script",
 		root=destination,
 		args=[
@@ -217,11 +169,10 @@ def _commit_what_the_install_wrote(*, destination: Path, python: Path) -> None:
 			"--paths",
 			json.dumps(paths),
 		],
-		python=python,
 	)
 
 
-def _move_test(*, destination: Path, python: Path) -> dict:
+def _move_test(*, destination: Path) -> dict:
 	moved = destination.with_name(destination.name + _MOVE_SUFFIX)
 	if moved.exists():
 		raise CreateAGroveError(f"{moved} is in the way of the move test")
@@ -231,12 +182,12 @@ def _move_test(*, destination: Path, python: Path) -> dict:
 	except OSError as exc:
 		return {"ok": False, "error": f"rename failed: {exc}"}
 	try:
-		result = py_cli_py_module.run_command(_MOVE_TEST_PY_SCRIPT, root=moved, python=python)
+		result = py_cli_py_module.run_command(_MOVE_TEST_PY_SCRIPT, root=moved)
 	finally:
 		os.replace(moved, destination)
 	report = {
 		"ok": result.returncode == 0,
-		"command_line": f"{python.name} -I <caller>/pycli_launcher.py -C <{moved.name}> {_MOVE_TEST_PY_SCRIPT}",
+		"command_line": f"{Path(sys.executable).name} -I <caller>/{py_cli_py_module.LAUNCHER} -C <{moved.name}> {_MOVE_TEST_PY_SCRIPT}",
 		"launcher": True,
 	}
 	if result.returncode != 0:
@@ -253,12 +204,11 @@ def _move_test(*, destination: Path, python: Path) -> dict:
 	return report
 
 
-def _install_concepts(*, destination: Path, python: Path) -> dict:
-	# `@Install What Arrived` imports this, so it is run and not imported. A source can
-	# be too old to hold it.
+def _install_concepts(*, destination: Path) -> dict:
+	# A source can be too old to hold `@Install What Arrived`.
 	try:
-		return run_py_script("install_what_arrived_py_script", root=destination, args=["--concepts"], python=python)
-	except CreateAGroveError as exc:
+		return py_cli_py_module.run_py_script("install_what_arrived_py_script", root=destination, args=["--concepts"])
+	except RuntimeError as exc:
 		return {"ok": False, "steps": [], "reason": str(exc)}
 
 
@@ -280,7 +230,6 @@ def plant(
 		source = folder
 	destination = destination.resolve()
 	name = destination.name
-	python = _base_python(py_bootstrap.GROVE_FOLDER_ROOT)
 
 	destination.mkdir(parents=True, exist_ok=True)
 	commit = _start_from_source(source=source, destination=destination)
@@ -292,11 +241,11 @@ def plant(
 		except RuntimeError as exc:
 			raise CreateAGroveError(str(exc)) from exc
 
-	dependencies = run_py_script("install_dependencies_py_script", root=destination, python=python)
-	_commit_what_the_install_wrote(destination=destination, python=python)
-	moved = _move_test(destination=destination, python=python) if run_move_test else {"skipped": True}
+	dependencies = py_cli_py_module.run_py_script("install_dependencies_py_script", root=destination)
+	_commit_what_the_install_wrote(destination=destination)
+	moved = _move_test(destination=destination) if run_move_test else {"skipped": True}
 	# Last, once the folder is back under its own name.
-	concepts = _install_concepts(destination=destination, python=python)
+	concepts = _install_concepts(destination=destination)
 
 	return {
 		"name": name,

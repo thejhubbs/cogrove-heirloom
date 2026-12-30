@@ -1,7 +1,6 @@
 import json
 import re
 import subprocess
-import venv
 from pathlib import Path
 
 import pytest
@@ -11,10 +10,7 @@ import py_bootstrap
 import create_a_grove_py_module
 import orchard_py_module
 import py_cli_py_module
-import py_lib_py_module
-import version_control_py_module
 import version_control_remote_py_module
-import version_control_worktree_py_module
 
 
 def _make_grove(folder: Path) -> Path:
@@ -49,8 +45,7 @@ def _commit(message: str, *, root: Path) -> str:
 def _plant(source: Path | str, *, sandbox: Path, monkeypatch, run_py_script=None) -> dict:
 	if isinstance(source, Path):
 		(source / "untracked.txt").unlink(missing_ok=True)
-	monkeypatch.setattr(create_a_grove_py_module, "_base_python", lambda source: Path("python"))
-	monkeypatch.setattr(create_a_grove_py_module, "run_py_script", run_py_script or (lambda *args, **kwargs: {}))
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", run_py_script or (lambda *args, **kwargs: {}))
 	return create_a_grove_py_module.plant(sandbox, source=source, run_move_test=False)
 
 
@@ -122,42 +117,6 @@ def test_require_clean_refuses_untracked_and_modified_but_not_ignored(tmp_path: 
 		create_a_grove_py_module._require_clean(source)
 
 
-def test_run_py_script_surfaces_the_child_error(tmp_path: Path, monkeypatch) -> None:
-	def fail(name, *, root, python, args):
-		assert (name, root, python, args) == ("some_py_script", tmp_path, Path("python"), ["--flag"])
-		return subprocess.CompletedProcess(
-			[name], 1, stdout='{"error": "no .venv in this `@Grove`"}\n', stderr=""
-		)
-
-	monkeypatch.setattr(py_cli_py_module, "run_command", fail)
-	with pytest.raises(create_a_grove_py_module.CreateAGroveError, match="no .venv in this `@Grove`"):
-		create_a_grove_py_module.run_py_script("some_py_script", root=tmp_path, args=["--flag"], python=Path("python"))
-
-
-def test_run_py_script_reads_the_destination_commit_and_its_working_input(test_grove: Path, monkeypatch) -> None:
-	source = py_lib_py_module.CommittedFiles()
-	pocket = test_grove / ".worktrees/pocket"
-	version_control_worktree_py_module.open_worktree(pocket, name="work/pocket", commit=source.commit)
-	venv.EnvBuilder(symlinks=True).create(pocket / ".venv")
-	wrapper = source.named("Assemble Files Py Script Wrapper.mdai").relative_to(test_grove)
-	(pocket / wrapper).write_text(source.read_text(test_grove / wrapper).replace('"stem"', '"name"'), encoding="utf-8")
-	(pocket / "note.mdai").write_text("Draft", encoding="utf-8")
-	for name in ("py_entry.py", "py_bootstrap.py", "pycli_launcher.py"):
-		(pocket / name).unlink()
-	monkeypatch.setenv("PYTHONPATH", str(test_grove))
-	monkeypatch.setenv("PYTHONHOME", str(test_grove))
-	monkeypatch.setenv("VIRTUAL_ENV", str(test_grove / ".venv"))
-
-	def read() -> dict:
-		return create_a_grove_py_module.run_py_script("assemble_files_py_script", root=pocket, args=["note.mdai"])["files"]
-
-	assert read() == {"note": "Draft"}
-	version_control_py_module.commit_paths([wrapper.as_posix()], message="Use the whole name", root=pocket)
-	assert read() == {"note.mdai": "Draft"}
-	assert not any((pocket / ".cache/pycli").iterdir())
-	assert not (test_grove / ".cache/pycli").exists()
-
-
 def test_move_test_prepares_an_agent_in_the_moved_grove(tmp_path: Path, monkeypatch) -> None:
 	destination = _make_grove(tmp_path / "New Grove")
 	moved = tmp_path / "New Grove~moved"
@@ -165,16 +124,16 @@ def test_move_test_prepares_an_agent_in_the_moved_grove(tmp_path: Path, monkeypa
 	other = destination / ".cache/prepare-an-agent-other.json"
 	other.write_text("untouched", encoding="utf-8")
 
-	def run(name, *, root, python):
+	def run(name, *, root):
 		assert root == moved
 		assert moved.is_dir() and not destination.exists()
-		assert (name, python) == ("prepare_an_agent_py_script", Path("python"))
+		assert name == "prepare_an_agent_py_script"
 		bundle = ".cache/prepare-an-agent-test.json"
 		(moved / bundle).write_text("{}", encoding="utf-8")
 		return subprocess.CompletedProcess([name], 0, stdout=json.dumps({"bundle_path": bundle}))
 
 	monkeypatch.setattr(py_cli_py_module, "run_command", run)
-	report = create_a_grove_py_module._move_test(destination=destination, python=Path("python"))
+	report = create_a_grove_py_module._move_test(destination=destination)
 	assert report["ok"] and report["launcher"]
 	assert destination.is_dir() and not moved.exists()
 	assert list((destination / ".cache").iterdir()) == [other]
@@ -189,7 +148,7 @@ def test_move_test_leaves_a_file_outside_the_cache_alone(tmp_path: Path, monkeyp
 		py_cli_py_module, "run_command",
 		lambda args, **kwargs: subprocess.CompletedProcess(args, 0, stdout=reply),
 	)
-	report = create_a_grove_py_module._move_test(destination=destination, python=Path("python"))
+	report = create_a_grove_py_module._move_test(destination=destination)
 	assert not report["ok"] and "unexpected bundle path" in report["error"]
 	assert note.read_text(encoding="utf-8") == "keep this"
 
@@ -396,7 +355,7 @@ def test_plant_commits_what_the_install_wrote_on_the_dev_branch_through_commit_a
 	sandbox = tmp_path / "Sandbox"
 	calls: list[tuple[str, list[str]]] = []
 
-	def fake_run_py_script(name: str, *, root: Path, args=(), python: Path | None = None) -> dict:
+	def fake_run_py_script(name: str, *, root: Path, args=()) -> dict:
 		calls.append((name, list(args)))
 		if name == "install_dependencies_py_script":
 			# A tracked file changed, a new file, and one git ignores.
@@ -422,6 +381,7 @@ def test_plant_commits_what_the_install_wrote_on_the_dev_branch_through_commit_a
 		"install_what_arrived_py_script",
 	]
 	assert json.loads(calls[1][1][3]) == [".gitignore", "requirements.lock"]
+	assert calls[2][1] == ["--concepts"]
 	assert _read("status", "--porcelain", root=sandbox) == ""
 	# The commit is on the `@Dev Branch` alone. The `@Staging Branch`, the `@Main Branch`
 	# and the tag stay at the start.
@@ -437,7 +397,7 @@ def test_plant_commits_nothing_when_the_install_changed_no_tracked_file(tmp_path
 	sandbox = tmp_path / "Sandbox"
 	names: list[str] = []
 
-	def fake_run_py_script(name: str, *, root: Path, args=(), python: Path | None = None) -> dict:
+	def fake_run_py_script(name: str, *, root: Path, args=()) -> dict:
 		names.append(name)
 		if name == "install_dependencies_py_script":
 			(root / ".env").write_text("SECRET=2\n", encoding="utf-8")
@@ -446,16 +406,6 @@ def test_plant_commits_nothing_when_the_install_changed_no_tracked_file(tmp_path
 	_plant(source, sandbox=sandbox, monkeypatch=monkeypatch, run_py_script=fake_run_py_script)
 	assert "commit_a_writeset_py_script" not in names
 	assert _read("rev-parse", "dev", root=sandbox) == head
-
-
-def test_run_py_script_defaults_to_the_python_outside_this_venv(tmp_path: Path, monkeypatch) -> None:
-	def run(name, *, root, python, args):
-		assert (name, root, python, args) == ("install_dependencies_py_script", tmp_path, Path("base-python"), ("--check",))
-		return subprocess.CompletedProcess([name], 0, stdout="{}", stderr="")
-
-	monkeypatch.setattr(create_a_grove_py_module, "_base_python", lambda source: Path("base-python"))
-	monkeypatch.setattr(py_cli_py_module, "run_command", run)
-	assert create_a_grove_py_module.run_py_script("install_dependencies_py_script", root=tmp_path, args=("--check",)) == {}
 
 
 def test_plant_refuses_a_dirty_source_before_writing(tmp_path: Path) -> None:

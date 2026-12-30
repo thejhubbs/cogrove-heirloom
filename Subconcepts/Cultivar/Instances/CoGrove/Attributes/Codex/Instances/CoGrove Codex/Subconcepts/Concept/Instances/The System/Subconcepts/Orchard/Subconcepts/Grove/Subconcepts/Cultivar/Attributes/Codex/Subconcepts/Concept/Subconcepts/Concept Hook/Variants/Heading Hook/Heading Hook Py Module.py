@@ -187,7 +187,6 @@ def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None, r
 
 
 def disconnected() -> list[tuple[str, int, str]]:
-	# `collect` passes over each of these without a word.
 	scan = _read.get()(py_bootstrap.GROVE_FOLDER_ROOT)
 	provided = _provided(scan.files)
 	first_lines = {title: first_line for (_, (_, title)), first_line in provided.items()}

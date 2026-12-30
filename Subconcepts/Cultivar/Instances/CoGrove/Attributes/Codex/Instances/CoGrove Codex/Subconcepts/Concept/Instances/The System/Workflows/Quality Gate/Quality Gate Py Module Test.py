@@ -11,7 +11,9 @@ import dependency_py_module
 import install_dependencies_py_module
 import mdai_linter_py_module
 import py_lib_py_module
+import py_py_module
 import quality_gate_py_module
+import ts_py_module
 import version_control_py_module
 from quality_gate_py_module import Check, Finding, GateInstance
 
@@ -40,10 +42,7 @@ def _gives(*findings: Finding):
 	return lambda files: list(findings)
 
 
-_PYTHON, _NPM = (
-	dependency_py_module.PackageSet(name=name, files=files, choose=lambda *_: None, verify=lambda _: None)
-	for name, files in [("python", ("requirements.lock",)), ("npm", ("package.json", "package-lock.json"))]
-)
+_PYTHON, _NPM = (replace(packages, verify=lambda _: None) for packages in (py_py_module.PACKAGES, ts_py_module.PACKAGES))
 _ERROR = Finding(path="Shelf/Book.mdai", message="names nothing", code="broken", start_line=4, end_line=4)
 _WARNING = Finding(path="Shelf/Book.mdai", message="could be better", code="soft", severity="warning")
 

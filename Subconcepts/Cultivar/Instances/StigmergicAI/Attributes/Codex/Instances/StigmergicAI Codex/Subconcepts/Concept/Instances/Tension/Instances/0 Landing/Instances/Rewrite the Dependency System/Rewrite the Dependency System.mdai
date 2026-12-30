@@ -20,7 +20,7 @@ Even `@Grove` itself, which requests a spell checker and excludes `.cache/` from
 
 1. `@Dependency - Provides a Heading Hook - Manages Dependencies` collects the providers. Each answers on its `@Promise Facet` and provides its own `Introduces <Name> Dependencies` hook.
 2. The provider collects its own requests, combines them and keeps the paths. `@Cultivar - Uses` is one such dependency. `@CoGrove` reads the peers, and `@CoGrove Gate` checks the uses against them.
-3. For inspection the provider gives named results. For installation it prepares any repairs. A bad read stops the install before it applies repairs. A failed check leaves independent checks available.
+3. The provider gives one list of what it keeps working. An inspection checks each entry. An install goes through the same list and prepares every repair before it applies the first. A bad read stops the install before anything is written. A failed check leaves independent checks available.
 4. `pycli install_dependencies_py_script --check` gives the report without installing anything. The same call without options installs the committed choices and returns a new report under `check`. A warning stays a warning. A failed check makes `check.ok` false even when the install itself finished.
 
 In a disposable copy we added a printing provider and a calendar that asked it for Town Sans. The new check appeared alongside the existing twelve, reported the missing font and passed after the provider wrote a simulated font list. The second install added nothing. Only the two new `@Cultivar`s supplied code or declarations. `@Dependency Py Module Test` keeps a small version of the trial.
@@ -41,6 +41,16 @@ In a disposable copy we added a printing provider and a calendar that asked it f
 - `fd58f3e5` moved commands, editor extensions and exclusions to `@MachineAI`. `c753e8a1` moved connector requests to `@AIC`. `1771b23d` put Python and npm choices, checks and repairs with `@Py` and `@Ts`.
 - `@How Far Does a Broken Dependency Reach` records the combined failures and the two files asking for npm. In an installed copy, a bad Caddy minimum now gives one finding at the declaration. Both package checks can run.
 - The command, repair and update trials below cover CAG-01, CAG-02, CAG-05, CAG-06, CAG-08 and DEP-01. The questions under `## What still needs investigation` remain open.
+
+### After every provider had moved
+
+At `133acd88` each provider answered for its own requirements and every check ran. `@The User` asked whether the code had become simpler and whether each module did its own work.
+
+`@Command`, `@IDE Extension Management` and `@Version Control` still asked `@MachineAI` what had been requested, while `@MachineAI` asked each of them for an answer. Checks and repairs stood in separate lists, so `.nvmrc` could fall behind the declared minimum without a finding. One condition for a Mac took a private file per `@Operating System`. The installer recognized retired hooks by their former names.
+
+`@Dependency - Provides a Heading Hook - Manages Dependencies` now gives all of it one direction and one shape. The provider reads its requests and hands them down. One `@Dependency Py Module Wrapper - Need` holds the reading, the check and the repair. `@Heading Hook` reports a section nobody collects, whatever its hook was called.
+
+To try it, commit a higher minimum for `node` in `@Ts Language` and inspect. `node version file` names `.nvmrc`. Then misspell the hook under any Introduces heading and commit that. `dependency declarations` gives the file and the line.
 
 ### Related work
 
@@ -125,9 +135,9 @@ Commit `2a490357` moved requirements from lists per `@Cultivar` to the files tha
 
 ## CAG-05 · What the installer took on
 
-At `9931e584`, `@Dependency Py Module` recognized five kinds of requirement by name. `@Install Dependencies` in `@CoGrove` owned `requirements.lock`, `package.json`, `package-lock.json`, `.python-version`, `.nvmrc`, `.gitignore` and `.ignore`. It also wrote editor recommendations and seeded the TypeScript path map. `@Version Control` has since taken the two ignore files.
+At `9931e584`, `@Dependency Py Module` recognized five kinds of requirement by name. `@Install Dependencies` in `@CoGrove` owned `requirements.lock`, `package.json`, `package-lock.json`, `.python-version`, `.nvmrc`, `.gitignore` and `.ignore`. It also wrote editor recommendations and seeded the TypeScript path map. Each provider now keeps its own files, and the installer carries out what the providers list.
 
-`@Install What Arrived` calls `@Operating System`, `@GroveDb Arrival` and `@GroveHost Arrival` through the same hook, then checks the result. The extra steps on arrival already show how ownership can work. `@CoGrove` can ask `@GroveDb` to bring a database up to date without learning how to migrate a table.
+`@Install What Arrived` calls `@GroveDb Arrival` and `@GroveHost Arrival` through the same hook, then checks the result. The extra steps on arrival already show how ownership can work. `@CoGrove` can ask `@GroveDb` to bring a database up to date without learning how to migrate a table.
 
 `@Py CLI - Before Installation` needs Git and Python to read and run the committed code. `@Cultivar - Cycles` allows two peers to use each other. Order follows the work. `@Install What Arrived` installs the dependencies first, since the steps each `@Concept` contributes can need them. `@Install Dependencies - While Packages Are in Use` still controls replacement of both package sets.
 
@@ -182,6 +192,10 @@ An owner who leaves `@GroveCron` off has answered the warning about schedules wa
 `@GroveDb Arrival` holds back a migration that would lose column values. `@GroveDb Lifecycle` can surface the pending change at the next `@Start a Session`. Can both carry the same reason for holding it back? Try an existing database and a copy whose first connection will create it. Check what `@GroveHost Arrival` needs to inspect a site without changing it.
 
 `@Install What Arrived` now returns a complete retry command when a step fails. `@Start a Session Py Module Test` keeps a failed report readable across another opening. The remaining question concerns interruptions that leave no report at all. A later sync can still say `current`.
+
+### Who keeps the packages still?
+
+`@GroveCron Tick` and `@GroveHost Program` hold their packages in place through `@Install Dependencies Py Module Wrapper - using_packages` while they work. The installer takes the same lock from the other side before it replaces a package. `@GroveCron Tick` installs nothing and imports the whole installer for that lock. Would the lock serve both sides better from a `@Concept` of its own?
 
 ---
 

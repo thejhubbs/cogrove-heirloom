@@ -3,10 +3,10 @@ from pathlib import Path
 
 import py_bootstrap
 
-import create_a_grove_py_module
 import grovehost_machine_entry_point_py_module
 import install_what_arrived_py_module
 import orchard_py_module
+import py_cli_py_module
 import py_lib_py_module
 
 
@@ -20,7 +20,7 @@ _step = install_what_arrived_py_module.step
 
 
 def install(*, run_in_grove: Callable[..., dict] | None = None) -> list[dict]:
-	run = run_in_grove or create_a_grove_py_module.run_py_script
+	run = run_in_grove or py_cli_py_module.run_py_script
 	grove = py_bootstrap.GROVE_FOLDER_ROOT
 	orchard = _serving_orchard()
 	heirloom = orchard_py_module.heirloom_folder(orchard) if orchard is not None else None

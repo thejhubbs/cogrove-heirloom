@@ -1,11 +1,9 @@
 import os
 import pwd
 import subprocess
-import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from pathlib import Path
 from typing import Callable, Protocol
 
 import py_bootstrap
@@ -173,8 +171,7 @@ def _login_path() -> str | None:
 
 def default_dispatch(py_cli_command: str, *, args: list[str], timeout: float) -> tuple[int, str]:
 	result = py_cli_py_module.run_command(
-		py_cli_command, root=py_bootstrap.GROVE_FOLDER_ROOT, python=Path(sys.executable),
-		args=args, path=_login_path(), timeout=timeout,
+		py_cli_command, root=py_bootstrap.GROVE_FOLDER_ROOT, args=args, path=_login_path(), timeout=timeout,
 	)
 	return result.returncode, (result.stdout or "") + (result.stderr or "")
 

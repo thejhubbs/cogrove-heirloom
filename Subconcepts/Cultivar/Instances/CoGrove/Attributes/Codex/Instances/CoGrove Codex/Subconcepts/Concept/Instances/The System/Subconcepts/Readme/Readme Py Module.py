@@ -43,7 +43,7 @@ def _plant_one(plant: str) -> str:
 	reading = re.sub(r"`([^`@\n]+\.py)`", lambda m: named_file(m[0], filename=m[1]), reading)
 	commands = []
 	for command in declared_commands:
-		version = " >= " + ".".join(map(str, command.floor)) if command.floor else ""
+		version = f" >= {command.floor}" if command.floor else ""
 		where = " on " + " and ".join(linked(f"`@{system}`") for system in command.systems) if command.systems else ""
 		commands.append(link(f"`{command.name}{version}`", path=command.paths[0]) + where)
 	extensions = [link(f"`{name}`", path=paths[0]) for name, paths in declared_extensions.items()]

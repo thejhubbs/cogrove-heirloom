@@ -9,6 +9,7 @@ import py_bootstrap  # noqa: F401
 
 import ide_extension_management_py_module as extensions
 import ide_py_module
+import machineai_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -134,7 +135,7 @@ def test_the_advice_for_a_local_extension_uses_the_committed_name(test_grove: Pa
 	data = json.loads(manifest.read_text())
 	own = f"{data['publisher']}.{data['name']}"
 	monkeypatch.setattr(extensions, "installed", lambda: set())
-	declared = {own: [manifest.with_name("CoGrove IDE Extension.mdai").name]}
+	declared = machineai_py_module.declared_extensions(test_grove)
 	before = extensions.check_extensions(declared)
 	assert before[0] == "fail" and own in before[1]
 	assert "run install_a_cogrove_ide_extension_py_script" in before[1]

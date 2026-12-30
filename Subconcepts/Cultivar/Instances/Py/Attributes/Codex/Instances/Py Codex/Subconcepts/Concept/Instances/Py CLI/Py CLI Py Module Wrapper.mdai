@@ -10,6 +10,16 @@ import py_cli_py_module
 
 ---
 
+## LAUNCHER
+
+The filename of `@Py CLI - Assets Table - Launcher`, both at the `@Grove` `@Folder - Root` and where it is installed.
+
+### Type
+
+str
+
+---
+
 ## PyCliCommand
 
 Frozen dataclass for one `@Py CLI - Command`, carrying `cultivar` (str), `name` (str), `concept` (str), `facet` (str), `path` (Path), and `definition` (str) of the `@Py Script` or `@Py Service` it names. `name` is the `@Py CLI - Command` itself. `facet` is `Py Script` or `Py Service`, and `path` is that file. Immutable and sortable by `(cultivar, name)`.
@@ -103,7 +113,7 @@ list[str]
 
 ## run_command
 
-Start another `@Py CLI - Command` as in `@Py CLI - Starting a New Call`. The caller keeps its own code while it waits. Return the exit status and both output streams as text, even on failure. The new call has closed stdin and starts with `PYTHONUTF8` set and `PYTHONPATH`, `PYTHONHOME`, `PYTHONPYCACHEPREFIX` and `VIRTUAL_ENV` cleared.
+Start another `@Py CLI - Command` as in `@Py CLI - Starting a New Call`. The caller keeps its own code while it waits. Return the exit status and both output streams as text, even on failure. The new call has closed stdin and starts with `PYTHONUTF8` set and `PYTHONPATH`, `PYTHONHOME`, `PYTHONPYCACHEPREFIX` and `VIRTUAL_ENV` cleared. It takes its own Python under `@Py CLI - Grove Resolution`.
 
 ### Use
 
@@ -111,7 +121,6 @@ Start another `@Py CLI - Command` as in `@Py CLI - Starting a New Call`. The cal
 run_command(
 	<name>,
 	root=<root>,
-	python=<python>,
 	args=<args>,
 	path=<path>,
 	timeout=<timeout>
@@ -139,18 +148,6 @@ str
 ##### Description
 
 The working folder in which the launcher looks for the current commit.
-
-##### Required
-
-##### Type
-
-Path
-
-#### python
-
-##### Description
-
-The Python to run the launcher with. The new call takes its own interpreter under `@Py CLI - Grove Resolution`.
 
 ##### Required
 
@@ -209,6 +206,76 @@ subprocess.CompletedProcess[str]
 ### Raises
 
 `OSError` when the launcher process cannot start. `subprocess.TimeoutExpired` when the time runs out. On Unix the caller sends `SIGALRM` so the launcher can kill the child’s process group and remove its copy before returning.
+
+---
+
+## run_py_script
+
+Run the `@Py Script` named by `name` in `root` through `## run_command` and return the JSON object it prints. The call takes the latest commit in `root`, including one that has just arrived in this same folder. A line that names the step and the child’s stderr go to stderr.
+
+### Use
+
+```
+run_py_script(
+	<name>,
+	root=<root>,
+	args=<args>
+)
+```
+
+### Arguments Table
+
+#### name
+
+##### Description
+
+The programmatic name of the `@Py Script`, such as `install_dependencies_py_script`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+#### root
+
+##### Description
+
+The working `@Grove` whose current commit supplies the entry.
+
+##### Required
+
+##### Type
+
+Path
+
+#### args
+
+##### Description
+
+The arguments of the `@Py Script` itself, one string each.
+
+##### Type
+
+Sequence[str]
+
+##### Default
+
+()
+
+### Returns
+
+The object as printed. One whose own `ok` is false is returned like any other.
+
+#### Type
+
+dict
+
+### Raises
+
+`RuntimeError` naming `root` when the `@Py Script` exits nonzero, with its `error` when it printed one, or when it exits 0 without a JSON object on stdout. `OSError` when the launcher process cannot start.
 
 ---
 
@@ -280,3 +347,67 @@ False
 #### Type
 
 int
+
+---
+
+## before_install
+
+Give the shell command from `@Py CLI - Before Installation` with the supplied arguments. Only pass arguments the caller controls.
+
+### Use
+
+```
+before_install(
+	<args>
+)
+```
+
+### Arguments Table
+
+#### args
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
+## check_launcher
+
+Check the `pycli` of this `@Machine` under `@Py CLI - Install - Checking the Launcher` against the launcher in the commit of `source`. Return `ok`, `warn` or `fail` with what was found, and with the command that installs the launcher where it needs attention.
+
+### Use
+
+```
+check_launcher(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+tuple[str, str]

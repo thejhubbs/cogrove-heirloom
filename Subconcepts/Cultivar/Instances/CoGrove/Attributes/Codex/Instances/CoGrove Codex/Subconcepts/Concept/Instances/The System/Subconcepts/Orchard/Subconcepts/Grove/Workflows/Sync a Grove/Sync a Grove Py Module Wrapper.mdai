@@ -92,7 +92,7 @@ None
 
 ##### Description
 
-`run_in_grove(<name>, root=<folder>, args=<words>)` runs the folder's own `@Py Script` there and returns its output as a dict. If the `@Py Script` fails, `run_in_grove` raises `RuntimeError`. The default is `@Create a Grove Py Module Wrapper - run_py_script`.
+`run_in_grove(<name>, root=<folder>, args=<words>)` runs the folder's own `@Py Script` there and returns its output as a dict. If the `@Py Script` fails, `run_in_grove` raises `RuntimeError`. The default is `@Py CLI Py Module Wrapper - run_py_script`.
 
 ##### Type
 

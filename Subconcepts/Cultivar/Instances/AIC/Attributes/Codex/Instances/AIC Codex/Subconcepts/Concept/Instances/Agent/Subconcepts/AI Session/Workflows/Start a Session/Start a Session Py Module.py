@@ -5,9 +5,9 @@ import py_bootstrap
 
 import artifact_history_py_module
 import bring_staging_in_py_module
-import create_a_grove_py_module
 import grove_version_control_py_module
 import heading_hook_py_module
+import py_cli_py_module
 import py_lib_py_module
 import version_control_branch_py_module
 import version_control_py_module
@@ -83,7 +83,7 @@ def read_after_update() -> dict:
 
 def _raised_problems() -> dict:
 	try:
-		report = create_a_grove_py_module.run_py_script(
+		report = py_cli_py_module.run_py_script(
 			_PY_SCRIPT, root=py_bootstrap.GROVE_FOLDER_ROOT, args=(_PROBLEMS_FLAG,)
 		)
 		if not isinstance(report.get("problems"), list):

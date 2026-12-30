@@ -118,7 +118,7 @@ In `@Unrelated Edits During a Merge` the authors worked on separate paths. Abort
 
 At `63bf6684` we gave `@Install What Arrived Py Module` a successful merge result with `.python-version` already edited. Installation replaced `3.14.4` with `3.14` and returned `left_changed: []`. That list omits paths already changed when installation started. In separate trials installation also replaced drafts of `.nvmrc`, `.gitignore` and `.ignore`.
 
-At `bbf59f65` we saved `3.14.4` in all the places required by `@Install Dependencies - Floors`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
+At `bbf59f65` we saved `3.14.4` in all the places under `@Py - Python Minimum`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
 
 `@Rewrite the Dependency System` took up the two ignore files in `969e8589`. `@Install Dependencies - Before Writing` now checks for drafts before replacing either file. Tests cover a draft already present and one saved during the package checks. At `1087cff0` the same protection covers `.python-version`, `.nvmrc` and the Python minimum in `pyproject.toml`. A staged choice is safe even if the saved file matches the commit. `@Install Dependencies Py Module Test` tries those cases. The meaning of `left_changed` remains open.
 
@@ -210,7 +210,7 @@ Two authors added different packages and both kept Uvicorn at `0.54.0`. Resolvin
 
 Starting at Python `3.14.4`, one author lowered the minimum to `3.14.1` and another added a requirement for `3.14.3`. The merge kept `3.14.1` without a conflict. `@Install What Arrived` wrote `3.14.3` and named both files in `left_changed`. `@Make a Landing` refused the stale commit until we committed the correction. Reconsider checking before the merge if the wait costs a copy the use of its tools.
 
-Under `@Grove Version Control Standard - What a Merge Can Rebuild`, `@Install Dependencies - Recommended Extensions` can rebuild the editor list in each copy. Preserve the author's explanation beside the minimum in `pyproject.toml`. See `### 4c. A Draft Replaced During Installation` before relying on `left_changed`. A path already edited can be absent. At `cdb4c40e`, another author's moves during installation appeared there too. Compare the files before attributing a change to the installer.
+Under `@Grove Version Control Standard - What a Merge Can Rebuild`, `@Install Dependencies` can rebuild the list under `@IDE Extension Management - Recommendations` in each copy. Preserve the author's explanation beside the minimum in `pyproject.toml`. See `### 4c. A Draft Replaced During Installation` before relying on `left_changed`. A path already edited can be absent. At `cdb4c40e`, another author's moves during installation appeared there too. Compare the files before attributing a change to the installer.
 
 ### One Installation Across Calls
 

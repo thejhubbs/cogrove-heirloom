@@ -12,6 +12,7 @@ from mdai_file_py_module import MdaiError, MdaiFile, MdaiKeyLine
 
 
 NO_SYSTEM_DETECTED = "no `@Operating System` `@Instance` matches this `@Machine`"
+HOW_TO_INSTALL = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 
 
 class OperatingSystemError(RuntimeError):
@@ -23,7 +24,6 @@ class SystemRecord:
 	name: str
 	detection: tuple[MdaiKeyLine, ...]
 	parent: str | None
-	text: str
 
 
 def system_records() -> list[SystemRecord]:
@@ -42,14 +42,8 @@ def _records_in(folder: Path, *, source: py_lib_py_module.CommittedFiles, parent
 		child, _, filename = path.removeprefix(prefix).partition("/")
 		if filename != f"{child}.mdai":
 			continue
-		text = source.read_text(source.root / path)
-		doc = MdaiFile.from_text(text)
-		yield SystemRecord(
-			name=child,
-			detection=doc.key_block("Detection", required=False) or (),
-			parent=parent,
-			text=text,
-		)
+		doc = MdaiFile.from_text(source.read_text(source.root / path))
+		yield SystemRecord(name=child, detection=doc.key_block("Detection", required=False) or (), parent=parent)
 		yield from _records_in(folder / child / "Variants", source=source, parent=child)
 
 

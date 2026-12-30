@@ -6,10 +6,11 @@ import pytest
 
 import py_bootstrap
 
-import create_a_grove_py_module
+import py_cli_py_module
 import py_lib_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
+import install_what_arrived_py_script
 import version_control_py_module
 
 
@@ -83,6 +84,15 @@ def test_losing_the_report_is_a_failed_step(bakery: _Grove, tmp_path: Path, repo
 	assert not result["ok"] and result["check"] is None
 	assert result["steps"][-1]["state"] == "failed"
 	assert f"retry `pycli {_ARRIVED}`" in result["reason"]
+
+
+# The packages are in place, and only the oven is left to heat.
+def test_the_concepts_are_run_without_installing_again(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+	oven = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="done")
+	monkeypatch.setattr(install_what_arrived_py_module, "install_concepts", lambda: [oven])
+	monkeypatch.setattr(install_what_arrived_py_module, "install_what_arrived", lambda: pytest.fail("installed again"))
+	assert install_what_arrived_py_script.main(["--concepts"]) == 0
+	assert json.loads(capsys.readouterr().out) == {"ok": True, "steps": [oven]}
 
 
 def test_without_consumers_the_grove_still_installs_and_checks(bakery: _Grove, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -258,7 +268,7 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 
 	def run(name, *, root, args):
 		seen.append((name, args))
-		report = create_a_grove_py_module.run_py_script(name, root=root, args=args)
+		report = py_cli_py_module.run_py_script(name, root=root, args=args)
 		assert report["install_dependencies"]["commit"] == report["check"]["commit"] == arrived
 		return report
 

@@ -4,6 +4,7 @@ import pytest
 
 import py_bootstrap
 import artifact_history_py_module
+import command_py_module
 import concept_py_module
 import machineai_py_module
 import stub_artifacts_py_module
@@ -93,11 +94,11 @@ def test_templates_and_stubs_ask_for_nothing_and_filing_one_harness_adds_only_it
 		artifact.write_text(filed.rstrip() + "\n", encoding="utf-8")
 		rel = artifact.relative_to(test_grove).as_posix()
 		artifact_history_py_module.commit_paths([rel], message="File the harness")
-		commands = {item.name: item.path for item in machineai_py_module.declared_commands(test_grove)}
+		commands = {item.name: item.paths for item in command_py_module.combined(machineai_py_module.declared_commands(test_grove))}
 		extensions = machineai_py_module.declared_extensions(test_grove)
 		assert set(commands) & {"codex", "claude"} == {command}
 		assert set(extensions) & {"openai.chatgpt", "anthropic.claude-code"} == {extension_id}
-		assert [commands[command]] == extensions[extension_id] == [artifact.relative_to(test_grove).as_posix()]
+		assert commands[command] == tuple(extensions[extension_id]) == (artifact.relative_to(test_grove).as_posix(),)
 		artifact.write_text(stub, encoding="utf-8")
 		artifact_history_py_module.commit_paths([rel], message="Clear the harness")
 	assert not {"codex", "claude"}.intersection(item.name for item in machineai_py_module.declared_commands(test_grove))

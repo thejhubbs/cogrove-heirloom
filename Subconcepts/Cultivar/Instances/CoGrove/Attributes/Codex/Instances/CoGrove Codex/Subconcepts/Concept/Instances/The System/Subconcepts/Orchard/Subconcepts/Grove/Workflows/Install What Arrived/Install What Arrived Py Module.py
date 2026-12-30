@@ -4,10 +4,10 @@ from pathlib import Path
 
 import py_bootstrap
 
-import create_a_grove_py_module
 import dependency_py_module
 import heading_hook_py_module
 import orchard_py_module
+import py_cli_py_module
 import stub_artifacts_py_module
 import version_control_py_module
 
@@ -115,7 +115,7 @@ def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[...
 	# be rebuilding the one this process runs in, and what follows it has to read
 	# the code that arrived.
 	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
-	run = run_in_grove or create_a_grove_py_module.run_py_script
+	run = run_in_grove or py_cli_py_module.run_py_script
 	installed, dependencies = _run(run, name="dependencies", py_script=_INSTALL, root=root)
 	if installed is None:
 		concepts = [step(
@@ -185,7 +185,7 @@ def _usable_report(report: dict) -> bool:
 def install_in_updated_grove(
 	*, root: Path | None = None, run_in_grove: Callable[..., dict] | None = None,
 ) -> dict:
-	run = run_in_grove or create_a_grove_py_module.run_py_script
+	run = run_in_grove or py_cli_py_module.run_py_script
 	report, attempt = _run(run, name="installation", py_script=_PY_SCRIPT, root=root or py_bootstrap.GROVE_FOLDER_ROOT)
 	if report is not None and _usable_report(report):
 		return report

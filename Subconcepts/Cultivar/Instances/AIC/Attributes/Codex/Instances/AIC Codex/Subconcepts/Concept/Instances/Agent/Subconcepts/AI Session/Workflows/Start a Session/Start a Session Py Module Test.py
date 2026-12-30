@@ -11,7 +11,6 @@ import pytest
 import py_bootstrap
 import artifact_history_py_module
 import concept_py_module
-import create_a_grove_py_module
 import heading_hook_py_module
 import install_what_arrived_py_module
 import orchard_py_module
@@ -19,6 +18,7 @@ import make_a_landing_py_module
 import start_a_session_py_module
 import start_a_session_py_script
 import prepare_an_agent_py_module
+import py_cli_py_module
 import version_control_py_module
 
 
@@ -128,7 +128,7 @@ def test_a_broken_install_still_gives_the_skill_that_arrived(test_grove: Path, m
 	def fails(*_args: object, **_kwargs: object) -> dict:
 		raise RuntimeError("no .venv in this `@Grove`")
 
-	monkeypatch.setattr(start_a_session_py_module.create_a_grove_py_module, "run_py_script", fails)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", fails)
 	report = start_a_session_py_module._raised_problems()
 	assert report["files"][skill.stem] == skill.read_text(encoding="utf-8")
 	assert report["problems"] == [
@@ -371,7 +371,7 @@ def test_problems_and_the_opening_skill_come_from_the_same_new_commit(test_grove
 	_run("worktree", "remove", str(side), root=test_grove)
 	_lend_the_venv(test_grove)
 
-	opened = create_a_grove_py_module.run_py_script("start_a_session_py_script", root=test_grove)
+	opened = py_cli_py_module.run_py_script("start_a_session_py_script", root=test_grove)
 	report = json.loads((test_grove / opened["bundle_path"]).read_text(encoding="utf-8"))
 	assert report["bring_staging_in"]["status"] == "brought_in"
 	assert "A loan of The Long Way Home is three weeks overdue." in report["warnings"]
@@ -509,7 +509,7 @@ def _install_with(monkeypatch, *, run) -> None:
 		assert name == "install_what_arrived_py_script" and kwargs["args"] == ()
 		return install_what_arrived_py_module.install_what_arrived(root=kwargs["root"], run_in_grove=run)
 
-	monkeypatch.setattr(create_a_grove_py_module, "run_py_script", stood_in)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", stood_in)
 
 
 def _leave_out_the_install(root: Path) -> None:
@@ -596,11 +596,10 @@ def _grove(root: Path, *, monkeypatch: pytest.MonkeyPatch, first: str) -> Path:
 	_write(root, rel=".gitignore", text="Artifacts/\n.worktrees/\n")
 	_commit_all(root, message="root")
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", root)
-	bring_staging_in = start_a_session_py_module.bring_staging_in_py_module
 	# The install that follows each merge, which would install into the folder's own `.venv`.
 	monkeypatch.setattr(
-		bring_staging_in.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script",
-		lambda name, *, root, args=(), python=None: {"ok": True, "steps": [], "findings": []},
+		py_cli_py_module, "run_py_script",
+		lambda name, *, root, args=(): {"ok": True, "steps": [], "findings": []},
 	)
 	return root
 

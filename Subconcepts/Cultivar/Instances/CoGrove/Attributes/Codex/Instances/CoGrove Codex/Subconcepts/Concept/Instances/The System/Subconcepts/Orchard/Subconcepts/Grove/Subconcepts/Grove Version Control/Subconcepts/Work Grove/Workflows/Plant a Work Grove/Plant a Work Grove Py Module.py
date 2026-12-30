@@ -313,7 +313,7 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		except ValueError as exc:
 			raise RuntimeError(f"The installer returned an incomplete inspection. {exc}") from exc
 	# RuntimeError covers `@Plant a Work Grove Py Module Wrapper - PlantAWorkGroveError`,
-	# `@Create a Grove Py Module Wrapper - CreateAGroveError`, and a failed listing.
+	# a failed install, and a failed listing.
 	except (RuntimeError, OSError) as exc:
 		again = f"plant_a_work_grove_py_script {name}" + (" --trial" if trial else "")
 		raise PlantAWorkGroveError(

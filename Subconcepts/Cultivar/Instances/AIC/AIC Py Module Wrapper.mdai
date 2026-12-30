@@ -40,6 +40,10 @@ Path
 
 dict[str, list[str]]
 
+### Raises
+
+`@Dependency Py Module Wrapper - DeclarationError` naming each section that could not be read. `ValueError` for another `@Grove`.
+
 ---
 
 ## needs

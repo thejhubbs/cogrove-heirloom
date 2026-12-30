@@ -12,7 +12,7 @@ import command_py_module
 
 ## RequiredCommand
 
-One `@Command` with its `name`, `floor`, `systems` and declaring `paths`. `floor` is the lowest version as a tuple of integers, empty where any version will do. `systems` names each `@Operating System` that needs the program, empty where every `@Machine` does.
+One `@Command` with its `name`, `floor`, `systems` and declaring `paths`. `floor` is the lowest version as the request writes it, empty where any version will do. `systems` names each `@Operating System` that needs the program, empty where every `@Machine` does.
 
 ---
 
@@ -68,10 +68,6 @@ combined(
 
 #### requests
 
-##### Description
-
-Every request for a program, one for each file that asks.
-
 ##### Positional
 
 ##### Required
@@ -119,10 +115,6 @@ Path
 
 #### requests
 
-##### Description
-
-Every request for a program, one for each file that asks.
-
 ##### Required
 
 ##### Type
@@ -154,10 +146,6 @@ minimums(
 
 #### requests
 
-##### Description
-
-Every request for a program, one for each file that asks.
-
 ##### Positional
 
 ##### Required
@@ -178,7 +166,7 @@ tuple[str, ...]
 
 #### Type
 
-dict[str, tuple[int, ...]]
+dict[str, str]
 
 ### Raises
 

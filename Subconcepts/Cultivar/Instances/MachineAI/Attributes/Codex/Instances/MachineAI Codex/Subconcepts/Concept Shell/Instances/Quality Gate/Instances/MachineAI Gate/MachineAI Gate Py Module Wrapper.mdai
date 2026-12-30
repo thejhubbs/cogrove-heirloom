@@ -32,4 +32,4 @@ list[quality_gate_py_module.Check]
 
 ### Command Declarations
 
-`fast`. Read `@MachineAI - Commands` without starting any program. Report a bad command name or minimum at the file and section that supplied it.
+`fast`. Read `@MachineAI - Commands` without starting any program. Report each request that cannot be read at the file and section that supplied it.

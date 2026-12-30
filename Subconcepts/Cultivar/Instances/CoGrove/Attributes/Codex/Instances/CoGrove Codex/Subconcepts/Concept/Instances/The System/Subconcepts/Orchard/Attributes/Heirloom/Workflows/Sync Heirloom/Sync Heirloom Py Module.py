@@ -3,13 +3,13 @@ from contextlib import nullcontext
 from pathlib import Path
 
 import py_bootstrap
-import create_a_grove_py_module
 import dependency_py_module
 import install_dependencies_py_module
 import py_py_module
 import ts_py_module
 import install_what_arrived_py_module
 import orchard_py_module
+import py_cli_py_module
 import py_lib_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
@@ -30,7 +30,7 @@ _CHECK = "install_dependencies_py_script"
 
 
 def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
-	run_in_grove = run_in_grove or create_a_grove_py_module.run_py_script
+	run_in_grove = run_in_grove or py_cli_py_module.run_py_script
 	elsewhere = _elsewhere()
 	if elsewhere is not None:
 		return elsewhere

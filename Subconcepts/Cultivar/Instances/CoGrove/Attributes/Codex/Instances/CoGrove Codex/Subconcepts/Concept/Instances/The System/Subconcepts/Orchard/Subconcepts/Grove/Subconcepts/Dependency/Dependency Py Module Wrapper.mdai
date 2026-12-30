@@ -173,7 +173,7 @@ list[str]
 
 ## kept_files
 
-Give the `## Need` for files an install writes whole. Its check names each file under `## stale_files` and its repair replaces those files, each in one step.
+Give the `## Need` for files whose whole text a provider can give. The check names each file under `## stale_files` and the repair replaces those files, each in one step.
 
 ### Use
 
@@ -278,84 +278,34 @@ A `ValueError` with the failed `@Heading Hook Py Module Wrapper - Response` entr
 
 ---
 
-## read_declarations
+## Requirement
 
-Use `@Heading Hook Py Module Wrapper - run` to read the required declarations of this `@Grove` before combining them. The caller supplies the work for one section of each kind.
-
-### Use
-
-```
-read_declarations(
-	<root>,
-	before=<before>,
-	combine=<combine>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### before
-
-##### Description
-
-The `@Heading Hook Py Module Wrapper - Hook` for each kind of declaration. Each one has `on_error="fail"` because the set must be complete.
-
-##### Required
-
-##### Type
-
-list[heading_hook_py_module.Hook]
-
-#### combine
-
-##### Description
-
-Combine the values in the order of the hooks and the sections each one found.
-
-##### Required
-
-##### Type
-
-Callable[[list], Result]
-
-### Returns
-
-#### Type
-
-Result
-
-### Raises
-
-`## DeclarationError` if any search or section failed. `ValueError` if the caller is in another `@Grove` or the answers could not be combined.
+One H4 `name` and its `value` with the declaring file’s `path` and the `line` where the section starts. The first three are strings and the line is an integer. An empty body gives an empty `value`.
 
 ---
 
-## section
+## group
 
-Read one answer from `@Heading Hook Py Module Wrapper - collect` as an `@Mdai Heading` under the name of the `@Heading Hook`.
+Give the H3 named `kind` from one answer to `hook`, or `None` where the answer leaves it out. Every H3 in the answer must be one of `kinds`.
 
 ### Use
 
 ```
-section(
+group(
 	<answer>,
-	hook=<hook>
+	hook=<hook>,
+	kinds=<kinds>,
+	kind=<kind>
 )
 ```
 
 ### Arguments Table
 
 #### answer
+
+##### Description
+
+One result of `@Heading Hook Py Module Wrapper - collect`.
 
 ##### Positional
 
@@ -373,21 +323,31 @@ dict
 
 str
 
+#### kinds
+
+##### Required
+
+##### Type
+
+tuple[str, ...]
+
+#### kind
+
+##### Required
+
+##### Type
+
+str
+
 ### Returns
 
 #### Type
 
-MdaiHeadingNode
+MdaiHeadingNode | None
 
 ### Raises
 
-`ValueError` if the section has the wrong name or cannot be read.
-
----
-
-## Requirement
-
-One H4 `name` and its `value` with the declaring file’s `path` and the `line` where the section starts. The first three are strings and the line is an integer. An empty body gives an empty `value`.
+`ValueError` naming the file for an unknown or repeated H3, a section under another name or a section that cannot be read.
 
 ---
 
@@ -513,6 +473,10 @@ False
 
 list[Requirement]
 
+### Raises
+
+`ValueError` naming the file for a group without entries, a nested entry, a repeated name or a body under `names_only`.
+
 ---
 
 ## named_paths
@@ -544,6 +508,40 @@ list[Requirement]
 #### Type
 
 dict[str, list[str]]
+
+---
+
+## cultivar_answers
+
+Pair the `@Promise Facet` of each `@Cultivar` with its answer to `hook`, or with `None` where it gives none. An answer on another file and a second answer on the same one are problems, each with its path, line and remedy.
+
+### Use
+
+```
+cultivar_answers(
+	<hook>
+)
+```
+
+### Arguments Table
+
+#### hook
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+The pairs, then the problems.
+
+#### Type
+
+tuple[list[tuple[dict, dict | None]], list[tuple[str, int, str]]]
 
 ---
 

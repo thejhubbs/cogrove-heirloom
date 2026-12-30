@@ -17,12 +17,7 @@ from operating_system_py_module import SystemRecord
 
 def _record(name: str, *, detection: tuple[str, ...] = (), parent: str | None = None) -> SystemRecord:
 	tests = MdaiFile.from_text(f"# {name}\n\n---\n\n## Detection\n\n" + "\n".join(detection) + "\n")
-	return SystemRecord(
-		name=name,
-		detection=tests.key_block("Detection"),
-		parent=parent,
-		text=f"# {name}\n",
-	)
+	return SystemRecord(name=name, detection=tests.key_block("Detection"), parent=parent)
 
 
 FAMILY = _record("Family")

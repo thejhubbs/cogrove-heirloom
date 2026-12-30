@@ -13,14 +13,12 @@ _NAME = re.compile(r"[\w+][\w.+-]*")
 _BODY = re.compile(r"(?:>=[ \t]*(\d+(?:\.\d+)*))?\s*(?:On `@([^`]+)`)?")
 _VERSION_RE = re.compile(r"\d+(?:\.\d+)*")
 _VERSION_SECONDS = 20
-_SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 
 
 @dataclass(frozen=True)
 class RequiredCommand:
 	name: str
-	floor: tuple[int, ...]
-	# Empty where every `@Machine` needs it.
+	floor: str
 	systems: tuple[str, ...]
 	paths: tuple[str, ...]
 
@@ -39,7 +37,7 @@ def required(request: dependency_py_module.Requirement) -> RequiredCommand:
 		raise ValueError(f"{request.path} declares {request.name} on `@{system}`, which is no `@Operating System`")
 	return RequiredCommand(
 		name=request.name,
-		floor=tuple(int(piece) for piece in floor.split(".")) if floor else (),
+		floor=floor or "",
 		systems=(system,) if system else (),
 		paths=(request.path,),
 	)
@@ -62,13 +60,13 @@ def _highest(asked: list[RequiredCommand]) -> RequiredCommand:
 	everywhere = any(not command.systems for command in asked)
 	return RequiredCommand(
 		name=asked[0].name,
-		floor=max(command.floor for command in asked),
+		floor=max((command.floor for command in asked), key=_numbers),
 		systems=() if everywhere else tuple(sorted({system for command in asked for system in command.systems})),
 		paths=tuple(dict.fromkeys(path for command in asked for path in command.paths)),
 	)
 
 
-def minimums(requests: list[dependency_py_module.Requirement], *, names: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
+def minimums(requests: list[dependency_py_module.Requirement], *, names: tuple[str, ...]) -> dict[str, str]:
 	wanted = [request for request in requests if request.name in names]
 	return {command.name: command.floor for command in combined(wanted) if command.floor}
 
@@ -84,16 +82,14 @@ def _machine_path(root: Path) -> str:
 	)
 
 
-def _version_numbers(answer: str) -> tuple[int, ...]:
+def _version(answer: str) -> str:
 	# `git version 2.53.0`, `v22.22.1` and `Python 3.14.4` each hold one.
 	match = _VERSION_RE.search(answer)
-	if match is None:
-		return ()
-	return tuple(int(piece) for piece in match.group(0).split("."))
+	return match.group(0) if match else ""
 
 
-def _dotted(numbers: tuple[int, ...]) -> str:
-	return ".".join(str(part) for part in numbers)
+def _numbers(version: str) -> tuple[int, ...]:
+	return tuple(int(piece) for piece in version.split(".")) if version else ()
 
 
 def _needed_here(command: RequiredCommand) -> bool:
@@ -108,7 +104,6 @@ def check_commands(root: Path, *, requests: list[dependency_py_module.Requiremen
 	found: list[str] = []
 	problems: list[str] = []
 	for name in sorted({request.name for request in requests}):
-		# One unreadable request rules out a verdict for this program alone.
 		try:
 			(declared,) = combined([request for request in requests if request.name == name])
 			needed = _needed_here(declared)
@@ -134,17 +129,15 @@ def check_commands(root: Path, *, requests: list[dependency_py_module.Requiremen
 		if result.returncode and declared.floor:
 			problems.append(f"{executable} --version exited {result.returncode} ({who})")
 			continue
-		version = () if result.returncode else _version_numbers(result.stdout or result.stderr)
-		if version[: len(declared.floor)] < declared.floor:
-			held = _dotted(version) if version else "names no version"
-			problems.append(
-				f"{executable} {held}, {_dotted(declared.floor)} or newer is needed ({who})"
-			)
+		version = "" if result.returncode else _version(result.stdout or result.stderr)
+		floor = _numbers(declared.floor)
+		if _numbers(version)[: len(floor)] < floor:
+			problems.append(f"{executable} {version or 'names no version'}, {declared.floor} or newer is needed ({who})")
 			continue
-		found.append(f"{declared.name} {_dotted(version)}".strip())
+		found.append(f"{declared.name} {version}".strip())
 	if problems:
 		return "fail", (
 			f"{'; '.join(problems)}. Check the path and version where each `@Command` will run. "
-			f"Install missing requirements {_SYSTEM_CLEARS}"
+			f"Install missing requirements {operating_system_py_module.HOW_TO_INSTALL}"
 		)
 	return "ok", ", ".join(found) or "no program is needed here"

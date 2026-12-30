@@ -14,6 +14,7 @@ from version_control_forge_py_module import Refused, Remote, SignInRequired, Uns
 from version_control_remote_py_module import Access
 import make_a_landing_py_module
 import make_a_landing_py_script
+import py_cli_py_module
 import remote_repository_py_module
 
 
@@ -80,23 +81,21 @@ class _Install:
 		self.fails: str | None = None
 		self.runs: list[dict] = []
 
-	def run_py_script(self, name: str, *, root: Path, args=(), python=None) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
 		self.runs.append({"name": name, "root": root, "gate_runs": self.gate.runs})
 		for rel, text in self.writes.items():
 			path = root / rel
 			path.parent.mkdir(parents=True, exist_ok=True)
 			path.write_text(text, encoding="utf-8")
 		if self.fails is not None:
-			raise make_a_landing_py_module.create_a_grove_py_module.CreateAGroveError(
-				f"{name} failed in {root}: {self.fails}"
-			)
+			raise RuntimeError(f"{name} failed in {root}: {self.fails}")
 		return {"changed": []}
 
 
 @pytest.fixture(autouse=True)
 def install(monkeypatch: pytest.MonkeyPatch, gate: _Gate) -> _Install:
 	stand_in = _Install(gate=gate)
-	monkeypatch.setattr(make_a_landing_py_module.create_a_grove_py_module, "run_py_script", stand_in.run_py_script)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", stand_in.run_py_script)
 	return stand_in
 
 

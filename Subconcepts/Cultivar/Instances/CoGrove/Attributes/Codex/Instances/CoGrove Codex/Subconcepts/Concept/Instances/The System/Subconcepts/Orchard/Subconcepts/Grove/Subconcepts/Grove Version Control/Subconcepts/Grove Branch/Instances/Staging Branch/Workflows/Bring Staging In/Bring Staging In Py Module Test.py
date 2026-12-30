@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 import bring_staging_in_py_module
 import grove_version_control_py_module
+import py_cli_py_module
 import version_control_merge_py_module
 import version_control_py_module
 
@@ -70,7 +71,7 @@ class _Install:
 		self.writes: dict[str, str] = {}
 		self.fails: str | None = None
 
-	def run_py_script(self, name: str, *, root: Path, args=(), python=None) -> dict:
+	def run_py_script(self, name: str, *, root: Path, args=()) -> dict:
 		assert name == _ARRIVAL and args == ()
 		with grove_version_control_py_module.merge_turn(root=root) as free:
 			pass
@@ -86,18 +87,14 @@ class _Install:
 		for rel, text in self.writes.items():
 			_write(root, rel=rel, text=text)
 		if self.fails is not None:
-			raise bring_staging_in_py_module.install_what_arrived_py_module.create_a_grove_py_module.CreateAGroveError(
-				f"{name} failed in {root}: {self.fails}"
-			)
+			raise RuntimeError(f"{name} failed in {root}: {self.fails}")
 		return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}], "findings": []}
 
 
 @pytest.fixture
 def install(monkeypatch: pytest.MonkeyPatch) -> _Install:
 	stood_in = _Install()
-	monkeypatch.setattr(
-		bring_staging_in_py_module.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", stood_in.run_py_script
-	)
+	monkeypatch.setattr(py_cli_py_module, "run_py_script", stood_in.run_py_script)
 	return stood_in
 
 

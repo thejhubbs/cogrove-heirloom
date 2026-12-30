@@ -5,8 +5,9 @@ from pathlib import Path
 
 import pytest
 
+import dependency_py_module
+import py_cli_py_module
 import py_lib_py_module
-import py_py_module
 import ts_module_py_module
 import ts_py_module
 import version_control_py_module
@@ -16,101 +17,283 @@ import version_control_repository_py_module
 pytestmark = pytest.mark.usefixtures("dependency_sections")
 
 
-def test_node_modules_asks_npm_of_the_whole_tree(tmp_path: Path, monkeypatch) -> None:
+# ---------------------------------------------------------------------------
+# Scenario
+# ---------------------------------------------------------------------------
+
+# A print shop shows its orders on a page written in TypeScript. The page and
+# the proofreader each ask for the npm packages they use, and one folder of
+# packages serves them both.
+
+
+# ---------------------------------------------------------------------------
+# Smoke
+# ---------------------------------------------------------------------------
+
+# The author chooses versions, and the package file reads the way npm writes it.
+def test_both_files_reach_one_package_file(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"@scope/tool": "^1.2.0", "vitest": "^5.0.3"})
+	_ask(tmp_path, file="Proofreader", packages={"vitest": "^5.0.3", "left-pad": ""})
+	assert _chosen(tmp_path) == (
+		"{\n"
+		'  "name": "grove",\n'
+		'  "private": true,\n'
+		'  "type": "module",\n'
+		'  "devDependencies": {\n'
+		'    "@scope/tool": "^1.2.0",\n'
+		'    "left-pad": "*",\n'
+		'    "vitest": "^5.0.3"\n'
+		"  }\n"
+		"}\n"
+	)
+
+
+# ---------------------------------------------------------------------------
+# Public Unit Tests
+# ---------------------------------------------------------------------------
+
+# Each range keeps its meaning, however the page spaces it.
+def test_packages_are_read_with_their_ranges(tmp_path: Path) -> None:
+	ranges = {
+		"@scope/tool": "^1.2.0", "desk": "1.0 - 2.1", "left-pad": "", "print": ">=1.2.3-beta.1 <2.0.0 || 4.x",
+	}
+	_ask(tmp_path, file="Page", packages={**ranges, "spaced": ">=1.2   <2"})
+	declarations = ts_py_module.declared_packages(tmp_path)
+	assert {item.name: item.value for item in declarations} == {**ranges, "spaced": ">=1.2 <2"}
+	assert {item.path for item in declarations} == {"Page.mdai"}
+
+
+# But npm cannot use the range, or the name.
+@pytest.mark.parametrize(("name", "value", "problem"), [
+	("tool", ">=", "invalid npm range"), ("tool", "^1.0 || ?", "invalid npm range"), ("tool", "file:../local", "invalid npm range"),
+	("two words", "^1.0", "valid name under Npm Packages"),
+])
+def test_a_request_npm_cannot_use_names_its_file(tmp_path: Path, name: str, value: str, problem: str) -> None:
+	_ask(tmp_path, file="Page", packages={name: value})
+	with pytest.raises(ValueError, match=f"Page.mdai.*{problem}"):
+		ts_py_module.declared_packages(tmp_path)
+
+
+# But the two files disagree about the version.
+def test_two_ranges_for_one_package_name_both_files(tmp_path: Path) -> None:
+	_ask(tmp_path, file="Page", packages={"left-pad": "", "vitest": "^5.0.3"})
+	_ask(tmp_path, file="Proofreader", packages={"left-pad": "*", "vitest": "^6.0.0"})
+	with pytest.raises(dependency_py_module.DependencyError) as raised:
+		ts_py_module.npm_ranges(ts_py_module.declared_packages(tmp_path))
+	assert "vitest is given ^5.0.3 by Page.mdai and ^6.0.0 by Proofreader.mdai" in str(raised.value)
+	assert "left-pad" not in str(raised.value)
+
+
+# The page needs a newer Node, and npm reads the minimums from the package file.
+def test_the_minimums_of_node_and_npm_reach_the_package_file(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"vitest": "^5.0.3"}, commands={"node": ">=22.12", "npm": "", "git": ">=2.30"})
+	_ask(tmp_path, file="Proofreader", commands={"node": ">=20", "npm": ">=10"})
+	assert json.loads(_chosen(tmp_path))["engines"] == {"node": ">=22.12", "npm": ">=10"}
+
+
+# The author chooses again. npm starts from the versions already chosen and runs nothing the packages bring.
+def test_a_new_choice_starts_from_the_committed_one(tmp_path: Path, npm, monkeypatch: pytest.MonkeyPatch) -> None:
+	_ask(tmp_path, file="Page", packages={"vitest": "^5.0.3"})
+	_keep(tmp_path, pins={"node_modules/vitest": {"version": "5.1.1"}})
+	lock = tmp_path / "package-lock.json"
+	committed = lock.read_text()
+	lock.write_text("draft\n")
+
+	def choose(folder: Path, *, args: list[str]) -> None:
+		assert "--ignore-scripts" in args and (folder / lock.name).read_text() == committed
+		raise dependency_py_module.DependencyError("npm has seen enough")
+
+	monkeypatch.setattr(ts_py_module, "_run_npm", choose)
+	with pytest.raises(dependency_py_module.DependencyError, match="npm has seen enough"):
+		_chosen(tmp_path)
+
+
+# But the last choice was saved in another encoding. The author can still choose again.
+def test_a_lock_nobody_can_read_can_be_chosen_again(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"vitest": "^5.0.3"})
+	_keep(tmp_path)
+	lock = tmp_path / "package-lock.json"
+	lock.write_bytes(lock.read_text().encode("utf-16"))
+	version_control_py_module.commit_paths([lock.name], message="Save the lock in another encoding", root=tmp_path)
+	assert json.loads(_chosen(tmp_path))["devDependencies"] == {"vitest": "^5.0.3"}
+
+
+# Only the minimum of Node belongs in its version file, so npm's can be missing or unreadable.
+@pytest.mark.parametrize("asked", ["", ">=10", "wrong"])
+def test_the_minimum_of_node_reaches_its_version_file(tmp_path: Path, asked: str) -> None:
+	_keep(tmp_path)
+	_ask(tmp_path, file="Page", commands={"node": "", "npm": asked})
+	assert _need("node version file", root=tmp_path).read() == {}
+	_ask(tmp_path, file="Page", commands={"node": ">=22.24", "npm": asked})
+	assert _need("node version file", root=tmp_path).read() == {".nvmrc": "22.24\n"}
+
+
+# npm looks through every package in the folder.
+def test_npm_is_asked_about_the_whole_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	grove, machine = tmp_path / "grove", tmp_path / "machine"
 	grove.mkdir()
 	machine.mkdir()
-	_node_files(grove)
+	_keep(grove)
 	(machine / "git").symlink_to(shutil.which("git"))
 	monkeypatch.setenv("PATH", str(machine))
-	result = _check_node_modules(grove)
-	assert result[0] == "warn"
-	assert result[1].startswith("npm is not on PATH")
-	_npm_answering(machine, exit_code=0)
-	assert _check_node_modules(grove)[0] == "ok"
-	assert (machine / "asked").read_text(encoding="utf-8").split() == ["ls", "--all", "--include=dev", "--json", "--long"]
+	status, detail = _check(grove)
+	assert status == "warn" and detail.startswith("npm is not on PATH")
+	_npm_answering(machine)
+	assert _check(grove)[0] == "ok"
+	assert _asked(machine)[-1] == "ls --all --include=dev --json --long"
 
 
-def test_node_modules_names_what_npm_finds_and_the_install(tmp_path: Path, monkeypatch) -> None:
-	_node_files(tmp_path)
-	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+# But npm finds something missing, or gives no answer it is possible to read.
+def test_what_npm_finds_reaches_the_reader(tmp_path: Path, npm) -> None:
+	_keep(tmp_path)
 	problems = ["missing: tslib@^2.6.2, required by @azure/core-auth@1.11.0", "missing: tslib@^2.2.0, required by @azure/identity@4.14.1"]
-	_npm_answering(tmp_path, exit_code=1, said=json.dumps({"problems": problems}))
-	result = _check_node_modules(tmp_path)
-	assert result[0] == "fail"
-	assert f"npm ls finds {problems[0]}, and 1 more" in result[1]
-	assert py_py_module.before_install("install_dependencies_py_script") in result[1]
-	_npm_answering(tmp_path, exit_code=1, said="not a tree")
-	assert "npm ls exits 1" in _check_node_modules(tmp_path)[1]
+	npm(said={"problems": problems}, exit_code=1)
+	status, detail = _check(tmp_path)
+	assert status == "fail" and f"npm ls finds {problems[0]}, and 1 more" in detail
+	assert py_cli_py_module.before_install("install_dependencies_py_script") in detail
+	npm(said="not a tree", exit_code=1)
+	assert "npm ls exits 1" in _check(tmp_path)[1]
 
 
-def test_a_stale_manifest_and_an_incomplete_install_both_name_every_file(tmp_path: Path, monkeypatch) -> None:
-	for file in ("Alpha", "Beta"):
-		_package(tmp_path, file=file, name="esbuild", version="^0.28.1")
-	_node_files(tmp_path, pins={"node_modules/esbuild": {"version": "0.28.1"}})
+# But the package file is behind its requests, or a package is missing or out of range.
+def test_each_problem_names_every_file_that_asks(tmp_path: Path, npm) -> None:
+	for file in ("Page", "Proofreader"):
+		_ask(tmp_path, file=file, packages={"esbuild": "^0.28.1"})
+	_keep(tmp_path, pins={"node_modules/esbuild": {"version": "0.28.1"}})
 	manifest = tmp_path / "package.json"
-	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
 	saved = manifest.read_bytes()
 	manifest.write_text("{}")
 	version_control_py_module.commit_paths([manifest.name], message="Stale manifest", root=tmp_path)
 	manifest.write_bytes(saved)
-	_npm_answering(tmp_path, exit_code=0)
-	for installed in (None, {"missing": True}, {"version": "0.18.0", "invalid": "^0.28.1"}):
-		if installed is not None:
-			_npm_answering(tmp_path, exit_code=1, said=json.dumps({"dependencies": {"esbuild": installed}}))
-		result = _check_node_modules(tmp_path)
-		assert result[0] == "fail"
-		for part in ("esbuild", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
-			assert part in result[1]
-		if installed is None:
-			assert "--resolve npm" in result[1]
+	for found in (None, {"missing": True}, {"version": "0.18.0", "invalid": "^0.28.1"}):
+		if found is not None:
+			npm(said={"dependencies": {"esbuild": found}}, exit_code=1)
+		status, detail = _check(tmp_path)
+		assert status == "fail"
+		for part in ("esbuild", "Page.mdai", "Proofreader.mdai", "install_dependencies_py_script"):
+			assert part in detail
+		if found is None:
+			assert "package.json, which the declarations change" in detail and "--resolve npm" in detail
 			version_control_py_module.commit_paths([manifest.name], message="Restore the manifest", root=tmp_path)
 		else:
-			assert "esbuild@0.28.1" in result[1]
-	manifest.unlink()
+			assert "esbuild@0.28.1" in detail
+
+
+# But an installed version has drifted, and a saved lock that agrees with it cannot hide that.
+def test_the_installed_version_answers_to_the_committed_lock(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"esbuild": "^0.28.1"})
+	_keep(tmp_path, pins={"node_modules/esbuild": {"version": "0.28.1"}})
+	(tmp_path / "package.json").unlink()
 	lock = tmp_path / "package-lock.json"
 	lock.write_text(lock.read_text().replace("0.28.1", "0.28.2"))
-	for version in ("0.28.2", "0.28.1"):
-		tree = {"dependencies": {"esbuild": {"version": version, "path": "<root>/node_modules/esbuild"}}}
-		_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-		result = _check_node_modules(tmp_path)
-		if version == "0.28.1":
-			assert result[0] == "ok"
-		else:
-			assert result[0] == "fail"
-			assert "esbuild installed at 0.28.2, locked at 0.28.1" in result[1]
+	npm(said={"dependencies": {"esbuild": {"version": "0.28.2", "path": "<root>/node_modules/esbuild"}}})
+	status, detail = _check(tmp_path)
+	assert status == "fail" and "esbuild installed at 0.28.2, locked at 0.28.1" in detail
+	npm(said={"dependencies": {"esbuild": {"version": "0.28.1", "path": "<root>/node_modules/esbuild"}}})
+	assert _check(tmp_path)[0] == "ok"
 
 
-def test_nested_copies_have_separate_versions_and_npm_can_skip_an_optional_package(tmp_path: Path, monkeypatch) -> None:
-	_package(tmp_path, file="Alpha", name="one", version="^1")
-	_node_files(tmp_path, pins={
+# One package brings its own copy of another, and npm leaves out one meant for other machines.
+def test_nested_copies_have_versions_of_their_own(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"one": "^1"})
+	_keep(tmp_path, pins={
 		"node_modules/one": {"version": "1.0.0"},
 		"node_modules/one/node_modules/two": {"version": "1.1.0"},
 		"node_modules/two": {"version": "2.0.0"},
 		"node_modules/elsewhere": {"version": "3.0.0", "optional": True},
 	})
-	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
 	copy = {"version": "1.1.0", "path": "<root>/node_modules/one/node_modules/two"}
 	tree = {"dependencies": {
 		"one": {"version": "1.0.0", "path": "<root>/node_modules/one", "dependencies": {"two": copy, "elsewhere": {}}},
 		"two": {"version": "2.0.0", "path": "<root>/node_modules/two"},
 	}}
-	_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-	assert _check_node_modules(tmp_path)[0] == "ok"
+	npm(said=tree)
+	assert _check(tmp_path)[0] == "ok"
 	copy["version"] = "1.2.0"
-	_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-	result = _check_node_modules(tmp_path)
-	assert "one/node_modules/two installed at 1.2.0, locked at 1.1.0" in result[1]
+	npm(said=tree)
+	assert "one/node_modules/two installed at 1.2.0, locked at 1.1.0" in _check(tmp_path)[1]
 
+
+# But npm finds that the lock no longer answers the package file, or there is no lock.
+def test_a_lock_that_does_not_answer_goes_back_to_its_author(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"vitest": "^6.0.0"})
+	_keep(tmp_path, pins={"node_modules/vitest": {"version": "5.1.1"}})
+	npm(locked={"problems": ["invalid: vitest@5.1.1 node_modules/vitest", "missing: left-pad@^1.3.0"]})
+	need = _need("node modules", root=tmp_path)
+	with pytest.raises(dependency_py_module.DependencyError) as raised:
+		need.prepare(need.read(), _folder(tmp_path))
+	assert (
+		"package-lock.json, which does not lock what package.json asks for "
+		"(npm ls finds invalid: vitest@5.1.1 node_modules/vitest, and 1 more)"
+	) in str(raised.value)
+	assert "--resolve npm" in str(raised.value)
+	version_control_py_module.commit_paths(_removed(tmp_path, name="package-lock.json"), message="Lose the lock", root=tmp_path)
+	need = _need("node modules", root=tmp_path)
+	with pytest.raises(dependency_py_module.DependencyError, match="package-lock.json, which is missing"):
+		need.prepare(need.read(), _folder(tmp_path))
+
+
+# But npm refuses to install, and its own words say why.
+def test_a_refused_install_gives_npms_words(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", packages={"vitest": "^5.0.3"})
+	_keep(tmp_path, pins={"node_modules/vitest": {"version": "5.1.1"}})
+	npm(refuses=True)
+	need = _need("node modules", root=tmp_path)
+	repair = need.prepare(need.read(), _folder(tmp_path))
+	assert repair.changes_packages
+	with pytest.raises(dependency_py_module.DependencyError, match="npm says so"):
+		repair.stage()
+	assert _asked(tmp_path)[-1] == "ci --include=dev --engine-strict --no-audit --no-fund"
+
+
+# And packages already in place still need a Node that is new enough.
+def test_reuse_still_holds_node_to_its_minimum(tmp_path: Path, npm) -> None:
+	_ask(tmp_path, file="Page", commands={"node": ">=77"})
+	_keep(tmp_path)
+	npm(refuses=True)
+	need = _need("node modules", root=tmp_path)
+	repair = need.prepare(need.read(), _folder(tmp_path))
+	assert not repair.changes_packages
+	with pytest.raises(dependency_py_module.DependencyError, match="npm says so"):
+		repair.stage()
+	assert _asked(tmp_path)[-1].startswith("ci --dry-run --offline --ignore-scripts --include=dev --engine-strict")
+
+
+# A tool keeps a cache among the packages, and npm's hidden lock remembers an earlier version.
+def test_only_the_installed_packages_themselves_are_compared(tmp_path: Path) -> None:
+	_ask(tmp_path, file="Page", packages={"vitest": "^5.0.3"})
+	_keep(tmp_path, pins={"node_modules/vitest": {"version": "5.1.1"}})
+	packages = tmp_path / "node_modules"
+	manifest = packages / "vitest/package.json"
+	manifest.parent.mkdir()
+	manifest.write_text('{"name":"vitest","version":"5.1.1"}')
+	(packages / ".vite").mkdir()
+	ts_py_module.PACKAGES.verify(tmp_path)
+	shutil.copyfile(tmp_path / "package-lock.json", packages / ".package-lock.json")
+	manifest.write_text('{"name":"vitest","version":"5.1.2"}')
+	with pytest.raises(dependency_py_module.DependencyError, match="vitest installed at 5.1.2, locked at 5.1.1"):
+		ts_py_module.PACKAGES.verify(tmp_path)
+
+
+# ---------------------------------------------------------------------------
+# Private Unit Tests
+# ---------------------------------------------------------------------------
+
+# The needs and the package choices reach every edge.
+
+
+# ---------------------------------------------------------------------------
+# Integration Tests
+# ---------------------------------------------------------------------------
 
 # The `@IDE` adds a page to the path map as soon as it is saved. An install writes the pages of the commit.
 def test_a_page_still_in_draft_leaves_the_path_map_with_a_warning(test_grove: Path) -> None:
-	source = py_lib_py_module.CommittedFiles()
-	need = next(need for need in ts_py_module.needs(source) if need.name == "typescript path map")
-	ts_module_py_module.write_tsconfig_paths(test_grove, paths=source.paths)
+	need = _need("typescript path map", root=test_grove)
+	paths = py_lib_py_module.CommittedFiles().paths
+	ts_module_py_module.write_tsconfig_paths(test_grove, paths=paths)
 	assert need.check(need.read())[0] == "ok"
 	draft = "Subconcepts/Cultivar/Instances/Library/Menu Ts Module.ts"
-	ts_module_py_module.write_tsconfig_paths(test_grove, paths=[*source.paths, draft])
+	ts_module_py_module.write_tsconfig_paths(test_grove, paths=[*paths, draft])
 	status, detail = need.check(need.read())
 	assert status == "warn" and "different from what an install writes" in detail
 
@@ -119,7 +302,17 @@ def test_a_page_still_in_draft_leaves_the_path_map_with_a_warning(test_grove: Pa
 # Staging
 # ---------------------------------------------------------------------------
 
-def _node_files(root: Path, *, pins: dict | None = None) -> None:
+def _ask(root: Path, *, file: str, packages: dict[str, str] | None = None, commands: dict[str, str] | None = None) -> None:
+	text = f"# {file}\n"
+	for hook, kind, items in (("Ts", "Npm Packages", packages), ("MachineAI", "Commands", commands)):
+		if items:
+			text += f"\n---\n\n## Introduces {hook} Dependencies\n\n### {kind}\n"
+			text += "".join(f"\n#### {name}\n\n{value}\n" for name, value in items.items())
+	(root / f"{file}.mdai").write_text(text)
+
+
+def _keep(root: Path, *, pins: dict | None = None) -> None:
+	# The shop's history, with the versions its author chose and an empty folder for the packages.
 	version_control_repository_py_module.start_repository("dev", root=root)
 	text = ts_py_module._package_json_text(ts_py_module._declared(root))
 	(root / "package.json").write_text(text)
@@ -128,24 +321,59 @@ def _node_files(root: Path, *, pins: dict | None = None) -> None:
 	(root / "node_modules").mkdir()
 
 
-def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:
+def _removed(root: Path, *, name: str) -> list[str]:
+	(root / name).unlink()
+	return [name]
+
+
+def _folder(root: Path) -> Path:
+	folder = root / "ready"
+	folder.mkdir(exist_ok=True)
+	return folder
+
+
+def _npm_answering(
+	folder: Path, *, said: dict | str | None = None, locked: dict | None = None, exit_code: int = 0, refuses: bool = False,
+) -> None:
 	# npm gives each installed copy a path under the project it was asked about.
+	tree = said if isinstance(said, str) else json.dumps(said or {})
 	npm = folder / "npm"
 	npm.write_text(
-		f'#!/bin/sh\necho "$@" > "{folder}/asked"\n'
-		'case "$*" in *--package-lock-only*) echo "{}"; exit 0 ;; esac\n'
-		f"echo '{said}'\nexit {exit_code}\n".replace("<root>", "'\"$PWD\"'"),
-		encoding="utf-8",
+		f'#!/bin/sh\necho "$@" >> "{folder}/asked"\ncase "$*" in\n'
+		'install*) printf \'{"packages": {"": %s}}\' "$(cat package.json)" > package-lock.json; exit 0 ;;\n'
+		f"ci*) echo 'npm says so' >&2; exit {int(refuses)} ;;\n"
+		f"*--package-lock-only*) echo '{json.dumps(locked or {})}'; exit 0 ;;\n"
+		f"esac\necho '{tree}'\nexit {exit_code}\n".replace("<root>", "'\"$PWD\"'"),
 	)
 	npm.chmod(0o755)
 
 
-def _check_node_modules(root: Path) -> tuple[str, str]:
-	source = py_lib_py_module.CommittedFiles(root=root)
-	return ts_py_module._check_node_modules(source, declared=ts_py_module._declared(root))
+@pytest.fixture
+def npm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+	# An npm of the shop's own, which can be told what to answer.
+	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+	_npm_answering(tmp_path)
+	return lambda **answers: _npm_answering(tmp_path, **answers)
 
 
-def _package(root: Path, *, file: str, name: str, version: str) -> None:
-	(root / f"{file}.mdai").write_text(
-		f"# {file}\n\n---\n\n## Introduces Ts Dependencies\n\n### Npm Packages\n\n#### {name}\n\n{version}\n"
-	)
+def _asked(folder: Path) -> list[str]:
+	return (folder / "asked").read_text().splitlines()
+
+
+def _chosen(root: Path) -> str:
+	if not (root / ".git").exists():
+		version_control_repository_py_module.start_repository("dev", root=root)
+		version_control_py_module.commit_paths(["."], message="Ask for what we use", root=root)
+	folder = _folder(root)
+	ts_py_module.PACKAGES.choose(folder, source=py_lib_py_module.CommittedFiles(root=root))
+	return (folder / "package.json").read_text()
+
+
+def _need(name: str, *, root: Path) -> dependency_py_module.Need:
+	need, = (need for need in ts_py_module.needs(py_lib_py_module.CommittedFiles(root=root)) if need.name == name)
+	return need
+
+
+def _check(root: Path) -> tuple[str, str]:
+	need = _need("node modules", root=root)
+	return need.check(need.read())

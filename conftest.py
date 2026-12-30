@@ -145,11 +145,14 @@ def stand_in_for_work_grove_install(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
-	# The test process already has the packages. A calendar or schedule
+	# The test process already has the Python packages. A calendar or schedule
 	# staged with no environment of its own can use them too.
 	import install_dependencies_py_module as deps
 
-	monkeypatch.setattr(deps, "_verify", lambda *args, **kwargs: None)
+	def verify(root: Path, *, packages) -> None:
+		assert packages.name == "python"
+
+	monkeypatch.setattr(deps, "_verify", verify)
 
 
 # Give the rules for joining requirements just the sections in a test folder.
@@ -160,7 +163,7 @@ def dependency_sections(monkeypatch: pytest.MonkeyPatch) -> None:
 	import heading_hook_py_module
 	from mdai_file_py_module import MdaiFile
 
-	read = dependency_py_module.read_declarations
+	read = dependency_py_module.read_group
 
 	def staged(root: Path, **kwargs):
 		if root.resolve() == py_bootstrap.GROVE_FOLDER_ROOT.resolve():
@@ -183,7 +186,7 @@ def dependency_sections(monkeypatch: pytest.MonkeyPatch) -> None:
 			patch.setattr(heading_hook_py_module, "collect", collect)
 			return read(root, **kwargs)
 
-	monkeypatch.setattr(dependency_py_module, "read_declarations", staged)
+	monkeypatch.setattr(dependency_py_module, "read_group", staged)
 
 
 # Each test runs git as a `@Machine` with no settings of its own would, so

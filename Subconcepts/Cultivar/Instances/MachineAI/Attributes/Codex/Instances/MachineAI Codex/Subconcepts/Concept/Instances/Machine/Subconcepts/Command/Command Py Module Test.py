@@ -20,7 +20,7 @@ def test_a_broken_minimum_holds_only_that_program_until_repaired(tmp_path: Path,
 	assert "caddy not found on PATH (Web.mdai)" in detail
 	assert "node not found on PATH (Tools.mdai)" in detail
 	assert not (tmp_path / "asked").exists()
-	assert command_py_module.minimums(broken, names=("node",)) == {"node": (22,)}
+	assert command_py_module.minimums(broken, names=("node",)) == {"node": "22"}
 	with pytest.raises(ValueError, match="Tools.mdai declares npm"):
 		command_py_module.minimums(broken, names=("node", "npm"))
 	repaired = web + _asked("Tools", commands={"npm": ">=11", "node": ">=22"})
@@ -32,15 +32,15 @@ def test_a_broken_minimum_holds_only_that_program_until_repaired(tmp_path: Path,
 
 def test_each_command_is_held_to_its_highest_floor_with_each_file_that_declares_it() -> None:
 	found = command_py_module.combined([
-		*_asked("Alpha", commands={"node": ">= 20"}),
+		*_asked("Alpha", commands={"node": ">= 22.9"}),
 		*_asked("Beta", commands={"node": ">=22.12", "npm": ""}),
 		*_asked("Grove", commands={"node": ">=22.13", "jq": ""}),
 	])
 
 	assert [(item.name, item.floor, item.paths) for item in found] == [
-		("jq", (), ("Grove.mdai",)),
-		("node", (22, 13), ("Alpha.mdai", "Beta.mdai", "Grove.mdai")),
-		("npm", (), ("Beta.mdai",)),
+		("jq", "", ("Grove.mdai",)),
+		("node", "22.13", ("Alpha.mdai", "Beta.mdai", "Grove.mdai")),
+		("npm", "", ("Beta.mdai",)),
 	]
 
 
@@ -72,15 +72,26 @@ def test_a_system_brings_in_each_variant_of_it(tmp_path: Path, monkeypatch) -> N
 	assert command_py_module.check_commands(tmp_path, requests=requests)[0] == "ok"
 
 
+# The shop rings the same bell on Ubuntu, and each of the two machines misses it.
+@pytest.mark.parametrize("system", ["Mac OS", "Ubuntu OS"])
+def test_a_program_asked_for_on_two_systems_is_missed_on_each(tmp_path: Path, monkeypatch, system: str) -> None:
+	monkeypatch.setenv("PATH", str(tmp_path))
+	_on(monkeypatch, systems=[system, "Unix OS"])
+	requests = _asked("Studio", commands={"bell": "On `@Mac OS`"}) + _asked("Shop", commands={"bell": "On `@Ubuntu OS`"})
+	status, detail = command_py_module.check_commands(tmp_path, requests=requests)
+	assert status == "fail" and "bell not found on PATH (Studio.mdai, Shop.mdai)" in detail
+
+
 # A shared version file holds one minimum for every machine.
 def test_one_file_that_asks_everywhere_outweighs_the_systems_of_the_others() -> None:
 	mac = _asked("Bell", commands={"node": ">=24\nOn `@Mac OS`"})
 	ubuntu = _asked("Lamp", commands={"node": "On `@Ubuntu OS`"})
 	(asked,) = command_py_module.combined(mac + ubuntu)
-	assert (asked.systems, asked.floor) == (("Mac OS", "Ubuntu OS"), (24,))
+	assert (asked.systems, asked.floor) == (("Mac OS", "Ubuntu OS"), "24")
 	(asked,) = command_py_module.combined(mac + ubuntu + _asked("Desk", commands={"node": ">=22"}))
-	assert (asked.systems, asked.floor) == ((), (24,))
-	assert command_py_module.minimums(mac, names=("node",)) == {"node": (24,)}
+	assert (asked.systems, asked.floor) == ((), "24")
+	anywhere = _asked("Desk", commands={"npm": ""})
+	assert command_py_module.minimums(mac + anywhere, names=("node", "npm")) == {"node": "24"}
 
 
 def test_a_name_that_is_no_system_holds_only_that_program(tmp_path: Path, monkeypatch) -> None:
@@ -151,10 +162,10 @@ def test_a_command_with_no_version_counts_once_it_starts(tmp_path: Path, monkeyp
 
 
 def test_a_version_is_read_from_what_a_command_answers() -> None:
-	assert command_py_module._version_numbers("git version 2.53.0") == (2, 53, 0)
-	assert command_py_module._version_numbers("v22.22.1") == (22, 22, 1)
-	assert command_py_module._version_numbers("pip 25.1.1 from /usr/lib/python3/dist-packages/pip (python 3.14)") == (25, 1, 1)
-	assert command_py_module._version_numbers("usage") == ()
+	assert command_py_module._version("git version 2.53.0") == "2.53.0"
+	assert command_py_module._version("v22.22.1") == "22.22.1"
+	assert command_py_module._version("pip 25.1.1 from /usr/lib/python3/dist-packages/pip (python 3.14)") == "25.1.1"
+	assert command_py_module._version("usage") == ""
 
 
 def test_commands_fail_on_a_command_missing_or_too_old(tmp_path: Path, monkeypatch) -> None:
