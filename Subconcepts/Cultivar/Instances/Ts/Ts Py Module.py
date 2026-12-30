@@ -148,7 +148,7 @@ def _npm_tree(folder: Path, *, locked: bool) -> dict:
 def _node_pins(folder: Path, *, source: py_lib_py_module.CommittedFiles, declared: _Declared) -> dict:
 	manifest = committed(source, name=_NODE_PACKAGE_FILE_NAME)
 	if manifest != _package_json_text(declared):
-		raise DependencyError(f"{_NODE_PACKAGE_FILE_NAME}, which the declarations change")
+		raise DependencyError(f"{_NODE_PACKAGE_FILE_NAME} does not match the declarations")
 	lock = committed(source, name=_NODE_LOCKFILE_NAME)
 	(folder / _NODE_PACKAGE_FILE_NAME).write_text(manifest, encoding="utf-8")
 	(folder / _NODE_LOCKFILE_NAME).write_text(lock, encoding="utf-8")
@@ -171,7 +171,7 @@ def _read_node_lock(folder: Path) -> dict:
 		_npm_tree(folder, locked=True)
 	except DependencyError as exc:
 		raise DependencyError(
-			f"{_NODE_LOCKFILE_NAME}, which does not lock what {_NODE_PACKAGE_FILE_NAME} asks for ({exc})"
+			f"{_NODE_LOCKFILE_NAME} does not lock what {_NODE_PACKAGE_FILE_NAME} asks for ({exc})"
 		) from exc
 	return packages
 
@@ -300,30 +300,25 @@ def _environment(
 	return dependency_py_module.Repair(stage=stage, apply=apply, changes_packages=bool(update))
 
 
-def _verify(source: py_lib_py_module.CommittedFiles, *, declared: _Declared) -> None:
+def _installed_problem(source: py_lib_py_module.CommittedFiles, *, declared: _Declared) -> str | None:
 	with TemporaryDirectory() as directory:
 		folder = Path(directory)
 		pins = _pins(folder, source=source, declared=declared)
-		if problem := _installed_node_problem(source.root, folder=folder, pins=pins):
-			raise DependencyError(_node_detail(problem, declarations=declared.packages, pins=pins))
-
-
-def _verify_packages(root: Path) -> None:
-	_verify(py_lib_py_module.CommittedFiles(root=root), declared=_declared(root))
+		problem = _installed_node_problem(source.root, folder=folder, pins=pins)
+	return problem and _node_detail(problem, declarations=declared.packages, pins=pins)
 
 
 PACKAGES = dependency_py_module.PackageSet(
-	name="npm", files=(_NODE_PACKAGE_FILE_NAME, _NODE_LOCKFILE_NAME), choose=_resolve_packages, verify=_verify_packages,
+	name="npm", files=(_NODE_PACKAGE_FILE_NAME, _NODE_LOCKFILE_NAME), choose=_resolve_packages,
+	problem=lambda root: _installed_problem(py_lib_py_module.CommittedFiles(root=root), declared=_declared(root)),
 )
 
 
 def _check_node_modules(source: py_lib_py_module.CommittedFiles, *, declared: _Declared) -> tuple[str, str]:
 	if shutil.which("npm") is None:
 		return "warn", "npm is not on PATH. Rerun the check where npm can inspect node_modules/"
-	try:
-		_verify(source, declared=declared)
-	except DependencyError as exc:
-		return "fail", f"{exc}. Run {py_cli_py_module.before_install('install_dependencies_py_script')}"
+	if problem := _installed_problem(source, declared=declared):
+		return "fail", f"{problem}. Run {py_cli_py_module.before_install('install_dependencies_py_script')}"
 	return "ok", "node_modules/ matches the committed package-lock.json"
 
 

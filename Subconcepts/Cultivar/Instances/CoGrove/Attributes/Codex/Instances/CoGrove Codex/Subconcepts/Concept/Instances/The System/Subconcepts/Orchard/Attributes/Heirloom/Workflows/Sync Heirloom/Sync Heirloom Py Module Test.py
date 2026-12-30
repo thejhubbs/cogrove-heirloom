@@ -240,7 +240,7 @@ def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, lock: str) -
 	old = _head(orchard.heirloom)
 	orchard.land("change-one-package-file", files={lock: "new\n"})
 	deps = install_dependencies_py_module
-	packages = replace(py_py_module.PACKAGES, verify=lambda root: None)
+	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
 	with ThreadPoolExecutor(max_workers=1) as pool:
 		with deps.using_packages(orchard.heirloom, packages=packages) as changing:
 			job = pool.submit(orchard.sync)
@@ -259,7 +259,7 @@ def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, lock: str) -
 def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, monkeypatch) -> None:
 	deps = install_dependencies_py_module
 	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
-	packages = replace(py_py_module.PACKAGES, verify=lambda root: None)
+	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
 	with deps.using_packages(orchard.heirloom, packages=packages) as changing:
 		orchard.land("a-page", files={"page.txt": "hello\n", "editor/package.json": "{}\n"})
 		assert orchard.sync()["status"] == "synced"

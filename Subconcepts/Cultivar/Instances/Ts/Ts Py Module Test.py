@@ -155,28 +155,17 @@ def test_what_npm_finds_reaches_the_reader(tmp_path: Path, npm) -> None:
 	assert "npm ls exits 1" in _check(tmp_path)[1]
 
 
-# But the package file is behind its requests, or a package is missing or out of range.
+# But a package is missing or out of range.
 def test_each_problem_names_every_file_that_asks(tmp_path: Path, npm) -> None:
 	for file in ("Page", "Proofreader"):
 		_ask(tmp_path, file=file, packages={"esbuild": "^0.28.1"})
 	_keep(tmp_path, pins={"node_modules/esbuild": {"version": "0.28.1"}})
-	manifest = tmp_path / "package.json"
-	saved = manifest.read_bytes()
-	manifest.write_text("{}")
-	version_control_py_module.commit_paths([manifest.name], message="Stale manifest", root=tmp_path)
-	manifest.write_bytes(saved)
-	for found in (None, {"missing": True}, {"version": "0.18.0", "invalid": "^0.28.1"}):
-		if found is not None:
-			npm(said={"dependencies": {"esbuild": found}}, exit_code=1)
+	for found in ({"missing": True}, {"version": "0.18.0", "invalid": "^0.28.1"}):
+		npm(said={"dependencies": {"esbuild": found}}, exit_code=1)
 		status, detail = _check(tmp_path)
 		assert status == "fail"
-		for part in ("esbuild", "Page.mdai", "Proofreader.mdai", "install_dependencies_py_script"):
+		for part in ("esbuild@0.28.1", "Page.mdai", "Proofreader.mdai", "install_dependencies_py_script"):
 			assert part in detail
-		if found is None:
-			assert "package.json, which the declarations change" in detail and "--resolve npm" in detail
-			version_control_py_module.commit_paths([manifest.name], message="Restore the manifest", root=tmp_path)
-		else:
-			assert "esbuild@0.28.1" in detail
 
 
 # But an installed version has drifted, and a saved lock that agrees with it cannot hide that.
@@ -214,6 +203,27 @@ def test_nested_copies_have_versions_of_their_own(tmp_path: Path, npm) -> None:
 	assert "one/node_modules/two installed at 1.2.0, locked at 1.1.0" in _check(tmp_path)[1]
 
 
+# But the committed package file is behind its requests, whatever the saved one says. An install cannot choose for the author.
+def test_a_package_file_behind_its_requests_goes_back_to_its_author(tmp_path: Path, npm) -> None:
+	for file in ("Page", "Proofreader"):
+		_ask(tmp_path, file=file, packages={"esbuild": "^0.28.1"})
+	_keep(tmp_path)
+	manifest = tmp_path / "package.json"
+	saved = manifest.read_bytes()
+	manifest.write_text("{}")
+	version_control_py_module.commit_paths([manifest.name], message="Stale manifest", root=tmp_path)
+	manifest.write_bytes(saved)
+	need = _need("node modules", root=tmp_path)
+	for act in (need.check, lambda declared: need.prepare(declared, _folder(tmp_path))):
+		with pytest.raises(dependency_py_module.DependencyError) as raised:
+			act(need.read())
+		said = str(raised.value)
+		assert said.startswith("package.json does not match the declarations")
+		assert said.endswith("--resolve npm and commit the choices.")
+		for part in ("esbuild", "Page.mdai", "Proofreader.mdai"):
+			assert part in said
+
+
 # But npm finds that the lock no longer answers the package file, or there is no lock.
 def test_a_lock_that_does_not_answer_goes_back_to_its_author(tmp_path: Path, npm) -> None:
 	_ask(tmp_path, file="Page", packages={"vitest": "^6.0.0"})
@@ -223,13 +233,13 @@ def test_a_lock_that_does_not_answer_goes_back_to_its_author(tmp_path: Path, npm
 	with pytest.raises(dependency_py_module.DependencyError) as raised:
 		need.prepare(need.read(), _folder(tmp_path))
 	assert (
-		"package-lock.json, which does not lock what package.json asks for "
+		"package-lock.json does not lock what package.json asks for "
 		"(npm ls finds invalid: vitest@5.1.1 node_modules/vitest, and 1 more)"
 	) in str(raised.value)
 	assert "--resolve npm" in str(raised.value)
 	version_control_py_module.commit_paths(_removed(tmp_path, name="package-lock.json"), message="Lose the lock", root=tmp_path)
 	need = _need("node modules", root=tmp_path)
-	with pytest.raises(dependency_py_module.DependencyError, match="package-lock.json, which is missing"):
+	with pytest.raises(dependency_py_module.DependencyError, match="package-lock.json is missing"):
 		need.prepare(need.read(), _folder(tmp_path))
 
 
@@ -268,11 +278,10 @@ def test_only_the_installed_packages_themselves_are_compared(tmp_path: Path) -> 
 	manifest.parent.mkdir()
 	manifest.write_text('{"name":"vitest","version":"5.1.1"}')
 	(packages / ".vite").mkdir()
-	ts_py_module.PACKAGES.verify(tmp_path)
+	assert ts_py_module.PACKAGES.problem(tmp_path) is None
 	shutil.copyfile(tmp_path / "package-lock.json", packages / ".package-lock.json")
 	manifest.write_text('{"name":"vitest","version":"5.1.2"}')
-	with pytest.raises(dependency_py_module.DependencyError, match="vitest installed at 5.1.2, locked at 5.1.1"):
-		ts_py_module.PACKAGES.verify(tmp_path)
+	assert "vitest installed at 5.1.2, locked at 5.1.1" in ts_py_module.PACKAGES.problem(tmp_path)
 
 
 # ---------------------------------------------------------------------------

@@ -306,7 +306,7 @@ def test_a_provider_that_will_not_load_stops_the_install_and_leaves_the_others_t
 def test_a_provider_that_will_not_load_holds_up_only_a_choice_it_could_offer(test_grove: Path, monkeypatch) -> None:
 	paper = dependency.PackageSet(
 		name="paper", files=("paper.lock",), choose=lambda folder, *, source: (folder / "paper.lock").write_text("A4\n"),
-		verify=lambda root: None,
+		problem=lambda root: None,
 	)
 	_providers(monkeypatch, offering={
 		"Printing": lambda source: [dependency.Need(name="paper", check=lambda _: ("ok", "seen"), packages=paper)], "Service": None,

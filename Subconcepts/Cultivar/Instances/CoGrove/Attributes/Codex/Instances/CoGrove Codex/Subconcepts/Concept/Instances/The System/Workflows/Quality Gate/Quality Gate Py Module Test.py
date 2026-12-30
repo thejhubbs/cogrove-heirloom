@@ -42,7 +42,7 @@ def _gives(*findings: Finding):
 	return lambda files: list(findings)
 
 
-_PYTHON, _NPM = (replace(packages, verify=lambda _: None) for packages in (py_py_module.PACKAGES, ts_py_module.PACKAGES))
+_PYTHON, _NPM = (replace(packages, problem=lambda _: None) for packages in (py_py_module.PACKAGES, ts_py_module.PACKAGES))
 _ERROR = Finding(path="Shelf/Book.mdai", message="names nothing", code="broken", start_line=4, end_line=4)
 _WARNING = Finding(path="Shelf/Book.mdai", message="could be better", code="soft", severity="warning")
 
@@ -77,17 +77,17 @@ def test_a_warning_is_given_and_fails_nothing(monkeypatch: pytest.MonkeyPatch) -
 
 # A check that needs a different version cannot give a verdict on this commit.
 def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	verified: list[tuple[str, Path]] = []
+	asked: list[tuple[str, Path]] = []
 	ran: list[str] = []
 
 	def current(root: Path) -> None:
-		verified.append(("python", root))
+		asked.append(("python", root))
 
-	def outdated(root: Path) -> None:
-		verified.append(("npm", root))
-		raise dependency_py_module.DependencyError("esbuild installed at 0.28.2, locked at 0.28.1")
+	def outdated(root: Path) -> str:
+		asked.append(("npm", root))
+		return "esbuild installed at 0.28.2, locked at 0.28.1"
 
-	python, npm = replace(_PYTHON, verify=current), replace(_NPM, verify=outdated)
+	python, npm = replace(_PYTHON, problem=current), replace(_NPM, problem=outdated)
 
 	def check(name: str, *, packages: tuple[dependency_py_module.PackageSet, ...] = ()) -> Check:
 		return Check(name=name, tier="fast", run=lambda files: ran.append(name) or [], packages=packages)
@@ -98,7 +98,7 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 	)})
 	payload = quality_gate_py_module.run(tier="fast")
 	assert not payload["ok"] and ran == ["lint", "specs"]
-	assert sorted(verified) == [("npm", test_grove), ("python", test_grove)]
+	assert sorted(asked) == [("npm", test_grove), ("python", test_grove)]
 	assert [f["check"] for f in payload["findings"]] == ["build", "tests"]
 	for finding in payload["findings"]:
 		assert finding["path"] == "package-lock.json" and finding["code"] == "packages-unavailable"

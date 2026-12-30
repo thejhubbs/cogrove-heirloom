@@ -277,19 +277,19 @@ def test_a_later_failure_also_restores_the_previous_environment(library: Path, m
 # The desk's ignore rule lost its fence, which is no concern of someone who prints or typesets.
 def test_a_package_user_is_held_up_by_no_other_request(tmp_path: Path) -> None:
 	_ask(tmp_path, file="Desk", packages={"paper": ">=1"}, npm_packages={"ink": "^2.0"}, ignore=[])
-	verified = []
+	asked = []
 	for provider in (python, ts):
-		def verify(root: Path, provider=provider) -> None:
-			verified.extend(item.name for item in provider.declared_packages(root))
+		def problem(root: Path, provider=provider) -> None:
+			asked.extend(item.name for item in provider.declared_packages(root))
 
-		with installer.using_packages(tmp_path, packages=replace(provider.PACKAGES, verify=verify)) as changing:
+		with installer.using_packages(tmp_path, packages=replace(provider.PACKAGES, problem=problem)) as changing:
 			assert not changing()
-	assert verified == ["paper", "ink"]
+	assert asked == ["paper", "ink"]
 
 
 # A change waits for the last reader in this folder. Other folders keep working.
 def test_changing_packages_waits_for_the_last_user_in_this_folder(tmp_path: Path) -> None:
-	bread, cake = (replace(packages, verify=lambda root: None) for packages in (python.PACKAGES, ts.PACKAGES))
+	bread, cake = (replace(packages, problem=lambda root: None) for packages in (python.PACKAGES, ts.PACKAGES))
 	reached = threading.Event()
 	leave = threading.Event()
 
@@ -390,6 +390,20 @@ def test_a_caller_needs_the_version_in_the_commit(library: Path, monkeypatch: py
 			pytest.fail("The caller would have used the saved version")
 	with installer.changing_packages(library):
 		pass
+
+
+# But the desk asks for something no install can supply, so nobody is sent to run one.
+@pytest.mark.parametrize(("version", "ending"), [
+	(">=2", "--resolve python and commit the choices."), ("newest", "which is not a pip version range."),
+])
+def test_a_caller_hears_only_the_remedy_that_helps(library: Path, version: str, ending: str) -> None:
+	_ask(library, file="Desk", packages={"croniter": ">=1,<2"})
+	_keep(library)
+	_ask(library, file="Desk", packages={"croniter": version})
+	with pytest.raises(DependencyError) as raised:
+		with installer.using_packages(library, packages=python.PACKAGES):
+			pytest.fail("The caller would have used packages nobody chose")
+	assert "Desk.mdai" in str(raised.value) and str(raised.value).endswith(ending)
 
 
 # The desk needs a newer calendar and asks for new Python versions alone.
@@ -605,10 +619,9 @@ def test_an_heirloom_names_each_shared_file_it_would_write_and_writes_nothing(tm
 		installer.install(heirloom)
 	message = str(raised.value)
 	for said in (
-		".gitignore, which the declarations change",
-		".ignore, which the declarations change",
-		"requirements.lock, which is missing",
-		"package.json, which the declarations change",
+		"An `@Heirloom` keeps its shared files as committed, and this install would change .gitignore, .ignore. ",
+		"requirements.lock is missing",
+		"package.json does not match the declarations",
 	):
 		assert said in message
 	assert message.endswith("The install has written nothing.")
@@ -630,7 +643,11 @@ def test_an_heirloom_names_the_one_version_file_that_is_behind(
 	_as_cloned(heirloom)
 	with pytest.raises(DependencyError) as raised:
 		installer.install(heirloom)
-	assert str(raised.value) == f"{behind}, which the declarations change. The install has written nothing."
+	assert str(raised.value) == (
+		f"An `@Heirloom` keeps its shared files as committed, and this install would change {behind}. "
+		"Run pycli install_dependencies_py_script in the author's `@Grove` and commit the updated files. "
+		"The install has written nothing."
+	)
 	assert not version_control_py_module.uncommitted_paths(root=heirloom)
 
 

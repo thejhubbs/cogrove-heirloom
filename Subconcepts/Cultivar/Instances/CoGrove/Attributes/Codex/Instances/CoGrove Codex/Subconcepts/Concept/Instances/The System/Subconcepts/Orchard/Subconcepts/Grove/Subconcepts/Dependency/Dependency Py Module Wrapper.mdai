@@ -12,7 +12,7 @@ import dependency_py_module
 
 ## Need
 
-One thing a provider keeps working. `read()` gives what the declarations ask for. `check(declared)` gives a status of `ok`, `warn` or `fail` and a line of detail. `prepare(declared, folder)` refuses what cannot be used and gives the `## Repair`, with `folder` as a place to work until the install ends. A need with nothing to read or repair leaves that part out.
+One thing a provider keeps working. `read()` gives what the declarations ask for. `check(declared)` gives a status of `ok`, `warn` or `fail` and a line of detail. `prepare(declared, folder)` refuses what cannot be used and gives the `## Repair`, with `folder` as a place to work until the install ends. An error from `read` or `check` is reported as a `fail`. A need with nothing to read or repair leaves that part out.
 
 The `name` stays the same across releases, so a caller can tell a new finding from an old one. `packages` holds the `## PackageSet` for a need whose versions the author chooses.
 
@@ -26,7 +26,7 @@ What an install would change for one `## Need`. `shared()` names the shared file
 
 ## PackageSet
 
-One set of packages whose versions the author chooses. `name` is what the author calls it and `files` names the files that record the choice, with the lockfile last. `choose(folder, source=<source>)` writes new ones into `folder` from the saved declarations. `verify(root)` raises `## DependencyError` for an installation that differs from the commit and `ValueError` for a declaration that cannot be read.
+One set of packages whose versions the author chooses. `name` is what the author calls it and `files` names the files that record the choice, with the lockfile last. `choose(folder, source=<source>)` writes new ones into `folder` from the saved declarations. `problem(root)` says what an install would put right among the installed packages, or gives `None`. It raises `## DependencyError` for a choice that needs its author and `ValueError` for a declaration that cannot be read.
 
 ---
 

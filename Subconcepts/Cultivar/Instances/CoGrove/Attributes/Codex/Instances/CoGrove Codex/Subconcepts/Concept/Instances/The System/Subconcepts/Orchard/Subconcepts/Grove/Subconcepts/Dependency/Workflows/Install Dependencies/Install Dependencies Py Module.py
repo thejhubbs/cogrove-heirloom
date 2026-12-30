@@ -48,9 +48,11 @@ def _package_lock(root: Path, *, name: str) -> TextIO:
 
 def _verify(root: Path, *, packages: dependency_py_module.PackageSet) -> None:
 	try:
-		packages.verify(root)
-	except (ValueError, DependencyError) as exc:
-		raise DependencyError(f"{exc}. Run pycli install_dependencies_py_script.") from exc
+		problem = packages.problem(root)
+	except ValueError as exc:
+		raise DependencyError(str(exc)) from exc
+	if problem:
+		raise DependencyError(f"{problem}. Run pycli install_dependencies_py_script.")
 
 
 @contextmanager
@@ -114,7 +116,10 @@ def _check_shared_files(
 		except Exception as exc:
 			found.append(_said(exc))
 	if changes and _in_heirloom(source.root):
-		found.extend(f"{name}, which the declarations change" for name in changes)
+		found.append(
+			f"An `@Heirloom` keeps its shared files as committed, and this install would change {', '.join(changes)}. "
+			"Run pycli install_dependencies_py_script in the author's `@Grove` and commit the updated files."
+		)
 	if found:
 		reasons = " | ".join(reason.rstrip(".") for reason in dict.fromkeys(found))
 		raise DependencyError(f"{reasons}. The install has written nothing.")

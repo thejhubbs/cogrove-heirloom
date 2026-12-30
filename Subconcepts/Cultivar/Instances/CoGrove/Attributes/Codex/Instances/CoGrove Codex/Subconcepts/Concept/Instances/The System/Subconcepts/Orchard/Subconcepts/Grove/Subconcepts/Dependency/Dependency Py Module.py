@@ -37,7 +37,7 @@ class PackageSet:
 	name: str
 	files: tuple[str, ...]
 	choose: Callable[..., None]
-	verify: Callable[[Path], None]
+	problem: Callable[[Path], str | None]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -53,7 +53,7 @@ def committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
 	try:
 		return source.read_text(source.root / name)
 	except FileNotFoundError as exc:
-		raise DependencyError(f"{name}, which is missing at {source.commit[:12]}") from exc
+		raise DependencyError(f"{name} is missing at {source.commit[:12]}") from exc
 	except UnicodeDecodeError as exc:
 		raise DependencyError(f"Cannot read {name} as UTF-8: {exc}") from exc
 

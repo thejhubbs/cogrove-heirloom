@@ -206,10 +206,9 @@ def test_a_lock_that_is_not_one_exact_answer_goes_back_to_its_author(
 	(tmp_path / "requirements.lock").write_text("# declared: croniter>=1,<2\ncroniter==1.0\n")
 	installed["croniter"] = "1.0"
 	need = _need("venv", root=tmp_path)
-	with pytest.raises(dependency_py_module.DependencyError, match="requirements.lock.*--resolve python"):
-		need.prepare(need.read(), tmp_path)
-	status, detail = need.check(need.read())
-	assert status == "fail" and "--resolve python" in detail
+	for act in (need.check, lambda declared: need.prepare(declared, tmp_path)):
+		with pytest.raises(dependency_py_module.DependencyError, match=r"requirements.lock.*--resolve python and commit the choices\.$"):
+			act(need.read())
 
 
 # But the install was started by the very Python it would replace.

@@ -126,14 +126,13 @@ def _declared_tokens(text: str) -> list[str] | None:
 def _python_pins(text: str, *, declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	if _declared_tokens(text) != _requirement_tokens(declarations):
 		raise DependencyError(
-			f"{_LOCKFILE_NAME}, which was resolved from another declared set. "
-			f"Required here: {_describe_declarations(declarations)}"
+			f"{_LOCKFILE_NAME} does not match the declarations. Required here: {_describe_declarations(declarations)}"
 		)
 	pins = _pinned_versions(text)
 	missing = {_normalize_pip_name(item.name) for item in declarations} - pins.keys()
 	if missing:
 		raise DependencyError(
-			f"{', '.join(sorted(missing))} missing from {_LOCKFILE_NAME}. Required here: {_describe_declarations(declarations)}"
+			f"{_LOCKFILE_NAME} holds no version of {', '.join(sorted(missing))}. Required here: {_describe_declarations(declarations)}"
 		)
 	return pins
 
@@ -489,18 +488,13 @@ def _environment(
 	return dependency_py_module.Repair(apply=apply, changes_packages=bool(rebuild))
 
 
-def _verify(source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]) -> None:
-	pins = _pins(source, declarations=declarations)
-	if problem := _python_problem(source.root, pins=pins, declarations=declarations):
-		raise DependencyError(problem)
-
-
-def _verify_packages(root: Path) -> None:
-	_verify(py_lib_py_module.CommittedFiles(root=root), declarations=declared_packages(root))
+def _installed_problem(source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]) -> str | None:
+	return _python_problem(source.root, pins=_pins(source, declarations=declarations), declarations=declarations)
 
 
 PACKAGES = dependency_py_module.PackageSet(
-	name="python", files=(_LOCKFILE_NAME,), choose=_resolve_packages, verify=_verify_packages,
+	name="python", files=(_LOCKFILE_NAME,), choose=_resolve_packages,
+	problem=lambda root: _installed_problem(py_lib_py_module.CommittedFiles(root=root), declarations=declared_packages(root)),
 )
 
 
@@ -539,18 +533,14 @@ def _check_python_venv(root: Path) -> tuple[str, str]:
 def _check_venv(
 	source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]
 ) -> tuple[str, str]:
-	def problem(detail: str, *, status: str = "fail") -> tuple[str, str]:
-		return status, f"{detail}; run {py_cli_py_module.before_install('install_dependencies_py_script')}"
-
-	try:
-		_verify(source, declarations=declarations)
-	except DependencyError as exc:
-		return problem(str(exc))
+	remedy = f"Run {py_cli_py_module.before_install('install_dependencies_py_script')}"
+	if problem := _installed_problem(source, declarations=declarations):
+		return "fail", f"{problem}. {remedy}"
 	local = source.root / _LOCAL_LAUNCHER
 	if not local.is_file() or local.is_symlink():
-		return problem(f"{local} is missing or is a symbolic link", status="warn")
+		return "warn", f"{local} is missing or is a symbolic link. {remedy}"
 	if local.read_bytes() != source.read_text(source.root / py_cli_py_module.LAUNCHER).encode("utf-8"):
-		return problem(f"{local} differs from {py_cli_py_module.LAUNCHER} at {source.commit[:12]}", status="warn")
+		return "warn", f"{local} differs from {py_cli_py_module.LAUNCHER} at {source.commit[:12]}. {remedy}"
 	return "ok", f".venv current with {len(_requirement_tokens(declarations))} declared requirement(s)"
 
 
