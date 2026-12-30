@@ -1,9 +1,7 @@
-import os
 import re
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass, field
-from functools import cached_property
+from dataclasses import dataclass
 from pathlib import Path
 
 import py_bootstrap
@@ -15,62 +13,43 @@ from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode
 
 
 _MANAGES = "`@Dependency - Provides a Heading Hook - Manages Dependencies`"
+_DECLARATIONS = "dependency declarations"
+_PROVIDERS = "dependency providers"
 
 
 class DependencyError(RuntimeError):
 	pass
 
 
-@dataclass(kw_only=True)
-class Inspection:
-	root: Path
-	environ: Mapping[str, str]
-	checks: list[dict] = field(default_factory=list)
-
-	def check(self, name: str, *, run: Callable[[], tuple[str, str]], on_error: str = "fail") -> None:
-		if not name.strip() or any(item["name"] == name for item in self.checks):
-			raise ValueError(f"Empty or duplicate check name {name!r}")
-		if on_error not in ("fail", "warn"):
-			raise ValueError(f"Invalid severity {on_error!r} for {name}")
-		try:
-			status, detail = run()
-			if status not in ("ok", "warn", on_error) or not isinstance(detail, str):
-				raise ValueError(f"{name} returned an invalid status or detail")
-		except Exception as exc:
-			status, detail = on_error, f"{type(exc).__name__}: {exc}"
-		self.checks.append({"name": name, "status": status, "detail": detail})
-
+# ---------------------------------------------------------------------------
+# What a provider looks after
+# ---------------------------------------------------------------------------
 
 @dataclass(frozen=True, kw_only=True)
 class Repair:
-	apply: Callable[[ExitStack], dict]
-	shared: Callable[[], list[str]] | None = None
-	stage: Callable[[], None] | None = None
+	# One with nothing to do keeps each default.
+	shared: Callable[[], list[str]] = lambda: []
+	stage: Callable[[], None] = lambda: None
+	apply: Callable[[ExitStack], list[str]] = lambda undo: []
 	changes_packages: bool = False
 
 
-@dataclass(kw_only=True)
-class Installation:
-	root: Path
-	folder: Path
-	heirloom: bool
-	repairs: list[Repair] = field(default_factory=list)
-	problems: list[str] = field(default_factory=list)
-	restart: bool = False
+@dataclass(frozen=True, kw_only=True)
+class PackageSet:
+	name: str
+	files: tuple[str, ...]
+	choose: Callable[..., None]
+	verify: Callable[[Path], None]
 
-	@cached_property
-	def source(self) -> py_lib_py_module.CommittedFiles:
-		return py_lib_py_module.CommittedFiles(root=self.root)
 
-	def prepare(self, read: Callable[[], Repair | None]) -> None:
-		try:
-			repair = read()
-			if repair is not None:
-				if not isinstance(repair, Repair):
-					raise TypeError("Expected a Repair or None")
-				self.repairs.append(repair)
-		except Exception as exc:
-			self.problems.append(str(exc) or type(exc).__name__)
+@dataclass(frozen=True, kw_only=True)
+class Need[Declared]:
+	# Inspecting and installing both start from what `read` gives.
+	name: str
+	check: Callable[[Declared], tuple[str, str]]
+	read: Callable[[], Declared] = lambda: None
+	prepare: Callable[[Declared, Path], Repair] = lambda declared, folder: Repair()
+	packages: PackageSet | None = None
 
 
 def committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
@@ -78,6 +57,8 @@ def committed(source: py_lib_py_module.CommittedFiles, *, name: str) -> str:
 		return source.read_text(source.root / name)
 	except FileNotFoundError as exc:
 		raise DependencyError(f"{name}, which is missing at {source.commit[:12]}") from exc
+	except UnicodeDecodeError as exc:
+		raise DependencyError(f"Cannot read {name} as UTF-8: {exc}") from exc
 
 
 @contextmanager
@@ -96,6 +77,59 @@ def replacing(path: Path, *, folder: Path) -> Iterator[None]:
 			previous.rename(path)
 		raise
 
+
+# ---------------------------------------------------------------------------
+# Files an install writes whole
+# ---------------------------------------------------------------------------
+
+def stale_files(root: Path, *, expected: dict[str, str]) -> list[str]:
+	stale = []
+	for name, text in expected.items():
+		path = root.resolve() / name
+		if path.resolve() != path or (path.exists() and not path.is_file()):
+			raise DependencyError(f"{name} must be a regular file in {root}")
+		# A checkout may have chosen other line endings.
+		if not path.is_file() or path.read_bytes().splitlines() != text.encode("utf-8").splitlines():
+			stale.append(name)
+	return stale
+
+
+def _write_files(root: Path, *, expected: dict[str, str], folder: Path) -> list[str]:
+	stale = stale_files(root, expected=expected)
+	for name in stale:
+		ready = folder / name
+		ready.parent.mkdir(parents=True, exist_ok=True)
+		ready.write_text(expected[name], encoding="utf-8", newline="\n")
+		(root / name).parent.mkdir(parents=True, exist_ok=True)
+		# An editor can read the file meanwhile. Replace it in one step.
+		ready.replace(root / name)
+	return stale
+
+
+def kept_files(root: Path, *, name: str, expected: Callable[[], dict[str, str]], shared: bool = True) -> Need:
+	def check(texts: dict[str, str]) -> tuple[str, str]:
+		stale = ", ".join(stale_files(root, expected=texts))
+		if not stale:
+			return "ok", ", ".join(texts) or "no file to keep"
+		if shared:
+			return "fail", (
+				f"{stale} out of date. Run pycli install_dependencies_py_script "
+				"in the author's `@Grove` and commit the updated files."
+			)
+		return "warn", f"{stale} missing or different from what an install writes. Run pycli install_dependencies_py_script to write it."
+
+	def prepare(texts: dict[str, str], folder: Path) -> Repair:
+		return Repair(
+			shared=lambda: stale_files(root, expected=texts) if shared else [],
+			apply=lambda _: _write_files(root, expected=texts, folder=folder),
+		)
+
+	return Need(name=name, read=expected, check=check, prepare=prepare)
+
+
+# ---------------------------------------------------------------------------
+# Every provider
+# ---------------------------------------------------------------------------
 
 _INTRODUCES = re.compile(r"Introduces (.+) Dependencies", re.IGNORECASE)
 
@@ -167,45 +201,62 @@ def declaration_problems() -> list[tuple[str, int, str]]:
 	return problems
 
 
-def manage(request: Inspection | Installation) -> None:
-	try:
-		problems = [f"{path}:{line}: {detail}" for path, line, detail in declaration_problems()]
-	except Exception as exc:
-		problems = [f"Could not read {_MANAGES}: {exc}"]
+def _connected() -> None:
+	problems = [f"{path}:{line}: {why}" for path, line, why in declaration_problems()]
 	if problems:
-		if isinstance(request, Inspection):
-			request.check("dependency declarations", run=lambda: ("fail", " | ".join(problems)))
-		else:
-			request.problems.extend(problems)
-
-	def respond(section, _):
-		heading_hook_py_module.consumer_module(section).manage_dependencies(request)
-		return []
-
-	def failure(response):
-		who = response.section["concept"] if response.section else "dependency"
-		return {"name": f"{who} requirements", "status": "fail", "detail": response.error}
-
-	hook = heading_hook_py_module.Hook(reference=_MANAGES, respond=respond, on_error="fail")
-	errors = hook.gather(report_error=failure)
-	if isinstance(request, Inspection):
-		request.checks.extend(errors)
-	else:
-		request.problems.extend(f"{error['name']}: {error['detail']}" for error in errors)
+		raise DependencyError(
+			f"{' | '.join(problems)}. For a request from an earlier release, see `@Dependency - Moving Earlier Declarations`."
+		)
 
 
-def inspect(*, environ: Mapping[str, str] | None = None) -> dict:
-	root = py_bootstrap.GROVE_FOLDER_ROOT
-	request = Inspection(root=root, environ=os.environ if environ is None else environ)
+def needs(source: py_lib_py_module.CommittedFiles) -> list[Need]:
+	names = {_DECLARATIONS, _PROVIDERS}
+
+	def unusable(offered: list[Need]) -> str | None:
+		for need in offered:
+			if not need.name.strip() or need.name in names:
+				return f"Empty or duplicate name {need.name!r}"
+			names.add(need.name)
+		return None
+
+	providers = heading_hook_py_module.Hook(
+		reference=_MANAGES, respond=lambda section, _: heading_hook_py_module.consumer_module(section).needs(source),
+		problem=unusable, on_error="fail",
+	)
+	answers = heading_hook_py_module.run(before=[providers], operation=lambda _: None).before
+	found = [need for answer in answers if answer.status == "ok" for need in answer.value]
+
+	def answered() -> None:
+		unreachable = [_problem(answer) for answer in answers if answer.status != "ok"]
+		if unreachable:
+			raise DependencyError(" | ".join(unreachable))
+		if not found:
+			raise DependencyError(f"No Cultivar answered {_MANAGES}")
+
+	return [
+		Need(name=_DECLARATIONS, read=_connected, check=lambda _: ("ok", "every request reaches its provider")),
+		Need(name=_PROVIDERS, read=answered, check=lambda _: ("ok", "every provider answers")),
+		*found,
+	]
+
+
+def _checked(need: Need) -> dict:
+	try:
+		status, detail = need.check(need.read())
+		if status not in ("ok", "warn", "fail") or not isinstance(detail, str):
+			raise ValueError(f"{need.name} returned an invalid status or detail")
+	except DependencyError as exc:
+		status, detail = "fail", str(exc)
+	except Exception as exc:
+		status, detail = "fail", f"{type(exc).__name__}: {exc}"
+	return {"name": need.name, "status": status, "detail": detail}
+
+
+def inspect() -> dict:
+	source = py_lib_py_module.CommittedFiles()
 	with heading_hook_py_module.one_scan():
-		manage(request)
-	if not request.checks:
-		request.check("dependency requirements", run=lambda: ("fail", f"No Cultivar answered {_MANAGES}"))
-	return {
-		"ok": all(check["status"] != "fail" for check in request.checks),
-		"root": str(root),
-		"checks": request.checks,
-	}
+		checks = [_checked(need) for need in needs(source)]
+	return {"ok": all(check["status"] != "fail" for check in checks), "root": str(source.root), "checks": checks}
 
 
 def findings(report: dict) -> list[dict]:
@@ -233,6 +284,10 @@ def findings(report: dict) -> list[dict]:
 		raise ValueError("Inspection verdict disagrees with its checks")
 	return found
 
+
+# ---------------------------------------------------------------------------
+# Reading declarations
+# ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
 class Requirement:

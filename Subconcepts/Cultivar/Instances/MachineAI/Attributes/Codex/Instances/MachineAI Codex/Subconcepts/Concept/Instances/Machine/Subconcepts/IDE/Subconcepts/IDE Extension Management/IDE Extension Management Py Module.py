@@ -52,26 +52,6 @@ def uninstall(extension_id: str) -> None:
 		raise ide_py_module.IdeError(f"The editor still lists {extension_id} after removal")
 
 
-def recommend(root: Path, *, extension_ids: list[str], check_only: bool = False) -> str | None:
-	names = {}
-	for name in extension_ids:
-		names.setdefault(extension_key(name), name)
-	text = ide_py_module.recommended_extensions_text([names[key] for key in sorted(names)])
-	relative = ide_py_module.recommended_extensions_path()
-	path = root / relative
-	try:
-		if ".." in Path(relative).parts or Path(relative).is_absolute() or path.resolve() != root.resolve() / relative:
-			raise ide_py_module.IdeError(f"Expected a workspace file without symbolic links for recommendations, got {path}")
-		if path.is_file() and path.read_text(encoding="utf-8") == text:
-			return None
-		if not check_only:
-			path.parent.mkdir(parents=True, exist_ok=True)
-			path.write_text(text, encoding="utf-8", newline="\n")
-	except (OSError, UnicodeError) as exc:
-		raise ide_py_module.IdeError(f"Could not manage extension recommendations in {path}: {exc}") from exc
-	return relative
-
-
 def _extension_id() -> str | None:
 	source = CommittedFiles()
 	try:

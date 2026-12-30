@@ -118,21 +118,21 @@ list[version_control_py_module.IgnoreGroup]
 
 ---
 
-## manage_dependencies
+## needs
 
-Hand what was declared to `@Command`, `@IDE Extension Management` and `@Version Control` and report a separate check from each. On installation, validate command minimums and prepare workspace recommendations and the two ignore files.
+Hand what was declared to `@Command`, `@IDE Extension Management` and `@Version Control`. Give a need for the commands, the extensions the editor holds, the ones this workspace recommends and the `@Version Control - Ignore Files`. A command minimum that cannot be read stops an install.
 
 ### Use
 
 ```
-manage_dependencies(
-	<request>
+needs(
+	<source>
 )
 ```
 
 ### Arguments Table
 
-#### request
+#### source
 
 ##### Positional
 
@@ -140,4 +140,10 @@ manage_dependencies(
 
 ##### Type
 
-dependency_py_module.Inspection | dependency_py_module.Installation
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

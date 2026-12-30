@@ -3,7 +3,8 @@ import re
 import shutil
 import subprocess
 import sys
-from dataclasses import replace
+from contextlib import ExitStack
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,13 +13,14 @@ import dependency_py_module
 from dependency_py_module import DependencyError, committed, replacing
 import machineai_py_module
 import py_lib_py_module
+import py_py_module
 import ts_module_py_module
 
 
 _HOOK = "`@Ts - Provides a Heading Hook - Introduces Ts Dependencies`"
 _NAME = re.compile(r"(?:@[\w~-][\w.~-]*/)?[A-Za-z0-9~][\w.~-]*")
-NODE_PACKAGE_FILE_NAME = "package.json"
-NODE_LOCKFILE_NAME = "package-lock.json"
+_NODE_PACKAGE_FILE_NAME = "package.json"
+_NODE_LOCKFILE_NAME = "package-lock.json"
 _NODE_VERSION_FILE = ".nvmrc"
 # Each `@Command` whose floor `package.json` gives under `engines`.
 _NODE = "node"
@@ -88,31 +90,34 @@ def npm_ranges(declarations: list[dependency_py_module.Requirement]) -> dict[str
 	return ranges
 
 
-def _engines(floors: dict[str, tuple[int, ...]]) -> dict[str, str]:
-	return {name: ">=" + _dotted(floors[name]) for name in (_NODE, _NPM) if name in floors}
+def _floors(root: Path, *, names: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
+	return command_py_module.minimums(machineai_py_module.declared_commands(root), names=names)
 
 
-def _package_json_text(ranges: dict[str, str], *, floors: dict[str, tuple[int, ...]]) -> str:
+@dataclass(frozen=True, kw_only=True)
+class _Declared:
+	# `package.json` gives the packages beside the minimums of node and npm.
+	packages: list[dependency_py_module.Requirement]
+	ranges: dict[str, str]
+	engines: dict[str, str]
+
+
+def _declared(root: Path) -> _Declared:
+	packages = declared_packages(root)
+	return _Declared(
+		packages=packages, ranges=npm_ranges(packages),
+		engines={name: ">=" + _dotted(floor) for name, floor in _floors(root, names=(_NODE, _NPM)).items()},
+	)
+
+
+def _package_json_text(declared: _Declared) -> str:
 	# The way npm writes it: npm writes the lockfile with the indent and line
 	# ending it finds here.
 	package = dict(_PACKAGE_JSON_HEAD)
-	engines = _engines(floors)
-	if engines:
-		package["engines"] = engines
-	package["devDependencies"] = ranges
+	if declared.engines:
+		package["engines"] = declared.engines
+	package["devDependencies"] = declared.ranges
 	return json.dumps(package, indent=2, ensure_ascii=False) + "\n"
-
-
-def _package_json_stale(root: Path, *, text: str) -> bool:
-	path = root / NODE_PACKAGE_FILE_NAME
-	return not path.is_file() or path.read_bytes() != text.encode("utf-8")
-
-
-def _write_package_json(root: Path, *, text: str) -> bool:
-	if not _package_json_stale(root, text=text):
-		return False
-	(root / NODE_PACKAGE_FILE_NAME).write_bytes(text.encode("utf-8"))
-	return True
 
 
 def _npm() -> str:
@@ -143,35 +148,33 @@ def _npm_tree(folder: Path, *, locked: bool) -> dict:
 	return tree
 
 
-def _node_pins(
-	folder: Path, *, source: py_lib_py_module.CommittedFiles, declarations: list[dependency_py_module.Requirement], floors: dict[str, tuple[int, ...]],
-) -> dict:
-	manifest = committed(source, name=NODE_PACKAGE_FILE_NAME)
-	if manifest != _package_json_text(npm_ranges(declarations), floors=floors):
-		raise DependencyError(f"{NODE_PACKAGE_FILE_NAME}, which the declarations change")
-	lock = committed(source, name=NODE_LOCKFILE_NAME)
-	(folder / NODE_PACKAGE_FILE_NAME).write_text(manifest, encoding="utf-8")
-	(folder / NODE_LOCKFILE_NAME).write_text(lock, encoding="utf-8")
+def _node_pins(folder: Path, *, source: py_lib_py_module.CommittedFiles, declared: _Declared) -> dict:
+	manifest = committed(source, name=_NODE_PACKAGE_FILE_NAME)
+	if manifest != _package_json_text(declared):
+		raise DependencyError(f"{_NODE_PACKAGE_FILE_NAME}, which the declarations change")
+	lock = committed(source, name=_NODE_LOCKFILE_NAME)
+	(folder / _NODE_PACKAGE_FILE_NAME).write_text(manifest, encoding="utf-8")
+	(folder / _NODE_LOCKFILE_NAME).write_text(lock, encoding="utf-8")
 	return _read_node_lock(folder)
 
 
 def _read_node_lock(folder: Path) -> dict:
-	manifest = json.loads((folder / NODE_PACKAGE_FILE_NAME).read_bytes())
+	manifest = json.loads((folder / _NODE_PACKAGE_FILE_NAME).read_bytes())
 	try:
-		packages = json.loads((folder / NODE_LOCKFILE_NAME).read_bytes())["packages"]
+		packages = json.loads((folder / _NODE_LOCKFILE_NAME).read_bytes())["packages"]
 		entry = packages[""]
 		if any(entry.get(key, {}) != manifest.get(key, {}) for key in ("name", "devDependencies", "engines")):
-			raise DependencyError(f"{NODE_LOCKFILE_NAME} was resolved from a different {NODE_PACKAGE_FILE_NAME}")
+			raise DependencyError(f"{_NODE_LOCKFILE_NAME} was resolved from a different {_NODE_PACKAGE_FILE_NAME}")
 		del packages[""]
 		if any(not isinstance(item, dict) or not item.get("version") for item in packages.values()):
-			raise DependencyError(f"{NODE_LOCKFILE_NAME} needs a version for every package")
+			raise DependencyError(f"{_NODE_LOCKFILE_NAME} needs a version for every package")
 	except (KeyError, TypeError, AttributeError, ValueError) as exc:
-		raise DependencyError(f"Could not read {NODE_LOCKFILE_NAME}: {exc}") from exc
+		raise DependencyError(f"Could not read {_NODE_LOCKFILE_NAME}: {exc}") from exc
 	try:
 		_npm_tree(folder, locked=True)
 	except DependencyError as exc:
 		raise DependencyError(
-			f"{NODE_LOCKFILE_NAME}, which does not lock what {NODE_PACKAGE_FILE_NAME} asks for ({exc})"
+			f"{_NODE_LOCKFILE_NAME}, which does not lock what {_NODE_PACKAGE_FILE_NAME} asks for ({exc})"
 		) from exc
 	return packages
 
@@ -195,7 +198,7 @@ def _node_problem(folder: Path, *, pins: dict) -> str | None:
 	problems = []
 	for path in sorted(pins.keys() | present.keys()):
 		if path not in pins:
-			problems.append(f"{path} installed at {present[path]}, missing from {NODE_LOCKFILE_NAME}")
+			problems.append(f"{path} installed at {present[path]}, missing from {_NODE_LOCKFILE_NAME}")
 		elif path not in present:
 			if not pins[path].get("optional"):
 				problems.append(f"{path} missing, locked at {pins[path]['version']}")
@@ -216,7 +219,7 @@ def _installed_node_problem(root: Path, *, folder: Path, pins: dict) -> str | No
 		name = Path(path).name
 		if name == "node_modules" or name.startswith("@"):
 			return [item for item in names if item.startswith(".")]
-		return [item for item in names if item not in (NODE_PACKAGE_FILE_NAME, "node_modules")]
+		return [item for item in names if item not in (_NODE_PACKAGE_FILE_NAME, "node_modules")]
 
 	copy = shutil.copytree(installed, folder / "node_modules", symlinks=True, ignore=skip)
 	try:
@@ -245,115 +248,97 @@ def _run_npm(root: Path, *, args: list[str]) -> None:
 		raise DependencyError(f"{command_line} failed: {output.strip()[-2000:]}")
 
 
-def _floors(root: Path) -> dict[str, tuple[int, ...]]:
-	return command_py_module.minimums(machineai_py_module.declared_commands(root), names=(_NODE, _NPM))
-
-
-def resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
-	declarations = declared_packages(source.root)
-	floors = _floors(source.root)
-	_write_package_json(folder, text=_package_json_text(npm_ranges(declarations), floors=floors))
-	if NODE_LOCKFILE_NAME in source.paths:
-		(folder / NODE_LOCKFILE_NAME).write_text(committed(source, name=NODE_LOCKFILE_NAME), encoding="utf-8")
+def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
+	(folder / _NODE_PACKAGE_FILE_NAME).write_text(_package_json_text(_declared(source.root)), encoding="utf-8")
+	if _NODE_LOCKFILE_NAME in source.paths:
+		(folder / _NODE_LOCKFILE_NAME).write_text(committed(source, name=_NODE_LOCKFILE_NAME), encoding="utf-8")
 	_run_npm(folder, args=["install", "--package-lock-only", "--ignore-scripts", *_NPM_OPTIONS])
 	_read_node_lock(folder)
 
 
-def _node_version(root: Path, *, floor: tuple[int, ...] | None, check_only: bool) -> list[str]:
-	if not floor:
-		return []
-	path = root / _NODE_VERSION_FILE
-	if path.is_symlink() or (path.exists() and not path.is_file()):
-		raise DependencyError(f"{_NODE_VERSION_FILE} must be a regular file")
-	expected = _dotted(floor) + "\n"
-	if path.is_file() and path.read_text(encoding="utf-8") == expected:
-		return []
-	if not check_only:
-		path.write_text(expected, encoding="utf-8", newline="\n")
-	return [_NODE_VERSION_FILE]
+# ---------------------------------------------------------------------------
+# What `@Ts` looks after
+# ---------------------------------------------------------------------------
+
+def _version_file(root: Path) -> dict[str, str]:
+	floors = _floors(root, names=(_NODE,))
+	return {_NODE_VERSION_FILE: _dotted(floors[_NODE]) + "\n"} if _NODE in floors else {}
 
 
-def _configuration(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
-	root = request.root
-	floor = command_py_module.minimums(machineai_py_module.declared_commands(root), names=(_NODE,)).get(_NODE)
-
-	def apply(_):
-		written = [] if request.heirloom else _node_version(root, floor=floor, check_only=False)
-		ts_module_py_module.write_tsconfig_paths(root, paths=request.source.paths)
-		return {"version_files_written": written}
-
-	return dependency_py_module.Repair(apply=apply, shared=lambda: _node_version(root, floor=floor, check_only=True))
-
-
-def _pins(
-	folder: Path, *, source: py_lib_py_module.CommittedFiles, declarations: list[dependency_py_module.Requirement],
-	floors: dict[str, tuple[int, ...]],
-) -> dict:
+def _pins(folder: Path, *, source: py_lib_py_module.CommittedFiles, declared: _Declared) -> dict:
 	try:
-		return _node_pins(folder, source=source, declarations=declarations, floors=floors)
+		return _node_pins(folder, source=source, declared=declared)
 	except DependencyError as exc:
-		detail = _node_detail(str(exc), declarations=declarations)
+		detail = _node_detail(str(exc), declarations=declared.packages)
 		raise DependencyError(
 			f"{detail}. Have the author run pycli install_dependencies_py_script --resolve npm and commit the choices."
 		) from exc
 
 
-def _environment(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
-	root, folder = request.root, request.folder
-	declarations = declared_packages(root)
-	ranges = npm_ranges(declarations)
-	floors = _floors(root)
-	pins = _pins(folder, source=request.source, declarations=declarations, floors=floors)
+def _environment(
+	source: py_lib_py_module.CommittedFiles, *, declared: _Declared, folder: Path
+) -> dependency_py_module.Repair:
+	root = source.root
+	pins = _pins(folder, source=source, declared=declared)
 	update = _installed_node_problem(root, folder=folder, pins=pins)
 
-	def stage():
+	def stage() -> None:
 		if update:
 			_run_npm(folder, args=["ci", *_NPM_OPTIONS])
 			if problem := _node_problem(folder, pins=pins):
-				raise DependencyError(_node_detail(problem, declarations=declarations, pins=pins))
-		elif _engines(floors):
+				raise DependencyError(_node_detail(problem, declarations=declared.packages, pins=pins))
+		elif declared.engines:
 			# ls checks the packages, but only the installer enforces engines.
 			_run_npm(folder, args=["ci", "--dry-run", "--offline", "--ignore-scripts", *_NPM_OPTIONS])
 
-	def apply(stack):
-		if update:
-			stack.enter_context(replacing(root / "node_modules", folder=folder))
-			(folder / "node_modules").mkdir(exist_ok=True)
-			(folder / "node_modules").rename(root / "node_modules")
-		return {"npm_declared": ranges, "package_json_written": False}
+	def apply(undo: ExitStack) -> list[str]:
+		if not update:
+			return []
+		undo.enter_context(replacing(root / "node_modules", folder=folder))
+		(folder / "node_modules").mkdir(exist_ok=True)
+		(folder / "node_modules").rename(root / "node_modules")
+		return ["node_modules"]
 
-	return dependency_py_module.Repair(apply=apply, stage=stage, changes_packages=bool(update))
+	return dependency_py_module.Repair(stage=stage, apply=apply, changes_packages=bool(update))
 
 
-def _verify(root: Path, *, declarations: list[dependency_py_module.Requirement], floors: dict[str, tuple[int, ...]]) -> None:
+def _verify(source: py_lib_py_module.CommittedFiles, *, declared: _Declared) -> None:
 	with TemporaryDirectory() as directory:
 		folder = Path(directory)
-		pins = _pins(folder, source=py_lib_py_module.CommittedFiles(root=root), declarations=declarations, floors=floors)
-		if problem := _installed_node_problem(root, folder=folder, pins=pins):
-			raise DependencyError(_node_detail(problem, declarations=declarations, pins=pins))
+		pins = _pins(folder, source=source, declared=declared)
+		if problem := _installed_node_problem(source.root, folder=folder, pins=pins):
+			raise DependencyError(_node_detail(problem, declarations=declared.packages, pins=pins))
 
 
-def verify_packages(root: Path) -> None:
-	_verify(root, declarations=declared_packages(root), floors=_floors(root))
+def _verify_packages(root: Path) -> None:
+	_verify(py_lib_py_module.CommittedFiles(root=root), declared=_declared(root))
 
 
-def _check_node_modules(root: Path) -> tuple[str, str]:
-	import py_py_module
+PACKAGES = dependency_py_module.PackageSet(
+	name="npm", files=(_NODE_PACKAGE_FILE_NAME, _NODE_LOCKFILE_NAME), choose=_resolve_packages, verify=_verify_packages,
+)
 
-	declarations = declared_packages(root)
-	floors = _floors(root)
+
+def _check_node_modules(source: py_lib_py_module.CommittedFiles, *, declared: _Declared) -> tuple[str, str]:
 	if shutil.which("npm") is None:
 		return "warn", "npm is not on PATH. Rerun the check where npm can inspect node_modules/"
 	try:
-		_verify(root, declarations=declarations, floors=floors)
+		_verify(source, declared=declared)
 	except DependencyError as exc:
 		return "fail", f"{exc}. Run {py_py_module.before_install('install_dependencies_py_script')}"
 	return "ok", "node_modules/ matches the committed package-lock.json"
 
 
-def manage_dependencies(request: dependency_py_module.Inspection | dependency_py_module.Installation) -> None:
-	if isinstance(request, dependency_py_module.Installation):
-		request.prepare(lambda: _configuration(request))
-		request.prepare(lambda: _environment(request))
-		return
-	request.check("node modules", run=lambda: _check_node_modules(request.root))
+def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.Need]:
+	root = source.root
+	return [
+		dependency_py_module.kept_files(root, name="node version file", expected=lambda: _version_file(root)),
+		dependency_py_module.kept_files(
+			root, name="typescript path map", expected=lambda: ts_module_py_module.tsconfig_paths(source.paths), shared=False,
+		),
+		dependency_py_module.Need(
+			name="node modules", read=lambda: _declared(root), packages=PACKAGES,
+			check=lambda declared: _check_node_modules(source, declared=declared),
+			prepare=lambda declared, folder: _environment(source, declared=declared, folder=folder),
+		),
+	]

@@ -2,6 +2,7 @@ from pathlib import Path
 
 import coding_agent_harness_connector_py_module as connectors
 import dependency_py_module
+import py_lib_py_module
 
 
 _HOOK = "`@AIC - Provides a Heading Hook - Introduces AIC Dependencies`"
@@ -15,8 +16,9 @@ def declared_connectors(root: Path) -> dict[str, list[str]]:
 	return dependency_py_module.named_paths(items)
 
 
-def manage_dependencies(request: dependency_py_module.Inspection | dependency_py_module.Installation) -> None:
-	if isinstance(request, dependency_py_module.Installation):
-		declared_connectors(request.root)
-		return
-	request.check("connectors", run=lambda: connectors.check_connectors(declared_connectors(request.root)))
+def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.Need]:
+	return [
+		dependency_py_module.Need(
+			name="connectors", read=lambda: declared_connectors(source.root), check=connectors.check_connectors,
+		),
+	]

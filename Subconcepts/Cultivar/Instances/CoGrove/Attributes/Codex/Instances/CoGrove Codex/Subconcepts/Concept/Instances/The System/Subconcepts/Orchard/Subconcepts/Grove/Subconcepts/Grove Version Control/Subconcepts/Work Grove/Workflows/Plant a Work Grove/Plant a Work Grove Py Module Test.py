@@ -69,7 +69,7 @@ def steps(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Path]]:
 		]
 		return {
 			"ok": True, "steps": [], "findings": checks[1:],
-			"install_dependencies": {"mode": "lock"}, "check": {"ok": True, "checks": checks},
+			"install_dependencies": {"changed": []}, "check": {"ok": True, "checks": checks},
 		}
 
 	monkeypatch.setattr(plant_a_work_grove_py_module.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", fake_run_py_script)

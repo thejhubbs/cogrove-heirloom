@@ -28,7 +28,7 @@ class _Grove:
 		self.ran: list[str] = []
 		self.fails: dict[str, str] = {}
 		self.gives: dict[str, dict] = {
-			_INSTALL: {"mode": "lock"},
+			_INSTALL: {"changed": [".venv"]},
 			_PREPARE: {"ok": True, "steps": []},
 			_ARRIVED: {"ok": True, "steps": []},
 			_CHECK: {"ok": True, "checks": [{"name": "git", "status": "ok", "detail": "ready"}]},
@@ -61,7 +61,7 @@ def test_each_phase_runs_in_order_around_the_install(bakery: _Grove, tmp_path: P
 	assert bakery.ran == [_PREPARE, _INSTALL, _AFTER, _CHECK]
 	assert result["ok"] is True
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "oven", "check"]
-	assert result["install_dependencies"] == {"mode": "lock"}
+	assert result["install_dependencies"] == {"changed": [".venv"]}
 	assert result["findings"] == [warning]
 
 

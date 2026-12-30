@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -81,6 +82,22 @@ def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
 		machineai_py_module.declared_ignores(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
+# The desk writes the publisher's name another way. The editor recommends each extension once.
+def test_the_editor_recommends_every_declared_extension_and_nothing_else(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setattr(ide_py_module, "_recommended_extensions_spans", lambda: ("/.pad/wanted.json", "wanted"))
+	_declare(tmp_path, concept="Alpha", text="### IDE Extensions\n\n#### team.other\n\n#### Publisher.Speller")
+	_declare(tmp_path, concept="Desk", text="### IDE Extensions\n\n#### publisher.speller")
+	source = SimpleNamespace(root=tmp_path, paths=())
+	assert machineai_py_module._recommendations(source) == {
+		".pad/wanted.json": '{\n\t"wanted": [\n\t\t"Publisher.Speller",\n\t\t"team.other"\n\t]\n}\n',
+	}
+	for path in tmp_path.iterdir():
+		path.unlink()
+	assert machineai_py_module._recommendations(source) == {".pad/wanted.json": '{\n\t"wanted": []\n}\n'}
+	# An author who commits the list keeps their own.
+	assert machineai_py_module._recommendations(SimpleNamespace(root=tmp_path, paths=(".pad/wanted.json",))) == {}
+
+
 # A recommended extension can be missing even when all the local files agree.
 def test_the_editor_has_to_confirm_the_recommendation(tmp_path: Path, monkeypatch) -> None:
 	_declare(tmp_path, concept="Proofreader", text=(
@@ -91,28 +108,25 @@ def test_the_editor_has_to_confirm_the_recommendation(tmp_path: Path, monkeypatc
 	monkeypatch.setattr(extensions, "_extension_id", lambda: None)
 	monkeypatch.setattr(extensions, "install_command", lambda name: f"pad --add {name}")
 	monkeypatch.setattr(extensions, "installed", lambda: set())
-	ids = list(machineai_py_module.declared_extensions(tmp_path))
-	extensions.recommend(tmp_path, extension_ids=ids)
-	assert not extensions.recommend(tmp_path, extension_ids=ids)
+	(tmp_path / "extensions.json").write_text("['pub.tool']")
+	needs = {need.name: need for need in machineai_py_module.needs(SimpleNamespace(root=tmp_path, paths=()))}
 
-	def inspect():
-		request = dependency_py_module.Inspection(root=tmp_path, environ={})
-		machineai_py_module.manage_dependencies(request)
-		return {check["name"]: check for check in request.checks}
+	def seen(name: str) -> tuple[str, str]:
+		return needs[name].check(needs[name].read())
 
-	missing = inspect()
-	assert missing["ignore files"]["status"] == "fail"
-	assert missing["commands"]["status"] == "ok"
-	assert missing["ide extensions"]["status"] == "fail"
-	assert "pub.tool (Proofreader.mdai)" in missing["ide extensions"]["detail"]
+	assert seen("recommended extensions")[0] == seen("commands")[0] == "ok"
+	with pytest.raises(dependency_py_module.DeclarationError, match="Proofreader.mdai needs a closed fence"):
+		seen("ignore files")
+	status, detail = seen("ide extensions")
+	assert status == "fail" and "pub.tool (Proofreader.mdai)" in detail
 	monkeypatch.setattr(extensions, "installed", lambda: {"pub.tool"})
-	assert inspect()["ide extensions"]["status"] == "ok"
+	assert seen("ide extensions")[0] == "ok"
 
 	def offline():
 		raise ide_py_module.IdeError("No session")
 
 	monkeypatch.setattr(extensions, "installed", offline)
-	assert inspect()["ide extensions"]["status"] == "warn"
+	assert seen("ide extensions")[0] == "warn"
 
 
 # ---------------------------------------------------------------------------

@@ -18,11 +18,11 @@ Where several files declare the same requirement, a finding names the declaring 
 
 Each `@Cultivar` that manages requirements answers on its `@Promise Facet`. Say what the `@Cultivar` checks there. On the same file provide a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
 
-During inspection `@Dependency` calls `manage_dependencies(request)` on each answering `@Py Module`. The `@Cultivar` collects its own requests, hands what it read to each `@Concept` that does the checking and reports each result through `@Dependency Py Module Wrapper - Inspection - check`. Each check keeps a distinct name across releases so `@Sync Heirloom` can recognize a new finding.
+`@Dependency` calls `needs(source)` on each answering `@Py Module` with the files of one commit. The `@Cultivar` answers with a `@Dependency Py Module Wrapper - Need` for each thing it keeps working. A need holds how to read the requests, how to check what is here and how to put it right. The `@Cultivar` reads its own requests and hands them to each `@Concept` that does the checking.
 
-For installation the same call receives `@Dependency Py Module Wrapper - Installation`. Read all declarations first. Where changes are needed, supply the repairs to perform once the complete set is known. An incomplete read stops installation before any repair runs.
+`@Dependency - Inspection` and `@Install Dependencies` go through the same list, so whatever can be repaired is also checked. Use `@Dependency Py Module Wrapper - kept_files` for a file the install writes whole.
 
-A failed collection or response fails the inspection. Each independent check still runs. Inspection works before installation and leaves the copy untouched.
+An unreadable request fails its own check, leaves every other check free to report and stops an install before anything is written.
 
 ---
 
@@ -61,6 +61,6 @@ Use `@Commit a Writeset` for the files you changed. A setting takes effect under
 
 Use `pycli install_dependencies_py_script --check` to ask each provider what this copy can do. Before installation use `@Py CLI - Before Installation`. The check reads one commit and one snapshot of `@Artifact History`. It needs Git and Python and can report on a missing or incomplete installation.
 
-The report names the folder and gives one `name`, `status` and `detail` per check. A warning explains what remains uncertain or needs attention. A failure tells the reader what is missing or broken and how to proceed. Each provider can still report when another fails. Inspecting leaves the installation and the declarations alone.
+The report names the folder and gives one `name`, `status` and `detail` per check. `dependency declarations` tells whether every request reaches its provider, and `dependency providers` whether every provider answers. A warning explains what remains uncertain or needs attention. A failure tells the reader what is missing or broken and how to proceed. Each provider can still report when another fails. Inspecting leaves the installation and the declarations alone.
 
 The exit status tells whether the report could be built. The `ok` field tells whether any check failed. See `@Install Dependencies Py Script Wrapper - Returns`.

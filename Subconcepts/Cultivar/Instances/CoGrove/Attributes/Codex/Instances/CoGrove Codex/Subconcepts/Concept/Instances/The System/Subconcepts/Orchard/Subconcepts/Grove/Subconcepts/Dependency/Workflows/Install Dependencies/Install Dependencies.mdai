@@ -44,7 +44,7 @@ The install gives pip the exact versions with `--no-deps`. Every installed distr
 
 ## Virtualenv
 
-The install creates `.venv` with the Python running the install. It rebuilds an environment whose Python will not start, whose `pyvenv.cfg` points to a missing home or whose packages differ from this commit. A call running inside that environment starts again under the base Python named in `pyvenv.cfg`.
+The install creates `.venv` with the Python running the install. It rebuilds an environment whose Python will not start, whose `pyvenv.cfg` points to a missing home or whose packages differ from this commit. `@Py CLI - Grove Resolution` starts the install outside every `.venv`, so a rebuild never takes away the Python it runs on.
 
 Launchers in `.venv` hold their full paths. The installer moves the previous environment aside, builds at the final path and puts the previous environment back if the install fails.
 
@@ -70,9 +70,9 @@ Once `@Version Control` can reach each `@Work Grove` again, rebuild each environ
 
 ## Before Writing
 
-Ask each provider through `@Dependency - Provides a Heading Hook - Manages Dependencies` to prepare its repairs in one scan. Check for sections still addressed to the previous hooks. See `@Dependency - Moving Earlier Declarations`. Each provider names the shared files that its repair would change. Report failures together and stop before writing if any read fails. Python package users read Python packages. npm package users also need the minimums for Node and npm.
+Read every need under `@Dependency - Provides a Heading Hook - Manages Dependencies` in one scan and prepare its repair. Check for sections still addressed to the previous hooks. See `@Dependency - Moving Earlier Declarations`. Each repair names the shared files it would change. Report failures together and stop before writing if any read fails. Python package users read Python packages. npm package users also need the minimums for Node and npm.
 
-Check every shared file again after preparing the packages and waiting for other users. In an author’s `@Grove`, stop if a repair would replace a saved or staged change. Ask `@Version Control` which ignore files differ. Let `@Version Control Py Module Wrapper - write_ignore_files` refresh and verify the files that differ. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
+Check every shared file again after preparing the packages and waiting for other users. In an author’s `@Grove`, stop if a repair would replace a saved or staged change. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
 
 An update may leave a local exclusion addressed to an earlier provider. Before replacing either file, stop and name each such consumer. Move its lines to `@MachineAI - Version Control`.
 
@@ -92,7 +92,7 @@ If the shared commit holds a file at the same path, the installer leaves that fi
 
 The floor that `@MachineAI - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one file declares a floor for the same `@Command`, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
 
-`.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
+`.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. `@Dependency - Inspection` names any of these files that has fallen behind the declarations. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
 
 Commit a change to the Python minimum with the matching `.python-version` and `pyproject.toml`. Both `@Py CLI - Grove Resolution` and `@Py CLI - Install` need the minimum before the installer can write it.
 

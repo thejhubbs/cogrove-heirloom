@@ -136,7 +136,7 @@ def stand_in_for_work_grove_install(monkeypatch: pytest.MonkeyPatch) -> None:
 	def installed(*, root: Path) -> dict:
 		checks = [{"name": "git", "status": "ok", "detail": "ready"}]
 		return {
-			"ok": True, "steps": [], "findings": [], "install_dependencies": {"mode": "lock"},
+			"ok": True, "steps": [], "findings": [], "install_dependencies": {"changed": []},
 			"check": {"root": str(root), "ok": True, "checks": checks},
 		}
 
@@ -149,7 +149,7 @@ def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
 	# staged with no environment of its own can use them too.
 	import install_dependencies_py_module as deps
 
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	monkeypatch.setattr(deps, "_verify", lambda *args, **kwargs: None)
 
 
 # Give the rules for joining requirements just the sections in a test folder.

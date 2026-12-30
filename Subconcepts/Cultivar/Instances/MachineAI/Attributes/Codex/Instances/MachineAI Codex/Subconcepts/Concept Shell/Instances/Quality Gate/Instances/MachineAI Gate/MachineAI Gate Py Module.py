@@ -49,7 +49,7 @@ def _ignore_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality
 			code="ignore-file-stale",
 			message="Run pycli install_dependencies_py_script in the author's `@Grove` and commit the updated file.",
 		)
-		for name in version_control_py_module.stale_ignore_files(files.root, expected=expected)
+		for name in dependency_py_module.stale_files(files.root, expected=expected)
 	]
 
 

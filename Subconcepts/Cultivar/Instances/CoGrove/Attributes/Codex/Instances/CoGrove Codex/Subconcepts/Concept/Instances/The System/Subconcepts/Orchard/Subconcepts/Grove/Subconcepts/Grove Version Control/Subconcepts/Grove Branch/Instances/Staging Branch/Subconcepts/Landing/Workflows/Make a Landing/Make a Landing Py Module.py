@@ -216,8 +216,7 @@ def _land_on_remote(
 
 
 def _install(base: dict) -> dict | None:
-	# In a process of its own: an install that rebuilds `.venv` starts again under
-	# the base Python, and this process can be running inside that `.venv`.
+	# In a process of its own, since the install can replace the `.venv` this one runs in.
 	try:
 		create_a_grove_py_module.run_py_script(_INSTALL, root=py_bootstrap.GROVE_FOLDER_ROOT)
 	except (RuntimeError, OSError) as exc:

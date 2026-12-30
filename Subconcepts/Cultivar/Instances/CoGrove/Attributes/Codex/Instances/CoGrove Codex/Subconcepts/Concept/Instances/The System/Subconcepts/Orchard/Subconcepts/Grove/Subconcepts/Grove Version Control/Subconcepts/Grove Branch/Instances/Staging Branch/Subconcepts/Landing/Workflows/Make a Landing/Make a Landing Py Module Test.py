@@ -90,7 +90,7 @@ class _Install:
 			raise make_a_landing_py_module.create_a_grove_py_module.CreateAGroveError(
 				f"{name} failed in {root}: {self.fails}"
 			)
-		return {"mode": "lock"}
+		return {"changed": []}
 
 
 @pytest.fixture(autouse=True)

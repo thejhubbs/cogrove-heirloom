@@ -14,6 +14,7 @@ import executable_module_wrapper_py_module
 import quality_gate_py_module
 import ts_linter_py_module
 import ts_module_py_module
+import ts_py_module
 
 
 _Finding = quality_gate_py_module.Finding
@@ -368,9 +369,9 @@ def _named_arguments(names: list[str]) -> list[str]:
 
 def checks() -> list[quality_gate_py_module.Check]:
 	return [
-		quality_gate_py_module.Check(name="vitest", tier="full", run=_vitest_findings, packages=("npm",)),
-		quality_gate_py_module.Check(name="typecheck", tier="fast", run=_tsc_findings, packages=("npm",)),
-		quality_gate_py_module.Check(name="Ts Linter", tier="fast", run=ts_linter_py_module.lint, packages=("npm",)),
+		quality_gate_py_module.Check(name="vitest", tier="full", run=_vitest_findings, packages=(ts_py_module.PACKAGES,)),
+		quality_gate_py_module.Check(name="typecheck", tier="fast", run=_tsc_findings, packages=(ts_py_module.PACKAGES,)),
+		quality_gate_py_module.Check(name="Ts Linter", tier="fast", run=ts_linter_py_module.lint, packages=(ts_py_module.PACKAGES,)),
 		quality_gate_py_module.Check(name="npm audit", tier="full", run=_npm_audit_findings),
-		quality_gate_py_module.Check(name="`@Ts Module Wrapper`", tier="fast", run=_ts_module_wrapper_findings, packages=("npm",)),
+		quality_gate_py_module.Check(name="`@Ts Module Wrapper`", tier="fast", run=_ts_module_wrapper_findings, packages=(ts_py_module.PACKAGES,)),
 	]

@@ -34,7 +34,7 @@ Whoever has access to a `@Machine` decides what reaches it. Each outside service
 
 `@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-Check which `@Command`s can run on this machine, which extensions the `@IDE` has installed and whether the `@Version Control - Ignore Files` agree with their declarations. Give a separate answer for each.
+Check which `@Command`s can run on this machine, which extensions the `@IDE` has installed and whether the `@IDE - Recommended Extensions` and the `@Version Control - Ignore Files` agree with their declarations. Give a separate answer for each.
 
 ---
 

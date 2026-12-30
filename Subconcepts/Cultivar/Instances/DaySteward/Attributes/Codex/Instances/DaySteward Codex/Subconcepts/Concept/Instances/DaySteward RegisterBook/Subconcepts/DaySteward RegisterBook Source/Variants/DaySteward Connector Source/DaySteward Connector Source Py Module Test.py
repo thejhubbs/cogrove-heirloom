@@ -17,6 +17,7 @@ import grove_version_control_py_module
 import aic_py_module
 import dependency_py_module
 import daysteward_registerbook_source_py_module
+import py_lib_py_module
 import sync_a_daysteward_registerbook_source_py_module
 import sync_daysteward_registerbooks_py_module
 
@@ -191,7 +192,7 @@ def test_a_saved_edit_to_the_provider_list_does_not_change_the_account(test_grov
 		daysteward_connector_source_py_module.account(record)
 
 
-def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grove: Path, monkeypatch) -> None:
+def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
 	def add(name: str, *, parent: str, body: str) -> Path:
 		folder = concept_py_module.path_to_file(parent).parent
 		path = folder / "Artifacts" / name / f"{name}.mdai"
@@ -217,9 +218,8 @@ def test_the_last_source_removes_the_requirement_but_keeps_the_account(test_grov
 	sources.read_closed(record)
 	assert sources.sync_state(record)["last_successful_read"]
 	# No name, path or identity from either private file enters an installer output.
-	request = dependency_py_module.Installation(root=test_grove, folder=test_grove, heirloom=False)
-	aic_py_module.manage_dependencies(request)
-	assert not request.problems and not request.repairs
+	need, = aic_py_module.needs(py_lib_py_module.CommittedFiles())
+	assert need.prepare(need.read(), tmp_path) == dependency_py_module.Repair()
 
 	monkeypatch.setattr(connectors, "instance_path", lambda: Path("Default Harness.mdai"))
 	monkeypatch.setattr(connectors, "connectors_address", lambda *, preference: "settings")

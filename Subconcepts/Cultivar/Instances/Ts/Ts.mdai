@@ -30,7 +30,7 @@ For the same commit and `@Artifact` snapshot, the `@IDE` shows the verdict an `@
 
 `@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-Check the installed npm packages against the commit. Prepare the Node minimum and the `@Ts Module - Resolver` path map and install the committed choices.
+Check the installed npm packages, the Node minimum in `.nvmrc` and the path map under `@Ts Module - Resolver` against the commit. Write the minimum and the map, and install the committed choices.
 
 ---
 

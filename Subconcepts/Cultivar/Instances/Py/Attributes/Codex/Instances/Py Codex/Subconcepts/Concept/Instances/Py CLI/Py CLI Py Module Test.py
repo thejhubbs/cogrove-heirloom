@@ -236,6 +236,27 @@ def test_py_entry_reruns_under_the_venv(tmp_path: Path, monkeypatch) -> None:
 	assert seen["cmd"][2:] == ["some_py_script"]
 
 
+# A shell can find `pycli` inside `.venv` first. Rebuilding from there would
+# take away the Python that runs the install.
+@pytest.mark.parametrize("command", ["install_dependencies_py_script", "install_what_arrived_py_script"])
+def test_a_command_that_can_rebuild_the_venv_runs_outside_it(tmp_path: Path, monkeypatch, command: str) -> None:
+	venv_py = _make_venv_python(tmp_path)
+	base = tmp_path / "base/python3"
+	seen: list[list[str]] = []
+
+	def fake_run(cmd, **kwargs):
+		seen.append(cmd)
+		return subprocess.CompletedProcess(cmd, 7)
+
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_entry.subprocess, "run", fake_run)
+	monkeypatch.setattr(py_entry.sys, "executable", str(venv_py))
+	monkeypatch.setattr(py_entry.sys, "prefix", str(tmp_path / ".venv"))
+	monkeypatch.setattr(py_entry.sys, "_base_executable", str(base))
+	assert py_entry.main([command]) == 7
+	assert seen == [[str(base), str(Path(py_entry.__file__).resolve()), command]]
+
+
 def test_py_entry_refuses_without_a_venv(tmp_path: Path, monkeypatch, capsys) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	assert py_entry.main(["some_py_script"]) == 1
@@ -262,6 +283,7 @@ def test_the_python_minimum_includes_a_requested_patch() -> None:
 
 def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_entry.sys, "prefix", sys.base_prefix)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
 	assert py_entry.main(["install_dependencies_py_script"]) == 0
 	assert py_entry.main(["install_what_arrived_py_script"]) == 0
@@ -272,6 +294,7 @@ def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> 
 
 def test_py_entry_allows_the_grove_check_without_a_venv(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(py_entry.sys, "prefix", sys.base_prefix)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)
 	assert py_entry.main(["install_dependencies_py_script", "--check"]) == 0
 	assert py_entry.main(["operating_system_py_script"]) == 0

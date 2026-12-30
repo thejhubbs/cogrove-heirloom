@@ -1,5 +1,6 @@
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from time import sleep
 from collections.abc import Callable
 from pathlib import Path
@@ -10,6 +11,7 @@ import py_bootstrap
 import install_dependencies_py_module
 import install_what_arrived_py_module
 import orchard_py_module
+import py_py_module
 import sync_heirloom_py_module
 
 
@@ -234,13 +236,13 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 
 # The last request holds its installation while the remote changes just one lock.
 @pytest.mark.parametrize("lock", ["requirements.lock", "package-lock.json", "package.json"])
-def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, monkeypatch, lock: str) -> None:
+def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, lock: str) -> None:
 	old = _head(orchard.heirloom)
 	orchard.land("change-one-package-file", files={lock: "new\n"})
 	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
+	packages = replace(py_py_module.PACKAGES, verify=lambda root: None)
 	with ThreadPoolExecutor(max_workers=1) as pool:
-		with deps.using_packages(orchard.heirloom, packages="python") as changing:
+		with deps.using_packages(orchard.heirloom, packages=packages) as changing:
 			job = pool.submit(orchard.sync)
 			for _ in range(300):
 				if changing() or job.done():
@@ -257,8 +259,8 @@ def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, monkeypatch,
 def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, monkeypatch) -> None:
 	deps = install_dependencies_py_module
 	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
-	with deps.using_packages(orchard.heirloom, packages="python") as changing:
+	packages = replace(py_py_module.PACKAGES, verify=lambda root: None)
+	with deps.using_packages(orchard.heirloom, packages=packages) as changing:
 		orchard.land("a-page", files={"page.txt": "hello\n", "editor/package.json": "{}\n"})
 		assert orchard.sync()["status"] == "synced"
 		before = _head(orchard.heirloom)
@@ -556,7 +558,7 @@ class _Machine:
 				raise RuntimeError(f"{name} failed in {root}: no .venv in this `@Grove`")
 			return {"ok": True, "root": str(root), "checks": [*found, _ok("git")]}
 		if name == _INSTALL:
-			return {"mode": "lock"}
+			return {"changed": []}
 		if name == _ARRIVED:
 			if args == ("--phase", "before"):
 				return {"ok": True, "steps": []}

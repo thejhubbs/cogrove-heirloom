@@ -3,11 +3,11 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import aic_py_module
-import dependency_py_module
 
 import coding_agent_harness_connector_py_module as connector
 import coding_agent_harness_py_module as harness
@@ -115,11 +115,9 @@ def test_only_the_default_connection_serves_the_schedule(tmp_path: Path, monkeyp
 	monkeypatch.setattr(connector, "instance_path", lambda: Path("Claude Code Harness.mdai"))
 	monkeypatch.setattr(connector, "connectors_on", lambda *, preference: {"Gmail"} if preference == on else set())
 	monkeypatch.setattr(connector, "connectors_address", lambda *, preference: f"{preference} settings")
-	request = dependency_py_module.Inspection(root=tmp_path, environ=env)
-	aic_py_module.manage_dependencies(request)
-	check, = request.checks
-	assert check["name"] == "connectors"
-	status, detail = check["status"], check["detail"]
+	need, = aic_py_module.needs(SimpleNamespace(root=tmp_path))
+	assert need.name == "connectors"
+	status, detail = need.check(need.read())
 	if on == "Claude Code Harness":
 		assert status == "ok"
 	else:

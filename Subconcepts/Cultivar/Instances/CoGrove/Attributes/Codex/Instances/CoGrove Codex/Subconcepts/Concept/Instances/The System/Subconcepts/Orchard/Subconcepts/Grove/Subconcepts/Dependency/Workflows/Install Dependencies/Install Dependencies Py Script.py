@@ -1,5 +1,4 @@
 import sys
-from pathlib import Path
 
 import py_bootstrap  # noqa: F401
 from py_lib_py_module import emit_error, emit_json, run_main
@@ -21,11 +20,6 @@ def main(argv: list[str] | None = None) -> int:
 			result["check"] = dependency_py_module.inspect()
 		else:
 			result = install_dependencies_py_module.resolve(packages=args.resolve)
-	except install_dependencies_py_module.NeedsBasePython:
-		import py_py_module
-
-		# The run under the base Python rebuilds `.venv` and does the rest.
-		return py_py_module.rerun_with_base_python(Path(__file__))
 	except dependency_py_module.DependencyError as exc:
 		emit_error(str(exc))
 		return 1

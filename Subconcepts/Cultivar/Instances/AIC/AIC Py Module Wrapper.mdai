@@ -42,21 +42,21 @@ dict[str, list[str]]
 
 ---
 
-## manage_dependencies
+## needs
 
-Ask the harness chosen for unattended work about the services this copy requires. With no declarations leave the harness alone. Installation validates the service names without connecting an account.
+Give the need for the services this copy requires. Its check asks the harness chosen for unattended work, and leaves the harness alone when nothing is declared. An install reads the service names without connecting an account.
 
 ### Use
 
 ```
-manage_dependencies(
-	<request>
+needs(
+	<source>
 )
 ```
 
 ### Arguments Table
 
-#### request
+#### source
 
 ##### Positional
 
@@ -64,4 +64,10 @@ manage_dependencies(
 
 ##### Type
 
-dependency_py_module.Inspection | dependency_py_module.Installation
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

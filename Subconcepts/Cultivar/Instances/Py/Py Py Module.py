@@ -7,11 +7,10 @@ import subprocess
 import sys
 import sysconfig
 import tomllib
+from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
-import py_bootstrap
 
 import command_py_module
 import dependency_py_module
@@ -23,7 +22,7 @@ import version_control_py_module
 
 _HOOK = "`@Py - Provides a Heading Hook - Introduces Py Dependencies`"
 _NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?")
-LOCKFILE_NAME = "requirements.lock"
+_LOCKFILE_NAME = "requirements.lock"
 _PYTHON_VERSION_FILE = ".python-version"
 _PYPROJECT = "pyproject.toml"
 
@@ -41,6 +40,7 @@ _PIP_BOUND = re.compile(
 	re.IGNORECASE,
 )
 _LAUNCHER_NAME = "pycli_launcher.py"
+_LOCAL_LAUNCHER = f".venv/bin/{_LAUNCHER_NAME}"
 _EDITABLE_MARKERS = ("py_cli", "py-cli")
 # An `@Operating System` that splits `venv` out of its Python leaves out `ensurepip`,
 # which every new `.venv` needs.
@@ -148,20 +148,20 @@ def declared_tokens(text: str) -> list[str] | None:
 def _python_pins(text: str, *, declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	if declared_tokens(text) != requirement_tokens(declarations):
 		raise DependencyError(
-			f"{LOCKFILE_NAME}, which was resolved from another declared set. "
+			f"{_LOCKFILE_NAME}, which was resolved from another declared set. "
 			f"Required here: {describe_declarations(declarations)}"
 		)
 	pins = _pinned_versions(text)
 	missing = {normalize_pip_name(item.name) for item in declarations} - pins.keys()
 	if missing:
 		raise DependencyError(
-			f"{', '.join(sorted(missing))} missing from {LOCKFILE_NAME}. Required here: {describe_declarations(declarations)}"
+			f"{', '.join(sorted(missing))} missing from {_LOCKFILE_NAME}. Required here: {describe_declarations(declarations)}"
 		)
 	return pins
 
 
 def python_versions(commit: str) -> dict[str, str]:
-	text = version_control_py_module.file_bytes_at(LOCKFILE_NAME, commit=commit).decode("utf-8")
+	text = version_control_py_module.file_bytes_at(_LOCKFILE_NAME, commit=commit).decode("utf-8")
 	return _pinned_versions(text)
 
 
@@ -175,10 +175,10 @@ def _pinned_versions(text: str) -> dict[str, str]:
 		if not separator or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", name) or not re.fullmatch(
 			rf"{_PIP_VERSION}(?:\+[\w.-]+)?", version, re.IGNORECASE
 		):
-			raise DependencyError(f"{LOCKFILE_NAME} needs one exact version per line, found {line!r}")
+			raise DependencyError(f"{_LOCKFILE_NAME} needs one exact version per line, found {line!r}")
 		key = normalize_pip_name(name)
 		if key in pins:
-			raise DependencyError(f"{LOCKFILE_NAME} names {name} twice")
+			raise DependencyError(f"{_LOCKFILE_NAME} names {name} twice")
 		pins[key] = version
 	return pins
 
@@ -207,7 +207,7 @@ def _write_lock(root: Path, *, tokens: list[str], freeze: str) -> None:
 		if own_norm is not None and normalize_pip_name(name) == own_norm:
 			continue
 		lines.append(stripped)
-	(root / LOCKFILE_NAME).write_text(
+	(root / _LOCKFILE_NAME).write_text(
 		"\n".join(lines) + "\n",
 		encoding="utf-8",
 		newline="\n",
@@ -276,20 +276,6 @@ def venv_usable(root: Path) -> bool:
 	except (OSError, subprocess.TimeoutExpired):
 		return False
 	return result.returncode == 0
-
-
-def rerun_with_base_python(
-	file: Path, *, root: Path | None = None
-) -> int:
-	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
-	base = base_python(root)
-	if base is None:
-		raise DependencyError(
-			"the install has to rebuild .venv from a Python outside it, "
-			"and pyvenv.cfg does not name one that exists"
-		)
-	completed = subprocess.run([str(base), str(file), *sys.argv[1:]])
-	return completed.returncode
 
 
 def _create_venv(root: Path) -> Path:
@@ -395,7 +381,7 @@ def _python_problem(root: Path, *, pins: dict[str, str], declarations: list[depe
 		if name not in present:
 			problem = f"missing from .venv, locked at {pins[name]}"
 		elif name not in pins:
-			problem = f"installed at {present[name]}, missing from {LOCKFILE_NAME}"
+			problem = f"installed at {present[name]}, missing from {_LOCKFILE_NAME}"
 		elif present[name] != pins[name]:
 			problem = f"installed at {present[name]}, locked at {pins[name]}"
 		else:
@@ -420,7 +406,7 @@ def _pip_problem(root: Path, *, python: Path, pins: dict[str, str], declarations
 			return _pip_failed(check, declarations=declarations)
 	check = _run_pip(python, root=root, quiet=True, args=["check"])
 	if check.returncode:
-		return f"pip check failed for {LOCKFILE_NAME}: {(check.stdout + check.stderr).strip()}"
+		return f"pip check failed for {_LOCKFILE_NAME}: {(check.stdout + check.stderr).strip()}"
 	return None
 
 
@@ -444,20 +430,21 @@ def _install_python(root: Path, *, pins: dict[str, str], declarations: list[depe
 # Install
 # ---------------------------------------------------------------------------
 
-def _install_launcher(source: py_lib_py_module.CommittedFiles) -> None:
+def _install_launcher(source: py_lib_py_module.CommittedFiles) -> list[str]:
 	# A timer or service can start while this install runs, long after the
 	# call that set it up has gone. Replace the whole file in one step.
-	launcher = source.root / ".venv/bin/pycli_launcher.py"
-	data = source.read_text(source.root / launcher.name).encode("utf-8")
+	launcher = source.root / _LOCAL_LAUNCHER
+	data = source.read_text(source.root / _LAUNCHER_NAME).encode("utf-8")
 	if not launcher.is_symlink() and launcher.is_file() and launcher.read_bytes() == data:
-		return
+		return []
 	with TemporaryDirectory(dir=launcher.parent) as staging:
 		copy = Path(staging) / launcher.name
 		copy.write_bytes(data)
 		copy.replace(launcher)
+	return [_LOCAL_LAUNCHER]
 
 
-def resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
+def _resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -> None:
 	declarations = declared_packages(source.root)
 	tokens = requirement_tokens(declarations)
 	python = _create_venv(folder)
@@ -469,10 +456,9 @@ def resolve_packages(folder: Path, *, source: py_lib_py_module.CommittedFiles) -
 	if freeze.returncode:
 		raise DependencyError(_pip_failed(freeze, declarations=declarations))
 	_write_lock(folder, tokens=tokens, freeze=freeze.stdout)
-	pins = _python_pins((folder / LOCKFILE_NAME).read_text(encoding="utf-8"), declarations=declarations)
+	pins = _python_pins((folder / _LOCKFILE_NAME).read_text(encoding="utf-8"), declarations=declarations)
 	if problem := _python_problem(folder, pins=pins, declarations=declarations):
 		raise DependencyError(problem)
-
 
 
 # ---------------------------------------------------------------------------
@@ -496,9 +482,10 @@ def _python_minimum(text: str) -> str:
 	return match[1]
 
 
-def _replace_minimum(text: str, *, previous: str, floor: str) -> str:
+def _with_minimum(text: str, *, floor: str) -> str:
 	# The same minimum can appear in a comment, a string or another table.
 	# Accept an edit only when TOML sees the change in project.requires-python.
+	previous = _python_minimum(text)
 	for match in _FLOOR_RE.finditer(text):
 		if match[1] == previous:
 			edited = text[:match.start(1)] + floor + text[match.end(1):]
@@ -507,97 +494,62 @@ def _replace_minimum(text: str, *, previous: str, floor: str) -> str:
 	raise DependencyError(f"Cannot locate the minimum in {_PYPROJECT} project.requires-python")
 
 
-def _stale_version_files(
-	root: Path, *, floors: dict[str, tuple[int, ...]], source: py_lib_py_module.CommittedFiles | None = None,
-) -> dict[str, str]:
-	stale: dict[str, str] = {}
-
-	def whole(name: str, *, floor: str) -> None:
-		path = root / name
-		if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != floor + "\n":
-			stale[name] = floor + "\n"
-
-	if _PYTHON in floors:
-		floor = ".".join(map(str, floors[_PYTHON]))
-		whole(_PYTHON_VERSION_FILE, floor=floor)
-		path = root / _PYPROJECT
-		if path.is_symlink():
-			raise DependencyError(f"Cannot write the Python minimum through a symbolic link: {_PYPROJECT}")
-		try:
-			if source is not None:
-				held = committed(source, name=_PYPROJECT)
-			else:
-				held = path.read_text(encoding="utf-8", newline="") if path.is_file() else ""
-		except UnicodeDecodeError as exc:
-			raise DependencyError(f"Cannot read {_PYPROJECT} as UTF-8: {exc}") from exc
-		previous = _python_minimum(held)
-		if previous != floor:
-			edited = _replace_minimum(held, previous=previous, floor=floor)
-			if not path.is_file() or path.read_bytes() != edited.encode("utf-8"):
-				stale[_PYPROJECT] = edited
-	return stale
-
-
-def _write_version_files(
-	root: Path, *, floors: dict[str, tuple[int, ...]], source: py_lib_py_module.CommittedFiles | None = None,
-) -> list[str]:
-	stale = _stale_version_files(root, floors=floors, source=source)
-	for name, text in stale.items():
-		(root / name).write_text(text, encoding="utf-8", newline="\n")
-	return list(stale)
-
-
-def _versions(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
-	floors = command_py_module.minimums(machineai_py_module.declared_commands(request.root), names=(_PYTHON,))
-	if not floors:
-		return dependency_py_module.Repair(apply=lambda _: {"version_files_written": []})
-
-	def apply(_):
-		written = [] if request.heirloom else _write_version_files(request.root, floors=floors, source=request.source)
-		return {"version_files_written": written}
-
-	return dependency_py_module.Repair(
-		shared=lambda: list(_stale_version_files(request.root, floors=floors, source=request.source)), apply=apply,
-	)
+def _version_files(source: py_lib_py_module.CommittedFiles) -> dict[str, str]:
+	floors = command_py_module.minimums(machineai_py_module.declared_commands(source.root), names=(_PYTHON,))
+	if _PYTHON not in floors:
+		return {}
+	floor = ".".join(map(str, floors[_PYTHON]))
+	held = committed(source, name=_PYPROJECT)
+	files = {_PYTHON_VERSION_FILE: floor + "\n", _PYPROJECT: _with_minimum(held, floor=floor)}
+	# Once the commit holds the minimum, a draft of its file is the author's alone.
+	if files[_PYPROJECT] == held:
+		del files[_PYPROJECT]
+	return files
 
 
 # ---------------------------------------------------------------------------
-# Installation and inspection
+# What `@Py` looks after
 # ---------------------------------------------------------------------------
 
 def _pins(source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]) -> dict[str, str]:
 	try:
-		return _python_pins(committed(source, name=LOCKFILE_NAME), declarations=declarations)
+		return _python_pins(committed(source, name=_LOCKFILE_NAME), declarations=declarations)
 	except DependencyError as exc:
 		raise DependencyError(
 			f"{exc}. Have the author run pycli install_dependencies_py_script --resolve python and commit the choices."
 		) from exc
 
 
-def _environment(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
-	root = request.root
-	declarations = declared_packages(root)
-	pins = _pins(request.source, declarations=declarations)
+def _environment(
+	source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement], folder: Path
+) -> dependency_py_module.Repair:
+	root = source.root
+	pins = _pins(source, declarations=declarations)
 	rebuild = _python_problem(root, pins=pins, declarations=declarations)
-	if rebuild and _running_in_venv(root):
-		request.restart = True
 
-	def apply(stack):
-		if rebuild:
-			stack.enter_context(replacing(root / ".venv", folder=request.folder))
-			_install_python(root, pins=pins, declarations=declarations)
-		_install_launcher(request.source)
-		return {"lockfile": LOCKFILE_NAME, "venv": ".venv", "declared": requirement_tokens(declarations)}
+	def apply(undo: ExitStack) -> list[str]:
+		if not rebuild:
+			return _install_launcher(source)
+		undo.enter_context(replacing(root / ".venv", folder=folder))
+		_install_python(root, pins=pins, declarations=declarations)
+		return [".venv", *_install_launcher(source)]
 
 	return dependency_py_module.Repair(apply=apply, changes_packages=bool(rebuild))
 
 
-def verify_packages(root: Path) -> int:
-	declarations = declared_packages(root)
-	pins = _pins(py_lib_py_module.CommittedFiles(root=root), declarations=declarations)
-	if problem := _python_problem(root, pins=pins, declarations=declarations):
+def _verify(source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]) -> None:
+	pins = _pins(source, declarations=declarations)
+	if problem := _python_problem(source.root, pins=pins, declarations=declarations):
 		raise DependencyError(problem)
-	return len(requirement_tokens(declarations))
+
+
+def _verify_packages(root: Path) -> None:
+	_verify(py_lib_py_module.CommittedFiles(root=root), declarations=declared_packages(root))
+
+
+PACKAGES = dependency_py_module.PackageSet(
+	name="python", files=(_LOCKFILE_NAME,), choose=_resolve_packages, verify=_verify_packages,
+)
 
 
 def _missing_modules(python: Path, *, names: tuple[str, ...]) -> list[str]:
@@ -623,7 +575,11 @@ def _machine_python(root: Path) -> Path:
 
 def _check_python_venv(root: Path) -> tuple[str, str]:
 	python = _machine_python(root)
-	if _missing_modules(python, names=(_VENV_MODULE,)):
+	try:
+		missing = _missing_modules(python, names=(_VENV_MODULE,))
+	except (OSError, RuntimeError) as exc:
+		return "warn", f"Could not ask {python} about venv: {exc}"
+	if missing:
 		return "warn", f"{python} lacks venv; install it {_SYSTEM_CLEARS}"
 	return "ok", f"{python} has venv"
 
@@ -676,7 +632,7 @@ def _pip_install() -> str:
 	return before_install(f"--install-launcher{override}")
 
 
-def _check_launcher(root: Path) -> tuple[str, str]:
+def _check_launcher(source: py_lib_py_module.CommittedFiles) -> tuple[str, str]:
 	on_path = shutil.which("pycli")
 	folders = _site_packages_folders()
 	leftovers = _editable_leftovers(folders)
@@ -697,8 +653,7 @@ def _check_launcher(root: Path) -> tuple[str, str]:
 	)
 	if installed is None:
 		return "warn", f"pycli at {on_path}, but no {_LAUNCHER_NAME} in a `site-packages` folder. Check the install before running {_pip_install()}"
-	source = py_lib_py_module.CommittedFiles(root=root)
-	own = source.read_text(root / _LAUNCHER_NAME)
+	own = source.read_text(source.root / _LAUNCHER_NAME)
 	if installed.read_text(encoding="utf-8") != own.replace("\r\n", "\n"):
 		return "warn", (
 			f"installed {installed} differs from {_LAUNCHER_NAME} at {source.commit[:12]}. "
@@ -707,28 +662,33 @@ def _check_launcher(root: Path) -> tuple[str, str]:
 	return "ok", f"pycli at {on_path}; launcher {installed}"
 
 
-def _check_venv(root: Path) -> tuple[str, str]:
+def _check_venv(
+	source: py_lib_py_module.CommittedFiles, *, declarations: list[dependency_py_module.Requirement]
+) -> tuple[str, str]:
 	def problem(detail: str, *, status: str = "fail") -> tuple[str, str]:
 		return status, f"{detail}; run {before_install('install_dependencies_py_script')}"
 
 	try:
-		count = verify_packages(root)
-	except (ValueError, DependencyError) as exc:
+		_verify(source, declarations=declarations)
+	except DependencyError as exc:
 		return problem(str(exc))
-	local = root / ".venv/bin/pycli_launcher.py"
+	local = source.root / _LOCAL_LAUNCHER
 	if not local.is_file() or local.is_symlink():
 		return problem(f"{local} is missing or is a symbolic link", status="warn")
-	source = py_lib_py_module.CommittedFiles(root=root)
-	if local.read_bytes() != source.read_text(root / _LAUNCHER_NAME).encode("utf-8"):
+	if local.read_bytes() != source.read_text(source.root / _LAUNCHER_NAME).encode("utf-8"):
 		return problem(f"{local} differs from {_LAUNCHER_NAME} at {source.commit[:12]}", status="warn")
-	return "ok", f".venv current with {count} declared requirement(s)"
+	return "ok", f".venv current with {len(requirement_tokens(declarations))} declared requirement(s)"
 
 
-def manage_dependencies(request: dependency_py_module.Inspection | dependency_py_module.Installation) -> None:
-	if isinstance(request, dependency_py_module.Installation):
-		request.prepare(lambda: _versions(request))
-		request.prepare(lambda: _environment(request))
-		return
-	request.check("python venv", run=lambda: _check_python_venv(request.root), on_error="warn")
-	request.check("launcher", run=lambda: _check_launcher(request.root))
-	request.check("venv", run=lambda: _check_venv(request.root))
+def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.Need]:
+	root = source.root
+	return [
+		dependency_py_module.Need(name="python venv", check=lambda _: _check_python_venv(root)),
+		dependency_py_module.Need(name="launcher", check=lambda _: _check_launcher(source)),
+		dependency_py_module.kept_files(root, name="python version files", expected=lambda: _version_files(source)),
+		dependency_py_module.Need(
+			name="venv", read=lambda: declared_packages(root), packages=PACKAGES,
+			check=lambda declarations: _check_venv(source, declarations=declarations),
+			prepare=lambda declarations, folder: _environment(source, declarations=declarations, folder=folder),
+		),
+	]

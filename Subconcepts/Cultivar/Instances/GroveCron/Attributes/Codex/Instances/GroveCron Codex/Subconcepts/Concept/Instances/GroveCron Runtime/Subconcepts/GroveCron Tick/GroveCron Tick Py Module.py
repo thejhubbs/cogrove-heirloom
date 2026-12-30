@@ -15,6 +15,7 @@ import install_dependencies_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiFile
 import py_cli_py_module
+import py_py_module
 import system_probe_py_module
 
 import grovedb_get_list_py_module
@@ -366,7 +367,7 @@ def _run_tick(
 	}
 
 
-@install_dependencies_py_module.using_packages(packages="python")
+@install_dependencies_py_module.using_packages(packages=py_py_module.PACKAGES)
 def tick(
 	*,
 	now_function: NowFunction = default_now,

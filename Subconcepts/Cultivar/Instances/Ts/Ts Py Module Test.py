@@ -5,35 +5,15 @@ from pathlib import Path
 
 import pytest
 
+import py_lib_py_module
 import py_py_module
+import ts_module_py_module
 import ts_py_module
 import version_control_py_module
 import version_control_repository_py_module
 
 
 pytestmark = pytest.mark.usefixtures("dependency_sections")
-
-
-def _node_files(root: Path, *, pins: dict | None = None) -> None:
-	version_control_repository_py_module.start_repository("dev", root=root)
-	declarations = ts_py_module.declared_packages(root)
-	text = ts_py_module._package_json_text(ts_py_module.npm_ranges(declarations), floors={})
-	(root / "package.json").write_text(text)
-	(root / "package-lock.json").write_text(json.dumps({"packages": {"": json.loads(text), **(pins or {})}}))
-	version_control_py_module.commit_paths(["package.json", "package-lock.json"], message="Keep the npm choices", root=root)
-	(root / "node_modules").mkdir()
-
-
-def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:
-	# npm gives each installed copy a path under the project it was asked about.
-	npm = folder / "npm"
-	npm.write_text(
-		f'#!/bin/sh\necho "$@" > "{folder}/asked"\n'
-		'case "$*" in *--package-lock-only*) echo "{}"; exit 0 ;; esac\n'
-		f"echo '{said}'\nexit {exit_code}\n".replace("<root>", "'\"$PWD\"'"),
-		encoding="utf-8",
-	)
-	npm.chmod(0o755)
 
 
 def test_node_modules_asks_npm_of_the_whole_tree(tmp_path: Path, monkeypatch) -> None:
@@ -43,11 +23,11 @@ def test_node_modules_asks_npm_of_the_whole_tree(tmp_path: Path, monkeypatch) ->
 	_node_files(grove)
 	(machine / "git").symlink_to(shutil.which("git"))
 	monkeypatch.setenv("PATH", str(machine))
-	result = ts_py_module._check_node_modules(grove)
+	result = _check_node_modules(grove)
 	assert result[0] == "warn"
 	assert result[1].startswith("npm is not on PATH")
 	_npm_answering(machine, exit_code=0)
-	assert ts_py_module._check_node_modules(grove)[0] == "ok"
+	assert _check_node_modules(grove)[0] == "ok"
 	assert (machine / "asked").read_text(encoding="utf-8").split() == ["ls", "--all", "--include=dev", "--json", "--long"]
 
 
@@ -56,12 +36,12 @@ def test_node_modules_names_what_npm_finds_and_the_install(tmp_path: Path, monke
 	monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
 	problems = ["missing: tslib@^2.6.2, required by @azure/core-auth@1.11.0", "missing: tslib@^2.2.0, required by @azure/identity@4.14.1"]
 	_npm_answering(tmp_path, exit_code=1, said=json.dumps({"problems": problems}))
-	result = ts_py_module._check_node_modules(tmp_path)
+	result = _check_node_modules(tmp_path)
 	assert result[0] == "fail"
 	assert f"npm ls finds {problems[0]}, and 1 more" in result[1]
 	assert py_py_module.before_install("install_dependencies_py_script") in result[1]
 	_npm_answering(tmp_path, exit_code=1, said="not a tree")
-	assert "npm ls exits 1" in ts_py_module._check_node_modules(tmp_path)[1]
+	assert "npm ls exits 1" in _check_node_modules(tmp_path)[1]
 
 
 def test_a_stale_manifest_and_an_incomplete_install_both_name_every_file(tmp_path: Path, monkeypatch) -> None:
@@ -78,7 +58,7 @@ def test_a_stale_manifest_and_an_incomplete_install_both_name_every_file(tmp_pat
 	for installed in (None, {"missing": True}, {"version": "0.18.0", "invalid": "^0.28.1"}):
 		if installed is not None:
 			_npm_answering(tmp_path, exit_code=1, said=json.dumps({"dependencies": {"esbuild": installed}}))
-		result = ts_py_module._check_node_modules(tmp_path)
+		result = _check_node_modules(tmp_path)
 		assert result[0] == "fail"
 		for part in ("esbuild", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
 			assert part in result[1]
@@ -93,7 +73,7 @@ def test_a_stale_manifest_and_an_incomplete_install_both_name_every_file(tmp_pat
 	for version in ("0.28.2", "0.28.1"):
 		tree = {"dependencies": {"esbuild": {"version": version, "path": "<root>/node_modules/esbuild"}}}
 		_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-		result = ts_py_module._check_node_modules(tmp_path)
+		result = _check_node_modules(tmp_path)
 		if version == "0.28.1":
 			assert result[0] == "ok"
 		else:
@@ -116,11 +96,53 @@ def test_nested_copies_have_separate_versions_and_npm_can_skip_an_optional_packa
 		"two": {"version": "2.0.0", "path": "<root>/node_modules/two"},
 	}}
 	_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-	assert ts_py_module._check_node_modules(tmp_path)[0] == "ok"
+	assert _check_node_modules(tmp_path)[0] == "ok"
 	copy["version"] = "1.2.0"
 	_npm_answering(tmp_path, exit_code=0, said=json.dumps(tree))
-	result = ts_py_module._check_node_modules(tmp_path)
+	result = _check_node_modules(tmp_path)
 	assert "one/node_modules/two installed at 1.2.0, locked at 1.1.0" in result[1]
+
+
+# The `@IDE` adds a page to the path map as soon as it is saved. An install writes the pages of the commit.
+def test_a_page_still_in_draft_leaves_the_path_map_with_a_warning(test_grove: Path) -> None:
+	source = py_lib_py_module.CommittedFiles()
+	need = next(need for need in ts_py_module.needs(source) if need.name == "typescript path map")
+	ts_module_py_module.write_tsconfig_paths(test_grove, paths=source.paths)
+	assert need.check(need.read())[0] == "ok"
+	draft = "Subconcepts/Cultivar/Instances/Library/Menu Ts Module.ts"
+	ts_module_py_module.write_tsconfig_paths(test_grove, paths=[*source.paths, draft])
+	status, detail = need.check(need.read())
+	assert status == "warn" and "different from what an install writes" in detail
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+def _node_files(root: Path, *, pins: dict | None = None) -> None:
+	version_control_repository_py_module.start_repository("dev", root=root)
+	text = ts_py_module._package_json_text(ts_py_module._declared(root))
+	(root / "package.json").write_text(text)
+	(root / "package-lock.json").write_text(json.dumps({"packages": {"": json.loads(text), **(pins or {})}}))
+	version_control_py_module.commit_paths(["package.json", "package-lock.json"], message="Keep the npm choices", root=root)
+	(root / "node_modules").mkdir()
+
+
+def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:
+	# npm gives each installed copy a path under the project it was asked about.
+	npm = folder / "npm"
+	npm.write_text(
+		f'#!/bin/sh\necho "$@" > "{folder}/asked"\n'
+		'case "$*" in *--package-lock-only*) echo "{}"; exit 0 ;; esac\n'
+		f"echo '{said}'\nexit {exit_code}\n".replace("<root>", "'\"$PWD\"'"),
+		encoding="utf-8",
+	)
+	npm.chmod(0o755)
+
+
+def _check_node_modules(root: Path) -> tuple[str, str]:
+	source = py_lib_py_module.CommittedFiles(root=root)
+	return ts_py_module._check_node_modules(source, declared=ts_py_module._declared(root))
 
 
 def _package(root: Path, *, file: str, name: str, version: str) -> None:

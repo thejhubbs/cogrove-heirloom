@@ -1,10 +1,11 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import py_bootstrap
 import aic_py_module
-import dependency_py_module as dependency
+import dependency_py_module
 import heading_hook_py_module
 
 
@@ -29,13 +30,10 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 
 @pytest.mark.usefixtures("dependency_sections")
 @pytest.mark.parametrize("entry", ["#### Gmail\n\na name", "#### Gmail\n\n#### gmail", "#### Gmail\n\n##### subentry"])
-def test_an_unreadable_request_stops_installation_without_contacting_a_service(tmp_path: Path, monkeypatch, entry) -> None:
+def test_an_unreadable_request_is_refused_before_contacting_a_service(tmp_path: Path, monkeypatch, entry) -> None:
 	(tmp_path / "Source.mdai").write_text(
 		"# Source\n\n---\n\n## Introduces AIC Dependencies\n\n### Connectors\n\n" + entry + "\n"
 	)
-	request = dependency.Installation(root=tmp_path, folder=tmp_path, heirloom=False)
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": "AIC"}])
-	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
-	dependency.manage(request)
-	assert "Source.mdai" in request.problems[0]
-	assert not request.repairs
+	need, = aic_py_module.needs(SimpleNamespace(root=tmp_path))
+	with pytest.raises(dependency_py_module.DeclarationError, match="Source.mdai"):
+		need.read()

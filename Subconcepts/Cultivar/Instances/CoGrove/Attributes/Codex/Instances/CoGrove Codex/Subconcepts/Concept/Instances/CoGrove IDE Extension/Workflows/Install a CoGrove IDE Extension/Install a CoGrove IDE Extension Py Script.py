@@ -9,6 +9,7 @@ import ide_py_module
 import install_dependencies_py_module
 import py_lib_py_module
 import ts_module_py_module
+import ts_py_module
 from py_lib_py_module import emit_error, emit_json, grove_path, run_main
 from py_script_wrapper_py_module import pycli_parser
 
@@ -63,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
 			emit_json({"status": "uninstalled", "editor": editor, "extension_id": extension_id})
 			return 0
 		install = _resolved(ide_py_module.install_extension_line(_VSIX))
-		with install_dependencies_py_module.using_packages(packages="npm"):
+		with install_dependencies_py_module.using_packages(packages=ts_py_module.PACKAGES):
 			vsce = _require(
 				"vsce",
 				path=str(py_bootstrap.GROVE_FOLDER_ROOT / "node_modules/.bin"),

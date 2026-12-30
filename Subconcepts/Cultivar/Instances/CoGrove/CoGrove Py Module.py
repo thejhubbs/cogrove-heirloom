@@ -7,6 +7,7 @@ from mdai_file_py_module import MdaiFile
 import orchard_py_module
 import py_lib_py_module
 import grove_version_control_py_module
+import remote_repository_py_module
 import version_control_branch_py_module
 import version_control_py_module
 import version_control_repository_py_module
@@ -80,11 +81,11 @@ def declared_peers() -> tuple[dict[str, set[str]], list[tuple[str, int, str]]]:
 	return declared, problems
 
 
-def _check_peers() -> tuple[str, str]:
+def _peers_here() -> dict[str, set[str]]:
 	declared, problems = declared_peers()
 	if problems:
-		return "fail", "; ".join(f"{path}:{line}: {message}" for path, line, message in problems)
-	return "ok", f"All declared peers present in {len(declared)} Cultivars"
+		raise dependency_py_module.DependencyError("; ".join(f"{path}:{line}: {message}" for path, line, message in problems))
+	return declared
 
 
 def _check_repository(root: Path) -> tuple[str, str]:
@@ -148,19 +149,14 @@ def _check_commit_identity(root: Path) -> tuple[str, str]:
 	return "ok" if ready else "fail", detail
 
 
-def _forge_sign_in(root: Path) -> tuple[str, str]:
-	import remote_repository_py_module
-
-	return remote_repository_py_module.check_sign_in(root)
-
-
-def manage_dependencies(request: dependency_py_module.Inspection | dependency_py_module.Installation) -> None:
-	if isinstance(request, dependency_py_module.Installation):
-		status, detail = _check_peers()
-		if status == "fail":
-			request.problems.append(detail)
-		return
-	request.check("cultivars", run=_check_peers)
-	request.check(_SYSTEM, run=lambda: _check_repository(request.root))
-	request.check(f"{_SYSTEM} identity", run=lambda: _check_commit_identity(request.root))
-	request.check("forge sign-in", run=lambda: _forge_sign_in(request.root))
+def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.Need]:
+	root = source.root
+	return [
+		dependency_py_module.Need(
+			name="cultivars", read=_peers_here,
+			check=lambda declared: ("ok", f"All declared peers present in {len(declared)} Cultivars"),
+		),
+		dependency_py_module.Need(name=_SYSTEM, check=lambda _: _check_repository(root)),
+		dependency_py_module.Need(name=f"{_SYSTEM} identity", check=lambda _: _check_commit_identity(root)),
+		dependency_py_module.Need(name="forge sign-in", check=lambda _: remote_repository_py_module.check_sign_in(root)),
+	]

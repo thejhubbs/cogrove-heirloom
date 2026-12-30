@@ -1,10 +1,12 @@
 import sys
 import venv
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import py_bootstrap
+import py_lib_py_module
 import py_py_module
 import version_control_py_module
 import version_control_repository_py_module
@@ -45,24 +47,10 @@ def test_a_missing_environment_names_the_committed_version(tmp_path: Path) -> No
 	version_control_repository_py_module.start_repository("dev", root=tmp_path)
 	version_control_py_module.commit_paths([lock.name], message="Keep the version", root=tmp_path)
 	lock.unlink()
-	result = py_py_module._check_venv(tmp_path)
+	result = _check_venv(tmp_path)
 	assert result[0] == "fail"
 	assert "install_dependencies_py_script" in result[1]
 	assert "uvicorn==0.58.0 (Web.mdai)" in result[1]
-
-
-def _install_venv_launcher(root: Path) -> Path:
-	version_control_repository_py_module.start_repository("dev", root=root)
-	launcher = root / "pycli_launcher.py"
-	launcher.write_text("# Grove Python launcher 1\n", encoding="utf-8")
-	names = [launcher.name]
-	if (root / "requirements.lock").is_file():
-		names.append("requirements.lock")
-	version_control_py_module.commit_paths(names, message="Record the launcher", root=root)
-	local = root / ".venv/bin/pycli_launcher.py"
-	local.parent.mkdir(parents=True)
-	local.write_bytes(launcher.read_bytes())
-	return local
 
 
 def test_venv_warns_when_the_local_launcher_needs_installing(tmp_path: Path, monkeypatch) -> None:
@@ -75,12 +63,12 @@ def test_venv_warns_when_the_local_launcher_needs_installing(tmp_path: Path, mon
 	local = _install_venv_launcher(tmp_path)
 	working = tmp_path / "pycli_launcher.py"
 	working.write_text("# draft\n", encoding="utf-8")
-	assert py_py_module._check_venv(tmp_path)[0] == "ok"
+	assert _check_venv(tmp_path)[0] == "ok"
 	local.write_bytes(working.read_bytes())
-	stale = py_py_module._check_venv(tmp_path)
+	stale = _check_venv(tmp_path)
 	assert stale[0] == "warn" and "differs" in stale[1]
 	local.unlink()
-	missing = py_py_module._check_venv(tmp_path)
+	missing = _check_venv(tmp_path)
 	assert missing[0] == "warn" and str(local) in missing[1]
 	assert "install_dependencies_py_script" in missing[1]
 
@@ -94,14 +82,14 @@ def test_venv_follows_the_committed_lock_even_with_a_saved_correction(tmp_path: 
 	_install_venv_launcher(tmp_path)
 	lock = tmp_path / "requirements.lock"
 	lock.write_text("# declared: pytest\n", encoding="utf-8")
-	assert "requirements.lock, which is missing" in py_py_module._check_venv(tmp_path)[1]
+	assert "requirements.lock, which is missing" in _check_venv(tmp_path)[1]
 	version_control_py_module.commit_paths([lock.name], message="Declare pytest", root=tmp_path)
 	lock.write_text("# declared:\n", encoding="utf-8")
-	broken = py_py_module._check_venv(tmp_path)
+	broken = _check_venv(tmp_path)
 	assert broken[0] == "fail" and "--resolve python" in broken[1]
 	version_control_py_module.commit_paths([lock.name], message="Remove pytest", root=tmp_path)
 	lock.unlink()
-	assert py_py_module._check_venv(tmp_path)[0] == "ok"
+	assert _check_venv(tmp_path)[0] == "ok"
 
 
 def test_a_lock_alone_cannot_supply_a_missing_or_incompatible_distribution(tmp_path: Path, monkeypatch) -> None:
@@ -116,12 +104,12 @@ def test_a_lock_alone_cannot_supply_a_missing_or_incompatible_distribution(tmp_p
 	monkeypatch.setattr(py_py_module, "_distribution_versions", lambda python: held)
 	for versions in ({}, {"croniter": "5.0.0"}):
 		held.update(versions)
-		result = py_py_module._check_venv(tmp_path)
+		result = _check_venv(tmp_path)
 		assert result[0] == "fail"
 		for part in ("croniter", "Alpha.mdai", "Beta.mdai", "install_dependencies_py_script"):
 			assert part in result[1]
 	held["croniter"] = "6.2.4"
-	assert py_py_module._check_venv(tmp_path)[0] == "ok"
+	assert _check_venv(tmp_path)[0] == "ok"
 
 
 def test_an_indirect_pin_must_be_present_in_both_places(tmp_path: Path, monkeypatch) -> None:
@@ -135,7 +123,7 @@ def test_an_indirect_pin_must_be_present_in_both_places(tmp_path: Path, monkeypa
 	monkeypatch.setattr(py_py_module, "venv_usable", lambda root: True)
 	monkeypatch.setattr(py_py_module, "_distribution_versions", lambda python: installed)
 	lock.write_text(direct + "click==8.5.0\n")
-	check = py_py_module._check_venv
+	check = _check_venv
 	assert "click installed at 8.5.0, locked at 8.5.1" in check(tmp_path)[1]
 	del installed["click"]
 	assert "click missing from .venv, locked at 8.5.1" in check(tmp_path)[1]
@@ -157,10 +145,10 @@ def test_pip_finds_a_requirement_missing_from_both_the_lock_and_the_environment(
 	metadata = site / "server-1.5.dist-info"
 	metadata.mkdir()
 	(metadata / "METADATA").write_text("Metadata-Version: 2.1\nName: server\nVersion: 1.5\nRequires-Dist: helper\n")
-	result = py_py_module._check_venv(tmp_path)
+	result = _check_venv(tmp_path)
 	assert result[0] == "fail" and "helper" in result[1]
 	(metadata / "METADATA").write_text("Metadata-Version: 2.1\nName: server\nVersion: 1.5\n")
-	assert py_py_module._check_venv(tmp_path)[0] == "ok"
+	assert _check_venv(tmp_path)[0] == "ok"
 
 
 def test_the_probe_asks_the_target_environment_for_distribution_names() -> None:
@@ -183,7 +171,7 @@ def test_launcher_flags_an_editable_leftover(tmp_path: Path, monkeypatch) -> Non
 	(site_packages / "__editable__.py_cli-0.1.0.pth").write_text("", encoding="utf-8")
 	monkeypatch.setattr(py_py_module, "_site_packages_folders", lambda: [site_packages])
 	monkeypatch.setattr(py_py_module.shutil, "which", lambda name: "pycli")
-	result = py_py_module._check_launcher(tmp_path)
+	result = py_py_module._check_launcher(SimpleNamespace(root=tmp_path))
 	assert result[0] == "fail"
 	assert "editable" in result[1]
 
@@ -197,27 +185,50 @@ def test_launcher_compares_the_installed_copy_to_the_commit_of_this_call(test_gr
 	installed.write_bytes(original.replace(b"\n", b"\r\n"))
 	monkeypatch.setattr(py_py_module, "_site_packages_folders", lambda: [site_packages])
 	monkeypatch.setattr(py_py_module.shutil, "which", lambda name: None)
-	missing = py_py_module._check_launcher(test_grove)
+	missing = py_py_module._check_launcher(py_lib_py_module.CommittedFiles())
 	assert missing[0] == "fail"
 	install = py_py_module._pip_install()
 	assert install in missing[1]
 	monkeypatch.setattr(py_py_module.shutil, "which", lambda name: "pycli")
 	working.write_text("draft", encoding="utf-8")
-	assert py_py_module._check_launcher(test_grove)[0] == "ok"
+	assert py_py_module._check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
 	first = version_control_py_module.current_commit()
 	version_control_py_module.commit_paths([working.name], message="Change the launcher")
 	working.unlink()
 	with monkeypatch.context() as patch:
 		patch.setattr(py_bootstrap, "CALL_COMMIT", first)
-		assert py_py_module._check_launcher(test_grove)[0] == "ok"
-	changed = py_py_module._check_launcher(test_grove)
+		assert py_py_module._check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
+	changed = py_py_module._check_launcher(py_lib_py_module.CommittedFiles())
 	assert changed[0] == "warn"
 	assert "differs" in changed[1] and install in changed[1]
 	installed.write_text("draft", encoding="utf-8")
-	assert py_py_module._check_launcher(test_grove)[0] == "ok"
+	assert py_py_module._check_launcher(py_lib_py_module.CommittedFiles())[0] == "ok"
 	installed.unlink()
-	unknown = py_py_module._check_launcher(test_grove)
+	unknown = py_py_module._check_launcher(py_lib_py_module.CommittedFiles())
 	assert unknown[0] == "warn" and install in unknown[1]
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+def _check_venv(root: Path) -> tuple[str, str]:
+	declarations = py_py_module.declared_packages(root)
+	return py_py_module._check_venv(py_lib_py_module.CommittedFiles(root=root), declarations=declarations)
+
+
+def _install_venv_launcher(root: Path) -> Path:
+	version_control_repository_py_module.start_repository("dev", root=root)
+	launcher = root / "pycli_launcher.py"
+	launcher.write_text("# Grove Python launcher 1\n", encoding="utf-8")
+	names = [launcher.name]
+	if (root / "requirements.lock").is_file():
+		names.append("requirements.lock")
+	version_control_py_module.commit_paths(names, message="Record the launcher", root=root)
+	local = root / ".venv/bin/pycli_launcher.py"
+	local.parent.mkdir(parents=True)
+	local.write_bytes(launcher.read_bytes())
+	return local
 
 
 def _package(root: Path, *, file: str, name: str, version: str) -> None:

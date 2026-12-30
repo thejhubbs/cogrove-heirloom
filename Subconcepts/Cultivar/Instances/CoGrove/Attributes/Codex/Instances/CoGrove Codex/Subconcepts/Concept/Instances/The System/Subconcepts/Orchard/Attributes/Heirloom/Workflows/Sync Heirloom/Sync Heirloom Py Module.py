@@ -82,7 +82,7 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	before = _check(run_in_grove, root=root)
 	changed = version_control_py_module.changed_paths(old=head, new=remote)
 	deps = install_dependencies_py_module
-	packages = {py_py_module.LOCKFILE_NAME, ts_py_module.NODE_PACKAGE_FILE_NAME, ts_py_module.NODE_LOCKFILE_NAME}
+	packages = {*py_py_module.PACKAGES.files, *ts_py_module.PACKAGES.files}
 	# A request can choose the arriving commit as soon as the branch moves.
 	# From then on each new caller checks the installation against that commit.
 	try:

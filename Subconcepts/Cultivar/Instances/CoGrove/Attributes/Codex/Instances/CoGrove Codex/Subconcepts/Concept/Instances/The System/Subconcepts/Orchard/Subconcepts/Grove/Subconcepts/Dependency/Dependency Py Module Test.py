@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -42,30 +43,31 @@ def test_an_install_in_another_folder_cannot_read_the_choices_here(tmp_path: Pat
 # Public Unit Tests
 # ---------------------------------------------------------------------------
 
-def test_one_consumer_can_report_several_checks_even_if_another_breaks(monkeypatch):
-	env = {"DISPLAY": "editor"}
-	request = dependency.Inspection(root=py_bootstrap.GROVE_FOLDER_ROOT, environ=env)
+def test_one_need_can_break_and_leave_the_others_to_report(monkeypatch) -> None:
+	def unreadable():
+		raise dependency.DependencyError("Desk.mdai has no price")
 
-	def reader(inspection):
-		assert inspection.environ is env
-		inspection.check("editor", run=lambda: ("fail", "too severe"), on_error="warn")
-		inspection.check("tools", run=lambda: ("ok", "ready"))
-
-	def broken(inspection):
-		inspection.check("service", run=lambda: ("warn", "offline"))
+	def broken(_):
 		raise ValueError("unavailable")
 
-	responders = {"Store": broken, "Reader": reader}
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": key} for key in responders])
-	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: SimpleNamespace(
-		manage_dependencies=responders[section["concept"]],
-	))
-	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
-	dependency.manage(request)
-	assert [(row["name"], row["status"]) for row in request.checks] == [
-		("service", "warn"), ("editor", "warn"), ("tools", "ok"), ("Store requirements", "fail"),
+	_providers(monkeypatch, offering={
+		"Store": lambda source: [
+			_need("service", status="warn"),
+			dependency.Need(name="prices", read=unreadable, check=broken),
+			dependency.Need(name="stock", check=broken),
+		],
+		"Reader": lambda source: [_need("tools"), dependency.Need(name="lamp", check=lambda _: ("maybe", "flickers"))],
+	})
+	report = dependency.inspect()
+	assert not report["ok"]
+	assert [(check["name"], check["status"]) for check in report["checks"]] == [
+		("dependency declarations", "ok"), ("dependency providers", "ok"), ("service", "warn"), ("prices", "fail"),
+		("stock", "fail"), ("tools", "ok"), ("lamp", "fail"),
 	]
-	assert request.checks[-1]["detail"] == "unavailable"
+	details = {check["name"]: check["detail"] for check in report["checks"]}
+	assert details["prices"] == "Desk.mdai has no price"
+	assert details["stock"] == "ValueError: unavailable"
+	assert "invalid status" in details["lamp"]
 
 
 def test_a_new_provider_can_collect_inspect_and_repair_its_own_requirements(test_grove: Path, monkeypatch) -> None:
@@ -88,37 +90,40 @@ def test_a_new_provider_can_collect_inspect_and_repair_its_own_requirements(test
 	monkeypatch.setattr(artifact_history_py_module, "records", lambda *, include_text: records)
 	installed = set()
 
-	def printing(request):
-		entries = dependency.read_group(
-			request.root, hook=hook, kinds=("Fonts",), kind="Fonts",
-			read=lambda answer, group: dependency.entries(answer, group=group, names_only=True),
-		)
-		missing = sorted(dependency.named_paths(entries).keys() - installed)
-		if isinstance(request, dependency.Inspection):
-			request.check("fonts", run=lambda: ("fail", ", ".join(missing)) if missing else ("ok", "ready"))
-			return
+	def printing(source):
+		def missing() -> list[str]:
+			fonts = dependency.read_group(
+				source.root, hook=hook, kinds=("Fonts",), kind="Fonts",
+				read=lambda answer, group: dependency.entries(answer, group=group, names_only=True),
+			)
+			return sorted(dependency.named_paths(fonts).keys() - installed)
 
-		def supply(_):
-			installed.update(missing)
-			return {"fonts_added": missing}
+		def supply(fonts: list[str]) -> list[str]:
+			installed.update(fonts)
+			return fonts
 
-		request.prepare(lambda: dependency.Repair(apply=supply))
+		return [dependency.Need(
+			name="fonts", read=missing, check=lambda fonts: ("fail", ", ".join(fonts)) if fonts else ("ok", "ready"),
+			prepare=lambda fonts, folder: dependency.Repair(apply=lambda undo: supply(fonts)),
+		)]
 
-	monkeypatch.setitem(sys.modules, "printing_py_module", SimpleNamespace(manage_dependencies=printing))
-	assert dependency.inspect()["checks"] == [{"name": "fonts", "status": "fail", "detail": "Town Sans"}]
+	monkeypatch.setitem(sys.modules, "printing_py_module", SimpleNamespace(needs=printing))
+	assert dependency.inspect()["checks"][2:] == [{"name": "fonts", "status": "fail", "detail": "Town Sans"}]
 	assert not installed
-	assert installer.install()["fonts_added"] == ["Town Sans"]
+	assert installer.install() == {"changed": ["Town Sans"]}
 	assert dependency.inspect()["ok"]
-	assert installer.install()["fonts_added"] == []
+	assert installer.install() == {"changed": []}
 	assert not version_control_py_module.uncommitted_paths(root=test_grove)
 
 
-def test_checks_cannot_replace_each_other():
-	request = dependency.Inspection(root=py_bootstrap.GROVE_FOLDER_ROOT, environ={})
-	request.check("tools", run=lambda: ("ok", "ready"))
-	with pytest.raises(ValueError, match="duplicate"):
-		request.check("tools", run=lambda: ("ok", "also ready"))
-	assert len(request.checks) == 1
+@pytest.mark.parametrize("name", ["tools", "dependency providers", " "])
+def test_needs_cannot_replace_each_other(monkeypatch, name: str) -> None:
+	_providers(monkeypatch, offering={
+		"Reader": lambda source: [_need("tools")], "Store": lambda source: [_need("shelf"), _need(name)],
+	})
+	report = dependency.inspect()
+	assert _statuses(report) == {"dependency declarations": "ok", "dependency providers": "fail", "tools": "ok"}
+	assert "Store.mdai" in report["checks"][1]["detail"] and repr(name) in report["checks"][1]["detail"]
 
 
 @pytest.mark.parametrize("unrelated", [
@@ -194,20 +199,6 @@ def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 	assert "Manages Dependencies" in str(raised.value)
 
 
-# ---------------------------------------------------------------------------
-# Staging
-# ---------------------------------------------------------------------------
-
-def _answers(monkeypatch, *, answers: list[tuple[str, str]]) -> None:
-	def give(hook):
-		return [
-			{"concept": "Notes", "path": path, "mdai_heading": "Introduces Py Dependencies", "answer": text}
-			for path, text in answers if "Introduces Py Dependencies" in hook
-		]
-
-	monkeypatch.setattr(heading_hook_py_module, "collect", give)
-
-
 def test_a_provider_cannot_disappear_while_its_consumers_still_ask() -> None:
 	source = py_lib_py_module.CommittedFiles()
 	files = source.read_all()
@@ -235,16 +226,12 @@ def test_only_live_sections_require_migration() -> None:
 	assert "Start Introduces Ts" in problems[0][2] and "Move Depends On" in problems[1][2]
 
 
-def _statuses(report: dict) -> dict[str, str]:
-	return {item["name"]: item["status"] for item in report["checks"]}
-
-
 def test_report_guards_every_check(test_grove: Path, monkeypatch) -> None:
-	def boom(root):
+	def boom(source, *, declarations):
 		raise RuntimeError("broken virtual environment")
 
 	monkeypatch.setattr(py_py_module, "_check_venv", boom)
-	report = dependency.inspect(environ={})
+	report = dependency.inspect()
 	statuses = _statuses(report)
 	assert report["ok"] is False
 	assert statuses["venv"] == "fail"
@@ -269,27 +256,88 @@ def test_failure_to_collect_is_a_finding(monkeypatch) -> None:
 	monkeypatch.setattr(heading_hook_py_module, "collect", unavailable)
 	report = dependency.inspect()
 	assert not report["ok"]
-	assert _statuses(report)["dependency requirements"] == "fail"
-	assert "git ls-files failed" in report["checks"][-1]["detail"]
+	assert _statuses(report) == {"dependency declarations": "fail", "dependency providers": "fail"}
+	assert all("git ls-files failed" in check["detail"] for check in report["checks"])
 
 
-def test_a_failed_check_does_not_hide_the_next_provider(monkeypatch) -> None:
-	def broken(request):
-		request.check("launcher", run=lambda: ("fail", "missing"))
-
-	def editor(request):
-		request.check("editor", run=lambda: ("ok", "ready"))
-
-	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
-		{"concept": "Broken"}, {"concept": "Service"}, {"concept": "Editor"},
-	])
-	monkeypatch.setitem(sys.modules, "service_py_module", None)
-	monkeypatch.setitem(sys.modules, "broken_py_module", SimpleNamespace(manage_dependencies=broken))
-	monkeypatch.setitem(sys.modules, "editor_py_module", SimpleNamespace(manage_dependencies=editor))
+# An install without the service's needs could choose or write half of what the `@Grove` asks for.
+def test_a_provider_that_will_not_load_stops_the_install_and_leaves_the_others_to_report(monkeypatch) -> None:
+	_providers(monkeypatch, offering={
+		"Kiosk": lambda source: [_need("launcher", status="fail")], "Service": None, "Editor": lambda source: [_need("editor")],
+	})
+	monkeypatch.setattr(dependency, "declaration_problems", lambda: [("Notes.mdai", 7, "names no hook")])
 	report = dependency.inspect()
-	assert not report["ok"]
-	assert _statuses(report) == {"launcher": "fail", "editor": "ok", "Service requirements": "fail"}
+	assert _statuses(report) == {
+		"dependency declarations": "fail", "dependency providers": "fail", "launcher": "fail", "editor": "ok",
+	}
+	assert "Notes.mdai:7" in report["checks"][0]["detail"] and "Service.mdai" in report["checks"][1]["detail"]
+	with pytest.raises(dependency.DependencyError, match="Notes.mdai:7.*Service.mdai"):
+		installer.install()
+
+
+# The code of a provider comes from the commit. An author still writing one can choose versions for another.
+def test_a_provider_that_will_not_load_holds_up_only_a_choice_it_could_offer(test_grove: Path, monkeypatch) -> None:
+	paper = dependency.PackageSet(
+		name="paper", files=("paper.lock",), choose=lambda folder, *, source: (folder / "paper.lock").write_text("A4\n"),
+		verify=lambda root: None,
+	)
+	_providers(monkeypatch, offering={
+		"Printing": lambda source: [dependency.Need(name="paper", check=lambda _: ("ok", "seen"), packages=paper)], "Service": None,
+	})
+	for packages in ("both", "ink"):
+		with pytest.raises(dependency.DependencyError, match="Service.mdai"):
+			installer.resolve(packages=packages)
+	assert installer.resolve(packages="paper") == {"changed": ["paper.lock"]}
+	assert (test_grove / "paper.lock").read_text() == "A4\n"
+
+
+def test_a_kept_file_loses_each_line_no_declaration_holds(tmp_path: Path) -> None:
+	shop, folder = tmp_path / "shop", tmp_path / "ready"
+	shop.mkdir()
+	(shop / "prices").write_text("bread 3\nunasked\n")
+	need = _kept(shop, texts={"prices": "bread 3\n", "window/today": "rye\n"})
+	status, detail = need.check(need.read())
+	assert status == "fail" and "prices, window/today" in detail
+	assert need.prepare(need.read(), folder).shared() == ["prices", "window/today"]
+	assert _apply(need, folder=folder) == ["prices", "window/today"]
+	assert (shop / "prices").read_text() == "bread 3\n" and (shop / "window/today").read_text() == "rye\n"
+	assert need.check(need.read())[0] == "ok"
+	assert _apply(need, folder=folder) == []
+
+
+# A checkout can store the same text with other line endings.
+def test_a_kept_file_with_the_same_lines_is_left_as_it_is(tmp_path: Path) -> None:
+	(tmp_path / "prices").write_bytes(b"bread 3\r\n")
+	assert _apply(_kept(tmp_path, texts={"prices": "bread 3\n"}), folder=tmp_path / "ready") == []
+	assert (tmp_path / "prices").read_bytes() == b"bread 3\r\n"
+
+
+# Only an author can put a shared file right. A copy writes a file of its own.
+def test_a_private_file_out_of_date_is_a_warning_and_asks_nobody_to_commit(tmp_path: Path) -> None:
+	need = _kept(tmp_path, texts={"prices": "bread 3\n"}, shared=False)
+	status, detail = need.check(need.read())
+	assert status == "warn" and "commit" not in detail
+	assert need.prepare(need.read(), tmp_path).shared() == []
+	assert _apply(need, folder=tmp_path / "ready") == ["prices"]
+
+
+@pytest.mark.parametrize("linked", ["window", "window/today"])
+def test_a_link_cannot_make_a_kept_file_replace_something_elsewhere(tmp_path: Path, linked: str) -> None:
+	other = tmp_path / "other"
+	other.mkdir()
+	private = other / "today"
+	private.write_text("private\n")
+	shop = tmp_path / "shop"
+	link = shop / linked
+	link.parent.mkdir(parents=True)
+	link.symlink_to(other if linked == "window" else private)
+	need = _kept(shop, texts={"prices": "bread 3\n", "window/today": "rye\n"})
+	for use in (need.check, lambda texts: need.prepare(texts, tmp_path / "ready").shared()):
+		with pytest.raises(dependency.DependencyError, match="window/today must be a regular file"):
+			use(need.read())
+	with pytest.raises(dependency.DependencyError, match="window/today must be a regular file"):
+		_apply(need, folder=tmp_path / "ready")
+	assert private.read_text() == "private\n" and not (shop / "prices").exists()
 
 
 def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_grove: Path) -> None:
@@ -305,21 +353,13 @@ def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_gro
 	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
 
 
-def _only_python_and_git(tmp_path: Path) -> Path:
-	machine = tmp_path / "bin"
-	machine.mkdir()
-	(machine / "git").symlink_to(shutil.which("git"))
-	(machine / "python").symlink_to(sys.executable)
-	return machine
-
-
 def test_the_report_keeps_the_command_and_package_failures_separate(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
 	machine = _only_python_and_git(tmp_path)
 	monkeypatch.setenv("PATH", str(machine))
 	path = next(test_grove.rglob("Ts Language.mdai"))
 	path.write_text(path.read_text().replace("#### typescript\n", "#### type script\n"))
 	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Break the TypeScript name")
-	report = dependency.inspect(environ={})
+	report = dependency.inspect()
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	statuses = _statuses(report)
 	assert statuses["commands"] == statuses["node modules"] == "fail"
@@ -339,7 +379,7 @@ def test_a_broken_exclusion_and_a_missing_command_each_reach_the_report(test_gro
 	path = next(test_grove.rglob("GroveDb Data.mdai"))
 	path.write_text(path.read_text().replace("```\n*.db\n*.db.tmp\n```", "*.db\n*.db.tmp"))
 	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Lose the fence")
-	report = dependency.inspect(environ={})
+	report = dependency.inspect()
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	assert _statuses(report)["ignore files"] == "fail"
 	assert "GroveDb Data.mdai needs a closed fence" in details["ignore files"]
@@ -371,8 +411,11 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert statuses["connectors"] == "ok"
 	assert statuses["commands"] == "fail"
 	assert statuses["ide extensions"] == "warn"
-	assert statuses["ignore files"] == "ok"
-	assert statuses["cultivars"] == "ok"
+	assert {name for name, status in statuses.items() if status == "warn"} >= {"typescript path map", "recommended extensions"}
+	for name in (
+		"dependency declarations", "dependency providers", "ignore files", "python version files", "node version file", "cultivars",
+	):
+		assert statuses[name] == "ok"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	assert py_py_module._pip_install() in details["launcher"]
 	install = py_py_module.before_install("install_dependencies_py_script")
@@ -388,8 +431,9 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert "nothing declared" in details["connectors"]
 	assert "claude" not in details["commands"] and "codex" not in details["commands"]
 	assert set(statuses) == {
-		"git", "git identity", "forge sign-in", "cultivars", "connectors", "commands", "ide extensions",
-		"ignore files", "launcher", "python venv", "venv", "node modules",
+		"dependency declarations", "dependency providers", "git", "git identity", "forge sign-in", "cultivars", "connectors",
+		"commands", "ide extensions", "recommended extensions", "ignore files", "python venv", "launcher",
+		"python version files", "venv", "node version file", "typescript path map", "node modules",
 	}
 	assert all(set(check) == {"name", "status", "detail"} for check in report["checks"])
 
@@ -442,7 +486,8 @@ def test_one_bad_npm_minimum_still_leaves_caddy_visible(test_grove: Path, tmp_pa
 	assert "Ts Language.mdai declares npm with 'wrong'" in details["commands"]
 	assert "caddy not found on PATH" in details["commands"]
 	assert "npm 9.5" not in details["commands"]
-	assert "wrong" in details["node modules"] and "wrong" not in details["venv"]
+	assert "wrong" in details["node modules"]
+	assert "wrong" not in details["venv"] and "wrong" not in details["node version file"]
 	language.write_text(original)
 	version_control_py_module.commit_paths(paths[:1], message="Restore the higher npm minimum")
 	commands = inspect()["commands"]
@@ -473,3 +518,52 @@ def test_a_failed_repair_still_returns_the_checks_after_an_update(test_grove: Pa
 	assert report["findings"] == [item for item in report["check"]["checks"] if item["status"] != "ok"]
 	assert broken.read_text() == "#!/bin/sh\nexit 42\n"
 	assert not version_control_py_module.uncommitted_paths()
+
+
+# ---------------------------------------------------------------------------
+# Staging
+# ---------------------------------------------------------------------------
+
+def _answers(monkeypatch, *, answers: list[tuple[str, str]]) -> None:
+	def give(hook):
+		return [
+			{"concept": "Notes", "path": path, "mdai_heading": "Introduces Py Dependencies", "answer": text}
+			for path, text in answers if "Introduces Py Dependencies" in hook
+		]
+
+	monkeypatch.setattr(heading_hook_py_module, "collect", give)
+
+
+def _statuses(report: dict) -> dict[str, str]:
+	return {item["name"]: item["status"] for item in report["checks"]}
+
+
+def _need(name: str, *, status: str = "ok") -> dependency.Need:
+	return dependency.Need(name=name, check=lambda _: (status, "seen"))
+
+
+def _providers(monkeypatch, *, offering: dict) -> None:
+	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
+		{"concept": name, "path": f"{name}.mdai"} for name in offering
+	])
+	for name, needs in offering.items():
+		module = None if needs is None else SimpleNamespace(needs=needs)
+		monkeypatch.setitem(sys.modules, f"{name.casefold()}_py_module", module)
+
+
+def _kept(root: Path, *, texts: dict[str, str], shared: bool = True) -> dependency.Need:
+	return dependency.kept_files(root, name="price lists", expected=lambda: texts, shared=shared)
+
+
+def _apply(need: dependency.Need, *, folder: Path) -> list[str]:
+	with ExitStack() as undo:
+		return need.prepare(need.read(), folder).apply(undo)
+
+
+def _only_python_and_git(tmp_path: Path) -> Path:
+	machine = tmp_path / "bin"
+	machine.mkdir()
+	(machine / "git").symlink_to(shutil.which("git"))
+	(machine / "python").symlink_to(sys.executable)
+	return machine

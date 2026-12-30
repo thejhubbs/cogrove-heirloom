@@ -12,9 +12,9 @@ import install_dependencies_py_module
 
 ## install
 
-Install the versions chosen by this call's commit under `@Install Dependencies - Lockfile` and `@Install Dependencies - Node Packages`. Refresh the launcher, the map under `@Ts Module - Resolver`, the files under `@Version Control - Ignore Files`, the version floors and `@IDE - Recommended Extensions` as set out in `@Install Dependencies`.
+Make the repair for each `@Dependency Py Module Wrapper - Need` of this call's commit, under `@Install Dependencies - Before Writing`.
 
-Return `mode` (`lock`), `lockfile`, `venv`, `declared` and `npm_declared`. The lists `ignore_files_written` and `version_files_written` name the files changed. `recommended_extensions_written` says whether the recommendations changed. `package_json_written` is always false.
+Return `changed`, the name of each file and folder this install replaced.
 
 ### Use
 
@@ -46,17 +46,13 @@ dict
 
 ### Raises
 
-`@Dependency Py Module Wrapper - DependencyError` for invalid declarations, missing or incompatible package choices, an installation still in use, a failure of pip or npm, a failure to write the recommendations or a tracked file that would have to change in an `@Heirloom`. A Keep Searchable line absent from its own first fence names the file and line. Conflicting npm ranges name their declarers.
-
-`@Dependency Py Module Wrapper - DependencyError` also names `pyproject.toml` when the installer cannot identify a single Python minimum or a change to the minimum would overwrite a draft.
-
-`NeedsBasePython` when this call has to rebuild the environment it runs in. `@Install Dependencies Py Script` starts again under the base Python.
+`@Dependency Py Module Wrapper - DependencyError` before anything is written, with every reason together, when a request cannot be read, a provider refuses a repair or a shared file would lose a draft or change in an `@Heirloom`. Also for packages still in use after the wait, and for a repair that fails once the previous installation is back in place.
 
 ---
 
 ## resolve
 
-Prepare the author's choices under `@Install Dependencies - Choosing Versions`. Return `mode` (`resolve`), `packages` and `files_written`, the names of the package files changed.
+Prepare the author's choices under `@Install Dependencies - Choosing Versions`. Return `changed`, the name of each package file it replaced.
 
 ### Use
 
@@ -85,7 +81,7 @@ None
 
 ##### Description
 
-`python`, `npm` or `both`.
+The name of one `@Dependency Py Module Wrapper - PackageSet`, or `both`.
 
 ##### Required
 
@@ -140,13 +136,13 @@ None
 
 ##### Description
 
-`python` or `npm`.
+The set to use, such as `@Py Py Module Wrapper - PACKAGES`.
 
 ##### Required
 
 ##### Type
 
-str
+dependency_py_module.PackageSet
 
 ### Returns
 
@@ -156,7 +152,7 @@ Iterator[Callable[[], bool]]
 
 ### Raises
 
-`ValueError` for an unknown selection. `@Dependency Py Module Wrapper - DependencyError` if the installation is changing or fails `## verify_packages`. `OSError` if the folder cannot be locked.
+`@Dependency Py Module Wrapper - DependencyError` if the installation is changing or differs from what this commit chose. `OSError` if the folder cannot be locked.
 
 ---
 
@@ -193,48 +189,3 @@ Iterator[None]
 ### Raises
 
 `@Dependency Py Module Wrapper - DependencyError` if the installation is still in use after the wait. `OSError` if the folder cannot be locked.
-
----
-
-## verify_packages
-
-Ask `@Py` or `@Ts` to verify its installation for a package user. Use `python` or `npm` for `packages`.
-
-### Use
-
-```
-verify_packages(
-	<root>,
-	packages=<packages>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### packages
-
-##### Required
-
-##### Type
-
-str
-
-### Raises
-
-`@Dependency Py Module Wrapper - DependencyError` if the package user cannot proceed.
-
----
-
-## NeedsBasePython
-
-An `Exception` that tells the launcher to restart installation under the interpreter that created this environment.

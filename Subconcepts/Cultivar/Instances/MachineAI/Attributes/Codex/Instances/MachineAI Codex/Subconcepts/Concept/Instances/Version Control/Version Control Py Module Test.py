@@ -45,49 +45,6 @@ def test_two_shared_files_of_one_concept_keep_a_single_group() -> None:
 	assert files[".ignore"] == _with_header(".ignore", groups="\n# Book\n!shelf/\n!*.draft\n")
 
 
-def test_writing_the_ignore_files_drops_each_line_no_declaration_holds(tmp_path: Path) -> None:
-	before = version_control_py_module.ignore_files([version_control_py_module.IgnoreGroup(concept="Alpha", lines=(".env", "/build/"))])
-	version_control_py_module.write_ignore_files(tmp_path, expected=before)
-	gitignore = tmp_path / ".gitignore"
-	gitignore.write_text(gitignore.read_text(encoding="utf-8") + "undeclared/\n", encoding="utf-8")
-	(tmp_path / ".ignore").unlink()
-	files = version_control_py_module.ignore_files([version_control_py_module.IgnoreGroup(concept="Alpha", lines=(".env",))])
-
-	written = version_control_py_module.write_ignore_files(tmp_path, expected=files)
-
-	assert written == [".gitignore", ".ignore"]
-	assert gitignore.read_text(encoding="utf-8") == files[".gitignore"]
-	assert (tmp_path / ".ignore").read_text(encoding="utf-8") == files[".ignore"]
-	assert "/build/" not in files[".gitignore"].splitlines()
-
-
-def test_ignore_files_that_hold_the_declared_lines_are_left_as_they_are(tmp_path: Path) -> None:
-	files = version_control_py_module.ignore_files([version_control_py_module.IgnoreGroup(concept="Alpha", lines=(".env",))])
-	version_control_py_module.write_ignore_files(tmp_path, expected=files)
-	crlf = files[".gitignore"].replace("\n", "\r\n").encode("utf-8")
-	(tmp_path / ".gitignore").write_bytes(crlf)
-	assert version_control_py_module.write_ignore_files(tmp_path, expected=files) == []
-	assert (tmp_path / ".gitignore").read_bytes() == crlf
-
-
-def test_both_files_are_checked_before_writing_either(tmp_path: Path) -> None:
-	files = version_control_py_module.ignore_files([])
-	target = tmp_path / "unrelated"
-	target.write_text("draft\n")
-	(tmp_path / ".ignore").symlink_to(target)
-	with pytest.raises(ValueError, match=r"\.ignore must be a regular file"):
-		version_control_py_module.write_ignore_files(tmp_path, expected=files)
-	assert target.read_text() == "draft\n"
-	assert not (tmp_path / ".gitignore").exists()
-
-
-def test_the_same_comparison_verifies_the_repair(tmp_path: Path, monkeypatch) -> None:
-	files = version_control_py_module.ignore_files([])
-	monkeypatch.setattr(Path, "write_text", lambda *args, **kwargs: 0)
-	with pytest.raises(ValueError, match=r"After writing, \.gitignore, \.ignore"):
-		version_control_py_module.write_ignore_files(tmp_path, expected=files)
-
-
 def test_files_at_reads_one_committed_tree(grove: Path) -> None:
 	name = "line\nbreak"
 	(grove / name).write_bytes(b"\0one\xff")

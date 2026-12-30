@@ -10,89 +10,23 @@ import dependency_py_module
 
 ---
 
-## Inspection
+## Need
 
-An inspection gives each provider the `@Grove` folder `root`, the process environment `environ` and a shared list of `checks`. Each result gives the check's `name`, `status` and `detail`.
+One thing a provider keeps working. `read()` gives what the declarations ask for. `check(declared)` gives a status of `ok`, `warn` or `fail` and a line of detail. `prepare(declared, folder)` refuses what cannot be used and gives the `## Repair`, with `folder` as a place to work until the install ends. A need with nothing to read or repair leaves that part out.
 
-### check
-
-Run one independent check and append its result. The callable returns a pair of strings, a status of `ok`, `warn` or `fail` and a line of detail. A raised exception or an invalid answer takes the severity of `on_error`, the gravest status the check can give.
-
-#### Use
-
-```
-<inspection>.check(
-	<name>,
-	run=<run>,
-	on_error=<on_error>
-)
-```
-
-#### Arguments Table
-
-##### name
-
-###### Positional
-
-###### Required
-
-###### Type
-
-str
-
-##### run
-
-###### Required
-
-###### Type
-
-Callable[[], tuple[str, str]]
-
-##### on_error
-
-###### Type
-
-str
-
-###### Default
-
-"fail"
+The `name` stays the same across releases, so a caller can tell a new finding from an old one. `packages` holds the `## PackageSet` for a need whose versions the author chooses.
 
 ---
 
 ## Repair
 
-Return one repair from `@Dependency Py Module Wrapper - Installation - prepare`. `apply` receives an `ExitStack` for changes that must be undone on failure and gives the fields to report. Optional `shared` lists the shared files the repair would change. Optional `stage` prepares work in the temporary folder. Set `changes_packages` when the repair needs exclusive use of the installed packages.
+What an install would change for one `## Need`. `shared()` names the shared files it would write. `stage()` gets the replacement ready while the current installation stays in use. `apply(undo)` makes the change, enters on the `ExitStack` whatever must be put back if a later repair fails and names what it replaced. Set `changes_packages` when the change needs the installed packages to itself. A repair with nothing to do keeps every default.
 
 ---
 
-## Installation
+## PackageSet
 
-One installation has a `root`, its committed `source`, a temporary `folder` and an `heirloom` flag. Collect `repairs` and `problems` from all providers before applying anything. Set `restart` when this interpreter cannot safely complete the work.
-
-### prepare
-
-Read one independent set of declarations and prepare any repair. Collect any exception as a problem and leave the other reads free to run.
-
-#### Use
-
-```
-<installation>.prepare(
-	<read>
-)
-```
-
-#### Arguments Table
-
-##### read
-
-###### Positional
-
-###### Required
-
-###### Type
-
-Callable[[], Repair | None]
+One set of packages whose versions the author chooses. `name` is what the author calls it and `files` names the files that record the choice, with the lockfile last. `choose(folder, source=<source>)` writes new ones into `folder` from the saved declarations. `verify(root)` raises `## DependencyError` for an installation that differs from the commit and `ValueError` for a declaration that cannot be read.
 
 ---
 
@@ -143,13 +77,13 @@ str
 
 ### Raises
 
-`## DependencyError` with the file and the commit if the file is missing.
+`## DependencyError` with the file and the commit if the file is missing, or with the file if it cannot be read as UTF-8.
 
 ---
 
 ## replacing
 
-Use this context manager under the exclusive package lock. Hold the previous installation in the staging folder. Restore it if a replacement fails.
+Enter this context manager on the `ExitStack` that `apply` of a `## Repair` receives to move what stands at `path` into `folder` and put it back if the install fails.
 
 ### Use
 
@@ -188,21 +122,22 @@ Iterator[None]
 
 ---
 
-## manage
+## stale_files
 
-Ask each `@Cultivar` that answers `@Dependency - Provides a Heading Hook - Manages Dependencies` to inspect its requirements or prepare its repairs. A failed answer joins the report.
+Name each file that is missing or holds other lines than expected. Line endings can differ, since a checkout can choose its own.
 
 ### Use
 
 ```
-manage(
-	<request>
+stale_files(
+	<root>,
+	expected=<expected>
 )
 ```
 
 ### Arguments Table
 
-#### request
+#### root
 
 ##### Positional
 
@@ -210,7 +145,130 @@ manage(
 
 ##### Type
 
-Inspection | Installation
+Path
+
+#### expected
+
+##### Description
+
+The whole text of each file by its path under `root`.
+
+##### Required
+
+##### Type
+
+dict[str, str]
+
+### Returns
+
+#### Type
+
+list[str]
+
+### Raises
+
+`## DependencyError` where a folder or a symbolic link stands in the way of a regular file.
+
+---
+
+## kept_files
+
+Give the `## Need` for files an install writes whole. Its check names each file under `## stale_files` and its repair replaces those files, each in one step.
+
+### Use
+
+```
+kept_files(
+	<root>,
+	name=<name>,
+	expected=<expected>,
+	shared=<shared>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### name
+
+##### Required
+
+##### Type
+
+str
+
+#### expected
+
+##### Description
+
+Give the whole text of each file by its path under `root`.
+
+##### Required
+
+##### Type
+
+Callable[[], dict[str, str]]
+
+#### shared
+
+##### Description
+
+Whether the author commits these files. A file that each copy keeps for itself gives a warning when its text differs.
+
+##### Type
+
+bool
+
+##### Default
+
+True
+
+### Returns
+
+#### Type
+
+Need
+
+---
+
+## needs
+
+Ask each `@Cultivar` that answers `@Dependency - Provides a Heading Hook - Manages Dependencies` for its needs. The list starts with a need for the requests, which cannot be read while one of them reaches nobody, and a need for the providers, which cannot be read while one of them gives no usable answer.
+
+### Use
+
+```
+needs(
+	<source>
+)
+```
+
+### Arguments Table
+
+#### source
+
+##### Positional
+
+##### Required
+
+##### Type
+
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[Need]
 
 ---
 
@@ -509,31 +567,13 @@ list[tuple[str, int, str]]
 
 ## inspect
 
-Read this `@Grove` without installing anything. Return the `root`, the list of `checks` and `ok`, true when no check failed. Each result gives a stable `name`, `status` and `detail`.
+Read this `@Grove` without installing anything. Return the `root`, the list of `checks` and `ok`, true when no check failed. Each check gives the `name` of its `## Need` with a `status` and a `detail`.
 
 ### Use
 
 ```
-inspect(
-	environ=<environ>
-)
+inspect()
 ```
-
-### Arguments Table
-
-#### environ
-
-##### Description
-
-The process environment to offer each provider. Omit to use the current environment.
-
-##### Type
-
-Mapping[str, str] | None
-
-##### Default
-
-None
 
 ### Returns
 

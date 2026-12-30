@@ -18,10 +18,9 @@ from typing import Literal
 import py_bootstrap
 
 import artifact_history_py_module
+import dependency_py_module
 import heading_hook_py_module
 import install_dependencies_py_module
-import py_py_module
-import ts_py_module
 import py_lib_py_module
 import system_probe_py_module
 import version_control_py_module
@@ -110,7 +109,7 @@ class Check:
 	name: str
 	tier: _Tier
 	run: Callable[[CheckedFiles], list[Finding]]
-	packages: tuple[Literal["python", "npm"], ...] = ()
+	packages: tuple[dependency_py_module.PackageSet, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -180,21 +179,19 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 	planned = [(instance, check) for instance in instances for check in _checks(instance, tier=tier)]
 	# Check each installation once and keep it through the last check.
 	# A problem with one tool leaves independent checks free to run.
-	deps = install_dependencies_py_module
-	unavailable: dict[str, Finding] = {}
+	unavailable: dict[dependency_py_module.PackageSet, Finding] = {}
 	with heading_hook_py_module.one_scan(shared_files=files.shared):
-		for packages in sorted({name for _, check in planned for name in check.packages}):
+		for packages in dict.fromkeys(held for _, check in planned for held in check.packages):
 			try:
-				using.enter_context(deps.using_packages(packages=packages))
+				using.enter_context(install_dependencies_py_module.using_packages(packages=packages))
 			except (OSError, RuntimeError, ValueError) as exc:
-				path = py_py_module.LOCKFILE_NAME if packages == "python" else ts_py_module.NODE_LOCKFILE_NAME
-				unavailable[packages] = Finding(path=path, code="packages-unavailable", message=str(exc))
+				unavailable[packages] = Finding(path=packages.files[-1], code="packages-unavailable", message=str(exc))
 
 	results: list[dict] = []
 	findings: list[dict] = []
 	for i, (instance, check) in enumerate(planned, start=1):
 		emit_progress(f"[{i}/{len(planned)}] {instance.concept} · {check.name}")
-		problem = next((unavailable[name] for name in check.packages if name in unavailable), None)
+		problem = next((unavailable[packages] for packages in check.packages if packages in unavailable), None)
 		report = [problem] if problem else _run_check(check, instance=instance, files=files)
 		found = [
 			{"gate": instance.concept, "check": check.name, **asdict(finding), "content_sha256": _digest(finding, files=files)}

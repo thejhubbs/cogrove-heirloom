@@ -120,7 +120,7 @@ At `63bf6684` we gave `@Install What Arrived Py Module` a successful merge resul
 
 At `bbf59f65` we saved `3.14.4` in all the places required by `@Install Dependencies - Floors`. Installation before commit rewrote `.python-version`. We recovered the number from `@Py Language` and `pyproject.toml`. After we committed all three files the next install kept it. If the overwritten draft alone held the choice, what could the next `@Agent` recover? At `ea4fb953` we deferred broader protection until authors regularly have to untangle one another’s work.
 
-`@Rewrite the Dependency System` took up the two ignore files in `969e8589`. `@Install Dependencies - Before Writing` now checks for drafts before asking `@Version Control` to replace either file. Tests cover a draft already present and one saved during the package checks. At `1087cff0` the same protection covers `.python-version`, `.nvmrc` and the Python minimum in `pyproject.toml`. A staged choice is safe even if the saved file matches the commit. `@Install Dependencies Py Module Test` tries those cases. The meaning of `left_changed` remains open.
+`@Rewrite the Dependency System` took up the two ignore files in `969e8589`. `@Install Dependencies - Before Writing` now checks for drafts before replacing either file. Tests cover a draft already present and one saved during the package checks. At `1087cff0` the same protection covers `.python-version`, `.nvmrc` and the Python minimum in `pyproject.toml`. A staged choice is safe even if the saved file matches the commit. `@Install Dependencies Py Module Test` tries those cases. The meaning of `left_changed` remains open.
 
 ### 4d. A Python Minimum That Names a Patch
 

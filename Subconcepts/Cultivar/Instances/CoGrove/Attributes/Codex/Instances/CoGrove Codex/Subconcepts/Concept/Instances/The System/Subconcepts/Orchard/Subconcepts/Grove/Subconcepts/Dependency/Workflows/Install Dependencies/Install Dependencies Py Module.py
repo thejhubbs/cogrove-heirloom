@@ -1,6 +1,6 @@
 import fcntl
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,12 +14,6 @@ import heading_hook_py_module
 import orchard_py_module
 import py_lib_py_module
 import version_control_py_module
-
-
-class NeedsBasePython(Exception):
-	# `@Install Dependencies Py Script` catches this and starts again under the
-	# base interpreter.
-	pass
 
 
 def _refuse_unmoved_files(root: Path) -> None:
@@ -63,22 +57,6 @@ def _refuse_unmoved_exclusions(source: py_lib_py_module.CommittedFiles) -> None:
 		)
 
 
-def verify_packages(root: Path, *, packages: str) -> None:
-	try:
-		if packages == "python":
-			import py_py_module
-
-			py_py_module.verify_packages(root)
-		elif packages == "npm":
-			import ts_py_module
-
-			ts_py_module.verify_packages(root)
-		else:
-			raise ValueError(f"Expected python or npm, got {packages!r}")
-	except ValueError as exc:
-		raise DependencyError(str(exc)) from exc
-
-
 # ---------------------------------------------------------------------------
 # One installation in the working folder
 # ---------------------------------------------------------------------------
@@ -93,8 +71,17 @@ def _package_lock(root: Path, *, name: str) -> TextIO:
 	return (cache / name).open("a")
 
 
+def _verify(root: Path, *, packages: dependency_py_module.PackageSet) -> None:
+	try:
+		packages.verify(root)
+	except (ValueError, DependencyError) as exc:
+		raise DependencyError(f"{exc}. Run pycli install_dependencies_py_script.") from exc
+
+
 @contextmanager
-def using_packages(root: Path | None = None, *, packages: str) -> Iterator[Callable[[], bool]]:
+def using_packages(
+	root: Path | None = None, *, packages: dependency_py_module.PackageSet
+) -> Iterator[Callable[[], bool]]:
 	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
 	# Keep the installation still from the first comparison through the last
 	# import. A service needs to know when to finish and let the writer in.
@@ -113,10 +100,7 @@ def using_packages(root: Path | None = None, *, packages: str) -> Iterator[Calla
 			raise DependencyError(_CHANGING) from None
 		if changing():
 			raise DependencyError(_CHANGING)
-		try:
-			verify_packages(root, packages=packages)
-		except DependencyError as exc:
-			raise DependencyError(f"{exc}. Run pycli install_dependencies_py_script.") from exc
+		_verify(root, packages=packages)
 		yield changing
 
 
@@ -140,58 +124,57 @@ def changing_packages(root: Path) -> Iterator[None]:
 		yield
 
 
-def _shared_changes(request: dependency_py_module.Installation) -> list[str]:
+def _said(exc: Exception) -> str:
+	return str(exc) or type(exc).__name__
+
+
+def _check_shared_files(
+	repairs: list[dependency_py_module.Repair], *, source: py_lib_py_module.CommittedFiles, problems: Iterable[str] = ()
+) -> None:
+	found = list(problems)
 	changes = []
-	for repair in request.repairs:
-		if repair.shared is not None:
-			try:
-				changes.extend(repair.shared())
-			except Exception as exc:
-				request.problems.append(str(exc) or type(exc).__name__)
-	if request.heirloom:
-		request.problems.extend(f"{name}, which the declarations change" for name in changes)
-	if request.problems:
-		raise DependencyError(" | ".join(dict.fromkeys(request.problems)) + " The install has written nothing.")
+	for repair in repairs:
+		try:
+			changes.extend(repair.shared())
+		except Exception as exc:
+			found.append(_said(exc))
+	if changes and _in_heirloom(source.root):
+		found.extend(f"{name}, which the declarations change" for name in changes)
+	if found:
+		raise DependencyError(" | ".join(dict.fromkeys(found)) + " The install has written nothing.")
 	if changes:
-		_refuse_unmoved_exclusions(request.source)
-		_protect_drafts(request.source, names=changes)
-	return changes
+		_refuse_unmoved_exclusions(source)
+		_protect_drafts(source, names=changes)
 
 
-def _apply(request: dependency_py_module.Installation) -> dict:
-	_shared_changes(request)
-	if request.restart:
-		raise NeedsBasePython()
-	for repair in request.repairs:
-		if repair.stage is not None:
-			repair.stage()
-	result = {"mode": "lock"}
-	with ExitStack() as replacing:
-		if any(repair.changes_packages for repair in request.repairs):
-			replacing.enter_context(changing_packages(request.root))
+def _install(source: py_lib_py_module.CommittedFiles, *, folder: Path) -> list[str]:
+	repairs = []
+	problems = []
+	with heading_hook_py_module.one_scan():
+		for need in dependency_py_module.needs(source):
+			try:
+				repairs.append(need.prepare(need.read(), folder))
+			except Exception as exc:
+				problems.append(_said(exc))
+	_check_shared_files(repairs, source=source, problems=problems)
+	for repair in repairs:
+		repair.stage()
+	# Refresh the generated files before changing either installation.
+	repairs.sort(key=lambda repair: repair.changes_packages)
+	with ExitStack() as undo:
+		if any(repair.changes_packages for repair in repairs):
+			undo.enter_context(changing_packages(source.root))
 		# A draft can arrive while preparing a replacement or waiting for other users.
-		_shared_changes(request)
-		# Seed the local files before changing either installation.
-		for repair in sorted(request.repairs, key=lambda item: item.changes_packages):
-			for key, value in repair.apply(replacing).items():
-				if key not in result:
-					result[key] = value
-				elif isinstance(result[key], list) and isinstance(value, list):
-					result[key].extend(value)
-				else:
-					raise DependencyError(f"More than one provider supplied {key!r}")
-	return result
+		_check_shared_files(repairs, source=source)
+		return [name for repair in repairs for name in repair.apply(undo)]
 
 
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
 	_refuse_unmoved_files(root)
-	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
-		request = dependency_py_module.Installation(root=root, folder=Path(directory), heirloom=_in_heirloom(root))
-		with heading_hook_py_module.one_scan():
-			dependency_py_module.manage(request)
+	with _temporary_folder(root) as folder:
 		try:
-			return _apply(request)
+			return {"changed": _install(py_lib_py_module.CommittedFiles(root=root), folder=folder)}
 		except (OSError, ValueError) as exc:
 			raise DependencyError(str(exc)) from exc
 
@@ -215,44 +198,45 @@ def _saved_shared_files(root: Path) -> dict[str, bytes]:
 
 def _protect_drafts(source: py_lib_py_module.CommittedFiles, *, names: list[str]) -> None:
 	# The saved file can match the commit while the index holds another version.
-	drafts = set(version_control_py_module.uncommitted_paths(root=source.root, tracked_only=True))
-	for name in names:
+	uncommitted = set(version_control_py_module.uncommitted_paths(root=source.root, tracked_only=True))
+
+	def holds_a_draft(name: str) -> bool:
 		path = source.root / name
-		held = source.read_text(path).encode("utf-8") if name in source.paths else None
-		if name in drafts or path.is_symlink() or path.is_dir() or (path.read_bytes() if path.is_file() else None) != held:
-			raise DependencyError(f"{name} has uncommitted changes. Writing it would replace them.")
+		if name in uncommitted or path.is_symlink() or path.is_dir():
+			return True
+		if name not in source.paths:
+			return path.is_file()
+		held = version_control_py_module.file_bytes_at(name, commit=source.commit, root=source.root)
+		return not path.is_file() or path.read_bytes() != held
+
+	drafts = [name for name in names if holds_a_draft(name)]
+	if drafts:
+		raise DependencyError(f"Writing {', '.join(drafts)} would replace uncommitted changes. Commit or discard them first.")
 
 
 def resolve(root: Path | None = None, *, packages: str) -> dict:
-	import py_py_module
-	import ts_py_module
-
 	root = _root(root)
-	if packages not in ("python", "npm", "both"):
-		raise DependencyError("Choose --resolve python, npm or both")
 	if _in_heirloom(root):
 		raise DependencyError("Resolve in the author’s `@Grove`. An `@Heirloom` takes the committed versions.")
 	_refuse_unmoved_files(root)
 	source = py_lib_py_module.CommittedFiles(root=root)
-	names = []
-	if packages != "npm":
-		names.append(py_py_module.LOCKFILE_NAME)
-	if packages != "python":
-		names.extend([ts_py_module.NODE_PACKAGE_FILE_NAME, ts_py_module.NODE_LOCKFILE_NAME])
-	_protect_drafts(source, names=names)
-	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as directory:
-		folder = Path(directory)
-		with heading_hook_py_module.one_scan(shared_files=_saved_shared_files(root)):
-			try:
-				problems = dependency_py_module.declaration_problems()
-				if problems:
-					raise DependencyError(" | ".join(f"{path}:{line}: {why}" for path, line, why in problems))
-				if packages != "npm":
-					py_py_module.resolve_packages(folder, source=source)
-				if packages != "python":
-					ts_py_module.resolve_packages(folder, source=source)
-			except ValueError as exc:
-				raise DependencyError(str(exc)) from exc
+	with heading_hook_py_module.one_scan(shared_files=_saved_shared_files(root)), _temporary_folder(root) as folder:
+		requests, providers, *found = dependency_py_module.needs(source)
+		requests.read()
+		offered = {need.packages.name: need.packages for need in found if need.packages is not None}
+		if packages not in offered:
+			# A provider that does not load must never look like a choice nobody offers.
+			providers.read()
+		chosen = [held for name, held in offered.items() if packages in (name, "both")]
+		if not chosen:
+			raise DependencyError(f"Choose --resolve {', '.join(offered)} or both")
+		names = [name for held in chosen for name in held.files]
+		_protect_drafts(source, names=names)
+		try:
+			for held in chosen:
+				held.choose(folder, source=source)
+		except ValueError as exc:
+			raise DependencyError(str(exc)) from exc
 		# Resolution can take a while. Check for edits again before replacing
 		# any file, and only write once both choices have succeeded.
 		_protect_drafts(source, names=names)
@@ -262,11 +246,18 @@ def resolve(root: Path | None = None, *, packages: str) -> dict:
 			if not path.is_file() or path.read_bytes() != (folder / name).read_bytes():
 				(folder / name).replace(path)
 				written.append(name)
-	return {"mode": "resolve", "packages": packages, "files_written": written}
+	return {"changed": written}
 
 
 def _root(root: Path | None) -> Path:
 	return py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
+
+
+@contextmanager
+def _temporary_folder(root: Path) -> Iterator[Path]:
+	# A finished file or folder moves into place in one step within one disk.
+	with TemporaryDirectory(dir=root / ".cache" if (root / ".cache").is_dir() else root) as folder:
+		yield Path(folder)
 
 
 # ---------------------------------------------------------------------------

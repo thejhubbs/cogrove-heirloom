@@ -7,7 +7,10 @@ import py_bootstrap
 import py_lib_py_module
 
 
-def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
+_PATH_MAP = ".cache/tsconfig.paths.json"
+
+
+def tsconfig_paths(paths: Iterable[str]) -> dict[str, str]:
 	# The caller chooses the files. A saved move can change the editor's
 	# list while a check still needs the names of its own commit.
 	modules: dict[str, str] = {}
@@ -19,9 +22,13 @@ def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
 			raise RuntimeError(f"duplicate Programmatic Name {name!r}: {modules[name]} and {rel}")
 		modules[name] = rel
 
-	path = root / ".cache/tsconfig.paths.json"
 	aliases = {name: ["../" + modules[name]] for name in sorted(modules)}
-	data = (json.dumps({"compilerOptions": {"paths": aliases}}, indent=2) + "\n").encode("utf-8")
+	return {_PATH_MAP: json.dumps({"compilerOptions": {"paths": aliases}}, indent=2) + "\n"}
+
+
+def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
+	path = root / _PATH_MAP
+	data = tsconfig_paths(paths)[_PATH_MAP].encode("utf-8")
 	if path.is_file() and path.read_bytes() == data:
 		return
 

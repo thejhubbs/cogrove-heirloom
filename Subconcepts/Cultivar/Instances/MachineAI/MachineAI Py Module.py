@@ -78,48 +78,38 @@ def _read(root: Path, *, kind: str, read) -> list:
 
 
 # ---------------------------------------------------------------------------
-# Inspection and installation
+# What it looks after
 # ---------------------------------------------------------------------------
 
-def manage_dependencies(request: dependency_py_module.Inspection | dependency_py_module.Installation) -> None:
-	root = request.root
-	if isinstance(request, dependency_py_module.Installation):
-		request.prepare(lambda: _commands(root))
-		request.prepare(lambda: _recommendations(request))
-		request.prepare(lambda: _exclusions(request))
-		return
-	request.check("commands", run=lambda: command_py_module.check_commands(root, requests=declared_commands(root)))
-	request.check("ide extensions", run=lambda: ide_extension_management_py_module.check_extensions(declared_extensions(root)))
-	request.check("ignore files", run=lambda: version_control_py_module.check_ignore_files(root, expected=_ignore_files(root)))
+def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.Need]:
+	root = source.root
+	return [
+		dependency_py_module.Need(
+			name="commands", read=lambda: declared_commands(root), prepare=_refuse_unreadable_minimums,
+			check=lambda requests: command_py_module.check_commands(root, requests=requests),
+		),
+		dependency_py_module.Need(
+			name="ide extensions", read=lambda: declared_extensions(root),
+			check=ide_extension_management_py_module.check_extensions,
+		),
+		dependency_py_module.kept_files(
+			root, name="recommended extensions", expected=lambda: _recommendations(source), shared=False,
+		),
+		dependency_py_module.kept_files(
+			root, name="ignore files", expected=lambda: version_control_py_module.ignore_files(declared_ignores(root)),
+		),
+	]
 
 
-def _ignore_files(root: Path) -> dict[str, str]:
-	return version_control_py_module.ignore_files(declared_ignores(root))
+def _refuse_unreadable_minimums(requests: list[dependency_py_module.Requirement], _) -> dependency_py_module.Repair:
+	# Installing a program is up to `@The User`. An unreadable minimum still stops the install.
+	command_py_module.combined(requests)
+	return dependency_py_module.Repair()
 
 
-def _commands(root: Path) -> None:
-	command_py_module.combined(declared_commands(root))
-
-
-def _recommendations(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
-	ids = list(declared_extensions(request.root))
-
-	def apply(_):
-		changed = None
-		if ide_py_module.recommended_extensions_path() not in request.source.paths:
-			changed = ide_extension_management_py_module.recommend(request.root, extension_ids=ids)
-		return {"recommended_extensions_written": changed is not None}
-
-	return dependency_py_module.Repair(apply=apply)
-
-
-def _exclusions(request: dependency_py_module.Installation) -> dependency_py_module.Repair:
-	expected = _ignore_files(request.root)
-
-	def apply(_):
-		written = [] if request.heirloom else version_control_py_module.write_ignore_files(request.root, expected=expected)
-		return {"ignore_files_written": written}
-
-	return dependency_py_module.Repair(
-		shared=lambda: version_control_py_module.stale_ignore_files(request.root, expected=expected), apply=apply,
-	)
+def _recommendations(source: py_lib_py_module.CommittedFiles) -> dict[str, str]:
+	path = ide_py_module.recommended_extensions_path()
+	# A list the commit holds belongs to its author.
+	if path in source.paths:
+		return {}
+	return {path: ide_py_module.recommended_extensions_text(list(declared_extensions(source.root)))}

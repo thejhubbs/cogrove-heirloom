@@ -105,9 +105,8 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 		with TemporaryDirectory(dir=calls) as run:
 			code = Path(run) / commit
 			_copy_code(code, root=root, commit=commit)
-			python = Path(sys.executable)
-			if not _runs_before_install(argv):
-				python = venv_python(root) or python
+			# Without a .venv, `main` answers under this Python with what to run.
+			python = _python_for(argv, root=root) or Path(sys.executable)
 			# Ignore inherited PYTHONPATH. The entry imports its own neighbors.
 			command = [str(python), "-E", "-B", str(code / "py_entry.py"), *argv]
 			with subprocess.Popen(command, cwd=cwd, start_new_session=bool(previous)) as child:
@@ -159,20 +158,11 @@ def venv_python(root: Path) -> Path | None:
 	return candidate if candidate.is_file() else None
 
 
-def same_interpreter(*, left: Path, right: Path) -> bool:
-	return os.path.abspath(left) == os.path.abspath(right)
-
-
-def interpreter_action(root: Path, *, executable: Path, argv: list[str]) -> str:
-	# `rerun` into `.venv`, `refuse` when it is missing, or `continue`.
-	if _runs_before_install(argv):
-		return "continue"
-	venv = venv_python(root)
-	if venv is not None and not same_interpreter(left=executable, right=venv):
-		return "rerun"
-	if venv is None:
-		return "refuse"
-	return "continue"
+def _python_for(argv: list[str], *, root: Path) -> Path | None:
+	if not _runs_before_install(argv):
+		return venv_python(root)
+	# A command that can rebuild `.venv` never runs from inside one.
+	return Path(sys.executable if sys.prefix == sys.base_prefix else sys._base_executable)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -185,19 +175,12 @@ def main(argv: list[str] | None = None) -> int:
 	configure_utf8_stdout()
 	args = list(sys.argv[1:] if argv is None else argv)
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	action = interpreter_action(root, executable=Path(sys.executable), argv=args)
-	if action == "rerun":
-		venv = venv_python(root)
-		assert venv is not None
-		completed = subprocess.run(
-			[str(venv), str(Path(__file__).resolve()), *args]
-		)
-		return completed.returncode
-	if action == "refuse":
-		emit_error(
-			"no .venv in this `@Grove`; run install_dependencies_py_script"
-		)
+	python = _python_for(args, root=root)
+	if python is None:
+		emit_error("no .venv in this `@Grove`; run install_dependencies_py_script")
 		return 1
+	if os.path.abspath(python) != os.path.abspath(sys.executable):
+		return subprocess.run([str(python), str(Path(__file__).resolve()), *args]).returncode
 	return py_cli_py_module.dispatch(args, replace_process=py_bootstrap.CALL_COMMIT is not None)
 
 

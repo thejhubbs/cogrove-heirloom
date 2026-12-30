@@ -10,16 +10,6 @@ import py_py_module
 
 ---
 
-## LOCKFILE_NAME
-
-`requirements.lock`, the lockfile `resolve_packages` writes at the `@Grove` `@Folder - Root`.
-
-### Type
-
-str
-
----
-
 ## declared_packages
 
 Read `@Py - Python Packages`. Keep each name with its range and declaring path. A bad range names the file.
@@ -312,125 +302,13 @@ bool
 
 ---
 
-## rerun_with_base_python
+## PACKAGES
 
-Run `file` under the base Python from `pyvenv.cfg` and return the child's exit code.
+The Python packages in `.venv`.
 
-### Use
+### Type
 
-```
-rerun_with_base_python(
-	<file>,
-	root=<root>
-)
-```
-
-### Arguments Table
-
-#### file
-
-##### Description
-
-The Python file to run again, in practice the caller's own `__file__`. The child is passed the arguments of the `@Command - Line` that started this process.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### root
-
-##### Type
-
-Path | None
-
-##### Default
-
-None
-
-### Returns
-
-#### Type
-
-int
-
-### Raises
-
-`@Dependency Py Module Wrapper - DependencyError` when `pyvenv.cfg` names no base Python that exists.
-
----
-
-## resolve_packages
-
-Read the declarations in the current scan. Resolve and check the Python lock in the temporary folder. See `@Install Dependencies - Choosing Versions`.
-
-### Use
-
-```
-resolve_packages(
-	<folder>,
-	source=<source>
-)
-```
-
-### Arguments Table
-
-#### folder
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-#### source
-
-##### Required
-
-##### Type
-
-py_lib_py_module.CommittedFiles
-
----
-
-## verify_packages
-
-Check the installed distributions, including indirect requirements, against the committed lock and the declarations. Return the number of direct requirements.
-
-### Use
-
-```
-verify_packages(
-	<root>
-)
-```
-
-### Arguments Table
-
-#### root
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-int
-
-### Raises
-
-`@Dependency Py Module Wrapper - DependencyError` for an unusable installation. `ValueError` for an unreadable declaration.
+dependency_py_module.PackageSet
 
 ---
 
@@ -466,21 +344,21 @@ str
 
 ---
 
-## manage_dependencies
+## needs
 
-Check Python on the machine, the shared launcher and the local environment independently. On installation prepare the version files and the environment from the committed choices.
+Give the needs for the Python of the `@Machine`, the shared launcher, the version files under `@Install Dependencies - Floors` and the `.venv` this commit chooses.
 
 ### Use
 
 ```
-manage_dependencies(
-	<request>
+needs(
+	<source>
 )
 ```
 
 ### Arguments Table
 
-#### request
+#### source
 
 ##### Positional
 
@@ -488,4 +366,10 @@ manage_dependencies(
 
 ##### Type
 
-dependency_py_module.Inspection | dependency_py_module.Installation
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

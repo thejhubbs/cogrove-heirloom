@@ -4,10 +4,10 @@ from pathlib import Path
 import orchard_py_module
 import pytest
 
-import py_bootstrap
 import cogrove_py_module
 import dependency_py_module
 import heading_hook_py_module
+import py_lib_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -65,12 +65,10 @@ def test_an_unmoved_declaration_gives_its_owner_the_next_step(bakery):
 
 def test_the_absent_mill_reaches_the_inspection_through_both_hooks(bakery):
 	del bakery[_MILL]
-	request = dependency_py_module.Inspection(root=py_bootstrap.GROVE_FOLDER_ROOT, environ={})
 	with heading_hook_py_module.one_scan(shared_files=bakery, include_artifacts=False):
-		dependency_py_module.manage(request)
-	check, = [item for item in request.checks if item["name"] == "cultivars"]
-	assert (check["name"], check["status"]) == ("cultivars", "fail")
-	assert _SHOP in check["detail"] and "Mill" in check["detail"]
+		need, = [need for need in dependency_py_module.needs(py_lib_py_module.CommittedFiles()) if need.name == "cultivars"]
+		with pytest.raises(dependency_py_module.DependencyError, match=f"{_SHOP}.*Mill"):
+			need.read()
 
 
 # ---------------------------------------------------------------------------

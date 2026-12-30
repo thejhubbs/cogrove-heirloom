@@ -44,7 +44,7 @@ Iterator[CheckedFiles]
 
 Each `@Quality Gate - Check` has a `name` and a `tier` (`"fast"` or `"full"`). Its `run` takes the run’s `CheckedFiles` and returns a list of `Finding`.
 
-`packages` is a tuple naming the installations the check uses. Give `"python"` for `.venv`, `"npm"` for `node_modules` or both. The default is empty. See `@Quality Gate - Whole Coverage`.
+`packages` is a tuple of each `@Dependency Py Module Wrapper - PackageSet` the check uses, such as `@Py Py Module Wrapper - PACKAGES`. The default is empty. See `@Quality Gate - Whole Coverage`.
 
 ---
 

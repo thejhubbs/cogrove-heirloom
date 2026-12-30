@@ -5,8 +5,6 @@ import pytest
 
 import command_py_module
 import dependency_py_module
-import install_dependencies_py_module
-import machineai_py_module
 
 
 # A shared tool can have several callers with different minimums.
@@ -100,37 +98,6 @@ def test_a_version_is_read_from_what_a_command_answers() -> None:
 	assert command_py_module._version_numbers("v22.22.1") == (22, 22, 1)
 	assert command_py_module._version_numbers("pip 25.1.1 from /usr/lib/python3/dist-packages/pip (python 3.14)") == (25, 1, 1)
 	assert command_py_module._version_numbers("usage") == ()
-
-
-@pytest.mark.usefixtures("dependency_sections")
-@pytest.mark.parametrize(("package", "problem"), [
-	("#### typescript\n\nwrong", "invalid npm range"),
-	("#### type script\n\n^5.6.0", "valid name under Npm Packages"),
-])
-def test_a_bad_package_cannot_hide_commands_in_the_same_file(
-	tmp_path: Path, monkeypatch, package: str, problem: str,
-) -> None:
-	(tmp_path / "Web.mdai").write_text(
-		"# Web\n\n---\n\n## Introduces MachineAI Dependencies\n\n### Commands\n\n#### caddy\n\n#### node\n\n>=18\n"
-	)
-	(tmp_path / "Tools.mdai").write_text(
-		"# Tools\n\n---\n\n## Introduces Ts Dependencies\n\n"
-		f"### Npm Packages\n\n{package}\n\n---\n\n## Introduces MachineAI Dependencies\n\n### `@Command`s\n\n#### node\n\n>=22\n\n#### npm\n\n>=10\n"
-	)
-	node = tmp_path / "node"
-	node.write_text("#!/bin/sh\necho v20.0.0\n")
-	node.chmod(0o755)
-	with monkeypatch.context() as path:
-		path.setenv("PATH", str(tmp_path))
-		result = command_py_module.check_commands(tmp_path, requests=machineai_py_module.declared_commands(tmp_path))
-	assert result[0] == "fail"
-	assert "caddy not found on PATH (Web.mdai)" in result[1]
-	assert "node 20.0.0, 22 or newer is needed (Tools.mdai, Web.mdai)" in result[1]
-	assert "npm not found on PATH (Tools.mdai)" in result[1]
-	assert problem not in result[1]
-	with pytest.raises(dependency_py_module.DependencyError, match="Tools.mdai.*" + problem):
-		install_dependencies_py_module.install(tmp_path)
-	assert {path.name for path in tmp_path.iterdir()} == {"Tools.mdai", "Web.mdai", "node"}
 
 
 def test_commands_fail_on_a_command_missing_or_too_old(tmp_path: Path, monkeypatch) -> None:

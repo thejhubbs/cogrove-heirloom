@@ -1,5 +1,6 @@
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -39,6 +40,10 @@ def _gives(*findings: Finding):
 	return lambda files: list(findings)
 
 
+_PYTHON, _NPM = (
+	dependency_py_module.PackageSet(name=name, files=files, choose=lambda *_: None, verify=lambda _: None)
+	for name, files in [("python", ("requirements.lock",)), ("npm", ("package.json", "package-lock.json"))]
+)
 _ERROR = Finding(path="Shelf/Book.mdai", message="names nothing", code="broken", start_line=4, end_line=4)
 _WARNING = Finding(path="Shelf/Book.mdai", message="could be better", code="soft", severity="warning")
 
@@ -73,27 +78,28 @@ def test_a_warning_is_given_and_fails_nothing(monkeypatch: pytest.MonkeyPatch) -
 
 # A check that needs a different version cannot give a verdict on this commit.
 def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	deps = install_dependencies_py_module
-	verified: list[str] = []
+	verified: list[tuple[str, Path]] = []
 	ran: list[str] = []
 
-	def verify(root, *, packages) -> None:
-		assert root == test_grove
-		verified.append(packages)
-		if packages == "npm":
-			raise dependency_py_module.DependencyError("esbuild installed at 0.28.2, locked at 0.28.1")
+	def current(root: Path) -> None:
+		verified.append(("python", root))
 
-	def check(name: str, *, packages: tuple[str, ...] = ()) -> Check:
+	def outdated(root: Path) -> None:
+		verified.append(("npm", root))
+		raise dependency_py_module.DependencyError("esbuild installed at 0.28.2, locked at 0.28.1")
+
+	python, npm = replace(_PYTHON, verify=current), replace(_NPM, verify=outdated)
+
+	def check(name: str, *, packages: tuple[dependency_py_module.PackageSet, ...] = ()) -> Check:
 		return Check(name=name, tier="fast", run=lambda files: ran.append(name) or [], packages=packages)
 
-	monkeypatch.setattr(deps, "verify_packages", verify)
 	_gates(monkeypatch, gates={_SHELF: _offering(
-		check("build", packages=("npm",)), check("tests", packages=("python", "npm")),
-		check("lint", packages=("python",)), check("specs"),
+		check("build", packages=(npm,)), check("tests", packages=(python, npm)),
+		check("lint", packages=(python,)), check("specs"),
 	)})
 	payload = quality_gate_py_module.run(tier="fast")
 	assert not payload["ok"] and ran == ["lint", "specs"]
-	assert sorted(verified) == ["npm", "python"]
+	assert sorted(verified) == [("npm", test_grove), ("python", test_grove)]
 	assert [f["check"] for f in payload["findings"]] == ["build", "tests"]
 	for finding in payload["findings"]:
 		assert finding["path"] == "package-lock.json" and finding["code"] == "packages-unavailable"
@@ -103,7 +109,6 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 # A test may import another package after it starts.
 def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
 	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
 
 	def use(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
@@ -113,7 +118,7 @@ def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch
 		return []
 
 	_gates(monkeypatch, gates={_SHELF: _offering(
-		Check(name="tests", tier="full", run=use, packages=("python",)),
+		Check(name="tests", tier="full", run=use, packages=(_PYTHON,)),
 		Check(name="specs", tier="fast", run=_gives()),
 	)})
 	assert quality_gate_py_module.run()["ok"]

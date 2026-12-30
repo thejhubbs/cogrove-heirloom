@@ -70,16 +70,13 @@ def test_a_missing_or_silent_editor_is_reported(editor, failure) -> None:
 
 # A copied path or option would make the editor do something else.
 @pytest.mark.parametrize("name", ["", "speller", "a/b.c", "publisher.name extra", "--other.option", "a.b.c"])
-def test_a_bad_id_never_reaches_the_editor_or_the_workspace(editor, tmp_path, name) -> None:
+def test_a_bad_id_never_reaches_the_editor(editor, name) -> None:
 	with pytest.raises(ValueError):
 		extensions.install_command(name)
 	with pytest.raises(ValueError):
 		extensions.install(name)
 	with pytest.raises(ValueError):
 		extensions.uninstall(name)
-	with pytest.raises(ValueError):
-		extensions.recommend(tmp_path, extension_ids=[name])
-	assert not list(tmp_path.iterdir())
 	editor.assert_not_called()
 
 
@@ -114,44 +111,6 @@ def test_a_successful_exit_does_not_prove_a_change(editor) -> None:
 		extensions.install("publisher.speller")
 	with pytest.raises(ide_py_module.IdeError, match="still lists"):
 		extensions.uninstall("publisher.speller")
-
-
-# The team checks what would change before writing its recommendations.
-def test_recommendations_replace_the_whole_set_without_installing_anything(editor, tmp_path, monkeypatch) -> None:
-	monkeypatch.setattr(ide_py_module, "_recommended_extensions_spans", lambda: ("/.pad/wanted.json", "wanted"))
-	names = ["team.other", "Publisher.Speller", "publisher.speller"]
-	file = extensions.recommend(tmp_path, extension_ids=names, check_only=True)
-	assert file == ".pad/wanted.json"
-	assert not (tmp_path / ".pad").exists()
-	assert extensions.recommend(tmp_path, extension_ids=names) == file
-	path = tmp_path / file
-	expected = '{\n\t"wanted": [\n\t\t"Publisher.Speller",\n\t\t"team.other"\n\t]\n}\n'
-	assert path.read_text(encoding="utf-8") == expected
-	assert extensions.recommend(tmp_path, extension_ids=names) is None
-	assert extensions.recommend(tmp_path, extension_ids=[], check_only=True) == file
-	assert path.read_text(encoding="utf-8") == expected
-	assert extensions.recommend(tmp_path, extension_ids=[]) == file
-	assert path.read_text(encoding="utf-8") == '{\n\t"wanted": []\n}\n'
-	editor.assert_not_called()
-
-
-@pytest.mark.parametrize("link_folder", [True, False])
-def test_recommendations_cannot_replace_another_workspaces_file(tmp_path, monkeypatch, link_folder) -> None:
-	monkeypatch.setattr(ide_py_module, "_recommended_extensions_spans", lambda: ("/.pad/wanted.json", "wanted"))
-	other = tmp_path / "other"
-	other.mkdir()
-	original = other / "wanted.json"
-	original.write_text("private\n")
-	folder = tmp_path / "here/.pad"
-	folder.parent.mkdir()
-	if link_folder:
-		folder.symlink_to(other, target_is_directory=True)
-	else:
-		folder.mkdir()
-		(folder / "wanted.json").symlink_to(original)
-	with pytest.raises(ide_py_module.IdeError, match="symbolic links"):
-		extensions.recommend(folder.parent, extension_ids=["pub.tool"])
-	assert original.read_text() == "private\n"
 
 
 def test_each_declared_ide_extension_is_asked_of_the_ide(monkeypatch) -> None:

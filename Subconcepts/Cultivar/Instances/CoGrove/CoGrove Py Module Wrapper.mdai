@@ -28,21 +28,21 @@ tuple[dict[str, set[str]], list[tuple[str, int, str]]]
 
 ---
 
-## manage_dependencies
+## needs
 
-Check declared peers under `@CoGrove - Manages Dependencies`. Check the repository, commit identity and forge sign-in separately. Before installation stop for any missing or unreadable peer.
+Give the needs under `@CoGrove - Manages Dependencies`: the declared peers, the repository, the commit identity and the forge sign-in. A missing or unreadable peer stops an install.
 
 ### Use
 
 ```
-manage_dependencies(
-	<request>
+needs(
+	<source>
 )
 ```
 
 ### Arguments Table
 
-#### request
+#### source
 
 ##### Positional
 
@@ -50,4 +50,10 @@ manage_dependencies(
 
 ##### Type
 
-dependency_py_module.Inspection | dependency_py_module.Installation
+py_lib_py_module.CommittedFiles
+
+### Returns
+
+#### Type
+
+list[dependency_py_module.Need]

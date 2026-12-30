@@ -220,36 +220,6 @@ def ignore_files(declared: list[IgnoreGroup]) -> dict[str, str]:
 	return {".gitignore": "\n".join(ignored) + "\n", ".ignore": "\n".join(searchable) + "\n"}
 
 
-def stale_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
-	stale = []
-	for name in (".gitignore", ".ignore"):
-		path = root / name
-		if path.is_symlink() or (path.exists() and not path.is_file()):
-			raise ValueError(f"{name} must be a regular file")
-		if not path.is_file() or path.read_bytes().splitlines() != expected[name].encode("utf-8").splitlines():
-			stale.append(name)
-	return stale
-
-
-def write_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
-	stale = stale_ignore_files(root, expected=expected)
-	for name in stale:
-		(root / name).write_text(expected[name], encoding="utf-8", newline="\n")
-	if stale and (remaining := stale_ignore_files(root, expected=expected)):
-		raise ValueError(f"After writing, {', '.join(remaining)} still differ from the ignore declarations")
-	return stale
-
-
-def check_ignore_files(root: Path, *, expected: dict[str, str]) -> tuple[str, str]:
-	stale = stale_ignore_files(root, expected=expected)
-	if stale:
-		return "fail", (
-			f"{', '.join(stale)} out of date. Run pycli install_dependencies_py_script "
-			"in the author's `@Grove` and commit the updated files."
-		)
-	return "ok", ".gitignore and .ignore match the declarations"
-
-
 # ---------------------------------------------------------------------------
 # Paths and `@Version Control - Commit`
 # ---------------------------------------------------------------------------
