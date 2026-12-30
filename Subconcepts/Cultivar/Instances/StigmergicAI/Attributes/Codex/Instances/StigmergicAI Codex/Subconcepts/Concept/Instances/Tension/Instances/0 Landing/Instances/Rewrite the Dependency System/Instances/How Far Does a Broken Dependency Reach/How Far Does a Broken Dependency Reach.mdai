@@ -8,23 +8,23 @@ When one file declares a requirement we cannot read, which other work can still 
 
 ### Researched Status
 
-Reproduced at `ce8cc7c1` and repeated after the ignore rules moved in `969e8589`.
+Reproduced at `ce8cc7c1`. Repeated after moving the ignore rules in `969e8589` and narrowing the command read in `0581196f`.
 
 ### Understanding Status
 
-A caller that needs a complete list of exclusions can still use a complete list of commands when an exclusion is unreadable. The same file can provide both lists.
+A reader can recognize `@Dependency - Commands` beside an unreadable package declaration in the same file. The existing H3s give it enough information to separate the two.
 
 ### Plan Status
 
-Follow the first unnecessary failure left in `@Dependency - Provides a Heading Hook - Depends On`. Can a bad npm range leave all the commands available to check?
+Follow a bad minimum on one command. What can we still check about the other seven? Give the failure a home before we stop package checks from reporting it.
 
 ### Work Status
 
-`@Version Control` owns the exclusions through inspection, repair and verification. The child stays open on the reach of failures inside Depends On (CAG-06).
+`@Version Control` owns the ignore files. The command check can now report a missing Caddy alongside an unreadable TypeScript range or package name. This child stays open on failures within Commands and their reach into package verification (CAG-06).
 
 ### Status Holds Until
 
-Run the command trial below with the real checks. Bring the result back to `@Rewrite the Dependency System` before deciding which declarations need their own hooks.
+Run the two-file case below through the installed check. Confirm that `@Quality Gate` can point directly to the bad command declaration before changing what package verification reads.
 
 ---
 
@@ -95,12 +95,49 @@ The repeat kept the package verifications and the new ignore check real. It coun
 
 ---
 
-## Next trial · Commands in the same section
+## Commands in the same section
 
-`@Ts Language` asks for TypeScript, Node and npm under one Depends On. Change the TypeScript range to `wrong`. In a trial with shared files alone, `@Dependency Py Module Wrapper - requirements` still returned all eight command declarations, including Node and npm. `@Install Dependencies Py Module` then rejected the range before `@Check a Grove` could look up a single program.
+`@Ts Language` asks for TypeScript, Node and npm under one Depends On. At `e5d634a0` changing the TypeScript range to `wrong` stopped all eight shared command lookups. The name `type script` also stopped the connector and editor checks.
 
-In memory we passed only the command entries from `requirements_in` to the installer's value checks. All eight lookups ran and a missing Caddy surfaced. The hook, headings and files stayed the same. This trial is not installed.
+At `0581196f`, `@Dependency Py Module Wrapper - requirements_in` recognizes the H3 before reading the names and values below it. The command check asks for Commands. `@Readme` asks for Commands and IDE Extensions together. The installer still asks for all kinds. The declarations and their hook stayed in place.
 
-Try giving the command check just the values it needs. Keep its rules for combining floors and naming each caller. A bad npm range should reach its own check and still stop an install before writing. Repeat with a valid range outside the lock and with an invalid floor on npm itself.
+### The real checks in a disposable copy
 
-A second trial changed the package name to `type script`. The shared reader rejected the name before it returned any entries. This is where to test whether the sections themselves need separate readers. A separate hook for each kind is still an open question.
+Hide Caddy and vary one line at a time in `@Ts Language`. The copy has only shared declarations. Each changed case stopped installation without changing any tracked files.
+
+| Change | Commands looked up | Missing Caddy reported | Python environment | npm installation |
+| --- | --- | --- | --- | --- |
+| None | 8 | Yes | Pass | Pass |
+| TypeScript range `wrong` | 8 | Yes | Blocked | Bad range |
+| TypeScript name `type script` | 8 | Yes | Blocked | Bad name |
+| TypeScript range `^6.0.0` | 8 | Yes | Pass | Manifest disagrees |
+| npm minimum `wrong` | 0 | No | Blocked | Bad minimum |
+| H3 `Nmp Packages` | 0 | No | Blocked | Unknown kind |
+
+The first two TypeScript errors still kept `@GroveCron Status` from reaching the schedules. A misspelled H3 leaves more in doubt. For example, treating `Commnds` as an empty group could give the machine a pass without checking the commands in it.
+
+### One unreadable minimum
+
+With the npm minimum set to `wrong`, the reader still found all eight names. In memory, checking each name with all its declarations let seven lookups run, including Caddy. Only npm lacked a usable minimum. The installed check still combines every command before the first lookup.
+
+### What package checks actually use
+
+In a separate in-memory trial, we narrowed the declarations given to package verification. Asking only for Python packages let `@GroveCron Status` reach the schedule read through either TypeScript error. npm needed more than the npm packages. Without the Node and npm minimums, the expected `engines` disappeared and even the unchanged `package.json` appeared stale.
+
+Giving npm every command let a bad Caddy minimum block npm. Giving it only the Node and npm minimums let it verify the installation. That exposed a second problem. On real fast `@Quality Gate` checks, changing the Caddy minimum to `bad` currently produces four errors attributed to the two lockfiles. Narrowing package reads in memory let all nine checks pass despite the bad minimum. Package verification remains unchanged.
+
+---
+
+## Two files ask for npm
+
+In memory we added `npm >=9` to the application's `@Promise Facet` as in `@What a Grove Can Carry Directly`. `@Ts Language` asked for `npm >=10`. A stand-in for npm answered `9.5` and Caddy was missing.
+
+With `wrong` in place of `>=10`, the installed checker looked up no programs. A trial that kept all requests for one name together reported both the bad minimum and the missing Caddy. It never accepted npm on the strength of the weaker request alone. Restoring `>=10` let the installed checker run all eight lookups, name both files for npm and report that `9.5` was too old.
+
+A second trial gave `@MachineAI Gate` a direct read of the command declarations, without running the programs. With the package reads still narrowed in memory, the real fast checks then reported just one finding for the bad Caddy minimum at the Depends On heading in `@GroveHost Machine Entry Point`. Neither trial changes the installed checks.
+
+---
+
+## Where to continue
+
+Keep each command’s requests together. Report an unreadable minimum on the declaring file and check the other commands. Repeat the two-file case before and after the repair. Give the declaration its own gate finding before narrowing package verification. Keep the full install strict throughout.

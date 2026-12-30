@@ -36,9 +36,11 @@ The move can begin before we choose a final command or convert all seven built-i
 
 ## Where to continue
 
-Continue `@How Far Does a Broken Dependency Reach` (CAG-06). A missing fence in `@GroveDb Data` now leaves commands, packages and `@GroveCron Status` available. The installer still needs a complete set of exclusions before it can write.
+Continue `@How Far Does a Broken Dependency Reach` (CAG-06). A bad exclusion now leaves command and package checks available. At `0581196f` even a bad package name beside the commands in `@Ts Language` left all eight shared lookups available. The existing H3s under `@Dependency - Provides a Heading Hook - Depends On` were enough to separate them.
 
-**Next, put an invalid TypeScript range beside working Node and npm declarations in `@Ts Language`.** The reader can give us every command. Asking for the npm ranges at the same time loses them all. In the child’s trial, narrowing the values checked recovered every command without moving a heading. Find how far that approach holds when a heading itself is malformed.
+**Next, give npm an unreadable minimum and hide Caddy.** The command check still loses every lookup. Trying each name separately recovered the other seven in memory. Keep every file asking for a given program together when deciding whether the installed version suffices.
+
+Before narrowing package checks, give an invalid command minimum a direct finding. Giving the package checks only what they needed let a bad Caddy minimum pass the fast `@Quality Gate`. In memory, a direct check of the declarations by `@MachineAI Gate` caught the bad minimum at its source without running Caddy.
 
 Then follow an editor extension through inspection and repair (CAG-08). What evidence tells its provider the work is done? Use the two providers to decide what they need from `@Dependency`. Revisit applicability (CAG-03 and CAG-04) and interrupted installation (CAG-07) as their cases arise.
 
@@ -193,4 +195,4 @@ First installation files the `@Operating System` requirements before checking. A
 
 ## What to try at a `@Landing`
 
-For `@0 Landing`, repeat the combined failure and repair under `@How Far Does a Broken Dependency Reach` and this card. Hide Caddy and give TypeScript an invalid range in the same commit. Can the reader see both causes and tell which work remains possible?
+For `@0 Landing`, repeat the combined failures under `@How Far Does a Broken Dependency Reach`. Have two files ask for npm and break one minimum. The reader should see the faulty file and the missing Caddy. After the repair, verify the higher minimum and both declaring paths.
