@@ -4,25 +4,35 @@
 
 ## Many Ideas, One Place
 
-Someone has more than one idea they want to build: a game, a channel, a tool, a website. Each idea gets a `@Grove` of its own, and every `@Grove` sits in one `@Orchard`, so all of it is worked on from one place.
+June keeps a list of things she'd like to make in her spare time.
 
-An idea starts small. Some stay that way, and others grow in size and in scope, each as far as its owner takes it, in the same `@Grove` it started in.
+She starts with a trivia channel. She's been saving articles for months, and she'd like to put out a short video every morning with one question in it.
 
-One of them is a `@<Trivia Channel Grove>`. It reads articles and collects facts from them, writes the facts into questions, renders the questions as a short video, and uploads a new one each day. Later it gets a narrator, and its videos become more involved. Each of these could be a tool of its own. Here they are one application, because all of them are there to run the channel.
+Each evening she gives her `@<Trivia Channel Grove>` an article. It turns a few of the facts in the article into questions for her to choose from.
 
-The ideas influence each other. What was worked out for one is there for the next to use, and what gets better in one can reach the rest. The narrator made for the channel also reads the lines of a character in a `@<Puzzle Game Grove>`. The game is still an idea of its own, in a `@Grove` of its own.
+Choosing the question is June's favorite part. Most of her evening goes into making the same video she made yesterday with different words in it.
+
+With the help of an `@Agent`, June gets the `@<Trivia Channel Grove>` to make the videos too. She adds a narrator who reads the question aloud, gives people five seconds to guess and reads the answer.
+
+Now June can choose a week's worth of questions on Sunday and leave the channel to post a video each morning.
 
 ### A Big Idea
 
-Someone who has never made a game plants an `@<Adventure Game Grove>`. They describe everything they want: an open world, hundreds of characters, and thousands of people playing online together. Then they say, "Go."
+June has never made a game. The one on her list has a whole world to explore, hundreds of characters and thousands of people playing together online.
 
-The `@Agent` tells them what that takes before it builds any of it. A world of that size is years of work for a whole team, and playing online is the hardest part of it. The `@Agent` says what it can do well and what it cannot. It can write the rules of a battle, and it cannot tell whether the battle is fun.
+She plants an `@<Adventure Game Grove>` alongside the `@<Trivia Channel Grove>` in her `@Orchard` and describes the game to an `@Agent`.
 
-They settle on a first version together: one village and one monster, for one player. It is small enough to finish, and playing it tells them whether the idea is any good. What comes after is written down in order, with more of the world first and playing online last.
+The `@Agent` tells her how much work she's taking on. Even with a team, building that world could take years. How much of it would she need to play to decide whether to keep going?
 
-Halfway through the village, they ask to play online now. The `@Agent` says that most of the village would have to be rebuilt for it, before anyone has played it once, and offers a second player on the same screen instead. The choice is theirs, and they choose to finish the village.
+They settle on one village, one monster and one player. The `@Agent` can write the rules of the fight. June will have to play it to find out whether it's fun.
 
-When the game has a world to explore, and people who come back to it, it is still the `@<Adventure Game Grove>` they planted.
+Halfway through the village, June wants to try the fight with a friend. Could they play online this early? The `@Agent` shows her how much they'd have to rebuild and suggests letting two people play on the same screen. June decides to finish the village first.
+
+She borrows the narrator from the trivia channel to read the lines of the guard at the village gate. When the guard asks if she's ready to fight the monster, June wants him to wait for an answer, however long she takes.
+
+She makes that change in the `@<Adventure Game Grove>`. The next morning the narrator on the trivia channel still gives everyone five seconds to guess.
+
+June likes the fight well enough to start on a second village. By the time she and her friend can play together online, the two villages are a small part of the world she's built in that same `@<Adventure Game Grove>`.
 
 ---
 
