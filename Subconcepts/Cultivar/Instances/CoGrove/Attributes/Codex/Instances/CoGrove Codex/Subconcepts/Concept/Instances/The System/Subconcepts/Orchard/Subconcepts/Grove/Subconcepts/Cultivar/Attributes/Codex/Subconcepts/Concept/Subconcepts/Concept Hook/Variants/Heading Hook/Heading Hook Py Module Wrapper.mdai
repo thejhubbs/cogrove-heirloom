@@ -113,7 +113,8 @@ Use `with one_scan():` for a run that reads several hooks from the same files. E
 ```
 one_scan(
 	shared_files=<shared_files>,
-	include_artifacts=<include_artifacts>
+	include_artifacts=<include_artifacts>,
+	system_probe_records=<system_probe_records>
 )
 ```
 
@@ -147,11 +148,43 @@ bool
 
 True
 
+#### system_probe_records
+
+##### Description
+
+Use a completed scan with text for collection, including its selection of `@Artifact`s. Supply this alone when the caller has already read the files.
+
+##### Type
+
+list[dict] | None
+
+##### Default
+
+None
+
 ### Returns
 
 #### Type
 
 Iterator[None]
+
+---
+
+## records
+
+The `@System Probe` records for the current `## one_scan`, including text. Treat the records as read-only. Outside a scan, read the committed files afresh.
+
+### Use
+
+```
+records()
+```
+
+### Returns
+
+#### Type
+
+list[dict]
 
 ---
 

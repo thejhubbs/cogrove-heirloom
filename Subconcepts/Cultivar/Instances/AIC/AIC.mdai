@@ -48,16 +48,20 @@ The `@Coding Agent Harness` and an `@AI Chat` are enough. An `@Agent` started wi
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@CoGrove`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@LangAI`
+### `@Cultivar`s
 
-### `@MachineAI`
+#### `@CoGrove`
 
-### `@Mdai`
+#### `@LangAI`
 
-### `@Py`
+#### `@MachineAI`
 
-### `@StigmergicAI`
+#### `@Mdai`
+
+#### `@Py`
+
+#### `@StigmergicAI`

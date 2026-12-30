@@ -30,14 +30,18 @@ Whoever has access to a `@Machine` decides what reaches it. Each outside service
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@Mdai`
+#### `@AIC`
 
-### `@Py`
+#### `@CoGrove`
 
-### `@Ts`
+#### `@Mdai`
+
+#### `@Py`
+
+#### `@Ts`

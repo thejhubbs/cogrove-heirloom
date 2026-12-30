@@ -10,7 +10,7 @@ Inside it:
 
 ### The `@Cultivar` `@Promise Facet`
 
-At `<Cultivar Name>.mdai`. Its `@Mdai Definition` states the role the `@Cultivar` plays. Its Uses section lists the others it uses as `@Cultivar - Uses` directs.
+At `<Cultivar Name>.mdai`. Its `@Mdai Definition` states the role the `@Cultivar` plays. List the peers the `@Cultivar` uses as `@Cultivar - Uses` directs.
 
 ### The `@Cultivar` `@Charter`
 
@@ -44,6 +44,9 @@ Required. Holds each new `@Codex - Codex-Level Concept` that is specific to this
 ├── [ <Cultivar Name> Charter.mdai | Optional. ]
 ├── [ <Cultivar Name> Digest.mdai | Optional. ]
 ├── [ <Cultivar Name> Router.mdai | Optional. ]
+├── [ <Cultivar Name> Py Module.py | With its wrapper for `@Dependency - Provides a Heading Hook - Manages Dependencies`. ]
+├── [ <Cultivar Name> Py Module Wrapper.mdai ]
+├── [ <Cultivar Name> Py Module Test.py ]
 └── Attributes/
     ├── [ `@Cultivar Brand Filesystem Template` ]
     └── Codex/

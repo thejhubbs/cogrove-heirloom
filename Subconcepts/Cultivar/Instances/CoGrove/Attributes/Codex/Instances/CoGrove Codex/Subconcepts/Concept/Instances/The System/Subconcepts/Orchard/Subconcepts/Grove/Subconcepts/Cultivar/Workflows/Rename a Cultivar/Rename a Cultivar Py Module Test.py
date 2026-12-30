@@ -27,7 +27,7 @@ import version_control_py_module
 # nobody knew where else to put it.
 #
 # A Repair Stall next door mends what the shop sells. It is a `@Cultivar` of
-# its own, and its `@Promise Facet` lists the shop under Uses.
+# its own, and its `@Promise Facet` lists the shop under `@Cultivar - Uses`.
 #
 # Staging, at the foot of this file, lists each file of the two and writes
 # them into a copy of the `@Grove`. The shop is renamed once, in a copy of its
@@ -211,9 +211,10 @@ _STALL: dict[str, str] = {
 		"# Repair Stall\n\nMends what the shop next door sells.\n\n"
 		"---\n"
 		"\n"
-		"## Uses\n"
-		"\n"
-		"### `@Gadget Shop`\n"
+		"## Introduces `@CoGrove` Dependencies\n\n"
+		"`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`\n\n"
+		"### `@Cultivar`s\n\n"
+		"#### `@Gadget Shop`\n"
 	),
 }
 

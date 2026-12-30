@@ -44,6 +44,10 @@ The copy at `.venv/bin/pycli_launcher.py` must match `pycli_launcher.py` from th
 
 `@Install Dependencies - Node Packages` checks the committed `package.json` and `package-lock.json` against `@Dependency - Npm Packages` and the versions installed in `node_modules/`. Even a version allowed by the range can differ from the one chosen in this commit.
 
+### Participating `@Cultivar`s
+
+The report includes the checks each `@Cultivar` supplies under `@Dependency - Provides a Heading Hook - Manages Dependencies`.
+
 ---
 
 ## Provides a `@Heading Hook`

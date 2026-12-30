@@ -63,18 +63,40 @@ things outside the `@Cultivar - Ecosystem` but inside the `@Folder` are the shed
 
 ---
 
-## Uses
+## Manages Dependencies
 
-### `@AIC`
+`@Dependency - Provides a Heading Hook - Manages Dependencies`
 
-### `@LangAI`
+Check that each declared peer belongs to the `@Cultivar - Ecosystem`. The `@CoGrove Gate` also checks each use against those declarations.
 
-### `@MachineAI`
+---
 
-### `@Mdai`
+## Provides a `@Heading Hook`
 
-### `@Py`
+### Introduces `@CoGrove` Dependencies
 
-### `@StigmergicAI`
+On the `@Promise Facet` of each `@Cultivar`, give the H3 `` `@Cultivar`s `` and an H4 holding the `@Concept Reference` of each peer the `@Cultivar` uses. Each peer appears once.
 
-### `@Ts`
+Before checking the `@Cultivar - Ecosystem`, collect the declarations. An unreadable list or an absent peer fails the check and names the file.
+
+---
+
+## Introduces `@CoGrove` Dependencies
+
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
+
+### `@Cultivar`s
+
+#### `@AIC`
+
+#### `@LangAI`
+
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`
+
+#### `@StigmergicAI`
+
+#### `@Ts`

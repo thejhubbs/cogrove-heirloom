@@ -641,7 +641,7 @@ def test_report_guards_every_check(tmp_path: Path, monkeypatch) -> None:
 
 def test_the_grove_still_checks_itself_without_participants(monkeypatch) -> None:
 	collect = heading_hook_py_module.collect
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [] if "Checks Its Requirements" in hook else collect(hook))
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [] if "Checks Its Requirements" in hook or "Manages Dependencies" in hook else collect(hook))
 	report = check_a_grove_py_module.check(environ={})
 	statuses = _statuses(report)
 	assert set(statuses) == {
@@ -676,7 +676,7 @@ def test_each_check_keeps_its_name_and_severity_even_when_it_cannot_run(monkeypa
 		{"concept": "Broken Tool", "answer": "### service (warn on error)"},
 		{"concept": "Working Tool", "answer": "### setup (fail on error)\n\nCheck setup."},
 	]
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections)
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections if "Checks Its Requirements" in hook else [])
 	monkeypatch.setitem(sys.modules, "missing_tool_py_module", None)
 
 	def broken(*, root, environ):
@@ -705,7 +705,7 @@ def test_each_check_keeps_its_name_and_severity_even_when_it_cannot_run(monkeypa
 ])
 def test_a_bad_contribution_cannot_replace_a_check_or_break_the_report(monkeypatch, answer, explanation) -> None:
 	sections = [{"concept": "Example Tool", "answer": answer}]
-	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections)
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: sections if "Checks Its Requirements" in hook else [])
 	module = SimpleNamespace(check_grove=lambda **kwargs: ("unknown", object()))
 	monkeypatch.setitem(sys.modules, "example_tool_py_module", module)
 	monkeypatch.setattr(check_a_grove_py_module, "_guard", lambda *, name, run: {"name": name, "status": "ok", "detail": ""})
@@ -727,6 +727,8 @@ def test_a_failed_check_does_not_hide_the_next_requirement(monkeypatch) -> None:
 		return {"name": name, "status": "fail" if name == "launcher" else "ok", "detail": ""}
 
 	def collect(hook):
+		if "Manages Dependencies" in hook:
+			return []
 		calls.append("collect")
 		return [
 			{"concept": "Service", "answer": "### service (fail on error)"},
@@ -829,6 +831,7 @@ def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) ->
 	assert statuses["commands"] == "fail"
 	assert statuses["ide extensions"] == "warn"
 	assert statuses["ignore files"] == "ok"
+	assert statuses["cultivars"] == "ok"
 	details = {item["name"]: item["detail"] for item in report["checks"]}
 	assert check_a_grove_py_module._pip_install() in details["launcher"]
 	install = check_a_grove_py_module._before_install("install_dependencies_py_script")

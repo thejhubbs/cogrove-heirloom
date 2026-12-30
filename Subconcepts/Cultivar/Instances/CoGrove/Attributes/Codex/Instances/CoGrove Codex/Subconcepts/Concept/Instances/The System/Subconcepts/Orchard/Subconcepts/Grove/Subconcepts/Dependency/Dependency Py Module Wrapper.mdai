@@ -10,6 +10,82 @@ import dependency_py_module
 
 ---
 
+## Inspection
+
+An inspection gives each provider the `@Grove` folder `root`, the process environment `environ` and a shared list of `checks`. Each result gives the check's `name`, `status` and `detail`.
+
+### check
+
+Run one independent check and append its result. The callable returns a pair of strings, a status of `ok`, `warn` or `fail` and a line of detail. A raised exception or an invalid answer takes the severity of `on_error`, the gravest status the check can give.
+
+#### Use
+
+```
+<inspection>.check(
+	<name>,
+	run=<run>,
+	on_error=<on_error>
+)
+```
+
+#### Arguments Table
+
+##### name
+
+###### Positional
+
+###### Required
+
+###### Type
+
+str
+
+##### run
+
+###### Required
+
+###### Type
+
+Callable[[], tuple[str, str]]
+
+##### on_error
+
+###### Type
+
+str
+
+###### Default
+
+"fail"
+
+---
+
+## inspect_providers
+
+Run `@Dependency - Provides a Heading Hook - Manages Dependencies` in the current scan. Any provider that cannot answer adds a failure alongside the checks that ran.
+
+### Use
+
+```
+inspect_providers(
+	<request>
+)
+```
+
+### Arguments Table
+
+#### request
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Inspection
+
+---
+
 ## DEPENDS_ON
 
 The `@Concept Reference` of `@Dependency - Provides a Heading Hook - Depends On`.

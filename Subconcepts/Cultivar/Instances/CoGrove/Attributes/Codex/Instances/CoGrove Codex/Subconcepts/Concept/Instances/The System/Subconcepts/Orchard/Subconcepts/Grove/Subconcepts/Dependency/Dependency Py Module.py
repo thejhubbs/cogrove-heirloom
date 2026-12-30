@@ -1,6 +1,6 @@
 import re
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import py_bootstrap
@@ -8,6 +8,42 @@ import py_bootstrap
 import heading_hook_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode
+
+
+_MANAGES = "`@Dependency - Provides a Heading Hook - Manages Dependencies`"
+
+
+@dataclass(kw_only=True)
+class Inspection:
+	root: Path
+	environ: Mapping[str, str]
+	checks: list[dict] = field(default_factory=list)
+
+	def check(self, name: str, *, run: Callable[[], tuple[str, str]], on_error: str = "fail") -> None:
+		if not name.strip() or any(item["name"] == name for item in self.checks):
+			raise ValueError(f"Empty or duplicate check name {name!r}")
+		if on_error not in ("fail", "warn"):
+			raise ValueError(f"Invalid severity {on_error!r} for {name}")
+		try:
+			status, detail = run()
+			if status not in ("ok", "warn", on_error) or not isinstance(detail, str):
+				raise ValueError(f"{name} returned an invalid status or detail")
+		except Exception as exc:
+			status, detail = on_error, f"{type(exc).__name__}: {exc}"
+		self.checks.append({"name": name, "status": status, "detail": detail})
+
+
+def inspect_providers(request: Inspection) -> None:
+	def respond(section, _):
+		heading_hook_py_module.consumer_module(section).manage_dependencies(request)
+		return []
+
+	def failure(response):
+		who = response.section["concept"] if response.section else "dependency"
+		return {"name": f"{who} requirements", "status": "fail", "detail": response.error}
+
+	hook = heading_hook_py_module.Hook(reference=_MANAGES, respond=respond, on_error="fail")
+	request.checks.extend(hook.gather(report_error=failure))
 
 
 DEPENDS_ON = "`@Dependency - Provides a Heading Hook - Depends On`"

@@ -1,6 +1,6 @@
 # Dependency
 
-What a file asks a `@Grove` to install and keep working for as long as the file is there.
+What a file needs a `@Cultivar` to supply and keep working while the file is present.
 
 ---
 
@@ -13,6 +13,14 @@ Where several files declare the same requirement, `@Check a Grove` gives every d
 ---
 
 ## Provides a `@Heading Hook`
+
+### Manages Dependencies
+
+Each `@Cultivar` that manages requirements answers on its `@Promise Facet`. Say what the `@Cultivar` checks there. On the same file provide a `@Heading Hook` named `Introduces <Name> Dependencies` for the files that need something from it.
+
+During inspection `@Dependency` calls `manage_dependencies(request)` on each answering `@Py Module`. The `@Cultivar` collects its own requests and reports each result through `@Dependency Py Module Wrapper - Inspection - check`. Each check keeps a distinct name across releases so `@Sync Heirloom` can recognize a new finding.
+
+A failed collection or response fails the inspection. Each independent check still runs. Inspection works before installation and leaves the copy untouched.
 
 ### Depends On
 

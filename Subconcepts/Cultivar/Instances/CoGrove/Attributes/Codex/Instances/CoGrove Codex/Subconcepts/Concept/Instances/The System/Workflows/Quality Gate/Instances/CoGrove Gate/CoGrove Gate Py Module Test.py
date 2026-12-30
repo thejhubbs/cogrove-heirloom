@@ -1,6 +1,8 @@
 from pathlib import Path
 
 import cogrove_gate_py_module
+import cogrove_py_module
+import heading_hook_py_module
 import py_lib_py_module
 import quality_gate_py_module
 
@@ -12,11 +14,20 @@ def _write(path: Path, *, text: str) -> str:
 
 
 def _cultivar(root: Path, *, cultivar: str, depends: list[str]) -> dict:
-	lines = [f"# {cultivar}", "", "---", "", "## Uses", ""]
-	lines += [f"### `@{name}`\n" for name in depends]
+	lines = [f"# {cultivar}", "", "---", ""]
+	if cultivar == "CoGrove":
+		lines.extend(["## Provides a `@Heading Hook`", "", "### Introduces `@CoGrove` Dependencies", ""])
+	elif depends:
+		lines.extend([
+			"## Introduces `@CoGrove` Dependencies", "",
+			"`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`", "",
+			"### `@Cultivar`s", "",
+		])
+		lines += [f"#### `@{name}`\n" for name in [*depends, "CoGrove"]]
 	path = _write(root / f"{cultivar}/{cultivar}.mdai", text="\n".join(lines))
 	return {
 		"cultivar": cultivar,
+		"concept": cultivar,
 		"path": path,
 		"text": "\n".join(lines),
 		"facet": "promise_facet",
@@ -40,6 +51,7 @@ def _file(
 	path = _write(root / f"{cultivar}/{name}", text=text)
 	return {
 		"cultivar": cultivar,
+		"concept": cultivar,
 		"path": path,
 		"text": text,
 		"facet": facet,
@@ -50,6 +62,8 @@ def _file(
 
 def _store(root: Path) -> list[dict]:
 	return [
+		_cultivar(root, cultivar="CoGrove", depends=[]),
+		_cultivar(root, cultivar="Store", depends=[]),
 		_cultivar(root, cultivar="App", depends=["Base"]),
 		_cultivar(root, cultivar="Base", depends=["Store"]),
 		_file(root, cultivar="Store", name="Store Shelf.mdai", text="# Store Shelf\n"),
@@ -69,7 +83,7 @@ def test_a_concept_reference_counts_and_nothing_links_through(tmp_path: Path) ->
 	assert [(finding.path, finding.start_line, finding.code) for finding in findings] == [
 		(system_probe_records[-1]["path"], 3, "undeclared-use")
 	]
-	assert findings[0].message == "App uses Store via `@Store Shelf`; declare `@Store` under Uses on the `@Promise Facet` of App"
+	assert findings[0].message == "App uses Store via `@Store Shelf`; declare `@Store` under Introduces CoGrove Dependencies / Cultivars on the `@Promise Facet` of App"
 
 
 def test_an_application_link_leaves_each_cultivars_uses_with_that_cultivar(tmp_path: Path) -> None:
@@ -97,7 +111,10 @@ def test_only_the_cultivar_promise_facet_declares_its_peers(tmp_path: Path) -> N
 			"parent_concept": parent,
 			"concept_kind": kind,
 		})
-	assert cogrove_gate_py_module._declarations(records) == {"Base": {"Store"}, "App": {"Base"}}
+	with heading_hook_py_module.one_scan(system_probe_records=records):
+		declared, problems = cogrove_py_module.declared_peers()
+	assert not problems
+	assert declared == {"Base": {"Store", "CoGrove"}, "App": {"Base", "CoGrove"}, "CoGrove": set(), "Store": set()}
 
 
 def test_a_programmatic_name_counts(tmp_path: Path) -> None:

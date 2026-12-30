@@ -12,7 +12,7 @@ import check_a_grove_py_module
 
 ## check
 
-Run the checks below and those collected through `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`. Return `root`, `checks` and `ok`. Each entry in `checks` gives `name`, `status` and `detail`. A status of `fail` makes `ok` false. A status of `ok` or `warn` leaves it alone.
+Run the checks below, those collected through `@Dependency - Provides a Heading Hook - Manages Dependencies` and those collected through `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`. Return `root`, `checks` and `ok`. Each entry in `checks` gives `name`, `status` and `detail`. A status of `fail` makes `ok` false. A status of `ok` or `warn` leaves it alone.
 
 ### Use
 

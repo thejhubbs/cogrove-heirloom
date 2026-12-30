@@ -439,6 +439,20 @@ def test_a_hook_takes_the_private_name_and_text_from_one_commit(library: Path, t
 	assert _answer(sections, concept="Visitors").endswith("noon.")
 
 
+def test_a_completed_scan_supplies_both_hooks_and_their_readers(library: Path) -> None:
+	with heading_hook_py_module.one_scan():
+		records = [r for r in heading_hook_py_module.records() if r["path"] != _promise_facet(_MAP_ROOM)]
+		assert heading_hook_py_module.collect(_HOLIDAY)
+		with heading_hook_py_module.one_scan(system_probe_records=records):
+			assert heading_hook_py_module.records() is records
+			assert not heading_hook_py_module.collect(_HOLIDAY)
+		assert heading_hook_py_module.collect(_HOLIDAY)
+	with pytest.raises(ValueError, match="completed scan"), heading_hook_py_module.one_scan(
+		system_probe_records=records, shared_files={},
+	):
+		pass
+
+
 def test_a_response_uses_the_version_selected_for_collection(library: Path, test_grove: Path) -> None:
 	book = test_grove / _GUEST_BOOK
 	_write(book, text=_GUEST_BOOK_TEXT)

@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from functools import cache, partial
+from functools import cache, cached_property, partial
 from pathlib import Path
 from types import ModuleType
 from typing import Literal
@@ -78,26 +78,39 @@ def _answer(mdai_heading_node: MdaiHeadingNode) -> str:
 	return "\n".join(lines[first + 1:]).strip()
 
 
-def _read_files(
+@dataclass
+class _Scan:
+	records: list[dict]
+
+	@cached_property
+	def files(self) -> list[tuple[str, str, str]]:
+		selected = system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX], system_probe_records=self.records)
+		files = []
+		for record in selected["system_probe_records"]:
+			# An unclassified file has no known `@Concept Hook - Consumer`.
+			if record["concept"] is None:
+				continue
+			if record["text"] is None:
+				raise RuntimeError(record["structural_error"] or f"Cannot read {record['path']}")
+			files.append((record["concept"], record["path"], record["text"]))
+		return files
+
+
+def _scan(
 	_root: Path, *, shared_files: dict[str, bytes] | None = None, include_artifacts: bool = True,
-) -> list[tuple[str, str, str]]:
-	sources = (
-		artifact_history_py_module.records(include_text=True)
-		if shared_files is None
-		else system_probe_py_module.scan_system_probe_records(
-			files=shared_files, artifacts=None if include_artifacts else {}, include_text=True,
-		)
-	)
-	records = system_probe_py_module.probe_system(filetype=[MDAI_SUFFIX], system_probe_records=sources)
-	files = []
-	for record in records["system_probe_records"]:
-		# An unclassified file has no known `@Concept Hook - Consumer`.
-		if record["concept"] is None:
-			continue
-		if record["text"] is None:
-			raise RuntimeError(record["structural_error"] or f"Cannot read {record['path']}")
-		files.append((record["concept"], record["path"], record["text"]))
-	return files
+	system_probe_records: list[dict] | None = None,
+) -> _Scan:
+	if system_probe_records is not None:
+		return _Scan(system_probe_records)
+	if shared_files is None:
+		return _Scan(artifact_history_py_module.records(include_text=True))
+	return _Scan(system_probe_py_module.scan_system_probe_records(
+		files=shared_files, artifacts=None if include_artifacts else {}, include_text=True,
+	))
+
+
+def records() -> list[dict]:
+	return _read.get()(py_bootstrap.GROVE_FOLDER_ROOT).records
 
 
 def _shared_promise_facets(provider: str, *, commit: str, root: Path | None) -> list[tuple[str, str, str]]:
@@ -118,16 +131,21 @@ def _shared_promise_facets(provider: str, *, commit: str, root: Path | None) -> 
 
 # One install or check reads several hooks. Share its view of the files only
 # within that call, so the next check sees the next commit in each `@Grove`.
-_read: ContextVar[Callable[[Path], list[tuple[str, str, str]]]] = ContextVar("read", default=_read_files)
+_read: ContextVar[Callable[[Path], _Scan]] = ContextVar("read", default=_scan)
 
 
 @contextmanager
-def one_scan(*, shared_files: dict[str, bytes] | None = None, include_artifacts: bool = True) -> Iterator[None]:
+def one_scan(
+	*, shared_files: dict[str, bytes] | None = None, include_artifacts: bool = True,
+	system_probe_records: list[dict] | None = None,
+) -> Iterator[None]:
+	if system_probe_records is not None and (shared_files is not None or not include_artifacts):
+		raise ValueError("Supply either a completed scan or the files to scan")
 	if not include_artifacts and shared_files is None:
 		shared_files = py_lib_py_module.CommittedFiles().read_all()
 	with artifact_history_py_module.one_snapshot():
-		read = _read_files if shared_files is None else partial(
-			_read_files, shared_files=shared_files, include_artifacts=include_artifacts,
+		read = partial(
+			_scan, shared_files=shared_files, include_artifacts=include_artifacts, system_probe_records=system_probe_records,
 		)
 		token = _read.set(cache(read))
 		try:
@@ -141,7 +159,7 @@ def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None, r
 	mention = f"@{hook[0]}"
 	sections: list[dict] = []
 	files = (
-		_read.get()(py_bootstrap.GROVE_FOLDER_ROOT)
+		_read.get()(py_bootstrap.GROVE_FOLDER_ROOT).files
 		if shared_promise_facets_at is None
 		else _shared_promise_facets(hook[0], commit=shared_promise_facets_at, root=root)
 	)

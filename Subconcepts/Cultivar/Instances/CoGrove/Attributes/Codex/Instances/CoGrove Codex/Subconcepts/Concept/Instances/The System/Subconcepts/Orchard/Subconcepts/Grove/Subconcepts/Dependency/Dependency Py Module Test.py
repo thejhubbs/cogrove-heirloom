@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -28,6 +29,39 @@ def test_an_install_in_another_folder_cannot_read_the_choices_here(tmp_path: Pat
 # ---------------------------------------------------------------------------
 # Public Unit Tests
 # ---------------------------------------------------------------------------
+
+def test_one_consumer_can_report_several_checks_even_if_another_breaks(monkeypatch):
+	env = {"DISPLAY": "editor"}
+	request = dependency.Inspection(root=py_bootstrap.GROVE_FOLDER_ROOT, environ=env)
+
+	def reader(inspection):
+		assert inspection.environ is env
+		inspection.check("editor", run=lambda: ("fail", "too severe"), on_error="warn")
+		inspection.check("tools", run=lambda: ("ok", "ready"))
+
+	def broken(inspection):
+		inspection.check("service", run=lambda: ("warn", "offline"))
+		raise ValueError("unavailable")
+
+	responders = {"Store": broken, "Reader": reader}
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [{"concept": key} for key in responders])
+	monkeypatch.setattr(heading_hook_py_module, "consumer_module", lambda section: SimpleNamespace(
+		manage_dependencies=responders[section["concept"]],
+	))
+	dependency.inspect_providers(request)
+	assert [(row["name"], row["status"]) for row in request.checks] == [
+		("service", "warn"), ("editor", "warn"), ("tools", "ok"), ("Store requirements", "fail"),
+	]
+	assert request.checks[-1]["detail"] == "unavailable"
+
+
+def test_checks_cannot_replace_each_other():
+	request = dependency.Inspection(root=py_bootstrap.GROVE_FOLDER_ROOT, environ={})
+	request.check("tools", run=lambda: ("ok", "ready"))
+	with pytest.raises(ValueError, match="duplicate"):
+		request.check("tools", run=lambda: ("ok", "also ready"))
+	assert len(request.checks) == 1
+
 
 def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch) -> None:
 	_answers(monkeypatch, answers=[

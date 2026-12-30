@@ -42,28 +42,32 @@ Once a discovery has become part of how the `@Grove` works, the next reader bene
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@DaySteward`
+#### `@AIC`
 
-### `@GroveCron`
+#### `@CoGrove`
 
-### `@GroveDb`
+#### `@DaySteward`
 
-### `@GroveHost`
+#### `@GroveCron`
 
-### `@LangAI`
+#### `@GroveDb`
 
-### `@MachineAI`
+#### `@GroveHost`
 
-### `@Mdai`
+#### `@LangAI`
 
-### `@Py`
+#### `@MachineAI`
 
-### `@Ts`
+#### `@Mdai`
 
-### `@Web Builder`
+#### `@Py`
+
+#### `@Ts`
+
+#### `@Web Builder`

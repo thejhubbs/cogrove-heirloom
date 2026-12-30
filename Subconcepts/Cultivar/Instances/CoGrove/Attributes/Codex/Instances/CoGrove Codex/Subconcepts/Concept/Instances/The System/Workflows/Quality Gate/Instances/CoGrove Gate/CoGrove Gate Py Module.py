@@ -1,38 +1,14 @@
 import re
 from pathlib import Path
 
+import cogrove_py_module
 import concept_reference_py_module
+import heading_hook_py_module
 import mdai_file_py_module
 import py_lib_py_module
 import quality_gate_py_module
 
 _READ_SUFFIXES = frozenset({".mdai", *concept_reference_py_module.CODE_CONCEPT_REFERENCE_SUFFIXES})
-
-
-def _declared(doc: mdai_file_py_module.MdaiFile) -> set[str]:
-	mdai_body_section = doc.get_mdai_heading("Uses", required=False)
-	if mdai_body_section is None:
-		return set()
-	names: set[str] = set()
-	for child in mdai_body_section.mdai_headings:
-		match = concept_reference_py_module.CONCEPT_REFERENCE_RE.search(child.mdai_heading)
-		if match:
-			names.add(concept_reference_py_module.split_stem_mdai_heading(match.group(1))[0])
-	return names
-
-
-def _declarations(system_probe_records: list[dict]) -> dict[str, set[str]]:
-	declared: dict[str, set[str]] = {}
-	for system_probe_record in system_probe_records:
-		if (
-			system_probe_record.get("facet") != "promise_facet"
-			or system_probe_record.get("parent_concept") != "Cultivar"
-			or system_probe_record.get("concept_kind") != "instance"
-		):
-			continue
-		doc = mdai_file_py_module.MdaiFile.from_text(system_probe_record["text"])
-		declared[system_probe_record["cultivar"]] = _declared(doc)
-	return declared
 
 
 def _stem_owners(system_probe_records: list[dict]) -> dict[str, set[str]]:
@@ -119,12 +95,18 @@ def _silences_concept_references(rel: str, *, text: str | None) -> bool:
 
 
 def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_module.Finding]:
-	declared = _declarations(system_probe_records)
+	with heading_hook_py_module.one_scan(system_probe_records=system_probe_records):
+		declared, problems = cogrove_py_module.declared_peers()
 	owners = _stem_owners(system_probe_records)
 	names = _programmatic_names(system_probe_records)
 	name_re = _name_pattern(names)
 	facet_cultivars = _facet_cultivars(system_probe_records)
-	findings: list[quality_gate_py_module.Finding] = []
+	findings = [
+		quality_gate_py_module.Finding(
+			path=path, start_line=line, end_line=line, code="cultivar-declaration", message=message,
+		)
+		for path, line, message in problems
+	]
 	for system_probe_record in system_probe_records:
 		cultivar = system_probe_record.get("cultivar")
 		rel = system_probe_record["path"]
@@ -149,7 +131,7 @@ def _use_findings(system_probe_records: list[dict]) -> list[quality_gate_py_modu
 						start_line=line,
 						end_line=line,
 						code="undeclared-use",
-						message=f"{cultivar} uses {peer} via {via}; declare `@{peer}` under Uses on the `@Promise Facet` of {cultivar}",
+						message=f"{cultivar} uses {peer} via {via}; declare `@{peer}` under Introduces CoGrove Dependencies / Cultivars on the `@Promise Facet` of {cultivar}",
 					)
 				)
 	return findings

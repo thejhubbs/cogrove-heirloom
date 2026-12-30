@@ -26,16 +26,20 @@ For the same commit and `@Artifact` snapshot, the `@IDE` shows the verdict an `@
 
 ---
 
-## Uses
+## Introduces `@CoGrove` Dependencies
 
-### `@AIC`
+`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`
 
-### `@CoGrove`
+### `@Cultivar`s
 
-### `@LangAI`
+#### `@AIC`
 
-### `@MachineAI`
+#### `@CoGrove`
 
-### `@Mdai`
+#### `@LangAI`
 
-### `@Py`
+#### `@MachineAI`
+
+#### `@Mdai`
+
+#### `@Py`

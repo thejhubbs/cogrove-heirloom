@@ -46,7 +46,7 @@ Under `@Cultivar - Uses`, the link itself counts as use. Someone taking a `@Cult
 
 #### My Theory
 
-“Having to change `@AIC - Uses` to record a refusal of `@GroveCron`” happens because “A `@Cultivar` declares each peer its checked files link to” is misguided. The main offending `@Concept` is `@Cultivar - Uses`.
+“Having to change `@AIC - Introduces CoGrove Dependencies - Cultivars` to record a refusal of `@GroveCron`” happens because “A `@Cultivar` declares each peer its checked files link to” is misguided. The main offending `@Concept` is `@Cultivar - Uses`.
 
 If “A `@Cultivar` declares each peer its shared files link to, and a link made only by an `@Artifact` counts as use by that `@Artifact` wherever it is present” were true, the absurdity would no longer happen.
 
@@ -54,9 +54,9 @@ If “A `@Cultivar` declares each peer its shared files link to, and a link made
 
 Moderate. In a trial with copies of `@User Profile Artifact`, “Leave `@GroveCron` off” and “Turn `@GroveCron` on” drew the same finding. “Leave scheduled work off even though enabled schedules are waiting” drew none.
 
-The link needs a destination wherever the answer goes. Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration in `@AIC - Uses` without the only link that called for it. `@Dependency - The Bar` already ties a requirement to the presence of the file that asks for it.
+The link needs a destination wherever the answer goes. Under `@Artifact History - Where It Lives`, someone who clones the `@Grove` alone gets the declaration in `@AIC - Introduces CoGrove Dependencies - Cultivars` without the only link that called for it. `@Dependency - The Bar` already ties a requirement to the presence of the file that asks for it.
 
-A harder case is `@DaySteward Cultivar Source - Uses`. The sync needs the peer’s instructions, and the source `@Artifact` naming the peer calls for a shared declaration. Yet `@GroveHost Program File Template` keeps a service chosen in an `@Artifact` out of `@GroveHost - Uses` even though `@GroveHost` runs the service. How would someone removing a peer find every setting that still needs it?
+A harder case is `@DaySteward Cultivar Source - Uses`. The sync needs the peer’s instructions, and the source `@Artifact` naming the peer calls for a shared declaration. Yet `@GroveHost Program File Template` keeps a service chosen in an `@Artifact` out of `@GroveHost - Introduces CoGrove Dependencies - Cultivars` even though `@GroveHost` runs the service. How would someone removing a peer find every setting that still needs it?
 
 ---
 
