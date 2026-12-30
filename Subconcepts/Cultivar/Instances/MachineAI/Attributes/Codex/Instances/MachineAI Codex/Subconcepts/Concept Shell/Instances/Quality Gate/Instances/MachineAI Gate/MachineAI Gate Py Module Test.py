@@ -1,5 +1,8 @@
 from pathlib import Path
 
+import pytest
+
+import command_py_module
 import dependency_py_module
 import machineai_gate_py_module
 import machineai_py_module
@@ -41,19 +44,18 @@ def test_the_gate_checks_the_commit_even_when_a_draft_fixes_both_files(test_grov
 	assert all(finding.code == "ignore-file-stale" for finding in findings)
 
 
-def test_a_bad_minimum_is_reported_without_using_the_command(test_grove: Path, monkeypatch) -> None:
-	import command_py_module
-
+@pytest.mark.parametrize("body", ["unknown", "On `@Caddyfile`"])
+def test_a_bad_request_is_reported_without_using_the_command(test_grove: Path, monkeypatch, body: str) -> None:
 	_, check = machineai_gate_py_module.checks()
 	assert check.tier == "fast" and not check.packages
 	path = next(test_grove.rglob("GroveHost Machine Entry Point.mdai"))
 	before, heading, answer = path.read_text().partition("## Introduces `@MachineAI` Dependencies")
-	path.write_text(before + heading + answer.replace(">=2.8", "unknown"))
+	path.write_text(before + heading + answer.replace(">=2.8", body))
 	rel = path.relative_to(test_grove).as_posix()
-	version_control_py_module.commit_paths([rel], message="Break the Caddy minimum")
+	version_control_py_module.commit_paths([rel], message="Break the request for Caddy")
 	monkeypatch.setattr(command_py_module, "_machine_path", lambda _: 1 / 0)
 	with quality_gate_py_module.checked_files() as files:
 		finding, = check.run(files)
 	assert finding.path == rel and finding.start_line == before.count("\n") + 1
 	assert finding.code == "command-declaration"
-	assert "declares caddy" in finding.message and "unknown" in finding.message
+	assert "declares caddy" in finding.message and body.removeprefix("On ") in finding.message

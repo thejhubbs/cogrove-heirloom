@@ -129,7 +129,7 @@ At `9931e584`, `@Dependency Py Module` recognized five kinds of requirement by n
 
 `@Install What Arrived` calls `@Operating System`, `@GroveDb Arrival` and `@GroveHost Arrival` through the same hook, then checks the result. The extra steps on arrival already show how ownership can work. `@CoGrove` can ask `@GroveDb` to bring a database up to date without learning how to migrate a table.
 
-`@Py CLI - Before Installation` needs Git and Python to read and run the committed code. `@Cultivar - Cycles` allows two peers to use each other. Order follows the work. `@Install What Arrived` first runs the answers that prepare declarations, then installs the dependencies, then runs the other answers. `@Install Dependencies - While Packages Are in Use` still controls replacement of both package sets.
+`@Py CLI - Before Installation` needs Git and Python to read and run the committed code. `@Cultivar - Cycles` allows two peers to use each other. Order follows the work. `@Install What Arrived` installs the dependencies first, since the steps each `@Concept` contributes can need them. `@Install Dependencies - While Packages Are in Use` still controls replacement of both package sets.
 
 ---
 
@@ -161,7 +161,7 @@ A `@Landing` needs packages for its `@Quality Gate`. Preparing that test gives n
 
 ### Prep thread 8 · The machine's requirements
 
-With the old `@Mac OS File Template` filed on a simulated Mac, the installer rejected the earlier heading. That held back the step that could update it. At `b90db636`, `@Operating System - Runs When Work Arrives` prepares the files first. The same update refreshed the old declaration, installed Python and npm packages and asked for `terminal-notifier`. A repeat left the requirements alone. The trial used a stand-in for database and service work.
+Only a Mac needs `terminal-notifier`. `@Operating System Notification` is what uses it, so the request sits there and names `@Mac OS`. `@MachineAI` asks for the program on a Mac and leaves every other `@Machine` alone. At `b90db636` the same result took a private file per `@Operating System`, written before the packages on every arrival.
 
 ---
 

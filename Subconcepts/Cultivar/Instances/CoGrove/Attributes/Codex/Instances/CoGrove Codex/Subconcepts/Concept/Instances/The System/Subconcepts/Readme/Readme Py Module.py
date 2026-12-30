@@ -44,7 +44,8 @@ def _plant_one(plant: str) -> str:
 	commands = []
 	for command in declared_commands:
 		version = " >= " + ".".join(map(str, command.floor)) if command.floor else ""
-		commands.append(link(f"`{command.name}{version}`", path=command.paths[0]))
+		where = " on " + " and ".join(linked(f"`@{system}`") for system in command.systems) if command.systems else ""
+		commands.append(link(f"`{command.name}{version}`", path=command.paths[0]) + where)
 	extensions = [link(f"`{name}`", path=paths[0]) for name, paths in declared_extensions.items()]
 	parts = []
 	for section in sections:

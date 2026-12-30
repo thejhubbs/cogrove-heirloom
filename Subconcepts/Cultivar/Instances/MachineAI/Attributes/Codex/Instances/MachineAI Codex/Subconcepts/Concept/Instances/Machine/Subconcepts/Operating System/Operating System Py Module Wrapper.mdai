@@ -110,7 +110,7 @@ str
 
 ## detected_systems
 
-The name from `## this_system` followed by each parent in turn. The process checks this `@Machine` against the detection tests in the last commit without opening `@Artifact History`.
+The name from `## this_system` followed by each parent in turn. The process checks this `@Machine` against the detection tests in the last commit.
 
 ### Use
 
@@ -264,43 +264,3 @@ str
 #### Type
 
 tuple[list[SystemRecord], list[str]]
-
----
-
-## file_artifacts
-
-Use the declarations and templates in the last commit to file each detected `@Operating System` and stub each other member of `@Operating System - Support`. Return `detected`, most specific first, and `written`, each `@Grove - Path` changed. A second call with the same files and detection writes nothing. A `@Work Grove` can resume with the copies it wrote while keeping its original snapshot.
-
-### Use
-
-```
-file_artifacts()
-```
-
-### Returns
-
-#### Type
-
-dict
-
-### Raises
-
-`OperatingSystemError` for an unsupported or uncertain system or a malformed template. An uncommitted change to the destination blocks the write. A failure to commit the `@Operating System - Machine Requirements` stops the run and names the files to retry.
-
----
-
-## install
-
-Run `## file_artifacts` when work arrives. Return one `@Install What Arrived Py Module Wrapper - step` with the result, in state `done` where files changed and `not_needed` otherwise.
-
-### Use
-
-```
-install()
-```
-
-### Returns
-
-#### Type
-
-list[dict]

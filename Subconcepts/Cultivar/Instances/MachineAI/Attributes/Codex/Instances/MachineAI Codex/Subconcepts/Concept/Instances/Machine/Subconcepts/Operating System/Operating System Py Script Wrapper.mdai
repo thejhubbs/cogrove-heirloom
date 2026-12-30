@@ -1,6 +1,6 @@
 # Operating System Py Script Wrapper
 
-File the requirements for this `@Operating System`, or use `--detect` to identify it without changing them.
+Name the `@Operating System` of this `@Machine` and each of its parents.
 
 ---
 
@@ -8,43 +8,18 @@ File the requirements for this `@Operating System`, or use `--detect` to identif
 
 ```
 pycli operating_system_py_script
-	[--detect]
 ```
-
----
-
-## Arguments Table
-
-### detect
-
-#### Description
-
-Report this `@Operating System` and its parents without reading or writing `@Artifact History`.
-
-#### Type
-
-bool
 
 ---
 
 ## Returns
 
-With `--detect`, exit 0 gives `{"detected": ["WSL OS", "Ubuntu OS", "Unix OS"]}` on `@WSL OS`. The most specific match comes first, followed by each parent in turn.
+Exit 0 gives `{"detected": ["WSL OS", "Ubuntu OS", "Unix OS"]}` on `@WSL OS`. The most specific match comes first, followed by each parent in turn.
 
-With no arguments, exit 0 gives `detected` and `written` from `@Operating System Py Module Wrapper - file_artifacts`.
-
-Exit 1 gives `{"error": "<message>"}` if no single most specific match can be found or the requested work fails.
-
----
-
-## Detection Invocation
-
-```
-pycli operating_system_py_script --detect
-```
+Exit 1 gives `{"error": "<message>"}` if no single most specific match can be found.
 
 ---
 
 ## Before Installation
 
-Use `grove_from_commit operating_system_py_script` from `@Py CLI - Before Installation`. Add `--detect` for detection alone.
+Use `grove_from_commit operating_system_py_script` from `@Py CLI - Before Installation`.

@@ -48,9 +48,11 @@ On the file that needs them, give an H3 for each of `@MachineAI - Commands`, `@M
 
 ## `@Command`s
 
-Name the program as typed on the `@Command - Line`. Give the lowest version as `>=22.12` or leave the body empty for any version. The highest minimum holds across all files. `@Install Dependencies - Floors` writes it where the tool reads it. Each `@Operating System` identifies the `@Command - Package` under `@Operating System - Package Manager - Packages`.
+Name the program as typed on the `@Command - Line`. Give the lowest version as `>=22.12` or leave it out for any version. When a single `@Operating System` needs the program, add a line such as “On `@Mac OS`”. The program is then required on that system and each `@Variant` of it. A file that names no system asks for the program on every `@Machine`.
 
-Check the program on the machine outside the local environment. Give each declaring path for a missing or outdated program. An unreadable minimum leaves the other programs available to check. Report the bad file and withhold a verdict on that program until all its minimums can be read.
+The highest minimum holds across all files. `@Install Dependencies - Floors` writes it where the tool reads it. Each `@Operating System` identifies the `@Command - Package` under `@Operating System - Package Manager - Packages`.
+
+Check the program on the machine outside the local environment. Give each declaring path for a missing or outdated program. An unreadable request leaves the other programs available to check. Report the bad file and withhold a verdict on that program until all its requests can be read.
 
 ---
 

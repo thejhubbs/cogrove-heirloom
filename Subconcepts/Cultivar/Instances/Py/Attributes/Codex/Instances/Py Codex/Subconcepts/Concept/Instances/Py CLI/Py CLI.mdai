@@ -24,7 +24,6 @@ grove_from_commit() {
 Each call chooses the current commit once. `@Git` supplies `pycli_launcher.py` at that id. The first line `# Grove Python launcher 1` identifies a launcher that understands `--from-clone`. Stop before running an older launcher. It could open the saved entry. `-I` starts Python without the working folder or an inherited `PYTHONPATH` on its import path. The launcher takes the same id into `## Grove Resolution`. Only this direct invocation accepts `--from-clone`.
 
 ```bash
-grove_from_commit operating_system_py_script
 grove_from_commit install_dependencies_py_script --check
 grove_from_commit install_dependencies_py_script
 ```
@@ -103,9 +102,9 @@ The launcher reads `py_entry.py` at that commit. The first line `# Grove Python 
 
 The entry makes a separate copy of the regular files of the commit under `.cache/pycli/<run>/<commit>/`. The copy’s `.python-version` sets the minimum version, including the patch when the file names one.
 
-The Python of the `@Machine` runs `operating_system_py_script`, `set_up_an_orchard_py_script`, `install_dependencies_py_script` (including `--check`) and `install_what_arrived_py_script` when called without options or with `--phase before`. These steps can inspect or repair this `@Grove` even when `.venv` is missing or its Python will not start. A launcher that was itself started inside a `.venv` hands them to the Python that environment was made from, so rebuilding it stays safe.
+The Python of the `@Machine` runs `operating_system_py_script`, `set_up_an_orchard_py_script`, `install_dependencies_py_script` (including `--check`) and `install_what_arrived_py_script` when called without options. These steps can inspect or repair this `@Grove` even when `.venv` is missing or its Python will not start. A launcher that was itself started inside a `.venv` hands them to the Python that environment was made from, so rebuilding it stays safe.
 
-Other calls use the working folder’s `.venv/bin/python`. Both `install_what_arrived_py_script --phase after` and `install_what_arrived_py_script --concepts` need the packages that `@Install Dependencies` just installed.
+Other calls use the working folder’s `.venv/bin/python`. `install_what_arrived_py_script --concepts` needs the packages that `@Install Dependencies` just installed.
 
 Running `python py_entry.py` directly opens the saved file and its neighbors. Only the launcher reads the committed entry before any code of the chosen `@Grove` runs.
 

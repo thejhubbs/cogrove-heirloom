@@ -6,7 +6,7 @@ What a file needs a `@Cultivar` to supply and keep working while the file is pre
 
 ## The Bar
 
-Declare what it takes to run the work. What a shared file declares is required of everyone. What an `@Artifact` declares is required wherever that file is present. A stub that `@Stub Artifacts` writes and a fenced example ask for nothing. Listing an outside system under Support does not ask anyone to install it.
+Declare what it takes to run the work. What a shared file declares is required of everyone. A provider can let a request say where it applies, as `@MachineAI - Commands` does for one `@Operating System`. What an `@Artifact` declares is required wherever that file is present. A stub that `@Stub Artifacts` writes and a fenced example ask for nothing. Listing an outside system under Support does not ask anyone to install it.
 
 Where several files declare the same requirement, a finding names the declaring paths. The last removal ends the requirement. Removing the file leaves any account it used alone.
 
@@ -51,7 +51,7 @@ An update can bring a new provider while a local `@Artifact` still names an old 
 | Npm Packages | `@Ts - Npm Packages` |
 | Connectors | `@AIC - Connectors` |
 
-For a harness, change the heading and hook reference and keep the requested programs, extensions and other preferences. Keep a connector's source and account details in place. For generated `@Operating System` files run `pycli operating_system_py_script` on that machine. `@Install What Arrived` does this before installing.
+For a harness, change the heading and hook reference and keep the requested programs, extensions and other preferences. Keep a connector's source and account details in place. Delete each private file named for an `@Operating System`, such as `Mac OS Artifact.mdai`. The shared file that needs the program now asks for it.
 
 Use `@Commit a Writeset` for the files you changed. A setting takes effect under `@Artifact History - When a Change Takes Effect`. In a `@Work Grove`, see `@Artifact History - The Primary Folder Alone` and `@Plant a Work Grove Py Script Wrapper - Arguments Table - refresh-artifacts`. Inspect again. If the update had to stop, retry `pycli install_what_arrived_py_script` without options.
 

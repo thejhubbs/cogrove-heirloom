@@ -18,7 +18,7 @@ Use `@Forge Authentication` to open a hosted repository, `@Forge Repository` to 
 
 ## Which `@Operating System` Runs Here
 
-Use `@Operating System Py Script Wrapper - Detection Invocation` to identify the system and its parents. The same command without `--detect` files the requirements for this `@Machine`.
+Use `@Operating System Py Script` to identify the system and its parents.
 
 ---
 

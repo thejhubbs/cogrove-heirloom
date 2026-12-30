@@ -1,6 +1,6 @@
 # Install What Arrived Py Script Wrapper
 
-Take each step of `@Install What Arrived` in this `@Grove`. The call without options can start before this `@Grove` has a `.venv`. The preparation steps run on the Python of the machine.
+Take each step of `@Install What Arrived` in this `@Grove`. The call without options can start before this `@Grove` has a `.venv`.
 
 ---
 
@@ -9,7 +9,6 @@ Take each step of `@Install What Arrived` in this `@Grove`. The call without opt
 ```
 pycli install_what_arrived_py_script
 	[--concepts]
-	[--phase <phase>]
 ```
 
 ---
@@ -20,25 +19,11 @@ pycli install_what_arrived_py_script
 
 #### Description
 
-Run all steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives` in an already installed copy, as `@Create a Grove` does after moving it.
+Run only the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`, in a copy whose packages are installed.
 
 #### Type
 
 bool
-
-### phase
-
-#### Description
-
-Run only the steps that prepare declarations (`before`) or only the ones that use the installed packages (`after`). The full install runs each in its own call. Leave both options off to install what arrived.
-
-#### Type
-
-str
-
-#### Values
-
-`before`, `after`
 
 ---
 
@@ -47,7 +32,5 @@ str
 JSON, with exit 0 even where a step is left. `ok` is whether none is. `steps` lists each step in the order it was taken, as `step`, `state` and `command_line`, the `@Py CLI - Command - Line` that takes it. `state` is `done`, `not_needed`, `failed` or `held`. A `failed` or `held` step carries `reason`, and a step can carry more of its own. Where a step is left, `reason` at the top gives each one, in order.
 
 Without options it also carries `install_dependencies` and `check`, or null where the step could give no usable report. Read `check.ok` to see whether the requirements are met. `findings` gives each warning and failure from `@Dependency - Inspection`. When the steps finish and a required extension is missing, the top-level `ok` is true and `check.ok` is false. An incomplete inspection fails the step. After clearing the cause of a failed or held step, retry `pycli install_what_arrived_py_script` without options.
-
-Using both options gives exit 1 and an `error`.
 
 In the `@Heirloom`, the full installation also returns `artifacts_wanted` under `@Sync Heirloom - What Arrived - Artifacts Wanted`. If reading the templates fails, the list is empty and `artifacts_error` gives the reason.

@@ -5,6 +5,7 @@ import pytest
 
 import py_bootstrap
 
+import command_py_module
 import dependency_py_module
 import heading_hook_py_module
 import ide_extension_management_py_module as extensions
@@ -37,6 +38,12 @@ def test_an_invalid_extension_names_who_declared_it(tmp_path: Path) -> None:
 def test_this_grove_recommends_the_extension_of_each_gate_and_its_own() -> None:
 	names = set(machineai_py_module.declared_extensions(py_bootstrap.GROVE_FOLDER_ROOT))
 	assert {"charliermarsh.ruff", "dbaeumer.vscode-eslint", "local.cogrove-ide"} <= names
+
+
+# Only macOS shows a banner through another program.
+def test_this_grove_asks_for_the_notifier_on_a_mac_alone() -> None:
+	asked = command_py_module.combined(machineai_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT))
+	assert [command.name for command in asked if command.systems == ("Mac OS",)] == ["terminal-notifier"]
 
 
 # The reader keeps private notes out of the history and still wants to search them.

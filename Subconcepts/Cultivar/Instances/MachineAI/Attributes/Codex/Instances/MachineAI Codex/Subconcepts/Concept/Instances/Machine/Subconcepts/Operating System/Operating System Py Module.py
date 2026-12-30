@@ -5,8 +5,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from platform import freedesktop_os_release, release as platform_release
 
-import artifact_history_py_module
-import install_what_arrived_py_module
 import py_lib_py_module
 from concept_py_module import folder_ancestry
 from concept_reference_py_module import CONCEPT_REFERENCE_RE, is_concept_name_shape
@@ -139,12 +137,8 @@ def this_system() -> str:
 
 
 def detected_systems() -> list[str]:
-	return _detected(system_records())
-
-
-def _detected(records: list[SystemRecord]) -> list[str]:
 	carried, warnings = resolve_systems(
-		records,
+		system_records(),
 		environ=os.environ,
 		platform=sys.platform,
 		release=release_fields(),
@@ -190,69 +184,3 @@ def way_here[Way](ways: Mapping[str, Way | None], *, job: str) -> Way:
 	if folder_ancestry(member.parts)[0] != root:
 		raise OperatingSystemError(f"`@{system}` falls outside the supported family of `@{root}`")
 	return way
-
-
-# ---------------------------------------------------------------------------
-# Requirements for the operating systems detected on this machine
-# ---------------------------------------------------------------------------
-
-def _contents(template: Path, *, source: py_lib_py_module.CommittedFiles, title: str) -> str:
-	body = MdaiFile.from_text(source.read_text(template)).get_mdai_heading("Format").mdai_heading_body_text
-	if not body.startswith("```mdai\n") or not body.endswith("\n```"):
-		raise OperatingSystemError(f"{template} needs one mdai fence under Format")
-	text = body.removeprefix("```mdai\n").removesuffix("```")
-	file = MdaiFile.from_text(text)
-	if file.mdai_file_title != title or not file.mdai_body_sections:
-		raise OperatingSystemError(f"{template} needs the title {title} and a body")
-	return text
-
-
-def file_artifacts() -> dict:
-	with py_lib_py_module.one_commit() as source:
-		family = _supported_root(source)
-		systems = system_records()
-	root = source.root
-	detected = _detected(systems)
-	if detected[-1] != family:
-		raise OperatingSystemError(f"`@{detected[0]}` falls outside the supported family of `@{family}`")
-
-	# Read the templates before changing any file. The others get stubs even
-	# where an earlier checkout still has the declarations of another machine.
-	before = artifact_history_py_module.snapshot(root=root)
-	work = py_lib_py_module.is_work_grove(root=root)
-	changes: dict[str, bytes] = {}
-	for system in systems:
-		name = system.name
-		folder = source.named(f"{name}.mdai").parent
-		if folder_ancestry(folder.parts)[0] != family:
-			continue
-		title = f"{name} Artifact"
-		path = folder / py_lib_py_module.ARTIFACTS_COLLECTOR / title / f"{title}.mdai"
-		template = folder / f"{name} File Template.mdai"
-		if name in detected:
-			text = _contents(template, source=source, title=title)
-		else:
-			text = MdaiFile.create(mdai_file_title=title).render()
-		rel = path.relative_to(root).as_posix()
-		data = text.encode("utf-8")
-		if before.read_bytes(rel) == data:
-			continue
-		# A resumed installation can find the copies it wrote before it
-		# stopped. A work folder keeps the original snapshot throughout.
-		if work and path.is_file() and path.read_bytes() == data:
-			continue
-		changes[rel] = data
-	if changes:
-		artifact_history_py_module.save_changes(
-			changes, message="File operating system requirements for this machine", root=root, expected=before
-		)
-	return {"detected": detected, "written": list(changes)}
-
-
-def install() -> list[dict]:
-	result = file_artifacts()
-	return [install_what_arrived_py_module.step(
-		"operating system", command_line="pycli operating_system_py_script",
-		state=install_what_arrived_py_module.DONE if result["written"] else install_what_arrived_py_module.NOT_NEEDED,
-		**result,
-	)]

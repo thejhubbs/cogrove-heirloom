@@ -1,10 +1,12 @@
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import command_py_module
 import dependency_py_module
+import operating_system_py_module
 
 
 # A shared tool can have several callers with different minimums.
@@ -42,10 +44,65 @@ def test_each_command_is_held_to_its_highest_floor_with_each_file_that_declares_
 	]
 
 
-@pytest.mark.parametrize("minimum", ["22.12", "^22"])
-def test_a_floor_that_is_no_lowest_version_is_refused(minimum: str) -> None:
-	with pytest.raises(ValueError, match="Alpha.mdai declares node with"):
-		command_py_module.combined(_asked("Alpha", commands={"node": minimum}))
+@pytest.mark.parametrize("body", ["22.12", "^22", "Mac OS", "On Mac OS", "On `@Mac OS` >=22", "On `@Mac OS`\n\nOn `@Ubuntu OS`"])
+def test_a_body_that_gives_no_version_or_system_is_refused(body: str) -> None:
+	with pytest.raises(ValueError, match="Alpha.mdai declares node with .* or both in that order"):
+		command_py_module.combined(_asked("Alpha", commands={"node": body}))
+
+
+# The studio rings a bell in its own way on a Mac. Every other machine works without the program.
+def test_a_program_for_one_system_is_missed_only_there(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setenv("PATH", str(tmp_path))
+	requests = _asked("Studio", commands={"bell": ">=2.0\n\nOn `@Mac OS`", "loom": ""})
+	_on(monkeypatch, systems=["WSL OS", "Ubuntu OS", "Unix OS"])
+	status, detail = command_py_module.check_commands(tmp_path, requests=requests)
+	assert status == "fail" and "loom not found" in detail and "bell" not in detail
+	assert command_py_module.check_commands(tmp_path, requests=requests[:1]) == ("ok", "no program is needed here")
+	_on(monkeypatch, systems=["Mac OS", "Unix OS"])
+	status, detail = command_py_module.check_commands(tmp_path, requests=requests)
+	assert "bell not found on PATH (Studio.mdai)" in detail and "loom not found" in detail
+
+
+def test_a_system_brings_in_each_variant_of_it(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setenv("PATH", str(tmp_path))
+	requests = _asked("Studio", commands={"bell": "On `@Ubuntu OS`"})
+	_on(monkeypatch, systems=["WSL OS", "Ubuntu OS", "Unix OS"])
+	assert command_py_module.check_commands(tmp_path, requests=requests)[0] == "fail"
+	_on(monkeypatch, systems=["Unix OS"])
+	assert command_py_module.check_commands(tmp_path, requests=requests)[0] == "ok"
+
+
+# A shared version file holds one minimum for every machine.
+def test_one_file_that_asks_everywhere_outweighs_the_systems_of_the_others() -> None:
+	mac = _asked("Bell", commands={"node": ">=24\nOn `@Mac OS`"})
+	ubuntu = _asked("Lamp", commands={"node": "On `@Ubuntu OS`"})
+	(asked,) = command_py_module.combined(mac + ubuntu)
+	assert (asked.systems, asked.floor) == (("Mac OS", "Ubuntu OS"), (24,))
+	(asked,) = command_py_module.combined(mac + ubuntu + _asked("Desk", commands={"node": ">=22"}))
+	assert (asked.systems, asked.floor) == ((), (24,))
+	assert command_py_module.minimums(mac, names=("node",)) == {"node": (24,)}
+
+
+def test_a_name_that_is_no_system_holds_only_that_program(tmp_path: Path, monkeypatch) -> None:
+	monkeypatch.setenv("PATH", str(tmp_path))
+	_on(monkeypatch, systems=["Mac OS", "Unix OS"])
+	requests = _asked("Studio", commands={"bell": "On `@Grove`", "loom": ""})
+	status, detail = command_py_module.check_commands(tmp_path, requests=requests)
+	assert status == "fail" and "loom not found" in detail
+	assert "Studio.mdai declares bell on `@Grove`, which is no `@Operating System`" in detail
+
+
+def test_an_unknown_machine_holds_only_the_programs_of_one_system(tmp_path: Path, monkeypatch) -> None:
+	def unknown() -> list[str]:
+		raise operating_system_py_module.OperatingSystemError("no system matches")
+
+	monkeypatch.setenv("PATH", str(tmp_path))
+	_on(monkeypatch, systems=[])
+	monkeypatch.setattr(operating_system_py_module, "detected_systems", unknown)
+	requests = _asked("Studio", commands={"bell": "On `@Mac OS`", "loom": ""})
+	status, detail = command_py_module.check_commands(tmp_path, requests=requests)
+	assert status == "fail" and "loom not found" in detail
+	assert "cannot tell whether bell is needed here: no system matches (Studio.mdai)" in detail
 
 
 def test_the_python_command_respects_a_minimum_with_a_patch(tmp_path: Path, monkeypatch) -> None:
@@ -101,7 +158,7 @@ def test_a_version_is_read_from_what_a_command_answers() -> None:
 
 
 def test_commands_fail_on_a_command_missing_or_too_old(tmp_path: Path, monkeypatch) -> None:
-	assert command_py_module.check_commands(tmp_path, requests=[])[1] == "nothing declared under `@MachineAI - Commands`"
+	assert command_py_module.check_commands(tmp_path, requests=[]) == ("ok", "no program is needed here")
 	requests = _asked("Ts", commands={"node": ">=22.12", "npm": ""})
 	monkeypatch.setenv("PATH", str(tmp_path))
 	node = tmp_path / "node"
@@ -136,9 +193,15 @@ def test_commands_are_asked_of_the_machine_not_the_venv(tmp_path: Path, monkeypa
 
 def _asked(concept: str, *, commands: dict[str, str]) -> list[dependency_py_module.Requirement]:
 	return [
-		dependency_py_module.Requirement(name=name, value=minimum, path=f"{concept}.mdai", line=1)
-		for name, minimum in commands.items()
+		dependency_py_module.Requirement(name=name, value=body, path=f"{concept}.mdai", line=1)
+		for name, body in commands.items()
 	]
+
+
+def _on(monkeypatch: pytest.MonkeyPatch, *, systems: list[str]) -> None:
+	records = [SimpleNamespace(name=name) for name in ("Mac OS", "Ubuntu OS", "Unix OS", "WSL OS")]
+	monkeypatch.setattr(operating_system_py_module, "system_records", lambda: records)
+	monkeypatch.setattr(operating_system_py_module, "detected_systems", lambda: systems)
 
 
 def _npm_answering(folder: Path, *, exit_code: int, said: str = "{}") -> None:

@@ -1,6 +1,5 @@
 import importlib
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -8,13 +7,8 @@ import pytest
 
 import py_bootstrap  # noqa: F401
 
-import artifact_history_py_module
-import heading_hook_py_module
-import install_what_arrived_py_module
-import machineai_py_module
 import operating_system_py_module
 import operating_system_py_script
-import py_lib_py_module
 import version_control_py_module
 from concept_py_module import Concept
 from mdai_file_py_module import MdaiFile
@@ -229,16 +223,11 @@ def test_a_process_is_on_the_most_specific_system_that_matches(
 	("linux", "microsoft-standard-WSL2", {"ID": "ubuntu"}, ["WSL OS", "Ubuntu OS", "Unix OS"]),
 	("win32", "11", {}, ["Windows OS"]),
 ])
-def test_detection_needs_no_machine_requirements(
+def test_an_agent_learns_the_system_and_each_parent(
 	monkeypatch, capsys, platform: str, kernel: str, release: dict, expected: list[str],
 ) -> None:
-	def unexpected(*args, **kwargs):
-		pytest.fail("Detection opened Artifact History")
-
-	monkeypatch.setattr(artifact_history_py_module, "snapshot", unexpected)
-	monkeypatch.setattr(artifact_history_py_module, "save_changes", unexpected)
 	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
-	assert operating_system_py_script.main(["--detect"]) == 0
+	assert operating_system_py_script.main([]) == 0
 	assert json.loads(capsys.readouterr().out) == {"detected": expected}
 
 
@@ -248,11 +237,10 @@ def test_detection_needs_no_machine_requirements(
 ])
 def test_detection_explains_why_it_cannot_choose_one_system(monkeypatch, capsys, platform, release, reason) -> None:
 	_on(monkeypatch, platform=platform, kernel="", release=release)
-	assert operating_system_py_script.main(["--detect"]) == 1
+	assert operating_system_py_script.main([]) == 1
 	reply = json.loads(capsys.readouterr().out)
 	assert list(reply) == ["error"]
 	assert reason in reply["error"]
-	assert "templates" not in reply["error"]
 
 
 def test_the_way_of_this_system_is_given_and_a_gap_is_named(monkeypatch) -> None:
@@ -381,147 +369,3 @@ def harbor(test_grove: Path) -> Path:
 		promise_facet.write_text(f"# {name}\n\n---\n", encoding="utf-8")
 	version_control_py_module.commit_paths(["."], message="File the harbor", root=test_grove)
 	return test_grove
-
-
-# ---------------------------------------------------------------------------
-# Machine requirements
-# ---------------------------------------------------------------------------
-
-def _artifact(name: str) -> Path:
-	title = f"{name} Artifact"
-	return Concept.parse(value=name).to_folder_path() / "Artifacts" / title / f"{title}.mdai"
-
-
-@pytest.mark.parametrize(("platform", "release", "kernel", "expected"), [
-	("linux", {"ID": "ubuntu"}, "generic", ["Ubuntu OS", "Unix OS"]),
-	("linux", {"ID": "ubuntu"}, "microsoft-standard-WSL2", ["WSL OS", "Ubuntu OS", "Unix OS"]),
-	("darwin", {}, "Darwin", ["Mac OS", "Unix OS"]),
-])
-def test_each_local_system_is_filed_once_and_only_a_mac_needs_the_notifier(
-	test_grove: Path, monkeypatch, platform: str, release: dict, kernel: str, expected: list[str],
-) -> None:
-	_on(monkeypatch, platform=platform, kernel=kernel, release=release)
-	result = operating_system_py_module.file_artifacts()
-	assert result["detected"] == expected
-	assert len(result["written"]) == 4
-	times = {}
-	for name in ("Mac OS", "Unix OS", "Ubuntu OS", "WSL OS"):
-		path = _artifact(name)
-		assert path.is_relative_to(test_grove)
-		assert bool(MdaiFile.from_path(path).mdai_body_sections) == (name in expected)
-		times[path] = path.stat().st_mtime_ns
-	commands = {item.name for item in machineai_py_module.declared_commands(test_grove)}
-	assert ("terminal-notifier" in commands) == ("Mac OS" in expected)
-	assert operating_system_py_module.file_artifacts()["written"] == []
-	assert all(path.stat().st_mtime_ns == modified for path, modified in times.items())
-	assert not version_control_py_module.uncommitted_paths(root=test_grove)
-
-
-def test_first_install_files_the_committed_template(test_grove: Path, monkeypatch) -> None:
-	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
-	path = _artifact("Mac OS")
-	template = path.parents[2] / "Mac OS File Template.mdai"
-	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
-	relative = path.relative_to(test_grove).as_posix()
-	operating_system_py_module.install()
-	assert "terminal-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-	version_control_py_module.commit_paths([template.relative_to(test_grove).as_posix()], message="Change the notifier")
-	operating_system_py_module.install()
-	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-
-
-def test_arrival_refreshes_an_old_mac_template_before_reading_the_declarations(test_grove: Path, monkeypatch) -> None:
-	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
-	operating_system_py_module.file_artifacts()
-	path = _artifact("Mac OS")
-	expected = path.read_text()
-	path.write_text(expected.replace(
-		"## Introduces `@MachineAI` Dependencies\n\n`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`",
-		"## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`",
-	))
-	relative = path.relative_to(test_grove).as_posix()
-	artifact_history_py_module.commit_paths([relative], message="Start with the earlier notifier declaration")
-	assert "terminal-notifier" not in {item.name for item in machineai_py_module.declared_commands(test_grove)}
-
-	def before(section):
-		assert section["concept"] == "Operating System"
-		return operating_system_py_module
-
-	# The database and host may both need packages this copy still lacks.
-	monkeypatch.setattr(heading_hook_py_module, "consumer_module", before)
-	(step,) = install_what_arrived_py_module.install_concepts(phase="before")
-	assert step["state"] == "done" and step["written"] == [relative]
-	assert artifact_history_py_module.snapshot().read_text(relative) == expected
-	assert "terminal-notifier" in {item.name for item in machineai_py_module.declared_commands(test_grove)}
-	assert not (test_grove / ".venv").exists()
-	(repeat,) = install_what_arrived_py_module.install_concepts(phase="before")
-	assert repeat["state"] == "not_needed"
-
-
-def test_arrival_waits_for_the_author_then_commits_the_new_requirements(test_grove: Path, monkeypatch) -> None:
-	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
-	operating_system_py_module.file_artifacts()
-	path = _artifact("Mac OS")
-	relative = path.relative_to(test_grove).as_posix()
-	path.write_text("# Mac OS Artifact\n\n---\n\n## An Edit\n")
-	template = path.parents[2] / "Mac OS File Template.mdai"
-	template.write_text(template.read_text().replace("terminal-notifier", "new-notifier"))
-	assert operating_system_py_module.install()[0]["state"] == "not_needed"
-	version_control_py_module.commit_paths([template.relative_to(test_grove).as_posix()], message="Change the notifier")
-	with pytest.raises(RuntimeError, match="Mac OS Artifact"):
-		operating_system_py_module.install()
-	assert "An Edit" in path.read_text()
-	assert "terminal-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-	artifact_history_py_module.commit_paths([relative], message="Finish the edit")
-	(step,) = operating_system_py_module.install()
-	assert step["state"] == "done" and step["written"] == [relative]
-	assert "new-notifier" in path.read_text()
-	assert "new-notifier" in artifact_history_py_module.snapshot().read_text(relative)
-	assert operating_system_py_module.install()[0]["state"] == "not_needed"
-	assert "new-notifier" in {item.name for item in machineai_py_module.declared_commands(test_grove)}
-
-
-def test_changing_machines_in_a_work_grove_replaces_only_the_copies(test_grove: Path, monkeypatch) -> None:
-	_on(monkeypatch, platform="darwin", kernel="Darwin", release={})
-	operating_system_py_module.file_artifacts()
-	view = artifact_history_py_module.snapshot()
-	copies = artifact_history_py_module.snapshot_folder()
-	for rel in view.paths():
-		(copies / rel).parent.mkdir(parents=True, exist_ok=True)
-		(copies / rel).write_bytes(view.read_bytes(rel))
-	(copies / ".commit").write_text(view.commit)
-	monkeypatch.setattr(py_lib_py_module, "is_work_grove", lambda **kwargs: True)
-	monkeypatch.setattr(artifact_history_py_module, "commit_paths", lambda *args, **kwargs: pytest.fail("opened history"))
-	_on(monkeypatch, platform="linux", kernel="generic", release={"ID": "ubuntu"})
-	assert operating_system_py_module.file_artifacts()["detected"] == ["Ubuntu OS", "Unix OS"]
-	path = _artifact("Mac OS")
-	relative = path.relative_to(test_grove).as_posix()
-	assert not MdaiFile.from_path(path).mdai_body_sections
-	assert operating_system_py_module.file_artifacts()["written"] == []
-	assert artifact_history_py_module.snapshot().read_bytes(relative) == view.read_bytes(relative)
-	path.write_bytes(b"unfinished")
-	with pytest.raises(RuntimeError, match="Mac OS Artifact"):
-		operating_system_py_module.file_artifacts()
-	assert path.read_bytes() == b"unfinished"
-
-
-def test_bootstrap_files_the_system_before_any_packages_are_installed(test_grove: Path) -> None:
-	assert not (test_grove / ".venv").exists()
-	source = py_lib_py_module.CommittedFiles()
-	launcher = source.read_text(test_grove / "pycli_launcher.py")
-	for name in ("pycli_launcher.py", "py_entry.py", "py_bootstrap.py"):
-		(test_grove / name).unlink()
-	command = [sys.executable, "-I", "-S", "-c", launcher, "--from-clone", source.commit, "operating_system_py_script"]
-	detection = subprocess.run([*command, "--detect"], cwd=test_grove, capture_output=True, text=True, check=True)
-	assert not artifact_history_py_module.history_folder().exists()
-	first, second = [
-		json.loads(subprocess.run(command, cwd=test_grove, capture_output=True, text=True, check=True).stdout)
-		for _ in range(2)
-	]
-	assert first["written"] and second["written"] == []
-	assert json.loads(detection.stdout) == {"detected": first["detected"]}
-	assert first["detected"] == second["detected"]
-	view = artifact_history_py_module.snapshot()
-	assert sorted(first["written"]) == view.paths()
-	for rel in first["written"]:
-		assert view.read_bytes(rel) == (test_grove / rel).read_bytes()

@@ -12,7 +12,7 @@ Support extends to the whole family of `@Unix OS`. Every member must have a way 
 
 ## Reach
 
-`@Operating System Timer - Introduces MachineAI Dependencies` declares `crontab`. The choice of login shell for a remote `@Command` sits under `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` and `@Sync a Remote Machine Skill - Preparation - Identify the Server`.
+`@Operating System Timer - Introduces MachineAI Dependencies` declares `crontab`, and `@Operating System Notification - Introduces MachineAI Dependencies` declares `terminal-notifier` for `@Mac OS`. The choice of login shell for a remote `@Command` sits under `@Set Up a Remote Machine Skill - Preparation - Run a Command on the Server` and `@Sync a Remote Machine Skill - Preparation - Identify the Server`.
 
 ---
 
@@ -46,7 +46,7 @@ What tells a running process which `@Operating System` it is on, whether `@The U
 
 The most specific match answers a request. A Linux distribution with no more specific match goes by `@Unix OS`. Where no system can be identified or the matches leave no single most specific one, the request goes no further.
 
-An `@Agent` can identify this `@Operating System` and each parent without changing the requirements of the `@Machine`.
+`@Operating System Py Script` names the `@Operating System` of this `@Machine` and each parent.
 
 `@Windows OS` falls outside the supported family. A `@Grove` on a Windows `@Machine` runs under `@WSL OS`.
 
@@ -71,21 +71,3 @@ The `@Command - Package` of each of `@MachineAI - Commands`, and what installs a
 ## Quirks
 
 Each thing the `@Operating System` does that `@The User` or an `@Agent` arriving from another `@Operating System` would not expect.
-
----
-
-## `@Machine` Requirements
-
-Run `@Operating System Py Script` without arguments on the `@Machine` being set up. For a server copy, detection runs on the `@Remote Machine`. Before the first `@Dependency - Inspection`, the script files the `@Artifact` of each system found under `## Detection`, including each parent. The detection tests and the Format of each `@File Template` come from the last commit. The other members of `## Support` get stubs. A requirement common to a whole family belongs on the parent’s template.
-
-Only files whose contents differ are written. In a `@Grove - Primary`, the writer reports a file with an uncommitted change and leaves it alone. The writer commits the requirements in `@Artifact History` before the check uses them. A `@Work Grove` writes only its own copies. An `@Heirloom` detects its own system.
-
----
-
-## Runs When Work Arrives
-
-`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`
-
-### Before Dependencies
-
-Refresh `## Machine Requirements` before `@Install Dependencies` reads the declarations. This includes changes to the format of a template already filed on this `@Machine`.

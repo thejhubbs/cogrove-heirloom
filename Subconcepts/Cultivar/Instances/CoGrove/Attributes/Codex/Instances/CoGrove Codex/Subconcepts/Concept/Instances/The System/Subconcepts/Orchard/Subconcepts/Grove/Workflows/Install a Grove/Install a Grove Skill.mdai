@@ -38,19 +38,13 @@ To reproduce a setup in a fresh clone, take the full commit ids of the `@Grove` 
 
 Open the chosen shared commit on the `@Version Control Branch` for the role of this copy. Before work begins, a new `@Dev Branch` can start there with `git switch -c dev "<id>"`. Leave an existing branch in place. For a serving `@Heirloom` or a `@Remote Machine`, check that the chosen channel or `@Main Branch` holds the intended version.
 
-Check `git rev-parse HEAD` against the chosen id. Use `@Git - From a Terminal - Bring a Separate History` for the other commit before filing the `@Operating System`. If either commit is missing or the checkout fails, stop and report what is needed.
-
-### File the `@Operating System`
-
-The installer files the `@Operating System - Machine Requirements` of this `@Machine` even when settings came from another one. Only changed requirements need a commit to `@Artifact History`. Check the name and email for `@Grove Version Control - Repository Checks - Commit Identity` before filing them. If they are missing, get them from `@The User`.
-
-Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python. Where `python` does not answer, substitute `python3` for `python`.
-
-`@Command - Run` `grove_from_commit operating_system_py_script`. If `@Git` cannot find a commit, check that it is on PATH and that you are in the cloned `@Grove`. Where Python is too old, `git show HEAD:.python-version` gives the required version.
+Check `git rev-parse HEAD` against the chosen id. Use `@Git - From a Terminal - Bring a Separate History` for the other commit before reading the check. If either commit is missing or the checkout fails, stop and report what is needed.
 
 ### Read the Check
 
-`@Command - Run` `grove_from_commit install_dependencies_py_script --check`. It works before `pycli` is installed and while an older launcher is on PATH. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
+Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Folder - Root`, read it with `git show "HEAD:<path>"`. Outside any virtual environment, define `grove_from_commit` as in `@Py CLI - Before Installation`. Define it again if a new shell starts. It needs only `@Git` and Python. Where `python` does not answer, substitute `python3` for `python`.
+
+`@Command - Run` `grove_from_commit install_dependencies_py_script --check`. It works before `pycli` is installed and while an older launcher is on PATH. If `@Git` cannot find a commit, check that it is on PATH and that you are in the cloned `@Grove`. Where Python is too old, `git show HEAD:.python-version` gives the required version. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
 
 If an earlier heading remains in a setting, follow `@Dependency - Moving Earlier Declarations`. Before changing the `@Machine`, verify that the finding holds where the work will run. If a check is inconclusive, leave the affected setting alone and tell `@The User` which read-only check would settle it.
 

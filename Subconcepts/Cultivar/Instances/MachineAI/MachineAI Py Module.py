@@ -85,7 +85,7 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.
 	root = source.root
 	return [
 		dependency_py_module.Need(
-			name="commands", read=lambda: declared_commands(root), prepare=_refuse_unreadable_minimums,
+			name="commands", read=lambda: declared_commands(root), prepare=_refuse_unreadable_requests,
 			check=lambda requests: command_py_module.check_commands(root, requests=requests),
 		),
 		dependency_py_module.Need(
@@ -101,8 +101,8 @@ def needs(source: py_lib_py_module.CommittedFiles) -> list[dependency_py_module.
 	]
 
 
-def _refuse_unreadable_minimums(requests: list[dependency_py_module.Requirement], _) -> dependency_py_module.Repair:
-	# Installing a program is up to `@The User`. An unreadable minimum still stops the install.
+def _refuse_unreadable_requests(requests: list[dependency_py_module.Requirement], _) -> dependency_py_module.Repair:
+	# Installing a program is up to `@The User`. An unreadable request still stops the install.
 	command_py_module.combined(requests)
 	return dependency_py_module.Repair()
 

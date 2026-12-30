@@ -22,7 +22,7 @@ _LEFT = (FAILED, HELD)
 
 _RUNS_WHEN_WORK_ARRIVES = "`@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`"
 _PY_SCRIPT = "install_what_arrived_py_script"
-_PHASE_FLAG = "--phase"
+_CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
 _CHECK_FLAG = "--check"
 # How long the words of a `@Command - Run` run before they are cut. A message
@@ -69,21 +69,15 @@ def _step_problem(steps: list) -> str | None:
 	return None
 
 
-def install_concepts(*, phase: str | None = None) -> list[dict]:
-	if phase not in (None, "before", "after"):
-		raise ValueError("Choose before or after dependencies")
-	args = "--concepts" if phase is None else f"{_PHASE_FLAG} {phase}"
-
+def install_concepts() -> list[dict]:
 	def respond(section, _):
-		# Decide before importing a module that may need the new packages.
-		before = section.get("answer", "").splitlines()[:1] == ["### Before Dependencies"]
-		if phase is not None and before != (phase == "before"):
-			return []
 		return heading_hook_py_module.consumer_module(section).install()
 
 	def failed(response):
 		name = response.section["concept"] if response.section is not None else response.reference
-		return step(name, command_line=f"pycli {_PY_SCRIPT} {args}", state=FAILED, reason=_short_reason(response.error))
+		return step(
+			name, command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=FAILED, reason=_short_reason(response.error)
+		)
 
 	hook = heading_hook_py_module.Hook(
 		reference=_RUNS_WHEN_WORK_ARRIVES, respond=respond, on_error="fail", problem=_step_problem,
@@ -105,9 +99,8 @@ def _artifacts_wanted(root: Path) -> dict:
 	return {"artifacts_wanted": [rel for rel in named if not (root / rel).is_file()]}
 
 
-def _phase(run: Callable[..., dict], *, root: Path, phase: str) -> list[dict]:
-	name = "preparation" if phase == "before" else "concepts"
-	report, taken = _run(run, name=name, py_script=_PY_SCRIPT, root=root, args=(_PHASE_FLAG, phase))
+def _concepts(run: Callable[..., dict], *, root: Path) -> list[dict]:
+	report, taken = _run(run, name="concepts", py_script=_PY_SCRIPT, root=root, args=(_CONCEPTS_FLAG,))
 	if report is None:
 		return [taken]
 	steps = report.get("steps")
@@ -123,22 +116,14 @@ def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[...
 	# the code that arrived.
 	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
 	run = run_in_grove or create_a_grove_py_module.run_py_script
-	preparation = _phase(run, root=root, phase="before")
-	if verdict(preparation)["ok"]:
-		installed, dependencies = _run(run, name="dependencies", py_script=_INSTALL, root=root)
-	else:
-		installed = None
-		dependencies = step(
-			"dependencies", command_line=f"pycli {_INSTALL}", state=HELD,
-			reason="the declarations for this machine could not be prepared",
-		)
+	installed, dependencies = _run(run, name="dependencies", py_script=_INSTALL, root=root)
 	if installed is None:
 		concepts = [step(
-			"concepts", command_line=f"pycli {_PY_SCRIPT} {_PHASE_FLAG} after", state=HELD,
+			"concepts", command_line=f"pycli {_PY_SCRIPT} {_CONCEPTS_FLAG}", state=HELD,
 			reason="the install did not finish, and the newer code may need what it installs",
 		)]
 	else:
-		concepts = _phase(run, root=root, phase="after")
+		concepts = _concepts(run, root=root)
 	checked, check = _run(run, name="check", py_script=_INSTALL, root=root, args=(_CHECK_FLAG,))
 	findings = []
 	if check["state"] == DONE:
@@ -147,7 +132,7 @@ def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[...
 		except ValueError as exc:
 			checked = None
 			check.update(state=FAILED, reason=said(exc))
-	steps = [*preparation, dependencies, *concepts, check]
+	steps = [dependencies, *concepts, check]
 	report = {
 		**verdict(steps),
 		"install_dependencies": installed,

@@ -510,9 +510,8 @@ def test_a_failed_repair_still_returns_the_checks_after_an_update(test_grove: Pa
 	)
 	report = json.loads(result.stdout)
 	assert not report["ok"] and not report["check"]["ok"]
-	assert report["steps"][0]["step"] == "operating system"
-	assert [step["state"] for step in report["steps"][-3:]] == ["failed", "held", "done"]
-	assert "npm" in report["steps"][-3]["reason"]
+	assert [step["state"] for step in report["steps"]] == ["failed", "held", "done"]
+	assert "npm" in report["steps"][0]["reason"]
 	assert _statuses(report["check"])["venv"] == "fail"
 	assert _statuses(report["check"])["cultivars"] == "ok"
 	assert report["findings"] == [item for item in report["check"]["checks"] if item["status"] != "ok"]

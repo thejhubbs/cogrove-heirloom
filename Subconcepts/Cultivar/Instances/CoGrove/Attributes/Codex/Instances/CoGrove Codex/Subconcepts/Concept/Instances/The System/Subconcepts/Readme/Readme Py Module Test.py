@@ -61,7 +61,7 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 		"`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`\n\n"
 		"Check the flour.\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n"
 		"`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
-		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n"
+		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n#### oven-bell\n\nOn `@Mac OS`\n\n"
 		"### IDE Extensions\n\n#### bakery.proofing\n", encoding="utf-8",
 	)
 	before = readme_py_module.render()
@@ -75,7 +75,9 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 	assert generated.count("[`@Bakery`](") == 1
 	assert "Check the flour." not in generated
 	path = step.relative_to(test_grove).as_posix()
-	assert f"[`grain-mill >= 3.5`]({path})" in generated
+	assert f"[`grain-mill >= 3.5`]({path}) ·" in generated
+	# Every machine renders the same README, so the system stands beside the program.
+	assert f"[`oven-bell`]({path}) on [`@Mac OS`](" in generated
 	assert f"[`bakery.proofing`]({path})" in generated
 
 

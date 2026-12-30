@@ -214,8 +214,8 @@ def test_a_file_git_does_not_track_at_an_arriving_path_stops_the_sync(orchard: _
 def test_the_install_runs_each_time_the_heirloom_channel_moves(orchard: _Orchard) -> None:
 	orchard.land("a-new-page", files={"page.txt": "new\n"})
 	result = orchard.sync()
-	assert orchard.machine.ran == [_CHECK, _ARRIVED, _PREPARE, _INSTALL, _ARRIVED_STEPS, _CHECK]
-	assert orchard.machine.ran_in == [orchard.heirloom] * 6
+	assert orchard.machine.ran == [_CHECK, _ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
+	assert orchard.machine.ran_in == [orchard.heirloom] * 5
 	assert _states(result) == {
 		"dependencies": "done",
 		"oven": "done",
@@ -230,7 +230,7 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 		files={"requirements.lock": "seedlib==2.0\n", "package-lock.json": '{"lockfileVersion": 4}\n'},
 	)
 	result = orchard.sync()
-	assert orchard.machine.ran == [_CHECK, _ARRIVED, _PREPARE, _INSTALL, _ARRIVED_STEPS, _CHECK]
+	assert orchard.machine.ran == [_CHECK, _ARRIVED, _INSTALL, _ARRIVED_STEPS, _CHECK]
 	assert _states(result)["dependencies"] == "done"
 
 
@@ -455,8 +455,7 @@ def test_an_artifact_filed_on_arrival_is_not_requested_again(orchard: _Orchard) 
 _INSTALL = "install_dependencies_py_script"
 _CHECK = f"{_INSTALL} --check"
 _ARRIVED = "install_what_arrived_py_script"
-_PREPARE = f"{_ARRIVED} --phase before"
-_ARRIVED_STEPS = f"{_ARRIVED} --phase after"
+_ARRIVED_STEPS = f"{_ARRIVED} --concepts"
 
 _CONCEPTS = "Subconcepts/Cultivar/Instances/Seed Shop"
 _SEED = f"{_CONCEPTS}/Seed"
@@ -560,9 +559,7 @@ class _Machine:
 		if name == _INSTALL:
 			return {"changed": []}
 		if name == _ARRIVED:
-			if args == ("--phase", "before"):
-				return {"ok": True, "steps": []}
-			assert args == ("--phase", "after")
+			assert args == ("--concepts",)
 			return {"ok": True, "steps": [{"step": "oven", "state": "done", "command_line": "pycli heat"}]}
 		return {}
 

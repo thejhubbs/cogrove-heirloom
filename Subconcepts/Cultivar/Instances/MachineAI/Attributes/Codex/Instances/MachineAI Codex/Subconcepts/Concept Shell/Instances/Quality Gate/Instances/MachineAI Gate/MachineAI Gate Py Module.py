@@ -30,7 +30,7 @@ def _command_findings(files: quality_gate_py_module.CheckedFiles) -> list[qualit
 	findings = []
 	for request in requests:
 		try:
-			command_py_module.minimum(request)
+			command_py_module.required(request)
 		except ValueError as exc:
 			findings.append(quality_gate_py_module.Finding(path=request.path, start_line=request.line, code=code, message=str(exc)))
 	return findings

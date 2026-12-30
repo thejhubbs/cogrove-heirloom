@@ -19,8 +19,7 @@ import version_control_py_module
 _INSTALL = "install_dependencies_py_script"
 _ARRIVED = "install_what_arrived_py_script"
 _CHECK = f"{_INSTALL} --check"
-_PREPARE = f"{_ARRIVED} --phase before"
-_AFTER = f"{_ARRIVED} --phase after"
+_CONCEPTS = f"{_ARRIVED} --concepts"
 
 
 class _Grove:
@@ -29,14 +28,13 @@ class _Grove:
 		self.fails: dict[str, str] = {}
 		self.gives: dict[str, dict] = {
 			_INSTALL: {"changed": [".venv"]},
-			_PREPARE: {"ok": True, "steps": []},
 			_ARRIVED: {"ok": True, "steps": []},
 			_CHECK: {"ok": True, "checks": [{"name": "git", "status": "ok", "detail": "ready"}]},
 		}
 
 	def run(self, name: str, *, root: Path, args=()) -> dict:
 		self.ran.append(" ".join([name, *args]))
-		if (name == _INSTALL and args) or self.ran[-1] == _PREPARE:
+		if name == _INSTALL and args:
 			name = self.ran[-1]
 		if name in self.fails:
 			raise RuntimeError(self.fails[name])
@@ -52,13 +50,13 @@ def _arrive(bakery: _Grove, *, tmp_path: Path) -> dict:
 	return install_what_arrived_py_module.install_what_arrived(root=tmp_path, run_in_grove=bakery.run)
 
 
-def test_each_phase_runs_in_order_around_the_install(bakery: _Grove, tmp_path: Path) -> None:
+def test_the_packages_come_before_the_steps_that_use_them(bakery: _Grove, tmp_path: Path) -> None:
 	oven = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="done")
 	bakery.gives[_ARRIVED] = {"ok": True, "steps": [oven]}
 	warning = {"name": "launcher", "status": "warn", "detail": "cannot check"}
 	bakery.gives[_CHECK]["checks"].append(warning)
 	result = _arrive(bakery, tmp_path=tmp_path)
-	assert bakery.ran == [_PREPARE, _INSTALL, _AFTER, _CHECK]
+	assert bakery.ran == [_INSTALL, _CONCEPTS, _CHECK]
 	assert result["ok"] is True
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "oven", "check"]
 	assert result["install_dependencies"] == {"changed": [".venv"]}
@@ -95,18 +93,6 @@ def test_without_consumers_the_grove_still_installs_and_checks(bakery: _Grove, t
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "check"]
 
 
-def test_failed_preparation_holds_both_the_install_and_later_steps_but_never_the_check(bakery: _Grove, tmp_path: Path) -> None:
-	blocked = install_what_arrived_py_module.step(
-		"declarations", command_line="pycli file", state="failed", reason="protect a draft",
-	)
-	bakery.gives[_PREPARE] = install_what_arrived_py_module.verdict([blocked])
-	result = _arrive(bakery, tmp_path=tmp_path)
-	assert bakery.ran == [_PREPARE, _CHECK]
-	assert not result["ok"] and result["check"]["ok"] and result["install_dependencies"] is None
-	assert "protect a draft" in result["reason"]
-	assert [step["state"] for step in result["steps"]] == ["failed", "held", "held", "done"]
-
-
 def test_a_failed_install_holds_each_concept_and_is_said(bakery: _Grove, tmp_path: Path) -> None:
 	bakery.fails[_INSTALL] = "pip refused\nflour==2.0"
 	result = _arrive(bakery, tmp_path=tmp_path)
@@ -115,7 +101,7 @@ def test_a_failed_install_holds_each_concept_and_is_said(bakery: _Grove, tmp_pat
 		("dependencies", "failed"), ("concepts", "held"), ("check", "done")
 	]
 	assert "`pycli install_dependencies_py_script` (pip refused flour==2.0)" in result["reason"]
-	assert f"`pycli {_AFTER}`" in result["reason"]
+	assert f"`pycli {_CONCEPTS}`" in result["reason"]
 
 
 # The work that arrived is too old to hold this `@Workflow`, or a step of its own broke.
@@ -249,25 +235,20 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 		),
 		"Install What Arrived": (
 			"import json, sys, py_bootstrap, install_what_arrived_py_module as install\n"
-			"if sys.argv[1:] == ['--ovens', 'before']:\n"
-			"    print(json.dumps(install.verdict([])))\n"
-			"elif sys.argv[1:] == ['--ovens', 'after']:\n"
+			"if sys.argv[1:] == ['--ovens']:\n"
 			"    oven = install.step('oven', command_line='pycli heat', state='done', commit=py_bootstrap.CALL_COMMIT)\n"
 			"    print(json.dumps(install.verdict([oven])))\n"
 			"else:\n"
 			"    assert not sys.argv[1:]\n"
-			"    install._PHASE_FLAG = '--ovens'\n"
+			"    install._CONCEPTS_FLAG = '--ovens'\n"
 			"    print(json.dumps(install.install_what_arrived()))\n"
 		),
 	}
 	paths = [source.named(f"{name} Py Script.py") for name in scripts]
 	for path, text in zip(paths, scripts.values(), strict=True):
 		path.write_text(text, encoding="utf-8")
-	# The new entry also knows which of its own steps can run before installation.
-	entry = test_grove / "py_entry.py"
-	entry.write_text(entry.read_text().replace("--phase", "--ovens"))
 	arrived = version_control_py_module.commit_paths(
-		[entry.name, *(py_lib_py_module.grove_path(path) for path in paths)], message="Bring in the new steps",
+		[py_lib_py_module.grove_path(path) for path in paths], message="Bring in the new steps",
 	)
 	for path in paths:
 		path.write_text('raise AssertionError("draft")\n', encoding="utf-8")
