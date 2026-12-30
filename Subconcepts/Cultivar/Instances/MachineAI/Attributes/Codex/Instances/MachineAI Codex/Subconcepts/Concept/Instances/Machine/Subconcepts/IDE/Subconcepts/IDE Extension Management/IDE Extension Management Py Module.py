@@ -93,7 +93,7 @@ def _extension_clears(extension: str, *, own: str | None) -> str:
 
 def declared_extensions(root: Path) -> dict[str, list[str]]:
 	def read(answer, group):
-		items = dependency_py_module.entries(answer, group, names_only=True)
+		items = dependency_py_module.entries(answer, group=group, names_only=True)
 		for item in items:
 			extension_key(item.name)
 		return items

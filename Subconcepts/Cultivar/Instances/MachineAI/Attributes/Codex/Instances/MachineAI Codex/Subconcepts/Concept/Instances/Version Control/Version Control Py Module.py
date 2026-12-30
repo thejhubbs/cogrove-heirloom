@@ -216,7 +216,7 @@ def _ignore_group(answer: dict, group) -> list[_IgnoreGroup]:
 	if py_lib_py_module.is_artifact_path(path):
 		raise ValueError(f"{path} is private. Declare ignore lines on a shared file.")
 	blocks = {}
-	for item in dependency_py_module.entries(answer, group):
+	for item in dependency_py_module.entries(answer, group=group):
 		key = item.name.casefold()
 		if key not in ("ignores", "keep searchable"):
 			raise ValueError(f"{path} allows only Ignores and Keep Searchable under Version Control")

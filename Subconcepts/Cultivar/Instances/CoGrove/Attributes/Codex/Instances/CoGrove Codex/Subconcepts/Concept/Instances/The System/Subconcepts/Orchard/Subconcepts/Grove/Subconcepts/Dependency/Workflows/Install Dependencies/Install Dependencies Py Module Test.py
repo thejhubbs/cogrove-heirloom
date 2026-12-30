@@ -38,7 +38,7 @@ def _write_dependency(
 ) -> None:
 	root.mkdir(parents=True, exist_ok=True)
 	lines = [f"# {concept}", ""]
-	def entries(kind, items):
+	def entries(kind, *, items):
 		if not items:
 			return
 		lines.extend([f"### {kind}", ""])
@@ -49,12 +49,12 @@ def _write_dependency(
 
 	if packages or npm_packages:
 		lines.extend(["---", "", "## Depends On", ""])
-		entries("Python Packages", packages)
-		entries("Npm Packages", npm_packages)
+		entries("Python Packages", items=packages)
+		entries("Npm Packages", items=npm_packages)
 	if commands or ide_extensions or ignore is not None:
 		lines.extend(["---", "", "## Introduces MachineAI Dependencies", ""])
-		entries("Commands", commands)
-		entries("IDE Extensions", [(name, "") for name in ide_extensions or []])
+		entries("Commands", items=commands)
+		entries("IDE Extensions", items=[(name, "") for name in ide_extensions or []])
 	if ignore is not None:
 		lines.extend(["### Version Control", "", "#### Ignores", "", "```", *ignore, "```", ""])
 	if keep_searchable is not None:

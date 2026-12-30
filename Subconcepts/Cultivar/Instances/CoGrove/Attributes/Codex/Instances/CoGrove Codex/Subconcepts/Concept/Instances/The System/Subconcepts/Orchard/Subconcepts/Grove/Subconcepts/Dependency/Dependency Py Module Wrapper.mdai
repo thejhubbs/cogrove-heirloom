@@ -435,7 +435,7 @@ Read a flat list of H4s under the selected H3. Reject duplicate names and nested
 ```
 entries(
 	<answer>,
-	<group>,
+	group=<group>,
 	names_only=<names_only>
 )
 ```
@@ -453,8 +453,6 @@ entries(
 dict
 
 #### group
-
-##### Positional
 
 ##### Required
 

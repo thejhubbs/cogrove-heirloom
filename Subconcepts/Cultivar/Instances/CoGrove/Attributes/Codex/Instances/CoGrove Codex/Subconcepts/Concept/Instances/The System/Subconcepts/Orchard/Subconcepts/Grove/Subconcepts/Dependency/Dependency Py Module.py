@@ -143,7 +143,7 @@ def read_group[Entry](
 	)
 
 
-def entries(answer: dict, group: MdaiHeadingNode, *, names_only: bool = False) -> list[Requirement]:
+def entries(answer: dict, *, group: MdaiHeadingNode, names_only: bool = False) -> list[Requirement]:
 	path = answer["path"]
 	kind = CONCEPT_REFERENCE_RE.sub(r"\1", group.mdai_heading)
 	if group.mdai_heading_body_text or not group.mdai_headings:
@@ -168,7 +168,7 @@ def requirements_in(answer: dict, *, kinds: tuple[str, ...] | None = None) -> li
 	groups = _groups(answer, hook=DEPENDS_ON, kinds=_KINDS, selected=kinds if kinds is not None else _KINDS)
 	found = []
 	for kind, group in groups.items():
-		for item in entries(answer, group, names_only=kind == "Connectors"):
+		for item in entries(answer, group=group, names_only=kind == "Connectors"):
 			if kind in _NAMES and not _NAMES[kind].fullmatch(item.name):
 				raise ValueError(f"{item.path} needs an H4 with a valid name under {kind}, got {item.name!r}")
 			found.append(Requirement(kind=kind, name=item.name, value=item.value, path=item.path, line=item.line))

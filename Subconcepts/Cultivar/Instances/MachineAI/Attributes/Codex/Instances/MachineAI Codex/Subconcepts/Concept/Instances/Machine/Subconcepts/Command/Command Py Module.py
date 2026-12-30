@@ -39,7 +39,9 @@ class DeclaredCommand:
 def declared_commands(
 	root: Path, *, names: tuple[str, ...] | None = None, problems: list[tuple[str, int, str]] | None = None,
 ) -> list[DeclaredCommand]:
-	items = machineai_py_module.read_group(root, kind="Commands", read=dependency_py_module.entries)
+	items = machineai_py_module.read_group(
+		root, kind="Commands", read=lambda answer, group: dependency_py_module.entries(answer, group=group),
+	)
 	floors: dict[str, tuple[int, ...]] = {}
 	paths: dict[str, list[str]] = {}
 	failures = []
