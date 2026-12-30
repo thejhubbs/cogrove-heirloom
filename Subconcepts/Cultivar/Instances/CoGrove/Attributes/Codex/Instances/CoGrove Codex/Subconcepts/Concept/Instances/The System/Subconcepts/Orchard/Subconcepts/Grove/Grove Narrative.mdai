@@ -28,11 +28,19 @@ When the game has a world to explore, and people who come back to it, it is stil
 
 ## A `@Grove` for Each Client
 
-A freelancer builds a website for a hair salon. Customers can check the hours and book an appointment. The owner of the bakery next door would like a site where customers can read the menu and write to the bakery.
+A freelancer has multiple clients they manage software for.
 
-The freelancer plants a `@<Bakery Grove>` alongside the `@<Salon Grove>` and looks after both from the same `@Orchard`. When the salon asks for a way to post holiday hours in advance, the freelancer offers it to the bakery too.
+One of their clients runs a hair salon. They ask for a website where customers can check the hours and book an appointment. The freelancer plants the `@<Salon Grove>` in their professional `@Orchard`.
+
+The owner of the hair salon visits the bakery next door on their lunch break. They tell the bakery owner about their `@Grove`, and the bakery owner reaches out to the freelancer.
+
+The owner of the bakery would like a site where customers can read the menu and write to the bakery. The freelancer plants a `@<Bakery Grove>` alongside the `@<Salon Grove>` and looks after both from the same `@Orchard`. 
+
+When the salon asks for a way to post holiday hours in advance, the freelancer could offer it to the bakery, too.
 
 ### The Business Owner
+
+Through time, the bakery owner gets more comfortable with their `@<Bakery Grove>`. Problems they face are solved as they come up.
 
 Some days the bakery sells out of lemon cakes before lunch. Customers have taken to writing in to ask if there are any left before they make the trip.
 
