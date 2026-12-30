@@ -52,7 +52,7 @@ release ID=ubuntu
 
 #### node
 
-`nodejs`, from NodeSource's `apt` repository for the major version of the floor that `@Dependency - Commands` gives node, which NodeSource's `setup_<major>.x` script adds. The `nodejs` of NodeSource carries npm in it. The `npm` of the Ubuntu archive is a package apart and older than the floor of npm, and apt removes it as it installs the `nodejs` of NodeSource.
+`nodejs`, from NodeSource's `apt` repository for the major version of the floor that `@MachineAI - Commands` gives node, which NodeSource's `setup_<major>.x` script adds. The `nodejs` of NodeSource carries npm in it. The `npm` of the Ubuntu archive is a package apart and older than the floor of npm, and apt removes it as it installs the `nodejs` of NodeSource.
 
 #### npm
 

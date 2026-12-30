@@ -144,6 +144,12 @@ An `@Mdai File` that holds one of each thing the `### Manifest` colors, so a cha
 
 ^0.28.1
 
+---
+
+## Introduces `@MachineAI` Dependencies
+
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
 ### IDE Extensions
 
 #### local.cogrove-ide

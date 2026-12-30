@@ -12,15 +12,19 @@ The `@Mdai Linter` lists each `@Concept Reference` that an unfilled `@Artifact` 
 
 ---
 
-## Keeps Files Out of Version Control
+## Introduces `@MachineAI` Dependencies
 
-`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
+### `@Version Control`
+
+#### Ignores
 
 ```
 **/Artifacts/
 ```
 
-### Keep Searchable
+#### Keep Searchable
 
 ```
 **/Artifacts/

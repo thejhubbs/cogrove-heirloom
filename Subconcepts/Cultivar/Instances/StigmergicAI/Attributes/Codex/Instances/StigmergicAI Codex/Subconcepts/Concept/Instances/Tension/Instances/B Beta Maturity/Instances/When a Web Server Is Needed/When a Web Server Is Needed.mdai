@@ -42,7 +42,7 @@ Someone can leave hosting for later and know what will be installed or started o
 
 ### Shared Work Must Run
 
-Under `@Dependency - The Bar` a requirement declared on a shared file applies to everyone. `@GroveHost Machine Entry Point - Depends On` declares `caddy`.
+Under `@Dependency - The Bar` a requirement declared on a shared file applies to everyone. `@GroveHost Machine Entry Point - Introduces MachineAI Dependencies` declares `caddy`.
 
 ### Hosting Can Wait
 

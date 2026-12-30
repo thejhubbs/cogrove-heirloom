@@ -18,6 +18,12 @@ The TypeScript each `@Ts File` is written in.
 
 ^5.6.0
 
+---
+
+## Introduces `@MachineAI` Dependencies
+
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
 ### `@Command`s
 
 #### node
@@ -28,11 +34,9 @@ The TypeScript each `@Ts File` is written in.
 
 >=10
 
----
+### `@Version Control`
 
-## Keeps Files Out of Version Control
-
-`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
+#### Ignores
 
 ```
 **/node_modules/**

@@ -29,3 +29,7 @@ list[quality_gate_py_module.Check]
 ### Ignore Files
 
 `fast`. Ask `@Version Control Py Module Wrapper - ignore_files` for the two files in the checked commit. Report each invalid declaration at its own heading. When the complete list is known, report any missing or different file under `@Version Control - Ignore Files`.
+
+### Command Declarations
+
+`fast`. Read `@MachineAI - Commands` without starting any program. Report a bad command name or minimum at the file and section that supplied it.

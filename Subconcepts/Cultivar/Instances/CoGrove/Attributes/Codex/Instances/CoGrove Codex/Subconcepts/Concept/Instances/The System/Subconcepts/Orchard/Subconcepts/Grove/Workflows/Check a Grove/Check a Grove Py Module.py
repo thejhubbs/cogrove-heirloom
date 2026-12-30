@@ -40,11 +40,9 @@ _LAUNCHER_NAME = "pycli_launcher.py"
 _EDITABLE_MARKERS = ("py_cli", "py-cli")
 _CHECKS_ITS_REQUIREMENTS = "`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`"
 _CHECK_HEADING = re.compile(r"### (\S(?:.*\S)?) \((warn|fail) on error\)")
-_VERSION_RE = re.compile(r"\d+(?:\.\d+)*")
 # An `@Operating System` that splits `venv` out of its Python leaves out `ensurepip`,
 # which every new `.venv` needs.
 _VENV_MODULE = "ensurepip"
-_VERSION_SECONDS = 20
 _SYSTEM_CLEARS = "the way the `@Operating System` `@Instance` of this `@Machine` says, under Package Manager"
 
 
@@ -55,74 +53,6 @@ def _result(name: str, *, status: str, detail: str) -> dict:
 # ---------------------------------------------------------------------------
 # Checks
 # ---------------------------------------------------------------------------
-
-def _machine_path(root: Path) -> str:
-	# A shell that has entered `.venv` finds the `@Grove`'s own `python` and
-	# `pip` first, and each of `@Dependency - Commands` is asked of the `@Machine`.
-	venv = (root / ".venv").resolve()
-	return os.pathsep.join(
-		entry
-		for entry in os.environ.get("PATH", os.defpath).split(os.pathsep)
-		if entry and not Path(entry).resolve().is_relative_to(venv)
-	)
-
-
-def _version_numbers(answer: str) -> tuple[int, ...]:
-	# `git version 2.53.0`, `v22.22.1` and `Python 3.14.4` each hold one.
-	match = _VERSION_RE.search(answer)
-	if match is None:
-		return ()
-	return tuple(int(piece) for piece in match.group(0).split("."))
-
-
-def _dotted(numbers: tuple[int, ...]) -> str:
-	return ".".join(str(part) for part in numbers)
-
-
-def _check_commands(root: Path) -> dict:
-	name = "commands"
-	commands = install_dependencies_py_module.declared_commands(
-		install_dependencies_py_module.collect_declarations(root, kinds=("Commands",))
-	)
-	if not commands:
-		return _result(name, status=_OK, detail="nothing declared under `@Dependency - Commands`")
-	path = _machine_path(root)
-	found: list[str] = []
-	problems: list[str] = []
-	for declared in commands:
-		who = ", ".join(declared.paths)
-		executable = shutil.which(declared.name, path=path)
-		if executable is None:
-			problems.append(f"{declared.name} not found on PATH ({who})")
-			continue
-		try:
-			result = subprocess.run(
-				[executable, "--version"], capture_output=True, text=True, errors="replace",
-				stdin=subprocess.DEVNULL, timeout=_VERSION_SECONDS,
-			)
-		except (OSError, subprocess.TimeoutExpired) as exc:
-			problems.append(f"could not check {executable} ({exc}) ({who})")
-			continue
-		# A `@Command` such as crontab has no version to give. Starting it is enough.
-		if result.returncode and declared.floor:
-			problems.append(f"{executable} --version exited {result.returncode} ({who})")
-			continue
-		version = () if result.returncode else _version_numbers(result.stdout or result.stderr)
-		if version[: len(declared.floor)] < declared.floor:
-			held = _dotted(version) if version else "names no version"
-			problems.append(
-				f"{executable} {held}, {_dotted(declared.floor)} or newer is needed ({who})"
-			)
-			continue
-		found.append(f"{declared.name} {_dotted(version)}".strip())
-	if problems:
-		return _result(
-			name, status=_FAIL,
-			detail=f"{'; '.join(problems)}. Check the path and version where each `@Command` will run. "
-			f"Install missing requirements {_SYSTEM_CLEARS}",
-		)
-	return _result(name, status=_OK, detail=", ".join(found))
-
 
 def _missing_modules(python: Path, *, names: tuple[str, ...]) -> list[str]:
 	probe = (
@@ -309,7 +239,7 @@ def _check_commit_identity(root: Path) -> dict:
 
 
 def _check_venv(root: Path) -> dict:
-	declarations = install_dependencies_py_module.collect_declarations(root)
+	declarations = install_dependencies_py_module.collect_declarations(root, packages="python")
 	tokens = install_dependencies_py_module.requirement_tokens(declarations)
 
 	def problem(detail: str, *, status: str = _FAIL) -> dict:
@@ -330,7 +260,7 @@ def _check_venv(root: Path) -> dict:
 
 def _check_node_modules(root: Path) -> dict:
 	name = "node modules"
-	declarations = install_dependencies_py_module.collect_declarations(root)
+	declarations = install_dependencies_py_module.collect_declarations(root, packages="npm")
 	if shutil.which("npm") is None:
 		return _result(
 			name, status=_WARN, detail="npm is not on PATH. Rerun the check where npm can inspect node_modules/"
@@ -405,7 +335,6 @@ def check(
 
 	def built_in_checks(_):
 		checks = [
-			_guard(name="commands", run=lambda: _check_commands(root)),
 			_guard(name="python venv", run=lambda: _check_python_venv(root)),
 			_guard(name="launcher", run=lambda: _check_launcher(root)),
 			_guard(name=_SYSTEM, run=lambda: _check_repository(root)),

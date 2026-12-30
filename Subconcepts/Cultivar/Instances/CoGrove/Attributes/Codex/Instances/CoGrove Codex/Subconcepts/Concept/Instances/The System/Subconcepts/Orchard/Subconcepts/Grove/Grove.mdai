@@ -104,19 +104,17 @@ What others may do with this `@Grove`, as its owner chose under `## License`.
 
 ---
 
-## Depends On
+## Introduces `@MachineAI` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
 
 ### IDE Extensions
 
 #### streetsidesoftware.code-spell-checker
 
----
+### `@Version Control`
 
-## Keeps Files Out of Version Control
-
-`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
+#### Ignores
 
 ```
 .cache/

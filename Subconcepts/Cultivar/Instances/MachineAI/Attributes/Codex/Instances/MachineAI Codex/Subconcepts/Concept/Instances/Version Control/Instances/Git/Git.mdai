@@ -126,9 +126,9 @@ To keep a local deletion, first confirm the local commit has no tracked files in
 
 ## Configuration
 
-`@Git - Depends On` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there. `@Windows OS - Quirks - A Long Path Needs core.longpaths` gives the setting for long paths. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` gives the credential helper for that setup.
+`@Git - Introduces MachineAI Dependencies` declares the `git` `@Command`. The `git` entry under `@Mac OS - Package Manager` identifies its source there. `@Windows OS - Quirks - A Long Path Needs core.longpaths` gives the setting for long paths. `@WSL OS - Quirks - GitHub Sign-In Comes From Windows` gives the credential helper for that setup.
 
-`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Version Control - Assets Table - Gitignore` and `@Version Control - Assets Table - Ignore` identify the files that `@Version Control` maintains for `@Install Dependencies`. An exclusion for one `@Machine` belongs in `.git/info/exclude`, which no commit carries and each linked worktree reads as well.
+`@Grove Version Control - Assets Table - Git Attributes` holds the line endings in `.gitattributes`. Each `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` contributes patterns to `.gitignore` and its searchable exceptions to `.ignore`. `@Version Control - Assets Table - Gitignore` and `@Version Control - Assets Table - Ignore` identify the files that `@Version Control` maintains for `@Install Dependencies`. An exclusion for one `@Machine` belongs in `.git/info/exclude`, which no commit carries and each linked worktree reads as well.
 
 The `git` and `git identity` findings under `@Check a Grove - Checks` use the name from `@Version Control Py Module Wrapper - SYSTEM_NAME`. `@Grove Version Control Standard - Access Control` and `@Grove Version Control Digest` name the forbidden invocations so an `@Agent` can recognize them before changing any file.
 
@@ -140,9 +140,9 @@ The `git` invocations and `GIT_` settings in the setup and assertions of `@Py Mo
 
 ---
 
-## Depends On
+## Introduces `@MachineAI` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
 
 ### `@Command`s
 

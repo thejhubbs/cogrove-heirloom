@@ -328,14 +328,14 @@ str
 
 ## collect_declarations
 
-Read `@Dependency - Provides a Heading Hook - Depends On` in this `@Grove`. `@Dependency Py Module Wrapper - read_declarations` combines the answers only when every section can supply the requested kinds. `InstallDependenciesError` names each section that failed, each search that failed or the files left to move under `@Install Dependencies - Before Writing`.
+Collect packages and command minimums. Choose `python` for just Python packages, `npm` for npm packages and the required Node and npm versions, or omit `packages` for a complete read.
 
 ### Use
 
 ```
 collect_declarations(
 	<root>,
-	kinds=<kinds>
+	packages=<packages>
 )
 ```
 
@@ -351,15 +351,11 @@ collect_declarations(
 
 Path
 
-#### kinds
-
-##### Description
-
-Ask `@Dependency Py Module Wrapper - requirements_in` for these kinds. The command check needs `("Commands",)` and `@Readme` needs `("Commands", "IDE Extensions")`. Omit for a full read before installation.
+#### packages
 
 ##### Type
 
-tuple[str, ...] | None
+str | None
 
 ##### Default
 
@@ -375,9 +371,7 @@ Declarations
 
 ## Declarations
 
-Unrequested lists stay empty. Check which kinds the caller requested before treating an empty list as evidence that no file needs that kind.
-
-Each of `packages` and `npm_packages` gives the `name`, `specifier` and `path` of each declaration, with an empty `specifier` for any version. Each of `commands` gives the `name`, `floor` as a tuple of numbers and `path`. Each of `ide_extensions` gives the `name` and `path`. These paths are strings relative to the `@Grove`.
+The `packages` and `npm_packages` give the `name`, `specifier` and `path` of each request. The `commands` give the combined minimums from `@Command Py Module Wrapper - declared_commands`.
 
 ---
 
@@ -414,86 +408,6 @@ dict[str, str]
 ### Raises
 
 `InstallDependenciesError` with each declaring file where the ranges disagree.
-
----
-
-## declared_commands
-
-Each `@Command` that `@Dependency - Commands` names, sorted by name, held to the highest floor any declaring file gives it.
-
-### Use
-
-```
-declared_commands(
-	<declarations>
-)
-```
-
-### Arguments Table
-
-#### declarations
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Declarations
-
-### Returns
-
-#### Type
-
-list[DeclaredCommand]
-
----
-
-## declared_ide_extensions
-
-Each extension of `declarations.ide_extensions` once, compared without case and sorted that way, as a `DeclaredIdeExtension`. The first spelling read is the one kept.
-
-### Use
-
-```
-declared_ide_extensions(
-	<declarations>
-)
-```
-
-### Arguments Table
-
-#### declarations
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Declarations
-
-### Returns
-
-#### Type
-
-list[DeclaredIdeExtension]
-
-### Raises
-
-`InstallDependenciesError` for an invalid ID under `@IDE Extension Management - Identity`, naming the declarer.
-
----
-
-## DeclaredIdeExtension
-
-A frozen `name`, and `paths`, the paths that declare it in the order read.
-
----
-
-## DeclaredCommand
-
-What `declared_commands` returns for one `@Command`: a frozen `name`, `floor`, the numbers of its highest lowest version and empty where no declaring file gives one, and `paths`, each declaring path in the order read.
 
 ---
 

@@ -5,8 +5,8 @@ import pytest
 import py_bootstrap
 import artifact_history_py_module
 import concept_py_module
-import dependency_py_module as dependency
-import install_dependencies_py_module as installer
+import command_py_module
+import ide_extension_management_py_module
 import stub_artifacts_py_module
 import version_control_py_module
 import coding_agent_harness_py_module as harness
@@ -94,15 +94,14 @@ def test_templates_and_stubs_ask_for_nothing_and_filing_one_harness_adds_only_it
 		artifact.write_text(filed.rstrip() + "\n", encoding="utf-8")
 		rel = artifact.relative_to(test_grove).as_posix()
 		artifact_history_py_module.commit_paths([rel], message="File the harness")
-		read = installer.collect_declarations(test_grove)
-		commands = {item.name: item.paths for item in installer.declared_commands(read)}
-		extensions = {item.name: item.paths for item in installer.declared_ide_extensions(read)}
+		commands = {item.name: item.paths for item in command_py_module.declared_commands(test_grove)}
+		extensions = ide_extension_management_py_module.declared_extensions(test_grove)
 		assert set(commands) & {"codex", "claude"} == {command}
 		assert set(extensions) & {"openai.chatgpt", "anthropic.claude-code"} == {extension_id}
-		assert commands[command] == extensions[extension_id] == (artifact.relative_to(test_grove).as_posix(),)
+		assert commands[command] == tuple(extensions[extension_id]) == (artifact.relative_to(test_grove).as_posix(),)
 		artifact.write_text(stub, encoding="utf-8")
 		artifact_history_py_module.commit_paths([rel], message="Clear the harness")
-	assert not {"codex", "claude"}.intersection(dependency.declared_names(test_grove, section="Commands"))
+	assert not {"codex", "claude"}.intersection(c.name for c in command_py_module.declared_commands(test_grove))
 
 
 # Changing the default affects new work while the running harness remains a fact.

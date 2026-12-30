@@ -1,6 +1,5 @@
 import os
 import re
-from collections.abc import Mapping
 from pathlib import Path
 
 import git_py_module
@@ -192,7 +191,6 @@ def make_tag(name: str, *, commit: str, root: Path | None = None) -> None:
 # `@Version Control - Ignored`
 # ---------------------------------------------------------------------------
 
-_IGNORE = "`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`"
 _IgnoreGroup = tuple[str, tuple[str, ...], tuple[str, ...]]
 
 
@@ -210,29 +208,30 @@ def _fenced_lines(lines: tuple[str, ...], *, path: str) -> tuple[str, ...]:
 	return tuple(collected)
 
 
-def _ignore_group(answer: dict, _) -> _IgnoreGroup:
+def _ignore_group(answer: dict, group) -> list[_IgnoreGroup]:
 	import dependency_py_module
 	import py_lib_py_module
 
 	path = answer["path"]
-	section = dependency_py_module.section(answer, hook=_IGNORE)
 	if py_lib_py_module.is_artifact_path(path):
 		raise ValueError(f"{path} is private. Declare ignore lines on a shared file.")
-	children = section.mdai_headings
-	if len(children) > 1 or any(
-		child.level != 3 or child.mdai_heading.casefold() != "keep searchable" or child.mdai_headings
-		for child in children
-	):
-		raise ValueError(f"{path} allows only Keep Searchable under {section.mdai_heading}")
-	lines = _fenced_lines(section.mdai_heading_body_text_lines, path=path)
-	searchable = _fenced_lines(children[0].mdai_heading_body_text_lines, path=path) if children else ()
+	blocks = {}
+	for item in dependency_py_module.entries(answer, group):
+		key = item.name.casefold()
+		if key not in ("ignores", "keep searchable"):
+			raise ValueError(f"{path} allows only Ignores and Keep Searchable under Version Control")
+		blocks[key] = _fenced_lines(tuple(item.value.splitlines()), path=path)
+	if "ignores" not in blocks:
+		raise ValueError(f"{path} needs Ignores under Version Control")
+	lines = blocks["ignores"]
+	searchable = blocks.get("keep searchable", ())
 	missing = [f"{path} holds {line!r}" for line in searchable if line not in lines]
 	if missing:
 		raise ValueError(
 			", ".join(missing) + " under Keep Searchable alone. "
-			"Write each such line in the first fence under Keeps Files Out of Version Control as well, or cut it."
+			"Write each such line in the fence under Ignores as well, or cut it."
 		)
-	return answer["concept"], lines, searchable
+	return [(answer["concept"], lines, searchable)]
 
 
 def _render_ignore_files(answers: list[_IgnoreGroup]) -> dict[str, str]:
@@ -244,7 +243,7 @@ def _render_ignore_files(answers: list[_IgnoreGroup]) -> dict[str, str]:
 		patterns, keep = groups.setdefault(concept, ([], []))
 		patterns.extend(lines)
 		keep.extend(exceptions)
-	ignored = [source("Keeps Files Out of Version Control"), "# An ignore line of your own goes in .git/info/exclude."]
+	ignored = [source("Version Control / Ignores"), "# An ignore line of your own goes in .git/info/exclude."]
 	searchable = [
 		source("Keep Searchable"),
 		"# ripgrep and the search of the IDE leave out what .gitignore lists, and each line here brings a path back into both.",
@@ -257,15 +256,10 @@ def _render_ignore_files(answers: list[_IgnoreGroup]) -> dict[str, str]:
 
 
 def ignore_files(root: Path) -> dict[str, str]:
-	# `@Heading Hook` uses this module to read the history before it can collect answers.
-	import dependency_py_module
-	import heading_hook_py_module
+	# `@Heading Hook` reads the history through this module.
+	import machineai_py_module
 
-	return dependency_py_module.read_declarations(
-		root,
-		before=[heading_hook_py_module.Hook(reference=_IGNORE, respond=_ignore_group, on_error="fail")],
-		combine=_render_ignore_files,
-	)
+	return _render_ignore_files(machineai_py_module.read_group(root, kind="Version Control", read=_ignore_group))
 
 
 def stale_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
@@ -288,7 +282,7 @@ def write_ignore_files(root: Path, *, expected: dict[str, str]) -> list[str]:
 	return stale
 
 
-def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+def check_ignore_files(root: Path) -> tuple[str, str]:
 	stale = stale_ignore_files(root, expected=ignore_files(root))
 	if stale:
 		return "fail", (

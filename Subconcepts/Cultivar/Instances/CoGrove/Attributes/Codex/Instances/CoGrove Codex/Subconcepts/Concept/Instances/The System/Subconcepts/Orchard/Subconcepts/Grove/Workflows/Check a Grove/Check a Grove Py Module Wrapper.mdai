@@ -46,7 +46,7 @@ dict
 
 ### commands
 
-`fail` when one of `@Dependency - Commands` is not found, is found and does not run, or answers a version older than its lowest. One with no lowest version runs once it starts, whatever it exits with. The search leaves out `root`'s `.venv`. Two declarations of one `@Command` hold it to the higher version. A body that is not a lowest version raises, and so reports `fail`.
+`fail` when one of `@MachineAI - Commands` is not found, is found and does not run, or answers a version older than its lowest. One with no lowest version runs once it starts, whatever it exits with. The search leaves out `root`'s `.venv`. Two declarations of one `@Command` hold it to the higher version. An unreadable minimum fails the check while the other programs still run.
 
 ### python venv
 

@@ -271,18 +271,15 @@ str | None
 
 ---
 
-## check_grove
+## declared_extensions
 
-Return the status and detail of `ide extensions` for `@Check a Grove - Provides a Heading Hook - Checks Its Requirements`.
-
-`warn` with the reason when `@IDE Extension Management - Installed Extensions` cannot give a list. With a list, `fail` for any missing ID under `@Dependency - IDE Extensions`, compared without case. The detail names each file declaring a missing extension and gives `@IDE Extension Management Py Module Wrapper - install_command` for it, or `install_a_cogrove_ide_extension_py_script` for `@CoGrove IDE Extension`.
+Read `@MachineAI - IDE Extensions`. Validate each ID and give all its declaring paths, keeping the first spelling of the ID.
 
 ### Use
 
 ```
-check_grove(
-	root=<root>,
-	environ=<environ>
+declared_extensions(
+	<root>
 )
 ```
 
@@ -290,19 +287,45 @@ check_grove(
 
 #### root
 
+##### Positional
+
 ##### Required
 
 ##### Type
 
 Path
 
-#### environ
+### Returns
+
+#### Type
+
+dict[str, list[str]]
+
+---
+
+## check_extensions
+
+Ask the `@IDE` what is installed. Return `warn` if the editor cannot answer, `fail` with the missing extensions and their remedies or `ok` when each one is present.
+
+### Use
+
+```
+check_extensions(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
 
 ##### Required
 
 ##### Type
 
-Mapping[str, str]
+Path
 
 ### Returns
 

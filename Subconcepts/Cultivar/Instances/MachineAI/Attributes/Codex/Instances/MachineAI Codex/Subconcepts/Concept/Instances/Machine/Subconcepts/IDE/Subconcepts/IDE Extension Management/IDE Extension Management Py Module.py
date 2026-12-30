@@ -1,12 +1,12 @@
 import json
 import re
 import shlex
-from collections.abc import Mapping
 from pathlib import Path
 
 from concept_py_module import Concept
 import dependency_py_module
 import ide_py_module
+import machineai_py_module
 
 
 _EXTENSION_CONCEPT = "CoGrove IDE Extension"
@@ -91,15 +91,20 @@ def _extension_clears(extension: str, *, own: str | None) -> str:
 	return f"`{install_command(extension)}`"
 
 
-def check_grove(*, root: Path, environ: Mapping[str, str]) -> tuple[str, str]:
-	declared = dependency_py_module.declared_names(root, section="IDE Extensions")
+def declared_extensions(root: Path) -> dict[str, list[str]]:
+	def read(answer, group):
+		items = dependency_py_module.entries(answer, group, names_only=True)
+		for item in items:
+			extension_key(item.name)
+		return items
+
+	return dependency_py_module.named_paths(machineai_py_module.read_group(root, kind="IDE Extensions", read=read))
+
+
+def check_extensions(root: Path) -> tuple[str, str]:
+	declared = declared_extensions(root)
 	if not declared:
-		return "ok", "nothing declared under `@Dependency - IDE Extensions`"
-	for extension, paths in declared.items():
-		try:
-			extension_key(extension)
-		except ValueError as exc:
-			return "fail", f"{', '.join(paths)}: {exc}"
+		return "ok", "nothing declared under `@MachineAI - IDE Extensions`"
 	try:
 		present = installed()
 	except ide_py_module.IdeError as exc:

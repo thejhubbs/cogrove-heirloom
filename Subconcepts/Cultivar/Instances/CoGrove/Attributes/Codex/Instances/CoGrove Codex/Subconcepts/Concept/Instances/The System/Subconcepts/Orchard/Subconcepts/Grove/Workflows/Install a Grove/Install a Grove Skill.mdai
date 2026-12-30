@@ -50,7 +50,7 @@ Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Fol
 
 ### Read the Check
 
-`@Command - Run` `grove_from_commit check_a_grove_py_script`. It works before `pycli` is installed and while an older launcher is on PATH. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Depends On` asks for.
+`@Command - Run` `grove_from_commit check_a_grove_py_script`. It works before `pycli` is installed and while an older launcher is on PATH. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
 
 Before changing the `@Machine`, verify that the finding holds where the work will run. If a check is inconclusive, leave the affected setting alone and tell `@The User` which read-only check would settle it.
 

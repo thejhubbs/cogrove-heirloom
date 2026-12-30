@@ -12,7 +12,7 @@ Reproduced at `ce8cc7c1`. Repeated after moving the ignore rules in `969e8589` a
 
 ### Understanding Status
 
-A reader can recognize `@Dependency - Commands` beside an unreadable package declaration in the same file. The existing H3s give it enough information to separate the two.
+A reader can recognize `@MachineAI - Commands` beside an unreadable package declaration in the same file. The existing H3s give it enough information to separate the two.
 
 ### Plan Status
 
@@ -80,7 +80,7 @@ These counts measure which checks could start. The trial skipped the bodies of t
 
 ### After the first repair
 
-At `969e8589`, `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control` has its own read. The installer asks for both reads in the same scan and reports errors from either before writing. Callers checking packages or commands ask only for Depends On. `@MachineAI Gate` runs even when no package check can start.
+At `969e8589`, `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` has its own read. The installer asks for both reads in the same scan and reports errors from either before writing. Callers checking packages or commands ask only for Depends On. `@MachineAI Gate` runs even when no package check can start.
 
 | Trial | Package verifications reached | Gate checks reached | Schedule reading reached |
 | --- | --- | --- | --- |

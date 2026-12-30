@@ -139,20 +139,20 @@ def test_recommendations_replace_the_whole_set_without_installing_anything(edito
 
 def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	result = extensions.check_grove(root=tmp_path, environ={})
+	result = extensions.check_extensions(tmp_path)
 	assert result == (
 		"ok",
-		"nothing declared under `@Dependency - IDE Extensions`",
+		"nothing declared under `@MachineAI - IDE Extensions`",
 	)
 	_declare_ide_extensions(tmp_path, concept="Beta", extensions=["local.cogrove-ide", "pub.tool"])
 	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["Pub.Tool"])
 	monkeypatch.setattr(extensions, "_extension_id", lambda: "local.cogrove-ide")
 	monkeypatch.setattr(extensions, "install_command", lambda name: f"pad --add {name}")
 	monkeypatch.setattr(extensions, "installed", lambda: {"local.cogrove-ide", "pub.tool", "other.one"})
-	result = extensions.check_grove(root=tmp_path, environ={})
+	result = extensions.check_extensions(tmp_path)
 	assert result == ("ok", "local.cogrove-ide, Pub.Tool")
 	monkeypatch.setattr(extensions, "installed", lambda: {"other.one"})
-	result = extensions.check_grove(root=tmp_path, environ={})
+	result = extensions.check_extensions(tmp_path)
 	assert result[0] == "fail"
 	assert result[1] == (
 		"Missing extensions: local.cogrove-ide (Beta.mdai): run install_a_cogrove_ide_extension_py_script; "
@@ -169,7 +169,7 @@ def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_p
 		)
 
 	monkeypatch.setattr(ide_py_module, "_run", _decline)
-	result = extensions.check_grove(root=tmp_path, environ={})
+	result = extensions.check_extensions(tmp_path)
 	assert result[0] == "warn"
 	assert "no session" in result[1]
 	assert "pub.tool" not in result[1]
@@ -178,9 +178,8 @@ def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_p
 
 def test_an_invalid_extension_names_who_declared_it(tmp_path: Path) -> None:
 	_declare_ide_extensions(tmp_path, concept="Alpha", extensions=["--bad.id"])
-	status, detail = extensions.check_grove(root=tmp_path, environ={})
-	assert status == "fail"
-	assert "Alpha.mdai" in detail and "--bad.id" in detail
+	with pytest.raises(ValueError, match="Alpha.mdai.*--bad.id"):
+		extensions.check_extensions(tmp_path)
 
 
 # ---------------------------------------------------------------------------
@@ -235,7 +234,7 @@ def editor(monkeypatch):
 
 
 def _declare_ide_extensions(root: Path, *, concept: str, extensions: list[str]) -> None:
-	lines = [f"# {concept}", "", "---", "", "## Depends On", "", "### IDE Extensions", ""]
+	lines = [f"# {concept}", "", "---", "", "## Introduces MachineAI Dependencies", "", "### IDE Extensions", ""]
 	for extension in extensions:
 		lines.extend([f"#### {extension}", ""])
 	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")

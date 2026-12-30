@@ -25,7 +25,7 @@ import version_control_remote_py_module
 def test_private_ignore_patterns_never_reach_shared_files(monkeypatch) -> None:
 	def answers(hook):
 		return [{"concept": "Secret", "path": "Subconcepts/Cultivar/Instances/Book/Artifacts/Secret/Secret.mdai",
-			"mdai_heading": "Keeps Files Out of Version Control", "answer": "```\n*.secret\n```"}]
+			"mdai_heading": "Introduces MachineAI Dependencies", "answer": "### Version Control\n\n#### Ignores\n\n```\n*.secret\n```"}]
 
 	monkeypatch.setattr(heading_hook_py_module, "collect", answers)
 	with pytest.raises(ValueError, match="private"):
@@ -91,8 +91,8 @@ def test_each_concept_has_its_group_under_its_plain_name(tmp_path: Path) -> None
 def test_two_shared_files_of_one_concept_keep_a_single_group(monkeypatch) -> None:
 	def collect(hook):
 		return [
-			{"concept": "Book", "path": path, "mdai_heading": "Keeps Files Out of Version Control",
-				"answer": f"```\n{line}\n```\n\n### Keep Searchable\n\n```\n{line}\n```"}
+			{"concept": "Book", "path": path, "mdai_heading": "Introduces MachineAI Dependencies",
+				"answer": f"### Version Control\n\n#### Ignores\n\n```\n{line}\n```\n\n#### Keep Searchable\n\n```\n{line}\n```"}
 			for path, line in [("Book.mdai", "shelf/"), ("Book Standard.mdai", "*.draft")]
 		]
 
@@ -521,9 +521,9 @@ def _merge_theirs(root: Path) -> None:
 
 
 def _exclude(root: Path, *, concept: str, ignore: list[str], keep_searchable: list[str] | None = None) -> None:
-	lines = [f"# {concept}", "", "---", "", "## Keeps Files Out of Version Control", "", "```", *ignore, "```", ""]
+	lines = [f"# {concept}", "", "---", "", "## Introduces MachineAI Dependencies", "", "### Version Control", "", "#### Ignores", "", "```", *ignore, "```", ""]
 	if keep_searchable is not None:
-		lines.extend(["### Keep Searchable", "", "```", *keep_searchable, "```", ""])
+		lines.extend(["#### Keep Searchable", "", "```", *keep_searchable, "```", ""])
 	(root / f"{concept}.mdai").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -531,7 +531,7 @@ def _exclude(root: Path, *, concept: str, ignore: list[str], keep_searchable: li
 def _with_header(name: str, *, groups: str) -> str:
 	headers = {
 		".gitignore": (
-			"# pycli install_dependencies_py_script writes this file whole from Keeps Files Out of Version Control on shared files.",
+			"# pycli install_dependencies_py_script writes this file whole from Version Control / Ignores on shared files.",
 			"# An ignore line of your own goes in .git/info/exclude.",
 		),
 		".ignore": (

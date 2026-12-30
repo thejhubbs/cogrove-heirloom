@@ -59,8 +59,8 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 	step.write_text(
 		"# Bakery\n\n---\n\n## Before opening\n\n"
 		"`@Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup`\n\n"
-		"Check the flour.\n\n---\n\n## Depends On\n\n"
-		"`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"Check the flour.\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n"
+		"`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
 		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n"
 		"### IDE Extensions\n\n#### bakery.proofing\n", encoding="utf-8",
 	)
@@ -85,7 +85,7 @@ def test_the_setup_list_reads_commands_and_extensions_even_with_a_bad_package(te
 	folder.mkdir()
 	step.write_text(
 		"# Bakery\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
-		"### Python Packages\n\n#### flour\n\nwrong\n\n"
+		"### Python Packages\n\n#### flour\n\nwrong\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
 		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n### IDE Extensions\n\n#### bakery.proofing\n"
 	)
 	path = step.relative_to(test_grove).as_posix()

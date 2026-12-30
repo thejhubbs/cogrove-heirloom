@@ -19,9 +19,9 @@
 
 ---
 
-## Depends On
+## Introduces `@MachineAI` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
 
 ### `@Command`s
 

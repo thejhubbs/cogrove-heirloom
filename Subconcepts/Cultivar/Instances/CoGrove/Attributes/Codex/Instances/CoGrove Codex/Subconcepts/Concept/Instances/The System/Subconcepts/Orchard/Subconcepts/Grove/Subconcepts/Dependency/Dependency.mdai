@@ -44,18 +44,6 @@ Use the npm name, including the scope where it has one. Write a range such as `^
 
 ---
 
-## `@Command`s
-
-Give the name as typed on the `@Command - Line`. Give the lowest version as `>=22.12` or leave the body empty for any version. The highest floor holds. `@Install Dependencies - Floors` writes it where the tool reads it. The `@Operating System` of the `@Machine` gives the `@Command - Package` under `@Operating System - Package Manager - Packages`.
-
----
-
 ## Connectors
 
 Use the `@Coding Agent Harness Connector - Neutral Name` with an empty body. Names compare without case. `@Coding Agent Harness Connector - Checks Its Requirements` asks the harness that runs unattended work.
-
----
-
-## IDE Extensions
-
-Use the ID that `@IDE - Extensions` gives the extension with an empty body. Names compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions` and `@IDE Extension Management - Checks Its Requirements` asks the `@IDE` which are installed.

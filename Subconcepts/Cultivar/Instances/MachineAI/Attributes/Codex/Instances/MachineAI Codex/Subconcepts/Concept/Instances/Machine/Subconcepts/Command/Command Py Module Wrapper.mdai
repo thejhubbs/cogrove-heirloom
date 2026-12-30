@@ -1,0 +1,113 @@
+# Command Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import command_py_module
+```
+
+---
+
+## DeclaredCommand
+
+One `@Command` with its `name`, highest `floor` as a tuple of integers and all declaring `paths`. An empty tuple allows any version.
+
+---
+
+## declared_commands
+
+Combine requests for each program under `@MachineAI - Commands`. Keep the highest minimum and all the paths that require it.
+
+### Use
+
+```
+declared_commands(
+	<root>,
+	names=<names>,
+	problems=<problems>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### names
+
+##### Description
+
+Read the minimums of just these programs. Omit to read every program.
+
+##### Type
+
+tuple[str, ...] | None
+
+##### Default
+
+None
+
+#### problems
+
+##### Description
+
+For an inspection, collect each faulty path, section line and message here and skip that program entirely. Omit to stop on an error.
+
+##### Type
+
+list[tuple[str, int, str]] | None
+
+##### Default
+
+None
+
+### Returns
+
+#### Type
+
+list[DeclaredCommand]
+
+### Raises
+
+`ValueError` for an incomplete collection or an invalid declaration without a place to collect problems.
+
+---
+
+## check_commands
+
+Check the programs on the machine outside the local environment. Return `ok` or `fail` with the versions found or the problems and their sources.
+
+### Use
+
+```
+check_commands(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+tuple[str, str]

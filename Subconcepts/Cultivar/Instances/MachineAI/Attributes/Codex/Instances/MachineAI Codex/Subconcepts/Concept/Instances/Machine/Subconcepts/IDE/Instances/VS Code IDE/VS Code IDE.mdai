@@ -51,9 +51,13 @@ A `.code-workspace` file can name one window without changing the shared setting
 
 ---
 
-## Keeps Files Out of Version Control
+## Introduces `@MachineAI` Dependencies
 
-`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
+
+### `@Version Control`
+
+#### Ignores
 
 ```
 /.vscode/extensions.json

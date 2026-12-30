@@ -15,9 +15,9 @@ File this `@Artifact` for someone who uses `@Claude Code Harness`. Keep the opti
 
 ---
 
-## Depends On
+## Introduces `@MachineAI` Dependencies
 
-`@Dependency - Provides a Heading Hook - Depends On`
+`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`
 
 ### `@Command`s
 

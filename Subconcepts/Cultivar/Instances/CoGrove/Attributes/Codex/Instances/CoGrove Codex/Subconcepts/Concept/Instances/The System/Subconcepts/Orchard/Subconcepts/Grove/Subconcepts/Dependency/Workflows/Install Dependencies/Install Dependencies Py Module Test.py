@@ -11,6 +11,8 @@ import pytest
 import py_bootstrap
 import artifact_history_py_module
 import concept_py_module
+import command_py_module
+import ide_extension_management_py_module as extensions
 import ide_py_module
 import orchard_py_module
 
@@ -36,25 +38,27 @@ def _write_dependency(
 ) -> None:
 	root.mkdir(parents=True, exist_ok=True)
 	lines = [f"# {concept}", ""]
-	if packages or npm_packages or commands or ide_extensions:
+	def entries(kind, items):
+		if not items:
+			return
+		lines.extend([f"### {kind}", ""])
+		for name, value in items:
+			lines.extend([f"#### {name}", ""])
+			if value:
+				lines.extend([value, ""])
+
+	if packages or npm_packages:
 		lines.extend(["---", "", "## Depends On", ""])
-		for kind, items in (
-			("Python Packages", packages),
-			("Npm Packages", npm_packages),
-			("Commands", commands),
-			("IDE Extensions", [(name, "") for name in ide_extensions or []]),
-		):
-			if not items:
-				continue
-			lines.extend([f"### {kind}", ""])
-			for name, value in items:
-				lines.extend([f"#### {name}", ""])
-				if value:
-					lines.extend([value, ""])
+		entries("Python Packages", packages)
+		entries("Npm Packages", npm_packages)
+	if commands or ide_extensions or ignore is not None:
+		lines.extend(["---", "", "## Introduces MachineAI Dependencies", ""])
+		entries("Commands", commands)
+		entries("IDE Extensions", [(name, "") for name in ide_extensions or []])
 	if ignore is not None:
-		lines.extend(["---", "", "## Keeps Files Out of Version Control", "", "```", *ignore, "```", ""])
+		lines.extend(["### Version Control", "", "#### Ignores", "", "```", *ignore, "```", ""])
 	if keep_searchable is not None:
-		lines.extend(["### Keep Searchable", "", "```", *keep_searchable, "```", ""])
+		lines.extend(["#### Keep Searchable", "", "```", *keep_searchable, "```", ""])
 	(root / f"{concept}.mdai").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -141,8 +145,10 @@ def test_package_users_can_verify_both_installations_with_a_broken_ignore_fence(
 	verified = []
 
 	def verify(root, *, packages, declarations):
-		assert deps.requirement_tokens(declarations) == ["paper>=1"]
-		assert deps.npm_ranges(declarations) == {"ink": "^2.0"}
+		if packages == "python":
+			assert deps.requirement_tokens(declarations) == ["paper>=1"]
+		else:
+			assert deps.npm_ranges(declarations) == {"ink": "^2.0"}
 		verified.append(packages)
 
 	monkeypatch.setattr(deps, "verify_packages", verify)
@@ -156,7 +162,7 @@ def test_invalid_npm_range_does_not_hide_stale_ignore_files(tmp_path: Path) -> N
 	_write_dependency(tmp_path, concept="Desk", packages=[], npm_packages=[("ink", "wrong")], ignore=["*.draft"])
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="invalid npm range"):
 		install_dependencies_py_module.collect_declarations(tmp_path)
-	status, detail = version_control_py_module.check_grove(root=tmp_path, environ={})
+	status, detail = version_control_py_module.check_ignore_files(tmp_path)
 	assert status == "fail" and ".gitignore, .ignore" in detail
 	assert list(tmp_path.iterdir()) == [tmp_path / "Desk.mdai"]
 
@@ -256,7 +262,7 @@ def test_an_update_stops_before_losing_a_package_or_an_ignore_line(tmp_path: Pat
 	with pytest.raises(install_dependencies_py_module.InstallDependenciesError) as raised:
 		install_dependencies_py_module.install(tmp_path)
 	assert peer.relative_to(tmp_path).as_posix() in str(raised.value)
-	assert "Depends On" in str(raised.value) and "Keeps Files Out of Version Control" in str(raised.value)
+	assert "Depends On" in str(raised.value) and "Introduces MachineAI Dependencies" in str(raised.value)
 	assert current.read_text() == ".secret\n" and environment.exists()
 	_write_dependency(tmp_path, concept="Extra", packages=[("croniter", "")], ignore=[".secret"])
 	peer.unlink()
@@ -355,12 +361,12 @@ def test_no_range_and_the_any_range_are_one_range(tmp_path: Path) -> None:
 
 def test_each_command_is_held_to_its_highest_floor_with_each_file_that_declares_it(tmp_path: Path) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
-	assert install_dependencies_py_module.declared_commands(install_dependencies_py_module.collect_declarations(tmp_path)) == []
+	assert command_py_module.declared_commands(tmp_path) == []
 	_write_dependency(tmp_path, concept="Beta", packages=[], commands=[("node", ">=22.12"), ("npm", "")])
 	_write_dependency(tmp_path, concept="Alpha", packages=[], commands=[("node", ">= 20")])
 	_write_dependency(tmp_path, concept="Grove", packages=[], commands=[("node", ">=22.13"), ("jq", "")])
 
-	found = install_dependencies_py_module.declared_commands(install_dependencies_py_module.collect_declarations(tmp_path))
+	found = command_py_module.declared_commands(tmp_path)
 
 	assert [(item.name, item.floor, item.paths) for item in found] == [
 		("jq", (), ("Grove.mdai",)),
@@ -460,7 +466,8 @@ def test_a_minimum_the_installer_cannot_replace_leaves_every_version_file_alone(
 	assert not (tmp_path / ".nvmrc").exists()
 
 
-def test_an_update_cannot_drop_exclusions_still_addressed_to_the_previous_provider(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize("previous", ["Version Control", "Install Dependencies"])
+def test_an_update_cannot_drop_exclusions_still_addressed_to_the_previous_provider(tmp_path: Path, monkeypatch, previous) -> None:
 	grove = tmp_path / "grove"
 	_write_dependency(grove, concept="Reader", packages=[], ignore=["*.draft"])
 	_with_launcher(grove)
@@ -468,7 +475,7 @@ def test_an_update_cannot_drop_exclusions_still_addressed_to_the_previous_provid
 	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
 	local = grove / "Local/Notes.mdai"
 	local.parent.mkdir()
-	hook = "Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control"
+	hook = f"{previous} - Provides a Heading Hook - Keeps Files Out of Version Control"
 	body = f"## Keeps Files Out of Version Control\n\n`@{hook}`\n\n```\n.env\n```\n"
 	local.write_text("# Notes\n\n---\n\n" + body)
 	ignored = grove / ".gitignore"
@@ -503,7 +510,7 @@ def test_an_install_protects_a_draft_then_repairs_and_rechecks_both_ignore_files
 	vc.commit_paths([ignored.name, searchable.name], message="Keep the old files", root=grove)
 
 	searchable.write_text("# Draft\n")
-	status, detail = vc.check_grove(root=grove, environ={})
+	status, detail = vc.check_ignore_files(grove)
 	assert status == "fail" and ".gitignore, .ignore" in detail
 	with pytest.raises(deps.InstallDependenciesError, match=r"\.ignore has uncommitted changes"):
 		deps.install(grove)
@@ -512,7 +519,7 @@ def test_an_install_protects_a_draft_then_repairs_and_rechecks_both_ignore_files
 
 	searchable.write_text("# Old exceptions\n")
 	assert deps.install(grove)["ignore_files_written"] == [".gitignore", ".ignore"]
-	assert vc.check_grove(root=grove, environ={})[0] == "ok"
+	assert vc.check_ignore_files(grove)[0] == "ok"
 	assert ".env" in ignored.read_text().splitlines()
 	assert "!drafts/" in searchable.read_text().splitlines()
 	assert deps.install(grove)["ignore_files_written"] == []
@@ -771,15 +778,11 @@ def test_ide_extensions_are_read_once_without_case_with_each_file_that_declares_
 	_write_dependency(tmp_path, concept="Alpha", packages=[], ide_extensions=["pub.tool"])
 	_write_dependency(tmp_path, concept="Grove", packages=[], ide_extensions=["other.speller"])
 
-	found = install_dependencies_py_module.declared_ide_extensions(
-		install_dependencies_py_module.collect_declarations(tmp_path)
-	)
-
-	assert [(item.name, item.paths) for item in found] == [
-		("other.speller", ("Grove.mdai",)),
-		("pub.lint", ("Beta.mdai",)),
-		("pub.tool", ("Alpha.mdai", "Beta.mdai")),
-	]
+	assert extensions.declared_extensions(tmp_path) == {
+		"other.speller": ["Grove.mdai"],
+		"pub.lint": ["Beta.mdai"],
+		"pub.tool": ["Alpha.mdai", "Beta.mdai"],
+	}
 
 
 def test_an_invalid_extension_names_its_declarer_before_the_install_writes(tmp_path: Path) -> None:
@@ -791,8 +794,7 @@ def test_an_invalid_extension_names_its_declarer_before_the_install_writes(tmp_p
 
 def test_the_recommendations_are_written_only_when_the_editor_would_change_them(tmp_path: Path) -> None:
 	_write_dependency(tmp_path, concept="Alpha", packages=[], ide_extensions=["pub.tool"])
-	declarations = install_dependencies_py_module.collect_declarations(tmp_path)
-	names = [item.name for item in install_dependencies_py_module.declared_ide_extensions(declarations)]
+	names = list(extensions.declared_extensions(tmp_path))
 	recommend = install_dependencies_py_module._recommend
 	file = recommend(tmp_path, extension_ids=names)
 	assert file
@@ -808,9 +810,8 @@ def test_recommendations_follow_the_artifact_without_changing_the_shared_copy(te
 	assert not (test_grove / path).exists()
 
 	def refresh() -> set[str]:
-		declarations = deps.collect_declarations(test_grove)
 		assert not version_control_py_module.stale_ignore_files(test_grove, expected=version_control_py_module.ignore_files(test_grove))
-		ids = [item.name for item in deps.declared_ide_extensions(declarations)]
+		ids = list(extensions.declared_extensions(test_grove))
 		assert deps._recommend(test_grove, extension_ids=ids, tracked=tracked) == path
 		assert (test_grove / path).read_text() == ide_py_module.recommended_extensions_text(ids)
 		assert not version_control_py_module.uncommitted_paths()
@@ -821,7 +822,7 @@ def test_recommendations_follow_the_artifact_without_changing_the_shared_copy(te
 	artifact = harness.collector("Artifacts") / "Codex Harness Artifact" / "Codex Harness Artifact.mdai"
 	artifact.parent.mkdir(parents=True)
 	artifact.write_text(
-		"# Codex Harness Artifact\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"# Codex Harness Artifact\n\n---\n\n## Introduces `@MachineAI` Dependencies\n\n`@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`\n\n"
 		"### IDE Extensions\n\n#### reader.tool\n"
 	)
 	rel = artifact.relative_to(test_grove).as_posix()
@@ -833,12 +834,7 @@ def test_recommendations_follow_the_artifact_without_changing_the_shared_copy(te
 
 
 def test_this_grove_recommends_the_extension_of_each_gate_and_its_own() -> None:
-	names = {
-		item.name
-		for item in install_dependencies_py_module.declared_ide_extensions(
-			install_dependencies_py_module.collect_declarations(py_bootstrap.GROVE_FOLDER_ROOT)
-		)
-	}
+	names = set(extensions.declared_extensions(py_bootstrap.GROVE_FOLDER_ROOT))
 	assert {"charliermarsh.ruff", "dbaeumer.vscode-eslint", "local.cogrove-ide"} <= names
 
 
@@ -878,7 +874,7 @@ def _in_step(root: Path) -> None:
 		root, floors=install_dependencies_py_module._floors(declarations)
 	)
 	install_dependencies_py_module._recommend(
-		root, extension_ids=[item.name for item in install_dependencies_py_module.declared_ide_extensions(declarations)]
+		root, extension_ids=list(extensions.declared_extensions(root))
 	)
 
 
@@ -1096,7 +1092,7 @@ def test_in_an_heirloom_a_stale_lockfile_is_refused_before_any_start_under_the_b
 def test_changing_packages_waits_for_the_last_user_in_this_folder(tmp_path: Path, monkeypatch) -> None:
 	deps = install_dependencies_py_module
 	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "collect_declarations", lambda root, **kwargs: deps.Declarations())
 	reached = threading.Event()
 	leave = threading.Event()
 

@@ -16,7 +16,9 @@ from typing import TextIO
 
 import py_bootstrap
 
+import command_py_module
 import dependency_py_module
+import ide_extension_management_py_module
 import heading_hook_py_module
 import py_lib_py_module
 import orchard_py_module
@@ -74,25 +76,11 @@ class _PackageDeclaration:
 	path: str
 
 
-@dataclass(frozen=True)
-class _CommandDeclaration:
-	name: str
-	floor: tuple[int, ...]
-	path: str
-
-
-@dataclass(frozen=True)
-class _IdeExtensionDeclaration:
-	name: str
-	path: str
-
-
 @dataclass
 class Declarations:
 	packages: list[_PackageDeclaration] = field(default_factory=list)
 	npm_packages: list[_PackageDeclaration] = field(default_factory=list)
-	commands: list[_CommandDeclaration] = field(default_factory=list)
-	ide_extensions: list[_IdeExtensionDeclaration] = field(default_factory=list)
+	commands: list[command_py_module.DeclaredCommand] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -179,8 +167,8 @@ def _refuse_unmoved_files(root: Path) -> None:
 	if old:
 		raise InstallDependenciesError(
 			"Move the declarations in " + ", ".join(sorted(path.relative_to(root).as_posix() for path in old))
-			+ ". Put each requirement under Depends On on the file that needs it, each ignore line under "
-			"Keeps Files Out of Version Control on a shared file and each peer under Uses on the `@Promise Facet` of the `@Cultivar`. "
+			+ ". Put package requests under Depends On and ignore lines under Version Control in "
+			"Introduces MachineAI Dependencies on shared files. Declare peers in Introduces CoGrove Dependencies. "
 			"Remove the emptied files and run pycli install_what_arrived_py_script again. Nothing has been written."
 		)
 
@@ -190,7 +178,7 @@ def _refuse_unmoved_exclusions(source: py_lib_py_module.CommittedFiles) -> None:
 	# the files without that answer could put a private path back into history.
 	from mdai_file_py_module import MdaiFile
 
-	previous = "Install Dependencies - Provides a Heading Hook - Keeps Files Out of Version Control"
+	previous = " - Provides a Heading Hook - Keeps Files Out of Version Control"
 	unmoved = []
 	for path in version_control_py_module.paths_containing(previous, commit=source.commit, pattern="*.mdai", root=source.root):
 		document = MdaiFile.from_text(source.read_text(source.root / path))
@@ -198,22 +186,24 @@ def _refuse_unmoved_exclusions(source: py_lib_py_module.CommittedFiles) -> None:
 		while sections:
 			section = sections.pop()
 			lines = section.mdai_heading_body_text_lines
-			if lines and lines[0].strip() == f"`@{previous}`":
+			if lines and lines[0].strip().endswith(f"{previous}`"):
 				unmoved.append(path)
 				break
 			sections.extend(section.mdai_headings)
 	if unmoved:
 		raise InstallDependenciesError(
 			"Update the ignore declarations in " + ", ".join(unmoved)
-			+ " to `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`. "
+			+ " to Version Control under Introduces MachineAI Dependencies. "
 			"The install has written nothing."
 		)
 
 
-def collect_declarations(root: Path, *, kinds: tuple[str, ...] | None = None) -> Declarations:
+def collect_declarations(root: Path, *, packages: str | None = None) -> Declarations:
 	_refuse_unmoved_files(root)
+	kinds = {_PYTHON: ("Python Packages",), _NPM: ("Npm Packages",), None: None}[packages]
+	problems = []
 	try:
-		return dependency_py_module.read_declarations(
+		result = dependency_py_module.read_declarations(
 			root,
 			before=[heading_hook_py_module.Hook(
 				reference=dependency_py_module.DEPENDS_ON,
@@ -223,7 +213,17 @@ def collect_declarations(root: Path, *, kinds: tuple[str, ...] | None = None) ->
 			combine=_combine,
 		)
 	except ValueError as exc:
-		raise InstallDependenciesError(str(exc)) from exc
+		problems.append(str(exc))
+	if packages != _PYTHON:
+		try:
+			commands = command_py_module.declared_commands(root, names=(_NODE, _NPM) if packages else None)
+		except ValueError as exc:
+			problems.append(str(exc))
+	if problems:
+		raise InstallDependenciesError(" | ".join(problems))
+	if packages != _PYTHON:
+		result.commands = commands
+	return result
 
 
 def _requirements(answer: dict, *, kinds: tuple[str, ...] | None) -> Declarations:
@@ -239,11 +239,6 @@ def _requirements(answer: dict, *, kinds: tuple[str, ...] | None) -> Declaration
 			if specifier and any(not _NPM_RANGE.fullmatch(part.strip()) for part in specifier.split("||")):
 				raise InstallDependenciesError(f"{path} declares {name} with an invalid npm range {specifier!r}")
 			declarations.npm_packages.append(_PackageDeclaration(name, specifier, path))
-		elif item.kind == "Commands":
-			floor = _floor(value, path=path, command=name)
-			declarations.commands.append(_CommandDeclaration(name, floor, path))
-		elif item.kind == "IDE Extensions":
-			declarations.ide_extensions.append(_IdeExtensionDeclaration(name, path))
 	return declarations
 
 
@@ -252,71 +247,11 @@ def _combine(groups: list[Declarations]) -> Declarations:
 	for group in groups:
 		declarations.packages.extend(group.packages)
 		declarations.npm_packages.extend(group.npm_packages)
-		declarations.commands.extend(group.commands)
-		declarations.ide_extensions.extend(group.ide_extensions)
 	return declarations
 
 
-@dataclass(frozen=True)
-class DeclaredIdeExtension:
-	name: str
-	paths: tuple[str, ...]
-
-
-def declared_ide_extensions(declarations: Declarations) -> list[DeclaredIdeExtension]:
-	# Reading commands and packages before installation must work without the editor.
-	import ide_extension_management_py_module as extensions
-
-	names: dict[str, str] = {}
-	paths: dict[str, list[str]] = {}
-	for extension in declarations.ide_extensions:
-		try:
-			key = extensions.extension_key(extension.name)
-		except ValueError as exc:
-			raise InstallDependenciesError(f"{extension.path}: {exc}") from exc
-		names.setdefault(key, extension.name)
-		paths.setdefault(key, []).append(extension.path)
-	return [
-		DeclaredIdeExtension(name=names[key], paths=tuple(dict.fromkeys(paths[key])))
-		for key in sorted(names)
-	]
-
-
-def _floor(mdai_heading_body_text: str, *, path: str, command: str) -> tuple[int, ...]:
-	text = "".join(mdai_heading_body_text.split())
-	if not text:
-		return ()
-	match = _FLOOR_RE.fullmatch(text)
-	if match is None:
-		raise InstallDependenciesError(
-			f"{path} declares {command} with {text!r}, "
-			"which is not a lowest version; write one as `>=22.12`"
-		)
-	return tuple(int(piece) for piece in match.group(1).split("."))
-
-
-@dataclass(frozen=True)
-class DeclaredCommand:
-	name: str
-	floor: tuple[int, ...]
-	paths: tuple[str, ...]
-
-
-def declared_commands(declarations: Declarations) -> list[DeclaredCommand]:
-	# More than one file may declare one `@Command`, and the highest floor holds.
-	floors: dict[str, tuple[int, ...]] = {}
-	paths: dict[str, list[str]] = {}
-	for command in declarations.commands:
-		floors[command.name] = max(floors.get(command.name, ()), command.floor)
-		paths.setdefault(command.name, []).append(command.path)
-	return [
-		DeclaredCommand(name=name, floor=floors[name], paths=tuple(dict.fromkeys(paths[name])))
-		for name in sorted(floors)
-	]
-
-
 def _floors(declarations: Declarations) -> dict[str, tuple[int, ...]]:
-	return {command.name: command.floor for command in declared_commands(declarations) if command.floor}
+	return {command.name: command.floor for command in declarations.commands if command.floor}
 
 
 def _dotted(floor: tuple[int, ...]) -> str:
@@ -734,7 +669,7 @@ def using_packages(root: Path | None = None, *, packages: str) -> Iterator[Calla
 		if changing():
 			raise InstallDependenciesError(_CHANGING)
 		try:
-			verify_packages(root, packages=packages, declarations=collect_declarations(root))
+			verify_packages(root, packages=packages, declarations=collect_declarations(root, packages=packages))
 		except InstallDependenciesError as exc:
 			raise InstallDependenciesError(f"{exc}. Run pycli install_dependencies_py_script.") from exc
 		yield changing
@@ -777,8 +712,8 @@ def _replacing(path: Path, *, folder: Path) -> Iterator[None]:
 		raise
 
 
-def _installation_inputs(root: Path) -> tuple[Declarations, dict[str, str]]:
-	# Both reads must succeed before the install writes. Let each report its own failures.
+def _installation_inputs(root: Path) -> tuple[Declarations, dict[str, str], list[str]]:
+	# All reads must succeed before the install writes. Let each report its own failures.
 	problems = []
 	with heading_hook_py_module.one_scan():
 		try:
@@ -786,19 +721,22 @@ def _installation_inputs(root: Path) -> tuple[Declarations, dict[str, str]]:
 		except InstallDependenciesError as exc:
 			problems.append(str(exc))
 		try:
+			extension_ids = list(ide_extension_management_py_module.declared_extensions(root))
+		except ValueError as exc:
+			problems.append(str(exc))
+		try:
 			expected = version_control_py_module.ignore_files(root)
 		except ValueError as exc:
 			problems.append(str(exc))
 	if problems:
 		raise InstallDependenciesError(" | ".join(problems))
-	return declarations, expected
+	return declarations, expected, extension_ids
 
 
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
-	declarations, expected = _installation_inputs(root)
+	declarations, expected, extension_ids = _installation_inputs(root)
 	ranges = npm_ranges(declarations)
-	extension_ids = [item.name for item in declared_ide_extensions(declarations)]
 	floors = _floors(declarations)
 	heirloom = _in_heirloom(root)
 	source = py_lib_py_module.CommittedFiles(root=root)

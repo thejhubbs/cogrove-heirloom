@@ -70,19 +70,19 @@ Once `@Version Control` can reach each `@Work Grove` again, rebuild each environ
 
 ## Before Writing
 
-Ask for `@Dependency - Provides a Heading Hook - Depends On` and `@Version Control Py Module Wrapper - ignore_files` separately in one scan. Report errors from both. If either read fails, stop before writing anything. Checking or using packages and choosing versions need only the first read.
+Read the package declarations and the groups under `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` separately in one scan. Report failures together and stop before writing if any read fails. Python package users read Python packages. npm package users also need the minimums for Node and npm.
 
 Ask `@Version Control` which ignore files differ. In an author's `@Grove`, stop if a repair would replace an uncommitted change. Otherwise let `@Version Control Py Module Wrapper - write_ignore_files` refresh and verify the files that differ. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
 
-An update can bring the new provider of the ignore rules to a `@Grove` that still directs its own exclusions to `@Install Dependencies`. Before replacing either file, stop and name each such consumer. Change the first line of its section to `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control` and commit the change.
+An update may leave a local exclusion addressed to an earlier provider. Before replacing either file, stop and name each such consumer. Move its lines to `@MachineAI - Version Control`.
 
-Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move requirements to Depends On, ignore lines to Keeps Files Out of Version Control and the peers a `@Cultivar` uses to `@Cultivar - Uses`. Remove the emptied files and rerun `@Install What Arrived`.
+Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move each requirement to the file that needs it and declare the peers under `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`. Remove the emptied files and rerun `@Install What Arrived`.
 
 ---
 
 ## Recommended Extensions
 
-Each copy of a `@Grove` keeps `@IDE - Recommended Extensions` outside shared history. The installer builds the list from `@Dependency - IDE Extensions` in the shared files and the `@Artifact`s of that copy. Each ID appears once, sorted without regard to case. Removing the last declaration drops the recommendation at the next install and leaves the installed extension alone.
+Each copy of a `@Grove` keeps `@IDE - Recommended Extensions` outside shared history. The installer builds the list from `@MachineAI - IDE Extensions` in the shared files and the `@Artifact`s of that copy. Each ID appears once, sorted without regard to case. Removing the last declaration drops the recommendation at the next install and leaves the installed extension alone.
 
 If the shared commit holds a file at the same path, the installer leaves that file untouched.
 
@@ -90,7 +90,7 @@ If the shared commit holds a file at the same path, the installer leaves that fi
 
 ## Floors
 
-The floor that `@Dependency - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one file declares a floor for the same `@Command`, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
+The floor that `@MachineAI - Commands` gives each of node, npm and python is written where each tool reads it, and where more than one file declares a floor for the same `@Command`, the highest holds. `engines` in `package.json` gives the floors of node and npm, and the `requires-python` of `pyproject.toml` gives the floor of python, each as the floor after a `>=`.
 
 `.nvmrc` holds the floor of node, and `.python-version` holds the floor of python. The `@Remote Quality Gate` reads each of these files before anything is installed, and runs a release of the line the file names.
 

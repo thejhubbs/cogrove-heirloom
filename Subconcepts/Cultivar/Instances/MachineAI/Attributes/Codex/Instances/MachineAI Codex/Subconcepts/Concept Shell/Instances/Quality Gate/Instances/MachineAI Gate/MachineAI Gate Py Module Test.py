@@ -6,13 +6,13 @@ import version_control_py_module
 
 
 def test_ignore_findings_name_each_section_and_leave_the_files_alone(test_grove: Path) -> None:
-	check, = machineai_gate_py_module.checks()
+	check, _ = machineai_gate_py_module.checks()
 	assert check.tier == "fast" and not check.packages
 	locations = set()
 	for name in ("GroveDb Data", "Ts Language"):
 		path = next(test_grove.rglob(name + ".mdai"))
 		text = path.read_text()
-		before, heading, answer = text.partition("## Keeps Files Out of Version Control")
+		before, heading, answer = text.partition("## Introduces `@MachineAI` Dependencies")
 		path.write_text(before + heading + answer.replace("```", ""))
 		locations.add((path.relative_to(test_grove).as_posix(), before.count("\n") + 1))
 	version_control_py_module.commit_paths([path for path, _ in locations], message="Lose two fences")
@@ -24,15 +24,33 @@ def test_ignore_findings_name_each_section_and_leave_the_files_alone(test_grove:
 
 
 def test_the_gate_checks_the_commit_even_when_a_draft_fixes_both_files(test_grove: Path) -> None:
-	check, = machineai_gate_py_module.checks()
+	check, _ = machineai_gate_py_module.checks()
 	originals = {name: (test_grove / name).read_bytes() for name in (".gitignore", ".ignore")}
 	(test_grove / ".gitignore").write_text("# Missing the exclusions\n")
 	(test_grove / ".ignore").unlink()
 	version_control_py_module.commit_paths(list(originals), message="Lose the ignore rules")
 	for name, data in originals.items():
 		(test_grove / name).write_bytes(data)
-	assert version_control_py_module.check_grove(root=test_grove, environ={})[0] == "ok"
+	assert version_control_py_module.check_ignore_files(test_grove)[0] == "ok"
 	with quality_gate_py_module.checked_files() as files:
 		findings = check.run(files)
 	assert [finding.path for finding in findings] == [".gitignore", ".ignore"]
 	assert all(finding.code == "ignore-file-stale" for finding in findings)
+
+
+def test_a_bad_minimum_is_reported_without_using_the_command(test_grove: Path, monkeypatch) -> None:
+	import command_py_module
+
+	_, check = machineai_gate_py_module.checks()
+	assert check.tier == "fast" and not check.packages
+	path = next(test_grove.rglob("GroveHost Machine Entry Point.mdai"))
+	before, heading, answer = path.read_text().partition("## Introduces `@MachineAI` Dependencies")
+	path.write_text(before + heading + answer.replace(">=2.8", "unknown"))
+	rel = path.relative_to(test_grove).as_posix()
+	version_control_py_module.commit_paths([rel], message="Break the Caddy minimum")
+	monkeypatch.setattr(command_py_module, "_machine_path", lambda _: 1 / 0)
+	with quality_gate_py_module.checked_files() as files:
+		finding, = check.run(files)
+	assert finding.path == rel and finding.start_line == before.count("\n") + 1
+	assert finding.code == "command-declaration"
+	assert "declares caddy" in finding.message and "unknown" in finding.message

@@ -1,0 +1,85 @@
+# MachineAI Py Module Wrapper
+
+---
+
+## Import
+
+```python
+import machineai_py_module
+```
+
+---
+
+## read_group
+
+Read the named group from `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`. Give each answer and its group to `read` and collect its entries in declaration order.
+
+### Use
+
+```
+read_group(
+	<root>,
+	kind=<kind>,
+	read=<read>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### kind
+
+##### Required
+
+##### Type
+
+str
+
+#### read
+
+##### Required
+
+##### Type
+
+Callable[[dict, MdaiHeadingNode], list[Entry]]
+
+### Returns
+
+#### Type
+
+list[Entry]
+
+---
+
+## manage_dependencies
+
+Ask `@Command`, `@IDE Extension Management` and `@Version Control` to check their requirements independently.
+
+### Use
+
+```
+manage_dependencies(
+	<request>
+)
+```
+
+### Arguments Table
+
+#### request
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dependency_py_module.Inspection

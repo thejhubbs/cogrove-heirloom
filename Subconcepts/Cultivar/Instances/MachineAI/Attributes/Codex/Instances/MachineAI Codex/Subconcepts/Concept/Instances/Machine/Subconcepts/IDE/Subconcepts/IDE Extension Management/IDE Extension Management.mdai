@@ -30,10 +30,6 @@ A caller can replace the set of extensions the `@IDE` recommends for a workspace
 
 ---
 
-## Checks Its Requirements
+## Checking Requirements
 
-`@Check a Grove - Provides a Heading Hook - Checks Its Requirements`
-
-### ide extensions (fail on error)
-
-Ask the `@IDE` where `@The User` is working for its installed extensions. Give `fail` for each missing ID under `@Dependency - IDE Extensions`, naming each file that declares it and how to install it. Where the list is unavailable, give `warn` and explain why. With no list a missing extension cannot be confirmed.
+Ask the `@IDE` where `@The User` is working for its installed extensions. Give `fail` for each missing ID under `@MachineAI - IDE Extensions`, naming each file that declares it and how to install it. Where the list is unavailable, give `warn` and explain why. With no list a missing extension cannot be confirmed.

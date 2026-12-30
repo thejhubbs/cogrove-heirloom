@@ -38,7 +38,7 @@ Before setting up sources, check that the chosen `@Command` runs at the required
 
 ## Reach
 
-Each filed harness declares its `@Command` and editor extension under `@Dependency - Provides a Heading Hook - Depends On`. `@Claude Code Harness - Keeps Files Out of Version Control` keeps local settings out of the shared history of each `@Grove`. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
+Each filed harness declares its `@Command` and editor extension under `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`. `@Claude Code Harness - Introduces MachineAI Dependencies - Version Control` keeps local settings out of the shared history of each `@Grove`. The entries for those `@Command`s under `@Ubuntu OS - Package Manager` and `@Mac OS - Package Manager` say how to install them.
 
 The shared introduction in `@Readme File Template - Format - Plant One` names the supported harnesses. Keep those names in step with `Plant your first grove` on the `@CoGrove` page and `Start here` on the `@Orchard` directory page. Both pages carry their directions in `Assets/index.html`.
 

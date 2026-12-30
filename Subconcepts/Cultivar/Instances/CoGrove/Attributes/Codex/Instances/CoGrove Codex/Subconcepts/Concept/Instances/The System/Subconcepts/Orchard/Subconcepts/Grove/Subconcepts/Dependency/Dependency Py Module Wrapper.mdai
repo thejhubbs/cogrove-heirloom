@@ -238,7 +238,7 @@ dict
 
 ##### Description
 
-The names of the kinds to read, as in `("Commands",)`. Omit to read all kinds.
+The names of the kinds to read, as in `("Python Packages",)`. Omit to read all kinds.
 
 ##### Type
 
@@ -258,7 +258,7 @@ list[Requirement]
 
 ## Requirement
 
-The `kind`, `name` and `value` of one entry under `@Dependency - Provides a Heading Hook - Depends On` with the `path` of the file that declares it. All four are strings. An empty body gives an empty `value`.
+The `kind`, `name` and `value` of one entry under `@Dependency - Provides a Heading Hook - Depends On` with the `path` of the file that declares it. These four are strings. `line` gives the line of the declaring section. An empty body gives an empty `value`.
 
 ---
 
@@ -291,7 +291,7 @@ Path
 
 ##### Description
 
-The names of the kinds to read, as in `("Commands",)`. Omit to read all kinds.
+The names of the kinds to read, as in `("Python Packages",)`. Omit to read all kinds.
 
 ##### Type
 
@@ -345,6 +345,164 @@ Path
 ##### Type
 
 str
+
+### Returns
+
+#### Type
+
+dict[str, list[str]]
+
+---
+
+## read_group
+
+Collect one H3 from every answer to `hook`. Check the group names against the provider’s `kinds`. Call `read` with each answer and its selected group and join the lists in order. Report every failed section together.
+
+### Use
+
+```
+read_group(
+	<root>,
+	hook=<hook>,
+	kinds=<kinds>,
+	kind=<kind>,
+	read=<read>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### hook
+
+##### Required
+
+##### Type
+
+str
+
+#### kinds
+
+##### Required
+
+##### Type
+
+tuple[str, ...]
+
+#### kind
+
+##### Required
+
+##### Type
+
+str
+
+#### read
+
+##### Required
+
+##### Type
+
+Callable[[dict, MdaiHeadingNode], list[Entry]]
+
+### Returns
+
+#### Type
+
+list[Entry]
+
+### Raises
+
+`## DeclarationError` for a failed read. `ValueError` for an unknown kind or another `@Grove`.
+
+---
+
+## entries
+
+Read a flat list of H4s under the selected H3. Reject duplicate names and nested entries. With `names_only` require an empty body.
+
+### Use
+
+```
+entries(
+	<answer>,
+	<group>,
+	names_only=<names_only>
+)
+```
+
+### Arguments Table
+
+#### answer
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+#### group
+
+##### Positional
+
+##### Required
+
+##### Type
+
+MdaiHeadingNode
+
+#### names_only
+
+##### Type
+
+bool
+
+##### Default
+
+False
+
+### Returns
+
+#### Type
+
+list[Requirement]
+
+---
+
+## named_paths
+
+Keep the first spelling of each name and every declaring path once. Match and sort without case.
+
+### Use
+
+```
+named_paths(
+	<items>
+)
+```
+
+### Arguments Table
+
+#### items
+
+##### Positional
+
+##### Required
+
+##### Type
+
+list[Requirement]
 
 ### Returns
 

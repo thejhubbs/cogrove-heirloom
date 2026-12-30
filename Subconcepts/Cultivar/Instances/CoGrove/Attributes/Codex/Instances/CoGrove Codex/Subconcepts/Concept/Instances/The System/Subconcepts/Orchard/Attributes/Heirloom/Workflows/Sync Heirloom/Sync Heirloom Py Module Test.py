@@ -238,7 +238,7 @@ def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, monkeypatch,
 	old = _head(orchard.heirloom)
 	orchard.land("change-one-package-file", files={lock: "new\n"})
 	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "collect_declarations", lambda root, **kwargs: deps.Declarations())
 	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
 	with ThreadPoolExecutor(max_workers=1) as pool:
 		with deps.using_packages(orchard.heirloom, packages="python") as changing:
@@ -258,7 +258,7 @@ def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, monkeypatch,
 def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, monkeypatch) -> None:
 	deps = install_dependencies_py_module
 	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
-	monkeypatch.setattr(deps, "collect_declarations", lambda root: deps.Declarations())
+	monkeypatch.setattr(deps, "collect_declarations", lambda root, **kwargs: deps.Declarations())
 	monkeypatch.setattr(deps, "verify_packages", lambda *args, **kwargs: None)
 	with deps.using_packages(orchard.heirloom, packages="python") as changing:
 		orchard.land("a-page", files={"page.txt": "hello\n", "editor/package.json": "{}\n"})

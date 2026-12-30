@@ -55,7 +55,7 @@ Then follow an editor extension through inspection and repair (CAG-08). What evi
 
 ### CAG-01 and DEP-01 · The first provider through a repair
 
-At `969e8589` the ten consumers direct their exclusions to `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`. `@Version Control` compares both files, writes only what differs and checks the result. `@Check a Grove` received `ignore files` through `Checks Its Requirements` without a change to the runner. `@MachineAI Gate` uses the same comparison on the checked commit.
+At `969e8589` the ten consumers direct their exclusions to `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies`. `@Version Control` compares both files, writes only what differs and checks the result. `@Check a Grove` received `ignore files` through `Checks Its Requirements` without a change to the runner. `@MachineAI Gate` uses the same comparison on the checked commit.
 
 In a disposable copy, removing `*.db` and `.env` from `.gitignore` and one searchable exception from `.ignore` changed just one result. Inspection left the files untouched. `@Install Dependencies` restored both files in one run. The same check passed and a second install wrote neither file.
 

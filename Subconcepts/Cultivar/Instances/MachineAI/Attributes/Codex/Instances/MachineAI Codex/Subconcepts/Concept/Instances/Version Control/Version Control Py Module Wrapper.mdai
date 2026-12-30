@@ -1117,7 +1117,7 @@ None
 
 ## ignore_files
 
-Read `@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control` and give the complete text of `.gitignore` and `.ignore` without writing.
+Read `@MachineAI - Provides a Heading Hook - Introduces MachineAI Dependencies` and give the complete text of `.gitignore` and `.ignore` without writing.
 
 ### Use
 
@@ -1249,16 +1249,15 @@ list[str]
 
 ---
 
-## check_grove
+## check_ignore_files
 
-Report `@Version Control - Checks Its Requirements` to `@Check a Grove`. Return `ok` when both files match or `fail` with the names of the files to repair. A failed read reaches the caller as a failed check.
+Return `ok` when both files match the declarations under `@MachineAI - Version Control` or `fail` with the files to repair.
 
 ### Use
 
 ```
-check_grove(
-	root=<root>,
-	environ=<environ>
+check_ignore_files(
+	<root>
 )
 ```
 
@@ -1266,19 +1265,13 @@ check_grove(
 
 #### root
 
+##### Positional
+
 ##### Required
 
 ##### Type
 
 Path
-
-#### environ
-
-##### Required
-
-##### Type
-
-Mapping[str, str]
 
 ### Returns
 

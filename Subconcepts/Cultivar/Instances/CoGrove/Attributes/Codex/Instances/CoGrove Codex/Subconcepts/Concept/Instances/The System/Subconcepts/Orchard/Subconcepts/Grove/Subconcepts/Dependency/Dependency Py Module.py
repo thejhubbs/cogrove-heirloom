@@ -47,12 +47,10 @@ def inspect_providers(request: Inspection) -> None:
 
 
 DEPENDS_ON = "`@Dependency - Provides a Heading Hook - Depends On`"
-_KINDS = ("Python Packages", "Npm Packages", "Commands", "Connectors", "IDE Extensions")
-_BY_TITLE = {kind.casefold(): kind for kind in _KINDS}
+_KINDS = ("Python Packages", "Npm Packages", "Connectors")
 _NAMES = {
 	"Python Packages": re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"),
 	"Npm Packages": re.compile(r"(?:@[\w~-][\w.~-]*/)?[A-Za-z0-9~][\w.~-]*"),
-	"Commands": re.compile(r"[\w+][\w.+-]*"),
 }
 
 
@@ -62,6 +60,7 @@ class Requirement:
 	name: str
 	value: str
 	path: str
+	line: int
 
 
 def _key(title: str) -> str:
@@ -109,38 +108,70 @@ def section(answer: dict, *, hook: str) -> MdaiHeadingNode:
 		raise ValueError(f"{path} has an invalid {title} section. {exc}") from exc
 
 
-def requirements_in(answer: dict, *, kinds: tuple[str, ...] | None = None) -> list[Requirement]:
-	if kinds is not None and (not kinds or any(kind not in _KINDS for kind in kinds)):
-		raise ValueError(f"Choose one or more kinds from {', '.join(_KINDS)}")
+def _groups(answer: dict, *, hook: str, kinds: tuple[str, ...], selected: tuple[str, ...]) -> dict[str, MdaiHeadingNode]:
+	if not selected or set(selected) - set(kinds):
+		raise ValueError(f"Choose one or more kinds from {', '.join(kinds)}")
 	path = answer["path"]
-	declaration = section(answer, hook=DEPENDS_ON)
-	found: list[Requirement] = []
+	declaration = section(answer, hook=hook)
 	if declaration.mdai_heading_body_text or not declaration.mdai_headings:
-		raise ValueError(f"{path} needs an H3 for each kind of requirement under Depends On")
-	seen = set()
+		raise ValueError(f"{path} needs an H3 for each kind of requirement under {declaration.mdai_heading}")
+	by_title = {kind.casefold(): kind for kind in kinds}
+	groups = {}
 	for group in declaration.mdai_headings:
-		kind = _BY_TITLE.get(_key(group.mdai_heading))
-		if group.level != 3 or kind is None or kind in seen:
-			raise ValueError(f"{path} has an unexpected or repeated H3 {group.mdai_heading!r}. Use one of {', '.join(_KINDS)}")
-		# An unknown heading could hide a requested kind. Once the heading is
-		# known, its entries matter only to callers that asked for that kind.
-		if kinds is not None and kind not in kinds:
-			continue
-		seen.add(kind)
-		if group.mdai_heading_body_text or not group.mdai_headings:
-			raise ValueError(f"{path} needs one H4 per name under {kind}")
-		names = set()
-		for child in group.mdai_headings:
-			name = child.mdai_heading.strip()
-			value = child.mdai_heading_body_text
-			if child.level != 4 or child.mdai_headings or not name or (kind in _NAMES and not _NAMES[kind].fullmatch(name)):
-				raise ValueError(f"{path} needs an H4 with a valid name under {kind}, got {name!r}")
-			if _key(name) in names:
-				raise ValueError(f"{path} repeats {name!r} under {kind}")
-			names.add(_key(name))
-			if value and kind in ("Connectors", "IDE Extensions"):
-				raise ValueError(f"{path} must leave {name!r} empty under {kind}")
-			found.append(Requirement(kind=kind, name=name, value=value, path=path))
+		kind = by_title.get(_key(group.mdai_heading))
+		if group.level != 3 or kind is None or kind in groups:
+			raise ValueError(f"{path} has an unexpected or repeated H3 {group.mdai_heading!r}. Use one of {', '.join(kinds)}")
+		if kind in selected:
+			groups[kind] = group
+	return groups
+
+
+def read_group[Entry](
+	root: Path, *, hook: str, kinds: tuple[str, ...], kind: str,
+	read: Callable[[dict, MdaiHeadingNode], list[Entry]],
+) -> list[Entry]:
+	if kind not in kinds:
+		raise ValueError(f"Choose one of {', '.join(kinds)}")
+
+	def respond(answer, _):
+		group = _groups(answer, hook=hook, kinds=kinds, selected=(kind,)).get(kind)
+		return [] if group is None else read(answer, group)
+
+	return read_declarations(
+		root, before=[heading_hook_py_module.Hook(reference=hook, respond=respond, on_error="fail")],
+		combine=lambda groups: [item for group in groups for item in group],
+	)
+
+
+def entries(answer: dict, group: MdaiHeadingNode, *, names_only: bool = False) -> list[Requirement]:
+	path = answer["path"]
+	kind = CONCEPT_REFERENCE_RE.sub(r"\1", group.mdai_heading)
+	if group.mdai_heading_body_text or not group.mdai_headings:
+		raise ValueError(f"{path} needs one H4 per name under {kind}")
+	found = []
+	names = set()
+	for child in group.mdai_headings:
+		name = child.mdai_heading.strip()
+		value = child.mdai_heading_body_text
+		if child.level != 4 or child.mdai_headings or not name:
+			raise ValueError(f"{path} needs an H4 with a valid name under {kind}, got {name!r}")
+		if _key(name) in names:
+			raise ValueError(f"{path} repeats {name!r} under {kind}")
+		names.add(_key(name))
+		if value and names_only:
+			raise ValueError(f"{path} must leave {name!r} empty under {kind}")
+		found.append(Requirement(kind=kind, name=name, value=value, path=path, line=answer.get("line", 1)))
+	return found
+
+
+def requirements_in(answer: dict, *, kinds: tuple[str, ...] | None = None) -> list[Requirement]:
+	groups = _groups(answer, hook=DEPENDS_ON, kinds=_KINDS, selected=kinds if kinds is not None else _KINDS)
+	found = []
+	for kind, group in groups.items():
+		for item in entries(answer, group, names_only=kind == "Connectors"):
+			if kind in _NAMES and not _NAMES[kind].fullmatch(item.name):
+				raise ValueError(f"{item.path} needs an H4 with a valid name under {kind}, got {item.name!r}")
+			found.append(Requirement(kind=kind, name=item.name, value=item.value, path=item.path, line=item.line))
 	return found
 
 
@@ -155,9 +186,13 @@ def requirements(root: Path, *, kinds: tuple[str, ...] | None = None) -> list[Re
 
 
 def declared_names(root: Path, *, section: str) -> dict[str, list[str]]:
+	return named_paths(requirements(root, kinds=(section,)))
+
+
+def named_paths(items: list[Requirement]) -> dict[str, list[str]]:
 	names: dict[str, str] = {}
 	paths: dict[str, list[str]] = {}
-	for item in requirements(root, kinds=(section,)):
+	for item in items:
 		key = item.name.casefold()
 		names.setdefault(key, item.name)
 		bucket = paths.setdefault(key, [])

@@ -30,6 +30,44 @@ Whoever has access to a `@Machine` decides what reaches it. Each outside service
 
 ---
 
+## Manages Dependencies
+
+`@Dependency - Provides a Heading Hook - Manages Dependencies`
+
+Check which `@Command`s can run on this machine, which extensions the `@IDE` has installed and whether the `@Version Control - Ignore Files` agree with their declarations. Give a separate answer for each.
+
+---
+
+## Provides a `@Heading Hook`
+
+### Introduces `@MachineAI` Dependencies
+
+On the file that needs them, give an H3 for each of `@MachineAI - Commands`, `@MachineAI - IDE Extensions` and `@MachineAI - Version Control` that applies. Each name under it gets an H4. Leave out groups with no entries.
+
+---
+
+## `@Command`s
+
+Name the program as typed on the `@Command - Line`. Give the lowest version as `>=22.12` or leave the body empty for any version. The highest minimum holds across all files. `@Install Dependencies - Floors` writes it where the tool reads it. Each `@Operating System` identifies the `@Command - Package` under `@Operating System - Package Manager - Packages`.
+
+Check the program on the machine outside the local environment. Give each declaring path for a missing or outdated program. An unreadable minimum leaves the other programs available to check. Report the bad file and withhold a verdict on that program until all its minimums can be read.
+
+---
+
+## IDE Extensions
+
+Use the ID from `@IDE - Extensions` with an empty body. Compare without case. `@Install Dependencies` writes `@IDE - Recommended Extensions`. `@IDE Extension Management - Installed Extensions` asks the editor which ones are present.
+
+---
+
+## `@Version Control`
+
+On a shared file, put a fenced block of gitignore lines under `Ignores`. An optional second H4 named `Keep Searchable` holds a fence with the lines from the first block that search should still reach, written without `!`.
+
+`@Version Control - Ignore Files` explains how the declarations become files. An exclusion for one machine belongs where `@Git - Configuration` says to put it.
+
+---
+
 ## Introduces `@CoGrove` Dependencies
 
 `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`

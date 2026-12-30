@@ -5,6 +5,7 @@ import pytest
 
 import py_bootstrap
 
+import command_py_module
 import dependency_py_module as dependency
 import heading_hook_py_module
 import install_dependencies_py_module as installer
@@ -75,7 +76,7 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 		"gmail": ["Alpha.mdai", "Beta.mdai", "Notes.mdai"],
 		"Google Docs": ["Beta.mdai"],
 	}
-	assert dependency.declared_names(root, section="IDE Extensions") == {}
+	assert dependency.declared_names(root, section="Python Packages") == {}
 
 
 @pytest.mark.parametrize("unrelated", [
@@ -87,18 +88,15 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 ])
 def test_a_named_kind_can_be_read_beside_an_invalid_package_group(monkeypatch, unrelated: str) -> None:
 	_answers(monkeypatch, answers=[("Desk.mdai", (
-		f"{unrelated}\n\n### `@Command`s\n\n#### press\n\n>=2\n\n"
-		"### Connectors\n\n#### Calendar\n\n### IDE Extensions\n\n#### pub.tool"
+		f"{unrelated}\n\n### Connectors\n\n#### Calendar"
 	))])
 	root = py_bootstrap.GROVE_FOLDER_ROOT
-	assert dependency.declared_names(root, section="Commands") == {"press": ["Desk.mdai"]}
-	assert dependency.declared_names(root, section="IDE Extensions") == {"pub.tool": ["Desk.mdai"]}
 	assert dependency.declared_names(root, section="Connectors") == {"Calendar": ["Desk.mdai"]}
 	with pytest.raises(dependency.DeclarationError, match="Desk.mdai"):
 		dependency.requirements(root)
 
 
-@pytest.mark.parametrize("kinds", [(), ("Commnds",), ("Commands", "Missing")])
+@pytest.mark.parametrize("kinds", [(), ("Commnds",), ("Connectors", "Missing")])
 def test_an_unknown_request_cannot_look_like_an_empty_group(kinds: tuple[str, ...]) -> None:
 	answer = {"path": "Notes.mdai", "mdai_heading": "Depends On", "answer": "### Commands\n\n#### press"}
 	with pytest.raises(ValueError, match="Choose one or more kinds"):
@@ -112,12 +110,12 @@ def test_an_unknown_request_cannot_look_like_an_empty_group(kinds: tuple[str, ..
 	"#### orphan",
 ])
 def test_a_command_read_cannot_silently_lose_a_possible_command(monkeypatch, problem: str) -> None:
-	_answers(monkeypatch, answers=[
-		("One.mdai", "### Commands\n\n#### binder"),
-		("Two.mdai", problem),
+	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
+		{"path": path, "mdai_heading": "Introduces MachineAI Dependencies", "answer": text}
+		for path, text in [("One.mdai", "### Commands\n\n#### binder"), ("Two.mdai", problem)]
 	])
-	with pytest.raises(dependency.DeclarationError, match="Two.mdai"):
-		dependency.declared_names(py_bootstrap.GROVE_FOLDER_ROOT, section="Commands")
+	with pytest.raises(ValueError, match="Two.mdai"):
+		command_py_module.declared_commands(py_bootstrap.GROVE_FOLDER_ROOT)
 
 
 @pytest.mark.parametrize("answer", [
@@ -135,7 +133,7 @@ def test_a_malformed_section_names_its_file(monkeypatch, answer: str) -> None:
 # A broken list from the desk must leave the shelves free to report.
 def test_a_bad_requirement_in_each_file_reaches_the_reader(monkeypatch) -> None:
 	_answers(monkeypatch, answers=[
-		("Desk.mdai", "### Commands"),
+		("Desk.mdai", "### Python Packages"),
 		("Ledger.mdai", "### Connectors\n\n#### Calendar"),
 		("Shelves.mdai", "### Unrecognized"),
 	])
@@ -156,7 +154,7 @@ def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 	with pytest.raises(installer.InstallDependenciesError, match="git ls-files") as raised:
 		installer.install()
 	assert "Depends On" in str(raised.value)
-	assert "Keeps Files Out of Version Control" in str(raised.value)
+	assert "Introduces MachineAI Dependencies" in str(raised.value)
 
 
 # ---------------------------------------------------------------------------
