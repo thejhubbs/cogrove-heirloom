@@ -397,7 +397,7 @@ def test_the_first_agent_reads_the_new_promise_and_matching_version(test_grove: 
 	promise = f"# {application.stem}\n\nEvery recipe gives its baking time.\n\n---\n"
 	_on_staging_branch(test_grove, rel=application.name, text=promise)
 	_run("tag", "v0.3", "staging", root=test_grove)
-	_install_with(monkeypatch, run=lambda *args, **kwargs: {})
+	_install_with(monkeypatch, run=_installed)
 	report = start_a_session_py_module.start_a_session()
 	assert report["bring_staging_in"]["status"] == "brought_in"
 	assert report["version"] == "v0.3.0-pre-alpha"
@@ -414,7 +414,7 @@ def test_read_the_failed_install_report_after_another_opening(test_grove: Path, 
 		if name == "install_dependencies_py_script" and not args:
 			_write(root, rel="new.lock", text="new contents")
 			raise RuntimeError("the package index is down")
-		return {"checks": [{"name": "oven", "status": "warn", "detail": "the oven is off"}]}
+		return {"ok": True, "checks": [{"name": "oven", "status": "warn", "detail": "the oven is off"}]}
 
 	_install_with(monkeypatch, run=install)
 	first = _open(test_grove, capsys=capsys)
@@ -442,7 +442,7 @@ def test_another_opening_cannot_hide_a_stranded_artifact(test_grove: Path, monke
 	_write(side, rel=f"{_LIBRARY}/New Menu/New Menu.mdai", text="# New Menu\n\n---\n")
 	_commit_all(side, message="Rename the menu")
 	_run("worktree", "remove", str(side), root=test_grove)
-	_install_with(monkeypatch, run=lambda *args, **kwargs: {})
+	_install_with(monkeypatch, run=_installed)
 
 	first = _open(test_grove, capsys=capsys)
 	second = _open(test_grove, capsys=capsys)
@@ -490,6 +490,12 @@ def _report(monkeypatch, *, tmp_path, codebases=None, raised_problems=None) -> d
 	monkeypatch.setattr(start_a_session_py_module, "_tended_codebases_root", lambda: codebases or tmp_path / "none")
 	monkeypatch.setattr(start_a_session_py_module, "_tend_folder", lambda payload, *, warnings: None)
 	return start_a_session_py_module.start_a_session()
+
+
+def _installed(name: str, *, root: Path, args) -> dict:
+	if name == "install_dependencies_py_script" and args == ("--check",):
+		return {"ok": True, "root": str(root), "checks": [{"name": "oven", "status": "ok", "detail": "ready"}]}
+	return {}
 
 
 def _install_with(monkeypatch, *, run) -> None:

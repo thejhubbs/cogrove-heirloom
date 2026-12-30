@@ -9,6 +9,7 @@ import py_bootstrap
 import pycli_launcher
 
 import artifact_history_py_module
+import dependency_py_module
 import install_what_arrived_py_module
 import py_lib_py_module
 import grove_version_control_py_module
@@ -263,13 +264,6 @@ def refresh_artifacts(name: str, *, root: Path | None = None) -> dict:
 # Installs
 # ---------------------------------------------------------------------------
 
-def _check_summary(report: dict) -> dict:
-	return {
-		"ok": report.get("ok"),
-		"not_ok": [item for item in report.get("checks", []) if item.get("status") != "ok"],
-	}
-
-
 def _dev_branch_ahead(grove: Path) -> int | None:
 	staging = version_control_branch_py_module.branch_commit(_STAGING_BRANCH, root=grove)
 	dev = version_control_branch_py_module.branch_commit(_DEV_BRANCH, root=grove)
@@ -312,6 +306,12 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		arrived = install_what_arrived_py_module.install_in_updated_grove(root=folder)
 		if not arrived["ok"]:
 			raise RuntimeError(arrived["reason"])
+		if not isinstance(arrived.get("install_dependencies"), dict):
+			raise RuntimeError("The installer returned no dependency installation report")
+		try:
+			findings = dependency_py_module.findings(arrived.get("check"))
+		except ValueError as exc:
+			raise RuntimeError(f"The installer returned an incomplete inspection. {exc}") from exc
 	# RuntimeError covers `@Plant a Work Grove Py Module Wrapper - PlantAWorkGroveError`,
 	# `@Create a Grove Py Module Wrapper - CreateAGroveError`, and a failed listing.
 	except (RuntimeError, OSError) as exc:
@@ -332,6 +332,6 @@ def plant(name: str, *, trial: bool = False, root: Path | None = None) -> dict:
 		"env": env,
 		"artifacts": artifacts,
 		"install_dependencies": arrived["install_dependencies"],
-		"check_a_grove": _check_summary(arrived["check"]),
+		"check_a_grove": {"ok": arrived["check"]["ok"], "not_ok": findings},
 		"seconds": round(time.monotonic() - began),
 	}

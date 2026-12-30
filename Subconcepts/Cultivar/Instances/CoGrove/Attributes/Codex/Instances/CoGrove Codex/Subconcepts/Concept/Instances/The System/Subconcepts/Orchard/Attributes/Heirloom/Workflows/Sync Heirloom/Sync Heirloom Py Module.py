@@ -4,6 +4,7 @@ from pathlib import Path
 
 import py_bootstrap
 import create_a_grove_py_module
+import dependency_py_module
 import install_dependencies_py_module
 import py_py_module
 import ts_py_module
@@ -26,7 +27,6 @@ _FETCH_SECONDS = 300
 _NAMED = 10
 
 _CHECK = "install_dependencies_py_script"
-_CHECK_OK = "ok"
 
 
 def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
@@ -255,9 +255,9 @@ def _check(run_in_grove: Callable[..., dict], *, root: Path) -> dict | None:
 	# cannot run answers nothing, and holds up nothing.
 	try:
 		report = run_in_grove(_CHECK, root=root, args=("--check",))
-	except RuntimeError:
+		return {item["name"]: item for item in dependency_py_module.findings(report)}
+	except (RuntimeError, OSError, ValueError):
 		return None
-	return {check["name"]: check for check in report.get("checks", [])}
 
 
 def _new_findings(*, before: dict | None, after: list[dict]) -> list[dict]:

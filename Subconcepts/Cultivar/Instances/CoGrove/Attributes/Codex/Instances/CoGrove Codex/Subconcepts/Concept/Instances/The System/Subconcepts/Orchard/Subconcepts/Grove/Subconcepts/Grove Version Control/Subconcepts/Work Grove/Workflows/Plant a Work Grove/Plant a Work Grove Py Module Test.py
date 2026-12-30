@@ -122,6 +122,23 @@ def test_plant_makes_a_whole_work_grove_from_the_staging_branch(grove: Path, ste
 	assert _git("symbolic-ref", "--short", "HEAD", root=grove) == "dev"
 
 
+@pytest.mark.parametrize("missing", ["install_dependencies", "check"])
+def test_a_missing_installation_result_leaves_a_rerunnable_work_grove(grove: Path, steps: list, monkeypatch, missing: str) -> None:
+	arrival = plant_a_work_grove_py_module.install_what_arrived_py_module
+	install = arrival.install_in_updated_grove
+
+	def incomplete(*, root):
+		report = install(root=root)
+		del report[missing]
+		return report
+
+	with monkeypatch.context() as patch:
+		patch.setattr(arrival, "install_in_updated_grove", incomplete)
+		with pytest.raises(plant_a_work_grove_py_module.PlantAWorkGroveError, match="half planted.*again finishes it"):
+			plant_a_work_grove_py_module.plant("alpha", root=grove)
+	assert plant_a_work_grove_py_module.plant("alpha", root=grove)["resumed"]
+
+
 def test_plant_from_inside_a_work_grove_plants_beside_it(grove: Path, steps: list) -> None:
 	plant_a_work_grove_py_module.plant("alpha", root=grove)
 	planted = plant_a_work_grove_py_module.plant("beta", root=grove / ".worktrees/alpha" / _KEPT)

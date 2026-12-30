@@ -5,6 +5,7 @@ from pathlib import Path
 import py_bootstrap
 
 import create_a_grove_py_module
+import dependency_py_module
 import heading_hook_py_module
 import orchard_py_module
 import stub_artifacts_py_module
@@ -24,7 +25,6 @@ _PY_SCRIPT = "install_what_arrived_py_script"
 _CONCEPTS_FLAG = "--concepts"
 _INSTALL = "install_dependencies_py_script"
 _CHECK_FLAG = "--check"
-_CHECK_OK = "ok"
 # How long the words of a `@Command - Run` run before they are cut. A message
 # usually ends with its cause, so a cut keeps more of the end than the start.
 _SAID = 400
@@ -118,13 +118,22 @@ def install_what_arrived(*, root: Path | None = None, run_in_grove: Callable[...
 		ran, taken = _run(run, name="concepts", py_script=_PY_SCRIPT, root=root, args=(_CONCEPTS_FLAG,))
 		concepts = [taken] if ran is None else list(ran.get("steps", []))
 	checked, check = _run(run, name="check", py_script=_INSTALL, root=root, args=(_CHECK_FLAG,))
+	findings = []
+	if check["state"] == DONE:
+		try:
+			findings = dependency_py_module.findings(checked)
+		except ValueError as exc:
+			checked = None
+			check.update(state=FAILED, reason=said(exc))
 	steps = [dependencies, *concepts, check]
 	report = {
 		**verdict(steps),
 		"install_dependencies": installed,
 		"check": checked,
-		"findings": [found for found in (checked or {}).get("checks", []) if found["status"] != _CHECK_OK],
+		"findings": findings,
 	}
+	if not report["ok"]:
+		report["reason"] += f". After clearing the cause, retry `pycli {_PY_SCRIPT}` so this commit chooses the steps."
 	orchard = orchard_py_module.orchard_of(root)
 	if orchard is not None and root == orchard_py_module.heirloom_folder(orchard):
 		report.update(_artifacts_wanted(root))

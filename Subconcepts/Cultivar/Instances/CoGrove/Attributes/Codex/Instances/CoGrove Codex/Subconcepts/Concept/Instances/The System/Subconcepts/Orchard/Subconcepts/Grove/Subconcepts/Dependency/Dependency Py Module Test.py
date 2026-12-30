@@ -10,6 +10,7 @@ import pytest
 
 import py_bootstrap
 
+import artifact_history_py_module
 import command_py_module
 import concept_py_module
 import py_py_module
@@ -64,6 +65,51 @@ def test_one_consumer_can_report_several_checks_even_if_another_breaks(monkeypat
 		("service", "warn"), ("editor", "warn"), ("tools", "ok"), ("Store requirements", "fail"),
 	]
 	assert request.checks[-1]["detail"] == "unavailable"
+
+
+def test_a_new_provider_can_collect_inspect_and_repair_its_own_requirements(test_grove: Path, monkeypatch) -> None:
+	# Only the manager, the print shop and the calendar take part in this example.
+	files = py_lib_py_module.CommittedFiles().read_all()
+	base = py_bootstrap.CULTIVAR_INSTANCES
+	hook = "`@Printing - Provides a Heading Hook - Introduces Printing Dependencies`"
+	files[f"{base}/Printing/Printing.mdai"] = (
+		"# Printing\n\n---\n\n## Manages Dependencies\n\n`@Dependency - Provides a Heading Hook - Manages Dependencies`\n\n"
+		"---\n\n## Provides a `@Heading Hook`\n\n### Introduces `@Printing` Dependencies\n\nName each font.\n"
+	).encode()
+	files[f"{base}/Town Calendar/Town Calendar.mdai"] = (
+		f"# Town Calendar\n\n---\n\n## Introduces `@Printing` Dependencies\n\n{hook}\n\n### Fonts\n\n#### Town Sans\n"
+	).encode()
+	with heading_hook_py_module.one_scan(shared_files=files, include_artifacts=False):
+		records = [
+			row for row in heading_hook_py_module.records()
+			if Path(row["path"]).name in {"Dependency.mdai", "Printing.mdai", "Town Calendar.mdai"}
+		]
+	monkeypatch.setattr(artifact_history_py_module, "records", lambda *, include_text: records)
+	installed = set()
+
+	def printing(request):
+		entries = dependency.read_group(
+			request.root, hook=hook, kinds=("Fonts",), kind="Fonts",
+			read=lambda answer, group: dependency.entries(answer, group=group, names_only=True),
+		)
+		missing = sorted(dependency.named_paths(entries).keys() - installed)
+		if isinstance(request, dependency.Inspection):
+			request.check("fonts", run=lambda: ("fail", ", ".join(missing)) if missing else ("ok", "ready"))
+			return
+
+		def supply(_):
+			installed.update(missing)
+			return {"fonts_added": missing}
+
+		request.prepare(lambda: dependency.Repair(apply=supply))
+
+	monkeypatch.setitem(sys.modules, "printing_py_module", SimpleNamespace(manage_dependencies=printing))
+	assert dependency.inspect()["checks"] == [{"name": "fonts", "status": "fail", "detail": "Town Sans"}]
+	assert not installed
+	assert installer.install()["fonts_added"] == ["Town Sans"]
+	assert dependency.inspect()["ok"]
+	assert installer.install()["fonts_added"] == []
+	assert not version_control_py_module.uncommitted_paths(root=test_grove)
 
 
 def test_checks_cannot_replace_each_other():

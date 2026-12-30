@@ -177,6 +177,32 @@ def inspect(*, environ: Mapping[str, str] | None = None) -> dict:
 	}
 
 
+def findings(report: dict) -> list[dict]:
+	# A failed check gives a useful answer. A lost or incomplete report cannot
+	# tell the caller that everything passed.
+	if not isinstance(report, dict) or not isinstance(report.get("ok"), bool):
+		raise ValueError("Missing inspection verdict")
+	checks = report.get("checks")
+	if not isinstance(checks, list) or not checks:
+		raise ValueError("Missing inspection checks")
+	seen = set()
+	found = []
+	for check in checks:
+		if not isinstance(check, dict) or not isinstance(check.get("name"), str) or not check["name"].strip():
+			raise ValueError("Missing check name")
+		name = check["name"]
+		if name in seen:
+			raise ValueError(f"Repeated check {name!r}")
+		seen.add(name)
+		if check.get("status") not in ("ok", "warn", "fail") or not isinstance(check.get("detail"), str):
+			raise ValueError(f"Invalid status or detail for {name!r}")
+		if check["status"] != "ok":
+			found.append(check)
+	if report["ok"] != all(item["status"] != "fail" for item in found):
+		raise ValueError("Inspection verdict disagrees with its checks")
+	return found
+
+
 @dataclass(frozen=True)
 class Requirement:
 	name: str

@@ -448,3 +448,43 @@ None
 #### Type
 
 dict
+
+---
+
+## findings
+
+Read the warnings and failures from a completed inspection. A failed check still gives a finding.
+
+### Use
+
+```
+findings(
+	<report>
+)
+```
+
+### Arguments Table
+
+#### report
+
+##### Description
+
+The report from `## inspect`, including `ok` and the full list of `checks`.
+
+##### Positional
+
+##### Required
+
+##### Type
+
+dict
+
+### Returns
+
+#### Type
+
+list[dict]
+
+### Raises
+
+`ValueError` for missing checks, duplicate names, invalid results or a verdict that disagrees with the results.

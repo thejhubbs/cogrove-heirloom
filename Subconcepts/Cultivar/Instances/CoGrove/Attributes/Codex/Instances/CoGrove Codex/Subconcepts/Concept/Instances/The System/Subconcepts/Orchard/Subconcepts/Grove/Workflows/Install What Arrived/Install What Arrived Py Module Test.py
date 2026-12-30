@@ -25,7 +25,10 @@ class _Grove:
 	def __init__(self) -> None:
 		self.ran: list[str] = []
 		self.fails: dict[str, str] = {}
-		self.gives: dict[str, dict] = {_INSTALL: {"mode": "lock"}}
+		self.gives: dict[str, dict] = {
+			_INSTALL: {"mode": "lock"},
+			_CHECK: {"ok": True, "checks": [{"name": "git", "status": "ok", "detail": "ready"}]},
+		}
 
 	def run(self, name: str, *, root: Path, args=()) -> dict:
 		self.ran.append(" ".join([name, *args]))
@@ -48,13 +51,36 @@ def _arrive(bakery: _Grove, *, tmp_path: Path) -> dict:
 def test_the_install_runs_first_then_each_concept_then_the_check(bakery: _Grove, tmp_path: Path) -> None:
 	oven = install_what_arrived_py_module.step("oven", command_line="pycli heat", state="done")
 	bakery.gives[_ARRIVED] = {"ok": True, "steps": [oven]}
-	bakery.gives[_CHECK] = {"checks": [{"name": "git", "status": "ok"}, {"name": "launcher", "status": "warn"}]}
+	warning = {"name": "launcher", "status": "warn", "detail": "cannot check"}
+	bakery.gives[_CHECK]["checks"].append(warning)
 	result = _arrive(bakery, tmp_path=tmp_path)
 	assert bakery.ran == [_INSTALL, f"{_ARRIVED} --concepts", _CHECK]
 	assert result["ok"] is True
 	assert [step["step"] for step in result["steps"]] == ["dependencies", "oven", "check"]
 	assert result["install_dependencies"] == {"mode": "lock"}
-	assert result["findings"] == [{"name": "launcher", "status": "warn"}]
+	assert result["findings"] == [warning]
+
+
+def test_the_steps_can_finish_while_the_final_check_still_fails(bakery: _Grove, tmp_path: Path) -> None:
+	missing = {"name": "ide extensions", "status": "fail", "detail": "missing reader.tool"}
+	bakery.gives[_CHECK] = {"ok": False, "checks": [missing]}
+	result = _arrive(bakery, tmp_path=tmp_path)
+	assert result["ok"] and not result["check"]["ok"]
+	assert result["findings"] == [missing]
+
+
+@pytest.mark.parametrize("report", [
+	{}, {"ok": True, "checks": []}, {"ok": True, "checks": [{}]},
+	{"ok": True, "checks": [{"name": "oven", "status": "cold", "detail": ""}]},
+	{"ok": True, "checks": [{"name": "oven", "status": "fail", "detail": "cold"}]},
+	{"ok": True, "checks": [{"name": "oven", "status": "ok", "detail": ""}] * 2},
+])
+def test_losing_the_report_is_a_failed_step(bakery: _Grove, tmp_path: Path, report: dict) -> None:
+	bakery.gives[_CHECK] = report
+	result = _arrive(bakery, tmp_path=tmp_path)
+	assert not result["ok"] and result["check"] is None
+	assert result["steps"][-1]["state"] == "failed"
+	assert f"retry `pycli {_ARRIVED}`" in result["reason"]
 
 
 def test_without_consumers_the_grove_still_installs_and_checks(bakery: _Grove, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -198,7 +224,8 @@ def test_the_commit_that_arrived_chooses_the_steps_and_their_arguments(test_grov
 		"Install Dependencies": (
 			"import json, sys, venv, py_bootstrap\n"
 			"if sys.argv[1:] == ['--check']:\n"
-			"    print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT, ok=True, checks=[])))\n"
+			"    checks = [dict(name='oven', status='ok', detail='hot')]\n"
+			"    print(json.dumps(dict(commit=py_bootstrap.CALL_COMMIT, ok=True, checks=checks)))\n"
 			"else:\n"
 			"    assert not sys.argv[1:]\n"
 			"    venv.EnvBuilder(symlinks=True).create(py_bootstrap.GROVE_FOLDER_ROOT / '.venv')\n"
