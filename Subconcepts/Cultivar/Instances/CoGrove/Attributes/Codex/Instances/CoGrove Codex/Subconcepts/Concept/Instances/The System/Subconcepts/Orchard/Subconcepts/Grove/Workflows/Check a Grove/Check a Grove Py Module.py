@@ -81,7 +81,7 @@ def _dotted(numbers: tuple[int, ...]) -> str:
 def _check_commands(root: Path) -> dict:
 	name = "commands"
 	commands = install_dependencies_py_module.declared_commands(
-		install_dependencies_py_module.collect_declarations(root)
+		install_dependencies_py_module.collect_declarations(root, kinds=("Commands",))
 	)
 	if not commands:
 		return _result(name, status=_OK, detail="nothing declared under `@Dependency - Commands`")

@@ -18,7 +18,9 @@ Where several files declare the same requirement, `@Check a Grove` gives every d
 
 On the file that needs something, give each kind below an H3 and each name under it an H4. Use the names below for the kinds. Leave out kinds with no entries.
 
-Before combining the requirements, `@Install Dependencies` and `@Check a Grove` collect and read every section. A section they cannot read fails the install before it writes anything and fails each check that needs those declarations. The report names each faulty file. A failed search names the `@Heading Hook`.
+Collect every section before combining requirements. A reader can ask for one or more kinds. Once a reader recognizes an H3, it reads the entries under it only if it needs that kind. An invalid package name or range leaves the `@Command`s beside it available to check. An unknown H3 could hide a requested kind and fails the read.
+
+`@Install Dependencies` needs every kind before it writes anything. An incomplete read stops the install. Report each faulty file. A failed search names the `@Heading Hook`.
 
 ---
 

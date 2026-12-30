@@ -90,6 +90,33 @@ def test_a_body_that_is_no_lowest_version_fails_the_commands_check(tmp_path: Pat
 	assert result["status"] == check_a_grove_py_module._FAIL
 
 
+@pytest.mark.parametrize(("package", "problem"), [
+	("#### typescript\n\nwrong", "invalid npm range"),
+	("#### type script\n\n^5.6.0", "valid name under Npm Packages"),
+])
+def test_a_bad_package_cannot_hide_commands_in_the_same_file(
+	tmp_path: Path, monkeypatch, package: str, problem: str,
+) -> None:
+	monkeypatch.setenv("PATH", str(tmp_path))
+	_declare(tmp_path, concept="Web", packages=[("caddy", ""), ("node", ">=18")])
+	(tmp_path / "Tools.mdai").write_text(
+		"# Tools\n\n---\n\n## Depends On\n\n"
+		f"### Npm Packages\n\n{package}\n\n### `@Command`s\n\n#### node\n\n>=22\n\n#### npm\n\n>=10\n"
+	)
+	node = tmp_path / "node"
+	node.write_text("#!/bin/sh\necho v20.0.0\n")
+	node.chmod(0o755)
+	result = check_a_grove_py_module._check_commands(tmp_path)
+	assert result["status"] == "fail"
+	assert "caddy not found on PATH (Web.mdai)" in result["detail"]
+	assert "node 20.0.0, 22 or newer is needed (Tools.mdai, Web.mdai)" in result["detail"]
+	assert "npm not found on PATH (Tools.mdai)" in result["detail"]
+	assert problem not in result["detail"]
+	with pytest.raises(install_dependencies_py_module.InstallDependenciesError, match="Tools.mdai.*" + problem):
+		install_dependencies_py_module.install(tmp_path)
+	assert {path.name for path in tmp_path.iterdir()} == {"Tools.mdai", "Web.mdai", "node"}
+
+
 def test_commands_fail_on_a_command_missing_or_too_old(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
 	assert check_a_grove_py_module._check_commands(tmp_path)["detail"] == "nothing declared under `@Dependency - Commands`"
@@ -735,11 +762,36 @@ def test_the_first_read_stops_before_an_older_launcher_can_open_a_draft(test_gro
 	assert "incompatible launcher" in result.stderr and str(test_grove) in result.stderr
 
 
-def test_a_broken_exclusion_and_a_missing_command_each_reach_the_report(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+def _only_python_and_git(tmp_path: Path) -> Path:
 	machine = tmp_path / "bin"
 	machine.mkdir()
 	(machine / "git").symlink_to(shutil.which("git"))
 	(machine / "python").symlink_to(sys.executable)
+	return machine
+
+
+def test_the_report_keeps_the_command_and_package_failures_separate(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+	machine = _only_python_and_git(tmp_path)
+	monkeypatch.setenv("PATH", str(machine))
+	path = next(test_grove.rglob("Ts Language.mdai"))
+	path.write_text(path.read_text().replace("#### typescript\n", "#### type script\n"))
+	version_control_py_module.commit_paths([path.relative_to(test_grove).as_posix()], message="Break the TypeScript name")
+	report = check_a_grove_py_module.check(environ={})
+	details = {item["name"]: item["detail"] for item in report["checks"]}
+	statuses = _statuses(report)
+	assert statuses["commands"] == statuses["node modules"] == "fail"
+	for name in ("caddy", "node", "npm"):
+		assert f"{name} not found on PATH" in details["commands"]
+	assert "type script" not in details["commands"]
+	assert "Ts Language.mdai" in details["node modules"] and "type script" in details["node modules"]
+	assert statuses["connectors"] == statuses["ignore files"] == "ok"
+	assert statuses["ide extensions"] == "warn"
+	assert not (test_grove / ".venv").exists()
+	assert not version_control_py_module.uncommitted_paths()
+
+
+def test_a_broken_exclusion_and_a_missing_command_each_reach_the_report(test_grove: Path, tmp_path: Path, monkeypatch) -> None:
+	machine = _only_python_and_git(tmp_path)
 	monkeypatch.setenv("PATH", str(machine))
 	path = next(test_grove.rglob("GroveDb Data.mdai"))
 	path.write_text(path.read_text().replace("```\n*.db\n*.db.tmp\n```", "*.db\n*.db.tmp"))
@@ -758,10 +810,7 @@ def test_a_broken_exclusion_and_a_missing_command_each_reach_the_report(test_gro
 
 def test_all_checks_run_before_installation(test_grove: Path, tmp_path: Path) -> None:
 	# With just Python and git on PATH, no editor, harness or remote service can be contacted.
-	machine = tmp_path / "bin"
-	machine.mkdir()
-	(machine / "git").symlink_to(shutil.which("git"))
-	(machine / "python").symlink_to(sys.executable)
+	machine = _only_python_and_git(tmp_path)
 	assert not (test_grove / ".venv").exists()
 	for name in ("py_entry.py", "py_bootstrap.py", "pycli_launcher.py"):
 		(test_grove / name).write_text('raise AssertionError("ran the draft")', encoding="utf-8")

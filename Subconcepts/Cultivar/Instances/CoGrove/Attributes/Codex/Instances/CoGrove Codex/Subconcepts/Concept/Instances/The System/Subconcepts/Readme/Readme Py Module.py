@@ -16,7 +16,9 @@ def _plant_one(plant: str) -> str:
 	source = py_lib_py_module.CommittedFiles()
 	with heading_hook_py_module.one_scan(shared_files=source.read_all(), include_artifacts=False):
 		sections = heading_hook_py_module.collect("Set Up a Grove - Provides a Heading Hook - Takes Part in Grove Setup")
-		declarations = install_dependencies_py_module.collect_declarations(source.root)
+		declarations = install_dependencies_py_module.collect_declarations(
+			source.root, kinds=("Commands", "IDE Extensions"),
+		)
 
 	def link(label: str, *, path: str) -> str:
 		if py_lib_py_module.is_artifact_path(path):

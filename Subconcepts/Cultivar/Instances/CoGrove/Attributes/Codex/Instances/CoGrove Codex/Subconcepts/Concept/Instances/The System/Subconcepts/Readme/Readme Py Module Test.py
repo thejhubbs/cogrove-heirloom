@@ -79,6 +79,22 @@ def test_setup_reading_follows_shared_steps_at_the_commit(test_grove: Path) -> N
 	assert f"[`bakery.proofing`]({path})" in generated
 
 
+def test_the_setup_list_reads_commands_and_extensions_even_with_a_bad_package(test_grove: Path) -> None:
+	folder = test_grove / py_bootstrap.CULTIVAR_INSTANCES / "Bakery"
+	step = folder / "Bakery.mdai"
+	folder.mkdir()
+	step.write_text(
+		"# Bakery\n\n---\n\n## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n"
+		"### Python Packages\n\n#### flour\n\nwrong\n\n"
+		"### Commands\n\n#### grain-mill\n\n>=3.5\n\n### IDE Extensions\n\n#### bakery.proofing\n"
+	)
+	path = step.relative_to(test_grove).as_posix()
+	version_control_py_module.commit_paths([path], message="Ask for a tool and an extension beside a bad range")
+	generated = readme_py_module.render()
+	assert f"[`grain-mill >= 3.5`]({path})" in generated
+	assert f"[`bakery.proofing`]({path})" in generated
+
+
 def test_an_incomplete_promise_facet_leaves_the_last_readme_alone(test_grove: Path) -> None:
 	path = concept_py_module.grove_promise_facet()
 	readme = test_grove / "README.md"

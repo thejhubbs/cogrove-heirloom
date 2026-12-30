@@ -12,6 +12,7 @@ from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode
 
 DEPENDS_ON = "`@Dependency - Provides a Heading Hook - Depends On`"
 _KINDS = ("Python Packages", "Npm Packages", "Commands", "Connectors", "IDE Extensions")
+_BY_TITLE = {kind.casefold(): kind for kind in _KINDS}
 _NAMES = {
 	"Python Packages": re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"),
 	"Npm Packages": re.compile(r"(?:@[\w~-][\w.~-]*/)?[A-Za-z0-9~][\w.~-]*"),
@@ -72,18 +73,23 @@ def section(answer: dict, *, hook: str) -> MdaiHeadingNode:
 		raise ValueError(f"{path} has an invalid {title} section. {exc}") from exc
 
 
-def requirements_in(answer: dict) -> list[Requirement]:
+def requirements_in(answer: dict, *, kinds: tuple[str, ...] | None = None) -> list[Requirement]:
+	if kinds is not None and (not kinds or any(kind not in _KINDS for kind in kinds)):
+		raise ValueError(f"Choose one or more kinds from {', '.join(_KINDS)}")
 	path = answer["path"]
 	declaration = section(answer, hook=DEPENDS_ON)
-	kinds = {_key(name): name for name in _KINDS}
 	found: list[Requirement] = []
 	if declaration.mdai_heading_body_text or not declaration.mdai_headings:
 		raise ValueError(f"{path} needs an H3 for each kind of requirement under Depends On")
 	seen = set()
 	for group in declaration.mdai_headings:
-		kind = kinds.get(_key(group.mdai_heading))
+		kind = _BY_TITLE.get(_key(group.mdai_heading))
 		if group.level != 3 or kind is None or kind in seen:
 			raise ValueError(f"{path} has an unexpected or repeated H3 {group.mdai_heading!r}. Use one of {', '.join(_KINDS)}")
+		# An unknown heading could hide a requested kind. Once the heading is
+		# known, its entries matter only to callers that asked for that kind.
+		if kinds is not None and kind not in kinds:
+			continue
 		seen.add(kind)
 		if group.mdai_heading_body_text or not group.mdai_headings:
 			raise ValueError(f"{path} needs one H4 per name under {kind}")
@@ -102,11 +108,11 @@ def requirements_in(answer: dict) -> list[Requirement]:
 	return found
 
 
-def requirements(root: Path) -> list[Requirement]:
+def requirements(root: Path, *, kinds: tuple[str, ...] | None = None) -> list[Requirement]:
 	return read_declarations(
 		root,
 		before=[heading_hook_py_module.Hook(
-			reference=DEPENDS_ON, respond=lambda answer, _: requirements_in(answer), on_error="fail",
+			reference=DEPENDS_ON, respond=lambda answer, _: requirements_in(answer, kinds=kinds), on_error="fail",
 		)],
 		combine=lambda groups: [item for group in groups for item in group],
 	)
@@ -115,9 +121,7 @@ def requirements(root: Path) -> list[Requirement]:
 def declared_names(root: Path, *, section: str) -> dict[str, list[str]]:
 	names: dict[str, str] = {}
 	paths: dict[str, list[str]] = {}
-	for item in requirements(root):
-		if item.kind != section:
-			continue
+	for item in requirements(root, kinds=(section,)):
 		key = item.name.casefold()
 		names.setdefault(key, item.name)
 		bucket = paths.setdefault(key, [])

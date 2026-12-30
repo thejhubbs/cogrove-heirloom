@@ -44,6 +44,48 @@ def test_each_name_keeps_its_first_spelling_and_all_declaring_paths(monkeypatch)
 	assert dependency.declared_names(root, section="IDE Extensions") == {}
 
 
+@pytest.mark.parametrize("unrelated", [
+	"### Npm Packages\n\n#### type script",
+	"### Npm Packages\n\n#### ink\n\n#### ink",
+	"### Python Packages\n\n#### --flag",
+	"### Python Packages\n\nprose instead of a package",
+	"### Npm Packages\n\n#### ink\n\n### Npm Packages\n\n#### paper",
+])
+def test_a_named_kind_can_be_read_beside_an_invalid_package_group(monkeypatch, unrelated: str) -> None:
+	_answers(monkeypatch, answers=[("Desk.mdai", (
+		f"{unrelated}\n\n### `@Command`s\n\n#### press\n\n>=2\n\n"
+		"### Connectors\n\n#### Calendar\n\n### IDE Extensions\n\n#### pub.tool"
+	))])
+	root = py_bootstrap.GROVE_FOLDER_ROOT
+	assert dependency.declared_names(root, section="Commands") == {"press": ["Desk.mdai"]}
+	assert dependency.declared_names(root, section="IDE Extensions") == {"pub.tool": ["Desk.mdai"]}
+	assert dependency.declared_names(root, section="Connectors") == {"Calendar": ["Desk.mdai"]}
+	with pytest.raises(dependency.DeclarationError, match="Desk.mdai"):
+		dependency.requirements(root)
+
+
+@pytest.mark.parametrize("kinds", [(), ("Commnds",), ("Commands", "Missing")])
+def test_an_unknown_request_cannot_look_like_an_empty_group(kinds: tuple[str, ...]) -> None:
+	answer = {"path": "Notes.mdai", "mdai_heading": "Depends On", "answer": "### Commands\n\n#### press"}
+	with pytest.raises(ValueError, match="Choose one or more kinds"):
+		dependency.requirements_in(answer, kinds=kinds)
+
+
+@pytest.mark.parametrize("problem", [
+	"### Commnds\n\n#### press",
+	"### Commands\n\n#### two words",
+	"### Commands\n\n#### press\n\n### Commands\n\n#### mill",
+	"#### orphan",
+])
+def test_a_command_read_cannot_silently_lose_a_possible_command(monkeypatch, problem: str) -> None:
+	_answers(monkeypatch, answers=[
+		("One.mdai", "### Commands\n\n#### binder"),
+		("Two.mdai", problem),
+	])
+	with pytest.raises(dependency.DeclarationError, match="Two.mdai"):
+		dependency.declared_names(py_bootstrap.GROVE_FOLDER_ROOT, section="Commands")
+
+
 @pytest.mark.parametrize("answer", [
 	"", "### Commnds\n\n#### one", "### Commands", "### Commands\n\n##### one",
 	"### Commands\n\n#### two words", "### Connectors\n\n#### Gmail\n\n#### gmail", "### Python Packages\n\n#### --flag",

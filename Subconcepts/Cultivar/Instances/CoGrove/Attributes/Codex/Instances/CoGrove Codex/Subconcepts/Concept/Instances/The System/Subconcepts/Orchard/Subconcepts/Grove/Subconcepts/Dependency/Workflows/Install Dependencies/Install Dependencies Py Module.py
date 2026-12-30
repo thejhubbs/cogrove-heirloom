@@ -210,13 +210,15 @@ def _refuse_unmoved_exclusions(source: py_lib_py_module.CommittedFiles) -> None:
 		)
 
 
-def collect_declarations(root: Path) -> Declarations:
+def collect_declarations(root: Path, *, kinds: tuple[str, ...] | None = None) -> Declarations:
 	_refuse_unmoved_files(root)
 	try:
 		return dependency_py_module.read_declarations(
 			root,
 			before=[heading_hook_py_module.Hook(
-				reference=dependency_py_module.DEPENDS_ON, respond=_requirements, on_error="fail",
+				reference=dependency_py_module.DEPENDS_ON,
+				respond=lambda answer, _: _requirements(answer, kinds=kinds),
+				on_error="fail",
 			)],
 			combine=_combine,
 		)
@@ -224,9 +226,9 @@ def collect_declarations(root: Path) -> Declarations:
 		raise InstallDependenciesError(str(exc)) from exc
 
 
-def _requirements(answer: dict, _) -> Declarations:
+def _requirements(answer: dict, *, kinds: tuple[str, ...] | None) -> Declarations:
 	declarations = Declarations()
-	for item in dependency_py_module.requirements_in(answer):
+	for item in dependency_py_module.requirements_in(answer, kinds=kinds):
 		name, value, path = item.name, item.value, item.path
 		if item.kind == "Python Packages":
 			specifier = _clean_specifier(value, path=path, package=name)

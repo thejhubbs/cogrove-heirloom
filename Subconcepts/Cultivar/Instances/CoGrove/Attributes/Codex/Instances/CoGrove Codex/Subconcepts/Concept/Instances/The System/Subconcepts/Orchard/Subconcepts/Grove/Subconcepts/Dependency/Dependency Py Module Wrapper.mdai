@@ -135,13 +135,14 @@ MdaiHeadingNode
 
 ## requirements_in
 
-Read the requirements from one answer to `@Dependency - Provides a Heading Hook - Depends On`. A malformed section raises `ValueError` naming its file.
+Read one answer to `@Dependency - Provides a Heading Hook - Depends On`. Identify the H3s before checking entries. An unknown group or an invalid requested group raises `ValueError` naming its file. Skip the contents of other recognized groups.
 
 ### Use
 
 ```
 requirements_in(
-	<answer>
+	<answer>,
+	kinds=<kinds>
 )
 ```
 
@@ -156,6 +157,20 @@ requirements_in(
 ##### Type
 
 dict
+
+#### kinds
+
+##### Description
+
+The names of the kinds to read, as in `("Commands",)`. Omit to read all kinds.
+
+##### Type
+
+tuple[str, ...] | None
+
+##### Default
+
+None
 
 ### Returns
 
@@ -173,13 +188,14 @@ The `kind`, `name` and `value` of one entry under `@Dependency - Provides a Head
 
 ## requirements
 
-Read the entries of `@Dependency - Provides a Heading Hook - Depends On` in the order `@Heading Hook Py Module Wrapper - collect` gives them.
+Read the requested entries of `@Dependency - Provides a Heading Hook - Depends On` in the order `@Heading Hook Py Module Wrapper - collect` gives them. `## requirements_in` determines which entries each section supplies.
 
 ### Use
 
 ```
 requirements(
-	<root>
+	<root>,
+	kinds=<kinds>
 )
 ```
 
@@ -195,6 +211,20 @@ requirements(
 
 Path
 
+#### kinds
+
+##### Description
+
+The names of the kinds to read, as in `("Commands",)`. Omit to read all kinds.
+
+##### Type
+
+tuple[str, ...] | None
+
+##### Default
+
+None
+
 ### Returns
 
 #### Type
@@ -209,7 +239,7 @@ list[Requirement]
 
 ## declared_names
 
-Read the H4 names of this kind from `## requirements`. Match without case, keep the first spelling and list every declaring path once in the order read. Return the names sorted without case.
+Ask `## requirements` for the named kind alone and read its H4 names. Match without case, keep the first spelling and list every declaring path once in the order read. Return the names sorted without case.
 
 ### Use
 
