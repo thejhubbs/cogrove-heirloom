@@ -20,7 +20,15 @@ If we could see into her mind, we'd probably take a picture of the idea. But so 
 
 Kay explains to the `@Agent` how she imagines her new `@Concept` working. It can be given in any way - snippets, fragmented, or whole. The `@Agent - Live` helps work it into one smooth story; or three.
 
+```
+We're halfway through reading it back to Kay when she stops us.
+"Oh, no. If I'd already done that, I wouldn't need to do this."
+Kay told us both things. We put a then between them.
+Turns out we've got two stories.
+That's a design discovery. Kay hasn't had to think about design. And we've just saved ourselves from writing a perfectly good test for something nobody would ever do.
+
 From that, future `@Agent`s and conversations have something to lean on for realistic expected expectations.
+```
 
 An `@Example` can be created as a companion. The `@Narrative` can be distilled down to a `@Promise Facet`. `@Standard`s can be set up to see if they hold. It can be thought out into a `@Charter` to scope its actual development. Any `@Executable Test` can use it as the basis, to make sure its testing things are possible. 
 
