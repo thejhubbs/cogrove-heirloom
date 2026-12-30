@@ -34,7 +34,7 @@ const MDAI_FENCE_TAG = "mdai";
 
 // The `@Mdai Heading` that a `@Concept Reference Standard - Format - Heading Path`
 // names, as `@Concept Reference Standard - Resolution` has it.
-// Mirrors `_normalize_address` in `@Mdai File Py Module`, before its case fold.
+// Mirrors `normalize_mdai_heading` in `@Mdai File Py Module`, before its case fold.
 export function mdaiHeadingAddress(mdaiHeading: string): string {
 	return unmarkConceptReferences(mdaiHeading).trim();
 }

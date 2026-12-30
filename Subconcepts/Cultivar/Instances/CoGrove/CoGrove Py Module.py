@@ -75,9 +75,6 @@ def declared_peers() -> tuple[dict[str, set[str]], list[tuple[str, int, str]]]:
 		old = doc.get_mdai_heading("Uses", required=False)
 		if old:
 			problems.append((path, old.line, "Move Uses to Introduces CoGrove Dependencies under Cultivars"))
-		title = doc.get_mdai_heading("Introduces CoGrove Dependencies", required=False)
-		if title and path not in seen:
-			problems.append((path, title.line, f"Start the section with {_PEERS}"))
 	return declared, problems
 
 

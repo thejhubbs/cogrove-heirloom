@@ -44,6 +44,38 @@ str
 
 ---
 
+## normalize_mdai_heading
+
+The form two titles share when one `@Concept Reference` reaches both, as `@Concept Reference Standard - Resolution` has it. Takes the marks off each `@Concept Reference` in the title, trims it and folds its case.
+
+### Use
+
+```
+normalize_mdai_heading(
+	<mdai_heading>
+)
+```
+
+### Arguments Table
+
+#### mdai_heading
+
+##### Positional
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+str
+
+---
+
 ## MdaiFile
 
 The document object, and the root node of its own tree. `@Mdai Preamble`, `@Mdai Body`, concrete tokens, parent links, revision index, and source fingerprint are private state; there is no `mdai_preamble` / `mdai_body` escape hatch.

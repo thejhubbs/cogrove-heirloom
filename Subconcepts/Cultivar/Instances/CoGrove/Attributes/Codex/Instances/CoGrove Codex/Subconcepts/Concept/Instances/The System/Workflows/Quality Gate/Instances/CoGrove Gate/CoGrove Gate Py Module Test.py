@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import cogrove_gate_py_module
 import cogrove_py_module
@@ -211,6 +212,16 @@ def test_a_string_in_a_test_file_is_skipped(tmp_path: Path) -> None:
 	assert [(finding.start_line, finding.message.partition(";")[0]) for finding in findings] == [
 		(2, "App uses Store via `@Store Shelf`")
 	]
+
+
+# The shelf asks for a hook the store never offered.
+def test_a_section_nobody_collects_is_a_finding_on_its_line(tmp_path: Path) -> None:
+	hook = "`@Store - Provides a Heading Hook - Counts Stock`"
+	shelf = _file(tmp_path, cultivar="Store", name="Store Shelf.mdai", text=f"# Store Shelf\n\n---\n\n## Counts Stock\n\n{hook}\n")
+	(check,) = [check for check in cogrove_gate_py_module.checks() if check.name == "Heading Hooks"]
+	assert check.run(SimpleNamespace(records=[*_store(tmp_path), shelf])) == [quality_gate_py_module.Finding(
+		path=shelf["path"], start_line=5, code="disconnected-section", message=f"{hook} names no `@Heading Hook`",
+	)]
 
 
 def test_a_grove_still_needs_its_promise_facet_when_no_named_files_remain() -> None:

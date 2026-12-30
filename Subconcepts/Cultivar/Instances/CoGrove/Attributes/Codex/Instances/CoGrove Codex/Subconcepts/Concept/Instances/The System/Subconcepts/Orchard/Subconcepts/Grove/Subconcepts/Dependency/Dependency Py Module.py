@@ -1,4 +1,3 @@
-import re
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
@@ -9,7 +8,7 @@ import py_bootstrap
 import heading_hook_py_module
 import py_lib_py_module
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
-from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode
+from mdai_file_py_module import MdaiError, MdaiFile, MdaiHeadingNode, normalize_mdai_heading
 
 
 _MANAGES = "`@Dependency - Provides a Heading Hook - Manages Dependencies`"
@@ -131,15 +130,10 @@ def kept_files(root: Path, *, name: str, expected: Callable[[], dict[str, str]],
 # Every provider
 # ---------------------------------------------------------------------------
 
-_INTRODUCES = re.compile(r"Introduces (.+) Dependencies", re.IGNORECASE)
-
-
 def declaration_problems() -> list[tuple[str, int, str]]:
-	# A missing first line makes a request invisible to collection. Compare
-	# the hooks on the actual providers with the sections that need them.
-	records = heading_hook_py_module.records()
-	providers = {
-		record["path"]: record["cultivar"] for record in records
+	# A provider that never answers leaves every request made of it unread.
+	cultivars = {
+		record["path"]: record for record in heading_hook_py_module.records()
 		if record.get("parent_concept") == "Cultivar" and record.get("concept_kind") == "instance"
 		and record.get("facet") == "promise_facet"
 	}
@@ -147,62 +141,24 @@ def declaration_problems() -> list[tuple[str, int, str]]:
 	managers = set()
 	for answer in heading_hook_py_module.collect(_MANAGES):
 		path = answer["path"]
-		name = answer["concept"]
-		if providers.get(path) != name or _key(answer["mdai_heading"]) != "manages dependencies":
+		if path not in cultivars:
 			problems.append((path, answer["line"], "Answer Manages Dependencies on the Cultivar's Promise Facet"))
-		elif name in managers:
-			problems.append((path, answer["line"], f"{name} answers Manages Dependencies more than once"))
-		else:
-			managers.add(name)
-
-	for record in records:
-		path = record["path"]
-		text = record.get("text")
-		if not path.endswith(".mdai") or not text or record.get("concept") is None:
-			continue
-		if path not in providers and not any(
-			word in text.casefold() for word in ("introduces ", "depends on", "keeps files out of version control")
-		):
-			continue
-		try:
-			document = MdaiFile.from_text(text)
-			if path in providers:
-				name = providers[path]
-				title = f"Introduces {name} Dependencies"
-				inner = document.get_mdai_heading("Provides a Heading Hook", title, required=False)
-				outer = document.get_mdai_heading("Manages Dependencies", required=False)
-				if (outer or inner) and name not in managers:
-					problems.append((path, (outer or inner).line, f"Start Manages Dependencies with {_MANAGES}"))
-				if name in managers and inner is None:
-					problems.append((path, 1, f"Provide the heading hook {title}"))
-			for section in document.mdai_body_sections:
-				title = CONCEPT_REFERENCE_RE.sub(r"\1", section.mdai_heading)
-				lines = section.mdai_heading_body_text_lines
-				first = lines[0].strip() if lines else ""
-				if first.casefold().endswith((
-					" - provides a heading hook - depends on`",
-					" - provides a heading hook - keeps files out of version control`",
-				)):
-					problems.append((
-						path, section.line,
-						f"Move {title} to Introduces <Cultivar> Dependencies before installing. See `@Dependency - Moving Earlier Declarations`",
-					))
-					continue
-				match = _INTRODUCES.fullmatch(title)
-				if match:
-					name = match[1]
-					expected = f"`@{name} - Provides a Heading Hook - Introduces {name} Dependencies`"
-					if name not in managers:
-						problems.append((path, section.line, f"{name} does not answer Manages Dependencies"))
-					elif _key(first) != _key(expected):
-						problems.append((path, section.line, f"Start {title} with {expected}"))
-		except MdaiError as exc:
-			problems.append((path, 1, str(exc)))
+		elif path in managers:
+			problems.append((path, answer["line"], f"{answer['concept']} answers Manages Dependencies more than once"))
+		managers.add(path)
+	for path, record in cultivars.items():
+		offered = MdaiFile.from_text(record["text"]).get_mdai_heading(
+			"Provides a Heading Hook", f"Introduces {record['cultivar']} Dependencies", required=False,
+		)
+		if offered is not None and path not in managers:
+			problems.append((path, offered.line, f"Nobody reads these requests until {record['cultivar']} answers {_MANAGES}"))
 	return problems
 
 
 def _connected() -> None:
-	problems = [f"{path}:{line}: {why}" for path, line, why in declaration_problems()]
+	problems = [
+		f"{path}:{line}: {why}" for path, line, why in [*heading_hook_py_module.disconnected(), *declaration_problems()]
+	]
 	if problems:
 		raise DependencyError(
 			f"{' | '.join(problems)}. For a request from an earlier release, see `@Dependency - Moving Earlier Declarations`."
@@ -297,10 +253,6 @@ class Requirement:
 	line: int
 
 
-def _key(title: str) -> str:
-	return CONCEPT_REFERENCE_RE.sub(r"\1", title).strip().casefold()
-
-
 class DeclarationError(ValueError):
 	def __init__(self, failures: list[heading_hook_py_module.Response]) -> None:
 		self.failures = failures
@@ -333,7 +285,7 @@ def _problem(response: heading_hook_py_module.Response) -> str:
 def section(answer: dict, *, hook: str) -> MdaiHeadingNode:
 	title = hook.rsplit(" - ", 1)[-1].rstrip("`")
 	path = answer["path"]
-	if _key(answer["mdai_heading"]) != _key(title):
+	if normalize_mdai_heading(answer["mdai_heading"]) != normalize_mdai_heading(title):
 		raise ValueError(f"{path} must name the section {title}")
 	try:
 		document = MdaiFile.from_text(f"# Requirements\n\n---\n\n## {title}\n\n{answer['answer']}\n")
@@ -350,7 +302,7 @@ def _group(answer: dict, *, hook: str, kinds: tuple[str, ...], kind: str) -> Mda
 	allowed = {name.casefold() for name in kinds}
 	found = None
 	for group in declaration.mdai_headings:
-		title = _key(group.mdai_heading)
+		title = normalize_mdai_heading(group.mdai_heading)
 		selected = title == kind.casefold()
 		if group.level != 3 or title not in allowed or (selected and found is not None):
 			raise ValueError(f"{path} has an unexpected or repeated H3 {group.mdai_heading!r}. Use one of {', '.join(kinds)}")
@@ -388,9 +340,9 @@ def entries(answer: dict, *, group: MdaiHeadingNode, names_only: bool = False) -
 		value = child.mdai_heading_body_text
 		if child.level != 4 or child.mdai_headings or not name:
 			raise ValueError(f"{path} needs an H4 with a valid name under {kind}, got {name!r}")
-		if _key(name) in names:
+		if normalize_mdai_heading(name) in names:
 			raise ValueError(f"{path} repeats {name!r} under {kind}")
-		names.add(_key(name))
+		names.add(normalize_mdai_heading(name))
 		if value and names_only:
 			raise ValueError(f"{path} must leave {name!r} empty under {kind}")
 		found.append(Requirement(name=name, value=value, path=path, line=answer.get("line", 1)))

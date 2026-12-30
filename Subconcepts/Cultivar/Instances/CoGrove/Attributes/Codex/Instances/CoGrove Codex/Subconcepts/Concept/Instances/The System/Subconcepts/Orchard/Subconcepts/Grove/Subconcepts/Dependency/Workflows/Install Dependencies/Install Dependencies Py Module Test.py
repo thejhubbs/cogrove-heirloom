@@ -394,33 +394,6 @@ def test_a_minimum_the_installer_cannot_replace_is_refused(tmp_path: Path, text:
 		python._version_files(_committed(tmp_path, text=text))
 
 
-@pytest.mark.parametrize("previous", ["Version Control", "Install Dependencies"])
-def test_an_update_cannot_drop_exclusions_still_addressed_to_the_previous_provider(tmp_path: Path, monkeypatch, previous) -> None:
-	grove = tmp_path / "grove"
-	_write_dependency(grove, concept="Reader", packages=[], ignore=["*.draft"])
-	_with_launcher(grove)
-	monkeypatch.setattr(python, "_python_problem", lambda *args, **kwargs: None)
-	monkeypatch.setenv("PATH", _path_with(_npm_answering(tmp_path, ls_exit=0, ls_said="{}").parent))
-	local = grove / "Local/Notes.mdai"
-	local.parent.mkdir()
-	hook = f"{previous} - Provides a Heading Hook - Keeps Files Out of Version Control"
-	body = f"## Keeps Files Out of Version Control\n\n`@{hook}`\n\n```\n.env\n```\n"
-	local.write_text("# Notes\n\n---\n\n" + body)
-	ignored = grove / ".gitignore"
-	ignored.write_text(".env\n")
-	vc = version_control_py_module
-	vc.commit_paths(["Local/Notes.mdai", ignored.name], message="Use the previous provider", root=grove)
-	with pytest.raises(dependency_py_module.DependencyError, match="Local/Notes.mdai.*Version Control"):
-		install_dependencies_py_module.install(grove)
-	assert ignored.read_text() == ".env\n"
-	assert not (grove / ".ignore").exists()
-
-	# A prose mention of the old address asks for no exclusion.
-	local.write_text(f"# Notes\n\nThe old hook was `@{hook}`.\n")
-	vc.commit_paths(["Local/Notes.mdai"], message="Retire the declaration", root=grove)
-	assert {".gitignore", ".ignore"} <= set(install_dependencies_py_module.install(grove)["changed"])
-
-
 def test_an_install_protects_a_draft_then_repairs_and_rechecks_both_ignore_files(
 	tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1084,7 +1057,7 @@ def test_resolution_cannot_drop_a_request_still_addressed_to_the_old_provider(
 	lock = test_grove / "requirements.lock"
 	original = lock.read_bytes()
 	_pip_chooses(monkeypatch, choose=lambda *args, **kw: pytest.fail("asked pip for incomplete choices"))
-	with pytest.raises(dependency_py_module.DependencyError, match="GroveCron Tick.mdai.*Move Depends On"):
+	with pytest.raises(dependency_py_module.DependencyError, match="GroveCron Tick.mdai.*Depends On` names no"):
 		install_dependencies_py_module.resolve(test_grove, packages="python")
 	assert lock.read_bytes() == original
 

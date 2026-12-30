@@ -118,9 +118,9 @@ def _read_key_block(lines: Sequence[str]) -> tuple[MdaiKeyLine, ...]:
 	return tuple(key_lines)
 
 
-def _normalize_address(value: str) -> str:
+def normalize_mdai_heading(mdai_heading: str) -> str:
 	# `@Concept Reference Standard - Resolution`: a `@Concept Reference` in an `@Mdai Heading` matches by its name.
-	return CONCEPT_REFERENCE_RE.sub(r"\1", value).strip().casefold()
+	return CONCEPT_REFERENCE_RE.sub(r"\1", mdai_heading).strip().casefold()
 
 
 def _is_blank(line: str) -> bool:
@@ -790,12 +790,12 @@ def _match_child(
 ) -> MdaiHeadingNode | None:
 	if not isinstance(mdai_heading, str) or not mdai_heading.strip():
 		raise ValueError("each `@Mdai Heading` of an address must be a nonblank string")
-	normalized = _normalize_address(mdai_heading)
+	normalized = normalize_mdai_heading(mdai_heading)
 	children = _concept_reference_children(owner) if fenced else owner._owner_children()
 	matches = [
 		child
 		for child in children
-		if _normalize_address(child._mdai_heading) == normalized
+		if normalize_mdai_heading(child._mdai_heading) == normalized
 	]
 	if len(matches) > 1:
 		raise MdaiAmbiguousAddressError(
@@ -857,11 +857,11 @@ def _validate_written_mdai_heading(
 			f"{_ADDRESS_DELIMITER!r} is the address delimiter and cannot "
 			"appear in an `@Mdai Heading`"
 		)
-	normalized = _normalize_address(clean)
+	normalized = normalize_mdai_heading(clean)
 	for sibling in siblings:
 		if sibling is existing:
 			continue
-		if _normalize_address(sibling._mdai_heading) == normalized:
+		if normalize_mdai_heading(sibling._mdai_heading) == normalized:
 			raise ValueError(
 				f"a sibling `@Mdai Heading` already matches {clean!r} "
 				"case-insensitively"
@@ -1725,11 +1725,11 @@ def _match_child_at_level(
 ) -> MdaiHeadingNode | None:
 	if not isinstance(mdai_heading, str) or not mdai_heading.strip():
 		raise ValueError("the address of an `@Mdai Table` must be a nonblank string")
-	normalized = _normalize_address(mdai_heading)
+	normalized = normalize_mdai_heading(mdai_heading)
 	matches = [
 		child
 		for child in node._children
-		if child._level == level and _normalize_address(child._mdai_heading) == normalized
+		if child._level == level and normalize_mdai_heading(child._mdai_heading) == normalized
 	]
 	if len(matches) > 1:
 		raise MdaiAmbiguousAddressError(
@@ -1748,7 +1748,7 @@ def _canonical_column_order(mdai_table_node: MdaiHeadingNode) -> list[str]:
 	row_level = mdai_table_node._level + 1
 	for row in _mdai_table_level_children(mdai_table_node, level=row_level):
 		for col in _mdai_table_level_children(row, level=row_level + 1):
-			norm = _normalize_address(col._mdai_heading)
+			norm = normalize_mdai_heading(col._mdai_heading)
 			if norm not in seen:
 				seen.add(norm)
 				order.append(col._mdai_heading)
@@ -1764,14 +1764,14 @@ def _placement_anchor(
 	# reordered -- an unrelated `set` does not repair unrelated malformed
 	# order.
 	canonical = _canonical_column_order(mdai_table_node)
-	index_map = {_normalize_address(entry): i for i, entry in enumerate(canonical)}
-	normalized_name = _normalize_address(name)
+	index_map = {normalize_mdai_heading(entry): i for i, entry in enumerate(canonical)}
+	normalized_name = normalize_mdai_heading(name)
 	if normalized_name not in index_map:
 		return None
 	target_index = index_map[normalized_name]
 	row_level = row_node._level + 1
 	for column in _mdai_table_level_children(row_node, level=row_level):
-		column_index = index_map.get(_normalize_address(column._mdai_heading))
+		column_index = index_map.get(normalize_mdai_heading(column._mdai_heading))
 		if column_index is not None and column_index > target_index:
 			return column._mdai_heading
 	return None
@@ -2081,7 +2081,7 @@ def _scan_one_mdai_table(mdai_table_node: MdaiHeadingNode) -> list[MdaiFinding]:
 				span=_current_span(child),
 			))
 			continue
-		norm = _normalize_address(child._mdai_heading)
+		norm = normalize_mdai_heading(child._mdai_heading)
 		if norm in seen_rows:
 			findings.append(MdaiFinding(
 				code="table-duplicate-row",
@@ -2136,7 +2136,7 @@ def _scan_one_row(row_node: MdaiHeadingNode) -> list[MdaiFinding]:
 				span=_current_span(child),
 			))
 		else:
-			norm = _normalize_address(child._mdai_heading)
+			norm = normalize_mdai_heading(child._mdai_heading)
 			if norm in seen_columns:
 				findings.append(MdaiFinding(
 					code="table-duplicate-column",
@@ -2174,7 +2174,7 @@ def _scan_column_order(
 		level = row._level + 1
 		names = [c._mdai_heading for c in _mdai_table_level_children(row, level=level)]
 		row_col_orders.append(names)
-		row_col_norms.append([_normalize_address(n) for n in names])
+		row_col_norms.append([normalize_mdai_heading(n) for n in names])
 
 	pair_row_index: dict[tuple[str, str], int] = {}
 	for row_idx, col_order in enumerate(row_col_norms):
@@ -2737,7 +2737,7 @@ def _collect_own_mdai_headings(
 ) -> None:
 	for token in _scan_mdai_elements(lines):
 		if isinstance(token, _ScannedMdaiHeading):
-			found.add((token.level, _normalize_address(token.mdai_heading)))
+			found.add((token.level, normalize_mdai_heading(token.mdai_heading)))
 	for _opened_at, content in _mdai_fences(lines):
 		_collect_own_mdai_headings(content, found=found)
 
@@ -2762,7 +2762,7 @@ def _scan_own_mdai_heading_mentions(document: MdaiFile) -> list[MdaiFinding]:
 			mdai_heading = match.group(2).strip()
 			if _PLACEHOLDER_MDAI_HEADING_RE.search(mdai_heading):
 				continue
-			if (level, _normalize_address(mdai_heading)) in mdai_headings:
+			if (level, normalize_mdai_heading(mdai_heading)) in mdai_headings:
 				continue
 			findings.append(MdaiFinding(
 				code="concept-reference-own-heading-missing",
@@ -2795,7 +2795,7 @@ def _scan_sibling_group(
 				span=_current_span(node),
 			))
 		else:
-			normalized = _normalize_address(node._mdai_heading)
+			normalized = normalize_mdai_heading(node._mdai_heading)
 			if normalized in seen:
 				findings.append(MdaiFinding(
 					code="heading-duplicate",

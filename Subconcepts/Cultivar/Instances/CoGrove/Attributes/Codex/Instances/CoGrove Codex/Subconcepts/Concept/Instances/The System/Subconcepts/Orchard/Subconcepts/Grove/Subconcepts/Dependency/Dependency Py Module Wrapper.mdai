@@ -549,7 +549,7 @@ dict[str, list[str]]
 
 ## declaration_problems
 
-Find disconnected providers, missing hook references and requests that still use retired hooks. Each problem names its path, line and remedy.
+Find each `@Cultivar` that takes requests and never reads them, answers `@Dependency - Provides a Heading Hook - Manages Dependencies` more than once or answers away from its `@Promise Facet`. Each problem names its path, line and remedy.
 
 ### Use
 

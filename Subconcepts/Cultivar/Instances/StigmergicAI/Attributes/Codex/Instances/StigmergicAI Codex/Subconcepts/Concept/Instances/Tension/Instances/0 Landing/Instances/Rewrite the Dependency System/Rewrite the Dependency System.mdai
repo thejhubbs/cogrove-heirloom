@@ -55,7 +55,7 @@ At `969e8589` the ten consumers directed their exclusions to the earlier hook on
 
 In a disposable copy, removing `*.db` and `.env` from `.gitignore` and one searchable exception from `.ignore` changed just one result. Inspection left the files untouched. `@Install Dependencies` restored both files in one run. The same check passed and a second install wrote neither file.
 
-`@Install Dependencies - Before Writing` stops if a repair would replace an author’s draft or lose an exclusion addressed to the previous provider. A serving `@Heirloom` still reports the shared files that would change and writes none of them. See `@Nuanced Commit Collisions` (4c) for the remaining cases.
+`@Install Dependencies - Before Writing` stops if a repair would replace an author’s draft or if a request would never be read. A serving `@Heirloom` still reports the shared files that would change and writes none of them. See `@Nuanced Commit Collisions` (4c) for the remaining cases.
 
 ---
 

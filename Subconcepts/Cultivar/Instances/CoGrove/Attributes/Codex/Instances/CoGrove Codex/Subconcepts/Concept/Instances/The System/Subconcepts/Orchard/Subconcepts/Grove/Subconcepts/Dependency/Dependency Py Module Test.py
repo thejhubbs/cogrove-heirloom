@@ -199,31 +199,48 @@ def test_git_is_needed_even_before_a_venv(monkeypatch) -> None:
 	assert "Manages Dependencies" in str(raised.value)
 
 
-def test_a_provider_cannot_disappear_while_its_consumers_still_ask() -> None:
+def test_a_provider_cannot_offer_to_take_requests_and_never_read_them() -> None:
 	source = py_lib_py_module.CommittedFiles()
 	files = source.read_all()
 	path = source.named("Ts.mdai").relative_to(source.root).as_posix()
 	files[path] = files[path].replace(b"`@Dependency - Provides a Heading Hook - Manages Dependencies`", b"Unplugged")
 	with heading_hook_py_module.one_scan(shared_files=files, include_artifacts=False):
-		problems = dependency.declaration_problems()
-	assert any(rel == path and "Start Manages" in problem for rel, _, problem in problems)
-	assert any(rel.endswith("Ts Language.mdai") and "does not answer" in problem for rel, _, problem in problems)
+		(rel, line, problem), = dependency.declaration_problems()
+	assert rel == path and "until Ts answers" in problem
+	assert files[path].decode().splitlines()[line - 1] == "### Introduces `@Ts` Dependencies"
 
 
-def test_only_live_sections_require_migration() -> None:
+@pytest.mark.parametrize(("facet", "times", "problem"), [
+	("Ts Language.mdai", 1, "on the Cultivar's Promise Facet"), ("Ts.mdai", 2, "Ts answers Manages Dependencies more than once"),
+])
+def test_only_a_cultivar_can_answer_for_itself_and_only_once(facet: str, times: int, problem: str) -> None:
 	source = py_lib_py_module.CommittedFiles()
 	files = source.read_all()
-	path = source.named("Ts Language.mdai").relative_to(source.root).as_posix()
-	old = b"## Depends On\n\n`@Dependency - Provides a Heading Hook - Depends On`\n\n### Commands\n\n#### old\n"
-	files[path] += b"\n---\n\n## Notes\n\n```mdai\n" + old + b"```\n"
+	path = source.named(facet).relative_to(source.root).as_posix()
+	files[path] += b"\n---\n\n## Looks After Tools\n\n`@Dependency - Provides a Heading Hook - Manages Dependencies`\n"
 	with heading_hook_py_module.one_scan(shared_files=files, include_artifacts=False):
-		assert not dependency.declaration_problems()
-	files[path] += b"\n---\n\n" + old
-	files[path] = files[path].replace(b"`@Ts - Provides a Heading Hook - Introduces Ts Dependencies`", b"")
-	with heading_hook_py_module.one_scan(shared_files=files, include_artifacts=False):
-		problems = dependency.declaration_problems()
-	assert len(problems) == 2 and all(rel == path for rel, _, _ in problems)
-	assert "Start Introduces Ts" in problems[0][2] and "Move Depends On" in problems[1][2]
+		assert len([a for a in heading_hook_py_module.collect(dependency._MANAGES) if a["path"] == path]) == times
+		(rel, _, why), = dependency.declaration_problems()
+	assert rel == path and problem in why
+
+
+# An update retired the hook a private file still names. Its exclusion must not vanish from the ignore files.
+def test_a_request_nobody_collects_stops_an_install_before_it_writes(test_grove: Path) -> None:
+	ignored = test_grove / ".gitignore"
+	original = ignored.read_bytes()
+	service = next(test_grove.rglob("GroveCron.mdai")).parent
+	private = service / "Artifacts/Diary/Diary.mdai"
+	private.parent.mkdir(parents=True)
+	hook = "`@Version Control - Provides a Heading Hook - Keeps Files Out of Version Control`"
+	private.write_text(f"# Diary\n\n---\n\n## Keeps Files Out of Version Control\n\n{hook}\n\n```\ndiary.txt\n```\n")
+	artifact_history_py_module.commit_paths([private.relative_to(test_grove).as_posix()], message="Keep the diary private")
+	check = dependency.inspect()["checks"][0]
+	assert (check["name"], check["status"]) == ("dependency declarations", "fail")
+	for said in (f"Diary.mdai:5: {hook} names no `@Heading Hook`", "`@Dependency - Moving Earlier Declarations`"):
+		assert said in check["detail"]
+	with pytest.raises(dependency.DependencyError, match="Diary.mdai:5.*written nothing"):
+		installer.install()
+	assert ignored.read_bytes() == original
 
 
 def test_report_guards_every_check(test_grove: Path, monkeypatch) -> None:
@@ -265,7 +282,7 @@ def test_a_provider_that_will_not_load_stops_the_install_and_leaves_the_others_t
 	_providers(monkeypatch, offering={
 		"Kiosk": lambda source: [_need("launcher", status="fail")], "Service": None, "Editor": lambda source: [_need("editor")],
 	})
-	monkeypatch.setattr(dependency, "declaration_problems", lambda: [("Notes.mdai", 7, "names no hook")])
+	monkeypatch.setattr(heading_hook_py_module, "disconnected", lambda: [("Notes.mdai", 7, "names no hook")])
 	report = dependency.inspect()
 	assert _statuses(report) == {
 		"dependency declarations": "fail", "dependency providers": "fail", "launcher": "fail", "editor": "ok",
@@ -543,6 +560,7 @@ def _need(name: str, *, status: str = "ok") -> dependency.Need:
 
 def _providers(monkeypatch, *, offering: dict) -> None:
 	monkeypatch.setattr(dependency, "declaration_problems", lambda: [])
+	monkeypatch.setattr(heading_hook_py_module, "disconnected", lambda: [])
 	monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook: [
 		{"concept": name, "path": f"{name}.mdai"} for name in offering
 	])

@@ -1,4 +1,5 @@
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import cogrove_py_module
@@ -158,11 +159,13 @@ def _structural_findings(system_probe_records: list[dict]) -> list[quality_gate_
 	return findings
 
 
-def _dependency_findings(files: quality_gate_py_module.CheckedFiles) -> list[quality_gate_py_module.Finding]:
+def _hook_findings(
+	files: quality_gate_py_module.CheckedFiles, *, problems: Callable[[], list[tuple[str, int, str]]], code: str
+) -> list[quality_gate_py_module.Finding]:
 	with heading_hook_py_module.one_scan(system_probe_records=files.records):
 		return [
-			quality_gate_py_module.Finding(path=path, start_line=line, code="dependency-declaration", message=message)
-			for path, line, message in dependency_py_module.declaration_problems()
+			quality_gate_py_module.Finding(path=path, start_line=line, code=code, message=message)
+			for path, line, message in problems()
 		]
 
 
@@ -174,5 +177,12 @@ def checks() -> list[quality_gate_py_module.Check]:
 		quality_gate_py_module.Check(
 			name="Declared Use", tier="fast", run=lambda files: _use_findings(files.records)
 		),
-		quality_gate_py_module.Check(name="Dependency Declarations", tier="fast", run=_dependency_findings),
+		quality_gate_py_module.Check(
+			name="Heading Hooks", tier="fast",
+			run=lambda files: _hook_findings(files, problems=heading_hook_py_module.disconnected, code="disconnected-section"),
+		),
+		quality_gate_py_module.Check(
+			name="Dependency Declarations", tier="fast",
+			run=lambda files: _hook_findings(files, problems=dependency_py_module.declaration_problems, code="dependency-declaration"),
+		),
 	]

@@ -32,7 +32,7 @@ On the file that needs something, use one H2 named `Introduces <Name> Dependenci
 
 The provider gives the groups it accepts. Each gets an H3, and each entry under it gets an H4. Leave out groups with no entries. The provider decides what each name and body mean, how to combine requests and which checks or repairs they need.
 
-`@CoGrove Gate` and inspection report disconnected requests and providers. Move each live `Depends On` section to its providers and each old exclusion to `@MachineAI - Version Control`. Keep the request on its original file. Fenced examples ask for nothing.
+`@CoGrove Gate` and `## Inspection` recognize a request by its first line or its exact title. Both report a request that would never be read and a provider that never reads its requests. Fenced examples ask for nothing.
 
 Read a recognized group only when the work needs it. An unknown H3 could hide a requested group and fails the read. A failed search names the `@Heading Hook`. Name each file that could not be read.
 
@@ -40,18 +40,31 @@ Read a recognized group only when the work needs it. An unknown H3 could hide a 
 
 ## Moving Earlier Declarations
 
-An update can bring a new provider while a local `@Artifact` still names an old hook. Run `pycli install_dependencies_py_script --check` to find each file. Keep the choices and any other text in that file. Where one `Depends On` section named several providers, split its groups by provider. Use the H2 and first line shown under `## Declaring a Requirement`.
+An update can bring a new provider while a local `@Artifact` still names an old hook. Run `pycli install_dependencies_py_script --check` to find each file. Keep each request on its original file, with the choices and any other text there. Use the H2 and first line shown under `## Declaring a Requirement`.
 
-| Earlier request | Where the request goes |
-| --- | --- |
-| `Uses` on a `@Cultivar` | `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`, one H4 per peer under Cultivars |
-| Commands and IDE Extensions | `@MachineAI - Commands` and `@MachineAI - IDE Extensions` together |
-| Keeps Files Out of Version Control | `@MachineAI - Version Control`, in that same section |
-| Python Packages | `@Py - Python Packages` |
-| Npm Packages | `@Ts - Npm Packages` |
-| Connectors | `@AIC - Connectors` |
+### Uses
 
-For a harness, change the heading and hook reference and keep the requested programs, extensions and other preferences. Keep a connector's source and account details in place. Delete each private file named for an `@Operating System`, such as `Mac OS Artifact.mdai`. The shared file that needs the program now asks for it.
+On a `@Cultivar`, list the peers under `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`, with one H4 per peer under Cultivars.
+
+### Depends On
+
+Split the groups of the section by provider. Commands and IDE Extensions go together, under `@MachineAI - Commands` and `@MachineAI - IDE Extensions`. Python Packages go to `@Py - Python Packages`, Npm Packages to `@Ts - Npm Packages` and Connectors to `@AIC - Connectors`.
+
+For a harness, change the heading and hook reference and keep the requested programs, extensions and other preferences. Keep a connector's source and account details in place.
+
+### Keeps Files Out of Version Control
+
+The lines go to `@MachineAI - Version Control`, in the same section as the commands and extensions the file asks for.
+
+### Checks Its Requirements
+
+Answer `@Dependency - Provides a Heading Hook - Manages Dependencies` once on the `@Promise Facet` of the `@Cultivar`, whichever `@Concept` held the section. The `@Py Module` of the `@Cultivar` defines `needs(source)` and returns a `@Dependency Py Module Wrapper - Need` for each check, under the name the check had. The `check` of a need gives the status and the line of detail that `check_grove()` gave.
+
+### A Private File for an `@Operating System`
+
+Delete each private file named for an `@Operating System`, such as `Mac OS Artifact.mdai`. The shared file that needs the program now asks for it.
+
+### After the Move
 
 Use `@Commit a Writeset` for the files you changed. A setting takes effect under `@Artifact History - When a Change Takes Effect`. In a `@Work Grove`, see `@Artifact History - The Primary Folder Alone` and `@Plant a Work Grove Py Script Wrapper - Arguments Table - refresh-artifacts`. Inspect again. If the update had to stop, retry `pycli install_what_arrived_py_script` without options.
 

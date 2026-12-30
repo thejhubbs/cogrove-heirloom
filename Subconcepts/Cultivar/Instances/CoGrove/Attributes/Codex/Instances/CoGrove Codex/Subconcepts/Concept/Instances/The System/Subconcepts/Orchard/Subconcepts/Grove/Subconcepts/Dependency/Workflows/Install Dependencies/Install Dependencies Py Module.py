@@ -32,31 +32,6 @@ def _refuse_unmoved_files(root: Path) -> None:
 		)
 
 
-def _refuse_unmoved_exclusions(source: py_lib_py_module.CommittedFiles) -> None:
-	# A local consumer can survive a sync that moved the provider. Rebuilding
-	# the files without that answer could put a private path back into history.
-	from mdai_file_py_module import MdaiFile
-
-	previous = " - Provides a Heading Hook - Keeps Files Out of Version Control"
-	unmoved = []
-	for path in version_control_py_module.paths_containing(previous, commit=source.commit, pattern="*.mdai", root=source.root):
-		document = MdaiFile.from_text(source.read_text(source.root / path))
-		sections = list(document.mdai_body_sections)
-		while sections:
-			section = sections.pop()
-			lines = section.mdai_heading_body_text_lines
-			if lines and lines[0].strip().endswith(f"{previous}`"):
-				unmoved.append(path)
-				break
-			sections.extend(section.mdai_headings)
-	if unmoved:
-		raise DependencyError(
-			"Update the ignore declarations in " + ", ".join(unmoved)
-			+ " to Version Control under Introduces MachineAI Dependencies. "
-			"The install has written nothing."
-		)
-
-
 # ---------------------------------------------------------------------------
 # One installation in the working folder
 # ---------------------------------------------------------------------------
@@ -143,7 +118,6 @@ def _check_shared_files(
 	if found:
 		raise DependencyError(" | ".join(dict.fromkeys(found)) + " The install has written nothing.")
 	if changes:
-		_refuse_unmoved_exclusions(source)
 		_protect_drafts(source, names=changes)
 
 

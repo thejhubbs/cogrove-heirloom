@@ -104,6 +104,26 @@ list[dict]
 
 ---
 
+## disconnected
+
+Finds each section that `## collect` passes over without a word. Its first line names a `@Heading Hook` that nobody provides, it has the title of a `@Heading Hook` and never names it, or no `@Concept` holds its file. Fenced text and a mention inside a sentence are no section.
+
+### Use
+
+```
+disconnected()
+```
+
+### Returns
+
+One entry per section with its `@Grove - Path`, the line of its heading and what to put right.
+
+#### Type
+
+list[tuple[str, int, str]]
+
+---
+
 ## one_scan
 
 Use `with one_scan():` for a run that reads several hooks from the same files. Each call of `## collect` in that block uses the consumer files read on the first call in its `@Grove`. Responders that read an `@Artifact` use the same snapshot of `@Artifact History` as the collection. Leaving the block, even on failure, drops that view. Outside such a block each call reads the files anew.

@@ -6,7 +6,7 @@
 
 The `@Concept Hook - Consumer` gives the section the name of the `@Heading Hook`. The first line holds only the `@Concept Reference` of the `@Heading Hook`. The rest of the section holds what the `@Concept Hook - Provider` asks for.
 
-The `@Mdai Linter` reports a `@Concept Reference` that no longer leads to the `@Heading Hook`.
+`@CoGrove Gate` and `@Dependency - Inspection` each report a section that would never be collected, including one in an `@Artifact`.
 
 ---
 

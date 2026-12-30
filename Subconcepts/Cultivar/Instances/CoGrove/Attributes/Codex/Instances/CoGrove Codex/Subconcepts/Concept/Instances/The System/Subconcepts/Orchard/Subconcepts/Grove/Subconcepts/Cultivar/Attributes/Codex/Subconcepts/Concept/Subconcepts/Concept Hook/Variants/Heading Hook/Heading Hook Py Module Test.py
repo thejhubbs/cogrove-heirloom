@@ -83,6 +83,15 @@ def test_extra_space_after_the_provider_still_matches(overdue: list[dict]) -> No
 	assert _answer(overdue, concept=_MUSIC_ROOM) == "A score is overdue after two weeks."
 
 
+#     ...And the Front Desk keeps a copy for the Bindery and says so among the hooks it provides itself.
+def test_a_section_among_a_files_own_hooks_is_collected(library: Path) -> None:
+	files = _shared_files(library)
+	files[_promise_facet(_FRONT_DESK)] += f"\n### Keeps a Copy\n\n{_COPY}\n\nThe desk keeps one for visitors.\n".encode()
+	with heading_hook_py_module.one_scan(shared_files=files):
+		assert _answer(heading_hook_py_module.collect(_COPY), concept=_FRONT_DESK) == "The desk keeps one for visitors."
+		assert heading_hook_py_module.disconnected() == []
+
+
 # ...But the Bindery only mentions the hook in a sentence and stays off the list.
 def test_a_mention_inside_a_sentence_is_no_section(overdue: list[dict]) -> None:
 	assert _BINDERY not in [section["concept"] for section in overdue]
@@ -114,12 +123,54 @@ def test_a_missing_hook_is_refused(library: Path) -> None:
 
 # ...And the town has no Post Office to provide that hook either.
 def test_a_missing_provider_is_refused(library: Path) -> None:
-	with pytest.raises(ValueError, match="cannot be resolved to a `@Heading Hook`"):
+	with pytest.raises(ValueError, match="names no `@Heading Hook`.*Post Office"):
 		heading_hook_py_module.collect("`@Post Office - Provides a Heading Hook - Sells Stamps`")
 
 
+# disconnected
+#
+# Each section in the library names its hook. The Bindery's sentence and the fenced template use none.
+def test_a_library_where_every_section_is_collected_has_nothing_to_report(library: Path) -> None:
+	assert heading_hook_py_module.disconnected() == []
+
+
+# The Front Desk renames a hook. The rooms and the private Guest Book still use the old name.
+def test_each_section_left_with_a_retired_name_is_reported(library: Path, overdue: list[dict]) -> None:
+	files = _shared_files(library)
+	files[_promise_facet(_FRONT_DESK)] = files[_promise_facet(_FRONT_DESK)].replace(b"### Reports", b"### Lists")
+	with heading_hook_py_module.one_scan(shared_files=files):
+		problems = heading_hook_py_module.disconnected()
+	assert {(path, line) for path, line, _ in problems} == {(section["path"], section["line"]) for section in overdue}
+	assert all("names no `@Heading Hook`" in why for *_, why in problems)
+
+
+# A room gives its section the right title and forgets the first line. The Front Desk would never hear of its loans,
+# whether the section stands alone or under Lending.
+@pytest.mark.parametrize("room", ["Music Room", "Map Room"])
+def test_a_title_without_its_first_line_is_reported_with_the_line_it_needs(library: Path, overdue: list[dict], room: str) -> None:
+	section, = [section for section in overdue if section["concept"] == room]
+	files = _shared_files(library)
+	lines = files[section["path"]].decode().splitlines()
+	del lines[section["line"] + 1]
+	files[section["path"]] = "\n".join(lines).encode()
+	with heading_hook_py_module.one_scan(shared_files=files):
+		assert room not in [section["concept"] for section in heading_hook_py_module.collect(_OVERDUE)]
+		assert heading_hook_py_module.disconnected() == [
+			(section["path"], section["line"], f"Start Reports Overdue Loans with {_OVERDUE}")
+		]
+
+
+# Somebody leaves a note in the hallway. No room answers for it.
+def test_a_section_in_a_file_no_concept_holds_is_reported(library: Path, overdue: list[dict]) -> None:
+	files = {**_shared_files(library), "Hallway/Notes.mdai": f"# Notes\n\n---\n\n## Reports Overdue Loans\n\n{_OVERDUE}\n".encode()}
+	with heading_hook_py_module.one_scan(shared_files=files):
+		assert heading_hook_py_module.collect(_OVERDUE) == overdue
+		(path, line, why), = heading_hook_py_module.disconnected()
+	assert (path, line) == ("Hallway/Notes.mdai", 5) and "never collected here" in why
+
+
 def test_supplying_shared_files_for_one_scan_keeps_the_committed_guest_book(library: Path, overdue: list[dict]) -> None:
-	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit(root=library), root=library)
+	files = _shared_files(library)
 	del files[_promise_facet(_MAP_ROOM)]
 	files[_GUEST_BOOK] = b"# An uncommitted guest book\n"
 	with heading_hook_py_module.one_scan(shared_files=files):
@@ -131,7 +182,7 @@ def test_supplying_shared_files_for_one_scan_keeps_the_committed_guest_book(libr
 def test_a_public_scan_omits_the_guest_book_without_reading_it(library: Path, overdue: list[dict], monkeypatch) -> None:
 	expected = [item for item in overdue if item["path"] != _GUEST_BOOK]
 	assert len(expected) < len(overdue)
-	files = version_control_py_module.files_at(commit=version_control_py_module.current_commit(root=library), root=library)
+	files = _shared_files(library)
 	files[_GUEST_BOOK] = _GUEST_BOOK_TEXT.encode()
 	with monkeypatch.context() as changes:
 		changes.setattr(artifact_history_py_module, "snapshot", lambda: pytest.fail("read private files"))
@@ -570,6 +621,10 @@ _FILES: dict[str, str] = {
 def _write(path: Path, *, text: str) -> None:
 	path.parent.mkdir(parents=True, exist_ok=True)
 	path.write_bytes(text.encode("utf-8"))
+
+
+def _shared_files(library: Path) -> dict[str, bytes]:
+	return version_control_py_module.files_at(commit=version_control_py_module.current_commit(root=library), root=library)
 
 
 # The text below the hook reference in a room’s section.

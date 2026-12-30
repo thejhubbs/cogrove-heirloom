@@ -15,60 +15,65 @@ import concept_reference_py_module
 import py_lib_py_module
 import system_probe_py_module
 import version_control_py_module
-from mdai_file_py_module import MDAI_SUFFIX, MdaiError, MdaiFile, MdaiHeadingNode
+from mdai_file_py_module import MDAI_SUFFIX, MdaiFile, MdaiHeadingNode, normalize_mdai_heading
 
 
 # `@Heading Hook Standard - Providing a Heading Hook`
 _PROVIDER_HEADING = "Provides a Heading Hook"
+_PROVIDER = normalize_mdai_heading(_PROVIDER_HEADING)
 
 # The stem of the `@Concept Hook - Provider` and the path to the `@Heading Hook` on its `@Promise Facet`.
 _HookReference = tuple[str, tuple[str, ...]]
 
 
-# Like the `@Mdai Linter`, ignore case and surrounding spaces when matching an `@Mdai Heading`.
-def _key(mdai_heading: str) -> str:
-	return mdai_heading.strip().casefold()
-
-
 def _split(name: str) -> _HookReference:
 	stem, mdai_heading_path = concept_reference_py_module.split_mdai_heading_path(name)
-	return stem, tuple(_key(mdai_heading) for mdai_heading in mdai_heading_path)
+	return stem, tuple(normalize_mdai_heading(mdai_heading) for mdai_heading in mdai_heading_path)
 
 
 def _hook_reference(heading_hook: str) -> _HookReference:
 	name = heading_hook.strip().strip("`").removeprefix("@")
 	stem, mdai_heading_path = _split(name)
-	if len(mdai_heading_path) != 2 or mdai_heading_path[0] != _key(_PROVIDER_HEADING):
+	if len(mdai_heading_path) != 2 or mdai_heading_path[0] != _PROVIDER:
 		raise ValueError(f"{name!r} does not name a `@Heading Hook`. Expected <Provider> - {_PROVIDER_HEADING} - <Name>")
 	return stem, mdai_heading_path
 
 
-def _check_provider(hook: _HookReference, *, files: list[tuple[str, str, str]]) -> None:
-	stem, mdai_heading_path = hook
-	name = " - ".join((stem, *mdai_heading_path))
-	promise_facets = [text for concept, path, text in files if concept == stem and Path(path).stem == stem]
-	if len(promise_facets) != 1:
-		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: found {len(promise_facets)} providers")
-	try:
-		section = MdaiFile.from_text(promise_facets[0]).get_mdai_heading(*mdai_heading_path, required=False)
-	except MdaiError as exc:
-		raise ValueError(f"{name!r} cannot be resolved to a `@Heading Hook`: {exc}") from None
-	if section is None:
-		raise ValueError(f"{name!r} names no `@Heading Hook` on the `@Promise Facet` of {stem!r}")
+# Every `@Heading Hook` in the files, with the first line that a section needs to use it.
+def _provided(files: Iterable[tuple[str, str, str]]) -> dict[_HookReference, str]:
+	first_lines = {}
+	for concept, path, text in files:
+		if Path(path).stem != concept:
+			continue
+		for section in MdaiFile.from_text(text).mdai_body_sections:
+			if normalize_mdai_heading(section.mdai_heading) != _PROVIDER:
+				continue
+			for hook in section.mdai_headings:
+				title = concept_reference_py_module.CONCEPT_REFERENCE_RE.sub(r"\1", hook.mdai_heading)
+				name = f"{concept} - {_PROVIDER_HEADING} - {title}"
+				first_lines[_split(name)] = f"`@{name}`"
+	return first_lines
 
 
 # The first line must contain only the `@Concept Reference` of the `@Heading Hook`.
 def _reference(line: str) -> _HookReference | None:
 	match = concept_reference_py_module.CONCEPT_REFERENCE_RE.fullmatch(line.strip())
-	return _split(match.group(1)) if match is not None else None
+	if match is None:
+		return None
+	stem, mdai_heading_path = _split(match.group(1))
+	return (stem, mdai_heading_path) if mdai_heading_path[:1] == (_PROVIDER,) else None
 
 
-def _sections(mdai_heading_node: MdaiHeadingNode, *, hook: _HookReference) -> Iterator[MdaiHeadingNode]:
-	lines = mdai_heading_node.mdai_heading_body_text_lines
-	if lines and _reference(lines[0]) == hook:
-		yield mdai_heading_node
-	for child in mdai_heading_node.mdai_headings:
-		yield from _sections(child, hook=hook)
+# Every section with the `@Heading Hook` it names. A declaration names none and is left out.
+def _sections(mdai_headings: Iterable[MdaiHeadingNode]) -> Iterator[tuple[MdaiHeadingNode, _HookReference | None]]:
+	for mdai_heading_node in mdai_headings:
+		inner = _sections(mdai_heading_node.mdai_headings)
+		if normalize_mdai_heading(mdai_heading_node.mdai_heading) == _PROVIDER:
+			yield from (section for section in inner if section[1] is not None)
+			continue
+		lines = mdai_heading_node.mdai_heading_body_text_lines
+		yield mdai_heading_node, _reference(lines[0]) if lines else None
+		yield from inner
 
 
 # Keep everything after the first line, including all subsections.
@@ -163,13 +168,14 @@ def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None, r
 		if shared_promise_facets_at is None
 		else _shared_promise_facets(hook[0], commit=shared_promise_facets_at, root=root)
 	)
-	_check_provider(hook, files=files)
+	if hook not in _provided(file for file in files if file[0] == hook[0]):
+		raise ValueError(f"{heading_hook} names no `@Heading Hook` on the `@Promise Facet` of {hook[0]!r}")
 	for concept, path, text in files:
 		# Skip parsing files that never mention the `@Concept Hook - Provider`.
 		if mention not in text:
 			continue
-		for mdai_body_section in MdaiFile.from_text(text).mdai_body_sections:
-			for mdai_heading_node in _sections(mdai_body_section, hook=hook):
+		for mdai_heading_node, named in _sections(MdaiFile.from_text(text).mdai_body_sections):
+			if named == hook:
 				sections.append({
 					"concept": concept,
 					"path": path,
@@ -178,6 +184,29 @@ def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None, r
 					"answer": _answer(mdai_heading_node),
 				})
 	return sorted(sections, key=lambda section: (section["concept"].casefold(), section["path"]))
+
+
+def disconnected() -> list[tuple[str, int, str]]:
+	# `collect` passes over each of these without a word.
+	scan = _read.get()(py_bootstrap.GROVE_FOLDER_ROOT)
+	provided = _provided(scan.files)
+	first_lines = {title: first_line for (_, (_, title)), first_line in provided.items()}
+	problems = []
+	for record in scan.records:
+		if not record["path"].endswith(MDAI_SUFFIX) or record["text"] is None:
+			continue
+		for section, named in _sections(MdaiFile.from_text(record["text"]).mdai_body_sections):
+			title = normalize_mdai_heading(section.mdai_heading)
+			if named is None and title in first_lines:
+				problem = f"Start {section.mdai_heading} with {first_lines[title]}"
+			elif named is not None and named not in provided:
+				problem = f"{section.mdai_heading_body_text_lines[0].strip()} names no `@Heading Hook`"
+			elif named is not None and record["concept"] is None:
+				problem = f"{section.mdai_heading} is never collected here: {record['structural_error']}"
+			else:
+				continue
+			problems.append((record["path"], section.line, problem))
+	return problems
 
 
 # ---------------------------------------------------------------------------

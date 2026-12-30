@@ -70,11 +70,11 @@ Once `@Version Control` can reach each `@Work Grove` again, rebuild each environ
 
 ## Before Writing
 
-Read every need under `@Dependency - Provides a Heading Hook - Manages Dependencies` in one scan and prepare its repair. Check for sections still addressed to the previous hooks. See `@Dependency - Moving Earlier Declarations`. Each repair names the shared files it would change. Report failures together and stop before writing if any read fails. Python package users read Python packages. npm package users also need the minimums for Node and npm.
+Read every need under `@Dependency - Provides a Heading Hook - Manages Dependencies` in one scan and prepare its repair. Each repair names the shared files it would change. Report failures together and stop before writing if any read fails. Python package users read Python packages. npm package users also need the minimums for Node and npm.
 
 Check every shared file again after preparing the packages and waiting for other users. In an author’s `@Grove`, stop if a repair would replace a saved or staged change. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
 
-An update may leave a local exclusion addressed to an earlier provider. Before replacing either file, stop and name each such consumer. Move its lines to `@MachineAI - Version Control`.
+An update can leave a private file addressed to a `@Heading Hook` that is gone. Stop and name the file, since nothing says what its request was for. An exclusion lost this way could put a private path back into history. `@Dependency - Moving Earlier Declarations` says where each request goes.
 
 Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move each requirement to the file that needs it and declare the peers under `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`. Remove the emptied files and rerun `@Install What Arrived`.
 
