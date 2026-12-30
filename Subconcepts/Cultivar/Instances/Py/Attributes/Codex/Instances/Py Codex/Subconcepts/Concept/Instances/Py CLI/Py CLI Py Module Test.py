@@ -254,6 +254,12 @@ def test_py_entry_says_nothing_to_a_python_at_the_floor_or_above(version: tuple)
 	assert py_entry.below_the_floor(version, floor_text="3.14\n") == ""
 
 
+def test_the_python_minimum_includes_a_requested_patch() -> None:
+	assert "3.14.3 or newer" in py_entry.below_the_floor((3, 14, 1), floor_text="3.14.3\n")
+	assert not py_entry.below_the_floor((3, 14, 3), floor_text="3.14.3\n")
+	assert not py_entry.below_the_floor((3, 15, 0), floor_text="3.14.3\n")
+
+
 def test_py_entry_allows_install_without_a_venv(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
 	monkeypatch.setattr(py_cli_py_module, "dispatch", lambda argv=None, **kwargs: 0)

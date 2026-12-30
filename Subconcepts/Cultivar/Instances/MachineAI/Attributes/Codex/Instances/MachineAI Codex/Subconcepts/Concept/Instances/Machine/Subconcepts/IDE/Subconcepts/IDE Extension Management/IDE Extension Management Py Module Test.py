@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 from unittest.mock import Mock
@@ -137,6 +138,25 @@ def test_recommendations_replace_the_whole_set_without_installing_anything(edito
 	editor.assert_not_called()
 
 
+@pytest.mark.parametrize("link_folder", [True, False])
+def test_recommendations_cannot_replace_another_workspaces_file(tmp_path, monkeypatch, link_folder) -> None:
+	monkeypatch.setattr(ide_py_module, "_recommended_extensions_spans", lambda: ("/.pad/wanted.json", "wanted"))
+	other = tmp_path / "other"
+	other.mkdir()
+	original = other / "wanted.json"
+	original.write_text("private\n")
+	folder = tmp_path / "here/.pad"
+	folder.parent.mkdir()
+	if link_folder:
+		folder.symlink_to(other, target_is_directory=True)
+	else:
+		folder.mkdir()
+		(folder / "wanted.json").symlink_to(original)
+	with pytest.raises(ide_py_module.IdeError, match="symbolic links"):
+		extensions.recommend(folder.parent, extension_ids=["pub.tool"])
+	assert original.read_text() == "private\n"
+
+
 def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeypatch) -> None:
 	(tmp_path / "Subconcepts/Cultivar/Instances").mkdir(parents=True)
 	result = extensions.check_extensions(tmp_path)
@@ -158,6 +178,18 @@ def test_each_declared_ide_extension_is_asked_of_the_ide(tmp_path: Path, monkeyp
 		"Missing extensions: local.cogrove-ide (Beta.mdai): run install_a_cogrove_ide_extension_py_script; "
 		"Pub.Tool (Alpha.mdai, Beta.mdai): `pad --add Pub.Tool`"
 	)
+
+
+def test_the_advice_for_a_local_extension_uses_the_committed_name(test_grove: Path, monkeypatch) -> None:
+	manifest = next(test_grove.rglob("CoGrove IDE Extension.mdai")).with_name("package.json")
+	data = json.loads(manifest.read_text())
+	own = f"{data['publisher']}.{data['name']}"
+	monkeypatch.setattr(extensions, "installed", lambda: set())
+	before = extensions.check_extensions(test_grove)
+	assert before[0] == "fail" and own in before[1]
+	assert "run install_a_cogrove_ide_extension_py_script" in before[1]
+	manifest.write_text(json.dumps({**data, "name": "new-name"}))
+	assert extensions.check_extensions(test_grove) == before
 
 
 def test_an_editor_without_a_session_cannot_report_every_extension_missing(tmp_path: Path, monkeypatch) -> None:

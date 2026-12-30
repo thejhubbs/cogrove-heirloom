@@ -127,6 +127,22 @@ def stage_lint_grove(test_grove: Path) -> Callable[..., Path]:
 	return stage
 
 
+# Some tests plant a `@Work Grove` to exercise its files and history. Their
+# tiny repositories may have no commands or packages of their own.
+@pytest.fixture
+def stand_in_for_work_grove_install(monkeypatch: pytest.MonkeyPatch) -> None:
+	import install_what_arrived_py_module
+
+	def installed(*, root: Path) -> dict:
+		checks = [{"name": "git", "status": "ok", "detail": "ready"}]
+		return {
+			"ok": True, "steps": [], "findings": [], "install_dependencies": {"mode": "lock"},
+			"check": {"root": str(root), "ok": True, "checks": checks},
+		}
+
+	monkeypatch.setattr(install_what_arrived_py_module, "install_in_updated_grove", installed)
+
+
 @pytest.fixture
 def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
 	# The test process already has the packages. A calendar or schedule

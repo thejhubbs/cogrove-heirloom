@@ -29,7 +29,7 @@ def _write(path: Path, *, text: str) -> None:
 
 
 @pytest.fixture
-def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stand_in_for_work_grove_install) -> Path:
 	for role in ("AUTHOR", "COMMITTER"):
 		monkeypatch.setenv(f"GIT_{role}_NAME", "t")
 		monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
@@ -49,10 +49,6 @@ def grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 	_write(root / f"{_NOTE}/Assets/inner.txt", text="inner")
 	_write(root / f"{_CARD}/Card.mdai", text="# Card\n")
 	artifact_history_py_module.commit_paths(work_grove_py_module.artifact_files(root), message="Save the notes", root=root)
-	monkeypatch.setattr(
-		plant_a_work_grove_py_module.install_what_arrived_py_module, "install_what_arrived",
-		lambda *, root: {"ok": True, "install_dependencies": {}, "check": {}},
-	)
 	plant_a_work_grove_py_module.plant("alpha", root=root)
 	return root
 

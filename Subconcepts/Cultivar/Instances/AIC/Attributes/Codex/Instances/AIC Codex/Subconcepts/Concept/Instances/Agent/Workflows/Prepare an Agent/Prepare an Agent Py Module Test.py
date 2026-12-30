@@ -281,12 +281,8 @@ def test_preparation_reads_only_the_committed_profile(test_grove: Path) -> None:
 	check(None)
 
 
-def test_preparation_follows_the_snapshot_even_after_a_trial_or_a_resume(test_grove: Path, monkeypatch) -> None:
+def test_preparation_follows_the_snapshot_even_after_a_trial_or_a_resume(test_grove: Path, monkeypatch, stand_in_for_work_grove_install) -> None:
 	_keep_named_readings(test_grove)
-	monkeypatch.setattr(
-		plant_a_work_grove_py_module.install_what_arrived_py_module, "install_what_arrived",
-		lambda *, root: {"ok": True, "install_dependencies": {}, "check": {}},
-	)
 	_run("branch", "staging", root=test_grove)
 	profile = user_profile_py_module.profile_path()
 	rel = profile.relative_to(test_grove).as_posix()

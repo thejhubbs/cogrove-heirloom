@@ -267,7 +267,7 @@ str | None
 
 `ValueError` for a malformed extension ID.
 
-`@IDE Py Module Wrapper - IdeError` if the editor gives no file or format, or the file cannot be read or written.
+`@IDE Py Module Wrapper - IdeError` if the editor gives no file or format, the path leaves the workspace or uses a symbolic link, or the file cannot be read or written.
 
 ---
 

@@ -121,8 +121,8 @@ def start(*, root: Path, commit: str, cwd: Path, argv: list[str]) -> int:
 def below_the_floor(version: tuple, *, floor_text: str) -> str:
 	# What a Python older than the floor is told, and nothing for a Python
 	# that is new enough.
-	floor = tuple(int(part) for part in floor_text.strip().split(".")[:2])
-	if tuple(version[:2]) >= floor:
+	floor = tuple(int(part) for part in floor_text.strip().split("."))
+	if tuple(version[:3]) >= floor:
 		return ""
 	return (
 		"this is Python {0}, and this `@Grove` needs Python {1} or newer; the `@Instance` "

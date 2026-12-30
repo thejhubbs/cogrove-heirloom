@@ -40,6 +40,18 @@ def _declare(root: Path, *, concept: str, packages: list[tuple[str, str]]) -> No
 	(root / f"{concept}.mdai").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def test_the_python_command_respects_a_minimum_with_a_patch(tmp_path: Path, monkeypatch) -> None:
+	_declare(tmp_path, concept="Tools", packages=[("python", ">=3.14.3")])
+	monkeypatch.setenv("PATH", str(tmp_path))
+	python = tmp_path / "python"
+	python.write_text("#!/bin/sh\necho Python 3.14.1\n")
+	python.chmod(0o755)
+	status, detail = command_py_module.check_commands(tmp_path)
+	assert status == "fail" and "python 3.14.1, 3.14.3 or newer is needed" in detail
+	python.write_text("#!/bin/sh\necho Python 3.14.3\n")
+	assert command_py_module.check_commands(tmp_path) == ("ok", "python 3.14.3")
+
+
 def test_a_failed_version_check_is_distinct_from_a_missing_command(tmp_path: Path, monkeypatch) -> None:
 	monkeypatch.setenv("PATH", str(tmp_path))
 	_declare(tmp_path, concept="Ts", packages=[("node", ">=22"), ("npm", ">=10")])

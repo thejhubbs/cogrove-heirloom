@@ -190,8 +190,7 @@ def test_what_is_not_a_trial_is_refused(grove: Path) -> None:
 
 
 # ...Planted by `@Plant a Work Grove`, it is the trial a discard removes.
-def test_a_planted_trial_is_discarded(grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	monkeypatch.setattr(plant_a_work_grove_py_module.install_what_arrived_py_module.create_a_grove_py_module, "run_py_script", lambda name, *, root, args=(), python=None: {})
+def test_a_planted_trial_is_discarded(grove: Path, stand_in_for_work_grove_install) -> None:
 	planted = plant_a_work_grove_py_module.plant("gamma", trial=True, root=grove)
 
 	result = discard_a_trial_work_grove_py_module.discard("gamma", root=grove)

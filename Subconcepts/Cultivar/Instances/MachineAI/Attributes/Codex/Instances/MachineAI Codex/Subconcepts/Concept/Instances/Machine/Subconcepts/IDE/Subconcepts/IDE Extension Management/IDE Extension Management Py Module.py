@@ -3,7 +3,7 @@ import re
 import shlex
 from pathlib import Path
 
-from concept_py_module import Concept
+from py_lib_py_module import CommittedFiles
 import dependency_py_module
 import ide_py_module
 import machineai_py_module
@@ -62,6 +62,8 @@ def recommend(root: Path, *, extension_ids: list[str], check_only: bool = False)
 	relative = ide_py_module.recommended_extensions_path()
 	path = root / relative
 	try:
+		if ".." in Path(relative).parts or Path(relative).is_absolute() or path.resolve() != root.resolve() / relative:
+			raise ide_py_module.IdeError(f"Expected a workspace file without symbolic links for recommendations, got {path}")
 		if path.is_file() and path.read_text(encoding="utf-8") == text:
 			return None
 		if not check_only:
@@ -73,14 +75,15 @@ def recommend(root: Path, *, extension_ids: list[str], check_only: bool = False)
 
 
 def _extension_id() -> str | None:
+	source = CommittedFiles()
 	try:
-		folder = Concept.parse(value=_EXTENSION_CONCEPT).to_folder_path()
+		promise = source.named(f"{_EXTENSION_CONCEPT}.mdai")
 	except RuntimeError:
 		return None
-	package = folder / "package.json"
-	if not package.is_file():
+	try:
+		data = json.loads(source.read_text(promise.with_name("package.json")))
+	except FileNotFoundError:
 		return None
-	data = json.loads(package.read_text(encoding="utf-8"))
 	return f"{data['publisher']}.{data['name']}"
 
 

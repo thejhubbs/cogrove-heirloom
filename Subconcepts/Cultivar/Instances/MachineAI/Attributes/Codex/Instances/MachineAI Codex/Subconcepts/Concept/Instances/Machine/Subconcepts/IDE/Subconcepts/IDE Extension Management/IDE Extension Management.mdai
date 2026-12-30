@@ -26,10 +26,12 @@ A caller can remove an extension by the same ID. After either change, `@IDE Exte
 
 ## Recommendations
 
-A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it.
+A caller can replace the set of extensions the `@IDE` recommends for a workspace, or find out what file would change before writing it. Keep this file in the workspace. A symbolic link in its path stops the write.
 
 ---
 
 ## Checking Requirements
 
 Ask the `@IDE` where `@The User` is working for its installed extensions. Give `fail` for each missing ID under `@MachineAI - IDE Extensions`, naming each file that declares it and how to install it. Where the list is unavailable, give `warn` and explain why. With no list a missing extension cannot be confirmed.
+
+The installer for `@CoGrove IDE Extension` comes from this `@Grove`. Use the publisher and name in the committed `package.json` to recognize it while the author is working on another version.
