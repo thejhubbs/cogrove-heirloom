@@ -135,12 +135,6 @@ def snapshot(*, root: Path | None = None, commit: str | None = None) -> Artifact
 	return view
 
 
-def records(*, include_text: bool = False) -> list[dict]:
-	import system_probe_py_module
-
-	return system_probe_py_module.scan_system_probe_records(include_text=include_text)
-
-
 # ---------------------------------------------------------------------------
 # A writer can take only its own changes
 # ---------------------------------------------------------------------------

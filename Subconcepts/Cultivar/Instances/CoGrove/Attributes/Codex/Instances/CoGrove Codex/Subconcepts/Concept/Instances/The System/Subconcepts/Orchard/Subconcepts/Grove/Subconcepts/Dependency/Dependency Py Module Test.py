@@ -22,6 +22,7 @@ import dependency_py_module as dependency
 import heading_hook_py_module
 import install_dependencies_py_module as installer
 import machineai_py_module
+import system_probe_py_module
 
 
 # ---------------------------------------------------------------------------
@@ -97,7 +98,7 @@ def test_a_new_provider_can_collect_inspect_and_repair_its_own_requirements(test
 			row for row in heading_hook_py_module.records()
 			if Path(row["path"]).name in {"Dependency.mdai", "Printing.mdai", "Town Calendar.mdai"}
 		]
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda *, include_text: records)
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda **_: records)
 	installed = set()
 
 	def printing(source):

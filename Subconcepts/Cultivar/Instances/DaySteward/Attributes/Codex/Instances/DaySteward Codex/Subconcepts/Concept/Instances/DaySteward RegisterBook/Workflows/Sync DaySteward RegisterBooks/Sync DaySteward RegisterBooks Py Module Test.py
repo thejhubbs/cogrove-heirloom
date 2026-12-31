@@ -11,6 +11,7 @@ import daysteward_registerbook_source_py_module
 import dispatch_an_agent_py_module
 import sync_daysteward_registerbooks_py_module
 import sync_daysteward_registerbooks_py_script
+import system_probe_py_module
 
 _RECORD = "# Team Calendar\n\n---\n\n## DaySteward Calendar Preferences\n\nEach standup.\n\n---\n\n## Sync State\n\n### Last Successful Read\n\n2026-11-10T15:00:00\n"
 
@@ -36,7 +37,7 @@ def grove(tmp_path, monkeypatch):
 			"parent_concept": "DaySteward RegisterBook", "facet": "promise_facet",
 		}
 	]
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda: scanned)
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda: scanned)
 	monkeypatch.setattr(dispatch_an_agent_py_module, "dispatch_an_agent", _dispatch_an_agent)
 	monkeypatch.setattr(daysteward_alert_py_module, "fire_alert", _fire_alert)
 	calls["folder"] = tmp_path

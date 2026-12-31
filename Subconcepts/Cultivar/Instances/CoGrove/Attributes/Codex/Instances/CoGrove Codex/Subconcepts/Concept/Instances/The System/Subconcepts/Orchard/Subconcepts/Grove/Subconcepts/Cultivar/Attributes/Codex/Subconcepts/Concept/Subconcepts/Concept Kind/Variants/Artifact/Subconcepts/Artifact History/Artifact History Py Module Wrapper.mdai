@@ -330,42 +330,6 @@ Iterator[None]
 
 ---
 
-## records
-
-Use `@System Probe` to classify the files in the last commit and the `@Artifact`s in `## snapshot`.
-
-### Use
-
-```
-records(
-	include_text=<include_text>
-)
-```
-
-### Arguments Table
-
-#### include_text
-
-##### Description
-
-Keep the text read by `@System Probe Py Module Wrapper - scan_system_probe_records`.
-
-##### Type
-
-bool
-
-##### Default
-
-False
-
-### Returns
-
-#### Type
-
-list[dict]
-
----
-
 ## staged_paths
 
 `@Artifact` paths that have a change in the index, even if the working file matches the last commit. A `@Work Grove` has none.

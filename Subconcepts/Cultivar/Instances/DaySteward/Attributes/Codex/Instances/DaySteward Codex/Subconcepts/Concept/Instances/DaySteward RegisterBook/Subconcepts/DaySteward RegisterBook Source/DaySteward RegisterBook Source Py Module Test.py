@@ -10,6 +10,7 @@ import py_bootstrap
 import artifact_history_py_module
 import version_control_repository_py_module
 import daysteward_registerbook_source_py_module
+import system_probe_py_module
 from mdai_file_py_module import MdaiFile, MdaiResolutionContext
 
 _NOW = datetime(2026, 11, 10, 15, 0, 0)
@@ -77,7 +78,7 @@ def ecosystem(monkeypatch) -> None:
 		_probed("DaySteward Calendar Artifact", kind="artifact", parent="DaySteward Calendar"),
 		_probed("DaySteward Calendar", kind="variant", parent="DaySteward RegisterBook"),
 	]
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda: scanned)
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda: scanned)
 
 
 def test_each_record_of_a_kind_is_a_source(ecosystem) -> None:
@@ -107,7 +108,7 @@ def test_a_name_no_record_holds_is_refused_with_the_names_that_are(ecosystem) ->
 
 
 def test_a_grove_with_no_record_names_none(monkeypatch) -> None:
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda: [])
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda: [])
 	assert daysteward_registerbook_source_py_module.records() == []
 	with pytest.raises(ValueError, match="The sources, by name: none"):
 		daysteward_registerbook_source_py_module.record("Gym")
@@ -126,10 +127,10 @@ def test_a_source_with_no_preferences_feeds_none(record, ecosystem) -> None:
 
 
 def test_a_source_with_preferences_for_two_registerbooks_is_refused(record, ecosystem, monkeypatch) -> None:
-	scanned = artifact_history_py_module.records() + [
+	scanned = system_probe_py_module.scan_system_probe_records() + [
 		_probed("DaySteward Inbox", kind="variant", parent="DaySteward RegisterBook")
 	]
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda: scanned)
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda: scanned)
 	with open(py_bootstrap.GROVE_FOLDER_ROOT / record["path"], "a", encoding="utf-8") as file:
 		file.write("\n---\n\n## DaySteward Inbox Preferences\n\nEach message.\n")
 	artifact_history_py_module.commit_paths([_PATH], message="Add inbox preferences")

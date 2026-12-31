@@ -107,8 +107,6 @@ def _scan(
 ) -> _Scan:
 	if system_probe_records is not None:
 		return _Scan(system_probe_records)
-	if shared_files is None:
-		return _Scan(artifact_history_py_module.records(include_text=True))
 	return _Scan(system_probe_py_module.scan_system_probe_records(
 		files=shared_files, artifacts=None if include_artifacts else {}, include_text=True,
 	))

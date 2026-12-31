@@ -16,7 +16,7 @@ This is the one door; each `@Py Module` behind it is an internal, not an alterna
 
 ## MDAI_SUFFIX
 
-The canonical `.mdai` file-extension constant. Importing it initializes neither `@Grove Version Control` nor a document parse.
+The canonical `.mdai` file-extension constant.
 
 ### Type
 
@@ -891,7 +891,6 @@ Render, encode, write a same-directory temporary file, then atomically replace t
 ```
 <mdai_file>.write(
 	path=<path>,
-	commit=<commit>,
 	force=<force>
 )
 ```
@@ -912,20 +911,6 @@ Path | str | None
 
 None
 
-##### commit
-
-###### Description
-
-The commit message. Given one, the written file is committed alone through `@Grove Version Control` and its commit SHA returned; a blank message or a destination outside the `@Grove` raises before any byte lands. `None` writes only. A multi-file operation commits its own writeset instead.
-
-###### Type
-
-str | None
-
-###### Default
-
-None
-
 ##### force
 
 ###### Description
@@ -939,12 +924,6 @@ bool
 ###### Default
 
 False
-
-#### Returns
-
-##### Type
-
-str | None
 
 ---
 

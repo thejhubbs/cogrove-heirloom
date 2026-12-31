@@ -22,9 +22,6 @@ from concept_reference_py_module import (
 
 
 # The canonical `.mdai` suffix, owned here per `@Mdai File Py Module Wrapper - MDAI_SUFFIX` — file-ness is file domain.
-# Python has no partial import, so `from mdai_file_py_module import
-# MDAI_SUFFIX` executes this whole module; that is why `@Grove Version Control`
-# is imported lazily, inside `write`.
 MDAI_SUFFIX = ".mdai"
 
 NO_LINT_DIRECTIVE = "<!-- mdai-no-lint -->"
@@ -1128,29 +1125,6 @@ def _same_destination(*, loaded: Path | None, target: Path) -> bool:
 		return loaded == target
 
 
-def _validate_commit_message_shape(message: str) -> None:
-	if not isinstance(message, str) or not message.strip():
-		raise ValueError(
-			"a commit message must be a nonblank string naming the "
-			"operation and the affected handle"
-		)
-
-
-def _validate_repository_membership(target: Path) -> None:
-	# `commit_writeset` adds every path relative to
-	# `py_bootstrap.GROVE_FOLDER_ROOT`; a path outside it would fail deep inside
-	# that call with a bare `Path.relative_to` `ValueError`. Checking here,
-	# before any byte touches the destination, keeps the write/commit
-	# door's own typed failure and never leaves a partial write behind it.
-	root = py_bootstrap.GROVE_FOLDER_ROOT.resolve()
-	resolved = target.resolve()
-	if not resolved.is_relative_to(root):
-		raise ValueError(
-			f"{target} is outside the repository at {root}; a committed "
-			"write must target a path the `@Grove` tracks"
-		)
-
-
 def _atomic_replace_file(target: Path, *, data: bytes) -> None:
 	# Same-directory temp file, flush, one atomic rename. Binary mode
 	# writes the already-encoded bytes verbatim, so there is no newline
@@ -1386,21 +1360,14 @@ class MdaiFile(_MdaiNodeOwner):
 		self,
 		*,
 		path: Path | str | None = None,
-		commit: str | None = None,
 		force: bool = False,
-	) -> str | None:
+	) -> None:
 		target = Path(path) if path is not None else self._path
 		if target is None:
 			raise ValueError(
 				"write needs an explicit path or a document loaded/created "
 				"with one"
 			)
-
-		# The message and the `@Version Control Repository` are validated before the write: a bad commit door never
-		# touches the destination.
-		if commit is not None:
-			_validate_commit_message_shape(commit)
-			_validate_repository_membership(target)
 
 		if not force:
 			self._check_write_conflict(target)
@@ -1414,22 +1381,6 @@ class MdaiFile(_MdaiNodeOwner):
 		# succeeded.
 		self._path = target
 		self._source_digest = _sha256_hex(encoded)
-
-		if commit is None:
-			return None
-
-		# Lazy so a bare `import mdai_file_py_module` -- and, through it,
-		# `MDAI_SUFFIX` -- does not load the dependencies of
-		# `@Grove Version Control`.
-		import grove_version_control_py_module
-
-		try:
-			sha = grove_version_control_py_module.commit_writeset([target], message=commit)
-		except Exception:
-			self._synchronize_from_disk(target)
-			raise
-		self._synchronize_from_disk(target)
-		return sha
 
 	def _check_write_conflict(self, target: Path) -> None:
 		# A path-loaded document writing back to its own loaded path
@@ -1454,25 +1405,6 @@ class MdaiFile(_MdaiNodeOwner):
 				f"{target} already exists; pass force=True to overwrite "
 				"generated output"
 			)
-
-	def _synchronize_from_disk(self, target: Path) -> None:
-		raw = target.read_bytes()
-		fresh = MdaiFile._parse(
-			raw.decode("utf-8"), path=target, digest=_sha256_hex(raw)
-		)
-		self._mdai_file_title = fresh._mdai_file_title
-		self._definition = fresh._definition
-		self._mdai_preamble_extra = fresh._mdai_preamble_extra
-		self._mdai_file_title_span = fresh._mdai_file_title_span
-		self._mdai_preamble_extra_spans = fresh._mdai_preamble_extra_spans
-		self._source_text = fresh._source_text
-		self._source_lines = fresh._source_lines
-		self._directive = fresh._directive
-		self._blocks = fresh._blocks
-		self._path = fresh._path
-		self._source_digest = fresh._source_digest
-		self._adopt_blocks()
-		self._bump_revision()
 
 	def _owner_document(self) -> MdaiFile:
 		return self

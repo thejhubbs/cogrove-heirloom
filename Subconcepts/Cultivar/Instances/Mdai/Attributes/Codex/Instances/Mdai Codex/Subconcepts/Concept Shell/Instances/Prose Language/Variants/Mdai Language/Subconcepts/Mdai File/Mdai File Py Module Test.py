@@ -3,7 +3,6 @@ import hashlib
 import importlib
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -11,6 +10,7 @@ import pytest
 import py_bootstrap
 import mdai_element_py_module
 import mdai_file_py_module
+import system_probe_py_module
 
 # The document core is public, so these bind to
 # the one public import that now carries the whole supported surface. The
@@ -1053,147 +1053,6 @@ def test_a_path_loaded_document_expects_absent_writing_elsewhere(
 	document.write(path=fresh)
 	assert fresh.exists()
 	assert source.read_bytes() == b"# Source\n\n---\n"
-
-
-# --- Commits ------------------------------------------------------------
-#
-# These exercise the real `commit_writeset` against a throwaway git
-# repository rather than a double: every git call inside
-# `grove_version_control_py_module` runs `git -C py_bootstrap.GROVE_FOLDER_ROOT`, so
-# redirecting that one attribute redirects the whole commit path
-# honestly, with no test commit ever landing in the history of this `@Grove`.
-
-
-def _init_temp_git_repository(root: Path) -> None:
-	subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-	subprocess.run(
-		["git", "config", "user.email", "test@example.com"],
-		cwd=root,
-		check=True,
-	)
-	subprocess.run(
-		["git", "config", "user.name", "Test"], cwd=root, check=True
-	)
-	(root / "README.md").write_bytes(b"seed\n")
-	subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
-	subprocess.run(["git", "commit", "-q", "-m", "seed"], cwd=root, check=True)
-
-
-def _git(*args: str, repository: Path) -> str:
-	result = subprocess.run(
-		["git", "-C", str(repository), *args],
-		capture_output=True,
-		text=True,
-		check=True,
-	)
-	return result.stdout
-
-
-@pytest.fixture
-def temp_grove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-	grove_folder_root = tmp_path / "grove"
-	grove_folder_root.mkdir()
-	_init_temp_git_repository(grove_folder_root)
-	py_bootstrap = importlib.import_module("py_bootstrap")
-	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", grove_folder_root)
-	return grove_folder_root
-
-
-def test_commit_validates_message_shape_before_touching_the_destination(
-	temp_grove: Path,
-) -> None:
-	target = temp_grove / "Blank.mdai"
-	document = _Document.create(mdai_file_title="Blank")
-	with pytest.raises(ValueError):
-		document.write(path=target, commit="   ")
-	assert not target.exists()
-
-
-def test_commit_validates_repository_membership_before_touching_the_destination(
-	tmp_path: Path, temp_grove: Path,
-) -> None:
-	outside = tmp_path / "Outside.mdai"
-	document = _Document.create(mdai_file_title="Outside")
-	with pytest.raises(ValueError):
-		document.write(path=outside, commit="write: @Outside")
-	assert not outside.exists()
-
-
-def test_committed_write_commits_and_returns_the_sha(
-	temp_grove: Path,
-) -> None:
-	target = temp_grove / "Note.mdai"
-	document = _Document.create(mdai_file_title="Note")
-	sha = document.write(path=target, commit="write: @Note")
-	assert isinstance(sha, str) and sha
-	assert sha == _git("rev-parse", "HEAD", repository=temp_grove).strip()
-	assert _git("log", "-1", "--pretty=%s", repository=temp_grove).strip() == "write: @Note"
-
-
-def test_a_committed_crlf_non_mdai_file_keeps_its_endings(
-	temp_grove: Path,
-) -> None:
-	grove_version_control_py_module = importlib.import_module(
-		"grove_version_control_py_module"
-	)
-
-	target = temp_grove / "sample.py"
-	crlf_line = b"x = 1" + b"\r\n"
-	target.write_bytes(crlf_line)
-	sha = grove_version_control_py_module.commit_writeset(
-		[target], message="write: @Sample"
-	)
-	assert isinstance(sha, str) and sha
-	assert target.read_bytes() == crlf_line
-
-
-def test_committed_write_is_lf_only_with_one_final_lf(
-	temp_grove: Path,
-) -> None:
-	target = temp_grove / "Note.mdai"
-	document = _Document.create(mdai_file_title="Note")
-	document.write(path=target, commit="write: @Note")
-
-	data = target.read_bytes()
-	assert b"\r" not in data
-	assert data.endswith(b"\n") and not data.endswith(b"\n\n")
-	assert document.render().encode("utf-8") == data
-	assert document.mdai_file_title == "Note"
-
-
-def test_repeated_committed_writes_on_one_object(temp_grove: Path) -> None:
-	target = temp_grove / "Repeat.mdai"
-	document = _Document.create(mdai_file_title="Repeat")
-	first_sha = document.write(path=target, commit="write: @Repeat (first)")
-	document.append_mdai_heading("Body", mdai_heading_body="one")
-	second_sha = document.write(commit="write: @Repeat (second)")
-	assert first_sha != second_sha
-	log = _git("log", "--pretty=%s", repository=temp_grove)
-	assert "write: @Repeat (first)" in log
-	assert "write: @Repeat (second)" in log
-
-
-def test_commit_failure_leaves_a_synchronized_dirty_file_and_raises(
-	temp_grove: Path, monkeypatch: pytest.MonkeyPatch,
-) -> None:
-	target = temp_grove / "Dirty.mdai"
-	document = _Document.create(mdai_file_title="Dirty")
-
-	grove_version_control_py_module = importlib.import_module(
-		"grove_version_control_py_module"
-	)
-
-	def _boom(*_args: object, **_kwargs: object) -> str:
-		raise RuntimeError("simulated commit failure")
-
-	monkeypatch.setattr(grove_version_control_py_module, "commit_writeset", _boom)
-	with pytest.raises(RuntimeError):
-		document.write(path=target, commit="write: @Dirty")
-
-	assert target.exists()
-	assert document.path == target
-	assert "Dirty.mdai" in _git("status", "--porcelain", repository=temp_grove)
-	assert "write: @Dirty" not in _git("log", "--pretty=%s", repository=temp_grove)
 
 
 # --- `@Mdai Table` ------------------------------------------------------------
@@ -2676,78 +2535,6 @@ def test_the_old_public_surface_is_gone() -> None:
 	)
 
 
-# --- Import shape -------------------------------------------------------------
-
-# Importing `MDAI_SUFFIX` runs no subprocess, and initializes neither the parser nor
-# `@Grove Version Control`. `concept_py_module` imports without pulling in `@Grove Version Control`.
-#
-# Python has no partial import, so the constant's import executes the whole
-# `@Mdai File Py Module` — "initializes" is therefore read as *runs work*, and the probe
-# below makes that literal by refusing every subprocess for the duration of
-# the import. `concept_py_module` reads each `@Facet` from `git
-# ls-files` at import time and is not the surface the law is about; the
-# surface the law is about is `@Grove Version Control`'s, which the probe asserts stays unloaded.
-
-_IMPORT_PROBE = """
-import subprocess
-import sys
-
-
-def _forbidden(*args, **kwargs):
-	raise AssertionError(f"a subprocess ran during import: {{args!r}}")
-
-
-import py_bootstrap
-
-{guard}
-{import_line}
-{unguard}
-print(repr(sorted(
-	name for name in sys.modules
-	if name.endswith("_py_module") or name.endswith("_py_script")
-)))
-"""
-
-
-def _import_probe(import_line: str, *, forbid_subprocess: bool) -> list[str]:
-	guard = unguard = ""
-	if forbid_subprocess:
-		guard = (
-			"_real_run, _real_popen = subprocess.run, subprocess.Popen\n"
-			"subprocess.run = subprocess.Popen = _forbidden"
-		)
-		unguard = "subprocess.run, subprocess.Popen = _real_run, _real_popen"
-	source = _IMPORT_PROBE.format(
-		guard=guard, import_line=import_line, unguard=unguard
-	)
-	completed = subprocess.run(
-		[sys.executable, "-c", source],
-		capture_output=True,
-		text=True,
-		encoding="utf-8",
-		cwd=str(Path(py_bootstrap.GROVE_FOLDER_ROOT)),
-	)
-	assert completed.returncode == 0, completed.stderr
-	return ast.literal_eval(completed.stdout.strip())
-
-
-def test_importing_the_suffix_initializes_neither_the_parser_nor_grove_version_control() -> None:
-	loaded = _import_probe(
-		"from mdai_file_py_module import MDAI_SUFFIX", forbid_subprocess=True
-	)
-	assert "mdai_file_py_module" in loaded
-	assert "grove_version_control_py_module" not in loaded
-	assert "system_probe_py_module" not in loaded
-	assert "concept_py_module" not in loaded
-
-
-def test_concept_imports_without_pulling_in_grove_version_control() -> None:
-	loaded = _import_probe("import concept_py_module", forbid_subprocess=False)
-	assert "concept_py_module" in loaded
-	assert "mdai_file_py_module" in loaded
-	assert "grove_version_control_py_module" not in loaded
-
-
 def test_the_suffix_is_the_one_the_ecosystem_uses() -> None:
 	assert mdai_file_py_module.MDAI_SUFFIX == ".mdai"
 	assert not hasattr(mdai_element_py_module, "MDAI_SUFFIX")
@@ -2786,8 +2573,6 @@ _TrackedMdai = tuple[_ResolutionContext, tuple[_TrackedMdaiFile, ...]]
 
 @pytest.fixture(scope="module")
 def _tracked_mdai() -> _TrackedMdai:
-	import system_probe_py_module
-
 	relpaths = _tracked_mdai_relpaths()
 	assert relpaths, "git ls-files returned no tracked .mdai files"
 	system_probe_records = system_probe_py_module.probe_system()["system_probe_records"]

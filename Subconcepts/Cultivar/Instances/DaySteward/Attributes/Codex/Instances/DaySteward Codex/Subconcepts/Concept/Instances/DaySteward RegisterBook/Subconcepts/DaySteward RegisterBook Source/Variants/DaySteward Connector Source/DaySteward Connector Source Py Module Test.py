@@ -20,6 +20,7 @@ import daysteward_registerbook_source_py_module
 import py_lib_py_module
 import sync_a_daysteward_registerbook_source_py_module
 import sync_daysteward_registerbooks_py_module
+import system_probe_py_module
 
 _KIND = "DaySteward Connector Source"
 _ACCOUNT = "Home Mail Account"
@@ -59,7 +60,7 @@ def grove(tmp_path, monkeypatch):
 		add(book, parent="DaySteward RegisterBook", kind="variant")
 		add(wrapper, parent="Concept", kind="instance", body=f"## Support\n\n`@{provider}`")
 		add(provider, parent=wrapper, kind="instance")
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda **kwargs: rows)
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda **_: rows)
 	monkeypatch.setattr(sync_a_daysteward_registerbook_source_py_module, "_calendar", lambda: [])
 	monkeypatch.setattr(sync_a_daysteward_registerbook_source_py_module, "_now", lambda: _NOW)
 	return add

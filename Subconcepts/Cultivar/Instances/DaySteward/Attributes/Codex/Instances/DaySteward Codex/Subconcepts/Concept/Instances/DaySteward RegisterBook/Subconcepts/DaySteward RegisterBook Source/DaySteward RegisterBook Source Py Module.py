@@ -10,6 +10,7 @@ import py_bootstrap
 import artifact_history_py_module
 import env_file_py_module
 import py_lib_py_module
+import system_probe_py_module
 import version_control_py_module
 from mdai_file_py_module import MdaiFile
 
@@ -37,7 +38,7 @@ _FETCHED_SCHEMES = ("http", "https")
 
 
 def records() -> list[dict]:
-	scanned = artifact_history_py_module.records()
+	scanned = system_probe_py_module.scan_system_probe_records()
 	kinds = {
 		system_probe_record["concept"]
 		for system_probe_record in scanned
@@ -76,7 +77,7 @@ def registerbook(record: dict) -> str | None:
 	# A source names what it feeds by the title of its one preferences `@Mdai Body Section`.
 	names = sorted(
 		system_probe_record["concept"]
-		for system_probe_record in artifact_history_py_module.records()
+		for system_probe_record in system_probe_py_module.scan_system_probe_records()
 		if system_probe_record["concept_kind"] == "variant"
 		and system_probe_record["parent_concept"] == _REGISTERBOOK
 		and system_probe_record["facet"] == "promise_facet"

@@ -7,6 +7,7 @@ import pytest
 import py_bootstrap
 import artifact_history_py_module
 import artifact_history_py_script
+import system_probe_py_module
 
 
 _NOTE = "Subconcepts/Cultivar/Instances/P/Thing/Artifacts/Note/Note.mdai"
@@ -361,15 +362,13 @@ def test_a_late_staged_edit_blocks_a_guarded_private_save(grove: Path, monkeypat
 
 
 def test_discovery_takes_the_name_and_definition_from_the_same_commit(test_grove: Path) -> None:
-	import system_probe_py_module
-
 	profile = next(test_grove.rglob("User Profile.mdai")).parent / "Artifacts/User Profile Artifact/User Profile Artifact.mdai"
 	rel = profile.relative_to(test_grove).as_posix()
 	artifact_history_py_module.save_changes({rel: b"# User Profile Artifact\n\nOriginal.\n"}, message="Profile")
 	draft = profile.rename(profile.with_name("Draft.mdai"))
 	draft.write_text("# Draft\n\nNew.\n", encoding="utf-8")
 	moved = draft.relative_to(test_grove).as_posix()
-	private = {r["path"]: r["definition"] for r in artifact_history_py_module.records()}
+	private = {r["path"]: r["definition"] for r in system_probe_py_module.scan_system_probe_records()}
 	edit = {r["path"]: r["definition"] for r in system_probe_py_module.scan_system_probe_records(on_disk=True)}
 	assert private[rel] == "Original." and moved not in private
 	assert edit[moved] == "New." and rel not in edit
@@ -392,7 +391,7 @@ def test_an_unreadable_committed_setting_is_reported_even_beside_a_readable_draf
 	rel = profile.relative_to(test_grove).as_posix()
 	artifact_history_py_module.save_changes({rel: b"\xff"}, message="Broken profile")
 	profile.write_text("# User Profile Artifact\n", encoding="utf-8")
-	entry = next(item for item in artifact_history_py_module.records() if item["path"] == rel)
+	entry = next(item for item in system_probe_py_module.scan_system_probe_records() if item["path"] == rel)
 	assert entry["concept"] == "User Profile Artifact" and entry["mdai_file_title"] is None
 	assert rel in entry["structural_error"]
 	with pytest.raises(ValueError, match="User Profile Artifact.mdai"):

@@ -497,7 +497,7 @@ def test_a_hook_takes_the_private_name_and_text_from_one_commit(library: Path, t
 	book.unlink()
 	_write(test_grove / visitors, text=_GUEST_BOOK_TEXT.replace("Guest Book", "Visitors").replace("closing", "noon"))
 	assert visitors in {r["path"] for r in system_probe_py_module.scan_system_probe_records(on_disk=True)}
-	discover = artifact_history_py_module.records
+	discover = system_probe_py_module.scan_system_probe_records
 
 	def change_after_listing(**kwargs):
 		records = discover(**kwargs)
@@ -505,7 +505,7 @@ def test_a_hook_takes_the_private_name_and_text_from_one_commit(library: Path, t
 		return records
 
 	with monkeypatch.context() as patch:
-		patch.setattr(artifact_history_py_module, "records", change_after_listing)
+		patch.setattr(system_probe_py_module, "scan_system_probe_records", change_after_listing)
 		sections = heading_hook_py_module.collect(_OVERDUE)
 		assert _answer(sections, concept="Guest Book").endswith("closing.")
 		assert visitors not in {s["path"] for s in sections}
@@ -549,7 +549,7 @@ def test_a_response_uses_the_version_selected_for_collection(library: Path, test
 
 def test_shared_promise_facets_use_the_requested_commit_even_with_a_private_section(library: Path, monkeypatch) -> None:
 	head = version_control_py_module.current_commit()
-	monkeypatch.setattr(artifact_history_py_module, "records", lambda: pytest.fail("read private files"))
+	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda **_: pytest.fail("read private files"))
 	sections = heading_hook_py_module.collect(_OVERDUE, shared_promise_facets_at=head)
 	assert [section["concept"] for section in sections] == [_MAP_ROOM, _MUSIC_ROOM, _PERIODICALS, _READING_ROOM]
 
