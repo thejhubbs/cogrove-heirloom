@@ -24,7 +24,7 @@ Of the folders added to `PATH` under `@Mac OS - Quirks - An Install Joins PATH i
 
 ## Launch
 
-`@IDE Launch` is the `@External Feature Wrapper` for opening the editor at a destination or making a link to it.
+`@IDE Launch` is the `@External Feature Wrapper` for opening the editor, a file or a `@Folder`, and for making a link into an extension.
 
 ---
 

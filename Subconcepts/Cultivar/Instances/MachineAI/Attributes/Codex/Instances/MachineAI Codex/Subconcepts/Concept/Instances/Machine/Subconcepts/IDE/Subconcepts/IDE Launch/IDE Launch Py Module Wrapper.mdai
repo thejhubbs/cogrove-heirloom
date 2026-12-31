@@ -46,46 +46,6 @@ None
 
 ---
 
-## path_link
-
-Make an `@IDE Launch - Link` to a file or `@Folder`. Under `@WSL OS` the link opens in the distribution that made it.
-
-### Use
-
-```
-path_link(
-	<path>
-)
-```
-
-### Arguments Table
-
-#### path
-
-##### Description
-
-A path on this `@Machine`. A relative path starts in the working folder. An existing `@Folder` opens as a folder and any other path as a file.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-Path
-
-### Returns
-
-#### Type
-
-str
-
-### Raises
-
-`@IDE Py Module Wrapper - IdeError` if the editor, system or distribution cannot be identified.
-
----
-
 ## extension_link
 
 Make an `@IDE Launch - Link` to a destination inside an extension without opening it.
@@ -138,52 +98,3 @@ str
 `ValueError` for a malformed ID, an empty destination or one given as an absolute address or with unescaped spaces.
 
 `@IDE Py Module Wrapper - IdeError` if the editor gives no scheme.
-
----
-
-## launch_extension
-
-Give the completed editor URL to `@Operating System Link`. A return means the request went through. The extension handles it from there.
-
-### Use
-
-```
-launch_extension(
-	<extension_id>,
-	destination=<destination>
-)
-```
-
-### Arguments Table
-
-#### extension_id
-
-##### Description
-
-The ID under `@IDE Extension Management - Identity`.
-
-##### Positional
-
-##### Required
-
-##### Type
-
-str
-
-#### destination
-
-##### Description
-
-The same destination as for `## extension_link`, with each slot filled.
-
-##### Required
-
-##### Type
-
-str
-
-### Raises
-
-`ValueError` for the same reasons as `## extension_link` or if a slot still needs a value.
-
-`@IDE Py Module Wrapper - IdeError` if the link cannot be built or `@Operating System Link Py Module Wrapper - open_link` reports that the request failed.

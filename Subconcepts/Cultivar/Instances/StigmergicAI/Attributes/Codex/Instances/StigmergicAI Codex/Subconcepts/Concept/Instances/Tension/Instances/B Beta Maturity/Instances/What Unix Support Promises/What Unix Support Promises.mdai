@@ -48,7 +48,7 @@ Under `@External System Wrapper Standard - Fulfillment`, whoever adds support tr
 
 Suppose someone runs `@DaySteward` on Debian with GNOME. An alert should open its link even after the program that sent it exits. Does the desktop get the chance?
 
-With Debian's detection inputs, `@Operating System Py Module Wrapper - way_here` finds `@Unix OS`. Links and timers have implementations. Both `@Operating System Notification` and `@Operating System Service` have `None` for that entry in `_WAYS`. The alert stops before it reaches the desktop. `@GroveHost` meets the same gap when it asks to keep a service running. Simulating Arch, Fedora and Red Hat Enterprise Linux gave the same result. Commit `534f1005` treats missing implementations as work still owed.
+With Debian's detection inputs, `@Operating System Py Module Wrapper - way_here` finds `@Unix OS`. Timers have an implementation. Both `@Operating System Notification` and `@Operating System Service` have `None` for that entry in `_WAYS`. The alert stops before it reaches the desktop. `@GroveHost` meets the same gap when it asks to keep a service running. Simulating Arch, Fedora and Red Hat Enterprise Linux gave the same result. Commit `534f1005` treats missing implementations as work still owed.
 
 ### What the Computer Can Do
 

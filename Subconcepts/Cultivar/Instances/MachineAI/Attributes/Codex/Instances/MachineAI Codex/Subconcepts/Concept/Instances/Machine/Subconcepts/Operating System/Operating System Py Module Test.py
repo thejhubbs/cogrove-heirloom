@@ -321,10 +321,10 @@ def test_the_ways_of_each_feature_name_every_operating_system() -> None:
 @pytest.mark.parametrize(
 	("system", "features"),
 	[
-		("Unix OS", ("link", "timer")),
-		("Ubuntu OS", ("link", "timer", "service", "notification")),
-		("WSL OS", ("link", "timer", "service", "notification")),
-		("Mac OS", ("link", "timer", "service", "notification")),
+		("Unix OS", ("timer",)),
+		("Ubuntu OS", ("timer", "service", "notification")),
+		("WSL OS", ("timer", "service", "notification")),
+		("Mac OS", ("timer", "service", "notification")),
 	],
 )
 def test_each_working_route_still_reaches_its_feature(monkeypatch, system: str, features: tuple[str, ...]) -> None:
