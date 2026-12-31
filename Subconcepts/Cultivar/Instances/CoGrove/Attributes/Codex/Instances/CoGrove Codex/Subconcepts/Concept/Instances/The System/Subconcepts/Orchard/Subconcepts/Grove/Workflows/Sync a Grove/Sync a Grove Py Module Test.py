@@ -540,27 +540,6 @@ def test_a_cultivar_the_grove_deleted_and_the_heirloom_changed_is_named(orchard:
 	assert not (orchard.grove / _CULTIVAR).exists()
 
 
-def test_preview_recognizes_deleted_packages_across_the_move(orchard: _Orchard) -> None:
-	# Both start with packages directly at the root. The application keeps
-	# one, drops another, and the incoming commit moves the collection.
-	def before(folder: Path) -> None:
-		(folder / "Subconcepts/Cultivar").rename(folder / "Cultivar")
-		_write(folder / "Cultivar/Instances/Kept/Kept.mdai", text="# Kept\n")
-
-	orchard.land("earlier-layout", change=before)
-	assert orchard.sync()["ok"]
-	_git("rm", "-r", "-q", "Cultivar/Instances/Seed Shop", root=orchard.grove)
-	_git("commit", "-q", "-m", "Drop Seed Shop", root=orchard.grove)
-
-	def move(folder: Path) -> None:
-		(folder / "Subconcepts").mkdir(exist_ok=True)
-		(folder / "Cultivar").rename(folder / "Subconcepts/Cultivar")
-
-	orchard.land("move-packages", change=move)
-	preview = sync_a_grove_py_module.preview_sync(folder=orchard.grove)
-	assert preview["deleted_cultivars"] == ["Seed Shop"]
-
-
 # The same `@Cultivar`, and the `@Landing` also added a file to it, which conflicts
 # with nothing. `@The User` is asked once, and answers for the whole `@Cultivar`.
 def _a_deleted_cultivar_the_heirloom_went_on_with(orchard: _Orchard) -> str:

@@ -261,7 +261,7 @@ def test_what_is_not_a_work_grove_is_refused(grove: Path) -> None:
 
 
 def _drop_snapshot(work: Path) -> None:
-	# As a `@Work Grove` planted before it kept a snapshot.
+	# As a `@Work Grove` that has lost its snapshot.
 	cache = artifact_history_py_module.snapshot_folder(root=work)
 	for path in sorted(cache.rglob("*"), reverse=True):
 		path.rmdir() if path.is_dir() else path.unlink()

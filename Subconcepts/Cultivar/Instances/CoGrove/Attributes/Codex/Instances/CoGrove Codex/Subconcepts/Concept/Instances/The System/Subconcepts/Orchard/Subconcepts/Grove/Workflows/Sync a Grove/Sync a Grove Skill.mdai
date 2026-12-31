@@ -50,7 +50,7 @@ Read `@Sync a Grove` and `@Sync a Grove Standard`. Continue once you can explain
 
 ### One Copy of `@The System`
 
-Use `@Sync a Grove Py Script` and this `@Skill` from the same copy of `@The System`. Use the copy in the `@Grove` if it includes this `@Workflow`. If an older `@Grove` lacks the `@Workflow`, `pycli` reports an unknown `@Py Script`. To sync a `@Grove` without its own copy of the `@Workflow`, use the copy in the `@Heirloom` and specify the folder to sync as described in `@Sync a Grove Py Script Wrapper - Arguments Table - folder`.
+Use `@Sync a Grove Py Script` and this `@Skill` from the same copy of `@The System`. Use the copy in the `@Grove`. Where `pycli` cannot start there, use the copy in the `@Heirloom` and specify the folder to sync as described in `@Sync a Grove Py Script Wrapper - Arguments Table - folder`.
 
 The examples below use the short form. When running the copy in the `@Heirloom`, add `-C "<Heirloom>"` and `--folder "<folder>"`. Pass any source you received with `--source "<Source>"`. Run `@Sync a Grove Py Script Wrapper` alone each time, without chaining it to another `@Command - Line`.
 
@@ -66,7 +66,7 @@ On `current`, `heirloom`, `no_orchard` or `cloned`, explain the status to `@The 
 
 On `no_shared_history`, start with `### Join a Grove Planted Before History Was Kept`.
 
-On `behind`, explain `@Sync a Grove - What Is Arriving` to `@The User`. Describe what each `@Landing` did, oldest first, without using its hyphenated name. Group the `@Landing`s by what they affect if there are too many to describe individually. If `commits` far exceeds what `landings` accounts for, the remaining work predates the practice of landing one named `@Staging Changeset` at a time in the `@Heirloom`.
+On `behind`, explain `@Sync a Grove - What Is Arriving` to `@The User`. Describe what each `@Landing` did, oldest first, without using its hyphenated name. Group the `@Landing`s by what they affect if there are too many to describe individually.
 
 Tell `@The User` you will review the conflicts and deletions together, and name each file in `conflicts` and each `@Cultivar` in `deleted_cultivars`. Say explicitly when `conflicts` is empty. A sync without conflicts usually takes a few minutes, while one with many conflicts can take an entire `@AI Session`. Ask `@The User` whether to sync now and change nothing if they decline.
 

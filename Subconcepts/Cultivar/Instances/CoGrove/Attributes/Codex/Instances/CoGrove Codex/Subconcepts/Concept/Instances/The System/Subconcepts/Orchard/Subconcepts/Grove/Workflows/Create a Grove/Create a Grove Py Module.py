@@ -204,7 +204,7 @@ def _move_test(*, destination: Path) -> dict:
 
 
 def _install_concepts(*, destination: Path) -> dict:
-	# A source can be too old to hold `@Install What Arrived`.
+	# The new `@Grove` stands even where a step fails.
 	try:
 		return py_cli_py_module.run_py_script("install_what_arrived_py_script", root=destination, args=["--concepts"])
 	except RuntimeError as exc:

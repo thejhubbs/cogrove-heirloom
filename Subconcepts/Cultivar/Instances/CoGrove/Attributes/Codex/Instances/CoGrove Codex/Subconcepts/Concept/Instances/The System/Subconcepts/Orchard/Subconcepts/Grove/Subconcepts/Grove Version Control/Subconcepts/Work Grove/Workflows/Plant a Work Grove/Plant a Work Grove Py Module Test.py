@@ -457,7 +457,7 @@ def test_a_work_grove_without_a_snapshot_says_so_until_a_rerun_takes_one(grove: 
 	work = Path(plant_a_work_grove_py_module.plant("alpha", root=grove)["work_grove"])
 	note = f"{_KEPT}/Artifacts/Note/Note.mdai"
 	_write(work / note, text="edited here")
-	# As a `@Work Grove` planted before it kept a snapshot.
+	# As a `@Work Grove` that has lost its snapshot.
 	cache = artifact_history_py_module.snapshot_folder(root=work)
 	for path in sorted(cache.rglob("*"), reverse=True):
 		path.rmdir() if path.is_dir() else path.unlink()

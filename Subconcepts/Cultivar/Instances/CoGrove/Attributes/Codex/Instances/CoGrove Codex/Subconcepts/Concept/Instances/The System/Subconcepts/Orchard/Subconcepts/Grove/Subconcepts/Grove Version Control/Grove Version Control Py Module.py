@@ -28,7 +28,6 @@ _README = "README.md"
 # The backtick is written as `\x60`, so the pattern is not read as a `@Concept Reference`.
 _MATURITY = re.compile(r"\x60@Grove Maturity - ([^\x60]+)\x60")
 _UNNAMED_MATURITY = "Pre-Alpha"
-_UNMARKED_MATURITY = "Production"
 # The title limit in `@Commit a Writeset Standard - The Message - Title`.
 TITLE_LIMIT = 72
 
@@ -90,10 +89,7 @@ def full_version(number: tuple[int, int], *, landings: int, commit: str) -> str:
 	readme = version_control_py_module.text_at(_README, commit=commit)
 	named = _MATURITY.search(readme) if readme is not None else None
 	maturity = named[1] if named is not None else _UNNAMED_MATURITY
-	version = f"{release_tag(number)}.{landings}"
-	if maturity == _UNMARKED_MATURITY:
-		return version
-	return f"{version}-{maturity.lower().replace(' ', '-')}"
+	return f"{release_tag(number)}.{landings}-{maturity.lower().replace(' ', '-')}"
 
 
 def current_version() -> str | None:

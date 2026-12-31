@@ -70,8 +70,7 @@ def snapshot_folder(*, root: Path | None = None) -> Path:
 def _work_snapshot(folder: Path, *, commit: str | None) -> ArtifactSnapshot:
 	marker = folder / ".commit"
 	if not folder.exists():
-		# A `@Work Grove` planted before it kept a snapshot. Reading it as
-		# empty would make every setting look unfilled.
+		# Reading a missing snapshot as empty would make every setting look unfilled.
 		raise NoSnapshot(
 			"This `@Work Grove` has no `@Artifact` snapshot, so its committed settings cannot be read. "
 			"Run `@Plant a Work Grove` again with its name to take one from the current commit. "

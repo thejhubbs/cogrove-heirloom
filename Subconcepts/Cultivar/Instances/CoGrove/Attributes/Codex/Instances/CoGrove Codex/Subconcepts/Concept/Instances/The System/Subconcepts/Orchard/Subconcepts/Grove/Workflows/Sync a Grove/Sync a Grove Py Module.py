@@ -312,19 +312,10 @@ def _deleted_cultivars(base: dict, *, since: str, root: Path) -> list[str]:
 	# source still holds, and the `@Version Control Branch` the `@Grove` is on no
 	# longer does.
 	was, theirs, own = (
-		set(_cultivars(commit, root=root)) for commit in (since, base["commit"], base["head"])
+		set(version_control_py_module.folders_at(py_bootstrap.CULTIVAR_INSTANCES, commit=commit, root=root) or ())
+		for commit in (since, base["commit"], base["head"])
 	)
 	return sorted((was & theirs) - own)
-
-
-def _cultivars(commit: str, *, root: Path) -> list[str]:
-	# The common ancestor, the source and the application can span a move of
-	# the packages. Compare their names under the path each commit held.
-	for instances in (py_bootstrap.CULTIVAR_INSTANCES, "Cultivar/Instances"):
-		listed = version_control_py_module.folders_at(instances, commit=commit, root=root)
-		if listed is not None:
-			return listed
-	return []
 
 
 # ---------------------------------------------------------------------------

@@ -10,9 +10,19 @@ import { … } from "cultivar_ts_module";
 
 ---
 
+## CULTIVAR_INSTANCES_REL
+
+The path from the `@Grove` `@Folder - Root` to the collection of `@Cultivar`s, with forward slashes.
+
+### Type
+
+string
+
+---
+
 ## findGroveFolderRoot
 
-Start in the folder holding the file. Stop at the first `.git` directory or file, the boundary of the `@Version Control Worktree`. Return that folder if it holds `Subconcepts/Cultivar/Instances/` or the earlier `Cultivar/Instances/`. Return `undefined` if the starting folder or the collection is missing, or if no worktree is found. Stop at `.worktrees/` under `@Work Grove Standard - Place` even if a removed `@Work Grove` left files behind. A copy of the code under `@Grove - Cache` belongs to the surrounding worktree.
+Start in the folder holding the file. Stop at the first `.git` directory or file, the boundary of the `@Version Control Worktree`. Return that folder if it holds `Subconcepts/Cultivar/Instances/`. Return `undefined` if the starting folder or the collection is missing, or if no worktree is found. Stop at `.worktrees/` under `@Work Grove Standard - Place` even if a removed `@Work Grove` left files behind. A copy of the code under `@Grove - Cache` belongs to the surrounding worktree.
 
 ### Use
 
@@ -44,7 +54,7 @@ Promise<string | undefined>
 
 ## discoverCultivar
 
-Read the peers at the path `## findGroveFolderRoot` recognizes. Return `undefined` unless the folder is a worktree root with at least one `@Cultivar`.
+Read the peers in the collection. Return `undefined` unless the folder is a worktree root with at least one `@Cultivar`.
 
 ### Use
 
@@ -88,8 +98,7 @@ Whether a path lies under the packages of one `@Grove`. A `@Work Grove` keeps it
 isInCultivarTree(
 	<filePath>,
 	{
-		groveFolderRoot: <groveFolderRoot>,
-		instancesRelative: <instancesRelative>
+		groveFolderRoot: <groveFolderRoot>
 	}
 )
 ```
@@ -114,16 +123,6 @@ string
 
 string
 
-#### instancesRelative
-
-##### Type
-
-string
-
-##### Default
-
-CULTIVAR_INSTANCES_REL
-
 ### Returns
 
 #### Type
@@ -134,7 +133,7 @@ boolean
 
 ## CultivarDiscovery
 
-`groveFolderRoot`, always absolute, `instancesRelative`, the path to the collection from that root with forward slashes, and `cultivarRoots` (the `@Cultivar - Name` of each `@Cultivar` → the path of its `@Folder`).
+`groveFolderRoot`, always absolute, and `cultivarRoots` (the `@Cultivar - Name` of each `@Cultivar` → the path of its `@Folder`).
 
 ---
 

@@ -35,7 +35,7 @@ What follows about the `@Heirloom` applies to whichever source the run reads.
 
 The `@Folder` of the `@Grove - Primary` or a `@Work Grove` in it. The default is the folder where `@Sync a Grove Py Script` runs. Relative paths start in the current directory.
 
-If the copy of `@The System` in a `@Grove` predates `@Sync a Grove`, use the copy in the `@Heirloom` with `pycli -C "<Heirloom>" sync_a_grove_py_script --folder "<grove>"`. Every step changes the target folder alone.
+Where `pycli` cannot start in that folder, use the copy in the `@Heirloom` with `pycli -C "<Heirloom>" sync_a_grove_py_script --folder "<grove>"`. Every step changes the target folder alone.
 
 #### Type
 
@@ -361,7 +361,7 @@ From any folder in the `@Orchard`, use the copy of `@Sync a Grove` in the `@Heir
 pycli -C "/home/me/CoGrove Orchard/Attributes/Heirloom Grove" sync_a_grove_py_script --folder "/home/me/CoGrove Orchard/Subconcepts/Grove/Instances/My Grove" --preview
 ```
 
-Run the merge in a `@Work Grove` if its `@Grove` has its own copy of `@Sync a Grove`.
+Run the merge in the `@Work Grove` that takes it.
 
 ```
 pycli sync_a_grove_py_script

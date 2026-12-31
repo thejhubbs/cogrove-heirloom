@@ -144,8 +144,8 @@ def _snapshot(folder: Path) -> artifact_history_py_module.ArtifactSnapshot | Non
 
 
 def _no_snapshot(folder: Path, *, differences: list[dict]) -> dict:
-	# A `@Work Grove` planted before it kept a snapshot lists stale copies
-	# beside edits. Nothing may suggest that every copy is the newer one.
+	# Without a snapshot, stale copies are listed beside edits. Nothing may
+	# suggest that every copy is the newer one.
 	if differences and not artifact_history_py_module.snapshot_folder(root=folder).exists():
 		return {"no_snapshot": _NO_SNAPSHOT}
 	return {}

@@ -445,7 +445,6 @@ def test_the_last_release_is_the_highest_number_and_not_the_highest_text(grove: 
 		("`@Grove Maturity - Pre-Alpha`: an idea.", "v0.2.1-pre-alpha"),
 		("`@Grove Maturity - Alpha`: it can be tried.", "v0.2.1-alpha"),
 		("`@Grove Maturity - Beta`: people use it.", "v0.2.1-beta"),
-		("`@Grove Maturity - Production`: people depend on it.", "v0.2.1"),
 		("It names no level.", "v0.2.1-pre-alpha"),
 	],
 )
