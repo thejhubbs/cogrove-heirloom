@@ -1008,7 +1008,6 @@ The tracked files and new files outside `@Version Control - Ignored`, once each 
 ```
 listed_paths(
 	name=<name>,
-	under=<under>,
 	root=<root>
 )
 ```
@@ -1020,20 +1019,6 @@ listed_paths(
 ##### Description
 
 Limit the list to this file name or pattern, at any depth.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
-
-#### under
-
-##### Description
-
-Limit the list to this folder.
 
 ##### Type
 
@@ -1063,7 +1048,7 @@ list[str]
 
 ## ignored_paths
 
-Each ignored path in folders of the given name under `under`, at any depth.
+Each ignored path in a folder of the given name, directly at the repository root or at any depth under `under`. A folder with that name anywhere else stays out of the search.
 
 ### Use
 
@@ -1071,7 +1056,6 @@ Each ignored path in folders of the given name under `under`, at any depth.
 ignored_paths(
 	under=<under>,
 	folder=<folder>,
-	include_root=<include_root>,
 	name=<name>,
 	root=<root>
 )
@@ -1098,20 +1082,6 @@ One folder name.
 ##### Type
 
 str
-
-#### include_root
-
-##### Description
-
-Also look in `folder` directly at the repository root. A folder with that name anywhere else outside `under` stays out of the search.
-
-##### Type
-
-bool
-
-##### Default
-
-False
 
 #### name
 

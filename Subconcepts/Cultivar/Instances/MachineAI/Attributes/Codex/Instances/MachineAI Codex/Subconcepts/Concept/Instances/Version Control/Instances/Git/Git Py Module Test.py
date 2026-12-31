@@ -31,7 +31,7 @@ def test_git_that_exits_non_zero_is_raised_only_by_the_form_that_raises(grove: P
 def test_only_version_control_runs_git_through_this_module() -> None:
 	home = Concept.parse(value="Version Control").to_folder_path()
 	importers = [
-		path for rel in version_control_py_module.listed_paths(under="Subconcepts") if rel.endswith(".py")
+		path for rel in version_control_py_module.listed_paths(name="*.py")
 		if "import git_py_module\n" in (path := py_bootstrap.GROVE_FOLDER_ROOT / rel).read_text(encoding="utf-8")
 	]
 	assert importers

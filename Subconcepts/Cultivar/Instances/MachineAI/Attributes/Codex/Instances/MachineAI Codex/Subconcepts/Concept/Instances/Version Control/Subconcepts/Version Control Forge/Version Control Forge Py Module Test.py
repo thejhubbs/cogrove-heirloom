@@ -46,9 +46,7 @@ def test_the_address_is_the_one_for_the_transfer_and_the_password_stays_private(
 # A change of host should leave callers and their tests alone.
 def test_only_the_forge_knows_its_host() -> None:
 	home = Concept.parse(value="Version Control Forge").to_folder_path()
-	for rel in version_control_py_module.listed_paths(under="Subconcepts"):
-		if not rel.endswith(".py"):
-			continue
+	for rel in version_control_py_module.listed_paths(name="*.py"):
 		path = py_bootstrap.GROVE_FOLDER_ROOT / rel
 		source = path.read_text(encoding="utf-8")
 		if "github_forge_py_module" not in source and "git_py_module" not in source:

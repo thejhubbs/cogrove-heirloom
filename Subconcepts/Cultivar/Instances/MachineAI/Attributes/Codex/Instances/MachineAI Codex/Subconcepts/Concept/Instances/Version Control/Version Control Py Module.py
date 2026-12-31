@@ -202,24 +202,17 @@ def ignore_files(declared: list[IgnoreGroup]) -> dict[str, str]:
 # Paths and `@Version Control - Commit`
 # ---------------------------------------------------------------------------
 
-def listed_paths(
-	*, name: str | None = None, under: str | None = None, root: Path | None = None
-) -> list[str]:
+def listed_paths(*, name: str | None = None, root: Path | None = None) -> list[str]:
 	# The index can list the same path for both sides of a conflict.
-	prefix = f"{under}/" if under else ""
-	paths = [f"{prefix}*/{name}", f"{prefix}{name}"] if name else [prefix] if prefix else []
+	paths = [f"*/{name}", name] if name else []
 	listed = git_py_module.read_paths("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *paths, root=root)
 	return list(dict.fromkeys(listed))
 
 
-def ignored_paths(
-	*, under: str, folder: str, include_root: bool = False, name: str | None = None, root: Path | None = None
-) -> list[str]:
+def ignored_paths(*, under: str, folder: str, name: str | None = None, root: Path | None = None) -> list[str]:
 	# Narrow the walk to the requested folders rather than traversing every
 	# ignored dependency, build output and cache on disk.
-	patterns = [f":(glob){under}/**/{folder}/**"]
-	if include_root:
-		patterns.append(f":(glob){folder}/**")
+	patterns = [f":(glob){under}/**/{folder}/**", f":(glob){folder}/**"]
 	if name is not None:
 		patterns = [f"{pattern}/{name}" for pattern in patterns]
 	return git_py_module.read_paths("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *patterns, root=root)

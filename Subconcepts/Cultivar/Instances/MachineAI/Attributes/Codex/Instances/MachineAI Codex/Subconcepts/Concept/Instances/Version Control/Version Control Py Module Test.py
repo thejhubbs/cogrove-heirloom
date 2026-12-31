@@ -125,15 +125,12 @@ def test_uncommitted_paths_lists_what_git_status_lists(grove: Path) -> None:
 	assert version_control_py_module.uncommitted_paths() == ["added.txt", "new.txt", "tracked.txt"]
 
 
-def test_a_search_can_include_the_same_ignored_folder_at_the_root(grove: Path) -> None:
+def test_a_search_finds_an_ignored_folder_at_the_root_and_under_the_named_folder(grove: Path) -> None:
 	book = "books/Recipes/ignored/Order.mdai"
 	shop = "ignored/Order.mdai"
 	for path in (book, shop, "ignored/draft.txt", "books/ignored/draft.txt", "cache/ignored/Order.mdai"):
 		_write(grove, rel=path)
-	assert version_control_py_module.ignored_paths(under="books", folder="ignored", name="*.mdai") == [book]
-	assert version_control_py_module.ignored_paths(
-		under="books", folder="ignored", include_root=True, name="*.mdai"
-	) == [book, shop]
+	assert version_control_py_module.ignored_paths(under="books", folder="ignored", name="*.mdai") == [book, shop]
 
 
 def test_a_commit_holds_itself_and_each_commit_behind_it(grove: Path) -> None:

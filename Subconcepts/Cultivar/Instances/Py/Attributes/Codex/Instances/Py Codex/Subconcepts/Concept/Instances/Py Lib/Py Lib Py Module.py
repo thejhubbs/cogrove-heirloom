@@ -152,7 +152,7 @@ def listed_paths(name: str | None = None) -> list[str]:
 	# still includes them.
 	listed = version_control_py_module.listed_paths(name=name)
 	artifacts = version_control_py_module.ignored_paths(
-		under=py_bootstrap.CULTIVAR_INSTANCES, folder=ARTIFACTS_COLLECTOR, include_root=True, name=name
+		under=py_bootstrap.CULTIVAR_INSTANCES, folder=ARTIFACTS_COLLECTOR, name=name
 	)
 	return list(dict.fromkeys(listed + artifacts))
 

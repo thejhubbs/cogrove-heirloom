@@ -389,7 +389,7 @@ def test_a_link_cannot_supply_an_import_from_outside_the_code_folder(tmp_path: P
 
 def test_each_python_import_resolves_to_the_file_that_supplies_its_name() -> None:
 	finder = py_bootstrap._ModuleFinder(py_bootstrap.CODE_FOLDER)
-	for rel in version_control_py_module.listed_paths(under=py_bootstrap.CULTIVAR_INSTANCES):
+	for rel in version_control_py_module.listed_paths(name="*.py"):
 		if rel.endswith((" Py Module.py", " Py Script.py")):
 			source = py_bootstrap.CODE_FOLDER / rel
 			name = py_lib_py_module.identifier_from_concept(source.stem)
