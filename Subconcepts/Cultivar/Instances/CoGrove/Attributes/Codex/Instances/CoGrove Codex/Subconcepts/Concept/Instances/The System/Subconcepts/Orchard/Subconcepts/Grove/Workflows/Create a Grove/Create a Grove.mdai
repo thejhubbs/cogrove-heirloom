@@ -60,9 +60,9 @@ The plant carries none of its source's tags, and tags the commit it starts from 
 
 Rename the folder, start `@Prepare an Agent` there through the caller’s launcher, then rename it back.
 
-### Each Participating `@Concept`
+### What Arrived
 
-The new `@Grove` then runs the steps contributed through `@Install What Arrived - Provides a Heading Hook - Runs When Work Arrives`. A step that fails leaves the new `@Grove` in place, and the report gives the reason.
+Once the folder has its name back, the new `@Grove` runs `@Install What Arrived` as it does after an update. A step that fails leaves the new `@Grove` in place, and the report gives the reason.
 
 ### What Comes Next
 

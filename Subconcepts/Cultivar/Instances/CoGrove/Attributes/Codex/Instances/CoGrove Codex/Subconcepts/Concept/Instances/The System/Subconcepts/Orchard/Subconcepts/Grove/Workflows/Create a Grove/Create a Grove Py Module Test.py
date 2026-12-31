@@ -343,6 +343,7 @@ def test_plant_commits_what_the_install_wrote_on_the_dev_branch_through_commit_a
 	calls: list[tuple[str, list[str]]] = []
 
 	def fake_run_py_script(name: str, *, root: Path, args=()) -> dict:
+		assert root == sandbox
 		calls.append((name, list(args)))
 		if name == "install_dependencies_py_script":
 			# A tracked file changed, a new file, and one git ignores.
@@ -368,7 +369,8 @@ def test_plant_commits_what_the_install_wrote_on_the_dev_branch_through_commit_a
 		"install_what_arrived_py_script",
 	]
 	assert json.loads(calls[1][1][3]) == [".gitignore", "requirements.lock"]
-	assert calls[2][1] == ["--concepts"]
+	# The commit the new `@Grove` starts from chooses its own steps.
+	assert calls[2][1] == []
 	assert _read("status", "--porcelain", root=sandbox) == ""
 	# The commit is on the `@Dev Branch` alone. The `@Staging Branch`, the `@Main Branch`
 	# and the tag stay at the start.

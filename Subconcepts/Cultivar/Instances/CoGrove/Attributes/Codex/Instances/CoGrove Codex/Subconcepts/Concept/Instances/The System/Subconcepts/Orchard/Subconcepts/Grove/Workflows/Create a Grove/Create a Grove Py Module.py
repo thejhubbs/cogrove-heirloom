@@ -5,6 +5,7 @@ from pathlib import Path
 
 import py_bootstrap
 
+import install_what_arrived_py_module
 import orchard_py_module
 import py_cli_py_module
 import py_lib_py_module
@@ -179,14 +180,6 @@ def _move_test(*, destination: Path) -> dict:
 	return report
 
 
-def _install_concepts(*, destination: Path) -> dict:
-	# The new `@Grove` stands even where a step fails.
-	try:
-		return py_cli_py_module.run_py_script("install_what_arrived_py_script", root=destination, args=["--concepts"])
-	except RuntimeError as exc:
-		return {"ok": False, "steps": [], "reason": str(exc)}
-
-
 # ---------------------------------------------------------------------------
 # Plant
 # ---------------------------------------------------------------------------
@@ -220,7 +213,7 @@ def plant(
 	_commit_what_the_install_wrote(destination=destination)
 	moved = _move_test(destination=destination) if run_move_test else {"skipped": True}
 	# Last, once the folder is back under its own name.
-	concepts = _install_concepts(destination=destination)
+	arrived = install_what_arrived_py_module.install_in_updated_grove(root=destination)
 
 	return {
 		"name": name,
@@ -229,6 +222,6 @@ def plant(
 		"install_dependencies": dependencies,
 		"commit": commit,
 		"move_test": moved,
-		"concepts": concepts,
+		"install_what_arrived": arrived,
 		"next": _NEXT,
 	}

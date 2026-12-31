@@ -190,7 +190,7 @@ In a `@Trial Work Grove`, we saved a second copy of `CoGrove IDE Index Ts Module
 
 ### The First Call After an Update
 
-Under `@Py CLI - Starting a New Call`, each new job or restarted service chooses again. At `05996fbe`, `@Install What Arrived Py Module Test` gave the new installer an option the earlier caller had never seen. The full call succeeded. In a separate trial `@Sync a Grove` installed from the lock in a copy missing both `.venv` and `node_modules`. The step with `--concepts` needs those packages first. `@Plant a Work Grove` reaches that step through `@Install What Arrived Py Module`. `@Create a Grove` calls it after `@Create a Grove - Steps - Move Test`.
+Under `@Py CLI - Starting a New Call`, each new job or restarted service chooses again. At `05996fbe`, `@Install What Arrived Py Module Test` gave the new installer an option the earlier caller had never seen. The full call succeeded. In a separate trial `@Sync a Grove` installed from the lock in a copy missing both `.venv` and `node_modules`. The step with `--concepts` needs those packages first. `@Plant a Work Grove` and `@Create a Grove` reach that step through `@Install What Arrived Py Module`.
 
 In `@Start a Session Py Module Test`, a warning changed along with `@Start a Session Skill`. Under `@Start a Session Py Module Wrapper - read_after_update`, we got both changes even when the update replaced `.venv`. When the new process could not start, the opening still read the new instructions through `@Version Control`. In `@Sync Heirloom Py Module Test`, the updated copy identified a new missing `@Artifact` and the earlier caller could tell which warning was already there.
 

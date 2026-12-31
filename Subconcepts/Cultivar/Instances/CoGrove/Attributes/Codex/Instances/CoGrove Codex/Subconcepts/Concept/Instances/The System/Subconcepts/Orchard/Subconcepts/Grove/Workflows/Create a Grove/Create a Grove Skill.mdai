@@ -64,7 +64,7 @@ For an existing application, read its `@Promise Facet` and any `@Charter`. For a
 
 In an `@Orchard`, use the folder given by `@Orchard Py Module Wrapper - groves_folder` as `<Groves>` for either a clone or a new planting. Outside an `@Orchard`, use the location agreed with `@The User`.
 
-The serving `@Heirloom` is the usual starting point. When more than one copy fits, use their full paths to distinguish them. Settle any effects of planting under `@Create a Grove - Steps - Each Participating Concept` before running the plant.
+The serving `@Heirloom` is the usual starting point. When more than one copy fits, use their full paths to distinguish them. Settle any effects of planting under `@Create a Grove - Steps - What Arrived` before running the plant.
 
 For a repository link or a request to develop the source itself, settle where the work should land. A new application starts with no `origin`. To send work back to the same repository, follow the clone path below and finish there. For a new application, go straight to planning it.
 
@@ -102,7 +102,7 @@ Once planted, replace the source's `@Promise Facet` with the draft under the new
 
 Write the README in the new folder under `@Readme - Grove - Write It`. `@Commit a Writeset` all of it in the new `@Grove`, through `pycli -C <new grove>`.
 
-Where `concepts` in the report is not `ok`, its `reason` says what is left to do for the new `@Grove`, and how.
+Where `install_what_arrived` in the report is not `ok`, its `reason` says what is left to do for the new `@Grove`, and how.
 
 ### Finish in the New Application
 
@@ -116,7 +116,7 @@ If they wanted just the plant or setup has to pause, give an `@AI Chat - Hand Of
 
 `@The User` knows which folder to open in its own editor window, where their work will land and how to start or resume there. A clone keeps its application, repository and work in progress. `@The Publisher` can tell the working window from the serving copy, whose channel and commit are unchanged.
 
-A new `@Grove` starts from the commit its source holds. Its `README.md` says what `@The User` wants it for in words they would keep. Check what any address from `concepts` actually opens before describing it. The owner knows what they can do next and what, if anything, remains to set up.
+A new `@Grove` starts from the commit its source holds. Its `README.md` says what `@The User` wants it for in words they would keep. Check what any address from `install_what_arrived` actually opens before describing it. The owner knows what they can do next and what, if anything, remains to set up.
 
 ---
 
