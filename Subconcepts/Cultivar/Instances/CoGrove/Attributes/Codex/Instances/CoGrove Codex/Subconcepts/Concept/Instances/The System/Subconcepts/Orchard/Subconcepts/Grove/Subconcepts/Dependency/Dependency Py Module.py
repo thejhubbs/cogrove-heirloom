@@ -236,7 +236,8 @@ def _connected() -> None:
 	]
 	if problems:
 		raise DependencyError(
-			f"{' | '.join(problems)}. For a request from an earlier release, see `@Dependency - Moving Earlier Declarations`."
+			f"{' | '.join(problems)}. If this came with an update, its steps are under \"Action needed\" "
+			"in the summary of each `@Landing` that arrived."
 		)
 
 

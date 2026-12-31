@@ -58,6 +58,10 @@ For a step that fails again, make one last attempt only if `reason` suggests a t
 
 On both `unfinished` and `synced`, address each issue the sync left unresolved.
 
+#### landings
+
+Follow `@Install What Arrived - What Is Left Is Said - What the Author Asks For` for each entry.
+
 #### findings
 
 Follow the remedy in each finding as `@Install a Grove Skill` does. Tell `@The User` which parts need their attention.

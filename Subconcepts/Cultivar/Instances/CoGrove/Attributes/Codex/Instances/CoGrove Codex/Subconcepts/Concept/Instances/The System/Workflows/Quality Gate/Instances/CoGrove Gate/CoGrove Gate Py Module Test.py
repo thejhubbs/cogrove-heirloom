@@ -102,19 +102,26 @@ def test_an_application_link_leaves_each_cultivars_uses_with_that_cultivar(tmp_p
 
 def test_only_the_cultivar_promise_facet_declares_its_peers(tmp_path: Path) -> None:
 	records = _store(tmp_path)
+	text = (
+		"---\n\n## Introduces CoGrove Dependencies\n\n"
+		"`@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`\n\n### Cultivars\n\n#### `@CoGrove`\n"
+	)
 	for name, parent, kind, facet in [
 		("Other", "Book", "instance", "promise_facet"),
 		("Tool", "Cultivar", "subconcept", "promise_facet"),
 		("Base Digest", "Cultivar", "instance", "digest"),
 	]:
 		records.append({
-			**_file(tmp_path, cultivar="Base", name=f"{name}.mdai", text=f"# {name}\n\n---\n\n## Uses\n", facet=facet),
+			**_file(tmp_path, cultivar="Base", name=f"{name}.mdai", text=f"# {name}\n\n{text}", facet=facet),
 			"parent_concept": parent,
 			"concept_kind": kind,
 		})
 	with heading_hook_py_module.one_scan(system_probe_records=records):
 		declared, problems = cogrove_py_module.declared_peers()
-	assert not problems
+	misplaced = "Answer Introduces CoGrove Dependencies on the Cultivar's Promise Facet"
+	assert {(Path(path).name, line, why) for path, line, why in problems} == {
+		("Other.mdai", 5, misplaced), ("Tool.mdai", 5, misplaced), ("Base Digest.mdai", 5, misplaced),
+	}
 	assert declared == {"Base": {"Store", "CoGrove"}, "App": {"Base", "CoGrove"}, "CoGrove": set(), "Store": set()}
 
 

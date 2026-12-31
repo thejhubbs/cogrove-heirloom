@@ -46,7 +46,7 @@ Both `brought_in` and `unfinished` report the work of `@Install What Arrived`. C
 
 On `unfinished`, the changes are already in place and `reason` lists the remaining steps. Retry a failed step if the error looks temporary, such as an unreachable package index. Each step on hold needs your judgment. If `@The User` would lose anything by proceeding, ask them to decide too.
 
-Resolve each entry in `findings` as described in `@Install a Grove Skill`.
+Follow `@Install What Arrived - What Is Left Is Said - What the Author Asks For`. Resolve each entry in `findings` as described in `@Install a Grove Skill`.
 
 Review the files in `left_changed`. Use `@Commit a Writeset` for changes the installation made from committed declarations. A lockfile that disagrees with the declarations needs an author under `@Install Dependencies - Choosing Versions`.
 

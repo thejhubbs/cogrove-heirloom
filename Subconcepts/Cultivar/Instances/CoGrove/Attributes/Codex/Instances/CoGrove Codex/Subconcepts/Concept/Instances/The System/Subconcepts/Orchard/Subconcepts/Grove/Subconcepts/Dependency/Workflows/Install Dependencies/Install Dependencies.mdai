@@ -28,9 +28,7 @@ Read every need under `@Dependency - Provides a Heading Hook - Manages Dependenc
 
 Check every shared file again after preparing the packages and waiting under `@Dependency - While Packages Are in Use`. In an author’s `@Grove`, stop if a repair would replace a saved or staged change. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
 
-An update can leave a file addressed to a `@Heading Hook` that is gone. Stop and name the file, since nothing says what its request was for. An exclusion lost this way could put a private path back into history. `@Dependency - Moving Earlier Declarations` says where each request goes.
-
-Where a file still sits in an `Attributes/Dependency/Instances/` folder or a `Grove Dependency Instance.mdai` remains, stop and name each file. Move each requirement to the file that needs it and declare the peers under `@CoGrove - Provides a Heading Hook - Introduces CoGrove Dependencies`. Remove the emptied files and rerun `@Install What Arrived`.
+An update can leave a file addressed to a `@Heading Hook` that is gone. Stop and name the file, since nothing says what its request was for. An exclusion lost this way could put a private path back into history. The summary of the `@Landing` that retired the hook says where each request goes.
 
 ---
 

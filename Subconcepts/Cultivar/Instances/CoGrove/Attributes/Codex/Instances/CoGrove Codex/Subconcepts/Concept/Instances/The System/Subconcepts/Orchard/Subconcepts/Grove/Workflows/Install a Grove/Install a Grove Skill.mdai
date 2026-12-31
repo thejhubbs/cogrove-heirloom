@@ -46,7 +46,7 @@ Find `Py CLI.mdai` in `git ls-tree -r --name-only HEAD`. From the `@Grove` `@Fol
 
 `@Command - Run` `grove_from_commit install_dependencies_py_script --check`. It works before `pycli` is installed and while an older launcher is on PATH. If `@Git` cannot find a commit, check that it is on PATH and that you are in the cloned `@Grove`. Where Python is too old, `git show HEAD:.python-version` gives the required version. The `@Instance` of the `@Operating System` says how to install the Python that `@Py Language - Introduces MachineAI Dependencies` asks for.
 
-If an earlier heading remains in a setting, follow `@Dependency - Moving Earlier Declarations`. Before changing the `@Machine`, verify that the finding holds where the work will run. If a check is inconclusive, leave the affected setting alone and tell `@The User` which read-only check would settle it.
+Before changing the `@Machine`, verify that the finding holds where the work will run. If a check is inconclusive, leave the affected setting alone and tell `@The User` which read-only check would settle it.
 
 ---
 

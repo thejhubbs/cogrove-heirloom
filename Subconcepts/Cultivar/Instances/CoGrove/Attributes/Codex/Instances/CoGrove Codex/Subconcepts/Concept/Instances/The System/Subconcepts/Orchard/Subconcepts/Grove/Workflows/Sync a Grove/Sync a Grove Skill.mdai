@@ -126,7 +126,7 @@ For each file on both lists, verify that the old path is gone and the new file c
 
 Even after a clean merge, check `@Sync a Grove Standard - The Application` against the files the `@Grove` held before the merge. Use `@Commit a Writeset` for any corrections.
 
-Read the summary of each incoming `@Landing` as described in `@Version Control - From a Terminal`. If a summary says "Action needed:", explain the required steps to `@The User` and complete them together.
+Follow `@Install What Arrived - What Is Left Is Said - What the Author Asks For` for each entry in `landings`.
 
 When the merge concludes, `@Sync a Grove Py Script` runs `@Install What Arrived` in the folder of the `@Grove`. On `unfinished`, `reason` lists each remaining step with its `@Command - Line`. Resolve each item in `findings` as described in `@Install a Grove Skill`.
 

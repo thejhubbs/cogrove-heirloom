@@ -13,22 +13,6 @@ import py_lib_py_module
 import version_control_py_module
 
 
-def _refuse_unmoved_files(root: Path) -> None:
-	# A sync can run this installer before the reader sees the update notes.
-	# Look for surviving files by location alone, including untracked ones.
-	cultivars = root / py_bootstrap.CULTIVAR_INSTANCES
-	old = list(cultivars.glob("*/Attributes/Dependency/Instances/*/*.mdai"))
-	old.extend(cultivars.glob("*/Attributes/Codex/Instances/*/Subconcepts/Concept/Instances/The System/"
-		"Subconcepts/Orchard/Subconcepts/Grove/Subconcepts/*/**/Grove Dependency Instance.mdai"))
-	if old:
-		raise DependencyError(
-			"Move the declarations in " + ", ".join(sorted(path.relative_to(root).as_posix() for path in old))
-			+ ". Put packages under Introduces Py Dependencies or Introduces Ts Dependencies and ignore lines under Version Control in "
-			"Introduces MachineAI Dependencies on shared files. Declare peers in Introduces CoGrove Dependencies. "
-			"Remove the emptied files and run pycli install_what_arrived_py_script again. Nothing has been written."
-		)
-
-
 def _said(exc: Exception) -> str:
 	return str(exc) or type(exc).__name__
 
@@ -79,7 +63,6 @@ def _install(source: py_lib_py_module.CommittedFiles, *, folder: Path) -> list[s
 
 def install(root: Path | None = None) -> dict:
 	root = _root(root)
-	_refuse_unmoved_files(root)
 	with _temporary_folder(root) as folder:
 		try:
 			return {"changed": _install(py_lib_py_module.CommittedFiles(root=root), folder=folder)}
@@ -126,7 +109,6 @@ def resolve(root: Path | None = None, *, packages: str) -> dict:
 	root = _root(root)
 	if _in_heirloom(root):
 		raise DependencyError("Resolve in the author’s `@Grove`. An `@Heirloom` takes the committed versions.")
-	_refuse_unmoved_files(root)
 	source = py_lib_py_module.CommittedFiles(root=root)
 	with heading_hook_py_module.one_scan(shared_files=_saved_shared_files(root)), _temporary_folder(root) as folder:
 		requests, providers, *found = dependency_py_module.needs(source)

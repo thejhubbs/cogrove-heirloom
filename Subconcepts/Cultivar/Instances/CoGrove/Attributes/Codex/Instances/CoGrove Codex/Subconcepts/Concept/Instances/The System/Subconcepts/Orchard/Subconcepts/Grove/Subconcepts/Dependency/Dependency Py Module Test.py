@@ -250,7 +250,7 @@ def test_a_request_nobody_collects_stops_an_install_before_it_writes(test_grove:
 	artifact_history_py_module.commit_paths([private.relative_to(test_grove).as_posix()], message="Keep the diary private")
 	check = dependency.inspect()["checks"][0]
 	assert (check["name"], check["status"]) == ("dependency declarations", "fail")
-	for said in (f"Diary.mdai:5: {hook} names no `@Heading Hook`", "`@Dependency - Moving Earlier Declarations`"):
+	for said in (f"Diary.mdai:5: {hook} names no `@Heading Hook`", 'under "Action needed" in the summary of each `@Landing`'):
 		assert said in check["detail"]
 	with pytest.raises(dependency.DependencyError, match="Diary.mdai:5.*written nothing"):
 		installer.install()

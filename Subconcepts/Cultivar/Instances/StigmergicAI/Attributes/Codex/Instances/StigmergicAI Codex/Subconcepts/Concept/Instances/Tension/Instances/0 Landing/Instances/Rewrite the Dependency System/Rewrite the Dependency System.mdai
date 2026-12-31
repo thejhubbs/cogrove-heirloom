@@ -198,3 +198,11 @@ An owner who leaves `@GroveCron` off has answered the warning about schedules wa
 ## What to try at a `@Landing`
 
 For `@0 Landing`, repeat the combined failures under `@How Far Does a Broken Dependency Reach`. Have two files ask for npm and break one minimum. The reader should see the faulty file and the missing Caddy. After the repair, verify the higher minimum and both declaring paths.
+
+---
+
+## What the `@Landing` asks of each `@Grove`
+
+`@Make a Landing Skill - The Steps - Land It - The Title and the Summary` puts such steps at the end of the summary. This is the draft.
+
+Action needed: The installer stops before it writes anything and names each file that still asks in an earlier form. Most are private settings, such as a harness or a connector source. Keep each request on its file, under the heading and first line that `@Dependency - Declaring a Requirement` shows. Commands and IDE Extensions go to MachineAI, Python Packages to Py, Npm Packages to Ts and Connectors to AIC. In a Cultivar of your own, the lines of Keeps Files Out of Version Control go to MachineAI under Version Control, the peers under Uses go to CoGrove under Cultivars, and Checks Its Requirements becomes `needs(source)` on the Py Module of the Cultivar. Delete a private file named for an operating system, such as Mac OS Artifact. Commit what you changed and run `pycli install_what_arrived_py_script`. A copy from before #24 also reports `check_a_grove_py_script` as unknown, and the same command finishes that update. A copy still on v0.2 does this in place of the step in #12. It also moves what its own files under Attributes/Dependency/Instances ask for, since nothing names those. The shared `pycli` launcher has changed too. The older one keeps working, and `pycli install_dependencies_py_script --check` gives the line that refreshes it once per machine.

@@ -3,7 +3,6 @@ from pathlib import Path
 import concept_reference_py_module
 import dependency_py_module
 import grove_branch_py_module
-from mdai_file_py_module import MdaiFile
 import py_lib_py_module
 import remote_repository_py_module
 import version_control_py_module
@@ -29,9 +28,6 @@ def declared_peers() -> tuple[dict[str, set[str]], list[tuple[str, int, str]]]:
 	facets, problems = dependency_py_module.cultivar_answers(_PEERS)
 	declared = {facet["cultivar"]: set() for facet, _ in facets}
 	for facet, answer in facets:
-		unmoved = MdaiFile.from_text(facet["text"]).get_mdai_heading("Uses", required=False)
-		if unmoved:
-			problems.append((facet["path"], unmoved.line, "Move Uses to Introduces CoGrove Dependencies under Cultivars"))
 		if answer is None:
 			continue
 		try:

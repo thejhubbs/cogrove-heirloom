@@ -91,23 +91,6 @@ def test_a_missing_program_does_not_stop_an_install(library: Path, python_in_ste
 	assert ".gitignore" in installer.install(library)["changed"]
 
 
-# But an update arrives while a file of an earlier kind still holds a package and an exclusion.
-def test_an_update_stops_before_losing_a_request(tmp_path: Path) -> None:
-	earlier = tmp_path / "Subconcepts/Cultivar/Instances/Extra/Attributes/Dependency/Instances/Extra Dependency/Extra Dependency.mdai"
-	earlier.parent.mkdir(parents=True)
-	earlier.write_text("# Extra Dependency\n\n---\n\n## Python Packages\n\n### croniter\n\n---\n\n## Git Ignore\n\n```\n.secret\n```\n")
-	ignored = tmp_path / ".gitignore"
-	ignored.write_text(".secret\n")
-	environment = tmp_path / ".venv/held"
-	environment.parent.mkdir()
-	environment.touch()
-	with pytest.raises(DependencyError) as raised:
-		installer.install(tmp_path)
-	for said in (earlier.relative_to(tmp_path).as_posix(), "Introduces Py Dependencies", "Introduces MachineAI Dependencies"):
-		assert said in str(raised.value)
-	assert ignored.read_text() == ".secret\n" and environment.exists()
-
-
 # But an author is still working on one of the two ignore files.
 def test_an_install_protects_a_draft_then_writes_both_ignore_files(library: Path, python_in_step) -> None:
 	_ask(library, file="Reader", ignore=[".env", "drafts/"], searchable=["drafts/"])

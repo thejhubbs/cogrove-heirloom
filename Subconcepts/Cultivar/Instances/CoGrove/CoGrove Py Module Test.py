@@ -43,14 +43,6 @@ def test_a_broken_list_names_the_bakery(bakery, listing):
 	assert problems and problems[0][0] == _SHOP
 
 
-def test_an_unmoved_declaration_gives_its_owner_the_next_step(bakery):
-	bakery[_SHOP] = b"# Bakery\n\n---\n\n## Uses\n\n### `@Mill`\n"
-	with heading_hook_py_module.one_scan(shared_files=bakery, include_artifacts=False):
-		_, problems = cogrove_py_module.declared_peers()
-	assert problems[0][:2] == (_SHOP, 5)
-	assert "Move Uses" in problems[0][2]
-
-
 # ---------------------------------------------------------------------------
 # Private Unit Tests
 # ---------------------------------------------------------------------------
