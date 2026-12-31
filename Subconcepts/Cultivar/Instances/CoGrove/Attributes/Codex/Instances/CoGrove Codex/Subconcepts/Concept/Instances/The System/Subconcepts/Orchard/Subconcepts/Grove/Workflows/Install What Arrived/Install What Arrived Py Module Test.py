@@ -145,6 +145,18 @@ def test_a_section_on_the_promise_facet_offers_work_but_a_mention_does_not(test_
 	assert "Bakery Counter" not in installers
 
 
+def test_each_update_names_the_artifacts_a_grove_lacks(bakery: _Grove, test_grove: Path) -> None:
+	template = f"{_BAKERY}/Bread List/Bread List File Template.mdai"
+	path = test_grove / template
+	path.parent.mkdir(parents=True)
+	path.write_text(
+		"# Bread List File Template\n\n---\n\n## Format\n\n```\n# Bread List Artifact\n\n---\n```\n", encoding="utf-8"
+	)
+	version_control_py_module.commit_paths([template], message="Keep a list of breads")
+	wanted = install_what_arrived_py_module.install_what_arrived()["artifacts_wanted"]
+	assert f"{_BAKERY}/Bread List/Artifacts/Bread List Artifact/Bread List Artifact.mdai" in wanted
+
+
 def test_a_concept_that_raises_holds_up_no_other(monkeypatch: pytest.MonkeyPatch) -> None:
 	done = install_what_arrived_py_module.step("shelf", command_line="pycli stock", state="done")
 

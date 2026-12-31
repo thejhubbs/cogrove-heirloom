@@ -5,7 +5,6 @@ import py_bootstrap
 
 import dependency_py_module
 import heading_hook_py_module
-import orchard_py_module
 import py_cli_py_module
 import py_lib_py_module
 import stub_artifacts_py_module
@@ -87,10 +86,10 @@ def install_concepts() -> list[dict]:
 
 def _artifacts_wanted(root: Path) -> dict:
 	# Read from the templates that arrived. A template the reader turns back
-	# is the gate's to report, and costs the sync nothing else.
+	# is the gate's to report, and the rest of the report stands.
 	try:
 		named = stub_artifacts_py_module.named_artifacts(root=root)
-	except Exception as exc:  # noqa: BLE001 - reported, and the rest of the report stands
+	except Exception as exc:  # noqa: BLE001 - reported
 		return {"artifacts_wanted": [], "artifacts_error": f"{type(exc).__name__}: {exc}"}
 	return {"artifacts_wanted": [rel for rel in named if not (root / rel).is_file()]}
 
@@ -136,10 +135,7 @@ def install_what_arrived(*, root: Path | None = None) -> dict:
 	}
 	if not report["ok"]:
 		report["reason"] += f". After clearing the cause, retry `pycli {_PY_SCRIPT}` so this commit chooses the steps."
-	orchard = orchard_py_module.orchard_of(root)
-	if orchard is not None and root == orchard_py_module.heirloom_folder(orchard):
-		report.update(_artifacts_wanted(root))
-	return report
+	return {**report, **_artifacts_wanted(root)}
 
 
 def verdict(steps: list[dict]) -> dict:

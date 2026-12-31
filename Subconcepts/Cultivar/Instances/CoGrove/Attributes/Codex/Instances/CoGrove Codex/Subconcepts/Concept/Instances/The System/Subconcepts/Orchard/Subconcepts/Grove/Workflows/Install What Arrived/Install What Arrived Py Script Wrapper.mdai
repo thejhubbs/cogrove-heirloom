@@ -33,4 +33,4 @@ JSON, with exit 0 even where a step is left. `ok` is whether none is. `steps` li
 
 Without options it also carries `install_dependencies` and `check`, or null where the step could give no usable report. Read `check.ok` to see whether the requirements are met. `findings` gives each warning and failure from `@Dependency - Inspection`. When the steps finish and a required extension is missing, the top-level `ok` is true and `check.ok` is false. An incomplete inspection fails the step.
 
-In the `@Heirloom`, the full installation also returns `artifacts_wanted` under `@Sync Heirloom - What Arrived - Artifacts Wanted`. If reading the templates fails, the list is empty and `artifacts_error` gives the reason.
+The full installation also returns `artifacts_wanted`, the `@Grove - Path` of each `@Artifact` that `@Stub Artifacts - The List Is Read` names and this `@Grove` lacks. If reading the templates fails, the list is empty and `artifacts_error` gives the reason.
