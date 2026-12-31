@@ -83,8 +83,10 @@ def test_a_refusal_from_pip_names_both_files(tmp_path: Path, pip: list[list[str]
 	)
 	with pytest.raises(dependency_py_module.DependencyError) as raised:
 		_chosen(tmp_path)
-	for said in ("No matching distribution", "Pillow>=9 (Desk.mdai)", "pillow<9 (Press.mdai)"):
-		assert said in str(raised.value)
+	said = str(raised.value)
+	assert "Pillow>=9 (Desk.mdai)" in said and "pillow<9 (Press.mdai)" in said
+	# A report that cuts a long reason keeps its end.
+	assert said.endswith("No matching distribution")
 
 
 # The press needs a newer Python, and two tools each read the minimum from a file of their own.

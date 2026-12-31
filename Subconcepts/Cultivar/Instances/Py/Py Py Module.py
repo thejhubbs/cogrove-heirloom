@@ -292,8 +292,8 @@ def _pip_failed(result: subprocess.CompletedProcess[str], *, declarations: list[
 	detail = ((result.stdout or "") + "\n" + (result.stderr or "")).strip()
 	if len(detail) > 8000:
 		detail = detail[-8000:]
-	who = _describe_declarations(declarations)
-	return f"pip install failed.\n{detail}\nDeclared by: {who}"
+	# What pip says ends with the cause, so nothing stands after it.
+	return f"pip install failed. Required here: {_describe_declarations(declarations)}\n{detail}"
 
 
 def _distribution_versions(python: Path) -> dict[str, str]:
