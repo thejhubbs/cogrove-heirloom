@@ -86,6 +86,7 @@ def test_a_restart_follows_the_root_when_both_copies_have_one_name(served: _Serv
 	served.unit, served.running = _UNIT, False
 	step = served.install()["grovehost_program"]
 	assert served.ran == [_SYNC, f"{_RESTART} --primary-grove Subconcepts/Grove/Instances/Heirloom Grove"]
+	assert served.ran_in == [served.heirloom, served.heirloom]
 	assert '--primary-grove "Subconcepts/Grove/Instances/Heirloom Grove"' in step["command_line"]
 
 

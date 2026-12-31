@@ -4,6 +4,30 @@
 
 ---
 
+## Overview
+
+### Researched Status
+
+Confirmed. Each case below names the commit or the copy it was tried in.
+
+### Understanding Status
+
+Who asks, who supplies and who checks is settled. When a requirement applies (CAG-03 and CAG-04) and how an interrupted update gets finished (CAG-07) are still open.
+
+### Plan Status
+
+Carried out, apart from the question for `@The User` under What may a plain install write.
+
+### Work Status
+
+Ready for review.
+
+### Status Holds Until
+
+Another `@Agent` has reviewed the work and `@The User` has answered that question. The last section of this card then goes into the summary of the `@Landing`.
+
+---
+
 ## The Missing `@Promise`
 
 **Every `@Dependency` belongs to a `@Cultivar`.** As `@The User` put it, there is no separate class of “Grove Dependencies”. A `@Grove` needs what its `@Cultivar`s need.
@@ -23,7 +47,7 @@ Even `@Grove` itself, which requests a spell checker and excludes `.cache/` from
 3. The provider gives one list of what it keeps working. An inspection checks each entry. An install goes through the same list and prepares every repair before it applies the first. A bad read stops the install before anything is written. A failed check leaves independent checks available.
 4. `pycli install_dependencies_py_script --check` gives the report without installing anything. The same call without options installs the committed choices and returns a new report under `check`. A warning stays a warning. A failed check makes `check.ok` false even when the install itself finished.
 
-In a disposable copy we added a printing provider and a calendar that asked it for Town Sans. The new check appeared alongside the existing twelve, reported the missing font and passed after the provider wrote a simulated font list. The second install added nothing. Only the two new `@Cultivar`s supplied code or declarations. `@Dependency Py Module Test` keeps a small version of the trial.
+In a disposable copy we added a printing provider and a calendar that asked it for Town Sans. The new check appeared beside the existing ones, reported the missing font and passed after the provider wrote a simulated font list. The second install added nothing. Only the two new `@Cultivar`s supplied code or declarations. `@Dependency Py Module Test` keeps a small version of the trial.
 
 ---
 
@@ -52,6 +76,14 @@ At `133acd88` each provider answered for its own requirements and every check ra
 
 To try it, commit a higher minimum for `node` in `@Ts Language` and inspect. `node version file` names `.nvmrc`. Then misspell the hook under any Introduces heading and commit that. `dependency declarations` gives the file and the line.
 
+### After each job had one owner
+
+A second pass over the same question looked at the code around the providers. Programs imported the whole installer just to keep the packages still while they ran. The words that start `pycli` were written out wherever something had to start it. Part of each exchange with a remote sat in `@Git`, and the script behind `@CoGrove IDE Extension` had its own way to install an extension. Some modules imported one another in a circle.
+
+`@Dependency` now keeps the packages still, `@Py CLI` starts every call, `@Remote Repository` carries out every exchange with a remote and `@IDE Extension Management` installs every extension. `@Py Linter` reports each circle of imports under `@Executable Module - Dependency Direction`.
+
+To try it, import `@Install Dependencies Py Module` inside a function of `@Dependency Py Module`, commit that in a `@Trial Work Grove` and run the fast `@Quality Gate`. `dependency-direction` names each file in the circle.
+
 ### Related work
 
 - `@What a Grove Can Carry Directly`. The same Python and npm requests reached their providers from an application, its `@Grove Charter` and a file in a `@Cultivar`.
@@ -69,27 +101,9 @@ In a disposable copy, removing `*.db` and `.env` from `.gitignore` and one searc
 
 ---
 
-## Who answers for the checks
+## Where a check belongs
 
-### `@Py`
-
-`python venv` asks whether the machine's Python can create an environment. `venv` checks this copy's environment, committed packages and local launcher. `launcher` checks the `@Py CLI` installation shared across the machine. Repairing one launcher leaves the other to check.
-
-### `@Ts`
-
-`node modules` compares installed packages with the npm declarations, manifest and lock. `@Ts Language` supplies the minimum versions of Node and npm. `@Ts Module - Resolver` describes the path map the installer seeds.
-
-### `@MachineAI`
-
-`ignore files` belongs to `@Version Control`. `commands` checks the programs on this machine against the versions requested. `@Operating System` knows what installs them. `ide extensions` belongs to `@IDE Extension Management`, which can ask the editor what is actually installed.
-
-### `@AIC`
-
-`connectors` belongs to `@Coding Agent Harness Connector`. A `@DaySteward Connector Source` names the service. The harness chosen for unattended work reports whether it is connected.
-
-### `@CoGrove` working with `@MachineAI`
-
-`git`, `git identity` and `forge sign-in` test the boundary. `@Version Control Repository` and `@Forge Authentication` establish the facts. `@Grove Version Control` and `@Remote Repository` know when they matter. A commit needs an author. Direct work needs the right branch. A remote `@Landing` needs sign-in.
+Each `@Cultivar` says under its own Manages Dependencies what it checks and repairs. `git`, `git identity` and `forge sign-in` test the boundary between `@CoGrove` and `@MachineAI`. `@Version Control Repository` and `@Forge Authentication` establish the facts. `@Grove Version Control` and `@Remote Repository` know when they matter. A commit needs an author. Direct work needs the right branch. A remote `@Landing` needs sign-in.
 
 `@CoGrove` supplies its own requirements as a peer. The code that gathers everyone’s answers needs no knowledge of branch names.
 
@@ -105,7 +119,7 @@ At `1771b23d` the old command had twelve checks. With `b8f46a5f`, the same twelv
 
 `@Plant a Work Grove` and `@Sync Heirloom` call `@Install What Arrived` without options in the updated folder. An earlier caller choosing steps for a newer target could ask for a retired command. A newer caller choosing steps for an earlier target could ask for an unknown option.
 
-We paired the two commits in both directions, using real inspections and stand-ins for changing packages and services. The target chose its own command. All twelve results came back even after the package step failed and the later steps were held. Planting keeps the `check_a_grove` summary.
+We paired the two commits in both directions, using real inspections and stand-ins for changing packages and services. The target chose its own command. All twelve results came back even after the package step failed and the later steps were held. Planting reports the same `findings` as every other caller.
 
 ### Read both verdicts
 
@@ -177,6 +191,16 @@ Only a Mac needs `terminal-notifier`. `@Operating System Notification` is what u
 
 ## What still needs investigation
 
+### What may a plain install write?
+
+`pycli install_dependencies_py_script` without options takes the committed choices. It also writes the files that follow from the requests and belong in shared history, such as `.gitignore` and `.nvmrc`. A `@Landing`, a planting and each update therefore look for files the install left behind, and an `@Heirloom` needs an exception.
+
+If only `--resolve` wrote them, that search and the exception could go, and an author would commit the request together with the file. After a merge whose combined minimum differs from both sides, an install would stop and name the command. Today it writes the file. The choice is `@The User`'s.
+
+### Two names kept for a running listener
+
+A web listener started before this `@Landing` still starts its servers by the first line of `pycli_launcher.py` and its option `--from-clone`. Once a `@Release` has passed and no such listener can be running, both can say what they do.
+
 ### CAG-03 and CAG-04 · When does a requirement apply?
 
 Following the refusal through `@User Profile - Declined Warnings` led us to separate preparing an agent from checking requirements. `@Prepare an Agent` reads Autoload, the orchard and the harness. A failed reading leaves the others available. `@Grove Access` belongs to `@AI Risk Acceptance`. Harness detection and `@User Profile` came out of `Check a Grove` in `9931e584`. A connector required by the work still earns a check.
@@ -205,4 +229,4 @@ For `@0 Landing`, repeat the combined failures under `@How Far Does a Broken Dep
 
 `@Make a Landing Skill - The Steps - Land It - The Title and the Summary` puts such steps at the end of the summary. This is the draft.
 
-Action needed: The installer stops before it writes anything and names each file that still asks in an earlier form. Most are private settings, such as a harness or a connector source. Keep each request on its file, under the heading and first line that `@Dependency - Declaring a Requirement` shows. Commands and IDE Extensions go to MachineAI, Python Packages to Py, Npm Packages to Ts and Connectors to AIC. In a Cultivar of your own, the lines of Keeps Files Out of Version Control go to MachineAI under Version Control, the peers under Uses go to CoGrove under Cultivars, and Checks Its Requirements becomes `needs(source)` on the Py Module of the Cultivar. Delete a private file named for an operating system, such as Mac OS Artifact. Commit what you changed and run `pycli install_what_arrived_py_script`. A copy from before #24 also reports `check_a_grove_py_script` as unknown, and the same command finishes that update. A copy still on v0.2 does this in place of the step in #12. It also moves what its own files under Attributes/Dependency/Instances ask for, since nothing names those. The shared `pycli` launcher has changed too. The older one keeps working, and `pycli install_dependencies_py_script --check` gives the line that refreshes it once per machine.
+Action needed: The installer stops before it writes anything and names each file that still asks in an earlier form. Most are private settings, such as a harness or a connector source. Keep each request on its file, under the heading and first line that `@Dependency - Declaring a Requirement` shows. Commands and IDE Extensions go to MachineAI, Python Packages to Py, Npm Packages to Ts and Connectors to AIC. In a Cultivar of your own, the lines of Keeps Files Out of Version Control go to MachineAI under Version Control, the peers under Uses go to CoGrove under Cultivars, and Checks Its Requirements becomes `needs(source)` on the Py Module of the Cultivar. The installer says nothing about peers left under Uses, and the Quality Gate names them. Delete a private file named for an operating system, such as Mac OS Artifact. Commit what you changed and run `pycli install_what_arrived_py_script`. A copy from before #24 also reports `check_a_grove_py_script` as unknown, and the same command finishes that update. A copy still on v0.2 does this in place of the step in #12. Nothing names its own files under Attributes/Dependency/Instances, so it moves what they ask for before it commits anything else. Until their ignore lines have moved, a private file can show up as new and be committed by mistake. The files of a Cultivar that copy had removed come back as conflicts and can be removed again. The shared `pycli` launcher has changed too. The older one keeps working, and `pycli install_dependencies_py_script --check` gives the line that refreshes it once per machine. An editor that still lists local.mdai-ide holds an early copy of the CoGrove extension beside the current one, and the early one can be uninstalled there.

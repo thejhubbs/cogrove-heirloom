@@ -12,7 +12,7 @@ Reproduced at `ce8cc7c1`. Repeated after the provider move in `1771b23d` and thr
 
 ### Understanding Status
 
-Each program needs all its declarations. An unreadable npm minimum rules out an npm verdict. It leaves Caddy available to check. Only npm verification needs the Node and npm minimums. Only Python verification needs the Python declarations.
+Each program needs all its declarations. An unreadable npm minimum rules out an npm verdict. It leaves Caddy available to check. `node modules` needs the minimums of Node and npm, `node version file` that of Node and `python version files` that of Python. Only `venv` needs the Python packages.
 
 ### Plan Status
 
@@ -80,7 +80,7 @@ These counts measure which checks could start. The trial skipped the bodies of t
 
 ### After the first repair
 
-At `969e8589`, `@Version Control` had its own read of the earlier exclusion hook. The installer asks for both reads in the same scan and reports errors from either before writing. Callers checking packages or commands ask only for Depends On. `@MachineAI Gate` runs even when no package check can start.
+At `969e8589`, `@Version Control` had its own read of the earlier exclusion hook. The installer asked for both reads in the same scan and reported errors from either before writing. Callers checking packages or commands asked only for Depends On. `@MachineAI Gate` ran even when no package check could start.
 
 | Trial | Package verifications reached | Gate checks reached | Schedule reading reached |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ The repeat kept the package verifications and the new ignore check real. It coun
 
 At `e5d634a0`, `@Ts Language` asked for TypeScript, Node and npm under one Depends On. Changing the TypeScript range to `wrong` stopped all eight shared command lookups. The name `type script` also stopped the connector and editor checks.
 
-At `0581196f`, the former `requirements_in` reader recognizes the H3 before reading the names and values below it. The command check asks for Commands. `@Readme` asks for Commands and IDE Extensions together. The installer still asks for all kinds. The declarations and their hook stayed in place.
+At `0581196f`, the former `requirements_in` reader recognized the H3 before reading the names and values below it. The command check asked for Commands, `@Readme` for Commands and IDE Extensions together and the installer for all kinds. The declarations and their hook stayed in place.
 
 ### The real checks in a disposable copy
 
@@ -114,7 +114,7 @@ Hide Caddy and vary one line at a time in `@Ts Language`. The copy has only shar
 | npm minimum `wrong` | 0 | No | Blocked | Bad minimum |
 | H3 `Nmp Packages` | 0 | No | Blocked | Unknown kind |
 
-The first two TypeScript errors still kept `@GroveCron Status` from reaching the schedules. A misspelled H3 leaves more in doubt. For example, treating `Commnds` as an empty group could give the machine a pass without checking the commands in it.
+The first two TypeScript errors still kept `@GroveCron Status` from reaching the schedules. A misspelled H3 leaves more in doubt. For example, treating `Commnds` as an empty group could give the machine a pass without checking the commands in it. With one section per provider, a misspelled H3 under Introduces Ts Dependencies reaches `node modules` alone. One under Introduces MachineAI Dependencies still reaches every check that reads that section, up to `node modules`.
 
 ### One unreadable minimum
 
