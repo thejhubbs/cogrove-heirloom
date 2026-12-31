@@ -290,11 +290,7 @@ def grovehost_sites(*, orchard: Path, address: str) -> list[dict]:
 def write_grovehost_site_list(*, orchard: Path, groves: list[dict]) -> Path:
 	path = orchard_py_module.heirloom_folder(orchard) / _LIST_FILE
 	text = json.dumps([{"grove": grove["grove"], "address": grove["address"]} for grove in groves], indent="\t") + "\n"
-	path.parent.mkdir(parents=True, exist_ok=True)
-	# Written beside its place, then moved, so no reader finds half of it.
-	new = path.with_name(f"{path.name}.new")
-	new.write_text(text, encoding="utf-8")
-	new.replace(path)
+	py_lib_py_module.write_whole(path, text=text)
 	return path
 
 

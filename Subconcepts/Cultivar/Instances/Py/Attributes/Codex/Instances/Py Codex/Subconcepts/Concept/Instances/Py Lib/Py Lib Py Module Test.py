@@ -215,6 +215,36 @@ def test_a_label_past_any_edge_is_no_hostname_label(label: str) -> None:
 	assert not py_lib_py_module.is_hostname_label(label)
 
 
+# The menu hangs by the door. A guest who is reading it when a new one goes up
+# finishes the old one, and the same menu is not hung twice.
+def test_a_reader_finds_the_earlier_file_or_the_new_one(tmp_path: Path) -> None:
+	menu = tmp_path / "door" / "menu.txt"
+	assert py_lib_py_module.write_whole(menu, text="Bread\n")
+	with menu.open(encoding="utf-8") as guest:
+		assert py_lib_py_module.write_whole(menu, text="Cake\n")
+		assert guest.read() == "Bread\n"
+	assert menu.read_bytes() == b"Cake\n"
+	hung = menu.stat()
+	assert not py_lib_py_module.write_whole(menu, text="Cake\n")
+	assert (menu.stat().st_ino, menu.stat().st_mtime_ns) == (hung.st_ino, hung.st_mtime_ns)
+
+
+# ...But the new menu does not fit the frame, and the old one stays up.
+def test_a_file_that_cannot_be_replaced_stays_as_it_was(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	menu = tmp_path / "menu.txt"
+	py_lib_py_module.write_whole(menu, text="Bread\n")
+
+	def refuse(source: Path, target: Path) -> None:
+		assert source.read_bytes() == b"Cake\n" and target == menu
+		raise PermissionError("busy")
+
+	monkeypatch.setattr(Path, "replace", refuse)
+	with pytest.raises(PermissionError, match="busy"):
+		py_lib_py_module.write_whole(menu, text="Cake\n")
+	assert menu.read_bytes() == b"Bread\n"
+	assert list(tmp_path.iterdir()) == [menu]
+
+
 def test_a_value_lands_only_once_its_file_is_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	stood = tmp_path / "stood.txt"
 	stood.write_bytes(b"what it held, and longer")

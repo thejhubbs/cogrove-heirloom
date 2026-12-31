@@ -62,21 +62,10 @@ def _keys(path: Path) -> list[str]:
 	return [line for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
-def _land(path: Path, *, text: str) -> bool:
-	# Written beside its place, then moved, so no reader finds half of it.
-	if path.is_file() and path.read_bytes() == text.encode("utf-8"):
-		return False
-	path.parent.mkdir(parents=True, exist_ok=True)
-	new = path.with_name(f"{path.name}.new")
-	new.write_text(text, encoding="utf-8")
-	new.replace(path)
-	return True
-
-
 def _land_failed(kind: ServiceKind, *, keys: set[str]) -> None:
 	path = _failed_path(kind)
 	if keys:
-		_land(path, text="".join(f"{key}\n" for key in sorted(keys)))
+		py_lib_py_module.write_whole(path, text="".join(f"{key}\n" for key in sorted(keys)))
 	else:
 		path.unlink(missing_ok=True)
 
@@ -471,7 +460,7 @@ class _Launchd:
 	@classmethod
 	def start(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
 		label = cls.name(kind, key=key)
-		_land(cls._launch_agent_path(label), text=cls._launch_agent(kind, key=key))
+		py_lib_py_module.write_whole(cls._launch_agent_path(label), text=cls._launch_agent(kind, key=key))
 		cls._load(label, act="start", run=run)
 
 	@classmethod
@@ -485,7 +474,7 @@ class _Launchd:
 	@classmethod
 	def restart(cls, kind: ServiceKind, *, key: str, run: _Run) -> None:
 		label = cls.name(kind, key=key)
-		if _land(cls._launch_agent_path(label), text=cls._launch_agent(kind, key=key)) or cls._shown(label, run=run) is None:
+		if py_lib_py_module.write_whole(cls._launch_agent_path(label), text=cls._launch_agent(kind, key=key)) or cls._shown(label, run=run) is None:
 			cls._load(label, act="restart", run=run)
 		else:
 			cls._tell(["kickstart", "-k", f"{cls._domain()}/{label}"], act="restart", label=label, run=run)
@@ -696,7 +685,7 @@ def sync_services(kind: ServiceKind, *, words: dict[Path, Sequence[str]], run: C
 	new: list[str] = []
 	changed: list[str] = []
 	for grove, key in sorted(keys.items(), key=lambda item: _name(item[1])):
-		rewritten = _land(grove / _words_file(kind), text="".join(f"{word}\n" for word in words[grove]))
+		rewritten = py_lib_py_module.write_whole(grove / _words_file(kind), text="".join(f"{word}\n" for word in words[grove]))
 		if rewritten:
 			written.append(_name(key))
 		# A restart starts a service that does not run, and puts one that does on its
@@ -707,7 +696,7 @@ def sync_services(kind: ServiceKind, *, words: dict[Path, Sequence[str]], run: C
 			new.append(key)
 	# What starts each service with the `@Machine` reads the list, so the list is
 	# in place before anything starts.
-	_land(_list_path(kind), text="".join(f"{key}\n" for key in sorted(keys.values())))
+	py_lib_py_module.write_whole(_list_path(kind), text="".join(f"{key}\n" for key in sorted(keys.values())))
 
 	# A service whose words did not change is left as it runs, or as `@The User`
 	# stopped it.

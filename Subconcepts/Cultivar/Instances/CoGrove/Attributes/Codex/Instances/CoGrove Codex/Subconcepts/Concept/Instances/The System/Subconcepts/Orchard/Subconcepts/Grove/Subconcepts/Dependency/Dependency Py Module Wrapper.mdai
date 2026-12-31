@@ -249,7 +249,7 @@ list[str]
 
 ## kept_files
 
-Give the `## Need` for files whose whole text a provider can give. The check names each file under `## stale_files` and the repair replaces those files, each in one step.
+Give the `## Need` for files whose whole text a provider can give. The check names each file under `## stale_files` and the repair replaces those files.
 
 ### Use
 

@@ -190,6 +190,51 @@ str
 
 ---
 
+## write_whole
+
+Write `text` to `path` in one step, so whoever reads the file meanwhile finds the earlier text or the new one and never half of either. A missing `@Folder` is made on the way. Return whether the file changed: one that already holds `text` is left alone.
+
+### Use
+
+```
+write_whole(
+	<path>,
+	text=<text>
+)
+```
+
+### Arguments Table
+
+#### path
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+#### text
+
+##### Description
+
+Written as UTF-8 with its line endings as given.
+
+##### Required
+
+##### Type
+
+str
+
+### Returns
+
+#### Type
+
+bool
+
+---
+
 ## write_closed
 
 Writes `content` to `path` so that only its owner can read or write it (`0o600`), whatever the umask. The file is created at that mode, or set to it before a byte is written, so no value sits in a file another user reads.

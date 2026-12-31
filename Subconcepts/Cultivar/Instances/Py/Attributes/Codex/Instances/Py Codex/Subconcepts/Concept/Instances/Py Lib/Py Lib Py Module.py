@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cached_property
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import py_bootstrap
@@ -60,6 +61,20 @@ def run_main(main: Callable[[], int | None]) -> int:
 
 def grove_path(path: Path) -> str:
 	return path.relative_to(py_bootstrap.GROVE_FOLDER_ROOT).as_posix()
+
+
+def write_whole(path: Path, *, text: str) -> bool:
+	data = text.encode("utf-8")
+	if path.is_file() and path.read_bytes() == data:
+		return False
+	path.parent.mkdir(parents=True, exist_ok=True)
+	# Moved into place once it is finished, so no reader finds half of it. A
+	# folder for each write keeps two writers from sharing one draft.
+	with TemporaryDirectory(dir=path.parent) as folder:
+		new = Path(folder) / path.name
+		new.write_bytes(data)
+		new.replace(path)
+	return True
 
 
 # A file that holds a secret value is its owner's alone.

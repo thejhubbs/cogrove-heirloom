@@ -1,7 +1,6 @@
 import json
 from collections.abc import Iterable
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import py_bootstrap
 import py_lib_py_module
@@ -27,14 +26,5 @@ def tsconfig_paths(paths: Iterable[str]) -> dict[str, str]:
 
 
 def write_tsconfig_paths(root: Path, *, paths: Iterable[str]) -> None:
-	path = root / _PATH_MAP
-	data = tsconfig_paths(paths)[_PATH_MAP].encode("utf-8")
-	if path.is_file() and path.read_bytes() == data:
-		return
-
-	# The editor can read the map during a refresh. Replace it in one step.
-	path.parent.mkdir(parents=True, exist_ok=True)
-	with TemporaryDirectory(dir=path.parent) as folder:
-		ready = Path(folder) / path.name
-		ready.write_bytes(data)
-		ready.replace(path)
+	for name, text in tsconfig_paths(paths).items():
+		py_lib_py_module.write_whole(root / name, text=text)

@@ -1,7 +1,6 @@
 import hashlib
 import importlib
 import json
-import os
 import re
 import sys
 import traceback
@@ -11,7 +10,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from functools import cached_property
 from pathlib import Path, PurePosixPath
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import TemporaryDirectory
 from types import ModuleType
 from typing import Literal
 
@@ -224,17 +223,10 @@ def _results_folder() -> Path:
 
 
 def _write_result(payload: dict) -> None:
-	# Written beside its place and renamed over it, so a reader never sees half of it.
 	folder = _results_folder() / payload["commit"] / (payload["artifact_commit"] or "none")
-	folder.mkdir(parents=True, exist_ok=True)
-	written = NamedTemporaryFile(dir=folder, mode="w", encoding="utf-8", delete=False)
-	try:
-		with written:
-			json.dump(payload, written, indent=2, ensure_ascii=False)
-			written.write("\n")
-		os.replace(written.name, folder / f"{payload['tier']}.json")
-	finally:
-		Path(written.name).unlink(missing_ok=True)
+	py_lib_py_module.write_whole(
+		folder / f"{payload['tier']}.json", text=json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+	)
 
 
 def _checks(instance: _GateInstance, *, tier: str) -> list[Check]:

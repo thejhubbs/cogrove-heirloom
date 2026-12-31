@@ -161,15 +161,10 @@ def stale_files(root: Path, *, expected: dict[str, str]) -> list[str]:
 	return stale
 
 
-def _write_files(root: Path, *, expected: dict[str, str], folder: Path) -> list[str]:
+def _write_files(root: Path, *, expected: dict[str, str]) -> list[str]:
 	stale = stale_files(root, expected=expected)
 	for name in stale:
-		ready = folder / name
-		ready.parent.mkdir(parents=True, exist_ok=True)
-		ready.write_text(expected[name], encoding="utf-8", newline="\n")
-		(root / name).parent.mkdir(parents=True, exist_ok=True)
-		# An editor can read the file meanwhile. Replace it in one step.
-		ready.replace(root / name)
+		py_lib_py_module.write_whole(root / name, text=expected[name])
 	return stale
 
 
@@ -188,7 +183,7 @@ def kept_files(root: Path, *, name: str, expected: Callable[[], dict[str, str]],
 	def prepare(texts: dict[str, str], folder: Path) -> Repair:
 		return Repair(
 			shared=lambda: stale_files(root, expected=texts) if shared else [],
-			apply=lambda _: _write_files(root, expected=texts, folder=folder),
+			apply=lambda _: _write_files(root, expected=texts),
 		)
 
 	return Need(name=name, read=expected, check=check, prepare=prepare)
