@@ -1,4 +1,5 @@
 import asyncio
+import fcntl
 import json
 import sys
 import tempfile
@@ -11,9 +12,11 @@ import pytest
 
 import py_bootstrap
 
+import dependency_py_module
 import grovehost_program_py_module
 import artifact_history_py_module
 import orchard_py_module
+import py_py_module
 import version_control_py_module
 
 
@@ -165,6 +168,29 @@ def test_the_words_of_a_grovehost_program(machine: _Machine) -> None:
 		"grovehost_program_py_service", "--service", "serve_guest_book_py_service",
 		"--arguments", '["--book", "Guest Book"]', "--port", "18100",
 	]
+
+
+# serve
+#
+# The `@Operating System` starts the `@GroveHost Program` of Guest Book...
+
+
+# ...and hears that an install asks for its turn. The install waits until it has stopped.
+def test_an_install_waits_until_the_program_has_stopped(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, installed_packages,
+) -> None:
+	async def install_meanwhile(*, changing: Callable[[], bool], **kwargs) -> None:
+		with (tmp_path / ".cache/packages-changing").open("a") as notice:
+			fcntl.flock(notice, fcntl.LOCK_EX)
+			assert changing()
+		with dependency_py_module.changing_packages(tmp_path):
+			pass
+
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(grovehost_program_py_module, "_listen", install_meanwhile)
+	with pytest.raises(dependency_py_module.DependencyError, match="still in use"):
+		grovehost_program_py_module.serve(service="serve_guest_book_py_service", arguments=[], port=18100)
 
 
 # ---------------------------------------------------------------------------
@@ -378,6 +404,20 @@ async def _across_a_commit(root: Path, *, folder: Path, patch: pytest.MonkeyPatc
 				assert changed == other
 				assert changed[:3] == ["B", "B", after]
 				assert changed[3] != first[3]
+
+				# A commit made while a server starts is for the next request.
+				save("C")
+				chosen = commit()
+				locked_versions = py_py_module.locked_versions
+
+				def commit_meanwhile(commit_read: str) -> dict[str, str]:
+					save("D")
+					commit()
+					return locked_versions(commit_read)
+
+				with patch.context() as during:
+					during.setattr(py_py_module, "locked_versions", commit_meanwhile)
+					assert (await ask())[:3] == ["C", "C", chosen]
 
 				# A working Grove can commit a new choice before installing it.
 				# Saving the old lock over it cannot bring this route back.

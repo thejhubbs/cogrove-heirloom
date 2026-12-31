@@ -1,4 +1,5 @@
 import asyncio
+import fcntl
 import json
 import tempfile
 import threading
@@ -11,6 +12,7 @@ from starlette.testclient import TestClient
 
 import py_bootstrap
 
+import dependency_py_module
 import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import grovehost_site_py_module
@@ -368,6 +370,30 @@ def test_the_heirloom_reads_back_each_grove_and_its_address(machine: _Machine) -
 def test_a_grove_with_no_list_is_refused(machine: _Machine) -> None:
 	with pytest.raises(ValueError, match="holds no list of the `@Grove`s of its `@Orchard`"):
 		grovehost_site_py_module.listed_grovehost_sites(root=machine.heirloom)
+
+
+# serve
+#
+# The `@Operating System` starts the reader of the pages...
+
+
+# ...and hears that an install asks for its turn. The install waits until it has stopped.
+def test_an_install_waits_until_the_reader_has_stopped(
+	tmp_path: Path, monkeypatch: pytest.MonkeyPatch, installed_packages,
+) -> None:
+	async def install_meanwhile(orchard: Path, *, changing: Callable[[], bool]) -> None:
+		with (tmp_path / ".cache/packages-changing").open("a") as notice:
+			fcntl.flock(notice, fcntl.LOCK_EX)
+			assert changing()
+		with dependency_py_module.changing_packages(tmp_path):
+			pass
+
+	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(grovehost_machine_entry_point_py_module, "heirloom_orchard", lambda **kwargs: tmp_path)
+	monkeypatch.setattr(grovehost_site_py_module, "_read_pages", install_meanwhile)
+	with pytest.raises(dependency_py_module.DependencyError, match="still in use"):
+		grovehost_site_py_module.serve()
 
 
 # ---------------------------------------------------------------------------

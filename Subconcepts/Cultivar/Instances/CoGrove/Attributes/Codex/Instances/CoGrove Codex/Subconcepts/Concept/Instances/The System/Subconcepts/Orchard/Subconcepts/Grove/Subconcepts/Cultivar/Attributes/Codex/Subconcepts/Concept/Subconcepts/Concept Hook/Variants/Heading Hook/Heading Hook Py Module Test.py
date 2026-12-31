@@ -396,11 +396,15 @@ def test_a_response_uses_the_version_selected_for_collection(library: Path, test
 		artifact_history_py_module.commit_paths([_GUEST_BOOK], message="New deadline")
 		return artifact_history_py_module.snapshot().read_text(_GUEST_BOOK)
 
+	responses = heading_hook_py_module.ask(_OVERDUE, respond=answer)
+	assert [response.value for response in responses if response.value] == [_GUEST_BOOK_TEXT]
+	noon = _GUEST_BOOK_TEXT.replace("closing", "noon")
 	with heading_hook_py_module.one_scan():
-		responses = heading_hook_py_module.ask(_OVERDUE, respond=answer)
-		assert [response.value for response in responses if response.value] == [_GUEST_BOOK_TEXT]
-		assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == _GUEST_BOOK_TEXT
-	assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == _GUEST_BOOK_TEXT.replace("closing", "noon")
+		assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == noon
+		_write(book, text=_GUEST_BOOK_TEXT)
+		artifact_history_py_module.commit_paths([_GUEST_BOOK], message="The old deadline again")
+		assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == noon
+	assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == _GUEST_BOOK_TEXT
 
 
 # The same section in the fenced `@File Template` contributes nothing.
