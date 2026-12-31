@@ -20,7 +20,6 @@ import py_bootstrap
 import artifact_history_py_module
 import dependency_py_module
 import heading_hook_py_module
-import install_dependencies_py_module
 import py_lib_py_module
 import system_probe_py_module
 import version_control_py_module
@@ -183,7 +182,7 @@ def _run(files: CheckedFiles, *, tier: str, gate: str | None, using: ExitStack) 
 	with heading_hook_py_module.one_scan(shared_files=files.shared):
 		for packages in dict.fromkeys(held for _, check in planned for held in check.packages):
 			try:
-				using.enter_context(install_dependencies_py_module.using_packages(packages=packages))
+				using.enter_context(packages.using())
 			except (OSError, RuntimeError, ValueError) as exc:
 				unavailable[packages] = Finding(path=packages.files[-1], code="packages-unavailable", message=str(exc))
 

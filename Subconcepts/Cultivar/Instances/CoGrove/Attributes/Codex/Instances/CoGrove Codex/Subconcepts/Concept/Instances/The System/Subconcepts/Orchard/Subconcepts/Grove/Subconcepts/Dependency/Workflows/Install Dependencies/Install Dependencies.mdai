@@ -10,16 +10,6 @@ One `@Grove` keeps one `.venv` and one `node_modules/`. A change to a page needs
 
 ---
 
-## While Packages Are in Use
-
-A caller of `@Install Dependencies Py Module Wrapper - using_packages` checks the installed versions against its commit before using them. Only the requests behind those packages take part, so a bad request for anything else leaves the caller free to work. Calls can share that installation until the last one finishes.
-
-Before replacing either set of packages, the installer asks services to finish their current requests and holds off new calls. If the installation is still in use after 30 seconds, the installer leaves it in place. Try again when the calls finish.
-
-The locks belong to the working folder. Closing the files releases them, even if a process stops unexpectedly. A second `@Grove` has its own installation and can keep working.
-
----
-
 ## Choosing Versions
 
 The ranges under `@Py - Python Packages` and `@Ts - Npm Packages` tell the author which versions to try. The lockfiles tell every `@Grove` which versions the author chose.
@@ -36,7 +26,7 @@ Resolution leaves the working installation alone. A saved declaration that reach
 
 Read every need under `@Dependency - Provides a Heading Hook - Manages Dependencies` in one scan and prepare its repair. Each repair names the shared files it would change. Report failures together and stop before writing if any read fails.
 
-Check every shared file again after preparing the packages and waiting for other users. In an author’s `@Grove`, stop if a repair would replace a saved or staged change. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
+Check every shared file again after preparing the packages and waiting under `@Dependency - While Packages Are in Use`. In an author’s `@Grove`, stop if a repair would replace a saved or staged change. In an `@Heirloom` report each file that would need to change under `## In an Heirloom`.
 
 An update can leave a file addressed to a `@Heading Hook` that is gone. Stop and name the file, since nothing says what its request was for. An exclusion lost this way could put a private path back into history. `@Dependency - Moving Earlier Declarations` says where each request goes.
 

@@ -42,7 +42,7 @@ Under `@Install Dependencies - Before Writing`, the installer collects the requi
 
 ### A caller needs the packages it uses
 
-`@GroveCron Status` needs the Python installation. In `@Py Gate Py Module`, the Python linter asks for Python alone and pytest asks for both Python and npm. `@Install Dependencies Py Module Wrapper - using_packages` checks each requested installation and keeps it in place for the call.
+`@GroveCron Status` needs the Python installation. In `@Py Gate Py Module`, the Python linter asks for Python alone and pytest asks for both Python and npm. `@Dependency Py Module Wrapper - PackageSet - using` checks each requested installation and keeps it in place for the call.
 
 ---
 

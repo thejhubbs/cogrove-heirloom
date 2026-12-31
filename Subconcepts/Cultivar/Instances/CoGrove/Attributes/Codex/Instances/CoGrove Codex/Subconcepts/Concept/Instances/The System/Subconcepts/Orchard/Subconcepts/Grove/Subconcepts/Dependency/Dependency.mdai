@@ -70,6 +70,16 @@ Use `@Commit a Writeset` for the files you changed. A setting takes effect under
 
 ---
 
+## While Packages Are in Use
+
+Work that uses installed packages runs inside `@Dependency Py Module Wrapper - PackageSet - using` of its set, such as `@Py Py Module Wrapper - PACKAGES`. The installed versions are checked against the commit of that work first. Only the requests behind those packages take part, so a bad request for anything else leaves the work free to start. Several calls can share the installation until the last one finishes.
+
+Work that replaces a set, or moves the commit that chose it, runs inside `@Dependency Py Module Wrapper - changing_packages`. Services finish their current requests and new calls are held off. If the installation is still in use after 30 seconds, it stays in place. Try again when the calls finish.
+
+The locks belong to the working folder. Closing the files releases them, even if a process stops unexpectedly. A second `@Grove` has its own installation and can keep working.
+
+---
+
 ## Inspection
 
 Use `pycli install_dependencies_py_script --check` to ask each provider what this copy can do. Before installation use `@Py CLI - Before Installation`. The check reads one commit and one snapshot of `@Artifact History`. It needs Git and Python and can report on a missing or incomplete installation.

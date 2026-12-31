@@ -4,9 +4,6 @@ from pathlib import Path
 
 import py_bootstrap
 import dependency_py_module
-import install_dependencies_py_module
-import py_py_module
-import ts_py_module
 import install_what_arrived_py_module
 import orchard_py_module
 import py_cli_py_module
@@ -81,12 +78,10 @@ def sync_heirloom(*, run_in_grove: Callable[..., dict] | None = None) -> dict:
 	# files it reads are still the same commit.
 	before = _check(run_in_grove, root=root)
 	changed = version_control_py_module.changed_paths(old=head, new=remote)
-	deps = install_dependencies_py_module
-	packages = {*py_py_module.PACKAGES.files, *ts_py_module.PACKAGES.files}
 	# A request can choose the arriving commit as soon as the branch moves.
 	# From then on each new caller checks the installation against that commit.
 	try:
-		with deps.changing_packages(root) if packages.intersection(changed) else nullcontext():
+		with dependency_py_module.changing_packages(root) if _may_change_packages(changed) else nullcontext():
 			version_control_merge_py_module.fast_forward(remote, expected=head)
 	except dependency_py_module.DependencyError as exc:
 		return _refused(base, status="packages_busy", reason=f"{exc} The serving copy has not moved.")
@@ -171,6 +166,17 @@ def _not_as_cloned(base: dict, *, head: str, remote: str) -> dict | None:
 		commits=commits,
 		changed=changed,
 	)
+
+
+def _may_change_packages(changed: list[str]) -> bool:
+	_, providers, *found = dependency_py_module.needs(py_lib_py_module.CommittedFiles())
+	try:
+		providers.read()
+	except dependency_py_module.DependencyError:
+		# A provider that does not load cannot name its files. The update may be
+		# its repair, so the sync waits for the packages and goes on.
+		return True
+	return any(need.packages is not None and not set(changed).isdisjoint(need.packages.files) for need in found)
 
 
 def _in_the_way(base: dict, *, old: str, new: str) -> dict | None:

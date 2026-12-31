@@ -142,12 +142,12 @@ def stand_in_for_work_grove_install(monkeypatch: pytest.MonkeyPatch) -> None:
 def installed_packages(monkeypatch: pytest.MonkeyPatch) -> None:
 	# The test process already has the Python packages. A calendar or schedule
 	# staged with no environment of its own can use them too.
-	import install_dependencies_py_module as deps
+	import dependency_py_module
 
-	def verify(root: Path, *, packages) -> None:
+	def verify(packages: dependency_py_module.PackageSet, root: Path) -> None:
 		assert packages.name == "python"
 
-	monkeypatch.setattr(deps, "_verify", verify)
+	monkeypatch.setattr(dependency_py_module.PackageSet, "_verify", verify)
 
 
 # Give the rules for joining requirements just the sections in a test folder.

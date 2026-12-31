@@ -8,7 +8,6 @@ import pytest
 
 import artifact_history_py_module
 import dependency_py_module
-import install_dependencies_py_module
 import mdai_linter_py_module
 import py_lib_py_module
 import py_py_module
@@ -107,12 +106,11 @@ def test_only_checks_with_their_packages_run(test_grove: Path, monkeypatch: pyte
 
 # A test may import another package after it starts.
 def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
 
 	def use(files: quality_gate_py_module.CheckedFiles) -> list[Finding]:
 		with pytest.raises(dependency_py_module.DependencyError, match="still in use"):
-			with deps.changing_packages(test_grove):
+			with dependency_py_module.changing_packages(test_grove):
 				pytest.fail("The install took the packages away")
 		return []
 
@@ -121,7 +119,7 @@ def test_a_gate_keeps_its_installation_for_the_run(test_grove: Path, monkeypatch
 		Check(name="specs", tier="fast", run=_gives()),
 	)})
 	assert quality_gate_py_module.run()["ok"]
-	with deps.changing_packages(test_grove):
+	with dependency_py_module.changing_packages(test_grove):
 		assert quality_gate_py_module.run(tier="fast")["ok"]
 		result = quality_gate_py_module.run()
 	assert not result["ok"]

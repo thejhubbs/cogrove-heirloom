@@ -26,7 +26,7 @@ The `@GroveHost Machine Entry Point` forwards requests under `/api/` to the port
 
 `@GroveHost Program Py Service Wrapper` holds the assigned port on `127.0.0.1` alone. A connection straight to the port bypasses the password check. Caddy opens a connection to the listener for each request. The browser can keep its connection to Caddy.
 
-Before opening the port, the listener checks the installed Python packages under `@Install Dependencies - While Packages Are in Use`. When asked to give them up, the listener closes the port, finishes the accepted requests and stops its servers. The `@Operating System Service` starts the listener again. If the chosen packages are missing, the port stays closed.
+Before opening the port, the listener checks the installed Python packages under `@Dependency - While Packages Are in Use`. When asked to give them up, the listener closes the port, finishes the accepted requests and stops its servers. The `@Operating System Service` starts the listener again. If the chosen packages are missing, the port stays closed.
 
 As the request arrives, the listener takes the current commit of the serving `@Grove` once. The listener can reuse a server started at that commit. Where it needs a new server, the listener carries the same id into `@Py CLI - Starting a New Call` even if another commit has arrived. Requests for the same commit share the start. A previous server stays up until its last reply ends.
 

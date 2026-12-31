@@ -6,7 +6,6 @@ import sys
 import py_bootstrap
 import ide_extension_management_py_module
 import ide_py_module
-import install_dependencies_py_module
 import py_lib_py_module
 import ts_module_py_module
 import ts_py_module
@@ -24,7 +23,7 @@ def _extension_id() -> str:
 	return f"{pkg['publisher']}.{pkg['name']}"
 
 
-@install_dependencies_py_module.using_packages(packages=ts_py_module.PACKAGES)
+@ts_py_module.PACKAGES.using()
 def _pack() -> None:
 	vsce = shutil.which("vsce", path=str(py_bootstrap.GROVE_FOLDER_ROOT / "node_modules/.bin"))
 	if vsce is None:

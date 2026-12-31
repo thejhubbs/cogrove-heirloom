@@ -3,14 +3,10 @@ import json
 import os
 import shutil
 import subprocess
-import threading
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
-
-import py_entry
 
 import concept_py_module
 import dependency_py_module
@@ -276,59 +272,7 @@ def test_a_later_failure_also_restores_the_previous_environment(library: Path, m
 	assert held.read_text() == "still here\n"
 
 
-# The desk's ignore rule lost its fence, which is no concern of someone who prints or typesets.
-def test_a_package_user_is_held_up_by_no_other_request(tmp_path: Path) -> None:
-	_ask(tmp_path, file="Desk", packages={"paper": ">=1"}, npm_packages={"ink": "^2.0"}, ignore=[])
-	asked = []
-	for provider in (python, ts):
-		def problem(root: Path, provider=provider) -> None:
-			asked.extend(item.name for item in provider.declared_packages(root))
-
-		with installer.using_packages(tmp_path, packages=replace(provider.PACKAGES, problem=problem)) as changing:
-			assert not changing()
-	assert asked == ["paper", "ink"]
-
-
-# A change waits for the last reader in this folder. Other folders keep working.
-def test_changing_packages_waits_for_the_last_user_in_this_folder(tmp_path: Path) -> None:
-	bread, cake = (replace(packages, problem=lambda root: None) for packages in (python.PACKAGES, ts.PACKAGES))
-	reached = threading.Event()
-	leave = threading.Event()
-
-	def change() -> None:
-		with installer.changing_packages(tmp_path):
-			reached.set()
-			assert leave.wait(5)
-
-	def refused() -> None:
-		with pytest.raises(DependencyError, match="changing"):
-			with installer.using_packages(tmp_path, packages=cake):
-				pytest.fail("The build started during the change")
-
-	with ThreadPoolExecutor(max_workers=1) as pool:
-		try:
-			with installer.using_packages(tmp_path, packages=bread) as changing:
-				with installer.using_packages(tmp_path, packages=cake):
-					future = pool.submit(change)
-					for _ in range(200):
-						if changing():
-							break
-						reached.wait(0.01)
-					assert changing()
-					refused()
-					with installer.using_packages(tmp_path / "other", packages=bread) as elsewhere:
-						assert not elsewhere()
-				assert not reached.is_set()
-			assert reached.wait(3)
-			refused()
-		finally:
-			leave.set()
-		future.result()
-	with installer.using_packages(tmp_path, packages=bread) as changing:
-		assert not changing()
-
-
-# But a program of an earlier commit still has the packages open. It knows the locks by these names.
+# But a program of an earlier commit still has the packages open, under one of these names.
 # The new packages can be fetched meanwhile, and only their turn has to wait.
 @pytest.mark.parametrize("name", ["packages-changing", "packages-in-use"])
 def test_an_install_leaves_packages_in_use_where_they_are(
@@ -336,7 +280,7 @@ def test_an_install_leaves_packages_in_use_where_they_are(
 ) -> None:
 	_ask(library, file="Press", npm_packages={"vitest": "^5.0.3"})
 	_keep(library)
-	monkeypatch.setattr(installer, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
 	(library / ".cache").mkdir()
 	with (library / ".cache" / name).open("a") as held:
 		fcntl.flock(held, fcntl.LOCK_SH)
@@ -351,7 +295,7 @@ def test_an_install_with_no_package_to_replace_waits_for_nobody(
 	library: Path, monkeypatch: pytest.MonkeyPatch, python_in_step,
 ) -> None:
 	_keep(library)
-	monkeypatch.setattr(installer, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
 	(library / ".cache").mkdir()
 	with (library / ".cache/packages-in-use").open("a") as held:
 		fcntl.flock(held, fcntl.LOCK_SH)
@@ -377,35 +321,6 @@ def test_an_install_gets_its_files_ready_inside_the_folder(library: Path, monkey
 	(library / ".cache").mkdir(exist_ok=True)
 	installer.install(library)
 	assert ready == [library, library / ".cache"]
-
-
-# But the installed version agrees only with a draft. The folder is released for the install that will put it right.
-def test_a_caller_needs_the_version_in_the_commit(library: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-	_ask(library, file="Desk", packages={"croniter": ">=1,<2"})
-	_keep(library)
-	(library / "requirements.lock").write_text("# declared: croniter>=1,<2\ncroniter==1.1\n")
-	monkeypatch.setattr(py_entry, "venv_python", lambda root: root / ".venv/bin/python")
-	monkeypatch.setattr(python, "_venv_usable", lambda root: True)
-	monkeypatch.setattr(python, "_distribution_versions", lambda python: {"croniter": "1.1"})
-	with pytest.raises(DependencyError, match=r"croniter installed at 1.1, locked at 1.0.*install_dependencies_py_script"):
-		with installer.using_packages(library, packages=python.PACKAGES):
-			pytest.fail("The caller would have used the saved version")
-	with installer.changing_packages(library):
-		pass
-
-
-# But the desk asks for something no install can supply, so nobody is sent to run one.
-@pytest.mark.parametrize(("version", "ending"), [
-	(">=2", "--resolve python and commit the choices."), ("newest", "which is not a pip version range."),
-])
-def test_a_caller_hears_only_the_remedy_that_helps(library: Path, version: str, ending: str) -> None:
-	_ask(library, file="Desk", packages={"croniter": ">=1,<2"})
-	_keep(library)
-	_ask(library, file="Desk", packages={"croniter": version})
-	with pytest.raises(DependencyError) as raised:
-		with installer.using_packages(library, packages=python.PACKAGES):
-			pytest.fail("The caller would have used packages nobody chose")
-	assert "Desk.mdai" in str(raised.value) and str(raised.value).endswith(ending)
 
 
 # The desk needs a newer calendar and asks for new Python versions alone.

@@ -12,7 +12,6 @@ from pathlib import Path
 import py_bootstrap
 
 import artifact_history_py_module
-import install_dependencies_py_module
 import py_cli_py_module
 import py_py_module
 import mdai_file_py_module
@@ -340,5 +339,5 @@ def serve(*, service: str, arguments: Sequence[str], port: int) -> None:
 	_hold_to_declaration(service=service, arguments=arguments)
 	if not _FIRST_OPEN_PORT <= port < _PAST_LAST_PORT:
 		raise ValueError("Expected an assigned port of at least 1024")
-	with install_dependencies_py_module.using_packages(packages=py_py_module.PACKAGES) as changing:
+	with py_py_module.PACKAGES.using() as changing:
 		asyncio.run(_listen(service=service, arguments=arguments, port=port, changing=changing))

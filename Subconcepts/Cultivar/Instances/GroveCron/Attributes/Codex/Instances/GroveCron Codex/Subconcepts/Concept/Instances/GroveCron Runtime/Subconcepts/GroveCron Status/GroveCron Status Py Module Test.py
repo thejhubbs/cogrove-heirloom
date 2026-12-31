@@ -92,10 +92,9 @@ def _ticking() -> None:
 def test_both_readings_need_the_packages_in_place(tmp_path, monkeypatch) -> None:
 	import py_bootstrap
 	import dependency_py_module
-	import install_dependencies_py_module
 
 	monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", tmp_path)
-	with install_dependencies_py_module.changing_packages(tmp_path):
+	with dependency_py_module.changing_packages(tmp_path):
 		for read in (_status, _problems):
 			with pytest.raises(dependency_py_module.DependencyError, match="changing"):
 				read([])

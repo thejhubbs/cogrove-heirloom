@@ -270,8 +270,10 @@ def test_reuse_still_holds_node_to_its_minimum(tmp_path: Path, npm) -> None:
 
 
 # A tool keeps a cache among the packages, and npm's hidden lock remembers an earlier version.
+# Another file asks for a program in a way nobody can read.
 def test_only_the_installed_packages_themselves_are_compared(tmp_path: Path) -> None:
 	_ask(tmp_path, file="Page", packages={"vitest": "^5.0.3"})
+	_ask(tmp_path, file="Desk", commands={"caddy": "newest"})
 	_keep(tmp_path, pins={"node_modules/vitest": {"version": "5.1.1"}})
 	packages = tmp_path / "node_modules"
 	manifest = packages / "vitest/package.json"

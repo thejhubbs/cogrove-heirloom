@@ -1,7 +1,10 @@
+import fcntl
+import time
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TextIO
 
 import py_bootstrap
 
@@ -21,6 +24,82 @@ class DependencyError(RuntimeError):
 
 
 # ---------------------------------------------------------------------------
+# Packages in use
+# ---------------------------------------------------------------------------
+
+_CHANGE_SECONDS = 30
+_CHANGING = "The packages in this folder are changing. Try again after installation."
+
+
+@dataclass(frozen=True, kw_only=True)
+class PackageSet:
+	name: str
+	files: tuple[str, ...]
+	choose: Callable[..., None]
+	problem: Callable[[Path], str | None]
+
+	@contextmanager
+	def using(self, root: Path | None = None) -> Iterator[Callable[[], bool]]:
+		root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
+		# Keep the installation still from the first comparison through the last
+		# import. A service needs to know when to finish and let the writer in.
+		with _package_locks(root) as (notice, users):
+			def changing() -> bool:
+				try:
+					fcntl.flock(notice, fcntl.LOCK_SH | fcntl.LOCK_NB)
+				except BlockingIOError:
+					return True
+				fcntl.flock(notice, fcntl.LOCK_UN)
+				return False
+
+			try:
+				fcntl.flock(users, fcntl.LOCK_SH | fcntl.LOCK_NB)
+			except BlockingIOError:
+				raise DependencyError(_CHANGING) from None
+			if changing():
+				raise DependencyError(_CHANGING)
+			self._verify(root)
+			yield changing
+
+	def _verify(self, root: Path) -> None:
+		try:
+			problem = self.problem(root)
+		except ValueError as exc:
+			raise DependencyError(str(exc)) from exc
+		if problem:
+			raise DependencyError(f"{problem}. Run pycli install_dependencies_py_script.")
+
+
+@contextmanager
+def changing_packages(root: Path) -> Iterator[None]:
+	# Announce first so a steady stream of new calls cannot hold up the
+	# change. Closing either file releases its lock, even on a failed install.
+	with _package_locks(root) as locks:
+		until = time.monotonic() + _CHANGE_SECONDS
+		for lock in locks:
+			while True:
+				try:
+					fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+					break
+				except BlockingIOError:
+					if time.monotonic() >= until:
+						raise DependencyError(
+							"Packages are still in use. Let the running calls finish and try again."
+						) from None
+					time.sleep(0.05)
+		yield
+
+
+@contextmanager
+def _package_locks(root: Path) -> Iterator[tuple[TextIO, TextIO]]:
+	# A program of an earlier commit can still be running. It knows the locks by these names.
+	cache = root / ".cache"
+	cache.mkdir(parents=True, exist_ok=True)
+	with (cache / "packages-changing").open("a") as notice, (cache / "packages-in-use").open("a") as users:
+		yield notice, users
+
+
+# ---------------------------------------------------------------------------
 # What a provider looks after
 # ---------------------------------------------------------------------------
 
@@ -30,14 +109,6 @@ class Repair:
 	stage: Callable[[], None] = lambda: None
 	apply: Callable[[ExitStack], list[str]] = lambda undo: []
 	changes_packages: bool = False
-
-
-@dataclass(frozen=True, kw_only=True)
-class PackageSet:
-	name: str
-	files: tuple[str, ...]
-	choose: Callable[..., None]
-	problem: Callable[[Path], str | None]
 
 
 @dataclass(frozen=True, kw_only=True)

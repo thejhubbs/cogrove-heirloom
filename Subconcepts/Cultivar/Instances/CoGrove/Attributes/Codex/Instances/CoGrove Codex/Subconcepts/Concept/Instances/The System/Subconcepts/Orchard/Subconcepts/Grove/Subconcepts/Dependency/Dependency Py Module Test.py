@@ -3,6 +3,9 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
@@ -319,6 +322,67 @@ def test_a_provider_that_will_not_load_holds_up_only_a_choice_it_could_offer(tes
 	assert (test_grove / "paper.lock").read_text() == "A4\n"
 
 
+# The shop bakes with packages of two kinds. A delivery waits for the last baker, while the shop next door keeps baking.
+def test_a_change_waits_for_the_last_user_in_this_folder(tmp_path: Path) -> None:
+	bread, cake = _packages("bread"), _packages("cake")
+	reached = threading.Event()
+	leave = threading.Event()
+
+	def change() -> None:
+		with dependency.changing_packages(tmp_path):
+			reached.set()
+			assert leave.wait(5)
+
+	def refused() -> None:
+		with pytest.raises(dependency.DependencyError, match="changing"):
+			with cake.using(tmp_path):
+				pytest.fail("The build started during the change")
+
+	with ThreadPoolExecutor(max_workers=1) as pool:
+		try:
+			with bread.using(tmp_path) as changing:
+				with cake.using(tmp_path):
+					future = pool.submit(change)
+					for _ in range(200):
+						if changing():
+							break
+						reached.wait(0.01)
+					assert changing()
+					refused()
+					with bread.using(tmp_path / "other") as elsewhere:
+						assert not elsewhere()
+				assert not reached.is_set()
+			assert reached.wait(3)
+			refused()
+		finally:
+			leave.set()
+		future.result()
+	with bread.using(tmp_path) as changing:
+		assert not changing()
+
+
+# But something is wrong with the packages. Nobody is sent to run an install that cannot help,
+# and the folder is free again for whoever puts it right.
+@pytest.mark.parametrize(("found", "said"), [
+	("flour is stale", "flour is stale. Run pycli install_dependencies_py_script."),
+	(dependency.DependencyError("Have the baker choose the flour."), "Have the baker choose the flour."),
+	(ValueError("Desk.mdai asks for no flour"), "Desk.mdai asks for no flour"),
+])
+def test_packages_with_a_problem_are_left_alone(tmp_path: Path, monkeypatch, found: str | Exception, said: str) -> None:
+	def problem(root: Path) -> str:
+		if isinstance(found, Exception):
+			raise found
+		return found
+
+	with pytest.raises(dependency.DependencyError) as raised:
+		with _packages("bread", problem=problem).using(tmp_path):
+			pytest.fail("The shop baked anyway")
+	assert str(raised.value) == said
+	monkeypatch.setattr(dependency, "_CHANGE_SECONDS", 0)
+	with dependency.changing_packages(tmp_path):
+		pass
+
+
 def test_a_kept_file_loses_each_line_no_declaration_holds(tmp_path: Path) -> None:
 	shop, folder = tmp_path / "shop", tmp_path / "ready"
 	shop.mkdir()
@@ -572,6 +636,10 @@ def _statuses(report: dict) -> dict[str, str]:
 
 def _need(name: str, *, status: str = "ok") -> dependency.Need:
 	return dependency.Need(name=name, check=lambda _: (status, "seen"))
+
+
+def _packages(name: str, *, problem: Callable[[Path], str | None] = lambda root: None) -> dependency.PackageSet:
+	return dependency.PackageSet(name=name, files=(f"{name}.lock",), choose=lambda folder, *, source: None, problem=problem)
 
 
 def _providers(monkeypatch, *, offering: dict) -> None:

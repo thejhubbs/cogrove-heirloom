@@ -11,7 +11,7 @@ import pytest
 import py_bootstrap
 
 import artifact_history_py_module
-import install_dependencies_py_module
+import dependency_py_module
 import version_control_repository_py_module
 import daysteward_event_py_module
 import daysteward_feed_source_py_module
@@ -499,7 +499,7 @@ def test_the_feed_waits_for_its_parser_before_fetching(grove, capsys, monkeypatc
 		pytest.fail("Asked for the feed without the packages to read it")
 
 	monkeypatch.setattr(daysteward_registerbook_source_py_module, "_fetch", unexpected)
-	with install_dependencies_py_module.changing_packages(grove):
+	with dependency_py_module.changing_packages(grove):
 		assert daysteward_feed_source_py_script.main(["--source", "Team Calendar"]) == 1
 	assert "changing" in json.loads(capsys.readouterr().out)["error"]
 

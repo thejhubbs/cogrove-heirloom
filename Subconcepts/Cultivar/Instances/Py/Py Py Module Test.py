@@ -156,6 +156,19 @@ def test_a_lock_alone_cannot_supply_a_package(tmp_path: Path, installed: dict[st
 	assert _check("venv", root=tmp_path)[0] == "ok"
 
 
+# Whoever prints with the packages asks whether they are the ones in the commit.
+# What the desk wants of another program is no concern of the press.
+def test_a_user_of_the_packages_hears_of_nothing_else(tmp_path: Path, installed: dict[str, str]) -> None:
+	_ask(tmp_path, file="Press", packages={"croniter": ">=6,<7"})
+	_ask(tmp_path, file="Desk", commands={"caddy": "newest"})
+	_keep(tmp_path, lock="# declared: croniter>=6,<7\ncroniter==6.2.4\n")
+	(tmp_path / "requirements.lock").write_text("# declared: croniter>=6,<7\ncroniter==6.2.5\n")
+	installed["croniter"] = "6.2.5"
+	assert "croniter installed at 6.2.5, locked at 6.2.4" in py_py_module.PACKAGES.problem(tmp_path)
+	installed["croniter"] = "6.2.4"
+	assert py_py_module.PACKAGES.problem(tmp_path) is None
+
+
 # But a package another one needs has drifted, and a saved correction hides it.
 def test_an_indirect_version_must_agree_in_both_places(tmp_path: Path, installed: dict[str, str]) -> None:
 	_ask(tmp_path, file="Desk", packages={"uvicorn": ">=0.54,<1"})

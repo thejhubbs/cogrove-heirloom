@@ -28,6 +28,82 @@ What an install would change for one `## Need`. `shared()` names the shared file
 
 One set of packages whose versions the author chooses. `name` is what the author calls it and `files` names the files that record the choice, with the lockfile last. `choose(folder, source=<source>)` writes new ones into `folder` from the saved declarations. `problem(root)` says what an install would put right among the installed packages, or gives `None`. It raises `## DependencyError` for a choice that needs its author and `ValueError` for a declaration that cannot be read.
 
+### using
+
+Check the installed packages against the commit of this call and keep them in place, as a decorator or in a `with` block. Several calls can share them. A service calls the yielded `changing` to learn when to stop taking requests. See `@Dependency - While Packages Are in Use`.
+
+#### Use
+
+```
+<packages>.using(
+	<root>
+)
+```
+
+#### Arguments Table
+
+##### root
+
+###### Description
+
+Defaults to the working folder when the call begins.
+
+###### Positional
+
+###### Type
+
+Path | None
+
+###### Default
+
+None
+
+#### Returns
+
+##### Type
+
+Iterator[Callable[[], bool]]
+
+#### Raises
+
+`## DependencyError` if the installation is changing or differs from what this commit chose. `OSError` if the folder cannot be locked.
+
+---
+
+## changing_packages
+
+Use a `with` block to hold off new calls and wait for the last user of the installation in this folder. The block runs only once the caller has exclusive use.
+
+### Use
+
+```
+changing_packages(
+	<root>
+)
+```
+
+### Arguments Table
+
+#### root
+
+##### Positional
+
+##### Required
+
+##### Type
+
+Path
+
+### Returns
+
+#### Type
+
+Iterator[None]
+
+### Raises
+
+`## DependencyError` if the installation is still in use after the wait. `OSError` if the folder cannot be locked.
+
 ---
 
 ## DependencyError

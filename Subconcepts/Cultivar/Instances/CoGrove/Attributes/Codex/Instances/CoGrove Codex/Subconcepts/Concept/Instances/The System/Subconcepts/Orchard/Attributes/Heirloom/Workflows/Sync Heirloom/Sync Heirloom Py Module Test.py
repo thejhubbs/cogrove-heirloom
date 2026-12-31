@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 import py_bootstrap
-import install_dependencies_py_module
+import dependency_py_module
+import heading_hook_py_module
 import install_what_arrived_py_module
 import orchard_py_module
 import py_py_module
@@ -239,10 +240,9 @@ def test_one_install_takes_what_both_lock_files_changed(orchard: _Orchard) -> No
 def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, lock: str) -> None:
 	old = _head(orchard.heirloom)
 	orchard.land("change-one-package-file", files={lock: "new\n"})
-	deps = install_dependencies_py_module
 	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
 	with ThreadPoolExecutor(max_workers=1) as pool:
-		with deps.using_packages(orchard.heirloom, packages=packages) as changing:
+		with packages.using(orchard.heirloom) as changing:
 			job = pool.submit(orchard.sync)
 			for _ in range(300):
 				if changing() or job.done():
@@ -257,10 +257,9 @@ def test_the_serving_copy_waits_before_advancing(orchard: _Orchard, lock: str) -
 
 # Waiting too long leaves both the serving copy and the request as they were.
 def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, monkeypatch) -> None:
-	deps = install_dependencies_py_module
-	monkeypatch.setattr(deps, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
 	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
-	with deps.using_packages(orchard.heirloom, packages=packages) as changing:
+	with packages.using(orchard.heirloom) as changing:
 		orchard.land("a-page", files={"page.txt": "hello\n", "editor/package.json": "{}\n"})
 		assert orchard.sync()["status"] == "synced"
 		before = _head(orchard.heirloom)
@@ -269,6 +268,21 @@ def test_a_busy_installation_can_hold_only_a_package_change(orchard: _Orchard, m
 		assert refused["status"] == "packages_busy" and not refused["ok"]
 		assert "still in use" in refused["reason"]
 		assert _head(orchard.heirloom) == before and not changing()
+	assert orchard.sync()["status"] == "synced"
+
+
+# Py no longer loads in the serving copy, so nobody can say which files choose its
+# packages. What arrives may be the repair, and the sync takes it once the request ends.
+def test_the_sync_waits_when_a_provider_cannot_name_its_files(orchard: _Orchard, monkeypatch) -> None:
+	def broken(source: object) -> list:
+		raise ImportError("Py does not load")
+
+	monkeypatch.setattr(dependency_py_module, "_CHANGE_SECONDS", 0)
+	monkeypatch.setattr(py_py_module, "needs", broken)
+	packages = replace(py_py_module.PACKAGES, problem=lambda root: None)
+	orchard.land("newer-packages", files={"requirements.lock": "seedlib==2.0\n"})
+	with packages.using(orchard.heirloom):
+		assert orchard.sync()["status"] == "packages_busy"
 	assert orchard.sync()["status"] == "synced"
 
 
@@ -642,6 +656,10 @@ def orchard_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[[str
 
 		machine = _Machine()
 		monkeypatch.setattr(py_bootstrap, "GROVE_FOLDER_ROOT", heirloom)
+		# This small `@Heirloom` holds no `@Cultivar` that manages packages, so Py and Ts answer for it.
+		monkeypatch.setattr(heading_hook_py_module, "collect", lambda hook, **_: [
+			{"concept": concept, "path": f"{concept}.mdai"} for concept in ("Py", "Ts")
+		])
 		return _Orchard(official=official, home=home, root=root, machine=machine)
 
 	return build

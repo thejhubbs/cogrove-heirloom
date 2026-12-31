@@ -8,8 +8,6 @@ from typing import Callable, Protocol
 
 import py_bootstrap
 
-import install_dependencies_py_module
-
 from concept_reference_py_module import CONCEPT_REFERENCE_RE
 from mdai_file_py_module import MdaiFile
 import py_cli_py_module
@@ -364,7 +362,7 @@ def _run_tick(
 	}
 
 
-@install_dependencies_py_module.using_packages(packages=py_py_module.PACKAGES)
+@py_py_module.PACKAGES.using()
 def tick(
 	*,
 	now_function: NowFunction = default_now,

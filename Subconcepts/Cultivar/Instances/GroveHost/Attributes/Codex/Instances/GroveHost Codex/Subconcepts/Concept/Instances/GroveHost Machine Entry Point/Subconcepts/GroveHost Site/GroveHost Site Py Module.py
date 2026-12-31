@@ -16,7 +16,6 @@ from pathlib import Path
 import py_bootstrap
 
 import env_file_py_module
-import install_dependencies_py_module
 import grovehost_machine_entry_point_py_module
 import grovehost_program_py_module
 import artifact_history_py_module
@@ -437,7 +436,7 @@ def _stop(signum, frame) -> None:
 def serve() -> None:
 	entry = grovehost_machine_entry_point_py_module
 	orchard = entry.heirloom_orchard(py_cli_command="grovehost_site_py_service")
-	with install_dependencies_py_module.using_packages(packages=py_py_module.PACKAGES) as changing:
+	with py_py_module.PACKAGES.using() as changing:
 		asyncio.run(_read_pages(orchard, changing=changing))
 
 

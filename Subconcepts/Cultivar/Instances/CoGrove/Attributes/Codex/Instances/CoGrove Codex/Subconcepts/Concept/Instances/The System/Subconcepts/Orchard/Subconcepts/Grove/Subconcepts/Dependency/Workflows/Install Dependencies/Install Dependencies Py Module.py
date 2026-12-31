@@ -1,10 +1,7 @@
-import fcntl
-import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import TextIO
 
 import py_bootstrap
 
@@ -30,75 +27,6 @@ def _refuse_unmoved_files(root: Path) -> None:
 			"Introduces MachineAI Dependencies on shared files. Declare peers in Introduces CoGrove Dependencies. "
 			"Remove the emptied files and run pycli install_what_arrived_py_script again. Nothing has been written."
 		)
-
-
-# ---------------------------------------------------------------------------
-# One installation in the working folder
-# ---------------------------------------------------------------------------
-
-_CHANGE_SECONDS = 30
-_CHANGING = "The packages in this folder are changing. Try again after installation."
-
-
-def _package_lock(root: Path, *, name: str) -> TextIO:
-	cache = root / ".cache"
-	cache.mkdir(parents=True, exist_ok=True)
-	return (cache / name).open("a")
-
-
-def _verify(root: Path, *, packages: dependency_py_module.PackageSet) -> None:
-	try:
-		problem = packages.problem(root)
-	except ValueError as exc:
-		raise DependencyError(str(exc)) from exc
-	if problem:
-		raise DependencyError(f"{problem}. Run pycli install_dependencies_py_script.")
-
-
-@contextmanager
-def using_packages(
-	root: Path | None = None, *, packages: dependency_py_module.PackageSet
-) -> Iterator[Callable[[], bool]]:
-	root = py_bootstrap.GROVE_FOLDER_ROOT if root is None else root
-	# Keep the installation still from the first comparison through the last
-	# import. A service needs to know when to finish and let the writer in.
-	with _package_lock(root, name="packages-changing") as notice, _package_lock(root, name="packages-in-use") as users:
-		def changing() -> bool:
-			try:
-				fcntl.flock(notice, fcntl.LOCK_SH | fcntl.LOCK_NB)
-			except BlockingIOError:
-				return True
-			fcntl.flock(notice, fcntl.LOCK_UN)
-			return False
-
-		try:
-			fcntl.flock(users, fcntl.LOCK_SH | fcntl.LOCK_NB)
-		except BlockingIOError:
-			raise DependencyError(_CHANGING) from None
-		if changing():
-			raise DependencyError(_CHANGING)
-		_verify(root, packages=packages)
-		yield changing
-
-
-@contextmanager
-def changing_packages(root: Path) -> Iterator[None]:
-	# Announce first so a steady stream of new calls cannot hold up the
-	# change. Closing either file releases its lock, even on a failed install.
-	with _package_lock(root, name="packages-changing") as notice, _package_lock(root, name="packages-in-use") as users:
-		until = time.monotonic() + _CHANGE_SECONDS
-		for lock in (notice, users):
-			while True:
-				try:
-					fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-					break
-				except BlockingIOError:
-					if time.monotonic() >= until:
-						raise DependencyError(
-							"Packages are still in use. Let the running calls finish and try again."
-						) from None
-					time.sleep(0.05)
-		yield
 
 
 def _said(exc: Exception) -> str:
@@ -143,7 +71,7 @@ def _install(source: py_lib_py_module.CommittedFiles, *, folder: Path) -> list[s
 	repairs.sort(key=lambda repair: repair.changes_packages)
 	with ExitStack() as undo:
 		if any(repair.changes_packages for repair in repairs):
-			undo.enter_context(changing_packages(source.root))
+			undo.enter_context(dependency_py_module.changing_packages(source.root))
 		# A draft can arrive while preparing a replacement or waiting for other users.
 		_check_shared_files(repairs, source=source)
 		return [name for repair in repairs for name in repair.apply(undo)]

@@ -5,7 +5,6 @@ import grovecron_switch_py_module
 import grovecron_tick_py_module
 import py_lib_py_module
 import py_py_module
-import install_dependencies_py_module
 
 # A tick starts every minute while the switch is on; tolerate a missed one.
 _ALIVE_WITHIN = timedelta(minutes=3)
@@ -55,7 +54,7 @@ def _schedule_row(sched, *, run: dict | None, now: datetime) -> dict:
 	}
 
 
-@install_dependencies_py_module.using_packages(packages=py_py_module.PACKAGES)
+@py_py_module.PACKAGES.using()
 def status(
 	*,
 	schedules: list[grovecron_tick_py_module.Schedule] | None = None,
@@ -126,7 +125,7 @@ def _schedule_problem(row: dict, *, alive: bool) -> str | None:
 	return None
 
 
-@install_dependencies_py_module.using_packages(packages=py_py_module.PACKAGES)
+@py_py_module.PACKAGES.using()
 def problems(
 	*,
 	schedules: list[grovecron_tick_py_module.Schedule] | None = None,
