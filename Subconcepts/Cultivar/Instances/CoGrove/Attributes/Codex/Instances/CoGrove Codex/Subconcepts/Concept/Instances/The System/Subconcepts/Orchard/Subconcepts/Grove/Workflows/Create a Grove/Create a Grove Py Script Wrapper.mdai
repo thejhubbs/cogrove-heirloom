@@ -9,7 +9,6 @@ Plant a new `@Grove` from another: start a new folder from the commit its source
 ```
 pycli create_a_grove_py_script <destination>
 	[--source <folder or link>]
-	[--no-move-test]
 ```
 
 ---
@@ -40,16 +39,6 @@ Give the folder of the `@Grove` to plant from, relative to the current directory
 
 str
 
-### no-move-test
-
-#### Description
-
-Skip the rename-and-rerun check at the end.
-
-#### Type
-
-bool
-
 ---
 
 ## Returns
@@ -58,7 +47,7 @@ Progress goes to stderr.
 
 ### Exit 0
 
-`status` is `planted`. `name` and `destination` say where the new `@Grove` is, and `source` says what it was planted from. `commit` is the commit the new `@Grove` starts from, which is the one its source held. `move_test` holds `ok` and `command_line`, with an `error` on failure, or only `skipped` where `--no-move-test` was given. `next` names `@Install a Grove`, then `@Set Up a Grove`.
+`status` is `planted`. `name` and `destination` say where the new `@Grove` is, and `source` says what it was planted from. `commit` is the commit the new `@Grove` starts from, which is the one its source held. `next` names `@Install a Grove`, then `@Set Up a Grove`.
 
 `@Install What Arrived Py Module Wrapper - install_in_updated_grove` supplies `steps`, `findings`, `artifacts_wanted` and `left_changed`.
 

@@ -10,11 +10,7 @@ import create_a_grove_py_module
 def main(argv: list[str] | None = None) -> int:
 	args = pycli_parser(file=__file__, argv=argv)
 	try:
-		result = create_a_grove_py_module.plant(
-			Path(args.destination),
-			source=args.source,
-			run_move_test=not args.no_move_test,
-		)
+		result = create_a_grove_py_module.plant(Path(args.destination), source=args.source)
 	except RuntimeError as exc:
 		emit_error(str(exc))
 		return 1

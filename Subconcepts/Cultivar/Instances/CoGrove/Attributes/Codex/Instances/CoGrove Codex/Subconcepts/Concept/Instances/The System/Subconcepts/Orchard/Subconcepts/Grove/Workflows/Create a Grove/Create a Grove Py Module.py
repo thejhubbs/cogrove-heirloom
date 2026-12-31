@@ -1,5 +1,3 @@
-import json
-import os
 import sys
 from pathlib import Path
 
@@ -7,7 +5,6 @@ import py_bootstrap
 
 import install_what_arrived_py_module
 import orchard_py_module
-import py_cli_py_module
 import py_lib_py_module
 import grove_version_control_py_module
 import version_control_branch_py_module
@@ -23,8 +20,6 @@ _STAGING_BRANCH = grove_version_control_py_module.STAGING_BRANCH
 _DEV_BRANCH = grove_version_control_py_module.DEV_BRANCH
 _FIRST_TAG = grove_version_control_py_module.FIRST_RELEASE_TAG
 
-_MOVE_SUFFIX = "~moved"
-_MOVE_TEST_PY_SCRIPT = "prepare_an_agent_py_script"
 _NEXT = (
 	"Continue in this `@AI Chat` from the new `@Grove`. Finish the agreed work with "
 	"`@Install a Grove`, then `@Set Up a Grove` for the newly planted application."
@@ -101,15 +96,12 @@ def _require_clean(source: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Running another folder
+# Plant
 # ---------------------------------------------------------------------------
 
-def _step(message: str) -> None:
-	print(message, file=sys.stderr)
-
-
 def _start_from_source(*, source: Path | str, destination: Path) -> str:
-	_step(f"{destination.name}: starting from the commit {version_control_remote_py_module.repository_name(str(source))} holds")
+	held_by = version_control_remote_py_module.repository_name(str(source))
+	print(f"{destination.name}: starting from the commit {held_by} holds", file=sys.stderr)
 	commit = version_control_repository_py_module.start_repository(_DEV_BRANCH, source=str(source), root=destination)
 	if commit is None:
 		raise RuntimeError("The source holds no commit")
@@ -120,63 +112,7 @@ def _start_from_source(*, source: Path | str, destination: Path) -> str:
 	return commit
 
 
-def _commit_what_the_install_wrote(*, destination: Path) -> None:
-	paths = version_control_py_module.uncommitted_paths(root=destination)
-	if not paths:
-		return
-	py_cli_py_module.run_py_script(
-		"commit_a_writeset_py_script",
-		root=destination,
-		args=[
-			"--message",
-			"Commit what Install Dependencies wrote",
-			"--paths",
-			json.dumps(paths),
-		],
-	)
-
-
-def _move_test(*, destination: Path) -> dict:
-	moved = destination.with_name(destination.name + _MOVE_SUFFIX)
-	if moved.exists():
-		raise RuntimeError(f"{moved} is in the way of the move test")
-	_step(f"{destination.name}: move test")
-	try:
-		os.replace(destination, moved)
-	except OSError as exc:
-		return {"ok": False, "error": f"rename failed: {exc}"}
-	try:
-		result = py_cli_py_module.run_command(_MOVE_TEST_PY_SCRIPT, root=moved)
-	finally:
-		os.replace(moved, destination)
-	report = {
-		"ok": result.returncode == 0,
-		"command_line": f"pycli {_MOVE_TEST_PY_SCRIPT}",
-	}
-	if result.returncode != 0:
-		report["error"] = (result.stdout or result.stderr or "").strip()[-2000:]
-	else:
-		# The move check has no reader to take away its own Autoload.
-		try:
-			bundle = Path(json.loads(result.stdout)["bundle_path"])
-			if bundle.parent != Path(".cache") or not bundle.match("prepare-an-agent-*.json"):
-				raise ValueError(f"unexpected bundle path: {bundle}")
-			(destination / bundle).unlink()
-		except (KeyError, TypeError, ValueError, OSError) as exc:
-			return {**report, "ok": False, "error": f"Checking the Autoload failed: {exc}"}
-	return report
-
-
-# ---------------------------------------------------------------------------
-# Plant
-# ---------------------------------------------------------------------------
-
-def plant(
-	destination: Path,
-	*,
-	source: Path | str | None = None,
-	run_move_test: bool = True,
-) -> dict:
+def plant(destination: Path, *, source: Path | str | None = None) -> dict:
 	source = py_bootstrap.GROVE_FOLDER_ROOT if source is None else source
 	folder = version_control_remote_py_module.local_source(str(source))
 	_validate_destination(source=folder, destination=destination)
@@ -192,8 +128,6 @@ def plant(
 			version_control_remote_py_module.UPSTREAM_NAME, address=str(source), root=destination
 		)
 
-	py_cli_py_module.run_py_script("install_dependencies_py_script", root=destination)
-	_commit_what_the_install_wrote(destination=destination)
 	planted = {
 		"ok": True,
 		"status": "planted",
@@ -201,8 +135,6 @@ def plant(
 		"destination": str(destination),
 		"source": version_control_remote_py_module.display_address(str(source), abbreviate=False),
 		"commit": commit,
-		"move_test": _move_test(destination=destination) if run_move_test else {"skipped": True},
 		"next": _NEXT,
 	}
-	# Last, once the folder is back under its own name.
 	return install_what_arrived_py_module.install_in_updated_grove(planted, root=destination)
