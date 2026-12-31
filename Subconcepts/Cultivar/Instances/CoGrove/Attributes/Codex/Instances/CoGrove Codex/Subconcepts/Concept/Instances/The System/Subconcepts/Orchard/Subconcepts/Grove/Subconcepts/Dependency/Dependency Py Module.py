@@ -270,7 +270,7 @@ def _checked(need: Need) -> dict:
 		status, detail = need.check(need.read())
 		if status not in ("ok", "warn", "fail") or not isinstance(detail, str):
 			raise ValueError(f"{need.name} returned an invalid status or detail")
-	except DependencyError as exc:
+	except (DependencyError, ValueError) as exc:
 		status, detail = "fail", str(exc)
 	except Exception as exc:
 		status, detail = "fail", f"{type(exc).__name__}: {exc}"

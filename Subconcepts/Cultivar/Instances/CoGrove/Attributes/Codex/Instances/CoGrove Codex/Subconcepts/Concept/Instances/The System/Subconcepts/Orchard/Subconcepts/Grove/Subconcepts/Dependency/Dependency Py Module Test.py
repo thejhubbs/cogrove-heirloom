@@ -52,13 +52,17 @@ def test_one_need_can_break_and_leave_the_others_to_report(monkeypatch) -> None:
 	def unreadable():
 		raise dependency.DependencyError("Desk.mdai has no price")
 
+	def misspelled():
+		raise ValueError("Desk.mdai asks for Breda")
+
 	def broken(_):
-		raise ValueError("unavailable")
+		raise TypeError("unavailable")
 
 	_providers(monkeypatch, offering={
 		"Store": lambda source: [
 			_need("service", status="warn"),
 			dependency.Need(name="prices", read=unreadable, check=broken),
+			dependency.Need(name="bread", read=misspelled, check=broken),
 			dependency.Need(name="stock", check=broken),
 		],
 		"Reader": lambda source: [_need("tools"), dependency.Need(name="lamp", check=lambda _: ("maybe", "flickers"))],
@@ -67,13 +71,13 @@ def test_one_need_can_break_and_leave_the_others_to_report(monkeypatch) -> None:
 	assert not report["ok"]
 	assert [(check["name"], check["status"]) for check in report["checks"]] == [
 		("dependency declarations", "ok"), ("dependency providers", "ok"), ("service", "warn"), ("prices", "fail"),
-		("stock", "fail"), ("tools", "ok"), ("lamp", "fail"),
+		("bread", "fail"), ("stock", "fail"), ("tools", "ok"), ("lamp", "fail"),
 	]
 	details = {check["name"]: check["detail"] for check in report["checks"]}
-	assert details["prices"] == "Desk.mdai has no price"
-	assert details["stock"] == "ValueError: unavailable"
+	assert (details["prices"], details["bread"]) == ("Desk.mdai has no price", "Desk.mdai asks for Breda")
+	assert details["stock"] == "TypeError: unavailable"
 	assert "invalid status" in details["lamp"]
-	with pytest.raises(dependency.DependencyError, match="Desk.mdai has no price"):
+	with pytest.raises(dependency.DependencyError, match=r"^Desk.mdai has no price \| Desk.mdai asks for Breda\."):
 		installer.install()
 
 

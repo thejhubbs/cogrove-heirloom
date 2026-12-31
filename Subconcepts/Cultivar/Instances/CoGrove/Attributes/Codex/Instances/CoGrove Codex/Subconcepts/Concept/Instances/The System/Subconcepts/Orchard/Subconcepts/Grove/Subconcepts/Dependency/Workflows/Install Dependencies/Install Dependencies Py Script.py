@@ -20,11 +20,8 @@ def main(argv: list[str] | None = None) -> int:
 			result["check"] = dependency_py_module.inspect()
 		else:
 			result = install_dependencies_py_module.resolve(packages=args.resolve)
-	except dependency_py_module.DependencyError as exc:
+	except (ValueError, RuntimeError) as exc:
 		emit_error(str(exc))
-		return 1
-	except Exception as exc:
-		emit_error(f"{type(exc).__name__}: {exc}")
 		return 1
 	emit_json(result)
 	return 0
