@@ -13,7 +13,6 @@ import artifact_history_py_module
 import concept_reference_py_module
 import py_lib_py_module
 import system_probe_py_module
-import version_control_py_module
 from mdai_file_py_module import MDAI_SUFFIX, MdaiFile, MdaiHeadingNode, normalize_mdai_heading
 
 
@@ -115,22 +114,6 @@ def records() -> list[dict]:
 	return _read.get()(py_bootstrap.GROVE_FOLDER_ROOT).records
 
 
-def _shared_promise_facets(provider: str, *, commit: str) -> list[tuple[str, str, str]]:
-	# The provider's own title and every consumer's reference name the
-	# provider. Search that commit alone, even while its files are being edited.
-	files = []
-	for path in version_control_py_module.paths_containing(
-		provider, commit=commit, pattern=f"{py_bootstrap.CULTIVAR_INSTANCES}/*{MDAI_SUFFIX}"
-	):
-		promise_facet = Path(path)
-		if promise_facet.stem == promise_facet.parent.name and not py_lib_py_module.is_artifact_path(path):
-			text = version_control_py_module.text_at(path, commit=commit)
-			if text is None:
-				raise RuntimeError(f"Could not read {path} at {commit}")
-			files.append((promise_facet.stem, path, text))
-	return files
-
-
 # One install or check reads several hooks. Share its view of the files only
 # within that call, so the next check sees the next commit in each `@Grove`.
 _read: ContextVar[Callable[[Path], _Scan]] = ContextVar("read", default=_scan)
@@ -156,15 +139,11 @@ def one_scan(
 			_read.reset(token)
 
 
-def collect(heading_hook: str, *, shared_promise_facets_at: str | None = None) -> list[dict]:
+def collect(heading_hook: str) -> list[dict]:
 	hook = _hook_reference(heading_hook)
 	mention = f"@{hook[0]}"
 	sections: list[dict] = []
-	files = (
-		_read.get()(py_bootstrap.GROVE_FOLDER_ROOT).files
-		if shared_promise_facets_at is None
-		else _shared_promise_facets(hook[0], commit=shared_promise_facets_at)
-	)
+	files = _read.get()(py_bootstrap.GROVE_FOLDER_ROOT).files
 	if hook not in _provided(file for file in files if file[0] == hook[0]):
 		raise ValueError(f"{heading_hook} names no `@Heading Hook` on the `@Promise Facet` of {hook[0]!r}")
 	for concept, path, text in files:
@@ -228,10 +207,9 @@ def ask(
 	*,
 	respond: Callable[[dict], object],
 	problem: Callable[[object], str | None] | None = None,
-	shared_promise_facets_at: str | None = None,
 ) -> list[Response]:
 	try:
-		sections = collect(heading_hook, shared_promise_facets_at=shared_promise_facets_at)
+		sections = collect(heading_hook)
 	except Exception as exc:
 		return [Response(reference=heading_hook, error=py_lib_py_module.said(exc))]
 

@@ -403,13 +403,6 @@ def test_a_response_uses_the_version_selected_for_collection(library: Path, test
 	assert artifact_history_py_module.snapshot().read_text(_GUEST_BOOK) == _GUEST_BOOK_TEXT.replace("closing", "noon")
 
 
-def test_shared_promise_facets_use_the_requested_commit_even_with_a_private_section(library: Path, monkeypatch) -> None:
-	head = version_control_py_module.current_commit()
-	monkeypatch.setattr(system_probe_py_module, "scan_system_probe_records", lambda **_: pytest.fail("read private files"))
-	sections = heading_hook_py_module.collect(_OVERDUE, shared_promise_facets_at=head)
-	assert [section["concept"] for section in sections] == [_MAP_ROOM, _MUSIC_ROOM, _PERIODICALS, _READING_ROOM]
-
-
 # The same section in the fenced `@File Template` contributes nothing.
 def test_a_fenced_copy_of_the_section_is_left_out(library: Path, overdue: list[dict]) -> None:
 	assert _GUEST_BOOK_TEXT in (library / _TEMPLATE).read_text(encoding="utf-8")

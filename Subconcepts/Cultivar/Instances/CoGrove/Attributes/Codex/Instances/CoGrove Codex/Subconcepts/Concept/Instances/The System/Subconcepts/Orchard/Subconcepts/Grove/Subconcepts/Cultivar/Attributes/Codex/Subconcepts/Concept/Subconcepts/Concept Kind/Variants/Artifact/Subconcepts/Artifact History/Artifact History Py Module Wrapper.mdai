@@ -48,7 +48,7 @@ Path
 
 ## after_writeset
 
-Answer `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` once the shared submission succeeds.
+Commit the `@Artifact` paths of a writeset once the shared submission succeeds, as `@Artifact History - How an Artifact Reaches It - Through Commit a Writeset` describes. A failure comes back in the result.
 
 ### Use
 

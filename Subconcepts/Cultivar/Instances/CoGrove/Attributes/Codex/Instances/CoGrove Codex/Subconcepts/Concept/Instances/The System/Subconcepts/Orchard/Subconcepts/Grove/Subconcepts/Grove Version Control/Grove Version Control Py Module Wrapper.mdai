@@ -63,7 +63,7 @@ A failed `@Version Control` operation raises `RuntimeError`. If a merge is open 
 
 ## commit
 
-Submit the author's list of files to `@Commit a Writeset`. The shared commit excludes each `@Artifact` even when `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` gets no response.
+Submit the author's list of files to `@Commit a Writeset`. The shared commit excludes each `@Artifact`, and `@Artifact History` takes it.
 
 ### Use
 
@@ -102,7 +102,7 @@ list[str]
 
 ### Returns
 
-The result includes the sync report from `@Commit a Writeset Py Script Wrapper - Returns` after a new shared commit, `committed` with the author’s commit id and, for a writeset with `@Artifact` paths, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the `@Artifact` files committed checks `artifact_history.committed` before proceeding.
+The result holds `committed` with the author’s commit id and, for a writeset with `@Artifact` paths, the `artifact_history` report from `@Commit a Writeset Py Script Wrapper - Returns`. A caller that needs the `@Artifact` files committed checks `artifact_history.committed` before proceeding.
 
 #### Type
 

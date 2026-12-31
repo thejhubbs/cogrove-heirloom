@@ -138,10 +138,6 @@ At `05996fbe` we ran `pycli install_what_arrived_py_script`. During installation
 
 At `26a44ce7` we gave `@GroveCron Tick` a test clock and a daily job that read `README.md`. After the tick chose the job we committed a rename of `--key` to `--label` in the `@Cron Schedule` and `@Assemble Files`. The new reader rejected the old arguments. A minute later the corrected job was `not-due`. It succeeded the next day. Would a later run still do the work we needed that day?
 
-### 5c. A Commit That Introduces Its Own Hook
-
-At `63bf6684` one author added a consumer of `@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History` and its `@Py Module` in one commit. The call found the new declaration and looked for its module in the earlier commit. The commit stood with a warning. The next writeset ran the hook. The `@Artifact` files stayed intact. Which writeset should first use a new hook?
-
 ### 6a. A Symbolic Link to a Page
 
 `@GroveHost Site Standard - Declared Folder - Links Stay Inside` allows `latest.html` to point to `index.html` beside it. At `05996fbe` and `63bf6684` the page reader served both names. The launcher copied only regular files. `@Quality Gate Py Module` tried to read the omitted link and both tiers stopped before the first check.

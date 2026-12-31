@@ -20,8 +20,7 @@ Collects every section that uses the specified `@Heading Hook` across the `@Cult
 
 ```
 collect(
-	<heading_hook>,
-	shared_promise_facets_at=<shared_promise_facets_at>
+	<heading_hook>
 )
 ```
 
@@ -40,20 +39,6 @@ The `@Concept Reference` of the `@Heading Hook`, as the `@Concept Hook - Consume
 ##### Type
 
 str
-
-#### shared_promise_facets_at
-
-##### Description
-
-For a hook declared and answered on shared `@Promise Facet`s alone, supply the id of the shared commit that holds both the declaration and the sections.
-
-##### Type
-
-str | None
-
-##### Default
-
-None
 
 ### Returns
 
@@ -243,8 +228,7 @@ Collect every section for the `@Heading Hook` as `## collect` does and put each 
 ask(
 	<heading_hook>,
 	respond=<respond>,
-	problem=<problem>,
-	shared_promise_facets_at=<shared_promise_facets_at>
+	problem=<problem>
 )
 ```
 
@@ -285,20 +269,6 @@ Where a response can report a problem by returning normally, `problem(value)` re
 ##### Type
 
 Callable[[object], str | None] | None
-
-##### Default
-
-None
-
-#### shared_promise_facets_at
-
-##### Description
-
-The shared commit to search, as `## collect` takes it.
-
-##### Type
-
-str | None
 
 ##### Default
 

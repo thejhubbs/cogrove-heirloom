@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
 import py_bootstrap
-import heading_hook_py_module
+import artifact_history_py_module
 import py_lib_py_module
 import version_control_branch_py_module
 import version_control_merge_py_module
@@ -125,61 +125,17 @@ def stranded_artifacts(*, old_head: str, head: str, root: Path | None = None) ->
 	return stranded
 
 
-_SEPARATE_HISTORY = "`@Commit a Writeset - Provides a Heading Hook - Commits Files to a Separate History`"
-
-
-def commit_writeset(
-	writeset: list[Path],
-	*,
-	message: str,
-) -> dict:
+def commit_writeset(writeset: list[Path], *, message: str) -> dict:
 	paths = [py_lib_py_module.grove_path(path) for path in writeset]
 	shared = [path for path in paths if not py_lib_py_module.is_artifact_path(path)]
-	artifacts = list(dict.fromkeys(path for path in paths if py_lib_py_module.is_artifact_path(path)))
-
-	def respond(section: dict) -> dict | None:
-		consumer = heading_hook_py_module.consumer_module(section)
-		return consumer.after_writeset(paths.copy(), message=message)
-
-	head = version_control_py_module.commit_paths(shared, message=message)
-	responses = heading_hook_py_module.ask(
-		_SEPARATE_HISTORY, respond=respond, shared_promise_facets_at=head,
-		problem=lambda report: report.get("error") if report is not None else None,
-	)
-	result = {"committed": head}
-	report = _artifact_report(artifacts, responses=responses)
+	result = {"committed": version_control_py_module.commit_paths(shared, message=message)}
+	# The shared commit stands whatever `@Artifact History` says of its own paths.
+	report = artifact_history_py_module.after_writeset(paths, message=message)
 	if report is not None:
+		if "error" in report:
+			print(report["error"], file=sys.stderr)
 		result["artifact_history"] = report
 	return result
-
-
-def _artifact_report(artifacts: list[str], *, responses: list[heading_hook_py_module.Response]) -> dict | None:
-	# A warning leaves the shared commit successful. A missing section
-	# leaves no response at all. Neither confirms the commit to `@Artifact History`.
-	missing = dict.fromkeys(artifacts)
-	report = None
-	errors = []
-	for response in responses:
-		if response.error:
-			source = response.section["path"] if response.section else response.reference
-			errors.append(f"{source}: {response.error}")
-		value = response.value
-		if not isinstance(value, dict) or not isinstance(value.get("paths"), list):
-			continue
-		if not ("committed" in value or value.get("not_kept") or value.get("error")):
-			continue
-		for path in value["paths"]:
-			if isinstance(path, str) and path in missing:
-				missing.pop(path)
-				report = value
-	if missing:
-		reason = "\n".join(errors) or f"No response from {_SEPARATE_HISTORY} accounted for these paths."
-		error = f"{reason} Retry with `@Commit a Writeset`: {', '.join(missing)}"
-		print(error, file=sys.stderr)
-		return {"paths": list(missing), "error": error}
-	for error in errors:
-		print(error, file=sys.stderr)
-	return report
 
 
 def commit(
